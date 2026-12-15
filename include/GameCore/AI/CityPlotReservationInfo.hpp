@@ -8,11 +8,8 @@ namespace GameCore::AI {
 class CityPlotReservationInfo {
 public:
     CityPlotReservationInfo();
-    // XP2 declaration 0x1fe59f0
     GameCore::AI::CityPlotReservationInfo & operator=(GameCore::AI::CityPlotReservationInfo &&);
-    // XP2 declaration 0x1ff3cc0
     CityPlotReservationInfo(GameCore::AI::CityPlotReservationInfo &&);
-    // XP2 declaration 0x1ff8fe0
     GameCore::AI::CityPlotReservationInfo & operator=(const GameCore::AI::CityPlotReservationInfo &);
     CityPlotReservationInfo(const GameCore::AI::CityPlotReservationInfo &);
     std::uint32_t Controller;  // 0x0

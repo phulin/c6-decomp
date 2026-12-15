@@ -31,7 +31,7 @@ struct CampAttackRules {
             throw std::runtime_error("camp attack fixture SQL failed");
     }
 
-    explicit CampAttackRules(bool naval = false, bool events = false) {
+    explicit CampAttackRules(bool naval = false, bool events = false, const char* extra = nullptr) {
         using namespace GameCore::Definition;
         sqlite3* raw{};
         const int result = sqlite3_open(":memory:", &raw);
@@ -295,6 +295,7 @@ struct CampAttackRules {
                 (0,2,'Assault Decisions',NULL,'1',NULL), (1,2,'Assault Decisions',NULL,'0',NULL),
                 (2,2,'Assault Decisions',NULL,'1',NULL);
         )");
+        if (extra) execute(extra);
         context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
         DefinitionCollectionBuilder builder(context.GetGameplayDatabase());
         auto& repo = *context.m_pkDefinitions;

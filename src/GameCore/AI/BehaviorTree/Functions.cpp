@@ -479,6 +479,12 @@ void InitializeBehaviorTreeNodeIndices() {
     bind(NT_TURNLIMIT_DECORATOR, "Turn Limiter");
     bind(NT_OPERATION_CITY_ATTACK, "Operation Attack City");
     bind(NT_LOCK_UNITS, "Lock Units");
+    bind(NT_PURCHASE_PLOT, "Purchase Plot");
+    bind(NT_CANCEL_CONTRACT, "Cancel Contract");
+    bind(NT_PLAYER_ABILITY_DECORATOR, "Has Player Ability");
+    bind(NT_BUILD_FROM_CITY, "Build Unit");
+    bind(NT_PROTECT_UNIT, "Protect Unit");
+    bind(NT_RESERVE_PLOT, "Reserve Plot");
     bind(NT_IS_AT_WAR, "Is At War");
     bind(NT_MAKE_FORMATION, "Make Formation");
     bind(NT_FINDUNIT, "Find Available Unit");

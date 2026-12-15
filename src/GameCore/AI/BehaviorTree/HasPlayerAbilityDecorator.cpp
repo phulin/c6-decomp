@@ -1,95 +1,45 @@
 #include "GameCore/AI/BehaviorTree/HasPlayerAbilityDecorator.hpp"
 
+#include "GameCore/AI/BehaviorTree/NodeData.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Unit/Commands/Production.hpp"
+
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26da560
-unsigned int HasPlayerAbilityDecorator::Next(unsigned int current, const GameCore::AI::BehaviorTree::DecisionState & decision) {
-    /* XP2 assembly
-    0x26da560: mov    eax,DWORD PTR [rsi+0x10]
-    0x26da563: ret
-    */
-    xp2::unimplemented(0x26da560);
+// Linux XP2 RVA 0x26da560
+unsigned HasPlayerAbilityDecorator::Next(unsigned, const DecisionState& decision) {
+    return decision.StartAt;
 }
 
-// XP2 pending 0x26da570
-GameCore::AI::BehaviorTree::ACTION_STATE HasPlayerAbilityDecorator::Update(GameCore::AI::BehaviorTree::DecisionState & decision, GameCore::AI::BehaviorTree::NodeData & data, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
-    /* XP2 assembly
-    0x26da570: push   rbp
-    0x26da571: push   r15
-    0x26da573: push   r14
-    0x26da575: push   r12
-    0x26da577: push   rbx
-    0x26da578: mov    r15,rdx
-    0x26da57b: mov    rbx,rsi
-    0x26da57e: mov    r14,rdi
-    0x26da581: mov    rdi,rbx
-    0x26da584: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26da589: test   rax,rax
-    0x26da58c: je     26da5a3
-    0x26da58e: mov    rdi,rbx
-    0x26da591: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26da596: movzx  eax,BYTE PTR [rax]
-    0x26da599: lea    r12d,[rax+rax*1]
-    0x26da59d: add    r12d,0x1
-    0x26da5a1: jmp    26da5a9
-    0x26da5a3: mov    r12d,0x1
-    0x26da5a9: mov    BYTE PTR [rbx+0x30],0x0
-    0x26da5ad: lea    rbp,[rbx+0x10]
-    0x26da5b1: mov    rdi,rbp
-    0x26da5b4: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26da5b9: test   rax,rax
-    0x26da5bc: je     26da5d7
-    0x26da5be: mov    rdi,rbp
-    0x26da5c1: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26da5c6: cmp    BYTE PTR [rax],0x0
-    0x26da5c9: je     26da5d7
-    0x26da5cb: mov    rdi,r15
-    0x26da5ce: call   1f7b880 <GameCore::Player::Instance::GetUnitModifiedWonderPercent() const@plt>
-    0x26da5d3: test   eax,eax
-    0x26da5d5: jle    26da612
-    0x26da5d7: lea    rbp,[rbx+0x20]
-    0x26da5db: mov    rdi,rbp
-    0x26da5de: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26da5e3: test   rax,rax
-    0x26da5e6: je     26da601
-    0x26da5e8: mov    rdi,rbp
-    0x26da5eb: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26da5f0: cmp    BYTE PTR [rax],0x0
-    0x26da5f3: je     26da601
-    0x26da5f5: mov    rdi,r15
-    0x26da5f8: call   1f29b40 <GameCore::Player::Instance::GetUnitModifiedDistrictPercent() const@plt>
-    0x26da5fd: test   eax,eax
-    0x26da5ff: jle    26da612
-    0x26da601: mov    eax,DWORD PTR [r14+0x8]
-    0x26da605: mov    DWORD PTR [r14+0x10],eax
-    0x26da609: mov    BYTE PTR [rbx+0x30],0x1
-    0x26da60d: xor    r12d,r12d
-    0x26da610: jmp    26da61a
-    0x26da612: mov    eax,DWORD PTR [r14+0x4]
-    0x26da616: mov    DWORD PTR [r14+0x10],eax
-    0x26da61a: mov    eax,r12d
-    0x26da61d: pop    rbx
-    0x26da61e: pop    r12
-    0x26da620: pop    r14
-    0x26da622: pop    r15
-    0x26da624: pop    rbp
-    0x26da625: ret
-    */
-    xp2::unimplemented(0x26da570);
+// Linux XP2 RVA 0x26da570
+ACTION_STATE HasPlayerAbilityDecorator::Update(DecisionState& decision, NodeData& data,
+                                               const Player::Instance& owner, BehaviorTree&) {
+    using enum ACTION_STATE;
+    auto& state = data.get<HasPlayerAbilityData>();
+    const bool fail = state.FailIfNone.Get() && *state.FailIfNone.Get();
+    state.HasPassed = false;
+    const auto* commands = owner.game->commands;
+    const auto* production = commands ? commands->worlds.production : nullptr;
+    const auto* modifiers = production && production->players.contains(owner.GetID())
+        ? &production->players.at(owner.GetID()) : nullptr;
+    if ((state.BuildersMakeWonders.Get() && *state.BuildersMakeWonders.Get() &&
+         (!modifiers || modifiers->GetUnitModifiedWonderPercent() <= 0)) ||
+        (state.BuildersMakeDistricts.Get() && *state.BuildersMakeDistricts.Get() &&
+         (!modifiers || modifiers->GetUnitModifiedDistrictPercent() <= 0))) {
+        decision.StartAt = decision.Jump;
+        return fail ? BT_FAILURE : BT_SUCCESS;
+    }
+    decision.StartAt = decision.FirstChild;
+    state.HasPassed = true;
+    return BT_READY;
 }
 
-// XP2 pending 0x26da630
-unsigned int HasPlayerAbilityDecorator::ParentUpdate(GameCore::AI::BehaviorTree::ACTION_STATE & currentState, GameCore::AI::BehaviorTree::ACTION_STATE childState, unsigned int childIndex, GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::DecisionState & decision) {
-    /* XP2 assembly
-    0x26da630: test   esi,esi
-    0x26da632: je     26da63b
-    0x26da634: mov    DWORD PTR [rdi],esi
-    0x26da636: mov    eax,DWORD PTR [r8+0x4]
-    0x26da63a: ret
-    0x26da63b: xor    eax,eax
-    0x26da63d: ret
-    */
-    xp2::unimplemented(0x26da630);
+// Linux XP2 RVA 0x26da630
+unsigned HasPlayerAbilityDecorator::ParentUpdate(ACTION_STATE& currentState, ACTION_STATE childState, unsigned,
+                                                 NodeData&, DecisionState& decision) {
+    if (childState == ACTION_STATE::BT_READY) return 0;
+    currentState = childState;
+    return decision.Jump;
 }
 
 // XP2 pending 0x26da640

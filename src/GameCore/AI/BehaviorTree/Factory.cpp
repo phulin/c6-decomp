@@ -736,6 +736,12 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
         case NT_FIND_TARGETS: def.Data.value.emplace<FindTargetsData>(); break;
         case NT_UPGRADE_UNITS: def.Data.value.emplace<UpgradeUnitsData>(); break;
         case NT_LOCK_UNITS: def.Data.value.emplace<LockUnitsData>(); break;
+        case NT_PURCHASE_PLOT: def.Data.value.emplace<PurchasePlotData>(); break;
+        case NT_CANCEL_CONTRACT: def.Data.value.emplace<CancelContractData>(); break;
+        case NT_PLAYER_ABILITY_DECORATOR: def.Data.value.emplace<HasPlayerAbilityData>(); break;
+        case NT_BUILD_FROM_CITY: def.Data.value.emplace<BuildFromCityData>(); break;
+        case NT_PROTECT_UNIT: def.Data.value.emplace<ProtectUnitData>(); break;
+        case NT_RESERVE_PLOT: def.Data.value.emplace<ReservePlotData>(); break;
         case NT_IS_AT_WAR: def.Data.value.emplace<IsAtWarData>(); break;
         case NT_MAKE_FORMATION: def.Data.value.emplace<MakeFormationData>(); break;
         case NT_TURNLIMIT_DECORATOR: def.Data.value.emplace<TurnLimitData>(); break;
@@ -870,6 +876,21 @@ void visitHandles(NodeData& node, F visit) {
         } else if constexpr (std::is_same_v<T, LockUnitsData>) {
             visit(d.Lock);
             visit(d.SendReadySignal);
+        } else if constexpr (std::is_same_v<T, PurchasePlotData>) {
+            visit(d.ActualCity);
+            visit(d.Position);
+            visit(d.Contract);
+        } else if constexpr (std::is_same_v<T, CancelContractData>) {
+            visit(d.ContractId);
+        } else if constexpr (std::is_same_v<T, HasPlayerAbilityData>) {
+            visit(d.FailIfNone);
+            visit(d.BuildersMakeWonders);
+            visit(d.BuildersMakeDistricts);
+        } else if constexpr (std::is_same_v<T, ReservePlotData>) {
+            visit(d.PlotToCheck);
+            visit(d.ActualCity);
+            visit(d.ReservationValue);
+            visit(d.ReservationTag);
         } else if constexpr (std::is_same_v<T, IsAtWarData>) {
             visit(d.MinimumNeeded);
             visit(d.IncludeBarbarians);

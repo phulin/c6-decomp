@@ -1,21 +1,13 @@
 #include "GameCore/AI/BehaviorTree/CancelContractNode.hpp"
 
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26dd7b0
-GameCore::AI::BehaviorTree::ACTION_STATE CancelContractNode::Update(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE currentState, bool runFromDeferred, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
-    /* XP2 assembly
-    0x26dd7b0: push   rax
-    0x26dd7b1: call   1f4cd10 <GameCore::AI::BehaviorTree::SharedData<int>::Get()@plt>
-    0x26dd7b6: xor    ecx,ecx
-    0x26dd7b8: test   rax,rax
-    0x26dd7bb: sete   cl
-    0x26dd7be: lea    eax,[rcx+rcx*2]
-    0x26dd7c1: add    eax,0x1
-    0x26dd7c4: pop    rcx
-    0x26dd7c5: ret
-    */
-    xp2::unimplemented(0x26dd7b0);
+// Linux XP2 RVA 0x26dd7b0
+ACTION_STATE CancelContractNode::Update(NodeData& data, ACTION_STATE, bool, const Player::Instance&, BehaviorTree&) {
+    return data.get<CancelContractData>().ContractId.Get() ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_ERROR;
 }
 
 // XP2 pending 0x26dd7d0
@@ -80,41 +72,10 @@ const char * CancelContractNode::Log(const GameCore::AI::BehaviorTree::NodeData 
     xp2::unimplemented(0x26dd7d0);
 }
 
-// XP2 pending 0x26dd890
-void CancelContractNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager & manager, GameCore::Player::Instance & player) {
-    /* XP2 assembly
-    0x26dd890: push   r14
-    0x26dd892: push   rbx
-    0x26dd893: sub    rsp,0x18
-    0x26dd897: mov    rbx,rsi
-    0x26dd89a: call   1f4cd10 <GameCore::AI::BehaviorTree::SharedData<int>::Get()@plt>
-    0x26dd89f: mov    edx,DWORD PTR [rax]
-    0x26dd8a1: lea    r14,[rsp+0x8]
-    0x26dd8a6: mov    rdi,r14
-    0x26dd8a9: mov    rsi,rbx
-    0x26dd8ac: call   1f45cd0 <GameCore::AI::BehaviorTree::BehaviorTree::GetContract(unsigned int)@plt>
-    0x26dd8b1: xor    esi,esi
-    0x26dd8b3: mov    rdi,r14
-    0x26dd8b6: call   1e859f0 <GameCore::AI::Control::Handle::operator!=(GameCore::AI::Control::Contract const*) const@plt>
-    0x26dd8bb: test   al,al
-    0x26dd8bd: je     26dd8d1
-    0x26dd8bf: lea    rdi,[rsp+0x8]
-    0x26dd8c4: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x26dd8c9: mov    rdi,rax
-    0x26dd8cc: call   1e3f170 <GameCore::AI::Control::Contract::CancelContract()@plt>
-    0x26dd8d1: lea    rdi,[rsp+0x8]
-    0x26dd8d6: call   1f32890 <GameCore::AI::Control::Handle::~Handle()@plt>
-    0x26dd8db: add    rsp,0x18
-    0x26dd8df: pop    rbx
-    0x26dd8e0: pop    r14
-    0x26dd8e2: ret
-    0x26dd8e3: mov    rbx,rax
-    0x26dd8e6: lea    rdi,[rsp+0x8]
-    0x26dd8eb: call   1f32890 <GameCore::AI::Control::Handle::~Handle()@plt>
-    0x26dd8f0: mov    rdi,rbx
-    0x26dd8f3: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26dd890);
+// Linux XP2 RVA 0x26dd890
+void CancelContractNode::Execute(NodeData& data, BehaviorTree& currentTree, Manager&, Player::Instance&) {
+    auto handle = currentTree.GetContract(*data.get<CancelContractData>().ContractId.Get());
+    if (handle != nullptr) handle->CancelContract();
 }
 
 } // namespace GameCore::AI::BehaviorTree

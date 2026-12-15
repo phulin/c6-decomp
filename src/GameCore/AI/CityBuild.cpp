@@ -28,6 +28,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
@@ -1075,18 +1076,40 @@ Simulation::AICities::Int CityBuild::GetBestDistrict(Simulation::PlotCoord& loca
     return best;
 }
 
+namespace {
+void startPlotTree(CityBuild& build, unsigned slot, const Map::IInstance::Plot& plot, GameModifierAnalysis& trigger) {
+    auto& game = build.manager().roster.player.world.cities.grants.game;
+    auto& record = build.city();
+    auto& player = game.players.at(record.GetOwner());
+    if (!game.GetConfiguration(record.GetOwner()).IsMinor() || !player.behavior_trees || !game.map_instance) return;
+    trigger.City = &record;
+    auto view = std::make_unique<Map::Plot::Instance>(game.map_instance->terrain, plot);
+    trigger.Plot = view.get();
+    auto& trees = player.GetBehaviorTreeManager();
+    if (auto* tree = trees.CreateOneUseBehaviorTree(build.eventHandles()[slot].c_str(), "City " + record.name)) {
+        tree->AddToAiControl(player, Control::ControlPriority{build.priority()});
+        build.eventTrees()[slot] = tree->GetTreeId();
+        tree->triggerPlot = std::move(view);
+        tree->AssignTrigger(trigger);
+    }
+}
+} // namespace
+
 // Linux XP2 RVA 0x1fdc1b0
 void CityBuild::CheckForDistrict(GameCore::Random& gameplay) {
     if (eventTrees().at(2) != Simulation::AICities::none || eventHandles().size() <= 2 || eventHandles()[2].IsEmpty()) return;
     Simulation::PlotCoord location = Simulation::Initialization::invalid;
     const Simulation::AICities::Int district = GetBestDistrict(location, gameplay);
     if (district == -1) return;
-    Simulation::AICities::Trigger trigger{Simulation::ProductionItem{Simulation::AICities::Kind::district, district}};
     const auto& catalog = *city().queue.effects.districts;
-    (void)catalog.player.HaveTechToZone(district, &trigger.technology);
-    (void)catalog.player.HaveCivicToZone(district, &trigger.civic);
-    trigger.plot = catalog.world.map.GetPlot(location);
-    Simulation::AICities::trigger_tree(*this, eventHandles()[2].c_str(), 2, trigger);
+    int technology = -1, civic = -1;
+    (void)catalog.player.HaveTechToZone(district, &technology);
+    (void)catalog.player.HaveCivicToZone(district, &civic);
+    GameModifierAnalysis trigger;
+    trigger.District = DistrictTypes{district};
+    trigger.Technology = TechTypes{technology};
+    trigger.Civic = CivicTypes{civic};
+    if (const auto* plot = catalog.world.map.GetPlot(location)) startPlotTree(*this, 2, *plot, trigger);
 }
 
 // Linux XP2 RVA 0x1fe4ff0
@@ -1159,10 +1182,9 @@ void CityBuild::CheckForImprovement() {
     const auto improvement = GetBestImprovementToMake();
     const auto* site = GetBestLocationFor(improvement, -1, false);
     if (improvement == -1 || !site || ImprovementValue(improvement, site) <= 0) return;
-    Simulation::AICities::Trigger trigger{};
-    trigger.improvement = improvement;
-    trigger.plot = site;
-    Simulation::AICities::trigger_tree(*this, eventHandles()[3].c_str(), 3, trigger);
+    GameModifierAnalysis trigger;
+    trigger.Improvement = ImprovementTypes{improvement};
+    startPlotTree(*this, 3, *site, trigger);
 }
 
 // Linux XP2 RVA 0x1fdcbe0
@@ -3327,221 +3349,41 @@ GameCore::ImprovementTypes CityBuild::GetBestImprovementFor(const GameCore::Plot
     return result;
 }
 
-// XP2 pending 0x1fdf520
-bool CityBuild::IsReserved(const GameCore::PlotCoord & location) const {
-    /* XP2 assembly
-    0x1fdf520: push   rbp
-    0x1fdf521: push   r15
-    0x1fdf523: push   r14
-    0x1fdf525: push   r12
-    0x1fdf527: push   rbx
-    0x1fdf528: sub    rsp,0x10
-    0x1fdf52c: mov    r12,rsi
-    0x1fdf52f: mov    r14,rdi
-    0x1fdf532: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x1fdf537: mov    rcx,QWORD PTR [rax]
-    0x1fdf53a: mov    rdi,rax
-    0x1fdf53d: mov    rsi,r12
-    0x1fdf540: call   QWORD PTR [rcx+0x78]
-    0x1fdf543: mov    r15b,0x1
-    0x1fdf546: test   rax,rax
-    0x1fdf549: je     1fdf5ea
-    0x1fdf54f: mov    rcx,QWORD PTR [rax]
-    0x1fdf552: mov    rdi,rax
-    0x1fdf555: call   QWORD PTR [rcx+0x38]
-    0x1fdf558: lea    rbx,[rsp+0x8]
-    0x1fdf55d: mov    rdi,rbx
-    0x1fdf560: mov    rsi,rax
-    0x1fdf563: call   1edf4d0 <GameCore::Map::Plot::CityAttributes::GetOwningCity() const@plt>
-    0x1fdf568: mov    rdi,rbx
-    0x1fdf56b: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x1fdf570: mov    ebx,eax
-    0x1fdf572: mov    rdi,QWORD PTR [r14+0x98]
-    0x1fdf579: call   1e9f7e0 <GameCore::City::IInstance::GetID() const@plt>
-    0x1fdf57e: cmp    ebx,eax
-    0x1fdf580: jne    1fdf5ea
-    0x1fdf582: lea    rbx,[r14+0x4d0]
-    0x1fdf589: mov    rdi,rbx
-    0x1fdf58c: call   1f79fb0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x1fdf591: mov    rbp,rax
-    0x1fdf594: mov    rdi,rbx
-    0x1fdf597: call   1eaa9a0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x1fdf59c: mov    rbx,rax
-    0x1fdf59f: cmp    rbp,rbx
-    0x1fdf5a2: je     1fdf5ea
-    0x1fdf5a4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fdf5b0: mov    rdi,rbp
-    0x1fdf5b3: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fdf5b8: lea    rdi,[rax+0x8]
-    0x1fdf5bc: mov    rsi,r12
-    0x1fdf5bf: call   1f71b90 <GameCore::TPlotCoord2<int>::operator==(GameCore::TPlotCoord2<int> const&) const@plt>
-    0x1fdf5c4: test   al,al
-    0x1fdf5c6: jne    1fdf5d3
-    0x1fdf5c8: add    rbp,0x78
-    0x1fdf5cc: cmp    rbx,rbp
-    0x1fdf5cf: jne    1fdf5b0
-    0x1fdf5d1: jmp    1fdf5ea
-    0x1fdf5d3: mov    rdi,rbp
-    0x1fdf5d6: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fdf5db: mov    rsi,QWORD PTR [rax+0x48]
-    0x1fdf5df: mov    rdi,r14
-    0x1fdf5e2: call   1e29770 <GameCore::AI::CityBuild::IsValidReservation(GameCore::AI::CityPlotReservationInfo const&) const@plt>
-    0x1fdf5e7: mov    r15d,eax
-    0x1fdf5ea: mov    eax,r15d
-    0x1fdf5ed: add    rsp,0x10
-    0x1fdf5f1: pop    rbx
-    0x1fdf5f2: pop    r12
-    0x1fdf5f4: pop    r14
-    0x1fdf5f6: pop    r15
-    0x1fdf5f8: pop    rbp
-    0x1fdf5f9: ret
-    */
-    ::xp2::unimplemented(0x1fdf520);
+// Linux XP2 RVA 0x1fdf520
+bool CityBuild::IsReserved(const PlotCoord& location) const {
+    const auto* map = Context::Globals::GetMap();
+    const auto* plot = map ? map->grid.GetPlot(location) : nullptr;
+    if (!plot || Simulation::TeleportOperations::GetOwningCity(
+            map->GetImprovementYields().plots.at(plot->index)).GetID() != city().GetID()) return true;
+    for (const auto& evaluator : evaluators) {
+        const auto& info = evaluator.GetEvaluation();
+        if (info.Location != location) continue;
+        const auto& hold = *info.Reservation;
+        return IsValidReservation({hold.Controller, hold.Value.GetRaw(), hold.Tag});
+    }
+    return true;
 }
 
-// XP2 pending 0x1fdf600
-int CityBuild::TryReservePlot(const GameCore::PlotCoord & location, GameCore::IDType controller, GameCore::FixedPoint value, unsigned int tag) {
-    /* XP2 assembly
-    0x1fdf600: push   rbp
-    0x1fdf601: push   r15
-    0x1fdf603: push   r14
-    0x1fdf605: push   r13
-    0x1fdf607: push   r12
-    0x1fdf609: push   rbx
-    0x1fdf60a: sub    rsp,0x28
-    0x1fdf60e: mov    DWORD PTR [rsp+0xc],r8d
-    0x1fdf613: mov    r14,rcx
-    0x1fdf616: mov    r15d,edx
-    0x1fdf619: mov    rbp,rsi
-    0x1fdf61c: mov    r13,rdi
-    0x1fdf61f: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x1fdf624: mov    rcx,QWORD PTR [rax]
-    0x1fdf627: mov    rdi,rax
-    0x1fdf62a: mov    rsi,rbp
-    0x1fdf62d: call   QWORD PTR [rcx+0x78]
-    0x1fdf630: mov    r12,rax
-    0x1fdf633: mov    ebx,0xffffffff
-    0x1fdf638: test   r12,r12
-    0x1fdf63b: je     1fdf799
-    0x1fdf641: mov    rax,QWORD PTR [r12]
-    0x1fdf645: mov    rdi,r12
-    0x1fdf648: call   QWORD PTR [rax+0x38]
-    0x1fdf64b: lea    rbp,[rsp+0x20]
-    0x1fdf650: mov    rdi,rbp
-    0x1fdf653: mov    rsi,rax
-    0x1fdf656: call   1edf4d0 <GameCore::Map::Plot::CityAttributes::GetOwningCity() const@plt>
-    0x1fdf65b: mov    rdi,rbp
-    0x1fdf65e: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x1fdf663: mov    ebp,eax
-    0x1fdf665: mov    rdi,QWORD PTR [r13+0x98]
-    0x1fdf66c: call   1e9f7e0 <GameCore::City::IInstance::GetID() const@plt>
-    0x1fdf671: cmp    ebp,eax
-    0x1fdf673: jne    1fdf799
-    0x1fdf679: mov    DWORD PTR [rsp+0x14],r15d
-    0x1fdf67e: mov    QWORD PTR [rsp+0x18],r14
-    0x1fdf683: mov    rdi,QWORD PTR [r13+0x98]
-    0x1fdf68a: mov    rsi,r12
-    0x1fdf68d: call   1f2fda0 <GameCore::City::CityHexspace::GetCityIndexFromPlot(GameCore::City::Instance const*, GameCore::Map::Plot::Instance const*)@plt>
-    0x1fdf692: mov    DWORD PTR [rsp+0x10],eax
-    0x1fdf696: mov    rbx,r13
-    0x1fdf699: lea    rbp,[r13+0x4d0]
-    0x1fdf6a0: mov    rdi,rbp
-    0x1fdf6a3: call   1efd3c0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x1fdf6a8: mov    r14,rax
-    0x1fdf6ab: mov    rdi,rbp
-    0x1fdf6ae: call   1f8db20 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x1fdf6b3: mov    r15,rax
-    0x1fdf6b6: cmp    r14,r15
-    0x1fdf6b9: je     1fdf6ef
-    0x1fdf6bb: lea    r13,[rsp+0x20]
-    0x1fdf6c0: mov    rdi,r14
-    0x1fdf6c3: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fdf6c8: lea    rbp,[rax+0x8]
-    0x1fdf6cc: mov    rdi,r13
-    0x1fdf6cf: mov    rsi,r12
-    0x1fdf6d2: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x1fdf6d7: mov    rdi,rbp
-    0x1fdf6da: mov    rsi,r13
-    0x1fdf6dd: call   1f71b90 <GameCore::TPlotCoord2<int>::operator==(GameCore::TPlotCoord2<int> const&) const@plt>
-    0x1fdf6e2: test   al,al
-    0x1fdf6e4: jne    1fdf6f9
-    0x1fdf6e6: add    r14,0x78
-    0x1fdf6ea: cmp    r15,r14
-    0x1fdf6ed: jne    1fdf6c0
-    0x1fdf6ef: mov    ebx,0xffffffff
-    0x1fdf6f4: jmp    1fdf799
-    0x1fdf6f9: mov    rdi,r14
-    0x1fdf6fc: call   1e8bb80 <GameCore::AI::CityPlotEvaluation::GetReservation()@plt>
-    0x1fdf701: mov    r12,rax
-    0x1fdf704: mov    r13,r12
-    0x1fdf707: mov    ebp,DWORD PTR [rsp+0x14]
-    0x1fdf70b: cmp    DWORD PTR [r12],ebp
-    0x1fdf70f: je     1fdf778
-    0x1fdf711: mov    rdi,rbx
-    0x1fdf714: mov    rsi,r13
-    0x1fdf717: call   1e29770 <GameCore::AI::CityBuild::IsValidReservation(GameCore::AI::CityPlotReservationInfo const&) const@plt>
-    0x1fdf71c: test   al,al
-    0x1fdf71e: je     1fdf778
-    0x1fdf720: mov    al,BYTE PTR [rip+0x1c211ea]        # 3c00910 <guard variable for GameCore::AI::CityBuild::TryReservePlot(GameCore::PlotCoord const&, unsigned int, FixedPointT<8u>, unsigned int)::DELTA_RESERVATION_VALUE>
-    0x1fdf726: test   al,al
-    0x1fdf728: mov    r14d,DWORD PTR [rsp+0xc]
-    0x1fdf72d: mov    r15,QWORD PTR [rsp+0x18]
-    0x1fdf732: je     1fdf7aa
-    0x1fdf734: add    r12,0x4
-    0x1fdf738: lea    rdx,[rip+0x1c211c9]        # 3c00908 <GameCore::AI::CityBuild::TryReservePlot(GameCore::PlotCoord const&, unsigned int, FixedPointT<8u>, unsigned int)::DELTA_RESERVATION_VALUE>
-    0x1fdf73f: lea    rbx,[rsp+0x20]
-    0x1fdf744: mov    rdi,rbx
-    0x1fdf747: mov    rsi,r12
-    0x1fdf74a: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x1fdf74f: mov    rdi,r15
-    0x1fdf752: mov    rsi,rbx
-    0x1fdf755: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x1fdf75a: test   al,al
-    0x1fdf75c: mov    ebx,0xffffffff
-    0x1fdf761: je     1fdf799
-    0x1fdf763: mov    DWORD PTR [r13+0x0],ebp
-    0x1fdf767: mov    rdi,r12
-    0x1fdf76a: mov    rsi,r15
-    0x1fdf76d: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fdf772: mov    DWORD PTR [r13+0x8],r14d
-    0x1fdf776: jmp    1fdf795
-    0x1fdf778: mov    DWORD PTR [r13+0x0],ebp
-    0x1fdf77c: add    r12,0x4
-    0x1fdf780: mov    rdi,r12
-    0x1fdf783: mov    rsi,QWORD PTR [rsp+0x18]
-    0x1fdf788: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fdf78d: mov    eax,DWORD PTR [rsp+0xc]
-    0x1fdf791: mov    DWORD PTR [r13+0x8],eax
-    0x1fdf795: mov    ebx,DWORD PTR [rsp+0x10]
-    0x1fdf799: mov    eax,ebx
-    0x1fdf79b: add    rsp,0x28
-    0x1fdf79f: pop    rbx
-    0x1fdf7a0: pop    r12
-    0x1fdf7a2: pop    r13
-    0x1fdf7a4: pop    r14
-    0x1fdf7a6: pop    r15
-    0x1fdf7a8: pop    rbp
-    0x1fdf7a9: ret
-    0x1fdf7aa: lea    rdi,[rip+0x1c2115f]        # 3c00910 <guard variable for GameCore::AI::CityBuild::TryReservePlot(GameCore::PlotCoord const&, unsigned int, FixedPointT<8u>, unsigned int)::DELTA_RESERVATION_VALUE>
-    0x1fdf7b1: call   1e7ece0 <__cxa_guard_acquire@plt>
-    0x1fdf7b6: test   eax,eax
-    0x1fdf7b8: je     1fdf734
-    0x1fdf7be: lea    rdi,[rip+0x1c21143]        # 3c00908 <GameCore::AI::CityBuild::TryReservePlot(GameCore::PlotCoord const&, unsigned int, FixedPointT<8u>, unsigned int)::DELTA_RESERVATION_VALUE>
-    0x1fdf7c5: mov    esi,0x14
-    0x1fdf7ca: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fdf7cf: lea    rdi,[rip+0x1c2113a]        # 3c00910 <guard variable for GameCore::AI::CityBuild::TryReservePlot(GameCore::PlotCoord const&, unsigned int, FixedPointT<8u>, unsigned int)::DELTA_RESERVATION_VALUE>
-    0x1fdf7d6: call   1fb1160 <__cxa_guard_release@plt>
-    0x1fdf7db: mov    r14d,DWORD PTR [rsp+0xc]
-    0x1fdf7e0: mov    r15,QWORD PTR [rsp+0x18]
-    0x1fdf7e5: mov    ebp,DWORD PTR [rsp+0x14]
-    0x1fdf7e9: jmp    1fdf734
-    0x1fdf7ee: mov    rbx,rax
-    0x1fdf7f1: lea    rdi,[rip+0x1c21118]        # 3c00910 <guard variable for GameCore::AI::CityBuild::TryReservePlot(GameCore::PlotCoord const&, unsigned int, FixedPointT<8u>, unsigned int)::DELTA_RESERVATION_VALUE>
-    0x1fdf7f8: call   1ee9f90 <__cxa_guard_abort@plt>
-    0x1fdf7fd: mov    rdi,rbx
-    0x1fdf800: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x1fdf600);
+// Linux XP2 RVA 0x1fdf600
+int CityBuild::TryReservePlot(const PlotCoord& location, IDType controller, FixedPoint value, unsigned tag) {
+    const auto* map = Context::Globals::GetMap();
+    const auto* plot = map ? map->grid.GetPlot(location) : nullptr;
+    if (!plot || Simulation::TeleportOperations::GetOwningCity(
+            map->GetImprovementYields().plots.at(plot->index)).GetID() != city().GetID()) return -1;
+    const int index = Simulation::FoundCity::CityHexspace::GetCityIndexFromPlot(map->grid, city(), *plot);
+    for (auto& evaluator : evaluators) {
+        if (evaluator.GetEvaluation().Location != plot->GetLocation()) continue;
+        auto& hold = evaluator.GetReservation();
+        if (hold.Controller != controller && IsValidReservation({hold.Controller, hold.Value.GetRaw(), hold.Tag}) &&
+            !(value > hold.Value + FixedPoint{20})) return -1;
+        hold.Controller = controller;
+        hold.Value = value;
+        hold.Tag = tag;
+        // The published bid view shares this reservation in XP2.
+        if (evaluator.build == this) plots.at(evaluator.data_index).reservation = {controller, value.GetRaw(), tag};
+        return index;
+    }
+    return -1;
 }
 
 // Linux XP2 RVA 0x1fdf810
@@ -3555,40 +3397,12 @@ Simulation::PlotCoord CityBuild::GetReservedPlot(Simulation::AICities::Id contro
     return result;
 }
 
-// XP2 pending 0x1fdf8b0
-void CityBuild::ReleaseReservation(int curHold, GameCore::IDType controller) {
-    /* XP2 assembly
-    0x1fdf8b0: push   rbp
-    0x1fdf8b1: push   r14
-    0x1fdf8b3: push   rbx
-    0x1fdf8b4: sub    rsp,0x10
-    0x1fdf8b8: mov    ebp,edx
-    0x1fdf8ba: mov    rbx,rdi
-    0x1fdf8bd: lea    rdi,[rbx+0x3e8]
-    0x1fdf8c4: movsxd r14,esi
-    0x1fdf8c7: mov    rsi,r14
-    0x1fdf8ca: call   1f107b0 <Types::Vector<GameCore::AI::CityPlotReservationInfo, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x1fdf8cf: cmp    DWORD PTR [rax],ebp
-    0x1fdf8d1: jne    1fdf903
-    0x1fdf8d3: add    rbx,0x3d8
-    0x1fdf8da: mov    rbp,rsp
-    0x1fdf8dd: mov    rdi,rbp
-    0x1fdf8e0: call   1e7b600 <GameCore::AI::CityPlotReservationInfo::CityPlotReservationInfo()@plt>
-    0x1fdf8e5: mov    rdi,rbx
-    0x1fdf8e8: call   1f66cf0 <FAutoVariable<Types::Vector<GameCore::AI::CityPlotReservationInfo, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fdf8ed: mov    rdi,rax
-    0x1fdf8f0: mov    rsi,r14
-    0x1fdf8f3: call   1ed03a0 <Types::Vector<GameCore::AI::CityPlotReservationInfo, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x1fdf8f8: mov    rdi,rax
-    0x1fdf8fb: mov    rsi,rbp
-    0x1fdf8fe: call   1e52880 <GameCore::AI::CityPlotReservationInfo::operator=(GameCore::AI::CityPlotReservationInfo&&)@plt>
-    0x1fdf903: add    rsp,0x10
-    0x1fdf907: pop    rbx
-    0x1fdf908: pop    r14
-    0x1fdf90a: pop    rbp
-    0x1fdf90b: ret
-    */
-    ::xp2::unimplemented(0x1fdf8b0);
+// Linux XP2 RVA 0x1fdf8b0
+void CityBuild::ReleaseReservation(int curHold, IDType controller) {
+    if (m_reservations.m_value.at(curHold).Controller != controller) return;
+    m_reservations.edit()[curHold] = CityPlotReservationInfo{};
+    if (static_cast<unsigned>(curHold) < plots.size())
+        plots[curHold].reservation = {UINT32_MAX, 0, 0};
 }
 
 // Linux XP2 RVA 0x1fdf910

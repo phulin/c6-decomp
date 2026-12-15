@@ -213,7 +213,7 @@ struct PlotEvaluation {
 
 struct Trigger {
     std::optional<ProductionItem> item{};
-    Int improvement = -1, wonder_value = 0;
+    Int wonder_value = 0;
     Int technology = -1, civic = -1;
     const GameCore::Map::IInstance::Plot* plot = nullptr;
 };
@@ -424,13 +424,10 @@ public:
     int EstimateTurnsToBuild(GameCore::BuildingTypes building, bool includeCurrentBuild) const;
     bool GetNextFoodBoundary(int startTurn, int & nextBoundary, int & population, FixedPointT<8> & foodLoss) const;
     GameCore::ImprovementTypes GetBestImprovementFor(const GameCore::PlotCoord & plot, const GameCore::Unit::Instance * builder, bool canBuildNow) const;
-    // XP2 declaration 0x1fdf520
     bool IsReserved(const GameCore::PlotCoord & location) const;
-    // XP2 declaration 0x1fdf600
     int TryReservePlot(const GameCore::PlotCoord & location, GameCore::IDType controller, GameCore::FixedPoint value, unsigned int tag);
 
     Simulation::PlotCoord GetReservedPlot(Simulation::AICities::Id controller, unsigned int tag) const;
-    // XP2 declaration 0x1fdf8b0
     void ReleaseReservation(int curHold, GameCore::IDType controller);
     using HashList = ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>;
     void GetBestImprovements(int numBestImprovements, FixedPoint minScore, HashList& buildUnitHash,

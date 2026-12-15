@@ -9,6 +9,10 @@
 #include "GameCore/AI/BehaviorTree/IsCityThreatenedNode.hpp"
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/RecruitUnitsNode.hpp"
+#include "GameCore/AI/BehaviorTree/PurchasePlotNode.hpp"
+#include "GameCore/AI/BehaviorTree/CancelContractNode.hpp"
+#include "GameCore/AI/BehaviorTree/HasPlayerAbilityDecorator.hpp"
+#include "GameCore/AI/BehaviorTree/ReservePlotNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/IsAtWarNode.hpp"
 #include "GameCore/AI/BehaviorTree/LockUnitsNode.hpp"
@@ -23,6 +27,7 @@
 #include "GameCore/AI/BehaviorTree/UpgradeUnitsNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindTargetsNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -2166,6 +2171,17 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_BARBARIAN_SPAWN).leaf = BarbarianSpawnRateNode::Update;
     slot(NT_FIND_TARGETS).decision = FindTargetsNode::Update;
     slot(NT_FINDUNIT).decision = FindAvailableUnitNode::Update;
+    slot(NT_PURCHASE_PLOT).leaf = PurchasePlotNode::Update;
+    slot(NT_PURCHASE_PLOT).execute = PurchasePlotNode::Execute;
+    slot(NT_CANCEL_CONTRACT).decision = CancelContractNode::Update;
+    slot(NT_CANCEL_CONTRACT).execute = CancelContractNode::Execute;
+    slot(NT_PLAYER_ABILITY_DECORATOR).decorator = HasPlayerAbilityDecorator::Update;
+    // The Next table at 0x26b545a..0x26b54ca leaves this decorator on the default.
+    slot(NT_PLAYER_ABILITY_DECORATOR).parent = [](ACTION_STATE& current, ACTION_STATE child, unsigned index,
+                                                  NodeData& data, DecisionState& decision, const Manager&) {
+        return HasPlayerAbilityDecorator::ParentUpdate(current, child, index, data, decision);
+    };
+    slot(NT_RESERVE_PLOT).decision = ReservePlotNode::Update;
     slot(NT_IS_AT_WAR).decision = IsAtWarNode::Update;
     slot(NT_LOCK_UNITS).decision = LockUnitsNode::Update;
     slot(NT_RECRUIT_UNITS).decision = RecruitUnitsNode::Update;
@@ -2244,6 +2260,10 @@ void BehaviorTree::Uninitialize() {
         owner.GetSignals().request_units.Unsubscribe(m_onRequestUnitHandle);
     }
     for (auto& def : m_definitions) def.Data.UninitializeData(def.NodeType);
+    if (triggerPlot) {
+        m_trigger.Plot = nullptr;
+        triggerPlot.reset();
+    }
     m_definitions.clear();
     m_decisionStates.clear();
     m_actionStates.clear();

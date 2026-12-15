@@ -21,11 +21,32 @@ enum class NODE_TYPE : int {
     NT_DECODE_TRIGGER, NT_PROTECT_UNIT, NT_OPERATION_MOVE, NT_OPERATION_CITY_ATTACK, NT_OPERATION_MOVE_ATTACK,
     NT_OPERATION_PROTECT, NT_OPERATION_PILLAGE, NT_OPERATION_SIEGE_CITY, NT_RECRUIT_UNITS, NT_CITY_THREATENED,
     NT_CONTRACT_DECORATOR, NT_OPERATION_ATTACK, NT_NAVAL_CHOOSE_TARGET, NT_NAVAL_PATROL, NT_NAVAL_PILLAGE,
-    NT_LOCK_UNITS, NT_IS_AT_WAR, Count
+    NT_LOCK_UNITS, NT_IS_AT_WAR, NT_RESERVE_PLOT, NT_PURCHASE_PLOT, NT_CANCEL_CONTRACT,
+    NT_PLAYER_ABILITY_DECORATOR, Count
 };
 
 struct LockUnitsData {
     SharedData<const bool> Lock, SendReadySignal;
+};
+struct PurchasePlotData {
+    SharedData<const int> ActualCity;
+    SharedData<const PlotCoord> Position;
+    SharedData<int> Contract;
+    IDType PlotContract{};
+    bool MakeContract{};
+    PlayerTypes ContractOwner{-1};
+};
+struct CancelContractData { SharedData<int> ContractId; };
+struct HasPlayerAbilityData {
+    SharedData<const bool> FailIfNone, BuildersMakeWonders, BuildersMakeDistricts;
+    bool HasPassed{};
+};
+struct ReservePlotData {
+    SharedData<const PlotCoord> PlotToCheck;
+    SharedData<const int> ActualCity, ReservationValue;
+    SharedData<const std::string> ReservationTag;
+    IDType CityId{};
+    int ReservedLoc{};
 };
 struct IsAtWarData {
     SharedData<int> MinimumNeeded;
@@ -203,7 +224,8 @@ public:
                  FindUnitsData, OperationChangeTargetData, FindTargetsData, MakeFormationData, MoveUnitData,
                  DecodeTriggerData, ProtectUnitData, OperationMoveData, OperationAttackUnitsData,
                  OperationProtectUnitsData, OperationPillageData, RecruitUnitsData, ContractData,
-                 NavalChooseTargetData, SharedData<const std::string>, LockUnitsData, IsAtWarData> value;
+                 NavalChooseTargetData, SharedData<const std::string>, LockUnitsData, ReservePlotData, IsAtWarData,
+                 PurchasePlotData, CancelContractData, HasPlayerAbilityData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 

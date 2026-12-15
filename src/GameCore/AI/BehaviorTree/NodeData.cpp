@@ -3206,6 +3206,32 @@ void NodeData::SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore
         data.SendReadySignal.Reinit(blackboard);
         return;
     }
+    if (node == NODE_TYPE::NT_PURCHASE_PLOT) {
+        auto& data = get<PurchasePlotData>();
+        data.ActualCity.Reinit(blackboard);
+        data.Position.Reinit(blackboard);
+        data.Contract.Reinit(blackboard);
+        return;
+    }
+    if (node == NODE_TYPE::NT_CANCEL_CONTRACT) {
+        get<CancelContractData>().ContractId.Reinit(blackboard);
+        return;
+    }
+    if (node == NODE_TYPE::NT_PLAYER_ABILITY_DECORATOR) {
+        auto& data = get<HasPlayerAbilityData>();
+        data.FailIfNone.Reinit(blackboard);
+        data.BuildersMakeWonders.Reinit(blackboard);
+        data.BuildersMakeDistricts.Reinit(blackboard);
+        return;
+    }
+    if (node == NODE_TYPE::NT_RESERVE_PLOT) {
+        auto& data = get<ReservePlotData>();
+        data.PlotToCheck.Reinit(blackboard);
+        data.ActualCity.Reinit(blackboard);
+        data.ReservationValue.Reinit(blackboard);
+        data.ReservationTag.Reinit(blackboard);
+        return;
+    }
     if (node == NODE_TYPE::NT_IS_AT_WAR) {
         auto& data = get<IsAtWarData>();
         data.MinimumNeeded.Reinit(blackboard);
@@ -3950,6 +3976,29 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         auto& data = get<LockUnitsData>();
         data.Lock.Release();
         data.SendReadySignal.Release();
+        break;
+    }
+    case NT_PURCHASE_PLOT: {
+        auto& data = get<PurchasePlotData>();
+        data.ActualCity.Release();
+        data.Position.Release();
+        data.Contract.Release();
+        break;
+    }
+    case NT_CANCEL_CONTRACT: get<CancelContractData>().ContractId.Release(); break;
+    case NT_PLAYER_ABILITY_DECORATOR: {
+        auto& data = get<HasPlayerAbilityData>();
+        data.FailIfNone.Release();
+        data.BuildersMakeWonders.Release();
+        data.BuildersMakeDistricts.Release();
+        break;
+    }
+    case NT_RESERVE_PLOT: {
+        auto& data = get<ReservePlotData>();
+        data.PlotToCheck.Release();
+        data.ActualCity.Release();
+        data.ReservationValue.Release();
+        data.ReservationTag.Release();
         break;
     }
     case NT_IS_AT_WAR: {

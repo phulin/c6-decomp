@@ -12,6 +12,7 @@
 #include "FixedPointT.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
+#include <memory>
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -116,6 +117,8 @@ public:
     Manager* m_treeManager{};
     GameCore::Message::Handle m_onRequestUnitHandle;
     std::string m_ownerName, m_name;
+    // City event triggers borrow the host map view until the tree is recycled.
+    std::unique_ptr<Map::Plot::Instance> triggerPlot;
     GameModifierAnalysis m_trigger;
     unsigned m_operationId{UINT32_MAX};
     std::vector<Control::Handle> m_managedContracts;

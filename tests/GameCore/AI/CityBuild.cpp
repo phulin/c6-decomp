@@ -1,5 +1,11 @@
 #include "CombatParticipants.hpp"
 #include "BehaviorTreeGame.hpp"
+#include "CampAttackRules.hpp"
+#include "GameCore/AI/BehaviorTree/ReservePlotNode.hpp"
+#include "GameCore/AI/BehaviorTree/PurchasePlotNode.hpp"
+#include "GameCore/AI/BehaviorTree/CancelContractNode.hpp"
+#include "GameCore/AI/BehaviorTree/HasPlayerAbilityDecorator.hpp"
+#include "GameCore/Unit/Commands/Production.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
@@ -4357,6 +4363,273 @@ void recommendationOrder(Fixture& f) {
     f.queue.effects.delayed_death = false;
 }
 
+void districtPlotContracts(Fixture& f, GameCore::AI::BehaviorTree::Manager& manager,
+                           GameCore::Map::Improvement::Builder& builder) {
+    namespace bt = GameCore::AI::BehaviorTree;
+    using enum bt::ACTION_STATE;
+    using enum bt::DataTypes;
+    using Ability = bt::HasPlayerAbilityDecorator;
+    auto& player = f.game.players[0];
+    auto& ai = f.ai();
+    auto& plot = ai.plots.at(1);
+    auto& tile = f.rules.plots.at(f.map.GetPlotIndex(plot.location));
+    tile.owner = -1;
+    tile.city_id = none;
+    plot.can_build_district = plot.can_purchase = true;
+    plot.districts_q8 = {0, 8 * 256};
+    setCityEvent(ai, 2, "Build City District");
+    ai.CheckForDistrict(f.gameplay);
+    auto* tree = manager.FindById(ai.eventTrees()[2]);
+    check(tree && tree->m_numNodes == 7, "SQL district prefix");
+    auto& purchaseNode = tree->m_definitions[5];
+    auto& purchase = purchaseNode.Data.get<bt::PurchasePlotData>();
+    auto& guard = tree->m_definitions[4].Data.get<bt::ContractData>();
+    auto& decode = tree->m_definitions[1].Data.get<bt::DecodeTriggerData>();
+    purchaseNode.Data.SyncNodeData(purchaseNode.NodeType, tree->EditBlackboard());
+    const auto update = [&] { return bt::PurchasePlotNode::Update(purchaseNode.Data, player, *tree); };
+    const auto execute = [&] { bt::PurchasePlotNode::Execute(purchaseNode.Data, *tree, manager, player); };
+    check(purchase.Position.Get() == decode.OutputLocation.Get() && purchase.Contract.Get() == guard.Contract.Get() &&
+          guard.TurnsUntilRun.Get() && *guard.TurnsUntilRun.Get() == 10, "purchase shares the site and decorator output");
+    constexpr GameCore::AI::Control::ControlPriority normal{2};
+    check(tree->Update(normal) && tree->m_actionStates[5] == BT_RUNNING && purchase.MakeContract &&
+          purchase.PlotContract && *purchase.Contract.Get() == int(purchase.PlotContract) &&
+          purchase.ContractOwner == GameCore::PlayerTypes{0}, "unowned plot submits a purchase request");
+    auto handle = tree->GetContract(purchase.PlotContract);
+    check(handle.As<GameCore::AI::Control::PurchasePlotContract>() && handle->GetOwner() == tree->GetControlId() &&
+          handle->GetPriority() == 2 && handle->GetProgress() == Progress::submitted,
+          "tree manages the unaccepted plot request");
+    execute();
+    check(tree->m_managedContracts.size() == 1 && update() == BT_RUNNING && !purchase.MakeContract,
+          "live purchase contract suppresses a duplicate");
+    auto* tail = manager.CreateOneUseBehaviorTree("District Helpers", "City");
+    check(tail && tail->m_numNodes == 5, "SQL builder helper nodes");
+    auto& abilityNode = tail->m_definitions[1];
+    auto& ability = abilityNode.Data.get<bt::HasPlayerAbilityData>();
+    auto& decision = tail->m_decisionStates[1];
+    auto& build = tail->m_definitions[2].Data.get<bt::BuildFromCityData>();
+    auto& cancel = tail->m_definitions[3];
+    auto& protect = tail->m_definitions[4].Data.get<bt::ProtectUnitData>();
+    abilityNode.Data.SyncNodeData(abilityNode.NodeType, tail->EditBlackboard());
+    cancel.Data.SyncNodeData(cancel.NodeType, tail->EditBlackboard());
+    auto& contract = cancel.Data.get<bt::CancelContractData>().ContractId;
+    check(contract.Get() == build.ContractId.Get() && protect.DamagePercentage.Get() &&
+          !protect.DamagePercentage.Get()->raw, "builder cancellation shares its contract ID and protection threshold is zero");
+    GameCore::XP2::Unit::Commands::Manager commands;
+    ProductionCommands::World production{builder};
+    commands.worlds.production = &production;
+    f.game.commands = &commands;
+    auto decide = [&] { return tail->UpdateNode(1, player, abilityNode, decision); };
+    check(decide() == BT_SUCCESS && !ability.HasPassed && Ability::Next(1, decision) == decision.Jump,
+          "builder without district production skips the child");
+    auto* flags = tail->EditBlackboard().GetList<bool>(BOOL_DATA);
+    (*flags)[ability.FailIfNone.Index()] = true;
+    check(decide() == BT_FAILURE, "explicit failure on missing ability");
+    production.players[0].EditUnitModifiedDistrictPercent(1);
+    check(decide() == BT_READY && ability.HasPassed && Ability::Next(1, decision) == decision.FirstChild,
+          "positive production enables builder");
+    ability.BuildersMakeWonders.Initialize(flags, int(BOOL_DATA), flags->emplace(true));
+    check(decide() == BT_FAILURE, "both requested abilities must pass");
+    production.players[0].EditUnitModifiedWonderPercent(1);
+    check(decide() == BT_READY, "wonder and district charge abilities");
+    auto state = BT_SUCCESS;
+    check(Ability::ParentUpdate(state, BT_READY, 2, abilityNode.Data, decision) == 0 && state == BT_SUCCESS &&
+          Ability::ParentUpdate(state, BT_RUNNING, 2, abilityNode.Data, decision) == decision.Jump && state == BT_RUNNING,
+          "ready child leaves parent unchanged, running propagates");
+    f.game.commands = nullptr;
+    *contract.Get() = int(purchase.PlotContract);
+    check(tail->UpdateNode(3, player, cancel, tail->m_decisionStates[3]) == BT_SUCCESS,
+          "bound ID permits cancellation");
+    bt::CancelContractNode::Execute(cancel.Data, *tail, manager, player);
+    check(handle->GetProgress() == Progress::submitted, "other tree cannot cancel this request");
+    bt::CancelContractNode::Execute(cancel.Data, *tree, manager, player);
+    check(handle->GetProgress() == Progress::cancelled && *purchase.Contract.Get() == int(handle->GetId()),
+          "cancel does not clear the shared ID");
+    tree->RemoveContract(purchase.PlotContract);
+    tile.owner = 1;
+    check(update() == BT_FAILURE, "cannot buy a foreign site");
+    tile.owner = 0;
+    tile.city_id = first;
+    check(update() == BT_SUCCESS && !purchase.MakeContract, "already owned site succeeds");
+    *decode.OutputLocation.Get() = PlotCoord::Default();
+    check(update() == BT_SUCCESS, "invalid site skips purchase");
+    bt::NodeData empty;
+    empty.value.emplace<bt::PurchasePlotData>();
+    check(bt::PurchasePlotNode::Update(empty, player, *tree) == BT_ERROR, "missing position field");
+    empty.value.emplace<bt::CancelContractData>();
+    check(bt::CancelContractNode::Update(empty, BT_READY, false, player, *tree) == BT_ERROR, "missing cancellation ID");
+    manager.DestroyTree(tail->GetTreeId(), none);
+    manager.DestroyTree(tree->GetTreeId(), none);
+    check(!f.gameplay.calls && !f.map_random.calls, "district purchase and cancellation consume no RNG");
+}
+
+void plotReservations() {
+    namespace bt = GameCore::AI::BehaviorTree;
+    using enum bt::ACTION_STATE;
+    using GameCore::FixedPoint;
+    UnitDefinitions::Restore restore;
+    Fixture f;
+    MinorCityCenter minor(f);
+    Wonders::World land{minor.builder};
+    Harvest::World harvest{minor.builder, minor.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    f.game.map_instance = &map;
+    auto& player = f.game.players[0];
+    player.game = &f.game;
+    player.roster = &f.roster;
+    player.ai_control = &f.control;
+    f.control.initialized = true;
+    f.config.slots[0].status = 1;
+    auto& ai = f.ai();
+    Test::DefinitionContext catalog(f.game);
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    UnitDefinitions::append(GameCore::Definitions::GetCivilizationLevelDefinitions(),
+        [](auto& row) { row.m_CivilizationLevelTypeHash = Religion::minor_level; });
+    UnitDefinitions::append(GameCore::Definitions::GetImprovementDefinitions());
+    UnitDefinitions::append(GameCore::Definitions::GetDistrictDefinitions());
+    UnitDefinitions::append(GameCore::Definitions::GetDistrictDefinitions());
+    ai.InitializePlotAnalyzers();
+    const auto* site = FoundCity::CityHexspace::GetPlotFromCityIndex(f.map, f.record, 1);
+    auto& tile = f.rules.plots.at(site->index);
+    const auto point = site->GetLocation();
+    check(ai.IsReserved(point) && ai.TryReservePlot(point, 5, 8, 7) == -1 &&
+          ai.IsReserved(PlotCoord::Default()) && ai.TryReservePlot(PlotCoord::Default(), 5, 8, 7) == -1,
+          "unowned and missing plots are unavailable");
+    tile.owner = 0;
+    tile.city_id = first;
+    ai.evaluators.at(1).GetEvaluation().ImprovementPresentValue[0] = FixedPoint::FromRaw(13 * 256 + 240);
+    check(!ai.IsReserved(point), "empty reservation on a city plot");
+
+    Test::BehaviorTreeGame active(&catalog.global_ai);
+    catalog.global_ai.Initialize();
+    // MinorCivCityBuilds selects this tree. Retain stock nodes 0..4 and
+    // their original jumps. The fixture ends before the tech decorator.
+    Test::CampAttackRules rules(false, false, R"(
+        INSERT INTO BehaviorTrees VALUES ('Build City Improvement');
+        INSERT INTO NodeDefinitions(NodeType, NodeId, ShapeId) VALUES ('Reserve Plot',35,2);
+        INSERT INTO NodeDataDefinitions VALUES ('Reserve Plot',0,'Map Point'), ('Reserve Plot',1,'int'),
+            ('Reserve Plot',2,'int'), ('Reserve Plot',3,'string');
+        INSERT INTO BehaviorTreeNodes VALUES
+            ('Build City Improvement',0,29,'Sequence'), ('Build City Improvement',1,0,'Decode Trigger'),
+            ('Build City Improvement',2,29,'Sequence'), ('Build City Improvement',3,19,'Concurrent'),
+            ('Build City Improvement',4,0,'Reserve Plot');
+        INSERT INTO TreeData(DefnId,NodeId,TreeName,Tag) VALUES
+            (2,1,'Build City Improvement','Needed Improvement'), (4,1,'Build City Improvement','City'),
+            (5,1,'Build City Improvement','Location'), (8,1,'Build City Improvement','Present Value'),
+            (0,4,'Build City Improvement','Location'), (1,4,'Build City Improvement','City'),
+            (2,4,'Build City Improvement','Present Value');
+        -- District prefix 0..6. The separate helper sequence projects
+        -- district nodes 25,31,32 and improvement node 16.
+        INSERT INTO BehaviorTrees VALUES ('Build City District'), ('District Helpers');
+        INSERT INTO NodeDefinitions(NodeType,NodeId,ShapeId) VALUES
+            ('Purchase Plot',16,1), ('Cancel Contract',45,2), ('Has Player Ability',54,3),
+            ('Build Unit',4,1), ('Protect Unit',33,1);
+        INSERT INTO NodeDataDefinitions VALUES ('Purchase Plot',0,'int'), ('Purchase Plot',1,'Map Point'),
+            ('Purchase Plot',2,'int'), ('Has Player Ability',0,'bool'), ('Has Player Ability',2,'bool'),
+            ('Build Unit',0,'UnitTypesList'), ('Build Unit',4,'int'), ('Build Unit',7,'Map Point'),
+            ('Build Unit',8,'int'), ('Cancel Contract',0,'int'), ('Protect Unit',1,'float');
+        INSERT INTO BehaviorTreeNodes VALUES
+            ('Build City District',0,35,'Sequence'), ('Build City District',1,0,'Decode Trigger'),
+            ('Build City District',2,9,'Concurrent'), ('Build City District',3,7,'Sequence'),
+            ('Build City District',4,6,'Contract Manager Decorator'), ('Build City District',5,0,'Purchase Plot'),
+            ('Build City District',6,0,'Reserve Plot'), ('District Helpers',0,5,'Sequence'),
+            ('District Helpers',1,4,'Has Player Ability'), ('District Helpers',2,0,'Build Unit'),
+            ('District Helpers',3,0,'Cancel Contract'), ('District Helpers',4,0,'Protect Unit');
+        INSERT INTO TreeData(DefnId,NodeId,TreeName,Tag,DefaultData) VALUES
+            (3,1,'Build City District','Needed District',NULL), (4,1,'Build City District','City',NULL),
+            (5,1,'Build City District','Location',NULL), (6,1,'Build City District','Needed Tech',NULL),
+            (7,1,'Build City District','Needed Civic',NULL), (8,1,'Build City District','Present Value',NULL),
+            (0,4,'Build City District','District Purchase Contract',NULL), (2,4,'Build City District',NULL,'10'),
+            (1,5,'Build City District','Location',NULL), (2,5,'Build City District','District Purchase Contract',NULL),
+            (0,6,'Build City District','Location',NULL), (1,6,'Build City District','City',NULL),
+            (2,6,'Build City District','Present Value',NULL), (0,1,'District Helpers',NULL,'0'),
+            (2,1,'District Helpers',NULL,'1'), (0,2,'District Helpers','Builder Type',NULL),
+            (4,2,'District Helpers','Hurry District Contract',NULL), (7,2,'District Helpers','Location',NULL),
+            (8,2,'District Helpers','Present Value',NULL), (0,3,'District Helpers','Hurry District Contract',NULL),
+            (1,4,'District Helpers',NULL,'0');
+    )");
+    bt::Factory::Edit().Initialize();
+    bt::BehaviorTree::InitializeUpdateFunctions();
+    bt::Manager manager;
+    manager.Initialize(&player);
+    player.behavior_trees = &manager;
+    auto& info = const_cast<GameCore::AI::CityPlotInfo&>(ai.evaluators.at(1).GetEvaluation());
+    info.Owned = info.CanBuildImprovement = true;
+    ai.setBestImprovement(GameCore::ImprovementTypes{0});
+    setCityEvent(ai, 3, "Build City Improvement");
+    ai.CheckForImprovement();
+    ai.CheckForImprovement();
+    auto* tree = manager.FindById(ai.eventTrees()[3]);
+    check(tree && tree->m_numNodes == 5 && tree->m_isTemporary && tree->GetTrigger().City == &f.record &&
+          tree->GetTrigger().Plot && &tree->GetTrigger().Plot->plot == site &&
+          tree->GetTrigger().Improvement == GameCore::ImprovementTypes{0} && f.control.controllers.size() == 1,
+          "city posts a single improvement tree with the selected site");
+    constexpr GameCore::AI::Control::ControlPriority normal{2};
+    const auto controller = tree->GetControlId();
+    auto& node = tree->m_definitions[4];
+    auto& state = node.Data.get<bt::ReservePlotData>();
+    auto& decode = tree->m_definitions[1].Data.get<bt::DecodeTriggerData>();
+    node.Data.SyncNodeData(node.NodeType, tree->EditBlackboard());
+    check(node.NodeType == bt::NODE_TYPE::NT_RESERVE_PLOT && node.NumSharedData == 3 &&
+          state.PlotToCheck.Get() == decode.OutputLocation.Get() &&
+          state.ReservationValue.Get() == decode.OutputPresentValue.Get() && !state.ReservationTag.Get(),
+          "copied node shares trigger fields");
+    const auto& hold = ai.reservations().at(1);
+    check(tree->Update(normal) && tree->m_actionStates[4] == BT_SUCCESS &&
+          state.CityId == first && state.ReservedLoc == 1 && hold.Controller == controller &&
+          hold.Value == FixedPoint{13} && !hold.Tag && ai.IsReserved(point) &&
+          ai.GetReservedPlot(controller, 0) == point, "decoded integer bid reserves the live evaluator");
+    bt::ReservePlotNode::Execute(node.Data, *tree, manager, player);
+    auto decide = [&] { return bt::ReservePlotNode::Update(node.Data, BT_RUNNING, true, player, *tree); };
+    f.config.slots[0].status = 3;
+    *decode.OutputLocation.Get() = PlotCoord::Default();
+    check(decide() == BT_SUCCESS && ai.IsReserved(point), "human returns before releasing");
+    f.config.slots[0].status = 1;
+    check(decide() == BT_SUCCESS && !ai.IsReserved(point) && state.ReservedLoc == 1 &&
+          hold.Controller == none && !hold.Value.raw && !hold.Tag && !ai.GetReservedPlot(controller, 0).IsValid(),
+          "absent point releases the old slot and preserves node state");
+    auto* strings = tree->EditBlackboard().GetList<std::string>(bt::DataTypes::STRING_DATA);
+    state.ReservationTag.Initialize(strings, int(bt::DataTypes::STRING_DATA), strings->emplace("District"));
+    *decode.OutputLocation.Get() = point;
+    *decode.OutputCity.Get() = none;
+    check(decide() == BT_SUCCESS && hold.Tag == GameCore::Utilities::MakeHash("District") &&
+          ai.GetReservedPlot(controller, hold.Tag) == point, "plot owner fallback and tag hashing");
+    check(ai.TryReservePlot(point, controller, -3, 91) == 1 &&
+          ai.TryReservePlot(point, 99, 17, 92) == -1 && hold.Controller == controller &&
+          hold.Value == FixedPoint{-3} && hold.Tag == 91, "same controller can lower bid, exact delta loses");
+    const auto higher = FixedPoint::FromRaw(17 * 256 + 1);
+    check(ai.TryReservePlot(point, 99, higher, 92) == 1 && !ai.IsReserved(point),
+          "one Q8 step beyond delta wins, stale controller no longer protects the site");
+    ai.ReleaseReservation(1, controller);
+    check(hold.Controller == 99 && hold.Value == higher && hold.Tag == 92, "old owner cannot release replacement");
+    GameCore::AI::CityPlotReservationInfo copy;
+    copy = hold;
+    auto moved = std::move(copy);
+    copy = std::move(moved);
+    check(copy.Controller == 99 && copy.Value == higher && copy.Tag == 92 &&
+          moved.Controller == copy.Controller && moved.Value == copy.Value && moved.Tag == copy.Tag,
+          "copy and move preserve independent reservation values");
+    check(ai.TryReservePlot(point, controller, -100, 70) == 1, "stale bid replaced unconditionally");
+    tile.owner = 1;
+    check(decide() == BT_ERROR && hold.Controller == none, "foreign owner fails after release");
+    tile.owner = 0;
+    tile.city_id = none;
+    check(decide() == BT_FAILURE, "no city to select");
+    f.record.SetAiController(controller);
+    check(decide() == BT_FAILURE && state.CityId == first && state.ReservedLoc == -1,
+          "first controlled city is selected but cannot reserve unowned plot");
+    state.CityId = first + 1;
+    state.ReservedLoc = 1;
+    *decode.OutputLocation.Get() = PlotCoord::Default();
+    check(decide() == BT_FAILURE && !f.gameplay.calls && !f.map_random.calls,
+          "lost previous city fails even with no new point and consumes no RNG");
+    manager.DestroyTree(tree->GetTreeId(), none);
+    check(!manager.FindById(ai.eventTrees()[3]), "reservation tree releases shared data");
+    districtPlotContracts(f, manager, minor.builder);
+    bt::Factory::Edit().Reset();
+    player.behavior_trees = nullptr;
+}
+
 void plotContracts() {
     using namespace GameCore::AI::Control;
     using GameCore::FixedPoint;
@@ -7029,8 +7302,13 @@ void decisions() {
 void trees() {
     Fixture f;
     auto& a = f.ai();
-    auto& m = f.manager;
-    std::vector<Trigger> triggers;
+    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
+    Wonders::World land{builder};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    f.game.map_instance = &map;
     GameCore::Definition::BehaviorTreeCollection rows;
     auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
     row->SetTreeName("build");
@@ -7076,14 +7354,6 @@ void trees() {
           next->GetTrigger().Building == GameCore::BuildingTypes{-1} &&
           next->GetTrigger().Civic == GameCore::CivicTypes{9} && !f.gameplay.calls, "missing unit civic");
     manager.DestroyTree(a.eventTrees()[1], none);
-    m.create_tree = [&](GameCore::AI::CityBuild& src, const std::string& name, Int priority) {
-        check(&src == &a && priority == 2 && name == "zone", "district tree at city priority");
-        return 11u;
-    };
-    m.assign_trigger = [&](Id tree, const Trigger& trigger) {
-        check(a.eventTrees()[2] == tree, "store district tree ID before trigger assignment");
-        triggers.push_back(trigger);
-    };
     f.control.controllers.push_back({5});
     check(a.IsValidReservation({5, 80}) && !a.IsValidReservation({6, 80}) &&
           !a.IsValidReservation({}), "only live control IDs hold reservations");
@@ -7098,12 +7368,17 @@ void trees() {
     check(a.GetBestDistrict(where, f.gameplay) == 1 && where == PlotCoord{14, 8} &&
           f.gameplay.calls == 2 && f.gameplay.seed == 3554416254u, "draw 0 retains then draw 1 replaces");
     f.zones[1].technology = 12;
-    setCityEvent(a, 2, "zone");
+    setCityEvent(a, 2, "build");
     a.CheckForDistrict(f.gameplay);
     a.CheckForDistrict(f.gameplay);
-    check(triggers.size() == 1 && triggers.back().item == ProductionItem{Kind::district, 1} &&
-          triggers.back().plot == f.map.GetPlot(14, 8) && triggers.back().technology == 12 &&
+    const auto* district = manager.FindById(a.eventTrees()[2]);
+    check(district && district->m_isTemporary && district->GetTrigger().City == &f.record &&
+          district->GetRequestPriority() == GameCore::AI::Control::ControlPriority{2} &&
+          district->GetTrigger().District == GameCore::DistrictTypes{1} && district->GetTrigger().Plot &&
+          &district->GetTrigger().Plot->plot == f.map.GetPlot(14, 8) &&
+          district->GetTrigger().Technology == GameCore::TechTypes{12} &&
           f.gameplay.calls == 4 && f.gameplay.seed == 3596950572u, "district trigger draws once per tie");
+    manager.DestroyTree(a.eventTrees()[2], none);
 }
 
 void economicContracts() {
@@ -8301,7 +8576,7 @@ void sites() {
     auto& a = f.ai();
     auto& m = f.manager;
     std::vector<Trigger> triggers;
-    m.create_tree = [](GameCore::AI::CityBuild&, const std::string& name, Int) { return name == "mine" ? 15u : 16u; };
+    m.create_tree = [](GameCore::AI::CityBuild&, const std::string&, Int) { return 16u; };
     m.assign_trigger = [&](Id, const Trigger& trigger) { triggers.push_back(trigger); };
     f.control.controllers.push_back({8});
     a.plots = {{{13, 8}, false, true, false, {}, {8, 1}, {0, 3000, 3000}, {200}, true, true, 1},
@@ -8310,7 +8585,6 @@ void sites() {
     auto* second = f.map.GetPlot(11, 8);
     auto* third = f.map.GetPlot(12, 9);
     a.setBestImprovement(GameCore::ImprovementTypes{0});
-    setCityEvent(a, 3, "mine");
     check(a.GetBestImprovementToMake() == 0 && a.GetBestLocationFor(0, 2, false) == second &&
           a.GetBestLocationFor(0, -1, false) == third, "first legal negative and highest unreserved value");
     GameCore::Map::Improvement::Builder rules{f.cities, f.rules};
@@ -8323,9 +8597,6 @@ void sites() {
     check(a.GetBestLocationFor(0, -1, true) == second && !a.GetBestLocationFor(-1, -1, true) &&
           a.ImprovementValue(0, nullptr) == 50 && a.ImprovementValue(0, second) == -2 &&
           a.ImprovementValue(0, f.map.GetPlot(13, 8)) == 200, "resource gate and explicit reserved value");
-    a.CheckForImprovement();
-    check(triggers.size() == 1 && triggers.back().plot == third && !triggers.back().item &&
-          triggers.back().improvement == 0, "improvement trigger");
     setCityEvent(a, 4, "wonder");
     f.building_defs[1].rules.wonder = f.building_defs[2].rules.wonder = true;
     GameCore::AI::CityPlanner planner;
@@ -8339,7 +8610,7 @@ void sites() {
     };
     a.CheckForWonder();
     a.CheckForWonder();
-    check(triggers.size() == 2 && triggers.back().plot == second && triggers.back().technology == 6 &&
+    check(triggers.size() == 1 && triggers.back().plot == second && triggers.back().technology == 6 &&
           triggers.back().item == ProductionItem{Kind::building, 2} && triggers.back().wonder_value == 3,
           "preferred wonder wins tie, skips reservations and reports whole value");
 }
@@ -9816,6 +10087,7 @@ int main() {
     cityBuildArchive();
     jobs();
     plotContracts();
+    plotReservations();
     plotEvaluations();
     traderValues();
     unitValues();
@@ -9878,9 +10150,6 @@ int main() {
 // XP2 test 0x1fdee30 CityBuild::CanBuildUnit
 // XP2 test 0x1fdf060 CityBuild::EstimateTurnsToBuild
 // XP2 test 0x1fdf0f0 CityBuild::EstimateTurnsToBuild
-// XP2 test 0x1fdf520 CityBuild::IsReserved
-// XP2 test 0x1fdf600 CityBuild::TryReservePlot
-// XP2 test 0x1fdf8b0 CityBuild::ReleaseReservation
 // XP2 test 0x1fe0830 CityBuild::DesiresGarrison
 // XP2 test 0x1fe09a0 CityBuild::BestExpectedYieldFor
 // XP2 test 0x1fe0a80 CityBuild::Init
