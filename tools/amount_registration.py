@@ -45,9 +45,10 @@ def check():
     registered = re.findall(r"RegisterEffect<GameEffects::Effects::(\w+)>\(registry, game\);", source)
     require(set(registered) == products and registered == [p for p in order if p in products],
             "missing, duplicate or unordered scalar effect registration")
-    getters = {row["implementation"]: row["rva"] for row in read_tsv(docs / "effect_metadata.tsv")}
+    getters = {label: address for address, labels in native.symbols.items()
+               for label in labels if label.endswith("::GetTypeName()")}
     image = native.image.read_bytes()
-    names = {literal(image, native.body(getters[f"GameEffects::Effects::{p}::GetTypeName"])[0])
+    names = {literal(image, native.body(getters[f"GameEffects::Effects::{p}::GetTypeName()"])[0])
              for p in products}
     catalog = native.image.parents[1] / "c6-re/artifacts/linux-village-research-boost/native-3/rules/gameplay.sqlite"
     require(digest(catalog) == "c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e", "stock rules")

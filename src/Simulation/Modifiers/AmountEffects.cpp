@@ -4,9 +4,27 @@
 #include "GameCore/City/Combat.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Rules/Appeal/Instance.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/HealthModifiers.hpp"
+#include "GameCore/Unit/Operations/ReligiousActions.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "GameEffects/Effects/CityFounding.hpp"
+#include "GameEffects/Effects/CulturalIdentity.hpp"
+#include "GameEffects/Effects/GreatPeople.hpp"
 #include "GameEffects/Effects/Growth.hpp"
+#include "GameEffects/Effects/Movement.hpp"
 #include "GameEffects/Effects/Production.hpp"
+#include "GameEffects/Effects/Purchase.hpp"
+#include "GameEffects/Effects/Religion.hpp"
+#include "GameEffects/Effects/Research.hpp"
 #include "GameEffects/Effects/Resources.hpp"
+#include "GameEffects/Effects/RockBand.hpp"
+#include "GameEffects/Effects/Tourism.hpp"
+#include "GameEffects/Effects/Trade.hpp"
 
 namespace Simulation::Modifiers {
 
@@ -15,31 +33,64 @@ void RegisterAmountEffects(ModifierRegistry& registry, GameEffects::Instance& ga
     // Preserve the relative startup order in _GLOBAL__sub_I__GameEffects_XP2_All.cpp.
     RegisterEffect<GameEffects::Effects::AdjustCityHitPoints>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllDistrictProductionModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustBorderExpansion>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBuildingHousing>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAmenitiesFromCityStates>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAmenitiesFromGreatPeople>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAmenitiesFromReligion>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityAppeal>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityExtraDistricts>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityGrowth>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityHousingFromGreatPeople>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityHousingFromGreatWorks>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityInnerDefense>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityOuterDefense>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityRangedStrike>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityReligionExtraPromotions>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustEmbarkedUnitMovement>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustFaithPeacefulReligionFounders>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustFreeCivicBoostFirstTradingPostEachCiv>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustFreeCivicBoostWonderEra>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustFreeTechBoostFirstTradingPostEachCiv>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustFreeTechBoostWonderEra>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustImprovementHousing>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerOwnedLuxuryAmenities>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerStealTechBoosts>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerTourism>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlotPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPolicyAmenity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPolicyHousing>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustRiverWonderProduction>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustTradeRouteCapacity>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitMaintenanceDiscount>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWaterHousing>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWonderProduction>(registry, game);
+    RegisterEffect<GameEffects::Effects::GrantPlayerReligiousPressureGreatPersonActivated>(registry, game);
+    RegisterEffect<GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllUnitProductionModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAirDefenseBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityCombatBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityGoldFromCitizens>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityHousingPerDistrict>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityReligionPressure>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityReligiousCombatBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityReligiousHeal>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityResourceHarvestBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustImprovementAmenity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerAlliancePointsForCommonEnemyModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerAlliancePointsForModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerAlliancePointsForTradeModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerAerodromeBuildingConstructed>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerArmyKilled>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerArtifactExtracted>(registry, game);
@@ -60,19 +111,33 @@ void RegisterAmountEffects(ModifierRegistry& registry, GameEffects::Instance& ga
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerTechBoost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerTradeRouteCompleted>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerUnitPromotionEarned>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerTourismFromNationalParks>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTraitAmenity>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustWMDMaintenanceModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustAllGreatWorksTourismModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustAllGreatWorksYieldsModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityEntertainment>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityExtraAccumulate>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityExtraAccumulateForStrategicDiversity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityExtraAmenityForLuxuryDiversity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityFriendlyCombatBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityGreenEnergyTourism>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityImprovementTourism>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityNationalParkTourism>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityTourismPerFeature>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGrievanceDecay>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGrievanceGeneration>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustLoyaltyFromGreatWorksCitizenModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustModifiedFreePowerInCity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustNaturalWonderAmenity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerAdjustFavorFromDelegations>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerAdjustFavorFromEmbassies>(registry, game);
 }
