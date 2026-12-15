@@ -829,7 +829,13 @@ GameAttribute CityYields::CalculateYield(Index yield, Hash kind) const {
     modifier = add(modifier, add(q8(row.modifier_percent), q8(diplomatic)));
     modifier = add(modifier, GetPowerYieldModifier(yield));
     if (yield != rules.defs.types.food) {
-        modifier = add(modifier, GetHappinessNonFoodYieldModifier(happiness, yield));
+        // 0x2895775..0x2895792 reads Growth at evaluation time. The Palace
+        // can change amenities between the founding bids and the first order.
+        using Growth = GameCore::City::Growth;
+        const auto mood = economic
+            ? Growth::GetHappiness(city, Growth::GetAmenities(city.growth.sources, *economic), *economic)
+            : happiness;
+        modifier = add(modifier, GetHappinessNonFoodYieldModifier(mood, yield));
         const auto level = GameCore::City::Growth::GetLoyaltyLevel(loyalty_q8);
         constexpr std::array loyalty_percent{-100, -50, -25, 0};
         if (level != -1) modifier = add(modifier, q8(loyalty_percent[level]));

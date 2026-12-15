@@ -150,6 +150,8 @@ struct CityYields {
     Index game_era = 0;
     bool fully_powered = false, capital = false;
     Happiness happiness = Happiness::Content;
+    // NPC cities can evaluate production before their first turn refresh.
+    const Economic* economic = nullptr;
     Index loyalty_q8 = 100 * 256;
     std::vector<HappinessYield> happiness_modifiers{};
     std::vector<Index> outside_improvements{}, improvement_plots{};

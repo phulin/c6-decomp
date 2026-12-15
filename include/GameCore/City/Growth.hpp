@@ -53,7 +53,7 @@ private:
 struct City;
 }
 
-namespace GameCore::City { struct BuildQueue; }
+namespace GameCore::City { struct BuildQueue; struct Buildings; }
 namespace GameCore::Configuration::Game { struct Instance; }
 namespace GameCore::Definition { struct StartEra; }
 
@@ -492,6 +492,7 @@ struct AmenitySources : AmenityModifiers {
     std::int32_t bankruptcy = 0;
 
     // Optional live bindings replace the corresponding resolved numbers.
+    const GameCore::City::Buildings* buildings = nullptr;
     const GrowthPlots* area = nullptr;
     std::uint32_t city_id = UINT32_MAX; // Owner's resources and diplomacy use the full ID.
     const GameCore::Player::Resources* resources = nullptr;

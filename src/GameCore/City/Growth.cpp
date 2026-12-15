@@ -1492,11 +1492,16 @@ namespace GameCore::City {
 std::int32_t Growth::GetAmenitiesFromEntertainment(const Simulation::GrowthSources& sources) noexcept {
     const auto& amenities = sources.amenities;
     std::int32_t total = 0;
-    for (const auto& building : sources.buildings) {
+    for (std::size_t i = 0; i < sources.buildings.size(); ++i) {
+        const auto& building = sources.buildings[i];
         const auto bonus = building.GetEntertainmentBonusWithPower();
         if (building.entertainment <= 0 && bonus <= 0) continue;
         if (building.regional_range <= 0) {
-            if (building.present && !building.pillaged) {
+            const auto type = static_cast<std::int32_t>(i);
+            const bool active = amenities.buildings
+                ? amenities.buildings->HasBuilding(type) && !amenities.buildings->IsPillaged(type)
+                : building.present && !building.pillaged;
+            if (active) {
                 total = Simulation::AddPoints(total, building.entertainment);
                 if (amenities.fully_powered) total = Simulation::AddPoints(total, bonus);
             }

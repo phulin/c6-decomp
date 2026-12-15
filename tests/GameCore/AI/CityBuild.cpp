@@ -783,19 +783,21 @@ void jobs() {
     check(m.IsDoneOffTurn() && m.DoOffTurn({}) == Status::idle, "all jobs finished");
 }
 
+struct RepairEffects final : CityEndEffects {
+    void StartDestroy(Id, int) override { throw 1; }
+    std::span<const Id> DistrictOrder(Id) const override { throw 1; }
+    TurnDistrict* FindDistrict(int, Id) override { throw 1; }
+    void SignalBesieged(Id) override { throw 1; }
+    void NotifyBesieged(int, Id, Id) override { throw 1; }
+    int GarrisonHeal() const override { throw 1; }
+    bool IsMajor(int) const override { return false; }
+    bool CanRaze(Id, int) const override { throw 1; }
+    void ReportDamage(Id, Id, int, int) override { throw 1; }
+};
+
 void repairProjectValues(Fixture& f, DistrictWork& centerDistrict, GameCore::AI::GlobalAi& global) {
     using namespace GameCore::AI;
-    struct Effects final : CityEndEffects {
-        void StartDestroy(Id, int) override { throw 1; }
-        std::span<const Id> DistrictOrder(Id) const override { throw 1; }
-        TurnDistrict* FindDistrict(int, Id) override { throw 1; }
-        void SignalBesieged(Id) override { throw 1; }
-        void NotifyBesieged(int, Id, Id) override { throw 1; }
-        int GarrisonHeal() const override { throw 1; }
-        bool IsMajor(int) const override { return false; }
-        bool CanRaze(Id, int) const override { throw 1; }
-        void ReportDamage(Id, Id, int, int) override { throw 1; }
-    } effects;
+    RepairEffects effects;
     GameCore::Game::Instance active;
     struct RestoreGame {
         GameCore::Game::Instance* saved = GameCore::Context::Globals::GetGame();
@@ -5354,7 +5356,17 @@ void archivedOpeningProduction() {
           list[0].SubjectRequirementHash == MakeHash("MONUMENT_FULL_LOYALTY_REQUIREMENTS") &&
           !list[1].EffectAnalyzer, "stock Monument arguments and subject");
 
+    auto& repairProject = defs.append(GetProjectDefinitions(), [](auto& row) {
+        row.SetProjectType("PROJECT_REPAIR_OUTER_DEFENSES");
+        row.SetIsOuterDefenseRepair(true);
+    });
+    GlobalAi::ProjectModifiers projectModifiers;
+    projectModifiers.emplace_back();
+    global.m_projectModifiers = &projectModifiers;
+    RepairEffects repairEffects;
     for (const auto& row : openings) {
+        GameCore::Definition::Building_XP2 growthRows[2]{};
+        growthRows[1].entertainment = 2; // Buildings.Entertainment for BUILDING_PALACE
         Fixture f;
         f.record.founded = row.turn;
         f.manager.units.resize(3);
@@ -5389,7 +5401,12 @@ void archivedOpeningProduction() {
             f.unit_defs[i].combat = entry->GetCombat();
         }
         // Prince BonusMinorStartingUnits and StartEras.StartingMeleeStrengthMinor.
-        units.max_melee = 25;
+        f.config.start_era = MakeHash("ERA_ANCIENT");
+        auto& start = f.config.start_eras.emplace_back(f.config.start_era, -4000);
+        start.starting_melee_strength_minor = 25;
+        start.starting_population_capital = 1;
+        start.starting_amenities_capital = 0;
+        units.max_melee = start.GetStartingMeleeStrengthMinor();
         for (unsigned id : {1u, 2u}) units.units.try_emplace(id, 0, int(warrior), id);
         Targets targets;
         owner.external_targets = &targets;
@@ -5409,7 +5426,24 @@ void archivedOpeningProduction() {
         PlayerBuildingProduction buildings;
         buildings.build_buildings = {0};
         f.buildings.player = &buildings;
+        // Use the city's own rates instead of the detached fixture bonuses.
+        f.manager.configure = {};
+        f.record.plot_state.center = f.local.center;
+        auto& rates = f.record.yields.emplace(f.record.city, f.record.citizens, f.queue, f.rules, f.record.plot_state);
+        f.record.growth.buildings = growthRows;
+        f.building_defs[1].capital = true;
+        f.building_defs[1].rules.prerequisite_district = 0;
+        rates.buildings.resize(2);
+        rates.buildings[1].changes = {{1, 2}};
+        int garrison = 0, damage = 0;
+        TurnDistrict combat{0, garrison, damage};
+        center.cityCenter.combat = &combat;
+        OuterDefenseRepair repair{f.zoning.districts, repairEffects, 10, 0, row.turn, 3};
+        f.projects.repair = &repair;
+        f.project_defs[0] = repairProject;
+        f.queue.project_multipliers_q8 = {256};
         auto& city = f.ai();
+        expect(city.yields == &rates, "city-owned rates");
         MilitaryOffTurnTest::MinorPreferences(military, global, owner.difficulty);
         expect(!military.GetUnitPreference(GameCore::UnitPromotionClassTypes{0}).raw, "minor recon preference");
         auto& production = center.strategy.GetUnitProduction();
@@ -5442,13 +5476,25 @@ void archivedOpeningProduction() {
         }
         expect(production.GetUnitEfficiency(ranged).raw == row.slingerAmount, "Slinger raw efficiency");
 
-        // Project the aggregate production pending full tile and amenity reconstruction.
-        f.rates.effects[1].change = row.baseProduction;
-        f.rates.effects[1].modifier_percent = 0;
-        f.rates.happiness = Happiness::Displeased;
-        const int output = f.rates.GetProductionYield(0x15d11e18u);
-        expect(output == row.production && f.rates.GetProductionYield(0xd8a30267u) == output, "production");
-        constexpr FixedPoint rate{2};
+        // Placement sets starting amenities and population before the AI
+        // analyzes the center. Only aggregate worked Production was captured.
+        f.record.ChangeAmenitiesFromStartingEra(f.cities.GetStartingCapitalAmenities());
+        f.record.city.population = f.cities.GetStartingCapitalPopulation();
+        f.defs.terrain_changes = {{f.defs.terrains[0].GetTerrainTypeHash(), {py::production, row.baseProduction}}};
+        f.record.citizens.AssignCitizenToWorkPlot(0, 0, false);
+        const auto& growth = f.record.GetGrowth();
+        const auto& economic = f.grants.economic;
+        expect(growth.GetAmenitiesNeeded(f.record.city, economic) == 1 &&
+               growth.GetAmenities(growth.sources, economic) == 0, "founding amenities");
+        const auto projected = rates.CalculateYield(1, 0x15d11e18u);
+        expect(rates.GetYieldFromTiles(1) == row.baseProduction * 256 &&
+               projected.base.Value() == row.baseProduction * 256 &&
+               projected.modifier.Value() == -2560, "tiles and happiness");
+        const int output = rates.GetProductionYield(0x15d11e18u);
+        expect(output == row.production && rates.GetProductionYield(0xd8a30267u) == output, "production");
+        const auto rate = center.strategy.GetPlayerDiscount();
+        const int horizon = global.GetHorizon(ValueHorizon::STANDARD);
+        expect(rate.raw == 512 && horizon == 100, "discount and horizon");
         expect(!city.evaluators.empty(), "city plot evaluators");
         city.evaluators.front().Execute(0);
         // With zero discount, turns one to two isolate one turn of income.
@@ -5464,7 +5510,7 @@ void archivedOpeningProduction() {
                 ? ValueManager::NormalizeYields(FixedPoint{culture.GetYieldChange()}, GameCore::YieldTypes{4}, &owner)
                 : ValueManager::Value(GameCore::UnitTypes{i}, {}, 1, 2, owner, f.record);
             expect(income.raw == normalized[i], "normalized income");
-            expect(ValueManager::DiscountIncomeStream(income, rate, 100).raw == full[i] &&
+            expect(ValueManager::DiscountIncomeStream(income, rate, horizon).raw == full[i] &&
                    ValueManager::DiscountIncomeStream(income, rate, delay).raw == row.delayed[i], "discount streams");
             if (i != 3) {
                 bids[i] = city.UnitValue(i);
@@ -5474,9 +5520,9 @@ void archivedOpeningProduction() {
                 analysis.CityId = f.record.GetComponentID();
                 analysis.Building = GameCore::BuildingTypes{0};
                 analysis.Player = &owner;
-                analysis.DiscountRate = 2;
+                analysis.DiscountRate = rate.raw / 256.0f;
                 analysis.StartTurn = delay;
-                analysis.TimeHorizon = 100;
+                analysis.TimeHorizon = horizon;
                 AiMapChanges changes;
                 auto factor = analysis;
                 expect(GameEffectAnalyzer::AnalyzeModifier(factor, list[0], changes) &&
@@ -5487,15 +5533,21 @@ void archivedOpeningProduction() {
                        factor.Yield == GameCore::YieldTypes{-1} && !factor.ExpectedBonusValue, "identity modifier");
                 expect(ValueManager::ModifierValue(analysis, list, changes).raw == row.monumentModifier,
                        "Monument modifier subtotal");
-                bids[i] = ValueManager::Value(analysis.Building, rate, delay, 100, owner, f.record,
+                bids[i] = ValueManager::Value(analysis.Building, rate, delay, horizon, owner, f.record,
                                               PlotCoord::Default(), changes).raw;
             }
             expect(bids[i] == row.values[i], "discounted bid");
         }
         expect(city.BuildingValue(0, nullptr) == bids[3], "center Monument bid");
-        scores(city.projectValues(), {0});
-        // The founding check precedes the first city turn. The activation
-        // sweep already ran before Homeland placed this city.
+        expect(!repair.GetHighestOuterDefenseDamage() && !city.ProjectValue(0), "undamaged defenses");
+        // Placement::Create adds the Palace after the evaluation, before
+        // CheckProduction. The higher live rate must not reprice these bids.
+        f.cities.SetAsCapital(f.record, true);
+        f.cities.AddPalace(f.record);
+        expect(f.record.buildings.HasBuilding(1) && growth.GetAmenities(growth.sources, economic) == 2 &&
+               rates.GetYieldFromBuildings(1) == 2 * 256 &&
+               rates.GetProductionYield(0xd8a30267u) == (row.baseProduction + 2) * 256,
+               "Palace amenities and production");
         f.queue.CheckProduction();
         expect(f.queue.IsEmpty() && city.priority() == 2, "empty queue after founding check");
         int score = 0;
@@ -5516,6 +5568,7 @@ void archivedOpeningProduction() {
         f.game.components = nullptr;
         owner.external_targets = nullptr;
     }
+    global.m_projectModifiers = nullptr;
     global.m_buildingModifiers = nullptr;
     defs.active.effects = nullptr;
 }

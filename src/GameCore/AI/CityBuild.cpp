@@ -117,8 +117,14 @@ void CityBuild::BindCity(GameCore::City::Instance& record, bool restoring) {
     InitializeArchive();
     if (restoring && m_eventTrees.m_value.empty()) eventTrees().assign(6, Simulation::AICities::none);
     yields = record.yields ? &*record.yields : nullptr;
-    auto& game = manager().roster.player.world.cities.grants.game;
+    auto& grants = manager().roster.player.world.cities.grants;
+    auto& game = grants.game;
     auto& owner = game.players.at(record.GetOwner());
+    if (record.yields && (game.IsMinor(record.GetOwner()) || game.IsBarbarian(record.GetOwner()))) {
+        record.yields->economic = &grants.economic;
+        record.growth.amenities.buildings = &record.buildings;
+        record.growth.amenities.queue = &record.queue;
+    }
     if (owner.grand_strategic_ai) m_cityPlanner = &owner.GetGrandStrategicAI().GetCityPlanner();
     if (owner.player_signals) {
         m_receivedContractSignal = owner.GetSignals().received_new_contract.Subscribe(

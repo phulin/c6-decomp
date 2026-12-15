@@ -5425,10 +5425,10 @@ void cityStateOpening(int monumentCulture) {
     PlotYield::DistrictState center{0, true};
     DistrictWork cityCenter{center, -1};
     GameCore::City::Districts zoning{districts, f.yields, {&cityCenter}};
-    // Two production per turn, no discount. The Warrior gets the new
-    // melee-strength bonus. One more point of Culture reverses the choice.
-    constexpr int warriorValue = (100 - 40 / 2) * (256 + 128);
-    const int monumentValue = (100 - 60 / 2) * monumentCulture * 256;
+    // At founding 512 base Production becomes 461 Q8 with one missing
+    // amenity. The Warrior gets the new melee-strength bonus.
+    constexpr int warriorValue = (100 - 23) * (256 + 128);
+    const int monumentValue = (100 - 34) * monumentCulture * 256;
     const ProductionItem expected = monumentValue > warriorValue ?
         ProductionItem{ProductionKind::building, 0} : ProductionItem{ProductionKind::unit, 1};
     Religion::FaithInputs faith{f.faith};
@@ -5463,7 +5463,8 @@ void cityStateOpening(int monumentCulture) {
                   &city->GetTrade().GetCity() == city && city->GetTrade().plot == work.center &&
                   city->yields->trade == &city->GetTrade() && city->yields->trade_manager == &routes,
                   "placement binds the city-owned trade component and its yield queries");
-            check(city->yields->GetYieldFromTiles(1) == 2 * 256 && build.HasAnalyzedSurroundings() && !definitions.global_ai.AreJobsRunning() &&
+            check(city->yields->GetYieldFromTiles(1) == 2 * 256 && city->yields->GetProductionYield() == 461 &&
+                  build.HasAnalyzedSurroundings() && !definitions.global_ai.AreJobsRunning() &&
                   build.evaluators.size() == 37 && build.evaluators[0].GetEvaluation().Owned &&
                   std::ranges::count(build.plots, true, &AICities::PlotEvaluation::owned) == 7 &&
                   build.UnitValue(0) == AICities::invalid_value && build.UnitValue(1) == warriorValue &&

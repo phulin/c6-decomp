@@ -382,9 +382,10 @@ The same check binds research, culture, military and diplomatic analysis.
 It accounts separately for the 128 first-impression draws during diplomacy
 setup. At founding, the city submits its 37 plot evaluations and waits
 for the batch before analyzing terrain. The fixture supplies a small
-production catalog and a city-center minimum of two Production. With
-a 100-turn horizon and zero discount, the Warrior takes 20 turns and
-the Monument takes 30. A Monument yielding one Culture loses to the
+production catalog and a city-center minimum of two Production. At one
+population with no amenities, the rate drops from 512 to 461 Q8. With
+a 100-turn horizon and zero discount, the Warrior takes 23 turns and
+the Monument takes 34. A Monument yielding one Culture loses to the
 Warrior. With two Culture it wins. Both cases check the calculated
 bids before any order, one order at priority two and zero progress
 through priority zero. The synthetic map has no improvement definitions.
@@ -434,12 +435,29 @@ The stock weights are one. The trace records combined normalization results
 only, so these checks use default strategy lists and cannot isolate strategic
 or diplomatic bonuses.
 
-The production projection uses aggregate base Production and Displeased
-happiness (−10%). `stock-city-state-opening-yields.VhPUEu/events.jsonl`
-records the tile totals of one and three for Preslav and Geneva. Four, two
-and two for Brussels, Nazca and Kumasi are inferred from their respective
-projected yields of 922, 461 and 461 Q8 under the same modifier. The check
-does not reconstruct the worked tiles or derive happiness.
+#### Production before the Palace
+
+The opening uses the Ancient `StartEras` capital population of one and zero
+starting amenities. GNU `0x2895775..0x2895792` reads Growth for each non-food
+yield. The need of one places the city in the Displeased band. The modifier
+is −2560 Q8 and the signed percentage change truncates toward zero.
+`stock-city-state-opening-yields.VhPUEu/events.jsonl` records worked tile
+totals of 256 and 768 Q8 for Preslav and Geneva and rates of 231 and 692.
+The totals of four, two and two whole Production for Brussels, Nazca and
+Kumasi are inferred from rates of 922, 461 and 461 Q8 under the same
+modifier. The fixture represents each aggregate on one synthetic worked
+plot. The individual tiles and citizen choices are unknown.
+
+`stock-city-state-opening-context.XShr6b/events.jsonl` records zero amenities
+against one needed at AI founding, then two against one before
+`CheckProduction` for Preslav (58–344), Geneva (439–721) and Kumasi
+(1144–1414). For Brussels and Nazca the same sequence is assumed.
+`Placement::Set` calls city AI before `Placement::Create` sets the capital
+and adds the Palace. The fixture runs the center evaluation, then grants
+the Palace through the queue. Its stock two Entertainment restore Content
+and its two Production raise the current rate. The later rate check assumes
+unchanged workers and uses the stock rows. The deferred order uses the
+earlier bids.
 
 #### Unit estimates before founding
 
@@ -495,8 +513,11 @@ records the five founding turns on lines 1–15, 16–30, 31–45, 76–90 and
 dispatch at return site `0x1fcfaf2` has priority two. The city chooses
 production at `0x1fde534`, then receives priorities one and zero.
 
-The fixture reads the center bids, supplies the observed zero project score,
-checks the empty queue and resumes `Control::Manager::DoTurn` at priority
+Stock project zero is `PROJECT_REPAIR_OUTER_DEFENSES`. The center
+evaluation computes a zero bid from undamaged defenses with no project
+modifiers. The trace supplies the winning project index and score for
+comparison only. The fixture checks the empty queue and resumes
+`Control::Manager::DoTurn` at priority
 two with the registered city manager. It compares the best building,
 project and ordinary unit, the order and score from `build_unit` or
 `build_building`, and one queue entry with zero progress after the remaining
@@ -505,7 +526,7 @@ The GNU listing shows the unit query and order return sites at
 `0x1fd98ff`, `0x1fd9b24` and `0x1fd9a52`.
 
 The fixture represents one minor at a time with compact legal candidate slots.
-It omits founding, eligibility discovery, contract generation and later
+It omits settler placement, eligibility discovery, contract generation and later
 progress. The separate matched
 `stock-city-state-opening-production.qldSl5` witness reports no gameplay
 draws between AI founding and insertion. The check asserts zero simulated
