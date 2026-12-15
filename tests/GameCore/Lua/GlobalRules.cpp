@@ -171,20 +171,17 @@ void game_state() {
     segment.tactical = true;
     run(L, "assert(not Game.IsAllowStrategicCommands(2) and Game.IsAllowTacticalCommands(2))");
 
-    GameCore::Trade::Manager trade{f.map};
     GameCore::Game::DiplomaticRelations relations{3};
     Influence::EnvoyOrders envoys{relations};
-    World::Quests records;
-    GameCore::Quests::Manager quests{records, f.gameplay, envoys};
     Identity::Context identity;
     GameCore::Game::HeroesManager heroes{identity};
     Components::Context parent;
     Components::Game registry{parent, {}};
     f.game.components = &registry;
     registry.trade_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<Components::TradeComponent>(trade), "TradeManager");
+    registry.AddComponent(GameCore::Trade::Manager::CreateComponent(f.map), "TradeManager");
     registry.quests_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<Components::QuestsComponent>(quests), "GameQuests");
+    registry.AddComponent(GameCore::Quests::Manager::CreateComponent(f.gameplay, envoys), "GameQuests");
     registry.heroes_index = registry.GetComponentCount();
     registry.AddComponent(std::make_unique<Components::HeroesComponent>(heroes), "GameHeroesManager");
     registry.barbarian_index = registry.GetComponentCount();
@@ -340,14 +337,16 @@ void exercise() {
     f.grants.State(2);
     f.grants.State(3);
     f.grants.State(4);
-    f.religions.ever_alive_players = players;
+    auto instance = GameCore::Game::Religion::CreateComponent(f.map, f, f.faith);
+    auto& religions = *instance;
+    religions.ever_alive_players = players;
     f.faith.players[2].pantheon = 1;
     registry.religion_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<Simulation::Religion::GameReligionComponent>(f.religions, f.faith), "GameReligion");
-    f.religions.beliefs.hashes = hashes;
-    f.religions.religions.Edit().push_back({.type=3, .founder=2});
-    auto unsubscribe = f.religions.belief_added.Subscribe([&](int player, int type, int belief) {
-        check(player == 2 && type == 3 && f.religions.GetReligions()[0].beliefs.back() == belief,
+    registry.AddComponent(std::move(instance), "GameReligion");
+    religions.beliefs.hashes = hashes;
+    religions.religions.Edit().push_back({.type=3, .founder=2});
+    auto unsubscribe = religions.belief_added.Subscribe([&](int player, int type, int belief) {
+        check(player == 2 && type == 3 && religions.GetReligions()[0].beliefs.back() == belief,
               "belief inserted before signal");
         f.trace += 'S';
     });
@@ -373,11 +372,11 @@ void exercise() {
         assert(select('#',r:AddBuilding(3,7)) == 0)
     )");
     unsubscribe();
-    check(f.trace == "SBRASBRA" && f.religions.GetReligions()[0].beliefs == std::vector<Id>{0,1},
+    check(f.trace == "SBRASBRA" && religions.GetReligions()[0].beliefs == std::vector<Id>{0,1},
           "invalid, duplicate and signed-hash belief order");
 
     constexpr Hash types[]{0x4001, 0x4002};
-    f.religions.religion_hashes = types;
+    religions.religion_hashes = types;
     run(L, R"(
         local r = Game.GetReligion()
         r:FoundPantheonHash(3,0x4321)
@@ -390,12 +389,12 @@ void exercise() {
         assert(rows[2].Religion == 1 and #rows[2].Beliefs == 0)
     )");
     check(f.faith.players[3].GetPantheon() == 0 && f.faith.players[4].GetPantheon() == -1 &&
-          f.religions.IsEnabledByThisReligion(3, 7) &&
-          f.religions.GetReligions()[1].founded_turn == f.game.GetCurrentGameTurn(),
+          religions.IsEnabledByThisReligion(3, 7) &&
+          religions.GetReligions()[1].founded_turn == f.game.GetCurrentGameTurn(),
           "pantheon collision, enabled building and founding turn");
     using R = GameCore::ReligionTypes;
     using B = GameCore::BeliefTypes;
-    auto& game = f.religions;
+    auto& game = religions;
     game.religions.Edit().push_back({.type=0, .founder=4, .beliefs={0}});
     game.religions.Edit().push_back({.type=3, .founder=5, .beliefs={-1,1,1,42}});
     check(game.HasBeenFounded(R(0)) && !game.HasBeenFounded(R(-1)), "exact founded type");

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Quests/Logic/BaseQuest.hpp"
 
 #include "GameCore/Map/IInstance.hpp"
@@ -126,25 +127,33 @@ Id RemoveAtRandom(std::vector<Id>& choices, GameCore::Random& gameplay);
 
 namespace GameCore::Quests {
 
-struct Manager {
-    Manager(Simulation::World::Quests&, GameCore::Random&, Simulation::Influence::EnvoyEffects&);
+struct Manager final : GameCore::Game::Component::IInstance {
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static Manager* Edit(Simulation::Components::Game&);
+    void Initialize(GameCore::Game::IInstance*) override;
+    Manager(GameCore::Random&, Simulation::Influence::EnvoyEffects&);
     [[nodiscard]] static const Manager* Get(const Simulation::Components::Game&);
     [[nodiscard]] Simulation::Components::Game* EditParent();
     [[nodiscard]] std::vector<Simulation::World::Quest>& GetCurrentQuestData();
     [[nodiscard]] std::uint32_t size() const;
     [[nodiscard]] std::uint32_t GetCount() const;
 
-    Simulation::Components::Game* parent = nullptr;
-    Simulation::World::Quests& records;
+    ~Manager() override;
+    static std::unique_ptr<Manager> CreateComponent(GameCore::Random&,
+                                                    Simulation::Influence::EnvoyEffects&);
+    void CleanupFinishedQuests();
+    void DoTurn() override;
+
+    std::vector<Simulation::World::Quest> current, completed;
     GameCore::Random& gameplay;
     Simulation::Influence::EnvoyEffects& envoys;
     Simulation::Quests::Id assigned = 0, turn = 0;
     std::uint64_t archive_id = 0x8ffffu;
     std::vector<Simulation::Quests::Hash> definitions{};
     Simulation::Quests::Signals signals{};
-    Simulation::Quests::Listeners manager_listeners{3};
     std::vector<std::unique_ptr<Logic::BaseQuest>> logic{};
     std::unique_ptr<Logic::BaseQuest> fallback{};
+    Simulation::Quests::Listeners manager_listeners{3};
     std::map<Simulation::Quests::Id, Simulation::Quests::Player> players{};
     std::vector<Simulation::Quests::Id> ever_alive{};
     bool meeting_signal = false;
@@ -173,7 +182,7 @@ struct Manager {
     void ResetLogic();
     template<class T> void AllocateAndRegisterQuest(QuestTypes);
     void UnsubscribeFromSignals();
-    void Uninitialize();
+    void Uninitialize() override;
     void Reset();
     void SubscribeToSignals();
     [[nodiscard]] Simulation::Quests::Id GetType(Simulation::Quests::Kind) const;
@@ -240,11 +249,6 @@ private:
     void cancel_upgraded_units(Simulation::Quests::Id actor);
 
 public:
-    // XP2 declaration 0x26a6f10
-    static GameCore::Quests::Manager * CreateComponent();
-    // XP2 declaration 0x26a71e0
-    // XP2 declaration 0x26a7260
-    void Destruct();
     // XP2 declaration 0x26a78c0
     void GetActiveQuestName(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const;
     // XP2 declaration 0x26a7a10

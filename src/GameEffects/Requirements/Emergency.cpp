@@ -17,7 +17,7 @@ using Int = std::int32_t;
 
 const GameCore::Emergency::Instance* lookup(const EmergencyQueries& q, const Object& object) {
     const auto key = q.key(object);
-    return key ? q.manager.congress.emergencies.EditEmergency(*key) : nullptr;
+    return key ? q.manager.Session().emergencies.EditEmergency(*key) : nullptr;
 }
 } // namespace
 
@@ -167,7 +167,7 @@ void PlayerInJointEmergency::OnEmergencyStartOrEnd(Int target, Int type, Int) {
     const auto a = queries_.player(GetContext());
     const auto b = queries_.player(GetSubject());
     if (!a || !b || a == target || b == target || a == b) return;
-    current_ = queries_.manager.congress.emergencies.GetEmergency(target, type);
+    current_ = queries_.manager.Session().emergencies.GetEmergency(target, type);
     Invalidate();
 }
 

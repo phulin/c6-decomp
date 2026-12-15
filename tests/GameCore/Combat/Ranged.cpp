@@ -3174,11 +3174,11 @@ void era_anti_air() {
     Components::Game registry{context, {}};
     GameCore::Game::GreatPeople people;
     Score::Eras scores;
-    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
     people.current_era = 1;
     f.config.eras = {{0, 0}, {GameCore::Utilities::MakeHash("ERA_ATOMIC"), 1}};
-    registry.AddComponent(std::make_unique<Components::ErasComponent>(eras), "GameEras");
+    registry.AddComponent(std::make_unique<GameCore::Game::Eras>(f.game, people, f.techs, f.culture, scores), "GameEras");
     registry.eras_index = 0;
+
     f.game.components = &registry;
     GameEffects::ObjectPool pool;
     GameEffects::Instance effects{pool, {.unit_grants = &f.grants}};

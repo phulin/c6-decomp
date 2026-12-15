@@ -51,7 +51,7 @@ void TestScoreModifiers() {
     Components::Context context;
     Components::Game registry(context, {});
     registry.AddComponent(std::make_unique<Components::Component>(), "Other");
-    registry.AddComponent(std::make_unique<Components::ErasComponent>(w), "GameEras");
+    registry.AddComponent(std::move(f.component), "GameEras");
     registry.eras_index = 1;
     GameCore::Game::Instance game;
     game.components = &registry;

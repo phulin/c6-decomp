@@ -203,20 +203,22 @@ void game_component() {
     Fixture f;
     Components::Context context;
     Components::Game host{context, {}};
-    host.AddComponent(std::make_unique<rel::GameReligionComponent>(f.religions, f.faith), "GameReligion");
+    auto instance = GameCore::Game::Religion::CreateComponent(f.map, f, f.faith);
+    auto& religions = *instance;
+    host.AddComponent(std::move(instance), "GameReligion");
     f.game.components = &host;
     f.faith.pantheon_player = 1;
-    f.religions.rules.speed_percent = 50;
+    religions.rules.speed_percent = 50;
     f.game.InitializeBaseComponents();
-    check(f.faith.pantheon_player == -1 && f.religions.GetMinimumFaithNextPantheon() == 12,
+    check(f.faith.pantheon_player == -1 && religions.GetMinimumFaithNextPantheon() == 12,
           "game component initializes shared pantheon state");
     f.faith.players[1].faith_q8 = 12 * 256;
     const Id players[]{0, 1};
     f.faith.DoTurn(players);
-    check(f.grants.State(1).religion.CanCreatePantheon(true, f.religions, f.faith),
+    check(f.grants.State(1).religion.CanCreatePantheon(true, religions, f.faith),
           "selected player meets the adjusted threshold");
     host.UninitializeComponents();
-    check(f.faith.pantheon_player == -1 && f.religions.GetMinimumFaithNextPantheon() == INT32_MAX,
+    check(f.faith.pantheon_player == -1 && religions.GetMinimumFaithNextPantheon() == INT32_MAX,
           "game shutdown propagates to the same selector");
     f.unchanged_rng();
 }

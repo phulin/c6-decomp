@@ -12,15 +12,15 @@ rva	implementation	test	status	limits
 0x2430320	GameCore::Emergency::Instance::GetPlayerScore	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	64 score slots
 0x272eb70	GameCore::Emergency::Instance::GetStringData	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
 0x292a390	GameCore::Emergency::Manager::Get	tests/GameCore/Emergency/Manager.cpp test_manager_access	implemented	Per-game registry, missing or mismatched slots return null.
-0x292a4c0	GameCore::Emergency::Manager::Manager	tests/GameCore/Emergency/Manager.cpp test_manager_access	implemented	Supplied Congress and diplomacy managers. Engine logging excluded.
-0x292a6a0	GameCore::Emergency::Manager::Initialize	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Supplied synchronous events and definition rows
-0x292b2c0	GameCore::Emergency::Manager::EditParent	tests/GameCore/Emergency/Manager.cpp test_manager_access	implemented	Parent represented by the bound game events.
+0x292a4c0	GameCore::Emergency::Manager::Manager	tests/GameCore/Emergency/Manager.cpp test_manager_access	implemented	Diplomacy supplied. Congress bound after all game slots exist. Logging excluded.
+0x292a6a0	GameCore::Emergency::Manager::Initialize	tests/GameCore/Emergency/Manager.cpp test_listeners, tests/Serialization/GameStream.cpp world_registry	implemented	Uses game destruction, war and turn signals. Other event inputs and definition rows supplied.
+0x292b2c0	GameCore::Emergency::Manager::EditParent	tests/GameCore/Emergency/Manager.cpp test_manager_access, tests/Serialization/GameStream.cpp world_registry	implemented	Game registry parent, null for standalone bindings.
 0x292b4b0	GameCore::Emergency::Manager::AttachScoreListeners	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals and stable score definitions
-0x292c000	GameCore::Emergency::Manager::Uninitialize	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
+0x292c000	GameCore::Emergency::Manager::Uninitialize	tests/GameCore/Emergency/Manager.cpp test_listeners, tests/Serialization/GameStream.cpp world_registry	implemented	Bound synchronous signals
 0x292c1b0	GameCore::Emergency::Manager::DetachScoreListeners	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
 0x292c440	GameCore::Emergency::Manager::Reset	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Supplied synchronous events and definition rows
-0x292c470	GameCore::Emergency::Manager::DoTurn	tests/GameCore/Emergency/Manager.cpp test_turn	implemented	Initialized definitions, ordered emergency records, supplied player and city state, external subscribers
-0x292d0c0	GameCore::Emergency::Manager::GetParent	tests/GameCore/Emergency/Manager.cpp test_loyalty	implemented	Parent represented by the bound game events.
+0x292c470	GameCore::Emergency::Manager::DoTurn	tests/GameCore/Emergency/Manager.cpp test_turn, tests/Serialization/GameStream.cpp world_registry	implemented	Initialized definitions, ordered emergency records, supplied player and city state, external subscribers
+0x292d0c0	GameCore::Emergency::Manager::GetParent	tests/GameCore/Emergency/Manager.cpp test_loyalty, tests/Serialization/GameStream.cpp world_registry	implemented	Game registry parent, null for standalone bindings.
 0x292d0d0	GameCore::Emergency::Manager::ConfirmEmergency	tests/GameCore/Emergency/Manager.cpp test_confirm_fill	implemented	Supplied city and capital lookups, initialized trigger hashes
 0x292d280	GameCore::Emergency::Manager::ApplyEmergency	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Bound stats and player state, external modifier, diplomacy and reporting effects
 0x292db40	GameCore::Emergency::Manager::RemoveEmergency	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Bound stats and player state, external modifier, diplomacy and reporting effects
@@ -77,8 +77,8 @@ rva	implementation	test	status	limits
 0x2931880	GameCore::Emergency::Manager::CheckReligiousGoal	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
 0x2931930	GameCore::Emergency::Manager::CheckNewReligiousGoal	tests/GameCore/Emergency/Manager.cpp test_religious	implemented	Supplied event and founded religion query
 0x29319a0	GameCore::Emergency::Manager::GetLowestLoyaltyCities	tests/GameCore/Emergency/Manager.cpp test_loyalty	implemented	Requires initialized player, activation roster and valid city plots. No direct XP2 caller found.
-0x2931b70	GameCore::Emergency::Manager::OnPlayerTurnStarted	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Reporting via callback
-0x2931cb0	GameCore::Emergency::Manager::OnPlayerDestroyed	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Member removal signal via callback
+0x2931b70	GameCore::Emergency::Manager::OnPlayerTurnStarted	tests/GameCore/Emergency/Manager.cpp test_effects, tests/Serialization/GameStream.cpp world_registry	implemented	Reporting via callback
+0x2931cb0	GameCore::Emergency::Manager::OnPlayerDestroyed	tests/GameCore/Emergency/Manager.cpp test_history, tests/Serialization/GameStream.cpp world_reload	implemented	Member removal signal via callback
 0x2931de0	GameCore::Emergency::Manager::ChangePlayerScore	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Resolved emergency collection index
 0x2931ee0	GameCore::Emergency::Manager::ChangePlayerScore	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Resolved emergency collection index
 0x2931fe0	GameCore::Emergency::Manager::ScoreOnProjectComplete	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Resolved project hash and supplied event reporting
@@ -132,3 +132,6 @@ rva	implementation	test	status	limits
 0x2939630	GameCore::Emergency::Instance::GetStartingTurn	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
 0x2c4f5c0	GameCore::Emergency::Instance::IsExpired	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
 0x2c4f800	GameCore::Emergency::Instance::GetEndingTurn	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x292a450	GameCore::Emergency::Manager::CreateComponent	tests/GameCore/Emergency/Manager.cpp test_manager_access, tests/Serialization/GameStream.cpp world_registry	implemented	Supplied diplomacy sessions and projected event payloads. Congress resolved during base initialization.
+0x292a620	GameCore::Emergency::Manager::~Manager	tests/GameCore/Emergency/Manager.cpp test_manager_access, tests/Serialization/GameStream.cpp world_reload	implemented	Virtual destruction releases local state. Native allocator and archive tracking excluded.
+0x292a680	GameCore::Emergency::Manager::~Manager	tests/GameCore/Emergency/Manager.cpp test_manager_access, tests/Serialization/GameStream.cpp world_reload	implemented	Virtual destruction releases local state. Compiler-generated deleting destructor. Native allocator and archive tracking excluded.

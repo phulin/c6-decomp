@@ -1,5 +1,5 @@
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Lua/IPlayerTrade.hpp"
 
@@ -23,7 +23,7 @@ IPlayerTrade::IPlayerTrade() = default;
 int32_t IPlayerTrade::lCountOutgoingRoutes(lua_State* L) {
     const auto* player = GetInstance(L, 1);
     const auto* game = ScriptMapBindings::Get(L).map.world.game.components;
-    Args::pushValue(L, player->CountOutgoingRoutes(game ? Simulation::Components::TradeComponent::Get(*game) : nullptr));
+    Args::pushValue(L, player->CountOutgoingRoutes(game ? GameCore::Trade::Manager::Get(*game) : nullptr));
     return 1;
 }
 

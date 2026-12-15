@@ -348,14 +348,6 @@ struct Quest {
     bool operator==(const Quest&) const = default;
 };
 
-struct Quests {
-    std::vector<Quest> current;
-    std::vector<Quest> completed;
-
-    void CleanupFinishedQuests();
-    void DoTurn();
-};
-
 struct PossibleEvent {
     Id type = -1;
     Id severity = -1;
@@ -381,7 +373,7 @@ struct EventChoices {
 };
 
 enum class Step {
-    climate, temp_routes_cleared, initialize_timeline, check_lapsed_claims,
+    climate, initialize_timeline, check_lapsed_claims,
     continue_events, climate_notifications, update_fallout, update_reactor_status,
     diplomatic_relations, eras, emergency, recalculate_values, heroes
 };
@@ -482,11 +474,8 @@ namespace Initialization { struct Initializer; }
 struct WorldTurnManager {
     GameCore::Random& gameplay;
     World::Effects& effects;
-    // Temporary routes are opaque handles in stock container order.
-    std::vector<World::Id> temp_routes{};
     bool timeline_initialized = false;
     World::Religion religion{};
-    World::Quests quests{};
     World::RandomEvents random_events{};
     World::Congress congress{};
     GameCore::Game::GreatPeople* great_people = nullptr;
@@ -510,8 +499,6 @@ struct WorldTurnManager {
     Initialization::Initializer* game = nullptr; // Present for the owned XP2 registry.
 
     void MapDoTurn(std::int32_t turn);
-    std::uint32_t ClearTempRoutes();
-    void TradeDoTurn();
     void GreatPeopleDoTurn();
     void FalloutDoTurn();
     void EconomicDoTurn();

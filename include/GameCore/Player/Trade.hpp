@@ -3,6 +3,7 @@
 #include "FAutoArchive.hpp"
 #include "FAutoVariable.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 
 #include "GameCore/Map/IInstance.hpp"
 #include "Simulation/Economic.hpp"
@@ -503,9 +504,14 @@ namespace GameCore::Map::Route { struct Builder; }
 
 namespace GameCore::Trade {
 
-struct Manager {
+struct Manager final : GameCore::Game::Component::IInstance {
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static Manager* Edit(Simulation::Components::Game&);
+    void Initialize(GameCore::Game::IInstance*) override;
     explicit Manager(const GameCore::Map::IInstance& world);
-    ~Manager();
+    ~Manager() override;
+    static const Manager* Get(const Simulation::Components::Game&);
+    static std::unique_ptr<Manager> CreateComponent(const GameCore::Map::IInstance&);
     Manager(const Manager&) = delete;
     Manager& operator=(const Manager&) = delete;
     const GameCore::Map::IInstance& map;
@@ -543,13 +549,16 @@ struct Manager {
     const Simulation::Research::BoostWorld* boosts = nullptr;
     GameCore::Random* gameplay = nullptr;
 
+    std::uint32_t ClearTempRoutes();
+    void DoTurn() override;
+
     Simulation::Trade::Signals* signals = nullptr;
     std::array<Simulation::Requirements::Unsubscribe, 4> subscriptions{};
     std::map<Simulation::Trade::Int, Simulation::Trade::Int> road_placement{};
     float pressure_origin = 0, pressure_destination = 0;
 
     void Initialize(Simulation::Trade::Signals* game);
-    void Uninitialize();
+    void Uninitialize() override;
     void Reset();
     void SubscribeToSignals();
     void UnsubscribeFromSignals();
@@ -659,10 +668,6 @@ struct Manager {
     void Bind(Simulation::CityYields& yields);
 
 public:
-    // XP2 declaration 0x2c05290
-    static GameCore::Trade::Manager * CreateComponent();
-    // XP2 declaration 0x2c05570
-    void Destruct();
     // XP2 declaration 0x2c055e0
     void InitializeLogging() const;
     // XP2 declaration 0x2c06420

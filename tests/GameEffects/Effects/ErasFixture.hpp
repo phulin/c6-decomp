@@ -53,7 +53,8 @@ struct ErasFixture : Simulation::Initialization::Effects {
     GameCore::Game::Techs tech;
     GameCore::Game::Culture civics;
     Score::Eras scores;
-    GameCore::Game::Eras world{game, people, tech, civics, scores};
+    std::unique_ptr<GameCore::Game::Eras> component = std::make_unique<GameCore::Game::Eras>(game, people, tech, civics, scores);
+    GameCore::Game::Eras& world = *component;
     GameCore::Player::Eras player{world, 0};
     std::vector<std::tuple<Simulation::Initialization::Step, ErasInt, ErasInt>> steps;
     std::vector<std::tuple<ErasHash, ErasInt, std::optional<ErasInt>>> reports;

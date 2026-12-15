@@ -1,19 +1,19 @@
 rva	implementation	test	status	limits
 0x2654b80	Simulation::Components::HeroesComponent::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
 0x2654ba0	Simulation::Components::HeroesComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x26a6e70	Simulation::Components::QuestsComponent::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
-0x26a6e90	Simulation::Components::QuestsComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
+0x26a6e70	GameCore::Quests::Manager::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
+0x26a6e90	GameCore::Quests::Manager::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash, typed XP2 default factory.
 0x27c4170	CoreComponentContainer<GameCore::Map::Component::IInstance>::GetComponentCount	tests/Serialization/GameStream.cpp world_registry	implemented	Counts live entries including nulls, independently of registered factories.
 0x27c4190	CoreComponentContainer<GameCore::Map::Component::IInstance>::EditComponentByIndex	tests/Serialization/GameStream.cpp world_registry	implemented	Unsigned bounds check on live entries.
 0x2815000	CoreComponentContainer<GameCore::Map::Component::IInstance>::GetComponentByIndex	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Unsigned bounds check on live entries.
-0x292a3b0	Simulation::Components::EmergencyComponent::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
-0x292a3d0	Simulation::Components::EmergencyComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x29948f0	Simulation::Components::ErasComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x2a15c50	Simulation::Religion::GameReligionComponent::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
-0x2a15c70	Simulation::Religion::GameReligionComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
+0x292a3b0	GameCore::Emergency::Manager::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
+0x292a3d0	GameCore::Emergency::Manager::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash, typed XP2 default factory.
+0x29948f0	GameCore::Game::Eras::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash, typed XP2 default factory.
+0x2a15c50	GameCore::Game::Religion::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
+0x2a15c70	GameCore::Game::Religion::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash, typed XP2 default factory.
 0x2a426a0	GameCore::Map::Component::IInstance::DoTurn	tests/Serialization/GameStream.cpp world_registry	implemented	Empty base implementation for Route, Terrain, Territories and TerritoryBuilder.
-0x2c051f0	Simulation::Components::TradeComponent::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
-0x2c05210	Simulation::Components::TradeComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x2c49ce0	Simulation::Components::CongressComponent::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
-0x2c49d00	Simulation::Components::CongressComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x2c051d0	Simulation::Components::TradeComponent::Get	tests/Serialization/GameStream.cpp world_registry	implemented	Uses the active game registry. Missing or unrelated components return null.
+0x2c051f0	GameCore::Trade::Manager::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
+0x2c05210	GameCore::Trade::Manager::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash, typed XP2 default factory.
+0x2c49ce0	GameCore::Congress::Manager::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
+0x2c49d00	GameCore::Congress::Manager::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash, typed XP2 default factory.
+0x2c051d0	GameCore::Trade::Manager::Get	tests/Serialization/GameStream.cpp world_registry	implemented	Uses the active game registry. Missing or unrelated components return null.

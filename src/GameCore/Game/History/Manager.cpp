@@ -551,7 +551,7 @@ bool EmergencyEndedMomentDispatcher::Initialize() {
 void EmergencyEndedMomentDispatcher::OnSignal(Simulation::History::Id target, Simulation::History::Id type, Simulation::History::Id start) const {
     const auto* emergencies = manager.emergencies;
     if (!manager.eras.game.game_attached || !emergencies) return;
-    const auto* entry = emergencies->congress.emergencies.GetEmergency(target, type, start);
+    const auto* entry = emergencies->Session().emergencies.GetEmergency(target, type, start);
     if (!entry) return;
     const auto row = emergencies->definitions.find(emergencies->FindEmergencyIndex(Simulation::History::Hash(type)));
     if (row == emergencies->definitions.end() || !row->second.hostile.value_or(false)) return;

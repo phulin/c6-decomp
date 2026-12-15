@@ -7,8 +7,8 @@ rva	implementation	test	status	limits
 0x263ef30	Simulation::World::EventChoices::GetTotalWeight	tests/GameCore/Player/Processor.cpp test_event_choice	implemented	Signed 32-bit weight sum with wrap
 0x26472b0	Simulation::WorldTurnManager::EconomicDoTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch, test_live_map_turn	implemented	Bound resource monopolies or external recalculation
 0x2661e40	Simulation::WorldTurnManager::BaseDoBeginTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch	implemented	Empty base implementation
-0x26a7710	Simulation::World::Quests::DoTurn	tests/GameCore/Player/Processor.cpp test_world_quests	implemented	Calls finished quest cleanup
-0x26a7720	Simulation::World::Quests::CleanupFinishedQuests	tests/GameCore/Player/Processor.cpp test_world_quests	implemented	Archives state 2 and discards state 3
+0x26a7710	GameCore::Quests::Manager::DoTurn	tests/GameCore/Player/Processor.cpp test_world_quests	implemented	Calls finished quest cleanup
+0x26a7720	GameCore::Quests::Manager::CleanupFinishedQuests	tests/GameCore/Player/Processor.cpp test_world_quests	implemented	Archives state 2 and discards state 3
 0x2824880	GameCore::Game::Autoplay::Manager::SetActive	tests/GameCore/Player/Processor.cpp test_autoplay_end	implemented	Queues a pending state change. Platform logging excluded.
 0x2824910	GameCore::Game::Autoplay::Manager::EndTurn	tests/GameCore/Player/Processor.cpp test_autoplay_end	implemented	AutoPlayEndTurn script result supplied. Pending transitions run on post-initialization or a valid update.
 0x29a8670	Simulation::WorldTurnManager::FalloutDoTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch, test_bound_fallout	implemented	Bound plot timers and reactor ages or external callbacks
@@ -18,7 +18,7 @@ rva	implementation	test	status	limits
 0x2a0f590	Simulation::World::RandomEvents::ChangeVolcanoStatus	tests/GameCore/Player/Processor.cpp test_volcanoes	implemented	Resolved realism lookup and gameplay RNG, map-sized volcano counts
 0x2a0f990	Simulation::World::EventChoices::ChooseEvent	tests/GameCore/Player/Processor.cpp test_event_choice	implemented	Provider must supply valid indices, no native archive tracking
 0x2a11f30	Simulation::World::RandomEvents::GetExpectedGameTurns	tests/GameCore/Player/Processor.cpp test_random_events	implemented	Speed increments supplied, empty for absent configuration or definition
-0x2a160c0	Simulation::World::Religion::DoTurn	tests/GameCore/Player/Processor.cpp test_pantheon_rotation	implemented	Requires ordered living majors and religion state including previous winner
+0x2a160c0	GameCore::Game::Religion::DoTurn	tests/GameCore/Player/Processor.cpp test_pantheon_rotation, tests/Serialization/GameStream.cpp world_registry	implemented	Requires ordered living majors and religion state including previous winner
 0x2a480e0	Simulation::WorldTurnManager::MapDoTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch, test_live_map_turn, tests/Serialization/GameStream.cpp world_registry	implemented	Live map registry or supplied component order and map callbacks.
 0x2a54f90	Simulation::World::TurnSegments::IsTurnSegmentDisabled	tests/GameCore/Player/Processor.cpp test_congress	implemented	Resolved segment indices
 0x2a55380	Simulation::World::TurnSegments::SetTurnSegmentDisabled	tests/GameCore/Player/Processor.cpp test_congress	implemented	Resolved segment indices, index zero is read-only
@@ -26,9 +26,9 @@ rva	implementation	test	status	limits
 0x2b5fb10	Simulation::World::PlayerReligion::HasCreatedPantheon	tests/GameCore/Player/Processor.cpp test_pantheon_rotation	implemented	Pantheon ID comparison
 0x2b60ff0	Simulation::World::PlayerReligion::GetPantheon	tests/GameCore/Player/Processor.cpp test_pantheon_rotation	implemented	Player religion state supplied
 0x2b627b0	Simulation::World::Religion::CanFoundPantheonThisTurn	tests/GameCore/Player/Processor.cpp test_pantheon_rotation	implemented	Compares current winner only
-0x2c05960	Simulation::WorldTurnManager::TradeDoTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch	implemented	Trade signal callback supplied
-0x2c05990	Simulation::WorldTurnManager::ClearTempRoutes	tests/GameCore/Player/Processor.cpp test_world_dispatch	implemented	Bound trade preview records or standalone fixture handles
-0x2c4a600	Simulation::World::Congress::DoTurn	tests/GameCore/Player/Processor.cpp test_congress, test_world_capabilities	implemented	Live or supplied capability and interval, resolved era. Uses bound discussions or host predicate.
+0x2c05960	GameCore::Trade::Manager::DoTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch, tests/Serialization/GameStream.cpp world_registry	implemented	Emits the live game signal only after clearing one or more previews.
+0x2c05990	GameCore::Trade::Manager::ClearTempRoutes	tests/GameCore/Player/Processor.cpp test_world_dispatch, tests/Serialization/GameStream.cpp world_registry	implemented	Destroys the manager’s preview records from back to front.
+0x2c4a600	GameCore::Congress::Manager::DoTurn	tests/GameCore/Player/Processor.cpp test_congress, test_world_capabilities, tests/Serialization/GameStream.cpp world_registry	implemented	Live or supplied capability and interval, resolved era. Uses bound discussions or host predicate.
 0x2c4a830	Simulation::World::Congress::AwardFavor	tests/GameCore/Player/Processor.cpp test_congress	implemented	Bound Congress players or external Q8 favor yield and balance change.
 0x2d23260	GameCore::Messages::GameTurnComplete::GameTurnComplete	tests/GameCore/Player/Processor.cpp test_end_broadcast	implemented	Resolved message with type, name and sender. No serialization.
 0x2d233c0	GameCore::Messages::GameTurnComplete::GetUnreadiesTurn	tests/GameCore/Player/Processor.cpp test_end_broadcast	implemented	-

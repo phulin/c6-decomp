@@ -4,8 +4,6 @@
 
 #include "Simulation/Component.hpp"
 
-namespace GameCore::Emergency { struct Manager; }
-
 namespace GameCore::Map::Component {
 
 struct IInstance : Simulation::Components::CoreComponent<GameCore::Map::IInstance> {
@@ -27,46 +25,10 @@ struct IInstance : Simulation::Components::CoreComponent<GameCore::Map::IInstanc
 
 namespace Simulation::Components {
 
-// These adapters borrow the same simulation objects as the player and map
-// systems. Their owners supply the definitions, subscriptions and lifetime.
+// The host supplies the hero manager, definitions and subscriptions.
 template<class T> struct ManagerBinding : Component {
     T& manager;
     explicit ManagerBinding(T& manager) : manager(manager) {}
-};
-
-struct TradeComponent final : ManagerBinding<GameCore::Trade::Manager> {
-    using ManagerBinding::ManagerBinding;
-    static const GameCore::Trade::Manager* Get(const Game&);
-    static GameCore::Trade::Manager* Edit(Game&);
-    static void RegisterComponent(Game&, const char*, Factory);
-};
-
-struct QuestsComponent final : ManagerBinding<GameCore::Quests::Manager> {
-    using ManagerBinding::ManagerBinding;
-    Game* owner = nullptr;
-    void Initialize() override;
-    void Uninitialize() override;
-    static GameCore::Quests::Manager* Edit(Game&);
-    static void RegisterComponent(Game&, const char*, Factory);
-};
-
-struct ErasComponent final : ManagerBinding<GameCore::Game::Eras> {
-    using ManagerBinding::ManagerBinding;
-    void Uninitialize() override;
-    static GameCore::Game::Eras* Edit(Game&);
-    static void RegisterComponent(Game&, const char*, Factory);
-};
-
-struct EmergencyComponent final : ManagerBinding<GameCore::Emergency::Manager> {
-    using ManagerBinding::ManagerBinding;
-    static GameCore::Emergency::Manager* Edit(Game&);
-    static void RegisterComponent(Game&, const char*, Factory);
-};
-
-struct CongressComponent final : ManagerBinding<GameCore::Congress::Manager> {
-    using ManagerBinding::ManagerBinding;
-    static GameCore::Congress::Manager* Edit(Game&);
-    static void RegisterComponent(Game&, const char*, Factory);
 };
 
 struct HeroesComponent final : ManagerBinding<GameCore::Game::HeroesManager> {

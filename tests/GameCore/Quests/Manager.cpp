@@ -110,10 +110,9 @@ struct Envoys : Simulation::Influence::EnvoyEffects {
 };
 
 struct Game {
-    Simulation::World::Quests records;
     GameCore::Random rng;
     Envoys envoys;
-    GameCore::Quests::Manager m{records, rng, envoys};
+    GameCore::Quests::Manager m{rng, envoys};
     Simulation::Influence::Player owners[4]{};
     GameCore::Player::Influence influence{};
     Player& actor = m.players[0];
@@ -161,18 +160,17 @@ void TestConstructors() {
         return listeners.handles.size() == count &&
             std::ranges::none_of(listeners.handles, [](const auto& handle) { return bool(handle); });
     };
-    Simulation::World::Quests records{{NewQuest()}, {NewQuest()}};
     Envoys envoys;
     GameCore::Random rng;
-    GameCore::Quests::Manager manager{records, rng, envoys};
+    GameCore::Quests::Manager manager{rng, envoys};
     Check(empty(manager.manager_listeners, 3) && !manager.assigned &&
           manager.archive_id == 0x8ffffu && !manager.EditParent() && manager.logic.empty() &&
-          !manager.fallback && !manager.size() && !manager.GetCount() && records.current.empty() &&
-          records.completed.empty() && !rng.calls, "manager archive, empty history and listeners");
+          !manager.fallback && !manager.size() && !manager.GetCount() && manager.current.empty() &&
+          manager.completed.empty() && !rng.calls, "manager archive, empty history and listeners");
     auto& current = manager.GetCurrentQuestData();
     current.push_back({1,1,0,0,0,4,-1,-1,-1});
-    Check(&current == &records.current && manager.HasActiveQuestFromPlayer(0, 1, 0),
-          "editable current quests alias the world");
+    Check(&current == &manager.current && manager.HasActiveQuestFromPlayer(0, 1, 0),
+          "editable current quests alias the manager");
 }
 
 void TestRegisteredGame() {
@@ -186,7 +184,13 @@ void TestRegisteredGame() {
     auto& live = state.game.GetSignals();
     live.build = &fixture.builder;
     Envoys envoys;
-    GameCore::Quests::Manager m{state.world.quests, state.gameplay, envoys};
+    GameCore::Quests::Manager::RegisterComponent(owner, "GameQuests", [&] {
+        return GameCore::Quests::Manager::CreateComponent(state.gameplay, envoys);
+    });
+    Check(!GameCore::Quests::Manager::Get(owner), "factory alone is not a component");
+    owner.AddComponent(owner.factories.at(owner.quests_index).create(), "GameQuests");
+    auto& m = *GameCore::Quests::Manager::Edit(owner);
+    Check(!m.EditParent(), "new manager is detached");
     state.gameplay.Initialize(7);
     Simulation::Influence::Player actor{0, true, CivilizationLevel{true, false}};
     Simulation::Influence::Player client{1, true, CivilizationLevel{false, true}};
@@ -199,10 +203,6 @@ void TestRegisteredGame() {
     m.definitions = {MakeHash("QUEST_SEND_TRADE_ROUTE"), MakeHash("QUEST_TRAIN_UNIT_TYPE"),
                      MakeHash("QUEST_TRIGGER_TECH_BOOST"), MakeHash("QUEST_TRIGGER_CIVIC_BOOST"),
                      MakeHash("QUEST_ZONE_DISTRICT_TYPE"), MakeHash("QUEST_CLEAR_BARBARIAN_CAMP")};
-    cc::QuestsComponent::RegisterComponent(owner, "GameQuests",
-        [&] { return std::make_unique<cc::QuestsComponent>(m); });
-    Check(!GameCore::Quests::Manager::Get(owner), "factory alone is not a component");
-    owner.AddComponent(owner.factories.at(owner.quests_index).create(), "GameQuests");
     state.game.InitializeBaseComponents();
     Check(GameCore::Quests::Manager::Get(owner) == &m && m.EditParent() == &owner &&
           m.era_signal == EraSignal::player && !live.player_era_changed.Empty() &&
@@ -210,7 +210,7 @@ void TestRegisteredGame() {
     Check(dynamic_cast<TrainUnitType*>(m.logic[1].get()) &&
           dynamic_cast<TriggerTechBoost*>(m.logic[2].get()) &&
           dynamic_cast<TriggerCivicBoost*>(m.logic[3].get()), "registered concrete quest types");
-    auto& list = state.world.quests.current;
+    auto& list = m.current;
     state.game.SetCurrentGameTurn(9);
     live.players_met.Emit(1, 0);
     Check(list.size() == 1 && list[0].type == 0 && list[0].state == 1 &&
@@ -219,8 +219,8 @@ void TestRegisteredGame() {
     live.route_started.Emit({0, 9}, {1, 4});
     Check(list[0].state == 2 && envoys.received == 1 && list[0].started == 9 &&
           list[0].completed == 10, "live trade route gives one envoy on the current turn");
-    state.world.quests.DoTurn();
-    Check(list.empty() && state.world.quests.completed.size() == 1, "world archives the live result");
+    m.DoTurn();
+    Check(list.empty() && m.completed.size() == 1, "world archives the live result");
     for (Id type : {1, 2, 3}) list.push_back({1,1,0,type,type,4,-1,5,-1});
     GameCore::Unit::Instance unit{0, 5, 9};
     live.unit_created.Emit(&unit, nullptr);
@@ -248,7 +248,7 @@ void TestRegisteredGame() {
     Check(list.back().state == 2 && envoys.received == 4 && state.gameplay.calls == 1,
           "live unit clears camp near client");
     state.game.lists.ever_alive = {1, 0};
-    state.world.quests.completed.clear();
+    m.completed.clear();
     live.player_era_changed.Emit(0, 0, 1);
     Check(list.size() == 6 && list.back().state == 1 && state.gameplay.calls == 2,
           "player era event reads the current ever-alive list");
@@ -263,9 +263,15 @@ void TestRegisteredGame() {
     live.game_era_changed.Emit(0, 1);
     Check(list.size() == 1 && list.front().actor == 0 && state.gameplay.calls == 3,
           "world era event reads the current roster");
+    {
+        auto temporary = GameCore::Quests::Manager::CreateComponent(state.gameplay, envoys);
+        temporary->Initialize(&owner);
+        Check(temporary->meeting_signal, "temporary manager connects to the game");
+    }
     owner.quests_index = 1;
     Check(!GameCore::Quests::Manager::Get(owner), "unrelated component rejected");
     owner.UninitializeComponents();
+    Check(live.players_met.Empty() && live.game_era_changed.Empty(), "manager destructors release live signals");
 }
 
 void TestLiveTargets() {
@@ -277,7 +283,7 @@ void TestLiveTargets() {
     Game g;
     g.m.parent = &owner;
     g.m.Initialize({Kind::conversion, Kind::tech_boost, Kind::civic_boost});
-    auto& list = g.records.current;
+    auto& list = g.m.current;
     for (Id i = 0; i < 3; ++i) list.push_back({1,1,0,i,i,0,-1,3,-1});
     GameCore::Player::Instance actor;
     actor.id = 0;
@@ -302,7 +308,7 @@ void TestRegistration() {
     using GameCore::Utilities::MakeHash;
     Game g;
     auto& m = g.m;
-    auto& list = g.records.current;
+    auto& list = g.m.current;
     const std::vector<Hash> collection{
         MakeHash("QUEST_RECRUIT_GREAT_PERSON_CLASS"), MakeHash("QUEST_TRIGGER_CIVIC_BOOST"),
         MakeHash("QUEST_TRIGGER_TECH_BOOST"), MakeHash("QUEST_ZONE_DISTRICT_TYPE"),
@@ -370,10 +376,10 @@ void TestRegistration() {
     Check(m.meeting_signal, "world builder unsubscribe returns early");
     m.world_builder = false;
     m.assigned = 10;
-    g.records.completed = list;
+    g.m.completed = list;
     m.Uninitialize();
     Check(!m.meeting_signal && m.logic.empty() && m.archive_id == 0xffffffffu &&
-          !m.assigned && list.empty() && g.records.completed.empty(), "full uninitialization");
+          !m.assigned && list.empty() && g.m.completed.empty(), "full uninitialization");
     m.Initialize({collection[6], MakeHash("QUEST_UNKNOWN")}, false);
     Check(!m.game_present && !m.meeting_signal && m.logic[0] && !m.logic[1] &&
           m.GetType(Kind::conversion) == none, "missing definition leaves null slot");
@@ -385,7 +391,7 @@ void TestRegistration() {
 void TestQuestListeners() {
     Game g;
     auto& m = g.m;
-    auto& list = g.records.current;
+    auto& list = g.m.current;
     m.world_builder = true;
     m.Initialize({Kind::conversion, Kind::trade_route, Kind::clear_camp, Kind::train_unit,
                   Kind::district, Kind::tech_boost, Kind::civic_boost, Kind::great_person});
@@ -610,8 +616,8 @@ void TestCommemorationEffects() {
 void TestSelection() {
     Game g;
     auto& m = g.m;
-    auto& list = g.records.current;
-    auto& history = g.records.completed;
+    auto& list = g.m.current;
+    auto& history = g.m.completed;
     Check(NewQuest() == Quest{0,-1,-1,-1,-1,-1,-1,-1,-1}, "blank record");
     std::vector<Id> choices{2, 3, 4};
     GameCore::Random r;
@@ -677,7 +683,7 @@ void TestSelection() {
 void TestSignals() {
     Game g;
     auto& m = g.m;
-    auto& list = g.records.current;
+    auto& list = g.m.current;
     m.world_builder = true;
     m.SubscribeToSignals();
     Check(!m.meeting_signal && m.era_signal == EraSignal::disabled, "world builder skips signal subscription");
@@ -723,8 +729,8 @@ void TestSignals() {
     m.OnPlayerDestroyed(Kind::trade_route, 3);
     m.OnPlayerDestroyed(Kind::trade_route, 2);
     Check(list[1].state == 3 && list[2].state == 3, "either role destroyed");
-    g.records.DoTurn();
-    Check(list.empty() && g.records.completed.empty(), "cancelled records never enter history");
+    g.m.DoTurn();
+    Check(list.empty() && g.m.completed.empty(), "cancelled records never enter history");
 }
 
 void TestLifecycle() {
@@ -763,20 +769,20 @@ void TestLifecycle() {
     m.signals.met.Emit(0, 1);
     m.OnTradeRouteStarted(1, 0);
     m.OnTradeRouteStarted(0, none);
-    Check(g.records.current.front().state == 1, "wrong destination");
+    Check(g.m.current.front().state == 1, "wrong destination");
     m.OnTradeRouteStarted(0, 1);
-    Check(g.records.current.front().state == 2 && g.records.completed.empty() &&
+    Check(g.m.current.front().state == 2 && g.m.completed.empty() &&
           g.envoys.received == 4, "reward before cleanup");
-    g.records.DoTurn();
+    g.m.DoTurn();
     m.OnPlayersMet(1, 0);
-    Check(g.records.current.empty() && g.records.completed.size() == 1 && g.rng.calls == 1,
+    Check(g.m.current.empty() && g.m.completed.size() == 1 && g.rng.calls == 1,
           "no fallback when last completed is sole valid candidate");
 }
 
 void TestConversionAndCamp() {
     Game g;
     auto& m = g.m;
-    auto& list = g.records.current;
+    auto& list = g.m.current;
     m.Initialize({Kind::conversion, Kind::clear_camp});
     auto q = NewQuest();
     m.StartConversion(q, 0);
@@ -828,7 +834,7 @@ void TestConversionAndCamp() {
 void TestBoosts() {
     Game g;
     auto& m = g.m;
-    auto& list = g.records.current;
+    auto& list = g.m.current;
     m.Initialize({Kind::tech_boost, Kind::civic_boost});
     GameCore::Game::Techs techs;
     GameCore::Game::Culture civics;
@@ -888,7 +894,7 @@ void TestBoosts() {
     list.push_back({1,1,0,0,92,10,-1,0,-1});
     m.OnTechnologyResearched(0, 0);
     Check(list.back().state == 3, "acquisition without Eureka cancels");
-    g.records.DoTurn();
+    g.m.DoTurn();
     m.AttemptNewQuests(1, 0);
     Check(list.front().type == 1 && list.front().primary == 3 && g.rng.calls == 4 &&
           g.rng.seed == 0xc46b9b3d, "history excludes tech, inspiration target rolled");
@@ -913,7 +919,7 @@ void TestBoosts() {
 void TestUnits() {
     Game g;
     auto& m = g.m;
-    auto& list = g.records.current;
+    auto& list = g.m.current;
     m.Initialize({Kind::train_unit});
     GameCore::Game::Techs techs;
     GameCore::Game::Culture civics;
@@ -971,12 +977,12 @@ void TestLiveGreatPerson() {
     g.m.people = &f.people;
     g.m.Initialize({Kind::great_person});
     auto& signal = f.game.GetSignals().great_person_created;
-    g.records.current.push_back({1, 1, 0, 0, 1, 4, -1, 0, -1});
+    g.m.current.push_back({1, 1, 0, 0, 1, 4, -1, 0, -1});
     GameCore::Unit::Instance ordinary{0, 0, 11};
     signal.Emit(nullptr, 0, -1, 0);
     signal.Emit(&ordinary, 0, -1, 0);
-    Check(g.records.current.front().state == 1, "only a live Great Person completes the quest");
-    Check(f.people.CreatePerson(0, 0, f.p->location) && g.records.current.front().state == 2 &&
+    Check(g.m.current.front().state == 1, "only a live Great Person completes the quest");
+    Check(f.people.CreatePerson(0, 0, f.p->location) && g.m.current.front().state == 2 &&
           g.envoys.received == 1 && !g.rng.calls && !f.gameplay.calls, "direct award completes a class quest");
     g.m.Uninitialize();
     Check(signal.Empty(), "teardown releases the live subscription");
@@ -985,7 +991,7 @@ void TestLiveGreatPerson() {
 void TestDistrictsAndPeople() {
     Game g;
     auto& m = g.m;
-    auto& list = g.records.current;
+    auto& list = g.m.current;
     m.Initialize({Kind::district});
     GameCore::Game::GreatPeople people;
     people.eras = {{3, 0}, {1, 0}, {0, 0}, {2, 0}};
@@ -1064,9 +1070,6 @@ int main() {
 
 // XP2 test 0x2b341c0 Quests::~Quests
 
-// XP2 test 0x26a6f10 Manager::CreateComponent
-// XP2 test 0x26a71e0 Manager::~Manager
-// XP2 test 0x26a7260 Manager::~Manager
 // XP2 test 0x26a78c0 Manager::GetActiveQuestName
 // XP2 test 0x26a7a10 Manager::GetActiveQuestDescription
 // XP2 test 0x26a7b60 Manager::GetActiveQuestReward

@@ -22,14 +22,14 @@ rva	implementation	test	status	limits
 0x2a1b730	GameCore::Game::Stats::Get	tests/GameCore/Game/Stats.cpp game_components	implemented	Explicit game registry. Missing or mismatched slot returns null.
 0x2a1b750	GameCore::Game::Stats::Edit	tests/GameCore/Game/Stats.cpp game_components	implemented	Explicit game registry. Missing or mismatched slot returns null.
 0x2a1b860	GameCore::Game::Stats::Stats	tests/GameCore/Game/Stats.cpp game_components	implemented	Archive tracking omitted. Definition counts supplied before initialization.
-0x2a1bda0	GameCore::Game::Stats::Initialize	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	Shared construction signal and supplied definition counts
+0x2a1bda0	GameCore::Game::Stats::Initialize	tests/GameCore/Player/Stats.cpp TestGameStats, tests/GameCore/Game/Stats.cpp game_components	implemented	Registered parent supplies construction signal. Definition counts supplied.
 0x2a1beb0	GameCore::Game::Stats::Uninitialize	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
 0x2a1bee0	GameCore::Game::Stats::Reset	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
 0x2a1c010	GameCore::Game::Stats::DoTurn	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	Empty native body
 0x2a1c020	GameCore::Game::Stats::UnitConstructed	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	Host supplies construction event
 0x2a1c040	GameCore::Game::Stats::IncrementNumUnitsConstructed	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
 0x2a1c080	GameCore::Game::Stats::OnCombatOccuredBeforeSignal	tests/GameCore/Combat/Ranged.cpp game_statistics	implemented	Delayed death flags on live participants
-0x2a1c4d0	GameCore::Game::Stats::EditParent	tests/GameCore/Game/Stats.cpp game_components	implemented	The registered factory binds the game. Detached records return null.
+0x2a1c4d0	GameCore::Game::Stats::EditParent	tests/GameCore/Game/Stats.cpp game_components	implemented	The typed initialization pass binds the game. Detached records return null.
 0x2ab7730	GameCore::Player::Stats::ChangeMetCityStateWarCounts	tests/GameCore/Player/Stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
 0x2ab77d0	GameCore::Player::Stats::ChangePlayerRevived	tests/GameCore/Player/Stats.cpp TestObservations, TestLifecycle	implemented	64 valid player slots, live met set from Congress
 0x2b7d5b0	GameCore::Player::Stats::Reset	tests/GameCore/Player/Stats.cpp TestLifecycle	implemented	Resets owned counters and bound player components, excludes archive tracking
@@ -141,3 +141,7 @@ rva	implementation	test	status	limits
 0x2c88e10	GameCore::Game::Stats::GetSmallestEmergencyAllianceSize	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
 0x2c88e20	GameCore::Game::Stats::GetLargestEmergencyAllianceSize	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
 0x2c88e30	GameCore::Game::Stats::GetAverageEmergencyAllianceSize	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
+0x2a1b7f0	GameCore::Game::Stats::CreateComponent	tests/GameCore/Game/Stats.cpp game_components, tests/Serialization/GameStream.cpp world_reload	implemented	Construction starts detached. Definition counts and construction events come from the host. The stream test supplies scalar record bodies.
+0x2a1bc40	GameCore::Game::Stats::~Stats	tests/GameCore/Game/Stats.cpp game_components	implemented	Virtual C++ destruction releases local members and handles after Uninitialize(). Native archive tracking and allocator instrumentation omitted.
+0x2a1bd80	GameCore::Game::Stats::~Stats	tests/GameCore/Game/Stats.cpp game_components	implemented	Virtual C++ destruction releases local members and handles after Uninitialize(). Compiler-generated deleting destructor. Native archive tracking and allocator instrumentation omitted.
+0x2a1b770	GameCore::Game::Stats::RegisterComponent	tests/GameCore/Game/Stats.cpp game_components	implemented	Registry stores game-local index and name hash.

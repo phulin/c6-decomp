@@ -22,7 +22,7 @@ bool PlayerSendOutGoldToEmergenciesOfType::Initialize(Simulation::Congress::Int 
 bool PlayerSendOutGoldToEmergenciesOfType::Apply(const GameCore::Player::Congress& player, const GameCore::Emergency::Manager& manager,
                                                 const std::function<GameCore::Player::Treasury&(Simulation::Congress::Int)>& treasury) const {
     std::vector<const GameCore::Emergency::Instance*> current;
-    manager.congress.emergencies.GetCurrentEmergencies(current, manager.congress.current_turn);
+    manager.Session().emergencies.GetCurrentEmergencies(current, manager.Session().current_turn);
     for (const auto* e : current) {
         if (e->GetTarget() == -1 || !e->ContainsPlayerID(player.id) || e->GetTarget() == player.id) continue;
         if (e->GetType() != manager.FindEmergencyIndex(emergency)) continue;

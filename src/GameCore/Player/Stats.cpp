@@ -105,7 +105,6 @@ bool met_other(const GameCore::Player::Stats& stats, Int other) {
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x2a1bda0
 void Stats::Initialize(Signals& signals, std::size_t units, std::size_t count) {
     archive_id = GameCore::Player::ComponentID{-1, 0xa, 0}.GetBits();
     if (unsubscribe) unsubscribe();

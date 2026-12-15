@@ -31,7 +31,7 @@ struct Game : GameCore::Game::IInstance {
     std::unique_ptr<Initialization::GameState> state;
     std::vector<Entry> factories;
     Hash free_cities_index = UINT32_MAX, free_cities_hash = 0;
-    Hash stats_index = UINT32_MAX;
+    Hash stats_index = UINT32_MAX, stats_hash = 0;
     Hash barbarian_index = UINT32_MAX, barbarian_hash = 0;
     Hash pairing_index = UINT32_MAX, pairing_hash = 0;
     Hash unit_commands_index = UINT32_MAX, unit_commands_hash = 0;

@@ -207,9 +207,9 @@ void hero_effects() {
     people.eras = {{1, 0}, {0, 0}, {2, 0}};
     people.current_era = 0;
     f.config.eras = {{0, 1}, {GameCore::Utilities::MakeHash("ERA_CLASSICAL"), 0}, {GameCore::Utilities::MakeHash("ERA_MEDIEVAL"), 2}};
-    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
-    f.component_registry.AddComponent(std::make_unique<comp::ErasComponent>(eras), "GameEras");
+    f.component_registry.AddComponent(std::make_unique<GameCore::Game::Eras>(f.game, people, f.techs, f.culture, scores), "GameEras");
     f.component_registry.eras_index = 1;
+
     auto knight = strength.Create(params(definition({{"ClassicalEraAmount", "12"}, {"MedievalEraAmount", "24"}})));
     check(knight && knight->Apply(target, 1) && unit.health.combat_modifier == 12, "zero era uses first");
     people.current_era = 2;
@@ -687,9 +687,9 @@ void pride_score() {
     Score::Eras scores;
     scores.extra_per_pride_moment = {4, 8};
     scores.minimum_for_extra = {9, 3};
-    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
-    f.component_registry.AddComponent(std::make_unique<comp::ErasComponent>(eras), "GameEras");
+    f.component_registry.AddComponent(std::make_unique<GameCore::Game::Eras>(f.game, people, f.techs, f.culture, scores), "GameEras");
     f.component_registry.eras_index = 1;
+
     auto factory = f.bindings.Factory(42, "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_PRIDE_MOMENT");
     check(factory.has_value(), "Taj Mahal factory");
     auto bonus = factory->create(definition({{"Amount", "1"}, {"MinScore", "2"}}), f.world);

@@ -306,6 +306,34 @@ struct QueuedTurns final : Fixture {
 
 namespace world = Simulation::World;
 
+struct EraHost : Simulation::Initialization::Effects, Simulation::Influence::EnvoyEffects {
+    Id received = 0;
+    std::vector<Id> eras;
+    void Run(Simulation::Initialization::Step step, Id player, Id arg) override {
+        if (step == Simulation::Initialization::Step::player_era_signal && !player) eras.push_back(arg);
+    }
+    bool AIActive() const override { return false; }
+    unsigned ComponentCount() const override { return 0; }
+    Id EngineLocalPlayer() const override { return -1; }
+    Id HistoricalAgenda(Id) const override { return -1; }
+    void SelectRandomAgendas(const Simulation::Initialization::RandomAgenda&, Id) override {}
+    Simulation::Initialization::Script ResolveScriptPath() override { return Simulation::Initialization::Script::missing; }
+    bool GenerateRandomMap() override { return false; }
+    bool AssignStartingPositions() override { return false; }
+    void ReportError(Simulation::Initialization::Error, unsigned) override {}
+    Id GetSuzerain(Id) const override { return -1; }
+    Id GetTokensReceived(Id, Id) const override { return received; }
+    Id GetVirtualTokensReceived(Id, Id) const override { return 0; }
+    Id GetCurrentGovernment(Id) const override { return -1; }
+    bool HasAnyRoute(Id, Id) const override { return false; }
+    Id GetReligionInMajorityOfCities(Id) const override { return -1; }
+    void ChangeTokensReceived(Id to, Id from, Id delta) override {
+        check(to == 1 && from == 0, "quest envoy recipient");
+        received += delta;
+    }
+    void LogTokenGiven(Id, Id, bool) override {}
+};
+
 struct World final : world::Effects {
     using Step = world::Step;
     Fixture f;
@@ -329,10 +357,6 @@ struct World final : world::Effects {
         using enum Step;
         switch (step) {
         case climate: f.trace.emplace_back("climate"); break;
-        case temp_routes_cleared:
-            check(manager.temp_routes.empty(), "trade signal before route destruction");
-            f.trace.emplace_back("trade signal");
-            break;
         case initialize_timeline:
             check(!manager.timeline_initialized, "timeline initialized before callback");
             f.trace.emplace_back("timeline");
@@ -489,10 +513,22 @@ void test_world_dispatch() {
     World w;
     auto& m = w.manager;
     auto& trace = w.f.trace;
-    m.temp_routes = {4, 5};
+    GameCore::Map::IInstance map{8, 6, false, false};
+    GameCore::Game::Signals signals;
+    GameCore::Trade::Manager routes{map};
+    routes.game_signals = &signals;
+    m.trade = &routes;
+    signals.potential_trade_routes_cleared.Subscribe([&] {
+        check(routes.temporary.empty(), "trade signal before route destruction");
+        trace.emplace_back("trade signal");
+    });
+    EraHost effects;
+    GameCore::Quests::Manager quests{m.gameplay, effects};
+    m.quest_manager = &quests;
+    routes.temporary.resize(2);
     m.BaseDoBeginTurn();
     m.MapDoTurn(1);
-    check(trace.empty() && m.temp_routes.size() == 2 && !m.timeline_initialized,
+    check(trace.empty() && routes.temporary.size() == 2 && !m.timeline_initialized,
           "base begin and empty map are inert");
     w.components = 1;
     w.resize_map = true;
@@ -500,10 +536,10 @@ void test_world_dispatch() {
     check(trace == std::vector<std::string>{"map 0", "map 1"}, "world map count was cached");
 
     trace.clear();
-    check(m.ClearTempRoutes() == 2 && m.ClearTempRoutes() == 0, "temporary route count");
-    m.TradeDoTurn();
-    m.temp_routes = {4};
-    m.TradeDoTurn();
+    check(routes.ClearTempRoutes() == 2 && routes.ClearTempRoutes() == 0, "temporary route count");
+    routes.DoTurn();
+    routes.temporary.emplace_back();
+    routes.DoTurn();
     m.GreatPeopleDoTurn();
     m.GreatPeopleDoTurn();
     m.FalloutDoTurn();
@@ -524,14 +560,14 @@ void test_world_dispatch() {
               "economy", "heroes"} && m.religion.pantheon_player == 1, "world dispatch order");
 
     trace.clear();
-    m.temp_routes = {17};
-    m.quests.current = {{2, 0, 1, 3, 4, 5, 6, 7, 8}};
+    routes.temporary.emplace_back();
+    quests.current = {{2, 0, 1, 3, 4, 5, 6, 7, 8}};
     auto& state = w.f.state;
     state.new_game = false;
     state.advance_turn = state.turn_complete = true;
     state.Update(w.f);
     check(state.turn == 2 && state.ActivePlayer() == 0 && m.religion.pantheon_player == 0 &&
-              m.quests.completed.size() == 1 && m.temp_routes.empty(), "world begin integration");
+              quests.completed.size() == 1 && routes.temporary.empty(), "world begin integration");
     check(trace == std::vector<std::string>{"begin 0 on 1", "begin 1 on 1", "begin 62 on 1",
               "begin 63 on 1", "map 0", "climate", "trade signal", "guarantees", "claims",
               "continue", "compile", "log", "notifications", "fallout", "reactors",
@@ -542,7 +578,8 @@ void test_world_dispatch() {
           "player update repeated world work or drew without candidates");
 
     World interrupted;
-    interrupted.manager.temp_routes = {3};
+    interrupted.manager.trade = &routes;
+    routes.temporary.emplace_back();
     interrupted.interrupt = true;
     try {
         interrupted.f.state.BeginTurn(interrupted.f);
@@ -550,7 +587,7 @@ void test_world_dispatch() {
     } catch (const std::runtime_error& e) {
         check(std::string_view(e.what()) == "timeline interrupted", "wrong callback error");
     }
-    check(interrupted.manager.temp_routes.empty() && !interrupted.manager.timeline_initialized &&
+    check(routes.temporary.empty() && !interrupted.manager.timeline_initialized &&
               interrupted.f.state.phase == -1 && interrupted.f.state.new_game &&
               interrupted.f.trace.back() == "timeline", "callback failure rolled back or continued");
 }
@@ -582,7 +619,9 @@ void test_pantheon_rotation() {
 }
 
 void test_world_quests() {
-    world::Quests q;
+    GameCore::Random random;
+    EraHost effects;
+    GameCore::Quests::Manager q{random, effects};
     const world::Quest done{2, 0, 1, 2, 3, 4, 5, 6, 7}, other{2, 7, 6, 5, 4, 3, 2, 1, 0};
     const world::Quest dropped{3, 0, 1, 9, 8, 1, 3, 2, 5}, live{1, 0, 1, 3, 6, 0, -1, 6, 9};
     auto unknown = live;
@@ -2156,13 +2195,19 @@ void test_unit_and_trade_upkeep() {
         void UpdateEndTurnBlockingState(Id) override {}
     } signals;
     const GameCore::Map::IInstance map{6, 4, false, false};
+    GameCore::Game::Signals game_signals;
     GameCore::Trade::Manager trade{map};
+    trade.game_signals = &game_signals;
+    int cleared = 0;
+    game_signals.potential_trade_routes_cleared.Subscribe([&] {
+        check(trade.temporary.empty(), "previews removed before signal delivery");
+        ++cleared;
+    });
     trade.temporary.resize(2);
     World world;
     world.manager.trade = &trade;
     world.manager.DoBeginTurn(13);
-    check(trade.turn == 13 && trade.temporary.empty() &&
-          std::ranges::count(world.f.trace, "trade signal") == 1, "world clears the trade preview cache");
+    check(trade.turn == 13 && trade.temporary.empty() && cleared == 1, "world clears the trade preview cache");
 
     EndUnits roster;
     auto& host = roster.roster;
@@ -2277,34 +2322,6 @@ void test_ai_scheduler() {
     check(!f.GetAccumulatedTurnTime() && f.ai_turns == 2, "count survives time reset");
 }
 
-struct EraHost : Simulation::Initialization::Effects, Simulation::Influence::EnvoyEffects {
-    Id received = 0;
-    std::vector<Id> eras;
-    void Run(Simulation::Initialization::Step step, Id player, Id arg) override {
-        if (step == Simulation::Initialization::Step::player_era_signal && !player) eras.push_back(arg);
-    }
-    bool AIActive() const override { return false; }
-    unsigned ComponentCount() const override { return 0; }
-    Id EngineLocalPlayer() const override { return -1; }
-    Id HistoricalAgenda(Id) const override { return -1; }
-    void SelectRandomAgendas(const Simulation::Initialization::RandomAgenda&, Id) override {}
-    Simulation::Initialization::Script ResolveScriptPath() override { return Simulation::Initialization::Script::missing; }
-    bool GenerateRandomMap() override { return false; }
-    bool AssignStartingPositions() override { return false; }
-    void ReportError(Simulation::Initialization::Error, unsigned) override {}
-    Id GetSuzerain(Id) const override { return -1; }
-    Id GetTokensReceived(Id, Id) const override { return received; }
-    Id GetVirtualTokensReceived(Id, Id) const override { return 0; }
-    Id GetCurrentGovernment(Id) const override { return -1; }
-    bool HasAnyRoute(Id, Id) const override { return false; }
-    Id GetReligionInMajorityOfCities(Id) const override { return -1; }
-    void ChangeTokensReceived(Id to, Id from, Id delta) override {
-        check(to == 1 && from == 0, "quest envoy recipient");
-        received += delta;
-    }
-    void LogTokenGiven(Id, Id, bool) override {}
-};
-
 void test_era_quest_trade() {
     using namespace Simulation;
     World w;
@@ -2331,6 +2348,7 @@ void test_era_quest_trade() {
     m.congress.initial_era = 1;
     m.congress.turns_between_sessions = 1;
     m.congress.segments = {{{world::Congress::regular, 1}}, {false, true}};
+    game.SetCurrentGameTurn(1);
     m.DoBeginTurn(1);
     check(m.congress.era == 0 && m.congress.segments.disabled[1] &&
           std::ranges::find(w.f.trace, "eras") == w.f.trace.end(), "initial era before Congress");
@@ -2338,7 +2356,7 @@ void test_era_quest_trade() {
     GameCore::Player::Influence influence;
     Influence::Player major{0, true, Influence::CivilizationLevel{true, false}};
     Influence::Player minor{1, true, Influence::CivilizationLevel{false, true}};
-    GameCore::Quests::Manager missions{m.quests, m.gameplay, effects};
+    GameCore::Quests::Manager missions{m.gameplay, effects};
     m.quest_manager = &missions;
     missions.players[0].quests.Initialize(major, true);
     missions.players[1].quests.Initialize(minor, true);
@@ -2352,12 +2370,14 @@ void test_era_quest_trade() {
               ages.HasGoldenAge(0), "ages calculated before quest signal");
         missions.OnGameEraChanged(previous, next);
     };
+    game.SetCurrentGameTurn(2);
     m.DoBeginTurn(2);
-    check(ages.countdown == 0 && m.quests.current.empty(), "countdown should postpone quests");
+    check(ages.countdown == 0 && missions.current.empty(), "countdown should postpone quests");
+    game.SetCurrentGameTurn(3);
     m.DoBeginTurn(3);
     check(m.congress.era == 1 && !m.congress.segments.disabled[1] &&
           culture.current_era == 1 && science.current_era == 1 && m.gameplay.calls == 1 &&
-          m.quests.current.size() == 1 && m.quests.current[0].started == 3,
+          missions.current.size() == 1 && missions.current[0].started == 3,
           "single era change shares gameplay stream and opens Congress");
     GameCore::Map::IInstance map{8, 6, false, false};
     GameCore::Trade::Manager routes{map};
@@ -2376,10 +2396,11 @@ void test_era_quest_trade() {
     GameCore::Unit::Trade trader{{0,7},0};
     check(!routes.StartRoute(trader, from, to, 4) && effects.received == 0 &&
           routes.StartRoute(trader, from, to, -1) && effects.received == 1 &&
-          m.quests.current[0].completed == 3 && m.quests.completed.empty(),
+          missions.current[0].completed == 3 && missions.completed.empty(),
           "accepted trade route grants a free envoy before quest archival");
+    game.SetCurrentGameTurn(4);
     m.DoBeginTurn(4);
-    check(m.quests.current.empty() && m.quests.completed.size() == 1 &&
+    check(missions.current.empty() && missions.completed.size() == 1 &&
           missions.turn == 4 && routes.turn == 4 && m.gameplay.calls == 1,
           "next world turn archives the quest without another draw");
 }

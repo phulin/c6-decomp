@@ -1,7 +1,6 @@
 #include "GameCore/Cache/Trade/Manager.hpp"
 
 #include "GameCore/ExecuteGameCore.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Player/Trade.hpp"
 
 namespace GameCore::Cache::Trade {
@@ -62,7 +61,7 @@ void Manager::Update(const GameCore::Trade::Manager * pkTradeManager, bool bUpda
 bool Manager::CanStartRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, bool ignoreCapacity) const {
     bool result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Edit(*components);
+        auto* manager = GameCore::Trade::Manager::Edit(*components);
         result = manager->CanStartRoute(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), ignoreCapacity);
     });
@@ -73,7 +72,7 @@ bool Manager::CanStartRoute(PlayerTypes originCityPlayer, int originCityID, Play
 bool Manager::CanStartRouteWithResource(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, ResourceTypes resourceType) const {
     bool result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Edit(*components);
+        auto* manager = GameCore::Trade::Manager::Edit(*components);
         result = manager->CanStartRouteWithResource(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(resourceType));
     });
@@ -84,7 +83,7 @@ bool Manager::CanStartRouteWithResource(PlayerTypes originCityPlayer, int origin
 bool Manager::IsRouteAllowed(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, bool ignoreCapacity) const {
     bool result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Edit(*components);
+        auto* manager = GameCore::Trade::Manager::Edit(*components);
         result = manager->IsRouteAllowed(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), ignoreCapacity);
     });
@@ -95,7 +94,7 @@ bool Manager::IsRouteAllowed(PlayerTypes originCityPlayer, int originCityID, Pla
 int32_t Manager::CalculateOriginYieldFromPotentialRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType) const {
     int32_t result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         result = manager->CalculateOriginYieldFromPotentialRoute(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType));
     });
@@ -105,7 +104,7 @@ int32_t Manager::CalculateOriginYieldFromPotentialRoute(PlayerTypes originCityPl
 // Linux XP2 RVA 0x27f95b0
 void Manager::CalculateOriginYieldsFromPotentialRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields) const {
     ExecuteGameCore([=, this] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         *paYields = manager->CalculateOriginYieldsFromPotentialRoute(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID));
     });
@@ -115,7 +114,7 @@ void Manager::CalculateOriginYieldsFromPotentialRoute(PlayerTypes originCityPlay
 int32_t Manager::CalculateDestinationYieldFromPotentialRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType) const {
     int32_t result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         result = manager->CalculateDestinationYieldFromPotentialRoute(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType));
     });
@@ -125,7 +124,7 @@ int32_t Manager::CalculateDestinationYieldFromPotentialRoute(PlayerTypes originC
 // Linux XP2 RVA 0x27f96c0
 void Manager::CalculateDestinationYieldsFromPotentialRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields) const {
     ExecuteGameCore([=, this] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         *paYields = manager->CalculateDestinationYieldsFromPotentialRoute(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID));
     });
@@ -135,7 +134,7 @@ void Manager::CalculateDestinationYieldsFromPotentialRoute(PlayerTypes originCit
 int32_t Manager::CalculateOriginYieldFromAttachingResource(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType, ResourceTypes resourceType) const {
     int32_t result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         result = manager->CalculateOriginYieldFromAttachingResource(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType), static_cast<int>(resourceType));
     });
@@ -145,7 +144,7 @@ int32_t Manager::CalculateOriginYieldFromAttachingResource(PlayerTypes originCit
 // Linux XP2 RVA 0x27f9800
 void Manager::CalculateOriginYieldsFromAttachingResource(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields, ResourceTypes resourceType) const {
     ExecuteGameCore([=, this] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         *paYields = manager->CalculateOriginYieldsFromAttachingResource(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(resourceType));
     });
@@ -155,7 +154,7 @@ void Manager::CalculateOriginYieldsFromAttachingResource(PlayerTypes originCityP
 int32_t Manager::CalculateDestinationYieldFromAttachingResource(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType, ResourceTypes resourceType) const {
     int32_t result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         result = manager->CalculateDestinationYieldFromAttachingResource(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType), static_cast<int>(resourceType));
     });
@@ -165,7 +164,7 @@ int32_t Manager::CalculateDestinationYieldFromAttachingResource(PlayerTypes orig
 // Linux XP2 RVA 0x27f9920
 void Manager::CalculateDestinationYieldsFromAttachingResource(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields, ResourceTypes resourceType) const {
     ExecuteGameCore([=, this] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         *paYields = manager->CalculateDestinationYieldsFromAttachingResource(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(resourceType));
     });
@@ -175,7 +174,7 @@ void Manager::CalculateDestinationYieldsFromAttachingResource(PlayerTypes origin
 int32_t Manager::CalculateOriginYieldFromPath(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType) const {
     int32_t result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         result = manager->CalculateOriginYieldFromPath(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType));
     });
@@ -185,7 +184,7 @@ int32_t Manager::CalculateOriginYieldFromPath(PlayerTypes originCityPlayer, int 
 // Linux XP2 RVA 0x27f9a30
 void Manager::CalculateOriginYieldsFromPath(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields) const {
     ExecuteGameCore([=, this] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         *paYields = manager->CalculateOriginYieldsFromPath(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID));
     });
@@ -195,7 +194,7 @@ void Manager::CalculateOriginYieldsFromPath(PlayerTypes originCityPlayer, int or
 int32_t Manager::CalculateDestinationYieldFromPath(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType) const {
     int32_t result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         result = manager->CalculateDestinationYieldFromPath(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType));
     });
@@ -205,7 +204,7 @@ int32_t Manager::CalculateDestinationYieldFromPath(PlayerTypes originCityPlayer,
 // Linux XP2 RVA 0x27f9b40
 void Manager::CalculateDestinationYieldsFromPath(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields) const {
     ExecuteGameCore([=, this] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         *paYields = manager->CalculateDestinationYieldsFromPath(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID));
     });
@@ -215,7 +214,7 @@ void Manager::CalculateDestinationYieldsFromPath(PlayerTypes originCityPlayer, i
 int32_t Manager::CalculateOriginYieldFromModifiers(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType, ResourceTypes resourceType) const {
     int32_t result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Edit(*components);
+        auto* manager = GameCore::Trade::Manager::Edit(*components);
         result = manager->CalculateOriginYieldFromModifiers(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType), static_cast<int>(resourceType), true);
     });
@@ -225,7 +224,7 @@ int32_t Manager::CalculateOriginYieldFromModifiers(PlayerTypes originCityPlayer,
 // Linux XP2 RVA 0x27f9c60
 void Manager::CalculateOriginYieldsFromModifiers(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields, ResourceTypes resourceType, bool includeTempRoute, YieldTypes onlyYield) {
     ExecuteGameCore([=, this] {
-        auto* manager = Simulation::Components::TradeComponent::Edit(*components);
+        auto* manager = GameCore::Trade::Manager::Edit(*components);
         *paYields = manager->CalculateOriginYieldsFromModifiers(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(resourceType), includeTempRoute, static_cast<int>(onlyYield));
     });
@@ -235,7 +234,7 @@ void Manager::CalculateOriginYieldsFromModifiers(PlayerTypes originCityPlayer, i
 int32_t Manager::CalculateDestinationYieldFromModifiers(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, YieldTypes yieldType, ResourceTypes resourceType) const {
     int32_t result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Edit(*components);
+        auto* manager = GameCore::Trade::Manager::Edit(*components);
         result = manager->CalculateDestinationYieldFromModifiers(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(yieldType), static_cast<int>(resourceType), true);
     });
@@ -245,7 +244,7 @@ int32_t Manager::CalculateDestinationYieldFromModifiers(PlayerTypes originCityPl
 // Linux XP2 RVA 0x27f9da0
 void Manager::CalculateDestinationYieldsFromModifiers(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, std::vector<int32_t>* paYields, ResourceTypes resourceType, bool includeTempRoute, YieldTypes onlyYield) {
     ExecuteGameCore([=, this] {
-        auto* manager = Simulation::Components::TradeComponent::Edit(*components);
+        auto* manager = GameCore::Trade::Manager::Edit(*components);
         *paYields = manager->CalculateDestinationYieldsFromModifiers(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(resourceType), includeTempRoute, static_cast<int>(onlyYield));
     });
@@ -255,7 +254,7 @@ void Manager::CalculateDestinationYieldsFromModifiers(PlayerTypes originCityPlay
 int32_t Manager::CalculateOriginReligiousPressureFromPotentialRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, ReligionTypes religion) const {
     int32_t result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         result = manager->CalculateOriginReligiousPressureFromPotentialRoute(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(religion));
     });
@@ -266,7 +265,7 @@ int32_t Manager::CalculateOriginReligiousPressureFromPotentialRoute(PlayerTypes 
 int32_t Manager::CalculateDestinationReligiousPressureFromPotentialRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, ReligionTypes religion) const {
     int32_t result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Get(*components);
+        auto* manager = GameCore::Trade::Manager::Get(*components);
         result = manager->CalculateDestinationReligiousPressureFromPotentialRoute(
             cityID(originCityPlayer, originCityID), cityID(destinationCityPlayer, destinationCityID), static_cast<int>(religion));
     });
@@ -277,7 +276,7 @@ int32_t Manager::CalculateDestinationReligiousPressureFromPotentialRoute(PlayerT
 int32_t Manager::CalculateYieldFromOutgoingRoutes(PlayerTypes originCityPlayer, int originCityID, YieldTypes yieldType) const {
     int32_t result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Edit(*components);
+        auto* manager = GameCore::Trade::Manager::Edit(*components);
         result = manager->CalculateYieldFromOutgoingRoutes(
             cityID(originCityPlayer, originCityID), static_cast<int>(yieldType));
     });
@@ -288,7 +287,7 @@ int32_t Manager::CalculateYieldFromOutgoingRoutes(PlayerTypes originCityPlayer, 
 int32_t Manager::CalculateYieldFromIncomingRoutes(PlayerTypes originCityPlayer, int originCityID, YieldTypes yieldType) const {
     int32_t result{};
     ExecuteGameCore([=, this, &result] {
-        auto* manager = Simulation::Components::TradeComponent::Edit(*components);
+        auto* manager = GameCore::Trade::Manager::Edit(*components);
         result = manager->CalculateYieldFromIncomingRoutes(
             cityID(originCityPlayer, originCityID), static_cast<int>(yieldType));
     });

@@ -26,6 +26,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Game/NameManager.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include <cstring>
 #include <stdexcept>
 #include "GameCore/Player/Elimination.hpp"
@@ -40,6 +41,10 @@
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Game/Culture.hpp"
@@ -714,11 +719,9 @@ void Instance::RegisterComponents() {
         else if (std::string_view{name} == "FreeCitiesManager")
             GameCore::FreeCities::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameStats") {
-            stats_index = RegisterComponent(name, [this, create = resolve(Simulation::Components::Group::game, name)] {
-                auto component = create();
-                if (auto* stats = dynamic_cast<GameCore::Game::Stats*>(component.get())) stats->parent = this;
-                return component;
-            });
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::Game::Stats::CreateComponent;
+            GameCore::Game::Stats::RegisterComponent(*this, name, std::move(create));
         }
         else if (std::string_view{name} == "BarbarianManager")
             GameCore::Barbarian::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
@@ -762,18 +765,58 @@ void Instance::RegisterComponents() {
             behavior_tree_factory_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameEconomic")
             GameCore::Game::Economic::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "TradeManager")
-            Simulation::Components::TradeComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "GameReligion")
-            Simulation::Religion::GameReligionComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "GameQuests")
-            Simulation::Components::QuestsComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "GameEras")
-            Simulation::Components::ErasComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "EmergencyManager")
-            Simulation::Components::EmergencyComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "WorldCongress")
-            Simulation::Components::CongressComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "TradeManager") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                if (!state || !state->game.map) throw std::logic_error("TradeManager requires the game map");
+                return GameCore::Trade::Manager::CreateComponent(*state->game.map);
+            };
+            GameCore::Trade::Manager::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "GameReligion") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                if (!state || !state->game.map) throw std::logic_error("GameReligion requires the game map");
+                auto& game = state->game;
+                auto* effects = dynamic_cast<Simulation::Religion::Effects*>(&game.effects);
+                if (!effects) throw std::logic_error("GameReligion requires religion effects");
+                auto& selector = game.grants ? game.grants->faith : state->world.religion;
+                return GameCore::Game::Religion::CreateComponent(*game.map, *effects, selector);
+            };
+            GameCore::Game::Religion::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "GameQuests") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                if (!state || !state->quest_envoys) throw std::logic_error("GameQuests requires envoy effects");
+                return GameCore::Quests::Manager::CreateComponent(state->gameplay, *state->quest_envoys);
+            };
+            GameCore::Quests::Manager::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "GameEras") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                auto* people = Simulation::Components::GreatPeopleComponent::Edit(*this);
+                if (!state || !state->game.graphs || !people)
+                    throw std::logic_error("GameEras requires GreatPeople and research graphs");
+                return GameCore::Game::Eras::CreateComponent(state->game, *people, *state->game.graphs);
+            };
+            GameCore::Game::Eras::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "EmergencyManager") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                if (!state || !state->game.diplomacy_setup)
+                    throw std::logic_error("EmergencyManager requires diplomacy sessions");
+                return GameCore::Emergency::Manager::CreateComponent(state->game.diplomacy_setup->sessions);
+            };
+            GameCore::Emergency::Manager::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "WorldCongress") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::Congress::Manager::CreateComponent;
+            GameCore::Congress::Manager::RegisterComponent(*this, name, std::move(create));
+        }
         else if (std::string_view{name} == "HeroesManager")
             Simulation::Components::HeroesComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else RegisterComponent(name, resolve(Simulation::Components::Group::game, name));

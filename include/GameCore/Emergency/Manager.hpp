@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
@@ -133,8 +134,16 @@ struct Events {
 
 namespace GameCore::Emergency {
 
-struct Manager {
-    GameCore::Congress::Manager& congress;
+struct Manager final : GameCore::Game::Component::IInstance {
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Manager> CreateComponent(GameCore::Diplomacy::Manager& diplomacy);
+    static Manager* Edit(Simulation::Components::Game&);
+    void Initialize(GameCore::Game::IInstance*) override;
+    void DoTurn() override;
+    ~Manager() override;
+
+    GameCore::Congress::Manager* congress = nullptr;
+    GameCore::Congress::Manager& Session() const;
     GameCore::Diplomacy::Manager& diplomacy;
     bool enabled = true;
     Simulation::Eras::Speed speed{};
@@ -168,14 +177,14 @@ struct Manager {
 
     // Keep both referenced managers at stable addresses throughout the binding.
     Manager(GameCore::Congress::Manager&, GameCore::Diplomacy::Manager&);
-    ~Manager();
+    explicit Manager(GameCore::Diplomacy::Manager&);
     Manager(const Manager&) = delete;
     Manager& operator=(const Manager&) = delete;
 
     // Initialize a supplied emergency in insertion order, including duration
     // and hostility for the existing Congress ballot implementation.
     static const Manager* Get(const Simulation::Components::Game&);
-    [[nodiscard]] Simulation::Emergency::Events* EditParent();
+    [[nodiscard]] Simulation::Components::Game* EditParent();
     [[nodiscard]] const Simulation::Emergency::Definition* At(Simulation::Emergency::Hash index) const;
     [[nodiscard]] const Simulation::Emergency::Definition* Find(Simulation::Emergency::Hash hash_or_index) const;
     [[nodiscard]] Simulation::Emergency::Hash size() const;
@@ -237,7 +246,7 @@ struct Manager {
     void OnDamage(Simulation::Emergency::Int player, Simulation::Emergency::Hash a, Simulation::Emergency::Hash b, Simulation::Emergency::Hash c, Simulation::Emergency::Int type);
     void OnOccupationGoal(Simulation::Emergency::Int previous, const Simulation::Emergency::City* city, Simulation::Emergency::Int type);
     void OnTurnStarted(Simulation::Emergency::Int player);
-    void Uninitialize();
+    void Uninitialize() override;
     void Reset();
     void DetachScoreListeners();
     void ScoreOnProjectComplete(const Simulation::Emergency::City& city, std::optional<Simulation::Emergency::Hash> project, const Simulation::Emergency::ScoreRule& rule);
@@ -268,13 +277,7 @@ struct Manager {
     void ScoreFromBuilding(const Simulation::Emergency::ScoreSource&);
     void ScoreFromDistrict(const Simulation::Emergency::ScoreSource&);
 
-public:
-    // XP2 declaration 0x292a450
-    static GameCore::Emergency::Manager * CreateComponent();
-    // XP2 declaration 0x292a620
-    // XP2 declaration 0x292a680
-    void Destruct();
-    [[nodiscard]] const Simulation::Emergency::Events* GetParent() const;
+    [[nodiscard]] const Simulation::Components::Game* GetParent() const;
     void CheckNuclearStart(const GameCore::Player::Instance*, const Simulation::PlotCoord&, Simulation::Emergency::Int type);
     static void SetNuclearData(Simulation::Emergency::Instance&);
     static bool LowerLoyalty(const Simulation::Emergency::City*, const Simulation::Emergency::City*);

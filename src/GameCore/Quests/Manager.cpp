@@ -18,12 +18,14 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/District/Pillage.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -143,24 +145,41 @@ void Listeners::Clear(std::size_t first) {
 namespace GameCore::Quests {
 
 // Linux XP2 RVA 0x26a6f80
-Manager::Manager(Simulation::World::Quests& storage, GameCore::Random& random, Simulation::Influence::EnvoyEffects& effects)
-    : records(storage), gameplay(random), envoys(effects) {
-    records.current.clear();
-    records.completed.clear();
-}
+Manager::Manager(GameCore::Random& random, Simulation::Influence::EnvoyEffects& effects)
+    : gameplay(random), envoys(effects) {}
 
 // Linux XP2 RVA 0x26a6e50
 const Manager* Manager::Get(const Simulation::Components::Game& game) {
-    const auto* slot = dynamic_cast<const Simulation::Components::QuestsComponent*>(
-        game.GetComponentByIndex(game.quests_index));
-    return slot ? &slot->manager : nullptr;
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.quests_index));
 }
 
+// Linux XP2 RVA 0x26a6e70
+Manager* Manager::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.quests_index));
+}
+
+// Linux XP2 RVA 0x26a6e90
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name,
+                                Simulation::Components::Factory factory) {
+    game.quests_index = game.RegisterComponent(name, std::move(factory));
+    game.quests_hash = GameCore::Utilities::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x26a6f10
+std::unique_ptr<Manager> Manager::CreateComponent(GameCore::Random& gameplay,
+                                                  Simulation::Influence::EnvoyEffects& envoys) {
+    return std::make_unique<Manager>(gameplay, envoys);
+}
+
+// Linux XP2 RVA 0x26a71e0
+// Linux XP2 RVA 0x26a7260
+Manager::~Manager() = default;
+
 // Linux XP2 RVA 0x26a8d10
-Simulation::Components::Game* Manager::EditParent() { return parent; }
+Simulation::Components::Game* Manager::EditParent() { return static_cast<Simulation::Components::Game*>(parent); }
 
 // Linux XP2 RVA 0x2c958b0
-std::vector<Simulation::World::Quest>& Manager::GetCurrentQuestData() { return records.current; }
+std::vector<Simulation::World::Quest>& Manager::GetCurrentQuestData() { return current; }
 
 // Linux XP2 RVA 0x22f5950
 std::uint32_t Manager::size() const { return static_cast<std::uint32_t>(definitions.size()); }
@@ -177,14 +196,30 @@ GameCore::Game::Signals* Manager::game_signals() {
 void Manager::Initialize(std::vector<Simulation::Quests::Kind> collection) {
     std::vector<Simulation::Quests::Hash> hashes;
     for (const auto kind : collection) hashes.push_back(Simulation::Quests::quest_hash(kind));
-    Initialize(std::move(hashes), game_present, parent);
+    Initialize(std::move(hashes), game_present, EditParent());
+}
+
+void Manager::Initialize(std::vector<Simulation::Quests::Hash> collection, bool present, Simulation::Components::Game* owner) {
+    game_present = present;
+    definitions = std::move(collection);
+    Initialize(owner);
 }
 
 // Linux XP2 RVA 0x26a7280
-void Manager::Initialize(std::vector<Simulation::Quests::Hash> collection, bool present, Simulation::Components::Game* owner) {
+void Manager::Initialize(GameCore::Game::IInstance* owner) {
     parent = owner;
-    game_present = present;
-    definitions = std::move(collection);
+    if (auto* registry = EditParent(); registry && registry->state) {
+        auto& game = registry->state->game;
+        if (game.graphs) {
+            techs = &game.graphs->techs;
+            culture = &game.graphs->culture;
+        }
+        if (game.map) map = game.map;
+        if (auto* live = Simulation::Components::GreatPeopleComponent::Get(*registry)) {
+            people = live;
+            eras = live->eras;
+        }
+    }
     Reset();
     std::array<Simulation::Quests::Id, Simulation::Quests::names.size()> types;
     for (std::size_t i = 0; i < types.size(); ++i)
@@ -222,8 +257,8 @@ const Simulation::Quests::Hash* Manager::Find(Simulation::Quests::Hash type) con
 // Linux XP2 RVA 0x26a7400
 void Manager::Reset() {
     assigned = 0;
-    records.current.clear();
-    records.completed.clear();
+    current.clear();
+    completed.clear();
     ResetLogic();
 }
 
@@ -430,9 +465,23 @@ void Manager::Uninitialize() {
     archive_id = 0xffffffffu;
     UnsubscribeFromSignals();
     assigned = 0;
-    records.current.clear();
-    records.completed.clear();
+    current.clear();
+    completed.clear();
     logic.clear();
+}
+
+// Linux XP2 RVA 0x26a7710
+void Manager::DoTurn() {
+    CleanupFinishedQuests();
+}
+
+// Linux XP2 RVA 0x26a7720
+void Manager::CleanupFinishedQuests() {
+    for (auto it = current.begin(); it != current.end();) {
+        if (it->state == 2) completed.push_back(*it);
+        if (it->state == 2 || it->state == 3) it = current.erase(it);
+        else ++it;
+    }
 }
 
 // Linux XP2 RVA 0x2c94d00
@@ -443,14 +492,14 @@ Simulation::Quests::Id Manager::GetType(Simulation::Quests::Kind kind) const {
 
 // Linux XP2 RVA 0x26a77d0
 bool Manager::HasActiveQuestFromPlayer(Simulation::Quests::Id actor, Simulation::Quests::Id client, Simulation::Quests::Id type) const {
-    return std::ranges::any_of(records.current, [&](const Simulation::World::Quest& q) {
+    return std::ranges::any_of(current, [&](const Simulation::World::Quest& q) {
         return q.state == 1 && q.actor == actor && q.client == client && q.type == type;
     });
 }
 
 // Linux XP2 RVA 0x26a7850
 Simulation::Quests::Id Manager::CountActiveQuestsFromPlayer(Simulation::Quests::Id actor, Simulation::Quests::Id client) const {
-    return static_cast<Simulation::Quests::Id>(std::ranges::count_if(records.current, [&](const Simulation::World::Quest& q) {
+    return static_cast<Simulation::Quests::Id>(std::ranges::count_if(current, [&](const Simulation::World::Quest& q) {
         return q.state == 1 && q.actor == actor && q.client == client;
     }));
 }
@@ -465,7 +514,7 @@ void Manager::AttemptNewQuests(Simulation::Quests::Id client, Simulation::Quests
     if (CountActiveQuestsFromPlayer(actor, client) >= 1) return;
     Simulation::Quests::Id latest = std::numeric_limits<Simulation::Quests::Id>::min();
     Simulation::Quests::Id previous = Simulation::Quests::none;
-    for (const auto& q : records.completed) {
+    for (const auto& q : completed) {
         if (q.client == client && q.actor == actor && q.completed > latest) {
             latest = q.completed;
             previous = q.type;
@@ -498,14 +547,16 @@ void Manager::OnPlayersMet(Simulation::Quests::Id first, Simulation::Quests::Id 
 
 // Linux XP2 RVA 0x26a8030
 void Manager::OnGameEraChanged(Simulation::Quests::Id, Simulation::Quests::Id) {
-    const auto& roster = parent && parent->state ? parent->state->game.GetWasEverAliveIDs() : ever_alive;
+    auto* owner = EditParent();
+    const auto& roster = owner && owner->state ? owner->state->game.GetWasEverAliveIDs() : ever_alive;
     for (const auto client : roster)
         for (const auto actor : roster) AttemptNewQuests(client, actor);
 }
 
 // Linux XP2 RVA 0x26a80e0
 void Manager::OnPlayerChangeEra(Simulation::Quests::Id actor, Simulation::Quests::Id, Simulation::Quests::Id) {
-    const auto& roster = parent && parent->state ? parent->state->game.GetWasEverAliveIDs() : ever_alive;
+    auto* owner = EditParent();
+    const auto& roster = owner && owner->state ? owner->state->game.GetWasEverAliveIDs() : ever_alive;
     for (const auto client : roster) AttemptNewQuests(client, actor);
 }
 
@@ -538,7 +589,8 @@ void Manager::StartQuest(Simulation::Quests::Kind kind, Simulation::World::Quest
     q.actor = actor;
     q.type = GetType(kind);
     q.id = id;
-    q.started = parent && parent->state ? parent->state->game.GetCurrentGameTurn() : turn;
+    auto* owner = EditParent();
+    q.started = owner && owner->state ? owner->state->game.GetCurrentGameTurn() : turn;
     switch (kind) {
     case Simulation::Quests::Kind::conversion: StartConversion(q, actor); break;
     case Simulation::Quests::Kind::trade_route:
@@ -568,7 +620,8 @@ void Manager::GiveQuestReward(const Simulation::World::Quest& q) {
 bool Manager::CompleteQuest(Simulation::World::Quest& q) {
     if (q.state != 1) return false;
     q.state = 2;
-    q.completed = parent && parent->state ? parent->state->game.GetCurrentGameTurn() : turn;
+    auto* owner = EditParent();
+    q.completed = owner && owner->state ? owner->state->game.GetCurrentGameTurn() : turn;
     if (report) report(q);
     if (notify) notify(q);
     GiveQuestReward(q);
@@ -601,7 +654,12 @@ void Manager::OnPlayerDestroyed(Simulation::Quests::Kind kind, Simulation::Quest
 
 // Linux XP2 RVA 0x2c97a20
 bool Manager::IsTradeRouteValid(Simulation::Quests::Id client, Simulation::Quests::Id actor) const {
-    return game_present && (!outgoing_routes || outgoing_routes(actor, client) == 0);
+    if (!game_present) return false;
+    if (const auto* game = static_cast<const Simulation::Components::Game*>(parent)) {
+        if (const auto* trade = GameCore::Trade::Manager::Get(*game))
+            return Simulation::Diplomacy::CountOutgoingRoutesTo(*trade, actor, client) == 0;
+    }
+    return !outgoing_routes || outgoing_routes(actor, client) == 0;
 }
 
 // Linux XP2 RVA 0x2c97960
@@ -1017,83 +1075,6 @@ void Quests::Destruct() {
 } // namespace GameCore::Player
 
 namespace GameCore::Quests {
-
-// XP2 pending 0x26a6f10
-GameCore::Quests::Manager * Manager::CreateComponent() {
-    /* XP2 assembly
-    0x26a6f10: push   rbp
-    0x26a6f11: push   r14
-    0x26a6f13: push   rbx
-    0x26a6f14: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x26a6f19: mov    ebp,eax
-    0x26a6f1b: lea    rdx,[rip+0x85c3b9]        # 2f032db <typeinfo name for GameCore::Quests::Manager+0x1b>
-    0x26a6f22: mov    edi,0x178
-    0x26a6f27: mov    ecx,0x6b
-    0x26a6f2c: mov    r8d,0x33
-    0x26a6f32: xor    r9d,r9d
-    0x26a6f35: mov    esi,ebp
-    0x26a6f37: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x26a6f3c: mov    rbx,rax
-    0x26a6f3f: mov    rdi,rbx
-    0x26a6f42: call   1e8d3b0 <GameCore::Quests::Manager::Manager()@plt>
-    0x26a6f47: mov    rax,rbx
-    0x26a6f4a: pop    rbx
-    0x26a6f4b: pop    r14
-    0x26a6f4d: pop    rbp
-    0x26a6f4e: ret
-    0x26a6f4f: mov    r14,rax
-    0x26a6f52: lea    rdx,[rip+0x85c382]        # 2f032db <typeinfo name for GameCore::Quests::Manager+0x1b>
-    0x26a6f59: mov    ecx,0x6b
-    0x26a6f5e: mov    r8d,0x33
-    0x26a6f64: xor    r9d,r9d
-    0x26a6f67: mov    rdi,rbx
-    0x26a6f6a: mov    esi,ebp
-    0x26a6f6c: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x26a6f71: mov    rdi,r14
-    0x26a6f74: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x26a6f10);
-}
-
-// XP2 pending 0x26a71e0
-// XP2 pending 0x26a7260
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x26a71e0: push   rbx
-    0x26a71e1: mov    rbx,rdi
-    0x26a71e4: mov    rax,QWORD PTR [rip+0x1477d2d]        # 3b1ef18 <vtable for GameCore::Quests::Manager+0x6c278>
-    0x26a71eb: add    rax,0x10
-    0x26a71ef: mov    QWORD PTR [rbx],rax
-    0x26a71f2: lea    rdi,[rbx+0x168]
-    0x26a71f9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26a71fe: lea    rdi,[rbx+0x158]
-    0x26a7205: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26a720a: lea    rdi,[rbx+0x148]
-    0x26a7211: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26a7216: lea    rdi,[rbx+0x128]
-    0x26a721d: call   1e97f30 <GameCore::IndexList<std::__1::unique_ptr<GameCore::Quests::Logic::BaseQuest, std::__1::default_delete<GameCore::Quests::Logic::BaseQuest> >, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>, &GameCore::Definitions::GetQuestDefinitions, void>::~IndexList()@plt>
-    0x26a7222: lea    rdi,[rbx+0xf8]
-    0x26a7229: call   1efafe0 <FAutoVariable<eastl::vector<GameCore::Quests::QuestData, eastl::allocator>, GameCore::Quests::Manager>::~FAutoVariable()@plt>
-    0x26a722e: lea    rdi,[rbx+0xc8]
-    0x26a7235: call   1efafe0 <FAutoVariable<eastl::vector<GameCore::Quests::QuestData, eastl::allocator>, GameCore::Quests::Manager>::~FAutoVariable()@plt>
-    0x26a723a: lea    rdi,[rbx+0xb0]
-    0x26a7241: call   1e24480 <FAutoVariable<int, GameCore::Quests::Manager>::~FAutoVariable()@plt>
-    0x26a7246: lea    rdi,[rbx+0x18]
-    0x26a724a: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x26a724f: mov    rdi,rbx
-    0x26a7252: pop    rbx
-    0x26a7253: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x26a7260: push   rbx
-    0x26a7261: mov    rbx,rdi
-    0x26a7264: call   1ef37d0 <GameCore::Quests::Manager::~Manager()@plt>
-    0x26a7269: mov    rdi,rbx
-    0x26a726c: pop    rbx
-    0x26a726d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x26a71e0);
-}
 
 // XP2 pending 0x26a78c0
 void Manager::GetActiveQuestName(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic & sText) const {

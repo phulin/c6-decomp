@@ -905,7 +905,7 @@ void Military::EvaluateNewOps() {
                 const auto* store = state ? state->emergencies : nullptr;
                 if (!store && game.components) {
                     if (const auto* manager = Emergency::Manager::Get(*game.components))
-                        store = &manager->congress.emergencies;
+                        store = &manager->Session().emergencies;
                 }
                 if (!store) throw std::logic_error("missing operation emergency manager");
                 if (store->GetPlayersEmergencies(owner, type->GetCollectionIndex()).empty()) continue;

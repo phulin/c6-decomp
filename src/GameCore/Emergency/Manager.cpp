@@ -1,4 +1,7 @@
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -278,12 +281,28 @@ Simulation::Congress::Int Instance::GetPlayerTier(Simulation::Congress::Int play
 
 // Linux XP2 RVA 0x292a390
 const Manager* Manager::Get(const Simulation::Components::Game& game) {
-    const auto* slot = dynamic_cast<const Simulation::Components::EmergencyComponent*>(game.GetComponentByIndex(game.emergency_index));
-    return slot ? &slot->manager : nullptr;
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.emergency_index));
+}
+
+// Linux XP2 RVA 0x292a3b0
+Manager* Manager::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.emergency_index));
+}
+
+// Linux XP2 RVA 0x292a3d0
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name,
+                                Simulation::Components::Factory factory) {
+    game.emergency_index = game.RegisterComponent(name, std::move(factory));
+    game.emergency_hash = GameCore::Utilities::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x292a450
+std::unique_ptr<Manager> Manager::CreateComponent(GameCore::Diplomacy::Manager& diplomacy) {
+    return std::make_unique<Manager>(diplomacy);
 }
 
 // Linux XP2 RVA 0x292b2c0
-Simulation::Emergency::Events* Manager::EditParent() { return events; }
+Simulation::Components::Game* Manager::EditParent() { return static_cast<Simulation::Components::Game*>(parent); }
 
 // Linux XP2 RVA 0x203bad0
 const Simulation::Emergency::Definition* Manager::At(Simulation::Emergency::Hash index) const {
@@ -347,13 +366,13 @@ void configure(Instance& e, const Definition& d, const Eras::Speed& speed) {
 bool met(const GameCore::Emergency::Manager& m, Int id, Int target) {
     auto it = m.relations.find(id);
     if (it != m.relations.end() && target >= 0) return it->second->met.at(target);
-    auto p = m.congress.players.find(id);
-    return p != m.congress.players.end() && p->second.met.contains(target);
+    auto p = m.Session().players.find(id);
+    return p != m.Session().players.end() && p->second.met.contains(target);
 }
 
 std::vector<Int> invitees(const GameCore::Emergency::Manager& m, const Instance& e, const Definition& d) {
     std::vector<Int> result;
-    for (Int id : m.congress.alive_majors) {
+    for (Int id : m.Session().alive_majors) {
         if (!met(m, id, e.target) || !m.effects.requirements(e, id, d.member_requirements)) continue;
         if (*d.hostile && m.teams.at(id) == m.teams.at(e.target)) continue;
         result.push_back(id);
@@ -378,7 +397,7 @@ void end_friendship(GameCore::Emergency::Manager& m, Int player, Int target) {
 }
 
 void change_score(GameCore::Emergency::Manager& m, Int player, std::optional<Int> target, Int type, Int amount) {
-    for (auto& e : m.congress.emergencies.entries) {
+    for (auto& e : m.Session().emergencies.entries) {
         // The native listeners do not test the lockout-expired flag.
         if (e.complete || e.end == -1 || e.type != type || !e.ContainsPlayerID(player) ||
             player == e.target || (target && *target != e.target)) continue;
@@ -389,7 +408,7 @@ void change_score(GameCore::Emergency::Manager& m, Int player, std::optional<Int
 template<class Count>
 void score_assets(GameCore::Emergency::Manager& m, const ScoreSource& source, Count count) {
     if (!source.source) return;
-    for (auto id : m.congress.alive_majors) {
+    for (auto id : m.Session().alive_majors) {
         const auto& player = *m.scores.at(id);
         Int n = count(player, *source.source);
         if (!n) {
@@ -405,9 +424,17 @@ void score_assets(GameCore::Emergency::Manager& m, const ScoreSource& source, Co
 namespace GameCore::Emergency {
 
 // Linux XP2 RVA 0x292a4c0
+Manager::Manager(GameCore::Diplomacy::Manager& game) : diplomacy(game) {}
+
+GameCore::Congress::Manager& Manager::Session() const {
+    if (!congress) throw std::logic_error("unbound emergency manager");
+    return *congress;
+}
+
 Manager::Manager(GameCore::Congress::Manager& session, GameCore::Diplomacy::Manager& game)
-    : congress(session), diplomacy(game) {
+    : Manager(game) {
     if (session.emergency_manager) throw std::logic_error("duplicate emergency manager");
+    congress = &session;
     session.emergency_manager = this;
 }
 
@@ -426,16 +453,19 @@ void disconnect(std::vector<Requirements::Unsubscribe>& handles) {
 
 namespace GameCore::Emergency {
 
+// Linux XP2 RVA 0x292a620
+// Linux XP2 RVA 0x292a680
 Manager::~Manager() {
     Simulation::Emergency::disconnect(triggers);
     Simulation::Emergency::disconnect(score_handles);
     if (destroyed) destroyed();
     if (player_turn) player_turn();
-    congress.emergency_manager = nullptr;
+    // Registered slots are destroyed in reverse order, Congress before Emergency.
+    if (!parent && congress) congress->emergency_manager = nullptr;
 }
 
 Simulation::Emergency::Instance& Manager::add(Simulation::Emergency::Int target, Simulation::Emergency::Int type) {
-    auto& e = congress.emergencies[{target, type}];
+    auto& e = Session().emergencies[{target, type}];
     if (const auto* d = Simulation::Emergency::definition(*this, &e)) Simulation::Emergency::configure(e, *d, speed);
     return e;
 }
@@ -443,7 +473,7 @@ Simulation::Emergency::Instance& Manager::add(Simulation::Emergency::Int target,
 // Linux XP2 RVA 0x292f5c0
 void Manager::StartEmergency(Simulation::Emergency::Int target, Simulation::Emergency::Int type, Simulation::Emergency::Int turn,
                              const std::function<void(Simulation::Emergency::Instance&)>& setup) {
-    auto& store = congress.emergencies;
+    auto& store = Session().emergencies;
     if (!enabled || store.GetEmergency(target, type)) return;
     const auto& d = definitions.at(type);
     if (d.target_requirements.empty()) return;
@@ -455,7 +485,7 @@ void Manager::StartEmergency(Simulation::Emergency::Int target, Simulation::Emer
     auto player = diplomacy.players.find(target);
     if ((target == -1 || (player != diplomacy.players.end() && player->second.major && d.hostile))
         && effects.requirements(candidate, target, d.target_requirements)) {
-        auto members = target == -1 ? congress.alive_majors : Simulation::Emergency::invitees(*this, candidate, d);
+        auto members = target == -1 ? Session().alive_majors : Simulation::Emergency::invitees(*this, candidate, d);
         if (members.size() > 1) {
             Simulation::Emergency::Instance e{target, type, turn, -1, false, false, std::move(members)};
             Simulation::Emergency::configure(e, d, speed);
@@ -475,7 +505,7 @@ void Manager::ExpandEmergencyInvitees(Simulation::Emergency::Instance* e) {
 
 // Linux XP2 RVA 0x2933560
 void Manager::PrepareEmergencyForCongress(Simulation::Emergency::Int target, Simulation::Emergency::Int type) {
-    ExpandEmergencyInvitees(congress.emergencies.EditEmergency(target, type));
+    ExpandEmergencyInvitees(Session().emergencies.EditEmergency(target, type));
 }
 
 // Linux XP2 RVA 0x29309e0
@@ -485,7 +515,7 @@ void Manager::PlayerGlancedAtEmergency(Simulation::Emergency::Int player, Simula
 
 // Linux XP2 RVA 0x292f160
 bool Manager::GetNextEmergencyThatNeedsPlayerAttention(Simulation::Emergency::Int player, Simulation::Emergency::Int& target, Simulation::Emergency::Int& type) const {
-    for (const auto& e : congress.emergencies.entries) {
+    for (const auto& e : Session().emergencies.entries) {
         if (e.complete || e.HasPlayerExamined(player)) continue;
         target = e.target;
         type = e.type;
@@ -496,7 +526,7 @@ bool Manager::GetNextEmergencyThatNeedsPlayerAttention(Simulation::Emergency::In
 
 // Linux XP2 RVA 0x2930920
 void Manager::RejectEmergency(Simulation::Emergency::Int player, Simulation::Emergency::Int target, Simulation::Emergency::Int type) {
-    auto* e = congress.emergencies.EditEmergency(target, type);
+    auto* e = Session().emergencies.EditEmergency(target, type);
     if (!e || !e->ContainsPlayerID(player)) return;
     auto it = std::ranges::find(e->members, player);
     if (it == e->members.end()) return;
@@ -700,7 +730,7 @@ void Manager::ApplyEmergency(Simulation::Emergency::Instance* e) {
     if (d->shared_visibility) ApplySharedVis(e);
     TargetNeedsToLookAtEmergency(e);
     if (effects.notify) {
-        for (auto id : congress.alive_majors) {
+        for (auto id : Session().alive_majors) {
             if (!Simulation::Emergency::human(*this, id) || id == e->target) continue;
             Simulation::Emergency::Hash kind = 0xb5dc4ce3;
             if (!d->hostile.value_or(true))
@@ -729,7 +759,7 @@ void Manager::RemoveEmergency(Simulation::Emergency::Instance* e, bool success, 
     MembersNeedToLookAtEmergency(e);
     TargetNeedsToLookAtEmergency(e);
     if (effects.notify) {
-        for (auto id : congress.alive_majors) {
+        for (auto id : Session().alive_majors) {
             if (!Simulation::Emergency::human(*this, id)) continue;
             Simulation::Emergency::Hash kind = 0x61a7540c;
             if (d->hostile.value_or(true)) {
@@ -762,7 +792,7 @@ void Manager::OnPlayerTurnStarted(Simulation::Emergency::Int player) {
 // Linux XP2 RVA 0x2931cb0
 void Manager::OnPlayerDestroyed(Simulation::Emergency::Int player) {
     std::vector<Simulation::Emergency::Instance*> affected;
-    congress.emergencies.EditPlayersEmergencies(affected, player);
+    Session().emergencies.EditPlayersEmergencies(affected, player);
     for (auto* e : affected) {
         if (e->target == player) continue;
         for (auto it = e->members.begin(); it != e->members.end();) {
@@ -777,10 +807,14 @@ void Manager::OnPlayerDestroyed(Simulation::Emergency::Int player) {
 }
 
 // Linux XP2 RVA 0x292c470
+void Manager::DoTurn() {
+    DoTurn(EditParent()->state->game.GetCurrentGameTurn());
+}
+
 void Manager::DoTurn(Simulation::Emergency::Int turn) {
     if (!enabled) return;
     std::vector<Simulation::Emergency::Instance*> snapshot;
-    for (auto& e : congress.emergencies.entries) snapshot.push_back(&e);
+    for (auto& e : Session().emergencies.entries) snapshot.push_back(&e);
     signals.clear();
     for (auto* e : snapshot) {
         if (e->expired) continue;
@@ -840,7 +874,7 @@ void Manager::DoTurn(Simulation::Emergency::Int turn) {
 
 // Linux XP2 RVA 0x2930e40
 void Manager::ApplyFunctionToMatchingEmergencies(Simulation::Emergency::Int type, const std::function<void(Simulation::Emergency::Instance&)>& fn) {
-    for (auto& e : congress.emergencies.entries)
+    for (auto& e : Session().emergencies.entries)
         if (e.GetNumGoals() && e.type == type && !e.complete && e.end != -1) fn(e);
 }
 
@@ -871,10 +905,10 @@ void Manager::CheckMilitaryAllianceStart(Simulation::Emergency::Int previous, Si
     const auto player = diplomacy.players.find(previous);
     if (player == diplomacy.players.end() || !player->second.major) return;
     std::vector<const Simulation::Emergency::Instance*> current;
-    congress.emergencies.GetPlayersEmergencies(current, owner);
+    Session().emergencies.GetPlayersEmergencies(current, owner);
     for (const auto* e : current)
         if (e->target == previous && previous != owner) return;
-    StartEmergency(owner, type, congress.current_turn, [&](Simulation::Emergency::Instance& e) { SetMilitaryData(e, *city); });
+    StartEmergency(owner, type, Session().current_turn, [&](Simulation::Emergency::Instance& e) { SetMilitaryData(e, *city); });
 }
 
 // Linux XP2 RVA 0x2935a70
@@ -886,7 +920,7 @@ void Manager::SetMilitaryData(Simulation::Emergency::Instance& e, const Simulati
 // Linux XP2 RVA 0x2931060
 void Manager::CheckSettlementAllianceStart(const Simulation::Emergency::City* city, bool, Simulation::Emergency::Int type) {
     if (city && city->plot_state.center != -1)
-        StartEmergency(-1, type, congress.current_turn, [&](Simulation::Emergency::Instance& e) { SetSettlementData(e, *city); });
+        StartEmergency(-1, type, Session().current_turn, [&](Simulation::Emergency::Instance& e) { SetSettlementData(e, *city); });
 }
 
 // Linux XP2 RVA 0x2935bd0
@@ -898,7 +932,7 @@ void Manager::SetSettlementData(Simulation::Emergency::Instance& e, const Simula
 void Manager::CheckCityStateStart(Simulation::Emergency::Int previous, const Simulation::Emergency::City* city, Simulation::Emergency::Int type) {
     if (!city || city->plot_state.center == -1 || !city->original_capital ||
         city->identity.original_owner != previous || !minors.contains(previous)) return;
-    StartEmergency(city->key.owner, type, congress.current_turn, [&](Simulation::Emergency::Instance& e) { SetCityStateData(e, *city); });
+    StartEmergency(city->key.owner, type, Session().current_turn, [&](Simulation::Emergency::Instance& e) { SetCityStateData(e, *city); });
 }
 
 // Linux XP2 RVA 0x2935d00
@@ -913,10 +947,10 @@ void Manager::CheckReligiousStart(const Simulation::Emergency::City* city, Simul
     const auto owner = city->key.owner;
     if (holy_city(owner) != city || religion_created(owner) != city->faith.previous_majority ||
         city->faith.previous_majority == next || religion_created(owner) == next) return;
-    for (auto id : congress.alive_majors) {
+    for (auto id : Session().alive_majors) {
         if (religion_created(id) != next) continue;
         if (id != owner && id != -1)
-            StartEmergency(id, type, congress.current_turn, [&](Simulation::Emergency::Instance& e) { SetReligiousData(e, *city); });
+            StartEmergency(id, type, Session().current_turn, [&](Simulation::Emergency::Instance& e) { SetReligiousData(e, *city); });
         break;
     }
 }
@@ -930,7 +964,7 @@ void Manager::SetReligiousData(Simulation::Emergency::Instance& e, const Simulat
 // Linux XP2 RVA 0x2931380
 void Manager::CheckSpyingStart(Simulation::Emergency::Int spy, Simulation::Emergency::Int victim, Simulation::Emergency::Int type) {
     if (!diplomacy.players.contains(spy) || !diplomacy.players.contains(victim)) return;
-    StartEmergency(spy, type, congress.current_turn, [&](Simulation::Emergency::Instance& e) { SetSpyingData(e); });
+    StartEmergency(spy, type, Session().current_turn, [&](Simulation::Emergency::Instance& e) { SetSpyingData(e); });
 }
 
 // Linux XP2 RVA 0x2936000
@@ -943,7 +977,7 @@ void Manager::SetSpyingData(Simulation::Emergency::Instance& e) {
 void Manager::CheckBackstabStart(Simulation::Emergency::Int attacker, Simulation::Emergency::Int victim, Simulation::Emergency::Int type, Simulation::Emergency::Hash war) {
     if (!diplomacy.players.contains(attacker) || !diplomacy.players.contains(victim) ||
         war == 0xfb189687 || war == 0x1f4de45 || war == 0x114b1c94) return;
-    StartEmergency(attacker, type, congress.current_turn, [&](Simulation::Emergency::Instance& e) { SetBackstabData(e, victim); });
+    StartEmergency(attacker, type, Session().current_turn, [&](Simulation::Emergency::Instance& e) { SetBackstabData(e, victim); });
 }
 
 // Linux XP2 RVA 0x29361c0
@@ -958,7 +992,7 @@ void Manager::CheckAidRequestStart(Simulation::Emergency::Int player, Simulation
     auto it = diplomacy.players.find(player);
     if (it == diplomacy.players.end() || !it->second.major || !it->second.alive) return;
     if (aid_damage_min > first * 0.5 + second + third) return;
-    StartEmergency(player, type, congress.current_turn, [&](Simulation::Emergency::Instance& e) { SetAidData(e, player); });
+    StartEmergency(player, type, Session().current_turn, [&](Simulation::Emergency::Instance& e) { SetAidData(e, player); });
 }
 
 // Linux XP2 RVA 0x2936330
@@ -973,7 +1007,7 @@ void Manager::CheckMilitaryAidStart(Simulation::Emergency::Int attacker, Simulat
     if (!diplomatic_relations || !military_aid_min)
         throw std::logic_error("military aid requires diplomatic relations and grievance threshold");
     if (relations.at(victim)->GetGrievancesFromPlayer(attacker, *diplomatic_relations) < *military_aid_min) return;
-    StartEmergency(victim, type, congress.current_turn, [&](Simulation::Emergency::Instance& e) { SetMilitaryAidData(e, victim); });
+    StartEmergency(victim, type, Session().current_turn, [&](Simulation::Emergency::Instance& e) { SetMilitaryAidData(e, victim); });
 }
 
 // Linux XP2 RVA 0x2936450
@@ -984,7 +1018,7 @@ void Manager::SetMilitaryAidData(Simulation::Emergency::Instance& e, Simulation:
 
 // Linux XP2 RVA 0x2931710
 void Manager::CheckInjectionStart(Simulation::Emergency::Int type) {
-    StartEmergency(-1, type, congress.current_turn, [&](Simulation::Emergency::Instance& e) { SetInjectionData(e); });
+    StartEmergency(-1, type, Session().current_turn, [&](Simulation::Emergency::Instance& e) { SetInjectionData(e); });
 }
 
 // Linux XP2 RVA 0x2936550
@@ -1027,8 +1061,23 @@ void Manager::MarkReligiousGoal(Simulation::Emergency::Instance& e, const Simula
 }
 
 // Linux XP2 RVA 0x292a6a0
-void Manager::Initialize(Simulation::Emergency::Events* parent) {
-    events = parent;
+void Manager::Initialize(GameCore::Game::IInstance* game) {
+    parent = game;
+    if (!parent) return;
+    // Emergency precedes Congress in the factory list. All components now exist.
+    auto* session = GameCore::Congress::Manager::Edit(*EditParent());
+    if (!session || (session->emergency_manager && session->emergency_manager != this))
+        throw std::logic_error("EmergencyManager requires WorldCongress");
+    auto& state = *EditParent()->state;
+    if (!state.emergency_events) throw std::logic_error("EmergencyManager requires game events");
+    congress = session;
+    session->emergency_manager = this;
+    diplomatic_relations = GameCore::Game::DiplomaticRelations::Get(*EditParent());
+    Initialize(state.emergency_events);
+}
+
+void Manager::Initialize(Simulation::Emergency::Events* source) {
+    events = source;
     if (!events || !enabled) return;
     // The normal entry path calls Uninitialize before rebinding. Clear old
     // local handles too if the host has supplied a new parent directly.
@@ -1036,6 +1085,9 @@ void Manager::Initialize(Simulation::Emergency::Events* parent) {
     if (destroyed) destroyed();
     if (player_turn) player_turn();
     Simulation::Emergency::disconnect(score_handles);
+    auto* live = parent ? &EditParent()->state->game.GetSignals() : nullptr;
+    auto& declaration = live ? live->war_declared : events->declaration;
+    auto& turn_started = live ? live->turn_started : events->turn;
     triggers.resize(GetCount() * 2);
     std::size_t index = 0;
     for (const auto& [id, def] : definitions) {
@@ -1075,7 +1127,7 @@ void Manager::Initialize(Simulation::Emergency::Events* parent) {
             });
             break;
         case 0x6134199e:
-            start = events->declaration.Subscribe([this, type](Simulation::Emergency::Int a, Simulation::Emergency::Int b, Simulation::Emergency::Hash war, bool) {
+            start = declaration.Subscribe([this, type](Simulation::Emergency::Int a, Simulation::Emergency::Int b, Simulation::Emergency::Hash war, bool) {
                 CheckBackstabStart(a, b, type, war);
             });
             break;
@@ -1088,12 +1140,12 @@ void Manager::Initialize(Simulation::Emergency::Events* parent) {
             start = events->congress.Subscribe([this, type] { CheckInjectionStart(type); });
             break;
         case 0x4822d7a8:
-            start = events->declaration.Subscribe([this, type](Simulation::Emergency::Int a, Simulation::Emergency::Int b, Simulation::Emergency::Hash war, bool) {
+            start = declaration.Subscribe([this, type](Simulation::Emergency::Int a, Simulation::Emergency::Int b, Simulation::Emergency::Hash war, bool) {
                 CheckMilitaryAidStart(a, b, type, war);
             });
             break;
         case 0x9a428a94:
-            start = events->turn.Subscribe([this, type](Simulation::Emergency::Hash) { CheckInjectionStart(type); });
+            start = turn_started.Subscribe([this, type](Simulation::Emergency::Hash) { CheckInjectionStart(type); });
             break;
         }
         switch (def.goal_trigger) {
@@ -1111,17 +1163,17 @@ void Manager::Initialize(Simulation::Emergency::Events* parent) {
             });
             break;
         case Simulation::Emergency::religious_goal:
-            goal = events->turn.Subscribe([this, type](Simulation::Emergency::Hash turn) {
-                CheckNewReligiousGoal(type, turn, congress.current_turn);
+            goal = turn_started.Subscribe([this, type](Simulation::Emergency::Hash turn) {
+                CheckNewReligiousGoal(type, turn, Session().current_turn);
             });
             break;
         }
     }
     AttachScoreListeners();
-    destroyed = events->destroyed.Subscribe([this](Simulation::Emergency::Int player) { OnPlayerDestroyed(player); });
-    player_turn = events->player_turn.Subscribe([this](Simulation::Emergency::Int player) { OnTurnStarted(player); });
-    congress.emergencies.entries.clear();
-    congress.emergencies.evaluating.clear();
+    destroyed = (live ? live->player_destroyed : events->destroyed).Subscribe([this](Simulation::Emergency::Int player) { OnPlayerDestroyed(player); });
+    player_turn = (live ? live->player_turn_start : events->player_turn).Subscribe([this](Simulation::Emergency::Int player) { OnTurnStarted(player); });
+    Session().emergencies.entries.clear();
+    Session().emergencies.evaluating.clear();
     signals.clear();
 }
 
@@ -1147,11 +1199,10 @@ void Manager::OnTurnStarted(Simulation::Emergency::Int player) {
 
 // Linux XP2 RVA 0x292c000
 void Manager::Uninitialize() {
-    if (!events) {
-        Simulation::Emergency::disconnect(triggers);
-        return;
+    if (parent && congress) {
+        congress->emergency_manager = nullptr;
+        congress = nullptr;
     }
-    if (!enabled) return;
     Simulation::Emergency::disconnect(triggers);
     DetachScoreListeners();
     if (destroyed) destroyed();
@@ -1161,9 +1212,9 @@ void Manager::Uninitialize() {
 
 // Linux XP2 RVA 0x292c440
 void Manager::Reset() {
-    auto* parent = events;
     Uninitialize();
-    Initialize(parent);
+    if (parent) Initialize(parent);
+    else Initialize(events);
 }
 
 // Linux XP2 RVA 0x292c1b0
@@ -1178,9 +1229,9 @@ namespace Simulation::Emergency {
 namespace {
 Int gift_turns(const GameCore::Emergency::Manager& m, Int from, Int to, Int type, Int duration) {
     Int remaining = 0;
-    for (const auto& e : m.congress.emergencies.entries) {
+    for (const auto& e : m.Session().emergencies.entries) {
         if (!e.complete && e.end != -1 && e.type == type && e.ContainsPlayerID(from) &&
-            e.target != from && e.target == to) remaining = e.GetTurnsRemaining(m.congress.current_turn);
+            e.target != from && e.target == to) remaining = e.GetTurnsRemaining(m.Session().current_turn);
     }
     return std::min(remaining, duration);
 }
@@ -1221,13 +1272,13 @@ void Manager::ScoreOnReligionAttack(const Simulation::Emergency::CombatResult& r
 
 // Linux XP2 RVA 0x2932490
 void Manager::ScoreOnReligionInEnemyTerritory(const Simulation::Emergency::ScoreSource& source) {
-    for (auto player : congress.alive_majors) {
-        for (auto target : congress.alive_majors) {
+    for (auto player : Session().alive_majors) {
+        for (auto target : Session().alive_majors) {
             if (player == target) continue;
             for (const auto& view : units.at(player)) {
                 if (view.unit.religion == -1 || view.operations.IsDelayedDeath()) continue;
                 const auto* owner = owning_city(view.operations.location);
-                for (auto& e : congress.emergencies.entries) {
+                for (auto& e : Session().emergencies.entries) {
                     if (e.complete || e.end == -1 || e.type != source.type ||
                         !e.ContainsPlayerID(player) || e.target != target) continue;
                     auto plots = e.GetData(0);
@@ -1271,8 +1322,8 @@ void Manager::ScoreOnGoldFromDeal(Simulation::Emergency::Int, Simulation::Emerge
 
 // Linux XP2 RVA 0x2932ee0
 void Manager::ScoreOnAtWarPerTurn(const Simulation::Emergency::ScoreSource& source) {
-    for (auto player : congress.alive_majors)
-        for (auto target : congress.alive_majors)
+    for (auto player : Session().alive_majors)
+        for (auto target : Session().alive_majors)
             if (player != target && relations.at(player)->at_war.at(target))
                 Simulation::Emergency::change_score(*this, player, target, source.type, source.amount);
 }
@@ -1290,16 +1341,18 @@ void Manager::ScoreOnGreatPersonPoints(Simulation::Emergency::Int player, std::o
 
 // Linux XP2 RVA 0x292b4b0
 void Manager::AttachScoreListeners() {
+    if (!events) return;
+    auto& turn_started = parent ? EditParent()->state->game.GetSignals().turn_started : events->turn;
     for (const auto& rule : score_rules) {
         const auto& score = rule.score;
         auto& handles = score_handles;
         if (rule.project) handles.push_back(events->project.Subscribe([this, &rule](const Simulation::Emergency::City& city, auto project) {
             ScoreOnProjectComplete(city, project, rule);
         }));
-        if (rule.military) handles.push_back(events->turn.Subscribe([this, &score](Simulation::Emergency::Hash turn) {
+        if (rule.military) handles.push_back(turn_started.Subscribe([this, &score](Simulation::Emergency::Hash turn) {
             OnMilitaryTurn(score, turn);
         }));
-        if (rule.religious_units) handles.push_back(events->turn.Subscribe([this, &score](Simulation::Emergency::Hash) {
+        if (rule.religious_units) handles.push_back(turn_started.Subscribe([this, &score](Simulation::Emergency::Hash) {
             ScoreOnReligionInEnemyTerritory(score);
         }));
         if (rule.gold) {
@@ -1322,24 +1375,24 @@ void Manager::AttachScoreListeners() {
         if (rule.religion_attack) handles.push_back(events->combat.Subscribe([this, &score](const Simulation::Emergency::CombatResult& result) {
             ScoreOnReligionAttack(result, score);
         }));
-        if (rule.favor) handles.push_back(events->turn.Subscribe([this, &score](Simulation::Emergency::Hash) { ScoreOnFavorPerTurn(score); }));
-        if (rule.co2) handles.push_back(events->turn.Subscribe([this, &score](Simulation::Emergency::Hash) {
+        if (rule.favor) handles.push_back(turn_started.Subscribe([this, &score](Simulation::Emergency::Hash) { ScoreOnFavorPerTurn(score); }));
+        if (rule.co2) handles.push_back(turn_started.Subscribe([this, &score](Simulation::Emergency::Hash) {
             ScoreOnCO2PerTurn(score, worst_last_turn());
         }));
         if (rule.great_person) handles.push_back(events->points.Subscribe([this, &rule](Simulation::Emergency::Int id, auto kind, Simulation::Emergency::Int gain, Simulation::Emergency::Int) {
             ScoreOnGreatPersonPoints(id, kind, gain >> 8, rule);
         }));
-        if (rule.building) handles.push_back(events->turn.Subscribe([this, &rule](Simulation::Emergency::Hash turn) {
+        if (rule.building) handles.push_back(turn_started.Subscribe([this, &rule](Simulation::Emergency::Hash turn) {
             OnBuildingTurn(*rule.building, turn);
         }));
-        if (rule.district) handles.push_back(events->turn.Subscribe([this, &rule](Simulation::Emergency::Hash turn) {
+        if (rule.district) handles.push_back(turn_started.Subscribe([this, &rule](Simulation::Emergency::Hash turn) {
             OnDistrictTurn(*rule.district, turn);
         }));
-        if (rule.religious) handles.push_back(events->turn.Subscribe([this, &score](Simulation::Emergency::Hash) {
+        if (rule.religious) handles.push_back(turn_started.Subscribe([this, &score](Simulation::Emergency::Hash) {
             ScoreOnReligionInEnemyTerritory(score);
         }));
-        if (rule.war) handles.push_back(events->turn.Subscribe([this, &score](Simulation::Emergency::Hash) { ScoreOnAtWarPerTurn(score); }));
-        if (rule.bad_co2) handles.push_back(events->turn.Subscribe([this, &score](Simulation::Emergency::Hash) { ScoreOnBadCO2PerTurn(score); }));
+        if (rule.war) handles.push_back(turn_started.Subscribe([this, &score](Simulation::Emergency::Hash) { ScoreOnAtWarPerTurn(score); }));
+        if (rule.bad_co2) handles.push_back(turn_started.Subscribe([this, &score](Simulation::Emergency::Hash) { ScoreOnBadCO2PerTurn(score); }));
         if (rule.sacrifice) handles.push_back(events->sacrificed.Subscribe([this, &score](const Simulation::Combat::MeleeUnit& unit) {
             ScoreOnSacrificedUnit(unit, score);
         }));
@@ -1397,8 +1450,8 @@ void Manager::ChangePlayerScore(Simulation::Emergency::Int player, Simulation::E
 void Manager::ScoreOnMilitaryInEnemyTerritory(const Simulation::Emergency::ScoreSource& source,
         const std::map<Simulation::Emergency::Int, std::vector<Simulation::Emergency::UnitView>>& units,
         const std::function<std::optional<Simulation::Emergency::Int>(Simulation::PlotCoord)>& plot_owner) {
-    for (Simulation::Emergency::Int player : congress.alive_majors) {
-        for (Simulation::Emergency::Int target : congress.alive_majors) {
+    for (Simulation::Emergency::Int player : Session().alive_majors) {
+        for (Simulation::Emergency::Int target : Session().alive_majors) {
             if (player == target) continue;
             for (const auto& view : units.at(player)) {
                 if (!Simulation::Fortify::IsCombat(view.unit) || view.operations.IsDelayedDeath()) continue;
@@ -1412,7 +1465,7 @@ void Manager::ScoreOnMilitaryInEnemyTerritory(const Simulation::Emergency::Score
 
 // Linux XP2 RVA 0x2932c10
 void Manager::ScoreOnFavorPerTurn(const Simulation::Emergency::ScoreSource& source) {
-    for (auto id : congress.alive_majors) {
+    for (auto id : Session().alive_majors) {
         const auto favor = stats.at(id)->GetNewFavor();
         if (favor > 0) ChangePlayerScore(id, source.type, Simulation::Emergency::product(favor, source.amount));
     }
@@ -1420,8 +1473,8 @@ void Manager::ScoreOnFavorPerTurn(const Simulation::Emergency::ScoreSource& sour
 
 // Linux XP2 RVA 0x2932ce0
 void Manager::ScoreOnCO2PerTurn(const Simulation::Emergency::ScoreSource& source, Simulation::Emergency::Int worst_last_turn) {
-    for (auto id : congress.alive_majors) {
-        const auto& p = congress.players.at(id);
+    for (auto id : Session().alive_majors) {
+        const auto& p = Session().players.at(id);
         const auto amount = Simulation::Emergency::difference(worst_last_turn, Simulation::Emergency::difference(p.this_co2, p.last_co2));
         if (amount > 0) ChangePlayerScore(id, source.type, Simulation::Emergency::product(amount, source.amount));
     }
@@ -1429,9 +1482,9 @@ void Manager::ScoreOnCO2PerTurn(const Simulation::Emergency::ScoreSource& source
 
 // Linux XP2 RVA 0x2932dd0
 void Manager::ScoreOnBadCO2PerTurn(const Simulation::Emergency::ScoreSource& source) {
-    for (auto id : congress.alive_majors) {
-        const auto& p = congress.players.at(id);
-        const auto excess = Simulation::Emergency::difference(Simulation::Emergency::difference(p.this_co2, p.last_co2), congress.average_last_co2);
+    for (auto id : Session().alive_majors) {
+        const auto& p = Session().players.at(id);
+        const auto excess = Simulation::Emergency::difference(Simulation::Emergency::difference(p.this_co2, p.last_co2), Session().average_last_co2);
         if (excess <= 0) continue;
         const float value = (static_cast<float>(source.amount) * 0.001f) * static_cast<float>(excess);
         const auto points = value >= 0x1p31f || value < -0x1p31f ? std::numeric_limits<Simulation::Emergency::Int>::min()
@@ -1462,88 +1515,12 @@ void EmergencySignal::Construct() {
     ::xp2::unimplemented(0x293a520);
 }
 
-// XP2 pending 0x292a450
-GameCore::Emergency::Manager * Manager::CreateComponent() {
-    /* XP2 assembly
-    0x292a450: push   rbp
-    0x292a451: push   r14
-    0x292a453: push   rbx
-    0x292a454: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x292a459: mov    ebp,eax
-    0x292a45b: lea    rdx,[rip+0x609ece]        # 2f34330 <typeinfo name for GameCore::Emergency::Manager::CheckNewReligiousGoal(GameCore::Definition::EmergencyAlliance const* const&, unsigned int)::$_48+0x70>
-    0x292a462: mov    edi,0xb0
-    0x292a467: mov    ecx,0xdc
-    0x292a46c: mov    r8d,0x33
-    0x292a472: xor    r9d,r9d
-    0x292a475: mov    esi,ebp
-    0x292a477: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x292a47c: mov    rbx,rax
-    0x292a47f: mov    rdi,rbx
-    0x292a482: call   1f018c0 <GameCore::Emergency::Manager::Manager()@plt>
-    0x292a487: mov    rax,rbx
-    0x292a48a: pop    rbx
-    0x292a48b: pop    r14
-    0x292a48d: pop    rbp
-    0x292a48e: ret
-    0x292a48f: mov    r14,rax
-    0x292a492: lea    rdx,[rip+0x609e97]        # 2f34330 <typeinfo name for GameCore::Emergency::Manager::CheckNewReligiousGoal(GameCore::Definition::EmergencyAlliance const* const&, unsigned int)::$_48+0x70>
-    0x292a499: mov    ecx,0xdc
-    0x292a49e: mov    r8d,0x33
-    0x292a4a4: xor    r9d,r9d
-    0x292a4a7: mov    rdi,rbx
-    0x292a4aa: mov    esi,ebp
-    0x292a4ac: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x292a4b1: mov    rdi,r14
-    0x292a4b4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x292a450);
-}
-
-// XP2 pending 0x292a620
-// XP2 pending 0x292a680
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x292a620: push   rbx
-    0x292a621: mov    rbx,rdi
-    0x292a624: mov    rax,QWORD PTR [rip+0x11e9d8d]        # 3b143b8 <vtable for GameCore::Emergency::Manager+0x4eca8>
-    0x292a62b: add    rax,0x10
-    0x292a62f: mov    QWORD PTR [rbx],rax
-    0x292a632: lea    rdi,[rbx+0x98]
-    0x292a639: call   1fae550 <eastl::ListBase<GameCore::Emergency::EmergencySignal, eastl::allocator>::~ListBase()@plt>
-    0x292a63e: mov    rdi,rbx
-    0x292a641: sub    rdi,0xffffffffffffff80
-    0x292a645: call   1e030c0 <eastl::ListBase<GameCore::Emergency::Instance, eastl::allocator>::~ListBase()@plt>
-    0x292a64a: lea    rdi,[rbx+0x68]
-    0x292a64e: call   1e030c0 <eastl::ListBase<GameCore::Emergency::Instance, eastl::allocator>::~ListBase()@plt>
-    0x292a653: lea    rdi,[rbx+0x50]
-    0x292a657: call   1e769b0 <Types::Vector<GameCore::Message::Handle, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x292a65c: lea    rdi,[rbx+0x40]
-    0x292a660: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x292a665: lea    rdi,[rbx+0x30]
-    0x292a669: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x292a66e: lea    rdi,[rbx+0x18]
-    0x292a672: call   1e769b0 <Types::Vector<GameCore::Message::Handle, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x292a677: mov    rdi,rbx
-    0x292a67a: pop    rbx
-    0x292a67b: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x292a680: push   rbx
-    0x292a681: mov    rbx,rdi
-    0x292a684: call   1f30990 <GameCore::Emergency::Manager::~Manager()@plt>
-    0x292a689: mov    rdi,rbx
-    0x292a68c: pop    rbx
-    0x292a68d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x292a620);
-}
-
 // Linux XP2 RVA 0x292d0c0
-const Simulation::Emergency::Events* Manager::GetParent() const { return events; }
+const Simulation::Components::Game* Manager::GetParent() const { return static_cast<const Simulation::Components::Game*>(parent); }
 
 // Linux XP2 RVA 0x2931400
 void Manager::CheckNuclearStart(const GameCore::Player::Instance* target, const Simulation::PlotCoord&, Simulation::Emergency::Int type) {
-    if (target) StartEmergency(target->GetID(), type, congress.current_turn, SetNuclearData);
+    if (target) StartEmergency(target->GetID(), type, Session().current_turn, SetNuclearData);
 }
 
 // Linux XP2 RVA 0x29360d0
@@ -1562,7 +1539,7 @@ bool Manager::LowerLoyalty(const Simulation::Emergency::City* a, const Simulatio
 // Linux XP2 RVA 0x29319a0
 void Manager::GetLowestLoyaltyCities(std::vector<Simulation::Emergency::Hash>& sortedCities, Simulation::Emergency::Hash numCities,
                                      GameCore::PlayerTypes player) const {
-    const auto& game = *GetParent()->game;
+    const auto& game = parent ? GetParent()->state->game : *events->game;
     const auto& cities = *game.GameGetPlayer(Simulation::Emergency::Int(player))->GetCities();
     std::vector<const Simulation::Emergency::City*> order;
     order.reserve(cities.GetList().size());

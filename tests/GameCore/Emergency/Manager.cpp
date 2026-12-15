@@ -82,7 +82,7 @@ void test_loyalty() {
     auto& m = f.m;
     check(!m.GetParent(), "no parent before initialization");
     m.Initialize(&events);
-    check(m.GetParent() == &events && m.GetParent() == m.EditParent(), "same game event view");
+    check(m.events == &events && !m.GetParent() && !m.EditParent(), "standalone event view");
     constexpr auto player = GameCore::PlayerTypes(2);
     std::vector<Hash> plots{999};
     m.GetLowestLoyaltyCities(plots, 4, player);
@@ -163,19 +163,22 @@ void test_manager_access() {
     GameCore::Congress::Manager session;
     GameCore::Diplomacy::Manager diplomacy;
     Events events;
-    GameCore::Emergency::Manager manager(session, diplomacy);
-    check(session.emergency_manager == &manager && !manager.EditParent() &&
+    auto owned = GameCore::Emergency::Manager::CreateComponent(diplomacy);
+    auto& manager = *owned;
+    check(!session.emergency_manager && !manager.congress && !manager.EditParent() &&
           manager.signals.empty() && manager.triggers.empty() && manager.score_handles.empty() &&
           !manager.destroyed && !manager.player_turn, "initial emergency state");
     cc::Context context;
     cc::Game game(context, {});
     check(!GameCore::Emergency::Manager::Get(game), "missing emergency manager");
-    game.AddComponent(std::make_unique<cc::EmergencyComponent>(manager), "EmergencyManager");
+    game.AddComponent(std::move(owned), "EmergencyManager");
     game.emergency_index = 0;
     check(GameCore::Emergency::Manager::Get(game) == &manager, "emergency manager is the live component");
-    manager.Initialize(&events);
-    check(manager.EditParent() == &events, "event parent bound by initialization");
-    manager.Uninitialize();
+    GameCore::Emergency::Manager standalone(session, diplomacy);
+    standalone.Initialize(&events);
+    check(standalone.events == &events && &standalone.Session() == &session &&
+          session.emergency_manager == &standalone, "supplied sessions and events");
+    standalone.Uninitialize();
 }
 
 void test_definition_access() {
@@ -466,7 +469,7 @@ void test_listeners() {
     auto& entries = f.session.emergencies.entries;
     Events events;
     f.active();
-    m.Initialize(nullptr);
+    m.Initialize(static_cast<Events*>(nullptr));
     m.Uninitialize();
     m.enabled = false;
     m.Initialize(&events);
@@ -1107,7 +1110,3 @@ int main() {
 }
 
 // XP2 test 0x293a520 EmergencySignal::EmergencySignal
-
-// XP2 test 0x292a450 Manager::CreateComponent
-// XP2 test 0x292a620 Manager::~Manager
-// XP2 test 0x292a680 Manager::~Manager

@@ -13,8 +13,8 @@ rva	implementation	test	status	limits
 0x242ddb0	Simulation::Quests::CommemorationEffects::Find	tests/GameCore/Quests/Manager.cpp:TestCommemorationEffects	implemented	Linear scan of unique type hashes
 0x25b90d0	GameEffects::Requirements::PlayerAlwaysAllowedCommemorationQuest::PlayerAlwaysAllowedCommemorationQuest	tests/GameCore/Quests/Manager.cpp:TestCommemorationRequirement	implemented	Player queries and signal supplied
 0x26a6e50	GameCore::Quests::Manager::Get	tests/GameCore/Quests/Manager.cpp:TestRegisteredGame	implemented	Explicit game registry. Returns null for missing or mismatched slot
-0x26a6f80	GameCore::Quests::Manager::Manager	tests/GameCore/Quests/Manager.cpp:TestConstructors	implemented	Borrows world vectors, gameplay RNG and envoy effects. Sync archive represented by ID
-0x26a7280	GameCore::Quests::Manager::Initialize	tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	Quest definition hashes in collection order and bound game state supplied
+0x26a6f80	GameCore::Quests::Manager::Manager	tests/GameCore/Quests/Manager.cpp:TestConstructors	implemented	Owns current and completed quest records and borrows gameplay RNG and envoy effects. Sync archive represented by ID
+0x26a7280	GameCore::Quests::Manager::Initialize	tests/GameCore/Quests/Manager.cpp:TestRegistration, tests/Serialization/GameStream.cpp world_registry	implemented	Quest definition hashes in collection order and bound game state supplied
 0x26a7400	GameCore::Quests::Manager::Reset	tests/GameCore/Quests/Manager.cpp:TestSelection	implemented	-
 0x26a7460	GameCore::Quests::Manager::SubscribeToSignals	tests/GameCore/Quests/Manager.cpp:TestSignals, TestRegisteredGame	implemented	Game signals when bound, otherwise local signals
 0x26a7640	GameCore::Quests::Manager::Uninitialize	tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	-
@@ -95,7 +95,7 @@ rva	implementation	test	status	limits
 0x2c97880	GameCore::Quests::Logic::SendTradeRoute::~SendTradeRoute	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	Complete destructor then unsized delete
 0x2c978a0	GameCore::Quests::Logic::SendTradeRoute::SubscribeToSignals_Impl	tests/GameCore/Quests/Manager.cpp:TestQuestListeners, TestRegisteredGame	implemented	Game signals when bound, otherwise local signals. Manager supplied explicitly in place of global lookup
 0x2c97960	GameCore::Quests::Manager::OnTradeRouteStarted	tests/GameCore/Quests/Manager.cpp:TestLifecycle	implemented	-
-0x2c97a20	GameCore::Quests::Manager::IsTradeRouteValid	tests/GameCore/Quests/Manager.cpp:TestLifecycle	implemented	Outgoing route count supplied
+0x2c97a20	GameCore::Quests::Manager::IsTradeRouteValid	tests/GameCore/Quests/Manager.cpp:TestLifecycle, tests/Serialization/GameStream.cpp world_reload	implemented	Registered games query the directed Trade graph. Standalone quest tests supply outgoing counts.
 0x2c97a70	GameCore::Quests::Manager::GiveQuestReward	tests/GameCore/Quests/Manager.cpp:TestLifecycle	implemented	Shared stock free envoy behavior, recipient effects supplied
 0x2c97c30	GameCore::Quests::Logic::TrainUnitType::~TrainUnitType	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestConstructors, TestRegistration	implemented	Unsubscribe in declaration order, reverse handle destruction then base
 0x2c97cd0	GameCore::Quests::Logic::TrainUnitType::~TrainUnitType	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	Complete destructor then unsized delete
@@ -138,3 +138,6 @@ rva	implementation	test	status	limits
 0x2d2ac40	GameCore::Reporting::Notification::CommemorationAvailable::IsExpired	tests/GameCore/Quests/Manager.cpp:TestCommemorationRequirement	implemented	-
 0x2d2ac90	GameCore::Reporting::Notification::CommemorationAvailable::IsValidForPhase	tests/GameCore/Quests/Manager.cpp:TestCommemorationRequirement	implemented	-
 0x2d2acf0	GameCore::Reporting::Notification::CommemorationAvailable::Unregister	tests/GameCore/Quests/Manager.cpp:TestCommemorationRequirement	implemented	Notification pool supplied explicitly
+0x26a6f10	GameCore::Quests::Manager::CreateComponent	tests/GameCore/Quests/Manager.cpp TestRegisteredGame, tests/Serialization/GameStream.cpp world_reload	implemented	Owns both record vectors and uses the gameplay stream. Envoy effects and quest definitions are external. The stream test supplies scalar record bodies.
+0x26a71e0	GameCore::Quests::Manager::~Manager	tests/GameCore/Quests/Manager.cpp TestRegisteredGame	implemented	Virtual C++ destruction releases local members and handles. Native archive tracking and allocator instrumentation omitted.
+0x26a7260	GameCore::Quests::Manager::~Manager	tests/GameCore/Quests/Manager.cpp TestRegisteredGame	implemented	Virtual C++ destruction releases local members and handles. Compiler-generated deleting destructor. Native archive tracking and allocator instrumentation omitted.

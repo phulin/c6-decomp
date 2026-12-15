@@ -879,7 +879,6 @@ bool Religion::CanFoundPantheonThisTurn(Id player) const noexcept {
     return pantheon_player == player;
 }
 
-// Linux XP2 RVA 0x2a160c0
 void Religion::DoTurn(std::span<const Id> alive_majors) {
     const auto previous = pantheon_player;
     pantheon_player = -1;
@@ -899,25 +898,6 @@ void Religion::DoTurn(std::span<const Id> alive_majors) {
     if (pantheon_player == -1 && previous != -1 && !players.at(previous).HasCreatedPantheon()) {
         pantheon_player = previous;
     }
-}
-
-// Linux XP2 RVA 0x26a7720
-void Quests::CleanupFinishedQuests() {
-    for (auto it = current.begin(); it != current.end();) {
-        if (it->state == 2) {
-            completed.push_back(*it);
-        }
-        if (it->state == 2 || it->state == 3) {
-            it = current.erase(it);
-        } else {
-            ++it;
-        }
-    }
-}
-
-// Linux XP2 RVA 0x26a7710
-void Quests::DoTurn() {
-    CleanupFinishedQuests();
 }
 
 // Linux XP2 RVA 0x263ef30
@@ -1148,7 +1128,6 @@ std::int32_t Congress::SessionInterval() const {
     return diplomacy_rules ? diplomacy_rules->GetWorldCongressTurnsBetweenSessions() : turns_between_sessions;
 }
 
-// Linux XP2 RVA 0x2c4a600
 void Congress::DoTurn(Effects& effects) {
     bool normal_session = false;
     bool special_session = false;
@@ -1197,27 +1176,6 @@ void WorldTurnManager::MapDoTurn(std::int32_t turn) {
             rivers.manager->DoTurn(turn);
         else
             effects.MapComponentTurn(i);
-    }
-}
-
-// Linux XP2 RVA 0x2c05990
-std::uint32_t WorldTurnManager::ClearTempRoutes() {
-    if (trade) {
-        const auto count = static_cast<std::uint32_t>(trade->temporary.size());
-        while (!trade->temporary.empty()) trade->temporary.pop_back();
-        return count;
-    }
-    const auto count = static_cast<std::uint32_t>(temp_routes.size());
-    while (!temp_routes.empty()) {
-        temp_routes.pop_back();
-    }
-    return count;
-}
-
-// Linux XP2 RVA 0x2c05960
-void WorldTurnManager::TradeDoTurn() {
-    if (ClearTempRoutes() != 0) {
-        effects.Run(World::Step::temp_routes_cleared);
     }
 }
 
@@ -1319,12 +1277,12 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
         atmosphere->DoTurn(turn, effects.AliveMajors(), settings.GetRealism());
     } else effects.Run(climate);
 
-    if (registry) trade = Components::TradeComponent::Edit(*registry);
+    if (registry) trade = GameCore::Trade::Manager::Edit(*registry);
     if (trade) {
         trade->turn = turn;
         if (game) trade->ever_alive = game->GetWasEverAlive();
+        trade->DoTurn();
     }
-    TradeDoTurn();
     if (registry) great_people = Components::GreatPeopleComponent::Edit(*registry);
     if (great_people) {
         great_people->turn = turn;
@@ -1338,17 +1296,17 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
         }
     }
     GreatPeopleDoTurn();
-    auto* faith = registry ? Simulation::Religion::GameReligionComponent::Edit(*registry) : nullptr;
-    (faith ? faith->world : religion).DoTurn(effects.AliveMajors());
+    if (auto* faith = registry ? GameCore::Game::Religion::Edit(*registry) : nullptr) faith->DoTurn();
+    else religion.DoTurn(effects.AliveMajors());
 
     if (registry) {
-        quest_manager = Components::QuestsComponent::Edit(*registry);
+        quest_manager = GameCore::Quests::Manager::Edit(*registry);
         if (quest_manager) {
             quest_manager->turn = turn;
             quest_manager->ever_alive = game->GetWasEverAlive();
         }
     }
-    (quest_manager ? quest_manager->records : quests).DoTurn();
+    if (quest_manager) quest_manager->DoTurn();
 
     auto* slot = registry ? Simulation::RandomEvents::Component::Edit(*registry) : nullptr;
     auto& events = slot ? slot->world : random_events;
@@ -1369,23 +1327,24 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
         }
         relations->DoTurn(turn, effects.AliveMajors());
     } else effects.Run(diplomatic_relations);
-    if (registry) game_eras = Components::ErasComponent::Edit(*registry);
+    if (registry) game_eras = GameCore::Game::Eras::Edit(*registry);
     if (game_eras) {
-        game_eras->DoTurn(turn);
+        game_eras->DoTurn();
         congress.era = game_eras->GetCurrentEra();
     } else effects.Run(eras);
 
-    auto* emergencies = registry ? Components::EmergencyComponent::Edit(*registry)
+    auto* emergencies = registry ? GameCore::Emergency::Manager::Edit(*registry)
                                 : congress.manager ? congress.manager->emergency_manager : nullptr;
     if (emergencies) {
-        auto& session = emergencies->congress;
+        auto& session = emergencies->Session();
         session.current_turn = turn;
         const auto living = effects.AliveMajors();
         session.alive_majors.assign(living.begin(), living.end());
-        emergencies->DoTurn(turn);
+        if (registry) emergencies->DoTurn();
+        else emergencies->DoTurn(turn);
     } else effects.Run(emergency);
     if (registry) {
-        congress.manager = Components::CongressComponent::Edit(*registry);
+        congress.manager = GameCore::Congress::Manager::Edit(*registry);
         congress.capabilities = game->capability_manager;
         congress.diplomacy_rules = GameCore::Rules::Diplomacy::Instance::Get(*registry->rules);
     }
@@ -1413,7 +1372,8 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
             }
         }
     }
-    congress.DoTurn(effects);
+    if (registry && congress.manager) congress.manager->DoTurn();
+    else congress.DoTurn(effects);
     if (registry) economy = GameCore::Game::Economic::Manager::Edit(*registry);
     EconomicDoTurn();
     if (registry) hero_manager = Components::HeroesComponent::Edit(*registry);
@@ -1912,12 +1872,14 @@ void Processor::ActivatePlayersAtTurnStart(Simulation::TurnEffects& effects) {
 // Linux XP2 RVA 0x2a0c9e0
 void Processor::BeginPhase(std::uint32_t previous, Simulation::TurnEffects& effects) {
     BeginPlayerPhase(effects);
-    if (effects.world && effects.world->congress.manager) {
-        auto& session = *effects.world->congress.manager;
-        session.current_turn = turn;
-        session.segment = GetCurrentTurnSegment();
-        Simulation::WorldDraws draws{effects.world->game, effects.world->gameplay.GetCallCount()};
-        session.OnNewPhaseStarted(std::bit_cast<std::int32_t>(previous), effects.world->gameplay);
+    if (auto* world = effects.world) {
+        Simulation::WorldDraws draws{world->game, world->gameplay.GetCallCount()};
+        if (world->game) world->game->GetSignals().turn_phase_started.Emit(previous, GetCurrentPhase());
+        if (auto* session = world->congress.manager; session && !session->GetParent()) {
+            session->current_turn = turn;
+            session->segment = GetCurrentTurnSegment();
+            session->OnNewPhaseStarted(std::bit_cast<std::int32_t>(previous), world->gameplay);
+        }
     }
     effects.BeginPhase(previous, GetCurrentPhase());
     for (auto id : turn_order) {
@@ -2080,8 +2042,9 @@ void Processor::EndPlayerPhase(Simulation::TurnEffects& effects) {
 
 // Linux XP2 RVA 0x2a0ca90
 void Processor::EndPhase(Simulation::TurnEffects& effects) {
-    if (effects.world && effects.world->congress.manager) {
-        effects.world->congress.manager->OnPhaseEnded();
+    if (auto* world = effects.world) {
+        if (world->game) world->game->GetSignals().turn_phase_ended.Emit(GetCurrentPhase());
+        if (auto* session = world->congress.manager; session && !session->GetParent()) session->OnPhaseEnded();
     }
     effects.EndPhase(GetCurrentPhase());
     EndPlayerPhase(effects);
@@ -2177,14 +2140,17 @@ void Processor::DoTurnActivate(std::int32_t id, Simulation::TurnEffects& effects
         player.first_activation = false;
         player.needs_activation_event = false;
         if (first && effects.world && effects.world->congress.manager) {
-            if (auto* manager = effects.world->congress.manager->emergency_manager)
+            if (auto* manager = effects.world->congress.manager->emergency_manager; manager && !manager->GetParent())
                 manager->OnPlayerTurnStarted(id);
         }
         // XP2 dispatches +0x9c0 on every activation, including another phase in the same turn.
         const auto on_activation = [&] {
             if (!effects.world) return;
             const auto& congress = effects.world->congress;
-            if (congress.manager) congress.manager->OnPlayerTurnStarted(id, congress);
+            if (auto* game = effects.world->game)
+                game->GetSignals().player_new_turn_phase_started.Emit(game->GameGetPlayer(id));
+            if (congress.manager && !congress.manager->GetParent())
+                congress.manager->OnPlayerTurnStarted(id, congress);
         };
         auto* manager = effects.managers[id];
         if (manager && manager->upkeep) manager->upkeep->turn = turn;

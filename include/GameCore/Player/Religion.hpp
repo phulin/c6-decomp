@@ -9,6 +9,7 @@
 #include "Types/Vector.hpp"
 #include "FixedPointT.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 #include <EASTL/vector.h>
 
 #include "Simulation/Component.hpp"
@@ -518,7 +519,15 @@ struct Rules {
 
 namespace GameCore::Game {
 
-struct Religion {
+struct Religion final : GameCore::Game::Component::IInstance {
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Religion> CreateComponent(const GameCore::Map::IInstance& map, Simulation::Religion::Effects& effects,
+        Simulation::World::Religion& selector);
+    static Religion* Edit(Simulation::Components::Game&);
+    void Initialize(GameCore::Game::IInstance*) override;
+    void DoTurn() override;
+    ~Religion() override;
+
     const GameCore::Map::IInstance& map;
     Simulation::Religion::Effects& effects;
     Simulation::Religion::Rules rules{};
@@ -538,11 +547,14 @@ struct Religion {
     Simulation::Requirements::Signal<Simulation::Religion::Id, Simulation::Religion::Id> inquisition_launched{}, religion_founded{};
     Simulation::Requirements::Signal<const GameCore::City::Religion*, Simulation::Religion::Id, Simulation::Religion::Id> city_changed_religion{};
     std::uint64_t archive_id = UINT32_MAX;
-    [[nodiscard]] static Religion Construct(const GameCore::Map::IInstance&, Simulation::Religion::Effects&, Simulation::World::Religion&);
+    Religion(const GameCore::Map::IInstance&, Simulation::Religion::Effects&, Simulation::World::Religion&);
+    Religion(const GameCore::Map::IInstance&, Simulation::Religion::Effects&, Simulation::Religion::Rules = {},
+             Simulation::Religion::ReligionStore = {}, std::span<GameCore::City::Religion* const> = {},
+             std::span<GameCore::City::Religion* const> = {});
     [[nodiscard]] static const Religion* Get(const Simulation::Components::Game&);
     void Initialize(Simulation::World::Religion&);
     void Reset();
-    void Uninitialize();
+    void Uninitialize() override;
 
     [[nodiscard]] std::span<const ReligionData> GetReligions() const;
     [[nodiscard]] ReligionData* EditReligionCreatedByPlayer(Simulation::Religion::Id player);
@@ -571,33 +583,12 @@ struct Religion {
     [[nodiscard]] const ReligionData* GetReligionCreatedByPlayer(Simulation::Religion::Id player) const;
     void MarkNearbyCitiesDirty(Simulation::PlotCoord location) const;
 
-public:
-    // XP2 declaration 0x2a15cf0
-    static GameCore::Game::Religion * CreateComponent();
-    // XP2 declaration 0x2a15f30
-    // XP2 declaration 0x2a15f80
-    void Destruct();
     bool HasBeenFounded(GameCore::ReligionTypes eReligion) const;
     bool IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore::ReligionTypes eReligion) const;
     int GetNumBeliefsOfClass(unsigned int uiClassHash, GameCore::ReligionTypes eReligion) const;
 };
 
 } // namespace GameCore::Game
-
-namespace Simulation::Religion {
-
-// Local factory binding for the GameReligion entry in components::Game.
-struct GameReligionComponent final : Components::Component {
-    GameCore::Game::Religion& game;
-    World::Religion& world;
-    static GameReligionComponent* Edit(Components::Game&);
-    static void RegisterComponent(Components::Game&, const char*, Components::Factory);
-    GameReligionComponent(GameCore::Game::Religion& game, World::Religion& world);
-    void Initialize() override;
-    void Uninitialize() override;
-};
-
-}
 
 namespace GameCore::City {
 

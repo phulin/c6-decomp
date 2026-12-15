@@ -222,37 +222,41 @@ void TestEraCache() {
 void TestConstruction() {
     Fixture f;
     f.people.current_era = f.tech.current_era = f.civics.current_era = 2;
-    auto ages = GameCore::Game::Eras::Construct(f.game, f.people, f.tech, f.civics, f.scores);
+    Initialization::ResearchComponents graphs{f.civics, f.tech, 0, 1};
+    auto component = GameCore::Game::Eras::CreateComponent(f.game, f.people, graphs);
+    auto& ages = *component;
     check(ages.GetCurrentEra() == -1 && f.tech.current_era == -1 && f.civics.current_era == -1 &&
           ages.start_turn == -1 && ages.countdown == -1 && !ages.player_eras_changed &&
           !ages.thresholds_calculated && ages.golden.empty() && ages.dark.empty() &&
           ages.credits.empty() && ages.always_allowed.empty() && ages.older_scores.empty() &&
           ages.choices.empty() && ages.thresholds.empty() && ages.previous_thresholds.empty() &&
-          ages.listeners.handles.empty() && f.scores.current.empty() && f.scores.previous.empty() &&
-          f.scores.extra_per_pride_moment.empty() && f.scores.minimum_for_extra.empty(),
+          ages.listeners.handles.empty() && ages.scores.current.empty() && ages.scores.previous.empty() &&
+          ages.scores.extra_per_pride_moment.empty() && ages.scores.minimum_for_extra.empty(),
           "construction precedes per-player allocation");
-    check(ages.EditParent() == &f.game && ages.GetParent() == &f.game, "bound game parent");
+    check(!ages.EditParent() && !ages.GetParent(), "factory starts detached");
     Components::Context context;
     Components::Game registry(context, {});
     check(!GameCore::Game::Eras::Get(registry), "missing era component");
     registry.AddComponent(std::make_unique<Components::Component>(), "Other");
-    registry.AddComponent(std::make_unique<Components::ErasComponent>(ages), "GameEras");
+    registry.AddComponent(std::move(component), "GameEras");
     registry.eras_index = 1;
     check(GameCore::Game::Eras::Get(registry) == &ages, "registered game era manager");
+    ages.Initialize(&registry);
+    check(ages.GetParent() == &registry && ages.EditParent() == &registry, "registered game parent");
     EraSignals signals;
     ages.SubscribeToSignals(signals);
     ages.Reset();
     ages.choices[63].iNumAllowedCommemorations = 3;
     ages.thresholds[63].vThresholdShifts[2] = -7;
     ages.previous_thresholds[63].SetBaseline(6, ages.rules);
-    f.scores.current[63].iEraScorePerTechBoost = 7;
-    f.scores.previous[63].vEraScores[21] = 9;
+    ages.scores.current[63].iEraScorePerTechBoost = 7;
+    ages.scores.previous[63].vEraScores[21] = 9;
     ages.older_scores[63].vEraScores[21] = 8;
     bool reset_before_detach = false;
     ages.listeners.handles.emplace_back([&] {
         reset_before_detach = ages.GetPlayerNumAllowedCommemorations(63) == 0 &&
             ages.GetPlayerGoldenAgeThreshold(63) == 28 && ages.GetPlayerPreviousDarkAgeThreshold(63) == 14 &&
-            ages.GetPlayerEraScorePerTechBoost(63) == 0 && f.scores.GetPlayerPreviousScore(63) == 0 &&
+            ages.GetPlayerEraScorePerTechBoost(63) == 0 && ages.scores.GetPlayerPreviousScore(63) == 0 &&
             ages.older_scores[63].GetTotalScore() == 0;
     });
     registry.UninitializeComponents();
@@ -892,22 +896,26 @@ void TestCityLoss() {
 void TestTransition() {
     Fixture f;
     auto& w = f.world;
+    const auto advance = [&](Int turn) {
+        f.game.SetCurrentGameTurn(turn);
+        w.DoTurn();
+    };
     w.enabled = false;
-    w.DoTurn(4);
+    advance(4);
     check(!w.thresholds_calculated && w.GetCurrentEra() == -1, "capability guard");
     w.enabled = true;
-    w.DoTurn(4);
+    advance(4);
     check(w.GetCurrentEra() == 1 && w.thresholds_calculated && w.countdown == -1 &&
           w.GetPlayerDarkAgeThreshold(0) == 11 && w.GetPlayerGoldenAgeThreshold(1) == 25 &&
           f.reports == Reports{{0x788b7534, 1, {}}, {0x788b7534, 0, {}}, {0xf50673b7, -1, 1}},
           "opening thresholds before era assignment");
     f.game.players[1].era = 0;
     f.reports.clear();
-    w.DoTurn(34);
+    advance(34);
     check(w.countdown == 9 && f.reports == Reports{{0xa47d34e3, 1, 10}, {0xa47d34e3, 0, 10}},
           "countdown broadcast before first decrement");
     f.game.players[1].era = 1;
-    for (Int turn = 35; turn <= 43; ++turn) w.DoTurn(turn);
+    for (Int turn = 35; turn <= 43; ++turn) advance(turn);
     check(w.countdown == 0 && w.GetCurrentEra() == 1 && f.gameplay.calls == 0, "zero waits one turn");
     f.config.random_agendas = {{0, 1, {1}, 0}, {2, 1, {1}, 0}};
     f.scores.previous[0].vEraScores[0] = 10;
@@ -938,7 +946,7 @@ void TestTransition() {
               w.start_turn == 44 && w.HasHeroicGoldenAge(0), "era signal after ages and agendas");
         order.push_back(4);
     };
-    w.DoTurn(44);
+    advance(44);
     check(order == Ids{1, 2, 3, 4} && w.countdown == -1 &&
           w.choices[0].vCommemorateOptions == World::CommemorateOptions{Choice(0), Choice(1), Choice(2), Choice(6)} &&
           w.GetPlayerNumAllowedCommemorations(0) == 3 && w.GetPlayerNumAllowedCommemorations(1) == 1,
@@ -955,15 +963,15 @@ void TestTransition() {
     w.effects = {};
     w.ages_enabled = false;
     w.countdown = 0;
-    w.DoTurn(84);
+    advance(84);
     check(w.GetCurrentEra() == 2 && w.HasGoldenAge(0) && w.choices[0].iNumAllowedCommemorations == 1 &&
           f.agendas == Ids{0} && w.older_scores[0].GetTotalScore() == 25,
           "age capability gates ages and agendas only");
-    w.DoTurn(999);
+    advance(999);
     check(w.countdown == -1 && w.GetCurrentEra() == 2, "last era");
     w.Reset();
     w.configuration_present = false;
-    w.DoTurn(1);
+    advance(1);
     check(w.GetCurrentEra() == 1 && w.GetCurrentEraStartTurn() == -1, "configuration fallback");
 }
 
@@ -991,14 +999,11 @@ int main() {
     }
 }
 
-// XP2 test 0x2994970 Eras::CreateComponent
 // XP2 test 0x2996140 Eras::InitializeLogging
 // XP2 test 0x2997910 Eras::LogTopGlobalMoments
 // XP2 test 0x2998b70 Eras::SendQuestRecordedNotification
 // XP2 test 0x299a620 Eras::LogGoldenAgesAndDarkAges
 // XP2 test 0x299ab90 Eras::LogPrideMoment
-// XP2 test 0x299e4d0 Eras::~Eras
-// XP2 test 0x299e700 Eras::~Eras
 // XP2 test 0x29945c0 PlayerChoices::toString
 // XP2 test 0x2994290 PlayerScores::GetLogString
 // XP2 test 0x29943c0 PlayerScores::toString

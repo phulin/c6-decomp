@@ -4,6 +4,7 @@
 #include "MapComponentFixture.hpp"
 #include "GameCore/XP2/Context/Instance.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/Stats.hpp"
@@ -30,18 +31,19 @@ void game_components() {
     Test::ConstructionFixture fixture;
     GameCore::XP2::Context::Instance context;
     auto resolve = [](Components::Group, std::string_view name) -> Components::Factory {
-        if (name == "GameStats") return [] { return std::make_unique<GameCore::Game::Stats>(); };
+        if (name == "GameStats") return {};
         if (name == "FreeCitiesManager") return [] { return std::make_unique<GameCore::FreeCities::Manager>(); };
         return [] { return std::make_unique<Components::Component>(); };
     };
     GameCore::XP2::Game::Instance game(context, resolve, fixture.config, fixture.map_rng, fixture);
     game.RegisterComponents();
-    check(!GameCore::Game::Stats::Get(game) && !GameCore::Game::Stats::Edit(game), "no records before construction");
+    check(game.stats_index == 24 && game.stats_hash == GameCore::Utilities::MakeHash("GameStats") &&
+          !GameCore::Game::Stats::Get(game) && !GameCore::Game::Stats::Edit(game), "slot before construction");
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* stats = GameCore::Game::Stats::Edit(game);
     auto& state = *game.state;
-    check(stats && stats == GameCore::Game::Stats::Get(game) && stats->EditParent() == &game &&
+    check(stats && stats == GameCore::Game::Stats::Get(game) && !stats->EditParent() &&
           state.game.capability_manager == &Capabilities::Get(&context) &&
           GameCore::FreeCities::Manager::Edit(game) && GameCore::FreeCities::Manager::Edit(game) == GameCore::FreeCities::Manager::Get(game),
           "registered slots and context belong to the same live game");
@@ -50,6 +52,7 @@ void game_components() {
     state.game.signals = Initialization::make_signals();
     state.game.InitializeBaseComponents();
     auto& built = state.game.GetSignals().building_constructed;
+    check(stats->EditParent() == &game, "initialization installs the parent");
     check(!built.Empty() && stats->constructed.size() == 2 && stats->buildings.counts.size() == 1,
           "base component pass subscribes to construction");
 
@@ -81,6 +84,12 @@ void game_components() {
     game.UninitializeComponents();
     check(built.Empty() && stats->archive_id == UINT32_MAX && !state.gameplay.calls,
           "component teardown disconnects construction without RNG");
+    {
+        auto temporary = GameCore::Game::Stats::CreateComponent();
+        temporary->Initialize(&game);
+        check(!built.Empty(), "factory stats subscribe during initialization");
+    }
+    check(built.Empty(), "destructor unsubscribes without explicit teardown");
     const auto index = game.stats_index;
     game.stats_index = game.free_cities_index;
     check(!GameCore::Game::Stats::Get(game) && !GameCore::Game::Stats::Edit(game), "wrong component type rejected");
@@ -95,8 +104,3 @@ int main() try {
     std::cerr << ex.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x2a1b770 Stats::RegisterComponent
-// XP2 test 0x2a1b7f0 Stats::CreateComponent
-// XP2 test 0x2a1bc40 Stats::~Stats
-// XP2 test 0x2a1bd80 Stats::~Stats

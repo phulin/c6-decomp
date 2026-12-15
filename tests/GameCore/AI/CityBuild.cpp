@@ -2675,11 +2675,11 @@ void traderValues() {
     GameCore::Game::GreatPeople people;
     Score::Eras scores;
     scores.current.resize(1);
-    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
     Components::Context context;
     Components::Game registry{context, {}};
-    registry.AddComponent(std::make_unique<Components::ErasComponent>(eras), "GameEras");
+    registry.AddComponent(std::make_unique<GameCore::Game::Eras>(f.game, people, f.techs, f.culture, scores), "GameEras");
     registry.eras_index = 0;
+    auto& eras = *GameCore::Game::Eras::Edit(registry);
     f.game.components = &registry;
     eras.ChangePlayerEraScorePerTradeRouteCompleted(0, 3);
 
@@ -10188,11 +10188,11 @@ void archivedOpeningProduction() {
         GameCore::Game::GreatPeople people;
         Score::Eras eraScores;
         eraScores.current.resize(1);
-        GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, eraScores};
         Components::Context context;
         Components::Game registry{context, {}};
-        registry.AddComponent(std::make_unique<Components::ErasComponent>(eras), "GameEras");
+        registry.AddComponent(std::make_unique<GameCore::Game::Eras>(f.game, people, f.techs, f.culture, eraScores), "GameEras");
         registry.eras_index = 0;
+        auto& eras = *GameCore::Game::Eras::Edit(registry);
         f.game.components = &registry;
         PlayerBuildingProduction buildings;
         buildings.build_buildings = {0};

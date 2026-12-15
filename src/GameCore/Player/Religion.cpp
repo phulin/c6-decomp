@@ -1,3 +1,6 @@
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/CityReligiousPressure.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -491,20 +494,58 @@ Id BeliefDefinitions::GetIndex(std::uint32_t index_or_hash) const {
 
 namespace GameCore::Game {
 
+Religion::Religion(const GameCore::Map::IInstance& map, Simulation::Religion::Effects& effects,
+                   Simulation::Religion::Rules rules, Simulation::Religion::ReligionStore rows,
+                   std::span<GameCore::City::Religion* const> alive, std::span<GameCore::City::Religion* const> ever)
+    : map(map), effects(effects), rules(rules), religions(std::move(rows)), alive_cities(alive), ever_alive_cities(ever) {}
+
 // Linux XP2 RVA 0x2a15d60
-Religion Religion::Construct(const GameCore::Map::IInstance& map, Simulation::Religion::Effects& effects, Simulation::World::Religion& selector) {
+Religion::Religion(const GameCore::Map::IInstance& map, Simulation::Religion::Effects& effects,
+                   Simulation::World::Religion& selector)
+    : map(map), effects(effects), minimum_faith_next_pantheon(std::numeric_limits<Simulation::Religion::Id>::max()),
+      world(&selector), archive_id(GameCore::Player::ComponentID{-1, 9, 0}.GetBits()) {
     selector.pantheon_player = Simulation::Religion::none;
-    return {.map = map, .effects = effects, .minimum_faith_next_pantheon = std::numeric_limits<Simulation::Religion::Id>::max(),
-            .world = &selector, .archive_id = GameCore::Player::ComponentID{-1, 9, 0}.GetBits()};
 }
 
+// Linux XP2 RVA 0x2a15f30
+// Linux XP2 RVA 0x2a15f80
+Religion::~Religion() = default;
+
 // Linux XP2 RVA 0x2a15c30
-const Religion* Religion::Get(const Simulation::Components::Game& registry) {
-    const auto* slot = dynamic_cast<const Simulation::Religion::GameReligionComponent*>(registry.GetComponentByIndex(registry.religion_index));
-    return slot ? &slot->game : nullptr;
+const Religion* Religion::Get(const Simulation::Components::Game& game) {
+    return dynamic_cast<const Religion*>(game.GetComponentByIndex(game.religion_index));
+}
+
+// Linux XP2 RVA 0x2a15c50
+Religion* Religion::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Religion*>(game.EditComponentByIndex(game.religion_index));
+}
+
+// Linux XP2 RVA 0x2a15c70
+void Religion::RegisterComponent(Simulation::Components::Game& game, const char* name,
+                                Simulation::Components::Factory factory) {
+    game.religion_index = game.RegisterComponent(name, std::move(factory));
+    game.religion_hash = GameCore::Utilities::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x2a15cf0
+std::unique_ptr<Religion> Religion::CreateComponent(const GameCore::Map::IInstance& map, Simulation::Religion::Effects& effects,
+        Simulation::World::Religion& selector) {
+    return std::make_unique<Religion>(map, effects, selector);
 }
 
 // Linux XP2 RVA 0x2a15fa0
+void Religion::Initialize(GameCore::Game::IInstance* game) {
+    parent = game;
+    Reset();
+}
+
+// Linux XP2 RVA 0x2a160c0
+void Religion::DoTurn() {
+    const auto& game = static_cast<Simulation::Components::Game*>(parent)->state->game;
+    world->DoTurn(game.GetAliveMajors());
+}
+
 void Religion::Initialize(Simulation::World::Religion& selector) {
     world = &selector;
     Reset();
@@ -5473,75 +5514,6 @@ AutoVariableString Religion::toString() const {
 
 namespace GameCore::Game {
 
-// XP2 pending 0x2a15cf0
-GameCore::Game::Religion * Religion::CreateComponent() {
-    /* XP2 assembly
-    0x2a15cf0: push   rbp
-    0x2a15cf1: push   r14
-    0x2a15cf3: push   rbx
-    0x2a15cf4: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2a15cf9: mov    ebp,eax
-    0x2a15cfb: lea    rdx,[rip+0x53d0c2]        # 2f52dc4 <typeinfo name for GameCore::Game::Religion+0x114>
-    0x2a15d02: mov    edi,0x110
-    0x2a15d07: mov    ecx,0xfc
-    0x2a15d0c: mov    r8d,0x33
-    0x2a15d12: xor    r9d,r9d
-    0x2a15d15: mov    esi,ebp
-    0x2a15d17: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2a15d1c: mov    rbx,rax
-    0x2a15d1f: mov    rdi,rbx
-    0x2a15d22: call   1e02170 <GameCore::Game::Religion::Religion()@plt>
-    0x2a15d27: mov    rax,rbx
-    0x2a15d2a: pop    rbx
-    0x2a15d2b: pop    r14
-    0x2a15d2d: pop    rbp
-    0x2a15d2e: ret
-    0x2a15d2f: mov    r14,rax
-    0x2a15d32: lea    rdx,[rip+0x53d08b]        # 2f52dc4 <typeinfo name for GameCore::Game::Religion+0x114>
-    0x2a15d39: mov    ecx,0xfc
-    0x2a15d3e: mov    r8d,0x33
-    0x2a15d44: xor    r9d,r9d
-    0x2a15d47: mov    rdi,rbx
-    0x2a15d4a: mov    esi,ebp
-    0x2a15d4c: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2a15d51: mov    rdi,r14
-    0x2a15d54: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2a15cf0);
-}
-
-// XP2 pending 0x2a15f30
-// XP2 pending 0x2a15f80
-void Religion::Destruct() {
-    /* XP2 assembly
-    0x2a15f30: push   rbx
-    0x2a15f31: mov    rbx,rdi
-    0x2a15f34: mov    rax,QWORD PTR [rip+0x10f366d]        # 3b095a8 <vtable for GameCore::Game::Religion+0x35ee8>
-    0x2a15f3b: add    rax,0x10
-    0x2a15f3f: mov    QWORD PTR [rbx],rax
-    0x2a15f42: lea    rdi,[rbx+0xf8]
-    0x2a15f49: call   1f9cea0 <FAutoVariable<int, GameCore::Game::Religion>::~FAutoVariable()@plt>
-    0x2a15f4e: lea    rdi,[rbx+0xe0]
-    0x2a15f55: call   1f9cea0 <FAutoVariable<int, GameCore::Game::Religion>::~FAutoVariable()@plt>
-    0x2a15f5a: lea    rdi,[rbx+0xb0]
-    0x2a15f61: call   1e44f40 <FAutoVariable<eastl::vector<GameCore::Game::ReligionData, eastl::allocator>, GameCore::Game::Religion>::~FAutoVariable()@plt>
-    0x2a15f66: lea    rdi,[rbx+0x18]
-    0x2a15f6a: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2a15f6f: mov    rdi,rbx
-    0x2a15f72: pop    rbx
-    0x2a15f73: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x2a15f80: push   rbx
-    0x2a15f81: mov    rbx,rdi
-    0x2a15f84: call   1f58c10 <GameCore::Game::Religion::~Religion()@plt>
-    0x2a15f89: mov    rdi,rbx
-    0x2a15f8c: pop    rbx
-    0x2a15f8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2a15f30);
-}
-
 // Linux XP2 RVA 0x2a16e70
 bool Religion::HasBeenFounded(GameCore::ReligionTypes eReligion) const {
     for (const auto& row : GetReligions())
@@ -5910,12 +5882,6 @@ namespace Simulation::Religion {
 ReligionStore::ReligionStore(std::span<const GameCore::Game::ReligionData> rows) : initial(rows) {}
 
 ReligionStore::ReligionStore(const GameCore::Game::ReligionData* rows, std::size_t count) : initial(rows, count) {}
-
-GameReligionComponent::GameReligionComponent(GameCore::Game::Religion& game, World::Religion& world) : game(game), world(world) {}
-
-void GameReligionComponent::Initialize() { game.Initialize(world); }
-
-void GameReligionComponent::Uninitialize() { game.Uninitialize(); }
 
 } // namespace Simulation::Religion
 

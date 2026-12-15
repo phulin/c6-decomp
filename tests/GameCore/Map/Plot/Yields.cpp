@@ -222,11 +222,11 @@ void CheckResourceValues() {
     GameCore::Game::GreatPeople people;
     Simulation::Score::Eras scores;
     scores.current.resize(5);
-    GameCore::Game::Eras eras{context.game, people, science_rules, civic_rules, scores};
     Simulation::Components::Context components;
     Simulation::Components::Game registry(components, {});
-    registry.AddComponent(std::make_unique<Simulation::Components::ErasComponent>(eras), "GameEras");
+    registry.AddComponent(std::make_unique<GameCore::Game::Eras>(context.game, people, science_rules, civic_rules, scores), "GameEras");
     registry.eras_index = 0;
+    auto& eras = *GameCore::Game::Eras::Edit(registry);
     minor.game = &context.game;
     context.game.components = &registry;
     eras.ChangePlayerEraScorePerGreatPersonEarned(4, 2);

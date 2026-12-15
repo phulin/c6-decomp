@@ -75,10 +75,10 @@ rva	implementation	test	status	limits
 0x2a15870	GameCore::Game::ReligionData::Default	tests/GameCore/Player/Religion.cpp construction	implemented	Named constructor preserves aggregate callers
 0x2a15920	GameCore::Game::ReligionData::Founded	tests/GameCore/Player/Religion.cpp construction	implemented	Current turn supplied, pantheon argument unused by XP2
 0x2a15c30	GameCore::Game::Religion::Get	tests/GameCore/Player/Religion.cpp construction	implemented	Explicit game registry, absent or incompatible slot returns null
-0x2a15d60	GameCore::Game::Religion::Construct	tests/GameCore/Player/Religion.cpp construction	implemented	Supplied world stores selector, archive ID only without sync bookkeeping
-0x2a15fa0	GameCore::Game::Religion::Initialize	tests/GameCore/Player/Religion.cpp game_lifecycle	implemented	Shared world pantheon selector, CSV logging omitted
+0x2a15d60	GameCore::Game::Religion::Religion	tests/GameCore/Player/Religion.cpp construction	implemented	Supplied world stores selector, archive ID only without sync bookkeeping
+0x2a15fa0	GameCore::Game::Religion::Initialize	tests/GameCore/Player/Religion.cpp game_lifecycle, tests/Serialization/GameStream.cpp world_registry	implemented	Shared world pantheon selector, CSV logging omitted
 0x2a15ff0	GameCore::Game::Religion::Reset	tests/GameCore/Player/Religion.cpp game_lifecycle	implemented	Requires bound world and supported economic speed
-0x2a16060	GameCore::Game::Religion::Uninitialize	tests/GameCore/Player/Religion.cpp game_lifecycle	implemented	Retains world binding
+0x2a16060	GameCore::Game::Religion::Uninitialize	tests/GameCore/Player/Religion.cpp game_lifecycle, tests/Serialization/GameStream.cpp world_registry	implemented	Retains world binding
 0x2a16230	GameCore::Game::Religion::FoundPantheon	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Shared world state, ordered external signal and report consumers, diagnostic logging omitted
 0x2a16480	GameCore::Game::Religion::IsInSomePantheon	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Supplied ever-alive player order, including players without cities
 0x2a164f0	GameCore::Game::Religion::UpdatePlayerCities	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Sends religion report with zero to each owned city, diagnostic logging omitted
@@ -154,3 +154,6 @@ rva	implementation	test	status	limits
 0x2c0d7e0	GameCore::Player::Religion::GetSpreadTradeRoutePressureDestinationModifier	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
 0x2d9e7b0	GameCore::Game::ReligionData::IsAutoSpreadsToNewCities	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
 0x2d9fb70	GameCore::Player::Religion::GetFaithHarvestModifier	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
+0x2a15cf0	GameCore::Game::Religion::CreateComponent	tests/GameCore/Player/Religion.cpp construction, tests/Serialization/GameStream.cpp world_registry	implemented	Supplied effects and map. Uses the same selector as starting grants when present.
+0x2a15f30	GameCore::Game::Religion::~Religion	tests/GameCore/Player/Religion.cpp construction, tests/Serialization/GameStream.cpp world_reload	implemented	Virtual destruction releases local state. Native allocator and archive tracking excluded.
+0x2a15f80	GameCore::Game::Religion::~Religion	tests/GameCore/Player/Religion.cpp construction, tests/Serialization/GameStream.cpp world_reload	implemented	Virtual destruction releases local state. Compiler-generated deleting destructor. Native allocator and archive tracking excluded.

@@ -2,7 +2,6 @@
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include <stdexcept>
@@ -24,7 +23,7 @@ AdjustPlayerEraScore::~AdjustPlayerEraScore() = default;
 namespace {
 Simulation::Score::Eras& EditScores(Simulation::Modifiers::WorldBindings& bindings) {
     auto* game = bindings.terrain.world.build.game.grants.game.components;
-    auto* eras = game ? Simulation::Components::ErasComponent::Edit(*game) : nullptr;
+    auto* eras = game ? GameCore::Game::Eras::Edit(*game) : nullptr;
     if (!eras) throw std::logic_error("unbound game eras");
     return eras->scores;
 }

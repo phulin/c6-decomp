@@ -46,9 +46,9 @@ rva	implementation	test	status	limits
 0x2bfc690	GameCore::Trade::Graph::Validate	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	Logical storage and both directed city indexes, without native allocator internals.
 0x2c05300	GameCore::Trade::Manager::Manager	tests/GameCore/Player/Trade.cpp lifecycle	implemented	Manager owns graph and subscriptions. Synchronization archive excluded.
 0x2c054f0	GameCore::Trade::Manager::~Manager	tests/GameCore/Player/Trade.cpp lifecycle	implemented	Local signal handles and automatic C++ member teardown.
-0x2c05590	GameCore::Trade::Manager::Initialize	tests/GameCore/Player/Trade.cpp lifecycle	implemented	Signals represent the attached game. Logging excluded.
-0x2c05670	GameCore::Trade::Manager::SubscribeToSignals	tests/GameCore/Player/Trade.cpp lifecycle	implemented	Local synchronous signal adapter. Caller supplies game events.
-0x2c058a0	GameCore::Trade::Manager::Uninitialize	tests/GameCore/Player/Trade.cpp lifecycle	implemented	-
+0x2c05590	GameCore::Trade::Manager::Initialize	tests/GameCore/Player/Trade.cpp lifecycle, tests/Serialization/GameStream.cpp world_registry	implemented	Parent binds the gameplay stream and game signals. Player IDs resolve through the manager roster. Logging excluded.
+0x2c05670	GameCore::Trade::Manager::SubscribeToSignals	tests/GameCore/Player/Trade.cpp lifecycle, tests/Serialization/GameStream.cpp world_registry	implemented	Registered games use the four live signals and resolve player IDs through the supplied trade roster. Standalone scenarios supply projected events.
+0x2c058a0	GameCore::Trade::Manager::Uninitialize	tests/GameCore/Player/Trade.cpp lifecycle, tests/Serialization/GameStream.cpp world_registry	implemented	-
 0x2c058e0	GameCore::Trade::Manager::UnsubscribeFromSignals	tests/GameCore/Player/Trade.cpp lifecycle	implemented	Local synchronous signal handles.
 0x2c05930	GameCore::Trade::Manager::Reset	tests/GameCore/Player/Trade.cpp lifecycle	implemented	-
 0x2c066b0	GameCore::Trade::Manager::IsInstantRoadPlacement	tests/GameCore/Player/Trade.cpp road_queries	implemented	-
@@ -84,3 +84,5 @@ rva	implementation	test	status	limits
 0x2c113f0	Serialization::operator<<(Trade::Route)	tests/GameCore/Player/Trade.cpp graph_archives	implemented	Version 4 uses component types 1 and 2 and supplied resource and yield definitions. Finalizing is transient.
 0x2c114b0	Serialization::operator>>(Trade::Route)	tests/GameCore/Player/Trade.cpp graph_archives	implemented	XP2 version 4 only. Reads both signed Q8 yield arrays by hash. Assumes valid unit and city component types.
 0x2c66d40	GameCore::Trade::Manager::IterateRoutes	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	-
+0x2c05290	GameCore::Trade::Manager::CreateComponent	tests/GameCore/Player/Trade.cpp lifecycle, tests/Serialization/GameStream.cpp world_reload	implemented	Game map geometry is supplied at creation. Graph and subscriptions belong to the manager. The stream test supplies scalar record bodies.
+0x2c05570	GameCore::Trade::Manager::~Manager	tests/GameCore/Player/Trade.cpp lifecycle	implemented	Virtual C++ destruction releases local members and handles. Compiler-generated deleting destructor. Native archive tracking and allocator instrumentation omitted.

@@ -1015,10 +1015,18 @@ void graph_removals() {
 void lifecycle() {
     Signals events;
     {
+        GameCore::Map::IInstance map{8, 6, false, false};
+        auto manager = GameCore::Trade::Manager::CreateComponent(map);
+        check(!manager->parent && &manager->map == &map, "factory creates a detached trade graph");
+        manager->Initialize(&events);
+    }
+    check(events.war_declared.Empty() && events.city_destroyed.Empty() &&
+          events.unit_destroyed.Empty() && events.player_destroyed.Empty(), "destructor releases all subscriptions");
+    {
         Fixture f;
         auto& g = f.game;
         check(!g.next_id && g.temporary.empty() && !g.signals, "manager constructor");
-        g.Initialize(nullptr);
+        g.Initialize(static_cast<GameCore::Game::IInstance*>(nullptr));
         g.SubscribeToSignals();
         g.UnsubscribeFromSignals();
         link(g, home, foreign, 1);
@@ -1929,8 +1937,6 @@ int main() {
 
 // XP2 test 0x2bfd7c0 CityRouteInfo::~CityRouteInfo
 
-// XP2 test 0x2c05290 Manager::CreateComponent
-// XP2 test 0x2c05570 Manager::~Manager
 // XP2 test 0x2c055e0 Manager::InitializeLogging
 // XP2 test 0x2c06420 Manager::LogRouteStarted
 // XP2 test 0x2c0bf90 Manager::LogRouteEnded

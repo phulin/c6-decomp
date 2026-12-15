@@ -8,6 +8,9 @@
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "Data/VariantKeys.hpp"
 
+namespace Simulation::Influence { struct EnvoyEffects; }
+namespace Simulation::Emergency { struct Events; }
+
 namespace Simulation::Initialization {
 
 // Host callbacks cover only missing managers and queries. The live game
@@ -61,6 +64,8 @@ struct GameState {
     std::unique_ptr<GameEffects::ModifierSystem> effects;
     MessageHandle map_initialized;
 
+    Influence::EnvoyEffects* quest_envoys = nullptr;
+    Emergency::Events* emergency_events = nullptr;
     WorldEffects world_effects{game};
     WorldTurnManager world{.gameplay = gameplay, .effects = world_effects, .game = &game};
     void BindWorldTurn(TurnEffects&, World::Effects* host = nullptr);

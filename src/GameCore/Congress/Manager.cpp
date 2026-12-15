@@ -1,3 +1,5 @@
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Congress/ResolutionPlayerTarget.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Congress/ResolutionReligionTarget.hpp"
@@ -1018,8 +1020,24 @@ Manager::Manager() = default;
 
 // Linux XP2 RVA 0x2c49cc0
 const Manager* Manager::Get(const Simulation::Components::Game& game) {
-    const auto* slot = dynamic_cast<const Simulation::Components::CongressComponent*>(game.GetComponentByIndex(game.congress_index));
-    return slot ? &slot->manager : nullptr;
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.congress_index));
+}
+
+// Linux XP2 RVA 0x2c49ce0
+Manager* Manager::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.congress_index));
+}
+
+// Linux XP2 RVA 0x2c49d00
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name,
+                                Simulation::Components::Factory factory) {
+    game.congress_index = game.RegisterComponent(name, std::move(factory));
+    game.congress_hash = GameCore::Utilities::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x2c49d80
+std::unique_ptr<Manager> Manager::CreateComponent() {
+    return std::make_unique<Manager>();
 }
 
 // Linux XP2 RVA 0x2036950
@@ -1033,12 +1051,34 @@ Simulation::Congress::Hash Manager::size() const { return static_cast<Simulation
 // Linux XP2 RVA 0x203a8e0
 Simulation::Congress::Hash Manager::GetCount() const { return size(); }
 
+// Linux XP2 RVA 0x2c4a260
+// Linux XP2 RVA 0x2c4a310
+Manager::~Manager() = default;
+
 // Linux XP2 RVA 0x2c4a330
-void Manager::Initialize(Simulation::World::Congress* world) {
-    parent = world;
+void Manager::Initialize(GameCore::Game::IInstance* game) {
+    if (parent) Uninitialize();
+    parent = game;
     if (!parent) return;
-    // This single world binding routes player activation and both phase signals.
-    EditParent()->manager = this;
+    auto& state = *EditParent()->state;
+    auto& signals = state.game.GetSignals();
+    activation = signals.player_new_turn_phase_started.SubscribeHandle(
+        [this](GameCore::Player::Instance* player) { OnPlayerTurnStarted(player->GetID(), *scheduler); },
+        &endpoints[0]);
+    phase_start = signals.turn_phase_started.SubscribeHandle(
+        [this, &state](unsigned previous, unsigned) {
+            current_turn = state.game.GetCurrentGameTurn();
+            segment = state.processor.GetCurrentTurnSegment();
+            OnNewPhaseStarted(std::bit_cast<std::int32_t>(previous), state.gameplay);
+        }, &endpoints[1]);
+    phase_end = signals.turn_phase_ended.SubscribeHandle([this](unsigned) { OnPhaseEnded(); }, &endpoints[2]);
+    Initialize(&state.world.congress);
+}
+
+void Manager::Initialize(Simulation::World::Congress* world) {
+    scheduler = world;
+    if (!scheduler) return;
+    scheduler->manager = this;
     resolutions.clear();
     discussions.clear();
     resolutions_for_injection.clear();
@@ -1047,21 +1087,30 @@ void Manager::Initialize(Simulation::World::Congress* world) {
 }
 
 // Linux XP2 RVA 0x2c4a520
-Simulation::World::Congress* Manager::EditParent() { return parent; }
+Simulation::Components::Game* Manager::EditParent() { return static_cast<Simulation::Components::Game*>(parent); }
 
 // Linux XP2 RVA 0x2c4a5f0
-const Simulation::World::Congress* Manager::GetParent() const { return parent; }
+const Simulation::Components::Game* Manager::GetParent() const { return static_cast<const Simulation::Components::Game*>(parent); }
 
 // Linux XP2 RVA 0x2c4a590
 void Manager::Uninitialize() {
-    if (parent && parent->manager == this) parent->manager = nullptr;
+    activation.Unsubscribe();
+    phase_start.Unsubscribe();
+    phase_end.Unsubscribe();
+    endpoints = {};
+    if (scheduler && scheduler->manager == this) scheduler->manager = nullptr;
 }
 
 // Linux XP2 RVA 0x2c4a5c0
 void Manager::Reset() {
-    auto* world = parent;
     Uninitialize();
-    Initialize(world);
+    if (parent) Initialize(parent);
+    else Initialize(scheduler);
+}
+
+// Linux XP2 RVA 0x2c4a600
+void Manager::DoTurn() {
+    scheduler->DoTurn(EditParent()->state->world.effects);
 }
 
 // Linux XP2 RVA 0x280d0c0
@@ -1525,7 +1574,7 @@ void Manager::FindDiscussionOptions(Simulation::Congress::Int player, Simulation
     for (const auto& d : discussion_definitions) {
         if (d.emergency == -1) continue;
         if (!emergency_manager) throw std::invalid_argument("missing emergency manager");
-        auto* e = emergency_manager->congress.emergencies.EditEmergency(target, d.emergency);
+        auto* e = emergency_manager->Session().emergencies.EditEmergency(target, d.emergency);
         if (!e) continue;
         // Searching the available choices can close an emergency before the
         // membership test, even when the session interval prevents proposing.
@@ -1909,91 +1958,6 @@ void Discussion::LogOptionsChosen(GameCore::Interfaces::ILogFile1 *, GameCore::P
     0x2c4fec0: ret
     */
     ::xp2::unimplemented(0x2c4fec0);
-}
-
-// XP2 pending 0x2c49d80
-GameCore::Congress::Manager * Manager::CreateComponent() {
-    /* XP2 assembly
-    0x2c49d80: push   rbp
-    0x2c49d81: push   r14
-    0x2c49d83: push   rbx
-    0x2c49d84: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2c49d89: mov    ebp,eax
-    0x2c49d8b: lea    rdx,[rip+0x329df9]        # 2f73b8b <typeinfo name for GameCore::Congress::Manager::Initialize(GameCore::Game::IInstance*)::$_2+0x6b>
-    0x2c49d92: mov    edi,0x3f8
-    0x2c49d97: mov    ecx,0xcd
-    0x2c49d9c: mov    r8d,0x33
-    0x2c49da2: xor    r9d,r9d
-    0x2c49da5: mov    esi,ebp
-    0x2c49da7: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2c49dac: mov    rbx,rax
-    0x2c49daf: mov    rdi,rbx
-    0x2c49db2: call   1e9cd70 <GameCore::Congress::Manager::Manager()@plt>
-    0x2c49db7: mov    rax,rbx
-    0x2c49dba: pop    rbx
-    0x2c49dbb: pop    r14
-    0x2c49dbd: pop    rbp
-    0x2c49dbe: ret
-    0x2c49dbf: mov    r14,rax
-    0x2c49dc2: lea    rdx,[rip+0x329dc2]        # 2f73b8b <typeinfo name for GameCore::Congress::Manager::Initialize(GameCore::Game::IInstance*)::$_2+0x6b>
-    0x2c49dc9: mov    ecx,0xcd
-    0x2c49dce: mov    r8d,0x33
-    0x2c49dd4: xor    r9d,r9d
-    0x2c49dd7: mov    rdi,rbx
-    0x2c49dda: mov    esi,ebp
-    0x2c49ddc: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2c49de1: mov    rdi,r14
-    0x2c49de4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2c49d80);
-}
-
-// XP2 pending 0x2c4a260
-// XP2 pending 0x2c4a310
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x2c4a260: push   rbx
-    0x2c4a261: mov    rbx,rdi
-    0x2c4a264: mov    rax,QWORD PTR [rip+0xecd2b5]        # 3b17520 <vtable for GameCore::Congress::Manager+0x2ff30>
-    0x2c4a26b: add    rax,0x10
-    0x2c4a26f: mov    QWORD PTR [rbx],rax
-    0x2c4a272: lea    rdi,[rbx+0x3e8]
-    0x2c4a279: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c4a27e: lea    rdi,[rbx+0x3d8]
-    0x2c4a285: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c4a28a: lea    rdi,[rbx+0x3c8]
-    0x2c4a291: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c4a296: lea    rdi,[rbx+0x188]
-    0x2c4a29d: call   1ed4f20 <FAutoVariable<GameCore::IndexList<GameCore::Congress::Resolution, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resolution>, &GameCore::Definitions::GetResolutionDefinitions, void>, GameCore::Congress::Manager>::~FAutoVariable()@plt>
-    0x2c4a2a2: lea    rdi,[rbx+0x160]
-    0x2c4a2a9: call   1ef4b00 <FAutoVariable<Types::Vector<GameCore::Congress::Discussion, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Congress::Manager>::~FAutoVariable()@plt>
-    0x2c4a2ae: lea    rdi,[rbx+0x138]
-    0x2c4a2b5: call   1e6c3c0 <FAutoVariable<Types::Vector<GameCore::Congress::Resolution, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Congress::Manager>::~FAutoVariable()@plt>
-    0x2c4a2ba: lea    rdi,[rbx+0x110]
-    0x2c4a2c1: call   1e6c3c0 <FAutoVariable<Types::Vector<GameCore::Congress::Resolution, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Congress::Manager>::~FAutoVariable()@plt>
-    0x2c4a2c6: lea    rdi,[rbx+0xf8]
-    0x2c4a2cd: call   1f5ae30 <FAutoVariable<int, GameCore::Congress::Manager>::~FAutoVariable()@plt>
-    0x2c4a2d2: lea    rdi,[rbx+0xe0]
-    0x2c4a2d9: call   1f5ae30 <FAutoVariable<int, GameCore::Congress::Manager>::~FAutoVariable()@plt>
-    0x2c4a2de: lea    rdi,[rbx+0xc8]
-    0x2c4a2e5: call   1f5ae30 <FAutoVariable<int, GameCore::Congress::Manager>::~FAutoVariable()@plt>
-    0x2c4a2ea: lea    rdi,[rbx+0xb0]
-    0x2c4a2f1: call   1f5ae30 <FAutoVariable<int, GameCore::Congress::Manager>::~FAutoVariable()@plt>
-    0x2c4a2f6: lea    rdi,[rbx+0x18]
-    0x2c4a2fa: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2c4a2ff: mov    rdi,rbx
-    0x2c4a302: pop    rbx
-    0x2c4a303: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x2c4a310: push   rbx
-    0x2c4a311: mov    rbx,rdi
-    0x2c4a314: call   1e69f40 <GameCore::Congress::Manager::~Manager()@plt>
-    0x2c4a319: mov    rdi,rbx
-    0x2c4a31c: pop    rbx
-    0x2c4a31d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2c4a260);
 }
 
 // XP2 pending 0x2c4d580

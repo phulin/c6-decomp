@@ -3,7 +3,6 @@
 #include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Unit/CombatModifiers.hpp"
 
@@ -43,7 +42,7 @@ int AdjustUnitCombatStrengthForEra::GetEraAmount(UnitReference unit) const {
     auto services = unit->unit_services.lock();
     if (!services) return 0;
     auto& game = services->grants.game;
-    auto* eras = game.components ? Simulation::Components::ErasComponent::Edit(*game.components) : nullptr;
+    auto* eras = game.components ? GameCore::Game::Eras::Edit(*game.components) : nullptr;
     if (!eras) throw std::logic_error("era strength requires game eras");
     auto index = eras->GetCurrentEra();
     if (index == -1 || index == 0) index = eras->GetFirstEra();

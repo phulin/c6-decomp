@@ -1,5 +1,5 @@
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Lua/XP2/IPlayerTrade.hpp"
@@ -24,7 +24,7 @@ IPlayerTrade::IPlayerTrade() = default;
 int32_t IPlayerTrade::lCalcFavorPerTurnFromTradePartners(lua_State* L) {
     const auto* player = GetInstance(L, 1);
     const auto* game = ScriptMapBindings::Get(L).map.world.game.components;
-    const auto* routes = game ? Simulation::Components::TradeComponent::Get(*game) : nullptr;
+    const auto* routes = game ? GameCore::Trade::Manager::Get(*game) : nullptr;
     const auto* congress = game ? GameCore::Congress::Manager::Get(*game) : nullptr;
     const int favor = routes && congress
         ? player->CalcFavorPerTurnFromTradePartners(*routes, congress->favor_per_partner) : 0;

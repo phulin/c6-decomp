@@ -1,3 +1,4 @@
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -6,7 +7,6 @@
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/History/Manager.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/Transfer.hpp"
 
@@ -181,38 +181,65 @@ void Eras::PlayerChoices::Reset() {
     iNumAllowedCommemorations = 0;
 }
 
+// Linux XP2 RVA 0x29948f0
+void Eras::RegisterComponent(Simulation::Components::Game& game, const char* name,
+                                Simulation::Components::Factory factory) {
+    game.eras_index = game.RegisterComponent(name, std::move(factory));
+    game.eras_hash = GameCore::Utilities::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x2994970
+std::unique_ptr<Eras> Eras::CreateComponent(Simulation::Initialization::Initializer& game, GreatPeople& people,
+                                            Simulation::Initialization::ResearchComponents& graphs) {
+    return std::make_unique<Eras>(game, people, graphs);
+}
+
 // Linux XP2 RVA 0x29949e0
-Eras Eras::Construct(Simulation::Initialization::Initializer& parent, GreatPeople& people,
-                             Techs& techs, Culture& culture, Simulation::Score::Eras& scores) {
-    people.current_era = techs.current_era = culture.current_era = -1;
-    scores.current.clear();
-    scores.previous.clear();
-    scores.extra_per_pride_moment.clear();
-    scores.minimum_for_extra.clear();
-    return {parent, people, techs, culture, scores};
+Eras::Eras(Simulation::Initialization::Initializer& game, GreatPeople& people,
+           Simulation::Initialization::ResearchComponents& graphs)
+    : game(game), people(people), technologies(graphs.techs), civics(graphs.culture),
+      owned_scores(std::make_unique<Simulation::Score::Eras>()), scores(*owned_scores) {
+    people.current_era = technologies.current_era = civics.current_era = -1;
+}
+
+// Standalone scenarios provide existing score rows and research state.
+Eras::Eras(Simulation::Initialization::Initializer& game, GreatPeople& people, Techs& techs,
+           Culture& culture, Simulation::Score::Eras& scores)
+    : game(game), people(people), technologies(techs), civics(culture), scores(scores) {}
+
+// Linux XP2 RVA 0x299e4d0
+// Linux XP2 RVA 0x299e700
+Eras::~Eras() = default;
+
+Eras* Eras::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Eras*>(game.EditComponentByIndex(game.eras_index));
 }
 
 // Linux XP2 RVA 0x29948d0
 Eras& Eras::Edit() {
     auto* registry = GetInstance().components;
-    auto* eras = registry ? Simulation::Components::ErasComponent::Edit(*registry) : nullptr;
+    auto* eras = registry ? Edit(*registry) : nullptr;
     if (!eras) throw std::logic_error("missing game eras component");
     return *eras;
 }
 
 // Linux XP2 RVA 0x29948b0
-const Eras* Eras::Get(const Simulation::Components::Game& registry) {
-    const auto* slot = dynamic_cast<const Simulation::Components::ErasComponent*>(registry.GetComponentByIndex(registry.eras_index));
-    return slot ? &slot->manager : nullptr;
+const Eras* Eras::Get(const Simulation::Components::Game& game) {
+    return dynamic_cast<const Eras*>(game.GetComponentByIndex(game.eras_index));
 }
 
 // Linux XP2 RVA 0x299aa40
-Simulation::Initialization::Initializer* Eras::EditParent() { return &game; }
+Simulation::Components::Game* Eras::EditParent() { return static_cast<Simulation::Components::Game*>(parent); }
 
 // Linux XP2 RVA 0x2996600
-const Simulation::Initialization::Initializer* Eras::GetParent() const { return &game; }
+const Simulation::Components::Game* Eras::GetParent() const { return static_cast<const Simulation::Components::Game*>(parent); }
 
 // Linux XP2 RVA 0x2995540
+void Eras::Initialize(GameCore::Game::IInstance* owner) {
+    parent = owner;
+    Initialize(events);
+}
+
 void Eras::Initialize(Simulation::Eras::EraSignals& signals) {
     Reset();
     SubscribeToSignals(signals);
@@ -231,7 +258,7 @@ void Eras::Uninitialize() {
 
 // Linux XP2 RVA 0x29962e0
 void Eras::UnsubscribeFromSignals() {
-    if (GetParent()->game_attached) listeners.Clear();
+    if (game.game_attached) listeners.Clear();
 }
 
 // Linux XP2 RVA 0x2995590
@@ -265,11 +292,16 @@ void Eras::SubscribeToSignals(Simulation::Eras::EraSignals& signals) {
             Award(d->owner, GetPlayerEraScorePerDistrictConstructed(d->owner), 4);
         }));
     handles.push_back(signals.combat.Subscribe([this](const Simulation::Eras::ScoreCombat& c) { OnCombatOccurred(c); }));
-    handles.push_back(signals.trade_ended.Subscribe(
-        // Linux XP2 RVA 0x299c670
-        [this](Simulation::Eras::Int id, bool completed) {
-            if (completed) Award(id, GetPlayerEraScorePerTradeRouteCompleted(id), 8);
-        }));
+    // Linux XP2 RVA 0x299c670
+    const auto trade_ended = [this](Simulation::Eras::Int id, bool completed) {
+        if (completed) Award(id, GetPlayerEraScorePerTradeRouteCompleted(id), 8);
+    };
+    if (parent) {
+        handles.push_back(game.GetSignals().route_ended.Subscribe(
+            [trade_ended](Simulation::WorkerCityID from, Simulation::WorkerCityID, bool completed) {
+                trade_ended(from.owner, completed);
+            }));
+    } else handles.push_back(signals.trade_ended.Subscribe(trade_ended));
     handles.push_back(signals.continent.Subscribe(
         // Linux XP2 RVA 0x299c7a0
         [this](Simulation::Eras::Int id) { Award(id, GetPlayerEraScorePerContinentDiscovered(id), 9); }));
@@ -981,8 +1013,9 @@ void Eras::DoGoldenAgesAndDarkAges(Simulation::Eras::Int previous, Simulation::E
 }
 
 // Linux XP2 RVA 0x2996cd0
-void Eras::DoTurn(Simulation::Eras::Int turn) {
+void Eras::DoTurn() {
     if (!enabled) return;
+    const auto turn = game.GetCurrentGameTurn();
     if (GetCurrentEra() == -1 || !thresholds_calculated) {
         Simulation::Eras::Int first = GetCurrentEra();
         if (first == -1) first = configuration_present ? Simulation::Eras::starting_era(game.config) : GetFirstEra();
@@ -1042,7 +1075,7 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2aee4c0
 Eras Eras::Construct(GameCore::Game::Eras& world, Simulation::Eras::Int player) {
     if (player != -1) {
-        auto& game = *world.EditParent();
+        auto& game = world.game;
         auto& owner = player == game.scratch_id ? game.scratch_player : game.players.at(player);
         owner.era = owner.game_era = -1;
     }
@@ -1125,43 +1158,6 @@ void Eras::DoTurnActivate() {
 } // namespace GameCore::Player
 
 namespace GameCore::Game {
-
-// XP2 pending 0x2994970
-GameCore::Game::Eras * Eras::CreateComponent() {
-    /* XP2 assembly
-    0x2994970: push   rbp
-    0x2994971: push   r14
-    0x2994973: push   rbx
-    0x2994974: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2994979: mov    ebp,eax
-    0x299497b: lea    rdx,[rip+0x5a5677]        # 2f39ff9 <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x419>
-    0x2994982: mov    edi,0x508
-    0x2994987: mov    ecx,0x1c4
-    0x299498c: mov    r8d,0x33
-    0x2994992: xor    r9d,r9d
-    0x2994995: mov    esi,ebp
-    0x2994997: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x299499c: mov    rbx,rax
-    0x299499f: mov    rdi,rbx
-    0x29949a2: call   1e5abf0 <GameCore::Game::Eras::Eras()@plt>
-    0x29949a7: mov    rax,rbx
-    0x29949aa: pop    rbx
-    0x29949ab: pop    r14
-    0x29949ad: pop    rbp
-    0x29949ae: ret
-    0x29949af: mov    r14,rax
-    0x29949b2: lea    rdx,[rip+0x5a5640]        # 2f39ff9 <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x419>
-    0x29949b9: mov    ecx,0x1c4
-    0x29949be: mov    r8d,0x33
-    0x29949c4: xor    r9d,r9d
-    0x29949c7: mov    rdi,rbx
-    0x29949ca: mov    esi,ebp
-    0x29949cc: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x29949d1: mov    rdi,r14
-    0x29949d4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2994970);
-}
 
 // XP2 pending 0x2996140
 void Eras::InitializeLogging() {
@@ -1800,118 +1796,6 @@ void Eras::LogPrideMoment(int momentId, GameCore::MomentTypes momentType, GameCo
     0x299ad1c: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x299ab90);
-}
-
-// XP2 pending 0x299e4d0
-// XP2 pending 0x299e700
-void Eras::Destruct() {
-    /* XP2 assembly
-    0x299e4d0: push   rbx
-    0x299e4d1: mov    rbx,rdi
-    0x299e4d4: mov    rax,QWORD PTR [rip+0x1170ced]        # 3b0f1c8 <vtable for GameCore::Game::Eras+0x45898>
-    0x299e4db: add    rax,0x10
-    0x299e4df: mov    QWORD PTR [rbx],rax
-    0x299e4e2: lea    rdi,[rbx+0x4f8]
-    0x299e4e9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e4ee: lea    rdi,[rbx+0x4e8]
-    0x299e4f5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e4fa: lea    rdi,[rbx+0x4d8]
-    0x299e501: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e506: lea    rdi,[rbx+0x4c8]
-    0x299e50d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e512: lea    rdi,[rbx+0x4b8]
-    0x299e519: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e51e: lea    rdi,[rbx+0x4a8]
-    0x299e525: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e52a: lea    rdi,[rbx+0x498]
-    0x299e531: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e536: lea    rdi,[rbx+0x488]
-    0x299e53d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e542: lea    rdi,[rbx+0x478]
-    0x299e549: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e54e: lea    rdi,[rbx+0x468]
-    0x299e555: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e55a: lea    rdi,[rbx+0x458]
-    0x299e561: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e566: lea    rdi,[rbx+0x448]
-    0x299e56d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e572: lea    rdi,[rbx+0x438]
-    0x299e579: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e57e: lea    rdi,[rbx+0x428]
-    0x299e585: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e58a: lea    rdi,[rbx+0x418]
-    0x299e591: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e596: lea    rdi,[rbx+0x408]
-    0x299e59d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e5a2: lea    rdi,[rbx+0x3f8]
-    0x299e5a9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e5ae: lea    rdi,[rbx+0x3e8]
-    0x299e5b5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e5ba: lea    rdi,[rbx+0x3d8]
-    0x299e5c1: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e5c6: lea    rdi,[rbx+0x3c8]
-    0x299e5cd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e5d2: lea    rdi,[rbx+0x3b8]
-    0x299e5d9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e5de: lea    rdi,[rbx+0x3a8]
-    0x299e5e5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e5ea: lea    rdi,[rbx+0x398]
-    0x299e5f1: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e5f6: lea    rdi,[rbx+0x388]
-    0x299e5fd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e602: lea    rdi,[rbx+0x378]
-    0x299e609: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e60e: lea    rdi,[rbx+0x368]
-    0x299e615: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x299e61a: lea    rdi,[rbx+0x338]
-    0x299e621: call   1f759e0 <FAutoVariable<eastl::vector<GameCore::Game::Eras::PlayerThresholds, eastl::allocator>, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e626: lea    rdi,[rbx+0x308]
-    0x299e62d: call   1f759e0 <FAutoVariable<eastl::vector<GameCore::Game::Eras::PlayerThresholds, eastl::allocator>, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e632: lea    rdi,[rbx+0x2d8]
-    0x299e639: call   1f53ec0 <FAutoVariable<eastl::vector<GameCore::Game::Eras::PlayerChoices, eastl::allocator>, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e63e: lea    rdi,[rbx+0x2a8]
-    0x299e645: call   1eda0c0 <FAutoVariable<eastl::vector<GameCore::Game::Eras::PlayerScores, eastl::allocator>, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e64a: lea    rdi,[rbx+0x278]
-    0x299e651: call   1eda0c0 <FAutoVariable<eastl::vector<GameCore::Game::Eras::PlayerScores, eastl::allocator>, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e656: lea    rdi,[rbx+0x248]
-    0x299e65d: call   1eda0c0 <FAutoVariable<eastl::vector<GameCore::Game::Eras::PlayerScores, eastl::allocator>, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e662: lea    rdi,[rbx+0x218]
-    0x299e669: call   1e38a80 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e66e: lea    rdi,[rbx+0x1e8]
-    0x299e675: call   1e38a80 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e67a: lea    rdi,[rbx+0x1b8]
-    0x299e681: call   1e38a80 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e686: lea    rdi,[rbx+0x188]
-    0x299e68d: call   1e38a80 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e692: lea    rdi,[rbx+0x158]
-    0x299e699: call   1fa1ac0 <FAutoVariable<eastl::vector<bool, eastl::allocator>, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e69e: lea    rdi,[rbx+0x128]
-    0x299e6a5: call   1fa1ac0 <FAutoVariable<eastl::vector<bool, eastl::allocator>, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e6aa: lea    rdi,[rbx+0x110]
-    0x299e6b1: call   1f27ad0 <FAutoVariable<bool, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e6b6: lea    rdi,[rbx+0xf8]
-    0x299e6bd: call   1f27ad0 <FAutoVariable<bool, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e6c2: lea    rdi,[rbx+0xe0]
-    0x299e6c9: call   1e74840 <FAutoVariable<int, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e6ce: lea    rdi,[rbx+0xc8]
-    0x299e6d5: call   1e74840 <FAutoVariable<int, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e6da: lea    rdi,[rbx+0xb0]
-    0x299e6e1: call   1fb4580 <FAutoVariable<GameCore::EraTypes, GameCore::Game::Eras>::~FAutoVariable()@plt>
-    0x299e6e6: lea    rdi,[rbx+0x18]
-    0x299e6ea: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x299e6ef: mov    rdi,rbx
-    0x299e6f2: pop    rbx
-    0x299e6f3: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x299e700: push   rbx
-    0x299e701: mov    rbx,rdi
-    0x299e704: call   1e46390 <GameCore::Game::Eras::~Eras()@plt>
-    0x299e709: mov    rdi,rbx
-    0x299e70c: pop    rbx
-    0x299e70d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x299e4d0);
 }
 
 // XP2 pending 0x29945c0

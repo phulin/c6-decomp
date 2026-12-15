@@ -275,11 +275,11 @@ rva	implementation	test	status	limits
 0x2c0d770	GameCore::Player::Congress::GetSendTradeRouteByBonusTypeModifier	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Valid bonus type in initialized table.
 0x2c49cc0	GameCore::Congress::Manager::Get	tests/GameCore/Congress/Manager.cpp test_registered_congress	implemented	Per-game registry, missing or mismatched slots return null.
 0x2c49df0	GameCore::Congress::Manager::Manager	tests/GameCore/Congress/Manager.cpp test_registered_congress	implemented	Gameplay state only. Engine logging and synchronization services excluded.
-0x2c4a330	GameCore::Congress::Manager::Initialize	tests/GameCore/Congress/Manager.cpp test_manager_lifecycle	implemented	World binding dispatches player and phase signals
-0x2c4a520	GameCore::Congress::Manager::EditParent	tests/GameCore/Congress/Manager.cpp test_manager_lifecycle	implemented	World Congress view
-0x2c4a590	GameCore::Congress::Manager::Uninitialize	tests/GameCore/Congress/Manager.cpp test_manager_lifecycle	implemented	Detaches world binding
+0x2c4a330	GameCore::Congress::Manager::Initialize	tests/GameCore/Congress/Manager.cpp test_manager_lifecycle, tests/Serialization/GameStream.cpp world_registry	implemented	Game activation and phase subscriptions use the live scheduler and gameplay stream. Standalone tests supply a scheduler.
+0x2c4a520	GameCore::Congress::Manager::EditParent	tests/GameCore/Congress/Manager.cpp test_manager_lifecycle, tests/Serialization/GameStream.cpp world_registry	implemented	Game registry parent, null for detached sessions.
+0x2c4a590	GameCore::Congress::Manager::Uninitialize	tests/GameCore/Congress/Manager.cpp test_manager_lifecycle, tests/Serialization/GameStream.cpp world_registry	implemented	Detaches scheduler and unsubscribes all three listeners.
 0x2c4a5c0	GameCore::Congress::Manager::Reset	tests/GameCore/Congress/Manager.cpp test_manager_lifecycle	implemented	-
-0x2c4a5f0	GameCore::Congress::Manager::GetParent	tests/GameCore/Congress/Manager.cpp test_manager_lifecycle	implemented	World Congress view
+0x2c4a5f0	GameCore::Congress::Manager::GetParent	tests/GameCore/Congress/Manager.cpp test_manager_lifecycle, tests/Serialization/GameStream.cpp world_registry	implemented	Game registry parent, null for detached sessions.
 0x2c4a900	GameCore::Congress::Manager::GetWorldCongressHasDiscussions	tests/GameCore/Congress/Manager.cpp test_sessions	implemented	-
 0x2c4a980	GameCore::Congress::Manager::CalculateSuzerainFavor	tests/GameCore/Congress/Manager.cpp test_rates	implemented	Supplied influence and minor bonus rows
 0x2c4aa80	GameCore::Congress::Manager::CalculateGrievancesFavor	tests/GameCore/Congress/Manager.cpp test_rates and tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	Live diplomacy when bound, otherwise supplied balances.
@@ -287,7 +287,7 @@ rva	implementation	test	status	limits
 0x2c4abd0	GameCore::Congress::Manager::CalculateOriginalCapitalFavor	tests/GameCore/Congress/Manager.cpp test_rates	implemented	Supplied city ownership records
 0x2c4ad00	GameCore::Congress::Manager::StoreFavorEnteringCongress	tests/GameCore/Congress/Manager.cpp test_player	implemented	-
 0x2c4ad50	GameCore::Congress::Manager::RemoveEffects	tests/GameCore/Congress/Manager.cpp test_target_session, tests/GameEffects/ExternalTypes.cpp resolution_prices	implemented	BindCongressObjects expires modifiers on the shared Congress owner
-0x2c4adb0	GameCore::Congress::Manager::OnPlayerTurnStarted	tests/GameCore/Congress/Manager.cpp test_activation, tests/GameCore/Player/Processor.cpp test_bound_congress	implemented	External report and notification delivery
+0x2c4adb0	GameCore::Congress::Manager::OnPlayerTurnStarted	tests/GameCore/Congress/Manager.cpp test_activation, tests/GameCore/Player/Processor.cpp test_bound_congress, tests/Serialization/GameStream.cpp world_registry	implemented	External report and notification delivery
 0x2c4b400	GameCore::Congress::Manager::DiscussionToEmergency(Int, Int)	tests/GameCore/Congress/Manager.cpp test_activation	implemented	Resolved emergency index
 0x2c4b460	GameCore::Congress::Manager::OnNewPhaseStarted	tests/GameCore/Congress/Manager.cpp test_regular, test_target_session	implemented	Ordered definitions and live emergency state, stock or supplied validation, signals via callbacks
 0x2c4c250	GameCore::Congress::Manager::DiscussionToEmergency	tests/GameCore/Congress/Manager.cpp test_sessions	implemented	Resolved definitions and emergency instances
@@ -636,3 +636,6 @@ rva	implementation	test	status	limits
 0x2c63d20	GameCore::Congress::ResolutionUnitOperationTarget::~ResolutionUnitOperationTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 UnitOperationTypes vectors in reverse order.
 0x2d2af20	GameCore::Player::Congress::GetCongressCompletedTurn	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
 0x2d2b2d0	GameCore::Player::Congress::GetLastTurnConsideredCongress	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
+0x2c49d80	GameCore::Congress::Manager::CreateComponent	tests/GameCore/Congress/Manager.cpp test_registered_congress, tests/Serialization/GameStream.cpp world_registry	implemented	Game owns the ballots. Phase and activation subscriptions use the game signal collection.
+0x2c4a260	GameCore::Congress::Manager::~Manager	tests/GameCore/Congress/Manager.cpp test_registered_congress, tests/Serialization/GameStream.cpp world_reload	implemented	Virtual destruction releases local state. Native allocator and archive tracking excluded.
+0x2c4a310	GameCore::Congress::Manager::~Manager	tests/GameCore/Congress/Manager.cpp test_registered_congress, tests/Serialization/GameStream.cpp world_reload	implemented	Virtual destruction releases local state. Compiler-generated deleting destructor. Native allocator and archive tracking excluded.

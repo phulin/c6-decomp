@@ -582,7 +582,10 @@ void religious_ai() {
     Fixture f;
     Simulation::World::Religion world;
     active.components.religion_index = active.components.GetComponentCount();
-    active.components.AddComponent(std::make_unique<GameReligionComponent>(f.game, world), "GameReligion");
+    auto religion = GameCore::Game::Religion::CreateComponent(f.map, f.record, world);
+    religion->religions = religions;
+    religion->alive_cities = religion->ever_alive_cities = f.cities;
+    active.components.AddComponent(std::move(religion), "GameReligion");
     for (int id : {63, 4, 1, 62}) {
         auto& player = game.players[id];
         player.id = id;
@@ -765,7 +768,8 @@ void construction() {
 
     Simulation::Test::ConstructionFixture f;
     f.faith.pantheon_player = 4;
-    auto game = GameCore::Game::Religion::Construct(f.map, f, f.faith);
+    auto instance = GameCore::Game::Religion::CreateComponent(f.map, f, f.faith);
+    auto& game = *instance;
     check(game.GetMinimumFaithNextPantheon() == INT32_MAX && game.GetReligions().empty() &&
           game.archive_id == 0x9ffff && f.faith.pantheon_player == none, "before religion initialization");
     game.Initialize(f.faith);
@@ -774,7 +778,7 @@ void construction() {
     Simulation::Components::Game registry(context, {});
     check(!GameCore::Game::Religion::Get(registry), "missing religion component");
     registry.AddComponent(std::make_unique<Simulation::Components::Component>(), "Other");
-    registry.AddComponent(std::make_unique<GameReligionComponent>(game, f.faith), "GameReligion");
+    registry.AddComponent(std::move(instance), "GameReligion");
     registry.religion_index = 1;
     check(GameCore::Game::Religion::Get(registry) == &game, "registered religion component");
 
@@ -1302,9 +1306,6 @@ int main() {
 
 // XP2 test 0x28c4dc0 Religion::toString
 
-// XP2 test 0x2a15cf0 Religion::CreateComponent
-// XP2 test 0x2a15f30 Religion::~Religion
-// XP2 test 0x2a15f80 Religion::~Religion
 
 // XP2 test 0x28c56a0 ReligionData::~ReligionData
 // XP2 test 0x2a159f0 ReligionData::GetName

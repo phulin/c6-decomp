@@ -4,10 +4,8 @@
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Game/Eras.hpp"
 
 #include "GameCore/Game/Instance/Initialization.hpp"
-#include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
@@ -25,12 +23,6 @@ void HeroesComponent::InitializePostLoad() {
 
 void HeroesComponent::Uninitialize() { manager.Uninitialize(); }
 
-// Linux XP2 RVA 0x2c051d0
-const GameCore::Trade::Manager* TradeComponent::Get(const Game& game) {
-    const auto* slot = dynamic_cast<const TradeComponent*>(game.GetComponentByIndex(game.trade_index));
-    return slot ? &slot->manager : nullptr;
-}
-
 }
 
 namespace GameCore::Map::Component {
@@ -44,99 +36,6 @@ void IInstance::Update() {}
 } // namespace GameCore::Map::Component
 
 namespace Simulation::Components {
-
-// Linux XP2 RVA 0x2c051f0
-GameCore::Trade::Manager* TradeComponent::Edit(Game& game) {
-    auto* slot = dynamic_cast<TradeComponent*>(game.EditComponentByIndex(game.trade_index));
-    return slot ? &slot->manager : nullptr;
-}
-
-// Linux XP2 RVA 0x2c05210
-void TradeComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
-    game.trade_index = game.RegisterComponent(name, std::move(factory));
-    game.trade_hash = GameCore::Utilities::MakeHash(name);
-}
-
-} // namespace Simulation::Components
-
-namespace Simulation::Religion {
-
-// Linux XP2 RVA 0x2a15c50
-GameReligionComponent* GameReligionComponent::Edit(Components::Game& game) {
-    return dynamic_cast<GameReligionComponent*>(game.EditComponentByIndex(game.religion_index));
-}
-
-// Linux XP2 RVA 0x2a15c70
-void GameReligionComponent::RegisterComponent(Components::Game& game, const char* name,
-                                              Components::Factory factory) {
-    game.religion_index = game.RegisterComponent(name, std::move(factory));
-    game.religion_hash = GameCore::Utilities::MakeHash(name);
-}
-
-} // namespace Simulation::Religion
-
-namespace Simulation::Components {
-
-// Linux XP2 RVA 0x26a6e70
-GameCore::Quests::Manager* QuestsComponent::Edit(Game& game) {
-    auto* slot = dynamic_cast<QuestsComponent*>(game.EditComponentByIndex(game.quests_index));
-    return slot ? &slot->manager : nullptr;
-}
-
-// Linux XP2 RVA 0x26a6e90
-void QuestsComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
-    game.quests_index = game.RegisterComponent(name, [&game, create = std::move(factory)] {
-        auto component = create();
-        if (auto* slot = dynamic_cast<QuestsComponent*>(component.get())) slot->owner = &game;
-        return component;
-    });
-    game.quests_hash = GameCore::Utilities::MakeHash(name);
-}
-
-void QuestsComponent::Initialize() {
-    manager.Initialize(std::move(manager.definitions), owner != nullptr, owner);
-}
-
-void QuestsComponent::Uninitialize() {
-    manager.Uninitialize();
-}
-
-GameCore::Game::Eras* ErasComponent::Edit(Game& game) {
-    auto* slot = dynamic_cast<ErasComponent*>(game.EditComponentByIndex(game.eras_index));
-    return slot ? &slot->manager : nullptr;
-}
-
-void ErasComponent::Uninitialize() { manager.Uninitialize(); }
-
-// Linux XP2 RVA 0x29948f0
-void ErasComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
-    game.eras_index = game.RegisterComponent(name, std::move(factory));
-    game.eras_hash = GameCore::Utilities::MakeHash(name);
-}
-
-// Linux XP2 RVA 0x292a3b0
-GameCore::Emergency::Manager* EmergencyComponent::Edit(Game& game) {
-    auto* slot = dynamic_cast<EmergencyComponent*>(game.EditComponentByIndex(game.emergency_index));
-    return slot ? &slot->manager : nullptr;
-}
-
-// Linux XP2 RVA 0x292a3d0
-void EmergencyComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
-    game.emergency_index = game.RegisterComponent(name, std::move(factory));
-    game.emergency_hash = GameCore::Utilities::MakeHash(name);
-}
-
-// Linux XP2 RVA 0x2c49ce0
-GameCore::Congress::Manager* CongressComponent::Edit(Game& game) {
-    auto* slot = dynamic_cast<CongressComponent*>(game.EditComponentByIndex(game.congress_index));
-    return slot ? &slot->manager : nullptr;
-}
-
-// Linux XP2 RVA 0x2c49d00
-void CongressComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
-    game.congress_index = game.RegisterComponent(name, std::move(factory));
-    game.congress_hash = GameCore::Utilities::MakeHash(name);
-}
 
 // Linux XP2 RVA 0x2654b80
 GameCore::Game::HeroesManager* HeroesComponent::Edit(Game& game) {

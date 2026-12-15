@@ -1,9 +1,12 @@
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "../Trade/PlayerState.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -1686,16 +1689,48 @@ void Graph::UpdatePathsFromCity(Manager& game, Simulation::Trade::CityID from) {
 
 namespace GameCore::Trade {
 
+// Linux XP2 RVA 0x2c051d0
+const Manager* Manager::Get(const Simulation::Components::Game& game) {
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.trade_index));
+}
+
+// Linux XP2 RVA 0x2c051f0
+Manager* Manager::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.trade_index));
+}
+
+// Linux XP2 RVA 0x2c05210
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name,
+                                Simulation::Components::Factory factory) {
+    game.trade_index = game.RegisterComponent(name, std::move(factory));
+    game.trade_hash = GameCore::Utilities::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x2c05290
+std::unique_ptr<Manager> Manager::CreateComponent(const GameCore::Map::IInstance& map) {
+    return std::make_unique<Manager>(map);
+}
+
 // Linux XP2 RVA 0x2c05300
 Manager::Manager(const GameCore::Map::IInstance& world) : map(world) {}
 
 // Linux XP2 RVA 0x2c054f0
+// Linux XP2 RVA 0x2c05570
 Manager::~Manager() {
     for (auto it = subscriptions.rbegin(); it != subscriptions.rend(); ++it)
         if (*it) (*it)();
 }
 
 // Linux XP2 RVA 0x2c05590
+void Manager::Initialize(GameCore::Game::IInstance* game) {
+    parent = game;
+    auto* owner = static_cast<Simulation::Components::Game*>(game);
+    auto* state = owner ? owner->state.get() : nullptr;
+    gameplay = state ? &state->gameplay : nullptr;
+    game_signals = state ? state->game.signals.get() : nullptr;
+    Initialize(static_cast<Simulation::Trade::Signals*>(nullptr));
+}
+
 void Manager::Initialize(Simulation::Trade::Signals* game) {
     UnsubscribeFromSignals();
     signals = game;
@@ -1707,6 +1742,29 @@ void Manager::Initialize(Simulation::Trade::Signals* game) {
 // Linux XP2 RVA 0x2c05670
 void Manager::SubscribeToSignals() {
     if (subscriptions[1]) return;
+    if (parent && game_signals) {
+        game_signals->trade = this;
+        auto on_unit = game_signals->unit_destroyed.Subscribe([this](GameCore::Unit::Instance* unit) {
+            if (unit && players.contains(unit->GetTrade().key.owner)) OnUnitDestroyed(&unit->GetTrade());
+        });
+        // The host can retain the signal collection after the game is destroyed.
+        auto& state = *static_cast<Simulation::Components::Game*>(parent)->state;
+        subscriptions[0] = [this, weak = std::weak_ptr(state.game.signals), detach = std::move(on_unit)] {
+            detach();
+            if (auto source = weak.lock(); source && source->trade == this) source->trade = nullptr;
+        };
+        subscriptions[1] = game_signals->city_destroyed.Subscribe([this](const GameCore::City::Instance* city) {
+            if (city) OnCityDestroyed(&city->GetTrade());
+        });
+        subscriptions[2] = game_signals->player_destroyed.Subscribe([this](int id) {
+            if (auto player = players.find(id); player != players.end()) OnPlayerDestroyed(&player->second);
+        });
+        subscriptions[3] = game_signals->war_declared.Subscribe([this](int first, int second, unsigned type, bool joint) {
+            if (players.contains(first) && players.contains(second))
+                OnWarDeclared(&players.at(first), &players.at(second), static_cast<int>(type), joint);
+        });
+        return;
+    }
     if (city_roster) {
         subscriptions[1] = game_signals->city_destroyed.Subscribe([this](const GameCore::City::Instance* city) {
             if (city) OnCityDestroyed(&city->GetTrade());
@@ -1726,6 +1784,7 @@ void Manager::Uninitialize() {
     next_id = 0;
     graph.Uninitialize();
     UnsubscribeFromSignals();
+    if (parent) game_signals = nullptr;
 }
 
 // Linux XP2 RVA 0x2c058e0
@@ -1740,12 +1799,35 @@ void Manager::UnsubscribeFromSignals() {
 void Manager::Reset() {
     auto* game = signals;
     Uninitialize();
-    Initialize(game);
+    if (parent) Initialize(parent);
+    else Initialize(game);
+}
+
+// Linux XP2 RVA 0x2c05960
+void Manager::DoTurn() {
+    if (ClearTempRoutes() && game_signals) game_signals->potential_trade_routes_cleared.Emit();
+}
+
+// Linux XP2 RVA 0x2c05990
+std::uint32_t Manager::ClearTempRoutes() {
+    const auto count = static_cast<std::uint32_t>(temporary.size());
+    while (!temporary.empty()) temporary.pop_back();
+    return count;
+}
+
+namespace {
+bool Uninitializing(const Manager& manager) {
+    if (manager.parent) {
+        const auto* owner = static_cast<const Simulation::Components::Game*>(manager.parent);
+        return !owner->state || owner->state->game.IsUninitializing();
+    }
+    return manager.signals ? manager.signals->uninitializing : !manager.city_roster;
+}
 }
 
 // Linux XP2 RVA 0x2c0c1d0
 void Manager::OnUnitDestroyed(const GameCore::Unit::Trade* unit) {
-    if (!unit || !signals || signals->uninitializing) return;
+    if (!unit || Uninitializing(*this)) return;
     const auto& player = players.at(unit->key.owner);
     if (player.scratch || player.observer || !unit->definition || !unit->trader) return;
     CityRouteInfo removed;
@@ -1755,7 +1837,7 @@ void Manager::OnUnitDestroyed(const GameCore::Unit::Trade* unit) {
 
 // Linux XP2 RVA 0x2c0c2d0
 void Manager::OnCityDestroyed(const GameCore::City::Trade* destroyed) {
-    if (!destroyed || (!signals && !city_roster) || (signals && signals->uninitializing)) return;
+    if (!destroyed || Uninitializing(*this)) return;
     std::vector<CityRouteInfo> removed;
     graph.RemoveRoutesByCity(destroyed->key, removed);
     CleanupRemovedRoutes(removed, true, 4);
@@ -1783,7 +1865,7 @@ void Manager::OnCityDestroyed(const GameCore::City::Trade* destroyed) {
 
 // Linux XP2 RVA 0x2c0c600
 void Manager::OnPlayerDestroyed(const GameCore::Player::Trade* player) {
-    if (!player || !signals || signals->uninitializing) return;
+    if (!player || Uninitializing(*this)) return;
     std::vector<CityRouteInfo> removed;
     graph.RemoveRoutesByPlayer(player->GetPlayer(), removed);
     CleanupRemovedRoutes(removed, true, 5);
@@ -2976,56 +3058,6 @@ void CityRouteInfo::Destruct() {
     0x2bfd7c0: jmp    1f980f0 <GameCore::Trade::Route::~Route()@plt>
     */
     ::xp2::unimplemented(0x2bfd7c0);
-}
-
-// XP2 pending 0x2c05290
-GameCore::Trade::Manager * Manager::CreateComponent() {
-    /* XP2 assembly
-    0x2c05290: push   rbp
-    0x2c05291: push   r14
-    0x2c05293: push   rbx
-    0x2c05294: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2c05299: mov    ebp,eax
-    0x2c0529b: lea    rdx,[rip+0x36abb7]        # 2f6fe59 <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0xa9>
-    0x2c052a2: mov    edi,0x280
-    0x2c052a7: mov    ecx,0x61
-    0x2c052ac: mov    r8d,0x33
-    0x2c052b2: xor    r9d,r9d
-    0x2c052b5: mov    esi,ebp
-    0x2c052b7: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2c052bc: mov    rbx,rax
-    0x2c052bf: mov    rdi,rbx
-    0x2c052c2: call   1e97b00 <GameCore::Trade::Manager::Manager()@plt>
-    0x2c052c7: mov    rax,rbx
-    0x2c052ca: pop    rbx
-    0x2c052cb: pop    r14
-    0x2c052cd: pop    rbp
-    0x2c052ce: ret
-    0x2c052cf: mov    r14,rax
-    0x2c052d2: lea    rdx,[rip+0x36ab80]        # 2f6fe59 <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0xa9>
-    0x2c052d9: mov    ecx,0x61
-    0x2c052de: mov    r8d,0x33
-    0x2c052e4: xor    r9d,r9d
-    0x2c052e7: mov    rdi,rbx
-    0x2c052ea: mov    esi,ebp
-    0x2c052ec: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2c052f1: mov    rdi,r14
-    0x2c052f4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2c05290);
-}
-
-// XP2 pending 0x2c05570
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x2c05570: push   rbx
-    0x2c05571: mov    rbx,rdi
-    0x2c05574: call   1f36250 <GameCore::Trade::Manager::~Manager()@plt>
-    0x2c05579: mov    rdi,rbx
-    0x2c0557c: pop    rbx
-    0x2c0557d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2c05570);
 }
 
 // XP2 pending 0x2c055e0

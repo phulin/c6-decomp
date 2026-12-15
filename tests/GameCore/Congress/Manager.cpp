@@ -56,7 +56,8 @@ GameCore::Congress::Manager fixture() {
 
 void test_registered_congress() {
     namespace cc = Simulation::Components;
-    GameCore::Congress::Manager session;
+    auto instance = GameCore::Congress::Manager::CreateComponent();
+    auto& session = *instance;
     check(!session.accumulate_start_votes && !session.established_turns &&
           session.last_regular == -1 && session.last_special == -1 && session.archive_id == 0x55ffff &&
           session.history.empty() && session.discussions.empty() && session.resolutions.empty() &&
@@ -70,7 +71,7 @@ void test_registered_congress() {
     check(!GameCore::Congress::Manager::Get(game), "missing game slot");
     game.congress_index = 1;
     game.AddComponent(std::make_unique<cc::Component>(), "Other");
-    game.AddComponent(std::make_unique<cc::CongressComponent>(session), "WorldCongress");
+    game.AddComponent(std::move(instance), "WorldCongress");
     check(GameCore::Congress::Manager::Get(game) == &session, "live world congress");
 
     auto& roster = game.CreatePlayerManager();
@@ -203,10 +204,10 @@ void test_manager_lifecycle() {
     m.discussions.emplace_back();
     m.resolutions_for_injection.emplace_back(1);
     m.history.try_emplace(4, 4);
-    m.Initialize(nullptr);
+    m.Initialize(static_cast<GameCore::Game::IInstance*>(nullptr));
     check(!m.GetParent() && m.history.contains(4) && !m.discussions.empty(), "null parent skips setup");
     m.Initialize(&world);
-    check(m.GetParent() == &world && m.EditParent() == &world && world.manager == &m &&
+    check(!m.GetParent() && !m.EditParent() && world.manager == &m &&
           m.resolutions.empty() && m.discussions.empty() && m.resolutions_for_injection.empty(),
           "setup connects the scheduler and clears ballots");
     check(m.history.size() == 2 && m.FindOldResolution(0x9001)->type == -1 &&
@@ -217,8 +218,8 @@ void test_manager_lifecycle() {
     m.discussions.emplace_back(2, 0);
     m.history.at(0).Copy(m.resolutions.front());
     m.Uninitialize();
-    check(!world.manager && m.GetParent() == &world && m.FindOldResolution(0)->type == 1,
-          "detach keeps parent and ballot state");
+    check(!world.manager && !m.GetParent() && m.FindOldResolution(0)->type == 1,
+          "detach preserves ballot state");
     m.Reset();
     check(world.manager == &m && m.resolutions.empty() && m.discussions.empty() &&
           m.FindOldResolution(0)->type == -1 && m.GetLastSpecialCongressTurn() == 90 &&
@@ -1676,9 +1677,6 @@ int main() {
 // XP2 test 0x2c4f630 Discussion::~Discussion
 // XP2 test 0x2c4fec0 Discussion::LogOptionsChosen
 
-// XP2 test 0x2c49d80 Manager::CreateComponent
-// XP2 test 0x2c4a260 Manager::~Manager
-// XP2 test 0x2c4a310 Manager::~Manager
 // XP2 test 0x2c4d580 Manager::GetPossibleResolutionTargets
 // XP2 test 0x2c4d630 Manager::GetPossibleResolutionTargetsForUI
 

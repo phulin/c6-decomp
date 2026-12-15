@@ -104,7 +104,7 @@ bool GrantReligiousPressureVersusEmergencyMembers::Apply(
     const GameCore::City::Religion& subject, const GameCore::Game::Religion& game, const Simulation::Requirements::EmergencyQueries& queries) const {
     const auto key = queries.key(owner);
     if (!key) return true;
-    const auto* emergency = queries.manager.congress.emergencies.EditEmergency(*key);
+    const auto* emergency = queries.manager.Session().emergencies.EditEmergency(*key);
     if (!emergency) return true;
 
     const auto founded = [&](Simulation::ReligionEffects::Id player) {

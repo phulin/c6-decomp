@@ -7,6 +7,8 @@
 #include <EASTL/vector.h>
 
 #include "XP2/Types.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "Types/Vector.hpp"
 
 #include "GameCore/Player/Component/IInstance.hpp"
@@ -675,8 +677,16 @@ enum class Signal { regular_start, regular_ready, special_start, special_ready, 
 
 namespace GameCore::Congress {
 
-struct Manager {
+struct Manager final : GameCore::Game::Component::IInstance {
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Manager> CreateComponent();
+    static Manager* Edit(Simulation::Components::Game&);
+    void Initialize(GameCore::Game::IInstance*) override;
+    void DoTurn() override;
+    ~Manager() override;
+
     Manager();
+    Manager(Manager&&) = default;
     static const Manager* Get(const Simulation::Components::Game&);
     [[nodiscard]] const GameCore::Definition::Resolution* At(Simulation::Congress::Hash index) const;
     [[nodiscard]] Simulation::Congress::Hash size() const;
@@ -725,10 +735,10 @@ struct Manager {
 
     // Keep the manager and its world at stable addresses until Uninitialize.
     void Initialize(Simulation::World::Congress*);
-    void Uninitialize();
+    void Uninitialize() override;
     void Reset();
-    [[nodiscard]] const Simulation::World::Congress* GetParent() const;
-    [[nodiscard]] Simulation::World::Congress* EditParent();
+    [[nodiscard]] const Simulation::Components::Game* GetParent() const;
+    [[nodiscard]] Simulation::Components::Game* EditParent();
     void OnPlayerTurnStarted(Simulation::Congress::Int player, const Simulation::World::Congress&);
     [[nodiscard]] Simulation::Congress::Int GetLastSpecialCongressTurn() const;
     [[nodiscard]] Simulation::Congress::Int CalculateSuzerainFavor(Simulation::Congress::Int player) const;
@@ -782,14 +792,11 @@ struct Manager {
     void RefundVotes(const Resolution&);
 
 private:
-    Simulation::World::Congress* parent = nullptr;
+    Simulation::World::Congress* scheduler = nullptr;
+    std::array<std::shared_ptr<GameCore::Message::ISignal>, 3> endpoints;
+    GameCore::Message::Handle activation, phase_start, phase_end;
 
 public:
-    // XP2 declaration 0x2c49d80
-    static GameCore::Congress::Manager * CreateComponent();
-    // XP2 declaration 0x2c4a260
-    // XP2 declaration 0x2c4a310
-    void Destruct();
     template<class T>
     void GetPossibleResolutionTargets(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>& output) const;
     template<class T>

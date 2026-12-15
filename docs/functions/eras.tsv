@@ -99,14 +99,14 @@ rva	implementation	test	status	limits
 0x2994830	GameCore::Game::Eras::PlayerThresholds::GetBaseline	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
 0x29948b0	GameCore::Game::Eras::Get	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Explicit game registry, absent or incompatible slot returns null
 0x29948d0	GameCore::Game::Eras::Edit	tests/GameEffects/Effects/Eras.cpp TestScoreModifiers, tests/Serialization/GameStream.cpp world_registry	implemented	Game::GetInstance and indexed component lookup. Missing or mistyped simulator binding throws.
-0x29949e0	GameCore::Game::Eras::Construct	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Shared era and score storage supplied, no native sync bookkeeping
-0x2995540	GameCore::Game::Eras::Initialize	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host supplies the parent and configuration. Diagnostic logging omitted.
-0x2995590	GameCore::Game::Eras::SubscribeToSignals	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Live Great Person and team victory signals plus isolated host inputs. Logging-only subscriber omitted.
+0x29949e0	GameCore::Game::Eras::Eras	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Game owns the manager. Its scores start empty and the supplied era views start at -1. Native sync bookkeeping omitted.
+0x2995540	GameCore::Game::Eras::Initialize	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Base component pass supplies the game parent. Uses host configuration and projected score signals. Diagnostic logging omitted.
+0x2995590	GameCore::Game::Eras::SubscribeToSignals	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Live route completion, Great Person and team victory signals plus projected host inputs. Logging-only subscriber omitted.
 0x29961d0	GameCore::Game::Eras::SetCurrentEra	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Game turn supplied, listeners external
 0x29962c0	GameCore::Game::Eras::Uninitialize	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Vtable slot +0x20 resolves to Reset before unsubscribing. Uses the bound game and rules.
 0x2996430	GameCore::Game::Eras::GetCurrentEraMinimumEndTurn	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Resolved durations, ordinary supported speeds
 0x29964f0	GameCore::Game::Eras::GetCurrentEraMaximumEndTurn	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Bound game supplies fallback end turn, ordinary supported speeds
-0x2996600	GameCore::Game::Eras::GetParent	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Game instance represented by bound initializer
+0x2996600	GameCore::Game::Eras::GetParent	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Game registry parent assigned by Initialize, null before initialization
 0x2996610	GameCore::Game::Eras::GetCurrentEraNumPlayersMoreAdvanced	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Initialized era and game contexts
 0x29966c0	GameCore::Game::Eras::GetCurrentEraNumPlayersAsOrLessAdvanced	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Initialized era and game contexts
 0x29966f0	GameCore::Game::Eras::HasGoldenAge	tests/GameCore/Game/Eras.cpp TestAges	implemented	Bound world, signals supplied
@@ -122,7 +122,7 @@ rva	implementation	test	status	limits
 0x2996ad0	GameCore::Game::Eras::GetPlayerPreviousGoldenAgeThreshold	tests/GameCore/Game/Eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
 0x2996b20	GameCore::Game::Eras::GetPlayerPreviousDarkAgeThreshold	tests/GameCore/Game/Eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
 0x2996b70	GameCore::Game::Eras::IsPlayerAlwaysAllowedCommemorationQuest	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
-0x2996cd0	GameCore::Game::Eras::DoTurn	tests/GameCore/Game/Eras.cpp TestTransition	implemented	Resolved definitions and external agenda selection, excludes logging
+0x2996cd0	GameCore::Game::Eras::DoTurn	tests/GameCore/Game/Eras.cpp TestTransition	implemented	Uses the game turn, resolved definitions and external agenda selection. Logging omitted.
 0x29972b0	GameCore::Game::Eras::RecalculateThresholdShifts	tests/GameCore/Game/Eras.cpp TestShifts	implemented	Initialized rows, live cities and acquisition state
 0x2997890	GameCore::Game::Eras::IsReadyForTransition	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Initialized era and game contexts
 0x2997ad0	GameCore::Game::Eras::UncommemorateAll	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
@@ -176,7 +176,7 @@ rva	implementation	test	status	limits
 0x299a2a0	GameCore::Game::Eras::SetGoldenAge	tests/GameCore/Game/Eras.cpp TestAges	implemented	Bound world, signals supplied
 0x299a320	GameCore::Game::Eras::SetDarkAge	tests/GameCore/Game/Eras.cpp TestAges	implemented	Bound world, signals supplied
 0x299a3a0	GameCore::Game::Eras::HandleDarkAgeCityLoss	tests/GameCore/Game/Eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
-0x299aa40	GameCore::Game::Eras::EditParent	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Game instance represented by bound initializer
+0x299aa40	GameCore::Game::Eras::EditParent	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Game registry parent assigned by Initialize, null before initialization
 0x299aee0	GameCore::Game::Eras::SortByPressure	tests/GameCore/Game/Eras.cpp TestCityLoss	implemented	Pure pressure queries, median partitions above 28 cities
 0x299b4e0	GameCore::Game::Eras::LessPressure	tests/GameCore/Game/Eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
 0x299b970	GameCore::Game::Eras::SubscribeToSignals lambda 2	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
@@ -186,7 +186,7 @@ rva	implementation	test	status	limits
 0x299bef0	GameCore::Game::Eras::SubscribeToSignals lambda 6	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
 0x299c050	GameCore::Game::Eras::SubscribeToSignals lambda 7	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
 0x299c1d0	GameCore::Game::Eras::OnCombatOccurred	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host supplies resolved combatants, district owners and unit types.
-0x299c670	GameCore::Game::Eras::SubscribeToSignals lambda 9	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
+0x299c670	GameCore::Game::Eras::SubscribeToSignals lambda 9	tests/GameCore/Game/Eras.cpp TestScoreSignals, tests/Serialization/GameStream.cpp world_reload	implemented	Registered games use the route origin owner and completion flag.
 0x299c7a0	GameCore::Game::Eras::SubscribeToSignals lambda 10	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
 0x299c8e0	GameCore::Game::Eras::SubscribeToSignals lambda 11	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
 0x299ca00	GameCore::Game::Eras::OnBuildingConstructed	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host resolves building, district, yield and prerequisite rows.
@@ -215,3 +215,6 @@ rva	implementation	test	status	limits
 0x2be3a70	Simulation::Eras::Speed::AdjustForGameSpeed	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
 0x2d578f0	Simulation::Eras::ClampToInt	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Symmetric signed range
 0x2d57930	Simulation::Eras::ScaleByPercentageClamped	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Signed 64-bit product
+0x2994970	GameCore::Game::Eras::CreateComponent	tests/GameCore/Game/Eras.cpp TestConstruction, tests/Serialization/GameStream.cpp world_reload	implemented	Owns score storage and listeners. GreatPeople and research references must outlive the manager. The stream test supplies scalar record bodies.
+0x299e4d0	GameCore::Game::Eras::~Eras	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Virtual C++ destruction releases local members and handles. Native archive tracking and allocator instrumentation omitted.
+0x299e700	GameCore::Game::Eras::~Eras	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Virtual C++ destruction releases local members and handles. Compiler-generated deleting destructor. Native archive tracking and allocator instrumentation omitted.

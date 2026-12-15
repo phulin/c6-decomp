@@ -1,3 +1,5 @@
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Lua/IBarbarianTribes.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/IGameHeroesManager.hpp"
@@ -107,7 +109,7 @@ int32_t IGame::lGetComponentID(lua_State* L) {
 int32_t IGame::lGetTradeManager(lua_State* L) {
     auto* game = GetInstance(L, 1);
     if (!game) return 0;
-    ITradeManager::Push(L, game->components ? Simulation::Components::TradeComponent::Edit(*game->components) : nullptr);
+    ITradeManager::Push(L, game->components ? GameCore::Trade::Manager::Edit(*game->components) : nullptr);
     return 1;
 }
 
@@ -124,7 +126,7 @@ int32_t IGame::lGetGreatPeople(lua_State* L) {
 int32_t IGame::lGetQuestsManager(lua_State* L) {
     auto* game = GetInstance(L, 1);
     if (!game) return 0;
-    IQuestsManager::Push(L, game->components ? Simulation::Components::QuestsComponent::Edit(*game->components) : nullptr);
+    IQuestsManager::Push(L, game->components ? GameCore::Quests::Manager::Edit(*game->components) : nullptr);
     return 1;
 }
 
@@ -175,8 +177,8 @@ int32_t IGame::lGetPhaseName(lua_State* L) {
 int32_t IGame::lGetReligion(lua_State* L) {
     auto* game = GetInstance(L, 1);
     if (!game) return 0;
-    auto* component = game->components ? Simulation::Religion::GameReligionComponent::Edit(*game->components) : nullptr;
-    IGameReligion::Push(L, component ? &component->game : nullptr);
+    auto* component = game->components ? GameCore::Game::Religion::Edit(*game->components) : nullptr;
+    IGameReligion::Push(L, component);
     return 1;
 }
 

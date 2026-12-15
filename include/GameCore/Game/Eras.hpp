@@ -4,6 +4,7 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 
 #include <EASTL/vector.h>
 
@@ -23,7 +24,7 @@
 #include <vector>
 
 namespace Simulation { struct GrowthSources; struct ActivationEffects; }
-namespace Simulation::Initialization { struct Initializer; }
+namespace Simulation::Initialization { struct Initializer; struct ResearchComponents; }
 namespace Simulation::CityTransfer { struct Player; }
 namespace GameCore::Game::History { struct Manager; }
 
@@ -152,7 +153,10 @@ struct EraListeners {
 
 namespace GameCore::Game {
 
-struct Eras {
+struct Eras final : GameCore::Game::Component::IInstance {
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static Eras* Edit(Simulation::Components::Game&);
+    void Initialize(GameCore::Game::IInstance*) override;
     enum class EraScoreTypes : int;
     enum class ThresholdShiftTypes : int;
     using EraScores = eastl::vector<int>;
@@ -242,6 +246,9 @@ struct Eras {
     GreatPeople& people;
     Techs& technologies;
     Culture& civics;
+private:
+    std::unique_ptr<Simulation::Score::Eras> owned_scores;
+public:
     Simulation::Score::Eras& scores;
     Simulation::Eras::Rules rules{};
     Simulation::Eras::Effects effects{};
@@ -262,15 +269,20 @@ struct Eras {
     eastl::vector<PlayerChoices> choices{};
     eastl::vector<PlayerThresholds> thresholds{}, previous_thresholds{};
 
+    Simulation::Eras::EraSignals events{};
     Simulation::Eras::EraListeners listeners{};
-    [[nodiscard]] static Eras Construct(Simulation::Initialization::Initializer&, GreatPeople&,
-                                            Techs&, Culture&, Simulation::Score::Eras&);
+
+    Eras(Simulation::Initialization::Initializer&, GreatPeople&, Techs&, Culture&, Simulation::Score::Eras&);
+    Eras(Simulation::Initialization::Initializer&, GreatPeople&, Simulation::Initialization::ResearchComponents&);
+    ~Eras() override;
+    static std::unique_ptr<Eras> CreateComponent(Simulation::Initialization::Initializer&, GreatPeople&,
+                                                  Simulation::Initialization::ResearchComponents&);
     [[nodiscard]] static Eras& Edit();
     [[nodiscard]] static const Eras* Get(const Simulation::Components::Game&);
-    [[nodiscard]] Simulation::Initialization::Initializer* EditParent();
-    [[nodiscard]] const Simulation::Initialization::Initializer* GetParent() const;
+    [[nodiscard]] Simulation::Components::Game* EditParent();
+    [[nodiscard]] const Simulation::Components::Game* GetParent() const;
     void Initialize(Simulation::Eras::EraSignals&);
-    void Uninitialize();
+    void Uninitialize() override;
     void SubscribeToSignals(Simulation::Eras::EraSignals&);
     void UnsubscribeFromSignals();
     void Award(Simulation::Eras::Int player, Simulation::Eras::Int amount, Simulation::Eras::Int type);
@@ -359,11 +371,9 @@ struct Eras {
     void SortByPressure(Simulation::Eras::Int player, std::span<Simulation::Eras::Int> cities) const;
     void HandleDarkAgeCityLoss(Simulation::Eras::Int player);
     void DoGoldenAgesAndDarkAges(Simulation::Eras::Int previous, Simulation::Eras::Int next);
-    void DoTurn(Simulation::Eras::Int turn);
+    void DoTurn() override;
 
 public:
-    // XP2 declaration 0x2994970
-    static GameCore::Game::Eras * CreateComponent();
     // XP2 declaration 0x2996140
     void InitializeLogging();
     // XP2 declaration 0x2997910
@@ -376,9 +386,6 @@ public:
     void LogGoldenAgesAndDarkAges(GameCore::EraTypes eEra, const eastl::vector<bool> & vPreviousGoldenAges, const eastl::vector<bool> & vPreviousDarkAges);
     // XP2 declaration 0x299ab90
     void LogPrideMoment(int momentId, GameCore::MomentTypes momentType, GameCore::PlayerTypes player);
-    // XP2 declaration 0x299e4d0
-    // XP2 declaration 0x299e700
-    void Destruct();
 };
 
 } // namespace GameCore::Game

@@ -2,7 +2,7 @@
 
 #include "XP2/Types.hpp"
 
-#include "Simulation/Component.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Game/BuildingStats.hpp"
 
 namespace GameCore::Game { struct Signals; }
@@ -13,7 +13,7 @@ namespace GameCore::Game {
 
 // One game-wide record. Production can query buildings directly, while the
 // shared building signal delivers construction events from every player.
-struct Stats final : Simulation::Components::Component {
+struct Stats final : Component::IInstance {
     using Int = std::int32_t;
     std::uint32_t archive_id = UINT32_MAX;
     std::size_t unit_count = 0, building_count = 0;
@@ -28,16 +28,18 @@ struct Stats final : Simulation::Components::Component {
     static const Stats* Get(const Simulation::Components::Game&);
     static Stats* Edit(Simulation::Components::Game&);
     Simulation::Components::Game* EditParent();
-    void Initialize() override;
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Stats> CreateComponent();
+    void Initialize(GameCore::Game::IInstance*) override;
 
     Stats(const Stats&) = delete;
     Stats& operator=(const Stats&) = delete;
-    ~Stats();
+    ~Stats() override;
 
     void Initialize(Signals&, std::size_t units, std::size_t buildings);
     void Uninitialize() override;
     void Reset();
-    void DoTurn();
+    void DoTurn() override;
     void UnitConstructed(const GameCore::Unit::Instance*);
     void IncrementNumUnitsConstructed(Int type);
     [[nodiscard]] Int GetNumUnitsConstructed(Int type) const;
@@ -51,18 +53,7 @@ struct Stats final : Simulation::Components::Component {
     [[nodiscard]] float GetAverageEmergencyAllianceSize() const;
 
 private:
-    friend struct GameCore::XP2::Game::Instance;
-    Simulation::Components::Game* parent = nullptr;
     std::function<void()> unsubscribe;
-
-public:
-    // XP2 declaration 0x2a1b770
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2a1b7f0
-    static GameCore::Game::Stats * CreateComponent();
-    // XP2 declaration 0x2a1bc40
-    // XP2 declaration 0x2a1bd80
-    void Destruct();
 };
 
 } // namespace GameCore::Game

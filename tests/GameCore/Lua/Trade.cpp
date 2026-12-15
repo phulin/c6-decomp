@@ -39,17 +39,18 @@ void tradeQueries() {
     f.world.Initialize();
     GameCore::Map::River::Manager rivers{f.yields};
     lua::ScriptMapBindings host{{f.world}, rivers};
-    GameCore::Trade::Manager manager{f.map};
-    GameCore::Congress::Manager session;
+    auto congress = GameCore::Congress::Manager::CreateComponent();
+    auto& session = *congress;
     session.favor_per_partner = 3;
-    session.routes = &manager;
     Components::Context parent;
     Components::Game registry{parent, {}};
     f.game.components = &registry;
     registry.trade_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<Components::TradeComponent>(manager), "TradeManager");
+    registry.AddComponent(GameCore::Trade::Manager::CreateComponent(f.map), "TradeManager");
+    auto& manager = *GameCore::Trade::Manager::Edit(registry);
+    session.routes = &manager;
     registry.congress_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<Components::CongressComponent>(session), "WorldCongress");
+    registry.AddComponent(std::move(congress), "WorldCongress");
 
     constexpr Trade::CityID home{0, 7}, foreign{1, 7};
     manager.yield_count = 3;
