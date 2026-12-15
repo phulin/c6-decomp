@@ -1,3 +1,5 @@
+#include "Serialization/RecycledStream.hpp"
+#include "Serialization/StringStream.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 #include "Serialization/PlayerID.hpp"
@@ -58,6 +60,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <deque>
 #include <stdexcept>
 #include <utility>
 #include <tuple>
@@ -1339,698 +1342,303 @@ bool Economic::TryPurchaseUnit(GameCore::City::Instance* limit, UnitTypes unit, 
 // Linux XP2 RVA 0x1fd1090
 FAutoArchive& CityBuild::GetAutoArchive() { return m_syncArchive; }
 
-// XP2 pending 0x1fd2fb0
-void CityBuild::Write(Serialization::OStream & stream) const {
-    /* XP2 assembly
-    0x1fd2fb0: push   rbp
-    0x1fd2fb1: push   r15
-    0x1fd2fb3: push   r14
-    0x1fd2fb5: push   r13
-    0x1fd2fb7: push   r12
-    0x1fd2fb9: push   rbx
-    0x1fd2fba: sub    rsp,0x18
-    0x1fd2fbe: mov    rbx,rsi
-    0x1fd2fc1: mov    rbp,rdi
-    0x1fd2fc4: mov    DWORD PTR [rsp+0xc],0x11
-    0x1fd2fcc: lea    rsi,[rsp+0xc]
-    0x1fd2fd1: mov    rdi,rbx
-    0x1fd2fd4: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x1fd2fd9: mov    rsi,QWORD PTR [rbp+0x98]
-    0x1fd2fe0: mov    r15,rsp
-    0x1fd2fe3: mov    rdi,r15
-    0x1fd2fe6: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x1fd2feb: mov    rdi,rbx
-    0x1fd2fee: mov    rsi,r15
-    0x1fd2ff1: call   1eb2f20 <Serialization::operator<<(Serialization::OStream&, GameCore::Player::CityID const&)@plt>
-    0x1fd2ff6: lea    rsi,[rbp+0xa0]
-    0x1fd2ffd: mov    rdi,rbx
-    0x1fd3000: call   1f30870 <Serialization::OStream& operator<< <unsigned int, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd3005: lea    rsi,[rbp+0xb8]
-    0x1fd300c: mov    rdi,rbx
-    0x1fd300f: call   1f4bd10 <void Serialization::EnumToStream<FAutoVariable<GameCore::PlayerTypes, GameCore::AI::CityBuild> >(Serialization::OStream&, FAutoVariable<GameCore::PlayerTypes, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd3014: lea    rsi,[rbp+0x130]
-    0x1fd301b: mov    rdi,rbx
-    0x1fd301e: call   1f30870 <Serialization::OStream& operator<< <unsigned int, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd3023: lea    rsi,[rbp+0x5d8]
-    0x1fd302a: mov    rdi,rbx
-    0x1fd302d: call   1e97140 <Serialization::OStream& operator<< <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd3032: lea    rsi,[rbp+0x608]
-    0x1fd3039: mov    rdi,rbx
-    0x1fd303c: call   1e97140 <Serialization::OStream& operator<< <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd3041: lea    rsi,[rbp+0x638]
-    0x1fd3048: mov    rdi,rbx
-    0x1fd304b: call   1eb57e0 <Serialization::OStream& operator<< <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>, &GameCore::Definitions::GetPseudoYieldDefinitions, void>, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>, &GameCore::Definitions::GetPseudoYieldDefinitions, void>, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd3050: lea    rsi,[rbp+0x248]
-    0x1fd3057: mov    rdi,rbx
-    0x1fd305a: call   1f20f70 <Serialization::OStream& operator<< <GameCore::ImprovementTypes, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<GameCore::ImprovementTypes, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd305f: lea    rsi,[rbp+0xd0]
-    0x1fd3066: mov    rdi,rbx
-    0x1fd3069: call   1fa0400 <Serialization::OStream& operator<< <GameCore::AI::Control::ControlPriority, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd306e: lea    rsi,[rbp+0xe8]
-    0x1fd3075: mov    rdi,rbx
-    0x1fd3078: call   1e43950 <Serialization::OStream& operator<< <bool, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<bool, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd307d: lea    rsi,[rbp+0x100]
-    0x1fd3084: mov    rdi,rbx
-    0x1fd3087: call   1f5d410 <Serialization::OStream& operator<< <int, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<int, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd308c: lea    rsi,[rbp+0x118]
-    0x1fd3093: mov    rdi,rbx
-    0x1fd3096: call   1f5d410 <Serialization::OStream& operator<< <int, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<int, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd309b: lea    rsi,[rbp+0x3d8]
-    0x1fd30a2: mov    rdi,rbx
-    0x1fd30a5: call   1f249f0 <Serialization::OStream& operator<< <Types::Vector<GameCore::AI::CityPlotReservationInfo, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<Types::Vector<GameCore::AI::CityPlotReservationInfo, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd30aa: lea    rsi,[rbp+0x428]
-    0x1fd30b1: mov    rdi,rbx
-    0x1fd30b4: call   1f55c70 <Serialization::OStream& operator<< <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd30b9: lea    rsi,[rbp+0x148]
-    0x1fd30c0: mov    rdi,rbx
-    0x1fd30c3: call   1f19990 <Serialization::OStream& operator<< <GameCore::AI::Control::Handle, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<GameCore::AI::Control::Handle, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd30c8: lea    rsi,[rbp+0x168]
-    0x1fd30cf: mov    rdi,rbx
-    0x1fd30d2: call   1f55e00 <Serialization::OStream& operator<< <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd30d7: lea    rsi,[rbp+0x1a8]
-    0x1fd30de: mov    rdi,rbx
-    0x1fd30e1: call   1e43950 <Serialization::OStream& operator<< <bool, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<bool, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd30e6: lea    rsi,[rbp+0x218]
-    0x1fd30ed: mov    rdi,rbx
-    0x1fd30f0: call   1ee0790 <Serialization::OStream& operator<< <GameCore::PlotCoord, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd30f5: lea    rsi,[rbp+0x230]
-    0x1fd30fc: mov    rdi,rbx
-    0x1fd30ff: call   1ee0790 <Serialization::OStream& operator<< <GameCore::PlotCoord, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd3104: lea    rsi,[rbp+0x2b8]
-    0x1fd310b: mov    rdi,rbx
-    0x1fd310e: call   1e72db0 <Serialization::OStream& operator<< <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd3113: lea    rsi,[rbp+0x290]
-    0x1fd311a: mov    rdi,rbx
-    0x1fd311d: call   1f8dda0 <Serialization::OStream& operator<< <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd3122: lea    rsi,[rbp+0x2e0]
-    0x1fd3129: mov    rdi,rbx
-    0x1fd312c: call   1f8dda0 <Serialization::OStream& operator<< <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd3131: lea    rsi,[rbp+0x260]
-    0x1fd3138: mov    rdi,rbx
-    0x1fd313b: call   1ecb1f0 <Serialization::OStream& Serialization::operator<< <GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x1fd3140: lea    rsi,[rbp+0x308]
-    0x1fd3147: mov    rdi,rbx
-    0x1fd314a: call   1ea1de0 <Serialization::OStream& operator<< <GameCore::AI::Trade::City, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<GameCore::AI::Trade::City, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd314f: lea    rsi,[rbp+0x358]
-    0x1fd3156: mov    rdi,rbx
-    0x1fd3159: call   1e72db0 <Serialization::OStream& operator<< <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd315e: lea    rsi,[rbp+0x4d0]
-    0x1fd3165: mov    rdi,rbx
-    0x1fd3168: call   1eb0a60 <Serialization::OStream& Serialization::operator<< <GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x1fd316d: mov    QWORD PTR [rsp+0x10],rbp
-    0x1fd3172: lea    r15,[rbp+0x4f8]
-    0x1fd3179: mov    rdi,r15
-    0x1fd317c: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x1fd3181: mov    ebp,eax
-    0x1fd3183: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x1fd3188: mov    rdi,rax
-    0x1fd318b: call   1ec2240 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::GetCount() const@plt>
-    0x1fd3190: test   eax,eax
-    0x1fd3192: mov    ecx,0x1
-    0x1fd3197: cmovg  ecx,eax
-    0x1fd319a: xor    r14d,r14d
-    0x1fd319d: xor    edx,edx
-    0x1fd319f: mov    eax,ebp
-    0x1fd31a1: div    ecx
-    0x1fd31a3: mov    DWORD PTR [rsp],eax
-    0x1fd31a6: mov    rsi,rsp
-    0x1fd31a9: mov    rdi,rbx
-    0x1fd31ac: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x1fd31b1: cmp    DWORD PTR [rsp],0x0
-    0x1fd31b5: jle    1fd3274
-    0x1fd31bb: mov    rax,QWORD PTR [rsp+0x10]
-    0x1fd31c0: lea    r12,[rax+0x520]
-    0x1fd31c7: lea    r13,[rax+0x548]
-    0x1fd31ce: xchg   ax,ax
-    0x1fd31d0: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x1fd31d5: mov    rdi,rax
-    0x1fd31d8: call   1ec2240 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::GetCount() const@plt>
-    0x1fd31dd: imul   eax,r14d
-    0x1fd31e1: mov    rdi,r15
-    0x1fd31e4: mov    rsi,rax
-    0x1fd31e7: call   1f8eb80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x1fd31ec: mov    rbp,rax
-    0x1fd31ef: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x1fd31f4: mov    rdi,rbx
-    0x1fd31f7: mov    rsi,rbp
-    0x1fd31fa: mov    rdx,rax
-    0x1fd31fd: call   1eb4360 <bool Serialization::WriteIndexHashArray<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building> >(Serialization::OStream&, FixedPointT<8u> const*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building> const&)@plt>
-    0x1fd3202: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x1fd3207: mov    rdi,rax
-    0x1fd320a: call   1ec7d80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::GetCount() const@plt>
-    0x1fd320f: imul   eax,r14d
-    0x1fd3213: mov    rdi,r12
-    0x1fd3216: mov    rsi,rax
-    0x1fd3219: call   1f8eb80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x1fd321e: mov    rbp,rax
-    0x1fd3221: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x1fd3226: mov    rdi,rbx
-    0x1fd3229: mov    rsi,rbp
-    0x1fd322c: mov    rdx,rax
-    0x1fd322f: call   1eab390 <bool Serialization::WriteIndexHashArray<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> >(Serialization::OStream&, FixedPointT<8u> const*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> const&)@plt>
-    0x1fd3234: call   1ef55e0 <GameCore::Definitions::GetImprovementDefinitions()@plt>
-    0x1fd3239: mov    rdi,rax
-    0x1fd323c: call   1eb3c30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>::GetCount() const@plt>
-    0x1fd3241: imul   eax,r14d
-    0x1fd3245: mov    rdi,r13
-    0x1fd3248: mov    rsi,rax
-    0x1fd324b: call   1f8eb80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x1fd3250: mov    rbp,rax
-    0x1fd3253: call   1ef55e0 <GameCore::Definitions::GetImprovementDefinitions()@plt>
-    0x1fd3258: mov    rdi,rbx
-    0x1fd325b: mov    rsi,rbp
-    0x1fd325e: mov    rdx,rax
-    0x1fd3261: call   1eac3f0 <bool Serialization::WriteIndexHashArray<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement> >(Serialization::OStream&, FixedPointT<8u> const*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement> const&)@plt>
-    0x1fd3266: add    r14d,0x1
-    0x1fd326a: cmp    r14d,DWORD PTR [rsp]
-    0x1fd326e: jl     1fd31d0
-    0x1fd3274: mov    rbp,QWORD PTR [rsp+0x10]
-    0x1fd3279: lea    rdi,[rbp+0x570]
-    0x1fd3280: call   1e01130 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data() const@plt>
-    0x1fd3285: mov    r14,rax
-    0x1fd3288: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x1fd328d: mov    rdi,rbx
-    0x1fd3290: mov    rsi,r14
-    0x1fd3293: mov    rdx,rax
-    0x1fd3296: call   1e3be80 <bool Serialization::WriteIndexHashArray<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> >(Serialization::OStream&, FixedPointT<8u> const*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> const&)@plt>
-    0x1fd329b: lea    rdi,[rbp+0x5c0]
-    0x1fd32a2: call   1e01130 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data() const@plt>
-    0x1fd32a7: mov    r14,rax
-    0x1fd32aa: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x1fd32af: mov    rdi,rbx
-    0x1fd32b2: mov    rsi,r14
-    0x1fd32b5: mov    rdx,rax
-    0x1fd32b8: call   1e3be80 <bool Serialization::WriteIndexHashArray<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> >(Serialization::OStream&, FixedPointT<8u> const*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> const&)@plt>
-    0x1fd32bd: lea    rdi,[rbp+0x598]
-    0x1fd32c4: call   1e01130 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data() const@plt>
-    0x1fd32c9: mov    r14,rax
-    0x1fd32cc: call   1fa6760 <GameCore::Definitions::GetProjectDefinitions()@plt>
-    0x1fd32d1: mov    rdi,rbx
-    0x1fd32d4: mov    rsi,r14
-    0x1fd32d7: mov    rdx,rax
-    0x1fd32da: call   1ef1c30 <bool Serialization::WriteIndexHashArray<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project> >(Serialization::OStream&, FixedPointT<8u> const*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project> const&)@plt>
-    0x1fd32df: lea    rsi,[rbp+0x3a8]
-    0x1fd32e6: mov    rdi,rbx
-    0x1fd32e9: call   1e87780 <Serialization::OStream& operator<< <FixedPointT<8u>, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd32ee: lea    rsi,[rbp+0x3c0]
-    0x1fd32f5: mov    rdi,rbx
-    0x1fd32f8: call   1e87780 <Serialization::OStream& operator<< <FixedPointT<8u>, GameCore::AI::CityBuild>(Serialization::OStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::CityBuild> const&)@plt>
-    0x1fd32fd: add    rbp,0x390
-    0x1fd3304: mov    rdi,rbp
-    0x1fd3307: call   1e6f860 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::data() const@plt>
-    0x1fd330c: mov    rbp,rax
-    0x1fd330f: call   1e4bf70 <GameCore::Definitions::GetResourceDefinitions()@plt>
-    0x1fd3314: mov    rdi,rbx
-    0x1fd3317: mov    rsi,rbp
-    0x1fd331a: mov    rdx,rax
-    0x1fd331d: call   1f6b7f0 <bool Serialization::WriteIndexHashArray<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource> >(Serialization::OStream&, int const*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource> const&)@plt>
-    0x1fd3322: add    rsp,0x18
-    0x1fd3326: pop    rbx
-    0x1fd3327: pop    r12
-    0x1fd3329: pop    r13
-    0x1fd332b: pop    r14
-    0x1fd332d: pop    r15
-    0x1fd332f: pop    rbp
-    0x1fd3330: ret
-    */
-    ::xp2::unimplemented(0x1fd2fb0);
+} // namespace GameCore::AI
+
+namespace Serialization {
+
+namespace CityAI {
+using Simulation::MessageStream::Read;
+using Simulation::MessageStream::Write;
+using Serialization::Read;
+using Serialization::Write;
+
+void put(std::ostream& out, const auto&... fields) {
+    (Write(out, fields), ...);
 }
 
-// XP2 pending 0x1fd3360
-void CityBuild::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x1fd3360: push   rbp
-    0x1fd3361: push   r15
-    0x1fd3363: push   r14
-    0x1fd3365: push   r13
-    0x1fd3367: push   r12
-    0x1fd3369: push   rbx
-    0x1fd336a: sub    rsp,0x58
-    0x1fd336e: mov    rbx,rsi
-    0x1fd3371: mov    rbp,rdi
-    0x1fd3374: lea    rsi,[rsp+0x4]
-    0x1fd3379: mov    rdi,rbx
-    0x1fd337c: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x1fd3381: lea    r14,[rsp+0x50]
-    0x1fd3386: mov    rdi,r14
-    0x1fd3389: call   1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    0x1fd338e: mov    rdi,rbx
-    0x1fd3391: mov    rsi,r14
-    0x1fd3394: call   1fa2730 <Serialization::operator>>(Serialization::IStream&, GameCore::Player::ComponentID&)@plt>
-    0x1fd3399: mov    rdi,r14
-    0x1fd339c: call   1f70cd0 <GameCore::City::CManager::EditCity(GameCore::Player::ComponentID const&)@plt>
-    0x1fd33a1: mov    QWORD PTR [rbp+0x98],rax
-    0x1fd33a8: mov    edx,0x1
-    0x1fd33ad: mov    rdi,rbp
-    0x1fd33b0: mov    rsi,rax
-    0x1fd33b3: call   1e0cfb0 <GameCore::AI::CityBuild::Initialize(GameCore::City::Instance*, bool)@plt>
-    0x1fd33b8: lea    rsi,[rbp+0xa0]
-    0x1fd33bf: mov    rdi,rbx
-    0x1fd33c2: call   1e2f100 <Serialization::IStream& operator>><unsigned int, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<unsigned int, GameCore::AI::CityBuild>&)@plt>
-    0x1fd33c7: lea    rdi,[rbp+0xb8]
-    0x1fd33ce: call   1f36360 <FAutoVariable<GameCore::PlayerTypes, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd33d3: mov    rdi,rbx
-    0x1fd33d6: mov    rsi,rax
-    0x1fd33d9: call   1e592e0 <void Serialization::EnumFromStream<GameCore::PlayerTypes>(Serialization::IStream&, GameCore::PlayerTypes&)@plt>
-    0x1fd33de: lea    rsi,[rbp+0x130]
-    0x1fd33e5: mov    rdi,rbx
-    0x1fd33e8: call   1e2f100 <Serialization::IStream& operator>><unsigned int, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<unsigned int, GameCore::AI::CityBuild>&)@plt>
-    0x1fd33ed: lea    rsi,[rbp+0x5d8]
-    0x1fd33f4: mov    edx,DWORD PTR [rsp+0x4]
-    0x1fd33f8: mov    DWORD PTR [rsp+0x10],0xc
-    0x1fd3400: lea    rcx,[rsp+0x10]
-    0x1fd3405: mov    rdi,rbx
-    0x1fd3408: mov    r8,rsi
-    0x1fd340b: call   1f57940 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>, FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>&>(Serialization::IStream&, FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>&, int, int&&, FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>&)@plt>
-    0x1fd3410: lea    rsi,[rbp+0x608]
-    0x1fd3417: mov    edx,DWORD PTR [rsp+0x4]
-    0x1fd341b: mov    DWORD PTR [rsp+0x10],0x10
-    0x1fd3423: lea    rcx,[rsp+0x10]
-    0x1fd3428: mov    rdi,rbx
-    0x1fd342b: mov    r8,rsi
-    0x1fd342e: call   1f57940 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>, FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>&>(Serialization::IStream&, FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>&, int, int&&, FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::CityBuild>&)@plt>
-    0x1fd3433: lea    rsi,[rbp+0x638]
-    0x1fd343a: mov    edx,DWORD PTR [rsp+0x4]
-    0x1fd343e: mov    DWORD PTR [rsp+0x10],0xd
-    0x1fd3446: lea    rcx,[rsp+0x10]
-    0x1fd344b: mov    rdi,rbx
-    0x1fd344e: mov    r8,rsi
-    0x1fd3451: call   1e50250 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>, &GameCore::Definitions::GetPseudoYieldDefinitions, void>, GameCore::AI::CityBuild>, FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>, &GameCore::Definitions::GetPseudoYieldDefinitions, void>, GameCore::AI::CityBuild>&>(Serialization::IStream&, FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>, &GameCore::Definitions::GetPseudoYieldDefinitions, void>, GameCore::AI::CityBuild>&, int, int&&, FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>, &GameCore::Definitions::GetPseudoYieldDefinitions, void>, GameCore::AI::CityBuild>&)@plt>
-    0x1fd3456: lea    rsi,[rbp+0x248]
-    0x1fd345d: mov    rdi,rbx
-    0x1fd3460: call   1f06280 <Serialization::IStream& operator>><GameCore::ImprovementTypes, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<GameCore::ImprovementTypes, GameCore::AI::CityBuild>&)@plt>
-    0x1fd3465: lea    rsi,[rbp+0xd0]
-    0x1fd346c: mov    rdi,rbx
-    0x1fd346f: call   1f52830 <Serialization::IStream& operator>><GameCore::AI::Control::ControlPriority, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CityBuild>&)@plt>
-    0x1fd3474: lea    rsi,[rbp+0xe8]
-    0x1fd347b: mov    edx,DWORD PTR [rsp+0x4]
-    0x1fd347f: mov    DWORD PTR [rsp+0x10],0xa
-    0x1fd3487: mov    BYTE PTR [rsp],0x0
-    0x1fd348b: lea    rcx,[rsp+0x10]
-    0x1fd3490: mov    r8,rsp
-    0x1fd3493: mov    rdi,rbx
-    0x1fd3496: call   1f023b0 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<bool, GameCore::AI::CityBuild>, bool>(Serialization::IStream&, FAutoVariable<bool, GameCore::AI::CityBuild>&, int, int&&, bool&&)@plt>
-    0x1fd349b: lea    rsi,[rbp+0x100]
-    0x1fd34a2: mov    edx,DWORD PTR [rsp+0x4]
-    0x1fd34a6: mov    DWORD PTR [rsp+0x10],0x8
-    0x1fd34ae: mov    DWORD PTR [rsp],0x0
-    0x1fd34b5: lea    rcx,[rsp+0x10]
-    0x1fd34ba: mov    r8,rsp
-    0x1fd34bd: mov    rdi,rbx
-    0x1fd34c0: call   1e667c0 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<int, GameCore::AI::CityBuild>, int>(Serialization::IStream&, FAutoVariable<int, GameCore::AI::CityBuild>&, int, int&&, int&&)@plt>
-    0x1fd34c5: lea    rsi,[rbp+0x118]
-    0x1fd34cc: mov    edx,DWORD PTR [rsp+0x4]
-    0x1fd34d0: mov    DWORD PTR [rsp+0x10],0xb
-    0x1fd34d8: mov    DWORD PTR [rsp],0x0
-    0x1fd34df: lea    rcx,[rsp+0x10]
-    0x1fd34e4: mov    r8,rsp
-    0x1fd34e7: mov    rdi,rbx
-    0x1fd34ea: call   1e667c0 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<int, GameCore::AI::CityBuild>, int>(Serialization::IStream&, FAutoVariable<int, GameCore::AI::CityBuild>&, int, int&&, int&&)@plt>
-    0x1fd34ef: lea    rsi,[rbp+0x3d8]
-    0x1fd34f6: mov    rdi,rbx
-    0x1fd34f9: call   1ec9e50 <Serialization::IStream& operator>><Types::Vector<GameCore::AI::CityPlotReservationInfo, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<Types::Vector<GameCore::AI::CityPlotReservationInfo, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>&)@plt>
-    0x1fd34fe: lea    rsi,[rbp+0x428]
-    0x1fd3505: mov    rdi,rbx
-    0x1fd3508: call   1e15c10 <Serialization::IStream& operator>><Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>&)@plt>
-    0x1fd350d: lea    rsi,[rbp+0x148]
-    0x1fd3514: mov    rdi,rbx
-    0x1fd3517: call   1f508f0 <Serialization::IStream& operator>><GameCore::AI::Control::Handle, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<GameCore::AI::Control::Handle, GameCore::AI::CityBuild>&)@plt>
-    0x1fd351c: lea    rsi,[rbp+0x168]
-    0x1fd3523: mov    rdi,rbx
-    0x1fd3526: call   1fac5a0 <Serialization::IStream& operator>><Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>&)@plt>
-    0x1fd352b: lea    rdi,[rbp+0x1a8]
-    0x1fd3532: call   1f8c220 <FAutoVariable<bool, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd3537: mov    edx,DWORD PTR [rsp+0x4]
-    0x1fd353b: mov    DWORD PTR [rsp+0x10],0x5
-    0x1fd3543: mov    BYTE PTR [rsp],0x0
-    0x1fd3547: lea    rcx,[rsp+0x10]
-    0x1fd354c: mov    r8,rsp
-    0x1fd354f: mov    rdi,rbx
-    0x1fd3552: mov    rsi,rax
-    0x1fd3555: call   1e5ab10 <Serialization::IStream& Serialization::ReadVersioned<bool, bool>(Serialization::IStream&, bool&, int, int&&, bool&&)@plt>
-    0x1fd355a: lea    rdi,[rbp+0x218]
-    0x1fd3561: call   1f51050 <FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd3566: mov    r12,rax
-    0x1fd3569: mov    r15d,DWORD PTR [rsp+0x4]
-    0x1fd356e: mov    DWORD PTR [rsp],0x5
-    0x1fd3575: lea    r14,[rsp+0x10]
-    0x1fd357a: mov    rdi,r14
-    0x1fd357d: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x1fd3582: mov    rcx,rsp
-    0x1fd3585: mov    rdi,rbx
-    0x1fd3588: mov    rsi,r12
-    0x1fd358b: mov    edx,r15d
-    0x1fd358e: mov    r8,r14
-    0x1fd3591: call   1e32fa0 <Serialization::IStream& Serialization::ReadVersioned<GameCore::PlotCoord, GameCore::PlotCoord>(Serialization::IStream&, GameCore::PlotCoord&, int, int&&, GameCore::PlotCoord&&)@plt>
-    0x1fd3596: lea    rdi,[rbp+0x230]
-    0x1fd359d: call   1f51050 <FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd35a2: mov    r12,rax
-    0x1fd35a5: mov    r15d,DWORD PTR [rsp+0x4]
-    0x1fd35aa: mov    DWORD PTR [rsp],0x6
-    0x1fd35b1: lea    r14,[rsp+0x10]
-    0x1fd35b6: mov    rdi,r14
-    0x1fd35b9: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x1fd35be: mov    rcx,rsp
-    0x1fd35c1: mov    rdi,rbx
-    0x1fd35c4: mov    rsi,r12
-    0x1fd35c7: mov    edx,r15d
-    0x1fd35ca: mov    r8,r14
-    0x1fd35cd: call   1e32fa0 <Serialization::IStream& Serialization::ReadVersioned<GameCore::PlotCoord, GameCore::PlotCoord>(Serialization::IStream&, GameCore::PlotCoord&, int, int&&, GameCore::PlotCoord&&)@plt>
-    0x1fd35d2: lea    rsi,[rbp+0x2b8]
-    0x1fd35d9: mov    rdi,rbx
-    0x1fd35dc: call   1e587f0 <Serialization::IStream& operator>><Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>&)@plt>
-    0x1fd35e1: lea    rsi,[rbp+0x290]
-    0x1fd35e8: mov    rdi,rbx
-    0x1fd35eb: call   1f20ad0 <Serialization::IStream& operator>><Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>&)@plt>
-    0x1fd35f0: lea    rsi,[rbp+0x2e0]
-    0x1fd35f7: mov    rdi,rbx
-    0x1fd35fa: call   1f20ad0 <Serialization::IStream& operator>><Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>&)@plt>
-    0x1fd35ff: lea    rsi,[rbp+0x260]
-    0x1fd3606: mov    rdi,rbx
-    0x1fd3609: call   1f32090 <Serialization::IStream& Serialization::operator>><GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >&)@plt>
-    0x1fd360e: lea    rsi,[rbp+0x308]
-    0x1fd3615: mov    rdi,rbx
-    0x1fd3618: call   1f19780 <Serialization::IStream& operator>><GameCore::AI::Trade::City, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<GameCore::AI::Trade::City, GameCore::AI::CityBuild>&)@plt>
-    0x1fd361d: lea    rdi,[rbp+0x358]
-    0x1fd3624: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd3629: mov    r12,rax
-    0x1fd362c: mov    r15d,DWORD PTR [rsp+0x4]
-    0x1fd3631: mov    DWORD PTR [rsp],0x4
-    0x1fd3638: lea    r14,[rsp+0x10]
-    0x1fd363d: mov    rdi,r14
-    0x1fd3640: call   1eb6ee0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x1fd3645: mov    rcx,rsp
-    0x1fd3648: mov    rdi,rbx
-    0x1fd364b: mov    rsi,r12
-    0x1fd364e: mov    edx,r15d
-    0x1fd3651: mov    r8,r14
-    0x1fd3654: call   1e3eda0 <Serialization::IStream& Serialization::ReadVersioned<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > >(Serialization::IStream&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >&, int, int&&, Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x1fd3659: lea    rdi,[rsp+0x10]
-    0x1fd365e: call   1e5dea0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1fd3663: cmp    DWORD PTR [rsp+0x4],0x6
-    0x1fd3668: ja     1fd375e
-    0x1fd366e: lea    r15,[rbp+0x4e8]
-    0x1fd3675: lea    rdi,[rbp+0x4f8]
-    0x1fd367c: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x1fd3681: mov    r14d,eax
-    0x1fd3684: mov    rdi,rbx
-    0x1fd3687: mov    rsi,r15
-    0x1fd368a: call   1e587f0 <Serialization::IStream& operator>><Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>&)@plt>
-    0x1fd368f: mov    rdi,r15
-    0x1fd3692: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd3697: mov    esi,r14d
-    0x1fd369a: mov    rdi,rax
-    0x1fd369d: call   1f74be0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x1fd36a2: lea    r15,[rbp+0x510]
-    0x1fd36a9: lea    rdi,[rbp+0x520]
-    0x1fd36b0: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x1fd36b5: mov    r14d,eax
-    0x1fd36b8: mov    rdi,rbx
-    0x1fd36bb: mov    rsi,r15
-    0x1fd36be: call   1e587f0 <Serialization::IStream& operator>><Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>&)@plt>
-    0x1fd36c3: mov    rdi,r15
-    0x1fd36c6: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd36cb: mov    esi,r14d
-    0x1fd36ce: mov    rdi,rax
-    0x1fd36d1: call   1f74be0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x1fd36d6: lea    r15,[rbp+0x538]
-    0x1fd36dd: lea    rdi,[rbp+0x548]
-    0x1fd36e4: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x1fd36e9: mov    r14d,eax
-    0x1fd36ec: mov    rdi,rbx
-    0x1fd36ef: mov    rsi,r15
-    0x1fd36f2: call   1e587f0 <Serialization::IStream& operator>><Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>&)@plt>
-    0x1fd36f7: mov    rdi,r15
-    0x1fd36fa: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd36ff: mov    esi,r14d
-    0x1fd3702: mov    rdi,rax
-    0x1fd3705: call   1f74be0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x1fd370a: lea    r15,[rbp+0x560]
-    0x1fd3711: lea    rdi,[rbp+0x570]
-    0x1fd3718: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x1fd371d: mov    r14d,eax
-    0x1fd3720: mov    rdi,rbx
-    0x1fd3723: mov    rsi,r15
-    0x1fd3726: call   1e587f0 <Serialization::IStream& operator>><Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>(Serialization::IStream&, FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>&)@plt>
-    0x1fd372b: mov    rdi,r15
-    0x1fd372e: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd3733: mov    esi,r14d
-    0x1fd3736: mov    rdi,rax
-    0x1fd3739: call   1f74be0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x1fd373e: mov    rdi,QWORD PTR [rbp+0x98]
-    0x1fd3745: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
-    0x1fd374a: mov    rdi,rax
-    0x1fd374d: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x1fd3752: test   al,al
-    0x1fd3754: je     1fd375e
-    0x1fd3756: mov    rdi,rbp
-    0x1fd3759: call   1ece830 <GameCore::AI::CityBuild::InitializePlotAnalyzers()@plt>
-    0x1fd375e: lea    rsi,[rbp+0x4d0]
-    0x1fd3765: mov    edx,DWORD PTR [rsp+0x4]
-    0x1fd3769: mov    DWORD PTR [rsp+0x10],0x9
-    0x1fd3771: lea    rcx,[rsp+0x10]
-    0x1fd3776: mov    rdi,rbx
-    0x1fd3779: mov    r8,rsi
-    0x1fd377c: call   1f66970 <Serialization::IStream& Serialization::ReadVersioned<Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >, Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >&>(Serialization::IStream&, Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >&, int, int&&, Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >&)@plt>
-    0x1fd3781: cmp    DWORD PTR [rsp+0x4],0x9
-    0x1fd3786: jb     1fd37a8
-    0x1fd3788: mov    rdi,QWORD PTR [rbp+0x98]
-    0x1fd378f: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
-    0x1fd3794: mov    rdi,rax
-    0x1fd3797: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x1fd379c: test   al,al
-    0x1fd379e: je     1fd37a8
-    0x1fd37a0: mov    rdi,rbp
-    0x1fd37a3: call   1ece830 <GameCore::AI::CityBuild::InitializePlotAnalyzers()@plt>
-    0x1fd37a8: mov    QWORD PTR [rsp+0x30],rbp
-    0x1fd37ad: mov    DWORD PTR [rsp+0x10],0x0
-    0x1fd37b5: mov    edx,DWORD PTR [rsp+0x4]
-    0x1fd37b9: mov    DWORD PTR [rsp],0x7
-    0x1fd37c0: mov    rcx,rsp
-    0x1fd37c3: lea    rsi,[rsp+0x10]
-    0x1fd37c8: mov    rdi,rbx
-    0x1fd37cb: mov    r8,rsi
-    0x1fd37ce: call   1e04a40 <Serialization::IStream& Serialization::ReadVersioned<int, int&>(Serialization::IStream&, int&, int, int&&, int&)@plt>
-    0x1fd37d3: cmp    DWORD PTR [rsp+0x10],0x0
-    0x1fd37d8: mov    r14,rbx
-    0x1fd37db: jle    1fd395d
-    0x1fd37e1: mov    rax,QWORD PTR [rsp+0x30]
-    0x1fd37e6: lea    rcx,[rax+0x4e8]
-    0x1fd37ed: mov    QWORD PTR [rsp+0x48],rcx
-    0x1fd37f2: lea    rcx,[rax+0x510]
-    0x1fd37f9: mov    QWORD PTR [rsp+0x40],rcx
-    0x1fd37fe: lea    rax,[rax+0x538]
-    0x1fd3805: mov    QWORD PTR [rsp+0x38],rax
-    0x1fd380a: xor    r12d,r12d
-    0x1fd380d: mov    QWORD PTR [rsp+0x28],r14
-    0x1fd3812: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fd3820: mov    rdi,QWORD PTR [rsp+0x48]
-    0x1fd3825: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd382a: mov    r15,rax
-    0x1fd382d: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x1fd3832: mov    rdi,rax
-    0x1fd3835: call   1ec2240 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::GetCount() const@plt>
-    0x1fd383a: imul   eax,r12d
-    0x1fd383e: mov    rdi,r15
-    0x1fd3841: mov    rsi,rax
-    0x1fd3844: call   1e683f0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long)@plt>
-    0x1fd3849: mov    r15,rax
-    0x1fd384c: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x1fd3851: mov    rbp,rax
-    0x1fd3854: mov    ebx,DWORD PTR [rsp+0x4]
-    0x1fd3858: mov    DWORD PTR [rsp],0x7
-    0x1fd385f: xor    esi,esi
-    0x1fd3861: lea    r13,[rsp+0x8]
-    0x1fd3866: mov    rdi,r13
-    0x1fd3869: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fd386e: mov    rdi,r14
-    0x1fd3871: mov    rsi,r15
-    0x1fd3874: mov    rdx,rbp
-    0x1fd3877: mov    ecx,ebx
-    0x1fd3879: mov    r14,rsp
-    0x1fd387c: mov    r8,r14
-    0x1fd387f: mov    r9,r13
-    0x1fd3882: call   1f919c0 <bool Serialization::ReadIndexHashArrayVersioned<FixedPointT<8u>, FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building> >(Serialization::IStream&, FixedPointT<8u>*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building> const&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x1fd3887: mov    rdi,QWORD PTR [rsp+0x40]
-    0x1fd388c: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd3891: mov    rbx,rax
-    0x1fd3894: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x1fd3899: mov    rdi,rax
-    0x1fd389c: call   1ec7d80 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::GetCount() const@plt>
-    0x1fd38a1: imul   eax,r12d
-    0x1fd38a5: mov    rdi,rbx
-    0x1fd38a8: mov    rsi,rax
-    0x1fd38ab: call   1e683f0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long)@plt>
-    0x1fd38b0: mov    r15,rax
-    0x1fd38b3: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x1fd38b8: mov    rbp,rax
-    0x1fd38bb: mov    ebx,DWORD PTR [rsp+0x4]
-    0x1fd38bf: mov    DWORD PTR [rsp],0x7
-    0x1fd38c6: xor    esi,esi
-    0x1fd38c8: mov    rdi,r13
-    0x1fd38cb: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fd38d0: mov    rdi,QWORD PTR [rsp+0x28]
-    0x1fd38d5: mov    rsi,r15
-    0x1fd38d8: mov    rdx,rbp
-    0x1fd38db: mov    ecx,ebx
-    0x1fd38dd: mov    r8,r14
-    0x1fd38e0: mov    r9,r13
-    0x1fd38e3: call   1e78550 <bool Serialization::ReadIndexHashArrayVersioned<FixedPointT<8u>, FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> >(Serialization::IStream&, FixedPointT<8u>*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> const&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x1fd38e8: mov    rdi,QWORD PTR [rsp+0x38]
-    0x1fd38ed: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd38f2: mov    rbx,rax
-    0x1fd38f5: call   1ef55e0 <GameCore::Definitions::GetImprovementDefinitions()@plt>
-    0x1fd38fa: mov    rdi,rax
-    0x1fd38fd: call   1eb3c30 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>::GetCount() const@plt>
-    0x1fd3902: imul   eax,r12d
-    0x1fd3906: mov    rdi,rbx
-    0x1fd3909: mov    rsi,rax
-    0x1fd390c: call   1e683f0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long)@plt>
-    0x1fd3911: mov    r15,rax
-    0x1fd3914: call   1ef55e0 <GameCore::Definitions::GetImprovementDefinitions()@plt>
-    0x1fd3919: mov    rbp,rax
-    0x1fd391c: mov    ebx,DWORD PTR [rsp+0x4]
-    0x1fd3920: mov    DWORD PTR [rsp],0x7
-    0x1fd3927: xor    esi,esi
-    0x1fd3929: mov    rdi,r13
-    0x1fd392c: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fd3931: mov    rdi,QWORD PTR [rsp+0x28]
-    0x1fd3936: mov    rsi,r15
-    0x1fd3939: mov    rdx,rbp
-    0x1fd393c: mov    ecx,ebx
-    0x1fd393e: mov    r8,r14
-    0x1fd3941: mov    r14,QWORD PTR [rsp+0x28]
-    0x1fd3946: mov    r9,r13
-    0x1fd3949: call   1f31ea0 <bool Serialization::ReadIndexHashArrayVersioned<FixedPointT<8u>, FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement> >(Serialization::IStream&, FixedPointT<8u>*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement> const&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x1fd394e: add    r12d,0x1
-    0x1fd3952: cmp    r12d,DWORD PTR [rsp+0x10]
-    0x1fd3957: jl     1fd3820
-    0x1fd395d: mov    rbx,QWORD PTR [rsp+0x30]
-    0x1fd3962: lea    rdi,[rbx+0x560]
-    0x1fd3969: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd396e: mov    rdi,rax
-    0x1fd3971: call   1f44d30 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x1fd3976: mov    r15,rax
-    0x1fd3979: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x1fd397e: mov    rbp,rax
-    0x1fd3981: mov    r12d,DWORD PTR [rsp+0x4]
-    0x1fd3986: mov    DWORD PTR [rsp],0x7
-    0x1fd398d: lea    rdi,[rsp+0x8]
-    0x1fd3992: xor    esi,esi
-    0x1fd3994: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fd3999: mov    r8,rsp
-    0x1fd399c: mov    r13,r14
-    0x1fd399f: mov    rdi,r13
-    0x1fd39a2: mov    rsi,r15
-    0x1fd39a5: mov    rdx,rbp
-    0x1fd39a8: mov    ecx,r12d
-    0x1fd39ab: lea    r9,[rsp+0x8]
-    0x1fd39b0: call   1f58f50 <bool Serialization::ReadIndexHashArrayVersioned<FixedPointT<8u>, FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> >(Serialization::IStream&, FixedPointT<8u>*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> const&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x1fd39b5: lea    rdi,[rbx+0x5b0]
-    0x1fd39bc: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd39c1: mov    rdi,rax
-    0x1fd39c4: call   1f44d30 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x1fd39c9: mov    r14,rax
-    0x1fd39cc: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x1fd39d1: mov    rbp,rax
-    0x1fd39d4: mov    r12d,DWORD PTR [rsp+0x4]
-    0x1fd39d9: mov    DWORD PTR [rsp],0x11
-    0x1fd39e0: lea    r15,[rsp+0x8]
-    0x1fd39e5: xor    esi,esi
-    0x1fd39e7: mov    rdi,r15
-    0x1fd39ea: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fd39ef: mov    r8,rsp
-    0x1fd39f2: mov    rdi,r13
-    0x1fd39f5: mov    rsi,r14
-    0x1fd39f8: mov    rdx,rbp
-    0x1fd39fb: mov    ecx,r12d
-    0x1fd39fe: mov    r9,r15
-    0x1fd3a01: call   1f58f50 <bool Serialization::ReadIndexHashArrayVersioned<FixedPointT<8u>, FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> >(Serialization::IStream&, FixedPointT<8u>*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> const&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x1fd3a06: lea    rdi,[rbx+0x588]
-    0x1fd3a0d: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd3a12: mov    rdi,rax
-    0x1fd3a15: call   1f44d30 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x1fd3a1a: mov    r14,rax
-    0x1fd3a1d: call   1fa6760 <GameCore::Definitions::GetProjectDefinitions()@plt>
-    0x1fd3a22: mov    rbp,rax
-    0x1fd3a25: mov    r12d,DWORD PTR [rsp+0x4]
-    0x1fd3a2a: mov    DWORD PTR [rsp],0x3
-    0x1fd3a31: lea    r15,[rsp+0x8]
-    0x1fd3a36: xor    esi,esi
-    0x1fd3a38: mov    rdi,r15
-    0x1fd3a3b: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fd3a40: mov    r8,rsp
-    0x1fd3a43: mov    rdi,r13
-    0x1fd3a46: mov    rsi,r14
-    0x1fd3a49: mov    rdx,rbp
-    0x1fd3a4c: mov    ecx,r12d
-    0x1fd3a4f: mov    r9,r15
-    0x1fd3a52: call   1eea2f0 <bool Serialization::ReadIndexHashArrayVersioned<FixedPointT<8u>, FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project> >(Serialization::IStream&, FixedPointT<8u>*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project> const&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x1fd3a57: lea    r15,[rbx+0x3a8]
-    0x1fd3a5e: mov    ebp,DWORD PTR [rsp+0x4]
-    0x1fd3a62: mov    DWORD PTR [rsp],0xe
-    0x1fd3a69: lea    r12,[rsp+0x8]
-    0x1fd3a6e: xor    esi,esi
-    0x1fd3a70: mov    rdi,r12
-    0x1fd3a73: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fd3a78: mov    rcx,rsp
-    0x1fd3a7b: mov    rdi,r13
-    0x1fd3a7e: mov    rsi,r15
-    0x1fd3a81: mov    edx,ebp
-    0x1fd3a83: mov    r8,r12
-    0x1fd3a86: call   1ea64d0 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<FixedPointT<8u>, GameCore::AI::CityBuild>, FixedPointT<8u> >(Serialization::IStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::CityBuild>&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x1fd3a8b: lea    r15,[rbx+0x3c0]
-    0x1fd3a92: mov    ebp,DWORD PTR [rsp+0x4]
-    0x1fd3a96: mov    DWORD PTR [rsp],0xf
-    0x1fd3a9d: lea    r12,[rsp+0x8]
-    0x1fd3aa2: xor    esi,esi
-    0x1fd3aa4: mov    rdi,r12
-    0x1fd3aa7: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fd3aac: mov    rcx,rsp
-    0x1fd3aaf: mov    rdi,r13
-    0x1fd3ab2: mov    rsi,r15
-    0x1fd3ab5: mov    edx,ebp
-    0x1fd3ab7: mov    r8,r12
-    0x1fd3aba: call   1ea64d0 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<FixedPointT<8u>, GameCore::AI::CityBuild>, FixedPointT<8u> >(Serialization::IStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::CityBuild>&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x1fd3abf: lea    rdi,[rbx+0x380]
-    0x1fd3ac6: call   1faecc0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd3acb: mov    rdi,rax
-    0x1fd3ace: call   1eebea0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x1fd3ad3: mov    rbp,rax
-    0x1fd3ad6: call   1e4bf70 <GameCore::Definitions::GetResourceDefinitions()@plt>
-    0x1fd3adb: mov    ecx,DWORD PTR [rsp+0x4]
-    0x1fd3adf: mov    DWORD PTR [rsp],0x2
-    0x1fd3ae6: mov    DWORD PTR [rsp+0x8],0x0
-    0x1fd3aee: mov    r8,rsp
-    0x1fd3af1: lea    r9,[rsp+0x8]
-    0x1fd3af6: mov    rdi,r13
-    0x1fd3af9: mov    rsi,rbp
-    0x1fd3afc: mov    rdx,rax
-    0x1fd3aff: call   1ee4b70 <bool Serialization::ReadIndexHashArrayVersioned<int, int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource> >(Serialization::IStream&, int*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource> const&, int, int&&, int&&)@plt>
-    0x1fd3b04: lea    rdi,[rbx+0x498]
-    0x1fd3b0b: call   1e6f320 <GameCore::AI::CityEvaluationJob::MarkUpdated()@plt>
-    0x1fd3b10: mov    rdi,QWORD PTR [rbx+0x98]
-    0x1fd3b17: mov    rsi,rbx
-    0x1fd3b1a: call   1f47ee0 <GameCore::City::Instance::SetCityBuildAI(GameCore::AI::CityBuild*)@plt>
-    0x1fd3b1f: mov    rdi,rbx
-    0x1fd3b22: call   1e4a770 <GameCore::AI::CityBuild::InitializeLists()@plt>
-    0x1fd3b27: mov    rdi,rbx
-    0x1fd3b2a: call   1f60f40 <GameCore::AI::CityBuild::InitializeArchive()@plt>
-    0x1fd3b2f: add    rsp,0x58
-    0x1fd3b33: pop    rbx
-    0x1fd3b34: pop    r12
-    0x1fd3b36: pop    r13
-    0x1fd3b38: pop    r14
-    0x1fd3b3a: pop    r15
-    0x1fd3b3c: pop    rbp
-    0x1fd3b3d: ret
-    0x1fd3b3e: mov    rbx,rax
-    0x1fd3b41: lea    rdi,[rsp+0x10]
-    0x1fd3b46: call   1e5dea0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x1fd3b4b: mov    rdi,rbx
-    0x1fd3b4e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x1fd3360);
+void get(std::istream& in, auto&... fields) {
+    (Read(in, fields), ...);
+}
+
+void requireDefinitions() {
+    if (!GameCore::Context::Globals::GetContext() || !GameCore::Context::Globals::GetDefinitions())
+        throw std::logic_error("missing city AI definitions");
+}
+
+void version(std::istream& in, unsigned expected) {
+    unsigned value;
+    get(in, value);
+    if (value != expected) throw std::runtime_error("unsupported city AI stream version");
+}
+
+void writeValues(std::ostream& out, const auto& rows) {
+    put(out, unsigned(rows.size()));
+    for (const auto& value : rows) put(out, value);
+}
+
+void readValues(std::istream& in, auto& rows) {
+    unsigned count;
+    get(in, count);
+    rows.clear();
+    for (unsigned i = 0; i < count; ++i) get(in, rows.emplace_back());
+}
+
+void writeIndexed(std::ostream& out, const auto& rows, const auto& definitions, unsigned row = 0) {
+    const auto width = unsigned(definitions.GetCount());
+    if (width && row >= rows.size() / width) throw std::logic_error("missing city AI evaluation row");
+    Serialization::WriteIndexHashArray(out, width ? rows.data() + width * row : nullptr, definitions);
+}
+
+void readIndexed(std::istream& in, auto& rows, const auto& definitions, unsigned row = 0) {
+    const auto width = unsigned(definitions.GetCount());
+    if (width && row >= rows.size() / width) throw std::runtime_error("invalid city AI evaluation row");
+    Serialization::ReadIndexHashArray(in, width ? rows.data() + width * row : nullptr, definitions);
+}
+} // namespace CityAI
+
+// Linux XP2 RVA 0x2018250
+OStream& operator<<(OStream& out, const GameCore::AI::Control::Handle& handle) {
+    CityAI::put(out.bytes, 1);
+    Simulation::Initialization::WritePlayerID(out.bytes, int(handle.m_player));
+    CityAI::put(out.bytes, handle.m_id);
+    return out;
+}
+
+// Linux XP2 RVA 0x20182a0
+IStream& operator>>(IStream& in, GameCore::AI::Control::Handle& handle) {
+    CityAI::version(in.bytes, 1);
+    int player;
+    Simulation::Initialization::ReadPlayerID(in.bytes, player);
+    handle.Release();
+    handle.m_player = GameCore::PlayerTypes{player};
+    CityAI::get(in.bytes, handle.m_id);
+    return in;
+}
+
+// Linux XP2 RVA 0x1fd2c80
+OStream& operator<<(OStream& out, const GameCore::AI::CityPlotReservationInfo& row) {
+    CityAI::put(out.bytes, 1, row.Controller, row.Value, row.Tag);
+    return out;
+}
+
+// Linux XP2 RVA 0x1fd2cd0
+IStream& operator>>(IStream& in, GameCore::AI::CityPlotReservationInfo& row) {
+    CityAI::version(in.bytes, 1);
+    CityAI::get(in.bytes, row.Controller, row.Value, row.Tag);
+    return in;
+}
+
+// Linux XP2 RVA 0x1fd2d20
+OStream& operator<<(OStream& out, const GameCore::AI::CityPlotEvaluation& plot) {
+    using namespace GameCore::Definitions;
+    const auto& row = plot.m_evaluation;
+    CityAI::put(out.bytes, 1, plot.m_index, plot.m_plot, plot.m_evaluateWonders, plot.m_cityId);
+    WriteIndexToHash(out.bytes, unsigned(row.Resource), GetResourceDefinitions());
+    WriteIndexToHash(out.bytes, unsigned(row.Feature), GetFeatureDefinitions());
+    CityAI::put(out.bytes, row.Location, 6u);
+    for (short index : row.Neighbors) CityAI::put(out.bytes, index);
+    CityAI::put(out.bytes, row.HasImprovement, row.HasDistrict, row.HasPillagedImprovement,
+                row.FeatureRemovable, row.CanBuildImprovement, row.CanBuildDistrict, row.CanPlaceBuilding,
+                row.CanPurchase, row.NeighborCanHaveDistrict, row.Revealed, row.Owned, row.Worked);
+    return out;
+}
+
+// Linux XP2 RVA 0x1fd2e60
+IStream& operator>>(IStream& in, GameCore::AI::CityPlotEvaluation& plot) {
+    using namespace GameCore::Definitions;
+    auto& row = plot.m_evaluation;
+    CityAI::version(in.bytes, 1);
+    CityAI::get(in.bytes, plot.m_index, plot.m_plot, plot.m_evaluateWonders, plot.m_cityId);
+    row.Resource = GameCore::ResourceTypes{ReadHashToIndex(in.bytes, GetResourceDefinitions())};
+    row.Feature = GameCore::FeatureTypes{ReadHashToIndex(in.bytes, GetFeatureDefinitions())};
+    CityAI::get(in.bytes, row.Location);
+    ReadArrayVersioned(in.bytes, row.Neighbors, 6, 1, 1, short{-1});
+    CityAI::get(in.bytes, row.HasImprovement, row.HasDistrict, row.HasPillagedImprovement,
+                row.FeatureRemovable, row.CanBuildImprovement, row.CanBuildDistrict, row.CanPlaceBuilding,
+                row.CanPurchase, row.NeighborCanHaveDistrict, row.Revealed, row.Owned, row.Worked);
+    return in;
+}
+
+// Linux XP2 RVA 0x21bc9e0
+OStream& operator<<(OStream& out, const GameCore::AI::UnitEfficiencyInfo& row) {
+    using namespace GameCore::Definitions;
+    CityAI::put(out.bytes, 4);
+    WriteIndexToHash(out.bytes, unsigned(row.UnitType), GetUnitDefinitions());
+    CityAI::put(out.bytes, row.MaxDamage, row.IsObsolete, row.IsRanged, row.IsNaval, row.HasZoneOfControl,
+                row.CivUnique, row.ExcludeFromEfficiencyCalculation, row.CanBuild, row.Speed, row.Range,
+                row.MainCombatStrength, row.Defense, row.NumInUse, row.EfficiencyAgainstAllEnemies,
+                row.EfficiencyAgainstEveryone);
+    CityAI::writeValues(out.bytes, row.EfficiencyAgainstPlayer);
+    CityAI::put(out.bytes, row.RawEfficiency);
+    WriteIndexToHash(out.bytes, unsigned(row.MaintenainceResource), GetResourceDefinitions());
+    CityAI::put(out.bytes, row.NumResourceNeeded);
+    return out;
+}
+
+// Linux XP2 RVA 0x21bcb20
+IStream& operator>>(IStream& in, GameCore::AI::UnitEfficiencyInfo& row) {
+    using namespace GameCore::Definitions;
+    CityAI::version(in.bytes, 4);
+    row.UnitType = GameCore::UnitTypes{ReadHashToIndex(in.bytes, GetUnitDefinitions())};
+    CityAI::get(in.bytes, row.MaxDamage, row.IsObsolete, row.IsRanged, row.IsNaval, row.HasZoneOfControl,
+                row.CivUnique, row.ExcludeFromEfficiencyCalculation, row.CanBuild, row.Speed, row.Range,
+                row.MainCombatStrength, row.Defense, row.NumInUse, row.EfficiencyAgainstAllEnemies,
+                row.EfficiencyAgainstEveryone);
+    CityAI::readValues(in.bytes, row.EfficiencyAgainstPlayer);
+    CityAI::get(in.bytes, row.RawEfficiency);
+    row.MaintenainceResource = GameCore::ResourceTypes{ReadHashToIndex(in.bytes, GetResourceDefinitions())};
+    CityAI::get(in.bytes, row.NumResourceNeeded);
+    return in;
+}
+
+namespace CityAI {
+void writeRows(OStream& stream, const auto& rows) {
+    put(stream.bytes, unsigned(rows.size()));
+    for (const auto& row : rows) stream << row;
+}
+
+void readRows(IStream& stream, auto& rows) {
+    unsigned count;
+    get(stream.bytes, count);
+    rows.clear();
+    for (unsigned i = 0; i < count; ++i) stream >> rows.emplace_back();
+}
+
+} // namespace CityAI
+
+} // namespace Serialization
+
+namespace GameCore::AI {
+
+void CityBuild::readContracts(Serialization::IStream& stream) {
+    auto& game = manager().roster().player.world.cities.grants.game;
+    auto& working = m_managedWorkingContract.m_value;
+    working = GameCore::AI::Control::Handle(game);
+    stream >> working;
+    // Types::Vector growth copies handles, discarding unresolved player and request IDs.
+    // Stage only decoded records so a short stream cannot force a large allocation.
+    std::deque<Control::Handle> pending;
+    unsigned count;
+    Serialization::CityAI::get(stream.bytes, count);
+    for (unsigned i = 0; i < count; ++i) stream >> pending.emplace_back(game);
+    auto& requests = m_managedContracts.m_value;
+    requests.clear();
+    requests.reserve(pending.size());
+    for (auto& handle : pending) requests.emplace_back(std::move(handle));
+}
+
+void CityBuild::readYields(std::istream& in) {
+    using namespace GameCore::Definitions;
+    auto load = [&](auto& list, const auto& definitions) {
+        list.Reset(GameCore::FixedPoint{});
+        Serialization::CityAI::readIndexed(in, list.edit(), definitions);
+    };
+    load(m_currentYields.m_value, GetYieldDefinitions());
+    load(m_currentBaseYields.m_value, GetYieldDefinitions());
+    load(m_currentGpps.m_value, GetPseudoYieldDefinitions());
+}
+
+// Linux XP2 RVA 0x1fd2fb0
+void CityBuild::Write(Serialization::OStream& stream) const {
+    using namespace Serialization::CityAI;
+    using namespace Definitions;
+    requireDefinitions();
+    auto& out = stream.bytes;
+    put(out, 17u, city().GetComponentID(), m_cityId.m_value, m_playerOwner.m_value, m_cityAiID.m_value);
+    writeIndexed(out, m_currentYields.m_value.get(), GetYieldDefinitions());
+    writeIndexed(out, m_currentBaseYields.m_value.get(), GetYieldDefinitions());
+    writeIndexed(out, m_currentGpps.m_value.get(), GetPseudoYieldDefinitions());
+    Serialization::WriteIndexToHash(out, unsigned(m_bestImprovementToMake.m_value), GetImprovementDefinitions());
+    put(out, m_cityThreat.m_value, m_underAttack.m_value, m_desiredDefenders.m_value, m_defendersNeeded.m_value);
+    writeRows(stream, m_reservations.m_value);
+    writeValues(out, m_eventTrees.m_value);
+    stream << m_managedWorkingContract.m_value;
+    writeRows(stream, m_managedContracts.m_value);
+    put(out, m_doneOffTurn.m_value, m_bestPlotToClear.m_value, m_bestPlotToBuy.m_value);
+    writeValues(out, m_foodLossAmounts.m_value);
+    writeValues(out, m_foodLossTurns.m_value);
+    writeValues(out, m_foodLossPopulations.m_value);
+    writeRows(stream, m_cityUnitEfficiencies);
+    stream << m_cityTrade.m_value;
+    writeValues(out, m_yieldPreferences.m_value);
+    writeRows(stream, evaluators);
+    const int count = m_buildingEvaluations.m_value.size() / std::max(1u, unsigned(GetBuildingDefinitions().GetCount()));
+    put(out, count);
+    for (int i = 0; i < count; ++i) {
+        writeIndexed(out, m_buildingEvaluations.m_value, GetBuildingDefinitions(), i);
+        writeIndexed(out, m_districtEvaluations.m_value, GetDistrictDefinitions(), i);
+        writeIndexed(out, m_improvementEvaluations.m_value, GetImprovementDefinitions(), i);
+    }
+    writeIndexed(out, m_unitEvaluations.m_value, GetUnitDefinitions());
+    writeIndexed(out, m_cachedUnitEvaluations.m_value, GetUnitDefinitions());
+    writeIndexed(out, m_projectEvaluations.m_value, GetProjectDefinitions());
+    put(out, m_powerSurplus.m_value, m_defaultBuildPresentValue.m_value);
+    writeIndexed(out, m_unimprovedResources.m_value, GetResourceDefinitions());
+}
+
+// Linux XP2 RVA 0x1fd3360
+void CityBuild::Read(Serialization::IStream& stream) {
+    using namespace Serialization::CityAI;
+    using namespace Definitions;
+    auto& in = stream.bytes;
+    requireDefinitions();
+    version(in, 17);
+    Player::ComponentID key;
+    get(in, key);
+    auto& world = manager().roster().player.world;
+    auto* record = world.Find({int(key.GetOwner()), key.GetID()});
+    if (!record || record->GetComponentID() != key || (stream.cities && stream.cities != &world))
+        throw std::runtime_error("missing or stale city AI owner");
+    const auto slot = manager().m_cityAis.Slot(m_cityAiID.m_value);
+    Initialize(record, true);
+    unsigned id;
+    get(in, m_cityId.m_value, m_playerOwner.edit(), id);
+    if (m_cityId.m_value != key.GetID() || m_playerOwner.m_value != key.GetOwner() ||
+        id == UINT32_MAX || manager().m_cityAis.Slot(id) != slot || record->city_build_ai_id != id)
+        throw std::runtime_error("inconsistent city AI component");
+    m_cityAiID.m_value = id;
+    readYields(in);
+    m_bestImprovementToMake.m_value = ImprovementTypes{Serialization::ReadHashToIndex(in, GetImprovementDefinitions())};
+    get(in, m_cityThreat.m_value, m_underAttack.m_value, m_desiredDefenders.m_value, m_defendersNeeded.m_value);
+    readRows(stream, m_reservations.m_value);
+    if (m_reservations.m_value.size() != evaluators.size()) throw std::runtime_error("city AI reservation count");
+    readValues(in, m_eventTrees.m_value);
+    if (m_eventTrees.m_value.size() != 6) throw std::runtime_error("city AI event tree count");
+    readContracts(stream);
+    get(in, m_doneOffTurn.edit(), m_bestPlotToClear.edit(), m_bestPlotToBuy.edit());
+    readValues(in, m_foodLossAmounts.m_value);
+    readValues(in, m_foodLossTurns.m_value);
+    readValues(in, m_foodLossPopulations.m_value);
+    if (m_foodLossAmounts.m_value.size() != m_foodLossTurns.m_value.size() ||
+        m_foodLossPopulations.m_value.size() != m_foodLossTurns.m_value.size())
+        throw std::runtime_error("city AI food projection count");
+    readRows(stream, m_cityUnitEfficiencies);
+    Serialization::IStream trade{in, stream.definitions, stream.yields, &world};
+    trade >> m_cityTrade.m_value;
+    readValues(in, m_yieldPreferences.edit());
+    // Rebind the deserialized rows without clearing their flags or borrowed score storage.
+    plots.clear();
+    readRows(stream, evaluators);
+    if (evaluators.size() != m_reservations.m_value.size()) throw std::runtime_error("city AI evaluator count");
+    if (record->GetLocation().IsValid() && world.cities.grants.game.map) InitializePlotAnalyzers();
+    int count;
+    get(in, count);
+    if (unsigned(count) > evaluators.size()) throw std::runtime_error("city AI plot score count");
+    for (int i = 0; i < count; ++i) {
+        readIndexed(in, m_buildingEvaluations.edit(), GetBuildingDefinitions(), i);
+        readIndexed(in, m_districtEvaluations.edit(), GetDistrictDefinitions(), i);
+        readIndexed(in, m_improvementEvaluations.edit(), GetImprovementDefinitions(), i);
+    }
+    readIndexed(in, m_unitEvaluations.edit(), GetUnitDefinitions());
+    readIndexed(in, m_cachedUnitEvaluations.edit(), GetUnitDefinitions());
+    readIndexed(in, m_projectEvaluations.edit(), GetProjectDefinitions());
+    get(in, m_powerSurplus.m_value, m_defaultBuildPresentValue.m_value);
+    readIndexed(in, m_unimprovedResources.edit(), GetResourceDefinitions());
+    for (auto& evaluator : evaluators) evaluator.Publish();
+    evaluation.MarkUpdated();
+    record->SetCityBuildAI(this);
+    InitializeLists();
+    InitializeArchive();
 }
 
 // Linux XP2 RVA 0x1fd5c70
@@ -2083,11 +1691,11 @@ void CityBuild::Initialize(GameCore::City::Instance * pCity, bool bIsPreUnserial
         m_currentGpps.edit().Reset(FixedPoint{});
         m_currentYields.edit().Reset(FixedPoint{});
         m_currentBaseYields.edit().Reset(FixedPoint{});
-        if (npc) resetEvaluationStorage();
+        if (npc || bIsPreUnserialize) resetEvaluationStorage();
     }
     m_powerSurplus.edit() = 0;
     m_defaultBuildPresentValue.edit() = 0;
-    if (definitions && npc) {
+    if (definitions && (npc || bIsPreUnserialize)) {
         if (city().GetLocation().IsValid() && game.map) InitializePlotAnalyzers();
         if (evaluation.plots != &evaluators) evaluation.Initialize(evaluators);
     }
@@ -2620,7 +2228,7 @@ void CityBuild::PostAutoArchiveCreate() {
     if (!owner || int(m_playerOwner.m_value) != owner->GetID()) return;
     const auto* cities = owner->GetCities();
     auto* record = cities ? cities->cities.Slots().Find(m_cityId.m_value) : nullptr;
-    if (!record || (m_pCity && m_pCity != record) ||
+    if (!record || record->GetID() != m_cityId.m_value || (m_pCity && m_pCity != record) ||
         (record->m_pCityBuildAI && record->m_pCityBuildAI != this)) return;
     m_pCity = record;
     record->SetCityBuildAI(this);
@@ -3747,86 +3355,76 @@ void CityEvaluationJob::Initialize(Evaluators& evaluations) { plots = &evaluatio
 // Linux XP2 RVA 0x1fe6ae0
 CityEvaluationJob::~CityEvaluationJob() = default;
 
-// XP2 pending 0x1fcf530
-void CityManager::Write(Serialization::OStream & stream) const {
-    /* XP2 assembly
-    0x1fcf530: push   r14
-    0x1fcf532: push   rbx
-    0x1fcf533: push   rax
-    0x1fcf534: mov    rbx,rsi
-    0x1fcf537: mov    r14,rdi
-    0x1fcf53a: lea    rsi,[rip+0xe2c6df]        # 2dfbc20 <GameCore::AI::CurrentVersion>
-    0x1fcf541: mov    rdi,rbx
-    0x1fcf544: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x1fcf549: mov    rdi,QWORD PTR [r14]
-    0x1fcf54c: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x1fcf551: mov    DWORD PTR [rsp+0x4],eax
-    0x1fcf555: lea    rsi,[rsp+0x4]
-    0x1fcf55a: mov    rdi,rbx
-    0x1fcf55d: call   1e8d360 <Serialization::operator<<(Serialization::OStream&, GameCore::PlayerTypes const&)@plt>
-    0x1fcf562: lea    rsi,[r14+0x60]
-    0x1fcf566: mov    rdi,rbx
-    0x1fcf569: call   1e33b30 <Serialization::OStream& Serialization::operator<< <GameCore::AI::CityBuild, 8u, 16u>(Serialization::OStream&, RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u> const&)@plt>
-    0x1fcf56e: add    rsp,0x8
-    0x1fcf572: pop    rbx
-    0x1fcf573: pop    r14
-    0x1fcf575: ret
-    */
-    ::xp2::unimplemented(0x1fcf530);
+// Linux XP2 RVA 0x1fcf530
+void CityManager::Write(Serialization::OStream& stream) const {
+    using Serialization::CityAI::put;
+    auto& out = stream.bytes;
+    if (!m_pkPlayer) throw std::logic_error("unbound city AI manager");
+    put(out, 2);
+    Simulation::Initialization::WritePlayerID(out, m_pkPlayer->GetID());
+    // RecycledIDContainer<CityBuild, 8, 16> at 0x1fd0c90 writes slot numbers,
+    // independent of the generation carried inside each CityBuild.
+    put(out, 0x10001u, 16u, m_cityAis.Capacity(), m_cityAis.size());
+    for (const auto& build : m_cityAis) {
+        const auto id = build.GetComponentID().GetID();
+        if (m_cityAis.Find(id) != &build) throw std::logic_error("city AI ID differs from slot");
+        put(out, m_cityAis.Slot(id));
+        build.Write(stream);
+    }
+    const auto free = m_cityAis.FreeIndices();
+    put(out, m_cityAis.Generation(), unsigned(free.size()), m_cityAis.FirstFree(),
+        free.empty() ? UINT32_MAX : free.back());
+    for (auto index : free) put(out, index);
 }
 
-// XP2 pending 0x1fcf5a0
-void CityManager::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x1fcf5a0: push   rbp
-    0x1fcf5a1: push   r14
-    0x1fcf5a3: push   rbx
-    0x1fcf5a4: sub    rsp,0x10
-    0x1fcf5a8: mov    r14,rsi
-    0x1fcf5ab: mov    rbx,rdi
-    0x1fcf5ae: lea    rsi,[rsp+0xc]
-    0x1fcf5b3: mov    rdi,r14
-    0x1fcf5b6: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x1fcf5bb: mov    ebp,DWORD PTR [rsp+0xc]
-    0x1fcf5bf: mov    DWORD PTR [rsp+0x8],0x2
-    0x1fcf5c7: mov    rdi,QWORD PTR [rbx]
-    0x1fcf5ca: test   rdi,rdi
-    0x1fcf5cd: je     1fcf5d6
-    0x1fcf5cf: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x1fcf5d4: jmp    1fcf5db
-    0x1fcf5d6: mov    eax,0xffffffff
-    0x1fcf5db: mov    DWORD PTR [rsp+0x4],eax
-    0x1fcf5df: mov    rsi,rsp
-    0x1fcf5e2: lea    rcx,[rsp+0x8]
-    0x1fcf5e7: lea    r8,[rsp+0x4]
-    0x1fcf5ec: mov    rdi,r14
-    0x1fcf5ef: mov    edx,ebp
-    0x1fcf5f1: call   1ebf120 <Serialization::IStream& Serialization::ReadVersioned<GameCore::PlayerTypes, GameCore::PlayerTypes>(Serialization::IStream&, GameCore::PlayerTypes&, int, int&&, GameCore::PlayerTypes&&)@plt>
-    0x1fcf5f6: cmp    DWORD PTR [rsp],0xffffffff
-    0x1fcf5fa: je     1fcf614
-    0x1fcf5fc: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x1fcf601: mov    esi,DWORD PTR [rsp]
-    0x1fcf604: mov    rdi,rax
-    0x1fcf607: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fcf60c: mov    rsi,rax
-    0x1fcf60f: mov    QWORD PTR [rbx],rsi
-    0x1fcf612: jmp    1fcf61c
-    0x1fcf614: mov    rsi,QWORD PTR [rbx]
-    0x1fcf617: test   rsi,rsi
-    0x1fcf61a: je     1fcf624
-    0x1fcf61c: mov    rdi,rbx
-    0x1fcf61f: call   1f59e30 <GameCore::AI::CityManager::Initialize(GameCore::Player::Instance*)@plt>
-    0x1fcf624: add    rbx,0x60
-    0x1fcf628: mov    rdi,r14
-    0x1fcf62b: mov    rsi,rbx
-    0x1fcf62e: call   1e53f80 <Serialization::IStream& Serialization::operator>><GameCore::AI::CityBuild, 8u, 16u>(Serialization::IStream&, RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>&)@plt>
-    0x1fcf633: add    rsp,0x10
-    0x1fcf637: pop    rbx
-    0x1fcf638: pop    r14
-    0x1fcf63a: pop    rbp
-    0x1fcf63b: ret
-    */
-    ::xp2::unimplemented(0x1fcf5a0);
+// Linux XP2 RVA 0x1fcf5a0
+void CityManager::Read(Serialization::IStream& stream) {
+    using namespace Serialization::CityAI;
+    auto& in = stream.bytes;
+    version(in, 2);
+    int owner;
+    Simulation::Initialization::ReadPlayerID(in, owner);
+    auto* player = m_pkPlayer;
+    if (player && owner != -1 && player->GetID() != owner)
+        throw std::runtime_error("city AI pool belongs to another player");
+    if (owner != -1 && !player) {
+        if (unsigned(owner) > Simulation::Initialization::Initializer::scratch_id)
+            throw std::runtime_error("invalid city AI player");
+        player = &Context::Globals::GetPlayer(PlayerTypes{owner});
+    }
+    if (player) {
+        if (IsInitialized()) Uninitialize();
+        Initialize(player);
+    }
+    // Current recycled container format at 0x1fd0b00.
+    version(in, 0x10001);
+    unsigned bits, capacity, count;
+    get(in, bits, capacity, count);
+    if (bits != 16 || capacity > m_cityAis.limit || capacity % 8 || count > capacity || (!player && count))
+        throw std::runtime_error("invalid city AI pool dimensions");
+    if (capacity != m_cityAis.Capacity()) {
+        m_cityAis.Destroy();
+        m_cityAis.Reserve(capacity);
+    }
+    std::vector<bool> used(capacity);
+    try {
+        for (unsigned i = 0; i < count; ++i) {
+            unsigned slot;
+            get(in, slot);
+            if (slot >= capacity || used[slot]) throw std::runtime_error("invalid city AI pool slot");
+            used[slot] = true;
+            auto* build = m_cityAis.AddAt(slot);
+            build->attach(*this, slot);
+            build->Read(stream);
+        }
+        m_cityAis.Generation() = Simulation::RecycledStream::generation(in);
+        m_cityAis.RestoreFreeIndices(Simulation::RecycledStream::links(in, used, count, m_cityAis.size()));
+    } catch (...) {
+        // A partial stream has no ownership of the player's live behavior trees.
+        for (auto& build : m_cityAis) build.eventTrees().clear();
+        m_cityAis.Clear();
+        throw;
+    }
 }
 
 // Linux XP2 RVA 0x1fcfe00
@@ -3863,52 +3461,91 @@ void CityManager::Destroy(GameCore::AI::CityBuild * ai) {
     m_cityAis.Remove(ai->GetComponentID().GetID());
 }
 
-// XP2 pending 0x1fd0030
-FAutoArchive * CityManager::CreateCityBuildAi(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
-    /* XP2 assembly
-    0x1fd0030: push   r15
-    0x1fd0032: push   r14
-    0x1fd0034: push   rbx
-    0x1fd0035: sub    rsp,0x10
-    0x1fd0039: mov    r14,rsi
-    0x1fd003c: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x1fd0041: lea    r15,[rsp+0x8]
-    0x1fd0046: mov    rdi,r15
-    0x1fd0049: mov    rsi,rax
-    0x1fd004c: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x1fd0051: mov    rdi,r15
-    0x1fd0054: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x1fd0059: mov    edi,eax
-    0x1fd005b: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fd0060: mov    rdi,rax
-    0x1fd0063: call   1ed8c40 <GameCore::Player::Instance::GetCityManager()@plt>
-    0x1fd0068: lea    rbx,[rax+0x60]
-    0x1fd006c: mov    rdi,r15
-    0x1fd006f: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x1fd0074: mov    rdi,rbx
-    0x1fd0077: mov    esi,eax
-    0x1fd0079: call   1f20c00 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::AddAt(unsigned int)@plt>
-    0x1fd007e: mov    rbx,rax
-    0x1fd0081: test   rbx,rbx
-    0x1fd0084: je     1fd00ab
-    0x1fd0086: mov    rdi,rbx
-    0x1fd0089: call   1f1bf50 <GameCore::AI::CityBuild::GetAutoArchive()@plt>
-    0x1fd008e: mov    rdi,rax
-    0x1fd0091: mov    rsi,r14
-    0x1fd0094: call   1f9a130 <FAutoArchive::load(Serialization::IStream&)@plt>
-    0x1fd0099: mov    rdi,rbx
-    0x1fd009c: call   1fa36f0 <GameCore::AI::CityBuild::PostAutoArchiveCreate()@plt>
-    0x1fd00a1: mov    rdi,rbx
-    0x1fd00a4: call   1f1bf50 <GameCore::AI::CityBuild::GetAutoArchive()@plt>
-    0x1fd00a9: jmp    1fd00ad
-    0x1fd00ab: xor    eax,eax
-    0x1fd00ad: add    rsp,0x10
-    0x1fd00b1: pop    rbx
-    0x1fd00b2: pop    r14
-    0x1fd00b4: pop    r15
-    0x1fd00b6: ret
-    */
-    ::xp2::unimplemented(0x1fd0030);
+// The executable consumes the sync envelope. City variables follow registration
+// order, including fields absent from the versioned single-player city stream.
+void CityBuild::loadArchiveFields(Serialization::IStream& stream) {
+    using namespace Serialization::CityAI;
+    auto& in = stream.bytes;
+    get(in, m_cityId.m_value, m_playerOwner.m_value, m_cityThreat.m_value,
+        m_underAttack.m_value, m_desiredDefenders.m_value, m_defendersNeeded.m_value,
+        m_cityAiID.m_value);
+    readContracts(stream);
+    get(in, m_priority.m_value, m_doneOffTurn.m_value, m_bestPlotToClear.m_value,
+        m_bestPlotToBuy.m_value);
+    m_bestImprovementToMake.m_value =
+        ImprovementTypes{Serialization::ReadHashToIndex(in, Definitions::GetImprovementDefinitions())};
+    get(in, m_foodProjectionHorizon.m_value);
+    readValues(in, m_foodLossTurns.m_value);
+    readValues(in, m_foodLossAmounts.m_value);
+    readValues(in, m_foodLossPopulations.m_value);
+    loadTradeArchive(stream);
+    readValues(in, m_yieldPreferences.m_value);
+    readValues(in, m_unimprovedResources.m_value);
+    get(in, m_powerSurplus.m_value, m_defaultBuildPresentValue.m_value);
+    readRows(stream, m_reservations.m_value);
+    unsigned names;
+    get(in, names);
+    auto& handles = m_eventHandles.m_value;
+    handles.clear();
+    for (unsigned i = 0; i < names; ++i) {
+        std::string name;
+        Simulation::MessageStream::ReadString(in, name);
+        handles.emplace_back(name.c_str());
+    }
+    readValues(in, m_eventTrees.m_value);
+    get(in, m_numBuildings.m_value, m_numDistricts.m_value, m_numImprovements.m_value);
+    readValues(in, m_buildingEvaluations.m_value);
+    readValues(in, m_districtEvaluations.m_value);
+    readValues(in, m_improvementEvaluations.m_value);
+    readValues(in, m_unitEvaluations.m_value);
+    readValues(in, m_projectEvaluations.m_value);
+    readValues(in, m_cachedUnitEvaluations.m_value);
+    readYields(in);
+    // An AddAt hit may still have evaluators borrowing the previous score and
+    // reservation arrays. Fresh archive entries have no analyzer job yet.
+    if (!evaluators.empty()) {
+        evaluation.ResetTurn();
+        if (m_pCity && !plots.empty() && m_reservations.m_value.size() == evaluators.size() &&
+            manager().roster().player.world.cities.grants.game.map) {
+            InitializePlotAnalyzers();
+        } else {
+            plots.clear();
+            evaluators.clear();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x1fd0030
+FAutoArchive* CityManager::CreateCityBuildAi(FAutoArchiveHeader& archiveHeader, Serialization::IStream& archiveData) {
+    const Player::ComponentID key{archiveHeader.GetID()};
+    if (unsigned(key.GetPlayer()) > Simulation::Initialization::Initializer::scratch_id ||
+        key.GetID() == UINT32_MAX) return nullptr;
+    auto* manager = Context::Globals::GetPlayer(key.GetPlayer()).GetCityManager();
+    if (!manager) return nullptr;
+    Serialization::CityAI::requireDefinitions();
+    auto& pool = manager->m_cityAis;
+    auto* build = pool.AddAt(key.GetID());
+    if (!build) return nullptr;
+    build->pool = manager;
+    auto& archive = build->GetAutoArchive();
+    archive.loadFields = [](void* owner, Serialization::IStream& in) {
+        static_cast<CityBuild*>(owner)->loadArchiveFields(in);
+    };
+    try {
+        auto& world = manager->roster().player.world;
+        Serialization::IStream fields{archiveData.bytes, archiveData.definitions, archiveData.yields, &world};
+        archive.load(fields);
+        const auto loaded = build->GetComponentID();
+        if (loaded.GetOwner() != key.GetOwner() || loaded.GetID() == UINT32_MAX ||
+            pool.Slot(loaded.GetID()) != pool.Slot(key.GetID()))
+            throw std::runtime_error("inconsistent city AI archive identity");
+        build->PostAutoArchiveCreate();
+        return &build->GetAutoArchive();
+    } catch (...) {
+        build->eventTrees().clear();
+        pool.Remove(key.GetID());
+        throw;
+    }
 }
 
 // Linux XP2 RVA 0x1fd00c0

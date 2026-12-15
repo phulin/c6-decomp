@@ -26,6 +26,7 @@
 
 #include <algorithm>
 #include <array>
+#include <iosfwd>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -309,6 +310,9 @@ struct CityBuild {
 
 private:
     friend struct CityManager;
+    void loadArchiveFields(Serialization::IStream& stream);
+    void readContracts(Serialization::IStream& stream);
+    void readYields(std::istream& in);
     void resetEvaluationStorage();
     void bindCityListeners();
     void disconnectCityListeners();
@@ -388,9 +392,7 @@ public:
 public:
     // DWARF: FAutoArchive & GetAutoArchive();
     FAutoArchive & GetAutoArchive();
-    // XP2 declaration 0x1fd2fb0
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x1fd3360
     void Read(Serialization::IStream & stream);
     void Initialize(GameCore::City::Instance * pCity, bool bIsPreUnserialize);
     void InitializeArchive();
@@ -612,16 +614,13 @@ struct CityManager {
     void DoTurnDeactivate(Simulation::AICities::Int priority);
 
 public:
-    // XP2 declaration 0x1fcf530
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x1fcf5a0
     void Read(Serialization::IStream & stream);
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     void Uninitialize();
     GameCore::AI::CityBuild * Create();
     GameCore::AI::CityBuild * Find(GameCore::IDType id);
     void Destroy(GameCore::AI::CityBuild * ai);
-    // XP2 declaration 0x1fd0030
     // DWARF: static FAutoArchive * CreateCityBuildAi(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     static FAutoArchive * CreateCityBuildAi(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // DWARF: static bool DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive);

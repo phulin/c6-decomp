@@ -7,6 +7,11 @@
 #include <memory>
 #include "Types/Vector.hpp"
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::CityPlotEvaluation&);
+IStream& operator>>(IStream&, GameCore::AI::CityPlotEvaluation&);
+}
+
 namespace GameCore::City { struct Placement; }
 
 namespace GameCore::AI {
@@ -24,6 +29,8 @@ public:
     CityPlotEvaluation(GameCore::AI::CityPlotEvaluation &&);
     CityPlotEvaluation(const GameCore::AI::CityPlotEvaluation &);
 private:
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const CityPlotEvaluation&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, CityPlotEvaluation&);
     CityPlotInfo m_evaluation;  // 0x0
     int m_index;  // 0x60
     GameCore::PlotCoord m_plot;  // 0x64

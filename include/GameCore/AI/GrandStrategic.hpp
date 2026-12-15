@@ -92,7 +92,6 @@ private:
     void InitializeSignals();
 public:
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
-    // XP2 declaration 0x21214c0
     void InitializePostLoad();
     // XP2 declaration 0x2121570
     void Uninitialize();

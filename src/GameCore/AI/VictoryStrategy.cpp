@@ -229,50 +229,12 @@ void VictoryStrategy::Initialize(GameCore::Player::Instance * player) {
     InitializeLists(m_player.edit());
 }
 
-// XP2 pending 0x21d89f0
+// Linux XP2 RVA 0x21d89f0
 void VictoryStrategy::InitializePostLoad() {
-    /* XP2 assembly
-    0x21d89f0: push   r15
-    0x21d89f2: push   r14
-    0x21d89f4: push   r12
-    0x21d89f6: push   rbx
-    0x21d89f7: push   rax
-    0x21d89f8: mov    r14,rdi
-    0x21d89fb: call   1e610c0 <GameCore::Definitions::GetStrategyDefinitions()@plt>
-    0x21d8a00: mov    r12,rax
-    0x21d8a03: mov    rdi,r12
-    0x21d8a06: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d8a0b: test   eax,eax
-    0x21d8a0d: je     21d8a5a
-    0x21d8a0f: lea    r15,[r14+0x30]
-    0x21d8a13: xor    ebx,ebx
-    0x21d8a15: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21d8a20: mov    rdi,r15
-    0x21d8a23: mov    rsi,rbx
-    0x21d8a26: call   1ef4180 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21d8a2b: cmp    BYTE PTR [rax],0x0
-    0x21d8a2e: je     21d8a47
-    0x21d8a30: mov    rdi,r12
-    0x21d8a33: mov    esi,ebx
-    0x21d8a35: call   1eb8f10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::At(unsigned int) const@plt>
-    0x21d8a3a: xor    edx,edx
-    0x21d8a3c: mov    rdi,r14
-    0x21d8a3f: mov    rsi,rax
-    0x21d8a42: call   1f46a10 <GameCore::AI::VictoryStrategy::StartStrategy(GameCore::Definition::Strategy const&, bool)@plt>
-    0x21d8a47: add    rbx,0x1
-    0x21d8a4b: mov    rdi,r12
-    0x21d8a4e: call   1f21530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Strategy>::GetCount() const@plt>
-    0x21d8a53: mov    eax,eax
-    0x21d8a55: cmp    rbx,rax
-    0x21d8a58: jb     21d8a20
-    0x21d8a5a: add    rsp,0x8
-    0x21d8a5e: pop    rbx
-    0x21d8a5f: pop    r12
-    0x21d8a61: pop    r14
-    0x21d8a63: pop    r15
-    0x21d8a65: ret
-    */
-    xp2::unimplemented(0x21d89f0);
+    if (m_pursuingStrategies.empty()) return;
+    const auto& strategies = Definitions::GetStrategyDefinitions();
+    for (unsigned i = 0; i < strategies.GetCount(); ++i)
+        if (m_pursuingStrategies.at(i)) StartStrategy(*strategies.At(i), false);
 }
 
 void VictoryStrategy::applyPriorities(const Definition::Strategy& strategy, bool remove) {

@@ -7,7 +7,6 @@
 // XP2 test 0x211e2b0 GrandStrategic::Read
 // XP2 test 0x2120740 GrandStrategic::Initialize
 // XP2 test 0x21208b0 GrandStrategic::InitArchive
-// XP2 test 0x21214c0 GrandStrategic::InitializePostLoad
 // XP2 test 0x2121570 GrandStrategic::Uninitialize
 // XP2 test 0x2122c30 GrandStrategic::CommemorateEraChange
 // XP2 test 0x2123050 GrandStrategic::OnCityConverted

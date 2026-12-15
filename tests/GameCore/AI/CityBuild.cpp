@@ -1,3 +1,6 @@
+#include "Serialization/StringStream.hpp"
+#include "Serialization/PlayerStream.hpp"
+#include "GameCore/Player/Bonuses.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 #include <sstream>
@@ -7185,6 +7188,195 @@ void buildRequests(bool naval) {
     check(failed->GetProgress() == Progress::CP_CANCELLED && f.gameplay.calls == 0, "owner cancels without RNG");
 }
 
+void cityBuildStream() {
+    using namespace GameCore::Definitions;
+    namespace control = GameCore::AI::Control;
+    using GameCore::AI::CityManager;
+    using Simulation::MessageStream::Write;
+    UnitDefinitions defs;
+    defs.append(GetBuildingDefinitions(), [](auto& row) { row.SetBuildingType("BUILDING_TEST"); });
+    defs.append(GetImprovementDefinitions(), [](auto& row) { row.SetImprovementType("IMPROVEMENT_TEST"); });
+    defs.append(GetUnitDefinitions(), [](auto& row) { row.SetUnitType("UNIT_TEST"); });
+    defs.append(GetProjectDefinitions(), [](auto& row) { row.SetProjectType("PROJECT_TEST"); });
+    defs.addWeight("PSEUDOYIELD_TEST", 1);
+    Fixture f;
+    f.config.slots[0].level = Religion::minor_level;
+    f.config.slots[0].SetAsAI();
+    f.turns.players[0].major = false;
+    f.turns.players[0].valid = true;
+    f.game.player_to_index[0] = 0;
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.ever_alive = true;
+    player.game = &f.game;
+    player.ai_control = &f.control;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    f.control.Initialize(&player);
+    auto& manager = f.manager;
+    auto* unused = manager.Create();
+    auto& build = f.ai();
+    auto* original = &build;
+    auto* another = manager.Create();
+    manager.Destroy(unused);
+    manager.Destroy(another);
+    const auto id = f.record.city_build_ai_id;
+    check(id == 0x20001 && manager.m_cityAis.FirstFree() == 2, "city AI saves a nonsequential free chain");
+    build.CacheCityPseudoYield(FixedPointT<8>::FromRaw(-257), GameCore::PseudoYieldTypes{0});
+    build.setBestImprovement(GameCore::ImprovementTypes{0});
+    auto& reservation = build.evaluators.front().GetReservation();
+    reservation.Tag = 0x8abc1234;
+    reservation.Value.raw = 202;
+    build.setDoneOffTurn(true);
+    build.buildingValues()[0].raw = 77;
+    build.buildingValues()[36].raw = -33;
+    build.unitValues()[0].raw = 111;
+    build.projectValues()[0].raw = 999;
+    build.defaultBuildValue().raw = 101;
+    auto& unitInfo = build.m_cityUnitEfficiencies.emplace_back();
+    unitInfo.UnitType = GameCore::UnitTypes{0};
+    unitInfo.MaxDamage = 100;
+    unitInfo.IsRanged = unitInfo.IsNaval = unitInfo.HasZoneOfControl = false;
+    unitInfo.CivUnique = unitInfo.ExcludeFromEfficiencyCalculation = false;
+    unitInfo.CanBuild = true;
+    unitInfo.Speed = 2;
+    unitInfo.Range = 1;
+    unitInfo.MainCombatStrength = unitInfo.Defense = 20;
+    unitInfo.EfficiencyAgainstPlayer.emplace_back().raw = -701;
+    unitInfo.RawEfficiency.raw = 512;
+    build.workingContract() = Handle(f.game);
+    build.workingContract().Subscribe(PlayerTypes{0}, 1);
+    build.contracts().reserve(2);
+    build.contracts().emplace_back(f.game).Subscribe(PlayerTypes{0}, 1);
+    build.contracts().emplace_back(f.game).Subscribe(PlayerTypes{0}, 9);
+    f.game.GetSignals().route_started.Emit(f.record.key, WorkerCityID{0, first + 1});
+    const auto save = [&] {
+        std::ostringstream bytes;
+        Serialization::OStream out{bytes, f.defs, {}};
+        manager.Write(out);
+        return bytes.str();
+    };
+    const auto load = [&](const std::string& data) {
+        std::istringstream bytes(data + "!");
+        Serialization::IStream in{bytes, f.defs, {}, &f.world};
+        manager.Read(in);
+        check(bytes.get() == '!', "city pool stops before the next participant");
+    };
+    const auto saved = save();
+    std::ostringstream prefix;
+    for (unsigned value : {2u, 0u, 0x10001u, 16u, 8u, 1u, 1u, 17u, 0x20000u, unsigned(first),
+                           unsigned(first), 0u, id, 3u})
+        Write(prefix, value);
+    check(saved.starts_with(prefix.str()), "pool slot and full city and AI generations use distinct fields");
+    const auto rejected = [&](const std::string& data) {
+        bool failed = false;
+        try { load(data); } catch (const std::exception&) { failed = true; }
+        check(failed && manager.m_cityAis.empty() && !f.record.HasCityBuildAI(),
+              "invalid pool releases partially published builds and city pointers");
+    };
+    auto stale = saved;
+    stale.at(38) ^= 1;
+    rejected(stale);
+    auto mismatched = saved;
+    mismatched.at(50) ^= 1;
+    rejected(mismatched);
+    rejected(saved.substr(0, saved.size() - 50));
+    auto broken = saved;
+    broken.at(broken.size() - 4) = 1;
+    rejected(broken);
+    load(saved);
+    auto* restored = manager.Find(1);
+    check(restored && restored == original && manager.Find(0x90001) == restored &&
+          restored->GetComponentID().GetID() == id && restored->GetCity() == &f.record &&
+          &f.record.EditCityBuildAI() == restored && restored->evaluation.IsUpdated() &&
+          restored->doneOffTurn() && restored->GetTrade().currentRoutes() == 1 &&
+          player.GetSignals().received_new_contract.GetSubscriptionCount() == 1 &&
+          f.control.update.size() == 1, "manager reuse restores one live city and one subscription");
+    const auto& plot = restored->evaluators.front().GetEvaluation();
+    check(plot.Reservation == restored->reservations().data() && plot.Reservation->Tag == 0x8abc1234 &&
+          plot.BuildingAdjacencyBonuses[0].raw == 77 && restored->plots.at(0).buildings_q8.at(0) == 77 &&
+          restored->buildingValues()[36].raw == -33 && restored->GetBestImprovementToMake() == 0 &&
+          restored->m_cityUnitEfficiencies[0].EfficiencyAgainstPlayer.at(0).raw == -701 &&
+          restored->GetCityPseudoYield(GameCore::PseudoYieldTypes{0}).raw == -257 && save() == saved,
+          "hash-indexed scores, linked evaluator rows, unit efficiencies and deferred handles round-trip");
+    Test::DefinitionContext live{f.game};
+    live.context.m_pkDefinitions = std::move(defs.catalog.context.m_pkDefinitions);
+    control::Factory factory;
+    auto raw = factory.CreateContract(control::ContractType::CreateUnit);
+    auto request = raw.As<control::UnitRequestContract>()->Initialize(
+        GameCore::BuildingTypes{0}, center, player, 15, control::ControlPriority{2}, 8, first);
+    f.control.DirectlyAddContract(request.get());
+
+    init::PlayerStream stream{f.config};
+    GameCore::Player::Bonuses bonuses{player};
+    std::vector<int> goodies;
+    init::PlayerRecords records{*player.EditFormations(), goodies, bonuses};
+    records.control_definitions = records.city_ai_definitions = &f.defs;
+    std::stringstream wire;
+    auto external = [](init::PlayerPart part, auto&, auto&) {
+        return part != init::PlayerPart::control && part != init::PlayerPart::city_manager;
+    };
+    stream.WritePlayer(wire, player, records, external);
+    stream.ReadPlayer(wire, player, records, external);
+    restored = manager.Find(1);
+    auto* loaded = f.control.FindContract(1);
+    check(wire.peek() == EOF && restored && loaded && !request && save() == saved &&
+          !std::as_const(restored->workingContract()).get(), "player stream preserves unresolved city requests");
+    GameCore::AI::GrandStrategic strategic;
+    strategic.bind(player);
+    bool linked = false;
+    f.game.player_lifecycle.post_load = [&](init::PlayerPostLoad step, int owner) {
+        if (step == init::PlayerPostLoad::religious && owner == 0)
+            linked = std::as_const(restored->workingContract()).get() == loaded;
+    };
+    player.InitializePostLoad();
+    f.game.player_lifecycle.post_load = {};
+    check(linked && std::as_const(restored->contracts()[0]).get() == loaded &&
+          !std::as_const(restored->contracts()[1]).get(), "strategic load reattaches city requests before religious AI");
+    auto* next = manager.Create();
+    check(next->GetComponentID().GetID() == 0x40002, "next city uses saved generation and free-list head");
+    manager.Destroy(next);
+    restored->workingContract().Release();
+    restored->contracts().clear();
+    check(manager.DoTurn(2) && f.queue.Front() && f.queue.Front()->item == project &&
+          restored->defaultBuildValue().raw == 999 && !f.gameplay.calls && !f.map_random.calls,
+          "NPC uses restored project valuation with no random draws");
+    player.grand_strategic_ai = nullptr;
+
+    manager.Destroy(restored);
+    // Archive variables start with the city ID and omit the manager/stream version.
+    std::ostringstream data;
+    auto emit = [&](auto... fields) { (Write(data, fields), ...); };
+    emit(first, 0, 3, true, 2, 1, 0x70001u, 1, -1, none, 0u, 4, true, center, center, none, 71);
+    emit(0u, 0u, 0u, 3, f.record.GetComponentID(), 5, 6, 0u, 0u);
+    emit(0u, 0u, -90, 270, 0u, 1u);
+    Simulation::MessageStream::WriteString(data, "Test event");
+    emit(6u, none, none, none, none, none, none, 1u, 1u, 1u);
+    emit(0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
+    FAutoArchiveHeader header{ComponentID{PlayerTypes{0}, id, ComponentID::AI_CITYBUILD}.GetBits(), "AI::CityBuild"};
+    std::istringstream bytes(data.str() + "!");
+    Serialization::IStream fields{bytes, f.defs, {}, &f.world};
+    auto* archive = CityManager::CreateCityBuildAi(header, fields);
+    auto* active = manager.Find(1);
+    check(archive && active && &active->GetAutoArchive() == archive && active->GetCity() == &f.record &&
+          active->GetComponentID().GetID() == 0x70001 && active->priority() == 4 && active->underAttack() &&
+          active->GetTrade().currentRoutes() == 5 && active->eventHandles().at(0) == "Test event" &&
+          *static_cast<const int*>(archive->variables[14].value) == 71 && active->defaultBuildValue().raw == 270 &&
+          bytes.get() == '!', "archive body supplies the generation, events, priority, trade and horizon");
+    std::istringstream repeat(data.str());
+    Serialization::IStream fieldsAgain{repeat, f.defs, {}, &f.world};
+    check(CityManager::CreateCityBuildAi(header, fieldsAgain) == archive &&
+          player.GetSignals().received_new_contract.GetSubscriptionCount() == 1,
+          "archive reuses an occupied slot without duplicate subscriptions");
+    manager.Destroy(active);
+    std::istringstream shortBytes(data.str().substr(0, 33));
+    Serialization::IStream truncated{shortBytes, f.defs, {}, &f.world};
+    bool failed = false;
+    try { CityManager::CreateCityBuildAi(header, truncated); } catch (const std::runtime_error&) { failed = true; }
+    check(failed && !manager.Find(1) && !f.record.HasCityBuildAI(), "incomplete AI archive releases slot");
+    defs.catalog.context.m_pkDefinitions = std::move(live.context.m_pkDefinitions);
+    GameCore::Context::Globals::ms_pkCurrentContext = &defs.catalog.context;
+}
+
 void cityBuildPlacement() {
     using namespace GameCore::Definitions;
     UnitDefinitions defs;
@@ -13322,6 +13514,15 @@ struct StrategicLifetimeTest {
         turn(30);
         slot.level = Simulation::Religion::minor_level;
 
+        victory.m_pursuingStrategies[0] = true;
+        const auto prior = victory.m_nextTurnChangeAllowed[0];
+        victory.InitializePostLoad();
+        check(ai.EditSettlementValues()[0] == 100 && ai.GetPseudoyieldPriorityBoosts()[0].raw == 384 &&
+              victory.m_nextTurnChangeAllowed[0] == prior && events == std::vector{1, -1},
+              "replay saved naval priorities without a start signal or cooldown change");
+        victory.EndStrategy(naval, false);
+        victory.m_pursuingStrategies[0] = false;
+
         Definition::Victory enabled, disabled;
         enabled.SetIsEnabledByDefault(true);
         disabled.SetIsEnabledByDefault(false);
@@ -13641,6 +13842,7 @@ int main(int argc, char** argv) {
     controlStream();
     contractDispatch();
     contractLifetime();
+    cityBuildStream();
     cityBuildPlacement();
     reconsiderConstruction();
     structureRequests(false);
@@ -13685,8 +13887,6 @@ int main(int argc, char** argv) {
     std::cout << "AI city checks passed\n";
 }
 
-// XP2 test 0x1fd2fb0 CityBuild::Write
-// XP2 test 0x1fd3360 CityBuild::Read
 // XP2 test 0x1fd9060 CityBuild::LogAnalyzedPlots
 // XP2 test 0x1fded00 CityBuild::CachedPresentValueOf
 // XP2 test 0x1fdeda0 CityBuild::HasFeature
@@ -13697,10 +13897,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x1fe09a0 CityBuild::BestExpectedYieldFor
 // XP2 test 0x1fe0a80 CityBuild::Init
 
-
-// XP2 test 0x1fcf530 CityManager::Write
-// XP2 test 0x1fcf5a0 CityManager::Read
-// XP2 test 0x1fd0030 CityManager::CreateCityBuildAi
 // XP2 test 0x2018bd0 Contract::GetStatusString
 
 // XP2 test 0x20a3110 Economic::Write

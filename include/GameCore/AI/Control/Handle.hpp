@@ -9,6 +9,11 @@
 namespace Simulation::Initialization { struct Initializer; struct PlayerStorage; }
 namespace Simulation::AICities { struct ContractOwner; }
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::Control::Handle&);
+IStream& operator>>(IStream&, GameCore::AI::Control::Handle&);
+}
+
 namespace GameCore::AI::Control {
 
 class Handle {
@@ -38,6 +43,8 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 private:
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Handle&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Handle&);
     GameCore::AI::Control::Contract * m_contract;  // 0x0
     GameCore::PlayerTypes m_player;  // 0x8
     GameCore::IDType m_id;  // 0xc

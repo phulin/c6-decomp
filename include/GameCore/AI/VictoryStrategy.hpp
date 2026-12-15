@@ -27,7 +27,6 @@ public:
     VictoryStrategy();
     ~VictoryStrategy() override;
     void Initialize(GameCore::Player::Instance * player);
-    // XP2 declaration 0x21d89f0
     void InitializePostLoad();
 private:
     void StartStrategy(const GameCore::Definition::Strategy & strategy, bool signalStart);

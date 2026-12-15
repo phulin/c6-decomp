@@ -72,6 +72,7 @@ struct PlayerRecords {
     const PlayerPropertyStream* property_stream = nullptr;
     // Supply the stream context to serialize the player's live AI control.
     const GameCore::AI::ValueManager* control_definitions = nullptr;
+    const GameCore::AI::ValueManager* city_ai_definitions = nullptr;
 };
 
 struct PlayerStream {

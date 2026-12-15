@@ -1,3 +1,4 @@
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "RecycledIDContainer.hpp"
 #include "Serialization/PlayerID.hpp"
@@ -638,6 +639,14 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
         else if (part == PlayerPart::improvements && records.improvements_stream)
             records.improvements_stream->WriteImprovements(out);
         else if (part == PlayerPart::cities && records.cities) records.cities->Write(out);
+        else if (part == PlayerPart::city_manager && records.city_ai_definitions) {
+            auto* manager = player.roster && player.roster->city_manager ?
+                player.roster->city_manager : player.m_pkCityAIManager;
+            if (!manager || manager->m_pkPlayer != &player)
+                throw std::invalid_argument("city AI manager differs from player");
+            Serialization::OStream stream{out, *records.city_ai_definitions, {}};
+            manager->Write(stream);
+        }
         else if (part == PlayerPart::diplomacy && records.diplomacy_stream)
             records.diplomacy_stream->WriteDiplomacy(out);
         else if (part == PlayerPart::districts && records.district_stream)
@@ -734,6 +743,14 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
         else if (part == PlayerPart::improvements && records.improvements_stream)
             records.improvements_stream->ReadImprovements(in);
         else if (part == PlayerPart::cities && records.cities) records.cities->Read(in);
+        else if (part == PlayerPart::city_manager && records.city_ai_definitions) {
+            auto* manager = player.roster && player.roster->city_manager ?
+                player.roster->city_manager : player.m_pkCityAIManager;
+            if (!manager || manager->m_pkPlayer != &player)
+                throw std::invalid_argument("city AI manager differs from player");
+            Serialization::IStream stream{in, *records.city_ai_definitions, {}};
+            manager->Read(stream);
+        }
         else if (part == PlayerPart::diplomacy && records.diplomacy_stream)
             records.diplomacy_stream->ReadDiplomacy(in);
         else if (part == PlayerPart::districts && records.district_stream)

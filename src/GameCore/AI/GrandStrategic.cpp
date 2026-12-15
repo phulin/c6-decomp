@@ -3,6 +3,7 @@
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -1403,53 +1404,12 @@ void GrandStrategic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     GetCityPlanner().AddPlayerAgenda(agenda);
 }
 
-// XP2 pending 0x21214c0
+// Linux XP2 RVA 0x21214c0
 void GrandStrategic::InitializePostLoad() {
-    /* XP2 assembly
-    0x21214c0: push   r14
-    0x21214c2: push   rbx
-    0x21214c3: sub    rsp,0x18
-    0x21214c7: mov    rbx,rdi
-    0x21214ca: lea    rdi,[rbx+0x280]
-    0x21214d1: call   1f983c0 <FAutoVariable<GameCore::AI::VictoryStrategy, GameCore::AI::GrandStrategic>::edit()@plt>
-    0x21214d6: mov    rdi,rax
-    0x21214d9: call   1e02380 <GameCore::AI::VictoryStrategy::InitializePostLoad()@plt>
-    0x21214de: mov    rdi,QWORD PTR [rbx+0x98]
-    0x21214e5: call   1f4d190 <GameCore::Player::Instance::EditCities()@plt>
-    0x21214ea: mov    rbx,rax
-    0x21214ed: mov    rdi,rbx
-    0x21214f0: call   1f11760 <GameCore::Player::Cities::begin()@plt>
-    0x21214f5: mov    QWORD PTR [rsp+0x10],rax
-    0x21214fa: mov    rdi,rbx
-    0x21214fd: call   1e8e6c0 <GameCore::Player::Cities::end()@plt>
-    0x2121502: mov    QWORD PTR [rsp+0x8],rax
-    0x2121507: lea    rdi,[rsp+0x10]
-    0x212150c: lea    rsi,[rsp+0x8]
-    0x2121511: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x2121516: test   al,al
-    0x2121518: je     212155f
-    0x212151a: lea    rbx,[rsp+0x10]
-    0x212151f: lea    r14,[rsp+0x8]
-    0x2121524: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2121530: mov    rdi,rbx
-    0x2121533: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x2121538: mov    rdi,rax
-    0x212153b: call   1e79070 <GameCore::City::Instance::EditCityBuildAI()@plt>
-    0x2121540: mov    rdi,rax
-    0x2121543: call   1eb25d0 <GameCore::AI::CityBuild::InitializePostLoad()@plt>
-    0x2121548: mov    rdi,rbx
-    0x212154b: call   1fa5a50 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator++()@plt>
-    0x2121550: mov    rdi,rbx
-    0x2121553: mov    rsi,r14
-    0x2121556: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x212155b: test   al,al
-    0x212155d: jne    2121530
-    0x212155f: add    rsp,0x18
-    0x2121563: pop    rbx
-    0x2121564: pop    r14
-    0x2121566: ret
-    */
-    xp2::unimplemented(0x21214c0);
+    m_victoryManager.edit().InitializePostLoad();
+    auto* cities = m_pPlayer->EditCities();
+    for (auto& city : cities->cities.Native())
+        if (city.HasCityBuildAI()) city.EditCityBuildAI().InitializePostLoad();
 }
 
 // XP2 pending 0x2121570

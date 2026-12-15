@@ -12,6 +12,7 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/Tactical.hpp"
@@ -347,7 +348,11 @@ void Instance::InitializePostLoad() {
         using enum Simulation::Initialization::PlayerPostLoad;
         for (auto step : {targets, behavior_trees, culture, diplomatic, economic, grand_strategic,
                           religious, research, control}) {
-            if (step == control && ai_control && ai_control->owner == this && ai_control->IsInitialized())
+            if (step == grand_strategic && grand_strategic_ai && grand_strategic_ai->boundTo(*this) &&
+                !grants.game.IsHuman(GetID()) && (grants.game.IsMinor(GetID()) ||
+                grants.game.IsBarbarian(GetID()) || grants.game.IsFreeCities(GetID())))
+                grand_strategic_ai->InitializePostLoad();
+            else if (step == control && ai_control && ai_control->owner == this && ai_control->IsInitialized())
                 ai_control->InitializePostLoad();
             else if (post_load)
                 post_load(step, GetID());
