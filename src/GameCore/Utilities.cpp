@@ -1,6 +1,15 @@
 #include "GameCore/Utilities.hpp"
 
+#include "Data/TypedVariant.hpp"
+
+#include <EASTL/hash_map.h>
+#include <algorithm>
+
 namespace GameCore::Utilities {
+namespace {
+eastl::hash_map<Hash, AliasArray> ms_KeyAliasMap;
+const AliasArray ms_kEmptyAliasArray;
+} // namespace
 
 CRC::CRC(Hash polynomial) {
     for (Hash i = 0; i < table.size(); ++i) {
@@ -44,11 +53,25 @@ int Range(int value, int low, int high) {
     return value <= high ? value : high;
 }
 
+// Linux XP2 RVA 0x2d57b70
+const Data::TypedVariant* FindVariant(const Data::TypedVariantKeyedContainer& fields, Hash key) {
+    if (const auto* value = fields.FindVariant(key)) return value;
+    for (Hash alias : GetAliasArray(key))
+        if (const auto* value = fields.FindVariant(alias)) return value;
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x2d57bf0
-const AliasArray& GetAliasArray(const AliasMap& aliases, Hash key) {
-    static const AliasArray empty;
-    const auto it = aliases.find(key);
-    return it == aliases.end() ? empty : it->second;
+const AliasArray& GetAliasArray(Hash key) {
+    const auto it = ms_KeyAliasMap.find(key);
+    return it == ms_KeyAliasMap.end() ? ms_kEmptyAliasArray : it->second;
+}
+
+// Linux XP2 RVA 0x2d57c60
+void RegisterAlias(Hash key, Hash alias) {
+    auto& aliases = ms_KeyAliasMap[key];
+    if (std::find(aliases.begin(), aliases.end(), alias) == aliases.end())
+        aliases.push_back(alias);
 }
 
 } // namespace GameCore::Utilities

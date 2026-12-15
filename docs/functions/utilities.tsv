@@ -13,5 +13,7 @@ rva	implementation	test	status	limits
 0x2d57830	GameCore::Utilities::MakeChecksum	tests/GameCore/Utilities.cpp main	implemented	Reflected CRC32 host operation modeled without final XOR.
 0x2d578c0	GameCore::Utilities::Range	tests/GameCore/Utilities.cpp main	implemented	-
 0x2d57970	GameCore::Utilities::ScaleByPercentageInvertedClamped	tests/GameCore/Game/Components.cpp economic_rules	implemented	Signed 64-bit numerator and symmetric ClampToInt even when the divisor is zero.
-0x2d57bf0	GameCore::Utilities::GetAliasArray	tests/GameCore/Utilities.cpp main	implemented	-
+0x2d57b70	GameCore::Utilities::FindVariant	tests/GameCore/Utilities.cpp main, tests/GameCore/City/BuildQueue.cpp CheckOperationFields	implemented	Const keyed lookup at vtable offset 0x60, then registered aliases in order. Returns the original variant pointer. The explicit-alias overload at 0x2d57b40 has no identified XP2 caller.
+0x2d57bf0	GameCore::Utilities::GetAliasArray	tests/GameCore/Utilities.cpp main	implemented	Shared EASTL hash map and stable empty vector for missing keys. The single-alias accessor at 0x2d57d30 has no identified XP2 caller.
+0x2d57c60	GameCore::Utilities::RegisterAlias	tests/GameCore/Utilities.cpp main, tests/GameCore/City/BuildQueue.cpp CheckOperationFields	implemented	City operation registration at 0x2823200. Suppresses duplicate aliases per key. Notification registration at 0x2d2f900 is separate and remains pending.
 0x2d98960	GameCore::HashID::IsValid	tests/GameCore/Utilities.cpp main	implemented	-

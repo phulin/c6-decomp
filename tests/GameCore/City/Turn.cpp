@@ -810,7 +810,7 @@ void test_granary() {
     };
     game.queue.BindCityOperations(codec, cache);
     CityOperations::RequestCityOperation(cache, 0, owner.id, CityBuildOperation::hash,
-                                          {{0xb5361112, inputs.production.type_hash}});
+                                          {{0xb5361112, {3, inputs.production.type_hash}}});
     game.context.RequestAction(Messages::Action::end_turn, -1);
     check(queue.entries.empty() && game.context.HasPendingMessages() && !refreshes,
           "construction and completion requests are deferred");

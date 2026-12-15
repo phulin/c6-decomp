@@ -1,3 +1,4 @@
+#include "GameCore/Utilities.hpp"
 #include "CostGroupFixture.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
 #include "GameCore/SharedParameters.hpp"
@@ -1182,7 +1183,7 @@ void CheckRecordedGranary() {
     cache.update_blocking = [&](int owner) { Check(owner == 0, "Granary owner"); ++updates; };
     cache.broadcast = [&](const auto& message) { message.Execute(cache); };
     Simulation::CityOperations::RequestCityOperation(cache, city.key.owner, city.key.id,
-        Simulation::CityBuildOperation::hash, {{0xb5361112, granary.type_hash}});
+        Simulation::CityBuildOperation::hash, {{0xb5361112, {3, granary.type_hash}}});
     Check(queue.CanConstruct(3, result) && result.technology == -1 && queue.CanConstruct(3, 502) &&
           updates == 1 && city.queue.GetSize() == 1 && !queue.GetCurrentBuildProgress() &&
           queue.GetConstructionPlot(3) == 502, "Granary selection after Pottery");
@@ -2134,8 +2135,8 @@ void CheckRecordedCampus() {
     GameCore::Phase::Processor turns;
     GameCore::City::Operations::Manager manager{turns, 0};
     Check(q.CanProduce(manager, f.types[2].hash, false, plot) &&
-          manager.MakeRequest(build.hash, q, f.map, {{0x5fae19ef, f.types[2].hash}, {0x53777b05, 19},
-              {0x4a6c4a44, 11}}, request) && q.CanProduce(manager, request, false),
+          manager.MakeRequest(build.hash, q, f.map, {{0x5fae19ef, {3, f.types[2].hash}}, {0x53777b05, {3, 19}},
+              {0x4a6c4a44, {3, 11}}}, request) && q.CanProduce(manager, request, false),
           "Campus hash and typed operation both reach the placement check");
     Check(q.CanZone(2, plot) && build.MakeDistrict(2, plot, request) && q.AddOrder(request) &&
           q.GetZoningPlot(2) == 503 && !f.state.complete &&
@@ -2801,16 +2802,18 @@ void CheckOperationFields() {
           copy.parameters->modifiers == 8 && request.parameters->item.kind == ProductionKind::building &&
           request.parameters->plot == -1 && !request.parameters->modifiers, "reset parameters preserves subtype");
     manager.RegisterParameters();
-    const Simulation::BuildFields coords{{0x7323e97c, 10}, {0xea9d0af0, 19}, {0x3f4af922, 11}};
-    Check(manager.FindVariant(coords, 0x53777b05) == 19 && !manager.FindVariant(coords, 0x8ec26d13) &&
-          manager.FindVariant({{0x53777b05, 0}, {0xea9d0af0, 5}}, 0x53777b05) == 0,
+    const Data::TypedVariantMap coords{{0x7323e97c, {3, 10}}, {0xea9d0af0, {3, 19}}, {0x3f4af922, {3, 11}}};
+    const Data::TypedVariantMap direct{{0x53777b05, {2, 0}}, {0xea9d0af0, {3, 5}}};
+    using GameCore::Utilities::FindVariant;
+    Check(FindVariant(coords, 0x53777b05) == coords.FindVariant(0xea9d0af0) &&
+          !FindVariant(coords, 0x8ec26d13) && FindVariant(direct, 0x53777b05) == direct.FindVariant(0x53777b05),
           "direct field wins even when zero, then aliases in registration order");
-    Check(manager.GetHandler(0)->MakeRequest(manager, {{0x353b9141, 0x80000000}}, request) &&
+    Check(manager.GetHandler(0)->MakeRequest({{0x353b9141, {3, 0x80000000}}}, request) &&
           request.flags == 0x80000000, "base request flag bits");
     auto fields = coords;
-    fields[0x7293d51a] = 0x90012345;
-    fields[0x7ec3eadf] = 2;
-    fields[0x97b20a17] = 12;
+    fields.SetVariant(0x7293d51a, 0x90012345);
+    fields.SetVariant(0x7ec3eadf, 2);
+    fields.SetVariant(0x97b20a17, 12);
     GameCore::City::BuildQueueNode expected{{ProductionKind::unit, 1}, 2, 503};
     expected.raw_location = Simulation::PlotCoord{19, 11};
     expected.modifiers = 12;
@@ -2818,7 +2821,7 @@ void CheckOperationFields() {
           *request.parameters == expected &&
           request.parameters->GetMilitaryFormationType() == 2 && request.parameters->GetUnitType() == 1 &&
           request.flags == 0x80000000 && request.parameters->modifiers == 12, "unit by hash with formation and coordinates");
-    fields[0xb5361112] = 120;
+    fields.SetVariant(0xb5361112, 120);
     expected.item = building;
     expected.formation = 0;
     Check(manager.MakeRequest(hash, q, map, fields, request) &&
@@ -2826,32 +2829,32 @@ void CheckOperationFields() {
     const auto before = request.parameters;
     Check(!manager.MakeRequest(42, q, map, {}, request) && request.operation == -1 &&
           request.parameters == before, "unknown operation only overwrites type");
-    const auto make = [&](Simulation::BuildFields values) { return manager.MakeRequest(hash, q, map, values, request); };
-    Check(make({{0x5fae19ef, 123}, {0x53777b05, 4}}) && *request.parameters == GameCore::City::BuildQueueNode{district} &&
+    const auto make = [&](Data::TypedVariantMap values) { return manager.MakeRequest(hash, q, map, values, request); };
+    Check(make({{0x5fae19ef, {3, 123}}, {0x53777b05, {3, 4}}}) && *request.parameters == GameCore::City::BuildQueueNode{district} &&
           !request.parameters->modifiers, "district by hash, missing y leaves location unset");
-    Check(make({{0xa803a54b, 125}}) && *request.parameters == GameCore::City::BuildQueueNode{project} &&
-          make({{0xf89ea4e0, 120}}) && request.parameters->item == building &&
-          make({{0x053af4ae, 0x90012345}}) && request.parameters->item.index == 1 &&
-          !request.parameters->formation && !make({{0x053af4ae, 123}}) && !make({{0x053af4ae, 125}}),
+    Check(make({{0xa803a54b, {3, 125}}}) && *request.parameters == GameCore::City::BuildQueueNode{project} &&
+          make({{0xf89ea4e0, {3, 120}}}) && request.parameters->item == building &&
+          make({{0x053af4ae, {3, 0x90012345}}}) && request.parameters->item.index == 1 &&
+          !request.parameters->formation && !make({{0x053af4ae, {3, 123}}}) && !make({{0x053af4ae, {3, 125}}}),
           "generic parameter tries only building then unit");
-    Check(!make({{0xb5361112, 123}, {0x8ec26d13, 1}}) && request.parameters->item.index == -1 &&
-          !make({}) && !make({{0xac2fdc09, 7}, {0xa803a54b, 0}}), "bad explicit key, absent target, bad mode");
+    Check(!make({{0xb5361112, {3, 123}}, {0x8ec26d13, {3, 1}}}) && request.parameters->item.index == -1 &&
+          !make({}) && !make({{0xac2fdc09, {3, 7}}, {0xa803a54b, {3, 0}}}), "bad explicit key, absent target, bad mode");
     const std::uint32_t mode_hashes[]{0, 0x97fea5c6, 0x39d9fbb1, 0x1609071a, 0xd3a03c77, 0xa7792282,
         0x53d9d24d, 0x2b00ae42, 0x6f471c0c, 0xb9dd137c, 0xf65158f0, 0xad93938e};
     for (int mode = 1; mode <= 11; ++mode) {
         request = {};
-        Check(make({{0x4d2ec9a8, mode_hashes[mode]}, {0x2ebeeed3, UINT32_MAX - 1}, {0xa03d9c9a, 4},
-                    {0xd6587e0d, 3}, {0xa803a54b, 125}}) && static_cast<int>(request.mode) == mode &&
+        Check(make({{0x4d2ec9a8, {3, mode_hashes[mode]}}, {0x2ebeeed3, {3, UINT32_MAX - 1}}, {0xa03d9c9a, {3, 4}},
+                    {0xd6587e0d, {3, 3}}, {0xa803a54b, {3, 125}}}) && static_cast<int>(request.mode) == mode &&
               static_cast<int>(request.parameters->item.kind) ==
                   (mode >= 5 && mode <= 7 ? 7 : mode == 9 || mode == 10 ? mode - 1 : 3) &&
               request.index == (mode == 4 || mode == 7 ? -2 : mode >= 9 ? 4 : -1) &&
               request.source == (mode == 9 || mode == 10 ? 3 : -1), "insert hashes and signed indices");
     }
     request = {};
-    Check(!make({{0xac2fdc09, 0xd3a03c77}}) && request.mode == Mode::insert_at &&
-          !make({{0xac2fdc09, 0xf65158f0}, {0xa03d9c9a, 3}}) && request.mode == Mode::move &&
+    Check(!make({{0xac2fdc09, {3, 0xd3a03c77}}}) && request.mode == Mode::insert_at &&
+          !make({{0xac2fdc09, {3, 0xf65158f0}}, {0xa03d9c9a, {3, 3}}}) && request.mode == Mode::move &&
           request.index == 3 && request.source == -1, "failed edits retain earlier writes");
-    Check(make({{0xac2fdc09, 0xa7792282}}) && manager.CanStart(q, request) &&
+    Check(make({{0xac2fdc09, {3, 0xa7792282}}}) && manager.CanStart(q, request) &&
           !q.CanProduce(manager, request, false), "CanProduce excludes executable queue edits");
 }
 

@@ -168,69 +168,6 @@ const ::Data::TypedVariant * FindVariant(const ::Data::TypedVariantKeyedContaine
     xp2::unimplemented(0x2d57b40);
 }
 
-// XP2 pending 0x2d57c60
-void RegisterAlias(unsigned int uiParamType, unsigned int uiParamAlias) {
-    /* XP2 assembly
-    0x2d57c60: push   r15
-    0x2d57c62: push   r14
-    0x2d57c64: push   rbx
-    0x2d57c65: sub    rsp,0x30
-    0x2d57c69: mov    DWORD PTR [rsp+0x4],edi
-    0x2d57c6d: mov    DWORD PTR [rsp],esi
-    0x2d57c70: mov    r15,QWORD PTR [rip+0xdc95b1]        # 3b21228 <GameCore::Utilities::ms_KeyAliasMap-0xe6740>
-    0x2d57c77: lea    r14,[rsp+0x8]
-    0x2d57c7c: lea    rdx,[rsp+0x4]
-    0x2d57c81: mov    rdi,r14
-    0x2d57c84: mov    rsi,r15
-    0x2d57c87: call   1f9ba40 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::find(unsigned int const&)@plt>
-    0x2d57c8c: lea    rbx,[rsp+0x18]
-    0x2d57c91: mov    rdi,rbx
-    0x2d57c94: mov    rsi,r15
-    0x2d57c97: call   1f6f450 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::end()@plt>
-    0x2d57c9c: mov    rdi,r14
-    0x2d57c9f: mov    rsi,rbx
-    0x2d57ca2: call   1f0da80 <bool eastl::operator!=<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, false>(eastl::hashtable_iterator_base<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, false> const&, eastl::hashtable_iterator_base<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, false> const&)@plt>
-    0x2d57ca7: test   al,al
-    0x2d57ca9: je     2d57cf4
-    0x2d57cab: lea    rdi,[rsp+0x8]
-    0x2d57cb0: call   1e44660 <eastl::hashtable_iterator<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, false, false>::operator*() const@plt>
-    0x2d57cb5: mov    r14,rax
-    0x2d57cb8: add    r14,0x8
-    0x2d57cbc: mov    rdi,r14
-    0x2d57cbf: call   1e275e0 <eastl::vector<unsigned int, eastl::allocator>::begin()@plt>
-    0x2d57cc4: mov    rbx,rax
-    0x2d57cc7: mov    rdi,r14
-    0x2d57cca: call   1ef15f0 <eastl::vector<unsigned int, eastl::allocator>::end()@plt>
-    0x2d57ccf: cmp    rbx,rax
-    0x2d57cd2: je     2d57ced
-    0x2d57cd4: mov    ecx,DWORD PTR [rsp]
-    0x2d57cd7: nop    WORD PTR [rax+rax*1+0x0]
-    0x2d57ce0: cmp    DWORD PTR [rbx],ecx
-    0x2d57ce2: je     2d57d21
-    0x2d57ce4: add    rbx,0x4
-    0x2d57ce8: cmp    rax,rbx
-    0x2d57ceb: jne    2d57ce0
-    0x2d57ced: lea    rdi,[rsp+0x8]
-    0x2d57cf2: jmp    2d57d10
-    0x2d57cf4: mov    rsi,QWORD PTR [rip+0xdc952d]        # 3b21228 <GameCore::Utilities::ms_KeyAliasMap-0xe6740>
-    0x2d57cfb: lea    rbx,[rsp+0x18]
-    0x2d57d00: lea    rdx,[rsp+0x4]
-    0x2d57d05: mov    rdi,rbx
-    0x2d57d08: call   1f9e330 <eastl::hash_map<unsigned int, eastl::vector<unsigned int, eastl::allocator>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::insert(unsigned int const&)@plt>
-    0x2d57d0d: mov    rdi,rbx
-    0x2d57d10: call   1e44660 <eastl::hashtable_iterator<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, false, false>::operator*() const@plt>
-    0x2d57d15: lea    rdi,[rax+0x8]
-    0x2d57d19: mov    rsi,rsp
-    0x2d57d1c: call   1f83d20 <eastl::vector<unsigned int, eastl::allocator>::push_back(unsigned int const&)@plt>
-    0x2d57d21: add    rsp,0x30
-    0x2d57d25: pop    rbx
-    0x2d57d26: pop    r14
-    0x2d57d28: pop    r15
-    0x2d57d2a: ret
-    */
-    xp2::unimplemented(0x2d57c60);
-}
-
 // XP2 pending 0x2d57d30
 unsigned int GetAlias(unsigned int uiParamType) {
     /* XP2 assembly

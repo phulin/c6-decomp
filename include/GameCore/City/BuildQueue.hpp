@@ -41,7 +41,6 @@ struct ProductionItem {
     bool operator==(const ProductionItem&) const = default;
 };
 
-using BuildFields = std::map<std::uint32_t, std::uint32_t>;
 struct ProductionStream;
 
 }
@@ -78,9 +77,9 @@ struct BuildQueueNode {
         : item(target), formation(formation), plot(location) {}
     bool Read(std::istream&);
     bool Write(std::ostream&) const;
-    bool ReadParameters(const Simulation::BuildFields&, const Simulation::ProductionStream&);
-    bool Read(const Simulation::BuildFields&, const Simulation::ProductionStream&);
-    bool Write(Simulation::BuildFields&) const;
+    bool ReadParameters(const Data::TypedVariantMap&, const Simulation::ProductionStream&);
+    bool Read(const Data::TypedVariantMap&, const Simulation::ProductionStream&);
+    bool Write(Data::TypedVariantMap&) const;
     [[nodiscard]] Simulation::ProductionKind GetOrderType() const noexcept;
     [[nodiscard]] std::int32_t GetUnitType() const noexcept;
     [[nodiscard]] std::int32_t GetMilitaryFormationType() const noexcept;
@@ -234,7 +233,7 @@ struct BaseHandler {
     void Register(std::int32_t);
     [[nodiscard]] std::int32_t GetType() const;
     [[nodiscard]] std::uint32_t GetHash() const;
-    bool MakeRequest(const Manager&, const Simulation::BuildFields&, Simulation::BuildRequest&) const;
+    bool MakeRequest(const Data::TypedVariantMap&, Simulation::BuildRequest&) const;
 
 public:
     // XP2 declaration 0x28215f0
@@ -267,7 +266,7 @@ struct CityBuildOperation {
     bool MakeUnit(std::int32_t index, std::int32_t formation, BuildRequest&) const;
     bool MakeDistrict(std::int32_t index, std::int32_t plot, BuildRequest&) const;
     bool MakeProject(std::int32_t index, BuildRequest&) const;
-    bool MakeRequest(const GameCore::City::BuildQueue&, const GameCore::Map::IInstance&, const BuildFields&, BuildRequest&) const;
+    bool MakeRequest(const GameCore::City::BuildQueue&, const GameCore::Map::IInstance&, const Data::TypedVariantMap&, BuildRequest&) const;
     [[nodiscard]] bool CanStart(const GameCore::City::BuildQueue&, const BuildRequest&, bool preview = false,
         ProductionDiagnostics* = nullptr) const;
     [[nodiscard]] bool CanStartBase(const GameCore::City::BuildQueue&, const BuildRequest&, bool preview = false,
@@ -303,14 +302,13 @@ struct Manager : Simulation::Components::Component {
     virtual void UnregisterOperations();
     void Register(std::unique_ptr<BaseHandler>);
     virtual void RegisterParameters();
-    [[nodiscard]] std::optional<std::uint32_t> FindVariant(const Simulation::BuildFields&, std::uint32_t key) const;
     [[nodiscard]] BaseHandler* GetHandler(std::int32_t);
     [[nodiscard]] const BaseHandler* GetHandler(std::int32_t) const;
     [[nodiscard]] BaseHandler* GetHandlerFromHash(std::uint32_t);
     [[nodiscard]] const BaseHandler* GetHandlerFromHash(std::uint32_t) const;
     [[nodiscard]] std::int32_t GetHandlerIDFromHash(std::uint32_t) const;
     [[nodiscard]] std::uint32_t GetHash(std::int32_t) const;
-    bool MakeRequest(std::uint32_t hash, const GameCore::City::BuildQueue&, const GameCore::Map::IInstance&, const Simulation::BuildFields&, Simulation::BuildRequest&) const;
+    bool MakeRequest(std::uint32_t hash, const GameCore::City::BuildQueue&, const GameCore::Map::IInstance&, const Data::TypedVariantMap&, Simulation::BuildRequest&) const;
     bool MakeParameters(Simulation::BuildRequest&) const;
     bool MakeParameters(std::int32_t, Simulation::BuildRequest*) const;
     [[nodiscard]] bool CanStart(const GameCore::City::BuildQueue&, const Simulation::BuildRequest&, bool preview = false,
@@ -320,7 +318,6 @@ struct Manager : Simulation::Components::Component {
 private:
     std::vector<std::unique_ptr<BaseHandler>> handlers_;
     std::map<std::uint32_t, std::int32_t> types_;
-    std::map<std::uint32_t, std::vector<std::uint32_t>> aliases_;
 
 public:
     ~Manager() override;

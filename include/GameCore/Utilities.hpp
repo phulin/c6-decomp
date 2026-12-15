@@ -2,13 +2,16 @@
 
 #include <array>
 #include <cstdint>
-#include <map>
-#include <vector>
+#include <EASTL/vector.h>
+
+namespace Data {
+struct TypedVariant;
+class TypedVariantKeyedContainer;
+}
 
 namespace GameCore::Utilities {
 using Hash = std::uint32_t;
-using AliasArray = std::vector<Hash>;
-using AliasMap = std::map<Hash, AliasArray>;
+using AliasArray = eastl::vector<Hash>;
 
 class CRC {
     std::array<Hash, 256> table{};
@@ -22,5 +25,7 @@ public:
 [[nodiscard]] Hash GetChecksumSeed();
 [[nodiscard]] Hash MakeChecksum(const void*, Hash size, Hash seed);
 [[nodiscard]] int Range(int value, int low, int high);
-[[nodiscard]] const AliasArray& GetAliasArray(const AliasMap&, Hash key);
+[[nodiscard]] const Data::TypedVariant* FindVariant(const Data::TypedVariantKeyedContainer&, Hash key);
+[[nodiscard]] const AliasArray& GetAliasArray(Hash key);
+void RegisterAlias(Hash key, Hash alias);
 } // namespace GameCore::Utilities

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Utilities.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
@@ -31,8 +32,6 @@ int ClampToPositveInt(int64_t iNum);
 int ScaleByPercentageInvertedClamped(int iNum, int iDivisor);
 // XP2 declaration 0x2d57b40
 const ::Data::TypedVariant * FindVariant(const ::Data::TypedVariantKeyedContainer & kParameters, unsigned int uiParamType, unsigned int uiParamTypeAlias);
-// XP2 declaration 0x2d57c60
-void RegisterAlias(unsigned int uiParamType, unsigned int uiParamAlias);
 // XP2 declaration 0x2d57d30
 unsigned int GetAlias(unsigned int uiParamType);
 } // namespace GameCore::Utilities

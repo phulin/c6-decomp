@@ -80,7 +80,7 @@ bool Cache::bound(Id id) const {
 }
 
 // Linux XP2 RVA 0x271c4b0
-bool Cache::CanStartOperation(Id owner, Hash city, Hash operation, const BuildFields& fields,
+bool Cache::CanStartOperation(Id owner, Hash city, Hash operation, const Data::TypedVariantMap& fields,
                               bool preview, ProductionDiagnostics* results) const {
     if (!bound(owner)) return false;
     auto* queue = find(city);
@@ -95,7 +95,7 @@ bool Cache::CanStartOperation(Id owner, Hash city, Hash operation, const BuildFi
     return manager.CanStart(*queue, request, preview, results);
 }
 
-void Cache::send(Hash city, Hash operation, const BuildFields& fields) const {
+void Cache::send(Hash city, Hash operation, const Data::TypedVariantMap& fields) const {
     BuildRequest request;
     if (!manager.MakeRequest(operation, definitions, map, fields, request)) return;
     GameCore::Messages::CityOperation message;
@@ -104,7 +104,7 @@ void Cache::send(Hash city, Hash operation, const BuildFields& fields) const {
 }
 
 // Linux XP2 RVA 0x271c5c0
-void Cache::RequestOperation(Id owner, Hash city, Hash operation, const BuildFields& fields) const {
+void Cache::RequestOperation(Id owner, Hash city, Hash operation, const Data::TypedVariantMap& fields) const {
     if (!bound(owner) || (!player.IsTurnActive() && !player.CanUnreadyTurn())) return;
     send(city, operation, fields);
 }
@@ -114,7 +114,7 @@ void Cache::RequestOperation(Id owner, Hash city, Hash operation, const BuildFie
 namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c7bf20
-bool CityOperations::CanStart(Simulation::CityOperations::Id owner, Simulation::CityOperations::Hash city, Simulation::CityOperations::Hash operation, const Simulation::BuildFields& fields,
+bool CityOperations::CanStart(Simulation::CityOperations::Id owner, Simulation::CityOperations::Hash city, Simulation::CityOperations::Hash operation, const Data::TypedVariantMap& fields,
                               bool preview, Simulation::ProductionDiagnostics* results) const {
     if (!cache.bound(owner)) return false;
     auto* queue = cache.find(city);
@@ -125,7 +125,7 @@ bool CityOperations::CanStart(Simulation::CityOperations::Id owner, Simulation::
 }
 
 // Linux XP2 RVA 0x2c7c010
-void CityOperations::Request(Simulation::CityOperations::Id owner, Simulation::CityOperations::Hash city, Simulation::CityOperations::Hash operation, const Simulation::BuildFields& fields) const {
+void CityOperations::Request(Simulation::CityOperations::Id owner, Simulation::CityOperations::Hash city, Simulation::CityOperations::Hash operation, const Data::TypedVariantMap& fields) const {
     if (cache.bound(owner) && cache.player.IsTurnActive()) cache.send(city, operation, fields);
 }
 
@@ -136,7 +136,7 @@ namespace Simulation {
 namespace CityOperations {
 
 // Linux XP2 RVA 0x2c7e2d0
-void RequestCityOperation(const Cache& cache, Id owner, Hash city, Hash operation, const BuildFields& fields) {
+void RequestCityOperation(const Cache& cache, Id owner, Hash city, Hash operation, const Data::TypedVariantMap& fields) {
     if (operation == CityBuildOperation::hash) cache.RequestOperation(owner, city, operation, fields);
 }
 

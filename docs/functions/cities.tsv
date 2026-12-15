@@ -83,7 +83,7 @@ rva	implementation	test	status	limits
 0x2821a30	Simulation::CityBuildOperation::StartBase	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	Calls category checks. Exposes insertion result for testing.
 0x2821b60	Simulation::CityBuildOperation::CanStartBase	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	Formation zero. Calls category checks.
 0x2821c80	Simulation::CityBuildOperation::GetOperationType	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	Live registry when bound. Standalone constructors assume ID zero.
-0x2821cb0	Simulation::CityBuildOperation::MakeRequest	tests/GameCore/City/BuildQueue.cpp CheckOperationFields, tests/GameCore/Game/History/Construction.cpp project_definitions	implemented	Integer fields and aliases. Coordinates resolve through the bound map. Single active target.
+0x2821cb0	Simulation::CityBuildOperation::MakeRequest	tests/GameCore/City/BuildQueue.cpp CheckOperationFields, tests/GameCore/Game/History/Construction.cpp project_definitions	implemented	Typed variant integer fields and aliases. Coordinates resolve through the bound map. Single active target.
 0x2822180	Simulation::CityBuildOperation::MakeBuilding	tests/GameCore/City/BuildQueue.cpp CheckBuildRequests, CheckRecordedGranary	implemented	Unplaced building. Standalone operation assumes ID zero.
 0x2822230	Simulation::CityBuildOperation::MakeBuilding	tests/GameCore/City/BuildQueue.cpp CheckBuildRequests	implemented	Explicit plot resolved by caller.
 0x2822300	Simulation::CityBuildOperation::MakeUnit	tests/GameCore/City/BuildQueue.cpp CheckBuildRequests	implemented	Formation zero.
@@ -118,7 +118,7 @@ rva	implementation	test	status	limits
 0x2823070	GameCore::City::Operations::Manager::MakeParameters	tests/GameCore/City/BuildQueue.cpp CheckOperationFields	implemented	Stock Build block. Replaces parameters and preserves subtype.
 0x28230f0	GameCore::City::Operations::Manager::MakeParameters	tests/GameCore/City/BuildQueue.cpp CheckOperationFields	implemented	Explicit type and nullable request.
 0x2823110	GameCore::City::Operations::Manager::Register	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	Append or replace a matching hash at the existing ID.
-0x2823200	GameCore::City::Operations::Manager::RegisterParameters	tests/GameCore/City/BuildQueue.cpp CheckOperationFields	implemented	Aliases local to this manager.
+0x2823200	GameCore::City::Operations::Manager::RegisterParameters	tests/GameCore/City/BuildQueue.cpp CheckOperationFields	implemented	Registers 34 pairs in XP2 call order in the shared Utilities registry.
 0x2823400	GameCore::City::Operations::Manager::Manager	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
 0x2824300	Simulation::CityBuildOperation::RegisterXP2	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	Factory transfers ownership to the registry.
 0x2824330	GameCore::City::Operations::XP2::Build::Create	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
@@ -401,5 +401,4 @@ rva	implementation	test	status	limits
 0x2bf5460	GameCore::Player::Treasury::GetUnitUpgradeDiscountPercent	tests/GameCore/Player/Treasury.cpp CheckLifecycle	implemented	-
 0x2bf5480	GameCore::Player::Treasury::GetLeviedUnitUpgradeDiscountPercent	tests/GameCore/Player/Treasury.cpp CheckLifecycle	implemented	-
 0x2d4c7f0	Simulation::ProductionDiagnostics::AddString	tests/GameCore/City/BuildQueue.cpp CheckDiagnosticStrings, CheckCanProduce, CheckProductionDiagnostics	implemented	Creates and appends message vectors, skipping wrong types. UTF-8 conversion supplied, keys and numeric arguments retained.
-0x2d57b70	GameCore::City::Operations::Manager::FindVariant	tests/GameCore/City/BuildQueue.cpp CheckOperationFields	implemented	Decoded integer map, local alias table in registration order.
 0x2dee1e0	Simulation::BuildingTerrain::EnumerateCityCoastalLowlands	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Reads the live terrain lowland list.

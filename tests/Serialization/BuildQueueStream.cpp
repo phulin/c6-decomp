@@ -1,3 +1,4 @@
+#include "GameCore/Utilities.hpp"
 #include "Serialization/BuildQueueStream.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -82,18 +83,26 @@ void variants() {
     std::stringstream stream("body");
     check(node.Read(stream) && node.Write(stream) && stream.tellg() == 0 && stream.tellp() == 0 &&
           stream.str() == "body" && node.plot == 19, "virtual stream methods leave stream and node alone");
-    check(node.ReadParameters({{0x8ec26d13, units[1]}, {0x5fae19ef, 0}, {0xb5361112, buildings[0]},
-                               {0xa803a54b, projects[0]}, {0x7ec3eadf, Hash(-1)}}, types) &&
+    check(node.ReadParameters({{0x8ec26d13, {3, units[1]}}, {0x5fae19ef, {3, 0}}, {0xb5361112, {3, buildings[0]}},
+                               {0xa803a54b, {3, projects[0]}}, {0x7ec3eadf, {3, Hash(-1)}}}, types) &&
           node.item == ProductionItem{Kind::district, 0} && node.GetUnitType() == 1 &&
           node.GetBuildingType() == 0 && node.GetProjectType() == 0 && node.formation == -1,
           "map resolves all slots and formation, retaining directive");
-    BuildFields fields{{0x053af4ae, 0}, {0xc65a8ea6, Hash(-4)}, {0x7ec3eadf, 2}, {0x97b20a17, 3}};
+    Data::TypedVariantMap fields{{0x053af4ae, {3, 0}}, {0xc65a8ea6, {3, Hash(-4)}}, {0x7ec3eadf, {3, 2}}, {0x97b20a17, {3, 3}}};
     check(node.Read(fields, types) && node.item == ProductionItem{Kind::unit, 1} && node.flags == -4 &&
           node.formation == 2 && node.GetDistrictType() == 0 && node.modifiers == 77 && node.plot == 19,
           "directive selects an existing field and leaves location and modifiers untouched");
+    GameCore::Utilities::RegisterAlias(0x7ec3eadf, 0xa155e5a5);
+    GameCore::Utilities::RegisterAlias(0xc65a8ea6, 0x353b9141);
+    Data::TypedVariantMap aliases;
+    aliases.SetVariant(0xa155e5a5, -1);
+    aliases.SetVariant(0x353b9141, 42);
+    aliases.SetVariant(0xc65a8ea6, -4);
+    check(node.Read(aliases, types) && node.formation == -1 && node.flags == -4,
+          "queue reads accept a formation alias and prefer direct flags");
     const auto original = fields;
     check(!node.Write(fields) && fields == original, "unsupported map writer");
-    check(node.Read({{0xa803a54b, 0xabcabc}, {0x8ec26d13, 9}}, types) &&
+    check(node.Read({{0xa803a54b, {3, 0xabcabc}}, {0x8ec26d13, {3, 9}}}, types) &&
           node.GetProjectType() == -1 && node.item == ProductionItem{Kind::unit, -1} && node.flags == -4,
           "missing keys preserved while invalid keys set NO_TYPE");
 }

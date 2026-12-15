@@ -239,11 +239,11 @@ struct Cache {
     std::function<void(Id)> update_blocking{};
     std::function<void(bool)> lock{};
 
-    [[nodiscard]] bool CanStartOperation(Id, Hash city, Hash operation, const BuildFields&,
+    [[nodiscard]] bool CanStartOperation(Id, Hash city, Hash operation, const Data::TypedVariantMap&,
                                          bool preview, ProductionDiagnostics* = nullptr) const;
-    void RequestOperation(Id, Hash city, Hash operation, const BuildFields&) const;
+    void RequestOperation(Id, Hash city, Hash operation, const Data::TypedVariantMap&) const;
     [[nodiscard]] bool bound(Id id) const;
-    void send(Hash city, Hash operation, const BuildFields&) const;
+    void send(Hash city, Hash operation, const Data::TypedVariantMap&) const;
 };
 
 }
@@ -253,9 +253,9 @@ namespace GameCore::Exports {
 
 struct CityOperations {
     const Simulation::CityOperations::Cache& cache;
-    [[nodiscard]] bool CanStart(Simulation::CityOperations::Id, Simulation::CityOperations::Hash city, Simulation::CityOperations::Hash operation, const Simulation::BuildFields&,
+    [[nodiscard]] bool CanStart(Simulation::CityOperations::Id, Simulation::CityOperations::Hash city, Simulation::CityOperations::Hash operation, const Data::TypedVariantMap&,
                                 bool preview, Simulation::ProductionDiagnostics* = nullptr) const;
-    void Request(Simulation::CityOperations::Id, Simulation::CityOperations::Hash city, Simulation::CityOperations::Hash operation, const Simulation::BuildFields&) const;
+    void Request(Simulation::CityOperations::Id, Simulation::CityOperations::Hash city, Simulation::CityOperations::Hash operation, const Data::TypedVariantMap&) const;
 
 public:
     // XP2 declaration 0x2c7be60
@@ -282,7 +282,7 @@ namespace Simulation {
 
 namespace CityOperations {
 
-void RequestCityOperation(const Cache&, Id, Hash city, Hash operation, const BuildFields&);
+void RequestCityOperation(const Cache&, Id, Hash city, Hash operation, const Data::TypedVariantMap&);
 
 } // namespace CityOperations
 } // namespace Simulation

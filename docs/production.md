@@ -359,8 +359,11 @@ replaces a matching handler in place, so the XP2 handler keeps ID zero.
 An unknown hash resolves to −1. The reverse lookup at `0x2822e90` tries
 an unsigned index before accepting the input itself as a registered hash.
 The local manager constructor runs initialization and both registrations.
-The manager owns its handlers by value and keeps the aliases local. Only
-the two stock Build handlers have gameplay dispatch.
+The manager owns its handlers. Only the two stock Build handlers have
+gameplay dispatch. At `0x2823200` the manager registers 34 parameter
+aliases with `GameCore::Utilities::RegisterAlias` at `0x2d57c60`.
+The shared map preserves registration order for each key and ignores
+duplicates when a manager initializes again.
 
 `MakeRequest` at `0x2823020` writes the resolved runtime ID even on failure.
 Build's map overload at `0x2821cb0` then reads the base flags, replaces the
@@ -371,15 +374,16 @@ subtype 7, swap selects 8 and move selects 9. Mode 8 still needs a target.
 The six direct constructors preserve the insertion fields. A fresh request
 appends with both indices set to −1.
 
-`BuildFields` accepts 32-bit integer values keyed by parameter hash.
-`FindVariant` at `0x2d57b70` prefers a direct field, then checks aliases in
+Build requests and queue reads use `Data::TypedVariantMap`.
+`GameCore::Utilities::FindVariant` at `0x2d57b70` prefers a direct field,
+including a zero value, then checks the aliases from `GetAliasArray` in
 registration order. Build chooses the first present target key in building,
 unit, district, project and generic order. An invalid explicit target fails
 immediately. Generic lookup tries buildings and units only. A failed unit
 lookup jumps to failure at `0x2821f9e`. Supply both coordinates for a plot.
 Missing or unresolvable coordinates produce plot −1 locally. When a
 coordinate pair is supplied the decoded block retains it alongside the
-plot index. Noninteger input conversion is external.
+plot index. Checks cover integer parameters.
 
 `CopyFromOperationNode` at `0x284ddd0` copies the subtype, all four type
 slots, formation, modifiers and location into the order. The decoded

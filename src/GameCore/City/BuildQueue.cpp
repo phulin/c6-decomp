@@ -4460,40 +4460,49 @@ namespace GameCore::City::Operations {
 
 // Linux XP2 RVA 0x2823200
 void Manager::RegisterParameters() {
-    // RegisterAlias deduplicates without changing search order. This table
-    // is local to the manager and includes the otherwise unused aliases.
-    aliases_ = {
-        {0xc65a8ea6, {0x353b9141}}, {0x97b20a17, {0xa5a7832f}},
-        {0xb5361112, {0x1e69f64f}}, {0x5fae19ef, {0x532632cb}},
-        {0x8ec26d13, {0x7293d51a}}, {0xa803a54b, {0x8a9f4b26}},
-        {0x7ec3eadf, {0xa155e5a5}}, {0x053af4ae, {0xf89ea4e0}},
-        {0x9d2d8804, {0x82cea4b3}}, {0xac2fdc09, {0x4d2ec9a8}},
-        {0x2ebeeed3, {0x7da325d4}}, {0xd6587e0d, {0x54a00937}},
-        {0xa03d9c9a, {0xf0f31c16}}, {0x7d835547, {0x4f96dc7f}},
-        {0x53777b05, {0xea9d0af0, 0x484dc9b4, 0x7323e97c}},
-        {0x4a6c4a44, {0xf3863bb1, 0x3f4af922, 0x0424d9ea}},
-        {0x24704b93, {0x9d9a3a66}}, {0x3d6b7ad2, {0x84810b27}},
-        {0xd6ee6f87, {0x112f164d, 0x2e1d11eb}}, {0x438a2440, {0x9c78a6ae, 0x71a007f4}},
-        {0x1a446f19, {0x662826db}}, {0xfb364325, {0xeb7f9638}},
-        {0x3fefdf17, {0x733ab34b, 0xe6a5c8b7}}, {0x7b21f796, {0xef69b40c, 0xbca42673}},
-        {0xf345df89, {0x043d83dd}}, {0xc39d90f3, {0x986e849a}}
-    };
-}
-
-// Linux XP2 RVA 0x2d57b70
-std::optional<std::uint32_t> Manager::FindVariant(const Simulation::BuildFields& fields, std::uint32_t key) const {
-    if (const auto it = fields.find(key); it != fields.end()) return it->second;
-    for (auto alias : GameCore::Utilities::GetAliasArray(aliases_, key)) {
-        if (const auto it = fields.find(alias); it != fields.end()) return it->second;
-    }
-    return std::nullopt;
+    using GameCore::Utilities::RegisterAlias;
+    RegisterAlias(0xc65a8ea6, 0x353b9141);
+    RegisterAlias(0x97b20a17, 0xa5a7832f);
+    RegisterAlias(0xb5361112, 0x1e69f64f);
+    RegisterAlias(0x5fae19ef, 0x532632cb);
+    RegisterAlias(0x8ec26d13, 0x7293d51a);
+    RegisterAlias(0xa803a54b, 0x8a9f4b26);
+    RegisterAlias(0x7ec3eadf, 0xa155e5a5);
+    RegisterAlias(0x053af4ae, 0xf89ea4e0);
+    RegisterAlias(0x9d2d8804, 0x82cea4b3);
+    RegisterAlias(0xac2fdc09, 0x4d2ec9a8);
+    RegisterAlias(0x2ebeeed3, 0x7da325d4);
+    RegisterAlias(0xd6587e0d, 0x54a00937);
+    RegisterAlias(0xa03d9c9a, 0xf0f31c16);
+    RegisterAlias(0x7d835547, 0x4f96dc7f);
+    RegisterAlias(0x53777b05, 0xea9d0af0);
+    RegisterAlias(0x53777b05, 0x484dc9b4);
+    RegisterAlias(0x53777b05, 0x7323e97c);
+    RegisterAlias(0x4a6c4a44, 0xf3863bb1);
+    RegisterAlias(0x4a6c4a44, 0x3f4af922);
+    RegisterAlias(0x4a6c4a44, 0x0424d9ea);
+    RegisterAlias(0x24704b93, 0x9d9a3a66);
+    RegisterAlias(0x3d6b7ad2, 0x84810b27);
+    RegisterAlias(0xd6ee6f87, 0x112f164d);
+    RegisterAlias(0xd6ee6f87, 0x2e1d11eb);
+    RegisterAlias(0x438a2440, 0x9c78a6ae);
+    RegisterAlias(0x438a2440, 0x71a007f4);
+    RegisterAlias(0x1a446f19, 0x662826db);
+    RegisterAlias(0xfb364325, 0xeb7f9638);
+    RegisterAlias(0x3fefdf17, 0x733ab34b);
+    RegisterAlias(0x3fefdf17, 0xe6a5c8b7);
+    RegisterAlias(0x7b21f796, 0xef69b40c);
+    RegisterAlias(0x7b21f796, 0xbca42673);
+    RegisterAlias(0xf345df89, 0x043d83dd);
+    RegisterAlias(0xc39d90f3, 0x986e849a);
 }
 
 // Linux XP2 RVA 0x2821650
-bool BaseHandler::MakeRequest(const Manager& manager, const Simulation::BuildFields& fields,
+bool BaseHandler::MakeRequest(const Data::TypedVariantMap& fields,
     Simulation::BuildRequest& request) const {
     request.operation = GetType();
-    if (const auto flags = manager.FindVariant(fields, 0xc65a8ea6)) request.flags = *flags;
+    if (const auto* flags = Utilities::FindVariant(fields, 0xc65a8ea6))
+        request.flags = static_cast<std::uint32_t>(flags->bits);
     return true;
 }
 
@@ -4515,13 +4524,13 @@ bool Manager::MakeParameters(std::int32_t type, Simulation::BuildRequest* reques
 
 // Linux XP2 RVA 0x2823020
 bool Manager::MakeRequest(std::uint32_t hash, const GameCore::City::BuildQueue& queue, const GameCore::Map::IInstance& map,
-    const Simulation::BuildFields& fields, Simulation::BuildRequest& request) const {
+    const Data::TypedVariantMap& fields, Simulation::BuildRequest& request) const {
     request.operation = GetHandlerIDFromHash(hash);
     if (request.operation == -1) return false;
     const auto* handler = GetHandler(request.operation);
     if (!handler) return false;
     if (handler->GetHash() == Simulation::CityBuildOperation::hash) return build.MakeRequest(queue, map, fields, request);
-    return handler->MakeRequest(*this, fields, request);
+    return handler->MakeRequest(fields, request);
 }
 
 } // namespace GameCore::City::Operations
@@ -4557,12 +4566,12 @@ std::int32_t FindProduction(const GameCore::City::BuildQueue& queue, ProductionK
     return -1;
 }
 
-bool DecodeMode(const GameCore::City::Operations::Manager& manager, const BuildFields& fields, BuildRequest& request) {
+bool DecodeMode(const Data::TypedVariantMap& fields, BuildRequest& request) {
     using Mode = BuildInsertMode;
-    const auto value = manager.FindVariant(fields, 0xac2fdc09);
+    const auto value = GameCore::Utilities::FindVariant(fields, 0xac2fdc09);
     if (!value) return true;
     std::uint32_t index_key = 0x2ebeeed3;
-    switch (*value) {
+    switch (static_cast<std::uint32_t>(value->AsInt())) {
     case 0x1609071a: request.mode = Mode::back; return true;
     case 0x39d9fbb1: request.mode = Mode::front; return true;
     case 0x97fea5c6: request.mode = Mode::replace_all; return true;
@@ -4576,13 +4585,13 @@ bool DecodeMode(const GameCore::City::Operations::Manager& manager, const BuildF
     case 0xad93938e: request.mode = Mode::replace_at; index_key = 0xa03d9c9a; break;
     default: return false;
     }
-    const auto index = manager.FindVariant(fields, index_key);
+    const auto index = GameCore::Utilities::FindVariant(fields, index_key);
     if (!index) return false;
-    request.index = static_cast<std::int32_t>(*index);
+    request.index = index->AsInt();
     if (request.mode == Mode::swap || request.mode == Mode::move) {
-        const auto source = manager.FindVariant(fields, 0xd6587e0d);
+        const auto source = GameCore::Utilities::FindVariant(fields, 0xd6587e0d);
         if (!source) return false;
-        request.source = static_cast<std::int32_t>(*source);
+        request.source = source->AsInt();
     }
     return true;
 }
@@ -4590,16 +4599,17 @@ bool DecodeMode(const GameCore::City::Operations::Manager& manager, const BuildF
 
 // Linux XP2 RVA 0x2821cb0
 bool CityBuildOperation::MakeRequest(const GameCore::City::BuildQueue& queue, const GameCore::Map::IInstance& map,
-    const BuildFields& fields, BuildRequest& request) const {
+    const Data::TypedVariantMap& fields, BuildRequest& request) const {
     if (!manager) return false;
     const auto* handler = manager->GetHandlerFromHash(hash);
     if (!handler) return false;
-    handler->MakeRequest(*manager, fields, request);
+    handler->MakeRequest(fields, request);
     if (!manager->MakeParameters(request)) return false;
     auto& node = *EditParameters(request);
-    const auto get = [&](auto key) { return manager->FindVariant(fields, key); };
-    node.SetModifiers(get(0x97b20a17).value_or(0));
-    if (!DecodeMode(*manager, fields, request)) return false;
+    const auto get = [&](auto key) { return GameCore::Utilities::FindVariant(fields, key); };
+    const auto* modifiers = get(0x97b20a17);
+    node.SetModifiers(modifiers ? modifiers->AsUnsigned() : 0);
+    if (!DecodeMode(fields, request)) return false;
     const auto mode = static_cast<std::int32_t>(request.mode);
     if (mode >= 5 && mode <= 7) {
         node.item.kind = static_cast<ProductionKind>(7);
@@ -4612,7 +4622,7 @@ bool CityBuildOperation::MakeRequest(const GameCore::City::BuildQueue& queue, co
             {0x5fae19ef, ProductionKind::district}, {0xa803a54b, ProductionKind::project},
             {0x053af4ae, any}
         };
-        std::optional<std::uint32_t> value;
+        const Data::TypedVariant* value = nullptr;
         for (auto [key, kind] : keys) {
             value = get(key);
             if (value) {
@@ -4623,22 +4633,22 @@ bool CityBuildOperation::MakeRequest(const GameCore::City::BuildQueue& queue, co
         if (!value) return false;
         if (node.item.kind == any) {
             // The generic path returns on a failed unit lookup (0x2821f9e).
-            node.item.index = FindProduction(queue, ProductionKind::building, *value);
+            node.item.index = FindProduction(queue, ProductionKind::building, value->AsUnsigned());
             if (node.item.index != -1) node.item.kind = ProductionKind::building;
             else {
-                node.item.index = FindProduction(queue, ProductionKind::unit, *value);
+                node.item.index = FindProduction(queue, ProductionKind::unit, value->AsUnsigned());
                 if (node.item.index != -1) node.item.kind = ProductionKind::unit;
             }
         } else {
-            node.item.index = FindProduction(queue, node.item.kind, *value);
+            node.item.index = FindProduction(queue, node.item.kind, value->AsUnsigned());
         }
         if (node.item.index == -1) return false;
-        node.formation = node.item.kind == ProductionKind::unit
-            ? static_cast<std::int32_t>(get(0x7ec3eadf).value_or(0)) : 0;
+        const auto* formation = node.item.kind == ProductionKind::unit ? get(0x7ec3eadf) : nullptr;
+        node.formation = formation ? formation->AsInt() : 0;
     }
     if (const auto x = get(0x53777b05)) {
         if (const auto y = get(0x4a6c4a44)) {
-            node.SetLocation({static_cast<std::int32_t>(*x), static_cast<std::int32_t>(*y)}, map);
+            node.SetLocation({x->AsInt(), y->AsInt()}, map);
         }
     }
     return true;

@@ -11,11 +11,11 @@ rva	implementation	test	status	limits
 0x2d21680	GameCore::Messages::CityOperation::Init	tests/GameCore/Messages/CityOperation.cpp messages	implemented	-
 0x2d21910	GameCore::Messages::CityOperation::GetUnreadiesTurn	tests/GameCore/Messages/CityOperation.cpp messages	implemented	-
 0x2d216b0	GameCore::Messages::CityOperation::Execute	tests/GameCore/Messages/CityOperation.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
-0x271c4b0	Simulation::CityOperations::Cache::CanStartOperation	tests/GameCore/Messages/CityOperation.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
-0x271c5c0	Simulation::CityOperations::Cache::RequestOperation	tests/GameCore/Messages/CityOperation.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
-0x2c7bf20	GameCore::Exports::CityOperations::CanStart	tests/GameCore/Messages/CityOperation.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
-0x2c7c010	GameCore::Exports::CityOperations::Request	tests/GameCore/Messages/CityOperation.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
-0x2c7e2d0	Simulation::CityOperations::RequestCityOperation	tests/GameCore/Messages/CityOperation.cpp dispatch	implemented	Bound owner, decoded fields and supplied event sinks.
+0x271c4b0	Simulation::CityOperations::Cache::CanStartOperation	tests/GameCore/Messages/CityOperation.cpp dispatch	implemented	Bound owner, typed variant map and supplied event sinks.
+0x271c5c0	Simulation::CityOperations::Cache::RequestOperation	tests/GameCore/Messages/CityOperation.cpp dispatch	implemented	Bound owner, typed variant map and supplied event sinks.
+0x2c7bf20	GameCore::Exports::CityOperations::CanStart	tests/GameCore/Messages/CityOperation.cpp dispatch	implemented	Bound owner, typed variant map and supplied event sinks.
+0x2c7c010	GameCore::Exports::CityOperations::Request	tests/GameCore/Messages/CityOperation.cpp dispatch	implemented	Bound owner, typed variant map and supplied event sinks.
+0x2c7e2d0	Simulation::CityOperations::RequestCityOperation	tests/GameCore/Messages/CityOperation.cpp dispatch	implemented	Bound owner, typed variant map and supplied event sinks.
 0x2015830	Simulation::CityOperations::Types<ProductionKind::building>::IndexToHash	tests/GameCore/Messages/CityOperation.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
 0x1ffb930	Simulation::CityOperations::Types<ProductionKind::building>::HashToIndex	tests/GameCore/Messages/CityOperation.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.
 0x200dea0	Simulation::CityOperations::Types<ProductionKind::building>::WriteIndexToHash	tests/GameCore/Messages/CityOperation.cpp streams	implemented	Loaded definition spans and live map. Synthetic byte fixtures.

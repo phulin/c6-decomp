@@ -159,7 +159,7 @@ void dispatch() {
     Cache cache{manager, map, queue};
     GameCore::Exports::CityOperations api{cache};
     constexpr Hash city = 65536, build = CityBuildOperation::hash;
-    const BuildFields edit{{0xac2fdc09, 0xa7792282}};
+    const Data::TypedVariantMap edit{{0xac2fdc09, {3, 0xa7792282}}};
     std::string calls;
     std::vector<GameCore::Messages::CityOperation> messages;
     cache.find = [&](Hash id) {

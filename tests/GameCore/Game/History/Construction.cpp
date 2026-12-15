@@ -166,9 +166,9 @@ void project_definitions() {
     f.queue.effects.projects = &work;
     GameCore::City::Operations::Manager operations{f.processor, 0};
     BuildRequest request;
-    check(operations.build.MakeRequest(f.queue, f.map, {{0xa803a54b, high}}, request) &&
+    check(operations.build.MakeRequest(f.queue, f.map, {{0xa803a54b, {3, high}}}, request) &&
           request.parameters->GetProjectType() == 0 &&
-          !operations.build.MakeRequest(f.queue, f.map, {{0xa803a54b, 1}}, request),
+          !operations.build.MakeRequest(f.queue, f.map, {{0xa803a54b, {3, 1}}}, request),
           "project order resolves a hash and rejects an empty slot");
     f.queue.entries = {{{ProductionKind::project, 1}}};
     f.queue.projects_q8 = {0, 512};
@@ -343,7 +343,7 @@ void project_queue_history() {
           !f.queue.CanAdvance(1) && f.list.empty(), "prior launch required");
     check(f.queue.GetProjectProductionCost(0) == 8 && rival_city.queue.GetProjectProductionCost(0) == 2 &&
           !f.game.players[1].GetDynamicProperties().contains(group), "read-only group cost follows owner");
-    check(build.MakeRequest(f.queue, f.map, {{0xa803a54b, satellite}}, request) && build.Start(f.queue, request) &&
+    check(build.MakeRequest(f.queue, f.map, {{0xa803a54b, {3, satellite}}}, request) && build.Start(f.queue, request) &&
           !f.queue.AddProgress({}, 2047) && f.queue.projects_q8[0] == 2047 && f.list.empty() &&
           !leader.projects.GetNumProjectsAdvanced(0) && order.empty(), "unfinished launch leaves history alone");
     check(f.queue.AddProgress({}, 1) && order == "PG" && f.list.size() == 1 &&

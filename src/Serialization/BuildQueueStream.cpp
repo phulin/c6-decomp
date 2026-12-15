@@ -1,6 +1,7 @@
 #include "Serialization/BuildQueueStream.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/District/Pillage.hpp"
+#include "GameCore/Utilities.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -85,11 +86,11 @@ bool BuildQueueNode::Read(std::istream&) { return true; }
 bool BuildQueueNode::Write(std::ostream&) const { return true; }
 
 // Linux XP2 RVA 0x28217f0
-bool BuildQueueNode::ReadParameters(const Simulation::BuildFields& fields, const Simulation::ProductionStream& types) {
+bool BuildQueueNode::ReadParameters(const Data::TypedVariantMap& fields, const Simulation::ProductionStream& types) {
     const auto load = [&]<Simulation::Kind kind>(Simulation::Hash field, const Simulation::CityOperations::Types<kind>& catalog) {
-        const auto it = fields.find(field);
-        if (it == fields.end()) return;
-        const auto value = it->second;
+        const auto* entry = Utilities::FindVariant(fields, field);
+        if (!entry) return;
+        const auto value = static_cast<Simulation::Hash>(entry->AsInt());
         auto& slot = kind == item.kind ? item.index : other_types[static_cast<unsigned>(kind)];
         slot = value < catalog.rows.size() || Simulation::IsHash(value) ? catalog.HashToIndex(value) : -1;
     };
@@ -97,20 +98,21 @@ bool BuildQueueNode::ReadParameters(const Simulation::BuildFields& fields, const
     load(0x5fae19ef, types.districts);
     load(0xb5361112, types.buildings);
     load(0xa803a54b, types.projects);
-    if (const auto it = fields.find(0x7ec3eadf); it != fields.end()) formation = static_cast<Simulation::Id>(it->second);
+    if (const auto* value = Utilities::FindVariant(fields, 0x7ec3eadf)) formation = value->AsInt();
     return true;
 }
 
 // Linux XP2 RVA 0x284d1a0
-bool BuildQueueNode::Read(const Simulation::BuildFields& fields, const Simulation::ProductionStream& types) {
+bool BuildQueueNode::Read(const Data::TypedVariantMap& fields, const Simulation::ProductionStream& types) {
     ReadParameters(fields, types);
-    if (const auto it = fields.find(0x053af4ae); it != fields.end()) Simulation::select(*this, Simulation::Kind(it->second));
-    if (const auto it = fields.find(0xc65a8ea6); it != fields.end()) flags = static_cast<Simulation::Id>(it->second);
+    if (const auto* value = Utilities::FindVariant(fields, 0x053af4ae))
+        Simulation::select(*this, static_cast<Simulation::Kind>(value->bits));
+    if (const auto* value = Utilities::FindVariant(fields, 0xc65a8ea6)) flags = value->AsInt();
     return true;
 }
 
 // Linux XP2 RVA 0x284d200
-bool BuildQueueNode::Write(Simulation::BuildFields&) const { return false; }
+bool BuildQueueNode::Write(Data::TypedVariantMap&) const { return false; }
 
 } // namespace GameCore::City
 
