@@ -674,10 +674,15 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
     m_treeNodesQuery->Reset();
     m_treeNodesQuery->Bind(1, treeName.c_str(), true);
     tree.Initialize(count, treeManager, true);
-    tree.m_ownerName = ownerName.c_str();
-    tree.m_name = parentTreeName.c_str();
-    if (parentTreeName.GetLength()) tree.m_name += ':';
-    tree.m_name += treeName.c_str();
+    tree.ChangeOwnerName(ownerName);
+    if (parentTreeName.IsEmpty()) tree.editName() = treeName;
+    else {
+        const auto name = std::string(parentTreeName.c_str()) + ':' + treeName.c_str();
+        tree.editName() = name.c_str();
+    }
+    auto& decisions = tree.editDecisions();
+    auto& definitions = tree.editDefinitions();
+    auto& actions = tree.editActions();
 
     // All prototypes share one tag table. Validate the complete tree before
     // publishing any tag, so a rejected row cannot free another tree's slot.
@@ -687,7 +692,7 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
     std::vector<unsigned> last(count);
     unsigned parentIndex = 0, index = 0;
     auto closeParent = [&] {
-        auto& state = tree.m_decisionStates[parentIndex];
+        auto& state = decisions[parentIndex];
         state.Jump = index;
         state.LastChild = last[parentIndex];
         parentIndex = state.Parent;
@@ -699,7 +704,7 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
             if (!parentIndex) throw UnsupportedTreeNode{};
             closeParent();
         }
-        auto& state = tree.m_decisionStates[index];
+        auto& state = decisions[index];
         state.Parent = parentIndex;
         last[parentIndex] = index;
         if (row.NodeJump > row.NodeId) {
@@ -707,8 +712,8 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
             ends[index] = row.NodeJump;
             parentIndex = index;
         }
-        tree.m_actionStates[index] = ACTION_STATE::BT_READY;
-        auto& def = tree.m_definitions[index];
+        actions[index] = ACTION_STATE::BT_READY;
+        auto& def = definitions[index];
         const auto slot = std::ranges::find(nodeIndices, static_cast<NODE_TYPE>(row.NodeType));
         if (slot == nodeIndices.end()) throw UnsupportedTreeNode{};
         def.NodeType = static_cast<NODE_TYPE>(slot - nodeIndices.begin());
@@ -776,7 +781,7 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
     while (parentIndex) closeParent();
     closeParent();
     for (auto& [node, data] : fields)
-        InitializeData(data, tree.m_definitions[node], treeManager.EditBlackboard(), dataTag);
+        InitializeData(data, definitions[node], treeManager.EditBlackboard(), dataTag);
 }
 
 // Linux XP2 RVA 0x26e0d00
@@ -836,7 +841,7 @@ void validateField(const Factory::FactoryNodeData& data, const NodeDefinition& d
 } // namespace
 
 // Linux XP2 RVA 0x26e0de0
-void Factory::CopyBehaviorTree(BehaviorTree& newTree, const std::string& treeName, const std::string& ownerName, Manager& newTreeManager) const {
+void Factory::CopyBehaviorTree(BehaviorTree& newTree, const String::Basic& treeName, const String::Basic& ownerName, Manager& newTreeManager) const {
     /* XP2 assembly
     0x26e0de0: push   rbp
     0x26e0de1: push   r15
@@ -1561,19 +1566,20 @@ void Factory::CopyBehaviorTree(BehaviorTree& newTree, const std::string& treeNam
     const auto index = (*row)->GetCollectionIndex();
     if (index >= definitions->size()) throw std::out_of_range("behavior tree prototype");
     const auto& prototype = m_protoypeBehaviorTrees[index];
-    newTree.Initialize(prototype.m_numNodes, newTreeManager, false);
-    newTree.m_ownerName = ownerName;
-    newTree.m_name = treeName;
-    newTree.m_decisionStates = prototype.m_decisionStates;
-    newTree.m_actionStates = prototype.m_actionStates;
+    newTree.Initialize(prototype.nodeCount(), newTreeManager, false);
+    newTree.ChangeOwnerName(ownerName);
+    newTree.editName() = treeName;
+    newTree.editDecisions() = prototype.decisions();
+    newTree.editActions() = prototype.actions();
     struct Mapping { unsigned original, local; };
-    std::array<std::vector<Mapping>, dataTypeCount> mappings;
-    newTree.m_definitions = prototype.m_definitions;
-    newTree.GetAutoArchive().variables[1].dirty = true;
+    std::array<::Types::Vector<Mapping, ::Types::LinearAlloc::Default<1, 0>>, dataTypeCount> mappings;
+    auto& nodes = newTree.editDefinitions();
+    const auto& sourceNodes = prototype.definitions();
+    nodes = sourceNodes;
     // XP2 scans all nine possible slots (0x26e17d9). NumSharedData is a
     // count, not an upper bound on DefnId for sparse outputs such as Decode Trigger.
-    for (unsigned node = 0; node < newTree.m_definitions.size(); ++node) {
-        const auto slots = prototype.m_definitions[node].sharedSlots();
+    for (unsigned node = 0; node < nodes.size(); ++node) {
+        const auto slots = sourceNodes[node].sharedSlots();
         for (unsigned i = 0; i < slots.size(); ++i) {
             const auto [kind, type, original] = slots[i];
             if (type < 0 || type >= dataTypeCount) continue;
@@ -1589,7 +1595,7 @@ void Factory::CopyBehaviorTree(BehaviorTree& newTree, const std::string& treeNam
                     if (original >= source->size()) throw std::out_of_range("behavior tree prototype slot");
                     local = list->emplace((*source)[original]);
                 }
-                newTree.m_definitions[node].Get<T>(i).Initialize(list, type, local);
+                nodes[node].Get<T>(i).Initialize(list, type, local);
                 if (found == table.end()) table.push_back({original, local});
             });
         }

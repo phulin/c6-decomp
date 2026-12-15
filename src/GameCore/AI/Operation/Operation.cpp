@@ -945,7 +945,7 @@ bool Operation::Initialize(GameCore::Player::Instance * player, unsigned id, con
     SetTargetAndRallyPoints(target, rally);
     if (!def.BehaviorTreeName.empty()) {
         auto& manager = m_player->GetBehaviorTreeManager();
-        if (auto* tree = manager.CreateOneUseBehaviorTree(def.BehaviorTreeName, "Operation")) {
+        if (auto* tree = manager.CreateOneUseBehaviorTree(def.BehaviorTreeName.c_str(), "Operation")) {
             tree->AddToAiControl(*m_player, def.Priority);
             tree->AssignOperation(this);
             m_syncArchive.variables[14].dirty = true;

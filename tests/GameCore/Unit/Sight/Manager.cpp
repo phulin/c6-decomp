@@ -473,8 +473,8 @@ void scout_discovery() {
     auto& prototype = factory.configure(rows)[0];
     prototype.Initialize(1, factory.prototypeManager(), true);
     using namespace GameCore::AI::BehaviorTree;
-    prototype.m_definitions[0] = {NODE_SHAPE::NS_LEAF, NODE_TYPE::NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
-    prototype.m_decisionStates[0].Jump = 1;
+    prototype.editDefinitions()[0] = {NODE_SHAPE::NS_LEAF, NODE_TYPE::NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
+    prototype.editDecisions()[0].Jump = 1;
     GameCore::AI::Control::Manager control;
     control.initialized = true;
     m.control = &control;
@@ -491,7 +491,7 @@ void scout_discovery() {
     m.names[0].scouting_request = "scout";
     m.spotted_signal = [&](Id, const auto&) {
         auto* tree = trees.FindById(tribe.scouting_tree);
-        check(tree && tree->m_isTemporary && tree->m_ownerName == "Barbarian Behavior" &&
+        check(tree && tree->temporary() && tree->ownerName() == "Barbarian Behavior" &&
               tree->GetRequestPriority() == GameCore::AI::Control::ControlPriority{3} &&
               control.Find(tree->GetControlId()) && unit.barbarian_target == 1,
               "registered name override before signal");

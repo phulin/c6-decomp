@@ -746,7 +746,7 @@ void CityBuild::CheckForThreat() {
     const auto id = record.GetComponentID();
     const auto* known = player.GetTargets().GetKnowledgeBase().GetKnownCity(
         GameCore::Player::CityID{GameCore::PlayerTypes{id.GetOwner()}, id.GetID()});
-    tree->ChangeOwnerName("Defense " + record.name);
+    tree->ChangeOwnerName(("Defense " + record.name).c_str());
     FixedPointT<8> value{};
     if (known) {
         const auto& definitions = record.yields.value().rules.defs;
@@ -1092,7 +1092,7 @@ void CityBuild::CheckForUnitOrBuilding() {
     trigger.Civic = GameCore::CivicTypes{choice.civic};
     trigger.Technology = GameCore::TechTypes{choice.technology};
     auto& treesManager = player.GetBehaviorTreeManager();
-    if (auto* tree = treesManager.CreateOneUseBehaviorTree(eventHandles()[1].c_str(), "City " + record.name)) {
+    if (auto* tree = treesManager.CreateOneUseBehaviorTree(eventHandles()[1], ("City " + record.name).c_str())) {
         tree->AddToAiControl(player, m_priority.m_value);
         eventTrees()[1] = tree->GetTreeId();
         tree->AssignTrigger(trigger);
@@ -1133,7 +1133,7 @@ void startPlotTree(CityBuild& build, unsigned slot, const Map::IInstance::Plot& 
     auto view = std::make_unique<Map::Plot::Instance>(game.map_instance->GetTerrainBuilder(), plot);
     trigger.Plot = view.get();
     auto& trees = player.GetBehaviorTreeManager();
-    if (auto* tree = trees.CreateOneUseBehaviorTree(build.eventHandles()[slot].c_str(), "City " + record.name)) {
+    if (auto* tree = trees.CreateOneUseBehaviorTree(build.eventHandles()[slot], ("City " + record.name).c_str())) {
         tree->AddToAiControl(player, Control::ControlPriority{build.priority()});
         build.eventTrees()[slot] = tree->GetTreeId();
         tree->triggerPlot = std::move(view);
@@ -2219,7 +2219,7 @@ void CityBuild::DoFoundCity() {
 
     if (!eventHandles().size() || eventHandles()[0].IsEmpty() || !owner.behavior_trees) return;
     auto& treesManager = owner.GetBehaviorTreeManager();
-    if (auto* tree = treesManager.CreateBehaviorTree(eventHandles()[0].c_str(), "City " + city().name, nullptr, nullptr)) {
+    if (auto* tree = treesManager.CreateBehaviorTree(eventHandles()[0], ("City " + city().name).c_str(), nullptr, nullptr)) {
         tree->AddToAiControl(owner, Control::ControlPriority{2});
         eventTrees()[0] = tree->GetTreeId();
         owner.GetAiControlManager().AssignCity(city().GetID(), tree->GetControlId());

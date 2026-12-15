@@ -234,7 +234,7 @@ void BoostManager::ManageBoosts(
         if (!support.BehaviorTreeName.empty()) {
             auto& trees = m_player->GetBehaviorTreeManager();
             const auto owner = goal < 0 ? String::Basic{"UNKNOWN"} : nameFcn(goal);
-            if (auto* tree = trees.CreateOneUseBehaviorTree(support.BehaviorTreeName, owner.c_str())) {
+            if (auto* tree = trees.CreateOneUseBehaviorTree(support.BehaviorTreeName.c_str(), owner)) {
                 tree->AddToAiControl(*m_player, Control::ControlPriority{2});
                 if (kind == 12) trigger.BestImprovement = true;
                 tree->AssignTrigger(trigger);

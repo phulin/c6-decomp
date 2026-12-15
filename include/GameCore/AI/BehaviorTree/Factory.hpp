@@ -31,8 +31,8 @@ private:
 public:
     void Uninitialize() override;
     virtual void Reset();
-    void CopyBehaviorTree(BehaviorTree& newTree, const std::string& treeName,
-                               const std::string& ownerName, Manager& newTreeManager) const;
+    void CopyBehaviorTree(BehaviorTree& newTree, const String::Basic& treeName,
+                               const String::Basic& ownerName, Manager& newTreeManager) const;
 private:
     // DWARF: void InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeData & data, GameCore::AI::BehaviorTree::NodeDefinition & definition, GameCore::AI::BehaviorTree::Blackboard & blackboard, const char * dataTag);
     void InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeData & data, GameCore::AI::BehaviorTree::NodeDefinition & definition, GameCore::AI::BehaviorTree::Blackboard & blackboard, const char * dataTag);

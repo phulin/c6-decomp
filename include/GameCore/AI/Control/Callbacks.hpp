@@ -1,6 +1,6 @@
 #pragma once
 
-#include <string>
+#include "String/Basic.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -9,9 +9,9 @@ namespace GameCore::AI::Control {
 class Callbacks {
 public:
     Callbacks();
-    virtual const std::string& GetName() const;
+    virtual const String::Basic& GetName() const;
 private:
-    inline static const std::string s_DefaultName{};
+    inline static const String::Basic s_DefaultName{};
 };
 
 } // namespace GameCore::AI::Control

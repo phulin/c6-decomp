@@ -546,7 +546,7 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
 
     auto db = std::move(rules.context.m_pGameplayDatabase);
     factory.Initialize();
-    check(!trees.CreateBehaviorTree(def.BehaviorTreeName, "no database", nullptr, nullptr));
+    check(!trees.CreateBehaviorTree(def.BehaviorTreeName.c_str(), "no database", nullptr, nullptr));
     rules.context.m_pGameplayDatabase = std::move(db);
     factory.Initialize();
     {
@@ -555,30 +555,30 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
         check(!GameCore::AI::GlobalAi::IsInstanced(&separate.components) &&
               !GameCore::AI::GlobalAi::IsInstanced(&activeGame.components));
         BT::Factory::Edit().Initialize();
-        check(!trees.CreateBehaviorTree(def.BehaviorTreeName, "other", nullptr, nullptr));
+        check(!trees.CreateBehaviorTree(def.BehaviorTreeName.c_str(), "other", nullptr, nullptr));
         bool rejected = false;
         try { factory.Initialize(); } catch (const std::logic_error&) { rejected = true; }
         check(rejected);
     }
     auto& tree = start();
-    check(tree.m_numNodes == 16 && tree.GetTreeName() == def.BehaviorTreeName);
-    const auto& states = tree.m_decisionStates;
+    check(tree.nodeCount() == 16 && tree.GetTreeName() == def.BehaviorTreeName.c_str());
+    const auto& states = tree.decisions();
     check(states[0].Jump == 16 && states[0].FirstChild == 1 && states[0].LastChild == 9 && states[0].StartAt == 1);
     check(states[2].Parent == 0 && states[2].Jump == 6 && states[2].LastChild == 5);
     check(states[3].Parent == 2 && states[3].Jump == 5 && states[3].LastChild == 4);
     check(states[4].Parent == 3 && states[5].Parent == 2 && states[6].Parent == 0);
     check(states[6].Jump == 9 && states[6].LastChild == 8 && states[8].Parent == 6);
     check(states[9].Jump == 16 && states[9].LastChild == 15 && states[15].Parent == 9);
-    check(tree.m_definitions[4].NodeType == BT::NODE_TYPE::NT_CITY_THREATENED);
-    const auto& attack = tree.m_definitions[5].Data.get<BT::OperationAttackUnitsData>();
-    const auto& move = tree.m_definitions[8].Data.get<BT::OperationMoveData>();
-    const auto& pillage = tree.m_definitions[14].Data.get<BT::OperationPillageData>();
+    check(tree.definitions()[4].NodeType == BT::NODE_TYPE::NT_CITY_THREATENED);
+    const auto& attack = tree.editDefinitions()[5].Data.get<BT::OperationAttackUnitsData>();
+    const auto& move = tree.editDefinitions()[8].Data.get<BT::OperationMoveData>();
+    const auto& pillage = tree.editDefinitions()[14].Data.get<BT::OperationPillageData>();
     check(attack.NearbyUnits.Get() && *attack.NearbyUnits.Get() && attack.LineOfMarch.Get() && !*attack.LineOfMarch.Get());
-    check(tree.m_definitions[8].NumSharedData == 2 && !move.MovePosition.Get() && move.NearestUnit.Get() && move.InterUnitDistance.Get() &&
+    check(tree.definitions()[8].NumSharedData == 2 && !move.MovePosition.Get() && move.NearestUnit.Get() && move.InterUnitDistance.Get() &&
           *move.NearestUnit.Get() == 2 && *move.InterUnitDistance.Get() == 2);
     check(pillage.PillageDistricts.Get() && !*pillage.PillageDistricts.Get() &&
           pillage.PillageImprovements.Get() && *pillage.PillageImprovements.Get());
-    auto& node = tree.m_definitions[1];
+    auto& node = tree.editDefinitions()[1];
     check(node.NodeShape == BT::NODE_SHAPE::NS_DECISION && node.NodeType == BT::NODE_TYPE::NT_RECRUIT_UNITS &&
           node.NumSharedData == 0);
     BT::BehaviorTree detached;
@@ -586,7 +586,7 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     auto& d = node.Data.get<BT::RecruitUnitsData>();
     auto& team = op.m_teams[0];
     check(op.GetNeededUnit() == UnitTypes{0} && !d.UnitContract.Get());
-    auto step = [&] { return tree.UpdateNode(1, player, node, tree.m_decisionStates[1]); };
+    auto step = [&] { return tree.UpdateNode(1, player, node, tree.editDecisions()[1]); };
     const auto id = tree.GetControlId();
     control.units = {&first};
     first.controller = id;
@@ -600,12 +600,12 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     // The second warrior meets the minimum. The third reaches the target strength.
     control.units = {&first, &second, &third};
     // Follow successful recruitment into the stock priority and Not nodes.
-    tree.m_actionStates[1] = step();
-    check(tree.m_actionStates[1] == BT_SUCCESS && tree.Next(1) == 2 && tree.GetActionState() == BT_SUCCESS);
+    tree.editActions()[1] = step();
+    check(tree.actions()[1] == BT_SUCCESS && tree.Next(1) == 2 && tree.GetActionState() == BT_SUCCESS);
     for (unsigned i : {2u, 3u, 4u})
-        tree.m_actionStates[i] = tree.UpdateNode(i, player, tree.m_definitions[i], tree.m_decisionStates[i]);
-    check(op.IsFinished() && tree.m_actionStates[4] == BT_SUCCESS && tree.Next(4) == 5 &&
-          tree.m_actionStates[3] == BT_FAILURE);
+        tree.editActions()[i] = tree.UpdateNode(i, player, tree.editDefinitions()[i], tree.editDecisions()[i]);
+    check(op.IsFinished() && tree.actions()[4] == BT_SUCCESS && tree.Next(4) == 5 &&
+          tree.actions()[3] == BT_FAILURE);
     // Stepping the prefix manually skips Update's action pass. Execute the
     // successful recruit node before checking that it cleared the request.
     check(d.UnitToMake == UnitTypes{0});
@@ -632,14 +632,14 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     )");
     factory.Initialize();
     BT::BehaviorTree independent;
-    factory.CopyBehaviorTree(independent, def.BehaviorTreeName, "independent", trees);
-    check(independent.m_numNodes == 16 && independent.m_definitions[1].NumSharedData == 8);
-    auto& source = independent.m_definitions[1].Data.get<BT::RecruitUnitsData>();
+    factory.CopyBehaviorTree(independent, def.BehaviorTreeName.c_str(), "independent", trees);
+    check(independent.nodeCount() == 16 && independent.definitions()[1].NumSharedData == 8);
+    auto& source = independent.editDefinitions()[1].Data.get<BT::RecruitUnitsData>();
     auto& military = player.GetMilitaryAI();
     check(military.GetLevyCosts().empty() && military.GetLevyValues().empty() &&
           &military.GetLevyCosts() != &military.GetLevyValues());
     auto& retry = start();
-    auto& request = retry.m_definitions[1].Data;
+    auto& request = retry.editDefinitions()[1].Data;
     auto& fields = request.get<BT::RecruitUnitsData>();
     check(fields.UnitContract.Get() != source.UnitContract.Get() && *fields.AllowedRange.Get() == 1);
     player.GetGrandStrategicAI().unitPriorityBoosts() = {2, 0, 0};
@@ -660,7 +660,7 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     check(contract.As<Control::UnitRequestContract>()->GetUnit() == UnitTypes{0});
     contract->MarkContractAccepted();
     retry.Reset(def.Priority, false);
-    check(retry.Update(def.Priority) && retry.GetActionState() == BT_RUNNING && retry.m_managedContracts.size() == 1);
+    check(retry.Update(def.Priority) && retry.GetActionState() == BT_RUNNING && retry.contracts().size() == 1);
     check(unsigned(*fields.UnitContract.Get()) == contract->GetId());
     auto update = [&] { return BT::RecruitUnitsNode::Update(request, BT_READY, false, player, retry); };
     fields.UnitToMake = UnitTypes{2};
@@ -679,7 +679,7 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     auto* flags = trees.EditBlackboard().GetList<bool>(BOOL_DATA);
     flags->at(fields.AllowCreation.Index()) = false;
     contract->CompleteContract();
-    check(update() == BT_RUNNING && retry.m_managedContracts.empty());
+    check(update() == BT_RUNNING && retry.contracts().empty());
     check(update() == BT_FAILURE && !fields.RecruitedToReady);
     flags->at(fields.OperationInProgress.Index()) = true;
     check(update() == BT_SUCCESS && fields.RecruitedToReady && !op.IsReady());
@@ -691,11 +691,11 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     // A mismatched data type must not expose a partially populated prototype.
     rules.execute("UPDATE NodeDataDefinitions SET DataType='bool' WHERE NodeType='Recruit Units' AND DefnId=2");
     factory.Initialize();
-    check(!trees.CreateBehaviorTree(def.BehaviorTreeName, "unsupported", nullptr, nullptr));
+    check(!trees.CreateBehaviorTree(def.BehaviorTreeName.c_str(), "unsupported", nullptr, nullptr));
     rules.execute("UPDATE NodeDataDefinitions SET DataType='int' WHERE NodeType='Recruit Units' AND DefnId=2");
     factory.Initialize();
     factory.Initialize(nullptr);
-    check(!trees.CreateBehaviorTree(def.BehaviorTreeName, "no parent", nullptr, nullptr));
+    check(!trees.CreateBehaviorTree(def.BehaviorTreeName.c_str(), "no parent", nullptr, nullptr));
     player.behavior_trees = nullptr;
     player.ai_control = nullptr;
 }
@@ -941,7 +941,7 @@ void FormationMatching(Simulation::Test::ConstructionFixture& world, GameCore::P
     manager.Initialize(&player);
     BT::BehaviorTree tree;
     tree.Initialize(1, manager, false);
-    auto& node = tree.m_definitions.front();
+    auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_MAKE_FORMATION, {BT::MakeFormationData{}}};
     auto& data = node.Data.get<BT::MakeFormationData>();
     auto update = [&] { return BT::MakeFormationNode::Update(node.Data, player, tree); };
@@ -951,7 +951,7 @@ void FormationMatching(Simulation::Test::ConstructionFixture& world, GameCore::P
     data.CombatUnitTag.Initialize(tags, int(STRING_DATA), tags->emplace("UNITAI_COMBAT"));
     data.SupportUnitTag.Initialize(tags, int(STRING_DATA), tags->emplace("UNITAI_RANGED"));
     data.NavalUnitTag.Initialize(tags, int(STRING_DATA), tags->emplace("UNITAI_SIEGE"));
-    check(tree.UpdateNode(0, player, node, tree.m_decisionStates[0]) == BT_RUNNING);
+    check(tree.UpdateNode(0, player, node, tree.editDecisions()[0]) == BT_RUNNING);
     check(next.m_formationPairs.empty() && team.m_formationPairs.size() == 2);
     check(team.DoesUnitNeedFormation(53, partner, point) && partner == 52 && point == support.GetLocation());
     check(team.DoesUnitNeedFormation(54, partner, point) && partner == 52 && point == civilian.GetLocation());
@@ -1610,7 +1610,7 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
     tree.Initialize(1, manager, false);
     tree.MakeTemporary();
     world.gameplay.Initialize(321);
-    auto& def = tree.m_definitions.front();
+    auto& def = tree.editDefinitions().front();
     def = {NS_DECISION, NT_OPERATION_IS_READY, {}};
     auto ready = [&] { return BT::OperationIsReadyNode::Update(def.Data, BT_DEFERRED, true, player, tree); };
     check(ready() == BT_ERROR);
@@ -1622,10 +1622,10 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
     op.m_teams[0].m_isReady = true;
     check(ready() == BT_FAILURE);
     op.m_forceReady = true;
-    check(tree.Update(tree.m_requestPriority) && tree.GetActionState() == BT_SUCCESS && tree.m_actionsTaken);
+    check(tree.Update(tree.GetRequestPriority()) && tree.GetActionState() == BT_SUCCESS && tree.actionsTaken());
     BT::OperationIsReadyNode::Execute(def.Data, tree, manager, player);
     check(op.m_forceReady && !op.m_teams[1].m_isReady);
-    tree.Reset(tree.m_requestPriority, true);
+    tree.Reset(tree.GetRequestPriority(), true);
 
     def = {NS_LEAF, NT_OPERATION_CHANGE_TARGET, {BT::OperationChangeTargetData{}}};
     auto& state = def.Data.get<BT::OperationChangeTargetData>();
@@ -1647,7 +1647,7 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
     bind(state.FailOnInvalid, BOOL_DATA, true);
     check(!op.MeetsMinimumRequirements() && update() == BT_FAILURE && !state.SwapTarget);
     bind(state.AlwaysSwap, BOOL_DATA, true);
-    check(tree.Update(tree.m_requestPriority) && tree.GetActionState() == BT_SUCCESS && state.SwapTarget);
+    check(tree.Update(tree.GetRequestPriority()) && tree.GetActionState() == BT_SUCCESS && state.SwapTarget);
     check(op.GetTargetPoint() == Simulation::PlotCoord{6, 3});
     op.m_backupTarget.Location = {8, 5};
     BT::OperationChangeTarget::Execute(def.Data, tree, manager, player);

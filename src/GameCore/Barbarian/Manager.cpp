@@ -851,7 +851,7 @@ bool Instance::StartRetaliationBehaviorTree(PlayerTypes target) {
     if (!operation) return false;
     operation->SetTargetAndRallyPoints(destination, location);
     if (auto* tree = owner->GetBehaviorTreeManager().FindById(operation->GetTreeManagerId())) {
-        tree->ChangeOwnerName("Free City " + std::to_string(index));
+        tree->ChangeOwnerName(("Free City " + std::to_string(index)).c_str());
         retaliation_tree = tree->GetTreeId();
         retaliation_target = int(target);
     }
@@ -1176,7 +1176,7 @@ void Instance::OnCitySpotted(Manager& m, const Simulation::NpcUnit& unit, const 
         if (plot != m.campPlots.end()) trigger.Plot = &*plot;
         trigger.UnitList.push_back(unit.record->GetID());
         auto& manager = player->GetBehaviorTreeManager();
-        if (auto* tree = manager.CreateOneUseBehaviorTree(request, "Barbarian Behavior")) {
+        if (auto* tree = manager.CreateOneUseBehaviorTree(request.c_str(), "Barbarian Behavior")) {
             tree->AssignTrigger(trigger);
             tree->AddToAiControl(*player, GameCore::AI::Control::ControlPriority{3});
             scouting_tree = tree->GetTreeId();
@@ -1260,7 +1260,7 @@ bool Manager::StartOperationWithCityTarget(Simulation::Int index, const char* op
         trigger.Handicap = GameCore::HandicapTypes{
             actor->game->GetConfiguration(city.GetOwner()).IsHuman() ? enemy->difficulty : 3};
         tree->AssignTrigger(trigger);
-        tree->ChangeOwnerName("Tribe " + std::to_string(index));
+        tree->ChangeOwnerName(("Tribe " + std::to_string(index)).c_str());
     }
     return true;
 }

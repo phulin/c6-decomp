@@ -2,6 +2,18 @@
 
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
+
+namespace Simulation {
+
+ArchiveSync* BehaviorTreeArchiveSync() {
+    const auto* game = GameCore::Context::Globals::GetGame();
+    return game && game->components ? game->components->GetParent().sync : nullptr;
+}
+
+} // namespace Simulation
 
 namespace GameCore::AI::BehaviorTree {
 

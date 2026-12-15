@@ -286,7 +286,7 @@ struct ImprovementTimingTest {
         check(!trees.FindById(0x10000), "wrong priority and reactivation skip boost selection");
         signals.turn_activate.Emit(3, true);
         auto* tree = trees.FindById(0x10000);
-        check(tree && tree->m_isTemporary && tree->m_ownerName == "Seek Tech Boost TECH_FAST" &&
+        check(tree && tree->temporary() && tree->ownerName() == "Seek Tech Boost TECH_FAST" &&
               tree->GetRequestPriority() == Control::ControlPriority{2} &&
               player.GetAiControlManager().Find(tree->GetControlId()),
               "ranked unboosted tech creates one controller for the shared uniqueness tag");
@@ -339,7 +339,7 @@ struct ImprovementTimingTest {
         desired.push_back(CivicTypes{0});
         civic.ManageBoosts(desired, "Civic");
         tree = trees.FindById(0x30000);
-        check(tree && tree->m_ownerName == "Civic CIVIC_TEST" && tree->GetTrigger().ExpectedBonusValue == 9 &&
+        check(tree && tree->ownerName() == "Civic CIVIC_TEST" && tree->GetTrigger().ExpectedBonusValue == 9 &&
               civic.m_managedBoosts.size() == 1 && !gameplay.calls,
               "civic score truncates before the final shift and consumes no random draw");
         trees.DestroyTree(tree->GetTreeId(), UINT32_MAX);
@@ -4873,18 +4873,18 @@ void districtPlotContracts(Fixture& f, GameCore::AI::BehaviorTree::Manager& mana
     setCityEvent(ai, 2, "Build City District");
     ai.CheckForDistrict(f.gameplay);
     auto* tree = manager.FindById(ai.eventTrees()[2]);
-    check(tree && tree->m_numNodes == 7, "SQL district prefix");
-    auto& purchaseNode = tree->m_definitions[5];
+    check(tree && tree->nodeCount() == 7, "SQL district prefix");
+    auto& purchaseNode = tree->editDefinitions()[5];
     auto& purchase = purchaseNode.Data.get<bt::PurchasePlotData>();
-    auto& guard = tree->m_definitions[4].Data.get<bt::ContractData>();
-    auto& decode = tree->m_definitions[1].Data.get<bt::DecodeTriggerData>();
+    auto& guard = tree->editDefinitions()[4].Data.get<bt::ContractData>();
+    auto& decode = tree->editDefinitions()[1].Data.get<bt::DecodeTriggerData>();
     purchaseNode.Data.SyncNodeData(purchaseNode.NodeType, tree->EditBlackboard());
     const auto update = [&] { return bt::PurchasePlotNode::Update(purchaseNode.Data, player, *tree); };
     const auto execute = [&] { bt::PurchasePlotNode::Execute(purchaseNode.Data, *tree, manager, player); };
     check(purchase.Position.Get() == decode.OutputLocation.Get() && purchase.Contract.Get() == guard.Contract.Get() &&
           guard.TurnsUntilRun.Get() && *guard.TurnsUntilRun.Get() == 10, "purchase shares the site and decorator output");
     constexpr GameCore::AI::Control::ControlPriority normal{2};
-    check(tree->Update(normal) && tree->m_actionStates[5] == BT_RUNNING && purchase.MakeContract &&
+    check(tree->Update(normal) && tree->actions()[5] == BT_RUNNING && purchase.MakeContract &&
           purchase.PlotContract && *purchase.Contract.Get() == int(purchase.PlotContract) &&
           purchase.ContractOwner == GameCore::PlayerTypes{0}, "unowned plot submits a purchase request");
     auto handle = tree->GetContract(purchase.PlotContract);
@@ -4892,16 +4892,16 @@ void districtPlotContracts(Fixture& f, GameCore::AI::BehaviorTree::Manager& mana
           handle->GetPriority() == 2 && handle->GetProgress() == Progress::submitted,
           "tree manages the unaccepted plot request");
     execute();
-    check(tree->m_managedContracts.size() == 1 && update() == BT_RUNNING && !purchase.MakeContract,
+    check(tree->contracts().size() == 1 && update() == BT_RUNNING && !purchase.MakeContract,
           "live purchase contract suppresses a duplicate");
     auto* tail = manager.CreateOneUseBehaviorTree("District Helpers", "City");
-    check(tail && tail->m_numNodes == 5, "SQL builder helper nodes");
-    auto& abilityNode = tail->m_definitions[1];
+    check(tail && tail->nodeCount() == 5, "SQL builder helper nodes");
+    auto& abilityNode = tail->editDefinitions()[1];
     auto& ability = abilityNode.Data.get<bt::HasPlayerAbilityData>();
-    auto& decision = tail->m_decisionStates[1];
-    auto& build = tail->m_definitions[2].Data.get<bt::BuildFromCityData>();
-    auto& cancel = tail->m_definitions[3];
-    auto& protect = tail->m_definitions[4].Data.get<bt::ProtectUnitData>();
+    auto& decision = tail->editDecisions()[1];
+    auto& build = tail->editDefinitions()[2].Data.get<bt::BuildFromCityData>();
+    auto& cancel = tail->editDefinitions()[3];
+    auto& protect = tail->editDefinitions()[4].Data.get<bt::ProtectUnitData>();
     abilityNode.Data.SyncNodeData(abilityNode.NodeType, tail->EditBlackboard());
     cancel.Data.SyncNodeData(cancel.NodeType, tail->EditBlackboard());
     auto& contract = cancel.Data.get<bt::CancelContractData>().ContractId;
@@ -4930,7 +4930,7 @@ void districtPlotContracts(Fixture& f, GameCore::AI::BehaviorTree::Manager& mana
           "ready child leaves parent unchanged, running propagates");
     f.game.commands = nullptr;
     *contract.Get() = int(purchase.PlotContract);
-    check(tail->UpdateNode(3, player, cancel, tail->m_decisionStates[3]) == BT_SUCCESS,
+    check(tail->UpdateNode(3, player, cancel, tail->editDecisions()[3]) == BT_SUCCESS,
           "bound ID permits cancellation");
     bt::CancelContractNode::Execute(cancel.Data, *tail, manager, player);
     check(handle->GetProgress() == Progress::submitted, "other tree cannot cancel this request");
@@ -5050,22 +5050,22 @@ void plotReservations() {
     ai.CheckForImprovement();
     ai.CheckForImprovement();
     auto* tree = manager.FindById(ai.eventTrees()[3]);
-    check(tree && tree->m_numNodes == 5 && tree->m_isTemporary && tree->GetTrigger().City == &f.record &&
+    check(tree && tree->nodeCount() == 5 && tree->temporary() && tree->GetTrigger().City == &f.record &&
           tree->GetTrigger().Plot && &tree->GetTrigger().Plot->plot == site &&
           tree->GetTrigger().Improvement == GameCore::ImprovementTypes{0} && f.control.controllers.size() == 1,
           "city posts a single improvement tree with the selected site");
     constexpr GameCore::AI::Control::ControlPriority normal{2};
     const auto controller = tree->GetControlId();
-    auto& node = tree->m_definitions[4];
+    auto& node = tree->editDefinitions()[4];
     auto& state = node.Data.get<bt::ReservePlotData>();
-    auto& decode = tree->m_definitions[1].Data.get<bt::DecodeTriggerData>();
+    auto& decode = tree->editDefinitions()[1].Data.get<bt::DecodeTriggerData>();
     node.Data.SyncNodeData(node.NodeType, tree->EditBlackboard());
     check(node.NodeType == bt::NODE_TYPE::NT_RESERVE_PLOT && node.NumSharedData == 3 &&
           state.PlotToCheck.Get() == decode.OutputLocation.Get() &&
           state.ReservationValue.Get() == decode.OutputPresentValue.Get() && !state.ReservationTag.Get(),
           "copied node shares trigger fields");
     const auto& hold = ai.reservations().at(1);
-    check(tree->Update(normal) && tree->m_actionStates[4] == BT_SUCCESS &&
+    check(tree->Update(normal) && tree->actions()[4] == BT_SUCCESS &&
           state.CityId == first && state.ReservedLoc == 1 && hold.Controller == controller &&
           hold.Value == FixedPoint{13} && !hold.Tag && ai.IsReserved(point) &&
           ai.GetReservedPlot(controller, 0) == point, "decoded integer bid reserves the live evaluator");
@@ -5221,10 +5221,10 @@ void cityTreeActions(bool district) {
         ai.CheckForImprovement();
     }
     auto* tree = manager.FindById(ai.eventTrees()[district ? 2 : 3]);
-    check(tree && tree->m_numNodes == (district ? 35u : 29u), "complete stock minor tree");
-    auto node = [&](unsigned index) -> bt::NodeData& { return tree->m_definitions[index].Data; };
+    check(tree && tree->nodeCount() == (district ? 35u : 29u), "complete stock minor tree");
+    auto node = [&](unsigned index) -> bt::NodeData& { return tree->editDefinitions()[index].Data; };
     for (unsigned index : {district ? 8u : 6u, district ? 11u : 8u, district ? 20u : 18u, district ? 34u : 28u})
-        node(index).SyncNodeData(tree->m_definitions[index].NodeType, tree->EditBlackboard());
+        node(index).SyncNodeData(tree->editDefinitions()[index].NodeType, tree->EditBlackboard());
     auto& inspect = node(district ? 11 : 8).get<bt::CheckPlotData>();
     auto& goals = node(district ? 8 : 6).get<bt::AddGoalTechData>();
     auto& guard = node(district ? 7 : 5).get<bt::ContractData>();
@@ -5286,15 +5286,15 @@ void cityTreeActions(bool district) {
     NpcUnit view{tree->GetControlId(), -1, 3, -1, site->location, &unit};
     unit.SetAiController(view.controller);
     f.control.units.push_back(&view);
-    check(tree->Update(normal) && tree->m_actionStates[district ? 8 : 6] == BT_SUCCESS &&
-          tree->m_actionStates[district ? 11 : 8] == BT_SUCCESS &&
+    check(tree->Update(normal) && tree->actions()[district ? 8 : 6] == BT_SUCCESS &&
+          tree->actions()[district ? 11 : 8] == BT_SUCCESS &&
           ai.GetReservedPlot(tree->GetControlId(), 0) == site->location &&
           inspect.BuilderList.Get()->size() == 1 && inspect.BuilderList.Get()->front().Item == GameCore::UnitTypes{0},
           "reservation, known prerequisites and trainable builder");
     if (district) {
         auto& request = node(24).get<bt::BuildFromCityData>();
         auto handle = tree->GetContract(request.UnitContract);
-        check(tree->GetActionState() == BT_RUNNING && tree->m_actionStates[25] == BT_SUCCESS &&
+        check(tree->GetActionState() == BT_RUNNING && tree->actions()[25] == BT_SUCCESS &&
               handle && handle->GetProgress() == Progress::accepted && handle->GetPriority() == 4 &&
               handle.As<control::UnitRequestContract>()->GetDistrict() == GameCore::DistrictTypes{1},
               "district tree submits an accepted request at stock priority");
@@ -5347,7 +5347,7 @@ void cityTreeActions(bool district) {
               "finished research handles released before reevaluation");
     } else {
         auto& build = node(28).get<bt::BuildImprovementData>();
-        check(tree->GetActionState() == BT_SUCCESS && tree->m_actionStates[27] == BT_SUCCESS &&
+        check(tree->GetActionState() == BT_SUCCESS && tree->actions()[27] == BT_SUCCESS &&
               build.ChosenBuilder == id && !build.Repairing && build.ChosenImprovement == GameCore::ImprovementTypes{0} &&
               unit.GetAiController() == none && view.controller == none && tile.improvement == 0 &&
               unit.build_charges == 2 && !moving.CanMove(), "stock tree constructs the farm and releases the builder");
@@ -6274,10 +6274,10 @@ void decodeTrigger() {
     player.game = &f.game;
     bt::Blackboard board;
     bt::BehaviorTree tree;
-    tree.m_actionStates = {BT_READY};
-    tree.m_decisionStates.resize(1);
-    tree.m_definitions.resize(1);
-    auto& node = tree.m_definitions.front();
+    tree.editActions().resize(1);
+    tree.editDecisions().resize(1);
+    tree.editDefinitions().assign(1, {});
+    auto& node = tree.editDefinitions().front();
     node = {bt::NODE_SHAPE::NS_DECISION, bt::NODE_TYPE::NT_DECODE_TRIGGER, {bt::DecodeTriggerData{}}};
     auto& data = node.Data.get<bt::DecodeTriggerData>();
     auto bind = [&]<class T>(bt::SharedData<T>& slot, bt::DataTypes type, bt::StoredValue<T> initial = {}) {
@@ -6312,7 +6312,7 @@ void decodeTrigger() {
     trigger.Unit2 = GameCore::UnitTypes{1};
     trigger.ExpectedBonusValue = 8;
     tree.AssignTrigger(trigger);
-    check(tree.UpdateNode(0, player, node, tree.m_decisionStates[0]) == BT_SUCCESS &&
+    check(tree.UpdateNode(0, player, node, tree.editDecisions()[0]) == BT_SUCCESS &&
           *data.OutputPresentValue.Get() == 8 && *data.OutputCity.Get() == first &&
           data.OutputUnits.Get()->size() == 2 && data.OutputUnits.Get()->at(0).Item == trigger.Unit1 &&
           data.OutputUnits.Get()->at(1).Item == trigger.Unit2 && data.OutputUnits.Get()->front().NumTurns == -1 &&
@@ -6680,7 +6680,7 @@ void buildRequests(bool naval) {
     manager.Initialize(&player);
     bt::BehaviorTree::InitializeUpdateFunctions();
     auto& tree = manager.install(65538, "City request", 1, normal);
-    auto& def = tree.m_definitions[0];
+    auto& def = tree.editDefinitions()[0];
     def.NodeShape = bt::NODE_SHAPE::NS_LEAF;
     def.NodeType = bt::NODE_TYPE::NT_BUILD_FROM_CITY;
     auto& d = def.Data.value.emplace<bt::BuildFromCityData>();
@@ -6717,7 +6717,7 @@ void buildRequests(bool naval) {
     military.AllowUnitConstruction(false);
     execute();
     check(d.UnitContract == 2 && *d.ContractId.Get() == -1 && !f.control.CheckContract(2) &&
-          city.contracts().empty() && tree.m_managedContracts.empty(), "rejected request released");
+          city.contracts().empty() && tree.contracts().empty(), "rejected request released");
     check(bt::BuildFromCityNode::Update(def.Data, player, tree) == BT_FAILURE, "failed shared request");
     d.UnitContract = 0;
     military.AllowUnitConstruction(true);
@@ -6988,9 +6988,9 @@ void reconsiderConstruction() {
     loaded->ReconsiderWonderConstruction(&other, wonder);
     GameCore::City::Instance foreign{WorkerCityID{1, first}, f.roster.grants.religion};
     loaded->ReconsiderWonderConstruction(&foreign, wonder);
-    check(!fields[8].dirty && !tree.m_markForDestroy, "ordinary, own and foreign starts skip the contract archive");
+    check(!fields[8].dirty && !tree.markedForDestroy(), "ordinary, own and foreign starts skip the contract archive");
     wonders.Dispatch(&f.record, wonder);
-    check(fields[8].dirty && !fields[25].dirty && !tree.m_markForDestroy,
+    check(fields[8].dirty && !fields[25].dirty && !tree.markedForDestroy(),
           "eligible start edits even an empty list but skips the tree without slots");
 
     auto& factory = definitions.catalog.global_ai.GetControlFactory();
@@ -7022,16 +7022,16 @@ void reconsiderConstruction() {
     while (slots.size() > 1) slots.erase(slots.end() - 1);
     events[4] = id + 0x10000;
     wonders.Dispatch(&f.record, wonder);
-    check(!tree.m_markForDestroy, "stale tree generation ignored");
+    check(!tree.markedForDestroy(), "stale tree generation ignored");
     events[4] = id;
     trigger.Building = GameCore::BuildingTypes{1};
     tree.AssignTrigger(trigger);
     wonders.Dispatch(&f.record, wonder);
-    check(!tree.m_markForDestroy, "different wonder trigger survives");
+    check(!tree.markedForDestroy(), "different wonder trigger survives");
     trigger.Building = wonder;
     tree.AssignTrigger(trigger);
     wonders.Dispatch(&f.record, wonder);
-    check(tree.m_markForDestroy && trees.FindById(id) == &tree && events[4] == id && !fields[25].dirty &&
+    check(tree.markedForDestroy() && trees.FindById(id) == &tree && events[4] == id && !fields[25].dirty &&
           slots.size() == 1 && !slots.front(), "one released slot still marks the matching tree for deferred removal");
     check(!tree.CheckForDestroy(control::ControlPriority{1}) && tree.CheckForDestroy(normal) &&
           !trees.FindById(id) && events[4] == id, "priority sweep destroys the tree but leaves the city event ID");
@@ -7114,7 +7114,7 @@ void structureRequests(bool district, bool conflict = false) {
     manager.Initialize(&player);
     bt::BehaviorTree::InitializeUpdateFunctions();
     auto& tree = manager.install(65538, "Construction", 1, normal);
-    auto& def = tree.m_definitions[0];
+    auto& def = tree.editDefinitions()[0];
     def.NodeShape = bt::NODE_SHAPE::NS_LEAF;
     def.NodeType = bt::NODE_TYPE::NT_BUILD_FROM_CITY;
     auto& d = def.Data.value.emplace<bt::BuildFromCityData>();
@@ -7307,7 +7307,7 @@ void requestPrototype(bool shutdown) {
     auto& definitions = bt::Factory::Edit();
     auto& source = definitions.configure(rows)[0];
     source.Initialize(1, definitions.prototypeManager(), true);
-    auto& def = source.m_definitions[0];
+    auto& def = source.editDefinitions()[0];
     def.NodeShape = bt::NODE_SHAPE::NS_LEAF;
     def.NodeType = bt::NODE_TYPE::NT_BUILD_FROM_CITY;
     auto& d = def.Data.value.emplace<bt::BuildFromCityData>();
@@ -7326,7 +7326,7 @@ void requestPrototype(bool shutdown) {
     auto* tree = manager.FindById(city.eventTrees()[1]);
     check(tree && tree->Update(normal) && tree->GetActionState() == BT_RUNNING,
           "configured city event executes copied request");
-    auto& copied = tree->m_definitions[0].Data.get<bt::BuildFromCityData>();
+    auto& copied = tree->editDefinitions()[0].Data.get<bt::BuildFromCityData>();
     check(copied.DesiredUnits.Get() != d.DesiredUnits.Get() && !d.UnitContract &&
           copied.UnitContract == 1 && tree->GetAutoArchive().variables.at(18).dirty,
           "copied blackboard and managed handle archive");
@@ -10425,7 +10425,7 @@ void trees() {
     a.CheckForUnitOrBuilding();
     a.CheckForUnitOrBuilding();
     auto* firstTree = manager.FindById(a.eventTrees()[1]);
-    check(firstTree && firstTree->m_isTemporary && firstTree->m_ownerName == "City Geneva" &&
+    check(firstTree && firstTree->temporary() && firstTree->ownerName() == "City Geneva" &&
           firstTree->GetRequestPriority() == GameCore::AI::Control::ControlPriority{2} &&
           firstTree->GetTrigger().City == &f.record && firstTree->GetTrigger().Building == GameCore::BuildingTypes{0} &&
           firstTree->GetTrigger().Technology == GameCore::TechTypes{3} &&
@@ -10460,7 +10460,7 @@ void trees() {
     a.CheckForDistrict(f.gameplay);
     a.CheckForDistrict(f.gameplay);
     const auto* district = manager.FindById(a.eventTrees()[2]);
-    check(district && district->m_isTemporary && district->GetTrigger().City == &f.record &&
+    check(district && district->temporary() && district->GetTrigger().City == &f.record &&
           district->GetRequestPriority() == GameCore::AI::Control::ControlPriority{2} &&
           district->GetTrigger().District == GameCore::DistrictTypes{1} && district->GetTrigger().Plot &&
           &district->GetTrigger().Plot->plot == f.map.GetPlot(14, 8) &&
@@ -11540,7 +11540,7 @@ void threats() {
     auto* tree = trees.FindById(a.eventTrees()[5]);
     auto* operation = military.GetOperation(0x10000);
     check(tree && operation && tree->GetOperation() == operation && operation->GetTargetPoint() == center &&
-          operation->m_rallyPoint == center && tree->m_ownerName == "Defense Geneva" &&
+          operation->m_rallyPoint == center && tree->ownerName() == "Defense Geneva" &&
           !tree->GetPresentValue().GetRaw() && tree->GetRecruitPriority() == GameCore::AI::Control::ControlPriority{3},
           "unknown city uses zero value and sets defense target, rally and recruit priority");
     a.CheckForThreat();
@@ -11946,8 +11946,8 @@ void assaultThreat(Fixture& f) {
     manager.Initialize(&attacker);
     bt::BehaviorTree tree;
     factory.CopyBehaviorTree(tree, "Free Cities Assault", "raid", manager);
-    check(tree.m_numNodes == 16, "SQL assault prototype copied");
-    auto& node = tree.m_definitions[4];
+    check(tree.nodeCount() == 16, "SQL assault prototype copied");
+    auto& node = tree.editDefinitions()[4];
     check(node.NodeType == bt::NODE_TYPE::NT_CITY_THREATENED && node.NodeShape == bt::NODE_SHAPE::NS_DECISION &&
           !node.NumSharedData && std::holds_alternative<std::monostate>(node.Data.value), "stateless threat decision");
     node.Data.SyncNodeData(node.NodeType, tree.EditBlackboard());
@@ -11968,22 +11968,22 @@ void assaultThreat(Fixture& f) {
     tile.city_id = first;
 
     auto branch = [&] {
-        tree.Reset(tree.m_requestPriority, true);
+        tree.Reset(tree.GetRequestPriority(), true);
         unsigned i = 2;
         do {
-            tree.m_actionStates[i] = tree.UpdateNode(i, attacker, tree.m_definitions[i], tree.m_decisionStates[i]);
+            tree.editActions()[i] = tree.UpdateNode(i, attacker, tree.editDefinitions()[i], tree.editDecisions()[i]);
             i = tree.Next(i);
         } while (i < 5);
         return i;
     };
-    check(branch() == 5 && tree.m_actionStates[4] == BT_SUCCESS && tree.m_actionStates[3] == BT_FAILURE,
+    check(branch() == 5 && tree.actions()[4] == BT_SUCCESS && tree.actions()[3] == BT_FAILURE,
           "stored threat survives stale observations and selects attack units");
     f.manager.DoTurnActivate(2, true, f.gameplay);
-    check(!f.ai().IsUnderThreat() && branch() == 6 && tree.m_actionStates[4] == BT_FAILURE &&
-          tree.m_actionStates[3] == BT_SUCCESS && tree.m_actionStates[5] == BT_READY,
+    check(!f.ai().IsUnderThreat() && branch() == 6 && tree.actions()[4] == BT_FAILURE &&
+          tree.actions()[3] == BT_SUCCESS && tree.actions()[5] == BT_READY,
           "new target-city analysis clears the threat and skips attack units");
     tree.Uninitialize();
-    check(tree.m_definitions.empty() && !attacker.GetSignals().request_units.GetSubscriptionCount(),
+    check(tree.definitions().empty() && !attacker.GetSignals().request_units.GetSubscriptionCount(),
           "copied assault tree releases its data and subscription");
     f.game.GetSignals().build = nullptr;
 }
@@ -12382,7 +12382,7 @@ struct StrategicLifetimeTest {
         auto& factory = bt::Factory::Edit();
         auto& prototype = factory.configure(rows)[0];
         prototype.Initialize(1, factory.prototypeManager(), true);
-        prototype.m_definitions[0] = {bt::NODE_SHAPE::NS_LEAF, bt::NODE_TYPE::NT_NOTIFY_OWNER, {bt::NotifyOwnerData{}}};
+        prototype.editDefinitions()[0] = {bt::NODE_SHAPE::NS_LEAF, bt::NODE_TYPE::NT_NOTIFY_OWNER, {bt::NotifyOwnerData{}}};
         bt::BehaviorTree::InitializeUpdateFunctions();
         bt::Manager trees;
         auto& player = f.game.players[0];
@@ -12446,7 +12446,7 @@ struct StrategicLifetimeTest {
         player.external_targets = nullptr;
         const auto id = build.eventTrees()[0];
         auto* tree = trees.FindById(id);
-        check(tree && !tree->m_isTemporary && tree->GetTreeName() == "base" && tree->m_ownerName == "City Geneva" &&
+        check(tree && !tree->temporary() && tree->GetTreeName() == "base" && tree->ownerName() == "City Geneva" &&
               tree->GetRequestPriority() == Control::ControlPriority{2} && f.control.Find(tree->GetControlId()) &&
               f.record.GetAiController() == tree->GetControlId() && center.strategy.GetPrimaryRegions() == IdList{region->GetID()},
               "SQL founding event creates a persistent controller for the new city");
@@ -12538,7 +12538,7 @@ struct StrategicLifetimeTest {
         auto& factory = bt::Factory::Edit();
         auto& prototype = factory.configure(prototypes)[0];
         prototype.Initialize(1, factory.prototypeManager(), true);
-        prototype.m_definitions[0] = {bt::NODE_SHAPE::NS_LEAF, bt::NODE_TYPE::NT_NOTIFY_OWNER, {bt::NotifyOwnerData{}}};
+        prototype.editDefinitions()[0] = {bt::NODE_SHAPE::NS_LEAF, bt::NODE_TYPE::NT_NOTIFY_OWNER, {bt::NotifyOwnerData{}}};
         bt::BehaviorTree::InitializeUpdateFunctions();
         bt::Manager trees;
         player.behavior_trees = &trees;

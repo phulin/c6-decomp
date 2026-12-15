@@ -480,16 +480,16 @@ void upgrade_tree(UpgradeTree& f) {
     using enum bt::NODE_SHAPE;
     using enum bt::NODE_TYPE;
     auto& tree = f.trees.install(8, "Upgrade Units", 2, f.priority);
-    auto& search = tree.m_definitions[0];
+    auto& search = tree.editDefinitions()[0];
     search = {NS_DECISION, NT_FINDUNIT, {bt::FindUnitsData{}}};
-    auto& action = tree.m_definitions[1];
+    auto& action = tree.editDefinitions()[1];
     action = {NS_LEAF, NT_UPGRADE_UNITS, {bt::UpgradeUnitsData{}}};
     auto* flags = tree.EditBlackboard().GetList<bool>(bt::DataTypes::BOOL_DATA);
     search.Data.get<bt::FindUnitsData>().UpgradeableUnits.Initialize(flags, int(bt::DataTypes::BOOL_DATA), flags->emplace(true));
     check(bt::UpgradeUnitsNode::Update(action.Data, f.owner, tree) == BT_FAILURE, "no controlled unit");
-    check(tree.UpdateNode(0, f.owner, search, tree.m_decisionStates[0]) == BT_SUCCESS &&
+    check(tree.UpdateNode(0, f.owner, search, tree.editDecisions()[0]) == BT_SUCCESS &&
           f.old().controller == tree.GetControlId(), "recruited visible upgrade");
-    check(tree.UpdateNode(1, f.owner, action, tree.m_decisionStates[1]) == BT_SUCCESS, "upgrade leaf registered");
+    check(tree.UpdateNode(1, f.owner, action, tree.editDecisions()[1]) == BT_SUCCESS, "upgrade leaf registered");
 
     auto& budget = f.owner.GetEconomicAI();
     check(&budget == &f.budget, "shared purchase and upgrade savings");
@@ -517,7 +517,7 @@ void upgrade_tree(UpgradeTree& f) {
     moves = saved;
     budget.balance() = 110;
     budget.setSavings({70, 40, 0, 0});
-    tree.m_actionStates[1] = BT_SUCCESS;
+    tree.editActions()[1] = BT_SUCCESS;
     tree.DoGameCoreActions(f.priority);
     auto* next = f.player.FindByID(new_id);
     check(next && next->type == sword && next->processed_turn && f.old().operations.IsDelayedDeath() &&
@@ -536,10 +536,10 @@ void upgrade_tree(UpgradeTree& f) {
     check(f.lifetime.DoDelayedDeath(f.old()) && !f.view.record && !f.control.findUnit(old_id) &&
           f.control.units.size() == 1 && f.control.units.front() == replacement, "retire source at final destruction");
     f.grants.types[sword].upgrades = {34};
-    check(tree.UpdateNode(0, f.owner, search, tree.m_decisionStates[0]) == BT_FAILURE,
+    check(tree.UpdateNode(0, f.owner, search, tree.editDecisions()[0]) == BT_FAILURE,
           "processed replacement cannot be recruited immediately");
     f.roster.manager.SetProcessedTurn(new_id, false);
-    check(tree.UpdateNode(0, f.owner, search, tree.m_decisionStates[0]) == BT_SUCCESS &&
+    check(tree.UpdateNode(0, f.owner, search, tree.editDecisions()[0]) == BT_SUCCESS &&
           next->controller == tree.GetControlId() && replacement->controller == next->controller,
           "subsequent search recruits replacement through the live control roster");
     f.experience.erase(new_id);
@@ -652,7 +652,7 @@ void upgrade_failed_view(UpgradeTree& f) {
 
 void upgrade_dismissals(UpgradeTree& f) {
     auto& tree = f.trees.install(9, "Upgrade Units", 1, f.priority);
-    auto& leaf = tree.m_definitions[0];
+    auto& leaf = tree.editDefinitions()[0];
     leaf = {bt::NODE_SHAPE::NS_LEAF, bt::NODE_TYPE::NT_UPGRADE_UNITS, {bt::UpgradeUnitsData{}}};
     auto execute = [&] { bt::UpgradeUnitsNode::Execute(leaf.Data, tree, f.trees, f.owner); };
     f.view.controller = f.old().controller = tree.GetControlId();
@@ -688,7 +688,7 @@ void upgrade_dismissals(UpgradeTree& f) {
 
 void upgrade_surplus(UpgradeTree& f) {
     auto& tree = f.trees.install(10, "Upgrade Units", 1, f.priority);
-    auto& leaf = tree.m_definitions[0];
+    auto& leaf = tree.editDefinitions()[0];
     leaf = {bt::NODE_SHAPE::NS_LEAF, bt::NODE_TYPE::NT_UPGRADE_UNITS, {bt::UpgradeUnitsData{}}};
     f.view.controller = f.old().controller = tree.GetControlId();
     auto execute = [&] { bt::UpgradeUnitsNode::Execute(leaf.Data, tree, f.trees, f.owner); };

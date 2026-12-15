@@ -15,7 +15,7 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
-#include "RecycledIDContainer.hpp"
+#include "GameCore/AI/BehaviorTree/Functions.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -25,23 +25,17 @@ int Manager::adjustTurns(int turns) const { return grants->AdjustForGameSpeed(tu
 
 using TreeSlots = RecycledIDContainer<BehaviorTree>;
 
-void Manager::recycle(unsigned slot) {
-    if (m_behaviorTrees.erase(slot)) freeSlots.push_front(slot);
-}
-
 // Install an already resolved tree in its native slot.
 BehaviorTree& Manager::install(unsigned id, std::string name, unsigned count, Control::ControlPriority priority) {
     if (id == UINT32_MAX) throw std::invalid_argument("invalid tree ID");
     const auto slot = TreeSlots::Slot(id);
-    while (capacity <= slot) TreeSlots::AddBlock(capacity, freeSlots);
-    auto [it, inserted] = m_behaviorTrees.try_emplace(slot);
-    if (!inserted) throw std::logic_error("occupied tree slot");
-    std::erase(freeSlots, slot);
+    if (m_behaviorTrees.Find(id)) throw std::logic_error("occupied tree slot");
+    auto& tree = *m_behaviorTrees.AddAt(id);
+    auto& generation = m_behaviorTrees.Generation();
     generation = std::max(generation, id - slot);
-    auto& tree = it->second;
     tree.Initialize(count, *this, false);
     tree.InitializeTreeId(id);
-    tree.m_name = std::move(name);
+    tree.editName() = name.c_str();
     tree.AddToAiControl(*m_player, priority);
     return tree;
 }
@@ -51,7 +45,8 @@ void Manager::sweep(Control::ControlPriority priority) {
     do {
         removed = false;
         for (auto it = m_behaviorTrees.begin(); it != m_behaviorTrees.end();) {
-            auto& tree = (it++)->second;
+            auto& tree = *it;
+            ++it;
             removed |= tree.CheckForDestroy(priority);
         }
     } while (removed);
@@ -69,13 +64,12 @@ GameCore::Player::Instance * Manager::GetOwner() {
 
 // Linux XP2 RVA 0x26b82a0
 Blackboard & Manager::EditBlackboard() {
-    m_syncArchive.variables[0].dirty = true;
-    return m_blackboard;
+    return m_blackboard.edit();
 }
 
 // Linux XP2 RVA 0x26b8430
 const Blackboard & Manager::GetBlackboard() const {
-    return m_blackboard;
+    return m_blackboard.m_value;
 }
 
 // XP2 pending 0x26e4060
@@ -146,9 +140,8 @@ void Manager::Read(Serialization::IStream & stream) {
 }
 
 // Linux XP2 RVA 0x26e4150
-Manager::Manager() {
-    m_syncArchive.Register("m_blackboard", &m_blackboard);
-}
+Manager::Manager()
+    : m_syncArchive(*this, "AI::BehaviorTree::Manager", Simulation::BehaviorTreeArchiveSync()) {}
 
 // Linux XP2 RVA 0x26e4390
 Manager::~Manager() {
@@ -225,45 +218,9 @@ void Manager::InitializeArchive() {
     m_syncArchive.getHeader().SetPriority(3);
 }
 
-// XP2 pending 0x26e4910
+// Linux XP2 RVA 0x26e4910
 void Manager::InitializePostLoad() {
-    /* XP2 assembly
-    0x26e4910: push   r14
-    0x26e4912: push   rbx
-    0x26e4913: sub    rsp,0x18
-    0x26e4917: mov    rbx,rdi
-    0x26e491a: add    rbx,0x358
-    0x26e4921: mov    rdi,rbx
-    0x26e4924: call   1e9c1d0 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::begin()@plt>
-    0x26e4929: mov    QWORD PTR [rsp+0x10],rax
-    0x26e492e: mov    rdi,rbx
-    0x26e4931: call   1ee2fe0 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::end()@plt>
-    0x26e4936: mov    QWORD PTR [rsp+0x8],rax
-    0x26e493b: lea    rdi,[rsp+0x10]
-    0x26e4940: lea    rsi,[rsp+0x8]
-    0x26e4945: call   1eac940 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::iterator const&)@plt>
-    0x26e494a: test   al,al
-    0x26e494c: je     26e4987
-    0x26e494e: lea    rbx,[rsp+0x10]
-    0x26e4953: lea    r14,[rsp+0x8]
-    0x26e4958: nop    DWORD PTR [rax+rax*1+0x0]
-    0x26e4960: mov    rdi,rbx
-    0x26e4963: call   1e0d830 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::iterator::operator*()@plt>
-    0x26e4968: mov    rdi,rax
-    0x26e496b: call   1f0ede0 <GameCore::AI::BehaviorTree::BehaviorTree::InitializePostLoad()@plt>
-    0x26e4970: mov    rdi,rbx
-    0x26e4973: call   1ec4840 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::iterator::operator++()@plt>
-    0x26e4978: mov    rdi,rbx
-    0x26e497b: mov    rsi,r14
-    0x26e497e: call   1eac940 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::iterator const&)@plt>
-    0x26e4983: test   al,al
-    0x26e4985: jne    26e4960
-    0x26e4987: add    rsp,0x18
-    0x26e498b: pop    rbx
-    0x26e498c: pop    r14
-    0x26e498e: ret
-    */
-    xp2::unimplemented(0x26e4910);
+    for (auto& tree : m_behaviorTrees) tree.InitializePostLoad();
 }
 
 // Linux XP2 RVA 0x26e4990
@@ -275,9 +232,7 @@ void Manager::Uninitialize() {
 // Linux XP2 RVA 0x26e49b0
 void Manager::Reset() {
     EditBlackboard().Clear();
-    m_behaviorTrees.clear();
-    TreeSlots::ClearFreeSlots(freeSlots, capacity);
-    generation = 0;
+    m_behaviorTrees.Clear();
     m_treeCountQuery.reset();
     m_treeNodesQuery.reset();
     m_treeNodeDataQuery.reset();
@@ -289,104 +244,28 @@ void Manager::Reset() {
 }
 
 // Linux XP2 RVA 0x26e4ae0
-BehaviorTree* Manager::CreateBehaviorTree(const std::string& treeName, const std::string& ownerName, BehaviorTree* parentTree, const char* parentTag) {
-    /* XP2 assembly
-    0x26e4ae0: push   rbp
-    0x26e4ae1: push   r15
-    0x26e4ae3: push   r14
-    0x26e4ae5: push   r13
-    0x26e4ae7: push   r12
-    0x26e4ae9: push   rbx
-    0x26e4aea: sub    rsp,0x18
-    0x26e4aee: mov    r12,rdx
-    0x26e4af1: mov    rbp,rsi
-    0x26e4af4: mov    rbx,rdi
-    0x26e4af7: test   rcx,rcx
-    0x26e4afa: je     26e4b03
-    0x26e4afc: xor    eax,eax
-    0x26e4afe: jmp    26e4bc0
-    0x26e4b03: mov    QWORD PTR [rsp+0x8],0x0
-    0x26e4b0c: mov    rdi,QWORD PTR [rbx+0x338]
-    0x26e4b13: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x26e4b18: test   al,al
-    0x26e4b1a: jne    26e4bbb
-    0x26e4b20: lea    r15,[rbx+0x358]
-    0x26e4b27: lea    rsi,[rsp+0x8]
-    0x26e4b2c: mov    rdi,r15
-    0x26e4b2f: call   1eaaf90 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::Add(GameCore::AI::BehaviorTree::BehaviorTree**)@plt>
-    0x26e4b34: mov    r14d,eax
-    0x26e4b37: cmp    QWORD PTR [rsp+0x8],0x0
-    0x26e4b3d: je     26e4bbb
-    0x26e4b3f: lea    r13,[rsp+0x10]
-    0x26e4b44: mov    rdi,r13
-    0x26e4b47: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x26e4b4c: lea    rsi,[rip+0x84fa49]        # 2f3459c <typeinfo name for GameCore::Emergency::Manager::CheckNewReligiousGoal(GameCore::Definition::EmergencyAlliance const* const&, unsigned int)::$_48+0x2dc>
-    0x26e4b53: xor    eax,eax
-    0x26e4b55: mov    rdi,r13
-    0x26e4b58: mov    edx,r14d
-    0x26e4b5b: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x26e4b60: call   1f87b70 <GameCore::AI::BehaviorTree::Factory::Get()@plt>
-    0x26e4b65: mov    rsi,QWORD PTR [rsp+0x8]
-    0x26e4b6a: mov    rdi,rax
-    0x26e4b6d: mov    rdx,rbp
-    0x26e4b70: mov    rcx,r12
-    0x26e4b73: mov    r8,rbx
-    0x26e4b76: call   1f472f0 <GameCore::AI::BehaviorTree::Factory::CopyBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree&, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&, GameCore::AI::BehaviorTree::Manager&) const@plt>
-    0x26e4b7b: mov    rdi,QWORD PTR [rsp+0x8]
-    0x26e4b80: call   1e46a00 <GameCore::AI::BehaviorTree::BehaviorTree::IsInitialized() const@plt>
-    0x26e4b85: test   al,al
-    0x26e4b87: je     26e4b9d
-    0x26e4b89: mov    rdi,QWORD PTR [rsp+0x8]
-    0x26e4b8e: test   rdi,rdi
-    0x26e4b91: je     26e4bb1
-    0x26e4b93: mov    esi,r14d
-    0x26e4b96: call   1f69160 <GameCore::AI::BehaviorTree::BehaviorTree::InitializeTreeId(unsigned int)@plt>
-    0x26e4b9b: jmp    26e4bb1
-    0x26e4b9d: mov    rdi,r15
-    0x26e4ba0: mov    esi,r14d
-    0x26e4ba3: call   1f4e2f0 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::Remove(unsigned int)@plt>
-    0x26e4ba8: mov    QWORD PTR [rsp+0x8],0x0
-    0x26e4bb1: lea    rdi,[rsp+0x10]
-    0x26e4bb6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x26e4bbb: mov    rax,QWORD PTR [rsp+0x8]
-    0x26e4bc0: add    rsp,0x18
-    0x26e4bc4: pop    rbx
-    0x26e4bc5: pop    r12
-    0x26e4bc7: pop    r13
-    0x26e4bc9: pop    r14
-    0x26e4bcb: pop    r15
-    0x26e4bcd: pop    rbp
-    0x26e4bce: ret
-    0x26e4bcf: mov    rbx,rax
-    0x26e4bd2: lea    rdi,[rsp+0x10]
-    0x26e4bd7: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x26e4bdc: mov    rdi,rbx
-    0x26e4bdf: call   1f76d40 <_Unwind_Resume@plt>
-    */
+BehaviorTree* Manager::CreateBehaviorTree(const String::Basic& treeName, const String::Basic& ownerName, BehaviorTree* parentTree, const char* parentTag) {
     if (parentTree) return nullptr;
     const auto& actor = m_player->game->config.GetPlayerConfiguration(m_player->id);
     if (actor.IsHuman() || (!actor.IsMinor() && actor.level != Simulation::Initialization::barbarian &&
                             actor.level != Simulation::Initialization::free_cities)) return nullptr;
-    if (freeSlots.empty()) TreeSlots::AddBlock(capacity, freeSlots);
-    if (freeSlots.empty()) return nullptr;
-    const unsigned slot = freeSlots.front();
-    freeSlots.pop_front();
-    auto& tree = m_behaviorTrees.try_emplace(slot).first->second;
-    generation += TreeSlots::limit;
-    const unsigned id = generation | slot;
+    BehaviorTree* tree = nullptr;
+    const unsigned id = m_behaviorTrees.Add(&tree);
+    if (!tree) return nullptr;
     auto* active = Context::Globals::GetGame();
-    if (active && active->components && active->components->behavior_tree_factory_index < active->components->GetComponentCount())
-        Factory::Get().CopyBehaviorTree(tree, treeName, ownerName, *this);
-    if (!tree.IsInitialized()) {
-        recycle(slot);
+    const auto* registry = active ? active->components : nullptr;
+    if (registry && registry->behavior_tree_factory_index < registry->GetComponentCount())
+        Factory::Get().CopyBehaviorTree(*tree, treeName, ownerName, *this);
+    if (!tree->IsInitialized()) {
+        m_behaviorTrees.Remove(id);
         return nullptr;
     }
-    tree.InitializeTreeId(id);
-    return &tree;
+    tree->InitializeTreeId(id);
+    return tree;
 }
 
 // Linux XP2 RVA 0x26e4bf0
-BehaviorTree* Manager::CreateOneUseBehaviorTree(const std::string& treeName, const std::string& ownerName) {
+BehaviorTree* Manager::CreateOneUseBehaviorTree(const String::Basic& treeName, const String::Basic& ownerName) {
     auto* tree = CreateBehaviorTree(treeName, ownerName, nullptr, nullptr);
     if (tree) tree->MakeTemporary();
     return tree;
@@ -394,7 +273,7 @@ BehaviorTree* Manager::CreateOneUseBehaviorTree(const std::string& treeName, con
 
 // Linux XP2 RVA 0x26e4c10
 void Manager::DestroyTree(unsigned id, unsigned operationId) {
-    if (id != UINT32_MAX) recycle(TreeSlots::Slot(id));
+    if (id != UINT32_MAX) m_behaviorTrees.Remove(id);
     if (operationId != UINT32_MAX) m_player->GetMilitaryAI().EndOperation(operationId);
 }
 
@@ -405,16 +284,14 @@ void Manager::RemoveTree(unsigned id) {
 
 // Linux XP2 RVA 0x26e4c70
 BehaviorTree * Manager::FindById(unsigned id) {
-    if (id == UINT32_MAX) return nullptr;
-    const auto it = m_behaviorTrees.find(RecycledIDContainer<BehaviorTree>::Slot(id));
-    return it != m_behaviorTrees.end() && it->second.GetTreeId() == id ? &it->second : nullptr;
+    auto* tree = m_behaviorTrees.Find(id);
+    return tree && tree->GetTreeId() == id ? tree : nullptr;
 }
 
 // Linux XP2 RVA 0x26e4cb0
 const BehaviorTree * Manager::FindById(unsigned id) const {
-    if (id == UINT32_MAX) return nullptr;
-    const auto it = m_behaviorTrees.find(RecycledIDContainer<BehaviorTree>::Slot(id));
-    return it != m_behaviorTrees.end() && it->second.GetTreeId() == id ? &it->second : nullptr;
+    auto* tree = m_behaviorTrees.Find(id);
+    return tree && tree->GetTreeId() == id ? tree : nullptr;
 }
 
 // XP2 pending 0x26e4cf0
@@ -469,58 +346,26 @@ const BehaviorTree * Manager::FindById(unsigned id) const {
     xp2::unimplemented(0x26e4cf0);
 }
 
-// XP2 pending 0x26e4d90
-bool Manager::DestroyBehaviorTree(::FAutoArchiveHeader & destroyArchive) {
-    /* XP2 assembly
-    0x26e4d90: push   r14
-    0x26e4d92: push   rbx
-    0x26e4d93: push   rax
-    0x26e4d94: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x26e4d99: mov    r14,rsp
-    0x26e4d9c: mov    rdi,r14
-    0x26e4d9f: mov    rsi,rax
-    0x26e4da2: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x26e4da7: mov    rdi,r14
-    0x26e4daa: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x26e4daf: mov    edi,eax
-    0x26e4db1: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x26e4db6: mov    rdi,rax
-    0x26e4db9: call   1e762e0 <GameCore::Player::Instance::GetBehaviorTreeManager()@plt>
-    0x26e4dbe: mov    rbx,rax
-    0x26e4dc1: add    rbx,0x358
-    0x26e4dc8: mov    rdi,r14
-    0x26e4dcb: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x26e4dd0: mov    rdi,rbx
-    0x26e4dd3: mov    esi,eax
-    0x26e4dd5: call   1fa12a0 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::Find(unsigned int) const@plt>
-    0x26e4dda: test   rax,rax
-    0x26e4ddd: je     26e4df5
-    0x26e4ddf: mov    rdi,rsp
-    0x26e4de2: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x26e4de7: mov    rdi,rbx
-    0x26e4dea: mov    esi,eax
-    0x26e4dec: call   1f4e2f0 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::Remove(unsigned int)@plt>
-    0x26e4df1: mov    al,0x1
-    0x26e4df3: jmp    26e4df7
-    0x26e4df5: xor    eax,eax
-    0x26e4df7: add    rsp,0x8
-    0x26e4dfb: pop    rbx
-    0x26e4dfc: pop    r14
-    0x26e4dfe: ret
-    */
-    xp2::unimplemented(0x26e4d90);
+// Linux XP2 RVA 0x26e4d90
+bool Manager::DestroyBehaviorTree(::FAutoArchiveHeader& destroyArchive) {
+    const Player::ComponentID id{destroyArchive.GetID()};
+    auto& manager = Context::Globals::GetPlayer(id.GetPlayer()).GetBehaviorTreeManager();
+    // The archive callback looks up the physical slot, unlike FindById.
+    if (!manager.m_behaviorTrees.Find(id.GetID())) return false;
+    manager.m_behaviorTrees.Remove(id.GetID());
+    return true;
 }
 
 // Linux XP2 RVA 0x26e4e00
 void Manager::DoTurnActivate(Control::ControlPriority priority, bool firstActivation) {
     if (firstActivation)
-        for (auto& [slot, tree] : m_behaviorTrees) tree.Reset(priority, firstActivation);
+        for (auto& tree : m_behaviorTrees) tree.Reset(priority, firstActivation);
 }
 
 // Linux XP2 RVA 0x26e4ea0
 bool Manager::DoTurn(Control::ControlPriority priority) {
     bool done = true;
-    for (auto& [slot, tree] : m_behaviorTrees) done &= tree.Update(priority);
+    for (auto& tree : m_behaviorTrees) done &= tree.Update(priority);
     sweep(priority);
     return done;
 }
@@ -533,7 +378,7 @@ void Manager::OnAiEvent(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifie
     if (info.OpName.empty()) {
         if (info.TreeName.empty()) return;
         const auto* event = Definitions::GetAiEventDefinitions().At(index);
-        auto* tree = CreateOneUseBehaviorTree(info.TreeName, event->GetEventType());
+        auto* tree = CreateOneUseBehaviorTree(info.TreeName.c_str(), event->GetEventType());
         if (!tree) return;
         tree->AddToAiControl(*m_player, Control::ControlPriority{info.Priority});
         if (!trigger) return;
@@ -570,9 +415,7 @@ void Manager::OnAiEvent(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifie
 // Linux XP2 RVA 0x26e5300
 void Manager::OnPlayerConnectionChange(GameCore::PlayerTypes player) {
     if (int(player) != m_player->GetID() || !m_player->game->GetConfiguration(int(player)).IsHuman()) return;
-    m_behaviorTrees.clear();
-    TreeSlots::ClearFreeSlots(freeSlots, capacity);
-    generation = 0;
+    m_behaviorTrees.Clear();
 }
 
 // Linux XP2 RVA 0x26e5350
@@ -583,7 +426,7 @@ void Manager::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
 
 // Linux XP2 RVA 0x26e53a0
 void Manager::DoTurnEnd(Control::ControlPriority priority) {
-    for (auto& [slot, tree] : m_behaviorTrees) tree.DoGameCoreActions(priority);
+    for (auto& tree : m_behaviorTrees) tree.DoGameCoreActions(priority);
     sweep(priority);
 }
 

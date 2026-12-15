@@ -348,10 +348,10 @@ void test_hotseat_rules(const char* path) {
         manager.Initialize(&owner);
         BT::BehaviorTree copy;
         factory->CopyBehaviorTree(copy, "Free Cities Assault", "Free Cities", manager);
-        check(copy.m_numNodes == 16 && copy.m_decisionStates.at(0).Jump == 16 &&
-              copy.m_definitions.at(4).NodeType == BT::NODE_TYPE::NT_CITY_THREATENED,
+        check(copy.nodeCount() == 16 && copy.editDecisions().at(0).Jump == 16 &&
+              copy.editDefinitions().at(4).NodeType == BT::NODE_TYPE::NT_CITY_THREATENED,
               "catalog supplied the complete Free Cities Assault sequence");
-        auto& move = copy.m_definitions.at(8).Data.get<BT::OperationMoveData>();
+        auto& move = copy.editDefinitions().at(8).Data.get<BT::OperationMoveData>();
         check(move.NearestUnit.Get() && *move.NearestUnit.Get() == 2 &&
               move.InterUnitDistance.Get() && *move.InterUnitDistance.Get() == 2,
               "catalog movement defaults survive copying into the local blackboard");

@@ -27,6 +27,7 @@
 #include "GameCore/Definition/Repository.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Unit/GreatPerson/Activation.hpp"
 #include "DefinitionContext.hpp"
@@ -38,10 +39,6 @@
 
 // XP2 test 0x26b38d0 BehaviorTree::Write
 // XP2 test 0x26b3a60 BehaviorTree::Read
-// XP2 test 0x26b63a0 BehaviorTree::InitializePostLoad
-// XP2 test 0x26b6fb0 BehaviorTree::CreateChildTree
-// XP2 test 0x26b6fc0 BehaviorTree::GetChildTree
-// XP2 test 0x26b6fd0 BehaviorTree::GetNextChild
 // XP2 test 0x26b74f0 BehaviorTree::LogNode
 // XP2 test 0x26b8bb0 BehaviorTree::DefaultLogFunction
 
@@ -137,6 +134,156 @@ static_assert(sizeof(ConcurrentNodeData) == 40);
 static_assert(sizeof(InDifficultyData) == 72);
 static_assert(sizeof(GameCore::AI::GameModifierAnalysis) == 224);
 
+void expectDirty(BehaviorTree& tree, std::initializer_list<unsigned> indices) {
+    auto& fields = tree.GetAutoArchive().variables;
+    for (unsigned i = 0; i < fields.size(); ++i) {
+        check(fields[i].dirty == (std::ranges::find(indices, i) != indices.end()));
+        fields[i].dirty = false;
+    }
+}
+
+void TreeArchive(World& w) {
+    BehaviorTree tree;
+    auto& archive = tree.GetAutoArchive();
+    constexpr std::array names{
+        "m_numNodes", "m_definitions", "m_decisionStates", "m_actionStates", "m_isActive",
+        "m_isTemporary", "m_markForDestroy", "m_allowRecruiting", "m_actionsTaken", "m_controlId",
+        "m_treeId", "m_requestPriority", "m_recruitPriority", "m_presentValue", "m_ownerName",
+        "m_name", "m_trigger", "m_operationId", "m_managedContracts"};
+    check(archive.owner == &tree && archive.variables.size() == names.size());
+    for (unsigned i = 0; i < names.size(); ++i) {
+        const auto& field = archive.variables[i];
+        check(field.name == names[i] && field.value && bool(field.onDeltaDesync) == (i == 1));
+    }
+    check(tree.GetTreeName().IsEmpty() && tree.ownerName().IsEmpty() && tree.CanRecruit());
+    check(tree.GetControlId() == UINT32_MAX && tree.GetTreeId() == UINT32_MAX);
+    check(tree.CreateChildTree("unused", nullptr) == -1 && !tree.GetChildTree(0) &&
+          !tree.GetChildTree(-1) && &tree.GetNextChild() == &tree);
+    expectDirty(tree, {});
+    tree.Initialize(2, w.trees, true);
+    expectDirty(tree, {0, 1, 2, 3});
+    auto& definitions = tree.editDefinitions();
+    auto& decisions = tree.editDecisions();
+    auto& actions = tree.editActions();
+    check(archive.variables[1].value == &definitions && archive.variables[2].value == &decisions &&
+          archive.variables[3].value == &actions && archive.variables[15].value == &tree.GetTreeName() &&
+          archive.variables[16].value == &tree.GetTrigger() && archive.variables[18].value == &tree.contracts());
+    actions[0] = BT_DEFERRED;
+    decisions[0].Jump = 3;
+    definitions[0].NumSharedData = 1;
+    tree.Initialize(3, w.trees, true);
+    check(actions.size() == 3 && actions[0] == BT_DEFERRED && actions[2] == BT_READY &&
+          !decisions[0].Jump && !definitions[0].NumSharedData);
+    tree.Initialize(0, w.trees, true);
+    check(!tree.IsInitialized() && actions.empty() && decisions.empty() && definitions.empty());
+    expectDirty(tree, {0, 1, 2, 3});
+    tree.InitializeTreeId(0x10000);
+    tree.AddToAiControl(w.player, normal);
+    check(archive.header.m_priority == 5 && archive.debug_full_payload_delta_union);
+    expectDirty(tree, {9, 10, 11});
+    tree.Activate();
+    tree.MakeTemporary();
+    tree.MarkForDestroy();
+    tree.SetAllowRecruiting(true);
+    tree.SetRecruitPriority(high);
+    tree.SetPresentValue(FixedPointT<8>{7});
+    tree.ChangeOwnerName("Tribe");
+    tree.AssignTrigger({});
+    expectDirty(tree, {4, 5, 6, 7, 12, 13, 14, 16});
+    tree.AssignTrigger(tree.GetTrigger());
+    tree.ChangeOwnerName(tree.ownerName());
+    expectDirty(tree, {});
+    tree.Uninitialize();
+    expectDirty(tree, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 18});
+    check(tree.GetPresentValue().AsInt() == 7 && tree.ownerName().IsEmpty() && w.control.controllers.empty());
+}
+
+void ArchiveLifetime(World& w) {
+    struct Observer final : Simulation::ArchiveSync {
+        std::array<const void*, 19> fields{};
+        FAutoArchive* current{};
+        unsigned count{}, rejectAt = UINT32_MAX;
+        bool ordered = true;
+
+        void Attach(FAutoArchive& archive) override { current = &archive; }
+        void Register(FAutoArchive&, const FAutoArchive::Variable& field) override {
+            if (count == rejectAt) throw std::runtime_error("registration rejected");
+            fields.at(count++) = field.value;
+        }
+        void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+            ordered &= count && fields[--count] == field.value;
+        }
+        void Detach(FAutoArchive& archive) noexcept override {
+            ordered &= current == &archive && !count;
+            current = nullptr;
+        }
+    } observer;
+    Simulation::Test::BehaviorTreeGame active;
+    active.components.state = std::make_unique<Simulation::Initialization::GameState>(
+        active.components, w.config, w.map_rng, w);
+    auto& game = active.components.state->game;
+    game.turn_state(0).valid = true;
+    game.players[0].behavior_trees = &w.trees;
+    active.context.sync = &observer;
+    {
+        Manager manager;
+        check(observer.count == 1 && observer.fields[0] == &manager.GetBlackboard());
+        auto& field = observer.current->variables.front();
+        check(field.name == "m_blackboard" && !field.dirty);
+        check(&manager.EditBlackboard() == field.value && field.dirty);
+    }
+    check(observer.ordered && !observer.current);
+    observer.rejectAt = 5;
+    bool rejected = false;
+    try { BehaviorTree tree; }
+    catch (const std::runtime_error&) { rejected = true; }
+    check(rejected && observer.ordered && !observer.current);
+    observer.rejectAt = UINT32_MAX;
+    auto& tree = w.trees.install(0x20005, "Restored", 1, normal);
+    check(observer.count == 19 && observer.current == &tree.GetAutoArchive());
+    FAutoArchiveHeader header;
+    header.m_id = GameCore::Player::ComponentID{GameCore::PlayerTypes{0}, 0x10005,
+                                               GameCore::Player::ComponentID::AI_BEHAVIORTREE}.GetBits();
+    check(!w.trees.FindById(0x10005) && w.trees.FindById(0x20005) == &tree);
+    check(Manager::DestroyBehaviorTree(header) && !Manager::DestroyBehaviorTree(header));
+    check(observer.ordered && !observer.current && !w.trees.FindById(0x20005));
+    check(!w.signals.request_units.count && w.control.controllers.empty());
+    game.players[0].behavior_trees = nullptr;
+    active.context.sync = nullptr;
+}
+
+void PostLoad(World& w) {
+    using GameCore::AI::Control::Contract;
+    using GameCore::AI::Control::Handle;
+    constexpr GameCore::PlayerTypes player{0};
+    w.game.player_to_index[0] = 0;
+    w.game.turn_state(0).valid = true;
+    auto& first = w.trees.install(0x10002, "Contracts", 0, normal);
+    auto& last = w.trees.install(0x20010, "Empty", 0, normal);
+    auto& contracts = first.editContracts();
+    contracts.reserve(2);
+    contracts.emplace_back(w.game).Subscribe(player, 17);
+    contracts.emplace_back(w.game).Subscribe(player, 18);
+    first.InitializePostLoad();
+    check(!first.contracts()[0].get() && !first.contracts()[1].get());
+    for (auto* tree : {&first, &last}) for (auto& field : tree->GetAutoArchive().variables) field.dirty = false;
+    Handle request;
+    request.Subscribe(new Contract);
+    request->id = 18;
+    request->player = player;
+    request->instance = &w.player;
+    w.control.DirectlyAddContract(request.get());
+    w.trees.InitializePostLoad();
+    w.trees.InitializePostLoad();
+    check(!first.contracts()[0].get() && first.contracts()[1].get() == request.get() && request->handles == 2);
+    expectDirty(first, {18});
+    expectDirty(last, {18});
+    w.trees.DestroyTree(first.GetTreeId(), UINT32_MAX);
+    check(request->handles == 1 && !w.trees.FindById(0x10002) && w.trees.FindById(0x20010) == &last);
+    w.trees.DestroyTree(last.GetTreeId(), UINT32_MAX);
+    check(!w.signals.request_units.count && w.control.controllers.empty() && !w.gameplay.GetCallCount());
+}
+
 void Creation(World& w) {
     GameCore::Definition::BehaviorTreeCollection rows;
     for (const auto& [name, index] : {std::pair{"notify", 2u}, {"empty", 1u}, {"notify", 0u}, {"pillage", 3u}}) {
@@ -154,32 +301,37 @@ void Creation(World& w) {
     auto prototypes = factory->configure(rows);
     auto& source = prototypes[2];
     source.Initialize(3, factory->prototypeManager(), true);
-    source.m_definitions[0] = {NS_PARENT, NT_CONCURRENT, {ConcurrentNodeData{}}};
-    source.m_definitions[1] = {NS_LEAF, NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
-    source.m_definitions[2] = {NS_LEAF, NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
-    auto& data = source.m_definitions[0].Data.get<ConcurrentNodeData>();
+    source.editDefinitions()[0] = {NS_PARENT, NT_CONCURRENT, {ConcurrentNodeData{}}};
+    source.editDefinitions()[1] = {NS_LEAF, NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
+    source.editDefinitions()[2] = {NS_LEAF, NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
+    auto& data = source.editDefinitions()[0].Data.get<ConcurrentNodeData>();
     auto& board = source.EditBlackboard();
     auto* ints = board.GetList<int>(INT_DATA);
     auto* flags = board.GetList<bool>(BOOL_DATA);
     data.MaxFailures.Initialize(ints, int(INT_DATA), ints->emplace(7));
     data.ExitOnSuccess.Initialize(flags, int(BOOL_DATA), flags->emplace(false));
-    for (int i : {1, 2}) source.m_definitions[i].Data.get<NotifyOwnerData>().ExtraData.Initialize(ints, int(INT_DATA), 0);
-    source.m_decisionStates = {{0, 3, 1, 2, 1}, {0, 2}, {0, 3}};
-    source.m_actionStates[2] = BT_FAILURE;
+    for (int i : {1, 2}) source.editDefinitions()[i].Data.get<NotifyOwnerData>().ExtraData.Initialize(ints, int(INT_DATA), 0);
+    source.editDecisions()[0] = {0, 3, 1, 2, 1};
+    source.editDecisions()[1] = {0, 2};
+    source.editDecisions()[2] = {0, 3};
+    source.editActions()[2] = BT_FAILURE;
     auto* local = manager.EditBlackboard().GetList<int>(INT_DATA);
     local->emplace(22);
     {
         BehaviorTree copy;
+        for (auto& field : source.GetAutoArchive().variables) field.dirty = false;
         factory->CopyBehaviorTree(copy, "notify", "Camp", manager);
-        auto& first = copy.m_definitions[0].Data.get<ConcurrentNodeData>();
-        check(copy.GetTreeName() == "notify" && copy.m_ownerName == "Camp" &&
-              copy.m_actionStates[2] == BT_FAILURE && copy.m_decisionStates[0].LastChild == 2);
+        expectDirty(source, {});
+        expectDirty(copy, {0, 1, 2, 3, 14, 15});
+        auto& first = copy.editDefinitions()[0].Data.get<ConcurrentNodeData>();
+        check(copy.GetTreeName() == "notify" && copy.ownerName() == "Camp" &&
+              copy.actions()[2] == BT_FAILURE && copy.editDecisions()[0].LastChild == 2);
         check(local->size() == 2 && first.MaxFailures.Index() == 1 && first.ExitOnSuccess.Index() == 0 &&
               !*first.ExitOnSuccess.Get() && first.ExitOnSuccess.Get() != data.ExitOnSuccess.Get());
         *first.MaxFailures.Get() = 9;
         check(*data.MaxFailures.Get() == 7 &&
-              *copy.m_definitions[1].Data.get<NotifyOwnerData>().ExtraData.Get() == 9 &&
-              *copy.m_definitions[2].Data.get<NotifyOwnerData>().ExtraData.Get() == 9);
+              *copy.editDefinitions()[1].Data.get<NotifyOwnerData>().ExtraData.Get() == 9 &&
+              *copy.editDefinitions()[2].Data.get<NotifyOwnerData>().ExtraData.Get() == 9);
     }
     check(!manager.CreateBehaviorTree("notify", "", &source, "ignored"));
     slot.status = 3;
@@ -191,16 +343,16 @@ void Creation(World& w) {
     check(!manager.CreateOneUseBehaviorTree("missing", "") && !manager.CreateOneUseBehaviorTree("empty", ""));
     check(!w.signals.request_units.count && w.control.controllers.empty());
     auto* permanent = manager.CreateBehaviorTree("notify", "City", nullptr, nullptr);
-    check(permanent && !permanent->m_isTemporary && permanent->GetTreeId() == 0x30000);
+    check(permanent && !permanent->temporary() && permanent->GetTreeId() == 0x30000);
     auto* tree = manager.CreateOneUseBehaviorTree("notify", "City");
-    check(tree && tree->GetTreeId() == 0x40001 && tree->m_isTemporary && !manager.FindById(0x10000));
-    check(tree->m_definitions[0].Data.get<ConcurrentNodeData>().MaxFailures.Get() !=
-          permanent->m_definitions[0].Data.get<ConcurrentNodeData>().MaxFailures.Get());
+    check(tree && tree->GetTreeId() == 0x40001 && tree->temporary() && !manager.FindById(0x10000));
+    check(tree->editDefinitions()[0].Data.get<ConcurrentNodeData>().MaxFailures.Get() !=
+          permanent->editDefinitions()[0].Data.get<ConcurrentNodeData>().MaxFailures.Get());
     // A delta resolves the generation in the archive, then rebinds only
     // the selected tree's handles to the owning manager's board.
     w.game.turn_state(0).valid = true;
     auto& archive = permanent->GetAutoArchive();
-    auto& handle = permanent->m_definitions[1].Get<int>(0);
+    auto& handle = permanent->editDefinitions()[1].Get<int>(0);
     const auto localIndex = handle.Index();
     handle.Initialize(nullptr, int(INT_DATA), localIndex);
     const auto saved = archive.GetID();
@@ -211,7 +363,7 @@ void Creation(World& w) {
     archive.SetID(saved);
     archive.NotifyDeltaDesync(1);
     check(archive.variables[1].dirty && handle.Get() == &(*local)[localIndex] &&
-          handle.Get() != tree->m_definitions[1].Get<int>(0).Get());
+          handle.Get() != tree->editDefinitions()[1].Get<int>(0).Get());
     {
         BehaviorTree detached;
         detached.SyncDefsToBlackboard();
@@ -221,14 +373,14 @@ void Creation(World& w) {
     {
         auto& pillage = prototypes[3];
         pillage.Initialize(1, factory->prototypeManager(), true);
-        pillage.m_definitions[0] = {NS_LEAF, NT_OPERATION_PILLAGE, {OperationPillageData{}}};
-        auto& fields = pillage.m_definitions[0].Data.get<OperationPillageData>();
+        pillage.editDefinitions()[0] = {NS_LEAF, NT_OPERATION_PILLAGE, {OperationPillageData{}}};
+        auto& fields = pillage.editDefinitions()[0].Data.get<OperationPillageData>();
         fields.PillageDistricts.Initialize(flags, int(BOOL_DATA), flags->emplace(false));
         fields.PillageImprovements.Initialize(flags, int(BOOL_DATA), flags->emplace(true));
         fields.GoodyHuts.Initialize(flags, int(BOOL_DATA), fields.PillageDistricts.Index());
         BehaviorTree copy;
         factory->CopyBehaviorTree(copy, "pillage", "City", manager);
-        auto& copied = copy.m_definitions[0].Data.get<OperationPillageData>();
+        auto& copied = copy.editDefinitions()[0].Data.get<OperationPillageData>();
         check(copied.PillageDistricts.Get() == copied.GoodyHuts.Get() &&
               copied.PillageDistricts.Get() != fields.PillageDistricts.Get() &&
               copied.PillageImprovements.Get() != fields.PillageImprovements.Get() &&
@@ -335,7 +487,7 @@ void Operations(World& w) {
     military.AllowUnitConstruction(true);
     check(military.CanConstructUnits());
     BehaviorTree tree;
-    check(tree.m_operationId == UINT32_MAX && !tree.EditOperation() && !tree.GetOperation());
+    check(tree.operationId() == UINT32_MAX && !tree.EditOperation() && !tree.GetOperation());
     tree.Initialize(0, w.trees, true);
     check(!tree.EditOperation() && !tree.GetOperation());
     constexpr unsigned first = 0x10008, stale = 0x20008, last = 0xfffeffff;
@@ -347,18 +499,18 @@ void Operations(World& w) {
     check(!military.GetOperation(UINT32_MAX) && !military.EditOperation(UINT32_MAX));
     check(!military.GetOperation(7) && !military.EditOperation(7));
     auto& field = tree.GetAutoArchive().variables.at(17);
-    check(field.value == &tree.m_operationId && !field.dirty);
+    check(field.value == &tree.operationId() && !field.dirty);
     tree.AssignOperation(&operation);
     check(field.dirty && tree.GetOperation() == &operation && tree.EditOperation() == &operation);
     field.dirty = false;
     tree.AssignOperation(&operation);
-    check(field.dirty && tree.m_operationId == first);
+    check(field.dirty && tree.operationId() == first);
     operation.m_controlId = stale;
     check(!tree.GetOperation() && !tree.EditOperation());
     tree.AssignOperation(&other);
-    check(tree.m_operationId == last && tree.GetOperation() == &other && tree.EditOperation() == &other);
+    check(tree.operationId() == last && tree.GetOperation() == &other && tree.EditOperation() == &other);
     tree.Uninitialize();
-    check(!tree.GetOperation() && !tree.EditOperation() && tree.m_operationId == last);
+    check(!tree.GetOperation() && !tree.EditOperation() && tree.operationId() == last);
     check(w.gameplay.GetCallCount() == 0 && w.gameplay.GetSeed() == 321);
 }
 
@@ -368,7 +520,7 @@ void Control(World& w) {
     check(&p.GetBehaviorTreeManager() == &w.trees && &std::as_const(p).GetBehaviorTreeManager() == &w.trees);
     check(&p.GetSignals() == &w.signals && w.control.IsInitialized());
     GameCore::AI::Control::Callbacks base;
-    check(base.GetName().empty());
+    check(base.GetName().IsEmpty());
     GameCore::AI::Control::Instance item;
     check(item.GetID() == UINT32_MAX && !item.IsValid() && !item.ShouldDestroy() &&
           int(item.run_priority) == 1 && int(item.GetRecruitPriority()) == 1);
@@ -385,10 +537,10 @@ void Control(World& w) {
     t.InitializeTreeId(0x10005);
     check(t.GetTreeId() == 0x10005 && t.GetAutoArchive().variables.size() == 19);
     check(&t.GetBlackboard() == &w.trees.GetBlackboard() && &t.EditBlackboard() == &w.trees.EditBlackboard());
-    t.m_name = "Raid";
+    t.editName() = "Raid";
     t.ChangeOwnerName("Camp");
     t.AddToAiControl(p, normal);
-    check(t.m_ownerName == "Camp" && t.GetRequestPriority() == normal && t.GetRecruitPriority() == normal);
+    check(t.ownerName() == "Camp" && t.GetRequestPriority() == normal && t.GetRecruitPriority() == normal);
     check(w.control.Find(t.GetControlId())->GetCallbacks().GetName() == t.GetTreeName());
     BehaviorTreeControlCallbacks callback(&t);
     check(callback.GetName() == "Raid");
@@ -397,7 +549,7 @@ void Control(World& w) {
     t.SetPresentValue(FixedPointT<8>::FromRaw(511));
     check(t.GetPresentValue().raw == 511 && t.CanRecruit());
     t.Activate();
-    check(t.m_isActive && BehaviorTree::DefaultNextIndexFunction(7, {}) == 8);
+    check(t.active() && BehaviorTree::DefaultNextIndexFunction(7, {}) == 8);
     BehaviorTree child;
     child.m_parent = &t;
     check(child.GetTreeId() == t.GetTreeId() && child.GetControlId() == t.GetControlId() &&
@@ -426,7 +578,7 @@ void Control(World& w) {
     check(a.processed_turn && b.processed_turn);
     t.SetAllowRecruiting(true);
     a.processed_turn = false;
-    t.m_operationId = 55;
+    t.editOperationId() = 55;
     a.controller = t.GetControlId();
     t.ReleaseUnusedUnits();
     check(first.controller == UINT32_MAX && a.controller == UINT32_MAX && second.controller == t.GetControlId());
@@ -500,7 +652,7 @@ void Nodes(World& w) {
     check(DifficultyDecorator::Update(d, data, p, t) == BT_FAILURE);
     w.bind(range.ApplyToOpponent, BOOL_DATA, true);
     check(DifficultyDecorator::Update(d, data, p, t) == BT_READY && d.StartAt == 2);
-    t.m_trigger.Handicap = GameCore::HandicapTypes{4};
+    t.editTrigger().Handicap = GameCore::HandicapTypes{4};
     check(DifficultyDecorator::Update(d, data, p, t) == BT_READY);
     check(!DifficultyDecorator::ParentUpdate(state, BT_READY, 2, data, d, m));
     check(DifficultyDecorator::ParentUpdate(state, BT_ERROR, 2, data, d, m) == 9 && state == BT_ERROR);
@@ -537,7 +689,7 @@ void Nodes(World& w) {
     w.bind(raid.NeededScore, INT_DATA, 5);
     w.bind(raid.SignalAtStart, BOOL_DATA, true);
     check(BarbarianRaidingScoreNode::Update(data, state, false, p, t) == BT_FAILURE);
-    t.m_trigger.City = &w.city;
+    t.editTrigger().City = &w.city;
     auto disconnect = w.game.GetSignals().barbarian_attack_at_city.Subscribe([&](int tribe, auto* city) {
         check(tribe == 0 && city == &w.city);
         w.barbarians.tribes[0].raid_score += 5;
@@ -558,8 +710,8 @@ void Execution(World& w) {
     BehaviorTree::InitializeUpdateFunctions();
     BehaviorTree t;
     t.Initialize(4, w.trees, true);
-    t.m_requestPriority = normal;
-    auto& defs = t.m_definitions;
+    t.AddToAiControl(w.player, normal);
+    auto& defs = t.editDefinitions();
     defs[0] = {NS_PARENT, NT_SEQUENCE, {SequenceNodeData{}}};
     defs[1] = {NS_PARENT, NT_PRIORITY, {}};
     defs[2] = {NS_DECISION, NT_BARBARIAN_RAID, {BarbarianRaidingScoreData{}}};
@@ -567,26 +719,40 @@ void Execution(World& w) {
     auto& raid = defs[2].Data.get<BarbarianRaidingScoreData>();
     w.bind(raid.TribeNumber, INT_DATA, 0);
     w.bind(raid.NeededScore, INT_DATA, 10);
-    t.m_decisionStates = {{0, 4, 1, 1}, {0, 4, 2, 3}, {1}, {1}};
-    t.m_actionStates[1] = BT_DEFERRED;
-    check(t.UpdateNode(2, w.player, defs[2], t.m_decisionStates[2]) == BT_DEFERRED);
-    check(t.UpdateNode(3, w.player, defs[3], t.m_decisionStates[3]) == BT_DEFERRED);
+    auto& decisions = t.editDecisions();
+    decisions[0] = {0, 4, 1, 1};
+    decisions[1] = {0, 4, 2, 3};
+    decisions[2] = decisions[3] = {1};
+    t.editActions()[1] = BT_DEFERRED;
+    check(t.UpdateNode(2, w.player, defs[2], t.editDecisions()[2]) == BT_DEFERRED);
+    check(t.UpdateNode(3, w.player, defs[3], t.editDecisions()[3]) == BT_DEFERRED);
+    for (auto& field : t.GetAutoArchive().variables) field.dirty = false;
+    check(t.UpdateNode(2, w.player, defs[2], decisions[2]) == BT_DEFERRED);
+    t.Reset(high, true);
+    expectDirty(t, {});
     t.Reset(normal, true);
-    check(t.Update(high) && !t.m_actionsTaken);
-    check(t.Update(normal) && t.GetActionState() == BT_SUCCESS && t.m_actionsTaken);
-    check(t.m_actionStates == std::vector{BT_SUCCESS, BT_SUCCESS, BT_FAILURE, BT_SUCCESS});
+    expectDirty(t, {3, 4, 8, 18});
+    check(t.Update(high) && !t.actionsTaken());
+    expectDirty(t, {});
+    check(t.Update(normal) && t.GetActionState() == BT_SUCCESS && t.actionsTaken());
+    expectDirty(t, {1, 2, 3, 8});
+    check(t.Update(normal));
+    expectDirty(t, {});
+    check(t.Next(0) == 1);
+    expectDirty(t, {2});
+    check(std::ranges::equal(t.actions(), std::array{BT_SUCCESS, BT_SUCCESS, BT_FAILURE, BT_SUCCESS}));
     check(t.ParentUpdate(3) == 4 && t.Next(3) == 4);
     t.Reset(high, true);
-    check(t.m_actionsTaken);
+    check(t.actionsTaken());
     t.Reset(normal, false);
     defs[2].NodeShape = NS_SUBTREE;
     w.barbarians.tribes[0].raid_score = 10;
-    check(t.Update(normal) && t.m_actionStates[3] == BT_READY);
+    check(t.Update(normal) && t.actions()[3] == BT_READY);
     t.Reset(normal, true);
     defs[2].NodeShape = NS_LEAF;
-    check(t.Update(normal) && t.GetActionState() == BT_ERROR && !t.m_actionsTaken);
+    check(t.Update(normal) && t.GetActionState() == BT_ERROR && !t.actionsTaken());
     t.DoGameCoreActions(normal);
-    check(t.m_actionsTaken);
+    check(t.actionsTaken());
     t.MarkForDestroy();
     check(!t.CheckForDestroy(high));
 }
@@ -611,10 +777,10 @@ void CampAttack(World& w) {
     w.config.slots[0].status = 1;
     w.config.slots[0].level = Simulation::Religion::minor_level;
     auto* tree = w.trees.CreateBehaviorTree("Simple Operation Attack", "Attack Barb Camp", nullptr, nullptr);
-    check(tree && tree->m_numNodes == 22);
-    auto& nodes = tree->m_definitions;
-    auto& states = tree->m_decisionStates;
-    auto& results = tree->m_actionStates;
+    check(tree && tree->nodeCount() == 22);
+    auto& nodes = tree->editDefinitions();
+    auto& states = tree->editDecisions();
+    auto& results = tree->editActions();
     check(nodes[7].NodeType == NT_CONTRACT_DECORATOR && nodes[7].NodeShape == NS_DECORATOR &&
           states[7].FirstChild == 8 && states[7].Jump == 9 && states[8].Parent == 7);
     auto& d = nodes[7].Data.get<ContractData>();
@@ -778,7 +944,7 @@ void BarbarianCityAttack() {
         w.control.units.push_back(&view);
     }
     auto* tree = w.trees.CreateOneUseBehaviorTree("Barbarian City Attack", "Operation");
-    check(tree && tree->m_numNodes == 26);
+    check(tree && tree->nodeCount() == 26);
     const auto id = tree->GetTreeId();
     const Priority priority{4};
     tree->AddToAiControl(w.player, priority);
@@ -794,9 +960,9 @@ void BarbarianCityAttack() {
     GameModifierAnalysis trigger;
     trigger.City = &w.city;
     tree->AssignTrigger(trigger);
-    auto& nodes = tree->m_definitions;
-    auto& states = tree->m_decisionStates;
-    auto& results = tree->m_actionStates;
+    auto& nodes = tree->editDefinitions();
+    auto& states = tree->editDecisions();
+    auto& results = tree->editActions();
     check(*nodes[1].Data.get<OperationProtectUnitsData>().ProtectPercent.Get() == 66);
     check(nodes[3].Data.get<DecodeTriggerData>().OutputPresentValue.Get() ==
           nodes[25].Data.get<NotifyOwnerData>().ExtraData.Get());
@@ -862,9 +1028,9 @@ void RaidCity(World& w) {
     slot.status = 1;
     slot.level = Simulation::Initialization::barbarian;
     auto* tree = w.trees.CreateBehaviorTree("Raid City", "Barbarian Attack", nullptr, nullptr);
-    check(tree && tree->m_numNodes == 26);
-    auto& nodes = tree->m_definitions;
-    const auto& states = tree->m_decisionStates;
+    check(tree && tree->nodeCount() == 26);
+    auto& nodes = tree->editDefinitions();
+    const auto& states = tree->decisions();
     check(states[0].Jump == 26 && states[0].LastChild == 25 && states[2].Jump == 9);
     check(states[4].Jump == 8 && states[5].Parent == 4 && states[5].Jump == 7 && states[6].Parent == 5);
     check(states[14].Jump == 22 && states[15].Parent == 14 && states[18].Jump == 20 && states[19].Parent == 18);
@@ -887,7 +1053,7 @@ void RaidCity(World& w) {
 
     BehaviorTree copy;
     factory.CopyBehaviorTree(copy, "Raid City", "other camp", w.trees);
-    auto& other = copy.m_definitions[1].Data.get<DecodeTriggerData>();
+    auto& other = copy.editDefinitions()[1].Data.get<DecodeTriggerData>();
     check(other.OutputPresentValue.Get() && other.OutputPresentValue.Get() != decoded.OutputPresentValue.Get() &&
           other.OutputLocation.Get() && other.OutputLocation.Get() != decoded.OutputLocation.Get());
     auto* tribe = recruit.TribeNumber.Get();
@@ -907,14 +1073,14 @@ void RaidCity(World& w) {
     {
         BehaviorTree changed;
         factory.CopyBehaviorTree(changed, "Raid City", "override", w.trees);
-        check(*changed.m_definitions[6].Data.get<BarbarianRecruitData>().TribeNumber.Get() == 7);
+        check(*changed.editDefinitions()[6].Data.get<BarbarianRecruitData>().TribeNumber.Get() == 7);
     }
     rules.execute("UPDATE TreeData SET DefaultData=NULL WHERE TreeName='Raid City' AND NodeId=1 AND DefnId=8");
     factory.Initialize();
     {
         BehaviorTree fresh;
         factory.CopyBehaviorTree(fresh, "Raid City", "fresh", w.trees);
-        check(*fresh.m_definitions[6].Data.get<BarbarianRecruitData>().TribeNumber.Get() == 0);
+        check(*fresh.editDefinitions()[6].Data.get<BarbarianRecruitData>().TribeNumber.Get() == 0);
     }
     // Six formerly empty list outputs share a tag but use distinct lists.
     rules.execute("UPDATE TreeData SET Tag='Output' WHERE TreeName='Raid City' AND NodeId=1 "
@@ -923,7 +1089,7 @@ void RaidCity(World& w) {
     {
         BehaviorTree lists;
         factory.CopyBehaviorTree(lists, "Raid City", "named lists", w.trees);
-        auto& node = lists.m_definitions[1];
+        auto& node = lists.editDefinitions()[1];
         auto& out = node.Data.get<DecodeTriggerData>();
         check(node.NumSharedData == 9 && out.OutputUnits.Get() && out.OutputBuildings.Get() &&
               out.OutputImprovements.Get() && out.OutputDistricts.Get() && out.OutputTech.Get() &&
@@ -937,7 +1103,7 @@ void RaidCity(World& w) {
     {
         BehaviorTree rejected;
         factory.CopyBehaviorTree(rejected, "Raid City", "invalid type", w.trees);
-        check(rejected.m_definitions.empty());
+        check(rejected.definitions().empty());
     }
     factory.Uninitialize();
 
@@ -961,8 +1127,8 @@ void RaidCity(World& w) {
     tree->AddToAiControl(w.player, high);
     tree->SetRecruitPriority(high);
     check(tree->Update(high) && tree->GetActionState() == BT_RUNNING);
-    check(tree->m_actionStates[1] == BT_SUCCESS && tree->m_actionStates[3] == BT_SUCCESS &&
-          tree->m_actionStates[6] == BT_RUNNING && tree->m_actionStates[7] == BT_READY &&
+    check(tree->actions()[1] == BT_SUCCESS && tree->actions()[3] == BT_SUCCESS &&
+          tree->actions()[6] == BT_RUNNING && tree->actions()[7] == BT_READY &&
           states[0].StartAt == 2 && states[2].StartAt == 4);
     check(*decoded.OutputCity.Get() == w.city.GetID() && *decoded.OutputLocation.Get() == GameCore::PlotCoord::Default());
     check(*recruit.TribeNumber.Get() == 1 && *other.OutputPresentValue.Get() == 0);
@@ -982,7 +1148,7 @@ void RaidCity(World& w) {
         roster.movement.formations[id].members = {id};
         w.control.units.push_back(&view);
     }
-    check(tree->UpdateNode(6, w.player, nodes[6], tree->m_decisionStates[6]) == BT_SUCCESS);
+    check(tree->UpdateNode(6, w.player, nodes[6], tree->editDecisions()[6]) == BT_SUCCESS);
     for (const auto& view : units)
         check(view.controller == tree->GetControlId() && view.record->GetAiController() == view.controller);
     check(!w.gameplay.GetCallCount() && w.gameplay.GetSeed() == 321);
@@ -1081,15 +1247,15 @@ void Recruitment(World& w, bool assigned) {
     check(x == 1 && y == 0 && z == 0 && u == 0);
 
     auto& tree = w.trees.install(24, "Raid", 2, high);
-    tree.m_trigger.Handicap = HandicapTypes{3};
-    auto& rate = tree.m_definitions[0];
+    tree.editTrigger().Handicap = HandicapTypes{3};
+    auto& rate = tree.editDefinitions()[0];
     rate = {NS_LEAF, NT_BARBARIAN_SPAWN, {BarbarianSpawnRateData{}}};
     auto& spawn = rate.Data.get<BarbarianSpawnRateData>();
-    auto& recruit = tree.m_definitions[1];
+    auto& recruit = tree.editDefinitions()[1];
     recruit = {NS_DECISION, NT_BARBARIAN_RECRUIT, {BarbarianRecruitData{}}};
     auto& request = recruit.Data.get<BarbarianRecruitData>();
     auto update = [&](unsigned i) {
-        return tree.UpdateNode(i, w.player, tree.m_definitions[i], tree.m_decisionStates[i]);
+        return tree.UpdateNode(i, w.player, tree.editDefinitions()[i], tree.editDecisions()[i]);
     };
     check(update(0) == BT_ERROR && update(1) == BT_ERROR);
     w.bind(spawn.TribeNumber, INT_DATA, 0);
@@ -1100,7 +1266,7 @@ void Recruitment(World& w, bool assigned) {
     BarbarianSpawnRateNode::Execute(rate.Data, tree, w.trees, w.player);
     check(tribe.interval == 18);
     w.bind(spawn.NewRate, INT_DATA, 0);
-    tree.m_actionStates[0] = BT_SUCCESS;
+    tree.editActions()[0] = BT_SUCCESS;
     tree.DoGameCoreActions(high);
     check(tribe.interval == 9);
     w.bind(request.TribeNumber, INT_DATA, 0);
@@ -1138,7 +1304,7 @@ void Recruitment(World& w, bool assigned) {
     check(tribe.turns_since_spawn == 0 && tribe.needed.empty());
     check(w.gameplay.GetCallCount() == 0 && w.gameplay.GetSeed() == 321);
     w.military.Uninitialize();
-    check(!w.military.GetAllOperations().size() && tree.m_markForDestroy);
+    check(!w.military.GetAllOperations().size() && tree.markedForDestroy());
     w.trees.Uninitialize();
     w.control.units.clear();
     m.player = nullptr;
@@ -1448,7 +1614,7 @@ void FindTargets(World& w, BehaviorTree& tree, GameCore::Unit::Instance& near,
     check(FindTargetsNode::Update(node.Data, BT_DEFERRED, true, w.player, tree) == BT_FAILURE);
     check(d.District.Get()->empty() && d.Buildings.Get()->empty() && *d.ContractValue.Get() == 100);
     w.bind(d.NearestOwnedCity, BOOL_DATA, false);
-    auto update = [&] { return tree.UpdateNode(0, w.player, node, tree.m_decisionStates[0]); };
+    auto update = [&] { return tree.UpdateNode(0, w.player, node, tree.editDecisions()[0]); };
     check(update() == BT_FAILURE && !near.GetAiGoal().IsValid());
     w.trees.EditBlackboard().GetList<bool>(BOOL_DATA)->at(d.NearestOwnedCity.Index()) = true;
 
@@ -1589,10 +1755,10 @@ void AvailableUnits(World& w) {
     check(!empty.ChooseUnitsFrom(pool) && pool == std::vector<Unit*>{&other});
 
     auto& tree = w.trees.install(24, "Upgrade Units", 1, high);
-    auto& node = tree.m_definitions.front();
+    auto& node = tree.editDefinitions().front();
     node = {NS_DECISION, NT_FINDUNIT, {FindUnitsData{}}};
     auto& d = node.Data.get<FindUnitsData>();
-    auto update = [&] { return tree.UpdateNode(0, w.player, node, tree.m_decisionStates[0]); };
+    auto update = [&] { return tree.UpdateNode(0, w.player, node, tree.editDecisions()[0]); };
     w.bind(d.LocatedUnits, ID_LIST, {{99, 4, BTP_HIGH_PRIORITY}});
     auto& output = *d.LocatedUnits.Get();
     check(FindAvailableUnitNode::Update(node.Data, BT_DEFERRED, true, w.player, tree) == BT_ERROR);
@@ -1660,7 +1826,7 @@ void AvailableUnits(World& w) {
     check(update() == BT_FAILURE && output.empty());
     check(!w.gameplay.GetCallCount() && w.gameplay.GetSeed() == 321);
     w.military.Uninitialize();
-    check(!w.military.GetAllOperations().size() && tree.m_markForDestroy);
+    check(!w.military.GetAllOperations().size() && tree.markedForDestroy());
     w.trees.Uninitialize();
     w.control.units.clear();
     w.game.components = nullptr;
@@ -1671,13 +1837,13 @@ void Turns(World& w) {
     check(m.GetOwner() == &w.player && &m.GetBlackboard() == &m.EditBlackboard());
     auto& last = m.install(7, "Notify", 1, normal);
     auto& first = m.install(65538, "Timed", 2, normal);
-    first.m_definitions[0] = {NS_DECORATOR, NT_TURNLIMIT_DECORATOR, {TurnLimitData{}}};
-    first.m_decisionStates[0] = {0, 2, 1, 1};
-    auto& timer = first.m_definitions[0].Data.get<TurnLimitData>();
+    first.editDefinitions()[0] = {NS_DECORATOR, NT_TURNLIMIT_DECORATOR, {TurnLimitData{}}};
+    first.editDecisions()[0] = {0, 2, 1, 1};
+    auto& timer = first.editDefinitions()[0].Data.get<TurnLimitData>();
     w.bind(timer.TurnLimit, INT_DATA, 1);
     w.bind(timer.TurnLimitIsMinimum, BOOL_DATA, true);
-    first.m_definitions[1] = last.m_definitions[0] = {NS_LEAF, NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
-    w.bind(first.m_definitions[1].Data.get<NotifyOwnerData>().ExtraData, INT_DATA, 9);
+    first.editDefinitions()[1] = last.editDefinitions()[0] = {NS_LEAF, NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
+    w.bind(first.editDefinitions()[1].Data.get<NotifyOwnerData>().ExtraData, INT_DATA, 9);
     first.MakeTemporary();
     check(!m.FindById(2) && std::as_const(m).FindById(65538) == &first);
     std::vector<std::pair<unsigned, int>> notices;
@@ -1711,6 +1877,9 @@ void Turns(World& w) {
 int main() {
     JobDispatch();
     auto world = std::make_unique<World>();
+    TreeArchive(*std::make_unique<World>());
+    ArchiveLifetime(*std::make_unique<World>());
+    PostLoad(*std::make_unique<World>());
     Creation(*std::make_unique<World>());
     AvailableUnits(*std::make_unique<World>());
     Trigger();

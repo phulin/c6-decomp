@@ -1,8 +1,7 @@
 #pragma once
 
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
-#include <deque>
-#include <map>
+#include "RecycledIDContainer.hpp"
 
 namespace Simulation::Initialization { struct StartingGrants; }
 
@@ -36,13 +35,12 @@ private:
     void InitializeLists();
     void InitializeArchive();
 public:
-    // XP2 declaration 0x26e4910
     void InitializePostLoad();
     void Uninitialize();
     void Reset();
-    BehaviorTree* CreateBehaviorTree(const std::string& treeName, const std::string& ownerName,
-                                          BehaviorTree* parentTree, const char* parentTag);
-    BehaviorTree* CreateOneUseBehaviorTree(const std::string& treeName, const std::string& ownerName);
+    BehaviorTree* CreateBehaviorTree(const String::Basic& treeName, const String::Basic& ownerName,
+                                     BehaviorTree* parentTree, const char* parentTag);
+    BehaviorTree* CreateOneUseBehaviorTree(const String::Basic& treeName, const String::Basic& ownerName);
     void DestroyTree(unsigned id, unsigned operationId);
     void RemoveTree(unsigned id);
     GameCore::AI::BehaviorTree::BehaviorTree * FindById(unsigned id);
@@ -50,8 +48,6 @@ public:
     // XP2 declaration 0x26e4cf0
     // DWARF: static FAutoArchive * CreateBehaviorTree(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     static ::FAutoArchive * CreateBehaviorTree(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    // XP2 declaration 0x26e4d90
-    // DWARF: static bool DestroyBehaviorTree(FAutoArchiveHeader & destroyArchive);
     static bool DestroyBehaviorTree(::FAutoArchiveHeader & destroyArchive);
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
@@ -62,7 +58,7 @@ public:
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     void DoTurnEnd(GameCore::AI::Control::ControlPriority priority);
 private:
-    ::FAutoArchiveClassContainer<GameCore::AI::BehaviorTree::Manager> m_syncArchive{*this, "AI::BehaviorTree::Manager"};  // 0x0
+    ::FAutoArchiveClassContainer<GameCore::AI::BehaviorTree::Manager> m_syncArchive;  // 0x0
     GameCore::Message::Handle m_turnActivatedSignal;  // 0x98
     GameCore::Message::Handle m_turnSignal;  // 0xa8
     GameCore::Message::Handle m_turnEndSignal;  // 0xb8
@@ -72,13 +68,10 @@ private:
     std::unique_ptr<Database::IDatabaseQuery1> m_treeCountQuery;  // 0xf8
     std::unique_ptr<Database::IDatabaseQuery1> m_treeNodesQuery;  // 0x100
     std::unique_ptr<Database::IDatabaseQuery1> m_treeNodeDataQuery;  // 0x108
-    Blackboard m_blackboard;  // 0x110
+    FAutoVariable<Blackboard, Manager> m_blackboard{"m_blackboard", m_syncArchive};  // 0x110
     GameCore::Player::Instance* m_player{};  // 0x338
     GameCore::AI::TriggeredTreeVector m_triggeredTrees;  // 0x340
-    std::map<unsigned, BehaviorTree> m_behaviorTrees;
-    unsigned capacity{}, generation{};
-    std::deque<unsigned> freeSlots;
-    void recycle(unsigned slot);
+    RecycledIDContainer<BehaviorTree, 8, 16> m_behaviorTrees;  // 0x358
     std::shared_ptr<int> connection;
     void sweep(Control::ControlPriority);
 public:

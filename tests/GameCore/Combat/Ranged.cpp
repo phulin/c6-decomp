@@ -1228,12 +1228,12 @@ void naval_superiority() {
     manager.Initialize(&owner);
     owner.behavior_trees = &manager;
     auto* tree = manager.CreateBehaviorTree("Naval Superiority Tree", "Naval Superiority", nullptr, nullptr);
-    check(tree && tree->m_numNodes == 15 && tree->m_definitions[14].NodeType == BT::NODE_TYPE::NT_NAVAL_PATROL,
+    check(tree && tree->nodeCount() == 15 && tree->definitions()[14].NodeType == BT::NODE_TYPE::NT_NAVAL_PATROL,
           "stock naval tree loads through its patrol leaf");
     tree->AddToAiControl(owner, AI::Control::ControlPriority{2});
-    auto& decorator = tree->m_definitions[9];
-    auto& pillage = tree->m_definitions[13];
-    auto& decision = tree->m_decisionStates[9];
+    auto& decorator = tree->editDefinitions()[9];
+    auto& pillage = tree->editDefinitions()[13];
+    auto& decision = tree->editDecisions()[9];
     auto& state = decorator.Data.get<BT::NavalChooseTargetData>();
     decorator.Data.SyncNodeData(decorator.NodeType, manager.EditBlackboard());
     pillage.Data.SyncNodeData(pillage.NodeType, manager.EditBlackboard());
@@ -1242,7 +1242,7 @@ void naval_superiority() {
           *pillage.Data.get<BT::SharedData<const std::string>>().Get() == "No Value",
           "naval decorator defaults and unused stock pillage string survive prototype copy");
     const auto choose = [&] { return tree->UpdateNode(9, owner, decorator, decision); };
-    const auto update = [&] { return tree->UpdateNode(13, owner, pillage, tree->m_decisionStates[13]); };
+    const auto update = [&] { return tree->UpdateNode(13, owner, pillage, tree->editDecisions()[13]); };
     check(choose() == BT_ERROR && update() == BT_FAILURE, "operation and controlled unit required");
     auto& op = military.install(0x10003, owner);
     tree->AssignOperation(&op);
@@ -1295,10 +1295,10 @@ void naval_superiority() {
           op.GetTargetPoint() == to && op.m_rallyPoint == to &&
           team.m_opPositions[0] == to && team.m_opPositions[1] == to,
           "unit interval, water, nearest distance and stable first tie set both team points");
-    tree->m_actionStates[9] = BT_SUCCESS;
-    check(tree->ParentUpdate(10) == 0 && tree->m_actionStates[9] == BT_SUCCESS, "ready child leaves parent alone");
-    tree->m_actionStates[10] = BT_RUNNING;
-    check(tree->ParentUpdate(10) == 13 && tree->m_actionStates[9] == BT_RUNNING, "child result propagates to decorator");
+    tree->editActions()[9] = BT_SUCCESS;
+    check(tree->ParentUpdate(10) == 0 && tree->actions()[9] == BT_SUCCESS, "ready child leaves parent alone");
+    tree->editActions()[10] = BT_RUNNING;
+    check(tree->ParentUpdate(10) == 13 && tree->actions()[9] == BT_RUNNING, "child result propagates to decorator");
     list.clear();
     check(choose() == BT_SUCCESS && state.FoundValidTarget && decision.StartAt == 13 && op.GetTargetPoint() == to,
           "later miss preserves found flag and current target");
@@ -1353,9 +1353,9 @@ void naval_superiority() {
     check(f.a.move.CanMove() && !f.d.unit.health.damage && tactical.usedUnits().empty() && f.gameplay.calls == 601,
           "missing planner, death, major, human, melee and stale target do not spend a shot");
     list.begin()->TargetId = UnitLifetime::GetComponentID(f.d.unit);
-    tree->m_actionStates[13] = update();
-    check(tree->m_actionStates[13] == BT_RUNNING, "controlled ship keeps naval pillage running");
-    tree->DoGameCoreActions(tree->m_requestPriority);
+    tree->editActions()[13] = update();
+    check(tree->actions()[13] == BT_RUNNING, "controlled ship keeps naval pillage running");
+    tree->DoGameCoreActions(tree->GetRequestPriority());
     execute();
     check(f.d.unit.health.damage == 29 && f.gameplay.calls == 602 && f.gameplay.seed == 0x0b018ff3 &&
           !f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && tactical.usedUnits() == GameCore::IdList{archer, archer},
@@ -1418,7 +1418,7 @@ void operation_units(AttackMode mode) {
     owner.behavior_trees = &manager;
     BT::BehaviorTree tree;
     tree.Initialize(1, manager, false);
-    auto& node = tree.m_definitions.front();
+    auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_MOVE_ATTACK, {BT::OperationAttackUnitsData{}}};
     auto& state = node.Data.get<BT::OperationAttackUnitsData>();
     const auto update = [&] { return BT::OperationAttackUnits::Update(node.Data, owner, tree); };
@@ -1452,7 +1452,7 @@ void operation_units(AttackMode mode) {
     check(update() == BT_FAILURE && state.EnemiesNear, "enemy requires a controlled unit");
     NpcUnit controlled{.controller = tree.GetControlId(), .record = &f.a.unit};
     control.units.push_back(&controlled);
-    check(tree.UpdateNode(0, owner, node, tree.m_decisionStates[0]) == BT_RUNNING, "unit attack leaf dispatch");
+    check(tree.UpdateNode(0, owner, node, tree.editDecisions()[0]) == BT_RUNNING, "unit attack leaf dispatch");
 
     f.a.context.player_human = f.a.context.unit_human = false;
     f.a.move.attacks_remaining = 1;
@@ -1578,12 +1578,12 @@ void operation_units(AttackMode mode) {
         target.TargetType = AI::AiTargetType{5};
     }
     state.AllowUnequalAttacks.Initialize(flags, int(boolean), flags->emplace(true));
-    tree.m_actionStates[0] = update();
-    tree.DoGameCoreActions(tree.m_requestPriority);
+    tree.editActions()[0] = update();
+    tree.DoGameCoreActions(tree.GetRequestPriority());
     check(f.d.unit.health.damage == 29 && f.gameplay.calls == 602 && f.gameplay.seed == 0x0b018ff3 &&
           !f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && tactical.usedUnits() == GameCore::IdList{archer, archer},
           "attack mode dispatch issues one ranged hit with one gameplay draw");
-    check(state.EnemiesNear == team.m_hasEnemiesNear && tree.m_actionsTaken,
+    check(state.EnemiesNear == team.m_hasEnemiesNear && tree.actionsTaken(),
           "tree records the final team scan and consumes the action once");
     f.a.unit.SetAiPlanner(nullptr);
     game.commands = nullptr;
@@ -1982,7 +1982,7 @@ void camp_ranged(bool canFire) {
     GameCore::XP2::Unit::Commands::Manager commands;
     commands.worlds.formation = &formations;
     f.game.commands = &commands;
-    BT::OperationAttackTarget::Execute(tree.m_definitions[0].Data, tree, manager, owner);
+    BT::OperationAttackTarget::Execute(tree.editDefinitions()[0].Data, tree, manager, owner);
     check(std::ranges::count(f.events, ops::Event{ops::EventType::inserted, 0, f.request.runtime_id}) == 1,
           "occupied camp submits one ranged order even with no attacks left");
     check(a.unit.HasProcessedTurn() && !a.move.CanMove() && a.unit.GetLocation() == from &&
@@ -2025,7 +2025,7 @@ void operation_siege() {
     owner.behavior_trees = &manager;
     BT::BehaviorTree tree;
     tree.Initialize(1, manager, false);
-    auto& node = tree.m_definitions.front();
+    auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_SIEGE_CITY, {}};
     const auto update = [&] { return BT::OperationSiegeCityNode::Update(node.Data, owner, tree); };
     const auto execute = [&] { BT::OperationSiegeCityNode::Execute(node.Data, tree, manager, owner); };
@@ -2048,7 +2048,7 @@ void operation_siege() {
     f.a.unit.operations.delayed_death = true;
     check(update() == BT_FAILURE, "dying siege unit ignored");
     f.a.unit.operations.delayed_death = false;
-    check(tree.UpdateNode(0, owner, node, tree.m_decisionStates[0]) == BT_SUCCESS, "siege leaf dispatch");
+    check(tree.UpdateNode(0, owner, node, tree.editDecisions()[0]) == BT_SUCCESS, "siege leaf dispatch");
 
     const PlotCoord east{to.x + 2, to.y}, eastApproach{to.x + 1, to.y};
     Participant support{f.grants.State(0), 0, 0x10003, east, f.promotions, f};
@@ -2217,8 +2217,8 @@ void operation_siege() {
           "ranged admission failure leaves siege unit unprocessed");
     a.move.attacks_remaining = 1;
     config.level = Religion::minor_level;
-    tree.m_actionStates[0] = update();
-    tree.DoGameCoreActions(tree.m_requestPriority);
+    tree.editActions()[0] = update();
+    tree.DoGameCoreActions(tree.GetRequestPriority());
     check(a.unit.HasProcessedTurn() && !a.move.attacks_remaining && f.hp > 0 && f.wall > 0 &&
           f.gameplay.calls == 603 && f.gameplay.seed == 0x327884b0,
           "city-state siege dispatch resolves a legal ranged attack with two draws");
@@ -2321,7 +2321,7 @@ void operation_district(bool stockTree, bool naval = false) {
     owner.behavior_trees = &manager;
     BT::BehaviorTree tree;
     tree.Initialize(1, manager, false);
-    auto& node = tree.m_definitions.front();
+    auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_CITY_ATTACK, {}};
     auto& assault = military.install(0x10003, owner);
     tree.AssignOperation(&assault);
@@ -2344,7 +2344,7 @@ void operation_district(bool stockTree, bool naval = false) {
     f.a.unit.operations.delayed_death = true;
     check(update() == BT_FAILURE, "delayed death excluded from controlled units");
     f.a.unit.operations.delayed_death = false;
-    check(tree.UpdateNode(0, owner, node, tree.m_decisionStates[0]) == BT_RUNNING, "city attack dispatch");
+    check(tree.UpdateNode(0, owner, node, tree.editDecisions()[0]) == BT_RUNNING, "city attack dispatch");
     auto& definitions = const_cast<GameCore::Definition::DistrictCollection&>(
         GameCore::Definitions::GetDistrictDefinitions());
     check(!definitions.size(), "empty district catalog before loading attack rules");
@@ -2480,14 +2480,14 @@ void operation_district(bool stockTree, bool naval = false) {
         [&](const GameCore::Combat::Results&) { assault.Uninitialize(); });
     if (naval) {
         auto* raid = manager.CreateBehaviorTree("Naval Superiority Tree", "Naval Superiority", nullptr, nullptr);
-        check(raid && raid->m_numNodes == 15, "stock tree for coastal bombardment");
+        check(raid && raid->nodeCount() == 15, "stock tree for coastal bombardment");
         raid->AddToAiControl(owner, AI::Control::ControlPriority{2});
         controlled.controller = raid->GetControlId();
         f.a.unit.SetAiController(controlled.controller);
-        auto& pillage = raid->m_definitions[13];
-        raid->m_actionStates[13] = raid->UpdateNode(13, owner, pillage, raid->m_decisionStates[13]);
-        raid->DoGameCoreActions(raid->m_requestPriority);
-        check(raid->m_actionStates[13] == BT_RUNNING && f.hp > 0 && f.wall > 0 &&
+        auto& pillage = raid->editDefinitions()[13];
+        raid->editActions()[13] = raid->UpdateNode(13, owner, pillage, raid->editDecisions()[13]);
+        raid->DoGameCoreActions(raid->GetRequestPriority());
+        check(raid->actions()[13] == BT_RUNNING && f.hp > 0 && f.wall > 0 &&
               !f.a.move.CanMove() && !f.a.move.attacks_remaining && f.a.unit.HasProcessedTurn() &&
               tactical.usedUnits() == GameCore::IdList{archer, archer} && f.gameplay.calls == 603,
               "naval pillage attacks a coastal combat district and spends two combat draws");
@@ -2519,7 +2519,7 @@ void operation_district(bool stockTree, bool naval = false) {
         manager.grants = &f.grants;
         manager.barbarians = &tribes;
         auto* attack = manager.CreateOneUseBehaviorTree("Barbarian City Attack", "Operation");
-        check(attack && attack->m_numNodes == 26, "loaded complete barbarian assault tree");
+        check(attack && attack->nodeCount() == 26, "loaded complete barbarian assault tree");
         const auto id = attack->GetTreeId();
         const AI::Control::ControlPriority priority{4};
         attack->AddToAiControl(owner, priority);
@@ -2540,9 +2540,9 @@ void operation_district(bool stockTree, bool naval = false) {
         team.UpdateUnits(attack->GetControlId(), {}, &game.players[barbarian], true, true);
         check(!assault.IsFinished() && assault.IsReady() && assault.IsActive() && team.size() == 1,
               "known city and ready team before stock dispatch");
-        check(attack->Update(priority) && attack->GetActionState() == BT_RUNNING && attack->m_actionsTaken,
+        check(attack->Update(priority) && attack->GetActionState() == BT_RUNNING && attack->actionsTaken(),
               "assault remains running during city attack");
-        const auto& result = attack->m_actionStates;
+        const auto& result = attack->actions();
         check(result[8] == BT_SUCCESS && result[9] == BT_READY && result[13] == BT_SUCCESS &&
               result[17] == BT_SUCCESS && result[19] == BT_SUCCESS && result[20] == BT_RUNNING &&
               result[22] == BT_SUCCESS && result[23] == BT_SUCCESS && result[25] == BT_READY,
@@ -2550,7 +2550,7 @@ void operation_district(bool stockTree, bool naval = false) {
         check(!f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && !f.a.move.attacks_remaining &&
               tactical.usedUnits() == GameCore::IdList{archer, archer} && f.hp > 0 && f.wall > 0 &&
               f.gameplay.calls == 603, "stock assault damages city with two combat draws");
-        check(assault.m_teams.empty() && !assault.IsActive() && attack->m_markForDestroy &&
+        check(assault.m_teams.empty() && !assault.IsActive() && attack->markedForDestroy() &&
               controlled.controller == attack->GetControlId(), "combat retires teams before tree cleanup");
         check(attack->CheckForDestroy(priority) && !manager.FindById(id) && !military.GetOperation(0x10003) &&
               control.controllers.empty() && controlled.controller == UINT32_MAX &&
@@ -2562,13 +2562,13 @@ void operation_district(bool stockTree, bool naval = false) {
     } else {
         assault.m_teams.emplace_back().m_teamMembers = {archer};
         assault.m_target.Location = observed.m_location = campLocation;
-        tree.m_actionStates[0] = tree.UpdateNode(0, owner, node, tree.m_decisionStates[0]);
-        check(tree.m_actionStates[0] == BT_RUNNING, "encampment dispatch before nearby district attack");
-        tree.DoGameCoreActions(tree.m_requestPriority);
+        tree.editActions()[0] = tree.UpdateNode(0, owner, node, tree.editDecisions()[0]);
+        check(tree.actions()[0] == BT_RUNNING, "encampment dispatch before nearby district attack");
+        tree.DoGameCoreActions(tree.GetRequestPriority());
         check(!f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && !f.a.move.attacks_remaining &&
               tactical.usedUnits() == GameCore::IdList{archer, archer} && f.hp > 0 && f.wall > 0 &&
               f.gameplay.calls == 603, "ranged hit then final pass consume the turn with two combat draws");
-        check(assault.m_teams.empty() && tree.m_actionsTaken, "distance-three hit tears down teams during combat");
+        check(assault.m_teams.empty() && tree.actionsTaken(), "distance-three hit tears down teams during combat");
         config.level = Initialization::barbarian;
         assault.m_teams.emplace_back().m_teamMembers = {archer};
         execute();

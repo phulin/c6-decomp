@@ -226,15 +226,15 @@ void Assignment(GameCore::Player::Instance& player, Unit& unit) {
     op.m_teams[1].m_isFullStrength = true;
     check(op.IsFullStrength());
     op.Uninitialize();
-    check(tree.m_markForDestroy && op.m_teams.empty() && op.GetControlId() == 0x80000005);
+    check(tree.markedForDestroy() && op.m_teams.empty() && op.GetControlId() == 0x80000005);
     check(op.GetTreeManagerId() == UINT32_MAX && op.GetTreeControlId() == UINT32_MAX);
-    tree.m_markForDestroy = false;
+    tree.editDestroyFlag() = false;
     {
         Operation temporary;
         temporary.m_player = &player;
         temporary.m_treeManagerId = tree.GetTreeId();
     }
-    check(tree.m_markForDestroy);
+    check(tree.markedForDestroy());
     player.ai_control->units.clear();
 }
 using Player = GameCore::Player::Instance;
@@ -1586,8 +1586,8 @@ void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
     auto& factory = Factory::Edit();
     auto& prototype = factory.configure(rows)[0];
     prototype.Initialize(1, factory.prototypeManager(), true);
-    prototype.m_definitions[0] = {NODE_SHAPE::NS_LEAF, NODE_TYPE::NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
-    prototype.m_decisionStates[0].Jump = 1;
+    prototype.editDefinitions()[0] = {NODE_SHAPE::NS_LEAF, NODE_TYPE::NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
+    prototype.editDecisions()[0].Jump = 1;
     auto& trees = player.GetBehaviorTreeManager();
     OperationDef def;
     def.NameHash = int(GameCore::Utilities::MakeHash("Order"));
@@ -1618,7 +1618,7 @@ void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
     check(op && op->GetEnemyPlayer() == Enemy{1} && op->GetTargetPoint() == city.GetLocation());
     check(op->m_rallyPoint == tribe.camp && !op->m_target.Rally.IsValid());
     auto* tree = trees.FindById(op->GetTreeManagerId());
-    check(tree && tree->GetOperation() == op && tree->m_isTemporary && tree->m_ownerName == "Tribe 1");
+    check(tree && tree->GetOperation() == op && tree->temporary() && tree->ownerName() == "Tribe 1");
     check(tree->GetTrigger().City == &city && tree->GetTrigger().Count == 1 && int(tree->GetTrigger().Handicap) == 6);
     check(tree->GetRequestPriority() == def.Priority && player.GetAiControlManager().Find(op->GetTreeControlId()));
     check(op->IsActive() && military.HasActiveOperationAgainst(Enemy{1}, false, city.GetLocation(), 0));
@@ -1643,7 +1643,7 @@ void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
           !military.HasActiveOperationAgainst(Enemy{0}, false, Coord::Default(), 5));
     check(tribe.raiding_tree == UINT32_MAX && tribe.attack_tree == UINT32_MAX);
     military.EndOperation(op->GetControlId());
-    check(tree->m_markForDestroy);
+    check(tree->markedForDestroy());
     world.config.slots[1].status = 1;
     check(manager.StartOperationWithCityTarget(1, "Order", 1, 19));
     op = military.GetOperation(0x20000);

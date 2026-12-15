@@ -6,7 +6,7 @@ namespace GameCore::AI::Control {
 Callbacks::Callbacks() = default;
 
 // Linux XP2 RVA 0x213d490
-const std::string& Callbacks::GetName() const {
+const String::Basic& Callbacks::GetName() const {
     return s_DefaultName;
 }
 

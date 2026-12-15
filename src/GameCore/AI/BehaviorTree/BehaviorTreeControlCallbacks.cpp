@@ -9,7 +9,7 @@ BehaviorTreeControlCallbacks::BehaviorTreeControlCallbacks(BehaviorTree * tree) 
 }
 
 // Linux XP2 RVA 0x26b3d50
-const std::string& BehaviorTreeControlCallbacks::GetName() const {
+const String::Basic& BehaviorTreeControlCallbacks::GetName() const {
     return m_parent->GetTreeName();
 }
 

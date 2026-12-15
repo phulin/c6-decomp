@@ -963,11 +963,11 @@ void moveUnitNode() {
     manager.Initialize(&player);
     BT::BehaviorTree tree;
     tree.Initialize(1, manager, false);
-    tree.m_controlId = 17;
-    auto& node = tree.m_definitions.front();
+    tree.editControlId() = 17;
+    auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_MOVEUNIT, {BT::MoveUnitData{}}};
     auto& data = node.Data.get<BT::MoveUnitData>();
-    auto update = [&] { return tree.UpdateNode(0, player, node, tree.m_decisionStates[0]); };
+    auto update = [&] { return tree.UpdateNode(0, player, node, tree.editDecisions()[0]); };
     auto execute = [&] { BT::MoveUnitNode::Execute(node.Data, tree, manager, player); };
     data.ChosenUnit = 123;
     check(update() == BT_SUCCESS && data.ChosenUnit == UINT32_MAX, "empty controller forgets selection");
@@ -1049,10 +1049,10 @@ void moveUnitNode() {
     data.ChosenUnit = UINT32_MAX;
     planner.AddReachablePosition(target, origin, 1, Q8{1}, false);
     unit.SetAiPlanner(&planner);
-    tree.m_actionStates[0] = update();
-    check(tree.m_actionStates[0] == BT_SUCCESS && data.ChosenUnit == id && unit.GetAiController() == UINT32_MAX &&
+    tree.editActions()[0] = update();
+    check(tree.actions()[0] == BT_SUCCESS && data.ChosenUnit == id && unit.GetAiController() == UINT32_MAX &&
           view.controller == UINT32_MAX, "spare moves release both controller views");
-    tree.DoGameCoreActions(tree.m_requestPriority);
+    tree.DoGameCoreActions(tree.GetRequestPriority());
     std::vector<int> inserted;
     for (const auto& [key, event] : f.events)
         if (key == id && event.type == ops::EventType::inserted) inserted.push_back(*event.first);
@@ -1106,7 +1106,7 @@ void operationMoveNode() {
     player.behavior_trees = &manager;
     BT::BehaviorTree tree;
     tree.Initialize(1, manager, false);
-    auto& node = tree.m_definitions.front();
+    auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_MOVE, {BT::OperationMoveData{}}};
     auto& data = node.Data.get<BT::OperationMoveData>();
     auto update = [&] { return BT::OperationMoveNode::Update(node.Data, player, tree); };
@@ -1177,7 +1177,7 @@ void operationMoveNode() {
     planner.AddReachablePosition(target, origin, 1, {}, false);
     check(update() == BT_RUNNING, "arrival with no spare moves does not complete the approach");
     planner.AddReachablePosition(target, origin, 1, Q8::FromRaw(1), false);
-    check(tree.UpdateNode(0, player, node, tree.m_decisionStates[0]) == BT_SUCCESS && !data.GoodPosition,
+    check(tree.UpdateNode(0, player, node, tree.editDecisions()[0]) == BT_SUCCESS && !data.GoodPosition,
           "one raw movement tick to spare completes the approach before arrival");
     data.AlwaysRunning.Initialize(flags, int(BOOL_DATA), flags->emplace(true));
     check(update() == BT_RUNNING && !data.GoodPosition, "continuous operation suppresses arrival");
@@ -1246,8 +1246,8 @@ void operationMoveNode() {
         definitions->global_ai.Uninitialize();
     }
     unit.operations.timer = 1;
-    tree.m_actionStates[0] = update();
-    tree.DoGameCoreActions(tree.m_requestPriority);
+    tree.editActions()[0] = update();
+    tree.DoGameCoreActions(tree.GetRequestPriority());
     auto& queue = unit.operations.queue;
     check(unit.HasProcessedTurn() && queue.size() == 1 && queue.front().flags == 0x9000 &&
           queue.front().parameters->target == target, "city-state exploration order uses target and land flags");
@@ -1469,10 +1469,10 @@ void campOrders(Test::DefinitionContext& definitions, bool disperse, bool active
         check(manager.DoTurn(priority), "camp tree finished its decision pass");
         tree = manager.FindById(treeId);
         check(tree && tree->GetOperation() == op && tree->GetActionState() == BT_RUNNING &&
-              tree->GetPresentValue().AsInt() == 50 && tree->m_actionStates[5] == BT_SUCCESS &&
-              tree->m_actionStates[8] == BT_SUCCESS && tree->m_actionStates[11] == BT_SUCCESS &&
-              tree->m_actionStates[12] == BT_READY && tree->m_actionStates[17] == BT_SUCCESS &&
-              tree->m_actionStates[21] == BT_RUNNING, "recruit, skip rally movement and run the SQL attack");
+              tree->GetPresentValue().AsInt() == 50 && tree->actions()[5] == BT_SUCCESS &&
+              tree->actions()[8] == BT_SUCCESS && tree->actions()[11] == BT_SUCCESS &&
+              tree->actions()[12] == BT_READY && tree->actions()[17] == BT_SUCCESS &&
+              tree->actions()[21] == BT_RUNNING, "recruit, skip rally movement and run the SQL attack");
         const auto& team = op->m_teams.front();
         check(team.m_teamMembers == GameCore::IdList{unit.GetID()} && team.GetNewUnits() == team.m_teamMembers &&
               team.m_perRequirement[0] == 1 && team.m_perRequirement[1] == 1 && op->IsReady() &&
@@ -1481,7 +1481,7 @@ void campOrders(Test::DefinitionContext& definitions, bool disperse, bool active
     } else {
         targets.EditKnowledgeBase().m_barbarians.emplace_back(GameCore::Map::Plot::Instance{terrain, *site});
         tree = manager.CreateBehaviorTree("Simple Operation Attack", "Attack Barb Camp", nullptr, nullptr);
-        check(tree && tree->m_numNodes == 22 && tree->m_definitions[21].NodeType == BT::NODE_TYPE::NT_OPERATION_ATTACK,
+        check(tree && tree->nodeCount() == 22 && tree->definitions()[21].NodeType == BT::NODE_TYPE::NT_OPERATION_ATTACK,
               "SQL camp attack leaf");
         auto& op = military.install(0x10003, player);
         op.m_target.TargetType = AI::AiTargetType{0};
@@ -1491,7 +1491,7 @@ void campOrders(Test::DefinitionContext& definitions, bool disperse, bool active
         tree->AssignOperation(&op);
         tree->AddToAiControl(player, AI::Control::ControlPriority{3});
         controlled.controller = tree->GetControlId();
-        auto& node = tree->m_definitions[21];
+        auto& node = tree->editDefinitions()[21];
         auto execute = [&] { BT::OperationAttackTarget::Execute(node.Data, *tree, manager, player); };
         team.SetTargetPoint(PlotCoord::Default());
         execute();
@@ -1505,9 +1505,9 @@ void campOrders(Test::DefinitionContext& definitions, bool disperse, bool active
         check(!unit.HasProcessedTurn() && unit.GetLocation() == origin && !f.stats.GetBarbarianCampsCleared(),
               "invalid team target, human and external major leave camp untouched");
 
-        tree->m_actionStates[21] = tree->UpdateNode(21, player, node, tree->m_decisionStates[21]);
-        check(tree->m_actionStates[21] == BT_RUNNING, "known camp and controlled unit run the attack");
-        tree->DoGameCoreActions(tree->m_requestPriority);
+        tree->editActions()[21] = tree->UpdateNode(21, player, node, tree->editDecisions()[21]);
+        check(tree->actions()[21] == BT_RUNNING, "known camp and controlled unit run the attack");
+        tree->DoGameCoreActions(tree->GetRequestPriority());
     }
     check(unit.GetLocation() == target && actor.operations.formation->formation.location == target &&
           f.grants.occupants.GetUnitCount(target, 0) == 1 && unit.HasProcessedTurn() &&
@@ -1525,9 +1525,9 @@ void campOrders(Test::DefinitionContext& definitions, bool disperse, bool active
     if (recruit) check(f.builder.areas.at(4).counts.at(1) == 0, "entry removes the only camp in the area");
     if (!disperse) check(!f.grants.occupants.GetUnitCount(origin, 0), "entry vacates the origin");
     roster.manager.SetProcessedTurn(unit.GetID(), false);
-    BT::OperationAttackTarget::Execute(tree->m_definitions[21].Data, *tree, manager, player);
+    BT::OperationAttackTarget::Execute(tree->editDefinitions()[21].Data, *tree, manager, player);
     check(!unit.HasProcessedTurn() && !f.gameplay.calls, "exhausted units skipped on every pass");
-    manager.DestroyTree(tree->GetTreeId(), recruit ? tree->m_operationId : UINT32_MAX);
+    manager.DestroyTree(tree->GetTreeId(), recruit ? tree->operationId() : UINT32_MAX);
     military.Uninitialize();
     manager.Uninitialize();
     unit.SetAiPlanner(nullptr);
@@ -1679,14 +1679,14 @@ void retaliationOrders(Test::DefinitionContext& definitions) {
           "manager destruction releases the live retaliation subscriptions");
     auto* tree = manager.FindById(treeId);
     check(tree && tree->GetOperation() && tree->GetOperation()->GetTargetPoint() == target &&
-          tree->GetOperation()->m_rallyPoint == rally && tree->m_ownerName == "Free City 0" &&
-          tree->m_numNodes == 16, "retaliation targets the first recycled city slot and rallies at home");
+          tree->GetOperation()->m_rallyPoint == rally && tree->ownerName() == "Free City 0" &&
+          tree->nodeCount() == 16, "retaliation targets the first recycled city slot and rallies at home");
     manager.DoTurnActivate(raid.Priority, true);
     check(manager.DoTurn(raid.Priority), "Free Cities complete the decision pass");
     tree = manager.FindById(treeId);
-    check(tree && tree->m_actionStates[1] == BT_SUCCESS && tree->m_actionStates[4] == BT_FAILURE &&
-          tree->m_actionStates[7] == BT_SUCCESS && tree->m_actionStates[8] == BT_RUNNING &&
-          tree->m_actionStates[9] == BT_READY && tree->GetActionState() == BT_RUNNING,
+    check(tree && tree->actions()[1] == BT_SUCCESS && tree->actions()[4] == BT_FAILURE &&
+          tree->actions()[7] == BT_SUCCESS && tree->actions()[8] == BT_RUNNING &&
+          tree->actions()[9] == BT_READY && tree->GetActionState() == BT_RUNNING,
           "the SQL assault recruits, skips the threat response and approaches the target");
     check(tree->GetOperation()->IsReady() && tree->GetOperation()->m_teams.front().size() == 2 &&
           unit.GetAiController() == tree->GetControlId() && first.controller == tree->GetControlId(),
@@ -1701,7 +1701,7 @@ void retaliationOrders(Test::DefinitionContext& definitions) {
           !f.gameplay.calls && f.gameplay.seed == 123, "the live raid advances to the rally without gameplay RNG");
     unit.SetAiPlanner(nullptr);
     const auto raidController = tree->GetControlId();
-    manager.DestroyTree(treeId, tree->m_operationId);
+    manager.DestroyTree(treeId, tree->operationId());
     check(!control.Find(raidController) && unit.GetAiController() == UINT32_MAX &&
           partner.unit.GetAiController() == UINT32_MAX && first.controller == UINT32_MAX &&
           second.controller == UINT32_MAX && !f.gameplay.calls, "raid teardown releases both warriors and views");
@@ -1738,8 +1738,8 @@ void protectUnitNode() {
     manager.Initialize(&player);
     BT::BehaviorTree tree;
     tree.Initialize(1, manager, false);
-    tree.m_controlId = 17;
-    auto& node = tree.m_definitions.front();
+    tree.editControlId() = 17;
+    auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_PROTECT_UNIT, {BT::ProtectUnitData{}}};
     auto& data = node.Data.get<BT::ProtectUnitData>();
     auto update = [&] { return BT::ProtectUnitNode::Update(node.Data, player, tree); };
@@ -1865,9 +1865,9 @@ void protectUnitNode() {
     data.NumUnitsToProtect = 0;
     execute();
     check(!unit.HasProcessedTurn() && unit.GetLocation() == origin, "human, current influence, damage and count gates");
-    tree.m_actionStates[0] = tree.UpdateNode(0, player, node, tree.m_decisionStates[0]);
-    check(tree.m_actionStates[0] == BT_RUNNING && data.NumUnitsToProtect == 1, "protection leaf dispatch");
-    tree.DoGameCoreActions(tree.m_requestPriority);
+    tree.editActions()[0] = tree.UpdateNode(0, player, node, tree.editDecisions()[0]);
+    check(tree.actions()[0] == BT_RUNNING && data.NumUnitsToProtect == 1, "protection leaf dispatch");
+    tree.DoGameCoreActions(tree.GetRequestPriority());
     std::vector<int> inserted;
     for (const auto& [key, event] : f.events)
         if (key == id && event.type == ops::EventType::inserted) inserted.push_back(*event.first);
@@ -1921,7 +1921,7 @@ void operationPillageCity(bool barbarian, bool raider = false) {
     player.behavior_trees = &manager;
     BT::BehaviorTree tree;
     tree.Initialize(1, manager, false);
-    auto& node = tree.m_definitions.front();
+    auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_PILLAGE, {BT::OperationPillageData{}}};
     auto& fields = node.Data.get<BT::OperationPillageData>();
     auto update = [&] { return BT::OperationPillageCityNode::Update(node.Data, player, tree); };
@@ -1956,8 +1956,8 @@ void operationPillageCity(bool barbarian, bool raider = false) {
     a.unit.operations.delayed_death = true;
     check(update() == BT_FAILURE, "dying controlled unit");
     a.unit.operations.delayed_death = false;
-    tree.m_actionStates[0] = tree.UpdateNode(0, player, node, tree.m_decisionStates[0]);
-    check(tree.m_actionStates[0] == BT_SUCCESS, "live pillage controller dispatch");
+    tree.editActions()[0] = tree.UpdateNode(0, player, node, tree.editDecisions()[0]);
+    check(tree.actions()[0] == BT_SUCCESS, "live pillage controller dispatch");
 
     UnitPillage::World pillage{f.builder, f};
     Score::Player score;
@@ -2115,7 +2115,7 @@ void operationPillageCity(bool barbarian, bool raider = false) {
         check(!second.unit.HasProcessedTurn() && second.operations.unit.CanMove(),
               "equal distance keeps the first team member");
     } else {
-        tree.DoGameCoreActions(tree.m_requestPriority);
+        tree.DoGameCoreActions(tree.GetRequestPriority());
     }
     std::vector<int> inserted;
     for (const auto& [key, event] : f.events)
@@ -2173,7 +2173,7 @@ void operationProtectUnits(bool barbarian) {
     player.behavior_trees = &manager;
     BT::BehaviorTree tree;
     tree.Initialize(1, manager, false);
-    auto& node = tree.m_definitions.front();
+    auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_PROTECT, {BT::OperationProtectUnitsData{}}};
     auto& data = node.Data.get<BT::OperationProtectUnitsData>();
     auto update = [&] { return BT::OperationProtectUnits::Update(node.Data, player, tree); };
@@ -2263,8 +2263,8 @@ void operationProtectUnits(bool barbarian) {
     MovementOrders orders{f, a, rules, influence, barbarian ? &pillage : nullptr};
     if (barbarian) {
         a.operations.unit.domain = 0;
-        unit.SetAiController(tree.m_operationId);
-        NpcUnit controlled{.controller = tree.m_operationId, .record = &unit};
+        unit.SetAiController(tree.operationId());
+        NpcUnit controlled{.controller = tree.operationId(), .record = &unit};
         control.units.push_back(&controlled);
         team.m_endangeredMembers.clear();
         execute();
@@ -2315,9 +2315,9 @@ void operationProtectUnits(bool barbarian) {
     data.EndangeredUnits = false;
     execute();
     check(!unit.HasProcessedTurn() && unit.GetLocation() == origin, "human and cleared protection flag block orders");
-    tree.m_actionStates[0] = tree.UpdateNode(0, player, node, tree.m_decisionStates[0]);
-    check(tree.m_actionStates[0] == BT_SUCCESS && data.EndangeredUnits, "successful protection leaf dispatch");
-    tree.DoGameCoreActions(tree.m_requestPriority);
+    tree.editActions()[0] = tree.UpdateNode(0, player, node, tree.editDecisions()[0]);
+    check(tree.actions()[0] == BT_SUCCESS && data.EndangeredUnits, "successful protection leaf dispatch");
+    tree.DoGameCoreActions(tree.GetRequestPriority());
     std::vector<int> inserted;
     for (const auto& [key, event] : f.events)
         if (key == id && event.type == ops::EventType::inserted) inserted.push_back(*event.first);
@@ -2362,10 +2362,10 @@ void decodeUnits() {
     view.record = &a.unit;
     control.units.push_back(&view);
     bt::BehaviorTree tree;
-    tree.m_controlId = 18;
+    tree.editControlId() = 18;
     bt::NodeData node{bt::DecodeTriggerData{}};
     auto update = [&] { return bt::DecodeTriggerNode::Update(node, BT_READY, false, player, tree); };
-    tree.m_trigger.UnitList = {UINT32_MAX, a.unit.id};
+    tree.editTrigger().UnitList = {UINT32_MAX, a.unit.id};
     a.unit.SetAiController(42);
     a.unit.operations.delayed_death = true;
     check(update() == BT_FAILURE && joined() && a.unit.GetAiController() == 42, "missing and dying units ignored");
@@ -2374,19 +2374,19 @@ void decodeUnits() {
     check(update() == BT_SUCCESS && joined() && a.unit.GetAiController() == 18 && view.controller == 18,
           "rejected exit still claims live unit");
     f.processor.players[0].active = true;
-    tree.m_controlId = 19;
+    tree.editControlId() = 19;
     bt::Blackboard board;
     auto* list = board.GetList<bt::PriorityList<GameCore::UnitTypes>>(bt::DataTypes::UNIT_LIST);
     auto& units = node.get<bt::DecodeTriggerData>().OutputUnits;
     units.Initialize(list, int(bt::DataTypes::UNIT_LIST), list->emplace({}));
-    tree.m_trigger.Unit1 = GameCore::UnitTypes{0};
+    tree.editTrigger().Unit1 = GameCore::UnitTypes{0};
     check(update() == BT_SUCCESS && !joined() && a.unit.GetAiController() == 19 &&
           view.controller == 19 && !f.gameplay.calls, "successful exit updates roster and controller");
     check(units.Get()->size() == 1 && units.Get()->front().Priority == bt::BEHAVIOR_TREE_PRIORITY::BTP_LOW_PRIORITY,
           "owned unit type receives low priority");
     check(!roster.city_manager && tree.GetPresentValue().raw == 3 * 256,
           "unit bid comes from the live city before the roster binds its AI manager");
-    tree.m_trigger.UnitList = {b.unit.id};
+    tree.editTrigger().UnitList = {b.unit.id};
     check(update() == BT_SUCCESS && b.unit.GetAiController() == 19 && control.findUnit(b.unit.id) &&
           control.findUnit(b.unit.id)->controller == 19,
           "newly controlled singleton visible to subsequent decisions");
@@ -3118,11 +3118,11 @@ void explorerMoves(Test::DefinitionContext& definitions) {
             manager.Initialize(&player);
             BT::BehaviorTree tree;
             tree.Initialize(1, manager, false);
-            tree.m_controlId = 17;
-            auto& node = tree.m_definitions.front();
+            tree.editControlId() = 17;
+            auto& node = tree.editDefinitions().front();
             node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_NAVAL_PATROL, {}};
             node.Data.SyncNodeData(node.NodeType, manager.EditBlackboard());
-            const auto update = [&] { return tree.UpdateNode(0, player, node, tree.m_decisionStates[0]); };
+            const auto update = [&] { return tree.UpdateNode(0, player, node, tree.editDecisions()[0]); };
             const auto execute = [&] { BT::NavalPatrolNode::Execute(node.Data, tree, manager, player); };
             check(update() == BT::ACTION_STATE::BT_FAILURE, "patrol requires controlled units");
             auto& controlled = patrolControl.trackUpgrade(unit);
@@ -3131,8 +3131,8 @@ void explorerMoves(Test::DefinitionContext& definitions) {
             unit.operations.delayed_death = true;
             check(update() == BT::ACTION_STATE::BT_FAILURE, "dying units cannot keep a patrol running");
             unit.operations.delayed_death = false;
-            tree.m_actionStates[0] = update();
-            check(tree.m_actionStates[0] == BT::ACTION_STATE::BT_RUNNING, "live patrol keeps running");
+            tree.editActions()[0] = update();
+            check(tree.actions()[0] == BT::ACTION_STATE::BT_RUNNING, "live patrol keeps running");
             const auto movesLeft = std::exchange(a.operations.unit.remaining_q8, 0);
             execute();
             a.operations.unit.remaining_q8 = movesLeft;
@@ -3141,7 +3141,7 @@ void explorerMoves(Test::DefinitionContext& definitions) {
             unit.operations.location = origin;
             check(!unit.HasProcessedTurn() && unit.operations.queue.empty(), "patrol skips exhausted and unplaced units");
             unit.operations.timer = 1;
-            tree.DoGameCoreActions(tree.m_requestPriority);
+            tree.DoGameCoreActions(tree.GetRequestPriority());
             check(unit.HasProcessedTurn() && unit.GetLocation() == origin && unit.operations.queue.size() == 1 &&
                   !unit.operations.queue.front().flags &&
                   unit.operations.queue.front().parameters->target == f.neighbor(3)->location &&
@@ -3876,17 +3876,17 @@ void TacticalScenario::navalPatrol(Test::DefinitionContext& definitions,
     control.DoTurn(true, f.gameplay);
     auto* tree = manager.FindById(treeId);
     check(control.IsDoneTurn() && tree && tree->GetActionState() == BT_RUNNING &&
-          tree->m_actionStates[4] == BT_SUCCESS && tree->m_actionStates[13] == BT_RUNNING &&
-          tree->m_actionStates[14] == BT_RUNNING && unit.GetAiController() == tree->GetControlId(),
+          tree->actions()[4] == BT_SUCCESS && tree->actions()[13] == BT_RUNNING &&
+          tree->actions()[14] == BT_RUNNING && unit.GetAiController() == tree->GetControlId(),
           "the SQL tree recruits the ship and runs both naval leaves");
     if (hostile) {
-        check(tree->m_actionStates[9] == BT_RUNNING && tree->m_actionStates[11] == BT_RUNNING &&
-              tree->m_actionStates[12] == BT_SUCCESS && op->GetTargetPoint() == coast->location &&
+        check(tree->actions()[9] == BT_RUNNING && tree->actions()[11] == BT_RUNNING &&
+              tree->actions()[12] == BT_SUCCESS && op->GetTargetPoint() == coast->location &&
               op->m_rallyPoint == coast->location && f.grants.occupants.GetUnitCount(coast->location, 0) == 1,
               "a visible rival redirects the team and enters the move and attack subtree");
     } else {
-        check(tree->m_actionStates[9] == BT_SUCCESS && tree->m_actionStates[11] == BT_READY &&
-              tree->m_actionStates[12] == BT_READY && op->GetTargetPoint() == origin,
+        check(tree->actions()[9] == BT_SUCCESS && tree->actions()[11] == BT_READY &&
+              tree->actions()[12] == BT_READY && op->GetTargetPoint() == origin,
               "without an enemy ship the tree leaves the move and attack subtree idle");
     }
     check(op->IsReady() && op->GetCombatStrength() == 30 &&
@@ -3902,7 +3902,7 @@ void TacticalScenario::navalPatrol(Test::DefinitionContext& definitions,
           f.grants.occupants.GetUnitCount(approach->location, 0) == 1 && unit.operations.queue.empty() &&
           a.operations.unit.remaining_q8 == (hostile ? 0 : 512) && !f.gameplay.calls && f.gameplay.seed == 123,
           "one Move To either exhausts the ship approaching its rival or spends one point patrolling");
-    manager.DestroyTree(treeId, tree->m_operationId);
+    manager.DestroyTree(treeId, tree->operationId());
     military.Uninitialize();
     manager.Uninitialize();
     unit.SetAiPlanner(nullptr);
@@ -3929,7 +3929,7 @@ void TacticalScenario::operationDistrictPillage() {
     auto& op = military.install(0x10003, player);
     tree.AssignOperation(&op);
     op.m_teams.emplace_back().m_teamMembers = {unit.GetID()};
-    auto& node = tree.m_definitions.front();
+    auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_PILLAGE, {BT::OperationPillageData{}}};
 
     // The initial target must be under the actor. A canal lets a ship leave
@@ -5820,7 +5820,7 @@ void promotionMoves(Test::DefinitionContext& definitions) {
     manager.grants = &f.grants;
     BT::BehaviorTree tree;
     tree.Initialize(1, manager, false);
-    auto& node = tree.m_definitions.front();
+    auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_PROTECT, {BT::OperationProtectUnitsData{}}};
     auto& op = military.install(0x10003, player);
     tree.AssignOperation(&op);
@@ -6053,8 +6053,8 @@ void formationNode() {
     manager.Initialize(&player);
     BT::BehaviorTree tree;
     tree.Initialize(1, manager, false);
-    tree.m_controlId = 18;
-    auto& node = tree.m_definitions.front();
+    tree.editControlId() = 18;
+    auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_MAKE_FORMATION, {BT::MakeFormationData{}}};
     auto& op = military.install(0x10003, player);
     op.m_teams.resize(1);
@@ -6078,9 +6078,9 @@ void formationNode() {
     execute();
     check(!joined(), "inactive player command rejected");
     f.processor.players[0].active = true;
-    tree.m_actionStates[0] = BT::ACTION_STATE::BT_RUNNING;
-    tree.m_markForDestroy = true; // Isolate execution from ReleaseUnusedUnits.
-    tree.DoGameCoreActions(tree.m_requestPriority);
+    tree.editActions()[0] = BT::ACTION_STATE::BT_RUNNING;
+    tree.MarkForDestroy(); // Isolate execution from ReleaseUnusedUnits.
+    tree.DoGameCoreActions(tree.GetRequestPriority());
     check(joined() && !a.unit.processed_turn && !b.unit.processed_turn, "running leaf enters formation");
     auto* flags = manager.EditBlackboard().GetList<bool>(BT::DataTypes::BOOL_DATA);
     node.Data.get<BT::MakeFormationData>().DestroyFormation.Initialize(
