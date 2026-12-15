@@ -406,6 +406,15 @@ After founding, a direct frontier purchase attempt verifies that the stock
 city-state annexation restriction leaves the treasury and all accounts intact.
 This check does not establish an autonomous request for that tile.
 
+The separate [economicTribes check](../tests/GameCore/AI/CityBuild.cpp)
+supplies attack and raid trees that already target a minor. A threatened
+city allows the economic listener to try the attacking tribe first. An
+executed request ends the search even if the clan rejects payment. The
+stock scouting path at `0x28272a3` accepts major owners only. Incitement
+sets a separate rampage target. These checks establish payment and budget
+behavior for existing trees. Ordinary creation of those targets against a
+city-state remains unverified.
+
 The same check binds research, culture, military and diplomatic analysis.
 It accounts separately for the 128 first-impression draws during diplomacy
 setup. At founding, the city submits its 37 plot evaluations and waits
