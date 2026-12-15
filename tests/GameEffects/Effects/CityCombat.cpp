@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameEffects/Effects/CityCombat.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"

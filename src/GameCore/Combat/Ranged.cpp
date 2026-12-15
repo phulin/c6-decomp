@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -3492,5 +3493,27 @@ Hash PromotionClasses::GetCount() const { return size(); }
 
 // Linux XP2 RVA 0x20e9c30
 const Hash* PromotionClasses::At(Hash i) const { return i < size() ? &hashes[i] : nullptr; }
+
+UnitProposal::UnitProposal(const GameCore::Combat::Manager& manager, const GameCore::Combat::Results& r)
+    : proposals(r.district ? nullptr : CombatProposalsFor(manager)) {
+    if (proposals)
+        id = proposals->ProposeCombat({r.attacker->maintenance.unit.health, r.defender->maintenance.unit.health,
+            manager.sight.tiles.map.GetPlot(r.location), Combat::CombatType(r.type)});
+}
+
+UnitProposal::~UnitProposal() { forget(); }
+
+Combat::MeleeContext UnitProposal::bind(Combat::MeleeContext context) const {
+    if (proposals) {
+        context.proposals = proposals;
+        context.proposal_id = id;
+    }
+    return context;
+}
+
+void UnitProposal::forget() {
+    if (proposals) proposals->ForgetCombat(id);
+    proposals = nullptr;
+}
 
 } // namespace Simulation::RangedOperations

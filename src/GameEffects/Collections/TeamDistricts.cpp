@@ -1,3 +1,4 @@
+#include "GameCore/City/Districts/Production.hpp"
 #include "GameEffects/Collections/TeamDistricts.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"

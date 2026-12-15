@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Building_XP2.hpp"
 #include "GameEffects/Effects/CityGrantHero.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"

@@ -14,28 +14,14 @@ class UnitProposal {
     GameEffects::CombatProposals::Id id{};
 
 public:
-    UnitProposal(const GameCore::Combat::Manager& manager, const GameCore::Combat::Results& r)
-        : proposals(r.district ? nullptr : CombatProposalsFor(manager)) {
-        if (proposals)
-            id = proposals->ProposeCombat({r.attacker->maintenance.unit.health, r.defender->maintenance.unit.health,
-                manager.sight.tiles.map.GetPlot(r.location), Combat::CombatType(r.type)});
-    }
+    UnitProposal(const GameCore::Combat::Manager& manager, const GameCore::Combat::Results& r);
     UnitProposal(const UnitProposal&) = delete;
     UnitProposal& operator=(const UnitProposal&) = delete;
-    ~UnitProposal() { forget(); }
+    ~UnitProposal();
 
-    Combat::MeleeContext bind(Combat::MeleeContext context) const {
-        if (proposals) {
-            context.proposals = proposals;
-            context.proposal_id = id;
-        }
-        return context;
-    }
+    Combat::MeleeContext bind(Combat::MeleeContext context) const;
 
-    void forget() {
-        if (proposals) proposals->ForgetCombat(id);
-        proposals = nullptr;
-    }
+    void forget();
 };
 
 } // namespace Simulation::RangedOperations

@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "Serialization/PlayerID.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"

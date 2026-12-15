@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Player/Districts/Production.hpp"

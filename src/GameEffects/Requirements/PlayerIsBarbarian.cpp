@@ -1,3 +1,4 @@
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Requirements/PlayerIsBarbarian.hpp"
 #include "GameCore/Game/Initialization.hpp"
 

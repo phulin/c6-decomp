@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Game/GreatPeople.hpp"

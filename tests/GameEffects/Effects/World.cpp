@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"

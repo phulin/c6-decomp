@@ -1,3 +1,4 @@
+#include "Localization/String.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/AutoRegister.hpp"
 #include "GameEffects/EffectParameters.hpp"

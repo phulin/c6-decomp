@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Lua/IUnitReligion.hpp"
 #include "GameCore/Lua/ScriptUnits.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"

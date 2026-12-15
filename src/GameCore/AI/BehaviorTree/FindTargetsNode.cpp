@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/BehaviorTree/FindTargetsNode.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/AI/GlobalAi.hpp"

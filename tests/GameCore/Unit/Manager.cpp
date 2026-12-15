@@ -1,3 +1,4 @@
+#include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"

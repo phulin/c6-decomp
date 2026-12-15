@@ -14,6 +14,9 @@
 #include <string_view>
 #include <vector>
 
+namespace Simulation { struct UnitStart; }
+namespace Simulation::Combat { class HealthEffects; }
+namespace Simulation::SkipTurn { struct Effects; }
 namespace Simulation::Initialization { struct StartingGrants; }
 namespace GameCore::Map::Improvement { struct Builder; }
 namespace GameCore::Player { struct Congress; }

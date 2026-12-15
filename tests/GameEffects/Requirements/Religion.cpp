@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Religion.hpp"
 #include "GameCore/Player/Processor.hpp"

@@ -1,3 +1,5 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameCore/Game/Initialization.hpp"
 

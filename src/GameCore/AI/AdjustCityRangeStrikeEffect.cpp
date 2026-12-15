@@ -1,3 +1,4 @@
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/AI/AdjustCityRangeStrikeEffect.hpp"
 
 #include "GameCore/City/Districts.hpp"

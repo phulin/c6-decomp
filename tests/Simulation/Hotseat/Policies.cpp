@@ -1,3 +1,4 @@
+#include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "Simulation/Hotseat.hpp"

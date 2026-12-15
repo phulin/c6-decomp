@@ -1,3 +1,5 @@
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameEffects/Utilities.hpp"
 #include "GameEffects/Instance.hpp"

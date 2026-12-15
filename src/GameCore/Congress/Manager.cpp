@@ -3085,3 +3085,13 @@ const ResolutionTarget::Options<UnitOperationTypes>& ResolutionTarget::GetPossib
 }
 
 } // namespace GameCore::Congress
+
+namespace Simulation::Congress {
+
+Int add(Int a, Int b) { return static_cast<Int>(static_cast<Hash>(a) + b); }
+
+Int sub(Int a, Int b) { return static_cast<Int>(static_cast<Hash>(a) - b); }
+
+Int mul(Int a, Int b) { return static_cast<Int>(static_cast<Hash>(a) * b); }
+
+} // namespace Simulation::Congress

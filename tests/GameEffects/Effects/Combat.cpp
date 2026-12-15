@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "ModifierObjectViews.hpp"
 #include "DefinitionContext.hpp"

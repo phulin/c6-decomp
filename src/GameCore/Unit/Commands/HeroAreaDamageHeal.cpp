@@ -1,3 +1,4 @@
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Commands/HeroAreaDamageHeal.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"

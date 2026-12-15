@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -1423,3 +1424,12 @@ void Operation::SetWarReady(bool ready) {
 }
 
 } // namespace GameCore::AI::Operation
+
+namespace Simulation::Diplomacy {
+
+const GameCore::Game::DiplomaticRelations* operationRelations(const Initialization::Initializer& game) {
+    if (const auto* state = game.player_lifecycle.diplomacy) return &state->contacts.relations;
+    return game.components ? GameCore::Game::DiplomaticRelations::Get(*game.components) : nullptr;
+}
+
+} // namespace Simulation::Diplomacy

@@ -1,3 +1,4 @@
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/AI/AdjustCityCorpsArmyProductionEffect.hpp"
 #include "GameCore/Player/Instance.hpp"
 

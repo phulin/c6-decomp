@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "Simulation/Components/Game.hpp"

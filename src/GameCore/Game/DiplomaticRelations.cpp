@@ -1,3 +1,5 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "Simulation/Components/Game.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Requirements/CityHasCounterspy.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Instance.hpp"

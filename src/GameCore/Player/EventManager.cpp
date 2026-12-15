@@ -1,3 +1,6 @@
+#include "GameCore/Player/Culture/Policies.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"

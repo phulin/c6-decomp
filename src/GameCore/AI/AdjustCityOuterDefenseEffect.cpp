@@ -1,3 +1,4 @@
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/AI/AdjustCityOuterDefenseEffect.hpp"
 
 #include "GameCore/City/Districts.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

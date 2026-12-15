@@ -1,3 +1,4 @@
+#include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Founding.hpp"

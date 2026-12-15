@@ -1,3 +1,4 @@
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

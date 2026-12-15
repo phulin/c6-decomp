@@ -1,3 +1,5 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Growth.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

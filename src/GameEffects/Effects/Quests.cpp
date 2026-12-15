@@ -1,3 +1,4 @@
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Effects/Quests.hpp"
 #include "GameCore/Game/Eras.hpp"
 

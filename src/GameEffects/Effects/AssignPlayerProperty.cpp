@@ -53,3 +53,34 @@ bool AssignPlayerProperty::Remove(const Player& object) {
 }
 
 } // namespace GameEffects::Effects
+
+namespace Simulation::Modifiers::Property {
+
+bool write(Data::TypedVariantMap& properties, std::uint32_t key, const std::string& original,
+           const std::string& value, Storage storage) {
+    switch (LexicalConversion::GetLexicalType(original)) {
+    case LexicalConversion::Integer: {
+        int number = 0;
+        GameEffects::LexicalConversion::Convert(value, number);
+        if (storage == Storage::player_buffer)
+            properties.SetOwnedBuffer(key, Data::VariantValueType::dvt_Int32, &number, sizeof(number), 1);
+        else properties.SetVariant(key, number);
+        return true;
+    }
+    case LexicalConversion::Decimal: {
+        float number = 0;
+        LexicalConversion::Convert(value, number);
+        if (storage == Storage::player_buffer)
+            properties.SetOwnedBuffer(key, Data::VariantValueType::dvt_Float, &number, sizeof(number), 1);
+        else properties.SetVariant(key, number);
+        return true;
+    }
+    case LexicalConversion::Text:
+        properties.SetVariant(key, value.c_str());
+        return true;
+    default:
+        return false;
+    }
+}
+
+} // namespace Simulation::Modifiers::Property

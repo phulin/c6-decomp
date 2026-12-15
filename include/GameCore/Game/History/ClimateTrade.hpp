@@ -4,6 +4,8 @@
 
 #include "GameCore/Game/History/Manager.hpp"
 
+namespace Simulation { struct WorkerCityID; }
+
 namespace GameCore::Game::History {
 
 // Linux XP2 RVA 0x29f0c90 0x29ed690

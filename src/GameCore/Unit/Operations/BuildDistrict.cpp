@@ -1,3 +1,4 @@
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Unit/Operations/BuildDistrict.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

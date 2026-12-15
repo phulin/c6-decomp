@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "Serialization/DistrictStream.hpp"
 #include "GameCore/Game/Initialization.hpp"
 

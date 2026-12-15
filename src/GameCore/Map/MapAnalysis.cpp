@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/MapAnalysis.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 

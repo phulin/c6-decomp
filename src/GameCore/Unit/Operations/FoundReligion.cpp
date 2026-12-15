@@ -1,3 +1,5 @@
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Context/Globals.hpp"

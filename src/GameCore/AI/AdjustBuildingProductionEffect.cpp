@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/AI/AdjustBuildingProductionEffect.hpp"
 

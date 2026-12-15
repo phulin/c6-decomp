@@ -1,3 +1,4 @@
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/Effects/GoodyHut.hpp"

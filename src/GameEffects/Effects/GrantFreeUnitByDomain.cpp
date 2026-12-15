@@ -1,3 +1,4 @@
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 

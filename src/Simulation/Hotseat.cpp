@@ -1,3 +1,4 @@
+#include "GameCore/Tag/Repository.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"

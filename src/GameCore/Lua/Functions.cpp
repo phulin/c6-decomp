@@ -1,3 +1,4 @@
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Scripting/Manager.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"

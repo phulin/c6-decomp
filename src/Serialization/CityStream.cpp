@@ -1,3 +1,4 @@
+#include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "FAutoVariable.hpp"
 #include "Serialization/CityStream.hpp"

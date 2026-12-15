@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Manager.hpp"
 
 #include "GameCore/Context/Globals.hpp"

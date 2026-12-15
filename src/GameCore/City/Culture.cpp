@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Game/Initialization.hpp"

@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"

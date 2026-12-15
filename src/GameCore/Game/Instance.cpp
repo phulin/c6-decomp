@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariable.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/Instance.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "Simulation/NotificationUpdate.hpp"

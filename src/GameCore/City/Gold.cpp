@@ -1,3 +1,5 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/BuildingProduction.hpp"

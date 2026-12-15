@@ -1,3 +1,4 @@
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"

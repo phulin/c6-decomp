@@ -5,6 +5,7 @@
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
 
 namespace Simulation {
 
@@ -29,8 +30,7 @@ class HotseatUnits final : public SkipTurn::Effects {
         PlayerPromotions promotions;
         bool ready = false, notify = false;
         GameCore::Unit::Experience state;
-        Experience(Unit& unit, GameCore::Random& random)
-            : promotions{random, 5, {}, {}}, state(GameCore::Unit::Experience::Create(unit, promotions, ready, notify)) {}
+        Experience(Unit& unit, GameCore::Random& random);
     };
     std::map<Unit*, Experience> experience;
     std::vector<Simulation::Movement::Plot> plots;
@@ -57,10 +57,10 @@ class HotseatUnits final : public SkipTurn::Effects {
     GameCore::Unit::Operations::Manager* find(Id, Hash);
     const Simulation::Movement::Plot& tile(PlotCoord);
     Simulation::Movement::Occupants stack(PlotCoord, Id layer);
-    std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
-    void Send(Id, Hash, SkipTurn::Event) override {}
-    void ProcessPending() override {}
-    void UpdateEndTurnBlockingState(Id id) override { effects.UpdateEndTurnBlockingState(id); }
+    std::optional<bool> CanStartOperation(Id, Id, Id) override;
+    void Send(Id, Hash, SkipTurn::Event) override;
+    void ProcessPending() override;
+    void UpdateEndTurnBlockingState(Id id) override;
 
 public:
     HotseatUnits(GameCore::Map::Improvement::Builder&, GameCore::Exports::Context&, PlayerOperations::Effects&, std::int32_t mining);

@@ -2,6 +2,8 @@
 
 #include "GameCore/Map/ComponentIDFixedVector.hpp"
 
+namespace Serialization { class IStream; class OStream; }
+
 namespace Types {
 
 template<class T, int BlockSize, class Allocator, int Alignment>

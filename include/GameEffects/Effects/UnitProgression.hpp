@@ -4,6 +4,8 @@
 #include "GameCore/Unit/Progression.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
 
+namespace Simulation::UnitOperations { struct Disabled; }
+
 namespace GameEffects::Effects {
 
 // Definition arguments are resolved collection indices. Numeric arguments are signed Q8.

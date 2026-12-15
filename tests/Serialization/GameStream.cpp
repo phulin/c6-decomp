@@ -1,3 +1,4 @@
+#include "GameCore/Tag/Repository.hpp"
 #include "MapComponentFixture.hpp"
 #include "Serialization/PlayerID.hpp"
 #include "GameCore/Rules/Manager.hpp"

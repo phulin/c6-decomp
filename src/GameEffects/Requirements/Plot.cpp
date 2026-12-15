@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

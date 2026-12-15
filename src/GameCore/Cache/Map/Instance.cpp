@@ -1,3 +1,5 @@
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 
 #include "GameCore/Cache/District/EventStream/Entry.hpp"

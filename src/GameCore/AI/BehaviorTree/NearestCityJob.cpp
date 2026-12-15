@@ -1,3 +1,5 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/AI/BehaviorTree/NearestCityJob.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/BehaviorTree/AddGoalTechNode.hpp"
 #include "GameCore/Player/Instance.hpp"
 

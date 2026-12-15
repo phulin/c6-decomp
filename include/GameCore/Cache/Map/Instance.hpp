@@ -9,6 +9,8 @@
 #include "GameCore/Map/Reflection/Resources1.hpp"
 #include "GameCore/Map/IInstance.hpp"
 
+namespace Simulation::Initialization { struct Initializer; }
+
 namespace GameCore::Cache::Map {
 
 class Instance : public GameCore::Map::IInstance {

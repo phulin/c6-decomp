@@ -1,4 +1,6 @@
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Game/History/Manager.hpp"
+#include "GameCore/Game/History/Unsubscribe.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/History/CivicCompletedMomentDispatcher.hpp"
@@ -2195,3 +2197,12 @@ IHistoricMomentDispatcher::~IHistoricMomentDispatcher() {
 }
 
 } // namespace GameCore::Game::History
+
+namespace Simulation::History {
+
+void Unsubscribe(GameCore::Message::Handle& handle) {
+    if (GameCore::Context::Globals::GetGame()) handle.Unsubscribe();
+    handle.clear();
+}
+
+} // namespace Simulation::History

@@ -1,3 +1,4 @@
+#include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/AI/CityHasGoodDistrictRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"

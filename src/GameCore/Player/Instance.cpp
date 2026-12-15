@@ -1,3 +1,4 @@
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -2271,3 +2272,27 @@ const char * Instance::GetCivilizationDescription() const {
 }
 
 } // namespace GameCore::Player
+
+namespace Simulation {
+
+const GameCore::Game::Techs* DistrictTechRules(const GameCore::Player::Instance& player) {
+    if (const auto* upkeep = player.active_upkeep()) return &upkeep->tech_rules;
+    if (player.roster) return &player.roster->player.world.cities.grants.techs;
+    if (player.game) {
+        if (player.game->grants) return &player.game->grants->techs;
+        if (player.game->graphs) return &player.game->graphs->techs;
+    }
+    return nullptr;
+}
+
+const GameCore::Game::Culture* DistrictCivicRules(const GameCore::Player::Instance& player) {
+    if (const auto* upkeep = player.active_upkeep()) return &upkeep->civic_rules;
+    if (player.roster) return &player.roster->player.world.cities.grants.civics;
+    if (player.game) {
+        if (player.game->grants) return &player.game->grants->civics;
+        if (player.game->graphs) return &player.game->graphs->culture;
+    }
+    return nullptr;
+}
+
+} // namespace Simulation

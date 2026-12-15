@@ -1,3 +1,4 @@
+#include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

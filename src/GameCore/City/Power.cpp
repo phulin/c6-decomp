@@ -1,3 +1,4 @@
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/City/Power.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/EventManager.hpp"

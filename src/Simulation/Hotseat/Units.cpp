@@ -229,4 +229,15 @@ void HotseatUnits::inspect(Id owner, std::ostream& out) const {
         << a.group.HasMoved() << ' ' << a.unit.GetOperationQueue().size() << '\n';
 }
 
+HotseatUnits::Experience::Experience(Unit& unit, GameCore::Random& random)
+    : promotions{random, 5, {}, {}}, state(GameCore::Unit::Experience::Create(unit, promotions, ready, notify)) {}
+
+std::optional<bool> HotseatUnits::CanStartOperation(Id, Id, Id) { return {}; }
+
+void HotseatUnits::Send(Id, Hash, SkipTurn::Event) {}
+
+void HotseatUnits::ProcessPending() {}
+
+void HotseatUnits::UpdateEndTurnBlockingState(Id id) { effects.UpdateEndTurnBlockingState(id); }
+
 } // namespace Simulation

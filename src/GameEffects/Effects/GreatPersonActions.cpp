@@ -1,3 +1,4 @@
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameEffects/Effects/GreatPersonActions.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

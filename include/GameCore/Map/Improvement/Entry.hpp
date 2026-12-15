@@ -4,6 +4,8 @@
 #include "Simulation/Initialization/Types.hpp"
 
 namespace Simulation { struct ClanEntry; }
+namespace Simulation { struct TurnUnit; }
+namespace Simulation::Combat { class HealthEffects; }
 namespace GameCore::Player {
 
 struct Goody_Hut;

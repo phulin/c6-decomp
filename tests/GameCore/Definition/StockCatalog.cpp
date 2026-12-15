@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Building_XP2.hpp"
 #include "StockCatalog.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "DefinitionContext.hpp"

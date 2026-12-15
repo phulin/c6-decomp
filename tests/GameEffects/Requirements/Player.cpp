@@ -1,3 +1,4 @@
+#include "GameCore/Player/ProjectStats.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Player/Districts/Production.hpp"

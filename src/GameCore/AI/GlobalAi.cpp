@@ -1,3 +1,4 @@
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"

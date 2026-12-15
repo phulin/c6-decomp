@@ -7,7 +7,11 @@
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
+namespace Simulation { struct PopulationEffects; }
+
 namespace Simulation::DisasterDamage {
+
+struct Operations;
 
 using Simulation::RandomEvents::Hash;
 using Simulation::RandomEvents::Id;

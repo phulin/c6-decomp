@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Resource.hpp"
 #include "GameCore/City/Founding.hpp"

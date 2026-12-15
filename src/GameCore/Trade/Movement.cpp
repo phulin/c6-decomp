@@ -733,3 +733,46 @@ bool Manager::FindNewPath(Simulation::Trade::CityID from, Simulation::Trade::Cit
 }
 
 } // namespace GameCore::Trade
+
+namespace Simulation::Trade {
+
+const GameCore::Game::DiplomaticRelations* PlayerState::getRelations() const {
+    if (!player) return nullptr;
+    if (const auto* state = game->player_lifecycle.diplomacy) return &state->contacts.relations;
+    return game->components ? GameCore::Game::DiplomaticRelations::Get(*game->components) : nullptr;
+}
+
+bool PlayerState::major() const { return player ? game->IsMajor(owner) : trade.major; }
+
+bool PlayerState::human() const { return player ? game->IsHuman(owner) : trade.human; }
+
+const GameCore::Map::Player::Visibility::Instance* PlayerState::visibility() const {
+    if (!game) return nullptr;
+    if (const auto* world = game->GetMap()) return &world->GetPlayerVisibility(owner);
+    if (game->visibility && game->visibility->IsValid(owner)) return &game->visibility->GetVisibility(owner);
+    return nullptr;
+}
+
+bool PlayerState::revealed(const GameCore::City::Trade& city) const {
+    const auto* sight = visibility();
+    if (!sight) return trade.revealed.contains(city.plot);
+    const auto& cities = manager.city_roster->players.at(city.key.owner).cities;
+    return sight->IsRevealed(cities.at(city.key.id).GetLocation());
+}
+
+bool PlayerState::met(Int other) const {
+    if (relations) return relations->valid(owner) && relations->valid(other) && relations->HasMet(owner, other);
+    if (const auto* diplomacy = player ? player->GetDiplomacy() : nullptr) return diplomacy->met.at(other);
+    return trade.met.contains(other);
+}
+
+bool PlayerState::atWar(Int other) const {
+    if (owner == other) return false;
+    const auto* diplomacy = player ? player->GetDiplomacy() : nullptr;
+    if (!relations && !diplomacy) return trade.war.contains(other);
+    if (!game->GetPlayer(other) || !game->turn_state(other).IsAlive()) return false;
+    if (relations) return relations->valid(owner) && relations->valid(other) && relations->IsAtWar(owner, other);
+    return diplomacy->at_war.at(other);
+}
+
+} // namespace Simulation::Trade

@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/AI/GlobalAi.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

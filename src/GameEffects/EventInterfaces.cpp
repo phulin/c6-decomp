@@ -1,3 +1,4 @@
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/EventInterfaces.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 

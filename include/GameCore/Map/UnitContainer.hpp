@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Map/SparseComponentIDGrid.hpp"
 #include <map>
 

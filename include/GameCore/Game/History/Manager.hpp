@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Map/IInstance.hpp"
 #include "GameCore/City/ProductionRules.hpp"
 #include "GameCore/Message/Signal.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -13,6 +14,7 @@
 
 #include <array>
 #include <functional>
+#include <map>
 #include <memory>
 #include <set>
 #include <span>

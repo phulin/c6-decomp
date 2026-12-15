@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "Simulation/Hotseat/Scouts.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "Simulation/BarbarianUnitEnd.hpp"

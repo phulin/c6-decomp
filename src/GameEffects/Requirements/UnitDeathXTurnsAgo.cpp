@@ -1,3 +1,4 @@
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Requirements/UnitDeathXTurnsAgo.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"

@@ -59,3 +59,18 @@ void PlayerIsSameSecretSociety::OnSecretSocietyChanged(
 PlayerIsSameSecretSociety::PlayerIsSameSecretSociety() = default;
 
 } // namespace GameEffects::Requirements
+
+namespace Simulation::SecretSocieties {
+
+const GameEffects::IPlayerInterface* QueryPlayer(const GameEffects::IRequirement::Object& object) {
+    // The simulator exposes read-only references to the mutable XP2 modifier objects.
+    auto* target = const_cast<GameEffects::IModifierObject*>(object.get());
+    return target ? target->QueryInterface<GameEffects::IPlayerInterface>() : nullptr;
+}
+
+const GameCore::Game::SecretSocietyManager* CurrentManager() {
+    const auto* game = GameCore::Context::Globals::GetGame();
+    return game && game->components ? GameCore::Game::SecretSocietyManager::Get(*game->components) : nullptr;
+}
+
+} // namespace Simulation::SecretSocieties

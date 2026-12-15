@@ -1,3 +1,4 @@
+#include "GameCore/Tag/Repository.hpp"
 #include "GameEffects/Requirements/PlayerLeaderTagMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Requirements/Scenario.hpp"

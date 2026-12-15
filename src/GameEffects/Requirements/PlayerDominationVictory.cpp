@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameEffects/Requirements/PlayerDominationVictory.hpp"
 
 #include "GameCore/Player/EventManager.hpp"

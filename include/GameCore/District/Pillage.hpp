@@ -1,6 +1,11 @@
 #pragma once
 
 #include "GameCore/City/ProductionItem.hpp"
+#include <functional>
+#include <optional>
+#include <span>
+
+namespace GameCore::Map { struct IInstance; }
 
 namespace Simulation { struct DistrictWork; struct ZoningDefinition; }
 namespace GameCore::Map::Plot { struct CityAttributes; }

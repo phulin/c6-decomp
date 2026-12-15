@@ -1,3 +1,5 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Simulation/Components/Game.hpp"

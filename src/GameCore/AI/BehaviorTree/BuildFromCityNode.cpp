@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "Simulation/Initialization/GrantPlayer.hpp"
 #include "GameCore/Player/Instance.hpp"

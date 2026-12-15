@@ -5,6 +5,8 @@
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 
+namespace Simulation { struct DistrictWork; }
+
 namespace Simulation::GreatPeople {
 
 using ActionUnit = GameCore::Unit::Instance;

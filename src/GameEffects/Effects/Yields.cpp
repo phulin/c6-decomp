@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameEffects/Effects/Yields.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"

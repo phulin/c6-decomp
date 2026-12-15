@@ -1835,3 +1835,29 @@ Simulation::Initialization::Id Instance::GetAbilityCount(const Simulation::Initi
 }
 
 } // namespace GameCore::Unit
+
+namespace Simulation::ClanBribes {
+
+bool active(const Initialization::StartingGrants& grants) {
+    const auto* caps = grants.game.capability_manager;
+    return caps ? GameCore::Barbarian::ClansManager::IsActive(*caps) : grants.clans_active;
+}
+
+bool blocksUnit(const GameCore::Barbarian::Manager& manager,
+                const GameCore::Unit::Instance& unit, int owner) {
+    const auto* tribe = manager.GetTribe(unit.GetBarbarianTribeIndex());
+    if (!tribe || tribe->GetPlayerBribeTurnsRemaining(owner) <= 0) return false;
+    const auto* clans = manager.GetClansManager();
+    const auto* player = manager.GetPlayer();
+    if (!clans || !player) throw std::logic_error("missing clan unit definitions");
+    return !clans->IsClanExcludeUnitType(*player, unit.GetType());
+}
+
+bool blocksPlacement(const Initialization::StartingGrants& grants,
+                     const GameCore::Unit::Instance& unit, int owner) {
+    if (!unit.IsBarbarian(grants.game) || unit.GetBarbarianTribeIndex() < 0 || !active(grants)) return false;
+    if (!grants.barbarians) throw std::logic_error("clan placement requires the barbarian manager");
+    return blocksUnit(*grants.barbarians, unit, owner);
+}
+
+} // namespace Simulation::ClanBribes

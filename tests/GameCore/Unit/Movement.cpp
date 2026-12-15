@@ -1,3 +1,5 @@
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Movement.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Route/Manager.hpp"

@@ -1,3 +1,5 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/AI/BehaviorTree/CheckPlotNode.hpp"
 #include "GameCore/Game/Initialization.hpp"
 

@@ -1,3 +1,5 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
 #include "GameEffects/Effects/Purchase.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/CityOwner.hpp"

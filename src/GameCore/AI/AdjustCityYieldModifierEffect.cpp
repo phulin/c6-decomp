@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/AdjustCityYieldModifierEffect.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"

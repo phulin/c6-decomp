@@ -1,3 +1,4 @@
+#include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "ResearchFixture.hpp"

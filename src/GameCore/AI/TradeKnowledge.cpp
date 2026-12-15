@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/TradeKnowledge.hpp"
 #include "GameCore/Game/Initialization.hpp"
 

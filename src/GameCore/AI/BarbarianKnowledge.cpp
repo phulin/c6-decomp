@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/BarbarianKnowledge.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"

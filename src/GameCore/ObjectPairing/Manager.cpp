@@ -1,3 +1,4 @@
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/City/Founding.hpp"

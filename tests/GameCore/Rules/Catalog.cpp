@@ -1,3 +1,4 @@
+#include "GameCore/Utilities/Estimates.hpp"
 #include "GameCore/City/ProductionRules.hpp"
 #include "GameCore/Game/Calendar/TurnDates.hpp"
 #include "GameCore/Combat/Manager.hpp"
