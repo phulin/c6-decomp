@@ -13,6 +13,7 @@
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Player/Techs/Costs.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/Validation.hpp"
@@ -264,6 +265,10 @@ void StartingGrants::Signal(GrantStep step, Id owner, GameCore::Unit::Instance* 
             ? game.players[owner].GetCities() : nullptr;
         game.GetSignals().unit_created.Emit(unit,
             cities ? TeleportOperations::FindCity(*cities, Hash(value)) : nullptr);
+    }
+    if (step == GrantStep::player_unit) {
+        auto& player = owner == Initializer::scratch_id ? game.scratch_player : game.players.at(owner);
+        if (player.player_signals) player.GetSignals().unit_created.Emit(unit);
     }
     if (dispatch) dispatch(step, owner, unit, value);
 }
@@ -1772,13 +1777,9 @@ GameCore::PlotCoord Instance::GetAiGoal() const {
     return GameCore::PlotCoord::Copy(goal);
 }
 
-// XP2 pending 0x2805b90
+// Linux XP2 RVA 0x2805b90
 GameCore::PlayerTypes Instance::GetBarbarianTargetPlayer() const {
-    /* XP2 assembly
-    0x2805b90: mov    eax,DWORD PTR [rdi+0x618]
-    0x2805b96: ret
-    */
-    ::xp2::unimplemented(0x2805b90);
+    return GameCore::PlayerTypes{barbarian_target};
 }
 
 // XP2 pending 0x2c26a70

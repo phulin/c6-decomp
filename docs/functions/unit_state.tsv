@@ -55,3 +55,4 @@ rva	implementation	test	status	limits
 0x2c2c530	GameCore::Unit::AttackRangeModifiers::ChangeAttackRange	tests/GameCore/Unit/CombatModifiers.cpp attack_state	implemented	-
 0x2c2c540	GameCore::Unit::Instance::GetSightModifiers	tests/GameCore/Game/StartingGrants.cpp test_unit_startup	implemented	Borrows the live sight state. Range is stored separately on the roster unit.
 0x2c49680	Simulation::UnitUpgrade::Veteran::GetUpgradeDiscount	tests/GameCore/Unit/Upgrade/Manager.cpp quotes	implemented	-
+0x2805b90	GameCore::Unit::Instance::GetBarbarianTargetPlayer	tests/GameCore/Unit/Instance.cpp flags_and_charges, tests/GameCore/Game/Instance.cpp test_hotseat_centers	implemented	Read the 32-bit target at +0x618, including the cleared player sentinel.

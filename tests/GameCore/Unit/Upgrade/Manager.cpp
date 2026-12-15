@@ -202,7 +202,7 @@ struct UpgradeTree : Fixture {
         owner.ai_control = &control;
         owner.military_ai = &military;
         owner.behavior_trees = &trees;
-        control.initialized = true;
+        control.Initialize(&owner);
         citiesAI.Initialize(control);
         view.record = &old();
         control.units.push_back(&view);
@@ -538,9 +538,91 @@ void upgrade_tree(UpgradeTree& f) {
           "immediate destruction retires owned replacement storage");
 }
 
+void creation_control(UpgradeTree& f) {
+    using Priority = GameCore::AI::Control::ControlPriority;
+    auto& control = f.control;
+    auto& signal = f.owner.GetSignals().unit_created;
+    auto& moving = f.player.movement.units.at(old_id);
+    const auto moves = moving.GetMovesRemaining();
+    check(!signal.Empty() && control.IsDoneTurn() && moves > 0, "minor creation listener registered");
+    f.processor.players[0].active = false;
+    control.OnUnitCreated(&f.old());
+    f.processor.players[0].active = true;
+    f.config.slots[0].status = 3;
+    signal.Emit(&f.old());
+    check(control.IsDoneTurn() && !f.old().HasProcessedTurn() && moving.GetMovesRemaining() == moves,
+          "inactive and currently human owners leave the unit and priority alone");
+    f.config.slots[0].status = 1;
+    signal.Emit(&f.old());
+    check(control.priority == 0 && moving.GetMovesRemaining() == moves && !f.old().HasProcessedTurn(),
+          "empty controller list still reopens the final priority");
+    control.priority = 3;
+    control.controllers.push_back({11});
+    signal.Emit(&f.old());
+    check(control.priority == 3 && !f.old().HasProcessedTurn(), "nonzero recruit priority leaves movement available");
+    control.controllers.push_back({.id = 12, .recruit_priority = Priority{0}});
+    control.controllers.push_back({.id = 13, .recruit_priority = Priority{0}});
+    signal.Emit(&f.old());
+    check(control.priority == 3 && f.old().HasProcessedTurn() && !moving.GetMovesRemaining(),
+          "first zero recruit priority processes without rewinding an active poll");
+    control.Uninitialize();
+    check(signal.Empty() && !control.IsInitialized(), "uninitialize detaches the player listener");
+    {
+        GameCore::AI::Control::Manager temporary;
+        temporary.Initialize(&f.owner);
+        temporary.Initialize(&f.owner);
+        check(!signal.Empty(), "reinitialized control attached");
+    }
+    check(signal.Empty(), "destruction leaves no stale registration");
+}
+
+void creation_upgrade(UpgradeTree& f, bool xp2) {
+    auto& control = f.control;
+    control.controllers.push_back({11});
+    control.controllers.back().SetRunPriority(GameCore::AI::Control::ControlPriority{0});
+    std::string order;
+    auto game = f.game.GetSignals().unit_created.SubscribeHandle([&](auto* unit, const auto* city) {
+        check(unit && !city && unit->GetID() == new_id && !unit->GetLocation().IsValid() &&
+              !unit->HasProcessedTurn() && f.old().operations.IsDelayedDeath(), "creation precedes placement");
+        order += 'G';
+    });
+    f.roster.processed = [&](unsigned id) {
+        check(id == new_id && f.player.units.at(id).HasProcessedTurn() &&
+              f.player.movement.units.at(id).GetMovesRemaining() > 0 && control.IsDoneTurn(),
+              "processed report precedes movement exhaustion and priority change");
+        order += 'R';
+    };
+    auto player = f.owner.GetSignals().unit_created.SubscribeHandle([&](auto* unit) {
+        check(unit->HasProcessedTurn() && !unit->GetLocation().IsValid() && control.priority == 0 &&
+              !f.player.movement.units.at(unit->GetID()).CanMove() &&
+              f.player.treasury.GetGoldBalance() == 200 * 256, "owner listener before placement and payment");
+        order += 'P';
+    });
+    auto initialized = f.game.GetSignals().unit_initialized.SubscribeHandle([&](auto* unit, const auto* city) {
+        check(!city && unit->GetLocation() == center && unit->HasProcessedTurn(), "post-placement game signal");
+        order += 'I';
+    });
+    f.manager.notify = [&](Event e, Unit&) {
+        check(e != Event::processed, "late setter cannot repeat the processed transition");
+        if (e == Event::upgraded) order += 'U';
+    };
+    auto* next = xp2 ? f.manager.StartXP2(f.old()) : f.manager.Start(f.old());
+    check(next && order == (xp2 ? "GRPU" : "GRPIU") && f.gameplay.calls == 601 &&
+          control.findUnit(new_id)->record == next, "replacement event order and unchanged RNG");
+}
+
 void upgrade_failed_view(UpgradeTree& f) {
+    int calls = 0;
+    auto listener = f.owner.GetSignals().unit_created.SubscribeHandle([&](auto* unit) {
+        check(!unit, "occupied slot dispatches a null result");
+        ++calls;
+    });
+    f.control.controllers.push_back({11});
+    f.control.controllers.back().SetRunPriority(GameCore::AI::Control::ControlPriority{0});
+    check(!f.grants.Create(0, warrior, UINT32_MAX, {.id = old_id}) && calls == 1 &&
+          !f.old().HasProcessedTurn() && f.control.IsDoneTurn(), "failed slot leaves the existing unit untouched");
     f.grants.types[warrior].upgrades.clear();
-    check(!f.manager.StartXP2(f.old()) && f.old().operations.IsDelayedDeath() &&
+    check(!f.manager.StartXP2(f.old()) && calls == 1 && f.old().operations.IsDelayedDeath() &&
           f.control.units.size() == 1 && f.control.findUnit(old_id) == &f.view && f.control.upgradeViews.empty(),
           "failed creation retains only the delayed source");
     f.experience.erase(old_id);
@@ -1223,6 +1305,9 @@ int main() {
     military_veterans(*std::make_unique<UpgradeTree>(), false);
     military_veterans(*std::make_unique<UpgradeTree>(), true);
     upgrade_tree(*std::make_unique<UpgradeTree>());
+    creation_control(*std::make_unique<UpgradeTree>());
+    creation_upgrade(*std::make_unique<UpgradeTree>(), true);
+    creation_upgrade(*std::make_unique<UpgradeTree>(), false);
     upgrade_failed_view(*std::make_unique<UpgradeTree>());
     upgrade_dismissals(*std::make_unique<UpgradeTree>());
     upgrade_surplus(*std::make_unique<UpgradeTree>());

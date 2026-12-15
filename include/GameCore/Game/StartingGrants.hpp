@@ -273,7 +273,6 @@ public:
     bool IsHero() const;
     void SetAiGoal(const GameCore::PlotCoord & goal);
     GameCore::PlotCoord GetAiGoal() const;
-    // XP2 declaration 0x2805b90
     GameCore::PlayerTypes GetBarbarianTargetPlayer() const;
     // XP2 declaration 0x2c26a70
     void Destruct();

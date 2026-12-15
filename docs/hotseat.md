@@ -159,10 +159,10 @@ printf '%s\n' 'setup 11 22 33' 'city 9 1 0' 'city 6 1 0' 'hotseat-camps 9 6 1 3 
 
 `camp-units` prints a count, then ID, unit type name, tribe index, AI role
 and plot index for each unit in creation order. The first query precedes
-activation. The second reports positions after Tactical and Homeland moves. The Spearman
+activation. The second reports the units on their initial hexes. The Spearman
 (role 4) starts on the camp and the Scout (role 2) starts on the first open
 neighbor. With `units 1 15` the missing technology blocks the Spearman and
-the Scout starts on the camp. It can explore on its creation turn. With
+the Scout starts on the camp. It can explore on its next activation. With
 `units -1 1` the tribe also attempts a military spawn on its first turn.
 
 The pinned GNU listing for `Instance::Initialize` at 0x28256e0 checks the
@@ -171,7 +171,12 @@ scouts within three hexes and any bonus rows. The [tribe code](functions/npc.tsv
 resolves tags against `CanTribeTrainUnitNow` (0x282eca0). At 0x2828c30 the
 visitor skips impassable, district, occupied and wrong-domain plots, checks
 placement with flags 16 and range two, then places the affiliated unit
-before the creation signal and tribe role overrides. The [unit initializer](functions/starting_grants.tsv)
+before the game’s unit-initialized signal and tribe role overrides.
+Roster creation sends the game and owner unit-created signals before
+placement. During an active AI turn, [control](functions/homeland.tsv)
+finds Homeland’s zero recruit priority, marks the unit processed and
+finishes its moves. The next activation restores movement and clears the
+processed flag before Tactical and Homeland recruit. The [unit initializer](functions/starting_grants.tsv)
 calls `UnitProduction::DefaultUnitAi` at 0x2c26b23. The session loads the
 Base `units.xml` role rows for the four unit types through the definition
 builders. The Scout starts with role 2 and the other three start with

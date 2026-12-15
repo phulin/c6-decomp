@@ -6,6 +6,7 @@
 
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Game/Components.hpp"
+#include "GameCore/Message/Handle.hpp"
 
 #include <array>
 #include <cstdint>
@@ -168,6 +169,7 @@ public:
     GameCore::Player::Instance* owner{};
     std::vector<std::shared_ptr<Simulation::AICities::ContractOwner>> contracts{};
     std::weak_ptr<Simulation::Initialization::PlayerStorage> players;
+    GameCore::Message::Handle m_unitCreatedHandle; // 0x190
     Manager() = default;
     Manager(const Manager&) = delete;
     Manager& operator=(const Manager&) = delete;
@@ -185,7 +187,6 @@ public:
     void Uninitialize();
     void Initialize(GameCore::Player::Instance * player);
     void InitArchive();
-    // XP2 declaration 0x201dc60
     void OnUnitCreated(GameCore::Unit::Instance * unit);
     // XP2 declaration 0x201dd70
     void OnPlayerConnectionChange(GameCore::PlayerTypes player);
@@ -252,7 +253,7 @@ struct NpcPlayer {
     std::function<void(NpcUnit&, bool, std::int32_t)> destroy{};
     std::function<bool(NpcUnit&, PlotCoord, std::uint32_t, PlotCoord&, std::uint32_t)> valid{};
     std::function<void(NpcUnit&, PlotCoord, std::uint32_t, std::uint32_t)> place{};
-    std::function<void(NpcUnit&)> unit_created{};
+    std::function<void(NpcUnit&)> unit_initialized{};
     std::function<void(std::uint32_t, std::uint32_t)> destroy_tree{};
     std::function<std::optional<TreeTarget>(std::uint32_t)> tree_target{};
     std::function<void(std::uint32_t)> remove_tree{};

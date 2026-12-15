@@ -716,7 +716,7 @@ void placement_visitors() {
     city.index = 3;
     city.VisitUnitSite(f.player, plot, 5, 1, result);
     check(f.attempts.empty(), "land domain required by Free Cities even for water definition");
-    f.player.unit_created = [&](NpcUnit& unit) {
+    f.player.unit_initialized = [&](NpcUnit& unit) {
         check(result.size() == 1 && result[0] == &unit && unit.tribe == 0 && unit.location == center,
               "placement and append before signal");
     };
@@ -1246,7 +1246,7 @@ void units() {
     f.player.valid = [&](auto& unit, auto p, auto flags, auto& out, auto mode) {
         return valid(unit, p, flags, out, mode) && attempts++ > 0;
     };
-    f.player.unit_created = [&](auto& unit) {
+    f.player.unit_initialized = [&](auto& unit) {
         check(unit.tribe == 0 && unit.location.IsValid() && unit.ai_type == -1, "signal before role");
         ++signals;
     };
@@ -2628,7 +2628,6 @@ int main() try {
 // XP2 test 0x201d0c0 Manager::Read
 // XP2 test 0x201d2b0 Manager::Manager
 // XP2 test 0x201d690 Manager::~Manager
-// XP2 test 0x201dc60 Manager::OnUnitCreated
 // XP2 test 0x201dd70 Manager::OnPlayerConnectionChange
 // XP2 test 0x201dde0 Manager::InitializePostLoad
 

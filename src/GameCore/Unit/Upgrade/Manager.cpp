@@ -1,4 +1,5 @@
 #include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -340,6 +341,8 @@ bool Manager::AddAbilityCount(Simulation::UnitUpgrade::Unit& unit, Simulation::U
 }
 
 void Manager::Send(Simulation::UnitUpgrade::Event event, Simulation::UnitUpgrade::Unit& unit) const {
+    if (event == Simulation::UnitUpgrade::Event::unit_signal)
+        live.grants.game.GetSignals().unit_initialized.Emit(&unit, nullptr);
     if (notify) notify(event, unit);
 }
 

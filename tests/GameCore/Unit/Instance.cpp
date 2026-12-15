@@ -97,12 +97,12 @@ void flags_and_charges() {
     u.SetExertsZOC(false);
     u.SetDominantOnConquer(true);
     u.SetBarbarianTargetPlayer(63);
-    check(!u.zoc && u.IsDominantOnConquer() && u.barbarian_target == 63 && !u.GetActionCharges(),
+    check(!u.zoc && u.IsDominantOnConquer() && u.GetBarbarianTargetPlayer() == GameCore::PlayerTypes{63} && !u.GetActionCharges(),
           "independent writes");
     u.SetExertsZOC(true);
     u.SetDominantOnConquer(false);
     u.SetBarbarianTargetPlayer(-1);
-    check(u.zoc && !u.IsDominantOnConquer() && u.barbarian_target == -1, "clear conquest and target");
+    check(u.zoc && !u.IsDominantOnConquer() && u.GetBarbarianTargetPlayer() == GameCore::PlayerTypes{-1}, "clear conquest and target");
 
     auto& mover = f.moving(u);
     TurnUnit turn{mover, u.health, u.operations};

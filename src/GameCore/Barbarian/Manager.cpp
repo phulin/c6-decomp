@@ -1249,7 +1249,7 @@ void Instance::VisitUnitSite(Simulation::NpcPlayer& player, const GameCore::Map:
     }
     player.place(*unit, destination, 1, 0);
     created.push_back(unit);
-    if (player.unit_created) player.unit_created(*unit);
+    if (player.unit_initialized) player.unit_initialized(*unit);
 }
 
 // Linux XP2 RVA 0x2825a00
@@ -2463,6 +2463,7 @@ Manager::~Manager() {
 }
 
 void Manager::clearContracts() {
+    m_unitCreatedHandle.Unsubscribe();
     if (auto storage = players.lock(); storage && storage->view && owner && owner->ai_control == this)
         owner->ai_control = nullptr;
     owner = nullptr;
@@ -2726,7 +2727,10 @@ void Manager::Initialize(GameCore::Player::Instance * player) {
     priority = -1;
     removing = UINT32_MAX;
     InitArchive();
-    // Unit-created and multiplayer connection subscriptions remain pending.
+    m_unitCreatedHandle.Unsubscribe();
+    m_unitCreatedHandle = player->GetSignals().unit_created.SubscribeHandle(
+        [this](Unit::Instance* unit) { OnUnitCreated(unit); });
+    // Multiplayer connection subscriptions remain pending.
 }
 
 // Linux XP2 RVA 0x201dbd0
@@ -2778,82 +2782,21 @@ void Manager::InitArchive() {
     // player startup. Each unit receiver removes only its own cached slots.
 }
 
-// XP2 pending 0x201dc60
+// Linux XP2 RVA 0x201dc60
 void Manager::OnUnitCreated(GameCore::Unit::Instance * unit) {
-    /* XP2 assembly
-    0x201dc60: push   r15
-    0x201dc62: push   r14
-    0x201dc64: push   r13
-    0x201dc66: push   r12
-    0x201dc68: push   rbx
-    0x201dc69: sub    rsp,0x10
-    0x201dc6d: mov    r14,rsi
-    0x201dc70: mov    r15,rdi
-    0x201dc73: mov    rdi,QWORD PTR [r15+0x98]
-    0x201dc7a: call   1e317a0 <GameCore::Player::Instance::IsTurnActive() const@plt>
-    0x201dc7f: test   al,al
-    0x201dc81: je     201dd5e
-    0x201dc87: mov    rdi,QWORD PTR [r15+0x98]
-    0x201dc8e: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x201dc93: test   al,al
-    0x201dc95: jne    201dd5e
-    0x201dc9b: lea    r12,[r15+0x118]
-    0x201dca2: mov    rdi,r12
-    0x201dca5: call   1f5f160 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::Begin()@plt>
-    0x201dcaa: mov    QWORD PTR [rsp],rax
-    0x201dcae: mov    rdi,r12
-    0x201dcb1: call   1eaf420 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::End()@plt>
-    0x201dcb6: mov    QWORD PTR [rsp+0x8],rax
-    0x201dcbb: mov    rdi,rsp
-    0x201dcbe: lea    rsi,[rsp+0x8]
-    0x201dcc3: call   1edd7b0 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::iterator const&)@plt>
-    0x201dcc8: test   al,al
-    0x201dcca: je     201dd2f
-    0x201dccc: mov    rbx,rsp
-    0x201dccf: lea    r13,[rsp+0x8]
-    0x201dcd4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x201dce0: mov    rdi,rbx
-    0x201dce3: call   1ee9230 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x201dce8: mov    rdi,rax
-    0x201dceb: call   1f9d070 <GameCore::AI::Control::Instance::GetRecruitPriority() const@plt>
-    0x201dcf0: test   eax,eax
-    0x201dcf2: je     201dd1a
-    0x201dcf4: mov    rdi,rbx
-    0x201dcf7: call   1e0f580 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::iterator::operator++()@plt>
-    0x201dcfc: mov    rdi,r12
-    0x201dcff: call   1eaf420 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::End()@plt>
-    0x201dd04: mov    QWORD PTR [rsp+0x8],rax
-    0x201dd09: mov    rdi,rbx
-    0x201dd0c: mov    rsi,r13
-    0x201dd0f: call   1edd7b0 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::iterator const&)@plt>
-    0x201dd14: test   al,al
-    0x201dd16: jne    201dce0
-    0x201dd18: jmp    201dd2f
-    0x201dd1a: mov    esi,0x1
-    0x201dd1f: mov    rdi,r14
-    0x201dd22: call   1f0b140 <GameCore::Unit::Instance::SetProcessedTurn(bool)@plt>
-    0x201dd27: mov    rdi,r14
-    0x201dd2a: call   1e3c890 <GameCore::Unit::Instance::FinishMoves()@plt>
-    0x201dd2f: add    r15,0x100
-    0x201dd36: mov    DWORD PTR [rsp],0xffffffff
-    0x201dd3d: mov    rsi,rsp
-    0x201dd40: mov    rdi,r15
-    0x201dd43: call   1e9cc70 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Control::Manager>::operator==(GameCore::AI::Control::ControlPriority const&) const@plt>
-    0x201dd48: test   al,al
-    0x201dd4a: je     201dd5e
-    0x201dd4c: mov    DWORD PTR [rsp],0x0
-    0x201dd53: mov    rsi,rsp
-    0x201dd56: mov    rdi,r15
-    0x201dd59: call   1f09150 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Control::Manager>::operator=(GameCore::AI::Control::ControlPriority&&)@plt>
-    0x201dd5e: add    rsp,0x10
-    0x201dd62: pop    rbx
-    0x201dd63: pop    r12
-    0x201dd65: pop    r13
-    0x201dd67: pop    r14
-    0x201dd69: pop    r15
-    0x201dd6b: ret
-    */
-    ::xp2::unimplemented(0x201dc60);
+    auto& game = *owner->game;
+    if (!game.turn_state(owner->GetID()).IsTurnActive() ||
+        game.GetConfiguration(owner->GetID()).IsHuman()) return;
+    for (const auto& controller : controllers) {
+        if (controller.GetRecruitPriority() != ControlPriority{0}) continue;
+        // Failed slot initialization also dispatches, with no unit to process.
+        if (!unit) return;
+        auto& roster = *owner->roster;
+        roster.manager.SetProcessedTurn(unit->GetID(), true);
+        roster.grants.movement.FinishUnitMoves(unit->GetID(), unit->roster->reports);
+        break;
+    }
+    if (priority == -1) priority = 0;
 }
 
 // XP2 pending 0x201dd70

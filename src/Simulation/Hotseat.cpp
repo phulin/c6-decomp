@@ -864,9 +864,9 @@ void GameSession::Hotseat::bind_npcs(const GameCore::Game::GlobalParameters& rul
     if (!npc_units.empty()) {
         grants.barbarians = &barbarians;
         players.at(63).roster.manager.unit_end = &barbarian_end.emplace(lifetime.emplace(cities), barbarian.player);
-        barbarian.player.unit_created = [this](NpcUnit& view) {
+        barbarian.player.unit_initialized = [this](NpcUnit& view) {
             barbarian_owner->control.units.push_back(&view);
-            game.GetSignals().unit_created.Emit(view.record, nullptr);
+            game.GetSignals().unit_initialized.Emit(view.record, nullptr);
         };
     }
     barbarians.OnGameStarted(std::array{0});
