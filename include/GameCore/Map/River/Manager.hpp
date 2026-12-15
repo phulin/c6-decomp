@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Map/SparsePlotData.hpp"
 #include "AutoVariableString.hpp"
 #include "FAutoArchive.hpp"
 #include "XP2/Types.hpp"
@@ -47,17 +48,18 @@ using Index = std::int32_t;
 
 namespace GameCore::Map::Improvement { struct Yields; }
 
-namespace Simulation {
-
-namespace PlotYield {
+namespace GameCore::Map::River {
 
 struct Flood {
-    Index start, duration, severity;
+    int start, duration, severity;
     bool prevented = false;
     bool operator==(const Flood&) const = default;
 };
 
-}
+} // namespace GameCore::Map::River
+
+namespace Simulation::PlotYield {
+using Flood = GameCore::Map::River::Flood;
 }
 
 namespace GameCore::Map::River {
@@ -120,9 +122,7 @@ public:
     [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetRiverFloodplains() const;
     [[nodiscard]] Simulation::PlotYield::Index GetEdgeCount() const;
     [[nodiscard]] std::vector<Simulation::PlotYield::Index>& EditPlots();
-    // XP2 declaration 0x2de3ee0
     void Write(Serialization::OStream & kSaveTo) const;
-    // XP2 declaration 0x2de3fa0
     void Read(Serialization::IStream & kLoadFrom);
     // XP2 declaration 0x2de9b90
     void Destruct();
@@ -165,12 +165,23 @@ struct Prevention {
 
 namespace GameCore::Map::River {
 
+// Gameplay uses std::vector for the IDs in each allocated plot.
+struct PlotIDs : SparsePlotData<std::vector<int>> {
+    PlotIDs() = default;
+    PlotIDs(std::initializer_list<std::vector<int>> rows);
+    PlotIDs(std::vector<std::vector<int>> rows);
+    unsigned size() const { return Size(); }
+    bool empty() const { return IsEmpty(); }
+    void clear() { Clear(); }
+    void resize(unsigned count) { ResizePlots(count); }
+};
+
 struct RiverDataModel : IRiverDataModel {
     RiverDataModel();
-    explicit RiverDataModel(std::vector<Instance*>, std::vector<std::vector<Simulation::MapTurn::Id>> ids = {});
+    explicit RiverDataModel(std::vector<Instance*>, PlotIDs ids = {});
     // Instances created by AddRiver have stable addresses. Fixtures can also bind borrowed rows.
     std::vector<Instance*> rivers{};
-    std::vector<std::vector<Simulation::MapTurn::Id>> plot_river_ids{}, floodplain_river_ids{};
+    PlotIDs plot_river_ids{}, floodplain_river_ids{};
     Simulation::MapTurn::Id next_id = 0; // Reset advances the first generated ID to one.
     std::vector<std::unique_ptr<Instance>> owned{};
 
@@ -312,10 +323,8 @@ public:
     static Manager& Edit(Simulation::Components::Map& parent);
     explicit Manager(GameCore::Map::IInstance*);
     static Manager* CreateComponent(GameCore::Map::IInstance*);
-    // XP2 declaration 0x2de6450
-    bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
-    // XP2 declaration 0x2de66e0
-    bool Write(Serialization::OStream & saveTo) const;
+    bool Read(Serialization::IStream&, unsigned) override;
+    bool Write(Serialization::OStream&) const override;
     // XP2 declaration 0x2de8600
     void SendNotification(GameCore::NamedRiverTypes eRiver, GameCore::RandomEventTypes eEvent, bool bMitigated, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded);
     ~Manager() override;

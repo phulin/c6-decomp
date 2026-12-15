@@ -64,6 +64,19 @@ struct CoreComponentContainer {
         return index < GetComponentCount() ? live[index].instance.get() : nullptr;
     }
 
+    // Linux XP2 RVA 0x2a46be0
+    [[nodiscard]] Component* EditComponentByName(const char* name) {
+        if (name)
+            for (auto& entry : live)
+                if (std::string_view(entry.name.data()) == name) return entry.instance.get();
+        return nullptr;
+    }
+
+    // Linux XP2 RVA 0x2a46c70
+    [[nodiscard]] const char* GetComponentNameByIndex(unsigned index) const {
+        return index < GetComponentCount() ? live[index].name.data() : nullptr;
+    }
+
     // Linux XP2 RVA 0x26a8de0
     [[nodiscard]] const Component* GetComponentByName(const char* name) const {
         if (name)

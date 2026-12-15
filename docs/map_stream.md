@@ -1,14 +1,26 @@
 # Linux XP2 map and plot streams
 
-[Function records](functions/map_stream.tsv) cover the map serializer, contiguous plot records, city attributes, geographic pools, continent records and definition conversions. The [codec](../include/Serialization/MapStream.hpp) borrows the [map instance](map_instance.md), its definition tables and the supplied spans of map size, continent and building hashes in runtime order. Bind a route builder for route types, eras, bridge flags and pillage state.
+[Function records](functions/map_stream.tsv) cover the map serializer, contiguous plot records, city attributes, geographic pools, continent records, unit layers, component envelopes and definition conversions. The [codec](../include/Serialization/MapStream.hpp) borrows the [map instance](map_instance.md), its definition tables and the supplied spans of map size, continent and building hashes in runtime order. Bind a route builder for route types, eras, bridge flags and pillage state.
 
-Map version 4 writes dimensions, latitude limits and wrap flags, followed by the size hash, three independent totals and two arrays of resource counts. Reading initializes the map from geometry before the size and counts arrive. Version 1 discards two old integers just after initialization. The host supplies visibility, units and components through callbacks on the same stream. After visibility, the map reads areas, landmasses and regions, including the separate chokepoint pool. The map reads continents between regions and layouts, then reads plots before units. Layouts begin in version 3 and components in version 4. The component result passes through the map methods. Stream operators return the stream.
+Map version 4 writes dimensions, latitude limits and wrap flags, followed by the size hash, three independent totals and two arrays of resource counts. Reading initializes the map from geometry before the size and counts arrive. Version 1 discards two old integers just after initialization. The map restores visibility for the supplied allocation order. After visibility, the map reads areas, landmasses and regions, including the separate chokepoint pool. The map reads continents between regions and layouts, then reads plots before units. Layouts begin in version 3 and components in version 4. The component result passes through the map methods. Stream operators return the stream.
+
+## Visibility
+
+[Visibility records](functions/visibility.tsv) store the explicit sight layers, revealed plots, outgoing grants and blockers in allocated player order. Supply the player allocation before map initialization. Reading rebuilds the indexed player views. Call RecalculateOutgoingVisibility after loading to rebuild the combined counts. The archive check compares the 3,470,967 visibility bytes and independently derives the visible counts from each player's sight, grants and blockers.
 
 ## Geography
 
 The current XP2 pool format (0x10001) stores a signed slot before each live record. The high word of a generated ID belongs to the object. Plot links resolve against the low-word slot. The loader preserves each pool's block capacity, generation and ordered free chain. It rejects invalid 16-bit partitions before installing the chain. The native area pool operators at 0x2ced2c0 and 0x2ced440 show the shared field order. Malformed chains that would overwrite live pointers raise local exceptions.
 
 Area reads reset all 64 player rows and resolve yield, resource and improvement counts against the current definition hashes. Area counts use the same world tables as terrain changes, harvest and construction. The map publishes area summaries and landmass sizes before plots are read. Landmass records carry the centroid delta and omit the computed centroid. Regions omit the continent type. The layout pool belongs to the active simulation and includes the reserved zero layout. Each layout stores the lowest plot separately from its ordered 16-bit plot list.
+
+## Unit layers and map components
+
+UnitContainer v1 stores dimensions and layers in insertion order. The reader uses AddLayer, Clear and the v1 grid reader on each incoming layer. A direct read retains omitted layers. Full map initialization first clears existing grids. Each grid restores the allocation count and maximum, then the indexed cells and ordered ComponentIDs. The plot byte for layer zero remains independent of the occupant lists. Local checks reject grid size mismatches and out-of-range cell indices.
+
+The component envelope dispatches each name to a live owner in the XP2 map registry. Initialize the registry before loading a populated map. Standalone maps without a registry emit an empty envelope. The six stock names are Route, Feature, River, Terrain, Territories and TerritoryBuilder. The builder inherits the empty base payload. Unregistered names advance by the recorded size, as in the Linux reader. The host checks known blocks for exact consumption. Supply the ordered hashes of volcanoes, rivers, events, lowlands, deserts, mountains and terrain classes through the map stream.
+
+Feature reads restore plot yields, eruption histories, sparse volcano data and ice. The manager rebuilds the terrain lookup, marks volatile ice and recomputes susceptible plots. An installed climate manager owns its ice records. Terrain holds the volcano sites when a random-event world has not supplied them. Yield entries need one plot per allocated value. River reads append owned rows in saved order and restore both sparse lookup tables. Reset the model before loading an independent world into a reused registry. Terrain reads all six vectors. Territories use the recycled pool and restore every plot link.
 
 ## Plot restoration
 
@@ -30,13 +42,13 @@ cargo nextest run --locked -E 'test(=map_stream)'
 python3 -B tests/map_stream.py /home/phulin/c6-re
 ```
 
-The [archive check](../tests/map_stream.py) verifies the source checksums, supplies definition hashes, skips external manager ranges and compares the reconstructed header, all five pools, continent vector and complete plot vector byte for byte. It separately compares each plot's signed owner byte and both city IDs on the restored plots. Resource, improvement and yield ordering comes from the captured tables. Other definition ordering is synthetic. The [direct tests](../tests/Serialization/MapStream.cpp) cover earlier versions, truncation, manager order and stream continuation. No original engine runs are involved.
+The [archive check](../tests/map_stream.py) verifies the source checksums, supplies definition hashes and player order and compares each map byte for byte. This includes every unit layer and all six component blocks. For each plot it also checks the rebuilt visibility counts, total occupants, volcano lookup, river count, territory ID, signed owner byte and both city IDs. Resource, improvement and yield ordering comes from the captured tables, as does feature ordering when territories are present. Other definition ordering is synthetic. The [direct tests](../tests/Serialization/MapStream.cpp) cover earlier versions, truncation, manager order and stream continuation. No original engine runs are involved.
 
-The four archived comparisons matched all 1,639,130 checked stream bytes, including 695,998 plot-vector bytes. Each row is a separate saved state. In the purchase sequence the eighth plot is index 591, with player 0's city 65536 as both owning and working city.
+Separate comparisons across the four archived maps matched 1,960,612 bytes outside visibility, including 695,998 plot-vector bytes, and 3,470,967 bytes of visibility. The integrated comparison of all 5,431,579 bytes is pending. Each row is a separate saved state. In the purchase sequence the eighth plot is index 591, with player 0's city 65536 as both owning and working city.
 
-| Archived state | Plots | Plots with city attributes | Plot-vector bytes |
-|---|---:|---:|---:|
-| Placement | 6,996 | 5,287 | 474,811 |
-| Before founding | 1,144 | 0 | 73,644 |
-| After founding | 1,144 | 7 | 73,763 |
-| After purchase | 1,144 | 8 | 73,780 |
+| Archived state | Plots | Plots with city attributes | Plot-vector bytes | Unit bytes | Component bytes | Visibility bytes | Map bytes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Placement | 6,996 | 5,287 | 474,811 | 18,856 | 163,290 | 3,318,195 | 4,693,980 |
+| Before founding | 1,144 | 0 | 73,644 | 96 | 46,360 | 50,924 | 245,792 |
+| After founding | 1,144 | 7 | 73,763 | 80 | 46,360 | 50,924 | 245,895 |
+| After purchase | 1,144 | 8 | 73,780 | 80 | 46,360 | 50,924 | 245,912 |

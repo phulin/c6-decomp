@@ -18,10 +18,8 @@ struct Map : GameCore::Map::IInstance, CoreComponentContainer<GameCore::Map::Com
     [[nodiscard]] const GameCore::Map::IInstance& Geometry() const;
     ~Map() override;
     void RegisterBaseComponents();
-    using Reader = std::function<void(Map&, std::istream&)>;
-    using Writer = std::function<void(const Map&, std::ostream&)>;
-    void ReadComponents(std::istream&, const Reader&);
-    void WriteComponents(std::ostream&, const Writer&) const;
+    virtual bool ReadComponents(Serialization::IStream&);
+    virtual bool WriteComponents(Serialization::OStream&) const;
     Game& parent;
     GameCore::Map::Instance* initializedWorld = nullptr;
     Hash route_index = UINT32_MAX;

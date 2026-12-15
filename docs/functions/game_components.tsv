@@ -37,8 +37,8 @@ rva	implementation	test	status	limits
 0x2a44400	Simulation::Components::Map::RegisterComponent	tests/GameCore/Game/Components.cpp base	implemented	Hash match replaces registration metadata and callable only. Host uses std::string and a typed owning return.
 0x2a44510	Simulation::Components::Map::RegisterBaseComponents	tests/GameCore/Game/Components.cpp base	implemented	Interface no-op. Concrete registration remains separate.
 0x2a44520	Simulation::Components::Map::CreateComponents	tests/GameCore/Game/Components.cpp base	implemented	Each pass appends results, including nulls. A throwing factory leaves previously added entries intact.
-0x2a44630	Simulation::Components::Map::ReadComponents	tests/GameCore/Game/Components.cpp base	implemented	Supplied component reader owns the serialization format.
-0x2a44660	Simulation::Components::Map::WriteComponents	tests/GameCore/Game/Components.cpp base	implemented	Supplied component writer owns the serialization format.
+0x2a44630	Simulation::Components::Map::ReadComponents	tests/GameCore/Game/Components.cpp base	implemented	Passes the live map registry to the component reader.
+0x2a44660	Simulation::Components::Map::WriteComponents	tests/GameCore/Game/Components.cpp base	implemented	Passes the live map registry to the component writer.
 0x2a488e0	Simulation::Components::Map::RegisterComponents	tests/GameCore/Game/Components.cpp base	implemented	Registers Route. Default creator needs a bound concrete map. Tests can supply a typed resolver.
 0x2a492b0	Simulation::Initialization::MapInitializedSignal::Dispatch	tests/GameCore/Map/Instance.cpp map_signal	implemented	Live iteration with the void collector. C++ list storage pins links during dispatch.
 0x2b1c650	GameCore::Player::IInstance::GetComponentByIndex	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-

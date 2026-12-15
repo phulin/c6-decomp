@@ -19,12 +19,13 @@ namespace GameCore::Map::Feature {
 
 // Linux XP2 RVA 0x2dd2c00
 Manager::Manager(GameCore::Map::IInstance* owner)
-    : IInstance(owner), m_syncArchive(*this, "Feature::Manager"),
-      m_aPlotExtraYields("m_aPlotExtraYields", m_syncArchive),
-      m_aVolcanoes("m_aVolcanoes", m_syncArchive),
-      m_aNaturalWonderVolcanoes("m_aNaturalWonderVolcanoes", m_syncArchive),
-      m_aVolcanoPlots("m_aVolcanoPlots", m_syncArchive),
-      m_aIcePlots("m_aIcePlots", m_syncArchive) {}
+    : IInstance(owner), m_syncArchive(*this, "Feature::Manager") {
+    m_syncArchive.Register("m_aPlotExtraYields", &yield_order);
+    m_syncArchive.Register("m_aVolcanoes", nullptr);
+    m_syncArchive.Register("m_aNaturalWonderVolcanoes", nullptr);
+    m_syncArchive.Register("m_aVolcanoPlots", &plot_data);
+    m_syncArchive.Register("m_aIcePlots", &m_aIcePlots);
+}
 
 Manager::Manager(const GameCore::Map::Improvement::Yields& rules)
     : Manager(nullptr) { supplied_rules = &rules; }
@@ -249,7 +250,6 @@ void VolcanoManager::Reset() {
     auto& rules = terrain.world.build.yields;
     rules.features.fallback.assign(rules.defs.yields.size(), 0);
     rules.features.changes.clear();
-    plot_data.assign(rules.map.GetPlotCount(), {});
     world.volcanoes.normal.clear();
     world.volcanoes.wonders.clear();
     events.climate.ice.clear();
@@ -260,15 +260,8 @@ void VolcanoManager::Reset() {
     };
 }
 
-// Linux XP2 RVA 0x2dd32b0
 void VolcanoManager::RebuildVolcanoMap() {
-    auto& lookup = terrain.volcano_by_plot;
-    lookup.clear();
-    const auto& sites = world.volcanoes;
-    for (std::uint32_t i = 0; i < sites.GetNumVolcanoes(); ++i)
-        lookup[sites.normal[i].plot] = {false, i};
-    for (std::uint32_t i = 0; i < sites.GetNumNaturalWonderVolcanoes(); ++i)
-        for (Id plot : sites.wonders[i].plots) lookup[plot] = {true, i};
+    GameCore::Map::Feature::Manager::RebuildVolcanoMap(terrain, world.volcanoes);
 }
 
 namespace {
@@ -476,14 +469,40 @@ void Manager::Uninitialize() {}
 void Manager::Reset() {
     const auto& rules = Rules();
     const auto count = rules.map.GetPlotCount();
-    PlotYieldList zero;
-    zero.values.assign(rules.defs.yields.size(), 0);
-    m_aPlotExtraYields.edit().Initialize(count, zero);
-    m_aVolcanoPlots.edit().Initialize(count, {});
-    m_aVolcanoes.edit().clear();
-    m_aNaturalWonderVolcanoes.edit().clear();
-    m_aIcePlots.edit().clear();
-    m_mVolcanoes.clear();
+    yield_order.clear();
+    plot_data.Clear();
+    plot_data.Initialize(count, {});
+    m_aIcePlots.clear();
+    if (auto* registry = dynamic_cast<Simulation::Components::Map*>(parent)) {
+        if (auto* world = registry->World()) {
+            auto& terrain = world->GetTerrainBuilder();
+            if (!terrain.volcanoes) {
+                terrain.owned_volcanoes = std::make_shared<Simulation::World::Volcanoes>();
+                terrain.volcanoes = terrain.owned_volcanoes.get();
+            }
+            auto& sites = *terrain.volcanoes;
+            sites.normal.clear();
+            sites.wonders.clear();
+            terrain.volcano_by_plot.clear();
+            auto& yields = world->build.yields.features;
+            yields.fallback.assign(rules.defs.yields.size(), 0);
+            yields.changes.clear();
+            m_syncArchive.variables[0].value = &yields;
+            m_syncArchive.variables[1].value = &sites.normal;
+            m_syncArchive.variables[2].value = &sites.wonders;
+        }
+    }
+    for (auto& field : m_syncArchive.variables) field.dirty = true;
+}
+
+// Linux XP2 RVA 0x2dd32b0
+void Manager::RebuildVolcanoMap(GameCore::Map::Terrain::Builder& terrain, const Simulation::World::Volcanoes& sites) {
+    auto& lookup = terrain.volcano_by_plot;
+    lookup.clear();
+    for (std::uint32_t i = 0; i < sites.GetNumVolcanoes(); ++i)
+        lookup[sites.normal[i].plot] = {false, i};
+    for (std::uint32_t i = 0; i < sites.GetNumNaturalWonderVolcanoes(); ++i)
+        for (int plot : sites.wonders[i].plots) lookup[plot] = {true, i};
 }
 
 // Linux XP2 RVA 0x2dd33f0
@@ -736,231 +755,6 @@ Manager& Manager::Edit(Simulation::Components::Map& parent) {
 // Linux XP2 RVA 0x2dd2b80
 Manager* Manager::CreateComponent(GameCore::Map::IInstance* owner) {
     return new Manager(owner);
-}
-
-// XP2 pending 0x2dd2fd0
-bool Manager::Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize) {
-    /* XP2 assembly
-    0x2dd2fd0: push   rbp
-    0x2dd2fd1: push   r15
-    0x2dd2fd3: push   r14
-    0x2dd2fd5: push   r13
-    0x2dd2fd7: push   r12
-    0x2dd2fd9: push   rbx
-    0x2dd2fda: sub    rsp,0x88
-    0x2dd2fe1: mov    r12,rsi
-    0x2dd2fe4: mov    r14,rdi
-    0x2dd2fe7: lea    rsi,[rsp+0xc]
-    0x2dd2fec: mov    rdi,r12
-    0x2dd2fef: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2dd2ff4: cmp    DWORD PTR [rsp+0xc],0x3
-    0x2dd2ff9: jg     2dd313d
-    0x2dd2fff: call   1eef550 <GameCore::Map::GetInstance()@plt>
-    0x2dd3004: mov    rdi,rax
-    0x2dd3007: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
-    0x2dd300c: mov    r15d,eax
-    0x2dd300f: lea    rbp,[rsp+0x10]
-    0x2dd3014: mov    rdi,rbp
-    0x2dd3017: call   1f15d20 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::IndexList()@plt>
-    0x2dd301c: mov    DWORD PTR [rsp+0x48],0x0
-    0x2dd3024: lea    rsi,[rsp+0x48]
-    0x2dd3029: mov    rdi,rbp
-    0x2dd302c: call   1e74050 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::Initialize(int const&)@plt>
-    0x2dd3031: lea    rbx,[r14+0xb8]
-    0x2dd3038: mov    rdi,rbx
-    0x2dd303b: call   1f59440 <FAutoVariable<GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> >, GameCore::Map::Feature::Manager>::edit()@plt>
-    0x2dd3040: lea    rdx,[rsp+0x10]
-    0x2dd3045: mov    rdi,rax
-    0x2dd3048: mov    esi,r15d
-    0x2dd304b: call   1eab660 <GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> >::Initialize(int, GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> const&)@plt>
-    0x2dd3050: lea    rdi,[rsp+0x48]
-    0x2dd3055: call   1f57a50 <eastl::vector<int, eastl::allocator>::vector()@plt>
-    0x2dd305a: lea    rdi,[r14+0x178]
-    0x2dd3061: call   1f5a460 <FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::Feature::Manager>::edit()@plt>
-    0x2dd3066: lea    rdx,[rsp+0x48]
-    0x2dd306b: mov    rdi,rax
-    0x2dd306e: mov    esi,r15d
-    0x2dd3071: call   1ec5140 <GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >::Initialize(int, eastl::vector<int, eastl::allocator> const&)@plt>
-    0x2dd3076: lea    rdi,[rsp+0x68]
-    0x2dd307b: call   1eeb6b0 <eastl::vector<GameCore::Map::Feature::FeatureYields, eastl::allocator>::vector()@plt>
-    0x2dd3080: mov    QWORD PTR [rsp+0x30],r14
-    0x2dd3085: lea    rsi,[rsp+0x68]
-    0x2dd308a: mov    rdi,r12
-    0x2dd308d: call   1eec500 <Serialization::IStream& Serialization::operator>><GameCore::Map::Feature::FeatureYields>(Serialization::IStream&, eastl::vector<GameCore::Map::Feature::FeatureYields, eastl::allocator>&)@plt>
-    0x2dd3092: lea    rbp,[rsp+0x68]
-    0x2dd3097: mov    rdi,rbp
-    0x2dd309a: call   1effcf0 <eastl::vector<GameCore::Map::Feature::FeatureYields, eastl::allocator>::begin()@plt>
-    0x2dd309f: mov    r14,rax
-    0x2dd30a2: mov    rdi,rbp
-    0x2dd30a5: call   1e586d0 <eastl::vector<GameCore::Map::Feature::FeatureYields, eastl::allocator>::end()@plt>
-    0x2dd30aa: mov    QWORD PTR [rsp+0x40],rax
-    0x2dd30af: cmp    r14,rax
-    0x2dd30b2: je     2dd311a
-    0x2dd30b4: mov    QWORD PTR [rsp+0x38],rbx
-    0x2dd30b9: mov    rdi,rbx
-    0x2dd30bc: call   1f59440 <FAutoVariable<GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> >, GameCore::Map::Feature::Manager>::edit()@plt>
-    0x2dd30c1: mov    esi,DWORD PTR [r14]
-    0x2dd30c4: mov    rdi,rax
-    0x2dd30c7: call   1f1f860 <GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> >::operator[](int)@plt>
-    0x2dd30cc: mov    rbp,rax
-    0x2dd30cf: lea    rbx,[r14+0x8]
-    0x2dd30d3: mov    rdi,rbx
-    0x2dd30d6: call   1f80d30 <eastl::vector<GameCore::Map::Feature::ExtraYield, eastl::allocator>::begin() const@plt>
-    0x2dd30db: mov    r15,rax
-    0x2dd30de: mov    rdi,rbx
-    0x2dd30e1: call   1f8cbf0 <eastl::vector<GameCore::Map::Feature::ExtraYield, eastl::allocator>::end() const@plt>
-    0x2dd30e6: mov    r13,rax
-    0x2dd30e9: cmp    r15,r13
-    0x2dd30ec: je     2dd310a
-    0x2dd30ee: xchg   ax,ax
-    0x2dd30f0: mov    esi,DWORD PTR [r15]
-    0x2dd30f3: mov    ebx,DWORD PTR [r15+0x4]
-    0x2dd30f7: mov    rdi,rbp
-    0x2dd30fa: call   1ebc510 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator[](int)@plt>
-    0x2dd30ff: add    DWORD PTR [rax],ebx
-    0x2dd3101: add    r15,0x8
-    0x2dd3105: cmp    r13,r15
-    0x2dd3108: jne    2dd30f0
-    0x2dd310a: add    r14,0x28
-    0x2dd310e: cmp    r14,QWORD PTR [rsp+0x40]
-    0x2dd3113: mov    rbx,QWORD PTR [rsp+0x38]
-    0x2dd3118: jne    2dd30b9
-    0x2dd311a: lea    rdi,[rsp+0x68]
-    0x2dd311f: call   1ee69f0 <eastl::vector<GameCore::Map::Feature::FeatureYields, eastl::allocator>::~vector()@plt>
-    0x2dd3124: lea    rdi,[rsp+0x48]
-    0x2dd3129: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2dd312e: lea    rdi,[rsp+0x10]
-    0x2dd3133: call   1eced80 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::~IndexList()@plt>
-    0x2dd3138: mov    r14,QWORD PTR [rsp+0x30]
-    0x2dd313d: lea    rsi,[r14+0xb8]
-    0x2dd3144: mov    edx,DWORD PTR [rsp+0xc]
-    0x2dd3148: mov    DWORD PTR [rsp+0x10],0x4
-    0x2dd3150: lea    rcx,[rsp+0x10]
-    0x2dd3155: mov    rdi,r12
-    0x2dd3158: mov    r8,rsi
-    0x2dd315b: call   1f91020 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> >, GameCore::Map::Feature::Manager>, FAutoVariable<GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> >, GameCore::Map::Feature::Manager>&>(Serialization::IStream&, FAutoVariable<GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> >, GameCore::Map::Feature::Manager>&, int, int&&, FAutoVariable<GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> >, GameCore::Map::Feature::Manager>&)@plt>
-    0x2dd3160: lea    rsi,[r14+0x118]
-    0x2dd3167: mov    rdi,r12
-    0x2dd316a: call   1e66290 <Serialization::IStream& operator>><eastl::vector<GameCore::Map::Feature::Volcano, eastl::allocator>, GameCore::Map::Feature::Manager>(Serialization::IStream&, FAutoVariable<eastl::vector<GameCore::Map::Feature::Volcano, eastl::allocator>, GameCore::Map::Feature::Manager>&)@plt>
-    0x2dd316f: lea    rsi,[r14+0x148]
-    0x2dd3176: mov    edx,DWORD PTR [rsp+0xc]
-    0x2dd317a: mov    DWORD PTR [rsp+0x10],0x2
-    0x2dd3182: lea    rcx,[rsp+0x10]
-    0x2dd3187: mov    rdi,r12
-    0x2dd318a: mov    r8,rsi
-    0x2dd318d: call   1eac870 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<eastl::vector<GameCore::Map::Feature::NaturalWonderVolcano, eastl::allocator>, GameCore::Map::Feature::Manager>, FAutoVariable<eastl::vector<GameCore::Map::Feature::NaturalWonderVolcano, eastl::allocator>, GameCore::Map::Feature::Manager>&>(Serialization::IStream&, FAutoVariable<eastl::vector<GameCore::Map::Feature::NaturalWonderVolcano, eastl::allocator>, GameCore::Map::Feature::Manager>&, int, int&&, FAutoVariable<eastl::vector<GameCore::Map::Feature::NaturalWonderVolcano, eastl::allocator>, GameCore::Map::Feature::Manager>&)@plt>
-    0x2dd3192: lea    rsi,[r14+0x178]
-    0x2dd3199: mov    edx,DWORD PTR [rsp+0xc]
-    0x2dd319d: mov    DWORD PTR [rsp+0x10],0x5
-    0x2dd31a5: lea    rcx,[rsp+0x10]
-    0x2dd31aa: mov    rdi,r12
-    0x2dd31ad: mov    r8,rsi
-    0x2dd31b0: call   1f69cd0 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::Feature::Manager>, FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::Feature::Manager>&>(Serialization::IStream&, FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::Feature::Manager>&, int, int&&, FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::Feature::Manager>&)@plt>
-    0x2dd31b5: lea    rsi,[r14+0x1d8]
-    0x2dd31bc: mov    edx,DWORD PTR [rsp+0xc]
-    0x2dd31c0: mov    DWORD PTR [rsp+0x10],0x6
-    0x2dd31c8: lea    rcx,[rsp+0x10]
-    0x2dd31cd: mov    rdi,r12
-    0x2dd31d0: mov    r8,rsi
-    0x2dd31d3: call   1f3c7b0 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<eastl::vector<GameCore::Map::Feature::Ice, eastl::allocator>, GameCore::Map::Feature::Manager>, FAutoVariable<eastl::vector<GameCore::Map::Feature::Ice, eastl::allocator>, GameCore::Map::Feature::Manager>&>(Serialization::IStream&, FAutoVariable<eastl::vector<GameCore::Map::Feature::Ice, eastl::allocator>, GameCore::Map::Feature::Manager>&, int, int&&, FAutoVariable<eastl::vector<GameCore::Map::Feature::Ice, eastl::allocator>, GameCore::Map::Feature::Manager>&)@plt>
-    0x2dd31d8: mov    rdi,r14
-    0x2dd31db: call   1e6fa30 <GameCore::Map::Feature::Manager::RebuildVolcanoMap()@plt>
-    0x2dd31e0: cmp    DWORD PTR [rsp+0xc],0x6
-    0x2dd31e5: jg     2dd3241
-    0x2dd31e7: lea    rbp,[r14+0x1e8]
-    0x2dd31ee: mov    rdi,rbp
-    0x2dd31f1: call   1fa9300 <eastl::vector<GameCore::Map::Feature::Ice, eastl::allocator>::begin() const@plt>
-    0x2dd31f6: mov    rbx,rax
-    0x2dd31f9: mov    rdi,rbp
-    0x2dd31fc: call   1f6b070 <eastl::vector<GameCore::Map::Feature::Ice, eastl::allocator>::end() const@plt>
-    0x2dd3201: mov    rbp,rax
-    0x2dd3204: cmp    rbx,rbp
-    0x2dd3207: je     2dd3241
-    0x2dd3209: nop    DWORD PTR [rax+0x0]
-    0x2dd3210: cmp    DWORD PTR [rbx+0x4],0xffffffff
-    0x2dd3214: je     2dd3238
-    0x2dd3216: call   1faa8a0 <GameCore::Map::EditInstance()@plt>
-    0x2dd321b: mov    rcx,QWORD PTR [rax]
-    0x2dd321e: mov    esi,DWORD PTR [rbx]
-    0x2dd3220: mov    rdi,rax
-    0x2dd3223: call   QWORD PTR [rcx+0x40]
-    0x2dd3226: test   rax,rax
-    0x2dd3229: je     2dd3238
-    0x2dd322b: mov    esi,0x1
-    0x2dd3230: mov    rdi,rax
-    0x2dd3233: call   1ec58b0 <GameCore::Map::Plot::Instance::SetFeatureAsVolatile(bool)@plt>
-    0x2dd3238: add    rbx,0x8
-    0x2dd323c: cmp    rbp,rbx
-    0x2dd323f: jne    2dd3210
-    0x2dd3241: mov    rdi,r14
-    0x2dd3244: call   1f36a70 <GameCore::Map::Feature::Manager::CalculateSusceptibleTiles()@plt>
-    0x2dd3249: mov    al,0x1
-    0x2dd324b: add    rsp,0x88
-    0x2dd3252: pop    rbx
-    0x2dd3253: pop    r12
-    0x2dd3255: pop    r13
-    0x2dd3257: pop    r14
-    0x2dd3259: pop    r15
-    0x2dd325b: pop    rbp
-    0x2dd325c: ret
-    0x2dd325d: jmp    2dd327a
-    0x2dd325f: mov    rbx,rax
-    0x2dd3262: jmp    2dd3287
-    0x2dd3264: mov    rbx,rax
-    0x2dd3267: jmp    2dd3291
-    0x2dd3269: mov    rbx,rax
-    0x2dd326c: jmp    2dd3291
-    0x2dd326e: mov    rbx,rax
-    0x2dd3271: jmp    2dd3287
-    0x2dd3273: mov    rbx,rax
-    0x2dd3276: jmp    2dd3291
-    0x2dd3278: jmp    2dd327a
-    0x2dd327a: mov    rbx,rax
-    0x2dd327d: lea    rdi,[rsp+0x68]
-    0x2dd3282: call   1ee69f0 <eastl::vector<GameCore::Map::Feature::FeatureYields, eastl::allocator>::~vector()@plt>
-    0x2dd3287: lea    rdi,[rsp+0x48]
-    0x2dd328c: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2dd3291: lea    rdi,[rsp+0x10]
-    0x2dd3296: call   1eced80 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::~IndexList()@plt>
-    0x2dd329b: mov    rdi,rbx
-    0x2dd329e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2dd2fd0);
-}
-
-// XP2 pending 0x2dd35a0
-bool Manager::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x2dd35a0: push   r14
-    0x2dd35a2: push   rbx
-    0x2dd35a3: push   rax
-    0x2dd35a4: mov    rbx,rsi
-    0x2dd35a7: mov    r14,rdi
-    0x2dd35aa: lea    rsi,[rip+0x1c8c97]        # 2f9c248 <GameCore::Map::Feature::Manager_CurrentVersion>
-    0x2dd35b1: mov    rdi,rbx
-    0x2dd35b4: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2dd35b9: lea    rsi,[r14+0xb8]
-    0x2dd35c0: mov    rdi,rbx
-    0x2dd35c3: call   1eb5740 <Serialization::OStream& operator<< <GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> >, GameCore::Map::Feature::Manager>(Serialization::OStream&, FAutoVariable<GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> >, GameCore::Map::Feature::Manager> const&)@plt>
-    0x2dd35c8: lea    rsi,[r14+0x118]
-    0x2dd35cf: mov    rdi,rbx
-    0x2dd35d2: call   1f61d20 <Serialization::OStream& operator<< <eastl::vector<GameCore::Map::Feature::Volcano, eastl::allocator>, GameCore::Map::Feature::Manager>(Serialization::OStream&, FAutoVariable<eastl::vector<GameCore::Map::Feature::Volcano, eastl::allocator>, GameCore::Map::Feature::Manager> const&)@plt>
-    0x2dd35d7: lea    rsi,[r14+0x148]
-    0x2dd35de: mov    rdi,rbx
-    0x2dd35e1: call   1f01920 <Serialization::OStream& operator<< <eastl::vector<GameCore::Map::Feature::NaturalWonderVolcano, eastl::allocator>, GameCore::Map::Feature::Manager>(Serialization::OStream&, FAutoVariable<eastl::vector<GameCore::Map::Feature::NaturalWonderVolcano, eastl::allocator>, GameCore::Map::Feature::Manager> const&)@plt>
-    0x2dd35e6: lea    rsi,[r14+0x178]
-    0x2dd35ed: mov    rdi,rbx
-    0x2dd35f0: call   1ed58a0 <Serialization::OStream& operator<< <GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::Feature::Manager>(Serialization::OStream&, FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::Feature::Manager> const&)@plt>
-    0x2dd35f5: lea    rsi,[r14+0x1d8]
-    0x2dd35fc: mov    rdi,rbx
-    0x2dd35ff: call   1e4d380 <Serialization::OStream& operator<< <eastl::vector<GameCore::Map::Feature::Ice, eastl::allocator>, GameCore::Map::Feature::Manager>(Serialization::OStream&, FAutoVariable<eastl::vector<GameCore::Map::Feature::Ice, eastl::allocator>, GameCore::Map::Feature::Manager> const&)@plt>
-    0x2dd3604: mov    al,0x1
-    0x2dd3606: add    rsp,0x8
-    0x2dd360a: pop    rbx
-    0x2dd360b: pop    r14
-    0x2dd360d: ret
-    */
-    ::xp2::unimplemented(0x2dd35a0);
 }
 
 // XP2 pending 0x2dd54e0

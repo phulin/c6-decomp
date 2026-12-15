@@ -21,7 +21,6 @@ struct VolcanoManager : GameCore::Map::Feature::Manager {
     Simulation::RandomEvents::Manager& events;
     const GameCore::Map::River::Manager& rivers;
     const GameCore::Map::IInstance* parent = nullptr;
-    std::vector<std::vector<Id>> plot_data{};
 
     void Initialize(const GameCore::Map::IInstance*);
     void Reset() override;

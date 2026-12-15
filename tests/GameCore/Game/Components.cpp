@@ -1,3 +1,4 @@
+#include "Serialization/Stream.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Rules/Diplomacy/Functions.hpp"
 #include "CostGroupFixture.hpp"
@@ -981,15 +982,15 @@ void base() {
         registry.RegisterComponent("test", [&](auto* map) { return std::make_unique<MapRecorder>(map, f.log, "test"); });
         registry.CreateComponents();
         std::stringstream buffer;
-        registry.WriteComponents(buffer, [&](const Map& map, std::ostream& out) {
-            check(&registry == &map, "writer receives live registry");
-            out << map.live[0].name.data();
-        });
-        registry.ReadComponents(buffer, [&](Map& map, std::istream& in) {
-            std::string name;
-            in >> name;
-            check(&registry == &map && name == "test", "reader receives stream and live registry");
-        });
+        GameCore::AI::ValueManager defs{};
+        Serialization::OStream output{buffer, defs, {}};
+        Serialization::IStream input{buffer, defs, {}};
+        check(registry.WriteComponents(output) && buffer.str().size() == 20 &&
+              buffer.str().substr(12, 4) == "test", "live registry writes the named empty component");
+        check(registry.ReadComponents(input) && buffer.get() == EOF, "registry consumes component block");
+        check(registry.EditComponentByName("test") == registry.EditComponentByIndex(0) &&
+              !registry.EditComponentByName(nullptr) && !registry.EditComponentByName("Test") &&
+              !registry.GetComponentNameByIndex(1), "component lookup and bounds");
     }
     check(f.log == Log{"+test","-test"}, "registry owns and releases components");
     {

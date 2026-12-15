@@ -1,4 +1,4 @@
-"""Check Linux map headers, visibility, geography, continents, plots and their live ownership offline."""
+"""Check Linux map bodies and their live gameplay views offline."""
 
 import argparse
 import hashlib
@@ -33,18 +33,43 @@ def compare(check, reader, data, label):
     rows([header["size_hash"]])
     hashes([c["type_hash"] for c in state["continents"]] + [p["continent_hash"] for p in plots])
     hashes(p["city"]["wonder"] for p in plots if p["city"])
-    hashes(p["terrain_hash"] for p in plots)
-    hashes(p["feature_hash"] for p in plots)
+    components = {c["name"]: c["value"] for c in state["components"]}
+    feature = components["Feature"]
+    terrain = components["Terrain"]
+    river = components["River"]
+    territories = components["Territories"]
+    sites = territories["territories"]["entries"]
+    hashes([p["terrain_hash"] for p in plots] +
+           [r["starting_terrain_hash"] for r in terrain["coastal_lowlands"]])
+    if sites:
+        rows(h for h, _ in sites[0][1]["feature_counts"])
+    else:
+        hashes([p["feature_hash"] for p in plots] + [s["feature_hash"] for s in feature["natural_wonders"]])
     rows(h for h, _ in header["resources"])
     area = state["areas"]["entries"][0][1]
     rows(h for h, _ in area["improvements"])
     rows(h for h, _ in area["yields"][0])
     visibility = dict(state["visibility"])
     rows(visibility)
-    supplied = ("units", "components")
-    words([len(blocks[name]) for name in supplied])
-    rebuilt = ("header", "visibility", "areas", "landmasses", "regions", "continents", "features", "plots")
-    expected = bytearray().join(blocks[name] for name in rebuilt)
+    hashes(v["name_hash"] for v in feature["volcanoes"])
+    hashes(r["name_hash"] for r in river["rivers"])
+    hashes(i["random_event_hash"] for i in feature["ice"])
+    hashes(r["lowland_hash"] for r in terrain["coastal_lowlands"])
+    hashes(r["type_hash"] for r in terrain["deserts"])
+    hashes(r["type_hash"] for r in terrain["mountain_ranges"])
+    hashes(row["terrain_class_hash"] for _, row in sites)
+    expected = bytearray(data[start:reader.end])
+    counts = [0] * len(plots)
+    for layer in state["units"]["layers"]:
+        for plot, stack in layer["cells"]:
+            counts[plot] += len(stack)
+    centers = {v["plot"] for v in feature["volcanoes"]}
+    centers.update(i for wonder in feature["natural_wonders"] for i in wonder["plots"])
+    water = river["plot_rivers"]
+    for i, count in enumerate(counts):
+        index = water["indices"][i] if water["indices"] else -1
+        ids = water["values"][index] if index >= 0 else water["default"]
+        expected += struct.pack("<iBII", count, i in centers, len(ids), territories["plot_territories"][i])
     # Match the live post-load lookups independently from the serialized
     # explicit sight and recipient lists. Each grant contributes once.
     combined = {player: [0] * len(plots) for player in visibility}
@@ -74,7 +99,8 @@ def compare(check, reader, data, label):
           f"{len(state['regions']['regions']['entries'])} regions, "
           f"{len(state['regions']['chokepoints']['entries'])} chokepoints, "
           f"{len(state['features']['entries'])} layouts, {len(plots)} plots, {sum(bool(p['city']) for p in plots)} city attributes, "
-          f"{len(blocks['plots'])} plot bytes")
+          f"{len(blocks['plots'])} plot bytes, {sum(counts)} units, {len(components)} components, "
+          f"{reader.end - start} map bytes")
 
 
 def main():

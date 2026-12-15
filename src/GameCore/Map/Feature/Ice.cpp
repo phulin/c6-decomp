@@ -2,14 +2,8 @@
 
 namespace GameCore::Map::Feature {
 
-// XP2 pending 0x2dd9840
-Ice::Ice() {
-    /* XP2 assembly
-    0x2dd9840: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x2dd9847: ret
-    */
-    xp2::unimplemented(0x2dd9840);
-}
+// Linux XP2 RVA 0x2dd9840
+Ice::Ice() : m_iPlotIndex(-1), m_eIceLossEvent{-1} {}
 
 // XP2 pending 0x2dd98e0
 AutoVariableString Ice::toString() const {

@@ -4,6 +4,13 @@
 #include "GameCore/Map/SparseComponentIDGrid.hpp"
 #include <map>
 
+namespace GameCore::Map { class UnitContainer; }
+
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::Map::UnitContainer&);
+IStream& operator>>(IStream&, GameCore::Map::UnitContainer&);
+}
+
 namespace GameCore {
 
 struct LayeredPlotCoord {
@@ -32,6 +39,8 @@ struct SparseComponentIDGridEntry {
 using SparseComponentIDGridVector = ::Types::Vector<SparseComponentIDGridEntry, ::Types::LinearAlloc::Default<1, 0>>;
 
 class UnitContainer {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const UnitContainer&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, UnitContainer&);
 public:
     UnitContainer();
     ~UnitContainer();

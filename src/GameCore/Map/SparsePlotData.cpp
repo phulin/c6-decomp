@@ -32,7 +32,6 @@ void readPlotValue(std::istream& in, Value& value, YieldArrayStream catalog) {
         value.clear();
         std::uint32_t count;
         Read(in, count);
-        value.reserve(count);
         for (std::uint32_t i = 0; i < count; ++i) {
             value.emplace_back();
             readPlotValue(in, value.back(), catalog);
@@ -55,11 +54,19 @@ template<class T>
 void SparsePlotData<T>::Deserialize(std::istream& in, SparsePlotData& data, YieldArrayStream catalog) {
     int version;
     Simulation::MessageStream::Read(in, version);
+    if (version != 4) throw std::runtime_error("unsupported sparse plot data");
     readPlotValue(in, data.m_emptyData, catalog);
     readPlotValue(in, data.m_mapPlotToIndex, catalog);
     readPlotValue(in, data.m_plotData, catalog);
+    for (int index : data.m_mapPlotToIndex) {
+        if (index != -1 && unsigned(index) >= data.m_plotData.size()) {
+            data.Clear();
+            throw std::runtime_error("invalid sparse plot index");
+        }
+    }
 }
 
+template class SparsePlotData<std::vector<int>>;
 template class SparsePlotData<PlotYieldList>;
 template class SparsePlotData<eastl::vector<int>>;
 

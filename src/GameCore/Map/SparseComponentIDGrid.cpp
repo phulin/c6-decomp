@@ -1,153 +1,47 @@
 #include "GameCore/Map/SparseComponentIDGrid.hpp"
-#include "XP2/Types.hpp"
+#include "Serialization/MessageStream.hpp"
+#include "Serialization/Stream.hpp"
 #include <ranges>
 
 namespace GameCore::Map {
 
-// XP2 pending 0x2a4db70
-void SparseComponentIDGrid::Write(Serialization::OStream & stream) const {
-    /* XP2 assembly
-    0x2a4db70: push   rbp
-    0x2a4db71: push   r15
-    0x2a4db73: push   r14
-    0x2a4db75: push   r13
-    0x2a4db77: push   r12
-    0x2a4db79: push   rbx
-    0x2a4db7a: push   rax
-    0x2a4db7b: mov    r12,rsi
-    0x2a4db7e: mov    rbx,rdi
-    0x2a4db81: lea    rsi,[rip+0x5089c4]        # 2f5654c <GameCore::Map::SparseComponentIDGrid_CurrentVersion>
-    0x2a4db88: mov    rdi,r12
-    0x2a4db8b: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2a4db90: lea    rsi,[rbx+0xc]
-    0x2a4db94: mov    rdi,r12
-    0x2a4db97: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x2a4db9c: lea    rsi,[rbx+0x8]
-    0x2a4dba0: mov    rdi,r12
-    0x2a4dba3: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x2a4dba8: mov    ebp,DWORD PTR [rbx+0x4]
-    0x2a4dbab: imul   ebp,DWORD PTR [rbx]
-    0x2a4dbae: mov    DWORD PTR [rsp],0x0
-    0x2a4dbb5: test   ebp,ebp
-    0x2a4dbb7: je     2a4dc3d
-    0x2a4dbbd: mov    r14,QWORD PTR [rbx+0x10]
-    0x2a4dbc1: lea    r15,[rsp+0x4]
-    0x2a4dbc6: cs nop WORD PTR [rax+rax*1+0x0]
-    0x2a4dbd0: mov    r13,QWORD PTR [r14]
-    0x2a4dbd3: test   r13,r13
-    0x2a4dbd6: je     2a4dc2c
-    0x2a4dbd8: mov    rdi,r12
-    0x2a4dbdb: mov    rsi,rsp
-    0x2a4dbde: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x2a4dbe3: mov    rdi,r13
-    0x2a4dbe6: call   1f28b90 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::size() const@plt>
-    0x2a4dbeb: mov    DWORD PTR [rsp+0x4],eax
-    0x2a4dbef: mov    rdi,r12
-    0x2a4dbf2: mov    rsi,r15
-    0x2a4dbf5: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x2a4dbfa: mov    rdi,r13
-    0x2a4dbfd: call   1f49e40 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::begin()@plt>
-    0x2a4dc02: mov    rbx,rax
-    0x2a4dc05: jmp    2a4dc1f
-    0x2a4dc07: nop    WORD PTR [rax+rax*1+0x0]
-    0x2a4dc10: mov    rdi,r12
-    0x2a4dc13: mov    rsi,rbx
-    0x2a4dc16: call   1f446f0 <Serialization::operator<<(Serialization::OStream&, GameCore::Player::ComponentID const&)@plt>
-    0x2a4dc1b: add    rbx,0x8
-    0x2a4dc1f: mov    rdi,r13
-    0x2a4dc22: call   1e29000 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::end()@plt>
-    0x2a4dc27: cmp    rbx,rax
-    0x2a4dc2a: jne    2a4dc10
-    0x2a4dc2c: add    r14,0x8
-    0x2a4dc30: mov    eax,DWORD PTR [rsp]
-    0x2a4dc33: add    eax,0x1
-    0x2a4dc36: mov    DWORD PTR [rsp],eax
-    0x2a4dc39: cmp    eax,ebp
-    0x2a4dc3b: jb     2a4dbd0
-    0x2a4dc3d: add    rsp,0x8
-    0x2a4dc41: pop    rbx
-    0x2a4dc42: pop    r12
-    0x2a4dc44: pop    r13
-    0x2a4dc46: pop    r14
-    0x2a4dc48: pop    r15
-    0x2a4dc4a: pop    rbp
-    0x2a4dc4b: ret
-    */
-    xp2::unimplemented(0x2a4db70);
+// Linux XP2 RVA 0x2a4db70
+void SparseComponentIDGrid::Write(Serialization::OStream& stream) const {
+    using Simulation::MessageStream::Write;
+    Write(stream.bytes, 1);
+    Write(stream.bytes, m_uiNumAllocated);
+    Write(stream.bytes, m_uiMaxIndex);
+    for (unsigned i = 0; i < m_uiWidth * m_uiHeight; ++i) {
+        const auto* cell = m_paEntries[i];
+        if (!cell) continue;
+        Write(stream.bytes, i);
+        Write(stream.bytes, cell->size());
+        for (const auto& id : *cell) Write(stream.bytes, id);
+    }
 }
 
-// XP2 pending 0x2a4de10
-void SparseComponentIDGrid::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x2a4de10: push   rbp
-    0x2a4de11: push   r15
-    0x2a4de13: push   r14
-    0x2a4de15: push   r13
-    0x2a4de17: push   r12
-    0x2a4de19: push   rbx
-    0x2a4de1a: sub    rsp,0x18
-    0x2a4de1e: mov    rbx,rsi
-    0x2a4de21: mov    r14,rdi
-    0x2a4de24: lea    rsi,[rsp+0x14]
-    0x2a4de29: mov    rdi,rbx
-    0x2a4de2c: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2a4de31: lea    r15,[r14+0xc]
-    0x2a4de35: mov    rdi,rbx
-    0x2a4de38: mov    rsi,r15
-    0x2a4de3b: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2a4de40: lea    rsi,[r14+0x8]
-    0x2a4de44: mov    rdi,rbx
-    0x2a4de47: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2a4de4c: cmp    DWORD PTR [r14+0xc],0x0
-    0x2a4de51: je     2a4dee9
-    0x2a4de57: xor    r13d,r13d
-    0x2a4de5a: nop    WORD PTR [rax+rax*1+0x0]
-    0x2a4de60: mov    rdi,rbx
-    0x2a4de63: lea    rsi,[rsp+0xc]
-    0x2a4de68: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2a4de6d: mov    rdi,rbx
-    0x2a4de70: lea    rsi,[rsp+0x10]
-    0x2a4de75: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2a4de7a: mov    rax,QWORD PTR [r14+0x10]
-    0x2a4de7e: mov    ecx,DWORD PTR [rsp+0xc]
-    0x2a4de82: mov    rbp,QWORD PTR [rax+rcx*8]
-    0x2a4de86: test   rbp,rbp
-    0x2a4de89: jne    2a4dea3
-    0x2a4de8b: mov    rdi,QWORD PTR [r14+0x18]
-    0x2a4de8f: call   1ea2000 <Types::BlockAllocator<GameCore::Map::ComponentIDFixedVector, 4096, Platform::StaticHeapAllocator<51, 0>, 8>::Alloc()@plt>
-    0x2a4de94: mov    rbp,rax
-    0x2a4de97: mov    rax,QWORD PTR [r14+0x10]
-    0x2a4de9b: mov    ecx,DWORD PTR [rsp+0xc]
-    0x2a4de9f: mov    QWORD PTR [rax+rcx*8],rbp
-    0x2a4dea3: mov    esi,DWORD PTR [rsp+0x10]
-    0x2a4dea7: mov    rdi,rbp
-    0x2a4deaa: call   1efc290 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::resize(unsigned long)@plt>
-    0x2a4deaf: mov    rdi,rbp
-    0x2a4deb2: call   1f49e40 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::begin()@plt>
-    0x2a4deb7: mov    r12,rax
-    0x2a4deba: jmp    2a4decf
-    0x2a4debc: nop    DWORD PTR [rax+0x0]
-    0x2a4dec0: mov    rdi,rbx
-    0x2a4dec3: mov    rsi,r12
-    0x2a4dec6: call   1fa2730 <Serialization::operator>>(Serialization::IStream&, GameCore::Player::ComponentID&)@plt>
-    0x2a4decb: add    r12,0x8
-    0x2a4decf: mov    rdi,rbp
-    0x2a4ded2: call   1e29000 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::end()@plt>
-    0x2a4ded7: cmp    r12,rax
-    0x2a4deda: jne    2a4dec0
-    0x2a4dedc: add    r13d,0x1
-    0x2a4dee0: cmp    r13d,DWORD PTR [r15]
-    0x2a4dee3: jb     2a4de60
-    0x2a4dee9: add    rsp,0x18
-    0x2a4deed: pop    rbx
-    0x2a4deee: pop    r12
-    0x2a4def0: pop    r13
-    0x2a4def2: pop    r14
-    0x2a4def4: pop    r15
-    0x2a4def6: pop    rbp
-    0x2a4def7: ret
-    */
-    xp2::unimplemented(0x2a4de10);
+// Linux XP2 RVA 0x2a4de10
+void SparseComponentIDGrid::Read(Serialization::IStream& stream) {
+    using Simulation::MessageStream::Read;
+    int version;
+    unsigned maximum;
+    Read(stream.bytes, version);
+    Read(stream.bytes, m_uiNumAllocated);
+    Read(stream.bytes, maximum);
+    if (maximum != m_uiWidth * m_uiHeight || m_uiNumAllocated > maximum)
+        throw std::runtime_error("invalid unit grid extent");
+    m_uiMaxIndex = maximum;
+    for (unsigned i = 0; i < m_uiNumAllocated; ++i) {
+        unsigned index, size;
+        Read(stream.bytes, index);
+        Read(stream.bytes, size);
+        if (index >= maximum || !m_paEntries || !m_pkAllocator)
+            throw std::runtime_error("invalid unit cell");
+        auto*& cell = m_paEntries[index];
+        if (!cell) cell = m_pkAllocator->Alloc();
+        cell->resize(size);
+        for (auto& id : *cell) Read(stream.bytes, id);
+    }
 }
 
 // Linux XP2 RVA 0x2a4df00

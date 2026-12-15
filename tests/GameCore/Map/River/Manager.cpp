@@ -511,11 +511,7 @@ int main() {
     }
 }
 
-// XP2 test 0x2de3ee0 Instance::Write
-// XP2 test 0x2de3fa0 Instance::Read
 // XP2 test 0x2de9b90 Instance::~Instance
 // XP2 test 0x2dea3e0 Instance::toString
 
-// XP2 test 0x2de6450 Manager::Read
-// XP2 test 0x2de66e0 Manager::Write
 // XP2 test 0x2de8600 Manager::SendNotification

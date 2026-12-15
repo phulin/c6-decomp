@@ -24,7 +24,7 @@ rva	implementation	test	status	limits
 0x2dd2ea0	GameCore::Map::Feature::Manager::Initialize	tests/GameCore/Map/Territory/Builder.cpp registry_lifetime, tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Stores the supplied parent and dispatches to Reset.
 0x2dd2eb0	GameCore::Map::Feature::Manager::Uninitialize	tests/GameCore/Map/Territory/Builder.cpp registry_lifetime, tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Empty native body.
 0x2dd2ec0	GameCore::Map::Feature::Manager::Reset	tests/GameCore/Map/Territory/Builder.cpp registry_lifetime, tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Resets sparse tables, volcano and ice collections and plot lookup. Uses host yield counts. The terrain fixture additionally clears its supplied event records.
-0x2dd32b0	Simulation::MapTurn::VolcanoManager::RebuildVolcanoMap	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd32b0	GameCore::Map::Feature::Manager::RebuildVolcanoMap	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
 0x2dd33f0	GameCore::Map::Feature::Manager::CalculateSusceptibleTiles	tests/GameCore/Map/Feature/Manager.cpp susceptible_tiles	implemented	Initialized affected lists and wonder footprints
 0x2dd3610	GameCore::Map::Feature::Manager::DoTurn	tests/GameCore/Map/Feature/Manager.cpp susceptible_tiles	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
 0x2dd3630	GameCore::Map::Feature::Manager::UpdateVolcanoes	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	Supplied current turn and reporting subscribers

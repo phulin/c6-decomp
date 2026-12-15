@@ -65,6 +65,14 @@ public:
     const ID& back() const { return data()[size() - 1]; }
     const ID& operator[](unsigned i) const { return data()[i]; }
     ID& operator[](unsigned i) { return data()[i]; }
+    // Linux XP2 RVA 0x2a4ee30
+    void resize(unsigned long count) {
+        if (count > UINT32_MAX) throw std::length_error("map unit stack overflow");
+        reserve(count);
+        if (count > size()) std::uninitialized_value_construct_n(end(), count - size());
+        else if (count < size()) std::destroy_n(data() + count, size() - count);
+        m_nCurrSize = count;
+    }
     void push_back(ID value) {
         if (size() == UINT32_MAX) throw std::length_error("map unit stack overflow");
         reserve(size() + 1);

@@ -20,7 +20,8 @@ methods bring the total to 7,999. Q8 compound subtraction brings it to 8,000.
 The six Q8 methods used in displaced sight bring the total to 8,006.
 The remaining 17 Q8 entry points bring it to 8,023. The map component base,
 map container and shared live entries add 11 addresses. Unit attribute save
-and load add two more, bringing the total to 8,036.
+and load add two more, bringing the total to 8,036. The map registry name lookups
+and unit cell resize bring it to 8,039.
 
 * `addresses.tsv` maps each RVA to one named operation. A dash selects an existing
   separately tagged adapter. Otherwise the definition has a matching Linux XP2 template

@@ -327,10 +327,19 @@ Simulation::MapTurn::Id RiverDataModel::GetFloodPeriod(Simulation::MapTurn::Id p
     return chance > 0 ? Simulation::divide_q8(100 * 256, chance) : -256;
 }
 
+PlotIDs::PlotIDs(std::initializer_list<std::vector<int>> rows)
+    : PlotIDs(std::vector<std::vector<int>>(rows)) {}
+
+PlotIDs::PlotIDs(std::vector<std::vector<int>> rows) {
+    Initialize(rows.size(), {});
+    for (unsigned i = 0; i < rows.size(); ++i)
+        if (!rows[i].empty()) (*this)[i] = std::move(rows[i]);
+}
+
 // Linux XP2 RVA 0x2de4c00
 RiverDataModel::RiverDataModel() = default;
 
-RiverDataModel::RiverDataModel(std::vector<Instance*> rows, std::vector<std::vector<Simulation::MapTurn::Id>> ids)
+RiverDataModel::RiverDataModel(std::vector<Instance*> rows, PlotIDs ids)
     : RiverDataModel() {
     rivers = std::move(rows);
     plot_river_ids = std::move(ids);
@@ -445,8 +454,8 @@ void Manager::InitializeModel() {
     auto& model = EditRiverModel();
     if (model.plot_river_ids.empty()) {
         const auto count = supplied_rules ? supplied_rules->map.GetPlotCount() : Geometry().GetPlotCount();
-        model.plot_river_ids.assign(count, {});
-        model.floodplain_river_ids.assign(count, {});
+        model.plot_river_ids.Initialize(count, {});
+        model.floodplain_river_ids.Initialize(count, {});
     }
 }
 
@@ -817,114 +826,6 @@ std::vector<Simulation::PlotYield::Index>& Instance::EditPlots() {
     return plots;
 }
 
-// XP2 pending 0x2de3ee0
-void Instance::Write(Serialization::OStream & kSaveTo) const {
-    /* XP2 assembly
-    0x2de3ee0: push   r14
-    0x2de3ee2: push   rbx
-    0x2de3ee3: push   rax
-    0x2de3ee4: mov    rbx,rsi
-    0x2de3ee7: mov    r14,rdi
-    0x2de3eea: lea    rsi,[rip+0x1b8d43]        # 2f9cc34 <GameCore::Map::River::RiverInstance_CurrentVersion>
-    0x2de3ef1: mov    rdi,rbx
-    0x2de3ef4: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2de3ef9: mov    rdi,rbx
-    0x2de3efc: mov    rsi,r14
-    0x2de3eff: call   1fa0a80 <Serialization::operator<<(Serialization::OStream&, GameCore::NamedRiverTypes const&)@plt>
-    0x2de3f04: lea    rsi,[r14+0x4]
-    0x2de3f08: mov    rdi,rbx
-    0x2de3f0b: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2de3f10: lea    rsi,[r14+0x8]
-    0x2de3f14: mov    rdi,rbx
-    0x2de3f17: call   1f66240 <Serialization::OStream& Serialization::operator<< <int>(Serialization::OStream&, eastl::vector<int, eastl::allocator> const&)@plt>
-    0x2de3f1c: lea    rsi,[r14+0x28]
-    0x2de3f20: mov    rdi,rbx
-    0x2de3f23: call   1f66240 <Serialization::OStream& Serialization::operator<< <int>(Serialization::OStream&, eastl::vector<int, eastl::allocator> const&)@plt>
-    0x2de3f28: lea    rsi,[r14+0x48]
-    0x2de3f2c: mov    rdi,rbx
-    0x2de3f2f: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x2de3f34: lea    rsi,[r14+0x50]
-    0x2de3f38: mov    rdi,rbx
-    0x2de3f3b: call   1efe430 <Serialization::OStream& Serialization::operator<< <Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>(Serialization::OStream&, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2de3f40: lea    rsi,[r14+0x78]
-    0x2de3f44: mov    rdi,rbx
-    0x2de3f47: call   1ea76e0 <Serialization::OStream& Serialization::operator<< <GameCore::Map::River::Flood>(Serialization::OStream&, eastl::vector<GameCore::Map::River::Flood, eastl::allocator> const&)@plt>
-    0x2de3f4c: lea    rsi,[r14+0x58]
-    0x2de3f50: mov    rdi,rbx
-    0x2de3f53: call   1f3aea0 <Serialization::OStream& Serialization::operator<< <GameCore::PlotCoord>(Serialization::OStream&, eastl::vector<GameCore::PlotCoord, eastl::allocator> const&)@plt>
-    0x2de3f58: lea    rsi,[r14+0x98]
-    0x2de3f5f: mov    rdi,rbx
-    0x2de3f62: call   1e59d30 <Serialization::OStream& Serialization::operator<< <FixedPointT<8u> >(Serialization::OStream&, eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
-    0x2de3f67: lea    rsi,[r14+0xb8]
-    0x2de3f6e: mov    rdi,rbx
-    0x2de3f71: add    rsp,0x8
-    0x2de3f75: pop    rbx
-    0x2de3f76: pop    r14
-    0x2de3f78: jmp    1e59d30 <Serialization::OStream& Serialization::operator<< <FixedPointT<8u> >(Serialization::OStream&, eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2de3ee0);
-}
-
-// XP2 pending 0x2de3fa0
-void Instance::Read(Serialization::IStream & kLoadFrom) {
-    /* XP2 assembly
-    0x2de3fa0: push   r14
-    0x2de3fa2: push   rbx
-    0x2de3fa3: sub    rsp,0x18
-    0x2de3fa7: mov    r14,rsi
-    0x2de3faa: mov    rbx,rdi
-    0x2de3fad: lea    rsi,[rsp+0xc]
-    0x2de3fb2: mov    rdi,r14
-    0x2de3fb5: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2de3fba: mov    rdi,r14
-    0x2de3fbd: mov    rsi,rbx
-    0x2de3fc0: call   1f89290 <Serialization::operator>>(Serialization::IStream&, GameCore::NamedRiverTypes&)@plt>
-    0x2de3fc5: lea    rsi,[rbx+0x4]
-    0x2de3fc9: mov    rdi,r14
-    0x2de3fcc: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2de3fd1: lea    rsi,[rbx+0x8]
-    0x2de3fd5: mov    rdi,r14
-    0x2de3fd8: call   1ea6ee0 <Serialization::IStream& Serialization::operator>><int>(Serialization::IStream&, eastl::vector<int, eastl::allocator>&)@plt>
-    0x2de3fdd: lea    rsi,[rbx+0x28]
-    0x2de3fe1: mov    rdi,r14
-    0x2de3fe4: call   1ea6ee0 <Serialization::IStream& Serialization::operator>><int>(Serialization::IStream&, eastl::vector<int, eastl::allocator>&)@plt>
-    0x2de3fe9: lea    rsi,[rbx+0x48]
-    0x2de3fed: mov    rdi,r14
-    0x2de3ff0: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2de3ff5: lea    rsi,[rbx+0x50]
-    0x2de3ff9: mov    rdi,r14
-    0x2de3ffc: call   1ed01b0 <Serialization::IStream& Serialization::operator>><Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>(Serialization::IStream&, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&)@plt>
-    0x2de4001: lea    rsi,[rbx+0x78]
-    0x2de4005: mov    rdi,r14
-    0x2de4008: call   1e77400 <Serialization::IStream& Serialization::operator>><GameCore::Map::River::Flood>(Serialization::IStream&, eastl::vector<GameCore::Map::River::Flood, eastl::allocator>&)@plt>
-    0x2de400d: cmp    DWORD PTR [rsp+0xc],0x4
-    0x2de4012: jl     2de4020
-    0x2de4014: lea    rsi,[rbx+0x58]
-    0x2de4018: mov    rdi,r14
-    0x2de401b: call   1ed0bc0 <Serialization::IStream& Serialization::operator>><GameCore::PlotCoord>(Serialization::IStream&, eastl::vector<GameCore::PlotCoord, eastl::allocator>&)@plt>
-    0x2de4020: lea    rsi,[rbx+0x98]
-    0x2de4027: mov    edx,DWORD PTR [rsp+0xc]
-    0x2de402b: mov    DWORD PTR [rsp+0x14],0x2
-    0x2de4033: lea    rcx,[rsp+0x14]
-    0x2de4038: mov    rdi,r14
-    0x2de403b: mov    r8,rsi
-    0x2de403e: call   1fafcb0 <Serialization::IStream& Serialization::ReadVersioned<eastl::vector<FixedPointT<8u>, eastl::allocator>, eastl::vector<FixedPointT<8u>, eastl::allocator>&>(Serialization::IStream&, eastl::vector<FixedPointT<8u>, eastl::allocator>&, int, int&&, eastl::vector<FixedPointT<8u>, eastl::allocator>&)@plt>
-    0x2de4043: add    rbx,0xb8
-    0x2de404a: mov    edx,DWORD PTR [rsp+0xc]
-    0x2de404e: mov    DWORD PTR [rsp+0x10],0x2
-    0x2de4056: lea    rcx,[rsp+0x10]
-    0x2de405b: mov    rdi,r14
-    0x2de405e: mov    rsi,rbx
-    0x2de4061: mov    r8,rbx
-    0x2de4064: call   1fafcb0 <Serialization::IStream& Serialization::ReadVersioned<eastl::vector<FixedPointT<8u>, eastl::allocator>, eastl::vector<FixedPointT<8u>, eastl::allocator>&>(Serialization::IStream&, eastl::vector<FixedPointT<8u>, eastl::allocator>&, int, int&&, eastl::vector<FixedPointT<8u>, eastl::allocator>&)@plt>
-    0x2de4069: add    rsp,0x18
-    0x2de406d: pop    rbx
-    0x2de406e: pop    r14
-    0x2de4070: ret
-    */
-    ::xp2::unimplemented(0x2de3fa0);
-}
-
 // XP2 pending 0x2de9b90
 void Instance::Destruct() {
     /* XP2 assembly
@@ -1042,242 +943,6 @@ Manager& Manager::Edit(Simulation::Components::Map& parent) {
 // Linux XP2 RVA 0x2de6300
 Manager* Manager::CreateComponent(GameCore::Map::IInstance* owner) {
     return new Manager(owner);
-}
-
-// XP2 pending 0x2de6450
-bool Manager::Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize) {
-    /* XP2 assembly
-    0x2de6450: push   rbp
-    0x2de6451: push   r15
-    0x2de6453: push   r14
-    0x2de6455: push   r13
-    0x2de6457: push   r12
-    0x2de6459: push   rbx
-    0x2de645a: sub    rsp,0x18
-    0x2de645e: mov    r13,rsi
-    0x2de6461: mov    r14,rdi
-    0x2de6464: lea    rsi,[rsp+0x14]
-    0x2de6469: mov    rdi,r13
-    0x2de646c: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2de6471: cmp    DWORD PTR [rsp+0x14],0x4
-    0x2de6476: jl     2de648e
-    0x2de6478: mov    rdi,r14
-    0x2de647b: call   1e9f840 <GameCore::Map::River::Manager::EditRiverModel()@plt>
-    0x2de6480: lea    rsi,[rax+0x28]
-    0x2de6484: mov    rdi,r13
-    0x2de6487: call   1e94340 <Serialization::IStream& operator>><int, GameCore::Map::River::RiverDataModel>(Serialization::IStream&, FAutoVariable<int, GameCore::Map::River::RiverDataModel>&)@plt>
-    0x2de648c: jmp    2de64ac
-    0x2de648e: mov    DWORD PTR [rsp+0x8],0x0
-    0x2de6496: mov    rdi,r14
-    0x2de6499: call   1e9f840 <GameCore::Map::River::Manager::EditRiverModel()@plt>
-    0x2de649e: lea    rdi,[rax+0x28]
-    0x2de64a2: lea    rsi,[rsp+0x8]
-    0x2de64a7: call   1e5c240 <FAutoVariable<int, GameCore::Map::River::RiverDataModel>::operator=(int&&)@plt>
-    0x2de64ac: lea    rsi,[rsp+0x10]
-    0x2de64b1: mov    rdi,r13
-    0x2de64b4: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2de64b9: mov    eax,DWORD PTR [rsp+0x10]
-    0x2de64bd: lea    ecx,[rax-0x1]
-    0x2de64c0: mov    DWORD PTR [rsp+0x10],ecx
-    0x2de64c4: test   eax,eax
-    0x2de64c6: je     2de6596
-    0x2de64cc: lea    r15,[rip+0x1b680a]        # 2f9ccdd <typeinfo name for GameCore::Map::River::Manager+0x6d>
-    0x2de64d3: lea    r12,[rsp+0x8]
-    0x2de64d8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2de64e0: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2de64e5: mov    ebp,eax
-    0x2de64e7: mov    edi,0xd8
-    0x2de64ec: mov    ecx,0x454
-    0x2de64f1: mov    r8d,0x33
-    0x2de64f7: xor    r9d,r9d
-    0x2de64fa: mov    esi,ebp
-    0x2de64fc: mov    rdx,r15
-    0x2de64ff: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2de6504: mov    rbx,rax
-    0x2de6507: xorps  xmm0,xmm0
-    0x2de650a: movups XMMWORD PTR [rbx+0xc0],xmm0
-    0x2de6511: movups XMMWORD PTR [rbx+0xb0],xmm0
-    0x2de6518: movups XMMWORD PTR [rbx+0xa0],xmm0
-    0x2de651f: movups XMMWORD PTR [rbx+0x90],xmm0
-    0x2de6526: movups XMMWORD PTR [rbx+0x80],xmm0
-    0x2de652d: movups XMMWORD PTR [rbx+0x70],xmm0
-    0x2de6531: movups XMMWORD PTR [rbx+0x60],xmm0
-    0x2de6535: movups XMMWORD PTR [rbx+0x50],xmm0
-    0x2de6539: movups XMMWORD PTR [rbx+0x40],xmm0
-    0x2de653d: movups XMMWORD PTR [rbx+0x30],xmm0
-    0x2de6541: movups XMMWORD PTR [rbx+0x20],xmm0
-    0x2de6545: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x2de6549: movups XMMWORD PTR [rbx],xmm0
-    0x2de654c: mov    QWORD PTR [rbx+0xd0],0x0
-    0x2de6557: mov    rdi,rbx
-    0x2de655a: call   1eff110 <GameCore::Map::River::Instance::Instance()@plt>
-    0x2de655f: mov    QWORD PTR [rsp+0x8],rbx
-    0x2de6564: mov    rdi,r13
-    0x2de6567: mov    rsi,rbx
-    0x2de656a: call   1fb1140 <Serialization::operator>>(Serialization::IStream&, GameCore::Map::River::Instance&)@plt>
-    0x2de656f: mov    rdi,r14
-    0x2de6572: call   1e9f840 <GameCore::Map::River::Manager::EditRiverModel()@plt>
-    0x2de6577: lea    rdi,[rax+0x8]
-    0x2de657b: mov    rsi,r12
-    0x2de657e: call   1e760f0 <eastl::vector<GameCore::Map::River::Instance*, eastl::allocator>::push_back(GameCore::Map::River::Instance* const&)@plt>
-    0x2de6583: mov    eax,DWORD PTR [rsp+0x10]
-    0x2de6587: lea    ecx,[rax-0x1]
-    0x2de658a: mov    DWORD PTR [rsp+0x10],ecx
-    0x2de658e: test   eax,eax
-    0x2de6590: jne    2de64e0
-    0x2de6596: mov    rdi,r14
-    0x2de6599: call   1e9f840 <GameCore::Map::River::Manager::EditRiverModel()@plt>
-    0x2de659e: lea    rbx,[rax+0x40]
-    0x2de65a2: mov    ebp,DWORD PTR [rsp+0x14]
-    0x2de65a6: mov    DWORD PTR [rsp+0x8],0x3
-    0x2de65ae: mov    rdi,r14
-    0x2de65b1: call   1e9f840 <GameCore::Map::River::Manager::EditRiverModel()@plt>
-    0x2de65b6: lea    r8,[rax+0x40]
-    0x2de65ba: lea    rcx,[rsp+0x8]
-    0x2de65bf: mov    rdi,r13
-    0x2de65c2: mov    rsi,rbx
-    0x2de65c5: mov    edx,ebp
-    0x2de65c7: call   1e455d0 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel>, FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel>&>(Serialization::IStream&, FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel>&, int, int&&, FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel>&)@plt>
-    0x2de65cc: mov    rdi,r14
-    0x2de65cf: call   1e9f840 <GameCore::Map::River::Manager::EditRiverModel()@plt>
-    0x2de65d4: lea    rbx,[rax+0xa0]
-    0x2de65db: mov    ebp,DWORD PTR [rsp+0x14]
-    0x2de65df: mov    DWORD PTR [rsp+0x8],0x3
-    0x2de65e7: mov    rdi,r14
-    0x2de65ea: call   1e9f840 <GameCore::Map::River::Manager::EditRiverModel()@plt>
-    0x2de65ef: lea    r8,[rax+0xa0]
-    0x2de65f6: lea    rcx,[rsp+0x8]
-    0x2de65fb: mov    rdi,r13
-    0x2de65fe: mov    rsi,rbx
-    0x2de6601: mov    edx,ebp
-    0x2de6603: call   1e455d0 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel>, FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel>&>(Serialization::IStream&, FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel>&, int, int&&, FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel>&)@plt>
-    0x2de6608: mov    rdi,r14
-    0x2de660b: call   1e9f840 <GameCore::Map::River::Manager::EditRiverModel()@plt>
-    0x2de6610: lea    rdi,[rax+0x28]
-    0x2de6614: mov    DWORD PTR [rsp+0x8],0x0
-    0x2de661c: lea    rsi,[rsp+0x8]
-    0x2de6621: call   1e53ff0 <FAutoVariable<int, GameCore::Map::River::RiverDataModel>::operator==(int const&) const@plt>
-    0x2de6626: test   al,al
-    0x2de6628: je     2de66a3
-    0x2de662a: mov    rdi,r14
-    0x2de662d: call   1e9f840 <GameCore::Map::River::Manager::EditRiverModel()@plt>
-    0x2de6632: mov    rbp,rax
-    0x2de6635: add    rbp,0x8
-    0x2de6639: mov    rdi,rbp
-    0x2de663c: call   1f329b0 <eastl::vector<GameCore::Map::River::Instance*, eastl::allocator>::begin()@plt>
-    0x2de6641: mov    rbx,rax
-    0x2de6644: mov    rdi,rbp
-    0x2de6647: call   1e94ba0 <eastl::vector<GameCore::Map::River::Instance*, eastl::allocator>::end()@plt>
-    0x2de664c: mov    r15,rax
-    0x2de664f: xor    r12d,r12d
-    0x2de6652: cmp    rbx,r15
-    0x2de6655: je     2de6684
-    0x2de6657: nop    WORD PTR [rax+rax*1+0x0]
-    0x2de6660: mov    rbp,QWORD PTR [rbx]
-    0x2de6663: mov    rdi,rbp
-    0x2de6666: call   1eeaf80 <GameCore::Map::River::Instance::GetID() const@plt>
-    0x2de666b: cmp    eax,r12d
-    0x2de666e: jle    2de667b
-    0x2de6670: mov    rdi,rbp
-    0x2de6673: call   1eeaf80 <GameCore::Map::River::Instance::GetID() const@plt>
-    0x2de6678: mov    r12d,eax
-    0x2de667b: add    rbx,0x8
-    0x2de667f: cmp    r15,rbx
-    0x2de6682: jne    2de6660
-    0x2de6684: add    r12d,0x1
-    0x2de6688: mov    DWORD PTR [rsp+0x8],r12d
-    0x2de668d: mov    rdi,r14
-    0x2de6690: call   1e9f840 <GameCore::Map::River::Manager::EditRiverModel()@plt>
-    0x2de6695: lea    rdi,[rax+0x28]
-    0x2de6699: lea    rsi,[rsp+0x8]
-    0x2de669e: call   1e5c240 <FAutoVariable<int, GameCore::Map::River::RiverDataModel>::operator=(int&&)@plt>
-    0x2de66a3: mov    al,0x1
-    0x2de66a5: add    rsp,0x18
-    0x2de66a9: pop    rbx
-    0x2de66aa: pop    r12
-    0x2de66ac: pop    r13
-    0x2de66ae: pop    r14
-    0x2de66b0: pop    r15
-    0x2de66b2: pop    rbp
-    0x2de66b3: ret
-    0x2de66b4: mov    r14,rax
-    0x2de66b7: lea    rdx,[rip+0x1b661f]        # 2f9ccdd <typeinfo name for GameCore::Map::River::Manager+0x6d>
-    0x2de66be: mov    ecx,0x454
-    0x2de66c3: mov    r8d,0x33
-    0x2de66c9: xor    r9d,r9d
-    0x2de66cc: mov    rdi,rbx
-    0x2de66cf: mov    esi,ebp
-    0x2de66d1: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2de66d6: mov    rdi,r14
-    0x2de66d9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2de6450);
-}
-
-// XP2 pending 0x2de66e0
-bool Manager::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x2de66e0: push   r15
-    0x2de66e2: push   r14
-    0x2de66e4: push   r12
-    0x2de66e6: push   rbx
-    0x2de66e7: push   rax
-    0x2de66e8: mov    r15,rsi
-    0x2de66eb: mov    r14,rdi
-    0x2de66ee: lea    rsi,[rip+0x1b6543]        # 2f9cc38 <GameCore::Map::River::RiverManager_CurrentVersion>
-    0x2de66f5: mov    rdi,r15
-    0x2de66f8: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2de66fd: mov    rdi,r14
-    0x2de6700: call   1e69e90 <GameCore::Map::River::Manager::GetRiverModel() const@plt>
-    0x2de6705: lea    rsi,[rax+0x28]
-    0x2de6709: mov    rdi,r15
-    0x2de670c: call   1ec68e0 <Serialization::OStream& operator<< <int, GameCore::Map::River::RiverDataModel>(Serialization::OStream&, FAutoVariable<int, GameCore::Map::River::RiverDataModel> const&)@plt>
-    0x2de6711: mov    rdi,r14
-    0x2de6714: call   1e69e90 <GameCore::Map::River::Manager::GetRiverModel() const@plt>
-    0x2de6719: lea    rdi,[rax+0x8]
-    0x2de671d: call   1e1eec0 <eastl::vector<GameCore::Map::River::Instance*, eastl::allocator>::size() const@plt>
-    0x2de6722: mov    DWORD PTR [rsp+0x4],eax
-    0x2de6726: lea    rsi,[rsp+0x4]
-    0x2de672b: mov    rdi,r15
-    0x2de672e: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x2de6733: mov    rdi,r14
-    0x2de6736: call   1e69e90 <GameCore::Map::River::Manager::GetRiverModel() const@plt>
-    0x2de673b: mov    r12,rax
-    0x2de673e: add    r12,0x8
-    0x2de6742: mov    rdi,r12
-    0x2de6745: call   1f427f0 <eastl::vector<GameCore::Map::River::Instance*, eastl::allocator>::begin() const@plt>
-    0x2de674a: mov    rbx,rax
-    0x2de674d: mov    rdi,r12
-    0x2de6750: call   1f42b30 <eastl::vector<GameCore::Map::River::Instance*, eastl::allocator>::end() const@plt>
-    0x2de6755: mov    r12,rax
-    0x2de6758: cmp    rbx,r12
-    0x2de675b: je     2de6774
-    0x2de675d: nop    DWORD PTR [rax]
-    0x2de6760: mov    rsi,QWORD PTR [rbx]
-    0x2de6763: mov    rdi,r15
-    0x2de6766: call   1eb35e0 <Serialization::operator<<(Serialization::OStream&, GameCore::Map::River::Instance const&)@plt>
-    0x2de676b: add    rbx,0x8
-    0x2de676f: cmp    r12,rbx
-    0x2de6772: jne    2de6760
-    0x2de6774: mov    rdi,r14
-    0x2de6777: call   1e69e90 <GameCore::Map::River::Manager::GetRiverModel() const@plt>
-    0x2de677c: lea    rsi,[rax+0x40]
-    0x2de6780: mov    rdi,r15
-    0x2de6783: call   1eab430 <Serialization::OStream& operator<< <GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel>(Serialization::OStream&, FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel> const&)@plt>
-    0x2de6788: mov    rdi,r14
-    0x2de678b: call   1e69e90 <GameCore::Map::River::Manager::GetRiverModel() const@plt>
-    0x2de6790: lea    rsi,[rax+0xa0]
-    0x2de6797: mov    rdi,r15
-    0x2de679a: call   1eab430 <Serialization::OStream& operator<< <GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel>(Serialization::OStream&, FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel> const&)@plt>
-    0x2de679f: mov    al,0x1
-    0x2de67a1: add    rsp,0x8
-    0x2de67a5: pop    rbx
-    0x2de67a6: pop    r12
-    0x2de67a8: pop    r14
-    0x2de67aa: pop    r15
-    0x2de67ac: ret
-    */
-    ::xp2::unimplemented(0x2de66e0);
 }
 
 // XP2 pending 0x2de8600

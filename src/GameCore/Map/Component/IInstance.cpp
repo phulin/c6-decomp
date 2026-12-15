@@ -33,22 +33,10 @@ bool IInstance::InitializeVisualState(GameCore::Map::Component::VisualStateSeque
     ::xp2::unimplemented(0x2a426d0);
 }
 
-// XP2 pending 0x2a426e0
-bool IInstance::Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize) {
-    /* XP2 assembly
-    0x2a426e0: mov    al,0x1
-    0x2a426e2: ret
-    */
-    ::xp2::unimplemented(0x2a426e0);
-}
+// Linux XP2 RVA 0x2a426e0
+bool IInstance::Read(Serialization::IStream&, unsigned) { return true; }
 
-// XP2 pending 0x2a426f0
-bool IInstance::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x2a426f0: mov    al,0x1
-    0x2a426f2: ret
-    */
-    ::xp2::unimplemented(0x2a426f0);
-}
+// Linux XP2 RVA 0x2a426f0
+bool IInstance::Write(Serialization::OStream&) const { return true; }
 
 } // namespace GameCore::Map::Component

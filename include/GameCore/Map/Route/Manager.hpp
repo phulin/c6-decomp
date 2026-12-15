@@ -238,6 +238,8 @@ public:
     bool Write(std::ostream&) const;
     bool WritePortals(std::ostream&) const;
     bool Read(std::istream&, std::uint32_t version);
+    bool Read(Serialization::IStream&, unsigned) override;
+    bool Write(Serialization::OStream&) const override;
     bool ReadPortals(std::istream&);
     void BindExits(Simulation::Movement::PathQueries&) const;
     void BindMovement(Simulation::SkipTurn::MoveServices&) const;

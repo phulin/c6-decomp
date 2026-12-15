@@ -1,3 +1,4 @@
+#include "Serialization/Stream.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "Simulation/Components/Map.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
@@ -450,6 +451,9 @@ Id Manager::GetSourcePlotInArea(const GameCore::Map::Area::Instance* area, const
     }
     return -1;
 }
+
+bool Manager::Read(Serialization::IStream& input, unsigned size) { return Read(input.bytes, size); }
+bool Manager::Write(Serialization::OStream& output) const { return Write(output.bytes); }
 
 // Linux XP2 RVA 0x2bd00f0
 bool Manager::Read(std::istream& in, std::uint32_t version) {

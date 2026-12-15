@@ -68,6 +68,20 @@ public:
     static void Serialize(std::ostream&, const SparsePlotData&, Simulation::MessageStream::YieldArrayStream);
     static void Deserialize(std::istream&, SparsePlotData&, Simulation::MessageStream::YieldArrayStream);
 
+    // The gameplay yield table is keyed by plot. Preserve the allocation
+    // order when projecting it onto the indexed sparse representation.
+    std::vector<int> AllocationOrder() const {
+        std::vector<int> order(m_plotData.size(), -1);
+        for (unsigned plot = 0; plot < Size(); ++plot) {
+            const auto slot = m_mapPlotToIndex[plot];
+            if (slot == -1) continue;
+            if (order.at(slot) != -1) throw std::runtime_error("aliased plot yield entry");
+            order[slot] = int(plot);
+        }
+        return order;
+    }
+protected:
+    void ResizePlots(unsigned count) { m_mapPlotToIndex.resize(count, -1); }
 private:
     std::vector<int> m_mapPlotToIndex;  // 0x0
     std::vector<T> m_plotData;  // 0x18

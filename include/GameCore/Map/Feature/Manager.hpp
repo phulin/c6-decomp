@@ -21,12 +21,10 @@ namespace GameCore::Map::Feature {
 struct Manager : GameCore::Map::Component::IInstance, IManager {
     FAutoArchiveClassContainer<Manager> m_syncArchive;
 private:
-    FAutoVariable<SparsePlotData<PlotYieldList>, Manager> m_aPlotExtraYields;
-    FAutoVariable<eastl::vector<Volcano>, Manager> m_aVolcanoes;
-    FAutoVariable<eastl::vector<NaturalWonderVolcano>, Manager> m_aNaturalWonderVolcanoes;
-    FAutoVariable<SparsePlotData<eastl::vector<int>>, Manager> m_aVolcanoPlots;
-    FAutoVariable<eastl::vector<Ice>, Manager> m_aIcePlots;
-    eastl::map<int, unsigned> m_mVolcanoes;
+    // Extra yields live on Improvement::Yields. The ordered slot list
+    // preserves allocation order independently of the gameplay map keys.
+    std::vector<int> yield_order;
+    eastl::vector<Ice> m_aIcePlots;
 public:
     static void RegisterComponent(Simulation::Components::Map&, const char*, Simulation::Components::MapFactory);
     static const Manager* Get(const Simulation::Components::Game&);
@@ -38,6 +36,13 @@ public:
 private:
     const GameCore::Map::Improvement::Yields* supplied_rules = nullptr;
 public:
+    struct VolcanoPlots : SparsePlotData<eastl::vector<int>> {
+        bool empty() const { return IsEmpty(); }
+        eastl::vector<int>& at(int plot) {
+            if (unsigned(plot) >= Size()) throw std::out_of_range("volcano plot");
+            return (*this)[plot];
+        }
+    } plot_data;
     std::vector<Simulation::MapTurn::Id> susceptible{};
     Simulation::MapTurn::Reports reports{};
     bool generating = false;
@@ -49,6 +54,7 @@ public:
 
     void DoTurn(Simulation::MapTurn::Id turn, Simulation::World::Volcanoes& volcanoes);
     void UpdateVolcanoes(Simulation::MapTurn::Id turn, Simulation::World::Volcanoes& volcanoes) const;
+    static void RebuildVolcanoMap(GameCore::Map::Terrain::Builder&, const Simulation::World::Volcanoes&);
     void CalculateSusceptibleTiles(const Simulation::World::Volcanoes& volcanoes);
     [[nodiscard]] std::vector<Simulation::MapTurn::Id> GetAffectedNaturalWonderPlots(
         Simulation::MapTurn::Id feature, const Simulation::World::Volcanoes& volcanoes) const;
@@ -62,10 +68,8 @@ public:
     static Manager& Edit(Simulation::Components::Map& parent);
     explicit Manager(GameCore::Map::IInstance*);
     static Manager* CreateComponent(GameCore::Map::IInstance*);
-    // XP2 declaration 0x2dd2fd0
-    bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
-    // XP2 declaration 0x2dd35a0
-    bool Write(Serialization::OStream & saveTo) const;
+    bool Read(Serialization::IStream&, unsigned) override;
+    bool Write(Serialization::OStream&) const override;
     // XP2 declaration 0x2dd54e0
     void SendNotification(GameCore::NamedVolcanoTypes eVolcano, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded);
     // XP2 declaration 0x2dd6060

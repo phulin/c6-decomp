@@ -514,16 +514,6 @@ Map::~Map() {
 // Linux XP2 RVA 0x2a44510
 void Map::RegisterBaseComponents() {}
 
-// Linux XP2 RVA 0x2a44630
-void Map::ReadComponents(std::istream& stream, const Reader& read) {
-    read(*this, stream);
-}
-
-// Linux XP2 RVA 0x2a44660
-void Map::WriteComponents(std::ostream& stream, const Writer& write) const {
-    write(*this, stream);
-}
-
 // Linux XP2 RVA 0x2a44400
 Id Map::RegisterComponent(const char* name, MapFactory create) {
     if (!name) return -1;

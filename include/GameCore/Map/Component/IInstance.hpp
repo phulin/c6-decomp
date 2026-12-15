@@ -15,10 +15,8 @@ struct IInstance : Simulation::Components::CoreComponent<GameCore::Map::IInstanc
     bool RestoreVisualState(GameCore::Map::Component::VisualStateSequence eSequence);
     // XP2 declaration 0x2a426d0
     bool InitializeVisualState(GameCore::Map::Component::VisualStateSequence eSequence);
-    // XP2 declaration 0x2a426e0
-    bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
-    // XP2 declaration 0x2a426f0
-    bool Write(Serialization::OStream & saveTo) const;
+    virtual bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
+    virtual bool Write(Serialization::OStream & saveTo) const;
 };
 
 } // namespace GameCore::Map::Component

@@ -5,6 +5,11 @@
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "TerrainFixture.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 
 #include <EASTL/vector.h>
 #include <sstream>
@@ -12,7 +17,6 @@
 namespace {
 using Map::Stream;
 using Map::PlotRecord;
-using Section = Stream::Section;
 namespace wire = MessageStream;
 
 struct State : Fixture, Combat::HealthEffects {
@@ -352,8 +356,6 @@ void geography() {
     layout->Add(0xfffe);
     layout->Add(0);
     f.harvest.feature_plots[0].layout = index;
-    f.stream.write_section = [](Section, const auto&, auto&) { return true; };
-    f.stream.read_section = [](Section, auto&, auto&) { return true; };
     std::stringstream data;
     data << f.stream;
     data >> f.stream;
@@ -525,6 +527,137 @@ void visibility_manager() {
           !manager.GetVisibility(63).IsVisible(1), "rebuilt sight, stealth and blockers");
 }
 
+using ComponentID = GameCore::Player::ComponentID;
+
+struct Registry {
+    Components::Context context;
+    GameCore::XP2::Game::Instance owner;
+    State& state;
+
+    explicit Registry(State& f) : owner(context, {}, f.config, f.map_rng, f), state(f) {
+        owner.state->game.map = &f.map;
+        owner.state->game.map_instance = &f.world;
+        f.game.components = &owner;
+        owner.map = owner.CreateMap();
+        owner.map->RegisterComponents();
+        owner.map->CreateComponents();
+    }
+
+    ~Registry() {
+        state.world.UninitializeComponents();
+        owner.map.reset();
+        state.game.components = nullptr;
+    }
+};
+
+void unit_layers() {
+    State f;
+    f.prepare();
+    const ComponentID first{GameCore::PlayerTypes{-2}, 0xfedcba98, ComponentID::UNIT};
+    auto& units = f.world.EditUnits();
+    units.AddUnit(first, 1, 0, 3u);
+    for (unsigned i = 1; i < 11; ++i)
+        units.AddUnit({GameCore::PlayerTypes{3}, i, ComponentID::UNIT}, 1, 0, 3u);
+    units.AddUnit(first, 0, 0, 1u);
+    std::ostringstream data;
+    Serialization::OStream out{data, f.defs, {}};
+    check(&(out << units) == &out, "unit writer");
+    auto bytes = data.str();
+    check(bytes.size() == 16 + 3 * 16 + 2 * 8 + 12 * 8, "unit layer size");
+    auto* layer = units.AddLayer(3);
+    units.AddUnit(first, 0, 0, 3u);
+    units.AddUnit(first, 0, 0, 2u);
+    std::istringstream input(bytes + "!");
+    Serialization::IStream in{input, f.defs, {}};
+    check(&(in >> units) == &in && input.get() == '!', "unit continuation");
+    check(layer == units.AddLayer(3) && layer->GetAllocationCount() == 1 &&
+          units.GetLayerIndexID(1) == 3 && units.GetLayerIndexID(2) == 1 &&
+          units.GetUnitCount(1, 0, 3u) == 11 && !units.IsUnitAt(first, 0, 0, 3u) &&
+          units.GetUnitsByIndex(1, 0, 1).front().GetBits() == first.GetBits() &&
+          f.grants.occupants.IsUnitAt(first, 0, 0, 2u), "reuse named layers and retain omitted layers");
+    check(units.RemoveUnit(first, 1, 0, 3u) == 3 && units.GetUnitCount(1, 0, 3u) == 10,
+          "remove restored occupant");
+    auto malformed = [&](std::string bad) {
+        std::istringstream buffer(bad);
+        Serialization::IStream stream{buffer, f.defs, {}};
+        GameCore::Map::UnitContainer target;
+        reject([&] { stream >> target; });
+    };
+    malformed(bytes.substr(0, bytes.size() - 1));
+    bytes[48] = 2; // First occupied cell lies outside the two-plot grid.
+    malformed(bytes);
+    bytes[44] = 3; // Grid maximum disagrees with the unit dimensions.
+    malformed(bytes);
+}
+
+void components() {
+    State f;
+    Registry registry(f);
+    f.defs.yields = {{2001}, {2002}};
+    f.prepare();
+    const Hash names[]{1010, 2020};
+    f.stream.volcanoes = f.stream.rivers = f.stream.deserts = names;
+    auto& rivers = *GameCore::Map::River::Manager::Edit(registry.owner);
+    auto& terrain = GameCore::Map::Terrain::Manager::Edit(f.world);
+    auto& features = GameCore::Map::Feature::Manager::Edit(*registry.owner.map);
+    auto* river = rivers.AddRiver(7);
+    river->type = 1;
+    river->plots = {1, 0};
+    river->floodplains = {0};
+    river->edges = {{1, 0}};
+    river->floods = {{3, 4, 5, true}};
+    rivers.plot_river_ids.resize(2);
+    rivers.plot_river_ids[1] = {7};
+    rivers.floodplain_river_ids.resize(2);
+    rivers.floodplain_river_ids[0] = {7};
+    rivers.next_id = 0;
+    f.yields.features.changes[1] = {-13, 17};
+    f.b.volcanoes->normal.emplace_back(1, 0, 5, std::vector<int>{1});
+    auto& desert = terrain.EditDeserts().emplace_back();
+    desert.m_eDesert = GameCore::NamedDesertTypes{1};
+    desert.m_szCustomName = "Sand";
+    auto& sites = f.world.EditTerritories();
+    auto* site = sites.Add();
+    site->Initialize(site->id, TerrainClass::none, f.defs);
+    sites.SetAtPlot(0, *site);
+    const auto id = site->id;
+    std::ostringstream data;
+    Serialization::OStream out{data, f.defs, {}, &f.stream};
+    check(f.stream.WriteComponents(out), "component writer");
+    rivers.Reset();
+    terrain.Reset();
+    features.Reset();
+    sites.Reset();
+    std::istringstream input(data.str() + "!");
+    Serialization::IStream in{input, f.defs, {}, nullptr, &f.stream};
+    check(f.stream.ReadComponents(in) && input.get() == '!', "framed component reader");
+    check(rivers.GetNumRivers() == 1 && rivers.next_id == 8 && rivers.IsPlotInRiverID(7, 1) &&
+          rivers.EditRiverByID(7)->floods.at(0).prevented && rivers.GetRiverForFloodplain(0) == 1,
+          "river links, floods and next ID fallback");
+    check(f.yields.features.GetPlotYield(1, 0) == -13 && f.b.IsVolcano(0) &&
+          features.susceptible == std::vector<int>{1} && f.b.volcanoes->GetVolcano(1)->plot == 0,
+          "restored extra yields and live volcano lookup");
+    check(terrain.IsDesertInGame(1) && std::string_view(terrain.Deserts()[0].m_szCustomName.c_str()) == "Sand" &&
+          sites.GetAtPlot(0) && sites.GetAtPlot(0)->id == id, "named desert and territory links");
+    check(sites.Add()->id == 0x20001, "restored free list and generation");
+    auto bad = data.str();
+    bad[12] = '?';
+    std::istringstream unknown(bad);
+    Serialization::IStream invalid{unknown, f.defs, {}};
+    check(f.stream.ReadComponents(invalid) && unknown.get() == EOF && rivers.GetNumRivers() == 2,
+          "skip unknown route block and append river instances on direct reuse");
+    bad[8] = 0;
+    bad[9] = 1;
+    std::istringstream oversized(bad);
+    Serialization::IStream invalid_name{oversized, f.defs, {}};
+    reject([&] { f.stream.ReadComponents(invalid_name); });
+    bad = data.str();
+    bad.pop_back();
+    std::istringstream truncated(bad);
+    Serialization::IStream short_input{truncated, f.defs, {}};
+    reject([&] { f.stream.ReadComponents(short_input); });
+}
+
 void map_body() {
     State f;
     f.prepare();
@@ -535,23 +668,21 @@ void map_body() {
     f.harvest.resource_count = {1, 9};
     f.harvest.land_resource_count = {0, 4};
     f.world.EditContinents().emplace_back().type = GameCore::ContinentTypes{0};
-    std::vector<Section> calls;
     auto& s = f.stream;
-    s.write_section = [&](Section section, const GameCore::Map::Instance&, std::ostream& out) {
-        calls.push_back(section);
-        out.put(char(10 + int(section)));
-        return section != Section::components;
-    };
+    const ComponentID unit{GameCore::PlayerTypes{3}, 123, ComponentID::UNIT};
+    f.world.EditUnits().AddUnit(unit, 0, 0, 0u);
     std::ostringstream out;
-    check(!s.Write(out) && calls == std::vector{Section::units, Section::components},
-          "map write order and component result");
+    check(s.Write(out), "map write");
     std::ostringstream copy;
     check(&(copy << s) == &copy && copy.str() == out.str(), "map insertion");
     const auto current = copy.str();
     std::ostringstream layouts;
     Serialization::OStream writer{layouts, f.defs, {}};
     writer << f.world.GetFeaturePlots();
-    const auto layout_start = current.size() - 135 - 2 - layouts.str().size();
+    std::ostringstream tail;
+    Serialization::OStream units{tail, f.defs, {}};
+    units << f.world.GetUnits();
+    const auto layout_start = current.size() - 135 - tail.str().size() - 8 - layouts.str().size();
     check(current.substr(layout_start, layouts.str().size()) == layouts.str(), "layouts immediately before plots");
     std::size_t initializations = 0;
     f.world.initialized = [&](auto& world) {
@@ -561,31 +692,24 @@ void map_body() {
               world.grid.GetTopLatitude() == 60 && world.grid.GetBottomLatitude() == -70 &&
               world.grid.IsWrapX() && !world.grid.IsWrapY(), "initialize before map size and counts");
     };
-    s.read_section = [&](Section section, auto& world, std::istream& in) {
-        calls.push_back(section);
-        check(in.get() == 10 + int(section), "map section cursor");
-        if (section == Section::units)
-            check(world.GetPlayerVisibility(0).GetGroupVisibilityCount(Visibility::own, 1) == 5 &&
+    for (Id version : {1, 2, 3, 4}) {
+        auto bytes = current;
+        bytes[0] = char(version);
+        if (version < 4) bytes.resize(bytes.size() - 8);
+        if (version < 3) bytes.erase(layout_start, layouts.str().size());
+        if (version == 1) bytes.insert(22, 8, 'z');
+        std::istringstream in(bytes + "#");
+        check(s.Read(in) && in.get() == '#', "map version and return");
+        const auto& world = f.world;
+        check(world.GetUnits().IsUnitAt(unit, 0, 0, 0u) && f.grants.layer_zero_counts[0] == 0xfe,
+              "plot count and actual units are separate fields");
+        check(world.GetPlayerVisibility(0).GetGroupVisibilityCount(Visibility::own, 1) == 5 &&
                   world.grid.GetMapSize() == 0 && world.GetLandPlotCount() == 14 &&
                   world.GetOwnedPlotCount() == 3 && world.GetNaturalWonderCount() == 5 &&
                   world.GetResourceCount(1) == 9 && world.GetLandResourceCount(1) == 4, "header fields");
-        if (section == Section::units)
-            check(world.GetContinents().at(0).type == GameCore::ContinentTypes{0} &&
+        check(world.GetContinents().at(0).type == GameCore::ContinentTypes{0} &&
                   world.build.game.plots.at(0).GetPlayer() == 7 && world.View(0).GetRegion(),
                   "plots before units");
-        return section != Section::components;
-    };
-    for (Id version : {1, 2, 3, 4}) {
-        calls.clear();
-        auto bytes = current;
-        bytes[0] = char(version);
-        auto expected = std::vector{Section::units};
-        if (version < 4) bytes.pop_back();
-        if (version < 3) bytes.erase(layout_start, layouts.str().size());
-        if (version == 1) bytes.insert(22, 8, 'z');
-        if (version >= 4) expected.push_back(Section::components);
-        std::istringstream in(bytes + "#");
-        check(s.Read(in) == (version < 4) && calls == expected && in.get() == '#', "map version and return");
     }
     std::istringstream in(current + "!");
     check(&(in >> s) == &in && in.get() == '!' && initializations == 5, "map extraction");
@@ -594,10 +718,10 @@ void map_body() {
     check(initializations == 6 && f.map.GetMapSize() == UINT32_MAX, "truncation after initialization");
 }
 
-// Archive metadata supplies definition order and the lengths of
-// manager calls that remain external. Emit only bytes reconstructed here.
+// Archive metadata supplies the live definition and player order.
 void archive() {
     State f;
+    Registry registry(f);
     auto word = [] {
         Hash value;
         wire::Read(std::cin, value);
@@ -623,16 +747,37 @@ void archive() {
     f.game.allocation.resize(word());
     for (auto& id : f.game.allocation) id = Id(word());
     f.game.lists.ever_alive = f.game.allocation;
-    std::array<Hash, 2> lengths;
-    for (auto& length : lengths) length = word();
-    stream.read_section = [&](Section section, auto&, std::istream& in) {
-        in.ignore(lengths[std::size_t(section)]);
-        return true;
-    };
-    stream.write_section = [](Section, const auto&, std::ostream&) { return true; };
+    std::vector<Hash> volcanoes, rivers, events, lowlands, deserts, mountains, classes;
+    rows(volcanoes);
+    rows(rivers);
+    rows(events);
+    rows(lowlands);
+    rows(deserts);
+    rows(mountains);
+    rows(classes);
+    stream.volcanoes = volcanoes;
+    stream.rivers = rivers;
+    stream.events = events;
+    stream.lowlands = lowlands;
+    stream.deserts = deserts;
+    stream.mountains = mountains;
+    stream.terrain_classes = classes;
     std::cin >> stream;
     check(std::cin.get() == '!' && std::cin.get() == EOF, "archive continuation");
     std::cout << stream;
+    const auto& occupants = f.grants.occupants;
+    const auto& water = *GameCore::Map::River::Manager::Get(registry.owner);
+    for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) {
+        const auto location = f.map.GetPlotXY(i);
+        int count = 0;
+        for (int j = 0; j < occupants.GetLayerCount(); ++j)
+            count += occupants.GetUnitCountByIndex(location, j);
+        wire::Write(std::cout, count);
+        wire::Write(std::cout, f.b.IsVolcano(i));
+        wire::Write(std::cout, unsigned(water.GetRiverIDs(i).size()));
+        const auto* territory = f.world.Territories().GetAtPlot(i);
+        wire::Write(std::cout, territory ? unsigned(territory->GetID()) : UINT32_MAX);
+    }
     f.sight.RecalculateOutgoingVisibility();
     for (auto id : f.game.allocation) {
         const auto& view = f.world.GetPlayerVisibility(id);
@@ -663,6 +808,8 @@ int main(int argc, char** argv) try {
         malformed_geography();
         visibility_records();
         visibility_manager();
+        unit_layers();
+        components();
         map_body();
     }
 } catch (const std::exception& error) {

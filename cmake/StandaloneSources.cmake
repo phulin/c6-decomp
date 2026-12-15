@@ -371,6 +371,7 @@ set_source_files_properties(
     src/Serialization/GameStatsErasStream.cpp
     src/Serialization/GameStream.cpp
     src/Serialization/MapStream.cpp
+    src/Serialization/MapComponents.cpp
     src/Serialization/NpcStream.cpp
     src/Serialization/ObjectStream.cpp
     src/Serialization/PlayerCitiesStream.cpp

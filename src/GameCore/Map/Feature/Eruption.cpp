@@ -2,14 +2,7 @@
 
 namespace GameCore::Map::Feature {
 
-// XP2 pending 0x2dd9750
-Eruption::Eruption() {
-    /* XP2 assembly
-    0x2dd9750: mov    QWORD PTR [rdi],0x0
-    0x2dd9757: mov    DWORD PTR [rdi+0x8],0xffffffff
-    0x2dd975e: ret
-    */
-    xp2::unimplemented(0x2dd9750);
-}
+// Linux XP2 RVA 0x2dd9750
+Eruption::Eruption() : m_iTurn(0), m_iDuration(0), m_eSeverity{-1} {}
 
 } // namespace GameCore::Map::Feature

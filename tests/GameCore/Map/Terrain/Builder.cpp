@@ -1632,9 +1632,3 @@ int main() {
 // XP2 test 0x2cce660 IgnoreExistingFeature::operator=
 // XP2 test 0x2cce6e0 IgnoreExistingFeature::IgnoreExistingFeature
 // XP2 test 0x2d19bb0 IgnoreExistingFeature::operator bool
-
-// XP2 test 0x2df0190 Manager::Read
-// XP2 test 0x2df02b0 Manager::Write
-
-// XP2 test 0x2d1e9d0 Container::Read
-// XP2 test 0x2d1ea10 Container::Write

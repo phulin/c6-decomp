@@ -446,8 +446,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2dd2fd0 Manager::Read
-// XP2 test 0x2dd35a0 Manager::Write
 // XP2 test 0x2dd54e0 Manager::SendNotification
 // XP2 test 0x2dd6060 Manager::GetVolcanoName
 // XP2 test 0x2dd61b0 Manager::GetVolcanoName

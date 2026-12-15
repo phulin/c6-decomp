@@ -15,11 +15,13 @@ rva	operation	archetype
 0x2a45b00		CoreComponentContainer.CoreComponentContainer
 0x264c090		CoreComponentContainer.EditComponentByIndex
 0x27c4190		CoreComponentContainer.EditComponentByIndex
+0x2a46be0		CoreComponentContainer.EditComponentByName
 0x264c060		CoreComponentContainer.GetComponentByIndex
 0x2815000		CoreComponentContainer.GetComponentByIndex
 0x26a8de0		CoreComponentContainer.GetComponentByName
 0x2667810		CoreComponentContainer.GetComponentCount
 0x27c4170		CoreComponentContainer.GetComponentCount
+0x2a46c70		CoreComponentContainer.GetComponentNameByIndex
 0x29f5310		CoreComponentContainer.~CoreComponentContainer
 0x2a45b80		CoreComponentContainer.~CoreComponentContainer
 0x2096a70		DefinitionCollection.At
@@ -7738,6 +7740,7 @@ rva	operation	archetype
 0x2c482f0		TPlotCoord2.set
 0x2a9b3b0		Vector.erase
 0x2b92830		Vector.erase
+0x2a4ee30		Vector.resize
 0x203ba00		WeightedVector.ChooseAtRandom
 0x213d080		WeightedVector.ChooseAtRandom
 0x217a540		WeightedVector.ChooseAtRandom

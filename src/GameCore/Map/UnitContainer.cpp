@@ -2,6 +2,8 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include "AutoVariableString.hpp"
+#include "Serialization/MessageStream.hpp"
+#include "Serialization/Stream.hpp"
 
 namespace GameCore {
 
@@ -279,3 +281,42 @@ AutoVariableString UnitContainer::toString() const {
 const SparseComponentIDGridVector& UnitContainer::GetLayers() const { return m_aLayers; }
 
 } // namespace GameCore::Map
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2a4dab0
+OStream& operator<<(OStream& stream, const GameCore::Map::UnitContainer& units) {
+    using Simulation::MessageStream::Write;
+    Write(stream.bytes, 1);
+    Write(stream.bytes, units.m_uiWidth);
+    Write(stream.bytes, units.m_uiHeight);
+    Write(stream.bytes, unsigned(units.m_aLayers.size()));
+    for (const auto& entry : units.m_aLayers) {
+        Write(stream.bytes, entry.GetID());
+        entry.GetGrid()->Write(stream);
+    }
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a4dc50
+IStream& operator>>(IStream& stream, GameCore::Map::UnitContainer& units) {
+    using Simulation::MessageStream::Read;
+    int version;
+    unsigned count;
+    Read(stream.bytes, version);
+    Read(stream.bytes, units.m_uiWidth);
+    Read(stream.bytes, units.m_uiHeight);
+    Read(stream.bytes, count);
+    if (units.m_uiWidth > 32768 || units.m_uiHeight > 32768)
+        throw std::runtime_error("invalid unit layer dimensions");
+    while (count--) {
+        unsigned layer;
+        Read(stream.bytes, layer);
+        auto* grid = units.AddLayer(layer);
+        grid->Clear();
+        grid->Read(stream);
+    }
+    return stream;
+}
+
+} // namespace Serialization

@@ -67,9 +67,7 @@ public:
     void Clear();
     void Clear(int x, int y);
     void Destroy();
-    // XP2 declaration 0x2a4db70
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x2a4de10
     void Read(Serialization::IStream & stream);
 private:
     unsigned m_uiWidth = 0;

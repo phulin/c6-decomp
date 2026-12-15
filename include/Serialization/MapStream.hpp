@@ -3,19 +3,19 @@
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "Serialization/ResourceStream.hpp"
-#include "Serialization/TradeGraphStream.hpp"
+#include "Serialization/Stream.hpp"
 
 namespace Simulation::Map {
 
-// Bind the same instance and definitions throughout the load. The two
-// manager calls use the current cursor, with no additional length prefix.
+// Bind the same instance and definitions throughout the load.
 struct Stream {
     GameCore::Map::Instance& map;
     std::span<const Hash> sizes{}, continents{};
     CityOperations::Types<ProductionKind::building> buildings{};
-    enum class Section { units, components };
-    std::function<bool(Section, const GameCore::Map::Instance&, std::ostream&)> write_section{};
-    std::function<bool(Section, GameCore::Map::Instance&, std::istream&)> read_section{};
+    std::span<const Hash> volcanoes{}, rivers{}, events{}, lowlands{}, deserts{}, mountains{}, terrain_classes{};
+
+    bool WriteComponents(Serialization::OStream&) const;
+    bool ReadComponents(Serialization::IStream&) const;
 
     void WriteSize(std::ostream&, Hash) const;
     Hash ReadSize(std::istream&) const;

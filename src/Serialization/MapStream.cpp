@@ -1,5 +1,6 @@
 #include "GameCore/City/Founding.hpp"
 #include "Serialization/MapStream.hpp"
+#include "Serialization/CityStream.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
@@ -420,8 +421,9 @@ bool Stream::Write(std::ostream& out) const {
     for (const auto& row : map.GetContinents()) WriteContinent(out, row);
     geography << map.GetFeaturePlots();
     WritePlots(out);
-    write_section(Section::units, map, out);
-    return write_section(Section::components, map, out);
+    geography << map.GetUnits();
+    geography.map = this;
+    return WriteComponents(geography);
 }
 
 // Linux XP2 RVA 0x2a46dd0
@@ -459,8 +461,9 @@ bool Stream::Read(std::istream& in) const {
     for (Hash n = read<Hash>(in); n; --n) ReadContinent(in, rows.emplace_back());
     if (version >= 3) geography >> map.EditFeaturePlots();
     ReadPlots(in);
-    read_section(Section::units, map, in);
-    return version < 4 || read_section(Section::components, map, in);
+    geography >> map.EditUnits();
+    geography.map = this;
+    return version < 4 || ReadComponents(geography);
 }
 
 // Linux XP2 RVA 0x2a46ff0
@@ -518,7 +521,24 @@ void read_counts(std::istream& in, const auto& rows, std::vector<Id>& values) {
     }
 }
 
-// All five collections use RecycledIDContainer<T, 8, 16>. The entry key
+} // namespace
+
+// Linux XP2 RVA 0x2d03e70
+OStream& operator<<(OStream& out, const Simulation::Terrain::Territory& row) {
+    const Simulation::CityStream text{{out.map->map.grid}, {}, {}, {}};
+    row.Write(out.bytes, {out.definitions, out.map->terrain_classes, text});
+    return out;
+}
+
+// Linux XP2 RVA 0x2d03fa0
+IStream& operator>>(IStream& in, Simulation::Terrain::Territory& row) {
+    const Simulation::CityStream text{{in.map->map.grid}, {}, {}, {}};
+    row.Read(in.bytes, {in.definitions, in.map->terrain_classes, text});
+    return in;
+}
+
+namespace {
+// All six collections use RecycledIDContainer<T, 8, 16>. The entry key
 // precedes each record and is independent of the high word of its ID.
 void write_pool(OStream& out, Hash capacity, Hash generation, const std::vector<Hash>& free, auto get) {
     wire::Write(out.bytes, 0x10001u);
@@ -839,3 +859,32 @@ void FeaturePlots::Read(Serialization::IStream& loadFrom) {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Territory {
+
+// Linux XP2 RVA 0x2d1ea10
+bool Container::Write(Serialization::OStream& out) const {
+    Simulation::MessageStream::Write(out.bytes, 1);
+    const unsigned capacity = (unsigned(next_slot) + 7u) & ~7u;
+    std::vector<unsigned> free(recycled.rbegin(), recycled.rend());
+    for (unsigned i = next_slot; i < capacity; ++i) free.push_back(i);
+    Serialization::write_pool(out, capacity, serial, free, [&](unsigned index) { return Get(index); });
+    Serialization::write_vector(out.bytes, by_plot);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d1e9d0
+bool Container::Read(Serialization::IStream& in, unsigned) {
+    if (Serialization::take<int>(in.bytes) != 1) throw std::runtime_error("unsupported territory container");
+    Serialization::read_pool(in, [&](unsigned capacity) {
+        entries.clear();
+        next_slot = capacity;
+        recycled.clear();
+    }, [&](unsigned slot) { return &entries.try_emplace(slot).first->second; },
+    [&] { return entries.size(); }, serial,
+    [&](const auto& free) { recycled.assign(free.rbegin(), free.rend()); });
+    Serialization::read_vector(in.bytes, by_plot);
+    return true;
+}
+
+} // namespace GameCore::Map::Territory

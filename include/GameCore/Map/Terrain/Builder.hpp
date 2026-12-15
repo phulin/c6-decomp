@@ -147,10 +147,8 @@ struct Container final : GameCore::Map::Component::IInstance {
 public:
     static void RegisterComponent(Simulation::Components::Map&, const char*, Simulation::Components::MapFactory);
     static Container* CreateComponent(GameCore::Map::IInstance*);
-    // XP2 declaration 0x2d1e9d0
-    bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
-    // XP2 declaration 0x2d1ea10
-    bool Write(Serialization::OStream & saveTo) const;
+    bool Read(Serialization::IStream&, unsigned) override;
+    bool Write(Serialization::OStream&) const override;
 };
 
 } // namespace GameCore::Map::Territory
@@ -250,10 +248,8 @@ public:
     static Manager& Edit(GameCore::Map::Instance& parent);
     static void RegisterComponent(Simulation::Components::Map&, const char*, Simulation::Components::MapFactory);
     static GameCore::Map::Terrain::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2df0190
-    bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
-    // XP2 declaration 0x2df02b0
-    bool Write(Serialization::OStream & saveTo) const;
+    bool Read(Serialization::IStream&, unsigned) override;
+    bool Write(Serialization::OStream&) const override;
     [[nodiscard]] bool FillCache(Simulation::Terrain::Id plot, GameCore::Map::Reflection::CoastalLowLand1* out) const;
 };
 
@@ -396,6 +392,8 @@ struct Builder {
     // Zero falls back to shape rules. One accepts, other nonzero results reject.
     std::function<Simulation::Terrain::Id(const Simulation::Terrain::Plot&, Simulation::Terrain::Id, const std::string&, std::vector<Simulation::Terrain::Id>&)> custom_placement{};
     std::function<void(Simulation::Terrain::Hash, Simulation::PlotCoord, Simulation::Terrain::Id, Simulation::PlotCoord)> edge_report{};
+    // A supplied random-event world may already own these sites.
+    std::shared_ptr<Simulation::World::Volcanoes> owned_volcanoes{};
     Simulation::World::Volcanoes* volcanoes = nullptr;
     std::map<Simulation::Terrain::Id, std::pair<bool, Simulation::Terrain::Hash>> volcano_by_plot{}; // Wonder flag and vector index.
     std::function<void(GameCore::Map::Feature::Volcano&)> store_volcano_data{};
