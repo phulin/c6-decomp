@@ -246,26 +246,32 @@ void TokenModifiers() {
           p.GetTokensPerThreshold() == 4 && p.GetTokensToGive() == 3, "raw Q8 and whole token getters");
     Player dead = owner;
     dead.alive = false;
-    p.SetDuplicateFirstTokens(owner, 3);
-    p.ChangeDuplicateFirstTokens(owner, -1);
-    p.ChangeDuplicateFirstTokens(dead, 4);
+    p.SetDuplicateFirstTokens(3);
+    p.ChangeDuplicateFirstTokens(-1);
+    giver = dead;
+    p.ChangeDuplicateFirstTokens(4);
+    giver = owner;
     Check(p.GetDuplicateFirstTokens() == 2 && p.duplicate_first_tokens == 2,
           "duplicate_first_tokens requires an eligible giver");
-    p.ChangeDuplicateFirstTokens(owner, std::numeric_limits<int>::max());
+    p.ChangeDuplicateFirstTokens(std::numeric_limits<int>::max());
     Check(!p.GetDuplicateFirstTokens(), "overflow clamps to zero");
-    p.SetTokensOnFirstToMeet(owner, 3);
-    p.ChangeTokensOnFirstToMeet(owner, -1);
-    p.ChangeTokensOnFirstToMeet(dead, 4);
+    p.SetTokensOnFirstToMeet(3);
+    p.ChangeTokensOnFirstToMeet(-1);
+    giver = dead;
+    p.ChangeTokensOnFirstToMeet(4);
+    giver = owner;
     Check(p.GetTokensOnFirstToMeet() == 2 && p.tokens_on_first_to_meet == 2,
           "tokens_on_first_to_meet requires an eligible giver");
-    p.ChangeTokensOnFirstToMeet(owner, std::numeric_limits<int>::max());
+    p.ChangeTokensOnFirstToMeet(std::numeric_limits<int>::max());
     Check(!p.GetTokensOnFirstToMeet(), "overflow clamps to zero");
-    p.SetTokensOnTradeRouteStarted(owner, 3);
-    p.ChangeTokensOnTradeRouteStarted(owner, -1);
-    p.ChangeTokensOnTradeRouteStarted(dead, 4);
+    p.SetTokensOnTradeRouteStarted(3);
+    p.ChangeTokensOnTradeRouteStarted(-1);
+    giver = dead;
+    p.ChangeTokensOnTradeRouteStarted(4);
+    giver = owner;
     Check(p.GetTokensOnTradeRouteStarted() == 2 && p.tokens_on_trade_route_started == 2,
           "tokens_on_trade_route_started requires an eligible giver");
-    p.ChangeTokensOnTradeRouteStarted(owner, std::numeric_limits<int>::max());
+    p.ChangeTokensOnTradeRouteStarted(std::numeric_limits<int>::max());
     Check(!p.GetTokensOnTradeRouteStarted(), "overflow clamps to zero");
     p.SetDuplicateTokensWhenRivalGovernment(3);
     p.ChangeDuplicateTokensWhenRivalGovernment(-1);
@@ -319,7 +325,7 @@ void Rates() {
     p.SetNotEarningPoints(false);
     c.points_per_ally_tributary = 0;
     Check(!GetEnvoyPointsBonusFromAlliances(c) && p.GetPointsPerTurn(c) == 230, "zero bonus");
-    p.ChangeBasePointsPerTurn(-300);
+    p.ChangeBasePointsPerTurn(GameCore::FixedPoint::FromRaw(-300));
     Check(!p.base_points_per_turn_q8, "base floor");
 }
 

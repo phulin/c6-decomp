@@ -170,7 +170,7 @@ bool CongressStream::ReadVersionedBonuses(std::istream& in, std::vector<Id>& val
 }
 
 // Linux XP2 RVA 0x2a65480
-std::ostream& CongressStream::WriteCongress(std::ostream& out, const PlayerEffects::Bonuses& bonuses) const {
+std::ostream& CongressStream::WriteCongress(std::ostream& out) const {
     Write(out, Id{12});
     Write(out, council.favor);
     Write(out, council.favor_earned);
@@ -185,7 +185,7 @@ std::ostream& CongressStream::WriteCongress(std::ostream& out, const PlayerEffec
     WriteMinorBonuses(out, council.trade_route_modifier);
     Write(out, council.emergency_target);
     Write(out, council.emergency_member);
-    Write(out, bonuses.great_person_favor);
+    Write(out, council.great_person_favor);
     Write(out, council.bid_cost_modifier);
     WriteRefunds(out);
     Write(out, council.wants_meeting);
@@ -193,7 +193,7 @@ std::ostream& CongressStream::WriteCongress(std::ostream& out, const PlayerEffec
 }
 
 // Linux XP2 RVA 0x2a65600
-std::istream& CongressStream::ReadCongress(std::istream& in, PlayerEffects::Bonuses& bonuses) const {
+std::istream& CongressStream::ReadCongress(std::istream& in) const {
     const auto version = read<Id>(in);
     Read(in, council.favor);
     council.favor_earned = since(in, version, 3);
@@ -224,7 +224,7 @@ std::istream& CongressStream::ReadCongress(std::istream& in, PlayerEffects::Bonu
     overlay(council.trade_route_modifier, 10);
     Read(in, council.emergency_target);
     Read(in, council.emergency_member);
-    council.great_person_favor = bonuses.great_person_favor = since(in, version, 8);
+    council.great_person_favor = since(in, version, 8);
     Read(in, council.bid_cost_modifier);
     if (version >= 2) ReadRefunds(in);
     council.wants_meeting = version >= 6 && read<bool>(in);

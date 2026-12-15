@@ -399,6 +399,9 @@ def verify_host(records, cleanup, abstract):
                       "AdjustUnitDomainProduction", "AdjustUnitTagEraProduction"):
             require(release == virtual and members == ["basic_string"], name)
             kinds.append(BASE)
+        elif name == "AdjustUnitPillageDistrictModifier":
+            require(release == virtual and members == ["shared_ptr"], name)
+            kinds.append(BASE)
         elif name in ("AdjustDiplomaticActionPreference", "AdjustPlotYield", "AttachModifierIfPromotionClassMatches",
                       "AdjustAllUnitsPurchaseCost", "EnableUnitFaithPurchase",
                       "AdjustAlliancePlayerStrengthModifier", "AdjustAttackerStrengthModifier",

@@ -148,100 +148,84 @@ void Bonuses::ChangeFlatBonus(Hash type, Id delta) {
     if (index != -1) change(flat[index].amount, delta);
 }
 
-}
-
-
-
-namespace Simulation::PlayerEffects {
-
-// Linux XP2 RVA 0x24215a0
-void Bonuses::ChangeNumberOfModifiedCityTiles(Id amount) {
-    change(player.modifiers.tiles, amount);
-}
-
-// Linux XP2 RVA 0x2429020
-void Bonuses::ChangePillageDistrictModifiers(Id amount) {
-    change(player.modifiers.pillage_district, amount);
-}
-
-// Linux XP2 RVA 0x2429050
-void Bonuses::ChangePillageImprovementModifiers(Id amount) {
-    change(player.modifiers.pillage_improvement, amount);
-}
-
-// Linux XP2 RVA 0x242c4f0
-void Bonuses::ChangeHealingFromDispersal(Id amount) {
-    change(player.modifiers.healing_from_dispersal, amount);
-}
-
-// Linux XP2 RVA 0x242d410
-void Bonuses::ChangeFoundForeignContinentCityTradeRoute(Id amount) {
-    change(player.modifiers.foreign_continent_routes, amount);
-}
-
-// Linux XP2 RVA 0x242d440
-void Bonuses::ChangeGoldenAgeAddTradeRoute(Id amount) {
-    change(player.modifiers.golden_age_routes, amount);
-}
-
-// Linux XP2 RVA 0x242d490
-void Bonuses::ChangeModifiedLevyTokens(Id amount) {
-    change(player.modifiers.levy_tokens, amount);
-}
-
-// Linux XP2 RVA 0x2882d20
-Id Bonuses::GetNumberOfModifiedCityTiles() const {
-    return player.modifiers.tiles;
-}
-
-// Linux XP2 RVA 0x28e0b60
-Id Bonuses::GetPillageDistrictModifiers() const {
-    return player.modifiers.pillage_district;
-}
-
-// Linux XP2 RVA 0x28e0b70
-Id Bonuses::GetPillageImprovementModifiers() const {
-    return player.modifiers.pillage_improvement;
-}
-
-// Linux XP2 RVA 0x2423c00
-void Bonuses::SetCombatAdjacency(bool enable) {
-    player.military_combat_adjacency = enable;
-}
-
-// Linux XP2 RVA 0x242c280
-void Bonuses::SetMoveCapitalDistrict(Id district) {
-    player.move_capital_district = district;
-}
-
-// Linux XP2 RVA 0x242c2a0
-void Bonuses::SetMoveCapitalProject(Id project) {
-    player.move_capital_project = project;
-}
-
-// Linux XP2 RVA 0x285fdb0
-Id Bonuses::GetMoveCapitalProject() const {
-    return player.move_capital_project;
-}
-
-// Linux XP2 RVA 0x28607b0
-Id Bonuses::GetMoveCapitalDistict() const {
-    return player.move_capital_district;
-}
-
-// Linux XP2 RVA 0x242c4c0
-void Bonuses::ChangGreatPersonFavorModifier(Id amount) {
-    change(great_person_favor, amount);
-}
-
-// Linux XP2 RVA 0x2b352b0
-Id Bonuses::GetGreatPersonFavorModifier() const {
-    return great_person_favor;
-}
-
 } // namespace Simulation::PlayerEffects
 
 namespace GameCore::Player {
+
+// Linux XP2 RVA 0x24215a0
+void Instance::ChangeNumberOfModifiedCityTiles(int amount) {
+    Simulation::PlayerEffects::change(modifiers.tiles, amount);
+}
+
+// Linux XP2 RVA 0x2429020
+void Instance::ChangePillageDistrictModifiers(int amount) {
+    Simulation::PlayerEffects::change(modifiers.pillage_district, amount);
+}
+
+// Linux XP2 RVA 0x2429050
+void Instance::ChangePillageImprovementModifiers(int amount) {
+    Simulation::PlayerEffects::change(modifiers.pillage_improvement, amount);
+}
+
+// Linux XP2 RVA 0x242c4f0
+void Instance::ChangeHealingFromDispersal(int amount) {
+    Simulation::PlayerEffects::change(modifiers.healing_from_dispersal, amount);
+}
+
+// Linux XP2 RVA 0x242d410
+void Instance::ChangeFoundForeignContinentCityTradeRoute(int amount) {
+    Simulation::PlayerEffects::change(modifiers.foreign_continent_routes, amount);
+}
+
+// Linux XP2 RVA 0x242d440
+void Instance::ChangeGoldenAgeAddTradeRoute(int amount) {
+    Simulation::PlayerEffects::change(modifiers.golden_age_routes, amount);
+}
+
+// Linux XP2 RVA 0x242d490
+void Instance::ChangeModifiedLevyTokens(int amount) {
+    Simulation::PlayerEffects::change(modifiers.levy_tokens, amount);
+}
+
+// Linux XP2 RVA 0x2882d20
+int Instance::GetNumberOfModifiedCityTiles() const {
+    return modifiers.tiles;
+}
+
+// Linux XP2 RVA 0x28e0b60
+int Instance::GetPillageDistrictModifiers() const {
+    return modifiers.pillage_district;
+}
+
+// Linux XP2 RVA 0x28e0b70
+int Instance::GetPillageImprovementModifiers() const {
+    return modifiers.pillage_improvement;
+}
+
+// Linux XP2 RVA 0x2423c00
+void Instance::SetCombatAdjacency(bool enable) {
+    military_combat_adjacency = enable;
+}
+
+// Linux XP2 RVA 0x242c280
+void Instance::SetMoveCapitalDistrict(DistrictTypes district) {
+    move_capital_district = int(district);
+}
+
+// Linux XP2 RVA 0x242c2a0
+void Instance::SetMoveCapitalProject(ProjectTypes project) {
+    move_capital_project = int(project);
+}
+
+// Linux XP2 RVA 0x285fdb0
+ProjectTypes Instance::GetMoveCapitalProject() const {
+    return ProjectTypes(move_capital_project);
+}
+
+// Linux XP2 RVA 0x28607b0
+DistrictTypes Instance::GetMoveCapitalDistict() const {
+    return DistrictTypes(move_capital_district);
+}
 
 // Linux XP2 RVA 0x2b35270
 ::Types::Vector<UnitPromotionClassTypes, ::Types::LinearAlloc::Default<1, 0>> Instance::GetFoundForeignContinentCityAddUnitClasses() const {
@@ -338,8 +322,8 @@ void PlayerEvents::OnDistrictConstructed(const DistrictSite* site, bool construc
 
 // Linux XP2 RVA 0x2b30400
 void PlayerEvents::OnGreatPersonCreated(const Id* owner) const {
-    if (!owner || *owner != bonuses.player.id || bonuses.GetGreatPersonFavorModifier() <= 0) return;
-    const Id raw = static_cast<Id>(static_cast<Hash>(bonuses.GetGreatPersonFavorModifier()) << 8);
+    if (!owner || *owner != bonuses.player.id || stats.congress.GetGreatPersonFavorModifier() <= 0) return;
+    const Id raw = static_cast<Id>(static_cast<Hash>(stats.congress.GetGreatPersonFavorModifier()) << 8);
     stats.congress.ChangeDiplomaticFavor(speed.AdjustForGameSpeed(raw) >> 8, 8);
 }
 

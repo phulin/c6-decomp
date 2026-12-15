@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x234c2b0	GameEffects::Effects::AdjustFlatBonus::Initialize	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Decoded arguments with signed Q8 numeric values.
-0x234c3a0	GameEffects::Effects::AdjustFlatBonus::Apply	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Uses signed whole amounts and a hashed bonus name.
-0x234c3c0	GameEffects::Effects::AdjustFlatBonus::Remove	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Uses signed whole amounts and a hashed bonus name.
+0x234c2b0	GameEffects::Effects::AdjustFlatBonus::Initialize	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Signed whole Amount followed by the hash of BonusType, defaulting to the empty string.
+0x234c3a0	GameEffects::Effects::AdjustFlatBonus::Apply	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Registered player Bonuses component with live flat amounts and definition order.
+0x234c3c0	GameEffects::Effects::AdjustFlatBonus::Remove	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Registered player Bonuses component with live flat amounts and definition order.
 0x23547f0	GameEffects::Effects::AdjustTradeRouteCapacity::Initialize	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x2354870	GameEffects::Effects::AdjustTradeRouteCapacity::Apply	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	EditTrade()->ChangeOutgoingRouteCapacity receives Amount.
 0x2354890	GameEffects::Effects::AdjustTradeRouteCapacity::Remove	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	EditTrade()->ChangeOutgoingRouteCapacity receives the 32-bit negation of Amount.
@@ -38,6 +38,7 @@ rva	implementation	test	status	limits
 0x23dd920	GameEffects::Effects::TradeRouteDisable::Initialize	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Decoded arguments with signed Q8 numeric values.
 0x23dd9e0	GameEffects::Effects::TradeRouteDisable::Apply	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Uses live trade counters and cancellation handlers.
 0x23dda50	GameEffects::Effects::TradeRouteDisable::Remove	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Uses live trade counters and cancellation handlers.
+0x2489fa0	GameEffects::Effects::AdjustFlatBonus::AdjustFlatBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
 0x27e84a0	GameCore::Player::Resources::GetCityResourceAllocation	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Uses stock definitions and current city assignments.
 0x2958a70	Simulation::PlayerEffects::Bonuses::GetTypeIndex	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
 0x2a568b0	Simulation::PlayerEffects::Bonuses::GetFlatBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.

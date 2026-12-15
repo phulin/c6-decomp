@@ -41,8 +41,6 @@ void put(std::ostream& out, auto... values) {
 }
 
 struct Fixture {
-    GameCore::Player::Instance player;
-    PlayerEffects::Bonuses effects{player};
     GameCore::Player::Congress council;
     GameCore::Player::Influence points;
     DismissalCommands::Player levy;
@@ -170,7 +168,7 @@ void congress_versions() {
         c.refunds = {{GameCore::ResolutionTypes{1}, 22, -8}};
         const auto wire = congress_wire(v);
         std::istringstream in(wire + "!");
-        f.congress.ReadCongress(in, f.effects);
+        f.congress.ReadCongress(in);
         check(in.get() == '!' && c.favor == -3 && c.favor_earned == (v >= 3 ? 4 : 0) &&
               c.entering_favor == (v >= 7 ? 5 : 0) && c.extra_favor == 6 &&
               c.suzerain_multiplier == -7 && c.alliance_multiplier == (v >= 12 ? 8 : 0), "favor versions");
@@ -180,24 +178,24 @@ void congress_versions() {
               c.GetFavorFromGovernmentSlots(0) == (v >= 9 ? -4 : -99) &&
               c.GetSendTradeRouteByBonusTypeModifier(0) == (v >= 10 ? 13 : 0), "bound bonus tables");
         check(c.emergency_target == 14 && c.emergency_member == 15 &&
-              f.effects.GetGreatPersonFavorModifier() == (v >= 8 ? 16 : 0) && c.bid_cost_modifier == 17 &&
+              f.council.GetGreatPersonFavorModifier() == (v >= 8 ? 16 : 0) && c.bid_cost_modifier == 17 &&
               c.refunds.size() == 1 && c.refunds[0].iRefundPercent == (v >= 2 ? 19 : -8) &&
               c.wants_meeting == (v >= 6) && c.reported_points == (v >= 11 ? 20 : 0), "Congress tail");
         check(c.last_considered == 33 && c.completed_turn == 41 && c.victory_points_q8 == 777,
               "unsaved Congress fields");
         if (v == 12) {
             std::ostringstream out;
-            f.congress.WriteCongress(out, f.effects);
+            f.congress.WriteCongress(out);
             check(out.str() == wire, "current Congress writer");
         }
     }
     f.envoys.favor_by_bonus.clear();
     std::ostringstream bad;
-    reject([&] { f.congress.WriteCongress(bad, f.effects); });
+    reject([&] { f.congress.WriteCongress(bad); });
     const auto bytes = congress_wire(12);
     for (std::size_t i = 0; i < bytes.size(); ++i) {
         std::istringstream in(bytes.substr(0, i));
-        reject([&] { f.congress.ReadCongress(in, f.effects); });
+        reject([&] { f.congress.ReadCongress(in); });
     }
 }
 
@@ -332,7 +330,7 @@ void player_body() {
     init::PlayerStream stream{host.config};
     GameCore::Player::Instance::Formations groups(0);
     PlayerEffects::Bonuses effects{player};
-    effects.ChangGreatPersonFavorModifier(23);
+    f.council.ChangGreatPersonFavorModifier(23);
     Ids goodies;
     init::PlayerRecords records{groups, goodies, effects};
     records.congress_stream = &f.congress;
@@ -352,12 +350,12 @@ void player_body() {
     };
     std::stringstream wire;
     stream.WritePlayer(wire, player, records, writer);
-    f.council.favor = f.points.points_earned_q8 = effects.great_person_favor = 0;
+    f.council.favor = f.points.points_earned_q8 = f.council.great_person_favor = 0;
     f.council.Reset({f.envoys, f.routes, 2, 0});
     f.envoys.Uninitialize();
     stream.ReadPlayer(wire, player, records, reader);
     check(wire.peek() == EOF && f.envoys.GetSendInfluenceTokenFavorByBonusType(1) == 13 &&
-          f.routes.GetSendTradeRouteFavorByBonusType(1) == 11 && effects.GetGreatPersonFavorModifier() == 23 &&
+          f.routes.GetSendTradeRouteFavorByBonusType(1) == 11 && f.council.GetGreatPersonFavorModifier() == 23 &&
           f.points.initialized && f.points.owner == player.id, "live player, envoy and route bindings");
     f.points.owner = 2;
     reject([&] { stream.WritePlayer(wire, player, records, writer); });
@@ -424,8 +422,8 @@ void archived(const std::filesystem::path& root) {
                 parent = field("\"parent\":");
                 if (minor_rows.empty()) catalog(in, 28, minor_rows);
                 f.congress.minor_bonuses = minor_rows;
-                f.congress.ReadCongress(in, f.effects);
-                f.congress.WriteCongress(out, f.effects);
+                f.congress.ReadCongress(in);
+                f.congress.WriteCongress(out);
                 check(f.council.refunds.empty(), "unexpected archived refund");
                 if (!pairs) check(f.council.favor == 104 && f.council.favor_earned == 3881, "player zero favor");
             } else {
@@ -451,7 +449,7 @@ void archived(const std::filesystem::path& root) {
     legacy.influence.yields = yield_rows;
     legacy.council.slot_favor.assign(1, -70);
     old.seekg(4670580);
-    legacy.congress.ReadCongress(old, legacy.effects);
+    legacy.congress.ReadCongress(old);
     check(old.tellg() == 4670773 && legacy.council.favor == 104 && legacy.council.favor_earned == 3881 &&
           legacy.council.wants_meeting && !legacy.council.entering_favor &&
           legacy.council.slot_favor.at(0) == -70 && std::ranges::equal(legacy.council.trade_route_modifier, Ids(6, 0)),

@@ -183,14 +183,17 @@ void unique_bonus() {
     f.orders.players.at(3).unique_bonus_disabled = 0;
     enabled.OnPlayerSuzerainUniqueBonusDisableChanged(live->game.GetPlayer(3), true);
     check(enabled.IsMet(), "reenabled");
-    GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled disable;
+    live->game.players[3].game = &live->game;
+    GameEffects::EffectParameters effect_params{live->effects, {}, live->player(3)};
+    auto disable = GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled>()
+                       .Create(effect_params);
     std::vector<bool> states;
     f.orders.signals.unique_bonus = [&](Int, bool) {
         states.push_back(enabled.IsMet());
     };
-    check(disable.Initialize() && disable.SupportsRemove() && disable.Apply(f.orders, 3) &&
-          disable.Apply(f.orders, 3) && disable.Remove(f.orders, 3) && !enabled.IsMet() &&
-          disable.Remove(f.orders, 3) && enabled.IsMet() && disable.Remove(f.orders, 3) &&
+    check(disable && disable->SupportsRemove() && disable->Apply(effect_params.Owner, 0) &&
+          disable->Apply(effect_params.Owner, 0) && disable->Remove(effect_params.Owner, 0) && !enabled.IsMet() &&
+          disable->Remove(effect_params.Owner, 0) && enabled.IsMet() && disable->Remove(effect_params.Owner, 0) &&
           f.orders.players.at(3).unique_bonus_disabled == -1 &&
           states == std::vector<bool>{false, false, false, true, true},
           "stacked disable effects notify the live requirement on every signed count change");

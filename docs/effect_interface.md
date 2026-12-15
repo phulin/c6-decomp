@@ -115,6 +115,35 @@ argument with the emitted address of the corresponding field, in DWARF
 destruction order. The abstract diplomacy base retrieves the tracker
 label through GetEffectNameTextKey. PushTextArguments remains pending.
 
+## Envoy and player bonus dispatch
+
+The constructor records in [envoy orders](functions/envoy_orders.tsv),
+[player bonuses](functions/player_bonuses.tsv) and [flat bonuses](functions/trade_grants.tsv)
+cover 21 PlayerEffect products. DWARF shows an implicit constructor for each.
+The XP2 factory zeroes the product at control block offset 0x18 before calling
+the constructor. Nineteen products occupy 16 bytes. Suzerain bonus disabling
+uses eight bytes and district pillage uses 32. District pillage initializes a
+shared owner at offset eight, assigns it before reading Amount and releases it
+before BaseEffect cleanup. The other products retain no modifier object.
+The open borders initializer queries the owner with reporting disabled
+and saves only the player ID.
+
+The player interface resolves the live subject for each Apply and Remove.
+The simulator binds levy, borders, suzerain and yield state through the
+game's envoy orders. A player outside activation can use this same influence
+record. Flat bonuses and Great Person favor require the registered Bonuses
+and Congress components. Congress owns the archived value that the Great
+Person event reads. The other player counters use the player instance.
+
+The envoy effect checks attach the stock Charismatic Leader, Diplomatic
+League, Raj and Collective Activism rows to a synthetic player, change
+suzerainty and remove the policies. Four bonus rows in the same system
+check levy discounts, levy tokens, district pillage and healing through
+teardown. Bonus checks use factory products with
+the live player event handlers and exercise owner release, including the
+district pillage amount boundary. These are computed checks without a live
+XP2 comparison.
+
 ## Diplomacy dispatch
 
 DiplomacyBaseEffect inherits IModifierEffect directly. At the simple effect

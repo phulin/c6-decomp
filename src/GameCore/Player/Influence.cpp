@@ -1,5 +1,7 @@
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/References.hpp"
@@ -77,6 +79,12 @@ void Influence::CheckSendTokenNotification(const Simulation::Influence::Observer
 
 namespace Simulation::Influence {
 
+Player Giver(const GameCore::Player::Instance& player) {
+    if (!player.GetInfluence()) return {};
+    if (const auto* upkeep = player.active_upkeep()) return upkeep->influence_context.owner;
+    return player.game->GetSignals().envoys->Owner(player.GetID());
+}
+
 // Linux XP2 RVA 0x2b20960
 bool CanGiveInfluence(const Player& p) {
     return p.id != none && p.alive && p.level && p.level->can_give;
@@ -125,39 +133,42 @@ Simulation::Influence::Int Influence::GetTokensToGive() const { return tokens_to
 Simulation::Influence::Int Influence::GetDuplicateFirstTokens() const { return duplicate_first_tokens; }
 
 // Linux XP2 RVA 0x2b21830
-void Influence::SetDuplicateFirstTokens(const Simulation::Influence::Player& player, Simulation::Influence::Int value) {
-    if (Simulation::Influence::CanGiveInfluence(player)) duplicate_first_tokens = std::max<Simulation::Influence::Int>(0, value);
+void Influence::SetDuplicateFirstTokens(int value) {
+    if (Simulation::Influence::CanGiveInfluence(Simulation::Influence::Giver(EditPlayer())))
+        duplicate_first_tokens = std::max(0, value);
 }
 
 // Linux XP2 RVA 0x2420f40
-void Influence::ChangeDuplicateFirstTokens(const Simulation::Influence::Player& player, Simulation::Influence::Int delta) {
-    SetDuplicateFirstTokens(player, Simulation::Influence::Add(GetDuplicateFirstTokens(), delta));
+void Influence::ChangeDuplicateFirstTokens(int delta) {
+    SetDuplicateFirstTokens(Simulation::Influence::Add(GetDuplicateFirstTokens(), delta));
 }
 
 // Linux XP2 RVA 0x243b470
 Simulation::Influence::Int Influence::GetTokensOnFirstToMeet() const { return tokens_on_first_to_meet; }
 
 // Linux XP2 RVA 0x2b21870
-void Influence::SetTokensOnFirstToMeet(const Simulation::Influence::Player& player, Simulation::Influence::Int value) {
-    if (Simulation::Influence::CanGiveInfluence(player)) tokens_on_first_to_meet = std::max<Simulation::Influence::Int>(0, value);
+void Influence::SetTokensOnFirstToMeet(int value) {
+    if (Simulation::Influence::CanGiveInfluence(Simulation::Influence::Giver(EditPlayer())))
+        tokens_on_first_to_meet = std::max(0, value);
 }
 
 // Linux XP2 RVA 0x2421aa0
-void Influence::ChangeTokensOnFirstToMeet(const Simulation::Influence::Player& player, Simulation::Influence::Int delta) {
-    SetTokensOnFirstToMeet(player, Simulation::Influence::Add(GetTokensOnFirstToMeet(), delta));
+void Influence::ChangeTokensOnFirstToMeet(int delta) {
+    SetTokensOnFirstToMeet(Simulation::Influence::Add(GetTokensOnFirstToMeet(), delta));
 }
 
 // Linux XP2 RVA 0x243b480
 Simulation::Influence::Int Influence::GetTokensOnTradeRouteStarted() const { return tokens_on_trade_route_started; }
 
 // Linux XP2 RVA 0x2b218b0
-void Influence::SetTokensOnTradeRouteStarted(const Simulation::Influence::Player& player, Simulation::Influence::Int value) {
-    if (Simulation::Influence::CanGiveInfluence(player)) tokens_on_trade_route_started = std::max<Simulation::Influence::Int>(0, value);
+void Influence::SetTokensOnTradeRouteStarted(int value) {
+    if (Simulation::Influence::CanGiveInfluence(Simulation::Influence::Giver(EditPlayer())))
+        tokens_on_trade_route_started = std::max(0, value);
 }
 
 // Linux XP2 RVA 0x2421ae0
-void Influence::ChangeTokensOnTradeRouteStarted(const Simulation::Influence::Player& player, Simulation::Influence::Int delta) {
-    SetTokensOnTradeRouteStarted(player, Simulation::Influence::Add(GetTokensOnTradeRouteStarted(), delta));
+void Influence::ChangeTokensOnTradeRouteStarted(int delta) {
+    SetTokensOnTradeRouteStarted(Simulation::Influence::Add(GetTokensOnTradeRouteStarted(), delta));
 }
 
 // Linux XP2 RVA 0x243adb0
@@ -165,7 +176,7 @@ Simulation::Influence::Int Influence::GetDuplicateTokensWhenRivalGovernment() co
 
 // Linux XP2 RVA 0x2b218f0
 void Influence::SetDuplicateTokensWhenRivalGovernment(Simulation::Influence::Int value) {
-    if (Simulation::Influence::CanGiveInfluence(EditPlayer().active_upkeep()->influence_context.owner))
+    if (Simulation::Influence::CanGiveInfluence(Simulation::Influence::Giver(EditPlayer())))
         duplicate_tokens_when_rival_government = std::max<Simulation::Influence::Int>(0, value);
 }
 
@@ -179,7 +190,7 @@ Simulation::Influence::Int Influence::GetDuplicateTokensWhenTradeRouteTo() const
 
 // Linux XP2 RVA 0x2b21930
 void Influence::SetDuplicateTokensWhenTradeRouteTo(Simulation::Influence::Int value) {
-    if (Simulation::Influence::CanGiveInfluence(EditPlayer().active_upkeep()->influence_context.owner))
+    if (Simulation::Influence::CanGiveInfluence(Simulation::Influence::Giver(EditPlayer())))
         duplicate_tokens_when_trade_route_to = std::max<Simulation::Influence::Int>(0, value);
 }
 
@@ -193,7 +204,7 @@ Simulation::Influence::Int Influence::GetDuplicateTokensWhenSameReligion() const
 
 // Linux XP2 RVA 0x2b21970
 void Influence::SetDuplicateTokensWhenSameReligion(Simulation::Influence::Int value) {
-    if (Simulation::Influence::CanGiveInfluence(EditPlayer().active_upkeep()->influence_context.owner))
+    if (Simulation::Influence::CanGiveInfluence(Simulation::Influence::Giver(EditPlayer())))
         duplicate_tokens_when_same_religion = std::max<Simulation::Influence::Int>(0, value);
 }
 
@@ -282,8 +293,8 @@ void Influence::SetBasePointsPerTurn(Simulation::Influence::Int value, const Sim
 }
 
 // Linux XP2 RVA 0x2421460
-void Influence::ChangeBasePointsPerTurn(Simulation::Influence::Int delta, const Simulation::Influence::Observer& observe) {
-    SetBasePointsPerTurn(Simulation::Influence::Add(base_points_per_turn_q8, delta), observe);
+void Influence::ChangeBasePointsPerTurn(FixedPoint change, const Simulation::Influence::Observer& observe) {
+    SetBasePointsPerTurn(Simulation::Influence::Add(base_points_per_turn_q8, change.GetRaw()), observe);
 }
 
 // Linux XP2 RVA 0x2b24310
@@ -360,7 +371,7 @@ void Influence::ApplyGovernment(const Simulation::Influence::Context& c, Simulat
     if (government != Simulation::Influence::none) {
         if (government < 0 || static_cast<std::size_t>(government) >= c.governments.size()) return;
         const auto& g = c.governments[government];
-        ChangeBasePointsPerTurn(Simulation::Influence::Whole(static_cast<Simulation::Influence::Int>(Simulation::Influence::Wide{sign} * g.GetInfluencePointsPerTurn())), observe);
+        ChangeBasePointsPerTurn(FixedPoint(static_cast<int>(Simulation::Influence::Wide{sign} * g.GetInfluencePointsPerTurn())), observe);
         ChangePointsThreshold(sign * Simulation::Influence::AdjustForGameSpeed(g.GetInfluencePointsThreshold(), c.speed_cost_percent), observe);
         ChangeTokensPerThreshold(static_cast<Simulation::Influence::Int>(Simulation::Influence::Wide{sign} * g.GetInfluenceTokensPerThreshold()), observe);
     }

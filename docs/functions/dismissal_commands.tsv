@@ -20,8 +20,8 @@ rva	implementation	test	status	limits
 0x2b22610	Simulation::DismissalCommands::State::ResetLevyTurnCounter	tests/GameCore/Unit/Commands/Dismissal.cpp counters	implemented	-
 0x2b22e70	Simulation::DismissalCommands::Player::GetLevyTurnCounter	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
 0x2b22e80	Simulation::DismissalCommands::State::GetLevyTurnLimit	tests/GameCore/Unit/Commands/Dismissal.cpp counters	implemented	Supplied duration and supported game speeds.
-0x2b24290	Simulation::DismissalCommands::Player::AddLevyDiscountPercent	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
-0x2b242b0	Simulation::DismissalCommands::Player::RemoveLevyDiscountPercent	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
+0x2b24290	GameCore::Player::Influence::AddLevyDiscountPercent	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
+0x2b242b0	GameCore::Player::Influence::RemoveLevyDiscountPercent	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
 0x2c273d0	Simulation::DismissalCommands::CanBeLevied	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
 0x2d7f990	GameCore::Unit::Commands::Delete::Register	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
 0x2d7fa10	GameCore::Unit::Commands::Delete::Create	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-

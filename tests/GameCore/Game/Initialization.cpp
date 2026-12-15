@@ -1055,7 +1055,7 @@ void test_bonus_components() {
            component == B::Edit(manager, &row) && component->state &&
            &component->state->player == player && component->state->archive_id == 0x130003 &&
            component->state->GetIndex(keys[1]) == 1, "registered bonus component binds the live player");
-    component->state->ChangeNumberOfModifiedCityTiles(4);
+    component->state->player.ChangeNumberOfModifiedCityTiles(4);
     expect(player->modifiers.tiles == 4, "component modifies player state");
     component->state->ChangeFlatBonus(keys[0], 9);
     expect(component->state->GetFlatBonus(keys[0]) == 9 && player->Reset() &&

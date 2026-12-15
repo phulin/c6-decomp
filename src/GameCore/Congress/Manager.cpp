@@ -252,6 +252,14 @@ void Congress::ChangeFavorFromGovernmentSlots(Simulation::Congress::Int amount, 
 // Linux XP2 RVA 0x2a677b0
 Simulation::Congress::Int Congress::GetFavorFromGovernmentSlots(Simulation::Congress::Int slot) const { return unsigned(slot) < slot_favor.size() ? slot_favor[slot] : 0; }
 
+// Linux XP2 RVA 0x242c4c0
+void Congress::ChangGreatPersonFavorModifier(int amount) {
+    m_iGreatPersonFavorModifier.edit() = Simulation::Congress::add(great_person_favor, amount);
+}
+
+// Linux XP2 RVA 0x2b352b0
+int Congress::GetGreatPersonFavorModifier() const { return great_person_favor; }
+
 // Linux XP2 RVA 0x242c2e0
 void Congress::ChangeEmergencyMemberFavorModifier(Simulation::Congress::Int amount) { m_iEmergencyMemberFavorModifier.edit() = Simulation::Congress::add(emergency_member, amount); }
 

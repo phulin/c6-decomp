@@ -18,8 +18,8 @@ rva	implementation	test	status	limits
 0x206da80	GameCore::Player::Instance::EditDiplomacy	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
 0x206f260	GameCore::Player::Instance::GetEspionage	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
 0x206f340	GameCore::Player::Instance::GetTreasury	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or starting-grant component.
-0x208ec20	GameCore::Player::Instance::GetInfluence	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x208ec80	GameCore::Player::Instance::EditInfluence	tests/GameCore/City/Transfer.cpp player_views	implemented	XP2 returns the influence pointer at +0x750. The simulator binds the owner for live influence eligibility.
+0x208ec20	GameCore::Player::Instance::GetInfluence	tests/GameCore/City/Transfer.cpp player_views	implemented	XP2 returns the influence pointer at +0x750. The host uses the active upkeep or the bound envoy roster. Only Edit binds the parent.
+0x208ec80	GameCore::Player::Instance::EditInfluence	tests/GameCore/City/Transfer.cpp player_views	implemented	XP2 returns the influence pointer at +0x750. The host uses the active upkeep or the bound envoy roster. Only Edit binds the parent.
 0x20a1090	GameCore::Player::Instance::GetGreatPeoplePoints	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
 0x20a8cb0	GameCore::Player::Instance::EditCities	tests/GameCore/City/Transfer.cpp player_views	implemented	Existing founding-world player container.
 0x20e0980	GameCore::Player::Instance::GetImprovements	tests/GameCore/City/Transfer.cpp player_views	implemented	Improvement capture component of the turn manager.

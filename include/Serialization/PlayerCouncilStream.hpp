@@ -7,7 +7,6 @@
 namespace Simulation::Initialization {
 
 // The four bonus tables are shared with Congress, envoy and route orders.
-// PlayerRecords supplies the same Great Person modifier used by player effects.
 struct CongressStream {
     GameCore::Player::Congress& council;
     Influence::EnvoyPlayer& envoys;
@@ -28,8 +27,8 @@ struct CongressStream {
     bool WriteMinorBonuses(std::ostream&, std::span<const Id>) const;
     bool ReadMinorBonuses(std::istream&, std::vector<Id>&) const;
     bool ReadVersionedBonuses(std::istream&, std::vector<Id>&, Id version, Id since, Id fallback) const;
-    std::ostream& WriteCongress(std::ostream&, const PlayerEffects::Bonuses&) const;
-    std::istream& ReadCongress(std::istream&, PlayerEffects::Bonuses&) const;
+    std::ostream& WriteCongress(std::ostream&) const;
+    std::istream& ReadCongress(std::istream&) const;
 };
 
 struct InfluenceStream {

@@ -35,8 +35,6 @@ struct Player {
     [[nodiscard]] bool HasSuzerain() const;
     [[nodiscard]] Int GetLevyTurnCounter() const;
     [[nodiscard]] bool HasLevyActive() const;
-    void AddLevyDiscountPercent(Int);
-    void RemoveLevyDiscountPercent(Int);
     [[nodiscard]] Int GetLevyDiscountPercent(Int percent_q8) const;
 };
 

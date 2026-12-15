@@ -206,6 +206,8 @@ struct Congress : Component::IInstance {
     [[nodiscard]] Simulation::Congress::Int GetSendTradeRouteByBonusTypeModifier(Simulation::Congress::Int bonus) const;
     void ChangeFavorFromGovernmentSlots(Simulation::Congress::Int amount, Simulation::Congress::Int slot);
     [[nodiscard]] Simulation::Congress::Int GetFavorFromGovernmentSlots(Simulation::Congress::Int slot) const;
+    void ChangGreatPersonFavorModifier(int amount);
+    [[nodiscard]] int GetGreatPersonFavorModifier() const;
     void ChangeEmergencyMemberFavorModifier(Simulation::Congress::Int amount);
     [[nodiscard]] Simulation::Congress::Int GetEmergencyMemberFavorModifier() const;
     void ChangeEmergencyTargetFavorModifier(Simulation::Congress::Int amount);

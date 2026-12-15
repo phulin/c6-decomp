@@ -220,15 +220,6 @@ void State::ResetLevyTurnCounter(Int target) {
     if (report_player) report_player(target);
 }
 
-// Linux XP2 RVA 0x2b24290
-void Player::AddLevyDiscountPercent(Int percent) { discounts.push_back(percent); }
-
-// Linux XP2 RVA 0x2b242b0
-void Player::RemoveLevyDiscountPercent(Int percent) {
-    const auto it = std::ranges::find(discounts, percent);
-    if (it != discounts.end()) discounts.erase(it);
-}
-
 // Linux XP2 RVA 0x2b22120
 Int Player::GetLevyDiscountPercent(Int percent_q8) const {
     for (const Int discount : discounts) {

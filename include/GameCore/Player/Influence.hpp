@@ -138,6 +138,7 @@ struct Context {
     std::int32_t speed_cost_percent = 100;
 };
 
+[[nodiscard]] Player Giver(const GameCore::Player::Instance&);
 [[nodiscard]] bool CanGiveInfluence(const Player&);
 [[nodiscard]] bool CanReceiveInfluence(const Player&);
 [[nodiscard]] bool CanReceiveInfluenceFrom(const Recipient&, Id sender);
@@ -189,16 +190,16 @@ struct Influence {
     [[nodiscard]] std::int32_t GetTokensToGive() const;
 
     [[nodiscard]] std::int32_t GetDuplicateFirstTokens() const;
-    void SetDuplicateFirstTokens(const Simulation::Influence::Player&, std::int32_t value);
-    void ChangeDuplicateFirstTokens(const Simulation::Influence::Player&, std::int32_t delta);
+    void SetDuplicateFirstTokens(int value);
+    void ChangeDuplicateFirstTokens(int delta);
 
     [[nodiscard]] std::int32_t GetTokensOnFirstToMeet() const;
-    void SetTokensOnFirstToMeet(const Simulation::Influence::Player&, std::int32_t value);
-    void ChangeTokensOnFirstToMeet(const Simulation::Influence::Player&, std::int32_t delta);
+    void SetTokensOnFirstToMeet(int value);
+    void ChangeTokensOnFirstToMeet(int delta);
 
     [[nodiscard]] std::int32_t GetTokensOnTradeRouteStarted() const;
-    void SetTokensOnTradeRouteStarted(const Simulation::Influence::Player&, std::int32_t value);
-    void ChangeTokensOnTradeRouteStarted(const Simulation::Influence::Player&, std::int32_t delta);
+    void SetTokensOnTradeRouteStarted(int value);
+    void ChangeTokensOnTradeRouteStarted(int delta);
 
     [[nodiscard]] std::int32_t GetDuplicateTokensWhenRivalGovernment() const;
     void SetDuplicateTokensWhenRivalGovernment(std::int32_t value);
@@ -219,7 +220,15 @@ struct Influence {
     [[nodiscard]] std::int32_t GetPointsPerTurn(const Simulation::Influence::Context&) const;  // Q8
     void SetNotEarningPoints(bool value);
     void SetBasePointsPerTurn(std::int32_t value_q8, const Simulation::Influence::Observer& = {});
-    void ChangeBasePointsPerTurn(std::int32_t delta_q8, const Simulation::Influence::Observer& = {});
+    void ChangeYieldPerGivenToken(YieldTypes yield, FixedPoint change);
+    void ChangeYieldPerTributary(YieldTypes yield, FixedPoint change);
+    void ChangeYieldModifierPerTributary(YieldTypes yield, FixedPoint change);
+    void AddLevyDiscountPercent(int percent);
+    void RemoveLevyDiscountPercent(int percent);
+    void IncrementOpenBordersCount(PlayerTypes other);
+    void DecrementOpenBordersCount(PlayerTypes other);
+    void ChangeSuzerainUniqueBonusDisabledCount(int delta);
+    void ChangeBasePointsPerTurn(FixedPoint change, const Simulation::Influence::Observer& = {});
     void SetPointsEarned(const Simulation::Influence::Context&, std::int32_t value_q8, const Simulation::Influence::Observer& = {});
     void ChangePointsEarned(const Simulation::Influence::Context&, std::int32_t delta_q8, const Simulation::Influence::Observer& = {});
     void SetPointsThreshold(std::int32_t value, const Simulation::Influence::Observer& = {});

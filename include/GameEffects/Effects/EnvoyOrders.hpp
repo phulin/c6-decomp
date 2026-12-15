@@ -7,19 +7,19 @@
 
 namespace GameEffects::Effects {
 
-// The argument processor supplies resolved Amount (Q8), YieldType and player interface values.
-// Linux XP2 RVA 0x2431f00
-struct AdjustInfluencePointsPerTurn {
-    Simulation::Influence::Id amount = 0;
-    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
-    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
-    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
+// Linux XP2 RVA 0x2431f00 0x24910e0
+struct AdjustInfluencePointsPerTurn : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24910e0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2435d80 0x2580e70
@@ -38,18 +38,19 @@ private:
     bool m_bDisable;
 };
 
-// Linux XP2 RVA 0x24321d0
-struct AdjustPlayerLevyDiscount {
-    Simulation::Influence::Id percent = 0;
-    bool Initialize(Simulation::Influence::Id percent_q8 = 0);
-    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
-    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
+// Linux XP2 RVA 0x24321d0 0x24982e0
+struct AdjustPlayerLevyDiscount : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24982e0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iPercent;
 };
 
 // Linux XP2 RVA 0x2436930 0x2436960
@@ -66,74 +67,77 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2438060
-struct AdjustPlayerSuzerainBonusDisabled {
-    bool Initialize();
-    bool Apply(Simulation::Influence::EnvoyOrders&, Simulation::Influence::Id owner) const;
-    bool Remove(Simulation::Influence::EnvoyOrders&, Simulation::Influence::Id owner) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2438060 0x26056e0
+struct AdjustPlayerSuzerainBonusDisabled : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26056e0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
 };
 
-// Linux XP2 RVA 0x2432230
-struct AdjustPlayerOpenBordersFromInfluence {
-    Simulation::Influence::Id other = Simulation::Influence::none;
-    bool Initialize(std::optional<Simulation::Influence::Id> player);
-    bool Apply(Simulation::Influence::EnvoyOrders&, Simulation::Influence::Id owner) const;
-    bool Remove(Simulation::Influence::EnvoyOrders&, Simulation::Influence::Id owner) const;
+// Linux XP2 RVA 0x2432230 0x2499300
+struct AdjustPlayerOpenBordersFromInfluence : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2499300
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::PlayerTypes m_OwnerID;
 };
 
-// Linux XP2 RVA 0x2431a60
-struct AdjustDuplicateFirstInfluenceToken {
-    Simulation::Influence::Id amount = 0;
-    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
-    bool Apply(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
-    bool Remove(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
+// Linux XP2 RVA 0x2431a60 0x2486450
+struct AdjustDuplicateFirstInfluenceToken : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2486450
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2432410
-struct AdjustPlayerTokenOnFirstMeeting {
-    Simulation::Influence::Id amount = 0;
-    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
-    bool Apply(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
-    bool Remove(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
+// Linux XP2 RVA 0x2432410 0x249dac0
+struct AdjustPlayerTokenOnFirstMeeting : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x249dac0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2432430
-struct AdjustPlayerTokenOnTradeRouteStarted {
-    Simulation::Influence::Id amount = 0;
-    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
-    bool Apply(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
-    bool Remove(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
+// Linux XP2 RVA 0x2432430 0x249e020
+struct AdjustPlayerTokenOnTradeRouteStarted : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x249e020
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431a80 0x24869b0
@@ -181,46 +185,52 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2432700
-struct AdjustPlayerYieldChangePerTributary {
-    Simulation::Influence::Id yield = 0, amount = 0;
-    bool Initialize(std::optional<Simulation::Influence::Id> definition, std::optional<Simulation::Influence::Id> amount_q8);
-    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
-    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
+// Linux XP2 RVA 0x2432700 0x24a5610
+struct AdjustPlayerYieldChangePerTributary : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a5610
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2432720
-struct AdjustPlayerYieldChangePerUsedInfluenceToken {
-    Simulation::Influence::Id yield = 0, amount = 0;
-    bool Initialize(std::optional<Simulation::Influence::Id> definition, std::optional<Simulation::Influence::Id> amount_q8);
-    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
-    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
+// Linux XP2 RVA 0x2432720 0x24a5b70
+struct AdjustPlayerYieldChangePerUsedInfluenceToken : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a5b70
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2432760
-struct AdjustPlayerYieldModifierPerTributary {
-    Simulation::Influence::Id yield = 0, amount = 0;
-    bool Initialize(std::optional<Simulation::Influence::Id> definition, std::optional<Simulation::Influence::Id> amount_q8);
-    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
-    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
+// Linux XP2 RVA 0x2432760 0x24a6630
+struct AdjustPlayerYieldModifierPerTributary : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a6630
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
 } // namespace GameEffects::Effects

@@ -13,12 +13,6 @@ namespace Simulation::FoundCity { struct Player; }
 
 namespace Simulation::PlayerEffects {
 
-struct BonusArguments {
-    Id amount_q8 = 0, district = -1, project = -1;
-    bool enable = false;
-    std::shared_ptr<const void> context{};
-};
-
 struct CitySite {
     Id owner, city;
     PlotCoord location;
@@ -31,7 +25,6 @@ struct DistrictSite {
 
 struct Bonuses {
     GameCore::Player::Instance& player;
-    Id great_person_favor = 0;
     // Government bonus definitions in collection order, with their signed flat amounts.
     struct FlatBonus { Hash hash; Id amount = 0; };
     std::vector<FlatBonus> flat{};
@@ -45,23 +38,6 @@ struct Bonuses {
     Id GetFlatBonus(Hash type) const;
     Id GetTotalBonus(Hash type) const;
     void ChangeFlatBonus(Hash type, Id delta);
-    void ChangeNumberOfModifiedCityTiles(Id amount);
-    void ChangePillageDistrictModifiers(Id amount);
-    void ChangePillageImprovementModifiers(Id amount);
-    void ChangeHealingFromDispersal(Id amount);
-    void ChangeFoundForeignContinentCityTradeRoute(Id amount);
-    void ChangeGoldenAgeAddTradeRoute(Id amount);
-    void ChangeModifiedLevyTokens(Id amount);
-    Id GetNumberOfModifiedCityTiles() const;
-    Id GetPillageDistrictModifiers() const;
-    Id GetPillageImprovementModifiers() const;
-    void SetCombatAdjacency(bool enable);
-    void SetMoveCapitalDistrict(Id district);
-    void SetMoveCapitalProject(Id project);
-    Id GetMoveCapitalProject() const;
-    Id GetMoveCapitalDistict() const;
-    void ChangGreatPersonFavorModifier(Id amount);
-    Id GetGreatPersonFavorModifier() const;
     std::vector<Id> GetDistrictAddNavalUnitsArray() const;
     bool GetDistrictAddNavalUnits(Id district) const;
 };

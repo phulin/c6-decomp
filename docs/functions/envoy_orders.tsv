@@ -1,39 +1,39 @@
 rva	implementation	test	status	limits
 0x21f17f0	GameCore::Definition::Utility::IsResourceLuxury	tests/GameCore/Player/Influence/EnvoyOrders.cpp:resources, tests/GameCore/Formation/Instance.cpp builderResourceGrab	implemented	Native ResourceTypes entry uses the active repository. Class name hash comparison shared with the envoy adapter over the live deals resource row.
 0x21f1880	GameCore::Definition::Utility::IsResourceStrategic	tests/GameCore/Player/Influence/EnvoyOrders.cpp:resources, tests/GameCore/Formation/Instance.cpp builderResourceGrab	implemented	Native ResourceTypes entry uses the active repository. Class name hash comparison shared with the envoy adapter over the live deals resource row.
-0x234b220	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x234b2a0	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x234b2e0	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x234b220	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback and signed Q8 floor.
+0x234b2a0	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Reject an ineligible giver before editing the live influence counter.
+0x234b2e0	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Reject an ineligible giver before editing the live influence counter.
 0x234b340	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x234b3c0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenRivalGovernment receives Amount.
 0x234b3e0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenRivalGovernment receives the 32-bit negation of Amount.
 0x234b420	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x234b4a0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenTradeRouteTo receives Amount.
 0x234b4c0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenTradeRouteTo receives the 32-bit negation of Amount.
-0x234db20	GameEffects::Effects::AdjustInfluencePointsPerTurn::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x234dba0	GameEffects::Effects::AdjustInfluencePointsPerTurn::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x234dbe0	GameEffects::Effects::AdjustInfluencePointsPerTurn::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x234f360	GameEffects::Effects::AdjustPlayerLevyDiscount::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved Percent Q8.
+0x234db20	GameEffects::Effects::AdjustInfluencePointsPerTurn::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback and signed Q8 floor.
+0x234dba0	GameEffects::Effects::AdjustInfluencePointsPerTurn::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Whole points converted to Q8 and reported through the live influence observer.
+0x234dbe0	GameEffects::Effects::AdjustInfluencePointsPerTurn::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Whole points converted to Q8 and reported through the live influence observer.
+0x234f360	GameEffects::Effects::AdjustPlayerLevyDiscount::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Percent with zero fallback and signed Q8 floor.
 0x234f3e0	GameEffects::Effects::AdjustPlayerLevyDiscount::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Shared levy manager discount list.
 0x234f400	GameEffects::Effects::AdjustPlayerLevyDiscount::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	First matching value.
-0x234f600	GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x234f630	GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x234f650	GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x2350ad0	GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x2350b50	GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x2350b90	GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x2350bf0	GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x2350c70	GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x2350cb0	GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x2352810	GameEffects::Effects::AdjustPlayerYieldChangePerTributary::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x23528d0	GameEffects::Effects::AdjustPlayerYieldChangePerTributary::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x2352920	GameEffects::Effects::AdjustPlayerYieldChangePerTributary::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x2352990	GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x2352a50	GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x2352aa0	GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x2352c90	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x2352d50	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x2352da0	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x234f600	GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Optional player interface query must succeed. Cache only GetPlayerId.
+0x234f630	GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	The subject city-state supplies the live open border count. The owner supplies the other player ID.
+0x234f650	GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	The subject city-state supplies the live open border count. The owner supplies the other player ID.
+0x2350ad0	GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback and signed Q8 floor.
+0x2350b50	GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Reject an ineligible giver before editing the live influence counter.
+0x2350b90	GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Reject an ineligible giver before editing the live influence counter.
+0x2350bf0	GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback and signed Q8 floor.
+0x2350c70	GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Reject an ineligible giver before editing the live influence counter.
+0x2350cb0	GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Reject an ineligible giver before editing the live influence counter.
+0x2352810	GameEffects::Effects::AdjustPlayerYieldChangePerTributary::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	YieldType resolves against the active definitions with index zero fallback. Amount is floored to whole units.
+0x23528d0	GameEffects::Effects::AdjustPlayerYieldChangePerTributary::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Whole amount converted back to Q8 on the subject’s bound envoy roster.
+0x2352920	GameEffects::Effects::AdjustPlayerYieldChangePerTributary::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Whole amount converted back to Q8 on the subject’s bound envoy roster.
+0x2352990	GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	YieldType resolves against the active definitions with index zero fallback. Amount is floored to whole units.
+0x2352a50	GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Reject an ineligible giver before editing the live influence counter.
+0x2352aa0	GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Reject an ineligible giver before editing the live influence counter.
+0x2352c90	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	YieldType resolves against the active definitions with index zero fallback. Amount is floored to whole units.
+0x2352d50	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Whole amount converted back to Q8 on the subject’s bound envoy roster.
+0x2352da0	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Whole amount converted back to Q8 on the subject’s bound envoy roster.
 0x236ba50	GameEffects::Effects::GrantInfluenceToken::Initialize	tests/GameCore/Player/Goody_Hut.cpp envoy	implemented	Reads EffectParameters through ArgumentProcessor. Definition indices use the active repository.
 0x236baf0	GameEffects::Effects::GrantInfluenceToken::Remove	tests/GameCore/Player/Goody_Hut.cpp envoy	implemented	-
 0x236bb00	GameEffects::Effects::GrantInfluenceToken::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp envoy	implemented	-
@@ -47,14 +47,24 @@ rva	implementation	test	status	limits
 0x23aac10	GameEffects::Effects::AlliancePlayersShareSuzerain::Initialize	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Retain the modifier owner.
 0x23aac70	GameEffects::Effects::AlliancePlayersShareSuzerain::Apply	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Supplied alliance interface returning a stable pair. Turn comes from EnvoyOrders.
 0x23aacc0	GameEffects::Effects::AlliancePlayersShareSuzerain::Remove	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Same interface and turn source as Apply.
-0x23d5130	GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled::Initialize	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	-
-0x23d5140	GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled::Apply	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Live count. Signal subscriptions supplied.
-0x23d5160	GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled::Remove	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	-
+0x23d5130	GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled::Initialize	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	No arguments.
+0x23d5140	GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled::Apply	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Signed count and change event on the subject’s bound envoy roster.
+0x23d5160	GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled::Remove	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Signed count and change event on the subject’s bound envoy roster.
 0x23d5180	GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled::SupportsRemove	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	-
-0x2421fc0	Simulation::Influence::EnvoyPlayer::ChangeYieldPerTributary	tests/GameCore/Player/Influence/EnvoyOrders.cpp:yields	implemented	-
-0x2422030	Simulation::Influence::EnvoyPlayer::ChangeYieldPerGivenToken	tests/GameCore/Player/Influence/EnvoyOrders.cpp:yields	implemented	-
-0x2422110	Simulation::Influence::EnvoyPlayer::ChangeYieldModifierPerTributary	tests/GameCore/Player/Influence/EnvoyOrders.cpp:yields	implemented	-
+0x2421fc0	GameCore::Player::Influence::ChangeYieldPerTributary	tests/GameCore/Player/Influence/EnvoyOrders.cpp:yields	implemented	-
+0x2422030	GameCore::Player::Influence::ChangeYieldPerGivenToken	tests/GameCore/Player/Influence/EnvoyOrders.cpp:yields	implemented	-
+0x2422110	GameCore::Player::Influence::ChangeYieldModifierPerTributary	tests/GameCore/Player/Influence/EnvoyOrders.cpp:yields	implemented	-
 0x242c830	Simulation::Influence::EnvoyPlayer::ChangeSendInfluenceTokenFavorByBonusType	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Valid bonus type in initialized table.
+0x2486450	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::AdjustDuplicateFirstInfluenceToken	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x24910e0	GameEffects::Effects::AdjustInfluencePointsPerTurn::AdjustInfluencePointsPerTurn	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x24982e0	GameEffects::Effects::AdjustPlayerLevyDiscount::AdjustPlayerLevyDiscount	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x2499300	GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence::AdjustPlayerOpenBordersFromInfluence	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x249dac0	GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting::AdjustPlayerTokenOnFirstMeeting	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x249e020	GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted::AdjustPlayerTokenOnTradeRouteStarted	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x24a5610	GameEffects::Effects::AdjustPlayerYieldChangePerTributary::AdjustPlayerYieldChangePerTributary	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x24a5b70	GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken::AdjustPlayerYieldChangePerUsedInfluenceToken	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x24a6630	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::AdjustPlayerYieldModifierPerTributary	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x26056e0	GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled::AdjustPlayerSuzerainBonusDisabled	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 8-byte product before construction.
 0x28996a0	Simulation::Influence::EnvoyOrders::OnCityToken	tests/GameCore/Player/Influence/EnvoyOrders.cpp:city_effects	implemented	City subscription uses BindGame. Supply live cities, buyable plots and workers.
 0x29e24a0	Simulation::Influence::EnvoyOrders::OnHistoryToken	tests/GameCore/Player/Influence/EnvoyOrders.cpp:history	implemented	Live history subscriber with BindGame. Direct tests supply moment callback.
 0x29eb580	Simulation::Influence::EnvoyPlayer::GetSuzerainChangedCount	tests/GameCore/Player/Influence/EnvoyOrders.cpp:history	implemented	-
@@ -84,9 +94,9 @@ rva	implementation	test	status	limits
 0x2b22ce0	Simulation::Influence::EnvoyOrders::GetTotalTokensReceived	tests/GameCore/Player/Influence/EnvoyOrders.cpp:counts	implemented	Live roster supplied
 0x2b22d50	Simulation::Influence::EnvoyOrders::GetEnemyNonVirtualTokensReceived	tests/GameCore/Player/Influence/EnvoyOrders.cpp:counts	implemented	Live roster supplied
 0x2b22de0	Simulation::Influence::EnvoyOrders::IsSuzerainUniqueBonusDisabled	tests/GameCore/Player/Influence/EnvoyOrders.cpp:conflict	implemented	-
-0x2b22df0	Simulation::Influence::EnvoyOrders::ChangeSuzerainUniqueBonusDisabledCount	tests/GameCore/Player/Influence/EnvoyOrders.cpp:conflict	implemented	Bound game emits the live minor and disabled flag before the optional observer.
-0x2b22ea0	Simulation::Influence::EnvoyOrders::IncrementOpenBordersCount	tests/GameCore/Player/Influence/EnvoyOrders.cpp:borders	implemented	Live diplomacy and turn supplied
-0x2b22fa0	Simulation::Influence::EnvoyOrders::DecrementOpenBordersCount	tests/GameCore/Player/Influence/EnvoyOrders.cpp:borders	implemented	Live diplomacy and turn supplied
+0x2b22df0	GameCore::Player::Influence::ChangeSuzerainUniqueBonusDisabledCount	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Bound game emits the live minor and disabled flag before the optional observer.
+0x2b22ea0	GameCore::Player::Influence::IncrementOpenBordersCount	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	The bound envoy roster supplies diplomacy and turn.
+0x2b22fa0	GameCore::Player::Influence::DecrementOpenBordersCount	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	The bound envoy roster supplies diplomacy and turn.
 0x2b230a0	Simulation::Influence::EnvoyOrders::IncrementCopyStrategicsCount	tests/GameCore/Player/Influence/EnvoyOrders.cpp:resources	implemented	-
 0x2b23120	Simulation::Influence::EnvoyOrders::DecrementCopyStrategicsCount	tests/GameCore/Player/Influence/EnvoyOrders.cpp:resources	implemented	-
 0x2b231a0	Simulation::Influence::EnvoyOrders::GetCopyStrategicsCount	tests/GameCore/Player/Influence/EnvoyOrders.cpp:resources	implemented	All invalid slots safely return zero

@@ -502,18 +502,27 @@ Treasury* Instance::EditTreasury() {
     return roster ? &roster->grants.treasury : nullptr;
 }
 
+namespace {
+Influence* bound_influence(const Instance& player) {
+    if (auto* active = player.active_upkeep()) return &active->influence;
+    if (!player.game || !player.game->signals) return nullptr;
+    auto* orders = player.game->signals->envoys;
+    if (!orders) return nullptr;
+    auto row = orders->players.find(player.GetID());
+    return row == orders->players.end() ? nullptr : &row->second.influence;
+}
+} // namespace
+
 // Linux XP2 RVA 0x208ec20
 const Influence* Instance::GetInfluence() const {
-    auto* active = active_upkeep();
-    return active ? &active->influence : nullptr;
+    return bound_influence(*this);
 }
 
 // Linux XP2 RVA 0x208ec80
 Influence* Instance::EditInfluence() {
-    auto* active = active_upkeep();
-    if (!active) return nullptr;
-    active->influence.parent = this;
-    return &active->influence;
+    auto* influence = bound_influence(*this);
+    if (influence) influence->parent = this;
+    return influence;
 }
 
 // Linux XP2 RVA 0x20a1090

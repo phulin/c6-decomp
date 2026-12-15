@@ -1,5 +1,6 @@
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
 #include "GameCore/City/Transfer.hpp"
@@ -103,11 +104,6 @@ void EnvoyPlayer::SetYieldPerGivenToken(Id yield, Id value_q8) {
     if (std::uint32_t(yield) < yield_per_given_token.size()) yield_per_given_token[yield] = value_q8;
 }
 
-// Linux XP2 RVA 0x2422030
-void EnvoyPlayer::ChangeYieldPerGivenToken(Id yield, Id delta_q8) {
-    SetYieldPerGivenToken(yield, add(GetYieldPerGivenToken(yield), delta_q8));
-}
-
 // Linux XP2 RVA 0x2b21b70
 Id EnvoyPlayer::GetYieldPerTributary(Id yield) const {
     return std::uint32_t(yield) < yield_per_tributary.size() ? yield_per_tributary[yield] : 0;
@@ -118,11 +114,6 @@ void EnvoyPlayer::SetYieldPerTributary(Id yield, Id value_q8) {
     if (std::uint32_t(yield) < yield_per_tributary.size()) yield_per_tributary[yield] = value_q8;
 }
 
-// Linux XP2 RVA 0x2421fc0
-void EnvoyPlayer::ChangeYieldPerTributary(Id yield, Id delta_q8) {
-    SetYieldPerTributary(yield, add(GetYieldPerTributary(yield), delta_q8));
-}
-
 // Linux XP2 RVA 0x2b21ca0
 Id EnvoyPlayer::GetYieldModifierPerTributary(Id yield) const {
     return std::uint32_t(yield) < yield_modifier_per_tributary.size() ? yield_modifier_per_tributary[yield] : 0;
@@ -131,11 +122,6 @@ Id EnvoyPlayer::GetYieldModifierPerTributary(Id yield) const {
 // Linux XP2 RVA 0x2b21cf0
 void EnvoyPlayer::SetYieldModifierPerTributary(Id yield, Id value_q8) {
     if (std::uint32_t(yield) < yield_modifier_per_tributary.size()) yield_modifier_per_tributary[yield] = value_q8;
-}
-
-// Linux XP2 RVA 0x2422110
-void EnvoyPlayer::ChangeYieldModifierPerTributary(Id yield, Id delta_q8) {
-    SetYieldModifierPerTributary(yield, add(GetYieldModifierPerTributary(yield), delta_q8));
 }
 
 namespace {
@@ -350,7 +336,6 @@ void change_visibility(Diplomacy::RelationEffects& effects, Id recipient, Id pla
 
 } // namespace
 
-// Linux XP2 RVA 0x2b22ea0
 void EnvoyOrders::IncrementOpenBordersCount(Id recipient, Id other) {
     if (recipient == none || !slot(other)) return;
     auto& count = players.at(recipient).open_borders[other];
@@ -359,7 +344,6 @@ void EnvoyOrders::IncrementOpenBordersCount(Id recipient, Id other) {
         relations.player(other).SetHasOpenBordersFrom(recipient, true, relations, turn);
 }
 
-// Linux XP2 RVA 0x2b22fa0
 void EnvoyOrders::DecrementOpenBordersCount(Id recipient, Id other) {
     if (recipient == none || !slot(other)) return;
     auto& count = players.at(recipient).open_borders[other];
@@ -562,7 +546,6 @@ bool EnvoyOrders::IsSuzerainUniqueBonusDisabled(Id owner) const {
     return players.at(owner).unique_bonus_disabled > 0;
 }
 
-// Linux XP2 RVA 0x2b22df0
 void EnvoyOrders::ChangeSuzerainUniqueBonusDisabledCount(Id owner, Id delta) {
     if (delta == 0) return;
     auto& count = players.at(owner).unique_bonus_disabled;
@@ -751,3 +734,75 @@ namespace Simulation::Influence {
 EnvoyOrders::EnvoyOrders(GameCore::Game::DiplomaticRelations& game) : relations(game) {}
 
 } // namespace Simulation::Influence
+
+namespace GameCore::Player {
+namespace {
+
+Simulation::Influence::EnvoyOrders& Orders(Instance& player) {
+    return *player.game->GetSignals().envoys;
+}
+
+Simulation::Influence::EnvoyPlayer& Envoys(Instance& player) {
+    return Orders(player).players.at(player.GetID());
+}
+
+Simulation::DismissalCommands::Player& Levy(Instance& player) {
+    if (auto* upkeep = player.active_upkeep(); upkeep && upkeep->levies)
+        return upkeep->levies->players.at(player.GetID());
+    return Envoys(player).levy;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2422030
+void Influence::ChangeYieldPerGivenToken(YieldTypes yield, FixedPoint change) {
+    auto& row = Envoys(EditPlayer());
+    const auto rate = FixedPoint::FromRaw(row.GetYieldPerGivenToken(int(yield)));
+    row.SetYieldPerGivenToken(int(yield), (rate + change).GetRaw());
+}
+
+// Linux XP2 RVA 0x2421fc0
+void Influence::ChangeYieldPerTributary(YieldTypes yield, FixedPoint change) {
+    auto& row = Envoys(EditPlayer());
+    const auto rate = FixedPoint::FromRaw(row.GetYieldPerTributary(int(yield)));
+    row.SetYieldPerTributary(int(yield), (rate + change).GetRaw());
+}
+
+// Linux XP2 RVA 0x2422110
+void Influence::ChangeYieldModifierPerTributary(YieldTypes yield, FixedPoint change) {
+    auto& row = Envoys(EditPlayer());
+    const auto rate = FixedPoint::FromRaw(row.GetYieldModifierPerTributary(int(yield)));
+    row.SetYieldModifierPerTributary(int(yield), (rate + change).GetRaw());
+}
+
+// Linux XP2 RVA 0x2b24290
+void Influence::AddLevyDiscountPercent(int percent) {
+    Levy(EditPlayer()).discounts.push_back(percent);
+}
+
+// Linux XP2 RVA 0x2b242b0
+void Influence::RemoveLevyDiscountPercent(int percent) {
+    auto& discounts = Levy(EditPlayer()).discounts;
+    const auto it = std::ranges::find(discounts, percent);
+    if (it != discounts.end()) discounts.erase(it);
+}
+
+// Linux XP2 RVA 0x2b22ea0
+void Influence::IncrementOpenBordersCount(PlayerTypes other) {
+    auto& player = EditPlayer();
+    Orders(player).IncrementOpenBordersCount(player.GetID(), int(other));
+}
+
+// Linux XP2 RVA 0x2b22fa0
+void Influence::DecrementOpenBordersCount(PlayerTypes other) {
+    auto& player = EditPlayer();
+    Orders(player).DecrementOpenBordersCount(player.GetID(), int(other));
+}
+
+// Linux XP2 RVA 0x2b22df0
+void Influence::ChangeSuzerainUniqueBonusDisabledCount(int delta) {
+    auto& player = EditPlayer();
+    Orders(player).ChangeSuzerainUniqueBonusDisabledCount(player.GetID(), delta);
+}
+
+} // namespace GameCore::Player

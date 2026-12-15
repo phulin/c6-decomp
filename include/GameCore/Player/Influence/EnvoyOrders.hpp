@@ -59,13 +59,10 @@ struct EnvoyPlayer {
     void Uninitialize();
     [[nodiscard]] Id GetYieldPerGivenToken(Id yield) const;
     void SetYieldPerGivenToken(Id yield, Id value_q8);
-    void ChangeYieldPerGivenToken(Id yield, Id delta_q8);
     [[nodiscard]] Id GetYieldPerTributary(Id yield) const;
     void SetYieldPerTributary(Id yield, Id value_q8);
-    void ChangeYieldPerTributary(Id yield, Id delta_q8);
     [[nodiscard]] Id GetYieldModifierPerTributary(Id yield) const;
     void SetYieldModifierPerTributary(Id yield, Id value_q8);
-    void ChangeYieldModifierPerTributary(Id yield, Id delta_q8);
     [[nodiscard]] Id GetSuzerainChangedCount() const;
     void ChangeSendInfluenceTokenFavorByBonusType(Id bonus, Id amount);
     [[nodiscard]] Id GetSendInfluenceTokenFavorByBonusType(Id bonus) const;

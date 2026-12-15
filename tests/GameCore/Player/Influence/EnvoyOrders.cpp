@@ -92,10 +92,13 @@ void meeting() {
     o.ever_alive = {none, city, sender, rival, 2};
     o.free_first_meet = 1;
     from.influence.tokens_to_give = 2;
-    from.influence.SetTokensOnFirstToMeet(owner, 1);
+    Simulation::Test::ConstructionFixture f;
+    f.game.players[sender].game = &f.game;
+    f.game.players[sender].id = sender;
+    o.BindGame(f.game);
+    from.influence.SetTokensOnFirstToMeet(1);
     g.relations.SetHasMet(sender, city, 1);
     g.relations.SetHasMet(2, city, 1); // Dead former giver.
-    Simulation::Test::ConstructionFixture f;
     GameCore::Map::Player::Visibility::Manager sight{f.game};
     f.game.map = &f.map;
     f.game.allocation = {sender, city};
@@ -110,7 +113,7 @@ void meeting() {
     o.signals.log = [&](Id a, Id b, bool) {
         check(a == sender && b == city && sight.GetVisibility(sender).IsRevealed(f.neighbor(0)->index) &&
               !sight.GetVisibility(sender).IsVisible(f.p->index), "reveal without sight before awards");
-        from.influence.SetTokensOnFirstToMeet(owner, 0);
+        from.influence.SetTokensOnFirstToMeet(0);
         events += "token ";
     };
     o.signals.first_meet = [&](auto hash, Id a, Id b, Id amount) {
@@ -152,7 +155,11 @@ void route() {
     auto& p = o.players.at(city);
     auto& from = o.players.at(sender).influence;
     constexpr Simulation::WorkerCityID a{sender, 4}, b{city, 5};
-    from.SetTokensOnTradeRouteStarted(owner, 3);
+    Simulation::Test::ConstructionFixture f;
+    f.game.players[sender].game = &f.game;
+    f.game.players[sender].id = sender;
+    o.BindGame(f.game);
+    from.SetTokensOnTradeRouteStarted(3);
     o.OnTradeRouteStarted(sender, a, b);
     g.relations.SetHasMet(sender, city, 1);
     o.OnTradeRouteStarted(city, a, b);
@@ -162,7 +169,7 @@ void route() {
     o.OnTradeRouteStarted(sender, a, b);
     check(!p.received[sender], "invalid, unmet, blocked or non-origin listener");
     p.blocked_from.reset();
-    o.signals.log = [&](Id, Id, bool) { from.SetTokensOnTradeRouteStarted(owner, 1); };
+    o.signals.log = [&](Id, Id, bool) { from.SetTokensOnTradeRouteStarted(1); };
     o.OnTradeRouteStarted(sender, a, b);
     check(p.received[sender] == 1 && !from.tokens_to_give, "route rereads bonus after each free grant");
 }
@@ -305,12 +312,16 @@ void yields() {
     auto& o = g.orders;
     auto& p = o.players.at(sender);
     p.Initialize(sender, 3);
+    Simulation::Test::ConstructionFixture f;
+    f.game.players[sender].game = &f.game;
+    f.game.players[sender].id = sender;
+    o.BindGame(f.game);
     p.SetYieldPerGivenToken(0, 130);
-    p.ChangeYieldPerGivenToken(0, -1);
+    p.influence.ChangeYieldPerGivenToken(GameCore::YieldTypes(0), GameCore::FixedPoint::FromRaw(-1));
     p.SetYieldPerTributary(1, 257);
-    p.ChangeYieldPerTributary(1, 256);
+    p.influence.ChangeYieldPerTributary(GameCore::YieldTypes(1), GameCore::FixedPoint::FromRaw(256));
     p.SetYieldModifierPerTributary(2, 1);
-    p.ChangeYieldModifierPerTributary(2, 300);
+    p.influence.ChangeYieldModifierPerTributary(GameCore::YieldTypes(2), GameCore::FixedPoint::FromRaw(300));
     check(p.GetYieldPerGivenToken(0) == 129 && p.GetYieldPerTributary(1) == 513 &&
           p.GetYieldModifierPerTributary(2) == 301 && !o.GetYieldFromTributaries(sender, 1) &&
           !o.GetYieldModifierFromTributaries(sender, 2) && !o.GetYieldFromGivenTokens(sender, 0),
@@ -324,11 +335,11 @@ void yields() {
     check(o.GetYieldFromGivenTokens(sender, 0) == 774 && o.GetYieldFromTributaries(sender, 1) == 1026 &&
           o.GetYieldModifierFromTributaries(sender, 2) == 602, "effective tokens and live tributaries");
     p.SetYieldPerGivenToken(3, 5);
-    p.ChangeYieldPerTributary(none, 5);
+    p.influence.ChangeYieldPerTributary(GameCore::YieldTypes(none), GameCore::FixedPoint::FromRaw(5));
     p.SetYieldModifierPerTributary(none, 5);
     check(!p.GetYieldPerGivenToken(3) && !p.GetYieldPerTributary(none) &&
           !p.GetYieldModifierPerTributary(none), "out-of-range yield queries");
-    p.ChangeYieldPerTributary(1, std::numeric_limits<Id>::max());
+    p.influence.ChangeYieldPerTributary(GameCore::YieldTypes(1), GameCore::FixedPoint::FromRaw(std::numeric_limits<Id>::max()));
     p.SetYieldModifierPerTributary(2, -1);
     target.modifier[sender] = 0;
     target.received[sender] = -2;

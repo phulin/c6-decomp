@@ -617,7 +617,7 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
         throw std::invalid_argument("unbound influence owner");
     auto component = [&](PlayerPart part) {
         if (part == PlayerPart::congress && records.congress_stream)
-            records.congress_stream->WriteCongress(out, records.bonuses);
+            records.congress_stream->WriteCongress(out);
         else if (part == PlayerPart::influence && records.influence_stream)
             records.influence_stream->WriteInfluence(out);
         else if (part == PlayerPart::quests && records.quests_stream)
@@ -708,7 +708,7 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
     auto* policies = research_bindings(player, records);
     auto component = [&](PlayerPart part) {
         if (part == PlayerPart::congress && records.congress_stream)
-            records.congress_stream->ReadCongress(in, records.bonuses);
+            records.congress_stream->ReadCongress(in);
         else if (part == PlayerPart::influence && records.influence_stream)
             records.influence_stream->ReadInfluence(in, player.id);
         else if (part == PlayerPart::quests && records.quests_stream)

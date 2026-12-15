@@ -306,26 +306,27 @@ void costs() {
     f.lifetime.Kill(other, true, -1);
     check(!dc::CanBeLevied(f.grants, *other, 1) && f.state.GetLevyMilitaryCost(0, 1) == 40,
           "exclude dying units");
-    buyer.AddLevyDiscountPercent(10);
-    buyer.AddLevyDiscountPercent(25);
-    buyer.AddLevyDiscountPercent(10);
-    buyer.RemoveLevyDiscountPercent(30);
-    buyer.RemoveLevyDiscountPercent(10);
-    check(buyer.discounts == std::vector<Id>{25, 10} &&
-          buyer.GetLevyDiscountPercent(25 * 256) == 4312 && f.state.GetLevyMilitaryCost(0, 1) == 26,
-          "remove first, truncate each Q8 discount before multiplying");
-    auto& treasury = f.grants.State(0).treasury;
-    treasury.SetGoldBalance(26 * 256);
-    check(!f.state.CanLevyMilitary(0, 1), "equal balance rejected");
     GameCore::Player::Influence influence;
     GameCore::Player::Resources resources{Economic{100}, {}};
     auto& grants = f.grants.State(0);
+    auto& treasury = grants.treasury;
     PlayerUpkeep upkeep{f.techs, grants.techs, treasury, f.culture, grants.culture, influence, resources};
     upkeep.levies = &f.state;
     auto& owner = f.game.players[0];
     f.game.turn_state(0).valid = true;
     owner.id = 0;
     owner.upkeep = &upkeep;
+    auto& discounts = *owner.EditInfluence();
+    discounts.AddLevyDiscountPercent(10);
+    discounts.AddLevyDiscountPercent(25);
+    discounts.AddLevyDiscountPercent(10);
+    discounts.RemoveLevyDiscountPercent(30);
+    discounts.RemoveLevyDiscountPercent(10);
+    check(buyer.discounts == std::vector<Id>{25, 10} &&
+          buyer.GetLevyDiscountPercent(25 * 256) == 4312 && f.state.GetLevyMilitaryCost(0, 1) == 26,
+          "remove first, truncate each Q8 discount before multiplying");
+    treasury.SetGoldBalance(26 * 256);
+    check(!f.state.CanLevyMilitary(0, 1), "equal balance rejected");
     check(!GameCore::AI::ValueManager::LevyValue(owner, GameCore::PlayerTypes{1}, {}, 0, 3).raw,
           "equal treasury stops levy valuation before the capital lookup");
     owner.upkeep = nullptr;
