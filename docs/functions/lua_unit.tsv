@@ -122,6 +122,6 @@ rva	implementation	test	status	limits
 0x2ce60d0	GameCore::Lua::IUnitReligion::lIsRelicUponDeath	tests/GameCore/Lua/Unit.cpp exercise	implemented	Scoped live unit religion. Uses BasicLuaMethod integer, enum and Lua truth conversions.
 0x2ce60e0	GameCore::Lua::IUnitReligion::lSetRelicUponDeath	tests/GameCore/Lua/Unit.cpp exercise	implemented	Scoped live unit religion. Uses BasicLuaMethod integer, enum and Lua truth conversions.
 0x2ce6670	GameCore::Lua::IUnitRockBand::lGetLevel	tests/GameCore/Lua/Unit.cpp exercise	implemented	Scoped live RockBand. Album sales uses the owner from its attached experience, or -1 when detached.
-0x2ce6680	GameCore::Lua::IUnitRockBand::lGetAlbumSales	tests/GameCore/Lua/Unit.cpp exercise	implemented	Scoped live RockBand. Album sales uses the owner from its attached experience, or -1 when detached.
+0x2ce6680	GameCore::Lua::IUnitRockBand::lGetAlbumSales	tests/GameCore/Lua/Unit.cpp exercise	implemented	The band retains the parent component ID. Detached owner is -1.
 0x2ce6690	GameCore::Lua::IUnitRockBand::lIsMaxLevel	tests/GameCore/Lua/Unit.cpp exercise	implemented	Scoped live RockBand. Album sales uses the owner from its attached experience, or -1 when detached.
 0x2ce66a0	GameCore::Lua::IUnitRockBand::lIsMaxPromotions	tests/GameCore/Lua/Unit.cpp exercise	implemented	Scoped live RockBand. Album sales uses the owner from its attached experience, or -1 when detached.

@@ -19,74 +19,86 @@ Int negate(Int value) {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23599b0
-bool AdjustUnitMovement::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitMovement::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2359a30
-bool AdjustUnitMovement::Apply(Simulation::Movement::Unit& unit) const {
-    unit.modifiers.ChangeExtraMoves(amount);
+bool AdjustUnitMovement::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    unit->EditMovementModifiers().ChangeExtraMoves(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2359a50
-bool AdjustUnitMovement::Remove(Simulation::Movement::Unit& unit) const {
-    unit.modifiers.ChangeExtraMoves(Simulation::negate(amount));
+bool AdjustUnitMovement::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    unit->EditMovementModifiers().ChangeExtraMoves(static_cast<int>(0u - m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2355c00
-bool AdjustUnitClearTerrainStartMovement::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitClearTerrainStartMovement::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2355c80
-bool AdjustUnitClearTerrainStartMovement::Apply(Simulation::Movement::Unit& unit) const {
-    unit.modifiers.ChangeClearTerrainStartMovement(amount);
+bool AdjustUnitClearTerrainStartMovement::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    unit->EditMovementModifiers().ChangeClearTerrainStartMovement(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2355ca0
-bool AdjustUnitClearTerrainStartMovement::Remove(Simulation::Movement::Unit& unit) const {
-    unit.modifiers.ChangeClearTerrainStartMovement(Simulation::negate(amount));
+bool AdjustUnitClearTerrainStartMovement::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    unit->EditMovementModifiers().ChangeClearTerrainStartMovement(static_cast<int>(0u - m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2357af0
-bool AdjustUnitFriendlyTerritoryStartMovement::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitFriendlyTerritoryStartMovement::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2357b70
-bool AdjustUnitFriendlyTerritoryStartMovement::Apply(Simulation::Movement::Unit& unit) const {
-    unit.modifiers.ChangeFriendlyTerritoryStartMovement(amount);
+bool AdjustUnitFriendlyTerritoryStartMovement::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    unit->EditMovementModifiers().ChangeFriendlyTerritoryStartMovement(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x2357b90
-bool AdjustUnitFriendlyTerritoryStartMovement::Remove(Simulation::Movement::Unit& unit) const {
-    unit.modifiers.ChangeFriendlyTerritoryStartMovement(Simulation::negate(amount));
+bool AdjustUnitFriendlyTerritoryStartMovement::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    unit->EditMovementModifiers().ChangeFriendlyTerritoryStartMovement(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d7d90
-bool AdjustUnitEnemyTerritoryStartMovement::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitEnemyTerritoryStartMovement::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d7e10
-bool AdjustUnitEnemyTerritoryStartMovement::Apply(Simulation::Movement::Unit& unit) const {
-    unit.modifiers.ChangeEnemyTerritoryStartMovement(amount);
+bool AdjustUnitEnemyTerritoryStartMovement::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    unit->EditMovementModifiers().ChangeEnemyTerritoryStartMovement(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7e30
-bool AdjustUnitEnemyTerritoryStartMovement::Remove(Simulation::Movement::Unit& unit) const {
-    unit.modifiers.ChangeEnemyTerritoryStartMovement(Simulation::negate(amount));
+bool AdjustUnitEnemyTerritoryStartMovement::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    unit->EditMovementModifiers().ChangeEnemyTerritoryStartMovement(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
@@ -763,21 +775,6 @@ const char* AdjustUnitClearTerrainStartMovement::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x2355bf0
 void AdjustUnitClearTerrainStartMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24b3180
-void AdjustUnitClearTerrainStartMovement::Construct() {
-    /* XP2 assembly
-    0x24b3180: push   rbx
-    0x24b3181: mov    rbx,rdi
-    0x24b3184: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b3189: mov    rax,QWORD PTR [rip+0x166ba20]        # 3b1ebb0 <vtable for GameEffects::Effects::AdjustUnitClearTerrainStartMovement+0xdca78>
-    0x24b3190: add    rax,0x10
-    0x24b3194: mov    QWORD PTR [rbx],rax
-    0x24b3197: pop    rbx
-    0x24b3198: ret
-    */
-    ::xp2::unimplemented(0x24b3180);
-}
-
 // Linux XP2 RVA 0x2355e40
 const char* AdjustUnitCombatStrength::GetTypeName() { return "EFFECT_ADJUST_UNIT_COMBAT_STRENGTH"; }
 
@@ -846,21 +843,6 @@ const char* AdjustUnitEnemyTerritoryStartMovement::GetTypeName() { return "EFFEC
 
 // Linux XP2 RVA 0x23d7d80
 void AdjustUnitEnemyTerritoryStartMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2612880
-void AdjustUnitEnemyTerritoryStartMovement::Construct() {
-    /* XP2 assembly
-    0x2612880: push   rbx
-    0x2612881: mov    rbx,rdi
-    0x2612884: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x2612889: mov    rax,QWORD PTR [rip+0x1506438]        # 3b18cc8 <vtable for GameEffects::Effects::AdjustUnitEnemyTerritoryStartMovement+0xbb7e0>
-    0x2612890: add    rax,0x10
-    0x2612894: mov    QWORD PTR [rbx],rax
-    0x2612897: pop    rbx
-    0x2612898: ret
-    */
-    ::xp2::unimplemented(0x2612880);
-}
 
 // Linux XP2 RVA 0x2357040
 const char* AdjustUnitEnterForeignLands::GetTypeName() { return "EFFECT_ADJUST_UNIT_ENTER_FOREIGN_LANDS"; }
@@ -936,21 +918,6 @@ const char* AdjustUnitFriendlyTerritoryStartMovement::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x2357ae0
 void AdjustUnitFriendlyTerritoryStartMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24ba7f0
-void AdjustUnitFriendlyTerritoryStartMovement::Construct() {
-    /* XP2 assembly
-    0x24ba7f0: push   rbx
-    0x24ba7f1: mov    rbx,rdi
-    0x24ba7f4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24ba7f9: mov    rax,QWORD PTR [rip+0x1666ce0]        # 3b214e0 <vtable for GameEffects::Effects::AdjustUnitFriendlyTerritoryStartMovement+0xde5e8>
-    0x24ba800: add    rax,0x10
-    0x24ba804: mov    QWORD PTR [rbx],rax
-    0x24ba807: pop    rbx
-    0x24ba808: ret
-    */
-    ::xp2::unimplemented(0x24ba7f0);
-}
 
 // Linux XP2 RVA 0x2358770
 const char* AdjustUnitHolyCitiesCombatModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_HOLY_CITIES_COMBAT_MODIFIER"; }
@@ -1053,21 +1020,6 @@ const char* AdjustUnitMovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_MOVEM
 
 // Linux XP2 RVA 0x23599a0
 void AdjustUnitMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24c23a0
-void AdjustUnitMovement::Construct() {
-    /* XP2 assembly
-    0x24c23a0: push   rbx
-    0x24c23a1: mov    rbx,rdi
-    0x24c23a4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c23a9: mov    rax,QWORD PTR [rip+0x16474a0]        # 3b09850 <vtable for GameEffects::Effects::AdjustUnitMovement+0xc5af8>
-    0x24c23b0: add    rax,0x10
-    0x24c23b4: mov    QWORD PTR [rbx],rax
-    0x24c23b7: pop    rbx
-    0x24c23b8: ret
-    */
-    ::xp2::unimplemented(0x24c23a0);
-}
 
 // Linux XP2 RVA 0x2359b50
 const char* AdjustUnitNeighborCombatModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_NEIGHBOR_COMBAT_MODIFIER"; }

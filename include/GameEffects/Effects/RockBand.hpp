@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
@@ -65,46 +66,49 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24382a0
-struct AdjustRockBandLevelNationalPark {
-    Simulation::RockBandEffects::Id amount = 0;
-    bool Initialize(const Simulation::RockBandEffects::Arguments&);
-    bool Apply(GameCore::Unit::RockBand&) const;
-    bool Remove(GameCore::Unit::RockBand&) const;
+// Linux XP2 RVA 0x24382a0 0x260b7a0
+struct AdjustRockBandLevelNationalPark : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x260b7a0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x24382c0
-struct AdjustRockBandLevelNaturalWonder {
-    Simulation::RockBandEffects::Id amount = 0;
-    bool Initialize(const Simulation::RockBandEffects::Arguments&);
-    bool Apply(GameCore::Unit::RockBand&) const;
-    bool Remove(GameCore::Unit::RockBand&) const;
+// Linux XP2 RVA 0x24382c0 0x260bd00
+struct AdjustRockBandLevelNaturalWonder : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x260bd00
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x24382e0
-struct AdjustRockBandTourismBombValueTargetPeace {
-    Simulation::RockBandEffects::Id amount = 0;
-    bool Initialize(const Simulation::RockBandEffects::Arguments&);
-    bool Apply(GameCore::Unit::RockBand&) const;
-    bool Remove(GameCore::Unit::RockBand&) const;
+// Linux XP2 RVA 0x24382e0 0x260c260
+struct AdjustRockBandTourismBombValueTargetPeace : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x260c260
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2438380
@@ -135,32 +139,34 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24383c0
-struct AdjustTourismBombNationalPark {
-    Simulation::RockBandEffects::Id amount = 0;
-    bool Initialize(const Simulation::RockBandEffects::Arguments&);
-    bool Apply(GameCore::Unit::RockBand&) const;
-    bool Remove(GameCore::Unit::RockBand&) const;
+// Linux XP2 RVA 0x24383c0 0x260e800
+struct AdjustTourismBombNationalPark : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x260e800
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x24383e0
-struct AdjustTourismBombNaturalWonder {
-    Simulation::RockBandEffects::Id amount = 0;
-    bool Initialize(const Simulation::RockBandEffects::Arguments&);
-    bool Apply(GameCore::Unit::RockBand&) const;
-    bool Remove(GameCore::Unit::RockBand&) const;
+// Linux XP2 RVA 0x24383e0 0x260ed60
+struct AdjustTourismBombNaturalWonder : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x260ed60
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2438400
@@ -191,18 +197,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24386a0
-struct AdjustUnitPostTourismBombLoyalty {
-    Simulation::RockBandEffects::Id amount = 0;
-    bool Initialize(const Simulation::RockBandEffects::Arguments&);
-    bool Apply(GameCore::Unit::RockBand&) const;
-    bool Remove(GameCore::Unit::RockBand&) const;
+// Linux XP2 RVA 0x24386a0 0x26153a0
+struct AdjustUnitPostTourismBombLoyalty : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26153a0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2438700

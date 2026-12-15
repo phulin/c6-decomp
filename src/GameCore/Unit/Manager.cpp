@@ -250,6 +250,8 @@ void ConstructUnit(GameCore::Unit::Instance& unit, Simulation::Movement::Unit& m
     const Hash id = unit.id;
     ConstructUnitCommon(unit, moving);
     bind_slot(unit, moving, owner, id);
+    unit.roster = grants;
+    if (grants) unit.unit_services = grants->unit_services;
     unit.controller = 0;
     unit.military_formation = 0;
     moving.attacks_remaining = 0;
@@ -263,6 +265,7 @@ void ConstructUnit(GameCore::Unit::Instance& unit, Simulation::Movement::Unit& m
     unit.InitializeGreatPerson();
     unit.trade.Initialize({owner, id});
     unit.religion.Initialize(unit, moving, {});
+    unit.EditRockBand().Initialize(&unit);
     if (grants && grants->construct_component)
         grants->construct_component(UnitComponent::rock_band, unit);
     GameCore::Unit::Hero{}.Initialize(unit);

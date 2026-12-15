@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/Attachment.hpp"
 
 #include "GameCore/Unit/Progression.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
@@ -38,18 +39,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2432bb0
-struct AdjustUnitAttackExperienceModifier {
-    Simulation::UnitProgression::Id amount = 0;
-    bool Initialize(Simulation::UnitProgression::Id amount_q8 = 0);
-    bool Apply(GameCore::Unit::Experience&) const;
-    bool Remove(GameCore::Unit::Experience&) const;
+// Linux XP2 RVA 0x2432bb0 0x24b0be0
+struct AdjustUnitAttackExperienceModifier : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b0be0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2432c10 0x2432c40
@@ -87,18 +89,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2432f50
-struct AdjustUnitExperienceModifier {
-    Simulation::UnitProgression::Id amount = 0;
-    bool Initialize(Simulation::UnitProgression::Id amount_q8 = 0);
-    bool Apply(GameCore::Unit::Experience&) const;
-    bool Remove(GameCore::Unit::Experience&) const;
+// Linux XP2 RVA 0x2432f50 0x24b87b0
+struct AdjustUnitExperienceModifier : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b87b0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x24332f0

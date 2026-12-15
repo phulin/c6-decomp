@@ -20,9 +20,9 @@ rva	implementation	test	status	limits
 0x2344680	GameEffects::Effects::AddReligiousUnit::Apply	tests/GameEffects/Effects/Religion.cpp worship	implemented	Resolved belief religion type
 0x23446d0	GameEffects::Effects::AddReligiousUnit::Remove	tests/GameEffects/Effects/Religion.cpp worship	implemented	-
 0x23446e0	GameEffects::Effects::AddReligiousUnit::SupportsRemove	tests/GameEffects/Effects/Religion.cpp worship	implemented	-
-0x23455d0	GameEffects::Effects::AdjustBuildingSpreadCharges::Initialize	tests/GameEffects/Effects/Religion.cpp charges	implemented	Resolved argument values
-0x2345650	GameEffects::Effects::AdjustBuildingSpreadCharges::Apply	tests/GameEffects/Effects/Religion.cpp charges	implemented	-
-0x2345670	GameEffects::Effects::AdjustBuildingSpreadCharges::Remove	tests/GameEffects/Effects/Religion.cpp charges	implemented	-
+0x23455d0	GameEffects::Effects::AdjustBuildingSpreadCharges::Initialize	tests/GameEffects/Effects/Religion.cpp charges	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
+0x2345650	GameEffects::Effects::AdjustBuildingSpreadCharges::Apply	tests/GameEffects/Effects/Religion.cpp charges	implemented	Requires live unit report services. Signed charge update precedes report for nonzero change.
+0x2345670	GameEffects::Effects::AdjustBuildingSpreadCharges::Remove	tests/GameEffects/Effects/Religion.cpp charges	implemented	Requires live unit report services. Signed charge update precedes report for nonzero change.
 0x23479a0	GameEffects::Effects::AdjustCityReligionExtraPromotions::Initialize	tests/GameCore/City/Training.cpp CheckReligion	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x2347a20	GameEffects::Effects::AdjustCityReligionExtraPromotions::Apply	tests/GameCore/City/Training.cpp CheckReligion	implemented	-
 0x2347a40	GameEffects::Effects::AdjustCityReligionExtraPromotions::Remove	tests/GameCore/City/Training.cpp CheckReligion	implemented	-
@@ -110,10 +110,10 @@ rva	implementation	test	status	limits
 0x23a8630	GameEffects::Effects::AdjustReligionAwardsEnvoyReligiousPressure::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp real_changes	implemented	Resolved Amount Q8
 0x23a86b0	GameEffects::Effects::AdjustReligionAwardsEnvoyReligiousPressure::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp real_changes	implemented	Supply religion type from subject tuple
 0x23a8710	GameEffects::Effects::AdjustReligionAwardsEnvoyReligiousPressure::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp real_changes	implemented	-
-0x23a9450	GameEffects::Effects::AdjustUnitFaithOnDistrictPlunder::Initialize	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Resolved Amount Q8
+0x23a9450	GameEffects::Effects::AdjustUnitFaithOnDistrictPlunder::Initialize	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
 0x23a94d0	GameEffects::Effects::AdjustUnitFaithOnDistrictPlunder::Apply	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
 0x23a94f0	GameEffects::Effects::AdjustUnitFaithOnDistrictPlunder::Remove	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
-0x23a9530	GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder::Initialize	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Resolved Amount Q8
+0x23a9530	GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder::Initialize	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
 0x23a95b0	GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder::Apply	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
 0x23a95d0	GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder::Remove	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
 0x23ae5f0	GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::Initialize	tests/GameEffects/Effects/Religion.cpp emergency_pressure	implemented	Modifier owner and resolved Amount and Range Q8

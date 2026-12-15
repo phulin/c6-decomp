@@ -1,3 +1,6 @@
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Game/NationalParks/Candidates.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Unit/RockBand.hpp"
@@ -125,7 +128,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
 
     GameCore::City::Instance& city(Id player) { return cities.players.at(player).cities.at(city_id); }
     GameCore::Unit::Instance& unit() { return grants.players.at(0).units.at(actor_id); }
-    GameCore::Unit::RockBand& band() { return tourism.bands[{0, actor_id}]; }
+    GameCore::Unit::RockBand& band() { return unit().EditRockBand(); }
     GameCore::Unit::Operations::Manager manager() {
         return {grants.players.at(0).movement.units.at(actor_id), unit().operations, &cache, context, *this};
     }
@@ -617,7 +620,7 @@ void venues() {
 
 void band_modifiers() {
     GameCore::Unit::RockBand band;
-    check(!band.experience && band.GetLevel() == 1 && !band.IsMaxLevel() && !band.IsMaxPromotions()
+    check(!band.parent.IsValid() && band.GetLevel() == 1 && !band.IsMaxLevel() && !band.IsMaxPromotions()
           && !band.sales && band.concerts.empty() && !band.GetModifiedRockbandLevelDistrict(1)
           && !band.GetModifiedTourismBombValueImprovement(1), "new band with no parent or venue bonuses");
     band.ChangeModifiedRockbandLevelDistrict(1, 4);
@@ -664,21 +667,21 @@ void activation_plots() {
     auto& unit = f.unit();
     auto& rules = f.tourism;
     auto& sight = f.sight.EditVisibility(0);
-    check(&rules.GetRockBand(unit) == &f.band() && &rules.EditRockBand(unit) == &f.band(),
+    check(&unit.GetRockBand() == &f.band() && &unit.EditRockBand() == &f.band(),
           "read and write the same band");
-    const GameCore::Unit::Instance recycled{0, 0, actor_id + 0x10000};
-    const GameCore::Unit::Instance other{1, 0, actor_id};
-    rules.bands[{0, recycled.id}].ChangeLevel(2);
-    rules.bands[{1, other.id}].ChangeLevel(3);
-    check(rules.GetRockBand(recycled).GetLevel() == 3 && rules.EditRockBand(other).GetLevel() == 4
-          && rules.GetRockBand(unit).GetLevel() == 1, "full unit ID and owner select the band");
+    GameCore::Unit::Instance recycled{0, 0, actor_id + 0x10000};
+    GameCore::Unit::Instance other{1, 0, actor_id};
+    recycled.EditRockBand().ChangeLevel(2);
+    other.EditRockBand().ChangeLevel(3);
+    check(recycled.GetRockBand().GetLevel() == 3 && other.EditRockBand().GetLevel() == 4
+          && unit.GetRockBand().GetLevel() == 1, "full unit ID and owner select the band");
     for (Id i : {22, 33, 34, 43, 44, 45, 54}) {
         f.tile(i, 1).improvement = 3;
         if (i != 34) sight.SetGroupRevealed(Visibility::combined, i, true);
     }
     f.sight.EditVisibility(1).SetGroupRevealed(Visibility::combined, 34, true);
     f.processor.local_player = 1;
-    rules.EditRockBand(unit).AddConcertPlot(33);
+    unit.EditRockBand().AddConcertPlot(33);
     f.yields.plots[45].pillaged = true;
     std::vector<ActivationPlot> found;
     rules.VisitActivationPlot(unit, sight, nullptr, found);
@@ -740,15 +743,16 @@ void band_initialization() {
     band.ChangeMaxPromotions(true);
     band.ChangeMaxLevel(true);
     check(band.GetLevel() == 3 && band.IsMaxLevel() && band.IsMaxPromotions(), "independent max flags");
-    band.Initialize(xp);
-    check(band.experience == &xp && band.GetLevel() == 1 && !band.IsMaxLevel() &&
-          !band.IsMaxPromotions(), "bind experience before band reset");
+    f.grants.experience = [&](auto&) -> auto& { return xp; };
+    band.Initialize(&f.unit());
+    check(band.parent == UnitLifetime::GetComponentID(f.unit()) && band.GetLevel() == 1 && !band.IsMaxLevel() &&
+          !band.IsMaxPromotions(), "bind parent before band reset");
     band.levels = band.tourism = {{{1,3}}, {{2,4}}, 5, 6};
     band.sales = band.peace = band.loyalty = band.range = band.range_percent = band.convert = 1;
     band.yields = {{2, 3}};
     band.AddConcertPlot(22);
     band.Reset();
-    check(band.experience == &xp && !band.sales && !band.peace && !band.loyalty && !band.range &&
+    check(band.parent == UnitLifetime::GetComponentID(f.unit()) && !band.sales && !band.peace && !band.loyalty && !band.range &&
           !band.range_percent && !band.convert && band.yields.empty() && band.concerts.empty() &&
           band.levels.districts.empty() && band.levels.improvements.empty() && !band.levels.natural_wonder &&
           !band.levels.national_park && band.tourism.districts.empty() && band.tourism.improvements.empty() &&
@@ -779,7 +783,7 @@ void additional_effects() {
     PlayerPromotions player{f.gameplay, 5, types, definitions, {}, {{0, 0}, {1, 0}}};
     bool ready = false, notify = false;
     GameCore::Unit::Experience experience{unit, unit.health, player, ready, notify};
-    band.experience = &experience;
+    f.grants.experience = [&](auto&) -> auto& { return experience; };
     rules.LevelUpRockBand(unit);
     check(ready && notify && experience.points == 15 && player.proposed.size() == 1
           && f.gameplay.calls == 2, "promotion uses experience and gameplay draws");
@@ -909,7 +913,7 @@ void modified_performance() {
     auto manager = f.manager();
     auto& unit = f.unit();
     auto& rules = f.tourism;
-    auto& band = rules.EditRockBand(unit);
+    auto& band = unit.EditRockBand();
     auto& owner = f.grants.State(0);
     f.venue();
     band.Reset();
@@ -928,12 +932,13 @@ void modified_performance() {
           && preview.death_percent == 37 && !f.gameplay.calls, "removal restores preview before draw");
     Simulation::Test::GrantAmountFixture live{f};
     auto sales = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales>(live, "5");
-    GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace peace;
+    auto target = live.objects.MakeObject(&unit);
+    auto peace = Test::CreateAmount<GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace>(live, "25");
     GameEffects::Effects::AdjustTourismBombRange range;
     GameEffects::Effects::AdjustYieldPerTourismBomb gold;
     check(venue.Apply(band) && level.Apply(band)
           && sales->Apply(live.recipient, 0)
-          && peace.Initialize({.amount_q8 = 25 * 256}) && peace.Apply(band)
+          && peace->Apply(target, 1)
           && range.Initialize({.modifier_q8 = -50 * 256, .range_q8 = 2 * 256}) && range.Apply(band)
           && gold.Initialize({.amount_q8 = -25 * 256, .yield = 2}) && gold.Apply(band),
           "attach player and unit bonuses");
@@ -945,7 +950,8 @@ void modified_performance() {
           && band.sales == 10 && band.GetAlbumSales(0, f.grants) == 15
           && owner.culture.GetTourismOn(1) == 180 * 256 && owner.culture.GetTourismOn(2) == 90 * 256
           && owner.treasury.GetGoldBalance() == 135 * 256, "live concert applies bonuses before earned sales");
-    check(sales->Remove(live.recipient, 0) && band.GetAlbumSales(0, f.grants) == 10
+    check(peace->Remove(target, 1) && !band.GetModifiedTourismBombValueTargetPeace()
+          && sales->Remove(live.recipient, 0) && band.GetAlbumSales(0, f.grants) == 10
           && owner.culture.GetTourismOn(1) == 180 * 256 && !manager.unit.CanMove(),
           "removing player modifier leaves earned sales and awarded tourism intact");
 }

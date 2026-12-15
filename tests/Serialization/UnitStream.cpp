@@ -298,6 +298,7 @@ void live_stream() {
     a.disabled_operations->SetOperationDisabled(0, true);
     GameCore::AI::Planning::Instance planner;
     b.SetAiPlanner(&planner);
+    b.EditRockBand().ChangeModifiedRockbandLevelNationalPark(8);
     bool reset = false, registered = false;
     target.grants.component = [&](auto step, auto& u) {
         check(step == init::UnitComponent::reset && u.type == -1, "reset before ID and type");
@@ -317,6 +318,10 @@ void live_stream() {
     put(data, 0x12345678);
     target.codec.Read(data, b, n);
     check(next(data) == 0x12345678 && reset && registered && target.reads == order, "load order and alignment");
+    check(!b.GetRockBand().GetModifiedRockbandLevelNationaPark() &&
+          b.GetRockBand().parent == UnitLifetime::GetComponentID(b) &&
+          &b.EditMovementModifiers() == &n.modifiers && &b.EditExperience() == &target.xp(b),
+          "load resets the embedded band and preserves live unit editors");
     check(b.type == warrior && n.type == warrior && n.owner == 1 && n.original_owner == 0 &&
           b.levied && n.movement_owner == &player && player.movement.GetFormation(b.id) == &group &&
           b.GetLocation() == PlotCoord{4, 8} && b.controller == a.controller && b.goal == a.goal &&

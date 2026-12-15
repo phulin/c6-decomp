@@ -8,6 +8,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/Culture/TourismSort.hpp"
 #include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Player/Operations/ClanActions.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/City/BuildQueue/Wonders.hpp"

@@ -1,6 +1,7 @@
 #include "GameCore/City/Culture.hpp"
 
 #include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 

@@ -239,7 +239,7 @@ int32_t IUnit::lGetExtraMoves(lua_State* L) {
 int32_t IUnit::lChangeExtraMoves(lua_State* L) {
     auto* unit = GetInstance(L, 1);
     const int delta = int(lua_tointeger(L, 2));
-    unit->EditMovementModifiers(unitGrants(L)).ChangeExtraMoves(delta);
+    unit->EditMovementModifiers().ChangeExtraMoves(delta);
     return 1; // No push. XP2 returns the current top of the stack.
 }
 

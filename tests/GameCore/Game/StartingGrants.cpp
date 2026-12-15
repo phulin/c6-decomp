@@ -426,10 +426,10 @@ void test_unit_editors() {
            b.GetTrade().plot == 12, "component editors share the borrowed records");
     b.EditCombatModifiers().combat_modifier = -7;
     b.EditHealthModifiers().friendly = 5;
-    b.EditMovementModifiers(g).extra_moves = 3;
+    b.EditMovementModifiers().extra_moves = 3;
     expect(b.GetCombatModifiers().combat_modifier == -7 && b.health.GetHealthModifiers().friendly == 5 &&
            moving.GetMovementModifiers().extra_moves == 3 && a.id == b.id &&
-           !a.EditMovementModifiers(g).extra_moves, "movement and health modifiers remain owner specific");
+           !a.EditMovementModifiers().extra_moves, "movement and health modifiers remain owner specific");
     const auto before = b.GetGreatPerson();
     auto person = b.EditGreatPerson();
     person.individual = 13;

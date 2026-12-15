@@ -6,6 +6,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/City/Training.hpp"

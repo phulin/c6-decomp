@@ -6,6 +6,7 @@
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"
 #include "UnitOwnerFixture.hpp"
+#include "UnitAmountEffectFixture.hpp"
 
 #include <iostream>
 #include <limits>
@@ -84,12 +85,19 @@ void charges() {
     check(spread.Apply(unit, f) && spread.Remove(actor, f, f.lifetime) && f.trace.empty(),
           "zero charges skip both updates");
     auto& second = *f.grants.InitUnit(0, warrior, center);
-    GameEffects::Effects::AdjustBuildingSpreadCharges building;
-    check(building.Initialize(257) && building.Apply(second.religion, f) &&
-          second.religion.GetSpreadCharges() == 1 && building.Remove(second.religion, f) &&
+    Test::UnitAmountFixture live{f.cities, second};
+    auto building = Test::CreateAmount<GameEffects::Effects::AdjustBuildingSpreadCharges>(live, "1.00390625");
+    check(!building->Apply(live.subject, 1) && !second.GetReligion().GetSpreadCharges(), "missing report service");
+    live.effects.units()->unit_reports = &f;
+    f.events.clear();
+    auto zero = Test::CreateAmount<GameEffects::Effects::AdjustBuildingSpreadCharges>(live, nullptr);
+    check(zero->Apply(live.subject, 2) && f.events.empty() && building->Apply(live.subject, 1) &&
+          second.religion.GetSpreadCharges() == 1 && building->Remove(live.subject, 1) &&
           second.religion.GetSpreadCharges() == 0 && !second.health.delayed_death,
           "building changes uncharged unit and leaves it alive");
-    check(building.Apply(second.religion, f) && spread.Remove(second, f, f.lifetime) &&
+    check(f.events == std::vector<ops::Event>{{ops::EventType(0xb2176dc4), 0, 1, 0},
+                                              {ops::EventType(0xb2176dc4), 0, 0, 1}}, "spread reports new and old charges");
+    check(building->Apply(live.subject, 1) && spread.Remove(second, f, f.lifetime) &&
           second.religion.GetSpreadCharges() == -2 && !second.health.delayed_death,
           "negative result bypasses exact zero kill");
     f.unchanged_rng();
@@ -634,8 +642,6 @@ int main() {
 
 // XP2 test 0x246baf0 AddReligiousUnit::AddReligiousUnit
 
-// XP2 test 0x246f180 AdjustBuildingSpreadCharges::AdjustBuildingSpreadCharges
-
 // XP2 test 0x257c830 AdjustCityReligionIgnorePressure::AdjustCityReligionIgnorePressure
 
 
@@ -664,10 +670,6 @@ int main() {
 // XP2 test 0x24b6210 AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass
 
 // XP2 test 0x24b7790 AdjustUnitEvictPercent::AdjustUnitEvictPercent
-
-// XP2 test 0x2594de0 AdjustUnitFaithOnDistrictPlunder::AdjustUnitFaithOnDistrictPlunder
-
-// XP2 test 0x2595340 AdjustUnitFaithOnImprovementPlunder::AdjustUnitFaithOnImprovementPlunder
 
 // XP2 test 0x24b9d30 AdjustUnitForeignSpread::AdjustUnitForeignSpread
 

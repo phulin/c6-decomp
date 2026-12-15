@@ -13,13 +13,19 @@ GameCore::Player::Instance* EditPlayer(GameCore::Unit::Experience& xp, Initializ
     return game.EditPlayerManager().GetPlayer(xp.unit.GetOwner());
 }
 
+} // namespace Simulation::UnitProgression
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x213d020
-GameCore::Unit::Experience& EditExperience(Initialization::StartingGrants& grants, Unit& unit) {
-    return grants.experience(unit);
-}
+Experience& Instance::EditExperience() { return roster->experience(*this); }
 
 // Linux XP2 RVA 0x241fee0
-GameCore::Unit::Religion& EditReligion(Unit& unit) { return unit.religion; }
+Religion& Instance::EditReligion() { return religion; }
+
+} // namespace GameCore::Unit
+
+namespace Simulation::UnitProgression {
 
 // Linux XP2 RVA 0x2c2c130
 Id GetInitialLevel(const Initialization::UnitType& type) { return type.initial_level; }

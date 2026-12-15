@@ -1,11 +1,11 @@
 rva	implementation	test	status	limits
-0x203efc0	Simulation::CultureOperations::Tourism::GetRockBand	tests/GameCore/Unit/RockBand.cpp activation_plots	implemented	Uses the initialized record keyed by owner and full unit ID.
+0x203efc0	GameCore::Unit::Instance::GetRockBand	tests/GameCore/Unit/RockBand.cpp activation_plots	implemented	Unit-owned band. Parent stored by component ID.
 0x203efd0	GameCore::Unit::RockBand::GetModifiedTourismBombValueDistrict	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
 0x203f000	GameCore::Unit::RockBand::GetModifiedRockbandLevelImprovement	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
 0x203f030	GameCore::Unit::RockBand::GetModifiedRockbandLevelNationaPark	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
 0x203f040	GameCore::Unit::RockBand::GetModifiedRockbandLevelNaturalWonder	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
 0x2428da0	GameCore::Player::Culture::ChangeTourismNationalParksModifier	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	-
-0x242cb80	Simulation::CultureOperations::Tourism::EditRockBand	tests/GameCore/Unit/RockBand.cpp activation_plots	implemented	Same record as GetRockBand. No save archive tracking.
+0x242cb80	GameCore::Unit::Instance::EditRockBand	tests/GameCore/Unit/RockBand.cpp activation_plots	implemented	Embedded record shared by concert operations and modifiers. Archive bookkeeping omitted.
 0x242cb90	GameCore::Unit::RockBand::ChangeModifiedRockbandLevelDistrict	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
 0x242cbc0	GameCore::Unit::RockBand::ChangeModifiedRockbandLevelImprovement	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Valid definition indices. Sparse storage represents zeroed entries.
 0x242cbf0	GameCore::Unit::RockBand::ChangeModifiedRockbandLevelNationalPark	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	-
@@ -65,7 +65,7 @@ rva	implementation	test	status	limits
 0x2bf2900	Simulation::CultureOperations::Tourism::GetTourismBombValueWonders	tests/GameCore/Unit/RockBand.cpp venues	implemented	-
 0x2bf2910	Simulation::CultureOperations::Tourism::GetTourismBombValue	tests/GameCore/Unit/RockBand.cpp venues	implemented	-
 0x2bf2b90	Simulation::CultureOperations::Tourism::ResolveAdditionalTourismBombEffects	tests/GameCore/Unit/RockBand.cpp additional_effects, concert_reports	implemented	Uses live player and city views. Reports carry signed amounts in place of localized strings.
-0x2bf3600	Simulation::CultureOperations::Tourism::LevelUpRockBand	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	Requires live experience and player promotions.
+0x2bf3600	Simulation::CultureOperations::Tourism::LevelUpRockBand	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	Read live experience before selecting the editor. Maximum promotion count supplied.
 0x2bf3670	Simulation::CultureOperations::Tourism::CalculateTourismBonusYield	tests/GameCore/Unit/RockBand.cpp rolls	implemented	-
 0x2bf3690	Simulation::CultureOperations::Tourism::GetConcertResult	tests/GameCore/Unit/RockBand.cpp rolls	implemented	Uses the gameplay weighted-vector delegate.
 0x2bf37a0	Simulation::CultureOperations::Tourism::GetResultsArray	tests/GameCore/Unit/RockBand.cpp rolls	implemented	-

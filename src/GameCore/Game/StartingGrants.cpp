@@ -105,8 +105,8 @@ Simulation::Combat::MeleeUnit& Instance::EditCombatModifiers() { return health; 
 HealthModifiers& Instance::EditHealthModifiers() { return health.healing; }
 
 // Linux XP2 RVA 0x2422630
-MovementModifiers& Instance::EditMovementModifiers(Simulation::Initialization::StartingGrants& grants) {
-    return grants.players.at(owner).movement.units.at(id).modifiers;
+MovementModifiers& Instance::EditMovementModifiers() {
+    return roster->players.at(owner).movement.units.at(id).modifiers;
 }
 
 // Linux XP2 RVA 0x2c283a0
@@ -1392,6 +1392,7 @@ void StartingGrants::ResetUnit(GameCore::Unit::Instance& unit) {
     const auto* type = unit.GetDefinition(*this);
     if (type) unit.religion.Reset(moving, *type);
     else unit.religion.Reset(moving, {});
+    unit.EditRockBand().Reset();
     unit.EditTrade().Reset();
     unit.hero_ranged_modifier = 0;
     GameCore::Unit::Hero{&unit}.Reset();
@@ -1415,6 +1416,7 @@ bool StartingGrants::InitializeUnit(GameCore::Unit::Instance& unit, bool starts_
     moving = {};
     unit.controller = none;
     unit.unresolved_formation.reset();
+    unit.roster = this;
     unit.InitializeCommon(*this, static_cast<Hash>(unit.GetType()), moving);
     const auto* definition = unit.GetDefinition(*this);
     // Detached rosters and scratch games must not read another session's role cache.
@@ -1470,6 +1472,7 @@ bool StartingGrants::InitializeUnit(GameCore::Unit::Instance& unit, bool starts_
     unit.park_charges = type.park_charges;
     unit.disaster_charges = type.disaster_charges;
     unit.religion.Initialize(unit, moving, type);
+    unit.EditRockBand().Initialize(&unit);
     if (component) component(UnitComponent::rock_band, unit);
     GameCore::Unit::Hero{}.Initialize(unit);
     if (component) component(UnitComponent::hero, unit);

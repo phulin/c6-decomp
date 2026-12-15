@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/UnitCombat.hpp"
 #include "UnitCombatFixture.hpp"
 #include "UnitOwnerFixture.hpp"
-#include "AmountEffectFixture.hpp"
+#include "UnitAmountEffectFixture.hpp"
 
 #include <array>
 #include <stdexcept>
@@ -36,31 +36,37 @@ void flag_effect(Unit& unit, Read read, const char* why, bool default_value = fa
 }
 
 void movement_effects() {
-    using namespace Simulation::Movement;
-    Unit u;
+    owner_tests::Fixture f;
+    auto& unit = *f.grants.InitUnit(0, owner_tests::warrior, owner_tests::center);
+    Test::UnitAmountFixture live{f.cities, unit};
+    auto& u = f.moving(unit);
     auto& m = u.modifiers;
-    amount_effect<GameEffects::Effects::AdjustUnitMovement>(u, [&] { return m.GetExtraMoves(); }, "extra moves");
-    amount_effect<GameEffects::Effects::AdjustUnitClearTerrainStartMovement>(u, [&] { return m.GetClearTerrainStartMovement(); },
-                                                       "clear terrain");
-    amount_effect<GameEffects::Effects::AdjustUnitFriendlyTerritoryStartMovement>(u, [&] { return m.GetFriendlyTerritoryStartMovement(); },
-                                                            "friendly territory");
-    amount_effect<GameEffects::Effects::AdjustUnitEnemyTerritoryStartMovement>(u, [&] { return m.GetEnemyTerritoryStartMovement(); },
-                                                         "enemy territory");
+    auto friendly = Test::CreateAmount<GameEffects::Effects::AdjustUnitFriendlyTerritoryStartMovement>(live, "3.99609375");
+    auto enemy = Test::CreateAmount<GameEffects::Effects::AdjustUnitEnemyTerritoryStartMovement>(live, "2");
+    auto extra = Test::CreateAmount<GameEffects::Effects::AdjustUnitMovement>(live, "-0.00390625");
+    auto clear = Test::CreateAmount<GameEffects::Effects::AdjustUnitClearTerrainStartMovement>(live, "-0.00390625");
+    auto zero = Test::CreateAmount<GameEffects::Effects::AdjustUnitMovement>(live, nullptr);
+    u.base_moves = 4;
+    u.remaining_q8 = 500;
+    m.plot_cost = 1;
+    m.territory = Simulation::Movement::Territory::friendly;
+    check(zero->Apply(live.subject, 1) && !m.GetExtraMoves() &&
+          friendly->Apply(live.subject, 2) && friendly->Apply(live.subject, 3) &&
+          enemy->Apply(live.subject, 4) && u.GetMaxMoves() == 10, "friendly start movement stacks");
+    m.territory = Simulation::Movement::Territory::enemy;
+    check(u.GetMaxMoves() == 6 && enemy->Remove(live.subject, 4) &&
+          friendly->Remove(live.subject, 3) && friendly->Remove(live.subject, 2) &&
+          !m.GetFriendlyTerritoryStartMovement() && !m.GetEnemyTerritoryStartMovement(), "territory removal");
+    check(extra->Apply(live.subject, 5) && clear->Apply(live.subject, 6)
+        && u.GetMaxMoves() == 3 && u.remaining_q8 == 500, "negative movement and floor");
+    check(extra->Remove(live.subject, 5) && clear->Remove(live.subject, 6) && u.GetMaxMoves() == 5,
+          "removal adds one even when application hit the floor");
+    f.unchanged_rng();
     flag_effect<GameEffects::Effects::AdjustUnitEnterForeignLands>(u, [&] { return u.IsEnterForeignLands(); }, "foreign lands");
     flag_effect<GameEffects::Effects::AdjustUnitEscortMobility>(u, [&] { return u.HasEscortMobility(); }, "escort mobility");
     flag_effect<GameEffects::Effects::AdjustUnitIgnoreRivers>(u, [&] { return u.CanIgnoreRivers(); }, "rivers");
     flag_effect<GameEffects::Effects::AdjustUnitIgnoreShores>(u, [&] { return u.CanIgnoreShores(); }, "shores");
     flag_effect<GameEffects::Effects::AdjustUnitIgnoreCliffWalls>(u, [&] { return u.CanIgnoreCliffs(); }, "cliffs");
-
-    GameEffects::Effects::AdjustUnitMovement extra;
-    GameEffects::Effects::AdjustUnitClearTerrainStartMovement clear;
-    u.base_moves = 4;
-    u.remaining_q8 = 500;
-    m.plot_cost = 1;
-    check(extra.Initialize(-1) && extra.Apply(u) && clear.Initialize(-1) && clear.Apply(u)
-        && u.GetMaxMoves() == 3 && u.remaining_q8 == 500, "negative movement and floor");
-    check(extra.Remove(u) && clear.Remove(u) && u.GetMaxMoves() == 5,
-          "removal adds one even when application hit the floor");
 }
 
 struct UnitAmounts : owner_tests::Fixture {
@@ -198,23 +204,17 @@ int main() {
 
 // XP2 test 0x24b2c20 AdjustUnitCannotAttack::AdjustUnitCannotAttack
 
-// XP2 test 0x24b3180 AdjustUnitClearTerrainStartMovement::AdjustUnitClearTerrainStartMovement
-
 // XP2 test 0x24b3c40 AdjustUnitCombatStrength::AdjustUnitCombatStrength
 
 // XP2 test 0x2594320 AdjustUnitDiploVizCombatModifier::AdjustUnitDiploVizCombatModifier
 
 // XP2 test 0x24b5760 AdjustUnitEnableWallAttack::AdjustUnitEnableWallAttack
 
-// XP2 test 0x2612880 AdjustUnitEnemyTerritoryStartMovement::AdjustUnitEnemyTerritoryStartMovement
-
 // XP2 test 0x24b6770 AdjustUnitEnterForeignLands::AdjustUnitEnterForeignLands
 
 // XP2 test 0x24b7230 AdjustUnitEscortMobility::AdjustUnitEscortMobility
 
 // XP2 test 0x24b97d0 AdjustUnitForceRetreat::AdjustUnitForceRetreat
-
-// XP2 test 0x24ba7f0 AdjustUnitFriendlyTerritoryStartMovement::AdjustUnitFriendlyTerritoryStartMovement
 
 // XP2 test 0x24bddb0 AdjustUnitIgnoreCliffWalls::AdjustUnitIgnoreCliffWalls
 
@@ -223,8 +223,6 @@ int main() {
 // XP2 test 0x24be870 AdjustUnitIgnoreRivers::AdjustUnitIgnoreRivers
 
 // XP2 test 0x24bedd0 AdjustUnitIgnoreShores::AdjustUnitIgnoreShores
-
-// XP2 test 0x24c23a0 AdjustUnitMovement::AdjustUnitMovement
 
 // XP2 test 0x24c3920 AdjustUnitNoReductionForDamage::AdjustUnitNoReductionForDamage
 

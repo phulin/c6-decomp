@@ -34,6 +34,6 @@ rva	implementation	test	status	limits
 0x2c18d00	GameCore::Unit::Experience::ChangeAttackingExperienceModifier	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
 0x2c18d80	GameCore::Unit::Experience::GetExperienceForLevel	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
 0x2c450d0	GameCore::Unit::RockBand::Reset	tests/GameCore/Unit/RockBand.cpp band_initialization	implemented	Empty maps represent zeroed definition arrays.
-0x2c451f0	GameCore::Unit::RockBand::Initialize	tests/GameCore/Unit/RockBand.cpp band_initialization	implemented	Bound to the parent unit through its live experience view.
+0x2c451f0	GameCore::Unit::RockBand::Initialize	tests/GameCore/Unit/RockBand.cpp band_initialization	implemented	Store the unit component ID before Reset. Experience is resolved on promotion.
 0x2ce4520	GameCore::Unit::Experience::SetExperienceLocked	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
 0x2d900d0	GameCore::Unit::Experience::Copy	tests/GameCore/Player/Espionage.cpp constructors	implemented	Named copy constructor binds a separate destination roster and flags. Promotion definitions remain shared.

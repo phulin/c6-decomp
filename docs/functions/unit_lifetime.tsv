@@ -19,7 +19,7 @@ rva	implementation	test	status	limits
 0x2d31aa0	Simulation::UnitLifetime::RemovePromotableUnit	tests/GameCore/Unit/Manager.cpp test_promotions	implemented	Mutates the existing promotion notification and target.
 0x2c1c180	Simulation::Initialization::ConstructUnitBase	tests/Serialization/UnitStream.cpp construct_unit	implemented	Logical archive and base values. Host synchronization and dirty wrappers excluded.
 0x2c128b0	Simulation::Initialization::ConstructUnitCommon	tests/Serialization/UnitStream.cpp construct_unit	implemented	Zero-valued enum wrappers precede definition initialization.
-0x2c24f10	Simulation::Initialization::ConstructUnit	tests/Serialization/UnitStream.cpp construct_unit, allocate_unit	implemented	Bind espionage, experience and rock band stores if present. Logical archive settings and formation callback. Host synchronization excluded.
+0x2c24f10	Simulation::Initialization::ConstructUnit	tests/Serialization/UnitStream.cpp construct_unit, allocate_unit	implemented	Initialize the embedded band after religion and before hero. Logical archive settings and formation callback. Host synchronization excluded.
 0x2c263c0	Simulation::Initialization::OnFormationIDChanged	tests/GameCore/Unit/Manager.cpp test_formation_delta	implemented	Supply the decoded formation ID. A resolved link uses the live generation.
 0x2c1bc30	GameCore::Unit::Hero::Reset	tests/Serialization/UnitStream.cpp construct_unit	implemented	Embedded class and city key plus the shared health flag.
 0x2c1bc60	GameCore::Unit::Hero::Initialize	tests/Serialization/UnitStream.cpp construct_unit	implemented	Parent bound to the roster view.

@@ -137,13 +137,9 @@ int main() {
 
 // XP2 test 0x247fda0 AdjustCorpsArmyPrereq::AdjustCorpsArmyPrereq
 
-// XP2 test 0x24b0be0 AdjustUnitAttackExperienceModifier::AdjustUnitAttackExperienceModifier
-
 // XP2 test 0x24b1c00 AdjustUnitBuildCharges::AdjustUnitBuildCharges
 
 // XP2 test 0x24b8250 AdjustUnitExperienceLevel::AdjustUnitExperienceLevel
-
-// XP2 test 0x24b87b0 AdjustUnitExperienceModifier::AdjustUnitExperienceModifier
 
 // XP2 test 0x24c1380 AdjustUnitMilitaryFormation::AdjustUnitMilitaryFormation
 

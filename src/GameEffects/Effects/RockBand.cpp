@@ -70,56 +70,59 @@ bool AdjustRockBandLevelImprovement::Remove(GameCore::Unit::RockBand& subject) c
 }
 
 // Linux XP2 RVA 0x23d68c0
-bool AdjustRockBandLevelNationalPark::Initialize(const Simulation::RockBandEffects::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustRockBandLevelNationalPark::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6940
-bool AdjustRockBandLevelNationalPark::Apply(GameCore::Unit::RockBand& subject) const {
-    subject.ChangeModifiedRockbandLevelNationalPark(amount);
+bool AdjustRockBandLevelNationalPark::Apply(UnitReference unit) {
+    unit->EditRockBand().ChangeModifiedRockbandLevelNationalPark(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6960
-bool AdjustRockBandLevelNationalPark::Remove(GameCore::Unit::RockBand& subject) const {
-    subject.ChangeModifiedRockbandLevelNationalPark(Simulation::RockBandEffects::negate(amount));
+bool AdjustRockBandLevelNationalPark::Remove(UnitReference unit) {
+    unit->EditRockBand().ChangeModifiedRockbandLevelNationalPark(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d69a0
-bool AdjustRockBandLevelNaturalWonder::Initialize(const Simulation::RockBandEffects::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustRockBandLevelNaturalWonder::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6a20
-bool AdjustRockBandLevelNaturalWonder::Apply(GameCore::Unit::RockBand& subject) const {
-    subject.ChangeModifiedRockbandLevelNaturalWonder(amount);
+bool AdjustRockBandLevelNaturalWonder::Apply(UnitReference unit) {
+    unit->EditRockBand().ChangeModifiedRockbandLevelNaturalWonder(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6a40
-bool AdjustRockBandLevelNaturalWonder::Remove(GameCore::Unit::RockBand& subject) const {
-    subject.ChangeModifiedRockbandLevelNaturalWonder(Simulation::RockBandEffects::negate(amount));
+bool AdjustRockBandLevelNaturalWonder::Remove(UnitReference unit) {
+    unit->EditRockBand().ChangeModifiedRockbandLevelNaturalWonder(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6a80
-bool AdjustRockBandTourismBombValueTargetPeace::Initialize(const Simulation::RockBandEffects::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustRockBandTourismBombValueTargetPeace::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6b00
-bool AdjustRockBandTourismBombValueTargetPeace::Apply(GameCore::Unit::RockBand& subject) const {
-    subject.ChangeModifiedTourismBombValueTargetPeace(amount);
+bool AdjustRockBandTourismBombValueTargetPeace::Apply(UnitReference unit) {
+    unit->EditRockBand().ChangeModifiedTourismBombValueTargetPeace(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6b20
-bool AdjustRockBandTourismBombValueTargetPeace::Remove(GameCore::Unit::RockBand& subject) const {
-    subject.ChangeModifiedTourismBombValueTargetPeace(Simulation::RockBandEffects::negate(amount));
+bool AdjustRockBandTourismBombValueTargetPeace::Remove(UnitReference unit) {
+    unit->EditRockBand().ChangeModifiedTourismBombValueTargetPeace(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
@@ -163,38 +166,40 @@ bool AdjustTourismBombDistrict::Remove(GameCore::Unit::RockBand& subject) const 
 }
 
 // Linux XP2 RVA 0x23d71c0
-bool AdjustTourismBombNationalPark::Initialize(const Simulation::RockBandEffects::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustTourismBombNationalPark::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d7240
-bool AdjustTourismBombNationalPark::Apply(GameCore::Unit::RockBand& subject) const {
-    subject.ChangeModifiedTourismBombValueNationalPark(amount);
+bool AdjustTourismBombNationalPark::Apply(UnitReference unit) {
+    unit->EditRockBand().ChangeModifiedTourismBombValueNationalPark(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7260
-bool AdjustTourismBombNationalPark::Remove(GameCore::Unit::RockBand& subject) const {
-    subject.ChangeModifiedTourismBombValueNationalPark(Simulation::RockBandEffects::negate(amount));
+bool AdjustTourismBombNationalPark::Remove(UnitReference unit) {
+    unit->EditRockBand().ChangeModifiedTourismBombValueNationalPark(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d72a0
-bool AdjustTourismBombNaturalWonder::Initialize(const Simulation::RockBandEffects::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustTourismBombNaturalWonder::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d7320
-bool AdjustTourismBombNaturalWonder::Apply(GameCore::Unit::RockBand& subject) const {
-    subject.ChangeModifiedTourismBombValueNaturalWonder(amount);
+bool AdjustTourismBombNaturalWonder::Apply(UnitReference unit) {
+    unit->EditRockBand().ChangeModifiedTourismBombValueNaturalWonder(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7340
-bool AdjustTourismBombNaturalWonder::Remove(GameCore::Unit::RockBand& subject) const {
-    subject.ChangeModifiedTourismBombValueNaturalWonder(Simulation::RockBandEffects::negate(amount));
+bool AdjustTourismBombNaturalWonder::Remove(UnitReference unit) {
+    unit->EditRockBand().ChangeModifiedTourismBombValueNaturalWonder(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
@@ -239,20 +244,21 @@ bool AdjustTourismBombValueImprovement::Remove(GameCore::Unit::RockBand& subject
 }
 
 // Linux XP2 RVA 0x23d8680
-bool AdjustUnitPostTourismBombLoyalty::Initialize(const Simulation::RockBandEffects::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustUnitPostTourismBombLoyalty::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d8700
-bool AdjustUnitPostTourismBombLoyalty::Apply(GameCore::Unit::RockBand& subject) const {
-    subject.ChangePostTourismBombForeignLoyalty(amount);
+bool AdjustUnitPostTourismBombLoyalty::Apply(UnitReference unit) {
+    unit->EditRockBand().ChangePostTourismBombForeignLoyalty(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d8720
-bool AdjustUnitPostTourismBombLoyalty::Remove(GameCore::Unit::RockBand& subject) const {
-    subject.ChangePostTourismBombForeignLoyalty(Simulation::RockBandEffects::negate(amount));
+bool AdjustUnitPostTourismBombLoyalty::Remove(UnitReference unit) {
+    unit->EditRockBand().ChangePostTourismBombForeignLoyalty(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
@@ -334,62 +340,17 @@ const char* AdjustRockBandLevelNationalPark::GetTypeName() { return "EFFECT_ADJU
 // Linux XP2 RVA 0x23d68b0
 void AdjustRockBandLevelNationalPark::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x260b7a0
-void AdjustRockBandLevelNationalPark::Construct() {
-    /* XP2 assembly
-    0x260b7a0: push   rbx
-    0x260b7a1: mov    rbx,rdi
-    0x260b7a4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x260b7a9: mov    rax,QWORD PTR [rip+0x150f2c0]        # 3b1aa70 <vtable for GameEffects::Effects::AdjustRockBandLevelNationalPark+0xbe2a8>
-    0x260b7b0: add    rax,0x10
-    0x260b7b4: mov    QWORD PTR [rbx],rax
-    0x260b7b7: pop    rbx
-    0x260b7b8: ret
-    */
-    ::xp2::unimplemented(0x260b7a0);
-}
-
 // Linux XP2 RVA 0x23d6980
 const char* AdjustRockBandLevelNaturalWonder::GetTypeName() { return "EFFECT_ADJUST_UNIT_ROCK_BAND_LEVEL_NATURAL_WONDER"; }
 
 // Linux XP2 RVA 0x23d6990
 void AdjustRockBandLevelNaturalWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x260bd00
-void AdjustRockBandLevelNaturalWonder::Construct() {
-    /* XP2 assembly
-    0x260bd00: push   rbx
-    0x260bd01: mov    rbx,rdi
-    0x260bd04: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x260bd09: mov    rax,QWORD PTR [rip+0x14ff828]        # 3b0b538 <vtable for GameEffects::Effects::AdjustRockBandLevelNaturalWonder+0xaecd0>
-    0x260bd10: add    rax,0x10
-    0x260bd14: mov    QWORD PTR [rbx],rax
-    0x260bd17: pop    rbx
-    0x260bd18: ret
-    */
-    ::xp2::unimplemented(0x260bd00);
-}
-
 // Linux XP2 RVA 0x23d6a60
 const char* AdjustRockBandTourismBombValueTargetPeace::GetTypeName() { return "EFFECT_ADJUST_UNIT_ROCK_BAND_TOURISM_BOMB_VALUE_PEACE"; }
 
 // Linux XP2 RVA 0x23d6a70
 void AdjustRockBandTourismBombValueTargetPeace::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x260c260
-void AdjustRockBandTourismBombValueTargetPeace::Construct() {
-    /* XP2 assembly
-    0x260c260: push   rbx
-    0x260c261: mov    rbx,rdi
-    0x260c264: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x260c269: mov    rax,QWORD PTR [rip+0x1504308]        # 3b10578 <vtable for GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace+0xb3c70>
-    0x260c270: add    rax,0x10
-    0x260c274: mov    QWORD PTR [rbx],rax
-    0x260c277: pop    rbx
-    0x260c278: ret
-    */
-    ::xp2::unimplemented(0x260c260);
-}
 
 // Linux XP2 RVA 0x23d6fa0
 const char* AdjustTourismBombConvertCity::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_CONVERT_CITY"; }
@@ -439,41 +400,11 @@ const char* AdjustTourismBombNationalPark::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23d71b0
 void AdjustTourismBombNationalPark::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x260e800
-void AdjustTourismBombNationalPark::Construct() {
-    /* XP2 assembly
-    0x260e800: push   rbx
-    0x260e801: mov    rbx,rdi
-    0x260e804: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x260e809: mov    rax,QWORD PTR [rip+0x14fb158]        # 3b09968 <vtable for GameEffects::Effects::AdjustTourismBombNationalPark+0xacc00>
-    0x260e810: add    rax,0x10
-    0x260e814: mov    QWORD PTR [rbx],rax
-    0x260e817: pop    rbx
-    0x260e818: ret
-    */
-    ::xp2::unimplemented(0x260e800);
-}
-
 // Linux XP2 RVA 0x23d7280
 const char* AdjustTourismBombNaturalWonder::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_NATURAL_WONDER"; }
 
 // Linux XP2 RVA 0x23d7290
 void AdjustTourismBombNaturalWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x260ed60
-void AdjustTourismBombNaturalWonder::Construct() {
-    /* XP2 assembly
-    0x260ed60: push   rbx
-    0x260ed61: mov    rbx,rdi
-    0x260ed64: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x260ed69: mov    rax,QWORD PTR [rip+0x15057b0]        # 3b14520 <vtable for GameEffects::Effects::AdjustTourismBombNaturalWonder+0xb7718>
-    0x260ed70: add    rax,0x10
-    0x260ed74: mov    QWORD PTR [rbx],rax
-    0x260ed77: pop    rbx
-    0x260ed78: ret
-    */
-    ::xp2::unimplemented(0x260ed60);
-}
 
 // Linux XP2 RVA 0x23d7360
 const char* AdjustTourismBombRange::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_RANGE"; }
@@ -522,21 +453,6 @@ const char* AdjustUnitPostTourismBombLoyalty::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x23d8670
 void AdjustUnitPostTourismBombLoyalty::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x26153a0
-void AdjustUnitPostTourismBombLoyalty::Construct() {
-    /* XP2 assembly
-    0x26153a0: push   rbx
-    0x26153a1: mov    rbx,rdi
-    0x26153a4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x26153a9: mov    rax,QWORD PTR [rip+0x15037d8]        # 3b18b88 <vtable for GameEffects::Effects::AdjustUnitPostTourismBombLoyalty+0xbb1b0>
-    0x26153b0: add    rax,0x10
-    0x26153b4: mov    QWORD PTR [rbx],rax
-    0x26153b7: pop    rbx
-    0x26153b8: ret
-    */
-    ::xp2::unimplemented(0x26153a0);
-}
 
 // Linux XP2 RVA 0x23d89a0
 const char* AdjustYieldPerTourismBomb::GetTypeName() { return "EFFECT_ADJUST_UNIT_YIELD_PER_TOURISM_BOMB"; }

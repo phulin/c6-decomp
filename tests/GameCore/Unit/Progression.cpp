@@ -5,6 +5,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "UnitOwnerFixture.hpp"
+#include "UnitAmountEffectFixture.hpp"
 
 namespace {
 using namespace owner_tests;
@@ -17,7 +18,7 @@ void experience() {
     check(GetInitialLevel(type) == 1, "default initial level");
     type.initial_level = 2;
     auto& unit = *f.grants.InitUnit(1, warrior, center);
-    auto& xp = EditExperience(f.grants, unit);
+    auto& xp = unit.EditExperience();
     check(GetInitialLevel(type) == 2 && &xp == &f.xp(unit) && xp.points == 15 && xp.can_promote,
           "initial threshold uses live experience");
     check(GetPlayer(xp, f.game) == &f.game.players[1] && EditPlayer(xp, f.game) == &f.game.players[1],
@@ -25,19 +26,22 @@ void experience() {
     f.processor.players[1].valid = false;
     check(!GetPlayer(xp, f.game) && !EditPlayer(xp, f.game), "manager hides invalid player");
 
-    GameEffects::Effects::AdjustUnitAttackExperienceModifier attack;
-    GameEffects::Effects::AdjustUnitExperienceModifier general;
-    check(attack.Initialize() && !attack.amount && general.Initialize() && !general.amount,
-          "empty modifier arguments");
-    check(attack.Initialize(-25 * 256 + 4) && attack.amount == -25 && attack.Apply(xp) &&
+    f.processor.players[1].valid = true;
+    Test::UnitAmountFixture live{f.cities, unit};
+    auto zero = Test::CreateAmount<GameEffects::Effects::AdjustUnitExperienceModifier>(live, nullptr);
+    auto attack = Test::CreateAmount<GameEffects::Effects::AdjustUnitAttackExperienceModifier>(live, "-24.984375");
+    auto general = Test::CreateAmount<GameEffects::Effects::AdjustUnitExperienceModifier>(live, "25.99609375");
+    check(zero->Apply(live.subject, 1) && xp.general_q8 == 256, "empty modifier arguments");
+    check(attack->Apply(live.subject, 2) &&
           xp.GetExperienceModifier(true, 0) == 192 && xp.GetExperienceModifier(false, 0) == 256,
           "attack percentage is conditional");
-    check(general.Initialize(25 * 256 + 255) && general.Apply(xp) && xp.GetExperienceModifier(true, 0) == 256 &&
+    check(general->Apply(live.subject, 3) && xp.GetExperienceModifier(true, 0) == 256 &&
           xp.GetExperienceModifier(false, 0) == 320, "general and attack stack");
-    check(attack.Remove(xp) && !xp.attacking_q8 && general.Remove(xp) && xp.general_q8 == 256,
+    check(attack->Remove(live.subject, 2) && !xp.attacking_q8 && general->Remove(live.subject, 3) && xp.general_q8 == 256,
           "remove both modifiers");
-    check(general.Initialize(256) && general.Apply(xp) && xp.general_q8 == 258 &&
-          general.Remove(xp) && xp.general_q8 == 255, "negative percentage is converted on removal");
+    general = Test::CreateAmount<GameEffects::Effects::AdjustUnitExperienceModifier>(live, "1");
+    check(general->Apply(live.subject, 3) && xp.general_q8 == 258 &&
+          general->Remove(live.subject, 3) && xp.general_q8 == 255, "negative percentage is converted on removal");
 
     GameEffects::Effects::AdjustUnitExperienceLevel level;
     check(level.Initialize() && !level.amount && !level.Apply(nullptr), "missing subject");
@@ -117,7 +121,7 @@ void religion_and_owner() {
     Fixture f;
     auto& unit = *f.grants.InitUnit(barbarians, apostle, center);
     GameEffects::Effects::AdjustUnitNWDeferredCharges charges;
-    check(&EditReligion(unit) == &unit.GetReligion() && charges.Initialize() && !charges.amount &&
+    check(&unit.EditReligion() == &unit.GetReligion() && charges.Initialize() && !charges.amount &&
           charges.Initialize(-257) && charges.Apply(unit) && unit.GetReligion().GetNWDeferredCharges() == -2 &&
           charges.Remove(unit) && unit.GetReligion().GetNWDeferredCharges() == 0, "deferred charges stay signed");
     GameEffects::Effects::AdjustUnitRelicUponDeath relic;

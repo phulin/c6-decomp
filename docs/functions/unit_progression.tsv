@@ -1,13 +1,13 @@
 rva	implementation	test	status	limits
-0x213d020	Simulation::UnitProgression::EditExperience	tests/GameCore/Unit/Progression.cpp experience	implemented	Bound unit experience store. Archive bookkeeping omitted.
+0x213d020	GameCore::Unit::Instance::EditExperience	tests/GameCore/Unit/Progression.cpp experience	implemented	Resolve through the owning StartingGrants experience store. Archive bookkeeping omitted.
 0x21f15f0	Simulation::UnitProgression::NameToMilitaryFormationType	tests/GameCore/Unit/Progression.cpp formations	implemented	-
 0x2349bd0	GameEffects::Effects::AdjustCorpsArmyPrereq::Initialize	tests/GameCore/Unit/Progression.cpp formations	implemented	Resolved effect arguments.
 0x2349d20	GameEffects::Effects::AdjustCorpsArmyPrereq::Apply	tests/GameCore/Unit/Progression.cpp formations	implemented	-
 0x2349d90	GameEffects::Effects::AdjustCorpsArmyPrereq::Remove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
 0x2349da0	GameEffects::Effects::AdjustCorpsArmyPrereq::SupportsRemove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
-0x2355410	GameEffects::Effects::AdjustUnitAttackExperienceModifier::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	Resolved effect arguments.
-0x2355490	GameEffects::Effects::AdjustUnitAttackExperienceModifier::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	-
-0x23554b0	GameEffects::Effects::AdjustUnitAttackExperienceModifier::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
+0x2355410	GameEffects::Effects::AdjustUnitAttackExperienceModifier::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
+0x2355490	GameEffects::Effects::AdjustUnitAttackExperienceModifier::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	Requires live roster experience. Attacking modifier stores the integer as Q8.
+0x23554b0	GameEffects::Effects::AdjustUnitAttackExperienceModifier::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	Requires live roster experience. Attacking modifier stores the integer as Q8.
 0x2355690	GameEffects::Effects::AdjustUnitBuildCharges::Initialize	tests/GameEffects/Effects/UnitProgression.cpp charges	implemented	Resolved arguments and retained owner query. Builder fallback uses live definition table.
 0x23557d0	GameEffects::Effects::AdjustUnitBuildCharges::AttachModifier	tests/GameEffects/Effects/UnitProgression.cpp charges	implemented	Modifier interface and player resolved by owner query.
 0x2355830	GameEffects::Effects::AdjustUnitBuildCharges::DetachModifier	tests/GameEffects/Effects/UnitProgression.cpp charges	implemented	Modifier interface and player resolved by owner query.
@@ -17,9 +17,9 @@ rva	implementation	test	status	limits
 0x2357530	GameEffects::Effects::AdjustUnitExperienceLevel::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	Nullable unit experience view. Report listener supplied.
 0x2357580	GameEffects::Effects::AdjustUnitExperienceLevel::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
 0x2357590	GameEffects::Effects::AdjustUnitExperienceLevel::SupportsRemove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
-0x23575c0	GameEffects::Effects::AdjustUnitExperienceModifier::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	Resolved effect arguments.
-0x2357640	GameEffects::Effects::AdjustUnitExperienceModifier::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	-
-0x2357660	GameEffects::Effects::AdjustUnitExperienceModifier::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
+0x23575c0	GameEffects::Effects::AdjustUnitExperienceModifier::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
+0x2357640	GameEffects::Effects::AdjustUnitExperienceModifier::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	Requires live roster experience. General percent converts to Q8 on each change.
+0x2357660	GameEffects::Effects::AdjustUnitExperienceModifier::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	Requires live roster experience. General percent converts to Q8 on each change.
 0x2357bd0	GameEffects::Effects::AdjustUnitGrantExperience::Initialize	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	Resolved effect arguments.
 0x2357cd0	GameEffects::Effects::AdjustUnitGrantExperience::Remove	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	-
 0x2357ce0	GameEffects::Effects::AdjustUnitGrantExperience::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	-
@@ -57,7 +57,7 @@ rva	implementation	test	status	limits
 0x23d9800	GameEffects::Effects::ChangeUnitOperationAvailable::Initialize	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Resolved effect arguments.
 0x23d98a0	GameEffects::Effects::ChangeUnitOperationAvailable::Apply	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Use the disabled flags bound to the operation manager.
 0x23d98c0	GameEffects::Effects::ChangeUnitOperationAvailable::Remove	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Use the disabled flags bound to the operation manager.
-0x241fee0	Simulation::UnitProgression::EditReligion	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Live religion component. Archive bookkeeping omitted.
+0x241fee0	GameCore::Unit::Instance::EditReligion	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Embedded religion record. Archive bookkeeping omitted.
 0x2c18140	Simulation::UnitProgression::GetPlayer	tests/GameCore/Unit/Progression.cpp experience	implemented	-
 0x2c18180	Simulation::UnitProgression::EditPlayer	tests/GameCore/Unit/Progression.cpp experience	implemented	-
 0x2c2c130	Simulation::UnitProgression::GetInitialLevel	tests/GameCore/Unit/Progression.cpp experience	implemented	-

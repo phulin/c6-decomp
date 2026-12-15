@@ -14,6 +14,7 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Reporting/Event/Units.hpp"
 #include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Configuration/Player/SlotOrder.hpp"
 #include "GameCore/Player/Treasury.hpp"
@@ -142,6 +143,9 @@ struct Instance {
     Simulation::Combat::MeleeUnit health{.owner = owner, .id = id};
     bool processed_turn = false;
     Religion religion{};
+    RockBand rock_band{};
+    // The roster owns this unit. Resolve its other components by full slot ID.
+    Simulation::Initialization::StartingGrants* roster = nullptr;
     Simulation::Initialization::Id great_person_individual = -1, great_person_class = -1, great_person_charges = 0;
 
     std::optional<std::uint64_t> archive_id{};
@@ -154,7 +158,11 @@ struct Instance {
     [[nodiscard]] Trade& EditTrade();
     [[nodiscard]] Simulation::Combat::MeleeUnit& EditCombatModifiers();
     [[nodiscard]] HealthModifiers& EditHealthModifiers();
-    [[nodiscard]] MovementModifiers& EditMovementModifiers(Simulation::Initialization::StartingGrants&);
+    [[nodiscard]] MovementModifiers& EditMovementModifiers();
+    [[nodiscard]] Religion& EditReligion();
+    [[nodiscard]] Experience& EditExperience();
+    [[nodiscard]] RockBand& EditRockBand();
+    [[nodiscard]] const RockBand& GetRockBand() const;
     [[nodiscard]] GameCore::Formation::Instance* EditFormation(Simulation::Initialization::StartingGrants&);
     [[nodiscard]] Simulation::Initialization::EditableGreatPerson EditGreatPerson();
     Simulation::Initialization::Id barbarian_tribe = -1;
@@ -507,7 +515,7 @@ struct StartingGrants {
     const GameCore::Barbarian::Manager* barbarians = nullptr;
     bool clans_active = false;
     PlacementEffects placement{};
-    // External espionage and rock band components attach before gameplay initialization.
+    // Observe component construction before gameplay initialization.
     std::function<void(UnitComponent, GameCore::Unit::Instance&)> construct_component{};
     const GameEffects::Validation* unit_validation = nullptr;
     std::weak_ptr<Simulation::Modifiers::UnitServices> unit_services{};

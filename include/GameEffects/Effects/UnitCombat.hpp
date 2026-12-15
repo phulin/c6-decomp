@@ -9,60 +9,64 @@
 namespace GameEffects::Effects {
 
 // Effect arguments are resolved by the caller. Numeric values are signed Q8.
-// Linux XP2 RVA 0x2433350
-struct AdjustUnitMovement {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Movement::Unit&) const;
-    bool Remove(Simulation::Movement::Unit&) const;
+// Linux XP2 RVA 0x2433350 0x24c23a0
+struct AdjustUnitMovement : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c23a0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2432cc0
-struct AdjustUnitClearTerrainStartMovement {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Movement::Unit&) const;
-    bool Remove(Simulation::Movement::Unit&) const;
+// Linux XP2 RVA 0x2432cc0 0x24b3180
+struct AdjustUnitClearTerrainStartMovement : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b3180
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2433040
-struct AdjustUnitFriendlyTerritoryStartMovement {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Movement::Unit&) const;
-    bool Remove(Simulation::Movement::Unit&) const;
+// Linux XP2 RVA 0x2433040 0x24ba7f0
+struct AdjustUnitFriendlyTerritoryStartMovement : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ba7f0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2438570
-struct AdjustUnitEnemyTerritoryStartMovement {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Movement::Unit&) const;
-    bool Remove(Simulation::Movement::Unit&) const;
+// Linux XP2 RVA 0x2438570 0x2612880
+struct AdjustUnitEnemyTerritoryStartMovement : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2612880
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2432e60

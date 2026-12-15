@@ -314,8 +314,7 @@ void exercise() {
     check(moving.religion == 0 && moving.religious_strength == 14 && unit.religion.GetSpreadCharges() == 3,
           "live religion state");
     check(f.charges == std::vector<std::pair<int, int>>{{0, 7}, {3, 0}, {-2, 0}}, "charge reports");
-    GameCore::Unit::RockBand band;
-    band.Initialize(f.grants.GetExperience(unit));
+    auto& band = unit.EditRockBand();
     band.ChangeAlbumSales(12);
     player.ChangeRockBandAlbumSalesModifier(3);
     band.ChangeLevel(2);
@@ -326,7 +325,7 @@ void exercise() {
         assert(band:GetLevel() == 3 and band:GetAlbumSales() == 15)
         assert(band:IsMaxLevel() and not band:IsMaxPromotions())
     )");
-    band.experience = nullptr;
+    band.parent = {};
     run(L, "assert(band:GetAlbumSales() == 12)");
     check(initialDraws == f.gameplay.calls, "unit Lua methods changed gameplay RNG");
 

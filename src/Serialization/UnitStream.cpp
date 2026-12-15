@@ -393,6 +393,7 @@ void refresh_views(StartingGrants& grants, Unit& u, Moving& m) {
     auto& player = grants.players.at(u.owner);
     m.type = u.type;
     m.movement_owner = &player;
+    m.combat_unit_id = u.id;
     m.base_moves = def ? std::optional{def->base_moves} : std::nullopt;
     m.can_capture = def ? std::optional{def->capture} : std::nullopt;
     m.can_attack = def && def->attack;
@@ -507,6 +508,7 @@ void UnitStream::ReadSlot(std::istream& in, GrantPlayer& owner, Hash slot,
         owner.units.insert(std::move(record));
         owner.movement.units.insert(std::move(moving));
         u.id = u.health.id = u.trade.key.id = u.archaeology.unit = id;
+        u.EditRockBand().parent = UnitLifetime::GetComponentID(u);
         if (rekey) rekey(u, previous);
     }
     read_body(in, version, u, owner.movement.units.at(id));

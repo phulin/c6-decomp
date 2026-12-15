@@ -2,6 +2,7 @@
 #include "GameCore/Unit/Operations/XP2/Repair.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameEffects/Effects/Religion.hpp"
+#include "UnitAmountEffectFixture.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameEffects/Effects/CulturalIdentity.hpp"
@@ -757,11 +758,10 @@ void plunder() {
     check(w.GetAdditionalPlunderAmounts(&unit, f.p, true, Plunder::gold) == 0 &&
           w.GetAdditionalPlunderAmounts(&unit, f.p, false, Plunder::gold) == 3,
           "district extra uses improvement scale and modifier");
-    GameEffects::Effects::AdjustUnitFaithOnDistrictPlunder district_faith;
-    GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder improvement_faith;
-    check(district_faith.Initialize() && !district_faith.amount &&
-          district_faith.Initialize(3 * 256 + 255) && district_faith.Apply(unit.religion) &&
-          improvement_faith.Initialize(-1) && improvement_faith.Apply(unit.religion) &&
+    Test::UnitAmountFixture amounts{f.cities, unit};
+    auto district_faith = Test::CreateAmount<GameEffects::Effects::AdjustUnitFaithOnDistrictPlunder>(amounts, "3.99609375");
+    auto improvement_faith = Test::CreateAmount<GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder>(amounts, "-0.00390625");
+    check(district_faith->Apply(amounts.subject, 1) && improvement_faith->Apply(amounts.subject, 2) &&
           unit.religion.GetImprovementFaithOnPlunder() == -1, "separate signed plunder bonuses");
     w.AwardPlunder(unit, f.p);
     check(f.roster().culture.overflow_q8 == 137 * 256 && f.faith.players[0].faith_q8 == 3 * 256,
@@ -772,9 +772,10 @@ void plunder() {
     player.improvement_percent = -25;
     player.additional = {{Plunder::science, farm, -1, 7}, {Plunder::culture, farm, -1, 5},
                          {Plunder::faith, farm, -1, 9}, {Plunder::heal, farm, -1, 1}};
-    check(district_faith.Remove(unit.religion) && !unit.religion.GetDistrictFaithOnPlunder() &&
-          improvement_faith.Remove(unit.religion) && !unit.religion.GetImprovementFaithOnPlunder() &&
-          improvement_faith.Initialize(513) && improvement_faith.Apply(unit.religion),
+    check(district_faith->Remove(amounts.subject, 1) && !unit.religion.GetDistrictFaithOnPlunder() &&
+          improvement_faith->Remove(amounts.subject, 2) && !unit.religion.GetImprovementFaithOnPlunder(), "remove plunder");
+    improvement_faith = Test::CreateAmount<GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder>(amounts, "2.00390625");
+    check(improvement_faith->Apply(amounts.subject, 3),
           "removals reverse the configured amounts and improvement faith can be reapplied");
     unit.health.damage = 23;
     Id queries = 0;
@@ -793,6 +794,8 @@ void plunder() {
           "truncated partner share, bonus faith per positive kind and recomputed base healing");
     f.grants.economic = Economic{150};
     check(w.CalculateImprovementPlunder(&unit, farm) == 15, "game speed");
+    check(improvement_faith->Remove(amounts.subject, 3) && !unit.religion.GetImprovementFaithOnPlunder(),
+          "remove second improvement bonus");
 }
 
 void post_effects() {

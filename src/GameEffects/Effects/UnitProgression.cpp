@@ -49,20 +49,23 @@ bool AdjustCorpsArmyPrereq::Remove() const { return false; }
 bool AdjustCorpsArmyPrereq::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2355410
-bool AdjustUnitAttackExperienceModifier::Initialize(Simulation::UnitProgression::Id amount_q8) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+bool AdjustUnitAttackExperienceModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2355490
-bool AdjustUnitAttackExperienceModifier::Apply(GameCore::Unit::Experience& xp) const {
-    xp.ChangeAttackingExperienceModifier(amount);
+bool AdjustUnitAttackExperienceModifier::Apply(UnitReference unit) {
+    if (!unit->roster || !unit->roster->experience) return false;
+    unit->EditExperience().ChangeAttackingExperienceModifier(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23554b0
-bool AdjustUnitAttackExperienceModifier::Remove(GameCore::Unit::Experience& xp) const {
-    xp.ChangeAttackingExperienceModifier(Simulation::UnitProgression::negate(amount));
+bool AdjustUnitAttackExperienceModifier::Remove(UnitReference unit) {
+    if (!unit->roster || !unit->roster->experience) return false;
+    unit->EditExperience().ChangeAttackingExperienceModifier(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
@@ -121,20 +124,23 @@ bool AdjustUnitExperienceLevel::Remove() const { return false; }
 bool AdjustUnitExperienceLevel::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23575c0
-bool AdjustUnitExperienceModifier::Initialize(Simulation::UnitProgression::Id amount_q8) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+bool AdjustUnitExperienceModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2357640
-bool AdjustUnitExperienceModifier::Apply(GameCore::Unit::Experience& xp) const {
-    xp.ChangeGeneralExperienceModifier(amount);
+bool AdjustUnitExperienceModifier::Apply(UnitReference unit) {
+    if (!unit->roster || !unit->roster->experience) return false;
+    unit->EditExperience().ChangeGeneralExperienceModifier(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x2357660
-bool AdjustUnitExperienceModifier::Remove(GameCore::Unit::Experience& xp) const {
-    xp.ChangeGeneralExperienceModifier(Simulation::UnitProgression::negate(amount));
+bool AdjustUnitExperienceModifier::Remove(UnitReference unit) {
+    if (!unit->roster || !unit->roster->experience) return false;
+    unit->EditExperience().ChangeGeneralExperienceModifier(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
@@ -165,13 +171,13 @@ bool AdjustUnitNWDeferredCharges::Initialize(Simulation::UnitProgression::Id amo
 
 // Linux XP2 RVA 0x2359b10
 bool AdjustUnitNWDeferredCharges::Apply(Simulation::UnitProgression::Unit& unit) const {
-    Simulation::UnitProgression::EditReligion(unit).ChangeNWDeferredCharges(amount);
+    unit.EditReligion().ChangeNWDeferredCharges(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2359b30
 bool AdjustUnitNWDeferredCharges::Remove(Simulation::UnitProgression::Unit& unit) const {
-    Simulation::UnitProgression::EditReligion(unit).ChangeNWDeferredCharges(Simulation::UnitProgression::negate(amount));
+    unit.EditReligion().ChangeNWDeferredCharges(Simulation::UnitProgression::negate(amount));
     return true;
 }
 
@@ -202,13 +208,13 @@ bool AdjustUnitRelicUponDeath::Initialize(const std::string& relic_source) {
 
 // Linux XP2 RVA 0x235b0c0
 bool AdjustUnitRelicUponDeath::Apply(Simulation::UnitProgression::Unit& unit) const {
-    Simulation::UnitProgression::EditReligion(unit).SetRelicUponDeath(source);
+    unit.EditReligion().SetRelicUponDeath(source);
     return true;
 }
 
 // Linux XP2 RVA 0x235b0e0
 bool AdjustUnitRelicUponDeath::Remove(Simulation::UnitProgression::Unit& unit) const {
-    Simulation::UnitProgression::EditReligion(unit).SetRelicUponDeath(-1);
+    unit.EditReligion().SetRelicUponDeath(-1);
     return true;
 }
 
@@ -276,7 +282,7 @@ bool GrantUnitWithExperience::Apply(const Simulation::UnitProgression::Unit& sou
         const Simulation::UnitProgression::Id threshold = grants.GetExperience(*unit).GetExperienceForNextLevel();
         delta = Simulation::UnitProgression::Id(Simulation::UnitProgression::Hash(threshold) - Simulation::UnitProgression::Hash(grants.GetExperience(*unit).GetExperiencePoints()));
     }
-    Simulation::UnitProgression::EditExperience(grants, *unit).ChangeExperience(delta);
+    unit->EditExperience().ChangeExperience(delta);
     if (live.created) live.created(*unit, Simulation::Initialization::none);
     const auto& moving = grants.players.at(owner).movement.units.at(unit->id);
     live.stats.UnitConstructed({unit->health, unit->type, moving.domain, moving.ranged_combat,
@@ -377,21 +383,6 @@ const char* AdjustUnitAttackExperienceModifier::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x2355400
 void AdjustUnitAttackExperienceModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24b0be0
-void AdjustUnitAttackExperienceModifier::Construct() {
-    /* XP2 assembly
-    0x24b0be0: push   rbx
-    0x24b0be1: mov    rbx,rdi
-    0x24b0be4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b0be9: mov    rax,QWORD PTR [rip+0x1665968]        # 3b16558 <vtable for GameEffects::Effects::AdjustUnitAttackExperienceModifier+0xd4880>
-    0x24b0bf0: add    rax,0x10
-    0x24b0bf4: mov    QWORD PTR [rbx],rax
-    0x24b0bf7: pop    rbx
-    0x24b0bf8: ret
-    */
-    ::xp2::unimplemented(0x24b0be0);
-}
-
 // Linux XP2 RVA 0x2355890
 const char* AdjustUnitBuildCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_BUILD_CHARGES"; }
 
@@ -441,21 +432,6 @@ const char* AdjustUnitExperienceModifier::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23575b0
 void AdjustUnitExperienceModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24b87b0
-void AdjustUnitExperienceModifier::Construct() {
-    /* XP2 assembly
-    0x24b87b0: push   rbx
-    0x24b87b1: mov    rbx,rdi
-    0x24b87b4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b87b9: mov    rax,QWORD PTR [rip+0x1659d40]        # 3b12500 <vtable for GameEffects::Effects::AdjustUnitExperienceModifier+0xcf9c8>
-    0x24b87c0: add    rax,0x10
-    0x24b87c4: mov    QWORD PTR [rbx],rax
-    0x24b87c7: pop    rbx
-    0x24b87c8: ret
-    */
-    ::xp2::unimplemented(0x24b87b0);
-}
 
 // Linux XP2 RVA 0x23596e0
 const char* AdjustUnitMilitaryFormation::GetTypeName() { return "EFFECT_ADJUST_UNIT_MILITARY_FORMATION"; }

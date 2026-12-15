@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
@@ -21,32 +22,34 @@ namespace ops = SkipTurn;
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2436540
-struct AdjustUnitFaithOnDistrictPlunder {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Unit::Religion& subject) const;
-    bool Remove(GameCore::Unit::Religion& subject) const;
+// Linux XP2 RVA 0x2436540 0x2594de0
+struct AdjustUnitFaithOnDistrictPlunder : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2594de0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436560
-struct AdjustUnitFaithOnImprovementPlunder {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Unit::Religion& subject) const;
-    bool Remove(GameCore::Unit::Religion& subject) const;
+// Linux XP2 RVA 0x2436560 0x2595340
+struct AdjustUnitFaithOnImprovementPlunder : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2595340
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2432ec0 0x2432ef0
@@ -137,18 +140,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24310c0
-struct AdjustBuildingSpreadCharges {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Unit::Religion& subject, Simulation::SkipTurn::Effects& reports) const;
-    bool Remove(GameCore::Unit::Religion& subject, Simulation::SkipTurn::Effects& reports) const;
+// Linux XP2 RVA 0x24310c0 0x246f180
+struct AdjustBuildingSpreadCharges : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x246f180
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
 } // namespace GameEffects::Effects

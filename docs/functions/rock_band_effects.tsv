@@ -8,13 +8,13 @@ rva	implementation	test	status	limits
 0x23d67a0	GameEffects::Effects::AdjustRockBandLevelImprovement::Initialize	tests/GameEffects/Effects/RockBand.cpp levels	implemented	Resolved arguments.
 0x23d6860	GameEffects::Effects::AdjustRockBandLevelImprovement::Apply	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
 0x23d6880	GameEffects::Effects::AdjustRockBandLevelImprovement::Remove	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
-0x23d68c0	GameEffects::Effects::AdjustRockBandLevelNationalPark::Initialize	tests/GameEffects/Effects/RockBand.cpp levels	implemented	Resolved arguments.
+0x23d68c0	GameEffects::Effects::AdjustRockBandLevelNationalPark::Initialize	tests/GameEffects/Effects/RockBand.cpp levels	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
 0x23d6940	GameEffects::Effects::AdjustRockBandLevelNationalPark::Apply	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
 0x23d6960	GameEffects::Effects::AdjustRockBandLevelNationalPark::Remove	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
-0x23d69a0	GameEffects::Effects::AdjustRockBandLevelNaturalWonder::Initialize	tests/GameEffects/Effects/RockBand.cpp levels	implemented	Resolved arguments.
+0x23d69a0	GameEffects::Effects::AdjustRockBandLevelNaturalWonder::Initialize	tests/GameEffects/Effects/RockBand.cpp levels	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
 0x23d6a20	GameEffects::Effects::AdjustRockBandLevelNaturalWonder::Apply	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
 0x23d6a40	GameEffects::Effects::AdjustRockBandLevelNaturalWonder::Remove	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
-0x23d6a80	GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace::Initialize	tests/GameEffects/Effects/RockBand.cpp venues	implemented	Resolved arguments.
+0x23d6a80	GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace::Initialize	tests/GameEffects/Effects/RockBand.cpp venues	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
 0x23d6b00	GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace::Apply	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
 0x23d6b20	GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace::Remove	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
 0x23d6fc0	GameEffects::Effects::AdjustTourismBombConvertCity::Initialize	tests/GameEffects/Effects/RockBand.cpp conversion	implemented	Resolved arguments.
@@ -23,10 +23,10 @@ rva	implementation	test	status	limits
 0x23d70a0	GameEffects::Effects::AdjustTourismBombDistrict::Initialize	tests/GameEffects/Effects/RockBand.cpp venues	implemented	Resolved arguments.
 0x23d7160	GameEffects::Effects::AdjustTourismBombDistrict::Apply	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
 0x23d7180	GameEffects::Effects::AdjustTourismBombDistrict::Remove	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
-0x23d71c0	GameEffects::Effects::AdjustTourismBombNationalPark::Initialize	tests/GameEffects/Effects/RockBand.cpp venues	implemented	Resolved arguments.
+0x23d71c0	GameEffects::Effects::AdjustTourismBombNationalPark::Initialize	tests/GameEffects/Effects/RockBand.cpp venues	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
 0x23d7240	GameEffects::Effects::AdjustTourismBombNationalPark::Apply	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
 0x23d7260	GameEffects::Effects::AdjustTourismBombNationalPark::Remove	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
-0x23d72a0	GameEffects::Effects::AdjustTourismBombNaturalWonder::Initialize	tests/GameEffects/Effects/RockBand.cpp venues	implemented	Resolved arguments.
+0x23d72a0	GameEffects::Effects::AdjustTourismBombNaturalWonder::Initialize	tests/GameEffects/Effects/RockBand.cpp venues	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
 0x23d7320	GameEffects::Effects::AdjustTourismBombNaturalWonder::Apply	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
 0x23d7340	GameEffects::Effects::AdjustTourismBombNaturalWonder::Remove	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
 0x23d7380	GameEffects::Effects::AdjustTourismBombRange::Initialize	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	Resolved arguments.
@@ -35,7 +35,7 @@ rva	implementation	test	status	limits
 0x23d74f0	GameEffects::Effects::AdjustTourismBombValueImprovement::Initialize	tests/GameEffects/Effects/RockBand.cpp venues	implemented	Resolved arguments.
 0x23d75b0	GameEffects::Effects::AdjustTourismBombValueImprovement::Apply	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
 0x23d75d0	GameEffects::Effects::AdjustTourismBombValueImprovement::Remove	tests/GameEffects/Effects/RockBand.cpp venues	implemented	-
-0x23d8680	GameEffects::Effects::AdjustUnitPostTourismBombLoyalty::Initialize	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	Resolved arguments.
+0x23d8680	GameEffects::Effects::AdjustUnitPostTourismBombLoyalty::Initialize	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
 0x23d8700	GameEffects::Effects::AdjustUnitPostTourismBombLoyalty::Apply	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	-
 0x23d8720	GameEffects::Effects::AdjustUnitPostTourismBombLoyalty::Remove	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	-
 0x23d89c0	GameEffects::Effects::AdjustYieldPerTourismBomb::Initialize	tests/GameEffects/Effects/RockBand.cpp rewards	implemented	Resolved arguments.

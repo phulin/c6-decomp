@@ -35,38 +35,40 @@ bool AdjustCityReligionExtraPromotions::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x23a9450
-bool AdjustUnitFaithOnDistrictPlunder::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitFaithOnDistrictPlunder::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a94d0
-bool AdjustUnitFaithOnDistrictPlunder::Apply(GameCore::Unit::Religion& subject) const {
-    subject.ChangeDistrictFaithOnPlunder(amount);
+bool AdjustUnitFaithOnDistrictPlunder::Apply(UnitReference unit) {
+    unit->EditReligion().ChangeDistrictFaithOnPlunder(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a94f0
-bool AdjustUnitFaithOnDistrictPlunder::Remove(GameCore::Unit::Religion& subject) const {
-    subject.ChangeDistrictFaithOnPlunder(Simulation::ReligionEffects::negate(amount));
+bool AdjustUnitFaithOnDistrictPlunder::Remove(UnitReference unit) {
+    unit->EditReligion().ChangeDistrictFaithOnPlunder(static_cast<int>(0u - m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a9530
-bool AdjustUnitFaithOnImprovementPlunder::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitFaithOnImprovementPlunder::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a95b0
-bool AdjustUnitFaithOnImprovementPlunder::Apply(GameCore::Unit::Religion& subject) const {
-    subject.ChangeImprovementFaithOnPlunder(amount);
+bool AdjustUnitFaithOnImprovementPlunder::Apply(UnitReference unit) {
+    unit->EditReligion().ChangeImprovementFaithOnPlunder(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a95d0
-bool AdjustUnitFaithOnImprovementPlunder::Remove(GameCore::Unit::Religion& subject) const {
-    subject.ChangeImprovementFaithOnPlunder(Simulation::ReligionEffects::negate(amount));
+bool AdjustUnitFaithOnImprovementPlunder::Remove(UnitReference unit) {
+    unit->EditReligion().ChangeImprovementFaithOnPlunder(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -246,20 +248,25 @@ bool AdjustUnitInitiationYieldPopulation::Remove(GameCore::Unit::Religion& subje
 }
 
 // Linux XP2 RVA 0x23455d0
-bool AdjustBuildingSpreadCharges::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustBuildingSpreadCharges::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2345650
-bool AdjustBuildingSpreadCharges::Apply(GameCore::Unit::Religion& subject, Simulation::SkipTurn::Effects& reports) const {
-    subject.ChangeSpreadCharges(amount, reports);
+bool AdjustBuildingSpreadCharges::Apply(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services || !services->unit_reports) return false;
+    unit->EditReligion().ChangeSpreadCharges(m_Amount, *services->unit_reports);
     return true;
 }
 
 // Linux XP2 RVA 0x2345670
-bool AdjustBuildingSpreadCharges::Remove(GameCore::Unit::Religion& subject, Simulation::SkipTurn::Effects& reports) const {
-    subject.ChangeSpreadCharges(Simulation::ReligionEffects::negate(amount), reports);
+bool AdjustBuildingSpreadCharges::Remove(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services || !services->unit_reports) return false;
+    unit->EditReligion().ChangeSpreadCharges(static_cast<int>(0u - m_Amount), *services->unit_reports);
     return true;
 }
 
@@ -957,21 +964,6 @@ const char* AdjustBuildingSpreadCharges::GetTypeName() { return "EFFECT_ADJUST_B
 // Linux XP2 RVA 0x23455c0
 void AdjustBuildingSpreadCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x246f180
-void AdjustBuildingSpreadCharges::Construct() {
-    /* XP2 assembly
-    0x246f180: push   rbx
-    0x246f181: mov    rbx,rdi
-    0x246f184: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x246f189: mov    rax,QWORD PTR [rip+0x1699050]        # 3b081e0 <vtable for GameEffects::Effects::AdjustBuildingSpreadCharges+0xcdce8>
-    0x246f190: add    rax,0x10
-    0x246f194: mov    QWORD PTR [rbx],rax
-    0x246f197: pop    rbx
-    0x246f198: ret
-    */
-    ::xp2::unimplemented(0x246f180);
-}
-
 // Linux XP2 RVA 0x2347980
 const char* AdjustCityReligionExtraPromotions::GetTypeName() { return "EFFECT_ADJUST_CITY_RELIGION_EXTRA_PROMOTIONS"; }
 
@@ -1292,41 +1284,11 @@ const char* AdjustUnitFaithOnDistrictPlunder::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x23a9440
 void AdjustUnitFaithOnDistrictPlunder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2594de0
-void AdjustUnitFaithOnDistrictPlunder::Construct() {
-    /* XP2 assembly
-    0x2594de0: push   rbx
-    0x2594de1: mov    rbx,rdi
-    0x2594de4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x2594de9: mov    rax,QWORD PTR [rip+0x1574d98]        # 3b09b88 <vtable for GameEffects::Effects::AdjustUnitFaithOnDistrictPlunder+0xb5fe0>
-    0x2594df0: add    rax,0x10
-    0x2594df4: mov    QWORD PTR [rbx],rax
-    0x2594df7: pop    rbx
-    0x2594df8: ret
-    */
-    ::xp2::unimplemented(0x2594de0);
-}
-
 // Linux XP2 RVA 0x23a9510
 const char* AdjustUnitFaithOnImprovementPlunder::GetTypeName() { return "EFFECT_ADJUST_UNIT_FAITH_ON_IMPROVEMENT_PLUNDER"; }
 
 // Linux XP2 RVA 0x23a9520
 void AdjustUnitFaithOnImprovementPlunder::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2595340
-void AdjustUnitFaithOnImprovementPlunder::Construct() {
-    /* XP2 assembly
-    0x2595340: push   rbx
-    0x2595341: mov    rbx,rdi
-    0x2595344: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x2595349: mov    rax,QWORD PTR [rip+0x1573810]        # 3b08b60 <vtable for GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder+0xb4f18>
-    0x2595350: add    rax,0x10
-    0x2595354: mov    QWORD PTR [rbx],rax
-    0x2595357: pop    rbx
-    0x2595358: ret
-    */
-    ::xp2::unimplemented(0x2595340);
-}
 
 // Linux XP2 RVA 0x2357910
 const char* AdjustUnitForeignSpread::GetTypeName() { return "EFFECT_ADJUST_UNIT_FOREIGN_SPREAD_MODIFIER"; }

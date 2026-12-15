@@ -1,3 +1,6 @@
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Game/NationalParks/Candidates.hpp"
 #include "GameCore/Unit/RockBand.hpp"
@@ -571,8 +574,8 @@ void RockBand::Reset() {
 }
 
 // Linux XP2 RVA 0x2c451f0
-void RockBand::Initialize(Experience& xp) {
-    experience = &xp;
+void RockBand::Initialize(Instance* unit) {
+    parent = unit ? Simulation::UnitLifetime::GetComponentID(*unit) : GameCore::Player::ComponentID{};
     Reset();
 }
 
@@ -736,17 +739,17 @@ bool RockBand::GetRockBandPlayedAtPlot(Simulation::CultureOperations::Id plot) c
 // Linux XP2 RVA 0x26b1000
 GameCore::Unit::Movement::PlotEntry::PlotEntry(int plot) : index(plot) {}
 
-namespace Simulation::CultureOperations {
+namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x203efc0
-const GameCore::Unit::RockBand& Tourism::GetRockBand(const GameCore::Unit::Instance& unit) const {
-    return bands.at({unit.owner, unit.id});
-}
+const RockBand& Instance::GetRockBand() const { return rock_band; }
 
 // Linux XP2 RVA 0x242cb80
-GameCore::Unit::RockBand& Tourism::EditRockBand(const GameCore::Unit::Instance& unit) {
-    return bands.at({unit.owner, unit.id});
-}
+RockBand& Instance::EditRockBand() { return rock_band; }
+
+} // namespace GameCore::Unit
+
+namespace Simulation::CultureOperations {
 
 // Linux XP2 RVA 0x2c45410
 void Tourism::VisitActivationPlot(const GameCore::Unit::Instance& unit, const GameCore::Map::Player::Visibility::Instance& sight,
@@ -801,7 +804,7 @@ bool Tourism::CanTourismBomb(const Plot* p, const GameCore::Unit::Instance* unit
         result = Requirement::territory;
         return false;
     }
-    const auto& band = GetRockBand(*unit);
+    const auto& band = unit->GetRockBand();
     if (band.GetRockBandPlayedAtPlot(p->index)) {
         result = Requirement::played;
         return false;
@@ -850,7 +853,7 @@ Id Tourism::GetTourismBombValue(const Plot* p, const GameCore::Unit::Instance* u
     const auto& plot = world.yields.plots.at(p->index);
     const auto* city = city_at(world, plot);
     if (!city) return value;
-    const auto& band = GetRockBand(*unit);
+    const auto& band = unit->GetRockBand();
     std::vector<Id> here;
     (void)world.yields.GetBuildingsAtLocation(city->buildings, p->index, here);
     // Only admission excludes pillaged buildings and completed pillaged districts.
@@ -873,7 +876,7 @@ Id Tourism::CalculateLevel(const GameCore::Unit::Instance& unit, PlotCoord locat
     const auto* p = yields.map.GetPlot(location);
     if (!p) throw std::invalid_argument("missing concert plot");
     const auto& plot = yields.plots.at(p->index);
-    const auto& band = GetRockBand(unit);
+    const auto& band = unit.GetRockBand();
     Id level = band.GetLevel();
     if (plot.GetDistrictType() != -1)
         level = add(level, band.GetModifiedRockbandLevelDistrict(plot.GetDistrictType()));
@@ -945,11 +948,13 @@ Id Tourism::CalculateTourismBonusYield(Id tourism, Id percent) {
 
 // Linux XP2 RVA 0x2bf3600
 void Tourism::LevelUpRockBand(GameCore::Unit::Instance& unit) {
-    auto& band = EditRockBand(unit);
-    auto* xp = band.experience;
-    if (!xp || &xp->unit != &unit) throw std::logic_error("missing rock band experience");
-    if (xp->GetLevel() < max_promotions) xp->ChangeExperience(xp->GetExperienceForNextLevel());
-    else band.ChangeMaxPromotions(true);
+    auto& grants = parks.world.game.grants;
+    if (grants.GetExperience(unit).GetLevel() < max_promotions) {
+        const auto amount = grants.GetExperience(unit).GetExperienceForNextLevel();
+        unit.EditExperience().ChangeExperience(amount);
+    } else {
+        unit.EditRockBand().ChangeMaxPromotions(true);
+    }
 }
 
 namespace {
@@ -975,7 +980,7 @@ void Tourism::ResolveAdditionalTourismBombEffects(Id result, GameCore::Unit::Ins
     const auto* p = map.GetPlot(unit.operations.location);
     if (Hash(result) >= results.size() || !p) return;
     const auto& row = results[result];
-    auto& band = EditRockBand(unit);
+    auto& band = unit.EditRockBand();
     if (row.sales > 0) band.ChangeAlbumSales(row.sales);
     if (row.extra_promotion) LevelUpRockBand(unit);
     if (row.gains_level) {
@@ -1121,14 +1126,14 @@ void TourismBomb::Start(GameCore::Unit::Operations::Manager& manager, const Game
     const Simulation::CultureOperations::Id result = rules.GetConcertResult(*unit);
     if (Simulation::CultureOperations::Hash(result) < rules.results.size()) {
         const auto& row = rules.results[result];
-        const auto& band = rules.GetRockBand(*unit);
+        const auto& band = unit->GetRockBand();
         const Simulation::CultureOperations::Id sales = band.GetAlbumSales(unit->owner, world.game.grants);
         Simulation::CultureOperations::Id amount = Simulation::CultureOperations::Tourism::CalculateTourismBonusYield(value, Simulation::CultureOperations::add(sales, row.tourism_percent));
         const Simulation::CultureOperations::Id peace = band.GetModifiedTourismBombValueTargetPeace();
         if (peace && !rules.at_war_with_major(target))
             amount = Simulation::CultureOperations::Tourism::CalculateTourismBonusYield(amount, peace);
         Simulation::CultureOperations::award_tourism(rules, unit->owner, target, amount);
-        rules.EditRockBand(*unit).AddConcertPlot(p->index);
+        unit->EditRockBand().AddConcertPlot(p->index);
         rules.ResolveAdditionalTourismBombEffects(result, *unit, unit->operations.location, amount,
                                                    &manager.effects);
         if (visible) {

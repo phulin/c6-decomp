@@ -22,8 +22,6 @@ using Unit = GameCore::Unit::Instance;
 
 [[nodiscard]] const GameCore::Player::Instance* GetPlayer(const GameCore::Unit::Experience&, const Initialization::Initializer&);
 [[nodiscard]] GameCore::Player::Instance* EditPlayer(GameCore::Unit::Experience&, Initialization::Initializer&);
-[[nodiscard]] GameCore::Unit::Experience& EditExperience(Initialization::StartingGrants&, Unit&);
-[[nodiscard]] GameCore::Unit::Religion& EditReligion(Unit&);
 [[nodiscard]] Id GetInitialLevel(const Initialization::UnitType&);
 [[nodiscard]] Id NameToMilitaryFormationType(Hash);
 

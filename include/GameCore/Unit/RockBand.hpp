@@ -4,15 +4,16 @@
 #include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Game/Components.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
-#include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Movement/PlotEntry.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include <map>
 #include <vector>
+
+namespace Simulation::Civics { struct TourismWorld; }
+namespace GameCore::Unit { struct Manager; }
 
 namespace Simulation::CultureOperations {
 
@@ -157,7 +158,6 @@ struct VenueModifiers {
 
 namespace GameCore::Unit {
 
-// Unit-specific state, keyed by owner and full recycled unit ID in Tourism.
 struct RockBand {
     Simulation::CultureOperations::Id level = 1, sales = 0;
     bool max_level = false, max_promotions = false;
@@ -165,11 +165,12 @@ struct RockBand {
     Simulation::CultureOperations::Id peace = 0, loyalty = 0, range = 0, range_percent = 0, convert = 0;
     std::map<Simulation::CultureOperations::Id, Simulation::CultureOperations::Id> yields{};
     std::vector<Simulation::CultureOperations::Id> concerts{};
-    Experience* experience = nullptr;
+    // The roster can move a unit or restore its generation from a stream.
+    GameCore::Player::ComponentID parent{};
 
     RockBand();
     void Reset();
-    void Initialize(Experience&);
+    void Initialize(Instance*);
     [[nodiscard]] Simulation::CultureOperations::Id GetLevel() const;
     [[nodiscard]] bool IsMaxLevel() const;
     [[nodiscard]] bool IsMaxPromotions() const;
@@ -245,7 +246,6 @@ struct Tourism {
     GameCore::Unit::Manager& lifetime;
     // Borrow the active player's major roster including its live culture components.
     std::function<const Simulation::Civics::TourismWorld&(Id)> players;
-    std::map<std::pair<Id, Hash>, GameCore::Unit::RockBand> bands{};
     std::map<Hash, UnitDefinition> units{};
     std::map<Hash, Id> buildings{};
     std::vector<ConcertResult> results{}; // Collection order, highest threshold first.
@@ -255,8 +255,6 @@ struct Tourism {
     std::function<void(GameCore::Unit::Instance&, PlotCoord, Id tourism, Id result)> performed{};
 
     GameCore::Game::NationalParks& SharedParks() const;
-    [[nodiscard]] const GameCore::Unit::RockBand& GetRockBand(const GameCore::Unit::Instance&) const;
-    GameCore::Unit::RockBand& EditRockBand(const GameCore::Unit::Instance&);
     void VisitActivationPlot(const GameCore::Unit::Instance&, const GameCore::Map::Player::Visibility::Instance&, const Plot*,
                              std::vector<ActivationPlot>&) const;
     void GetActivationPlots(const GameCore::Unit::Instance&, std::vector<ActivationPlot>&, Id radius = -1) const;
