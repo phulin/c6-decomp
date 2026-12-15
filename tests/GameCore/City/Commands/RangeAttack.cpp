@@ -12,6 +12,19 @@
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "ConstructionFixture.hpp"
+#include "BehaviorTreeGame.hpp"
+#include "CampAttackRules.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/AI/BehaviorTree/CityAttackUnitsNode.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Definition/TargetType.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitAiInfo.hpp"
+#include "GameCore/Definition/UnitAiType.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Manager.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -155,6 +168,204 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects, SkipTurn::Eff
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Int) override {}
 };
+
+void simple_city_tree() {
+    namespace bt = GameCore::AI::BehaviorTree;
+    namespace def = GameCore::Definition;
+    using enum bt::ACTION_STATE;
+    using GameCore::UnitTypes;
+    Fixture f;
+    auto* before = GameCore::Context::Globals::GetContext();
+    Test::DefinitionContext catalog(f.game);
+    Test::BehaviorTreeGame active(&catalog.global_ai);
+    auto& repo = *(catalog.context.m_pkDefinitions = std::make_unique<def::Repository>());
+    auto& types = const_cast<def::UnitAiTypeCollection&>(repo.GetUnitAiTypeDefinitions());
+    auto& infos = const_cast<def::UnitAiInfoCollection&>(repo.GetUnitAiInfoDefinitions());
+    auto& units = const_cast<def::UnitCollection&>(repo.GetUnitDefinitions());
+    for (auto name : {"UNITAI_COMBAT", "UNITTYPE_SIEGE"}) {
+        auto row = std::make_unique<def::UnitAiType>();
+        row->SetCollectionIndex(types.size());
+        row->SetAiType(name);
+        auto info = std::make_unique<def::UnitAiInfo>();
+        info->SetAiType(name);
+        info->SetUnitAiTypeReference(row.get());
+        def::UnitAiInfoReferenceCollection refs;
+        refs.push_back(info.get());
+        auto unit = std::make_unique<def::Unit>();
+        unit->SetCollectionIndex(units.size());
+        unit->SetUnitType(units.size() ? "UNIT_CATAPULT" : "UNIT_WARRIOR");
+        unit->SetAiInfoCollection(std::move(refs));
+        units.push_back(std::move(unit));
+        types.push_back(std::move(row));
+        infos.push_back(std::move(info));
+    }
+    def::TargetTypeCollection priorities;
+    for (auto name : {"TARGET_CIVILIAN_UNIT", "TARGET_LOW_PRIORITY_UNIT", "TARGET_MEDIUM_PRIORITY_UNIT",
+                      "TARGET_HIGH_PRIORITY_UNIT", "TARGET_ENEMY_COMBAT_DISTRICT"}) {
+        auto row = std::make_unique<def::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(priorities.size());
+        priorities.push_back(std::move(row));
+    }
+    catalog.global_ai.Initialize();
+    Test::CampAttackRules rules(false, false, R"(
+        INSERT INTO BehaviorTrees VALUES ('Simple City Tree');
+        INSERT INTO NodeDefinitions(NodeType,NodeId,ShapeId) VALUES ('City Attack',34,1);
+        INSERT INTO NodeDataDefinitions VALUES ('City Attack',0,'string');
+        INSERT INTO BehaviorTreeNodes VALUES
+            ('Simple City Tree',0,2,'Concurrent'), ('Simple City Tree',1,0,'City Attack');
+        INSERT INTO TreeData VALUES
+            (0,0,'Simple City Tree',NULL,'3',NULL), (0,1,'Simple City Tree',NULL,'UNITTYPE_SIEGE',NULL);
+    )");
+    bt::Factory::Edit().Initialize();
+    bt::BehaviorTree::InitializeUpdateFunctions();
+    auto& owner = f.game.players[0];
+    GameCore::AI::Targets targets;
+    targets.targetTypes = &priorities;
+    GameCore::AI::GrandStrategic strategy;
+    GameCore::AI::Control::Manager control;
+    GameCore::Unit::Manager lifetime{f.cities};
+    f.transfers.lifetime = &lifetime;
+    CityTransfer::Player player{f.transfers, 0};
+    CityTransfer::Roster roster{player};
+    GameCore::Player::Districts districts;
+    PlotYield::DistrictState centerState{0, true};
+    DistrictWork centerWork{centerState, f.field.GetPlotIndex(center)};
+    centerWork.id = f.source.key.id;
+    centerWork.defenses = &f.state;
+    districts.districts.emplace(centerWork.id, &centerWork);
+    f.town.EditDistricts().Initialize(f.town, f.cities);
+    f.town.EditDistricts().ids = {99, 0x10061};
+    f.config.slots[0].status = 2;
+    f.config.slots[0].level = Religion::minor_level;
+    f.processor.players[0].human = f.processor.players[0].major = false;
+    f.game.grants = &f.grants;
+    owner.id = 0;
+    owner.game = &f.game;
+    owner.grand_strategic_ai = &strategy;
+    owner.external_targets = &targets;
+    owner.roster = &roster;
+    owner.districts = &districts;
+    owner.ai_control = &control;
+    owner.player_signals = std::make_unique<GameCore::Player::Signals>();
+    control.initialized = true;
+    bt::Manager trees;
+    owner.behavior_trees = &trees;
+    trees.Initialize(&owner);
+    trees.cityCommands = &f.live;
+    auto* tree = trees.CreateBehaviorTree("Simple City Tree", "City Geneva", nullptr, nullptr);
+    check(tree && tree->definitions().size() == 2, "stock city tree copied");
+    tree->AddToAiControl(owner, GameCore::AI::Control::ControlPriority{2});
+    auto& data = tree->editDefinitions()[1].Data;
+    auto& state = data.get<bt::CityAttackUnitsData>();
+    check(*state.PreferredTag.Get() == "UNITTYPE_SIEGE" &&
+          *tree->editDefinitions()[0].Data.get<bt::ConcurrentNodeData>().MaxFailures.Get() == 3,
+          "stock city tree defaults");
+    const auto update = [&] { return bt::CityAttackUnitsNode::Update(data, owner, *tree); };
+    const auto execute = [&] { bt::CityAttackUnitsNode::Execute(data, *tree, trees, owner); };
+    check(update() == BT_FAILURE && state.TagHash == 1 && state.AttackedUnit == UnitTypes{-1}, "no city");
+    auto& tag = tree->EditBlackboard().GetList<String::Basic>(bt::DataTypes::STRING_DATA)->at(state.PreferredTag.Index());
+    tag = "UNITAI_COMBAT";
+    check(update() == BT_FAILURE && state.TagHash == 1, "nonzero preferred index is cached");
+    state.TagHash = 0;
+    check(update() == BT_FAILURE && !state.TagHash, "index zero remains uncached");
+    tag = "";
+    check(update() == BT_FAILURE && state.TagHash == UINT32_MAX, "empty preference disables screening");
+    tag = "UNITTYPE_SIEGE";
+    state.TagHash = 0;
+    control.AssignCity(f.town.GetID(), tree->GetControlId());
+    control.AssignCity(f.city.GetID(), tree->GetControlId());
+    check(update() == BT_ERROR, "ambiguous controller");
+    control.AssignCity(f.city.GetID(), UINT32_MAX);
+    f.town.queue.effects.delayed_death = true;
+    check(update() == BT_FAILURE, "delayed city");
+    f.town.queue.effects.delayed_death = false;
+    trees.cityCommands = nullptr;
+    check(update() == BT_FAILURE, "unarmed city during setup needs no command world");
+    trees.cityCommands = &f.live;
+    f.state.outer_damage = 100;
+    check(update() == BT_FAILURE, "collapsed walls");
+    f.state.outer_damage = 0;
+    centerWork.marked_for_delete = true;
+    check(update() == BT_SUCCESS, "update checks strength before deletion");
+    execute();
+    centerWork.marked_for_delete = false;
+    auto& list = const_cast<GameCore::AI::TargetList&>(targets.GetTargetList());
+    const auto add = [&](int type, unsigned id, PlotCoord location) {
+        GameCore::AI::AiTarget row;
+        row.TargetType = GameCore::AI::AiTargetType(type);
+        row.TargetId = {PlayerTypes(63), id, ComponentID::UNIT};
+        row.Location = location;
+        list.push_back(row);
+    };
+    add(0, f.warrior.id, target);
+    add(4, f.warrior.id, target);
+    add(1, f.warrior.id, {25, 11});
+    add(2, 0x10017, target);
+    execute();
+    check(state.AttackedUnit == UnitTypes{-1}, "priority, range and missing slot filters");
+    add(3, 0x20000, target);
+    f.config.slots[0].status = 3;
+    execute();
+    f.config.slots[0].status = 2;
+    f.warrior.operations.delayed_death = true;
+    execute();
+    f.warrior.operations.delayed_death = false;
+    f.unchanged();
+
+    auto& enemies = f.grants.State(63);
+    auto& siege = enemies.units.try_emplace(0x10001, 63, 1, 0x10001).first->second;
+    siege.operations.location = target;
+    siege.health.barbarian = true;
+    siege.health.combat = enemies.movement.units[siege.id].combat = 20;
+    GameCore::Unit::Experience siegeXp{siege, siege.health, f.promotions, f.promotion, f.notify};
+    f.attacks.experience = [&](Unit& unit) { return Village::Experience{&unit == &siege ? siegeXp : f.xp}; };
+    f.processor.players[0].active = false;
+    add(1, siege.id, target);
+    execute();
+    check(state.AttackedUnit == UnitTypes{0} && f.log == "PFPF" && f.gameplay.calls == 601,
+          "strict tie keeps first even over preferred, rejected command only previews");
+    list.clear();
+    add(1, siege.id, target);
+    add(3, f.warrior.id, target);
+    f.warrior.health.damage = 90;
+    f.log.clear();
+    execute();
+    check(state.AttackedUnit == UnitTypes{1} && f.log == "PF", "preferred leader excludes later nonpreferred kill");
+    list.clear();
+    add(1, f.warrior.id, target);
+    add(1, siege.id, target);
+    siege.health.max_damage = 200;
+    siege.health.damage = 100;
+    f.log.clear();
+    execute();
+    check(state.AttackedUnit == UnitTypes{0} && f.log == "PFPF" && f.gameplay.calls == 601,
+          "lethal leader excludes a higher nonlethal total even for the preferred type");
+    f.warrior.health.damage = 0;
+    f.processor.players[0].active = true;
+    list.clear();
+    add(3, 0x20000, target);
+    f.log.clear();
+    control.DoTurnActivate(true, f.gameplay);
+    control.DoTurn(true, f.gameplay);
+    check(tree->actions()[1] == BT_SUCCESS && state.AttackedUnit == UnitTypes{0} &&
+          !f.state.attacks_remaining && f.warrior.health.damage == 11 && f.log == "PFPFDCB" &&
+          f.gameplay.calls == 602 && f.gameplay.seed == 184651763 && !f.map_rng.calls,
+          "scheduled tree previews and fires once through the district command manager");
+    check(update() == BT_SUCCESS && state.AttackedUnit == UnitTypes{-1}, "spent district retains strength");
+    execute();
+    check(f.warrior.health.damage == 11 && f.gameplay.calls == 602 && f.gameplay.seed == 184651763,
+          "spent district rejected after preview");
+    trees.DestroyTree(tree->GetTreeId(), UINT32_MAX);
+    trees.Uninitialize();
+    bt::Factory::Edit().Uninitialize();
+    owner.behavior_trees = nullptr;
+    owner.ai_control = nullptr;
+    owner.external_targets = nullptr;
+    owner.grand_strategic_ai = nullptr;
+    owner.districts = nullptr;
+    GameCore::Context::Globals::ms_pkCurrentContext = before;
+}
 
 void parameters() {
     Fixture f;
@@ -725,6 +936,7 @@ int main() {
         weariness();
         range_notification();
         archived_strike();
+        simple_city_tree();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

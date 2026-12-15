@@ -23,7 +23,8 @@ enum class NODE_TYPE : int {
     NT_CONTRACT_DECORATOR, NT_OPERATION_ATTACK, NT_NAVAL_CHOOSE_TARGET, NT_NAVAL_PATROL, NT_NAVAL_PILLAGE,
     NT_LOCK_UNITS, NT_IS_AT_WAR, NT_RESERVE_PLOT, NT_PURCHASE_PLOT, NT_CANCEL_CONTRACT,
     NT_PLAYER_ABILITY_DECORATOR, NT_ADDGOALTECH, NT_BUILDIMPROVEMENT, NT_BUILDPRODUCTION,
-    NT_CHECK_PLOT, NT_CLEAR_PLOT, Count
+    NT_CHECK_PLOT, NT_CLEAR_PLOT, NT_CITY_ATTACK_UNITS,
+    NT_CITY_CAN_ALPHA, NT_OPERATION_GARRISON_CITY, Count
 };
 
 struct AddGoalTechData {
@@ -69,6 +70,11 @@ struct CheckPlotData {
     UnitTypes BuilderType{};
     FeatureTypes BlockingFeature{};
 };
+struct CityAttackUnitsData {
+    SharedData<const String::Basic> PreferredTag;
+    unsigned TagHash{};
+    UnitTypes AttackedUnit{};
+};
 struct ClearPlotData {
     SharedData<const PriorityList<unsigned>> BuilderUnit;
     SharedData<const bool> ReleaseWhenDone;
@@ -95,7 +101,7 @@ struct HasPlayerAbilityData {
 struct ReservePlotData {
     SharedData<const PlotCoord> PlotToCheck;
     SharedData<const int> ActualCity, ReservationValue;
-    SharedData<const std::string> ReservationTag;
+    SharedData<const String::Basic> ReservationTag;
     IDType CityId{};
     int ReservedLoc{};
 };
@@ -139,7 +145,7 @@ struct ProtectUnitData {
     int NumUnitsToProtect{};
 };
 struct NavalChooseTargetData {
-    SharedData<const std::string> DomainString;
+    SharedData<const String::Basic> DomainString;
     SharedData<const bool> FailIfNoTarget;
     DomainTypes ActualDomain{};
     bool FoundValidTarget{};
@@ -159,7 +165,7 @@ struct OperationMoveData {
     SharedData<const int> MovePosition, NearestUnit;
     SharedData<const bool> IgnoreNewRecruits;
     SharedData<const int> InterUnitDistance;
-    SharedData<const std::string> LeaderUnitTag;
+    SharedData<const String::Basic> LeaderUnitTag;
     SharedData<const bool> AlwaysRunning, CanExplore;
     bool GoodPosition{};
     int RequestId{}, VerifyRequestId{};
@@ -174,11 +180,11 @@ struct MoveUnitData {
 };
 struct MakeFormationData {
     SharedData<const bool> DestroyFormation;
-    SharedData<const std::string> CombatUnitTag, CivilianUnitTag, SupportUnitTag, NavalUnitTag;
+    SharedData<const String::Basic> CombatUnitTag, CivilianUnitTag, SupportUnitTag, NavalUnitTag;
 };
 struct SequenceNodeData { SharedData<bool> Looping; };
 struct InDifficultyData {
-    SharedData<const std::string> LowEndDifficulty, HighEndDifficulty;
+    SharedData<const String::Basic> LowEndDifficulty, HighEndDifficulty;
     SharedData<const bool> ApplyToOpponent, FailIfOutside;
     HandicapTypes LowDifficulty{}, HighDifficulty{};
 };
@@ -231,13 +237,13 @@ struct FindUnitsData {
     SharedData<const GameCore::PlotCoord> GoalLocation;
     SharedData<PriorityList<unsigned>> LocatedUnits;
     SharedData<bool> UpgradeableUnits;
-    SharedData<const std::string> UnitTypeName;
+    SharedData<const String::Basic> UnitTypeName;
 };
 
 struct OperationChangeTargetData {
     SharedData<const FixedPointT<8>> StrengthWithBackup, StrengthForFailure;
     SharedData<const bool> FailOnInvalid;
-    SharedData<const std::string> RequiredAiTag;
+    SharedData<const String::Basic> RequiredAiTag;
     SharedData<const bool> AlwaysSwap;
     bool Fighting{}, SwapTarget{};
 };
@@ -275,9 +281,9 @@ public:
                  FindUnitsData, OperationChangeTargetData, FindTargetsData, MakeFormationData, MoveUnitData,
                  DecodeTriggerData, ProtectUnitData, OperationMoveData, OperationAttackUnitsData,
                  OperationProtectUnitsData, OperationPillageData, RecruitUnitsData, ContractData,
-                 NavalChooseTargetData, SharedData<const std::string>, LockUnitsData, ReservePlotData, IsAtWarData,
+                 NavalChooseTargetData, SharedData<const String::Basic>, LockUnitsData, ReservePlotData, IsAtWarData,
                  PurchasePlotData, CancelContractData, HasPlayerAbilityData, AddGoalTechData,
-                 BuildImprovementData, BuildProductionData, CheckPlotData, ClearPlotData> value;
+                 BuildImprovementData, BuildProductionData, CheckPlotData, ClearPlotData, CityAttackUnitsData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 

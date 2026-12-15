@@ -19,6 +19,33 @@ int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), voi
 
 namespace Simulation::Test {
 
+// Gameplay.sqlite BehaviorTreeNodes 511..521 and TreeData 1172..1181.
+// Garrison City declares a slot but has no assigned value in this tree.
+inline constexpr char simpleCityDefense[] = R"(
+    INSERT INTO BehaviorTrees VALUES ('Simple City Defense');
+    INSERT INTO NodeDefinitions(NodeType,NodeId,ShapeId) VALUES
+        ('Operation Attack City',31,1), ('Is City Threatened',39,2),
+        ('Can Alpha City',67,2), ('Garrison City',38,1);
+    INSERT INTO NodeDataDefinitions VALUES ('Garrison City',0,'int');
+    INSERT INTO BehaviorTreeNodes VALUES
+        ('Simple City Defense',0,11,'Concurrent'),
+        ('Simple City Defense',1,0,'Is City Threatened'),
+        ('Simple City Defense',2,0,'Operation Defend Units'),
+        ('Simple City Defense',3,11,'Concurrent'),
+        ('Simple City Defense',4,0,'Recruit Units'),
+        ('Simple City Defense',5,8,'Priority'),
+        ('Simple City Defense',6,0,'Can Alpha City'),
+        ('Simple City Defense',7,0,'Garrison City'),
+        ('Simple City Defense',8,0,'Operation Attack City'),
+        ('Simple City Defense',9,0,'Operation Attack Units'),
+        ('Simple City Defense',10,0,'Operation Move');
+    INSERT INTO TreeData(DefnId,NodeId,TreeName,DefaultData) VALUES
+        (1,2,'Simple City Defense','5'),
+        (0,4,'Simple City Defense','1'), (6,4,'Simple City Defense','1'), (7,4,'Simple City Defense','1'),
+        (0,9,'Simple City Defense','1'), (1,9,'Simple City Defense','0'), (2,9,'Simple City Defense','1'),
+        (0,10,'Simple City Defense','1'), (1,10,'Simple City Defense','0'), (5,10,'Simple City Defense','1');
+)";
+
 // Project the stock Simple Operation Attack rows onto the columns read by the
 // builders and factory. Preserve SQL nulls, numeric strings and original IDs.
 struct CampAttackRules {

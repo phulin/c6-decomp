@@ -747,6 +747,7 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
         case NT_BUILDIMPROVEMENT: def.Data.value.emplace<BuildImprovementData>(); break;
         case NT_BUILDPRODUCTION: def.Data.value.emplace<BuildProductionData>(); break;
         case NT_CHECK_PLOT: def.Data.value.emplace<CheckPlotData>(); break;
+        case NT_CITY_ATTACK_UNITS: def.Data.value.emplace<CityAttackUnitsData>(); break;
         case NT_CLEAR_PLOT: def.Data.value.emplace<ClearPlotData>(); break;
         case NT_RESERVE_PLOT: def.Data.value.emplace<ReservePlotData>(); break;
         case NT_IS_AT_WAR: def.Data.value.emplace<IsAtWarData>(); break;
@@ -758,9 +759,9 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
         case NT_OPERATION_MOVE_ATTACK: def.Data.value.emplace<OperationAttackUnitsData>(); break;
         case NT_NAVAL_CHOOSE_TARGET: def.Data.value.emplace<NavalChooseTargetData>(); break;
         // The stock pillage row allocates an unused string in the generic shared slots.
-        case NT_NAVAL_PILLAGE: def.Data.value.emplace<SharedData<const std::string>>(); break;
+        case NT_NAVAL_PILLAGE: def.Data.value.emplace<SharedData<const String::Basic>>(); break;
         case NT_OPERATION_PILLAGE: def.Data.value.emplace<OperationPillageData>(); break;
-        case NT_PRIORITY: case NT_NOT: case NT_CITY_THREATENED:
+        case NT_PRIORITY: case NT_NOT: case NT_CITY_CAN_ALPHA: case NT_OPERATION_GARRISON_CITY: case NT_CITY_THREATENED:
         case NT_OPERATION_CITY_ATTACK: case NT_OPERATION_SIEGE_CITY: case NT_NAVAL_PATROL: break;
         default: throw UnsupportedTreeNode{};
         }
@@ -817,7 +818,7 @@ void withDataType(DataTypes type, F bind) {
     case INT_DATA: return bind.template operator()<int, INT_DATA>();
     case BOOL_DATA: return bind.template operator()<bool, BOOL_DATA>();
     case MAP_POINT_DATA: return bind.template operator()<PlotCoord, MAP_POINT_DATA>();
-    case STRING_DATA: return bind.template operator()<std::string, STRING_DATA>();
+    case STRING_DATA: return bind.template operator()<String::Basic, STRING_DATA>();
     case IMPROVEMENT_LIST: return bind.template operator()<PriorityList<ImprovementTypes>, IMPROVEMENT_LIST>();
     case ID_LIST: return bind.template operator()<PriorityList<unsigned>, ID_LIST>();
     case FIXED_POINT_DATA: return bind.template operator()<FixedPointT<8>, FIXED_POINT_DATA>();

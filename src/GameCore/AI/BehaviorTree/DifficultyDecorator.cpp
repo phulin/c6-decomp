@@ -17,7 +17,7 @@ ACTION_STATE DifficultyDecorator::Update(DecisionState & decision, NodeData & da
     auto& range = data.get<InDifficultyData>();
     constexpr HandicapTypes missing{-1};
     if (range.LowDifficulty == HandicapTypes{} && range.HighDifficulty == HandicapTypes{}) {
-        const auto resolve = [&](const std::string* name) {
+        const auto resolve = [&](const String::Basic* name) {
             if (name) {
                 const auto hash = GameCore::Utilities::MakeHash(name->c_str());
                 for (const auto& row : currentTree.manager().difficulties)

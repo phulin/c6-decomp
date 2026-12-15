@@ -274,9 +274,9 @@ City-state production registers at city priority and saves the tree ID
 before assigning the trigger. Human and major decisions remain external.
 
 Run `python3 -B tools/tree_creation.py` to check the native caller sites,
-factory ownership and emitted Clang lifetime probes. The tests use
-resolved synthetic nodes. Database construction and game-wide factory
-lookup remain pending.
+factory ownership and emitted Clang lifetime probes. The factory builds
+prototypes from gameplay SQL and copies their blackboard slots when
+the player manager creates a tree.
 
 [Tree execution](functions/tree_execution.tsv) covers the common
 manager and tree passes for already resolved nodes. The
@@ -294,7 +294,24 @@ destinations and may visit the parent again. Only completed or running
 leaf actions execute. A deferred parent still invokes its child's update.
 The raid-score test changes the score from the live game signal before
 the threshold comparison, and owner notices pass through the player's
-signals. Tests use synthetic trees and check no gameplay draws.
+signals.
+
+The stock minor and Free Cities default event selects `Simple City Tree`.
+Set `cityCommands` on the player's tree manager to the same live
+`CityCommandRequests::World` used for district orders. It must resolve
+districts to their city's combat state and provide the transfer world's
+unit manager. [City Attack](../tests/GameCore/City/Commands/RangeAttack.cpp)
+checks the priority-two control pass, ordered target previews and the
+district order. Only an admitted strike consumes a gameplay draw.
+
+The minor threat event requests `City Defense` at priority four. The
+[threat check](../tests/GameCore/AI/CityBuild.cpp) loads all eleven nodes of
+`Simple City Defense`. Its priority branch sums each movable team member's
+best [predicted hit](../tests/GameCore/Combat/Ranged.cpp) against the
+city center. It succeeds at half the remaining garrison health. The
+[garrison action](../tests/GameCore/Formation/Instance.cpp) uses controlled
+units, layer-zero occupants, planner reachability and the formation order
+registry. No stock XP2 turn trace has been compared for these decisions.
 
 The [city request path](functions/city_requests.tsv) follows the recorded return at
 `0x26dd69c` from the unit initializer. Bind a shared control factory on

@@ -92,6 +92,8 @@ private:
     friend class BehaviorTree::OperationAttackUnits;
     friend class BehaviorTree::NavalChooseTargetDecorator;
     friend class BehaviorTree::NavalPillageNode;
+    friend class BehaviorTree::CityAttackUnitsNode;
+    friend class BehaviorTree::CanAlphaStrikeCityNode;
     friend class Operation::OperationTeam;
     friend class Operation::Operation;
     friend class Operation::OperationEvaluator;

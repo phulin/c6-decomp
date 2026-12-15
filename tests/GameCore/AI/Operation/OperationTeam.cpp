@@ -947,7 +947,7 @@ void FormationMatching(Simulation::Test::ConstructionFixture& world, GameCore::P
     auto update = [&] { return BT::MakeFormationNode::Update(node.Data, player, tree); };
     check(update() == BT_ERROR);
     tree.AssignOperation(&op);
-    auto* tags = manager.EditBlackboard().GetList<std::string>(STRING_DATA);
+    auto* tags = manager.EditBlackboard().GetList<String::Basic>(STRING_DATA);
     data.CombatUnitTag.Initialize(tags, int(STRING_DATA), tags->emplace("UNITAI_COMBAT"));
     data.SupportUnitTag.Initialize(tags, int(STRING_DATA), tags->emplace("UNITAI_RANGED"));
     data.NavalUnitTag.Initialize(tags, int(STRING_DATA), tags->emplace("UNITAI_SIEGE"));
@@ -1684,7 +1684,7 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
     bind(state.RequiredAiTag, STRING_DATA, "UNITAI_UNKNOWN");
     op.editTeams()[0].m_teamMembers = {9999, 4};
     check(update() == BT_FAILURE && !state.SwapTarget && teams.dirty);
-    manager.EditBlackboard().GetList<std::string>(STRING_DATA)->at(state.RequiredAiTag.Index()) = "UNITAI_RANGED";
+    manager.EditBlackboard().GetList<String::Basic>(STRING_DATA)->at(state.RequiredAiTag.Index()) = "UNITAI_RANGED";
     check(update() == BT_FAILURE);
     auto& unit = player.EditUnits()->units.at(0x10003);
     check(!unit.GetAiPlanner());

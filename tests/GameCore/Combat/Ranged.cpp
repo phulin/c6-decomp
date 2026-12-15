@@ -9,6 +9,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/CanAlphaStrikeCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackUnits.hpp"
 #include "GameCore/AI/BehaviorTree/OperationSiegeCityNode.hpp"
@@ -1239,7 +1240,7 @@ void naval_superiority() {
     pillage.Data.SyncNodeData(pillage.NodeType, manager.EditBlackboard());
     check(state.DomainString.Get() && *state.DomainString.Get() == "DOMAIN_SEA" &&
           state.FailIfNoTarget.Get() && !*state.FailIfNoTarget.Get() && pillage.NumSharedData == 1 &&
-          *pillage.Data.get<BT::SharedData<const std::string>>().Get() == "No Value",
+          *pillage.Data.get<BT::SharedData<const String::Basic>>().Get() == "No Value",
           "naval decorator defaults and unused stock pillage string survive prototype copy");
     const auto choose = [&] { return tree->UpdateNode(9, owner, decorator, decision); };
     const auto update = [&] { return tree->UpdateNode(13, owner, pillage, tree->editDecisions()[13]); };
@@ -2446,6 +2447,36 @@ void operation_district(bool stockTree, bool naval = false) {
               "unarmed district leaves both return slots clear");
     }
     f.a.unit.SetAiPlanner(&planner);
+    if (!stockTree && !naval) {
+        auto* previous = std::exchange(game.GetSignals().build, &f.builder);
+        auto& defender = f.yields.players.slots[barbarian];
+        const auto previousViewer = defender;
+        defender = {barbarian, &f.viewer};
+        GameCore::City::Districts zoning{districts, f.yields, {&work}};
+        city.queue.effects.districts = &zoning;
+        auto previousCity = std::exchange(f.plot.city_id, city.GetID());
+        const auto alpha = [&] {
+            return BT::CanAlphaStrikeCityNode::Update(node.Data, BT_READY, false, owner, tree);
+        };
+        const int best = std::max(preview->ExpectedDamage[0], preview->ExpectedDamage[1]);
+        fort.damage = 200 - 2 * best - 1;
+        check(alpha() == BT_FAILURE, "only the best predicted hit per member counts against odd remaining health");
+        ++fort.damage;
+        check(alpha() == BT_SUCCESS, "recycled member reaches exactly half remaining garrison health");
+        f.a.unit.operations.delayed_death = true;
+        check(alpha() == BT_FAILURE, "pending death removes the member from the damage sum");
+        f.a.unit.operations.delayed_death = false;
+        fort.damage = 200 - 4 * best;
+        members.push_back(archer);
+        check(alpha() == BT_SUCCESS && f.gameplay.calls == 601 && f.gameplay.seed == 0xb3d48262,
+              "duplicate member slots count twice without resolving combat or advancing RNG");
+        members.pop_back();
+        fort.damage = 0;
+        f.plot.city_id = previousCity;
+        city.queue.effects.districts = nullptr;
+        defender = previousViewer;
+        game.GetSignals().build = previous;
+    }
     GameCore::Unit::Manager lifetime{f.cities};
     FormationCommands::State formations{lifetime, {}, [&](GameCore::Unit::Instance& u) -> auto& {
         check(&u == &f.a.unit, "attack actor");

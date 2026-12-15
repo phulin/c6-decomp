@@ -256,7 +256,7 @@ int main() {
     boardState();
     slots<INT_DATA>(-101);
     slots<BOOL_DATA>(true);
-    slots<STRING_DATA>(std::string("storage"));
+    slots<STRING_DATA>(String::Basic("storage"));
     slots<MAP_POINT_DATA>(Simulation::PlotCoord{17, -4});
     slots<FIXED_POINT_DATA>(FixedPointT<8>::FromRaw(-257));
     priorities<UNIT_LIST, UnitTypes>();

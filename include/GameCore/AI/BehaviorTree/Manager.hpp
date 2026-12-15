@@ -3,6 +3,7 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "RecycledIDContainer.hpp"
 
+namespace Simulation::CityCommandRequests { struct World; }
 namespace Simulation::Initialization { struct StartingGrants; }
 
 #include "FAutoArchive.hpp"
@@ -79,6 +80,7 @@ public:
     GameCore::Game::Instance* game{};
     Simulation::Initialization::StartingGrants* grants{};
     GameCore::Barbarian::Manager* barbarians{};
+    const Simulation::CityCommandRequests::World* cityCommands{};
     std::span<const Definition::Difficulty> difficulties;
     int currentTurn() const;
     int adjustTurns(int turns) const;

@@ -5081,7 +5081,7 @@ void plotReservations() {
     check(decide() == BT_SUCCESS && !ai.IsReserved(point) && state.ReservedLoc == 1 &&
           hold.Controller == none && !hold.Value.raw && !hold.Tag && !ai.GetReservedPlot(controller, 0).IsValid(),
           "absent point releases the old slot and preserves node state");
-    auto* strings = tree->EditBlackboard().GetList<std::string>(bt::DataTypes::STRING_DATA);
+    auto* strings = tree->EditBlackboard().GetList<String::Basic>(bt::DataTypes::STRING_DATA);
     state.ReservationTag.Initialize(strings, int(bt::DataTypes::STRING_DATA), strings->emplace("District"));
     *decode.OutputLocation.Get() = point;
     *decode.OutputCity.Get() = none;
@@ -11594,24 +11594,31 @@ void threats() {
     a.UpdateBuildQueueForThreat();
     check(a.workingContract()->GetProgress() == Progress::CP_CANCELLED && q.Front(), "war footing cancels but retains queue");
     a.setThreatState(GameCore::AI::Control::ControlPriority{3}, true);
-    setCityEvent(a, 5, "defend");
-    GameCore::Definition::BehaviorTreeCollection rows;
-    auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
-    row->SetTreeName("defend city");
-    row->SetCollectionIndex(0);
-    rows.push_back(std::move(row));
-    Simulation::Test::BehaviorTreeGame treeGame;
-    auto& factory = GameCore::AI::BehaviorTree::Factory::Edit();
-    factory.configure(rows)[0].Initialize(1, factory.prototypeManager(), true);
-    GameCore::AI::BehaviorTree::Manager trees;
+    setCityEvent(a, 5, "City Defense");
+    namespace bt = GameCore::AI::BehaviorTree;
     Simulation::Test::DefinitionContext definitions;
     definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    Simulation::Test::BehaviorTreeGame treeGame(&definitions.global_ai);
+    definitions.global_ai.Initialize();
+    Simulation::Test::CampAttackRules sql(false, false, Simulation::Test::simpleCityDefense);
+    bt::BehaviorTree::InitializeUpdateFunctions();
+    auto& factory = bt::Factory::Edit();
+    factory.Initialize();
+    bt::Manager trees;
     GameCore::AI::Targets targets;
-    GameCore::AI::Operation::OperationDef def;
-    def.NameHash = static_cast<int>(GameCore::Utilities::MakeHash("defend"));
-    def.BehaviorTreeName = "defend city";
-    def.Priority = GameCore::AI::Control::ControlPriority{2};
-    def.OpType = 0;
+    GameCore::Definition::TargetTypeCollection types;
+    for (auto name : {"TARGET_FRIENDLY_CITY", "TARGET_ENEMY_COMBAT_DISTRICT"}) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.size());
+        types.push_back(std::move(row));
+    }
+    targets.targetTypes = &types;
+    GameCore::AI::Operation::OperationDef def{"City Defense", int(GameCore::Utilities::MakeHash("City Defense")),
+                                             GameCore::AI::AiTargetType{0}, "Simple City Defense"};
+    def.EnemyType = "NONE";
+    def.Priority = GameCore::AI::Control::ControlPriority{4};
+    def.OpType = 1;
     GameCore::AI::Military military;
     auto& player = f.game.players[0];
     player.player_signals = std::make_unique<GameCore::Player::Signals>();
@@ -11625,7 +11632,7 @@ void threats() {
     trees.Initialize(&player);
     military.bind(player);
     military.addEvaluator(def);
-    military.GetAllowedOperationTypes()[0] = 1;
+    military.GetAllowedOperationTypes()[1] = 1;
     f.record.name = "Geneva";
     a.CheckForThreat();
     check(!q.Front() && a.workingContract()->GetProgress() == Progress::CP_FAILED && a.eventTrees()[5] == none,
@@ -11639,6 +11646,15 @@ void threats() {
           operation->rallyPoint() == center && tree->ownerName() == "Defense Geneva" &&
           !tree->GetPresentValue().GetRaw() && tree->GetRecruitPriority() == GameCore::AI::Control::ControlPriority{3},
           "unknown city uses zero value and sets defense target, rally and recruit priority");
+    using enum bt::NODE_TYPE;
+    check(tree->definitions().size() == 11 && tree->definitions()[6].NodeType == NT_CITY_CAN_ALPHA &&
+          tree->definitions()[7].NodeType == NT_OPERATION_GARRISON_CITY &&
+          !tree->definitions()[6].NumSharedData && !tree->definitions()[7].NumSharedData,
+          "stock priority branch has no assigned data slots");
+    using enum bt::ACTION_STATE;
+    check(tree->UpdateNode(6, player, tree->editDefinitions()[6], tree->editDecisions()[6]) == BT_FAILURE &&
+          tree->UpdateNode(7, player, tree->editDefinitions()[7], tree->editDecisions()[7]) == BT_FAILURE,
+          "no observed city center or controlled defenders");
     a.CheckForThreat();
     check(military.GetAllOperations().size() == 1 &&
           !military.StartMilitaryOperation(def.NameHash, center, true), "reuse tree and enforce type quota");
@@ -11744,6 +11760,7 @@ void threats() {
     check(military.GetOperation(0x20000) == replacement, "stale end preserves replacement");
     trees.DestroyTree(a.eventTrees()[5], replacement->GetControlId());
     check(military.GetAllOperations().size() == 0 && !f.gameplay.calls, "no gameplay draws for defense setup");
+    factory.Uninitialize();
     GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
 }
 

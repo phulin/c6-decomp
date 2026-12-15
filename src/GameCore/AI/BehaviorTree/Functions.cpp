@@ -488,6 +488,7 @@ void InitializeBehaviorTreeNodeIndices() {
     bind(NT_BUILDIMPROVEMENT, "Build Improvement");
     bind(NT_BUILDPRODUCTION, "Build Production");
     bind(NT_CHECK_PLOT, "Check Plot");
+    bind(NT_CITY_ATTACK_UNITS, "City Attack");
     bind(NT_CLEAR_PLOT, "Clear Plot");
     bind(NT_RESERVE_PLOT, "Reserve Plot");
     bind(NT_IS_AT_WAR, "Is At War");
@@ -501,6 +502,8 @@ void InitializeBehaviorTreeNodeIndices() {
     bind(NT_NAVAL_CHOOSE_TARGET, "Naval Choose Target");
     bind(NT_NAVAL_PATROL, "Naval Patrol");
     bind(NT_NAVAL_PILLAGE, "Naval Pillage");
+    bind(NT_OPERATION_GARRISON_CITY, "Garrison City");
+    bind(NT_CITY_CAN_ALPHA, "Can Alpha City");
     bind(NT_CITY_THREATENED, "Is City Threatened");
 }
 

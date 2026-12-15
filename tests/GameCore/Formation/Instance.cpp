@@ -39,6 +39,7 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/MoveUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/NavalPatrolNode.hpp"
+#include "GameCore/AI/BehaviorTree/OperationGarrisonCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationMoveNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CultureAi.hpp"
@@ -1077,6 +1078,141 @@ void moveUnitNode() {
     check(cells.empty() && !influence.GetInfluence(target), "uninitialize clears influence");
 }
 
+void garrisonCity() {
+    namespace AI = GameCore::AI;
+    namespace BT = AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    f.game.allocation = {0};
+    f.processor.players[0].valid = true;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Military military;
+    player.military_ai = &military;
+    AI::Control::Manager control;
+    control.initialized = true;
+    player.ai_control = &control;
+    BT::Manager manager;
+    manager.Initialize(&player);
+    player.behavior_trees = &manager;
+    auto& slot = f.config.slots[0];
+    slot.status = 1;
+    slot.level = Religion::minor_level;
+    auto* tree = manager.CreateBehaviorTree("Simple City Defense", "Defense Geneva", nullptr, nullptr);
+    check(tree && tree->definitions().size() == 11, "stock defense loaded");
+    auto& op = military.install(0x10003, player);
+    tree->AssignOperation(&op);
+    tree->AddToAiControl(player, AI::Control::ControlPriority{4});
+    auto& team = op.editTeams().emplace_back();
+    const auto target = f.neighbor(0)->location;
+    op.editTarget().TargetType = AI::AiTargetType{0};
+    op.editTarget().Location = target;
+    AI::Targets targets;
+    GameCore::Definition::TargetTypeCollection types;
+    auto friendly = std::make_unique<GameCore::Definition::TargetType>();
+    friendly->SetTargetType("TARGET_FRIENDLY_CITY");
+    friendly->SetCollectionIndex(0);
+    types.push_back(std::move(friendly));
+    targets.targetTypes = &types;
+    player.external_targets = &targets;
+    auto& node = tree->editDefinitions()[7];
+    auto update = [&] { return tree->UpdateNode(7, player, node, tree->editDecisions()[7]); };
+    auto execute = [&] { BT::OperationGarrisonCityNode::Execute(node.Data, *tree, manager, player); };
+    slot.level = Initialization::major;
+    check(update() == BT_FAILURE, "major garrisons remain external");
+    slot.level = Religion::minor_level;
+    check(update() == BT_FAILURE, "no controlled units");
+    auto a = f.add(0);
+    auto& unit = a.unit;
+    const auto origin = unit.GetLocation();
+    NpcUnit controlled{.controller = tree->GetControlId(), .record = &unit};
+    control.units.push_back(&controlled);
+    unit.SetAiController(controlled.controller);
+    // Run the stock priority branch, including parent propagation and the
+    // transition from the failed district decision to the garrison leaf.
+    for (unsigned i = 5; i < 8; i = tree->Next(i))
+        tree->editActions()[i] = tree->UpdateNode(i, player, tree->editDefinitions()[i], tree->editDecisions()[i]);
+    check(tree->actions()[5] == BT_RUNNING && tree->actions()[6] == BT_FAILURE && tree->actions()[7] == BT_RUNNING,
+          "the stock branch falls back to controlled units without team membership");
+    auto& group = a.operations.formation->formation;
+    GameCore::Rules::Players::Shared::Instance rules{f.map, group, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    rules.visible = [](auto, auto) { return true; };
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    AI::Planning::Instance planner;
+    planner.bindPlacement(unit, f.grants, rules, plots);
+    planner.Initialize(&unit, targets, 2);
+    unit.SetAiPlanner(&planner);
+    AI::InfluenceMap influence;
+    influence.bindMap(f.map).resize(f.map.GetPlotCount());
+    MovementOrders orders{f, a, rules, influence};
+    execute();
+    check(!unit.HasProcessedTurn() && unit.GetLocation() == origin, "no reachable candidate");
+    planner.AddReachablePosition(target, origin, 1, {}, false);
+    tree->DoGameCoreActions(tree->GetRequestPriority());
+    check(unit.GetLocation() == target && unit.HasProcessedTurn() && !a.operations.unit.GetMovesRemaining(),
+          "a melee arrival through the operation queue ends movement");
+    team.m_localTeamStrength = 11;
+    roster.manager.SetProcessedTurn(unit.GetID(), false);
+    a.operations.unit.remaining_q8 = group.remaining_q8 = 256;
+    execute();
+    check(unit.HasProcessedTurn() && unit.GetAIType() == GameCore::UnitAITypes{4} && a.operations.unit.remaining_q8 == 256,
+          "a favorable advantage preserves movement for the incumbent");
+    team.m_localTeamStrength = 10;
+    roster.manager.SetProcessedTurn(unit.GetID(), false);
+    execute();
+    check(unit.HasProcessedTurn() && !a.operations.unit.GetMovesRemaining() && !f.gameplay.calls,
+          "at ten advantage the incumbent holds the city without RNG");
+    // A unit on the city outside the controller is a layer-zero fallback.
+    // It supplies no comparison score, so another equal warrior may replace it.
+    controlled.controller = UINT32_MAX;
+    unit.SetAiController(UINT32_MAX);
+    roster.manager.SetProcessedTurn(unit.GetID(), false);
+    a.operations.unit.remaining_q8 = group.remaining_q8 = 512;
+    auto relief = f.add(0);
+    auto& guard = relief.unit;
+    NpcUnit incoming{.controller = tree->GetControlId(), .record = &guard};
+    guard.SetAiController(incoming.controller);
+    control.units.push_back(&incoming);
+    auto& reliefGroup = relief.operations.formation->formation;
+    GameCore::Rules::Players::Shared::Instance reliefRules{f.map, reliefGroup, f.roster.units, 0, 0};
+    reliefRules.players = rules.players;
+    reliefRules.definitions = rules.definitions;
+    reliefRules.visible = rules.visible;
+    AI::Planning::Instance reliefPlan;
+    reliefPlan.bindPlacement(guard, f.grants, reliefRules, plots);
+    reliefPlan.Initialize(&guard, targets, 2);
+    reliefPlan.AddReachablePosition(target, origin, 1, Q8{1}, false);
+    reliefPlan.AddReachablePosition(origin, origin, 1, Q8{2}, false);
+    guard.SetAiPlanner(&reliefPlan);
+    MovementOrders swap{f, relief, reliefRules, influence};
+    swap.world.edit = [&](const Movement::Unit& moving) {
+        return &moving == &a.operations.unit ? &a.operations : &relief.operations;
+    };
+    execute();
+    check(guard.HasProcessedTurn() && unit.HasProcessedTurn() && guard.GetLocation() == target &&
+          unit.GetLocation() == origin && guard.GetAIType() == GameCore::UnitAITypes{4} &&
+          unit.GetAIType() == AI::UnitProduction::DefaultUnitAi(GameCore::UnitTypes{unit.GetType()}) &&
+          !relief.operations.unit.GetMovesRemaining() && !f.gameplay.calls,
+          "map incumbent swaps with equal melee relief, both processed with new roles");
+    guard.SetAiPlanner(nullptr);
+    unit.SetAiPlanner(nullptr);
+    manager.DestroyTree(tree->GetTreeId(), UINT32_MAX);
+}
+
 void operationMoveNode() {
     namespace AI = GameCore::AI;
     namespace BT = AI::BehaviorTree;
@@ -1224,7 +1360,7 @@ void operationMoveNode() {
         auto& choice = AI::GrandStrategicTest::evaluators(strategy).emplace_back();
         choice.region = region->GetID();
         choice.has_location = true;
-        auto* tags = manager.EditBlackboard().GetList<std::string>(STRING_DATA);
+        auto* tags = manager.EditBlackboard().GetList<String::Basic>(STRING_DATA);
         data.LeaderUnitTag.Initialize(tags, int(STRING_DATA), tags->emplace("UNITAI_SETTLE"));
         data.LeaderAiType = GameCore::UnitAITypes{0};
         const PlotCoord unreachable{origin.x, f.map.GetGridHeight()};
@@ -7213,11 +7349,12 @@ int main() {
         std::optional<Test::CampAttackRules> rows;
         Test::BehaviorTreeGame game(&definitions.global_ai);
         definitions.global_ai.Initialize();
-        rows.emplace(true);
+        rows.emplace(true, false, Test::simpleCityDefense);
         GameCore::AI::BehaviorTree::BehaviorTree::InitializeUpdateFunctions();
         GameCore::AI::BehaviorTree::Factory::Edit().Initialize();
         for (bool hostile : {false, true})
             std::make_unique<TacticalScenario>(2, 1, true)->navalPatrol(definitions, naval, hostile);
+        garrisonCity();
         campOrders(definitions, false);
         campOrders(definitions, true, false);
         campOrders(definitions, true);

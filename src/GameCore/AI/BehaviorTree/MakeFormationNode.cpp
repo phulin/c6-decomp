@@ -21,7 +21,7 @@ ACTION_STATE MakeFormationNode::Update(NodeData& data, const Player::Instance& o
     if (!operation) return BT_ERROR;
     auto& fields = data.get<MakeFormationData>();
     if (auto* destroy = fields.DestroyFormation.Get(); destroy && *destroy) return BT_SUCCESS;
-    const auto hash = [](const SharedData<const std::string>& field) {
+    const auto hash = [](const SharedData<const String::Basic>& field) {
         const auto* value = field.Get();
         return value ? Utilities::MakeHash(value->c_str()) : UINT32_MAX;
     };

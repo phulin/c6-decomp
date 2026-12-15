@@ -15,6 +15,9 @@
 #include "GameCore/AI/BehaviorTree/BuildImprovementNode.hpp"
 #include "GameCore/AI/BehaviorTree/BuildProductionNode.hpp"
 #include "GameCore/AI/BehaviorTree/CheckPlotNode.hpp"
+#include "GameCore/AI/BehaviorTree/CanAlphaStrikeCityNode.hpp"
+#include "GameCore/AI/BehaviorTree/OperationGarrisonCityNode.hpp"
+#include "GameCore/AI/BehaviorTree/CityAttackUnitsNode.hpp"
 #include "GameCore/AI/BehaviorTree/ClearPlotNode.hpp"
 #include "GameCore/AI/BehaviorTree/PurchasePlotNode.hpp"
 #include "GameCore/AI/BehaviorTree/CancelContractNode.hpp"
@@ -1665,6 +1668,9 @@ void BehaviorTree::InitializeUpdateFunctions() {
     };
     slot(NT_OPERATION_ATTACK).leaf = OperationAttackTarget::Update;
     slot(NT_OPERATION_ATTACK).execute = OperationAttackTarget::Execute;
+    slot(NT_CITY_CAN_ALPHA).decision = CanAlphaStrikeCityNode::Update;
+    slot(NT_OPERATION_GARRISON_CITY).leaf = OperationGarrisonCityNode::Update;
+    slot(NT_OPERATION_GARRISON_CITY).execute = OperationGarrisonCityNode::Execute;
     slot(NT_CITY_THREATENED).decision = IsCityThreatenedNode::Update;
     slot(NT_DECODE_TRIGGER).decision = DecodeTriggerNode::Update;
     slot(NT_CONCURRENT).selector = ConcurrentNode::Update;
@@ -1738,6 +1744,8 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_BUILDPRODUCTION).leaf = BuildProductionNode::Update;
     slot(NT_BUILDPRODUCTION).execute = BuildProductionNode::Execute;
     slot(NT_CHECK_PLOT).decision = CheckPlotNode::Update;
+    slot(NT_CITY_ATTACK_UNITS).leaf = CityAttackUnitsNode::Update;
+    slot(NT_CITY_ATTACK_UNITS).execute = CityAttackUnitsNode::Execute;
     slot(NT_CLEAR_PLOT).leaf = ClearPlotNode::Update;
     slot(NT_CLEAR_PLOT).execute = ClearPlotNode::Execute;
     slot(NT_RESERVE_PLOT).decision = ReservePlotNode::Update;

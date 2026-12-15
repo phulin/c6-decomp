@@ -996,7 +996,7 @@ void BarbarianCityAttack() {
     operation.Uninitialize();
     w.trees.DestroyTree(id, UINT32_MAX);
     check(!w.trees.FindById(id) && w.control.controllers.empty() && !w.signals.request_units.count);
-    auto* slots = w.trees.EditBlackboard().GetList<std::string>(STRING_DATA);
+    auto* slots = w.trees.EditBlackboard().GetList<String::Basic>(STRING_DATA);
     for (auto i = strings.rbegin(); i != strings.rend(); ++i) check(slots->emplace("") == *i);
     check(!w.gameplay.GetCallCount() && w.gameplay.GetSeed() == 321);
     w.control.units.clear();
@@ -1783,7 +1783,7 @@ void AvailableUnits(World& w) {
     needed.push_back(needed.front());
     check(update() == BT_SUCCESS && output.size() == 6 && tie.controller == UINT32_MAX);
     needed.clear();
-    w.trees.EditBlackboard().GetList<std::string>(STRING_DATA)->at(d.UnitTypeName.Index()) = "UNKNOWN";
+    w.trees.EditBlackboard().GetList<String::Basic>(STRING_DATA)->at(d.UnitTypeName.Index()) = "UNKNOWN";
     check(update() == BT_SUCCESS && output.empty());
 
     struct Effects : Simulation::Combat::HealthEffects, Simulation::SkipTurn::Effects {

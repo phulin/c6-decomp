@@ -86,7 +86,7 @@ private:
     BlackboardVector<int> m_intData;
     BlackboardVector<bool> m_boolData;
     BlackboardVector<Simulation::PlotCoord> m_plotData;
-    BlackboardVector<std::string> m_stringData;
+    BlackboardVector<String::Basic> m_stringData;
     BlackboardVector<PriorityList<ImprovementTypes>> m_improvementsData;
     BlackboardVector<PriorityList<unsigned>> m_idData;
     BlackboardVector<FixedPointT<8>> m_fixedPointData;

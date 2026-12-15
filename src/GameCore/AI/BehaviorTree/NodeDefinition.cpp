@@ -50,7 +50,7 @@ void visitHandles(Data& node, F visit) {
         } else if constexpr (std::is_same_v<T, NavalChooseTargetData>) {
             visit(d.DomainString);
             visit(d.FailIfNoTarget);
-        } else if constexpr (std::is_same_v<T, SharedData<const std::string>>) {
+        } else if constexpr (std::is_same_v<T, SharedData<const String::Basic>>) {
             visit(d);
         } else if constexpr (std::is_same_v<T, OperationPillageData>) {
             visit(d.PillageDistricts);
@@ -119,6 +119,8 @@ void visitHandles(Data& node, F visit) {
             visit(d.HarvestResource);
             visit(d.BuilderList);
             visit(d.PlotToMove);
+        } else if constexpr (std::is_same_v<T, CityAttackUnitsData>) {
+            visit(d.PreferredTag);
         } else if constexpr (std::is_same_v<T, ClearPlotData>) {
             visit(d.BuilderUnit);
             visit(d.ReleaseWhenDone);
@@ -202,7 +204,7 @@ constexpr DataTypes fieldKind() {
     using enum DataTypes;
     if constexpr (std::is_same_v<T, int>) return INT_DATA;
     else if constexpr (std::is_same_v<T, bool>) return BOOL_DATA;
-    else if constexpr (std::is_same_v<T, std::string>) return STRING_DATA;
+    else if constexpr (std::is_same_v<T, String::Basic>) return STRING_DATA;
     else if constexpr (std::is_same_v<T, PlotCoord>) return MAP_POINT_DATA;
     else if constexpr (std::is_same_v<T, FixedPointT<8>>) return FIXED_POINT_DATA;
     else if constexpr (std::is_same_v<T, PriorityList<UnitTypes>>) return UNIT_LIST;
@@ -255,7 +257,7 @@ template SharedData<PriorityList<BuildingTypes>>& NodeDefinition::Get<PriorityLi
 template SharedData<int>& NodeDefinition::Get<int>(unsigned);
 template SharedData<bool>& NodeDefinition::Get<bool>(unsigned);
 template SharedData<PlotCoord>& NodeDefinition::Get<PlotCoord>(unsigned);
-template SharedData<std::string>& NodeDefinition::Get<std::string>(unsigned);
+template SharedData<String::Basic>& NodeDefinition::Get<String::Basic>(unsigned);
 template SharedData<PriorityList<ImprovementTypes>>& NodeDefinition::Get<PriorityList<ImprovementTypes>>(unsigned);
 template SharedData<PriorityList<unsigned>>& NodeDefinition::Get<PriorityList<unsigned>>(unsigned);
 template SharedData<FixedPointT<8>>& NodeDefinition::Get<FixedPointT<8>>(unsigned);

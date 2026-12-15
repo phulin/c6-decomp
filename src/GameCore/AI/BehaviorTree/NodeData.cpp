@@ -3203,7 +3203,7 @@ void NodeData::SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore
     using enum NODE_TYPE;
     auto rebind = [&](auto&... fields) { (fields.Reinit(blackboard), ...); };
     switch (node) {
-    case NT_PRIORITY: case NT_NOT: case NT_CITY_THREATENED: case NT_NAVAL_PATROL:
+    case NT_PRIORITY: case NT_NOT: case NT_CITY_CAN_ALPHA: case NT_OPERATION_GARRISON_CITY: case NT_CITY_THREATENED: case NT_NAVAL_PATROL:
     case NT_NAVAL_PILLAGE: case NT_OPERATION_IS_READY: case NT_OPERATION_CITY_ATTACK:
     case NT_OPERATION_SIEGE_CITY:
         return;
@@ -3305,6 +3305,7 @@ void NodeData::SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore
         return rebind(d.PlotToCheck, d.DistrictToCheck, d.BuildingsToCheck, d.ImprovementsToCheck,
                       d.HarvestResource, d.BuilderList, d.PlotToMove);
     }
+    case NT_CITY_ATTACK_UNITS: return rebind(get<CityAttackUnitsData>().PreferredTag);
     case NT_CLEAR_PLOT: {
         auto& d = get<ClearPlotData>();
         return rebind(d.BuilderUnit, d.ReleaseWhenDone, d.PlotToClear, d.ResourceHarvesting);
@@ -3921,7 +3922,7 @@ void NodeData::UninitializeData(NODE_TYPE node) {
     */
     using enum NODE_TYPE;
     switch (node) {
-    case NT_CITY_THREATENED: case NT_NAVAL_PATROL: case NT_NAVAL_PILLAGE: return;
+    case NT_CITY_CAN_ALPHA: case NT_OPERATION_GARRISON_CITY: case NT_CITY_THREATENED: case NT_NAVAL_PATROL: case NT_NAVAL_PILLAGE: return;
     case NT_NAVAL_CHOOSE_TARGET:
         get<NavalChooseTargetData>().DomainString.Release();
         get<NavalChooseTargetData>().FailIfNoTarget.Release();
@@ -4139,6 +4140,9 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         data.PlotToMove.Release();
         break;
     }
+    case NT_CITY_ATTACK_UNITS:
+        get<CityAttackUnitsData>().PreferredTag.Release();
+        break;
     case NT_CLEAR_PLOT: {
         auto& data = get<ClearPlotData>();
         data.BuilderUnit.Release();

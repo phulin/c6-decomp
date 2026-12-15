@@ -59,8 +59,21 @@ void NodeDefinitionSlots() {
     auto& formation = node.Data.value.emplace<MakeFormationData>();
     bindSlot(node, 0, formation.DestroyFormation, board, BOOL_DATA);
     bindSlot(node, 3, formation.SupportUnitTag, board, STRING_DATA);
-    *node.Get<std::string>(3).Get() = "Support";
-    check(*formation.SupportUnitTag.Get() == "Support" && !node.Get<std::string>(1).Get());
+    *node.Get<String::Basic>(3).Get() = "Support";
+    check(*formation.SupportUnitTag.Get() == "Support" && !node.Get<String::Basic>(1).Get());
+
+    static_assert(sizeof(CityAttackUnitsData) == 24 && offsetof(CityAttackUnitsData, TagHash) == 16 &&
+                  offsetof(CityAttackUnitsData, AttackedUnit) == 20);
+    auto& city = node.Data.value.emplace<CityAttackUnitsData>();
+    bindSlot(node, 0, city.PreferredTag, board, STRING_DATA);
+    const auto index = city.PreferredTag.Index();
+    auto* tags = board.GetList<String::Basic>(STRING_DATA);
+    tags->at(index) = "UNITTYPE_SIEGE";
+    node.Get<String::Basic>(0).Initialize(nullptr, int(STRING_DATA), index);
+    node.Data.SyncNodeData(NODE_TYPE::NT_CITY_ATTACK_UNITS, board);
+    check(*city.PreferredTag.Get() == "UNITTYPE_SIEGE" && node.sharedSlots()[0].index == index);
+    node.Data.UninitializeData(NODE_TYPE::NT_CITY_ATTACK_UNITS);
+    check(tags->emplace("recycled") == int(index));
 
     auto& attack = node.Data.value.emplace<OperationAttackUnitsData>();
     for (unsigned i = 0; i < 5; ++i) node.Get<bool>(i).Initialize(nullptr, int(BOOL_DATA), 0);

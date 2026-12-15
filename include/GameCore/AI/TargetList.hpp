@@ -22,6 +22,7 @@ public:
     virtual ~TargetList();
     TargetList(GameCore::AI::TargetList && rhs);
     GameCore::AI::TargetList & operator=(GameCore::AI::TargetList && rhs);
+    // Linux XP2 RVA 0x26de430
     // Linux XP2 RVA 0x26e94a0
     // Linux XP2 RVA 0x26e9ca0
     // Linux XP2 RVA 0x26e9d50
