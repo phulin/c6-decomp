@@ -1,11 +1,11 @@
 rva	implementation	test	status	limits
 0x2ccef60	GameCore::Map::Territory::Container::GetCount	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
 0x2d1a280	GameCore::Map::Territory::Builder::Get	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Current map component via the explicit game context.
-0x2d1a2a0	GameCore::Map::Territory::Builder::Get	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Direct map component storage.
-0x2d1a2c0	GameCore::Map::Territory::Builder::Get	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Direct map component storage.
+0x2d1a2a0	GameCore::Map::Territory::Builder::Get	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Uses the registered slot, with standalone ownership before registration.
+0x2d1a2c0	GameCore::Map::Territory::Builder::Get	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Uses the registered slot, with standalone ownership before registration.
 0x2d1a2e0	GameCore::Map::Territory::Builder::Edit	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Current map component via the explicit game context.
-0x2d1a300	GameCore::Map::Territory::Builder::Edit	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Direct map component storage.
-0x2d1a320	GameCore::Map::Territory::Builder::Edit	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Direct map component storage.
+0x2d1a300	GameCore::Map::Territory::Builder::Edit	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Uses the registered slot, with standalone ownership before registration.
+0x2d1a320	GameCore::Map::Territory::Builder::Edit	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Uses the registered slot, with standalone ownership before registration.
 0x2d1a430	GameCore::Map::Territory::Builder::Builder	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
 0x2d1a480	GameCore::Map::Territory::Builder::~Builder	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
 0x2d1a4e0	GameCore::Map::Territory::Builder::Initialize	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Uses the shared search and game signal. Geometry requires positive dimensions.
@@ -39,10 +39,10 @@ rva	implementation	test	status	limits
 0x2d1da10	Simulation::Map::OceanSplitter::CountMark	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	-
 0x2d1dab0	Simulation::Map::OceanSplitter::MarkImpassable	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	MarkTiles specialization. Resolved plot impassability.
 0x2d1db60	Simulation::Map::OceanSplitter::FindSingularPoints	tests/GameCore/Map/Territory/Builder.cpp flood	implemented	Valid seed queue with distinct source and target marks.
-0x2d1e1f0	GameCore::Map::Territory::Container::Get	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Direct map component storage.
-0x2d1e210	GameCore::Map::Territory::Container::Get	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Direct map component storage.
-0x2d1e250	GameCore::Map::Territory::Container::Edit	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Direct map component storage.
-0x2d1e270	GameCore::Map::Territory::Container::Edit	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Direct map component storage.
+0x2d1e1f0	GameCore::Map::Territory::Container::Get	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Uses the registered slot, with standalone ownership before registration.
+0x2d1e210	GameCore::Map::Territory::Container::Get	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Uses the registered slot, with standalone ownership before registration.
+0x2d1e250	GameCore::Map::Territory::Container::Edit	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Uses the registered slot, with standalone ownership before registration.
+0x2d1e270	GameCore::Map::Territory::Container::Edit	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Uses the registered slot, with standalone ownership before registration.
 0x2d1e380	GameCore::Map::Territory::Container::Container	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
 0x2d1e430	GameCore::Map::Territory::Container::GetLandCount	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
 0x2d1e4e0	GameCore::Map::Territory::Container::GetCountOfSize	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
@@ -58,3 +58,10 @@ rva	implementation	test	status	limits
 0x2d1e770	GameCore::Map::Territory::Container::GetSizeNthSmallest	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Positive ranks. Nonpositive input returns -1.
 0x2d1ea50	GameCore::Map::Territory::Container::GetAtPlot	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
 0x2d1eaa0	GameCore::Map::Territory::Container::GetAtPlot	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
+0x2d1a340	GameCore::Map::Territory::Builder::RegisterComponent	tests/GameCore/Map/Territory/Builder.cpp registry_lifetime	implemented	Records the index returned by registration on the current map. Explicit registry replaces global map lookup.
+0x2d1a3b0	GameCore::Map::Territory::Builder::CreateComponent	tests/GameCore/Map/Territory/Builder.cpp registry_lifetime	implemented	Allocates the typed component with the supplied map parent. Ordinary C++ allocation and constructor unwind replace platform heap diagnostics. Host geometry and game signals resolve on initialization.
+0x2d1a4c0	GameCore::Map::Territory::Builder::~Builder	tests/GameCore/Map/Territory/Builder.cpp registry_lifetime	implemented	Virtual deletion through the owning map entry. The complete destructor releases the finder and subscription.
+0x2d1e290	GameCore::Map::Territory::Container::RegisterComponent	tests/GameCore/Map/Terrain/Builder.cpp register_terrain	implemented	Records the index returned by registration on the current map. Explicit registry replaces global map lookup.
+0x2d1e300	GameCore::Map::Territory::Container::CreateComponent	tests/GameCore/Map/Terrain/Builder.cpp register_terrain	implemented	Allocates the typed component with the supplied map parent. Ordinary C++ allocation and constructor unwind replace platform heap diagnostics. An installed registry can also take ownership of a preexisting standalone container.
+0x2d1e3e0	GameCore::Map::Territory::Container::~Container	tests/GameCore/Map/Terrain/Builder.cpp register_terrain	implemented	Automatic release of plot IDs and recycled territory storage.
+0x2d1e410	GameCore::Map::Territory::Container::~Container	tests/GameCore/Map/Terrain/Builder.cpp register_terrain	implemented	Virtual deletion through the owning map entry.

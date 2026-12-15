@@ -451,9 +451,9 @@ void eruption_risk() {
     GameCore::Map::River::Manager rivers{f.yields};
     MapTurn::VolcanoManager manager{f.terrain, game, events, rivers};
     events.features = &manager;
-    check(manager.parent == &f.map && &events.features->rules == &f.yields &&
+    check(manager.parent == &f.map && &events.features->Rules() == &f.yields &&
           events.features->susceptible.empty() && manager.plot_data.empty() &&
-          manager.rules.features.changes.empty() && manager.terrain.volcano_by_plot.empty() &&
+          manager.Rules().features.changes.empty() && manager.terrain.volcano_by_plot.empty() &&
           manager.world.volcanoes.normal.empty() && manager.world.volcanoes.wonders.empty() &&
           manager.events.climate.ice.empty() && manager.natural_wonder_flag == 0x80000000u,
           "feature component starts with shared empty map, climate and event stores");

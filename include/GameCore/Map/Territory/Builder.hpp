@@ -8,7 +8,8 @@
 
 namespace GameCore::Map::Territory {
 
-struct Builder : Simulation::Movement::PathCallbacks {
+struct Builder final : GameCore::Map::Component::IInstance, Simulation::Movement::PathCallbacks {
+    explicit Builder(GameCore::Map::IInstance*);
     explicit Builder(GameCore::Map::Instance&);
     ~Builder() override;
     static const Builder& Get(const Simulation::Initialization::Initializer&);
@@ -19,8 +20,9 @@ struct Builder : Simulation::Movement::PathCallbacks {
     static Builder& Edit(GameCore::Map::Instance&);
     [[nodiscard]] const GameCore::Map::Instance& GetParent() const;
     GameCore::Map::Instance& EditParent();
+    void Initialize() override;
     void Initialize(GameCore::Map::Instance&);
-    void Uninitialize();
+    void Uninitialize() override;
     void Reset();
     void Recalculate();
     void Calculate();
@@ -35,18 +37,15 @@ struct Builder : Simulation::Movement::PathCallbacks {
     bool PathNodeAdd(GameCore::Pathfinder::WorkingNode& to, Simulation::Builder::Id event) override;
     void OnMapGenerationComplete(Simulation::Builder::Hash source);
 
-    GameCore::Map::Instance* parent;
+    [[nodiscard]] GameCore::Map::Instance& World() const;
+    GameCore::Map::Instance* world = nullptr;
     Simulation::Terrain::Territory* current = nullptr;
     std::unique_ptr<GameCore::Pathfinder::TwoLayer> finder{};
     std::function<void()> unsubscribe{};
 
 public:
-    // XP2 declaration 0x2d1a340
-    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2d1a3b0
-    static GameCore::Map::Territory::Builder * CreateComponent(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2d1a4c0
-    void Destruct();
+    static void RegisterComponent(Simulation::Components::Map&, const char*, Simulation::Components::MapFactory);
+    static Builder* CreateComponent(GameCore::Map::IInstance*);
 };
 
 } // namespace GameCore::Map::Territory

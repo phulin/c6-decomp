@@ -5,6 +5,7 @@
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Map/Instance.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -116,7 +117,7 @@ bool Instance::IsEdgeInRiver(Simulation::PlotYield::Index a, Simulation::PlotYie
 
 // Linux XP2 RVA 0x2de4730
 bool Instance::IsEdgeInRiver(Simulation::PlotYield::Index plot, Direction direction, const Manager& manager) const {
-    return IsEdgeInRiver(plot, manager.rules.map.GetAdjacentPlotIndex(plot, Simulation::PlotYield::Index(direction)), manager);
+    return IsEdgeInRiver(plot, manager.Rules().map.GetAdjacentPlotIndex(plot, Simulation::PlotYield::Index(direction)), manager);
 }
 
 // Linux XP2 RVA 0x2de4830
@@ -128,7 +129,7 @@ Simulation::PlotYield::Index Instance::GetRiverEdgeIndex(Simulation::PlotYield::
 
 // Linux XP2 RVA 0x2de4800
 Simulation::PlotYield::Index Instance::GetRiverEdgeIndex(Simulation::PlotYield::Index plot, Direction direction, const Manager& manager) const {
-    return GetRiverEdgeIndex(plot, manager.rules.map.GetAdjacentPlotIndex(plot, Simulation::PlotYield::Index(direction)), manager);
+    return GetRiverEdgeIndex(plot, manager.Rules().map.GetAdjacentPlotIndex(plot, Simulation::PlotYield::Index(direction)), manager);
 }
 
 // Linux XP2 RVA 0x2de4b40
@@ -161,7 +162,7 @@ bool Instance::InsertEdge(Simulation::PlotYield::Index a, Simulation::PlotYield:
 
 // Linux XP2 RVA 0x2de4920
 bool Instance::InsertEdge(Simulation::PlotYield::Index plot, Direction direction, Simulation::PlotYield::Index position, const Manager& manager) {
-    return InsertEdge(plot, manager.rules.map.GetAdjacentPlotIndex(plot, Simulation::PlotYield::Index(direction)), position, manager);
+    return InsertEdge(plot, manager.Rules().map.GetAdjacentPlotIndex(plot, Simulation::PlotYield::Index(direction)), position, manager);
 }
 
 // Linux XP2 RVA 0x2de4a90
@@ -345,30 +346,55 @@ void Manager::RegisterComponent(Simulation::Components::Map& map, const char* na
 const Manager* Manager::Get(const Simulation::Components::Game& game) {
     if (!game.map) return nullptr;
     const auto* slot = game.map->GetComponentByIndex(game.map->river_index);
-    const auto* binding = dynamic_cast<const Simulation::Components::RiverComponent*>(slot);
-    return binding ? &binding->manager : nullptr;
+    return dynamic_cast<const Manager*>(slot);
 }
 
 // Linux XP2 RVA 0x2de6230
 Manager* Manager::Edit(Simulation::Components::Game& game) {
     if (!game.map) return nullptr;
     auto* slot = game.map->EditComponentByIndex(game.map->river_index);
-    auto* binding = dynamic_cast<Simulation::Components::RiverComponent*>(slot);
-    return binding ? &binding->manager : nullptr;
+    return dynamic_cast<Manager*>(slot);
 }
 
 // Linux XP2 RVA 0x2de6380
+Manager::Manager(GameCore::Map::IInstance* owner)
+    : IInstance(owner), m_syncArchive(*this, "River::Manager") {
+    m_syncArchive.Register("m_NextRiverID", &next_id);
+    m_syncArchive.Register("m_aRiverPlots", &plot_river_ids);
+    m_syncArchive.Register("m_aRiverFloodPlains", &floodplain_river_ids);
+}
+
 Manager::Manager(const GameCore::Map::Improvement::Yields& input, std::vector<Instance*> initial)
-    : RiverDataModel{std::move(initial)}, rules(input), parent(&input.map) {}
+    : Manager(nullptr) {
+    supplied_rules = &input;
+    rivers = std::move(initial);
+}
+
+const GameCore::Map::Improvement::Yields& Manager::Rules() const {
+    if (supplied_rules) return *supplied_rules;
+    auto* registry = dynamic_cast<Simulation::Components::Map*>(parent);
+    auto* world = registry ? registry->World() : nullptr;
+    if (!world) throw std::logic_error("map component requires plot rules");
+    return world->build.yields;
+}
+
+void Manager::Initialize() { Initialize(parent); }
 
 // Linux XP2 RVA 0x2de6420
-void Manager::Initialize(const GameCore::Map::IInstance* map) { parent = map; }
+void Manager::Initialize(GameCore::Map::IInstance* map) { parent = map; }
 
 // Linux XP2 RVA 0x2de6430
 void Manager::Uninitialize() {}
 
 // Linux XP2 RVA 0x2de9f60
-const GameCore::Map::IInstance* Manager::GetParent() const { return parent; }
+const GameCore::Map::IInstance* Manager::GetParent() const {
+    return parent || !supplied_rules ? parent : &supplied_rules->map;
+}
+
+const GameCore::Map::IInstance& Manager::Geometry() const {
+    if (auto* registry = dynamic_cast<const Simulation::Components::Map*>(parent)) return registry->Geometry();
+    return *GetParent();
+}
 
 // Linux XP2 RVA 0x2de6440
 void Manager::Reset() { RiverDataModel::Initialize(); }
@@ -418,7 +444,7 @@ const Instance* Manager::GetRiverAtEdge(Simulation::MapTurn::Id plot, Simulation
 void Manager::InitializeModel() {
     auto& model = EditRiverModel();
     if (model.plot_river_ids.empty()) {
-        const auto count = rules.map.GetPlotCount();
+        const auto count = supplied_rules ? supplied_rules->map.GetPlotCount() : Geometry().GetPlotCount();
         model.plot_river_ids.assign(count, {});
         model.floodplain_river_ids.assign(count, {});
     }
@@ -469,12 +495,12 @@ void Manager::InsertRiverEdge(Simulation::MapTurn::Id a, Simulation::MapTurn::Id
 
 // Linux XP2 RVA 0x2de6e30
 void Manager::InsertRiverEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection direction, Simulation::MapTurn::Id id, Simulation::MapTurn::Id position) {
-    InsertRiverEdge(plot, rules.map.GetAdjacentPlotIndex(plot, Simulation::MapTurn::Id(direction)), id, position);
+    InsertRiverEdge(plot, Rules().map.GetAdjacentPlotIndex(plot, Simulation::MapTurn::Id(direction)), id, position);
 }
 
 // Linux XP2 RVA 0x2de6f40
 void Manager::InsertRiverEdge(Simulation::PlotCoord a, Simulation::PlotCoord b, Simulation::MapTurn::Id id, Simulation::MapTurn::Id position) {
-    InsertRiverEdge(GetParent()->GetPlotIndex(a), GetParent()->GetPlotIndex(b), id, position);
+    InsertRiverEdge(Geometry().GetPlotIndex(a), Geometry().GetPlotIndex(b), id, position);
 }
 
 // Linux XP2 RVA 0x2de6bf0
@@ -489,12 +515,12 @@ void Manager::AddRiverEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::Ri
 
 // Linux XP2 RVA 0x2de6e70
 void Manager::AddRiverEdge(Simulation::PlotCoord a, Simulation::PlotCoord b, Simulation::MapTurn::Id id) {
-    AddRiverEdge(GetParent()->GetPlotIndex(a), GetParent()->GetPlotIndex(b), id);
+    AddRiverEdge(Geometry().GetPlotIndex(a), Geometry().GetPlotIndex(b), id);
 }
 
 // Linux XP2 RVA 0x2de6ed0
 void Manager::AddRiverEdge(Simulation::PlotCoord plot, Simulation::MapTurn::RiverDirection direction, Simulation::MapTurn::Id id) {
-    AddRiverEdge(plot, GetParent()->GetAdjacentPlotLocation(plot, Simulation::MapTurn::Id(direction)), id);
+    AddRiverEdge(plot, Geometry().GetAdjacentPlotLocation(plot, Simulation::MapTurn::Id(direction)), id);
 }
 
 // Linux XP2 RVA 0x2de6fa0
@@ -509,12 +535,12 @@ void Manager::RemoveRiverEdge(Simulation::MapTurn::Id a, Simulation::MapTurn::Id
 
 // Linux XP2 RVA 0x2de7190
 void Manager::RemoveRiverEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection direction, Simulation::MapTurn::Id id) {
-    RemoveRiverEdge(plot, rules.map.GetAdjacentPlotIndex(plot, Simulation::MapTurn::Id(direction)), id);
+    RemoveRiverEdge(plot, Rules().map.GetAdjacentPlotIndex(plot, Simulation::MapTurn::Id(direction)), id);
 }
 
 // Linux XP2 RVA 0x2de7130
 void Manager::RemoveRiverEdge(Simulation::PlotCoord a, Simulation::PlotCoord b, Simulation::MapTurn::Id id) {
-    RemoveRiverEdge(GetParent()->GetPlotIndex(a), GetParent()->GetPlotIndex(b), id);
+    RemoveRiverEdge(Geometry().GetPlotIndex(a), Geometry().GetPlotIndex(b), id);
 }
 
 // Linux XP2 RVA 0x2de6190
@@ -627,11 +653,11 @@ std::string RiverDataModel::GetRiverNameString(Simulation::MapTurn::Id plot, con
 
 // Linux XP2 RVA 0x2de7960
 Simulation::MapTurn::Id Manager::GetValidFloodplain(Simulation::MapTurn::Id plot, const GameCore::Map::Terrain::Builder& builder) const {
-    const auto& features = rules.defs.features;
+    const auto& features = Rules().defs.features;
     for (Simulation::MapTurn::Id i = 0; i < std::ssize(features); ++i) {
         if (std::ranges::find(floodplain_features, features[i].hash) == floodplain_features.end()) continue;
-        const auto* tile = rules.map.GetPlot(plot);
-        if (tile && (rules.plots.at(plot).feature == i || builder.CanHaveFeature(*tile, i))) return i;
+        const auto* tile = Rules().map.GetPlot(plot);
+        if (tile && (Rules().plots.at(plot).feature == i || builder.CanHaveFeature(*tile, i))) return i;
     }
     return -1;
 }
@@ -676,7 +702,7 @@ void Manager::GenerateFloodplains(bool reverse, Simulation::MapTurn::Id minimum,
     if (output) output->clear();
     for (auto* river : EditRiverModel().rivers) {
         for (Simulation::MapTurn::Id plot : GenerateOneFloodplain(*river, reverse, minimum, maximum, builder)) {
-            const auto* tile = rules.map.GetPlot(plot);
+            const auto* tile = Rules().map.GetPlot(plot);
             const Simulation::MapTurn::Id feature = GetValidFloodplain(plot, builder);
             if (tile) builder.SetFeatureType(*tile, feature, -1);
             river->floodplains.push_back(plot);
@@ -689,10 +715,10 @@ void Manager::GenerateFloodplains(bool reverse, Simulation::MapTurn::Id minimum,
 
 // Linux XP2 RVA 0x2de9720
 Simulation::MapTurn::Id Manager::HasFloodplainFeature(Simulation::MapTurn::Id plot) const {
-    if (!rules.map.GetPlot(plot)) return -1;
-    const Simulation::MapTurn::Id feature = rules.plots.at(plot).feature;
+    if (!Rules().map.GetPlot(plot)) return -1;
+    const Simulation::MapTurn::Id feature = Rules().plots.at(plot).feature;
     if (feature == -1) return -1;
-    const auto hash = rules.defs.features.at(feature).hash;
+    const auto hash = Rules().defs.features.at(feature).hash;
     return std::ranges::find(floodplain_features, hash) == floodplain_features.end() ? -1 : feature;
 }
 
@@ -758,7 +784,7 @@ bool RiverDataModel::HasWonderOnFloodplain(const GameCore::Map::Improvement::Yie
 
 // Linux XP2 RVA 0x2dea1a0
 bool Manager::HasWonderOnFloodplain(Simulation::MapTurn::Id building, Simulation::MapTurn::Id type, bool, Simulation::MapTurn::Id player, Simulation::MapTurn::Id& owner) const {
-    return GetRiverModel().HasWonderOnFloodplain(rules, building, type, false, player, owner);
+    return GetRiverModel().HasWonderOnFloodplain(Rules(), building, type, false, player, owner);
 }
 
 // Linux XP2 RVA 0x2de9690
@@ -992,64 +1018,30 @@ Instance* Manager::EditRiverAtEdge(Simulation::MapTurn::Id plot, Simulation::Map
 // Linux XP2 RVA 0x2de61f0
 const Manager& Manager::Get(const Simulation::Components::Map* parent) {
     auto* slot = parent->GetComponentByIndex(parent->river_index);
-    return static_cast<const Simulation::Components::RiverComponent*>(slot)->manager;
+    return *static_cast<const Manager*>(slot);
 }
 
 // Linux XP2 RVA 0x2de6210
 const Manager& Manager::Get(const Simulation::Components::Map& parent) {
     auto* slot = parent.GetComponentByIndex(parent.river_index);
-    return static_cast<const Simulation::Components::RiverComponent*>(slot)->manager;
+    return *static_cast<const Manager*>(slot);
 }
 
 // Linux XP2 RVA 0x2de6250
 Manager& Manager::Edit(Simulation::Components::Map* parent) {
     auto* slot = parent->EditComponentByIndex(parent->river_index);
-    return static_cast<Simulation::Components::RiverComponent*>(slot)->manager;
+    return *static_cast<Manager*>(slot);
 }
 
 // Linux XP2 RVA 0x2de6270
 Manager& Manager::Edit(Simulation::Components::Map& parent) {
     auto* slot = parent.EditComponentByIndex(parent.river_index);
-    return static_cast<Simulation::Components::RiverComponent*>(slot)->manager;
+    return *static_cast<Manager*>(slot);
 }
 
-// XP2 pending 0x2de6300
-GameCore::Map::River::Manager * Manager::CreateComponent(GameCore::Map::IInstance * pkParent) {
-    /* XP2 assembly
-    0x2de6300: push   rbp
-    0x2de6301: push   r14
-    0x2de6303: push   rbx
-    0x2de6304: mov    rbp,rdi
-    0x2de6307: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2de630c: mov    r14d,eax
-    0x2de630f: lea    rdx,[rip+0x1b69c7]        # 2f9ccdd <typeinfo name for GameCore::Map::River::Manager+0x6d>
-    0x2de6316: mov    edi,0x1b0
-    0x2de631b: mov    ecx,0x423
-    0x2de6320: mov    r8d,0x33
-    0x2de6326: xor    r9d,r9d
-    0x2de6329: mov    esi,r14d
-    0x2de632c: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2de6331: mov    rbx,rax
-    0x2de6334: mov    rdi,rbx
-    0x2de6337: mov    rsi,rbp
-    0x2de633a: call   1e5ad00 <GameCore::Map::River::Manager::Manager(GameCore::Map::IInstance*)@plt>
-    0x2de633f: mov    rax,rbx
-    0x2de6342: pop    rbx
-    0x2de6343: pop    r14
-    0x2de6345: pop    rbp
-    0x2de6346: ret
-    0x2de6347: mov    rbp,rax
-    0x2de634a: lea    rdx,[rip+0x1b698c]        # 2f9ccdd <typeinfo name for GameCore::Map::River::Manager+0x6d>
-    0x2de6351: mov    ecx,0x423
-    0x2de6356: mov    r8d,0x33
-    0x2de635c: xor    r9d,r9d
-    0x2de635f: mov    rdi,rbx
-    0x2de6362: mov    esi,r14d
-    0x2de6365: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2de636a: mov    rdi,rbp
-    0x2de636d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2de6300);
+// Linux XP2 RVA 0x2de6300
+Manager* Manager::CreateComponent(GameCore::Map::IInstance* owner) {
+    return new Manager(owner);
 }
 
 // XP2 pending 0x2de6450
@@ -1943,65 +1935,12 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver, GameCore::Rando
     ::xp2::unimplemented(0x2de8600);
 }
 
-// XP2 pending 0x2dea460
-// XP2 pending 0x2dea490
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x2dea460: push   rbx
-    0x2dea461: mov    rbx,rdi
-    0x2dea464: mov    rax,QWORD PTR [rip+0xd2d605]        # 3b17a70 <vtable for GameCore::Map::River::Manager+0x12728>
-    0x2dea46b: add    rax,0x10
-    0x2dea46f: mov    QWORD PTR [rbx],rax
-    0x2dea472: lea    rdi,[rbx+0xb0]
-    0x2dea479: call   1f48190 <GameCore::Map::River::RiverDataModel::~RiverDataModel()@plt>
-    0x2dea47e: lea    rdi,[rbx+0x18]
-    0x2dea482: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2dea487: mov    rdi,rbx
-    0x2dea48a: pop    rbx
-    0x2dea48b: jmp    1ed5570 <GameCore::Map::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x2dea490: push   rbx
-    0x2dea491: mov    rbx,rdi
-    0x2dea494: call   1e28370 <GameCore::Map::River::Manager::~Manager()@plt>
-    0x2dea499: mov    rdi,rbx
-    0x2dea49c: pop    rbx
-    0x2dea49d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dea460);
-}
+// Linux XP2 RVA 0x2dea460, 0x2dea490
+Manager::~Manager() = default;
 
-// XP2 pending 0x2de4d20
-// XP2 pending 0x2de4dd0
-void RiverDataModel::Destruct() {
-    /* XP2 assembly
-    0x2de4d20: push   rbx
-    0x2de4d21: mov    rbx,rdi
-    0x2de4d24: mov    rax,QWORD PTR [rip+0xd2878d]        # 3b0d4b8 <vtable for GameCore::Map::River::RiverDataModel+0x8248>
-    0x2de4d2b: add    rax,0x10
-    0x2de4d2f: mov    QWORD PTR [rbx],rax
-    0x2de4d32: call   1f8f000 <GameCore::Map::River::RiverDataModel::ClearRivers()@plt>
-    0x2de4d37: lea    rdi,[rbx+0xa0]
-    0x2de4d3e: call   1e15ce0 <FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel>::~FAutoVariable()@plt>
-    0x2de4d43: lea    rdi,[rbx+0x40]
-    0x2de4d47: call   1e15ce0 <FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::River::RiverDataModel>::~FAutoVariable()@plt>
-    0x2de4d4c: lea    rdi,[rbx+0x28]
-    0x2de4d50: call   1e60d30 <FAutoVariable<int, GameCore::Map::River::RiverDataModel>::~FAutoVariable()@plt>
-    0x2de4d55: lea    rdi,[rbx+0x8]
-    0x2de4d59: call   1f29f70 <eastl::vector<GameCore::Map::River::Instance*, eastl::allocator>::~vector()@plt>
-    0x2de4d5e: mov    rdi,rbx
-    0x2de4d61: pop    rbx
-    0x2de4d62: jmp    1f46860 <GameCore::Map::River::IRiverDataModel::~IRiverDataModel()@plt>
-    */
-    /* XP2 assembly
-    0x2de4dd0: push   rbx
-    0x2de4dd1: mov    rbx,rdi
-    0x2de4dd4: call   1f48190 <GameCore::Map::River::RiverDataModel::~RiverDataModel()@plt>
-    0x2de4dd9: mov    rdi,rbx
-    0x2de4ddc: pop    rbx
-    0x2de4ddd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2de4d20);
+// Linux XP2 RVA 0x2de4d20, 0x2de4dd0
+RiverDataModel::~RiverDataModel() {
+    ClearRivers();
 }
 
 // Linux XP2 RVA 0x2a13640

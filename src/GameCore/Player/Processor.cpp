@@ -1181,10 +1181,10 @@ void WorldTurnManager::MapDoTurn(std::int32_t turn) {
     for (std::uint32_t i = 0; i < effects.MapComponentCount(); ++i) {
         if (game) {
             auto* slot = game->components->map->EditComponentByIndex(i);
-            if (auto* feature = dynamic_cast<Components::FeatureComponent*>(slot))
-                features = {i, &feature->manager};
-            else if (auto* river = dynamic_cast<Components::RiverComponent*>(slot))
-                rivers = {i, &river->manager};
+            if (auto* feature = dynamic_cast<GameCore::Map::Feature::Manager*>(slot))
+                features = {i, feature};
+            else if (auto* river = dynamic_cast<GameCore::Map::River::Manager*>(slot))
+                rivers = {i, river};
             else if (slot) {
                 slot->DoTurn();
                 continue;

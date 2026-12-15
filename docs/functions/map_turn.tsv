@@ -20,10 +20,10 @@ rva	implementation	test	status	limits
 0x2dd2ab0	GameCore::Map::Feature::Manager::Edit	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Game passed explicitly. Missing or incompatible local bindings return null.
 0x2dd2ad0	GameCore::Map::Feature::Manager::Edit(Simulation::Components::Map* parent)	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
 0x2dd2af0	GameCore::Map::Feature::Manager::Edit(Simulation::Components::Map& parent)	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
-0x2dd2b10	GameCore::Map::Feature::Manager::RegisterComponent	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Map-local component index and supplied factory.
-0x2dd2ea0	Simulation::MapTurn::VolcanoManager::Initialize	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd2eb0	Simulation::MapTurn::VolcanoManager::Uninitialize	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd2ec0	Simulation::MapTurn::VolcanoManager::Reset	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd2b10	GameCore::Map::Feature::Manager::RegisterComponent	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Map-local component index with a native factory or supplied override.
+0x2dd2ea0	GameCore::Map::Feature::Manager::Initialize	tests/GameCore/Map/Territory/Builder.cpp registry_lifetime, tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Stores the supplied parent and dispatches to Reset.
+0x2dd2eb0	GameCore::Map::Feature::Manager::Uninitialize	tests/GameCore/Map/Territory/Builder.cpp registry_lifetime, tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Empty native body.
+0x2dd2ec0	GameCore::Map::Feature::Manager::Reset	tests/GameCore/Map/Territory/Builder.cpp registry_lifetime, tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Resets sparse tables, volcano and ice collections and plot lookup. Uses host yield counts. The terrain fixture additionally clears its supplied event records.
 0x2dd32b0	Simulation::MapTurn::VolcanoManager::RebuildVolcanoMap	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
 0x2dd33f0	GameCore::Map::Feature::Manager::CalculateSusceptibleTiles	tests/GameCore/Map/Feature/Manager.cpp susceptible_tiles	implemented	Initialized affected lists and wonder footprints
 0x2dd3610	GameCore::Map::Feature::Manager::DoTurn	tests/GameCore/Map/Feature/Manager.cpp susceptible_tiles	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
@@ -80,3 +80,8 @@ rva	implementation	test	status	limits
 0x2de9d00	GameCore::Map::River::Instance::IsFloodable	tests/GameCore/Map/Feature/Manager.cpp river	implemented	-
 0x2de9d20	GameCore::Map::River::Instance::GetNumFloods	tests/GameCore/Map/Feature/Manager.cpp river	implemented	-
 0x2dea170	GameCore::Map::River::Manager::GetFloodplainLocation	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	Initialized floodplain indices
+0x28150b0	GameCore::Map::Feature::IManager::IManager	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Secondary interface construction. Only the two existing name query declarations are represented.
+0x2dd2b80	GameCore::Map::Feature::Manager::CreateComponent	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Allocates the typed component with the supplied map parent. Ordinary C++ allocation and constructor unwind replace platform heap diagnostics.
+0x2dd91a0	GameCore::Map::Feature::Manager::GetParent	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Requires a live XP2 map parent.
+0x2dd9aa0	GameCore::Map::Feature::Manager::~Manager	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Automatic reverse teardown of owned fields and archive. External event records remain borrowed.
+0x2dd9b30	GameCore::Map::Feature::Manager::~Manager	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Virtual deletion through the owning map entry.

@@ -521,6 +521,10 @@ const GameCore::Map::IInstance& Map::Geometry() const {
     return grid ? *grid : empty;
 }
 
+GameCore::Map::Instance* Map::World() const {
+    return parent.state ? parent.state->game.map_instance : nullptr;
+}
+
 // Linux XP2 RVA 0x2a443c0
 Map::~Map() {
     while (!entries.empty()) entries.pop_back();
@@ -559,26 +563,40 @@ Id Map::RegisterComponent(const char* name, MapFactory create) {
 }
 
 namespace {
-MapFactory ResolveMap(Game& game, std::string_view name) {
-    if (game.resolve_map) return game.resolve_map(name);
-    if (name == "Route" && game.state && game.state->game.map_instance) {
-        return [&game](GameCore::Map::IInstance*) {
-            return GameCore::Map::Route::Manager::CreateComponent(game.state->game.map_instance);
+MapFactory ResolveRoute(Game& game) {
+    if (game.resolve_map) return game.resolve_map("Route");
+    if (!game.state || !game.state->game.map_instance) return {};
+    return [&game](GameCore::Map::IInstance*) {
+        return GameCore::Map::Route::Manager::CreateComponent(game.state->game.map_instance);
+    };
+}
+
+template<class T>
+void RegisterMapComponent(Map& map, const char* name,
+                          std::unique_ptr<T> GameCore::Map::Instance::*standalone = nullptr) {
+    auto create = map.parent.resolve_map ? map.parent.resolve_map(name) : MapFactory{};
+    if (!create) {
+        create = [standalone](GameCore::Map::IInstance* owner) {
+            // A host can populate territories before installing its XP2 registry.
+            if (standalone) {
+                auto* registry = dynamic_cast<Map*>(owner);
+                auto* world = registry ? registry->World() : nullptr;
+                if (world && world->*standalone) {
+                    auto existing = std::move(world->*standalone);
+                    existing->parent = owner;
+                    return existing;
+                }
+            }
+            return std::unique_ptr<T>(T::CreateComponent(owner));
         };
     }
-    if (name == "Terrain") {
-        return [](GameCore::Map::IInstance* owner) {
-            return std::unique_ptr<GameCore::Map::Terrain::Manager>(
-                GameCore::Map::Terrain::Manager::CreateComponent(owner));
-        };
-    }
-    return {};
+    T::RegisterComponent(map, name, std::move(create));
 }
 } // namespace
 
 // Linux XP2 RVA 0x2a488e0
 void Map::RegisterComponents() {
-    GameCore::Map::Route::Manager::RegisterComponent(*this, "Route", ResolveMap(parent, "Route"));
+    GameCore::Map::Route::Manager::RegisterComponent(*this, "Route", ResolveRoute(parent));
     parent.EditParent().RegisterComponents(0x9946ba81);
 }
 
@@ -592,10 +610,14 @@ Instance::Instance(Simulation::Components::Game& game) : Simulation::Components:
 // Linux XP2 RVA 0x2d7b590
 void Instance::RegisterComponents() {
     Simulation::Components::Map::RegisterComponents();
-    GameCore::Map::Feature::Manager::RegisterComponent(*this, "Feature", Simulation::Components::ResolveMap(parent, "Feature"));
-    GameCore::Map::River::Manager::RegisterComponent(*this, "River", Simulation::Components::ResolveMap(parent, "River"));
-    for (const char* name : {"Terrain", "Territories", "TerritoryBuilder"})
-        RegisterComponent(name, Simulation::Components::ResolveMap(parent, name));
+    using Simulation::Components::RegisterMapComponent;
+    RegisterMapComponent<GameCore::Map::Feature::Manager>(*this, "Feature");
+    RegisterMapComponent<GameCore::Map::River::Manager>(*this, "River");
+    RegisterMapComponent<GameCore::Map::Terrain::Manager>(*this, "Terrain");
+    RegisterMapComponent<GameCore::Map::Territory::Container>(*this, "Territories",
+        &GameCore::Map::Instance::standalone_territories);
+    RegisterMapComponent<GameCore::Map::Territory::Builder>(*this, "TerritoryBuilder",
+        &GameCore::Map::Instance::standalone_builder);
 }
 
 } // namespace GameCore::XP2::Map

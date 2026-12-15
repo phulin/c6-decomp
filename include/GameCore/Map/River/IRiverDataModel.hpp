@@ -6,10 +6,7 @@ namespace GameCore::Map::River {
 
 class IRiverDataModel {
 public:
-    // XP2 declaration 0x28156e0
-    // XP2 declaration 0x2815760
-    virtual ~IRiverDataModel();
-    // XP2 declaration 0x2815750
+    virtual ~IRiverDataModel() = 0;
     IRiverDataModel();
 };
 

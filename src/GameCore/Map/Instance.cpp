@@ -426,9 +426,11 @@ void Instance::Initialize(const Simulation::Initialization::MapParameters& param
 
 // Linux XP2 RVA 0x2a44590
 void Instance::InitializeComponents() {
-    EditTerritories().Initialize();
-    territory_builder.Initialize(*this);
     auto* registry = game.components ? game.components->map.get() : nullptr;
+    auto& sites = EditTerritories();
+    auto& builder = TerritoryBuilder();
+    if (standalone_territories) sites.Initialize();
+    if (standalone_builder) builder.Initialize(*this);
     if (!registry) return;
     for (Simulation::Map::Hash i = 0; i < registry->GetComponentCount(); ++i)
         registry->EditComponentByIndex(i)->Initialize();
@@ -441,8 +443,8 @@ void Instance::UninitializeComponents() {
         for (auto i = registry->GetComponentCount(); i != 0; --i)
             registry->EditComponentByIndex(i - 1)->Uninitialize();
     }
-    territory_builder.Uninitialize();
-    EditTerritories().Uninitialize();
+    if (standalone_builder) standalone_builder->Uninitialize();
+    if (standalone_territories) standalone_territories->Uninitialize();
 }
 
 // Linux XP2 RVA 0x2a47ca0
@@ -1592,8 +1594,31 @@ GameCore::Map::Improvement::Yields& Instance::GetImprovementYields() { return bu
 // Linux XP2 RVA 0x2a488b0
 const GameCore::Map::Improvement::Yields& Instance::GetImprovementYields() const { return build.yields; }
 
+Territory::Container& Instance::Territories() const {
+    if (auto* registry = game.components ? game.components->map.get() : nullptr)
+        if (auto* sites = dynamic_cast<Territory::Container*>(registry->EditComponentByIndex(registry->territories_index)))
+            return *sites;
+    if (!standalone_territories) standalone_territories = std::make_unique<Territory::Container>(&grid);
+    return *standalone_territories;
+}
+
+Territory::Builder& Instance::TerritoryBuilder() const {
+    if (auto* registry = game.components ? game.components->map.get() : nullptr)
+        if (auto* builder = dynamic_cast<Territory::Builder*>(registry->EditComponentByIndex(registry->territory_builder_index)))
+            return *builder;
+    if (!standalone_builder) standalone_builder = std::make_unique<Territory::Builder>(const_cast<Instance&>(*this));
+    return *standalone_builder;
+}
+
+Terrain::Manager* Instance::TerrainManager() const {
+    if (auto* registry = game.components ? game.components->map.get() : nullptr)
+        if (auto* manager = dynamic_cast<Terrain::Manager*>(registry->EditComponentByIndex(registry->terrain_index)))
+            return manager;
+    return terrain_manager;
+}
+
 // Linux XP2 RVA 0x2d1e230
-GameCore::Map::Territory::Container& Instance::EditTerritories() { return territories; }
+GameCore::Map::Territory::Container& Instance::EditTerritories() { return Territories(); }
 
 // Linux XP2 RVA 0x2bcc170
 bool Instance::CanAccessResourceForProjectProduction(const GameCore::City::Instance& city, Simulation::Map::Id type) const {

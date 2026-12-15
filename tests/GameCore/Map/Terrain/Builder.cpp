@@ -1,6 +1,9 @@
 #include "GameCore/City/BuildingProduction.hpp"
 #include "TerrainFixture.hpp"
 #include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"
@@ -30,6 +33,34 @@ void manager_access() {
     GameCore::Map::Terrain::Manager::Edit(f.game).Initialize(&f.map);
     check(&GameCore::Map::Terrain::Manager::Get(f.game) == &manager &&
           GameCore::Map::Terrain::Manager::Get(f.game).GetParent() == &f.map, "live terrain component");
+}
+
+void register_terrain() {
+    using Manager = GameCore::Map::Terrain::Manager;
+    using Sites = GameCore::Map::Territory::Container;
+    Fixture f;
+    Components::Context context;
+    GameCore::XP2::Game::Instance owner(context, {}, f.config, f.map_rng, f);
+    owner.map = owner.CreateMap();
+    auto& registry = *owner.map;
+    Sites::RegisterComponent(registry, "Territories", [](auto* map) {
+        return std::unique_ptr<Sites>(Sites::CreateComponent(map));
+    });
+    Manager::RegisterComponent(registry, "Terrain", [](auto* map) {
+        return std::unique_ptr<Manager>(Manager::CreateComponent(map));
+    });
+    check(registry.terrain_index == 1 && registry.territories_index == 0 && !registry.GetComponentCount(),
+          "registered indices follow caller order");
+    owner.state->game.map = &f.map;
+    registry.CreateComponents();
+    auto& sites = dynamic_cast<Sites&>(*registry.EditComponentByIndex(0));
+    auto& terrain = dynamic_cast<Manager&>(*registry.EditComponentByIndex(1));
+    check(&sites.GetParent() == &registry && terrain.GetParent() == &registry &&
+          sites.by_plot.empty() && !sites.GetCount(), "registry owns empty components on the same map");
+    sites.Initialize();
+    sites.SetAtPlot({3, 2}, *sites.Add());
+    check(sites.by_plot.size() == f.map.GetPlotCount() && sites.GetAtPlot(67) == sites.GetAtPlot({3, 2}) &&
+          sites.GetAtPlot(67), "territory coordinates resolve against the host geometry");
 }
 
 void named_rows() {
@@ -674,7 +705,7 @@ void territory_latitudes() {
 
 void territories() {
     Fixture f;
-    GameCore::Map::Territory::Container sites{f.map};
+    GameCore::Map::Territory::Container sites{&f.map};
     sites.by_plot.resize(f.map.GetPlotCount(), -1);
     auto& t = sites.entries.try_emplace(19).first->second;
     t.Initialize(19, TerrainClass::water, f.defs);
@@ -792,7 +823,7 @@ void discovery() {
     m.thresholds = LabelThresholds{1, 1, 1, 1, 1};
     m.ever_alive_major_civs = {1, 2};
     m.mountain_names.definitions = {{8, "Peak"}, {9, "Range"}};
-    GameCore::Map::Territory::Container sites{f.map};
+    GameCore::Map::Territory::Container sites{&f.map};
     sites.by_plot.resize(f.map.GetPlotCount(), -1);
     auto& site = sites.entries.try_emplace(17).first->second;
     site.Initialize(17, TerrainClass::mountain, f.defs);
@@ -1556,6 +1587,7 @@ void volcano_sites() {
 int main() {
     discovery();
     manager_access();
+    register_terrain();
     named_rows();
     terrain_lifetime();
     flood_protection();
@@ -1599,13 +1631,8 @@ int main() {
 // XP2 test 0x2cce6e0 IgnoreExistingFeature::IgnoreExistingFeature
 // XP2 test 0x2d19bb0 IgnoreExistingFeature::operator bool
 
-// XP2 test 0x2dedae0 Manager::RegisterComponent
 // XP2 test 0x2df0190 Manager::Read
 // XP2 test 0x2df02b0 Manager::Write
 
-// XP2 test 0x2d1e290 Container::RegisterComponent
-// XP2 test 0x2d1e300 Container::CreateComponent
-// XP2 test 0x2d1e3e0 Container::~Container
-// XP2 test 0x2d1e410 Container::~Container
 // XP2 test 0x2d1e9d0 Container::Read
 // XP2 test 0x2d1ea10 Container::Write

@@ -1,11 +1,14 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "FAutoArchive.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/River/IRiverDataModel.hpp"
 #include "FixedPointT.hpp"
 #include "Simulation/Components/Map.hpp"
+#include "GameCore/Game/WorldTurn.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -184,7 +187,7 @@ struct Prevention {
 
 namespace GameCore::Map::River {
 
-struct RiverDataModel {
+struct RiverDataModel : IRiverDataModel {
     RiverDataModel();
     explicit RiverDataModel(std::vector<Instance*>, std::vector<std::vector<Simulation::MapTurn::Id>> ids = {});
     // Instances created by AddRiver have stable addresses. Fixtures can also bind borrowed rows.
@@ -233,30 +236,32 @@ struct RiverDataModel {
         bool operational, Simulation::MapTurn::Id player, Simulation::MapTurn::Id& owner) const;
     [[nodiscard]] bool IsFlooded(Simulation::MapTurn::Id plot, Simulation::MapTurn::Id turn, Simulation::PlotYield::Flood* out = nullptr) const;
 
-public:
-    // XP2 declaration 0x2de4d20
-    // XP2 declaration 0x2de4dd0
-    void Destruct();
+    ~RiverDataModel() override;
 };
 
-struct Manager : RiverDataModel {
+struct Manager : GameCore::Map::Component::IInstance, RiverDataModel {
+    FAutoArchiveClassContainer<Manager> m_syncArchive;
     static void RegisterComponent(Simulation::Components::Map&, const char*, Simulation::Components::MapFactory);
     [[nodiscard]] static const Manager* Get(const Simulation::Components::Game&);
     [[nodiscard]] static Manager* Edit(Simulation::Components::Game&);
     explicit Manager(const GameCore::Map::Improvement::Yields&, std::vector<Instance*> initial = {});
 
-    const GameCore::Map::Improvement::Yields& rules;
+    [[nodiscard]] const GameCore::Map::Improvement::Yields& Rules() const;
+private:
+    const GameCore::Map::Improvement::Yields* supplied_rules = nullptr;
+public:
     Simulation::MapTurn::Reports reports{};
     bool generating = false;
-    const GameCore::Map::IInstance* parent;
     Simulation::MapTurn::RiverNames names{};
     std::vector<std::uint32_t> floodplain_features{}; // Feature hashes in Feature_Floodplain.
     std::vector<Simulation::MapTurn::Prevention> districts{}, buildings{};
 
-    void Initialize(const GameCore::Map::IInstance*);
-    void Uninitialize();
+    void Initialize() override;
+    void Initialize(GameCore::Map::IInstance*);
+    void Uninitialize() override;
     void Reset();
     [[nodiscard]] const GameCore::Map::IInstance* GetParent() const;
+    [[nodiscard]] const GameCore::Map::IInstance& Geometry() const;
     [[nodiscard]] const RiverDataModel& GetRiverModel() const;
     [[nodiscard]] const Instance* GetRiverInstanceForFloodplain(Simulation::MapTurn::Id plot) const;
     [[nodiscard]] RiverDataModel& EditRiverModel();
@@ -327,17 +332,15 @@ public:
     static const Manager& Get(const Simulation::Components::Map& parent);
     static Manager& Edit(Simulation::Components::Map* parent);
     static Manager& Edit(Simulation::Components::Map& parent);
-    // XP2 declaration 0x2de6300
-    static GameCore::Map::River::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
+    explicit Manager(GameCore::Map::IInstance*);
+    static Manager* CreateComponent(GameCore::Map::IInstance*);
     // XP2 declaration 0x2de6450
     bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
     // XP2 declaration 0x2de66e0
     bool Write(Serialization::OStream & saveTo) const;
     // XP2 declaration 0x2de8600
     void SendNotification(GameCore::NamedRiverTypes eRiver, GameCore::RandomEventTypes eEvent, bool bMitigated, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded);
-    // XP2 declaration 0x2dea460
-    // XP2 declaration 0x2dea490
-    void Destruct();
+    ~Manager() override;
 };
 
 } // namespace GameCore::Map::River

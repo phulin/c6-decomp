@@ -638,7 +638,7 @@ bool Manager::FloodRiver(Id river, Id type, Id turn, Id& protector, Damage& out,
     }
     rivers->MarkFlooded(river, row->severity, turn, prevented);
     if (effects.report_event) {
-        const auto plot = location.IsValid() ? rivers->rules.map.GetPlotIndex(location) : -1;
+        const auto plot = location.IsValid() ? rivers->Rules().map.GetPlotIndex(location) : -1;
         effects.report_event(type, plot, row->severity, prevented);
     }
     if (prevented) return true;

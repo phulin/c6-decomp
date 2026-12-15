@@ -38,7 +38,7 @@ rva	implementation	test	status	limits
 0x2de4b10	GameCore::Map::River::Instance::RemoveEdge	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot and direction overload.
 0x2de4b40	GameCore::Map::River::Instance::AddPlot	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	-
 0x2de4ba0	GameCore::Map::River::Instance::RemovePlot	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	-
-0x2de4c00	GameCore::Map::River::RiverDataModel::RiverDataModel	tests/GameCore/Map/River/Manager.cpp model	implemented	Empty river list and sparse tables. Sync archive registration omitted.
+0x2de4c00	GameCore::Map::River::RiverDataModel::RiverDataModel	tests/GameCore/Map/River/Manager.cpp model	implemented	Empty river list and sparse tables. Manager registers the corresponding fields on its archive.
 0x2de4d70	GameCore::Map::River::RiverDataModel::ClearRivers	tests/GameCore/Map/River/Manager.cpp model	implemented	Releases owned instances and detaches supplied entries.
 0x2de4df0	GameCore::Map::River::RiverDataModel::Initialize	tests/GameCore/Map/River/Manager.cpp model	implemented	Standalone simulation state. Archive tracking excluded.
 0x2de4e50	GameCore::Map::River::RiverDataModel::GetNumRivers	tests/GameCore/Map/River/Manager.cpp model	implemented	-
@@ -69,8 +69,8 @@ rva	implementation	test	status	limits
 0x2de6230	GameCore::Map::River::Manager::Edit	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Per-game map registry. Missing or unbound slots return null.
 0x2de6250	GameCore::Map::River::Manager::Edit(Simulation::Components::Map* parent)	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Requires the registered River component on the supplied map.
 0x2de6270	GameCore::Map::River::Manager::Edit(Simulation::Components::Map& parent)	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Requires the registered River component on the supplied map.
-0x2de6290	GameCore::Map::River::Manager::RegisterComponent	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	The map retains its own slot index and the host supplies the factory.
-0x2de6380	GameCore::Map::River::Manager::Manager	tests/GameCore/Map/River/Manager.cpp model	implemented	Parent map from the supplied plot rules. Supports borrowed fixture rows and omits the sync archive.
+0x2de6290	GameCore::Map::River::Manager::RegisterComponent	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Map-local component index with a native factory or supplied override.
+0x2de6380	GameCore::Map::River::Manager::Manager	tests/GameCore/Map/River/Manager.cpp model	implemented	Binds the supplied map and registers the three live model fields by their XP2 names. Simulator model storage remains inherited. Binary synchronization is external.
 0x2de6420	GameCore::Map::River::Manager::Initialize	tests/GameCore/Map/River/Manager.cpp model	implemented	-
 0x2de6430	GameCore::Map::River::Manager::Uninitialize	tests/GameCore/Map/River/Manager.cpp model	implemented	-
 0x2de6440	GameCore::Map::River::Manager::Reset	tests/GameCore/Map/River/Manager.cpp model	implemented	Standalone simulation state. Archive tracking excluded.
@@ -110,3 +110,11 @@ rva	implementation	test	status	limits
 0x2dea1e0	GameCore::Map::River::Manager::AvoidsRandomEvent	tests/GameCore/Map/River/Manager.cpp prevention	implemented	Bound damage model avoidance query.
 0x2dea260	GameCore::Map::River::Manager::IsRiverInGame	tests/GameCore/Map/River/Manager.cpp discovery	implemented	-
 0x2dea300	Simulation::MapTurn::choose_river_at_random	tests/GameCore/Map/River/Manager.cpp discovery	implemented	Nonempty list of uniformly weighted IDs. Gameplay RNG.
+0x2de6300	GameCore::Map::River::Manager::CreateComponent	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Allocates the typed component with the supplied map parent. Ordinary C++ allocation and constructor unwind replace platform heap diagnostics.
+0x2dea460	GameCore::Map::River::Manager::~Manager	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Automatic archive and model teardown. Logical registrations release before the inherited host model. Borrowed fixture rows are external.
+0x2dea490	GameCore::Map::River::Manager::~Manager	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Virtual deletion through the owning map entry.
+0x2815750	GameCore::Map::River::IRiverDataModel::IRiverDataModel	tests/GameCore/Map/River/Manager.cpp model	implemented	Constructs the polymorphic model interface.
+0x28156e0	GameCore::Map::River::IRiverDataModel::~IRiverDataModel	tests/GameCore/Map/River/Manager.cpp model	implemented	The base destructor has no cleanup.
+0x2815760	GameCore::Map::River::IRiverDataModel::~IRiverDataModel	tests/GameCore/Map/River/Manager.cpp model	implemented	The abstract deleting entry is ud2. A pure virtual destructor prevents direct instantiation.
+0x2de4d20	GameCore::Map::River::RiverDataModel::~RiverDataModel	tests/GameCore/Map/River/Manager.cpp model	implemented	ClearRivers drops owned rows and borrowed views before table release. Host sparse tables are vectors.
+0x2de4dd0	GameCore::Map::River::RiverDataModel::~RiverDataModel	tests/GameCore/Map/River/Manager.cpp model	implemented	Virtual deletion through IRiverDataModel.

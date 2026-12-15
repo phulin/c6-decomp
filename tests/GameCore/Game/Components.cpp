@@ -878,6 +878,11 @@ void expansion() {
     auto map = game.CreateMap();
     check(dynamic_cast<GameCore::XP2::Map::Instance*>(map.get()) && &map->parent == &game, "XP2 map constructor");
     map->RegisterComponents();
+    map->RegisterComponents();
+    check(map->entries.size() == 6 && map->route_index == 0 && map->feature_index == 1 &&
+          map->river_index == 2 && map->terrain_index == 3 && map->territories_index == 4 &&
+          map->territory_builder_index == 5 && !map->GetComponentCount(),
+          "all six map registrations retain their slots before creation");
     map->CreateComponents();
     check(f.log == Log{"+Route","+Feature","+River","+Terrain","+Territories","+TerritoryBuilder"},
           "XP2 map factories");

@@ -8,6 +8,7 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Map/Feature/Volcano.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Map/Instance.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -15,17 +16,34 @@
 
 namespace GameCore::Map::Feature {
 
-Manager::Manager(const GameCore::Map::Improvement::Yields& parent) : rules(parent) {}
+// Linux XP2 RVA 0x2dd2c00
+Manager::Manager(GameCore::Map::IInstance* owner)
+    : IInstance(owner), m_syncArchive(*this, "Feature::Manager"),
+      m_aPlotExtraYields("m_aPlotExtraYields", m_syncArchive),
+      m_aVolcanoes("m_aVolcanoes", m_syncArchive),
+      m_aNaturalWonderVolcanoes("m_aNaturalWonderVolcanoes", m_syncArchive),
+      m_aVolcanoPlots("m_aVolcanoPlots", m_syncArchive),
+      m_aIcePlots("m_aIcePlots", m_syncArchive) {}
+
+Manager::Manager(const GameCore::Map::Improvement::Yields& rules)
+    : Manager(nullptr) { supplied_rules = &rules; }
+
+const GameCore::Map::Improvement::Yields& Manager::Rules() const {
+    if (supplied_rules) return *supplied_rules;
+    auto* registry = dynamic_cast<Simulation::Components::Map*>(parent);
+    auto* world = registry ? registry->World() : nullptr;
+    if (!world) throw std::logic_error("map component requires plot rules");
+    return world->build.yields;
+}
 
 } // namespace GameCore::Map::Feature
 
 namespace Simulation {
 
-// Linux XP2 RVA 0x2dd2c00
 MapTurn::VolcanoManager::VolcanoManager(GameCore::Map::Terrain::Builder& builder, World::RandomEvents& state,
                                         Simulation::RandomEvents::Manager& disasters, const GameCore::Map::River::Manager& water)
     : GameCore::Map::Feature::Manager(builder.world.build.yields), terrain(builder), world(state),
-      events(disasters), rivers(water), parent(&rules.map) {}
+      events(disasters), rivers(water), parent(&Rules().map) {}
 
 namespace {
 
@@ -48,9 +66,9 @@ void report(const MapTurn::Reports& reports, const GameCore::Map::Improvement::Y
 
 void report_eruption(const GameCore::Map::Feature::Manager& manager, const GameCore::Map::Feature::Volcano& volcano,
                      bool active) {
-    report(manager.reports, manager.rules, Report::Type::eruption, volcano.plot, active);
+    report(manager.reports, manager.Rules(), Report::Type::eruption, volcano.plot, active);
     for (const auto plot : volcano.affected_plots) {
-        report(manager.reports, manager.rules, Report::Type::eruption, plot, active);
+        report(manager.reports, manager.Rules(), Report::Type::eruption, plot, active);
     }
 }
 
@@ -98,16 +116,14 @@ void Manager::RegisterComponent(Simulation::Components::Map& map, const char* na
 const Manager* Manager::Get(const Simulation::Components::Game& game) {
     if (!game.map) return nullptr;
     const auto* slot = game.map->GetComponentByIndex(game.map->feature_index);
-    const auto* binding = dynamic_cast<const Simulation::Components::FeatureComponent*>(slot);
-    return binding ? &binding->manager : nullptr;
+    return dynamic_cast<const Manager*>(slot);
 }
 
 // Linux XP2 RVA 0x2dd2ab0
 Manager* Manager::Edit(Simulation::Components::Game& game) {
     if (!game.map) return nullptr;
     auto* slot = game.map->EditComponentByIndex(game.map->feature_index);
-    auto* binding = dynamic_cast<Simulation::Components::FeatureComponent*>(slot);
-    return binding ? &binding->manager : nullptr;
+    return dynamic_cast<Manager*>(slot);
 }
 
 } // namespace GameCore::Map::Feature
@@ -222,17 +238,13 @@ std::uint32_t Volcanoes::GetTotalVolcanoes() const {
 
 namespace MapTurn {
 
-// Linux XP2 RVA 0x2dd2ea0
 void VolcanoManager::Initialize(const GameCore::Map::IInstance* map) {
     parent = map;
     Reset();
 }
 
-// Linux XP2 RVA 0x2dd2eb0
-void VolcanoManager::Uninitialize() {}
-
-// Linux XP2 RVA 0x2dd2ec0
 void VolcanoManager::Reset() {
+    GameCore::Map::Feature::Manager::Reset();
     auto& rules = terrain.world.build.yields;
     rules.features.fallback.assign(rules.defs.yields.size(), 0);
     rules.features.changes.clear();
@@ -364,14 +376,14 @@ void NaturalWonderVolcano::SetErupting(const Simulation::World::Eruption& erupti
                                       const Manager& manager) {
     eruptions.push_back(eruption);
     if (!manager.generating && !plots.empty()) {
-        Simulation::report(manager.reports, manager.rules, Simulation::MapTurn::Report::Type::eruption, plots.front(), true);
+        Simulation::report(manager.reports, manager.Rules(), Simulation::MapTurn::Report::Type::eruption, plots.front(), true);
     }
 }
 
 // Linux XP2 RVA 0x2dd2880
 void NaturalWonderVolcano::DoTurn(Simulation::World::Id turn, const Manager& manager) {
     if (Simulation::ends_now(eruptions, turn) && !plots.empty()) {
-        Simulation::report(manager.reports, manager.rules, Simulation::MapTurn::Report::Type::eruption, plots.front(), false);
+        Simulation::report(manager.reports, manager.Rules(), Simulation::MapTurn::Report::Type::eruption, plots.front(), false);
     }
 }
 
@@ -448,6 +460,31 @@ Id Volcanoes::GetNumNaturalWondersEruptions() const {
 
 namespace GameCore::Map::Feature {
 
+void Manager::Initialize() { Initialize(parent); }
+
+// Linux XP2 RVA 0x2dd2ea0
+void Manager::Initialize(GameCore::Map::IInstance* owner) {
+    parent = owner;
+    Reset();
+}
+
+// Linux XP2 RVA 0x2dd2eb0
+void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x2dd2ec0
+void Manager::Reset() {
+    const auto& rules = Rules();
+    const auto count = rules.map.GetPlotCount();
+    PlotYieldList zero;
+    zero.values.assign(rules.defs.yields.size(), 0);
+    m_aPlotExtraYields.edit().Initialize(count, zero);
+    m_aVolcanoPlots.edit().Initialize(count, {});
+    m_aVolcanoes.edit().clear();
+    m_aNaturalWonderVolcanoes.edit().clear();
+    m_aIcePlots.edit().clear();
+    m_mVolcanoes.clear();
+}
+
 // Linux XP2 RVA 0x2dd33f0
 void Manager::CalculateSusceptibleTiles(const Simulation::World::Volcanoes& volcanoes) {
     susceptible.clear();
@@ -480,7 +517,7 @@ void Manager::GetEruptionSusceptibleTiles(Simulation::MapTurn::Id player, std::v
         const std::function<bool(Simulation::MapTurn::Id, Simulation::MapTurn::Id)>& is_revealed) const {
     out.clear();
     for (const auto plot : susceptible) {
-        if (is_revealed(player, plot) && !rules.plots.at(plot).impassable) out.push_back(plot);
+        if (is_revealed(player, plot) && !Rules().plots.at(plot).impassable) out.push_back(plot);
     }
 }
 
@@ -490,12 +527,12 @@ std::vector<Simulation::MapTurn::Id> Manager::GetAffectedNaturalWonderPlots(
     std::vector<Simulation::MapTurn::Id> affected;
     const auto& plots = volcanoes.GetNaturalWonderVolcanoLocation(feature);
     for (Simulation::MapTurn::Id i = 0; i < static_cast<Simulation::MapTurn::Id>(plots.size()); ++i) {
-        const auto center = rules.map.GetPlotXY(plots[i]);
+        const auto center = Rules().map.GetPlotXY(plots[i]);
         // XP2 passes the outer plot ordinal as the direction on all six iterations.
         for (int repeat = 0; repeat < 6; ++repeat) {
-            const auto* neighbor = rules.map.GetAdjacentPlot(center, i);
+            const auto* neighbor = Rules().map.GetAdjacentPlot(center, i);
             if (!neighbor) continue;
-            const auto& plot = rules.plots.at(neighbor->index);
+            const auto& plot = Rules().plots.at(neighbor->index);
             if (!plot.impassable && plot.feature != -1) affected.push_back(neighbor->index);
         }
     }
@@ -518,7 +555,7 @@ void Instance::SetFlooded(const Simulation::PlotYield::Flood& flood, const Manag
     floods.push_back(flood);
     if (manager.generating) return;
     for (const auto plot : floodplains) {
-        Simulation::report(manager.reports, manager.rules, Simulation::MapTurn::Report::Type::flood, plot, true, prevented);
+        Simulation::report(manager.reports, manager.Rules(), Simulation::MapTurn::Report::Type::flood, plot, true, prevented);
     }
 }
 
@@ -537,7 +574,7 @@ void Instance::DoTurn(Simulation::PlotYield::Index turn, const Manager& manager)
     const auto& last = floods.back();
     if (Simulation::end_turn(last.start, last.duration) != turn) return;
     for (const auto plot : floodplains) {
-        Simulation::report(manager.reports, manager.rules, Simulation::MapTurn::Report::Type::flood, plot, false);
+        Simulation::report(manager.reports, manager.Rules(), Simulation::MapTurn::Report::Type::flood, plot, false);
     }
 }
 
@@ -624,7 +661,7 @@ void Manager::DamageAllStructures(Simulation::MapTurn::Id type, GameCore::Game::
     const auto* river = GetRiver(type);
     if (!river) throw std::invalid_argument("missing river for structure damage");
     for (const Simulation::MapTurn::Id plot : river->floodplains) {
-        const auto& tile = rules.plots.at(plot);
+        const auto& tile = Rules().plots.at(plot);
         if (tile.GetDistrictType() != -1) damage.PillageDistrict(plot);
         if (tile.GetImprovementType() != -1) damage.PillageImprovement(plot);
     }
@@ -664,7 +701,7 @@ Simulation::MapTurn::Id Manager::GetDefaultFloodDuration(Simulation::MapTurn::Id
 
 // Linux XP2 RVA 0x2dea170
 Simulation::PlotCoord Manager::GetFloodplainLocation(Simulation::MapTurn::Id type) const {
-    return GetRiverModel().GetFloodplainLocation(type, rules.map);
+    return GetRiverModel().GetFloodplainLocation(type, Rules().map);
 }
 
 } // namespace GameCore::Map::River
@@ -674,64 +711,30 @@ namespace GameCore::Map::Feature {
 // Linux XP2 RVA 0x2dd2a70
 const Manager& Manager::Get(const Simulation::Components::Map* parent) {
     auto* slot = parent->GetComponentByIndex(parent->feature_index);
-    return static_cast<const Simulation::Components::FeatureComponent*>(slot)->manager;
+    return *static_cast<const Manager*>(slot);
 }
 
 // Linux XP2 RVA 0x2dd2a90
 const Manager& Manager::Get(const Simulation::Components::Map& parent) {
     auto* slot = parent.GetComponentByIndex(parent.feature_index);
-    return static_cast<const Simulation::Components::FeatureComponent*>(slot)->manager;
+    return *static_cast<const Manager*>(slot);
 }
 
 // Linux XP2 RVA 0x2dd2ad0
 Manager& Manager::Edit(Simulation::Components::Map* parent) {
     auto* slot = parent->EditComponentByIndex(parent->feature_index);
-    return static_cast<Simulation::Components::FeatureComponent*>(slot)->manager;
+    return *static_cast<Manager*>(slot);
 }
 
 // Linux XP2 RVA 0x2dd2af0
 Manager& Manager::Edit(Simulation::Components::Map& parent) {
     auto* slot = parent.EditComponentByIndex(parent.feature_index);
-    return static_cast<Simulation::Components::FeatureComponent*>(slot)->manager;
+    return *static_cast<Manager*>(slot);
 }
 
-// XP2 pending 0x2dd2b80
-GameCore::Map::Feature::Manager * Manager::CreateComponent(GameCore::Map::IInstance * pkParent) {
-    /* XP2 assembly
-    0x2dd2b80: push   rbp
-    0x2dd2b81: push   r14
-    0x2dd2b83: push   rbx
-    0x2dd2b84: mov    rbp,rdi
-    0x2dd2b87: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2dd2b8c: mov    r14d,eax
-    0x2dd2b8f: lea    rdx,[rip+0x1c97f3]        # 2f9c389 <typeinfo name for GameCore::Map::Feature::Volcano::StoreVolcanoData()::$_0+0x39>
-    0x2dd2b96: mov    edi,0x258
-    0x2dd2b9b: mov    ecx,0x1c9
-    0x2dd2ba0: mov    r8d,0x33
-    0x2dd2ba6: xor    r9d,r9d
-    0x2dd2ba9: mov    esi,r14d
-    0x2dd2bac: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2dd2bb1: mov    rbx,rax
-    0x2dd2bb4: mov    rdi,rbx
-    0x2dd2bb7: mov    rsi,rbp
-    0x2dd2bba: call   1f3d150 <GameCore::Map::Feature::Manager::Manager(GameCore::Map::IInstance*)@plt>
-    0x2dd2bbf: mov    rax,rbx
-    0x2dd2bc2: pop    rbx
-    0x2dd2bc3: pop    r14
-    0x2dd2bc5: pop    rbp
-    0x2dd2bc6: ret
-    0x2dd2bc7: mov    rbp,rax
-    0x2dd2bca: lea    rdx,[rip+0x1c97b8]        # 2f9c389 <typeinfo name for GameCore::Map::Feature::Volcano::StoreVolcanoData()::$_0+0x39>
-    0x2dd2bd1: mov    ecx,0x1c9
-    0x2dd2bd6: mov    r8d,0x33
-    0x2dd2bdc: xor    r9d,r9d
-    0x2dd2bdf: mov    rdi,rbx
-    0x2dd2be2: mov    esi,r14d
-    0x2dd2be5: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2dd2bea: mov    rdi,rbp
-    0x2dd2bed: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2dd2b80);
+// Linux XP2 RVA 0x2dd2b80
+Manager* Manager::CreateComponent(GameCore::Map::IInstance* owner) {
+    return new Manager(owner);
 }
 
 // XP2 pending 0x2dd2fd0
@@ -1566,56 +1569,13 @@ Localization::String Manager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcan
     ::xp2::unimplemented(0x2dd61b0);
 }
 
-// XP2 pending 0x2dd91a0
-const GameCore::XP2::Map::Instance & Manager::GetParent() const {
-    /* XP2 assembly
-    0x2dd91a0: mov    rax,QWORD PTR [rdi+0x8]
-    0x2dd91a4: ret
-    */
-    ::xp2::unimplemented(0x2dd91a0);
+// Linux XP2 RVA 0x2dd91a0
+const GameCore::XP2::Map::Instance& Manager::GetParent() const {
+    return *static_cast<const GameCore::XP2::Map::Instance*>(parent);
 }
 
-// XP2 pending 0x2dd9aa0
-// XP2 pending 0x2dd9b30
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x2dd9aa0: push   rbx
-    0x2dd9aa1: mov    rbx,rdi
-    0x2dd9aa4: mov    rax,QWORD PTR [rip+0xd35a75]        # 3b0f520 <vtable for GameCore::Map::Feature::Manager+0xaac0>
-    0x2dd9aab: lea    rcx,[rax+0x10]
-    0x2dd9aaf: mov    QWORD PTR [rbx],rcx
-    0x2dd9ab2: add    rax,0x118
-    0x2dd9ab8: mov    QWORD PTR [rbx+0x18],rax
-    0x2dd9abc: lea    rdi,[rbx+0x240]
-    0x2dd9ac3: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2dd9ac8: lea    rdi,[rbx+0x210]
-    0x2dd9acf: call   1eb7a90 <eastl::rbtree<int, eastl::pair<int const, unsigned int>, eastl::less<int>, eastl::allocator, eastl::use_first<eastl::pair<int const, unsigned int> >, true, true>::~rbtree()@plt>
-    0x2dd9ad4: lea    rdi,[rbx+0x1d8]
-    0x2dd9adb: call   1fb0c60 <FAutoVariable<eastl::vector<GameCore::Map::Feature::Ice, eastl::allocator>, GameCore::Map::Feature::Manager>::~FAutoVariable()@plt>
-    0x2dd9ae0: lea    rdi,[rbx+0x178]
-    0x2dd9ae7: call   1f92660 <FAutoVariable<GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> >, GameCore::Map::Feature::Manager>::~FAutoVariable()@plt>
-    0x2dd9aec: lea    rdi,[rbx+0x148]
-    0x2dd9af3: call   1f54b40 <FAutoVariable<eastl::vector<GameCore::Map::Feature::NaturalWonderVolcano, eastl::allocator>, GameCore::Map::Feature::Manager>::~FAutoVariable()@plt>
-    0x2dd9af8: lea    rdi,[rbx+0x118]
-    0x2dd9aff: call   1f35db0 <FAutoVariable<eastl::vector<GameCore::Map::Feature::Volcano, eastl::allocator>, GameCore::Map::Feature::Manager>::~FAutoVariable()@plt>
-    0x2dd9b04: lea    rdi,[rbx+0xb8]
-    0x2dd9b0b: call   1e39500 <FAutoVariable<GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> >, GameCore::Map::Feature::Manager>::~FAutoVariable()@plt>
-    0x2dd9b10: lea    rdi,[rbx+0x20]
-    0x2dd9b14: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2dd9b19: mov    rdi,rbx
-    0x2dd9b1c: pop    rbx
-    0x2dd9b1d: jmp    1ed5570 <GameCore::Map::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x2dd9b30: push   rbx
-    0x2dd9b31: mov    rbx,rdi
-    0x2dd9b34: call   1e34fa0 <GameCore::Map::Feature::Manager::~Manager()@plt>
-    0x2dd9b39: mov    rdi,rbx
-    0x2dd9b3c: pop    rbx
-    0x2dd9b3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dd9aa0);
-}
+// Linux XP2 RVA 0x2dd9aa0, 0x2dd9b30
+Manager::~Manager() = default;
 
 // XP2 pending 0x2dd9810
 // XP2 pending 0x2dd9a60

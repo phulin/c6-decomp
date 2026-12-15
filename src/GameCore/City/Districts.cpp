@@ -367,7 +367,7 @@ Simulation::MapTurn::Id Manager::GetRiverEdgesAtPlot(Simulation::MapTurn::Id plo
 
 // Linux XP2 RVA 0x2a3e2e0
 bool Manager::HasDistrictOnFloodplain(Simulation::MapTurn::Id district, Simulation::MapTurn::Id river, bool operational, Simulation::MapTurn::Id player, Simulation::MapTurn::Id& owner) const {
-    return GetRiverModel().HasDistrictOnFloodplain(rules, district, river, operational, player, owner);
+    return GetRiverModel().HasDistrictOnFloodplain(Rules(), district, river, operational, player, owner);
 }
 
 } // namespace GameCore::Map::River

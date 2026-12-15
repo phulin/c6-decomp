@@ -4,10 +4,13 @@
 #include "GameCore/Map/Route/Connections.hpp"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
+#include "Simulation/Components/Map.hpp"
 #include <span>
 #include <string_view>
 
 namespace Simulation::Initialization { struct Initializer; }
+namespace Simulation::Movement { struct PathQueries; }
+namespace Simulation::SkipTurn { struct MoveServices; }
 namespace GameCore::Map::Area { struct Instance; }
 
 namespace Simulation::Routes {

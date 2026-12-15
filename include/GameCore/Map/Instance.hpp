@@ -337,8 +337,12 @@ public:
 };
 
 struct Instance : InstanceValues {
-    GameCore::Map::Territory::Container territories{grid};
-    GameCore::Map::Territory::Builder territory_builder{*this};
+    // Standalone worlds own their components until the XP2 registry takes them.
+    mutable std::unique_ptr<Territory::Container> standalone_territories;
+    mutable std::unique_ptr<Territory::Builder> standalone_builder;
+    Territory::Container& Territories() const;
+    Territory::Builder& TerritoryBuilder() const;
+    Terrain::Manager* TerrainManager() const;
     GameCore::Map::Terrain::Manager* terrain_manager = nullptr;
     GameCore::Game::Fallout::Manager* fallout = nullptr;
     GameCore::Game::NationalParks* parks = nullptr;

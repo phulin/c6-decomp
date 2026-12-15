@@ -44,28 +44,32 @@ struct Fixture {
 };
 
 void river_slot() {
-    Fixture f;
     Components::Context context;
     GameCore::XP2::Game::Instance game{context, {}};
     check(!GameCore::Map::River::Manager::Get(game) && !GameCore::Map::River::Manager::Edit(game), "absent map");
     game.map = game.CreateMap();
     auto& map = *game.map;
     game.resolve_map = [&](std::string_view name) -> Components::MapFactory {
-        if (name == "River") return [&](auto* parent) { return std::make_unique<Components::RiverComponent>(parent, f.manager); };
-        return Test::MapFactory(name);
+        return name == "Route" ? Test::MapFactory(name) : Components::MapFactory{};
     };
     map.RegisterComponents();
     check(map.route_index == 0 && map.feature_index == 1 && map.river_index == 2 &&
           !GameCore::Map::River::Manager::Get(game) && !GameCore::Map::River::Manager::Edit(game), "registration precedes creation");
     GameCore::Map::River::Manager::RegisterComponent(map, "River", [&](auto* owner) {
         check(owner == &map, "river factory receives live owner");
-        return std::make_unique<Components::RiverComponent>(owner, f.manager);
+        return std::unique_ptr<GameCore::Map::River::Manager>(GameCore::Map::River::Manager::CreateComponent(owner));
     });
     check(map.river_index == 2 && map.entries.size() == 6, "registration keeps the existing slot");
     map.CreateComponents();
-    check(GameCore::Map::River::Manager::Get(game) == &f.manager && GameCore::Map::River::Manager::Edit(game) == &f.manager,
+    auto& live = dynamic_cast<GameCore::Map::River::Manager&>(*map.EditComponentByIndex(2));
+    const auto& fields = live.m_syncArchive.variables;
+    check(fields.size() == 3 && fields[0].name == "m_NextRiverID" && fields[0].value == &live.next_id &&
+          fields[1].value == &live.plot_river_ids && fields[2].value == &live.floodplain_river_ids,
+          "river archive points to the active model");
+    check(live.GetParent() == &map && live.active && !live.GetNumRivers(), "river manager parent and empty model");
+    check(GameCore::Map::River::Manager::Get(game) == &live && GameCore::Map::River::Manager::Edit(game) == &live,
           "shared river manager");
-    check(&GameCore::Map::River::Manager::Get(&map) == &f.manager && &GameCore::Map::River::Manager::Edit(map) == &f.manager,
+    check(&GameCore::Map::River::Manager::Get(&map) == &live && &GameCore::Map::River::Manager::Edit(map) == &live,
           "map and game share the same river component");
     auto* row = GameCore::Map::River::Manager::Edit(&map).AppendRiver();
     check(GameCore::Map::River::Manager::Get(map).GetRiverByIndex(0) == row, "map lookup sees appended river");
@@ -82,6 +86,15 @@ void model() {
     blank.EditPlots().push_back(19);
     check(&blank.EditPlots() == &blank.GetPlots() && blank.GetPlots() == Ids{19} &&
           blank.GetRiverFloodplains().empty(), "editing river plots leaves floodplain plots alone");
+    using Interface = GameCore::Map::River::IRiverDataModel;
+    static_assert(std::is_abstract_v<Interface>);
+    auto owned = std::make_unique<GameCore::Map::River::RiverDataModel>();
+    owned->rivers.push_back(&blank);
+    owned->owned.push_back(std::make_unique<GameCore::Map::River::Instance>());
+    owned->rivers.push_back(owned->owned.back().get());
+    std::unique_ptr<Interface> erased = std::move(owned);
+    erased.reset();
+    check(blank.GetPlots() == Ids{19}, "virtual model deletion preserves borrowed river rows");
     GameCore::Map::River::RiverDataModel fresh;
     check(!fresh.next_id && !fresh.GetNumRivers() && fresh.owned.empty() &&
           fresh.plot_river_ids.empty() && fresh.floodplain_river_ids.empty(), "fresh river model");
@@ -504,12 +517,6 @@ int main() {
 // XP2 test 0x2de9b90 Instance::~Instance
 // XP2 test 0x2dea3e0 Instance::toString
 
-// XP2 test 0x2de6300 Manager::CreateComponent
 // XP2 test 0x2de6450 Manager::Read
 // XP2 test 0x2de66e0 Manager::Write
 // XP2 test 0x2de8600 Manager::SendNotification
-// XP2 test 0x2dea460 Manager::~Manager
-// XP2 test 0x2dea490 Manager::~Manager
-
-// XP2 test 0x2de4d20 RiverDataModel::~RiverDataModel
-// XP2 test 0x2de4dd0 RiverDataModel::~RiverDataModel

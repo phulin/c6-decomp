@@ -1,4 +1,7 @@
 #include "TerrainFixture.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
@@ -55,6 +58,45 @@ void container() {
     check(sites.Add()->GetID() == 0x10000, "reset restarts serial");
 }
 
+void registry_lifetime() {
+    using Builder = GameCore::Map::Territory::Builder;
+    Fixture f;
+    Components::Context context;
+    GameCore::XP2::Game::Instance owner(context, {}, f.config, f.map_rng, f);
+    GameCore::Map::Instance world{f.map, f.b};
+    auto& sites = world.EditTerritories();
+    auto& builder = Builder::Edit(world);
+    auto* first = sites.Add();
+    owner.state->game.map = &f.map;
+    owner.state->game.map_instance = &world;
+    f.game.components = &owner;
+    owner.map = owner.CreateMap();
+    auto& registry = *owner.map;
+    registry.RegisterComponents();
+    registry.CreateComponents();
+    check(&sites == &world.EditTerritories() && &builder == &Builder::Get(world) &&
+          sites.Get(first->GetID()) == first && &builder.GetParent() == &world &&
+          sites.parent == &registry && builder.parent == &registry &&
+          registry.GetComponentByIndex(registry.territories_index) == &sites &&
+          registry.GetComponentByIndex(registry.territory_builder_index) == &builder,
+          "registration takes ownership of existing territory state without replacing live objects");
+    auto& signal = f.game.GetSignals().map_generation_complete;
+    world.InitializeComponents();
+    check(sites.by_plot.size() == f.map.GetPlotCount() && sites.GetCount() == 1 &&
+          builder.finder && !signal.Empty(), "registry initializes the shared territory components");
+    const auto& archive = GameCore::Map::Feature::Manager::Get(registry).m_syncArchive;
+    check(std::ranges::all_of(archive.variables, [](const auto& field) { return field.dirty; }),
+          "native feature initialization resets each archive field");
+    world.UninitializeComponents();
+    check(signal.Empty() && !sites.GetCount() && sites.by_plot.empty(), "registered territory shutdown");
+    world.InitializeComponents();
+    check(!signal.Empty(), "registered builder resubscribes on initialization");
+    owner.map.reset();
+    check(signal.Empty(), "virtual builder deletion unsubscribes");
+    std::unique_ptr<GameCore::Map::Component::IInstance> direct{Builder::CreateComponent(&f.map)};
+    check(direct->parent == &f.map && !dynamic_cast<Builder&>(*direct).finder, "direct builder factory");
+}
+
 void lifecycle() {
     Fixture f;
     GameCore::Map::Instance w(f.map, f.b);
@@ -80,7 +122,7 @@ void lifecycle() {
     finder->force_reset = false;
     b.Initialize(w);
     check(finder == b.finder.get() && finder->force_reset, "reuse and reset");
-    auto& sites = w.territories;
+    auto& sites = w.EditTerritories();
     w.terrain_classes = {0, 1};
     f.terrain_at(3, 1);
     b.OnMapGenerationComplete(0);
@@ -106,8 +148,8 @@ void lifecycle() {
 void plots() {
     Fixture f;
     GameCore::Map::Instance w(f.map, f.b);
-    auto& sites = w.territories;
-    auto& b = w.territory_builder;
+    auto& sites = w.EditTerritories();
+    auto& b = w.TerritoryBuilder();
     w.InitializeComponents();
     w.terrain_classes = {0, 1, 1};
     GameCore::Pathfinder::WorkingNode first{2, 1}, second{3, 1}, third{4, 1};
@@ -153,13 +195,13 @@ void marks() {
     f.yields.plots[32].impassable = f.yields.plots[33].impassable = true;
     {
         using Splitter = Map::OceanSplitter;
-        Splitter s(w.territory_builder);
+        Splitter s(w.TerritoryBuilder());
         Splitter::FloodFillNode node;
         check(Splitter::MarkData{}.mark == 0 && Splitter::MarkData(255).mark == 255 &&
-              node.axial == PlotCoord{0, 0} && &s.builder == &w.territory_builder && &s.map == &w &&
+              node.axial == PlotCoord{0, 0} && &s.builder == &w.TerritoryBuilder() && &s.map == &w &&
               s.terrain.size() == 512 && s.stack.size() == 512 && s.singular_points.size() == 512 &&
               s.temp_b.size() == 512 && s.CountMark(s.temp_a, 0) == 512, "splitter storage");
-        check(!s.SubdivideLandmassIntoTerritories(-1) && !w.territories.GetCount() &&
+        check(!s.SubdivideLandmassIntoTerritories(-1) && !w.EditTerritories().GetCount() &&
               s.CountMark(s.terrain, 254) == 512, "absent mass leaves outside marks");
         check(s.MarkLandmass(s.terrain, 255, mass->GetID()) == 3 &&
               s.CountMark(s.terrain, 511) == 0, "match resolved ID and compare full count argument");
@@ -173,7 +215,7 @@ void marks() {
         s.BuildTerritoryFromMark(s.temp_a, 7, false);
         s.BuildTerritoryFromMark(s.temp_a, 1, true);
     }
-    auto& sites = w.territories;
+    auto& sites = w.EditTerritories();
     check(sites.GetAtPlot(63) == sites.GetAtPlot(68) && sites.Get(0)->plots == 2 &&
           sites.Get(0)->primary == TerrainClass::water && !sites.Get(0)->IsSea() &&
           sites.GetAtPlot(32)->IsSea() && !sites.GetAtPlot(33), "territories outlive splitter");
@@ -182,7 +224,7 @@ void marks() {
 void flood() {
     Fixture f;
     GameCore::Map::Instance w(f.map, f.b);
-    Map::OceanSplitter s(w.territory_builder);
+    Map::OceanSplitter s(w.TerritoryBuilder());
     auto& g = s.temp_a;
     s.SetFloodfillSeedLocation(0, {0, 0}, g, 9);
     check(s.ExecuteFloodfillWithRange(g, 1, 1, 0) == 1 &&
@@ -219,15 +261,15 @@ void oceans() {
         f.terrain_at(i, 15);
         f.cities.plots[i].landmass = mass->GetID();
     }
-    Map::OceanSplitter s(w.territory_builder);
-    auto& sites = w.territories;
+    Map::OceanSplitter s(w.TerritoryBuilder());
+    auto& sites = w.EditTerritories();
     check(s.SubdivideLandmassIntoTerritories(mass->GetID()) && sites.GetCount() == 1 &&
           !sites.Get(0)->IsSea() && sites.Get(0)->plots == 384 && !sites.GetAtPlot(63),
           "distant terminal rows join as one ocean");
     sites.Reset();
     for (Id i = 64; i < 448; ++i)
         f.yields.plots[i].impassable = i % 32 == 0 || i % 32 == 16;
-    w.territory_builder.BuildBodiesOfWater();
+    w.TerritoryBuilder().BuildBodiesOfWater();
     check(sites.GetCount() == 2 && !sites.Get(0)->IsSea() && !sites.Get(1)->IsSea() &&
           sites.Get(0)->plots + sites.Get(1)->plots == 384 &&
           sites.GetAtPlot(232) != sites.GetAtPlot(248) && sites.GetAtPlot(224) &&
@@ -265,10 +307,10 @@ void water_order() {
             f.cities.plots[j].landmass = m->GetID();
         }
     }
-    auto& b = w.territory_builder;
+    auto& b = w.TerritoryBuilder();
     b.BuildBodiesOfWater();
     for (Id i = 0; i < 29; ++i)
-        check(w.territories.GetAtPlot(start(i)) == w.territories.Get(2 * (28 - i)),
+        check(w.EditTerritories().GetAtPlot(start(i)) == w.EditTerritories().Get(2 * (28 - i)),
               "partition swaps equal regions above the 28-element cutoff");
 }
 
@@ -277,8 +319,8 @@ void water() {
     GameCore::Map::Instance w(f.map, f.b);
     w.InitializeComponents();
     w.terrain_classes = {0};
-    auto& sites = w.territories;
-    auto& b = w.territory_builder;
+    auto& sites = w.EditTerritories();
+    auto& b = w.TerritoryBuilder();
     auto mass = [&](Id start, Id count) {
         auto* m = w.landmasses.Add();
         m->Initialize(m->GetID(), true);
@@ -312,6 +354,7 @@ void water() {
 int main() {
     container();
     lifecycle();
+    registry_lifetime();
     plots();
     marks();
     flood();
@@ -319,7 +362,3 @@ int main() {
     water();
     water_order();
 }
-
-// XP2 test 0x2d1a340 Builder::RegisterComponent
-// XP2 test 0x2d1a3b0 Builder::CreateComponent
-// XP2 test 0x2d1a4c0 Builder::~Builder

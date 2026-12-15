@@ -3,7 +3,6 @@
 #include "XP2/Types.hpp"
 
 #include "Simulation/Component.hpp"
-#include "GameCore/Player/Processor.hpp"
 
 namespace GameCore::Emergency { struct Manager; }
 
@@ -34,16 +33,6 @@ template<class T> struct ManagerBinding : Component {
     T& manager;
     explicit ManagerBinding(T& manager) : manager(manager) {}
 };
-
-template<class T>
-struct MapManagerBinding final : GameCore::Map::Component::IInstance {
-    T& manager;
-    MapManagerBinding(GameCore::Map::IInstance* parent, T& manager)
-        : IInstance(parent), manager(manager) {}
-};
-
-using FeatureComponent = MapManagerBinding<GameCore::Map::Feature::Manager>;
-using RiverComponent = MapManagerBinding<GameCore::Map::River::Manager>;
 
 struct TradeComponent final : ManagerBinding<GameCore::Trade::Manager> {
     using ManagerBinding::ManagerBinding;

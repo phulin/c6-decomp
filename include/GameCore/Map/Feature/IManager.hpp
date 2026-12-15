@@ -2,12 +2,15 @@
 
 #include "XP2/Types.hpp"
 
+namespace Localization { class String; }
+
 namespace GameCore::Map::Feature {
 
 class IManager {
 public:
-    // XP2 declaration 0x28150b0
     IManager();
+    virtual Localization::String GetVolcanoName(int) const = 0;
+    virtual Localization::String GetVolcanoName(GameCore::NamedVolcanoTypes) const = 0;
 };
 
 } // namespace GameCore::Map::Feature

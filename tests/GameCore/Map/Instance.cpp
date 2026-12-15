@@ -1263,7 +1263,7 @@ void initialization_order() {
     check(!w.cities.initialized && !w.features.m_bInitialized, "repeat teardown");
     log.clear();
     w.Initialize({4, 3, 87, -88, true, false, 123});
-    check(w.territory_builder.finder->GetWidth() == 4 && w.territory_builder.finder->GetHeight() == 3,
+    check(w.TerritoryBuilder().finder->GetWidth() == 4 && w.TerritoryBuilder().finder->GetHeight() == 3,
           "territory search follows new map dimensions");
     check(log == std::vector<Id>{4, 5, 1, 2, 6} && f.map.GetPlotCount() == 12 &&
           f.map.GetPlot(11)->location == PlotCoord{3, 2} && f.map.GetPlot(-1, 2)->index == 11 &&
@@ -1538,7 +1538,7 @@ void script_starts() {
           f.game.starts.starting_plots.contains(11) &&
           f.yields.GetPlotYield(*f.map.GetPlot(8), 0, -1, true) == 6,
           "live terrain, feature and resource yields after generation");
-    check(f.world.territories.GetCount() == 1 && f.world.territories.GetAtPlot(8)->GetPlotCount() == 17,
+    check(f.world.EditTerritories().GetCount() == 1 && f.world.EditTerritories().GetAtPlot(8)->GetPlotCount() == 17,
           "generation completion fills live territories before player placement");
     for (Id id : {0, 2}) {
         const auto* plot = *script.GetStartingPlot(id);

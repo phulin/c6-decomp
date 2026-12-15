@@ -29,6 +29,10 @@ struct Map : GameCore::Map::IInstance, CoreComponentContainer<GameCore::Map::Com
     Id RegisterComponent(const char*, MapFactory);
     Hash feature_index = UINT32_MAX;
     Hash river_index = UINT32_MAX;
+    Hash terrain_index = UINT32_MAX;
+    Hash territories_index = UINT32_MAX;
+    Hash territory_builder_index = UINT32_MAX;
+    [[nodiscard]] GameCore::Map::Instance* World() const;
     virtual void RegisterComponents();
     void CreateComponents();
 };

@@ -101,15 +101,15 @@ struct Territory {
 
 namespace GameCore::Map::Territory {
 
-struct Container {
-    const GameCore::Map::IInstance& map;
+struct Container final : GameCore::Map::Component::IInstance {
     std::map<std::uint16_t, Simulation::Terrain::Territory> entries{}; // By recycled slot.
     std::vector<Simulation::Terrain::Id> by_plot{};
     std::vector<std::uint16_t> recycled{};
     Simulation::Terrain::Hash serial = 0;
     Simulation::Terrain::Id next_slot = 0;
 
-    explicit Container(const GameCore::Map::IInstance&);
+    explicit Container(GameCore::Map::IInstance*);
+    ~Container() override;
     static const Container& Get(const Simulation::Initialization::Initializer&);
     static const Container& Get(const GameCore::Map::Instance*);
     static const Container& Get(const GameCore::Map::Instance&);
@@ -130,10 +130,11 @@ struct Container {
     Simulation::Terrain::Territory* Next(Simulation::Terrain::Id& cursor, bool reverse);
     [[nodiscard]] const Simulation::Terrain::Territory* FindLargest(bool water) const;
     [[nodiscard]] Simulation::Terrain::Id GetSizeNthSmallest(Simulation::Terrain::Id n, bool must_be_land);
-    void Initialize();
-    void Uninitialize();
+    void Initialize() override;
+    void Uninitialize() override;
     void Reset();
     [[nodiscard]] const GameCore::Map::IInstance& GetParent() const;
+    [[nodiscard]] const GameCore::Map::IInstance& Geometry() const;
     const Simulation::Terrain::Territory* Find(Simulation::Terrain::Id id) const;
     Simulation::Terrain::Territory* EditAtPlot(Simulation::Terrain::Id plot);
     Simulation::Terrain::Territory* EditAtPlot(Simulation::PlotCoord location);
@@ -141,13 +142,8 @@ struct Container {
     void SetAtPlot(Simulation::PlotCoord location, const Simulation::Terrain::Territory&);
 
 public:
-    // XP2 declaration 0x2d1e290
-    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2d1e300
-    static GameCore::Map::Territory::Container * CreateComponent(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2d1e3e0
-    // XP2 declaration 0x2d1e410
-    void Destruct();
+    static void RegisterComponent(Simulation::Components::Map&, const char*, Simulation::Components::MapFactory);
+    static Container* CreateComponent(GameCore::Map::IInstance*);
     // XP2 declaration 0x2d1e9d0
     bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
     // XP2 declaration 0x2d1ea10
@@ -226,6 +222,7 @@ public:
     std::vector<Simulation::Terrain::Hash> ever_alive_major_civs{};
     Simulation::Terrain::NamePool desert_names{}, mountain_names{}, lake_names{}, ocean_names{}, sea_names{};
 
+    void Initialize() override;
     void Initialize(GameCore::Map::IInstance*);
     void Uninitialize() override;
     void Reset();
@@ -248,8 +245,7 @@ public:
     static const Manager& Get(const GameCore::Map::Instance& parent);
     static Manager& Edit(GameCore::Map::Instance* parent);
     static Manager& Edit(GameCore::Map::Instance& parent);
-    // XP2 declaration 0x2dedae0
-    static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
+    static void RegisterComponent(Simulation::Components::Map&, const char*, Simulation::Components::MapFactory);
     static GameCore::Map::Terrain::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2df0190
     bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);

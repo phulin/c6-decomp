@@ -57,7 +57,7 @@ rva	implementation	test	status	limits
 0x2d0c8b0	GameCore::Map::Resource::Builder::RestoreVisibility(const Plot&)	tests/GameCore/Map/Instance.cpp observer	implemented	Host report sink.
 0x2d0c9c0	GameCore::Map::Resource::Builder::RestoreVisibility()	tests/GameCore/Map/Instance.cpp observer	implemented	-
 0x2d0ca10	GameCore::Map::Resource::Builder::SwapVisibility	tests/GameCore/Map/Instance.cpp observer	implemented	Host report sink.
-0x2d1e230	GameCore::Map::Instance::EditTerritories	tests/GameCore/Map/Instance.cpp storage	implemented	Directly owned component.
+0x2d1e230	GameCore::Map::Instance::EditTerritories	tests/GameCore/Map/Instance.cpp storage	implemented	Returns the live registry container or the standalone owner before installation.
 0x2d1e8f0	GameCore::Map::Territory::Container::Initialize	tests/GameCore/Map/Instance.cpp storage	implemented	Parent map bound at construction.
 0x2d1e940	GameCore::Map::Territory::Container::Uninitialize	tests/GameCore/Map/Instance.cpp storage	implemented	-
 0x2d1e970	GameCore::Map::Territory::Container::Reset	tests/GameCore/Map/Instance.cpp storage	implemented	-

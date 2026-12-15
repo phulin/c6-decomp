@@ -26,8 +26,7 @@ struct VolcanoManager : GameCore::Map::Feature::Manager {
     std::vector<std::vector<Id>> plot_data{};
 
     void Initialize(const GameCore::Map::IInstance*);
-    void Uninitialize();
-    void Reset();
+    void Reset() override;
     void RebuildVolcanoMap();
     [[nodiscard]] Id GetVolcanoType(Id plot) const;
     [[nodiscard]] bool CanSufferEruption(Id plot) const;

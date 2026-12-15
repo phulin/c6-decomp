@@ -139,3 +139,4 @@ rva	implementation	test	status	limits
 0x2df1410	Simulation::Terrain::IsNamedTerritoryInList	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
 0x2df1450	GameCore::Map::Terrain::Manager::FillCache(int, GameCore::Map::Reflection::CoastalLowLand1*) const	tests/GameCore/Map/Terrain/Builder.cpp lowland_rivers	implemented	Copies all seven fields of the reflected base. River direction bytes and flags are grouped in arrays.
 0x2df2770	GameCore::Map::Terrain::Manager::GetParent	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
+0x2dedae0	GameCore::Map::Terrain::Manager::RegisterComponent	tests/GameCore/Map/Terrain/Builder.cpp register_terrain	implemented	Records the index returned by registration on the current map. Explicit registry replaces global map lookup.

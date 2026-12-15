@@ -4,6 +4,7 @@
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/XP2/Context/Instance.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
+#include "GameCore/XP2/Map/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "Simulation/TurnEffects.hpp"
@@ -20,6 +21,8 @@
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Player/Elimination.hpp"
@@ -288,21 +291,29 @@ void world_registry() {
     check(!empty.GetComponentCount() && !empty.EditComponentByIndex(0), "map factory is not a live slot");
     empty.CreateComponents();
     check(empty.GetComponentCount() == 1 && !empty.EditComponentByIndex(0), "null map slot retains its index");
-    GameCore::Map::Feature::Manager features{f.yields};
-    GameCore::Map::River::Manager rivers{f.yields};
-    owner.resolve_map = [&](std::string_view name) -> cc::MapFactory {
-        if (name == "Feature") return [&](auto* parent) { return std::make_unique<cc::FeatureComponent>(parent, features); };
-        if (name == "River") return [&](auto* parent) { return std::make_unique<cc::RiverComponent>(parent, rivers); };
-        return Test::MapFactory(name);
-    };
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Instance tiles{f.map, terrain};
+    game.map = &f.map;
+    game.map_instance = &tiles;
+    f.game.components = &owner;
     owner.CreateComponents();
+    auto& features = GameCore::Map::Feature::Manager::Edit(*owner.map);
+    auto& rivers = GameCore::Map::River::Manager::Edit(*owner.map);
+    check(&features.GetParent() == owner.map.get() && rivers.GetParent() == owner.map.get() &&
+          &features.Rules() == &f.yields && &rivers.Rules() == &f.yields &&
+          owner.map->GetComponentByIndex(3) == &GameCore::Map::Terrain::Manager::Get(tiles) &&
+          owner.map->GetComponentByIndex(4) == &tiles.EditTerritories() &&
+          owner.map->GetComponentByIndex(5) == &GameCore::Map::Territory::Builder::Get(tiles),
+          "native map factories share the registry, host geometry and plot rules");
     check(owner.map->feature_index == 1 && GameCore::Map::Feature::Manager::Get(owner) == &features &&
           GameCore::Map::Feature::Manager::Edit(owner) == &features, "XP2 feature slot follows route");
     check(owner.map->GetComponentCount() == 6 && owner.map->EditComponentByIndex(1) ==
           owner.map->live[1].instance.get() && !owner.map->EditComponentByIndex(6) &&
           !owner.map->EditComponentByIndex(UINT32_MAX), "exact map count and unsigned bounds");
     auto* route = owner.map->EditComponentByIndex(0);
-    check(route && route->parent == owner.map.get() && route->active &&
+    check(route == GameCore::Map::Route::Manager::Edit(*owner.map) && route && route->parent == &f.map && route->active &&
           route == owner.map->live[0].instance.get(), "base map turn receiver");
     route->DoTurn();
     check(owner.map->GetComponentCount() == 6 && rng(state.gameplay) == untouched, "inert base map turn");
@@ -326,7 +337,6 @@ void world_registry() {
     reject(Faith::Edit, owner.religion_index);
     check(rng(state.gameplay) == untouched, "no registration or lookup draws");
 
-    game.map = &f.map;
     f.config.start_era = 0x10000;
     f.config.eras = {{0x10000, 0}};
     f.config.start_eras = {{0x10000, -4000}};

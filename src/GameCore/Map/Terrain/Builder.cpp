@@ -57,12 +57,12 @@ void Manager::ClearCoastalFlooding(const GameCore::City::Instance* city) {
 
 // Linux XP2 RVA 0x2deda20
 const Manager& Manager::Get(const Simulation::Initialization::Initializer& game) {
-    return *Simulation::Map::Get(game).terrain_manager;
+    return *Simulation::Map::Get(game).TerrainManager();
 }
 
 // Linux XP2 RVA 0x2deda80
 Manager& Manager::Edit(Simulation::Initialization::Initializer& game) {
-    return *Simulation::Map::EditInstance(game).terrain_manager;
+    return *Simulation::Map::EditInstance(game).TerrainManager();
 }
 
 } // namespace GameCore::Map::Terrain
@@ -397,24 +397,29 @@ void Territory::SetName(const std::string& value) { name = SavedText{value}; }
 namespace GameCore::Map::Territory {
 
 // Linux XP2 RVA 0x2d1e380
-Container::Container(const GameCore::Map::IInstance& grid) : map(grid) {}
+Container::Container(GameCore::Map::IInstance* owner) : IInstance(owner) {}
+
+const GameCore::Map::IInstance& Container::Geometry() const {
+    if (auto* registry = dynamic_cast<const Simulation::Components::Map*>(parent)) return registry->Geometry();
+    return GetParent();
+}
 
 // Linux XP2 RVA 0x2d1e1d0
 const Container& Container::Get(const Simulation::Initialization::Initializer& game) {
-    return Simulation::Map::Get(game).territories;
+    return Simulation::Map::Get(game).Territories();
 }
 
 // Linux XP2 RVA 0x2d1e1f0
-const Container& Container::Get(const GameCore::Map::Instance* parent) { return parent->territories; }
+const Container& Container::Get(const GameCore::Map::Instance* parent) { return parent->Territories(); }
 
 // Linux XP2 RVA 0x2d1e210
-const Container& Container::Get(const GameCore::Map::Instance& parent) { return parent.territories; }
+const Container& Container::Get(const GameCore::Map::Instance& parent) { return parent.Territories(); }
 
 // Linux XP2 RVA 0x2d1e250
-Container& Container::Edit(GameCore::Map::Instance* parent) { return parent->territories; }
+Container& Container::Edit(GameCore::Map::Instance* parent) { return parent->Territories(); }
 
 // Linux XP2 RVA 0x2d1e270
-Container& Container::Edit(GameCore::Map::Instance& parent) { return parent.territories; }
+Container& Container::Edit(GameCore::Map::Instance& parent) { return parent.Territories(); }
 
 // Linux XP2 RVA 0x2ccef60
 Simulation::Terrain::Id Container::GetCount() const { return Simulation::Terrain::Id(entries.size()); }
@@ -473,7 +478,7 @@ const Simulation::Terrain::Territory* Container::GetAtPlot(Simulation::Terrain::
 
 // Linux XP2 RVA 0x2d1eaa0
 const Simulation::Terrain::Territory* Container::GetAtPlot(Simulation::PlotCoord p) const {
-    return GetAtPlot(GetParent().GetPlotIndex(p));
+    return GetAtPlot(Geometry().GetPlotIndex(p));
 }
 
 // Linux XP2 RVA 0x2d1e620
@@ -534,7 +539,7 @@ Simulation::Terrain::Id Container::GetSizeNthSmallest(Simulation::Terrain::Id n,
 
 // Linux XP2 RVA 0x2d1e8f0
 void Container::Initialize() {
-    by_plot.assign(map.GetPlotCount(), -1);
+    by_plot.assign(Geometry().GetPlotCount(), -1);
 }
 
 // Linux XP2 RVA 0x2d1e940
@@ -547,14 +552,14 @@ void Container::Uninitialize() {
 
 // Linux XP2 RVA 0x2d1e970
 void Container::Reset() {
-    by_plot.assign(map.GetPlotCount(), -1);
+    by_plot.assign(Geometry().GetPlotCount(), -1);
     entries.clear();
     recycled.clear();
     serial = next_slot = 0;
 }
 
 // Linux XP2 RVA 0x2d1fee0
-const GameCore::Map::IInstance& Container::GetParent() const { return map; }
+const GameCore::Map::IInstance& Container::GetParent() const { return *parent; }
 
 // Linux XP2 RVA 0x2d1f500
 const Simulation::Terrain::Territory* Container::Find(Simulation::Terrain::Id id) const {
@@ -571,7 +576,7 @@ Simulation::Terrain::Territory* Container::EditAtPlot(Simulation::Terrain::Id pl
 
 // Linux XP2 RVA 0x2d1eb20
 Simulation::Terrain::Territory* Container::EditAtPlot(Simulation::PlotCoord location) {
-    return EditAtPlot(GetParent().GetPlotIndex(location));
+    return EditAtPlot(Geometry().GetPlotIndex(location));
 }
 
 // Linux XP2 RVA 0x2d1eb50
@@ -581,12 +586,14 @@ void Container::SetAtPlot(Simulation::Terrain::Id plot, const Simulation::Terrai
 
 // Linux XP2 RVA 0x2d1eb90
 void Container::SetAtPlot(Simulation::PlotCoord location, const Simulation::Terrain::Territory& territory) {
-    SetAtPlot(GetParent().GetPlotIndex(location), territory);
+    SetAtPlot(Geometry().GetPlotIndex(location), territory);
 }
 
 } // namespace GameCore::Map::Territory
 
 namespace GameCore::Map::Terrain {
+
+void Manager::Initialize() { Initialize(parent); }
 
 // Linux XP2 RVA 0x2df0100
 void Manager::Initialize(GameCore::Map::IInstance* map) {
@@ -1986,61 +1993,28 @@ void Manager::ClearCoastalFlooding(Simulation::WorkerCityID city) {
 
 // Linux XP2 RVA 0x2deda40
 const Manager& Manager::Get(const GameCore::Map::Instance* parent) {
-    return *parent->terrain_manager;
+    return *parent->TerrainManager();
 }
 
 // Linux XP2 RVA 0x2deda60
 const Manager& Manager::Get(const GameCore::Map::Instance& parent) {
-    return *parent.terrain_manager;
+    return *parent.TerrainManager();
 }
 
 // Linux XP2 RVA 0x2dedaa0
 Manager& Manager::Edit(GameCore::Map::Instance* parent) {
-    return *parent->terrain_manager;
+    return *parent->TerrainManager();
 }
 
 // Linux XP2 RVA 0x2dedac0
 Manager& Manager::Edit(GameCore::Map::Instance& parent) {
-    return *parent.terrain_manager;
+    return *parent.TerrainManager();
 }
 
-// XP2 pending 0x2dedae0
-void Manager::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
-    /* XP2 assembly
-    0x2dedae0: push   r15
-    0x2dedae2: push   r14
-    0x2dedae4: push   r12
-    0x2dedae6: push   rbx
-    0x2dedae7: sub    rsp,0x38
-    0x2dedaeb: mov    rbx,rsi
-    0x2dedaee: mov    r14,rdi
-    0x2dedaf1: call   1faa8a0 <GameCore::Map::EditInstance()@plt>
-    0x2dedaf6: mov    r15,rax
-    0x2dedaf9: mov    r12,rsp
-    0x2dedafc: mov    rdi,r12
-    0x2dedaff: mov    rsi,rbx
-    0x2dedb02: call   1ef9d80 <std::__1::function<GameCore::Map::Component::IInstance* (GameCore::Map::IInstance*)>::function(std::__1::function<GameCore::Map::Component::IInstance* (GameCore::Map::IInstance*)> const&)@plt>
-    0x2dedb07: mov    rdi,r15
-    0x2dedb0a: mov    rsi,r14
-    0x2dedb0d: mov    rdx,r12
-    0x2dedb10: call   1f8a6f0 <GameCore::Map::IInstance::RegisterComponent(char const*, std::__1::function<GameCore::Map::Component::IInstance* (GameCore::Map::IInstance*)>)@plt>
-    0x2dedb15: mov    rcx,QWORD PTR [rip+0xd1d9bc]        # 3b0b4d8 <GameCore::Map::Terrain::Manager::ms_uiComponentIndex-0xf51bc>
-    0x2dedb1c: mov    DWORD PTR [rcx],eax
-    0x2dedb1e: mov    rdi,rsp
-    0x2dedb21: call   1f8dba0 <std::__1::function<GameCore::Map::Component::IInstance* (GameCore::Map::IInstance*)>::~function()@plt>
-    0x2dedb26: add    rsp,0x38
-    0x2dedb2a: pop    rbx
-    0x2dedb2b: pop    r12
-    0x2dedb2d: pop    r14
-    0x2dedb2f: pop    r15
-    0x2dedb31: ret
-    0x2dedb32: mov    rbx,rax
-    0x2dedb35: mov    rdi,rsp
-    0x2dedb38: call   1f8dba0 <std::__1::function<GameCore::Map::Component::IInstance* (GameCore::Map::IInstance*)>::~function()@plt>
-    0x2dedb3d: mov    rdi,rbx
-    0x2dedb40: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2dedae0);
+// Linux XP2 RVA 0x2dedae0
+void Manager::RegisterComponent(Simulation::Components::Map& map, const char* name,
+                                  Simulation::Components::MapFactory factory) {
+    map.terrain_index = map.RegisterComponent(name, factory);
 }
 
 // Linux XP2 RVA 0x2dedb50
@@ -2177,111 +2151,19 @@ bool Manager::FillCache(Simulation::Terrain::Id plot, GameCore::Map::Reflection:
 
 namespace GameCore::Map::Territory {
 
-// XP2 pending 0x2d1e290
-void Container::RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
-    /* XP2 assembly
-    0x2d1e290: push   r15
-    0x2d1e292: push   r14
-    0x2d1e294: push   r12
-    0x2d1e296: push   rbx
-    0x2d1e297: sub    rsp,0x38
-    0x2d1e29b: mov    rbx,rsi
-    0x2d1e29e: mov    r14,rdi
-    0x2d1e2a1: call   1faa8a0 <GameCore::Map::EditInstance()@plt>
-    0x2d1e2a6: mov    r15,rax
-    0x2d1e2a9: mov    r12,rsp
-    0x2d1e2ac: mov    rdi,r12
-    0x2d1e2af: mov    rsi,rbx
-    0x2d1e2b2: call   1ef9d80 <std::__1::function<GameCore::Map::Component::IInstance* (GameCore::Map::IInstance*)>::function(std::__1::function<GameCore::Map::Component::IInstance* (GameCore::Map::IInstance*)> const&)@plt>
-    0x2d1e2b7: mov    rdi,r15
-    0x2d1e2ba: mov    rsi,r14
-    0x2d1e2bd: mov    rdx,r12
-    0x2d1e2c0: call   1f8a6f0 <GameCore::Map::IInstance::RegisterComponent(char const*, std::__1::function<GameCore::Map::Component::IInstance* (GameCore::Map::IInstance*)>)@plt>
-    0x2d1e2c5: mov    rcx,QWORD PTR [rip+0xde7e7c]        # 3b06148 <GameCore::Map::Territory::Container::ms_uiComponentIndex-0xfa450>
-    0x2d1e2cc: mov    DWORD PTR [rcx],eax
-    0x2d1e2ce: mov    rdi,rsp
-    0x2d1e2d1: call   1f8dba0 <std::__1::function<GameCore::Map::Component::IInstance* (GameCore::Map::IInstance*)>::~function()@plt>
-    0x2d1e2d6: add    rsp,0x38
-    0x2d1e2da: pop    rbx
-    0x2d1e2db: pop    r12
-    0x2d1e2dd: pop    r14
-    0x2d1e2df: pop    r15
-    0x2d1e2e1: ret
-    0x2d1e2e2: mov    rbx,rax
-    0x2d1e2e5: mov    rdi,rsp
-    0x2d1e2e8: call   1f8dba0 <std::__1::function<GameCore::Map::Component::IInstance* (GameCore::Map::IInstance*)>::~function()@plt>
-    0x2d1e2ed: mov    rdi,rbx
-    0x2d1e2f0: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2d1e290);
+// Linux XP2 RVA 0x2d1e290
+void Container::RegisterComponent(Simulation::Components::Map& map, const char* name,
+                                  Simulation::Components::MapFactory factory) {
+    map.territories_index = map.RegisterComponent(name, factory);
 }
 
-// XP2 pending 0x2d1e300
-GameCore::Map::Territory::Container * Container::CreateComponent(GameCore::Map::IInstance * pkParent) {
-    /* XP2 assembly
-    0x2d1e300: push   rbp
-    0x2d1e301: push   r14
-    0x2d1e303: push   rbx
-    0x2d1e304: mov    rbp,rdi
-    0x2d1e307: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2d1e30c: mov    r14d,eax
-    0x2d1e30f: lea    rdx,[rip+0x26624a]        # 2f84560 <typeinfo name for GameCore::Message::Slot<GameCore::Map::Territory::Builder, void, GameCore::Configuration::MapSourceTypes>(GameCore::Map::Territory::Builder*, void (GameCore::Map::Territory::Builder::*)(GameCore::Configuration::MapSourceTypes))::{lambda(GameCore::Configuration::MapSourceTypes)#1}+0x90>
-    0x2d1e316: mov    edi,0x80
-    0x2d1e31b: mov    ecx,0x15
-    0x2d1e320: mov    r8d,0x33
-    0x2d1e326: xor    r9d,r9d
-    0x2d1e329: mov    esi,r14d
-    0x2d1e32c: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2d1e331: mov    rbx,rax
-    0x2d1e334: mov    rdi,rbx
-    0x2d1e337: mov    rsi,rbp
-    0x2d1e33a: call   1f4eb00 <GameCore::Map::Territory::Container::Container(GameCore::Map::IInstance*)@plt>
-    0x2d1e33f: mov    rax,rbx
-    0x2d1e342: pop    rbx
-    0x2d1e343: pop    r14
-    0x2d1e345: pop    rbp
-    0x2d1e346: ret
-    0x2d1e347: mov    rbp,rax
-    0x2d1e34a: lea    rdx,[rip+0x26620f]        # 2f84560 <typeinfo name for GameCore::Message::Slot<GameCore::Map::Territory::Builder, void, GameCore::Configuration::MapSourceTypes>(GameCore::Map::Territory::Builder*, void (GameCore::Map::Territory::Builder::*)(GameCore::Configuration::MapSourceTypes))::{lambda(GameCore::Configuration::MapSourceTypes)#1}+0x90>
-    0x2d1e351: mov    ecx,0x15
-    0x2d1e356: mov    r8d,0x33
-    0x2d1e35c: xor    r9d,r9d
-    0x2d1e35f: mov    rdi,rbx
-    0x2d1e362: mov    esi,r14d
-    0x2d1e365: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2d1e36a: mov    rdi,rbp
-    0x2d1e36d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2d1e300);
+// Linux XP2 RVA 0x2d1e300
+Container* Container::CreateComponent(GameCore::Map::IInstance* owner) {
+    return new Container(owner);
 }
 
-// XP2 pending 0x2d1e3e0
-// XP2 pending 0x2d1e410
-void Container::Destruct() {
-    /* XP2 assembly
-    0x2d1e3e0: push   rbx
-    0x2d1e3e1: mov    rbx,rdi
-    0x2d1e3e4: mov    rax,QWORD PTR [rip+0xdf6975]        # 3b14d60 <vtable for GameCore::Map::Territory::Container+0x20fd0>
-    0x2d1e3eb: add    rax,0x10
-    0x2d1e3ef: mov    QWORD PTR [rbx],rax
-    0x2d1e3f2: lea    rdi,[rbx+0x60]
-    0x2d1e3f6: call   1fb8dd8 <eastl::vector<unsigned int, eastl::allocator>::~vector()@plt>
-    0x2d1e3fb: lea    rdi,[rbx+0x18]
-    0x2d1e3ff: call   1faf9c0 <RecycledIDContainer<GameCore::Map::Territory::Instance, 8u, 16u>::~RecycledIDContainer()@plt>
-    0x2d1e404: mov    rdi,rbx
-    0x2d1e407: pop    rbx
-    0x2d1e408: jmp    1ed5570 <GameCore::Map::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x2d1e410: push   rbx
-    0x2d1e411: mov    rbx,rdi
-    0x2d1e414: call   1eb3a80 <GameCore::Map::Territory::Container::~Container()@plt>
-    0x2d1e419: mov    rdi,rbx
-    0x2d1e41c: pop    rbx
-    0x2d1e41d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d1e3e0);
-}
+// Linux XP2 RVA 0x2d1e3e0, 0x2d1e410
+Container::~Container() = default;
 
 // XP2 pending 0x2d1e9d0
 bool Container::Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize) {

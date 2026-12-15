@@ -1,6 +1,7 @@
 #include "MapComponentFixture.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
+#include "GameCore/XP2/Map/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
 
@@ -45,7 +46,7 @@ struct Fixture {
 
 void feature_slot() {
     Fixture f;
-    check(&f.features.rules == &f.rules && f.features.susceptible.empty() &&
+    check(&f.features.Rules() == &f.rules && f.features.susceptible.empty() &&
           !f.features.generating && GameCore::Map::Feature::Manager::natural_wonder_flag == 0x80000000u,
           "feature manager borrows the plot rules and starts without affected tiles");
     Components::Context context;
@@ -59,7 +60,7 @@ void feature_slot() {
     map.RegisterComponent("null", [](auto*) { return std::unique_ptr<GameCore::Map::Component::IInstance>{}; });
     GameCore::Map::Feature::Manager::RegisterComponent(map, "test feature", [&](auto* owner) {
         check(owner == &map, "feature factory receives the live map");
-        return std::make_unique<Components::FeatureComponent>(owner, f.features);
+        return std::unique_ptr<GameCore::Map::Feature::Manager>(GameCore::Map::Feature::Manager::CreateComponent(owner));
     });
     check(map.feature_index == 2 && !map.GetComponentByIndex(2) &&
           !GameCore::Map::Feature::Manager::Get(game) && !GameCore::Map::Feature::Manager::Edit(game), "uncreated feature slot");
@@ -73,16 +74,22 @@ void feature_slot() {
     check(copy.hash == map.entries[2].hash && copy.name == "test feature" &&
           map.GetComponentByIndex(2), "copy registration without live component");
     copy.name.clear();
+    auto& live = dynamic_cast<GameCore::Map::Feature::Manager&>(*map.EditComponentByIndex(2));
+    check(&live.GetParent() == &map && live.active && live.susceptible.empty(), "feature parent and initial state");
+    const auto& fields = live.m_syncArchive.variables;
+    check(fields.size() == 5 && fields[0].name == "m_aPlotExtraYields" && fields[1].name == "m_aVolcanoes" &&
+          fields[2].name == "m_aNaturalWonderVolcanoes" && fields[3].name == "m_aVolcanoPlots" &&
+          fields[4].name == "m_aIcePlots", "feature archive registration order");
     auto fresh = copy.create(&map);
     check(map.entries[2].name == "test feature" && fresh.get() != map.GetComponentByIndex(2) &&
-          &dynamic_cast<Components::FeatureComponent&>(*fresh).manager == &f.features,
-          "independent name and callable create another binding to the same manager");
+          &dynamic_cast<GameCore::Map::Feature::Manager&>(*fresh).GetParent() == &map,
+          "independent name and callable create a separate manager on the same map");
     check(map.GetComponentByIndex(0) == map.live[0].instance.get() &&
           !map.GetComponentByIndex(1) && !map.GetComponentByIndex(3) &&
           !map.GetComponentByIndex(UINT32_MAX), "map component const lookup bounds");
-    check(GameCore::Map::Feature::Manager::Get(game) == &f.features && GameCore::Map::Feature::Manager::Edit(game) == &f.features,
-          "registered slot resolves the shared feature manager");
-    check(&GameCore::Map::Feature::Manager::Get(map) == &f.features && &GameCore::Map::Feature::Manager::Edit(&map) == &f.features,
+    check(GameCore::Map::Feature::Manager::Get(game) == &live && GameCore::Map::Feature::Manager::Edit(game) == &live,
+          "registered slot owns the feature manager");
+    check(&GameCore::Map::Feature::Manager::Get(map) == &live && &GameCore::Map::Feature::Manager::Edit(&map) == &live,
           "map and game share the same feature component");
     GameCore::Map::Feature::Manager::Edit(map).susceptible = {3, 7, 3};
     check(GameCore::Map::Feature::Manager::Get(&map).susceptible == std::vector<int>{3, 7, 3},
@@ -439,15 +446,11 @@ int main() {
     }
 }
 
-// XP2 test 0x2dd2b80 Manager::CreateComponent
 // XP2 test 0x2dd2fd0 Manager::Read
 // XP2 test 0x2dd35a0 Manager::Write
 // XP2 test 0x2dd54e0 Manager::SendNotification
 // XP2 test 0x2dd6060 Manager::GetVolcanoName
 // XP2 test 0x2dd61b0 Manager::GetVolcanoName
-// XP2 test 0x2dd91a0 Manager::GetParent
-// XP2 test 0x2dd9aa0 Manager::~Manager
-// XP2 test 0x2dd9b30 Manager::~Manager
 
 // XP2 test 0x2dd9810 NaturalWonderVolcano::~NaturalWonderVolcano
 // XP2 test 0x2dd9a60 NaturalWonderVolcano::~NaturalWonderVolcano

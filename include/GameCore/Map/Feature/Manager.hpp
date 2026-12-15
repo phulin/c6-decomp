@@ -7,6 +7,11 @@
 
 #include "Simulation/Components/Map.hpp"
 #include "GameCore/Map/River/Manager.hpp"
+#include "GameCore/Map/Feature/IManager.hpp"
+#include "GameCore/Map/Feature/Ice.hpp"
+#include "GameCore/Map/SparsePlotData.hpp"
+
+#include <EASTL/map.h>
 
 #include <cstdint>
 #include <functional>
@@ -18,17 +23,37 @@ namespace Simulation::World { struct Volcanoes; }
 
 namespace GameCore::Map::Feature {
 
-struct Manager {
+struct Volcano;
+struct NaturalWonderVolcano;
+
+struct Manager : GameCore::Map::Component::IInstance, IManager {
+    FAutoArchiveClassContainer<Manager> m_syncArchive;
+private:
+    FAutoVariable<SparsePlotData<PlotYieldList>, Manager> m_aPlotExtraYields;
+    FAutoVariable<eastl::vector<Volcano>, Manager> m_aVolcanoes;
+    FAutoVariable<eastl::vector<NaturalWonderVolcano>, Manager> m_aNaturalWonderVolcanoes;
+    FAutoVariable<SparsePlotData<eastl::vector<int>>, Manager> m_aVolcanoPlots;
+    FAutoVariable<eastl::vector<Ice>, Manager> m_aIcePlots;
+    eastl::map<int, unsigned> m_mVolcanoes;
+public:
     static void RegisterComponent(Simulation::Components::Map&, const char*, Simulation::Components::MapFactory);
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
 
     explicit Manager(const GameCore::Map::Improvement::Yields&);
     static constexpr std::uint32_t natural_wonder_flag = 0x80000000u;
-    const GameCore::Map::Improvement::Yields& rules;
+    [[nodiscard]] const GameCore::Map::Improvement::Yields& Rules() const;
+private:
+    const GameCore::Map::Improvement::Yields* supplied_rules = nullptr;
+public:
     std::vector<Simulation::MapTurn::Id> susceptible{};
     Simulation::MapTurn::Reports reports{};
     bool generating = false;
+
+    void Initialize() override;
+    void Initialize(GameCore::Map::IInstance*);
+    void Uninitialize() override;
+    virtual void Reset();
 
     void DoTurn(Simulation::MapTurn::Id turn, Simulation::World::Volcanoes& volcanoes);
     void UpdateVolcanoes(Simulation::MapTurn::Id turn, Simulation::World::Volcanoes& volcanoes) const;
@@ -43,8 +68,8 @@ public:
     static const Manager& Get(const Simulation::Components::Map& parent);
     static Manager& Edit(Simulation::Components::Map* parent);
     static Manager& Edit(Simulation::Components::Map& parent);
-    // XP2 declaration 0x2dd2b80
-    static GameCore::Map::Feature::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
+    explicit Manager(GameCore::Map::IInstance*);
+    static Manager* CreateComponent(GameCore::Map::IInstance*);
     // XP2 declaration 0x2dd2fd0
     bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
     // XP2 declaration 0x2dd35a0
@@ -53,15 +78,12 @@ public:
     void SendNotification(GameCore::NamedVolcanoTypes eVolcano, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded);
     // XP2 declaration 0x2dd6060
     // DWARF: virtual Localization::String GetVolcanoName(int iPlotIndex) const;
-    Localization::String GetVolcanoName(int iPlotIndex) const;
+    Localization::String GetVolcanoName(int iPlotIndex) const override;
     // XP2 declaration 0x2dd61b0
     // DWARF: virtual Localization::String GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const;
-    Localization::String GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const;
-    // XP2 declaration 0x2dd91a0
+    Localization::String GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const override;
     const GameCore::XP2::Map::Instance & GetParent() const;
-    // XP2 declaration 0x2dd9aa0
-    // XP2 declaration 0x2dd9b30
-    void Destruct();
+    ~Manager() override;
 };
 
 } // namespace GameCore::Map::Feature
