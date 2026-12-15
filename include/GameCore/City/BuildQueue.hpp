@@ -1139,7 +1139,6 @@ struct DistrictWork {
     std::optional<PlotCoord> location{}; // Legacy plot-only rows resolve through the map.
     DistrictYields* yields = nullptr;
     GameCore::District::Combat* defenses = nullptr;
-    std::vector<std::int32_t> regional_yields{}, tourism_modifiers{};
     std::int32_t person_multiplier = 0, person_adjuster = 0;
     GameCore::District::Instance* native = nullptr; // Owned by the stable placement.
 
@@ -1165,8 +1164,6 @@ struct DistrictWork {
     [[nodiscard]] std::uint32_t GetTypeHash(std::span<const ZoningDefinition>) const;
     [[nodiscard]] GameCore::District::Combat* GetCombat();
     void SetComplete(bool complete, bool notify, DistrictConstruction::World* game);
-    void SetExtraRegionalYield(std::int32_t yield, std::int32_t amount);
-    void ChangeExtraRegionalYield(std::int32_t yield, std::int32_t delta);
     [[nodiscard]] std::int32_t GetExtraRegionalYield(std::int32_t yield) const;
     void MarkForDelete() noexcept;
     [[nodiscard]] bool IsMarkedForDelete() const noexcept;

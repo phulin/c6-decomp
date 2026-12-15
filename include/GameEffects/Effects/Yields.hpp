@@ -2,6 +2,8 @@
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/CityYields.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include <string>
 
@@ -88,31 +90,37 @@ public:
 };
 
 // Linux XP2 RVA 0x24318a0
-struct AdjustDistrictBaseYieldChange {
-    Simulation::YieldEffects::Id yield = -1, amount = 0;
-    bool Initialize(const Simulation::YieldEffects::Arguments&);
-    bool Apply(Simulation::DistrictYields&) const;
-    bool Remove(Simulation::DistrictYields&) const;
+struct AdjustDistrictBaseYieldChange : DistrictEffect {
+    AdjustDistrictBaseYieldChange();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2481910
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431920
-struct AdjustDistrictExtraRegionalYield {
-    Simulation::YieldEffects::Id yield = -1, amount = 0;
-    bool Initialize(const Simulation::YieldEffects::Arguments&);
-    bool Apply(Simulation::DistrictWork&) const;
-    bool Remove(Simulation::DistrictWork&) const;
+struct AdjustDistrictExtraRegionalYield : DistrictEffect {
+    AdjustDistrictExtraRegionalYield();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2482e90
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    int m_Amount;
+    GameCore::YieldTypes m_YieldType;
 };
 
 // Linux XP2 RVA 0x2431a00
@@ -130,31 +138,37 @@ public:
 };
 
 // Linux XP2 RVA 0x2431a20
-struct AdjustDistrictYieldChange {
-    Simulation::YieldEffects::Id yield = -1, amount = 0;
-    bool Initialize(const Simulation::YieldEffects::Arguments&);
-    bool Apply(Simulation::DistrictYields&) const;
-    bool Remove(Simulation::DistrictYields&) const;
+struct AdjustDistrictYieldChange : DistrictEffect {
+    AdjustDistrictYieldChange();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2485990
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431a40
-struct AdjustDistrictYieldModifier {
-    Simulation::YieldEffects::Id yield = -1, amount = 0;
-    bool Initialize(const Simulation::YieldEffects::Arguments&);
-    bool Apply(Simulation::DistrictYields&) const;
-    bool Remove(Simulation::DistrictYields&) const;
+struct AdjustDistrictYieldModifier : DistrictEffect {
+    AdjustDistrictYieldModifier();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2485ef0
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431c80
@@ -175,17 +189,20 @@ private:
 };
 
 // Linux XP2 RVA 0x24326c0
-struct AdjustPlayerYieldChange {
-    Simulation::YieldEffects::Id yield = -1, amount = 0;
-    bool Initialize(const Simulation::YieldEffects::Arguments&);
-    bool Apply(GameCore::Player::Instance&, const Simulation::PlotYield::YieldTypes&) const;
-    bool Remove(GameCore::Player::Instance&, const Simulation::PlotYield::YieldTypes&) const;
+struct AdjustPlayerYieldChange : PlayerEffect {
+    AdjustPlayerYieldChange();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a4b50
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2432940

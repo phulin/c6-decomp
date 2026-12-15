@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x234abf0	GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier::Initialize	tests/GameEffects/Effects/Tourism.cpp thanh_tourism	implemented	Thanh culture Amount 100 in kublaikhan_vietnam_districts.xml. Caller supplies yields in collection order and handles the Flight requirement.
-0x234acb0	GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier::Apply	tests/GameEffects/Effects/Tourism.cpp thanh_tourism	implemented	-
-0x234acd0	GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier::Remove	tests/GameEffects/Effects/Tourism.cpp thanh_tourism	implemented	-
+0x234abf0	GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier::Initialize	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	Amount then YieldType. Signed Q8 floor, yield fallback -1.
+0x234acb0	GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier::Apply	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	DistrictReference dispatch to ChangeTourismAdjacencyYieldModifier.
+0x234acd0	GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier::Remove	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	DistrictReference dispatch to ChangeTourismAdjacencyYieldModifier.
 0x234c190	GameEffects::Effects::AdjustFeaturePrereq::Initialize	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Forest and Medieval Faires in kublaikhan_vietnam_civilizations.xml. Caller supplies feature and civic names in collection order.
 0x234c240	GameEffects::Effects::AdjustFeaturePrereq::Apply	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Only a missing civic suppresses the write.
 0x234c270	GameEffects::Effects::AdjustFeaturePrereq::Remove	tests/GameEffects/Effects/Player.cpp district_traits	implemented	-
@@ -16,5 +16,6 @@ rva	implementation	test	status	limits
 0x2370100	GameEffects::Effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Initialize	tests/GameEffects/Effects/Player.cpp district_traits	implemented	TRAIT_CIVILIZATION_GAUL_CITY_NO_ADJACENT_DISTRICT in byzantium_gaul_civilizations.xml takes no arguments.
 0x2370120	GameEffects::Effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Apply	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Zoning definitions in collection order. Present entries requiring population are specialty districts.
 0x23701a0	GameEffects::Effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Remove	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Zoning definitions in collection order. Present entries requiring population are specialty districts.
-0x291f470	Simulation::Tourism::District::ChangeTourismAdjacencyYieldModifier	tests/GameCore/City/Culture.cpp power_and_districts	implemented	District adjacency vector size represents NUM_YIELD_TYPES.
+0x291f470	GameCore::District::Instance::ChangeTourismAdjacencyYieldModifier	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	Archived yield list. List size represents NUM_YIELD_TYPES. Invalid indices do not edit the archive.
 0x2a78410	GameCore::Player::Culture::SetFeatureModifiedUnlock	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	Appends even for duplicate features or sentinel values.
+0x2484410	GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier::AdjustDistrictTourismAdjacencyYieldModifier	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	DistrictEffect construction. Initialize before dispatch.

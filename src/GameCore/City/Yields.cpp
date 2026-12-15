@@ -432,33 +432,45 @@ const Index& YieldIndexList::operator[](Index index) const {
     return GameCore::IndexList<Index>::At(values, index, fallback);
 }
 
-// Linux XP2 RVA 0x2420ec0
+std::size_t DistrictYields::YieldCount() const {
+    if (const auto* district = state.instance; district && district->native)
+        return district->native->YieldCount();
+    return changes.values.size();
+}
+
 void DistrictYields::ChangeYieldChange(Index yield, Index amount) {
+    if (const auto* district = state.instance; district && district->native)
+        return district->native->ChangeYieldChange(GameCore::YieldTypes(yield), amount);
     changes[yield] = add(changes[yield], amount);
 }
 
-// Linux XP2 RVA 0x2420d10
 void DistrictYields::ChangeBaseYieldChange(Index yield, Index amount) {
+    if (const auto* district = state.instance; district && district->native)
+        return district->native->ChangeBaseYieldChange(GameCore::YieldTypes(yield), amount);
     base_changes[yield] = add(base_changes[yield], amount);
 }
 
-// Linux XP2 RVA 0x2420f00
 void DistrictYields::ChangeAdjacencyYieldModifier(Index yield, Index percent) {
+    if (const auto* district = state.instance; district && district->native)
+        return district->native->ChangeAdjacencyYieldModifier(GameCore::YieldTypes(yield), percent);
     adjacency_percent[yield] = add(adjacency_percent[yield], percent);
 }
 
-// Linux XP2 RVA 0x21d5870
 Index DistrictYields::GetYieldChange(Index yield) const {
+    if (const auto* district = state.instance; district && district->native)
+        return district->native->GetYieldChange(GameCore::YieldTypes(yield));
     return changes[yield];
 }
 
-// Linux XP2 RVA 0x21d5890
 Index DistrictYields::GetBaseYieldChange(Index yield) const {
+    if (const auto* district = state.instance; district && district->native)
+        return district->native->GetBaseYieldChange(GameCore::YieldTypes(yield));
     return base_changes[yield];
 }
 
-// Linux XP2 RVA 0x29218c0
 Index DistrictYields::GetAdjacencyYieldModifier(Index yield) const {
+    if (const auto* district = state.instance; district && district->native)
+        return district->native->GetAdjacencyYieldModifier(GameCore::YieldTypes(yield));
     return adjacency_percent[yield];
 }
 

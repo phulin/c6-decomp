@@ -14,6 +14,12 @@ EDITORS = {
     "AdjustCityYieldPerDistrict": ("City", "ChangeYieldPerDistrict"),
     "AdjustCityYieldPerFlood": ("City", "ChangeYieldPerFlood"),
     "AdjustCityYieldPerTerrainClassCities": ("City", "ChangeYieldPerTerrainClassCities"),
+    "AdjustDistrictBaseYieldChange": ("District", "ChangeBaseYieldChange"),
+    "AdjustDistrictExtraRegionalYield": ("District", "ChangeExtraRegionalYield"),
+    "AdjustDistrictTourismAdjacencyYieldModifier": ("District", "ChangeTourismAdjacencyYieldModifier"),
+    "AdjustDistrictYieldChange": ("District", "ChangeYieldChange"),
+    "AdjustDistrictYieldModifier": ("District", "ChangeAdjacencyYieldModifier"),
+    "AdjustPlayerYieldChange": ("Player", "ChangeYieldRate"),
     "AdjustFollowerYieldModifier": ("City", "ChangeFollowerYieldModifier"),
     "GrantCityYieldUnitCreated": ("City", "ChangeYieldPerUnitComplete"),
 }

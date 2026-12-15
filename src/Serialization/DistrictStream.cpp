@@ -108,14 +108,14 @@ Out& DistrictStream::WriteInstance(Out& out, const DistrictConstruction::Placed&
     Write(out, d.cost);
     Write(out, d.IsComplete());
     MessageStream::WriteProperties(out, d.GetDynamicProperties(), MessageStream::PropertyKeys::empty_names);
-    write_array(out, yields, site.yields.changes.values);
-    write_array(out, yields, site.yields.base_changes.values);
-    write_array(out, yields, site.yields.adjacency_percent.values);
+    write_array(out, yields, site.instance.StreamValue(site.instance.m_aYieldChanges).values);
+    write_array(out, yields, site.instance.StreamValue(site.instance.m_aBaseYieldChanges).values);
+    write_array(out, yields, site.instance.StreamValue(site.instance.m_aYieldAdjacencyModifiers).values);
     Write(out, site.instance.GetExtraRegionalRange());
     Write(out, site.instance.GetExtraRegionalEntertainment());
     Write(out, site.instance.GetExtraEntertainment());
-    write_array(out, yields, d.regional_yields);
-    write_array(out, yields, d.tourism_modifiers);
+    write_array(out, yields, site.instance.StreamValue(site.instance.m_aExtraRegionalYields).values);
+    write_array(out, yields, site.instance.StreamValue(site.instance.m_aTourismAdjacencyYieldModifier).values);
     Write(out, site.instance.GetTourismChange());
     write_list(out, site.yields.mirrors, [&](const auto& row) { WriteMirror(out, row); });
     const auto& points = site.instance.PointChanges();
@@ -172,7 +172,7 @@ DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWor
     }
     auto& site = it->second;
     auto& d = site.work;
-    if (site.yields.changes.values.size() != yields.size())
+    if (site.instance.YieldCount() != yields.size())
         throw std::invalid_argument("district yield catalog size mismatch");
     const Position pos{id, location, plot->index};
     if (pending) *pending = pos;
@@ -186,14 +186,14 @@ DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWor
     Read(in, d.cost);
     Read(in, d.state.complete);
     MessageStream::ReadProperties(in, d.EditDynamicProperties());
-    read_array(in, yields, site.yields.changes.values);
-    if (version >= 9) read_array(in, yields, site.yields.base_changes.values);
-    read_array(in, yields, site.yields.adjacency_percent.values);
+    read_array(in, yields, site.instance.StreamValue(site.instance.m_aYieldChanges).values);
+    if (version >= 9) read_array(in, yields, site.instance.StreamValue(site.instance.m_aBaseYieldChanges).values);
+    read_array(in, yields, site.instance.StreamValue(site.instance.m_aYieldAdjacencyModifiers).values);
     if (version >= 2) Read(in, site.instance.StreamValue(site.instance.m_iExtraRegionalRange));
     if (version >= 2) Read(in, site.instance.StreamValue(site.instance.m_iExtraRegionalEntertainment));
     if (version >= 10) Read(in, site.instance.StreamValue(site.instance.m_iExtraEntertainment));
-    if (version >= 2) read_array(in, yields, d.regional_yields);
-    if (version >= 14) read_array(in, yields, d.tourism_modifiers);
+    if (version >= 2) read_array(in, yields, site.instance.StreamValue(site.instance.m_aExtraRegionalYields).values);
+    if (version >= 14) read_array(in, yields, site.instance.StreamValue(site.instance.m_aTourismAdjacencyYieldModifier).values);
     if (version >= 3) Read(in, site.instance.StreamValue(site.instance.m_iTourismChange));
     if (version >= 4) read_list(in, site.yields.mirrors, [&](auto& row) { ReadMirror(in, row); });
     if (version >= 5) {

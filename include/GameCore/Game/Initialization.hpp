@@ -742,7 +742,7 @@ struct Instance : Simulation::Initialization::StartingValues {
     [[nodiscard]] Scoring* EditScoring();
     [[nodiscard]] Simulation::Initialization::Id GetFavor(const GameCore::Congress::Manager&) const;
     [[nodiscard]] Simulation::Initialization::Id GetYieldRate(Simulation::Initialization::Hash yield, const GameCore::AI::ValueManager&) const;
-    void ChangeYieldRate(Simulation::Initialization::Id yield, Simulation::Initialization::Id delta, const Simulation::PlotYield::YieldTypes&);
+    void ChangeYieldRate(GameCore::YieldTypes type, int delta);
 
     [[nodiscard]] const Simulation::Initialization::StartingValues& GetStartingValues() const noexcept;
     [[nodiscard]] Simulation::Initialization::StartingValues& EditStartingValues() noexcept;

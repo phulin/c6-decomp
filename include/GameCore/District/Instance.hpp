@@ -35,6 +35,19 @@ public:
     int GetOwner(const GameCore::Map::Improvement::Yields& plots) const { return work.GetOwner(plots); }
     const GameCore::Map::IInstance::Plot* GetPlot(const GameCore::Map::IInstance& map) const { return work.GetPlot(map); }
     void ResetModifiers();
+    void ResetYieldLists(std::size_t count);
+    std::size_t YieldCount() const { return m_aYieldChanges.m_value.values.size(); }
+    void SetExtraRegionalYield(GameCore::YieldTypes yield, int amount);
+    void ChangeYieldChange(GameCore::YieldTypes yield, int delta);
+    int GetYieldChange(GameCore::YieldTypes yield) const;
+    void ChangeBaseYieldChange(GameCore::YieldTypes yield, int delta);
+    int GetBaseYieldChange(GameCore::YieldTypes yield) const;
+    void ChangeAdjacencyYieldModifier(GameCore::YieldTypes yield, int delta);
+    int GetAdjacencyYieldModifier(GameCore::YieldTypes yield) const;
+    void ChangeExtraRegionalYield(GameCore::YieldTypes yield, int delta);
+    int GetExtraRegionalYield(GameCore::YieldTypes yield) const;
+    void ChangeTourismAdjacencyYieldModifier(GameCore::YieldTypes yield, int delta);
+    int GetTourismAdjacencyYieldModifier(GameCore::YieldTypes yield) const;
     void ChangeAirSlotsModifier(int delta);
     int GetAirSlotsModifier() const;
     void ChangeExtraEntertainment(int delta);
@@ -69,9 +82,9 @@ private:
     ::FAutoVariable<GameCore::PlotCoord, GameCore::District::Instance> m_kLocation;  // 0xb8
     ::FAutoVariable<unsigned int, GameCore::District::Instance> m_iCityID;  // 0xd0
     ::FAutoVariable<GameCore::DistrictTypes, GameCore::District::Instance> m_eDistrictType;  // 0xe8
-    ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aYieldChanges;  // 0x100
-    ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aBaseYieldChanges;  // 0x130
-    ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aYieldAdjacencyModifiers;  // 0x160
+    ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aYieldChanges{"m_aYieldChanges", m_syncArchive};  // 0x100
+    ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aBaseYieldChanges{"m_aBaseYieldChanges", m_syncArchive};  // 0x130
+    ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aYieldAdjacencyModifiers{"m_aYieldAdjacencyModifiers", m_syncArchive};  // 0x160
     ::FAutoVariable<eastl::vector<GameCore::District::AdjacencyBonusMirror>, GameCore::District::Instance> m_aYieldAdjacencyMirrors;  // 0x190
     ::FAutoVariable<eastl::vector<GameCore::District::AppealYieldChange>, GameCore::District::Instance> m_aAppealYieldChanges;  // 0x1c0
     ::FAutoVariable<eastl::vector<::FixedPointT<8>>, GameCore::District::Instance> m_aGreatPersonPointChanges{"m_aGreatPersonPointChanges", m_syncArchive};  // 0x1f0
@@ -81,8 +94,8 @@ private:
     ::FAutoVariable<int, GameCore::District::Instance> m_iExtraRegionalRange{"m_iExtraRegionalRange", m_syncArchive};  // 0x268
     ::FAutoVariable<int, GameCore::District::Instance> m_iExtraRegionalEntertainment{"m_iExtraRegionalEntertainment", m_syncArchive};  // 0x280
     ::FAutoVariable<int, GameCore::District::Instance> m_iExtraEntertainment{"m_iExtraEntertainment", m_syncArchive};  // 0x298
-    ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aExtraRegionalYields;  // 0x2b0
-    ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aTourismAdjacencyYieldModifier;  // 0x2e0
+    ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aExtraRegionalYields{"m_aExtraRegionalYields", m_syncArchive};  // 0x2b0
+    ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aTourismAdjacencyYieldModifier{"m_aTourismAdjacencyYieldModifier", m_syncArchive};  // 0x2e0
     ::FAutoVariable<int, GameCore::District::Instance> m_iGarrisonDamage;  // 0x310
     ::FAutoVariable<int, GameCore::District::Instance> m_iOuterDefensesDamage;  // 0x328
     ::FAutoVariable<int, GameCore::District::Instance> m_iLastTurnDamaged;  // 0x340
@@ -100,7 +113,10 @@ private:
     friend class GameCore::AI::DistrictMatchesRequirement;
     friend struct Simulation::DistrictConstruction::Placed;
     friend struct Simulation::Initialization::DistrictStream;
-    static int& StreamValue(FAutoVariable<int, Instance>& field) { return field.m_value; }
+    template<class T>
+    static auto& StreamValue(FAutoVariable<T, Instance>& field) { return field.m_value; }
+    template<class T>
+    static const auto& StreamValue(const FAutoVariable<T, Instance>& field) { return field.m_value; }
     Simulation::DistrictWork& work;
     Simulation::DistrictConstruction::World* world;
     int CollectAirUnits(ComponentIDArray*) const;

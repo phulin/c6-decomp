@@ -3,6 +3,9 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
@@ -40,23 +43,26 @@ bool AdjustCityGreenEnergyTourism::Remove(CityReference city) {
     return true;
 }
 
+// Linux XP2 RVA 0x2484410
+AdjustDistrictTourismAdjacencyYieldModifier::AdjustDistrictTourismAdjacencyYieldModifier() = default;
+
 // Linux XP2 RVA 0x234abf0
-bool AdjustDistrictTourismAdjacencyYieldModifier::Initialize(
-        const GameEffects::ArgumentProcessor& args, std::span<const std::string> yields) {
-    amount = args.GetNumericValue("Amount", 0) >> 8;
-    yield = args.GetYieldIndex("YieldType", yields, -1);
+bool AdjustDistrictTourismAdjacencyYieldModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x234acb0
-bool AdjustDistrictTourismAdjacencyYieldModifier::Apply(Simulation::Tourism::District& district) const {
-    district.ChangeTourismAdjacencyYieldModifier(yield, amount);
+bool AdjustDistrictTourismAdjacencyYieldModifier::Apply(DistrictReference district) {
+    district->ChangeTourismAdjacencyYieldModifier(m_YieldType, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234acd0
-bool AdjustDistrictTourismAdjacencyYieldModifier::Remove(Simulation::Tourism::District& district) const {
-    district.ChangeTourismAdjacencyYieldModifier(yield, Simulation::Tourism::negate(amount));
+bool AdjustDistrictTourismAdjacencyYieldModifier::Remove(DistrictReference district) {
+    district->ChangeTourismAdjacencyYieldModifier(m_YieldType, int(0u - unsigned(m_Amount)));
     return true;
 }
 
@@ -619,20 +625,6 @@ const char* AdjustDistrictTourismAdjacencyYieldModifier::GetTypeName() { return 
 // Linux XP2 RVA 0x234abe0
 void AdjustDistrictTourismAdjacencyYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2484410
-void AdjustDistrictTourismAdjacencyYieldModifier::Construct() {
-    /* XP2 assembly
-    0x2484410: push   rbx
-    0x2484411: mov    rbx,rdi
-    0x2484414: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x2484419: mov    rax,QWORD PTR [rip+0x168fc08]        # 3b14028 <vtable for GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier+0xd7440>
-    0x2484420: add    rax,0x10
-    0x2484424: mov    QWORD PTR [rbx],rax
-    0x2484427: pop    rbx
-    0x2484428: ret
-    */
-    ::xp2::unimplemented(0x2484410);
-}
 
 // Linux XP2 RVA 0x234acf0
 const char* AdjustDistrictTourismChange::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_TOURISM_CHANGE"; }

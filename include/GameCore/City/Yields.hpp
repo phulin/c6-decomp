@@ -64,6 +64,7 @@ struct DistrictYields {
     const GameCore::Map::Improvement::Yields& rules;
     const PlotYield::DistrictState& state;
     const GameCore::Map::IInstance::Plot& plot;
+    // Only detached district calculations keep local lists. Placed districts use their archive.
     YieldIndexList changes{std::vector<Index>(rules.defs.yields.empty() ? 6 : rules.defs.yields.size())};
     YieldIndexList base_changes{std::vector<Index>(changes.values.size())};
     YieldIndexList adjacency_percent{std::vector<Index>(changes.values.size())};
@@ -72,6 +73,7 @@ struct DistrictYields {
 
     void AddAppealYieldChange(Index yield, Index minimum, Index amount);
     void RemoveAppealYieldChange(Index yield, Index minimum, Index amount);
+    [[nodiscard]] std::size_t YieldCount() const;
     void ChangeYieldChange(Index yield, Index amount);
     void ChangeBaseYieldChange(Index yield, Index amount);
     void ChangeAdjacencyYieldModifier(Index yield, Index percent);

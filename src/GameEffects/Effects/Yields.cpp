@@ -4,6 +4,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 
 #include <cmath>
@@ -200,41 +201,49 @@ bool AdjustCityYieldPerTerrainType::Remove(GameCore::City::Instance& city) const
     return true;
 }
 
+// Linux XP2 RVA 0x2481910
+AdjustDistrictBaseYieldChange::AdjustDistrictBaseYieldChange() = default;
+
 // Linux XP2 RVA 0x234a2c0
-bool AdjustDistrictBaseYieldChange::Initialize(const Simulation::YieldEffects::Arguments& args) {
-    amount = args.amount_q8 >> 8;
-    yield = args.yield;
+bool AdjustDistrictBaseYieldChange::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x234a380
-bool AdjustDistrictBaseYieldChange::Apply(Simulation::DistrictYields& district) const {
-    district.ChangeBaseYieldChange(yield, amount);
+bool AdjustDistrictBaseYieldChange::Apply(DistrictReference district) {
+    district->ChangeBaseYieldChange(m_Yield, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a3a0
-bool AdjustDistrictBaseYieldChange::Remove(Simulation::DistrictYields& district) const {
-    district.ChangeBaseYieldChange(yield, Simulation::YieldEffects::negate(amount));
+bool AdjustDistrictBaseYieldChange::Remove(DistrictReference district) {
+    district->ChangeBaseYieldChange(m_Yield, int(0u - unsigned(m_Amount)));
     return true;
 }
 
+// Linux XP2 RVA 0x2482e90
+AdjustDistrictExtraRegionalYield::AdjustDistrictExtraRegionalYield() = default;
+
 // Linux XP2 RVA 0x234a680
-bool AdjustDistrictExtraRegionalYield::Initialize(const Simulation::YieldEffects::Arguments& args) {
-    amount = args.amount_q8 >> 8;
-    yield = args.yield;
+bool AdjustDistrictExtraRegionalYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x234a740
-bool AdjustDistrictExtraRegionalYield::Apply(Simulation::DistrictWork& district) const {
-    district.ChangeExtraRegionalYield(yield, amount);
+bool AdjustDistrictExtraRegionalYield::Apply(DistrictReference district) {
+    district->ChangeExtraRegionalYield(m_YieldType, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a760
-bool AdjustDistrictExtraRegionalYield::Remove(Simulation::DistrictWork& district) const {
-    district.ChangeExtraRegionalYield(yield, Simulation::YieldEffects::negate(amount));
+bool AdjustDistrictExtraRegionalYield::Remove(DistrictReference district) {
+    district->ChangeExtraRegionalYield(m_YieldType, int(0u - unsigned(m_Amount)));
     return true;
 }
 
@@ -257,41 +266,49 @@ bool AdjustDistrictYieldBasedOnAdjacencyBonus::Remove(Simulation::DistrictYields
     return true;
 }
 
+// Linux XP2 RVA 0x2485990
+AdjustDistrictYieldChange::AdjustDistrictYieldChange() = default;
+
 // Linux XP2 RVA 0x234afe0
-bool AdjustDistrictYieldChange::Initialize(const Simulation::YieldEffects::Arguments& args) {
-    amount = args.amount_q8 >> 8;
-    yield = args.yield;
+bool AdjustDistrictYieldChange::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x234b0a0
-bool AdjustDistrictYieldChange::Apply(Simulation::DistrictYields& district) const {
-    district.ChangeYieldChange(yield, amount);
+bool AdjustDistrictYieldChange::Apply(DistrictReference district) {
+    district->ChangeYieldChange(m_Yield, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234b0c0
-bool AdjustDistrictYieldChange::Remove(Simulation::DistrictYields& district) const {
-    district.ChangeYieldChange(yield, Simulation::YieldEffects::negate(amount));
+bool AdjustDistrictYieldChange::Remove(DistrictReference district) {
+    district->ChangeYieldChange(m_Yield, int(0u - unsigned(m_Amount)));
     return true;
 }
 
+// Linux XP2 RVA 0x2485ef0
+AdjustDistrictYieldModifier::AdjustDistrictYieldModifier() = default;
+
 // Linux XP2 RVA 0x234b100
-bool AdjustDistrictYieldModifier::Initialize(const Simulation::YieldEffects::Arguments& args) {
-    amount = args.amount_q8 >> 8;
-    yield = args.yield;
+bool AdjustDistrictYieldModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x234b1c0
-bool AdjustDistrictYieldModifier::Apply(Simulation::DistrictYields& district) const {
-    district.ChangeAdjacencyYieldModifier(yield, amount);
+bool AdjustDistrictYieldModifier::Apply(DistrictReference district) {
+    district->ChangeAdjacencyYieldModifier(m_Yield, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234b1e0
-bool AdjustDistrictYieldModifier::Remove(Simulation::DistrictYields& district) const {
-    district.ChangeAdjacencyYieldModifier(yield, Simulation::YieldEffects::negate(amount));
+bool AdjustDistrictYieldModifier::Remove(DistrictReference district) {
+    district->ChangeAdjacencyYieldModifier(m_Yield, int(0u - unsigned(m_Amount)));
     return true;
 }
 
@@ -318,22 +335,26 @@ bool AdjustFollowerYieldModifier::Remove(CityReference city) {
     return true;
 }
 
+// Linux XP2 RVA 0x24a4b50
+AdjustPlayerYieldChange::AdjustPlayerYieldChange() = default;
+
 // Linux XP2 RVA 0x2352540
-bool AdjustPlayerYieldChange::Initialize(const Simulation::YieldEffects::Arguments& args) {
-    amount = args.amount_q8 >> 8;
-    yield = args.yield;
+bool AdjustPlayerYieldChange::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2352600
-bool AdjustPlayerYieldChange::Apply(GameCore::Player::Instance& player, const Simulation::PlotYield::YieldTypes& types) const {
-    player.ChangeYieldRate(yield, amount, types);
+bool AdjustPlayerYieldChange::Apply(PlayerReference player) {
+    player->ChangeYieldRate(m_Yield, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2352620
-bool AdjustPlayerYieldChange::Remove(GameCore::Player::Instance& player, const Simulation::PlotYield::YieldTypes& types) const {
-    player.ChangeYieldRate(yield, Simulation::YieldEffects::negate(amount), types);
+bool AdjustPlayerYieldChange::Remove(PlayerReference player) {
+    player->ChangeYieldRate(m_Yield, int(0u - unsigned(m_Amount)));
     return true;
 }
 
@@ -794,20 +815,6 @@ const char* AdjustDistrictBaseYieldChange::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x234a2b0
 void AdjustDistrictBaseYieldChange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2481910
-void AdjustDistrictBaseYieldChange::Construct() {
-    /* XP2 assembly
-    0x2481910: push   rbx
-    0x2481911: mov    rbx,rdi
-    0x2481914: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x2481919: mov    rax,QWORD PTR [rip+0x169b398]        # 3b1ccb8 <vtable for GameEffects::Effects::AdjustDistrictBaseYieldChange+0xe05d0>
-    0x2481920: add    rax,0x10
-    0x2481924: mov    QWORD PTR [rbx],rax
-    0x2481927: pop    rbx
-    0x2481928: ret
-    */
-    ::xp2::unimplemented(0x2481910);
-}
 
 // Linux XP2 RVA 0x234a660
 const char* AdjustDistrictExtraRegionalYield::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_EXTRA_REGIONAL_YIELD"; }
@@ -815,20 +822,6 @@ const char* AdjustDistrictExtraRegionalYield::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x234a670
 void AdjustDistrictExtraRegionalYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2482e90
-void AdjustDistrictExtraRegionalYield::Construct() {
-    /* XP2 assembly
-    0x2482e90: push   rbx
-    0x2482e91: mov    rbx,rdi
-    0x2482e94: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x2482e99: mov    rax,QWORD PTR [rip+0x1683aa0]        # 3b06940 <vtable for GameEffects::Effects::AdjustDistrictExtraRegionalYield+0xc9fd8>
-    0x2482ea0: add    rax,0x10
-    0x2482ea4: mov    QWORD PTR [rbx],rax
-    0x2482ea7: pop    rbx
-    0x2482ea8: ret
-    */
-    ::xp2::unimplemented(0x2482e90);
-}
 
 // Linux XP2 RVA 0x234aeb0
 const char* AdjustDistrictYieldBasedOnAdjacencyBonus::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_YIELD_BASED_ON_ADJACENCY_BONUS"; }
@@ -889,20 +882,6 @@ const char* AdjustDistrictYieldChange::GetTypeName() { return "EFFECT_ADJUST_DIS
 // Linux XP2 RVA 0x234afd0
 void AdjustDistrictYieldChange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2485990
-void AdjustDistrictYieldChange::Construct() {
-    /* XP2 assembly
-    0x2485990: push   rbx
-    0x2485991: mov    rbx,rdi
-    0x2485994: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x2485999: mov    rax,QWORD PTR [rip+0x16881e0]        # 3b0db80 <vtable for GameEffects::Effects::AdjustDistrictYieldChange+0xd0d18>
-    0x24859a0: add    rax,0x10
-    0x24859a4: mov    QWORD PTR [rbx],rax
-    0x24859a7: pop    rbx
-    0x24859a8: ret
-    */
-    ::xp2::unimplemented(0x2485990);
-}
 
 // Linux XP2 RVA 0x234b0e0
 const char* AdjustDistrictYieldModifier::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_YIELD_MODIFIER"; }
@@ -910,20 +889,6 @@ const char* AdjustDistrictYieldModifier::GetTypeName() { return "EFFECT_ADJUST_D
 // Linux XP2 RVA 0x234b0f0
 void AdjustDistrictYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2485ef0
-void AdjustDistrictYieldModifier::Construct() {
-    /* XP2 assembly
-    0x2485ef0: push   rbx
-    0x2485ef1: mov    rbx,rdi
-    0x2485ef4: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x2485ef9: mov    rax,QWORD PTR [rip+0x16886f0]        # 3b0e5f0 <vtable for GameEffects::Effects::AdjustDistrictYieldModifier+0xd16e8>
-    0x2485f00: add    rax,0x10
-    0x2485f04: mov    QWORD PTR [rbx],rax
-    0x2485f07: pop    rbx
-    0x2485f08: ret
-    */
-    ::xp2::unimplemented(0x2485ef0);
-}
 
 // Linux XP2 RVA 0x234c3e0
 const char* AdjustFollowerYieldModifier::GetTypeName() { return "EFFECT_ADJUST_FOLLOWER_YIELD_MODIFIER"; }
@@ -938,20 +903,6 @@ const char* AdjustPlayerYieldChange::GetTypeName() { return "EFFECT_ADJUST_PLAYE
 // Linux XP2 RVA 0x2352530
 void AdjustPlayerYieldChange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24a4b50
-void AdjustPlayerYieldChange::Construct() {
-    /* XP2 assembly
-    0x24a4b50: push   rbx
-    0x24a4b51: mov    rbx,rdi
-    0x24a4b54: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24a4b59: mov    rax,QWORD PTR [rip+0x16773e8]        # 3b1bf48 <vtable for GameEffects::Effects::AdjustPlayerYieldChange+0xdb820>
-    0x24a4b60: add    rax,0x10
-    0x24a4b64: mov    QWORD PTR [rbx],rax
-    0x24a4b67: pop    rbx
-    0x24a4b68: ret
-    */
-    ::xp2::unimplemented(0x24a4b50);
-}
 
 // Linux XP2 RVA 0x2353da0
 const char* AdjustResourceYieldByCount::GetTypeName() { return "EFFECT_ADJUST_RESOURCE_YIELD_BY_COUNT"; }

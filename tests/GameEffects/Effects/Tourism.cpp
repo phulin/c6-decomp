@@ -1,4 +1,5 @@
 #include "DistrictAmountEffectFixture.hpp"
+#include "YieldEffectFixture.hpp"
 #include "GameEffects/Effects/Tourism.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -23,25 +24,22 @@ void check(bool value, const char* why) {
 
 void thanh_tourism() {
     Test::ConstructionFixture f;
-    PlotYield::DistrictState state{1, true};
-    DistrictYields yields{f.yields, state, *f.p};
+    Test::DistrictAmountFixture live(f);
+    Test::YieldEffectFixture args;
+    auto& yields = live.site.yields;
     yields.ChangeBaseYieldChange(3, 5);
     t::District district{yields};
-    const std::string names[]{"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_CULTURE"};
-    Modifiers::ModifierArguments values{{"Amount", "100"}, {"YieldType", "YIELD_CULTURE"}};
-    GameEffects::ArgumentProcessor args(values, {});
-    GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier effect;
-    check(effect.Initialize(args, names) && effect.Apply(district) && effect.Apply(district) &&
-          district.CalculateTourismAdjacencyYieldModifier(3) == 10 && effect.Remove(district) &&
+    using GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier;
+    auto effect = args.Create<AdjustDistrictTourismAdjacencyYieldModifier>("YIELD_CULTURE", "100");
+    check(effect->Apply(live.subject, 1) && effect->Apply(live.subject, 2) &&
+          district.CalculateTourismAdjacencyYieldModifier(3) == 10 && effect->Remove(live.subject, 1) &&
           district.CalculateTourismAdjacencyYieldModifier(3) == 5, "Thanh culture adjacency converts to tourism");
-    values.front().value = "-1.25";
-    check(effect.Initialize(args, names) && effect.Apply(district) &&
-          district.GetTourismAdjacencyYieldModifier(3) == 98 && effect.Remove(district) &&
-          district.GetTourismAdjacencyYieldModifier(3) == 100, "signed Q8 floors before removal negates");
-    values.clear();
-    check(effect.Initialize(args, names) && effect.amount == 0 && effect.yield == -1 &&
-          effect.Apply(district) && effect.Remove(district) && district.GetTourismAdjacencyYieldModifier(3) == 100 &&
-          !f.gameplay.GetCallCount() && !f.map_rng.calls, "missing tourism arguments and no RNG calls");
+    auto reduction = args.Create<AdjustDistrictTourismAdjacencyYieldModifier>("YIELD_CULTURE", "-1.25");
+    check(reduction->Apply(live.subject, 3) && district.GetTourismAdjacencyYieldModifier(3) == 98 &&
+          reduction->Remove(live.subject, 3) && district.GetTourismAdjacencyYieldModifier(3) == 100,
+          "signed Q8 floors before removal negates");
+    check(effect->Remove(live.subject, 2) && !district.GetTourismAdjacencyYieldModifier(3) &&
+          !f.gameplay.GetCallCount() && !f.map_rng.calls, "last removal and no RNG calls");
 }
 
 void city_rules() {
@@ -329,7 +327,6 @@ int main() try {
 
 // XP2 test 0x2479a10 AdjustCityTourismLateEras::AdjustCityTourismLateEras
 
-// XP2 test 0x2484410 AdjustDistrictTourismAdjacencyYieldModifier::AdjustDistrictTourismAdjacencyYieldModifier
 
 // XP2 test 0x2487f30 AdjustExtraGreatWorkSlots::AdjustExtraGreatWorkSlots
 

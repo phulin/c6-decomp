@@ -52,7 +52,7 @@ rva	implementation	test	status	limits
 0x2b31770	GameCore::Player::Instance::GetEra	tests/GameCore/City/Transfer.cpp player_views	implemented	Reads the same player field directly before eras are bound.
 0x2b31a00	GameCore::Player::Instance::GetVisibilityForAgenda	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Parallel agenda and visibility vectors.
 0x2b31be0	GameCore::Player::Instance::GetYieldRate	tests/GameCore/City/Transfer.cpp player_yields	implemented	Bound upkeep sources and callbacks. Faith uses the optional faith binding.
-0x2b31c90	GameCore::Player::Instance::ChangeYieldRate	tests/GameCore/City/Transfer.cpp player_yields	implemented	Bound upkeep sources and callbacks. Faith uses the optional faith binding.
+0x2b31c90	GameCore::Player::Instance::ChangeYieldRate	tests/GameCore/City/Transfer.cpp player_yields	implemented	Resolve global yield indices from current definitions. Bound upkeep supplies reports and faith effects.
 0x2b31d70	GameCore::Player::Instance::HasFoundAnyNewContinent	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	-
 0x2b31ef0	GameCore::Player::Instance::GetVisibility	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Supplied visibility manager.
 0x2b31f00	GameCore::Player::Instance::EditVisibility	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Supplied visibility manager.

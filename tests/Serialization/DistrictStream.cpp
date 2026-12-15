@@ -76,13 +76,13 @@ struct Fixture : Test::ConstructionFixture {
         d->combat->last_turn_damaged = -12;
         d->defenses->attacks_remaining = 4;
         d->combat->besieged = true;
-        d->yields->changes.values[1] = 9;
-        d->yields->base_changes.values[2] = 10;
-        d->yields->adjacency_percent.values[3] = 11;
+        d->native->ChangeYieldChange(GameCore::YieldTypes(1), 9);
+        d->native->ChangeBaseYieldChange(GameCore::YieldTypes(2), 10);
+        d->native->ChangeAdjacencyYieldModifier(GameCore::YieldTypes(3), 11);
         d->yields->appeal.push_back({1, 2, 3});
         d->yields->mirrors.push_back({1, 2, 3});
-        d->regional_yields[4] = -8;
-        d->tourism_modifiers[5] = 39;
+        d->native->ChangeExtraRegionalYield(GameCore::YieldTypes(4), -8);
+        d->native->ChangeTourismAdjacencyYieldModifier(GameCore::YieldTypes(5), 39);
         d->native->ChangeTourismChange(-20);
         d->native->ChangeExtraRegionalRange(3);
         d->native->ChangeExtraRegionalEntertainment(-2);
@@ -163,9 +163,9 @@ void instance() {
           work.defenses->attacks_remaining == 4 && work.combat->last_turn_damaged == -12 &&
           work.combat->besieged && work.combat->pillaged && work.IsPillaged() && !work.IsComplete(),
           "district identity and shared combat state");
-    check(work.yields->changes.values.at(1) == 9 && work.yields->base_changes.values.at(2) == 10 &&
-          work.yields->adjacency_percent.values.at(3) == 11 && work.regional_yields.at(4) == -8 &&
-          work.tourism_modifiers.at(5) == 39 && work.yields->mirrors.at(0).count == 3 &&
+    check(work.native->GetYieldChange(GameCore::YieldTypes(1)) == 9 && work.native->GetBaseYieldChange(GameCore::YieldTypes(2)) == 10 &&
+          work.native->GetAdjacencyYieldModifier(GameCore::YieldTypes(3)) == 11 && work.native->GetExtraRegionalYield(GameCore::YieldTypes(4)) == -8 &&
+          work.native->GetTourismAdjacencyYieldModifier(GameCore::YieldTypes(5)) == 39 && work.yields->mirrors.at(0).count == 3 &&
           work.native->GetTourismChange() == -20 && work.native->GetExtraRegionalRange() == 3 && work.native->GetExtraRegionalEntertainment() == -2 &&
           work.native->GetExtraEntertainment() == 9 && work.native->PointChanges()[0].GetRaw() == 257 &&
           work.native->PointChanges()[1].GetRaw() == -1 && work.person_multiplier == 11 &&
@@ -205,11 +205,11 @@ void instance_versions() {
         wire.put('!');
         DistrictStream::Storage rows;
         auto& d = f.stream.ReadInstance(wire, rows);
-        check(wire.get() == '!' && d.IsComplete() && d.yields->changes.values.at(0) == 7 &&
-              d.yields->base_changes.values.at(0) == (v >= 9 ? 9 : 0) &&
-              d.yields->adjacency_percent.values.at(0) == 8 && d.native->GetExtraRegionalRange() == (v >= 2 ? 2 : 0) &&
+        check(wire.get() == '!' && d.IsComplete() && d.native->GetYieldChange(GameCore::YieldTypes(0)) == 7 &&
+              d.native->GetBaseYieldChange(GameCore::YieldTypes(0)) == (v >= 9 ? 9 : 0) &&
+              d.native->GetAdjacencyYieldModifier(GameCore::YieldTypes(0)) == 8 && d.native->GetExtraRegionalRange() == (v >= 2 ? 2 : 0) &&
               d.native->GetExtraRegionalEntertainment() == (v >= 2 ? 4 : 0) && d.native->GetExtraEntertainment() == (v >= 10 ? 10 : 0) &&
-              d.regional_yields.at(0) == (v >= 2 ? 12 : 0) && d.tourism_modifiers.at(0) == (v >= 14 ? 14 : 0) &&
+              d.native->GetExtraRegionalYield(GameCore::YieldTypes(0)) == (v >= 2 ? 12 : 0) && d.native->GetTourismAdjacencyYieldModifier(GameCore::YieldTypes(0)) == (v >= 14 ? 14 : 0) &&
               d.native->GetTourismChange() == (v >= 3 ? -3 : 0) && d.yields->mirrors.size() == std::size_t(v >= 4) &&
               d.native->PointChanges()[1].GetRaw() == (v >= 5 ? -515 : 0) && d.person_multiplier == (v >= 11 ? 11 : 0) &&
               d.person_adjuster == (v >= 12 ? -12 : 0) && d.native->GetAirSlotsModifier() == (v >= 6 ? -6 : 0) &&

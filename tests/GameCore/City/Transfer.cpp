@@ -13,6 +13,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameCore/City/Manager.hpp"
 #include "DefinitionContext.hpp"
+#include "YieldEffectFixture.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -3954,6 +3955,8 @@ void player_yields() {
     auto& p = f.game.players[0];
     p.id = 0;
     auto& defs = f.defs;
+    Test::YieldEffectFixture args{"YIELD_FAITH", "YIELD_GOLD", "YIELD_CULTURE",
+                                 "YIELD_PRODUCTION", "YIELD_SCIENCE", "YIELD_FOOD"};
     defs.types = {5, 3, 1, 4, 2, 0};
     const auto& types = defs.types;
     defs.yields = {{PlotYield::faith}, {PlotYield::gold}, {PlotYield::culture},
@@ -3966,8 +3969,8 @@ void player_yields() {
           "yield lookups by position and type");
     check(!p.GetYieldRate(0x1234, defs) && !p.GetYieldRate(PlotYield::food, defs) &&
           !p.GetYieldRate(3, defs) && !p.GetYieldRate(0x9999, defs), "unsupported yields need no source");
-    p.ChangeYieldRate(types.food, 6, types);
-    p.ChangeYieldRate(static_cast<Int>(PlotYield::gold), 8, types);
+    p.ChangeYieldRate(GameCore::YieldTypes(types.food), 6);
+    p.ChangeYieldRate(GameCore::YieldTypes(static_cast<Int>(PlotYield::gold)), 8);
     bool missing = false;
     try { (void)p.GetYieldRate(types.gold, defs); }
     catch (const std::logic_error&) { missing = true; }
@@ -4001,13 +4004,13 @@ void player_yields() {
     check(p.GetYieldRate(PlotYield::culture, defs) == 129 && p.GetYieldRate(types.gold, defs) == 65 &&
           p.GetYieldRate(types.science, defs) == 257 && p.GetYieldRate(PlotYield::faith, defs) == 33,
           "component yields preserve fractions");
-    p.ChangeYieldRate(types.culture, 2, types);
-    p.ChangeYieldRate(types.gold, -1, types);
-    p.ChangeYieldRate(types.science, 0x1000003, types);
-    p.ChangeYieldRate(types.faith, 4, types);
-    p.ChangeYieldRate(types.culture, 0, types);
-    p.ChangeYieldRate(static_cast<Int>(PlotYield::gold), 99, types);
-    p.ChangeYieldRate(types.production, 99, types);
+    p.ChangeYieldRate(GameCore::YieldTypes(types.culture), 2);
+    p.ChangeYieldRate(GameCore::YieldTypes(types.gold), -1);
+    p.ChangeYieldRate(GameCore::YieldTypes(types.science), 0x1000003);
+    p.ChangeYieldRate(GameCore::YieldTypes(types.faith), 4);
+    p.ChangeYieldRate(GameCore::YieldTypes(types.culture), 0);
+    p.ChangeYieldRate(GameCore::YieldTypes(static_cast<Int>(PlotYield::gold)), 99);
+    p.ChangeYieldRate(GameCore::YieldTypes(types.production), 99);
     check(owner.culture.GetCultureRateChange() == 512 && owner.treasury.GetGoldRateChange() == -256 &&
           owner.techs.GetScienceRateChange() == 768 && owner.religion.GetFaithRateChange() == 1024,
           "whole amounts wrap to signed Q8 and hashes do not mutate");
@@ -4016,16 +4019,18 @@ void player_yields() {
     check(p.GetYieldRate(types.culture, defs) == 641 && p.GetYieldRate(PlotYield::gold, defs) == -191 &&
           p.GetYieldRate(PlotYield::science, defs) == 1025 && p.GetYieldRate(types.faith, defs) == 1057,
           "current rates reach all four dispatch paths");
-    GameEffects::Effects::AdjustPlayerYieldChange bonus;
+    using GameEffects::Effects::AdjustPlayerYieldChange;
+    auto bonus = args.Create<AdjustPlayerYieldChange>("YIELD_SCIENCE", "-1.25");
     reports.clear();
-    check(bonus.Initialize({types.science, -257}) && bonus.amount == -2 &&
-          bonus.Apply(p, types) && p.GetYieldRate(types.science, defs) == 513 &&
-          bonus.Remove(p, types) && p.GetYieldRate(types.science, defs) == 1025,
+    check(bonus->Apply(&p) && p.GetYieldRate(types.science, defs) == 513 &&
+          bonus->Remove(&p) && p.GetYieldRate(types.science, defs) == 1025,
           "player yield effect floors Q8 before changing the current science rate");
-    check(bonus.Initialize({types.food, 256}) && bonus.Apply(p, types) && bonus.Remove(p, types) &&
-          bonus.Initialize({}) && bonus.Apply(p, types) && bonus.Remove(p, types) &&
-          reports == std::vector<Int>{types.science, types.science},
-          "unsupported and missing player yields succeed without reports");
+    for (auto name : {"YIELD_FOOD", "UNKNOWN"}) {
+        auto ignored = args.Create<AdjustPlayerYieldChange>(name, "1");
+        check(ignored->Apply(&p) && ignored->Remove(&p) &&
+              reports == std::vector<Int>{types.science, types.science},
+              "unsupported and missing player yields succeed without reports");
+    }
     active.science.in_anarchy = true;
     check(!p.GetYieldRate(types.science, defs) && f.gameplay.calls == 0, "live queries without RNG");
 }

@@ -1,4 +1,7 @@
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Homeland.hpp"
@@ -564,18 +567,22 @@ Simulation::Initialization::Id Instance::GetYieldRate(Simulation::Initialization
 }
 
 // Linux XP2 RVA 0x2b31c90
-void Instance::ChangeYieldRate(Simulation::Initialization::Id yield, Simulation::Initialization::Id delta, const Simulation::PlotYield::YieldTypes& types) {
-    // The change path takes an index directly, without a definition lookup.
-    if (!Simulation::Initialization::player_yield(yield, types)) return;
-    auto& active = Simulation::Initialization::yield_sources(active_upkeep());
-    const Simulation::Initialization::Id amount = static_cast<Simulation::Initialization::Id>(static_cast<Simulation::Initialization::Hash>(delta) << 8);
-    if (yield == types.culture) {
+void Instance::ChangeYieldRate(GameCore::YieldTypes type, int delta) {
+    const int yield = int(type);
+    if (yield < 0) return;
+    // Resolve XP2's four global yield indices from the current rules.
+    const auto& definitions = Definitions::GetYieldDefinitions();
+    const auto amount = static_cast<int>(static_cast<unsigned>(delta) << 8);
+    if (yield == definitions.FindIndex("YIELD_CULTURE")) {
+        auto& active = Simulation::Initialization::yield_sources(active_upkeep());
         EditCulture()->ChangeCultureRateChange(amount, active.culture_turn.report);
-    } else if (yield == types.gold) {
+    } else if (yield == definitions.FindIndex("YIELD_GOLD")) {
         EditTreasury()->ChangeGoldRateChange(amount);
-    } else if (yield == types.science) {
+    } else if (yield == definitions.FindIndex("YIELD_SCIENCE")) {
+        auto& active = Simulation::Initialization::yield_sources(active_upkeep());
         EditTechs()->ChangeScienceRateChange(amount, active.research_effects.report);
-    } else {
+    } else if (yield == definitions.FindIndex("YIELD_FAITH")) {
+        auto& active = Simulation::Initialization::yield_sources(active_upkeep());
         EditReligion()->ChangeFaithRateChange(amount, active.faith.value().effects);
     }
 }

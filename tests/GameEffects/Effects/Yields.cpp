@@ -1,5 +1,7 @@
 #include "GameEffects/Effects/Yields.hpp"
 #include "YieldEffectFixture.hpp"
+#include "DistrictAmountEffectFixture.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Factories/EffectFactory.hpp"
@@ -409,23 +411,92 @@ void building_bonuses() {
           && y.GetYield(food) == 768, "removing a negative modifier appends a positive row");
 }
 
+void district_pairs() {
+    using namespace Simulation::Modifiers;
+    Test::CityProductionFixture f;
+    Test::DistrictAmountFixture live(f);
+    Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
+    constexpr std::array names{
+        "EFFECT_ADJUST_DISTRICT_BASE_YIELD_CHANGE", "EFFECT_ADJUST_DISTRICT_EXTRA_REGIONAL_YIELD",
+        "EFFECT_ADJUST_DISTRICT_TOURISM_ADJACENCY_YIELD_MOFIFIER", "EFFECT_ADJUST_DISTRICT_YIELD_CHANGE",
+        "EFFECT_ADJUST_DISTRICT_YIELD_MODIFIER"
+    };
+    constexpr std::array fields{
+        "m_aBaseYieldChanges", "m_aExtraRegionalYields", "m_aTourismAdjacencyYieldModifier",
+        "m_aYieldChanges", "m_aYieldAdjacencyModifiers"
+    };
+    ModifierRegistry registry;
+    for (auto name : names | std::views::reverse)
+        registry.rows.push_back({0, GameCore::Utilities::MakeHash(name), 1});
+    RegisterEffects(registry, live.effects);
+    check(registry.effects.size() == names.size(), "one district yield factory per type");
+    const auto& d = live.site.instance;
+    const auto read = [&](int index) {
+        const auto type = GameCore::YieldTypes(index);
+        return std::array{d.GetBaseYieldChange(type), d.GetExtraRegionalYield(type),
+                          d.GetTourismAdjacencyYieldModifier(type), d.GetYieldChange(type),
+                          d.GetAdjacencyYieldModifier(type)};
+    };
+    for (unsigned i = 0; i < names.size(); ++i) {
+        const auto& factory = registry.effects[i];
+        check(factory->type == GameCore::Utilities::MakeHash(names[i]), "district startup order");
+        live.definition->arguments = {{"Amount", "-1.25"}, {"YieldType", "YIELD_GOLD"}};
+        auto effect = factory->create(live.definition, live.owner);
+        auto& dirty = live.Dirty(fields[i]);
+        dirty = false;
+        check(effect && !effect->apply(f.objects.MakeObject(&f.city), i) && !dirty && effect->apply(live.subject, i) && dirty &&
+              effect->apply(live.subject, i) && read(gold)[i] == -4, names[i]);
+        dirty = false;
+        check(effect->remove(live.subject, i) && dirty && read(gold)[i] == -2 &&
+              effect->remove(live.subject, i) && !read(gold)[i], "unstack archived district yields");
+        live.definition->arguments[1].value = "UNKNOWN";
+        auto invalid = factory->create(live.definition, live.owner);
+        const bool guarded = i == 1 || i == 2;
+        dirty = false;
+        check(invalid && invalid->apply(live.subject, i) && dirty == !guarded &&
+              read(77)[i] == (guarded ? 0 : -2) && invalid->remove(live.subject, i) && !read(-1)[i],
+              "only regional and tourism indices are guarded before edit");
+    }
+}
+
+void player_pairs() {
+    using namespace Simulation::Modifiers;
+    Test::PlayerAmountFixture f;
+    Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
+    ModifierRegistry registry;
+    registry.rows.push_back({0, GameCore::Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_CHANGE"), 1});
+    RegisterEffects(registry, f.effects);
+    check(registry.effects.size() == 1, "player yield factory");
+    auto& treasury = f.roster.grants.treasury;
+    auto player = f.objects.MakeObject(f.game.GetPlayer(0));
+    f.definition->arguments = {{"Amount", "2.75"}, {"YieldType", "YIELD_GOLD"}};
+    auto effect = registry.effects.front()->create(f.definition, f.owner);
+    check(effect && !effect->apply(f.objects.MakeObject(&f.city), 0) && effect->apply(player, 0) &&
+          effect->apply(player, 0) && treasury.GetGoldRateChange() == 1024 &&
+          effect->remove(player, 0) && treasury.GetGoldRateChange() == 512 &&
+          effect->remove(player, 0) && !treasury.GetGoldRateChange(), "player gold Q8 stacking");
+    f.definition->arguments[1].value = "UNKNOWN";
+    auto invalid = registry.effects.front()->create(f.definition, f.owner);
+    check(invalid && invalid->apply(player, 0) && !treasury.GetGoldRateChange() &&
+          invalid->remove(player, 0), "unresolved yield is ignored");
+}
+
 void districts() {
     Fixture f;
     auto& c = f.city;
     auto& y = *c.yields;
-    py::DistrictState state{0, true};
-    DistrictYields rates{f.rules, state, *f.map.GetPlot(22)};
-    DistrictWork work{state, 22};
-    state.instance = &work;
-    work.yields = &rates;
+    DistrictConstruction::Placed site{f.rules, *f.map.GetPlot(22), 0};
+    auto& state = site.state;
+    state.type = 0;
+    state.complete = true;
+    auto& rates = site.yields;
     c.plot_state.districts.push_back(&state);
-    GameEffects::Effects::AdjustDistrictBaseYieldChange base;
-    GameEffects::Effects::AdjustDistrictYieldChange flat;
-    GameEffects::Effects::AdjustDistrictYieldModifier percent;
+    Test::YieldEffectFixture args;
+    auto base = args.Create<GameEffects::Effects::AdjustDistrictBaseYieldChange>("YIELD_PRODUCTION", "4.25");
+    auto flat = args.Create<GameEffects::Effects::AdjustDistrictYieldChange>("YIELD_PRODUCTION", "-0.25");
+    auto percent = args.Create<GameEffects::Effects::AdjustDistrictYieldModifier>("YIELD_PRODUCTION", "50");
     GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus mirror;
-    check(base.Initialize({production, 4 * 256 + 1}) && base.Apply(rates)
-          && flat.Initialize({production, -1}) && flat.Apply(rates)
-          && percent.Initialize({production, 50 * 256}) && percent.Apply(rates)
+    check(base->Apply(&site.instance) && flat->Apply(&site.instance) && percent->Apply(&site.instance)
           && y.GetYield(production) == 5 * 256, "percentage excludes ordinary district changes");
     check(mirror.Initialize({.yield_to_mirror = production, .yield_to_grant = gold})
           && mirror.Apply(rates) && mirror.Apply(rates) && rates.mirrors[0].count == 2
@@ -434,11 +505,12 @@ void districts() {
     check(!y.GetYield(production) && !y.GetYield(gold), "pillage suppresses both district paths");
     state.pillaged = false;
     check(mirror.Remove(rates) && y.GetYield(gold) == 6 * 256 && mirror.Remove(rates)
-          && !y.GetYield(gold) && percent.Remove(rates) && y.GetYield(production) == 3 * 256
-          && base.Remove(rates) && y.GetYield(production) == -256
-          && flat.Remove(rates) && !y.GetYield(production), "independent reversals");
-    check(base.Initialize({-1, 256}) && base.Apply(rates) && rates.GetBaseYieldChange(7) == 1
-          && base.Remove(rates) && !rates.GetBaseYieldChange(-1), "missing district yield uses fallback");
+          && !y.GetYield(gold) && percent->Remove(&site.instance) && y.GetYield(production) == 3 * 256
+          && base->Remove(&site.instance) && y.GetYield(production) == -256
+          && flat->Remove(&site.instance) && !y.GetYield(production), "independent reversals");
+    base = args.Create<GameEffects::Effects::AdjustDistrictBaseYieldChange>("UNKNOWN", "1");
+    check(base->Apply(&site.instance) && rates.GetBaseYieldChange(7) == 1
+          && base->Remove(&site.instance) && !rates.GetBaseYieldChange(-1), "missing district yield uses fallback");
 }
 
 void regional() {
@@ -451,21 +523,19 @@ void regional() {
     GameCore::City::Buildings other{{{23, 0, false}}};
     f.rules.cities = {{{0, 10}, 23, &other}};
     y.other_power[10] = false;
-    py::DistrictState state{0, true};
-    DistrictWork source{state, 23};
-    source.regional_yields.resize(6);
-    state.instance = &source;
-    f.rules.plots[23].district = &state;
-    GameEffects::Effects::AdjustDistrictExtraRegionalYield extra;
+    DistrictConstruction::Placed site{f.rules, *f.map.GetPlot(23), 0};
+    site.state.type = 0;
+    site.state.complete = true;
+    f.rules.plots[23].district = &site.state;
+    Test::YieldEffectFixture args;
+    auto extra = args.Create<GameEffects::Effects::AdjustDistrictExtraRegionalYield>("YIELD_PRODUCTION", "1.75");
     GameEffects::Effects::AdjustCityAllowedIncomingRegionalStacking stack;
-    check(extra.Initialize({production, 511}) && extra.Apply(source)
+    check(extra->Apply(&site.instance)
           && y.GetYield(production) == 3 * 256, "incoming regional bonus uses source district");
     check(stack.Initialize({production, 0}) && stack.Apply(c) && stack.Apply(c)
           && y.GetYield(production) == 5 * 256 && stack.Remove(c) && y.IsAllowIncomingRegionalStacking(production)
           && stack.Remove(c) && y.GetYield(production) == 3 * 256, "counted stacking on receiving city");
-    check(extra.Remove(source) && y.GetYield(production) == 2 * 256
-          && extra.Initialize({-1, 512}) && extra.Apply(source) && extra.Remove(source)
-          && !source.GetExtraRegionalYield(-1), "regional removal and ignored invalid yield");
+    check(extra->Remove(&site.instance) && y.GetYield(production) == 2 * 256, "regional removal");
 }
 
 void appeal_bonus() {
@@ -508,6 +578,8 @@ int main() {
         appeal_bonus();
         native_city_yields();
         city_pairs();
+        district_pairs();
+        player_pairs();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
@@ -532,20 +604,15 @@ int main() {
 
 // XP2 test 0x247f2d0 AdjustCityYieldPerTerrainType::AdjustCityYieldPerTerrainType
 
-// XP2 test 0x2481910 AdjustDistrictBaseYieldChange::AdjustDistrictBaseYieldChange
 
-// XP2 test 0x2482e90 AdjustDistrictExtraRegionalYield::AdjustDistrictExtraRegionalYield
 
 // XP2 test 0x2485430 AdjustDistrictYieldBasedOnAdjacencyBonus::AdjustDistrictYieldBasedOnAdjacencyBonus
 
 // XP2 test 0x2582490 AdjustDistrictYieldBasedOnAppeal::AdjustDistrictYieldBasedOnAppeal
 
-// XP2 test 0x2485990 AdjustDistrictYieldChange::AdjustDistrictYieldChange
-
-// XP2 test 0x2485ef0 AdjustDistrictYieldModifier::AdjustDistrictYieldModifier
 
 
-// XP2 test 0x24a4b50 AdjustPlayerYieldChange::AdjustPlayerYieldChange
+
 
 // XP2 test 0x24aa9c0 AdjustResourceYieldByCount::AdjustResourceYieldByCount
 

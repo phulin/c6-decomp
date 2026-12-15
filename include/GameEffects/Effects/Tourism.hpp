@@ -43,17 +43,20 @@ struct Arguments {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x24319a0
-struct AdjustDistrictTourismAdjacencyYieldModifier {
-    Simulation::Tourism::Int amount = 0, yield = -1;
-    bool Initialize(const GameEffects::ArgumentProcessor&, std::span<const std::string> yields);
-    bool Apply(Simulation::Tourism::District&) const;
-    bool Remove(Simulation::Tourism::District&) const;
+struct AdjustDistrictTourismAdjacencyYieldModifier : DistrictEffect {
+    AdjustDistrictTourismAdjacencyYieldModifier();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2484410
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    int m_Amount;
+    GameCore::YieldTypes m_YieldType;
 };
 
 // Linux XP2 RVA 0x24312a0

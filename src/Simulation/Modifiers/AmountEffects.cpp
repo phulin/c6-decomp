@@ -87,12 +87,17 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityYieldModifierFromFaith>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityYieldPerDistrict>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictAirSlots>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictBaseYieldChange>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictExtraEntertainment>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictExtraRegionalRange>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictExtraRegionalYield>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictProperty>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictTourismChange>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictYieldChange>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictYieldModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustEmbarkedUnitMovement>(registry, game);
@@ -122,6 +127,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerTourism>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerYieldChange>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlotPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPolicyAmenity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPolicyHousing>(registry, game);

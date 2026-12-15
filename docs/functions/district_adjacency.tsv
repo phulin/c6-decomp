@@ -1,11 +1,11 @@
 rva	implementation	test	status	limits
 0x212a180	Simulation::YieldIndexList::operator[]	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	Mutable yield list and fallback.
 0x212a1d0	Simulation::YieldIndexList::operator[]	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	Const yield list and fallback.
-0x21d5870	Simulation::DistrictYields::GetYieldChange	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	-
-0x21d5890	Simulation::DistrictYields::GetBaseYieldChange	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	-
-0x2420d10	Simulation::DistrictYields::ChangeBaseYieldChange	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
-0x2420ec0	Simulation::DistrictYields::ChangeYieldChange	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
-0x2420f00	Simulation::DistrictYields::ChangeAdjacencyYieldModifier	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
+0x21d5870	GameCore::District::Instance::GetYieldChange	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	Archived yield list. Invalid indices share the list fallback.
+0x21d5890	GameCore::District::Instance::GetBaseYieldChange	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	Archived yield list. Invalid indices share the list fallback.
+0x2420d10	GameCore::District::Instance::ChangeBaseYieldChange	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	Archived yield list. Invalid indices share the list fallback.
+0x2420ec0	GameCore::District::Instance::ChangeYieldChange	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	Archived yield list. Invalid indices share the list fallback.
+0x2420f00	GameCore::District::Instance::ChangeAdjacencyYieldModifier	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	Archived yield list. Invalid indices share the list fallback.
 0x2898840	Simulation::PlotYield::CityState::AddDynamicAdjacencyBonus	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	Omits localized description and archive dirty tracking.
 0x2898910	Simulation::PlotYield::CityState::RemoveDynamicAdjacencyBonus	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	No archive dirty tracking.
 0x2898a90	Simulation::PlotYield::CityState::AddImprovementAdjacencyBonus	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	Omits localized description and archive dirty tracking.
@@ -15,7 +15,7 @@ rva	implementation	test	status	limits
 0x2899570	Simulation::PlotYield::DynamicAdjacencyBonus::MatchesImprovement	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	Removal predicate.
 0x291efb0	Simulation::DistrictYields::AddYieldAdjacencyBonusMirror	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
 0x291f0b0	Simulation::DistrictYields::RemoveYieldAdjacencyBonusMirror	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
-0x29218c0	Simulation::DistrictYields::GetAdjacencyYieldModifier	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	-
+0x29218c0	GameCore::District::Instance::GetAdjacencyYieldModifier	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	Archived yield list. Invalid indices share the list fallback.
 0x2a3e910	GameCore::Map::Improvement::Yields::GetDistrictYieldFrom	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDynamicDistricts	implemented	XY lookup passes the AI map changes through to the district plot overload.
 0x2a3e980	GameCore::Map::Improvement::Yields::GetDistrictYieldFrom	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckCampus, CheckResources	implemented	Plot pointer overload.
 0x2a3ea20	GameCore::Map::Improvement::Yields::GetDistrictYieldFrom	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckCampus, CheckDynamicDistricts	implemented	Plot coordinate overload.

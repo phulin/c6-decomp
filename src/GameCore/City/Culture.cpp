@@ -148,21 +148,23 @@ Int District::GetTourismChange() const {
     return district && district->native ? district->native->GetTourismChange() : change;
 }
 
-// Linux XP2 RVA 0x291f470
 void District::ChangeTourismAdjacencyYieldModifier(Int yield, Int delta) {
+    if (const auto* district = yields.state.instance; district && district->native)
+        return district->native->ChangeTourismAdjacencyYieldModifier(GameCore::YieldTypes(yield), delta);
     if (std::size_t(yield) < adjacency_percent.size())
         adjacency_percent[yield] = add(adjacency_percent[yield], delta);
 }
 
-// Linux XP2 RVA 0x291f4b0
 Int District::GetTourismAdjacencyYieldModifier(Int yield) const {
+    if (const auto* district = yields.state.instance; district && district->native)
+        return district->native->GetTourismAdjacencyYieldModifier(GameCore::YieldTypes(yield));
     return std::size_t(yield) < adjacency_percent.size() ? adjacency_percent[yield] : 0;
 }
 
 // Linux XP2 RVA 0x291f4e0
 Int District::GetAllCalculatedTourismAdjacencyYieldModifier() const {
     Int total = 0;
-    for (Int i = 0; i < Int(yields.changes.values.size()); ++i)
+    for (Int i = 0; i < Int(yields.YieldCount()); ++i)
         if (CalculateTourismAdjacencyYieldModifier(i) > 0)
             total = add(total, CalculateTourismAdjacencyYieldModifier(i));
     return total;
@@ -180,7 +182,7 @@ Int City::GetTourismFromDistricts() const {
     for (const auto* district : districts) {
         if (!district) continue;
         total = add(total, district->GetTourismChange());
-        for (Int yield = 0; yield < Int(district->adjacency_percent.size()); ++yield)
+        for (Int yield = 0; yield < Int(district->yields.YieldCount()); ++yield)
             total = add(total, district->CalculateTourismAdjacencyYieldModifier(yield));
     }
     return total;

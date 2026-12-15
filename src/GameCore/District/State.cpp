@@ -52,18 +52,92 @@ void grant_unit(DistrictConstruction::World& world, GameCore::City::Instance& ci
 
 // Linux XP2 RVA 0x291d4b0
 DistrictConstruction::Placed::Placed(const GameCore::Map::Improvement::Yields& rules, const Plot& p, std::size_t classes, World* world)
-    : state{-1}, work{state, -1}, yields{rules, state, p}, instance(work, world) {
+    : state{-1}, work{state, -1}, yields{rules, state, p, {}, {}, {}}, instance(work, world) {
     work.native = &instance;
     state.instance = &work;
     work.yields = &yields;
     work.defenses = &defenses;
     work.combat = &damage;
-    work.Initialize(yields.changes.values.size(), classes);
+    work.Initialize(rules.defs.yields.empty() ? 6 : rules.defs.yields.size(), classes);
 }
 
 }
 
 namespace GameCore::District {
+
+void Instance::ResetYieldLists(std::size_t count) {
+    for (auto* list : {&m_aYieldChanges.m_value, &m_aBaseYieldChanges.m_value,
+                       &m_aYieldAdjacencyModifiers.m_value, &m_aExtraRegionalYields.m_value,
+                       &m_aTourismAdjacencyYieldModifier.m_value}) {
+        list->values.assign(count, 0);
+        list->fallback = 0;
+    }
+}
+
+// Linux XP2 RVA 0x291f3c0
+void Instance::SetExtraRegionalYield(GameCore::YieldTypes yield, int amount) {
+    if (m_aExtraRegionalYields.m_value.IsValidIndex(int(yield)))
+        m_aExtraRegionalYields.edit()[int(yield)] = amount;
+}
+
+// Linux XP2 RVA 0x2420ec0
+void Instance::ChangeYieldChange(GameCore::YieldTypes yield, int delta) {
+    auto& value = m_aYieldChanges.edit()[int(yield)];
+    value = Simulation::add(value, delta);
+}
+
+// Linux XP2 RVA 0x21d5870
+int Instance::GetYieldChange(GameCore::YieldTypes yield) const {
+    return m_aYieldChanges.m_value[int(yield)];
+}
+
+// Linux XP2 RVA 0x2420d10
+void Instance::ChangeBaseYieldChange(GameCore::YieldTypes yield, int delta) {
+    auto& value = m_aBaseYieldChanges.edit()[int(yield)];
+    value = Simulation::add(value, delta);
+}
+
+// Linux XP2 RVA 0x21d5890
+int Instance::GetBaseYieldChange(GameCore::YieldTypes yield) const {
+    return m_aBaseYieldChanges.m_value[int(yield)];
+}
+
+// Linux XP2 RVA 0x2420f00
+void Instance::ChangeAdjacencyYieldModifier(GameCore::YieldTypes yield, int delta) {
+    auto& value = m_aYieldAdjacencyModifiers.edit()[int(yield)];
+    value = Simulation::add(value, delta);
+}
+
+// Linux XP2 RVA 0x29218c0
+int Instance::GetAdjacencyYieldModifier(GameCore::YieldTypes yield) const {
+    return m_aYieldAdjacencyModifiers.m_value[int(yield)];
+}
+
+// Linux XP2 RVA 0x291f400
+void Instance::ChangeExtraRegionalYield(GameCore::YieldTypes yield, int delta) {
+    if (!m_aExtraRegionalYields.m_value.IsValidIndex(int(yield))) return;
+    auto& value = m_aExtraRegionalYields.edit()[int(yield)];
+    value = Simulation::add(value, delta);
+}
+
+// Linux XP2 RVA 0x291f440
+int Instance::GetExtraRegionalYield(GameCore::YieldTypes yield) const {
+    if (!m_aExtraRegionalYields.m_value.IsValidIndex(int(yield))) return 0;
+    return m_aExtraRegionalYields.m_value[int(yield)];
+}
+
+// Linux XP2 RVA 0x291f470
+void Instance::ChangeTourismAdjacencyYieldModifier(GameCore::YieldTypes yield, int delta) {
+    if (!m_aTourismAdjacencyYieldModifier.m_value.IsValidIndex(int(yield))) return;
+    auto& value = m_aTourismAdjacencyYieldModifier.edit()[int(yield)];
+    value = Simulation::add(value, delta);
+}
+
+// Linux XP2 RVA 0x291f4b0
+int Instance::GetTourismAdjacencyYieldModifier(GameCore::YieldTypes yield) const {
+    if (!m_aTourismAdjacencyYieldModifier.m_value.IsValidIndex(int(yield))) return 0;
+    return m_aTourismAdjacencyYieldModifier.m_value[int(yield)];
+}
 
 void Instance::ResetModifiers() {
     m_iAirSlotsModifier.m_value = 0;
@@ -162,14 +236,15 @@ void DistrictWork::Initialize(std::size_t yield_count, std::size_t person_classe
     cost = 0;
     state.complete = false;
     if (yields) {
-        yields->changes = {std::vector<Id>(yield_count)};
-        yields->base_changes = {std::vector<Id>(yield_count)};
-        yields->adjacency_percent = {std::vector<Id>(yield_count)};
+        if (!native) {
+            yields->changes = {std::vector<Id>(yield_count)};
+            yields->base_changes = {std::vector<Id>(yield_count)};
+            yields->adjacency_percent = {std::vector<Id>(yield_count)};
+        }
         yields->mirrors.clear();
         // The appeal rows and the separate deletion flag survive reinitialization.
     }
-    regional_yields.assign(yield_count, 0);
-    tourism_modifiers.assign(yield_count, 0);
+    if (native) native->ResetYieldLists(yield_count);
     if (native) native->ResetPointChanges(person_classes);
     person_multiplier = person_adjuster = 0;
     if (combat) {
@@ -308,19 +383,7 @@ void DistrictConstruction::World::SetComplete(DistrictWork* district, bool compl
     if (route != -1 && routes->CanHaveRoute(p, route)) routes->SetRouteType(p, route, owner);
 }
 
-// Linux XP2 RVA 0x291f3c0
-void DistrictWork::SetExtraRegionalYield(Id yield, Id amount) {
-    if (static_cast<Hash>(yield) < regional_yields.size()) regional_yields[yield] = amount;
-}
-
-// Linux XP2 RVA 0x291f400
-void DistrictWork::ChangeExtraRegionalYield(Id yield, Id delta) {
-    if (static_cast<Hash>(yield) < regional_yields.size())
-        regional_yields[yield] = add(regional_yields[yield], delta);
-}
-
-// Linux XP2 RVA 0x291f440
-Id DistrictWork::GetExtraRegionalYield(Id yield) const {
-    return static_cast<Hash>(yield) < regional_yields.size() ? regional_yields[yield] : 0;
+int DistrictWork::GetExtraRegionalYield(int yield) const {
+    return native ? native->GetExtraRegionalYield(GameCore::YieldTypes(yield)) : 0;
 }
 } // namespace Simulation

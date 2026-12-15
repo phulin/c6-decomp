@@ -124,7 +124,7 @@ void district_identity() {
           work.GetCombat() == &blank.defenses && blank.defenses.parent == &work && !work.marked_for_delete &&
           work.GetID() == UINT32_MAX && work.GetCityID() == UINT32_MAX && work.GetLastTurnDamaged() == -100 &&
           !work.GetLocation(f.map).IsValid() && blank.instance.PointChanges() == eastl::vector<GameCore::FixedPoint>(3) &&
-          work.regional_yields.size() == blank.yields.changes.values.size(), "constructed district owns initialized state");
+          blank.yields.YieldCount() == 6 && blank.yields.changes.values.empty(), "constructed district owns initialized state");
     bool registered = false, removed = false;
     f.owner.max_ranged = 10;
     f.sites.city_defenses = [](const auto&) { return CityDefenses{.urban_defenses = 80}; };
@@ -185,7 +185,7 @@ void district_archive() {
     check(&instance == &f.sites.placed.at(f.p->index).instance && archive.owner == &instance &&
           archive.GetID() == d.GetComponentID(f.yields).GetBits(), "district archive ownership");
     auto& points = instance.PointChanges();
-    auto& field = archive.variables.at(0);
+    auto& field = archive.variables.at(3);
     check(field.name == "m_aGreatPersonPointChanges" && field.value == &points && !field.dirty,
           "registered class array");
     using Class = GameCore::GreatPersonClassTypes;
@@ -305,7 +305,7 @@ void reset() {
     y.ChangeAdjacencyYieldModifier(1, -50);
     y.AddYieldAdjacencyBonusMirror(1, 2);
     y.AddAppealYieldChange(2, 1, 3);
-    d.ChangeExtraRegionalYield(1, -10);
+    d.native->ChangeExtraRegionalYield(GameCore::YieldTypes(1), -10);
     d.native->ChangeExtraEntertainment(3);
     d.native->ChangeExtraRegionalEntertainment(3);
     d.native->ChangeExtraRegionalRange(3);
@@ -320,9 +320,9 @@ void reset() {
           d.GetLastTurnDamaged() == -100 && !d.GetCombat()->attacks_remaining &&
           !d.GetCombat()->damage && !d.GetCombat()->outer_damage, "reset combat");
     check(d.marked_for_delete && y.appeal.size() == 1 && y.mirrors.empty() &&
-          y.changes.values == std::vector<int>(4) && y.base_changes.values == y.changes.values &&
-          y.adjacency_percent.values == y.changes.values && d.regional_yields == y.changes.values &&
-          d.tourism_modifiers == y.changes.values, "selective reset");
+          d.native->YieldCount() == 4 && !y.GetYieldChange(1) && !y.GetBaseYieldChange(2) &&
+          !y.GetAdjacencyYieldModifier(1) && !d.GetExtraRegionalYield(1) &&
+          !d.native->GetTourismAdjacencyYieldModifier(GameCore::YieldTypes(1)), "selective reset");
     check(d.native->PointChanges() == eastl::vector<GameCore::FixedPoint>(2) && !d.person_adjuster && !d.person_multiplier &&
           !d.native->GetAirSlotsModifier() && !d.native->GetWithinOneHexEspionageDefenseBonus() && !d.native->GetExtraRegionalRange() && !d.native->GetExtraEntertainment() &&
           !d.native->GetExtraRegionalEntertainment() && !d.native->GetTourismChange(), "reset modifier state");
@@ -491,14 +491,14 @@ void training() {
 void regional() {
     Fixture f;
     auto& d = f.make();
-    d.SetExtraRegionalYield(-1, 5);
-    d.ChangeExtraRegionalYield(6, 3);
+    d.native->SetExtraRegionalYield(GameCore::YieldTypes(-1), 5);
+    d.native->ChangeExtraRegionalYield(GameCore::YieldTypes(6), 3);
     check(!d.GetExtraRegionalYield(-1) && !d.GetExtraRegionalYield(6), "regional bounds");
-    d.SetExtraRegionalYield(1, INT32_MAX);
-    d.ChangeExtraRegionalYield(1, 1);
+    d.native->SetExtraRegionalYield(GameCore::YieldTypes(1), INT32_MAX);
+    d.native->ChangeExtraRegionalYield(GameCore::YieldTypes(1), 1);
     check(d.GetExtraRegionalYield(1) == INT32_MIN, "regional amount wraps at 32 bits");
-    d.SetExtraRegionalYield(1, 4);
-    d.ChangeExtraRegionalYield(1, -1);
+    d.native->SetExtraRegionalYield(GameCore::YieldTypes(1), 4);
+    d.native->ChangeExtraRegionalYield(GameCore::YieldTypes(1), -1);
     d.native->ChangeExtraRegionalEntertainment(5);
     d.native->ChangeExtraEntertainment(-2);
     d.native->ChangeExtraRegionalRange(INT32_MAX);

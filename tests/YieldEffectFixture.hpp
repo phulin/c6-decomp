@@ -18,15 +18,20 @@ struct YieldEffectFixture {
     Modifiers::Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(81);
     GameEffects::EffectParameters params{game, std::make_shared<Modifiers::DefinitionRef>(definition), owner};
 
-    YieldEffectFixture() {
-        catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    static void SetYields(std::initializer_list<const char*> names) {
         auto& rows = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
-        for (const char* type : {"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"}) {
+        for (const char* type : names) {
             auto row = std::make_unique<GameCore::Definition::Yield>();
             row->SetYieldType(type);
             row->SetCollectionIndex(rows.GetCount());
             rows.push_back(std::move(row));
         }
+    }
+
+    YieldEffectFixture(std::initializer_list<const char*> names =
+                       {"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_CULTURE", "YIELD_SCIENCE", "YIELD_FAITH"}) {
+        catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+        SetYields(names);
     }
 
     template<class Effect>
