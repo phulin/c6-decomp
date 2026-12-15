@@ -2928,7 +2928,14 @@ struct TacticalScenario {
         influence.bindMap(f.map).resize(f.map.GetPlotCount());
         f.grants.experience = f.military.experience;
         if (naval) {
-            f.grants.types[0].domain = 0;
+            auto& ship = f.grants.types[type];
+            ship.domain = 0;
+            if (type == 1) {
+                ship.hash = GameCore::Utilities::MakeHash("UNIT_GALLEY");
+                ship.formation_class = GameCore::Utilities::MakeHash("FORMATION_CLASS_NAVAL");
+                ship.combat = 30;
+                ship.base_moves = 3;
+            }
             for (const auto* water : {f.p, f.neighbor(0)}) {
                 auto& tile = f.cities.plots.at(water->index);
                 tile.water = true;
@@ -2967,6 +2974,7 @@ struct TacticalScenario {
     void settlerFormation();
     void tacticalRaids();
     void tacticalCoastalRaids(bool scheduled = false);
+    void navalPatrol(Test::DefinitionContext&, const GameCore::AI::Operation::OperationDef&, bool);
     void operationDistrictPillage();
     void tacticalWander();
     void tacticalCleanup();
@@ -3300,6 +3308,216 @@ void raidTargetTypes(GameCore::Definition::TargetTypeCollection& types) {
         row->SetCollectionIndex(types.GetCount());
         types.push_back(std::move(row));
     }
+}
+
+// Project the Galley and Naval Superiority Force rows in XP2 gameplay.sqlite.
+GameCore::AI::Operation::OperationDef navalOperation(GameCore::Definition::Repository& repo) {
+    using namespace GameCore::Definition;
+    using GameCore::Utilities::MakeHash;
+    auto& types = const_cast<UnitAiTypeCollection&>(repo.GetUnitAiTypeDefinitions());
+    auto& infos = const_cast<UnitAiInfoCollection&>(repo.GetUnitAiInfoDefinitions());
+    auto& units = const_cast<UnitCollection&>(repo.GetUnitDefinitions());
+    check(units.size() == 1, "the camp warrior competes with the galley");
+    UnitAiInfoReferenceCollection roles;
+    for (const auto* tag : {"UNITAI_COMBAT", "UNITAI_EXPLORE", "UNITTYPE_MELEE", "UNITTYPE_NAVAL"}) {
+        if (types.FindIndex(tag) == -1) {
+            auto type = std::make_unique<UnitAiType>();
+            type->SetAiType(tag);
+            type->SetCollectionIndex(types.size());
+            types.push_back(std::move(type));
+        }
+        auto info = std::make_unique<UnitAiInfo>();
+        info->SetAiType(tag);
+        info->SetUnitAiTypeReference(types.At(types.FindIndex(tag)));
+        roles.push_back(info.get());
+        infos.push_back(std::move(info));
+    }
+    auto galley = std::make_unique<GameCore::Definition::Unit>();
+    galley->SetCollectionIndex(1);
+    galley->SetUnitType("UNIT_GALLEY");
+    galley->SetDomain("DOMAIN_SEA");
+    galley->SetFormationClass("FORMATION_CLASS_NAVAL");
+    galley->SetCombat(30);
+    galley->SetBaseMoves(3);
+    galley->SetAiInfoCollection(std::move(roles));
+    units.push_back(std::move(galley));
+
+    GameCore::AI::Operation::OperationDef def{"Naval Superiority", int(MakeHash("Naval Superiority")),
+        GameCore::AI::AiTargetType{0}, "Naval Superiority Tree"};
+    def.SelfStart = true;
+    def.Priority = GameCore::AI::Control::ControlPriority{2};
+    def.MaxDistInRegion = def.MaxDistInArea = def.MaxDistInWorld = -1;
+    def.MaxTargetStrength = def.MaxTargetDefense = def.MustHaveMinUnits = -1;
+    auto& team = def.Teams.emplace_back();
+    team.MinUnits = 1;
+    team.OngoingStrengthAdvantage = 3.f;
+    const auto require = [&](const char* tag, int minimum, int maximum, float fraction) {
+        auto& row = team.Requirements.emplace_back();
+        row.UnitTagHash = int(MakeHash(tag));
+        row.MinUnits = minimum;
+        row.MaxUnits = maximum;
+        row.MinPercentage = fraction;
+    };
+    require("UNITTYPE_NAVAL", -1, -1, 1.f);
+    require("UNITTYPE_MELEE", 1, -1, 0.f);
+    require("UNITTYPE_RANGED", 0, -1, 0.f);
+    require("UNITTYPE_CIVILIAN_LEADER", -1, 1, 0.f);
+    return def;
+}
+
+void TacticalScenario::navalPatrol(Test::DefinitionContext& definitions,
+                                  const GameCore::AI::Operation::OperationDef& def, bool hostile) {
+    namespace AI = GameCore::AI;
+    namespace BT = AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    auto* previous = std::exchange(definitions.game.map_instance, &map);
+    f.config.slots[0].level = Religion::minor_level;
+    f.processor.players[0].alive = true;
+    f.game.player_to_index[0] = 0;
+    f.cities.BindPlotYields(f.yields);
+    f.cities.landmass_sizes[7] = 10;
+    const auto* sea = f.neighbor(0);
+    const auto* coast = sea;
+    const auto* approach = sea;
+    if (hostile) {
+        for (int distance = 2; distance <= 4; ++distance) {
+            coast = f.map.GetAdjacentPlot(coast->location, 0);
+            plots.at(coast->index).water = f.cities.plots.at(coast->index).water = true;
+            f.cities.plots.at(coast->index).landmass = 7;
+            f.yields.plots.at(coast->index).terrain = 1;
+            if (distance == 3) approach = coast;
+        }
+        f.game.player_to_index[1] = 1;
+        f.processor.players[1].valid = f.processor.players[1].alive = true;
+        rules.players[1].player = &f.grants.State(1).movement;
+        rules.players[1].valid = rules.players[1].alive = true;
+        rules.players[1].blocked_entry = {false};
+        rules.relations = {2, {0}, {-1}, {false}};
+        check(f.grants.InitUnit(1, 1, coast->location), "rival ship on the same coast");
+    }
+    auto warrior = f.add(0, 3);
+    control.trackUpgrade(warrior.unit);
+    group.domain = a.operations.unit.domain;
+    rules.visible = [](auto, auto) { return true; };
+    f.stats.player = &f.player;
+    f.player.statistics = &f.stats;
+    f.player.max_melee = 20;
+    f.training.creation = &f.live;
+    f.training.sea_domain_valid = true;
+    f.city.queue.effects.units = &f.training;
+    f.city.city.population = 3;
+    Initialization::UnitManager units{f.player, f.training, f.pool};
+    f.player.unit_manager = &units;
+    AI::GrandStrategic strategy;
+    player.grand_strategic_ai = &strategy;
+    strategy.GetUnitProduction().Initialize(&player);
+    AI::Tactical tactical;
+    player.m_pkTacticalAI = &tactical;
+    tactical.bindTurn(player, {unit.GetID(), warrior.unit.GetID()});
+    AI::Military military;
+    player.military_ai = &military;
+    military.bind(player);
+    BT::Manager manager;
+    manager.grants = &f.grants;
+    manager.Initialize(&player);
+    player.behavior_trees = &manager;
+
+    sight.Initialize(16, 12, true, false);
+    sight.InitializePlayer(0);
+    f.game.visibility = &sight;
+    auto& view = sight.EditVisibility(0);
+    auto* water = map.EditAreas().Add();
+    water->ChangePlotCount(hostile ? 5 : 2);
+    f.builder.areas.try_emplace(water->GetID());
+    for (auto* cell = f.p; ; cell = f.map.GetAdjacentPlot(cell->location, 0)) {
+        f.builder.tiles.at(cell->index).area = water->GetID();
+        view.SetGroupRevealed(Visibility::combined, cell->index, true);
+        view.SetGroupVisibilityCount(Visibility::combined, cell->index, 1);
+        if (cell == coast) break;
+    }
+    GameCore::Game::Climate::Manager atmosphere{f.climate, &f.yields};
+    RandomEvents::Manager events{atmosphere};
+    Simulation::Weather::Context weather{events};
+    atmosphere.Initialize(&weather);
+    GameCore::Map::Terrain::Manager terrainManager{&f.map};
+    atmosphere.BindTerrain(terrainManager);
+    map.terrain_manager = &terrainManager;
+    GameCore::Unit::Sight::Manager unitSight{f.grants, f.yields, sight};
+    f.grants.unit_sight = &unitSight;
+    UnitPillage::World pillage{f.builder, f};
+    GameCore::Map::Route::Builder routes{pillage, f.climate};
+    harvest.routes = &routes;
+    MovementOrders orders{f, a, rules, influence, &pillage};
+    f.game.operations = &orders.registry;
+    unit.sight = 1;
+    GameCore::Formation::Movement pool{{false, true}};
+    pool.Initialize(f.map);
+    planner.bindSearch(pool, view, {1, 2, 1, 2});
+
+    GameCore::Definition::TargetTypeCollection types;
+    auto row = std::make_unique<GameCore::Definition::TargetType>();
+    row->SetTargetType("TARGET_NAVAL_SUPERIORITY");
+    row->SetCollectionIndex(0);
+    types.push_back(std::move(row));
+    raidTargetTypes(types);
+    targets.targetTypes = &types;
+    targets.relations = &rules.relations;
+    GameCore::Game::GlobalParameters parameters;
+    targets.EditKnowledgeBase().parameters = &parameters;
+    targets.EditKnowledgeBase().m_playerArmies[0].m_armySize.resize(f.grants.types.size());
+    DistrictConstruction::World sites{f.world, {}};
+    CityRangeAttack::DistrictStrength strength{f.grants, rules};
+    targets.UpdateKnowledgeBase(def.Priority, player, sites, strength);
+    targets.CollectTargets();
+    check(targets.GetTargetList().size() == unsigned(hostile) &&
+          (!hostile || targets.begin()->Location == coast->location), "only a live rival is a naval target");
+    planner.Reinitialize(targets, 2);
+    planner.Execute();
+    auto& candidate = military.addEvaluator(def);
+    candidate.Execute(0);
+    check(candidate.IsValid() && candidate.GetTarget() == origin && candidate.GetRally() == f.city.GetLocation() &&
+          candidate.Value().AsInt() == 100, "coastal city offers the nearest sea target");
+    AI::MilitaryTest::Update(military);
+    auto* op = military.EditOperation(0x10000);
+    check(op && op->IsActive() && !op->IsReady() && !op->m_teams.front().size(), "naval operation awaits recruits");
+    const auto treeId = op->GetTreeManagerId();
+    control.DoTurnActivate(true, f.gameplay);
+    control.DoTurn(true, f.gameplay);
+    auto* tree = manager.FindById(treeId);
+    check(control.IsDoneTurn() && tree && tree->GetActionState() == BT_RUNNING &&
+          tree->m_actionStates[4] == BT_SUCCESS && tree->m_actionStates[13] == BT_RUNNING &&
+          tree->m_actionStates[14] == BT_RUNNING && unit.GetAiController() == tree->GetControlId(),
+          "the SQL tree recruits the ship and runs both naval leaves");
+    if (hostile) {
+        check(tree->m_actionStates[9] == BT_RUNNING && tree->m_actionStates[11] == BT_RUNNING &&
+              tree->m_actionStates[12] == BT_SUCCESS && op->GetTargetPoint() == coast->location &&
+              op->m_rallyPoint == coast->location && f.grants.occupants.GetUnitCount(coast->location, 0) == 1,
+              "a visible rival redirects the team and enters the move and attack subtree");
+    } else {
+        check(tree->m_actionStates[9] == BT_SUCCESS && tree->m_actionStates[11] == BT_READY &&
+              tree->m_actionStates[12] == BT_READY && op->GetTargetPoint() == origin,
+              "without an enemy ship the tree leaves the move and attack subtree idle");
+    }
+    check(op->IsReady() && op->GetCombatStrength() == 30 &&
+          op->m_teams.front().m_teamMembers == GameCore::IdList{unit.GetID()} &&
+          warrior.unit.GetAiController() == UINT32_MAX && !warrior.unit.HasProcessedTurn(),
+          "the melee requirement accepts the galley and excludes the warrior");
+    const auto moved = std::ranges::count_if(f.events, [&](const auto& event) {
+        return event.first == unit.GetID() && event.second.type == ops::EventType::inserted &&
+               event.second.first == a.operations.context.move_to_id;
+    });
+    check(moved == 1 && unit.HasProcessedTurn() && unit.GetLocation() == approach->location &&
+          group.location == approach->location && !f.grants.occupants.GetUnitCount(origin, 0) &&
+          f.grants.occupants.GetUnitCount(approach->location, 0) == 1 && unit.operations.queue.empty() &&
+          a.operations.unit.remaining_q8 == (hostile ? 0 : 512) && !f.gameplay.calls && f.gameplay.seed == 123,
+          "one Move To either exhausts the ship approaching its rival or spends one point patrolling");
+    manager.DestroyTree(treeId, tree->m_operationId);
+    military.Uninitialize();
+    manager.Uninitialize();
+    unit.SetAiPlanner(nullptr);
+    f.game.operations = nullptr;
+    f.grants.unit_sight = nullptr;
+    definitions.game.map_instance = previous;
 }
 
 void TacticalScenario::operationDistrictPillage() {
@@ -6298,12 +6516,15 @@ int main() {
     promotionMoves(definitions);
     {
         const auto attack = campOperation(*definitions.context.m_pkDefinitions);
+        const auto naval = navalOperation(*definitions.context.m_pkDefinitions);
         std::optional<Test::CampAttackRules> rows;
         Test::BehaviorTreeGame game(&definitions.global_ai);
         definitions.global_ai.Initialize();
-        rows.emplace();
+        rows.emplace(true);
         GameCore::AI::BehaviorTree::BehaviorTree::InitializeUpdateFunctions();
         GameCore::AI::BehaviorTree::Factory::Edit().Initialize();
+        for (bool hostile : {false, true})
+            std::make_unique<TacticalScenario>(2, 1, true)->navalPatrol(definitions, naval, hostile);
         campOrders(definitions, false);
         campOrders(definitions, true, false);
         campOrders(definitions, true);

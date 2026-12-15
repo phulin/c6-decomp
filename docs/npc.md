@@ -75,6 +75,19 @@ After the job barrier, `Military::UpdateOps` assigns valid backup searches to th
 
 In the [SQL fixture](../tests/GameCore/Barbarian/Manager.cpp), the city-state selects `Attack Barb Camp` over a naval candidate with higher odds. Its 22-node `Simple Operation Attack` tree receives a trigger count of 150 and a priority-three controller. The check removes the controller before the next evaluation and verifies that the previous quota prevents immediate replacement. The stock barbarian orders and Free Cities raid require explicit starts. A direct Free Cities raid checks the SQL assault tree, controller lifetime and new enemy observations. The city-state check enters through the player turn manager. It calculates unit efficiencies before any army sightings, completes an empty policy analysis and checks inactive polling, job completion, operation startup at priority two and unchanged gameplay RNG. Later maintenance checks call the private update directly.
 
+The [formation check](../tests/GameCore/Formation/Instance.cpp) uses the
+15-node Naval Superiority tree from the [SQL fixture](../tests/CampAttackRules.hpp).
+It supplies the stock team requirements and directly runs the single operation
+evaluator and military update on a synthetic coast. At priority 2 the controller
+recruits a Galley and leaves a Warrior idle. Without a visible opponent, Naval
+Patrol moves the Galley one tile and leaves two movement points. A visible rival
+four tiles away instead changes the target and rally point. Operation Move
+spends all three points reaching adjacent water. Each case inserts one order
+and checks formation position, occupancy, queue and unchanged gameplay RNG.
+The [ranged checks](../tests/GameCore/Combat/Ranged.cpp) separately run Naval
+Pillage against a ship and a district. These are computed cases without a live
+engine comparison.
+
 The military listener evaluates operations off turn and consumes them on first activation at its configured priority. It then attempts one upgrade with the largest positive efficiency gain among legal choices that purchase savings and the slush fund can cover. The [upgrade check](../tests/GameCore/Unit/Upgrade/Manager.cpp) exercises a live minor command with supplied efficiencies. Bind the roster's experience service and the same game's NameManager for veteran naming. After upgrades the listener visits all combat units in slot order, including units awaiting delayed death. Each unnamed veteran of level three or above draws a prefix and then a suffix from the gameplay stream when those parts exist. A missing suffix leaves the name empty and retains the prefix draw. Upgrades carry existing names. Stock emergency invitations are limited to living majors, and the target cannot start the emergency operation. Nonmajors skip the explorer assignment pass.
 
 `Operation::Initialize` rejects humans before modifying the operation. The operation owns its copied definition, and each team borrows its matching row from that copy. Bind `external_targets` to the player's `Targets` component. Supply its target type collection when the global definitions repository is unavailable, and its diplomatic relations for orders without a specific enemy. Bind the knowledge component to the game and combat parameters. The game, rosters, definitions and parameters must outlive these observations.
