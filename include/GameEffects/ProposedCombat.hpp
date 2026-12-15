@@ -3,6 +3,7 @@
 #include "XP2/Types.hpp"
 #include "GameEffects/ObjectInterfaces.hpp"
 #include "GameCore/Game/Components.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 
@@ -231,8 +232,8 @@ struct CombatProposals {
     [[nodiscard]] Simulation::Modifiers::Modifiers GetModifiers(Id) const;
     [[nodiscard]] const Simulation::Modifiers::Objects& GetCollection() const;
     Event& GetCombatProposedEvent();
-    Simulation::Requirements::Unsubscribe WhenPlayerCombatProposed(std::int32_t, Event::Callback);
-    Simulation::Requirements::Unsubscribe WhenUnitCombatProposed(Simulation::Combat::ParticipantID, Event::Callback);
+    GameCore::Message::Handle WhenPlayerCombatProposed(GameCore::PlayerTypes, Event::Callback);
+    GameCore::Message::Handle WhenUnitCombatProposed(GameCore::Player::ComponentID, Event::Callback);
     void ForgetCombat(Id);
     void ForgetAllCombat();
 
@@ -242,8 +243,13 @@ private:
     ModifierSystem* system_;
     Simulation::Modifiers::Objects active_{};
     Event event_{};
-    std::map<std::int32_t, Event> by_player_{};
-    std::map<Simulation::Combat::ParticipantID, Event> by_unit_{};
+    struct ComponentOrder {
+        bool operator()(GameCore::Player::ComponentID a, GameCore::Player::ComponentID b) const {
+            return a.GetBits() < b.GetBits();
+        }
+    };
+    std::map<GameCore::PlayerTypes, Event> by_player_{};
+    std::map<GameCore::Player::ComponentID, Event, ComponentOrder> by_unit_{};
 
 public:
     // XP2 declaration 0x23ca3a0

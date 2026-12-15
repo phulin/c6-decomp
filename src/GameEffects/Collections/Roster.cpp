@@ -45,14 +45,6 @@ void RosterCollection::Disconnect() {
     }
 }
 
-std::optional<Id> RosterCollection::OwnerPlayerID() const {
-    return ResolvePlayerID(GetOwner());
-}
-
-const Player* RosterCollection::OwnerPlayer() const {
-    return data_.OwnerPlayer(GetOwner());
-}
-
 const City* RosterCollection::LiveCity() const {
     return data_.LiveCity(GetOwner());
 }
@@ -426,12 +418,12 @@ bool CityTrainedUnits::GetItems(Simulation::Modifiers::Objects&) { return false;
 
 // Linux XP2 RVA 0x239b7b0
 bool CityTrainedUnits::OnInitialize() {
-    Disconnect();
-    if (!LiveCity()) return false;
-    handles_[0] = data_.unit_initialized.Subscribe(
+    m_OnUnitInitializedEventHandle.Unsubscribe();
+    if (!data_.LiveCity(GetOwner())) return false;
+    m_OnUnitInitializedEventHandle = data_.unit_initialized.SubscribeHandle(
         // Linux XP2 RVA 0x240c370
         [this](const Simulation::Modifiers::Collections::Unit& unit, const Simulation::Modifiers::Collections::City* city) {
-            if (city && LiveCity() == city) AddItem(unit.object);
+            if (city && data_.LiveCity(GetOwner()) == city) AddItem(unit.object);
         });
     return true;
 }
@@ -446,13 +438,14 @@ bool PlayerBuiltCities::IsStreamingCollection() const { return true; }
 bool PlayerBuiltCities::GetItems(Simulation::Modifiers::Objects&) { return false; }
 
 // Linux XP2 RVA 0x239e670
-void PlayerBuiltCities::OnCityCreated(const Simulation::Modifiers::Collections::City& city, bool transfer) { if (city.key.owner == owner_ && !transfer) AddItem(city.object); }
+void PlayerBuiltCities::OnCityCreated(const Simulation::Modifiers::Collections::City& city, bool transfer) { if (city.key.owner == int(m_OwningPlayer) && !transfer) AddItem(city.object); }
 
 // Linux XP2 RVA 0x239e590
 bool PlayerBuiltCities::OnInitialize() {
-    Disconnect();
-    if (auto id = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner())) owner_ = *id;
-    handles_[0] = data_.built.Subscribe([this](const Simulation::Modifiers::Collections::City& city, bool transfer) { OnCityCreated(city, transfer); });
+    m_OnCityCreatedEventHandle.Unsubscribe();
+    if (auto id = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner())) m_OwningPlayer = GameCore::PlayerTypes(*id);
+    m_OnCityCreatedEventHandle = data_.built.SubscribeHandle(
+        [this](const Simulation::Modifiers::Collections::City& city, bool transfer) { OnCityCreated(city, transfer); });
     return true;
 }
 
@@ -571,7 +564,7 @@ std::string_view PlayerGovernors::GetTypeName() { return "COLLECTION_PLAYER_GOVE
 
 // Linux XP2 RVA 0x239f810
 bool PlayerGovernors::GetItems(Simulation::Modifiers::Objects& out) {
-    if (const auto* player = OwnerPlayer()) {
+    if (const auto* player = data_.OwnerPlayer(GetOwner())) {
         for (const auto* row : player->governors)
             out.push_back(row->object);
     }
@@ -580,10 +573,10 @@ bool PlayerGovernors::GetItems(Simulation::Modifiers::Objects& out) {
 
 // Linux XP2 RVA 0x239f970
 bool PlayerGovernors::OnInitialize() {
-    Disconnect();
+    m_OnGovernorCreatedEventHandle.Unsubscribe();
     const auto id = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner());
     if (!id) return false;
-    handles_[0] = data_.appointed.Subscribe(
+    m_OnGovernorCreatedEventHandle = data_.appointed.SubscribeHandle(
         // Linux XP2 RVA 0x240e580
         [this, owner = *id](const Simulation::Modifiers::Collections::Governor& row) {
             if (row.owner == owner) AddItem(row.object);
@@ -602,10 +595,10 @@ bool PlayerTrainedUnits::GetItems(Simulation::Modifiers::Objects&) { return fals
 
 // Linux XP2 RVA 0x239fb00
 bool PlayerTrainedUnits::OnInitialize() {
-    Disconnect();
+    m_OnUnitInitializedEventHandle.Unsubscribe();
     const auto id = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner());
     if (!id) return false;
-    handles_[0] = data_.unit_initialized.Subscribe(
+    m_OnUnitInitializedEventHandle = data_.unit_initialized.SubscribeHandle(
         // Linux XP2 RVA 0x240e6c0
         [this, owner = *id](const Simulation::Modifiers::Collections::Unit& unit, const Simulation::Modifiers::Collections::City* city) {
             if (city && city->key.owner == owner) AddItem(unit.object);
@@ -763,74 +756,17 @@ void CityDistricts::Disconnect() {
 // Linux XP2 RVA 0x239b320
 void CityDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x239b6f0
-// XP2 pending 0x239b750
-void CityTrainedUnits::Destruct() {
-    /* XP2 assembly
-    0x239b6f0: push   r15
-    0x239b6f2: push   r14
-    0x239b6f4: push   rbx
-    0x239b6f5: mov    rbx,rdi
-    0x239b6f8: mov    rax,QWORD PTR [rip+0x1772cf9]        # 3b0e3f8 <vtable for GameEffects::Collections::CityTrainedUnits+0xdd7f8>
-    0x239b6ff: add    rax,0x10
-    0x239b703: mov    QWORD PTR [rbx],rax
-    0x239b706: lea    r14,[rbx+0x58]
-    0x239b70a: mov    rdi,r14
-    0x239b70d: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x239b712: mov    rdi,r14
-    0x239b715: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239b71a: mov    rdi,rbx
-    0x239b71d: pop    rbx
-    0x239b71e: pop    r14
-    0x239b720: pop    r15
-    0x239b722: jmp    1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x239b727: mov    r15,rax
-    0x239b72a: mov    rdi,r14
-    0x239b72d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239b732: mov    rdi,rbx
-    0x239b735: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x239b73a: mov    rdi,r15
-    0x239b73d: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x239b750: push   rbx
-    0x239b751: mov    rbx,rdi
-    0x239b754: call   1e4c640 <GameEffects::Collections::CityTrainedUnits::~CityTrainedUnits()@plt>
-    0x239b759: mov    rdi,rbx
-    0x239b75c: pop    rbx
-    0x239b75d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x239b6f0);
+// Linux XP2 RVA 0x2566960
+CityTrainedUnits::CityTrainedUnits(Simulation::Modifiers::Collections::Roster& roster) : data_(roster) {}
+
+// Linux XP2 RVA 0x239b6f0
+// Linux XP2 RVA 0x239b750
+CityTrainedUnits::~CityTrainedUnits() {
+    m_OnUnitInitializedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x239b780
 void CityTrainedUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2566960
-void CityTrainedUnits::Construct() {
-    /* XP2 assembly
-    0x2566960: push   r14
-    0x2566962: push   rbx
-    0x2566963: push   rax
-    0x2566964: mov    rbx,rdi
-    0x2566967: call   1ecd0e0 <GameEffects::Collections::SimpleCollection::SimpleCollection()@plt>
-    0x256696c: mov    rax,QWORD PTR [rip+0x15a7a85]        # 3b0e3f8 <vtable for GameEffects::Collections::CityTrainedUnits+0xdd7f8>
-    0x2566973: add    rax,0x10
-    0x2566977: mov    QWORD PTR [rbx],rax
-    0x256697a: lea    rdi,[rbx+0x58]
-    0x256697e: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2566983: add    rsp,0x8
-    0x2566987: pop    rbx
-    0x2566988: pop    r14
-    0x256698a: ret
-    0x256698b: mov    r14,rax
-    0x256698e: mov    rdi,rbx
-    0x2566991: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x2566996: mov    rdi,r14
-    0x2566999: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2566960);
-}
 
 // Linux XP2 RVA 0x245d5d0
 MajorOpposingPlayers::MajorOpposingPlayers(Simulation::Modifiers::Collections::Roster& roster) : data_(roster) {}
@@ -933,74 +869,17 @@ void OwnerCity::Construct() {
     ::xp2::unimplemented(0x2460600);
 }
 
-// XP2 pending 0x239e4d0
-// XP2 pending 0x239e530
-void PlayerBuiltCities::Destruct() {
-    /* XP2 assembly
-    0x239e4d0: push   r15
-    0x239e4d2: push   r14
-    0x239e4d4: push   rbx
-    0x239e4d5: mov    rbx,rdi
-    0x239e4d8: mov    rax,QWORD PTR [rip+0x1769ab9]        # 3b07f98 <vtable for GameEffects::Collections::PlayerBuiltCities+0xd6e88>
-    0x239e4df: add    rax,0x10
-    0x239e4e3: mov    QWORD PTR [rbx],rax
-    0x239e4e6: lea    r14,[rbx+0x60]
-    0x239e4ea: mov    rdi,r14
-    0x239e4ed: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x239e4f2: mov    rdi,r14
-    0x239e4f5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239e4fa: mov    rdi,rbx
-    0x239e4fd: pop    rbx
-    0x239e4fe: pop    r14
-    0x239e500: pop    r15
-    0x239e502: jmp    1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x239e507: mov    r15,rax
-    0x239e50a: mov    rdi,r14
-    0x239e50d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239e512: mov    rdi,rbx
-    0x239e515: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x239e51a: mov    rdi,r15
-    0x239e51d: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x239e530: push   rbx
-    0x239e531: mov    rbx,rdi
-    0x239e534: call   1f698a0 <GameEffects::Collections::PlayerBuiltCities::~PlayerBuiltCities()@plt>
-    0x239e539: mov    rdi,rbx
-    0x239e53c: pop    rbx
-    0x239e53d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x239e4d0);
+// Linux XP2 RVA 0x256b930
+PlayerBuiltCities::PlayerBuiltCities(Simulation::Modifiers::Collections::Roster& roster) : data_(roster) {}
+
+// Linux XP2 RVA 0x239e4d0
+// Linux XP2 RVA 0x239e530
+PlayerBuiltCities::~PlayerBuiltCities() {
+    m_OnCityCreatedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x239e560
 void PlayerBuiltCities::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x256b930
-void PlayerBuiltCities::Construct() {
-    /* XP2 assembly
-    0x256b930: push   r14
-    0x256b932: push   rbx
-    0x256b933: push   rax
-    0x256b934: mov    rbx,rdi
-    0x256b937: call   1ecd0e0 <GameEffects::Collections::SimpleCollection::SimpleCollection()@plt>
-    0x256b93c: mov    rax,QWORD PTR [rip+0x159c655]        # 3b07f98 <vtable for GameEffects::Collections::PlayerBuiltCities+0xd6e88>
-    0x256b943: add    rax,0x10
-    0x256b947: mov    QWORD PTR [rbx],rax
-    0x256b94a: lea    rdi,[rbx+0x60]
-    0x256b94e: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x256b953: add    rsp,0x8
-    0x256b957: pop    rbx
-    0x256b958: pop    r14
-    0x256b95a: ret
-    0x256b95b: mov    r14,rax
-    0x256b95e: mov    rdi,rbx
-    0x256b961: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x256b966: mov    rdi,r14
-    0x256b969: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x256b930);
-}
 
 // Linux XP2 RVA 0x2461fb0
 PlayerCapitalCity::PlayerCapitalCity(Simulation::Modifiers::Collections::Roster& roster) : data_(roster) {}
@@ -1065,143 +944,29 @@ void PlayerDistricts::Disconnect() {
 // Linux XP2 RVA 0x239f4d0
 void PlayerDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x239f770
-// XP2 pending 0x239f7d0
-void PlayerGovernors::Destruct() {
-    /* XP2 assembly
-    0x239f770: push   r15
-    0x239f772: push   r14
-    0x239f774: push   rbx
-    0x239f775: mov    rbx,rdi
-    0x239f778: mov    rax,QWORD PTR [rip+0x1768689]        # 3b07e08 <vtable for GameEffects::Collections::PlayerGovernors+0xd6a28>
-    0x239f77f: add    rax,0x10
-    0x239f783: mov    QWORD PTR [rbx],rax
-    0x239f786: lea    r14,[rbx+0x58]
-    0x239f78a: mov    rdi,r14
-    0x239f78d: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x239f792: mov    rdi,r14
-    0x239f795: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239f79a: mov    rdi,rbx
-    0x239f79d: pop    rbx
-    0x239f79e: pop    r14
-    0x239f7a0: pop    r15
-    0x239f7a2: jmp    1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x239f7a7: mov    r15,rax
-    0x239f7aa: mov    rdi,r14
-    0x239f7ad: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239f7b2: mov    rdi,rbx
-    0x239f7b5: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x239f7ba: mov    rdi,r15
-    0x239f7bd: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x239f7d0: push   rbx
-    0x239f7d1: mov    rbx,rdi
-    0x239f7d4: call   1e70c10 <GameEffects::Collections::PlayerGovernors::~PlayerGovernors()@plt>
-    0x239f7d9: mov    rdi,rbx
-    0x239f7dc: pop    rbx
-    0x239f7dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x239f770);
+// Linux XP2 RVA 0x256e7b0
+PlayerGovernors::PlayerGovernors(Simulation::Modifiers::Collections::Roster& roster) : data_(roster) {}
+
+// Linux XP2 RVA 0x239f770
+// Linux XP2 RVA 0x239f7d0
+PlayerGovernors::~PlayerGovernors() {
+    m_OnGovernorCreatedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x239f800
 void PlayerGovernors::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x256e7b0
-void PlayerGovernors::Construct() {
-    /* XP2 assembly
-    0x256e7b0: push   r14
-    0x256e7b2: push   rbx
-    0x256e7b3: push   rax
-    0x256e7b4: mov    rbx,rdi
-    0x256e7b7: call   1ecd0e0 <GameEffects::Collections::SimpleCollection::SimpleCollection()@plt>
-    0x256e7bc: mov    rax,QWORD PTR [rip+0x1599645]        # 3b07e08 <vtable for GameEffects::Collections::PlayerGovernors+0xd6a28>
-    0x256e7c3: add    rax,0x10
-    0x256e7c7: mov    QWORD PTR [rbx],rax
-    0x256e7ca: lea    rdi,[rbx+0x58]
-    0x256e7ce: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x256e7d3: add    rsp,0x8
-    0x256e7d7: pop    rbx
-    0x256e7d8: pop    r14
-    0x256e7da: ret
-    0x256e7db: mov    r14,rax
-    0x256e7de: mov    rdi,rbx
-    0x256e7e1: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x256e7e6: mov    rdi,r14
-    0x256e7e9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x256e7b0);
-}
+// Linux XP2 RVA 0x256f270
+PlayerTrainedUnits::PlayerTrainedUnits(Simulation::Modifiers::Collections::Roster& roster) : data_(roster) {}
 
-// XP2 pending 0x239fa40
-// XP2 pending 0x239faa0
-void PlayerTrainedUnits::Destruct() {
-    /* XP2 assembly
-    0x239fa40: push   r15
-    0x239fa42: push   r14
-    0x239fa44: push   rbx
-    0x239fa45: mov    rbx,rdi
-    0x239fa48: mov    rax,QWORD PTR [rip+0x177c051]        # 3b1baa0 <vtable for GameEffects::Collections::PlayerTrainedUnits+0xea630>
-    0x239fa4f: add    rax,0x10
-    0x239fa53: mov    QWORD PTR [rbx],rax
-    0x239fa56: lea    r14,[rbx+0x58]
-    0x239fa5a: mov    rdi,r14
-    0x239fa5d: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x239fa62: mov    rdi,r14
-    0x239fa65: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239fa6a: mov    rdi,rbx
-    0x239fa6d: pop    rbx
-    0x239fa6e: pop    r14
-    0x239fa70: pop    r15
-    0x239fa72: jmp    1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x239fa77: mov    r15,rax
-    0x239fa7a: mov    rdi,r14
-    0x239fa7d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239fa82: mov    rdi,rbx
-    0x239fa85: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x239fa8a: mov    rdi,r15
-    0x239fa8d: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x239faa0: push   rbx
-    0x239faa1: mov    rbx,rdi
-    0x239faa4: call   1f56bd0 <GameEffects::Collections::PlayerTrainedUnits::~PlayerTrainedUnits()@plt>
-    0x239faa9: mov    rdi,rbx
-    0x239faac: pop    rbx
-    0x239faad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x239fa40);
+// Linux XP2 RVA 0x239fa40
+// Linux XP2 RVA 0x239faa0
+PlayerTrainedUnits::~PlayerTrainedUnits() {
+    m_OnUnitInitializedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x239fad0
 void PlayerTrainedUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x256f270
-void PlayerTrainedUnits::Construct() {
-    /* XP2 assembly
-    0x256f270: push   r14
-    0x256f272: push   rbx
-    0x256f273: push   rax
-    0x256f274: mov    rbx,rdi
-    0x256f277: call   1ecd0e0 <GameEffects::Collections::SimpleCollection::SimpleCollection()@plt>
-    0x256f27c: mov    rax,QWORD PTR [rip+0x15ac81d]        # 3b1baa0 <vtable for GameEffects::Collections::PlayerTrainedUnits+0xea630>
-    0x256f283: add    rax,0x10
-    0x256f287: mov    QWORD PTR [rbx],rax
-    0x256f28a: lea    rdi,[rbx+0x58]
-    0x256f28e: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x256f293: add    rsp,0x8
-    0x256f297: pop    rbx
-    0x256f298: pop    r14
-    0x256f29a: ret
-    0x256f29b: mov    r14,rax
-    0x256f29e: mov    rdi,rbx
-    0x256f2a1: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x256f2a6: mov    rdi,r14
-    0x256f2a9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x256f270);
-}
 
 // Linux XP2 RVA 0x2464970
 PlayerUnits::PlayerUnits(Simulation::Modifiers::Collections::Roster& roster) : data_(roster) {}

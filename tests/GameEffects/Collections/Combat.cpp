@@ -125,10 +125,11 @@ void dispatch() {
     Fixture f;
     auto& p = f.proposals;
     std::string events;
-    auto off = p.WhenPlayerCombatProposed(1, [&](const Object&) { events += 'a'; });
-    p.WhenPlayerCombatProposed(2, [&](const Object&) { events += 'b'; });
-    auto stop = p.WhenUnitCombatProposed({1,7}, [&](const Object&) { events += 'A'; });
-    p.WhenUnitCombatProposed({2,7}, [&](const Object&) { events += 'B'; });
+    auto off = p.WhenPlayerCombatProposed(GameCore::PlayerTypes(1), [&](const Object&) { events += 'a'; });
+    auto secondPlayer = p.WhenPlayerCombatProposed(GameCore::PlayerTypes(2), [&](const Object&) { events += 'b'; });
+    auto stop = p.WhenUnitCombatProposed({1, 1, 7}, [&](const Object&) { events += 'A'; });
+    auto secondUnit = p.WhenUnitCombatProposed({2, 1, 7}, [&](const Object&) { events += 'B'; });
+    auto wrongType = p.WhenUnitCombatProposed({1, 2, 7}, [&](const Object&) { events += '?'; });
     p.GetCombatProposedEvent().Subscribe([&](const Object&) { events += '!'; });
     p.ProposeCombat({f.a, f.b, nullptr, CombatType::melee});
     p.ProposeCombat({f.a, f.a, nullptr, CombatType::melee});
@@ -136,11 +137,10 @@ void dispatch() {
     p.ProposeCombat({f.a, 2, nullptr, CombatType::ranged});
     check(events == "abAB!aA!abB!abA!" && p.GetCollection().size() == 4,
           "owner dispatch precedes unit dispatch, one event per key");
-    off();
-    stop();
+    check(off.Unsubscribe() && stop.Unsubscribe(), "keyed handles detach");
     events.clear();
-    p.WhenPlayerCombatProposed(3, [&](const Object&) { events += 'c'; });
-    p.WhenUnitCombatProposed({3,UINT32_MAX}, [&](const Object&) { events += 'C'; });
+    auto thirdPlayer = p.WhenPlayerCombatProposed(GameCore::PlayerTypes(3), [&](const Object&) { events += 'c'; });
+    auto invalidUnit = p.WhenUnitCombatProposed({3, 1, UINT32_MAX}, [&](const Object&) { events += 'C'; });
     f.c.id = UINT32_MAX;
     p.ProposeCombat({f.a, f.c, nullptr, CombatType::melee});
     p.GetCombatProposedEvent().Emit(f.player);
@@ -161,6 +161,23 @@ void dispatch() {
 
 void lifetimes() {
     Fixture f;
+    using namespace GameEffects::Collections;
+    std::unique_ptr<SimpleCollection> player = std::make_unique<PlayerCombat>(f.roster);
+    std::shared_ptr<SimpleCollection> unit = std::make_shared<UnitCombat>(f.roster);
+    check(player->Initialize(f.player) && unit->Initialize(f.unit) &&
+          player->OnInitialize() && unit->OnInitialize(), "rebind both combat keys");
+    int players = 0, units = 0;
+    player->GetOnItemsAddedOrRemoved().Subscribe([&](const Object&, bool) { ++players; });
+    unit->GetOnItemsAddedOrRemoved().Subscribe([&](const Object&, bool) { ++units; });
+    auto emit = [&] { f.proposals.ProposeCombat({f.a, f.b, nullptr, CombatType::melee}); };
+    emit();
+    check(players == 1 && units == 1, "single delivery after rebinding");
+    player.reset();
+    emit();
+    check(players == 1 && units == 2, "virtual deletion preserves the unit listener");
+    unit.reset();
+    emit();
+    check(players == 1 && units == 2, "last shared release detaches the unit listener");
     auto& proposed = f.proposals.GetCombatProposedEvent();
     // CombatProposals installs its own player and unit dispatchers. Isolate
     // the emergency listener so Empty() measures just its lifetime.
@@ -303,10 +320,3 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x2341330 PlayerCombat::~PlayerCombat
-// XP2 test 0x2341390 PlayerCombat::~PlayerCombat
-// XP2 test 0x2462890 PlayerCombat::PlayerCombat
-
-// XP2 test 0x2343340 UnitCombat::~UnitCombat
-// XP2 test 0x23433a0 UnitCombat::~UnitCombat

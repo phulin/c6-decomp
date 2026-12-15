@@ -1,13 +1,5 @@
 #include "GameEffects/Effects/CityFounding.hpp"
 
-// XP2 test 0x2341d50 PlayerPlotYields::~PlayerPlotYields
-// XP2 test 0x2341db0 PlayerPlotYields::~PlayerPlotYields
-// XP2 test 0x24640b0 PlayerPlotYields::PlayerPlotYields
-
-// XP2 test 0x2342310 SinglePlotYields::~SinglePlotYields
-// XP2 test 0x2342370 SinglePlotYields::~SinglePlotYields
-// XP2 test 0x2465240 SinglePlotYields::SinglePlotYields
-
 // XP2 test 0x2478490 AdjustCityReligionOnCapture::AdjustCityReligionOnCapture
 
 // XP2 test 0x24a7110 AdjustPlotYield::AdjustPlotYield

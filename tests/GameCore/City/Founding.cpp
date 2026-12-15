@@ -1848,6 +1848,27 @@ void test_yield_collections() {
               "bind city yield event with a resolved component");
     }
     check(added.Empty(), "release city yield signal after rebinding");
+    {
+        auto player = std::make_shared<GameEffects::Collections::PlayerPlotYields>(w);
+        player->player = [](const auto&) { return 0; };
+        check(player->Initialize(owner) && player->OnInitialize() && !added.Empty(), "rebind player yield event");
+        int hits = 0;
+        player->GetOnItemsAddedOrRemoved().Subscribe([&](const auto&, bool) { ++hits; });
+        const auto old_owner = std::exchange(w.plots.at(0).owner, 0);
+        auto item = std::make_shared<GameEffects::Objects::PlotYields>(w, 0, city.key, -1);
+        added.Emit(item);
+        check(hits == 1, "one player event after rebinding");
+        player.reset();
+        check(added.Empty(), "release player yield event");
+        std::unique_ptr<GameEffects::Collections::SimpleCollection> plot =
+            std::make_unique<GameEffects::Collections::SinglePlotYields>(w);
+        check(plot->Initialize(owner) && plot->OnInitialize() && !added.Empty(), "rebind plot yield event");
+        plot->GetOnItemsAddedOrRemoved().Subscribe([&](const auto&, bool) { ++hits; });
+        added.Emit(item);
+        check(hits == 2, "one plot event after rebinding");
+        w.plots.at(0).owner = old_owner;
+    }
+    check(added.Empty(), "virtual deletion detaches plot yield event");
     auto local = std::make_shared<GameEffects::Collections::CityPlotYields>(w);
     auto empire = std::make_shared<GameEffects::Collections::PlayerPlotYields>(w);
     auto single = std::make_shared<GameEffects::Collections::SinglePlotYields>(w);

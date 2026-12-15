@@ -2,6 +2,7 @@
 
 #include "XP2/Types.hpp"
 
+#include "GameCore/Player/UnitID.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/Collections/Diplomatic.hpp"
 
@@ -26,41 +27,38 @@ protected:
 
 namespace GameEffects::Collections {
 
-struct PlayerCombat final : Simulation::Modifiers::Collections::CombatCollection {
-    using Simulation::Modifiers::Collections::CombatCollection::CombatCollection;
+struct PlayerCombat final : SimpleCollection {
+    explicit PlayerCombat(Simulation::Modifiers::Collections::CombatRoster&);
+    ~PlayerCombat() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects&) override;
     bool ObjectRelevant(const Simulation::Modifiers::Object&) const;
     bool OnInitialize() override;
     void OnCombatProposed(const Simulation::Modifiers::Object&);
-private:
-    Simulation::Modifiers::Id player_ = -1;
-
-public:
-    // XP2 declaration 0x2341330
-    // XP2 declaration 0x2341390
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2462890
-    static void Construct();
+
+private:
+    Simulation::Modifiers::Collections::CombatRoster& roster_;
+    GameEffects::CombatProposals* m_CombatProposals = nullptr;
+    GameCore::PlayerTypes m_PlayerId{};
+    GameCore::Message::Handle m_CombatProposalAdded;
 };
 
-struct UnitCombat final : Simulation::Modifiers::Collections::CombatCollection {
-    // Linux XP2 RVA 0x2467f50
-    explicit UnitCombat(Simulation::Modifiers::Collections::CombatRoster& roster) : Simulation::Modifiers::Collections::CombatCollection(roster) {}
+struct UnitCombat final : SimpleCollection {
+    explicit UnitCombat(Simulation::Modifiers::Collections::CombatRoster&);
+    ~UnitCombat() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects&) override;
     bool ObjectRelevant(const Simulation::Modifiers::Object&) const;
     bool OnInitialize() override;
     void OnCombatProposed(const Simulation::Modifiers::Object&);
-private:
-    Simulation::Combat::ParticipantID unit_{};
-
-public:
-    // XP2 declaration 0x2343340
-    // XP2 declaration 0x23433a0
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
+
+private:
+    Simulation::Modifiers::Collections::CombatRoster& roster_;
+    GameEffects::CombatProposals* m_CombatProposals = nullptr;
+    GameCore::Player::UnitID m_UnitId;
+    GameCore::Message::Handle m_CombatProposalAdded;
 };
 
 struct AllianceCombats final : Simulation::Modifiers::Collections::CombatCollection {

@@ -926,32 +926,6 @@ void PlotYields::ChangePlotYield(Simulation::FoundCity::Id type, Simulation::Fou
 
 } // namespace GameEffects::Objects
 
-namespace Simulation::FoundCity {
-
-PlotYieldCollection::~PlotYieldCollection() {
-    if (disconnect) disconnect();
-}
-
-bool PlotYieldCollection::Listen(bool valid) {
-    if (disconnect) disconnect();
-    disconnect = {};
-    if (valid) disconnect = world.PlotModifiers().GetCollectionItemAddedEvent().Subscribe([this](const auto& item) { ItemAdded(item); });
-    return valid;
-}
-
-bool PlotYieldCollection::AppendItems(Modifiers::Objects& out) {
-    if (disconnect) {
-        const auto& items = world.PlotModifiers().GetCollection(world);
-        out.reserve(items.size());
-        for (const auto& effect : items) {
-            if (ObjectRelevant(effect.object)) out.push_back(effect.object);
-        }
-    }
-    return true;
-}
-
-}
-
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x233f850
@@ -994,20 +968,32 @@ void CityPlotYields::ItemAdded(const Simulation::Modifiers::Object& item) {
 
 // Linux XP2 RVA 0x2341df0
 bool PlayerPlotYields::GetItems(Simulation::Modifiers::Objects& out) {
-    return AppendItems(out);
+    if (!m_PlotYields) return true;
+    const auto& items = m_PlotYields->GetCollection(world_);
+    out.reserve(items.size());
+    for (const auto& effect : items)
+        if (ObjectRelevant(effect.object)) out.push_back(effect.object);
+    return true;
 }
 
 // Linux XP2 RVA 0x2341ec0
 bool PlayerPlotYields::OnInitialize() {
+    m_OnPlotYieldsCollectionItemAddedEventHandle.Unsubscribe();
+    m_PlotYields = nullptr;
     const auto* target = dynamic_cast<Simulation::Modifiers::Events::PlayerInterface*>(GetOwner().get());
-    owner = player ? player(GetOwner()) : target ? int(target->GetPlayerId()) : -1;
-    return Listen(owner != -1);
+    m_ePlayer = player ? GameCore::PlayerTypes(player(GetOwner())) :
+                target ? target->GetPlayerId() : GameCore::PlayerTypes(-1);
+    if (int(m_ePlayer) == -1) return false;
+    m_PlotYields = &world_.PlotModifiers();
+    m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().SubscribeHandle(
+        [this](const auto& item) { ItemAdded(item); });
+    return true;
 }
 
 // Linux XP2 RVA 0x2341e90
 bool PlayerPlotYields::ObjectRelevant(const Simulation::Modifiers::Object& item) const {
     const auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(item.get());
-    return object && int(object->GetPlayerId()) == owner;
+    return object && object->GetPlayerId() == m_ePlayer;
 }
 
 // Linux XP2 RVA 0x23fc080
@@ -1017,21 +1003,32 @@ void PlayerPlotYields::ItemAdded(const Simulation::Modifiers::Object& item) {
 
 // Linux XP2 RVA 0x23423b0
 bool SinglePlotYields::GetItems(Simulation::Modifiers::Objects& out) {
-    return AppendItems(out);
+    if (!m_PlotYields) return true;
+    const auto& items = m_PlotYields->GetCollection(world_);
+    out.reserve(items.size());
+    for (const auto& effect : items)
+        if (ObjectRelevant(effect.object)) out.push_back(effect.object);
+    return true;
 }
 
 // Linux XP2 RVA 0x2342480
 bool SinglePlotYields::OnInitialize() {
+    m_OnPlotYieldsCollectionItemAddedEventHandle.Unsubscribe();
+    m_PlotYields = nullptr;
     // The missing-interface path retains the initial index of zero.
     const auto* target = dynamic_cast<Simulation::Modifiers::Events::PlotInterface*>(GetOwner().get());
-    index = plot ? plot(GetOwner()).value_or(0) : target ? target->GetPlotIndex() : 0;
-    return Listen(index >= 0);
+    m_PlotIndex = plot ? plot(GetOwner()).value_or(0) : target ? target->GetPlotIndex() : 0;
+    if (m_PlotIndex < 0) return false;
+    m_PlotYields = &world_.PlotModifiers();
+    m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().SubscribeHandle(
+        [this](const auto& item) { ItemAdded(item); });
+    return true;
 }
 
 // Linux XP2 RVA 0x2342450
 bool SinglePlotYields::ObjectRelevant(const Simulation::Modifiers::Object& item) const {
     const auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(item.get());
-    return object && object->GetPlotIndex() == index;
+    return object && object->GetPlotIndex() == m_PlotIndex;
 }
 
 // Linux XP2 RVA 0x23fc420

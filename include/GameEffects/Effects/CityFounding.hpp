@@ -202,25 +202,6 @@ public:
 
 } // namespace GameEffects::Effects
 
-namespace Simulation::FoundCity {
-
-// Resolve the owner's interface at initialization. A disengaged result
-// represents an object lacking the requested interface.
-struct PlotYieldCollection : GameEffects::Collections::SimpleCollection {
-    explicit PlotYieldCollection(GameCore::City::Placement& world) : world(world) {}
-    ~PlotYieldCollection() override;
-    PlotYieldCollection(const PlotYieldCollection&) = delete;
-    GameCore::City::Placement& world;
-    virtual bool ObjectRelevant(const Modifiers::Object&) const = 0;
-    virtual void ItemAdded(const Modifiers::Object&) = 0;
-protected:
-    bool AppendItems(Modifiers::Objects&);
-    bool Listen(bool valid);
-    Modifiers::Unsubscribe disconnect{};
-};
-
-}
-
 namespace GameEffects::Collections {
 
 struct CityPlotYields final : SimpleCollection {
@@ -241,44 +222,40 @@ private:
     GameCore::Message::Handle m_OnPlotYieldsCollectionItemAddedEventHandle;
 };
 
-struct PlayerPlotYields final : Simulation::FoundCity::PlotYieldCollection {
-    using Simulation::FoundCity::PlotYieldCollection::PlotYieldCollection;
+struct PlayerPlotYields final : SimpleCollection {
+    explicit PlayerPlotYields(GameCore::City::Placement&);
+    ~PlayerPlotYields() override;
     std::function<Simulation::FoundCity::Id(const Simulation::Modifiers::Object&)> player{};
     bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
-    bool ObjectRelevant(const Simulation::Modifiers::Object&) const override;
-    void ItemAdded(const Simulation::Modifiers::Object&) override;
-private:
-    Simulation::FoundCity::Id owner = -1;
-
-public:
-    // XP2 declaration 0x2341d50
-    // XP2 declaration 0x2341db0
-    void Destruct();
-    static const char * GetTypeName();
+    bool ObjectRelevant(const Simulation::Modifiers::Object&) const;
+    void ItemAdded(const Simulation::Modifiers::Object&);
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24640b0
-    static void Construct();
+
+private:
+    GameCore::City::Placement& world_;
+    GameEffects::PlotYields* m_PlotYields = nullptr;
+    GameCore::PlayerTypes m_ePlayer{};
+    GameCore::Message::Handle m_OnPlotYieldsCollectionItemAddedEventHandle;
 };
 
-struct SinglePlotYields final : Simulation::FoundCity::PlotYieldCollection {
-    using Simulation::FoundCity::PlotYieldCollection::PlotYieldCollection;
+struct SinglePlotYields final : SimpleCollection {
+    explicit SinglePlotYields(GameCore::City::Placement&);
+    ~SinglePlotYields() override;
     std::function<std::optional<Simulation::FoundCity::Id>(const Simulation::Modifiers::Object&)> plot{};
     bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
-    bool ObjectRelevant(const Simulation::Modifiers::Object&) const override;
-    void ItemAdded(const Simulation::Modifiers::Object&) override;
-private:
-    Simulation::FoundCity::Id index = 0;
-
-public:
-    // XP2 declaration 0x2342310
-    // XP2 declaration 0x2342370
-    void Destruct();
-    static const char * GetTypeName();
+    bool ObjectRelevant(const Simulation::Modifiers::Object&) const;
+    void ItemAdded(const Simulation::Modifiers::Object&);
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2465240
-    static void Construct();
+
+private:
+    GameCore::City::Placement& world_;
+    GameEffects::PlotYields* m_PlotYields = nullptr;
+    GameEffects::PlotIndex m_PlotIndex{};
+    GameCore::Message::Handle m_OnPlotYieldsCollectionItemAddedEventHandle;
 };
 
 } // namespace GameEffects::Collections

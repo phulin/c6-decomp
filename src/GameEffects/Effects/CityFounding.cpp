@@ -24,44 +24,13 @@ const char* CityPlotYields::GetTypeName() { return "COLLECTION_CITY_PLOT_YIELDS"
 // Linux XP2 RVA 0x233f840
 void CityPlotYields::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2341d50
-// XP2 pending 0x2341db0
-void PlayerPlotYields::Destruct() {
-    /* XP2 assembly
-    0x2341d50: push   r15
-    0x2341d52: push   r14
-    0x2341d54: push   rbx
-    0x2341d55: mov    rbx,rdi
-    0x2341d58: mov    rax,QWORD PTR [rip+0x17db1d9]        # 3b1cf38 <vtable for GameEffects::Collections::PlayerPlotYields+0xf3980>
-    0x2341d5f: add    rax,0x10
-    0x2341d63: mov    QWORD PTR [rbx],rax
-    0x2341d66: lea    r14,[rbx+0x68]
-    0x2341d6a: mov    rdi,r14
-    0x2341d6d: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2341d72: mov    rdi,r14
-    0x2341d75: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2341d7a: mov    rdi,rbx
-    0x2341d7d: pop    rbx
-    0x2341d7e: pop    r14
-    0x2341d80: pop    r15
-    0x2341d82: jmp    1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x2341d87: mov    r15,rax
-    0x2341d8a: mov    rdi,r14
-    0x2341d8d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2341d92: mov    rdi,rbx
-    0x2341d95: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x2341d9a: mov    rdi,r15
-    0x2341d9d: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2341db0: push   rbx
-    0x2341db1: mov    rbx,rdi
-    0x2341db4: call   1f8f9b0 <GameEffects::Collections::PlayerPlotYields::~PlayerPlotYields()@plt>
-    0x2341db9: mov    rdi,rbx
-    0x2341dbc: pop    rbx
-    0x2341dbd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2341d50);
+// Linux XP2 RVA 0x24640b0
+PlayerPlotYields::PlayerPlotYields(GameCore::City::Placement& world) : world_(world) {}
+
+// Linux XP2 RVA 0x2341d50
+// Linux XP2 RVA 0x2341db0
+PlayerPlotYields::~PlayerPlotYields() {
+    m_OnPlotYieldsCollectionItemAddedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2341dd0
@@ -70,70 +39,13 @@ const char* PlayerPlotYields::GetTypeName() { return "COLLECTION_PLAYER_PLOT_YIE
 // Linux XP2 RVA 0x2341de0
 void PlayerPlotYields::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24640b0
-void PlayerPlotYields::Construct() {
-    /* XP2 assembly
-    0x24640b0: push   r14
-    0x24640b2: push   rbx
-    0x24640b3: push   rax
-    0x24640b4: mov    rbx,rdi
-    0x24640b7: call   1ecd0e0 <GameEffects::Collections::SimpleCollection::SimpleCollection()@plt>
-    0x24640bc: mov    rax,QWORD PTR [rip+0x16b8e75]        # 3b1cf38 <vtable for GameEffects::Collections::PlayerPlotYields+0xf3980>
-    0x24640c3: add    rax,0x10
-    0x24640c7: mov    QWORD PTR [rbx],rax
-    0x24640ca: lea    rdi,[rbx+0x68]
-    0x24640ce: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x24640d3: add    rsp,0x8
-    0x24640d7: pop    rbx
-    0x24640d8: pop    r14
-    0x24640da: ret
-    0x24640db: mov    r14,rax
-    0x24640de: mov    rdi,rbx
-    0x24640e1: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x24640e6: mov    rdi,r14
-    0x24640e9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x24640b0);
-}
+// Linux XP2 RVA 0x2465240
+SinglePlotYields::SinglePlotYields(GameCore::City::Placement& world) : world_(world) {}
 
-// XP2 pending 0x2342310
-// XP2 pending 0x2342370
-void SinglePlotYields::Destruct() {
-    /* XP2 assembly
-    0x2342310: push   r15
-    0x2342312: push   r14
-    0x2342314: push   rbx
-    0x2342315: mov    rbx,rdi
-    0x2342318: mov    rax,QWORD PTR [rip+0x17cb3a9]        # 3b0d6c8 <vtable for GameEffects::Collections::SinglePlotYields+0xe3ff0>
-    0x234231f: add    rax,0x10
-    0x2342323: mov    QWORD PTR [rbx],rax
-    0x2342326: lea    r14,[rbx+0x68]
-    0x234232a: mov    rdi,r14
-    0x234232d: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2342332: mov    rdi,r14
-    0x2342335: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x234233a: mov    rdi,rbx
-    0x234233d: pop    rbx
-    0x234233e: pop    r14
-    0x2342340: pop    r15
-    0x2342342: jmp    1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x2342347: mov    r15,rax
-    0x234234a: mov    rdi,r14
-    0x234234d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2342352: mov    rdi,rbx
-    0x2342355: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x234235a: mov    rdi,r15
-    0x234235d: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2342370: push   rbx
-    0x2342371: mov    rbx,rdi
-    0x2342374: call   1f47990 <GameEffects::Collections::SinglePlotYields::~SinglePlotYields()@plt>
-    0x2342379: mov    rdi,rbx
-    0x234237c: pop    rbx
-    0x234237d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2342310);
+// Linux XP2 RVA 0x2342310
+// Linux XP2 RVA 0x2342370
+SinglePlotYields::~SinglePlotYields() {
+    m_OnPlotYieldsCollectionItemAddedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2342390
@@ -141,32 +53,6 @@ const char* SinglePlotYields::GetTypeName() { return "COLLECTION_SINGLE_PLOT_YIE
 
 // Linux XP2 RVA 0x23423a0
 void SinglePlotYields::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2465240
-void SinglePlotYields::Construct() {
-    /* XP2 assembly
-    0x2465240: push   r14
-    0x2465242: push   rbx
-    0x2465243: push   rax
-    0x2465244: mov    rbx,rdi
-    0x2465247: call   1ecd0e0 <GameEffects::Collections::SimpleCollection::SimpleCollection()@plt>
-    0x246524c: mov    rax,QWORD PTR [rip+0x16a8475]        # 3b0d6c8 <vtable for GameEffects::Collections::SinglePlotYields+0xe3ff0>
-    0x2465253: add    rax,0x10
-    0x2465257: mov    QWORD PTR [rbx],rax
-    0x246525a: lea    rdi,[rbx+0x68]
-    0x246525e: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2465263: add    rsp,0x8
-    0x2465267: pop    rbx
-    0x2465268: pop    r14
-    0x246526a: ret
-    0x246526b: mov    r14,rax
-    0x246526e: mov    rdi,rbx
-    0x2465271: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x2465276: mov    rdi,r14
-    0x2465279: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2465240);
-}
 
 } // namespace GameEffects::Collections
 

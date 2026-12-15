@@ -5,7 +5,6 @@ rva	implementation	test	status	limits
 0x2325ce0	GameEffects::ArgumentFunction::GetFunctions	tests/GameEffects/ArgumentProcessor.cpp	implemented	Registration lifetime supplied by caller.
 0x2326200	GameEffects::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp	implemented	Host resolves the requirement context to a live modifier object.
 0x2451050	GameEffects::Requirements::CollectionRequirement::CollectionRequirement	tests/GameEffects/Requirements/Collection.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x2467f50	GameEffects::Collections::UnitCombat::UnitCombat	tests/GameEffects/Collections/Combat.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
 0x2522d50	GameEffects::Requirements::PlayerHasCompletedProject::PlayerHasCompletedProject	tests/GameEffects/Requirements/Player.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
 0x2543620	GameEffects::Requirements::PlotHasFallout::PlotHasFallout	tests/GameCore/Player/CleanupOrders.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
 0x254eea0	GameEffects::Requirements::RequirementSetIsMet::RequirementSetIsMet	tests/GameEffects/Requirements/Collection.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.

@@ -121,6 +121,10 @@ void lifetimes() {
     lifecycle<MajorTeams>(r, team, r.player_destroyed, r.player_initialized, r.revived);
     lifecycle<MajorOpposingPlayers>(r, team, r.player_destroyed, r.player_initialized, r.revived);
     lifecycle<TeamPlayers>(r, team, r.player_destroyed, r.player_initialized, r.revived);
+    lifecycle<CityTrainedUnits>(r, f.a.object, r.unit_initialized);
+    lifecycle<PlayerTrainedUnits>(r, f.p.object, r.unit_initialized);
+    lifecycle<PlayerBuiltCities>(r, f.p.object, r.built);
+    lifecycle<PlayerGovernors>(r, f.p.object, r.appointed);
     lifecycle<CityDistricts>(r, f.a.object, r.constructed, r.district_destroyed);
     lifecycle<PlayerDistricts>(r, f.p.object, r.constructed, r.district_destroyed);
     lifecycle<PlayerUnits>(r, f.p.object, r.unit_created, r.unit_destroyed);
@@ -340,22 +344,6 @@ int main() {
     }
 }
 
-// XP2 test 0x239b6f0 CityTrainedUnits::~CityTrainedUnits
-// XP2 test 0x239b750 CityTrainedUnits::~CityTrainedUnits
-// XP2 test 0x2566960 CityTrainedUnits::CityTrainedUnits
-
 // XP2 test 0x2430d20 OwnerCity::~OwnerCity
 // XP2 test 0x2430d50 OwnerCity::~OwnerCity
 // XP2 test 0x2460600 OwnerCity::OwnerCity
-
-// XP2 test 0x239e4d0 PlayerBuiltCities::~PlayerBuiltCities
-// XP2 test 0x239e530 PlayerBuiltCities::~PlayerBuiltCities
-// XP2 test 0x256b930 PlayerBuiltCities::PlayerBuiltCities
-
-// XP2 test 0x239f770 PlayerGovernors::~PlayerGovernors
-// XP2 test 0x239f7d0 PlayerGovernors::~PlayerGovernors
-// XP2 test 0x256e7b0 PlayerGovernors::PlayerGovernors
-
-// XP2 test 0x239fa40 PlayerTrainedUnits::~PlayerTrainedUnits
-// XP2 test 0x239faa0 PlayerTrainedUnits::~PlayerTrainedUnits
-// XP2 test 0x256f270 PlayerTrainedUnits::PlayerTrainedUnits

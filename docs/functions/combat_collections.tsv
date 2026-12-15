@@ -5,14 +5,14 @@ rva	implementation	test	status	limits
 0x2341480	GameEffects::CombatProposals::GetCollection	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
 0x2341490	GameEffects::Collections::PlayerCombat::ObjectRelevant	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
 0x23414d0	GameEffects::Collections::PlayerCombat::OnInitialize	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	Caller resolves owner interfaces.
-0x2341590	GameEffects::CombatProposals::WhenPlayerCombatProposed	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
+0x2341590	GameEffects::CombatProposals::WhenPlayerCombatProposed	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	Keyed Message::Handle. Retain it to stay subscribed. The proposal registry must outlive it. Simulator callback uses the concrete modifier object.
 0x23416d0	Simulation::Combat::ProposedCombat::HasPlayer	tests/GameEffects/Collections/Combat.cpp participants	implemented	-
 0x2341740	GameEffects::Collections::PlayerCombat::OnCombatProposed	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
 0x23433c0	GameEffects::Collections::UnitCombat::GetTypeName	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
 0x23433e0	GameEffects::Collections::UnitCombat::GetItems	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
 0x2343490	GameEffects::Collections::UnitCombat::ObjectRelevant	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
 0x23434f0	GameEffects::Collections::UnitCombat::OnInitialize	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	Caller resolves owner interfaces.
-0x2343600	GameEffects::CombatProposals::WhenUnitCombatProposed	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
+0x2343600	GameEffects::CombatProposals::WhenUnitCombatProposed	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	Keyed Message::Handle. Retain it to stay subscribed. The proposal registry must outlive it. Simulator callback uses the concrete modifier object.
 0x2343720	Simulation::Combat::ProposedCombat::HasUnit	tests/GameEffects/Collections/Combat.cpp participants	implemented	-
 0x2343790	GameEffects::Collections::UnitCombat::OnCombatProposed	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
 0x23997a0	GameEffects::Collections::AllianceCombats::GetTypeName	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-

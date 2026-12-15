@@ -394,20 +394,18 @@ Simulation::PlotCoord ProposedCombat::GetPlotLocation() const {
 namespace Simulation::Combat {
 
 namespace {
-ParticipantID participant(const MeleeUnit* u) {
-    return u ? ParticipantID{u->owner, u->id} : ParticipantID{};
+GameCore::Player::ComponentID participant(const MeleeUnit* u) {
+    return u ? GameCore::Player::ComponentID{static_cast<std::int16_t>(u->owner), 1, u->id}
+             : GameCore::Player::ComponentID{};
 }
 
-template<class Key>
-void emit_if_bound(std::map<Key, GameEffects::CombatProposals::Event>& signals, Key key, const Modifiers::Object& obj) {
+void emit_if_bound(auto& signals, auto key, const Modifiers::Object& obj) {
     const auto it = signals.find(key);
     if (it != signals.end()) it->second.Emit(obj);
 }
 
-template<class Key>
-Requirements::Unsubscribe subscribe(std::map<Key, GameEffects::CombatProposals::Event>& signals,
-                                    Key key, GameEffects::CombatProposals::Event::Callback callback) {
-    auto off = signals[key].Subscribe(std::move(callback));
+GameCore::Message::Handle subscribe(auto& signals, auto key, GameEffects::CombatProposals::Event::Callback callback) {
+    auto off = signals[key].SubscribeHandle(std::move(callback));
     std::erase_if(signals, [](const auto& entry) { return entry.second.Empty(); });
     return off;
 }
@@ -427,8 +425,8 @@ CombatProposals::CombatProposals(ModifierSystem* system) : system_(system) {
             const auto& c = proposal->GetCombat();
             auto a = c.attacker ? c.attacker->owner : c.attacking_district_owner.value_or(-1);
             auto d = c.defender ? c.defender->owner : c.defending_district_owner.value_or(-1);
-            if (a != -1) Simulation::Combat::emit_if_bound(by_player_, a, obj);
-            if (d != -1 && d != a) Simulation::Combat::emit_if_bound(by_player_, d, obj);
+            if (a != -1) Simulation::Combat::emit_if_bound(by_player_, GameCore::PlayerTypes(a), obj);
+            if (d != -1 && d != a) Simulation::Combat::emit_if_bound(by_player_, GameCore::PlayerTypes(d), obj);
         });
     event_.Subscribe(
         // Linux XP2 RVA 0x2419860
@@ -438,11 +436,8 @@ CombatProposals::CombatProposals(ModifierSystem* system) : system_(system) {
             const auto& c = proposal->GetCombat();
             const auto a = Simulation::Combat::participant(c.attacker);
             const auto d = Simulation::Combat::participant(c.defender);
-            auto valid = [](Simulation::Combat::ParticipantID id) {
-                return std::uint16_t(id.owner) != UINT16_MAX && id.id != UINT32_MAX;
-            };
-            if (valid(a)) Simulation::Combat::emit_if_bound(by_unit_, a, obj);
-            if (valid(d) && d != a) Simulation::Combat::emit_if_bound(by_unit_, d, obj);
+            if (a.IsValid()) Simulation::Combat::emit_if_bound(by_unit_, a, obj);
+            if (d.IsValid() && d != a) Simulation::Combat::emit_if_bound(by_unit_, d, obj);
         });
 }
 
@@ -453,12 +448,12 @@ const Simulation::Modifiers::Objects& CombatProposals::GetCollection() const { r
 CombatProposals::Event& CombatProposals::GetCombatProposedEvent() { return event_; }
 
 // Linux XP2 RVA 0x2341590
-Simulation::Requirements::Unsubscribe CombatProposals::WhenPlayerCombatProposed(std::int32_t key, Event::Callback fn) {
+GameCore::Message::Handle CombatProposals::WhenPlayerCombatProposed(GameCore::PlayerTypes key, Event::Callback fn) {
     return Simulation::Combat::subscribe(by_player_, key, std::move(fn));
 }
 
 // Linux XP2 RVA 0x2343600
-Simulation::Requirements::Unsubscribe CombatProposals::WhenUnitCombatProposed(Simulation::Combat::ParticipantID key, Event::Callback fn) {
+GameCore::Message::Handle CombatProposals::WhenUnitCombatProposed(GameCore::Player::ComponentID key, Event::Callback fn) {
     return Simulation::Combat::subscribe(by_unit_, key, std::move(fn));
 }
 
