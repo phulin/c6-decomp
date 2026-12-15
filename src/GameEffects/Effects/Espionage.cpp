@@ -9,6 +9,12 @@
 
 #include <utility>
 
+namespace Simulation {
+namespace {
+using Int = std::int32_t;
+}
+}
+
 namespace Simulation::SpyOperations {
 namespace {
 
