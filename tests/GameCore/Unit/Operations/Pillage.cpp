@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/XP2/Pillage.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Unit/Operations/XP2/Repair.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameEffects/Effects/Religion.hpp"
@@ -406,6 +407,48 @@ void pillage_checks() {
     check(!h.CanStart(m, {}, raid, true) && f.execute(pillage_id) == ops::Result::rejected_removed &&
           f.score.tiles_pillaged == 0 && u.remaining_q8 == 512 && f.gameplay.calls == 601,
           "rejected pillage has no target effects");
+}
+
+void clan_pillage() {
+    Fixture f;
+    auto m = f.manager();
+    f.config.slots[0].level = init::barbarian;
+    f.w.routes.at(f.p.index).type = 2;
+    std::vector<NpcUnitDefinition> definitions(f.grants.types.size());
+    NpcPlayer npc{0, f.yields, definitions};
+    GameCore::Barbarian::ClansManager clans{0, 0, 0};
+    GameCore::Barbarian::Manager barbarians;
+    barbarians.clans = &clans;
+    barbarians.player = &npc;
+    f.grants.barbarians = &barbarians;
+    auto& tribe = barbarians.tribes.emplace_back();
+    tribe.bribes.resize(2);
+    const auto allowed = [&](bool expected) {
+        return f.pillage.CanStart(m, {}, raid, false) == expected &&
+               f.pillage.CanStart(m, {}, raid, true) == expected &&
+               f.pillage.BaseCanStart(m, raid, false) == expected &&
+               f.cut.CanStart(m, {}, raid, false) == expected;
+    };
+    tribe.SetPlayerBribeTurnsRemaining(npc, 1, 2);
+    f.unit().SetBarbarianTribeIndex(3);
+    check(allowed(true), "missing tribe does not veto pillage");
+    f.unit().SetBarbarianTribeIndex(0);
+    check(!f.grants.clans_active && allowed(false), "pillage checks bribes independently of clan activation");
+    check(f.execute(pillage_id) == ops::Result::rejected_removed && !f.plot.pillaged &&
+          !f.score.tiles_pillaged && m.unit.remaining_q8 == 512 && f.gameplay.calls == 601,
+          "live bribe rejects the queued order without consuming moves or RNG");
+    definitions[f.unit().GetType()].clan_excluded = true;
+    check(allowed(true), "CLAN_EXCLUDE_UNIT_TYPE exempts improvement and route pillage");
+    definitions[f.unit().GetType()].clan_excluded = false;
+    f.config.slots[0].level = init::major;
+    check(allowed(true), "nonbarbarian never consults a matching tribe");
+    f.config.slots[0].level = init::barbarian;
+    tribe.ChangePlayerBribeTurnsRemaining(npc, 1, -1);
+    check(allowed(false), "last turn of a live bribe");
+    tribe.ChangePlayerBribeTurnsRemaining(npc, 1, -1);
+    check(allowed(true) && f.execute(pillage_id) == ops::Result::started && f.plot.pillaged &&
+          f.score.tiles_pillaged == 1 && !m.unit.remaining_q8 && f.gameplay.calls == 601,
+          "expiry restores the queued pillage and charges movement without a draw");
 }
 
 void registered_repair() {
@@ -853,6 +896,7 @@ int main() {
         registered_pillage();
         captures();
         pillage_checks();
+        clan_pillage();
         registered_repair();
         repair_checks();
         resources();

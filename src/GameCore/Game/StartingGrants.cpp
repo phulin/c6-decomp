@@ -17,6 +17,7 @@
 #include "GameCore/Player/Techs/Costs.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/Validation.hpp"
+#include "Simulation/ClanBribes.hpp"
 #include "Simulation/UnitPlacement.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Rules/Movement/Definitions.hpp"
@@ -686,16 +687,7 @@ Id StartingGrants::IsValidLocation(const GameCore::Unit::Instance& unit, PlotCoo
                 invalid_plot = (!moving.enter_foreign && tile.borders_closed) ||
                                (tile.district && tile.district_defense_q8 > 0);
             }
-            if (unit.IsBarbarian(game) && unit.GetBarbarianTribeIndex() >= 0 &&
-                (game.capability_manager ? GameCore::Barbarian::ClansManager::IsActive(*game.capability_manager) : clans_active)) {
-                if (!barbarians) throw std::logic_error("clan placement requires the barbarian manager");
-                const auto* tribe = barbarians->GetTribe(unit.GetBarbarianTribeIndex());
-                if (tribe && tribe->GetPlayerBribeTurnsRemaining(tile.owner) > 0) {
-                    if (!barbarians->clans || !barbarians->player)
-                        throw std::logic_error("missing clan unit definitions");
-                    invalid_plot |= !barbarians->clans->IsClanExcludeUnitType(*barbarians->player, unit.type);
-                }
-            }
+            invalid_plot |= ClanBribes::blocksPlacement(*this, unit, tile.owner);
         }
     }
     if (invalid_plot && !(flags & 0x30)) return 0;

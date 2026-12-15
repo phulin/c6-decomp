@@ -1,4 +1,8 @@
 #include "GameCore/Barbarian/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -143,7 +147,17 @@ void Manager::RemoveTribe(GameCore::Map::Improvement::Builder& world, Simulation
 
 // Linux XP2 RVA 0x2639f60
 bool ClansManager::IsClanExcludeUnitType(const Simulation::NpcPlayer& player, Simulation::Id type) const {
-    return type == -1 || player.definitions.at(type).clan_excluded;
+    if (type == -1) return true;
+    const auto& unit = player.definitions.at(type);
+    // Scenario rosters can use a smaller, independently indexed unit list.
+    if (!unit.name.empty() && Context::Globals::GetContext() && Context::Globals::GetDefinitions()) {
+        const auto* row = Definitions::GetUnitDefinitions().At(type);
+        if (row && unit.name == row->GetUnitType()) {
+            const auto* property = row->FindProperty(0x850b3362); // CLAN_EXCLUDE_UNIT_TYPE
+            return property && bool(*property);
+        }
+    }
+    return unit.clan_excluded;
 }
 
 } // namespace GameCore::Barbarian

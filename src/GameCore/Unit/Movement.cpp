@@ -7,6 +7,7 @@
 
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/ClanBribes.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -946,7 +947,11 @@ int32_t Instance::IsValidLocation(const Simulation::Movement::Unit& unit, Simula
             if (!player) {
                 throw std::invalid_argument("foreign placement requires a unit owner");
             }
-            if (player->civilization_level == 0xd959ec24 && unit.tribe >= 0 && clans_active) {
+            const auto* roster = unit.movement_owner;
+            if (roster && roster->grants && unit.combat_unit_id != UINT32_MAX) {
+                const auto& live = roster->units.at(unit.combat_unit_id);
+                rejected |= Simulation::ClanBribes::blocksPlacement(*roster->grants, live, territory);
+            } else if (player->civilization_level == 0xd959ec24 && unit.tribe >= 0 && clans_active) {
                 const auto turns = bribe_turns(unit.tribe, territory);
                 if (turns && *turns > 0 && !clan_excludes(unit.type)) {
                     rejected = true;
@@ -1176,6 +1181,13 @@ namespace Simulation::Movement {
 
 namespace {
 
+Initialization::StartingGrants* formationGrants(const GameCore::Formation::Instance& group, const Units& units) {
+    if (group.GetUnits().empty()) return nullptr;
+    const auto first = units.find(group.GetUnits().front());
+    if (first == units.end() || !first->second.movement_owner) return nullptr;
+    return first->second.movement_owner->grants;
+}
+
 void bind_path_occupancy(const GameCore::Rules::Players::Shared::Instance& rules, PathQueries& q, const int32_t& layer) {
     q.friendly_count = [&rules, &layer](auto pos) {
         return rules.GetFriendlyUnitsOfTypeCount(rules.occupants(pos, layer), false);
@@ -1229,8 +1241,18 @@ void Instance::BindPath(Simulation::Movement::PathQueries& q) const {
     q.at_war = [this](auto a, auto b) { return IsAtWarWith(a, b); };
     q.open_borders_from = [this](auto a, auto b) { return HasOpenBordersFrom(a, b); };
     q.enforces_borders = [this](auto player) { return players.at(player).enforces(); };
-    q.clans_active = [this] { return clans_active; };
-    q.bribe_turns = [this](auto tribe, auto player) { return bribe_turns(tribe, player).value(); };
+    q.clans_active = [this] {
+        const auto* grants = Simulation::Movement::formationGrants(formation, units);
+        return grants ? Simulation::ClanBribes::active(*grants) : clans_active;
+    };
+    q.bribe_turns = [this](auto tribe, auto player) {
+        const auto* grants = Simulation::Movement::formationGrants(formation, units);
+        if (!grants) return bribe_turns(tribe, player).value();
+        // PathValid assumes a live tribe and has no unit-type exemption.
+        const auto* source = grants->barbarians ? grants->barbarians->GetTribe(tribe) : nullptr;
+        if (!source) throw std::logic_error("clan path requires a live tribe");
+        return source->GetPlayerBribeTurnsRemaining(player);
+    };
 }
 
 } // namespace GameCore::Rules::Players::Shared
@@ -1649,7 +1671,8 @@ void PathSearch::PathInitialize(const PathFormation& input) {
     includes_hover = formation.IncludesUnitOfDomain(input.units, 4);
     religion = formation.GetReligionType(input.units);
     ignores_zoc = formation.IgnoresZOC();
-    tribe = input.tribe;
+    auto* grants = formationGrants(formation, input.units);
+    tribe = grants ? formation.GetBarbarianTribeIndex(*grants) : input.tribe;
     embarked = automated = can_attack = false;
     maximum = 0;
     sight = queries.player_visibility ? &queries.player_visibility(owner) : nullptr;
@@ -3320,7 +3343,7 @@ void Movement::searchWithPlanner(const Instance* group, const AI::Planning::Inst
     planner.bindFinder(f);
     auto& grants = *planner.grants_;
     const Simulation::Movement::PathFormation input{group, planner.placement_->units, group->GetOwner(),
-        group->GetBarbarianTribeIndex(grants), grants.game.IsHuman(group->GetOwner()), planner.placement_->plot_unit_limit};
+        -1, grants.game.IsHuman(group->GetOwner()), planner.placement_->plot_unit_limit};
     planningSearch(pool, f, input, group->GetLocation(), output, reset, turns, flags);
 }
 

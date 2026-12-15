@@ -4,7 +4,7 @@ rva	implementation	test	status	limits
 0x2945c40	Simulation::Movement::PathSearch::PathAdd	tests/GameCore/Unit/Movement.cpp CheckPathPreview	implemented	Uses per-search preview
 0x2946400	Simulation::Movement::PathSearch::PathDest	tests/GameCore/Unit/Movement.cpp CheckPathDestination	implemented	-
 0x2946440	Simulation::Movement::PathSearch::PathDestValid	tests/GameCore/Unit/Movement.cpp CheckPathDestination	implemented	Visibility and placement callbacks
-0x2946a80	Simulation::Movement::PathSearch::PathValid	tests/GameCore/Unit/Movement.cpp CheckPathValid, CheckPathTerritory	implemented	Resolved formation scratch, world and shore queries, initialized acyclic ancestor chain
+0x2946a80	Simulation::Movement::PathSearch::PathValid	tests/GameCore/Unit/Movement.cpp CheckPathValid, CheckPathTerritory, tests/GameCore/Formation/Instance.cpp tacticalRaids	implemented	0x2947053..0x29470ad tests active clans and the parent tile owner against the cached formation tribe. Positive bribes reject even excluded types. Requires a valid tribe when active. Computed path denial, mode bypass and expiration. Resolved world and shore queries, initialized acyclic ancestor chain.
 0x2948fc0	Simulation::Movement::PathSearch::PathHeuristic	tests/GameCore/Unit/Movement.cpp CheckPathDestination	implemented	Initialized grid
 0x2949230	Simulation::Movement::PathSearch::PathNodeInitializeCache	tests/GameCore/Unit/Movement.cpp CheckPathCache	implemented	Canonical plot coordinates and stable resolved plot, occupant and feature inputs
 0x2c43140	GameCore::Formation::Instance::IsValidLocation	tests/GameCore/Unit/Movement.cpp CheckFormationPlacement	implemented	Resolved owner unit map and per-unit placement callback

@@ -4,7 +4,7 @@
 #include "GameCore/Player/EventManager.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"
-#include "GameCore/Barbarian/Manager.hpp"
+#include "Simulation/ClanBribes.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -90,6 +90,8 @@ bool World::Hostile(const GameCore::Unit::Operations::Manager& manager, const Pl
     if (owner == -1) return true;
     if (!at_war(manager.context.owner, owner)) return false;
     if (!build.game.grants.game.IsBarbarian(manager.context.owner)) return true;
+    if (const auto* barbarians = build.game.grants.barbarians)
+        return !ClanBribes::blocksUnit(*barbarians, Actor(manager), owner);
     const auto it = bribe_turns.find({manager.unit.tribe, owner});
     return it == bribe_turns.end() || it->second <= 0 || clan_exclusions.contains(manager.unit.type);
 }

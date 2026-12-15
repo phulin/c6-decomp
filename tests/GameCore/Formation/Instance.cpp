@@ -3282,10 +3282,29 @@ void zombieMode() {
     zombie->SetDomain("DOMAIN_LAND");
     zombie->SetCombat(20);
     zombie->SetAiInfoCollection(std::move(tags));
+    auto* row = zombie.get();
     units.push_back(std::move(zombie));
     Test::BehaviorTreeGame active(&definitions.global_ai);
     definitions.global_ai.Initialize();
-    std::make_unique<TacticalScenario>(2)->zombieHorde();
+    {
+        auto scenario = std::make_unique<TacticalScenario>(2);
+        std::vector<NpcUnitDefinition> roster(1);
+        roster[0].name = "UNIT_MODE_ZOMBIE";
+        roster[0].clan_excluded = true;
+        NpcPlayer npc{0, scenario->f.yields, roster};
+        GameCore::Barbarian::ClansManager clans{0, 0, 0};
+        check(!clans.IsClanExcludeUnitType(npc, 0), "missing clan property on the active definition");
+        check(!sqlite3_exec(raw, R"(
+            CREATE TABLE TypeProperties(Type, Name, Value);
+            INSERT INTO TypeProperties VALUES ('UNIT_MODE_ZOMBIE','CLAN_EXCLUDE_UNIT_TYPE','true');
+        )", nullptr, nullptr, nullptr), "Portugal clan exclusion");
+        std::unique_ptr<Database::IDatabaseQuery1> properties(definitions.context.m_pGameplayDatabase->Query(
+            "SELECT Name, Value FROM TypeProperties WHERE Type = ?", -1));
+        row->_ResolveProperties(properties.get(), row->GetUnitType());
+        roster[0].clan_excluded = false;
+        check(clans.IsClanExcludeUnitType(npc, 0), "live zombie property overrides the scenario copy");
+        scenario->zombieHorde();
+    }
     definitions.global_ai.Uninitialize();
 }
 
@@ -4028,6 +4047,47 @@ void TacticalScenario::tacticalRaids() {
     plots.at(f.p->index).impassable = true;
     check(run().empty() && !unit.HasProcessedTurn() && !f.plot.pillaged, "placement rechecked after planning");
     plots.at(f.p->index).impassable = false;
+    {
+        std::vector<NpcUnitDefinition> definitions(f.grants.types.size());
+        NpcPlayer npc{0, f.yields, definitions};
+        GameCore::Barbarian::ClansManager clans{0, 0, 0};
+        GameCore::Barbarian::Manager manager;
+        manager.player = &npc;
+        manager.clans = &clans;
+        auto& tribe = manager.tribes.emplace_back();
+        tribe.bribes.resize(2);
+        f.grants.barbarians = &manager;
+        f.grants.clans_active = true;
+        rules.players[1].player = &f.grants.State(1).movement;
+        rules.players[1].valid = rules.players[1].alive = true;
+        rules.players[1].blocked_entry.resize(definitions.size());
+        rules.relations = {2, {0}, {-1}, {false}};
+        plots.at(f.p->index).owner = f.plot.owner = 1;
+        pillage.at_war = [](int a, int b) { return a == 0 && b == 1; };
+        view->SetBarbarianTribeIndex(0);
+        tribe.SetPlayerBribeTurnsRemaining(npc, 1, 1);
+        check(run().empty() && !unit.HasProcessedTurn() && moving.remaining_q8 == 512 &&
+              !f.plot.pillaged && !score.tiles_pillaged, "live bribe blocks an already planned tactical raid");
+
+        // Portugal's zombie exemption applies to placement, but PathValid
+        // still rejects an edge leaving the bribing player's territory.
+        definitions[unit.GetType()].clan_excluded = true;
+        const ops::MoveExecution movement{a.operations};
+        check(rules.IsValidLocation(moving, origin, 0) == 1 && !movement.GeneratePathTo(destination, 0, false).found &&
+              orders.finder.path.GetBarbarianTribeIndex() == 0, "placement exemption does not waive the path check");
+        definitions[unit.GetType()].clan_excluded = false;
+        f.grants.clans_active = false;
+        check(rules.IsValidLocation(moving, origin, 0) == 1 && movement.GeneratePathTo(destination, 0, false).found,
+              "inactive mode bypasses both movement gates");
+        f.grants.clans_active = true;
+        tribe.ChangePlayerBribeTurnsRemaining(npc, 1, -1);
+        check(rules.IsValidLocation(moving, origin, 0) == 1 && movement.GeneratePathTo(destination, 0, false).found,
+              "expiry restores placement and paths without rebinding");
+        view->SetBarbarianTribeIndex(-1);
+        f.grants.clans_active = false;
+        f.grants.barbarians = nullptr;
+        plots.at(f.p->index).owner = f.plot.owner = -1;
+    }
     list.clear();
     target(2, destination);
     check(run().empty() && !unit.HasProcessedTurn(), "do not leave an improvement for another improvement");
