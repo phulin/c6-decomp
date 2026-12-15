@@ -810,7 +810,7 @@ void district_modifiers() {
           proposals.GetCollection().empty(), "one shared proposal and live district base, garrison and inner strength");
 }
 
-void tactical_assignment(GameCore::AI::GlobalAi* batch = nullptr) {
+void tactical_assignment(GameCore::AI::GlobalAi* batch = nullptr, bool bombard = false) {
     namespace AI = GameCore::AI;
     using Rules = GameCore::Rules::Players::Shared::Instance;
     Fixture f;
@@ -970,6 +970,65 @@ void tactical_assignment(GameCore::AI::GlobalAi* batch = nullptr) {
     units.push_back(&b.unit);
     AI::CombatOrderVector orders;
     const auto plan = [&] { tactical.PlanCombatMoves(units, list, orders, false, true); };
+    // Two targets are in range of both positions. Only the second position
+    // can attack this turn. Moving the allocation must release the first.
+    {
+        constexpr PlotCoord weakPosition{17, 12}, approach{17, 13};
+        Participant weak{f.grants.State(barbarian), barbarian, 0x10001, weakPosition, f.promotions, f};
+        weak.move.combat = weak.unit.health.combat = 5;
+        auto enemy = victim;
+        enemy.Location = weakPosition;
+        enemy.TargetId = UnitLifetime::GetComponentID(weak.unit);
+        list.push_back(enemy);
+        f.grants.occupants.AddUnit(enemy.TargetId, weakPosition, 0, f.grid);
+        auto previous = f.combat_world.actor;
+        f.combat_world.actor = [&](const auto& moving) -> Actor& {
+            return &moving == &weak.move ? weak.actor : previous(moving);
+        };
+        firstPlan.Reinitialize(targets, 0);
+        firstPlan.AddReachablePosition(from, from, 2, FixedPointT<8>{1}, true);
+        firstPlan.AddReachablePosition(approach, from, 1, FixedPointT<8>{1}, true);
+        firstPlan.DoCombatSimulations();
+        const auto* low = firstPlan.TargetInfo(enemy.TargetId, enemy.TargetType);
+        const auto* high = firstPlan.TargetInfo(victim.TargetId, victim.TargetType);
+        check(low && high && low->NumAttackPositions == 2 && high->NumAttackPositions == 2 &&
+              low->ExpectedDamage[0] > high->ExpectedDamage[0] && low->ExpectedDamage[0] == low->ExpectedDamage[1],
+              "two live targets with different defense and two attack positions");
+        units.resize(1);
+        plan();
+        check(orders.size() == 1 && orders[0].MovePosition == approach && orders[0].AttackPosition == weakPosition,
+              "reassignment retains the higher damage target on the new plot");
+        Participant blocker{f.grants.State(1), 1, 0x10000, approach, f.promotions, f};
+        const auto key = UnitLifetime::GetComponentID(blocker.unit);
+        f.grants.occupants.AddUnit(key, approach, 0, f.grid);
+        f.processor.players[1].valid = true;
+        plan();
+        check(orders[0].MovePosition == from && !orders[0].AttackPosition.IsValid(),
+              "a same-class occupant limits the unit to the later attack");
+        f.processor.players[1].valid = false;
+        plan();
+        check(orders[0].MovePosition == approach && orders[0].AttackPosition == weakPosition,
+              "an invalid player's remaining map entry cannot block an attack");
+        f.grants.occupants.RemoveUnit(key, approach, 0);
+        units.push_back(&b.unit);
+        f.combat_world.actor = std::move(previous);
+        f.grants.occupants.RemoveUnit(enemy.TargetId, weakPosition, 0);
+        list.clear();
+        list.push_back(victim);
+    }
+    list.begin()->TargetType = AI::AiTargetType{1};
+    f.d.unit.health.damage = 9;
+    firstPlan.Reinitialize(targets, 0);
+    firstPlan.AddReachablePosition(to, from, 1, FixedPointT<8>{1}, true);
+    firstPlan.DoCombatSimulations();
+    const auto* trader = firstPlan.TargetInfo(victim.TargetId, AI::AiTargetType{1});
+    check(trader && trader->NumAttackPositions == 1 && trader->ExpectedDamage[0] == 136 &&
+          trader->IsKillAttack[0] && firstPlan.HasPotentialKill(), "trader contact records a potential kill");
+    plan();
+    check(orders[0].MovePosition == to && orders[0].TargetMustBePlundered && orders[0].TargetMustBeCaptured &&
+          !orders[0].TargetIsReligious, "the target itself does not block contact");
+    f.d.unit.health.damage = 0;
+    list.begin()->TargetType = victim.TargetType;
     const auto damage = preview(a, from);
     check(preview(b, from) == damage, "equal damage on a contested tile");
     plan();
@@ -994,6 +1053,10 @@ void tactical_assignment(GameCore::AI::GlobalAi* batch = nullptr) {
     check(orders[0].MoveIndex == -1 && orders[1].MoveIndex == -1,
           "exhausted friendly occupant prevents a swap");
     b.move.remaining_q8 = 512;
+    if (bombard) {
+        b.move.bombard_combat = 30;
+        preview(b, from);
+    }
     plan();
     check(orders[0].SourceUnit.GetID() == archer && orders[0].CurrentPosition == from &&
           orders[0].MovePosition == flank && orders[1].SourceUnit.GetID() == second &&
@@ -1045,14 +1108,21 @@ void tactical_assignment(GameCore::AI::GlobalAi* batch = nullptr) {
     GameCore::XP2::Unit::Commands::Manager commands;
     commands.worlds.formation = &formations;
     game.commands = &commands;
+    std::vector<Hash> shots;
+    auto onCombat = game.GetSignals().combat_occurred.Subscribe([&](const GameCore::Combat::Results& result) {
+        shots.push_back(result.GetUnit(Slot::attacker)->orders.context.unit_id);
+    });
     tactical.ExecuteAttack(orders);
+    const auto first = bombard ? second : archer, last = bombard ? archer : second;
+    check(shots == std::vector<Hash>{first, last}, "bombard pass precedes ordinary ranged attacks");
     check(placements == std::vector<Hash>{archer, second} && a.unit.GetLocation() == flank &&
           b.unit.GetLocation() == from && a.unit.GetLocationLayer(f.grants.occupants) == 0 &&
           b.unit.GetLocationLayer(f.grants.occupants) == 0, "one swap exchanges both live occupants");
     check(!a.move.CanMove() && !b.move.CanMove() && !a.move.attacks_remaining && !b.move.attacks_remaining &&
           a.unit.HasProcessedTurn() && b.unit.HasProcessedTurn() && !c.unit.HasProcessedTurn() &&
-          tactical.usedUnits() == GameCore::IdList{archer, second, archer, second} &&
-          f.d.unit.health.damage > 29 && f.gameplay.calls == 603, "both archers fire before the final pass");
+          tactical.usedUnits() == GameCore::IdList{first, last, archer, second} &&
+          f.d.unit.health.damage > 29 && f.gameplay.calls == 603 && f.gameplay.seed == 0x327884b0,
+          "the final pass revisits both spent attackers in movement order");
     game.commands = nullptr;
     owner.m_pkTacticalAI = nullptr;
     owner.external_targets = nullptr;
@@ -2115,6 +2185,38 @@ void operation_district(bool stockTree) {
     check(preview && preview->NumAttackPositions == 1 && preview->ExpectedDamage[0] == 9 &&
           !planner.TargetInfo(candidate.TargetId, AI::AiTargetType{1}) && f.gameplay.calls == 601,
           "planner selects the larger wall preview without gameplay draws");
+    if (!stockTree) {
+        const PlotCoord other{location.x + 1, location.y};
+        planner.AddReachablePosition(other, origin, 2, FixedPointT<8>{1}, true);
+        city.turn.combat.ChangeHitPointsModifier(100);
+        sites.city_defenses = [](const auto&) { return CityDefenses{.max_ranged_strength_trained = 30}; };
+        auto previous = f.combat_world.effect;
+        std::vector<PlotCoord> replies;
+        f.combat_world.effect = [&](Stage stage, const GameCore::Combat::Results& result) {
+            if (stage != Stage::forget || !result.GetDistrict(Slot::attacker)) return;
+            check(result.GetUnit(Slot::attacker) == &f.a.actor && result.GetUnit(Slot::defender) == &f.a.actor &&
+                  result.GetDistrict(Slot::defender) == &f.district && result.GetVersusType() == 0xc2f3d823 &&
+                  result.defense.strength.base_q8 == f.site.base_defense_q8,
+                  "reply keeps both member arrays and uses district defense");
+            replies.push_back(result.GetLocation());
+        };
+        for (int bombard : {30, 0}) {
+            f.a.move.bombard_combat = bombard;
+            replies.clear();
+            planner.DoCombatSimulations();
+            check(preview->NumAttackPositions == 2 && replies == std::vector<PlotCoord>{origin, other} &&
+                  preview->ExpectedReturnDamage[0] == preview->ExpectedReturnDamage[1] &&
+                  !preview->ExpectedTargetReturnDamage[0] && !preview->ExpectedTargetReturnDamage[1] &&
+                  !f.hp && !f.wall && f.gameplay.calls == 601 && f.gameplay.seed == 0xb3d48262,
+                  "one district reply per attack position without resolution or RNG");
+        }
+        f.combat_world.effect = std::move(previous);
+        city.turn.combat.ChangeHitPointsModifier(-100);
+        sites.city_defenses = {};
+        planner.DoCombatSimulations();
+        check(!preview->ExpectedReturnDamage[0] && !preview->ExpectedReturnDamage[1],
+              "unarmed district leaves both return slots clear");
+    }
     f.a.unit.SetAiPlanner(&planner);
     GameCore::Unit::Manager lifetime{f.cities};
     FormationCommands::State formations{lifetime, {}, [&](GameCore::Unit::Instance& u) -> auto& {
@@ -3554,6 +3656,7 @@ int main() {
             tactical_priorities();
             tactical_assignment(&definitions.global_ai);
             tactical_assignment();
+            tactical_assignment(nullptr, true);
             attack_targets();
             operation_units(AttackMode::nearby);
             operation_units(AttackMode::nearTarget);

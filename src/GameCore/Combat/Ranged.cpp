@@ -696,7 +696,9 @@ void Manager::strengths(Results& r, Simulation::Combat::MeleeContext context) co
     attacker.ignore_shores = a.ignore_shores;
     attack.base_q8 = Simulation::RangedOperations::q8(melee ? attacker.GetCombat(attacker.embarked && context.coastal_land)
                               : ranged ? a.ranged_combat : a.bombard_combat);
-    if (r.defender) {
+    // District previews can retain a unit in the same defender slot.
+    // Match the district generators selected by GetVersusType (0x28e32b0).
+    if (!r.district) {
         const auto defender = Simulation::RangedOperations::snapshot(*r.defender);
         const auto& d = r.defender->orders.unit;
         defense.base_q8 = Simulation::RangedOperations::q8(d.combat);
@@ -983,9 +985,10 @@ bool Manager::GenerateRangedCombatResults(Results* r, GameCore::Random* random, 
 
 // Linux XP2 RVA 0x28cf290
 bool Manager::GenerateBombardCombatResults(Results* r, GameCore::Random* random) const {
-    if (!r || !r->attacker) return false;
-    if (r->defender) GenerateBombardUnitVsUnitCombatResults(*r, random);
-    else if (r->district) GenerateBombardUnitVsDistrictCombatResults(*r, random);
+    if (!r) return false;
+    const auto versus = r->GetVersusType();
+    if (versus == 0xc2f3d823) GenerateBombardUnitVsDistrictCombatResults(*r, random);
+    else if (versus == 0x58e7998b) GenerateBombardUnitVsUnitCombatResults(*r, random);
     else return false;
     return true;
 }
