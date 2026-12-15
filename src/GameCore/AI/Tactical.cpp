@@ -1775,6 +1775,9 @@ void Tactical::PlotWanderNearCampMoves() {
 
 // Linux XP2 RVA 0x21991a0
 void Tactical::PlotWanderNearCityMoves() {
+    // 0x2199393 skips the assigned city and DesiresGarrison for non-majors.
+    // Leave major orders external even when called outside DoTurn.
+    if (!tacticalOwner(*m_pPlayer)) return;
     const auto* cities = m_pPlayer->GetCities();
     if (!cities || cities->GetList().empty()) return;
     const auto& center = cities->Begin()->second.GetLocation();

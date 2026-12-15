@@ -3510,7 +3510,11 @@ void recommendationOrder(Fixture& f) {
         info.Owned = info.CanBuildImprovement = true;
         info.ImprovementPresentValue[0] = improvements[i];
     }
-    // Isolate ranking from the unit and wonder value producers.
+    // Rebinding plot rows preserves the previous job's bids. Isolate ranking
+    // from the unit, building and project value producers.
+    std::fill_n(origin.UnitPresentValue, 5, FixedPointT<8>{});
+    std::fill_n(origin.BuildingAdjacencyBonuses, 2, FixedPointT<8>{});
+    origin.ProjectPresentValue[0] = 0;
     origin.UnitPresentValue[0] = 4;
     origin.UnitPresentValue[1] = 3;
     origin.UnitPresentValue[4] = 90;
@@ -4798,6 +4802,87 @@ void buildRequests(bool naval) {
     check(failed->GetProgress() == Progress::cancelled && f.gameplay.calls == 0, "owner cancels without RNG");
 }
 
+void cityBuildPlacement() {
+    using namespace GameCore::Definitions;
+    UnitDefinitions defs;
+    defs.append(GetCivilizationLevelDefinitions(), [](auto& row) {
+        row.m_CivilizationLevelTypeHash = init::free_cities;
+    });
+    defs.append(GetBuildingDefinitions());
+    defs.append(GetImprovementDefinitions());
+    defs.append(GetResourceDefinitions());
+    defs.append(GetUnitDefinitions());
+    defs.append(GetProjectDefinitions());
+    Fixture f;
+    f.config.slots[0].level = init::free_cities;
+    f.turns.players[0].major = false;
+    f.turns.players[0].valid = true;
+    auto& owner = f.game.players[0];
+    owner.id = 0;
+    f.record.identity.location.SetInvalid();
+    f.manager.configure = {};
+    auto& build = f.ai();
+    auto& fields = build.GetAutoArchive().variables;
+    const auto& improvements = *static_cast<const GameCore::AI::CityBuild::Values*>(fields[31].value);
+    const auto& resources = *static_cast<const GameCore::AI::CityBuild::IntList*>(fields[20].value);
+    const auto zero = [](const auto& values, unsigned count) {
+        return values.size() == count && std::ranges::all_of(values, [](const auto& value) { return !value.raw; });
+    };
+    check(build.evaluation.plots == &build.evaluators && build.evaluators.size() == 37 &&
+          build.plots.empty() && !build.evaluators.front().GetEvaluation().Location.IsValid() &&
+          zero(build.districtValues(), 37) && zero(build.buildingValues(), 37) &&
+          zero(improvements, 37) && zero(build.unitValues(), 1) &&
+          zero(build.cachedUnits(), 1) && zero(build.projectValues(), 1) &&
+          resources.size() == 1 && !resources[0] &&
+          build.reservations().size() == 37 && build.reservations()[0].Controller == none &&
+          build.m_yields[0].size() == 3 && build.m_yields[1].size() == 3,
+          "free city allocates score rows, job, resources and lists before it has coordinates");
+    auto& signals = f.game.GetSignals();
+    const auto connected = [&] {
+        return owner.player_signals && owner.GetSignals().received_new_contract.GetSubscriptionCount() == 1 &&
+               owner.GetSignals().start_district_construction.GetSubscriptionCount() == 1 &&
+               signals.wonder_started.GetSubscriptionCount() == 1 &&
+               !signals.route_started.Empty() && !signals.route_ended.Empty();
+    };
+    check(connected(), "fresh player and game listeners");
+    build.setThreatState(GameCore::AI::Control::ControlPriority{3}, true);
+    fields[4].dirty = fields[5].dirty = false;
+    build.setDoneOffTurn(true);
+    build.m_yields[1][0] = 9;
+    build.unitValues()[0].raw = 128;
+    build.Initialize(&f.record, true);
+    check(connected() && !build.doneOffTurn() && !build.IsUnderThreat() && !build.underAttack() &&
+          fields[4].dirty && !fields[5].dirty &&
+          build.m_yields[1][0] == 9 && !build.unitValues()[0].raw && !build.reservations()[0].Tag,
+          "preload resets scores and desired defense, preserving lists and the distinct defenders-needed field");
+    f.record.identity.location = center;
+    build.InitializePlotAnalyzers();
+    build.evaluators.front().GetReservation().Tag = 35;
+    build.unitValues()[0].raw = 257;
+    build.InitializePlotAnalyzers();
+    build.BindCity(f.record);
+    const auto& origin = build.evaluators.front().GetEvaluation();
+    check(connected() && origin.Location == center && origin.UnitPresentValue == build.unitValues().data() &&
+          origin.UnitPresentValue[0].raw == 257 && origin.Reservation == build.reservations().data() &&
+          origin.Reservation->Tag == 35, "placement rebinds live archive rows without visibility or resetting bids");
+    const WorkerCityID stale{0, first ^ 0x10000u};
+    signals.route_started.Emit(stale, f.record.key);
+    check(!build.GetTrade().currentRoutes(), "wrong generation cannot start a route");
+    signals.route_started.Emit(f.record.key, stale);
+    check(build.GetTrade().currentRoutes() == 1, "repeated attachment retains one start callback");
+    signals.route_ended.Emit(f.record.key, stale, false);
+    check(!build.GetTrade().currentRoutes(), "one end callback balances the start");
+    f.manager.Uninitialize();
+    check(!owner.GetSignals().received_new_contract.GetSubscriptionCount() &&
+          !owner.GetSignals().start_district_construction.GetSubscriptionCount() &&
+          !signals.wonder_started.GetSubscriptionCount() && signals.route_started.Empty() &&
+          signals.route_ended.Empty(), "retained pool disconnects before the player releases its signals");
+    owner.player_signals.reset();
+    f.manager.Initialize(f.control);
+    check(!f.record.HasCityBuildAI() && !f.gameplay.calls && !f.map_random.calls,
+          "reinitialization releases detached handles without RNG");
+}
+
 void reconsiderConstruction() {
     namespace bt = GameCore::AI::BehaviorTree;
     namespace control = GameCore::AI::Control;
@@ -5015,7 +5100,13 @@ void structureRequests(bool district, bool conflict = false) {
     f.zones[1].hit_points = 100;
     f.manager.buildings[1].outer_defense = 2;
     check(request->Validate(city), "defensive structure");
-    city.evaluators.emplace_back();
+    auto published = std::move(city.plots);
+    UnitDefinitions::append(GameCore::Definitions::GetCivilizationLevelDefinitions(), [](auto& row) {
+        row.m_CivilizationLevelTypeHash = Religion::minor_level;
+    });
+    city.InitializePlotAnalyzers();
+    check(city.hasPlotAnalyzers() && city.evaluators.front().GetEvaluation().Location == center,
+          "bind the city center to the definition repository");
     check(!request->Validate(city), "live defense uses the loaded definition");
     if (district) {
         auto* row = const_cast<GameCore::Definition::District*>(GameCore::Definitions::GetDistrictDefinitions().At(1));
@@ -5029,6 +5120,8 @@ void structureRequests(bool district, bool conflict = false) {
     }
     check(request->Validate(city), "loaded defensive structure can be ordered");
     city.evaluators.clear();
+    city.plots = std::move(published);
+    scores(city.buildingValues(), {0, 3000, 0});
     f.manager.war_footing = false;
     if (!district) {
         f.manager.buildings[1].must_purchase = true;
@@ -7541,7 +7634,7 @@ struct StrategicLifetimeTest {
         bt::BehaviorTree::InitializeUpdateFunctions();
         bt::Manager trees;
         auto& player = f.game.players[0];
-        player.player_signals = std::make_unique<Player::Signals>();
+        if (!player.player_signals) player.player_signals = std::make_unique<Player::Signals>();
         player.ai_control = &f.control;
         f.control.initialized = true;
         player.behavior_trees = &trees;
@@ -8438,6 +8531,7 @@ int main() {
     contracts();
     contractDispatch();
     contractLifetime();
+    cityBuildPlacement();
     reconsiderConstruction();
     structureRequests(false);
     structureRequests(true, true);

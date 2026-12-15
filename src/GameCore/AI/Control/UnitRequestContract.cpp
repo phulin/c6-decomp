@@ -353,7 +353,7 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
     if (m_requiredCity.m_value != UINT32_MAX && m_requiredCity.m_value != city.GetID()) return false;
     const auto& queue = city.queue;
     // As in GetBestBuilding, evaluated cities use the active definition repository.
-    const bool live = !controller.evaluators.empty();
+    const bool live = controller.hasPlotAnalyzers();
     if (GetBuilding() != BuildingTypes{-1} || GetDistrict() != DistrictTypes{-1}) {
         const bool building = GetBuilding() != BuildingTypes{-1};
         const int type = building ? int(GetBuilding()) : int(GetDistrict());

@@ -102,6 +102,14 @@ majors at `0x29f6d1c` and `0x29f7480`. Even the civic event's player ID
 only filters this loop at `0x29f74ca`. Recheck these decisions for custom
 leader assignments, changed rules or additional callers.
 
+`major-garrison` covers only `CityBuild::DesiresGarrison` at `0x1fe0830`.
+GNU objdump shows `PlotWanderNearCityMoves` saving `IsMajor()` at
+`0x2199257` and branching at `0x2199393` straight to `0x219941f` for
+non-majors. That skips the assigned-city lookup and the sole direct call
+at `0x21993e4`. The other six graph tables above show no indirect use.
+`IsMajor` at `0x2b315c0` compares the player level with `0x253718b0`
+(full civilization). Keep the shared wander move and all other callees.
+
 `lua-presentation` covers registered-only notification summary, expiry sum,
 group, coordinate validity, visibility and icon queries, the grievance and
 adjacency text builders, and visual replay at `0x2d312b0`. Check the

@@ -232,7 +232,11 @@ def exclusion(a, policy, paths, script, draws, review):
         return None
     if not policy or any(r["confidence"] == "stock-path" for r in paths):
         return None
-    if a in MOVE_AGENDA:
+    # 0x219938e bypasses the assigned-city branch for every non-major.
+    if a == "0x1fe0830":
+        routes = [("0x21991a0", a)]
+        reason = "major-garrison"
+    elif a in MOVE_AGENDA:
         routes = [("0x29f7180", "0x2b318a0", "0x2b30de0")]
         reason = "major-agenda"
     elif a in MOVE_EDGES or a in MOVE_HELPERS:

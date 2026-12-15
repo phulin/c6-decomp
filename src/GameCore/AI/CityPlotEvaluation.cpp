@@ -30,6 +30,24 @@
 
 namespace GameCore::AI {
 
+// 0x1fd769d..0x1fd7848 precedes the location test. The job owns no
+// scores, and each placed evaluator borrows one row of this city archive.
+void CityBuild::resetEvaluationStorage() {
+    const auto count = Simulation::FoundCity::CityHexspace::GetNumPlots();
+    plots.clear();
+    evaluators.clear();
+    evaluators.reserve(count);
+    for (unsigned i = 0; i < count; ++i) evaluators.emplace_back();
+    m_districtEvaluations.edit().assign(count * m_numDistricts.m_value, FixedPoint{});
+    m_buildingEvaluations.edit().assign(count * m_numBuildings.m_value, FixedPoint{});
+    m_improvementEvaluations.edit().assign(count * m_numImprovements.m_value, FixedPoint{});
+    m_unitEvaluations.edit().assign(Definitions::GetUnitDefinitions().GetCount(), FixedPoint{});
+    m_cachedUnitEvaluations.edit().assign(Definitions::GetUnitDefinitions().GetCount(), FixedPoint{});
+    m_projectEvaluations.edit().assign(Definitions::GetProjectDefinitions().GetCount(), FixedPoint{});
+    m_reservations.edit().assign(count, CityPlotReservationInfo{});
+    m_unimprovedResources.edit().assign(Definitions::GetResourceDefinitions().GetCount(), 0);
+}
+
 // Linux XP2 RVA 0x1fd7bc0
 void CityBuild::InitializePlotAnalyzers() {
     using Hex = Simulation::FoundCity::CityHexspace;
@@ -41,30 +59,33 @@ void CityBuild::InitializePlotAnalyzers() {
     if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions() ||
         !Definitions::GetCivilizationLevelDefinitions().Find(level)) return;
 
-    // Native allocation at 0x1fd769d uses zeros. Until every valuation is
-    // available the host must distinguish unevaluated rows from real zero bids.
-    const auto invalid = FixedPointT<8>::FromRaw(Simulation::AICities::invalid_value);
     const auto count = Hex::GetNumPlots();
-    evaluators.clear();
-    evaluators.reserve(count);
-    for (unsigned i = 0; i < count; ++i) evaluators.emplace_back();
-    m_numDistricts.edit() = Definitions::GetDistrictDefinitions().GetCount();
-    m_numBuildings.edit() = Definitions::GetBuildingDefinitions().GetCount();
-    m_numImprovements.edit() = Definitions::GetImprovementDefinitions().GetCount();
+    // Standalone analysis may be requested after definitions have changed.
+    // A normal placement or archive rebind must retain existing reservations.
+    if (evaluators.size() != count || m_numDistricts.m_value != Definitions::GetDistrictDefinitions().GetCount() ||
+        m_numBuildings.m_value != Definitions::GetBuildingDefinitions().GetCount() ||
+        m_numImprovements.m_value != Definitions::GetImprovementDefinitions().GetCount() ||
+        m_districtEvaluations.m_value.size() != count * m_numDistricts.m_value ||
+        m_buildingEvaluations.m_value.size() != count * m_numBuildings.m_value ||
+        m_improvementEvaluations.m_value.size() != count * m_numImprovements.m_value ||
+        m_unitEvaluations.m_value.size() != Definitions::GetUnitDefinitions().GetCount() ||
+        m_projectEvaluations.m_value.size() != Definitions::GetProjectDefinitions().GetCount() ||
+        m_unimprovedResources.m_value.size() != Definitions::GetResourceDefinitions().GetCount()) {
+        m_numDistricts.edit() = Definitions::GetDistrictDefinitions().GetCount();
+        m_numBuildings.edit() = Definitions::GetBuildingDefinitions().GetCount();
+        m_numImprovements.edit() = Definitions::GetImprovementDefinitions().GetCount();
+        resetEvaluationStorage();
+    } else if (!plots.empty()) {
+        // Discard borrowed rows, including unused entries on clipped rings.
+        evaluators.clear();
+        for (unsigned i = 0; i < count; ++i) evaluators.emplace_back();
+    }
     auto& districtValues = m_districtEvaluations.edit();
     auto& buildingValues = m_buildingEvaluations.edit();
     auto& improvementValues = m_improvementEvaluations.edit();
     auto& unitValues = m_unitEvaluations.edit();
     auto& projectValues = m_projectEvaluations.edit();
     auto& reservations = m_reservations.edit();
-    districtValues.assign(count * m_numDistricts.m_value, invalid);
-    buildingValues.assign(count * m_numBuildings.m_value, invalid);
-    improvementValues.assign(count * m_numImprovements.m_value, invalid);
-    unitValues.assign(Definitions::GetUnitDefinitions().GetCount(), invalid);
-    m_cachedUnitEvaluations.edit().assign(unitValues.size(), FixedPoint{});
-    projectValues.assign(Definitions::GetProjectDefinitions().GetCount(), invalid);
-    reservations.assign(count, CityPlotReservationInfo{});
-    m_unimprovedResources.edit().assign(Definitions::GetResourceDefinitions().GetCount(), 0);
     int data = 0;
     for (unsigned index = 0; index < count; ++index) {
         if (!Hex::GetPlotFromCityIndex(*world.grants.game.map, record, index)) continue;
@@ -80,7 +101,7 @@ void CityBuild::InitializePlotAnalyzers() {
         evaluator.FindNeighbors(evaluators);
         if (evaluator.GetEvaluation().Location.IsValid()) evaluator.Publish();
     }
-    evaluation.Initialize(evaluators);
+    if (evaluation.plots != &evaluators) evaluation.Initialize(evaluators);
 }
 
 void CityPlotEvaluation::Publish() const {

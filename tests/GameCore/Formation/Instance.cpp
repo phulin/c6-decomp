@@ -3889,15 +3889,23 @@ void TacticalScenario::tacticalWander() {
     a.operations.unit.remaining_q8 = group.remaining_q8 = 512;
     const GameCore::IdList ids{UINT32_MAX, id ^ 0x10000u};
     tactical.bindTurn(player, ids);
+    slot.level = Initialization::major;
+    agent->SetAIType(4);
+    agent->SetBarbarianTribeIndex(42);
+    AI::TacticalTurnTest::wander(tactical);
+    check(!unit.HasProcessedTurn() && a.operations.unit.CanMove() && unit.operations.queue.empty() &&
+          f.gameplay.calls == 4, "major assigned-city orders remain external");
+    slot.level = Religion::minor_level;
+    agent->SetBarbarianTribeIndex(-1);
     agent->SetAIType(1);
     AI::TacticalTurnTest::wander(tactical);
     check(!unit.HasProcessedTurn() && a.operations.unit.CanMove(), "city wander skips missing and low-role units");
-    agent->SetAIType(2);
+    agent->SetAIType(4);
     AI::TacticalTurnTest::wander(tactical);
     check(unit.HasProcessedTurn() && !a.operations.unit.CanMove() && unit.GetLocation() == second &&
           unit.operations.queue.empty() && tactical.remainingUnits() == ids && tactical.usedUnits().empty() &&
           f.gameplay.calls == 4 && f.gameplay.seed == 864299351u,
-          "rejected city-center fallback finishes the live slot without drawing or retrying");
+          "minor role four ignores the missing assignment and finishes the live slot on rejection without a draw");
     units.clear();
     tactical.Uninitialize();
 }

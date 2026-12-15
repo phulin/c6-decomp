@@ -291,6 +291,9 @@ struct CityBuild {
 
 private:
     friend struct CityManager;
+    void resetEvaluationStorage();
+    void bindCityListeners();
+    void disconnectCityListeners();
     // Borrow the pool owner even before an archive has supplied a city.
     CityManager* pool{};
     void attach(CityManager& owner, IDType id) {
@@ -306,6 +309,10 @@ public:
     Simulation::AICities::Int food = 0;
 
     void BindCity(GameCore::City::Instance&, bool restoring = true);
+    // Allocation precedes placement. Only a mapped center borrows score rows.
+    [[nodiscard]] bool hasPlotAnalyzers() const {
+        return !evaluators.empty() && evaluators[0].GetEvaluation().Location.IsValid();
+    }
     // The archive field reader at 0x1ff1370 loads the value without marking an edit.
     void loadTradeArchive(Serialization::IStream& stream) { stream >> m_cityTrade.m_value; }
     void setThreatState(Control::ControlPriority level, bool attack) {
