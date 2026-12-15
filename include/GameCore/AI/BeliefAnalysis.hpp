@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/GlobalAiStream.hpp"
+
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
@@ -7,6 +9,8 @@
 namespace GameCore::AI {
 
 class BeliefAnalysis {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const BeliefAnalysis&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, BeliefAnalysis&);
 public:
     void Initialize(GameCore::BeliefTypes belief, const GameCore::Player::Instance * player);
     // XP2 declaration 0x2171f70

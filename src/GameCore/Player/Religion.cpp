@@ -2318,35 +2318,9 @@ void Religious::InitializeSignals() {
     m_doTurnSignal = turns_->update();
 }
 
-// XP2 pending 0x2173190
+// Linux XP2 RVA 0x2173190
 void Religious::InitializePostLoad() {
-    /* XP2 assembly
-    0x2173190: push   r14
-    0x2173192: push   rbx
-    0x2173193: push   rax
-    0x2173194: add    rdi,0x188
-    0x217319b: call   1f93fe0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x21731a0: mov    r14,rax
-    0x21731a3: mov    rdi,r14
-    0x21731a6: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21731ab: mov    rbx,rax
-    0x21731ae: mov    rdi,r14
-    0x21731b1: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21731b6: mov    r14,rax
-    0x21731b9: cmp    rbx,r14
-    0x21731bc: je     21731d1
-    0x21731be: xchg   ax,ax
-    0x21731c0: mov    rdi,rbx
-    0x21731c3: call   1e08150 <GameCore::AI::Control::Handle::InitializePostLoad()@plt>
-    0x21731c8: add    rbx,0x10
-    0x21731cc: cmp    r14,rbx
-    0x21731cf: jne    21731c0
-    0x21731d1: add    rsp,0x8
-    0x21731d5: pop    rbx
-    0x21731d6: pop    r14
-    0x21731d8: ret
-    */
-    ::xp2::unimplemented(0x2173190);
+    for (auto& handle : m_managedContracts.edit()) handle.InitializePostLoad();
 }
 
 // Linux XP2 RVA 0x21731e0
@@ -2438,10 +2412,13 @@ void Religious::Uninitialize() {
     0x217339e: ret
     */
     m_beliefAnalyzers.edit().clear();
+    m_managedContracts.edit().clear();
+    m_religiousUnitContract.edit().Release();
     m_yieldPriorityBoost.edit().clear();
     m_turnActivatedSignal.Unsubscribe();
     m_doTurnSignal.Unsubscribe();
     turns_.reset();
+    m_conversionInfo.edit().clear();
     m_player = nullptr;
     m_isInitialized.edit() = false;
 }
@@ -2819,7 +2796,8 @@ bool Religious::TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::B
 
 // Linux XP2 RVA 0x21738a0
 GameCore::PlayerTypes Religious::GetOwner() const {
-    return PlayerTypes{m_player->GetID()};
+    // A disabled v6 roster entry ends before the owner ID.
+    return m_player ? PlayerTypes{m_player->GetID()} : PlayerTypes{-1};
 }
 
 // XP2 pending 0x21738b0

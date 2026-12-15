@@ -13,6 +13,9 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/Tactical.hpp"
@@ -346,12 +349,18 @@ void Instance::InitializePostLoad() {
     const auto& post_load = grants.game.player_lifecycle.post_load;
     {
         using enum Simulation::Initialization::PlayerPostLoad;
+        auto* active = Context::Globals::GetGame();
+        auto* context = Context::Globals::GetContext();
         for (auto step : {targets, behavior_trees, culture, diplomatic, economic, grand_strategic,
                           religious, research, control}) {
             if (step == grand_strategic && grand_strategic_ai && grand_strategic_ai->boundTo(*this) &&
                 !grants.game.IsHuman(GetID()) && (grants.game.IsMinor(GetID()) ||
                 grants.game.IsBarbarian(GetID()) || grants.game.IsFreeCities(GetID())))
                 grand_strategic_ai->InitializePostLoad();
+            else if (step == religious && active && active->HasGlobalAi() && context &&
+                     &context->stream.game == &grants.game && !active->GetGlobalAi().GetReligiousManager().empty() &&
+                     GetReligiousAI().GetOwner() == PlayerTypes{GetID()})
+                GetReligiousAI().InitializePostLoad();
             else if (step == control && ai_control && ai_control->owner == this && ai_control->IsInitialized())
                 ai_control->InitializePostLoad();
             else if (post_load)

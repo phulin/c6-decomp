@@ -7,6 +7,8 @@
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "Serialization/GameStream.hpp"
+#include "Serialization/GlobalAiStream.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "Serialization/GamePeopleReligionStream.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -184,6 +186,16 @@ void RuleStream::Read(std::istream& in, Components::Game* game) {
     } while (key);
 }
 
+namespace {
+GameCore::AI::GlobalAi* activeGlobalAi(const GameStream& stream) {
+    auto* context = GameCore::Context::Globals::GetContext();
+    auto* active = GameCore::Context::Globals::GetGame();
+    if (!context || &context->stream.game != &stream.game || !active || !active->HasGlobalAi())
+        return nullptr;
+    return &active->GetGlobalAi();
+}
+} // namespace
+
 // Linux XP2 RVA 0x2d7a7c0
 std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     using enum GameRecord;
@@ -292,7 +304,10 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     else save(map);
     save(religion);
     game.WritePlayerManager(out, stream.write_player);
-    save(global_ai);
+    if (const auto* ai = activeGlobalAi(stream)) {
+        Serialization::OStream bytes{out, {}, {}};
+        bytes << *ai;
+    } else save(global_ai);
     save(barbarians);
     save(free_cities);
     out << game.gameplay;
@@ -417,7 +432,8 @@ void post_load(GameStream& stream) {
         }
         stream.elimination->PlayerDefeated(id, id, -1);
     }
-    stream.run(RestoreStep::global_ai);
+    if (auto* ai = activeGlobalAi(stream)) ai->InitializePostLoad();
+    else stream.run(RestoreStep::global_ai);
     game.processor.InitializePostLoad(game.config, stream.turns);
 }
 } // namespace
@@ -537,7 +553,10 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     if (auto* live = game.EditMap()) live->EditPlayerVisibility().RecalculateOutgoingVisibility();
     else if (game.visibility) game.visibility->RecalculateOutgoingVisibility();
     else stream.run(RestoreStep::outgoing_visibility);
-    load(global_ai);
+    if (auto* ai = activeGlobalAi(stream)) {
+        Serialization::IStream bytes{in, {}, {}};
+        bytes >> *ai;
+    } else load(global_ai);
     load(barbarians);
     if (version >= 15) load(free_cities);
     else restore_free_cities(stream);

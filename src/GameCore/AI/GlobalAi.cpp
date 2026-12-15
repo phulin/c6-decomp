@@ -2,6 +2,10 @@
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "Serialization/GlobalAiStream.hpp"
+#include "Serialization/Array.hpp"
+#include "Serialization/TradeGraphStream.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
@@ -167,273 +171,50 @@ GameCore::AI::EspionageManager & GlobalAi::GetEspionageManager() {
     return m_espionageManager;
 }
 
-// XP2 pending 0x20f41d0
-void GlobalAi::Write(Serialization::OStream & stream) const {
-    /* XP2 assembly
-    0x20f41d0: push   r15
-    0x20f41d2: push   r14
-    0x20f41d4: push   rbx
-    0x20f41d5: sub    rsp,0x10
-    0x20f41d9: mov    r14,rsi
-    0x20f41dc: mov    rbx,rdi
-    0x20f41df: mov    DWORD PTR [rsp+0xc],0x4
-    0x20f41e7: lea    rsi,[rsp+0xc]
-    0x20f41ec: mov    rdi,r14
-    0x20f41ef: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x20f41f4: lea    rsi,[rbx+0xe8]
-    0x20f41fb: mov    rdi,r14
-    0x20f41fe: call   1f7f220 <Serialization::OStream& operator<< <unsigned int, GameCore::AI::GlobalAi>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::GlobalAi> const&)@plt>
-    0x20f4203: lea    rsi,[rbx+0x158]
-    0x20f420a: mov    rdi,r14
-    0x20f420d: call   1ea1560 <Serialization::OStream& operator<< <GameCore::AI::MayhemTracker, GameCore::AI::GlobalAi>(Serialization::OStream&, FAutoVariable<GameCore::AI::MayhemTracker, GameCore::AI::GlobalAi> const&)@plt>
-    0x20f4212: lea    rsi,[rbx+0x170]
-    0x20f4219: mov    rdi,r14
-    0x20f421c: call   1f23750 <Serialization::OStream& operator<< <GameCore::AI::Control::Factory, GameCore::AI::GlobalAi>(Serialization::OStream&, FAutoVariable<GameCore::AI::Control::Factory, GameCore::AI::GlobalAi> const&)@plt>
-    0x20f4221: lea    rsi,[rbx+0x3e8]
-    0x20f4228: mov    rdi,r14
-    0x20f422b: call   1e4c1c0 <Serialization::operator<<(Serialization::OStream&, GameCore::AI::EspionageManager const&)@plt>
-    0x20f4230: lea    rsi,[rbx+0x408]
-    0x20f4237: mov    rdi,r14
-    0x20f423a: call   1e61130 <Serialization::operator<<(Serialization::OStream&, GameCore::AI::ReligiousManager const&)@plt>
-    0x20f423f: lea    rsi,[rbx+0x118]
-    0x20f4246: mov    rdi,r14
-    0x20f4249: call   1e92300 <Serialization::OStream& operator<< <FixedPointT<8u>, GameCore::AI::GlobalAi>(Serialization::OStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::GlobalAi> const&)@plt>
-    0x20f424e: lea    rsi,[rbx+0x130]
-    0x20f4255: mov    rdi,r14
-    0x20f4258: call   1f8b8c0 <Serialization::OStream& operator<< <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>(Serialization::OStream&, FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi> const&)@plt>
-    0x20f425d: lea    rdi,[rbx+0xa8]
-    0x20f4264: call   1ecad30 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::front() const@plt>
-    0x20f4269: mov    r15,rax
-    0x20f426c: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x20f4271: mov    rdi,r14
-    0x20f4274: mov    rsi,r15
-    0x20f4277: mov    rdx,rax
-    0x20f427a: call   1f98670 <bool Serialization::WriteIndexHashArray<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> >(Serialization::OStream&, FixedPointT<8u> const*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> const&)@plt>
-    0x20f427f: add    rbx,0xd0
-    0x20f4286: mov    rdi,rbx
-    0x20f4289: call   1ecad30 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::front() const@plt>
-    0x20f428e: mov    rbx,rax
-    0x20f4291: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x20f4296: mov    rdi,r14
-    0x20f4299: mov    rsi,rbx
-    0x20f429c: mov    rdx,rax
-    0x20f429f: call   1f98670 <bool Serialization::WriteIndexHashArray<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> >(Serialization::OStream&, FixedPointT<8u> const*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> const&)@plt>
-    0x20f42a4: add    rsp,0x10
-    0x20f42a8: pop    rbx
-    0x20f42a9: pop    r14
-    0x20f42ab: pop    r15
-    0x20f42ad: ret
-    */
-    ::xp2::unimplemented(0x20f41d0);
+// Linux XP2 RVA 0x20f41d0
+void GlobalAi::Write(Serialization::OStream& stream) const {
+    using Simulation::MessageStream::Write;
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
+        throw std::logic_error("missing global AI definitions");
+    auto& out = stream.bytes;
+    Write(out, 4u);
+    Write(out, m_numStartingCities.m_value);
+    stream << m_mayhemTracker.m_value << m_controlFactory.m_value << m_espionageManager << m_religiousManager;
+    Serialization::Write(out, m_defaultAiDiscount);
+    Write(out, unsigned(m_valueHorizons.size()));
+    for (int horizon : m_valueHorizons) Write(out, horizon);
+    const auto& yields = Definitions::GetYieldDefinitions();
+    if (m_yieldAdvantage.m_value.size() != yields.GetCount() || m_yieldError.m_value.size() != yields.GetCount())
+        throw std::logic_error("missing global AI yield data");
+    Serialization::WriteIndexHashArray(out, m_yieldAdvantage.m_value.data(), yields);
+    Serialization::WriteIndexHashArray(out, m_yieldError.m_value.data(), yields);
 }
 
-// XP2 pending 0x20f42d0
-void GlobalAi::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x20f42d0: push   rbp
-    0x20f42d1: push   r15
-    0x20f42d3: push   r14
-    0x20f42d5: push   r13
-    0x20f42d7: push   r12
-    0x20f42d9: push   rbx
-    0x20f42da: sub    rsp,0x38
-    0x20f42de: mov    r13,rsi
-    0x20f42e1: mov    r14,rdi
-    0x20f42e4: call   1fb2d50 <GameCore::AI::GlobalAi::InitializeAnalyzers()@plt>
-    0x20f42e9: lea    rsi,[rsp+0xc]
-    0x20f42ee: mov    rdi,r13
-    0x20f42f1: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x20f42f6: lea    rsi,[r14+0xe8]
-    0x20f42fd: mov    rdi,r13
-    0x20f4300: call   1f49e30 <Serialization::IStream& operator>><unsigned int, GameCore::AI::GlobalAi>(Serialization::IStream&, FAutoVariable<unsigned int, GameCore::AI::GlobalAi>&)@plt>
-    0x20f4305: lea    rsi,[r14+0x158]
-    0x20f430c: mov    rdi,r13
-    0x20f430f: call   1fb1400 <Serialization::IStream& operator>><GameCore::AI::MayhemTracker, GameCore::AI::GlobalAi>(Serialization::IStream&, FAutoVariable<GameCore::AI::MayhemTracker, GameCore::AI::GlobalAi>&)@plt>
-    0x20f4314: lea    rsi,[r14+0x170]
-    0x20f431b: mov    rdi,r13
-    0x20f431e: call   1e432e0 <Serialization::IStream& operator>><GameCore::AI::Control::Factory, GameCore::AI::GlobalAi>(Serialization::IStream&, FAutoVariable<GameCore::AI::Control::Factory, GameCore::AI::GlobalAi>&)@plt>
-    0x20f4323: cmp    DWORD PTR [rsp+0xc],0x2
-    0x20f4328: jb     20f4339
-    0x20f432a: lea    rsi,[r14+0x3e8]
-    0x20f4331: mov    rdi,r13
-    0x20f4334: call   1f75cd0 <Serialization::operator>>(Serialization::IStream&, GameCore::AI::EspionageManager&)@plt>
-    0x20f4339: lea    rsi,[r14+0x408]
-    0x20f4340: mov    rdi,r13
-    0x20f4343: call   1e90cd0 <Serialization::operator>>(Serialization::IStream&, GameCore::AI::ReligiousManager&)@plt>
-    0x20f4348: lea    rbx,[r14+0x118]
-    0x20f434f: mov    ebp,DWORD PTR [rsp+0xc]
-    0x20f4353: mov    DWORD PTR [rsp+0x10],0x3
-    0x20f435b: lea    r15,[rsp+0x8]
-    0x20f4360: mov    esi,0x2
-    0x20f4365: mov    rdi,r15
-    0x20f4368: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20f436d: lea    rcx,[rsp+0x10]
-    0x20f4372: mov    rdi,r13
-    0x20f4375: mov    rsi,rbx
-    0x20f4378: mov    edx,ebp
-    0x20f437a: mov    r8,r15
-    0x20f437d: call   1ee85b0 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<FixedPointT<8u>, GameCore::AI::GlobalAi>, FixedPointT<8u> >(Serialization::IStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::GlobalAi>&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x20f4382: lea    rsi,[r14+0x130]
-    0x20f4389: mov    edx,DWORD PTR [rsp+0xc]
-    0x20f438d: mov    DWORD PTR [rsp+0x10],0x3
-    0x20f4395: lea    rcx,[rsp+0x10]
-    0x20f439a: mov    rdi,r13
-    0x20f439d: mov    r8,rsi
-    0x20f43a0: call   1f15340 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>, FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>&>(Serialization::IStream&, FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>&, int, int&&, FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>&)@plt>
-    0x20f43a5: mov    DWORD PTR [rsp+0x10],0x0
-    0x20f43ad: lea    rdi,[r14+0x100]
-    0x20f43b4: lea    rsi,[rsp+0x10]
-    0x20f43b9: call   1e8d600 <FAutoVariable<int, GameCore::AI::GlobalAi>::operator=(int&&)@plt>
-    0x20f43be: lea    rdi,[r14+0x98]
-    0x20f43c5: mov    QWORD PTR [rsp+0x30],rdi
-    0x20f43ca: call   1f60ad0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>::edit()@plt>
-    0x20f43cf: mov    rdi,rax
-    0x20f43d2: call   1e237e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::front()@plt>
-    0x20f43d7: mov    r15,rax
-    0x20f43da: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x20f43df: mov    rbp,rax
-    0x20f43e2: mov    ebx,DWORD PTR [rsp+0xc]
-    0x20f43e6: mov    DWORD PTR [rsp+0x10],0x4
-    0x20f43ee: lea    r12,[rsp+0x8]
-    0x20f43f3: xor    esi,esi
-    0x20f43f5: mov    rdi,r12
-    0x20f43f8: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20f43fd: lea    r8,[rsp+0x10]
-    0x20f4402: mov    rdi,r13
-    0x20f4405: mov    rsi,r15
-    0x20f4408: mov    rdx,rbp
-    0x20f440b: mov    ecx,ebx
-    0x20f440d: mov    r9,r12
-    0x20f4410: call   1f68520 <bool Serialization::ReadIndexHashArrayVersioned<FixedPointT<8u>, FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> >(Serialization::IStream&, FixedPointT<8u>*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> const&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x20f4415: lea    rdi,[r14+0xc0]
-    0x20f441c: mov    QWORD PTR [rsp+0x28],rdi
-    0x20f4421: call   1f60ad0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>::edit()@plt>
-    0x20f4426: mov    rdi,rax
-    0x20f4429: call   1e237e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::front()@plt>
-    0x20f442e: mov    r15,rax
-    0x20f4431: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x20f4436: mov    rbp,rax
-    0x20f4439: mov    ebx,DWORD PTR [rsp+0xc]
-    0x20f443d: mov    DWORD PTR [rsp+0x10],0x4
-    0x20f4445: lea    r12,[rsp+0x8]
-    0x20f444a: xor    esi,esi
-    0x20f444c: mov    rdi,r12
-    0x20f444f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20f4454: lea    r8,[rsp+0x10]
-    0x20f4459: mov    rdi,r13
-    0x20f445c: mov    rsi,r15
-    0x20f445f: mov    rdx,rbp
-    0x20f4462: mov    ecx,ebx
-    0x20f4464: mov    r9,r12
-    0x20f4467: call   1f68520 <bool Serialization::ReadIndexHashArrayVersioned<FixedPointT<8u>, FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> >(Serialization::IStream&, FixedPointT<8u>*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> const&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x20f446c: cmp    DWORD PTR [rsp+0xc],0x3
-    0x20f4471: ja     20f45d2
-    0x20f4477: lea    rdi,[rsp+0x10]
-    0x20f447c: call   1e9e2d0 <Types::Vector<float, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x20f4481: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x20f4486: mov    r12,QWORD PTR [rsp+0x30]
-    0x20f448b: mov    rdi,rax
-    0x20f448e: call   1fb3650 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::size() const@plt>
-    0x20f4493: mov    DWORD PTR [rsp+0x8],0x0
-    0x20f449b: lea    rdi,[rsp+0x10]
-    0x20f44a0: lea    rdx,[rsp+0x8]
-    0x20f44a5: mov    esi,eax
-    0x20f44a7: call   1e35830 <Types::Vector<float, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, float const&)@plt>
-    0x20f44ac: lea    rdi,[rsp+0x10]
-    0x20f44b1: call   1fb7b30 <Types::Vector<float, Types::LinearAlloc::Default<1u, 0u> >::front()@plt>
-    0x20f44b6: mov    rbx,rax
-    0x20f44b9: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x20f44be: mov    rdi,r13
-    0x20f44c1: mov    rsi,rbx
-    0x20f44c4: mov    rdx,rax
-    0x20f44c7: call   1edceb0 <bool Serialization::ReadIndexHashArray<float, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> >(Serialization::IStream&, float*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> const&)@plt>
-    0x20f44cc: lea    rdi,[rsp+0x10]
-    0x20f44d1: call   1e02b60 <Types::Vector<float, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x20f44d6: test   eax,eax
-    0x20f44d8: je     20f4538
-    0x20f44da: xor    ebx,ebx
-    0x20f44dc: lea    rbp,[rsp+0x10]
-    0x20f44e1: lea    r15,[rsp+0x8]
-    0x20f44e6: cs nop WORD PTR [rax+rax*1+0x0]
-    0x20f44f0: mov    rdi,rbp
-    0x20f44f3: mov    rsi,rbx
-    0x20f44f6: call   1ee6ff0 <Types::Vector<float, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20f44fb: movss  xmm0,DWORD PTR [rax]
-    0x20f44ff: mov    rdi,r15
-    0x20f4502: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x20f4507: mov    rdi,r12
-    0x20f450a: call   1f60ad0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>::edit()@plt>
-    0x20f450f: mov    rdi,rax
-    0x20f4512: mov    rsi,rbx
-    0x20f4515: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20f451a: mov    rdi,rax
-    0x20f451d: mov    rsi,r15
-    0x20f4520: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x20f4525: add    rbx,0x1
-    0x20f4529: mov    rdi,rbp
-    0x20f452c: call   1e02b60 <Types::Vector<float, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x20f4531: mov    eax,eax
-    0x20f4533: cmp    rbx,rax
-    0x20f4536: jb     20f44f0
-    0x20f4538: lea    rdi,[rsp+0x10]
-    0x20f453d: call   1fb7b30 <Types::Vector<float, Types::LinearAlloc::Default<1u, 0u> >::front()@plt>
-    0x20f4542: mov    rbx,rax
-    0x20f4545: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x20f454a: mov    rdi,r13
-    0x20f454d: mov    rsi,rbx
-    0x20f4550: mov    rdx,rax
-    0x20f4553: call   1edceb0 <bool Serialization::ReadIndexHashArray<float, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> >(Serialization::IStream&, float*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> const&)@plt>
-    0x20f4558: lea    rdi,[rsp+0x10]
-    0x20f455d: call   1e02b60 <Types::Vector<float, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x20f4562: test   eax,eax
-    0x20f4564: mov    rbp,QWORD PTR [rsp+0x28]
-    0x20f4569: je     20f45c8
-    0x20f456b: xor    ebx,ebx
-    0x20f456d: lea    r15,[rsp+0x10]
-    0x20f4572: lea    r12,[rsp+0x8]
-    0x20f4577: nop    WORD PTR [rax+rax*1+0x0]
-    0x20f4580: mov    rdi,r15
-    0x20f4583: mov    rsi,rbx
-    0x20f4586: call   1ee6ff0 <Types::Vector<float, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20f458b: movss  xmm0,DWORD PTR [rax]
-    0x20f458f: mov    rdi,r12
-    0x20f4592: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x20f4597: mov    rdi,rbp
-    0x20f459a: call   1f60ad0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>::edit()@plt>
-    0x20f459f: mov    rdi,rax
-    0x20f45a2: mov    rsi,rbx
-    0x20f45a5: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20f45aa: mov    rdi,rax
-    0x20f45ad: mov    rsi,r12
-    0x20f45b0: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x20f45b5: add    rbx,0x1
-    0x20f45b9: mov    rdi,r15
-    0x20f45bc: call   1e02b60 <Types::Vector<float, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x20f45c1: mov    eax,eax
-    0x20f45c3: cmp    rbx,rax
-    0x20f45c6: jb     20f4580
-    0x20f45c8: lea    rdi,[rsp+0x10]
-    0x20f45cd: call   1e8b8d0 <Types::Vector<float, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x20f45d2: mov    rdi,r14
-    0x20f45d5: call   1e46660 <GameCore::AI::GlobalAi::InitArchive()@plt>
-    0x20f45da: add    rsp,0x38
-    0x20f45de: pop    rbx
-    0x20f45df: pop    r12
-    0x20f45e1: pop    r13
-    0x20f45e3: pop    r14
-    0x20f45e5: pop    r15
-    0x20f45e7: pop    rbp
-    0x20f45e8: ret
-    0x20f45e9: jmp    20f45ef
-    0x20f45eb: jmp    20f45ef
-    0x20f45ed: jmp    20f45ef
-    0x20f45ef: mov    rbx,rax
-    0x20f45f2: lea    rdi,[rsp+0x10]
-    0x20f45f7: call   1e8b8d0 <Types::Vector<float, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x20f45fc: mov    rdi,rbx
-    0x20f45ff: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x20f42d0);
+// Linux XP2 RVA 0x20f42d0
+void GlobalAi::Read(Serialization::IStream& stream) {
+    using Simulation::MessageStream::Read;
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
+        throw std::logic_error("missing global AI definitions");
+    InitializeAnalyzers();
+    auto& in = stream.bytes;
+    unsigned version;
+    Read(in, version);
+    if (version != 4) throw std::invalid_argument("unsupported global AI version");
+    Read(in, m_numStartingCities.edit());
+    stream >> m_mayhemTracker.edit() >> m_controlFactory.edit() >> m_espionageManager >> m_religiousManager;
+    Serialization::Read(in, m_defaultAiDiscount);
+    unsigned count;
+    Read(in, count);
+    m_valueHorizons.clear();
+    for (unsigned i = 0; i < count; ++i) Read(in, m_valueHorizons.emplace_back());
+    work_count = 0;
+    const auto& yields = Definitions::GetYieldDefinitions();
+    for (auto* field : {&m_yieldAdvantage, &m_yieldError}) {
+        auto& values = field->edit();
+        values.assign(yields.GetCount(), FixedPoint{});
+        Serialization::ReadIndexHashArray(in, values.data(), yields);
+    }
+    InitArchive();
 }
 
 // XP2 pending 0x20f59a0
@@ -2495,6 +2276,7 @@ void GlobalAi::Initialize() {
             m_victoryStrategyQuery.Initialize("Strategies", "StrategyType", 0,
                 Definitions::GetStrategyDefinitions(), {});
         }
+        InitArchive();
     } catch (...) {
         m_unitEfficiencies.Uninitialize();
         m_boostSupport.Uninitialize();
@@ -2542,30 +2324,9 @@ void GlobalAi::OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, G
     m_religiousManager.OnPlayerIntroduced(PlayerTypes{pkPlayer->GetID()});
 }
 
-// XP2 pending 0x20f99d0
+// Linux XP2 RVA 0x20f99d0
 void GlobalAi::InitArchive() {
-    /* XP2 assembly
-    0x20f99d0: push   r14
-    0x20f99d2: push   rbx
-    0x20f99d3: push   rax
-    0x20f99d4: mov    rbx,rdi
-    0x20f99d7: mov    r14,rsp
-    0x20f99da: mov    esi,0xffffffff
-    0x20f99df: xor    edx,edx
-    0x20f99e1: mov    ecx,0x2e
-    0x20f99e6: mov    rdi,r14
-    0x20f99e9: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x20f99ee: mov    rdi,r14
-    0x20f99f1: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x20f99f6: mov    rdi,rbx
-    0x20f99f9: mov    rsi,rax
-    0x20f99fc: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x20f9a01: add    rsp,0x8
-    0x20f9a05: pop    rbx
-    0x20f9a06: pop    r14
-    0x20f9a08: ret
-    */
-    ::xp2::unimplemented(0x20f99d0);
+    m_syncArchive.SetID(Player::ComponentID{PlayerTypes{-1}, 0, Player::ComponentID::AI_GLOBALAI}.GetBits());
 }
 
 // Linux XP2 RVA 0x20f9a10
@@ -3741,13 +3502,8 @@ void GlobalAi::InitializeFromStartPositions() {
             error = std::sqrt((float(error.raw) / 256.0f) / float(samples - 1));
 }
 
-// XP2 pending 0x20fafb0
-void GlobalAi::InitializePostLoad() {
-    /* XP2 assembly
-    0x20fafb0: ret
-    */
-    ::xp2::unimplemented(0x20fafb0);
-}
+// Linux XP2 RVA 0x20fafb0
+void GlobalAi::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x20fafc0
 GameCore::FixedPoint GlobalAi::GetAverageYield(GameCore::YieldTypes yield) const {

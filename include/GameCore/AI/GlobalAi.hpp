@@ -147,9 +147,7 @@ public:
     const GameCore::AI::DiplomaticSupport & GetDiplomaticSupport() const;
     Lists::Handler<int>& GetSavingsHandler();
     GameCore::AI::EspionageManager & GetEspionageManager();
-    // XP2 declaration 0x20f41d0
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x20f42d0
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x20f59a0
     static void Construct();
@@ -157,7 +155,6 @@ public:
     void Destruct();
     void Initialize();
     void OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason);
-    // XP2 declaration 0x20f99d0
     void InitArchive();
     void InitializeAiSystems();
     void InitializeAnalyzers();
@@ -165,7 +162,6 @@ public:
     void Uninitialize();
     void WaitForJobs();
     void InitializeFromStartPositions();
-    // XP2 declaration 0x20fafb0
     void InitializePostLoad();
     GameCore::FixedPoint GetAverageYield(GameCore::YieldTypes yield) const;
     GameCore::FixedPoint GetAverageYieldError(GameCore::YieldTypes yield) const;

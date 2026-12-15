@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/GlobalAiStream.hpp"
+
 #include "FAutoArchive.hpp"
 #include <EASTL/vector.h>
 #include <memory>
@@ -8,6 +10,8 @@
 namespace GameCore::AI {
 
 class ReligiousManager {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const ReligiousManager&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, ReligiousManager&);
     using ReligiousArray = eastl::vector<std::unique_ptr<Religious>>;
 public:
     // XP2 declaration 0x2182a20

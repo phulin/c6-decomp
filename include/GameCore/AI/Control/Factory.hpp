@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/GlobalAiStream.hpp"
+
 #include "FAutoArchive.hpp"
 #include "XP2/Types.hpp"
 
@@ -10,6 +12,8 @@ enum class ContractType : int {
 };
 
 class Factory {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Factory&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Factory&);
 public:
     // XP2 declaration 0x201c950
     // DWARF: AutoVariableString toString() const;

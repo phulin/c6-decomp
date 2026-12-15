@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/GlobalAiStream.hpp"
+
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/EspionageAnalyzer.hpp"
 #include "FAutoVariable.hpp"
@@ -19,6 +21,11 @@ enum class EspionageAct : int {
 };
 
 class Espionage {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Espionage&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Espionage&);
+    void writeFields(Serialization::OStream&) const;
+    void readFields(Serialization::IStream&);
+
     template<class T> using Vector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
     // A host may release its operation world before the native message handles.
     std::array<std::shared_ptr<Message::ISignal>, 9> missionEndpoints{};

@@ -65,6 +65,12 @@
 #include "GameCore/Definition/SecretSociety.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"
+#include "Serialization/GlobalAiStream.hpp"
+#include "Serialization/TradeGraphStream.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Espionage.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "BehaviorTreeGame.hpp"
 #include "Serialization/GamePeopleReligionStream.hpp"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -126,13 +132,15 @@ struct RepositoryTest {
     BeliefCollection& beliefs;
     HeroClassCollection& heroes;
     SecretSocietyCollection& societies;
+    YieldCollection& yields;
 
     explicit RepositoryTest(Repository& repo)
         : units(repo.m_UnitDefinitions), buildings(repo.m_BuildingDefinitions),
           options(repo.m_CommemorationTypeDefinitions), classes(repo.m_GreatPersonClassDefinitions),
           individuals(repo.m_GreatPersonIndividualDefinitions), eras(repo.m_EraDefinitions),
           religions(repo.m_ReligionDefinitions), beliefs(repo.m_BeliefDefinitions),
-          heroes(repo.m_HeroClassDefinitions), societies(repo.m_SecretSocietyDefinitions) {}
+          heroes(repo.m_HeroClassDefinitions), societies(repo.m_SecretSocietyDefinitions),
+          yields(repo.m_YieldDefinitions) {}
 };
 } // namespace GameCore::Definition
 
@@ -2194,6 +2202,162 @@ void victory_manager() {
           "restored winner suppresses repeat victories without drawing gameplay random");
 }
 
+void global_ai_stream() {
+    namespace ai = GameCore::AI;
+    namespace def = GameCore::Definition;
+    Fixture f;
+    f.start();
+    auto repo = stream_definitions(f);
+    add_definition(repo.yields, &def::Yield::m_YieldTypeHash, 111);
+    add_definition(repo.yields, &def::Yield::m_YieldTypeHash, 222);
+    add_definition(repo.religions, &def::Religion::m_ReligionTypeHash, 333);
+    add_definition(repo.beliefs, &def::Belief::m_BeliefTypeHash, 444);
+    auto& global = f.global_ai;
+    Test::BehaviorTreeGame active(&global);
+    const auto before = rng(f.gameplay);
+
+    auto expected = f.gameplay;
+    // Supply a v4 body with no rosters and yield hashes in reverse definition order.
+    std::stringstream initial;
+    for (int value : {4, 15, 1, 0x3fc00000, 1, 211, 1, 0, 2, 0, 511, 4, 7, 33, 50, 12,
+                      2, 222, -123, 111, 456, 2, 222, 11, 111, 22}) Write(initial, value);
+    Serialization::IStream input{initial, {}, {}};
+    global.Read(input);
+    check(global.GetNumStartingCities() == 15 && global.GetMayhemTracker().GetMayhem() == 1.5f &&
+          global.GetHorizon(ai::ValueHorizon::STANDARD) == 33 && global.GetDefaultAiDiscount().raw == 511 &&
+          global.GetAverageYield(GameCore::YieldTypes{1}).raw == -123 &&
+          global.GetAverageYieldError(GameCore::YieldTypes{0}).raw == 22 &&
+          global.m_syncArchive.GetID() == 0x2effff, "GlobalAi v4 values and archive ID");
+
+    const auto id = GameCore::PlayerTypes{1};
+    global.GetEspionageManager().OnPlayerIntroduced(id);
+    global.GetReligiousManager().OnPlayerIntroduced(id);
+    auto& faith = f.game.GetPlayer(1)->GetReligiousAI();
+    faith.SetFavoredReligion(GameCore::ReligionTypes{0});
+    faith.yieldPriorityBoosts()[1] = GameCore::FixedPoint::FromRaw(-71);
+    std::ostringstream saved;
+    saved << f.stream;
+    check(std::ranges::find(f.records, R::global_ai) == f.records.end() && rng(f.gameplay) == before,
+          "live global AI writer, no draws");
+    for (int i = 0; i < 2; ++i) {
+        global.ProcessAi();
+        f.records.clear();
+        f.steps.clear();
+        std::istringstream load(saved.str() + '!');
+        load >> f.stream;
+        check(load.get() == '!' && std::ranges::find(f.records, R::global_ai) == f.records.end() &&
+              std::ranges::find(f.steps, S::global_ai) == f.steps.end() && !global.IsProcessingAi() &&
+              rng(f.gameplay) == before, "global AI linked reload and processing reset");
+        auto& player = *f.game.GetPlayer(1);
+        check(player.GetEspionageAI().GetOwner() == id && player.GetReligiousAI().GetOwner() == id &&
+              player.GetReligiousAI().GetFavoredReligion() == GameCore::ReligionTypes{0} &&
+              player.GetReligiousAI().YieldBonus(GameCore::YieldTypes{1}).raw == -71,
+              "player access reaches restored global managers");
+        auto contract = global.GetControlFactory().CreateContract(ai::Control::ContractType::CreateUnit);
+        check(contract->GetId() == 211, "restored next contract ID");
+    }
+    initial.clear();
+    initial.seekg(0);
+    global.Read(input);
+    check(global.GetEspionageManager().empty() && global.GetReligiousManager().empty() &&
+          rng(f.gameplay) == before, "empty AI managers replace nonempty rosters");
+    std::stringstream disabled;
+    Write(disabled, 2);
+    Write(disabled, 1u);
+    Write(disabled, 6);
+    Write(disabled, false);
+    Serialization::IStream inactive{disabled, {}, {}};
+    inactive >> global.GetReligiousManager();
+    global.GetReligiousManager().OnPlayerIntroduced(id);
+    check(f.game.players[1].GetReligiousAI().GetOwner() == id, "ownerless record precedes introduced player");
+    global.GetReligiousManager().Destroy();
+    std::stringstream invalid;
+    Write(invalid, 3u);
+    Serialization::IStream unsupported{invalid, {}, {}};
+    bool rejected = false;
+    try { unsupported >> global; } catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected && rng(f.gameplay) == before, "unsupported global AI version rejected");
+    check(f.game.GetRandNum(201) == expected.Get(201) && rng(f.gameplay) == rng(expected),
+          "first gameplay draw after repeated global AI reload");
+}
+
+void archived_global_ai(std::istream& in, Fixture& f) {
+    namespace def = GameCore::Definition;
+    constexpr std::streamoff start = 70566134, end = 70934595;
+    auto repo = stream_definitions(f);
+    // Rebuild definition order from the first religious AI and the global yield array.
+    auto keys = [&](std::streamoff offset, auto& rows, auto field, unsigned count, unsigned width) {
+        in.seekg(offset);
+        for (unsigned i = 0; i < count; ++i) {
+            Hash key;
+            MessageStream::Read(in, key);
+            add_definition(rows, field, key);
+            in.ignore(width - sizeof(key));
+        }
+    };
+    keys(70796383, repo.beliefs, &def::Belief::m_BeliefTypeHash, 59, 25);
+    keys(end - 100, repo.yields, &def::Yield::m_YieldTypeHash, 6, 8);
+    for (Hash key : {4075175685u, 810081221u, 1816441899u, 3543996112u, 1171606002u, 35560851u, 2986589082u})
+        add_definition(repo.religions, &def::Religion::m_ReligionTypeHash, key);
+    for (int id = 0; id < 64; ++id) {
+        if (id > 40 && id < 62) continue;
+        f.processor.players[id].valid = true;
+        f.game.players[id].id = id;
+        f.game.players[id].game = &f.game;
+    }
+    auto& global = f.global_ai;
+    Test::BehaviorTreeGame active(&global);
+    const auto before = rng(f.gameplay);
+    // Supply player 34's city-state control before restoring its AI receivers.
+    auto& player = f.game.players[34];
+    auto& slot = f.config.slots[34];
+    slot.SetAsAI();
+    slot.level = Simulation::Religion::minor_level;
+    GameCore::AI::Control::Manager control;
+    control.initialized = true;
+    control.players = f.game.player_view.storage;
+    control.owner = &player;
+    player.ai_control = &control;
+    f.game.player_to_index[34] = 34;
+    in.seekg(start);
+    Serialization::IStream reader{in, {}, {}};
+    reader >> global;
+    check(in.tellg() == end && global.GetNumStartingCities() == 42 &&
+          global.GetMayhemTracker().GetMayhem() == 26928.5f &&
+          global.GetAverageYield(GameCore::YieldTypes{0}).raw == 351 &&
+          global.GetAverageYieldError(GameCore::YieldTypes{5}).raw == 21 &&
+          f.game.players[63].GetEspionageAI().GetOwner() == GameCore::PlayerTypes{63} &&
+          f.game.players[62].GetReligiousAI().GetOwner() == GameCore::PlayerTypes{62},
+          "captured global AI boundary, yields and NPC owners");
+    std::ostringstream out;
+    Serialization::OStream writer{out, {}, {}};
+    writer << global;
+    in.seekg(start);
+    std::string original(end - start, 0);
+    in.read(original.data(), original.size());
+    check(out.str() == original && rng(f.gameplay) == before, "captured global AI bytes and random state");
+    // The player manager precedes the global AI block. Supply the matching
+    // control request for the captured managed handle in player 34's row.
+    auto request = global.GetControlFactory().CreateContract(GameCore::AI::Control::ContractType::CreateUnit);
+    check(request->GetId() == 57616, "captured control factory counter");
+    request->editPlayer() = GameCore::PlayerTypes{34};
+    request->editId() = 56885;
+    request->instance = &player;
+    control.DirectlyAddContract(request.get());
+    auto& ai = player.GetReligiousAI();
+    ai.InitializePostLoad();
+    ai.InitializePostLoad();
+    check(request->m_numHandles == 2 && rng(f.gameplay) == before, "one restored religious contract subscription");
+    ai.yieldPriorityBoosts()[5].raw = 19;
+    check(control.update.size() == 1 && control.update.front()(2) &&
+          !ai.YieldBonus(GameCore::YieldTypes{5}).raw && rng(f.gameplay) == before,
+          "restored city-state control polls the loaded religious AI");
+    ai.Uninitialize();
+    check(request->m_numHandles == 1 && control.update.empty(), "release restored handle and poll");
+    player.ai_control = nullptr;
+    std::cout << "Matched 368,461 GlobalAi bytes.\n";
+}
+
 void handoff() {
     Fixture source, loaded;
     source.start();
@@ -3048,6 +3212,7 @@ void archive(const char* path, bool current) {
         archive_climate(in);
         archived_plot_records(in, f);
         archived_stats_eras(in, f);
+        archived_global_ai(in, f);
     }
     else check(out.str().substr(109) == prefix.substr(12), "legacy rules through local player");
     archived_victory(in, f, current ? 80653714 : 76554507);
@@ -3081,6 +3246,7 @@ int main(int argc, char** argv) try {
     rules();
     victory_manager();
     handoff();
+    global_ai_stream();
     index_initialization();
     metadata();
     context();

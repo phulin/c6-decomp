@@ -1,11 +1,15 @@
 #pragma once
 
+#include "Serialization/GlobalAiStream.hpp"
+
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
 namespace GameCore::AI {
 
 class MayhemTracker {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const MayhemTracker&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, MayhemTracker&);
 public:
     // XP2 declaration 0x20f4660
     // DWARF: AutoVariableString toString() const;

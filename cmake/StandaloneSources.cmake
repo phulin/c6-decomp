@@ -373,6 +373,7 @@ set_source_files_properties(
     src/Serialization/GamePlotStream.cpp
     src/Serialization/GameStatsErasStream.cpp
     src/Serialization/GameStream.cpp
+    src/Serialization/GlobalAiStream.cpp
     src/Serialization/MapStream.cpp
     src/Serialization/MapComponents.cpp
     src/Serialization/NpcStream.cpp

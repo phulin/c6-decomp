@@ -1,8 +1,12 @@
 #pragma once
 
+#include "Serialization/GlobalAiStream.hpp"
+
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/IReligious.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
+#include "GameCore/AI/CityReligionAnalysis.hpp"
+#include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include <memory>
 #include "FAutoVariable.hpp"
@@ -234,6 +238,11 @@ namespace GameCore::AI {
 
 struct Religious : IReligious {
 private:
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Religious&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Religious&);
+    void writeFields(Serialization::OStream&) const;
+    void readFields(Serialization::IStream&);
+
     FAutoArchiveClassContainer<Religious> m_syncArchive{*this, "AI::Religious"};
     Player::Instance* m_player{};
     FAutoVariable<bool, Religious> m_isInitialized{"m_isInitialized", m_syncArchive};
@@ -245,6 +254,9 @@ private:
     template<class T> using Values = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
     FAutoVariable<Values<FixedPointT<8>>, Religious> m_yieldPriorityBoost{"m_yieldPriorityBoost", m_syncArchive};
     FAutoVariable<Values<BeliefAnalysis>, Religious> m_beliefAnalyzers{"m_beliefAnalyzers", m_syncArchive};
+    FAutoVariable<Values<Control::Handle>, Religious> m_managedContracts{"m_managedContracts", m_syncArchive};
+    FAutoVariable<Control::Handle, Religious> m_religiousUnitContract{"m_religiousUnitContract", m_syncArchive};
+    FAutoVariable<Values<CityReligionAnalysis>, Religious> m_conversionInfo{"m_conversionInfo", m_syncArchive};
     std::unique_ptr<Simulation::UnitAiTurns<Religious>> turns_;
     Message::Handle m_turnActivatedSignal, m_doTurnSignal;
 public:
@@ -259,7 +271,6 @@ public:
     ~Religious() override;
     void InitializeArchive();
     void InitializeSignals();
-    // XP2 declaration 0x2173190
     void InitializePostLoad();
     void Uninitialize();
     // XP2 declaration 0x21733a0

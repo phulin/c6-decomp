@@ -61,29 +61,8 @@ AutoVariableString EspionageCityAnalysis::toString() const {
     xp2::unimplemented(0x20afff0);
 }
 
-// XP2 pending 0x20b00a0
-EspionageCityAnalysis::EspionageCityAnalysis() {
-    /* XP2 assembly
-    0x20b00a0: push   r14
-    0x20b00a2: push   rbx
-    0x20b00a3: push   rax
-    0x20b00a4: mov    rbx,rdi
-    0x20b00a7: call   1e63ec0 <GameCore::Player::CityID::CityID()@plt>
-    0x20b00ac: add    rbx,0x8
-    0x20b00b0: mov    r14d,0x2c
-    0x20b00b6: cs nop WORD PTR [rax+rax*1+0x0]
-    0x20b00c0: mov    rdi,rbx
-    0x20b00c3: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x20b00c8: add    rbx,0x4
-    0x20b00cc: add    r14,0xfffffffffffffffc
-    0x20b00d0: jne    20b00c0
-    0x20b00d2: add    rsp,0x8
-    0x20b00d6: pop    rbx
-    0x20b00d7: pop    r14
-    0x20b00d9: ret
-    */
-    xp2::unimplemented(0x20b00a0);
-}
+// Linux XP2 RVA 0x20b00a0
+EspionageCityAnalysis::EspionageCityAnalysis() = default;
 
 // XP2 pending 0x20b00e0
 void EspionageCityAnalysis::Initialize(GameCore::Player::CityID cityId, int numCaptures) {
@@ -160,38 +139,7 @@ GameCore::AI::EspionageCityAnalysis::const_iterator EspionageCityAnalysis::end()
     xp2::unimplemented(0x20b42e0);
 }
 
-// XP2 pending 0x20b6680
-EspionageCityAnalysis::EspionageCityAnalysis(GameCore::AI::EspionageCityAnalysis &&) {
-    /* XP2 assembly
-    0x20b6680: push   r15
-    0x20b6682: push   r14
-    0x20b6684: push   r13
-    0x20b6686: push   r12
-    0x20b6688: push   rbx
-    0x20b6689: mov    r14,rsi
-    0x20b668c: mov    r15,rdi
-    0x20b668f: call   1edb740 <GameCore::Player::CityID::CityID(GameCore::Player::CityID&&)@plt>
-    0x20b6694: lea    r12,[r14+0x8]
-    0x20b6698: lea    rbx,[r15+0x8]
-    0x20b669c: mov    r13d,0xb
-    0x20b66a2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x20b66b0: mov    rdi,rbx
-    0x20b66b3: mov    rsi,r12
-    0x20b66b6: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20b66bb: add    r12,0x4
-    0x20b66bf: add    rbx,0x4
-    0x20b66c3: add    r13,0xffffffffffffffff
-    0x20b66c7: jne    20b66b0
-    0x20b66c9: mov    eax,DWORD PTR [r14+0x34]
-    0x20b66cd: mov    DWORD PTR [r15+0x34],eax
-    0x20b66d1: pop    rbx
-    0x20b66d2: pop    r12
-    0x20b66d4: pop    r13
-    0x20b66d6: pop    r14
-    0x20b66d8: pop    r15
-    0x20b66da: ret
-    */
-    xp2::unimplemented(0x20b6680);
-}
+// Linux XP2 RVA 0x20b6680
+EspionageCityAnalysis::EspionageCityAnalysis(GameCore::AI::EspionageCityAnalysis &&) = default;
 
 } // namespace GameCore::AI

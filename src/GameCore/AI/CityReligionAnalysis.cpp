@@ -77,113 +77,16 @@ AutoVariableString CityReligionAnalysis::toString() const {
     xp2::unimplemented(0x2172040);
 }
 
-// XP2 pending 0x217a2b0
-CityReligionAnalysis::CityReligionAnalysis() {
-    /* XP2 assembly
-    0x217a2b0: push   rbx
-    0x217a2b1: mov    rbx,rdi
-    0x217a2b4: call   1e63ec0 <GameCore::Player::CityID::CityID()@plt>
-    0x217a2b9: lea    rdi,[rbx+0x8]
-    0x217a2bd: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x217a2c2: lea    rdi,[rbx+0x10]
-    0x217a2c6: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x217a2cb: lea    rdi,[rbx+0x18]
-    0x217a2cf: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x217a2d4: lea    rdi,[rbx+0x1c]
-    0x217a2d8: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x217a2dd: lea    rdi,[rbx+0x24]
-    0x217a2e1: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x217a2e6: add    rbx,0x28
-    0x217a2ea: mov    rdi,rbx
-    0x217a2ed: pop    rbx
-    0x217a2ee: jmp    1f9a5f0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    */
-    xp2::unimplemented(0x217a2b0);
-}
+// Linux XP2 RVA 0x217a2b0
+CityReligionAnalysis::CityReligionAnalysis() = default;
 
-// XP2 pending 0x217a410
-CityReligionAnalysis::~CityReligionAnalysis() {
-    /* XP2 assembly
-    0x217a410: add    rdi,0x28
-    0x217a414: jmp    1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x217a410);
-}
+// Linux XP2 RVA 0x217a410
+CityReligionAnalysis::~CityReligionAnalysis() = default;
 
-// XP2 pending 0x217ae50
-CityReligionAnalysis::CityReligionAnalysis(const GameCore::AI::CityReligionAnalysis &) {
-    /* XP2 assembly
-    0x217ae50: push   r14
-    0x217ae52: push   rbx
-    0x217ae53: push   rax
-    0x217ae54: mov    r14,rsi
-    0x217ae57: mov    rbx,rdi
-    0x217ae5a: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x217ae5f: lea    rdi,[rbx+0x8]
-    0x217ae63: lea    rsi,[r14+0x8]
-    0x217ae67: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x217ae6c: lea    rdi,[rbx+0x10]
-    0x217ae70: lea    rsi,[r14+0x10]
-    0x217ae74: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x217ae79: lea    rdi,[rbx+0x18]
-    0x217ae7d: lea    rsi,[r14+0x18]
-    0x217ae81: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x217ae86: lea    rdi,[rbx+0x1c]
-    0x217ae8a: lea    rsi,[r14+0x1c]
-    0x217ae8e: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x217ae93: mov    al,BYTE PTR [r14+0x20]
-    0x217ae97: mov    BYTE PTR [rbx+0x20],al
-    0x217ae9a: lea    rdi,[rbx+0x24]
-    0x217ae9e: lea    rsi,[r14+0x24]
-    0x217aea2: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x217aea7: add    rbx,0x28
-    0x217aeab: add    r14,0x28
-    0x217aeaf: mov    rdi,rbx
-    0x217aeb2: mov    rsi,r14
-    0x217aeb5: add    rsp,0x8
-    0x217aeb9: pop    rbx
-    0x217aeba: pop    r14
-    0x217aebc: jmp    1e357a0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    */
-    xp2::unimplemented(0x217ae50);
-}
+// Linux XP2 RVA 0x217ae50
+CityReligionAnalysis::CityReligionAnalysis(const GameCore::AI::CityReligionAnalysis &) = default;
 
-// XP2 pending 0x217af50
-CityReligionAnalysis::CityReligionAnalysis(GameCore::AI::CityReligionAnalysis &&) {
-    /* XP2 assembly
-    0x217af50: push   r14
-    0x217af52: push   rbx
-    0x217af53: push   rax
-    0x217af54: mov    r14,rsi
-    0x217af57: mov    rbx,rdi
-    0x217af5a: call   1edb740 <GameCore::Player::CityID::CityID(GameCore::Player::CityID&&)@plt>
-    0x217af5f: lea    rdi,[rbx+0x8]
-    0x217af63: lea    rsi,[r14+0x8]
-    0x217af67: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x217af6c: lea    rdi,[rbx+0x10]
-    0x217af70: lea    rsi,[r14+0x10]
-    0x217af74: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x217af79: lea    rdi,[rbx+0x18]
-    0x217af7d: lea    rsi,[r14+0x18]
-    0x217af81: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x217af86: lea    rdi,[rbx+0x1c]
-    0x217af8a: lea    rsi,[r14+0x1c]
-    0x217af8e: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x217af93: mov    al,BYTE PTR [r14+0x20]
-    0x217af97: mov    BYTE PTR [rbx+0x20],al
-    0x217af9a: lea    rdi,[rbx+0x24]
-    0x217af9e: lea    rsi,[r14+0x24]
-    0x217afa2: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x217afa7: add    rbx,0x28
-    0x217afab: add    r14,0x28
-    0x217afaf: mov    rdi,rbx
-    0x217afb2: mov    rsi,r14
-    0x217afb5: add    rsp,0x8
-    0x217afb9: pop    rbx
-    0x217afba: pop    r14
-    0x217afbc: jmp    1f13020 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    */
-    xp2::unimplemented(0x217af50);
-}
+// Linux XP2 RVA 0x217af50
+CityReligionAnalysis::CityReligionAnalysis(GameCore::AI::CityReligionAnalysis &&) = default;
 
 } // namespace GameCore::AI

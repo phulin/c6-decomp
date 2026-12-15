@@ -1289,7 +1289,6 @@ int main() {
         return 1;
     }
 }
-// XP2 test 0x2173190 Religious::InitializePostLoad
 // XP2 test 0x21733a0 Religious::ChoosePantheonBelief
 // XP2 test 0x21734a0 Religious::TryPurchaseUnit
 // XP2 test 0x2173700 Religious::TryPurchaseBuilding

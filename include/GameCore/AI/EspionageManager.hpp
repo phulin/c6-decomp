@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/GlobalAiStream.hpp"
+
 #include "FAutoArchive.hpp"
 #include <EASTL/vector.h>
 #include <memory>
@@ -8,6 +10,8 @@
 namespace GameCore::AI {
 
 class EspionageManager {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const EspionageManager&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, EspionageManager&);
     using EspionageArray = eastl::vector<std::unique_ptr<Espionage>>;
 public:
     // XP2 declaration 0x20b9420

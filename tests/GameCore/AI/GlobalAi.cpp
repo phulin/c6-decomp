@@ -1,10 +1,6 @@
 // XP2 test 0x2037ae0 GlobalAi::GetCongressSupport
-// XP2 test 0x20f41d0 GlobalAi::Write
-// XP2 test 0x20f42d0 GlobalAi::Read
 // XP2 test 0x20f59a0 GlobalAi::GlobalAi
 // XP2 test 0x20f6760 GlobalAi::~GlobalAi
-// XP2 test 0x20f99d0 GlobalAi::InitArchive
-// XP2 test 0x20fafb0 GlobalAi::InitializePostLoad
 // XP2 test 0x20fb190 GlobalAi::GetHistoricalAgenda
 // XP2 test 0x20fb220 GlobalAi::Edit
 // XP2 test 0x20fb230 GlobalAi::Edit
