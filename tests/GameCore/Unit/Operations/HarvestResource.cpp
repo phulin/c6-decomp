@@ -73,10 +73,10 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         sight.SetGroupRevealed(Visibility::own, 0, p.index, true);
         techs.definitions.resize(77);
         techs.nodes = {{mining}};
-        techs.iteration = {mining};
+        techs.iteration = {GameCore::TechTypes{mining}};
         culture.definitions.resize(61);
         culture.nodes = {{0}, {1}};
-        culture.iteration = {0, 1};
+        culture.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}};
         grants.types.resize(1);
         auto& def = grants.types.front();
         def.hash = GameCore::Utilities::MakeHash("UNIT_BUILDER");

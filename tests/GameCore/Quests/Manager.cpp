@@ -834,7 +834,8 @@ void TestBoosts() {
             civics.boosts.push_back({i, 40});
         }
     }
-    techs.iteration = civics.iteration = {3, 0};
+    techs.iteration = {GameCore::TechTypes{3}, GameCore::TechTypes{0}};
+    civics.iteration = {GameCore::CivicTypes{3}, GameCore::CivicTypes{0}};
     GameCore::Player::Techs research{techs};
     GameCore::Player::Culture culture{civics};
     m.techs = &techs;

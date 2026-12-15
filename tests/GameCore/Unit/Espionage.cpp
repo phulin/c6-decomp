@@ -695,7 +695,7 @@ struct DistrictFixture : Fixture, Combat::HealthEffects, CityEndEffects {
         auto& other = grants.State(0);
         techs.definitions = {{100}, {100}, {100}, {100, -1, true}};
         techs.nodes = {{0}, {1}, {2}, {3}};
-        techs.iteration = {2, 1, 0, 3};
+        techs.iteration = {GameCore::TechTypes{2}, GameCore::TechTypes{1}, GameCore::TechTypes{0}, GameCore::TechTypes{3}};
         techs.boosts = {{0, 50}, {1, 50}, {2, 50}};
         player.techs.Reset(techs);
         other.techs.Reset(techs);

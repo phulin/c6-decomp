@@ -1,4 +1,6 @@
 #include "GameCore/Rules/Techs/Functions.hpp"
+#include "GameCore/Rules/Techs/Instance.hpp"
+#include "Simulation/ActiveRule.hpp"
 
 namespace GameCore::Rules::Techs {
 
@@ -42,13 +44,9 @@ GameCore::Rules::IInstance * Create() {
     xp2::unimplemented(0x2bf22c0);
 }
 
-// XP2 pending 0x2bf2340
+// Linux XP2 RVA 0x2bf2340
 GameCore::Rules::Techs::Instance & Get() {
-    /* XP2 assembly
-    0x2bf2340: mov    rax,QWORD PTR [rip+0x1014481]        # 3c067c8 <GameCore::Rules::Techs::ms_pkInstance>
-    0x2bf2347: ret
-    */
-    xp2::unimplemented(0x2bf2340);
+    return Simulation::Components::ActiveRule<Instance>("TECHS");
 }
 
 } // namespace GameCore::Rules::Techs

@@ -16,6 +16,7 @@
 #include "GameCore/Utilities/Queue.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Player/Techs/Costs.hpp"
 #include "GameCore/Boost/Manager.hpp"
@@ -132,10 +133,10 @@ Techs::Techs(Simulation::Research::Int speed_percent)
 }
 
 // Linux XP2 RVA 0x2189530
-auto Techs::begin() const -> std::vector<Simulation::Research::TechId>::const_iterator { return iteration.begin(); }
+auto Techs::begin() const -> TechList::const_iterator { return iteration.begin(); }
 
 // Linux XP2 RVA 0x2189540
-auto Techs::end() const -> std::vector<Simulation::Research::TechId>::const_iterator { return iteration.end(); }
+auto Techs::end() const -> TechList::const_iterator { return iteration.end(); }
 
 // Linux XP2 RVA 0x276a270
 Simulation::Research::TechId TechNode::GetType() const { return type; }
@@ -587,7 +588,7 @@ Simulation::Research::Int Techs::GetPercentCompleteAllTechs(const GameCore::Game
         return 100;
     }
     const auto count = std::ranges::count_if(game,
-        [&](Simulation::Research::TechId id) { return HasTech(game, id); });
+        [&](TechTypes type) { return HasTech(game, static_cast<int>(type)); });
     return count > total ? 100 : Simulation::Research::Wrap(count * 100) / total;
 }
 
@@ -599,7 +600,7 @@ bool Techs::IsRemainingTech(const GameCore::Game::Techs& game, Simulation::Resea
 
 // Linux XP2 RVA 0x2b8b010
 bool Techs::MoreToResearch(const GameCore::Game::Techs& game) const {
-    return std::ranges::any_of(game, [&](Simulation::Research::TechId id) { return IsRemainingTech(game, id); });
+    return std::ranges::any_of(game, [&](TechTypes type) { return IsRemainingTech(game, static_cast<int>(type)); });
 }
 
 // Linux XP2 RVA 0x2b8c080
@@ -974,7 +975,8 @@ Simulation::Research::Int Techs::GetFreeTechBoostWonderEra() const { return free
 void Techs::GrantRandomTechs(const GameCore::Game::Techs& game, Simulation::Research::Int count, GameCore::Random& gameplay,
     const Simulation::Research::ResearchEffects& effects) {
     Simulation::Research::Detail::Pool pool;
-    for (const auto id : game.iteration) {
+    for (const auto type : game.GetActiveTechs()) {
+        const auto id = static_cast<int>(type);
         if (Simulation::Research::InRange(game.definitions, id) && game.definitions[id].present
             && !HasTech(game, id) && CanResearch(game, id)) pool.push_back({id, 1});
     }
@@ -1008,7 +1010,8 @@ void Techs::GrantRandomBoostsByEra(const GameCore::Game::Techs& game, Simulation
 void Techs::GrantRandomBoostGoodyHut(const GameCore::Game::Techs& game, Simulation::Research::Int count, GameCore::Random& gameplay,
     Simulation::Research::Int source, const Simulation::Research::ResearchEffects& effects) {
     Simulation::Research::Int earliest = -1;
-    for (const auto id : game.iteration) {
+    for (const auto type : game.GetActiveTechs()) {
+        const auto id = static_cast<int>(type);
         if (!Simulation::Research::InRange(game.definitions, id) || !game.definitions[id].present
             || HasTech(game, id) || HasBoostBeenTriggered(game, id)) continue;
         const auto& definition = game.definitions[id];
@@ -1824,13 +1827,9 @@ GameCore::Game::TechNode & TechNode::Assign(const GameCore::Game::TechNode &) {
     ::xp2::unimplemented(0x2a30ca0);
 }
 
-// XP2 pending 0x276a2e0
+// Linux XP2 RVA 0x276a2e0
 const GameCore::Game::TechList & Techs::GetActiveTechs() const {
-    /* XP2 assembly
-    0x276a2e0: lea    rax,[rdi+0xf0]
-    0x276a2e7: ret
-    */
-    ::xp2::unimplemented(0x276a2e0);
+    return iteration;
 }
 
 // XP2 pending 0x2a2c840
@@ -1903,79 +1902,24 @@ void Techs::Destruct() {
     ::xp2::unimplemented(0x2b8a800);
 }
 
-// XP2 pending 0x2b8b9b0
+// Linux XP2 RVA 0x2b8b9b0
 int Techs::EstimateTurnsTo(GameCore::TechTypes eTech) const {
-    /* XP2 assembly
-    0x2b8b9b0: push   rbp
-    0x2b8b9b1: push   r15
-    0x2b8b9b3: push   r14
-    0x2b8b9b5: push   r12
-    0x2b8b9b7: push   rbx
-    0x2b8b9b8: mov    r14d,esi
-    0x2b8b9bb: mov    r12,rdi
-    0x2b8b9be: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x2b8b9c3: mov    rbx,rax
-    0x2b8b9c6: call   1f5c360 <GameCore::Game::Techs::Get()@plt>
-    0x2b8b9cb: mov    r15,rax
-    0x2b8b9ce: xor    ebp,ebp
-    0x2b8b9d0: cmp    r14d,0xffffffff
-    0x2b8b9d4: je     2b8ba76
-    0x2b8b9da: mov    rdi,r12
-    0x2b8b9dd: mov    esi,r14d
-    0x2b8b9e0: call   1fb8900 <GameCore::Player::Techs::HasTech(GameCore::TechTypes) const@plt>
-    0x2b8b9e5: test   al,al
-    0x2b8b9e7: jne    2b8ba76
-    0x2b8b9ed: mov    rdi,rbx
-    0x2b8b9f0: mov    esi,r14d
-    0x2b8b9f3: call   1f14090 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>::At(unsigned int) const@plt>
-    0x2b8b9f8: test   rax,rax
-    0x2b8b9fb: je     2b8ba76
-    0x2b8b9fd: mov    rdi,r15
-    0x2b8ba00: mov    esi,r14d
-    0x2b8ba03: call   1e19410 <GameCore::Game::Techs::HasTech(GameCore::TechTypes) const@plt>
-    0x2b8ba08: test   al,al
-    0x2b8ba0a: je     2b8ba76
-    0x2b8ba0c: mov    rdi,r15
-    0x2b8ba0f: mov    esi,r14d
-    0x2b8ba12: call   1e47180 <GameCore::Game::Techs::GetTechPrerequisites(GameCore::TechTypes) const@plt>
-    0x2b8ba17: mov    rbx,rax
-    0x2b8ba1a: mov    rdi,rbx
-    0x2b8ba1d: call   1e0ed30 <eastl::vector<GameCore::TechTypes, eastl::allocator>::begin() const@plt>
-    0x2b8ba22: mov    rbp,rax
-    0x2b8ba25: mov    rdi,rbx
-    0x2b8ba28: call   1f7d9b0 <eastl::vector<GameCore::TechTypes, eastl::allocator>::end() const@plt>
-    0x2b8ba2d: mov    r15,rax
-    0x2b8ba30: xor    ebx,ebx
-    0x2b8ba32: cmp    rbp,r15
-    0x2b8ba35: je     2b8ba56
-    0x2b8ba37: nop    WORD PTR [rax+rax*1+0x0]
-    0x2b8ba40: mov    esi,DWORD PTR [rbp+0x0]
-    0x2b8ba43: mov    rdi,r12
-    0x2b8ba46: call   1ed2a70 <GameCore::Player::Techs::EstimateTurnsTo(GameCore::TechTypes) const@plt>
-    0x2b8ba4b: add    ebx,eax
-    0x2b8ba4d: add    rbp,0x4
-    0x2b8ba51: cmp    r15,rbp
-    0x2b8ba54: jne    2b8ba40
-    0x2b8ba56: mov    rdi,r12
-    0x2b8ba59: mov    esi,r14d
-    0x2b8ba5c: call   1e81dd0 <GameCore::Player::Techs::GetTurnsLeft(GameCore::TechTypes) const@plt>
-    0x2b8ba61: mov    ebp,eax
-    0x2b8ba63: test   ebp,ebp
-    0x2b8ba65: jns    2b8ba74
-    0x2b8ba67: mov    esi,r14d
-    0x2b8ba6a: call   1fb9178 <GameCore::Player::Techs::GetResearchCost(GameCore::TechTypes) const@plt>
-    0x2b8ba6f: add    eax,eax
-    0x2b8ba71: lea    ebp,[rax+rax*4]
-    0x2b8ba74: add    ebp,ebx
-    0x2b8ba76: mov    eax,ebp
-    0x2b8ba78: pop    rbx
-    0x2b8ba79: pop    r12
-    0x2b8ba7b: pop    r14
-    0x2b8ba7d: pop    r15
-    0x2b8ba7f: pop    rbp
-    0x2b8ba80: ret
-    */
-    ::xp2::unimplemented(0x2b8b9b0);
+    const auto* upkeep = GetPlayer().active_upkeep();
+    if (!upkeep || &upkeep->techs != this)
+        throw std::logic_error("technology estimate requires the player's active research inputs");
+    const auto& game = upkeep->tech_rules;
+    const Simulation::Research::TechnologyCollection definitions{game.definitions};
+    const auto id = static_cast<int>(eTech);
+    if (id == Simulation::Research::no_tech || HasTech(game, id) || !definitions.At(id) || !game.HasTech(id))
+        return 0;
+
+    // XP2 charges common ancestors once per prerequisite path.
+    unsigned int total = 0;
+    for (const auto prerequisite : game.GetTechPrerequisites(id))
+        total += EstimateTurnsTo(TechTypes{prerequisite});
+    const auto turns = GetTurnsLeft(game, id, upkeep->science);
+    total += turns < 0 ? 10u * GetResearchCost(game, id) : turns;
+    return static_cast<int>(total);
 }
 
 } // namespace GameCore::Player

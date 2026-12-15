@@ -743,10 +743,10 @@ void CheckAcquisitionCosts() {
     f.config.eras = {{1, 0}, {2, 2}};
     f.techs.definitions = {{20, 0}, {25}, {30}};
     f.techs.nodes = {{0}, {1}, {2, false}};
-    f.techs.iteration = {1, 0};
+    f.techs.iteration = {GameCore::TechTypes{1}, GameCore::TechTypes{0}};
     f.culture.definitions = {{15}, {20}};
     f.culture.nodes = {{0}, {1}};
-    f.culture.iteration = {0, 1};
+    f.culture.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}};
     auto& state = f.player;
     state.techs.Reset(f.techs);
     state.culture = GameCore::Player::Culture{f.culture, &owner};

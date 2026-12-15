@@ -530,7 +530,8 @@ Simulation::Diplomacy::Int DiplomaticRelations::FindBestTechtoStealFromPlayer(Si
     if (!technologies || !self || !partner) throw std::invalid_argument("missing alliance research state");
     const auto& game = *technologies;
     Simulation::Diplomacy::Int critical = -1, ordinary = -1;
-    for (Simulation::Diplomacy::Int tech : game) {
+    for (auto type : game) {
+        const auto tech = static_cast<int>(type);
         const auto* definition = game.FindTechnology(tech);
         if (!definition) continue;
         if (!partner->HasTech(game, tech) && !partner->HasBoostBeenTriggered(game, tech)) continue;

@@ -45,12 +45,12 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects {
         techs.definitions = {{25, 0}, {40, 1}};
         techs.eras = {{0, {0}}, {1, {1}}};
         techs.nodes = {{0, true, 25*256}, {1, true, 40*256}};
-        techs.iteration = {0,1};
+        techs.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}};
         techs.boosts = {{0, 40}, {1, 40}};
         culture.definitions = {{20, 0}, {30, 1}};
         culture.eras = {{0, {0}}, {1, {1}}};
         culture.nodes = {{0, true, 20*256}, {1, true, 30*256}};
-        culture.iteration = {0,1};
+        culture.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}};
         culture.boosts = {{0,40}, {1,40}};
         tech = GameCore::Player::Techs{techs};
         civ = GameCore::Player::Culture{culture};

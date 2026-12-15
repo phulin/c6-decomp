@@ -225,7 +225,7 @@ struct Culture final : Simulation::Components::Component {
     std::vector<std::optional<std::string>> unit_civics, improvement_civics;
     std::vector<std::int32_t> great_work_object_types;
     std::vector<CivicNode> nodes;
-    std::vector<Simulation::Civics::CivicId> iteration;
+    CivicList iteration;
     std::vector<Simulation::Civics::Boost> boosts;
     std::vector<Simulation::Civics::Era> eras;
     std::int32_t current_era = -1;
@@ -271,7 +271,6 @@ public:
     // XP2 declaration 0x21dfff0
     // DWARF: eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator end() const;
     eastl::vector<GameCore::CivicTypes>::const_iterator end() const;
-    // XP2 declaration 0x27467b0
     const GameCore::Game::CivicList & GetActiveCivics() const;
     // XP2 declaration 0x2977380
     static GameCore::Game::Culture * CreateComponent();

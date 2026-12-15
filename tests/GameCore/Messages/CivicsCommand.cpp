@@ -353,7 +353,7 @@ void cost() {
     p.SetPolicyChangeMade(true, 3);
     f.techs.definitions.resize(2, {20});
     f.techs.nodes = {{0}, {1}};
-    f.techs.iteration = {0, 1};
+    f.techs.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}};
     f.research = GameCore::Player::Techs(f.techs);
     context.turn = 3;
     check(p.GetCostToUnlockPolicies(context) == 110 && f.cache.GetCostToUnlockPolicies() == 100,
@@ -365,7 +365,7 @@ void cost() {
     f.turns.turn = 30;
     check(f.cache.GetCostToUnlockPolicies() == 110, "scaled floor");
     f.research.acquired[0] = false;
-    f.game.iteration = {0};
+    f.game.iteration = {GameCore::CivicTypes{0}};
     f.turns.turn = 4;
     check(f.cache.GetCostToUnlockPolicies() == 115, "two percent civic progress, purchase rounding");
     unlock.with_faith = true;

@@ -34,59 +34,22 @@ AutoVariableString TreeManagement::toString() const {
     xp2::unimplemented(0x2ba0a40);
 }
 
-// XP2 pending 0x2ba0aa0
-TreeManagement::TreeManagement() {
-    /* XP2 assembly
-    0x2ba0aa0: push   rbx
-    0x2ba0aa1: mov    rbx,rdi
-    0x2ba0aa4: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2ba0aa9: mov    QWORD PTR [rbx+0x18],0x0
-    0x2ba0ab1: pop    rbx
-    0x2ba0ab2: ret
-    */
-    xp2::unimplemented(0x2ba0aa0);
-}
+// Linux XP2 RVA 0x2ba0aa0
+TreeManagement::TreeManagement() : m_maxDepth(0), m_currentDepth(0) {}
 
-// XP2 pending 0x2ba0ac0
-TreeManagement::~TreeManagement() {
-    /* XP2 assembly
-    0x2ba0ac0: jmp    1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x2ba0ac0);
-}
+// Linux XP2 RVA 0x2ba0ac0
+TreeManagement::~TreeManagement() = default;
 
-// XP2 pending 0x2ba0ad0
+// Linux XP2 RVA 0x2ba0ad0
 void TreeManagement::CompleteItem(int item) {
-    /* XP2 assembly
-    0x2ba0ad0: push   rbx
-    0x2ba0ad1: mov    rbx,rdi
-    0x2ba0ad4: movsxd rsi,esi
-    0x2ba0ad7: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2ba0adc: mov    eax,DWORD PTR [rax]
-    0x2ba0ade: mov    ecx,DWORD PTR [rbx+0x1c]
-    0x2ba0ae1: cmp    eax,ecx
-    0x2ba0ae3: cmovl  eax,ecx
-    0x2ba0ae6: mov    DWORD PTR [rbx+0x1c],eax
-    0x2ba0ae9: pop    rbx
-    0x2ba0aea: ret
-    */
-    xp2::unimplemented(0x2ba0ad0);
+    m_currentDepth = std::max(m_currentDepth, m_treeDepth[item]);
 }
 
-// XP2 pending 0x2ba0af0
+// Linux XP2 RVA 0x2ba0af0
 int TreeManagement::GetPercentThroughTree() const {
-    /* XP2 assembly
-    0x2ba0af0: mov    ecx,DWORD PTR [rdi+0x18]
-    0x2ba0af3: test   ecx,ecx
-    0x2ba0af5: je     2ba0aff
-    0x2ba0af7: imul   eax,DWORD PTR [rdi+0x1c],0x64
-    0x2ba0afb: cdq
-    0x2ba0afc: idiv   ecx
-    0x2ba0afe: ret
-    0x2ba0aff: xor    eax,eax
-    0x2ba0b01: ret
-    */
-    xp2::unimplemented(0x2ba0af0);
+    if (!m_maxDepth) return 0;
+    const int scaled = static_cast<int>(static_cast<unsigned int>(m_currentDepth) * 100u);
+    return scaled / m_maxDepth;
 }
 
 } // namespace GameCore::Player

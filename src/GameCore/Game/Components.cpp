@@ -48,14 +48,6 @@
 
 namespace Simulation::Components {
 namespace {
-template<class T>
-struct RuleService final : Component {
-    std::unique_ptr<T> rule = std::make_unique<T>();
-    void Initialize() override { rule->Initialize(); }
-    void InitializePostLoad() override { rule->InitializePostLoad(); }
-    void Uninitialize() override { if (rule) rule->Uninitialize(rule); }
-};
-
 Factory builtin_rule(std::string_view name) {
     if (name == "PLAYERS") return [] { return std::make_unique<GameCore::Rules::Players::Instance>(); };
     if (name == "COMBAT") return [] { return std::make_unique<Combat::StrengthRules>(); };

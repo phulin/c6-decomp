@@ -47,6 +47,14 @@ struct Component {
     virtual void Uninitialize() {}
 };
 
+template<class T>
+struct RuleService final : Component {
+    std::unique_ptr<T> rule = std::make_unique<T>();
+    void Initialize() override { rule->Initialize(); }
+    void InitializePostLoad() override { rule->InitializePostLoad(); }
+    void Uninitialize() override { if (rule) rule->Uninitialize(rule); }
+};
+
 // Each game owns its own singleton slots. Copies of an entry share the slot,
 // so releasing a rule clears all views even if registration moved the entry.
 struct RuleSlot {

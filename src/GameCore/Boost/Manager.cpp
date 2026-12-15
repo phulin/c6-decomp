@@ -60,7 +60,7 @@ void BuildGraph(Game& game, GameCore::Random& gameplay, std::size_t limit, Edit 
                                           : Research::ChooseRandomCost(options, gameplay);
         const auto id = static_cast<Int>(index);
         game.nodes.push_back({id, true, cost});
-        game.iteration.push_back(id);
+        game.iteration.push_back(static_cast<typename decltype(game.iteration)::value_type>(id));
         groups[cost].push_back(id);
     }
 
@@ -263,7 +263,7 @@ namespace GameCore::Game {
 // Linux XP2 RVA 0x2a2c290
 void Techs::ValidateTechs() {
     std::erase_if(nodes, [&](const TechNode& node) { return Simulation::Research::Detail::InvalidTechNode(*this, node); });
-    std::erase_if(iteration, [&](Simulation::Research::TechId id) { return Simulation::Research::Detail::InvalidIterationTech(*this, id); });
+    eastl::erase_if(iteration, [&](TechTypes type) { return Simulation::Research::Detail::InvalidIterationTech(*this, static_cast<int>(type)); });
     for (auto& node : nodes)
         std::erase_if(node.prerequisites, [&](Simulation::Research::TechId id) { return Simulation::Research::Detail::InvalidPrereq(*this, id); });
 }
@@ -278,16 +278,21 @@ using MessageStream::Read;
 using MessageStream::Write;
 constexpr Int current_version = 3;
 
-void WriteList(std::ostream& out, const GameCore::Game::Techs& game, std::span<const TechId> list) {
+void WriteList(std::ostream& out, const GameCore::Game::Techs& game, const auto& list) {
     Write(out, static_cast<std::uint32_t>(list.size()));
-    for (auto id : list) WriteTechnology(out, game, id);
+    for (auto id : list) WriteTechnology(out, game, static_cast<TechId>(id));
 }
 
-void ReadList(std::istream& in, const GameCore::Game::Techs& game, std::vector<TechId>& list) {
+template<class List>
+void ReadList(std::istream& in, const GameCore::Game::Techs& game, List& list) {
     list.clear();
     std::uint32_t count;
     Read(in, count);
-    for (std::uint32_t i = 0; i < count; ++i) ReadTechnology(in, game, list.emplace_back());
+    for (std::uint32_t i = 0; i < count; ++i) {
+        TechId id;
+        ReadTechnology(in, game, id);
+        list.push_back(static_cast<typename List::value_type>(id));
+    }
 }
 } // namespace
 
@@ -369,7 +374,7 @@ std::istream& ReadNodes(std::istream& in, GameCore::Game::Techs& game) {
 std::ostream& WriteTechs(std::ostream& out, const GameCore::Game::Techs& game) {
     Write(out, current_version);
     WriteNodes(out, game);
-    WriteList(out, game, game.iteration);
+    WriteList(out, game, game.GetActiveTechs());
     return out;
 }
 
@@ -503,7 +508,7 @@ namespace GameCore::Game {
 // Linux XP2 RVA 0x2977160
 void Culture::ValidateCivics() {
     std::erase_if(nodes, [&](const CivicNode& node) { return Simulation::Civics::Detail::InvalidCivicNode(*this, node); });
-    std::erase_if(iteration, [&](Simulation::Civics::CivicId id) { return Simulation::Civics::Detail::InvalidIterationCivic(*this, id); });
+    eastl::erase_if(iteration, [&](CivicTypes type) { return Simulation::Civics::Detail::InvalidIterationCivic(*this, static_cast<int>(type)); });
     for (auto& node : nodes)
         std::erase_if(node.prerequisites, [&](Simulation::Civics::CivicId id) { return Simulation::Civics::Detail::InvalidCivicPrereq(*this, id); });
 }

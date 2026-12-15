@@ -613,11 +613,11 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
         techs.definitions = {{5}, {8}};
         techs.nodes = {{0}, {1}};
         techs.nodes[1].prerequisites = {0};
-        techs.iteration = {0, 1};
+        techs.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}};
         civics.definitions = {{3}, {7}};
         civics.nodes = {{0}, {1}};
         civics.nodes[1].prerequisites = {0};
-        civics.iteration = {0, 1};
+        civics.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}};
     } else {
         Research::LoadResearchCatalog(catalog, techs, civics);
         pottery = required_id(techs.definitions, "TECH_POTTERY");
@@ -1346,12 +1346,18 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
             require(live.capitals.contains(id));
             const auto& player = session.player(id);
             const bool science = command == "technologies";
-            const auto& order = science ? live.techs.iteration : live.civics.iteration;
             std::vector<Id> choices;
-            for (auto index : order)
-                if (science ? player.techs.CanResearch(live.techs, index)
-                            : player.culture.CanProgress(live.civics, index))
-                    choices.push_back(index);
+            if (science) {
+                for (auto type : live.techs.GetActiveTechs()) {
+                    const auto index = static_cast<Id>(type);
+                    if (player.techs.CanResearch(live.techs, index)) choices.push_back(index);
+                }
+            } else {
+                for (auto type : live.civics.GetActiveCivics()) {
+                    const auto index = static_cast<Id>(type);
+                    if (player.culture.CanProgress(live.civics, index)) choices.push_back(index);
+                }
+            }
             output << choices.size();
             for (auto index : choices) {
                 const auto& name = science ? live.techs.definitions[index].type_name

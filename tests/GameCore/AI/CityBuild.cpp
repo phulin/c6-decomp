@@ -1441,7 +1441,7 @@ void cultureTurns() {
         row.SetCost(cost);
         row.SetEraReference(1);
         f.techs.definitions.push_back(row);
-        f.techs.iteration.push_back(row.GetCollectionIndex());
+        f.techs.iteration.push_back(static_cast<GameCore::TechTypes>(row.GetCollectionIndex()));
         f.techs.nodes.emplace_back(row.GetCollectionIndex());
     }
     for (int cost : {4, 6, 2, 5}) {
@@ -1788,7 +1788,7 @@ void treeJobs() {
         }
         f.techs.definitions.push_back(tech);
         f.culture.definitions.push_back(civic);
-        f.techs.iteration.push_back(i);
+        f.techs.iteration.push_back(static_cast<GameCore::TechTypes>(i));
         f.techs.nodes.emplace_back(i);
         f.culture.nodes.push_back({i});
     }
@@ -7757,7 +7757,7 @@ struct StrategicLifetimeTest {
             if (i == 1) refs.push_back(GetBoostDefinitions().At(0));
             tech.SetBoostCollectionReference(std::move(refs));
             f.techs.definitions.push_back(tech);
-            f.techs.iteration.push_back(i);
+            f.techs.iteration.push_back(static_cast<GameCore::TechTypes>(i));
             f.techs.nodes.emplace_back(i);
         }
         auto& civic = defs.append(GetCivicDefinitions());

@@ -851,7 +851,7 @@ Simulation::Civics::Int Culture::GetNumCivicsCompleted(const GameCore::Game::Cul
 Simulation::Civics::Int Culture::GetPercentCompleteAllCivics(const GameCore::Game::Culture& game) const {
     const auto n = game.GetNumCivics();
     const auto owned = std::ranges::count_if(game.iteration,
-        [&](Simulation::Civics::CivicId id) { return HasCivic(game, id); });
+        [&](CivicTypes type) { return HasCivic(game, static_cast<int>(type)); });
     return n == 0 || owned > n ? 100 : Simulation::Civics::Wrap(owned * 100) / n;
 }
 
@@ -863,7 +863,7 @@ bool Culture::IsRemainingCivic(const GameCore::Game::Culture& game, Simulation::
 
 // Linux XP2 RVA 0x2a77ee0
 bool Culture::MoreCivics(const GameCore::Game::Culture& game) const {
-    return std::ranges::any_of(game.iteration, [&](Simulation::Civics::CivicId id) { return IsRemainingCivic(game, id); });
+    return std::ranges::any_of(game.iteration, [&](CivicTypes type) { return IsRemainingCivic(game, static_cast<int>(type)); });
 }
 
 // Linux XP2 RVA 0x2a773d0
@@ -1759,7 +1759,8 @@ void Culture::GrantRandomBoostsByEra(const GameCore::Game::Culture& game, Simula
 void Culture::GrantRandomBoostGoodyHut(const GameCore::Game::Culture& game, Simulation::Civics::Int count, GameCore::Random& gameplay,
     Simulation::Civics::Int source) {
     Simulation::Civics::Int earliest = -1;
-    for (const auto id : game.iteration) {
+    for (const auto type : game.GetActiveCivics()) {
+        const auto id = static_cast<int>(type);
         if (!Simulation::Civics::Valid(game.definitions, id) || !game.definitions[id].present
             || HasCivic(game, id) || HasBoostBeenTriggered(game, id)) continue;
         const auto& definition = game.definitions[id];
@@ -1784,7 +1785,8 @@ void Culture::GrantRandomCivics(const GameCore::Game::Culture& game, Simulation:
     const Simulation::Civics::CultureTurn& input) {
     CheckContext(game, input);
     Simulation::Civics::Detail::Pool pool;
-    for (const auto id : game.iteration) {
+    for (const auto type : game.GetActiveCivics()) {
+        const auto id = static_cast<int>(type);
         if (Simulation::Civics::Valid(game.definitions, id) && game.definitions[id].present
             && !HasCivic(game, id) && CanProgress(game, id)) pool.push_back({id, 1});
     }
@@ -2192,13 +2194,9 @@ eastl::vector<GameCore::CivicTypes>::const_iterator Culture::end() const {
     ::xp2::unimplemented(0x21dfff0);
 }
 
-// XP2 pending 0x27467b0
+// Linux XP2 RVA 0x27467b0
 const GameCore::Game::CivicList & Culture::GetActiveCivics() const {
-    /* XP2 assembly
-    0x27467b0: lea    rax,[rdi+0xf0]
-    0x27467b7: ret
-    */
-    ::xp2::unimplemented(0x27467b0);
+    return iteration;
 }
 
 // XP2 pending 0x2977380

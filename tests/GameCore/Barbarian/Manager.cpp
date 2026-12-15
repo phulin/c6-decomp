@@ -73,7 +73,7 @@ GameCore::Game::Techs tech_graph() {
     GameCore::Game::Techs game;
     game.definitions = {{1}, {2}, {3, -1, true}, {4}};
     game.nodes = {{0}, {1}, {2}, {3, false}};
-    game.iteration = {2, 1, 0};
+    game.iteration = {GameCore::TechTypes{2}, GameCore::TechTypes{1}, GameCore::TechTypes{0}};
     return game;
 }
 
@@ -1345,7 +1345,7 @@ void clan_technology() {
     check(choose() == -1 && !f.rng.calls, "no alive majors, no choice");
     f.m.alive_majors.push_back({0, f.t1, f.c1});
     f.m.alive_majors.push_back({1, f.t2, f.c2});
-    f.techs.iteration = {99, 2, 1, 0};
+    f.techs.iteration = {GameCore::TechTypes{99}, GameCore::TechTypes{2}, GameCore::TechTypes{1}, GameCore::TechTypes{0}};
     f.t1.acquired[2] = true;
     f.t1.boost_triggered[1] = true;
     f.owned.acquired[1] = true;
@@ -1365,7 +1365,7 @@ void clan_technology() {
           "critical doubles weight, null tribe unused");
     f.rng.Initialize(2);
     check(choose() == 0 && f.rng.calls == 1, "owner and boost count once per major");
-    f.techs.iteration = {0, 1};
+    f.techs.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}};
     f.rng.Initialize(2);
     check(choose() == 1, "game technology iteration controls the pool order");
 }

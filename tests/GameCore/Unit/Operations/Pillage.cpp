@@ -72,7 +72,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         processor.players[0].valid = true;
         techs.definitions.resize(2);
         techs.nodes = {{0}};
-        techs.iteration = {0};
+        techs.iteration = {GameCore::TechTypes{0}};
         culture.definitions.resize(2);
         grants.types.resize(22);
         const Id type = builder ? 1 : 21;

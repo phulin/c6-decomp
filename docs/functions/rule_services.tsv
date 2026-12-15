@@ -80,3 +80,5 @@ rva	implementation	test	status	limits
 0x2bf23f0	GameCore::Rules::Techs::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bf23b0	GameCore::Rules::Techs::Instance::Read	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bf23c0	GameCore::Rules::Techs::Instance::Write	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
+0x2bd8580	GameCore::Rules::Civics::Get	tests/GameCore/Rules/Services.cpp active_research_rules	implemented	XP2 loads ms_pkInstance at 0x3c06750. Return the current game registry's CIVICS service by reference. Unbound host access throws. Native Create remains pending.
+0x2bf2340	GameCore::Rules::Techs::Get	tests/GameCore/Rules/Services.cpp active_research_rules	implemented	XP2 loads ms_pkInstance at 0x3c067c8. Return the current game registry's TECHS service by reference. Unbound host access throws. Native Create remains pending.

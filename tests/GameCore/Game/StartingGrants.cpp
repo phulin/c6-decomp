@@ -64,8 +64,8 @@ struct Fixture : Effects, Simulation::Religion::FaithEffects, Simulation::Moveme
         culture.definitions = {{40, 0}, {40, 1}, {40, 2}, {40}};
         techs.nodes = {{0}, {1}, {2}, {3}};
         culture.nodes = {{0}, {1}, {2}, {3}};
-        techs.iteration = {2, 1, 3, 4, 0};
-        culture.iteration = {0, 3, 1, -1, 2};
+        techs.iteration = {GameCore::TechTypes{2}, GameCore::TechTypes{1}, GameCore::TechTypes{3}, GameCore::TechTypes{4}, GameCore::TechTypes{0}};
+        culture.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{3}, GameCore::CivicTypes{1}, GameCore::CivicTypes{-1}, GameCore::CivicTypes{2}};
         techs.boosts = {{0, 50}};
         culture.boosts = {{0, 50}};
         grants.eras.resize(3);

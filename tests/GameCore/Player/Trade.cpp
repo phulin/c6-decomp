@@ -661,13 +661,13 @@ void post_boosts() {
     GameCore::Game::Techs techs;
     techs.definitions = {{50, 0}};
     techs.nodes = {{0}};
-    techs.iteration = {0};
+    techs.iteration = {GameCore::TechTypes{0}};
     techs.eras = {{0, {0}}};
     techs.boosts = {{0, 50}};
     GameCore::Game::Culture culture;
     culture.definitions = {{30, 0}};
     culture.nodes = {{0}};
-    culture.iteration = {0};
+    culture.iteration = {GameCore::CivicTypes{0}};
     culture.eras = {{0, {0}}};
     culture.boosts = {{0, 50}};
     GameCore::Player::Techs technology{techs};

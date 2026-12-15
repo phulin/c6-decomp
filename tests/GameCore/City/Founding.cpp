@@ -1261,8 +1261,8 @@ struct PlotFixture : Fixture {
         culture.definitions.resize(5);
         techs.nodes = {{0}, {1}, {2}, {3}};
         culture.nodes = {{0}, {1}, {2}, {3}, {4}};
-        techs.iteration = {0, 1, 2, 3};
-        culture.iteration = {0, 1, 2, 3, 4};
+        techs.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}, GameCore::TechTypes{2}, GameCore::TechTypes{3}};
+        culture.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}, GameCore::CivicTypes{2}, GameCore::CivicTypes{3}, GameCore::CivicTypes{4}};
         roster().techs.acquired.resize(4);
         roster().culture.acquired.resize(5);
         check(commands.MakePlot(target, request), "make purchase request");

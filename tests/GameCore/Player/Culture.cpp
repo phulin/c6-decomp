@@ -440,14 +440,17 @@ void CheckGraph() {
 
 void CheckOwnership() {
     auto game = Example();
+    const auto& active = game.GetActiveCivics();
+    Check(&active == &game.iteration && active.size() == 4, "live civic list");
     GameCore::Player::Culture player{game};
     Check(!player.IsRemainingCivic(game, no_civic) && player.IsRemainingCivic(game, 0),
         "missing definition and unowned choice");
     game.definitions[3].present = false;
-    game.iteration = {3};
+    game.iteration = {GameCore::CivicTypes{3}};
+    Check(active.size() == 1 && active.front() == GameCore::CivicTypes{3}, "active order changes in place");
     Check(!player.IsRemainingCivic(game, 3) && !player.MoreCivics(game), "absent repeatable");
     game.definitions[3].present = true;
-    game.iteration = {0, 1, 2, 3};
+    game.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}, GameCore::CivicTypes{2}, GameCore::CivicTypes{3}};
     Check(!player.CanProgress(game, -1) && !player.CanProgress(game, 4), "invalid or inactive");
     Check(!player.IsCivicRevealed(game, 2) && player.CanProgress(game, 0), "initial state");
     player.TriggerBoost(game, 2);
@@ -469,7 +472,7 @@ void CheckOwnership() {
     Check(!player.IsRemainingCivic(game, 1) && player.IsRemainingCivic(game, 3),
         "only repeatables remain after acquisition");
     Check(player.CanProgress(game, 3) && player.MoreCivics(game), "repeatable remains");
-    game.iteration = {0, 1};
+    game.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}};
     Check(!player.MoreCivics(game) && player.GetPercentCompleteAllCivics(game) == 40, "iteration");
     game.nodes[4].active = true;
     Check(player.HasCivic(game, 4), "reactivation exposes bit");
@@ -1201,7 +1204,7 @@ void CheckGrantEffects() {
     Check(sources == std::vector{7, 2} && gameplay.calls == 2, "village and era sources");
 
     namespace policy = Simulation::Policies;
-    game.iteration = {0, 1, 3};
+    game.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}, GameCore::CivicTypes{3}};
     game.definitions[3].present = false;
     policy::Rules rules;
     rules.policies = {{0}, {0, 0}};
@@ -1311,7 +1314,7 @@ void CheckCapturedCases() {
     // Village native-3, State Workforce. The final draw is conditional.
     game.eras = {{0, {0, 1, 2, 3, 4, 5, 6}}};
     game.current_era = 0;
-    game.iteration = game.eras[0].civics;
+    for (auto id : game.eras[0].civics) game.iteration.push_back(GameCore::CivicTypes{id});
     for (CivicId i = 1; i <= 6; ++i) {
         game.definitions[i] = {i < 3 ? 40 : (i == 3 || i == 6 ? 50 : 70), 0};
         game.nodes.push_back({i});
@@ -1392,7 +1395,6 @@ int main() {
 
 // XP2 test 0x21dffe0 Culture::begin
 // XP2 test 0x21dfff0 Culture::end
-// XP2 test 0x27467b0 Culture::GetActiveCivics
 // XP2 test 0x2977380 Culture::CreateComponent
 // XP2 test 0x2977850 Culture::~Culture
 // XP2 test 0x29778b0 Culture::~Culture

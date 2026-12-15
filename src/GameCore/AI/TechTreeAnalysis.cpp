@@ -107,7 +107,7 @@ void TechTreeAnalysis::Initialize(GameCore::TechTypes tech, const GameCore::Play
     m_isLeaf = true;
     const auto& rules = techRules(player);
     for (const auto id : rules) {
-        const auto prerequisites = rules.GetTechPrerequisites(id);
+        const auto prerequisites = rules.GetTechPrerequisites(static_cast<int>(id));
         if (std::ranges::find(prerequisites, static_cast<int>(tech)) != prerequisites.end()) {
             m_isLeaf = false;
             break;

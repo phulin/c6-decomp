@@ -22,7 +22,8 @@ Graph graph() {
     Graph game;
     game.definitions = {{100, 0}, {60, 1}, {40, 0}, {20, 2}};
     game.nodes = {{0}, {1}, {2}, {3, true, -256, {0}}};
-    game.iteration = {2, 0, 3, 1};
+    using Type = typename decltype(game.iteration)::value_type;
+    game.iteration = {Type{2}, Type{0}, Type{3}, Type{1}};
     game.eras = {{9, {0, 2}}, {3, {1}}, {11, {3}}};
     game.boosts = {{0, 50}, {1, 50}, {2, 50}, {3, 50}};
     return game;
@@ -202,7 +203,7 @@ void random_grants() {
 
 void random_recheck() {
     Fixture f;
-    f.technologies.iteration = {-1, 3, 1, 0, 2, 99};
+    f.technologies.iteration = {GameCore::TechTypes{-1}, GameCore::TechTypes{3}, GameCore::TechTypes{1}, GameCore::TechTypes{0}, GameCore::TechTypes{2}, GameCore::TechTypes{99}};
     f.technologies.definitions[1].present = false;
     f.effects.dispatch = [&](research::ResearchStep step, Id id) {
         if (step == research::ResearchStep::player_acquired && id == 2)

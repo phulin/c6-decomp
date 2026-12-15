@@ -103,7 +103,7 @@ void graph() {
     game.definitions[0].hash = 300;
     game.definitions[1].hash = 400;
     game.nodes = {{1, false, 513, {0, 0, 9}}, {0}, {9}};
-    game.iteration = {9, 0, 1};
+    game.iteration = {GameCore::CivicTypes{9}, GameCore::CivicTypes{0}, GameCore::CivicTypes{1}};
     expect(HashToIndex(game, 400) == 1 && HashToIndex(game, 1) == 1 && HashToIndex(game, 7) == -1 &&
            IndexToHash(game, 0) == 300 && IndexToHash(game, 400) == 400 && IndexToHash(game, 91) == UINT32_MAX,
            "civic lookup by hash and index");
@@ -151,7 +151,7 @@ void graph() {
     std::swap(game.definitions[0], game.definitions[1]);
     ReadCulture(data, game, hashes);
     expect(game.nodes.size() == 2 && game.nodes[0].type == 0 && game.nodes[0].prerequisites == IDs{1, 1} &&
-           game.iteration == IDs{1, 0} && works.works.size() == 1 && works.works.front().name == "A name" &&
+           game.iteration == GameCore::Game::CivicList{GameCore::CivicTypes{1}, GameCore::CivicTypes{0}} && works.works.size() == 1 && works.works.front().name == "A name" &&
            random.calls == 0, "game load validates civic hashes and restores work storage without draws");
     Write(data, 4);
     Write(data, 0);

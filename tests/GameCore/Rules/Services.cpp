@@ -1,4 +1,8 @@
 #include "GameCore/Game/Components.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Rules/Techs/Functions.hpp"
+#include "GameCore/Rules/Civics/Functions.hpp"
 #include "GameCore/Rules/Buildings/Instance.hpp"
 #include "GameCore/Rules/Civics/Instance.hpp"
 #include "GameCore/Rules/Civilizations/Instance.hpp"
@@ -38,6 +42,45 @@ void lifecycle(std::uint32_t expected) {
     receiver.Uninitialize(owner);
 }
 
+void active_research_rules() {
+    using namespace GameCore::Rules;
+    using GameCore::Context::Globals;
+    using Simulation::Components::RuleService;
+    Simulation::Components::Context context;
+    Simulation::Components::Game first(context, {}), second(context, {});
+    GameCore::Game::Instance game;
+    struct Restore {
+        GameCore::Game::Instance* previous;
+        ~Restore() { Globals::ms_pkCurrentGame = previous; }
+    } restore{std::exchange(Globals::ms_pkCurrentGame, &game)};
+    for (auto* owner : {&first, &second}) {
+        game.components = owner;
+        auto& rules = Manager::Get(*owner);
+        rules.Register("TECHS", {});
+        rules.Register("CIVICS", {});
+        rules.Initialize();
+        auto& techs = dynamic_cast<RuleService<Techs::Instance>&>(*rules.entries[0].GetInstance());
+        auto& civics = dynamic_cast<RuleService<Civics::Instance>&>(*rules.entries[1].GetInstance());
+        if (&Techs::Get() != techs.rule.get() || &Civics::Get() != civics.rule.get())
+            throw std::runtime_error("research singleton identity");
+        Techs::Get().last_read_version = owner == &first ? 3 : 7;
+        Civics::Get().last_read_version = owner == &first ? 8 : 4;
+    }
+    game.components = &first;
+    if (Techs::Get().last_read_version != 3 || Civics::Get().last_read_version != 8)
+        throw std::runtime_error("live per-game research rules");
+    first.rules->Uninitialize();
+    try {
+        (void)Techs::Get();
+        throw std::runtime_error("released technology rule still visible");
+    } catch (const std::logic_error&) {}
+    try {
+        (void)Civics::Get();
+        throw std::runtime_error("released civic rule still visible");
+    } catch (const std::logic_error&) {}
+    second.rules->Uninitialize();
+}
+
 template<class Row>
 void prereqs() {
     using namespace GameCore::Definition;
@@ -72,6 +115,7 @@ void prereqs() {
 }
 
 int main() {
+    active_research_rules();
     using namespace GameCore::Rules;
     GameCore::Rules::Manager manager;
     for (auto name : {"BUILDINGS", "CIVICS", "CIVILIZATIONS", "ERA", "GOVERNMENTS", "RELIGIONS", "TECHS"})

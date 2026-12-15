@@ -1,4 +1,6 @@
 #include "GameCore/Rules/Civics/Functions.hpp"
+#include "GameCore/Rules/Civics/Instance.hpp"
+#include "Simulation/ActiveRule.hpp"
 
 namespace GameCore::Rules::Civics {
 
@@ -42,13 +44,9 @@ GameCore::Rules::IInstance * Create() {
     xp2::unimplemented(0x2bd8500);
 }
 
-// XP2 pending 0x2bd8580
+// Linux XP2 RVA 0x2bd8580
 GameCore::Rules::Civics::Instance & Get() {
-    /* XP2 assembly
-    0x2bd8580: mov    rax,QWORD PTR [rip+0x102e1c9]        # 3c06750 <GameCore::Rules::Civics::ms_pkInstance>
-    0x2bd8587: ret
-    */
-    xp2::unimplemented(0x2bd8580);
+    return Simulation::Components::ActiveRule<Instance>("CIVICS");
 }
 
 } // namespace GameCore::Rules::Civics

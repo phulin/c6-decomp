@@ -1,11 +1,14 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 
 #include <array>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+
+void CheckTreeManagement();
 
 namespace {
 
@@ -31,7 +34,7 @@ GameCore::Game::Techs Example() {
     GameCore::Game::Techs game;
     game.definitions = {{25}, {50}, {50, -1, false, true}, {100, -1, true}, {30}};
     game.nodes = {{0}, {1}, {2, true, -256, {0, 1}}, {3}, {4, false}};
-    game.iteration = {0, 1, 2, 3};
+    game.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}, GameCore::TechTypes{2}, GameCore::TechTypes{3}};
     game.boosts = {{1, 40}, {2, 40}, {1, 100}, {3, 50}};
     return game;
 }
@@ -288,10 +291,10 @@ void CheckEligibilityAndCounts() {
     Check(!player.IsRemainingTech(game, no_tech) && player.IsRemainingTech(game, 0),
         "missing definition and unowned choice");
     game.definitions[3].present = false;
-    game.iteration = {3};
+    game.iteration = {GameCore::TechTypes{3}};
     Check(!player.IsRemainingTech(game, 3) && !player.MoreToResearch(game), "absent repeatable");
     game.definitions[3].present = true;
-    game.iteration = {0, 1, 2, 3};
+    game.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}, GameCore::TechTypes{2}, GameCore::TechTypes{3}};
     Check(player.MoreToResearch(game), "new tree has research");
     Check(!player.CanResearch(game, -1) && !player.CanResearch(game, 9), "invalid target");
     Check(!player.IsTechRevealed(game, 2) && player.CanResearch(game, 0), "initial visibility");
@@ -316,7 +319,7 @@ void CheckEligibilityAndCounts() {
     Check(player.GetNumTechsResearched(false) == 4 && player.GetNumTechsResearched(true) == 5,
         "only repeated acquisitions of repeatable technologies count twice");
     Check(player.GetPercentCompleteAllTechs(game) == 80, "iteration count over definition count");
-    game.iteration = {0, 2, 1};
+    game.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{2}, GameCore::TechTypes{1}};
     Check(!player.MoreToResearch(game), "independent iteration order omits repeatable");
     player.SetTech(game, 1, false);
     Check(!player.HasTech(game, 1) && player.GetPercentCompleteAllTechs(game) == 40,
@@ -639,6 +642,52 @@ void CheckBoosts() {
     Check(player == prior, "owned repeatable cannot be boosted");
 }
 
+void CheckEstimate() {
+    using GameCore::TechTypes;
+    auto game = Example();
+    game.nodes[1].AddPrereq(0);
+    const auto& active = game.GetActiveTechs();
+    Check(&active == &game.iteration && active.data() == game.begin(), "live technology list");
+    game.iteration.push_back(TechTypes{2});
+    Check(active.size() == 5 && active.back() == TechTypes{2}, "duplicate active technology retained");
+
+    GameCore::Player::Instance owner;
+    GameCore::Player::Techs player{&owner};
+    player.Initialize(game, owner);
+    GameCore::Game::Culture civics;
+    GameCore::Player::Culture culture{civics};
+    GameCore::Player::Treasury treasury{0};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+    Simulation::PlayerUpkeep upkeep{game, player, treasury, civics, culture, influence, resources};
+    owner.upkeep = &upkeep;
+    auto estimate = [&](int id) { return owner.GetTechs()->EstimateTurnsTo(TechTypes{id}); };
+    upkeep.science.beliefs_q8 = 10 * 256;
+    const auto before = player;
+    Check(estimate(-1) == 0 && estimate(-2) == 0 && estimate(99) == 0 && estimate(4) == 0,
+        "sentinel, missing and inactive technology");
+    game.definitions[3].present = false;
+    Check(!estimate(3), "null technology definition");
+    Check(estimate(2) == 16 && player == before, "shared ancestor charged twice, no state change");
+    player.SetResearchProgress(game, 0, 5 * 256 - 1);
+    Check(estimate(2) == 16, "one tick above two turns");
+    player.overflow_q8 = 1;
+    Check(estimate(2) == 14, "overflow used independently on both paths");
+    player.overflow_q8 = 0;
+    upkeep.science.in_anarchy = true;
+    Check(estimate(2) == 1500, "no yield uses ten times each full cost");
+    upkeep.science.in_anarchy = false;
+    player.queue = {0};
+    player.DoResearch(game, 20 * 256 + 1);
+    Check(!estimate(0) && estimate(2) == 10 && player.CanResearch(game, 1),
+        "completed prerequisite leaves both paths");
+    game.nodes[1].cost_q8 = 21 * 256;
+    Check(estimate(2) == 8, "estimate observes live node cost");
+    player.SetTech(game, 1, true);
+    Check(estimate(1) == 0 && estimate(2) == 5 && player.CanResearch(game, 2),
+        "owned prerequisite skipped");
+}
+
 void CheckTurnsLeft() {
     Check(ComputeTurnsLeft(25, 6400, 0) == -1, "yield guard before remaining cost");
     Check(ComputeTurnsLeft(25, 6401, 1) == 1, "at least one turn");
@@ -782,8 +831,8 @@ void CheckCapturedBoosts() {
     game.definitions.resize(77);
     game.eras = {{0, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}}};
     game.current_era = 0;
-    game.iteration = game.eras[0].technologies;
-    for (const auto id : game.iteration) {
+    for (const auto id : game.eras[0].technologies) {
+        game.iteration.push_back(GameCore::TechTypes{id});
         game.definitions[id] = {id < 3 ? 25 : id < 8 ? 50 : 80, 0};
         game.nodes.push_back({id});
         if (id >= 3) {
@@ -852,6 +901,8 @@ int main() {
         CheckReports();
         CheckTeamResearch();
         CheckBoosts();
+        CheckTreeManagement();
+        CheckEstimate();
         CheckTurnsLeft();
         CheckCapturedPottery();
         CheckGrantEffects();
@@ -886,9 +937,7 @@ int main() {
 // XP2 test 0x2a30b40 TechNode::TechNode
 // XP2 test 0x2a30ca0 TechNode::operator=
 
-// XP2 test 0x276a2e0 Techs::GetActiveTechs
 // XP2 test 0x2a2c840 Techs::~Techs
 // XP2 test 0x2a2c890 Techs::~Techs
 
 // XP2 test 0x2b8a800 Techs::~Techs
-// XP2 test 0x2b8b9b0 Techs::EstimateTurnsTo

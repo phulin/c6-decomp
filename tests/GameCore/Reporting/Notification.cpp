@@ -176,7 +176,7 @@ void gameplay() {
     GameCore::Game::Techs game;
     game.definitions = {{25}, {50}};
     game.nodes = {{0}, {1}};
-    game.iteration = {0, 1};
+    game.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}};
     game.boosts = {{0, 40}, {1, 40}};
     GameCore::Player::Techs techs{game};
     Research::ResearchEffects effects;

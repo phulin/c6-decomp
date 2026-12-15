@@ -11,6 +11,7 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Definition/StockCatalog.hpp"
@@ -21,6 +22,8 @@
 #include <string_view>
 
 namespace {
+using Tech = GameCore::TechTypes;
+using Civic = GameCore::CivicTypes;
 
 using namespace Simulation;
 using namespace Simulation::Research;
@@ -39,7 +42,7 @@ void graph_stream() {
     graph.definitions[1].hash = 0xbcdef012;
     graph.definitions[2].hash = 0x12349876;
     graph.nodes = {{1, false, -9, {2, 0, 2}}, {0}, {2}};
-    graph.iteration = {0, 2, 1, 0};
+    graph.iteration = {Tech{0}, Tech{2}, Tech{1}, Tech{0}};
     const TechId high = static_cast<TechId>(0xbcdef012u);
     expect(IndexToHash(graph, 1) == 0xbcdef012u && IndexToHash(graph, high) == 0xbcdef012u &&
            IndexToHash(graph, 99) == UINT32_MAX && HashToIndex(graph, high) == 1 &&
@@ -83,7 +86,7 @@ void graph_stream() {
     all.put('!');
     ReadTechs(all, loaded);
     expect(loaded.nodes.size() == 2 && loaded.nodes[0].type == 0 && loaded.nodes[1].type == 1 &&
-           loaded.nodes[0].prerequisites == IDs{1} && loaded.iteration == IDs{1, 0, 1} &&
+           loaded.nodes[0].prerequisites == IDs{1} && loaded.iteration == GameCore::Game::TechList{Tech{1}, Tech{0}, Tech{1}} &&
            all.get() == '!', "full graph remaps definitions, validates deleted rows and preserves alignment");
 }
 
@@ -106,19 +109,19 @@ void tech_component() {
            t->archive_id == 0x51ffff && t->nodes.empty(), "registered technology component and archive ID");
     t->definitions = {{12}};
     t->definitions[0].random_costs = {25, 35};
-    t->iteration = {4};
+    t->iteration = {Tech{4}};
     t->nodes = {{4}};
     t->Initialize();
     expect(t->iteration.empty() && t->nodes.empty() && !stream.calls, "component init clears both vectors");
     t->InitializePostLoad();
-    expect(t->iteration == IDs{0} && t->GetTechCost(0) == 35 && stream.calls == 1,
+    expect(t->iteration == GameCore::Game::TechList{Tech{0}} && t->GetTechCost(0) == 35 && stream.calls == 1,
            "both vectors absent rebuild the graph from gameplay RNG");
-    t->iteration.push_back(99);
+    t->iteration.push_back(static_cast<GameCore::TechTypes>(99));
     t->InitializePostLoad();
-    expect(t->iteration == IDs{0, 99} && stream.calls == 1, "populated post-load skips validation and RNG");
+    expect(t->iteration == GameCore::Game::TechList{Tech{0}, Tech{99}} && stream.calls == 1, "populated post-load skips validation and RNG");
     t->iteration.clear();
     t->InitializePostLoad();
-    expect(t->iteration == IDs{0} && t->GetTechCost(0) == 25 && stream.calls == 2 &&
+    expect(t->iteration == GameCore::Game::TechList{Tech{0}} && t->GetTechCost(0) == 25 && stream.calls == 2 &&
            stream.seed == 1495354192u, "missing iteration rebuilds nodes too");
     t->nodes.clear();
     t->InitializePostLoad();
@@ -169,7 +172,7 @@ void culture_component() {
            "culture factory binds the registered component and game archive");
     auto& c = *live;
     c.nodes = {{8}};
-    c.iteration = {8};
+    c.iteration = {Civic{8}};
     c.Initialize();
     std::vector<std::uint32_t> expected;
     for (const auto* key : {"GREATWORKSLOT_ART", "GREATWORKSLOT_ARTIFACT", "GREATWORKSLOT_CATHEDRAL",
@@ -181,7 +184,7 @@ void culture_component() {
         expected.push_back(GameCore::Utilities::MakeHash(key));
     expect(hashes == expected && works.objects && works.objects->artifact == 14 &&
            works.RelicObject() == 17 && works.objects->product == -1 &&
-           c.HasCivic(8) && c.iteration == IDs{8} && !stream.calls, "ordered lookups retain graph");
+           c.HasCivic(8) && c.iteration == GameCore::Game::CivicList{Civic{8}} && !stream.calls, "ordered lookups retain graph");
     c.definitions = {{12}};
     c.definitions[0].random_costs = {25, 35};
     c.InitializePostLoad();
@@ -189,7 +192,7 @@ void culture_component() {
     works.works.emplace_back(0, 1, "", 9);
     c.iteration.clear();
     c.InitializePostLoad();
-    expect(c.iteration == IDs{0} && c.GetCivicCost(0) == 35 && stream.calls == 1,
+    expect(c.iteration == GameCore::Game::CivicList{Civic{0}} && c.GetCivicCost(0) == 35 && stream.calls == 1,
            "missing iteration rebuilds both vectors");
     c.nodes.clear();
     c.InitializePostLoad();
@@ -211,7 +214,7 @@ void validate_civics() {
     game.definitions[1].present = false;
     game.definitions[3].hash = 1;
     game.nodes = {{1}, {2, false, -23, {3, -1, key, 1, 3, 99}}, {key}, {2}, {77}};
-    game.iteration = {99, 0, 3, 1, key, 0, -1};
+    game.iteration = {Civic{99}, Civic{0}, Civic{3}, Civic{1}, Civic{key}, Civic{0}, Civic{-1}};
     const auto& node = game.nodes[1];
     expect(node.GetType() == 2 && !node.IsActive() && node.GetCost() == -23 &&
            &node.GetPrereqs() == &node.prerequisites && Simulation::Civics::Detail::MatchesCivic(node, 2) &&
@@ -228,7 +231,7 @@ void validate_civics() {
     expect(game.nodes.size() == 3 && game.nodes[0].type == 2 && !game.nodes[0].active &&
            game.nodes[0].cost_q8 == -23 && game.nodes[0].prerequisites == IDs{3, key, 3} &&
            game.nodes[1].type == key && game.nodes[2].type == 2 && game.HasCivic(2) &&
-           game.iteration == IDs{0, 3, key, 0}, "filter without deduplication or cross-list checks");
+           game.iteration == GameCore::Game::CivicList{Civic{0}, Civic{3}, Civic{key}, Civic{0}}, "filter without deduplication or cross-list checks");
     game.definitions.clear();
     game.ValidateCivics();
     expect(game.iteration.empty() && game.nodes.empty(), "no surviving definitions");
@@ -242,7 +245,7 @@ void validate_techs() {
     t.definitions[1].present = false;
     t.definitions[2].hash = 1;
     t.nodes = {{-1}, {1}, {2, false, 123, {1, 3, -1, 3, 42, hash}}, {hash}, {2}, {42}};
-    t.iteration = {1, 2, 42, 0, 3, 2, hash, -1};
+    t.iteration = {Tech{1}, Tech{2}, Tech{42}, Tech{0}, Tech{3}, Tech{2}, Tech{hash}, Tech{-1}};
     expect(t.FindTechnology(hash) == &t.definitions[0] && t.FindTechnology(2) == &t.definitions[2] &&
            !t.FindTechnology(1) && !t.FindTechnology(42), "index first even for a null slot, then hash");
     expect(Research::Detail::InvalidTechNode(t, t.nodes.front()) && !Research::Detail::InvalidTechNode(t, t.nodes[2]) &&
@@ -251,7 +254,7 @@ void validate_techs() {
     t.ValidateTechs();
     expect(t.nodes.size() == 3 && t.nodes[0].type == 2 && !t.nodes[0].active && t.nodes[0].cost_q8 == 123 &&
            t.nodes[0].prerequisites == IDs{3, 3, hash} && t.nodes[1].type == hash && t.nodes[2].type == 2 &&
-           t.iteration == IDs{2, 0, 3, 2, hash}, "stable filters preserve duplicates and unpaired definitions");
+           t.iteration == GameCore::Game::TechList{Tech{2}, Tech{0}, Tech{3}, Tech{2}, Tech{hash}}, "stable filters preserve duplicates and unpaired definitions");
     expect(t.begin() == t.iteration.begin() && t.end() == t.iteration.end() && t.GetTechCost(hash) == 40,
            "iteration range and definition fallback on a saved hash");
     GameCore::Player::Techs player{t};
@@ -312,7 +315,8 @@ void nodes() {
     }
     expect(tech->prerequisites == IDs{3, 2, 1} && civic->prerequisites == IDs{3, 2, 1},
            "first occurrence including self");
-    t.iteration = c.iteration = {1, 2};
+    t.iteration = {Tech{1}, Tech{2}};
+    c.iteration = {Civic{1}, Civic{2}};
     t.ClearTechs();
     c.ClearCivics();
     expect(t.nodes.empty() && c.nodes.empty() && t.iteration.empty() && c.iteration.empty(),
@@ -346,7 +350,7 @@ void fixed_graphs() {
     t.InitializeNewGame(random);
     c.InitializeNewGame(random);
     expect(t.GetNumTechs() == 4 && c.GetNumCivics() == 4 && t.nodes.size() == 3 &&
-           c.nodes.size() == 3 && t.iteration == IDs{0, 2, 3} && c.iteration == t.iteration,
+           c.nodes.size() == 3 && t.iteration == GameCore::Game::TechList{Tech{0}, Tech{2}, Tech{3}} && c.iteration == GameCore::Game::CivicList{Civic{0}, Civic{2}, Civic{3}},
            "definition count includes null slots and iteration skips them");
     expect(t.nodes[0].prerequisites == IDs{3, 2} && c.nodes[0].prerequisites == IDs{3, 2} &&
            t.nodes[2].prerequisites.empty() && c.nodes[2].prerequisites.empty() &&
@@ -364,7 +368,7 @@ void fixed_graphs() {
     expect(t.nodes.empty() && c.nodes.empty() && t.iteration.empty() && c.iteration.empty() &&
            t.GetNumTechs() == 4 && c.GetNumCivics() == 4, "reset preserves definitions");
     t.nodes = {{0}};
-    c.iteration = {0};
+    c.iteration = {Civic{0}};
     t.definitions.front().random_costs = c.definitions.front().random_costs = {700};
     t.BuildTechs(random, false);
     c.BuildCivics(random, false);
@@ -1595,6 +1599,33 @@ void requirement_boosts() {
     expect(!f.b.boost_triggered[38], "uninitialize detaches requirement");
 }
 
+void stock_progression(const GameCore::Game::Techs& techs, const GameCore::Game::Culture& civics) {
+    GameCore::Player::Instance owner;
+    GameCore::Player::Techs research{&owner};
+    research.Initialize(techs, owner);
+    GameCore::Player::Culture culture{civics};
+    GameCore::Player::Treasury treasury{0};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+    Simulation::PlayerUpkeep upkeep{techs, research, treasury, civics, culture, influence, resources};
+    owner.upkeep = &upkeep;
+    upkeep.science.beliefs_q8 = 10 * 256;
+    const auto lookup = [&](std::string_view name) {
+        for (auto type : techs.GetActiveTechs())
+            if (techs.definitions.at(static_cast<int>(type)).type_name == name) return type;
+        throw std::runtime_error("missing stock technology");
+    };
+    const auto pottery = lookup("TECH_POTTERY");
+    const auto writing = lookup("TECH_WRITING");
+    const auto currency = lookup("TECH_CURRENCY");
+    expect(research.EstimateTurnsTo(currency) == 20 && !research.CanResearch(techs, static_cast<int>(writing)),
+           "stock Pottery, Writing, Currency path");
+    research.queue = {static_cast<int>(pottery)};
+    research.DoResearch(techs, 25 * 256);
+    expect(research.EstimateTurnsTo(currency) == 17 && research.CanResearch(techs, static_cast<int>(writing)),
+           "stock completion changes estimate and eligibility");
+}
+
 template<class Game>
 void archived(Game& game, GameCore::Random& random) {
     for (const auto& row : game.definitions) {
@@ -1639,7 +1670,12 @@ void archived(Game& game, GameCore::Random& random) {
         for (auto ref : node.GetPrereqs()) std::cout << ' ' << ref;
         std::cout << '\n';
     }
-    for (auto id : game.iteration) std::cout << id << ' ';
+    const auto& active = [&]() -> const auto& {
+        if constexpr (std::is_same_v<Game, GameCore::Game::Culture>) return game.GetActiveCivics();
+        else return game.GetActiveTechs();
+    }();
+    expect(&active == &game.iteration, "stock graph active list identity");
+    for (auto id : active) std::cout << static_cast<int>(id) << ' ';
     std::cout << '\n';
 }
 
@@ -1670,6 +1706,7 @@ int main(int argc, char** argv) {
                 LoadResearchCatalog(argv[2], techs, culture);
             archived(culture, random);
             archived(techs, random);
+            stock_progression(techs, culture);
             return 0;
         }
         expect(argc == 1, "unexpected arguments");

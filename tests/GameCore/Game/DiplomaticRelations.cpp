@@ -529,7 +529,7 @@ void TestAllianceYields() {
     GameCore::Game::Techs graph;
     graph.nodes = {{0}, {1}};
     graph.definitions = {{100}, {100}};
-    graph.iteration = {0, 1};
+    graph.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}};
     GameCore::Player::Techs self{graph}, partner{graph};
     g.technologies = &graph;
     g.sources[0].techs = &self;
@@ -885,7 +885,7 @@ void TestResearch() {
         graph.boosts.push_back({i, 40});
     }
     graph.definitions[4].repeatable = true;
-    graph.iteration = {2, -1, 1, 0, 3, 4};
+    graph.iteration = {GameCore::TechTypes{2}, GameCore::TechTypes{-1}, GameCore::TechTypes{1}, GameCore::TechTypes{0}, GameCore::TechTypes{3}, GameCore::TechTypes{4}};
     GameCore::Player::Techs a{graph}, b{graph};
     a.acquired[0] = true;
     b.acquired[2] = b.acquired[3] = b.acquired[4] = true;

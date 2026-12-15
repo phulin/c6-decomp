@@ -25,8 +25,9 @@ void WriteList(std::ostream& out, const Rows& rows, Emit emit) {
     for (const auto& row : rows) emit(row);
 }
 
-template<class T, class Extract>
-void ReadList(std::istream& in, std::vector<T>& rows, Extract extract) {
+template<class Rows, class Extract>
+void ReadList(std::istream& in, Rows& rows, Extract extract) {
+    using T = typename Rows::value_type;
     rows.clear();
     for (auto left = ReadCount(in); left; --left) {
         T row{};
@@ -270,7 +271,7 @@ std::istream& ReadGreatWork(std::istream& in, Hashes hashes, GameCore::Game::Gre
 std::ostream& WriteCulture(std::ostream& out, const GameCore::Game::Culture& game, Hashes hashes) {
     Write(out, culture_version);
     WriteList(out, game.nodes, [&](const auto& node) { WriteCivicNode(out, game, node); });
-    WriteCivicList(out, game, game.iteration);
+    WriteList(out, game.GetActiveCivics(), [&](auto type) { WriteCivic(out, game, static_cast<CivicId>(type)); });
     if (game.works)
         WriteList(out, game.works->works, [&](const auto& work) { WriteGreatWork(out, hashes, work); });
     else Write(out, 0u);
@@ -284,7 +285,11 @@ std::istream& ReadCulture(std::istream& in, GameCore::Game::Culture& game, Hashe
     game.ClearCivics();
     if (version >= 5) {
         ReadList(in, game.nodes, [&](auto& node) { ReadCivicNode(in, game, node); });
-        ReadCivicList(in, game, game.iteration);
+        ReadList(in, game.iteration, [&](GameCore::CivicTypes& type) {
+            CivicId id;
+            ReadCivic(in, game, id);
+            type = GameCore::CivicTypes{id};
+        });
     }
     if (game.works)
         ReadList(in, game.works->works, [&](auto& work) { ReadGreatWork(in, hashes, work); });

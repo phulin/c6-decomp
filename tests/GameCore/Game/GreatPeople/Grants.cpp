@@ -463,12 +463,12 @@ void earned_boosts() {
     f.techs.definitions = {{25, 0}, {50, 1}};
     f.techs.eras = {{0, {0}}, {1, {1}}};
     f.techs.nodes = {{0}, {1}};
-    f.techs.iteration = {1, 0};
+    f.techs.iteration = {GameCore::TechTypes{1}, GameCore::TechTypes{0}};
     f.techs.boosts = {{0, 40}, {1, 40}};
     f.culture.definitions = {{40, 0}};
     f.culture.eras = {{0, {0}}};
     f.culture.nodes = {{0}};
-    f.culture.iteration = {0};
+    f.culture.iteration = {GameCore::CivicTypes{0}};
     f.culture.boosts = {{0, 40}};
     auto& first = f.units.State(0);
     first.techs = GameCore::Player::Techs{f.techs};

@@ -486,7 +486,8 @@ void acquisition() {
 void previous_era() {
     Fixture f;
     f.config.eras = {{100, 0}, {101, 2}};
-    f.techs.iteration = f.culture.iteration = {1};
+    f.techs.iteration = {GameCore::TechTypes{1}};
+    f.culture.iteration = {GameCore::CivicTypes{1}};
     f.techs.definitions[1].era = f.culture.definitions[1].era = 0;
     f.defs.resources[0].tech = 1;
     f.defs.resources[1] = {456, 2, "bonus", 1, 1};

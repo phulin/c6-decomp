@@ -10,6 +10,7 @@
 #include "GameCore/Game/Components.hpp"
 #include "GameCore/Random.hpp"
 
+#include <EASTL/vector.h>
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -312,7 +313,7 @@ struct Techs final : Simulation::Components::Component {
     // One nullable PrereqTech name per object, in collection order.
     std::vector<std::optional<std::string>> unit_techs, building_techs, improvement_techs, district_techs;
     std::vector<TechNode> nodes;
-    std::vector<Simulation::Research::TechId> iteration;
+    TechList iteration;
     std::vector<GameCore::Definition::Boost> boosts;
     const Culture* culture = nullptr; // For mixed boost rows.
     std::vector<Simulation::Research::Era> eras;
@@ -331,8 +332,8 @@ struct Techs final : Simulation::Components::Component {
     void InitializePostLoad() override;
     void ValidateTechs();
     [[nodiscard]] const GameCore::Definition::Technology* FindTechnology(std::uint32_t key) const;
-    [[nodiscard]] auto begin() const -> std::vector<Simulation::Research::TechId>::const_iterator;
-    [[nodiscard]] auto end() const -> std::vector<Simulation::Research::TechId>::const_iterator;
+    [[nodiscard]] auto begin() const -> TechList::const_iterator;
+    [[nodiscard]] auto end() const -> TechList::const_iterator;
     [[nodiscard]] std::int32_t TechCostPercentChangeAfterGameEra() const;
     [[nodiscard]] std::int32_t TechCostPercentChangeBeforeGameEra() const;
     void ClearTechs();
@@ -354,7 +355,6 @@ private:
     GameCore::Random* gameplay_ = nullptr; // Borrowed from the game for component lifecycle calls.
 
 public:
-    // XP2 declaration 0x276a2e0
     const GameCore::Game::TechList & GetActiveTechs() const;
     // XP2 declaration 0x2a2c840
     // XP2 declaration 0x2a2c890
@@ -568,7 +568,6 @@ private:
 public:
     // XP2 declaration 0x2b8a800
     void Destruct();
-    // XP2 declaration 0x2b8b9b0
     int EstimateTurnsTo(GameCore::TechTypes eTech) const;
 };
 

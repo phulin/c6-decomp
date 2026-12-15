@@ -317,7 +317,8 @@ void StartingGrants::SetAllTechsByPreviousEra(Id owner, Id era) {
     const Id chronology = game.config.eras.at(era).chronology;
     if (chronology < 2) return;
     auto& state = State(owner);
-    for (Id tech : techs.iteration) {
+    for (auto type : techs.GetActiveTechs()) {
+        const auto tech = static_cast<int>(type);
         if (tech < 0 || static_cast<std::size_t>(tech) >= techs.definitions.size() ||
             !earlier(game.config, chronology, techs.definitions[tech].era)) continue;
         state.techs.acquired.at(tech) = true;
@@ -341,7 +342,8 @@ void StartingGrants::SetAllCivicsByPreviousEra(Id owner, Id era) {
     const Id chronology = game.config.eras.at(era).chronology;
     if (chronology < 2) return;
     Id last = -1;
-    for (Id civic : civics.iteration) {
+    for (auto type : civics.GetActiveCivics()) {
+        const auto civic = static_cast<int>(type);
         if (civic < 0 || static_cast<std::size_t>(civic) >= civics.definitions.size() ||
             !earlier(game.config, chronology, civics.definitions[civic].era)) continue;
         auto& culture = State(owner).culture;

@@ -4044,7 +4044,8 @@ Simulation::Int ClansManager::GetBestTechStealForTribe(Instance*, GameCore::Rand
     const auto& knowledge = *manager->knowledge;
     const auto& techs = knowledge.technologies;
     GameCore::Utilities::WeightedVector<Simulation::Int, 1> choices;
-    for (Simulation::Int tech : techs) {
+    for (auto type : techs) {
+        const auto tech = static_cast<int>(type);
         const auto* definition = techs.FindTechnology(tech);
         if (!definition || definition->IsRepeatable() || knowledge.techs.HasTech(techs, tech)) continue;
         Simulation::Int weight = 0;

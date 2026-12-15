@@ -324,12 +324,12 @@ void wonder_boosts() {
     f.techs.definitions = {{25, 0}};
     f.techs.eras = {{0, {0}}};
     f.techs.nodes = {{0, true, 25 * 256}};
-    f.techs.iteration = {0};
+    f.techs.iteration = {GameCore::TechTypes{0}};
     f.techs.boosts = {{0, 40}};
     f.culture.definitions = {{20, 0}};
     f.culture.eras = {{0, {0}}};
     f.culture.nodes = {{0, true, 20 * 256}};
-    f.culture.iteration = {0};
+    f.culture.iteration = {GameCore::CivicTypes{0}};
     f.culture.boosts = {{0, 40}};
     f.roster.techs = GameCore::Player::Techs{f.techs};
     f.roster.culture = GameCore::Player::Culture{f.culture};
