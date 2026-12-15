@@ -5,7 +5,6 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/City/Yields.hpp"
-#include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/Treasury.hpp"
 
@@ -17,6 +16,7 @@
 #include <string>
 #include <vector>
 
+namespace Simulation::Combat { struct MeleeUnit; }
 namespace Simulation::FoundCity { struct Player; }
 namespace Simulation::Initialization { struct GrantPlayer; }
 namespace GameCore::Game { struct Signals; }

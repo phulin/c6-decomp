@@ -1,4 +1,5 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"

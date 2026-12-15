@@ -1,4 +1,5 @@
 #include "GameCore/Map/CityContainer.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "RecycledIDContainer.hpp"

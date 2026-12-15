@@ -1,99 +1,89 @@
 #pragma once
 
+#include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Combat/Manager.hpp"
-#include "GameEffects/Requirements/SimpleRequirement.hpp"
+#include <cstdint>
 
-#include <map>
-#include <span>
-
-namespace GameCore::City {
-
-struct Instance;
-
-struct Placement;
-
-} // namespace GameCore::City
-
-namespace GameCore::Player { struct Governors; }
-namespace GameEffects { class RequirementSystem; }
 namespace Simulation::Movement { struct Unit; }
-namespace GameCore::Map::Improvement { struct Yields; }
-namespace Simulation::RangedOperations { struct Actor; }
-namespace GameCore::City { struct Religion; }
-namespace Simulation::RestRepair { struct District; }
-namespace Simulation::UnitUpgrade { struct Territory; }
 
-namespace Simulation::Combat {
+namespace GameCore {
 
-// Bind the shared city and plot stores. Districts are those of the healing
-// unit's player. Improvement rates are indexed by definition collection index.
-struct HealingWorld {
-    const GameCore::Map::Improvement::Yields& plots;
-    const GameCore::City::Placement& cities;
-    std::map<std::int32_t, const GameCore::Player::Governors*> governors{};
-    std::span<const RestRepair::District> districts{};
-    std::span<const std::int32_t> improvement_rates{};
-    const UnitUpgrade::Territory* diplomacy = nullptr;
-    [[nodiscard]] const GameCore::City::Instance* GetPurchasedByCity(PlotCoord) const;
+enum class TerritoryTypes : int {
+    NO_TERRITORY = -1, ALL_TERRITORIES = 0, FRIENDLY_TERRITORY = 1, NEUTRAL_TERRITORY = 2, ENEMY_TERRITORY = 3
 };
 
 }
 
-namespace Simulation::Combat {
+namespace GameCore::Unit {
 
-// These counters already live on the movement unit and the combat actor.
-void SetHealAfterAction(Simulation::Movement::Unit&, bool);
-[[nodiscard]] bool CanHealAfterAction(const Simulation::Movement::Unit&);
+struct HealthModifiers {
+    std::int32_t enemy = 0;
+    std::int32_t neutral = 0;
+    std::int32_t friendly = 0;
 
-}
+    void Reset(Simulation::Movement::Unit&);
+    bool operator==(const HealthModifiers&) const = default;
+    void ChangeUniversalHealing(std::int32_t delta);
+    void ChangeFriendlyTerritoryHeal(std::int32_t delta);
+    void ChangeNeutralTerritoryHeal(std::int32_t delta);
+    void ChangeEnemyTerritoryHeal(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetExtraFriendlyHeal() const;
+    [[nodiscard]] std::int32_t GetExtraNeutralHeal() const;
+    [[nodiscard]] std::int32_t GetExtraEnemyHeal() const;
 
-namespace Simulation::Combat {
-
-struct ParticipantID {
-    std::int32_t owner = -1;
-    std::uint32_t id = UINT32_MAX;
-    auto operator<=>(const ParticipantID&) const = default;
+public:
+    // XP2 declaration 0x2c2ca00
+    // DWARF: AutoVariableString toString() const;
+    AutoVariableString toString() const;
 };
 
-struct ProposedCombat {
-    const MeleeUnit* attacker = nullptr;
-    std::optional<std::int32_t> attacking_district_owner{};
-    const MeleeUnit* defender = nullptr;
-    std::optional<std::int32_t> defending_district_owner{};
-    [[nodiscard]] bool PlayerIsAttacking(std::int32_t owner) const;
-    [[nodiscard]] bool HasPlayer(std::int32_t owner) const;
-    [[nodiscard]] bool HasUnit(ParticipantID) const;
-    [[nodiscard]] std::uint32_t GetVersusType() const;
+struct HealthReligionModifiers {
+    std::int32_t enemy = 0, neutral = 0, friendly = 0;
+
+    void Reset();
+    bool operator==(const HealthReligionModifiers&) const = default;
+    void ChangeUniversalHealingReligion(std::int32_t delta);
+    void ChangeFriendlyTerritoryHealReligion(std::int32_t delta);
+    void ChangeNeutralTerritoryHealReligion(std::int32_t delta);
+    void ChangeEnemyTerritoryHealReligion(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetExtraFriendlyHealReligion() const;
+    [[nodiscard]] std::int32_t GetExtraNeutralHealReligion() const;
+    [[nodiscard]] std::int32_t GetExtraEnemyHealReligion() const;
+
+public:
+    // XP2 declaration 0x2c2ca60
+    // DWARF: AutoVariableString toString() const;
+    AutoVariableString toString() const;
 };
+
+} // namespace GameCore::Unit
+
+namespace Simulation::Combat {
+
+struct MeleeUnit;
+
+enum class Territory : std::int32_t { none = -1, all, friendly, neutral, enemy };
+
+// The caller owns the operation queue and unit lifetime. Kill is a manager request.
+class DeathEffects {
+public:
+    virtual ~DeathEffects() = default;
+    virtual void Kill(MeleeUnit& unit, bool delay, std::int32_t player) = 0;
+};
+
+class HealthEffects : public DeathEffects {
+public:
+    virtual ~HealthEffects() = default;
+    virtual void DamageChanged(const MeleeUnit& unit, std::int32_t current, std::int32_t previous,
+                               std::int32_t maximum) = 0;
+    virtual bool HealOperationAtFront(const MeleeUnit& unit) = 0;
+    virtual void ClearOperations(MeleeUnit& unit) = 0;
+    virtual void UnitHealed(const MeleeUnit& unit, std::int32_t requested, std::int32_t actual) = 0;
+};
+
+// Manager entry points. Only the manager checks for death after damage.
+void ChangeDamage(MeleeUnit& unit, std::int32_t delta, std::int32_t player, HealthEffects& effects);
+bool DoDelayedDeath(MeleeUnit& unit, DeathEffects& effects);
 
 } // namespace Simulation::Combat
-
-namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x2435240
-struct PlayerIsAttacking final : ConstRequirement {
-    PlayerIsAttacking();
-    static const char* GetTypeName();
-    bool OnInitialize(const RequirementParameters&) override;
-    static void GetTypeInfo(GameEffects::TypeInfo&);
-};
-
-// Linux XP2 RVA 0x2435180
-struct OpponentIsWounded final : ConstRequirement {
-    OpponentIsWounded();
-    static const char* GetTypeName();
-    bool OnInitialize(const RequirementParameters&) override;
-    static void GetTypeInfo(GameEffects::TypeInfo&);
-};
-
-// Linux XP2 RVA 0x24355b0
-struct UnitDamageMinimum final : ConstRequirement {
-    UnitDamageMinimum();
-    static const char* GetTypeName();
-    bool OnInitialize(const RequirementParameters&) override;
-    static void GetTypeInfo(GameEffects::TypeInfo&);
-};
-
-} // namespace GameEffects::Requirements

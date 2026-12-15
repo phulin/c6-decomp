@@ -1,4 +1,5 @@
 #include "GameComponentFixture.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Unit/Activation.hpp"

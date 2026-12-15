@@ -1,4 +1,5 @@
 #include "GameEffects/Instance.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/Effects/UnitTeleport.hpp"

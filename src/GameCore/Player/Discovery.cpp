@@ -1,4 +1,6 @@
 #include "GameCore/Player/Discovery.hpp"
+#include "Simulation/TurnUnit.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/EventManager.hpp"

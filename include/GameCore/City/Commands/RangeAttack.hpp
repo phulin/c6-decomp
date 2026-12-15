@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Combat/Manager.hpp"
 
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/City/Turn.hpp"

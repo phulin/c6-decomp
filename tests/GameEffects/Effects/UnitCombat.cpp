@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/UnitCombat.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "UnitOwnerFixture.hpp"
 #include "UnitAmountEffectFixture.hpp"
 

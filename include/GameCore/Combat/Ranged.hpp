@@ -12,7 +12,7 @@
 #include <map>
 
 namespace GameCore::FreeCities { struct Manager; }
-namespace Simulation { struct PlayerBuildingProduction; }
+namespace Simulation { struct PlayerBuildingProduction; struct TurnDistrict; struct CityEndEffects; }
 namespace Simulation::CityRangeAttack { struct District; struct Manager; }
 namespace Simulation::FoundCity { struct Player; }
 namespace GameCore::City { struct Instance; }

@@ -9,6 +9,8 @@ struct GrantPlayer;
 }
 
 namespace GameCore::Map { class UnitContainer; }
+namespace Simulation::SkipTurn { struct MoveServices; }
+namespace Simulation { struct UnitEndPlot; }
 
 namespace Simulation {
 

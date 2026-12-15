@@ -1,4 +1,5 @@
 #include "Serialization/PlayerFaithStream.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "Serialization/PlayerID.hpp"
 
 #include "Serialization/MessageStream.hpp"

@@ -14,7 +14,7 @@ namespace Simulation::Elimination { struct World; }
 namespace Simulation::Messages { struct PauseState; }
 namespace Simulation::Wonders { struct World; }
 namespace Simulation::YieldMonitor { struct Context; }
-namespace Simulation { struct ZoningDefinition; }
+namespace Simulation { struct ZoningDefinition; class TurnEffects; }
 
 namespace Simulation::Initialization {
 

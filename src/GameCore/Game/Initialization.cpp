@@ -1,4 +1,5 @@
 #include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -891,6 +892,10 @@ Id Initializer::GetGameEndTurn() const {
     const Id offset = config.turn_limit == 0xdef9f0af ? 1 : start;
     return static_cast<Id>(static_cast<std::uint32_t>(max_turns) + offset);
 }
+
+Id& Initializer::BindAutoplayResumeAs() noexcept { return processor.autoplay.resume_as; }
+
+Id& Initializer::BindLocalObserver() noexcept { return processor.local_observer; }
 
 // Linux XP2 RVA 0x2b5a7b0
 void Initializer::InitializePlayerProcessor() {

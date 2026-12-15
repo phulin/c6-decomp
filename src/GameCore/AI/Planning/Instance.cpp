@@ -1,4 +1,5 @@
 #include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Combat/Ranged.hpp"

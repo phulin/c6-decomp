@@ -1,9 +1,10 @@
 #pragma once
 
 #include "GameCore/Configuration/Game/Instance.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "Simulation/AutoplayEffects.hpp"
 #include "Simulation/Initialization/PlayerStorage.hpp"
 #include "Simulation/Initialization/StartPositioner.hpp"
+#include "Simulation/PlayerTurn.hpp"
 
 #include <array>
 #include <cstdint>
@@ -17,6 +18,9 @@
 #include <utility>
 #include <vector>
 
+namespace GameCore::Game::Capabilities { class Manager; }
+namespace GameCore::Phase { class Processor; }
+namespace GameCore { class Random; }
 namespace Simulation::Components { struct Game; }
 namespace GameCore::Game { class VictoryManager; }
 namespace GameCore::City::Commands { struct Manager; }
@@ -201,10 +205,10 @@ struct Initializer {
     bool initialized = false, initializing = false;
     std::uint32_t game_state_locks = 0;
     Id max_turns = 0;
-    Id& autoplay_resume_as = processor.autoplay.resume_as;
+    Id& autoplay_resume_as = BindAutoplayResumeAs();
     PlayerStorageView player_view{this};
     bool& manager_initialized = player_view.storage->initialized;
-    Id& local_observer = processor.local_observer;
+    Id& local_observer = BindLocalObserver();
     std::array<GameCore::Player::Instance, 64>& players = player_view.storage->players;
     // Lists traverse the first 64 allocation slots. Deallocation leaves a -1 hole.
     std::vector<Id>& allocation = player_view.storage->allocation;
@@ -389,6 +393,11 @@ struct Initializer {
     bool DisableVisibilityUpdateMessages(bool disabled) noexcept;
     [[nodiscard]] bool IsGenerating() const noexcept;
     bool InitializeNewGame();
+
+private:
+    // Bind the original processor fields without exposing its layout to initializer users.
+    Id& BindAutoplayResumeAs() noexcept;
+    Id& BindLocalObserver() noexcept;
 };
 
 } // namespace Simulation::Initialization

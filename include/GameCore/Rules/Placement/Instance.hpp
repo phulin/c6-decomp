@@ -8,6 +8,8 @@
 #include "GameCore/Rules/IInstance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
+namespace Simulation::SkipTurn { struct Effects; }
+
 namespace Simulation::Initialization { struct UnitType; }
 namespace Simulation::Components {
 

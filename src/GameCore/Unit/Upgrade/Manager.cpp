@@ -1,4 +1,5 @@
 #include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/City/Founding.hpp"

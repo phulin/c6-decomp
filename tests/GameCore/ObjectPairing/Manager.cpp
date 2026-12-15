@@ -1,4 +1,6 @@
 #include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"

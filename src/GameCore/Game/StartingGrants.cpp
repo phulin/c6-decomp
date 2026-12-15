@@ -1,4 +1,6 @@
 #include "GameCore/City/BuildingProduction.hpp"
+#include "Simulation/TurnUnit.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/Game/Initialization.hpp"

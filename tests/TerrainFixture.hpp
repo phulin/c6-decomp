@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

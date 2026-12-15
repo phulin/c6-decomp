@@ -4,7 +4,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 
 #include "GameCore/City/WorkerCityID.hpp"
-#include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Pathfinder/PathCache.hpp"

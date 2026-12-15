@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Combat/Ranged.hpp"
+#include "GameCore/Player/Processor.hpp"
 
 namespace Simulation::Test {
 

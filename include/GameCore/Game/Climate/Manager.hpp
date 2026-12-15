@@ -44,6 +44,8 @@ struct OneOff;
 
 } // namespace GameCore::Game::Climate
 
+namespace Simulation::World { struct PossibleEvent; }
+
 namespace Simulation::Weather {
 struct Context;
 struct Pending;

@@ -1,4 +1,5 @@
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Commands/Relocation.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Player/Discovery.hpp"
 #include "ConstructionFixture.hpp"

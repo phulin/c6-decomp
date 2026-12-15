@@ -1,4 +1,5 @@
 #include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/Initialization.hpp"

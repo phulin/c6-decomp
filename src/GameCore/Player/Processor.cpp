@@ -1,4 +1,5 @@
 #include "GameCore/Game/Gossip/Manager.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/City/Founding.hpp"

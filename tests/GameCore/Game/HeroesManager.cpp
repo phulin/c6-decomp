@@ -1,4 +1,5 @@
 #include "GameCore/City/BuildQueue.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/UnitTraining.hpp"

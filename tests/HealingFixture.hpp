@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Unit/HealthModifiers.hpp"
+#include "Simulation/Combat/MeleeUnit.hpp"
 
 #include <stdexcept>
 #include <string>

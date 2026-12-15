@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/BuildQueue/Wonders.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"

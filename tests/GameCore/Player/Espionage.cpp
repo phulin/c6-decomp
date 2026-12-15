@@ -1,4 +1,5 @@
 #include "GameCore/Player/SpyRecords.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/AI/Control/Callbacks.hpp"
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameCore/Player/Espionage.hpp"

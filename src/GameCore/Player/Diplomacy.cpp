@@ -1,4 +1,5 @@
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Game/Initialization.hpp"
 

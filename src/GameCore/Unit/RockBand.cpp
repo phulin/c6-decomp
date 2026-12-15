@@ -1,4 +1,6 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "Simulation/TurnUnit.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"

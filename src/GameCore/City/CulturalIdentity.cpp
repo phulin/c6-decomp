@@ -1,4 +1,5 @@
 #include "GameCore/City/CulturalIdentity.hpp"
+#include "GameCore/Player/Processor.hpp"
 
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Culture.hpp"

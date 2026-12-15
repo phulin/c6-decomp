@@ -4,14 +4,20 @@
 #include "GameCore/City/Commands/BaseHandler.hpp"
 
 #include "GameCore/Game/Component/IInstance.hpp"
+#include "GameCore/Map/IInstance.hpp"
 #include "GameCore/City/BuildQueueNode.hpp"
 #include "GameCore/City/ProductionDiagnostics.hpp"
 #include "GameCore/City/WorkerCityID.hpp"
-#include "GameCore/Player/Processor.hpp"
 
+#include <functional>
+#include <map>
 #include <memory>
+#include <optional>
+#include <span>
 #include <variant>
+#include <vector>
 
+namespace GameCore::Phase { class Processor; }
 namespace GameCore::Definition { struct Improvement_XP2; }
 namespace Simulation::CityRangeAttack { struct Manager; }
 namespace Simulation::CityTransfer { struct World; }

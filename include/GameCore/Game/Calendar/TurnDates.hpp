@@ -1,7 +1,5 @@
 #pragma once
 
-#include "GameCore/Player/Processor.hpp"
-
 #include <cstdint>
 #include <iosfwd>
 #include <span>

@@ -37,6 +37,30 @@ struct CombatConditions {
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x2435240
+struct PlayerIsAttacking final : ConstRequirement {
+    PlayerIsAttacking();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+};
+
+// Linux XP2 RVA 0x2435180
+struct OpponentIsWounded final : ConstRequirement {
+    OpponentIsWounded();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+};
+
+// Linux XP2 RVA 0x24355b0
+struct UnitDamageMinimum final : ConstRequirement {
+    UnitDamageMinimum();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+};
+
 // Linux XP2 RVA 0x23744f0
 // Linux XP2 RVA 0x2374920
 class AttackerPlotRequirement : public SimpleRequirement {

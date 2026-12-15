@@ -1,4 +1,5 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/District/Turn.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

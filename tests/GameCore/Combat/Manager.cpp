@@ -1,4 +1,5 @@
 #include "GameCore/Combat/Manager.hpp"
+#include "Simulation/Combat/Healing.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
@@ -1129,7 +1130,3 @@ int main()
         return 1;
     }
 }
-
-// XP2 test 0x2c2ca00 HealthModifiers::toString
-
-// XP2 test 0x2c2ca60 HealthReligionModifiers::toString

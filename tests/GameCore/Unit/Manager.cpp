@@ -1,4 +1,5 @@
 #include <type_traits>
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

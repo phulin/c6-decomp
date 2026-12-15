@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Barbarian/Manager.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Unit/Manager.hpp"
 

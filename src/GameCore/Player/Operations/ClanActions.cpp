@@ -1,4 +1,5 @@
 #include "GameCore/Player/Operations/ClanActions.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"

@@ -1,11 +1,11 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Combat/Manager.hpp"
 #include "GameEffects/Effects/UnitEffect.hpp"
 #include "GameEffects/ObjectInterfaces.hpp"
 #include "GameCore/Rules/IInstance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
-#include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 
 #include <array>
@@ -32,6 +32,23 @@ std::int32_t GetNumHolySitesFollowingReligion(const ReligionStats&, bool founded
 }
 
 namespace Simulation::Combat {
+
+struct ParticipantID {
+    std::int32_t owner = -1;
+    std::uint32_t id = UINT32_MAX;
+    auto operator<=>(const ParticipantID&) const = default;
+};
+
+struct ProposedCombat {
+    const MeleeUnit* attacker = nullptr;
+    std::optional<std::int32_t> attacking_district_owner{};
+    const MeleeUnit* defender = nullptr;
+    std::optional<std::int32_t> defending_district_owner{};
+    [[nodiscard]] bool PlayerIsAttacking(std::int32_t owner) const;
+    [[nodiscard]] bool HasPlayer(std::int32_t owner) const;
+    [[nodiscard]] bool HasUnit(ParticipantID) const;
+    [[nodiscard]] std::uint32_t GetVersusType() const;
+};
 
 // Signed Q8. Bind live ever-alive players in manager order or supply a resolved count.
 std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit*, const GameCore::Game::Religion&,

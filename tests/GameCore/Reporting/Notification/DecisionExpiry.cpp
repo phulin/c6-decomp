@@ -1,4 +1,5 @@
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/Reporting/Notification/DecisionExpiry.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"

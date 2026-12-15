@@ -2,7 +2,7 @@
 
 #include "AutoVariableString.hpp"
 #include "FAutoArchive.hpp"
-#include "GameCore/Combat/Manager.hpp"
+#include "Simulation/Combat/MeleeUnit.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "GameCore/Unit/GreatPerson.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"

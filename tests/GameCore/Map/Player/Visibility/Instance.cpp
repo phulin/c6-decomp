@@ -1,4 +1,5 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "ConstructionFixture.hpp"
 
 #include <iostream>

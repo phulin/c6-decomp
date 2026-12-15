@@ -1,4 +1,5 @@
 #include "Serialization/PlayerQuestsStream.hpp"
+#include "Simulation/TurnUnit.hpp"
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"

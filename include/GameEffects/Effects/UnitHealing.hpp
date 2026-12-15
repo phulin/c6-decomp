@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Unit/HealthModifiers.hpp"
+#include "Simulation/Combat/Healing.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 
 namespace GameEffects::Effects {

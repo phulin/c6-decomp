@@ -1,4 +1,5 @@
 #include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/Game/Gossip/Manager.hpp"
 #include "ConstructionFixture.hpp"
 

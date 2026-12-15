@@ -18649,7 +18649,7 @@ rva	module	origin
 0x237b430	GameEffects/Requirements/Combat	method
 0x237b530	GameEffects/Requirements/Combat	method
 0x237b740	GameEffects/Requirements/Combat	method
-0x237b8c0	GameCore/Unit/HealthModifiers	method
+0x237b8c0	GameEffects/Requirements/Combat	method
 0x237b9c0	GameEffects/Requirements/Combat	method
 0x237bb90	GameEffects/Requirements/Combat	method
 0x237bd60	GameEffects/Requirements/Combat	method
@@ -18833,7 +18833,7 @@ rva	module	origin
 0x2385980	GameEffects/Requirements/Standing	method
 0x2385b20	GameEffects/Requirements/Standing	method
 0x2385b80	GameEffects/Requirements/Standing	method
-0x2385e00	GameCore/Unit/HealthModifiers	method
+0x2385e00	GameEffects/Requirements/Combat	method
 0x2385e90	GameEffects/Requirements/PlayerIsBarbarian	method
 0x2385ea0	GameEffects/Requirements/PlayerIsBarbarian	method
 0x2385eb0	GameEffects/Requirements/PlayerIsBarbarian	method
@@ -19103,7 +19103,7 @@ rva	module	origin
 0x2395ef0	GameEffects/Requirements/Unit	method
 0x2395fd0	GameEffects/Requirements/Unit	method
 0x2396030	GameEffects/Requirements/Unit	method
-0x23961c0	GameCore/Unit/HealthModifiers	method
+0x23961c0	GameEffects/Requirements/Combat	method
 0x23962c0	GameEffects/Requirements/UnitDeathKilledBySpecificUnitType	method
 0x23962d0	GameEffects/Requirements/UnitDeathKilledBySpecificUnitType	method
 0x23962e0	GameEffects/Requirements/UnitDeathKilledBySpecificUnitType	method
@@ -22617,13 +22617,13 @@ rva	module	origin
 0x2435120	GameEffects/Requirements/Combat	method
 0x2435140	GameEffects/Requirements/Combat	method
 0x2435160	GameEffects/Requirements/Combat	method
-0x2435180	GameCore/Unit/HealthModifiers	method
+0x2435180	GameEffects/Requirements/Combat	method
 0x24351a0	GameEffects/Requirements/Combat	method
 0x24351c0	GameEffects/Requirements/Combat	method
 0x24351e0	GameEffects/Requirements/Combat	method
 0x2435200	GameEffects/Requirements/Combat	method
 0x2435220	GameEffects/Requirements/Player	method
-0x2435240	GameCore/Unit/HealthModifiers	method
+0x2435240	GameEffects/Requirements/Combat	method
 0x2435260	GameEffects/Requirements/PlayerIsBarbarian	method
 0x2435280	GameEffects/Requirements/PlayerIsMajor	method
 0x24352a0	GameEffects/Requirements/Player	method
@@ -22650,7 +22650,7 @@ rva	module	origin
 0x2435550	GameEffects/Requirements/Plot	method
 0x2435570	GameEffects/Requirements/Plot	method
 0x2435590	GameEffects/Requirements/RandomValueLessThan	method
-0x24355b0	GameCore/Unit/HealthModifiers	method
+0x24355b0	GameEffects/Requirements/Combat	method
 0x24355d0	GameEffects/Requirements/UnitDeathKilledBySpecificUnitType	method
 0x24355f0	GameEffects/Requirements/UnitDeathKilledByUnit	method
 0x2435610	GameEffects/Requirements/UnitDeathSpecificUnitType	method
@@ -32119,7 +32119,7 @@ rva	module	origin
 0x2514c80	GameEffects/Memory/Allocator	method
 0x2514cb0	GameEffects/Memory/Allocator	method
 0x2514cc0	GameEffects/Memory/Allocator	method
-0x2514da0	GameCore/Unit/HealthModifiers	method
+0x2514da0	GameEffects/Requirements/Combat	method
 0x2514df0	GameEffects/Memory/Allocator	method
 0x2514e70	GameEffects/Registry	method
 0x2514ed0	GameEffects/Factories/RequirementFactory	method
@@ -32750,7 +32750,7 @@ rva	module	origin
 0x252c440	GameEffects/Memory/Allocator	method
 0x252c450	GameEffects/Memory/Allocator	method
 0x252c530	GameEffects/Memory/Allocator	method
-0x252c540	GameCore/Unit/HealthModifiers	method
+0x252c540	GameEffects/Requirements/Combat	method
 0x252c590	GameEffects/Memory/Allocator	method
 0x252c610	GameEffects/Registry	method
 0x252c670	GameEffects/Factories/RequirementFactory	method
@@ -33977,7 +33977,7 @@ rva	module	origin
 0x2555b80	GameEffects/Memory/Allocator	method
 0x2555bb0	GameEffects/Memory/Allocator	method
 0x2555bc0	GameEffects/Memory/Allocator	method
-0x2555ca0	GameCore/Unit/HealthModifiers	method
+0x2555ca0	GameEffects/Requirements/Combat	method
 0x2555cf0	GameEffects/Memory/Allocator	method
 0x2555d70	GameEffects/Registry	method
 0x2555dd0	GameEffects/Factories/RequirementFactory	method
@@ -56528,8 +56528,8 @@ rva	module	origin
 0x2c2c5f0	GameCore/Map/Signal	method
 0x2c2c740	GameCore/IndexList	method
 0x2c2c780	GameCore/Unit/CombatModifiers	method
-0x2c2ca00	GameCore/Combat/Manager	method
-0x2c2ca60	GameCore/Combat/Manager	method
+0x2c2ca00	GameCore/Unit/HealthModifiers	method
+0x2c2ca60	GameCore/Unit/HealthModifiers	method
 0x2c2cac0	GameCore/Unit/Movement	method
 0x2c2cb60	GameCore/Unit/Sight/Manager	method
 0x2c2cbc0	GameCore/Unit/Instance	method

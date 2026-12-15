@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/Deploy.hpp"
+#include "Simulation/TurnUnit.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "ConstructionFixture.hpp"

@@ -11,7 +11,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
-#include "GameCore/Unit/HealthModifiers.hpp"
+#include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 
 #include <algorithm>

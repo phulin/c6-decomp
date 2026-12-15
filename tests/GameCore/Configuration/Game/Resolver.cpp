@@ -1,4 +1,5 @@
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Configuration/Game/Resolver.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 

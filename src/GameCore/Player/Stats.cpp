@@ -1,4 +1,5 @@
 #include "GameCore/City/Districts/Production.hpp"
+#include "Simulation/Combat/MeleeUnit.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

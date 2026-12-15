@@ -5,8 +5,7 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Game/Component/IInstance.hpp"
-
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Map/IInstance.hpp"
 
 #include <functional>
 #include <map>
@@ -15,10 +14,11 @@
 
 namespace Simulation::Components { struct Game; }
 namespace GameCore::Player { struct Improvements; }
+namespace GameCore::Unit { struct Manager; }
 
 namespace Simulation {
 struct DistrictWork;
-
+struct TurnUnit;
 }
 
 namespace GameCore::ObjectPairing {

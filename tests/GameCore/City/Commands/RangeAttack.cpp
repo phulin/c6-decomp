@@ -1,4 +1,5 @@
 #include "GameCore/City/Districts/Production.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameCore/Reporting/Notification/Decisions.hpp"
 #include "GameCore/Player/Districts/Production.hpp"

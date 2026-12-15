@@ -1,4 +1,6 @@
 #include "GameCore/City/Growth.hpp"
+#include "Simulation/TurnUnit.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

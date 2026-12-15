@@ -1,4 +1,5 @@
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Processor.hpp"
 
 #include <iostream>
 #include <stdexcept>

@@ -1,5 +1,8 @@
 #include "GovernorEffectFixture.hpp"
+#include "Simulation/Combat/Healing.hpp"
+#include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
+#include "GameEffects/Requirements/Combat.hpp"
 #include "GameEffects/Effects/UnitHealing.hpp"
 #include "HealingFixture.hpp"
 #include "ConstructionFixture.hpp"
@@ -251,3 +254,7 @@ int main() {
         return 1;
     }
 }
+
+// XP2 test 0x2c2ca00 HealthModifiers::toString
+
+// XP2 test 0x2c2ca60 HealthReligionModifiers::toString

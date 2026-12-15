@@ -1,4 +1,5 @@
 #include "GameCore/City/Citizens.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"

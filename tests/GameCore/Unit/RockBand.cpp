@@ -1,6 +1,7 @@
 #include "TourismEffectFixture.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Player/CultureRows.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Espionage.hpp"

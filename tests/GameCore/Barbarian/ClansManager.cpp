@@ -1,4 +1,5 @@
 #include "GameCore/City/UnitTraining.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Player/Processor.hpp"

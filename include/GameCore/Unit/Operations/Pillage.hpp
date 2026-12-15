@@ -8,6 +8,7 @@
 namespace Simulation::UnitOperations { struct PillageParameters; }
 namespace Simulation::UnitOperations { struct RepairParameters; }
 namespace Simulation::CoastalRaid { struct World; }
+namespace Simulation::Combat { class HealthEffects; }
 
 namespace Simulation::UnitPillage {
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "Simulation/Component.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Signal.hpp"

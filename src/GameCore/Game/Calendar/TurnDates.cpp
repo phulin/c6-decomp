@@ -1,4 +1,5 @@
 #include "GameCore/Game/Calendar/TurnDates.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/District/Pillage.hpp"
 

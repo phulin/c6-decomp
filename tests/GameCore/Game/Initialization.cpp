@@ -658,6 +658,8 @@ void test_processor() {
     Fixture f;
     auto& g = f.game;
     auto& t = f.turn;
+    expect(&g.autoplay_resume_as == &t.autoplay.resume_as && &g.local_observer == &t.local_observer,
+           "initializer aliases the processor's autoplay and observer fields");
     t.active_count = 2;
     t.human_first_activated = true;
     t.processing_automation = 7;

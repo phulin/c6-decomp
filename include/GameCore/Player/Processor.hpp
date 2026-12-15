@@ -4,11 +4,11 @@
 #include "XP2/Types.hpp"
 #include "Simulation/PlayerDecisions.hpp"
 #include "Simulation/NotificationUpdate.hpp"
-#include "GameCore/Combat/Manager.hpp"
+#include "Simulation/AutoplayEffects.hpp"
+#include "Simulation/PlayerTurn.hpp"
+#include "GameCore/Unit/Movement.hpp"
 #include "GameCore/Definition/TurnPhase.hpp"
 #include "GameCore/Map/Feature/Volcano.hpp"
-#include "GameCore/Unit/Movement.hpp"
-#include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "GameCore/Random.hpp"
 
 #include <array>
@@ -27,47 +27,6 @@ namespace GameCore::Game::Capabilities { class Manager; }
 namespace GameCore::Unit { struct Manager; }
 
 namespace Simulation {
-
-struct PlayerTurn {
-    bool valid = false;
-    bool alive = false;
-    bool human = false;
-    bool major = false;
-    bool simultaneous = false;
-
-    bool active = false;
-    bool needs_activation = false;
-    bool needs_activation_event = false;
-    bool first_activation = false;
-    bool automation_processed = false;
-    bool turn_complete = false;
-    bool game_turn_complete = false;
-    std::uint32_t phase_updates = 0;
-    std::uint32_t turn_updates = 0;
-    std::uint32_t ai_updates = 0;
-    std::int32_t blocking_state = 0;
-
-    [[nodiscard]] bool IsAlive() const noexcept;
-    [[nodiscard]] bool NeedsTurnActivate() const noexcept;
-    [[nodiscard]] bool IsTurnActive() const noexcept;
-    [[nodiscard]] bool CanUnreadyTurn(std::uint32_t mode, bool processing) const noexcept;
-    [[nodiscard]] bool IsSimultaneousTurns(std::uint32_t mode) const noexcept;
-    [[nodiscard]] bool NeedsSimultaneousActivate(bool simultaneous_turns) const noexcept;
-    [[nodiscard]] bool NeedsSequentialActivate(bool simultaneous_turns) const noexcept;
-    [[nodiscard]] bool NeedsTurnActivateUpdate() const noexcept;
-    [[nodiscard]] bool IsTurnActiveComplete() const noexcept;
-    [[nodiscard]] bool IsTurnActiveAndUpdated() const noexcept;
-    [[nodiscard]] bool PreviouslyActiveThisTurn() const noexcept;
-    [[nodiscard]] bool IsTurnComplete() const noexcept;
-    [[nodiscard]] bool IsGameTurnComplete() const noexcept;
-    bool SetGameTurnComplete(bool complete) noexcept;
-    [[nodiscard]] bool HasProcessedAutomation() const noexcept;
-    void SetNeedsTurnActivate(bool value) noexcept;
-    [[nodiscard]] std::uint32_t GetPhaseUpdateCount() const noexcept;
-    [[nodiscard]] std::uint32_t GetTurnUpdateCount() const noexcept;
-    [[nodiscard]] std::uint32_t GetAITurnUpdateCount() const noexcept;
-    bool operator==(const PlayerTurn&) const = default;
-};
 
 // Player-scoped dependencies of the turn manager. Each step is a
 // synchronous call. In particular, cities and units here are player managers,
@@ -160,68 +119,8 @@ struct CityEndTurn {
     void DoEndTurn(std::int32_t turn);
 };
 
-struct UnitEndPlot {
-    std::int32_t index;
-    bool water = false;
-    std::int32_t fallout_turns = 0;
-    std::optional<std::int32_t> fallout_turn{}; // plot property 0x170a779f
-};
-
-// Borrow the same movement, combat and operation records used during play.
-// The host refreshes the plot and resolved healing inputs when the unit moves.
-struct TurnUnit {
-    Simulation::Movement::Unit& movement;
-    Combat::MeleeUnit& health;
-    SkipTurn::Operations& operations;
-    Combat::HealingContext healing{};
-    UnitEndPlot* plot = nullptr;
-    PlotCoord location{-9999, -9999};
-    std::int32_t type = -1, hero_class = -1;
-    bool human = false;
-    std::int32_t& fallout_resistance = health.fallout_resistance;
-    std::int32_t& water_resistance = health.water_resistance;
-    std::optional<std::int32_t> lifespan{};       // 0xb16c65f9
-    std::optional<std::int32_t>& movement_plot = movement.movement_plot;
-
-    std::int32_t& ranged_modifier = health.ranged_modifier;
-    std::int32_t hero_strength_per_turn = 0; // 0xa5429035
-    bool hero_fortify = false; // 0xe222b493
-
-    [[nodiscard]] bool IsDelayedDeath() const noexcept;
-    [[nodiscard]] std::uint32_t GetActivityType() const noexcept;
-    [[nodiscard]] bool IsAutomated() const noexcept;
-    [[nodiscard]] std::int32_t GetWMDFalloutResistance() const noexcept;
-    [[nodiscard]] std::int32_t GetWaterDamageResistance() const noexcept;
-    void SetEligibleToHeal(bool eligible) noexcept;
-    void Heal(Combat::HealthEffects& effects);
-};
-
-enum class UnitLoss { fallout, water, expired, hero_expired };
-
-struct UnitLossNotification {
-    Simulation::Movement::Id unit;
-    UnitLoss cause;
-    std::uint32_t type;
-    std::int32_t owner;
-    PlotCoord location;
-    std::optional<std::int32_t> hero_class{};
-};
-
-struct UnitEndEffects : Combat::HealthEffects {
-    using Id = Simulation::Movement::Id;
-
-    virtual std::int32_t WaterDamage() const = 0;
-    virtual std::int32_t FalloutDamage() const = 0;
-    virtual TurnUnit& FindUnit(Id id) = 0;
-    virtual void ReportUnit(Id id, std::uint32_t type, std::optional<std::int32_t> value = {}) = 0;
-    virtual void NotifyLoss(UnitLossNotification notification) = 0;
-    virtual void SignalProperty(Id id, std::uint32_t key) = 0;
-    virtual void UnitTakeMovementDamage(Id id, std::int32_t plot) = 0;
-    virtual void EndHeroTurn(Id id) = 0;
-    virtual void ReportActivity(Id id, std::uint32_t activity) = 0;
-    virtual void Destroy(Id id) = 0;
-};
-
+struct TurnUnit;
+struct UnitEndEffects;
 struct UnitStart;
 struct ImprovementCapture;
 
@@ -530,19 +429,7 @@ struct TurnNotifications {
 namespace GameCore::Configuration::Game { struct Instance; }
 namespace GameCore::Phase { class Processor; }
 
-namespace Simulation {
-
-class TurnEffects;
-
-struct AutoplayEffects {
-    GameCore::Configuration::Game::Instance* config = nullptr;
-    std::function<void(std::int32_t)> control_changed{}, local_changed{}, swap_visibility{};
-    std::function<void()> restore_visibility{};
-    std::function<void(bool)> script{};
-    bool visibility_messages_disabled = false;
-};
-
-}
+namespace Simulation { class TurnEffects; }
 
 namespace GameCore::Game::Autoplay {
 

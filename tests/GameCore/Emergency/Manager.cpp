@@ -1,4 +1,5 @@
 #include "ConstructionFixture.hpp"
+#include "GameEffects/ProposedCombat.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/City/Transfer.hpp"

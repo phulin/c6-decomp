@@ -1,4 +1,5 @@
 #include "GameCore/Player/CultureRows.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "DistrictAmountEffectFixture.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

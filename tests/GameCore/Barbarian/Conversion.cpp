@@ -1,4 +1,5 @@
 #include "GameCore/City/Citizens.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Barbarian/Conversion.hpp"
 #include "GameCore/Rules/Manager.hpp"

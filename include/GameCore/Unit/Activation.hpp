@@ -4,7 +4,7 @@
 #include "Simulation/PlayerDecisions.hpp"
 #include "GameCore/Game/Climate/ResourceConsumed.hpp"
 #include "GameCore/Player/Resources.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "Simulation/TurnUnit.hpp"
 
 #include <array>
 #include <cstdint>
@@ -14,6 +14,8 @@
 #include <span>
 #include <vector>
 
+namespace GameCore::Player { struct TurnManager; }
+namespace Simulation { class TurnEffects; }
 namespace Simulation::Initialization { struct Initializer; struct GrantPlayer; }
 namespace Simulation::CityTransfer { struct Roster; }
 

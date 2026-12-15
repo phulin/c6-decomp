@@ -1,4 +1,8 @@
 #include "GameCore/Unit/Commands/HeroNavalGoldRaid.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/HealthModifiers.hpp"
 
 #include "HeroCommandState.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"

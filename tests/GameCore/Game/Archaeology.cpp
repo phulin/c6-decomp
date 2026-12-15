@@ -1,4 +1,6 @@
 #include "GameComponentFixture.hpp"
+#include "Simulation/TurnUnit.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Buildings.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/Map/CityContainer.hpp"
+#include "Simulation/AutoplayEffects.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"

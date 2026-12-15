@@ -1,6 +1,7 @@
 #include "DiplomaticSubjects.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "PlayerAmountEffectFixture.hpp"
+#include "Simulation/TurnUnit.hpp"
 #include "GameEffects/Effects/Visibility.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"

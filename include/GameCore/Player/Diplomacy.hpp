@@ -7,6 +7,7 @@
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 
+namespace Simulation::Combat { struct MeleeUnit; struct MeleeContext; enum class CombatType : std::uint32_t; }
 namespace Simulation::Congress { struct EmergencyStore; }
 namespace GameCore::City { struct Placement; }
 namespace GameCore::Player { struct Stats; }

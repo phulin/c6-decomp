@@ -152,6 +152,24 @@ const Initialization::UnitType* CombatConditions::OpponentDefinition(const GameE
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x237b8c0
+void OpponentIsWounded::GetTypeInfo(GameEffects::TypeInfo&) {}
+
+// Linux XP2 RVA 0x2514da0
+OpponentIsWounded::OpponentIsWounded() = default;
+
+// Linux XP2 RVA 0x2385e00
+void PlayerIsAttacking::GetTypeInfo(GameEffects::TypeInfo&) {}
+
+// Linux XP2 RVA 0x252c540
+PlayerIsAttacking::PlayerIsAttacking() = default;
+
+// Linux XP2 RVA 0x23961c0
+void UnitDamageMinimum::GetTypeInfo(GameEffects::TypeInfo&) {}
+
+// Linux XP2 RVA 0x2555ca0
+UnitDamageMinimum::UnitDamageMinimum() = default;
+
 // Linux XP2 RVA 0x24fd020
 AttackerPlotRequirement::AttackerPlotRequirement(Simulation::Requirements::CombatConditions& data) : data_(data) {}
 

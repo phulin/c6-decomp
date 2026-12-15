@@ -5,6 +5,8 @@
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
+namespace Simulation::SkipTurn { struct Effects; }
+
 namespace Simulation::UnitOwner {
 
 using Unit = GameCore::Unit::Instance;
