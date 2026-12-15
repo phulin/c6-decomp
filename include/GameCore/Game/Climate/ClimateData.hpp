@@ -26,15 +26,14 @@ using World::PossibleEvent;
 
 namespace GameCore::Game::Climate {
 
+// Linux XP2 RVA 0x273b300 (implicit copy constructor)
+// Linux XP2 RVA 0x2734e80 (implicit move constructor)
+// Linux XP2 RVA 0x2730510 (implicit copy assignment)
+// Linux XP2 RVA 0x2730580 (implicit move assignment)
+// Linux XP2 RVA 0x2734ab0 (implicit destructor)
 struct Storm {
     // Linux XP2 RVA 0x2734f20
     Storm() = default;
-    // Linux XP2 RVA 0x273b300
-    Storm(const Storm&) = default;
-    // Linux XP2 RVA 0x2734e80
-    Storm(Storm&&) noexcept = default;
-    Storm& operator=(const Storm&) = default;
-    Storm& operator=(Storm&&) noexcept = default;
     Storm(Simulation::Weather::Id kind, Simulation::Weather::Id turn, Simulation::Weather::Id start, Simulation::Weather::Id current, Simulation::Weather::Id wind, Simulation::Weather::Id strength,
           std::vector<Simulation::Weather::Id> path = {}, std::vector<Simulation::Weather::Id> hits = {}, std::string label = {}, bool live = true);
 
@@ -45,26 +44,19 @@ struct Storm {
     [[nodiscard]] Simulation::Weather::Id GetTurnEndPlot() const;
 
 public:
-    // XP2 declaration 0x2730510
-    GameCore::Game::Climate::Storm & Assign(const GameCore::Game::Climate::Storm & rhs);
-    // XP2 declaration 0x2730580
-    GameCore::Game::Climate::Storm & Assign(GameCore::Game::Climate::Storm && rhs);
-    // XP2 declaration 0x2734ab0
-    void Destruct();
     // XP2 declaration 0x29750b0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 };
 
+// Linux XP2 RVA 0x273b950 (implicit copy constructor)
+// Linux XP2 RVA 0x2733880 (implicit move constructor)
+// Linux XP2 RVA 0x2730720 (implicit copy assignment)
+// Linux XP2 RVA 0x2730790 (implicit move assignment)
+// Linux XP2 RVA 0x27334a0 (implicit destructor)
 struct Drought {
     // Linux XP2 RVA 0x27338f0
     Drought() = default;
-    // Linux XP2 RVA 0x273b950
-    Drought(const Drought&) = default;
-    // Linux XP2 RVA 0x2733880
-    Drought(Drought&&) noexcept = default;
-    Drought& operator=(const Drought&) = default;
-    Drought& operator=(Drought&&) noexcept = default;
     Drought(Simulation::Weather::Id kind, Simulation::Weather::Id turn, Simulation::Weather::Id start, Simulation::Weather::Id end, Simulation::Weather::Id current, Simulation::Weather::Id strength,
             std::vector<Simulation::Weather::Id> tiles = {}, std::string label = {}, bool live = true,
             std::optional<std::size_t> index = {});
@@ -81,17 +73,12 @@ struct Drought {
     [[nodiscard]] Simulation::Weather::Id GetTurnEndPlot() const;
 
 public:
-    // XP2 declaration 0x2730720
-    GameCore::Game::Climate::Drought & Assign(const GameCore::Game::Climate::Drought & rhs);
-    // XP2 declaration 0x2730790
-    GameCore::Game::Climate::Drought & Assign(GameCore::Game::Climate::Drought && rhs);
-    // XP2 declaration 0x27334a0
-    void Destruct();
     // XP2 declaration 0x2975140
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 };
 
+// Linux XP2 RVA 0x2731e90 (implicit destructor)
 struct OneOff {
     // Linux XP2 RVA 0x27322c0
     OneOff() = default;
@@ -99,25 +86,19 @@ struct OneOff {
     OneOff(const OneOff&) = default;
     // Linux XP2 RVA 0x2732250
     OneOff(OneOff&&) noexcept = default;
+    // Linux XP2 RVA 0x2730a40
     OneOff& operator=(const OneOff&) = default;
-    OneOff& operator=(OneOff&&) noexcept = default;
+    OneOff& operator=(OneOff&& rhs);
     OneOff(Simulation::Weather::Id kind, Simulation::Weather::Id turn, Simulation::Weather::Id start, Simulation::Weather::Id strength, std::vector<Simulation::Weather::Id> tiles = {}, std::string label = {});
 
     Simulation::Weather::Id type = -1, start_turn = 0, start_plot = -1, severity = -1;
     std::vector<Simulation::Weather::Id> plots{};
     std::string name{};
+    [[nodiscard]] const char* GetName() const;
     [[nodiscard]] Simulation::Weather::Id GetType() const;
     [[nodiscard]] const std::vector<Simulation::Weather::Id>& GetPlots() const;
 
 public:
-    // XP2 declaration 0x2730a40
-    GameCore::Game::Climate::OneOff & Assign(const GameCore::Game::Climate::OneOff & rhs);
-    // XP2 declaration 0x2731e90
-    void Destruct();
-    // XP2 declaration 0x2732430
-    GameCore::Game::Climate::OneOff & Assign(GameCore::Game::Climate::OneOff && rhs);
-    // XP2 declaration 0x2974680
-    const char * GetName() const;
     // XP2 declaration 0x29751d0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

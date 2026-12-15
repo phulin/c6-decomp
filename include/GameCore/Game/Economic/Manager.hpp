@@ -62,26 +62,22 @@ public:
     AutoVariableString toString() const;
 };
 
-struct PlayerCorporation : PlayerIndustry {
+// Linux XP2 RVA 0x264cc20 (implicit default constructor)
+// Linux XP2 RVA 0x264cbe0 (implicit copy constructor)
+// Linux XP2 RVA 0x2651ea0 (implicit move constructor)
+// Linux XP2 RVA 0x2654610 (implicit copy assignment)
+// Linux XP2 RVA 0x2652010 (implicit move assignment)
+// Linux XP2 RVA 0x264cc80 (implicit destructor)
+struct PlayerCorporation {
+    Simulation::Monopolies::Int player = -1, resource = -1;
+    bool deactivated = false;
     Simulation::PlotCoord location = Simulation::PlotCoord::Default();
     std::string name{};
-    using PlayerIndustry::PlayerIndustry;
-    PlayerCorporation();
-    PlayerCorporation(const PlayerCorporation&);
-    PlayerCorporation& operator=(const PlayerCorporation&) = default;
 
 public:
-    // XP2 declaration 0x264cc80
-    void Destruct();
     // XP2 declaration 0x264d140
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2651ea0
-    static void Construct(GameCore::Game::Economic::PlayerCorporation &&);
-    // XP2 declaration 0x2652010
-    GameCore::Game::Economic::PlayerCorporation & Assign(GameCore::Game::Economic::PlayerCorporation &&);
-    // XP2 declaration 0x2654610
-    GameCore::Game::Economic::PlayerCorporation & Assign(const GameCore::Game::Economic::PlayerCorporation &);
 };
 
 } // namespace GameCore::Game::Economic

@@ -14,9 +14,6 @@
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x2a12d70
-PlayerRandomDamageArray::PlayerRandomDamageArray() : counts{} {}
-
 // Maintain the aggregate view used by event history and external damage handlers.
 void PlayerRandomDamageArray::add_count(Simulation::RandomEvents::Id player, Simulation::RandomEvents::Id slot, Simulation::RandomEvents::Id amount) {
     if (static_cast<Simulation::RandomEvents::Hash>(player) >= counts.size()) return;

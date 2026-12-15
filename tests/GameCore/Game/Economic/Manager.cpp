@@ -27,6 +27,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <tuple>
+#include <utility>
 
 namespace {
 
@@ -293,6 +294,15 @@ void TestCorporations() {
     std::vector<GameCore::Game::Economic::PlayerCorporation> copy(2);
     m.GetPlayerCorporations(copy);
     const GameCore::Game::Economic::PlayerCorporation saved(copy.at(0));
+    copy.front().name.assign(96, 'C');
+    GameCore::Game::Economic::PlayerCorporation assigned;
+    check(&(assigned = copy.front()) == &assigned && assigned.name.data() != copy.front().name.data(),
+          "corporation assignment owns a distinct name");
+    GameCore::Game::Economic::PlayerCorporation moved(std::move(assigned));
+    check(&(assigned = std::move(moved)) == &assigned && assigned.name == copy.front().name &&
+          assigned.player == 1 && assigned.resource == 0 && assigned.deactivated &&
+          assigned.location == old->location && moved.location == old->location,
+          "corporation moves retain the founding plot and owner");
     copy.front().name.clear();
     check(copy.size() == 1 && saved.name == "Blue" && saved.deactivated &&
           saved.player == 1 && saved.resource == 0 && saved.location == old->location &&
@@ -859,11 +869,7 @@ int main() {
 
 // XP2 test 0x26471e0 Manager::HandleLogging
 
-// XP2 test 0x264cc80 PlayerCorporation::~PlayerCorporation
 // XP2 test 0x264d140 PlayerCorporation::toString
-// XP2 test 0x2651ea0 PlayerCorporation::PlayerCorporation
-// XP2 test 0x2652010 PlayerCorporation::operator=
-// XP2 test 0x2654610 PlayerCorporation::operator=
 
 // XP2 test 0x264d0c0 PlayerIndustry::toString
 

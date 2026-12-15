@@ -24,6 +24,9 @@ void resource_records() {
     check(moved == GameCore::Game::Climate::ResourceConsumed{2, 3, -1, 512, 401, 17} && moved == copy &&
           row.turn_amount_q8 == -259, "resource move copies fixed point values and leaves source intact");
 
+    check(&(blank = row) == &blank && blank == row && &(blank = std::move(copy)) == &blank &&
+          blank == moved && copy == moved, "both assignments copy signed Q8 values without rounding");
+
     ResourceClimate fuel;
     fuel.consumed.push_back(row);
     fuel.consumed.push_back(std::move(moved));
@@ -38,6 +41,4 @@ int main() {
     resource_records();
 }
 
-// XP2 test 0x2730940 ResourceConsumed::operator=
-// XP2 test 0x273a300 ResourceConsumed::operator=
 // XP2 test 0x2974fe0 ResourceConsumed::toString

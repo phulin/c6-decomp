@@ -54,6 +54,12 @@ void allowances() {
     values.ClearTo(0, 3);
     check(values == GameCore::Game::Capabilities::PlayerAllowances{}, "zero length");
 
+    {
+        GameCore::Game::Capabilities::Manager temporary;
+        temporary.Initialize(Rules{{heroes}});
+        check(*temporary.GetSharedAllowance(copy) == copy, "temporary manager stores populated allowances");
+    }
+    check(copy.Get(64) == 2, "manager teardown preserves caller-owned allowances");
     GameCore::Game::Capabilities::Manager manager;
     const auto* first = manager.GetSharedAllowance(copy);
     check(first != &copy && *first == copy, "manager owns a copy");
@@ -232,7 +238,3 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
-
-// XP2 test 0x290deb0 Manager::~Manager
-
-// XP2 test 0x290df70 PlayerAllowances::~PlayerAllowances

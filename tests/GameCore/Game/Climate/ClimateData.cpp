@@ -99,6 +99,23 @@ void weather_records() {
     check(final_event.type == 9 && final_event.start_turn == 5 && final_event.start_plot == 6 &&
           final_event.severity == 3 && final_event.plots == Plots{6, 6} && final_event.name == "Wire",
           "one-off move preserves duplicates");
+
+    check(&(second = storm) == &second && &(moved = std::move(second)) == &moved &&
+          moved.endpoints == storm.endpoints && moved.affected == storm.affected &&
+          moved.direction == 5 && moved.name == "Gale" && !moved.active, "assign storm paths and state");
+    moved.endpoints.clear();
+    moved.affected.clear();
+    check(storm.endpoints.size() == 2 && storm.affected.size() == 2, "assigned storm owns both paths");
+    check(&(dry = drought) == &dry && &(last = std::move(dry)) == &last &&
+          last.plots == drought.plots && last.name == "Delta" && last.end_turn == 12 &&
+          last.yield_index == 5 && !last.active, "assign drought duration, plots and yield projection");
+    event.name.assign(80, 'X');
+    check(&(copy = event) == &copy && &(final_event = std::move(copy)) == &final_event &&
+          final_event.GetName() == final_event.name.c_str() && final_event.name == event.name &&
+          final_event.GetName() != event.GetName() && final_event.plots == event.plots,
+          "assigned one-off borrows its own name and keeps duplicate plots");
+    check(copy.name == event.name && copy.plots == event.plots && copy.name.data() != final_event.name.data(),
+          "one-off rvalue assignment copies both members and preserves the source");
 }
 
 void edit_history() {
@@ -751,9 +768,12 @@ void continuation() {
     check(record.start_plot == 12 && record.direction == -1, "direct storm trigger");
     f.events.definitions[1].duration = 1;
     w.TriggerEvent({.type=1, .plot=12}, record, f.rng);
+    w.continent_names[13] = "South";
     for (Hash op : {re::fire, re::meteor_shower, re::comet_strike, re::solar_flare, re::one_off}) {
         f.events.definitions[2].effect_operator = op;
         w.TriggerEvent({.type=2, .plot=13}, record, f.rng);
+        check(record.name == "South" && record.name == w.one_offs.back().GetName(),
+              "event history records the one-off site name");
     }
     check(w.active_one_offs.size() == 5 && w.active_droughts.size() == 1, "operator dispatch");
     Plots order;
@@ -796,19 +816,9 @@ int main() {
     }
 }
 
-// XP2 test 0x2730720 Drought::operator=
-// XP2 test 0x2730790 Drought::operator=
-// XP2 test 0x27334a0 Drought::~Drought
 // XP2 test 0x2975140 Drought::toString
 
 
-// XP2 test 0x2730a40 OneOff::operator=
-// XP2 test 0x2731e90 OneOff::~OneOff
-// XP2 test 0x2732430 OneOff::operator=
-// XP2 test 0x2974680 OneOff::GetName
 // XP2 test 0x29751d0 OneOff::toString
 
-// XP2 test 0x2730510 Storm::operator=
-// XP2 test 0x2730580 Storm::operator=
-// XP2 test 0x2734ab0 Storm::~Storm
 // XP2 test 0x29750b0 Storm::toString

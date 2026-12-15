@@ -83,12 +83,13 @@ struct Damage : DamageTotals {
 
 namespace GameCore::Game {
 
+// Linux XP2 RVA 0x2a13760 (implicit default constructor)
+// Linux XP2 RVA 0x2a14060 (implicit copy constructor)
+// Linux XP2 RVA 0x2a143a0 (implicit move constructor)
+// Linux XP2 RVA 0x2a13f20 (implicit copy assignment)
+// Linux XP2 RVA 0x2a14520 (implicit move assignment)
+// Linux XP2 RVA 0x2a137c0 (implicit destructor)
 struct HistoricalEvent {
-    HistoricalEvent();
-    HistoricalEvent(const HistoricalEvent&);
-    HistoricalEvent(HistoricalEvent&&) noexcept;
-    HistoricalEvent& operator=(const HistoricalEvent&) = default;
-    HistoricalEvent& operator=(HistoricalEvent&&) noexcept = default;
     Simulation::RandomEvents::Id type = -1, river = -1, volcano = -1, feature = -1;
     Simulation::RandomEvents::Id start_plot = -1, current_plot = -1, direction = -1;
     Simulation::RandomEvents::Id start_turn = -1, end_turn = -1;
@@ -96,14 +97,6 @@ struct HistoricalEvent {
     Simulation::RandomEvents::Id fertility_added = 0;
     std::string name{};
     bool spread = false;
-
-public:
-    // XP2 declaration 0x2a137c0
-    void Destruct();
-    // XP2 declaration 0x2a13f20
-    GameCore::Game::HistoricalEvent & Assign(const GameCore::Game::HistoricalEvent &);
-    // XP2 declaration 0x2a14520
-    GameCore::Game::HistoricalEvent & Assign(GameCore::Game::HistoricalEvent &&);
 };
 
 } // namespace GameCore::Game
@@ -116,9 +109,10 @@ struct Manager;
 
 namespace GameCore::Game {
 
+// Linux XP2 RVA 0x2a12d70 (implicit default constructor)
+// Linux XP2 RVA 0x2974b50 (implicit destructor)
 struct PlayerRandomDamageArray {
-    PlayerRandomDamageArray();
-    std::array<std::array<Simulation::RandomEvents::Id, 19>, 64> counts;
+    std::array<std::array<Simulation::RandomEvents::Id, 19>, 64> counts{};
     std::vector<Simulation::RandomEvents::Id> districts{};
     // Summary view for existing event consumers and externally supplied damage.
     std::map<Simulation::RandomEvents::Id, Simulation::RandomEvents::Damage> totals{};
@@ -134,10 +128,6 @@ struct PlayerRandomDamageArray {
     void AdjustFertility(Simulation::RandomEvents::Id player, Simulation::RandomEvents::Id amount);
     [[nodiscard]] Simulation::RandomEvents::Id GetFertilityAdded(Simulation::RandomEvents::Id player) const;
     [[nodiscard]] const std::vector<Simulation::RandomEvents::Id>& GetDistrictsPillaged() const;
-
-public:
-    // XP2 declaration 0x2974b50
-    void Destruct();
 };
 
 } // namespace GameCore::Game

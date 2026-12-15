@@ -8,12 +8,6 @@
 
 namespace GameCore::Game::Capabilities {
 
-// Linux XP2 RVA 0x2965ae0
-PlayerAllowances::PlayerAllowances() = default;
-
-// Linux XP2 RVA 0x29667f0
-PlayerAllowances::PlayerAllowances(const PlayerAllowances&) = default;
-
 // Linux XP2 RVA 0x29652b0
 Simulation::Capabilities::Int PlayerAllowances::Get(Simulation::Capabilities::Int player) const noexcept {
     const auto index = static_cast<std::uint32_t>(player);
@@ -175,20 +169,6 @@ Simulation::Capabilities::Int Manager::GetAllowance(Simulation::Capabilities::In
     return engine ? engine(player, type) : 0;
 }
 
-// XP2 pending 0x290deb0
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x290deb0: push   rbx
-    0x290deb1: mov    rbx,rdi
-    0x290deb4: lea    rdi,[rbx+0x18]
-    0x290deb8: call   1e0a8b0 <std::__1::__list_imp<GameCore::Game::Capabilities::PlayerAllowances, std::__1::allocator<GameCore::Game::Capabilities::PlayerAllowances> >::~__list_imp()@plt>
-    0x290debd: mov    rdi,rbx
-    0x290dec0: pop    rbx
-    0x290dec1: jmp    1fb2f70 <std::__1::__vector_base<GameCore::Game::Capabilities::Instance, std::__1::allocator<GameCore::Game::Capabilities::Instance> >::~__vector_base()@plt>
-    */
-    ::xp2::unimplemented(0x290deb0);
-}
-
 // Linux XP2 RVA 0x29658e0
 const GameCore::Game::Capabilities::Manager & Manager::GetInstance() {
     const auto* context = GameCore::Context::Globals::GetContext();
@@ -199,14 +179,6 @@ const GameCore::Game::Capabilities::Manager & Manager::GetInstance() {
 bool Manager::HasInstance() {
     const auto* context = GameCore::Context::Globals::GetContext();
     return context && context->GetCapabilities();
-}
-
-// XP2 pending 0x290df70
-void PlayerAllowances::Destruct() {
-    /* XP2 assembly
-    0x290df70: jmp    1e1e840 <std::__1::__vector_base<GameCore::AllowanceTypes, std::__1::allocator<GameCore::AllowanceTypes> >::~__vector_base()@plt>
-    */
-    ::xp2::unimplemented(0x290df70);
 }
 
 void Manager::Initialize(const Simulation::Capabilities::Rules& rules) { Initialize(&rules); }

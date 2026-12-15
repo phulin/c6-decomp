@@ -1019,7 +1019,7 @@ void Context::TriggerEvent(const Simulation::World::PossibleEvent& event, GameCo
         site.start_turn = turn;
         site.start_plot = plot;
         site.plots = ComputeOneOffPlots(site, plot);
-        site.name = name = GetOneOffName(plot);
+        site.name = GetOneOffName(plot);
         id = static_cast<Simulation::Weather::Id>(one_offs.size());
         one_offs.push_back(site);
         if (!generating) {
@@ -1029,6 +1029,7 @@ void Context::TriggerEvent(const Simulation::World::PossibleEvent& event, GameCo
         ApplyOneOffEffects(site, turn, total, fertility, gameplay);
         if (row->duration > 1) active_one_offs.push_back(id);
         SendNotification(site, turn, total, fertility);
+        name = site.GetName();
         break;
     }
     default:
@@ -1289,97 +1290,6 @@ bool Context::IsOneOffRevealed(const OneOff& site, Simulation::Weather::Id playe
 
 namespace GameCore::Game::Climate {
 
-// XP2 pending 0x2730720
-GameCore::Game::Climate::Drought & Drought::Assign(const GameCore::Game::Climate::Drought & rhs) {
-    /* XP2 assembly
-    0x2730720: push   r14
-    0x2730722: push   rbx
-    0x2730723: push   rax
-    0x2730724: mov    rbx,rsi
-    0x2730727: mov    r14,rdi
-    0x273072a: mov    eax,DWORD PTR [rbx]
-    0x273072c: mov    DWORD PTR [r14],eax
-    0x273072f: mov    eax,DWORD PTR [rbx+0x4]
-    0x2730732: mov    DWORD PTR [r14+0x4],eax
-    0x2730736: mov    eax,DWORD PTR [rbx+0x8]
-    0x2730739: mov    DWORD PTR [r14+0x8],eax
-    0x273073d: mov    eax,DWORD PTR [rbx+0xc]
-    0x2730740: mov    DWORD PTR [r14+0xc],eax
-    0x2730744: mov    eax,DWORD PTR [rbx+0x10]
-    0x2730747: mov    DWORD PTR [r14+0x10],eax
-    0x273074b: lea    rsi,[rbx+0x18]
-    0x273074f: lea    rdi,[r14+0x18]
-    0x2730753: call   1ea69b0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator> const&)@plt>
-    0x2730758: mov    al,BYTE PTR [rbx+0x38]
-    0x273075b: mov    BYTE PTR [r14+0x38],al
-    0x273075f: mov    eax,DWORD PTR [rbx+0x3c]
-    0x2730762: mov    DWORD PTR [r14+0x3c],eax
-    0x2730766: add    rbx,0x40
-    0x273076a: lea    rdi,[r14+0x40]
-    0x273076e: mov    rsi,rbx
-    0x2730771: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2730776: mov    rax,r14
-    0x2730779: add    rsp,0x8
-    0x273077d: pop    rbx
-    0x273077e: pop    r14
-    0x2730780: ret
-    */
-    ::xp2::unimplemented(0x2730720);
-}
-
-// XP2 pending 0x2730790
-GameCore::Game::Climate::Drought & Drought::Assign(GameCore::Game::Climate::Drought && rhs) {
-    /* XP2 assembly
-    0x2730790: push   r14
-    0x2730792: push   rbx
-    0x2730793: push   rax
-    0x2730794: mov    rbx,rsi
-    0x2730797: mov    r14,rdi
-    0x273079a: mov    eax,DWORD PTR [rbx]
-    0x273079c: mov    DWORD PTR [r14],eax
-    0x273079f: mov    eax,DWORD PTR [rbx+0x4]
-    0x27307a2: mov    DWORD PTR [r14+0x4],eax
-    0x27307a6: mov    eax,DWORD PTR [rbx+0x8]
-    0x27307a9: mov    DWORD PTR [r14+0x8],eax
-    0x27307ad: mov    eax,DWORD PTR [rbx+0xc]
-    0x27307b0: mov    DWORD PTR [r14+0xc],eax
-    0x27307b4: mov    eax,DWORD PTR [rbx+0x10]
-    0x27307b7: mov    DWORD PTR [r14+0x10],eax
-    0x27307bb: lea    rsi,[rbx+0x18]
-    0x27307bf: lea    rdi,[r14+0x18]
-    0x27307c3: call   1e57ce0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator>&&)@plt>
-    0x27307c8: mov    al,BYTE PTR [rbx+0x38]
-    0x27307cb: mov    BYTE PTR [r14+0x38],al
-    0x27307cf: mov    eax,DWORD PTR [rbx+0x3c]
-    0x27307d2: mov    DWORD PTR [r14+0x3c],eax
-    0x27307d6: add    rbx,0x40
-    0x27307da: lea    rdi,[r14+0x40]
-    0x27307de: mov    rsi,rbx
-    0x27307e1: call   1f72b30 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    0x27307e6: mov    rax,r14
-    0x27307e9: add    rsp,0x8
-    0x27307ed: pop    rbx
-    0x27307ee: pop    r14
-    0x27307f0: ret
-    */
-    ::xp2::unimplemented(0x2730790);
-}
-
-// XP2 pending 0x27334a0
-void Drought::Destruct() {
-    /* XP2 assembly
-    0x27334a0: push   rbx
-    0x27334a1: mov    rbx,rdi
-    0x27334a4: lea    rdi,[rbx+0x40]
-    0x27334a8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x27334ad: add    rbx,0x18
-    0x27334b1: mov    rdi,rbx
-    0x27334b4: pop    rbx
-    0x27334b5: jmp    1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x27334a0);
-}
-
 // XP2 pending 0x2975140
 AutoVariableString Drought::toString() const {
     /* XP2 assembly
@@ -1475,94 +1385,6 @@ Simulation::Climate::Int DroughtModel::GetActiveDroughtIDAtPlot(Simulation::Clim
     return Weather().GetActiveDroughtIDAtPlot(plot);
 }
 
-// XP2 pending 0x2730a40
-GameCore::Game::Climate::OneOff & OneOff::Assign(const GameCore::Game::Climate::OneOff & rhs) {
-    /* XP2 assembly
-    0x2730a40: push   r14
-    0x2730a42: push   rbx
-    0x2730a43: push   rax
-    0x2730a44: mov    rbx,rsi
-    0x2730a47: mov    r14,rdi
-    0x2730a4a: mov    eax,DWORD PTR [rbx]
-    0x2730a4c: mov    DWORD PTR [r14],eax
-    0x2730a4f: mov    eax,DWORD PTR [rbx+0x4]
-    0x2730a52: mov    DWORD PTR [r14+0x4],eax
-    0x2730a56: mov    eax,DWORD PTR [rbx+0x8]
-    0x2730a59: mov    DWORD PTR [r14+0x8],eax
-    0x2730a5d: lea    rsi,[rbx+0x10]
-    0x2730a61: lea    rdi,[r14+0x10]
-    0x2730a65: call   1ea69b0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator> const&)@plt>
-    0x2730a6a: mov    eax,DWORD PTR [rbx+0x30]
-    0x2730a6d: mov    DWORD PTR [r14+0x30],eax
-    0x2730a71: add    rbx,0x38
-    0x2730a75: lea    rdi,[r14+0x38]
-    0x2730a79: mov    rsi,rbx
-    0x2730a7c: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2730a81: mov    rax,r14
-    0x2730a84: add    rsp,0x8
-    0x2730a88: pop    rbx
-    0x2730a89: pop    r14
-    0x2730a8b: ret
-    */
-    ::xp2::unimplemented(0x2730a40);
-}
-
-// XP2 pending 0x2731e90
-void OneOff::Destruct() {
-    /* XP2 assembly
-    0x2731e90: push   rbx
-    0x2731e91: mov    rbx,rdi
-    0x2731e94: lea    rdi,[rbx+0x38]
-    0x2731e98: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2731e9d: add    rbx,0x10
-    0x2731ea1: mov    rdi,rbx
-    0x2731ea4: pop    rbx
-    0x2731ea5: jmp    1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2731e90);
-}
-
-// XP2 pending 0x2732430
-GameCore::Game::Climate::OneOff & OneOff::Assign(GameCore::Game::Climate::OneOff && rhs) {
-    /* XP2 assembly
-    0x2732430: push   r14
-    0x2732432: push   rbx
-    0x2732433: push   rax
-    0x2732434: mov    rbx,rsi
-    0x2732437: mov    r14,rdi
-    0x273243a: mov    eax,DWORD PTR [rbx]
-    0x273243c: mov    DWORD PTR [r14],eax
-    0x273243f: mov    eax,DWORD PTR [rbx+0x4]
-    0x2732442: mov    DWORD PTR [r14+0x4],eax
-    0x2732446: mov    eax,DWORD PTR [rbx+0x8]
-    0x2732449: mov    DWORD PTR [r14+0x8],eax
-    0x273244d: lea    rsi,[rbx+0x10]
-    0x2732451: lea    rdi,[r14+0x10]
-    0x2732455: call   1ea69b0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator> const&)@plt>
-    0x273245a: mov    eax,DWORD PTR [rbx+0x30]
-    0x273245d: mov    DWORD PTR [r14+0x30],eax
-    0x2732461: add    rbx,0x38
-    0x2732465: lea    rdi,[r14+0x38]
-    0x2732469: mov    rsi,rbx
-    0x273246c: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2732471: mov    rax,r14
-    0x2732474: add    rsp,0x8
-    0x2732478: pop    rbx
-    0x2732479: pop    r14
-    0x273247b: ret
-    */
-    ::xp2::unimplemented(0x2732430);
-}
-
-// XP2 pending 0x2974680
-const char * OneOff::GetName() const {
-    /* XP2 assembly
-    0x2974680: add    rdi,0x38
-    0x2974684: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2974680);
-}
-
 // XP2 pending 0x29751d0
 AutoVariableString OneOff::toString() const {
     /* XP2 assembly
@@ -1606,105 +1428,6 @@ AutoVariableString OneOff::toString() const {
     0x2975240: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x29751d0);
-}
-
-// XP2 pending 0x2730510
-GameCore::Game::Climate::Storm & Storm::Assign(const GameCore::Game::Climate::Storm & rhs) {
-    /* XP2 assembly
-    0x2730510: push   r14
-    0x2730512: push   rbx
-    0x2730513: push   rax
-    0x2730514: mov    rbx,rsi
-    0x2730517: mov    r14,rdi
-    0x273051a: mov    eax,DWORD PTR [rbx]
-    0x273051c: mov    DWORD PTR [r14],eax
-    0x273051f: mov    eax,DWORD PTR [rbx+0x4]
-    0x2730522: mov    DWORD PTR [r14+0x4],eax
-    0x2730526: mov    eax,DWORD PTR [rbx+0x8]
-    0x2730529: mov    DWORD PTR [r14+0x8],eax
-    0x273052d: mov    eax,DWORD PTR [rbx+0xc]
-    0x2730530: mov    DWORD PTR [r14+0xc],eax
-    0x2730534: mov    eax,DWORD PTR [rbx+0x10]
-    0x2730537: mov    DWORD PTR [r14+0x10],eax
-    0x273053b: lea    rsi,[rbx+0x18]
-    0x273053f: lea    rdi,[r14+0x18]
-    0x2730543: call   1ea69b0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator> const&)@plt>
-    0x2730548: lea    rsi,[rbx+0x38]
-    0x273054c: lea    rdi,[r14+0x38]
-    0x2730550: call   1ea69b0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator> const&)@plt>
-    0x2730555: mov    al,BYTE PTR [rbx+0x58]
-    0x2730558: mov    BYTE PTR [r14+0x58],al
-    0x273055c: mov    eax,DWORD PTR [rbx+0x5c]
-    0x273055f: mov    DWORD PTR [r14+0x5c],eax
-    0x2730563: add    rbx,0x60
-    0x2730567: lea    rdi,[r14+0x60]
-    0x273056b: mov    rsi,rbx
-    0x273056e: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2730573: mov    rax,r14
-    0x2730576: add    rsp,0x8
-    0x273057a: pop    rbx
-    0x273057b: pop    r14
-    0x273057d: ret
-    */
-    ::xp2::unimplemented(0x2730510);
-}
-
-// XP2 pending 0x2730580
-GameCore::Game::Climate::Storm & Storm::Assign(GameCore::Game::Climate::Storm && rhs) {
-    /* XP2 assembly
-    0x2730580: push   r14
-    0x2730582: push   rbx
-    0x2730583: push   rax
-    0x2730584: mov    rbx,rsi
-    0x2730587: mov    r14,rdi
-    0x273058a: mov    eax,DWORD PTR [rbx]
-    0x273058c: mov    DWORD PTR [r14],eax
-    0x273058f: mov    eax,DWORD PTR [rbx+0x4]
-    0x2730592: mov    DWORD PTR [r14+0x4],eax
-    0x2730596: mov    eax,DWORD PTR [rbx+0x8]
-    0x2730599: mov    DWORD PTR [r14+0x8],eax
-    0x273059d: mov    eax,DWORD PTR [rbx+0xc]
-    0x27305a0: mov    DWORD PTR [r14+0xc],eax
-    0x27305a4: mov    eax,DWORD PTR [rbx+0x10]
-    0x27305a7: mov    DWORD PTR [r14+0x10],eax
-    0x27305ab: lea    rsi,[rbx+0x18]
-    0x27305af: lea    rdi,[r14+0x18]
-    0x27305b3: call   1e57ce0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator>&&)@plt>
-    0x27305b8: lea    rsi,[rbx+0x38]
-    0x27305bc: lea    rdi,[r14+0x38]
-    0x27305c0: call   1e57ce0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator>&&)@plt>
-    0x27305c5: mov    al,BYTE PTR [rbx+0x58]
-    0x27305c8: mov    BYTE PTR [r14+0x58],al
-    0x27305cc: mov    eax,DWORD PTR [rbx+0x5c]
-    0x27305cf: mov    DWORD PTR [r14+0x5c],eax
-    0x27305d3: add    rbx,0x60
-    0x27305d7: lea    rdi,[r14+0x60]
-    0x27305db: mov    rsi,rbx
-    0x27305de: call   1f72b30 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    0x27305e3: mov    rax,r14
-    0x27305e6: add    rsp,0x8
-    0x27305ea: pop    rbx
-    0x27305eb: pop    r14
-    0x27305ed: ret
-    */
-    ::xp2::unimplemented(0x2730580);
-}
-
-// XP2 pending 0x2734ab0
-void Storm::Destruct() {
-    /* XP2 assembly
-    0x2734ab0: push   rbx
-    0x2734ab1: mov    rbx,rdi
-    0x2734ab4: lea    rdi,[rbx+0x60]
-    0x2734ab8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2734abd: lea    rdi,[rbx+0x38]
-    0x2734ac1: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2734ac6: add    rbx,0x18
-    0x2734aca: mov    rdi,rbx
-    0x2734acd: pop    rbx
-    0x2734ace: jmp    1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2734ab0);
 }
 
 // XP2 pending 0x29750b0
@@ -1835,6 +1558,15 @@ OneOff::OneOff(Simulation::Weather::Id kind, Simulation::Weather::Id turn, Simul
         Simulation::Weather::Id strength, std::vector<Simulation::Weather::Id> tiles, std::string label)
     : type(kind), start_turn(turn), start_plot(start), severity(strength),
       plots(std::move(tiles)), name(std::move(label)) {}
+
+// Linux XP2 RVA 0x2732430
+OneOff& OneOff::operator=(OneOff&& rhs) {
+    // Both member calls take const references even for the rvalue overload.
+    return *this = rhs;
+}
+
+// Linux XP2 RVA 0x2974680
+const char* OneOff::GetName() const { return name.c_str(); }
 
 // Linux XP2 RVA 0x2974dc0
 Simulation::Weather::Id OneOff::GetType() const { return type; }

@@ -7,6 +7,10 @@
 
 namespace GameCore::Game::Climate {
 
+// Linux XP2 RVA 0x273ac00 (implicit copy constructor)
+// Linux XP2 RVA 0x273a130 (implicit move constructor)
+// Linux XP2 RVA 0x2730940 (implicit copy assignment)
+// Linux XP2 RVA 0x273a300 (implicit move assignment)
 struct ResourceConsumed {
     std::int32_t owner, resource;
     // The weighted pair includes CLIMATE_CO2_PERCENT_FROM_UNITS.
@@ -15,19 +19,9 @@ struct ResourceConsumed {
     ResourceConsumed();
     ResourceConsumed(std::int32_t player, std::int32_t type, std::int32_t weighted = 0,
                      std::int32_t turn_weighted = 0, std::int32_t raw = 0, std::int32_t turn_raw = 0);
-    // Linux XP2 RVA 0x273a130
-    ResourceConsumed(ResourceConsumed&&) noexcept = default;
-    // Linux XP2 RVA 0x273ac00
-    ResourceConsumed(const ResourceConsumed&) = default;
-    ResourceConsumed& operator=(const ResourceConsumed&) = default;
-    ResourceConsumed& operator=(ResourceConsumed&&) noexcept = default;
     bool operator==(const ResourceConsumed&) const = default;
 
 public:
-    // XP2 declaration 0x2730940
-    GameCore::Game::Climate::ResourceConsumed & Assign(const GameCore::Game::Climate::ResourceConsumed &);
-    // XP2 declaration 0x273a300
-    GameCore::Game::Climate::ResourceConsumed & Assign(GameCore::Game::Climate::ResourceConsumed &&);
     // XP2 declaration 0x2974fe0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

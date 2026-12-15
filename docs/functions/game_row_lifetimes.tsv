@@ -1,0 +1,23 @@
+rva	implementation	test	status	limits
+0x264cc80	GameCore::Game::Economic::PlayerCorporation::~PlayerCorporation()	tests/GameCore/Game/Economic/Manager.cpp TestCorporations	implemented	Releases the UTF-8 name through std::string. No PlayerIndustry base in DWARF.
+0x2651ea0	GameCore::Game::Economic::PlayerCorporation::PlayerCorporation(PlayerCorporation&&)	tests/GameCore/Game/Economic/Manager.cpp TestCorporations	implemented	PlotCoord copied by value. UTF-8 name in std::string with unspecified moved-from state.
+0x2652010	GameCore::Game::Economic::PlayerCorporation::operator=(PlayerCorporation&&)	tests/GameCore/Game/Economic/Manager.cpp TestCorporations	implemented	PlotCoord copied by value. UTF-8 name in std::string with unspecified moved-from state.
+0x2654610	GameCore::Game::Economic::PlayerCorporation::operator=(const PlayerCorporation&)	tests/GameCore/Game/Economic/Manager.cpp TestCorporations	implemented	Independent UTF-8 name in std::string. PlotCoord assigned by value.
+0x2730510	GameCore::Game::Climate::Storm::operator=(const Storm&)	tests/GameCore/Game/Climate/ClimateData.cpp weather_records	implemented	Independent copies of both plot vectors and the name.
+0x2730580	GameCore::Game::Climate::Storm::operator=(Storm&&)	tests/GameCore/Game/Climate/ClimateData.cpp weather_records	implemented	Standard vectors and string. Moved-from storage unspecified.
+0x2730720	GameCore::Game::Climate::Drought::operator=(const Drought&)	tests/GameCore/Game/Climate/ClimateData.cpp weather_records	implemented	Standard vector and string. Also retains the simulator yield projection index on assignment.
+0x2730790	GameCore::Game::Climate::Drought::operator=(Drought&&)	tests/GameCore/Game/Climate/ClimateData.cpp weather_records	implemented	Standard vector and string. Also retains the simulator yield projection index on assignment.
+0x2730940	GameCore::Game::Climate::ResourceConsumed::operator=(const ResourceConsumed&)	tests/GameCore/Game/Climate/ResourceConsumed.cpp resource_records	implemented	All four Q8 values use signed raw integer storage.
+0x2730a40	GameCore::Game::Climate::OneOff::operator=(const OneOff&)	tests/GameCore/Game/Climate/ClimateData.cpp weather_records	implemented	Both assignment overloads copy plots and name, preserving the source.
+0x2731e90	GameCore::Game::Climate::OneOff::~OneOff()	tests/GameCore/Game/Climate/ClimateData.cpp weather_records	implemented	Releases the name before the plot vector.
+0x2732430	GameCore::Game::Climate::OneOff::operator=(OneOff&&)	tests/GameCore/Game/Climate/ClimateData.cpp weather_records	implemented	Both assignment overloads copy plots and name, preserving the source.
+0x27334a0	GameCore::Game::Climate::Drought::~Drought()	tests/GameCore/Game/Climate/ClimateData.cpp weather_records	implemented	Releases the name before the plot vector. Simulator yield index owns no storage.
+0x2734ab0	GameCore::Game::Climate::Storm::~Storm()	tests/GameCore/Game/Climate/ClimateData.cpp weather_records	implemented	Releases the name, affected plots and endpoints in that order.
+0x273a300	GameCore::Game::Climate::ResourceConsumed::operator=(ResourceConsumed&&)	tests/GameCore/Game/Climate/ResourceConsumed.cpp resource_records	implemented	All four Q8 values use signed raw integer storage.
+0x290deb0	GameCore::Game::Capabilities::Manager::~Manager()	tests/GameCore/Game/Capabilities/Manager.cpp allowances	implemented	Shared rows precede capability vector in teardown. Simulator engine callback released last.
+0x290df70	GameCore::Game::Capabilities::PlayerAllowances::~PlayerAllowances()	tests/GameCore/Game/Capabilities/Manager.cpp allowances	implemented	Standard vector of signed allowance values.
+0x2974680	GameCore::Game::Climate::OneOff::GetName	tests/GameCore/Game/Climate/ClimateData.cpp weather_records, continuation	implemented	Borrowed null-terminated view. TriggerEvent copies the name after notification.
+0x2974b50	GameCore::Game::PlayerRandomDamageArray::~PlayerRandomDamageArray()	tests/GameCore/Game/RandomEvents.cpp accidents	implemented	Standard district vector plus simulator damage summary map.
+0x2a137c0	GameCore::Game::HistoricalEvent::~HistoricalEvent()	tests/GameCore/Game/RandomEvents.cpp application	implemented	Releases the event name through std::string.
+0x2a13f20	GameCore::Game::HistoricalEvent::operator=(const HistoricalEvent&)	tests/GameCore/Game/RandomEvents.cpp application	implemented	Copies damage totals and the spread flag along with the independent event name.
+0x2a14520	GameCore::Game::HistoricalEvent::operator=(HistoricalEvent&&)	tests/GameCore/Game/RandomEvents.cpp application	implemented	Standard string. Moved-from name unspecified.

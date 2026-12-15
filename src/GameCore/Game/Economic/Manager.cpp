@@ -64,7 +64,7 @@ const PlotYield::Plot* site(const GameCore::Map::Improvement::Builder& world, In
 
 void remove_business(auto& businesses, Int player, const PlotYield::Plot* plot) {
     if (!plot) return;
-    const auto match = std::ranges::find_if(businesses, [&](const GameCore::Game::Economic::PlayerIndustry& item) {
+    const auto match = std::ranges::find_if(businesses, [&](const auto& item) {
         return item.player == player && item.resource == plot->resource;
     });
     if (match != businesses.end()) businesses.erase(match);
@@ -93,12 +93,6 @@ ResourceMonopolySummary::ResourceMonopolySummary() : player(-1), count(0) {}
 
 // Linux XP2 RVA 0x264cb80
 PlayerIndustry::PlayerIndustry() : player(-1), resource(-1) {}
-
-// Linux XP2 RVA 0x264cc20
-PlayerCorporation::PlayerCorporation() = default;
-
-// Linux XP2 RVA 0x264cbe0
-PlayerCorporation::PlayerCorporation(const PlayerCorporation&) = default;
 
 // Linux XP2 RVA 0x2646460
 const Manager* Manager::Get(const Simulation::Components::Game& game) {
@@ -775,12 +769,12 @@ bool Manager::HasIndustryOf(Simulation::Monopolies::Int player, Simulation::Mono
 
 // Linux XP2 RVA 0x264ac00
 bool Manager::HasCorporation(Simulation::Monopolies::Int player) const {
-    return player != -1 && std::ranges::find(corporations, player, &PlayerIndustry::player) != corporations.end();
+    return player != -1 && std::ranges::find(corporations, player, &PlayerCorporation::player) != corporations.end();
 }
 
 // Linux XP2 RVA 0x264ac50
 bool Manager::HasCorporationOf(Simulation::Monopolies::Int player, Simulation::Monopolies::Int resource) const {
-    return player != -1 && std::ranges::any_of(corporations, [&](const PlayerIndustry& entry) {
+    return player != -1 && std::ranges::any_of(corporations, [&](const PlayerCorporation& entry) {
         return entry.player == player && entry.resource == resource;
     });
 }
@@ -800,7 +794,7 @@ Simulation::Monopolies::Int Manager::GetNumIndustries(Simulation::Monopolies::In
 
 // Linux XP2 RVA 0x264b7e0
 Simulation::Monopolies::Int Manager::GetNumCorporations(Simulation::Monopolies::Int player, bool) const {
-    return static_cast<Simulation::Monopolies::Int>(std::ranges::count(corporations, player, &PlayerIndustry::player));
+    return static_cast<Simulation::Monopolies::Int>(std::ranges::count(corporations, player, &PlayerCorporation::player));
 }
 
 } // namespace GameCore::Game::Economic
@@ -927,15 +921,6 @@ void Manager::HandleLogging(String::Basic sEventType, GameCore::ResourceTypes eR
     ::xp2::unimplemented(0x26471e0);
 }
 
-// XP2 pending 0x264cc80
-void PlayerCorporation::Destruct() {
-    /* XP2 assembly
-    0x264cc80: add    rdi,0x18
-    0x264cc84: jmp    1e07520 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::~BasicT()@plt>
-    */
-    ::xp2::unimplemented(0x264cc80);
-}
-
 // XP2 pending 0x264d140
 AutoVariableString PlayerCorporation::toString() const {
     /* XP2 assembly
@@ -990,73 +975,6 @@ AutoVariableString PlayerCorporation::toString() const {
     0x264d1f9: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x264d140);
-}
-
-// XP2 pending 0x2651ea0
-void PlayerCorporation::Construct(GameCore::Game::Economic::PlayerCorporation &&) {
-    /* XP2 assembly
-    0x2651ea0: push   r14
-    0x2651ea2: push   rbx
-    0x2651ea3: push   rax
-    0x2651ea4: mov    r14,rsi
-    0x2651ea7: mov    rbx,rdi
-    0x2651eaa: mov    al,BYTE PTR [r14+0x8]
-    0x2651eae: mov    BYTE PTR [rbx+0x8],al
-    0x2651eb1: mov    rax,QWORD PTR [r14]
-    0x2651eb4: mov    QWORD PTR [rbx],rax
-    0x2651eb7: lea    rdi,[rbx+0xc]
-    0x2651ebb: lea    rsi,[r14+0xc]
-    0x2651ebf: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2651ec4: add    rbx,0x18
-    0x2651ec8: add    r14,0x18
-    0x2651ecc: mov    rdi,rbx
-    0x2651ecf: mov    rsi,r14
-    0x2651ed2: add    rsp,0x8
-    0x2651ed6: pop    rbx
-    0x2651ed7: pop    r14
-    0x2651ed9: jmp    1e3a4d0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2651ea0);
-}
-
-// XP2 pending 0x2652010
-GameCore::Game::Economic::PlayerCorporation & PlayerCorporation::Assign(GameCore::Game::Economic::PlayerCorporation &&) {
-    /* XP2 assembly
-    0x2652010: push   rbx
-    0x2652011: mov    rbx,rdi
-    0x2652014: mov    al,BYTE PTR [rsi+0x8]
-    0x2652017: mov    BYTE PTR [rbx+0x8],al
-    0x265201a: mov    rax,QWORD PTR [rsi]
-    0x265201d: mov    QWORD PTR [rbx],rax
-    0x2652020: mov    rax,QWORD PTR [rsi+0xc]
-    0x2652024: mov    QWORD PTR [rbx+0xc],rax
-    0x2652028: lea    rdi,[rbx+0x18]
-    0x265202c: add    rsi,0x18
-    0x2652030: call   1e800b0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>&&)@plt>
-    0x2652035: mov    rax,rbx
-    0x2652038: pop    rbx
-    0x2652039: ret
-    */
-    ::xp2::unimplemented(0x2652010);
-}
-
-// XP2 pending 0x2654610
-GameCore::Game::Economic::PlayerCorporation & PlayerCorporation::Assign(const GameCore::Game::Economic::PlayerCorporation &) {
-    /* XP2 assembly
-    0x2654610: push   rbx
-    0x2654611: mov    rbx,rdi
-    0x2654614: mov    eax,DWORD PTR [rsi+0x10]
-    0x2654617: mov    DWORD PTR [rbx+0x10],eax
-    0x265461a: movups xmm0,XMMWORD PTR [rsi]
-    0x265461d: movups XMMWORD PTR [rbx],xmm0
-    0x2654620: lea    rdi,[rbx+0x18]
-    0x2654624: add    rsi,0x18
-    0x2654628: call   1e67f40 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1> const&)@plt>
-    0x265462d: mov    rax,rbx
-    0x2654630: pop    rbx
-    0x2654631: ret
-    */
-    ::xp2::unimplemented(0x2654610);
 }
 
 // XP2 pending 0x264d0c0

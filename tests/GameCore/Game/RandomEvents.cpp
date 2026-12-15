@@ -353,6 +353,14 @@ void accidents() {
     GameCore::Game::PlayerRandomDamageArray probe;
     events.RollAccidentDamage({7, 100}, *f.grid.GetPlot(13), probe, f.rng);
     check(!f.rng.calls && probe.empty(), "impassable ring tile skips draw");
+    {
+        GameCore::Game::PlayerRandomDamageArray temporary;
+        temporary.districts = {5, 9};
+        temporary[1].tiles = 3;
+        probe = temporary;
+    }
+    check(probe.districts == std::vector<Id>{5, 9} && probe.at(1).tiles == 3,
+          "district and damage records outlive the source");
     GameCore::Game::HistoricalEvent record;
     events.TriggerNuclearAccident({9, 3}, record, 20, f.rng);
     check(!f.rng.calls && fallout.reactors[1].last_accident == -1, "invalid accident site");
@@ -416,6 +424,10 @@ void application() {
     check(matches(copied), "history copy owns an independent name");
     GameCore::Game::HistoricalEvent moved(std::move(copied));
     check(matches(moved) && copied.spread && copied.current_plot == 6, "history move retains source scalars");
+    check(&(copied = moved) == &copied && matches(copied) && copied.name.data() != moved.name.data(),
+          "copy assignment retains damage and owns a distinct name");
+    check(&(original = std::move(copied)) == &original && matches(original) && copied.spread &&
+          copied.fertility_added == 13, "move assignment transfers the name and copies history scalars");
     GameCore::Game::HistoricalEvent blank;
     check(blank.type == -1 && blank.river == -1 && blank.volcano == -1 && blank.feature == -1 &&
           blank.start_plot == -1 && blank.current_plot == -1 && blank.direction == -1 &&
@@ -771,9 +783,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2a137c0 HistoricalEvent::~HistoricalEvent
-// XP2 test 0x2a13f20 HistoricalEvent::operator=
-// XP2 test 0x2a14520 HistoricalEvent::operator=
-
-// XP2 test 0x2974b50 PlayerRandomDamageArray::~PlayerRandomDamageArray

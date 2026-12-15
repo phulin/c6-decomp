@@ -28,10 +28,11 @@ struct Rules {
 
 namespace GameCore::Game::Capabilities {
 
+// Linux XP2 RVA 0x29667f0 (implicit copy constructor)
+// Linux XP2 RVA 0x290df70 (implicit destructor)
+// Linux XP2 RVA 0x2965ae0 (implicit default constructor)
 class PlayerAllowances {
 public:
-    PlayerAllowances();
-    PlayerAllowances(const PlayerAllowances&);
     [[nodiscard]] Simulation::Capabilities::Int Get(Simulation::Capabilities::Int player) const noexcept;
     void Set(Simulation::Capabilities::Int player, Simulation::Capabilities::Int allowance) noexcept;
     void ClearTo(std::uint32_t count, Simulation::Capabilities::Int allowance);
@@ -39,10 +40,6 @@ public:
 
 private:
     std::vector<Simulation::Capabilities::Int> values_;
-
-public:
-    // XP2 declaration 0x290df70
-    void Destruct();
 };
 
 } // namespace GameCore::Game::Capabilities
@@ -72,6 +69,7 @@ struct InstanceComparator {
 
 namespace GameCore::Game::Capabilities {
 
+// Linux XP2 RVA 0x290deb0 (implicit destructor)
 class Manager {
 public:
     static const Manager& Get(const Simulation::Components::Context*);
@@ -100,8 +98,6 @@ private:
     std::list<PlayerAllowances> shared_;
 
 public:
-    // XP2 declaration 0x290deb0
-    void Destruct();
     static const GameCore::Game::Capabilities::Manager & GetInstance();
     static bool HasInstance();
 };
