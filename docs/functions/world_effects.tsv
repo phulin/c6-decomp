@@ -11,8 +11,8 @@ rva	implementation	test	status	limits
 0x236f9f0	GameEffects::Effects::MapRemoveCliffsInDirection::Apply	tests/GameEffects/Effects/World.cpp cliffs	implemented	Host resolves subject interface.
 0x236fc00	Simulation::Modifiers::GetAdjacentPlotAtDistance	tests/GameEffects/Effects/World.cpp cliffs	implemented	-
 0x236fc90	GameEffects::Effects::MapRemoveCliffsInDirection::Remove	tests/GameEffects/Effects/World.cpp cliffs	implemented	-
-0x2370dc0	GameEffects::Effects::PlayerEffect::Apply	tests/GameEffects/Effects/World.cpp players	implemented	Host PlayerInterface RTTI supplies the XP2 interface query. EditPlayer must resolve a live subject before typed dispatch.
-0x2370e00	GameEffects::Effects::PlayerEffect::Remove (object)	tests/GameEffects/Effects/World.cpp players	implemented	Host PlayerInterface RTTI supplies the XP2 interface query. EditPlayer must resolve a live subject before typed dispatch.
+0x2370dc0	GameEffects::Effects::PlayerEffect::Apply	tests/GameEffects/Effects/World.cpp players	implemented	Required IPlayerInterface query followed by EditPlayer and typed dispatch. Host rejects null references.
+0x2370e00	GameEffects::Effects::PlayerEffect::Remove (object)	tests/GameEffects/Effects/World.cpp players	implemented	Required IPlayerInterface query followed by EditPlayer and typed dispatch. Host rejects null references.
 0x2370e40	GameEffects::Effects::PlayerEffect::Remove (typed)	tests/GameEffects/Effects/World.cpp players	implemented	-
 0x2371a60	GameEffects::Effects::TriggerGameMechanic::GetTypeName	tests/GameEffects/Effects/World.cpp mechanics	implemented	-
 0x2371aa0	GameEffects::Effects::TriggerGameMechanic::Initialize	tests/GameEffects/Effects/World.cpp mechanics	implemented	-

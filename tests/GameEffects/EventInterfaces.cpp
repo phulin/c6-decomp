@@ -34,8 +34,6 @@ int main() {
 
 // XP2 test 0x242fbc0 IBeliefInterface::IBeliefInterface
 
-// XP2 test 0x242fc20 ICityInterface::ICityInterface
-
 // XP2 test 0x2424a70 ICombatResultsInterface::ICombatResultsInterface
 
 // XP2 test 0x242fcb0 IDistrictInterface::IDistrictInterface
@@ -45,8 +43,6 @@ int main() {
 // XP2 test 0x2424970 IGameInterface::IGameInterface
 
 // XP2 test 0x242fd80 IGovernorInterface::IGovernorInterface
-
-// XP2 test 0x242fc30 IPlayerInterface::IPlayerInterface
 
 // XP2 test 0x2424980 IPlotInterface::IPlotInterface
 

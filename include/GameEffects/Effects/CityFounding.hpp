@@ -149,7 +149,7 @@ struct PlotYields final : ModifierObject, Simulation::Modifiers::Events::GameInt
     Simulation::FoundCity::Id GetPlotIndex() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
     GameCore::City::Instance* EditCity() override;
-    GameCore::City::Instance* GetCity() const override;
+    const GameCore::City::Instance* GetCity() const override;
     // Linux XP2 RVA 0x238e3a0
     [[nodiscard]] Simulation::FoundCity::Id GetImprovementOverride() const { return improvement; }
     [[nodiscard]] GameCore::Player::ComponentID GetCityComponentId() const override;

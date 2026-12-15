@@ -406,7 +406,7 @@ const Simulation::Modifiers::Events::Unit* Unit::GetUnit() const {
 GameCore::PlayerTypes Unit::GetPlayerId() const { return GameCore::PlayerTypes(key.GetOwner()); }
 
 // Linux XP2 RVA 0x23e8f00
-Simulation::Modifiers::Events::City* City::GetCity() const {
+const Simulation::Modifiers::Events::City* City::GetCity() const {
     if (!GetPlayer()) return nullptr;
     return objects.FindCity(key);
 }
@@ -418,7 +418,7 @@ const Simulation::Modifiers::Events::District* District::GetDistrict() const {
 }
 
 // Linux XP2 RVA 0x23ea6f0
-Simulation::Modifiers::Events::City* District::GetCity() const {
+const Simulation::Modifiers::Events::City* District::GetCity() const {
     const auto* row = GetDistrict();
     return row ? objects.FindCity({key.owner, 2, row->GetCityID()}) : nullptr;
 }
@@ -735,7 +735,7 @@ Simulation::Modifiers::Events::City* Improvement::EditCity() {
 }
 
 // Linux XP2 RVA 0x23ecc10
-Simulation::Modifiers::Events::City* Improvement::GetCity() const {
+const Simulation::Modifiers::Events::City* Improvement::GetCity() const {
     auto key = GetCityComponentId();
     const auto* value = GetPlayer();
     if (!value) return nullptr;

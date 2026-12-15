@@ -903,7 +903,7 @@ namespace GameEffects::Objects {
 GameCore::City::Instance* PlotYields::EditCity() { return Simulation::FoundCity::owning_city(world, GetCityComponentId()); }
 
 // Linux XP2 RVA 0x23ee550
-GameCore::City::Instance* PlotYields::GetCity() const { return Simulation::FoundCity::owning_city(world, GetCityComponentId()); }
+const GameCore::City::Instance* PlotYields::GetCity() const { return Simulation::FoundCity::owning_city(world, GetCityComponentId()); }
 
 // Linux XP2 RVA 0x23ee5e0
 Simulation::FoundCity::Id PlotYields::GetTeam() const {

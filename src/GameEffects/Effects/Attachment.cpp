@@ -219,8 +219,8 @@ bool DoNothing::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x235eb40
 bool CityEffect::Apply(const ModifierObjectReference& object, int) {
-    const auto* subject = dynamic_cast<const Simulation::Modifiers::Events::CityInterface*>(object.get());
-    auto* city = subject ? subject->GetCity() : nullptr;
+    auto* subject = object ? object->QueryInterface<ICityInterface>() : nullptr;
+    auto* city = subject ? subject->EditCity() : nullptr;
     return city && Apply(city);
 }
 
@@ -306,8 +306,8 @@ bool AllianceEffect::Remove(const Simulation::Modifiers::Object& object) {
 
 // Linux XP2 RVA 0x235eb80
 bool CityEffect::Remove(const ModifierObjectReference& object, int) {
-    const auto* subject = dynamic_cast<const Simulation::Modifiers::Events::CityInterface*>(object.get());
-    auto* city = subject ? subject->GetCity() : nullptr;
+    auto* subject = object ? object->QueryInterface<ICityInterface>() : nullptr;
+    auto* city = subject ? subject->EditCity() : nullptr;
     return city && Remove(city);
 }
 

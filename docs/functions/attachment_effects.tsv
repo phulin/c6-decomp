@@ -57,8 +57,8 @@ rva	implementation	test	status	limits
 0x235e5b0	GameEffects::Effects::AttachModifierEffect::Apply	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Host supplies interface and object bindings.
 0x235e650	GameEffects::Effects::AttachModifierEffect::Remove	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Host supplies interface and object bindings.
 0x235e710	GameEffects::Effects::AttachModifierEffect::SupportsRemove	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
-0x235eb40	GameEffects::Effects::CityEffect::Apply	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	Queries the live simulator CityInterface in place of native QueryInterface. Missing interfaces and stale city targets fail before dispatch.
-0x235eb80	GameEffects::Effects::CityEffect::Remove (object)	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	Requeries the live simulator CityInterface before dispatching removal.
+0x235eb40	GameEffects::Effects::CityEffect::Apply	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	Required ICityInterface query and EditCity precede typed slot 0x68. Host rejects null references.
+0x235eb80	GameEffects::Effects::CityEffect::Remove (object)	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	Repeats the required ICityInterface query and EditCity before typed slot 0x70. Host rejects null references.
 0x235ebc0	GameEffects::Effects::CityEffect::Remove (city)	tests/GameEffects/Effects/Tourism.cpp green_energy_effect	implemented	Default removal returns false.
 0x2371090	GameEffects::Effects::RestoreUnitMovement::GetTypeName	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	-
 0x23710b0	GameEffects::Effects::RestoreUnitMovement::Initialize	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	-
@@ -95,3 +95,7 @@ rva	implementation	test	status	limits
 0x24fa170	GameEffects::Effects::RestoreUnitMovement::RestoreUnitMovement	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	Borrowed simulator bindings replace native dispatch tables.
 0x241eeb0	GameEffects::IModifierObject::TryQueryInterface<GameEffects::IPlayerInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries	implemented	Dispatch by player interface GUID through slot 0x18 without reporting failure.
 0x241f3a0	GameEffects::IModifierObject::QueryInterface<GameEffects::IPlayerInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries	implemented	Dispatch by player interface GUID through slot 0x18 and request unsupported interface reporting.
+0x242fc20	GameEffects::ICityInterface::ICityInterface	tests/GameEffects/Objects/EffectOwners.cpp interface_queries	implemented	DWARF size 8. Default constructor installs the interface vptr at offset zero.
+0x242fc30	GameEffects::IPlayerInterface::IPlayerInterface	tests/GameEffects/Objects/EffectOwners.cpp interface_queries	implemented	DWARF size 8. Default constructor installs the interface vptr at offset zero.
+0x241ee30	GameEffects::IModifierObject::TryQueryInterface<GameEffects::ICityInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries	implemented	City interface GUID through slot 0x18 with report=false.
+0x241f180	GameEffects::IModifierObject::QueryInterface<GameEffects::ICityInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries	implemented	City interface GUID through slot 0x18 with report=true.

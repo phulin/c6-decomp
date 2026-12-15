@@ -1,5 +1,6 @@
 #include "GameEffects/Objects/Governor.hpp"
 
+#include "GameCore/City/Founding.hpp"
 #include "GameEffects/EventInterfaces.hpp"
 
 #include <stdexcept>
@@ -59,7 +60,7 @@ Simulation::Modifiers::ObjectTypeId Governor::GetTypeId() const {
 Simulation::Modifiers::Events::ObjectInterface* Governor::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
     using namespace Simulation::Modifiers::Events;
     if (type == GameEffects::IGovernorInterface::GetInterfaceTypeId()) return static_cast<Simulation::Governors::GovernorInterface*>(this);
-    if (type == GameEffects::ICityInterface::GetInterfaceTypeId()) return static_cast<Simulation::Governors::AssignedCityInterface*>(this);
+    if (type == GameEffects::ICityInterface::GetInterfaceTypeId()) return static_cast<GameEffects::ICityInterface*>(this);
     if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
     if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
@@ -97,15 +98,19 @@ GameCore::Governor::Instance* Governor::EditGovernor() {
 }
 
 // Linux XP2 RVA 0x23ebce0
-const Simulation::Governors::Site* Governor::GetCity() const {
+const GameCore::City::Instance* Governor::GetCity() const {
+    const auto* player = GetPlayer();
     const auto* governor = GetGovernor();
-    return governor ? manager.GetAssignedCity(governor) : nullptr;
+    const auto* site = player && governor ? manager.GetAssignedCity(governor) : nullptr;
+    return site ? site->city : nullptr;
 }
 
 // Linux XP2 RVA 0x23ec280
-Simulation::Governors::Site* Governor::EditCity() {
+GameCore::City::Instance* Governor::EditCity() {
+    auto* player = EditPlayer();
     auto* governor = EditGovernor();
-    return governor ? manager.EditAssignedCity(governor) : nullptr;
+    auto* site = player && governor ? manager.EditAssignedCity(governor) : nullptr;
+    return site ? site->city : nullptr;
 }
 
 // Linux XP2 RVA 0x23ec250
@@ -118,9 +123,9 @@ Simulation::Governors::Int Governor::GetGovernorSubType() const { return subtype
 Simulation::Governors::Int Governor::GetGovernorSubValue() const { return subvalue_; }
 
 // Linux XP2 RVA 0x23ec3a0
-Simulation::Governors::CityID Governor::GetCityComponentId() const {
+GameCore::Player::ComponentID Governor::GetCityComponentId() const {
     const auto* city = GetCity();
-    return city ? city->key() : Simulation::Governors::unassigned;
+    return city ? city->GetComponentID() : GameCore::Player::ComponentID{};
 }
 
 // Linux XP2 RVA 0x23ec470
@@ -175,8 +180,8 @@ const std::vector<Simulation::Governors::Int>* Governor::GetTeamPlayers() const 
 
 // Linux XP2 RVA 0x23ec520
 const GameCore::Map::IInstance::Plot* Governor::GetPlot() const {
-    const auto* city = GetCity();
-    return city && manager.world.map ? manager.world.map->GetPlot(city->identity.location) : nullptr;
+    const auto* site = manager.GetAssignedCity(GetGovernor());
+    return site && manager.world.map ? manager.world.map->GetPlot(site->identity.location) : nullptr;
 }
 
 // Linux XP2 RVA 0x23ec550
@@ -197,7 +202,7 @@ bool Dispatch(const Modifiers::Object& subject, std::size_t row, bool remove) {
     auto* owner = dynamic_cast<GameEffects::Objects::Governor*>(subject.get());
     if (!owner) return false;
     auto* governor = owner->EditGovernor();
-    return governor && ApplyGovernorRow(owner->manager, *governor, owner->EditCity(), row, remove);
+    return governor && ApplyGovernorRow(owner->manager, *governor, owner->manager.EditAssignedCity(governor), row, remove);
 }
 } // namespace
 

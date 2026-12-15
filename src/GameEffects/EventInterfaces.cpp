@@ -116,16 +116,8 @@ void IBeliefInterface::Construct() {
     ::xp2::unimplemented(0x242fbc0);
 }
 
-// XP2 pending 0x242fc20
-void ICityInterface::Construct() {
-    /* XP2 assembly
-    0x242fc20: mov    rax,QWORD PTR [rip+0x16f0309]        # 3b1ff30 <vtable for GameEffects::ICityInterface+0xaf3e0>
-    0x242fc27: add    rax,0x10
-    0x242fc2b: mov    QWORD PTR [rdi],rax
-    0x242fc2e: ret
-    */
-    ::xp2::unimplemented(0x242fc20);
-}
+// Linux XP2 RVA 0x242fc20
+ICityInterface::ICityInterface() = default;
 
 // XP2 pending 0x2424a70
 void ICombatResultsInterface::Construct() {
@@ -182,16 +174,8 @@ void IGovernorInterface::Construct() {
     ::xp2::unimplemented(0x242fd80);
 }
 
-// XP2 pending 0x242fc30
-void IPlayerInterface::Construct() {
-    /* XP2 assembly
-    0x242fc30: mov    rax,QWORD PTR [rip+0x16d9be1]        # 3b09818 <vtable for GameEffects::IPlayerInterface+0x98ca0>
-    0x242fc37: add    rax,0x10
-    0x242fc3b: mov    QWORD PTR [rdi],rax
-    0x242fc3e: ret
-    */
-    ::xp2::unimplemented(0x242fc30);
-}
+// Linux XP2 RVA 0x242fc30
+IPlayerInterface::IPlayerInterface() = default;
 
 // XP2 pending 0x2424980
 void IPlotInterface::Construct() {

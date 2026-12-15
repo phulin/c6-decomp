@@ -379,6 +379,16 @@ void interface_queries() {
         check(type == player_id || type == city_id || type == district.GetTypeId(), "unsupported interface ID");
         reports.push_back(&object);
     };
+    static_assert(sizeof(GameEffects::ICityInterface) == 8 && sizeof(GameEffects::IPlayerInterface) == 8);
+    GameEffects::IModifierObject& city_source = city;
+    GameEffects::IModifierObject& no_city = player;
+    check(city_source.TryQueryInterface<GameEffects::ICityInterface>() == static_cast<GameEffects::ICityInterface*>(&city) &&
+          city_source.QueryInterface<GameEffects::ICityInterface>()->EditCity() == &f.city,
+          "typed city queries resolve the live component");
+    check(!no_city.TryQueryInterface<GameEffects::ICityInterface>() && reports.empty() &&
+          !no_city.QueryInterface<GameEffects::ICityInterface>() && reports.size() == 1 &&
+          reports.front() == &player, "only the required city query reports failure");
+    reports.clear();
     GameEffects::IModifierObject& source = player;
     GameEffects::IModifierObject& unsupported = belief;
     check(source.QueryInterface<GameEffects::IPlayerInterface>() == static_cast<ev::PlayerInterface*>(&player) &&

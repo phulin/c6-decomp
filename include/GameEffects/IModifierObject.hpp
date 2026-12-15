@@ -35,7 +35,6 @@ public:
     Interface* QueryInterface();
 };
 
-// XP2 declaration 0x241ee30
 template<> ICityInterface* IModifierObject::TryQueryInterface<ICityInterface>();
 
 // XP2 declaration 0x241ee70
@@ -70,7 +69,6 @@ template<> IEmergencyInterface* IModifierObject::TryQueryInterface<IEmergencyInt
 // XP2 declaration 0x2be2280
 template<> IAllianceInterface* IModifierObject::TryQueryInterface<IAllianceInterface>();
 
-// XP2 declaration 0x241f180
 template<> ICityInterface* IModifierObject::QueryInterface<ICityInterface>();
 
 // XP2 declaration 0x241f270

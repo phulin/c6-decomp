@@ -15,20 +15,13 @@ struct GovernorInterface : Modifiers::Events::ObjectInterface {
     virtual Int GetGovernorType() const = 0;
 };
 
-// The governor manager exposes assigned cities as sites.
-struct AssignedCityInterface : Modifiers::Events::ObjectInterface {
-    virtual Site* EditCity() = 0;
-    virtual const Site* GetCity() const = 0;
-    virtual CityID GetCityComponentId() const = 0;
-};
-
 }
 
 namespace GameEffects::Objects {
 
 // Governor and city IDs each have a fixed component type at this boundary.
 class Governor final : public ModifierObject, public Simulation::Governors::GovernorInterface,
-        public Simulation::Governors::AssignedCityInterface, public Simulation::Modifiers::Events::GameInterface,
+        public GameEffects::ICityInterface, public Simulation::Modifiers::Events::GameInterface,
         public Simulation::Modifiers::Events::PlayerInterface, public Simulation::Modifiers::Events::TeamInterface,
         public Simulation::Modifiers::Events::PlotInterface {
 public:
@@ -39,8 +32,8 @@ public:
     bool Equal(const ModifierObject& other) const override;
     const GameCore::Governor::Instance* GetGovernor() const override;
     GameCore::Governor::Instance* EditGovernor() override;
-    const Simulation::Governors::Site* GetCity() const override;
-    Simulation::Governors::Site* EditCity() override;
+    const GameCore::City::Instance* GetCity() const override;
+    GameCore::City::Instance* EditCity() override;
     Simulation::Governors::Int GetGovernorType() const override;
     Simulation::Governors::Int GetGovernorSubType() const;
     Simulation::Governors::Int GetGovernorSubValue() const;
@@ -53,7 +46,7 @@ public:
     const std::vector<Simulation::Governors::Int>* GetTeamPlayers() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
     Simulation::Governors::CityID GetGovernorComponentId() const override;
-    Simulation::Governors::CityID GetCityComponentId() const override;
+    GameCore::Player::ComponentID GetCityComponentId() const override;
     bool IsTemporary() const;
     bool IsFixedLocation() const;
     const GameCore::Map::IInstance::Plot* GetPlot() const override;

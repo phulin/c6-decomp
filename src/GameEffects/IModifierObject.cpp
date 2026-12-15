@@ -6,28 +6,9 @@ namespace GameEffects {
 // Linux XP2 RVA 0x241cd60
 IModifierObject::IModifierObject() = default;
 
-// XP2 pending 0x241ee30
+// Linux XP2 RVA 0x241ee30
 template<> ICityInterface* IModifierObject::TryQueryInterface<ICityInterface>() {
-    /* XP2 assembly
-    0x241ee30: push   r14
-    0x241ee32: push   rbx
-    0x241ee33: sub    rsp,0x18
-    0x241ee37: mov    rbx,rdi
-    0x241ee3a: mov    rax,QWORD PTR [rbx]
-    0x241ee3d: mov    r14,QWORD PTR [rax+0x18]
-    0x241ee41: call   1e44020 <GameEffects::ICityInterface::GetInterfaceTypeId()@plt>
-    0x241ee46: mov    QWORD PTR [rsp+0x8],rax
-    0x241ee4b: mov    QWORD PTR [rsp+0x10],rdx
-    0x241ee50: lea    rsi,[rsp+0x8]
-    0x241ee55: xor    edx,edx
-    0x241ee57: mov    rdi,rbx
-    0x241ee5a: call   r14
-    0x241ee5d: add    rsp,0x18
-    0x241ee61: pop    rbx
-    0x241ee62: pop    r14
-    0x241ee64: ret
-    */
-    xp2::unimplemented(0x241ee30);
+    return static_cast<ICityInterface*>(QueryInterface(ICityInterface::GetInterfaceTypeId(), false));
 }
 
 // XP2 pending 0x241ee70
@@ -83,28 +64,9 @@ template<> IUnitInterface* IModifierObject::TryQueryInterface<IUnitInterface>() 
     xp2::unimplemented(0x241eef0);
 }
 
-// XP2 pending 0x241f180
+// Linux XP2 RVA 0x241f180
 template<> ICityInterface* IModifierObject::QueryInterface<ICityInterface>() {
-    /* XP2 assembly
-    0x241f180: push   r14
-    0x241f182: push   rbx
-    0x241f183: sub    rsp,0x18
-    0x241f187: mov    rbx,rdi
-    0x241f18a: mov    rax,QWORD PTR [rbx]
-    0x241f18d: mov    r14,QWORD PTR [rax+0x18]
-    0x241f191: call   1e44020 <GameEffects::ICityInterface::GetInterfaceTypeId()@plt>
-    0x241f196: mov    QWORD PTR [rsp+0x8],rax
-    0x241f19b: mov    QWORD PTR [rsp+0x10],rdx
-    0x241f1a0: lea    rsi,[rsp+0x8]
-    0x241f1a5: mov    edx,0x1
-    0x241f1aa: mov    rdi,rbx
-    0x241f1ad: call   r14
-    0x241f1b0: add    rsp,0x18
-    0x241f1b4: pop    rbx
-    0x241f1b5: pop    r14
-    0x241f1b7: ret
-    */
-    xp2::unimplemented(0x241f180);
+    return static_cast<ICityInterface*>(QueryInterface(ICityInterface::GetInterfaceTypeId(), true));
 }
 
 // XP2 pending 0x241f270

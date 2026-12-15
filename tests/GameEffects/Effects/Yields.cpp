@@ -46,7 +46,12 @@ struct Fixture {
 struct Subject final : GameEffects::Objects::ModifierObject, Modifiers::Events::CityInterface {
     GameEffects::CityReference city = nullptr;
     GameCore::Player::ComponentID GetCityComponentId() const override { return city->GetComponentID(); }
-    GameEffects::CityReference GetCity() const override { return city; }
+    const GameCore::City::Instance* GetCity() const override { return city; }
+    GameEffects::IModifierObjectInterface* QueryInterface(const GameEffects::ModifierObjectInterfaceTypeId& type,
+                                                         bool report) override {
+        check(report && type == GameEffects::ICityInterface::GetInterfaceTypeId(), "required city query");
+        return static_cast<GameEffects::ICityInterface*>(this);
+    }
     GameEffects::CityReference EditCity() override { return city; }
 };
 

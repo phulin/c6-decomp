@@ -30,13 +30,20 @@ struct Rule {
 
 namespace GameEffects {
 
+struct ICityInterface : IModifierObjectInterface {
+    ICityInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual GameCore::City::Instance* EditCity() = 0;
+    virtual const GameCore::City::Instance* GetCity() const = 0;
+    virtual GameCore::Player::ComponentID GetCityComponentId() const = 0;
+};
+
 struct IPlayerInterface : IModifierObjectInterface {
+    IPlayerInterface();
     virtual GameCore::Player::Instance* EditPlayer() = 0;
     virtual const GameCore::Player::Instance* GetPlayer() const = 0;
     virtual GameCore::PlayerTypes GetPlayerId() const = 0;
     static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x242fc30
-    static void Construct();
 };
 
 struct ImprovementReference {
@@ -184,14 +191,7 @@ public:
 
 namespace Simulation::Modifiers::Events {
 
-// Query the live record on each dispatch. The object stores only its component ID.
-struct CityInterface : ObjectInterface {
-    virtual Component GetCityComponentId() const = 0;
-    virtual City* EditCity() = 0;
-    virtual City* GetCity() const = 0;
-protected:
-    ~CityInterface() = default;
-};
+using CityInterface = GameEffects::ICityInterface;
 
 }
 
@@ -208,7 +208,7 @@ struct City final : ModifierObject, Simulation::Modifiers::Events::GameInterface
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
     Simulation::Modifiers::Object GetPrimaryObject() override;
-    Simulation::Modifiers::Events::City* GetCity() const override;
+    const Simulation::Modifiers::Events::City* GetCity() const override;
     Simulation::Modifiers::Events::Component GetCityComponentId() const override;
     Simulation::Modifiers::Events::City* EditCity() override;
     Simulation::Modifiers::Events::Game* EditGame() override;
@@ -255,7 +255,7 @@ struct District final : ModifierObject, Simulation::Modifiers::Events::GameInter
     bool Equal(const ModifierObject&) const override;
     Simulation::Modifiers::Object GetPrimaryObject() override;
     const Simulation::Modifiers::Events::District* GetDistrict() const override;
-    Simulation::Modifiers::Events::City* GetCity() const override;
+    const Simulation::Modifiers::Events::City* GetCity() const override;
     Simulation::Modifiers::Events::Component GetCityComponentId() const override;
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     Simulation::Modifiers::Events::District* EditDistrict() override;
@@ -333,7 +333,7 @@ struct Improvement final : ModifierObject, Simulation::Modifiers::Events::Improv
     bool Equal(const ModifierObject&) const override;
     Simulation::Modifiers::Events::Component GetCityComponentId() const override;
     Simulation::Modifiers::Events::City* EditCity() override;
-    Simulation::Modifiers::Events::City* GetCity() const override;
+    const Simulation::Modifiers::Events::City* GetCity() const override;
     Simulation::Modifiers::Events::Game* EditGame() override;
     const Simulation::Modifiers::Events::Game* GetGame() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;

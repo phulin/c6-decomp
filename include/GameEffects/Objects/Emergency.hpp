@@ -32,7 +32,7 @@ struct Emergency final : ModifierObject, Simulation::Modifiers::Events::Emergenc
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;
     Simulation::Modifiers::Events::City* EditCity() override;
-    Simulation::Modifiers::Events::City* GetCity() const override;
+    const Simulation::Modifiers::Events::City* GetCity() const override;
     Simulation::Modifiers::Events::Component GetCityComponentId() const override;
 private:
     Simulation::Modifiers::Events::Objects& objects;

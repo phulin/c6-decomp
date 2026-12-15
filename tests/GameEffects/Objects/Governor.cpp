@@ -54,7 +54,7 @@ void identity() {
     };
     auto* governor = obj.QueryInterface(GameEffects::IGovernorInterface::GetInterfaceTypeId(), true);
     auto* city = obj.QueryInterface(GameEffects::ICityInterface::GetInterfaceTypeId(), true);
-    check(governor == static_cast<GovernorInterface*>(&obj) && city == static_cast<AssignedCityInterface*>(&obj) &&
+    check(governor == static_cast<GovernorInterface*>(&obj) && city == static_cast<GameEffects::ICityInterface*>(&obj) &&
           obj.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) == static_cast<event::GameInterface*>(&obj) &&
           obj.QueryInterface(GameEffects::IPlayerInterface::GetInterfaceTypeId(), true) == static_cast<event::PlayerInterface*>(&obj) &&
           obj.QueryInterface(GameEffects::IPlotInterface::GetInterfaceTypeId(), true) == static_cast<event::PlotInterface*>(&obj) &&
@@ -87,13 +87,13 @@ void identity() {
     GameEffects::Objects::Governor after(m,&later,0,0);
     check(obj.Less(after) && !after.Less(obj), "component comparison precedes subtype");
     check(obj.GetGovernor() == &g && obj.EditGovernor() == &g && !obj.GetCity() &&
-          !obj.EditCity() && obj.GetCityComponentId() == unassigned && !obj.GetPlot() &&
+          !obj.EditCity() && obj.GetCityComponentId() == GameCore::Player::ComponentID{} && !obj.GetPlot() &&
           obj.GetPlotIndex() == -1, "unassigned owner");
     g.assigned = f.site.key();
     check(static_cast<GovernorInterface*>(governor)->EditGovernor() == &g &&
-          static_cast<AssignedCityInterface*>(city)->GetCity() == &f.site, "interfaces follow current assignment");
+          !static_cast<GameEffects::ICityInterface*>(city)->GetCity(), "site alone exposes no native city");
     check(m.GetAssignedCity(&g) == &f.site && m.EditAssignedCity(&g) == &f.site &&
-          obj.GetCity() == &f.site && obj.EditCity() == &f.site && obj.GetCityComponentId() == f.site.key() &&
+          !obj.GetCity() && !obj.EditCity() && obj.GetCityComponentId() == GameCore::Player::ComponentID{} &&
           obj.GetPlot() == f.map.GetPlot(4,5) && obj.GetPlotIndex() == f.map.GetPlotIndex(4,5),
           "resolve at read time");
     m.instances.Clear();
@@ -117,6 +117,15 @@ void live_owner() {
     members = {1, 0};
     f.player.parent = &player;
     f.world.map = &live.map;
+    f.site.city = &live.city;
+    f.site.id = live.city.GetComponentID().GetID();
+    f.g->assigned = f.site.key();
+    GameEffects::IModifierObject& source = owner;
+    auto* city = source.QueryInterface<GameEffects::ICityInterface>();
+    check(city && city->GetCity() == &live.city && city->EditCity() == &live.city &&
+          city->GetCityComponentId() == live.city.GetComponentID(), "live governor city dispatch");
+    f.site.city = nullptr;
+    check(!city->GetCity() && !city->EditCity(), "assignment no longer resolves a live city");
     f.city.owner = 1;
     f.g->assigned = f.site.key();
     check(owner.EditGame() == &game && owner.GetGame() == &game &&
@@ -179,7 +188,7 @@ void selection() {
     const auto first = owner->GetInstanceId();
     bool destroyed = false;
     owner->GetOnDestroyed().Subscribe([&](const auto& object) {
-        destroyed = object == owner && !g.per_title && !g.domestic && owner->GetCity() == &f.site;
+        destroyed = object == owner && !g.per_title && !g.domestic && m.GetAssignedCity(owner->GetGovernor()) == &f.site;
     });
     m.OnGovernorRemovedFromCity(nullptr,&f.site);
     m.OnGovernorRemovedFromCity(&g,nullptr);
@@ -260,7 +269,7 @@ void attachment() {
         [&](const req::Object& object) -> std::optional<const Site*> {
             const auto live = m.game_effects->Find(g);
             if (!live || object != live) return {};
-            return live->GetCity();
+            return m.GetAssignedCity(live->GetGovernor());
         },
         [&](Int player) { return player == f.player.id ? &m : nullptr; }};
     GameEffects::RequirementSystem requirements;

@@ -38,12 +38,6 @@ struct IBeliefInterface {
     static void Construct();
 };
 
-struct ICityInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x242fc20
-    static void Construct();
-};
-
 struct ICombatResultsInterface {
     static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
     // XP2 declaration 0x2424a70

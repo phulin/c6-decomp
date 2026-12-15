@@ -59,7 +59,7 @@ GameCore::Game::Archaeology* ArchaeologyFromObject(const Object& object) {
 }
 
 GameEffects::PlayerReference PlayerFromObject(const GameEffects::ModifierObjectReference& object) {
-    auto* interface = object ? dynamic_cast<Events::PlayerInterface*>(object.get()) : nullptr;
+    auto* interface = object ? object->QueryInterface<GameEffects::IPlayerInterface>() : nullptr;
     return interface ? interface->EditPlayer() : nullptr;
 }
 

@@ -56,10 +56,10 @@ Simulation::Modifiers::Events::City* Emergency::EditCity() {
 }
 
 // Linux XP2 RVA 0x23eb3c0
-Simulation::Modifiers::Events::City* Emergency::GetCity() const {
+const Simulation::Modifiers::Events::City* Emergency::GetCity() const {
     const auto* event = store.GetEmergency(key);
     if (!event || event->GetData(0).empty()) return nullptr;
-    return const_cast<Simulation::Modifiers::Events::City*>(cities.GetCityAt(event->GetData(0).front()));
+    return cities.GetCityAt(event->GetData(0).front());
 }
 
 // Linux XP2 RVA 0x23eb440
