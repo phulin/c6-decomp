@@ -2988,70 +2988,16 @@ const GameCore::Map::IInstance::Plot* CityBuild::GetBestLocationFor(GameCore::Di
     return work.world.map.GetPlot(best->location);
 }
 
-// XP2 pending 0x1fdead0
-GameCore::FixedPoint CityBuild::OddsOfBuilding(GameCore::BuildingTypes building, int numTurns) const {
-    /* XP2 assembly
-    0x1fdead0: push   rbp
-    0x1fdead1: push   r15
-    0x1fdead3: push   r14
-    0x1fdead5: push   rbx
-    0x1fdead6: push   rax
-    0x1fdead7: mov    r15d,edx
-    0x1fdeada: mov    rbp,rsi
-    0x1fdeadd: mov    r14,rdi
-    0x1fdeae0: mov    rdi,QWORD PTR [rbp+0x98]
-    0x1fdeae7: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x1fdeaec: mov    rdi,rax
-    0x1fdeaef: mov    esi,r15d
-    0x1fdeaf2: call   1e68120 <GameCore::City::BuildQueue::HasProductionProgress(GameCore::BuildingTypes) const@plt>
-    0x1fdeaf7: test   al,al
-    0x1fdeaf9: je     1fdeb08
-    0x1fdeafb: movss  xmm0,DWORD PTR [rip+0xe1c169]        # 2dfac6c <_fini+0xc98>
-    0x1fdeb03: jmp    1fdeb8e
-    0x1fdeb08: mov    rdi,QWORD PTR [rbp+0x98]
-    0x1fdeb0f: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x1fdeb14: mov    edi,eax
-    0x1fdeb16: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fdeb1b: mov    rdi,rax
-    0x1fdeb1e: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x1fdeb23: add    rbp,0x178
-    0x1fdeb2a: mov    rdi,rbp
-    0x1fdeb2d: call   1e9d170 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x1fdeb32: mov    rbx,rax
-    0x1fdeb35: mov    rdi,rbp
-    0x1fdeb38: call   1e36600 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x1fdeb3d: mov    rbp,rax
-    0x1fdeb40: cmp    rbx,rbp
-    0x1fdeb43: je     1fdeb7c
-    0x1fdeb45: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fdeb50: xor    esi,esi
-    0x1fdeb52: mov    rdi,rbx
-    0x1fdeb55: call   1e859f0 <GameCore::AI::Control::Handle::operator!=(GameCore::AI::Control::Contract const*) const@plt>
-    0x1fdeb5a: test   al,al
-    0x1fdeb5c: je     1fdeb73
-    0x1fdeb5e: mov    rdi,rbx
-    0x1fdeb61: call   1f47b80 <GameCore::AI::Control::UnitRequestContract const* GameCore::AI::Control::Handle::As<GameCore::AI::Control::UnitRequestContract>() const@plt>
-    0x1fdeb66: mov    rdi,rax
-    0x1fdeb69: call   1e6ec90 <GameCore::AI::Control::UnitRequestContract::GetBuilding() const@plt>
-    0x1fdeb6e: cmp    eax,r15d
-    0x1fdeb71: je     1fdeb86
-    0x1fdeb73: add    rbx,0x10
-    0x1fdeb77: cmp    rbp,rbx
-    0x1fdeb7a: jne    1fdeb50
-    0x1fdeb7c: movss  xmm0,DWORD PTR [rip+0xe1d7d0]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x1fdeb84: jmp    1fdeb8e
-    0x1fdeb86: movss  xmm0,DWORD PTR [rip+0xe1d7ca]        # 2dfc358 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa8>
-    0x1fdeb8e: mov    rdi,r14
-    0x1fdeb91: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x1fdeb96: mov    rax,r14
-    0x1fdeb99: add    rsp,0x8
-    0x1fdeb9d: pop    rbx
-    0x1fdeb9e: pop    r14
-    0x1fdeba0: pop    r15
-    0x1fdeba2: pop    rbp
-    0x1fdeba3: ret
-    */
-    ::xp2::unimplemented(0x1fdead0);
+// Linux XP2 RVA 0x1fdead0
+FixedPoint CityBuild::OddsOfBuilding(BuildingTypes building, int) const {
+    if (city().queue.HasProductionProgress({Simulation::ProductionKind::building, int(building)}))
+        return FixedPoint{1.0f};
+    for (const auto& handle : m_managedContracts.m_value) {
+        if (!handle) continue;
+        const auto* request = handle.As<Control::UnitRequestContract>();
+        if (request && request->GetBuilding() == building) return FixedPoint{0.8f};
+    }
+    return FixedPoint{0.5f};
 }
 
 // Linux XP2 RVA 0x1fdebb0

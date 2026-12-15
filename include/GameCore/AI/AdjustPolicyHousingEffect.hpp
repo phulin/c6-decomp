@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class AdjustPolicyHousingEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustPolicyHousingEffect : public GameEffectAnalysis {
 public:
     class PolicyHousingData;
-    // XP2 declaration 0x20ca820
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20ca910
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustPolicyHousingEffect::PolicyHousingData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustPolicyHousingEffect::PolicyHousingData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20debc0
     PolicyHousingData();
-    // XP2 declaration 0x20e1790
-    virtual ~PolicyHousingData();
+    ~PolicyHousingData() override;
 private:
+    friend class AdjustPolicyHousingEffect;
     int m_amount;  // 0x8
 };
 

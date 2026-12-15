@@ -5,6 +5,11 @@
 #include "GameCore/AI/AdjustCityEntertainmentEffect.hpp"
 #include "GameCore/AI/AdjustCityExtraAmenityForLuxuryDiversityEffect.hpp"
 #include "GameCore/AI/AdjustBuildingHousingEffect.hpp"
+#include "GameCore/AI/AdjustPolicyAmenityEffect.hpp"
+#include "GameCore/AI/AdjustPolicyHousingEffect.hpp"
+#include "GameCore/AI/AdjustBuildingProductionEffect.hpp"
+#include "GameCore/AI/AdjustBuildingYieldForDistrictEffect.hpp"
+#include "GameCore/AI/CityHasGarrisonRequirement.hpp"
 #include "GameCore/AI/AdjustImprovementHousingEffect.hpp"
 #include "GameCore/AI/AdjustCityProductionBuilding.hpp"
 #include "GameCore/AI/AdjustCityProductionDistrict.hpp"
@@ -3065,11 +3070,13 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_RELIGIOUS_UNIT"), nullptr);
     static AdjustBuildingHousingEffect buildingHousing;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_HOUSING"), &buildingHousing);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_PRODUCTION"), nullptr);
+    static AdjustBuildingProductionEffect buildingProduction;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_PRODUCTION"), &buildingProduction);
     static AdjustBuildingYieldEffect buildingYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_YIELD_CHANGE"), &buildingYield);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_YIELD_MODIFIER"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_YIELD_MODIFIERS_FOR_DISTRICT"), nullptr);
+    static AdjustBuildingYieldForDistrictEffect buildingYieldForDistrict;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_YIELD_MODIFIERS_FOR_DISTRICT"), &buildingYieldForDistrict);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_AIR_DEFENSE_BONUS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_ALL_MILITARY_UNITS_PRODUCTION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_DOMAIN_PRODUCTION"), nullptr);
@@ -3219,8 +3226,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static AdjustPlayerDistrictPilliageModEffect playerDistrictPilliageModEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PILLAGE_DISTRICT_MODIFIER"), &playerDistrictPilliageModEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_NO_FOREIGN_SPREAD"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_POLICY_AMENITY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_POLICY_HOUSING"), nullptr);
+    static AdjustPolicyAmenityEffect policyAmenity;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_POLICY_AMENITY"), &policyAmenity);
+    static AdjustPolicyHousingEffect policyHousing;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_POLICY_HOUSING"), &policyHousing);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RIVER_DISTRICT_PRODUCTION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RIVER_WONDER_PRODUCTION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION"), nullptr);
@@ -3382,7 +3391,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_DISTRICT"), &hasDistrict);
     static CityHasDistrictsRequirement hasDistricts;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_X_SPECIALTY_DISTRICTS"), &hasDistricts);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_GARRISON_UNIT"), nullptr);
+    static CityHasGarrisonRequirement hasGarrison;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_GARRISON_UNIT"), &hasGarrison);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_GOVERNOR"), nullptr);
     static CityHasGoodDistrictRequirement hasGoodDistrict;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_HIGH_ADJACENCY_DISTRICT"), &hasGoodDistrict);

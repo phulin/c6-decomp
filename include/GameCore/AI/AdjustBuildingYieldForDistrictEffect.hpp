@@ -5,27 +5,22 @@
 
 namespace GameCore::AI {
 
-class AdjustBuildingYieldForDistrictEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustBuildingYieldForDistrictEffect : public GameEffectAnalysis {
 public:
     class DistrictYieldData;
-    // XP2 declaration 0x20bed20
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20beef0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustBuildingYieldForDistrictEffect::DistrictYieldData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustBuildingYieldForDistrictEffect::DistrictYieldData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20dd8f0
     DistrictYieldData();
-    // XP2 declaration 0x20e0db0
-    virtual ~DistrictYieldData();
+    ~DistrictYieldData() override;
 private:
-    GameCore::DistrictTypes m_district;  // 0x8
-    GameCore::YieldTypes m_yield;  // 0xc
-    GameCore::FixedPoint m_amount;  // 0x10
+    friend class AdjustBuildingYieldForDistrictEffect;
+    DistrictTypes m_district;  // 0x8
+    YieldTypes m_yield;  // 0xc
+    FixedPoint m_amount;  // 0x10
 };
 
 } // namespace GameCore::AI

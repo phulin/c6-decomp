@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class AdjustPolicyAmenityEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustPolicyAmenityEffect : public GameEffectAnalysis {
 public:
     class PolicyAmenityData;
-    // XP2 declaration 0x20ca6a0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20ca790
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustPolicyAmenityEffect::PolicyAmenityData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustPolicyAmenityEffect::PolicyAmenityData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20deba0
     PolicyAmenityData();
-    // XP2 declaration 0x20e1770
-    virtual ~PolicyAmenityData();
+    ~PolicyAmenityData() override;
 private:
+    friend class AdjustPolicyAmenityEffect;
     int m_amount;  // 0x8
 };
 

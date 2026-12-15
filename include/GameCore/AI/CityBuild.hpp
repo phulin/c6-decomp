@@ -406,7 +406,6 @@ public:
     void CalculateFoodCurve();
     const GameCore::Map::Plot::Instance * GetBestLocationFor(GameCore::BuildingTypes building, GameCore::PlotCoord * districtLocation, FixedPointT<8> * currentValue) const;
     const GameCore::Map::IInstance::Plot* GetBestLocationFor(GameCore::DistrictTypes district, bool mustBeClear) const;
-    // XP2 declaration 0x1fdead0
     GameCore::FixedPoint OddsOfBuilding(GameCore::BuildingTypes building, int numTurns) const;
     GameCore::FixedPoint OddsOfBuilding(GameCore::UnitTypes unit, int numTurns) const;
     // XP2 declaration 0x1fded00
