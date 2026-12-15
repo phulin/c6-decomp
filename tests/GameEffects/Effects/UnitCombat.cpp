@@ -114,7 +114,17 @@ void combat_amounts() {
     combat_amount<GameEffects::Effects::AdjustUnitNumAttacks>(live, [&] { return live.moving(unit).GetMaxNumAttacks() - 1; });
     combat_amount<GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier>(live, [&] { return h.GetPerLuxuryAttackModifier(); });
     combat_amount<GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus>(live, [&] { return h.GetPerUnusedMovementCombatModifier(); });
-    combat_amount<GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier>(live, [&] { return h.GetStrengthReductionForDamageModifier(); });
+    using Reduction = GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier;
+    auto reduction = [&] { return h.GetStrengthReductionForDamageModifier(); };
+    // XP2 0x2423120 clamps each change to [0, 100]. Leave room for the signed delta.
+    h.ChangeStrengthReductionForDamageModifier(2);
+    combat_amount<Reduction>(live, [&] { return reduction() - 2; });
+    auto negative = Test::CreateAmount<Reduction>(live, "-3");
+    check(negative->Apply(live.subject, 8) && reduction() == 0 &&
+          negative->Remove(live.subject, 8) && reduction() == 3, "damage reduction lower bound");
+    auto positive = Test::CreateAmount<Reduction>(live, "98");
+    check(positive->Apply(live.subject, 9) && reduction() == 100 &&
+          positive->Remove(live.subject, 9) && reduction() == 2, "damage reduction upper bound");
     h.ChangeBonusAttacks(INT32_MAX);
     h.ChangeBonusAttacks(1);
     check(h.GetBonusAttacks() == INT32_MIN && live.moving(unit).GetMaxNumAttacks() == INT32_MIN + 1,
