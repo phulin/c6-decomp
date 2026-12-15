@@ -9,7 +9,7 @@ rva	implementation	test	status	limits
 0x2984e80	GameCore::Game::DiplomaticRelations::GetWarChangedTurn	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace	implemented	Self returns -1
 0x2984ed0	GameCore::Game::DiplomaticRelations::GetJointWarTarget	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp WarTerms	implemented	Valid pairs
 0x2aa6610	Simulation::Deals::Treaties::MakePeaceWith	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace	implemented	Ordered living roster and teams supplied
-0x2aa67b0	Simulation::Deals::Treaties::IndividualMakePeaceWith	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace	implemented	Live occupation with optional fallback. Influence, notifications and event consumers supplied
+0x2aa67b0	Simulation::Deals::Treaties::IndividualMakePeaceWith	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace, tests/GameCore/Barbarian/Manager.cpp diplomatic_operations	implemented	Live occupation with optional fallback. Dispatch game peace through bound WarContext contacts after both weariness changes (0x2aa691a). Influence, notifications and optional relation observer supplied.
 0x2aa6ba0	Simulation::Deals::Treaties::CanMakePeaceWith	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace	implemented	Optional failure template, localized arguments omitted
 0x2aa6dd0	GameCore::Player::Diplomacy::ResetOccupiedCities	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Occupation	implemented	Live transfer world with initialized city order
 0x2aa6f90	GameCore::Player::Diplomacy::GetAtWarChangeTurn	tests/GameCore/Diplomacy/Deal/Item/Agreements.cpp Peace	implemented	Shared relation table

@@ -7,6 +7,8 @@
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "GameCore/Player/EventManager.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -215,6 +217,8 @@ void Treaties::IndividualMakePeaceWith(Context& context, Int a, Int b, bool igno
     relations.player(a).ChangeWarWearinessFrom(b, Int(0u - Id(peace_decay)));
     relations.player(b).ChangeWarWearinessFrom(a, Int(0u - Id(peace_decay)));
     const auto& effects = relations.effects;
+    if (actions && actions->contacts)
+        actions->contacts->game.GetSignals().peace_declared.Emit(a, b);
     if (effects.signal) effects.signal(Diplomacy::RelationSignal::peace, a, b, 0);
     for (Int recipient : alive) {
         if (recipient != a && recipient != b &&

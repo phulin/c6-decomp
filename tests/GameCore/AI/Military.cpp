@@ -1,13 +1,10 @@
 #include "GameCore/AI/Military.hpp"
 
 // XP2 test 0x2147e70 Military::StartEmergencyOperation
-// XP2 test 0x2148540 Military::EndOperationsAgainst
-// XP2 test 0x2148600 Military::EndNonwarOperations
 // XP2 test 0x2148ff0 Military::OnPlayerConnectionChanged
 // XP2 test 0x21490a0 Military::OnCityConquered
 // XP2 test 0x214bcd0 Military::AnalyzeExplorers
 // XP2 test 0x214c670 Military::GetOperationForTree
-// XP2 test 0x214c710 Military::PrepareForWarWith
 // XP2 test 0x214c970 Military::StartScriptedOperationWithTargetAndRally
 // XP2 test 0x214cd10 Military::StartScriptedOperation
 // XP2 test 0x214ce70 Military::SetScriptedTargetAndRally

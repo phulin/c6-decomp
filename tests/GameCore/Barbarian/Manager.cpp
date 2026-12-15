@@ -19,6 +19,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include <cmath>
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -1422,6 +1423,103 @@ void clans() {
           f.rng.calls == 2 && f.rng.seed == 2524885223u, "duplicate theft still rolls cooldown jitter");
 }
 
+void diplomatic_operations(Test::ConstructionFixture& world, Contact::Manager& contacts,
+                           const GameCore::AI::Operation::OperationDef& camp) {
+    using GameCore::PlayerTypes;
+    using Priority = GameCore::AI::Control::ControlPriority;
+    auto& game = world.game;
+    auto& owner = game.players[2];
+    auto& military = owner.GetMilitaryAI();
+    auto& trees = owner.GetBehaviorTreeManager();
+    auto& signals = game.GetSignals();
+    auto& relations = contacts.relations;
+    constexpr PlayerTypes neutral{0}, enemy{1};
+    auto& ai = owner.GetDiplomaticAI();
+    ai.Initialize(&owner);
+    const auto seed = world.gameplay.GetSeed();
+    const auto draws = world.gameplay.GetCallCount();
+
+    // Reuse the loaded recruitment tree with synthetic opponents and priorities.
+    auto start = [&](PlayerTypes other, int priority) {
+        auto def = camp;
+        def.OpType = -1;
+        def.Priority = Priority{priority};
+        auto* op = military.StartMilitaryOperation(def, other, {10, 6}, {5, 6});
+        check(op && op->IsActive() && !op->IsReady(), "live recruiting operation");
+        return op;
+    };
+    auto* ordinary = start(neutral, 3);
+    auto* urgent = start(neutral, 4);
+    auto* ready = start(neutral, 2);
+    ready->m_forceReady = true;
+    auto* unopposed = start(PlayerTypes{-1}, 2);
+    auto* assault = start(enemy, 3);
+    auto* second = start(enemy, 4);
+    second->m_forceReady = true;
+    auto* inactive = start(enemy, 3);
+    owner.GetAiControlManager().DestroyController(inactive->GetTreeControlId());
+    const unsigned ordinaryTree = ordinary->GetTreeManagerId();
+    const unsigned assaultTree = assault->GetTreeManagerId();
+    std::vector<int> preparations;
+    auto preparation = signals.ai_begin_war_preparation.SubscribeHandle(
+        [&](const auto& player, int target) {
+            check(&player == &owner && !military.IsPreparingForWarWith(PlayerTypes{target}),
+                  "preparation dispatch precedes the flag write");
+            preparations.push_back(target);
+        });
+    military.PrepareForWarWith(neutral, true);
+    military.PrepareForWarWith(enemy, true);
+    military.PrepareForWarWith(enemy, true);
+    signals.war_declared.Emit(0, 1, 0, false);
+    check(ordinary->IsActive() && military.IsPreparingForWarWith(enemy) &&
+          preparations == std::vector<int>{0, 1}, "unrelated war and duplicate preparation");
+    signals.war_declared.Emit(1, 2, 0, false);
+    check(!ordinary->IsActive() && ordinary->m_teams.empty() &&
+          trees.FindById(ordinaryTree)->m_markForDestroy && military.GetAllOperations().size() == 7 &&
+          urgent->IsActive() && ready->IsActive() && unopposed->IsActive() && assault->IsActive() &&
+          second->IsActive() && !inactive->m_teams.empty() && !military.IsPreparingForWarWith(enemy) &&
+          military.IsPreparingForWarWith(neutral), "war cancels only ordinary unready nonwar operations");
+
+    Deals::Context deals;
+    Deals::Treaties treaties{relations};
+    deals.treaties = &treaties;
+    Diplomacy::WarContext wars{deals};
+    wars.contacts = &contacts;
+    treaties.actions = &wars;
+    GameCore::Player::Resources resources{Economic{100}, {}};
+    TreasuryInputs gold[2];
+    for (int id : {1, 2})
+        deals.players.emplace(id, Deals::Player{game.players[id].roster->grants.treasury, gold[id - 1], resources});
+    military.PrepareForWarWith(enemy, true);
+    treaties.permanent_war = true;
+    treaties.MakePeaceWith(deals, 2, 1, true);
+    check(assault->IsActive() && military.IsPreparingForWarWith(enemy), "rejected peace preserves operations");
+    treaties.permanent_war = false;
+    relations.player(2).weariness[1] = 2001;
+    int peace = 0;
+    auto observer = signals.peace_declared.SubscribeHandle([&](int a, int b) {
+        ++peace;
+        check(a == 2 && b == 1 && !relations.IsAtWar(a, b) && relations.player(2).weariness[1] == 1 &&
+              !assault->IsActive() && !second->IsActive() && !military.IsPreparingForWarWith(enemy),
+              "peace follows bilateral decay and reaches earlier diplomatic subscriber first");
+    });
+    treaties.MakePeaceWith(deals, 2, 1, true);
+    check(peace == 1 && trees.FindById(assaultTree)->m_markForDestroy &&
+          military.GetAllOperations().size() == 7 && !inactive->m_teams.empty() && urgent->IsActive() &&
+          ready->IsActive() && unopposed->IsActive() && preparations == std::vector<int>{0, 1, 1},
+          "peace clears both matching active trees regardless of readiness or priority");
+    observer.Unsubscribe();
+    preparation.Unsubscribe();
+    ai.Uninitialize();
+    signals.peace_declared.Emit(0, 2);
+    check(urgent->IsActive() && military.IsPreparingForWarWith(neutral), "detached diplomacy ignores peace");
+    military.PrepareForWarWith(neutral, false);
+    for (auto* op : {urgent, ready, unopposed, inactive}) op->Uninitialize();
+    for (int priority : {2, 3, 4}) trees.DoTurnEnd(Priority{priority});
+    check(!military.GetAllOperations().size() && world.gameplay.GetSeed() == seed &&
+          world.gameplay.GetCallCount() == draws, "tree sweep retires slots without gameplay draws");
+}
+
 void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::AI::Military, 6>& controllers,
                          GameCore::AI::GlobalAi& ai) {
     using GameCore::PlayerTypes;
@@ -1901,6 +1999,8 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         refresh();
         check(defense.NeedsMoreMilitary() && subjects.size() == 2 && !world.gameplay.GetCallCount() &&
               world.gameplay.GetSeed() == seed, "canceling production reopens demand without duplicating defenses or drawing");
+        diplomatic_operations(world, contacts, *campDef);
+        relations.war_types[relations.index(1, 2)] = 0;
         city.queue.effects.districts = nullptr;
         trees[2].Uninitialize();
         bt::Factory::Edit().Uninitialize();

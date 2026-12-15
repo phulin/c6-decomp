@@ -6521,129 +6521,23 @@ std::vector<std::pair<FixedPointT<8>, Localization::String>> Diplomatic::GetDipl
 
 // Linux XP2 RVA 0x2061e30
 void Diplomatic::GoToWarWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second, GameCore::WarTypes war, bool bIsJointWar) {
-    /* XP2 assembly
-    0x2061e30: push   rbp
-    0x2061e31: push   r15
-    0x2061e33: push   r14
-    0x2061e35: push   rbx
-    0x2061e36: push   rax
-    0x2061e37: mov    rbx,rdx
-    0x2061e3a: mov    rbp,rsi
-    0x2061e3d: mov    r15,rdi
-    0x2061e40: mov    rax,QWORD PTR [r15+0xa0]
-    0x2061e47: cmp    rax,rbp
-    0x2061e4a: je     2061e5c
-    0x2061e4c: cmp    rax,rbx
-    0x2061e4f: je     2061e83
-    0x2061e51: add    rsp,0x8
-    0x2061e55: pop    rbx
-    0x2061e56: pop    r14
-    0x2061e58: pop    r15
-    0x2061e5a: pop    rbp
-    0x2061e5b: ret
-    0x2061e5c: mov    rdi,rbx
-    0x2061e5f: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2061e64: mov    r14d,eax
-    0x2061e67: lea    rdi,[r15+0x2d28]
-    0x2061e6e: call   1e98e10 <FAutoVariable<GameCore::AI::StateVector, GameCore::AI::Diplomatic>::edit()@plt>
-    0x2061e73: mov    rbp,rax
-    0x2061e76: mov    rdi,rbx
-    0x2061e79: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2061e7e: mov    rdi,rbp
-    0x2061e81: jmp    2061ea8
-    0x2061e83: mov    rdi,rbp
-    0x2061e86: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2061e8b: mov    r14d,eax
-    0x2061e8e: lea    rdi,[r15+0x2d28]
-    0x2061e95: call   1e98e10 <FAutoVariable<GameCore::AI::StateVector, GameCore::AI::Diplomatic>::edit()@plt>
-    0x2061e9a: mov    rbx,rax
-    0x2061e9d: mov    rdi,rbp
-    0x2061ea0: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2061ea5: mov    rdi,rbx
-    0x2061ea8: mov    esi,eax
-    0x2061eaa: call   1ecd4e0 <GameCore::AI::StateVector::operator[](int)@plt>
-    0x2061eaf: xor    esi,esi
-    0x2061eb1: mov    rdi,rax
-    0x2061eb4: call   1f09df0 <GameCore::AI::DiplomaticState::Trigger(GameCore::AI::DiplomaticTriggers)@plt>
-    0x2061eb9: mov    rdi,QWORD PTR [r15+0xa0]
-    0x2061ec0: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
-    0x2061ec5: mov    rdi,rax
-    0x2061ec8: call   1e94cb0 <GameCore::AI::Military::EndNonwarOperations()@plt>
-    0x2061ecd: mov    rdi,QWORD PTR [r15+0xa0]
-    0x2061ed4: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
-    0x2061ed9: xor    edx,edx
-    0x2061edb: mov    rdi,rax
-    0x2061ede: mov    esi,r14d
-    0x2061ee1: add    rsp,0x8
-    0x2061ee5: pop    rbx
-    0x2061ee6: pop    r14
-    0x2061ee8: pop    r15
-    0x2061eea: pop    rbp
-    0x2061eeb: jmp    1fb9560 <GameCore::AI::Military::PrepareForWarWith(GameCore::PlayerTypes, bool)@plt>
-    */
     const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
-    if (other) m_diplomaticStates.m_value[other->GetID()].Trigger(DiplomaticTriggers{0});
+    if (!other) return;
+    const auto enemy = other->GetID();
+    m_diplomaticStates.m_value[enemy].Trigger(DiplomaticTriggers{0});
+    if (!m_pPlayer->military_ai || !m_pPlayer->GetMilitaryAI().boundTo(*m_pPlayer)) return;
+    m_pPlayer->GetMilitaryAI().EndNonwarOperations();
+    m_pPlayer->GetMilitaryAI().PrepareForWarWith(PlayerTypes{enemy}, false);
 }
 
 // Linux XP2 RVA 0x2061ef0
 void Diplomatic::MakePeaceWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second) {
-    /* XP2 assembly
-    0x2061ef0: push   r15
-    0x2061ef2: push   r14
-    0x2061ef4: push   rbx
-    0x2061ef5: mov    r15,rdx
-    0x2061ef8: mov    r14,rsi
-    0x2061efb: mov    rbx,rdi
-    0x2061efe: mov    rax,QWORD PTR [rbx+0xa0]
-    0x2061f05: cmp    rax,r14
-    0x2061f08: je     2061f15
-    0x2061f0a: cmp    rax,r15
-    0x2061f0d: je     2061f57
-    0x2061f0f: pop    rbx
-    0x2061f10: pop    r14
-    0x2061f12: pop    r15
-    0x2061f14: ret
-    0x2061f15: lea    rdi,[rbx+0x2d28]
-    0x2061f1c: call   1e98e10 <FAutoVariable<GameCore::AI::StateVector, GameCore::AI::Diplomatic>::edit()@plt>
-    0x2061f21: mov    r14,rax
-    0x2061f24: mov    rdi,r15
-    0x2061f27: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2061f2c: mov    rdi,r14
-    0x2061f2f: mov    esi,eax
-    0x2061f31: call   1ecd4e0 <GameCore::AI::StateVector::operator[](int)@plt>
-    0x2061f36: mov    esi,0x1
-    0x2061f3b: mov    rdi,rax
-    0x2061f3e: call   1f09df0 <GameCore::AI::DiplomaticState::Trigger(GameCore::AI::DiplomaticTriggers)@plt>
-    0x2061f43: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2061f4a: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
-    0x2061f4f: mov    rbx,rax
-    0x2061f52: mov    rdi,r15
-    0x2061f55: jmp    2061f97
-    0x2061f57: lea    rdi,[rbx+0x2d28]
-    0x2061f5e: call   1e98e10 <FAutoVariable<GameCore::AI::StateVector, GameCore::AI::Diplomatic>::edit()@plt>
-    0x2061f63: mov    r15,rax
-    0x2061f66: mov    rdi,r14
-    0x2061f69: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2061f6e: mov    rdi,r15
-    0x2061f71: mov    esi,eax
-    0x2061f73: call   1ecd4e0 <GameCore::AI::StateVector::operator[](int)@plt>
-    0x2061f78: mov    esi,0x1
-    0x2061f7d: mov    rdi,rax
-    0x2061f80: call   1f09df0 <GameCore::AI::DiplomaticState::Trigger(GameCore::AI::DiplomaticTriggers)@plt>
-    0x2061f85: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2061f8c: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
-    0x2061f91: mov    rbx,rax
-    0x2061f94: mov    rdi,r14
-    0x2061f97: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2061f9c: mov    rdi,rbx
-    0x2061f9f: mov    esi,eax
-    0x2061fa1: pop    rbx
-    0x2061fa2: pop    r14
-    0x2061fa4: pop    r15
-    0x2061fa6: jmp    1e67c40 <GameCore::AI::Military::EndOperationsAgainst(GameCore::PlayerTypes)@plt>
-    */
     const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
-    if (other) m_diplomaticStates.m_value[other->GetID()].Trigger(DiplomaticTriggers{1});
+    if (!other) return;
+    const auto enemy = other->GetID();
+    m_diplomaticStates.m_value[enemy].Trigger(DiplomaticTriggers{1});
+    if (!m_pPlayer->military_ai || !m_pPlayer->GetMilitaryAI().boundTo(*m_pPlayer)) return;
+    m_pPlayer->GetMilitaryAI().EndOperationsAgainst(PlayerTypes{enemy});
 }
 
 // XP2 pending 0x2061fb0
