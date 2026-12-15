@@ -119,8 +119,11 @@ void OperationPillageCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & da
                 const auto moves = FixedPointT<8>::FromRaw(group->GetMovesRemaining());
                 // XP2 reads the minimum cost but only the raid modifier sets the approach radius.
                 if (coastal) (void)coastal->world.GetMinimumCoastalRaidMovement(*unit);
-                const bool canRaid = moving.GetDomain() == 0 && coastal &&
-                                     coastal->world.capture.Effects(*unit).CanConductRaid();
+                bool canRaid = false;
+                if (moving.GetDomain() == 0) {
+                    if (!coastal) throw std::logic_error("naval pillage requires XP2 coastal raid modifiers");
+                    canRaid = coastal->world.capture.Effects(*unit).CanConductRaid();
+                }
                 const auto& origin = unit->GetLocation();
                 if (map.GetPlotDistance(target.Location, origin) >= 2 * moves.AsInt() && type != hut) continue;
                 auto candidate = PlotCoord::Default();

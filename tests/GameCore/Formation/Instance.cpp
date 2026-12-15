@@ -69,6 +69,7 @@
 #include "DefinitionContext.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
+#include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
@@ -1616,17 +1617,20 @@ void operationPillageCity(bool barbarian, bool raider = false) {
     auto operations = std::make_unique<UnitOperations::Registry>(rows);
     auto& registry = *operations;
     registry.Initialize();
-    registry.RegisterAvailable({.pillage = &pillage, .coastal_raid = raider ? &raid : nullptr});
-    check(dynamic_cast<const GameCore::Unit::Operations::XP2::Pillage*>(registry.GetHandler(1)),
-          "XP2 pillage replacement registered");
+    const UnitOperations::Worlds worlds{.pillage = &pillage, .coastal_raid = &raid};
+    f.game.operations = &registry;
+    f.game.operation_worlds = &worlds;
+    f.game.InitializeComponents();
+    check(dynamic_cast<const GameCore::Unit::Operations::XP2::Pillage*>(registry.GetHandler(1)) &&
+          dynamic_cast<const GameCore::Unit::Operations::XP2::CoastalRaid*>(registry.GetHandler(2)),
+          "component initialization registers both XP2 orders");
     if (barbarian) {
+        f.game.operations = nullptr;
         components.unit_operations_index = components.GetComponentCount();
         components.AddComponent(std::move(operations), "UnitOperations");
         f.game.components = &components;
         check(!f.game.operations && UnitOperations::Registry::Get(components) == &registry,
               "barbarian pillage resolves the registered game component");
-    } else {
-        f.game.operations = &registry;
     }
     auto& context = f.contexts.at(id);
     registry.Bind(context);
@@ -1764,6 +1768,7 @@ void operationPillageCity(bool barbarian, bool raider = false) {
     }
     a.unit.SetAiPlanner(nullptr);
     f.game.operations = nullptr;
+    f.game.operation_worlds = nullptr;
     f.game.components = nullptr;
     const auto slots = flags->size();
     tree.Uninitialize();
@@ -2872,6 +2877,7 @@ struct TacticalScenario {
     void settlerFormation();
     void tacticalRaids();
     void tacticalCoastalRaids();
+    void operationDistrictPillage();
     void tacticalWander();
     void tacticalCleanup();
 };
@@ -3204,6 +3210,134 @@ void raidTargetTypes(GameCore::Definition::TargetTypeCollection& types) {
         row->SetCollectionIndex(types.GetCount());
         types.push_back(std::move(row));
     }
+}
+
+void TacticalScenario::operationDistrictPillage() {
+    namespace AI = GameCore::AI;
+    namespace BT = AI::BehaviorTree;
+    namespace Orders = GameCore::Unit::Operations;
+    const bool naval = a.operations.unit.GetDomain() == 0;
+    GameCore::Definition::TargetTypeCollection types;
+    raidTargetTypes(types);
+    targets.targetTypes = &types;
+    AI::Military military;
+    player.military_ai = &military;
+    BT::Manager manager;
+    manager.Initialize(&player);
+    player.behavior_trees = &manager;
+    BT::BehaviorTree tree;
+    tree.Initialize(1, manager, false);
+    auto& op = military.install(0x10003, player);
+    tree.AssignOperation(&op);
+    op.m_teams.emplace_back().m_teamMembers = {unit.GetID()};
+    auto& node = tree.m_definitions.front();
+    node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_PILLAGE, {BT::OperationPillageData{}}};
+
+    // The initial target must be under the actor. A canal lets a ship leave
+    // that land tile, then raid it from adjacent water.
+    const auto plot = f.p->index;
+    auto& enemy = f.grants.State(1);
+    auto& city = f.cities.players[1].cities.try_emplace(
+        7, WorkerCityID{1, 7}, enemy.religion).first->second;
+    city.identity.location = f.neighbor(3)->location;
+    op.m_target.Location = city.identity.location;
+    f.other(3).city_id = f.plot.city_id = city.key.id;
+    f.other(3).owner = f.plot.owner = 1;
+    f.plot.terrain = 0;
+    f.cities.plots.at(plot).water = false;
+    f.defs.districts = {{301}};
+    PlotYield::DistrictState district{0, true};
+    f.plot.district = &district;
+    ZoningDefinition definition{};
+    definition.canal = naval;
+    GameCore::Player::Districts ownerDistricts{{&definition, 1}, {20}};
+    DistrictWork work{district, plot, 20};
+    GameCore::City::Districts districts{ownerDistricts, f.yields, {&work}};
+    city.queue.effects.districts = &districts;
+    city.queue.districts_q8.resize(1);
+    city.queue.zoning_plots = {-1};
+
+    auto& tile = plots.at(plot);
+    tile.water = false;
+    tile.owner = 1;
+    tile.has_city_attributes = true;
+    tile.city_domains = naval ? 5 : 4;
+    rules.players[1].player = &enemy.movement;
+    rules.players[1].valid = rules.players[1].alive = true;
+    rules.players[1].blocked_entry = {false};
+    rules.relations.player_count = 2;
+    rules.relations.war_types = {0};
+    rules.relations.alliance_types = {-1};
+    rules.relations.permanent = {false};
+    group.domain = a.operations.unit.domain;
+    sight.Initialize(16, 12, true, false);
+    sight.InitializePlayer(0);
+    f.game.visibility = &sight;
+    auto& view = sight.EditVisibility(0);
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        view.SetGroupRevealed(Visibility::combined, i, true);
+        view.SetGroupVisibilityCount(Visibility::combined, i, 1);
+    }
+    GameCore::Formation::Movement pool{{false, true}};
+    pool.Initialize(f.map);
+    planner.bindSearch(pool, view, {1, 2, 1, 2});
+    planner.Execute();
+    const auto approach = naval ? f.neighbor(0)->location : origin;
+    PlotCoord destination;
+    check(planner.CanReach(origin, 2, true, naval, &destination) && destination == approach,
+          "district approach found by formation search");
+
+    struct Defenses : CityEndEffects {
+        void StartDestroy(Id, int) override {}
+        std::span<const Id> DistrictOrder(Id) const override { return {}; }
+        TurnDistrict* FindDistrict(int, Id) override { return nullptr; }
+        void SignalBesieged(Id) override {}
+        void NotifyBesieged(int, Id, Id) override {}
+        int GarrisonHeal() const override { return 0; }
+        bool IsMajor(int) const override { return false; }
+        bool CanRaze(Id, int) const override { return false; }
+        void ReportDamage(Id, Id, int, int) override {}
+    } defenses;
+    GameCore::Game::Climate::Manager climate{f.climate, &f.yields};
+    Simulation::RandomEvents::Manager events{climate};
+    World::RandomEvents world{};
+    GameCore::Game::RandomEvents damage{events, world, f.builder, f.lifetime, f, defenses};
+    Score::Player score;
+    f.stats.score = &score;
+    UnitPillage::World pillage{f.builder, f};
+    pillage.players[0].stats = &f.stats;
+    pillage.movement_cost = 1;
+    pillage.at_war = [&](int a, int b) { return rules.relations.IsAtWar(a, b); };
+    pillage.first_pillagable_building = [&](const auto& owner, const auto& district) {
+        return damage.GetFirstPillagableBuilding(owner, district);
+    };
+    ImprovementEntry::Rules entry{f.builder, rules.relations, f};
+    CoastalRaid::Capture capture{f.lifetime, f, f};
+    capture.modifiers[{0, unit.GetID()}].SetConductRaid(naval);
+    CoastalRaid::World raid{pillage, entry, capture};
+    MovementOrders orders{f, a, rules, influence, &pillage, nullptr, &raid};
+    f.game.operations = &orders.registry;
+    AI::AiTarget target;
+    target.TargetType = AI::AiTargetType(types.FindIndex("TARGET_ENEMY_PASSIVE_DISTRICT"));
+    target.Location = origin;
+    const_cast<AI::TargetList&>(targets.GetTargetList()).push_back(target);
+    const auto calls = f.gameplay.GetCallCount();
+    BT::OperationPillageCityNode::Execute(node.Data, tree, manager, player);
+    std::vector<Hash> inserted;
+    for (const auto& [id, event] : f.events)
+        if (id == unit.GetID() && event.type == ops::EventType::inserted)
+            inserted.push_back(orders.registry.GetHandlerHash(*event.first));
+    const auto action = naval ? Orders::CoastalRaid::GetOperationHash() : Orders::Pillage::GetOperationHash();
+    check(inserted == std::vector<Hash>{ops::move_to_hash, action} && unit.GetLocation() == approach &&
+          unit.HasProcessedTurn() && !a.operations.unit.CanMove() && unit.operations.queue.empty(),
+          "district orders execute in sequence at the selected approach");
+    check(district.pillaged && city.queue.districts_q8[0] == 15 * 256 &&
+          city.queue.zoning_plots[0] == int(plot) && score.tiles_pillaged == 1 &&
+          f.gameplay.GetCallCount() == calls, "district damage, repair progress and score without RNG");
+    unit.SetAiPlanner(nullptr);
+    tree.Uninitialize();
+    f.game.operations = nullptr;
+    f.commands.Uninitialize();
 }
 
 void TacticalScenario::tacticalCoastalRaids() {
@@ -3826,6 +3960,8 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     std::make_unique<TacticalScenario>(2, 1)->supportFormations();
     std::make_unique<TacticalScenario>(2)->settlerFormation();
     std::make_unique<TacticalScenario>(2, 0, true)->tacticalCoastalRaids();
+    for (const bool naval : {false, true})
+        std::make_unique<TacticalScenario>(2, 0, naval)->operationDistrictPillage();
     auto& player = f.game.players[0];
     auto& control = player.GetAiControlManager();
     control.owner = &player;

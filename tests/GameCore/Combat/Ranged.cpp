@@ -1765,8 +1765,17 @@ void operation_siege() {
     f.a.unit.operations.delayed_death = false;
     check(tree.UpdateNode(0, owner, node, tree.m_decisionStates[0]) == BT_SUCCESS, "siege leaf dispatch");
 
+    const PlotCoord east{to.x + 2, to.y}, eastApproach{to.x + 1, to.y};
+    Participant support{f.grants.State(0), 0, 0x10003, east, f.promotions, f};
+    NpcUnit companion{.controller = tree.GetControlId(), .record = &support.unit};
+    control.units.push_back(&companion);
+    const auto originalActor = f.combat_world.actor;
+    f.combat_world.actor = [&](const auto& moving) -> Actor& {
+        return &moving == &support.move ? support.actor : originalActor(moving);
+    };
     GameCore::Unit::Manager lifetime{f.cities};
     FormationCommands::State formations{lifetime, {}, [&](GameCore::Unit::Instance& unit) -> auto& {
+        if (&unit == &support.unit) return support.manager;
         check(&unit == &f.a.unit, "siege orders use controlled unit");
         return f.a.manager;
     }, {}};
@@ -1802,6 +1811,24 @@ void operation_siege() {
     planner.Initialize(&a.unit, targets, 2);
     planner.Execute();
     a.unit.SetAiPlanner(&planner);
+    registry.Bind(support.context);
+    support.context.map = &f.grid;
+    support.context.unit_human = support.context.player_human = false;
+    support.group.formation.domain = support.move.domain;
+    support.actor.enable_wall_attack = true;
+    support.move.bombard_combat = 20;
+    support.unit.operations.timer = 1;
+    f.grants.occupants.AddUnit(UnitLifetime::GetComponentID(support.unit), east, 0);
+    GameCore::Rules::Players::Shared::Instance eastRules{f.grid, support.group.formation, support.player.units, 0, 0};
+    eastRules.players = f.placement.players;
+    eastRules.relations = f.placement.relations;
+    eastRules.definitions = f.placement.definitions;
+    AI::Planning::Instance eastPlanner;
+    eastPlanner.bindPlacement(support.unit, f.grants, eastRules, plots);
+    eastPlanner.bindSearch(pool, f.vision.GetVisibility(0), {1, 2, 1, 2});
+    eastPlanner.Initialize(&support.unit, targets, 2);
+    eastPlanner.Execute();
+    support.unit.SetAiPlanner(&eastPlanner);
     f.cities.plots.resize(f.grid.GetPlotCount());
     auto& city = f.cities.players[barbarian].cities.try_emplace(
         7, WorkerCityID{barbarian, 7}, f.grants.State(barbarian).religion).first->second;
@@ -1840,7 +1867,8 @@ void operation_siege() {
     f.config.slots[barbarian].level = Initialization::free_cities;
     check(game.IsFreeCities(barbarian), "siege enemy uses Free Cities defenses");
     execute();
-    check(queue.empty() && !a.unit.HasProcessedTurn(), "free city defenses use the owning city location");
+    check(queue.empty() && !a.unit.HasProcessedTurn() && support.unit.operations.queue.empty() &&
+          !support.unit.HasProcessedTurn(), "free city defenses block both approaches at the owning city");
     record.alive = false;
     city.prevent_bypass = 1;
     execute();
@@ -1852,6 +1880,13 @@ void operation_siege() {
     city.prevent_bypass = 0;
     check(a.unit.HasProcessedTurn() && queue.size() == 1 && !queue.front().flags &&
           queue.front().parameters->target == approach, "wall bypass moves first without coverage flags");
+    const auto& secondQueue = support.unit.operations.queue;
+    check(support.unit.HasProcessedTurn() && secondQueue.size() == 1 && !secondQueue.front().flags &&
+          secondQueue.front().parameters->target == eastApproach && f.gameplay.calls == 601,
+          "second wall attacker uses its own formation search on the opposite side");
+    support.manager.Clear();
+    support.unit.SetAiPlanner(nullptr);
+    control.units.pop_back();
     a.manager.Clear();
     roster.manager.SetProcessedTurn(archer, false);
     a.unit.operations.timer = 1;
