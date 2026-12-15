@@ -6,13 +6,13 @@ rva	implementation	test	status	limits
 0x284c160	Simulation::ProductionStream::Read(FeatureOverride)	tests/Serialization/BuildQueueStream.cpp rows	implemented	Unknown hashes become -1.
 0x284c1a0	Simulation::ProductionStream::Write(DistrictBuildingModifier)	tests/Serialization/BuildQueueStream.cpp rows	implemented	Signed whole percentage.
 0x284c1e0	Simulation::ProductionStream::Read(DistrictBuildingModifier)	tests/Serialization/BuildQueueStream.cpp rows	implemented	Consumes the version without branching.
-0x284c220	Simulation::ProductionStream::Write(CityBuildQueue)	tests/Serialization/BuildQueueStream.cpp mixed, rejected, archived	implemented	Version 16. Requires vectors sized to the current catalog.
+0x284c220	Simulation::ProductionStream::Write(CityBuildQueue)	tests/Serialization/BuildQueueStream.cpp mixed, rejected, archived, tests/GameCore/City/Turn.cpp test_granary	implemented	Version 16. Requires vectors sized to the current catalog.
 0x284c5d0	GameCore::City::BuildQueue::Write	tests/Serialization/BuildQueueStream.cpp nodes, mixed, archived	implemented	Version 2. Raw coordinates take precedence over the resolved plot.
 0x284c6e0	Simulation::ProductionStream::Read(CityBuildQueue)	tests/Serialization/BuildQueueStream.cpp mixed, versions, rejected, archived, tests/GameCore/City/Turn.cpp test_granary	implemented	Live map and ordered hash tables. Legacy branches tested synthetically. Short reads throw with partial state.
 0x284d070	GameCore::City::BuildQueue::Read	tests/Serialization/BuildQueueStream.cpp nodes, mixed, rejected, archived	implemented	Pre-v2 formation preserved. Unknown orders consume no type word.
 0x284d180	GameCore::City::BuildQueueNode::Read(istream)	tests/Serialization/BuildQueueStream.cpp variants	implemented	Empty virtual hook.
 0x284d190	GameCore::City::BuildQueueNode::Write(ostream)	tests/Serialization/BuildQueueStream.cpp variants	implemented	Empty virtual hook.
-0x284d1a0	GameCore::City::BuildQueueNode::Read(Data::TypedVariantMap)	tests/Serialization/BuildQueueStream.cpp variants	implemented	Typed directive and flags with registered aliases. Preserves omitted fields.
+0x284d1a0	GameCore::City::BuildQueueNode::Read(Data::TypedVariantMap)	tests/Serialization/BuildQueueStream.cpp variants	implemented	Build parameters first, then raw directive and integer flags via Utilities::FindVariant. Shared registration remains available after operation manager teardown. Preserves omitted fields.
 0x284d200	GameCore::City::BuildQueueNode::Write(Data::TypedVariantMap)	tests/Serialization/BuildQueueStream.cpp variants	implemented	Always false.
 0x284d2a0	GameCore::City::BuildQueue::BuildQueue	tests/Serialization/BuildQueueStream.cpp nodes	implemented	Unbound logical state. Standalone scalar defaults before Initialize. Omits logging.
 0x284d8f0	Simulation::BuildQueue::MoveAssign	tests/Serialization/BuildQueueStream.cpp mixed	implemented	Explicit native move operation. Preserves destination owner, bindings and pending check.

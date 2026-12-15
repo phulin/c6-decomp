@@ -92,14 +92,30 @@ void variants() {
     check(node.Read(fields, types) && node.item == ProductionItem{Kind::unit, 1} && node.flags == -4 &&
           node.formation == 2 && node.GetDistrictType() == 0 && node.modifiers == 77 && node.plot == 19,
           "directive selects an existing field and leaves location and modifiers untouched");
-    GameCore::Utilities::RegisterAlias(0x7ec3eadf, 0xa155e5a5);
-    GameCore::Utilities::RegisterAlias(0xc65a8ea6, 0x353b9141);
     Data::TypedVariantMap aliases;
+    aliases.SetVariant(0x1e69f64f, buildings[1]);
+    aliases.SetVariant(0xf89ea4e0, int(Kind::building));
     aliases.SetVariant(0xa155e5a5, -1);
     aliases.SetVariant(0x353b9141, 42);
     aliases.SetVariant(0xc65a8ea6, -4);
-    check(node.Read(aliases, types) && node.formation == -1 && node.flags == -4,
-          "queue reads accept a formation alias and prefer direct flags");
+    using GameCore::Utilities::GetAliasArray;
+    check(GetAliasArray(0xb5361112).empty(), "no alias registration before manager initialization");
+    {
+        GameCore::City::Operations::Manager manager;
+        manager.Initialize();
+        manager.Initialize();
+        check(GetAliasArray(0x53777b05) == GameCore::Utilities::AliasArray{0xea9d0af0, 0x484dc9b4, 0x7323e97c},
+              "reinitialization preserves ordered aliases without duplicates");
+        manager.Uninitialize();
+    }
+    GameCore::City::BuildQueueNode restored;
+    check(restored.Read(aliases, types) && restored.item == ProductionItem{Kind::building, 1} &&
+          restored.formation == -1 && restored.flags == -4 && GetAliasArray(0xb5361112).size() == 1,
+          "registration outlives the manager and direct flags take precedence");
+    aliases.RemoveVariant(0xc65a8ea6);
+    aliases.SetVariant(0xa155e5a5, 2);
+    check(restored.Read(aliases, types) && restored.flags == 42 && restored.formation == 2,
+          "formation and flag aliases resolve after teardown");
     const auto original = fields;
     check(!node.Write(fields) && fields == original, "unsupported map writer");
     check(node.Read({{0xa803a54b, {3, 0xabcabc}}, {0x8ec26d13, {3, 9}}}, types) &&

@@ -55,9 +55,11 @@ BuildDefinition methods, 851 text setters and 233 text getters. These rows
 use the existing typed definition classes. The builders read 1,799 columns
 including row IDs. The 346 nullable reads first call ColumnType and skip the
 value read for type 5. A present empty string remains distinct from NULL
-in an optional field. The 300 setters with a cached hash compute MakeHash
-for every non-null input, including the empty string, and clear the hash
-on null input.
+in an optional field. The 300 setters with a cached hash call
+`MakeHash(const char*)` at `0x2d577c0` for every non-null input, including
+the empty string, and clear the hash on null input. The direct call graph
+links all 300 to this overload. The UTF-16 and wide overloads at
+`0x2d577e0` and `0x2d57800` have no direct callers in the pinned image.
 
 The pinned Linux host Database::Query address point is 0x53b3440. The
 following slots are visible in the host's .data.rel.ro section and the

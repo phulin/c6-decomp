@@ -265,6 +265,15 @@ void construction() {
     Request request, assigned;
     check(command.type == -1 && !command.parameters && !command.flags && request.type == -1 &&
         !request.from_user && !request.parameters && !request.flags, "command and request constructors");
+    GameCore::City::Operations::Manager operations;
+    operations.Initialize();
+    const Arguments aliases{{0x353b9141, 1}, {0xa5a7832f, 7}, {0x1e69f64f, 101},
+                            {0xea9d0af0, 6}, {0xf3863bb1, 5}};
+    check(handlers.MakeRequest(CityCommand::purchase, {aliases, defs}, request) &&
+          !request.flags && !request.parameters->modifiers &&
+          dynamic_cast<req::Purchase&>(*request.parameters).index == -1 &&
+          dynamic_cast<req::Purchase&>(*request.parameters).location == invalid,
+          "purchase commands look up exact keys even with production aliases registered");
     const Arguments a{{key::flags, 0xfffffffe}, {key::modifiers, 7}, {key::yield, 1}};
     request.from_user = true;
     check(handlers.GetHandler(2)->MakeRequest({a, defs}, request) && request.type == 2 &&

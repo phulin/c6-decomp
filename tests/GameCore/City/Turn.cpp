@@ -809,20 +809,28 @@ void test_granary() {
         game.turns.UpdateEndTurnBlockingState(id, game);
     };
     game.queue.BindCityOperations(codec, cache);
-    CityOperations::RequestCityOperation(cache, 0, owner.id, CityBuildOperation::hash,
-                                          {{0xb5361112, {3, inputs.production.type_hash}}});
+    {
+        Data::TypedVariantMap order;
+        order.SetVariant(0x1e69f64f, inputs.production.type_hash);
+        order.SetVariant(0xa5a7832f, 37u);
+        order.SetVariant(0x353b9141, -4);
+        CityOperations::RequestCityOperation(cache, 0, owner.id, CityBuildOperation::hash, order);
+        order.SetVariant(0x1e69f64f, hashes[granary]);
+    }
     game.context.RequestAction(Messages::Action::end_turn, -1);
     check(queue.entries.empty() && game.context.HasPendingMessages() && !refreshes,
           "construction and completion requests are deferred");
     game.context.ProcessMessages();
-    check(queue.Front() && queue.Front()->item.index == monument && queue.overflow_q8 == 1023 &&
+    check(queue.Front() && queue.Front()->item.index == monument &&
+          queue.Front()->modifiers == 37 && !queue.Front()->flags && queue.overflow_q8 == 1023 &&
           refreshes == 1 && game.completions == 1 && game.turns.IsNewTurn() &&
           !game.context.HasPendingMessages(), "production order preserves overflow through end turn");
     std::stringstream next_save;
     stream.Write(next_save, queue);
     queue.Reset({4, 0, 0, 0, 0});
     stream.Read(next_save, queue);
-    check(queue.effects.buildings == &construction && queue.Front()->GetBuildingType() == monument &&
+    check(queue.effects.buildings == &construction && queue.Front() && queue.Front()->GetBuildingType() == monument &&
+          queue.Front()->modifiers == 37 && !queue.Front()->flags &&
           queue.GetConstructionPlot(monument) == center && queue.overflow_q8 == 1023 &&
           queue.GetCurrentBuildProgress() == 0 && !queue.pending_front && rng.calls == 1,
           "restore external order and carry in the live city before second activation");

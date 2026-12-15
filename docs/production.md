@@ -363,7 +363,16 @@ The manager owns its handlers. Only the two stock Build handlers have
 gameplay dispatch. At `0x2823200` the manager registers 34 parameter
 aliases with `GameCore::Utilities::RegisterAlias` at `0x2d57c60`.
 The shared map preserves registration order for each key and ignores
-duplicates when a manager initializes again.
+duplicates when a manager initializes again. The map at `0x3c07968`
+outlives the manager. `Uninitialize` at `0x2822d10` frees the handlers
+and clears the handler and type collections. Hotseat initializes a manager
+per capital before sending orders. All capitals share the alias map.
+
+City purchase commands use direct keys. GNU objdump shows calls through
+slot `0x60` in the command base handler at `0x2819380`, purchase reader
+at `0x2820860` and coordinate reader at `0x2d51d80`. The command adapter
+still accepts scalar words. The production operation and queue map readers
+call the alias-aware utility described below.
 
 `MakeRequest` at `0x2823020` writes the resolved runtime ID even on failure.
 Build's map overload at `0x2821cb0` then reads the base flags, replaces the

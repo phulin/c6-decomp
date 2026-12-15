@@ -12,7 +12,7 @@ rva	implementation	test	status	limits
 0x1ffbc00	Simulation::CityCommandRequests::Definitions::FindDistrict	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes. Returns collection index or -1.
 0x271c6c0	Simulation::CityCommandRequests::Cache::CanStartCommand	tests/GameCore/Messages/CityCommand.cpp citizen_commands, queued_purchase, routing	implemented	District lookup and live handler bindings supplied.
 0x271c820	Simulation::CityCommandRequests::Cache::RequestCommand	tests/GameCore/Messages/CityCommand.cpp citizen_commands, queued_purchase, routing	implemented	Cached active bit and broadcast supplied.
-0x2819380	GameCore::City::Commands::BaseHandler::MakeRequest	tests/GameCore/Messages/CityCommand.cpp construction	implemented	-
+0x2819380	GameCore::City::Commands::BaseHandler::MakeRequest	tests/GameCore/Messages/CityCommand.cpp construction	implemented	Direct key lookup via slot 0x60 at 0x28193f2 and 0x281941a. Scalar command adapter. Production aliases do not apply.
 0x2819450	GameCore::City::Commands::Manager::Handler::MakeParameters	tests/GameCore/Messages/CityCommand.cpp construction	implemented	-
 0x2819510	Simulation::CityCommandRequests::SetFocus::Write	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
 0x2819570	Simulation::CityCommandRequests::SetFocus::Read(istream)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
@@ -53,7 +53,7 @@ rva	implementation	test	status	limits
 0x281f0b0	Simulation::CityCommandRequests::SwapTileOwner::~SwapTileOwner	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
 0x2820720	Simulation::CityCommandRequests::Purchase::Write	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	-
 0x28207c0	Simulation::CityCommandRequests::Purchase::Read(istream)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	-
-0x2820860	Simulation::CityCommandRequests::Purchase::Read(Inputs)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	XP1 parameters with supplied definitions. XP2 inherits this reader.
+0x2820860	Simulation::CityCommandRequests::Purchase::Read(Inputs)	tests/GameCore/Messages/CityCommand.cpp purchases, tests/GameCore/Messages/CityCommand.cpp construction	implemented	XP1 parameters with supplied definitions. XP2 inherits this reader. Direct key lookup at 0x2820875 and in the location reader 0x2d51d80.
 0x2821220	Simulation::CityCommandRequests::Purchase::MakeParameters	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	-
 0x2821300	GameCore::City::Commands::XP1::Purchase::MakeRequest	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Explicit registry, ID then shared replacement then setter. No direct calls in the pinned graph. GameCore::DistrictTypes
 0x28213b0	GameCore::City::Commands::XP1::Purchase::MakeRequest	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Ignores the coordinate. As at 0x2821300, slot 0x80 receives district and parameters alone. No direct callers in the pinned graph.
