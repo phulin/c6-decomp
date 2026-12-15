@@ -12,6 +12,7 @@
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
 #include "GameCore/AI/BehaviorTree/MoveUnitNode.hpp"
+#include "GameCore/AI/BehaviorTree/NavalPatrolNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationMoveNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationProtectUnits.hpp"
 #include "GameCore/AI/BehaviorTree/ProtectUnitNode.hpp"
@@ -2137,6 +2138,8 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_OPERATION_MOVE_ATTACK).execute = OperationAttackUnits::Execute;
     slot(NT_OPERATION_CITY_ATTACK).execute = OperationAttackCityNode::Execute;
     slot(NT_OPERATION_SIEGE_CITY).execute = OperationSiegeCityNode::Execute;
+    slot(NT_NAVAL_PATROL).leaf = NavalPatrolNode::Update;
+    slot(NT_NAVAL_PATROL).execute = NavalPatrolNode::Execute;
     slot(NT_MOVEUNIT).leaf = MoveUnitNode::Update;
     slot(NT_MOVEUNIT).execute = MoveUnitNode::Execute;
     slot(NT_UPGRADE_UNITS).leaf = UpgradeUnitsNode::Update;

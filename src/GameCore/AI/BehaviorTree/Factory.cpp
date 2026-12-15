@@ -739,7 +739,7 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
         case NT_OPERATION_MOVE_ATTACK: def.Data.value.emplace<OperationAttackUnitsData>(); break;
         case NT_OPERATION_PILLAGE: def.Data.value.emplace<OperationPillageData>(); break;
         case NT_PRIORITY: case NT_NOT: case NT_CITY_THREATENED:
-        case NT_OPERATION_CITY_ATTACK: case NT_OPERATION_SIEGE_CITY: break;
+        case NT_OPERATION_CITY_ATTACK: case NT_OPERATION_SIEGE_CITY: case NT_NAVAL_PATROL: break;
         default: throw UnsupportedTreeNode{};
         }
 

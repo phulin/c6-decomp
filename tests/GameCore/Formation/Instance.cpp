@@ -26,6 +26,7 @@
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/MoveUnitNode.hpp"
+#include "GameCore/AI/BehaviorTree/NavalPatrolNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationMoveNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CultureAi.hpp"
@@ -2571,14 +2572,19 @@ void explorerMoves(Test::DefinitionContext& definitions) {
     GameCore::Formation::Movement pool{{false, true}};
     pool.Initialize(f.map);
     AI::Planning::Instance planner;
+    auto* area = map.EditAreas().Add();
+    area->ChangePlotCount(f.map.GetPlotCount());
+    const auto areaId = unsigned(area->GetID());
+    const auto areaSlot = areaId & 0xffff;
     std::vector<Movement::Plot> plots(f.map.GetPlotCount());
     for (unsigned i = 0; i < plots.size(); ++i) {
         plots[i].location = f.map.GetPlotXY(i);
         plots[i].terrain_cost = 1;
-        f.builder.tiles.at(i).area = 1;
+        f.builder.tiles.at(i).area = areaSlot;
         f.yields.plots.at(i).terrain = 0;
     }
-    f.builder.areas.try_emplace(1);
+    f.builder.tiles.at(cell->index).area = area->GetID();
+    f.builder.areas.try_emplace(area->GetID());
     f.grants.plot = [&](const Unit&, const GameCore::Map::IInstance::Plot& tile) {
         const auto& live = f.yields.plots.at(tile.index);
         return Initialization::PlacementPlot{.terrain = live.GetTerrainType(), .owner = live.GetOwner(),
@@ -2627,9 +2633,9 @@ void explorerMoves(Test::DefinitionContext& definitions) {
     view.SetGroupVisibilityCount(Visibility::combined, f.p->index, 0);
     check(Explorer::unseen(&plot, who, 1) == 6, "a revealed tile can still be unseen");
     view.SetGroupVisibilityCount(Visibility::combined, f.p->index, 1);
-    const auto* nearest = Explorer::area(origin, 1, &unit);
-    check(nearest && !view.IsRevealed(nearest->plot.index) && !Explorer::area(origin, 2, &unit),
-          "area search excludes revealed cells and other areas");
+    const auto* nearest = Explorer::area(origin, areaId, &unit);
+    check(nearest && !view.IsRevealed(nearest->plot.index) && !Explorer::area(origin, areaSlot, &unit),
+          "area search compares the full live ID even when plots store only the slot");
     AI::Homeland::Locations forbidden;
     auto find = [&](bool first) {
         return AI::Homeland::FindExplorationPoint(&unit, 0x40, player, forbidden, first, nullptr);
@@ -2638,6 +2644,15 @@ void explorerMoves(Test::DefinitionContext& definitions) {
           !forbidden.size(), "no reservation for null explorer");
     check(find(true) == destination && forbidden.size() == 1 && forbidden.back() == origin,
           "live one-turn search reserves the origin");
+    f.defs.improvements = {{101}};
+    f.defs.improvements.front().goody = true;
+    f.other(0).improvement = 0;
+    forbidden.clear();
+    check(!Explorer::revealed(&plot, who, 1, hut, road) && hut && !road && !find(false).IsValid() &&
+          forbidden.size() == 1 && forbidden.back() == origin,
+          "revealed hut skips sight scoring and gives a nonmajor no immediate destination");
+    f.other(0).improvement = -1;
+    f.defs.improvements.clear();
     forbidden.push_back(destination);
     check(!find(false).IsValid() && forbidden.size() == 3, "reserved plot cannot be reused");
     forbidden.clear();
@@ -2717,7 +2732,8 @@ void explorerMoves(Test::DefinitionContext& definitions) {
         observed.UpdateKnowledgeBase(AI::Control::ControlPriority{4}, player, sites, strength);
         observed.CollectTargets();
         check(regional.GetTertiaryRegions() == IDs{current->GetID(), tertiary->GetID()} &&
-              observed.GetRegionPercentRevealed(current->GetID()) == 1.f / 3.f,
+              observed.GetRegionPercentRevealed(current->GetID()) == 1.f / 3.f &&
+              observed.GetAreaPercentRevealed(areaId) == 2.f / f.map.GetPlotCount(),
               "target observation discovers both regions from the live map");
         const auto choose = [&](std::initializer_list<int> blocked) {
             forbidden.clear();
@@ -2728,6 +2744,66 @@ void explorerMoves(Test::DefinitionContext& definitions) {
             return result;
         };
         check(choose({}) == f.neighbor(3)->location, "current region wins and map order breaks distance ties");
+        {
+            namespace BT = AI::BehaviorTree;
+            BT::Manager manager;
+            manager.Initialize(&player);
+            BT::BehaviorTree tree;
+            tree.Initialize(1, manager, false);
+            tree.m_controlId = 17;
+            auto& node = tree.m_definitions.front();
+            node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_NAVAL_PATROL, {}};
+            node.Data.SyncNodeData(node.NodeType, manager.EditBlackboard());
+            const auto update = [&] { return tree.UpdateNode(0, player, node, tree.m_decisionStates[0]); };
+            const auto execute = [&] { BT::NavalPatrolNode::Execute(node.Data, tree, manager, player); };
+            check(update() == BT::ACTION_STATE::BT_FAILURE, "patrol requires controlled units");
+            auto& controlled = control.trackUpgrade(unit);
+            controlled.controller = tree.GetControlId();
+            unit.SetAiController(controlled.controller);
+            unit.operations.delayed_death = true;
+            check(update() == BT::ACTION_STATE::BT_FAILURE, "dying units cannot keep a patrol running");
+            unit.operations.delayed_death = false;
+            tree.m_actionStates[0] = update();
+            check(tree.m_actionStates[0] == BT::ACTION_STATE::BT_RUNNING, "live patrol keeps running");
+            const auto movesLeft = std::exchange(a.operations.unit.remaining_q8, 0);
+            execute();
+            a.operations.unit.remaining_q8 = movesLeft;
+            unit.operations.location = PlotCoord::Default();
+            execute();
+            unit.operations.location = origin;
+            check(!unit.HasProcessedTurn() && unit.operations.queue.empty(), "patrol skips exhausted and unplaced units");
+            unit.operations.timer = 1;
+            tree.DoGameCoreActions(tree.m_requestPriority);
+            check(unit.HasProcessedTurn() && unit.GetLocation() == origin && unit.operations.queue.size() == 1 &&
+                  !unit.operations.queue.front().flags &&
+                  unit.operations.queue.front().parameters->target == f.neighbor(3)->location &&
+                  !view.IsRevealed(f.neighbor(3)->index) && !f.gameplay.calls,
+                  "patrol dispatch marks the unit and queues the first tied regional target without revealing it");
+            a.operations.Clear();
+            roster.manager.SetProcessedTurn(id, false);
+            for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) {
+                view.SetGroupRevealed(Visibility::combined, i, true);
+                danger[i] = 1;
+            }
+            observed.CollectTargets();
+            execute();
+            check(unit.HasProcessedTurn() && unit.operations.queue.empty() && !f.gameplay.calls,
+                  "patrol marks the unit even when there is no destination");
+            roster.manager.SetProcessedTurn(id, false);
+            for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) {
+                const auto index = static_cast<int>(i);
+                view.SetGroupRevealed(Visibility::combined, i, index == f.p->index || index == cell->index);
+                danger[i] = index == cell->index;
+            }
+            check(observed.GetRegionPercentRevealed(current->GetID()) == 1.f &&
+                  choose({}) == f.neighbor(4)->location,
+                  "the current-region gate uses the last observation before the next target scan");
+            observed.CollectTargets();
+            check(choose({}) == f.neighbor(3)->location, "fresh observation restores the current-region tier");
+            controlled.controller = UINT32_MAX;
+            unit.SetAiController(UINT32_MAX);
+            tree.Uninitialize();
+        }
         check(choose({3}) == f.neighbor(4)->location, "blocked nearest skips the rest of its tier for primary");
         check(choose({3, 4}) == f.neighbor(1)->location, "blocked primary falls through to the chokepoint neighbor");
         for (int d : {2, 3}) {
