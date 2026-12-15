@@ -22,8 +22,31 @@ Major civilizations receive external choices and orders.
 The [research catalog loader](docs/research_init.md) uses the system SQLite 3
 library. On Linux, the runtime package with `libsqlite3.so.0` is sufficient.
 
+Keep one persistent Ninja build in `target/cpp` per checkout. Configure it
+in place on first use or when settings need to change. Reuse it without
+cleaning. All test builds must be incremental and unoptimized. Do not use
+Release or other optimized builds for testing. Production build options
+remain unchanged.
+
 ```sh
-cmake -S . -B target/cpp -G Ninja -DCMAKE_BUILD_TYPE=Release -DC6_CHECKS=ON
+cmake -S . -B target/cpp -G Ninja -DCMAKE_BUILD_TYPE=Debug -DC6_CHECKS=ON \
+  -DCMAKE_CXX_FLAGS_DEBUG="-O0 -g0" -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF
+```
+
+Before handing off, each worker must build the affected targets incrementally
+in their own worktree and run the focused tests there. Report the targets and
+results. During integration, reuse passing results unless integration changes
+warrant a rerun. Optional `-O0 -fsyntax-only` checks with local headers
+supplement the required build and tests.
+
+```sh
+cmake --build target/cpp -j 8 --target check_formation_commands
+cargo nextest run --locked -E 'test(=formation_commands)'
+```
+
+For the full incremental build and a CLI example, run
+
+```sh
 cmake --build target/cpp -j 8
 printf '%s\n' 'setup 11 22 33' 'city 9 1 3839' 'growth 9 768' 'snapshot' | target/cpp/c6-decomp game
 ```
@@ -42,10 +65,11 @@ materials described in the [handoff](HANDOFF.md).
 CMake fetches pinned EASTL and EABase sources. For an offline build, pass
 `-DFETCHCONTENT_SOURCE_DIR_EASTL=/path/to/EASTL` and
 `-DFETCHCONTENT_SOURCE_DIR_EABASE=/path/to/EABase` with the unpacked revisions
-from [EASTL.cmake](cmake/EASTL.cmake). The standalone assembly probes read
-the same include paths and compile definitions after configuration. They
-do not need the simulator built. If you configure with a different `-B`
-directory, set `C6_BUILD` to that directory when running the probes or Cargo.
+from [EASTL.cmake](cmake/EASTL.cmake). If `C6_BUILD` is set, point it at
+this checkout's `target/cpp`. Keep code generation tools that require
+optimization separate from routine tests. The ignored `allocator_assembly`
+probe uses `-O3 -DNDEBUG` and `factory_assembly` uses `-O2`. The
+[handoff](HANDOFF.md#build-and-verification) shows how to exclude both.
 
 The pending `DatabaseLoader` and `UTF8TextReader` modules declare external
 dependencies on `Database::QueryCache`, `Database::XMLSerializer` and

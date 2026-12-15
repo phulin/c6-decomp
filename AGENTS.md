@@ -5,3 +5,24 @@ Set every poll and wait timeout to at least five minutes (300 seconds). Let the 
 Set `max_output_tokens` or `max_tokens`, whichever the tool supports for limiting returned output, to 10,000.
 
 Batch independent file reads and searches into a single tool call when practical.
+
+# Test builds
+
+Use incremental builds only for testing. Keep one persistent Ninja build in
+`target/cpp` per checkout, including each worktree. Reuse the build directory
+without cleaning it. Configure in place only on first use or when settings
+need to change.
+
+~~~sh
+cmake -S . -B target/cpp -G Ninja -DCMAKE_BUILD_TYPE=Debug -DC6_CHECKS=ON \
+  -DCMAKE_CXX_FLAGS_DEBUG="-O0 -g0" -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF
+~~~
+
+Before handing off, each worker must build the affected targets incrementally
+in their own worktree and run the focused tests there. Report the targets and
+results. During integration, reuse passing results unless integration changes
+warrant a rerun. Optional `-O0 -fsyntax-only` checks with local headers
+supplement the required build and tests. Do not use Release,
+optimized builds or one-off compilations for tests. Keep code generation
+tools that require optimization separate from routine verification. These
+testing rules leave production build options unchanged.

@@ -39,17 +39,30 @@ named instantiations, not every gameplay caller or binary layout.
 
 ## Audit and checks
 
-Configure CMake with C6_CHECKS enabled, build the focused check target, then
-run its corresponding nextest filter. For example:
+Reuse the checkout's persistent `target/cpp` Ninja build without cleaning.
+Configure it in place only on first use or when settings need to change.
+Test only with incremental, unoptimized builds. Release and other optimized
+configurations are excluded from testing. Production settings remain separate.
 
 ~~~sh
-cmake -S . -B target/cpp -G Ninja -DCMAKE_BUILD_TYPE=Release -DC6_CHECKS=ON
-cmake --build target/cpp -j 8 --target check_combat
-cargo nextest run --locked combat
+cmake -S . -B target/cpp -G Ninja -DCMAKE_BUILD_TYPE=Debug -DC6_CHECKS=ON \
+  -DCMAKE_CXX_FLAGS_DEBUG="-O0 -g0" -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF
 ~~~
 
-Run the address and assembly/template audits after updating markers or
-records:
+Before handing off, each worker must build the affected targets incrementally
+in their own worktree and run the focused tests there. Report the targets and
+results. During integration, reuse passing results unless integration changes
+warrant a rerun. Optional `-O0 -fsyntax-only` checks with local headers
+supplement the required build and tests. For combat, run
+
+~~~sh
+cmake --build target/cpp -j 8 --target check_combat
+cargo nextest run --locked -E 'test(=combat)'
+~~~
+
+Keep code generation tools that require optimization separate from routine
+tests. After updating markers or records, run the address and retained
+assembly audits.
 
 ~~~sh
 python3 -B tools/stitch_audit.py

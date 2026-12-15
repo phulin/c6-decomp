@@ -106,20 +106,48 @@ CMake builds the C++ library, CLI and standalone check executables. EASTL and
 EABase are pinned in `cmake/EASTL.cmake`; SQLite 3 is required by the research
 catalog loader. `Cargo.toml` and `tests/checks.rs` only launch C++ checks.
 
+Keep one persistent Ninja build in `target/cpp` per checkout. Configure it
+in place on first use or when settings need to change. Reuse it without
+cleaning. All test builds must be incremental and unoptimized. Do not use
+Release or other optimized builds for testing. Production build options
+remain unchanged.
+
 ~~~sh
-cmake -S . -B target/cpp -G Ninja -DCMAKE_BUILD_TYPE=Release -DC6_CHECKS=ON
+cmake -S . -B target/cpp -G Ninja -DCMAKE_BUILD_TYPE=Debug -DC6_CHECKS=ON \
+  -DCMAKE_CXX_FLAGS_DEBUG="-O0 -g0" -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF
+~~~
+
+Before handing off, each worker must build the affected targets incrementally
+in their own worktree and run the focused tests there. Report the targets and
+results. During integration, reuse passing results unless integration changes
+warrant a rerun. Optional `-O0 -fsyntax-only` checks with local headers
+supplement the required build and tests.
+
+~~~sh
+cmake --build target/cpp -j 8 --target check_formation_commands
+cargo nextest run --locked -E 'test(=formation_commands)'
+~~~
+
+For the full incremental build and default checks, run
+
+~~~sh
 cmake --build target/cpp -j 8
 cargo nextest run --locked
 python3 -B tools/stitch_audit.py
 python3 -B tools/inline_assembly.py
 ~~~
 
-The full ignored suite requires the matching executable, assets, sysroot and
+Keep tools that require optimized code generation separate from routine
+tests. The `allocator_assembly` probe uses `-O3 -DNDEBUG` and
+`factory_assembly` uses `-O2`. Exclude both from the ignored checks.
+
+The ignored checks require the matching executable, assets, sysroot and
 fixture catalogs, a clean committed checkout, and any local research material
 used by its fixtures. Run one original-engine runner at a time.
 
 ~~~sh
-cargo nextest run --locked --run-ignored all --success-output immediate
+cargo nextest run --locked --run-ignored all --success-output immediate \
+  -E 'not (test(=allocator_assembly) or test(=factory_assembly))'
 ~~~
 
 ## Scoped work and integration
