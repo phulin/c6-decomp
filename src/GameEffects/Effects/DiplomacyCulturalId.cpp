@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/DiplomacyCulturalId.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -15,22 +17,23 @@ const char* DiplomacyCulturalId::GetTypeName() { return "EFFECT_DIPLOMACY_CULTUR
 void DiplomacyCulturalId::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23abc90
-bool DiplomacyCulturalId::Apply(int other, int id) {
-    const auto* state = context->relations.player(other).state;
+bool DiplomacyCulturalId::Apply(const PlayerReference& object, int id) {
+    const int other = object->GetID();
+    const auto* state = Context().relations.player(other).state;
     const auto* stats = state ? state->stats.at(other) : nullptr;
     if (!stats) return false;
     const int net = int(unsigned(stats->GetNumCitiesAnnexed()) - stats->GetNumCitiesRevolted());
     const int cities = std::max(m_netCityGainLowerBound, std::min(net, m_netCityGainUpperBound));
     const int score = int(unsigned(cities) * m_netCityGainMultiplier);
     SetModifierValue(score);
-    if (score) GameEffects::Effects::DiplomacySimpleEffect::Apply(other, id);
-    else GameEffects::Effects::DiplomacySimpleEffect::Remove(other, id);
+    if (score) GameEffects::Effects::DiplomacySimpleEffect::Apply(object, id);
+    else GameEffects::Effects::DiplomacySimpleEffect::Remove(object, id);
     return true;
 }
 
 // Linux XP2 RVA 0x23abd10
-bool DiplomacyCulturalId::Remove(int other, int id) {
-    GameEffects::Effects::DiplomacySimpleEffect::Remove(other, id);
+bool DiplomacyCulturalId::Remove(const PlayerReference& object, int id) {
+    GameEffects::Effects::DiplomacySimpleEffect::Remove(object, id);
     return true;
 }
 
@@ -68,23 +71,20 @@ void DiplomacyCulturalId::PushTextArguments(GameEffects::LocalizedString & str, 
 }
 
 // Linux XP2 RVA 0x23abd80
-bool DiplomacyCulturalId::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
-    m_netCityGainUpperBound = args.city_gain_upper_bound >> 8;
-    m_netCityGainLowerBound = args.city_gain_lower_bound >> 8;
-    m_netCityGainMultiplier = args.score_per_city >> 8;
+bool DiplomacyCulturalId::DiplomacySimpleEffect_Initialize(const EffectParameters& parameters) {
+    const ArgumentProcessor args(parameters);
+    m_netCityGainUpperBound = args.GetNumericValue("CityGainUpperBound", 3 * 256) >> 8;
+    m_netCityGainLowerBound = args.GetNumericValue("CityGainLowerBound", 0) >> 8;
+    m_netCityGainMultiplier = args.GetNumericValue("ScorePerCity", 3 * 256) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2436a70
 DiplomacyCulturalId::~DiplomacyCulturalId() = default;
 
-// XP2 pending 0x2436a90
-const char * DiplomacyCulturalId::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    /* XP2 assembly
-    0x2436a90: lea    rax,[rip+0xa6f0f3]        # 2ea5b8a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1045a>
-    0x2436a97: ret
-    */
-    xp2::unimplemented(0x2436a90);
+// Linux XP2 RVA 0x2436a90
+const char* DiplomacyCulturalId::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_CULTURAL_ID";
 }
 
 // Linux XP2 RVA 0x259baf0

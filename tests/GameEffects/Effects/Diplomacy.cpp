@@ -1,4 +1,13 @@
+#include "ConstructionFixture.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Factories/EffectFactory.hpp"
 #include "GameEffects/Effects/Diplomacy.hpp"
+#include "GameEffects/Effects/DiplomacyCulturalId.hpp"
+#include "GameEffects/Effects/DiplomacyConvertCity.hpp"
+#include "GameEffects/Effects/DiplomacyTension.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaAmbiorixArmy.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaAngevinEmpire.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaArchipelagicState.hpp"
@@ -48,29 +57,66 @@
 namespace {
 using namespace Simulation::Diplomacy;
 using Simulation::Modifiers::Object;
+constexpr auto other_player = GameCore::PlayerTypes(1);
+static_assert(std::is_abstract_v<GameEffects::Effects::DiplomacyBaseEffect>);
+static_assert(std::is_base_of_v<GameEffects::IModifierEffect, GameEffects::Effects::DiplomacyBaseEffect>);
+static_assert(!std::is_abstract_v<GameEffects::Effects::DiplomacySimpleEffect>);
 
 void Check(bool result, const char* name) {
     if (!result) throw std::runtime_error(name);
 }
 
 struct Game {
-    GameCore::Random gameplay;
+    Simulation::Test::ConstructionFixture world;
+    GameCore::Random& gameplay = world.gameplay;
     GameCore::Diplomacy::Manager sessions;
     GameCore::Player::Diplomacy p[4];
     GameCore::Game::DiplomaticRelations relations{4};
-    GameEffects::ModifierSystem system;
-    Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(5);
-    Object subject = std::make_shared<GameEffects::Objects::ModifierObject>(8);
+    Simulation::Contact::Manager contacts{world.game, relations, sessions, 4};
+    Simulation::Deals::Context deals;
+    WarContext war{deals};
+    ProposalEffects proposals{war};
+    DiplomacyState state{contacts, proposals};
+    Simulation::Modifiers::Events::Objects objects{world.cities, world.yields, {}};
+    Object owner, subject;
     Object invalid = std::make_shared<GameEffects::Objects::ModifierObject>(9);
-    GameEffects::SimpleModifierDefinition definition{};
-    DiplomacyEffectContext game{relations, [this](const Object& o) {
-        return o == owner ? p : o == subject ? p + 1 : nullptr;
-    }, 10, false, false, &system};
+    GameEffects::PlayerReference other = &world.game.players[1];
+    DiplomacyEffectContext game{relations, 10};
+
+    Simulation::Modifiers::EffectBindings Bindings() {
+        Simulation::Modifiers::EffectBindings bindings;
+        bindings.diplomacy = &game;
+        auto collection = std::make_shared<Simulation::Modifiers::CollectionFactory>();
+        collection->type = 44;
+        collection->create = [this](const Object&) {
+            auto items = std::make_shared<GameEffects::Collections::Owner>();
+            items->Initialize(subject);
+            return items;
+        };
+        bindings.modifiers.collections.push_back(collection);
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash("EFFECT_DIPLOMACY_SIMPLE_EFFECT"), 91});
+        return bindings;
+    }
+    GameEffects::Instance effects{objects.pool, Bindings()};
+    auto Definition(GameEffects::ArgumentList args) {
+        auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        def->id = "MAKE_PROMISE";
+        def->type = 91;
+        def->arguments = std::move(args);
+        return def;
+    }
+    GameEffects::EffectParameters Parameters(GameEffects::ArgumentList args = {}) {
+        return {effects, std::make_shared<Simulation::Modifiers::DefinitionRef>(Definition(std::move(args))), owner};
+    }
     GameCore::Player::DiplomacyBlackboard& board = p[0].EditBlackboard();
 
     Game() {
-        definition.id = "MAKE_PROMISE";
+        world.game.player_lifecycle.diplomacy = &state;
         for (Int i = 0; i < 4; ++i) {
+            world.game.players[i].id = i;
+            world.game.players[i].game = &world.game;
+            world.game.player_to_index[i] = world.game.player_to_id[i] = i;
+            world.processor.players[i].valid = world.processor.players[i].alive = true;
             p[i].alive_majors = {0, 1, 2, 3};
             sessions.players[i].ai = !i;
             p[i].player = i;
@@ -78,6 +124,8 @@ struct Game {
             relations.players[i] = &p[i];
             p[i].EditBlackboard().Initialize(p[i], gameplay, false, true);
         }
+        owner = objects.MakeObject(&world.game.players[0]);
+        subject = objects.MakeObject(other);
         relations.SetHasMet(0, 1, 1);
     }
     Id Stamp(Id modifier) const {
@@ -90,21 +138,22 @@ void AgendaLifetime() {
     using namespace GameEffects::Effects;
     auto product = std::make_shared<Product>();
     std::weak_ptr<Product> observation = product;
-    std::shared_ptr<DiplomacyBaseEffect> effect = product;
-    Check(!effect->owner && !effect->context && !effect->override_value &&
+    DiplomacyBaseEffect* effect = product.get();
+    std::shared_ptr<GameEffects::IModifierEffect> retained = product;
+    Check(!effect->owner && !effect->game_effects && !effect->override_value &&
           effect->update_while_dead && effect->reason_visibility == 1 &&
           product->GetMessageThrottleTurns() == 20 && !product->hidden_agenda &&
-          product->diplomacy_key.empty() && product->statement_key.empty() && effect->Description().empty(),
+          product->diplomacy_key.empty() && product->statement_key.empty() && product->description.empty(),
           Product::GetTypeName());
     product->diplomacy_key.assign(90, 'd');
     product->statement_key.assign(80, 's');
     product->description.assign(70, 'a');
     product->SetMaxValue(-7);
     product.reset();
-    Check(!observation.expired() && dynamic_cast<Product*>(effect.get()) &&
-          !effect->SupportsRemove() && effect->Description() == std::string(70, 'a') && effect->GetMaxValue() == -7,
+    Check(!observation.expired() && !retained->SupportsRemove() &&
+          observation.lock()->description == std::string(70, 'a') && effect->GetMaxValue() == -7,
           Product::GetTypeName());
-    effect.reset();
+    retained.reset();
     Check(observation.expired(), Product::GetTypeName());
 }
 
@@ -147,191 +196,248 @@ void Agendas() {
     AgendaLifetime<DiplomacyAgendaZealot>();
 }
 
+void Labels() {
+    using namespace GameEffects::Effects;
+    auto label = [](const DiplomacyBaseEffect& effect, std::string_view expected) {
+        const auto* name = effect.GetEffectNameTextKey(other_player);
+        Check(name && name == expected, expected.data());
+    };
+    label(DiplomacyArchaeology{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ARCHAEOLOGY");
+    label(DiplomacyBrokenPledge{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_BROKEN_PLEDGE");
+    label(DiplomacyBrokenPromise{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_BROKEN_PROMISE");
+    label(DiplomacyConvertCity{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_CONVERT_CITY");
+    label(DiplomacyCulturalId{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_CULTURAL_ID");
+    label(DiplomacyEspionage{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ESPIONAGE");
+    label(DiplomacyForceIncursion{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_INCURSION");
+    label(DiplomacyKeptPledge{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_KEPT_PLEDGE");
+    label(DiplomacyKeptPromise{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_KEPT_PROMISE");
+    label(DiplomacyNewWarmonger{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_GRIEVANCES");
+    label(DiplomacyNoPledge{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_NO_PLEDGE");
+    label(DiplomacyNoPromise{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_NO_PROMISE");
+    label(DiplomacyOneSidedTrades{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_ONE_SIDED_TRADES");
+    label(DiplomacyRandomEffect{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_RANDOM");
+    label(DiplomacySettledCities{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_SETTLED_CITIES");
+    label(DiplomacyTension{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_TENSION");
+    label(DiplomacyThirdPartyWarmonger{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_THIRD_PARTY_WARMONGER");
+    label(DiplomacyTradeRelations{}, "LOC_TOOLTIP_SAMPLE_DIPLOMACY_TRADE_RELATIONS");
+}
+
 void Base() {
     Game f;
     GameEffects::Effects::DiplomacySimpleEffect simple;
     GameEffects::Effects::DiplomacyBaseEffect& effect = simple;
-    DiplomacyArguments args;
-    Check(!effect.owner && !effect.GetGameEffects() && effect.update_while_dead && effect.reason_visibility == 1 &&
-          !effect.override_value && !effect.GetMaxValue(), "constructor defaults");
-    Check(!effect.Initialize(f.game, {}, f.definition, args) &&
-          !effect.Initialize(f.game, f.invalid, f.definition, args) &&
-          effect.GetGameEffects() == &f.system && !effect.owner, "owner interface required");
-    args.initial_value = -1;
-    args.max_value = -1024;
-    args.increment_turns = 1023;
-    args.reduction_value = -256;
-    args.score_visibility = 512;
-    args.update_while_dead = false;
-    Check(effect.Initialize(f.game, f.owner, f.definition, args) &&
-          &effect.GetOwner() == f.p && effect.initial_value == -1 && effect.GetMaxValue() == -4 &&
+    GameEffects::ArgumentList args;
+    Check(!effect.owner && !effect.game_effects && effect.update_while_dead && effect.reason_visibility == 1 &&
+          !effect.override_set && !effect.override_value && !effect.GetMaxValue(), "constructor defaults");
+    auto bad = f.Parameters();
+    bad.Owner.reset();
+    Check(!effect.Initialize(bad), "missing owner");
+    bad.Owner = f.invalid;
+    Check(!effect.Initialize(bad) &&
+          &effect.GetGameEffects() == &f.effects && !effect.owner, "owner interface required");
+    args.emplace_back("InitialValue", "-0.00390625");
+    args.emplace_back("MaxValue", "-4");
+    args.emplace_back("IncrementTurns", "3.99609375");
+    args.emplace_back("ReductionValue", "-1");
+    args.emplace_back("ScoreVisibility", "2");
+    args.emplace_back("UpdateWhileDead", "false");
+    Check(effect.Initialize(f.Parameters(args)) &&
+          effect.GetOwner() == &f.world.game.players[0] && effect.initial_value == -1 && effect.GetMaxValue() == -4 &&
           effect.increment_value == -1 && effect.increment_turns == 3 && effect.reduction_value == 1 &&
-          effect.score_visibility == 2 && effect.DiplomacyBaseEffect::DiplomacyBaseEffect_Initialize(f.definition, args),
+          effect.score_visibility == 2 && effect.DiplomacyBaseEffect::DiplomacyBaseEffect_Initialize(f.Parameters(args)),
           "signed Q8 conversion and direction");
     effect.BeforeUpdate(7);
     Check(!effect.Apply(f.invalid, 7) && !effect.Remove(f.invalid, 7), "nonplayer subject");
-    f.sessions.players[1].alive = false;
-    Check(effect.Apply(f.subject, 7) && !effect.GetCurrentValue(1) && f.board.trackers[1].empty(),
+    f.world.processor.players[1].alive = false;
+    Check(effect.Apply(f.subject, 7) && !effect.GetCurrentValue(other_player) && f.board.trackers[1].empty(),
           "dead skip succeeds");
-    f.sessions.players[1].alive = true;
-    Check(effect.Apply(f.subject, 7) && effect.GetCurrentValue(1) == -1, "alive subject dispatch");
-    f.sessions.players[1].alive = false;
-    Check(effect.Remove(f.subject, 7) && effect.GetCurrentValue(1) == -1, "dead removal skipped");
+    f.world.processor.players[1].alive = true;
+    Check(effect.Apply(f.subject, 7) && effect.GetCurrentValue(other_player) == -1, "alive subject dispatch");
+    f.world.processor.players[1].alive = false;
+    Check(effect.Remove(f.subject, 7) && effect.GetCurrentValue(other_player) == -1, "dead removal skipped");
     effect.update_while_dead = true;
-    Check(effect.Remove(f.subject, 7) && !effect.GetCurrentValue(1) &&
-          effect.Apply(f.subject, 7) && effect.GetCurrentValue(1) == -1, "dead updates enabled");
+    Check(effect.Remove(f.subject, 7) && !effect.GetCurrentValue(other_player) &&
+          effect.Apply(f.subject, 7) && effect.GetCurrentValue(other_player) == -1, "dead updates enabled");
     effect.AfterUpdate(19);
-    Check(effect.modifier == 7 && effect.Remove(1, 7), "after update leaves captured id");
+    Check(effect.modifier == 7 && effect.Remove(f.other, 7), "after update leaves captured id");
     effect.SetInitialValue(3);
     effect.SetMaxValue(6);
     effect.SetIncrementValue(2);
     effect.SetIncrementTurns(1);
-    Check(effect.Apply(1, 7) && effect.GetCurrentValue(1) == 3 && effect.GetMaxValue() == 6,
+    Check(effect.Apply(f.other, 7) && effect.GetCurrentValue(other_player) == 3 && effect.GetMaxValue() == 6,
           "typed application");
     f.board.Update();
-    Check(effect.GetCurrentValue(1) == 5, "step and interval setters");
-    effect.AccumulateExtraValue(-9, 1);
+    Check(effect.GetCurrentValue(other_player) == 5, "step and interval setters");
+    effect.AccumulateExtraValue(-9, other_player);
     Check(effect.override_value == -4 && effect.increment_value == -2 && effect.reduction_value == 1,
           "accumulation flips step");
     effect.SetModifierValue(-2);
-    Check(effect.Apply(1, 7) && effect.GetCurrentValue(1) == -2 && !effect.override_value,
+    Check(effect.Apply(f.other, 7) && effect.GetCurrentValue(other_player) == -2 && !effect.override_set && !effect.override_value,
           "override replaces both start and cap then clears");
     effect.SetModifierValue(-2);
-    Check(effect.Apply(1, 7) && !effect.override_value, "equal value consumes override");
-    effect.AccumulateExtraValue(6, 1);
+    Check(effect.Apply(f.other, 7) && !effect.override_set && !effect.override_value, "equal value consumes override");
+    effect.AccumulateExtraValue(6, other_player);
     Check(effect.override_value == 4 && effect.increment_value == 2 && effect.reduction_value == -1,
           "positive value reverses both directions");
-    effect.Remove(1, 7);
+    effect.Remove(f.other, 7);
     effect.reduction_turns = 2;
     effect.accumulates = true;
-    effect.Apply(1, 7);
-    Check(!f.board.trackers[1][7].IsActive() && effect.GetCurrentValue(1) == 4, "remove after override");
-    effect.Apply(1, 7);
-    Check(effect.GetCurrentValue(1) == 11, "initial plus twice the prior value");
+    effect.Apply(f.other, 7);
+    Check(!f.board.trackers[1][7].IsActive() && effect.GetCurrentValue(other_player) == 4, "remove after override");
+    effect.Apply(f.other, 7);
+    Check(effect.GetCurrentValue(other_player) == 11, "initial plus twice the prior value");
     effect.BeforeUpdate(9);
     effect.SetModifierValue(2);
-    effect.Apply(1, 12);
-    Check(!effect.GetCurrentValue(1) && f.board.GetDiplomaticModifierFrom(1, -1, 12) == 512,
+    effect.Apply(f.other, 12);
+    Check(!effect.GetCurrentValue(other_player) && f.board.GetDiplomaticModifierFrom(1, -1, 12) == 512,
           "read id from hook and write id from apply");
     Check(!f.gameplay.calls, "no effect RNG");
+}
+
+void FactoryLifetime() {
+    Game f;
+    using Product = GameEffects::Effects::DiplomacySimpleEffect;
+    GameEffects::Factories::EffectFactory<Product> factory;
+    auto params = f.Parameters({{"InitialValue", "3.75"}, {"SimpleModifierDescription", "native"}});
+    const auto owners = params.Owner.use_count();
+    Check(!factory.Create({f.effects, params.Definition, f.invalid}), "invalid factory context");
+    auto product = factory.Create(params);
+    Check(product && params.Owner.use_count() == owners && params.Definition.use_count() == 1,
+          "factory product borrows player and instance, releases processor references");
+    std::weak_ptr<GameEffects::IModifierEffect> observed = product;
+    params.Definition.reset();
+    params.Owner.reset();
+    product->BeforeUpdate(56);
+    GameCore::FixedPoint amount;
+    Check(product->Apply(f.subject, 56) && product->GetMetaDataValue("DiplomaticValue", f.subject, 56, amount) &&
+          amount.AsInt() == 3 && f.board.trackers[1][56].GetName() == "native" &&
+          product->Remove(f.subject, 56), "dispatch after parameter release");
+    product.reset();
+    Check(observed.expired(), "last interface owner releases the product");
 }
 
 void Metadata() {
     Game f;
     GameEffects::Effects::DiplomacySimpleEffect simple;
     GameEffects::Effects::DiplomacyBaseEffect& effect = simple;
-    effect.Initialize(f.game, f.owner, f.definition, {});
+    effect.Initialize(f.Parameters());
     f.board.Activate(1, 15, -257, -512, -1, 1, 1, 1, "negative", 1);
-    Int n = 19;
+    GameCore::FixedPoint n = GameCore::FixedPoint::FromRaw(19);
     std::string text = "old";
     Check(!effect.GetMetaDataValue("DiplomaticValue", {}, 15, n) &&
           !effect.GetMetaDataValue("DiplomaticValue", f.invalid, 15, n) &&
-          !effect.GetMetaDataValue("diplomaticvalue", f.subject, 15, n) && n == 19 &&
+          !effect.GetMetaDataValue("diplomaticvalue", f.subject, 15, n) && n.GetRaw() == 19 &&
           !effect.GetMetaDataValue("DiplomaticValue", f.subject, 15, text) && text == "old",
           "metadata rejects missing interface, wrong key and text");
-    Check(effect.GetMetaDataValue("DiplomaticValue", f.subject, 15, n) && !n, "score visibility");
+    Check(effect.GetMetaDataValue("DiplomaticValue", f.subject, 15, n) && !n.GetRaw(), "score visibility");
     effect.score_visibility = 1;
-    Check(effect.GetMetaDataValue("DiplomaticValue", f.subject, 15, n) && n == -512,
+    Check(effect.GetMetaDataValue("DiplomaticValue", f.subject, 15, n) && n.GetRaw() == -512,
           "round through signed whole points");
 }
 
 void Simple() {
     Game f;
     GameEffects::Effects::DiplomacySimpleEffect effect;
-    DiplomacyArguments args;
+    GameEffects::ArgumentList args;
     Check(!effect.SupportsRemove() && effect.GetMessageThrottleTurns() == 20 &&
-          effect.DiplomacySimpleEffect_Initialize(args), "simple defaults");
-    args.statement_key = "enabled";
-    args.hidden_agenda = true;
-    args.description = "Diplomatic modifier description";
-    args.message_throttle = 3 * 256 + 128;
-    args.message_threshold = 2 * 256;
-    args.initial_value = 2 * 256;
-    Check(effect.Initialize(f.game, f.owner, f.definition, args) &&
-          effect.DiplomacyBaseEffect_Initialize(f.definition, args) &&
+          effect.DiplomacySimpleEffect_Initialize(f.Parameters(args)), "simple defaults");
+    args.emplace_back("StatementKey", "enabled");
+    args.emplace_back("HiddenAgenda", "true");
+    args.emplace_back("SimpleModifierDescription", "Diplomatic modifier description");
+    args.emplace_back("MessageThrottle", "3.5");
+    args.emplace_back("MessageThreshold", "2");
+    args.emplace_back("InitialValue", "2");
+    Check(effect.Initialize(f.Parameters(args)) &&
+          effect.DiplomacyBaseEffect_Initialize(f.Parameters(args)) &&
           effect.reason == 0x7a5c1020 && effect.threshold == 2 && effect.GetMessageThrottleTurns() == 3 &&
           effect.GetMaxValue() == 2, "simple arguments and default cap");
-    args.description.clear();
+    args.clear();
     effect.AttachModifier(3);
     effect.DetachModifier(4);
     Check(!effect.modifier, "attach and detach inert");
     effect.BeforeUpdate(7);
-    Check(effect.Apply(1, 7) && !effect.CanSendStatement(1, 7) && f.board.numbers.empty(),
+    Check(effect.Apply(f.other, 7) && !effect.CanSendStatement(other_player, 7) && f.board.numbers.empty(),
           "equality below threshold");
     effect.SetModifierValue(3);
-    Check(effect.Apply(1, 7) && f.Stamp(7) == 10 && f.sessions.open.size() == 1, "kudo and stamp");
+    Check(effect.Apply(f.other, 7) && f.Stamp(7) == 10 && f.sessions.open.size() == 1, "kudo and stamp");
     const auto& kudo = f.sessions.open.front().pending.front();
     Check(kudo.type == 0x601660d6 && kudo.reason == 0x7a5c1020 && kudo.ai_state == 3 &&
           f.board.trackers[1][7].GetName() == "Diplomatic modifier description", "hidden message uses modifier id hash");
     f.game.turn = 13;
-    Check(!effect.CanSendStatement(1, 7), "inclusive throttle");
+    Check(!effect.CanSendStatement(other_player, 7), "inclusive throttle");
     f.game.turn = 14;
-    Check(effect.CanSendStatement(1, 7), "after throttle");
+    Check(effect.CanSendStatement(other_player, 7), "after throttle");
     effect.SetModifierValue(3);
-    effect.Apply(1, 7);
+    effect.Apply(f.other, 7);
     Check(f.Stamp(7) == 10, "unchanged value leaves stamp");
     effect.threshold = -1;
-    Check(!effect.CanSendStatement(1, 7), "positive value and negative threshold");
+    Check(!effect.CanSendStatement(other_player, 7), "positive value and negative threshold");
     effect.SetModifierValue(-2);
-    effect.Apply(1, 7);
+    effect.Apply(f.other, 7);
     Check(f.p[0].messages == std::vector<Message>{{false, 1, 0x7a5c1020, true}} &&
           f.Stamp(7) == 14, "warning rejected into retry queue before stamp");
     f.game.turn = 18;
     effect.SetModifierValue(-4);
     f.game.generating = true;
-    effect.Apply(1, 7);
+    effect.Apply(f.other, 7);
     f.game.generating = false;
     f.game.unserializing = true;
     effect.SetModifierValue(-5);
-    effect.Apply(1, 7);
-    Check(f.Stamp(7) == 14 && effect.GetCurrentValue(1) == -5 && f.p[0].messages.size() == 1,
+    effect.Apply(f.other, 7);
+    Check(f.Stamp(7) == 14 && effect.GetCurrentValue(other_player) == -5 && f.p[0].messages.size() == 1,
           "generation and loading only suppress delivery");
     f.game.unserializing = false;
     effect.SetModifierValue(-3);
-    effect.Apply(1, 7);
+    effect.Apply(f.other, 7);
     Check(f.Stamp(7) == 18 && f.p[0].messages.size() == 1, "improvement below zero stamps silently");
     f.game.turn = 25;
     f.sessions.players[0].alive = false;
-    Check(!effect.CanSendStatement(1, 7), "dead owner");
+    Check(!effect.CanSendStatement(other_player, 7), "dead owner");
     f.sessions.players[0].alive = true;
     f.sessions.players[0].ai = false;
-    Check(!effect.CanSendStatement(1, 7), "human owner");
+    Check(!effect.CanSendStatement(other_player, 7), "human owner");
     f.sessions.players[0].ai = true;
     f.p[0].met[1] = false;
-    Check(!effect.CanSendStatement(1, 7) && effect.Remove(1, 7) && !effect.GetCurrentValue(1), "unmet and removal");
+    Check(!effect.CanSendStatement(other_player, 7) && effect.Remove(f.other, 7) && !effect.GetCurrentValue(other_player), "unmet and removal");
 }
 
 void WarningAndBinding() {
     Game f;
-    GameEffects::Effects::DiplomacySimpleEffect effect;
-    DiplomacyArguments args;
-    args.diplomacy_key = "WARNING_STOP_SPYING_ON_ME";
-    args.initial_value = -256;
+    GameEffects::ArgumentList args;
+    args.emplace_back("DiplomacyKey", "WARNING_STOP_SPYING_ON_ME");
+    args.emplace_back("InitialValue", "-1");
     f.p[0].promise_costs = {{0xc298a89c, 5}};
-    effect.Initialize(f.game, f.owner, f.definition, args);
-    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>(f.definition);
-    GameEffects::Modifiers::DynamicModifier modifier(f.subject, def, effect.Bind());
-    modifier.SetInstanceId(89);
-    modifier.Activate();
-    Check(f.Stamp(89) == 10 && f.sessions.open.empty() && effect.GetCurrentValue(1) == -1,
+    auto& system = f.effects.GetModifierSystem();
+    system.SetNextModifierId(89);
+    auto def = f.Definition(args);
+    Check(!system.AttachModifier(f.invalid, def, true).modifier && system.GetNextModifierId() == 89,
+          "factory rejects an owner without a player before allocating an id");
+    auto result = system.AttachModifier(f.owner, def, true);
+    Check(result.code == 0 && result.modifier && result.modifier == system.GetModifier(89) &&
+          f.Stamp(89) == 10 && f.sessions.open.empty() && f.board.GetDiplomaticModifierFrom(1, -1, 89) == -256,
           "insufficient favor stamps even without a request");
-    modifier.Deactivate();
-    Check(!effect.GetCurrentValue(1), "bound removal");
+    result.modifier->Deactivate();
+    Check(!f.board.GetDiplomaticModifierFrom(1, -1, 89), "manager dispatches removal");
     f.p[0].favor = 5;
     f.game.turn = 31;
-    modifier.Activate();
+    result.modifier->Activate();
     Check(f.Stamp(89) == 31 && f.sessions.open.size() == 1 &&
           f.sessions.open.front().pending.front().type == 0x20592d83 &&
           f.sessions.open.front().pending.front().ai_state == -1, "direct warning by diplomacy key");
     f.game.turn = 60;
+    GameEffects::Effects::DiplomacySimpleEffect effect;
+    Check(effect.Initialize(f.Parameters(args)), "independent warning effect");
+    effect.BeforeUpdate(89);
     effect.SetModifierValue(-2);
-    effect.Apply(1, 89);
+    effect.Apply(f.other, 89);
     Check(f.Stamp(89) == 60 && f.p[0].messages.empty(), "direct rejection skips retry");
-    effect.diplomacy_key.clear();
+    Check(effect.Initialize(f.Parameters()), "clear message flags from parameters");
     f.game.turn = 100;
     effect.SetModifierValue(-3);
-    effect.Apply(1, 89);
+    effect.Apply(f.other, 89);
     Check(f.Stamp(89) == 60, "no statement flags");
+    Check(system.ClearModifier(89) && !system.GetModifier(89), "manager releases modifier");
+
 }
 
 template<class Effect>
@@ -341,23 +447,23 @@ void Event(Int expected, Int custom, GameCore::Player::DiplomacyBlackboard::Slot
     Game f;
     auto& count = (f.board.*counts)[1];
     Effect effect;
-    DiplomacyArguments args;
-    args.per_transgression = -257;
-    args.per_kept_promise = 768;
-    args.per_kept_pledge = 1024 + 511;
-    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize(args) &&
+    GameEffects::ArgumentList args;
+    args.emplace_back("ModifierPerTransgression", "-1.00390625");
+    args.emplace_back("ModifierPerKeptPromise", "3");
+    args.emplace_back("ModifierPerKeptPledge", "5.99609375");
+    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize(f.Parameters(args)) &&
           effect.amount == custom, "specific argument and floor");
     args = {};
-    args.reduction_turns = 2 * 256;
-    args.statement_key = "statement";
-    Check(effect.Initialize(f.game, f.owner, f.definition, args) && effect.amount == expected,
+    args.emplace_back("ReductionTurns", "2");
+    args.emplace_back("StatementKey", "statement");
+    Check(effect.Initialize(f.Parameters(args)) && effect.amount == expected,
           "default event value");
     effect.BeforeUpdate(41);
     count = -1;
-    Check(effect.Apply(1, 41) && count == -1 && f.board.trackers[1].empty(),
+    Check(effect.Apply(f.other, 41) && count == -1 && f.board.trackers[1].empty(),
           "negative counts left intact");
     count = 0;
-    Check(effect.Apply(1, 41) && f.board.trackers[1].empty(), "zero event skipped");
+    Check(effect.Apply(f.other, 41) && f.board.trackers[1].empty(), "zero event skipped");
     count = 2;
     (f.board.*counts)[0] = 1;
     bool delivered = false;
@@ -367,15 +473,15 @@ void Event(Int expected, Int custom, GameCore::Player::DiplomacyBlackboard::Slot
         delivered = true;
     };
     Check(effect.Apply(f.subject, 41) && delivered && !count && (f.board.*counts)[0] == 1 &&
-          effect.GetCurrentValue(1) == 2 * expected && !f.board.trackers[1][41].IsActive(),
+          effect.GetCurrentValue(other_player) == 2 * expected && !f.board.trackers[1][41].IsActive(),
           "per subject event transfer then removal");
     count = 1;
-    Check(effect.Apply(1, 41) && effect.GetCurrentValue(1) == 3 * expected && !count, "accumulate residual");
+    Check(effect.Apply(f.other, 41) && effect.GetCurrentValue(other_player) == 3 * expected && !count, "accumulate residual");
     f.p[0].DoTurn(11);
     f.p[0].DoTurn(12);
-    Check(effect.GetCurrentValue(1) == 3 * expected + (expected < 0 ? 1 : -1), "decay on upkeep");
+    Check(effect.GetCurrentValue(other_player) == 3 * expected + (expected < 0 ? 1 : -1), "decay on upkeep");
     f.board.Activate(1, 41, 256, 256, 0, 0, 1, 256, "manual", 0);
-    Check(effect.Remove(1, 41) && f.board.trackers[1][41].IsActive() == !broken,
+    Check(effect.Remove(f.other, 41) && f.board.trackers[1][41].IsActive() == !broken,
           "only broken events forward explicit remove");
 }
 
@@ -392,65 +498,65 @@ void Events() {
     WarContext war{deals};
     f.p[0].OnPromiseBroken(1, 0xc298a89c, 10, war);
     GameEffects::Effects::DiplomacyBrokenPromise broken;
-    broken.Initialize(f.game, f.owner, f.definition, {});
+    broken.Initialize(f.Parameters());
     broken.BeforeUpdate(21);
-    broken.Apply(1, 21);
+    broken.Apply(f.other, 21);
     Check(!f.board.GetBrokenPromisesOn(1) && f.board.GetBrokenPromiseTurn(1) == 10 &&
-          !broken.GetCurrentValue(1) && !f.gameplay.calls, "instant reduction keeps retribution stamp");
+          !broken.GetCurrentValue(other_player) && !f.gameplay.calls, "instant reduction keeps retribution stamp");
 
     f.p[0].OnPromiseKept(1, 0x9c55a0d8, war);
     GameEffects::Effects::DiplomacyKeptPledge kept;
-    DiplomacyArguments args;
-    args.per_kept_pledge = INT32_MIN;
-    args.reduction_turns = 256;
-    kept.Initialize(f.game, f.owner, f.definition, args);
+    GameEffects::ArgumentList args;
+    args.emplace_back("ModifierPerKeptPledge", "-8388608");
+    args.emplace_back("ReductionTurns", "1");
+    kept.Initialize(f.Parameters(args));
     kept.BeforeUpdate(11);
     f.board.ChangeKeptPledgesOn(1, 511);
-    kept.Apply(1, 11);
+    kept.Apply(f.other, 11);
     Check(!f.board.GetKeptPledgesOn(1) && !f.board.trackers[1][11].IsActive() &&
-          !kept.GetCurrentValue(1), "wrapped product still consumes event and removes");
+          !kept.GetCurrentValue(other_player), "wrapped product still consumes event and removes");
 }
 
 template<class Effect>
 void StatementGate(Id type, bool skip_start) {
     Game f;
     Effect effect;
-    DiplomacyArguments args;
-    args.message_threshold = 100 * 256;
-    args.statement_key = "issue";
-    args.reduction_turns = 2 * 256;
-    Check(effect.Initialize(f.game, f.owner, f.definition, args) && !effect.SupportsRemove(),
+    GameEffects::ArgumentList args;
+    args.emplace_back("MessageThreshold", "100");
+    args.emplace_back("StatementKey", "issue");
+    args.emplace_back("ReductionTurns", "2");
+    Check(effect.Initialize(f.Parameters(args)) && !effect.SupportsRemove(),
           "incursion initialization");
     effect.BeforeUpdate(7);
     f.p[0].AddIncursionData(1, type, 0);
     f.p[0].AddIncursionData(0, type, 2);
     f.p[0].AddIncursionData(1, type + 1, 2);
-    Check(!effect.HasNewIncursions(1, 0) && !effect.CanSendStatement(1, 7), "type, player and turn filter");
+    Check(!effect.HasNewIncursions(1, 0) && !effect.CanSendStatement(other_player, 7), "type, player and turn filter");
     f.p[0].AddIncursionData(1, type, 5);
     Check(effect.HasNewIncursions(1, 4) && !effect.HasNewIncursions(1, 5), "exclusive incident turn");
     f.sessions.players[0].ai = false;
-    Check(!effect.CanSendStatement(1, 7), "human sender");
+    Check(!effect.CanSendStatement(other_player, 7), "human sender");
     f.sessions.players[0].ai = true;
     f.p[0].met[1] = false;
-    Check(!effect.CanSendStatement(1, 7), "unmet sender");
+    Check(!effect.CanSendStatement(other_player, 7), "unmet sender");
     f.p[0].met[1] = true;
     f.game.start_turn = f.game.turn;
-    Check(effect.CanSendStatement(1, 7) == !skip_start, "only settlement blocks start turn");
+    Check(effect.CanSendStatement(other_player, 7) == !skip_start, "only settlement blocks start turn");
     f.sessions.players[0].alive = false;
     f.game.turn = 11;
-    Check(effect.CanSendStatement(1, 7), "no live sender or score gate");
+    Check(effect.CanSendStatement(other_player, 7), "no live sender or score gate");
     f.sessions.players[0].alive = true;
     Check(effect.Apply(f.subject, 7) && f.Stamp(7) == 11 && f.sessions.open.size() == 1,
           "virtual gate used by simple effect");
     f.game.turn = 32;
-    Check(!effect.CanSendStatement(1, 7), "old incursions blocked after cooldown");
+    Check(!effect.CanSendStatement(other_player, 7), "old incursions blocked after cooldown");
     f.p[0].AddIncursionData(1, type, 12);
     f.game.turn = 31;
-    Check(!effect.CanSendStatement(1, 7), "inclusive incursion throttle");
+    Check(!effect.CanSendStatement(other_player, 7), "inclusive incursion throttle");
     f.game.turn = 32;
-    Check(effect.CanSendStatement(1, 7), "fresh incursion after throttle");
+    Check(effect.CanSendStatement(other_player, 7), "fresh incursion after throttle");
     f.board.Activate(1, 7, 256, 256, 0, 0, 1, 256, "manual", 0);
-    Check(effect.Remove(1, 7) && f.board.trackers[1][7].IsActive(), "explicit removal ignored");
+    Check(effect.Remove(f.other, 7) && f.board.trackers[1][7].IsActive(), "explicit removal ignored");
 }
 
 void Incursions() {
@@ -461,37 +567,37 @@ void Incursions() {
     GameEffects::Effects::DiplomacyArchaeology digs;
     GameEffects::Effects::DiplomacyEspionage spies;
     GameEffects::Effects::DiplomacySettledCities cities;
-    DiplomacyArguments args;
-    Check(digs.DiplomacySimpleEffect_Initialize(args) && digs.amount == -5 &&
-          spies.DiplomacySimpleEffect_Initialize(args) && spies.amount == -5 &&
-          cities.DiplomacySimpleEffect_Initialize(args) && cities.penalty == 3 && cities.range == 8 &&
+    GameEffects::ArgumentList args;
+    Check(digs.DiplomacySimpleEffect_Initialize(f.Parameters(args)) && digs.amount == -5 &&
+          spies.DiplomacySimpleEffect_Initialize(f.Parameters(args)) && spies.amount == -5 &&
+          cities.DiplomacySimpleEffect_Initialize(f.Parameters(args)) && cities.penalty == 3 && cities.range == 8 &&
           !cities.include_capital, "incursion defaults");
-    args.per_transgression = -257;
-    args.initial_value = 256;
-    args.reduction_turns = 512;
-    args.include_capital = true;
-    args.penalty = 4 * 256 + 1;
-    args.range = -513;
-    digs.Initialize(f.game, f.owner, f.definition, args);
-    spies.Initialize(f.game, f.owner, f.definition, args);
-    cities.Initialize(f.game, f.owner, f.definition, args);
+    args.emplace_back("ModifierPerTransgression", "-1.00390625");
+    args.emplace_back("InitialValue", "1");
+    args.emplace_back("ReductionTurns", "2");
+    args.emplace_back("IncludeCapital", "true");
+    args.emplace_back("Penalty", "4.00390625");
+    args.emplace_back("Range", "-2.00390625");
+    digs.Initialize(f.Parameters(args));
+    spies.Initialize(f.Parameters(args));
+    cities.Initialize(f.Parameters(args));
     digs.BeforeUpdate(1);
     spies.BeforeUpdate(2);
     cities.BeforeUpdate(3);
     Check(cities.range == 3 && cities.include_capital && cities.penalty == 4 &&
           digs.amount == -2 && spies.amount == -2, "incursion argument conversion");
-    Check(digs.Apply(1, 1) && digs.GetCurrentValue(1) == 1 &&
-          spies.Apply(1, 2) && !f.board.trackers[1].contains(2) &&
-          cities.Apply(1, 3) && !f.board.trackers[1].contains(3), "empty histories");
+    Check(digs.Apply(f.other, 1) && digs.GetCurrentValue(other_player) == 1 &&
+          spies.Apply(f.other, 2) && !f.board.trackers[1].contains(2) &&
+          cities.Apply(f.other, 3) && !f.board.trackers[1].contains(3), "empty histories");
     for (Id type : {0x1347b09fu, 0xc298a89cu, 0xfadf5055u})
         for (Int turn : {1, 2}) f.p[0].AddIncursionData(1, type, turn);
-    Check(digs.Apply(1, 1) && digs.GetCurrentValue(1) == -4 && f.board.trackers[1][1].IsActive() &&
-          spies.Apply(1, 2) && spies.GetCurrentValue(1) == -2 && !f.board.trackers[1][2].IsActive() &&
-          cities.Apply(1, 3) && cities.GetCurrentValue(1) == -8, "two incidents treated differently");
-    Check(spies.Apply(1, 2) && spies.GetCurrentValue(1) == -4 &&
+    Check(digs.Apply(f.other, 1) && digs.GetCurrentValue(other_player) == -4 && f.board.trackers[1][1].IsActive() &&
+          spies.Apply(f.other, 2) && spies.GetCurrentValue(other_player) == -2 && !f.board.trackers[1][2].IsActive() &&
+          cities.Apply(f.other, 3) && cities.GetCurrentValue(other_player) == -8, "two incidents treated differently");
+    Check(spies.Apply(f.other, 2) && spies.GetCurrentValue(other_player) == -4 &&
           f.p[0].GetIncursionsSince(1, 0xc298a89c, 0) == 2, "espionage repeats without consuming history");
     f.p[0].ClearIncursionData(1);
-    Check(cities.Apply(1, 3) && !cities.GetCurrentValue(1), "settled cities forces zero");
+    Check(cities.Apply(f.other, 3) && !cities.GetCurrentValue(other_player), "settled cities forces zero");
 }
 
 void Force() {
@@ -513,17 +619,17 @@ void Force() {
         stage = 0;
         return current;
     };
-    Check(!effect.SupportsRemove() && effect.Initialize(f.game, f.owner, f.definition, {}), "force defaults");
+    Check(!effect.SupportsRemove() && effect.Initialize(f.Parameters()), "force defaults");
     effect.BeforeUpdate(4);
     for (const auto& [strength, score] : std::map<Int, Int>{{3, 0}, {4, -1}, {7, -1}, {8, -2}, {12, -2},
                                                            {13, -3}, {25, -3}, {26, -4}}) {
         current = strength;
-        Check(effect.Apply(1, 4) && effect.GetCurrentValue(1) == score, "force bands at thresholds");
+        Check(effect.Apply(f.other, 4) && effect.GetCurrentValue(other_player) == score, "force bands at thresholds");
     }
     low = 8 * 256 + 3;
     current = 4;
-    Check(effect.Apply(1, 4) && !effect.GetCurrentValue(1), "fractional half threshold");
-    Check(effect.Remove(1, 4) && !f.board.trackers[1][4].IsActive(), "force removal");
+    Check(effect.Apply(f.other, 4) && !effect.GetCurrentValue(other_player), "fractional half threshold");
+    Check(effect.Remove(f.other, 4) && !f.board.trackers[1][4].IsActive(), "force removal");
 }
 
 void Governments() {
@@ -540,48 +646,49 @@ void Governments() {
     f.game.governments.emplace(0, DiplomacyGovernment{a, first});
     f.game.governments.emplace(1, DiplomacyGovernment{b, second});
     GameEffects::Effects::DiplomacyGovernments effect;
-    Check(effect.Initialize(f.game, f.owner, f.definition, {}), "government initialization");
+    Check(effect.Initialize(f.Parameters()), "government initialization");
     effect.BeforeUpdate(4);
     a.current = 0;
-    Check(effect.Apply(1, 4) && !effect.GetCurrentValue(1), "missing government");
+    Check(effect.Apply(f.other, 4) && !effect.GetCurrentValue(other_player), "missing government");
     b.current = 0;
     first.other_government_intolerance_multiplier_q8 = 128;
     second.ChangeOtherGovernmentIntoleranceMultiplier(1);
     first.ChangeOtherGovernmentIntoleranceModifier(3);
     second.ChangeOtherGovernmentIntoleranceModifier(-1);
-    Check(effect.Apply(1, 4) && effect.GetCurrentValue(1) == 6, "matching reverses sum and halves toward zero");
+    Check(effect.Apply(f.other, 4) && effect.GetCurrentValue(other_player) == 6, "matching reverses sum and halves toward zero");
     b.current = 1;
-    Check(effect.Apply(1, 4) && effect.GetCurrentValue(1) == -7, "different governments and both modifiers");
+    Check(effect.Apply(f.other, 4) && effect.GetCurrentValue(other_player) == -7, "different governments and both modifiers");
     rules.governments[1].slots.push_back({1, 1});
-    Check(effect.Apply(1, 4) && effect.GetCurrentValue(1) == -9, "unequal slots suppress both modifiers");
-    Check(effect.Remove(1, 4) && !effect.GetCurrentValue(1), "government removal");
+    Check(effect.Apply(f.other, 4) && effect.GetCurrentValue(other_player) == -9, "unequal slots suppress both modifiers");
+    Check(effect.Remove(f.other, 4) && !effect.GetCurrentValue(other_player), "government removal");
 }
 
 void OneSided() {
     Game f;
     GameEffects::Effects::DiplomacyOneSidedTrades effect;
-    DiplomacyArguments args;
-    args.max_value = 5 * 256;
-    args.reduction_turns = 512;
-    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize(args) &&
+    GameEffects::ArgumentList args;
+    args.emplace_back("MaxValue", "5");
+    args.emplace_back("ReductionTurns", "2");
+    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize(f.Parameters(args)) &&
           effect.trade_per_point == 10, "one sided defaults");
-    effect.Initialize(f.game, f.owner, f.definition, args);
+    effect.Initialize(f.Parameters(args));
     effect.BeforeUpdate(4);
     auto& other = f.p[1].EditBlackboard();
     f.board.ChangeOneSidedTradeValueTo(1, 20, 10);
     other.ChangeOneSidedTradeValueTo(0, -10, 10);
-    Check(effect.Apply(1, 4) && f.board.trackers[1].empty(), "only positive subject to owner value");
+    Check(effect.Apply(f.other, 4) && f.board.trackers[1].empty(), "only positive subject to owner value");
     other.ChangeOneSidedTradeValueTo(0, 49, 10);
-    Check(effect.Apply(1, 4) && effect.GetCurrentValue(1) == 3 && !f.board.trackers[1][4].IsActive() &&
+    Check(effect.Apply(f.other, 4) && effect.GetCurrentValue(other_player) == 3 && !f.board.trackers[1][4].IsActive() &&
           other.GetOneSidedTradeValueTo(0) == 39, "truncated quotient and balance retained");
-    Check(effect.Apply(1, 4) && effect.GetCurrentValue(1) == 2, "remaining room replaces old value");
-    args.trade_value_per_modifier_point = 1;
-    effect.DiplomacySimpleEffect_Initialize(args);
+    Check(effect.Apply(f.other, 4) && effect.GetCurrentValue(other_player) == 2, "remaining room replaces old value");
+    args.emplace_back("TradeValuePerModifierPoint", "0.00390625");
+    effect.DiplomacySimpleEffect_Initialize(f.Parameters(args));
     f.board.Activate(1, 4, 256, 256, 0, 0, 1, 256, "manual", 0);
-    Check(effect.Apply(1, 4) && effect.Remove(1, 4) && f.board.trackers[1][4].IsActive(), "zero divisor skipped");
-    args.trade_value_per_modifier_point = -1;
-    effect.DiplomacySimpleEffect_Initialize(args);
-    Check(effect.Apply(1, 4) && !effect.GetCurrentValue(1) && !f.board.trackers[1][4].IsActive(),
+    Check(effect.Apply(f.other, 4) && effect.Remove(f.other, 4) && f.board.trackers[1][4].IsActive(), "zero divisor skipped");
+    args.pop_back();
+    args.emplace_back("TradeValuePerModifierPoint", "-0.00390625");
+    effect.DiplomacySimpleEffect_Initialize(f.Parameters(args));
+    Check(effect.Apply(f.other, 4) && !effect.GetCurrentValue(other_player) && !f.board.trackers[1][4].IsActive(),
           "unsigned division by negative argument");
 }
 
@@ -589,9 +696,13 @@ void ThirdParty() {
     Game f;
     using Effect = GameEffects::Effects::DiplomacyThirdPartyEffects;
     Effect effect;
-    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize({}) &&
+    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize(f.Parameters()) &&
           effect.type == Effect::Type::none && effect.max_magnitude == 10 && effect.amount == 5 &&
           effect.turns == 30, "third party defaults");
+    Check(!effect.GetEffectNameTextKey(other_player), "unknown incident has no tracker label");
+    effect.type = Effect::Type::friendship_friend;
+    Check(std::string_view(effect.GetEffectNameTextKey(other_player)) ==
+          "LOC_TOOLTIP_SAMPLE_DIPLOMACY_DECLARED_FRIENDHIP_With_FRIEND", "literal incident label spelling");
     Check(effect.ConvertTPETNameToEnum("DenouncedFriend") == Effect::Type::none &&
           effect.ConvertTPETNameToEnum("denouncedEnemy") == Effect::Type::none, "exact XP2 spellings");
     const char* names[] = {
@@ -600,12 +711,12 @@ void ThirdParty() {
     };
     for (Int i = 0; i < 8; ++i)
         Check(Int(effect.ConvertTPETNameToEnum(names[i])) == i + 1, "third party enum");
-    DiplomacyArguments args;
-    args.turns_to_fade = 10 * 256 + 1;
-    args.amount_per_incident = -4 * 256 - 1;
-    args.max_effect_magnitude = 3 * 256 + 128;
-    args.effect_type = names[0];
-    Check(effect.Initialize(f.game, f.owner, f.definition, args) && effect.amount == -5 &&
+    GameEffects::ArgumentList args;
+    args.emplace_back("TurnsForIncidentToFadeOut", "10.00390625");
+    args.emplace_back("AmountPerIncident", "-4.00390625");
+    args.emplace_back("MaxEffectMagnitude", "3.5");
+    args.emplace_back("EffectType", names[0]);
+    Check(effect.Initialize(f.Parameters(args)) && effect.amount == -5 &&
           effect.max_magnitude == 3 && effect.turns == 10, "third party arguments");
     effect.BeforeUpdate(6);
     auto& g = f.relations;
@@ -638,9 +749,9 @@ void ThirdParty() {
           "friends excluded by enemy filter");
     for (Int i = 0; i < 4; ++i) {
         effect.type = effect.ConvertTPETNameToEnum(names[i]);
-        Check(effect.Apply(1, 6) && effect.GetCurrentValue(1) == -3, "negative cap and dispatch");
+        Check(effect.Apply(f.other, 6) && effect.GetCurrentValue(other_player) == -3, "negative cap and dispatch");
     }
-    Check(effect.Remove(1, 6) && f.board.trackers[1][6].IsActive(), "ignored incident removal");
+    Check(effect.Remove(f.other, 6) && f.board.trackers[1][6].IsActive(), "ignored incident removal");
     g.SetHasDeclaredFriendship(0, 2, false, 9);
     g.SetIsAllied(0, 3, -1, 9);
     f.p[0].denounced_turn[2] = 5;
@@ -653,10 +764,10 @@ void ThirdParty() {
           effect.CalculateAlliedWithEnemy(0, 1) == 8, "war or denouncement and positive ceiling");
     for (Int i = 4; i < 8; ++i) {
         effect.type = effect.ConvertTPETNameToEnum(names[i]);
-        Check(effect.Apply(1, 6) && effect.GetCurrentValue(1) == 3, "positive cap and dispatch");
+        Check(effect.Apply(f.other, 6) && effect.GetCurrentValue(other_player) == 3, "positive cap and dispatch");
     }
     effect.type = Effect::Type::none;
-    Check(effect.Apply(1, 6) && !effect.GetCurrentValue(1), "unrecognized effect zero");
+    Check(effect.Apply(f.other, 6) && !effect.GetCurrentValue(other_player), "unrecognized effect zero");
     f.p[0].alive_majors = {0, 1, 2};
     Check(effect.CalculateAlliedWithEnemy(0, 1) == 3, "only living majors");
     effect.turns = 0;
@@ -669,32 +780,32 @@ void ThirdParty() {
 void FirstImpressions() {
     Game f;
     GameEffects::Effects::DiplomacyRandomEffect effect;
-    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize({}) &&
+    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize(f.Parameters()) &&
           effect.range == 3 && !effect.difficulty_offset, "random defaults");
-    DiplomacyArguments args;
-    args.random_range = 2 * 256 + 128;
-    args.difficulty_offset = -257;
-    args.initial_value = 256;
-    args.reduction_turns = 512;
-    Check(effect.Initialize(f.game, f.owner, f.definition, args), "random initialization");
+    GameEffects::ArgumentList args;
+    args.emplace_back("RandomRange", "2.5");
+    args.emplace_back("DifficultyOffset", "-1.00390625");
+    args.emplace_back("InitialValue", "1");
+    args.emplace_back("ReductionTurns", "2");
+    Check(effect.Initialize(f.Parameters(args)), "random initialization");
     f.board.first_impressions[1] = 20;
     effect.BeforeUpdate(9);
-    Check(effect.Apply(1, 9) && f.board.GetBool(9, 0xe59a8aec, 1) && effect.GetCurrentValue(1) == -4 &&
+    Check(effect.Apply(f.other, 9) && f.board.GetBool(9, 0xe59a8aec, 1) && effect.GetCurrentValue(other_player) == -4 &&
           !f.board.trackers[1][9].IsActive(), "Q8 percentage before multiplication, human difficulty offset");
     f.board.first_impressions[1] = 99;
-    Check(effect.Apply(1, 9) && effect.GetCurrentValue(1) == 1 && !f.board.trackers[1][9].IsActive(),
+    Check(effect.Apply(f.other, 9) && effect.GetCurrentValue(other_player) == 1 && !f.board.trackers[1][9].IsActive(),
           "repeated application passes through to initial value and deactivation");
     f.sessions.players[1].ai = true;
     effect.BeforeUpdate(10);
-    Check(effect.Apply(1, 10) && effect.GetCurrentValue(1) == 2 && f.board.GetBool(10, 0xe59a8aec, 1),
+    Check(effect.Apply(f.other, 10) && effect.GetCurrentValue(other_player) == 2 && f.board.GetBool(10, 0xe59a8aec, 1),
           "fresh modifier, nonhuman, top interval");
     f.board.Activate(1, 10, 256, 256, 0, 0, 1, 256, "manual", 0);
-    Check(effect.Remove(1, 10) && f.board.trackers[1][10].IsActive() && !f.gameplay.calls,
+    Check(effect.Remove(f.other, 10) && f.board.trackers[1][10].IsActive() && !f.gameplay.calls,
           "random removal inert, effect never rerolls");
     f.board.Initialize(f.p[0], f.gameplay, false, false);
     const auto calls = f.gameplay.calls;
     effect.BeforeUpdate(11);
-    Check(calls == 64 && effect.Apply(1, 11) && f.gameplay.calls == calls, "initialized board supplies roll");
+    Check(calls == 64 && effect.Apply(f.other, 11) && f.gameplay.calls == calls, "initialized board supplies roll");
 }
 
 void TradeRelations() {
@@ -709,18 +820,18 @@ void TradeRelations() {
     trader.key = {1, 1};
     trader.SetActiveRoute(b, a, {});
     GameEffects::Effects::DiplomacyTradeRelations effect;
-    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize({}) &&
+    Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize(f.Parameters()) &&
           effect.bonus == 2 && !effect.penalty && !effect.per_route && !effect.only_inbound, "trade defaults");
-    DiplomacyArguments args;
-    args.trade_bonus = 3 * 256 + 5;
-    args.no_trade_penalty = 5 * 256 + 1;
-    Check(effect.Initialize(f.game, f.owner, f.definition, args), "trade initialization");
+    GameEffects::ArgumentList args;
+    args.emplace_back("TradeBonus", "3.01953125");
+    args.emplace_back("NoTradePenalty", "5.00390625");
+    Check(effect.Initialize(f.Parameters(args)), "trade initialization");
     effect.BeforeUpdate(11);
     Check(trader.GetLastDestinationTradeCity() == a && !effect.HasTraderWaitingToRenew(1, 0) &&
-          effect.Apply(1, 11) && effect.GetCurrentValue(1) == -5, "nonmatching unit type, no trade");
+          effect.Apply(f.other, 11) && effect.GetCurrentValue(other_player) == -5, "nonmatching unit type, no trade");
     trader.type_hash = 0xe2be9ece;
     Check(effect.HasTraderWaitingToRenew(1, 0) && !effect.HasTraderWaitingToRenew(1, 2) &&
-          effect.Apply(1, 11) && !effect.GetCurrentValue(1), "idle trader with matching last destination");
+          effect.Apply(f.other, 11) && !effect.GetCurrentValue(other_player), "idle trader with matching last destination");
     const auto add = [&](auto from, auto to, Id unit) {
         GameCore::Trade::Route route;
         route.Initialize(1, 1, {from.owner, unit}, from, to, 1);
@@ -730,22 +841,22 @@ void TradeRelations() {
     add(b, a, 1);
     add(c, a, 2);
     add(a, b, 3);
-    Check(!effect.HasTraderWaitingToRenew(1, 0) && effect.Apply(1, 11) && effect.GetCurrentValue(1) == 3,
+    Check(!effect.HasTraderWaitingToRenew(1, 0) && effect.Apply(f.other, 11) && effect.GetCurrentValue(other_player) == 3,
           "active trader and single bonus across directions");
     effect.per_route = true;
-    Check(effect.Apply(1, 11) && effect.GetCurrentValue(1) == 9, "both directions per route");
+    Check(effect.Apply(f.other, 11) && effect.GetCurrentValue(other_player) == 9, "both directions per route");
     effect.only_inbound = true;
-    Check(effect.Apply(1, 11) && effect.GetCurrentValue(1) == 6, "inbound only");
+    Check(effect.Apply(f.other, 11) && effect.GetCurrentValue(other_player) == 6, "inbound only");
     GameCore::Trade::CityRouteInfo removed;
     game.graph.RemoveRouteByCityPair(b, a, removed);
     game.graph.RemoveRouteByCityPair(c, a, removed);
     trader.SetActiveRoute(b, d, {});
-    Check(effect.Apply(1, 11) && !effect.GetCurrentValue(1), "inbound penalty requires subject trading");
+    Check(effect.Apply(f.other, 11) && !effect.GetCurrentValue(other_player), "inbound penalty requires subject trading");
     add(b, d, 1);
-    Check(effect.Apply(1, 11) && effect.GetCurrentValue(1) == -5, "subject trades elsewhere");
+    Check(effect.Apply(f.other, 11) && effect.GetCurrentValue(other_player) == -5, "subject trades elsewhere");
     effect.only_inbound = false;
-    Check(effect.Apply(1, 11) && effect.GetCurrentValue(1) == 3, "outbound only");
-    Check(effect.Remove(1, 11) && !effect.GetCurrentValue(1), "trade removal");
+    Check(effect.Apply(f.other, 11) && effect.GetCurrentValue(other_player) == 3, "outbound only");
+    Check(effect.Remove(f.other, 11) && !effect.GetCurrentValue(other_player), "trade removal");
 }
 
 void Grievances() {
@@ -753,37 +864,37 @@ void Grievances() {
     GameEffects::Effects::DiplomacyNewWarmonger direct;
     GameEffects::Effects::DiplomacyThirdPartyWarmonger others;
     Check(!direct.SupportsRemove() && !others.SupportsRemove() &&
-          direct.DiplomacySimpleEffect_Initialize({}) && direct.lower_limit == -60 && direct.percent == 10 &&
-          others.DiplomacySimpleEffect_Initialize({}) && others.lower_limit == -40 && others.percent == 30,
+          direct.DiplomacySimpleEffect_Initialize(f.Parameters()) && direct.lower_limit == -60 && direct.percent == 10 &&
+          others.DiplomacySimpleEffect_Initialize(f.Parameters()) && others.lower_limit == -40 && others.percent == 30,
           "grievance defaults");
-    DiplomacyArguments args;
-    args.lower_limit = -5 * 256 - 1;
-    args.percent_of_grievances = 25 * 256 + 5;
-    args.percent_of_grievances_delta = 20 * 256 + 3;
-    direct.Initialize(f.game, f.owner, f.definition, args);
-    others.Initialize(f.game, f.owner, f.definition, args);
+    GameEffects::ArgumentList args;
+    args.emplace_back("LowerLimit", "-5.00390625");
+    args.emplace_back("PercentOfGrievances", "25.01953125");
+    args.emplace_back("PercentOfGrievancesDelta", "20.01171875");
+    direct.Initialize(f.Parameters(args));
+    others.Initialize(f.Parameters(args));
     direct.BeforeUpdate(2);
     others.BeforeUpdate(3);
     auto& g = f.relations;
     g.ChangeGrievanceScore(0, 1, 11, 10);
-    Check(direct.Apply(1, 2) && direct.GetCurrentValue(1) == -2 &&
-          others.Apply(1, 3) && !others.GetCurrentValue(1), "direct truncation and pair exclusion");
+    Check(direct.Apply(f.other, 2) && direct.GetCurrentValue(other_player) == -2 &&
+          others.Apply(f.other, 3) && !others.GetCurrentValue(other_player), "direct truncation and pair exclusion");
     g.ChangeGrievanceScore(0, 1, 100, 10);
-    Check(direct.Apply(1, 2) && direct.GetCurrentValue(1) == -6, "direct lower cap");
+    Check(direct.Apply(f.other, 2) && direct.GetCurrentValue(other_player) == -6, "direct lower cap");
     g.ChangeGrievanceScore(0, 1, -120, 10);
-    Check(direct.Apply(1, 2) && !direct.GetCurrentValue(1), "negative direct ignored");
+    Check(direct.Apply(f.other, 2) && !direct.GetCurrentValue(other_player), "negative direct ignored");
     g.ChangeGrievanceScore(2, 0, 10, 10);
     g.ChangeGrievanceScore(3, 0, -15, 10);
     g.ChangeGrievanceScore(2, 1, 40, 10);
     g.ChangeGrievanceScore(3, 1, -27, 10);
     Check(others.GetTotalGrievancesAgainst(0, 1) == 0 && others.GetTotalGrievancesAgainst(1, 0) == 13 &&
-          others.Apply(1, 3) && others.GetCurrentValue(1) == -2, "signed totals floored after summing");
+          others.Apply(f.other, 3) && others.GetCurrentValue(other_player) == -2, "signed totals floored after summing");
     f.p[0].alive_majors = {0, 1, 2};
     g.ChangeGrievanceScore(2, 1, 7, 10);
-    Check(others.Apply(1, 3) && others.GetCurrentValue(1) == -6, "third party cap from living majors");
+    Check(others.Apply(f.other, 3) && others.GetCurrentValue(other_player) == -6, "third party cap from living majors");
     g.ChangeGrievanceScore(2, 0, 100, 10);
-    Check(others.Apply(1, 3) && !others.GetCurrentValue(1), "nonnegative delta ignored");
-    Check(direct.Remove(1, 2) && others.Remove(1, 3) && !f.board.trackers[1][2].IsActive() &&
+    Check(others.Apply(f.other, 3) && !others.GetCurrentValue(other_player), "nonnegative delta ignored");
+    Check(direct.Remove(f.other, 2) && others.Remove(f.other, 3) && !f.board.trackers[1][2].IsActive() &&
           !f.board.trackers[1][3].IsActive(), "direct and third party removal");
 }
 } // namespace
@@ -791,7 +902,9 @@ void Grievances() {
 int main() {
     try {
         Agendas();
+        Labels();
         Base();
+        FactoryLifetime();
         Metadata();
         Simple();
         WarningAndBinding();
@@ -811,55 +924,37 @@ int main() {
 }
 
 // XP2 test 0x2365e40 DiplomacyArchaeology::PushTextArguments
-// XP2 test 0x2434040 DiplomacyArchaeology::GetEffectNameTextKey
 
 // XP2 test 0x2366580 DiplomacyBaseEffect::PushTextArguments
 
 // XP2 test 0x23ac900 DiplomacyBrokenPledge::PushTextArguments
-// XP2 test 0x2436b10 DiplomacyBrokenPledge::GetEffectNameTextKey
 
 // XP2 test 0x2366990 DiplomacyBrokenPromise::PushTextArguments
-// XP2 test 0x2434090 DiplomacyBrokenPromise::GetEffectNameTextKey
 
 // XP2 test 0x2366e60 DiplomacyEspionage::PushTextArguments
-// XP2 test 0x24340f0 DiplomacyEspionage::GetEffectNameTextKey
 
 // XP2 test 0x2367050 DiplomacyForceIncursion::PushTextArguments
-// XP2 test 0x2434120 DiplomacyForceIncursion::GetEffectNameTextKey
 
 // XP2 test 0x2367300 DiplomacyGovernments::PushTextArguments
 
 // XP2 test 0x23acae0 DiplomacyKeptPledge::PushTextArguments
-// XP2 test 0x2436b40 DiplomacyKeptPledge::GetEffectNameTextKey
 
 // XP2 test 0x23674e0 DiplomacyKeptPromise::PushTextArguments
-// XP2 test 0x2434180 DiplomacyKeptPromise::GetEffectNameTextKey
 
 // XP2 test 0x23dc300 DiplomacyNewWarmonger::PushTextArguments
-// XP2 test 0x2438a70 DiplomacyNewWarmonger::GetEffectNameTextKey
 
 // XP2 test 0x23accc0 DiplomacyNoPledge::PushTextArguments
-// XP2 test 0x2436b70 DiplomacyNoPledge::GetEffectNameTextKey
 
 // XP2 test 0x23676c0 DiplomacyNoPromise::PushTextArguments
-// XP2 test 0x24341b0 DiplomacyNoPromise::GetEffectNameTextKey
 
 // XP2 test 0x23678d0 DiplomacyOneSidedTrades::PushTextArguments
-// XP2 test 0x24341e0 DiplomacyOneSidedTrades::GetEffectNameTextKey
 
 // XP2 test 0x23acf50 DiplomacyRandomEffect::PushTextArguments
-// XP2 test 0x2436ba0 DiplomacyRandomEffect::GetEffectNameTextKey
 
 // XP2 test 0x2367c20 DiplomacySettledCities::PushTextArguments
-// XP2 test 0x2434210 DiplomacySettledCities::GetEffectNameTextKey
 
 // XP2 test 0x235f870 DiplomacySimpleEffect::PushTextArguments
-// XP2 test 0x2434150 DiplomacySimpleEffect::GetEffectNameTextKey
 
-// XP2 test 0x2368240 DiplomacyThirdPartyEffects::GetEffectNameTextKey
 // XP2 test 0x2369410 DiplomacyThirdPartyEffects::PushTextArguments
 
 // XP2 test 0x23dc6c0 DiplomacyThirdPartyWarmonger::PushTextArguments
-// XP2 test 0x2438ad0 DiplomacyThirdPartyWarmonger::GetEffectNameTextKey
-
-// XP2 test 0x2436bd0 DiplomacyTradeRelations::GetEffectNameTextKey

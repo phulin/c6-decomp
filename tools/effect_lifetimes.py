@@ -271,8 +271,7 @@ def verify_host(records, cleanup, abstract):
         require(re.search(pattern, source[record["header"]]), f"{address}: misplaced lifetime tag")
     code = emitted(headers, cleanup)
     check_strings(code)
-    # Diplomacy still has a separate host interface with the destructor first.
-    # The native effect hierarchy places it after the eleven interface methods.
+    # The complete and deleting destructors follow the eleven interface methods.
     contexts = {code["end_" + name][0][4:] for name in
                 ("DoNothing", "GrantTourismPerExcessLuxuries", "AdjustPlayerUnitDistrictPercent")}
     require(len(contexts) == 3 and all("13EffectAdapter" in d for d in contexts), "effect adapters")
@@ -283,11 +282,10 @@ def verify_host(records, cleanup, abstract):
         end = code["end_" + name]
         release = code["release_" + name]
         drop = code["drop_" + name]
-        diplomacy = end in (code["end_" + DIPLO], code["end_" + SIMPLE])
-        virtual = ("mov rax,QWORD PTR [rdi]", "jmp QWORD PTR [rax]" if diplomacy else "jmp QWORD PTR [rax+0x58]")
+        virtual = ("mov rax,QWORD PTR [rdi]", "jmp QWORD PTR [rax+0x58]")
         if release == virtual:
             expected = ("test rdi,rdi", f"je b <drop_{name}+0xb>", "mov rax,QWORD PTR [rdi]",
-                        "jmp QWORD PTR [rax+0x8]" if diplomacy else "jmp QWORD PTR [rax+0x60]", "ret")
+                        "jmp QWORD PTR [rax+0x60]", "ret")
         elif end == ("ret",):
             expected = ("test rdi,rdi", "jne _ZdlPv", "ret")
         else:

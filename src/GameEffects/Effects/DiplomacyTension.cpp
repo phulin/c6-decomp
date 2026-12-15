@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/DiplomacyTension.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Game/DiplomaticRelations.hpp"
 
@@ -11,16 +13,17 @@ const char* DiplomacyTension::GetTypeName() { return "EFFECT_DIPLOMACY_TENSION";
 void DiplomacyTension::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23dc370
-bool DiplomacyTension::Apply(int other, int id) {
-    SetModifierValue(context->relations.GetTensionScore(GetOwner().player, other));
-    DiplomacySimpleEffect::Apply(other, id);
-    Remove(other, id);
+bool DiplomacyTension::Apply(const PlayerReference& object, int id) {
+    const int other = object->GetID();
+    SetModifierValue(Context().relations.GetTensionScore(GetOwner()->GetID(), other));
+    DiplomacySimpleEffect::Apply(object, id);
+    Remove(object, id);
     return true;
 }
 
 // Linux XP2 RVA 0x23dc3f0
-bool DiplomacyTension::Remove(int other, int id) {
-    DiplomacySimpleEffect::Remove(other, id);
+bool DiplomacyTension::Remove(const PlayerReference& object, int id) {
+    DiplomacySimpleEffect::Remove(object, id);
     return true;
 }
 
@@ -60,13 +63,9 @@ void DiplomacyTension::PushTextArguments(GameEffects::LocalizedString & str, int
 // Linux XP2 RVA 0x2438a80
 DiplomacyTension::~DiplomacyTension() = default;
 
-// XP2 pending 0x2438aa0
-const char * DiplomacyTension::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    /* XP2 assembly
-    0x2438aa0: lea    rax,[rip+0xa6d3d7]        # 2ea5e7e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x1074e>
-    0x2438aa7: ret
-    */
-    xp2::unimplemented(0x2438aa0);
+// Linux XP2 RVA 0x2438aa0
+const char* DiplomacyTension::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_TENSION";
 }
 
 // Linux XP2 RVA 0x261c9e0

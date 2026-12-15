@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/DiplomacyConvertCity.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Game/DiplomaticRelations.hpp"
 
@@ -11,25 +13,27 @@ const char* DiplomacyConvertCity::GetTypeName() { return "EFFECT_DIPLOMACY_CONVE
 void DiplomacyConvertCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2366a00
-bool DiplomacyConvertCity::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
-    m_ConversionPenalty = unsigned(args.conversion_penalty >> 8);
+bool DiplomacyConvertCity::DiplomacySimpleEffect_Initialize(const EffectParameters& parameters) {
+    const ArgumentProcessor args(parameters);
+    m_ConversionPenalty = unsigned(args.GetNumericValue("ConversionPenalty", 2 * 256) >> 8);
     return true;
 }
 
 // Linux XP2 RVA 0x2366a90
-bool DiplomacyConvertCity::Apply(int other, int id) {
-    const auto* trade = context->relations.trade;
+bool DiplomacyConvertCity::Apply(const PlayerReference& object, int id) {
+    const int other = object->GetID();
+    const auto* trade = Context().relations.trade;
     if (!trade) return false;
-    const int first = GetOwner().player;
+    const int first = GetOwner()->GetID();
     const bool connected = Simulation::Diplomacy::CountOutgoingRoutesTo(*trade, first, other) > 0 ||
                            Simulation::Diplomacy::CountOutgoingRoutesTo(*trade, other, first) > 0;
     SetModifierValue(connected ? int(m_ConversionPenalty) : 0);
-    GameEffects::Effects::DiplomacySimpleEffect::Apply(other, id);
+    GameEffects::Effects::DiplomacySimpleEffect::Apply(object, id);
     return true;
 }
 
 // Linux XP2 RVA 0x2366b40
-bool DiplomacyConvertCity::Remove(int, int) { return true; }
+bool DiplomacyConvertCity::Remove(const PlayerReference&, int) { return true; }
 
 // Linux XP2 RVA 0x2366b50
 bool DiplomacyConvertCity::SupportsRemove() const {
@@ -82,13 +86,9 @@ void DiplomacyConvertCity::PushTextArguments(GameEffects::LocalizedString & str,
 // Linux XP2 RVA 0x24340a0
 DiplomacyConvertCity::~DiplomacyConvertCity() = default;
 
-// XP2 pending 0x24340c0
-const char * DiplomacyConvertCity::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    /* XP2 assembly
-    0x24340c0: lea    rax,[rip+0xa7199f]        # 2ea5a66 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x10336>
-    0x24340c7: ret
-    */
-    xp2::unimplemented(0x24340c0);
+// Linux XP2 RVA 0x24340c0
+const char* DiplomacyConvertCity::GetEffectNameTextKey(GameCore::PlayerTypes) const {
+    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_CONVERT_CITY";
 }
 
 // Linux XP2 RVA 0x24dcb10

@@ -72,12 +72,13 @@ compatibility or live engine parity.
   0x235eb40 / 0x235eb80 and 0x2371be0 / 0x2371c20 respectively.
   Their direct DWARF subclass counts are 293, 189 and 140, including
   classes outside the pending destructor set.
-* The current simulator BaseEffect stores context and declares its
-  destructor first. Its factory passes a definition and drops the
-  modifier ID on dispatch. XP2 instead supplies an owner in EffectParameters
-  at offset 0x18 (constructor 0x241b760). PlayerEffect and UnitEffect
-  also carry simulator service references. Reconciling live initialization
-  and object dispatch remains separate from the lifetime checks.
+* XP2 supplies the owner in EffectParameters at offset 0x18 (constructor
+  0x241b760). The argument processor borrows the definition's list through
+  slot 0x50. The player query uses the interface GUID at slot 0x18 and
+  dispatches EditPlayer, GetPlayer and GetPlayerId at 0, 8 and 0x10.
+  The simulator continues to use its byte-array representation of GUIDs.
+  The reconstructed interface subsets cover these calls. Later modifier
+  object and definition methods remain outside this check.
 
 The [effect lifetime records](functions/effect_lifetimes.tsv) cover 792
 entries on 725 types. For an implicit destructor the RVA tag is immediately
@@ -101,8 +102,8 @@ The host check compiles qualified destructor, ordinary destructor and
 delete expressions for every type. It checks the emitted member calls with
 inlining disabled, including string, vector, shared owner and callback
 cleanup. Typed delete can reduce to a null check and unsized deallocation
-when destruction is trivial. The simulator's virtual dispatch uses offsets
-0 and 8. Compiling the adapter key functions also verifies eleven abstract
+when destruction is trivial. The complete and deleting slots for virtual dispatch are
+0x58 and 0x60. Compiling the adapter key functions also verifies eleven abstract
 deleting traps and DoNothing's base call before delete.
 
 The three combat proposal effects with an XP2 owner at 0x28 and modifier
@@ -111,8 +112,26 @@ context stays empty. The combat factory checks also track the reference
 count through the last binding's release. DiplomacySimpleEffect owns the
 description and both keys. The probe compares each string destructor's
 argument with the emitted address of the corresponding field, in DWARF
-destruction order. The abstract diplomacy base reads the diagnostic label
-through a simulator accessor. Native localization overrides remain pending.
+destruction order. The abstract diplomacy base retrieves the tracker
+label through GetEffectNameTextKey. PushTextArguments remains pending.
+
+## Diplomacy dispatch
+
+DiplomacyBaseEffect inherits IModifierEffect directly. At the simple effect
+address point 0x3a29ae0 the player overloads occupy 0x68 and 0x70.
+The initializer hook at 0x78 runs after base argument processing. The
+simple hook calls the nested initializer at 0x88 and discards its return
+value. The label and statement gates use 0x80 and 0x90.
+
+Run `python3 -B tools/diplomacy_dispatch.py` to compare the 57 primary
+vtables with XP2, including the typed overloads and pending agenda entries.
+The comparison normalizes standard library inline namespaces and leaves
+destructor aliases to the lifetime check. The gameplay tests in
+`tests/GameEffects/Effects/Diplomacy.cpp` use synthetic player objects and
+definition rows. The manager owns its effect through the bound callbacks.
+Only implemented gameplay products with matching rows and a bound
+diplomacy context participate in registry startup. The context supplies
+live global state. Agenda scoring and text formatting remain pending.
 
 These checks concern C++ lifetime behavior. They do not verify binary layout,
 allocator identity, gameplay dispatch or live engine parity.

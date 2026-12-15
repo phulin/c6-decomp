@@ -11,15 +11,14 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(int other, int id) override;
-    bool Remove(int other, int id) override;
+    bool Apply(const PlayerReference&, int id) override;
+    bool Remove(const PlayerReference&, int id) override;
     bool SupportsRemove() const override;
     // XP2 declaration 0x23dc410
-    virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
+    void PushTextArguments(LocalizedString&, int, ModifierObjectReference) const override;
     ~DiplomacyTension() override;
 protected:
-    // XP2 declaration 0x2438aa0
-    virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
+    const char* GetEffectNameTextKey(GameCore::PlayerTypes other) const override;
 public:
     DiplomacyTension();
 };

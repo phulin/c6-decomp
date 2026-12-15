@@ -11,6 +11,8 @@
 #include <string>
 #include <vector>
 
+namespace Simulation::Diplomacy { struct DiplomacyEffectContext; }
+
 namespace GameEffects {
 
 class Instance;
@@ -166,6 +168,7 @@ struct EffectBindings {
     std::function<void(GameEventHandler&)> bind_events;
     std::function<void()> initialize_logging;
     std::function<void(Validation&)> before_load, after_load;
+    Diplomacy::DiplomacyEffectContext* diplomacy = nullptr;
 };
 
 }
@@ -179,6 +182,7 @@ public:
     Instance& operator=(const Instance&) = delete;
     void Initialize();
     ObjectPool& pool() { return pool_; }
+    Simulation::Diplomacy::DiplomacyEffectContext* diplomacy() const { return bindings_.diplomacy; }
 
     // Linux XP2 RVA 0x23291c0
     ModifierSystem& GetModifierSystem() { return modifiers_; }

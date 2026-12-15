@@ -3,10 +3,10 @@
 The XP2 allocate_shared callers clear each complete product before C2. C2
 itself calls the simple base, installs the derived vptr and optionally
 constructs one Q8 field. Check both boundaries separately. The simulator
-base uses different string and context storage, so measure the size change
+base uses different string storage, so measure the size change
 when comparing the derived members. effect_lifetimes.py checks final release
-and the three string destructors. Native IModifierEffect dispatch and the
-pending agenda parameter and application methods are outside this check.
+and the three string destructors. The pending agenda parameter and
+application methods are outside this check.
 """
 import json
 from pathlib import Path
@@ -69,7 +69,7 @@ def check_caller(owner, caller, size, delta, sym, code, imports):
             code["_ZSt10_ConstructI" + typed + "JEEvPT_DpOT0_"] ==
             zeroes("rdi", 0, size + delta) + ("jmp " + sym,), name)
     require(code["_ZSt10destroy_atI" + typed + "EvPT_"] ==
-            ("mov rax,QWORD PTR [rdi]", "jmp QWORD PTR [rax]"), name)
+            ("mov rax,QWORD PTR [rdi]", "jmp QWORD PTR [rax+0x58]"), name)
 
 
 def check():

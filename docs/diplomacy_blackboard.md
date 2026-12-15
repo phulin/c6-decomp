@@ -50,17 +50,22 @@ still contributes to visible totals. Visibility -1 bypasses filtering.
 The sign checks use fixed-point products including the right shift, so
 small positive products can become zero.
 
-Supply a `DiplomacyEffectContext` with the live relations, a player object
-resolver, current turn and load and generation flags. Return a null player
-for an unsupported modifier object. Both participants need the same
-[session manager](diplomacy.md) with current control and alive state.
-Supply the definition id and resolved `DiplomacyArguments` to the effect's
-`Initialize`. Numeric arguments are raw Q8. Use one effect instance per
-dynamic modifier and keep it and its context alive while the callbacks from
-`Bind()` are registered. For direct calls, pass the modifier instance id to
-`BeforeUpdate` before applying to a subject. Reads use the captured id and
-writes use the id passed to Apply. The caller selects subjects and supplies
-effect scheduling and all decisions.
+Set `EffectBindings::diplomacy` to a live `DiplomacyEffectContext` with
+relations, current turn and load and generation flags. Instance startup
+registers the reconstructed diplomacy products for matching dynamic
+modifier rows. Explicit registry entries take precedence. The manager
+passes each definition and primary owner to the native effect factory.
+The product borrows the game effects instance and the owner's player.
+Keep these and the bound game state alive through the last dispatch.
+
+The owner and subjects expose `IPlayerInterface` through the modifier
+object's GUID query. Bind the players to the game roster, diplomacy
+components and [session manager](diplomacy.md). Supply definition argument
+strings to `EffectParameters`. The argument processor evaluates numeric
+values in signed Q8 before the effect converts them to whole points.
+For direct calls, pass the modifier instance id to `BeforeUpdate` before
+applying to a subject. Reads use the captured id and writes use the id
+passed to Apply. Pending agenda products remain outside startup.
 
 At `0x2366390` an accumulating effect with no explicit override adds the
 old whole-point value to its initial argument, then adds the old value

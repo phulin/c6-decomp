@@ -1,3 +1,5 @@
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/DiplomacyConvertCity.hpp"
 #include "GameEffects/Effects/DiplomacyCulturalId.hpp"
 #include "GameEffects/Effects/DiplomacyTension.hpp"
@@ -85,41 +87,45 @@ void city_scores() {
     f.sessions.players[0].ai = true;
     f.sessions.players[1].alive = true;
     f.relations.SetHasMet(0, 1, 1);
-    using Modifiers::Object;
-    Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(5);
-    Object subject = std::make_shared<GameEffects::Objects::ModifierObject>(8);
-    DiplomacyEffectContext context{f.relations, [&](const Object& object) {
-        return object == owner ? &f.owner : object == subject ? &f.players[1] : nullptr;
-    }};
-    GameEffects::SimpleModifierDefinition definition;
-    definition.id = "AGENDA_SPIRIT_OF_TUCAPEL";
+    for (int i : {0, 1}) f.game.player_to_id[i] = f.game.player_to_index[i] = i;
+    Modifiers::Events::Objects objects{f.cities, f.yields, {}};
+    DiplomacyEffectContext context{f.relations};
+    Modifiers::EffectBindings bindings;
+    bindings.diplomacy = &context;
+    GameEffects::Instance effects(objects.pool, std::move(bindings));
+    auto owner = objects.MakeObject(&f.game.players[0]);
+    auto subject = objects.MakeObject(&f.game.players[1]);
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    definition->id = "AGENDA_SPIRIT_OF_TUCAPEL";
+    GameEffects::EffectParameters parameters{effects, std::make_shared<Modifiers::DefinitionRef>(definition), owner};
+    const auto other = GameCore::PlayerTypes(1);
     GameEffects::Effects::DiplomacyCulturalId culture;
-    check(culture.Initialize(context, owner, definition, {}) && !culture.SupportsRemove(), "city defaults");
-    auto score = culture.Bind();
-    score.before_update(10);
+    check(culture.Initialize(parameters) && !culture.SupportsRemove(), "city defaults");
+    GameEffects::IModifierEffect& score = culture;
+    score.BeforeUpdate(10);
     auto& board = f.owner.EditBlackboard();
     f.state.stats[0] = nullptr;
     f.observations.history.annexed = 6;
     f.observations.history.revolted = 2;
-    check(!score.apply({}, 10) && score.apply(subject, 10) && culture.GetCurrentValue(1) == 9,
+    check(!score.Apply({}, 10) && score.Apply(subject, 10) && culture.GetCurrentValue(other) == 9,
           "subject annexations less revolts capped at three");
     f.observations.history.revolted = 7;
-    check(score.apply(subject, 10) && !board.trackers[1][10].IsActive(), "zero net gain deactivates");
-    DiplomacyArguments args;
-    args.city_gain_lower_bound = -2 * 256;
-    args.score_per_city = 2 * 256 + 99;
-    check(culture.Initialize(context, owner, definition, args) && score.apply(subject, 10) &&
-          culture.GetCurrentValue(1) == -2 && score.remove(subject, 10) && !board.trackers[1][10].IsActive(),
+    check(score.Apply(subject, 10) && !board.trackers[1][10].IsActive(), "zero net gain deactivates");
+    auto& args = definition->arguments;
+    args.emplace_back("CityGainLowerBound", "-2");
+    args.emplace_back("ScorePerCity", "2.38671875");
+    check(culture.Initialize(parameters) && score.Apply(subject, 10) &&
+          culture.GetCurrentValue(other) == -2 && score.Remove(subject, 10) && !board.trackers[1][10].IsActive(),
           "signed net loss and explicit removal");
 
     GameEffects::Effects::DiplomacyTension tension;
     f.relations.ChangeTensionScore(1, 0, 4, 15);
-    args.reduction_turns = 2 * 256;
-    check(tension.Initialize(context, owner, definition, args) && !tension.SupportsRemove(), "tension");
-    auto pulse = tension.Bind();
-    pulse.before_update(11);
-    check(pulse.apply(subject, 11) && tension.GetCurrentValue(1) == 4 && !board.trackers[1][11].IsActive() &&
-          pulse.remove(subject, 11), "tension applies symmetric score then immediately deactivates");
+    args.emplace_back("ReductionTurns", "2");
+    check(tension.Initialize(parameters) && !tension.SupportsRemove(), "tension");
+    GameEffects::IModifierEffect& pulse = tension;
+    pulse.BeforeUpdate(11);
+    check(pulse.Apply(subject, 11) && tension.GetCurrentValue(other) == 4 && !board.trackers[1][11].IsActive() &&
+          pulse.Remove(subject, 11), "tension applies symmetric score then immediately deactivates");
 
     GameEffects::Effects::DiplomacyConvertCity conversion;
     GameCore::Trade::Manager trade(f.map);
@@ -127,22 +133,23 @@ void city_scores() {
     const Trade::CityID a{0, 1}, b{1, 2};
     trade.cities.push_back({a});
     trade.cities.push_back({b});
-    check(conversion.Initialize(context, owner, definition, {}) && !conversion.SupportsRemove(), "conversion");
-    auto penalty = conversion.Bind();
-    penalty.before_update(12);
-    check(penalty.apply(subject, 12) && !conversion.GetCurrentValue(1), "no route has zero penalty");
+    args.clear();
+    check(conversion.Initialize(parameters) && !conversion.SupportsRemove(), "conversion");
+    GameEffects::IModifierEffect& penalty = conversion;
+    penalty.BeforeUpdate(12);
+    check(penalty.Apply(subject, 12) && !conversion.GetCurrentValue(other), "no route has zero penalty");
     GameCore::Trade::Route route;
     route.Initialize(1, 1, {1, 1}, b, a, 1);
     trade.graph.AddPath(b, a, {0, 1});
     trade.graph.AddRoute(b, a, route);
-    check(penalty.apply(subject, 12) && conversion.GetCurrentValue(1) == 2 &&
-          penalty.remove(subject, 12) && board.trackers[1][12].IsActive(), "inbound route and inert removal");
-    args.conversion_penalty = -257;
+    check(penalty.Apply(subject, 12) && conversion.GetCurrentValue(other) == 2 &&
+          penalty.Remove(subject, 12) && board.trackers[1][12].IsActive(), "inbound route and inert removal");
+    args.emplace_back("ConversionPenalty", "-1.00390625");
     route.Initialize(2, 1, {0, 2}, a, b, 1);
     trade.graph.AddPath(a, b, {1, 0});
     trade.graph.AddRoute(a, b, route);
-    check(conversion.Initialize(context, owner, definition, args) && penalty.apply(subject, 12) &&
-          conversion.GetCurrentValue(1) == -2 && !f.gameplay.calls, "signed penalty once across both directions");
+    check(conversion.Initialize(parameters) && penalty.Apply(subject, 12) &&
+          conversion.GetCurrentValue(other) == -2 && !f.gameplay.calls, "signed penalty once across both directions");
 }
 
 void lifecycle() {
