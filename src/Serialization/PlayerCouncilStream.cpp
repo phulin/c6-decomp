@@ -4,7 +4,6 @@
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Player/Bonuses.hpp"
-#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "Serialization/VersionedYieldStream.hpp"
 
 #include <algorithm>
@@ -35,20 +34,6 @@ Id index_of(PlayerStream::Definitions rows, Hash key) {
     if (key < rows.size()) return Id(key);
     const auto it = std::ranges::find(rows, key);
     return it == rows.end() ? -1 : Id(it - rows.begin());
-}
-
-std::vector<Id> dense(const std::map<Id, Id>& table) {
-    std::vector<Id> values;
-    for (auto [key, value] : table) {
-        if (Hash(key) != values.size()) throw std::invalid_argument("noncontiguous Congress table");
-        values.push_back(value);
-    }
-    return values;
-}
-
-void assign(std::map<Id, Id>& table, const std::vector<Id>& values) {
-    table.clear();
-    for (Id value : values) table.emplace(Id(table.size()), value);
 }
 
 void write_values(std::ostream& out, std::span<const Id> values) {
@@ -179,8 +164,8 @@ std::ostream& CongressStream::WriteCongress(std::ostream& out) const {
     Write(out, council.suzerain_multiplier);
     Write(out, council.alliance_multiplier);
     WriteMinorBonuses(out, council.bonus_percent);
-    WriteMinorBonuses(out, envoys.favor_by_bonus);
-    WriteMinorBonuses(out, dense(routes.by_bonus));
+    WriteMinorBonuses(out, council.influence_favor);
+    WriteMinorBonuses(out, council.route_favor);
     write_values(out, council.slot_favor);
     WriteMinorBonuses(out, council.trade_route_modifier);
     Write(out, council.emergency_target);
@@ -208,14 +193,8 @@ std::istream& CongressStream::ReadCongress(std::istream& in) const {
         table.push_back(values.data(), values.size());
     };
     overlay(council.bonus_percent, 4);
-    ReadVersionedBonuses(in, envoys.favor_by_bonus, version, 5, 0);
-    council.influence_favor.clear();
-    council.influence_favor.push_back(envoys.favor_by_bonus.data(), envoys.favor_by_bonus.size());
-    auto route_values = dense(routes.by_bonus);
-    ReadVersionedBonuses(in, route_values, version, 5, 0);
-    assign(routes.by_bonus, route_values);
-    council.route_favor.clear();
-    council.route_favor.push_back(route_values.data(), route_values.size());
+    overlay(council.influence_favor, 5);
+    overlay(council.route_favor, 5);
     if (version >= 9) {
         const auto count = read<Hash>(in);
         council.slot_favor.clear();

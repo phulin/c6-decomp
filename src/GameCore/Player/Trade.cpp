@@ -3,6 +3,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/Congress/Manager.hpp"
 #include "../Trade/PlayerState.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
@@ -2635,10 +2636,19 @@ Simulation::Trade::Amounts Manager::CalculateOriginYieldsFromModifiers(Simulatio
             Simulation::Trade::accumulate(total, GetYieldBonusForProgressDifference(from.owner, i, to.owner));
             Simulation::Trade::accumulate(total, target.GetFlatYieldBonusToOthers(i));
             const Simulation::Trade::Int city_bonus = b->GetFlatYieldBonusToOthers(GameCore::YieldTypes{i}).raw;
-            if (target.city_state && target.minor_bonus) {
-                const auto pct = Simulation::Trade::lookup(source.congress_percent, *target.minor_bonus);
-                if (pct > 0 && city_bonus > 0)
-                    Simulation::Trade::accumulate(total, Simulation::Trade::multiply(city_bonus, Simulation::Trade::whole(Simulation::Trade::add(100, pct))) / 100);
+            if (target.city_state && target.minor_bonus && *target.minor_bonus != -1) {
+                // A live game reads the sender's Congress component for every yield.
+                // Detached route previews can supply a resolved rate.
+                const auto* components = city_roster ? city_roster->grants.game.components : nullptr;
+                const auto* manager = components ? components->ActiveManager() : nullptr;
+                const auto* congress = manager ? GameCore::Player::Congress::Get(*manager, from.owner) : nullptr;
+                const auto percent = Simulation::Trade::whole(congress
+                    ? congress->GetSendTradeRouteByBonusTypeModifier(*target.minor_bonus)
+                    : Simulation::Trade::lookup(source.congress_percent, *target.minor_bonus));
+                if (percent > 0 && city_bonus > 0) {
+                    const auto factor = Simulation::Trade::add(Simulation::Trade::whole(100), percent);
+                    Simulation::Trade::accumulate(total, Simulation::Trade::multiply(city_bonus, factor) / 100);
+                }
             } else {
                 Simulation::Trade::accumulate(total, city_bonus);
             }

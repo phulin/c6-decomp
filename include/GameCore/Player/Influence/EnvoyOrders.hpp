@@ -49,7 +49,6 @@ struct EnvoyPlayer {
     const Policies::PlayerPolicies* policies = nullptr;
     GameCore::Player::Congress* congress = nullptr;
     Congress::Minor* congress_minor = nullptr;
-    std::vector<Id> favor_by_bonus{};
     GameCore::Player::Religion* faith = nullptr;
     GameCore::City::Religion* capital = nullptr;
     Observer observe{};
@@ -64,8 +63,6 @@ struct EnvoyPlayer {
     [[nodiscard]] Id GetYieldModifierPerTributary(Id yield) const;
     void SetYieldModifierPerTributary(Id yield, Id value_q8);
     [[nodiscard]] Id GetSuzerainChangedCount() const;
-    void ChangeSendInfluenceTokenFavorByBonusType(Id bonus, Id amount);
-    [[nodiscard]] Id GetSendInfluenceTokenFavorByBonusType(Id bonus) const;
 };
 
 struct EnvoyMoment {

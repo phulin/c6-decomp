@@ -14,6 +14,8 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "ConstructionFixture.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include <iostream>
 #include <limits>
@@ -698,6 +700,24 @@ struct FaithEffects final : Simulation::Religion::Effects {
     }
 };
 
+void registered_favor() {
+    Simulation::Components::Context context;
+    Simulation::Components::Game components{context, {}};
+    Simulation::Test::ConstructionFixture f;
+    f.game.components = &components;
+    auto& manager = components.CreatePlayerManager();
+    manager.congress_index = 0;
+    manager.roster[sender].AddComponent(GameCore::Player::Congress::Create());
+    auto* congress = GameCore::Player::Congress::Edit(manager, sender);
+    congress->ResetTables(2, 0);
+    congress->ChangeSendInfluenceTokenFavorByBonusType(GameCore::MinorCivBonusTypes(1), 3);
+    Game g;
+    g.orders.BindGame(f.game);
+    g.orders.players.at(city).minor_bonus = 1;
+    g.orders.SetTokensReceived(city, sender, 1);
+    check(congress->favor == 3, "envoy award resolves sender's registered Congress component");
+}
+
 void real_changes() {
     Game g;
     auto& o = g.orders;
@@ -706,7 +726,8 @@ void real_changes() {
     GameCore::Player::Congress congress{};
     congress.id = sender;
     from.congress = &congress;
-    from.favor_by_bonus = {0, 3};
+    congress.ResetTables(2, 0);
+    congress.ChangeSendInfluenceTokenFavorByBonusType(GameCore::MinorCivBonusTypes(1), 3);
     p.minor_bonus = 1;
     p.modifier[sender] = 150;
     p.levy.counter = 1;
@@ -729,7 +750,7 @@ void real_changes() {
           !award.Apply(religions, 3) && award.Apply(religions, 1) && award.Apply(religions, 1) &&
           !award.Remove(religions, 1), "envoy pressure accumulates on a valid religion and persists");
     check(religions.GetReligion(1)->GetAwardsEnvoyReligiousPressure() == 30 &&
-          from.GetSendInfluenceTokenFavorByBonusType(1) == 3, "rule fields");
+          congress.GetSendInfluenceTokenFavorByBonusType(GameCore::MinorCivBonusTypes(1)) == 3, "rule fields");
     std::string events;
     o.return_levied = [&](Id, Id) {
         p.levy.counter = none;
@@ -963,6 +984,7 @@ int main() {
     takeover();
     virtual_changes();
     blocking();
+    registered_favor();
     real_changes();
     operation();
     history();

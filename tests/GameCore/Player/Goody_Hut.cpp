@@ -7,7 +7,9 @@
 #include "GameEffects/ExternalTypes.hpp"
 #include "GameEffects/Effects/GoodyHut.hpp"
 
-#include "GameCore/Congress/Manager.hpp"
+#include "GameEffects/Effects/Congress.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
@@ -651,14 +653,21 @@ void envoy() {
 }
 
 void favor() {
+    Components::Context context;
+    Components::Game components{context, {}};
     Fixture f;
-    GameCore::Player::Congress player;
-    player.id = 0;
-    AddFavor grant{player, 20};
-    expect(grant(f.hut, {0}) && player.favor == 20, "ordinary favor");
-    grant.emergency = true;
-    player.ChangeEmergencyMemberFavorModifier(13);
-    expect(grant(f.hut, {0}) && player.favor == 42, "emergency favor truncates");
+    auto& manager = components.CreatePlayerManager();
+    f.game.components = &components;
+    auto& subject = f.game.players[0];
+    subject.game = &f.game;
+    subject.id = 0;
+    manager.congress_index = 0;
+    manager.roster[0].AddComponent(GameCore::Player::Congress::Create());
+    auto* player = GameCore::Player::Congress::Edit(manager, 0);
+    player->ChangeEmergencyMemberFavorModifier(13);
+    auto grant = f.create<GameEffects::Effects::AddFavor>({{"Amount", "20"}});
+    expect(grant->Apply(&subject) && player->favor == 20 && !grant->Remove(&subject),
+           "village favor is a one-shot grant without an emergency owner");
 }
 
 void technology() {

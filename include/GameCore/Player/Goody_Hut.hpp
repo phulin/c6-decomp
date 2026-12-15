@@ -19,7 +19,6 @@ namespace Simulation::Combat { class HealthEffects; }
 namespace Simulation::SkipTurn { struct Effects; }
 namespace Simulation::Initialization { struct StartingGrants; }
 namespace GameCore::Map::Improvement { struct Builder; }
-namespace GameCore::Player { struct Congress; }
 namespace GameCore::City { struct Instance; }
 namespace Simulation::Harvest { struct World; }
 namespace GameCore::Map::Improvement { struct Yields; }
@@ -66,19 +65,6 @@ struct Subject {
 
 struct AdjustUnitHeal {
     Int amount;
-    bool operator()(GameCore::Player::Goody_Hut&, const Subject&) const;
-};
-
-}
-
-
-
-namespace Simulation::Village {
-
-struct AddFavor {
-    GameCore::Player::Congress& player;
-    Int amount;
-    bool emergency = false;
     bool operator()(GameCore::Player::Goody_Hut&, const Subject&) const;
 };
 

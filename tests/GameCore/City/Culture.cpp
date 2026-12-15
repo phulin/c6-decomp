@@ -5,7 +5,7 @@
 
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
-#include "GameEffects/Effects/Congress.hpp"
+#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "ConstructionFixture.hpp"
 #include "DefinitionContext.hpp"
@@ -847,14 +847,13 @@ void favor() {
           favor.steps_q8.at(3) == std::pair{Congress::Source::tourism, 5 * 256} &&
           favor.steps_q8.at(5) == std::pair{Congress::Source::buildings, 5 * 256},
           "current building and tourism values read in source order");
-    GameEffects::Effects::AdjustPlayerBuildingFavor building;
-    GameEffects::Effects::AdjustPlayerTourismFavor conversion;
-    check(building.Initialize(0, 2 * 256) && building.Apply(culture) &&
-          conversion.Initialize(256, 3 * 256) && conversion.Apply(culture) &&
-          delegate.GetDiplomaticFavorPerTurn(manager, false).value_q8 == 22 * 256,
+    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(0), 5);
+    culture.AddTourismIntoFavor(1, 3);
+    check(delegate.GetDiplomaticFavorPerTurn(manager, false).value_q8 == 22 * 256,
           "extra building favor skips pillage and tourism conversion follows the existing pair");
-    check(building.Remove(culture) && conversion.Remove(culture) &&
-          delegate.GetDiplomaticFavorPerTurn(manager, false).value_q8 == favor.value_q8 &&
+    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(0), 3);
+    culture.RemoveTourismIntoFavor(1, 3);
+    check(delegate.GetDiplomaticFavorPerTurn(manager, false).value_q8 == favor.value_q8 &&
           !f.gameplay.GetCallCount(), "removing effects restores the live total without draws");
 }
 

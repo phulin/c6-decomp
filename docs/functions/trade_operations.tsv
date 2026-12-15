@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x242aff0	GameCore::Player::Trade::ChangeAnyonePlunderFavor	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_execution	implemented	-
 0x242b020	GameCore::Player::Trade::ChangeAnyoneTradeToFavor	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	-
-0x242c870	Simulation::TradeOperations::BonusFavor::ChangeSendTradeRouteFavorByBonusType	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	-
+0x242c870	GameCore::Player::Congress::ChangeSendTradeRouteFavorByBonusType	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	Valid minor bonus index in the initialized Congress archive.
 0x281fc00	GameCore::Unit::Operations::MakeTradeRoute::ClassParameters::AsLocation0	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
 0x281fc10	GameCore::Unit::Operations::MakeTradeRoute::ClassParameters::AsLocation1	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
 0x29548f0	Simulation::TradeOperations::Resources::GetTypeIndex	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	Loaded resource definitions in collection order.
@@ -46,7 +46,7 @@ rva	implementation	test	status	limits
 0x2dc6930	GameCore::Unit::Operations::XP2::MakeTradeRoute::Create	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
 0x2dc69a0	GameCore::Unit::Operations::XP2::MakeTradeRoute::GetOperationType	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
 0x2dc69d0	GameCore::Unit::Operations::XP2::MakeTradeRoute::MakeTradeRoute	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2dc6a00	GameCore::Unit::Operations::XP2::MakeTradeRoute::Start	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	Live city and trade components. Camera and visibility-only reports omitted.
+0x2dc6a00	GameCore::Unit::Operations::XP2::MakeTradeRoute::Start	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	Live city, trade and Congress components, or supplied Congress session for detached orders. Camera and visibility-only reports omitted.
 0x2dc6c70	GameCore::Unit::Operations::XP2::MakeTradeRoute::GetOperationHash	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
 0x2dc6c80	GameCore::Player::Trade::GetAnyoneTradeToFavor	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	-
-0x2dc6c90	Simulation::TradeOperations::BonusFavor::GetSendTradeRouteFavorByBonusType	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	-
+0x2dc6c90	GameCore::Player::Congress::GetSendTradeRouteFavorByBonusType	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	Valid minor bonus index in the initialized Congress archive.

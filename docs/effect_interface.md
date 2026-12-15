@@ -144,6 +144,26 @@ the live player event handlers and exercise owner release, including the
 district pillage amount boundary. These are computed checks without a live
 XP2 comparison.
 
+## Congress dispatch
+
+The [Congress records](functions/congress.tsv) cover 16 PlayerEffect products.
+Each XP2 factory zeroes the product at control block offset 0x18. Fourteen
+products occupy 16 bytes. The successful resolution refund occupies 24
+bytes and AddFavor occupies 32. DWARF and the constructor bodies show
+a shared owner at offset 0x10 in AddFavor and a FixedPoint at offset eight
+in PlayerSendOutGoldToEmergenciesOfType. The other constructors install
+the derived vptr after PlayerEffect construction. All 16 tables dispatch
+through PlayerEffect at 0x28 and 0x30 and the typed overloads at 0x68
+and 0x70.
+
+[Computed checks](../tests/GameEffects/Effects/Congress.cpp) exercise
+factory creation, invalid subject rejection, cached arguments, emergency
+owner lifetime, payments and removal. Congress owns the influence-token
+and trade-route favor tables used by orders and serialization. The tests
+use a registered player binding, synthetic definitions and four stock rows
+including CIVIC_GRANT_FAVOR and ORSZAGHAZ_DOUBLE_FAVOR_SUZERAIN. They do not
+include a live XP2 comparison.
+
 ## Diplomacy dispatch
 
 DiplomacyBaseEffect inherits IModifierEffect directly. At the simple effect

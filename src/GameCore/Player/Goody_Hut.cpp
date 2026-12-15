@@ -7,7 +7,6 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 
-#include "GameEffects/Effects/Congress.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
@@ -249,20 +248,6 @@ void Goody_Hut::ApplyGoodyHut(Simulation::Village::Unit* unit, const Simulation:
     }
     applying = false;
 }
-
-} // namespace GameCore::Player
-
-
-
-namespace Simulation::Village {
-
-bool AddFavor::operator()(GameCore::Player::Goody_Hut&, const Subject&) const {
-    return GameEffects::Effects::AddFavor{amount, [this] { return emergency; }}.Apply(player);
-}
-
-}
-
-namespace GameCore::Player {
 
 void Goody_Hut::GrantRandomTechs(Simulation::Village::Int player, Simulation::Village::Int count) {
     auto& state = grants.State(player);

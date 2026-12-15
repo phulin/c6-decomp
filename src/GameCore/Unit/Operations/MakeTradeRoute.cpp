@@ -1,6 +1,7 @@
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"
@@ -70,12 +71,18 @@ void start_route(World& world, const GameCore::Unit::Operations::MakeTradeRoute&
     if (xp2) {
         const auto& target = game.players.at(to.owner);
         Int favor = target.GetAnyoneTradeToFavor();
+        auto* components = world.units.grants.game.components;
+        auto* manager = components ? components->ActiveManager() : nullptr;
         if (target.city_state && target.minor_bonus && *target.minor_bonus != -1) {
-            const auto it = world.bonuses.find(from.owner);
-            if (it != world.bonuses.end())
-                favor = add(favor, it->second.GetSendTradeRouteFavorByBonusType(*target.minor_bonus));
+            const auto* sender = manager ? GameCore::Player::Congress::Get(*manager, from.owner) : nullptr;
+            if (!sender) sender = &world.congress.players.at(from.owner);
+            favor = add(favor, sender->GetSendTradeRouteFavorByBonusType(GameCore::MinorCivBonusTypes(*target.minor_bonus)));
         }
-        if (favor > 0) world.congress.players.at(actor.context.owner).ChangeDiplomaticFavor(favor, -1);
+        if (favor > 0) {
+            auto* owner = manager ? GameCore::Player::Congress::Edit(*manager, actor.context.owner) : nullptr;
+            if (!owner) owner = &world.congress.players.at(actor.context.owner);
+            owner->ChangeDiplomaticFavor(favor, -1);
+        }
     }
     actor.Send({ops::EventType::started, handler.GetHash(), 0});
     data.action = true;
@@ -174,17 +181,6 @@ bool World::Register(Registry& registry, GameCore::XP2::Unit::Commands::Manager&
     }
     GameCore::Unit::Commands::XP2::PlunderTradeRoute::Register(commands, *this);
     return GameCore::Unit::Operations::XP2::MakeTradeRoute::Register(registry, *this);
-}
-
-// Linux XP2 RVA 0x2dc6c90
-Int BonusFavor::GetSendTradeRouteFavorByBonusType(Int bonus) const {
-    const auto it = by_bonus.find(bonus);
-    return it == by_bonus.end() ? 0 : it->second;
-}
-
-// Linux XP2 RVA 0x242c870
-void BonusFavor::ChangeSendTradeRouteFavorByBonusType(Int bonus, Int delta) {
-    by_bonus[bonus] = add(by_bonus[bonus], delta);
 }
 
 // Linux XP2 RVA 0x29548f0

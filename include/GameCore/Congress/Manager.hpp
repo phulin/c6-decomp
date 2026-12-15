@@ -38,8 +38,6 @@ namespace Simulation::Tourism { struct Player; }
 namespace GameCore::Trade { struct Manager; }
 namespace GameCore::Emergency { struct Manager; }
 namespace GameCore::Game { struct DiplomaticRelations; }
-namespace Simulation::Influence { struct EnvoyPlayer; }
-namespace Simulation::TradeOperations { struct BonusFavor; }
 
 namespace Simulation::Congress {
 
@@ -79,13 +77,6 @@ struct Favor {
 using Refund = GameCore::Player::ResolutionEffectRefund;
 struct City { bool original_capital; Int original_owner; bool original_major; };
 struct Minor { Int suzerain, bonus; };
-
-// Envoy and route orders own two of the per-bonus tables in this model.
-struct BonusTables {
-    Influence::EnvoyPlayer& envoys;
-    TradeOperations::BonusFavor& routes;
-    Hash minor_bonus_count, government_slot_count;
-};
 
 }
 
@@ -180,12 +171,11 @@ struct Congress : Component::IInstance {
     static const Congress* Get(const Simulation::Components::PlayerManager&, const Player::IInstance*);
     static Congress* Edit(Simulation::Components::PlayerManager&, Simulation::Congress::Int);
     static Congress* Edit(Simulation::Components::PlayerManager&, Player::IInstance*);
-    void Initialize(Simulation::Congress::Int owner, bool participant, Simulation::Congress::BonusTables);
+    void Initialize(Simulation::Congress::Int owner, bool participant, unsigned bonuses, unsigned slots);
     void Initialize(Instance&);
     void Uninitialize() override;
     void Reset();
     void ResetPlayer() override;
-    void Reset(Simulation::Congress::BonusTables);
     void ResetTables(unsigned bonuses, unsigned slots);
     void ChangeWantsCongressToMeet(bool value);
     void SetLastTurnConsideredCongress(Simulation::Congress::Int turn);
@@ -200,6 +190,10 @@ struct Congress : Component::IInstance {
     [[nodiscard]] Simulation::Congress::Int GetAllianceFavorMultiplier() const;
     void ChangeSuzerainFavorMultiplier(Simulation::Congress::Int amount);
     [[nodiscard]] Simulation::Congress::Int GetSuzerainFavorMultiplier() const;
+    void ChangeSendInfluenceTokenFavorByBonusType(MinorCivBonusTypes bonus, int amount);
+    [[nodiscard]] int GetSendInfluenceTokenFavorByBonusType(MinorCivBonusTypes bonus) const;
+    void ChangeSendTradeRouteFavorByBonusType(MinorCivBonusTypes bonus, int amount);
+    [[nodiscard]] int GetSendTradeRouteFavorByBonusType(MinorCivBonusTypes bonus) const;
     void ChangeSuzerainFavorByBonusType(Simulation::Congress::Int bonus, Simulation::Congress::Int amount);
     [[nodiscard]] Simulation::Congress::Int GetSuzerainFavorByBonusType(Simulation::Congress::Int bonus) const;
     void ChangeSendTradeRouteByBonusTypeModifier(Simulation::Congress::Int bonus, Simulation::Congress::Int amount);

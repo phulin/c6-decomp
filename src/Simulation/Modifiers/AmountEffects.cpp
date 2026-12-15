@@ -1,6 +1,7 @@
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameEffects/Effects/Bonuses.hpp"
 #include "GameEffects/Effects/Combat.hpp"
+#include "GameEffects/Effects/Congress.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"
 #include "GameEffects/Effects/Plot.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
@@ -362,6 +363,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::GovernorAdjustIdentityPerTitle>(registry, game);
     RegisterEffect<GameEffects::Effects::TerrainAdjacency>(registry, game);
     RegisterEffect<GameEffects::Effects::TreatHolySiteAsHolyCity>(registry, game);
+    RegisterEffect<GameEffects::Effects::AddFavor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentLevyCombatBonus>(registry, game);
@@ -393,6 +395,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustDistrictBuildingProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustExtraHealGovernor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGovernmentSlots>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGovernorAlliancePoints>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGrievanceDecay>(registry, game);
@@ -403,20 +406,33 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustNaturalWonderAmenity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustNoGreatPersonPoints>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustNumberAlliesCombatBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerBidCostModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerBuildingFavor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerCapital>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerEmergencyFavorModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerExtraFavorPerTurn>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerFreeResourceImportExtraction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerGreatPersonFavorModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerHealingFromDispersal>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerOverallTourismReduction>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerPolicyFavor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerPreventHarvestResource>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerRandomEventsAvoided>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerResourceAccumulationModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerResourceStockpileCap>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerTourismFavor>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlotPurchaseCostTerrain>(registry, game);
@@ -452,6 +468,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::GrantPlayerFreeResourceExtracted>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerAdjustFavorFromDelegations>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerAdjustFavorFromEmbassies>(registry, game);
+    RegisterEffect<GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType>(registry, game);
 }
 
 } // namespace Simulation::Modifiers

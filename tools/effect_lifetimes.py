@@ -365,7 +365,7 @@ def verify_host(records, cleanup, abstract):
                     f"{name}: expected inherited BaseEffect cleanup")
         calls = host_cleanup(code, end)
         kinds = [library[k] for k in members]
-        if name in ("AddFavor", "AdjustUnitBuildCharges"):
+        if name == "AdjustUnitBuildCharges":
             kinds = ["_Function_base"]
         if name == "AdjustPlayerValidBuilding":
             kinds.append("_Function_base")
@@ -399,7 +399,7 @@ def verify_host(records, cleanup, abstract):
                       "AdjustUnitDomainProduction", "AdjustUnitTagEraProduction"):
             require(release == virtual and members == ["basic_string"], name)
             kinds.append(BASE)
-        elif name == "AdjustUnitPillageDistrictModifier":
+        elif name in ("AdjustUnitPillageDistrictModifier", "AddFavor"):
             require(release == virtual and members == ["shared_ptr"], name)
             kinds.append(BASE)
         elif name in ("AdjustDiplomaticActionPreference", "AdjustPlotYield", "AttachModifierIfPromotionClassMatches",

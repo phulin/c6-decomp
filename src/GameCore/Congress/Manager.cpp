@@ -32,14 +32,12 @@
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "Simulation/Congress/Utilities.hpp"
 #include "GameCore/Emergency/Manager.hpp"
-#include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/District/Pillage.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Trade.hpp"
-#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
 
 #include <algorithm>
@@ -143,10 +141,10 @@ void Congress::Initialize(Instance& owner) {
     Reset();
 }
 
-void Congress::Initialize(int owner, bool participant, Simulation::Congress::BonusTables tables) {
+void Congress::Initialize(int owner, bool participant, unsigned bonuses, unsigned slots) {
     id = owner;
     m_syncArchive.SetID(participant ? ComponentID{static_cast<std::int16_t>(id), 0x54, 0}.GetBits() : UINT32_MAX);
-    Reset(tables);
+    ResetTables(bonuses, slots);
 }
 
 // Linux XP2 RVA 0x2a664f0
@@ -168,13 +166,6 @@ void Congress::ResetTables(unsigned bonuses, unsigned slots) {
     m_aiTradeRouteFavorByType.edit().assign(bonuses, 0);
     m_iFavorFromGovernmentSlots.edit().assign(slots, 0);
     m_aiTradeRouteByTypeModifier.edit().assign(bonuses, 0);
-}
-
-void Congress::Reset(Simulation::Congress::BonusTables tables) {
-    ResetTables(tables.minor_bonus_count, tables.government_slot_count);
-    tables.envoys.favor_by_bonus.assign(tables.minor_bonus_count, 0);
-    tables.routes.by_bonus.clear();
-    for (unsigned i = 0; i < tables.minor_bonus_count; ++i) tables.routes.by_bonus.emplace(i, 0);
 }
 
 // Linux XP2 RVA 0x2a67120
@@ -218,6 +209,28 @@ void Congress::ChangeSuzerainFavorMultiplier(Simulation::Congress::Int amount) {
 
 // Linux XP2 RVA 0x2c4f010
 Simulation::Congress::Int Congress::GetSuzerainFavorMultiplier() const { return suzerain_multiplier; }
+
+// Linux XP2 RVA 0x242c830
+void Congress::ChangeSendInfluenceTokenFavorByBonusType(MinorCivBonusTypes bonus, int amount) {
+    auto& value = m_aiInfluenceTokenFavorByType.edit().at(unsigned(bonus));
+    value = Simulation::Congress::add(value, amount);
+}
+
+// Linux XP2 RVA 0x2b25b30
+int Congress::GetSendInfluenceTokenFavorByBonusType(MinorCivBonusTypes bonus) const {
+    return influence_favor.at(unsigned(bonus));
+}
+
+// Linux XP2 RVA 0x242c870
+void Congress::ChangeSendTradeRouteFavorByBonusType(MinorCivBonusTypes bonus, int amount) {
+    auto& value = m_aiTradeRouteFavorByType.edit().at(unsigned(bonus));
+    value = Simulation::Congress::add(value, amount);
+}
+
+// Linux XP2 RVA 0x2dc6c90
+int Congress::GetSendTradeRouteFavorByBonusType(MinorCivBonusTypes bonus) const {
+    return route_favor.at(unsigned(bonus));
+}
 
 // Linux XP2 RVA 0x242c8f0
 void Congress::ChangeSuzerainFavorByBonusType(Simulation::Congress::Int bonus, Simulation::Congress::Int amount) {

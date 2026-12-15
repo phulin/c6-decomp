@@ -2,6 +2,8 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "ConstructionFixture.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -257,18 +259,26 @@ void admission() {
 }
 
 void starts() {
+    Components::Context context;
+    Components::Game components{context, {}};
     Fixture f;
+    f.game.components = &components;
+    auto& manager = components.CreatePlayerManager();
+    manager.congress_index = 0;
+    manager.roster[0].AddComponent(GameCore::Player::Congress::Create());
     auto& target = f.other_player;
     target.city_state = true;
     target.major = false;
     target.minor_bonus = 3;
     target.ChangeAnyoneTradeToFavor(-1);
-    auto& bonus = f.state.bonuses[0];
-    bonus.ChangeSendTradeRouteFavorByBonusType(3, 5);
-    check(bonus.GetSendTradeRouteFavorByBonusType(3) == 5 && !bonus.GetSendTradeRouteFavorByBonusType(2)
+    auto& bonus = *GameCore::Player::Congress::Edit(manager, 0);
+    bonus.id = 0;
+    bonus.ResetTables(4, 0);
+    bonus.ChangeSendTradeRouteFavorByBonusType(GameCore::MinorCivBonusTypes(3), 5);
+    check(bonus.GetSendTradeRouteFavorByBonusType(GameCore::MinorCivBonusTypes(3)) == 5 && !bonus.GetSendTradeRouteFavorByBonusType(GameCore::MinorCivBonusTypes(2))
           && target.GetAnyoneTradeToFavor() == -1, "bonus scoped to origin and minor type");
     f.routes.effects.started = [&](const auto&) { f.order.push_back(1); };
-    f.congress.players[0].favor_changed = [&](int owner, int value, int reason) {
+    bonus.favor_changed = [&](int owner, int value, int reason) {
         check(owner == 0 && value == 4 && reason == -1, "XP2 favor");
         f.order.push_back(2);
     };
@@ -281,10 +291,10 @@ void starts() {
           f.order == std::vector{1,2,3}, "route before favor before event");
     f.order.clear();
     f.handler().Start(f.actor, node, data);
-    check(f.order == std::vector{2,3} && f.congress.players[0].favor == 8, "void start recheck");
+    check(f.order == std::vector{2,3} && bonus.favor == 8, "void start recheck");
     target.minor_bonus = -1;
     f.handler().Start(f.actor, node, data);
-    check(f.congress.players[0].favor == 8, "nonpositive favor ignored");
+    check(bonus.favor == 8 && f.congress.players[0].favor == 0, "nonpositive favor ignored, awards stay on live player");
     Fixture base;
     base.other_player.ChangeAnyoneTradeToFavor(20);
     GameCore::Unit::Operations::MakeTradeRoute(base.state).Start(base.actor, GameCore::Unit::Operations::Node(base.request(abroad)), data);

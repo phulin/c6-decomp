@@ -6,11 +6,10 @@
 
 namespace Simulation::Initialization {
 
-// The four bonus tables are shared with Congress, envoy and route orders.
+// The stream and both order handlers use the Congress archive tables.
 struct CongressStream {
     GameCore::Player::Congress& council;
     Influence::EnvoyPlayer& envoys;
-    TradeOperations::BonusFavor& routes;
     PlayerStream::Definitions minor_bonuses{}, resolutions{};
 
     Hash ResolutionHash(Hash index) const;

@@ -59,7 +59,7 @@ rva	implementation	test	status	limits
 0x2c08f00	GameCore::Trade::Manager::CountTransportationFeaturesAlongPath	tests/GameCore/Player/Trade.cpp path_yields and tests/GameCore/Map/Route/Builder.cpp trade_movement	implemented	Uses live city attributes, terrain and route builder when bound. Standalone managers supply plot data.
 0x2c095b0	GameCore::Trade::Manager::CalculateDestinationYieldFromPath	tests/GameCore/Player/Trade.cpp path_yields	implemented	-
 0x2c09600	GameCore::Trade::Manager::CalculateOriginYieldFromModifiers	tests/GameCore/Player/Trade.cpp modifiers	implemented	-
-0x2c096f0	GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers	tests/GameCore/Player/Trade.cpp modifiers	implemented	Resolved trade rates, city hexspace, specialty district and resource counts, religion and diplomacy. Preview subscriber supplied.
+0x2c096f0	GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers	tests/GameCore/Player/Trade.cpp modifiers	implemented	Resolved trade rates, city hexspace, specialty district and resource counts, religion and diplomacy. Preview subscriber supplied. Bound city rosters use live Congress route percentages, also checked in tests/GameEffects/Effects/Congress.cpp test_favor_effects.
 0x2c0ab70	GameCore::Trade::Manager::CreateTempRoute	tests/GameCore/Player/Trade.cpp preview	implemented	Resolved current turn and yield count. Temporary list independent of world scheduler.
 0x2c0ac80	GameCore::Trade::Manager::CalculateDestinationYieldFromModifiers	tests/GameCore/Player/Trade.cpp modifiers	implemented	-
 0x2c0ad70	GameCore::Trade::Manager::CalculateDestinationYieldsFromModifiers	tests/GameCore/Player/Trade.cpp modifiers	implemented	Resolved trade rates, city hexspace and diplomacy. Preview subscriber supplied.

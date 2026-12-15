@@ -1,4 +1,3 @@
-#include "GameCore/Player/CultureRows.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -24,13 +23,10 @@
 #include "GameEffects/Effects/Congress.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
-#include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Emergency/Manager.hpp"
-#include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Stats.hpp"
-#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
 
 #include <iostream>
@@ -38,7 +34,6 @@
 #include <stdexcept>
 
 namespace {
-using Simulation::Test::CultureRows::TourismFavor;
 using namespace Simulation::Congress;
 using Simulation::World::Congress;
 
@@ -306,7 +301,7 @@ void test_activation() {
     m.Uninitialize();
 }
 
-void test_emergency_gold() {
+void test_emergency_index() {
     auto m = fixture();
     GameCore::Diplomacy::Manager people;
     GameCore::Emergency::Manager manager(m, people);
@@ -314,45 +309,6 @@ void test_emergency_gold() {
     manager.definitions[2].hash = 1;
     check(manager.FindEmergencyIndex(1) == 1 && manager.FindEmergencyIndex(0x87776666) == 1 &&
           manager.FindEmergencyIndex(99) == -1, "definition index before hash");
-    auto& rows = m.emergencies.entries;
-    auto add = [&](Int target, Int type, Int end, bool complete = false) -> GameCore::Emergency::Instance& {
-        auto& e = rows.emplace_back();
-        e.target = target;
-        e.type = type;
-        e.members = {0};
-        e.start = 109;
-        e.end = end;
-        e.complete = complete;
-        return e;
-    };
-    add(-1, 1, 127);
-    add(0, 1, 127);
-    add(1, 2, 127);
-    add(1, 1, 127).members.clear();
-    add(2, 1, -1);
-    add(2, 1, 119, true);
-    add(2, 1, 127);
-    add(1, 1, 120, true);
-    GameCore::Player::Treasury gold[] = {GameCore::Player::Treasury(0), GameCore::Player::Treasury(1), GameCore::Player::Treasury(2)};
-    std::vector<Int> credited;
-    const auto treasury = [&](Int target) -> GameCore::Player::Treasury& {
-        credited.push_back(target);
-        return gold[target];
-    };
-    GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType effect;
-    auto& player = m.players.at(0);
-    check(effect.Initialize() && effect.Apply(player, manager, treasury) && credited.empty(),
-          "missing definition does nothing");
-    check(effect.Initialize(321, 0x87776666) && effect.Apply(player, manager, treasury) &&
-          credited == std::vector<Int>{2, 1} && !gold[0].GetGoldBalance() &&
-          gold[1].GetGoldBalance() == 321 && gold[2].GetGoldBalance() == 321,
-          "credit every current eligible target in store order without debiting the member");
-    check(effect.Remove(player) && gold[1].GetGoldBalance() == 321 && credited.size() == 2,
-          "removal succeeds without reversing grants");
-    ++m.current_turn;
-    check(effect.Initialize(-57, 1) && effect.Apply(player, manager, treasury) &&
-          gold[2].GetGoldBalance() == 264 && gold[1].GetGoldBalance() == 321,
-          "negative Q8 change and completed emergency visibility");
 }
 
 void test_player() {
@@ -462,15 +418,11 @@ void test_player_archive() {
 }
 
 void test_lifecycle() {
-    GameCore::Player::Influence influence;
-    Simulation::DismissalCommands::Player levy;
-    Simulation::Influence::EnvoyPlayer envoys{influence, levy, Simulation::Influence::Kind::major};
-    Simulation::TradeOperations::BonusFavor routes;
     GameCore::Player::Congress p;
-    p.Initialize(7, true, {envoys, routes, 3, 2});
+    p.Initialize(7, true, 3, 2);
     check(p.id == 7 && p.archive_id == 0x540007 && p.slot_favor.size() == 2 &&
-          p.bonus_percent.size() == 3 && routes.by_bonus.size() == 3 &&
-          envoys.favor_by_bonus.size() == 3 && p.trade_route_modifier.size() == 3, "Congress archive and sizes");
+          p.bonus_percent.size() == 3 && p.route_favor.size() == 3 &&
+          p.influence_favor.size() == 3 && p.trade_route_modifier.size() == 3, "Congress archive and sizes");
     p.ChangeDiplomaticFavor(14, -1);
     p.StoreDiplomaticFavorEnteringCongress();
     p.ChangeDiplomaticFavor(-5, -1);
@@ -487,105 +439,26 @@ void test_lifecycle() {
     p.ChangeWantsCongressToMeet(false);
     check(meetings == std::vector<bool>{true, true, false}, "report after every write");
 
-    GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType token;
-    envoys.ChangeSendInfluenceTokenFavorByBonusType(1, 3);
-    check(token.Initialize(-1, 1) && token.SupportsRemove() && token.Apply(envoys) &&
-          envoys.GetSendInfluenceTokenFavorByBonusType(1) == 2 && token.Remove(envoys) &&
-          envoys.GetSendInfluenceTokenFavorByBonusType(1) == 3, "envoy table is shared with orders");
-    GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType route;
-    routes.ChangeSendTradeRouteFavorByBonusType(1, 4);
-    check(route.Initialize(512, 1) && route.SupportsRemove() && route.Apply(routes) &&
-          routes.GetSendTradeRouteFavorByBonusType(1) == 6 && route.Remove(routes) &&
-          routes.GetSendTradeRouteFavorByBonusType(1) == 4, "route favor is shared with orders");
-    GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier modifier;
+    const auto bonus = GameCore::MinorCivBonusTypes(1);
+    p.ChangeSendInfluenceTokenFavorByBonusType(bonus, 3);
+    p.ChangeSendTradeRouteFavorByBonusType(bonus, 4);
     p.ChangeSendTradeRouteByBonusTypeModifier(1, 17);
-    check(modifier.Initialize(10 * 256 + 3, 1) && modifier.SupportsRemove() && modifier.Apply(p) &&
-          p.GetSendTradeRouteByBonusTypeModifier(1) == 27 && modifier.Remove(p) &&
-          p.GetSendTradeRouteByBonusTypeModifier(1) == 17, "separate route modifier");
     p.ChangeResolutionEffectRefundPercent(9, 1, 3);
     p.ChangeSuzerainFavorByBonusType(0, 2);
     p.ChangeFavorFromGovernmentSlots(4, 0);
-    p.Reset({envoys, routes, 2, 1});
+    p.ResetTables(2, 1);
     check(p.refunds.empty() && p.bonus_percent.size() == 2 && !p.GetSuzerainFavorByBonusType(0) &&
           p.slot_favor.size() == 1 && !p.GetFavorFromGovernmentSlots(0) &&
-          std::ranges::equal(p.trade_route_modifier, std::vector<Int>(2)) && envoys.favor_by_bonus == std::vector<Int>(2) &&
-          routes.by_bonus.size() == 2 && !routes.GetSendTradeRouteFavorByBonusType(1), "reset indexed tables");
+          std::ranges::equal(p.trade_route_modifier, std::vector<Int>(2)) &&
+          p.influence_favor.size() == 2 && !p.GetSendInfluenceTokenFavorByBonusType(bonus) &&
+          p.route_favor.size() == 2 && !p.GetSendTradeRouteFavorByBonusType(bonus), "reset indexed tables");
     check(p.favor == 9 && p.favor_earned == 14 && p.GetDiplomaticFavorEnteringCongress() == 14 &&
           p.GetExtraFavorPerTurn() == 6 && p.GetLastTurnConsideredCongress() == 19 &&
           p.GetCongressCompletedTurn() == 23, "balances, modifiers and turns survive reset");
     p.Uninitialize();
     check(p.archive_id == UINT32_MAX && p.id == 7 && p.favor == 9, "only archive ID cleared");
-    p.Initialize(4, false, {envoys, routes, 0, 0});
+    p.Initialize(4, false, 0, 0);
     check(p.id == 4 && p.archive_id == UINT32_MAX && p.slot_favor.empty(), "nonparticipant reset");
-}
-
-void test_favor_effects() {
-    auto m = fixture();
-    auto& p = m.players.at(0);
-    p.ChangeExtraFavorPerTurn(1);
-    GameEffects::Effects::AdjustPlayerExtraFavorPerTurn extra;
-    check(extra.Initialize(-257) && extra.SupportsRemove() && extra.Apply(p) && p.GetExtraFavorPerTurn() == -1 &&
-          p.GetDiplomaticFavorPerTurn(m, false).value_q8 == -256 && extra.Remove(p) &&
-          p.GetExtraFavorPerTurn() == 1, "arithmetic shift of a negative favor amount");
-    p.extra_favor = INT32_MAX;
-    check(extra.Initialize(256) && extra.Apply(p) && p.GetExtraFavorPerTurn() == INT32_MIN &&
-          extra.Remove(p) && p.GetExtraFavorPerTurn() == INT32_MAX, "wrapped addition and removal");
-    p.extra_favor = 0;
-    m.rules.suzerain = 2;
-    m.alive_influence = {{0, 2}, {0, -1}, {1, 2}};
-    p.ChangeSuzerainFavorMultiplier(10);
-    p.ChangeSuzerainFavorByBonusType(2, 5);
-    GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier suzerain;
-    GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType bonus;
-    check(suzerain.Initialize(15 * 256 + 20) && suzerain.SupportsRemove() && suzerain.Apply(p) &&
-          p.GetSuzerainFavorMultiplier() == 25 && bonus.Initialize(20 * 256, 2) &&
-          bonus.SupportsRemove() && bonus.Apply(p) && p.GetSuzerainFavorByBonusType(2) == 25 &&
-          m.CalculateSuzerainFavor(0) == 5, "bonus applied only to matching minor");
-    check(suzerain.Remove(p) && bonus.Remove(p) && p.GetSuzerainFavorMultiplier() == 10 &&
-          p.GetSuzerainFavorByBonusType(2) == 5 && m.CalculateSuzerainFavor(0) == 4, "remove both multipliers");
-    GameEffects::Effects::AdjustPlayerBidCostModifier bid;
-    p.ChangeBidCostModifier(7);
-    check(bid.Initialize(-512) && bid.SupportsRemove() && bid.Apply(p) && p.bid_cost_modifier == 5 &&
-          bid.Remove(p) && p.bid_cost_modifier == 7, "bid amount accumulates separately");
-}
-
-void test_culture_effects() {
-    GameCore::Game::Culture game;
-    GameCore::Player::Culture culture{game};
-    GameEffects::Effects::AdjustPlayerBuildingFavor building;
-    check(building.Initialize() && building.building == -1 && building.Apply(culture) &&
-          culture.building_favor.empty(), "unresolved building does nothing");
-    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(2), 6);
-    check(building.Initialize(2, -1) && building.SupportsRemove() && building.Apply(culture) &&
-          culture.GetFavorPerTurnFromBuilding(2) == 5, "building changes existing rate");
-    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(2), 8);
-    check(building.Remove(culture) && culture.GetFavorPerTurnFromBuilding(2) == 9, "read again on removal");
-    GameEffects::Effects::AdjustPlayerTourismFavor tourism;
-    check(tourism.Initialize(4 * 256 + 1, -257) && tourism.SupportsRemove() && tourism.Apply(culture) &&
-          tourism.Apply(culture) &&
-          culture.tourism_into_favor == decltype(culture.tourism_into_favor){TourismFavor(4, -2), TourismFavor(4, -2)} &&
-          tourism.Remove(culture) && culture.tourism_into_favor.empty(), "remove matching conversion pairs");
-
-    auto m = fixture();
-    auto& p = m.players.at(1);
-    Simulation::Policies::Rules rules;
-    Simulation::Policies::PlayerPolicies policies{rules};
-    p.current_policies = &policies;
-    p.government = policies.current = 2;
-    p.slot_counts[1] = 99;
-    policies.slots = {{1, 3}, {1, -1}, {0, 2}};
-    policies.SetFavorPerTurnFromPolicy(GameCore::PolicyTypes(3), 2);
-    GameEffects::Effects::AdjustPlayerPolicyFavor policy;
-    check(policy.Initialize(3, 511) && policy.SupportsRemove() && policy.Apply(policies) &&
-          policies.GetFavorPerTurnFromPolicy(3) == 3, "add current policy rate");
-    GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor slot;
-    p.ChangeFavorFromGovernmentSlots(1, 1);
-    check(slot.Initialize(1, 512) && slot.Apply(p) && p.GetFavorFromGovernmentSlots(1) == 3 &&
-          p.GetDiplomaticFavorPerTurn(m, false).value_q8 == 9 * 256, "include empty slots in live government");
-    policies.slots.erase(policies.slots.begin());
-    check(p.GetDiplomaticFavorPerTurn(m, false).value_q8 == 3 * 256 &&
-          slot.Remove(p) && p.GetFavorFromGovernmentSlots(1) == 1 &&
-          policy.Remove(policies) && policies.GetFavorPerTurnFromPolicy(3) == 2, "live policy and slot changes");
 }
 
 void test_victory_effect() {
@@ -1386,16 +1259,9 @@ void test_winner() {
     r.votes[1] = 3;
     r.votes[2] = 3;
     submit(1, 1);
-    GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution refund;
-    check(refund.Initialize(m) && refund.resolution == -1 && !refund.option && !refund.percent,
-          "missing resolution still initializes");
     m.definitions = {{8,108}};
     m.definitions.front().effects = {{1,"first"}, {2,"second"}};
-    check(refund.Initialize(m, 8, 3 * 256, 256) && refund.Apply(m.players[0]) &&
-          m.players[0].GetResolutionEffectRefundPercent(8, 3) == 1 && refund.Remove(m.players[0]) &&
-          !m.players[0].GetResolutionEffectRefundPercent(8, 3), "unmatched effect still creates refund");
-    check(refund.Initialize(m, 8, 2 * 256 + 1, 25 * 256 + 4) && refund.SupportsRemove() &&
-          refund.Apply(m.players[0]), "winning option refund modifier");
+    m.players[0].ChangeResolutionEffectRefundPercent(8, 2, 25);
     GameCore::Player::Treasury gold(0);
     GameCore::Player::Stats stats{gold, m.players.at(0)};
     m.players.at(0).statistics = &stats;
@@ -1641,12 +1507,10 @@ int main() {
         test_manager_lifecycle();
         test_policy();
         test_activation();
-        test_emergency_gold();
+        test_emergency_index();
         test_player();
         test_player_archive();
         test_lifecycle();
-        test_favor_effects();
-        test_culture_effects();
         test_victory_effect();
         test_rates();
         test_costs();

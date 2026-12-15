@@ -20,18 +20,11 @@ inline constexpr Hash make_route = 0x8374d954, plunder_route = 0x5ea751e8;
 inline constexpr Hash origin_x = 0x24704b93, origin_y = 0x3d6b7ad2, resource = 0xf6ddb036;
 inline constexpr Hash result_mode = 0x3ba54863, targets = 0x7341ab55, failures = 0x87150719;
 
-struct BonusFavor {
-    std::map<Int, Int> by_bonus{};
-    Int GetSendTradeRouteFavorByBonusType(Int bonus) const;
-    void ChangeSendTradeRouteFavorByBonusType(Int bonus, Int delta);
-};
-
 struct World {
     GameCore::Trade::Manager& trade;
     GameCore::City::Placement& units;
     GameCore::Congress::Manager& congress;
     const GameCore::AI::ValueManager& definitions;
-    std::map<Int, BonusFavor> bonuses{};
 
     // Bind after initializing both registries, before Registry::Bind.
     bool Register(Registry&, GameCore::XP2::Unit::Commands::Manager&);

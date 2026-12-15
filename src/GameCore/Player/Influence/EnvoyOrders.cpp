@@ -1,5 +1,6 @@
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
@@ -588,17 +589,6 @@ void EnvoyOrders::OnHistoryToken(Id sender, Id recipient, Id previous, bool had_
         handle({0xa3f70005, sender, recipient, previous});
 }
 
-// Linux XP2 RVA 0x242c830
-void EnvoyPlayer::ChangeSendInfluenceTokenFavorByBonusType(Id bonus, Id amount) {
-    auto& value = favor_by_bonus.at(bonus);
-    value = add(value, amount);
-}
-
-// Linux XP2 RVA 0x2b25b30
-Id EnvoyPlayer::GetSendInfluenceTokenFavorByBonusType(Id bonus) const {
-    return favor_by_bonus.at(bonus);
-}
-
 void EnvoyOrders::BindGame(Initialization::Initializer& world) {
     game = &world;
     game->GetSignals().envoys = this;
@@ -637,9 +627,12 @@ void EnvoyOrders::SetTokensReceived(Id recipient, Id sender, Id value) {
             }
         }
         if (delta > 0 && p.kind == Kind::minor && p.minor_bonus != none) {
-            if (!from.congress) throw std::logic_error("missing envoy sender's Congress state");
-            const Id favor = from.GetSendInfluenceTokenFavorByBonusType(p.minor_bonus);
-            from.congress->ChangeDiplomaticFavor(product(delta, favor), 1);
+            auto* manager = game && game->components ? game->components->ActiveManager() : nullptr;
+            auto* congress = manager ? GameCore::Player::Congress::Edit(*manager, sender) : nullptr;
+            if (!congress) congress = from.congress;
+            if (!congress) throw std::logic_error("missing envoy sender's Congress state");
+            const Id favor = congress->GetSendInfluenceTokenFavorByBonusType(GameCore::MinorCivBonusTypes(p.minor_bonus));
+            congress->ChangeDiplomaticFavor(product(delta, favor), 1);
         }
         Dispatch(recipient, sender, delta, old, levy);
     }

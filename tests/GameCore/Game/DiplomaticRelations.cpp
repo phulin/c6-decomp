@@ -20,7 +20,7 @@
 #include "GameCore/Map/Plot/Yields.hpp"
 
 #include "GameCore/City/Transfer.hpp"
-#include "GameEffects/Effects/Congress.hpp"
+#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Player/Trade.hpp"
@@ -337,9 +337,8 @@ void TestDiplomaticFavor() {
     g.SetIsAllied(0, 3, 2, 6);
     a.ChangeAlliancePointsWithPlayer(2, 25);
     owner.ChangeAllianceFavorMultiplier(10);
-    GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier alliance;
-    check(alliance.Initialize(40 * 256 + 100) && alliance.SupportsRemove() && alliance.Apply(owner) &&
-          owner.GetAllianceFavorMultiplier() == 50 &&
+    owner.ChangeAllianceFavorMultiplier(40);
+    check(owner.GetAllianceFavorMultiplier() == 50 &&
           a.CalcFavorPerTurnFromAlliances(g, m.alive_majors, owner, 1) == 6,
           "sum levels one and three before rounding");
     const auto rate = owner.GetDiplomaticFavorPerTurn(m, true);
@@ -347,7 +346,8 @@ void TestDiplomaticFavor() {
     check(rate.value_q8 == 15 * 256 && rate.steps_q8.at(10) == std::pair{Source::alliances, 6 * 256} &&
           rate.steps_q8.at(11) == std::pair{Source::delegation, 6 * 256} &&
           rate.steps_q8.at(12) == std::pair{Source::embassy, 5 * 256}, "live diplomacy in favor order");
-    check(alliance.Remove(owner) && owner.GetAllianceFavorMultiplier() == 10 &&
+    owner.ChangeAllianceFavorMultiplier(-40);
+    check(owner.GetAllianceFavorMultiplier() == 10 &&
           delegation->Remove(live.first, 0) && a.GetFavorPerDelegation() == -1 &&
           embassy->Remove(live.first, 0) && a.GetFavorPerEmbassy() == -2, "restore original modifiers");
     g.SetIsAllied(0, 2, -1, 7);

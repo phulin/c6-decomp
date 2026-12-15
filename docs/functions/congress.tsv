@@ -142,82 +142,98 @@ rva	implementation	test	status	limits
 0x2371690	GameEffects::Effects::TooltippedTrackedValue::Initialize	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	Resolved effect arguments.
 0x2371890	GameEffects::Effects::TooltippedTrackedValue::UpdateTrackedValue	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	Top-level diplomatic point steps, excluding localization.
 0x2371940	GameEffects::Effects::TooltippedTrackedValue::GetChangeAmount	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	-
-0x23cc800	GameEffects::Effects::AddFavor::Initialize	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Supplied Q8 amount and emergency interface query.
-0x23cc8d0	GameEffects::Effects::AddFavor::Apply	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Context query supplied by caller. Also exercised by tests/GameCore/Player/Goody_Hut.cpp favor.
+0x23cc800	GameEffects::Effects::AddFavor::Initialize	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Read Amount before retaining the shared modifier owner.
+0x23cc8d0	GameEffects::Effects::AddFavor::Apply	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Query the retained emergency interface on every grant. Also tested with a null village owner in tests/GameCore/Player/Goody_Hut.cpp favor.
 0x23cc970	GameEffects::Effects::AddFavor::Remove	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
 0x23cc980	GameEffects::Effects::AddFavor::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
-0x23d0910	GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor::Initialize	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	Resolved effect arguments.
-0x23d09d0	GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor::Apply	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
-0x23d0a00	GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor::Remove	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
-0x23d25c0	GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	Resolved effect arguments.
-0x23d2640	GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
-0x23d2670	GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
-0x23d26a0	GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier::SupportsRemove	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
-0x23d2d20	GameEffects::Effects::AdjustPlayerBidCostModifier::Initialize	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	Resolved effect arguments.
-0x23d2da0	GameEffects::Effects::AdjustPlayerBidCostModifier::Apply	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x23d2dd0	GameEffects::Effects::AdjustPlayerBidCostModifier::Remove	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x23d2e00	GameEffects::Effects::AdjustPlayerBidCostModifier::SupportsRemove	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x23d3030	GameEffects::Effects::AdjustPlayerBuildingFavor::Initialize	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	Resolved effect arguments.
-0x23d30f0	GameEffects::Effects::AdjustPlayerBuildingFavor::Apply	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
-0x23d3130	GameEffects::Effects::AdjustPlayerBuildingFavor::Remove	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
-0x23d3170	GameEffects::Effects::AdjustPlayerBuildingFavor::SupportsRemove	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
+0x23d0910	GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor::Initialize	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	Resolve GovernmentSlotType before reading signed whole Amount.
+0x23d09d0	GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor::Apply	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
+0x23d0a00	GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor::Remove	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
+0x23d25c0	GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier::Initialize	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	ArgumentProcessor reads Amount with zero fallback and signed Q8 floor.
+0x23d2640	GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier::Apply	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d2670	GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier::Remove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d26a0	GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d2d20	GameEffects::Effects::AdjustPlayerBidCostModifier::Initialize	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	ArgumentProcessor reads Amount with zero fallback and signed Q8 floor.
+0x23d2da0	GameEffects::Effects::AdjustPlayerBidCostModifier::Apply	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d2dd0	GameEffects::Effects::AdjustPlayerBidCostModifier::Remove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d2e00	GameEffects::Effects::AdjustPlayerBidCostModifier::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d3030	GameEffects::Effects::AdjustPlayerBuildingFavor::Initialize	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	Resolve the collection index before reading signed whole Favor.
+0x23d30f0	GameEffects::Effects::AdjustPlayerBuildingFavor::Apply	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
+0x23d3130	GameEffects::Effects::AdjustPlayerBuildingFavor::Remove	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
+0x23d3170	GameEffects::Effects::AdjustPlayerBuildingFavor::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
 0x23d32f0	GameEffects::Effects::AdjustPlayerDiplomaticVP::Apply	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	Caller binds player stats and signal listeners.
 0x23d3380	GameEffects::Effects::AdjustPlayerDiplomaticVP::Remove	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	-
 0x23d3390	GameEffects::Effects::AdjustPlayerDiplomaticVP::Initialize	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	Resolved effect arguments.
-0x23d3430	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Initialize	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Resolved effect arguments.
+0x23d3430	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Initialize	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Read Member and Target independently with false defaults before Amount.
 0x23d3510	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Apply	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
-0x23d3570	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Remove	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
+0x23d3570	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Remove	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Both branches repeat the signed amount.
 0x23d35d0	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
-0x23d3730	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn::Initialize	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	Resolved effect arguments.
-0x23d37b0	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn::Apply	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x23d37e0	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn::Remove	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x23d3810	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn::SupportsRemove	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x23d3840	GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution::Initialize	tests/GameCore/Congress/Manager.cpp test_winner	implemented	Resolved effect arguments.
-0x23d39c0	GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution::Apply	tests/GameCore/Congress/Manager.cpp test_winner	implemented	-
-0x23d39f0	GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution::Remove	tests/GameCore/Congress/Manager.cpp test_winner	implemented	-
-0x23d3a20	GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution::SupportsRemove	tests/GameCore/Congress/Manager.cpp test_winner	implemented	-
-0x23d3ff0	GameEffects::Effects::AdjustPlayerPolicyFavor::Initialize	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	Resolved effect arguments.
-0x23d40b0	GameEffects::Effects::AdjustPlayerPolicyFavor::Apply	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
-0x23d40f0	GameEffects::Effects::AdjustPlayerPolicyFavor::Remove	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
-0x23d4130	GameEffects::Effects::AdjustPlayerPolicyFavor::SupportsRemove	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
-0x23d4db0	GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType::Initialize	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Resolved effect arguments.
-0x23d4e70	GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType::Apply	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
-0x23d4ea0	GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType::Remove	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
-0x23d4ed0	GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType::SupportsRemove	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
-0x23d4f00	GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType::Initialize	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Resolved effect arguments.
-0x23d4fc0	GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType::Apply	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
-0x23d4ff0	GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType::Remove	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
-0x23d5020	GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType::SupportsRemove	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
-0x23d51b0	GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType::Initialize	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	Resolved effect arguments.
-0x23d5270	GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType::Apply	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x23d52a0	GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType::Remove	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x23d52d0	GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType::SupportsRemove	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x23d5300	GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier::Initialize	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	Resolved effect arguments.
-0x23d5380	GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier::Apply	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x23d53b0	GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier::Remove	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x23d53e0	GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier::SupportsRemove	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x23d5530	GameEffects::Effects::AdjustPlayerTourismFavor::Initialize	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	Resolved effect arguments.
-0x23d5600	GameEffects::Effects::AdjustPlayerTourismFavor::Apply	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
-0x23d5620	GameEffects::Effects::AdjustPlayerTourismFavor::Remove	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
-0x23d5640	GameEffects::Effects::AdjustPlayerTourismFavor::SupportsRemove	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
-0x23d5670	GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier::Initialize	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Resolved effect arguments.
-0x23d5730	GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier::Apply	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
-0x23d5760	GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier::Remove	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
-0x23d5790	GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier::SupportsRemove	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
-0x23dd6c0	GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType::Initialize	tests/GameCore/Congress/Manager.cpp test_emergency_gold	implemented	Resolved amount and emergency hash
-0x23dd780	GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType::Apply	tests/GameCore/Congress/Manager.cpp test_emergency_gold	implemented	Host supplies target treasury lookup
-0x23dd8f0	GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType::Remove	tests/GameCore/Congress/Manager.cpp test_emergency_gold	implemented	-
+0x23d3730	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn::Initialize	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	ArgumentProcessor reads Amount with zero fallback and signed Q8 floor.
+0x23d37b0	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn::Apply	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d37e0	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn::Remove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d3810	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d3840	GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution::Initialize	tests/GameEffects/Effects/Congress.cpp test_refund	implemented	Read ResolutionType and WhichEffect, then Percent even for a missing resolution or unmatched option. The simulator stores each option in the resolution row.
+0x23d39c0	GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution::Apply	tests/GameEffects/Effects/Congress.cpp test_refund	implemented	-
+0x23d39f0	GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution::Remove	tests/GameEffects/Effects/Congress.cpp test_refund	implemented	-
+0x23d3a20	GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_refund	implemented	-
+0x23d3ff0	GameEffects::Effects::AdjustPlayerPolicyFavor::Initialize	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	Resolve the collection index before reading signed whole Favor.
+0x23d40b0	GameEffects::Effects::AdjustPlayerPolicyFavor::Apply	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	Culture policy state comes from the active turn or the matching grant roster.
+0x23d40f0	GameEffects::Effects::AdjustPlayerPolicyFavor::Remove	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	Culture policy state comes from the active turn or the matching grant roster.
+0x23d4130	GameEffects::Effects::AdjustPlayerPolicyFavor::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
+0x23d4db0	GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType::Initialize	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Read signed whole Amount before the MinorCivBonusType collection index.
+0x23d4e70	GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType::Apply	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Valid minor bonus index in the subject’s initialized Congress table.
+0x23d4ea0	GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType::Remove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Valid minor bonus index in the subject’s initialized Congress table.
+0x23d4ed0	GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d4f00	GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType::Initialize	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Read signed whole Amount before the MinorCivBonusType collection index.
+0x23d4fc0	GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType::Apply	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Valid minor bonus index in the subject’s initialized Congress table.
+0x23d4ff0	GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType::Remove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Valid minor bonus index in the subject’s initialized Congress table.
+0x23d5020	GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d51b0	GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType::Initialize	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Read signed whole Amount before the MinorCivBonusType collection index.
+0x23d5270	GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType::Apply	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Valid minor bonus index in the subject’s initialized Congress table.
+0x23d52a0	GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType::Remove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Valid minor bonus index in the subject’s initialized Congress table.
+0x23d52d0	GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d5300	GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier::Initialize	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	ArgumentProcessor reads Amount with zero fallback and signed Q8 floor.
+0x23d5380	GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier::Apply	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d53b0	GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier::Remove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d53e0	GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23d5530	GameEffects::Effects::AdjustPlayerTourismFavor::Initialize	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	Read signed whole Tourism then Favor.
+0x23d5600	GameEffects::Effects::AdjustPlayerTourismFavor::Apply	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
+0x23d5620	GameEffects::Effects::AdjustPlayerTourismFavor::Remove	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
+0x23d5640	GameEffects::Effects::AdjustPlayerTourismFavor::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
+0x23d5670	GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier::Initialize	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Read signed whole Amount before the MinorCivBonusType collection index.
+0x23d5730	GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier::Apply	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Valid minor bonus index in the subject’s initialized Congress table.
+0x23d5760	GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier::Remove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Valid minor bonus index in the subject’s initialized Congress table.
+0x23d5790	GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x23dd6c0	GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType::Initialize	tests/GameEffects/Effects/Congress.cpp test_emergency_gold	implemented	Preserve Q8 Amount and cache the EmergencyType definition hash.
+0x23dd780	GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType::Apply	tests/GameEffects/Effects/Congress.cpp test_emergency_gold	implemented	Registered emergency component and mapped players with live treasuries.
+0x23dd8f0	GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType::Remove	tests/GameEffects/Effects/Congress.cpp test_emergency_gold	implemented	-
 0x242ad30	GameCore::Player::Congress::GetEmergencyMemberFavorModifier	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
-0x242b8a0	GameCore::Player::Congress::ChangeFavorFromGovernmentSlots	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
+0x242b8a0	GameCore::Player::Congress::ChangeFavorFromGovernmentSlots	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
 0x242c010	GameCore::Player::Congress::ChangeAllianceFavorMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
-0x242c1b0	GameCore::Player::Congress::ChangeBidCostModifier	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
+0x242c1b0	GameCore::Player::Congress::ChangeBidCostModifier	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
 0x242c2e0	GameCore::Player::Congress::ChangeEmergencyMemberFavorModifier	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
 0x242c300	GameCore::Player::Congress::ChangeEmergencyTargetFavorModifier	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
-0x242c340	GameCore::Player::Congress::ChangeExtraFavorPerTurn	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
+0x242c340	GameCore::Player::Congress::ChangeExtraFavorPerTurn	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
 0x242c460	GameCore::Definition::Resolution::GetEffects	tests/GameCore/Congress/Manager.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
-0x242c8f0	GameCore::Player::Congress::ChangeSuzerainFavorByBonusType	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x242c930	GameCore::Player::Congress::ChangeSuzerainFavorMultiplier	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
+0x242c8f0	GameCore::Player::Congress::ChangeSuzerainFavorByBonusType	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x242c930	GameCore::Player::Congress::ChangeSuzerainFavorMultiplier	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
 0x242c9b0	GameCore::Player::Congress::ChangeSendTradeRouteByBonusTypeModifier	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Valid bonus type in initialized table.
+0x25e1900	GameEffects::Effects::AddFavor::AddFavor	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 32-byte product before construction. Default-construct the shared owner at offset 0x10.
+0x25f35e0	GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor::AdjustGovernmentSlotTypeGrantFavor	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x25fa430	GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier::AdjustPlayerAllianceFavorMultiplier	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x25fc9b0	GameEffects::Effects::AdjustPlayerBidCostModifier::AdjustPlayerBidCostModifier	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x25fd470	GameEffects::Effects::AdjustPlayerBuildingFavor::AdjustPlayerBuildingFavor	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x25fe550	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::AdjustPlayerEmergencyFavorModifier	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x25ff010	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn::AdjustPlayerExtraFavorPerTurn	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x25ff570	GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution::AdjustPlayerFavorRefundForSuccessfulResolution	tests/GameEffects/Effects/Congress.cpp test_refund	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 24-byte product before construction.
+0x2601b10	GameEffects::Effects::AdjustPlayerPolicyFavor::AdjustPlayerPolicyFavor	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x26046c0	GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType::AdjustPlayerSendInfluenceTokenFavorByBonusType	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x2604c40	GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType::AdjustPlayerSendTradeRouteFavorByBonusType	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x2605c40	GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType::AdjustPlayerSuzerainFavorByBonusType	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x26061a0	GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier::AdjustPlayerSuzerainFavorMultiplier	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x2606c60	GameEffects::Effects::AdjustPlayerTourismFavor::AdjustPlayerTourismFavor	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x26071c0	GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier::AdjustPlayerTradeRouteByBonusTypeModifier	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x26211b0	GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType::PlayerSendOutGoldToEmergenciesOfType	tests/GameEffects/Effects/Congress.cpp test_emergency_gold	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction. Default-construct FixedPoint at offset eight.
 0x272ece0	GameCore::Emergency::Instance::GetNumGoals	tests/GameCore/Congress/Manager.cpp test_emergency_construction	implemented	-
 0x27e3610	GameCore::Player::Congress::GetDiplomaticFavorEnteringCongress	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
 0x280cd40	GameCore::Congress::Resolution::GetSelectedOption	tests/GameCore/Congress/Manager.cpp test_resolution	implemented	-
@@ -255,24 +271,24 @@ rva	implementation	test	status	limits
 0x2a65b50	GameCore::Player::Congress::Congress	tests/GameCore/Congress/Manager.cpp test_player_archive	implemented	Parent starts null. Register 18 fields then reset refunds and five definition-sized tables. Missing standalone context supplies zero counts.
 0x2a66320	GameCore::Player::Congress::~Congress	tests/GameCore/Congress/Manager.cpp test_player_archive	implemented	Reverse field release, archive, parent and component base. DWARF and GNU objdump checked by tools/player_component_lifetimes.py.
 0x2a66430	GameCore::Player::Congress::~Congress	tests/GameCore/Congress/Manager.cpp test_player_archive	implemented	Deleting entry delegates to complete teardown then operator delete.
-0x2a66450	GameCore::Player::Congress::Initialize	tests/GameCore/Congress/Manager.cpp test_player_archive	implemented	Bind parent, set participant ComponentID or invalid ID, then reset. Synthetic callers also supply counts and envoy and route bindings.
+0x2a66450	GameCore::Player::Congress::Initialize	tests/GameCore/Congress/Manager.cpp test_player_archive	implemented	Bind parent, set participant ComponentID or invalid ID, then reset. Synthetic callers can supply counts.
 0x2a664f0	GameCore::Player::Congress::Uninitialize	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
-0x2a66500	GameCore::Player::Congress::Reset	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Clear refunds and zero all five registered tables. Supplied envoy and route adapters retain separate simulation tables.
+0x2a66500	GameCore::Player::Congress::Reset	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Clear refunds and zero all five registered Congress tables.
 0x2a66690	GameCore::Player::Congress::DoTurn	tests/GameCore/Congress/Manager.cpp test_player	implemented	Supplied tracked point value and notification hook
 0x2a667f0	GameCore::Player::Congress::ChangeDiplomaticFavor	tests/GameCore/Congress/Manager.cpp test_player	implemented	Reporting via callback
-0x2a668c0	GameCore::Player::Congress::GetDiplomaticFavorPerTurn	tests/GameCore/Congress/Manager.cpp test_rates, test_culture_effects and tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	Live diplomacy, policies, tourism, buildings, trade and climate when bound. Government, influence and city state supplied.
+0x2a668c0	GameCore::Player::Congress::GetDiplomaticFavorPerTurn	tests/GameCore/Congress/Manager.cpp test_rates, tests/GameEffects/Effects/Congress.cpp test_culture_effects and tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	Live diplomacy, policies, tourism, buildings, trade and climate when bound. Government, influence and city state supplied.
 0x2a66e60	GameCore::Player::Congress::GetResolutionEffectRefundPercent	tests/GameCore/Congress/Manager.cpp test_player	implemented	-
 0x2a66ed0	GameCore::Player::Congress::ChangeResolutionEffectRefundPercent	tests/GameCore/Congress/Manager.cpp test_player	implemented	-
 0x2a67120	GameCore::Player::Congress::ChangeWantsCongressToMeet	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Report via callback.
-0x2a677a0	GameCore::Player::Congress::GetExtraFavorPerTurn	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x2a677b0	GameCore::Player::Congress::GetFavorFromGovernmentSlots	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
+0x2a677a0	GameCore::Player::Congress::GetExtraFavorPerTurn	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x2a677b0	GameCore::Player::Congress::GetFavorFromGovernmentSlots	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
 0x2ab88b0	GameCore::Player::Congress::GetAllianceFavorMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
 0x2b59780	GameCore::Player::Congress::SetLastTurnConsideredCongress	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
 0x2b59790	GameCore::Player::Congress::SetCongressCompletedTurn	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
 0x2be5250	Simulation::Congress::Rules::GetFavorCostOfVotes	tests/GameCore/Congress/Manager.cpp test_costs	implemented	Supported Economic speeds
 0x2be5280	Simulation::Congress::Rules::GetMaxVoteswithFavor	tests/GameCore/Congress/Manager.cpp test_costs	implemented	Supported Economic speeds
 0x2be5c60	GameCore::Player::Congress::GetEmergencyTargetFavorModifier	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
-0x2c0d770	GameCore::Player::Congress::GetSendTradeRouteByBonusTypeModifier	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Valid bonus type in initialized table.
+0x2c0d770	GameCore::Player::Congress::GetSendTradeRouteByBonusTypeModifier	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Valid bonus type in initialized table.
 0x2c49cc0	GameCore::Congress::Manager::Get	tests/GameCore/Congress/Manager.cpp test_registered_congress	implemented	Per-game registry, missing or mismatched slots return null.
 0x2c49df0	GameCore::Congress::Manager::Manager	tests/GameCore/Congress/Manager.cpp test_registered_congress	implemented	Gameplay state only. Engine logging and synchronization services excluded.
 0x2c4a330	GameCore::Congress::Manager::Initialize	tests/GameCore/Congress/Manager.cpp test_manager_lifecycle, tests/Serialization/GameStream.cpp world_registry	implemented	Game activation and phase subscriptions use the live scheduler and gameplay stream. Standalone tests supply a scheduler.
@@ -327,8 +343,8 @@ rva	implementation	test	status	limits
 0x2c4e480	GameCore::Congress::Discussion::IsDiscussionAvailable	tests/GameCore/Congress/Manager.cpp test_policy	implemented	-
 0x2c4e570	GameCore::Congress::Discussion::IsVotingAllowed	tests/GameCore/Congress/Manager.cpp test_submission	implemented	-
 0x2c4e840	GameCore::Congress::Resolution::MatchesType	tests/GameCore/Congress/Manager.cpp test_resolution_lookup	implemented	SubmitResolutionVotes predicate.
-0x2c4f010	GameCore::Player::Congress::GetSuzerainFavorMultiplier	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x2c4f020	GameCore::Player::Congress::GetSuzerainFavorByBonusType	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
+0x2c4f010	GameCore::Player::Congress::GetSuzerainFavorMultiplier	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
+0x2c4f020	GameCore::Player::Congress::GetSuzerainFavorByBonusType	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	-
 0x2c4f0d0	GameCore::Player::Congress::StoreDiplomaticFavorEnteringCongress	tests/GameCore/Congress/Manager.cpp test_player	implemented	-
 0x2c4f1e0	GameCore::Definition::Resolution::GetEarliestEra	tests/GameCore/Congress/Manager.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
 0x2c4f210	GameCore::Definition::Resolution::GetEarliestEraHash	tests/GameCore/Congress/Manager.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.

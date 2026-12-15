@@ -3,7 +3,6 @@
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Player/Bonuses.hpp"
-#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "Serialization/VersionedYieldStream.hpp"
 #include "ConstructionFixture.hpp"
 
@@ -45,8 +44,7 @@ struct Fixture {
     GameCore::Player::Influence points;
     DismissalCommands::Player levy;
     Influence::EnvoyPlayer envoys{points, levy, Influence::Kind::major};
-    TradeOperations::BonusFavor routes;
-    init::CongressStream congress{council, envoys, routes, bonuses, resolutions};
+    init::CongressStream congress{council, envoys, bonuses, resolutions};
     init::InfluenceStream influence{envoys, yields};
 };
 
@@ -158,7 +156,7 @@ std::string congress_wire(Id v) {
 void congress_versions() {
     Fixture f;
     auto& c = f.council;
-    c.Initialize(0, true, {f.envoys, f.routes, 2, 1});
+    c.Initialize(0, true, 2, 1);
     c.last_considered = 33;
     c.completed_turn = 41;
     c.victory_points_q8 = 777;
@@ -173,8 +171,8 @@ void congress_versions() {
               c.entering_favor == (v >= 7 ? 5 : 0) && c.extra_favor == 6 &&
               c.suzerain_multiplier == -7 && c.alliance_multiplier == (v >= 12 ? 8 : 0), "favor versions");
         check(c.GetSuzerainFavorByBonusType(0) == (v >= 4 ? 9 : 0) &&
-              f.envoys.GetSendInfluenceTokenFavorByBonusType(1) == (v >= 5 ? -10 : 0) &&
-              f.routes.GetSendTradeRouteFavorByBonusType(1) == (v >= 5 ? -11 : 0) &&
+              f.council.GetSendInfluenceTokenFavorByBonusType(GameCore::MinorCivBonusTypes(1)) == (v >= 5 ? -10 : 0) &&
+              f.council.GetSendTradeRouteFavorByBonusType(GameCore::MinorCivBonusTypes(1)) == (v >= 5 ? -11 : 0) &&
               c.GetFavorFromGovernmentSlots(0) == (v >= 9 ? -4 : -99) &&
               c.GetSendTradeRouteByBonusTypeModifier(0) == (v >= 10 ? 13 : 0), "bound bonus tables");
         check(c.emergency_target == 14 && c.emergency_member == 15 &&
@@ -189,7 +187,7 @@ void congress_versions() {
             check(out.str() == wire, "current Congress writer");
         }
     }
-    f.envoys.favor_by_bonus.clear();
+    f.council.influence_favor.clear();
     std::ostringstream bad;
     reject([&] { f.congress.WriteCongress(bad); });
     const auto bytes = congress_wire(12);
@@ -320,12 +318,12 @@ void player_body() {
     host.map_rng.Initialize(21);
     const auto resets = host.gameplay.resets;
     Fixture f;
-    f.council.Initialize(0, true, {f.envoys, f.routes, 2, 3});
+    f.council.Initialize(0, true, 2, 3);
     f.envoys.Initialize(0, 2);
     f.envoys.congress = &f.council;
     f.council.ChangeDiplomaticFavor(70, 1);
-    f.envoys.ChangeSendInfluenceTokenFavorByBonusType(1, 13);
-    f.routes.ChangeSendTradeRouteFavorByBonusType(1, 11);
+    f.council.ChangeSendInfluenceTokenFavorByBonusType(GameCore::MinorCivBonusTypes(1), 13);
+    f.council.ChangeSendTradeRouteFavorByBonusType(GameCore::MinorCivBonusTypes(1), 11);
     f.points.points_earned_q8 = 1025;
     init::PlayerStream stream{host.config};
     GameCore::Player::Instance::Formations groups(0);
@@ -351,11 +349,11 @@ void player_body() {
     std::stringstream wire;
     stream.WritePlayer(wire, player, records, writer);
     f.council.favor = f.points.points_earned_q8 = f.council.great_person_favor = 0;
-    f.council.Reset({f.envoys, f.routes, 2, 0});
+    f.council.ResetTables(2, 0);
     f.envoys.Uninitialize();
     stream.ReadPlayer(wire, player, records, reader);
-    check(wire.peek() == EOF && f.envoys.GetSendInfluenceTokenFavorByBonusType(1) == 13 &&
-          f.routes.GetSendTradeRouteFavorByBonusType(1) == 11 && f.council.GetGreatPersonFavorModifier() == 23 &&
+    check(wire.peek() == EOF && f.council.GetSendInfluenceTokenFavorByBonusType(GameCore::MinorCivBonusTypes(1)) == 13 &&
+          f.council.GetSendTradeRouteFavorByBonusType(GameCore::MinorCivBonusTypes(1)) == 11 && f.council.GetGreatPersonFavorModifier() == 23 &&
           f.points.initialized && f.points.owner == player.id, "live player, envoy and route bindings");
     f.points.owner = 2;
     reject([&] { stream.WritePlayer(wire, player, records, writer); });

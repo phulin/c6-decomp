@@ -1,141 +1,147 @@
 #pragma once
 
-#include "XP2/Types.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
 
-namespace GameCore::Player {
-
-class Treasury;
-
-struct Stats;
-
-} // namespace GameCore::Player
+namespace GameCore::Player { struct Stats; }
 
 namespace GameEffects::Effects {
 
-// Arguments use the definition indices and signed Q8 values returned by the
-// effect argument processor. The caller supplies the modifier context query.
-// Linux XP2 RVA 0x2437270 0x24372a0
-struct AddFavor {
-    Simulation::Congress::Int amount = 0;
-    std::function<bool()> is_emergency{};
-    bool Initialize(Simulation::Congress::Int amount_q8 = 0, std::function<bool()> context = {});
-    bool Apply(GameCore::Player::Congress&) const;
-    bool Remove(GameCore::Player::Congress&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2437270 0x24372a0 0x25e1900
+struct AddFavor : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e1900
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    int m_iAmount;
+    GameEffects::ModifierObjectReference m_Owner;
 };
 
-// Linux XP2 RVA 0x2437d40
-struct AdjustPlayerBuildingFavor {
-    Simulation::Congress::Int building = -1, favor = 0;
-    bool Initialize(Simulation::Congress::Int building_type = -1, Simulation::Congress::Int favor_q8 = 0);
-    bool Apply(GameCore::Player::Culture&) const;
-    bool Remove(GameCore::Player::Culture&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2437d40 0x25fd470
+struct AdjustPlayerBuildingFavor : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25fd470
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::BuildingTypes m_eBuilding;
+    int m_iFavor;
 };
 
-// Linux XP2 RVA 0x2437f00
-struct AdjustPlayerPolicyFavor {
-    Simulation::Congress::Int policy = -1, favor = 0;
-    bool Initialize(Simulation::Congress::Int policy_type = -1, Simulation::Congress::Int favor_q8 = 0);
-    bool Apply(Simulation::Policies::PlayerPolicies&) const;
-    bool Remove(Simulation::Policies::PlayerPolicies&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2437f00 0x2601b10
+struct AdjustPlayerPolicyFavor : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2601b10
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::PolicyTypes m_ePolicy;
+    int m_iFavor;
 };
 
-// Linux XP2 RVA 0x24380e0
-struct AdjustPlayerTourismFavor {
-    Simulation::Congress::Int tourism = 0, favor = 0;
-    bool Initialize(Simulation::Congress::Int tourism_q8 = 0, Simulation::Congress::Int favor_q8 = 0);
-    bool Apply(GameCore::Player::Culture&) const;
-    bool Remove(GameCore::Player::Culture&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x24380e0 0x2606c60
+struct AdjustPlayerTourismFavor : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2606c60
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    int m_iTourism;
+    int m_iFavor;
 };
 
-// Linux XP2 RVA 0x2437970
-struct AdjustGovernmentSlotTypeGrantFavor {
-    Simulation::Congress::Int slot = -1, amount = 0;
-    bool Initialize(Simulation::Congress::Int slot_type = -1, Simulation::Congress::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Congress&) const;
-    bool Remove(GameCore::Player::Congress&) const;
+// Linux XP2 RVA 0x2437970 0x25f35e0
+struct AdjustGovernmentSlotTypeGrantFavor : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f35e0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::GovernmentSlotTypes m_GovernmentSlotType;
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2438c40
-struct PlayerSendOutGoldToEmergenciesOfType {
-    Simulation::Congress::Int amount_q8 = 0;
-    Simulation::Congress::Hash emergency = UINT32_MAX;
-    bool Initialize(Simulation::Congress::Int value_q8 = 0, Simulation::Congress::Hash type = UINT32_MAX);
-    bool Apply(const GameCore::Player::Congress&, const GameCore::Emergency::Manager&,
-               const std::function<GameCore::Player::Treasury&(Simulation::Congress::Int target)>& treasury) const;
-    bool Remove(const GameCore::Player::Congress&) const;
+// Linux XP2 RVA 0x2438c40 0x26211b0
+struct PlayerSendOutGoldToEmergenciesOfType : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26211b0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::FixedPoint m_xAmount;
+    GameCore::EmergencyTypes m_eEmergency;
 };
 
-// Linux XP2 RVA 0x2437dc0
-struct AdjustPlayerEmergencyFavorModifier {
-    bool member = false, target = false;
-    Simulation::Congress::Int amount = 0;
-    bool Initialize(bool for_member = false, bool for_target = false, Simulation::Congress::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Congress&) const;
-    bool Remove(GameCore::Player::Congress&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2437dc0 0x25fe550
+struct AdjustPlayerEmergencyFavorModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25fe550
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    bool m_AffectsTarget;
+    bool m_AffectsMember;
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2437e20
-struct AdjustPlayerFavorRefundForSuccessfulResolution {
-    Simulation::Congress::Int resolution = -1, option = 0, percent = 0;
-    bool Initialize(const GameCore::Congress::Manager&, Simulation::Congress::Int type = -1, Simulation::Congress::Int which_effect_q8 = 0, Simulation::Congress::Int percent_q8 = 0);
-    bool Apply(GameCore::Player::Congress&) const;
-    bool Remove(GameCore::Player::Congress&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2437e20 0x25ff570
+struct AdjustPlayerFavorRefundForSuccessfulResolution : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25ff570
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::ResolutionTypes m_eResolution;
+    int m_iWhichEffect;
+    int m_iPercent;
 };
 
 } // namespace GameEffects::Effects
@@ -180,124 +186,136 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2437e00
-struct AdjustPlayerExtraFavorPerTurn {
-    Simulation::Congress::Int amount = 0;
-    bool Initialize(Simulation::Congress::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Congress&) const;
-    bool Remove(GameCore::Player::Congress&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2437e00 0x25ff010
+struct AdjustPlayerExtraFavorPerTurn : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25ff010
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x24380a0
-struct AdjustPlayerSuzerainFavorMultiplier {
-    Simulation::Congress::Int amount = 0;
-    bool Initialize(Simulation::Congress::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Congress&) const;
-    bool Remove(GameCore::Player::Congress&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x24380a0 0x26061a0
+struct AdjustPlayerSuzerainFavorMultiplier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26061a0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2437c20
-struct AdjustPlayerAllianceFavorMultiplier {
-    Simulation::Congress::Int amount = 0;
-    bool Initialize(Simulation::Congress::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Congress&) const;
-    bool Remove(GameCore::Player::Congress&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2437c20 0x25fa430
+struct AdjustPlayerAllianceFavorMultiplier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25fa430
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2437d00
-struct AdjustPlayerBidCostModifier {
-    Simulation::Congress::Int amount = 0;
-    bool Initialize(Simulation::Congress::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Congress&) const;
-    bool Remove(GameCore::Player::Congress&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2437d00 0x25fc9b0
+struct AdjustPlayerBidCostModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25fc9b0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2438080
-struct AdjustPlayerSuzerainFavorByBonusType {
-    Simulation::Congress::Int amount = 0, bonus = -1;
-    bool Initialize(Simulation::Congress::Int amount_q8 = 0, Simulation::Congress::Int bonus_type = -1);
-    bool Apply(GameCore::Player::Congress&) const;
-    bool Remove(GameCore::Player::Congress&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2438080 0x2605c40
+struct AdjustPlayerSuzerainFavorByBonusType : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2605c40
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::MinorCivBonusTypes m_eMinorCivType;
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2438000
-struct AdjustPlayerSendInfluenceTokenFavorByBonusType {
-    Simulation::Congress::Int amount = 0, bonus = -1;
-    bool Initialize(Simulation::Congress::Int amount_q8 = 0, Simulation::Congress::Int bonus_type = -1);
-    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
-    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2438000 0x26046c0
+struct AdjustPlayerSendInfluenceTokenFavorByBonusType : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26046c0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::MinorCivBonusTypes m_eMinorCivType;
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2438020
-struct AdjustPlayerSendTradeRouteFavorByBonusType {
-    Simulation::Congress::Int amount = 0, bonus = -1;
-    bool Initialize(Simulation::Congress::Int amount_q8 = 0, Simulation::Congress::Int bonus_type = -1);
-    bool Apply(Simulation::TradeOperations::BonusFavor&) const;
-    bool Remove(Simulation::TradeOperations::BonusFavor&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2438020 0x2604c40
+struct AdjustPlayerSendTradeRouteFavorByBonusType : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2604c40
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::MinorCivBonusTypes m_eMinorCivType;
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2438100
-struct AdjustPlayerTradeRouteByBonusTypeModifier {
-    Simulation::Congress::Int amount = 0, bonus = -1;
-    bool Initialize(Simulation::Congress::Int amount_q8 = 0, Simulation::Congress::Int bonus_type = -1);
-    bool Apply(GameCore::Player::Congress&) const;
-    bool Remove(GameCore::Player::Congress&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2438100 0x26071c0
+struct AdjustPlayerTradeRouteByBonusTypeModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26071c0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::MinorCivBonusTypes m_eMinorCivType;
+    int m_iAmount;
 };
 
 } // namespace GameEffects::Effects

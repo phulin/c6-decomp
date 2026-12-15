@@ -8,7 +8,7 @@ rva	implementation	test	status	limits
 0x2159810	GameCore::Emergency::Manager::Find	tests/GameCore/Emergency/Manager.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
 0x22c55d0	GameCore::Emergency::Manager::size	tests/GameCore/Emergency/Manager.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
 0x2427f30	GameCore::Emergency::Instance::GetMemberPlayersEnd	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x242d850	GameCore::Emergency::Manager::FindEmergencyIndex	tests/GameCore/Congress/Manager.cpp test_emergency_gold	implemented	Supplied definition indices and unique hashes
+0x242d850	GameCore::Emergency::Manager::FindEmergencyIndex	tests/GameCore/Congress/Manager.cpp test_emergency_index	implemented	Supplied definition indices and unique hashes
 0x2430320	GameCore::Emergency::Instance::GetPlayerScore	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	64 score slots
 0x272eb70	GameCore::Emergency::Instance::GetStringData	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
 0x292a390	GameCore::Emergency::Manager::Get	tests/GameCore/Emergency/Manager.cpp test_manager_access	implemented	Per-game registry, missing or mismatched slots return null.
