@@ -230,7 +230,7 @@ rva	implementation	test	status	limits	header
 0x2432d00	GameEffects::Effects::AdjustUnitCombatStrength::~AdjustUnitCombatStrength	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/UnitCombat.hpp
 0x2432d40	GameEffects::Effects::AdjustUnitConvertsBarbarians::~AdjustUnitConvertsBarbarians	tools/effect_lifetimes.py	implemented	Complete cleanup in reverse member order.	GameEffects/Effects/ReligiousActions.hpp
 0x2432d70	GameEffects::Effects::AdjustUnitConvertsBarbarians::~AdjustUnitConvertsBarbarians	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/ReligiousActions.hpp
-0x2432d90	GameEffects::Effects::AdjustUnitDamage::~AdjustUnitDamage	tools/effect_lifetimes.py	implemented	Virtual destructor. Simulator adapter owns the context.	GameEffects/Effects/Attachment.hpp
+0x2432d90	GameEffects::Effects::AdjustUnitDamage::~AdjustUnitDamage	tools/effect_lifetimes.py	implemented	Virtual deletion through UnitEffect. No bound simulator context.	GameEffects/Effects/Attachment.hpp
 0x2432db0	GameEffects::Effects::AdjustUnitDomainProduction::~AdjustUnitDomainProduction	tools/effect_lifetimes.py	implemented	Complete cleanup in reverse member order.	GameEffects/Effects/Production.hpp
 0x2432de0	GameEffects::Effects::AdjustUnitDomainProduction::~AdjustUnitDomainProduction	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/Production.hpp
 0x2432e00	GameEffects::Effects::AdjustUnitEnableWallAttack::~AdjustUnitEnableWallAttack	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/UnitCombat.hpp
@@ -260,7 +260,7 @@ rva	implementation	test	status	limits	header
 0x2433140	GameEffects::Effects::AdjustUnitHiddenVisibility::~AdjustUnitHiddenVisibility	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/Movement.hpp
 0x2433160	GameEffects::Effects::AdjustUnitHolyCitiesCombatModifier::~AdjustUnitHolyCitiesCombatModifier	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/UnitCombat.hpp
 0x2433180	GameEffects::Effects::AdjustUnitIgnoreCliffWalls::~AdjustUnitIgnoreCliffWalls	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/UnitCombat.hpp
-0x24331a0	GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::~AdjustUnitIgnoreResourceMaintenance	tools/effect_lifetimes.py	implemented	Virtual destructor. Simulator adapter owns the context.	GameEffects/Effects/Attachment.hpp
+0x24331a0	GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::~AdjustUnitIgnoreResourceMaintenance	tools/effect_lifetimes.py	implemented	Virtual deletion through UnitEffect. No bound simulator context.	GameEffects/Effects/Attachment.hpp
 0x24331c0	GameEffects::Effects::AdjustUnitIgnoreRivers::~AdjustUnitIgnoreRivers	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/UnitCombat.hpp
 0x24331e0	GameEffects::Effects::AdjustUnitIgnoreShores::~AdjustUnitIgnoreShores	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/UnitCombat.hpp
 0x2433200	GameEffects::Effects::AdjustUnitIgnoreTerrainCost::~AdjustUnitIgnoreTerrainCost	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/Movement.hpp
@@ -434,12 +434,12 @@ rva	implementation	test	status	limits	header
 0x2434d00	GameEffects::Effects::PlayerEffect::~PlayerEffect	tools/effect_lifetimes.py	implemented	Abstract deleting slot traps.	GameEffects/Effects/PlayerEffect.hpp
 0x2434d10	GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion::~PlayerUnitsGrantRandomBasePromotion	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameCore/Player/Espionage.hpp
 0x2434d30	GameEffects::Effects::PurchaseProductionInCity::~PurchaseProductionInCity	tools/effect_lifetimes.py	implemented	Virtual destructor. Simulator adapter owns the context.	GameEffects/Effects/PurchaseProductionInCity.hpp
-0x2434d50	GameEffects::Effects::RestoreUnitMovement::~RestoreUnitMovement	tools/effect_lifetimes.py	implemented	Virtual destructor. Simulator adapter owns the context.	GameEffects/Effects/Attachment.hpp
+0x2434d50	GameEffects::Effects::RestoreUnitMovement::~RestoreUnitMovement	tools/effect_lifetimes.py	implemented	Virtual deletion through UnitEffect. No bound simulator context.	GameEffects/Effects/Attachment.hpp
 0x2434dc0	GameEffects::Effects::TreatCapitalAsHolyCity::~TreatCapitalAsHolyCity	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/Religion.hpp
 0x2434de0	GameEffects::Effects::TriggerGameMechanic::~TriggerGameMechanic	tools/effect_lifetimes.py	implemented	Complete cleanup in reverse member order.	GameEffects/Effects/World.hpp
 0x2434e10	GameEffects::Effects::TriggerGameMechanic::~TriggerGameMechanic	tools/effect_lifetimes.py	implemented	Virtual destructor. Simulator adapter owns the context.	GameEffects/Effects/World.hpp
 0x2434e30	GameEffects::Effects::UnitEffect::~UnitEffect	tools/effect_lifetimes.py	implemented	Abstract deleting slot traps.	GameEffects/Effects/Attachment.hpp
-0x2434e40	GameEffects::Effects::UnitTeleport::~UnitTeleport	tools/effect_lifetimes.py	implemented	Virtual destructor. Simulator adapter owns the context.	GameEffects/Effects/UnitTeleport.hpp
+0x2434e40	GameEffects::Effects::UnitTeleport::~UnitTeleport	tools/effect_lifetimes.py	implemented	Virtual deletion through UnitEffect. No bound simulator context.	GameEffects/Effects/UnitTeleport.hpp
 0x2434e60	GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier::~UnitTransferCityAsGiftAndApplyModifier	tools/effect_lifetimes.py	implemented	Complete cleanup in reverse member order.	GameEffects/Effects/GreatPersonActions.hpp
 0x2434e90	GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier::~UnitTransferCityAsGiftAndApplyModifier	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/GreatPersonActions.hpp
 0x2435750	GameEffects::Effects::AddDiploActionOverride::~AddDiploActionOverride	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameCore/Player/Diplomacy/Actions.hpp
@@ -757,7 +757,7 @@ rva	implementation	test	status	limits	header
 0x2438700	GameEffects::Effects::AdjustYieldPerTourismBomb::~AdjustYieldPerTourismBomb	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/RockBand.hpp
 0x2438720	GameEffects::Effects::AllDistrictsCultureBomb::~AllDistrictsCultureBomb	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/Culture.hpp
 0x2438740	GameEffects::Effects::AttachModifierIfPromotionClassMatches::~AttachModifierIfPromotionClassMatches	tools/effect_lifetimes.py	implemented	Complete cleanup in reverse member order.	GameEffects/Effects/Attachment.hpp
-0x2438770	GameEffects::Effects::AttachModifierIfPromotionClassMatches::~AttachModifierIfPromotionClassMatches	tools/effect_lifetimes.py	implemented	Virtual destructor. Simulator adapter owns the context.	GameEffects/Effects/Attachment.hpp
+0x2438770	GameEffects::Effects::AttachModifierIfPromotionClassMatches::~AttachModifierIfPromotionClassMatches	tools/effect_lifetimes.py	implemented	Virtual deletion through UnitEffect. No bound simulator context.	GameEffects/Effects/Attachment.hpp
 0x2438790	GameEffects::Effects::AttachModifierToMinorCivBonusType::~AttachModifierToMinorCivBonusType	tools/effect_lifetimes.py	implemented	Complete cleanup in reverse member order.	GameEffects/Effects/Attachment.hpp
 0x24387c0	GameEffects::Effects::AttachModifierToMinorCivBonusType::~AttachModifierToMinorCivBonusType	tools/effect_lifetimes.py	implemented	Virtual destructor. Simulator adapter owns the context.	GameEffects/Effects/Attachment.hpp
 0x24387e0	GameEffects::Effects::AttachModifierToPlayerType::~AttachModifierToPlayerType	tools/effect_lifetimes.py	implemented	Complete cleanup in reverse member order.	GameEffects/Effects/Attachment.hpp

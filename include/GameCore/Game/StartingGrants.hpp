@@ -123,6 +123,7 @@ struct EditableGreatPerson {
 }
 
 namespace GameEffects { struct Validation; }
+namespace Simulation::Modifiers { struct UnitServices; }
 
 namespace GameCore::Unit {
 
@@ -217,6 +218,7 @@ struct Instance {
     [[nodiscard]] Simulation::Initialization::Id GetActionCharges() const;
     [[nodiscard]] Simulation::Initialization::Id GetGreatPersonActionCharges() const;
     mutable std::shared_ptr<GameEffects::Objects::ModifierObject> modifier{};
+    std::weak_ptr<Simulation::Modifiers::UnitServices> unit_services{};
     [[nodiscard]] std::shared_ptr<GameEffects::Objects::ModifierObject> GetModifierObject() const;
     void SetModifierObject(std::shared_ptr<GameEffects::Objects::ModifierObject>) const;
 
@@ -508,6 +510,7 @@ struct StartingGrants {
     // External espionage and rock band components attach before gameplay initialization.
     std::function<void(UnitComponent, GameCore::Unit::Instance&)> construct_component{};
     const GameEffects::Validation* unit_validation = nullptr;
+    std::weak_ptr<Simulation::Modifiers::UnitServices> unit_services{};
     [[nodiscard]] std::optional<Research::BoostPlayer> FindBoostPlayer(Id owner);
     GrantPlayer& State(Id owner);
     [[nodiscard]] const UnitType* At(Hash index) const;

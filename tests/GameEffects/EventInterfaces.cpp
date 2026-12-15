@@ -1,4 +1,4 @@
-#include "GameEffects/EventInterfaces.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 
 #include <stdexcept>
 
@@ -59,5 +59,3 @@ int main() {
 // XP2 test 0x242fee0 ITradeRouteInterface::ITradeRouteInterface
 
 // XP2 test 0x2424a80 IUnitDeathInterface::IUnitDeathInterface
-
-// XP2 test 0x24300f0 IUnitInterface::IUnitInterface

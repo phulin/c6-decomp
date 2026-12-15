@@ -11,11 +11,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     using GameEffects::Effects::UnitEffect::Apply;
     using GameEffects::Effects::UnitEffect::Remove;
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Unit&) override;
-    bool Remove(const Unit&) override;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
     ~AdjustHealCharges() override;
-    explicit AdjustHealCharges(Simulation::Modifiers::AttachmentBindings&);
+    AdjustHealCharges();
 private:
     int m_Amount;  // 0x8
 };

@@ -1,8 +1,10 @@
+#include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
 #include "GameEffects/Effects/Combat.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameEffects/Instance.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 #include "Localization/String.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
@@ -19,14 +21,6 @@ using namespace Simulation::Modifiers;
 namespace init = Simulation::Initialization;
 namespace ev = Simulation::Modifiers::Events;
 
-struct UnitSubject final : GameEffects::Objects::ModifierObject, ev::UnitInterface {
-    explicit UnitSubject(GameCore::Unit::Instance& value) : unit(value) {}
-    GameCore::Unit::Instance* EditUnit() override { return &unit; }
-    const GameCore::Unit::Instance* GetUnit() const override { return &unit; }
-    ev::Component GetUnitComponentId() const override { return Simulation::UnitLifetime::GetComponentID(unit); }
-    GameCore::Unit::Instance& unit;
-};
-
 void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
@@ -34,12 +28,14 @@ void check(bool value, const char* why) {
 struct Fixture {
     Simulation::Test::ConstructionFixture map;
     init::MinorCivBonuses bonuses;
-    GameCore::Unit::Instance unit{0, 0, 7};
-    Object target = std::make_shared<UnitSubject>(unit);
+    GameCore::Unit::Instance& unit = map.grants.State(0).units.try_emplace(7, 0, 0, 7).first->second;
+    ev::Objects objects{map.cities, map.yields, {}};
+    GameEffects::Instance effects{objects.pool, {.unit_grants = &map.grants}};
+    Object target = objects.MakeObject(&unit);
     Object slots[3];
     std::shared_ptr<GameEffects::SimpleModifierDefinition> child = std::make_shared<GameEffects::SimpleModifierDefinition>();
     std::shared_ptr<GameEffects::SimpleModifierDefinition> parent = std::make_shared<GameEffects::SimpleModifierDefinition>();
-    GameEffects::ModifierSystem system;
+    GameEffects::ModifierSystem& system = effects.GetModifierSystem();
     AttachmentBindings bindings{&system, map.grants, bonuses,
         [this](const GameCore::Player::Instance& p) { return slots[p.GetID()]; },
         [this](const GameCore::Unit::Instance& u) { return &u == &unit ? target : Object{}; }};
@@ -56,7 +52,7 @@ struct Fixture {
         bonuses.indices["bonus"] = 5;
         map.grants.types.resize(1);
         map.grants.types[0].promotion_class = "SCOUT";
-        bindings.promotion_class = [](const Definition&) { return GameCore::Utilities::MakeHash("SCOUT"); };
+        map.game.player_to_index[0] = map.game.player_to_id[0] = 0;
         child->type = 1;
         child->id = "child";
         child->arguments = {{"A", "0"}, {"B", "1"}};
@@ -106,6 +102,7 @@ void defaults() {
     check(f.system.GetAllModifiers().empty(), "base hooks leave state alone");
     std::weak_ptr<GameEffects::Objects::ModifierObject> owner = f.target;
     params.Owner.reset();
+    f.unit.SetModifierObject({});
     f.target.reset();
     effect.reset();
     check(!owner.expired(), "bound simulator effect keeps its context");
@@ -161,20 +158,25 @@ void nested() {
 
 void promotion() {
     Fixture f;
-    GameEffects::Effects::AttachModifierIfPromotionClassMatches effect(f.bindings);
-    f.Register(3, "EFFECT_ATTACH_MODIFIER_IF_PROMOTION_CLASS_MATCHES");
-    check(effect.Initialize(f.parent) && !effect.Apply(f.slots[0]) && !effect.Remove(f.slots[1]),
+    static_assert(sizeof(GameEffects::Effects::UnitEffect) == 8);
+    f.parent->arguments.emplace_back("UnitPromotionClassType", "SCOUT");
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AttachModifierIfPromotionClassMatches> factory;
+    auto product = factory.Create({f.effects, std::make_shared<DefinitionRef>(f.parent), f.target});
+    auto& effect = dynamic_cast<GameEffects::Effects::AttachModifierIfPromotionClassMatches&>(*product);
+    check(!effect.Apply(f.slots[0], 1) && !effect.Remove(f.slots[1], 1),
           "no unit interface");
     f.unit.type = -1;
-    check(!effect.Apply(f.target), "missing unit definition");
+    check(!effect.Apply(f.target, 1), "missing unit definition");
     f.unit.type = 0;
-    check(effect.Apply(f.target) && !effect.UnitEffect::Remove(f.unit), "base unit removal no-op");
+    check(effect.Apply(f.target, 1) && !effect.UnitEffect::Remove(&f.unit), "base unit removal no-op");
     check(f.system.GetModifiersOwnedBy(f.target).at(0)->GetDefinition() == f.child,
           "conditional attach does not forward overrides");
     f.map.grants.types[0].promotion_class = "OTHER";
-    check(!effect.Remove(f.target) && !effect.Apply(f.unit), "recheck class on removal");
+    check(!effect.Remove(f.target, 1) && !effect.Apply(&f.unit), "recheck class on removal");
     f.map.grants.types[0].promotion_class = "SCOUT";
-    check(effect.Remove(f.target) && !effect.Remove(f.unit), "matching removal then no child");
+    check(effect.Remove(f.target, 1) && !effect.Remove(&f.unit), "matching removal then no child");
+    f.map.processor.players[0].valid = false;
+    check(!effect.Apply(f.target, 1) && !effect.Remove(f.target, 1), "missing unit owner");
 }
 
 void minors() {
@@ -216,12 +218,16 @@ struct UnitFixture : owner_tests::Fixture {
     Simulation::CityTransfer::Player player{world, 0};
     Simulation::CityTransfer::Roster roster{player};
     GameCore::Unit::Instance& unit = *grants.InitUnit(0, owner_tests::warrior, owner_tests::center);
-    init::MinorCivBonuses bonuses;
-    Object target = std::make_shared<UnitSubject>(unit);
-    AttachmentBindings bindings{nullptr, grants, bonuses, {}, {}};
+    GameCore::AI::ValueManager values{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields plots{map, values};
+    ev::Objects objects{cities, plots, {}};
+    GameEffects::Instance effects{objects.pool, {.unit_grants = &grants}};
+    UnitServices& services = *effects.units();
+    Object target = objects.MakeObject(&unit);
     std::shared_ptr<GameEffects::SimpleModifierDefinition> def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     UnitFixture() {
-        bindings.health = this;
+        game.player_to_index[0] = game.player_to_id[0] = game.players[0].id = 0;
+        services.health = this;
         trace.clear();
     }
     void Send(Simulation::Movement::Event e) override {
@@ -231,18 +237,40 @@ struct UnitFixture : owner_tests::Fixture {
         check(&u == &unit.health && delay && player == -1, "delayed death without attacker");
         lifetime.Kill(u, delay, player);
     }
-    Effect create(std::string_view name) {
-        auto factory = bindings.Factory(4, name);
-        check(factory && factory->type == 4 && !factory->validate(def), "unit effect registration");
+    GameEffects::EffectParameters parameters() { return {effects, std::make_shared<DefinitionRef>(def), target}; }
+    Effect create(const char* name) {
+        ModifierRegistry registry;
+        auto hash = GameCore::Utilities::MakeHash(name);
+        registry.rows.push_back({0, hash, 4});
+        RegisterEffects(registry, effects);
+        auto factory = registry.effects.at(0);
+        check(factory && factory->type == hash && !factory->validate(def), "unit effect registration");
         auto effect = factory->create(def, target);
         check(effect && !effect->apply({}, 4) && !effect->remove({}, 4), "reject nonunit subject");
         return *effect;
     }
 };
 
+void unit_teardown() {
+    Simulation::Test::ConstructionFixture map;
+    auto& unit = map.grants.State(0).units.try_emplace(9, 0, 0, 9).first->second;
+    GameEffects::ObjectPool pool;
+    GameEffects::ModifierEffectReference effect;
+    {
+        GameEffects::Instance game{pool, {.unit_grants = &map.grants}};
+        GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitDamage> factory;
+        auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        effect = factory.Create({game, std::make_shared<DefinitionRef>(def), {}});
+        check(effect && !unit.unit_services.expired(), "unit bound while game exists");
+    }
+    auto& product = dynamic_cast<GameEffects::Effects::AdjustUnitDamage&>(*effect);
+    check(unit.unit_services.expired() && !product.Apply(&unit) && !product.Remove(&unit),
+          "retained effect cannot use services after teardown");
+}
+
 void scenario_heal() {
     UnitFixture f;
-    f.bindings.unit_reports = &f;
+    f.services.unit_reports = &f;
     f.events.clear();
     auto zero = f.create("EFFECT_ADJUST_HEAL_CHARGES");
     check(zero.apply(f.target, 4) && zero.remove(f.target, 4) && f.events.empty(),
@@ -286,16 +314,16 @@ void domain_and_yield() {
     };
     check(free.apply(f.target, 4) && granted && f.stats.GetNumUnitsConstructed(1) == 1 &&
           !free.remove(f.target, 4) && player.units.size() == 2 &&
-          !GameEffects::Effects::GrantFreeUnitByDomain(f.bindings).SupportsRemove(),
+          !GameEffects::Effects::GrantFreeUnitByDomain().SupportsRemove(),
           "domain grant uses production eligibility and ignores purchase-only candidate");
-    GameCore::Unit::Instance unplaced{0, 1, 42};
-    unplaced.operations.location = init::invalid;
-    check(free.apply(std::make_shared<UnitSubject>(unplaced), 4) && player.units.size() == 2,
+    auto location = std::exchange(f.unit.operations.location, init::invalid);
+    check(free.apply(f.target, 4) && player.units.size() == 2,
           "invalid location succeeds without creation");
+    f.unit.operations.location = location;
 
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.yields = {{Simulation::PlotYield::food}, {Simulation::PlotYield::production}, {Simulation::PlotYield::gold}};
-    f.bindings.yields = &defs;
+    f.services.yields = &defs;
     rows[1].cost = 31;
     f.grants.economic = Simulation::Economic{67};
     f.def->arguments = {{"YieldType", "YIELD_GOLD"}, {"UnitCostPercent", "50"}};
@@ -363,7 +391,7 @@ void adjacent_strength() {
         auto missing = factory->create(f.def, owner);
         check(missing && missing->apply(attack, 8) && attack->GetCombat().attack == 8,
               "unknown unit type matches no neighbors");
-        auto wrong = factory->create(f.def, f.target);
+        auto wrong = factory->create(f.def, std::make_shared<GameEffects::Objects::ModifierObject>(0));
         check(wrong && !wrong->apply(attack, 8), "owner without player interface");
     }
     f.unit.operations.location = init::invalid;
@@ -391,7 +419,7 @@ void combat_adjustments() {
     check(health.strength_per_era == INT32_MIN, "strength delta wraps");
 
     Simulation::CoastalRaid::Capture capture{f.lifetime, f, f};
-    f.bindings.capture = &capture;
+    f.services.capture = &capture;
     f.grants.types[0].hash = GameCore::Utilities::MakeHash("UNIT_CAPTURE");
     f.grants.State(0).build_units = {1, -1};
     f.def->arguments = {{"CanCapture", "true"}, {"UnitType", "UNIT_CAPTURE"}};
@@ -413,14 +441,14 @@ void combat_adjustments() {
 
 void unit_damage() {
     UnitFixture f;
-    GameEffects::Effects::AdjustUnitDamage effect(f.bindings);
+    GameEffects::Effects::AdjustUnitDamage effect;
     auto& health = f.unit.health;
     health.damage = 12;
-    check(effect.GetTypeName() == "EFFECT_ADJUST_UNIT_DAMAGE" && effect.Initialize(f.def) &&
-          effect.Apply(f.unit) && health.damage == 12 && f.trace.empty(), "zero damage default");
+    check(std::string_view(effect.GetTypeName()) == "EFFECT_ADJUST_UNIT_DAMAGE" && effect.Initialize(f.parameters()) &&
+          effect.Apply(&f.unit) && health.damage == 12 && f.trace.empty(), "zero damage default");
     f.def->arguments = {{"Amount", "-14.5"}};
-    check(effect.Initialize(f.def) && effect.Apply(f.unit) && !health.damage &&
-          effect.Remove(f.unit) && health.damage == 15, "floor signed Q8 and reverse delta after clamp");
+    check(effect.Initialize(f.parameters()) && effect.Apply(&f.unit) && !health.damage &&
+          effect.Remove(&f.unit) && health.damage == 15, "floor signed Q8 and reverse delta after clamp");
     f.def->arguments = {{"Amount", "85.9"}};
     auto bound = f.create(effect.GetTypeName());
     check(bound.apply(f.target, 4) && health.damage == 100 && health.delayed_death &&
@@ -430,7 +458,7 @@ void unit_damage() {
 
 void unit_movement() {
     UnitFixture f;
-    GameEffects::Effects::RestoreUnitMovement effect(f.bindings);
+    GameEffects::Effects::RestoreUnitMovement effect;
     auto& move = f.moving(f.unit);
     move.remaining_q8 = 11;
     move.attacks_remaining = 0;
@@ -439,12 +467,12 @@ void unit_movement() {
         check(id == f.unit.id && value == 2, "restore bonus attacks on target");
         f.trace += "attacks ";
     };
-    check(effect.GetTypeName() == "EFFECT_RESTORE_UNIT_MOVEMENT" && effect.Initialize(f.def) &&
-          effect.Apply(f.unit) && move.remaining_q8 == 512 && move.attacks_remaining == 2 &&
+    check(std::string_view(effect.GetTypeName()) == "EFFECT_RESTORE_UNIT_MOVEMENT" && effect.Initialize(f.parameters()) &&
+          effect.Apply(&f.unit) && move.remaining_q8 == 512 && move.attacks_remaining == 2 &&
           f.trace == "restored attacks ", "restore movement before attacks by default");
     move.remaining_q8 = 100;
     move.attacks_remaining = 0;
-    check(!effect.Remove(f.unit) && move.remaining_q8 == 100 && !move.attacks_remaining,
+    check(!effect.Remove(&f.unit) && move.remaining_q8 == 100 && !move.attacks_remaining,
           "removal does nothing");
     f.def->arguments = {{"MovementOnly", "true"}};
     auto bound = f.create(effect.GetTypeName());
@@ -455,7 +483,7 @@ void unit_movement() {
 
 void unit_maintenance() {
     UnitFixture f;
-    GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance effect(f.bindings);
+    GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance effect;
     Simulation::ResourceClimate climate;
     Simulation::UnitActivation activation{0, climate};
     auto& move = f.moving(f.unit);
@@ -468,9 +496,9 @@ void unit_maintenance() {
     Simulation::PlayerUpkeep upkeep{f.techs, state.techs, state.treasury, f.culture, state.culture, influence, stock};
     upkeep.unit_activation = &activation;
     f.roster.manager.upkeep = &upkeep;
-    check(effect.GetTypeName() == "EFFECT_ADJUST_UNIT_IGNORE_RESOURCE_MAINTENANCE" &&
-          effect.Initialize(f.def) && effect.Apply(f.unit) && !record.GetIgnoreResourceMaintenance() &&
-          effect.Remove(f.unit) && record.GetIgnoreResourceMaintenance(), "default false removes to true");
+    check(std::string_view(effect.GetTypeName()) == "EFFECT_ADJUST_UNIT_IGNORE_RESOURCE_MAINTENANCE" &&
+          effect.Initialize(f.parameters()) && effect.Apply(&f.unit) && !record.GetIgnoreResourceMaintenance() &&
+          effect.Remove(&f.unit) && record.GetIgnoreResourceMaintenance(), "default false removes to true");
     f.def->arguments = {{"Ignore", "1"}};
     auto bound = f.create(effect.GetTypeName());
     check(bound.apply(f.target, 4) && f.unit.ignore_resource_maintenance, "ignore flag on roster");
@@ -485,6 +513,7 @@ void unit_maintenance() {
 
 int main() {
     try {
+        unit_teardown();
         scenario_heal();
         domain_and_yield();
         adjacent_strength();
@@ -508,7 +537,6 @@ int main() {
 
 // XP2 test 0x24d0d00 AttachModifierEffect::AttachModifierEffect
 
-// XP2 test 0x2616e80 AttachModifierIfPromotionClassMatches::AttachModifierIfPromotionClassMatches
 
 // XP2 test 0x2617400 AttachModifierToMinorCivBonusType::AttachModifierToMinorCivBonusType
 
@@ -523,5 +551,3 @@ int main() {
 // XP2 test 0x25834f0 GovernorEffect::GovernorEffect
 
 // XP2 test 0x2592790 TradeRouteEffect::TradeRouteEffect
-
-// XP2 test 0x2424860 UnitEffect::UnitEffect

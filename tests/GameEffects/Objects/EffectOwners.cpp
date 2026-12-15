@@ -356,6 +356,7 @@ void live_owners() {
 
 void interface_queries() {
     OwnerFixture f;
+    f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
     GameEffects::Objects::Player player(f.objects, &f.game.players[0], 3, 0xfffffffe);
     GameEffects::Objects::District district(f.objects, &f.district, 3, 0xfffffffe);
     GameEffects::Objects::Unit unit(f.objects, &f.unit, 3, 0xfffffffe);
@@ -376,10 +377,19 @@ void interface_queries() {
     const auto game_id = id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5);
     std::vector<const GameEffects::Objects::ModifierObject*> reports;
     f.objects.unsupported_interface = [&](const auto& object, auto type) {
-        check(type == player_id || type == city_id || type == district.GetTypeId(), "unsupported interface ID");
+        check(type == GameEffects::IUnitInterface::GetInterfaceTypeId() || type == player_id || type == city_id || type == district.GetTypeId(), "unsupported interface ID");
         reports.push_back(&object);
     };
     static_assert(sizeof(GameEffects::ICityInterface) == 8 && sizeof(GameEffects::IPlayerInterface) == 8);
+    static_assert(sizeof(GameEffects::IUnitInterface) == 8);
+    GameEffects::IModifierObject& unit_source = unit;
+    GameEffects::IModifierObject& no_unit = player;
+    check(unit_source.TryQueryInterface<GameEffects::IUnitInterface>() == static_cast<GameEffects::IUnitInterface*>(&unit) &&
+          unit_source.QueryInterface<GameEffects::IUnitInterface>()->EditUnit() == &f.unit, "editable unit interface");
+    check(!no_unit.TryQueryInterface<GameEffects::IUnitInterface>() && reports.empty() &&
+          !no_unit.QueryInterface<GameEffects::IUnitInterface>() && reports.size() == 1 &&
+          reports.front() == &player, "only required unit queries report");
+    reports.clear();
     GameEffects::IModifierObject& city_source = city;
     GameEffects::IModifierObject& no_city = player;
     check(city_source.TryQueryInterface<GameEffects::ICityInterface>() == static_cast<GameEffects::ICityInterface*>(&city) &&

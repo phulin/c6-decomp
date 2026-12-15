@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameEffects/EventInterfaces.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 
 #include <new>
 #include <string>

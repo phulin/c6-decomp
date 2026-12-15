@@ -12,26 +12,27 @@ const char* AdjustHealCharges::GetTypeName() { return "EFFECT_ADJUST_HEAL_CHARGE
 void AdjustHealCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x234d560
-bool AdjustHealCharges::Initialize(const Simulation::Modifiers::Definition& definition) {
-    GameEffects::ArgumentProcessor args(definition, context);
-    args.functions = data_.functions;
+bool AdjustHealCharges::Initialize(const EffectParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
     m_Amount = FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234d5e0
-bool AdjustHealCharges::Apply(const Unit& subject) {
-    auto* unit = data_.EditSubject(subject);
-    if (!unit || !data_.unit_reports) return false;
-    unit->religion.ChangeReligiousHealCharges(m_Amount, *data_.unit_reports);
+bool AdjustHealCharges::Apply(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services) return false;
+    if (!services->unit_reports) return false;
+    unit->religion.ChangeReligiousHealCharges(m_Amount, *services->unit_reports);
     return true;
 }
 
 // Linux XP2 RVA 0x234d600
-bool AdjustHealCharges::Remove(const Unit& subject) {
-    auto* unit = data_.EditSubject(subject);
-    if (!unit || !data_.unit_reports) return false;
-    unit->religion.ChangeReligiousHealCharges(int(0u - m_Amount), *data_.unit_reports);
+bool AdjustHealCharges::Remove(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services) return false;
+    if (!services->unit_reports) return false;
+    unit->religion.ChangeReligiousHealCharges(int(0u - m_Amount), *services->unit_reports);
     return true;
 }
 
@@ -39,6 +40,6 @@ bool AdjustHealCharges::Remove(const Unit& subject) {
 AdjustHealCharges::~AdjustHealCharges() = default;
 
 // Linux XP2 RVA 0x248fb60
-AdjustHealCharges::AdjustHealCharges(Simulation::Modifiers::AttachmentBindings& bindings) : GameEffects::Effects::UnitEffect(bindings) {}
+AdjustHealCharges::AdjustHealCharges() = default;
 
 } // namespace GameEffects::Effects

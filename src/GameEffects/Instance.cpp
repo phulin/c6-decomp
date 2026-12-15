@@ -1,4 +1,6 @@
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Utilities.hpp"
@@ -58,6 +60,12 @@ Instance::Instance(ObjectPool& pool, Simulation::Modifiers::EffectBindings bindi
     : pool_(pool), bindings_(std::move(bindings)), modifiers_(*this), requirements_(std::move(bindings_.requirements)),
       database_(modifiers_, requirements_), metadata_(*this), text_(*this),
       combat_(&modifiers_), plots_(&modifiers_) {
+    if (auto* grants = bindings_.unit_grants) {
+        units_ = std::make_shared<Simulation::Modifiers::UnitServices>(*this, *grants);
+        grants->unit_services = units_;
+        for (auto& [owner, player] : grants->players)
+            for (auto& [id, unit] : player.units) unit.unit_services = units_;
+    }
     if (bindings_.bind_events) bindings_.bind_events(events_);
     if (!bindings_.modifiers.resolve) bindings_.modifiers.resolve = requirements_.Resolver();
     Initialize();

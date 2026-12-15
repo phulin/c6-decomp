@@ -1,3 +1,5 @@
+#include "GameEffects/Instance.hpp"
+#include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/Effects/UnitTeleport.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
@@ -16,16 +18,6 @@ namespace uo = UnitOperations;
 
 constexpr PlotCoord home{6, 6}, away{10, 6}, port{7, 6}, distant{11, 6};
 constexpr Hash sea_hash = 0xc8ce5dfb, city_hash = 0x1e5838b9, air_hash = 0xc124d677;
-
-struct UnitSubject final : GameEffects::Objects::ModifierObject, Modifiers::Events::UnitInterface {
-    explicit UnitSubject(GameCore::Unit::Instance& value) : unit(value) {}
-    GameCore::Unit::Instance* EditUnit() override { return &unit; }
-    const GameCore::Unit::Instance* GetUnit() const override { return &unit; }
-    Modifiers::Events::Component GetUnitComponentId() const override {
-        return {static_cast<std::int16_t>(unit.owner), 1, unit.id};
-    }
-    GameCore::Unit::Instance& unit;
-};
 
 void check(bool condition, const char* what) {
     if (!condition) throw std::runtime_error(what);
@@ -226,11 +218,21 @@ struct Bermuda : Fixture {
     init::MinorCivBonuses bonuses;
     GameCore::Unit::Operations::Manager& actor = add(0);
     GameCore::Unit::Instance& unit = player.units.at(actor.context.unit_id);
-    Modifiers::Object target = std::make_shared<UnitSubject>(unit);
-    Modifiers::AttachmentBindings bindings{nullptr, grants, bonuses, {}, {}};
+    Modifiers::Events::Objects objects{cities, yields, {}};
+    GameEffects::Instance effects{objects.pool, {.unit_grants = &grants}};
+    Modifiers::Object target = objects.MakeObject(&unit);
     GameCore::Unit::Operations::TeleportTo handler{state};
-    GameEffects::Effects::UnitTeleport::Resolve resolve = [this](const GameCore::Unit::Instance& u) { return &actors.at(u.id); };
-    GameEffects::Effects::UnitTeleport effect{bindings, handler, pairs, resolve};
+    GameEffects::Effects::UnitTeleport effect;
+    Bermuda() {
+        game.player_to_index[0] = game.player_to_id[0] = game.players[0].id = 0;
+        processor.players[0].valid = true;
+        effects.units()->teleport = &handler;
+        effects.units()->pairs = &pairs;
+        effects.units()->operations = [this](const GameCore::Unit::Instance& u) { return &actors.at(u.id); };
+    }
+    GameEffects::EffectParameters parameters() {
+        return {effects, std::make_shared<Modifiers::DefinitionRef>(def), {}};
+    }
     std::shared_ptr<GameEffects::SimpleModifierDefinition> def =
         std::make_shared<GameEffects::SimpleModifierDefinition>();
 
@@ -247,44 +249,44 @@ void teleport_parameters() {
     GameEffects::TypeInfo info;
     info.CommonName("original");
     GameEffects::Effects::UnitTeleport::GetTypeInfo(info);
-    check(GameEffects::Effects::UnitTeleport::GetTypeName() == "EFFECT_UNIT_TELEPORT" &&
+    check(std::string_view(GameEffects::Effects::UnitTeleport::GetTypeName()) == "EFFECT_UNIT_TELEPORT" &&
           std::string_view(info.GetCommonName()) == "original" && info.GetArguments().empty(),
           "teleport name and empty type info update");
     check(effect.min_range == 0 && effect.max_range == 9999 && effect.keep_domain, "constructor");
     f.def->arguments = {{"MinRange", "3.75"}, {"MaxRange", "1"}, {"KeepDomain", "0"}};
-    check(effect.Initialize(f.def) && effect.min_range == 3 && effect.max_range == 3 &&
+    check(effect.Initialize(f.parameters()) && effect.min_range == 3 && effect.max_range == 3 &&
           effect.keep_domain, "Q8 floor, reversed bounds and fixed domain flag");
     f.def->arguments = {{"MinRange", "-2"}, {"MaxRange", "-0.25"}};
-    check(effect.Initialize(f.def) && !effect.min_range && !effect.max_range, "negative bounds");
+    check(effect.Initialize(f.parameters()) && !effect.min_range && !effect.max_range, "negative bounds");
     f.def->arguments.clear();
-    check(effect.Initialize(f.def) && !effect.min_range && effect.max_range == 9999, "restore defaults");
+    check(effect.Initialize(f.parameters()) && !effect.min_range && effect.max_range == 9999, "restore defaults");
 }
 
 void teleport_gates() {
     Bermuda f;
     auto& a = f.actor;
-    check(!f.effect.Apply(f.unit) && !f.effect.Apply(Modifiers::Object{}), "land and missing subjects");
+    check(!f.effect.Apply(&f.unit) && !f.effect.Apply({}, 1), "land and missing subjects");
     f.ocean();
     const auto parent = f.district(f.harbor);
     const auto child = f.air.units.front().GetComponentID();
     f.pairs.AddChild(parent, child);
-    check(f.effect.Apply(f.unit) && a.operations.queue.empty(), "paired child is a successful no-op");
+    check(f.effect.Apply(&f.unit) && a.operations.queue.empty(), "paired child is a successful no-op");
     f.pairs.RemoveChild(parent, child);
     auto& peer = f.escort(a);
-    check(f.effect.Apply(f.player.units.at(peer.context.unit_id)) && peer.operations.queue.empty() &&
+    check(f.effect.Apply(&f.player.units.at(peer.context.unit_id)) && peer.operations.queue.empty() &&
           f.validations.empty() && !f.gameplay.calls, "only formation member zero searches");
     f.status = 2;
-    check(f.effect.Apply(f.unit) && f.validations == std::vector<Hash>{0} &&
+    check(f.effect.Apply(&f.unit) && f.validations == std::vector<Hash>{0} &&
           a.operations.queue.empty() && !f.gameplay.calls && f.gameplay.seed == 78,
           "all destinations rejected, no random draw");
     f.status = 1;
-    check(f.effect.Apply(f.unit) && a.operations.queue.size() == 1 && f.gameplay.calls == 1 &&
+    check(f.effect.Apply(&f.unit) && a.operations.queue.size() == 1 && f.gameplay.calls == 1 &&
           f.gameplay.seed == 174855535 && a.operations.queue.front().parameters->target == away,
           "single candidate still draws once");
     check(a.Activate() == ops::Result::continued && a.operations.location == away &&
           peer.operations.location == away && a.operations.queue.empty() && f.gameplay.calls == 1,
           "activate queued teleport for the formation without a second draw");
-    check(f.effect.Remove(f.unit) && a.operations.location == away && f.gameplay.calls == 1,
+    check(f.effect.Remove(&f.unit) && a.operations.location == away && f.gameplay.calls == 1,
           "removal leaves the unit in place");
 }
 
@@ -300,21 +302,19 @@ void teleport_order() {
         return 1;
     };
     f.def->arguments = {{"MaxRange", "1"}};
-    auto factory = Modifiers::MakeEffectFactory(1, [&] {
-        return std::make_shared<GameEffects::Effects::UnitTeleport>(f.bindings, f.handler, f.pairs, f.resolve);
-    });
-    auto effect = factory.create(f.def, {});
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::UnitTeleport> factory;
+    auto effect = factory.Create(f.parameters());
     f.gameplay.Initialize(3);
     auto& queue = f.actor.operations.queue;
     queue.emplace_back(f.request(city_hash, port));
-    check(effect && effect->apply(f.target, 0) && visited == expected &&
+    check(effect && effect->Apply(f.target, 0) && visited == expected &&
           f.gameplay.seed == 3310558080u && f.gameplay.calls == 1 && !f.map_rng.calls,
           "opposite center, clipped ring order, inclusive maximum and gameplay draw");
     check(queue.size() == 2 && queue.front().parameters->target == port &&
           queue.back().runtime_id == 2 && queue.back().parameters->target == expected[3] &&
           queue.back().push_turn == f.actor.context.turn && f.actor.operations.location == home &&
           f.moved.empty(), "append after existing order without activation");
-    check(effect->remove(f.target, 0) && queue.size() == 2 && f.gameplay.calls == 1,
+    check(effect->Remove(f.target, 0) && queue.size() == 2 && f.gameplay.calls == 1,
           "removal does not cancel the order");
 }
 
@@ -325,7 +325,7 @@ void teleport_rejection() {
     f.water({14, 1});
     f.def->arguments = {{"MinRange", "1"}, {"MaxRange", "1"}};
     auto& a = f.actor;
-    check(f.effect.Initialize(f.def) && f.effect.Apply(f.unit) && a.operations.queue.size() == 1 &&
+    check(f.effect.Initialize(f.parameters()) && f.effect.Apply(&f.unit) && a.operations.queue.size() == 1 &&
           a.operations.queue.front().parameters->target == PlotCoord{14, 1},
           "positive minimum excludes the opposite center");
     f.yields.plots.at(30).feature = 0;
@@ -336,7 +336,7 @@ void teleport_rejection() {
     Registry missing(f.rows);
     missing.Initialize();
     missing.Bind(f.contexts.at(a.context.unit_id));
-    check(f.effect.Apply(f.unit) && a.operations.queue.empty() && f.gameplay.calls == 2 &&
+    check(f.effect.Apply(&f.unit) && a.operations.queue.empty() && f.gameplay.calls == 2 &&
           f.moved.empty(), "failed request creation does not roll back the draw");
 }
 
@@ -361,12 +361,12 @@ void teleport_limit() {
           visited == std::vector<PlotCoord>{port}, "stop validating after candidate 37");
     visited.clear();
     f.gameplay.Initialize(35);
-    check(f.effect.Apply(f.unit) && visited.size() == 37 && f.gameplay.seed == 4263307552u &&
+    check(f.effect.Apply(&f.unit) && visited.size() == 37 && f.gameplay.seed == 4263307552u &&
           f.gameplay.calls == 1 && f.actor.operations.queue.back().parameters->target == visited[36],
           "last candidate is reachable with a bound of 37");
     f.def->arguments = {{"MinRange", "2000"}};
     visited.clear();
-    check(f.effect.Initialize(f.def) && f.effect.Apply(f.unit) &&
+    check(f.effect.Initialize(f.parameters()) && f.effect.Apply(&f.unit) &&
           !visited.empty() && visited.front() == PlotCoord{2,8} && f.gameplay.calls == 2,
           "minimum saturates at the half-width, wrapped first point on ring eight");
 }

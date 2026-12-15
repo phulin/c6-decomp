@@ -1,3 +1,4 @@
+#include "GameEffects/Instance.hpp"
 #include "GameCore/Unit/Operations/XP3/SacrificeUnit.hpp"
 #include "GameEffects/Effects/AdjustUnitDisasterCharges.hpp"
 #include "GameCore/Game/RandomEvents/Operations.hpp"
@@ -570,15 +571,15 @@ void units() {
 void disaster_charges() {
     Fixture f;
     auto& unit = f.unit(2, 1, 0, 2, true);
-    init::MinorCivBonuses bonuses;
-    Modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
-    bindings.lifetime = &f.lifetime;
-    bindings.unit_reports = &f;
-    GameEffects::Effects::AdjustUnitDisasterCharges effect(bindings);
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects{pool, {.unit_grants = &f.grants}};
+    effects.units()->lifetime = &f.lifetime;
+    effects.units()->unit_reports = &f;
+    GameEffects::Effects::AdjustUnitDisasterCharges effect;
     auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
     definition->arguments = {{"Amount", "2.75"}};
-    check(bindings.Factory(1, effect.GetTypeName()) && effect.Initialize(definition) && effect.Apply(unit) &&
-          effect.Remove(unit) && !unit.GetDisasterCharges() && !unit.operations.IsDelayedDeath(),
+    check(effect.Initialize({effects, std::make_shared<Modifiers::DefinitionRef>(definition), {}}) && effect.Apply(&unit) &&
+          effect.Remove(&unit) && !unit.GetDisasterCharges() && !unit.operations.IsDelayedDeath(),
           "cannot recharge or kill an exhausted unit");
     unit.ChangeDisasterCharges(-1, &f);
     unit.ChangeDisasterCharges(0, &f);
@@ -586,9 +587,9 @@ void disaster_charges() {
           f.operation_events[0].second == ops::Event{ops::EventType(0xb2176dc4), 0, 0, 0},
           "nonzero adjustment reports even when clamped");
     unit.ChangeDisasterCharges(1, &f);
-    check(effect.Apply(unit) && unit.GetDisasterCharges() == 3 && effect.Remove(unit) &&
+    check(effect.Apply(&unit) && unit.GetDisasterCharges() == 3 && effect.Remove(&unit) &&
           unit.GetDisasterCharges() == 1 && !unit.operations.IsDelayedDeath(), "promotion and reversal");
-    check(effect.Remove(unit) && !unit.GetDisasterCharges() && unit.operations.IsDelayedDeath() &&
+    check(effect.Remove(&unit) && !unit.GetDisasterCharges() && unit.operations.IsDelayedDeath() &&
           f.operation_events.back().second == ops::Event{ops::EventType(0xb2176dc4), 0, 0, 1},
           "charge removal clamps before delayed kill");
 }

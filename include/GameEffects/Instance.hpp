@@ -12,6 +12,7 @@
 #include <vector>
 
 namespace Simulation::Diplomacy { struct DiplomacyEffectContext; }
+namespace Simulation::Initialization { struct StartingGrants; }
 
 namespace GameEffects {
 
@@ -162,6 +163,8 @@ struct DatabaseUtility {
 
 namespace Simulation::Modifiers {
 
+struct UnitServices;
+
 struct EffectBindings {
     ModifierRegistry modifiers;
     GameEffects::RequirementSystem::Registry requirements;
@@ -169,6 +172,7 @@ struct EffectBindings {
     std::function<void()> initialize_logging;
     std::function<void(Validation&)> before_load, after_load;
     Diplomacy::DiplomacyEffectContext* diplomacy = nullptr;
+    Initialization::StartingGrants* unit_grants = nullptr;
 };
 
 }
@@ -181,6 +185,7 @@ public:
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;
     void Initialize();
+    Simulation::Modifiers::UnitServices* units() const { return units_.get(); }
     ObjectPool& pool() { return pool_; }
     Simulation::Diplomacy::DiplomacyEffectContext* diplomacy() const { return bindings_.diplomacy; }
 
@@ -219,6 +224,7 @@ public:
 private:
     ObjectPool& pool_;
     Simulation::Modifiers::EffectBindings bindings_;
+    std::shared_ptr<Simulation::Modifiers::UnitServices> units_;
     ModifierSystem modifiers_;
     RequirementSystem requirements_;
     DatabaseUtility database_;

@@ -64,13 +64,13 @@ rva	implementation	test	status	limits
 0x23710b0	GameEffects::Effects::RestoreUnitMovement::Initialize	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	-
 0x2371110	GameEffects::Effects::RestoreUnitMovement::Apply	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	Owner roster supplies the movement and attack managers.
 0x2371160	GameEffects::Effects::RestoreUnitMovement::Remove	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	-
-0x2371be0	GameEffects::Effects::UnitEffect::Apply	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
-0x2371c20	GameEffects::Effects::UnitEffect::Remove (object)	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
-0x2371c60	GameEffects::Effects::UnitEffect::Remove (unit)	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
+0x2371be0	GameEffects::Effects::UnitEffect::Apply	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Required unit query, virtual editor at slot zero and typed apply at 0x68. Host also guards null objects.
+0x2371c20	GameEffects::Effects::UnitEffect::Remove (object)	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Same query and editor as Apply, then slot 0x70. Null interface or missing unit returns false.
+0x2371c60	GameEffects::Effects::UnitEffect::Remove (unit)	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Default typed removal returns false.
 0x23d8c00	GameEffects::Effects::AttachModifierIfPromotionClassMatches::GetTypeName	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
-0x23d8c90	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Initialize	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
-0x23d8dc0	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Apply	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Host supplies interface and object bindings.
-0x23d8e90	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Remove	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Host supplies interface and object bindings.
+0x23d8c90	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Initialize	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Resolve UnitPromotionClassType against names present in the supplied unit rows. Full class catalog unavailable.
+0x23d8dc0	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Apply	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Uses the live unit modifier object and the game modifier system.
+0x23d8e90	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Remove	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Uses the live unit modifier object and the game modifier system.
 0x23d8fd0	GameEffects::Effects::AttachModifierToMinorCivBonusType::GetTypeName	tests/GameEffects/Effects/Attachment.cpp minors	implemented	-
 0x23d9060	GameEffects::Effects::AttachModifierToMinorCivBonusType::Initialize	tests/GameEffects/Effects/Attachment.cpp minors	implemented	-
 0x23d9190	GameEffects::Effects::AttachModifierToMinorCivBonusType::Apply	tests/GameEffects/Effects/Attachment.cpp minors	implemented	Host supplies interface and object bindings.
@@ -84,18 +84,23 @@ rva	implementation	test	status	limits
 0x23f9d40	GameEffects::SimpleModifierDefinition::WithArguments lambda	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
 0x23fcba0	GameEffects::Effects::AttachModifierEffect::Initialize lambda	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
 0x23fcc00	GameEffects::Effects::AttachModifierEffect::Remove lambda	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Host supplies interface and object bindings.
-0x2419c10	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Remove lambda	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Host supplies interface and object bindings.
+0x2419c10	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Remove lambda	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Uses the live unit modifier object and the game modifier system.
 0x2419cd0	GameEffects::Effects::AttachModifierToMinorCivBonusType::Remove lambda	tests/GameEffects/Effects/Attachment.cpp minors	implemented	Host supplies interface and object bindings.
 0x2419d90	GameEffects::Effects::AttachModifierToPlayerType::Remove lambda	tests/GameEffects/Effects/Attachment.cpp players	implemented	Host supplies interface and object bindings.
 0x20dd650	GameEffects::ArgumentProcessor::GetDefinitionIndex(Unit)	tests/GameEffects/ArgumentProcessor.cpp unit_index	implemented	Unit definitions supplied in collection index order.
 0x243bc60	GameEffects::Effects::BaseEffect::BaseEffect	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	DWARF size 8. Constructs IModifierEffect. The simulator adapter retains the owner separately.
 0x2468510	GameEffects::Effects::CityEffect::CityEffect	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	DWARF size 8. Constructs BaseEffect. City dispatch occupies slots 0x68 and 0x70.
-0x24b4c70	GameEffects::Effects::AdjustUnitDamage::AdjustUnitDamage	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	Borrowed simulator bindings replace native dispatch tables.
-0x24be310	GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::AdjustUnitIgnoreResourceMaintenance	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	Borrowed simulator bindings replace native dispatch tables.
-0x24fa170	GameEffects::Effects::RestoreUnitMovement::RestoreUnitMovement	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	Borrowed simulator bindings replace native dispatch tables.
+0x24b4c70	GameEffects::Effects::AdjustUnitDamage::AdjustUnitDamage	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	Native UnitEffect base. Runtime services are game-owned.
+0x24be310	GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::AdjustUnitIgnoreResourceMaintenance	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	Native UnitEffect base. Runtime services are game-owned.
+0x24fa170	GameEffects::Effects::RestoreUnitMovement::RestoreUnitMovement	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	Native UnitEffect base. Runtime services are game-owned.
 0x241eeb0	GameEffects::IModifierObject::TryQueryInterface<GameEffects::IPlayerInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	Dispatch by player interface GUID through slot 0x18 without reporting failure.
 0x241f3a0	GameEffects::IModifierObject::QueryInterface<GameEffects::IPlayerInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	Dispatch by player interface GUID through slot 0x18 and request unsupported interface reporting.
 0x242fc20	GameEffects::ICityInterface::ICityInterface	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	DWARF size 8. Default constructor installs the interface vptr at offset zero.
 0x242fc30	GameEffects::IPlayerInterface::IPlayerInterface	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	DWARF size 8. Default constructor installs the interface vptr at offset zero.
 0x241ee30	GameEffects::IModifierObject::TryQueryInterface<GameEffects::ICityInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	City interface GUID through slot 0x18 with report=false.
 0x241f180	GameEffects::IModifierObject::QueryInterface<GameEffects::ICityInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	City interface GUID through slot 0x18 with report=true.
+0x241eef0	GameEffects::IModifierObject::TryQueryInterface<GameEffects::IUnitInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	Unit GUID, slot 0x18, report false.
+0x241f420	GameEffects::IModifierObject::QueryInterface<GameEffects::IUnitInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	Unit GUID, slot 0x18, report true.
+0x24300f0	GameEffects::IUnitInterface::IUnitInterface	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	DWARF size 8. Interface vptr, then EditUnit, GetUnit and GetUnitComponentId virtual slots.
+0x2424860	GameEffects::Effects::UnitEffect::UnitEffect	tests/GameEffects/Effects/Attachment.cpp promotion, unit_teardown, tools/effect_lifetimes.py	implemented	DWARF size 8. BaseEffect constructor then UnitEffect vptr. GameEffects owns simulation services, units borrow them weakly. Managers must outlive use. Computed checks only.
+0x2616e80	GameEffects::Effects::AttachModifierIfPromotionClassMatches::AttachModifierIfPromotionClassMatches	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	UnitEffect construction followed by derived vptr and empty modifier ID. Host string layout.

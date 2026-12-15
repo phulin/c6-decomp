@@ -1,4 +1,5 @@
 #include "GameEffects/EventInterfaces.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 
 #include <bit>
 
@@ -265,15 +266,7 @@ void IUnitDeathInterface::Construct() {
     ::xp2::unimplemented(0x2424a80);
 }
 
-// XP2 pending 0x24300f0
-void IUnitInterface::Construct() {
-    /* XP2 assembly
-    0x24300f0: mov    rax,QWORD PTR [rip+0x16e2859]        # 3b12950 <vtable for GameEffects::IUnitInterface+0xa1c98>
-    0x24300f7: add    rax,0x10
-    0x24300fb: mov    QWORD PTR [rdi],rax
-    0x24300fe: ret
-    */
-    ::xp2::unimplemented(0x24300f0);
-}
+// Linux XP2 RVA 0x24300f0
+IUnitInterface::IUnitInterface() = default;
 
 } // namespace GameEffects

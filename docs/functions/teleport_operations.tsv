@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x1fe25b0	Simulation::TeleportOperations::IsCity	tests/GameCore/Unit/Operations/TeleportTo.cpp lookup	implemented	-
 0x206dfe0	Simulation::TeleportOperations::GetOperation	tests/GameCore/Unit/Operations/TeleportTo.cpp city_gates	implemented	-
 0x20b4490	Simulation::TeleportOperations::IsSpy	tests/GameCore/Unit/Operations/TeleportTo.cpp city_gates	implemented	-
-0x2371c70	GameEffects::Effects::UnitTeleport::UnitTeleport	tests/GameCore/Unit/Operations/TeleportTo.cpp teleport_parameters	implemented	Borrowed unit effect bindings, handler, pairing table and unit-to-manager lookup.
+0x2371c70	GameEffects::Effects::UnitTeleport::UnitTeleport	tests/GameCore/Unit/Operations/TeleportTo.cpp teleport_parameters	implemented	UnitEffect construction, ranges 0 and 9999, keep-domain flag true. Handler and pairing services live outside the product.
 0x2371ca0	GameEffects::Effects::UnitTeleport::GetTypeName	tests/GameCore/Unit/Operations/TeleportTo.cpp teleport_parameters	implemented	-
 0x2371cb0	GameEffects::Effects::UnitTeleport::GetTypeInfo	tests/GameCore/Unit/Operations/TeleportTo.cpp teleport_parameters	implemented	-
 0x2371cc0	GameEffects::Effects::UnitTeleport::Initialize	tests/GameCore/Unit/Operations/TeleportTo.cpp teleport_parameters	implemented	Uses the shared modifier argument processor with supplied context.

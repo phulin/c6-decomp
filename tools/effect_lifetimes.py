@@ -167,6 +167,23 @@ def verify_native(native, records):
                 base = NS + "PlayerEffect"
             require(len(layout["bases"]) == 1 and layout["bases"][0]["name"] == base and
                     layout["size"] == offset + 24 and members == fields, name)
+        if name == "UnitEffect":
+            table = tables[name]
+            constructor = native.body("0x2424860")
+            require(layout["size"] == 8 and layout["bases"][0]["name"] == NS + BASE and
+                    table["0x28"] == "0x2371be0" and table["0x30"] == "0x2371c20" and
+                    table["0x68"] == "__cxa_pure_virtual" and table["0x70"] == "0x2371c60" and
+                    native.body(table["0x70"]) == ("xor eax,eax", "ret") and
+                    constructor == SAVE + ("call 1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>",
+                                           "mov rax,QWORD PTR [rip+0x16f1c20] # 3b16490 <vtable for GameEffects::Effects::UnitEffect+0xcba18>",
+                                           "add rax,0x10", "mov QWORD PTR [rbx],rax", "pop rbx", "ret") and
+                    got[0x3b16490] == "_ZTVN11GameEffects7Effects10UnitEffectE", name)
+            imports[0x1f92e60] = symbol(NS + BASE, "C2")
+            for slot, typed in (("0x28", "0x68"), ("0x30", "0x70")):
+                body = native.body(table[slot])
+                require("QueryInterface<GameEffects::IUnitInterface>()@plt" in body[3] and
+                        body[8] == "call QWORD PTR [rcx]" and body[12] == f"mov rcx,QWORD PTR [rcx+{typed}]" and
+                        body[-4:] == ("jmp rcx", "xor eax,eax", "pop rbx", "ret"), name)
         cleanup[name] = complete_body(native, entries["D2"], layout, got) if "D2" in entries else []
         if name == TRACKED:
             require(name not in tables and "D0" not in entries, name)
@@ -263,7 +280,7 @@ def verify_host(records, cleanup, abstract):
     inherited = set()
     for address, record in records.items():
         owner = record["implementation"].split("::~")[1]
-        if not cleanup[owner] and re.search(r"struct " + owner + r" : (City|Player)Effect \{",
+        if not cleanup[owner] and re.search(r"struct " + owner + r" : (City|Player|Unit)Effect \{",
                                            source[record["header"]]):
             inherited.add(owner)
         pattern = (r"// Linux XP2 RVA [^\n]*" + address + r"[^\n]*\n"
@@ -301,7 +318,7 @@ def verify_host(records, cleanup, abstract):
         if name in ("AddFavor", "AdjustUnitBuildCharges"):
             kinds = ["_Function_base"]
         if name in ("GrantFreeUnitByClass", "GrantFreeUnitInCity", "GrantInfluenceToken",
-                    "AdjustCityPopulation", "UnitTeleport", "AdjustPlayerValidBuilding"):
+                    "AdjustCityPopulation", "AdjustPlayerValidBuilding"):
             kinds.append("_Function_base")
         if name == "AdjustMostAdvancedStrategicResourceCount":
             kinds.append("ResourceEffects")
@@ -331,7 +348,7 @@ def verify_host(records, cleanup, abstract):
                                   f"lea rdi,[rbx+{first_offset:#x}]", "call " + calls[1])
                     and body[9:] == RESTORE + ("jmp " + calls[2],), f"{name}: wrong member offsets")
             continue
-        elif name == "AdjustDiplomaticActionPreference":
+        elif name in ("AdjustDiplomaticActionPreference", "AttachModifierIfPromotionClassMatches"):
             kinds.append(BASE)
         elif end[0][4:] in contexts:
             kinds = ["__shared_ptr", BASE]
@@ -344,6 +361,9 @@ def verify_host(records, cleanup, abstract):
     for module in ("GameEffects/Effects/Attachment", "GameEffects/Effects/World"):
         adapters.update(emitted([ROOT / f"src/{module}.cpp"], []))
     adapters.update(emitted([ROOT / "src/GameEffects/Effects/Diplomacy.cpp"], []))
+    require(adapters[symbol(NS + "UnitEffect", "C2")] == SAVE + (
+        "call " + symbol(NS + BASE, "C2"), "mov _ZTVN11GameEffects7Effects10UnitEffectE",
+        "add rax,0x10", "mov QWORD PTR [rbx],rax", "pop rbx", "ret"), "unit base construction")
     for name in abstract:
         require(adapters[symbol(NS + name, "D0")] == ("ud2",), name)
     require(adapters[symbol("GameEffects::Effects::DoNothing", "D0")] ==

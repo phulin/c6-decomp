@@ -28,6 +28,7 @@ const Simulation::Initialization::UnitType* Instance::GetDefinition(const Simula
 
 // Linux XP2 RVA 0x2c1c640
 bool Instance::InitializeInstance(const Simulation::Initialization::StartingGrants& grants, Simulation::Initialization::Hash key) {
+    unit_services = grants.unit_services;
     operations.location.SetInvalid();
     direction = ai_type = -1;
     processed_turn = false;

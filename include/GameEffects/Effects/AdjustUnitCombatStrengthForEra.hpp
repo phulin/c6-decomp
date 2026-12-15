@@ -9,16 +9,16 @@ class AdjustUnitCombatStrengthForEra : public GameEffects::Effects::UnitEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    explicit AdjustUnitCombatStrengthForEra(Simulation::Modifiers::AttachmentBindings& bindings);
+    AdjustUnitCombatStrengthForEra();
     ~AdjustUnitCombatStrengthForEra() override;
     using GameEffects::Effects::UnitEffect::Apply;
     using GameEffects::Effects::UnitEffect::Remove;
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Unit& object) override;
-    bool Remove(const Unit& object) override;
-    [[nodiscard]] int GetEraAmount(const Unit& object) const;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference object) override;
+    bool Remove(UnitReference object) override;
+    [[nodiscard]] int GetEraAmount(UnitReference object) const;
 private:
-    bool Change(const Unit& object, int delta);
+    bool Change(UnitReference object, int delta);
     GameEffects::Effects::StrengthTypes m_eType;  // 0x8
     int m_iAncientEraAmount;  // 0xc
     int m_iMedievalEraAmount;  // 0x10

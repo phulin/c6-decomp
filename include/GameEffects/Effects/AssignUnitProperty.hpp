@@ -11,13 +11,13 @@ class AssignUnitProperty : public GameEffects::Effects::UnitEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    explicit AssignUnitProperty(Simulation::Modifiers::AttachmentBindings&);
+    AssignUnitProperty();
     ~AssignUnitProperty() override;
     using GameEffects::Effects::UnitEffect::Apply;
     using GameEffects::Effects::UnitEffect::Remove;
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Unit&) override;
-    bool Remove(const Unit&) override;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
 private:
     uint32_t m_Key;  // 0x8
     std::string m_Value;  // 0x10

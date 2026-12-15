@@ -1,7 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
-#include "GameEffects/EventInterfaces.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Combat/Results.hpp"
 
 #include <string>

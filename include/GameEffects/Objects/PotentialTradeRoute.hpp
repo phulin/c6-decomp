@@ -2,7 +2,7 @@
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
-#include "GameEffects/EventInterfaces.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/Objects/TradeRoute.hpp"
 
 #include <string>

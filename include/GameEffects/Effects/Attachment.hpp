@@ -105,18 +105,24 @@ struct AttachmentBindings {
     std::function<Object(const GameCore::Player::Instance&)> player_object;
     std::function<Object(const GameCore::Unit::Instance&)> unit_object;
 
-    // Optional definition resolvers and registered numeric functions.
-    std::function<std::uint32_t(const Definition&)> promotion_class{};
     std::span<const GameEffects::ArgumentFunction> functions{};
-    // Optional damage callbacks when the owner's unit end-turn service is absent.
+    [[nodiscard]] std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
+};
+
+// Borrow simulation components for the lifetime of this game's effects instance.
+// Units have weak links so retained subjects cannot keep game services alive.
+struct UnitServices {
+    GameEffects::Instance& game;
+    Initialization::StartingGrants& grants;
     Combat::HealthEffects* health = nullptr;
     const GameCore::AI::ValueManager* yields = nullptr;
     GameCore::Combat::Manager* combat_world = nullptr;
     GameCore::Unit::Manager* lifetime = nullptr;
     SkipTurn::Effects* unit_reports = nullptr;
     CoastalRaid::Capture* capture = nullptr;
-    GameCore::Unit::Instance* EditSubject(const GameCore::Unit::Instance&) const;
-    [[nodiscard]] std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
+    const GameCore::Unit::Operations::TeleportTo* teleport = nullptr;
+    const GameCore::ObjectPairing::Manager* pairs = nullptr;
+    std::function<GameCore::Unit::Operations::Manager*(const GameCore::Unit::Instance&)> operations{};
 };
 
 }
@@ -189,31 +195,24 @@ public:
 };
 
 // Linux XP2 RVA 0x2434e30
-struct UnitEffect : Simulation::Modifiers::ObjectEffectAdapter {
-    using Unit = GameCore::Unit::Instance;
-    explicit UnitEffect(Simulation::Modifiers::AttachmentBindings& data) : data_(data) {}
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Remove(const Simulation::Modifiers::Object&) override;
-    virtual bool Apply(const Unit&) = 0;
-    virtual bool Remove(const Unit&);
-protected:
-    Simulation::Modifiers::AttachmentBindings& data_;
-
-public:
-    // XP2 declaration 0x2424860
-    static void Construct();
+struct UnitEffect : BaseEffect {
+    UnitEffect();
+    bool Apply(const ModifierObjectReference&, int) override;
+    virtual bool Apply(UnitReference) = 0;
+    bool Remove(const ModifierObjectReference&, int) override;
+    virtual bool Remove(UnitReference);
 };
 
 // Linux XP2 RVA 0x2432d90
 class AdjustUnitDamage final : public UnitEffect {
 public:
-    explicit AdjustUnitDamage(Simulation::Modifiers::AttachmentBindings&);
+    AdjustUnitDamage();
     using UnitEffect::Apply;
     using UnitEffect::Remove;
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Unit&) override;
-    bool Remove(const Unit&) override;
+    static const char* GetTypeName();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
 private:
     Simulation::Modifiers::Id amount_ = 0;
 
@@ -224,13 +223,13 @@ public:
 // Linux XP2 RVA 0x2434d50
 class RestoreUnitMovement final : public UnitEffect {
 public:
-    explicit RestoreUnitMovement(Simulation::Modifiers::AttachmentBindings&);
+    RestoreUnitMovement();
     using UnitEffect::Apply;
     using UnitEffect::Remove;
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Unit&) override;
-    bool Remove(const Unit&) override;
+    static const char* GetTypeName();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
 private:
     bool movement_only_ = false;
 
@@ -241,13 +240,13 @@ public:
 // Linux XP2 RVA 0x24331a0
 class AdjustUnitIgnoreResourceMaintenance final : public UnitEffect {
 public:
-    explicit AdjustUnitIgnoreResourceMaintenance(Simulation::Modifiers::AttachmentBindings&);
+    AdjustUnitIgnoreResourceMaintenance();
     using UnitEffect::Apply;
     using UnitEffect::Remove;
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Unit&) override;
-    bool Remove(const Unit&) override;
+    static const char* GetTypeName();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
 private:
     bool ignore_ = false;
 
@@ -279,22 +278,21 @@ public:
 // Linux XP2 RVA 0x2438740 0x2438770
 class AttachModifierIfPromotionClassMatches final : public UnitEffect {
 public:
-    using UnitEffect::UnitEffect;
+    // Linux XP2 RVA 0x2616e80
+    AttachModifierIfPromotionClassMatches() = default;
     using UnitEffect::Apply;
     using UnitEffect::Remove;
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Unit&) override;
-    bool Remove(const Unit&) override;
+    static const char* GetTypeName();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
 private:
-    GameEffects::ModifierSystem* system_ = nullptr;
-    std::string id_;
-    std::uint32_t promotion_class_ = UINT32_MAX;
+    GameEffects::Instance* game_;
+    std::uint32_t promotion_class_;
+    ModifierId id_;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2616e80
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x2438790 0x24387c0

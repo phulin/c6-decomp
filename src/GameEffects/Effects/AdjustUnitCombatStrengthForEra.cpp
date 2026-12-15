@@ -15,16 +15,14 @@ const char* AdjustUnitCombatStrengthForEra::GetTypeName() { return "EFFECT_ADJUS
 void AdjustUnitCombatStrengthForEra::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x24b41a0
-AdjustUnitCombatStrengthForEra::AdjustUnitCombatStrengthForEra(Simulation::Modifiers::AttachmentBindings& bindings)
-    : GameEffects::Effects::UnitEffect(bindings) {}
+AdjustUnitCombatStrengthForEra::AdjustUnitCombatStrengthForEra() = default;
 
 // Linux XP2 RVA 0x2432d20
 AdjustUnitCombatStrengthForEra::~AdjustUnitCombatStrengthForEra() = default;
 
 // Linux XP2 RVA 0x23561c0
-bool AdjustUnitCombatStrengthForEra::Initialize(const Simulation::Modifiers::Definition& definition) {
-    GameEffects::ArgumentProcessor args(definition, context);
-    args.functions = data_.functions;
+bool AdjustUnitCombatStrengthForEra::Initialize(const EffectParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
     m_iAncientEraAmount = args.GetNumericValue("AncientEraAmount", 0) >> 8;
     m_iClassicalEraAmount = args.GetNumericValue("ClassicalEraAmount", 0) >> 8;
     m_iMedievalEraAmount = args.GetNumericValue("MedievalEraAmount", 0) >> 8;
@@ -40,8 +38,10 @@ bool AdjustUnitCombatStrengthForEra::Initialize(const Simulation::Modifiers::Def
 }
 
 // Linux XP2 RVA 0x2356720
-int AdjustUnitCombatStrengthForEra::GetEraAmount(const Unit&) const {
-    auto& game = data_.grants.game;
+int AdjustUnitCombatStrengthForEra::GetEraAmount(UnitReference unit) const {
+    auto services = unit->unit_services.lock();
+    if (!services) return 0;
+    auto& game = services->grants.game;
     auto* eras = game.components ? Simulation::Components::ErasComponent::Edit(*game.components) : nullptr;
     if (!eras) throw std::logic_error("era strength requires game eras");
     auto index = eras->GetCurrentEra();
@@ -61,11 +61,11 @@ int AdjustUnitCombatStrengthForEra::GetEraAmount(const Unit&) const {
     }
 }
 
-bool AdjustUnitCombatStrengthForEra::Change(const Unit& object, int delta) {
+bool AdjustUnitCombatStrengthForEra::Change(UnitReference unit, int delta) {
+    auto services = unit->unit_services.lock();
+    if (!services) return false;
     if (!delta) return true;
-    auto* unit = data_.EditSubject(object);
-    if (!unit) return false;
-    auto& roster = data_.grants.players.at(unit->owner);
+    auto& roster = services->grants.players.at(unit->owner);
     auto& moving = roster.grants->players.at(unit->owner).movement.units.at(unit->id);
     Simulation::TurnUnit turn{moving, unit->health, unit->operations};
     switch (static_cast<int>(m_eType)) {
@@ -77,8 +77,8 @@ bool AdjustUnitCombatStrengthForEra::Change(const Unit& object, int delta) {
         break;
     case 3: unit->EditCombatModifiers().ChangeBombardStrengthModifier(delta); break;
     case 4: {
-        if (!data_.combat_world) throw std::logic_error("anti-air strength requires combat actors");
-        auto& actor = data_.combat_world->actor(moving);
+        if (!services->combat_world) throw std::logic_error("anti-air strength requires combat actors");
+        auto& actor = services->combat_world->actor(moving);
         if (&actor.xp.state.unit != unit) return false;
         Simulation::Combat::ChangeAntiAirStrengthModifier(actor, delta);
         break;
@@ -88,13 +88,13 @@ bool AdjustUnitCombatStrengthForEra::Change(const Unit& object, int delta) {
 }
 
 // Linux XP2 RVA 0x2356690
-bool AdjustUnitCombatStrengthForEra::Apply(const Unit& object) {
-    return Change(object, GetEraAmount(object));
+bool AdjustUnitCombatStrengthForEra::Apply(UnitReference unit) {
+    return Change(unit, GetEraAmount(unit));
 }
 
 // Linux XP2 RVA 0x2356810
-bool AdjustUnitCombatStrengthForEra::Remove(const Unit& object) {
-    return Change(object, static_cast<int>(0u - std::uint32_t(GetEraAmount(object))));
+bool AdjustUnitCombatStrengthForEra::Remove(UnitReference unit) {
+    return Change(unit, static_cast<int>(0u - std::uint32_t(GetEraAmount(unit))));
 }
 
 } // namespace GameEffects::Effects

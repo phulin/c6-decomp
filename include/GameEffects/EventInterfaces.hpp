@@ -2,7 +2,8 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/ObjectInterfaces.hpp"
+#include "GameEffects/GameEvents.hpp"
 
 namespace Simulation::Modifiers::Events {
 
@@ -104,10 +105,12 @@ struct ITradeRouteInterface {
     static void Construct();
 };
 
-struct IUnitInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x24300f0
-    static void Construct();
+struct IUnitInterface : IModifierObjectInterface {
+    IUnitInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual GameCore::Unit::Instance* EditUnit() = 0;
+    virtual const GameCore::Unit::Instance* GetUnit() const = 0;
+    virtual GameCore::Player::ComponentID GetUnitComponentId() const = 0;
 };
 
 } // namespace GameEffects

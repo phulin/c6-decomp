@@ -11,21 +11,17 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434e40
 struct UnitTeleport final : UnitEffect {
-    using Resolve = std::function<GameCore::Unit::Operations::Manager*(const Unit&)>;
     using UnitEffect::Apply;
     using UnitEffect::Remove;
-    const GameCore::Unit::Operations::TeleportTo& handler;
-    const GameCore::ObjectPairing::Manager& pairs;
-    Resolve operations;
     Simulation::TeleportOperations::Id min_range, max_range;
     bool keep_domain;
 
-    UnitTeleport(Simulation::Modifiers::AttachmentBindings&, const GameCore::Unit::Operations::TeleportTo&, const GameCore::ObjectPairing::Manager&, Resolve);
-    static std::string_view GetTypeName();
+    UnitTeleport();
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Unit&) override;
-    bool Remove(const Unit&) override;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
 
     struct Destinations {
         const GameCore::Unit::Operations::TeleportTo& handler;

@@ -12,26 +12,27 @@ const char* GrantFreeUnitByDomain::GetTypeName() { return "EFFECT_GRANT_UNIT_BY_
 void GrantFreeUnitByDomain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x24e7b10
-GrantFreeUnitByDomain::GrantFreeUnitByDomain(Simulation::Modifiers::AttachmentBindings& bindings)
-    : GameEffects::Effects::UnitEffect(bindings) {}
+GrantFreeUnitByDomain::GrantFreeUnitByDomain() = default;
 
 // Linux XP2 RVA 0x2434570
 // Linux XP2 RVA 0x24345a0
 GrantFreeUnitByDomain::~GrantFreeUnitByDomain() = default;
 
 // Linux XP2 RVA 0x236b120
-bool GrantFreeUnitByDomain::Initialize(const Simulation::Modifiers::Definition& definition) {
-    m_Domain = GameEffects::ArgumentProcessor(definition, context).GetStringValue("UnitDomain", "");
+bool GrantFreeUnitByDomain::Initialize(const EffectParameters& parameters) {
+    m_Domain = GameEffects::ArgumentProcessor(parameters).GetStringValue("UnitDomain", "");
     return true;
 }
 
 // Linux XP2 RVA 0x236b210
-bool GrantFreeUnitByDomain::Apply(const Unit& object) {
-    const auto owner = object.GetOwner();
-    const auto& manager = Simulation::Initialization::UnitManager::ForPlayer(data_.grants, owner);
+bool GrantFreeUnitByDomain::Apply(UnitReference object) {
+    auto services = object->unit_services.lock();
+    if (!services) return false;
+    const auto owner = object->GetOwner();
+    const auto& manager = Simulation::Initialization::UnitManager::ForPlayer(services->grants, owner);
     const auto& training = manager.training;
     const auto* live = training.creation;
-    if (!live || live->owner != owner || &live->grants != &data_.grants)
+    if (!live || live->owner != owner || &live->grants != &services->grants)
         throw std::logic_error("unbound unit creation for grant owner");
 
     auto& grants = live->grants;
@@ -39,7 +40,7 @@ bool GrantFreeUnitByDomain::Apply(const Unit& object) {
     const auto type = live->stats.GetBestUnitOfDomain(domain, {grants.techs, grants.civics,
         [&training](int index) { return training.CanEverTrain(index); }});
     if (type == -1) return true;
-    const auto* plot = object.GetPlot(*grants.game.map);
+    const auto* plot = object->GetPlot(*grants.game.map);
     if (!plot || !plot->GetLocation().IsValid()) return true;
     const auto* row = grants.At(type);
     if (!row) throw std::logic_error("missing selected unit definition");
@@ -53,7 +54,7 @@ bool GrantFreeUnitByDomain::Apply(const Unit& object) {
 }
 
 // Linux XP2 RVA 0x236b360
-bool GrantFreeUnitByDomain::Remove(const Unit&) { return false; }
+bool GrantFreeUnitByDomain::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x236b370
 bool GrantFreeUnitByDomain::SupportsRemove() const {

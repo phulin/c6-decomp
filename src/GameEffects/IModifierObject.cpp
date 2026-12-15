@@ -40,28 +40,9 @@ template<> IPlayerInterface* IModifierObject::TryQueryInterface<IPlayerInterface
     return static_cast<IPlayerInterface*>(QueryInterface(IPlayerInterface::GetInterfaceTypeId(), false));
 }
 
-// XP2 pending 0x241eef0
+// Linux XP2 RVA 0x241eef0
 template<> IUnitInterface* IModifierObject::TryQueryInterface<IUnitInterface>() {
-    /* XP2 assembly
-    0x241eef0: push   r14
-    0x241eef2: push   rbx
-    0x241eef3: sub    rsp,0x18
-    0x241eef7: mov    rbx,rdi
-    0x241eefa: mov    rax,QWORD PTR [rbx]
-    0x241eefd: mov    r14,QWORD PTR [rax+0x18]
-    0x241ef01: call   1e01600 <GameEffects::IUnitInterface::GetInterfaceTypeId()@plt>
-    0x241ef06: mov    QWORD PTR [rsp+0x8],rax
-    0x241ef0b: mov    QWORD PTR [rsp+0x10],rdx
-    0x241ef10: lea    rsi,[rsp+0x8]
-    0x241ef15: xor    edx,edx
-    0x241ef17: mov    rdi,rbx
-    0x241ef1a: call   r14
-    0x241ef1d: add    rsp,0x18
-    0x241ef21: pop    rbx
-    0x241ef22: pop    r14
-    0x241ef24: ret
-    */
-    xp2::unimplemented(0x241eef0);
+    return static_cast<IUnitInterface*>(QueryInterface(IUnitInterface::GetInterfaceTypeId(), false));
 }
 
 // Linux XP2 RVA 0x241f180
@@ -98,28 +79,9 @@ template<> IPlayerInterface* IModifierObject::QueryInterface<IPlayerInterface>()
     return static_cast<IPlayerInterface*>(QueryInterface(IPlayerInterface::GetInterfaceTypeId(), true));
 }
 
-// XP2 pending 0x241f420
+// Linux XP2 RVA 0x241f420
 template<> IUnitInterface* IModifierObject::QueryInterface<IUnitInterface>() {
-    /* XP2 assembly
-    0x241f420: push   r14
-    0x241f422: push   rbx
-    0x241f423: sub    rsp,0x18
-    0x241f427: mov    rbx,rdi
-    0x241f42a: mov    rax,QWORD PTR [rbx]
-    0x241f42d: mov    r14,QWORD PTR [rax+0x18]
-    0x241f431: call   1e01600 <GameEffects::IUnitInterface::GetInterfaceTypeId()@plt>
-    0x241f436: mov    QWORD PTR [rsp+0x8],rax
-    0x241f43b: mov    QWORD PTR [rsp+0x10],rdx
-    0x241f440: lea    rsi,[rsp+0x8]
-    0x241f445: mov    edx,0x1
-    0x241f44a: mov    rdi,rbx
-    0x241f44d: call   r14
-    0x241f450: add    rsp,0x18
-    0x241f454: pop    rbx
-    0x241f455: pop    r14
-    0x241f457: ret
-    */
-    xp2::unimplemented(0x241f420);
+    return static_cast<IUnitInterface*>(QueryInterface(IUnitInterface::GetInterfaceTypeId(), true));
 }
 
 // XP2 pending 0x241f4a0

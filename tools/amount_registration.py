@@ -40,7 +40,8 @@ def subject_interfaces(native):
     code = emitted([ROOT / "src/GameEffects/EventInterfaces.cpp", ROOT / "src/GameEffects/IModifierObject.cpp"], [])
     for name, ctor, optional, required in (
             ("ICityInterface", "0x242fc20", "0x241ee30", "0x241f180"),
-            ("IPlayerInterface", "0x242fc30", "0x241eeb0", "0x241f3a0")):
+            ("IPlayerInterface", "0x242fc30", "0x241eeb0", "0x241f3a0"),
+            ("IUnitInterface", "0x24300f0", "0x241eef0", "0x241f420")):
         owner = "GameEffects::" + name
         entry = symbol(owner, "C2")
         target = "_ZTV" + entry[2:-4] + "E"
@@ -56,7 +57,7 @@ def subject_interfaces(native):
                     xp2[10:13] == (flag, "mov rdi,rbx", "call r14") and
                     host[3] == f"call _ZN11GameEffects{len(name)}{name}18GetInterfaceTypeIdEv" and
                     host[9:11] == (flag, "call QWORD PTR [rax+0x18]"), addr)
-    print("Verified both interface constructors, GUID calls, report flags and query slots")
+    print("Verified city, player and unit interface constructors, GUID calls, report flags and query slots")
 
 
 def check():
@@ -67,6 +68,12 @@ def check():
     docs = ROOT / "docs/functions"
     products = {m[1] for table in ("amount_effects", "eras") for r in read_tsv(docs / (table + ".tsv"))
                 if (m := re.fullmatch(r"GameEffects::Effects::(\w+)::\1", r["implementation"]))}
+    products.update({
+        "AdjustUnitDamage", "RestoreUnitMovement", "AdjustUnitIgnoreResourceMaintenance",
+        "AttachModifierIfPromotionClassMatches", "AdjustUnitCombatCapture", "AdjustUnitEraStrengthModifier",
+        "AdjustUnitCombatStrengthForEra", "AdjustHealCharges", "AdjustUnitDisasterCharges",
+        "AdjustUnitProperty", "AssignUnitProperty", "GrantFreeUnitByDomain", "GrantPlayerYieldUnitCost", "UnitTeleport",
+    })
     # Agenda initialization and application are still pending.
     products.update(n for n in order if n.startswith("Diplomacy") and not n.startswith("DiplomacyAgenda"))
     source = (ROOT / "src/Simulation/Modifiers/AmountEffects.cpp").read_text()

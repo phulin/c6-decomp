@@ -1,3 +1,5 @@
+#include "GameEffects/Instance.hpp"
+#include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Objects/Alliance.hpp"
 #include "GameEffects/Objects/TradeRoute.hpp"
@@ -36,33 +38,50 @@ void properties(Effect& effect, Target& target, Bindings& bindings, const Simula
     const auto key = GameCore::Utilities::MakeHash("example");
     const auto& map = target.GetDynamicProperties();
     check(&target.EditDynamicProperties() == &map, "live map identity");
-    check(effect.Initialize(arguments({})) && !effect.Apply(target) && effect.Remove(target) && map.empty(),
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance game(pool);
+    auto initialize = [&](const Definition& definition) {
+        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance>)
+            return effect.Initialize({game, std::make_shared<DefinitionRef>(definition), subject});
+        else return effect.Initialize(definition);
+    };
+    auto&& reference = [&]() -> decltype(auto) {
+        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance>) return &target;
+        else return (target);
+    }();
+    check(initialize(arguments({})) && !effect.Apply(reference) && effect.Remove(reference) && map.empty(),
           "absent arguments and missing removal key");
-    check(effect.Initialize(arguments({{"Value", "word"}})) && effect.Apply(target) &&
-          map.contains(GameCore::Utilities::MakeHash("")) && effect.Remove(target), "missing key hashes empty string");
-    check(effect.Initialize(arguments({{"Key", "example"}, {"Value", "-12"}, {"RemoveValue", "9.8"}})) &&
-          effect.Apply(target) && map.at(key).type == 2, "integer apply");
+    check(initialize(arguments({{"Value", "word"}})) && effect.Apply(reference) &&
+          map.contains(GameCore::Utilities::MakeHash("")) && effect.Remove(reference), "missing key hashes empty string");
+    check(initialize(arguments({{"Key", "example"}, {"Value", "-12"}, {"RemoveValue", "9.8"}})) &&
+          effect.Apply(reference) && map.at(key).type == 2, "integer apply");
     const auto integer = [&] {
         if constexpr (std::is_same_v<Target, GameCore::Player::Instance>) return number<int>(map.at(key));
         else return map.at(key).AsInt();
     };
-    check(integer() == -12 && effect.Remove(target) && integer() == 9, "stoi replacement truncates suffix");
-    check(effect.Initialize(arguments({{"Key", "example"}, {"Value", ".25"}, {"RemoveValue", "-7"}})) &&
-          effect.Apply(target) && map.at(key).type == 4, "float apply");
+    check(integer() == -12 && effect.Remove(reference) && integer() == 9, "stoi replacement truncates suffix");
+    check(initialize(arguments({{"Key", "example"}, {"Value", ".25"}, {"RemoveValue", "-7"}})) &&
+          effect.Apply(reference) && map.at(key).type == 4, "float apply");
     const auto decimal = [&] {
         if constexpr (std::is_same_v<Target, GameCore::Player::Instance>) return number<float>(map.at(key));
         else return float(map.at(key));
     };
-    check(decimal() == .25f && effect.Remove(target) && decimal() == -7.f, "float remove keeps original type");
+    check(decimal() == .25f && effect.Remove(reference) && decimal() == -7.f, "float remove keeps original type");
     const std::string text(36, 't');
-    check(effect.Initialize(arguments({{"Key", "example"}, {"Value", text}, {"RemoveValue", "123"}})) &&
-          effect.Apply(target) && map.at(key).AsString() == text && effect.Remove(target) &&
+    check(initialize(arguments({{"Key", "example"}, {"Value", text}, {"RemoveValue", "123"}})) &&
+          effect.Apply(reference) && map.at(key).AsString() == text && effect.Remove(reference) &&
           std::string_view(map.at(key).AsString()) == "123" && map.at(key).GetElementCount() == 37,
           "string replacement copies terminator and keeps the allocated length");
-    check(effect.Initialize(arguments({{"Key", "example"}, {"Value", "nUlLify"}, {"RemoveValue", "2"}})) &&
-          !effect.Apply(target) && !effect.Remove(target) &&
+    check(initialize(arguments({{"Key", "example"}, {"Value", "nUlLify"}, {"RemoveValue", "2"}})) &&
+          !effect.Apply(reference) && !effect.Remove(reference) &&
           std::string_view(map.at(key).AsString()) == "123", "null prefix leaves the value alone");
-    auto factory = bindings.Factory(3, effect.GetTypeName());
+    auto factory = [&]() -> std::optional<Simulation::Modifiers::EffectFactory> {
+        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance>) {
+            ModifierRegistry registry;
+            BindFactory(registry, game, std::make_shared<GameEffects::Factories::EffectFactory<Effect>>());
+            return *registry.effects.at(0);
+        } else return bindings.Factory(3, effect.GetTypeName());
+    }();
     auto def = arguments({{"Key", "example"}, {"Value", "first"}, {"Value", "second"}});
     check(factory && factory->validate(def) == 0, "factory validation");
     auto bound = factory->create(def, subject);
@@ -93,7 +112,7 @@ void property_effects() {
     player.dirty_properties = &dirty;
     GameEffects::Effects::AssignCityProperty city;
     GameEffects::Effects::AssignDistrictProperty district;
-    GameEffects::Effects::AssignUnitProperty unit(bindings);
+    GameEffects::Effects::AssignUnitProperty unit;
     GameEffects::Effects::AssignPlayerProperty owner(world);
     GameEffects::Effects::AssignGameProperty game(world);
     check(city.Initialize(arguments({})) && !city.Apply(f.city) &&

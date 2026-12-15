@@ -29,6 +29,16 @@
 #include "GameEffects/Effects/Treasury.hpp"
 #include "GameEffects/Effects/UnitHealing.hpp"
 #include "GameEffects/Effects/UnitProgression.hpp"
+#include "GameEffects/Effects/AdjustUnitCombatCapture.hpp"
+#include "GameEffects/Effects/AdjustUnitEraStrengthModifier.hpp"
+#include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
+#include "GameEffects/Effects/AdjustHealCharges.hpp"
+#include "GameEffects/Effects/AdjustUnitDisasterCharges.hpp"
+#include "GameEffects/Effects/AdjustUnitProperty.hpp"
+#include "GameEffects/Effects/AssignUnitProperty.hpp"
+#include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
+#include "GameEffects/Effects/GrantPlayerYieldUnitCost.hpp"
+#include "GameEffects/Effects/UnitTeleport.hpp"
 #include "GameEffects/Instance.hpp"
 
 namespace Simulation::Modifiers {
@@ -60,6 +70,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustFreeCivicBoostWonderEra>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustFreeTechBoostFirstTradingPostEachCiv>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustFreeTechBoostWonderEra>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustHealCharges>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustImprovementHousing>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities>(registry, game);
@@ -74,9 +85,16 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustRiverWonderProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTradeRouteCapacity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitCombatCapture>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitCombatStrengthForEra>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitDamage>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitEraStrengthModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitMaintenanceDiscount>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitProperty>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWaterHousing>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWonderProduction>(registry, game);
+    RegisterEffect<GameEffects::Effects::AssignUnitProperty>(registry, game);
     if (game.diplomacy()) {
         RegisterEffect<GameEffects::Effects::DiplomacyArchaeology>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyBrokenPromise>(registry, game);
@@ -91,8 +109,12 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
         RegisterEffect<GameEffects::Effects::DiplomacySimpleEffect>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyThirdPartyEffects>(registry, game);
     }
+    RegisterEffect<GameEffects::Effects::GrantFreeUnitByDomain>(registry, game);
     RegisterEffect<GameEffects::Effects::GrantPlayerReligiousPressureGreatPersonActivated>(registry, game);
+    RegisterEffect<GameEffects::Effects::GrantPlayerYieldUnitCost>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty>(registry, game);
+    RegisterEffect<GameEffects::Effects::RestoreUnitMovement>(registry, game);
+    RegisterEffect<GameEffects::Effects::UnitTeleport>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllUnitProductionModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAirDefenseBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>(registry, game);
@@ -165,6 +187,8 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitDisasterCharges>(registry, game);
+    RegisterEffect<GameEffects::Effects::AttachModifierIfPromotionClassMatches>(registry, game);
     if (game.diplomacy()) {
         RegisterEffect<GameEffects::Effects::DiplomacyNewWarmonger>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyTension>(registry, game);

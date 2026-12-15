@@ -10,7 +10,7 @@ rva	implementation	test	status	limits
 0x2430e30	GameEffects::Effects::AddBelief::~AddBelief	tests/GameEffects/Effects/World.cpp scenario_belief	implemented	Deleting destructor via C++ ownership.
 0x2431e80	GameEffects::Effects::AdjustHealCharges::~AdjustHealCharges	tests/GameEffects/Effects/Attachment.cpp scenario_heal	implemented	Deleting destructor via C++ ownership.
 0x2468a70	GameEffects::Effects::AddBelief::AddBelief	tests/GameEffects/Effects/World.cpp scenario_belief	implemented	Simulator bindings supplied to the native effect base.
-0x248fb60	GameEffects::Effects::AdjustHealCharges::AdjustHealCharges	tests/GameEffects/Effects/Attachment.cpp scenario_heal	implemented	Simulator bindings supplied to the native effect base.
+0x248fb60	GameEffects::Effects::AdjustHealCharges::AdjustHealCharges	tests/GameEffects/Effects/Attachment.cpp scenario_heal	implemented	Native UnitEffect base. Reports supplied by the game.
 0x2843100	GameCore::Boost::Manager::CheckGoldProfit	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	Australia Crown Colony and Federation use signed AsInt of last net income from the grant roster.
 0x2843af0	GameCore::Boost::Manager::CheckNumPolicies	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	Vikings Divine Right uses total policy slots, including empty ones.
 0x2843fb0	GameCore::Boost::Manager::CheckNumCityStatesSuzerain	tests/GameCore/Boost/Manager.cpp scenario_boosts	implemented	Indonesia Civil Service counts the sender’s tributaries in a supplied live span of suzerain IDs.

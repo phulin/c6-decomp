@@ -26,7 +26,7 @@ rva	implementation	test	status	limits
 0x2434c80	GameEffects::Effects::PlayerDiscoverHero::~PlayerDiscoverHero	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Deleting slot 0x60, base destructor 0x2431c70 then delete. No ABI claim.
 0x2477300	GameEffects::Effects::AdjustCityProperty::AdjustCityProperty	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Base + vptr only. Simulator borrows bindings. Factory caller 0x2477174.
 0x249ade0	GameEffects::Effects::AdjustPlayerProperty::AdjustPlayerProperty	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Base + vptr only. Simulator borrows bindings. Factory caller 0x249ac44.
-0x24b41a0	GameEffects::Effects::AdjustUnitCombatStrengthForEra::AdjustUnitCombatStrengthForEra	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Base + vptr only. Simulator borrows bindings. Factory caller 0x24b400e.
-0x24c64b0	GameEffects::Effects::AdjustUnitProperty::AdjustUnitProperty	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Base + vptr only. Simulator borrows bindings. Factory caller 0x24c6324.
+0x24b41a0	GameEffects::Effects::AdjustUnitCombatStrengthForEra::AdjustUnitCombatStrengthForEra	tests/GameEffects/Effects/World.cpp hero_effects	implemented	UnitEffect base and derived vptr. Factory caller 0x24b400e.
+0x24c64b0	GameEffects::Effects::AdjustUnitProperty::AdjustUnitProperty	tests/GameEffects/Effects/World.cpp hero_effects	implemented	UnitEffect base and derived vptr. Factory caller 0x24c6324.
 0x24d1fb0	GameEffects::Effects::CityGrantHero::CityGrantHero	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Base + vptr only. Simulator borrows bindings. Factory caller 0x24d1e14.
 0x24f8150	GameEffects::Effects::PlayerDiscoverHero::PlayerDiscoverHero	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Base + vptr only. Simulator borrows bindings. Factory caller 0x24f7fc4.

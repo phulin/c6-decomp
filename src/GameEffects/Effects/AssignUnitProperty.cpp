@@ -12,15 +12,15 @@ const char* AssignUnitProperty::GetTypeName() { return "EFFECT_ASSIGN_UNIT_PROPE
 void AssignUnitProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x24d0750
-AssignUnitProperty::AssignUnitProperty(Simulation::Modifiers::AttachmentBindings& bindings) : GameEffects::Effects::UnitEffect(bindings) {}
+AssignUnitProperty::AssignUnitProperty() = default;
 
 // Linux XP2 RVA 0x2433aa0
 // Linux XP2 RVA 0x2433ad0
 AssignUnitProperty::~AssignUnitProperty() = default;
 
 // Linux XP2 RVA 0x235dfa0
-bool AssignUnitProperty::Initialize(const Simulation::Modifiers::Definition& definition) {
-    GameEffects::ArgumentProcessor arguments(definition, context);
+bool AssignUnitProperty::Initialize(const EffectParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
     m_Value = arguments.GetStringValue("Value", "");
     m_RemoveValue = arguments.GetStringValue("RemoveValue", "");
     m_Key = GameCore::Utilities::MakeHash(arguments.GetStringValue("Key", "").c_str());
@@ -28,16 +28,14 @@ bool AssignUnitProperty::Initialize(const Simulation::Modifiers::Definition& def
 }
 
 // Linux XP2 RVA 0x235e1b0
-bool AssignUnitProperty::Apply(const Unit& object) {
-    auto* unit = data_.EditSubject(object);
+bool AssignUnitProperty::Apply(UnitReference unit) {
     if (!unit) return false;
     auto& properties = unit->EditDynamicProperties();
     return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_Value);
 }
 
 // Linux XP2 RVA 0x235e280
-bool AssignUnitProperty::Remove(const Unit& object) {
-    auto* unit = data_.EditSubject(object);
+bool AssignUnitProperty::Remove(UnitReference unit) {
     if (!unit) return false;
     auto& properties = unit->EditDynamicProperties();
     if (m_RemoveValue.empty()) {

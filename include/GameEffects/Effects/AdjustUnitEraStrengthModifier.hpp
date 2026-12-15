@@ -6,15 +6,15 @@ namespace GameEffects::Effects {
 
 class AdjustUnitEraStrengthModifier : public GameEffects::Effects::UnitEffect {
 public:
-    explicit AdjustUnitEraStrengthModifier(Simulation::Modifiers::AttachmentBindings&);
+    AdjustUnitEraStrengthModifier();
     ~AdjustUnitEraStrengthModifier() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
     using GameEffects::Effects::UnitEffect::Apply;
     using GameEffects::Effects::UnitEffect::Remove;
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Unit&) override;
-    bool Remove(const Unit&) override;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
     bool SupportsRemove() const override;
 private:
     int m_Amount;

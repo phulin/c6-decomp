@@ -40,7 +40,7 @@ def verify_amounts(native, layouts, headers):
         owner = NS + name
         base, = layout["bases"]
         parent = base["name"]
-        require(layout["name"] == owner and parent in (NS + "CityEffect", NS + "PlayerEffect") and
+        require(layout["name"] == owner and parent in (NS + "CityEffect", NS + "PlayerEffect", NS + "UnitEffect") and
                 base["offset"] == 0 and base["access"] == "public" and layout["size"] == 16 and
                 [(m["type"], m["offset"]) for m in layout["members"] if "offset" in m] == [("int", 8)], owner)
         methods = {m["name"]: m for m in layout["members"] if "rva" in m}
@@ -88,8 +88,8 @@ def edit_change(native, methods):
         if len(body) != len(native.body(template)):
             return None
         expected = list(native.body(template))
-        editor = re.fullmatch(r"call \w+ <GameCore::(City|Player)::Instance::(Edit\w+)\(\)@plt>", body[3])
-        change = re.fullmatch(r"call \w+ <GameCore::(City|Player)::(\w+)::(Change\w+)\(int\)@plt>", body[-4])
+        editor = re.fullmatch(r"call \w+ <GameCore::(City|Player|Unit)::Instance::(Edit\w+)\(\)@plt>", body[3])
+        change = re.fullmatch(r"call \w+ <GameCore::(City|Player|Unit)::(\w+)::(Change\w+)\(int\)@plt>", body[-4])
         if not editor or not change or editor[1] != change[1]:
             return None
         expected[3], expected[-4] = body[3], body[-4]
@@ -110,7 +110,7 @@ def candidates(native):
                 continue
             t = json.loads(line)
             if (t["name"] != NS + t["short_name"] or len(t["bases"]) != 1 or
-                    t["bases"][0]["name"] not in (NS + "CityEffect", NS + "PlayerEffect") or
+                    t["bases"][0]["name"] not in (NS + "CityEffect", NS + "PlayerEffect", NS + "UnitEffect") or
                     [(m["offset"], m["type"]) for m in t["members"] if "offset" in m] != [(8, "int")]):
                 continue
             methods = {m["name"]: hex(m["rva"]) for m in t["members"] if m.get("rva")}

@@ -42,7 +42,6 @@ template<> IDistrictInterface* IModifierObject::TryQueryInterface<IDistrictInter
 
 template<> IPlayerInterface* IModifierObject::TryQueryInterface<IPlayerInterface>();
 
-// XP2 declaration 0x241eef0
 template<> IUnitInterface* IModifierObject::TryQueryInterface<IUnitInterface>();
 
 // XP2 declaration 0x2424af0
@@ -76,7 +75,6 @@ template<> ITeamInterface* IModifierObject::QueryInterface<ITeamInterface>();
 
 template<> IPlayerInterface* IModifierObject::QueryInterface<IPlayerInterface>();
 
-// XP2 declaration 0x241f420
 template<> IUnitInterface* IModifierObject::QueryInterface<IUnitInterface>();
 
 // XP2 declaration 0x241f4a0

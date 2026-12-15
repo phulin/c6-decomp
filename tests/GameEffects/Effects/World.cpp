@@ -1,3 +1,5 @@
+#include "GameEffects/Instance.hpp"
+#include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameEffects/Objects/TradeRoute.hpp"
@@ -7,6 +9,7 @@
 #include "GameEffects/Effects/AddBelief.hpp"
 #include "UnitOwnerFixture.hpp"
 #include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
+#include "GameEffects/Effects/AdjustUnitProperty.hpp"
 #include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
@@ -180,15 +183,16 @@ void hero_effects() {
           unit.lifespan == 10 && heroes.GetHeroTotalLifespanMod(0) == 0 && signals == 4,
           "city and player deltas reach the live hero and unwind");
 
-    init::MinorCivBonuses bonuses;
-    AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
-    auto property = bindings.Factory(104, "EFFECT_ADJUST_UNIT_PROPERTY");
-    auto strength = bindings.Factory(105, "EFFECT_ADJUST_UNIT_COMBAT_STRENGTH_FOR_ERA");
-    check(property && strength, "hero unit factories");
-    auto ability = property->create(definition({{"Key", "HeroResurrectKill"}, {"Amount", "1"}}), f.world);
+    GameEffects::Instance effects{f.objects.pool, {.unit_grants = &f.grants}};
+    auto params = [&](const Definition& def) {
+        return GameEffects::EffectParameters(effects, std::make_shared<DefinitionRef>(def), f.world);
+    };
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitProperty> property;
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitCombatStrengthForEra> strength;
+    auto ability = property.Create(params(definition({{"Key", "HeroResurrectKill"}, {"Amount", "1"}})));
     auto target = f.objects.MakeObject(&unit);
-    check(ability && ability->apply(target, 1) && unit.properties.at(0xf989c41b).AsInt() == 1 &&
-          ability->remove(target, 1) && unit.properties.at(0xf989c41b).AsInt() == 0 && signals == 4,
+    check(ability && ability->Apply(target, 1) && unit.properties.at(0xf989c41b).AsInt() == 1 &&
+          ability->Remove(target, 1) && unit.properties.at(0xf989c41b).AsInt() == 0 && signals == 4,
           "unit adjustment skips the player and city dispatch");
 
     GameCore::Game::GreatPeople people;
@@ -199,19 +203,19 @@ void hero_effects() {
     GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
     f.component_registry.AddComponent(std::make_unique<comp::ErasComponent>(eras), "GameEras");
     f.component_registry.eras_index = 1;
-    auto knight = strength->create(definition({{"ClassicalEraAmount", "12"}, {"MedievalEraAmount", "24"}}), f.world);
-    check(knight && knight->apply(target, 1) && unit.health.combat_modifier == 12, "zero era uses first");
+    auto knight = strength.Create(params(definition({{"ClassicalEraAmount", "12"}, {"MedievalEraAmount", "24"}})));
+    check(knight && knight->Apply(target, 1) && unit.health.combat_modifier == 12, "zero era uses first");
     people.current_era = 2;
-    check(knight->remove(target, 1) && unit.health.combat_modifier == -12, "remove recomputes era");
-    GameEffects::Effects::AdjustUnitCombatStrengthForEra typed(bindings);
-    check(typed.Initialize(definition({{"MedievalEraAmount", "-1.25"}, {"Type", "RANGED"}})) &&
-          typed.GetEraAmount(unit) == -2 && typed.Apply(unit) && unit.hero_ranged_modifier == -2 &&
-          typed.Remove(unit) && !unit.hero_ranged_modifier, "signed ranged amount");
-    check(typed.Initialize(definition({{"MedievalEraAmount", "9"}, {"Type", "BOMBARD"}})) &&
-          typed.Apply(unit) && unit.health.bombard_modifier == 9 &&
-          typed.Remove(unit) && !unit.health.bombard_modifier, "bombard amount");
+    check(knight->Remove(target, 1) && unit.health.combat_modifier == -12, "remove recomputes era");
+    GameEffects::Effects::AdjustUnitCombatStrengthForEra typed;
+    check(typed.Initialize(params(definition({{"MedievalEraAmount", "-1.25"}, {"Type", "RANGED"}}))) &&
+          typed.GetEraAmount(&unit) == -2 && typed.Apply(&unit) && unit.hero_ranged_modifier == -2 &&
+          typed.Remove(&unit) && !unit.hero_ranged_modifier, "signed ranged amount");
+    check(typed.Initialize(params(definition({{"MedievalEraAmount", "9"}, {"Type", "BOMBARD"}}))) &&
+          typed.Apply(&unit) && unit.health.bombard_modifier == 9 &&
+          typed.Remove(&unit) && !unit.health.bombard_modifier, "bombard amount");
     people.current_era = 3;
-    check(!typed.GetEraAmount(unit) && typed.Apply(unit), "missing era contributes nothing");
+    check(!typed.GetEraAmount(&unit) && typed.Apply(&unit), "missing era contributes nothing");
 }
 
 void apocalypse_settings() {

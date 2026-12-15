@@ -1,18 +1,10 @@
-#include "GameEffects/Effects/AdjustHealCharges.hpp"
-#include "GameEffects/Effects/AdjustUnitDisasterCharges.hpp"
-#include "GameEffects/Effects/GrantPlayerYieldUnitCost.hpp"
-#include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
-#include "GameEffects/Effects/AdjustUnitCombatCapture.hpp"
-#include "GameEffects/Effects/AdjustUnitEraStrengthModifier.hpp"
 #include "GameEffects/Effects/AttachUnitModifier.hpp"
-#include "GameEffects/Effects/AssignUnitProperty.hpp"
 #include "GameEffects/Effects/AssignCityProperty.hpp"
 #include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
 #include "GameEffects/Effects/AssignDistrictProperty.hpp"
-#include "GameEffects/Effects/AdjustUnitProperty.hpp"
-#include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
 #include "GameEffects/Effects/AttachModifierToAdjacentPlotUnits.hpp"
 #include "GameEffects/Effects/AttachModifierPlotUnitsEffect.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -59,7 +51,7 @@ bool ClearFirst(GameEffects::ModifierSystem& system, const Object& owner, Match 
     return true;
 }
 
-bool Matches(const GameCore::Unit::Instance& unit, const AttachmentBindings& data,
+bool Matches(const GameCore::Unit::Instance& unit, const UnitServices& data,
              const GameEffects::ModifierSystem* system, std::uint32_t expected) {
     const auto* def = unit.GetDefinition(data.grants);
     if (!def || !system) return false;
@@ -68,21 +60,21 @@ bool Matches(const GameCore::Unit::Instance& unit, const AttachmentBindings& dat
     return hash == expected;
 }
 
-CityTransfer::Roster& roster(const AttachmentBindings& data, const GameEffects::Effects::UnitEffect::Unit& unit) {
+CityTransfer::Roster& roster(const UnitServices& data, const GameCore::Unit::Instance& unit) {
     auto* owner = data.grants.game.players.at(unit.GetOwner()).roster;
     if (!owner || &owner->grants.units.at(unit.GetID()) != &unit)
         throw std::logic_error("unit effect requires the current owner's roster");
     return *owner;
 }
 
-void change_damage(const AttachmentBindings& data, const GameEffects::Effects::UnitEffect::Unit& unit, Id amount) {
+void change_damage(const UnitServices& data, const GameCore::Unit::Instance& unit, Id amount) {
     auto& owner = roster(data, unit);
     auto* effects = data.health ? data.health : owner.manager.unit_end;
     if (!effects) throw std::logic_error("unit damage requires health effects");
     Combat::ChangeDamage(owner.grants.units.at(unit.GetID()).health, amount, -1, *effects);
 }
 
-void set_ignore(const AttachmentBindings& data, const GameEffects::Effects::UnitEffect::Unit& unit, bool value) {
+void set_ignore(const UnitServices& data, const GameCore::Unit::Instance& unit, bool value) {
     auto& owner = roster(data, unit);
     auto* upkeep = owner.manager.upkeep;
     if (upkeep && upkeep->unit_activation)
@@ -140,63 +132,29 @@ Effect BindEffect(const GameEffects::ModifierEffectReference& effect) {
     };
 }
 
-GameCore::Unit::Instance* AttachmentBindings::EditSubject(const GameCore::Unit::Instance& object) const {
-    const auto owner = grants.players.find(object.GetOwner());
-    if (owner == grants.players.end() || owner->second.grants != &grants) return nullptr;
-    auto& player = owner->second.grants->players.at(object.GetOwner());
-    auto* unit = player.FindByID(object.GetID());
-    return unit == &object ? unit : nullptr;
-}
-
 std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std::string_view name) {
     std::function<std::shared_ptr<ObjectEffectAdapter>()> make;
-    if (name == GameEffects::Effects::AdjustHealCharges::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustHealCharges>(*this); });
-    if (name == GameEffects::Effects::AdjustUnitDisasterCharges::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustUnitDisasterCharges>(*this); });
     if (name == GameEffects::Effects::DoNothing::GetTypeName()) make = [] { return std::make_shared<GameEffects::Effects::DoNothing>(); };
-    else if (name == GameEffects::Effects::GrantFreeUnitByDomain::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::GrantFreeUnitByDomain>(*this); };
-    else if (name == GameEffects::Effects::GrantPlayerYieldUnitCost::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::GrantPlayerYieldUnitCost>(*this); };
     else if (name == GameEffects::Effects::AttachModifierToAdjacentPlotUnits::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierToAdjacentPlotUnits>(*this); };
     else if (name == GameEffects::Effects::AttachModifierPlotUnitsEffect::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierPlotUnitsEffect>(*this); };
     else if (name == GameEffects::Effects::AttachModifierEffect::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierEffect>(*this); };
-    else if (name == GameEffects::Effects::AttachModifierIfPromotionClassMatches::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierIfPromotionClassMatches>(*this); };
     else if (name == GameEffects::Effects::AttachModifierToMinorCivBonusType::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierToMinorCivBonusType>(*this); };
     else if (name == GameEffects::Effects::AttachModifierToPlayerType::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierToPlayerType>(*this); };
-    else if (name == GameEffects::Effects::AdjustUnitCombatCapture::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::AdjustUnitCombatCapture>(*this); };
-    else if (name == GameEffects::Effects::AdjustUnitEraStrengthModifier::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::AdjustUnitEraStrengthModifier>(*this); };
     else if (name == GameEffects::Effects::AttachUnitModifier::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AttachUnitModifier>(*this); };
-    else if (name == GameEffects::Effects::AdjustUnitDamage::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::AdjustUnitDamage>(*this); };
-    else if (name == GameEffects::Effects::RestoreUnitMovement::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::RestoreUnitMovement>(*this); };
-    else if (name == GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance>(*this); };
     else if (name == GameEffects::Effects::AdjustUnitMaxLevel::GetTypeName())
         return MakeEffectFactory(type, [] { return std::make_shared<GameEffects::Effects::AdjustUnitMaxLevel>(); });
-    else if (name == GameEffects::Effects::AssignUnitProperty::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::AssignUnitProperty>(*this); };
     else if (name == GameEffects::Effects::AdjustCityIgnoreStrategicResourceRequirements::GetTypeName())
         return MakeEffectFactory(type, [] { return std::make_shared<GameEffects::Effects::AdjustCityIgnoreStrategicResourceRequirements>(); });
     else if (name == GameEffects::Effects::AssignCityProperty::GetTypeName())
         return MakeEffectFactory(type, [] { return std::make_shared<GameEffects::Effects::AssignCityProperty>(); });
     else if (name == GameEffects::Effects::AssignDistrictProperty::GetTypeName())
         make = [] { return std::make_shared<GameEffects::Effects::AssignDistrictProperty>(); };
-    else if (name == GameEffects::Effects::AdjustUnitProperty::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::AdjustUnitProperty>(*this); };
-    else if (name == GameEffects::Effects::AdjustUnitCombatStrengthForEra::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::AdjustUnitCombatStrengthForEra>(*this); };
     else return {};
     return MakeEffectFactory(type, std::move(make));
 }
@@ -314,22 +272,25 @@ bool CityEffect::Remove(const ModifierObjectReference& object, int) {
 // Linux XP2 RVA 0x235ebc0
 bool CityEffect::Remove(CityReference) { return false; }
 
+// Linux XP2 RVA 0x2424860
+UnitEffect::UnitEffect() = default;
+
 // Linux XP2 RVA 0x2371be0
-bool UnitEffect::Apply(const Simulation::Modifiers::Object& object) {
-    auto* interface = object ? dynamic_cast<Simulation::Modifiers::Events::UnitInterface*>(object.get()) : nullptr;
-    const auto* unit = interface ? interface->EditUnit() : nullptr;
-    return unit && Apply(*unit);
+bool UnitEffect::Apply(const ModifierObjectReference& object, int) {
+    auto* subject = object ? object->QueryInterface<IUnitInterface>() : nullptr;
+    auto* unit = subject ? subject->EditUnit() : nullptr;
+    return unit && Apply(unit);
 }
 
 // Linux XP2 RVA 0x2371c20
-bool UnitEffect::Remove(const Simulation::Modifiers::Object& object) {
-    auto* interface = object ? dynamic_cast<Simulation::Modifiers::Events::UnitInterface*>(object.get()) : nullptr;
-    const auto* unit = interface ? interface->EditUnit() : nullptr;
-    return unit && Remove(*unit);
+bool UnitEffect::Remove(const ModifierObjectReference& object, int) {
+    auto* subject = object ? object->QueryInterface<IUnitInterface>() : nullptr;
+    auto* unit = subject ? subject->EditUnit() : nullptr;
+    return unit && Remove(unit);
 }
 
 // Linux XP2 RVA 0x2371c60
-bool UnitEffect::Remove(const Unit&) { return false; }
+bool UnitEffect::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x235e370
 std::string_view AttachModifierEffect::GetTypeName() { return "EFFECT_ATTACH_MODIFIER"; }
@@ -361,28 +322,40 @@ bool AttachModifierEffect::Remove(const Simulation::Modifiers::Object& object) {
 bool AttachModifierEffect::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x23d8c00
-std::string_view AttachModifierIfPromotionClassMatches::GetTypeName() {
+const char* AttachModifierIfPromotionClassMatches::GetTypeName() {
     return "EFFECT_ATTACH_MODIFIER_IF_PROMOTION_CLASS_MATCHES";
 }
 
 // Linux XP2 RVA 0x23d8c90
-bool AttachModifierIfPromotionClassMatches::Initialize(const Simulation::Modifiers::Definition& def) {
-    system_ = data_.system;
-    promotion_class_ = data_.promotion_class ? data_.promotion_class(def) : UINT32_MAX;
-    id_ = GameEffects::ArgumentProcessor(def, context).GetStringValue("ModifierId", "");
+bool AttachModifierIfPromotionClassMatches::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    game_ = &parameters.GameEffects;
+    const auto name = args.GetStringValue("UnitPromotionClassType", "");
+    promotion_class_ = UINT32_MAX;
+    if (auto* services = game_->units(); services && !name.empty()) {
+        for (const auto& type : services->grants.types)
+            if (type.promotion_class == name) promotion_class_ = GameCore::Utilities::MakeHash(name.c_str());
+    }
+    id_ = args.GetStringValue("ModifierId", "");
     return true;
 }
 
 // Linux XP2 RVA 0x23d8dc0
-bool AttachModifierIfPromotionClassMatches::Apply(const Unit& unit) {
-    if (!Simulation::Modifiers::Matches(unit, data_, system_, promotion_class_)) return false;
-    return system_->AttachModifier(data_.unit_object(unit), id_, true).code == 0;
+bool AttachModifierIfPromotionClassMatches::Apply(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services || &services->game != game_) return false;
+    auto& system = services->game.GetModifierSystem();
+    if (!Simulation::Modifiers::Matches(*unit, *services, &system, promotion_class_)) return false;
+    return system.AttachModifier(unit->GetModifierObject(), id_, true).code == 0;
 }
 
 // Linux XP2 RVA 0x23d8e90
-bool AttachModifierIfPromotionClassMatches::Remove(const Unit& unit) {
-    if (!Simulation::Modifiers::Matches(unit, data_, system_, promotion_class_)) return false;
-    return Simulation::Modifiers::ClearFirst(*system_, data_.unit_object(unit),
+bool AttachModifierIfPromotionClassMatches::Remove(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services || &services->game != game_) return false;
+    auto& system = services->game.GetModifierSystem();
+    if (!Simulation::Modifiers::Matches(*unit, *services, &system, promotion_class_)) return false;
+    return Simulation::Modifiers::ClearFirst(system, unit->GetModifierObject(),
         // Linux XP2 RVA 0x2419c10
         [this](const Simulation::Modifiers::Modifier& m) { return m->GetDefinition()->GetId() == id_; });
 }
@@ -450,83 +423,92 @@ bool AttachModifierToPlayerType::Remove(const Simulation::Modifiers::Object&) {
 }
 
 // Linux XP2 RVA 0x24b4c70
-AdjustUnitDamage::AdjustUnitDamage(Simulation::Modifiers::AttachmentBindings& data) : UnitEffect(data) {}
+AdjustUnitDamage::AdjustUnitDamage() = default;
 
 // Linux XP2 RVA 0x23569a0
-std::string_view AdjustUnitDamage::GetTypeName() {
+const char* AdjustUnitDamage::GetTypeName() {
     return "EFFECT_ADJUST_UNIT_DAMAGE";
 }
 
 // Linux XP2 RVA 0x23569c0
-bool AdjustUnitDamage::Initialize(const Simulation::Modifiers::Definition& def) {
-    GameEffects::ArgumentProcessor args{def, context};
-    args.functions = data_.functions;
+bool AdjustUnitDamage::Initialize(const EffectParameters& parameters) {
+    GameEffects::ArgumentProcessor args{parameters};
     amount_ = args.GetNumericValue("Amount", 0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2356a40
-bool AdjustUnitDamage::Apply(const Unit& unit) {
-    Simulation::Modifiers::change_damage(data_, unit, amount_);
+bool AdjustUnitDamage::Apply(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services) return false;
+    Simulation::Modifiers::change_damage(*services, *unit, amount_);
     return true;
 }
 
 // Linux XP2 RVA 0x2356a70
-bool AdjustUnitDamage::Remove(const Unit& unit) {
-    Simulation::Modifiers::change_damage(data_, unit, -amount_);
+bool AdjustUnitDamage::Remove(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services) return false;
+    Simulation::Modifiers::change_damage(*services, *unit, int(0u - amount_));
     return true;
 }
 
 // Linux XP2 RVA 0x24fa170
-RestoreUnitMovement::RestoreUnitMovement(Simulation::Modifiers::AttachmentBindings& data) : UnitEffect(data) {}
+RestoreUnitMovement::RestoreUnitMovement() = default;
 
 // Linux XP2 RVA 0x2371090
-std::string_view RestoreUnitMovement::GetTypeName() {
+const char* RestoreUnitMovement::GetTypeName() {
     return "EFFECT_RESTORE_UNIT_MOVEMENT";
 }
 
 // Linux XP2 RVA 0x23710b0
-bool RestoreUnitMovement::Initialize(const Simulation::Modifiers::Definition& def) {
-    movement_only_ = GameEffects::ArgumentProcessor(def, context).GetBooleanValue("MovementOnly", false);
+bool RestoreUnitMovement::Initialize(const EffectParameters& parameters) {
+    movement_only_ = GameEffects::ArgumentProcessor(parameters).GetBooleanValue("MovementOnly", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2371110
-bool RestoreUnitMovement::Apply(const Unit& unit) {
-    auto& turn = Simulation::Modifiers::roster(data_, unit).manager;
-    turn.player.RestoreUnitMovement(unit.GetID(), turn.effects);
-    if (!movement_only_) turn.RestoreAttacksRemaining(unit.GetID());
+bool RestoreUnitMovement::Apply(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services) return false;
+    auto& turn = Simulation::Modifiers::roster(*services, *unit).manager;
+    turn.player.RestoreUnitMovement(unit->GetID(), turn.effects);
+    if (!movement_only_) turn.RestoreAttacksRemaining(unit->GetID());
     return true;
 }
 
 // Linux XP2 RVA 0x2371160
-bool RestoreUnitMovement::Remove(const Unit&) {
+bool RestoreUnitMovement::Remove(UnitReference) {
     return false;
 }
 
 // Linux XP2 RVA 0x24be310
-AdjustUnitIgnoreResourceMaintenance::AdjustUnitIgnoreResourceMaintenance(Simulation::Modifiers::AttachmentBindings& data) : UnitEffect(data) {}
+AdjustUnitIgnoreResourceMaintenance::AdjustUnitIgnoreResourceMaintenance() = default;
 
 // Linux XP2 RVA 0x2358920
-std::string_view AdjustUnitIgnoreResourceMaintenance::GetTypeName() {
+const char* AdjustUnitIgnoreResourceMaintenance::GetTypeName() {
     return "EFFECT_ADJUST_UNIT_IGNORE_RESOURCE_MAINTENANCE";
 }
 
 // Linux XP2 RVA 0x23589a0
-bool AdjustUnitIgnoreResourceMaintenance::Initialize(const Simulation::Modifiers::Definition& def) {
-    ignore_ = GameEffects::ArgumentProcessor(def, context).GetBooleanValue("Ignore", false);
+bool AdjustUnitIgnoreResourceMaintenance::Initialize(const EffectParameters& parameters) {
+    ignore_ = GameEffects::ArgumentProcessor(parameters).GetBooleanValue("Ignore", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2358a00
-bool AdjustUnitIgnoreResourceMaintenance::Apply(const Unit& unit) {
-    Simulation::Modifiers::set_ignore(data_, unit, ignore_);
+bool AdjustUnitIgnoreResourceMaintenance::Apply(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services) return false;
+    Simulation::Modifiers::set_ignore(*services, *unit, ignore_);
     return true;
 }
 
 // Linux XP2 RVA 0x2358a20
-bool AdjustUnitIgnoreResourceMaintenance::Remove(const Unit& unit) {
-    Simulation::Modifiers::set_ignore(data_, unit, !ignore_);
+bool AdjustUnitIgnoreResourceMaintenance::Remove(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services) return false;
+    Simulation::Modifiers::set_ignore(*services, *unit, !ignore_);
     return true;
 }
 
@@ -599,24 +581,6 @@ void AttachModifierIfPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo& i
     info.Argument("UnitPromotionClassType")
         .ArgumentType("int")
         .IsRequired();
-}
-
-// XP2 pending 0x2616e80
-void AttachModifierIfPromotionClassMatches::Construct() {
-    /* XP2 assembly
-    0x2616e80: push   rbx
-    0x2616e81: mov    rbx,rdi
-    0x2616e84: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x2616e89: mov    rax,QWORD PTR [rip+0x14f4358]        # 3b0b1e8 <vtable for GameEffects::Effects::AttachModifierIfPromotionClassMatches+0xad4f0>
-    0x2616e90: add    rax,0x10
-    0x2616e94: mov    QWORD PTR [rbx],rax
-    0x2616e97: xorps  xmm0,xmm0
-    0x2616e9a: movups XMMWORD PTR [rbx+0x18],xmm0
-    0x2616e9e: mov    QWORD PTR [rbx+0x28],0x0
-    0x2616ea6: pop    rbx
-    0x2616ea7: ret
-    */
-    ::xp2::unimplemented(0x2616e80);
 }
 
 // Linux XP2 RVA 0x23d8fe0
@@ -781,21 +745,6 @@ void TradeRouteEffect::Construct() {
     0x25927a8: ret
     */
     ::xp2::unimplemented(0x2592790);
-}
-
-// XP2 pending 0x2424860
-void UnitEffect::Construct() {
-    /* XP2 assembly
-    0x2424860: push   rbx
-    0x2424861: mov    rbx,rdi
-    0x2424864: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x2424869: mov    rax,QWORD PTR [rip+0x16f1c20]        # 3b16490 <vtable for GameEffects::Effects::UnitEffect+0xcba18>
-    0x2424870: add    rax,0x10
-    0x2424874: mov    QWORD PTR [rbx],rax
-    0x2424877: pop    rbx
-    0x2424878: ret
-    */
-    ::xp2::unimplemented(0x2424860);
 }
 
 } // namespace GameEffects::Effects

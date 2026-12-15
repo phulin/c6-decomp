@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Ranged.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackCityNode.hpp"
@@ -2945,14 +2946,14 @@ void era_anti_air() {
     registry.AddComponent(std::make_unique<Components::ErasComponent>(eras), "GameEras");
     registry.eras_index = 0;
     f.game.components = &registry;
-    Initialization::MinorCivBonuses bonuses;
-    Modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
-    bindings.combat_world = &f.combat_world;
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects{pool, {.unit_grants = &f.grants}};
+    effects.units()->combat_world = &f.combat_world;
     auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
     definition->arguments = {{"Type", "ANTIAIR"}, {"AtomicEraAmount", "64"}};
-    GameEffects::Effects::AdjustUnitCombatStrengthForEra effect(bindings);
-    check(effect.Initialize(definition) && effect.Apply(f.a.unit) && f.a.actor.anti_air_modifier == 64 &&
-          effect.Remove(f.a.unit) && !f.a.actor.anti_air_modifier, "era modifier uses live anti-air actor");
+    GameEffects::Effects::AdjustUnitCombatStrengthForEra effect;
+    check(effect.Initialize({effects, std::make_shared<Modifiers::DefinitionRef>(definition), {}}) && effect.Apply(&f.a.unit) && f.a.actor.anti_air_modifier == 64 &&
+          effect.Remove(&f.a.unit) && !f.a.actor.anti_air_modifier, "era modifier uses live anti-air actor");
 }
 
 void air_orders() {

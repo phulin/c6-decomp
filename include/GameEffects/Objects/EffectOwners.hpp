@@ -1,7 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
-#include "GameEffects/ObjectInterfaces.hpp"
+#include "GameEffects/EventInterfaces.hpp"
 #include "GameEffects/GameEvents.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
@@ -86,11 +86,7 @@ struct ReligionInterface : ObjectInterface {
     virtual ReligionReference GetReligion() const = 0;
 };
 
-struct UnitInterface : ObjectInterface {
-    virtual Unit* EditUnit() = 0;
-    virtual const Unit* GetUnit() const = 0;
-    virtual Component GetUnitComponentId() const = 0;
-};
+using UnitInterface = GameEffects::IUnitInterface;
 
 struct ImprovementInterface : ObjectInterface {
     virtual Id GetImprovement() const = 0;
