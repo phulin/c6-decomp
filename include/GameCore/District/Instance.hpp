@@ -111,6 +111,7 @@ private:
     GameCore::District::Combat m_kCombat;  // 0x468
 
     friend class GameCore::AI::DistrictMatchesRequirement;
+    friend class GameCore::AI::AdjustDistrictYieldModifierEffect;
     friend struct Simulation::DistrictConstruction::Placed;
     friend struct Simulation::Initialization::DistrictStream;
     template<class T>

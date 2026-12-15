@@ -84,6 +84,7 @@
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/GameCollectionAnalysis.hpp"
 #include "GameCore/AI/OwnerAnalyzer.hpp"
 #include "GameCore/AI/AdjustCityYieldEffect.hpp"
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
@@ -5670,6 +5671,101 @@ void cityYieldModifiers() {
     rules.defs.catalog.global_ai.m_buildingModifiers = nullptr;
 }
 
+void districtYieldModifiers() {
+    using namespace GameCore::AI;
+    using GameCore::Utilities::MakeHash;
+    constexpr auto baseType = "MODIFIER_PLAYER_DISTRICT_ADJUST_BASE_YIELD_CHANGE";
+    constexpr auto percentType = "MODIFIER_CITY_DISTRICTS_ADJUST_YIELD_MODIFIER";
+    constexpr auto changeType = "MODIFIER_TEST_CITY_DISTRICTS_ADJUST_YIELD_CHANGE";
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_DISTRICT_BASE_YIELD_CHANGE", baseType},
+        {"COLLECTION_CITY_DISTRICTS", "EFFECT_ADJUST_DISTRICT_YIELD_MODIFIER", percentType},
+        {"COLLECTION_CITY_DISTRICTS", "EFFECT_ADJUST_DISTRICT_YIELD_CHANGE", changeType},
+    });
+    rules.defs.append(GameCore::Definitions::GetDistrictDefinitions(), [](auto& district) {
+        district.SetDistrictType("DISTRICT_HARBOR");
+    });
+    auto& system = rules.effects->GetRequirementSystem();
+    auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "REQUIRES_HARBOR", MakeHash("REQUIREMENT_DISTRICT_TYPE_MATCHES"));
+    leaf->arguments.emplace_back("DistrictType", "DISTRICT_HARBOR");
+    system.AddRequirementDefinition(leaf);
+    system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        std::vector<std::string>{"REQUIRES_HARBOR"}, "DISTRICT_IS_HARBOR", MakeHash("REQUIREMENTSET_TEST_ALL")));
+    Fixture f;
+    MinorCityCenter city(f);
+    Wonders::World land{city.builder};
+    Harvest::World harvest{city.builder, city.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    rules.defs.catalog.game.map_instance = &map;
+    const auto* site = f.map.GetPlot(13, 8);
+    DistrictConstruction::Placed harbor{f.rules, *site, 0};
+    harbor.work.SetLocation(f.map, 13, 8);
+    harbor.work.SetType(1);
+    harbor.state.complete = true;
+    harbor.yields.ChangeYieldChange(2, 3);
+    harbor.yields.ChangeBaseYieldChange(2, 2);
+    f.zoning.districts.push_back(&harbor.work);
+    f.defs.districts.push_back({});
+    GameCore::District::Instance centerInstance(city.cityCenter, nullptr);
+    city.cityCenter.native = &centerInstance;
+
+    ValueManager::ModList base, percent;
+    ModifierAnalyzer change;
+    check(rules.initialize(base.emplace_back(), "MBANZA_GOLD", baseType, "4", "YIELD_GOLD") &&
+          rules.initialize(percent.emplace_back(), "HARBORMASTER_BONUS_HARBOR_ADJACENCY", percentType,
+                           "100", "YIELD_GOLD", "DISTRICT_IS_HARBOR") &&
+          rules.initialize(change, "CITY_DISTRICT_GOLD", changeType, "4", "YIELD_GOLD"),
+          "district base, percentage and flat effects resolve through the registry");
+    GameModifierAnalysis analysis;
+    analysis.StartTurn = 2;
+    analysis.TimeHorizon = 12;
+    analysis.Player = &f.game.players[0];
+    AiMapChanges changes;
+    const auto& collection = *percent[0].CollectionAnalyzer;
+    analysis.CollectionIndex.FoundItem = true;
+    analysis.CollectionIndex.IteratorIndex = 9;
+    analysis.CollectionIndex.IteratorIndex2 = 5;
+    collection.Reset(analysis);
+    check(!analysis.CollectionIndex.FoundItem && !analysis.CollectionIndex.IteratorIndex &&
+          analysis.CollectionIndex.IteratorIndex2 == 5 && !collection.GetNext(analysis),
+          "district cursor reset preserves unrelated indices and rejects a missing city");
+    analysis.City = &f.record;
+    check(collection.GetNext(analysis) && analysis.DistrictInstance == &centerInstance &&
+          analysis.Plot == map.BorrowPlot(f.local.center) && collection.GetNext(analysis) &&
+          analysis.DistrictInstance == &harbor.instance && analysis.Plot == map.BorrowPlot(site->index) &&
+          !collection.GetNext(analysis) && analysis.CollectionIndex.IteratorIndex == 2,
+          "city districts publish live instances and stable plot views in city order");
+    analysis.TimeHorizon = 2;
+    check(ValueManager::ModifierValue(analysis, base, changes).raw == 2 * 256 &&
+          change.EffectAnalyzer->Analyze(analysis, change.EffectAnalyzerData, changes) && !analysis.ExpectedBonusValue,
+          "district base uses timed income, ordinary change subtracts equal endpoints");
+    collection.ClearCollection(analysis);
+    check(!analysis.DistrictInstance && !analysis.Plot && analysis.City == &f.record &&
+          !ValueManager::ModifierValue(analysis, base, changes).raw, "district base needs a subject or placement");
+    analysis.Plot = map.BorrowPlot(site->index);
+    analysis.TimeHorizon = 12;
+    check(ValueManager::ModifierValue(analysis, base, changes).raw == 2 * 256 &&
+          base[0].EffectAnalyzer->Analyze(analysis, base[0].EffectAnalyzerData, changes) &&
+          analysis.Yield == GameCore::YieldTypes{2} && analysis.ExpectedBonusValue == 4,
+          "plot-only base yields defer normalization to the modifier consumer");
+    analysis.Yield = GameCore::YieldTypes{-1};
+    check(ValueManager::ModifierValue(analysis, percent, changes).raw == 25 * 256 &&
+          GameEffectAnalyzer::AnalyzeModifier(analysis, change, changes) && analysis.ExpectedBonusValue == 40 &&
+          !analysis.Plot && !analysis.DistrictInstance,
+          "Harbormaster uses full district yield, flat changes visit both districts");
+    harbor.state.pillaged = true;
+    check(!ValueManager::ModifierValue(analysis, percent, changes).raw && !changes.size() && !f.gameplay.calls,
+          "district percentage reads live pillage state without gameplay rolls");
+    city.cityCenter.native = nullptr;
+    collection.Reset(analysis);
+    check(collection.GetNext(analysis) && analysis.DistrictInstance == &harbor.instance &&
+          analysis.CollectionIndex.IteratorIndex == 2, "skip missing instance and advance to next live slot");
+    collection.ClearCollection(analysis);
+    rules.defs.catalog.game.map_instance = nullptr;
+}
+
 // stock-city-state-opening-inputs.QaFTXk/events.jsonl, see docs/npc.md.
 // Only these five owners have planner_delay_call records for all four bids.
 void archivedOpeningProduction() {
@@ -8890,6 +8986,7 @@ int main() {
     requestPrototype(false);
     requestPrototype(true);
     cityYieldModifiers();
+    districtYieldModifiers();
     archivedOpeningProduction();
     decisions();
     trees();
