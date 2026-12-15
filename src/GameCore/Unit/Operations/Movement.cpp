@@ -1,4 +1,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Simulation/Movement/Plot.hpp"
+#include "Simulation/Movement/Player.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Operations/Movement.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"

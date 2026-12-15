@@ -1,4 +1,6 @@
 #include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

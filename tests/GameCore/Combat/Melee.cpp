@@ -1,4 +1,7 @@
 #include "AmountEffectFixture.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Districts/Production.hpp"

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "Simulation/Initialization/Types.hpp"
 #include "Platform/Job.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/OperationMoveNode.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 

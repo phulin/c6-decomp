@@ -2,7 +2,7 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/RequirementParameters.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "Simulation/Movement/UnitDefinition.hpp"
 
 #include <cctype>
 #include <cmath>

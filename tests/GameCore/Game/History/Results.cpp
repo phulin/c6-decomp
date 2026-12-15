@@ -1,4 +1,5 @@
 #include "GameCore/Game/History/Results.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/Eras.hpp"

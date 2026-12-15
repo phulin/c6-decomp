@@ -1,4 +1,5 @@
 #include "GameComponentFixture.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

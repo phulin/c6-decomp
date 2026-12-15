@@ -4,7 +4,7 @@
 #include "Hex/DynamicHexGrid.hpp"
 
 #include "GameCore/Map/Terrain/Builder.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "Simulation/Movement/PathCallbacks.hpp"
 
 namespace GameCore::Map::Territory {
 

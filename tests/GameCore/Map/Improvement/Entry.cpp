@@ -1,4 +1,5 @@
 #include "PlayerAmountEffectFixture.hpp"
+#include "Simulation/Movement/Relations.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "ResearchFixture.hpp"

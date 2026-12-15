@@ -8,7 +8,7 @@
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Pathfinder/PathCache.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "Simulation/Movement/Types.hpp"
 #include "Simulation/Initialization/Types.hpp"
 
 namespace GameCore::City { struct Placement; }

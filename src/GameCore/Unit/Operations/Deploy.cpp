@@ -1,4 +1,5 @@
 #include "RecycledIDContainer.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Operations/Deploy.hpp"

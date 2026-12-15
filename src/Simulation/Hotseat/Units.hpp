@@ -1,6 +1,8 @@
 #pragma once
 
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Formation/Movement.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Messages/Manager.hpp"

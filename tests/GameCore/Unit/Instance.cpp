@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Instance.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Unit/Rebase.hpp"
 #include "UnitOwnerFixture.hpp"

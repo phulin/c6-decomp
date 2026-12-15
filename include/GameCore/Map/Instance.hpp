@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "Simulation/Movement/PathCallbacks.hpp"
 #include "FAutoArchive.hpp"
 
 #include "GameCore/Map/Plot/Instance.hpp"

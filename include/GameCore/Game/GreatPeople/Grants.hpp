@@ -1,10 +1,11 @@
 #pragma once
 
 #include "GameCore/Game/GreatPeople.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "Simulation/Movement/Types.hpp"
 #include "GameCore/Message/Handle.hpp"
 
 namespace Simulation { struct City; struct ZoningDefinition; }
+namespace Simulation::Initialization { struct StartingGrants; }
 namespace Simulation::PlotYield { struct CityState; }
 namespace GameCore::Unit { struct Manager; }
 namespace GameCore::Game { struct Eras; }

@@ -8,6 +8,7 @@
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
+namespace Simulation::Movement { struct Relations; }
 namespace Simulation { struct PopulationEffects; }
 
 namespace Simulation::DisasterDamage {

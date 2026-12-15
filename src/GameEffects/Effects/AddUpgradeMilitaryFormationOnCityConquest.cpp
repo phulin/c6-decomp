@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AddUpgradeMilitaryFormationOnCityConquest.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Combat/Melee.hpp"
 #include <stdexcept>
 

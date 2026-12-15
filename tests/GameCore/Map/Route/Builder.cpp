@@ -1,4 +1,5 @@
 #include "GameCore/City/Citizens.hpp"
+#include "GameCore/Trade/MovementPathFinder.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"

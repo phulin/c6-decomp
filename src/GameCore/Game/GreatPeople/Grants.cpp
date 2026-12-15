@@ -1,4 +1,5 @@
 #include "GameCore/City/Growth.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Game/GreatPeople/Grants.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

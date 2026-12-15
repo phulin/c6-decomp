@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/CityAttackUnitsNode.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"

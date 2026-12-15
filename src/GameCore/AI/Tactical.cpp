@@ -1,4 +1,5 @@
 #include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/GlobalAi.hpp"

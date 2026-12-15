@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Operations/Deploy.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
 #include "Simulation/TurnUnit.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"

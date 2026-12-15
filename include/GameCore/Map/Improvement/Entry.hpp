@@ -3,6 +3,7 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "Simulation/Initialization/Types.hpp"
 
+namespace Simulation::Movement { struct Relations; }
 namespace Simulation { struct ClanEntry; }
 namespace Simulation { struct TurnUnit; }
 namespace Simulation::Combat { class HealthEffects; }

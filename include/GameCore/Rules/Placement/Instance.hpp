@@ -10,7 +10,7 @@
 
 namespace Simulation::SkipTurn { struct Effects; }
 
-namespace Simulation::Initialization { struct UnitType; }
+namespace Simulation::Initialization { struct StartingGrants; struct UnitType; }
 namespace Simulation::Components {
 
 struct MovementRules final : GameCore::Rules::IInstance {

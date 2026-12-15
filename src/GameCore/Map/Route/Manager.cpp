@@ -5,7 +5,8 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "Serialization/MessageStream.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "GameCore/Pathfinder/Instance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
 
 #include <algorithm>
 #include <stdexcept>

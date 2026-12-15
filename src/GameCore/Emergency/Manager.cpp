@@ -1,4 +1,5 @@
 #include "GameCore/City/Founding.hpp"
+#include "Simulation/Movement/Unit.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

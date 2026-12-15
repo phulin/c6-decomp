@@ -1,4 +1,5 @@
 #include "GameEffects/Objects/Emergency.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Reporting/Notification/Instance.hpp"

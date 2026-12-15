@@ -1,4 +1,5 @@
 #include "Simulation/Components/Context.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"

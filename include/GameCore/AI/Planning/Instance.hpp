@@ -1,12 +1,15 @@
 #pragma once
 
 #include "FixedPointT.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 
+#include <span>
+
+namespace Simulation::Movement { struct Unit; }
 namespace Simulation::DistrictConstruction { struct World; }
 namespace Simulation::Initialization { struct StartingGrants; }
 

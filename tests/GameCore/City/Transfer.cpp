@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Growth.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "UnitAmountEffectFixture.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/City/BuildingProduction.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/City/Growth.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 

@@ -8,7 +8,6 @@
 
 #include "Simulation/Component.hpp"
 #include "GameCore/City/WorkerCityID.hpp"
-#include "GameCore/Unit/Movement.hpp"
 #include "GameCore/Map/Terrain/CoastalLowlandDataHandler.hpp"
 #include "GameCore/Unit/Activation.hpp"
 
@@ -23,6 +22,7 @@
 #include <span>
 #include <vector>
 
+namespace Simulation::Movement { struct Plot; }
 namespace Simulation { struct BuildingDefinition; enum class BuildingEvent : std::uint32_t; }
 namespace GameCore::Map::Terrain { struct Builder; }
 namespace GameCore::City { struct Instance; }

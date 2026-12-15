@@ -1,4 +1,6 @@
 #include "DiplomacyEffectFixture.hpp"
+#include "Simulation/Movement/Plot.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Unit/Activation.hpp"

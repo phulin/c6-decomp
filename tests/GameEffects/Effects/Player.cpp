@@ -1,4 +1,5 @@
 #include "PlayerAmountEffectFixture.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/RandomEvent.hpp"

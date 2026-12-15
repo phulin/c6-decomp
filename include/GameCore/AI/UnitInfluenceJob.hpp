@@ -2,8 +2,9 @@
 
 #include "XP2/Types.hpp"
 #include "Platform/Job.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "Types/Vector.hpp"
+#include <span>
 #include <vector>
 
 namespace Simulation::DistrictConstruction { struct World; }

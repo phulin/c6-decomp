@@ -1,4 +1,7 @@
 #include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Formation/Movement.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Player/Trade.hpp"

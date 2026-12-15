@@ -1,4 +1,5 @@
 #include "GameCore/Map/CityContainer.hpp"
+#include "GameCore/Pathfinder/Instance.hpp"
 #include "Simulation/AutoplayEffects.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"

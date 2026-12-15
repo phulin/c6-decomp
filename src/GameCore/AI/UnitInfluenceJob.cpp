@@ -1,4 +1,7 @@
 #include "GameCore/AI/UnitInfluenceJob.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Formation/Movement.hpp"
+#include "GameCore/AI/Planning/PlotsOnly.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 

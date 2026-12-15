@@ -1,4 +1,5 @@
 #include "GameCore/City/Districts/Production.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/Training.hpp"

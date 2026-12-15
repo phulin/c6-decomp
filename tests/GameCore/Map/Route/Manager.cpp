@@ -1,6 +1,7 @@
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "Simulation/Movement/PathSearch.hpp"
+#include "GameCore/Pathfinder/WorkingNode.hpp"
 
 #include <iostream>
 #include <sstream>

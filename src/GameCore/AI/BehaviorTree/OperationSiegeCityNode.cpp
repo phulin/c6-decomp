@@ -1,4 +1,5 @@
 #include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/OperationSiegeCityNode.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

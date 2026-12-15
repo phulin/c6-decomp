@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Attachment.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/District/Instance.hpp"

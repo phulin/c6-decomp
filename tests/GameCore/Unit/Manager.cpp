@@ -1,4 +1,6 @@
 #include <type_traits>
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "GameCore/Unit/Manager.hpp"

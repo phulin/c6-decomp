@@ -1,4 +1,7 @@
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Formation/Movement.hpp"
 #include "Simulation/Hotseat/Scouts.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "Simulation/BarbarianUnitEnd.hpp"

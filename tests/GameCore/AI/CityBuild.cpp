@@ -2,6 +2,7 @@
 #include "Serialization/PlayerStream.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "Serialization/MessageStream.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 #include <sstream>
 #include "GameCore/City/BuildingProduction.hpp"

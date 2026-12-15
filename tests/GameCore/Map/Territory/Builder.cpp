@@ -1,4 +1,5 @@
 #include "TerrainFixture.hpp"
+#include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
 #include "Simulation/Components/Context.hpp"

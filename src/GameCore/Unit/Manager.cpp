@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Manager.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "GameCore/District/Turn.hpp"
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

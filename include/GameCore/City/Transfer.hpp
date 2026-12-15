@@ -23,11 +23,13 @@
 #include "GameCore/City/Turn.hpp"
 #include "Simulation/PlotYield/PropertyMap.hpp"
 #include "GameCore/Player/Processor.hpp"
-#include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include <set>
 #include <vector>
 
+namespace Simulation { struct FreeCityTransfer; }
+namespace Simulation::DistrictConstruction { struct World; }
+namespace GameCore::FreeCities { struct Manager; }
 namespace GameCore::City { struct Placement; }
 namespace Simulation::FoundCity { struct Player; }
 namespace Simulation { struct PlayerBuildingProduction; struct BuildingDefinition; }

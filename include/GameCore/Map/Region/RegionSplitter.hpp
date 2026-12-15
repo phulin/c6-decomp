@@ -5,7 +5,7 @@
 #include "Hex/DynamicHexGrid.hpp"
 
 #include "GameCore/Map/MapAnalysis.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "Simulation/Movement/PathCallbacks.hpp"
 #include "GameCore/City/BuildQueue/Wonders.hpp"
 
 #include <memory>

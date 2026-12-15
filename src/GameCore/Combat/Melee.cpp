@@ -1,4 +1,7 @@
 #include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

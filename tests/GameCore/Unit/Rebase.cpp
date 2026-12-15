@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Rebase.hpp"
+#include "Simulation/Movement/Reporter.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

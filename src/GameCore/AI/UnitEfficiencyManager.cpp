@@ -1,4 +1,6 @@
 #include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/UnitEfficiencyManager.hpp"

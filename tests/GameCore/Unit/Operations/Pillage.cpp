@@ -1,4 +1,5 @@
 #include "GrowthProductFixture.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Unit/Activation.hpp"

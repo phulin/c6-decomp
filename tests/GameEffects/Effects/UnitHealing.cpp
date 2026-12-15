@@ -1,6 +1,5 @@
 #include "GameEffects/Effects/UnitHealing.hpp"
 #include "Simulation/TurnUnit.hpp"
-#include "GameCore/Unit/Movement.hpp"
 #include "HealingFixture.hpp"
 #include "UnitAmountEffectFixture.hpp"
 #include "GameEffects/GameEventHandler.hpp"

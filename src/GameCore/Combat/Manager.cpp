@@ -1,4 +1,5 @@
 #include "GameCore/Context/Globals.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "GameCore/District/Turn.hpp"
 #include "Simulation/Combat/Healing.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

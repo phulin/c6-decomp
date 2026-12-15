@@ -1,4 +1,6 @@
 #include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/Formation/Movement.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

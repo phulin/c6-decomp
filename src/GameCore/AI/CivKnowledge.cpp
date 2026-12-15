@@ -1,4 +1,5 @@
 #include "GameCore/AI/CivKnowledge.hpp"
+#include "Simulation/Movement/Relations.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"

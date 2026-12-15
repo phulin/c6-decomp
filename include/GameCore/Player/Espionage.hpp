@@ -4,7 +4,7 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/City/WorkerCityID.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "Simulation/Movement/Types.hpp"
 #include "GameCore/Random.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "GameCore/Player/CityWithSources.hpp"
@@ -20,6 +20,7 @@
 #include <utility>
 #include <vector>
 
+namespace Simulation::Movement { struct Relations; }
 namespace Simulation { class Economic; }
 namespace Simulation::SpyOperations { struct Types; }
 namespace GameCore::Rules::Espionage::Shared { struct Instance; }

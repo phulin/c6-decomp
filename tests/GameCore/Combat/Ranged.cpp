@@ -1,4 +1,7 @@
 #include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Formation/Movement.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Effects/UnitCombat.hpp"
 #include "GameEffects/Factories/EffectFactory.hpp"

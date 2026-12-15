@@ -3,8 +3,9 @@
 [Movement effects](movement_effects.md) update unit and player movement, sight,
 terrain restrictions, portal links and adjacent yield grants.
 
-The standalone C++ API in `GameCore/Unit/Movement.hpp` evaluates directed steps,
-searches for formation paths and updates one owner's movement state.
+`GameCore/Rules/Movement/Instance.hpp` declares the cost rules for a directed
+step. `GameCore/Formation/Movement.hpp` declares formation searches and
+`Simulation/Movement/Player.hpp` holds one owner's movement state.
 [Move To execution](skip_turn.md) uses the resulting path, formation
 budget and movement accounting. Placement rules can use layered occupancy,
 terrain and player state. Combat resolution, plot entry effects and turn

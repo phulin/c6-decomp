@@ -11,7 +11,7 @@
 #include "GameCore/City/WarWeariness.hpp"
 #include "GameCore/City/WorkerCityID.hpp"
 #include "Simulation/Economic.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "Simulation/Movement/Relations.hpp"
 #include "Simulation/ResearchEffects.hpp"
 
 #include <optional>

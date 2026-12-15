@@ -1,4 +1,5 @@
 #include "GameCore/AI/TradeKnowledge.hpp"
+#include "GameCore/Trade/MovementPathFinder.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 

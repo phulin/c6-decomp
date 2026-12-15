@@ -1,4 +1,5 @@
 #include "GameCore/City/BuildingProduction.hpp"
+#include "Simulation/Movement/Relations.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"

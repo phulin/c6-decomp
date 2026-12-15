@@ -5,7 +5,8 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Unit/Movement.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "Simulation/Movement/Placement.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -159,7 +160,7 @@ struct FormationState {
     GameCore::Formation::Instance& formation;
     PlotCoord& location;
     std::function<GameCore::Unit::Operations::Manager*(Simulation::Movement::Id)> find;
-    bool& evaluating = formation.evaluating;
+    bool& evaluating;
 
     FormationState(GameCore::Formation::Instance& group, PlotCoord position,
                    std::function<GameCore::Unit::Operations::Manager*(Simulation::Movement::Id)> lookup);

@@ -8,6 +8,7 @@
 #include "GameCore/Unit/Sight/Manager.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
 
+namespace Simulation::Movement { struct PlacementDistrict; }
 namespace Simulation::CityCommandRequests { struct Parameters; struct RangeAttack; }
 namespace GameCore::Player { struct Diplomacy; }
 

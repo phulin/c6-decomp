@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "Simulation/Movement/Placement.hpp"
 #include "GameCore/Unit/Instance.hpp"
 
 #include "GameCore/Combat/Results.hpp"
@@ -11,6 +12,7 @@
 
 #include <map>
 
+namespace Simulation::Movement { struct PlacementDistrict; }
 namespace GameCore::FreeCities { struct Manager; }
 namespace Simulation { struct PlayerBuildingProduction; struct TurnDistrict; struct CityEndEffects; }
 namespace Simulation::CityRangeAttack { struct District; struct Manager; }

@@ -1,4 +1,6 @@
 #include "GameCore/AI/BehaviorTree/OperationAttackUnits.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
 

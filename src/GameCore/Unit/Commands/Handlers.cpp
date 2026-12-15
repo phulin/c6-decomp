@@ -1,4 +1,5 @@
 #include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Game/Initialization.hpp"

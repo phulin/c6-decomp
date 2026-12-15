@@ -2,7 +2,7 @@
 
 #include "Simulation/Combat/MeleeUnit.hpp"
 #include "Simulation/Combat/Healing.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "Simulation/Movement/Unit.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 
 #include <cstdint>

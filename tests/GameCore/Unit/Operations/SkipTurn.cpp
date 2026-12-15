@@ -1,4 +1,7 @@
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Formation/Movement.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "ConstructionFixture.hpp"

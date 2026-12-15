@@ -1,4 +1,5 @@
 #include "GameCore/Map/Region/RegionSplitter.hpp"
+#include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 
 #include <algorithm>

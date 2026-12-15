@@ -1,4 +1,6 @@
 #include "GameCore/Messages/Manager.hpp"
+#include "Simulation/Movement/Unit.hpp"
+#include "GameCore/Formation/State.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/RestRepair.hpp"

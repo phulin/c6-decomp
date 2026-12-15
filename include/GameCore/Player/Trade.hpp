@@ -28,6 +28,7 @@ struct CityYields;
 
 namespace GameCore { class Random; }
 namespace Simulation::Research { struct BoostWorld; }
+namespace Simulation::Initialization { struct GrantPlayer; }
 namespace GameCore::Game { struct Signals; }
 namespace GameCore::City { struct Resources; struct Placement; }
 namespace Simulation::Religion { struct ReligionStats; }

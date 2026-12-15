@@ -1,4 +1,6 @@
 #include "Simulation/Components/Context.hpp"
+#include "Simulation/Movement/Plot.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"

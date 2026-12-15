@@ -1,6 +1,5 @@
 #pragma once
 
-#include "GameCore/Unit/Movement.hpp"
 #include "Types/Vector.hpp"
 
 #include <algorithm>

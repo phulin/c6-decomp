@@ -1,4 +1,7 @@
 #include "GameCore/Trade/Movement.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Pathfinder/PathCache.hpp"
+#include "GameCore/Trade/MovementPathFinder.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "PlayerState.hpp"
@@ -19,6 +22,7 @@
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <limits>
 
 namespace Simulation::Trade {

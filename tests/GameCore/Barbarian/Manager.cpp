@@ -1,4 +1,5 @@
 #include "GameComponentFixture.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "MapComponentFixture.hpp"

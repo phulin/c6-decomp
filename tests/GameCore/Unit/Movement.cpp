@@ -1,6 +1,11 @@
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "GameCore/AI/Planning/PlotsOnly.hpp"
+#include "GameCore/Formation/Movement.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "Simulation/Movement/Player.hpp"
+#include "Simulation/Movement/Reporter.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -2690,32 +2695,5 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
-
-
-// XP2 test 0x293bdf0 Instance::~Instance
-
-// XP2 test 0x2142ae0 Movement::GetInstance
-// XP2 test 0x2945f30 Movement::~Movement
-
-
-// XP2 test 0x294b940 MovementPathFinder::~MovementPathFinder
-// XP2 test 0x294b950 MovementPathFinder::~MovementPathFinder
-
-// XP2 test 0x2a53e80 TwoLayer::~TwoLayer
-// XP2 test 0x2a53ec0 TwoLayer::~TwoLayer
-
-// XP2 test 0x2a545d0 WorkingNode::~WorkingNode
-
-// XP2 test 0x2b04de0 Formations::~Formations
-
-// XP2 test 0x2bece70 Instance::IsKindOf
-// XP2 test 0x2bece90 Instance::IsFinalKindOf
-// XP2 test 0x2becea0 Instance::Instance
-// XP2 test 0x2beced0 Instance::Read
-// XP2 test 0x2becee0 Instance::Write
-// XP2 test 0x2beefe0 Instance::~Instance
-
-// XP2 test 0x26ae6b0 Instance::Instance
-// XP2 test 0x26ae740 Instance::GetAgendaName
 
 // XP2 test 0x2c2cac0 MovementModifiers::toString

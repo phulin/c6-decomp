@@ -1,4 +1,7 @@
 #include "ConstructionFixture.hpp"
+#include "Simulation/Movement/Relations.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Formation/Movement.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/Unit/Activation.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/City/Founding.hpp"
+#include "Simulation/Movement/Relations.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "Simulation/Movement/Placement.hpp"
 
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "GameCore/City/Transfer.hpp"

@@ -38,7 +38,7 @@ GameCore::Diplomacy::Action::SetOpenBorders	GameCore/Diplomacy/Statement/Instanc
 GameCore::Diplomacy::Action::StatementResult	GameCore/Diplomacy/Statement/Instance	GameCore::Diplomacy::Action::StatementResult	Diplomacy_Action_StatementResult.h:22	GameCore/Diplomacy/Statement/Instance
 GameCore::Diplomacy::Statement::MakeDeal	GameCore/Messages/DiplomacyDeal	GameCore::Diplomacy::Statement::MakeDeal	Diplomacy_Statement_MakeDeal.h:25	GameCore/Messages/DiplomacyDeal GameCore/Diplomacy/Statement/Instance GameCore/Reporting/Notification/Manager GameCore/Diplomacy/Manager
 GameCore::District::Instance	GameCore/District/Instance	GameCore::District::Instance	District_Instance.h:81	GameCore/District/State GameCore/City/Yields GameCore/City/Commands/RangeAttack GameCore/Game/GreatPeople GameCore/City/Turn GameCore/District/Pillage GameCore/City/Districts GameCore/City/Culture GameCore/Player/Processor GameCore/City/Growth GameCore/City/BuildQueue GameCore/ObjectPairing/Manager GameCore/Unit/Manager GameCore/City/BuildQueue/Wonders GameCore/Game/RandomEvents/Damage GameCore/Unit/Operations/HarvestResource GameCore/Combat/Ranged GameCore/Unit/Operations/RestRepair GameCore/City/Training
-GameCore::Formation::Movement	GameCore/Unit/Movement	GameCore::Formation::Movement	Formation_Movement.h:93	GameCore/Unit/Movement GameCore/Unit/Operations/SkipTurn
+GameCore::Formation::Movement	GameCore/Formation/Movement	GameCore::Formation::Movement	Formation_Movement.h:93	GameCore/Unit/Movement GameCore/Unit/Operations/SkipTurn
 GameCore::Game::Calendar	GameCore/Game/Calendar	GameCore::Game::Calendar	Game_Calendar.h:27	GameCore/Game/Calendar/TurnDates
 GameCore::Game::GlobalParameters	GameCore/Game/GlobalParameters	GameCore::Game::GlobalParameters	Game_GlobalParameters.h:31	GameCore/Unit/Espionage GameCore/Player/Culture/Policies GameCore/Player/Techs GameCore/Game/VictoryManager
 GameCore::Game::GreatPeople::TimelineEntry	GameCore/Game/GreatPeople	GameCore::Game::GreatPeople::TimelineEntry	Game_GreatPeople.h:52	GameCore/Game/GreatPeople
@@ -193,7 +193,7 @@ GameCore::District::Combat	GameCore/City/Turn	GameCore::District::Combat	Distric
 GameCore::Emergency::Instance	GameCore/Congress/Manager	GameCore::Emergency::Instance	Emergency_Manager.h:75	GameCore/Emergency/Manager
 GameCore::Emergency::Manager	GameCore/Emergency/Manager	GameCore::Emergency::Manager	Emergency_Manager.h:153	GameCore/Emergency/Manager GameCore/Game/WorldTurn
 GameCore::Exports::Context	GameCore/Messages/Manager	GameCore::Exports::Context	Export_Context.h:47	GameCore/Messages/Manager GameCore/Messages/PlayerOperation GameCore/Game/Autoplay/Manager GameCore/Messages/CityOperation GameCore/Unit/Operations/Manager
-GameCore::Formation::Instance	GameCore/Unit/Movement	GameCore::Formation::Instance	Formation_Instance.h:62	GameCore/Unit/Movement GameCore/Formation/Instance GameCore/Unit/Operations/SkipTurn GameCore/City/Founding GameCore/Player/Instance GameCore/Combat/Ranged
+GameCore::Formation::Instance	GameCore/Formation/State	GameCore::Formation::Instance	Formation_Instance.h:62	GameCore/Unit/Movement GameCore/Formation/Instance GameCore/Unit/Operations/SkipTurn GameCore/City/Founding GameCore/Player/Instance GameCore/Combat/Ranged
 GameCore::Formation::PathNode			Formation_Movement.h:28	GameCore/Unit/Operations/SkipTurn
 GameCore::Game::Autoplay::Manager	GameCore/Player/Processor	GameCore::Game::Autoplay::Manager	Autoplay_Manager.h:31	GameCore/Game/Autoplay/Manager GameCore/Player/Processor Serialization/GameStream GameCore/Game/Initialization
 GameCore::Game::CivicNode	GameCore/Player/Culture	GameCore::Game::CivicNode	Game_Culture.h:47	GameCore/Player/Culture GameCore/Boost/Manager
@@ -269,7 +269,7 @@ GameCore::Messages::UnitOperation	GameCore/Unit/Operations/SkipTurn	GameCore::Me
 GameCore::Pathfinder::Instance	GameCore/Pathfinder/Instance	GameCore::Pathfinder::Instance	Pathfinder_Instance.h:84	GameCore/Unit/Movement GameCore/Unit/Operations/SkipTurn GameCore/Trade/Movement
 GameCore::Pathfinder::ResultNode	GameCore/Pathfinder/PathCache	GameCore::Pathfinder::ResultNode	Pathfinder_Node.h:211	GameCore/Unit/Operations/SkipTurn
 GameCore::Pathfinder::ResultNodeArray	GameCore/Pathfinder/PathCache	GameCore::Pathfinder::ResultNodeArray	Pathfinder_Node.h:277	GameCore/Unit/Operations/SkipTurn
-GameCore::Pathfinder::TwoLayer	GameCore/Unit/Movement	GameCore::Pathfinder::TwoLayer	Pathfinder_TwoLayer.h:27	GameCore/Unit/Movement GameCore/Unit/Operations/SkipTurn
+GameCore::Pathfinder::TwoLayer	GameCore/Pathfinder/Instance	GameCore::Pathfinder::TwoLayer	Pathfinder_TwoLayer.h:27	GameCore/Unit/Movement GameCore/Unit/Operations/SkipTurn
 GameCore::Phase::Processor	GameCore/Player/Processor	GameCore::Phase::Processor	Phase_Processor.h:28	GameCore/Player/Processor Serialization/TurnStream GameCore/Game/Initialization
 GameCore::Player::ComponentID	GameCore/Player/ComponentID	GameCore::Player::ComponentID	GameCore_PlayerComponentID.h:20	GameCore/Reporting/Notification/Manager GameCore/Player/Governors GameCore/City/Power
 GameCore::Player::Congress	GameCore/Congress/Manager	GameCore::Player::Congress	Player_Congress.h:49	GameCore/Congress/Manager GameCore/Player/Influence/EnvoyOrders GameCore/Player/Bonuses GameCore/Unit/Operations/MakeTradeRoute GameCore/Player/Stats
@@ -278,7 +278,7 @@ GameCore::Player::Diplomacy	GameCore/Diplomacy/Manager	GameCore::Player::Diploma
 GameCore::Player::Districts	GameCore/Player/Districts/Production	GameCore::Player::Districts	Player_Districts.h:160	GameCore/City/Districts GameCore/Player/Instance GameCore/Player/Districts GameCore/City/BuildQueue GameCore/Unit/Operations/Deploy GameCore/City/Founding GameCore/City/Gold GameCore/Unit/Operations/RestRepair GameCore/Player/Stats/Score
 GameCore::Player::Eras	GameCore/Game/Eras	GameCore::Player::Eras	Player_Eras.h:29	GameCore/Game/Eras GameCore/Game/Initialization
 GameCore::Player::Espionage	GameCore/Player/Espionage	GameCore::Player::Espionage	Player_Espionage.h:196	GameCore/Player/Espionage GameCore/Unit/Espionage GameCore/Player/Elimination GameCore/Diplomacy/Deal/Item/Terms GameCore/City/BuildQueue
-GameCore::Player::Formations	GameCore/Unit/Movement	GameCore::Player::Formations	Player_Formations.h:42	GameCore/Formation/Instance GameCore/City/Founding GameCore/Game/StartingGrants
+GameCore::Player::Formations	GameCore/Player/Formations	GameCore::Player::Formations	Player_Formations.h:42	GameCore/Formation/Instance GameCore/City/Founding GameCore/Game/StartingGrants
 GameCore::Player::Governors	GameCore/Player/Governors	GameCore::Player::Governors	Player_Governors.h:40	GameCore/Player/Governors GameEffects/Objects/Governor
 GameCore::Player::GreatPeoplePoints	GameCore/Game/GreatPeople	GameCore::Player::GreatPeoplePoints	Player_GreatPeoplePoints.h:80	GameCore/Game/GreatPeople GameCore/Map/Plot/Yields GameEffects/Effects/Plot
 GameCore::Player::Heroes	GameCore/Game/HeroesManager	GameCore::Player::Heroes	Player_Heroes.h:68	GameCore/Game/HeroesManager GameCore/Player/Processor
@@ -306,7 +306,7 @@ GameCore::Reporting::Notification::PlayerDefeated	GameCore/Reporting/Notificatio
 GameCore::Rules::Diplomacy::Instance	GameCore/Game/DiplomaticRelations	GameCore::Rules::Diplomacy::Instance	Rules_Diplomacy.h:35	GameCore/Game/DiplomaticRelations GameCore/Player/Diplomacy/Contact
 GameCore::Rules::Districts::Shared::Instance	GameEffects/Requirements/City	GameCore::Rules::Districts::Shared::Instance	Rules_Districts_Shared.h:23	GameEffects/Requirements/City GameCore/City/Districts GameCore/Map/Plot/Yields
 GameCore::Rules::Manager	GameCore/Rules/Manager	GameCore::Rules::Manager	Rules_Manager.h:36	GameCore/Game/Components Serialization/GameStream
-GameCore::Rules::Movement::Instance	GameCore/Unit/Movement	GameCore::Rules::Movement::Instance	Rules_Movement.h:37	GameCore/Unit/Movement GameCore/Rules/Placement/Instance GameCore/ObjectPairing/Manager GameCore/Unit/Rebase GameCore/Unit/Commands/Relocation GameCore/Unit/Upgrade/Manager
+GameCore::Rules::Movement::Instance	GameCore/Rules/Movement/Instance	GameCore::Rules::Movement::Instance	Rules_Movement.h:37	GameCore/Unit/Movement GameCore/Rules/Placement/Instance GameCore/ObjectPairing/Manager GameCore/Unit/Rebase GameCore/Unit/Commands/Relocation GameCore/Unit/Upgrade/Manager
 GameCore::Rules::Placement::ExpelOptions	GameCore/Rules/Placement/ExpelOptions	GameCore::Rules::Placement::ExpelOptions	Rules_Placement.h:45	GameCore/Rules/Placement/Instance
 GameCore::Rules::Placement::Instance	GameCore/Rules/Placement/Instance	GameCore::Rules::Placement::Instance	Rules_Placement.h:76	GameCore/Rules/Placement/Instance Serialization/GameStream GameCore/ObjectPairing/Manager
 GameCore::SharedParameters::SingleUnit	GameCore/Formation/Instance	GameCore::SharedParameters::SingleUnit	SharedParameters.h:183	GameCore/Formation/Instance GameCore/Unit/Commands/Handlers

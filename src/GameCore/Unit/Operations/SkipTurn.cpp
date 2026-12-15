@@ -1,4 +1,8 @@
 #include "GameCore/Utilities/Queue.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Pathfinder/Instance.hpp"
+#include "GameCore/Pathfinder/PathCache.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
@@ -1917,7 +1921,7 @@ namespace Simulation::SkipTurn {
 
 FormationState::FormationState(GameCore::Formation::Instance& group, PlotCoord position,
                std::function<GameCore::Unit::Operations::Manager*(Simulation::Movement::Id)> lookup)
-    : formation(group), location(group.location), find(std::move(lookup)) { location = position; }
+    : formation(group), location(group.location), find(std::move(lookup)), evaluating(group.evaluating) { location = position; }
 
 } // namespace Simulation::SkipTurn
 

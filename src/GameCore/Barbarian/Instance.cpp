@@ -1,4 +1,6 @@
 #include "GameCore/Barbarian/Instance.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

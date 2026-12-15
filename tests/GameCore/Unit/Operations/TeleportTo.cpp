@@ -1,4 +1,6 @@
 #include "GameEffects/Instance.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"

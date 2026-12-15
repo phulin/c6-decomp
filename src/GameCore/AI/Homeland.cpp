@@ -1,4 +1,7 @@
 #include "GameCore/AI/Homeland.hpp"
+#include "GameCore/Formation/Movement.hpp"
+#include "GameCore/AI/Planning/PlotsOnly.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/City/Founding.hpp"

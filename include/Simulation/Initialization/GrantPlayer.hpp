@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Configuration/Player/SlotOrder.hpp"
+#include "Simulation/Movement/Player.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Treasury.hpp"

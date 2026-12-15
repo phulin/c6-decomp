@@ -1,4 +1,5 @@
 #include "EffectDefinition.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameEffects/Effects/Movement.hpp"

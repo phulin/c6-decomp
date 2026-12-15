@@ -1,4 +1,5 @@
 #include "GameCore/Unit/HealthModifiers.hpp"
+#include "Simulation/Movement/Unit.hpp"
 #include "Simulation/Combat/Healing.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 

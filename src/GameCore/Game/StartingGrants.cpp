@@ -1,4 +1,6 @@
 #include "GameCore/City/BuildingProduction.hpp"
+#include "Simulation/Movement/Plot.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/UnitTraining.hpp"

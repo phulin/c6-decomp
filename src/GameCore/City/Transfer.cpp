@@ -6,6 +6,7 @@
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"

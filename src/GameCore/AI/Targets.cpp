@@ -1,4 +1,5 @@
 #include "GameCore/AI/Targets.hpp"
+#include "Simulation/Movement/Relations.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

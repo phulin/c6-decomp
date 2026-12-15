@@ -1,4 +1,5 @@
 #include "ModifierObjectViews.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "GameEffects/Objects/UnitDeath.hpp"
 #include "CombatEventFixture.hpp"
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "Simulation/Movement/Plot.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/Stats.hpp"

@@ -1,4 +1,5 @@
 #include "DefinitionContext.hpp"
+#include "Simulation/Movement/Relations.hpp"
 #include "GameCore/Definition/RandomEvent.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"

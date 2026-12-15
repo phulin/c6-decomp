@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
+#include "Simulation/Movement/Unit.hpp"
 
 #include <algorithm>
 

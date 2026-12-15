@@ -20,7 +20,6 @@
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
-#include "GameCore/Unit/Movement.hpp"
 
 #include <algorithm>
 

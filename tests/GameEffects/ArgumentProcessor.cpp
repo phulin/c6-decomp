@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Project.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
-#include "GameCore/Unit/Movement.hpp"
+#include "Simulation/Movement/UnitDefinition.hpp"
 
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/Building.hpp"

@@ -1,4 +1,9 @@
 #include "GameCore/Unit/Operations/Movement.hpp"
+#include "Simulation/Movement/Reporter.hpp"
+#include "Simulation/Movement/Player.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 

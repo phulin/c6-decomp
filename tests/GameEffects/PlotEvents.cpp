@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AdjustGameProperty.hpp"
+#include "Simulation/Movement/Plot.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameCore/City/Districts/Production.hpp"

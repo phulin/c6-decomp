@@ -1,4 +1,5 @@
 #include "GameCore/AI/Control/Callbacks.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
