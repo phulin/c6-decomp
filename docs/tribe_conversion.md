@@ -8,9 +8,12 @@ Use one initializer, gameplay stream, [founding world](found_city.md),
 [tribe lifecycle](tribe_lifecycle.md), elimination manager, eras and contacts.
 Bind the lifecycle first, then call `TribeConversion::Bind` once and keep
 these objects at stable addresses. This replaces the clans activation,
-game start and training hooks. With the capability enabled it also appends
-to tribe creation and the city's created signal. Supply the ordinary NPC
-placement, technology and AI hooks separately. On a fresh game call
+game start and training hooks. With the capability enabled it appends
+to tribe creation and binds the clans manager to the shared `city_built`
+signal. Subsequent manager initialization reuses that connection. Call
+`ClansManager::Uninitialize` before releasing the borrowed services.
+Supply the ordinary NPC placement, technology and AI hooks separately.
+On a fresh game call
 `Reset` to scale the threshold and clear the claim timer. After loading
 state call `InitializePostLoad` to refresh eligibility.
 
@@ -30,8 +33,10 @@ rules hook. Use the same stream for NPC activation and the initializer.
 The slot count includes every status 5. Validity refresh checks the count
 once and walks all tribe records in order. It disables a tribe by writing
 −1 and re-enables it at zero. Repeating the same state preserves the
-points. Tribe creation and city creation trigger a refresh. City creation
-then expels tribes with positive bribe time against the founder.
+points. Tribe creation and city placement trigger a refresh. For both
+ordinary and transferred cities, each tribe with positive bribe time
+against the current owner then expels its eligible units. This happens
+during `city_built`, before the placement dispatcher reports `created`.
 
 On the first activation XP2 repeats the unowned founding check for each
 valid camp and selects at most one tribe with at least 100 percent progress.

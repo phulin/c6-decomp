@@ -35,14 +35,8 @@ AutoVariableString UniqueUnitClaimData::toString() const {
     xp2::unimplemented(0x263c800);
 }
 
-// XP2 pending 0x263d6b0
-UniqueUnitClaimData::UniqueUnitClaimData() {
-    /* XP2 assembly
-    0x263d6b0: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x263d6b7: mov    DWORD PTR [rdi+0x8],0xffffffff
-    0x263d6be: ret
-    */
-    xp2::unimplemented(0x263d6b0);
-}
+// Linux XP2 RVA 0x263d6b0
+UniqueUnitClaimData::UniqueUnitClaimData()
+    : m_eUnitType(UnitTypes{-1}), m_iTribeIndex(-1), m_iTurnClaimed(-1) {}
 
 } // namespace GameCore::Barbarian

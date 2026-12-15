@@ -104,15 +104,6 @@ void TribeConversion::OnTribeCreated(const GameCore::Barbarian::Instance* tribe)
     if (created_log) created_log(tribe->GetTribeIndex());
 }
 
-// Linux XP2 RVA 0x263c710
-void TribeConversion::OnCityBuilt(const GameCore::City::Instance& city) {
-    RefreshAllTribeConversionValidity();
-    for (auto& tribe : lifecycle.rules.manager.tribes) {
-        if (tribe.GetPlayerBribeTurnsRemaining(city.key.owner) > 0)
-            lifecycle.rules.expel(tribe, city.key.owner);
-    }
-}
-
 // Linux XP2 RVA 0x263a190
 Simulation::Initialization::Id TribeConversion::GetCurrentEra() const {
     const auto era = eras.GetCurrentEra();
@@ -234,7 +225,7 @@ void TribeConversion::RebuildUniqueUnitClaimList() {
         const auto trait = units[i].trait_hash;
         if (!trait || *trait == excluded) continue;
         for (auto [civilization, key] : civilization_traits) {
-            if (key == *trait && !major_used(players.game, civilization)) claims.push_back({i});
+            if (key == *trait && !major_used(players.game, civilization)) claims.emplace_back().m_eUnitType = GameCore::UnitTypes{i};
         }
     }
 }
@@ -313,13 +304,13 @@ bool TribeConversion::CanTribeClaimUniqueUnit(const GameCore::Barbarian::Instanc
 
 // Linux XP2 RVA 0x2639fa0
 Simulation::Initialization::Id TribeConversion::CountTribeUniqueUnitClaims(Simulation::Initialization::Id index) const {
-    return std::ranges::count(lifecycle.rules.manager.clans->unique_claims, index, &UniqueUnitClaim::tribe);
+    return std::ranges::count(lifecycle.rules.manager.clans->unique_claims, index, &GameCore::Barbarian::UniqueUnitClaimData::m_iTribeIndex);
 }
 
 // Linux XP2 RVA 0x263a510
 void TribeConversion::ClearTribeUniqueUnitClaim(Simulation::Initialization::Id unit) {
     for (auto& row : lifecycle.rules.manager.clans->unique_claims) {
-        if (row.unit == unit) row.tribe = row.turn = -1;
+        if (row.m_eUnitType == GameCore::UnitTypes{unit}) row.m_iTribeIndex = row.m_iTurnClaimed = -1;
     }
 }
 
@@ -329,10 +320,10 @@ void TribeConversion::TribeClaimUniqueUnit(Simulation::Initialization::Id tribe,
     auto& rows = manager.clans->unique_claims;
     if (tribe < 0 || claim < 0 || claim >= std::ssize(rows)) return;
     auto& row = rows[claim];
-    row.tribe = tribe;
-    row.turn = players.game.GetCurrentGameTurn();
+    row.m_iTribeIndex = tribe;
+    row.m_iTurnClaimed = players.game.GetCurrentGameTurn();
     if (auto* instance = manager.GetTribe(tribe))
-        players.game.GetSignals().barbarian_tribe_claimed_unique_unit.Emit(instance, row.unit);
+        players.game.GetSignals().barbarian_tribe_claimed_unique_unit.Emit(instance, int(row.m_eUnitType));
 }
 
 // Linux XP2 RVA 0x26380f0
@@ -367,8 +358,9 @@ bool TribeConversion::AttemptTribeClaimUniqueUnit(const GameCore::Barbarian::Ins
     const auto& claims = manager.clans->unique_claims;
     for (Simulation::Initialization::Id i = 0; i < std::ssize(claims); ++i) {
         const auto& row = claims[i];
-        if (row.unit == -1 || row.tribe >= 0 || !CanTribeClaimUniqueUnit(&tribe, row.unit)) continue;
-        const auto& def = units[row.unit];
+        const auto unit = int(row.m_eUnitType);
+        if (unit == -1 || row.m_iTribeIndex >= 0 || !CanTribeClaimUniqueUnit(&tribe, unit)) continue;
+        const auto& def = units[unit];
         if (def.combat > melee || def.ranged_combat > ranged) continue;
         const Simulation::Initialization::Id gap = static_cast<Simulation::Initialization::Id>(static_cast<Simulation::Initialization::Hash>(melee) - def.combat);
         choices.push_back({i, std::max(gap, def.ranged_combat > 0 ? ranged - def.ranged_combat : 0)});
@@ -421,11 +413,7 @@ void TribeConversion::Bind() {
         if (prior) prior(tribe);
         OnTribeCreated(&tribe);
     };
-    auto& signal = cities.dispatch;
-    signal = [this, prior = std::move(signal)](FoundCity::Step step, GameCore::City::Instance* city, Unit* unit, Simulation::Initialization::Id plot) {
-        if (prior) prior(step, city, unit, plot);
-        if (step == FoundCity::Step::created) OnCityBuilt(*city);
-    };
+    manager.clans->BindCityBuilt(*this);
 }
 
 } // namespace Simulation

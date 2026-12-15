@@ -20,8 +20,9 @@ rva	implementation	test	status	limits
 0x263a510	Simulation::TribeConversion::ClearTribeUniqueUnitClaim	tests/GameCore/Barbarian/Conversion.cpp claims	implemented	Clears every matching unit type.
 0x263a560	Simulation::TribeConversion::PopulatePlayerStatsFromTribe	tests/GameCore/Barbarian/Conversion.cpp stats_and_training	implemented	Uses live GrantPlayer and supplied Stats.
 0x263aea0	Simulation::TribeConversion::OnTribeCreated	tests/GameCore/Barbarian/Conversion.cpp validity	implemented	Log subscriber supplied.
-0x263c710	Simulation::TribeConversion::OnCityBuilt	tests/GameCore/Barbarian/Conversion.cpp validity	implemented	Expulsion via lifecycle binding.
+0x263c710	GameCore::Barbarian::ClansManager::OnCityBuilt	tests/GameCore/Barbarian/Conversion.cpp validity	implemented	Requires a placed city and bound conversion services. Refresh all records before testing positive owner bribes. See city_placement and convert for signal order and expulsion.
 0x263ce60	GameCore::Barbarian::Instance::GetConversionPoints	tests/GameCore/Barbarian/Conversion.cpp validity	implemented	-
+0x263d6b0	GameCore::Barbarian::UniqueUnitClaimData::UniqueUnitClaimData	tests/GameCore/Barbarian/Conversion.cpp claims	implemented	Initialize UnitTypes, tribe index and turn to -1. Rebuilding claims overwrites only the unit type.
 0x26aea90	Simulation::TribeConversion::GetUnitEraAvailable	tests/GameCore/Barbarian/Conversion.cpp claims	implemented	Technology and civic era hashes already resolved to indices.
 0x2708f40	Simulation::TribeConversion::GetConversionPointThreshold	tests/GameCore/Barbarian/Conversion.cpp percent_and_era	implemented	-
 0x2825f90	GameCore::Barbarian::Instance::GetTribeNameReference	tests/GameCore/Barbarian/Conversion.cpp validity	implemented	Dense tribe name collection.

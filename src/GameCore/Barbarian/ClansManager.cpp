@@ -238,12 +238,12 @@ Id ClanOperations::GetInciteClanGoldCost(Id index, Id, Id target) const {
 namespace GameCore::Barbarian {
 
 // Linux XP2 RVA 0x28282c0
-const Simulation::ClanPlayerStats& Instance::GetStats(Simulation::Id player) const {
+const Instance::ClanPlayerStats& Instance::GetStats(Simulation::Id player) const {
     return stats.at(player);
 }
 
 // Linux XP2 RVA 0x28282d0
-Simulation::ClanPlayerStats& Instance::EditStats(Simulation::Id player) {
+Instance::ClanPlayerStats& Instance::EditStats(Simulation::Id player) {
     return stats.at(player);
 }
 

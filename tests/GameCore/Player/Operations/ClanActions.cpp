@@ -12,6 +12,7 @@
 
 namespace {
 using namespace Simulation;
+using GameCore::UnitTypes;
 namespace ops = PlayerOperations;
 using enum ops::Operation;
 
@@ -108,9 +109,9 @@ void selection() {
     auto& c = f.clans;
     auto select = [&] { return c.SelectBestTribeHireUnit(f.manager, t); };
     auto& stats = t.EditStats(0);
-    for (int type : {2, 1, 2, 3, 1}) stats.AddHiredUnit(type);
-    check(stats.hired == std::vector{2, 1, 3}, "ordered distinct hired types");
-    c.unique_claims = {{-1, 1}, {2, 4}, {2, 0}};
+    for (int type : {2, 1, 2, 3, 1}) stats.AddHiredUnit(UnitTypes{type});
+    check(stats.hired == eastl::vector<UnitTypes>{UnitTypes{2}, UnitTypes{1}, UnitTypes{3}}, "ordered distinct hired types");
+    c.unique_claims = {{UnitTypes{-1}, 1}, {UnitTypes{2}, 4}, {UnitTypes{2}, 0}};
     check(c.GetUniqueUnitClaimTribe(-1) == -1 && c.GetUniqueUnitClaimTribe(0) == -1 &&
           c.GetUniqueUnitClaimTribe(2) == 4, "first claim and sentinel");
     t.name = -1;
@@ -129,7 +130,7 @@ void selection() {
     check(select() == 0 && order == std::vector{0, 1, 2}, "melee first, stable tie");
     f.definitions[1].base_moves = 3;
     check(select() == 1, "equal strength prefers faster scout");
-    c.unique_claims = {{2, 0}};
+    c.unique_claims = {{UnitTypes{2}, 0}};
     check(select() == 2, "equal strength own claim can be slower");
     c.unique_claims.clear();
     f.definitions[2].ranged_combat = 21;
@@ -208,7 +209,7 @@ void hire() {
     f.clans.conversion_changed = [&](auto&, int delta) { check(delta == 1, "hire points"); f.trace += 'C'; };
     f.clans.hired = [&](auto& t, int player, int type) {
         check(!type && !player && t.last_hire == 10 && t.GetStats(player).counts[1] == 1 &&
-              t.GetStats(player).hired == std::vector{0}, "hire stats");
+              t.GetStats(player).hired == eastl::vector<UnitTypes>{UnitTypes{0}}, "hire stats");
         f.trace += 'S';
     };
     f.rules.report = [&](auto hash, auto location, int index, int player) {

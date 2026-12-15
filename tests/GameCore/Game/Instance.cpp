@@ -980,10 +980,10 @@ void test_hotseat_camps() {
     const auto& region = easy.barbarians().regions.front();
     bool compared = false;
     for (const auto& site : region.sites) {
-        if (map.GetPlotDistance(map.GetPlotXY(site.index), second) != manager.min_city) continue;
+        if (map.GetPlotDistance(site.Location, second) != manager.min_city) continue;
         const auto& ordinary = manager.regions.front().sites;
-        const auto match = std::ranges::find(ordinary, site.index, &GameCore::Barbarian::CampLocationEvaluation::index);
-        check(site.score_q8 < 0 && match != ordinary.end() && match->score_q8 > 0, "human city exclusion distance");
+        const auto match = std::ranges::find(ordinary, site.Location, &GameCore::Barbarian::CampLocationEvaluation::Location);
+        check(site.Score < 0 && match != ordinary.end() && match->Score > 0, "human city exclusion distance");
         compared = true;
     }
     check(compared && easy.barbarians().num_camps == 1, "low difficulty leaves distant sites available");

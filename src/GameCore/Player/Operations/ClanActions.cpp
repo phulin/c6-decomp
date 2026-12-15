@@ -25,20 +25,20 @@ std::int32_t Initialization::GetUnitCount(const StartingGrants& grants, const Ga
     return it == grants.layer_zero_counts.end() ? 0 : static_cast<std::int8_t>(it->second);
 }
 
-// Linux XP2 RVA 0x28289b0
-void ClanPlayerStats::AddHiredUnit(std::int32_t type) {
-    if (std::ranges::find(hired, type) == hired.end()) hired.push_back(type);
-}
-
-}
+} // namespace Simulation
 
 namespace GameCore::Barbarian {
+
+// Linux XP2 RVA 0x28289b0
+void Instance::ClanPlayerStats::AddHiredUnit(UnitTypes type) {
+    if (std::ranges::find(hired, type) == hired.end()) hired.push_back(type);
+}
 
 // Linux XP2 RVA 0x2639bb0
 std::int32_t ClansManager::GetUniqueUnitClaimTribe(std::int32_t type) const {
     if (type != -1)
         for (const auto& claim : unique_claims)
-            if (claim.unit == type) return claim.tribe;
+            if (claim.m_eUnitType == UnitTypes{type}) return claim.m_iTribeIndex;
     return -1;
 }
 
@@ -245,7 +245,7 @@ void HireClan::Start() {
     auto& stats = tribe->EditStats(player);
     Simulation::PlayerOperations::increment(stats.counts[1]);
     stats.last_turns[1] = turn;
-    stats.AddHiredUnit(chosen);
+    stats.AddHiredUnit(GameCore::UnitTypes{chosen});
     if (clans->reports) clans->reports->OnTribeHired(tribe, player, chosen);
     if (clans->hired) clans->hired(*tribe, player, chosen);
     if (rules.report) rules.report(0xca77a9e6, plot->location, tribe->GetTribeIndex(), player);

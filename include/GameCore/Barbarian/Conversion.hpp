@@ -5,7 +5,6 @@
 namespace Simulation::Contact { struct Manager; }
 namespace Simulation::Elimination { struct World; }
 namespace GameCore::Game { struct Eras; }
-namespace GameCore::City { struct Instance; }
 namespace GameCore::Player { struct Stats; }
 
 namespace Simulation {
@@ -44,7 +43,6 @@ struct TribeConversion {
     void RefreshAllTribeConversionValidity();
     void InitializePostLoad();
     void OnTribeCreated(const GameCore::Barbarian::Instance*);
-    void OnCityBuilt(const GameCore::City::Instance&);
     [[nodiscard]] Id GetCurrentEra() const;
     void PopulatePlayerStatsFromTribe(Id, const GameCore::Barbarian::Instance*);
     void ConvertTribeToMinorCiv(GameCore::Barbarian::Instance*);

@@ -22,7 +22,7 @@ rva	implementation	test	status	limits
 0x26b0c20	Simulation::Movement::Unit::GetOriginalOwner	tests/GameCore/Player/Operations/ClanActions.cpp prisoners	implemented	Shared original owner field.
 0x28281c0	GameCore::Barbarian::Instance::SetRampageTarget	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	-
 0x2828710	GameCore::Barbarian::Instance::FindFirstRansomUnit	tests/GameCore/Player/Operations/ClanActions.cpp prisoners	implemented	Live barbarian GrantPlayer in recycled slot order.
-0x28289b0	Simulation::ClanPlayerStats::AddHiredUnit	tests/GameCore/Player/Operations/ClanActions.cpp selection	implemented	-
+0x28289b0	GameCore::Barbarian::Instance::ClanPlayerStats::AddHiredUnit	tests/GameCore/Player/Operations/ClanActions.cpp selection	implemented	-
 0x26a5780	GameCore::Player::Operations::HireClan::Write	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without output. Parameters travel in the message body.
 0x26a5790	GameCore::Player::Operations::HireClan::Read	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without input. Checked after order round trip.
 0x26a58b0	GameCore::Player::Operations::HireClan::~HireClan	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Virtual cleanup through the base then ordinary sized delete, verified against the native deleting path.

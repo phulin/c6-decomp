@@ -23,9 +23,9 @@ rva	implementation	test	status	limits
 0x21a36b0	GameCore::Barbarian::Manager::GetClansManager	tests/GameCore/Barbarian/Manager.cpp component_and_state	implemented	Configured clan state, absent when unbound.
 0x2636e20	GameCore::Barbarian::ClansManager::ClansManager	tests/GameCore/Barbarian/Manager.cpp clan_lifetime	implemented	Thirteen empty handles, unbound parent and empty claims. Simulator settings default to zero. Conversion counters live in TribeConversion.
 0x2637020	GameCore::Barbarian::ClansManager::Initialize	tests/GameCore/Barbarian/Manager.cpp clan_signals	implemented	Configured conversion manager. Also tested by tests/GameCore/Barbarian/Conversion.cpp manager_lifecycle. Logging omitted.
-0x2637070	GameCore::Barbarian::ClansManager::SubscribeToSignals	tests/GameCore/Barbarian/Manager.cpp clan_signals	implemented	With a bound lifecycle, four channels use the shared game signals. Host supplies the others. Also tested by tests/GameCore/Barbarian/Conversion.cpp manager_lifecycle.
-0x26377a0	GameCore::Barbarian::ClansManager::Uninitialize	tests/GameCore/Barbarian/Manager.cpp clan_signals	implemented	Supplied disconnect handles.
-0x26377b0	GameCore::Barbarian::ClansManager::UnsubscribeFromSignals	tests/GameCore/Barbarian/Manager.cpp clan_signals	implemented	Supplied disconnect handles.
+0x2637070	GameCore::Barbarian::ClansManager::SubscribeToSignals	tests/GameCore/Barbarian/Manager.cpp clan_signals	implemented	Five shared game signals with lifecycle and conversion bound. No city callback without conversion services. Remaining channels use a host adapter if supplied. Also tested by tests/GameCore/Barbarian/Conversion.cpp manager_lifecycle and clan_events.
+0x26377a0	GameCore::Barbarian::ClansManager::Uninitialize	tests/GameCore/Barbarian/Manager.cpp clan_signals	implemented	City handle unsubscribed after the other twelve channels. Also tested by tests/GameCore/Barbarian/Conversion.cpp manager_lifecycle.
+0x26377b0	GameCore::Barbarian::ClansManager::UnsubscribeFromSignals	tests/GameCore/Barbarian/Manager.cpp clan_signals	implemented	City handle unsubscribed after the other twelve channels. Also tested by tests/GameCore/Barbarian/Conversion.cpp manager_lifecycle.
 0x2638c40	GameCore::Barbarian::ClansManager::SelectTribeTypeForPlot	tests/GameCore/Barbarian/Instance.cpp clan_sites	implemented	Current definitions and manager name pools share type indices. Empty vector draws once and returns zero. Also tested by tests/GameCore/Barbarian/Manager.cpp names.
 0x2638d60	GameCore::Barbarian::ClansManager::GetTribePriorityForPlot	tests/GameCore/Barbarian/Instance.cpp clan_sites	implemented	Builder territory supplies IsCoastalLand(-1), otherwise CampPlot supplies the resolved result.
 0x2638ec0	GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition	tests/GameCore/Barbarian/Instance.cpp clan_sites	implemented	Valid definition hashes and plot indices required. All matching rows must pass.
@@ -37,6 +37,7 @@ rva	implementation	test	status	limits
 0x263c980	Simulation::visit_terrain	tests/GameCore/Barbarian/Instance.cpp clan_sites	implemented	Unowned terrain in positive range.
 0x263ca90	Simulation::visit_feature	tests/GameCore/Barbarian/Instance.cpp clan_sites	implemented	Unowned feature in positive range.
 0x263cba0	Simulation::visit_resource	tests/GameCore/Barbarian/Instance.cpp clan_sites	implemented	Unowned resource in positive range.
+0x263ccb0	GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3::operator()	tests/GameCore/Barbarian/Conversion.cpp city_placement	implemented	The callback at 0x263ccb0 forwards the city for both values of the transfer flag. One connection shared with standalone conversion.
 0x263cdd0	GameCore::Barbarian::Manager::EditTribes	tests/GameCore/Barbarian/Manager.cpp component_and_state	implemented	Live vector. No archive dirty tracking.
 0x263d2d0	GameCore::Barbarian::Manager::EditClansManager	tests/GameCore/Barbarian/Manager.cpp component_and_state	implemented	Configured clan state. No archive dirty tracking.
 0x263d3e0	GameCore::Barbarian::Manager::GetTribes	tests/GameCore/Barbarian/Manager.cpp component_and_state	implemented	-
@@ -74,7 +75,12 @@ rva	implementation	test	status	limits
 0x2828c30	GameCore::Barbarian::Instance::VisitUnitSite	tests/GameCore/Barbarian/Manager.cpp placement_visitors	implemented	Shared placement and unit lifetime or equivalent host callbacks. Also tested by tests/GameCore/Barbarian/Instance.cpp live_camps. Archived calls at 0x2828cdc and 0x26aef8b reach InitUnit and roster creation. After placement 0x2828d9c emits game OnUnitInitialized (+0x1440) before the tribe role override. See tests/GameCore/Game/Instance.cpp test_hotseat_camps.
 0x2828f20	GameCore::Barbarian::Instance::VisitFoodPlot	tests/GameCore/Barbarian/Manager.cpp placement_visitors	implemented	-
 0x2829930	GameCore::Barbarian::Instance::ResetRaidScore	tests/GameCore/Barbarian/Manager.cpp operations	implemented	-
-0x282b3b0	Simulation::ClanPlayerStats::ClanPlayerStats	tests/GameCore/Barbarian/Manager.cpp units	implemented	-
+0x282a970	GameCore::Barbarian::Instance::ClanPlayerStats::~ClanPlayerStats	tests/GameCore/Barbarian/Manager.cpp clan_lifetime	implemented	Member destruction releases the hired unit vector.
+0x282a9f0	GameCore::Barbarian::Instance::ClanPlayerStats::operator=(const ClanPlayerStats&)	tests/GameCore/Barbarian/Manager.cpp clan_lifetime	implemented	Copy all ten integers and assign independent hired unit storage.
+0x282ad90	GameCore::Barbarian::Instance::ClanPlayerStats::ClanPlayerStats(const ClanPlayerStats&)	tests/GameCore/Barbarian/Manager.cpp clan_lifetime	implemented	Two five-element arrays model the ten adjacent integers. EASTL copies the hired unit types.
+0x282b140	GameCore::Barbarian::Instance::ClanPlayerStats::ClanPlayerStats(ClanPlayerStats&&)	tests/GameCore/Barbarian/Manager.cpp clan_lifetime	implemented	Transfer the hired unit vector after copying the scalar fields.
+0x282b510	GameCore::Barbarian::Instance::ClanPlayerStats::operator=(ClanPlayerStats&&)	tests/GameCore/Barbarian/Manager.cpp clan_lifetime	implemented	Move the hired unit vector over an existing record.
+0x282b3b0	GameCore::Barbarian::Instance::ClanPlayerStats::ClanPlayerStats	tests/GameCore/Barbarian/Manager.cpp units	implemented	-
 0x282d5a0	GameCore::Barbarian::Manager::InitializeSignals	tests/GameCore/Barbarian/Manager.cpp barbarian_signals	implemented	Host subscribes manager methods and binds AIControl. Unit definition tags resolved.
 0x282dae0	GameCore::Barbarian::Manager::InitializeCampEvaluators	tests/GameCore/Barbarian/Manager.cpp evaluation	implemented	Supplied region order and membership, area counts.
 0x282dd00	GameCore::Barbarian::Manager::Get	tests/GameCore/Barbarian/Manager.cpp component_and_state	implemented	Per-game component table.
@@ -123,11 +129,17 @@ rva	implementation	test	status	limits
 0x28326e0	GameCore::Barbarian::Instance::GetRaidScore	tests/GameCore/Barbarian/Manager.cpp component_and_state	implemented	-
 0x28326f0	GameCore::Barbarian::Instance::GetRampageTarget	tests/GameCore/Barbarian/Manager.cpp component_and_state	implemented	-
 0x2832ce0	GameCore::Barbarian::CampLocation::CampLocation	tests/GameCore/Barbarian/Manager.cpp placement_visitors	implemented	-
+0x28337f0	GameCore::Barbarian::CampLocation::operator=(const CampLocation&)	tests/GameCore/Barbarian/Manager.cpp placement_visitors	implemented	Copy the 32-bit plot index.
 0x2837fb0	GameCore::Barbarian::Instance::Instance(BarbarianTribe&&)	tests/GameCore/Barbarian/Manager.cpp component_constructors	implemented	Dynamic properties cover the six modeled clan values. Weighted targets copied.
-0x283b040	GameCore::Barbarian::ClansManager::~ClansManager	tests/GameCore/Barbarian/Manager.cpp clan_lifetime	implemented	Member destruction releases claims and handle storage. Borrowed parent. Signal disconnection belongs to Uninitialize.
+0x2838390	GameCore::Barbarian::Instance::~Instance	tests/GameCore/Barbarian/Manager.cpp clan_lifetime	implemented	Member destruction only. Simulator containers and six optional clan properties model the tribe. Also exercised by component_constructors.
+0x2839610	GameCore::Barbarian::CampLocation::operator=(CampLocation&&)	tests/GameCore/Barbarian/Manager.cpp placement_visitors	implemented	The source plot index is unchanged.
+0x283b040	GameCore::Barbarian::ClansManager::~ClansManager	tests/GameCore/Barbarian/Manager.cpp clan_lifetime	implemented	The city Message::Handle disconnects on destruction. Other channels use explicit disconnect callbacks in Uninitialize. Parent and game services are borrowed.
 0x283c780	Simulation::CampRegion::Execute	tests/GameCore/Barbarian/Manager.cpp evaluation	implemented	Initialized region and evaluator. Serial execution.
-0x283cd90	GameCore::Barbarian::CampLocationEvaluation::CampLocationEvaluation	tests/GameCore/Barbarian/Manager.cpp placement_visitors	implemented	Invalid coordinates represented by index -1.
+0x283cc80	GameCore::Barbarian::CampLocationEvaluation::CampLocationEvaluation(CampLocationEvaluation&&)	tests/GameCore/Barbarian/Manager.cpp evaluation	implemented	Copy both PlotCoord words and the Q8 score.
+0x283cd90	GameCore::Barbarian::CampLocationEvaluation::CampLocationEvaluation	tests/GameCore/Barbarian/Manager.cpp placement_visitors	implemented	Invalid PlotCoord and fixed-point score of -1.
+0x283ce40	GameCore::Barbarian::CampLocationEvaluation::operator=(const CampLocationEvaluation&)	tests/GameCore/Barbarian/Manager.cpp evaluation	implemented	Coordinate and raw fixed-point score retained.
 0x283d580	GameCore::Barbarian::CampLocationEvaluation::operator<	tests/GameCore/Barbarian/Manager.cpp evaluation	implemented	-
+0x283d590	GameCore::Barbarian::CampLocationEvaluation::operator=(CampLocationEvaluation&&)	tests/GameCore/Barbarian/Manager.cpp evaluation	implemented	Value assignment through stable sorting. camps checks the site choice, seed and draw count.
 0x294bc80	GameCore::FreeCities::Instance::Instance	tests/GameCore/Barbarian/Manager.cpp component_constructors	implemented	Unit and building masks sized during Initialize. Safe defaults for unspecified scalar fields.
 0x294bce0	GameCore::FreeCities::Instance::Initialize	tests/GameCore/Barbarian/Manager.cpp initialization_and_transfer	implemented	Old owner training, building eligibility and urban defenses supplied.
 0x294c040	GameCore::FreeCities::Instance::CreateUnits	tests/GameCore/Barbarian/Manager.cpp free_units	implemented	Live creation, occupancy and delayed death or equivalent host callbacks.

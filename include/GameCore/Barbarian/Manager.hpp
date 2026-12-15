@@ -5,10 +5,12 @@
 #include "RecycledIDContainer.hpp"
 #include "XP2/Types.hpp"
 
+#include "GameCore/Barbarian/UniqueUnitClaimData.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Game/Components.hpp"
 #include "GameCore/Message/Handle.hpp"
 
+#include <EASTL/vector.h>
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -63,7 +65,7 @@ struct NpcGame {
         combat, location, tree_notice, game_started, improvement_created,
         improvement_destroyed, city_spotted, pillage, turn_activate,
         tribe_created, tribe_destroyed, tech_stolen, unique_unit_claimed, converted,
-        raided, hired, bribed, bribe_expired, ransomed, incited, turn_ended, city_built
+        raided, hired, bribed, bribe_expired, ransomed, incited, turn_ended
     };
     using Receiver = std::variant<GameCore::Barbarian::Manager*, GameCore::FreeCities::Manager*, GameCore::Barbarian::ClansManager*>;
     using Handle = std::function<void()>;
@@ -302,29 +304,33 @@ public:
     // XP2 declaration 0x2833270
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x28337f0
-    GameCore::Barbarian::CampLocation & Assign(const GameCore::Barbarian::CampLocation & rhs);
-    // XP2 declaration 0x2839610
-    GameCore::Barbarian::CampLocation & Assign(GameCore::Barbarian::CampLocation && rhs);
+    CampLocation(const CampLocation&) = default;
+    CampLocation(CampLocation&&) = default;
+    // Linux XP2 RVA 0x28337f0
+    CampLocation& operator=(const CampLocation&) = default;
+    // Linux XP2 RVA 0x2839610
+    CampLocation& operator=(CampLocation&&) = default;
 };
 
 struct CampLocationEvaluation {
     CampLocationEvaluation();
-    CampLocationEvaluation(std::int32_t plot, std::int32_t score) : index(plot), score_q8(score) {}
+    CampLocationEvaluation(PlotCoord plot, FixedPoint score) : Location(plot), Score(score) {}
     static bool LowerScore(const CampLocationEvaluation&, const CampLocationEvaluation&);
-    std::int32_t index = -1, score_q8 = -256;
+    PlotCoord Location = PlotCoord::Default();
+    FixedPoint Score{-1};
     [[nodiscard]] bool operator<(const CampLocationEvaluation& other) const;
 
 public:
     // XP2 declaration 0x2831f50
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x283cc80
-    static void Construct(GameCore::Barbarian::CampLocationEvaluation &&);
-    // XP2 declaration 0x283ce40
-    GameCore::Barbarian::CampLocationEvaluation & Assign(const GameCore::Barbarian::CampLocationEvaluation &);
-    // XP2 declaration 0x283d590
-    GameCore::Barbarian::CampLocationEvaluation & Assign(GameCore::Barbarian::CampLocationEvaluation &&);
+    CampLocationEvaluation(const CampLocationEvaluation&) = default;
+    // Linux XP2 RVA 0x283cc80
+    CampLocationEvaluation(CampLocationEvaluation&&) = default;
+    // Linux XP2 RVA 0x283ce40
+    CampLocationEvaluation& operator=(const CampLocationEvaluation&) = default;
+    // Linux XP2 RVA 0x283d590
+    CampLocationEvaluation& operator=(CampLocationEvaluation&&) = default;
 };
 
 } // namespace GameCore::Barbarian
@@ -379,29 +385,6 @@ struct TribeOperation {
     std::uint32_t tree = 0xffffffff;
 };
 
-struct ClanPlayerStats {
-    // Raid, hire, bribe, incite and ransom, in that order.
-    std::array<std::int32_t, 5> counts, last_turns;
-    std::vector<std::int32_t> hired{};
-    ClanPlayerStats();
-    void AddHiredUnit(std::int32_t type);
-
-    public:
-        // XP2 declaration 0x2829cf0
-        // DWARF: AutoVariableString toString() const;
-        AutoVariableString toString() const;
-        // XP2 declaration 0x282a970
-        void Destruct();
-        // XP2 declaration 0x282a9f0
-        ClanPlayerStats & Assign(const ClanPlayerStats &);
-        // XP2 declaration 0x282ad90
-        static void Construct(const ClanPlayerStats &);
-        // XP2 declaration 0x282b140
-        static void Construct(ClanPlayerStats &&);
-        // XP2 declaration 0x282b510
-        ClanPlayerStats & Assign(ClanPlayerStats &&);
-    };
-
 using InciteTargets = std::vector<std::pair<std::int32_t, std::int32_t>>;
 bool HigherInciteWeight(const InciteTargets::value_type&, const InciteTargets::value_type&);
 void StableSortItems(InciteTargets&);
@@ -417,6 +400,30 @@ struct ClanProperties {
 namespace GameCore::Barbarian {
 
 struct Instance : Simulation::ClanProperties {
+    struct ClanPlayerStats {
+        // Raid, hire, bribe, incite and ransom, in that order.
+        std::array<int, 5> counts, last_turns;
+        eastl::vector<UnitTypes> hired;
+        ClanPlayerStats();
+        // Linux XP2 RVA 0x282ad90
+        ClanPlayerStats(const ClanPlayerStats&) = default;
+        // Linux XP2 RVA 0x282b140
+        ClanPlayerStats(ClanPlayerStats&&) = default;
+        // Linux XP2 RVA 0x282a9f0
+        ClanPlayerStats& operator=(const ClanPlayerStats&) = default;
+        // Linux XP2 RVA 0x282b510
+        ClanPlayerStats& operator=(ClanPlayerStats&&) = default;
+        // Linux XP2 RVA 0x282a970
+        ~ClanPlayerStats() = default;
+        void AddHiredUnit(UnitTypes type);
+
+        // XP2 declaration 0x2829cf0
+        // DWARF: AutoVariableString toString() const;
+        AutoVariableString toString() const;
+    };
+
+    // Linux XP2 RVA 0x2838390
+    ~Instance() = default;
     Instance(const Instance&) = default;
     Instance& operator=(const Instance&) = default;
     Instance(Instance&&);
@@ -434,7 +441,7 @@ struct Instance : Simulation::ClanProperties {
     std::vector<std::string> needed{};
     std::int32_t melee = 0, ranged = 0, siege = 0, support = 0;
     std::vector<std::int32_t> clan_techs{}, bribes{};
-    std::vector<Simulation::ClanPlayerStats> stats{};
+    eastl::vector<ClanPlayerStats> stats{};
     Simulation::InciteTargets incite_targets{};
     std::int32_t steal_cooldown = -1, conversion = 0, local_food = 0;
     [[nodiscard]] const Simulation::ClanProperties& GetDynamicProperties() const;
@@ -480,8 +487,8 @@ struct Instance : Simulation::ClanProperties {
     bool CreateSupportUnit(Manager&, Simulation::PlotCoord, std::int32_t radius);
     [[nodiscard]] std::int32_t GetTribeType(const Manager&) const;
     [[nodiscard]] std::int32_t GetTribeIndex() const;
-    [[nodiscard]] const Simulation::ClanPlayerStats& GetStats(std::int32_t player) const;
-    Simulation::ClanPlayerStats& EditStats(std::int32_t player);
+    [[nodiscard]] const ClanPlayerStats& GetStats(std::int32_t player) const;
+    ClanPlayerStats& EditStats(std::int32_t player);
     [[nodiscard]] const Simulation::TribeName* GetTribeNameReference(const Manager&) const;
     [[nodiscard]] std::int32_t GetConversionPoints() const;
     [[nodiscard]] std::int32_t GetConversionPercent(const Simulation::TribeConversion&) const;
@@ -513,21 +520,7 @@ public:
     // DWARF: const GameCore::City::Instance * GetNearestPlayerCity(int iMaxDistance, GameCore::PlayerTypes eOwner) const;
     const GameCore::City::Instance* GetNearestPlayerCity(int iMaxDistance, GameCore::PlayerTypes eOwner,
                                                         const Simulation::DistrictConstruction::World& sites) const;
-    // XP2 declaration 0x2838390
-    void Destruct();
 };
-
-} // namespace GameCore::Barbarian
-
-namespace Simulation {
-
-struct UniqueUnitClaim {
-    std::int32_t unit = -1, tribe = -1, turn = -1;
-};
-
-}
-
-namespace GameCore::Barbarian {
 
 struct ClansManager {
     static bool IsActive(const GameCore::Game::Capabilities::Manager&);
@@ -549,11 +542,15 @@ struct ClansManager {
     std::function<void(Instance&, std::int32_t, std::int32_t)> hired{}, incited{};
     std::function<void(Instance&, GameCore::Unit::Instance&, std::int32_t)> ransomed{};
     std::function<void(std::int32_t tribe)> destroyed_log{};
-    std::array<Simulation::NpcGame::Handle, 13> handles{};
+    std::array<Simulation::NpcGame::Handle, 12> handles{};
+    Message::Handle m_kOnCityBuilt;
     Manager* manager = nullptr;
-    std::vector<Simulation::UniqueUnitClaim> unique_claims{};
+    eastl::vector<UniqueUnitClaimData> unique_claims{};
     Simulation::TribeLifecycle* lifecycle = nullptr;
+    Simulation::TribeConversion* conversion = nullptr;
     void Initialize(Manager&);
+    void BindCityBuilt(Simulation::TribeConversion&);
+    void OnCityBuilt(GameCore::City::Instance*);
     void SubscribeToSignals();
     void UnsubscribeFromSignals();
     void Uninitialize();

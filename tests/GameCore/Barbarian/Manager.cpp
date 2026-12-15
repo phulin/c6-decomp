@@ -74,6 +74,7 @@ struct MilitaryTest {
 
 namespace {
 using namespace Simulation;
+using GameCore::UnitTypes;
 constexpr auto none = 0xffffffffu;
 constexpr PlotCoord center{6, 4};
 
@@ -296,7 +297,7 @@ void component_constructors() {
     tribe.last_raid = 13;
     tribe.clan_techs = {4};
     tribe.bribes = {5};
-    tribe.stats.emplace_back().hired = {2};
+    tribe.stats.emplace_back().hired = {UnitTypes{2}};
     tribe.incite_targets = {{7, 100}};
     tribe.local_food = 42;
     const auto* scouted = tribe.scouted.data();
@@ -304,7 +305,7 @@ void component_constructors() {
     check(camp.index == 5 && camp.camp == center && camp.alive && camp.scouted.data() == scouted &&
           camp.scouted[0].id == 7 && camp.raided[0].owner == 3 && camp.needed[0] == "scout" &&
           camp.last_raid == 13 && camp.clan_techs[0] == 4 && camp.bribes[0] == 5 &&
-          camp.stats[0].hired[0] == 2 && camp.incite_targets == InciteTargets{{7, 100}} &&
+          camp.stats[0].hired[0] == UnitTypes{2} && camp.incite_targets == InciteTargets{{7, 100}} &&
           tribe.incite_targets == camp.incite_targets && camp.local_food == 42,
           "tribe transfers containers but copies the weighted list");
     camp.incite_targets[0].second = 7;
@@ -488,7 +489,7 @@ void tribe_reset() {
     t.local_food = 8;
     t.bribes = {6};
     t.stats.resize(1);
-    t.stats[0].hired = {12};
+    t.stats[0].hired = {UnitTypes{12}};
     t.incite_targets = {{2,1}};
     std::vector<unsigned> removed;
     f.player.remove_tree = [&](unsigned tree) { removed.push_back(tree); };
@@ -567,18 +568,46 @@ void barbarian_signals() {
 }
 
 void clan_lifetime() {
+    using Tribe = GameCore::Barbarian::Instance;
+    Tribe::ClanPlayerStats stats;
+    stats.counts = {3, 4, 5, 6, 7};
+    stats.last_turns = {-1, 20, 10, 30, 40};
+    stats.AddHiredUnit(UnitTypes{3});
+    stats.AddHiredUnit(UnitTypes{7});
+    auto same = [&](const Tribe::ClanPlayerStats& other) {
+        return stats.counts == other.counts && stats.last_turns == other.last_turns &&
+               stats.hired == other.hired && stats.hired.data() != other.hired.data();
+    };
+    {
+        Tribe tribe;
+        auto& assigned = tribe.stats.emplace_back();
+        assigned.AddHiredUnit(UnitTypes{11});
+        Tribe::ClanPlayerStats copy(stats);
+        check(same(copy) && &(assigned = stats) == &assigned && same(assigned) &&
+              assigned.hired.data() != copy.hired.data(), "independent hired lists on both copies");
+        const auto* storage = copy.hired.data();
+        Tribe::ClanPlayerStats moved(std::move(copy));
+        check(same(moved) && moved.hired.data() == storage, "move construction transfers the list");
+        check(&(assigned = std::move(moved)) == &assigned && same(assigned) && assigned.hired.data() == storage,
+              "move assignment replaces previous hires");
+    }
+    check(stats.hired.size() == 2 && stats.hired.back() == UnitTypes{7}, "source survives tribe destruction");
+
     auto owner = std::make_shared<int>(1);
     bool disconnected = false;
+    Requirements::Signal<GameCore::City::Instance*, bool> built;
     {
         GameCore::Barbarian::ClansManager clans;
-        check(!clans.manager && clans.unique_claims.empty() &&
+        check(!clans.manager && !clans.m_kOnCityBuilt.get() && clans.unique_claims.empty() &&
               std::ranges::none_of(clans.handles, [](const auto& h) { return bool(h); }),
               "empty clan handles, parent and claims");
-        clans.unique_claims.push_back({1, 3, 4});
-        clans.handles[12] = [owner, &disconnected] { disconnected = true; };
-        check(owner.use_count() == 2, "last handle owns its capture");
+        clans.unique_claims.emplace_back(UnitTypes{1}, 3, 4);
+        clans.m_kOnCityBuilt = built.SubscribeHandle([](auto*, bool) {});
+        clans.handles.back() = [owner, &disconnected] { disconnected = true; };
+        check(!built.Empty() && owner.use_count() == 2, "native city handle and host capture are live");
     }
-    check(!disconnected && owner.use_count() == 1, "destruction releases handles without unsubscribing");
+    check(built.Empty() && !disconnected && owner.use_count() == 1,
+          "destruction disconnects the city handle and releases borrowed host callbacks");
 }
 
 void clan_signals() {
@@ -588,7 +617,7 @@ void clan_signals() {
     NpcGame game;
     const std::vector order{Signal::tribe_created, Signal::tribe_destroyed, Signal::tech_stolen,
         Signal::unique_unit_claimed, Signal::converted, Signal::raided, Signal::hired, Signal::bribed,
-        Signal::bribe_expired, Signal::ransomed, Signal::incited, Signal::turn_ended, Signal::city_built};
+        Signal::bribe_expired, Signal::ransomed, Signal::incited, Signal::turn_ended};
     std::vector<Signal> connected, removed;
     game.subscribe = [&](Signal signal, NpcGame::Receiver receiver) {
         check(m.game == &game && clans.manager == &m && std::get<GameCore::Barbarian::ClansManager*>(receiver) == &clans,
@@ -614,6 +643,11 @@ void clan_signals() {
     clans.Initialize(m);
     m.Uninitialize();
     check(removed == order && !m.player, "manager delegates clan teardown");
+    game.subscribe = {};
+    m.Initialize(game);
+    check(std::ranges::none_of(clans.handles, [](const auto& h) { return bool(h); }),
+          "detached manager without a host signal adapter");
+    clans.Uninitialize();
 }
 
 void barbarian_events() {
@@ -749,12 +783,15 @@ void placement_visitors() {
     GameCore::Barbarian::CampLocation history;
     check(history.GetPlotIndex() == -1, "negative default");
     history.SetPlotIndex(plot.index);
-    check(history.GetPlotIndex() == plot.index, "camp index");
+    GameCore::Barbarian::CampLocation copied, moved;
+    check(&(copied = history) == &copied && copied.GetPlotIndex() == plot.index &&
+          &(moved = std::move(copied)) == &moved && moved == history && copied == history,
+          "camp assignment returns the destination and preserves the source index");
     GameCore::Barbarian::CampLocationEvaluation site;
     int scratch = 7;
-    check(site.index == -1 && site.score_q8 == -256 && m.EvaluateRegionPlot(plot, site, scratch) &&
-          site.index == plot.index && !site.score_q8 && scratch == 7, "delegate leaves scratch untouched");
-    check(GameCore::Barbarian::CampLocationEvaluation::LowerScore(GameCore::Barbarian::CampLocationEvaluation{}, site) && !GameCore::Barbarian::CampLocationEvaluation::LowerScore(site, {4,0}),
+    check(site.Location == PlotCoord::Default() && site.Score.GetRaw() == -256 && m.EvaluateRegionPlot(plot, site, scratch) &&
+          site.Location == plot.location && site.Score.IsZero() && scratch == 7, "delegate leaves scratch untouched");
+    check(GameCore::Barbarian::CampLocationEvaluation::LowerScore(GameCore::Barbarian::CampLocationEvaluation{}, site) && !GameCore::Barbarian::CampLocationEvaluation::LowerScore(site, {{4,0},0}),
           "regional selection compares score alone");
     bool found = false;
     const GameCore::Map::IInstance::Plot* last = nullptr;
@@ -1409,7 +1446,7 @@ void units() {
     m.names[0].interval = 5;
     t.SetWarriorSpawnRate(m, 4);
     check(t.interval == 6, "explicit scaled interval");
-    ClanPlayerStats empty;
+    GameCore::Barbarian::Instance::ClanPlayerStats empty;
     check(empty.hired.empty() && empty.counts == std::array{0,0,0,0,0} &&
           empty.last_turns == std::array{-1,-1,-1,-1,-1}, "new clan player stats");
     t.rampage_target = 2;
@@ -2946,12 +2983,22 @@ void evaluation() {
     m.InitializeCampEvaluators(std::array{1,3});
     check(m.regions.size() == 1 && m.regions[0].sites.size() == 2, "region or area above ten");
     GameCore::Barbarian::CampLocationEvaluation site;
-    check(site < GameCore::Barbarian::CampLocationEvaluation{plot,0} && !(site < site), "Q8 ordering");
+    using Evaluation = GameCore::Barbarian::CampLocationEvaluation;
+    Evaluation source{{7, 4}, GameCore::FixedPoint::FromRaw(513)};
+    Evaluation moved(std::move(source)), copy;
+    check(moved.Location == PlotCoord{7, 4} && moved.Score.GetRaw() == 513 &&
+          source.Location == moved.Location && source.Score == moved.Score, "move retains both coordinate words and Q8 bits");
+    check(site < moved && !(site < site) && &(copy = moved) == &copy && copy.Location == moved.Location &&
+          copy.Score == moved.Score && &(site = std::move(copy)) == &site &&
+          site.Location == moved.Location && site.Score == moved.Score, "Q8 ordering and assignments");
+    site = {};
     m.regions[0].Execute(m);
-    check(m.regions[0].complete && m.regions[0].has_location &&
-          m.regions[0].sites[0].index == plot && m.regions[0].sites[1].score_q8 == 0, "stable ties");
+    const auto& sites = m.regions[0].sites;
+    check(m.regions[0].complete && m.regions[0].has_location && sites[0].Location == PlotCoord{6, 4} &&
+          sites[1].Location == PlotCoord{7, 4} && sites[0].Score.IsZero() && sites[1].Score.IsZero() && !f.rng.calls,
+          "stable ties preserve map order without a draw");
     m.plots[plot].visible = true;
-    check(!m.EvaluateCampLocation(plot,site) && site.index == plot && site.score_q8 == -256,
+    check(!m.EvaluateCampLocation(plot,site) && site.Location == f.map.GetPlotXY(plot) && site.Score.GetRaw() == -256,
           "visibility rejection");
     m.plots[plot].visible = false;
     PlotYield::DistrictState district{0};
@@ -2960,14 +3007,14 @@ void evaluation() {
     m.alive_majors.push_back({0,f.t1,f.c1,true,2});
     check(!m.EvaluateCampLocation(plot,site), "extra distance for human below prince");
     m.alive_majors.front().handicap = 3;
-    check(m.EvaluateCampLocation(plot,site) && site.score_q8 == 512, "city distance equality allowed");
+    check(m.EvaluateCampLocation(plot,site) && site.Score.GetRaw() == 512, "city distance equality allowed");
     f.world.plots[index(3)].improvement = 0;
     check(!m.EvaluateCampLocation(plot,site), "camp distance equality rejected");
     f.world.plots[index(3)].improvement = -1;
     m.previous_camps = {GameCore::Barbarian::CampLocation{}, GameCore::Barbarian::CampLocation{index(1)}, GameCore::Barbarian::CampLocation{index(2)}};
     check(m.GetPreviousCampDistanceFromPlot(plot) == 4, "nearest historic camp");
     for (int x : {0,9,10}) m.tribes.emplace_back().camp = {x,4};
-    check(m.EvaluateCampLocation(plot,site) && site.score_q8 == (4+3+4+2)*256,
+    check(m.EvaluateCampLocation(plot,site) && site.Score.GetRaw() == (4+3+4+2)*256,
         "two nearest tribe slots, history and major city");
     check(m.IsCoastalPlot(plot), "small area shortcut");
     m.plots[plot].area_size = 15;
@@ -3124,13 +3171,8 @@ int main() try {
 // XP2 test 0x201dde0 Manager::InitializePostLoad
 
 // XP2 test 0x2833270 CampLocation::toString
-// XP2 test 0x28337f0 CampLocation::operator=
-// XP2 test 0x2839610 CampLocation::operator=
 
 // XP2 test 0x2831f50 CampLocationEvaluation::toString
-// XP2 test 0x283cc80 CampLocationEvaluation::CampLocationEvaluation
-// XP2 test 0x283ce40 CampLocationEvaluation::operator=
-// XP2 test 0x283d590 CampLocationEvaluation::operator=
 
 // XP2 test 0x26376a0 ClansManager::InitializeLogging
 // XP2 test 0x2638560 ClansManager::LogStats
@@ -3139,13 +3181,7 @@ int main() try {
 // XP2 test 0x283b160 ClansManager::operator=
 
 // XP2 test 0x2825470 Instance::toString
-// XP2 test 0x2838390 Instance::~Instance
 // XP2 test 0x2829cf0 ClanPlayerStats::toString
-// XP2 test 0x282a970 ClanPlayerStats::~ClanPlayerStats
-// XP2 test 0x282a9f0 ClanPlayerStats::operator=
-// XP2 test 0x282ad90 ClanPlayerStats::ClanPlayerStats
-// XP2 test 0x282b140 ClanPlayerStats::ClanPlayerStats
-// XP2 test 0x282b510 ClanPlayerStats::operator=
 
 // XP2 test 0x28332c0 Manager::~Manager
 // XP2 test 0x28333e0 Manager::~Manager

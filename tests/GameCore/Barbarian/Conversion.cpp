@@ -13,6 +13,7 @@
 
 namespace {
 using namespace Simulation;
+using GameCore::UnitTypes;
 using owner_tests::check;
 using owner_tests::barbarians;
 using owner_tests::warrior;
@@ -244,9 +245,11 @@ void validity() {
         check(&affected == &t && owner == 0 && affected.IsConversionEnabled(), "refresh before bribe expulsion");
         ++expelled;
     };
-    c.OnCityBuilt(*city);
+    f.clans.OnCityBuilt(city);
     t.bribes[0] = 0;
-    c.OnCityBuilt(*city);
+    f.game.GetSignals().city_built.Emit(city, false);
+    t.bribes[0] = -1;
+    f.game.GetSignals().city_built.Emit(city, true);
     check(expelled == 1, "only positive bribe timer expels");
     check(events == std::vector<Hash>{0xb0c7744c,0x085098eb,0xb0c7744c,0x085098eb,0xb0c7744c,0x085098eb},
           "creation and city listeners refresh validity");
@@ -269,9 +272,9 @@ void manager_lifecycle() {
     f.conversion.turns_since_claim = 8;
     f.manager.Initialize(game);
     auto& signals = f.game.GetSignals();
-    check(count == 9 && !signals.turn_ended.Empty() && !signals.barbarian_tribe_stole_tech.Empty() &&
+    check(count == 8 && !signals.city_built.Empty() && !signals.turn_ended.Empty() && !signals.barbarian_tribe_stole_tech.Empty() &&
           !signals.barbarian_tribe_claimed_unique_unit.Empty() && !signals.barbarian_tribe_converted_to_civ.Empty() &&
-          f.manager.tribes.size() == 1, "nine host and four live listeners preserve tribes");
+          f.manager.tribes.size() == 1, "eight host and five live listeners preserve tribes");
     f.manager.tribes[0].conversion = -1;
     f.manager.InitializePostLoad();
     check(f.manager.tribes[0].conversion == 0, "post-load refreshes active clans");
@@ -281,14 +284,14 @@ void manager_lifecycle() {
     };
     f.manager.Uninitialize();
     check(!f.conversion.turns_since_claim && f.manager.tribes.empty(), "conversion reset after tribes");
-    check(signals.turn_ended.Empty() && signals.barbarian_tribe_stole_tech.Empty() &&
+    check(signals.city_built.Empty() && signals.turn_ended.Empty() && signals.barbarian_tribe_stole_tech.Empty() &&
           signals.barbarian_tribe_claimed_unique_unit.Empty() && signals.barbarian_tribe_converted_to_civ.Empty(),
           "release live listeners");
     GameCore::Game::Capabilities::Manager caps;
     f.game.capability_manager = &caps;
     f.conversion.turns_since_claim = 7;
     f.manager.Initialize(game);
-    check(!count && signals.turn_ended.Empty() && !f.conversion.turns_since_claim, "inactive capability still resets conversion");
+    check(!count && signals.city_built.Empty() && signals.turn_ended.Empty() && !f.conversion.turns_since_claim, "inactive capability still resets conversion");
     auto& restored = f.manager.tribes.emplace_back();
     restored.conversion = 6;
     f.manager.InitializePostLoad();
@@ -327,7 +330,11 @@ void clan_events() {
     check(log == expected && t.alive && t.clan_techs.empty() && clans.unique_claims.empty(),
           "event handlers only log");
     log.clear();
+    const auto city_listener = clans.m_kOnCityBuilt.get();
     f.initialize_clans();
+    clans.SubscribeToSignals();
+    check(f.host_signals.size() == 8 && city_listener && clans.m_kOnCityBuilt.get() == city_listener,
+          "manager setup keeps the single live city listener");
     f.processor.turn = 17;
     f.game.GetSignals().barbarian_tribe_stole_tech.Subscribe([&](auto* tribe, Id tech) {
         check(tribe == &t && t.HasClanTech(tech) && t.steal_cooldown == 17 && log.size() == 1,
@@ -335,10 +342,73 @@ void clan_events() {
     });
     t.StealTech(f.manager, 1);
     t.StealTech(f.manager, 1);
-    clans.unique_claims = {{2}};
+    clans.unique_claims = {{UnitTypes{2}}};
     f.conversion.TribeClaimUniqueUnit(0, 0);
     f.game.GetSignals().barbarian_tribe_converted_to_civ.Emit(&t, minor);
-    check(log == expected && clans.unique_claims[0].turn == 17, "live listeners and duplicate theft gate");
+    check(log == expected && clans.unique_claims[0].m_iTurnClaimed == 17, "live listeners and duplicate theft gate");
+    f.unchanged_rng();
+}
+
+void city_placement(bool transfer) {
+    Fixture f;
+    auto& t = f.manager.tribes.front();
+    const Id owner = transfer ? 1 : 0;
+    f.yields.players.slots[owner] = {owner, &f.worker_player};
+    if (transfer) f.initialize_clans();
+    t.bribes[owner] = 3;
+    t.conversion = 90;
+    std::string trace;
+    f.conversion.validity_report = [&](Hash event, PlotCoord where, Id index) {
+        check(event == 0xb0c7744c && where == camp && index == 0, "nearby placement blocks conversion");
+        trace += 'V';
+    };
+    constexpr PlotCoord from{6, 4}, to{7, 4};
+    auto& unit = *f.grants.InitUnit(barbarians, warrior, from);
+    unit.barbarian_tribe = t.index;
+    unit.operations.queue.emplace_back(7, 0, SkipTurn::hold, -1);
+    f.yields.plots.at(f.map.GetPlotIndex(from)).owner = owner;
+    auto& player = f.grants.State(barbarians).movement;
+    auto& moving = f.moving(unit);
+    moving.activity = SkipTurn::sleep;
+    SkipTurn::Context context{};
+    context.owner = barbarians;
+    context.unit_id = unit.id;
+    context.map = &f.map;
+    context.skip_id = 7;
+    GameCore::Pathfinder::ResultNodeArray cache;
+    SkipTurn::MoveServices moves{player, f};
+    SkipTurn::FormationState group{player.formations.at(*moving.formation), from, {}};
+    GameCore::Unit::Operations::Manager actor{moving, unit.operations, &cache, context, f, &group, &moves};
+    group.find = [&](unsigned id) { return id == unit.id ? &actor : nullptr; };
+    f.lifecycle.operations = [&](auto& found) -> GameCore::Unit::Operations::Manager& {
+        check(&found == &unit && !t.IsConversionEnabled(), "refresh before owner expulsion");
+        return actor;
+    };
+    moves.validate = [&](const auto&, auto, unsigned, PlotCoord* dest, int, auto) {
+        *dest = to;
+        return 2;
+    };
+    moves.placement = [&](auto&, auto dest, auto options, auto) {
+        trace += 'E';
+        return f.grants.Set(unit, dest, options);
+    };
+    auto& built = f.game.GetSignals().city_built;
+    auto disconnect = built.Subscribe([&](auto* city, bool transferred) {
+        check(city->key.owner == owner && transferred == transfer, "placement forwards owner and transfer status");
+        check(unit.GetLocation() == to && moving.activity == SkipTurn::awake && unit.operations.queue.empty(),
+              "city listener moved the bribed tribe unit, cleared its queue and woke it");
+        trace += 'B';
+    });
+    f.cities.dispatch = [&](FoundCity::Step step, auto*, auto*, Id) {
+        if (step == FoundCity::Step::created) trace += 'C';
+    };
+    auto* city = f.cities.Create(owner, {}, PlotCoord{5, 4}, transfer);
+    check(city && trace == "VEBC", "one clan response inside city_built before the created step");
+    disconnect();
+    f.clans.Uninitialize();
+    t.conversion = 42;
+    built.Emit(city, transfer);
+    check(t.conversion == 42 && trace == "VEBC" && built.Empty(), "no stale listener after disconnect");
     f.unchanged_rng();
 }
 
@@ -443,7 +513,7 @@ void stats_and_training() {
     c.civilization_traits = {{0x12345, 7}};
     f.units[4].trait_hash = 7;
     check(!c.IsUnitAllowedByTribeData(&t, 4), "trait of an ever-alive major");
-    f.clans.unique_claims = {{4,0}};
+    f.clans.unique_claims = {{UnitTypes{4}, 0}};
     check(c.CanTribeTrainUnit(&t, 4), "claim bypasses condition checks");
     c.conditions = {{0, 1, 1}};
     auto* old = f.grants.InitUnit(barbarians, warrior, camp);
@@ -457,6 +527,9 @@ void claims() {
     auto& c = f.conversion;
     auto& t = f.manager.tribes[0];
     auto& rows = f.clans.unique_claims;
+    const auto& empty = rows.emplace_back();
+    check(empty.m_eUnitType == UnitTypes{-1} && empty.m_iTribeIndex == -1 && empty.m_iTurnClaimed == -1,
+          "new claim has three independent negative sentinels");
     f.config.civilizations = {{0xa001, 0}, {0xa002, 1}, {0xa003, 2}};
     f.config.slots[0].civilization = 0xa001;
     f.config.slots[1].civilization = init::none;
@@ -468,7 +541,7 @@ void claims() {
     f.units[1].trait_hash = 11;
     f.units[2].trait_hash = GameCore::Utilities::MakeHash("TRAIT_BARBARIAN");
     c.RebuildUniqueUnitClaimList();
-    check(rows.size() == 2 && rows[0].unit == 0 && rows[1].unit == 0 && rows[1].turn == -1 &&
+    check(rows.size() == 2 && rows[0].m_eUnitType == UnitTypes{0} && rows[1].m_eUnitType == UnitTypes{0} && rows[1].m_iTurnClaimed == -1 &&
           c.CountTribeUniqueUnitClaims(-1) == 2, "ordered joins, duplicates, excluded and dead majors");
     rows.clear();
     c.OnGameStarted();
@@ -477,7 +550,7 @@ void claims() {
     f.processor.turn = 36;
     Id signals = 0;
     auto unsubscribe = f.game.GetSignals().barbarian_tribe_claimed_unique_unit.Subscribe([&](GameCore::Barbarian::Instance* target, Id unit) {
-        check(target == &t && !unit && rows[1].turn == 36 && rows[1].tribe == 0,
+        check(target == &t && !unit && rows[1].m_iTurnClaimed == 36 && rows[1].m_iTribeIndex == 0,
               "claim written before signal");
         ++signals;
     });
@@ -486,10 +559,10 @@ void claims() {
     c.TribeClaimUniqueUnit(0, 2);
     c.TribeClaimUniqueUnit(5, 0);
     c.TribeClaimUniqueUnit(0, 1);
-    check(signals == 1 && rows[0].tribe == 5 && c.CountTribeUniqueUnitClaims(0) == 1,
+    check(signals == 1 && rows[0].m_iTribeIndex == 5 && c.CountTribeUniqueUnitClaims(0) == 1,
           "missing tribe still writes valid row");
     c.ClearTribeUniqueUnitClaim(0);
-    check(rows[0].turn == -1 && rows[1].tribe == -1 && rows[1].unit == 0, "clear all duplicate rows");
+    check(rows[0].m_iTurnClaimed == -1 && rows[1].m_iTribeIndex == -1 && rows[1].m_eUnitType == UnitTypes{0}, "clear all duplicate rows");
     unsubscribe();
     f.techs.definitions = {{1, 2}};
     f.culture.definitions = {{1, 1}};
@@ -517,7 +590,7 @@ void claims() {
     f.units[0].combat = 23;
     check(!c.AttemptTribeClaimUniqueUnit(t) && !f.gameplay.calls, "above scaled strength limit");
     f.units[0].combat = 22;
-    check(c.AttemptTribeClaimUniqueUnit(t) && rows[1].tribe == 0 && f.gameplay.seed == 0x9a47de98,
+    check(c.AttemptTribeClaimUniqueUnit(t) && rows[1].m_iTribeIndex == 0 && f.gameplay.seed == 0x9a47de98,
           "zero-weight roll falls through to last row");
     f.manager.tribes.push_back(t);
     f.manager.tribes.back().index = 1;
@@ -607,8 +680,13 @@ void convert() {
         f.order += 'M';
     };
     f.grants.entry = &f.entry;
+    t.bribes[minor] = 1;
+    f.rules.expel = [&](auto& tribe, Id owner) {
+        check(&tribe == &t && !t.IsConversionEnabled() && owner == minor, "conversion refresh precedes expulsion");
+        f.order += 'X';
+    };
     c.ConvertTribeToMinorCiv(&t);
-    check(f.order == "BaraLEASIFUUPTMMNM", "conversion and contact order");
+    check(f.order == "BaraLEASIFXUUPTMMNM", "conversion and contact order");
     check(f.grants.State(minor).statistics == &*f.minor_stats &&
           f.minor_stats->GetPlayer() == &f.grants.State(minor), "minor statistics use the live roster");
     f.game.components = nullptr;
@@ -660,7 +738,7 @@ void activation() {
     f.manager.num_camps = 2;
     c.standard_claim_interval = 2;
     f.processor.turn = 21;
-    f.clans.unique_claims = {{1}};
+    f.clans.unique_claims = {{UnitTypes{1}}};
     std::string trace;
     f.game.GetSignals().barbarian_tribe_converted_to_civ.Subscribe([&](auto* t, Id) {
         check(!t->index && !t->alive && other.conversion == -1 && f.gameplay.calls == 1,
@@ -674,7 +752,7 @@ void activation() {
     c.log_stats = [&] { trace += 'L'; };
     c.DoTurnActivate(true);
     check(trace == "CUL" && !c.turns_since_claim && f.gameplay.seed == 0x636dd2d6 &&
-          f.gameplay.calls == 3 && f.clans.unique_claims[0].turn == 21,
+          f.gameplay.calls == 3 && f.clans.unique_claims[0].m_iTurnClaimed == 21,
           "conversion, tribe roll, unit roll, reset and log");
     c.DoTurnActivate(true);
     c.DoTurnActivate(true);
@@ -732,6 +810,8 @@ int main() {
     validity();
     manager_lifecycle();
     clan_events();
+    city_placement(false);
+    city_placement(true);
     raid_turn_end();
     percent_and_era();
     stats_and_training();
