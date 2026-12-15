@@ -129,6 +129,18 @@ class RuntimeWorklist(unittest.TestCase):
         self.assertIsNone(exclusion(target, policy + [dict(path="other " + target)], [], None, [], []))
         self.assertIsNone(exclusion(target, policy, [dict(path=path, confidence="stock-path")], None, [], []))
 
+    def test_military_explorers_require_only_the_reviewed_major_path(self):
+        target = "0x214bcd0"
+        path = "0x214a100 0x214a360 " + target
+        policy = [dict(path=path), dict(path=path + " 0x214d410")]
+        self.assertEqual(exclusion(target, policy, [], None, [], []), "major-explorers")
+        self.assertIsNone(exclusion(target, policy + [dict(path="other " + target)], [], None, [], []))
+        self.assertIsNone(exclusion(target, policy, [dict(path=path, confidence="stock-path")], None, [], []))
+        self.assertIsNone(exclusion(target, policy, [], dict(mode="all"), [], []))
+        self.assertIsNone(exclusion(target, policy, [], None, [dict(candidate="1")], []))
+        self.assertIsNone(exclusion(target, policy, [], None, [], [dict(category="behavior-review")]))
+        self.assertIsNone(exclusion("0x214a360", policy, [], None, [], []))
+
     def test_move_filter_retains_audit_and_stronger_witnesses(self):
         a, b = "0x2138010", "0x213c570"
         name = "GameCore::AI::Homeland::PlotReligiousCombatMoves()"

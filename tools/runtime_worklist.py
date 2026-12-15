@@ -236,6 +236,10 @@ def exclusion(a, policy, paths, script, draws, review):
     if a == "0x1fe0830":
         routes = [("0x21991a0", a)]
         reason = "major-garrison"
+    # AnalyzeForces branches over the only call at 0x214a7e4 for non-majors.
+    elif a == "0x214bcd0":
+        routes = [("0x214a360", a)]
+        reason = "major-explorers"
     elif a in MOVE_AGENDA:
         routes = [("0x29f7180", "0x2b318a0", "0x2b30de0")]
         reason = "major-agenda"

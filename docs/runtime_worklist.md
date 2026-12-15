@@ -110,6 +110,18 @@ at `0x21993e4`. The other six graph tables above show no indirect use.
 `IsMajor` at `0x2b315c0` compares the player level with `0x253718b0`
 (full civilization). Keep the shared wander move and all other callees.
 
+`major-explorers` covers `Military::AnalyzeExplorers` and its folded
+lambda only through `AnalyzeForces`. Control polling dispatches the
+off-turn listener bound at `0x2146097`. The barbarian branch at
+`0x214a18f` skips force analysis. For city-states and Free Cities,
+`IsMajor` at `0x214a3ba` is false and `0x214a3cb` jumps to
+`0x214a89e`, past the sole call at `0x214a7e4`. The lambda at
+`0x214d410` has one direct caller at `0x214bd3e`. Neither body has
+another entry in the six indirect-use tables above. A war poll calls
+`WarUpdateOps` at `0x21aaf48` after refreshing targets. It updates
+active operations without rerunning force analysis. Keep the shared
+force weights, Homeland destination search and naval patrol orders.
+
 `lua-presentation` covers registered-only notification summary, expiry sum,
 group, coordinate validity, visibility and icon queries, the grievance and
 adjacency text builders, and visual replay at `0x2d312b0`. Check the
