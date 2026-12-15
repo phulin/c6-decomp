@@ -44,3 +44,5 @@ By default, touched headers that differ from the checkout commit (including
 uncommitted and new files) rank separately from those with matching content.
 Rebases can introduce differences too. With `--since` or no comparison,
 all touched headers rank together. Dependency counts are leads only.
+
+Reports from `tools/rebuild_cost.py` also count distinct successful object files by whether current Ninja dependencies include paths changed between the previous slot tip and checkout, paths changed by the worker, both, or neither. This dependency graph is indicative. If an explicit `--since` predates the latest checkout, path-origin counts are skipped.

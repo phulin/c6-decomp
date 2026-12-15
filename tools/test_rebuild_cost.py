@@ -1,8 +1,12 @@
 """Run with python3 -B tools/test_rebuild_cost.py."""
 from collections import Counter
+from pathlib import Path
 import unittest
+from unittest.mock import patch
 
-from rebuild_cost import compilations, fanout, group, leads
+import rebuild_cost
+from rebuild_cost import (changed_paths, checkout_context, compilations,
+                          dependency_data, group, leads, overlap_counts)
 
 
 class RebuildCost(unittest.TestCase):
@@ -28,16 +32,61 @@ class RebuildCost(unittest.TestCase):
         self.assertEqual(refreshed[1], [("a", 418), ("b", 391)])
         self.assertEqual(list(leads(counts, None)), [("touched", counts.most_common(3))])
 
-    def test_only_touched_headers_of_selected_objects(self):
-        deps = """a.o: #deps 2, deps mtime 100 (VALID)
-    /include/A.hpp
-    /include/B.hpp
+    def test_dependencies_include_direct_unity_and_header_paths(self):
+        lines = """a.o: #deps 4, deps mtime 100 (VALID)
+    /repo/src/Unity/unity_0.cxx
+    /repo/include/A.hpp
+    ../../src/Direct.cpp
+    /outside/generated.hpp
 
 b.o: #deps 1, deps mtime 101 (VALID)
-    /include/A.hpp
-"""
-        self.assertEqual(fanout(deps.splitlines(), {"a.o"}, {"/include/A.hpp"}),
-                         {"/include/A.hpp": 1})
+    /repo/src/other.cpp
+""".splitlines()
+        with patch.object(rebuild_cost, "ROOT", Path("/repo")), \
+             patch.object(rebuild_cost, "BUILD", Path("/repo/target/cpp")):
+            dependencies, fanout = dependency_data(
+                lines, {"a.o"}, {"include/A.hpp"})
+        self.assertEqual(dependencies, {
+            "a.o": {"src/Unity/unity_0.cxx", "include/A.hpp", "src/Direct.cpp"}})
+        self.assertEqual(fanout, {"include/A.hpp": 1})
+
+    def test_overlap_counts_are_per_distinct_object(self):
+        objects = {"inherited.o", "worker.o", "both.o", "neither.o"}
+        dependencies = {
+            "inherited.o": {"src/inherited.cpp", "include/shared.hpp"},
+            "worker.o": {"src/worker.cpp"},
+            "both.o": {"src/inherited.cpp", "src/worker.cpp"},
+            "neither.o": {"src/untouched.cpp"},
+        }
+        result = overlap_counts(
+            objects, dependencies, {"src/inherited.cpp", "include/shared.hpp"},
+            {"src/worker.cpp"})
+        self.assertEqual(result, {"inherited only": 1, "worker only": 1,
+                                  "both": 1, "neither": 1})
+
+    def test_changed_paths_include_tracked_and_untracked_worker_paths(self):
+        with patch("rebuild_cost.git_paths", side_effect=[
+                {"base.hpp"}, {"worker.cpp", "staged.hpp"}, {"new.cpp"}]) as paths:
+            self.assertEqual(
+                changed_paths("new-tip", "old-tip"),
+                ({"base.hpp"}, {"worker.cpp", "staged.hpp", "new.cpp"}))
+        self.assertEqual(paths.call_count, 3)
+
+    def test_checkout_context_handles_empty_or_missing_reflog(self):
+        with patch("rebuild_cost.subprocess.run") as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = ""
+            self.assertEqual(checkout_context(), (None, None, None))
+            run.return_value.returncode = 128
+            self.assertEqual(checkout_context(), (None, None, None))
+
+    def test_checkout_context_uses_reflog_entry_before_checkout(self):
+        with patch("rebuild_cost.subprocess.run") as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = (
+                "HEAD@{1700000000}\0new-tip\0checkout: moving to new-tip\n"
+                "HEAD@{1699999999}\0old-tip\0commit: previous slot work\n")
+            self.assertEqual(checkout_context(), (1700000000, "new-tip", "old-tip"))
 
 
 if __name__ == "__main__":
