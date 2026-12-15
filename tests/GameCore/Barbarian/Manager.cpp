@@ -1536,7 +1536,8 @@ void diplomatic_operations(Test::ConstructionFixture& world, Contact::Manager& c
 }
 
 void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::AI::Military, 6>& controllers,
-                         GameCore::AI::GlobalAi& ai) {
+                         std::array<GameCore::AI::Control::Manager, 3>& controls,
+                         std::array<GameCore::AI::BehaviorTree::Manager, 3>& trees, GameCore::AI::GlobalAi& ai) {
     using GameCore::PlayerTypes;
     using GameCore::AI::Operation::OperationEvaluator;
     using GameCore::AI::Operation::OperationDef;
@@ -1601,7 +1602,6 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     auto& units = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
     check(!units.GetCount(), "empty synthetic unit catalog");
     units.push_back(std::move(warrior));
-    std::array<GameCore::AI::Control::Manager, 3> controls;
     std::array<GameCore::AI::GrandStrategic, 3> strategies;
     std::array<GameCore::AI::CultureAi, 3> cultures;
     std::array<GameCore::AI::Targets, 3> targets;
@@ -1624,11 +1624,8 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
             }
         }
         auto& control = controls[id];
-        player.ai_control = &control;
-        control.owner = &player;
-        control.player = id;
-        control.initialized = true;
-        control.players = game.player_view.storage;
+        check(control.IsInitialized() && control.owner == &player && trees[id].GetOwner() == &player,
+              "NPC startup attached control and the tree manager");
         player.roster->manager.ai_control = &control;
         player.grand_strategic_ai = &strategies[id];
         player.culture_ai = &cultures[id];
@@ -1787,13 +1784,6 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     using GameCore::AI::MilitaryTest;
     const auto seed = world.gameplay.GetSeed();
     world.cities.BindPlotYields(world.yields);
-    std::array<bt::Manager, 3> trees;
-    for (int id : game.lists.alive) {
-        auto& player = game.players[id];
-        player.behavior_trees = &trees[id];
-        trees[id].grants = &world.grants;
-        trees[id].Initialize(&player);
-    }
     using Status = GameCore::AI::OffTurnProcessingStatus;
     using Access = GameCore::DiplomaticVisibilityTypes;
     using Priority = GameCore::AI::Control::ControlPriority;
@@ -2164,6 +2154,23 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         onCivic.Unsubscribe();
         onEvent.Unsubscribe();
 
+        // A synthetic trigger-only agenda isolates the last call of
+        // InitializeAgenda without modifying military operation definitions.
+        auto& freePlayer = game.players[1];
+        auto& freeEvents = freePlayer.GetSignals().unit_event;
+        const int difficulty = std::exchange(freePlayer.difficulty, 0);
+        freePlayer.InitializeAgenda(1);
+        freeEvents.Emit(tech, nullptr);
+        check(controls[1].controllers.empty(), "below-minimum agenda leaves the free city without a trigger");
+        freePlayer.difficulty = difficulty;
+        freePlayer.InitializeAgenda(1);
+        freeEvents.Emit(tech, nullptr);
+        auto* agendaTree = trees[1].FindById(0x10000);
+        check(agendaTree && agendaTree->GetTreeName() == "Upgrade Units" && agendaTree->m_isTemporary,
+              "agenda resolves the matching trigger row at the player's handicap");
+        trees[1].RemoveTree(agendaTree->GetTreeId());
+        trees[1].DoTurnEnd(Priority{3});
+
         auto& barbSignals = game.players[0].GetSignals();
         barbSignals.unit_event.Emit(tech, nullptr);
         check(controls[0].controllers.empty(), "the barbarian leader does not inherit minor upgrades");
@@ -2327,6 +2334,7 @@ void military_lists() {
             ('TRIGGER_CAPTURE_BARBARIAN','Escort Worker To Camp','Barbarian Builder Capture','AI_EVENT_UNIT_CAPTURED',2);
         CREATE TABLE AiLists(ListType,LeaderType,AgendaType,System,MinDifficulty,MaxDifficulty);
         INSERT INTO AiLists VALUES
+            ('TestTriggeredTrees',NULL,'TEST_TRIGGER','TriggeredTrees','TWO',NULL),
             ('BarbarianTriggeredTrees','TRAIT_LEADER_BARBARIAN',NULL,'TriggeredTrees',NULL,NULL),
             ('MinorCivTriggeredTrees','MINOR_CIV_DEFAULT_TRAIT',NULL,'TriggeredTrees',NULL,NULL),
             ('FreeCitiesOperationLimits','TRAIT_LEADER_FREE_CITIES',NULL,'AiOperationTypes',NULL,NULL),
@@ -2338,6 +2346,7 @@ void military_lists() {
             ('Recon',NULL,'TEST','UnitPromotionClasses',NULL,NULL);
         CREATE TABLE AiFavoredItems(ListType,Item,Favored DEFAULT 1,Value,StringVal,TooltipString);
         INSERT INTO AiFavoredItems(ListType,Item,Value) VALUES
+            ('TestTriggeredTrees','TRIGGER_TECH_UPGRADE',0),
             ('BarbarianTriggeredTrees','TRIGGER_CAPTURE_BARBARIAN',0),
             ('MinorCivTriggeredTrees','TRIGGER_TECH_UPGRADE',0),('MinorCivTriggeredTrees','TRIGGER_CIVIC_UPGRADE',0),
             ('FreeCitiesOperationLimits','CITY_ASSAULT',10),('BaseOperationsLimits','CITY_ASSAULT',1),
@@ -2349,7 +2358,7 @@ void military_lists() {
         CREATE TABLE Agendas(AgendaType, Description, Name, OperationList);
         INSERT INTO Agendas VALUES ('AGENDA_CHANGE','Change','Change','Replace'),('AGENDA_EMPTY','Empty','Empty',NULL);
         CREATE TABLE AgendaTraits(AgendaType, TraitType);
-        INSERT INTO AgendaTraits VALUES ('AGENDA_CHANGE','TEST');
+        INSERT INTO AgendaTraits VALUES ('AGENDA_CHANGE','TEST'), ('AGENDA_EMPTY','TEST_TRIGGER');
         CREATE TABLE TargetTypes(TargetType);
         INSERT INTO TargetTypes VALUES ('TARGET_BARBARIAN_CAMP'),('TARGET_ENEMY_COMBAT_DISTRICT'),
             ('TARGET_FRIENDLY_CITY'),('TARGET_SETTLE_LOCATION'),('TARGET_NAVAL_SUPERIORITY'),('TARGET_ALLY_SUPPORT');
@@ -2443,6 +2452,8 @@ void military_lists() {
     active.global_ai = &fixture->global_ai;
     auto* priorGame = std::exchange(Globals::ms_pkCurrentGame, &active);
     std::array<Military, 6> controllers;
+    std::array<GameCore::AI::Control::Manager, 3> controls;
+    std::array<GameCore::AI::BehaviorTree::Manager, 3> trees;
     auto configure = [&](int id, unsigned level, unsigned leader, bool ever) -> GameCore::Player::Instance& {
         auto& slot = world->config.slots[id];
         slot.level = level;
@@ -2453,6 +2464,11 @@ void military_lists() {
         player.ever_alive = ever;
         player.difficulty = 1;
         player.military_ai = &controllers[id];
+        if (id < int(controls.size())) {
+            player.ai_control = &controls[id];
+            player.behavior_trees = &trees[id];
+            trees[id].grants = &world->grants;
+        }
         return player;
     };
     check(!controllers[0].NeedsMoreMilitary(), "unbound military has no force demand");
@@ -2494,7 +2510,7 @@ void military_lists() {
           controllers[4].GetUnitPreference(GameCore::UnitPromotionClassTypes{0}).raw == 0 &&
           controllers[5].allowedOperations().empty() && controllers[5].GetAllowedOperationTypes().empty(),
           "missing leader resets arrays while inactive slot skips lists");
-    evaluate_operations(*world, controllers, fixture->global_ai);
+    evaluate_operations(*world, controllers, controls, trees, fixture->global_ai);
     military.AddPlayerAgenda(GameCore::AgendaTypes{-1});
     free.InitializeAgenda(1);
     check(ops.size() == 1 && ops[0].OpName == "Free Cities Raid" && limits[1] == 10, "no operation overlay");

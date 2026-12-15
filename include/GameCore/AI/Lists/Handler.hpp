@@ -64,7 +64,6 @@ public:
 
     // XP2 declaration 0x1fcc660
     // XP2 declaration 0x206ee80
-    // XP2 declaration 0x26e5fe0
     // XP2 declaration 0x203b170
     void ExecuteAgendaQuery(LIST& list, AgendaTypes agenda, HandicapTypes handicap);
     void ExecuteLeaderQuery(LIST& list, const char* leaderName, CivilizationTypes civ, HandicapTypes handicap);

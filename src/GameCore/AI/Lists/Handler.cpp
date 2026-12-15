@@ -152,7 +152,7 @@ template void Handler<String::Basic>::ExecuteLeaderQuery(LIST&, const char*, Civ
 template void Handler<bool>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
 template void Handler<int>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
 
-// Linux XP2 RVA 0x2127350 0x2126830 0x1fe4530 0x203b2e0
+// Linux XP2 RVA 0x2127350 0x2126830 0x1fe4530 0x203b2e0 0x26e5fe0
 template<class T>
 void Handler<T>::ExecuteAgendaQuery(LIST& list, AgendaTypes agenda, HandicapTypes handicap) {
     if (agenda == AgendaTypes{-1} || !m_agendaQuery) return;
@@ -177,6 +177,7 @@ template void Handler<FixedPointT<8>>::ExecuteAgendaQuery(LIST&, AgendaTypes, Ha
 template void Handler<CitySiteEvaluation>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
 template void Handler<String::Basic>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
 template void Handler<int>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
+template void Handler<TriggeredTreeInfo>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
 
 // XP2 pending 0x2102da0
 template<> template<> void Handler<FixedPointT<8>>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::Yield>>(const char* itemTable, const char* itemColumn, const FixedPointT<8>&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::Yield>& repository, LISTFUNC&& list) {
@@ -749,116 +750,6 @@ template<> void Handler<GameCore::AI::TriggeredTreeInfo>::AddListDirectly(const 
     0x21ddc62: ret
     */
     xp2::unimplemented(0x21ddae0);
-}
-
-// XP2 pending 0x26e5fe0
-template<> void Handler<GameCore::AI::TriggeredTreeInfo>::ExecuteAgendaQuery(LIST& list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap) {
-    /* XP2 assembly
-    0x26e5fe0: push   rbp
-    0x26e5fe1: push   r15
-    0x26e5fe3: push   r14
-    0x26e5fe5: push   r13
-    0x26e5fe7: push   r12
-    0x26e5fe9: push   rbx
-    0x26e5fea: push   rax
-    0x26e5feb: mov    r13d,ecx
-    0x26e5fee: mov    ebp,edx
-    0x26e5ff0: mov    r14,rsi
-    0x26e5ff3: mov    rbx,rdi
-    0x26e5ff6: cmp    ebp,0xffffffff
-    0x26e5ff9: je     26e6136
-    0x26e5fff: mov    rax,QWORD PTR [rbx+0x10]
-    0x26e6003: test   rax,rax
-    0x26e6006: je     26e6136
-    0x26e600c: call   1ef1980 <GameCore::Definitions::GetAgendaDefinitions()@plt>
-    0x26e6011: mov    rdi,rax
-    0x26e6014: mov    esi,ebp
-    0x26e6016: call   1eeb8a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Agenda>::At(unsigned int) const@plt>
-    0x26e601b: mov    rdi,rax
-    0x26e601e: call   1f2f490 <GameCore::Definition::Agenda::GetAgendaType() const@plt>
-    0x26e6023: mov    rbp,rax
-    0x26e6026: mov    rdi,QWORD PTR [rbx+0x10]
-    0x26e602a: mov    rax,QWORD PTR [rdi]
-    0x26e602d: call   QWORD PTR [rax+0x38]
-    0x26e6030: mov    rdi,QWORD PTR [rbx+0x10]
-    0x26e6034: mov    rax,QWORD PTR [rdi]
-    0x26e6037: mov    esi,0x1
-    0x26e603c: mov    ecx,0xffffffff
-    0x26e6041: mov    rdx,rbp
-    0x26e6044: call   QWORD PTR [rax+0x90]
-    0x26e604a: mov    rdi,QWORD PTR [rbx+0x10]
-    0x26e604e: mov    rax,QWORD PTR [rdi]
-    0x26e6051: call   QWORD PTR [rax+0x20]
-    0x26e6054: mov    rdi,QWORD PTR [rbx+0x10]
-    0x26e6058: test   al,al
-    0x26e605a: je     26e6130
-    0x26e6060: lea    r15,[rbx+0x50]
-    0x26e6064: lea    r12,[rbx+0xe0]
-    0x26e606b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x26e6070: mov    rax,QWORD PTR [rdi]
-    0x26e6073: mov    esi,0x6
-    0x26e6078: call   QWORD PTR [rax+0xd0]
-    0x26e607e: cmp    eax,0x5
-    0x26e6081: je     26e60a1
-    0x26e6083: mov    rdi,QWORD PTR [rbx+0x10]
-    0x26e6087: mov    rax,QWORD PTR [rdi]
-    0x26e608a: mov    esi,0x6
-    0x26e608f: call   QWORD PTR [rax+0xf8]
-    0x26e6095: add    eax,0xffffffff
-    0x26e6098: cmp    eax,r13d
-    0x26e609b: jg     26e6136
-    0x26e60a1: mov    rdi,QWORD PTR [rbx+0x10]
-    0x26e60a5: mov    rax,QWORD PTR [rdi]
-    0x26e60a8: mov    esi,0x7
-    0x26e60ad: call   QWORD PTR [rax+0xd0]
-    0x26e60b3: cmp    eax,0x5
-    0x26e60b6: je     26e60cf
-    0x26e60b8: mov    rdi,QWORD PTR [rbx+0x10]
-    0x26e60bc: mov    rax,QWORD PTR [rdi]
-    0x26e60bf: mov    esi,0x7
-    0x26e60c4: call   QWORD PTR [rax+0xf8]
-    0x26e60ca: cmp    eax,r13d
-    0x26e60cd: jle    26e6136
-    0x26e60cf: mov    rdi,QWORD PTR [rbx+0x10]
-    0x26e60d3: mov    rax,QWORD PTR [rdi]
-    0x26e60d6: xor    esi,esi
-    0x26e60d8: call   QWORD PTR [rax+0xf8]
-    0x26e60de: test   eax,eax
-    0x26e60e0: jle    26e611a
-    0x26e60e2: mov    rdi,QWORD PTR [rbx+0x10]
-    0x26e60e6: mov    rax,QWORD PTR [rdi]
-    0x26e60e9: xor    esi,esi
-    0x26e60eb: call   QWORD PTR [rax+0xf8]
-    0x26e60f1: mov    rdi,r15
-    0x26e60f4: mov    esi,eax
-    0x26e60f6: call   1ebfdb0 <std::__1::function<int (int)>::operator()(int) const@plt>
-    0x26e60fb: mov    rbp,QWORD PTR [rbx+0x10]
-    0x26e60ff: movsxd rsi,eax
-    0x26e6102: mov    rdi,r14
-    0x26e6105: call   1f60240 <Types::Vector<GameCore::AI::TriggeredTreeInfo, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x26e610a: xor    ecx,ecx
-    0x26e610c: mov    rdi,r12
-    0x26e610f: mov    rsi,rbp
-    0x26e6112: mov    rdx,rax
-    0x26e6115: call   1e284f0 <std::__1::function<void (Database::IDatabaseQuery1*, GameCore::AI::TriggeredTreeInfo&, bool)>::operator()(Database::IDatabaseQuery1*, GameCore::AI::TriggeredTreeInfo&, bool) const@plt>
-    0x26e611a: mov    rdi,QWORD PTR [rbx+0x10]
-    0x26e611e: mov    rax,QWORD PTR [rdi]
-    0x26e6121: call   QWORD PTR [rax+0x20]
-    0x26e6124: mov    rdi,QWORD PTR [rbx+0x10]
-    0x26e6128: test   al,al
-    0x26e612a: jne    26e6070
-    0x26e6130: mov    rax,QWORD PTR [rdi]
-    0x26e6133: call   QWORD PTR [rax+0x38]
-    0x26e6136: add    rsp,0x8
-    0x26e613a: pop    rbx
-    0x26e613b: pop    r12
-    0x26e613d: pop    r13
-    0x26e613f: pop    r14
-    0x26e6141: pop    r15
-    0x26e6143: pop    rbp
-    0x26e6144: ret
-    */
-    xp2::unimplemented(0x26e5fe0);
 }
 
 // Linux XP2 RVA 0x2102850

@@ -573,33 +573,10 @@ void Manager::OnPlayerConnectionChange(GameCore::PlayerTypes player) {
     generation = 0;
 }
 
-// XP2 pending 0x26e5350
+// Linux XP2 RVA 0x26e5350
 void Manager::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    /* XP2 assembly
-    0x26e5350: push   rbp
-    0x26e5351: push   r14
-    0x26e5353: push   rbx
-    0x26e5354: mov    r14d,esi
-    0x26e5357: mov    rbx,rdi
-    0x26e535a: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x26e535f: mov    rdi,rax
-    0x26e5362: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x26e5367: mov    rdi,rax
-    0x26e536a: call   1e37810 <GameCore::AI::GlobalAi::GetTriggeredTreesHandler()@plt>
-    0x26e536f: mov    rbp,rax
-    0x26e5372: mov    rdi,QWORD PTR [rbx+0x338]
-    0x26e5379: lea    rbx,[rbx+0x340]
-    0x26e5380: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x26e5385: mov    rdi,rbp
-    0x26e5388: mov    rsi,rbx
-    0x26e538b: mov    edx,r14d
-    0x26e538e: mov    ecx,eax
-    0x26e5390: pop    rbx
-    0x26e5391: pop    r14
-    0x26e5393: pop    rbp
-    0x26e5394: jmp    1e57150 <GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo>::ExecuteAgendaQuery(Types::Vector<GameCore::AI::TriggeredTreeInfo, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    */
-    xp2::unimplemented(0x26e5350);
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetTriggeredTreesHandler();
+    handler.ExecuteAgendaQuery(m_triggeredTrees, agenda, HandicapTypes{m_player->difficulty});
 }
 
 // Linux XP2 RVA 0x26e53a0

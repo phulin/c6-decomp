@@ -60,7 +60,6 @@ private:
     void OnAiEvent(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifierAnalysis * trigger);
     void OnPlayerConnectionChange(GameCore::PlayerTypes player);
 public:
-    // XP2 declaration 0x26e5350
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     void DoTurnEnd(GameCore::AI::Control::ControlPriority priority);
 private:

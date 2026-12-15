@@ -3,6 +3,7 @@
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/Homeland.hpp"
@@ -1282,7 +1283,7 @@ void Initializer::InitializePlayer(Id id) {
     effects.Run(Step::player_ai, id);
     auto& player = players[id];
     if (player.military_ai || player.m_pkDiplomaticAi || player.m_pkHomelandAI || player.m_pkTacticalAI ||
-        player.culture_ai || player.research_ai || player.GetCityManager())
+        player.culture_ai || player.research_ai || player.behavior_trees || player.GetCityManager())
         player.InitializeAiSystems();
     players[id].InitializeCivilization();
     if (config.world_builder) return;
@@ -1334,7 +1335,7 @@ namespace GameCore::Player {
 void Instance::InitializeAgenda(Simulation::Initialization::Id agenda) {
     const auto* rules = game ? game->agenda_rules : nullptr;
     const bool external = rules && rules->ai_instanced && rules->ai_initialized && rules->notify;
-    const bool native = (military_ai || grand_strategic_ai || GetCityManager()) &&
+    const bool native = (military_ai || grand_strategic_ai || behavior_trees || GetCityManager()) &&
                         AI::GlobalAi::IsInstanced() && AI::GlobalAi::Get().IsInitialized();
     if (!external && !native) return;
     using enum Simulation::Initialization::PlayerPart;
@@ -1346,6 +1347,9 @@ void Instance::InitializeAgenda(Simulation::Initialization::Id agenda) {
             GetGrandStrategicAI().AddPlayerAgenda(AgendaTypes{agenda});
         else if (native && part == military && military_ai && military_ai->boundTo(*this))
             GetMilitaryAI().AddPlayerAgenda(AgendaTypes{agenda});
+        else if (native && part == behavior_trees && this->behavior_trees &&
+                 GetBehaviorTreeManager().GetOwner() == this)
+            GetBehaviorTreeManager().AddPlayerAgenda(AgendaTypes{agenda});
         else if (external)
             rules->notify(part, *this, agenda);
     }
@@ -3396,7 +3400,7 @@ void Instance::InitializeAiSystems() {
     const bool targetAI = external_targets && cities && cities->district_strength && districts &&
                           districts->sites && game && game->map_instance && game->visibility;
     bool unitAI = false;
-    if (game && ai_control && (m_pkHomelandAI || m_pkTacticalAI || targetAI)) {
+    if (game && ai_control && (m_pkHomelandAI || m_pkTacticalAI || targetAI || behavior_trees)) {
         const auto& slot = game->config.GetPlayerConfiguration(GetID());
         unitAI = !slot.IsHuman() && (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian ||
                                      IsFreeCities(game->config));
@@ -3438,6 +3442,8 @@ void Instance::InitializeAiSystems() {
                 throw std::logic_error("invalid NPC target world");
         }
     }
+    // 0x2b30dd8 tail-calls tree initialization after the military and target listeners.
+    if (unitAI && behavior_trees) GetBehaviorTreeManager().Initialize(this);
 }
 
 // XP2 pending 0x2b312f0
