@@ -124,7 +124,7 @@ void live_subjects() {
               "unit order and delayed death");
         check(districts->Items(out) && out.empty(), "incomplete district");
         f.state.complete = true;
-        check(districts->Items(out) && out == Modifiers::Objects{object(f.district)}, "completed district");
+        check(districts->Items(out) && out == Modifiers::Objects{f.objects.MakeObject(f.district.native)}, "completed district");
         f.district.marked_for_delete = true;
         check(districts->Items(out) && out.empty(), "district marked for deletion");
         f.config.slots[0].team = 2;

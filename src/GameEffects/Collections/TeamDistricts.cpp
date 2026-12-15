@@ -48,8 +48,8 @@ bool TeamDistricts::GetItems(Simulation::Modifiers::Objects& items) {
         if (!manager) continue;
         for (auto it = manager->Begin(); it != manager->End(); ++it) {
             const auto* district = it->second;
-            if (district->IsComplete() && !district->IsMarkedForDelete())
-                items.push_back(objects.MakeObject(district));
+            if (district->IsComplete() && !district->IsMarkedForDelete() && district->native)
+                items.push_back(objects.MakeObject(district->native));
         }
     }
     return true;

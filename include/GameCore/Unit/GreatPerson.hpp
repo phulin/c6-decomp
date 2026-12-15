@@ -32,7 +32,7 @@ public:
     // XP2 declaration 0x2c19740
     void GetPassiveEffectText(String::Basic & sText) const;
     void GetActivationPlots(const Simulation::GreatPeople::GreatActivation&,
-                            Types::Vector<unsigned, Types::LinearAlloc::Default<1, 0>>&, int range = -1) const;
+                            ::Types::Vector<unsigned, ::Types::LinearAlloc::Default<1, 0>>&, int range = -1) const;
     void GetActivationPlots(const Simulation::GreatPeople::GreatActivation&,
                             Movement::PlotList&, int range = -1) const;
     // XP2 declaration 0x2c1b150

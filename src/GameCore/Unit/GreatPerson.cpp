@@ -133,7 +133,7 @@ void GreatPerson::GetPassiveEffectText(String::Basic & sText) const {
 
 // Linux XP2 RVA 0x2c1abf0
 void GreatPerson::GetActivationPlots(const Simulation::GreatPeople::GreatActivation& game,
-                                     Types::Vector<unsigned, Types::LinearAlloc::Default<1, 0>>& indices,
+                                     ::Types::Vector<unsigned, ::Types::LinearAlloc::Default<1, 0>>& indices,
                                      int range) const {
     Movement::PlotList plots;
     GetActivationPlots(game, plots, range);
