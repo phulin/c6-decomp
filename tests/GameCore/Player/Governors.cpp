@@ -830,9 +830,9 @@ void TestPressure() {
     f.expect({changed, changed, changed, changed, changed, changed}, "pressure events");
     other.EditIdentityPressureDomesticOncePerCity(m, 9);
     other.EditIdentityPressureForeignOncePerCity(m, 8);
-    identity::Nearby rows;
+    std::vector<GameCore::City::GovernorIdentityPressure> rows;
     check(f.a.GetIdentityPerTurnFromNearbyGovernors(f.w, 0, &rows) == 5 * 256 &&
-        rows.front().source == &f.a && rows.front().amount_q8 == 5 * 256,
+        rows.front().kCityID.GetOwner() == f.a.owner && rows.front().xIdentityPressureFromGovernor.raw == 5 * 256,
         "domestic once follows slot order");
     check(f.c.GetIdentityPerTurnFromNearbyGovernors(f.w, 0) == 5 * 256 &&
         !f.c.assigned_governor_pressure, "foreign field with independent direct pressure");

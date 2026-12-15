@@ -435,10 +435,10 @@ void religion_and_identity() {
     load(save(r), b.r.faith);
     check(b.r.faith.entries == r.entries && b.r.faith.ignore_pressure && b.r.faith.turns == -1 &&
           b.r.faith.extra_promotions == 2 && b.r.faith.previous_majority == 0, "religion forecast");
-    Identity::Presence p{2, -17, true};
+    GameCore::City::PlayerIdentityPresence p{GameCore::PlayerTypes(2), GameCore::FixedPoint::FromRaw(-17), true};
     check(save(p) == words({14, 2, Hash(-17)}) + '\1', "presence rejection flag");
     load(words({5, 3, 4, 78}), p);
-    check(p.amount_q8 == 4 * 20 * 256 && !p.rejected, "old presence conversion");
+    check(p.xIdentityTotal.raw == 4 * 20 * 256 && !p.bRejectedCity, "old presence conversion");
     auto& c = a.r.identity;
     c.accumulated = {p};
     c.cached_level = 2;
@@ -451,7 +451,7 @@ void religion_and_identity() {
     check(bytes.ends_with(words({levels[2], 0})), "cached level uses a hash");
     load(bytes, b.r.identity);
     check(b.r.identity.cached_level == 2 && b.r.identity.transfer_player == 9 &&
-          b.r.identity.governor_foreign_q8 == 102 && b.r.identity.accumulated[0].player == 3 &&
+          b.r.identity.governor_foreign_q8 == 102 && b.r.identity.accumulated[0].ePlayer == GameCore::PlayerTypes(3) &&
           b.r.identity.trend == Identity::Trend::falling, "loyalty and transfer");
 }
 

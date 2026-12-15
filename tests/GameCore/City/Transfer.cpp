@@ -1842,7 +1842,9 @@ void loyalty() {
     city.identity.EndMartialLaw();
     check(city.identity.GetMartialLawTarget() == -1, "martial law reset");
     w.rules = {82, 83, 84, 41, 42, 43};
-    const std::vector<Identity::Presence> old{{1, 1234, true}, {2, 42, false}};
+    const std::vector<GameCore::City::PlayerIdentityPresence> old{
+        {GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(1234), true},
+        {GameCore::PlayerTypes(2), GameCore::FixedPoint::FromRaw(42), false}};
     auto& local = city.identity;
     local.transfer_player = s.activation.transfer_player = 3;
     w.DoCityTransferred(city, old, 1, CityTransfer::combat, 799);
@@ -1869,8 +1871,8 @@ void loyalty() {
         check(key == city.key && reason == 6 && expelled.empty(), "placement before expulsion");
     };
     w.DoCityTransferred(city, old, 1, cultural, 799);
-    check(local.loyalty_q8 == 83 * 256 && local.accumulated[0].rejected &&
-          local.accumulated[1].amount_q8 == 42 && local.transfer_player == -1 &&
+    check(local.loyalty_q8 == 83 * 256 && local.accumulated[0].bRejectedCity &&
+          local.accumulated[1].xIdentityTotal.raw == 42 && local.transfer_player == -1 &&
           s.activation.transfer_player == -1 && expelled == std::vector<Int>{2, 1, 3},
           "cultural history, target clearing and major order");
     auto& free = f.create(free_id, {22, 12});
@@ -1994,7 +1996,7 @@ void transfer() {
     old.EditDynamicProperties()[retained].Set(41);
     old.city.growth.food_q8 = 321;
     old.buildings.entries[0] = {static_cast<std::int16_t>(f.map.GetPlotIndex(center)), 3, true};
-    old.identity.accumulated = {{1, 111, true}};
+    old.identity.accumulated = {{GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(111), true}};
     old.identity.transfer_player = 1;
     w.state(old).garrison_damage = 23;
     w.state(old).outer_damage = 55;
@@ -2589,7 +2591,7 @@ void commands() {
     check(handler.CanStart(&activation, request) && Destroy::UpdatesEndTurnBlockingState(),
           "rejection eligible and updates blockers");
     handler.MakeRequest(2, request);
-    city.identity.accumulated = {{1, 2, true}};
+    city.identity.accumulated = {{GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(2), true}};
     SetLastTransferType(city, cultural);
     handler.Start(city, {});
     check(activation.GetJustRebelledFrom() == 1, "missing parameters");
@@ -2718,7 +2720,7 @@ void keep_branches() {
     h.Start(c, request);
     check(f.steps.back() == Step::last_occupied, "Free Cities owner");
     const auto size = expelled.size();
-    c.identity.accumulated = {{1, 2, false}};
+    c.identity.accumulated = {{GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(2), false}};
     SetLastTransferType(c, rejected);
     h.Start(c, request);
     check(expelled.size() == size && c.identity.accumulated.size() == 1, "rejection keep skips occupation");
@@ -2756,7 +2758,7 @@ void base_destroy_commands() {
           f.steps == std::vector{Step::command} && w.Find(c.key) == &c, "unknown base Reject runs prefix only");
     SetOwnerBeforeOccupation(c, free_id);
     SetLastTransferType(c, cultural);
-    c.identity.accumulated = {{1, 42, false}};
+    c.identity.accumulated = {{GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(42), false}};
     c.identity.turns = 77;
     handler.BaseStart(c, {0, 2});
     check(f.steps.back() == Step::occupied && w.diplomacy[0].IsOccupyingOriginalCity(free_id) &&
@@ -3415,7 +3417,7 @@ void rebellion() {
     check(f.steps.empty() && f.notices.empty(), "absent city, target and owner");
     city.identity.owner = 0;
     city.identity.transfer_player = free_id;
-    city.identity.accumulated = {{1, 129, false}};
+    city.identity.accumulated = {{GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(129), false}};
     city.identity.occupied = true;
     SetOwnerBeforeOccupation(city, 3);
     f.world.diplomacy[0].occupying[3] = true;
@@ -3436,7 +3438,7 @@ void rebellion() {
           "signals and former occupation recheck");
     check(manager && f.free.cities.empty() && manager->cities.size() == 1 && manager->cities[0].alive &&
           manager->cities[0].parent == &f.npc && manager->cities[0].urban_defenses == 11 && !free.identity.capital &&
-          free.identity.accumulated[0].amount_q8 == 129, "NPC creation and pending influence");
+          free.identity.accumulated[0].xIdentityTotal.raw == 129, "NPC creation and pending influence");
     check(f.world.FindCity(free_id, first)->GetJustRebelledFrom() == 0 && f.updates.empty(),
           "inactive AI cannot resolve decision");
     check(f.notices == std::vector<Notice>{{0, 0xf44f1408, 0}, {2, 0x01084acd, free_id}},
@@ -3454,7 +3456,7 @@ void ai_decisions() {
     for (bool allied : {false, true}) {
         Fixture f;
         auto& city = f.create(free_id);
-        city.identity.accumulated = {{1, 418, false}};
+        city.identity.accumulated = {{GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(418), false}};
         GameCore::Player::Diplomacy relations;
         relations.allied[free_id] = allied;
         f.world.diplomacy[1].relations = &relations;

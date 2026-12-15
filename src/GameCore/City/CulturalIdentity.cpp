@@ -1,5 +1,6 @@
 #include "GameCore/City/CulturalIdentity.hpp"
 
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Trade.hpp"
@@ -31,6 +32,14 @@ bool contains(const std::vector<Int>& ids, Int id) {
 
 Int distance(const GameCore::Map::IInstance& map, PlotCoord from, PlotCoord to) {
     return map.GetPlotDistance(map.GetPlotIndex(from), map.GetPlotIndex(to));
+}
+
+GameCore::Player::CityID city_id(const GameCore::City::CulturalIdentity& source) {
+    // Standalone population views have an owner but no roster object ID.
+    const auto& growth = source.GetCity().growth;
+    if (!growth.parent) return {GameCore::PlayerTypes(source.owner), UINT32_MAX};
+    const auto id = growth.GetCity().GetComponentID();
+    return {GameCore::PlayerTypes(id.GetOwner()), id.GetID()};
 }
 
 PressureQuery query(const Context& w, const GameCore::City::CulturalIdentity& c) {
@@ -114,12 +123,6 @@ CulturalIdentity::CulturalIdentity(const Simulation::City& source, Simulation::I
 
 // Linux XP2 RVA 0x2872de0
 CulturalIdentity::~CulturalIdentity() { archive.Close(); }
-
-// Linux XP2 RVA 0x287ecf0
-CityIdentityPressure::CityIdentityPressure(const CityIdentityPressure&) = default;
-
-// Linux XP2 RVA 0x287ee60
-CityIdentityPressure::CityIdentityPressure(CityIdentityPressure&&) noexcept = default;
 
 // Linux XP2 RVA 0x2872bb0
 void CulturalIdentity::Initialize(Simulation::Identity::Int starting_loyalty) {
@@ -484,8 +487,9 @@ Simulation::Identity::Int CulturalIdentity::GetIdentityPressureFromPopulation(co
 }
 
 // Linux XP2 RVA 0x27130a0
-Simulation::Identity::Int CityIdentityPressure::GetIdentityPressureTotal() const {
-    return ownership_q8 + population_q8 + age_q8 + modifiers_q8;
+FixedPoint CityIdentityPressure::GetIdentityPressureTotal() const {
+    return xIdentityPressureFromOwnership + xIdentityPressureFromPopulation +
+           xIdentityPressureFromAges + xIdentityPressureFromModifiers;
 }
 
 } // namespace GameCore::City
@@ -530,20 +534,22 @@ void PressureQuery::VisitPlot(const GameCore::Map::IInstance::Plot* plot, Int& d
     if (owner != id && (contains(p.teammates, owner) ||
         (!(contains(p.met, owner) && p.major) && !p.free_cities))) return;
 
-    GameCore::City::CityIdentityPressure record{source};
-    record.ownership_q8 = source->GetIdentityPressureFromOwnership(world.rules, owner);
+    GameCore::City::CityIdentityPressure record;
+    record.kCityID = city_id(*source);
+    record.xIdentityPressureFromOwnership.raw = source->GetIdentityPressureFromOwnership(world.rules, owner);
     if (id != owner && p.free_cities) {
         const auto& receiver = world.player(owner);
         if (receiver.major && receiver.free_city_factor) {
-            record.population_q8 = multiply(source->GetIdentityPressureFromPopulation(world, location),
-                                            fixed(*receiver.free_city_factor));
+            record.xIdentityPressureFromPopulation.raw = multiply(
+                source->GetIdentityPressureFromPopulation(world, location), fixed(*receiver.free_city_factor));
         }
     } else {
-        record.population_q8 = source->GetIdentityPressureFromPopulation(world, location);
+        record.xIdentityPressureFromPopulation.raw = source->GetIdentityPressureFromPopulation(world, location);
     }
-    record.age_q8 = source->GetIdentityPressureFromAges(owner);
-    record.modifiers_q8 = source->GetIdentityPressureFromModifiers(owner);
-    (id == owner ? domestic_q8 : foreign_q8) += record.GetIdentityPressureTotal();
+    record.xIdentityPressureFromAges.raw = source->GetIdentityPressureFromAges(owner);
+    record.xIdentityPressureFromModifiers.raw = source->GetIdentityPressureFromModifiers(owner);
+    auto& total = id == owner ? domestic_q8 : foreign_q8;
+    total = add(total, record.GetIdentityPressureTotal().raw);
     if (details) details->push_back(record);
 }
 
@@ -713,7 +719,7 @@ template<class Calculate>
 Int nearby(const Context& w, Int source, Calculate calculate) {
     if (source != -1) return calculate(w.player(source));
     Int total = 0;
-    for (const auto& p : w.alive) total += calculate(p);
+    for (const auto& p : w.alive) total = add(total, calculate(p));
     return total;
 }
 
@@ -725,14 +731,16 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x28743d0
 Simulation::Identity::Int CulturalIdentity::GetIdentityPerTurnFromNearbyGovernors(
-    const Simulation::Identity::Context& w, Simulation::Identity::Int source, Simulation::Identity::Nearby* details) const {
+    const Simulation::Identity::Context& w, Simulation::Identity::Int source, std::vector<GovernorIdentityPressure>* details) const {
     if (details) details->clear();
     if (owner == -1) return 0;
     return Simulation::Identity::nearby(w, source, [&](const GameCore::Player::CulturalIdentity& p) { return GovernorPressure(w, p, details); });
 }
 
 // Linux XP2 RVA 0x2876440
-Simulation::Identity::Int CulturalIdentity::GovernorPressure(const Simulation::Identity::Context& w, const GameCore::Player::CulturalIdentity& p, Simulation::Identity::Nearby* details) const {
+Simulation::Identity::Int CulturalIdentity::GovernorPressure(
+    const Simulation::Identity::Context& w, const GameCore::Player::CulturalIdentity& p,
+    std::vector<GovernorIdentityPressure>* details) const {
     if (Simulation::Identity::query(w, *this).CanIgnoreIdentityPressureFromPlayer(p.id) || p.id == liberator) return 0;
     const auto* target = w.at(location);
     if (target && target->HasBeenRejectedByPlayer(p.id)) return 0;
@@ -746,18 +754,19 @@ Simulation::Identity::Int CulturalIdentity::GovernorPressure(const Simulation::I
         Simulation::Identity::Int amount = domestic ? g.domestic : g.foreign;
         const Simulation::Identity::Int once = domestic ? g.domestic_once : g.foreign_once;
         if (!used && once) {
-            amount += once;
+            amount = Simulation::Identity::add(amount, once);
             used = true;
         }
-        if (details) details->push_back({g.assigned, p.id, Simulation::Identity::q8(amount)});
-        total += Simulation::Identity::q8(amount);
+        const GovernorIdentityPressure row{Simulation::Identity::city_id(*g.assigned), PlayerTypes(p.id), amount};
+        if (details) details->push_back(row);
+        total = Simulation::Identity::add(total, row.xIdentityPressureFromGovernor.raw);
     }
     return total;
 }
 
 // Linux XP2 RVA 0x2874510
 Simulation::Identity::Int CulturalIdentity::GetIdentityPerTurnFromNearbyGreatWorks(
-    const Simulation::Identity::Context& w, Simulation::Identity::Int source, Simulation::Identity::Nearby* details) const {
+    const Simulation::Identity::Context& w, Simulation::Identity::Int source, std::vector<GreatWorkIdentityPressure>* details) const {
     if (details) details->clear();
     if (owner == -1 || !w.map || !location.IsValid()) return 0;
     return Simulation::Identity::nearby(w, source, [&](const GameCore::Player::CulturalIdentity& p) { return GreatWorkPressure(w, p, details); });
@@ -769,8 +778,9 @@ namespace Simulation::Identity {
 
 namespace {
 
+template<class Pressure>
 Int collection_pressure(const Context& w, const GameCore::City::CulturalIdentity& target, const GameCore::Player::CulturalIdentity& p,
-                        Int GameCore::City::CulturalIdentity::*count, Int radius, Int rate, Nearby* details) {
+                        Int GameCore::City::CulturalIdentity::*count, Int radius, Int rate, std::vector<Pressure>* details) {
     Int total = 0;
     for (const auto* c : w.cities) {
         if (!c || c->owner != p.id || c->location == target.location) continue;
@@ -779,9 +789,9 @@ Int collection_pressure(const Context& w, const GameCore::City::CulturalIdentity
         if (c->HasBeenRejectedByPlayer(p.id)) continue;
         if (p.id != target.owner && contains(w.player(target.owner).teammates, p.id)) continue;
         if (c->*count <= 0) continue;
-        const Int amount = multiply(rate, q8(c->*count));
-        if (details) details->push_back({c, p.id, amount});
-        total += amount;
+        const auto amount = GameCore::FixedPoint::FromRaw(rate) * GameCore::FixedPoint(c->*count);
+        if (details) details->push_back({city_id(*c), GameCore::PlayerTypes(p.id), amount});
+        total = add(total, amount.raw);
     }
     return total;
 }
@@ -793,7 +803,9 @@ Int collection_pressure(const Context& w, const GameCore::City::CulturalIdentity
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x28766b0
-Simulation::Identity::Int CulturalIdentity::GreatWorkPressure(const Simulation::Identity::Context& w, const GameCore::Player::CulturalIdentity& p, Simulation::Identity::Nearby* details) const {
+Simulation::Identity::Int CulturalIdentity::GreatWorkPressure(
+    const Simulation::Identity::Context& w, const GameCore::Player::CulturalIdentity& p,
+    std::vector<GreatWorkIdentityPressure>* details) const {
     if (Simulation::Identity::query(w, *this).CanIgnoreIdentityPressureFromPlayer(p.id) || p.id == liberator) return 0;
     if (p.id != owner && !Simulation::Identity::contains(p.met, owner)) return 0;
     const Simulation::Identity::Int domestic = p.GetDomesticIdentityPerTurnFromNearbyGreatWorks();
@@ -806,14 +818,16 @@ Simulation::Identity::Int CulturalIdentity::GreatWorkPressure(const Simulation::
 
 // Linux XP2 RVA 0x2874640
 Simulation::Identity::Int CulturalIdentity::GetIdentityPerTurnFromNearbyWonders(
-    const Simulation::Identity::Context& w, Simulation::Identity::Int source, Simulation::Identity::Nearby* details) const {
+    const Simulation::Identity::Context& w, Simulation::Identity::Int source, std::vector<WonderIdentityPressure>* details) const {
     if (details) details->clear();
     if (owner == -1) return 0;
     return Simulation::Identity::nearby(w, source, [&](const GameCore::Player::CulturalIdentity& p) { return WonderPressure(w, p, details); });
 }
 
 // Linux XP2 RVA 0x2876990
-Simulation::Identity::Int CulturalIdentity::WonderPressure(const Simulation::Identity::Context& w, const GameCore::Player::CulturalIdentity& p, Simulation::Identity::Nearby* details) const {
+Simulation::Identity::Int CulturalIdentity::WonderPressure(
+    const Simulation::Identity::Context& w, const GameCore::Player::CulturalIdentity& p,
+    std::vector<WonderIdentityPressure>* details) const {
     if (Simulation::Identity::query(w, *this).CanIgnoreIdentityPressureFromPlayer(p.id) || p.id == liberator) return 0;
     if (!p.major || (p.id != owner && !Simulation::Identity::contains(p.met, owner))) return 0;
     const Simulation::Identity::Int rate = p.id == owner ? p.GetDomesticIdentityPerTurnFromNearbyWonders()
@@ -916,18 +930,21 @@ Simulation::Identity::Int CulturalIdentity::CalculateLoyaltyPerTurn(const Simula
 // Linux XP2 RVA 0x2877690
 Simulation::Identity::Int CulturalIdentity::GetAccumulatedIdentity(const Simulation::Identity::Context& w, Simulation::Identity::Int player) const {
     if (!w.player(owner).free_cities) return 0;
-    const auto it = std::ranges::find(accumulated, player, &Simulation::Identity::Presence::player);
-    return it == accumulated.end() ? 0 : it->amount_q8;
+    // Linux XP2 RVA 0x28787a0
+    const auto it = std::ranges::find_if(accumulated, [player](const PlayerIdentityPresence& row) {
+        return row.ePlayer == PlayerTypes(player);
+    });
+    return it == accumulated.end() ? 0 : it->xIdentityTotal.raw;
 }
 
 // Linux XP2 RVA 0x28777d0
 Simulation::Identity::Int CulturalIdentity::GetAccumulatedIdentityPercent(Simulation::Identity::Int player) const {
-    Simulation::Identity::Int amount = 0, total = 0;
+    FixedPoint amount, total;
     for (const auto& row : accumulated) {
-        if (row.player == player) amount = Simulation::Identity::add(amount, row.amount_q8);
-        total = Simulation::Identity::add(total, row.amount_q8);
+        if (row.ePlayer == PlayerTypes(player)) amount += row.xIdentityTotal;
+        total += row.xIdentityTotal;
     }
-    return total > 0 ? Simulation::Identity::multiply(Simulation::Identity::divide(amount, total), Simulation::Identity::q8(100)) : 0;
+    return total > 0 ? (amount / total * 100).raw : 0;
 }
 
 // Linux XP2 RVA 0x28734c0
@@ -935,49 +952,43 @@ void CulturalIdentity::ResetAccumulatedIdentity() {
     accumulated.clear();
 }
 
-// Linux XP2 RVA 0x28787b0
-bool CulturalIdentity::MatchesAccumulation(Simulation::Identity::Int player, const Simulation::Identity::Presence& row) {
-    return row.player == player;
-}
-
 // Linux XP2 RVA 0x2874280
 void CulturalIdentity::ChangeAccumulatedIdentity(const Simulation::Identity::Context& w, Simulation::Identity::Int player, Simulation::Identity::Int delta_q8) {
     if (!w.player(owner).free_cities || !w.player(player).major) return;
-    const auto it = std::ranges::find_if(accumulated, [player](const Simulation::Identity::Presence& row) {
-        return MatchesAccumulation(player, row);
+    // Linux XP2 RVA 0x28787b0
+    const auto it = std::ranges::find_if(accumulated, [player](const PlayerIdentityPresence& row) {
+        return row.ePlayer == PlayerTypes(player);
     });
     if (it != accumulated.end()) {
-        if (!it->rejected) it->amount_q8 = std::max(0, Simulation::Identity::add(it->amount_q8, delta_q8));
+        if (it->bRejectedCity) return;
+        it->xIdentityTotal += FixedPoint::FromRaw(delta_q8);
+        if (it->xIdentityTotal < 0) it->xIdentityTotal = 0;
     } else if (delta_q8 > 0) {
-        accumulated.push_back({player, delta_q8, false});
+        accumulated.push_back({PlayerTypes(player), FixedPoint::FromRaw(delta_q8), false});
     }
-}
-
-// Linux XP2 RVA 0x28787c0
-bool CulturalIdentity::MatchesRejectionQuery(Simulation::Identity::Int player, const Simulation::Identity::Presence& row) {
-    return row.player == player;
 }
 
 // Linux XP2 RVA 0x2877ce0
 bool CulturalIdentity::HasBeenRejectedByPlayer(Simulation::Identity::Int player) const {
-    const auto it = std::ranges::find_if(accumulated, [player](const Simulation::Identity::Presence& row) {
-        return MatchesRejectionQuery(player, row);
+    // Linux XP2 RVA 0x28787c0
+    const auto it = std::ranges::find_if(accumulated, [player](const PlayerIdentityPresence& row) {
+        return row.ePlayer == PlayerTypes(player);
     });
-    return it != accumulated.end() && it->rejected;
-}
-
-// Linux XP2 RVA 0x28787d0
-bool CulturalIdentity::MatchesRejectionUpdate(Simulation::Identity::Int player, const Simulation::Identity::Presence& row) {
-    return row.player == player;
+    return it != accumulated.end() && it->bRejectedCity;
 }
 
 // Linux XP2 RVA 0x2877d90
 void CulturalIdentity::DoRejectedByPlayer(const Simulation::Identity::Context& w, Simulation::Identity::Int player) {
-    const auto it = std::ranges::find_if(accumulated, [player](const Simulation::Identity::Presence& row) {
-        return MatchesRejectionUpdate(player, row);
+    // Linux XP2 RVA 0x28787d0
+    const auto it = std::ranges::find_if(accumulated, [player](const PlayerIdentityPresence& row) {
+        return row.ePlayer == PlayerTypes(player);
     });
-    if (it == accumulated.end()) accumulated.push_back({player, 0, true});
-    else *it = {player, 0, true};
+    if (it == accumulated.end()) {
+        accumulated.push_back({PlayerTypes(player), 0, true});
+    } else {
+        it->xIdentityTotal = 0;
+        it->bRejectedCity = true;
+    }
     RecalculateConversionTrends(w);
 }
 
@@ -993,14 +1004,16 @@ template<class Add>
 void collect(const Context& w, const GameCore::City::CulturalIdentity& c, Add add) {
     std::vector<GameCore::City::CityIdentityPressure> records;
     (void)query(w, c).GetLoyaltyPerTurnFromIdentityPressureRatio(&records);
-    for (const auto& item : records) add(item.source->owner, item.GetIdentityPressureTotal());
-    Nearby details;
-    c.GetIdentityPerTurnFromNearbyGovernors(w, -1, &details);
-    for (const auto& item : details) add(item.player, item.amount_q8);
-    c.GetIdentityPerTurnFromNearbyGreatWorks(w, -1, &details);
-    for (const auto& item : details) add(item.player, item.amount_q8);
-    c.GetIdentityPerTurnFromNearbyWonders(w, -1, &details);
-    for (const auto& item : details) add(item.player, item.amount_q8);
+    for (const auto& row : records) add(row.kCityID.GetOwner(), row.GetIdentityPressureTotal());
+    std::vector<GameCore::City::GovernorIdentityPressure> governors;
+    c.GetIdentityPerTurnFromNearbyGovernors(w, -1, &governors);
+    for (const auto& row : governors) add(Int(row.eGovernorOwner), row.xIdentityPressureFromGovernor);
+    std::vector<GameCore::City::GreatWorkIdentityPressure> works;
+    c.GetIdentityPerTurnFromNearbyGreatWorks(w, -1, &works);
+    for (const auto& row : works) add(Int(row.eGreatWorkOwner), row.xIdentityPressureFromGreatWork);
+    std::vector<GameCore::City::WonderIdentityPressure> wonders;
+    c.GetIdentityPerTurnFromNearbyWonders(w, -1, &wonders);
+    for (const auto& row : wonders) add(Int(row.eWonderOwner), row.xIdentityPressureFromWonder);
 }
 
 }  // namespace
@@ -1011,33 +1024,36 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x2874b60
 Simulation::Identity::Int CulturalIdentity::GetPotentialTransferPlayer(const Simulation::Identity::Context& w) const {
-    Simulation::Identity::Int winner = -1, best = 0;
+    Simulation::Identity::Int winner = -1;
+    FixedPoint best;
     if (w.player(owner).free_cities) {
         for (const auto& entry : accumulated) {
-            if (entry.player == owner) continue;
-            if (entry.amount_q8 > best) {
-                winner = entry.player;
-                best = entry.amount_q8;
-            } else if (entry.amount_q8 == best) {
+            if (int(entry.ePlayer) == owner) continue;
+            if (entry.xIdentityTotal > best) {
+                winner = int(entry.ePlayer);
+                best = entry.xIdentityTotal;
+            } else if (entry.xIdentityTotal == best) {
                 winner = -1;
             }
         }
         return winner;
     }
 
-    std::vector<Simulation::Identity::Presence> totals;
+    std::vector<PlayerTotalIdentityPressure> totals;
+    totals.reserve(std::ranges::count_if(w.alive, &GameCore::Player::CulturalIdentity::major));
     for (const auto& p : w.alive)
-        if (p.major) totals.push_back({p.id, 0, false});
-    Simulation::Identity::collect(w, *this, [&](Simulation::Identity::Int id, Simulation::Identity::Int amount) {
+        if (p.major) totals.push_back({PlayerTypes(p.id), 0});
+    Simulation::Identity::collect(w, *this, [&](int id, FixedPoint amount) {
         if (id == -1) return;
         for (auto& entry : totals)
-            if (entry.player == id) entry.amount_q8 += amount;
+            if (entry.ePlayer == PlayerTypes(id)) entry.xIdentityPressure += amount;
     });
     for (const auto& entry : totals) {
-        if (entry.player == owner || entry.player == -1 || entry.player > 63) continue;
-        if (entry.amount_q8 > best) {
-            winner = entry.player;
-            best = entry.amount_q8;
+        const auto id = int(entry.ePlayer);
+        if (id == owner || id == -1 || id > 63) continue;
+        if (entry.xIdentityPressure > best) {
+            winner = id;
+            best = entry.xIdentityPressure;
         }
     }
     if (winner != -1 && w.player(winner).GetSkipFreeCityStep()) return winner;
@@ -1084,7 +1100,9 @@ void CulturalIdentity::ChangeLoyalty(const Simulation::Identity::Context& w, Sim
 // Linux XP2 RVA 0x28737e0
 void CulturalIdentity::DoTurnActivate(const Simulation::Identity::Context& w) {
     if (w.player(owner).free_cities) {
-        Simulation::Identity::collect(w, *this, [&](Simulation::Identity::Int id, Simulation::Identity::Int amount) { ChangeAccumulatedIdentity(w, id, amount); });
+        Simulation::Identity::collect(w, *this, [&](int id, FixedPoint amount) {
+            ChangeAccumulatedIdentity(w, id, amount.raw);
+        });
     }
     const Simulation::Identity::Int before = GetLoyalty();
     const Simulation::Identity::Trend previous = trend;
@@ -1123,88 +1141,6 @@ void CulturalIdentity::DoCityKept(const Simulation::Identity::Context& w) {
 // Linux XP2 RVA 0x28737d0
 void CulturalIdentity::DoGovernorChanged(const Simulation::Identity::Context& w) {
     RecalculateConversionTrends(w);
-}
-
-// XP2 pending 0x287ec60
-void CityIdentityPressure::Construct() {
-    /* XP2 assembly
-    0x287ec60: push   rbx
-    0x287ec61: mov    rbx,rdi
-    0x287ec64: call   1e63ec0 <GameCore::Player::CityID::CityID()@plt>
-    0x287ec69: lea    rdi,[rbx+0x8]
-    0x287ec6d: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x287ec72: lea    rdi,[rbx+0xc]
-    0x287ec76: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x287ec7b: lea    rdi,[rbx+0x10]
-    0x287ec7f: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x287ec84: add    rbx,0x14
-    0x287ec88: mov    rdi,rbx
-    0x287ec8b: pop    rbx
-    0x287ec8c: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x287ec60);
-}
-
-// XP2 pending 0x287eec0
-GameCore::City::CityIdentityPressure & CityIdentityPressure::Assign(const GameCore::City::CityIdentityPressure &) {
-    /* XP2 assembly
-    0x287eec0: push   r14
-    0x287eec2: push   rbx
-    0x287eec3: push   rax
-    0x287eec4: mov    rbx,rsi
-    0x287eec7: mov    r14,rdi
-    0x287eeca: call   1f62e60 <GameCore::Player::CityID::operator=(GameCore::Player::CityID const&)@plt>
-    0x287eecf: lea    rdi,[r14+0x8]
-    0x287eed3: lea    rsi,[rbx+0x8]
-    0x287eed7: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x287eedc: lea    rdi,[r14+0xc]
-    0x287eee0: lea    rsi,[rbx+0xc]
-    0x287eee4: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x287eee9: lea    rdi,[r14+0x10]
-    0x287eeed: lea    rsi,[rbx+0x10]
-    0x287eef1: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x287eef6: lea    rdi,[r14+0x14]
-    0x287eefa: add    rbx,0x14
-    0x287eefe: mov    rsi,rbx
-    0x287ef01: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x287ef06: mov    rax,r14
-    0x287ef09: add    rsp,0x8
-    0x287ef0d: pop    rbx
-    0x287ef0e: pop    r14
-    0x287ef10: ret
-    */
-    ::xp2::unimplemented(0x287eec0);
-}
-
-// XP2 pending 0x287f070
-GameCore::City::CityIdentityPressure & CityIdentityPressure::Assign(GameCore::City::CityIdentityPressure &&) {
-    /* XP2 assembly
-    0x287f070: push   r14
-    0x287f072: push   rbx
-    0x287f073: push   rax
-    0x287f074: mov    rbx,rsi
-    0x287f077: mov    r14,rdi
-    0x287f07a: call   1fb0d70 <GameCore::Player::CityID::operator=(GameCore::Player::CityID&&)@plt>
-    0x287f07f: lea    rdi,[r14+0x8]
-    0x287f083: lea    rsi,[rbx+0x8]
-    0x287f087: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x287f08c: lea    rdi,[r14+0xc]
-    0x287f090: lea    rsi,[rbx+0xc]
-    0x287f094: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x287f099: lea    rdi,[r14+0x10]
-    0x287f09d: lea    rsi,[rbx+0x10]
-    0x287f0a1: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x287f0a6: lea    rdi,[r14+0x14]
-    0x287f0aa: add    rbx,0x14
-    0x287f0ae: mov    rsi,rbx
-    0x287f0b1: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x287f0b6: mov    rax,r14
-    0x287f0b9: add    rsp,0x8
-    0x287f0bd: pop    rbx
-    0x287f0be: pop    r14
-    0x287f0c0: ret
-    */
-    ::xp2::unimplemented(0x287f070);
 }
 
 // Linux XP2 RVA 0x20a12f0

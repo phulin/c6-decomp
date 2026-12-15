@@ -828,20 +828,20 @@ In& CityStream::Read(In& in, GameCore::City::Trade& t) const {
 }
 
 // Linux XP2 RVA 0x2872120
-Out& CityStream::Write(Out& out, const Identity::Presence& p) const {
-    return put(out, 14, p.player, p.amount_q8, p.rejected);
+Out& CityStream::Write(Out& out, const GameCore::City::PlayerIdentityPresence& p) const {
+    return put(out, 14, p.ePlayer, p.xIdentityTotal.raw, p.bRejectedCity);
 }
 
 // Linux XP2 RVA 0x2872170
-In& CityStream::Read(In& in, Identity::Presence& p) const {
+In& CityStream::Read(In& in, GameCore::City::PlayerIdentityPresence& p) const {
     Version v(in);
-    get(in, p.player);
+    get(in, p.ePlayer);
     if (v.number <= 5) {
         const auto amount = take<Hash>(in);
         take(in);
-        p.amount_q8 = Id(amount * 20 * 256);
-    } else get(in, p.amount_q8);
-    v.since(14, p.rejected);
+        p.xIdentityTotal.raw = Id(amount * 20 * 256);
+    } else get(in, p.xIdentityTotal.raw);
+    v.since(14, p.bRejectedCity);
     return in;
 }
 

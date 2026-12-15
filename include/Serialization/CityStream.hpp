@@ -85,8 +85,8 @@ struct CityStream {
     std::istream& Read(std::istream&, GameCore::City::Combat&) const;
     std::ostream& Write(std::ostream&, const GameCore::City::Trade&) const;
     std::istream& Read(std::istream&, GameCore::City::Trade&) const;
-    std::ostream& Write(std::ostream&, const Identity::Presence&) const;
-    std::istream& Read(std::istream&, Identity::Presence&) const;
+    std::ostream& Write(std::ostream&, const GameCore::City::PlayerIdentityPresence&) const;
+    std::istream& Read(std::istream&, GameCore::City::PlayerIdentityPresence&) const;
     std::ostream& Write(std::ostream&, const GameCore::City::CulturalIdentity&) const;
     std::istream& Read(std::istream&, GameCore::City::CulturalIdentity&) const;
     std::ostream& Write(std::ostream&, const GameCore::City::FreePowerSource&) const;

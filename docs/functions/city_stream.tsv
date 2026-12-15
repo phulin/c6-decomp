@@ -15,8 +15,8 @@ rva	implementation	test	status	limits
 0x286e890	Simulation::CityStream::Read(CityCitizens)	tests/Serialization/CityStream.cpp economy	implemented	Clips saved worker arrays to the initialized plot count. V1 schedules an appeal refresh.
 0x2871980	Simulation::CityStream::Write(CityCombat)	tests/Serialization/CityStream.cpp trade_and_combat	implemented	City defense fields only. Attacks per turn belong to the outer record.
 0x2871a10	Simulation::CityStream::Read(CityCombat)	tests/Serialization/CityStream.cpp trade_and_combat	implemented	Versions 2 through 7 add flags and modifiers.
-0x2872120	Simulation::CityStream::Write(Simulation::Identity::Presence)	tests/Serialization/CityStream.cpp religion_and_identity	implemented	Player, Q8 amount and rejection flag.
-0x2872170	Simulation::CityStream::Read(Simulation::Identity::Presence)	tests/Serialization/CityStream.cpp religion_and_identity	implemented	Converts pre-v6 total and consumes obsolete Q8 value.
+0x2872120	Simulation::CityStream::Write(GameCore::City::PlayerIdentityPresence)	tests/Serialization/CityStream.cpp religion_and_identity	implemented	Player, Q8 amount and rejection flag.
+0x2872170	Simulation::CityStream::Read(GameCore::City::PlayerIdentityPresence)	tests/Serialization/CityStream.cpp religion_and_identity	implemented	Converts pre-v6 total and consumes obsolete Q8 value.
 0x2872220	Simulation::CityStream::Write(GameCore::City::CulturalIdentity)	tests/Serialization/CityStream.cpp religion_and_identity	implemented	Loyalty level uses a definition hash.
 0x2872340	Simulation::CityStream::Read(GameCore::City::CulturalIdentity)	tests/Serialization/CityStream.cpp religion_and_identity	implemented	Requires current loyalty levels. Owner and location belong to the outer record.
 0x287f7d0	Simulation::CityStream::Write(Simulation::Tourism::Modifier)	tests/Serialization/CityStream.cpp culture	implemented	Improvement hash, object, flags, percent and source.

@@ -49,17 +49,71 @@ void TestConstructors() {
           local.martial_law_target == -1 && local.cached_level == -1 &&
           local.accumulated.empty() && !local.per_turn_q8 && !local.always_loyal,
           "city constructor initializes the supplied loyalty rule");
-    GameCore::City::CityIdentityPressure row(&local);
-    row.ownership_q8 = -12;
-    row.population_q8 = 257;
-    row.age_q8 = -6;
-    row.modifiers_q8 = 5;
-    GameCore::City::CityIdentityPressure copy(row);
-    GameCore::City::CityIdentityPressure moved(std::move(row));
-    for (auto* item : {&row, &copy, &moved})
-        check(item->source == &local && item->ownership_q8 == -12 && item->population_q8 == 257 &&
-              item->age_q8 == -6 && item->modifiers_q8 == 5 && item->GetIdentityPressureTotal() == 244,
-              "city ID and all pressure fractions survive copy and move");
+}
+
+void TestPressureRecords() {
+    using GameCore::City::CityIdentityPressure;
+    using GameCore::City::GovernorIdentityPressure;
+    using GameCore::City::GreatWorkIdentityPressure;
+    using GameCore::City::PlayerIdentityPresence;
+    using GameCore::City::PlayerTotalIdentityPressure;
+    using GameCore::City::WonderIdentityPressure;
+    using GameCore::FixedPoint;
+    using GameCore::PlayerTypes;
+    const auto exercise = []<class T>(T row, auto matches) {
+        T copy(row);
+        T moved(std::move(row));
+        T assigned{}, move_assigned{};
+        check(&(assigned = copy) == &assigned && &(move_assigned = std::move(moved)) == &move_assigned,
+              "record assignment returns its destination");
+        for (const auto* item : {&row, &copy, &moved, &assigned, &move_assigned})
+            check(matches(*item), "pressure copies and moves preserve every source and destination field");
+    };
+
+    PlayerIdentityPresence presence;
+    PlayerTotalIdentityPressure total;
+    CityIdentityPressure city;
+    GovernorIdentityPressure governor;
+    GreatWorkIdentityPressure work;
+    WonderIdentityPressure wonder;
+    const auto empty = [](const auto& row) { return row.kCityID.IsInvalid() && row.kCityID.type == 2; };
+    check(!presence.xIdentityTotal.raw && !total.xIdentityPressure.raw &&
+          empty(city) && !city.GetIdentityPressureTotal().raw &&
+          empty(governor) && !governor.xIdentityPressureFromGovernor.raw &&
+          empty(work) && !work.xIdentityPressureFromGreatWork.raw &&
+          empty(wonder) && !wonder.xIdentityPressureFromWonder.raw,
+          "default records construct typed city IDs and zero fixed points");
+
+    const GameCore::Player::CityID id(PlayerTypes(7), 0x10001);
+    const auto player = PlayerTypes(2);
+    const auto amount = FixedPoint::FromRaw(-513);
+    exercise(PlayerIdentityPresence{player, amount, true}, [&](const auto& r) {
+        return r.ePlayer == player && r.xIdentityTotal == amount && r.bRejectedCity;
+    });
+    exercise(PlayerTotalIdentityPressure{player, amount}, [&](const auto& r) {
+        return r.ePlayer == player && r.xIdentityPressure == amount;
+    });
+    exercise(GovernorIdentityPressure{id, player, amount}, [&](const auto& r) {
+        return r.kCityID == id && r.eGovernorOwner == player && r.xIdentityPressureFromGovernor == amount;
+    });
+    exercise(GreatWorkIdentityPressure{id, player, amount}, [&](const auto& r) {
+        return r.kCityID == id && r.eGreatWorkOwner == player && r.xIdentityPressureFromGreatWork == amount;
+    });
+    exercise(WonderIdentityPressure{id, player, amount}, [&](const auto& r) {
+        return r.kCityID == id && r.eWonderOwner == player && r.xIdentityPressureFromWonder == amount;
+    });
+    city.kCityID = id;
+    city.xIdentityPressureFromOwnership.raw = -12;
+    city.xIdentityPressureFromPopulation.raw = 257;
+    city.xIdentityPressureFromAges.raw = -6;
+    city.xIdentityPressureFromModifiers.raw = 5;
+    exercise(city, [&](const auto& r) {
+        return r.kCityID == id && r.xIdentityPressureFromOwnership.raw == -12 &&
+               r.xIdentityPressureFromPopulation.raw == 257 && r.xIdentityPressureFromAges.raw == -6 &&
+               r.xIdentityPressureFromModifiers.raw == 5 && r.GetIdentityPressureTotal().raw == 244;
+    });
+    city.xIdentityPressureFromOwnership.raw = INT32_MAX;
+    check(city.GetIdentityPressureTotal().raw == INT32_MIN + 255, "city pressure wraps in Q8");
 }
 
 void TestIdentityArchive() {
@@ -88,7 +142,7 @@ void TestIdentityArchive() {
               fields[12].value == &local.cached_level && fields.back().value == &local.extra_citizen_q8 &&
               std::ranges::all_of(fields, &FAutoArchive::Variable::dirty),
               "all identity variables initialized on their own archive");
-        local.accumulated.push_back({1, 51, true});
+        local.accumulated.push_back({GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(51), true});
         auto copy = local;
         check(copy.archive.owner == &copy && !copy.archive.sync && copy.archive.variables[2].value == &copy.accumulated &&
               copy.accumulated.size() == 1 && !sync.detachments, "standalone identity copies own their archive");
@@ -101,7 +155,7 @@ void TestIdentityArchive() {
 void TestCityLifetime() {
     Fixture f;
     auto& c = f.a;
-    c.accumulated = {{1, 50, true}};
+    c.accumulated = {{GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(50), true}};
     c.transfer_player = c.martial_law_target = c.cached_level = 2;
     c.loyalty_q8 = 123;
     c.last_change_q8 = -5;
@@ -123,11 +177,6 @@ void TestCityLifetime() {
           !c.IsMartialLaw() && !c.always_loyal && !c.per_turn_q8 && c.cached_level == -1 &&
           !c.extra_citizen_q8 && c.trend == Trend::falling && c.turns == 7 && c.citizens_per_work == 9,
           "initialize archive fields, retaining trend and culture state");
-    const Presence p{1, 0, true};
-    check(GameCore::City::CulturalIdentity::MatchesAccumulation(1, p) && !GameCore::City::CulturalIdentity::MatchesAccumulation(2, p) &&
-          GameCore::City::CulturalIdentity::MatchesRejectionQuery(1, p) && !GameCore::City::CulturalIdentity::MatchesRejectionQuery(-1, p) &&
-          GameCore::City::CulturalIdentity::MatchesRejectionUpdate(1, p) && !GameCore::City::CulturalIdentity::MatchesRejectionUpdate(0, p),
-          "all three presence searches compare only player ID");
 }
 
 void TestForecast() {
@@ -334,9 +383,9 @@ void TestPressure() {
     q.VisitPlot(nullptr, home, away, &rows);
     q.VisitPlot(f.map.GetPlot(b.location), home, away, &rows);
     check(home == 0 && away == 512 && rows.size() == 1 &&
-          rows.front().GetIdentityPressureTotal() == 512, "foreign details");
+          rows.front().GetIdentityPressureTotal().raw == 512, "foreign details");
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(&rows) == 1280 &&
-          rows.size() == 3 && rows[1].source == &f.a && rows[2].source == &b, "append and ratio");
+          rows.size() == 3 && rows[1].kCityID.GetOwner() == 0 && rows[2].kCityID.GetOwner() == 1, "append and ratio");
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(nullptr, true) == 256, "raw difference");
     f.local.population = 1;
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == -2560, "foreign majority");
@@ -368,7 +417,7 @@ void TestPressure() {
     q.liberator = 1;
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 5120, "liberator");
     q.liberator = -1;
-    f.a.accumulated = {{1, 0, true}};
+    f.a.accumulated = {{GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(0), true}};
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 5120, "rejected");
     f.a.accumulated.clear();
 
@@ -377,7 +426,7 @@ void TestPressure() {
     f.players[0].free_city_factor = 0.5f;
     rows.clear();
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(&rows, true) == -512 &&
-          rows.back().population_q8 == 1280, "free city population scaled for major");
+          rows.back().xIdentityPressureFromPopulation.raw == 1280, "free city population scaled for major");
     b.ChangeIdentityPressureFromAges(-92);
     check(b.GetIdentityPressureFromAges(0) == 0, "negative age pressure");
     b.ChangeIdentityPressureFromAges(300);
@@ -408,7 +457,7 @@ void TestPressure() {
     q.assume_owner = true;
     rows.clear();
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(&rows, true) == 768 &&
-          rows.size() == 1 && rows.front().source->owner == 1,
+          rows.size() == 1 && rows.front().kCityID.GetOwner() == 1,
           "hypothetical owner affects pressure side and preserves component owner");
     q.owner = -1;
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 0, "absent player");
@@ -511,10 +560,10 @@ void TestNearby() {
     p.extra_capital_radius = -5;
     check(a.GetIdentityPerTurnFromCapitalRadius(w, 1) == 512, "minimum at radius");
     w.rules = {};
-    Nearby records;
+    std::vector<GameCore::City::GovernorIdentityPressure> records;
     p.governors = {{}, {&b, false, 1, 2}, {&b, false, 1, 2, 3, 4}, {&b, false, 1, 2, 5, 6}};
     check(a.GovernorPressure(w, p, &records) == 2560 && records.size() == 3 &&
-          records[1].amount_q8 == 1536, "first nonzero once modifier");
+          records[1].xIdentityPressureFromGovernor.raw == 1536, "first nonzero once modifier");
     check(b.GetIdentityPerTurnFromNearbyGovernors(w, -1, &records) == 1536 &&
           records.size() == 3, "domestic governors at own plot and output cleared");
     p.foreign_work_q8 = 128;
@@ -523,15 +572,19 @@ void TestNearby() {
     b.wonders = 2;
     check(a.GreatWorkPressure(w, p, nullptr) == 384 && a.WonderPressure(w, p, nullptr) == 200,
           "per collection rates");
-    check(a.GetIdentityPerTurnFromNearbyGreatWorks(w, -1, &records) == 384 &&
-          records.size() == 1 && records.front().source == &b, "work record");
-    check(a.GetIdentityPerTurnFromNearbyWonders(w, 1, &records) == 200 &&
-          records.size() == 1 && records.front().player == 1, "wonder record");
+    std::vector<GameCore::City::GreatWorkIdentityPressure> works;
+    std::vector<GameCore::City::WonderIdentityPressure> wonders;
+    check(a.GetIdentityPerTurnFromNearbyGreatWorks(w, -1, &works) == 384 &&
+          works.size() == 1 && works.front().kCityID.GetOwner() == b.owner &&
+          works.front().xIdentityPressureFromGreatWork.raw == 384, "work record");
+    check(a.GetIdentityPerTurnFromNearbyWonders(w, 1, &wonders) == 200 &&
+          wonders.size() == 1 && wonders.front().eWonderOwner == GameCore::PlayerTypes(1) &&
+          wonders.front().xIdentityPressureFromWonder.raw == 200, "wonder record");
     check(a.CalculateLoyaltyPerTurn(w) == 1280 - 2560 - 384 - 200, "foreign sources subtracted");
-    a.accumulated = {{1, 0, true}};
+    a.accumulated = {{GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(0), true}};
     check(a.GovernorPressure(w, p, nullptr) == 0 && a.GreatWorkPressure(w, p, nullptr) == 384,
           "governor checks rejection at recipient");
-    b.accumulated = {{1, 0, true}};
+    b.accumulated = {{GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(0), true}};
     check(!a.GreatWorkPressure(w, p, nullptr) && !a.WonderPressure(w, p, nullptr),
           "collections check rejection at source");
     a.accumulated.clear();
@@ -558,6 +611,11 @@ void TestTransfer() {
     check(a.GetPotentialTransferPlayer(w) == 62, "first leader controls skip");
     f.players[1].skip_free_city = true;
     check(a.GetPotentialTransferPlayer(w) == 1, "first tied major");
+    f.players[1].foreign_work_q8 = INT32_MAX;
+    f.b.great_works = 1;
+    check(a.GetPotentialTransferPlayer(w) == 2, "city and work pressure wrap before ranking players");
+    f.players[1].foreign_work_q8 = 0;
+    f.b.great_works = 0;
     f.players[2].foreign_work_q8 = 1;
     f.c.great_works = 1;
     check(a.GetPotentialTransferPlayer(w) == 2, "great work breaks tie");
@@ -597,9 +655,9 @@ void TestTransfer() {
     a.ChangeAccumulatedIdentity(w, 2, 2);
     check(a.GetAccumulatedIdentityPercent(1) == 8500 && a.GetAccumulatedIdentityPercent(2) == 17000 &&
           !a.GetAccumulatedIdentityPercent(0), "truncate ratio before scaling by 100");
-    a.accumulated.push_back({1, 1, true});
+    a.accumulated.push_back({GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(1), true});
     check(a.GetAccumulatedIdentityPercent(1) == 50 * 256, "include duplicate and rejected rows");
-    a.accumulated.push_back({2, INT32_MAX, false});
+    a.accumulated.push_back({GameCore::PlayerTypes(2), GameCore::FixedPoint::FromRaw(INT32_MAX), false});
     check(!a.GetAccumulatedIdentityPercent(1), "wrapped nonpositive total");
     a.ResetAccumulatedIdentity();
     check(a.accumulated.empty(), "reset all");
@@ -613,6 +671,51 @@ void TestTransfer() {
     check(a.GetTransferPlayer() == 1, "zero leaves pending");
     a.ChangeLoyalty(w, 1);
     check(a.GetTransferPlayer() == -1, "recovery clears pending");
+}
+
+void TestRecipients() {
+    Fixture f;
+    auto& a = f.a;
+    const auto& w = f.w;
+    using GameCore::FixedPoint;
+    using GameCore::PlayerTypes;
+    a.accumulated = {{PlayerTypes(2), FixedPoint::FromRaw(5), false},
+                     {PlayerTypes(1), FixedPoint::FromRaw(9), false},
+                     {PlayerTypes(1), FixedPoint::FromRaw(7), true}};
+    check(!a.GetAccumulatedIdentity(w, 1), "only Free Cities expose collected identity");
+    a.owner = 62;
+    check(a.GetAccumulatedIdentity(w, 1) == 9 && !a.HasBeenRejectedByPlayer(1) &&
+          !a.GetAccumulatedIdentity(w, 0), "first matching player wins the lookup");
+    a.ChangeAccumulatedIdentity(w, 1, 3);
+    check(a.GetAccumulatedIdentity(w, 1) == 12 && a.accumulated.back().xIdentityTotal.raw == 7,
+          "change affects the first match only");
+    a.DoRejectedByPlayer(w, 1);
+    check(a.accumulated.size() == 3 && !a.GetAccumulatedIdentity(w, 1) &&
+          a.HasBeenRejectedByPlayer(1) && a.accumulated.back().xIdentityTotal.raw == 7,
+          "rejection retains order and clears only the first matching total");
+
+    a.ResetAccumulatedIdentity();
+    a.ChangeAccumulatedIdentity(w, 1, 9);
+    a.ChangeAccumulatedIdentity(w, 2, 8);
+    a.ChangeLoyalty(w, -a.GetLoyalty());
+    check(a.GetTransferPlayer() == 1, "first conversion leader");
+    a.ChangeAccumulatedIdentity(w, 2, 1);
+    a.ChangeLoyalty(w, -1);
+    check(a.GetTransferPlayer() == -1, "a tie clears a pending conversion");
+    a.DoRejectedByPlayer(w, 1);
+    a.ChangeLoyalty(w, -1);
+    check(a.GetTransferPlayer() == 2, "next loss selects the remaining leader after rejection");
+
+    std::vector<GameCore::City::CityIdentityPressure> snapshot;
+    {
+        Fixture source;
+        PressureQuery query{source.w, 0, source.a.location};
+        (void)query.GetLoyaltyPerTurnFromIdentityPressureRatio(&snapshot);
+        source.b.owner = 2;
+    }
+    check(snapshot.size() == 2 && snapshot.back().kCityID.GetOwner() == 1 &&
+          snapshot.back().GetIdentityPressureTotal().raw == 512,
+          "pressure details retain the contributing owner and amount after city teardown");
 }
 
 void TestTrends() {
@@ -693,6 +796,7 @@ void TestActivation() {
 int main() {
     try {
         TestConstructors();
+        TestPressureRecords();
         TestIdentityArchive();
         TestCityLifetime();
         TestForecast();
@@ -703,6 +807,7 @@ int main() {
         TestLocal();
         TestNearby();
         TestTransfer();
+        TestRecipients();
         TestTrends();
         TestActivation();
     } catch (const std::exception& ex) {
@@ -711,9 +816,6 @@ int main() {
     }
 }
 
-// XP2 test 0x287ec60 CityIdentityPressure::CityIdentityPressure
-// XP2 test 0x287eec0 CityIdentityPressure::operator=
-// XP2 test 0x287f070 CityIdentityPressure::operator=
 
 // XP2 test 0x2873560 CulturalIdentity::HandleLogging
 // XP2 test 0x2877ee0 CulturalIdentity::GetLogIdentity

@@ -24,35 +24,31 @@ void CulturalIdentity::Fill(const GameCore::City::CulturalIdentity * pkCulturalI
     v.m_xLoyaltyPerTurn.raw = local.IsAlwaysFullyLoyal(world) ? 0 : local.CalculateLoyaltyPerTurn(world);
     v.m_aPlayerIdentitiesPresent.clear();
     for (const auto& row : local.accumulated) {
-        v.m_aPlayerIdentitiesPresent.push_back({PlayerTypes(row.player), Q8::FromRaw(row.amount_q8),
-                                                Q8::FromRaw(local.CalculateIdentityPerTurn(world, row.player))});
+        v.m_aPlayerIdentitiesPresent.push_back({row.ePlayer, row.xIdentityTotal,
+                                                Q8::FromRaw(local.CalculateIdentityPerTurn(world, int(row.ePlayer)))});
     }
 
-    const auto cityID = [](const auto* source) {
-        const auto id = source->GetCity().growth.GetCity().GetComponentID();
-        return GameCore::Player::CityID(PlayerTypes(id.GetOwner()), id.GetID());
-    };
     v.m_aCityIdentityPressures.clear();
     std::vector<GameCore::City::CityIdentityPressure> cities;
     const Simulation::Identity::PressureQuery query{world, local.owner, local.location, local.liberator};
     v.m_xLoyaltyPerTurnFromIdentityPressureRatio.raw = query.GetLoyaltyPerTurnFromIdentityPressureRatio(&cities);
     for (const auto& row : cities) {
-        v.m_aCityIdentityPressures.push_back({cityID(row.source), Q8::FromRaw(row.GetIdentityPressureTotal()),
-            Q8::FromRaw(row.ownership_q8), Q8::FromRaw(row.population_q8),
-            Q8::FromRaw(row.age_q8), Q8::FromRaw(row.modifiers_q8)});
+        v.m_aCityIdentityPressures.push_back({row.kCityID, row.GetIdentityPressureTotal(),
+            row.xIdentityPressureFromOwnership, row.xIdentityPressureFromPopulation,
+            row.xIdentityPressureFromAges, row.xIdentityPressureFromModifiers});
     }
     v.m_aGovernorIdentityPressures.clear();
-    Simulation::Identity::Nearby governors;
+    std::vector<GameCore::City::GovernorIdentityPressure> governors;
     local.GetIdentityPerTurnFromNearbyGovernors(world, -1, &governors);
     for (const auto& row : governors)
         v.m_aGovernorIdentityPressures.push_back(
-            {cityID(row.source), PlayerTypes(row.player), Q8::FromRaw(row.amount_q8)});
+            {row.kCityID, row.eGovernorOwner, row.xIdentityPressureFromGovernor});
     v.m_aGreatWorkIdentityPressures.clear();
-    Simulation::Identity::Nearby works;
+    std::vector<GameCore::City::GreatWorkIdentityPressure> works;
     local.GetIdentityPerTurnFromNearbyGreatWorks(world, -1, &works);
     for (const auto& row : works)
         v.m_aGreatWorkIdentityPressures.push_back(
-            {cityID(row.source), PlayerTypes(row.player), Q8::FromRaw(row.amount_q8)});
+            {row.kCityID, row.eGreatWorkOwner, row.xIdentityPressureFromGreatWork});
 
     v.m_xIdentityPerTurnFromOwnership.raw = local.GetIdentityPerTurnFromOwnership(world);
     v.m_xIdentityPerTurnFromMartialLaw.raw = local.GetIdentityPerTurnFromMartialLaw(world);

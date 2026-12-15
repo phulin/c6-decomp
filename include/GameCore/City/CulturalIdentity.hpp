@@ -5,6 +5,11 @@
 #include "FAutoArchive.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/City/Growth.hpp"
+#include "GameCore/City/PlayerIdentityPresence.hpp"
+#include "GameCore/City/PlayerTotalIdentityPressure.hpp"
+#include "GameCore/City/GovernorIdentityPressure.hpp"
+#include "GameCore/City/GreatWorkIdentityPressure.hpp"
+#include "GameCore/City/WonderIdentityPressure.hpp"
 
 #include <array>
 #include <cstdint>
@@ -161,44 +166,28 @@ struct Context {
     [[nodiscard]] const GameCore::City::CulturalIdentity* at(PlotCoord location) const;
 };
 
-struct Presence {
-    Int player, amount_q8;
-    bool rejected;
-};
-
-}
+} // namespace Simulation::Identity
 
 namespace GameCore::City {
 
+// Linux XP2 RVA 0x287ec60 (implicit default constructor)
+// Linux XP2 RVA 0x287ecf0 (implicit copy constructor)
+// Linux XP2 RVA 0x287ee60 (implicit move constructor)
+// Linux XP2 RVA 0x287eec0 (implicit copy assignment)
+// Linux XP2 RVA 0x287f070 (implicit move assignment)
 struct CityIdentityPressure {
-    const CulturalIdentity* source;
-    Simulation::Identity::Int ownership_q8 = 0, population_q8 = 0, age_q8 = 0, modifiers_q8 = 0;
+    Player::CityID kCityID;
+    FixedPoint xIdentityPressureFromOwnership;
+    FixedPoint xIdentityPressureFromPopulation;
+    FixedPoint xIdentityPressureFromAges;
+    FixedPoint xIdentityPressureFromModifiers;
 
-    CityIdentityPressure(const CulturalIdentity* city) : source(city) {}
-    CityIdentityPressure(const CityIdentityPressure&);
-    CityIdentityPressure(CityIdentityPressure&&) noexcept;
-    CityIdentityPressure& operator=(const CityIdentityPressure&) = default;
-    CityIdentityPressure& operator=(CityIdentityPressure&&) = default;
-    [[nodiscard]] Simulation::Identity::Int GetIdentityPressureTotal() const;
-
-public:
-    // XP2 declaration 0x287ec60
-    static void Construct();
-    // XP2 declaration 0x287eec0
-    GameCore::City::CityIdentityPressure & Assign(const GameCore::City::CityIdentityPressure &);
-    // XP2 declaration 0x287f070
-    GameCore::City::CityIdentityPressure & Assign(GameCore::City::CityIdentityPressure &&);
+    [[nodiscard]] FixedPoint GetIdentityPressureTotal() const;
 };
 
 } // namespace GameCore::City
 
 namespace Simulation::Identity {
-
-struct NearbyPressure {
-    const GameCore::City::CulturalIdentity* source;
-    Int player, amount_q8;
-};
-using Nearby = std::vector<NearbyPressure>;
 
 struct PressureQuery {
     const Context& world;
@@ -235,7 +224,7 @@ struct CulturalIdentityState {
     std::optional<float> project_per_citizen{};
 
     Int loyalty_q8 = 100 * 256, last_change_q8 = 0;
-    std::vector<Presence> accumulated{};
+    std::vector<GameCore::City::PlayerIdentityPresence> accumulated{};
     Int age_q8 = 0, pressure_modifier_q8 = 0, transfer_player = -1;
     Int always_loyal = 0, per_turn_q8 = 0, cached_level = -1, extra_citizen_q8 = 0;
     Trend trend = Trend::steady;
@@ -269,9 +258,6 @@ struct CulturalIdentity : Simulation::Identity::CulturalIdentityState {
     void EndMartialLaw();
     [[nodiscard]] static Simulation::Identity::Int CalculateIdentityPerTurnAtLocation(const Simulation::Identity::Context&, Simulation::Identity::Int owner, Simulation::Identity::Int source, Simulation::PlotCoord);
     [[nodiscard]] static Simulation::Identity::Int CalculateLoyaltyPerTurnAtPlot(const Simulation::Identity::Context&, Simulation::Identity::Int owner, Simulation::PlotCoord, bool assume_owner);
-    [[nodiscard]] static bool MatchesAccumulation(Simulation::Identity::Int player, const Simulation::Identity::Presence&);
-    [[nodiscard]] static bool MatchesRejectionQuery(Simulation::Identity::Int player, const Simulation::Identity::Presence&);
-    [[nodiscard]] static bool MatchesRejectionUpdate(Simulation::Identity::Int player, const Simulation::Identity::Presence&);
 
     void VisitOutgoingRoute(const GameCore::Trade::Route&, Simulation::Identity::Int rate_q8, Simulation::Identity::Int& total_q8) const;
     [[nodiscard]] Simulation::Identity::Int GetLoyaltyFromGreatWorksCitizen() const;
@@ -308,12 +294,18 @@ struct CulturalIdentity : Simulation::Identity::CulturalIdentityState {
     [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromCapitalRadius(const Simulation::Identity::Context&, Simulation::Identity::Int source) const;
 
     // source == -1 enumerates all living players.
-    Simulation::Identity::Int GetIdentityPerTurnFromNearbyGovernors(const Simulation::Identity::Context&, Simulation::Identity::Int source, Simulation::Identity::Nearby* = nullptr) const;
-    Simulation::Identity::Int GetIdentityPerTurnFromNearbyGreatWorks(const Simulation::Identity::Context&, Simulation::Identity::Int source, Simulation::Identity::Nearby* = nullptr) const;
-    Simulation::Identity::Int GetIdentityPerTurnFromNearbyWonders(const Simulation::Identity::Context&, Simulation::Identity::Int source, Simulation::Identity::Nearby* = nullptr) const;
-    Simulation::Identity::Int GovernorPressure(const Simulation::Identity::Context&, const GameCore::Player::CulturalIdentity&, Simulation::Identity::Nearby*) const;
-    Simulation::Identity::Int GreatWorkPressure(const Simulation::Identity::Context&, const GameCore::Player::CulturalIdentity&, Simulation::Identity::Nearby*) const;
-    Simulation::Identity::Int WonderPressure(const Simulation::Identity::Context&, const GameCore::Player::CulturalIdentity&, Simulation::Identity::Nearby*) const;
+    Simulation::Identity::Int GetIdentityPerTurnFromNearbyGovernors(const Simulation::Identity::Context&, Simulation::Identity::Int source,
+        std::vector<GovernorIdentityPressure>* = nullptr) const;
+    Simulation::Identity::Int GetIdentityPerTurnFromNearbyGreatWorks(const Simulation::Identity::Context&, Simulation::Identity::Int source,
+        std::vector<GreatWorkIdentityPressure>* = nullptr) const;
+    Simulation::Identity::Int GetIdentityPerTurnFromNearbyWonders(const Simulation::Identity::Context&, Simulation::Identity::Int source,
+        std::vector<WonderIdentityPressure>* = nullptr) const;
+    Simulation::Identity::Int GovernorPressure(const Simulation::Identity::Context&, const GameCore::Player::CulturalIdentity&,
+        std::vector<GovernorIdentityPressure>*) const;
+    Simulation::Identity::Int GreatWorkPressure(const Simulation::Identity::Context&, const GameCore::Player::CulturalIdentity&,
+        std::vector<GreatWorkIdentityPressure>*) const;
+    Simulation::Identity::Int WonderPressure(const Simulation::Identity::Context&, const GameCore::Player::CulturalIdentity&,
+        std::vector<WonderIdentityPressure>*) const;
 
     [[nodiscard]] bool IsAlwaysFullyLoyalAtLocation(const Simulation::Identity::Context&) const;
     [[nodiscard]] bool IsAlwaysFullyLoyal(const Simulation::Identity::Context&) const;

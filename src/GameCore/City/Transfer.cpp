@@ -513,7 +513,7 @@ void World::FindandMovetoNewCapital(Int player, std::span<const GameCore::City::
 }
 
 // Linux XP2 RVA 0x28730f0
-void World::DoCityTransferred(GameCore::City::Instance& city, const std::vector<Identity::Presence>& previous,
+void World::DoCityTransferred(GameCore::City::Instance& city, const std::vector<GameCore::City::PlayerIdentityPresence>& previous,
                               Int from, Hash type, Int previous_loyalty_q8) {
     auto& local = city.identity;
     auto& status = state(city);

@@ -5,19 +5,12 @@
 
 namespace GameCore::City {
 
-class GreatWorkIdentityPressure {
-public:
-    // XP2 declaration 0x2879980
-    GreatWorkIdentityPressure();
-    // XP2 declaration 0x28799d0
-    GreatWorkIdentityPressure(const GameCore::City::GreatWorkIdentityPressure &);
-    // XP2 declaration 0x2879b10
-    GreatWorkIdentityPressure(GameCore::City::GreatWorkIdentityPressure &&);
-    // XP2 declaration 0x2879b50
-    GameCore::City::GreatWorkIdentityPressure & operator=(const GameCore::City::GreatWorkIdentityPressure &);
-    // XP2 declaration 0x2879cd0
-    GameCore::City::GreatWorkIdentityPressure & operator=(GameCore::City::GreatWorkIdentityPressure &&);
-private:
+// Linux XP2 RVA 0x2879980 (implicit default constructor)
+// Linux XP2 RVA 0x28799d0 (implicit copy constructor)
+// Linux XP2 RVA 0x2879b10 (implicit move constructor)
+// Linux XP2 RVA 0x2879b50 (implicit copy assignment)
+// Linux XP2 RVA 0x2879cd0 (implicit move assignment)
+struct GreatWorkIdentityPressure {
     GameCore::Player::CityID kCityID;  // 0x0
     GameCore::PlayerTypes eGreatWorkOwner;  // 0x8
     GameCore::FixedPoint xIdentityPressureFromGreatWork;  // 0xc

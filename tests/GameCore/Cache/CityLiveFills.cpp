@@ -126,7 +126,7 @@ void live_fills() {
     const GameCore::City::CulturalIdentity* locals[]{&r.identity, &source.identity};
     const Simulation::Identity::Context context{&f.map, players, locals};
     auto& id = r.identity;
-    id.accumulated = {{1, 257, false}};
+    id.accumulated = {{GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(257), false}};
     id.trend = Simulation::Identity::Trend::falling;
     id.turns = 12;
     id.per_turn_q8 = -19;

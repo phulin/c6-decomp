@@ -134,11 +134,12 @@ void identity_strength() {
     auto subject = std::make_shared<GameEffects::Objects::ProposedCombat>(f.info, &objects);
     auto& combat = *subject->EditCombat();
     auto& rows = f.city.identity.accumulated;
-    rows = {{0, 1, false}, {1, 2, false}};
+    rows = {{GameCore::PlayerTypes(0), GameCore::FixedPoint::FromRaw(1), false},
+            {GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(2), false}};
     AdjustUnitStrengthFromCulturalIdentity effect{f.data, owner};
     check(effect.Initialize(definition({{"Amount", "10.75"}, {"ThresholdPercent", "40.9"}})) &&
           effect.Apply(subject) && combat.attack == 8 && !combat.defense, "whole identity before scaling");
-    rows[0].amount_q8 = 2;
+    rows[0].xIdentityTotal.raw = 2;
     check(effect.Remove(subject) && combat.attack == -2, "removal recomputes and caps current identity");
     f.plot.owner = -1;
     check(effect.Apply(subject) && combat.attack == -2, "unowned plot");

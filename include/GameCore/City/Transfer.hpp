@@ -454,7 +454,7 @@ struct World {
                                 std::vector<Int>* removed = nullptr);
     Hash GetPurchasedPlots(WorkerCityID, std::vector<Int>& result) const;
     void SetPurchasedPlots(WorkerCityID, std::span<const Int> plots);
-    void DoCityTransferred(GameCore::City::Instance&, const std::vector<Identity::Presence>& previous,
+    void DoCityTransferred(GameCore::City::Instance&, const std::vector<GameCore::City::PlayerIdentityPresence>& previous,
                            Int from, Hash type, Int previous_loyalty_q8);
     [[nodiscard]] bool CanLiberateCityTo(Int player, Int other, bool play_by_cloud) const;
     [[nodiscard]] bool CanRaze(const GameCore::City::Instance&, Int player = -1) const;
