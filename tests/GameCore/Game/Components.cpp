@@ -1,4 +1,5 @@
 #include "CostGroupFixture.hpp"
+#include "GameCore/Interfaces/ICore.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -293,6 +294,20 @@ void rules() {
     rules.Uninitialize();
     check(f.log == Log{"+X","+Y","init X","init Y","end X","end Y","-Y","-X"},
           "all factories before initialization");
+}
+
+void core_lifetime() {
+    using GameCore::Interfaces::ICore;
+    static_assert(std::is_abstract_v<ICore>);
+    struct Derived final : ICore {
+        explicit Derived(int& count) : count(count) {}
+        ~Derived() override { ++count; }
+        int& count;
+    };
+    int count = 0;
+    std::unique_ptr<ICore> core = std::make_unique<Derived>(count);
+    core.reset();
+    check(count == 1, "virtual destruction through the core interface");
 }
 
 void game_container() {
@@ -650,6 +665,7 @@ int main() {
         emergency_favor();
         registry_copies();
         rules();
+        core_lifetime();
         game_container();
         archive_lifetime();
         manager_storage();

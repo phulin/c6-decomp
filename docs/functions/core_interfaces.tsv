@@ -1,0 +1,4 @@
+rva	implementation	test	status	limits
+0x288cf20	GameCore::Interfaces::ICore::ICore	tests/GameCore/Game/Components.cpp core_lifetime	implemented	Abstract interface construction via a derived object.
+0x288d2e0	GameCore::Interfaces::ICore::~ICore	tests/GameCore/Game/Components.cpp core_lifetime	implemented	Default base cleanup.
+0x288d2f0	GameCore::Interfaces::ICore::~ICore	tests/GameCore/Game/Components.cpp core_lifetime	implemented	Unreachable abstract deleting entry traps in XP2. Checked abstract type and virtual deletion, without host code comparison.

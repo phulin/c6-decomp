@@ -6,11 +6,8 @@ namespace GameCore::Interfaces {
 
 class ICore {
 public:
-    // XP2 declaration 0x288cf20
     ICore();
-    // XP2 declaration 0x288d2e0
-    // XP2 declaration 0x288d2f0
-    virtual ~ICore();
+    virtual ~ICore() = 0;
 };
 
 } // namespace GameCore::Interfaces
