@@ -1037,11 +1037,11 @@ bool ApplyGovernorRow(GameCore::Player::Governors& m, GameCore::Governor::Instan
         using Effect = std::decay_t<decltype(row)>;
         if constexpr (std::is_same_v<Effect, GameEffects::Effects::AdjustCityYieldModifier>) {
             return city && city->ApplyYieldModifier(m, row, remove);
-        } else if constexpr (std::is_same_v<Effect, std::shared_ptr<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>>) {
+        } else if constexpr (std::is_same_v<Effect, std::shared_ptr<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>> ||
+                             std::is_same_v<Effect, std::shared_ptr<GameEffects::Effects::AdjustCityCanPurchaseDistricts>>) {
             if (!city || !city->city || !row) return false;
             return remove ? row->Remove(city->city) : row->Apply(city->city);
-        } else if constexpr (std::is_same_v<Effect, GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle> ||
-                      std::is_same_v<Effect, GameEffects::Effects::AdjustCityCanPurchaseDistricts>) {
+        } else if constexpr (std::is_same_v<Effect, GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle>) {
             if (!city) return false;
             return remove ? row.Remove(m, *city) : row.Apply(m, *city);
         } else {

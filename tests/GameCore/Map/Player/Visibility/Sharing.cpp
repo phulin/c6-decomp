@@ -1,3 +1,4 @@
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameEffects/Effects/Visibility.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -340,10 +341,15 @@ void alliance_effects() {
     b.player = 7;
     f.relations.players[2] = &a;
     f.relations.players[7] = &b;
-    GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis all;
-    check(all.Initialize(std::nullopt) && all.Apply(a) && !a.shared_visibility &&
-          all.Remove(a) && a.shared_visibility, "missing ShareVis defaults false, remove writes inverse");
-    check(all.Initialize(true) && all.Apply(b) && b.shared_visibility, "enable alliance sight");
+    Test::PlayerAmountFixture live;
+    live.upkeep.diplomacy = &a;
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis>(
+        live, live.recipient, "ShareVis", false, [&] { return a.IsAlliancesProvideSharedVis(); });
+    auto all = Test::CreateAmount<GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis>(live, nullptr);
+    check(all->Remove(live.recipient, 0) && a.shared_visibility, "missing ShareVis removes to true");
+    live.upkeep.diplomacy = &b;
+    live.definition->arguments = {{"ShareVis", "true"}};
+    check(all->Initialize(live.params) && all->Apply(live.recipient, 0) && b.shared_visibility, "enable alliance sight");
     f.relations.SetIsAllied(2, 7, 0, 1);
     check(m.GetOutgoingVisibility(2).back().count == 2 && m.GetVisibility(7).GetVisibilityCount(0) == 1,
           "player alliance grant and pair modifier stack without duplicating sight");
@@ -352,7 +358,7 @@ void alliance_effects() {
           m.GetVisibility(2).IsVisible(1u), "pair removal preserves alliance grant");
     f.relations.SetIsAllied(2, 7, -1, 2);
     check(!m.GetVisibility(2).IsVisible(1u) && !m.GetVisibility(7).IsVisible(0u) &&
-          all.Remove(b) && !b.shared_visibility, "ending alliance withdraws remaining references");
+          all->Remove(live.recipient, 0) && !b.shared_visibility, "ending alliance withdraws remaining references");
 }
 
 void teams() {

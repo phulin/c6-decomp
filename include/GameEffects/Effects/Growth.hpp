@@ -11,7 +11,6 @@
 #include <string>
 
 namespace Simulation::CityTransfer { struct CityRules; }
-namespace Simulation::FoundCity { struct Player; }
 namespace GameEffects::Objects { struct ModifierObject; }
 namespace Simulation::Wonders { struct World; }
 
@@ -55,18 +54,19 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431100
-struct AdjustCitiesFreshWaterBonus {
-    bool bonus = false;
-    bool Initialize(bool has_bonus = false);
-    bool Apply(Simulation::FoundCity::Player& player) const;
-    bool Remove(Simulation::FoundCity::Player& player) const;
+// Linux XP2 RVA 0x2431100 0x246fc40
+struct AdjustCitiesFreshWaterBonus : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x246fc40
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    bool m_bHasBonus;
 };
 
 // Linux XP2 RVA 0x2431190 0x2470c80

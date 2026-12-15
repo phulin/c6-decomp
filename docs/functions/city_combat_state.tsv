@@ -23,9 +23,9 @@ rva	implementation	test	status	limits
 0x23a2c90	GameEffects::Effects::AdjustCityCombatBonus::Initialize	tests/GameEffects/Effects/CityCombat.cpp numeric_effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23a2d10	GameEffects::Effects::AdjustCityCombatBonus::Apply	tests/GameEffects/Effects/CityCombat.cpp numeric_effects	implemented	-
 0x23a2d30	GameEffects::Effects::AdjustCityCombatBonus::Remove	tests/GameEffects/Effects/CityCombat.cpp numeric_effects	implemented	-
-0x23a3b60	GameEffects::Effects::AdjustCitySiegeProtection::Initialize	tests/GameEffects/Effects/CityCombat.cpp siege	implemented	Resolved Protected boolean.
-0x23a3bc0	GameEffects::Effects::AdjustCitySiegeProtection::Apply	tests/GameEffects/Effects/CityCombat.cpp siege	implemented	Live center district and siege manager required.
-0x23a3be0	GameEffects::Effects::AdjustCitySiegeProtection::Remove	tests/GameEffects/Effects/CityCombat.cpp siege	implemented	Live center district and siege manager required.
+0x23a3b60	GameEffects::Effects::AdjustCitySiegeProtection::Initialize	tests/GameEffects/Effects/CityCombat.cpp siege	implemented	ArgumentProcessor reads Protected, default false. See tools/amount_effects.py.
+0x23a3bc0	GameEffects::Effects::AdjustCitySiegeProtection::Apply	tests/GameEffects/Effects/CityCombat.cpp siege	implemented	EditCombat() then SetSiegeProtection with the stored flag.
+0x23a3be0	GameEffects::Effects::AdjustCitySiegeProtection::Remove	tests/GameEffects/Effects/CityCombat.cpp siege	implemented	EditCombat() then SetSiegeProtection with the inverted flag.
 0x23ced80	GameEffects::Effects::AdjustCityFriendlyCombatBonus::Initialize	tests/GameEffects/Effects/CityCombat.cpp numeric_effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23cee00	GameEffects::Effects::AdjustCityFriendlyCombatBonus::Apply	tests/GameEffects/Effects/CityCombat.cpp numeric_effects	implemented	-
 0x23cee20	GameEffects::Effects::AdjustCityFriendlyCombatBonus::Remove	tests/GameEffects/Effects/CityCombat.cpp numeric_effects	implemented	-
@@ -46,7 +46,7 @@ rva	implementation	test	status	limits
 0x242b330	GameCore::City::Combat::ChangeCityFriendlyCombatBonus	tests/GameCore/City/Combat.cpp state	implemented	-
 0x242b690	GameCore::City::Combat::ChangeAttackRangeModifier	tests/GameCore/City/Combat.cpp state	implemented	-
 0x2871b60	GameCore::City::Combat::Initialize	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2871fe0	GameCore::City::Combat::SetSiegeProtection	tests/GameEffects/Effects/CityCombat.cpp siege	implemented	Live center district and siege manager required.
+0x2871fe0	GameCore::City::Combat::SetSiegeProtection	tests/GameEffects/Effects/CityCombat.cpp siege	implemented	Writes protection before siege recomputation. Simulation resolves the center via the game unit manager and requires a bound district world and center entry.
 0x28720e0	GameCore::City::Combat::EditCity	tests/GameCore/City/Combat.cpp state	implemented	-
 0x28720f0	GameCore::City::Combat::GetCity	tests/GameCore/City/Combat.cpp state	implemented	-
 0x2921a70	GameCore::City::Combat::GetOuterDefenseStrengthModifier	tests/GameCore/City/Combat.cpp state	implemented	-

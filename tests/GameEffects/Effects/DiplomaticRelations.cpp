@@ -79,7 +79,6 @@ void TestDiplomaticWarEffects() {
 
 }
 
-
 } // namespace
 
 int main() {
@@ -92,7 +91,6 @@ int main() {
 }
 
 // XP2 test 0x25e7480 AdjustBlockEntryUnitType::AdjustBlockEntryUnitType
-// XP2 test 0x24946e0 AdjustPlayerEnforceBorders::AdjustPlayerEnforceBorders
 // XP2 test 0x2498840 AdjustPlayerMaxWarmongerPercent::AdjustPlayerMaxWarmongerPercent
 // XP2 test 0x2499860 AdjustPlayerOtherGovernmentIntolerance::AdjustPlayerOtherGovernmentIntolerance
 // XP2 test 0x24ccba0 AdjustWarWeariness::AdjustWarWeariness
@@ -103,4 +101,3 @@ int main() {
 // XP2 test 0x2598eb0 AlliancePlayerResearchAgreement::AlliancePlayerResearchAgreement
 // XP2 test 0x2599410 AlliancePlayerScienceForAllyTechs::AlliancePlayerScienceForAllyTechs
 // XP2 test 0x2599970 AlliancePlayerTourismSharingWithAlly::AlliancePlayerTourismSharingWithAlly
-// XP2 test 0x261d500 DisableGrievanceDecay::DisableGrievanceDecay

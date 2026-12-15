@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Governors.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -387,21 +388,6 @@ const char* AdjustCityCanPurchaseDistricts::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23a2bb0
 void AdjustCityCanPurchaseDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2578cd0
-void AdjustCityCanPurchaseDistricts::Construct() {
-    /* XP2 assembly
-    0x2578cd0: push   rbx
-    0x2578cd1: mov    rbx,rdi
-    0x2578cd4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2578cd9: mov    rax,QWORD PTR [rip+0x15a1ba8]        # 3b1a888 <vtable for GameEffects::Effects::AdjustCityCanPurchaseDistricts+0xca0d0>
-    0x2578ce0: add    rax,0x10
-    0x2578ce4: mov    QWORD PTR [rbx],rax
-    0x2578ce7: pop    rbx
-    0x2578ce8: ret
-    */
-    ::xp2::unimplemented(0x2578cd0);
-}
-
 // Linux XP2 RVA 0x23a3ec0
 const char* AdjustCityYieldModifierPerGovernorTitle::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_MODIFIER_PER_GOVERNOR_TITLE"; }
 
@@ -740,22 +726,21 @@ bool AdjustChangeResourcePowerProvidedGovernor::Remove(GameCore::Player::Governo
 }
 
 // Linux XP2 RVA 0x23a2bc0
-bool AdjustCityCanPurchaseDistricts::Initialize(std::optional<bool> can_purchase) {
-    enabled = can_purchase.value_or(false);
+bool AdjustCityCanPurchaseDistricts::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    b_CanPurchase = args.GetBooleanValue("CanPurchase", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2c20
-bool AdjustCityCanPurchaseDistricts::Apply(GameCore::Player::Governors&, Simulation::Governors::Site& site) const {
-    if (!site.purchase) throw std::logic_error("district purchase effect needs city purchase binding");
-    site.purchase->SetCanPurchaseDistricts(enabled);
+bool AdjustCityCanPurchaseDistricts::Apply(CityReference city) {
+    city->EditGold().SetCanPurchaseDistricts(b_CanPurchase);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2c40
-bool AdjustCityCanPurchaseDistricts::Remove(GameCore::Player::Governors&, Simulation::Governors::Site& site) const {
-    if (!site.purchase) throw std::logic_error("district purchase effect needs city purchase binding");
-    site.purchase->SetCanPurchaseDistricts(!enabled);
+bool AdjustCityCanPurchaseDistricts::Remove(CityReference city) {
+    city->EditGold().SetCanPurchaseDistricts(!b_CanPurchase);
     return true;
 }
 

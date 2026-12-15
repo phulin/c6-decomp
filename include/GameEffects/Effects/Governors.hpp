@@ -115,18 +115,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2435a50
-struct AdjustCityCanPurchaseDistricts {
-    bool enabled = false;
-    bool Initialize(std::optional<bool> can_purchase);
-    bool Apply(GameCore::Player::Governors&, Simulation::Governors::Site&) const;
-    bool Remove(GameCore::Player::Governors&, Simulation::Governors::Site&) const;
+// Linux XP2 RVA 0x2435a50 0x2578cd0
+struct AdjustCityCanPurchaseDistricts : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2578cd0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    bool b_CanPurchase;
 };
 
 // Linux XP2 RVA 0x2437550

@@ -96,11 +96,16 @@ Simulation::Int Combat::GetCityCombatBonus() const noexcept { return city_bonus;
 Simulation::Int Combat::GetCityFriendlyCombatBonus() const noexcept { return friendly_bonus; }
 
 // Linux XP2 RVA 0x2871fe0
-void Combat::SetSiegeProtection(bool value, GameCore::Unit::Manager& manager) {
+void Combat::SetSiegeProtection(bool value) {
     siege_protection = value;
+    // The simulation stores center siege state in the game's unit manager.
+    auto* world = EditCity().EditDistricts().world;
+    auto* game = world ? world->grants.game.components : nullptr;
+    auto* manager = game ? GameCore::Unit::Manager::Edit(*game) : nullptr;
+    if (!manager || &manager->world != world) throw std::logic_error("Missing city siege manager");
     const auto location = GetCity().GetLocation();
-    auto& center = manager.districts.at(manager.world.grants.game.map->GetPlotIndex(location));
-    manager.SetSiegeStatus(center, manager.IsBesieged(center, location));
+    auto& center = manager->districts.at(world->grants.game.map->GetPlotIndex(location));
+    manager->SetSiegeStatus(center, manager->IsBesieged(center, location));
 }
 
 } // namespace GameCore::City

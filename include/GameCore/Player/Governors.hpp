@@ -22,7 +22,7 @@
 #include <variant>
 #include <vector>
 
-namespace Simulation { struct CityYields; struct CityPurchase; struct AmenitySources; }
+namespace Simulation { struct CityYields; struct AmenitySources; }
 namespace GameCore::Game {
 
 struct SecretSocietyManager;
@@ -63,7 +63,6 @@ struct Site {
     CityYields* yields = nullptr;
     bool revealed = true, at_war = false, can_give_tokens = false, can_receive_influence = false;
 
-    CityPurchase* purchase = nullptr;
     GameEffects::CityReference city = nullptr;
 
     [[nodiscard]] CityID key() const { return {identity.owner, id}; }
@@ -83,7 +82,8 @@ struct Modifier {
     Int promotion;
     std::variant<GameEffects::Effects::AdjustCityYieldModifier, GameEffects::Effects::AdjustGovernorIdentityPressure,
         GameEffects::Effects::GovernorAdjustIdentityPerTitle, GameEffects::Effects::AdjustIgnoreIdentityPressure,
-        GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor, GameEffects::Effects::AdjustCityCanPurchaseDistricts,
+        GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor,
+        std::shared_ptr<GameEffects::Effects::AdjustCityCanPurchaseDistricts>,
         GameEffects::Effects::AdjustCanFaithPurchaseDistricts, GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor,
         GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle, std::shared_ptr<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>,
         GameEffects::Effects::GovernorAdjustCityTokensGranted, GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier,

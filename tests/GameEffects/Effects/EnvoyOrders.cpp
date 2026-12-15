@@ -20,12 +20,9 @@ void effects() {
     check(rate.Initialize(511) && rate.Apply(p) && p.influence.base_points_per_turn_q8 == 256 &&
           rate.Remove(p) && !p.influence.base_points_per_turn_q8 && reports == 2,
           "floor amount to whole points before granting");
-    GameEffects::Effects::AdjustDisableInfluence pause;
-    check(pause.Initialize(std::nullopt) && pause.SupportsRemove() && pause.Apply(p) &&
-          !p.influence.not_earning_points && pause.Remove(p) && p.influence.not_earning_points,
-          "removal writes inverse of default");
-    check(pause.Initialize(true) && pause.Apply(p) && p.influence.not_earning_points &&
-          pause.Remove(p) && !p.influence.not_earning_points, "disable and restore");
+    Simulation::Test::PlayerAmountFixture live{&p.influence};
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustDisableInfluence>(
+        live, live.recipient, "Disable", false, [&] { return p.influence.not_earning_points; });
     GameEffects::Effects::AdjustPlayerLevyDiscount discount;
     auto& buyer = g.levy[sender];
     buyer.AddLevyDiscountPercent(10);
@@ -60,7 +57,6 @@ void effects() {
           route.Apply(p.influence, owner) && p.influence.GetTokensOnTradeRouteStarted() == 2 &&
           route.Remove(p.influence, owner) && !p.influence.GetTokensOnTradeRouteStarted(),
           "route modifier eligibility and removal");
-    Simulation::Test::PlayerAmountFixture live{&p.influence};
     auto& giver = live.upkeep.influence_context.owner;
     const auto duplicate = [&]<class Effect>(auto getter) {
         auto effect = Simulation::Test::CreateAmount<Effect>(live, "2.00390625");
@@ -98,7 +94,6 @@ int main() {
 }
 
 // XP2 test 0x24910e0 AdjustInfluencePointsPerTurn::AdjustInfluencePointsPerTurn
-// XP2 test 0x2580e70 AdjustDisableInfluence::AdjustDisableInfluence
 // XP2 test 0x24982e0 AdjustPlayerLevyDiscount::AdjustPlayerLevyDiscount
 // XP2 test 0x259a430 AlliancePlayersShareSuzerain::AlliancePlayersShareSuzerain
 // XP2 test 0x26056e0 AdjustPlayerSuzerainBonusDisabled::AdjustPlayerSuzerainBonusDisabled

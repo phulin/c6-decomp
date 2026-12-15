@@ -20,8 +20,26 @@ GameEffects::ModifierEffectReference CreateAmount(auto& f, const char* amount, c
     GameEffects::Factories::EffectFactory<Effect> factory;
     auto product = factory.Create(f.params);
     if (!product || product->Apply(f.owner, 0) || product->Remove(f.owner, 0))
-        throw std::runtime_error("Numeric effect creation or invalid subject dispatch");
+        throw std::runtime_error("Scalar effect creation or invalid subject dispatch");
     return product;
+}
+
+template<class Effect>
+void CheckBoolean(auto& f, const GameEffects::ModifierObjectReference& subject, const char* key,
+                  bool fallback, auto read, bool* dirty = nullptr) {
+    for (const char* value : {static_cast<const char*>(nullptr), "false", "true"}) {
+        auto effect = CreateAmount<Effect>(f, value, key);
+        const bool expected = value ? *value == 't' : fallback;
+        if (dirty) *dirty = false;
+        if (!effect->SupportsRemove() || !effect->Apply(subject, 0) || read() != expected || (dirty && !*dirty))
+            throw std::runtime_error(Effect::GetTypeName());
+        if (dirty) *dirty = false;
+        if (!effect->Remove(subject, 0) || read() == expected || (dirty && !*dirty))
+            throw std::runtime_error(Effect::GetTypeName());
+        std::weak_ptr<GameEffects::IModifierEffect> observer = effect;
+        effect.reset();
+        if (!observer.expired()) throw std::runtime_error("Scalar effect retained after last release");
+    }
 }
 
 inline bool ApplyAmount(CityProductionFixture& f, const GameEffects::ModifierEffectReference& product,

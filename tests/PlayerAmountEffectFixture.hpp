@@ -38,7 +38,10 @@ struct GrantAmountFixture {
     GameEffects::ModifierObjectReference recipient;
 
     template<class Fixture>
-    explicit GrantAmountFixture(Fixture& f) : transfers{f.cities}, yields{f.map, defs} {
+    explicit GrantAmountFixture(Fixture& f) : GrantAmountFixture(f, f.cities) {}
+
+    template<class Fixture>
+    GrantAmountFixture(Fixture& f, GameCore::City::Placement& cities) : transfers{cities}, yields{f.map, defs} {
         f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
         f.processor.players[0].valid = true;
         f.game.players[0].id = 0;

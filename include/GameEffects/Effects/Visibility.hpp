@@ -1,9 +1,8 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
-
-#include <optional>
 
 namespace GameEffects::Effects {
 
@@ -23,19 +22,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2435f70
-struct AdjustPlayerAllAlliancesProvideSharedVis {
-    bool share = false;
+// Linux XP2 RVA 0x2435f70 0x2585ab0
+struct AdjustPlayerAllAlliancesProvideSharedVis : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-    bool Initialize(std::optional<bool> share_vis);
-    bool Apply(GameCore::Player::Diplomacy& player);
-    bool Remove(GameCore::Player::Diplomacy& player);
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2585ab0
-    static void Construct();
+private:
+    bool m_bNoPenalties;
 };
 
 } // namespace GameEffects::Effects

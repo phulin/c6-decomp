@@ -2,9 +2,9 @@ rva	implementation	test	status	limits
 0x234e8a0	GameEffects::Effects::AdjustPlayerFreeResourceImport::Initialize	tests/GameEffects/Effects/Resources.cpp imports	implemented	Resolved arguments.
 0x234e960	GameEffects::Effects::AdjustPlayerFreeResourceImport::Apply	tests/GameEffects/Effects/Resources.cpp imports	implemented	Bound deals player and callbacks.
 0x234e980	GameEffects::Effects::AdjustPlayerFreeResourceImport::Remove	tests/GameEffects/Effects/Resources.cpp imports	implemented	Bound deals player and callbacks.
-0x234e9d0	GameEffects::Effects::AdjustPlayerFullAccessOneStrategic::Initialize	tests/GameEffects/Effects/Resources.cpp imports	implemented	Resolved arguments.
-0x234ea30	GameEffects::Effects::AdjustPlayerFullAccessOneStrategic::Apply	tests/GameEffects/Effects/Resources.cpp imports	implemented	-
-0x234ea50	GameEffects::Effects::AdjustPlayerFullAccessOneStrategic::Remove	tests/GameEffects/Effects/Resources.cpp imports	implemented	-
+0x234e9d0	GameEffects::Effects::AdjustPlayerFullAccessOneStrategic::Initialize	tests/GameEffects/Effects/Resources.cpp imports	implemented	ArgumentProcessor reads Access, default false. See tools/amount_effects.py.
+0x234ea30	GameEffects::Effects::AdjustPlayerFullAccessOneStrategic::Apply	tests/GameEffects/Effects/Resources.cpp imports	implemented	EditResources() then SetFullAccessOneStrategic with the stored flag.
+0x234ea50	GameEffects::Effects::AdjustPlayerFullAccessOneStrategic::Remove	tests/GameEffects/Effects/Resources.cpp imports	implemented	EditResources() then SetFullAccessOneStrategic with the inverted flag.
 0x234f800	GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities::Initialize	tests/GameEffects/Effects/Resources.cpp amenities	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x234f880	GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities::Apply	tests/GameEffects/Effects/Resources.cpp amenities	implemented	EditResources()->ChangeExtraAmenitiesPerOwnedBonusResource receives Amount. Allocation uses the active upkeep binding.
 0x234f8a0	GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities::Remove	tests/GameEffects/Effects/Resources.cpp amenities	implemented	EditResources()->ChangeExtraAmenitiesPerOwnedBonusResource receives the 32-bit negation of Amount. Allocation uses the active upkeep binding.

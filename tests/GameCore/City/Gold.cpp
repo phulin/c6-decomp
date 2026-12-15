@@ -842,7 +842,9 @@ void CheckGovernorPermissions() {
     GameCore::Player::CulturalIdentity player{.id = 0};
     Identity::Context context{};
     GameCore::City::CulturalIdentity identity{f.city, 0, {7, 0}};
-    Site site{.id = 17, .identity = identity, .purchase = &f.p};
+    Test::CityProductionFixture live;
+    f.p.gold = &live.city.gold;
+    Site site{.id = 17, .identity = identity, .city = &live.city};
     Governors::Rules rules;
     GameCore::Player::Governors managers{player, context, rules, std::span{&site, 1}};
     f.p.governors = &managers;
@@ -850,10 +852,11 @@ void CheckGovernorPermissions() {
     g.assigned = site.key();
     g.type = 0;
     g.promotions = {1};
-    GameEffects::Effects::AdjustCityCanPurchaseDistricts gold;
+    using PurchaseEffect = GameEffects::Effects::AdjustCityCanPurchaseDistricts;
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustCityCanPurchaseDistricts>(
+        live, live.subject, "CanPurchase", false, [&] { return f.p.CanPurchaseDistricts(); }, &Simulation::Test::ComponentDirty(live, "m_kGold"));
+    auto gold = Test::CreateAmount<PurchaseEffect>(live, "true", "CanPurchase");
     GameEffects::Effects::AdjustCanFaithPurchaseDistricts faith;
-    Check(gold.Initialize({}) && !gold.enabled && gold.Apply(managers, site) && !f.p.CanPurchaseDistricts() &&
-          gold.Remove(managers, site) && f.p.CanPurchaseDistricts(), "removal writes the inverse flag");
     Check(faith.Initialize({}) && !faith.enabled && faith.Apply(managers, g) && g.faith_purchase_districts == -1 &&
           !g.GetCanFaithPurchaseDistricts() && faith.Remove(managers, g) && g.faith_purchase_districts == 0,
           "missing CanPurchase defaults false and applies negative count");
@@ -861,11 +864,10 @@ void CheckGovernorPermissions() {
     Check(g.GetCanFaithPurchaseDistricts() && !f.p.CanStart(faith_district, true),
           "positive count before establishment");
     g.ChangeFaithPurchaseDistricts(-1);
-    Check(gold.Initialize(true) && faith.Initialize(true) && gold.enabled && faith.enabled,
-          "explicit purchase grants");
+    Check(faith.Initialize(true) && faith.enabled, "explicit faith purchase grant");
     f.p.SetCanPurchaseDistricts(false);
     rules.governors.resize(1);
-    rules.modifiers = {{0, gold}, {0, faith}, {0, faith}};
+    rules.modifiers = {{0, std::static_pointer_cast<PurchaseEffect>(gold)}, {0, faith}, {0, faith}};
     f.queue.SetZoningPlot(0, 8);
     g.SetEstablished(managers, true);
     Check(f.p.CanStart(gold_district) && f.p.CanStart(faith_district) && g.faith_purchase_districts == 2,

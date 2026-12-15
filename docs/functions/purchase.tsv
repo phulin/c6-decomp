@@ -1,18 +1,18 @@
 rva	implementation	test	status	limits
-0x23a2bc0	GameEffects::Effects::AdjustCityCanPurchaseDistricts::Initialize	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Decoded CanPurchase argument. Missing defaults to false.
-0x23a2c20	GameEffects::Effects::AdjustCityCanPurchaseDistricts::Apply	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Requires the site purchase binding.
-0x23a2c40	GameEffects::Effects::AdjustCityCanPurchaseDistricts::Remove	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Sets inverse value.
+0x23a2bc0	GameEffects::Effects::AdjustCityCanPurchaseDistricts::Initialize	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	ArgumentProcessor reads CanPurchase, default false. See tools/amount_effects.py.
+0x23a2c20	GameEffects::Effects::AdjustCityCanPurchaseDistricts::Apply	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	EditGold() then SetCanPurchaseDistricts with the stored flag. Stock owner attachment and release in tests/GameEffects/Instance.cpp stockOwnerEffects.
+0x23a2c40	GameEffects::Effects::AdjustCityCanPurchaseDistricts::Remove	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	EditGold() then SetCanPurchaseDistricts with the inverted flag. Stock owner attachment and release in tests/GameEffects/Instance.cpp stockOwnerEffects.
 0x23ce460	GameEffects::Effects::AdjustCanFaithPurchaseDistricts::Initialize	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Decoded CanPurchase argument. Missing defaults to false.
 0x23ce4c0	GameEffects::Effects::AdjustCanFaithPurchaseDistricts::Apply	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Signed grant change.
 0x23ce4f0	GameEffects::Effects::AdjustCanFaithPurchaseDistricts::Remove	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Reverses the signed change.
 0x2421670	GameCore::Player::Resources::SetFullAccessOneStrategic	tests/GameCore/City/Gold.cpp CheckResourceAccess	implemented	Logical flag only.
 0x2422180	GameCore::City::Gold::ChangePlotCostModifier	tests/GameCore/City/Founding.cpp test_plot_quotes	implemented	-
-0x2428500	Simulation::CityPurchase::SetCanPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckDistricts, CheckGovernorPermissions	implemented	City flag.
+0x2428500	GameCore::City::Gold::SetCanPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckDistricts, CheckGovernorPermissions	implemented	City flag.
 0x242b230	GameCore::Governor::Instance::ChangeFaithPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Signed 32-bit count.
 0x242cad0	Simulation::CityPurchase::ChangePlotCostTerrainModifier	tests/GameCore/City/Founding.cpp test_plot_quotes	implemented	Initialized terrain modifier table.
 0x2704ff0	Simulation::CityPurchase::CanStart	tests/GameCore/City/Gold.cpp CheckRecordedPurchases, CheckUnits, CheckBuildings, CheckDistricts, CheckDiagnostics, CheckOtherYields, CheckGovernorPermissions, tests/GameCore/City/Founding.cpp test_plot_admission, tests/GameCore/City/Training.cpp CheckLiveFaithPurchase	implemented	Decoded parameters. Diagnostic keys and definition indices. Production checks are partial. XP2 checks CanTrain, placement and affordability for units, CanConstruct and affordability for buildings. Neither handler requires a separate city faith grant.
 0x27057e0	Simulation::CityPurchase::Start	tests/GameCore/City/Gold.cpp CheckRecordedPurchases, CheckUnits, CheckBuildings, CheckDistricts, CheckOtherYields, tests/GameCore/City/Founding.cpp test_plot_admission, tests/GameCore/Messages/CityCommand.cpp queued_purchase	implemented	Valid definitions. Climate and event listeners supplied. XP1 handles non-faith districts, units, buildings and plots.
-0x2705c40	Simulation::CityPurchase::CanPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckDistricts	implemented	City flag.
+0x2705c40	GameCore::City::Gold::CanPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckDistricts	implemented	City flag.
 0x2705c60	GameCore::Governor::Instance::GetCanFaithPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Count above zero.
 0x2705d40	Simulation::CityPurchase::UpdatesEndTurnBlockingState	tests/GameCore/City/Gold.cpp CheckDispatch	implemented	-
 0x281cd00	Simulation::CityPurchase::CanStartBase	tests/GameCore/City/Gold.cpp CheckBaseAdmission, CheckDiagnostics, CheckOtherYields, tests/GameCore/City/Founding.cpp test_plot_admission	implemented	Decoded parameters. Production checks are partial.

@@ -52,10 +52,9 @@ void modifiers() {
           !founder.GetUnitsReligionStrengthByReligion(2, 2) && !specific.Remove(founder) &&
           founder.GetUnitsReligionStrengthByReligion(45, 1) == 7, "player effect mutates before returning false");
     city.SetReligionIgnoreCombat(true);
-    GameEffects::Effects::AdjustCityReligionIgnoreCombat immunity;
-    check(city.IsReligionIgnoreCombat() && immunity.Initialize() && immunity.Apply(city) &&
-          !city.IsReligionIgnoreCombat() && immunity.Remove(city) && city.IsReligionIgnoreCombat() &&
-          !city.IsReligionIgnorePressure(), "combat immunity separate from passive pressure");
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustCityReligionIgnoreCombat>(
+        live, live.subject, "Enable", false, [&] { return city.IsReligionIgnoreCombat(); }, &Simulation::Test::ComponentDirty(live, "m_kReligion"));
+    check(!city.IsReligionIgnorePressure(), "combat immunity separate from passive pressure");
     auto& unit = live.grants.State(0).units.try_emplace(7, 0, 0, 7).first->second;
     const auto target = live.objects.MakeObject(&unit);
     auto& state = unit.EditCombatModifiers();
@@ -103,8 +102,6 @@ int main() {
 }
 
 // XP2 test 0x25e5430 AdjustAnyoneCondemnsFavor::AdjustAnyoneCondemnsFavor
-
-// XP2 test 0x257c2d0 AdjustCityReligionIgnoreCombat::AdjustCityReligionIgnoreCombat
 
 // XP2 test 0x25efaa0 AdjustCondemnProhibited::AdjustCondemnProhibited
 

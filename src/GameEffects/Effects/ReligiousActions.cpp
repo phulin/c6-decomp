@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/ReligiousActions.hpp"
+#include "GameCore/City/Founding.hpp"
 
 #include "GameEffects/ArgumentProcessor.hpp"
 
@@ -123,20 +124,21 @@ bool AdjustUnitsReligiousStrengthByRelionType::Remove(GameCore::Player::Religion
 }
 
 // Linux XP2 RVA 0x23a3580
-bool AdjustCityReligionIgnoreCombat::Initialize(std::optional<bool> enabled) {
-    enable = enabled.value_or(false);
+bool AdjustCityReligionIgnoreCombat::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bEnable = args.GetBooleanValue("Enable", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23a35e0
-bool AdjustCityReligionIgnoreCombat::Apply(GameCore::City::Religion& city) const {
-    city.SetReligionIgnoreCombat(enable);
+bool AdjustCityReligionIgnoreCombat::Apply(CityReference city) {
+    city->EditReligion().SetReligionIgnoreCombat(m_bEnable);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3600
-bool AdjustCityReligionIgnoreCombat::Remove(GameCore::City::Religion& city) const {
-    city.SetReligionIgnoreCombat(!enable);
+bool AdjustCityReligionIgnoreCombat::Remove(CityReference city) {
+    city->EditReligion().SetReligionIgnoreCombat(!m_bEnable);
     return true;
 }
 
@@ -185,21 +187,6 @@ const char* AdjustCityReligionIgnoreCombat::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x23a3570
 void AdjustCityReligionIgnoreCombat::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x257c2d0
-void AdjustCityReligionIgnoreCombat::Construct() {
-    /* XP2 assembly
-    0x257c2d0: push   rbx
-    0x257c2d1: mov    rbx,rdi
-    0x257c2d4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x257c2d9: mov    rax,QWORD PTR [rip+0x15a27c8]        # 3b1eaa8 <vtable for GameEffects::Effects::AdjustCityReligionIgnoreCombat+0xcdcb0>
-    0x257c2e0: add    rax,0x10
-    0x257c2e4: mov    QWORD PTR [rbx],rax
-    0x257c2e7: pop    rbx
-    0x257c2e8: ret
-    */
-    ::xp2::unimplemented(0x257c2d0);
-}
 
 // Linux XP2 RVA 0x23a37e0
 const char* AdjustCityReligiousCombatBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_RELIGIOUS_COMBAT_BONUS"; }

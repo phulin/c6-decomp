@@ -64,20 +64,21 @@ bool AdjustBuildingHousing::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x2345830
-bool AdjustCitiesFreshWaterBonus::Initialize(bool has_bonus) {
-    bonus = has_bonus;
+bool AdjustCitiesFreshWaterBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bHasBonus = args.GetBooleanValue("HasBonus", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2345890
-bool AdjustCitiesFreshWaterBonus::Apply(Simulation::FoundCity::Player& player) const {
-    player.SetCitiesFreshWaterHousingBonus(bonus);
+bool AdjustCitiesFreshWaterBonus::Apply(PlayerReference player) {
+    player->EditCities()->SetCitiesFreshWaterHousingBonus(m_bHasBonus);
     return true;
 }
 
 // Linux XP2 RVA 0x23458b0
-bool AdjustCitiesFreshWaterBonus::Remove(Simulation::FoundCity::Player& player) const {
-    player.SetCitiesFreshWaterHousingBonus(!bonus);
+bool AdjustCitiesFreshWaterBonus::Remove(PlayerReference player) {
+    player->EditCities()->SetCitiesFreshWaterHousingBonus(!m_bHasBonus);
     return true;
 }
 
@@ -803,21 +804,6 @@ const char* AdjustCitiesFreshWaterBonus::GetTypeName() { return "EFFECT_ADJUST_C
 
 // Linux XP2 RVA 0x2345820
 void AdjustCitiesFreshWaterBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x246fc40
-void AdjustCitiesFreshWaterBonus::Construct() {
-    /* XP2 assembly
-    0x246fc40: push   rbx
-    0x246fc41: mov    rbx,rdi
-    0x246fc44: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x246fc49: mov    rax,QWORD PTR [rip+0x169e4d8]        # 3b0e128 <vtable for GameEffects::Effects::AdjustCitiesFreshWaterBonus+0xd3ad0>
-    0x246fc50: add    rax,0x10
-    0x246fc54: mov    QWORD PTR [rbx],rax
-    0x246fc57: pop    rbx
-    0x246fc58: ret
-    */
-    ::xp2::unimplemented(0x246fc40);
-}
 
 // Linux XP2 RVA 0x2346020
 const char* AdjustCityAmenitiesFromCityStates::GetTypeName() { return "EFFECT_ADJUST_CITY_AMENITIES_FROM_CITY_STATES"; }

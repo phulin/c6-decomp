@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Religion.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -336,20 +337,21 @@ bool AdjustCityReligionPressure::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x23a3650
-bool AdjustCityReligionIgnorePressure::Initialize(bool value) {
-    enable = value;
+bool AdjustCityReligionIgnorePressure::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bEnable = args.GetBooleanValue("Enable", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23a36b0
-bool AdjustCityReligionIgnorePressure::Apply(GameCore::City::Religion& subject) const {
-    subject.SetReligionIgnorePressure(enable);
+bool AdjustCityReligionIgnorePressure::Apply(CityReference city) {
+    city->EditReligion().SetReligionIgnorePressure(m_bEnable);
     return true;
 }
 
 // Linux XP2 RVA 0x23a36d0
-bool AdjustCityReligionIgnorePressure::Remove(GameCore::City::Religion& subject) const {
-    subject.SetReligionIgnorePressure(!enable);
+bool AdjustCityReligionIgnorePressure::Remove(CityReference city) {
+    city->EditReligion().SetReligionIgnorePressure(!m_bEnable);
     return true;
 }
 
@@ -391,38 +393,40 @@ bool AdjustGainsAllFollowerBeliefs::Remove(GameCore::Player::Religion& subject) 
 }
 
 // Linux XP2 RVA 0x234cac0
-bool AdjustGainsFounderBeliefMajorityReligion::Initialize(bool value) {
-    enable = value;
+bool AdjustGainsFounderBeliefMajorityReligion::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Enable = args.GetBooleanValue("Enable", false);
     return true;
 }
 
 // Linux XP2 RVA 0x234cb20
-bool AdjustGainsFounderBeliefMajorityReligion::Apply(GameCore::Player::Religion& subject) const {
-    subject.SetFounderBeliefOfMajorityReligion(enable);
+bool AdjustGainsFounderBeliefMajorityReligion::Apply(PlayerReference player) {
+    player->EditReligion()->SetFounderBeliefOfMajorityReligion(m_Enable);
     return true;
 }
 
 // Linux XP2 RVA 0x234cb40
-bool AdjustGainsFounderBeliefMajorityReligion::Remove(GameCore::Player::Religion& subject) const {
-    subject.SetFounderBeliefOfMajorityReligion(!enable);
+bool AdjustGainsFounderBeliefMajorityReligion::Remove(PlayerReference player) {
+    player->EditReligion()->SetFounderBeliefOfMajorityReligion(!m_Enable);
     return true;
 }
 
 // Linux XP2 RVA 0x235cef0
-bool AdoptAllyFoundedReligions::Initialize(bool value) {
-    enable = value;
+bool AdoptAllyFoundedReligions::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bAdopt = args.GetBooleanValue("Adopt", false);
     return true;
 }
 
 // Linux XP2 RVA 0x235cf50
-bool AdoptAllyFoundedReligions::Apply(GameCore::Player::Religion& subject) const {
-    subject.SetAdoptsAllyFoundedReligions(enable);
+bool AdoptAllyFoundedReligions::Apply(PlayerReference player) {
+    player->EditReligion()->SetAdoptsAllyFoundedReligions(m_bAdopt);
     return true;
 }
 
 // Linux XP2 RVA 0x235cf70
-bool AdoptAllyFoundedReligions::Remove(GameCore::Player::Religion& subject) const {
-    subject.SetAdoptsAllyFoundedReligions(!enable);
+bool AdoptAllyFoundedReligions::Remove(PlayerReference player) {
+    player->EditReligion()->SetAdoptsAllyFoundedReligions(!m_bAdopt);
     return true;
 }
 
@@ -745,38 +749,40 @@ bool NaturalWonderRelic::Remove(GameCore::Player::Religion& subject) const {
 bool NaturalWonderRelic::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23719b0
-bool TreatCapitalAsHolyCity::Initialize(bool value) {
-    enable = value;
+bool TreatCapitalAsHolyCity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bValue = args.GetBooleanValue("Value", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2371a10
-bool TreatCapitalAsHolyCity::Apply(GameCore::Player::Religion& subject) const {
-    subject.SetTreatAllyCapitalAsHolyCity(enable);
+bool TreatCapitalAsHolyCity::Apply(PlayerReference player) {
+    player->EditReligion()->SetTreatAllyCapitalAsHolyCity(m_bValue);
     return true;
 }
 
 // Linux XP2 RVA 0x2371a30
-bool TreatCapitalAsHolyCity::Remove(GameCore::Player::Religion& subject) const {
-    subject.SetTreatAllyCapitalAsHolyCity(!enable);
+bool TreatCapitalAsHolyCity::Remove(PlayerReference player) {
+    player->EditReligion()->SetTreatAllyCapitalAsHolyCity(!m_bValue);
     return true;
 }
 
 // Linux XP2 RVA 0x23af780
-bool TreatHolySiteAsHolyCity::Initialize(bool value) {
-    enable = value;
+bool TreatHolySiteAsHolyCity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bValue = args.GetBooleanValue("Value", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23af7e0
-bool TreatHolySiteAsHolyCity::Apply(GameCore::Player::Religion& subject) const {
-    subject.SetTreatHolySitesAsHolyCities(enable);
+bool TreatHolySiteAsHolyCity::Apply(PlayerReference player) {
+    player->EditReligion()->SetTreatHolySitesAsHolyCities(m_bValue);
     return true;
 }
 
 // Linux XP2 RVA 0x23af800
-bool TreatHolySiteAsHolyCity::Remove(GameCore::Player::Religion& subject) const {
-    subject.SetTreatHolySitesAsHolyCities(!enable);
+bool TreatHolySiteAsHolyCity::Remove(PlayerReference player) {
+    player->EditReligion()->SetTreatHolySitesAsHolyCities(!m_bValue);
     return true;
 }
 
@@ -977,21 +983,6 @@ const char* AdjustCityReligionIgnorePressure::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x23a3640
 void AdjustCityReligionIgnorePressure::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x257c830
-void AdjustCityReligionIgnorePressure::Construct() {
-    /* XP2 assembly
-    0x257c830: push   rbx
-    0x257c831: mov    rbx,rdi
-    0x257c834: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x257c839: mov    rax,QWORD PTR [rip+0x159dcd8]        # 3b1a518 <vtable for GameEffects::Effects::AdjustCityReligionIgnorePressure+0xc9680>
-    0x257c840: add    rax,0x10
-    0x257c844: mov    QWORD PTR [rbx],rax
-    0x257c847: pop    rbx
-    0x257c848: ret
-    */
-    ::xp2::unimplemented(0x257c830);
-}
-
 // Linux XP2 RVA 0x23a3700
 const char* AdjustCityReligionPressure::GetTypeName() { return "EFFECT_ADJUST_CITY_RELIGION_PRESSURE"; }
 
@@ -1030,21 +1021,6 @@ const char* AdjustGainsFounderBeliefMajorityReligion::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x234cab0
 void AdjustGainsFounderBeliefMajorityReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x248caa0
-void AdjustGainsFounderBeliefMajorityReligion::Construct() {
-    /* XP2 assembly
-    0x248caa0: push   rbx
-    0x248caa1: mov    rbx,rdi
-    0x248caa4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x248caa9: mov    rax,QWORD PTR [rip+0x168b5f8]        # 3b180a8 <vtable for GameEffects::Effects::AdjustGainsFounderBeliefMajorityReligion+0xda540>
-    0x248cab0: add    rax,0x10
-    0x248cab4: mov    QWORD PTR [rbx],rax
-    0x248cab7: pop    rbx
-    0x248cab8: ret
-    */
-    ::xp2::unimplemented(0x248caa0);
-}
 
 // Linux XP2 RVA 0x234e690
 const char* AdjustPlayerFaithFromDispersal::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FAITH_FROM_DISPERSAL"; }
@@ -1416,21 +1392,6 @@ const char* AdoptAllyFoundedReligions::GetTypeName() { return "EFFECT_ADOPT_ALLY
 // Linux XP2 RVA 0x235cee0
 void AdoptAllyFoundedReligions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24cebe0
-void AdoptAllyFoundedReligions::Construct() {
-    /* XP2 assembly
-    0x24cebe0: push   rbx
-    0x24cebe1: mov    rbx,rdi
-    0x24cebe4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24cebe9: mov    rax,QWORD PTR [rip+0x1644f90]        # 3b13b80 <vtable for GameEffects::Effects::AdoptAllyFoundedReligions+0xce718>
-    0x24cebf0: add    rax,0x10
-    0x24cebf4: mov    QWORD PTR [rbx],rax
-    0x24cebf7: pop    rbx
-    0x24cebf8: ret
-    */
-    ::xp2::unimplemented(0x24cebe0);
-}
-
 // Linux XP2 RVA 0x236bb10
 const char* GrantPlayerFaithFromHarvest::GetTypeName() { return "EFFECT_GRANT_PLAYER_FAITH_FROM_HARVEST"; }
 
@@ -1537,21 +1498,6 @@ void TreatCapitalAsHolyCity::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x24fad50
-void TreatCapitalAsHolyCity::Construct() {
-    /* XP2 assembly
-    0x24fad50: push   rbx
-    0x24fad51: mov    rbx,rdi
-    0x24fad54: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24fad59: mov    rax,QWORD PTR [rip+0x16102b8]        # 3b0b018 <vtable for GameEffects::Effects::TreatCapitalAsHolyCity+0xc06e0>
-    0x24fad60: add    rax,0x10
-    0x24fad64: mov    QWORD PTR [rbx],rax
-    0x24fad67: pop    rbx
-    0x24fad68: ret
-    */
-    ::xp2::unimplemented(0x24fad50);
-}
-
 // Linux XP2 RVA 0x23af740
 const char* TreatHolySiteAsHolyCity::GetTypeName() { return "EFFECT_TREAT_HOLY_SITE_AS_HOLY_CITY"; }
 
@@ -1560,21 +1506,6 @@ void TreatHolySiteAsHolyCity::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("Value")
         .ArgumentType("bool")
         .IsRequired();
-}
-
-// XP2 pending 0x25a4080
-void TreatHolySiteAsHolyCity::Construct() {
-    /* XP2 assembly
-    0x25a4080: push   rbx
-    0x25a4081: mov    rbx,rdi
-    0x25a4084: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25a4089: mov    rax,QWORD PTR [rip+0x1570a78]        # 3b14b08 <vtable for GameEffects::Effects::TreatHolySiteAsHolyCity+0xbf188>
-    0x25a4090: add    rax,0x10
-    0x25a4094: mov    QWORD PTR [rbx],rax
-    0x25a4097: pop    rbx
-    0x25a4098: ret
-    */
-    ::xp2::unimplemented(0x25a4080);
 }
 
 } // namespace GameEffects::Effects

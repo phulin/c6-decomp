@@ -52,9 +52,9 @@ rva	implementation	test	status	limits
 0x23d16a0	GameEffects::Effects::AdjustGrievanceGeneration::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
 0x23d16c0	GameEffects::Effects::AdjustGrievanceGeneration::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
 0x23d16e0	GameEffects::Effects::AdjustGrievanceGeneration::SupportsRemove	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
-0x23dc750	GameEffects::Effects::DisableGrievanceDecay::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Resolved effect arguments
-0x23dc7c0	GameEffects::Effects::DisableGrievanceDecay::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
-0x23dc7e0	GameEffects::Effects::DisableGrievanceDecay::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
+0x23dc750	GameEffects::Effects::DisableGrievanceDecay::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	ArgumentProcessor reads Disable, default true. See tools/amount_effects.py.
+0x23dc7c0	GameEffects::Effects::DisableGrievanceDecay::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	EditDiplomacy() then SetGrievanceDecayDisabled with the stored flag.
+0x23dc7e0	GameEffects::Effects::DisableGrievanceDecay::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	EditDiplomacy() then SetGrievanceDecayDisabled with the inverted flag.
 0x23dc810	GameEffects::Effects::DisableGrievanceDecay::SupportsRemove	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
 0x23dd500	GameEffects::Effects::PlayerAdjustFavorFromDelegations::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23dd580	GameEffects::Effects::PlayerAdjustFavorFromDelegations::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-

@@ -95,6 +95,8 @@ struct Gold {
     std::int32_t plot_cost_modifier = 0, gold_per_citizen = 0;
     bool purchase_districts = false;
 
+    void SetCanPurchaseDistricts(bool);
+    [[nodiscard]] bool CanPurchaseDistricts() const;
     [[nodiscard]] static Gold Construct() noexcept;
     ~Gold();
     Gold& operator=(const Gold&);

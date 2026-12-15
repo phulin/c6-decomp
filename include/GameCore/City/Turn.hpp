@@ -17,7 +17,6 @@
 namespace GameCore::City { struct Instance; }
 namespace Simulation::Map { struct CityPlotView; }
 namespace GameCore::Map::Improvement { struct Yields; }
-namespace GameCore::Unit { struct Manager; }
 namespace Simulation::Initialization { struct GrantPlayer; struct StartingGrants; }
 
 namespace Simulation {
@@ -184,7 +183,7 @@ struct Combat {
     void ChangeAntiAirDefenseBonus(std::int32_t delta) noexcept;
     void ChangeCityCombatBonus(std::int32_t delta) noexcept;
     void ChangeCityFriendlyCombatBonus(std::int32_t delta) noexcept;
-    void SetSiegeProtection(bool value, GameCore::Unit::Manager&);
+    void SetSiegeProtection(bool value);
     [[nodiscard]] std::int32_t GetInnerDefenseStrengthModifier() const noexcept;
     [[nodiscard]] std::int32_t GetOuterDefenseStrengthModifier() const noexcept;
     [[nodiscard]] std::int32_t GetAntiAirDefenseBonus() const noexcept;

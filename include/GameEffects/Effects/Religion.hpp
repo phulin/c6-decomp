@@ -217,18 +217,19 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2435bb0
-struct AdjustCityReligionIgnorePressure {
-    bool enable = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::City::Religion& subject) const;
-    bool Remove(GameCore::City::Religion& subject) const;
+// Linux XP2 RVA 0x2435bb0 0x257c830
+struct AdjustCityReligionIgnorePressure : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x257c830
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    bool m_bEnable;
 };
 
 // Linux XP2 RVA 0x2431bf0 0x2488f80
@@ -260,32 +261,34 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2431d60
-struct AdjustGainsFounderBeliefMajorityReligion {
-    bool enable = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
+// Linux XP2 RVA 0x2431d60 0x248caa0
+struct AdjustGainsFounderBeliefMajorityReligion : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x248caa0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    bool m_Enable;
 };
 
-// Linux XP2 RVA 0x2433940
-struct AdoptAllyFoundedReligions {
-    bool enable = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
+// Linux XP2 RVA 0x2433940 0x24cebe0
+struct AdoptAllyFoundedReligions : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24cebe0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    bool m_bAdopt;
 };
 
 // Linux XP2 RVA 0x2432900
@@ -552,32 +555,34 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2434dc0
-struct TreatCapitalAsHolyCity {
-    bool enable = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
+// Linux XP2 RVA 0x2434dc0 0x24fad50
+struct TreatCapitalAsHolyCity : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24fad50
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    bool m_bValue;
 };
 
-// Linux XP2 RVA 0x2436f20
-struct TreatHolySiteAsHolyCity {
-    bool enable = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
+// Linux XP2 RVA 0x2436f20 0x25a4080
+struct TreatHolySiteAsHolyCity : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25a4080
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    bool m_bValue;
 };
 
 // Linux XP2 RVA 0x2438120

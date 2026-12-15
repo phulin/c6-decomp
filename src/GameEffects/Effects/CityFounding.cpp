@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/CityFounding.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -232,20 +233,21 @@ bool NoCultureBorderExpansion::Remove(GameCore::City::Instance& city) const {
 }
 
 // Linux XP2 RVA 0x23a4950
-bool AdjustDisableSettling::Initialize(bool value) {
-    disabled = value;
+bool AdjustDisableSettling::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bDisable = args.GetBooleanValue("Disabled", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23a49b0
-bool AdjustDisableSettling::Apply(Simulation::Initialization::GrantPlayer& player) const {
-    player.SetSettlingDisabled(disabled);
+bool AdjustDisableSettling::Apply(PlayerReference player) {
+    player->EditUnits()->SetSettlingDisabled(m_bDisable);
     return true;
 }
 
 // Linux XP2 RVA 0x23a49d0
-bool AdjustDisableSettling::Remove(Simulation::Initialization::GrantPlayer& player) const {
-    player.SetSettlingDisabled(!disabled);
+bool AdjustDisableSettling::Remove(PlayerReference player) {
+    player->EditUnits()->SetSettlingDisabled(!m_bDisable);
     return true;
 }
 
@@ -341,21 +343,6 @@ const char* AdjustDisableSettling::GetTypeName() { return "EFFECT_ADJUST_DISABLE
 
 // Linux XP2 RVA 0x23a4940
 void AdjustDisableSettling::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2581930
-void AdjustDisableSettling::Construct() {
-    /* XP2 assembly
-    0x2581930: push   rbx
-    0x2581931: mov    rbx,rdi
-    0x2581934: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2581939: mov    rax,QWORD PTR [rip+0x158d810]        # 3b0f150 <vtable for GameEffects::Effects::AdjustDisableSettling+0xbd978>
-    0x2581940: add    rax,0x10
-    0x2581944: mov    QWORD PTR [rbx],rax
-    0x2581947: pop    rbx
-    0x2581948: ret
-    */
-    ::xp2::unimplemented(0x2581930);
-}
 
 // Linux XP2 RVA 0x2352ed0
 const char* AdjustPlotYield::GetTypeName() { return "EFFECT_ADJUST_PLOT_YIELD"; }

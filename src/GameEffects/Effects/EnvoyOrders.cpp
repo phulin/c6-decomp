@@ -50,20 +50,21 @@ bool AdjustInfluencePointsPerTurn::Remove(Simulation::Influence::EnvoyPlayer& p)
 }
 
 // Linux XP2 RVA 0x23a4750
-bool AdjustDisableInfluence::Initialize(std::optional<bool> value) {
-    disable = value.value_or(false);
+bool AdjustDisableInfluence::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bDisable = args.GetBooleanValue("Disable", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23a47b0
-bool AdjustDisableInfluence::Apply(Simulation::Influence::EnvoyPlayer& p) const {
-    p.influence.SetNotEarningPoints(disable);
+bool AdjustDisableInfluence::Apply(PlayerReference player) {
+    player->EditInfluence()->SetNotEarningPoints(m_bDisable);
     return true;
 }
 
 // Linux XP2 RVA 0x23a47d0
-bool AdjustDisableInfluence::Remove(Simulation::Influence::EnvoyPlayer& p) const {
-    p.influence.SetNotEarningPoints(!disable);
+bool AdjustDisableInfluence::Remove(PlayerReference player) {
+    player->EditInfluence()->SetNotEarningPoints(!m_bDisable);
     return true;
 }
 
@@ -329,21 +330,6 @@ const char* AdjustDisableInfluence::GetTypeName() { return "EFFECT_ADJUST_DISABL
 
 // Linux XP2 RVA 0x23a4740
 void AdjustDisableInfluence::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2580e70
-void AdjustDisableInfluence::Construct() {
-    /* XP2 assembly
-    0x2580e70: push   rbx
-    0x2580e71: mov    rbx,rdi
-    0x2580e74: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2580e79: mov    rax,QWORD PTR [rip+0x1586210]        # 3b07090 <vtable for GameEffects::Effects::AdjustDisableInfluence+0xb59f8>
-    0x2580e80: add    rax,0x10
-    0x2580e84: mov    QWORD PTR [rbx],rax
-    0x2580e87: pop    rbx
-    0x2580e88: ret
-    */
-    ::xp2::unimplemented(0x2580e70);
-}
 
 // Linux XP2 RVA 0x234b200
 const char* AdjustDuplicateFirstInfluenceToken::GetTypeName() { return "EFFECT_ADJUST_DUPLICATE_FIRST_INFLUENCE_TOKEN"; }

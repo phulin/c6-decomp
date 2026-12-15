@@ -32,9 +32,9 @@ rva	implementation	test	status	limits
 0x234c9d0	GameEffects::Effects::AdjustGainsAllFollowerBeliefs::Initialize	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	Resolved argument values
 0x234ca40	GameEffects::Effects::AdjustGainsAllFollowerBeliefs::Apply	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
 0x234ca70	GameEffects::Effects::AdjustGainsAllFollowerBeliefs::Remove	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x234cac0	GameEffects::Effects::AdjustGainsFounderBeliefMajorityReligion::Initialize	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	Resolved argument values
-0x234cb20	GameEffects::Effects::AdjustGainsFounderBeliefMajorityReligion::Apply	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x234cb40	GameEffects::Effects::AdjustGainsFounderBeliefMajorityReligion::Remove	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
+0x234cac0	GameEffects::Effects::AdjustGainsFounderBeliefMajorityReligion::Initialize	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	ArgumentProcessor reads Enable, default false. See tools/amount_effects.py.
+0x234cb20	GameEffects::Effects::AdjustGainsFounderBeliefMajorityReligion::Apply	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	EditReligion() then SetFounderBeliefOfMajorityReligion with the stored flag.
+0x234cb40	GameEffects::Effects::AdjustGainsFounderBeliefMajorityReligion::Remove	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	EditReligion() then SetFounderBeliefOfMajorityReligion with the inverted flag.
 0x234e6b0	GameEffects::Effects::AdjustPlayerFaithFromDispersal::Initialize	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	Resolved argument values
 0x234e730	GameEffects::Effects::AdjustPlayerFaithFromDispersal::Apply	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
 0x234e750	GameEffects::Effects::AdjustPlayerFaithFromDispersal::Remove	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
@@ -80,9 +80,9 @@ rva	implementation	test	status	limits
 0x235b680	GameEffects::Effects::AdjustUnitSpreadCharges::DetachModifier	tests/GameEffects/Effects/Religion.cpp charges	implemented	Player unit manager lookup supplied
 0x235b6c0	GameEffects::Effects::AdjustUnitSpreadCharges::Apply	tests/GameEffects/Effects/Religion.cpp charges	implemented	-
 0x235b700	GameEffects::Effects::AdjustUnitSpreadCharges::Remove	tests/GameEffects/Effects/Religion.cpp charges	implemented	-
-0x235cef0	GameEffects::Effects::AdoptAllyFoundedReligions::Initialize	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	Resolved argument values
-0x235cf50	GameEffects::Effects::AdoptAllyFoundedReligions::Apply	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x235cf70	GameEffects::Effects::AdoptAllyFoundedReligions::Remove	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
+0x235cef0	GameEffects::Effects::AdoptAllyFoundedReligions::Initialize	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	ArgumentProcessor reads Adopt, default false. See tools/amount_effects.py.
+0x235cf50	GameEffects::Effects::AdoptAllyFoundedReligions::Apply	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	EditReligion() then SetAdoptsAllyFoundedReligions with the stored flag.
+0x235cf70	GameEffects::Effects::AdoptAllyFoundedReligions::Remove	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	EditReligion() then SetAdoptsAllyFoundedReligions with the inverted flag.
 0x236bb30	GameEffects::Effects::GrantPlayerFaithFromHarvest::Initialize	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	Resolved argument values
 0x236bbb0	GameEffects::Effects::GrantPlayerFaithFromHarvest::Apply	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
 0x236bbd0	GameEffects::Effects::GrantPlayerFaithFromHarvest::Remove	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
@@ -98,12 +98,12 @@ rva	implementation	test	status	limits
 0x236fd60	GameEffects::Effects::NaturalWonderRelic::Apply	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
 0x236fd80	GameEffects::Effects::NaturalWonderRelic::Remove	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
 0x236fda0	GameEffects::Effects::NaturalWonderRelic::SupportsRemove	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
-0x23719b0	GameEffects::Effects::TreatCapitalAsHolyCity::Initialize	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	Resolved argument values
-0x2371a10	GameEffects::Effects::TreatCapitalAsHolyCity::Apply	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
-0x2371a30	GameEffects::Effects::TreatCapitalAsHolyCity::Remove	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
-0x23a3650	GameEffects::Effects::AdjustCityReligionIgnorePressure::Initialize	tests/GameEffects/Effects/Religion.cpp pressure	implemented	Resolved argument values
-0x23a36b0	GameEffects::Effects::AdjustCityReligionIgnorePressure::Apply	tests/GameEffects/Effects/Religion.cpp pressure	implemented	-
-0x23a36d0	GameEffects::Effects::AdjustCityReligionIgnorePressure::Remove	tests/GameEffects/Effects/Religion.cpp pressure	implemented	-
+0x23719b0	GameEffects::Effects::TreatCapitalAsHolyCity::Initialize	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	ArgumentProcessor reads Value, default false. See tools/amount_effects.py.
+0x2371a10	GameEffects::Effects::TreatCapitalAsHolyCity::Apply	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	EditReligion() then SetTreatAllyCapitalAsHolyCity with the stored flag.
+0x2371a30	GameEffects::Effects::TreatCapitalAsHolyCity::Remove	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	EditReligion() then SetTreatAllyCapitalAsHolyCity with the inverted flag.
+0x23a3650	GameEffects::Effects::AdjustCityReligionIgnorePressure::Initialize	tests/GameEffects/Effects/Religion.cpp pressure	implemented	ArgumentProcessor reads Enable, default false. See tools/amount_effects.py.
+0x23a36b0	GameEffects::Effects::AdjustCityReligionIgnorePressure::Apply	tests/GameEffects/Effects/Religion.cpp pressure	implemented	EditReligion() then SetReligionIgnorePressure with the stored flag.
+0x23a36d0	GameEffects::Effects::AdjustCityReligionIgnorePressure::Remove	tests/GameEffects/Effects/Religion.cpp pressure	implemented	EditReligion() then SetReligionIgnorePressure with the inverted flag.
 0x23a3720	GameEffects::Effects::AdjustCityReligionPressure::Initialize	tests/GameEffects/Effects/Religion.cpp pressure	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23a37a0	GameEffects::Effects::AdjustCityReligionPressure::Apply	tests/GameEffects/Effects/Religion.cpp pressure	implemented	-
 0x23a37c0	GameEffects::Effects::AdjustCityReligionPressure::Remove	tests/GameEffects/Effects/Religion.cpp pressure	implemented	-
@@ -120,9 +120,9 @@ rva	implementation	test	status	limits
 0x23ae710	GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::Apply	tests/GameEffects/Effects/Religion.cpp emergency_pressure	implemented	Bind emergency context lookup, ever-alive cities and pressure subscribers
 0x23aea20	GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::Remove	tests/GameEffects/Effects/Religion.cpp emergency_pressure	implemented	-
 0x23aea30	GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::SupportsRemove	tests/GameEffects/Effects/Religion.cpp emergency_pressure	implemented	-
-0x23af780	GameEffects::Effects::TreatHolySiteAsHolyCity::Initialize	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	Resolved argument values
-0x23af7e0	GameEffects::Effects::TreatHolySiteAsHolyCity::Apply	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
-0x23af800	GameEffects::Effects::TreatHolySiteAsHolyCity::Remove	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
+0x23af780	GameEffects::Effects::TreatHolySiteAsHolyCity::Initialize	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	ArgumentProcessor reads Value, default false. See tools/amount_effects.py.
+0x23af7e0	GameEffects::Effects::TreatHolySiteAsHolyCity::Apply	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	EditReligion() then SetTreatHolySitesAsHolyCities with the stored flag.
+0x23af800	GameEffects::Effects::TreatHolySiteAsHolyCity::Remove	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	EditReligion() then SetTreatHolySitesAsHolyCities with the inverted flag.
 0x23d57c0	GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure::Initialize	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	Resolved argument values
 0x23d58a0	GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure::Apply	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
 0x23d58f0	GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure::Remove	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-

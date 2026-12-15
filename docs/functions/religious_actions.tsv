@@ -3,9 +3,9 @@ rva	implementation	test	status	limits
 0x2353a20	GameEffects::Effects::AdjustReligiousCombatLoss::Apply	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Resolved founder player.
 0x2353a60	GameEffects::Effects::AdjustReligiousCombatLoss::Remove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Resolved founder player.
 0x2353aa0	GameEffects::Effects::AdjustReligiousCombatLoss::SupportsRemove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
-0x23a3580	GameEffects::Effects::AdjustCityReligionIgnoreCombat::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Resolved effect arguments.
-0x23a35e0	GameEffects::Effects::AdjustCityReligionIgnoreCombat::Apply	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
-0x23a3600	GameEffects::Effects::AdjustCityReligionIgnoreCombat::Remove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
+0x23a3580	GameEffects::Effects::AdjustCityReligionIgnoreCombat::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	ArgumentProcessor reads Enable, default false. See tools/amount_effects.py.
+0x23a35e0	GameEffects::Effects::AdjustCityReligionIgnoreCombat::Apply	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	EditReligion() then SetReligionIgnoreCombat with the stored flag.
+0x23a3600	GameEffects::Effects::AdjustCityReligionIgnoreCombat::Remove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	EditReligion() then SetReligionIgnoreCombat with the inverted flag.
 0x23a3800	GameEffects::Effects::AdjustCityReligiousCombatBonus::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23a3880	GameEffects::Effects::AdjustCityReligiousCombatBonus::Apply	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
 0x23a38a0	GameEffects::Effects::AdjustCityReligiousCombatBonus::Remove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-

@@ -22,19 +22,20 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2435d80
-struct AdjustDisableInfluence {
-    bool disable = false;
-    bool Initialize(std::optional<bool> value);
-    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
-    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2435d80 0x2580e70
+struct AdjustDisableInfluence : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2580e70
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    bool m_bDisable;
 };
 
 // Linux XP2 RVA 0x24321d0

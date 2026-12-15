@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x234e5d0	GameEffects::Effects::AdjustPlayerEnforceBorders::Initialize	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	Resolved Enable argument
-0x234e640	GameEffects::Effects::AdjustPlayerEnforceBorders::Apply	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	-
-0x234e660	GameEffects::Effects::AdjustPlayerEnforceBorders::Remove	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	-
+0x234e5d0	GameEffects::Effects::AdjustPlayerEnforceBorders::Initialize	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	ArgumentProcessor reads Enable, default true. See tools/amount_effects.py.
+0x234e640	GameEffects::Effects::AdjustPlayerEnforceBorders::Apply	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	EditDiplomacy() then SetCanEnforceBorders with the stored flag.
+0x234e660	GameEffects::Effects::AdjustPlayerEnforceBorders::Remove	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	EditDiplomacy() then SetCanEnforceBorders with the inverted flag.
 0x234f690	GameEffects::Effects::AdjustPlayerOtherGovernmentIntolerance::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved Q8 arguments
 0x234f760	GameEffects::Effects::AdjustPlayerOtherGovernmentIntolerance::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
 0x234f7a0	GameEffects::Effects::AdjustPlayerOtherGovernmentIntolerance::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-

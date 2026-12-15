@@ -794,16 +794,25 @@ bool Treasury::CanAffordPlot(std::uint32_t id, Simulation::PlotCoord location, c
 
 } // namespace GameCore::Player
 
-namespace Simulation {
+namespace GameCore::City {
 
 // Linux XP2 RVA 0x2428500
-void CityPurchase::SetCanPurchaseDistricts(bool value) noexcept {
-    (gold ? gold->purchase_districts : purchase_districts) = value;
-}
+void Gold::SetCanPurchaseDistricts(bool value) { purchase_districts = value; }
 
 // Linux XP2 RVA 0x2705c40
+bool Gold::CanPurchaseDistricts() const { return purchase_districts; }
+
+} // namespace GameCore::City
+
+namespace Simulation {
+
+void CityPurchase::SetCanPurchaseDistricts(bool value) noexcept {
+    if (gold) gold->SetCanPurchaseDistricts(value);
+    else purchase_districts = value;
+}
+
 bool CityPurchase::CanPurchaseDistricts() const noexcept {
-    return gold ? gold->purchase_districts : purchase_districts;
+    return gold ? gold->CanPurchaseDistricts() : purchase_districts;
 }
 
 // A caller with an external governor effects manager can supply its own count.

@@ -12,18 +12,19 @@ namespace GameCore::Player { struct Culture; struct Diplomacy; }
 namespace GameEffects::Effects {
 
 // Argument values have passed through the effect parameter processor.
-// Linux XP2 RVA 0x2432040
-struct AdjustPlayerEnforceBorders {
-    bool enable = true;
-    bool Initialize(bool value = true);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
+// Linux XP2 RVA 0x2432040 0x24946e0
+struct AdjustPlayerEnforceBorders : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24946e0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    bool m_bEnable;
 };
 
 // Linux XP2 RVA 0x24374f0
@@ -250,19 +251,20 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2438ae0
-struct DisableGrievanceDecay {
-    bool disable = true;
-    bool Initialize(bool value = true);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2438ae0 0x261d500
+struct DisableGrievanceDecay : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x261d500
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    bool m_Disable;
 };
 
 // Linux XP2 RVA 0x2436700 0x2436730

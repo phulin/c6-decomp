@@ -497,20 +497,21 @@ bool AdjustPlayerNoCapResource::Remove(GameCore::Player::Resources& player) cons
 }
 
 // Linux XP2 RVA 0x234e9d0
-bool AdjustPlayerFullAccessOneStrategic::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    access = args.access;
+bool AdjustPlayerFullAccessOneStrategic::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Access = args.GetBooleanValue("Access", false);
     return true;
 }
 
 // Linux XP2 RVA 0x234ea30
-bool AdjustPlayerFullAccessOneStrategic::Apply(GameCore::Player::Resources& player) const {
-    player.SetFullAccessOneStrategic(access);
+bool AdjustPlayerFullAccessOneStrategic::Apply(PlayerReference player) {
+    player->EditResources()->SetFullAccessOneStrategic(m_Access);
     return true;
 }
 
 // Linux XP2 RVA 0x234ea50
-bool AdjustPlayerFullAccessOneStrategic::Remove(GameCore::Player::Resources& player) const {
-    player.SetFullAccessOneStrategic(!access);
+bool AdjustPlayerFullAccessOneStrategic::Remove(PlayerReference player) {
+    player->EditResources()->SetFullAccessOneStrategic(!m_Access);
     return true;
 }
 
@@ -748,21 +749,6 @@ const char* AdjustPlayerFullAccessOneStrategic::GetTypeName() { return "EFFECT_A
 void AdjustPlayerFullAccessOneStrategic::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("Access")
         .ArgumentType("bool");
-}
-
-// XP2 pending 0x2495c60
-void AdjustPlayerFullAccessOneStrategic::Construct() {
-    /* XP2 assembly
-    0x2495c60: push   rbx
-    0x2495c61: mov    rbx,rdi
-    0x2495c64: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2495c69: mov    rax,QWORD PTR [rip+0x167db88]        # 3b137f8 <vtable for GameEffects::Effects::AdjustPlayerFullAccessOneStrategic+0xd4ba0>
-    0x2495c70: add    rax,0x10
-    0x2495c74: mov    QWORD PTR [rbx],rax
-    0x2495c77: pop    rbx
-    0x2495c78: ret
-    */
-    ::xp2::unimplemented(0x2495c60);
 }
 
 // Linux XP2 RVA 0x23d3e20

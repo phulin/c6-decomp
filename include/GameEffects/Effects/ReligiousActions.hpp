@@ -79,18 +79,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2435b90
-struct AdjustCityReligionIgnoreCombat {
-    bool enable = false;
-    bool Initialize(std::optional<bool> enabled = {});
-    bool Apply(GameCore::City::Religion&) const;
-    bool Remove(GameCore::City::Religion&) const;
+// Linux XP2 RVA 0x2435b90 0x257c2d0
+struct AdjustCityReligionIgnoreCombat : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x257c2d0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    bool m_bEnable;
 };
 
 // Linux XP2 RVA 0x2436520 0x2594880

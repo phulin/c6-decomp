@@ -1,5 +1,5 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
-#include "AmountEffectFixture.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameEffects/Validation.hpp"
 #include "GameEffects/EventInterfaces.hpp"
@@ -772,13 +772,12 @@ void test_preview() {
     auto& p = f.w.players[0];
     auto& h = f.handler;
     check(h.hash == 0x5733ac6c && GameCore::Unit::Operations::FoundCity::GetOperationHash() == h.hash, "handler");
-    GameEffects::Effects::AdjustDisableSettling effect;
-    check(effect.Initialize() && effect.SupportsRemove() && effect.Apply(f.roster()) &&
-          !f.roster().IsSettlingDisabled() && effect.Remove(f.roster()) && f.roster().IsSettlingDisabled(),
-          "missing Disabled means false, removal writes the opposite");
-    check(effect.Initialize(true) && effect.Apply(f.roster()) && f.roster().IsSettlingDisabled() &&
-          !h.CanStart(manager, {}, center, true), "disabled");
-    check(effect.Remove(f.roster()) && !f.roster().IsSettlingDisabled(), "settling restored");
+    Test::GrantAmountFixture live{f, f.w};
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustDisableSettling>(
+        live, live.recipient, "Disabled", false, [&] { return f.roster().IsSettlingDisabled(); });
+    auto effect = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustDisableSettling>(live, "true", "Disabled");
+    check(effect->Apply(live.recipient, 0) && !h.CanStart(manager, {}, center, true), "disabled");
+    check(effect->Remove(live.recipient, 0) && !f.roster().IsSettlingDisabled(), "settling restored");
     f.unit().type = -1;
     check(!h.CanStart(manager, {}, center, false), "missing type");
     f.unit().type = 21;

@@ -118,18 +118,18 @@ void beliefs() {
     p.SetGainsAllFollowerBeliefs(false);
     check(all.Initialize(true) && all.Apply(p) && p.GainsAllFollowerBeliefs() &&
           all.Remove(p) && !p.GainsAllFollowerBeliefs(), "all follower beliefs");
-    GameEffects::Effects::AdjustGainsFounderBeliefMajorityReligion majority;
-    p.SetFounderBeliefOfMajorityReligion(false);
-    check(majority.Initialize(true) && majority.Apply(p) && p.GainsFounderBeliefOfMajorityReligion() &&
-          majority.Remove(p) && !p.GainsFounderBeliefOfMajorityReligion(), "majority founder benefit");
-    GameEffects::Effects::AdoptAllyFoundedReligions adopt;
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustGainsFounderBeliefMajorityReligion>(
+        live, live.recipient, "Enable", false, [&] { return p.GainsFounderBeliefOfMajorityReligion(); });
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdoptAllyFoundedReligions>(
+        live, live.recipient, "Adopt", false, [&] { return p.AdoptsAllyFoundedReligions(); });
+    auto adopt = Simulation::Test::CreateAmount<GameEffects::Effects::AdoptAllyFoundedReligions>(live, "true", "Adopt");
     p.SetAdoptsAllyFoundedReligions(false);
     p.suzerain = 1;
     City city{1, 0};
     rel::CityView view{city, p, center};
     GameCore::City::Religion local{&view};
-    check(adopt.Initialize(true) && adopt.Apply(p) && p.AdoptsAllyFoundedReligions() &&
-          local.ComputeReligiousMajority(game) == 2 && adopt.Remove(p) &&
+    check(adopt->Apply(live.recipient, 0) && p.AdoptsAllyFoundedReligions() &&
+          local.ComputeReligiousMajority(game) == 2 && adopt->Remove(live.recipient, 0) &&
           !p.AdoptsAllyFoundedReligions() && local.ComputeReligiousMajority(game) == -1,
           "suzerain adoption and removal");
 
@@ -158,7 +158,9 @@ void pressure() {
     rel::CityView first{city, player, center}, second{city, rival, {2, 4}};
     auto& source = live.city.faith;
     source.parent = &first;
-    GameCore::City::Religion target{&second};
+    auto destination = std::make_unique<Simulation::Test::CityProductionFixture>();
+    auto& target = destination->city.faith;
+    target.parent = &second;
     source.majority = 1;
     target.majority = 2;
     const auto pressure = [&] { return player.GetAdjacentCityReligiousPressure(1, source, target, game); };
@@ -176,9 +178,12 @@ void pressure() {
     auto city_bonus = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityReligionPressure>(live, "-0.00390625");
     check(ApplyAmount(live, city_bonus, "m_kReligion") && pressure() == 381 &&
           RemoveAmount(live, city_bonus, "m_kReligion") && pressure() == 384, "city pressure stacks before division");
-    GameEffects::Effects::AdjustCityReligionIgnorePressure ignore;
-    check(ignore.Initialize(true) && ignore.Apply(target) && pressure() == 0 &&
-          ignore.Remove(target) && pressure() == 384, "foreign pressure blocked");
+    auto& other = *destination;
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustCityReligionIgnorePressure>(
+        other, other.subject, "Enable", false, [&] { return target.IsReligionIgnorePressure(); }, &Simulation::Test::ComponentDirty(other, "m_kReligion"));
+    auto ignore = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityReligionIgnorePressure>(other, "true", "Enable");
+    check(ignore->Apply(other.subject, 0) && pressure() == 0 &&
+          ignore->Remove(other.subject, 0) && pressure() == 384, "foreign pressure blocked");
     check(strength.Remove(player) && player.spread_tech == -1 && player.tech_modifier == 0 &&
           pressure() == 256 && distance.Remove(player) && pressure() == 0,
           "reset strength and directly reverse distance");
@@ -461,15 +466,20 @@ void trade_and_sites() {
     local.majority = 1;
     const auto pressure = [&] { return local.GetPressureFromCity(f.religions); };
     p.SetTreatHolySitesAsHolyCities(false);
-    GameEffects::Effects::TreatHolySiteAsHolyCity holy;
-    check(!p.TreatHolySitesAsHolyCities() && pressure() == 512 && holy.Initialize(true) &&
-          holy.Apply(p) && p.TreatHolySitesAsHolyCities() && pressure() == 1024 &&
-          holy.Remove(p) && pressure() == 512, "holy site uses holy city multiplier");
+    Simulation::Test::GrantAmountFixture live{f};
+    Simulation::Test::CheckBoolean<GameEffects::Effects::TreatHolySiteAsHolyCity>(
+        live, live.recipient, "Value", false, [&] { return p.TreatHolySitesAsHolyCities(); });
+    auto holy = Simulation::Test::CreateAmount<GameEffects::Effects::TreatHolySiteAsHolyCity>(live, "true", "Value");
+    check(!p.TreatHolySitesAsHolyCities() && pressure() == 512 &&
+          holy->Apply(live.recipient, 0) && p.TreatHolySitesAsHolyCities() && pressure() == 1024 &&
+          holy->Remove(live.recipient, 0) && pressure() == 512, "holy site uses holy city multiplier");
     site.present = false;
-    GameEffects::Effects::TreatCapitalAsHolyCity capital;
+    Simulation::Test::CheckBoolean<GameEffects::Effects::TreatCapitalAsHolyCity>(
+        live, live.recipient, "Value", false, [&] { return p.TreatAllyCapitalAsHolyCity(); });
+    auto capital = Simulation::Test::CreateAmount<GameEffects::Effects::TreatCapitalAsHolyCity>(live, "false", "Value");
     p.SetTreatAllyCapitalAsHolyCity(true);
-    check(capital.Initialize(false) && capital.Apply(p) && !p.TreatAllyCapitalAsHolyCity() &&
-          capital.Remove(p) && p.TreatAllyCapitalAsHolyCity() && pressure() == 256,
+    check(capital->Apply(live.recipient, 0) && !p.TreatAllyCapitalAsHolyCity() &&
+          capital->Remove(live.recipient, 0) && p.TreatAllyCapitalAsHolyCity() && pressure() == 256,
           "inverse removal with no suzerain");
     p.suzerain = 1;
     check(pressure() == 1024, "suzerain founded the city's majority");
@@ -644,12 +654,8 @@ int main() {
 
 // XP2 test 0x246baf0 AddReligiousUnit::AddReligiousUnit
 
-// XP2 test 0x257c830 AdjustCityReligionIgnorePressure::AdjustCityReligionIgnorePressure
-
 
 // XP2 test 0x248c540 AdjustGainsAllFollowerBeliefs::AdjustGainsAllFollowerBeliefs
-
-// XP2 test 0x248caa0 AdjustGainsFounderBeliefMajorityReligion::AdjustGainsFounderBeliefMajorityReligion
 
 // XP2 test 0x2494c40 AdjustPlayerFaithFromDispersal::AdjustPlayerFaithFromDispersal
 
@@ -683,8 +689,6 @@ int main() {
 
 // XP2 test 0x24c95b0 AdjustUnitSpreadCharges::AdjustUnitSpreadCharges
 
-// XP2 test 0x24cebe0 AdoptAllyFoundedReligions::AdoptAllyFoundedReligions
-
 // XP2 test 0x24e9710 GrantPlayerFaithFromHarvest::GrantPlayerFaithFromHarvest
 
 // XP2 test 0x24e9c70 GrantPlayerFaithFromRemoveFeature::GrantPlayerFaithFromRemoveFeature
@@ -692,7 +696,3 @@ int main() {
 // XP2 test 0x25a1a10 GrantReligiousPressureVersusEmergencyMembers::GrantReligiousPressureVersusEmergencyMembers
 
 // XP2 test 0x24f5110 NaturalWonderRelic::NaturalWonderRelic
-
-// XP2 test 0x24fad50 TreatCapitalAsHolyCity::TreatCapitalAsHolyCity
-
-// XP2 test 0x25a4080 TreatHolySiteAsHolyCity::TreatHolySiteAsHolyCity

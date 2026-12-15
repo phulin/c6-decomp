@@ -1,4 +1,4 @@
-"""Check XP2 scalar integer effects and their default- and value-initializing callers."""
+"""Check XP2 scalar integer and Boolean effects and their default- and value-initializing callers."""
 import argparse
 import json
 import re
@@ -21,6 +21,24 @@ KEYS = {
     "AdjustPlayerProgressDiffTradeBonus": "TechCivicsPerYield",
     "AdjustPlayerReligiousTourismReduction": "Modifier",
     "AdjustReligionBuildingDiscount": "Discount",
+}
+BOOLEAN_KEYS = {
+    "AdjustCitiesFreshWaterBonus": ("HasBonus", False),
+    "AdjustCityCanPurchaseDistricts": ("CanPurchase", False),
+    "AdjustCityReligionIgnoreCombat": ("Enable", False),
+    "AdjustCityReligionIgnorePressure": ("Enable", False),
+    "AdjustCitySiegeProtection": ("Protected", False),
+    "AdjustDisableInfluence": ("Disable", False),
+    "AdjustDisableSettling": ("Disabled", False),
+    "AdjustGainsFounderBeliefMajorityReligion": ("Enable", False),
+    "AdjustPlayerAllAlliancesProvideSharedVis": ("ShareVis", False),
+    "AdjustPlayerAlwaysFullReligiousTourism": ("Enable", False),
+    "AdjustPlayerEnforceBorders": ("Enable", True),
+    "AdjustPlayerFullAccessOneStrategic": ("Access", False),
+    "AdoptAllyFoundedReligions": ("Adopt", False),
+    "DisableGrievanceDecay": ("Disable", True),
+    "TreatCapitalAsHolyCity": ("Value", False),
+    "TreatHolySiteAsHolyCity": ("Value", False),
 }
 CITY_COUNTERS = {
     "AdjustCitySpyBonus": "1edd2e0 <GameCore::City::Instance::ChangeEspionageDefenseBonus(int)@plt>",
@@ -60,14 +78,18 @@ def verify_amounts(native, layouts, headers):
         owner = NS + name
         base, = layout["bases"]
         parent = base["name"]
+        kind = "bool" if name in BOOLEAN_KEYS else "int"
         require(layout["name"] == owner and parent in (NS + "CityEffect", NS + "PlayerEffect", NS + "UnitEffect") and
                 base["offset"] == 0 and base["access"] == "public" and layout["size"] == 16 and
-                [(m["type"], m["offset"]) for m in layout["members"] if "offset" in m] == [("int", 8)], owner)
+                [(m["type"], m["offset"]) for m in layout["members"] if "offset" in m] == [(kind, 8)], owner)
         methods = {m["name"]: m for m in layout["members"] if "rva" in m}
         ctor = methods[name]
         init = methods["Initialize"]
+        expected_init = template
+        if kind == "bool":
+            expected_init = normalized(native, "0x234e5d0" if BOOLEAN_KEYS[name][1] else "0x2345830")
         require(ctor["artificial"] and ctor["decl"] == name + "();" and init["virtual"] and
-                normalized(native, hex(init["rva"])) == template, owner)
+                normalized(native, hex(init["rva"])) == expected_init, owner)
         literal = KEY_LOAD.fullmatch(native.body(hex(init["rva"]))[5])
         require(literal, owner)
         literals[name] = int(literal[1], 16)
@@ -96,7 +118,8 @@ extern "C" void value_{name}(void* p) {{ new (p) {owner}(); }}""")
     with native.image.open("rb") as image:
         for name, address in literals.items():
             image.seek(address)
-            key = KEYS.get(name, "Amount").encode("ascii") + b"\0"
+            key = BOOLEAN_KEYS[name][0] if name in BOOLEAN_KEYS else KEYS.get(name, "Amount")
+            key = key.encode("ascii") + b"\0"
             require(image.read(len(key)) == key, f"{name}: wrong argument key")
         check_plt(native, image, imports)
     code = emitted(headers, [], source)
@@ -134,14 +157,39 @@ def candidates(native):
             if NS not in line:
                 continue
             t = json.loads(line)
+            name = t["short_name"]
+            kind = "bool" if name in BOOLEAN_KEYS else "int"
             if (t["name"] != NS + t["short_name"] or len(t["bases"]) != 1 or
                     t["bases"][0]["name"] not in (NS + "CityEffect", NS + "PlayerEffect", NS + "UnitEffect") or
-                    [(m["offset"], m["type"]) for m in t["members"] if "offset" in m] != [(8, "int")]):
+                    [(m["offset"], m["type"]) for m in t["members"] if "offset" in m] != [(8, kind)]):
                 continue
             methods = {m["name"]: hex(m["rva"]) for m in t["members"] if m.get("rva")}
             if ({"Initialize", "Apply", "Remove", t["short_name"]} <= methods.keys() and
-                    normalized(native, methods["Initialize"]) == template):
+                    (kind == "bool" or normalized(native, methods["Initialize"]) == template)):
                 yield t, methods
+
+
+def boolean_pair(native, layout, methods, source, field):
+    name = layout["short_name"]
+    key, default = BOOLEAN_KEYS[name]
+    subject = layout["bases"][0]["name"].removeprefix(NS).removesuffix("Effect")
+    init = re.search(r"bool " + name + r"::Initialize\(.*?\{([^}]+)\}", source, re.S)
+    require(init and f'{field} = args.GetBooleanValue("{key}", {str(default).lower()});' in init[1], name)
+    calls = None
+    for method, invert in (("Apply", ""), ("Remove", "!")):
+        body = native.body(methods[method])
+        editor = re.fullmatch(rf"call \w+ <GameCore::{subject}::Instance::Edit(\w+)\(\)@plt>", body[3])
+        require(editor, name)
+        setter = re.fullmatch(rf"call \w+ <GameCore::{subject}::{editor[1]}::(Set\w+)\(bool\)@plt>", body[-4])
+        load = (("xor esi,esi", "cmp BYTE PTR [rbx+0x8],0x0", "sete sil") if invert else
+                ("movzx esi,BYTE PTR [rbx+0x8]",))
+        require(setter and body == (*SAVE, "mov rdi,rsi", body[3], *load, "mov rdi,rax", body[-4],
+                                    "mov al,0x1", "pop rbx", "ret"), name)
+        require(not calls or calls == (body[3], body[-4]), name)
+        calls = body[3], body[-4]
+        access = "." if subject == "City" else "->"
+        statement = f"{subject.lower()}->Edit{editor[1]}(){access}{setter[1]}({invert}{field});"
+        require(f"bool {name}::{method}({subject}Reference {subject.lower()}) {{\n    {statement}\n    return true;" in source, name)
 
 
 def special_pair(native, name, methods):
@@ -204,6 +252,7 @@ def check(discover):
     records = {r["rva"]: r for r in read_tsv(docs / "amount_effects.tsv")}
     layouts = []
     standard = 0
+    booleans = set()
     for layout, methods in candidates(native):
         name = layout["short_name"]
         address = methods[name]
@@ -215,6 +264,11 @@ def check(discover):
         require(re.search(r"// Linux XP2 RVA [^\n]*" + address + r"[^\n]*\nstruct " + name + r" :", header), name)
         source = (ROOT / "src" / row["header"]).with_suffix(".cpp").read_text()
         field, = [m["name"] for m in layout["members"] if "offset" in m]
+        if name in BOOLEAN_KEYS:
+            boolean_pair(native, layout, methods, source, field)
+            booleans.add(name)
+            layouts.append(layout)
+            continue
         key = KEYS.get(name, "Amount")
         init = re.search(r"bool " + name + r"::Initialize\(.*?\{([^}]+)\}", source, re.S)
         require(init and f'{field} = GameCore::FixedPoint::AsInt(args.GetNumericValue("{key}", 0))' in init[1], name)
@@ -230,10 +284,11 @@ def check(discover):
         else:
             special_pair(native, name, methods)
         layouts.append(layout)
-    require(len(layouts) == len(records) and standard == len(layouts) - 4 - len(CITY_COUNTERS),
+    require(len(layouts) == len(records) and booleans == BOOLEAN_KEYS.keys() and
+            standard == len(layouts) - len(booleans) - 4 - len(CITY_COUNTERS),
             "scalar effect coverage")
     verify_amounts(native, layouts, {row["header"] for row in records.values()})
-    print(f"Verified {standard} editor/counter pairs plus city counters, governor points, entertainment and growth")
+    print(f"Verified {len(booleans)} Boolean setter and {standard} editor/counter pairs plus city counters, governor points, entertainment and growth")
 
 
 if __name__ == "__main__":

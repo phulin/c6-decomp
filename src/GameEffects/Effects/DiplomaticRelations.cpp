@@ -67,20 +67,21 @@ bool PlayerAdjustFavorFromEmbassies::Remove(PlayerReference player) {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x234e5d0
-bool AdjustPlayerEnforceBorders::Initialize(bool value) {
-    enable = value;
+bool AdjustPlayerEnforceBorders::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bEnable = args.GetBooleanValue("Enable", true);
     return true;
 }
 
 // Linux XP2 RVA 0x234e640
-bool AdjustPlayerEnforceBorders::Apply(GameCore::Player::Diplomacy& target) const {
-    target.SetCanEnforceBorders(enable);
+bool AdjustPlayerEnforceBorders::Apply(PlayerReference player) {
+    player->EditDiplomacy()->SetCanEnforceBorders(m_bEnable);
     return true;
 }
 
 // Linux XP2 RVA 0x234e660
-bool AdjustPlayerEnforceBorders::Remove(GameCore::Player::Diplomacy& target) const {
-    target.SetCanEnforceBorders(!enable);
+bool AdjustPlayerEnforceBorders::Remove(PlayerReference player) {
+    player->EditDiplomacy()->SetCanEnforceBorders(!m_bEnable);
     return true;
 }
 
@@ -355,20 +356,21 @@ bool AdjustGrievanceGeneration::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23dc750
-bool DisableGrievanceDecay::Initialize(bool value) {
-    disable = value;
+bool DisableGrievanceDecay::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Disable = args.GetBooleanValue("Disable", true);
     return true;
 }
 
 // Linux XP2 RVA 0x23dc7c0
-bool DisableGrievanceDecay::Apply(GameCore::Player::Diplomacy& target) const {
-    target.SetGrievanceDecayDisabled(disable);
+bool DisableGrievanceDecay::Apply(PlayerReference player) {
+    player->EditDiplomacy()->SetGrievanceDecayDisabled(m_Disable);
     return true;
 }
 
 // Linux XP2 RVA 0x23dc7e0
-bool DisableGrievanceDecay::Remove(GameCore::Player::Diplomacy& target) const {
-    target.SetGrievanceDecayDisabled(!disable);
+bool DisableGrievanceDecay::Remove(PlayerReference player) {
+    player->EditDiplomacy()->SetGrievanceDecayDisabled(!m_Disable);
     return true;
 }
 
@@ -635,21 +637,6 @@ const char* AdjustPlayerEnforceBorders::GetTypeName() { return "EFFECT_ADJUST_PL
 // Linux XP2 RVA 0x234e5c0
 void AdjustPlayerEnforceBorders::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24946e0
-void AdjustPlayerEnforceBorders::Construct() {
-    /* XP2 assembly
-    0x24946e0: push   rbx
-    0x24946e1: mov    rbx,rdi
-    0x24946e4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24946e9: mov    rax,QWORD PTR [rip+0x1677338]        # 3b0ba28 <vtable for GameEffects::Effects::AdjustPlayerEnforceBorders+0xcd050>
-    0x24946f0: add    rax,0x10
-    0x24946f4: mov    QWORD PTR [rbx],rax
-    0x24946f7: pop    rbx
-    0x24946f8: ret
-    */
-    ::xp2::unimplemented(0x24946e0);
-}
-
 // Linux XP2 RVA 0x234f180
 const char* AdjustPlayerJointWarExperience::GetTypeName() { return "EFFECT_ADJUST_PLAYER_JOINTWAR_EXPERIENCE"; }
 
@@ -900,21 +887,6 @@ void DisableGrievanceDecay::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("Disable")
         .ArgumentType("bool")
         .IsRequired();
-}
-
-// XP2 pending 0x261d500
-void DisableGrievanceDecay::Construct() {
-    /* XP2 assembly
-    0x261d500: push   rbx
-    0x261d501: mov    rbx,rdi
-    0x261d504: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x261d509: mov    rax,QWORD PTR [rip+0x14f0ca8]        # 3b0e1b8 <vtable for GameEffects::Effects::DisableGrievanceDecay+0xaf800>
-    0x261d510: add    rax,0x10
-    0x261d514: mov    QWORD PTR [rbx],rax
-    0x261d517: pop    rbx
-    0x261d518: ret
-    */
-    ::xp2::unimplemented(0x261d500);
 }
 
 // Linux XP2 RVA 0x23dd4e0

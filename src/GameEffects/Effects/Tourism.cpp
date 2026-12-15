@@ -268,20 +268,21 @@ bool AdjustGreatWorkObjectTourismModifier::Remove(GameCore::Player::Culture& pla
 }
 
 // Linux XP2 RVA 0x234e0c0
-bool AdjustPlayerAlwaysFullReligiousTourism::Initialize(const Simulation::Tourism::Arguments& args) {
-    enable = args.enable;
+bool AdjustPlayerAlwaysFullReligiousTourism::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bEnable = args.GetBooleanValue("Enable", false);
     return true;
 }
 
 // Linux XP2 RVA 0x234e120
-bool AdjustPlayerAlwaysFullReligiousTourism::Apply(GameCore::Player::Culture& player) const {
-    player.SetAlwaysFullReligiousTourism(enable);
+bool AdjustPlayerAlwaysFullReligiousTourism::Apply(PlayerReference player) {
+    player->EditCulture()->SetAlwaysFullReligiousTourism(m_bEnable);
     return true;
 }
 
 // Linux XP2 RVA 0x234e140
-bool AdjustPlayerAlwaysFullReligiousTourism::Remove(GameCore::Player::Culture& player) const {
-    player.SetAlwaysFullReligiousTourism(!enable);
+bool AdjustPlayerAlwaysFullReligiousTourism::Remove(PlayerReference player) {
+    player->EditCulture()->SetAlwaysFullReligiousTourism(!m_bEnable);
     return true;
 }
 
@@ -720,21 +721,6 @@ const char* AdjustPlayerAlwaysFullReligiousTourism::GetTypeName() { return "EFFE
 
 // Linux XP2 RVA 0x234e0b0
 void AdjustPlayerAlwaysFullReligiousTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2492c00
-void AdjustPlayerAlwaysFullReligiousTourism::Construct() {
-    /* XP2 assembly
-    0x2492c00: push   rbx
-    0x2492c01: mov    rbx,rdi
-    0x2492c04: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2492c09: mov    rax,QWORD PTR [rip+0x1687c50]        # 3b1a860 <vtable for GameEffects::Effects::AdjustPlayerAlwaysFullReligiousTourism+0xdc1a8>
-    0x2492c10: add    rax,0x10
-    0x2492c14: mov    QWORD PTR [rbx],rax
-    0x2492c17: pop    rbx
-    0x2492c18: ret
-    */
-    ::xp2::unimplemented(0x2492c00);
-}
 
 // Linux XP2 RVA 0x234e170
 const char* AdjustPlayerAutoThemedBuilding::GetTypeName() { return "EFFECT_ADJUST_PLAYER_AUTO_THEMED_BUILDING"; }

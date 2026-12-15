@@ -467,15 +467,16 @@ void TestGrievanceModifiers() {
     g.grievance_decay_rate = 4;
     a.ChangeGrievanceDecayModifier(5);
     auto decay = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustGrievanceDecay>(live, "45");
-    GameEffects::Effects::DisableGrievanceDecay stop;
+    Simulation::Test::CheckBoolean<GameEffects::Effects::DisableGrievanceDecay>(
+        live, live.second, "Disable", true, [&] { return b.IsGrievanceDecayDisabled(); });
+    auto stop = Simulation::Test::CreateAmount<GameEffects::Effects::DisableGrievanceDecay>(live, nullptr);
     check(decay->SupportsRemove() && decay->Apply(live.first, 0) &&
           a.GetGrievanceDecayModifier() == 50 && g.ComputeGrievanceChangePerTurn(0, 1, 5) == -6,
           "holder decay modifier");
     b.SetGrievanceDecayDisabled(false);
-    check(stop.SupportsRemove() && stop.Initialize() && stop.Apply(b) && b.IsGrievanceDecayDisabled() &&
-          !g.ComputeGrievanceChangePerTurn(0, 1, 5) && stop.Remove(b) && !b.IsGrievanceDecayDisabled() &&
-          stop.Initialize(false) && stop.Apply(b) && stop.Remove(b) && b.IsGrievanceDecayDisabled(),
-          "disable defaults true and removes by inversion");
+    check(stop->Apply(live.second, 0) && b.IsGrievanceDecayDisabled() &&
+          !g.ComputeGrievanceChangePerTurn(0, 1, 5) && stop->Remove(live.second, 0) &&
+          !b.IsGrievanceDecayDisabled(), "disable defaults true and removes by inversion");
     check(decay->Remove(live.first, 0) && a.GetGrievanceDecayModifier() == 5, "remove decay");
     b.ForgiveGrievancesFromPlayer(0, 100, g, 6, "reverse");
     a.ForgiveGrievancesFromPlayer(1, 4, g, 7, "reduce");

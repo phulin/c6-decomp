@@ -96,10 +96,15 @@ def check():
         rows = db.execute("""SELECT ModifierType, CollectionType, EffectType, RunOnce, Permanent, NewOnly,
             Repeatable, OwnerRequirementSetId, SubjectRequirementSetId, OwnerStackLimit, SubjectStackLimit,
             Name, Type, Value, Extra, SecondExtra FROM DynamicModifiers JOIN Modifiers USING(ModifierType)
-            JOIN ModifierArguments USING(ModifierId) WHERE ModifierId='FEED_THE_WORLD_SHRINE_HOUSING_MODIFIER'""")
+            JOIN ModifierArguments USING(ModifierId)
+            WHERE ModifierId IN ('FEED_THE_WORLD_SHRINE_HOUSING_MODIFIER', 'CONTRACTOR_ENABLE_DISTRICT_PURCHASE')
+            ORDER BY ModifierId DESC""")
         require(list(rows) == [("MODIFIER_SINGLE_CITY_ADJUST_BUILDING_HOUSING", "COLLECTION_OWNER",
                                "EFFECT_ADJUST_BUILDING_HOUSING", 0, 0, 0, 0, None, None, None, None,
-                               "Amount", "ARGTYPE_IDENTITY", "2", None, None)], "stock shrine housing")
+                               "Amount", "ARGTYPE_IDENTITY", "2", None, None),
+                               ("MODIFIER_CITY_ADJUST_CAN_PURCHASE_DISTRICTS", "COLLECTION_OWNER",
+                                "EFFECT_ADJUST_CITY_CAN_PURCHASE_DISTRICTS", 0, 0, 0, 0, None, None, None, None,
+                                "CanPurchase", "ARGTYPE_IDENTITY", "1", None, None)], "stock owner effects")
     print(f"Verified {len(order)} XP2 startup calls and {len(names)} supported registrations and hashes")
     print("Without dynamic rows:", sorted(names - dynamic))
     print("Dynamic rows without modifier definitions:", sorted((names & dynamic) - used))

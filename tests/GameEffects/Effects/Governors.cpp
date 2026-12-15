@@ -1,6 +1,5 @@
 // XP2 test 0x25e84a0 AdjustCanFaithPurchaseDistricts::AdjustCanFaithPurchaseDistricts
 // XP2 test 0x25e8a00 AdjustChangeResourcePowerProvidedGovernor::AdjustChangeResourcePowerProvidedGovernor
-// XP2 test 0x2578cd0 AdjustCityCanPurchaseDistricts::AdjustCityCanPurchaseDistricts
 // XP2 test 0x257f360 AdjustCityYieldModifierPerGovernorTitle::AdjustCityYieldModifierPerGovernorTitle
 // XP2 test 0x25f2040 AdjustExtraHealGovernor::AdjustExtraHealGovernor
 // XP2 test 0x25f25a0 AdjustFeatureNoImprovementAppealGovernor::AdjustFeatureNoImprovementAppealGovernor

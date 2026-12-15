@@ -26,10 +26,10 @@ rva	implementation	test	status	limits
 0x236c560	GameEffects::Effects::GrantPlot::Apply	tests/GameCore/Unit/Operations/HarvestResource.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
 0x236c600	GameEffects::Effects::GrantPlot::Remove	tests/GameCore/Unit/Operations/HarvestResource.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
 0x236c610	GameEffects::Effects::GrantPlot::SupportsRemove	tests/GameCore/Unit/Operations/HarvestResource.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
-0x23a4950	GameEffects::Effects::AdjustDisableSettling::Initialize	tests/GameCore/City/Founding.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
-0x23a49b0	GameEffects::Effects::AdjustDisableSettling::Apply	tests/GameCore/City/Founding.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
-0x23a49d0	GameEffects::Effects::AdjustDisableSettling::Remove	tests/GameCore/City/Founding.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
-0x23a4a00	GameEffects::Effects::AdjustDisableSettling::SupportsRemove	tests/GameCore/City/Founding.cpp test_preview	implemented	Resolved Disabled defaults false. Removal writes inverse
+0x23a4950	GameEffects::Effects::AdjustDisableSettling::Initialize	tests/GameCore/City/Founding.cpp test_preview	implemented	ArgumentProcessor reads Disabled, default false. See tools/amount_effects.py.
+0x23a49b0	GameEffects::Effects::AdjustDisableSettling::Apply	tests/GameCore/City/Founding.cpp test_preview	implemented	EditUnits() then SetSettlingDisabled with the stored flag.
+0x23a49d0	GameEffects::Effects::AdjustDisableSettling::Remove	tests/GameCore/City/Founding.cpp test_preview	implemented	EditUnits() then SetSettlingDisabled with the inverted flag.
+0x23a4a00	GameEffects::Effects::AdjustDisableSettling::SupportsRemove	tests/GameCore/City/Founding.cpp test_preview	implemented	Returns true.
 0x23dd480	GameEffects::Effects::NoCultureBorderExpansion::Initialize	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Single city flag
 0x23dd4a0	GameEffects::Effects::NoCultureBorderExpansion::Apply	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Single city flag
 0x23dd4c0	GameEffects::Effects::NoCultureBorderExpansion::Remove	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Single city flag

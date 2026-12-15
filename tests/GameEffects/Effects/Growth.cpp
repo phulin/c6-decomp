@@ -86,16 +86,13 @@ void amenities() {
 }
 
 void flags() {
-    Test::ConstructionFixture f;
+    Test::PlayerAmountFixture f;
     auto& city = f.city;
     auto& player = f.cities.players.at(0);
     auto& h = city.growth.housing;
     auto& a = city.growth.amenities;
-    GameEffects::Effects::AdjustCitiesFreshWaterBonus water;
-    check(water.Initialize() && water.Apply(player) && !player.HasCitiesFreshWaterHousingBonus() &&
-          water.Remove(player) && player.HasCitiesFreshWaterHousingBonus(), "inverse of default false");
-    check(water.Initialize(true) && water.Apply(player) && player.HasCitiesFreshWaterHousingBonus() &&
-          water.Remove(player) && !player.HasCitiesFreshWaterHousingBonus(), "setter ignores previous value");
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustCitiesFreshWaterBonus>(
+        f, f.recipient, "HasBonus", false, [&] { return player.HasCitiesFreshWaterHousingBonus(); });
     GameEffects::Effects::AdjustNoFreshWaterHousing dry;
     h.fresh_water = true;
     check(GameCore::City::Growth::GetHousingFromWater(h) == 5 && dry.Initialize(true) && dry.Apply(city) &&
@@ -360,8 +357,6 @@ int main() {
 
 // XP2 test 0x246c5b0 AdjustAddAmenityPerAdjacentLuxury::AdjustAddAmenityPerAdjacentLuxury
 
-// XP2 test 0x246fc40 AdjustCitiesFreshWaterBonus::AdjustCitiesFreshWaterBonus
-
 // XP2 test 0x2472790 AdjustCityEntertainmentFromWonderAdjacentNextToLake::AdjustCityEntertainmentFromWonderAdjacentNextToLake
 
 // XP2 test 0x25eaa40 AdjustCityFreePower::AdjustCityFreePower
@@ -383,7 +378,6 @@ int main() {
 // XP2 test 0x2482930 AdjustDistrictExtraRegionalRange::AdjustDistrictExtraRegionalRange
 
 // XP2 test 0x24833f0 AdjustDistrictHousing::AdjustDistrictHousing
-
 
 // XP2 test 0x2491be0 AdjustNoFreshWaterHousing::AdjustNoFreshWaterHousing
 

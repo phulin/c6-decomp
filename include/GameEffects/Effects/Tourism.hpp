@@ -35,7 +35,7 @@ namespace Simulation::Tourism {
 struct Arguments {
     Int amount_q8 = 0, modifier_q8 = 0, change_q8 = 0, scaling_q8 = 0;
     Int object = -1, yield = -1, era = -1, improvement = -1, building = -1, slot = -1;
-    bool boosts_wonders = false, religious = false, no_tourism = false, enable = false, is_wonder = false;
+    bool boosts_wonders = false, religious = false, no_tourism = false, is_wonder = false;
 };
 
 }
@@ -203,18 +203,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2431fa0
-struct AdjustPlayerAlwaysFullReligiousTourism {
-    bool enable = false;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::Player::Culture&) const;
-    bool Remove(GameCore::Player::Culture&) const;
+// Linux XP2 RVA 0x2431fa0 0x2492c00
+struct AdjustPlayerAlwaysFullReligiousTourism : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2492c00
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    bool m_bEnable;
 };
 
 // Linux XP2 RVA 0x2436350 0x2590190

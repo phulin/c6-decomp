@@ -23,7 +23,7 @@ using Id = std::int32_t;
 // definition indices, and Amount still has its signed Q8 fraction.
 struct Arguments {
     Id amount_q8 = 0, resource_type = -1, terrain_type = -1;
-    bool enable = false, access = false;
+    bool enable = false;
 };
 
 }
@@ -216,18 +216,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24320c0
-struct AdjustPlayerFullAccessOneStrategic {
-    bool access = false;
-    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
-    bool Apply(GameCore::Player::Resources& player) const;
-    bool Remove(GameCore::Player::Resources& player) const;
+// Linux XP2 RVA 0x24320c0 0x2495c60
+struct AdjustPlayerFullAccessOneStrategic : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2495c60
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    bool m_Access;
 };
 
 // Linux XP2 RVA 0x2432270 0x2499dc0

@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/CityEffect.hpp"
@@ -39,19 +40,20 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2435dc0
-struct AdjustDisableSettling {
-    bool disabled = false;
-    bool Initialize(bool value = false);
-    bool Apply(Simulation::Initialization::GrantPlayer&) const;
-    bool Remove(Simulation::Initialization::GrantPlayer&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2435dc0 0x2581930
+struct AdjustDisableSettling : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2581930
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    bool m_bDisable;
 };
 
 // Linux XP2 RVA 0x2431480

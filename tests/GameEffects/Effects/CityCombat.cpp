@@ -129,10 +129,18 @@ void attacks() {
 }
 
 void siege() {
-    Test::ConstructionFixture f;
+    Test::CityProductionFixture f;
     Int inner = 0, outer = 0, queries = 0;
     TurnDistrict state{3, inner, outer};
-    GameCore::Unit::Manager manager{f.cities};
+    Components::Context context;
+    Components::Game game{context, {}};
+    GameCore::Unit::Manager::RegisterComponent(game, "UnitManager", [&] {
+        return GameCore::Unit::Manager::CreateComponent(f.cities);
+    });
+    game.live.push_back({game.unit_manager_hash, "UnitManager", {}, game.factories.front().create()});
+    f.game.components = &game;
+    f.city.EditDistricts().Initialize(f.city, f.cities);
+    auto& manager = *GameCore::Unit::Manager::Edit(game);
     auto& c = f.city.EditCombat();
     const auto location = f.city.GetLocation();
     manager.districts.emplace(f.map.GetPlotIndex(location), UnitLifetime::District{f.city.key, state});
@@ -147,15 +155,17 @@ void siege() {
         ++queries;
         return true;
     };
-    c.SetSiegeProtection(false, manager);
-    c.SetSiegeProtection(false, manager);
+    c.SetSiegeProtection(false);
+    c.SetSiegeProtection(false);
     check(queries == 2 && reports == std::vector<bool>{true}, "equal protection still recomputes");
-    GameEffects::Effects::AdjustCitySiegeProtection effect;
-    check(effect.Initialize(true) && effect.Apply(f.city, manager) && !state.besieged &&
-          effect.Remove(f.city, manager) && state.besieged, "remove inverts true");
-    check(effect.Initialize() && effect.Apply(f.city, manager) && effect.Remove(f.city, manager) &&
-          c.HasSiegeProtection() && !state.besieged && queries == 4 &&
-          reports == std::vector<bool>{true, false, true, false}, "missing flag defaults false");
+    auto& districts = Test::ComponentDirty(f, "m_kDistricts");
+    districts = false;
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustCitySiegeProtection>(
+        f, f.subject, "Protected", false, [&] { return c.HasSiegeProtection(); }, &Simulation::Test::ComponentDirty(f, "m_kCombat"));
+    check(districts && state.besieged && queries == 5 &&
+          reports == std::vector<bool>{true, false, true, false, true},
+          "each write recomputes siege and only state changes report");
+    f.game.components = nullptr;
 }
 
 } // namespace
@@ -180,7 +190,5 @@ int main() {
 // XP2 test 0x25eca60 AdjustCityPreventBypassOuterDefenses::AdjustCityPreventBypassOuterDefenses
 
 // XP2 test 0x25ecfa0 AdjustCityPreventMeleeAttackOuterDefenses::AdjustCityPreventMeleeAttackOuterDefenses
-
-// XP2 test 0x257e870 AdjustCitySiegeProtection::AdjustCitySiegeProtection
 
 // XP2 test 0x25f0ac0 AdjustDistrictAttackRange::AdjustDistrictAttackRange

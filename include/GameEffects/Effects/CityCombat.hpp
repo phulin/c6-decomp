@@ -6,7 +6,6 @@
 #include <cstdint>
 #include <optional>
 
-namespace GameCore::Unit { struct Manager; }
 
 namespace GameEffects::Effects {
 
@@ -38,18 +37,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2435c70
-struct AdjustCitySiegeProtection {
-    bool protect = false;
-    bool Initialize(std::optional<bool> protected_value = {});
-    bool Apply(GameCore::City::Instance&, GameCore::Unit::Manager&) const;
-    bool Remove(GameCore::City::Instance&, GameCore::Unit::Manager&) const;
+// Linux XP2 RVA 0x2435c70 0x257e870
+struct AdjustCitySiegeProtection : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x257e870
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    bool b_Protected;
 };
 
 // Linux XP2 RVA 0x24376f0

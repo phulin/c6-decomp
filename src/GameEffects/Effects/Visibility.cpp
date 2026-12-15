@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/Visibility.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 
@@ -29,20 +31,21 @@ bool AllianceGrantSharedVis::Remove(Simulation::Visibility::Id first, Simulation
 }
 
 // Linux XP2 RVA 0x23a59c0
-bool AdjustPlayerAllAlliancesProvideSharedVis::Initialize(std::optional<bool> share_vis) {
-    share = share_vis.value_or(false);
+bool AdjustPlayerAllAlliancesProvideSharedVis::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bNoPenalties = args.GetBooleanValue("ShareVis", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23a5a20
-bool AdjustPlayerAllAlliancesProvideSharedVis::Apply(GameCore::Player::Diplomacy& player) {
-    player.shared_visibility = share;
+bool AdjustPlayerAllAlliancesProvideSharedVis::Apply(PlayerReference player) {
+    player->EditDiplomacy()->SetAlliancesProvideSharedVis(m_bNoPenalties);
     return true;
 }
 
 // Linux XP2 RVA 0x23a5a40
-bool AdjustPlayerAllAlliancesProvideSharedVis::Remove(GameCore::Player::Diplomacy& player) {
-    player.shared_visibility = !share;
+bool AdjustPlayerAllAlliancesProvideSharedVis::Remove(PlayerReference player) {
+    player->EditDiplomacy()->SetAlliancesProvideSharedVis(!m_bNoPenalties);
     return true;
 }
 
@@ -51,21 +54,6 @@ const char* AdjustPlayerAllAlliancesProvideSharedVis::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x23a59b0
 void AdjustPlayerAllAlliancesProvideSharedVis::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2585ab0
-void AdjustPlayerAllAlliancesProvideSharedVis::Construct() {
-    /* XP2 assembly
-    0x2585ab0: push   rbx
-    0x2585ab1: mov    rbx,rdi
-    0x2585ab4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2585ab9: mov    rax,QWORD PTR [rip+0x1599ce0]        # 3b1f7a0 <vtable for GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis+0xcd828>
-    0x2585ac0: add    rax,0x10
-    0x2585ac4: mov    QWORD PTR [rbx],rax
-    0x2585ac7: pop    rbx
-    0x2585ac8: ret
-    */
-    ::xp2::unimplemented(0x2585ab0);
-}
 
 // Linux XP2 RVA 0x23aa050
 const char* AllianceGrantSharedVis::GetTypeName() { return "EFFECT_ALLIANCE_GRANT_SHARED_VIS"; }

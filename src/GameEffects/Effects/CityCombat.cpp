@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/CityCombat.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
 #include "GameCore/City/Commands/RangeAttack.hpp"
@@ -54,20 +55,21 @@ bool AdjustCityAttacksPerTurn::Remove(Simulation::CityRangeAttack::District& cen
 }
 
 // Linux XP2 RVA 0x23a3b60
-bool AdjustCitySiegeProtection::Initialize(std::optional<bool> protected_value) {
-    protect = protected_value.value_or(false);
+bool AdjustCitySiegeProtection::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    b_Protected = args.GetBooleanValue("Protected", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3bc0
-bool AdjustCitySiegeProtection::Apply(GameCore::City::Instance& city, GameCore::Unit::Manager& manager) const {
-    city.EditCombat().SetSiegeProtection(protect, manager);
+bool AdjustCitySiegeProtection::Apply(CityReference city) {
+    city->EditCombat().SetSiegeProtection(b_Protected);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3be0
-bool AdjustCitySiegeProtection::Remove(GameCore::City::Instance& city, GameCore::Unit::Manager& manager) const {
-    city.EditCombat().SetSiegeProtection(!protect, manager);
+bool AdjustCitySiegeProtection::Remove(CityReference city) {
+    city->EditCombat().SetSiegeProtection(!b_Protected);
     return true;
 }
 
@@ -385,21 +387,6 @@ const char* AdjustCitySiegeProtection::GetTypeName() { return "EFFECT_ADJUST_CIT
 
 // Linux XP2 RVA 0x23a3b50
 void AdjustCitySiegeProtection::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x257e870
-void AdjustCitySiegeProtection::Construct() {
-    /* XP2 assembly
-    0x257e870: push   rbx
-    0x257e871: mov    rbx,rdi
-    0x257e874: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x257e879: mov    rax,QWORD PTR [rip+0x1588f90]        # 3b07810 <vtable for GameEffects::Effects::AdjustCitySiegeProtection+0xb65b8>
-    0x257e880: add    rax,0x10
-    0x257e884: mov    QWORD PTR [rbx],rax
-    0x257e887: pop    rbx
-    0x257e888: ret
-    */
-    ::xp2::unimplemented(0x257e870);
-}
 
 // Linux XP2 RVA 0x23cfe00
 const char* AdjustDistrictAttackRange::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_ATTACK_RANGE"; }

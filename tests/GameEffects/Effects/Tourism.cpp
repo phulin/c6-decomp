@@ -216,10 +216,8 @@ void green_energy_dispatch() {
 void player_rules() {
     Test::PlayerAmountFixture f;
     auto& player = f.grants.State(0).culture;
-    const t::Arguments args{.amount_q8 = 50 * 256 + 9, .modifier_q8 = 7 * 256 + 1, .enable = true};
-    GameEffects::Effects::AdjustPlayerAlwaysFullReligiousTourism full;
-    check(full.Initialize(args) && full.Apply(player) && player.IsAlwaysFullReligiousTourism()
-          && full.Remove(player) && !player.IsAlwaysFullReligiousTourism(), "enable and invert");
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustPlayerAlwaysFullReligiousTourism>(
+        f, f.recipient, "Enable", false, [&] { return player.IsAlwaysFullReligiousTourism(); });
     auto religion = Test::CreateAmount<GameEffects::Effects::AdjustPlayerReligiousTourismReduction>(f, "7.00390625", "Modifier");
     check(religion->Apply(f.recipient, 0) && player.GetReligiousTourismReduction() == 7
           && religion->Remove(f.recipient, 0) && !player.GetReligiousTourismReduction(), "religious reduction");
@@ -337,8 +335,6 @@ int main() try {
 // XP2 test 0x25f5310 AdjustGreatWorkObjectNoTourism::AdjustGreatWorkObjectNoTourism
 
 // XP2 test 0x25f5870 AdjustGreatWorkObjectTourismModifier::AdjustGreatWorkObjectTourismModifier
-
-// XP2 test 0x2492c00 AdjustPlayerAlwaysFullReligiousTourism::AdjustPlayerAlwaysFullReligiousTourism
 
 // XP2 test 0x2493160 AdjustPlayerAutoThemedBuilding::AdjustPlayerAutoThemedBuilding
 

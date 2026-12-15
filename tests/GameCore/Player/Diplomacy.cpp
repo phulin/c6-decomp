@@ -1,3 +1,4 @@
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/DiplomaticRelations.hpp"
@@ -580,9 +581,13 @@ void expulsion() {
     Fixture f;
     auto& player = f.owner;
     auto& host = f.players[1];
-    GameEffects::Effects::AdjustPlayerEnforceBorders borders;
-    check(borders.Initialize(false) && borders.Remove(host) && host.enforce_borders &&
-          borders.Apply(host) && !host.enforce_borders, "remove writes the inverse, apply writes the setting");
+    Test::PlayerAmountFixture live;
+    live.upkeep.diplomacy = &host;
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustPlayerEnforceBorders>(
+        live, live.recipient, "Enable", true, [&] { return host.enforce_borders; });
+    auto borders = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerEnforceBorders>(live, "false", "Enable");
+    check(borders->Remove(live.recipient, 0) && host.enforce_borders &&
+          borders->Apply(live.recipient, 0) && !host.enforce_borders, "remove writes the inverse, apply writes the setting");
     Simulation::Movement::Player owner;
     Simulation::Movement::Plot tile;
     tile.owner = 1;
@@ -651,7 +656,9 @@ void expulsion() {
         check(type == 0x52e2805c && actor == 1 && !open && notices == 1, "border report after moves");
         ++reports;
     };
-    check(borders.Initialize() && borders.enable && borders.Apply(host), "default enables borders");
+    live.definition->arguments.clear();
+    check(borders->Initialize(live.params) && borders->Apply(live.recipient, 0) && host.enforce_borders,
+          "default enables borders");
     host.SetCanEnforceBorders(true);
     check(reports == 1 && player.IsEnforcingBorders(1) && placement.players[1].enforces(),
           "changed borders and live placement");

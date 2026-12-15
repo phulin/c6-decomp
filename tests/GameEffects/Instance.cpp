@@ -2,7 +2,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 
 #include "Database/Sqlite.hpp"
-#include "CityProductionFixture.hpp"
+#include "AmountEffectFixture.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"
 
 #include <stdexcept>
@@ -20,8 +20,8 @@ void check(bool value, const char* name) {
     if (!value) throw std::runtime_error(name);
 }
 
-void shrineHousing(sqlite3* db) {
-    // XP2 gameplay.sqlite, FEED_THE_WORLD_SHRINE_HOUSING_MODIFIER.
+void stockOwnerEffects(sqlite3* db) {
+    // XP2 gameplay.sqlite owner collection rows.
     check(!sqlite3_exec(db, R"(
         INSERT INTO Types VALUES ('MODIFIER_SINGLE_CITY_ADJUST_BUILDING_HOUSING', -2056241268),
                                  ('COLLECTION_OWNER', 68787000), ('EFFECT_ADJUST_BUILDING_HOUSING', 476100580);
@@ -31,7 +31,15 @@ void shrineHousing(sqlite3* db) {
                       'MODIFIER_SINGLE_CITY_ADJUST_BUILDING_HOUSING',0,0,0,0,NULL,NULL,NULL,NULL);
         INSERT INTO ModifierArguments VALUES ('FEED_THE_WORLD_SHRINE_HOUSING_MODIFIER',
                                               'Amount','2','ARGTYPE_IDENTITY',NULL,NULL);
-    )", nullptr, nullptr, nullptr), "stock shrine housing rows");
+        INSERT INTO Types VALUES ('MODIFIER_CITY_ADJUST_CAN_PURCHASE_DISTRICTS', -776852942),
+                                 ('EFFECT_ADJUST_CITY_CAN_PURCHASE_DISTRICTS', -344338779);
+        INSERT INTO DynamicModifiers VALUES ('MODIFIER_CITY_ADJUST_CAN_PURCHASE_DISTRICTS',
+                                             'COLLECTION_OWNER', 'EFFECT_ADJUST_CITY_CAN_PURCHASE_DISTRICTS');
+        INSERT INTO Modifiers VALUES ('CONTRACTOR_ENABLE_DISTRICT_PURCHASE',
+                      'MODIFIER_CITY_ADJUST_CAN_PURCHASE_DISTRICTS',0,0,0,0,NULL,NULL,NULL,NULL);
+        INSERT INTO ModifierArguments VALUES ('CONTRACTOR_ENABLE_DISTRICT_PURCHASE',
+                                              'CanPurchase','1','ARGTYPE_IDENTITY',NULL,NULL);
+    )", nullptr, nullptr, nullptr), "stock owner effect rows");
     auto fixture = std::make_unique<Simulation::Test::CityProductionFixture>();
     fixture->catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(db);
     auto& game = fixture->effects;
@@ -64,6 +72,19 @@ void shrineHousing(sqlite3* db) {
     check(housing == 5, "retained modifier still owns its product");
     result.modifier.reset();
     check(housing == 3 && city->GetOwnedModifiers().empty(), "last release reverses shrine housing");
+
+    const auto& gold = fixture->city.GetGold();
+    auto& dirty = Simulation::Test::ComponentDirty(*fixture, "m_kGold");
+    dirty = false;
+    auto permission = system.AttachModifier(city, "CONTRACTOR_ENABLE_DISTRICT_PURCHASE", true);
+    check(!permission.code && permission.modifier && dirty && gold.CanPurchaseDistricts(),
+          "registered owner effect grants district purchases");
+    dirty = false;
+    system.ClearModifier(permission.modifier);
+    check(!dirty && gold.CanPurchaseDistricts(), "retained modifier keeps the purchase grant");
+    permission.modifier.reset();
+    check(dirty && !gold.CanPurchaseDistricts() && city->GetOwnedModifiers().empty(),
+          "last release edits city gold and removes the grant");
 }
 
 void catalog() {
@@ -207,6 +228,7 @@ void catalog() {
     };
     for (const auto& [sql, clause] : queries)
         check(sql.find(clause) != std::string_view::npos, "modifier query filter");
+    stockOwnerEffects(raw);
 }
 }
 

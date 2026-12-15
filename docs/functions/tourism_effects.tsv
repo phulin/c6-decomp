@@ -12,9 +12,9 @@ rva	implementation	test	status	limits
 0x234b820	GameEffects::Effects::AdjustExtraGreatWorkSlots::Apply	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Resolved player building replacements and slot definitions.
 0x234b870	GameEffects::Effects::AdjustExtraGreatWorkSlots::Remove	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	-
 0x234b880	GameEffects::Effects::AdjustExtraGreatWorkSlots::SupportsRemove	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	-
-0x234e0c0	GameEffects::Effects::AdjustPlayerAlwaysFullReligiousTourism::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
-0x234e120	GameEffects::Effects::AdjustPlayerAlwaysFullReligiousTourism::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	-
-0x234e140	GameEffects::Effects::AdjustPlayerAlwaysFullReligiousTourism::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	-
+0x234e0c0	GameEffects::Effects::AdjustPlayerAlwaysFullReligiousTourism::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	ArgumentProcessor reads Enable, default false. See tools/amount_effects.py.
+0x234e120	GameEffects::Effects::AdjustPlayerAlwaysFullReligiousTourism::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	EditCulture() then SetAlwaysFullReligiousTourism with the stored flag.
+0x234e140	GameEffects::Effects::AdjustPlayerAlwaysFullReligiousTourism::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	EditCulture() then SetAlwaysFullReligiousTourism with the inverted flag.
 0x234e190	GameEffects::Effects::AdjustPlayerAutoThemedBuilding::Initialize	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
 0x234e210	GameEffects::Effects::AdjustPlayerAutoThemedBuilding::Apply	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Remaps the stored building in place using player replacements.
 0x234e260	GameEffects::Effects::AdjustPlayerAutoThemedBuilding::Remove	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	-

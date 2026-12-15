@@ -247,11 +247,9 @@ void imports() {
     player.DoTurnActivate({});
     check(rate.Remove(player) && !player.GetResourceImportedExtracted(0) && player.GetAvailableResourceAmount(0) == 2,
           "rate reversal preserves extracted stock");
-    GameEffects::Effects::AdjustPlayerFullAccessOneStrategic access;
-    check(access.Initialize({.access = true}) && access.Apply(player) && player.IsFullAccessOneStrategic() &&
-          access.Remove(player) && !player.IsFullAccessOneStrategic() &&
-          access.Initialize({}) && access.Apply(player) && !player.IsFullAccessOneStrategic() &&
-          access.Remove(player) && player.IsFullAccessOneStrategic(), "remove sets inverse access");
+    Test::PlayerAmountFixture live{nullptr, &player};
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustPlayerFullAccessOneStrategic>(
+        live, live.recipient, "Access", false, [&] { return player.IsFullAccessOneStrategic(); });
 }
 
 void amenities() {
@@ -382,8 +380,6 @@ int main() {
 // XP2 test 0x2495700 AdjustPlayerFreeResourceImport::AdjustPlayerFreeResourceImport
 
 // XP2 test 0x25ffad0 AdjustPlayerFreeResourceImportExtraction::AdjustPlayerFreeResourceImportExtraction
-
-// XP2 test 0x2495c60 AdjustPlayerFullAccessOneStrategic::AdjustPlayerFullAccessOneStrategic
 
 // XP2 test 0x2601050 AdjustPlayerNoCapResource::AdjustPlayerNoCapResource
 
