@@ -1,6 +1,7 @@
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
 #include "GameEffects/Effects/Combat.hpp"
 #include "GameEffects/EventInterfaces.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameEffects/Collections/Combat.hpp"
