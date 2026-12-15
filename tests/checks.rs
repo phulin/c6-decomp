@@ -254,6 +254,7 @@ cpp_checks!(message_collectors);
 cpp_checks!(messages);
 cpp_checks!(initialization, player_events);
 cpp_checks!(game_stream);
+cpp_checks!(npc_stream);
 cpp_checks!(leader_setup);
 cpp_checks!(map_generation);
 cpp_checks!(start_regions);
@@ -440,6 +441,16 @@ fn captured_capabilities() {
     run(Command::new("python3")
         .arg("tests/capabilities.py")
         .arg(build().join("check_capabilities")));
+}
+
+#[test]
+#[ignore = "Requires archived Linux XP2 NPC manager streams and traces"]
+fn captured_npc_stream() {
+    run(Command::new("python3")
+        .arg("-B")
+        .arg("tests/npc_stream.py")
+        .arg("--check")
+        .arg(build().join("check_npc_stream")));
 }
 
 #[test]

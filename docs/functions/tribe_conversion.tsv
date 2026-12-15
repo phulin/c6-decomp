@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x2637840	Simulation::TribeConversion::Reset	tests/GameCore/Barbarian/Conversion.cpp percent_and_era	implemented	Supplied Standard parameter and supported Economic speeds.
-0x26378b0	Simulation::TribeConversion::DoTurnActivate	tests/GameCore/Barbarian/Conversion.cpp activation	implemented	Shared gameplay stream. Also tested by turn_binding and selection_edges. Stats log supplied.
+0x26378b0	Simulation::TribeConversion::DoTurnActivate	tests/GameCore/Barbarian/Conversion.cpp activation	implemented	Resumes the restored ClansManager claim counter with the shared gameplay stream. Also tested by turn_binding and selection_edges. Stats log supplied.
 0x2637a90	Simulation::TribeConversion::CanTribeConvertToMinorCivNow	tests/GameCore/Barbarian/Conversion.cpp validity	implemented	Repeats neutral city placement test.
 0x2637ad0	Simulation::TribeConversion::ConvertTribeToMinorCiv	tests/GameCore/Barbarian/Conversion.cpp convert	implemented	Existing player, founding and placement subsets. Requires live stats, unit owner binding, sight and diplomacy. Shared conversion signal after bound control postload or the host AI hook. Introduction rules supplied. See rejections and failed_founding.
 0x26380f0	Simulation::TribeConversion::SelectNextTribeToClaimUniqueUnit	tests/GameCore/Barbarian/Conversion.cpp claims	implemented	Uses shared gameplay weighted draw.

@@ -159,7 +159,7 @@ Instance::Instance() = default;
 
 // Linux XP2 RVA 0x2837fb0
 Instance::Instance(Instance&& t)
-    : Simulation::ClanProperties(std::move(t)), index(t.index), name(t.name), camp(t.camp), alive(t.alive),
+    : Simulation::ClanProperties(std::move(t)), player(t.player), index(t.index), name(t.name), camp(t.camp), alive(t.alive),
       rampage_target(t.rampage_target), turns_in_enemy_territory(t.turns_in_enemy_territory),
       boldness(t.boldness), max_scouts(t.max_scouts), scouts(t.scouts),
       turns_since_scout_death(t.turns_since_scout_death), max_military(t.max_military),
@@ -1501,6 +1501,7 @@ Instance::ClanPlayerStats::ClanPlayerStats() : counts{}, last_turns{-1, -1, -1, 
 
 // Linux XP2 RVA 0x28256e0
 void Instance::Initialize(Manager& m, Simulation::Int id, Simulation::Int tribe_name, Simulation::PlotCoord location) {
+    player = m.player;
     index = id;
     name = tribe_name;
     camp = location;

@@ -4,6 +4,7 @@
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "Serialization/GameStream.hpp"
+#include "Serialization/NpcStream.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -160,6 +161,20 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     using enum GameRecord;
     const auto& game = stream.game;
     auto save = [&](GameRecord record) {
+        if (record == barbarians && game.components) {
+            if (const auto* manager = GameCore::Barbarian::Manager::Get(*game.components)) {
+                Serialization::OStream bytes{out, {}, {}};
+                bytes << *manager;
+                return;
+            }
+        }
+        if (record == free_cities && game.components) {
+            if (const auto* manager = GameCore::FreeCities::Manager::Get(*game.components)) {
+                Serialization::OStream bytes{out, {}, {}};
+                bytes << *manager;
+                return;
+            }
+        }
         if (record == history && game.components) {
             if (const auto* manager = GameCore::Game::History::Manager::Get(*game.components)) {
                 out << *manager;
@@ -313,6 +328,21 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     using enum GameRecord;
     auto& game = stream.game;
     auto load = [&](GameRecord record) {
+        if (record == barbarians && game.components) {
+            if (auto* manager = GameCore::Barbarian::Manager::Edit(*game.components)) {
+                manager->current_turn = game.GetCurrentGameTurn();
+                Serialization::IStream bytes{in, {}, {}};
+                bytes >> *manager;
+                return;
+            }
+        }
+        if (record == free_cities && game.components) {
+            if (auto* manager = GameCore::FreeCities::Manager::Edit(*game.components)) {
+                Serialization::IStream bytes{in, {}, {}};
+                bytes >> *manager;
+                return;
+            }
+        }
         if (record == history && game.components) {
             if (auto* manager = GameCore::Game::History::Manager::Edit(*game.components)) {
                 in >> *manager;

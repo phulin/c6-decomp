@@ -15,7 +15,10 @@
 #include "UnitOwnerFixture.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
+#include "Serialization/NpcStream.hpp"
+
 #include <iostream>
+#include <sstream>
 
 namespace {
 using namespace Simulation;
@@ -270,14 +273,14 @@ void manager_lifecycle() {
     game.occupants = &f.grants.occupants;
     int count = 0;
     game.subscribe = [&](NpcGame::Signal, NpcGame::Receiver) {
-        check(f.conversion.turns_since_claim == 0 && f.conversion.threshold == 151,
+        check(f.clans.m_iUniqueUnitClaimCounter == 0 && f.conversion.threshold == 151,
               "manager resets conversion before subscribing");
         ++count;
         return [&] { --count; };
     };
     f.grants.economic = Economic{150};
     f.conversion.standard_points = 101;
-    f.conversion.turns_since_claim = 8;
+    f.clans.m_iUniqueUnitClaimCounter = 8;
     f.manager.Initialize(game);
     auto& signals = f.game.GetSignals();
     check(count == 8 && !signals.city_built.Empty() && !signals.turn_ended.Empty() && !signals.barbarian_tribe_stole_tech.Empty() &&
@@ -286,20 +289,20 @@ void manager_lifecycle() {
     f.manager.tribes[0].conversion = -1;
     f.manager.InitializePostLoad();
     check(f.manager.tribes[0].conversion == 0, "post-load refreshes active clans");
-    f.conversion.turns_since_claim = 4;
+    f.clans.m_iUniqueUnitClaimCounter = 4;
     f.npc.remove_tree = [&](unsigned) {
-        check(!count && f.conversion.turns_since_claim == 4, "clan disconnect before tribe reset");
+        check(!count && f.clans.m_iUniqueUnitClaimCounter == 4, "clan disconnect before tribe reset");
     };
     f.manager.Uninitialize();
-    check(!f.conversion.turns_since_claim && f.manager.tribes.empty(), "conversion reset after tribes");
+    check(!f.clans.m_iUniqueUnitClaimCounter && f.manager.tribes.empty(), "conversion reset after tribes");
     check(signals.city_built.Empty() && signals.turn_ended.Empty() && signals.barbarian_tribe_stole_tech.Empty() &&
           signals.barbarian_tribe_claimed_unique_unit.Empty() && signals.barbarian_tribe_converted_to_civ.Empty(),
           "release live listeners");
     GameCore::Game::Capabilities::Manager caps;
     f.game.capability_manager = &caps;
-    f.conversion.turns_since_claim = 7;
+    f.clans.m_iUniqueUnitClaimCounter = 7;
     f.manager.Initialize(game);
-    check(!count && signals.city_built.Empty() && signals.turn_ended.Empty() && !f.conversion.turns_since_claim, "inactive capability still resets conversion");
+    check(!count && signals.city_built.Empty() && signals.turn_ended.Empty() && !f.clans.m_iUniqueUnitClaimCounter, "inactive capability still resets conversion");
     auto& restored = f.manager.tribes.emplace_back();
     restored.conversion = 6;
     f.manager.InitializePostLoad();
@@ -464,10 +467,10 @@ void percent_and_era() {
     auto& c = f.conversion;
     auto& t = f.manager.tribes[0];
     f.grants.economic = Economic{150};
-    c.turns_since_claim = 12;
+    f.clans.m_iUniqueUnitClaimCounter = 12;
     c.standard_points = 101;
     c.Reset();
-    check(!c.turns_since_claim && c.GetConversionPointThreshold() == 151, "scaled points and counter");
+    check(!f.clans.m_iUniqueUnitClaimCounter && c.GetConversionPointThreshold() == 151, "scaled points and counter");
     t.conversion = 150;
     check(t.GetConversionPercent(c) == 99, "truncated percent");
     t.conversion = 303;
@@ -484,7 +487,7 @@ void percent_and_era() {
     check(!t.GetConversionPercent(c), "inactive percent");
     c.InitializePostLoad();
     c.DoTurnActivate(true);
-    check(t.conversion == INT32_MAX && !c.turns_since_claim, "inactive post-load and turn");
+    check(t.conversion == INT32_MAX && !f.clans.m_iUniqueUnitClaimCounter, "inactive post-load and turn");
     check(c.GetCurrentEra() == 2, "current era");
     for (Id era : {0, -1}) {
         f.people.current_era = era;
@@ -734,9 +737,17 @@ void activation() {
     auto& tribes = f.manager.tribes;
     f.gameplay.Initialize(123);
     c.DoTurnActivate(false);
-    check(!c.turns_since_claim && !f.gameplay.calls, "non-first turn");
+    check(!f.clans.m_iUniqueUnitClaimCounter && !f.gameplay.calls, "non-first turn");
     c.DoTurnActivate(true);
-    check(c.turns_since_claim == 1 && !f.gameplay.calls, "no conversion draw under threshold");
+    check(f.clans.m_iUniqueUnitClaimCounter == 1 && !f.gameplay.calls, "no conversion draw under threshold");
+    std::stringstream checkpoint;
+    Serialization::OStream out{checkpoint, f.defs, {}};
+    out << *f.manager.GetClansManager();
+    c.Reset();
+    check(!f.clans.m_iUniqueUnitClaimCounter, "reset before loading claim interval");
+    Serialization::IStream in{checkpoint, f.defs, {}};
+    in >> *f.manager.EditClansManager();
+    check(f.clans.m_iUniqueUnitClaimCounter == 1 && !f.gameplay.calls, "restored counter precedes next claim");
     tribes[0].conversion = 200;
     tribes.push_back(tribes[0]);
     auto& other = tribes[1];
@@ -754,18 +765,18 @@ void activation() {
         trace += 'C';
     });
     f.game.GetSignals().barbarian_tribe_claimed_unique_unit.Subscribe([&](auto* t, Id unit) {
-        check(t->index == 1 && unit == 1 && c.turns_since_claim == 2, "only surviving tribe claims");
+        check(t->index == 1 && unit == 1 && f.clans.m_iUniqueUnitClaimCounter == 2, "only surviving tribe claims");
         trace += 'U';
     });
     c.log_stats = [&] { trace += 'L'; };
     c.DoTurnActivate(true);
-    check(trace == "CUL" && !c.turns_since_claim && f.gameplay.seed == 0x636dd2d6 &&
+    check(trace == "CUL" && !f.clans.m_iUniqueUnitClaimCounter && f.gameplay.seed == 0x636dd2d6 &&
           f.gameplay.calls == 3 && f.clans.unique_claims[0].m_iTurnClaimed == 21,
           "conversion, tribe roll, unit roll, reset and log");
     c.DoTurnActivate(true);
     c.DoTurnActivate(true);
     c.DoTurnActivate(true);
-    check(c.turns_since_claim == 3 && f.gameplay.calls == 5,
+    check(f.clans.m_iUniqueUnitClaimCounter == 3 && f.gameplay.calls == 5,
           "failed claim keeps elapsed count and retries next activation");
 }
 
@@ -805,7 +816,7 @@ void selection_edges() {
     t.conversion = 100;
     rejected.config.slots[minor].status = 1;
     rejected.conversion.DoTurnActivate(true);
-    check(t.alive && rejected.gameplay.calls == 1 && rejected.conversion.turns_since_claim == 1,
+    check(t.alive && rejected.gameplay.calls == 1 && rejected.clans.m_iUniqueUnitClaimCounter == 1,
           "selection consumes RNG even if no slot remains");
     rejected.cities.plots[rejected.tile].impassable = true;
     rejected.conversion.DoTurnActivate(true);

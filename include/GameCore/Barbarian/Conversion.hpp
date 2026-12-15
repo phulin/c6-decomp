@@ -24,7 +24,7 @@ struct TribeConversion {
     GameCore::Game::Eras& eras;
     Contact::Manager& contacts;
     Id standard_points, standard_claim_interval, strength_range;
-    Id threshold = 0, turns_since_claim = 0;
+    Id threshold = 0;
     std::vector<std::pair<Hash, Hash>> civilization_traits{}; // Civilization and trait hashes.
     std::vector<ClanUnitCondition> conditions{};
     std::function<GameCore::Player::Stats&(Id)> stats_for{};

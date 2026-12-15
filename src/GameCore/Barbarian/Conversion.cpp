@@ -48,7 +48,7 @@ namespace Simulation {
 
 // Linux XP2 RVA 0x2637840
 void TribeConversion::Reset() {
-    turns_since_claim = 0;
+    lifecycle.rules.manager.EditClansManager()->m_iUniqueUnitClaimCounter = 0;
     threshold = players.transfers.cities.grants.AdjustForGameSpeed(standard_points);
 }
 
@@ -396,6 +396,7 @@ void TribeConversion::DoTurnActivate(bool first) {
         }
     }
     const auto interval = grants.AdjustForGameSpeed(standard_claim_interval);
+    auto& turns_since_claim = manager.EditClansManager()->m_iUniqueUnitClaimCounter;
     turns_since_claim = static_cast<Simulation::Initialization::Id>(static_cast<Simulation::Initialization::Hash>(turns_since_claim) + 1);
     if (turns_since_claim >= interval) {
         const auto index = SelectNextTribeToClaimUniqueUnit();

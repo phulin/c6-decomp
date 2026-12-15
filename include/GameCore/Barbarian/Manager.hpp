@@ -46,6 +46,7 @@ namespace GameCore::Barbarian { struct Manager; }
 namespace GameCore::AI { class AiTarget; }
 
 namespace Simulation {
+struct NpcPlayer;
 struct FreeCitySignals;
 struct ClanReports;
 struct TribeLifecycle;
@@ -77,6 +78,8 @@ struct NpcGame {
     const GameCore::Map::UnitContainer* occupants = nullptr;
     TribeConversion* conversion = nullptr;
     bool signals_available = true;
+    // Resolve the restored player roster after Game has loaded its players.
+    std::function<NpcPlayer*(std::int32_t)> resolve_player{};
 };
 
 }
@@ -257,6 +260,7 @@ bool HigherInciteWeight(const InciteTargets::value_type&, const InciteTargets::v
 void StableSortItems(InciteTargets&);
 
 struct ClanProperties {
+    PlotYield::PropertyMap other{}; // Dynamic keys outside the six clan operations below.
     std::optional<std::int32_t> last_raid{}, last_bribe{}; // 0x2e7b14d7, 0x0e6087ac
     std::optional<std::int32_t> last_hire{}, last_incite{}; // 0x5e92bc93, 0x7aecdbb9
     std::optional<std::int32_t> inciter{}, incited_against{}; // 0x7597d9a4, 0x0b1365e2
@@ -296,6 +300,7 @@ struct Instance : Simulation::ClanProperties {
     Instance(Instance&&);
     Instance& operator=(Instance&&) = default;
     Instance();
+    Simulation::NpcPlayer* player = nullptr;
     std::int32_t index = -1, name = -1;
     Simulation::PlotCoord camp{-9999, -9999};
     bool alive = false;
@@ -413,6 +418,7 @@ struct ClansManager {
     Message::Handle m_kOnCityBuilt;
     Manager* manager = nullptr;
     eastl::vector<UniqueUnitClaimData> unique_claims{};
+    int m_iUniqueUnitClaimCounter = 0; // 0x100
     Simulation::TribeLifecycle* lifecycle = nullptr;
     Simulation::TribeConversion* conversion = nullptr;
     void Initialize(Manager&);

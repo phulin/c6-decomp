@@ -1,4 +1,5 @@
 #include "GameComponentFixture.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "Simulation/DecisionType.hpp"
 #include "GameCore/Utilities.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
@@ -1475,6 +1476,61 @@ void terrain_climate_roundtrip() {
     check(!rows.front().flooded && !climate.GetValues().GetTilesFlooded(), "post-load mutations reach both owners");
 }
 
+void npc_managers() {
+    using Camps = GameCore::Barbarian::Manager;
+    using Cities = GameCore::FreeCities::Manager;
+    Fixture f;
+    f.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    GameCore::Context::Globals::ms_pkCurrentContext = &f.context;
+    Components::Context context;
+    Components::Game registry{context, {}};
+    Camps::RegisterComponent(registry, "BarbarianManager", [] { return Camps::CreateComponent().release(); });
+    Cities::RegisterComponent(registry, "FreeCitiesManager", [] { return Cities::CreateComponent().release(); });
+    for (auto& entry : registry.m_kComponentRegistry)
+        registry.AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
+    f.game.components = &registry;
+    std::vector<NpcUnitDefinition> units;
+    NpcPlayer barbarians{0, f.yields, units}, free{1, f.yields, units};
+    NpcGame services;
+    services.subscribe = [](auto, auto) { return NpcGame::Handle{}; };
+    services.resolve_player = [&](int id) {
+        check(f.game.GetPlayer(id) != nullptr, "load NPC owners after PlayerManager");
+        return id == 0 ? &barbarians : &free;
+    };
+    barbarians.remove_tree = [](unsigned) {};
+    auto& camps = *Camps::Edit(registry);
+    auto& cities = *Cities::Edit(registry);
+    camps.game = cities.game = &services;
+    f.start();
+    camps.player = &barbarians;
+    camps.total_camps_placed = 13;
+    auto& tribe = camps.tribes.emplace_back();
+    tribe.player = &barbarians;
+    tribe.index = 0;
+    tribe.boldness = 21;
+    cities.player = &free;
+    auto& city = cities.cities.emplace_back();
+    city.parent = &free;
+    city.index = 0;
+    city.retaliation_tree = 0x410022;
+    const auto before = rng(f.gameplay);
+    std::stringstream bytes;
+    bytes << f.stream;
+    bytes.put('!');
+    camps.total_camps_placed = 0;
+    camps.tribes.clear();
+    cities.cities.clear();
+    f.gameplay.Initialize(1);
+    bytes >> f.stream;
+    check(bytes.get() == '!' && rng(f.gameplay) == before && camps.total_camps_placed == 13 &&
+          camps.current_turn == 333 && camps.tribes.at(0).boldness == 21 && camps.tribes[0].player == &barbarians &&
+          cities.cities.at(0).retaliation_tree == 0x410022 && cities.cities[0].parent == &free &&
+          std::ranges::find(f.records, R::barbarians) == f.records.end() &&
+          std::ranges::find(f.records, R::free_cities) == f.records.end(),
+          "registered NPC records precede synchronized random and bypass both delegates");
+    GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
+}
+
 void manager_history() {
     Fixture f;
     GameCore::Game::GreatPeople people;
@@ -1789,6 +1845,7 @@ int main(int argc, char** argv) try {
     context();
     version_history();
     manager_history();
+    npc_managers();
     terrain_climate_roundtrip();
     post_load();
     graph_rng();
