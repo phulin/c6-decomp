@@ -7,6 +7,7 @@
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 
+#include "Simulation/Religion/Statistics.hpp"
 #include <algorithm>
 #include <limits>
 #include <stdexcept>

@@ -3,6 +3,8 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Lua/ScopedInstance.hpp"
 
+namespace GameCore::AI { struct Religious; }
+
 namespace GameCore::Lua {
 
 class IAiReligious : public GameCore::Lua::ScopedInstance<GameCore::Lua::IAiReligious, GameCore::AI::Religious> {

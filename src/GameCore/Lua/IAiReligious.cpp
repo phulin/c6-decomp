@@ -1,3 +1,4 @@
+#include "GameCore/AI/Religious.hpp"
 #include "GameCore/Lua/IAiReligious.hpp"
 
 namespace GameCore::Lua {

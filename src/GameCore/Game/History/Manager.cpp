@@ -1,3 +1,4 @@
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Game/History/Manager.hpp"
 #include "GameCore/Game/History/Unsubscribe.hpp"
@@ -30,6 +31,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
+#include "GameCore/Game/Religion.hpp"
 #include <algorithm>
 #include <stdexcept>
 

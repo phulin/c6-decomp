@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "Serialization/PlayerFaithStream.hpp"
 #include "Serialization/Hash.hpp"
 #include "GameCore/Player/Processor.hpp"

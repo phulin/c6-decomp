@@ -1,4 +1,6 @@
 #pragma once
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
 
 #include "GameCore/Fractal/Instance.hpp"
 #include "GameCore/City/Founding.hpp"

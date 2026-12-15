@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameCore/Definition/Unit.hpp"

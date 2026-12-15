@@ -1,3 +1,4 @@
+#include "GameCore/AI/Religious.hpp"
 #include "Serialization/Hash.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 #include "GameCore/Tag/Repository.hpp"

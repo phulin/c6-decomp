@@ -1,3 +1,4 @@
+#include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/ReligiousManager.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Game/Initialization.hpp"

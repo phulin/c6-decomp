@@ -1,3 +1,5 @@
+#include "GameCore/Game/ReligionData.hpp"
+#include "Simulation/Religion/City.hpp"
 #include "AmountEffectFixture.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/City/Citizens.hpp"

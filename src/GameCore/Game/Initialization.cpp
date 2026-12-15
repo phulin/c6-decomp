@@ -1,3 +1,5 @@
+#include "GameCore/AI/Religious.hpp"
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

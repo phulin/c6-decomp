@@ -5,6 +5,8 @@
 #include "XP2/Types.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 
+namespace GameCore::AI { struct Religious; }
+
 namespace GameCore::AI::Control {
 
 class UnitRequestContract : public GameCore::AI::Control::Contract {

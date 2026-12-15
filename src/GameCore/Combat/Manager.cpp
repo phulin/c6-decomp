@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "GameCore/District/Turn.hpp"
@@ -6,6 +7,8 @@
 #include "GameCore/Rules/Manager.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "Simulation/Religion/Statistics.hpp"
 #include "GameEffects/EventInterfaces.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/ProposedCombat.hpp"

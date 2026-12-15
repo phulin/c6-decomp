@@ -13,6 +13,8 @@
 #include <vector>
 
 namespace GameCore::Player { struct Districts; struct Trade; }
+namespace Simulation { struct City; }
+namespace Simulation::Religion { struct ReligionStats; }
 
 namespace Simulation::Score {
 

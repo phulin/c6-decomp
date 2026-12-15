@@ -1,3 +1,7 @@
+#include "GameCore/AI/Religious.hpp"
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "Simulation/Religion/Statistics.hpp"
 #include "GameComponentFixture.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -1300,28 +1304,8 @@ int main() {
         return 1;
     }
 }
-// XP2 test 0x21733a0 Religious::ChoosePantheonBelief
-// XP2 test 0x21734a0 Religious::TryPurchaseUnit
-// XP2 test 0x2173700 Religious::TryPurchaseBuilding
-// XP2 test 0x21738b0 Religious::GetBestCityForMissionary
-// XP2 test 0x2174670 Religious::OnReligionCreated
-// XP2 test 0x2174a00 Religious::OnReligiousBeliefAdded
-// XP2 test 0x2174bb0 Religious::ReceiveContract
-// XP2 test 0x2174c30 Religious::ClaimedHeroes
-// XP2 test 0x2174c80 Religious::OnReligionFounded
-// XP2 test 0x2174cc0 Religious::DoOffTurn
-// XP2 test 0x21758a0 Religious::CalculateMissionaryMoves
-// XP2 test 0x2175d90 Religious::PurchaseGreatPeople
-// XP2 test 0x21760c0 Religious::LogBeliefAnalyzers
-// XP2 test 0x21761c0 Religious::PostAutoArchiveCreate
-
-// XP2 test 0x28c4dc0 Religion::toString
 
 
-// XP2 test 0x28c56a0 ReligionData::~ReligionData
-// XP2 test 0x2a159f0 ReligionData::GetName
-// XP2 test 0x2a15b00 ReligionData::toString
-// XP2 test 0x2a19de0 ReligionData::operator=
-// XP2 test 0x2a1b070 ReligionData::operator=
+
 
 // XP2 test 0x2b5e670 Religion::~Religion

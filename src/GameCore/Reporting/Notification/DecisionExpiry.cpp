@@ -12,6 +12,7 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Processor.hpp"
 
+#include "GameCore/Game/Religion.hpp"
 #include <stdexcept>
 
 namespace Simulation {

@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Faith.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Movement/Plot.hpp"
 #include "Simulation/Components/Game.hpp"

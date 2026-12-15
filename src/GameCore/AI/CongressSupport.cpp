@@ -1,3 +1,4 @@
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/AI/CongressSupport.hpp"
 
 namespace GameCore::AI {

@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "RequirementFixture.hpp"

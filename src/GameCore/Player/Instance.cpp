@@ -58,6 +58,7 @@
 #include "Serialization/PlayerStream.hpp"
 #include "Serialization/PlayerPropertyStream.hpp"
 
+#include "GameCore/AI/Religious.hpp"
 #include <algorithm>
 #include <cmath>
 #include <memory>

@@ -1,3 +1,4 @@
+#include "Simulation/Religion/City.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

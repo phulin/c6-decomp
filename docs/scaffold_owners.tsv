@@ -151,7 +151,7 @@ GameCore::City::Instance	GameCore/City/Founding	GameCore::City::Instance	City_In
 GameCore::City::Operations::Build	GameCore/City/BuildQueue	Simulation::CityBuildOperation	City_Operations_Build.h:23	GameCore/City/BuildQueue GameCore/Messages/CityOperation
 GameCore::City::Placement			City_Placement.h:27	GameCore/City/Founding GameCore/City/BuildQueue GameCore/City/Transfer
 GameCore::City::Power	GameCore/City/Turn	GameCore::City::Power	City_Power.h:111	GameCore/City/Turn GameCore/City/Power
-GameCore::City::Religion	GameCore/Player/Religion	GameCore::City::Religion	City_Religion.h:78	GameCore/Player/Religion GameCore/Unit/Operations/ReligiousActions GameCore/Unit/HealthModifiers
+GameCore::City::Religion	GameCore/City/Religion	GameCore::City::Religion	City_Religion.h:78	GameCore/Player/Religion GameCore/Unit/Operations/ReligiousActions GameCore/Unit/HealthModifiers
 GameCore::City::Resources	GameCore/City/Founding	GameCore::City::Resources	City_Resources.h:27	GameEffects/Effects/Resources GameCore/Player/Resources GameCore/City/Growth GameCore/City/Yields GameCore/City/Transfer
 GameCore::City::TemporaryPowerSource	GameCore/City/Turn	GameCore::City::TemporaryPowerSource	City_Power.h:48	GameCore/City/Power
 GameCore::City::Trade	GameCore/City/Trade	GameCore::City::Trade	City_Trade.h:31	GameCore/City/Trade
@@ -217,8 +217,8 @@ GameCore::Game::NationalParks	GameCore/Unit/RockBand	GameCore::Game::NationalPar
 GameCore::Game::PlayerRandomDamageArray	GameCore/Game/RandomEvents	GameCore::Game::PlayerRandomDamageArray	Game_RandomEvents.h:76	GameCore/Game/RandomEvents/Damage
 GameCore::Game::Processor			Game_Processor.h:54	GameCore/Player/Processor Serialization/TurnStream GameCore/Game/Autoplay/Manager GameCore/Game/Calendar/TurnDates Serialization/GameStream GameCore/Game/Initialization
 GameCore::Game::RandomEvents	GameCore/Game/RandomEvents/Damage	GameCore::Game::RandomEvents	Game_RandomEvents.h:101	GameCore/Game/RandomEvents/Damage GameCore/Game/RandomEvents GameCore/Player/Processor
-GameCore::Game::Religion	GameCore/Player/Religion	GameCore::Game::Religion	Game_Religion.h:88	GameCore/Player/Religion GameCore/Unit/Operations/FoundReligion GameCore/Player/Processor GameCore/Game/WorldTurn GameCore/Unit/Operations/ReligiousActions
-GameCore::Game::ReligionData	GameCore/Player/Religion	GameCore::Game::ReligionData	Game_Religion.h:41	GameCore/Player/Religion GameCore/Unit/Operations/ReligiousActions GameCore/Unit/Operations/FoundReligion
+GameCore::Game::Religion	GameCore/Game/Religion	GameCore::Game::Religion	Game_Religion.h:88	GameCore/Player/Religion GameCore/Unit/Operations/FoundReligion GameCore/Player/Processor GameCore/Game/WorldTurn GameCore/Unit/Operations/ReligiousActions
+GameCore::Game::ReligionData	GameCore/Game/ReligionData	GameCore::Game::ReligionData	Game_Religion.h:41	GameCore/Player/Religion GameCore/Unit/Operations/ReligiousActions GameCore/Unit/Operations/FoundReligion
 GameCore::Game::Stats	GameCore/Game/Stats	GameCore::Game::Stats	Game_Stats.h:37	GameCore/Player/Stats GameCore/City/BuildQueue
 GameCore::Game::TechNode	GameCore/Player/Techs	GameCore::Game::TechNode	Game_Techs.h:34	GameCore/Player/Techs GameCore/Boost/Manager
 GameCore::Game::Techs	GameCore/Player/Techs	GameCore::Game::Techs	Game_Techs.h:63	GameCore/Boost/Manager GameCore/Player/Techs

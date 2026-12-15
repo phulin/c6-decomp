@@ -22,6 +22,7 @@
 #include "Serialization/TradeGraphStream.hpp"
 #include "Serialization/YieldArrayStream.hpp"
 
+#include "Simulation/Religion/Statistics.hpp"
 #include <algorithm>
 #include <bit>
 #include <cmath>

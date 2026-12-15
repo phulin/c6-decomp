@@ -8,6 +8,7 @@ set_source_files_properties(
     src/GameCore/AI/Control/Manager.cpp
     src/GameCore/AI/Diplomatic.cpp
     src/GameCore/AI/GlobalAi.cpp
+    src/GameCore/AI/Religious.cpp
     src/GameCore/Barbarian/ClansManager.cpp
     src/GameCore/Barbarian/Conversion.cpp
     src/GameCore/Barbarian/Instance.cpp
@@ -27,6 +28,7 @@ set_source_files_properties(
     src/GameCore/City/Growth.cpp
     src/GameCore/City/Instance.cpp
     src/GameCore/City/Power.cpp
+    src/GameCore/City/Religion.cpp
     src/GameCore/City/Trade.cpp
     src/GameCore/City/Training.cpp
     src/GameCore/City/Transfer.cpp
@@ -89,6 +91,8 @@ set_source_files_properties(
     src/GameCore/Game/NationalParks.cpp
     src/GameCore/Game/RandomEvents.cpp
     src/GameCore/Game/RandomEvents/Damage.cpp
+    src/GameCore/Game/Religion.cpp
+    src/GameCore/Game/ReligionData.cpp
     src/GameCore/Game/SecretSocietyManager.cpp
     src/GameCore/Game/StartingGrants.cpp
     src/GameCore/Game/Stats.cpp
@@ -415,6 +419,7 @@ set_source_files_properties(
     src/Simulation/Hotseat.cpp
     src/Simulation/Hotseat/Scouts.cpp
     src/Simulation/Hotseat/Units.cpp
+    src/Simulation/Religion.cpp
     PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 
 # Only these pending readers call external Database and Platform constructors.

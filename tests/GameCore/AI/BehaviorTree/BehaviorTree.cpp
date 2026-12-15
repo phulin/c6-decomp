@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include <iostream>
 #include "Serialization/BehaviorTreeStream.hpp"

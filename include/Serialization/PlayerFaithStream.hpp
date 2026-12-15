@@ -2,7 +2,9 @@
 
 #include "GameCore/Game/GreatPeople.hpp"
 #include "Serialization/PlayerStream.hpp"
-#include "GameCore/Player/Religion.hpp"
+#include "Simulation/Religion/Types.hpp"
+
+namespace Simulation::World { struct Religion; }
 
 namespace Simulation::Initialization {
 

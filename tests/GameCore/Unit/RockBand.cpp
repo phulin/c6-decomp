@@ -1,3 +1,5 @@
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "TourismEffectFixture.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Player/CultureRows.hpp"

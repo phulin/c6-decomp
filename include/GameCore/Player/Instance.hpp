@@ -19,6 +19,7 @@
 #include <vector>
 
 namespace GameCore::Configuration::Game { struct Instance; }
+namespace GameCore::AI { struct Religious; }
 namespace GameCore::Map::Player::Visibility { struct Manager; struct Instance; }
 namespace GameEffects::Objects { struct ModifierObject; }
 namespace Simulation { struct ImprovementCapture; struct PlayerTurn; struct PlayerUpkeep; }

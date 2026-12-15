@@ -1,3 +1,5 @@
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -65,6 +67,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameCore/YieldMonitor/Instance.hpp"
 
+#include "GameCore/Game/Religion.hpp"
 #include <algorithm>
 #include <array>
 #include <charconv>

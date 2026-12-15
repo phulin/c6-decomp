@@ -1,3 +1,5 @@
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "GrowthProductFixture.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "PlayerAmountEffectFixture.hpp"

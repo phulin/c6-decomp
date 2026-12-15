@@ -1,3 +1,5 @@
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

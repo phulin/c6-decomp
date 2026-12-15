@@ -1,3 +1,4 @@
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameEffects/Requirements/EraIs.hpp"
 #include "GameEffects/Requirements/PlayerEnvironment.hpp"
 #include "GameEffects/Requirements/PlayerExploitation.hpp"

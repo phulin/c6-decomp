@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Faith.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Map/Fixture.hpp"
 #include "UnitOwnerFixture.hpp"

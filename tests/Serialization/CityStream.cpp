@@ -1,3 +1,4 @@
+#include "Simulation/Religion/City.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"

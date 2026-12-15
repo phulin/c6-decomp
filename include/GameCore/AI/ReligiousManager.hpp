@@ -7,6 +7,8 @@
 #include <memory>
 #include "XP2/Types.hpp"
 
+namespace GameCore::AI { struct Religious; }
+
 namespace GameCore::AI {
 
 class ReligiousManager {

@@ -1,3 +1,5 @@
+#include "Simulation/Religion/City.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"

@@ -18,6 +18,7 @@
 
 namespace GameCore::Barbarian { struct Manager; }
 namespace GameCore::Game { struct HeroesManager; }
+namespace Simulation::Religion { struct FaithEffects; }
 namespace Simulation::FormationCommands { struct State; }
 namespace Simulation::PlotYield { struct YieldTypes; }
 namespace Simulation::Eras { struct Speed; }

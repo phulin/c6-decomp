@@ -1,3 +1,4 @@
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

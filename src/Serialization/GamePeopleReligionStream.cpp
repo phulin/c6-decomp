@@ -16,6 +16,7 @@
 #include "Serialization/PlayerID.hpp"
 #include "Serialization/StringStream.hpp"
 
+#include "GameCore/Game/Religion.hpp"
 #include <algorithm>
 #include <stdexcept>
 

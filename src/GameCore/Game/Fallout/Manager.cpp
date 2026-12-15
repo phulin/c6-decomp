@@ -1,3 +1,4 @@
+#include "Simulation/Religion/City.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"

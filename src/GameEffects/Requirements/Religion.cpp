@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -7,6 +8,7 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Player/Processor.hpp"
 
+#include "GameCore/Game/Religion.hpp"
 namespace Simulation::Requirements {
 
 void RegisterReligionRequirements(GameEffects::RequirementLibrary& library) {

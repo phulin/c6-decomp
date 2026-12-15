@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameEffects/Instance.hpp"

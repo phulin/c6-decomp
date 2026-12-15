@@ -1,3 +1,4 @@
+#include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/AdjustUnitCannotAttackEffect.hpp"
 
 namespace GameCore::AI {

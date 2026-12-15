@@ -1,3 +1,5 @@
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "DefinitionContext.hpp"
 #include "Simulation/Movement/Relations.hpp"
 #include "GameCore/Definition/RandomEvent.hpp"

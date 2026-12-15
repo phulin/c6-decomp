@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/City/Founding.hpp"

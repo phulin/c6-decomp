@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/AI/Control/Callbacks.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "BehaviorTreeGame.hpp"

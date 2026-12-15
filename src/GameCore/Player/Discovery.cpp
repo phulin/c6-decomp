@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/Player/Discovery.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Player/Processor.hpp"

@@ -1,3 +1,6 @@
+#include "Simulation/Religion/City.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "Simulation/Religion/Types.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"

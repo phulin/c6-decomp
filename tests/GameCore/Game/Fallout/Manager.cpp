@@ -1,3 +1,4 @@
+#include "Simulation/Religion/City.hpp"
 #include "GameComponentFixture.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Lua/IUnitReligion.hpp"
 #include "GameCore/Lua/ScriptUnits.hpp"

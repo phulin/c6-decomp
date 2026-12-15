@@ -1,3 +1,6 @@
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
+#include "Simulation/Religion/Types.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Factories/EffectFactory.hpp"
 #include "GameEffects/Instance.hpp"

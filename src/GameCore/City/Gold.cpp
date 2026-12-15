@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Tag/Repository.hpp"
@@ -7,6 +8,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/City/Gold.hpp"
+#include "GameCore/Game/Religion.hpp"
 
 #include "GameCore/City/Commands/Manager.hpp"
 #include "GameCore/City/Founding.hpp"

@@ -1,8 +1,10 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/Unit/Religion.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 
+#include "GameCore/Game/Religion.hpp"
 #include <algorithm>
 #include <stdexcept>
 

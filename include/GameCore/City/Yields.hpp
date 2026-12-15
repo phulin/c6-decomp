@@ -14,6 +14,7 @@
 #include <vector>
 
 namespace GameCore::Player { struct Diplomacy; }
+namespace Simulation { struct City; }
 namespace Simulation::Tourism { struct City; }
 namespace GameCore::Player { struct Improvements; }
 

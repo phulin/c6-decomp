@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/AI/DiplomaticActionEvaluators.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 

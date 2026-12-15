@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "AmountEffectFixture.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"

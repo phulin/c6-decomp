@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -7,6 +8,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"

@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Statistics.hpp"
 #include "GameCore/Lua/IPlayerStats.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Player/Stats.hpp"

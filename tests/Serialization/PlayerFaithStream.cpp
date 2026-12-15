@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "Serialization/PlayerFaithStream.hpp"
 
 #include "GameCore/Game/GreatPeople/Grants.hpp"

@@ -1,11 +1,15 @@
 #pragma once
 
-#include "Serialization/GlobalAiStream.hpp"
-
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "Types/Vector.hpp"
+
+namespace GameCore::AI { class CityReligionAnalysis; }
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::CityReligionAnalysis&);
+IStream& operator>>(IStream&, GameCore::AI::CityReligionAnalysis&);
+}
 
 namespace GameCore::AI {
 

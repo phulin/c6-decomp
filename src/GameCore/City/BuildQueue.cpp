@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -16,6 +17,7 @@
 #include "GameCore/Utilities.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Definition/Project.hpp"

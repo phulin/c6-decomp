@@ -5,6 +5,7 @@
 #include "GameCore/Player/Treasury.hpp"
 
 namespace Simulation::CityCommandRequests { struct Parameters; struct Purchase; }
+namespace Simulation::Religion { struct FaithInputs; struct FaithEffects; }
 namespace GameCore::City { struct Placement; }
 namespace GameCore::Player { struct Governors; }
 namespace GameCore::Governor { struct Instance; }

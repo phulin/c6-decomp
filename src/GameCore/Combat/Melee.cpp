@@ -5,6 +5,7 @@
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Combat/Melee.hpp"
 #include "GameCore/Player/EventManager.hpp"

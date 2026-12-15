@@ -1,3 +1,4 @@
+#include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"

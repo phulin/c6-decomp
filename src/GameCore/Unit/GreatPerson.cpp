@@ -1,5 +1,6 @@
 #include "GameCore/Unit/GreatPerson.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/Unit/GreatPerson/Activation.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 

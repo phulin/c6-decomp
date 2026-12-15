@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Player/Processor.hpp"

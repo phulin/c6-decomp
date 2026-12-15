@@ -1,3 +1,4 @@
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameEffects/Effects/ReligiousActions.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -10,6 +11,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
+#include "GameCore/Game/Religion.hpp"
 namespace Simulation::ReligiousActions {
 namespace {
 

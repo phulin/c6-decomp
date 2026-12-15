@@ -3,6 +3,7 @@
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/Training.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 

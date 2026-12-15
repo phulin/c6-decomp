@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Faith.hpp"
 #include "GrowthProductFixture.hpp"
 #include "GameCore/Definition/Happiness.hpp"
 #include "GameCore/Definition/Building.hpp"

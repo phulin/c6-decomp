@@ -1,3 +1,5 @@
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/Trade/MovementPathFinder.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

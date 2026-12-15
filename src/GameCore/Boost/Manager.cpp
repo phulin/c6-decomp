@@ -1,5 +1,6 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -25,6 +26,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Trade.hpp"
 
+#include "Simulation/Religion/Statistics.hpp"
 #include <algorithm>
 #include <EASTL/sort.h>
 #include <ranges>

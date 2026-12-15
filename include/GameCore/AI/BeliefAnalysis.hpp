@@ -1,10 +1,14 @@
 #pragma once
 
-#include "Serialization/GlobalAiStream.hpp"
-
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
+
+namespace GameCore::AI { class BeliefAnalysis; }
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::BeliefAnalysis&);
+IStream& operator>>(IStream&, GameCore::AI::BeliefAnalysis&);
+}
 
 namespace GameCore::AI {
 

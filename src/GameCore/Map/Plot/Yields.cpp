@@ -1,3 +1,4 @@
+#include "GameCore/AI/Religious.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/City/Citizens.hpp"

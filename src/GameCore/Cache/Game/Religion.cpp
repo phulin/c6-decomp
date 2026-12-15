@@ -1,3 +1,4 @@
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Cache/Game/Religion.hpp"
 
 namespace GameCore::Cache::Game {

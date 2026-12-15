@@ -1,3 +1,6 @@
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/Player/SpyRecords.hpp"
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/City/Founding.hpp"

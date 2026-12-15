@@ -1,3 +1,5 @@
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Game/Initialization.hpp"

@@ -1,3 +1,7 @@
+#include "GameCore/Game/ReligionData.hpp"
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "Simulation/Movement/Relations.hpp"
 #include "GameCore/City/Districts/Production.hpp"

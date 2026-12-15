@@ -5,6 +5,7 @@
 
 #include "GameCore/Unit/Owner.hpp"
 
+#include "GameCore/Game/Religion.hpp"
 #include <stdexcept>
 
 namespace Simulation::ApostleOperations {

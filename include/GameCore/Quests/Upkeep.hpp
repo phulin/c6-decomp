@@ -1,4 +1,5 @@
 #pragma once
+#include "Simulation/Religion/Faith.hpp"
 
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Influence.hpp"

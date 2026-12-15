@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -11,6 +12,8 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Game/ReligionData.hpp"
 #include <algorithm>
 #include <stdexcept>
 

@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/AI/MakeAllianceEvaluator.hpp"
 
 // XP2 test 0x2089940 MakeAllianceEvaluator::IsReady

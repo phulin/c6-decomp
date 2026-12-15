@@ -1,3 +1,4 @@
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Cache/Emergency/Manager.hpp"
 
 namespace GameCore::Cache::Emergency {

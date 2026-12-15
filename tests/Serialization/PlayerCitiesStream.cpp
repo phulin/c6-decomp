@@ -1,3 +1,5 @@
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "GameEffects/Effects/Growth.hpp"
 #include "AmountEffectFixture.hpp"
 #include "YieldEffectFixture.hpp"

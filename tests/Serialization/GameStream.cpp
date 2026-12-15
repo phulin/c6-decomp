@@ -1,3 +1,6 @@
+#include "Simulation/Religion/Types.hpp"
+#include "GameCore/AI/Religious.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 #include "Serialization/CityBuildStream.hpp"

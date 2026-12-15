@@ -1,3 +1,4 @@
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Context/Achievements.hpp"
 
 namespace GameCore::Context {

@@ -24,6 +24,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "Serialization/MapStream.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "Serialization/NpcStream.hpp"

@@ -1,4 +1,5 @@
 #include "Serialization/CityBuildStream.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "Simulation/CityAIStream.hpp"
 #include "Serialization/RecycledStream.hpp"
 #include "Serialization/StringStream.hpp"

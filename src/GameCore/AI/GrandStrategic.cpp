@@ -35,6 +35,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
+#include "GameCore/AI/Religious.hpp"
 #include <algorithm>
 
 namespace Serialization {

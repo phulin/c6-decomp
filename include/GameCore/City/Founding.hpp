@@ -1,8 +1,10 @@
 #pragma once
+#include "Simulation/Religion/City.hpp"
 
 #include "XP2/Types.hpp"
 #include "GameCore/Rules/Placement/ExpelOptions.hpp"
 #include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Religion.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Growth.hpp"

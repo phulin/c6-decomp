@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameEffects/Effects/Religion.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -22,6 +23,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 
+#include "GameCore/Game/Religion.hpp"
 namespace GameEffects::Effects {
 namespace {
 int negate(int value) { return int(0u - std::uint32_t(value)); }

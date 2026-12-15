@@ -1,3 +1,4 @@
+#include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Formation/Movement.hpp"
 #include "GameCore/AI/Planning/PlotsOnly.hpp"

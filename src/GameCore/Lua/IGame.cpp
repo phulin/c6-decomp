@@ -7,6 +7,7 @@
 #include "GameCore/Lua/IQuestsManager.hpp"
 #include "GameCore/Lua/ITradeManager.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Lua/IGameDiplomacy.hpp"

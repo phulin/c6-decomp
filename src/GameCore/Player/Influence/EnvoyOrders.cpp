@@ -20,6 +20,7 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
+#include "GameCore/Game/Religion.hpp"
 #include <algorithm>
 #include <stdexcept>
 #include "GameEffects/Effects/EnvoyOrders.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/GameSummary/Instance.hpp"
 #include "GameCore/Map/Signal.hpp"
 

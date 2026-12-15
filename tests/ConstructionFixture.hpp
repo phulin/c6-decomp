@@ -1,6 +1,9 @@
 #pragma once
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
 
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/BuildQueue/Wonders.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

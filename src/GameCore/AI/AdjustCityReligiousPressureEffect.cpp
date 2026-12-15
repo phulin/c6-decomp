@@ -1,3 +1,4 @@
+#include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/AdjustCityReligiousPressureEffect.hpp"
 
 namespace GameCore::AI {

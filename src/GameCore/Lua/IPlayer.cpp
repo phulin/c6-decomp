@@ -1,3 +1,4 @@
+#include "GameCore/AI/Religious.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Lua/IPlayerDistricts.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

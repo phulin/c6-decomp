@@ -351,7 +351,11 @@ if(C6_CHECKS)
     c6_check(relations GameCore/Game/DiplomaticRelations)
     c6_check(relics GameCore/City/Buildings/Relics)
     c6_check(religion GameCore/Player/Religion)
-    target_sources(check_religion PRIVATE tests/GameCore/City/ReligionInCity.cpp)
+    target_sources(check_religion PRIVATE
+        tests/GameCore/AI/Religious.cpp
+        tests/GameCore/City/Religion.cpp
+        tests/GameCore/City/ReligionInCity.cpp
+        tests/GameCore/Game/ReligionData.cpp)
     c6_check(religion_effects GameEffects/Effects/Religion)
     c6_check(religion_requirements GameEffects/Requirements/Religion)
     c6_check(religious_actions GameCore/Unit/Operations/ReligiousActions)

@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Player/Districts/Production.hpp"

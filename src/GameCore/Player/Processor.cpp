@@ -53,6 +53,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 
+#include "GameCore/Game/Religion.hpp"
 #include <algorithm>
 #include <bit>
 #include <cmath>

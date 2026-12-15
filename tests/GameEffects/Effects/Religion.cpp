@@ -1,6 +1,7 @@
 #include "RegisteredEffectFixture.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Unit.hpp"

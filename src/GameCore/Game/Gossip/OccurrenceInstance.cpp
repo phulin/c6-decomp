@@ -1,3 +1,4 @@
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Game/Gossip/OccurrenceInstance.hpp"
 
 namespace GameCore::Game::Gossip::detail {

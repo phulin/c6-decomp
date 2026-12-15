@@ -9,6 +9,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
+#include "GameCore/Game/Religion.hpp"
 #include <algorithm>
 
 namespace Simulation::History {

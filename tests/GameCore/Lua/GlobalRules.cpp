@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/Lua/IUnit.hpp"
 #include "GameCore/Lua/IMapTerrainBuilder.hpp"
 #include "GameCore/Lua/IMapAreaBuilder.hpp"

@@ -1,5 +1,7 @@
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/City/Religion.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Simulation/Components/Game.hpp"

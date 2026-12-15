@@ -1,3 +1,5 @@
+#include "GameCore/Game/ReligionData.hpp"
+#include "Simulation/Religion/Types.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
@@ -9,6 +11,8 @@
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 
+#include "GameCore/Game/Religion.hpp"
+#include "Simulation/Religion/Store.hpp"
 #include <algorithm>
 #include <stdexcept>
 #include <utility>

@@ -1,3 +1,4 @@
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/GameSummary/GeneralPlayerDataProvider.hpp"
 
 namespace GameCore::GameSummary {

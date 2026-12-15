@@ -1,3 +1,4 @@
+#include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

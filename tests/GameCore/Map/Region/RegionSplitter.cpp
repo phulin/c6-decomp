@@ -1,3 +1,5 @@
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"

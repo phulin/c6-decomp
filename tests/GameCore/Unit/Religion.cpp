@@ -1,3 +1,5 @@
+#include "Simulation/Religion/City.hpp"
+#include "Simulation/Religion/Faith.hpp"
 #include "UnitAmountEffectFixture.hpp"
 #include "GameCore/Unit/Religion.hpp"
 #include "GameCore/Game/Initialization.hpp"

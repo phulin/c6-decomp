@@ -1,3 +1,4 @@
+#include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/TechTreeAnalysis.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/GlobalAi.hpp"

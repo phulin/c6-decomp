@@ -5,6 +5,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
