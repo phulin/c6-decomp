@@ -1,3 +1,8 @@
+#include "ConstructionFixture.hpp"
+#include "GameEffects/Objects/Emergency.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Emergency.hpp"
 
@@ -22,7 +27,6 @@ struct Fixture {
     GameCore::Diplomacy::Manager diplomacy;
     Simulation::Emergency::Events events;
     GameCore::Emergency::Manager manager{session, diplomacy};
-    Simulation::Combat::ProposedCombat combat;
     Parameters p{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(1),
                  std::make_shared<ModifierObject>(0)};
     EmergencyQueries q{manager, events,
@@ -33,8 +37,7 @@ struct Fixture {
         [](const Object& o) -> std::optional<int> {
             if (!o) return {};
             return o->GetInstanceId();
-        },
-        [this](const Object& o) { return o ? &combat : nullptr; }};
+        }};
     GameCore::Emergency::Instance& e = manager.add(4, 7);
     Fixture() {
         e.start = 5;
@@ -49,40 +52,67 @@ struct Fixture {
 
 void constants() {
     Fixture f;
+    Simulation::Test::ConstructionFixture world;
+    GameCore::Map::Player::Visibility::Manager sight{world.game};
+    Simulation::Harvest::World harvest{world.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, world.world};
+    GameCore::Map::Instance live{world.map, terrain};
+    Simulation::Modifiers::Events::Objects objects{world.cities, world.yields, {}};
+    GameEffects::Instance effects{objects.pool};
+    for (int id : {0, 2, 4}) {
+        world.game.player_to_index[id] = world.game.players[id].id = id;
+        world.processor.players[id].valid = true;
+    }
+    auto event = std::make_shared<GameEffects::Objects::Emergency>(objects, f.session.emergencies,
+        GameCore::City::CManager{live}, Simulation::Congress::EmergencyStore::Key{4, 7, 5});
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    GameEffects::RequirementParameters p{effects, def, event, objects.MakeObject(&world.game.players[0])};
     f.e.complete = f.e.expired = true;
-    GameEffects::Requirements::PlayerGotFirstPlaceInEmergency best(f.q);
-    GameEffects::Requirements::PlayerGotHighTierScoreInEmergency high(f.q);
-    GameEffects::Requirements::PlayerGotLowTierScoreInEmergency low(f.q);
-    check(best.Initialize(f.p) && best.IsMet() && high.Initialize(f.p) && high.IsMet() &&
-          low.Initialize(f.p) && !low.IsMet(), "explicit historical start and overlapping ranks");
-    f.p.subject = std::make_shared<ModifierObject>(2);
-    check(low.OnInitialize(f.p) && low.IsMet() && high.OnInitialize(f.p) && !high.IsMet() &&
-          best.OnInitialize(f.p) && !best.IsMet(), "low bracket");
+    GameEffects::Requirements::PlayerGotFirstPlaceInEmergency best;
+    GameEffects::Requirements::PlayerGotHighTierScoreInEmergency high;
+    GameEffects::Requirements::PlayerGotLowTierScoreInEmergency low;
+    check(best.Initialize(p) && best.IsMet() && high.Initialize(p) && high.IsMet() &&
+          low.Initialize(p) && !low.IsMet(), "explicit historical start and overlapping ranks");
+    p.Subject = objects.MakeObject(&world.game.players[2]);
+    check(low.OnInitialize(p) && low.IsMet() && high.OnInitialize(p) && !high.IsMet() &&
+          best.OnInitialize(p) && !best.IsMet(), "low bracket");
     f.e.scores[2] = 0;
     check(low.IsMet(), "constant leaves retain their result");
-    GameEffects::Requirements::PlayerIsEmergencyMemberWithScore member(f.q);
-    check(member.Initialize(f.p) && !member.IsMet(), "zero score");
-    f.p.subject = std::make_shared<ModifierObject>(4);
+    GameEffects::Requirements::PlayerIsEmergencyMemberWithScore member;
+    check(member.Initialize(p) && !member.IsMet(), "zero score");
+    p.Subject = objects.MakeObject(&world.game.players[4]);
     f.e.scores[4] = -1;
-    check(member.OnInitialize(f.p) && member.IsMet(), "player leaf includes target and negative score");
+    check(member.OnInitialize(p) && member.IsMet(), "player leaf includes target and negative score");
     Simulation::Combat::MeleeUnit a;
     a.owner = 4;
-    f.combat = {&a, 0, nullptr, 2};
-    GameEffects::Requirements::CombatAttackerIsEmergencyMember attack(f.q);
-    GameEffects::Requirements::CombatDefenderIsEmergencyMember defend(f.q);
-    GameEffects::Requirements::CombatAttackerIsEmergencyMemberWithScore scored_attack(f.q);
-    GameEffects::Requirements::CombatDefenderIsEmergencyMemberWithScore scored_defend(f.q);
-    check(attack.Initialize(f.p) && !attack.IsMet() && defend.Initialize(f.p) && defend.IsMet() &&
-          scored_attack.Initialize(f.p) && !scored_attack.IsMet() && scored_defend.Initialize(f.p) &&
+    auto proposal = std::make_shared<GameEffects::Objects::ProposedCombat>(
+        GameEffects::ProposedCombat{a, 2, nullptr, Simulation::Combat::CombatType::ranged}, &objects);
+    p.Subject = proposal;
+    auto& combat = *proposal->EditCombat();
+    combat.attacking_district_owner = 0;
+    GameEffects::Requirements::CombatAttackerIsEmergencyMember attack;
+    GameEffects::Requirements::CombatDefenderIsEmergencyMember defend;
+    GameEffects::Requirements::CombatAttackerIsEmergencyMemberWithScore scored_attack;
+    GameEffects::Requirements::CombatDefenderIsEmergencyMemberWithScore scored_defend;
+    check(attack.Initialize(p) && !attack.IsMet() && defend.Initialize(p) && defend.IsMet() &&
+          scored_attack.Initialize(p) && !scored_attack.IsMet() && scored_defend.Initialize(p) &&
           !scored_defend.IsMet(), "unit wins over district, combat excludes target");
-    f.combat.attacker = nullptr;
+    combat.attacker = nullptr;
     f.e.scores[2] = -1;
-    check(attack.OnInitialize(f.p) && attack.IsMet() && scored_attack.OnInitialize(f.p) &&
-          scored_attack.IsMet() && scored_defend.OnInitialize(f.p) && scored_defend.IsMet(), "district owners");
-    f.combat.defending_district_owner.reset();
-    check(defend.OnInitialize(f.p) && !defend.IsMet(), "missing defender");
-    f.p.context.reset();
-    check(attack.OnInitialize(f.p) && !attack.IsMet() && member.OnInitialize(f.p) &&
+    check(attack.OnInitialize(p) && attack.IsMet() && scored_attack.OnInitialize(p) &&
+          scored_attack.IsMet() && scored_defend.OnInitialize(p) && scored_defend.IsMet(), "district owners");
+    combat.defending_district_owner.reset();
+    check(defend.OnInitialize(p) && !defend.IsMet(), "missing defender");
+    def->id = "SCORED_EMERGENCY_DEFENDER";
+    def->type = GameCore::Utilities::MakeHash(scored_defend.GetTypeName());
+    auto& system = effects.GetRequirementSystem();
+    system.AddRequirementDefinition(def);
+    combat.defending_district_owner = 2;
+    auto cached = system.GetRequirement(event, proposal, def->id);
+    check(std::dynamic_pointer_cast<GameEffects::Requirements::CombatDefenderIsEmergencyMemberWithScore>(cached)
+          && cached->IsMet(), "factory dispatch against the emergency store and combat proposal");
+    p.Context.reset();
+    check(attack.OnInitialize(p) && !attack.IsMet() && member.OnInitialize(p) &&
           !member.IsMet(), "no emergency interface");
 }
 
@@ -164,6 +194,14 @@ void turn() {
 void test_constructors() {
     Fixture f;
     using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::CombatAttackerIsEmergencyMember{});
+    CheckFreshRequirement(GameEffects::Requirements::CombatDefenderIsEmergencyMember{});
+    CheckFreshRequirement(GameEffects::Requirements::CombatAttackerIsEmergencyMemberWithScore{});
+    CheckFreshRequirement(GameEffects::Requirements::CombatDefenderIsEmergencyMemberWithScore{});
+    CheckFreshRequirement(GameEffects::Requirements::PlayerGotFirstPlaceInEmergency{});
+    CheckFreshRequirement(GameEffects::Requirements::PlayerGotHighTierScoreInEmergency{});
+    CheckFreshRequirement(GameEffects::Requirements::PlayerGotLowTierScoreInEmergency{});
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIsEmergencyMemberWithScore{});
     CheckFreshRequirement(GameEffects::Requirements::PlayerAtWarWithEmergencyPlayer(f.q));
     CheckFreshRequirement(GameEffects::Requirements::PlayerHasEnvoyWithEmergencyPlayer(f.q));
     CheckFreshRequirement(GameEffects::Requirements::PlayerInJointEmergency(f.q));
@@ -182,19 +220,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x25aee10 CombatAttackerIsEmergencyMember::CombatAttackerIsEmergencyMember
-
-// XP2 test 0x262d4d0 CombatAttackerIsEmergencyMemberWithScore::CombatAttackerIsEmergencyMemberWithScore
-
-// XP2 test 0x25afdd0 CombatDefenderIsEmergencyMember::CombatDefenderIsEmergencyMember
-
-// XP2 test 0x262dcb0 CombatDefenderIsEmergencyMemberWithScore::CombatDefenderIsEmergencyMemberWithScore
-
-// XP2 test 0x262fcc0 PlayerGotFirstPlaceInEmergency::PlayerGotFirstPlaceInEmergency
-
-// XP2 test 0x26304a0 PlayerGotHighTierScoreInEmergency::PlayerGotHighTierScoreInEmergency
-
-// XP2 test 0x2630c80 PlayerGotLowTierScoreInEmergency::PlayerGotLowTierScoreInEmergency
-
-// XP2 test 0x2632cc0 PlayerIsEmergencyMemberWithScore::PlayerIsEmergencyMemberWithScore

@@ -1,3 +1,4 @@
+#include "Simulation/Requirements/Factory.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
 #include "GameCore/Tag/Repository.hpp"
@@ -33,6 +34,13 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 
 namespace Simulation::Requirements {
+
+using PhysicalRequirements = NativeRequirements<GameEffects::Requirements::PlotIsLake,
+    GameEffects::Requirements::PlotIsCoastalLand, GameEffects::Requirements::PlotDistrictIsDefended>;
+
+void RegisterPhysicalRequirements(GameEffects::RequirementLibrary& library) {
+    PhysicalRequirements::Register(library);
+}
 
 PlotBindings::PlotBindings(PlotConditions& data) : data_(data) {}
 
@@ -542,11 +550,12 @@ GameEffects::RequirementState PlotIsCoast::TestPlot(const Plot* plot) {
 }
 
 // Linux XP2 RVA 0x238e6f0
-std::string_view PlotIsCoastalLand::GetTypeName() { return "REQUIREMENT_PLOT_IS_COASTAL_LAND"; }
+const char* PlotIsCoastalLand::GetTypeName() { return "REQUIREMENT_PLOT_IS_COASTAL_LAND"; }
 
 // Linux XP2 RVA 0x238e710
-GameEffects::RequirementState PlotIsCoastalLand::TestPlot(const Plot* plot) {
-    return plot && data_.terrain.world.build.game.IsCoastalLand(*plot, -1) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+GameEffects::RequirementState PlotIsCoastalLand::TestPlot(const Simulation::Appeal::Plot* plot) {
+    const auto* live = plot ? SubjectPlot() : nullptr;
+    return live && live->terrain.world.build.game.IsCoastalLand(*plot, -1) ? RequirementState::Met : RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x238e730
@@ -566,11 +575,12 @@ GameEffects::RequirementState PlotIsHills::TestPlot(const Plot* plot) {
 }
 
 // Linux XP2 RVA 0x238e7b0
-std::string_view PlotIsLake::GetTypeName() { return "REQUIREMENT_PLOT_IS_LAKE"; }
+const char* PlotIsLake::GetTypeName() { return "REQUIREMENT_PLOT_IS_LAKE"; }
 
 // Linux XP2 RVA 0x238e7d0
-GameEffects::RequirementState PlotIsLake::TestPlot(const Plot* plot) {
-    return plot && data_.terrain.land.IsLake(*plot) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+GameEffects::RequirementState PlotIsLake::TestPlot(const Simulation::Appeal::Plot* plot) {
+    const auto* live = plot ? SubjectPlot() : nullptr;
+    return live && live->terrain.land.IsLake(*plot) ? RequirementState::Met : RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x238e7f0
@@ -1250,11 +1260,13 @@ void PlotAdjacentToWonder::OnBuildingPillageChanged(const GameCore::City::Instan
 }
 
 // Linux XP2 RVA 0x238cbe0
-std::string_view PlotDistrictIsDefended::GetTypeName() { return "REQUIREMENT_PLOT_DISTRICT_IS_DEFENDED"; }
+const char* PlotDistrictIsDefended::GetTypeName() { return "REQUIREMENT_PLOT_DISTRICT_IS_DEFENDED"; }
 
 // Linux XP2 RVA 0x238cc00
-GameEffects::RequirementState PlotDistrictIsDefended::TestPlot(const Plot* plot) {
-    const auto* district = DistrictAt(plot);
+GameEffects::RequirementState PlotDistrictIsDefended::TestPlot(const Simulation::Appeal::Plot* plot) {
+    const auto* live = plot ? SubjectPlot() : nullptr;
+    const auto* state = live ? live->terrain.world.build.yields.plots.at(plot->index).district : nullptr;
+    const auto* district = state ? state->instance : nullptr;
     return district && district->combat && Simulation::DistrictConstruction::IsDefensible(*district) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
@@ -1416,6 +1428,10 @@ void PlotHasAnyDistrict::OnDistrictUpdated(const Simulation::DistrictWork& distr
 namespace Simulation::Requirements {
 
 bool PlotConditions::Register(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name) {
+    if (PhysicalRequirements::Contains(type, name)) {
+        RegisterPhysicalRequirements(system.library);
+        return true;
+    }
     GameEffects::RequirementSystem::Factory factory;
     if (name == GameEffects::Requirements::PlotAdjacentFeatureTypeMatches::GetTypeName())
         factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotAdjacentFeatureTypeMatches>(*this); };
@@ -1445,14 +1461,10 @@ bool PlotConditions::Register(GameEffects::RequirementSystem& system, std::uint3
         factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotFeatureTypeMatches>(*this); };
     else if (name == GameEffects::Requirements::PlotIsCoast::GetTypeName())
         factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotIsCoast>(*this); };
-    else if (name == GameEffects::Requirements::PlotIsCoastalLand::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotIsCoastalLand>(*this); };
     else if (name == GameEffects::Requirements::PlotIsFreshWater::GetTypeName())
         factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotIsFreshWater>(*this); };
     else if (name == GameEffects::Requirements::PlotIsHills::GetTypeName())
         factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotIsHills>(*this); };
-    else if (name == GameEffects::Requirements::PlotIsLake::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotIsLake>(*this); };
     else if (name == GameEffects::Requirements::PlotIsOwnerCapitalContinent::GetTypeName())
         factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotIsOwnerCapitalContinent>(*this); };
     else if (name == GameEffects::Requirements::PlotTerrainClassMatches::GetTypeName())
@@ -1489,8 +1501,6 @@ bool PlotConditions::Register(GameEffects::RequirementSystem& system, std::uint3
         factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotAdjacentBuildingTypeMatches>(*this); };
     else if (name == GameEffects::Requirements::PlotAdjacentToWonder::GetTypeName())
         factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotAdjacentToWonder>(*this); };
-    else if (name == GameEffects::Requirements::PlotDistrictIsDefended::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotDistrictIsDefended>(*this); };
     else if (name == GameEffects::Requirements::PlotAdjacentDistrictTypeMatches::GetTypeName())
         factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotAdjacentDistrictTypeMatches>(*this); };
     else if (name == GameEffects::Requirements::PlotDistrictIsFunctioning::GetTypeName())
@@ -1920,20 +1930,8 @@ PlotAdjacentToWonder::~PlotAdjacentToWonder() {
 // Linux XP2 RVA 0x238cbf0
 void PlotDistrictIsDefended::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2541510
-void PlotDistrictIsDefended::Construct() {
-    /* XP2 assembly
-    0x2541510: push   rbx
-    0x2541511: mov    rbx,rdi
-    0x2541514: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x2541519: mov    rax,QWORD PTR [rip+0x15cbec8]        # 3b0d3e8 <vtable for GameEffects::Requirements::PlotDistrictIsDefended+0xbf790>
-    0x2541520: add    rax,0x10
-    0x2541524: mov    QWORD PTR [rbx],rax
-    0x2541527: pop    rbx
-    0x2541528: ret
-    */
-    ::xp2::unimplemented(0x2541510);
-}
+// Linux XP2 RVA 0x2541510
+PlotDistrictIsDefended::PlotDistrictIsDefended() = default;
 
 // Linux XP2 RVA 0x23c5ca0
 void PlotDistrictIsFunctioning::GetTypeInfo(GameEffects::TypeInfo& info) {
@@ -2019,20 +2017,8 @@ PlotIsCoast::PlotIsCoast(Simulation::Requirements::PlotConditions& data) : PlotL
 // Linux XP2 RVA 0x238e700
 void PlotIsCoastalLand::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2546360
-void PlotIsCoastalLand::Construct() {
-    /* XP2 assembly
-    0x2546360: push   rbx
-    0x2546361: mov    rbx,rdi
-    0x2546364: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x2546369: mov    rax,QWORD PTR [rip+0x15d9538]        # 3b1f8a8 <vtable for GameEffects::Requirements::PlotIsCoastalLand+0xd1970>
-    0x2546370: add    rax,0x10
-    0x2546374: mov    QWORD PTR [rbx],rax
-    0x2546377: pop    rbx
-    0x2546378: ret
-    */
-    ::xp2::unimplemented(0x2546360);
-}
+// Linux XP2 RVA 0x2546360
+PlotIsCoastalLand::PlotIsCoastalLand() = default;
 
 // Linux XP2 RVA 0x238e740
 void PlotIsFreshWater::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -2055,20 +2041,8 @@ PlotIsImpassable::PlotIsImpassable(Simulation::Requirements::PlotConditions& dat
 // Linux XP2 RVA 0x238e7c0
 void PlotIsLake::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2547b00
-void PlotIsLake::Construct() {
-    /* XP2 assembly
-    0x2547b00: push   rbx
-    0x2547b01: mov    rbx,rdi
-    0x2547b04: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x2547b09: mov    rax,QWORD PTR [rip+0x15c7f78]        # 3b0fa88 <vtable for GameEffects::Requirements::PlotIsLake+0xc1850>
-    0x2547b10: add    rax,0x10
-    0x2547b14: mov    QWORD PTR [rbx],rax
-    0x2547b17: pop    rbx
-    0x2547b18: ret
-    */
-    ::xp2::unimplemented(0x2547b00);
-}
+// Linux XP2 RVA 0x2547b00
+PlotIsLake::PlotIsLake() = default;
 
 // Linux XP2 RVA 0x23c7bb0
 void PlotIsMountain::GetTypeInfo(GameEffects::TypeInfo&) {}

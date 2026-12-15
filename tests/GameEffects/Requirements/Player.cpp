@@ -1,3 +1,14 @@
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/Difficulty.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Objects/Emergency.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/Player/ProjectStats.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -101,58 +112,95 @@ struct Fixture : init::Effects {
     void ReportError(init::Error, std::uint32_t) override {}
 };
 
+struct NativeFixture : Test::ConstructionFixture {
+    Test::DefinitionContext catalog{game};
+    Modifiers::Events::Objects objects{cities, yields, {}};
+    GameEffects::Instance effects{objects.pool};
+    std::shared_ptr<GameEffects::SimpleRequirementDefinition> def =
+        std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    GameEffects::RequirementParameters params{effects, def, {}, {}};
+
+    NativeFixture() {
+        catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+        for (int id : {0, 1, 2}) {
+            game.player_to_index[id] = game.players[id].id = id;
+            processor.players[id].valid = id != 2;
+        }
+        params.Context = objects.MakeObject(&game.players[0]);
+        params.Subject = objects.MakeObject(&game.players[1]);
+    }
+    template<class T>
+    void registered(const char* name) {
+        Test::CheckFreshRequirement(T{});
+        auto& system = effects.GetRequirementSystem();
+        auto row = std::make_shared<GameEffects::SimpleRequirementDefinition>(name, GameCore::Utilities::MakeHash(name));
+        system.AddRequirementDefinition(row);
+        const auto context = std::dynamic_pointer_cast<GameEffects::Objects::ModifierObject>(params.Context);
+        const auto subject = std::dynamic_pointer_cast<GameEffects::Objects::ModifierObject>(params.Subject);
+        const auto leaf = system.GetRequirement(context, subject, name);
+        check(std::dynamic_pointer_cast<T>(leaf) && leaf->GetDefinition() == row &&
+              system.GetRequirement(context, subject, name) == leaf, "native player factory and cache");
+    }
+};
+
 void constants() {
-    Fixture f;
+    NativeFixture f;
+    using namespace GameEffects::Requirements;
+    f.registered<PlayerIsMinor>("REQUIREMENT_PLAYER_IS_MINOR");
+    f.registered<PlayerIsTeamMember>("REQUIREMENT_PLAYER_IS_TEAM_MEMBER");
+    f.registered<PlayerIsEmergencyTarget>("REQUIREMENT_PLAYER_IS_EMERGENCY_TARGET");
+    f.registered<PlayerOwnsObject>("REQUIREMENT_PLAYER_OWNS_OBJECT");
+    f.registered<PlayerTypeMatches>("REQUIREMENT_PLAYER_TYPE_MATCHES");
+    f.registered<PlayerHandicapAtOrAbove>("REQUIREMENT_PLAYER_HANDICAP_AT_OR_ABOVE");
+    auto& p = f.params;
     auto& a = f.config.slots[0];
     auto& b = f.config.slots[1];
     a.level = init::free_cities;
     b.level = init::major;
-    GameEffects::Requirements::PlayerIsMinor minor(f.queries);
-    check(minor.GetTypeName() == "REQUIREMENT_PLAYER_IS_MINOR" && minor.Initialize(f.params) &&
-          minor.GetState() == GameEffects::RequirementState::NeverMet, "major subject takes precedence");
+    PlayerIsMinor minor;
+    check(minor.Initialize(p) && !minor.IsMet(), "major subject takes precedence");
     b.level = init::barbarian;
-    check(minor.Initialize(f.params) && !minor.IsMet(), "barbarian excluded");
+    check(minor.Initialize(p) && !minor.IsMet(), "barbarian excluded");
     b.level = init::free_cities;
-    check(minor.Initialize(f.params) && minor.IsMet(), "non-major non-barbarian accepted");
+    check(minor.Initialize(p) && minor.IsMet(), "non-major non-barbarian accepted");
     b.level = init::major;
     check(minor.IsMet(), "initialization is a snapshot");
-    auto p = f.params;
-    p.subject = std::make_shared<ModifierObject>(2);
+    p.Subject = f.objects.MakeObject(&f.game.players[2]);
     check(minor.Initialize(p) && !minor.IsMet(), "unresolved subject interface prevents fallback");
-    p.subject.reset();
+    p.Subject.reset();
     check(minor.Initialize(p) && minor.IsMet(), "missing subject interface falls back to context");
-    p.context.reset();
+    p.Context.reset();
     check(minor.Initialize(p) && !minor.IsMet(), "missing both");
-    GameEffects::Requirements::PlayerIsTeamMember member(f.queries, [&](const Object& o) -> std::optional<Int> {
-        if (o == f.params.context) return 3;
-        return {};
-    });
+    PlayerIsTeamMember member;
+    p.Context = std::make_shared<GameEffects::Objects::Team>(f.objects, 3);
+    p.Subject = f.objects.MakeObject(&f.game.players[1]);
     b.team = 3;
-    check(member.GetTypeName() == "REQUIREMENT_PLAYER_IS_TEAM_MEMBER" &&
-          member.Initialize(f.params) && member.IsMet(), "configured team match");
+    check(member.Initialize(p) && member.IsMet(), "configured team match");
     b.team = 4;
-    check(member.Initialize(f.params) && !member.IsMet(), "different team");
-    p = f.params;
-    p.context = p.subject;
+    check(member.Initialize(p) && !member.IsMet(), "different team");
+    p.Context = std::make_shared<ModifierObject>();
     check(member.Initialize(p) && !member.IsMet(), "missing team interface");
-    GameEffects::Requirements::PlayerOwnsObject owner(f.queries);
-    check(owner.GetTypeName() == "REQUIREMENT_PLAYER_OWNS_OBJECT" && owner.Initialize(f.params) &&
-          !owner.IsMet(), "different player IDs");
-    p.context = std::make_shared<ModifierObject>(1);
+    PlayerOwnsObject owner;
+    p.Context = f.objects.MakeObject(&f.game.players[0]);
+    check(owner.Initialize(p) && !owner.IsMet(), "different player IDs");
+    p.Context = f.objects.MakeObject(&f.game.players[1], 2, 42);
     check(owner.Initialize(p) && owner.IsMet(), "different wrappers for same player");
-    p.subject.reset();
+    p.Subject.reset();
     check(owner.Initialize(p) && !owner.IsMet(), "missing object");
-    GameCore::Emergency::Instance event;
-    event.target = 2;
-    GameEffects::Requirements::PlayerIsEmergencyTarget target(f.queries, [&](const Object& o) {
-        return o == f.params.context ? &event : nullptr;
-    });
-    check(target.GetTypeName() == "REQUIREMENT_PLAYER_IS_EMERGENCY_TARGET" &&
-          target.Initialize(f.params) && !target.IsMet(), "target differs");
-    p = f.params;
-    p.subject = std::make_shared<ModifierObject>(2);
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Instance live{f.map, terrain};
+    Congress::EmergencyStore store;
+    store.entries.emplace_back(2, 7, 5);
+    p.Context = std::make_shared<GameEffects::Objects::Emergency>(f.objects, store,
+        GameCore::City::CManager{live}, Congress::EmergencyStore::Key{2, 7, 5});
+    p.Subject = f.objects.MakeObject(&f.game.players[1]);
+    PlayerIsEmergencyTarget target;
+    check(target.Initialize(p) && !target.IsMet(), "target differs");
+    p.Subject = f.objects.MakeObject(&f.game.players[2]);
     check(target.Initialize(p) && target.IsMet(), "target compares interface ID without live player");
-    p.context.reset();
+    p.Context.reset();
     check(target.Initialize(p) && !target.IsMet(), "missing emergency");
 }
 
@@ -247,12 +295,24 @@ void projects() {
 
 void configuration() {
     Fixture f;
-    f.a.difficulty = 3;
-    f.b.difficulty = 5;
-    GameEffects::Requirements::PlayerHandicapAtOrAbove equal(f.queries, 3), higher(f.queries, 4), absent(f.queries, -1);
-    check(equal.Initialize(f.params) && higher.Initialize(f.params) && absent.Initialize(f.params) &&
-          f.context.GetHandicap() == 3 && equal.Test() == GameEffects::RequirementState::AlwaysMet && higher.Test() == GameEffects::RequirementState::NeverMet &&
-          absent.Test() == GameEffects::RequirementState::NeverMet, "handicap uses context");
+    NativeFixture live;
+    live.game.players[0].difficulty = 3;
+    live.game.players[1].difficulty = 5;
+    auto& difficulties = const_cast<GameCore::Definition::DifficultyCollection&>(
+        GameCore::Definitions::GetDifficultyDefinitions());
+    for (int index : {3, 4}) {
+        auto row = std::make_unique<GameCore::Definition::Difficulty>();
+        row->SetDifficultyType(index == 3 ? "PRINCE" : "KING");
+        row->SetCollectionIndex(index);
+        difficulties.push_back(std::move(row));
+    }
+    GameEffects::Requirements::PlayerHandicapAtOrAbove threshold;
+    live.def->arguments = {{"Handicap", "PRINCE"}};
+    check(threshold.Initialize(live.params) && threshold.Test() == GameEffects::AlwaysMet, "inclusive handicap");
+    live.def->arguments = {{"Handicap", "KING"}};
+    check(threshold.Initialize(live.params) && threshold.Test() == GameEffects::NeverMet, "handicap uses context");
+    live.def->arguments.clear();
+    check(threshold.Initialize(live.params) && threshold.Test() == GameEffects::NeverMet, "unresolved handicap");
     GameEffects::Requirements::PlayerIsHuman human(f.queries);
     const GameEffects::Requirements::SimpleRequirement& leaf = human;
     f.config.slots[1].SetAsAI();
@@ -398,16 +458,21 @@ void construction() {
 }
 
 void maya() {
-    Fixture f;
-    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    NativeFixture f;
+    auto def = f.def;
     def->arguments = {{"CivilizationType", "CIVILIZATION_MAYA"}};
-    f.params.definition = def;
+    auto civ = std::make_unique<GameCore::Definition::Civilization>();
+    civ->SetCivilizationType("CIVILIZATION_MAYA");
+    const_cast<GameCore::Definition::CivilizationCollection&>(
+        GameCore::Definitions::GetCivilizationDefinitions()).push_back(std::move(civ));
+    auto row = std::make_unique<GameCore::Definition::Leader>();
+    row->SetLeaderType("LEADER_LADY_SIX_SKY");
+    const_cast<GameCore::Definition::LeaderCollection&>(
+        GameCore::Definitions::GetLeaderDefinitions()).push_back(std::move(row));
     auto& subject = f.config.slots[1];
     subject.civilization = GameCore::Utilities::MakeHash("CIVILIZATION_MAYA");
-    f.config.civilizations[subject.civilization] = 4;
     const auto leader = GameCore::Utilities::MakeHash("LEADER_LADY_SIX_SKY");
-    f.config.leaders[leader] = 1;
-    GameEffects::Requirements::PlayerTypeMatches leaf(f.queries);
+    GameEffects::Requirements::PlayerTypeMatches leaf;
     check(leaf.Initialize(f.params) && leaf.GetState() == GameEffects::RequirementState::AlwaysMet, "Maya subject");
     subject.civilization = 0;
     check(leaf.IsMet() && leaf.OnInitialize(f.params) && leaf.GetState() == GameEffects::RequirementState::NeverMet,
@@ -419,9 +484,9 @@ void maya() {
     check(leaf.Initialize(f.params) && leaf.IsMet(), "both match");
     def->arguments = {{"LeaderType", "UNKNOWN"}};
     check(leaf.Initialize(f.params) && leaf.IsMet(), "unresolved definition yields wildcard");
-    f.params.subject = std::make_shared<ModifierObject>(2);
+    f.params.Subject = f.objects.MakeObject(&f.game.players[2]);
     check(leaf.Initialize(f.params) && leaf.GetState() == GameEffects::RequirementState::NeverMet, "interface without live player");
-    f.params.subject.reset();
+    f.params.Subject.reset();
     check(!leaf.Initialize(f.params) && leaf.GetState() == GameEffects::RequirementState::NeverMet, "no subject interface leaves state alone");
 }
 
@@ -539,16 +604,6 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x251e450 PlayerHandicapAtOrAbove::PlayerHandicapAtOrAbove
-
 // XP2 test 0x237ff70 PlayerHasCivic::PushTextArguments
 
 // XP2 test 0x2385670 PlayerHasTechnology::PushTextArguments
-
-// XP2 test 0x25c9e30 PlayerIsEmergencyTarget::PlayerIsEmergencyTarget
-
-// XP2 test 0x252ed20 PlayerIsMinor::PlayerIsMinor
-
-// XP2 test 0x2531750 PlayerIsTeamMember::PlayerIsTeamMember
-
-// XP2 test 0x25357a0 PlayerOwnsObject::PlayerOwnsObject

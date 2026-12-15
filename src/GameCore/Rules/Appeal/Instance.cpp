@@ -1,3 +1,7 @@
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/EventInterfaces.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -337,6 +341,8 @@ namespace req = Requirements;
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2539b40
+PlotRequirement::PlotRequirement() = default;
+
 PlotRequirement::PlotRequirement(Simulation::Appeal::PlotQueries queries) : queries_(std::move(queries)) {}
 
 // Linux XP2 RVA 0x238f0b0
@@ -346,27 +352,48 @@ PlotRequirement::~PlotRequirement() {
 }
 
 // Linux XP2 RVA 0x238f0c0
+bool PlotRequirement::OnInitialize(const RequirementParameters& parameters) {
+    if (queries_.plot) return SimpleRequirement::OnInitialize(parameters);
+    if (moved_) std::exchange(moved_, {})();
+    const auto* unit = parameters.Subject ? parameters.Subject->TryQueryInterface<IUnitInterface>() : nullptr;
+    fixed_ = !unit;
+    if (unit) {
+        moved_ = parameters.GameEffects.GetGameEventHandler().WhenUnitMoves(unit->GetUnitComponentId(),
+            // Linux XP2 RVA 0x2407320
+            [this](const GameCore::Unit::Instance&, Simulation::PlotCoord, Simulation::PlotCoord) { Invalidate(); });
+    }
+    return PlotRequirement_OnInitialize(parameters);
+}
+
 bool PlotRequirement::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     if (moved_) std::exchange(moved_, {})();
     auto* moves = queries_.unit_moves ? queries_.unit_moves(GetSubject()) : nullptr;
     fixed_ = !moves;
     if (moves) {
         moved_ = moves->Subscribe(
-            // Linux XP2 RVA 0x2407320
             [this] { Invalidate(); });
     }
     return PlotRequirement_OnInitialize(parameters);
 }
 
 // Linux XP2 RVA 0x238f1c0
+bool PlotRequirement::PlotRequirement_OnInitialize(const RequirementParameters&) { return true; }
+
 bool PlotRequirement::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) { return true; }
+
+const GameCore::Map::Plot::Instance* PlotRequirement::SubjectPlot() const {
+    auto* subject = const_cast<IModifierObject*>(GetSubject().get());
+    const auto* view = subject ? subject->QueryInterface<IPlotInterface>() : nullptr;
+    return view ? view->GetPlot() : nullptr;
+}
 
 // Linux XP2 RVA 0x2373e70
 bool PlotRequirement::IsFixedPlot() const { return fixed_; }
 
 // Linux XP2 RVA 0x238f1d0
 GameEffects::RequirementState PlotRequirement::Test() {
-    const auto* plot = queries_.plot(GetSubject());
+    const auto* live = queries_.plot ? nullptr : SubjectPlot();
+    const auto* plot = live ? &live->plot : queries_.plot ? queries_.plot(GetSubject()) : nullptr;
     if (!plot) return GameEffects::RequirementState::NotMet;
     auto result = TestPlot(plot);
     if (!IsFixedPlot()) {

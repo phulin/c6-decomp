@@ -252,15 +252,11 @@ public:
 };
 
 // Linux XP2 RVA 0x24356d0
-struct UnitIsCombat final : Simulation::Requirements::UnitConstant {
-    using Simulation::Requirements::UnitConstant::UnitConstant;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x255ce50
-    static void Construct();
+struct UnitIsCombat final : public ConstRequirement {
+    UnitIsCombat();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 } // namespace GameEffects::Requirements

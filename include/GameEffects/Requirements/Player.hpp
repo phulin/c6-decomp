@@ -175,17 +175,15 @@ public:
 };
 
 // Linux XP2 RVA 0x2435220
-class PlayerHandicapAtOrAbove final : public Simulation::Requirements::PlayerTargetRequirement {
+class PlayerHandicapAtOrAbove final : public SimpleRequirement {
 public:
-    using Simulation::Requirements::PlayerTargetRequirement::PlayerTargetRequirement;
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    GameEffects::RequirementState Test() override;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x251e450
-    static void Construct();
+    PlayerHandicapAtOrAbove();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
+    RequirementState Test() override;
+private:
+    GameCore::HandicapTypes m_handicap;
 };
 
 // Linux XP2 RVA 0x2386280
@@ -292,78 +290,40 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-} // namespace GameEffects::Requirements
-
-namespace Simulation::Requirements {
-
-class ConstantPlayerRequirement : public GameEffects::Requirements::ConstRequirement {
-public:
-    explicit ConstantPlayerRequirement(PlayerQueries queries);
-protected:
-    using Int = std::int32_t;
-    PlayerQueries queries_;
-};
-
-}
-
-namespace GameEffects::Requirements {
-
 // Linux XP2 RVA 0x24352a0
-class PlayerIsMinor final : public Simulation::Requirements::ConstantPlayerRequirement {
+class PlayerIsMinor final : public ConstRequirement {
 public:
-    using Simulation::Requirements::ConstantPlayerRequirement::ConstantPlayerRequirement;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x252ed20
-    static void Construct();
+    PlayerIsMinor();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x24352e0
-class PlayerIsTeamMember final : public Simulation::Requirements::ConstantPlayerRequirement {
+class PlayerIsTeamMember final : public ConstRequirement {
 public:
-    using Lookup = std::function<std::optional<Int>(const Object&)>;
-    PlayerIsTeamMember(Simulation::Requirements::PlayerQueries queries, Lookup lookup);
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-private:
-    Lookup team_;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2531750
-    static void Construct();
+    PlayerIsTeamMember();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2435340
-class PlayerOwnsObject final : public Simulation::Requirements::ConstantPlayerRequirement {
+class PlayerOwnsObject final : public ConstRequirement {
 public:
-    using Simulation::Requirements::ConstantPlayerRequirement::ConstantPlayerRequirement;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25357a0
-    static void Construct();
+    PlayerOwnsObject();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2437150
-class PlayerIsEmergencyTarget final : public Simulation::Requirements::ConstantPlayerRequirement {
+class PlayerIsEmergencyTarget final : public ConstRequirement {
 public:
-    using Lookup = std::function<const GameCore::Emergency::Instance*(const Object&)>;
-    PlayerIsEmergencyTarget(Simulation::Requirements::PlayerQueries queries, Lookup lookup);
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-private:
-    Lookup emergency_;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25c9e30
-    static void Construct();
+    PlayerIsEmergencyTarget();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 } // namespace GameEffects::Requirements

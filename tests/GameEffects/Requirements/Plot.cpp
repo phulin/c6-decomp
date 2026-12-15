@@ -1,3 +1,5 @@
+#include "GameCore/Map/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "ResearchFixture.hpp"
@@ -153,6 +155,22 @@ void adjacent_rules() {
 
 void registration() {
     Fixture f;
+    GameCore::Map::Instance live{f.map, f.terrain};
+    f.game.map_instance = &live;
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects(pool);
+    auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(1);
+    auto target = std::make_shared<GameEffects::Objects::PlotYields>(f.cities, f.p->index, &f.city, -1);
+    auto native = [&]<class T>(const char* name) {
+        Simulation::Test::CheckFreshRequirement(T{});
+        auto& system = effects.GetRequirementSystem();
+        auto row = std::make_shared<GameEffects::SimpleRequirementDefinition>(name, GameCore::Utilities::MakeHash(name));
+        check(f.data.Register(system, row->type, name), "native plot registration");
+        system.AddRequirementDefinition(row);
+        auto leaf = system.GetRequirement(owner, target, row->id);
+        check(std::dynamic_pointer_cast<T>(leaf) && leaf->GetSubject() == target &&
+              system.GetRequirement(owner, target, row->id) == leaf, "native plot factory and cache");
+    };
     GameEffects::RequirementSystem s;
     f.factory<GameEffects::Requirements::PlotAdjacentTerrainTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_TERRAIN_TYPE_MATCHES");
     f.factory<GameEffects::Requirements::PlotAnyAdjacentResource>(s, "REQUIREMENT_PLOT_ANY_ADJACENT_RESOURCE");
@@ -166,10 +184,10 @@ void registration() {
     f.factory<GameEffects::Requirements::PlotFeatureTagMatches>(s, "REQUIREMENT_PLOT_FEATURE_TAG_MATCHES");
     f.factory<GameEffects::Requirements::PlotFeatureTypeMatches>(s, "REQUIREMENT_PLOT_FEATURE_TYPE_MATCHES");
     f.factory<GameEffects::Requirements::PlotIsCoast>(s, "REQUIREMENT_PLOT_IS_COAST");
-    f.factory<GameEffects::Requirements::PlotIsCoastalLand>(s, "REQUIREMENT_PLOT_IS_COASTAL_LAND");
+    native.template operator()<GameEffects::Requirements::PlotIsCoastalLand>("REQUIREMENT_PLOT_IS_COASTAL_LAND");
     f.factory<GameEffects::Requirements::PlotIsFreshWater>(s, "REQUIREMENT_PLOT_IS_FRESH_WATER");
     f.factory<GameEffects::Requirements::PlotIsHills>(s, "REQUIREMENT_PLOT_IS_HILLS");
-    f.factory<GameEffects::Requirements::PlotIsLake>(s, "REQUIREMENT_PLOT_IS_LAKE");
+    native.template operator()<GameEffects::Requirements::PlotIsLake>("REQUIREMENT_PLOT_IS_LAKE");
     f.factory<GameEffects::Requirements::PlotIsOwnerCapitalContinent>(s, "REQUIREMENT_PLOT_IS_OWNER_CAPITAL_CONTINENT");
     f.factory<GameEffects::Requirements::PlotTerrainClassMatches>(s, "REQUIREMENT_PLOT_TERRAIN_CLASS_MATCHES");
     f.factory<GameEffects::Requirements::PlotTerrainTypeMatches>(s, "REQUIREMENT_PLOT_TERRAIN_TYPE_MATCHES");
@@ -191,7 +209,7 @@ void registration() {
     f.args.tag = "WOODS";
     f.factory<GameEffects::Requirements::PlotAdjacentBuildingTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_BUILDING_TYPE_MATCHES");
     f.factory<GameEffects::Requirements::PlotAdjacentToWonder>(s, "REQUIREMENT_PLOT_ADJACENT_TO_WONDER");
-    f.factory<GameEffects::Requirements::PlotDistrictIsDefended>(s, "REQUIREMENT_PLOT_DISTRICT_IS_DEFENDED");
+    native.template operator()<GameEffects::Requirements::PlotDistrictIsDefended>("REQUIREMENT_PLOT_DISTRICT_IS_DEFENDED");
     f.factory<GameEffects::Requirements::PlotAdjacentDistrictTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES");
     f.factory<GameEffects::Requirements::PlotDistrictIsFunctioning>(s, "REQUIREMENT_PLOT_DISTRICT_IS_FUNCTIONING");
     f.factory<GameEffects::Requirements::PlotDistrictTagMatches>(s, "REQUIREMENT_PLOT_DISTRICT_TAG_MATCHES");
@@ -200,11 +218,49 @@ void registration() {
     check(!f.data.Register(s, 55, "MISSING"), "unregistered name");
 }
 
+void mobile_lake() {
+    Fixture f;
+    GameCore::Map::Instance live{f.map, f.terrain};
+    f.game.map_instance = &live;
+    f.game.player_to_index[0] = 0;
+    f.processor.players[0].valid = true;
+    auto& units = f.grants.State(0).units;
+    auto& unit = units.try_emplace(4, 0, 0, 4).first->second;
+    auto& other = units.try_emplace(5, 0, 0, 5).first->second;
+    unit.operations.location = f.p->location;
+    Simulation::Modifiers::Events::Objects objects{f.cities, f.yields, {}};
+    Simulation::Modifiers::EffectBindings bindings;
+    bindings.plot_conditions = &f.data;
+    GameEffects::Instance effects(objects.pool, std::move(bindings));
+    auto subject = objects.MakeObject(&unit);
+    GameEffects::RequirementParameters params{effects, std::make_shared<GameEffects::SimpleRequirementDefinition>(), {}, subject};
+    GameEffects::Requirements::PlotIsLake lake;
+    check(lake.Initialize(params) && !lake.IsFixedPlot() && !lake.IsMet(), "mobile subject on land");
+    auto* water = f.neighbor(0);
+    f.other(0).terrain = 1;
+    f.cities.plots[water->index].landmass = 4;
+    f.cities.landmass_sizes[4] = 9;
+    unit.operations.location = water->location;
+    f.signals.unit_moved.Emit(&other, f.p->location, water->location);
+    check(!lake.IsMet(), "unrelated movement ignored");
+    f.signals.unit_moved.Emit(&unit, f.p->location, water->location);
+    check(lake.IsMet(), "matched component resolves new plot");
+    params.Subject.reset();
+    check(lake.Initialize(params) && lake.IsFixedPlot() && !lake.IsMet(), "unbind movement");
+}
+
 void physical() {
     Fixture f;
     GameEffects::Requirements::PlotIsCoast coast(f.data);
-    GameEffects::Requirements::PlotIsLake lake(f.data);
-    GameEffects::Requirements::PlotIsCoastalLand land(f.data);
+    GameCore::Map::Instance live{f.map, f.terrain};
+    f.game.map_instance = &live;
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects(pool);
+    auto subject = std::make_shared<GameEffects::Objects::PlotYields>(f.cities, f.p->index, &f.city, -1);
+    GameEffects::RequirementParameters params{effects, std::make_shared<GameEffects::SimpleRequirementDefinition>(), {}, subject};
+    GameEffects::Requirements::PlotIsLake lake;
+    GameEffects::Requirements::PlotIsCoastalLand land;
+    check(lake.Initialize(params) && land.Initialize(params) && lake.IsFixedPlot(), "fixed yield plot");
     GameEffects::Requirements::PlotIsFreshWater fresh(f.data);
     GameEffects::Requirements::PlotIsHills hills(f.data);
     GameEffects::Requirements::PlotIsMountain mountain(f.data);
@@ -830,7 +886,14 @@ void districts() {
     d.SetLocation(f.map, 6, 6);
     d.SetType(2);
     placed.damage.garrison_max = 100;
-    GameEffects::Requirements::PlotDistrictIsDefended defended(f.data);
+    GameCore::Map::Instance live{f.map, f.terrain};
+    f.game.map_instance = &live;
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects(pool);
+    auto subject = std::make_shared<GameEffects::Objects::PlotYields>(f.cities, f.p->index, &f.city, -1);
+    GameEffects::Requirements::PlotDistrictIsDefended defended;
+    check(defended.Initialize({effects, std::make_shared<GameEffects::SimpleRequirementDefinition>(), {}, subject}),
+          "district subject");
     GameEffects::Requirements::PlotDistrictTypeMatches type(f.data);
     GameEffects::Requirements::PlotDistrictTagMatches tag(f.data);
     GameEffects::Requirements::PlotDistrictIsFunctioning functioning(f.data);
@@ -1062,6 +1125,7 @@ int main() try {
     adjacent_rules();
     registration();
     physical();
+    mobile_lake();
     terrain_types();
     adjacency();
     adjacent_lifetimes();
@@ -1078,11 +1142,5 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x2541510 PlotDistrictIsDefended::PlotDistrictIsDefended
-
-// XP2 test 0x2546360 PlotIsCoastalLand::PlotIsCoastalLand
-
-// XP2 test 0x2547b00 PlotIsLake::PlotIsLake
 
 // XP2 test 0x254a590 PlotResourceTagMatches::PlotResourceTagMatches

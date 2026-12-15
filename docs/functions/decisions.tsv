@@ -15,7 +15,7 @@ rva	implementation	test	status	limits
 0x237a950	GameEffects::Requirements::GameTurnMaxReached::~GameTurnMaxReached	tests/GameCore/Player/Elimination.cpp test_turn_limit	implemented	Unsubscribe on release
 0x237a9d0	GameEffects::Requirements::GameTurnMaxReached::Test	tests/GameCore/Player/Elimination.cpp test_turn_limit	implemented	-
 0x237a9e0	GameEffects::Requirements::GameTurnMaxReached::OnGameTurnIncremented	tests/GameCore/Player/Elimination.cpp test_turn_limit	implemented	-
-0x237aa10	GameEffects::Requirements::GameVictoryEnabled::OnInitialize	tests/GameCore/Game/VictoryManager.cpp CheckVictoryEnabled	implemented	Resolved definition hash. Constant result adapted to SimpleRequirement inversion.
+0x237aa10	GameEffects::Requirements::GameVictoryEnabled::OnInitialize	tests/GameCore/Game/VictoryManager.cpp CheckVictoryEnabled	implemented	Reads VictoryType from the active definitions and the victory manager from the active context’s game stream. The built-in time defeat set already knows the score victory hash and uses the same predicate.
 0x237d3e0	GameEffects::Requirements::PlayerDefaultDefeat::OnInitialize	tests/GameCore/Game/VictoryManager.cpp CheckRoster, CheckDefaultDefeat	implemented	Resolved arguments and subject ID. PlayerDefaultDefeat::Bind installs the subscriptions.
 0x237d770	GameEffects::Requirements::PlayerDefaultDefeat::~PlayerDefaultDefeat	tests/GameCore/Game/VictoryManager.cpp CheckDefaultDefeat	implemented	City then unit unsubscription when the leaf is released
 0x237d810	GameEffects::Requirements::PlayerDefaultDefeat::Test	tests/GameCore/Game/VictoryManager.cpp CheckRoster	implemented	Caller supplies current roster and historical peaks
@@ -194,3 +194,4 @@ rva	implementation	test	status	limits
 0x2d31130	GameCore::Reporting::Notification::PlayerNotifications::DismissExpired	tests/GameCore/Reporting/Notification/Manager.cpp test_manager	implemented	Already dismissed records bypass expiry.
 0x2d311e0	GameCore::Reporting::Notification::PlayerNotifications::Cleanup	tests/GameCore/Reporting/Notification/Manager.cpp test_records, test_refresh	implemented	Erases owned records in list order
 0x2d313c0	GameCore::Reporting::Notification::Instance::HasBeenActivated	tests/GameCore/Reporting/Notification/Manager.cpp test_auto_activate	implemented	Activation flag independent of auto-activation eligibility.
+0x2510df0	GameEffects::Requirements::GameVictoryEnabled::GameVictoryEnabled	tests/GameCore/Game/VictoryManager.cpp CheckVictoryEnabled	implemented	Factory 0x2510870 calls allocate_shared 0x2510b10 for the 136-byte native object, then ConstRequirement::Initialize. Constructor calls ConstRequirement and installs the leaf vtable only. Host layout differs.

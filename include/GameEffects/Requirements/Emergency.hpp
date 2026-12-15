@@ -14,17 +14,7 @@ struct EmergencyQueries {
     Emergency::Events& events;
     std::function<std::optional<Congress::EmergencyStore::Key>(const Object&)> key;
     std::function<std::optional<Int>(const Object&)> player;
-    std::function<const Combat::ProposedCombat*(const Object&)> proposal{};
     const Influence::EnvoyOrders* envoys = nullptr;
-};
-
-class EmergencyCondition : public GameEffects::Requirements::ConstRequirement {
-public:
-    explicit EmergencyCondition(EmergencyQueries queries);
-protected:
-    bool CombatMember(const Parameters&, bool attacker, bool score);
-    bool Ranking(const Parameters&, bool (GameCore::Emergency::Instance::*)(std::int32_t) const);
-    EmergencyQueries queries_;
 };
 
 }
@@ -32,99 +22,67 @@ protected:
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2436fb0
-struct CombatAttackerIsEmergencyMember final : Simulation::Requirements::EmergencyCondition {
-    using Simulation::Requirements::EmergencyCondition::EmergencyCondition;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25aee10
-    static void Construct();
+struct CombatAttackerIsEmergencyMember final : public ConstRequirement {
+    CombatAttackerIsEmergencyMember();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2436ff0
-struct CombatDefenderIsEmergencyMember final : Simulation::Requirements::EmergencyCondition {
-    using Simulation::Requirements::EmergencyCondition::EmergencyCondition;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25afdd0
-    static void Construct();
+struct CombatDefenderIsEmergencyMember final : public ConstRequirement {
+    CombatDefenderIsEmergencyMember();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2438d20
-struct CombatAttackerIsEmergencyMemberWithScore final : Simulation::Requirements::EmergencyCondition {
-    using Simulation::Requirements::EmergencyCondition::EmergencyCondition;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x262d4d0
-    static void Construct();
+struct CombatAttackerIsEmergencyMemberWithScore final : public ConstRequirement {
+    CombatAttackerIsEmergencyMemberWithScore();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2438d40
-struct CombatDefenderIsEmergencyMemberWithScore final : Simulation::Requirements::EmergencyCondition {
-    using Simulation::Requirements::EmergencyCondition::EmergencyCondition;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x262dcb0
-    static void Construct();
+struct CombatDefenderIsEmergencyMemberWithScore final : public ConstRequirement {
+    CombatDefenderIsEmergencyMemberWithScore();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2438d60
-struct PlayerGotFirstPlaceInEmergency final : Simulation::Requirements::EmergencyCondition {
-    using Simulation::Requirements::EmergencyCondition::EmergencyCondition;
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x262fcc0
-    static void Construct();
+struct PlayerGotFirstPlaceInEmergency final : public ConstRequirement {
+    PlayerGotFirstPlaceInEmergency();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2438d80
-struct PlayerGotHighTierScoreInEmergency final : Simulation::Requirements::EmergencyCondition {
-    using Simulation::Requirements::EmergencyCondition::EmergencyCondition;
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26304a0
-    static void Construct();
+struct PlayerGotHighTierScoreInEmergency final : public ConstRequirement {
+    PlayerGotHighTierScoreInEmergency();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2438da0
-struct PlayerGotLowTierScoreInEmergency final : Simulation::Requirements::EmergencyCondition {
-    using Simulation::Requirements::EmergencyCondition::EmergencyCondition;
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2630c80
-    static void Construct();
+struct PlayerGotLowTierScoreInEmergency final : public ConstRequirement {
+    PlayerGotLowTierScoreInEmergency();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2438dc0
-struct PlayerIsEmergencyMemberWithScore final : Simulation::Requirements::EmergencyCondition {
-    using Simulation::Requirements::EmergencyCondition::EmergencyCondition;
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2632cc0
-    static void Construct();
+struct PlayerIsEmergencyMemberWithScore final : public ConstRequirement {
+    PlayerIsEmergencyMemberWithScore();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 } // namespace GameEffects::Requirements

@@ -359,7 +359,7 @@ void UnitIsLevied::OnUnitChanged(const Simulation::Requirements::PlotUnit&) {
 }
 
 // Linux XP2 RVA 0x23979b0
-std::string_view UnitIsCombat::GetTypeName() { return "REQUIREMENT_UNIT_IS_COMBAT"; }
+const char* UnitIsCombat::GetTypeName() { return "REQUIREMENT_UNIT_IS_COMBAT"; }
 
 // Linux XP2 RVA 0x2396050
 GameEffects::RequirementState UnitAdjacentToOwnerTerritory::Test() {
@@ -528,10 +528,10 @@ bool UnitIsBarbarian::OnInitialize(const RequirementParameters& params) {
 }
 
 // Linux XP2 RVA 0x23979d0
-bool UnitIsCombat::OnInitialize(const Simulation::Requirements::Parameters&) {
-    const auto* unit = data_.Unit(GetSubject());
-    SetState(unit && Simulation::Fortify::IsCombat(data_.Grants().players.at(unit->GetOwner()).movement.units.at(unit->GetID()))
-        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
+bool UnitIsCombat::OnInitialize(const RequirementParameters& params) {
+    const auto* view = params.Subject ? params.Subject->QueryInterface<IUnitInterface>() : nullptr;
+    const auto* unit = view ? view->GetUnit() : nullptr;
+    SetState(unit && unit->IsCombat() ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
 }
 
@@ -584,7 +584,7 @@ namespace {
 using namespace GameEffects::Requirements;
 using UnitRequirements = NativeRequirements<
         UnitDomainMatches, UnitEraTypeMatches, UnitIsBarbarian, UnitPromotionClassMatches, UnitTagMatches,
-        UnitTypeMatches>;
+        UnitTypeMatches, UnitIsCombat>;
 } // namespace
 
 void RegisterUnitRequirements(GameEffects::RequirementLibrary& library) {
@@ -596,7 +596,7 @@ bool UnitConditions::Register(GameEffects::RequirementSystem& system, std::uint3
     if (UnitRequirements::Contains(type, name) || RegisterLeaf<
         GreatPersonTypeMatches, UnitAdjacentToOwnerTerritory, UnitHasPromotion, UnitInEnemyTerritory,
         UnitInFormation, UnitInOwnerTerritory, UnitNearReligiousCity, UnitOnCoast, UnitOnHomeContinent,
-        UnitEmbarked, UnitInEmergencyTargetTerritory, UnitIsLevied, UnitIsCombat>(system, type, name, *this)) {
+        UnitEmbarked, UnitInEmergencyTargetTerritory, UnitIsLevied>(system, type, name, *this)) {
         system.units = this;
         return true;
     }
@@ -649,20 +649,8 @@ UnitIsBarbarian::UnitIsBarbarian() = default;
 // Linux XP2 RVA 0x23979c0
 void UnitIsCombat::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x255ce50
-void UnitIsCombat::Construct() {
-    /* XP2 assembly
-    0x255ce50: push   rbx
-    0x255ce51: mov    rbx,rdi
-    0x255ce54: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x255ce59: mov    rax,QWORD PTR [rip+0x15b4db0]        # 3b11c10 <vtable for GameEffects::Requirements::UnitIsCombat+0xc28f8>
-    0x255ce60: add    rax,0x10
-    0x255ce64: mov    QWORD PTR [rbx],rax
-    0x255ce67: pop    rbx
-    0x255ce68: ret
-    */
-    ::xp2::unimplemented(0x255ce50);
-}
+// Linux XP2 RVA 0x255ce50
+UnitIsCombat::UnitIsCombat() = default;
 
 // Linux XP2 RVA 0x23f4380
 void UnitIsLevied::GetTypeInfo(GameEffects::TypeInfo&) {}

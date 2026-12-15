@@ -1,3 +1,7 @@
+#include "GameEffects/Objects/Emergency.hpp"
+#include "GameEffects/Requirements/Player.hpp"
+#include "GameEffects/ProposedCombat.hpp"
+#include "Simulation/Requirements/Factory.hpp"
 #include "GameEffects/Requirements/Emergency.hpp"
 
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
@@ -8,8 +12,6 @@
 
 namespace Simulation::Requirements {
 
-EmergencyCondition::EmergencyCondition(EmergencyQueries queries) : queries_(std::move(queries)) {}
-
 EmergencyRequirement::EmergencyRequirement(EmergencyQueries queries) : queries_(std::move(queries)) {}
 
 namespace {
@@ -19,11 +21,34 @@ const GameCore::Emergency::Instance* lookup(const EmergencyQueries& q, const Obj
     const auto key = q.key(object);
     return key ? q.manager.Session().emergencies.EditEmergency(*key) : nullptr;
 }
-} // namespace
 
-bool EmergencyCondition::CombatMember(const Parameters& p, bool attacker, bool score) {
-    const auto* e = lookup(queries_, p.context);
-    const auto* combat = queries_.proposal(p.subject);
+using namespace GameEffects::Requirements;
+using EmergencyRequirements = NativeRequirements<
+    PlayerGotFirstPlaceInEmergency, PlayerGotHighTierScoreInEmergency,
+    PlayerGotLowTierScoreInEmergency, PlayerIsEmergencyMemberWithScore>;
+}
+
+void RegisterEmergencyRequirements(GameEffects::RequirementLibrary& library) {
+    EmergencyRequirements::Register(library);
+}
+
+} // namespace Simulation::Requirements
+
+namespace GameEffects::Requirements {
+
+namespace {
+const GameCore::Emergency::Instance* ResolveEmergency(const ModifierObjectReference& context) {
+    const auto* view = context ? context->QueryInterface<IEmergencyInterface>() : nullptr;
+    const auto* event = dynamic_cast<const Objects::Emergency*>(view);
+    if (!event) return nullptr;
+    const auto [target, type, start] = view->GetEmergency();
+    return event->emergencies().GetEmergency(int(target), int(type), start);
+}
+
+bool CombatMember(const RequirementParameters& p, bool attacker, bool score) {
+    const auto* e = ResolveEmergency(p.Context);
+    const auto* view = p.Subject ? p.Subject->QueryInterface<IProposedCombatInterface>() : nullptr;
+    const auto* combat = view ? view->GetCombat() : nullptr;
     if (!e || !combat) return false;
     const auto* unit = attacker ? combat->attacker : combat->defender;
     const auto district = attacker ? combat->attacking_district_owner : combat->defending_district_owner;
@@ -32,15 +57,12 @@ bool EmergencyCondition::CombatMember(const Parameters& p, bool attacker, bool s
     return e->ContainsPlayerID(id) && e->GetTarget() != id && (!score || e->GetPlayerScore(id) != 0);
 }
 
-bool EmergencyCondition::Ranking(const Parameters& p, bool (GameCore::Emergency::Instance::*predicate)(Int) const) {
-    const auto* e = lookup(queries_, p.context);
-    const auto player = queries_.player(p.subject);
-    return e && player && (e->*predicate)(*player);
+bool Ranking(const RequirementParameters& p, bool (GameCore::Emergency::Instance::*predicate)(int) const) {
+    const auto* e = ResolveEmergency(p.Context);
+    const auto* player = p.Subject ? p.Subject->QueryInterface<IPlayerInterface>() : nullptr;
+    return e && player && (e->*predicate)(int(player->GetPlayerId()));
 }
-
-}
-
-namespace GameEffects::Requirements {
+} // namespace
 
 // Linux XP2 RVA 0x26324a0
 PlayerInJointEmergency::PlayerInJointEmergency(Simulation::Requirements::EmergencyQueries queries, bool hostile_only)
@@ -56,80 +78,89 @@ PlayerHasEnvoyWithEmergencyPlayer::PlayerHasEnvoyWithEmergencyPlayer(
     : Simulation::Requirements::EmergencyRequirement(std::move(queries)) {}
 
 // Linux XP2 RVA 0x23b4570
-std::string_view CombatAttackerIsEmergencyMember::GetTypeName() {
+const char* CombatAttackerIsEmergencyMember::GetTypeName() {
     return "REQUIREMENT_COMBAT_ATTACKER_IS_EMERGENCY_MEMBER";
 }
 
 // Linux XP2 RVA 0x23b4590
-bool CombatAttackerIsEmergencyMember::OnInitialize(const Simulation::Requirements::Parameters& p) {
+bool CombatAttackerIsEmergencyMember::OnInitialize(const RequirementParameters& p) {
     SetState(CombatMember(p, true, false)
              ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23b4730
-std::string_view CombatDefenderIsEmergencyMember::GetTypeName() {
+const char* CombatDefenderIsEmergencyMember::GetTypeName() {
     return "REQUIREMENT_COMBAT_DEFENDER_IS_EMERGENCY_MEMBER";
 }
 
 // Linux XP2 RVA 0x23b4750
-bool CombatDefenderIsEmergencyMember::OnInitialize(const Simulation::Requirements::Parameters& p) {
+bool CombatDefenderIsEmergencyMember::OnInitialize(const RequirementParameters& p) {
     SetState(CombatMember(p, false, false)
              ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23f2320
-std::string_view CombatAttackerIsEmergencyMemberWithScore::GetTypeName() {
+const char* CombatAttackerIsEmergencyMemberWithScore::GetTypeName() {
     return "REQUIREMENT_COMBAT_ATTACKER_IS_EMERGENCY_MEMBER_WITH_SCORE";
 }
 
 // Linux XP2 RVA 0x23f2340
-bool CombatAttackerIsEmergencyMemberWithScore::OnInitialize(const Simulation::Requirements::Parameters& p) {
+bool CombatAttackerIsEmergencyMemberWithScore::OnInitialize(const RequirementParameters& p) {
     SetState(CombatMember(p, true, true)
              ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23f2420
-std::string_view CombatDefenderIsEmergencyMemberWithScore::GetTypeName() {
+const char* CombatDefenderIsEmergencyMemberWithScore::GetTypeName() {
     return "REQUIREMENT_COMBAT_DEFENDER_IS_EMERGENCY_MEMBER_WITH_SCORE";
 }
 
 // Linux XP2 RVA 0x23f2440
-bool CombatDefenderIsEmergencyMemberWithScore::OnInitialize(const Simulation::Requirements::Parameters& p) {
+bool CombatDefenderIsEmergencyMemberWithScore::OnInitialize(const RequirementParameters& p) {
     SetState(CombatMember(p, false, true)
              ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23f2e70
-bool PlayerGotFirstPlaceInEmergency::OnInitialize(const Simulation::Requirements::Parameters& p) {
+bool PlayerGotFirstPlaceInEmergency::OnInitialize(const RequirementParameters& p) {
     SetState(Ranking(p, &GameCore::Emergency::Instance::IsPlayerInFirstPlace)
              ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23f2f30
-bool PlayerGotHighTierScoreInEmergency::OnInitialize(const Simulation::Requirements::Parameters& p) {
+bool PlayerGotHighTierScoreInEmergency::OnInitialize(const RequirementParameters& p) {
     SetState(Ranking(p, &GameCore::Emergency::Instance::IsPlayerInTopScoreBracket)
              ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23f2ff0
-bool PlayerGotLowTierScoreInEmergency::OnInitialize(const Simulation::Requirements::Parameters& p) {
+bool PlayerGotLowTierScoreInEmergency::OnInitialize(const RequirementParameters& p) {
     SetState(Ranking(p, &GameCore::Emergency::Instance::IsPlayerInBottomScoreBracket)
              ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
+// Linux XP2 RVA 0x23bf650
+bool PlayerIsEmergencyTarget::OnInitialize(const RequirementParameters& p) {
+    const auto* event = ResolveEmergency(p.Context);
+    const auto* player = event && p.Subject ? p.Subject->QueryInterface<IPlayerInterface>() : nullptr;
+    SetState(player && int(player->GetPlayerId()) == event->GetTarget()
+        ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
+
 // Linux XP2 RVA 0x23f3b60
-bool PlayerIsEmergencyMemberWithScore::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto* e = Simulation::Requirements::lookup(queries_, p.context);
-    const auto player = e ? queries_.player(p.subject) : std::nullopt;
-    SetState(e && player && e->ContainsPlayerID(*player) && e->GetPlayerScore(*player) != 0
-             ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
+bool PlayerIsEmergencyMemberWithScore::OnInitialize(const RequirementParameters& p) {
+    const auto* e = ResolveEmergency(p.Context);
+    const auto* player = e && p.Subject ? p.Subject->QueryInterface<IPlayerInterface>() : nullptr;
+    const auto id = player ? int(player->GetPlayerId()) : -1;
+    SetState(player && e->ContainsPlayerID(id) && e->GetPlayerScore(id) != 0 ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
 }
 
@@ -251,74 +282,26 @@ GameEffects::RequirementState PlayerHasEnvoyWithEmergencyPlayer::Test() {
 // Linux XP2 RVA 0x23b4580
 void CombatAttackerIsEmergencyMember::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25aee10
-void CombatAttackerIsEmergencyMember::Construct() {
-    /* XP2 assembly
-    0x25aee10: push   rbx
-    0x25aee11: mov    rbx,rdi
-    0x25aee14: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25aee19: mov    rax,QWORD PTR [rip+0x155b9c8]        # 3b0a7e8 <vtable for GameEffects::Requirements::CombatAttackerIsEmergencyMember+0xb4aa0>
-    0x25aee20: add    rax,0x10
-    0x25aee24: mov    QWORD PTR [rbx],rax
-    0x25aee27: pop    rbx
-    0x25aee28: ret
-    */
-    ::xp2::unimplemented(0x25aee10);
-}
+// Linux XP2 RVA 0x25aee10
+CombatAttackerIsEmergencyMember::CombatAttackerIsEmergencyMember() = default;
 
 // Linux XP2 RVA 0x23f2330
 void CombatAttackerIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x262d4d0
-void CombatAttackerIsEmergencyMemberWithScore::Construct() {
-    /* XP2 assembly
-    0x262d4d0: push   rbx
-    0x262d4d1: mov    rbx,rdi
-    0x262d4d4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x262d4d9: mov    rax,QWORD PTR [rip+0x14e32c0]        # 3b107a0 <vtable for GameEffects::Requirements::CombatAttackerIsEmergencyMemberWithScore+0xb0ed8>
-    0x262d4e0: add    rax,0x10
-    0x262d4e4: mov    QWORD PTR [rbx],rax
-    0x262d4e7: pop    rbx
-    0x262d4e8: ret
-    */
-    ::xp2::unimplemented(0x262d4d0);
-}
+// Linux XP2 RVA 0x262d4d0
+CombatAttackerIsEmergencyMemberWithScore::CombatAttackerIsEmergencyMemberWithScore() = default;
 
 // Linux XP2 RVA 0x23b4740
 void CombatDefenderIsEmergencyMember::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25afdd0
-void CombatDefenderIsEmergencyMember::Construct() {
-    /* XP2 assembly
-    0x25afdd0: push   rbx
-    0x25afdd1: mov    rbx,rdi
-    0x25afdd4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25afdd9: mov    rax,QWORD PTR [rip+0x155bb80]        # 3b0b960 <vtable for GameEffects::Requirements::CombatDefenderIsEmergencyMember+0xb5a58>
-    0x25afde0: add    rax,0x10
-    0x25afde4: mov    QWORD PTR [rbx],rax
-    0x25afde7: pop    rbx
-    0x25afde8: ret
-    */
-    ::xp2::unimplemented(0x25afdd0);
-}
+// Linux XP2 RVA 0x25afdd0
+CombatDefenderIsEmergencyMember::CombatDefenderIsEmergencyMember() = default;
 
 // Linux XP2 RVA 0x23f2430
 void CombatDefenderIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x262dcb0
-void CombatDefenderIsEmergencyMemberWithScore::Construct() {
-    /* XP2 assembly
-    0x262dcb0: push   rbx
-    0x262dcb1: mov    rbx,rdi
-    0x262dcb4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x262dcb9: mov    rax,QWORD PTR [rip+0x14e66a8]        # 3b14368 <vtable for GameEffects::Requirements::CombatDefenderIsEmergencyMemberWithScore+0xb49c0>
-    0x262dcc0: add    rax,0x10
-    0x262dcc4: mov    QWORD PTR [rbx],rax
-    0x262dcc7: pop    rbx
-    0x262dcc8: ret
-    */
-    ::xp2::unimplemented(0x262dcb0);
-}
+// Linux XP2 RVA 0x262dcb0
+CombatDefenderIsEmergencyMemberWithScore::CombatDefenderIsEmergencyMemberWithScore() = default;
 
 // Linux XP2 RVA 0x23b7940
 const char* PlayerAtWarWithEmergencyPlayer::GetTypeName() { return "REQUIREMENT_PLAYER_AT_WAR_WITH_EMERGENCY_MEMBER"; }
@@ -332,20 +315,8 @@ const char* PlayerGotFirstPlaceInEmergency::GetTypeName() { return "REQUIREMENT_
 // Linux XP2 RVA 0x23f2e60
 void PlayerGotFirstPlaceInEmergency::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x262fcc0
-void PlayerGotFirstPlaceInEmergency::Construct() {
-    /* XP2 assembly
-    0x262fcc0: push   rbx
-    0x262fcc1: mov    rbx,rdi
-    0x262fcc4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x262fcc9: mov    rax,QWORD PTR [rip+0x14ee5e0]        # 3b1e2b0 <vtable for GameEffects::Requirements::PlayerGotFirstPlaceInEmergency+0xbe7c8>
-    0x262fcd0: add    rax,0x10
-    0x262fcd4: mov    QWORD PTR [rbx],rax
-    0x262fcd7: pop    rbx
-    0x262fcd8: ret
-    */
-    ::xp2::unimplemented(0x262fcc0);
-}
+// Linux XP2 RVA 0x262fcc0
+PlayerGotFirstPlaceInEmergency::PlayerGotFirstPlaceInEmergency() = default;
 
 // Linux XP2 RVA 0x23f2f10
 const char* PlayerGotHighTierScoreInEmergency::GetTypeName() { return "REQUIREMENT_PLAYER_GOT_HIGH_TIER_SCORE_IN_EMERGENCY"; }
@@ -353,20 +324,8 @@ const char* PlayerGotHighTierScoreInEmergency::GetTypeName() { return "REQUIREME
 // Linux XP2 RVA 0x23f2f20
 void PlayerGotHighTierScoreInEmergency::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x26304a0
-void PlayerGotHighTierScoreInEmergency::Construct() {
-    /* XP2 assembly
-    0x26304a0: push   rbx
-    0x26304a1: mov    rbx,rdi
-    0x26304a4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x26304a9: mov    rax,QWORD PTR [rip+0x14d76d0]        # 3b07b80 <vtable for GameEffects::Requirements::PlayerGotHighTierScoreInEmergency+0xa7fb8>
-    0x26304b0: add    rax,0x10
-    0x26304b4: mov    QWORD PTR [rbx],rax
-    0x26304b7: pop    rbx
-    0x26304b8: ret
-    */
-    ::xp2::unimplemented(0x26304a0);
-}
+// Linux XP2 RVA 0x26304a0
+PlayerGotHighTierScoreInEmergency::PlayerGotHighTierScoreInEmergency() = default;
 
 // Linux XP2 RVA 0x23f2fd0
 const char* PlayerGotLowTierScoreInEmergency::GetTypeName() { return "REQUIREMENT_PLAYER_GOT_LOW_TIER_SCORE_IN_EMERGENCY"; }
@@ -374,20 +333,8 @@ const char* PlayerGotLowTierScoreInEmergency::GetTypeName() { return "REQUIREMEN
 // Linux XP2 RVA 0x23f2fe0
 void PlayerGotLowTierScoreInEmergency::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2630c80
-void PlayerGotLowTierScoreInEmergency::Construct() {
-    /* XP2 assembly
-    0x2630c80: push   rbx
-    0x2630c81: mov    rbx,rdi
-    0x2630c84: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2630c89: mov    rax,QWORD PTR [rip+0x14e5678]        # 3b16308 <vtable for GameEffects::Requirements::PlayerGotLowTierScoreInEmergency+0xb6660>
-    0x2630c90: add    rax,0x10
-    0x2630c94: mov    QWORD PTR [rbx],rax
-    0x2630c97: pop    rbx
-    0x2630c98: ret
-    */
-    ::xp2::unimplemented(0x2630c80);
-}
+// Linux XP2 RVA 0x2630c80
+PlayerGotLowTierScoreInEmergency::PlayerGotLowTierScoreInEmergency() = default;
 
 // Linux XP2 RVA 0x23bd040
 const char* PlayerHasEnvoyWithEmergencyPlayer::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_ENVOY_WITH_EMERGENCY_DATA_PLAYER"; }
@@ -407,19 +354,7 @@ const char* PlayerIsEmergencyMemberWithScore::GetTypeName() { return "REQUIREMEN
 // Linux XP2 RVA 0x23f3b50
 void PlayerIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2632cc0
-void PlayerIsEmergencyMemberWithScore::Construct() {
-    /* XP2 assembly
-    0x2632cc0: push   rbx
-    0x2632cc1: mov    rbx,rdi
-    0x2632cc4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2632cc9: mov    rax,QWORD PTR [rip+0x14e7ff0]        # 3b1acc0 <vtable for GameEffects::Requirements::PlayerIsEmergencyMemberWithScore+0xbaed8>
-    0x2632cd0: add    rax,0x10
-    0x2632cd4: mov    QWORD PTR [rbx],rax
-    0x2632cd7: pop    rbx
-    0x2632cd8: ret
-    */
-    ::xp2::unimplemented(0x2632cc0);
-}
+// Linux XP2 RVA 0x2632cc0
+PlayerIsEmergencyMemberWithScore::PlayerIsEmergencyMemberWithScore() = default;
 
 } // namespace GameEffects::Requirements

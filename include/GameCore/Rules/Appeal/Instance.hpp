@@ -75,14 +75,18 @@ namespace GameEffects::Requirements {
 
 class PlotRequirement : public SimpleRequirement {
 public:
+    PlotRequirement();
     explicit PlotRequirement(Simulation::Appeal::PlotQueries queries);
     ~PlotRequirement() override;
+    bool OnInitialize(const RequirementParameters&) override;
+    virtual bool PlotRequirement_OnInitialize(const RequirementParameters&);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     virtual bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&);
     [[nodiscard]] bool IsFixedPlot() const;
     GameEffects::RequirementState Test() override;
     virtual GameEffects::RequirementState TestPlot(const Simulation::Appeal::Plot*) = 0;
 protected:
+    const GameCore::Map::Plot::Instance* SubjectPlot() const;
     Simulation::Appeal::PlotQueries queries_;
 private:
     bool fixed_ = true;

@@ -35,7 +35,7 @@ rva	implementation	test	status	limits
 0x238c700	GameEffects::Requirements::PlotAdjacentToWonder::OnBuildingDestroyed	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	-
 0x238c780	GameEffects::Requirements::PlotAdjacentToWonder::OnBuildingPillageChanged	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	-
 0x238cbe0	GameEffects::Requirements::PlotDistrictIsDefended::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
-0x238cc00	GameEffects::Requirements::PlotDistrictIsDefended::TestPlot	tests/GameEffects/Requirements/Plot.cpp districts	implemented	Live placed district with bound combat.
+0x238cc00	GameEffects::Requirements::PlotDistrictIsDefended::TestPlot	tests/GameEffects/Requirements/Plot.cpp districts	implemented	The subject’s live map supplies the placed district and its combat data. Uses the simulator geometry signature.
 0x238cc50	GameEffects::Requirements::PlotFeatureTagMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
 0x238cc70	GameEffects::Requirements::PlotFeatureTagMatches::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp features	implemented	Reads Tag and subscribes to game feature signals. Requires a tag repository.
 0x238cf20	GameEffects::Requirements::PlotFeatureTagMatches::TestPlot	tests/GameEffects/Requirements/Plot.cpp features	implemented	-
@@ -56,13 +56,13 @@ rva	implementation	test	status	limits
 0x238e6b0	GameEffects::Requirements::PlotIsCoast::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
 0x238e6d0	GameEffects::Requirements::PlotIsCoast::TestPlot	tests/GameEffects/Requirements/Plot.cpp physical	implemented	-
 0x238e6f0	GameEffects::Requirements::PlotIsCoastalLand::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
-0x238e710	GameEffects::Requirements::PlotIsCoastalLand::TestPlot	tests/GameEffects/Requirements/Plot.cpp physical	implemented	-
+0x238e710	GameEffects::Requirements::PlotIsCoastalLand::TestPlot	tests/GameEffects/Requirements/Plot.cpp physical	implemented	The subject’s live map supplies the coastal land check with minimum size -1. Uses the simulator geometry signature.
 0x238e730	GameEffects::Requirements::PlotIsFreshWater::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
 0x238e750	GameEffects::Requirements::PlotIsFreshWater::TestPlot	tests/GameEffects/Requirements/Plot.cpp physical	implemented	-
 0x238e770	GameEffects::Requirements::PlotIsHills::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
 0x238e790	GameEffects::Requirements::PlotIsHills::TestPlot	tests/GameEffects/Requirements/Plot.cpp physical	implemented	-
 0x238e7b0	GameEffects::Requirements::PlotIsLake::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
-0x238e7d0	GameEffects::Requirements::PlotIsLake::TestPlot	tests/GameEffects/Requirements/Plot.cpp physical	implemented	-
+0x238e7d0	GameEffects::Requirements::PlotIsLake::TestPlot	tests/GameEffects/Requirements/Plot.cpp physical	implemented	The subject’s live map supplies lake status. Uses the simulator geometry signature.
 0x238e7f0	GameEffects::Requirements::PlotIsOwnerCapitalContinent::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
 0x238e810	GameEffects::Requirements::PlotIsOwnerCapitalContinent::TestPlot	tests/GameEffects/Requirements/Plot.cpp physical	implemented	-
 0x238f240	GameEffects::Requirements::PlotResourceClassTypeMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
@@ -203,3 +203,6 @@ rva	implementation	test	status	limits
 0x26421a0	GameEffects::Requirements::PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize lambda constructed	tests/GameEffects/Requirements/Plot.cpp improved_resources	implemented	Receives the game signal payload.
 0x2642280	GameEffects::Requirements::PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize lambda destroyed	tests/GameEffects/Requirements/Plot.cpp improved_resources	implemented	Receives the game signal payload.
 0x2642360	GameEffects::Requirements::PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize lambda pillaged/repaired	tests/GameEffects/Requirements/Plot.cpp improved_resources	implemented	Receives the game signal payload.
+0x2541510	GameEffects::Requirements::PlotDistrictIsDefended::PlotDistrictIsDefended	tests/GameEffects/Requirements/Plot.cpp registration, physical, districts, mobile_lake	implemented	Factory 0x2540f90 calls allocate_shared 0x2541240 for the 160-byte native object, then SimpleRequirement::Initialize. Constructor calls PlotRequirement and installs the leaf vtable only. Host layout differs.
+0x2546360	GameEffects::Requirements::PlotIsCoastalLand::PlotIsCoastalLand	tests/GameEffects/Requirements/Plot.cpp registration, physical, districts, mobile_lake	implemented	Factory 0x2545de0 calls allocate_shared 0x2546090 for the 160-byte native object, then SimpleRequirement::Initialize. Constructor calls PlotRequirement and installs the leaf vtable only. Host layout differs.
+0x2547b00	GameEffects::Requirements::PlotIsLake::PlotIsLake	tests/GameEffects/Requirements/Plot.cpp registration, physical, districts, mobile_lake	implemented	Factory 0x2547580 calls allocate_shared 0x2547830 for the 160-byte native object, then SimpleRequirement::Initialize. Constructor calls PlotRequirement and installs the leaf vtable only. Host layout differs.

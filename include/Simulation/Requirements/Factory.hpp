@@ -8,6 +8,11 @@
 namespace Simulation::Requirements {
 
 void RegisterCombatRequirements(GameEffects::RequirementLibrary&);
+void RegisterEmergencyRequirements(GameEffects::RequirementLibrary&);
+void RegisterPlayerRequirements(GameEffects::RequirementLibrary&);
+void RegisterReligionRequirements(GameEffects::RequirementLibrary&);
+void RegisterVictoryRequirements(GameEffects::RequirementLibrary&);
+void RegisterPhysicalRequirements(GameEffects::RequirementLibrary&);
 void RegisterUnitRequirements(GameEffects::RequirementLibrary&);
 void RegisterCityHistoryRequirements(GameEffects::RequirementLibrary&);
 void RegisterCollectionRequirements(GameEffects::RequirementLibrary&);

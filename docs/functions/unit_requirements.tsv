@@ -23,7 +23,7 @@ rva	implementation	test	status	limits
 0x2397900	GameEffects::Requirements::UnitIsBarbarian::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
 0x2397920	GameEffects::Requirements::UnitIsBarbarian::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	-
 0x23979b0	GameEffects::Requirements::UnitIsCombat::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
-0x23979d0	GameEffects::Requirements::UnitIsCombat::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23979d0	GameEffects::Requirements::UnitIsCombat::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	Queries IUnitInterface and calls the live unit’s IsCombat predicate.
 0x2397a20	GameEffects::Requirements::UnitNearReligiousCity::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
 0x2397a40	GameEffects::Requirements::UnitNearReligiousCity::OnInitialize	tests/GameEffects/Requirements/Unit.cpp faith	implemented	Caller supplies unit interfaces, resolved arguments and signals.
 0x2397d60	GameEffects::Requirements::UnitNearReligiousCity::Test	tests/GameEffects/Requirements/Unit.cpp faith	implemented	-
@@ -69,3 +69,4 @@ rva	implementation	test	status	limits
 0x24194d0	GameEffects::Requirements::UnitEmbarked::OnInitialize lambda OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp state	implemented	-
 0x24195b0	GameEffects::Requirements::UnitInEmergencyTargetTerritory::OnInitialize lambda OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
 0x241ab50	GameEffects::Requirements::UnitIsLevied::OnInitialize lambda OnUnitChanged	tests/GameEffects/Requirements/Unit.cpp state	implemented	-
+0x255ce50	GameEffects::Requirements::UnitIsCombat::UnitIsCombat	tests/GameEffects/Requirements/Unit.cpp registration, constants	implemented	Factory 0x255c8d0 calls allocate_shared 0x255cb80 for the 136-byte native object, then ConstRequirement::Initialize. Constructor calls ConstRequirement and installs the leaf vtable only. Host layout differs.

@@ -1,3 +1,5 @@
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/Objects/CombatResults.hpp"
 #include "GameEffects/Requirements/Combat.hpp"
 #include "EffectOwnerFixture.hpp"
@@ -35,9 +37,17 @@ int main() {
     results.attack.SetID({0, 1, 42});
     results.attack.SetMaxHitPoints(100);
     results.attack.SetFinalDamageTo(100);
-    GameEffects::Requirements::CombatResultsUnitDied leaf(conditions);
-    check(leaf.Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(), collision, first}) &&
+    GameEffects::Requirements::CombatResultsUnitDied leaf;
+    Modifiers::EffectBindings bindings;
+    bindings.objects = &f.objects;
+    GameEffects::Instance effects{f.objects.pool, std::move(bindings)};
+    check(leaf.Initialize({effects, std::make_shared<GameEffects::SimpleRequirementDefinition>(), collision, first}) &&
           leaf.GetState() == GameEffects::RequirementState::AlwaysMet, "combat requirement reads borrowed record");
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    def->arguments = {{"OnlyBarbs", "1"}};
+    check(leaf.Initialize({effects, def, {}, first}) && !leaf.IsMet(), "major death outside player context");
+    f.config.slots[0].level = init::barbarian;
+    check(leaf.Initialize({effects, def, {}, first}) && leaf.IsMet(), "bound game resolves recorded owner");
     check(object.QueryInterface(GameEffects::ICombatResultsInterface::GetInterfaceTypeId(), true) ==
           static_cast<GameEffects::ICombatResultsInterface*>(&object), "CombatResults interface");
     check(object.QueryInterface(GameEffects::IPlotInterface::GetInterfaceTypeId(), true) ==

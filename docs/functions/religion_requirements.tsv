@@ -17,7 +17,7 @@ rva	implementation	test	status	limits
 0x2384cc0	GameEffects::Requirements::PlayerHasPantheon::OnInitialize	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	Bound signal
 0x2384df0	GameEffects::Requirements::PlayerHasPantheon::Test	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	Live modifier interfaces supplied
 0x2384e70	GameEffects::Requirements::PlayerHasPantheon::OnCityChangedPantheon	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	-
-0x2386c00	GameEffects::Requirements::PlayerIsReligionFounder::Test	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Live modifier interfaces supplied
+0x2386c00	GameEffects::Requirements::PlayerIsReligionFounder::Test	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Reads IReligionInterface from a belief and IPlayerInterface from the subject. Uses the belief world for the religion manager and the grant roster for players without an activation roster.
 0x2387400	GameEffects::Requirements::PlayerMajorityReligionIsOwner::OnInitialize	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	Bound signal
 0x2387530	GameEffects::Requirements::PlayerMajorityReligionIsOwner::Test	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	Live modifier interfaces supplied
 0x2387620	GameEffects::Requirements::PlayerMajorityReligionIsOwner::OnCityChangedReligion	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	-
@@ -40,3 +40,4 @@ rva	implementation	test	status	limits
 0x2404de0	GameEffects::Requirements::PlayerReligionNotReceived::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp reception	implemented	-
 0x2404ec0	GameEffects::Requirements::PlayerReligionReceived::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp reception	implemented	-
 0x24131f0	GameEffects::Requirements::PlayerFoundedNoReligion::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
+0x2530550	GameEffects::Requirements::PlayerIsReligionFounder::PlayerIsReligionFounder	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Factory 0x252ffd0 calls allocate_shared 0x2530280 for the 136-byte native object, then SimpleRequirement::Initialize. Constructor calls SimpleRequirement and installs the leaf vtable only. Host layout differs.

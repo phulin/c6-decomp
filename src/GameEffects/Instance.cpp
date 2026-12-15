@@ -10,6 +10,7 @@
 #include "Simulation/Requirements/Factory.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Utilities.hpp"
@@ -158,6 +159,12 @@ Instance::Instance(ObjectPool& pool, Simulation::Modifiers::EffectBindings bindi
             throw std::invalid_argument("plot requirements and collections require the same placement");
         bindings_.cities = &placement;
         conditions->RegisterPlotYieldRequirements(requirements_);
+        events_.BindMovement(conditions->unit_moved);
+        events_.Listen(conditions->GetSignals().unit_moved.Subscribe(
+            [conditions](GameCore::Unit::Instance* unit, const Simulation::PlotCoord& from,
+                         const Simulation::PlotCoord& to) {
+                if (unit) conditions->unit_moved.Emit(*unit, from, to);
+            }));
     }
     if (auto* cities = bindings_.cities) {
         if (!cities->plot_modifiers) cities->plot_modifiers = std::make_shared<PlotYields>(nullptr);
@@ -210,7 +217,12 @@ void Instance::Initialize() {
     registerRequirement.operator()<Requirements::PlayerIsDifferentSecretSociety>();
     registerRequirement.operator()<Requirements::PlayerIsSameSecretSociety>();
     Simulation::Requirements::RegisterCombatRequirements(requirements_.library);
+    Simulation::Requirements::RegisterEmergencyRequirements(requirements_.library);
+    Simulation::Requirements::RegisterPlayerRequirements(requirements_.library);
+    Simulation::Requirements::RegisterReligionRequirements(requirements_.library);
+    Simulation::Requirements::RegisterPhysicalRequirements(requirements_.library);
     Simulation::Requirements::RegisterUnitRequirements(requirements_.library);
+    Simulation::Requirements::RegisterVictoryRequirements(requirements_.library);
     Simulation::Requirements::RegisterCityHistoryRequirements(requirements_.library);
     Simulation::Requirements::RegisterCollectionRequirements(requirements_.library);
     Simulation::Requirements::RegisterGameRequirements(requirements_.library);

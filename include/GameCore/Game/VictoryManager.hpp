@@ -307,30 +307,20 @@ public:
     void PushTextArguments(GameEffects::LocalizedString & str) const;
 };
 
-// Adapt the native constant requirement to the shared leaf interface.
-// Cache its raw result once. SimpleRequirement applies definition inversion.
 // Linux XP2 RVA 0x24350c0
-class GameVictoryEnabled final : public SimpleRequirement {
+class GameVictoryEnabled final : public ConstRequirement {
 public:
-    GameVictoryEnabled(const GameCore::Game::VictoryManager* manager, std::uint64_t victory_hash);
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    GameEffects::RequirementState Test() override;
-
-private:
-    const GameCore::Game::VictoryManager* manager_;
-    std::uint64_t hash_;
-    GameEffects::RequirementState result_ = GameEffects::RequirementState::NeverMet;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2510df0
-    static void Construct();
+    GameVictoryEnabled();
+    bool OnInitialize(const RequirementParameters&) override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
 };
 
 } // namespace GameEffects::Requirements
 
 namespace Simulation::Victory {
+
+GameEffects::RequirementState Enabled(const GameCore::Game::VictoryManager* manager, std::uint64_t hash);
 
 struct DiplomaticPoints {
     Id required = 20;

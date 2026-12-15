@@ -12,11 +12,8 @@ namespace Simulation::Initialization { struct UnitType; }
 
 namespace Simulation::Requirements {
 
-struct EmergencyQueries;
-
 struct CombatArguments {
     std::int32_t amount_q8 = 0;
-    bool only_barbs = false, exclude_barbs = false;
 };
 
 struct CombatConditions {
@@ -28,10 +25,8 @@ struct CombatConditions {
     std::function<const DistrictWork*(const Object&)> attacking_district{};
     std::function<const GameCore::Game::Eras*(const Object&)> eras{};
     std::function<CombatArguments(const Parameters&)> arguments{};
-    EmergencyQueries* emergencies = nullptr;
 
     CombatArguments Arguments(const Parameters&) const;
-    Int Player(const Object&) const;
     const PlotUnit* Unit(const Combat::MeleeUnit*) const;
     const PlotUnit* OpponentUnit(const GameEffects::RequirementParameters&) const;
     const Initialization::UnitType* OpponentDefinition(const GameEffects::RequirementParameters&) const;
@@ -92,21 +87,6 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-} // namespace GameEffects::Requirements
-
-namespace Simulation::Requirements {
-
-struct CombatConstant : GameEffects::Requirements::ConstRequirement {
-    explicit CombatConstant(CombatConditions& data);
-protected:
-    using Int = std::int32_t;
-    CombatConditions& data_;
-};
-
-}
-
-namespace GameEffects::Requirements {
-
 // Linux XP2 RVA 0x2435080
 struct CombatTypeMatches final : ConstRequirement {
     CombatTypeMatches();
@@ -151,15 +131,11 @@ struct OpponentIsOtherReligion final : ConstRequirement {
 };
 
 // Linux XP2 RVA 0x2435160
-struct OpponentIsStronger final : Simulation::Requirements::CombatConstant {
-    using Simulation::Requirements::CombatConstant::CombatConstant;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25145c0
-    static void Construct();
+struct OpponentIsStronger final : public ConstRequirement {
+    OpponentIsStronger();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x24351a0
@@ -187,15 +163,11 @@ struct OpponentUnitTagMatches final : ConstRequirement {
 };
 
 // Linux XP2 RVA 0x2435200
-struct OpponentUnitTypeMatches final : Simulation::Requirements::CombatConstant {
-    using Simulation::Requirements::CombatConstant::CombatConstant;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2516d20
-    static void Construct();
+struct OpponentUnitTypeMatches final : public ConstRequirement {
+    OpponentUnitTypeMatches();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2436f90
@@ -231,15 +203,11 @@ struct AllianceNotCombatTargetReligion final : ConstRequirement {
 };
 
 // Linux XP2 RVA 0x2437050
-struct CombatResultsUnitDied final : Simulation::Requirements::CombatConstant {
-    using Simulation::Requirements::CombatConstant::CombatConstant;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25b1570
-    static void Construct();
+struct CombatResultsUnitDied final : public ConstRequirement {
+    CombatResultsUnitDied();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2437070

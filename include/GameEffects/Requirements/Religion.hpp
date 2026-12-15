@@ -200,16 +200,12 @@ public:
 };
 
 // Linux XP2 RVA 0x24352c0
-class PlayerIsReligionFounder final : public Simulation::Requirements::ReligionRequirement {
+class PlayerIsReligionFounder final : public SimpleRequirement {
 public:
-    using Simulation::Requirements::ReligionRequirement::ReligionRequirement;
-    GameEffects::RequirementState Test() override;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2530550
-    static void Construct();
+    PlayerIsReligionFounder();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    RequirementState Test() override;
 };
 
 } // namespace GameEffects::Requirements

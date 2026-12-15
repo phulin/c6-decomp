@@ -1,3 +1,7 @@
+#include "ConstructionFixture.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Religion.hpp"
@@ -158,20 +162,40 @@ void founders() {
     check(subject.Initialize(f.params({}, {})) && context.Initialize(f.params({}, {})) &&
           subject.Test() == GameEffects::RequirementState::Met && context.Test() == GameEffects::RequirementState::Met, "missing subject or context");
 
-    GameEffects::Requirements::PlayerIsReligionFounder founder{f.queries};
-    check(founder.Initialize(f.params(f.religion_key, f.founder)) && founder.Test() == GameEffects::RequirementState::AlwaysMet,
+    Test::ConstructionFixture world;
+    Modifiers::Events::Objects objects{world.cities, world.yields, {}};
+    GameEffects::Instance effects{objects.pool};
+    for (int id : {0, 1}) {
+        world.game.player_to_index[id] = world.game.players[id].id = id;
+        world.processor.players[id].valid = true;
+        world.grants.State(id);
+    }
+    world.religions.ever_alive_cities = f.cities;
+    world.religions.religions.Edit().push_back({3, 1, {2, 3}, false, 8});
+    auto belief_object = objects.MakeObject(7, 1, 3);
+    auto player = objects.MakeObject(&world.game.players[1]);
+    using Founder = GameEffects::Requirements::PlayerIsReligionFounder;
+    Test::CheckFreshRequirement(Founder{});
+    Founder founder;
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "FOUNDER", GameCore::Utilities::MakeHash(Founder::GetTypeName()));
+    auto& system = effects.GetRequirementSystem();
+    system.AddRequirementDefinition(def);
+    auto leaf = system.GetRequirement(belief_object, player, def->id);
+    check(std::dynamic_pointer_cast<Founder>(leaf) && leaf->IsMet(), "registered founder requirement");
+    check(founder.Initialize({effects, def, belief_object, player}) && founder.Test() == GameEffects::RequirementState::AlwaysMet,
           "native founder");
     check(f.b.IsReligionCreatedBy(3, 1, f.game) && !f.b.IsReligionCreatedBy(3, 2, f.game) &&
           !f.b.IsReligionCreatedBy(4, 1, f.game) && !f.last.IsReligionCreatedBy(3, 1, f.game),
           "type and founder must both match");
-    check(founder.Initialize(f.params(f.religion_key, f.receiver)) && founder.Test() == GameEffects::RequirementState::NeverMet,
+    check(founder.Initialize({effects, def, belief_object, objects.MakeObject(&world.game.players[0])}) && founder.Test() == GameEffects::RequirementState::NeverMet,
           "different owner");
-    f.a.SetFounderBeliefOfMajorityReligion(true);
+    world.grants.State(0).religion.SetFounderBeliefOfMajorityReligion(true);
     f.first.majority = 3;
     check(founder.Test() == GameEffects::RequirementState::NeverMet, "half is insufficient");
     f.second.majority = 3;
     check(founder.Test() == GameEffects::RequirementState::AlwaysMet, "majority founder benefit");
-    f.a.SetFounderBeliefOfMajorityReligion(false);
+    world.grants.State(0).religion.SetFounderBeliefOfMajorityReligion(false);
     check(founder.Test() == GameEffects::RequirementState::NeverMet, "founder benefit disabled");
 }
 
@@ -259,5 +283,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2530550 PlayerIsReligionFounder::PlayerIsReligionFounder

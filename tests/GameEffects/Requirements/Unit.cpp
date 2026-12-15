@@ -203,20 +203,21 @@ void constants() {
     GameEffects::Requirements::UnitDomainMatches domain;
     GameEffects::Requirements::UnitEraTypeMatches era;
     GameEffects::Requirements::UnitIsBarbarian barbarian;
-    GameEffects::Requirements::UnitIsCombat combat(f.data);
+    GameEffects::Requirements::UnitIsCombat combat;
+    f.b.health.combat = 3;
     f.processor.players[1].valid = true;
     f.config.slots[1].level = Initialization::barbarian;
     check(domain.Initialize(f.native()) && domain.GetState() == GameEffects::RequirementState::AlwaysMet &&
           era.Initialize(f.native()) && era.IsMet() && barbarian.Initialize(f.native()) && barbarian.IsMet() &&
-          combat.Initialize(f.params) && combat.IsMet(), "domain, earliest era, owner and strength");
+          combat.Initialize(f.native()) && combat.IsMet(), "domain, earliest era, owner and strength");
     f.grants.types[1].domain = 1;
     f.grants.types[1].class_all_eras = true;
     f.game.players[1].era = 0;
     f.config.slots[1].level = Initialization::major;
-    f.grants.State(1).movement.units[5].combat = 0;
+    f.b.health.combat = 0;
     check(domain.IsMet() && era.IsMet() && combat.IsMet() && barbarian.IsMet(), "constant after changes");
     check(domain.Initialize(f.native()) && domain.GetState() == GameEffects::RequirementState::NeverMet &&
-          era.Initialize(f.native()) && !era.IsMet() && combat.Initialize(f.params) && !combat.IsMet() &&
+          era.Initialize(f.native()) && !era.IsMet() && combat.Initialize(f.native()) && !combat.IsMet() &&
           barbarian.Initialize(f.native()) && !barbarian.IsMet(), "fresh constants");
 }
 
@@ -405,5 +406,3 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x255ce50 UnitIsCombat::UnitIsCombat

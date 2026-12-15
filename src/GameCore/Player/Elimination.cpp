@@ -344,9 +344,10 @@ std::shared_ptr<Victory::RequirementSet> World::GetRequirementSet(
         auto set = std::make_shared<GameEffects::RequirementSets::TestAll>();
         set->Initialize({definition, {}, {}, [&](const auto&, const auto&, auto name) -> Requirements::Leaf {
             if (name == "TIME_DEFEAT_SCORE_DISABLED") {
-                auto disabled = std::make_shared<GameEffects::Requirements::GameVictoryEnabled>(
-                    game.victory, GameCore::Utilities::MakeHash("VICTORY_SCORE"));
+                auto disabled = std::make_shared<GameEffects::Requirements::GameVictoryEnabled>();
                 disabled->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(1, true)});
+                // This built-in defeat set already has the resolved score victory hash.
+                disabled->SetState(Victory::Enabled(game.GetVictoryManager(), GameCore::Utilities::MakeHash("VICTORY_SCORE")));
                 return disabled;
             }
             auto limit = std::make_shared<GameEffects::Requirements::GameTurnMaxReached>(&game, player_begin);

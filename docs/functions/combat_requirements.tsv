@@ -25,7 +25,7 @@ rva	implementation	test	status	limits
 0x237b540	GameEffects::Requirements::OpponentIsOtherReligion::OnInitialize	tests/GameEffects/Requirements/Combat.cpp religions	implemented	Uses proposal objects bound to the world.
 0x237b6a0	GameEffects::Requirements::OpponentIsOtherReligion::ArePlayersFollowingDifferentReligions	tests/GameEffects/Requirements/Combat.cpp religions	implemented	-
 0x237b730	GameEffects::Requirements::OpponentIsStronger::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x237b750	GameEffects::Requirements::OpponentIsStronger::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
+0x237b750	GameEffects::Requirements::OpponentIsStronger::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Uses the proposal roster and active unit definitions for strict base combat comparison. Missing participants fail the predicate.
 0x237b9b0	GameEffects::Requirements::OpponentUnitDomainMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
 0x237b9d0	GameEffects::Requirements::OpponentUnitDomainMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	World services are borrowed from the requirement system.
 0x237bb80	GameEffects::Requirements::OpponentUnitPromotionClassMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
@@ -33,7 +33,7 @@ rva	implementation	test	status	limits
 0x237bd50	GameEffects::Requirements::OpponentUnitTagMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
 0x237bd70	GameEffects::Requirements::OpponentUnitTagMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units, tests/GameEffects/Instance.cpp stockCombatEffects	implemented	Resolves a live participant by owner and unit ID, then checks its native definition hash in the active tag repository.
 0x237bee0	GameEffects::Requirements::OpponentUnitTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x237bf00	GameEffects::Requirements::OpponentUnitTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
+0x237bf00	GameEffects::Requirements::OpponentUnitTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Resolves UnitType in the definition collection and compares with the opposing owner’s build replacement in the proposal roster.
 0x23af830	GameEffects::Requirements::AllianceAtWarWithCombatTarget::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
 0x23af850	GameEffects::Requirements::AllianceAtWarWithCombatTarget::OnInitialize	tests/GameEffects/Requirements/Combat.cpp alliances	implemented	Uses the alliance interface and bound world services.
 0x23b4570	GameEffects::Requirements::CombatAttackerIsEmergencyMember::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
@@ -45,7 +45,7 @@ rva	implementation	test	status	limits
 0x23b48f0	GameEffects::Requirements::AllianceNotCombatTargetReligion::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
 0x23b4910	GameEffects::Requirements::AllianceNotCombatTargetReligion::OnInitialize	tests/GameEffects/Requirements/Combat.cpp alliances	implemented	Uses the alliance interface and bound world services.
 0x23b4a70	GameEffects::Requirements::CombatResultsUnitDied::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b4a90	GameEffects::Requirements::CombatResultsUnitDied::OnInitialize	tests/GameEffects/Requirements/Combat.cpp results	implemented	Uses the recorded component type, owner, maximum HP and final damage.
+0x23b4a90	GameEffects::Requirements::CombatResultsUnitDied::OnInitialize	tests/GameEffects/Requirements/Combat.cpp results	implemented	Reads the combat record through ICombatResultsInterface. Uses the recorded component type, owner, maximum HP and final damage. Faction filters require a bound game.
 0x23b4c70	GameEffects::Requirements::CombatVersusTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
 0x23b4c90	GameEffects::Requirements::CombatVersusTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	-
 0x23b6220	GameEffects::Requirements::OpponentEraAgeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
@@ -71,3 +71,6 @@ rva	implementation	test	status	limits
 0x2514da0	GameEffects::Requirements::OpponentIsWounded::OpponentIsWounded	tests/GameEffects/Requirements/Combat.cpp registration, tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	ConstRequirement construction and derived vtable. Registered by the native requirement factory.
 0x252c540	GameEffects::Requirements::PlayerIsAttacking::PlayerIsAttacking	tests/GameEffects/Requirements/Combat.cpp registration, tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	ConstRequirement construction and derived vtable. Registered by the native requirement factory.
 0x2555ca0	GameEffects::Requirements::UnitDamageMinimum::UnitDamageMinimum	tests/GameEffects/Requirements/Combat.cpp registration, tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	ConstRequirement construction and derived vtable. Registered by the native requirement factory.
+0x25145c0	GameEffects::Requirements::OpponentIsStronger::OpponentIsStronger	tests/GameEffects/Requirements/Combat.cpp registration	implemented	Factory 0x2514040 calls allocate_shared 0x25142f0 for the 136-byte native object, then ConstRequirement::Initialize. Constructor calls ConstRequirement and installs the leaf vtable only. Host layout differs.
+0x2516d20	GameEffects::Requirements::OpponentUnitTypeMatches::OpponentUnitTypeMatches	tests/GameEffects/Requirements/Combat.cpp registration	implemented	Factory 0x25167a0 calls allocate_shared 0x2516a40 for the 136-byte native object, then ConstRequirement::Initialize. Constructor calls ConstRequirement and installs the leaf vtable only. Host layout differs.
+0x25b1570	GameEffects::Requirements::CombatResultsUnitDied::CombatResultsUnitDied	tests/GameEffects/Requirements/Combat.cpp registration	implemented	Factory 0x25b0ff0 calls allocate_shared 0x25b12a0 for the 136-byte native object, then ConstRequirement::Initialize. Constructor calls ConstRequirement and installs the leaf vtable only. Host layout differs.

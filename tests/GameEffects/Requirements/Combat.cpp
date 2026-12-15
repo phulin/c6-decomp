@@ -98,12 +98,13 @@ struct Fixture : Test::ConstructionFixture {
         const_cast<GameCore::Definition::DistrictCollection&>(
             GameCore::Definitions::GetDistrictDefinitions()).push_back(std::move(district_row));
         definition->arguments = {{"CombatType", "COMBAT_MELEE"}, {"CombatVersusType", "COMBAT_UNIT_VS_UNIT"},
-                                 {"DistrictType", "DISTRICT_TEST"}, {"UnitDomain", "LAND"},
+                                 {"DistrictType", "DISTRICT_TEST"}, {"UnitDomain", "LAND"}, {"UnitType", "ATTACKER"},
                                  {"UnitPromotionClass", "CLASS"}, {"Tag", "SPECIAL"}};
         auto& rows = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
         for (auto name : {"ATTACKER", "DEFENDER"}) {
             auto row = std::make_unique<GameCore::Definition::Unit>();
             row->SetUnitType(name);
+            row->SetCombat(rows.size() ? 15 : 10);
             row->SetCollectionIndex(rows.size());
             rows.push_back(std::move(row));
         }
@@ -221,14 +222,6 @@ void barbarian_bonus() {
 
 void registration() {
     Fixture f;
-    GameCore::Congress::Manager session;
-    GameCore::Diplomacy::Manager diplomacy;
-    Emergency::Events events;
-    GameCore::Emergency::Manager manager{session, diplomacy};
-    EmergencyQueries queries{manager, events,
-        [](const Object&) -> std::optional<Congress::EmergencyStore::Key> { return {}; },
-        f.plots.player, f.data.proposal};
-    f.data.emergencies = &queries;
     Test::CheckRegistration<GameEffects::Requirements::PlayerIsAttacking>(f, "REQUIREMENT_PLAYER_IS_ATTACKING");
     Test::CheckRegistration<GameEffects::Requirements::OpponentIsWounded>(f, "REQUIREMENT_OPPONENT_IS_WOUNDED");
     Test::CheckRegistration<GameEffects::Requirements::UnitDamageMinimum>(f, "REQUIREMENT_UNIT_DAMAGE_MINIMUM");
@@ -261,7 +254,6 @@ void registration() {
     Test::CheckRegistration<GameEffects::Requirements::CombatAttackerIsEmergencyMemberWithScore>(f, "REQUIREMENT_COMBAT_ATTACKER_IS_EMERGENCY_MEMBER_WITH_SCORE");
     Test::CheckRegistration<GameEffects::Requirements::CombatDefenderIsEmergencyMemberWithScore>(f, "REQUIREMENT_COMBAT_DEFENDER_IS_EMERGENCY_MEMBER_WITH_SCORE");
     GameEffects::RequirementSystem system;
-    f.data.emergencies = nullptr;
     check(!f.data.Register(system, 0, GameEffects::Requirements::CombatAttackerIsEmergencyMember::GetTypeName()) &&
           !f.data.Register(system, 0, "OTHER") && system.leaf_types.empty(), "unavailable factory");
 }
@@ -362,14 +354,14 @@ void opponent_units() {
           f.state_of<GameEffects::Requirements::OpponentUnitPromotionClassMatches>() == GameEffects::RequirementState::AlwaysMet &&
           f.state_of<GameEffects::Requirements::OpponentUnitTagMatches>() == GameEffects::RequirementState::AlwaysMet &&
           f.state_of<GameEffects::Requirements::OpponentUnitTypeMatches>() == GameEffects::RequirementState::AlwaysMet, "defender definition and owner replacement");
-    f.grants.types[1].combat = 10;
+    GameCore::Definitions::GetUnitDefinitions().m_Definitions[1]->SetCombat(10);
     Fortify::SetFortifyTurns(f.d.operations, 0);
     check(f.state_of<GameEffects::Requirements::OpponentIsStronger>() == GameEffects::RequirementState::NeverMet && f.state_of<GameEffects::Requirements::OpponentIsFortified>() == GameEffects::RequirementState::NeverMet,
           "equal strengths and zero fortification");
     f.context(1);
-    f.grants.types[1].combat = 9;
+    GameCore::Definitions::GetUnitDefinitions().m_Definitions[1]->SetCombat(9);
     Fortify::SetFortifyTurns(f.a.operations, 2);
-    f.unit_args.type = 1;
+    Test::Argument(*f.definition, "UnitType") = "DEFENDER";
     check(f.state_of<GameEffects::Requirements::OpponentIsStronger>() == GameEffects::RequirementState::AlwaysMet && f.state_of<GameEffects::Requirements::OpponentIsFortified>() == GameEffects::RequirementState::NeverMet &&
           f.state_of<GameEffects::Requirements::OpponentUnitDomainMatches>() == GameEffects::RequirementState::NeverMet &&
           f.state_of<GameEffects::Requirements::OpponentUnitPromotionClassMatches>() == GameEffects::RequirementState::NeverMet &&
@@ -538,14 +530,14 @@ void results() {
     ResultActor attack(f, f.a), defense(f, f.d);
     GameCore::Combat::Results result{&attack.actor, &defense.actor};
     result.attack.maximum = result.defense.maximum = 100;
-    f.data.results = [&](const Object&) { return &result; };
+    f.definition->arguments = {{"OnlyBarbs", "0"}, {"ExcludeBarbs", "0"}};
     f.params.subject = Modifiers::Events::MakeObject(f.objects, &result);
     f.config.slots[1].level = Initialization::barbarian;
     check(f.state_of<GameEffects::Requirements::OpponentIsBarbarian>() == GameEffects::RequirementState::AlwaysMet &&
           f.state_of<GameEffects::Requirements::CombatResultsUnitDied>() == GameEffects::RequirementState::NeverMet &&
           f.state_of<GameEffects::Requirements::OpponentWasKilled>() == GameEffects::RequirementState::NeverMet, "result members and surviving units");
     result.defense.final_damage_to = 100;
-    f.args.only_barbs = true;
+    Test::Argument(*f.definition, "OnlyBarbs") = "1";
     check(f.state_of<GameEffects::Requirements::CombatResultsUnitDied>() == GameEffects::RequirementState::AlwaysMet && f.state_of<GameEffects::Requirements::OpponentWasKilled>() == GameEffects::RequirementState::NeverMet,
           "recorded damage can precede live damage");
     f.d.owner = 2;
@@ -560,10 +552,10 @@ void results() {
     f.config.slots[1].level = Initialization::free_cities;
     result.attack.final_damage_to = 105;
     check(f.state_of<GameEffects::Requirements::CombatResultsUnitDied>() == GameEffects::RequirementState::AlwaysMet, "defender checked first and free cities grouped");
-    f.args.exclude_barbs = true;
+    Test::Argument(*f.definition, "ExcludeBarbs") = "1";
     check(f.state_of<GameEffects::Requirements::CombatResultsUnitDied>() == GameEffects::RequirementState::NeverMet, "conflicting flags");
     result.defense.final_damage_to = 99;
-    f.args.only_barbs = false;
+    Test::Argument(*f.definition, "OnlyBarbs") = "0";
     f.context(1);
     f.a.health.damage = 101;
     check(f.state_of<GameEffects::Requirements::CombatResultsUnitDied>() == GameEffects::RequirementState::AlwaysMet && f.state_of<GameEffects::Requirements::OpponentWasKilled>() == GameEffects::RequirementState::AlwaysMet,
@@ -607,9 +599,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x25b1570 CombatResultsUnitDied::CombatResultsUnitDied
-
-// XP2 test 0x25145c0 OpponentIsStronger::OpponentIsStronger
-
-// XP2 test 0x2516d20 OpponentUnitTypeMatches::OpponentUnitTypeMatches

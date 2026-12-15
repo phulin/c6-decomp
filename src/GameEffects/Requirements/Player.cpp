@@ -1,3 +1,9 @@
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "Simulation/Requirements/Factory.hpp"
+#include "GameCore/Definition/Difficulty.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -27,7 +33,11 @@ PlayerRequirement::PlayerRequirement(PlayerQueries queries) : queries_(std::move
 PlayerTargetRequirement::PlayerTargetRequirement(PlayerQueries queries, std::int32_t target)
     : PlayerRequirement(std::move(queries)), target_(target) {}
 
-ConstantPlayerRequirement::ConstantPlayerRequirement(PlayerQueries queries) : queries_(std::move(queries)) {}
+void RegisterPlayerRequirements(GameEffects::RequirementLibrary& library) {
+    using namespace GameEffects::Requirements;
+    NativeRequirements<PlayerHandicapAtOrAbove, PlayerIsMinor, PlayerIsTeamMember,
+        PlayerOwnsObject, PlayerIsEmergencyTarget, PlayerTypeMatches>::Register(library);
+}
 
 namespace {
 using Int = std::int32_t;
@@ -114,12 +124,6 @@ PlayerHasBuilding::PlayerHasBuilding(Simulation::Requirements::PlayerQueries que
 // Linux XP2 RVA 0x25c39c0
 PlayerHasDistrict::PlayerHasDistrict(Simulation::Requirements::PlayerQueries queries, std::int32_t target)
     : Simulation::Requirements::PlayerTargetRequirement(std::move(queries), target) {}
-
-PlayerIsTeamMember::PlayerIsTeamMember(Simulation::Requirements::PlayerQueries queries, Lookup lookup)
-    : Simulation::Requirements::ConstantPlayerRequirement(std::move(queries)), team_(std::move(lookup)) {}
-
-PlayerIsEmergencyTarget::PlayerIsEmergencyTarget(Simulation::Requirements::PlayerQueries queries, Lookup lookup)
-    : Simulation::Requirements::ConstantPlayerRequirement(std::move(queries)), emergency_(std::move(lookup)) {}
 
 // Linux XP2 RVA 0x237eac0
 bool PlayerFinishedResearch::OnInitialize(const Simulation::Requirements::Parameters&) {
@@ -297,12 +301,21 @@ void PlayerHasCompletedProject::OnProjectAdvanced(Simulation::Requirements::Int 
 }
 
 // Linux XP2 RVA 0x237f470
-bool PlayerHandicapAtOrAbove::OnInitialize(const Simulation::Requirements::Parameters&) { return true; }
+bool PlayerHandicapAtOrAbove::OnInitialize(const RequirementParameters& params) {
+    using GameCore::Context::Globals;
+    if (!Globals::GetContext() || !Globals::GetDefinitions()) return false;
+    m_handicap = GameCore::HandicapTypes(ArgumentProcessor(params).GetDefinitionIndex(
+        "Handicap", GameCore::Definitions::GetDifficultyDefinitions(), UINT32_MAX));
+    return true;
+}
 
 // Linux XP2 RVA 0x237f4e0
 GameEffects::RequirementState PlayerHandicapAtOrAbove::Test() {
-    const auto* p = ResolvePlayer(GetContext());
-    return p && target_ != -1 && p->GetHandicap() >= target_ ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
+    const auto context = std::const_pointer_cast<IModifierObject>(GetContext());
+    const auto* view = context ? context->QueryInterface<IPlayerInterface>() : nullptr;
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    return player && int(m_handicap) != -1 && Simulation::Requirements::PlayerView{*player}.GetHandicap() >= int(m_handicap)
+        ? RequirementState::AlwaysMet : RequirementState::NeverMet;
 }
 
 // Linux XP2 RVA 0x2386140
@@ -491,93 +504,51 @@ void PlayerHasDistrict::OnDistrictCompleted(Simulation::Requirements::Int owner,
 }
 
 // Linux XP2 RVA 0x2386480
-std::string_view PlayerIsMinor::GetTypeName() { return "REQUIREMENT_PLAYER_IS_MINOR"; }
+const char* PlayerIsMinor::GetTypeName() { return "REQUIREMENT_PLAYER_IS_MINOR"; }
 
 // Linux XP2 RVA 0x23864a0
-bool PlayerIsMinor::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    auto id = queries_.interface_id(p.subject);
-    if (!id) id = queries_.interface_id(p.context);
-    const auto* view = id ? queries_.player(*id) : nullptr;
-    GameEffects::RequirementState result = GameEffects::RequirementState::NeverMet;
-    if (view && queries_.configuration) {
-        const auto& slot = queries_.configuration->GetPlayerConfiguration(view->player.id);
-        if (!slot.IsMajor() && slot.level != Simulation::Initialization::barbarian) result = GameEffects::RequirementState::AlwaysMet;
-    }
-    SetState(result);
+bool PlayerIsMinor::OnInitialize(const RequirementParameters& p) {
+    const auto* view = p.Subject ? p.Subject->QueryInterface<IPlayerInterface>() : nullptr;
+    if (!view && p.Context) view = p.Context->QueryInterface<IPlayerInterface>();
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    const auto* context = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(view);
+    const auto* game = context ? context->GetInitializer() : nullptr;
+    SetState(player && game && !game->IsMajor(player->GetID()) && !game->IsBarbarian(player->GetID())
+        ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x2386fb0
-std::string_view PlayerIsTeamMember::GetTypeName() { return "REQUIREMENT_PLAYER_IS_TEAM_MEMBER"; }
+const char* PlayerIsTeamMember::GetTypeName() { return "REQUIREMENT_PLAYER_IS_TEAM_MEMBER"; }
 
 // Linux XP2 RVA 0x2386fd0
-bool PlayerIsTeamMember::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    GameEffects::RequirementState result = GameEffects::RequirementState::NeverMet;
-    if (p.context && p.subject && queries_.configuration) {
-        const auto team = team_(p.context);
-        const auto id = team ? queries_.interface_id(p.subject) : std::nullopt;
-        const auto* view = id ? queries_.player(*id) : nullptr;
-        if (view && queries_.configuration->GetPlayerConfiguration(view->player.id).GetTeam() == *team)
-            result = GameEffects::RequirementState::AlwaysMet;
-    }
-    SetState(result);
+bool PlayerIsTeamMember::OnInitialize(const RequirementParameters& p) {
+    const auto* team = p.Context && p.Subject ? p.Context->QueryInterface<ITeamInterface>() : nullptr;
+    const auto* view = team ? p.Subject->QueryInterface<IPlayerInterface>() : nullptr;
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    const auto* context = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(view);
+    const auto* game = context ? context->GetInitializer() : nullptr;
+    SetState(player && game && game->GetTeam(player->GetID()) == int(team->GetTeam())
+        ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23886b0
-std::string_view PlayerOwnsObject::GetTypeName() { return "REQUIREMENT_PLAYER_OWNS_OBJECT"; }
+const char* PlayerOwnsObject::GetTypeName() { return "REQUIREMENT_PLAYER_OWNS_OBJECT"; }
 
 // Linux XP2 RVA 0x23886d0
-bool PlayerOwnsObject::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    GameEffects::RequirementState result = GameEffects::RequirementState::NeverMet;
-    if (p.context && p.subject) {
-        const auto a = queries_.interface_id(p.context);
-        const auto b = a ? queries_.interface_id(p.subject) : std::nullopt;
-        if (a && b) {
-            const auto* owner = queries_.player(*a);
-            const auto* object = queries_.player(*b);
-            if (owner && object && owner->player.id == object->player.id) result = GameEffects::RequirementState::AlwaysMet;
-        }
-    }
-    SetState(result);
+bool PlayerOwnsObject::OnInitialize(const RequirementParameters& p) {
+    const auto* a = p.Context && p.Subject ? p.Context->QueryInterface<IPlayerInterface>() : nullptr;
+    const auto* b = a ? p.Subject->QueryInterface<IPlayerInterface>() : nullptr;
+    const auto* owner = b ? a->GetPlayer() : nullptr;
+    const auto* subject = b ? b->GetPlayer() : nullptr;
+    SetState(owner && subject && owner->GetID() == subject->GetID()
+        ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23bf630
-std::string_view PlayerIsEmergencyTarget::GetTypeName() { return "REQUIREMENT_PLAYER_IS_EMERGENCY_TARGET"; }
-
-// Linux XP2 RVA 0x23bf650
-bool PlayerIsEmergencyTarget::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto* emergency = emergency_(p.context);
-    const auto subject = emergency ? queries_.interface_id(p.subject) : std::nullopt;
-    SetState(subject && *subject == emergency->target ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
-    return true;
-}
-
-// Linux XP2 RVA 0x2389490
-bool PlayerTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    GameEffects::ArgumentProcessor args(p.definition->GetArguments(), {});
-    if (!queries_.configuration) return false;
-    const auto& config = *queries_.configuration;
-    auto hash = [&](std::string_view key, const auto& definitions) -> std::uint32_t {
-        std::string name;
-        if (!args.TryGetValue(key, name)) return 0;
-        const auto value = GameCore::Utilities::MakeHash(name.c_str());
-        return definitions.contains(value) ? value : 0;
-    };
-    const auto civilization = hash("CivilizationType", config.civilizations);
-    const auto leader = hash("LeaderType", config.leaders);
-    const auto id = queries_.interface_id(GetSubject());
-    if (!id) return false;
-    const auto* player = queries_.player(*id);
-    bool matches = player != nullptr;
-    if (matches && civilization)
-        matches = config.GetPlayerConfiguration(player->player.id).civilization == civilization;
-    if (matches && leader)
-        matches = config.GetPlayerConfiguration(player->player.id).leader == leader;
-    SetState(matches ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
-    return true;
-}
+const char* PlayerIsEmergencyTarget::GetTypeName() { return "REQUIREMENT_PLAYER_IS_EMERGENCY_TARGET"; }
 
 // Linux XP2 RVA 0x23b9b20
 bool PlayerDistrictThreshold::OnInitialize(const Simulation::Requirements::Parameters& p) {
@@ -663,20 +634,8 @@ const char* PlayerHandicapAtOrAbove::GetTypeName() { return "REQUIREMENT_PLAYER_
 // Linux XP2 RVA 0x237f460
 void PlayerHandicapAtOrAbove::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x251e450
-void PlayerHandicapAtOrAbove::Construct() {
-    /* XP2 assembly
-    0x251e450: push   rbx
-    0x251e451: mov    rbx,rdi
-    0x251e454: call   1ec2360 <GameEffects::Requirements::SimpleRequirement::SimpleRequirement()@plt>
-    0x251e459: mov    rax,QWORD PTR [rip+0x1602b40]        # 3b20fa0 <vtable for GameEffects::Requirements::PlayerHandicapAtOrAbove+0xd48b8>
-    0x251e460: add    rax,0x10
-    0x251e464: mov    QWORD PTR [rbx],rax
-    0x251e467: pop    rbx
-    0x251e468: ret
-    */
-    ::xp2::unimplemented(0x251e450);
-}
+// Linux XP2 RVA 0x251e450
+PlayerHandicapAtOrAbove::PlayerHandicapAtOrAbove() = default;
 
 // Linux XP2 RVA 0x23bc000
 const char* PlayerHasAtLeastNumCities::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUMBER_CITIES"; }
@@ -929,20 +888,8 @@ void PlayerHasTechnology::PushTextArguments(GameEffects::LocalizedString & str) 
 // Linux XP2 RVA 0x23bf640
 void PlayerIsEmergencyTarget::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25c9e30
-void PlayerIsEmergencyTarget::Construct() {
-    /* XP2 assembly
-    0x25c9e30: push   rbx
-    0x25c9e31: mov    rbx,rdi
-    0x25c9e34: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25c9e39: mov    rax,QWORD PTR [rip+0x15515c0]        # 3b1b400 <vtable for GameEffects::Requirements::PlayerIsEmergencyTarget+0xc45a8>
-    0x25c9e40: add    rax,0x10
-    0x25c9e44: mov    QWORD PTR [rbx],rax
-    0x25c9e47: pop    rbx
-    0x25c9e48: ret
-    */
-    ::xp2::unimplemented(0x25c9e30);
-}
+// Linux XP2 RVA 0x25c9e30
+PlayerIsEmergencyTarget::PlayerIsEmergencyTarget() = default;
 
 // Linux XP2 RVA 0x2386120
 const char* PlayerIsHuman::GetTypeName() { return "REQUIREMENT_PLAYER_IS_HUMAN"; }
@@ -953,55 +900,19 @@ void PlayerIsHuman::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x2386490
 void PlayerIsMinor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x252ed20
-void PlayerIsMinor::Construct() {
-    /* XP2 assembly
-    0x252ed20: push   rbx
-    0x252ed21: mov    rbx,rdi
-    0x252ed24: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x252ed29: mov    rax,QWORD PTR [rip+0x15e1c18]        # 3b10948 <vtable for GameEffects::Requirements::PlayerIsMinor+0xc3b40>
-    0x252ed30: add    rax,0x10
-    0x252ed34: mov    QWORD PTR [rbx],rax
-    0x252ed37: pop    rbx
-    0x252ed38: ret
-    */
-    ::xp2::unimplemented(0x252ed20);
-}
+// Linux XP2 RVA 0x252ed20
+PlayerIsMinor::PlayerIsMinor() = default;
 
 // Linux XP2 RVA 0x2386fc0
 void PlayerIsTeamMember::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2531750
-void PlayerIsTeamMember::Construct() {
-    /* XP2 assembly
-    0x2531750: push   rbx
-    0x2531751: mov    rbx,rdi
-    0x2531754: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2531759: mov    rax,QWORD PTR [rip+0x15d6b38]        # 3b08298 <vtable for GameEffects::Requirements::PlayerIsTeamMember+0xbb260>
-    0x2531760: add    rax,0x10
-    0x2531764: mov    QWORD PTR [rbx],rax
-    0x2531767: pop    rbx
-    0x2531768: ret
-    */
-    ::xp2::unimplemented(0x2531750);
-}
+// Linux XP2 RVA 0x2531750
+PlayerIsTeamMember::PlayerIsTeamMember() = default;
 
 // Linux XP2 RVA 0x23886c0
 void PlayerOwnsObject::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25357a0
-void PlayerOwnsObject::Construct() {
-    /* XP2 assembly
-    0x25357a0: push   rbx
-    0x25357a1: mov    rbx,rdi
-    0x25357a4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25357a9: mov    rax,QWORD PTR [rip+0x15df8d8]        # 3b15088 <vtable for GameEffects::Requirements::PlayerOwnsObject+0xc7d10>
-    0x25357b0: add    rax,0x10
-    0x25357b4: mov    QWORD PTR [rbx],rax
-    0x25357b7: pop    rbx
-    0x25357b8: ret
-    */
-    ::xp2::unimplemented(0x25357a0);
-}
+// Linux XP2 RVA 0x25357a0
+PlayerOwnsObject::PlayerOwnsObject() = default;
 
 } // namespace GameEffects::Requirements

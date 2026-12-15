@@ -1,3 +1,12 @@
+#include "DefinitionContext.hpp"
+#include "RequirementFixture.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Victory.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Objects/Game.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/AI/PlayerKnowledge.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -215,23 +224,46 @@ void CheckDestruction() {
 }
 
 void CheckVictoryEnabled() {
-    namespace req = Simulation::Requirements;
+    Simulation::Test::ConstructionFixture world;
+    Simulation::Test::DefinitionContext catalog(world.game);
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& rows = const_cast<GameCore::Definition::VictoryCollection&>(GameCore::Definitions::GetVictoryDefinitions());
+    for (auto name : {"VICTORY_SCORE", "VICTORY_CULTURE"}) {
+        auto row = std::make_unique<GameCore::Definition::Victory>();
+        row->SetVictoryType(name);
+        rows.push_back(std::move(row));
+    }
     Host h;
+    h.victories = {{rows.At(0)->GetTypeHash(), true, false}, {rows.At(1)->GetTypeHash(), false, false}};
     GameCore::Game::VictoryManager manager(h);
     manager.Initialize();
-    GameEffects::Requirements::GameVictoryEnabled no_game(nullptr, 42), missing(&manager, 0), disabled(&manager, 2),
-                       enabled(&manager, 0xf0000000u), inverse(&manager, 42);
-    const req::Parameters parameters{std::make_shared<GameEffects::SimpleRequirementDefinition>()};
-    Check(no_game.OnInitialize(parameters) && no_game.Test() == GameEffects::RequirementState::NeverMet &&
-          missing.Initialize(parameters) && missing.GetState() == GameEffects::RequirementState::NeverMet &&
-          disabled.Initialize(parameters) && disabled.GetState() == GameEffects::RequirementState::NeverMet,
-          "missing game, zero hash and disabled victory");
-    Check(enabled.Initialize(parameters) && enabled.GetState() == GameEffects::RequirementState::AlwaysMet &&
-          inverse.Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(1, true)}) &&
-          inverse.GetState() == GameEffects::RequirementState::NeverMet, "enabled high hash and inverse requirement");
+    Simulation::Modifiers::Events::Objects objects{world.cities, world.yields, {}};
+    GameEffects::Instance effects{objects.pool};
+    auto game = std::make_shared<GameEffects::Objects::Game>(objects, 0, 0);
+    using Requirement = GameEffects::Requirements::GameVictoryEnabled;
+    Requirement enabled;
+    Simulation::Test::CheckFreshRequirement(enabled);
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "SCORE_ENABLED", GameCore::Utilities::MakeHash(Requirement::GetTypeName()));
+    def->arguments = {{"VictoryType", "VICTORY_SCORE"}};
+    GameEffects::RequirementParameters parameters{effects, def, {}, game};
+    Check(enabled.Initialize(parameters) && enabled.GetState() == GameEffects::NeverMet, "no active victory manager");
+    world.game.victory = &manager;
+    def->arguments.clear();
+    Check(enabled.Initialize(parameters) && !enabled.IsMet(), "unresolved victory type");
+    def->arguments = {{"VictoryType", "VICTORY_CULTURE"}};
+    Check(enabled.Initialize(parameters) && !enabled.IsMet(), "disabled victory");
+    def->arguments = {{"VictoryType", "VICTORY_SCORE"}};
+    Check(enabled.Initialize(parameters) && enabled.IsMet(), "active game independent of modifier context");
+    auto inverse = std::make_shared<GameEffects::SimpleRequirementDefinition>(*def);
+    inverse->inverse = true;
+    auto& system = effects.GetRequirementSystem();
+    system.AddRequirementDefinition(inverse);
+    const auto leaf = system.GetRequirement(game, game, inverse->id);
+    Check(std::dynamic_pointer_cast<Requirement>(leaf) && leaf->GetState() == GameEffects::NeverMet,
+          "registered constant applies definition inversion");
     manager.Uninitialize();
-    enabled.Invalidate();
-    Check(enabled.IsMet(), "enablement fixed at initialization");
+    Check(enabled.IsMet() && !leaf->IsMet(), "enablement fixed at initialization");
 }
 
 void CheckPlayerKnowledge() {
@@ -905,7 +937,5 @@ int main() {
 // XP2 test 0x2a35940 VictoryRequirement::operator=
 
 // XP2 test 0x237a740 GameTurnMaxReached::PushTextArguments
-
-// XP2 test 0x2510df0 GameVictoryEnabled::GameVictoryEnabled
 
 // XP2 test 0x23f4230 TeamDiplomaticVictory::PushTextArguments

@@ -1,8 +1,17 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "Simulation/Requirements/Factory.hpp"
 #include "GameEffects/Requirements/Religion.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Player/Processor.hpp"
 
 namespace Simulation::Requirements {
+
+void RegisterReligionRequirements(GameEffects::RequirementLibrary& library) {
+    NativeRequirements<GameEffects::Requirements::PlayerIsReligionFounder>::Register(library);
+}
 
 ReligionRequirement::ReligionRequirement(ReligionQueries& queries) : queries_(queries) {}
 
@@ -340,12 +349,24 @@ void PlayerReligionNotReceived::OnCityChangedReligion(const Simulation::Requirem
 
 // Linux XP2 RVA 0x2386c00
 GameEffects::RequirementState PlayerIsReligionFounder::Test() {
-    const auto key = queries_.religion(GetContext());
-    const auto* player = Player(GetSubject());
-    if (!key || !player || !queries_.game) return GameEffects::RequirementState::NeverMet;
-    if (player->IsReligionCreatedBy(key->type, key->founder, *queries_.game)) return GameEffects::RequirementState::AlwaysMet;
-    return player->GetReligionInMajorityOfCities(*queries_.game) == key->type &&
-           player->GainsFounderBeliefOfMajorityReligion() ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
+    const auto context = std::const_pointer_cast<IModifierObject>(GetContext());
+    const auto subject = std::const_pointer_cast<IModifierObject>(GetSubject());
+    const auto* view = context ? context->QueryInterface<IReligionInterface>() : nullptr;
+    const auto* owner = subject ? subject->QueryInterface<IPlayerInterface>() : nullptr;
+    const auto* player = owner ? owner->GetPlayer() : nullptr;
+    const auto* belief = dynamic_cast<const Objects::Belief*>(view);
+    if (!belief || !player) return RequirementState::NeverMet;
+    const auto [founder, type] = view->GetReligion();
+    const auto& world = belief->objects.world;
+    const auto* religion = player->GetReligion();
+    if (!religion) {
+        const auto it = world.grants.players.find(player->GetID());
+        if (it == world.grants.players.end()) return RequirementState::NeverMet;
+        religion = &it->second.religion;
+    }
+    if (religion->IsReligionCreatedBy(int(type), int(founder), world.religions)) return RequirementState::AlwaysMet;
+    return religion->GetReligionInMajorityOfCities(world.religions) == int(type) &&
+           religion->GainsFounderBeliefOfMajorityReligion() ? RequirementState::AlwaysMet : RequirementState::NeverMet;
 }
 
 // Linux XP2 RVA 0x2374b40
@@ -401,20 +422,8 @@ const char* PlayerIsReligionFounder::GetTypeName() { return "REQUIREMENT_PLAYER_
 // Linux XP2 RVA 0x2386bf0
 void PlayerIsReligionFounder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2530550
-void PlayerIsReligionFounder::Construct() {
-    /* XP2 assembly
-    0x2530550: push   rbx
-    0x2530551: mov    rbx,rdi
-    0x2530554: call   1ec2360 <GameEffects::Requirements::SimpleRequirement::SimpleRequirement()@plt>
-    0x2530559: mov    rax,QWORD PTR [rip+0x15ec160]        # 3b1c6c0 <vtable for GameEffects::Requirements::PlayerIsReligionFounder+0xcf798>
-    0x2530560: add    rax,0x10
-    0x2530564: mov    QWORD PTR [rbx],rax
-    0x2530567: pop    rbx
-    0x2530568: ret
-    */
-    ::xp2::unimplemented(0x2530550);
-}
+// Linux XP2 RVA 0x2530550
+PlayerIsReligionFounder::PlayerIsReligionFounder() = default;
 
 // Linux XP2 RVA 0x23873e0
 const char* PlayerMajorityReligionIsOwner::GetTypeName() { return "REQUIREMENT_PLAYER_MAJORITY_RELIGION_IS_OWNER"; }

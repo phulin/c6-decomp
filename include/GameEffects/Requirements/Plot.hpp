@@ -252,15 +252,11 @@ public:
 };
 
 // Linux XP2 RVA 0x2435460
-struct PlotIsCoastalLand final : Simulation::Requirements::PlotLeaf {
-    using Simulation::Requirements::PlotLeaf::PlotLeaf;
-    static std::string_view GetTypeName();
-    GameEffects::RequirementState TestPlot(const Plot* plot) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2546360
-    static void Construct();
+struct PlotIsCoastalLand final : public PlotRequirement {
+    PlotIsCoastalLand();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    RequirementState TestPlot(const Simulation::Appeal::Plot* plot) override;
 };
 
 // Linux XP2 RVA 0x2435480
@@ -284,15 +280,11 @@ public:
 };
 
 // Linux XP2 RVA 0x24354c0
-struct PlotIsLake final : Simulation::Requirements::PlotLeaf {
-    using Simulation::Requirements::PlotLeaf::PlotLeaf;
-    static std::string_view GetTypeName();
-    GameEffects::RequirementState TestPlot(const Plot* plot) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2547b00
-    static void Construct();
+struct PlotIsLake final : public PlotRequirement {
+    PlotIsLake();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    RequirementState TestPlot(const Simulation::Appeal::Plot* plot) override;
 };
 
 // Linux XP2 RVA 0x24354e0
@@ -544,15 +536,11 @@ public:
 };
 
 // Linux XP2 RVA 0x2435420
-struct PlotDistrictIsDefended final : Simulation::Requirements::PlotLeaf {
-    using Simulation::Requirements::PlotLeaf::PlotLeaf;
-    static std::string_view GetTypeName();
-    GameEffects::RequirementState TestPlot(const Plot* plot) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2541510
-    static void Construct();
+struct PlotDistrictIsDefended final : public PlotRequirement {
+    PlotDistrictIsDefended();
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo& info);
+    RequirementState TestPlot(const Simulation::Appeal::Plot* plot) override;
 };
 
 struct PlotAdjacentDistrictTypeMatches final : AdjacentPlotRequirement {

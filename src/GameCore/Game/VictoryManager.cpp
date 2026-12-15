@@ -1,3 +1,10 @@
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "Serialization/GameStream.hpp"
+#include "Simulation/Requirements/Factory.hpp"
+#include "GameCore/Definition/Victory.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -7,7 +14,21 @@
 #include <stdexcept>
 #include <utility>
 
+namespace Simulation::Requirements {
+
+void RegisterVictoryRequirements(GameEffects::RequirementLibrary& library) {
+    NativeRequirements<GameEffects::Requirements::GameVictoryEnabled>::Register(library);
+}
+
+}
+
 namespace Simulation::Victory {
+
+GameEffects::RequirementState Enabled(const GameCore::Game::VictoryManager* manager, std::uint64_t hash) {
+    return hash && manager && manager->IsVictoryEnabled(static_cast<Id>(hash))
+        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
+}
+
 namespace {
 
 // Linux XP2 RVA 0x2907400 (victory) and 0x295c6e0 (defeat)
@@ -597,9 +618,13 @@ void GameTurnMaxReached::OnGameTurnIncremented() {
 }
 
 // Linux XP2 RVA 0x237aa10
-bool GameVictoryEnabled::OnInitialize(const Simulation::Requirements::Parameters&) {
-    result_ = hash_ && manager_ && manager_->IsVictoryEnabled(static_cast<Simulation::Victory::Id>(hash_))
-        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
+bool GameVictoryEnabled::OnInitialize(const RequirementParameters& p) {
+    using GameCore::Context::Globals;
+    if (!Globals::GetContext() || !Globals::GetDefinitions()) return false;
+    const auto hash = ArgumentProcessor(p).GetDefinitionHash(
+        "VictoryType", GameCore::Definitions::GetVictoryDefinitions(), 0);
+    const auto& game = Globals::GetContext()->stream.game;
+    SetState(Simulation::Victory::Enabled(hash ? game.GetVictoryManager() : nullptr, hash));
     return true;
 }
 
@@ -926,20 +951,8 @@ const char* GameVictoryEnabled::GetTypeName() { return "REQUIREMENT_GAME_VICTORY
 // Linux XP2 RVA 0x237aa00
 void GameVictoryEnabled::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2510df0
-void GameVictoryEnabled::Construct() {
-    /* XP2 assembly
-    0x2510df0: push   rbx
-    0x2510df1: mov    rbx,rdi
-    0x2510df4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2510df9: mov    rax,QWORD PTR [rip+0x1607728]        # 3b18528 <vtable for GameEffects::Requirements::GameVictoryEnabled+0xcc9c0>
-    0x2510e00: add    rax,0x10
-    0x2510e04: mov    QWORD PTR [rbx],rax
-    0x2510e07: pop    rbx
-    0x2510e08: ret
-    */
-    ::xp2::unimplemented(0x2510df0);
-}
+// Linux XP2 RVA 0x2510df0
+GameVictoryEnabled::GameVictoryEnabled() = default;
 
 // Linux XP2 RVA 0x237d2d0
 const char* PlayerDefaultDefeat::GetTypeName() { return "REQUIREMENT_PLAYER_DEFAULT_DEFEAT"; }
@@ -1084,11 +1097,6 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x25105e0
 GameTurnMaxReached::GameTurnMaxReached(const Simulation::Initialization::Initializer* game, Simulation::Requirements::Signal<Simulation::Victory::Id>& begin)
     : game_(game), begin_(begin) {}
-
-GameVictoryEnabled::GameVictoryEnabled(const GameCore::Game::VictoryManager* manager, std::uint64_t victory_hash)
-    : manager_(manager), hash_(victory_hash) {}
-
-GameEffects::RequirementState GameVictoryEnabled::Test() { return result_; }
 
 // Linux XP2 RVA 0x2633ed0
 TeamDiplomaticVictory::TeamDiplomaticVictory(const Simulation::Initialization::Initializer& game, Simulation::Victory::Id team,
