@@ -66,6 +66,7 @@
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
@@ -125,6 +126,7 @@
 #include "GameCore/Definition/ProjectPrereq.hpp"
 #include "GameCore/Definition/Project_GreatPersonPoint.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Game/Climate/ClimateData.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/AI/PlotTerrainMatchRequirement.hpp"
 #include "GameCore/AI/PlotFeatureRequirement.hpp"
@@ -1195,6 +1197,61 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
           ai.ImprovementValue(0, &site) == 23 * 256 && ai.ImprovementValue(0, nullptr) == 23 * 256 &&
           evaluator.BestNetPresentValue(0, best, clear).raw == 23 * 256 && best == type && !clear &&
           tile.improvement == -1, "clear owned tile publishes a positive bid without installing the improvement");
+    {
+        f.rules.climate.droughts.push_back(py::Drought{3, true, {site.index}});
+        builder.drought_improvements[3] = {1};
+        AiMapChanges blocked;
+        check(ValueManager::Value(GameCore::ImprovementTypes{1}, {}, 0, 21, &plot, f.record, blocked).raw == 0 &&
+              ValueManager::NetValue(GameCore::ImprovementTypes{1}, {}, 0, 21, &plot, f.record).raw == 0 &&
+              blocked.empty(), "related drought returns zero before the builder lookup or a plot change");
+        tile.improvement = 1;
+        tile.pillaged = false;
+        check(ValueManager::NetValue(type, {}, 0, 21, &plot, f.record).raw == 23 * 256 &&
+              tile.improvement == 1, "a blocked incumbent costs nothing to replace with an unaffected improvement");
+        tile.improvement = -1;
+        builder.drought_improvements[3] = {0};
+        evaluator.Execute(0);
+        check(ai.ImprovementValue(0, &site) == 0 && ai.GetBestImprovementFor(site.location, nullptr, true) ==
+              GameCore::ImprovementTypes{-1}, "drought publishes a computed zero and removes the recommendation");
+        f.rules.climate.droughts.front()->active = false;
+
+        World::Volcanoes volcanoes;
+        auto& volcano = volcanoes.normal.emplace_back();
+        volcano.type = 2;
+        volcano.affected_plots = {site.index};
+        volcano.periods_q8 = {9 * 256 + 128};
+        terrain.volcanoes = &volcanoes;
+        evaluator.Execute(0);
+        check(ai.ImprovementValue(0, &site) == 5 * 256 &&
+              ai.GetBestImprovementFor(site.location, nullptr, true) == type,
+              "inactive drought restores the bid with eight turns of income and full builder cost");
+        DistrictConstruction::World placement{land, f.zones};
+        DistrictConstruction::Construction sites{placement, f.record};
+        f.zoning.sites = &sites;
+        GameCore::Map::River::Instance river{7, {site.index}};
+        river.id = 3;
+        river.periods_q8 = {256, 8 * 256};
+        GameCore::Map::River::Manager rivers{f.rules, {&river}};
+        rivers.plot_river_ids.resize(f.map.GetPlotCount());
+        rivers.floodplain_river_ids.resize(f.map.GetPlotCount());
+        rivers.plot_river_ids[site.index] = rivers.floodplain_river_ids[site.index] = {3};
+        placement.rivers = &rivers;
+        check(ValueManager::Value(type, {}, 2, 21, &plot, f.record, blocked).raw == 9 * 256 &&
+              blocked.size() == 1, "severity one flood precedes and caps a later eruption");
+        blocked.clear();
+        volcano.periods_q8 = {2 * 256 + 128};
+        check(!ValueManager::Value(type, {}, 2, 21, &plot, f.record, blocked).raw && blocked.empty() &&
+              ValueManager::NetValue(type, {}, 2, 21, &plot, f.record) ==
+                  -ValueManager::DiscountFixedAmount(GameCore::FixedPoint{7}, {}, 2),
+              "eruption in the starting turn suppresses only gross income and the map change");
+        terrain.volcanoes = nullptr;
+        check(!ValueManager::Value(type, {}, 8, 21, &plot, f.record, blocked).raw && blocked.empty() &&
+              !f.gameplay.calls, "flood at completion bypasses the bid without RNG");
+        f.zoning.sites = nullptr;
+        f.rules.climate.droughts.clear();
+        builder.drought_improvements.clear();
+        evaluator.Execute(0);
+    }
     GameCore::Cache::AI::CityBuild cache(nullptr);
     cache.Initialize(&ai, true);
     check(cache.GetBuildUnits().size() == 2 && cache.GetBuilderIndices()[1] == 1 &&
@@ -8636,6 +8693,86 @@ void districtYieldModifiers() {
     rules.defs.catalog.game.map_instance = nullptr;
 }
 
+void defensiveImprovementBids() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::FixedPoint;
+    using GameCore::ImprovementTypes;
+    UnitDefinitions defs;
+    defs.addWeight("PSEUDOYIELD_IMPROVEMENT", 1);
+    struct Fort : GameCore::Definition::Improvement {
+        void set(unsigned key, int value) {
+            if (!m_pkProperties) m_pkProperties = std::make_unique<GameCore::Definition::PropertyMap>(nullptr);
+            m_pkProperties->SetVariant(key, value);
+        }
+    };
+    auto row = std::make_unique<Fort>();
+    auto& fort = *row;
+    fort.SetCollectionIndex(0);
+    fort.SetImprovementType("IMPROVEMENT_FORT");
+    fort.SetDefenseModifier(4);
+    fort.SetGrantFortification(2);
+    const_cast<GameCore::Definition::ImprovementCollection&>(GetImprovementDefinitions()).push_back(std::move(row));
+    defs.catalog.global_ai.m_improvementModifiers.emplace_back();
+    Fixture f;
+    MinorCityCenter center(f);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    owner.roster = &f.roster;
+    Wonders::World land{center.builder};
+    Harvest::World harvest{center.builder, center.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    const GameCore::Map::Plot::Instance plot{terrain, *f.map.GetPlot(13, 8)};
+    auto& tile = f.rules.plots.at(plot.plot.index);
+    tile.owner = 0;
+    tile.city_id = first;
+    GameCore::Game::DiplomaticRelations live{4};
+    GameCore::Player::Diplomacy participant;
+    participant.player = 0;
+    live.players[0] = &participant;
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{f.game, live, sessions, 0};
+    Deals::Context context;
+    Diplomacy::WarContext wars{context};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState diplomacy{contacts, proposals};
+    f.game.player_lifecycle.diplomacy = &diplomacy;
+    participant.alive_majors = {1, 2, 3};
+    f.game.lists.majors = {1, 2, 3};
+    AiMapChanges changes;
+    changes.emplace_back().PlotIndex = plot.plot.index;
+    const auto bid = [&] { return ValueManager::Value(ImprovementTypes{0}, {}, 2, 12, &plot, f.record, changes); };
+    check(bid() == FixedPoint{20}, "peace grants one defense and no fortification");
+    for (int id : {1, 2, 3}) live.war_types[live.index(0, id)] = 0;
+    check(bid() == FixedPoint{60}, "three major wars add three defense and cap fortification at two");
+    // The two properties are absent from stock XP2. Exercise their nested gates separately.
+    fort.set(0x8634aa0f, 3);
+    check(bid() == FixedPoint{60}, "second property alone cannot require a war score");
+    Targets targets;
+    owner.external_targets = &targets;
+    auto& knowledge = targets.EditKnowledgeBase();
+    knowledge.m_warKnowledge.resize(64);
+    auto& score = knowledge.EditWarKnowledge(GameCore::PlayerTypes{63});
+    fort.set(0x7d27db83, 2);
+    score.CaptureUnit(GameCore::UnitTypes{0}, FixedPoint{-0.5f});
+    check(bid() == FixedPoint{85}, "negative barbarian war score scales both positive properties");
+    score.CaptureUnit(GameCore::UnitTypes{0}, FixedPoint{1});
+    check(bid() == FixedPoint{45}, "positive barbarian war score scales only the second property");
+    fort.SetYieldFromAppealReference(GetYieldDefinitions().At(2));
+    fort.SetYieldFromAppealPercent(33);
+    tile.appeal = -3;
+    check(bid().raw == 45 * 256 - 10 * 126, "appeal percentage truncates to Q8 before signed multiplication");
+    fort.SetYieldFromAppealReference(nullptr);
+    f.map.IterateRing(&plot.plot, 1, [&](const auto* p) { f.rules.plots.at(p->index).owner = 0; });
+    auto& neighbor = f.rules.plots.at(f.map.GetPlotIndex(14, 8));
+    neighbor.owner = 1;
+    f.roster.grants.culture.AddImprovementCultureBombTrigger(0, false);
+    check(bid().raw == 45 * 256 - 128 && neighbor.owner == 1 && changes.size() == 1 && !f.gameplay.calls,
+          "culture bomb applies a single pair of signed foreign quotes after the stream");
+    owner.external_targets = nullptr;
+    f.game.player_lifecycle.diplomacy = nullptr;
+}
+
 void adjacentImprovementBids() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -9311,6 +9448,78 @@ void stockModifierCatalog(const char* path) {
             f.rules.plots.at(f.map.GetPlotIndex(14, 8)).terrain = index(GetTerrainDefinitions(), "TERRAIN_GRASS_MOUNTAIN");
             check(ValueManager::NetValue(type, {}, 2, 12, &plot, f.record).raw == 80 * 256 &&
                   !f.gameplay.calls && !tile.district, "stock Campus adds direct and linked mountain science");
+        }
+        {
+            Fixture f;
+            MinorCityCenter center(f);
+            auto& owner = f.game.players[0];
+            owner.roster = &f.roster;
+            Wonders::World land{center.builder};
+            Harvest::World harvest{center.builder, center.visibility};
+            GameCore::Map::Terrain::Builder terrain{harvest, land};
+            f.cities.terrain_builder = &terrain;
+            const GameCore::Map::Plot::Instance site{terrain, *f.map.GetPlot(13, 8)};
+            auto& tile = f.rules.plots.at(site.plot.index);
+            tile.owner = 0;
+            tile.city_id = first;
+            tile.appeal = 4;
+            const auto bid = [&](const char* name) {
+                const auto type = static_cast<GameCore::ImprovementTypes>(index(GetImprovementDefinitions(), name));
+                AiMapChanges changes;
+                return ValueManager::Value(type, {}, 2, 12, &site, f.record, changes);
+            };
+            check(bid("IMPROVEMENT_BEACH_RESORT").raw == 70 * 256,
+                  "stock resort adds two gold value and two ancient tourism value to three base income");
+            check(bid("IMPROVEMENT_FORT").raw == 40 * 256 && !f.gameplay.calls,
+                  "stock Fort grants one defense in peacetime on a minor plot");
+            const auto resort = static_cast<GameCore::ImprovementTypes>(index(GetImprovementDefinitions(), "IMPROVEMENT_BEACH_RESORT"));
+            const auto farm = static_cast<GameCore::ImprovementTypes>(index(GetImprovementDefinitions(), "IMPROVEMENT_FARM"));
+            tile.improvement = static_cast<int>(index(GetImprovementDefinitions(), "IMPROVEMENT_FORT"));
+            f.defs.improvements.resize(GetImprovementDefinitions().GetCount());
+            PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+            init::UnitManager manager{f.roster.grants, f.training, promotions};
+            f.roster.grants.unit_manager = &manager;
+            const auto builder = index(GetUnitDefinitions(), "UNIT_BUILDER");
+            f.costs.entries.at(builder).cost = GetUnitDefinitions().At(builder)->GetCost();
+            check(ValueManager::NetValue(resort, {}, 2, 12, &site, f.record).raw == 14 * 256,
+                  "minor replacement discounts stock Fort and pays one third of Builder production");
+            Components::Context parent;
+            ResourceClimate fuel;
+            Components::Game registry{parent, {}};
+            GameCore::Game::Climate::Manager::RegisterComponent(registry, "GameClimate", [&] {
+                return GameCore::Game::Climate::Manager::CreateComponent(registry, fuel);
+            });
+            registry.AddComponent(registry.factories.front().create(), "GameClimate");
+            auto& climate = *GameCore::Game::Climate::Manager::Edit(registry);
+            climate.map = &f.rules;
+            f.game.components = &registry;
+            Simulation::RandomEvents::Manager events{climate};
+            Simulation::Weather::Context weather{events};
+            climate.Initialize(&weather);
+            const auto major = static_cast<int>(index(GetRandomEventDefinitions(), "RANDOM_EVENT_DROUGHT_MAJOR"));
+            const auto extreme = static_cast<GameCore::RandomEventTypes>(
+                GameCore::Utilities::MakeHash("RANDOM_EVENT_DROUGHT_EXTREME"));
+            weather.droughts = {{major, 0, site.plot.index, 5, site.plot.index, 1, {site.plot.index}}};
+            climate.InitializeLists(0);
+            check(climate.GetValues().IsDroughtRelatedImprovement(GameCore::RandomEventTypes{major}, farm) &&
+                  climate.GetDroughtModel().IsDroughtRelatedImprovement(extreme, farm) &&
+                  !climate.GetDroughtModel().IsDroughtRelatedImprovement(extreme, resort) &&
+                  !climate.GetValues().IsDroughtRelatedImprovement(GameCore::RandomEventTypes{-1}, farm),
+                  "major and extreme drought resolve stock named improvement links by index and event hash");
+            check(!bid("IMPROVEMENT_FARM").raw && !ValueManager::NetValue(farm, {}, 2, 12, &site, f.record).raw &&
+                  ValueManager::NetValue(resort, {}, 2, 12, &site, f.record).raw == 14 * 256 && !f.gameplay.calls,
+                  "live drought blocks Farm but preserves the unrelated replacement bid");
+            const auto mine = static_cast<GameCore::ImprovementTypes>(index(GetImprovementDefinitions(), "IMPROVEMENT_MINE"));
+            tile.improvement = static_cast<int>(farm);
+            check(ValueManager::NetValue(mine, {}, 2, 12, &site, f.record).raw == 24 * 256 &&
+                  tile.improvement == static_cast<int>(farm) && !f.gameplay.calls,
+                  "an unaffected stock Mine displaces a drought-blocked Farm without subtracting its yields");
+            f.game.components = nullptr;
+            check(center.builder.IsDroughtRelatedImprovement(major, static_cast<int>(farm)) &&
+                  !center.builder.IsDroughtRelatedImprovement(major, static_cast<int>(resort)),
+                  "projected drought resolves the same stock links");
+            f.roster.grants.unit_manager = nullptr;
+            f.cities.terrain_builder = nullptr;
         }
         const auto& monument = buildings.at(index(GetBuildingDefinitions(), "BUILDING_MONUMENT"));
         const auto& ruhr = buildings.at(index(GetBuildingDefinitions(), "BUILDING_RUHR_VALLEY"));
@@ -13060,6 +13269,7 @@ int main(int argc, char** argv) {
     cityOwnerEffects();
     cityYieldModifiers();
     districtYieldModifiers();
+    defensiveImprovementBids();
     adjacentImprovementBids();
     powerPlotValuation();
     plotYieldRequirements();

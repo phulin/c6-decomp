@@ -5,7 +5,12 @@
 #include "GameCore/StormID.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
 
-#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definition/RandomEvent_PillagedImprovement.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -14,6 +19,19 @@
 #include <stdexcept>
 
 namespace Simulation::Weather {
+
+bool PillagesImprovement(GameCore::RandomEventTypes event, GameCore::ImprovementTypes improvement) {
+    using GameCore::Context::Globals;
+    if (!Globals::GetContext() || !Globals::GetDefinitions()) return false;
+    const auto* row = GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned>(event));
+    if (!row) return false;
+    for (const auto* link : row->GetPillagedImprovementCollection()) {
+        const auto* type = GameCore::Definitions::GetImprovementDefinitions().Find(link->GetImprovementType());
+        if (type && type->GetCollectionIndex() == static_cast<unsigned>(improvement)) return true;
+    }
+    return false;
+}
+
 namespace {
 
 using namespace Simulation::RandomEvents::Detail;
@@ -1211,10 +1229,14 @@ const DroughtModel& Manager::GetDroughtModel() const {
     return m_kValues;
 }
 
+// Linux XP2 RVA 0x296a6e0
+bool ClimateData::IsDroughtRelatedImprovement(RandomEventTypes event, ImprovementTypes improvement) const {
+    return Simulation::Weather::PillagesImprovement(event, improvement);
+}
+
 // Linux XP2 RVA 0x21d5d50
-bool DroughtModel::IsDroughtRelatedImprovement(Simulation::Climate::Int type, Simulation::Climate::Int improvement,
-                                               const GameCore::Map::Improvement::Builder& rules) const {
-    return rules.IsDroughtRelatedImprovement(type, improvement);
+bool DroughtModel::IsDroughtRelatedImprovement(RandomEventTypes event, ImprovementTypes improvement) const {
+    return ClimateData::IsDroughtRelatedImprovement(event, improvement);
 }
 
 } // namespace GameCore::Game::Climate

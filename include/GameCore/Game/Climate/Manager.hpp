@@ -29,7 +29,7 @@ namespace GameCore::Trade { struct Manager; }
 namespace GameCore::Unit { struct Instance; }
 namespace GameCore::Unit::Operations { struct Manager; }
 namespace GameCore::Player { struct Stats; }
-namespace GameCore::Map::Improvement { struct Builder; struct Yields; }
+namespace GameCore::Map::Improvement { struct Yields; }
 
 namespace GameCore::Game::Climate {
 
@@ -46,6 +46,7 @@ struct OneOff;
 namespace Simulation::Weather {
 struct Context;
 struct Pending;
+[[nodiscard]] bool PillagesImprovement(GameCore::RandomEventTypes event, GameCore::ImprovementTypes improvement);
 }
 
 namespace Simulation::Climate {
@@ -178,6 +179,7 @@ public:
     std::optional<float> starting_temperature_average{}, map_temperature_average{};
 
     [[nodiscard]] const Storm* GetStormByID(GameCore::StormID id) const;
+    [[nodiscard]] bool IsDroughtRelatedImprovement(RandomEventTypes event, ImprovementTypes improvement) const;
     [[nodiscard]] const Drought* GetDroughtByID(int id) const;
     [[nodiscard]] const OneOff* GetOneOffByID(int id) const;
     [[nodiscard]] const Storm* GetStormByIndex(int index) const;
@@ -334,8 +336,7 @@ public:
     [[nodiscard]] Simulation::Climate::Int GetActiveDroughtTypeAtPlot(Simulation::Climate::Int plot) const;
     [[nodiscard]] Simulation::Climate::Int GetPreviousDroughtDistanceFromPlot(Simulation::Climate::Int plot) const;
     [[nodiscard]] bool IsDroughtRevealed(const Drought& site, Simulation::Climate::Int player) const;
-    [[nodiscard]] bool IsDroughtRelatedImprovement(Simulation::Climate::Int type, Simulation::Climate::Int improvement,
-                                                   const GameCore::Map::Improvement::Builder& rules) const;
+    [[nodiscard]] bool IsDroughtRelatedImprovement(RandomEventTypes event, ImprovementTypes improvement) const;
 
     [[nodiscard]] Simulation::Climate::Int GetNumDroughts(Simulation::Climate::Int type, Simulation::Climate::Int severity) const;
     [[nodiscard]] Simulation::Climate::Int GetNumDroughts() const;

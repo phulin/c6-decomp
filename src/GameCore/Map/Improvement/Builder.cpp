@@ -7,6 +7,7 @@
 #include "GameCore/Unit/Operations/Functions.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -130,8 +131,9 @@ Simulation::Builder::Id Builder::GetImprovementReference(Simulation::Builder::Id
     return -1;
 }
 
-// Linux XP2 RVA 0x296a6e0
 bool Builder::IsDroughtRelatedImprovement(Simulation::Builder::Id event, Simulation::Builder::Id type) const {
+    if (drought_improvements.empty())
+        return Simulation::Weather::PillagesImprovement(RandomEventTypes{event}, ImprovementTypes{type});
     const auto it = drought_improvements.find(event);
     return it != drought_improvements.end() && Simulation::Builder::contains(it->second, type);
 }

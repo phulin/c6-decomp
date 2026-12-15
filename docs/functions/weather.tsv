@@ -3,7 +3,7 @@ rva	implementation	test	status	limits
 0x213d1e0	GameCore::Game::Climate::StormModel::GetActiveStormAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x21d5d20	GameCore::Game::Climate::Manager::GetDroughtModel	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	Requires bound weather state.
 0x21d5d40	GameCore::Game::Climate::DroughtModel::GetActiveDroughtTypeAtPlot	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
-0x21d5d50	GameCore::Game::Climate::DroughtModel::IsDroughtRelatedImprovement	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	Supplied builder definitions.
+0x21d5d50	GameCore::Game::Climate::DroughtModel::IsDroughtRelatedImprovement	tests/GameCore/AI/CityBuild.cpp stockModifierCatalog	implemented	Live climate model delegates to the shared event and improvement definitions.
 0x2730490	GameCore::StormID::StormID(uint)	tests/GameCore/StormID.cpp storm_ids, tests/GameCore/Game/Climate/ClimateData.cpp storm_iteration	implemented	Unowned component, type 0x52, unsigned object index. Used on trigger and active-list rebuild.
 0x2732250	GameCore::Game::Climate::OneOff::OneOff(OneOff&&)	tests/GameCore/Game/Climate/ClimateData.cpp weather_records	implemented	Standard container and string transfer. Moved-from storage unspecified.
 0x27322c0	GameCore::Game::Climate::OneOff::OneOff()	tests/GameCore/Game/Climate/ClimateData.cpp weather_records	implemented	XP2 leaves some scalar fields unwritten. Local sentinels until event setup.
@@ -54,6 +54,7 @@ rva	implementation	test	status	limits
 0x296a4a0	GameCore::Game::Climate::ClimateData::GetDroughtPlots(id)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x296a4f0	GameCore::Game::Climate::ClimateData::IsDroughtActive	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x296a530	Simulation::Weather::Context::IsDroughtRevealed	tests/GameCore/Game/Climate/ClimateData.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x296a6e0	GameCore::Game::Climate::ClimateData::IsDroughtRelatedImprovement	tests/GameCore/AI/CityBuild.cpp stockModifierCatalog	implemented	Find event by index or hash, then resolve each named pillaged improvement and compare its collection index. Loaded major and extreme drought rows. Standalone builders can supply resolved event rows without a catalog.
 0x296a780	GameCore::Game::Climate::ClimateData::GetOneOffByIndex	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x296a7c0	GameCore::Game::Climate::ClimateData::GetOneOffByID	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-
 0x296a810	Simulation::Weather::Context::GetOneOffPlots(id)	tests/GameCore/Game/Climate/ClimateData.cpp weather_queries	implemented	-

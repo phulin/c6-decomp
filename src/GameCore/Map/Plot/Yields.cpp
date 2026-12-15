@@ -5685,6 +5685,18 @@ FixedPoint ValueManager::HarvestResourceValue(ResourceTypes resource, FixedPoint
     return subtractLostIncome(total, income, discountRate, startTurn, endTurn);
 }
 
+static bool droughtBlocksImprovement(const Map::Improvement::Builder& builder, int site, ImprovementTypes improvement) {
+    const auto* components = builder.game.grants.game.components;
+    const auto* climate = components ? Game::Climate::Manager::Get(*components) : nullptr;
+    if (climate && climate->weather) {
+        const auto& model = climate->GetDroughtModel();
+        const int event = model.GetActiveDroughtTypeAtPlot(site);
+        return event != -1 && model.IsDroughtRelatedImprovement(RandomEventTypes{event}, improvement);
+    }
+    const int event = builder.yields.climate.GetActiveDroughtTypeAtPlot(site);
+    return event != -1 && builder.IsDroughtRelatedImprovement(event, static_cast<int>(improvement));
+}
+
 // Linux XP2 RVA 0x21c7f90
 FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes) {
     /* XP2 assembly
@@ -6372,6 +6384,7 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
     if (!plot || startTurn >= endTurn) return invalid;
     const auto& builder = plot->terrain.world.build;
     const auto& rules = builder.yields;
+    if (droughtBlocksImprovement(builder, plot->plot.index, improvement)) return {};
     const auto& defs = rules.defs;
     const auto index = static_cast<unsigned>(improvement);
     const auto* row = Definitions::GetImprovementDefinitions().At(index);
@@ -6379,16 +6392,28 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
     if (!row || !game || !game->global_ai) return invalid;
     const auto& lists = game->global_ai->GetImprovementModifierAnalyzers();
     if (index >= lists.size()) return invalid;
+
+    const int site = plot->plot.index;
+    const auto& world = builder.game.grants.game;
+    const auto* rivers = world.components ? Map::River::Manager::Get(*world.components) : nullptr;
+    const auto* work = city.queue.effects.districts;
+    if (!rivers && work && work->sites) rivers = work->sites->world.rivers;
+    const auto shorten = [&](FixedPoint period) {
+        if (period < FixedPoint{endTurn}) endTurn = period.AsInt();
+        return endTurn <= startTurn;
+    };
+    if (!rivers && plot->tile().floodplain_river) return invalid;
+    if (rivers && rivers->IsPlotFloodable(site) && shorten(rivers->GetFloodPeriod(site, 1))) return {};
+    if (const auto* volcanoes = plot->terrain.volcanoes) {
+        if (!volcanoes->GetVolcanosEffecting(site).empty() &&
+            shorten(FixedPoint::FromRaw(volcanoes->GetVolcanicPeriod(site, 0)))) return {};
+    } else if (plot->terrain.volcano_by_plot.contains(site)) return invalid;
+
     for (const auto& mod : lists[index])
         if (mod.EffectAnalyzer && mod.CollectionAnalyzer && !GameEffectAnalyzer::SupportsImprovementModifier(mod)) return invalid;
-    if (rules.climate.GetActiveDroughtTypeAtPlot(plot->plot.index) != -1 || plot->tile().floodplain_river ||
-        plot->terrain.volcano_by_plot.contains(plot->plot.index)) return invalid;
-    const auto& player = builder.game.grants.game.players.at(city.GetOwner());
+    const auto& player = world.players.at(city.GetOwner());
     const auto* culture = player.GetCulture();
-    if (!player.grand_strategic_ai || !culture || culture->IsImprovementCultureBombTrigger(index) ||
-        row->GetYieldFromAppealReference() ||
-        row->GetDefenseModifier() || row->GetGrantFortification() || row->FindProperty(0x7d27db83)) return invalid;
-
+    if (!player.grand_strategic_ai || !culture) return invalid;
     const auto pseudo = defs.PseudoYieldIndex("PSEUDOYIELD_IMPROVEMENT");
     if (pseudo == -1) return invalid;
     auto income = defs.NormalizePseudoYields(FixedPointT<8>{1}, PseudoYieldTypes{pseudo}, &player, PlayerTypes{-1});
@@ -6412,6 +6437,12 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
             const auto amount = rules.GetPlayerYieldFrom(city.GetOwner(), &*found, yield, &plot->plot, planned, nullptr);
             income.raw = add(income.raw, NormalizeYields(FixedPointT<8>{amount}, YieldTypes{yield}, &player).raw);
         }
+    }
+    if (const auto* yield = row->GetYieldFromAppealReference()) {
+        if (!plot->tile().IsOwned() && !rules.unowned_appeal) return invalid;
+        const FixedPoint factor{row->GetYieldFromAppealPercent() * 0.01f};
+        const auto amount = factor * FixedPoint{rules.GetAppeal(plot->plot)};
+        income += NormalizeYields(amount, static_cast<YieldTypes>(yield->GetCollectionIndex()), &player);
     }
     if (row->GetTourismCollection().GetCount()) {
         const int tourism = defs.PseudoYieldIndex("PSEUDOYIELD_TOURISM");
@@ -6437,6 +6468,20 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
                                                  &player, PlayerTypes{-1}) * weight;
         }
     }
+    const auto* diplomacy = player.GetDiplomacy();
+    const auto* relations = diplomacy && player.game ? Simulation::WarEvaluation::Relations(player) : nullptr;
+    const int wars = relations ? diplomacy->NumMajorCivWars(*relations) : 0;
+    income += FixedPoint{std::min(std::max(1, wars), row->GetDefenseModifier())};
+    income += FixedPoint{std::min(wars, row->GetGrantFortification())};
+    if (const auto* first = row->FindProperty(0x7d27db83); first && first->AsInt() > 0) {
+        if (!player.external_targets) return invalid;
+        const auto& knowledge = player.GetTargets().GetKnowledgeBase();
+        if (knowledge.m_warKnowledge.size() <= 63) return invalid;
+        const auto score = knowledge.GetWarKnowledge(PlayerTypes{63}).CurrentWarScore();
+        if (score < FixedPoint{}) income -= score * FixedPoint{first->AsInt()};
+        if (const auto* second = row->FindProperty(0x8634aa0f); second && second->AsInt() > 0)
+            income -= score * FixedPoint{second->AsInt()};
+    }
     for (const auto* unit : row->GetValidBuildUnits()) {
         if (!unit) return invalid;
         if (!unit->IsConsumesCharge()) {
@@ -6453,6 +6498,11 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
         const auto benefit = HousingModifierValue(city.GetCityBuildAI(), city.GetGrowth(), discountRate,
             city.city.GetPopulation(), housing.GetHousing(), startTurn, endTurn);
         value += benefit / FixedPoint{housing.GetTilesRequired()};
+    }
+    if (culture->IsImprovementCultureBombTrigger(index)) {
+        const auto bonus = CultureBombValue(discountRate, startTurn, endTurn, plot, city);
+        if (bonus == invalid) return invalid;
+        value += bonus;
     }
     if (lists[index].size()) {
         GameModifierAnalysis analysis;
@@ -13767,7 +13817,7 @@ FixedPointT<8> ValueManager::NetValue(GameCore::ImprovementTypes improvement, Fi
     if (!plot || startTurn >= endTurn) return invalid;
     const auto& builder = plot->terrain.world.build;
     const auto& rules = builder.yields;
-    if (rules.climate.GetActiveDroughtTypeAtPlot(plot->plot.index) != -1) return invalid;
+    if (droughtBlocksImprovement(builder, plot->plot.index, improvement)) return {};
     const auto& player = builder.game.grants.game.players.at(city.GetOwner());
     const auto unit = GetCheapestBuilderForImprovement(improvement, player);
     if (unit == UnitTypes{-1}) return invalid;

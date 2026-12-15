@@ -460,11 +460,10 @@ void requests() {
     Simulation::RandomEvents::Manager events{climate};
     Simulation::Weather::Context weather{events};
     climate.Initialize(&weather);
-    const auto& drought = climate.GetDroughtModel();
-    check(drought.IsDroughtRelatedImprovement(3, plantation, f.w) &&
-          !drought.IsDroughtRelatedImprovement(3, farm, f.w) &&
-          !drought.IsDroughtRelatedImprovement(9, plantation, f.w), "drought model uses builder rules");
-    f.yields.climate.droughts.push_back(py::Drought{3, true, {f.p.index}});
+    weather.droughts = {{3, 0, f.p.index, 4, f.p.index, 1, {f.p.index}}};
+    climate.InitializeLists(0);
+    check(climate.GetDroughtModel().GetActiveDroughtTypeAtPlot(f.p.index) == 3 &&
+          f.yields.climate.GetActiveDroughtTypeAtPlot(f.p.index) == 3, "builder and climate share active plots");
     check(f.w.IsDroughtRelatedImprovement(3, plantation) && !f.w.IsDroughtRelatedImprovement(9, plantation)
           && !m.CanStart(request) && m.CanStart(request, {}, true) && m.CanStart(f.request(hash)),
           "drought compares original request value");
