@@ -311,6 +311,7 @@ cpp_checks!(improvement_entry);
 cpp_checks!(treasury);
 cpp_checks!(city_turn);
 cpp_checks!(city_combat_state);
+cpp_checks!(city_combat_effects);
 cpp_checks!(treaty_terms);
 cpp_checks!(deals);
 cpp_checks!(deal_terms);

@@ -1,7 +1,7 @@
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
 
-#include "GameCore/City/Combat.hpp"
+#include "GameEffects/Effects/CityCombat.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Governors.hpp"

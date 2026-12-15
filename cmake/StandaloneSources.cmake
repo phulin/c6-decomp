@@ -222,6 +222,7 @@ set_source_files_properties(
     src/GameEffects/DatabaseWriter.cpp
     src/GameEffects/Effects/Attachment.cpp
     src/GameEffects/Effects/BuildingOverrides.cpp
+    src/GameEffects/Effects/CityCombat.cpp
     src/GameEffects/Effects/CityFounding.cpp
     src/GameEffects/Effects/Combat.cpp
     src/GameEffects/Effects/Congress.cpp
