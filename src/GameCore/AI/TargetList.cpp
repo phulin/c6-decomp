@@ -83,7 +83,7 @@ void TargetList::clear() {
 
 // Linux XP2 RVA 0x21ac990
 void TargetList::push_back(GameCore::AI::AiTarget & target) {
-    m_targets.push_back(target);
+    m_targets.emplace_back(target);
 }
 
 // Linux XP2 RVA 0x21acb30

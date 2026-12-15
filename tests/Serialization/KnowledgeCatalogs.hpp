@@ -5,6 +5,7 @@
 #include "GameCore/Definition/Religion.hpp"
 #include "GameCore/Definition/Repository.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "Serialization/MessageStream.hpp"
@@ -25,6 +26,11 @@ struct RepositoryTest {
             Read(in, (*row).*field);
             table.push_back(std::move(row));
         }
+    }
+
+    static void installTargets(Repository& repo, std::istream& in) {
+        installKnowledge(repo, in);
+        install(repo.m_TargetTypeDefinitions, &TargetType::m_TargetTypeHash, in);
     }
 
     static void installKnowledge(Repository& repo, std::istream& in) {

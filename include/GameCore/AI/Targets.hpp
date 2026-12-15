@@ -9,6 +9,7 @@ namespace Simulation::Movement { struct Relations; }
 #include "FAutoVariable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
+#include "Serialization/TargetsStream.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexList.hpp"
 
@@ -22,6 +23,11 @@ namespace Simulation { struct TargetSignals; }
 namespace GameCore::FreeCities { struct Instance; }
 
 namespace GameCore {
+template<>
+struct IndexListStorage<bool, Definition::TargetTypeCollection> {
+    using type = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
+};
+
 template<class T>
 using TargetTypeIndexList = IndexList<T, Definition::TargetTypeCollection, &Definitions::GetTargetTypeDefinitions>;
 } // namespace GameCore
@@ -53,6 +59,9 @@ public:
     // DWARF: bool Initialize(GameCore::Player::Instance* player);
     bool Initialize(GameCore::Player::Instance* player, Simulation::DistrictConstruction::World& sites,
                     const Simulation::CityRangeAttack::DistrictStrength& strength);
+    // Supply the same borrowed world used by Initialize before reading a fresh owner.
+    void bindServices(Simulation::DistrictConstruction::World& sites,
+                      const Simulation::CityRangeAttack::DistrictStrength& strength);
     bool IsInitialized() const;
     bool boundTo(const Player::Instance& player) const;
     void Uninitialize();
@@ -81,6 +90,8 @@ public:
     int NumNotVisibleTiles() const;
     int NumUnrevealedTiles() const;
 private:
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Targets&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Targets&);
     friend struct TargetsTest;
     friend struct Control::Manager;
     friend struct CityBuild;
@@ -99,6 +110,8 @@ private:
     friend class Operation::Operation;
     friend class Operation::OperationEvaluator;
     AiTargetType resolve(const char* name) const;
+    void bindOwner(Player::Instance& player, bool barbarian);
+    int& releaseTurnForLoad();
     void configureOwner(GameCore::Player::Instance& player, bool barbarian);
     std::unique_ptr<Simulation::TargetSignals> signals_;
     Simulation::DistrictConstruction::World* sites_{};

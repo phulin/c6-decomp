@@ -384,6 +384,7 @@ set_source_files_properties(
     src/Serialization/GlobalAiStream.cpp
     src/Serialization/KnowledgeStream.cpp
     src/Serialization/CivKnowledgeStream.cpp
+    src/Serialization/TargetsStream.cpp
     src/Serialization/MapStream.cpp
     src/Serialization/MapComponents.cpp
     src/Serialization/MilitaryStream.cpp

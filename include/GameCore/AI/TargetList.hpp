@@ -3,7 +3,7 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/AI/AiTarget.hpp"
-#include <vector>
+#include "Types/Vector.hpp"
 
 namespace GameCore::AI {
 
@@ -52,7 +52,8 @@ public:
     GameCore::AI::TargetList & operator=(const GameCore::AI::TargetList & rhs);
     const GameCore::AI::AiTarget & operator[](unsigned int i) const;
 private:
-    std::vector<AiTarget> m_targets;  // 0x8
+    using AiTargets = ::Types::Vector<AiTarget, ::Types::LinearAlloc::Default<1, 0>>;
+    AiTargets m_targets;  // 0x8
 };
 
 } // namespace GameCore::AI

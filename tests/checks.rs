@@ -258,6 +258,7 @@ cpp_checks!(npc_stream);
 cpp_checks!(military_stream);
 cpp_checks!(knowledge_stream);
 cpp_checks!(civ_knowledge_stream);
+cpp_checks!(targets_stream);
 cpp_checks!(leader_setup);
 cpp_checks!(map_generation);
 cpp_checks!(start_regions);
@@ -514,6 +515,16 @@ fn captured_civ_knowledge_stream() {
         .arg("-B")
         .arg("tests/civ_knowledge_stream.py")
         .arg(build().join("check_civ_knowledge_stream")));
+}
+
+#[test]
+#[ignore = "Requires archived Linux XP2 Targets streams and traces"]
+fn captured_targets_stream() {
+    run(Command::new("python3")
+        .arg("-B")
+        .arg("tests/civ_knowledge_stream.py")
+        .arg(build().join("check_targets_stream"))
+        .arg("--targets"));
 }
 
 #[test]

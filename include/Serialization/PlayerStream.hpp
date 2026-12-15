@@ -83,6 +83,8 @@ struct PlayerRecords {
     // Player supplies the live influence map and planning manager before ReadPrefix.
     const GameCore::AI::ValueManager* planning_definitions = nullptr;
     const GameCore::AI::ValueManager* military_definitions = nullptr;
+    // Bind the live Targets receiver and its district services before reading.
+    const GameCore::AI::ValueManager* target_definitions = nullptr;
 };
 
 struct PlayerStream {

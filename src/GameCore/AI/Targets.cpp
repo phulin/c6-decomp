@@ -39,12 +39,16 @@ namespace Simulation {
 // disconnectors behind the native handles so either side can be torn down first.
 struct TargetSignals final : GameCore::Message::ISignal {
     std::array<Requirements::Unsubscribe, 12> slots;
+    ~TargetSignals() {
+        // A second read replaces the native handles without unsubscribing them.
+        for (auto& disconnect : slots) if (disconnect) disconnect();
+    }
     GameCore::Message::Handle bind(std::size_t index, Requirements::Unsubscribe disconnect) {
         slots.at(index) = std::move(disconnect);
         return {index + 1, this};
     }
     bool Unsubscribe(GameCore::Message::Handle& handle) override {
-        auto disconnect = std::move(slots.at(handle.clear() - 1));
+        auto disconnect = std::exchange(slots.at(handle.clear() - 1), {});
         disconnect();
         return true;
     }
@@ -665,9 +669,23 @@ Targets::~Targets() {
     m_syncArchive.Close();
 }
 
-void Targets::configureOwner(Player::Instance& player, bool barbarian) {
+void Targets::bindServices(Simulation::DistrictConstruction::World& sites,
+                           const Simulation::CityRangeAttack::DistrictStrength& strength) {
+    sites_ = &sites;
+    strength_ = &strength;
+}
+
+int& Targets::releaseTurnForLoad() {
+    return m_releaseTurn.m_value;
+}
+
+void Targets::bindOwner(Player::Instance& player, bool barbarian) {
     m_player = &player;
     m_prioritizeUnits = barbarian ? &Targets::PrioritizeUnitsNearCamps : &Targets::PrioritizeUnitsNearMyCities;
+}
+
+void Targets::configureOwner(Player::Instance& player, bool barbarian) {
+    bindOwner(player, barbarian);
     m_desiredTargets.fallback = true;
     m_desiredTargets.values.assign(targetTypes ? targetTypes->GetCount() :
         Context::Globals::GetContext() ? Definitions::GetTargetTypeDefinitions().GetCount() : 0, true);
@@ -748,8 +766,7 @@ bool Targets::Initialize(GameCore::Player::Instance* player, Simulation::Distric
     const auto& config = game.GetConfiguration(player->GetID());
     const bool barbarian = config.level == Simulation::Initialization::barbarian;
     if (!npcTargets(config)) return false;
-    sites_ = &sites;
-    strength_ = &strength;
+    bindServices(sites, strength);
     m_player = player;
     m_newWarStarted = false;
     m_syncArchive.variables.at(4).dirty = true;
@@ -2490,8 +2507,7 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCo
     const bool barbarian = config.level == Simulation::Initialization::barbarian;
     if (!npcTargets(config)) return;
     if (!game.visibility) throw std::logic_error("missing target visibility");
-    sites_ = &sites;
-    strength_ = &strength;
+    bindServices(sites, strength);
     // Standalone observations can also run without the turn subscriptions.
     if (!m_Initialized && (m_player != &player || m_prioritizeUnits !=
             (barbarian ? &Targets::PrioritizeUnitsNearCamps : &Targets::PrioritizeUnitsNearMyCities)))
