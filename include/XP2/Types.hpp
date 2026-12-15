@@ -1758,7 +1758,7 @@ struct GeneratedPowerSourceList;
 struct GreatWorkBuildingArray;
 struct GreatWorkSlotArray;
 struct GreatWorkYieldModifierList;
-struct ReligionInCityList;
+using ReligionInCityList = ::Types::Vector<ReligionInCity, ::Types::LinearAlloc::DefaultInline<ReligionInCity, 7, 51, 0>>;
 struct RequiredPowerSourceList;
 struct TemporaryPowerSourceList;
 struct TourismModifierList;

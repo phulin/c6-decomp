@@ -107,7 +107,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
         row.view.location = location;
         row.city.population = 3;
         row.faith.Initialize(row.view);
-        row.faith.entries = {{2, 3, 300 * 256}};
+        row.faith.entries = {{GameCore::ReligionTypes(2), 3, 300, false}};
         row.faith.majority = 2;
         auto& tile = cities.plots.at(index);
         tile.owner = owner;
@@ -240,7 +240,7 @@ void founding() {
     check(f.trace == "convert city player followers convert city player followers found signal ai " &&
           f.reports[0].first == &first.faith && f.reports[1].first == &second.faith,
           "only owned holy sites, then reports");
-    check(first.faith.GetNumFollowers(1) == 3 && first.faith.entries[0].pressure == 600 * 256 &&
+    check(first.faith.GetNumFollowers(1) == 3 && first.faith.entries[0].m_xPressure.raw == 600 * 256 &&
           second.faith.majority == 1 && no_site.faith.majority == 2 && foreign.faith.majority == 2,
           "live pressure and followers");
     check(p.GetReligionTypeCreated(game) == 1 && second.faith.GetPressureFromCity(game) >

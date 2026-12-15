@@ -201,7 +201,7 @@ void city_changes_religion() {
     city.city.population = 3;
     city.view.location = city.identity.location = site;
     city.faith.Initialize(city.view);
-    city.faith.entries = {{1, 0, 300 * 256}};
+    city.faith.entries = {{GameCore::ReligionTypes(1), 0, 300, false}};
     auto& rows = r.religions.Edit();
     rows = {{1, 0, site}, {2, 1, site}, {3, -1, site}, {4, 1, {7, 7}}};
     auto& war = f.relations.war_types.at(f.relations.index(0, 1));

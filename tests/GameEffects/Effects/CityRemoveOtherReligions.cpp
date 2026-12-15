@@ -18,10 +18,10 @@ void CheckCityRemoveOtherReligions() {
     Simulation::CityTransfer::Roster roster{player};
     f.religions.religions.Edit().push_back({1, 0});
     auto& list = f.city.faith.entries;
-    list = {{1, 1, 256}, {2, 3, 1024}, {-1, 0, 512}};
-    check(effect.Apply(f.city) && list[0].pressure == 256 && list[1].pressure == 512 &&
-          list[2].pressure == 512, "preserve founded and unaffiliated pressure");
+    list = {{GameCore::ReligionTypes(1), 1, GameCore::FixedPoint::FromRaw(256), false}, {GameCore::ReligionTypes(2), 3, GameCore::FixedPoint::FromRaw(1024), false}, {GameCore::ReligionTypes(-1), 0, GameCore::FixedPoint::FromRaw(512), false}};
+    check(effect.Apply(f.city) && list[0].m_xPressure.raw == 256 && list[1].m_xPressure.raw == 512 &&
+          list[2].m_xPressure.raw == 512, "preserve founded and unaffiliated pressure");
     f.religions.religions.Edit()[0].type = 2;
-    check(effect.Remove(f.city) && list[0].pressure == 384 && list[1].pressure == 512 &&
-          list[2].pressure == 512, "remove resolves the current religion and uses negative amount");
+    check(effect.Remove(f.city) && list[0].m_xPressure.raw == 384 && list[1].m_xPressure.raw == 512 &&
+          list[2].m_xPressure.raw == 512, "remove resolves the current religion and uses negative amount");
 }

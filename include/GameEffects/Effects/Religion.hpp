@@ -585,19 +585,21 @@ private:
     bool m_bValue;
 };
 
-// Linux XP2 RVA 0x2438120
-struct AdjustPlayerTradeRouteReligiousPressure {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool origin = false, destination = false;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0, bool from = false, bool to = false);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
+// Linux XP2 RVA 0x2438120 0x2607720
+struct AdjustPlayerTradeRouteReligiousPressure : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2607720
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
+    bool b_AffectsOrigin;
+    bool b_AffectsDestination;
 };
 
 } // namespace GameEffects::Effects

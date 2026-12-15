@@ -82,34 +82,37 @@ Id religion_for_stats(const ReligionStats& stats, bool founded_only) {
     return stats.owner.GetReligionInMajorityOfCities(stats.game);
 }
 
-Q8 total_pressure(const List& list) {
-    Q8 total = 0;
-    for (const auto& row : list) total = add(total, row.pressure);
+GameCore::FixedPoint total_pressure(const GameCore::City::ReligionInCityList& list) {
+    GameCore::FixedPoint total;
+    for (const auto& row : list) total = total + row.m_xPressure;
     return total;
 }
 
 // The live and simulation paths repeat this calculation with different
 // handling of nonpositive total pressure.
-void allocate(List& list, I32 population, Q8 total) {
-    const auto quota = divide(total, whole(population));
+void allocate(GameCore::City::ReligionInCityList& list, I32 population, GameCore::FixedPoint total) {
+    const GameCore::FixedPoint divisor(population);
+    if (divisor.IsZero()) throw std::domain_error("zero Q8 divisor in religion");
+    const auto quota = total / divisor;
+    if (quota.IsZero()) throw std::domain_error("zero Q8 divisor in religion");
     auto remaining = population;
     for (auto& row : list) {
-        row.followers = divide(row.pressure, quota) >> 8;
-        remaining = subtract(remaining, row.followers);
-        row.remainder = subtract(row.pressure, multiply(whole(row.followers), quota));
+        row.m_iFollowers = (row.m_xPressure / quota).AsInt();
+        remaining = subtract(remaining, row.m_iFollowers);
+        row.m_xRemainder = row.m_xPressure - GameCore::FixedPoint(row.m_iFollowers) * quota;
     }
     for (; remaining > 0; --remaining) {
-        ReligionInCity* best = nullptr;
-        Q8 largest = 0;
+        GameCore::City::ReligionInCity* best = nullptr;
+        GameCore::FixedPoint largest;
         for (auto& row : list) {
-            if (row.remainder >= largest) {
-                largest = row.remainder;
+            if (row.m_xRemainder >= largest) {
+                largest = row.m_xRemainder;
                 best = &row;
             }
         }
         if (largest <= 0) break;
-        best->followers = add(best->followers, 1);
-        best->remainder = 0;
+        best->m_iFollowers = add(best->m_iFollowers, 1);
+        best->m_xRemainder = 0;
     }
 }
 
@@ -997,18 +1000,18 @@ void Religion::SetMajorityReligion(Simulation::Religion::Id type) {
 
 // Linux XP2 RVA 0x28c3530
 Simulation::Religion::I32 Religion::GetNumFollowers(Simulation::Religion::Id type) const {
-    for (const auto& row : entries) if (row.type == type) return row.followers;
+    for (const auto& row : entries) if (row.m_eReligion == ReligionTypes(type)) return row.m_iFollowers;
     return 0;
 }
 
 // Linux XP2 RVA 0x28c5170
-bool Religion::MatchesInitiationQuery(Simulation::Religion::Id type, const Simulation::Religion::ReligionInCity& row) {
-    return row.type == type;
+bool Religion::MatchesInitiationQuery(Simulation::Religion::Id type, const ReligionInCity& row) {
+    return row.m_eReligion == ReligionTypes(type);
 }
 
 // Linux XP2 RVA 0x28c5180
-bool Religion::MatchesInitiationUpdate(Simulation::Religion::Id type, const Simulation::Religion::ReligionInCity& row) {
-    return row.type == type;
+bool Religion::MatchesInitiationUpdate(Simulation::Religion::Id type, const ReligionInCity& row) {
+    return row.m_eReligion == ReligionTypes(type);
 }
 
 // Linux XP2 RVA 0x28c4200
@@ -1016,7 +1019,7 @@ bool Religion::HasBeenInitiated(Simulation::Religion::Id type) const {
     const auto it = std::ranges::find_if(entries, [type](const auto& row) {
         return MatchesInitiationQuery(type, row);
     });
-    return it != entries.end() && it->initiated;
+    return it != entries.end() && it->m_bInitiationBonusPaid;
 }
 
 // Linux XP2 RVA 0x28c42b0
@@ -1024,7 +1027,7 @@ void Religion::SetInitiated(Simulation::Religion::Id type, bool initiated) {
     const auto it = std::ranges::find_if(entries, [type](const auto& row) {
         return MatchesInitiationUpdate(type, row);
     });
-    if (it != entries.end()) it->initiated = initiated;
+    if (it != entries.end()) it->m_bInitiationBonusPaid = initiated;
 }
 
 // Linux XP2 RVA 0x28c4360
@@ -1033,19 +1036,19 @@ bool Religion::CanConvert(const GameCore::Game::Religion& game) const {
 }
 
 // Linux XP2 RVA 0x28c32f0
-Simulation::Religion::Id Religion::ComputeReligiousMajority(const GameCore::Game::Religion& game, const Simulation::Religion::List* list) const {
+Simulation::Religion::Id Religion::ComputeReligiousMajority(const GameCore::Game::Religion& game, const ReligionInCityList* list) const {
     if (const auto* adopted = Simulation::Religion::adopted_religion(GetPlayer(), game)) return adopted->type;
     Simulation::Religion::I32 total = 0;
     Simulation::Religion::I32 followers = -1;
-    Simulation::Religion::Q8 pressure = 0;
+    FixedPoint pressure;
     Simulation::Religion::Id result = Simulation::Religion::none;
     for (const auto& row : list ? *list : entries) {
-        if (row.followers >= followers && row.pressure >= pressure) {
-            followers = row.followers;
-            pressure = row.pressure;
-            result = row.type;
+        if (row.m_iFollowers >= followers && row.m_xPressure >= pressure) {
+            followers = row.m_iFollowers;
+            pressure = row.m_xPressure;
+            result = static_cast<int>(row.m_eReligion);
         }
-        total = Simulation::Religion::add(total, row.followers);
+        total = Simulation::Religion::add(total, row.m_iFollowers);
     }
     return Simulation::Religion::add(followers, followers) >= total ? result : Simulation::Religion::none;
 }
@@ -1058,8 +1061,13 @@ void Religion::RecomputeFollowers(Simulation::Religion::Id previous, Simulation:
 
     auto total = Simulation::Religion::total_pressure(entries);
     if (total <= 0) {
-        total = Simulation::Religion::whole(game.rules.atheism_per_pop);
-        entries.assign(1, Simulation::Religion::ReligionInCity{Simulation::Religion::none, 1, total});
+        entries.clear();
+        ReligionInCity row;
+        row.m_eReligion = ReligionTypes(-1);
+        row.m_iFollowers = 1;
+        row.m_xPressure = game.rules.atheism_per_pop;
+        entries.push_back(row);
+        total = row.m_xPressure;
     }
     Simulation::Religion::allocate(entries, population, total);
 
@@ -1106,14 +1114,14 @@ void Religion::OnPlayerGaveInfluenceToken(const GameCore::Game::Religion& game) 
 }
 
 // Linux XP2 RVA 0x28c46d0
-void Religion::AddReligiousPressureToList(Simulation::Religion::Id type, Simulation::Religion::Q8 amount, Simulation::Religion::List& list) {
+void Religion::AddReligiousPressureToList(Simulation::Religion::Id type, Simulation::Religion::Q8 amount, ReligionInCityList& list) {
     for (auto& row : list) {
-        if (row.type == type) {
-            row.pressure = Simulation::Religion::add(row.pressure, amount);
+        if (row.m_eReligion == ReligionTypes(type)) {
+            row.m_xPressure += FixedPoint::FromRaw(amount);
             return;
         }
     }
-    list.push_back({type, 0, amount});
+    list.push_back({ReligionTypes(type), 0, FixedPoint::FromRaw(amount), false});
 }
 
 // Linux XP2 RVA 0x28c3620
@@ -1125,13 +1133,13 @@ void Religion::AddReligiousPressure(Simulation::Religion::Id type, Simulation::R
 }
 
 // Linux XP2 RVA 0x28c4770
-void Religion::RemoveOtherReligionsFromList(Simulation::Religion::Id keep, Simulation::Religion::I32 percent, Simulation::Religion::List& list) {
+void Religion::RemoveOtherReligionsFromList(Simulation::Religion::Id keep, Simulation::Religion::I32 percent, ReligionInCityList& list) {
     auto old = list;
     list.clear();
     for (auto& row : old) {
-        const auto retained = row.type == keep || row.type == Simulation::Religion::none ? 100 : Simulation::Religion::subtract(100, percent);
+        const auto retained = row.m_eReligion == ReligionTypes(keep) || row.m_eReligion == ReligionTypes(-1) ? 100 : Simulation::Religion::subtract(100, percent);
         if (retained <= 0) continue;
-        row.pressure = Simulation::Religion::divide(Simulation::Religion::multiply(row.pressure, Simulation::Religion::whole(retained)), Simulation::Religion::whole(100));
+        row.m_xPressure = row.m_xPressure * FixedPoint(retained) / FixedPoint(100);
         list.push_back(row);
     }
 }
@@ -1145,10 +1153,17 @@ void Religion::RemoveOtherReligions(Simulation::Religion::Id keep, Simulation::R
 void Religion::RemovePressureOneReligion(Simulation::Religion::Id type, Simulation::Religion::Q8 amount, Simulation::Religion::Id responsible,
                                             const GameCore::Game::Religion& game) {
     const auto previous = GetMajorityReligion();
-    for (auto& row : entries) {
-        if (row.type == type) row.pressure = Simulation::Religion::subtract(row.pressure, amount);
+    ReligionInCityList old;
+    for (const auto& row : entries) old.push_back(row);
+    entries.clear();
+    for (auto& row : old) {
+        auto pressure = row.m_xPressure;
+        if (row.m_eReligion == ReligionTypes(type)) pressure = pressure - FixedPoint::FromRaw(amount);
+        if (pressure > 0) {
+            row.m_xPressure = pressure;
+            entries.push_back(row);
+        }
     }
-    std::erase_if(entries, [](const auto& row) { return row.pressure <= 0; });
     RecomputeFollowers(previous, responsible, game);
 }
 
@@ -1157,9 +1172,9 @@ Simulation::Religion::Q8 Religion::PressureNeededForMajority(Simulation::Religio
     const auto population = parent->city.population;
     if (population <= 0) return 0;
     Simulation::Religion::Q8 own = 0;
-    for (const auto& row : entries) if (row.type == type) own = row.pressure;
+    for (const auto& row : entries) if (row.m_eReligion == ReligionTypes(type)) own = row.m_xPressure.raw;
     const auto rounded = Simulation::Religion::whole((Simulation::Religion::add(population, 1) / 2) * 2);
-    const auto scaled = Simulation::Religion::divide(Simulation::Religion::multiply(Simulation::Religion::total_pressure(entries), rounded), Simulation::Religion::whole(population));
+    const auto scaled = Simulation::Religion::divide(Simulation::Religion::multiply(Simulation::Religion::total_pressure(entries).raw, rounded), Simulation::Religion::whole(population));
     return Simulation::Religion::subtract(Simulation::Religion::add(scaled, Simulation::Religion::whole(1)), own);
 }
 
@@ -1175,9 +1190,9 @@ void Religion::AddOneFollower(Simulation::Religion::Id type, const GameCore::Gam
     const auto previous = GetMajorityReligion();
     const auto population = parent->city.population;
     if (population <= 0) return;
-    const auto total = Simulation::Religion::total_pressure(entries);
+    const auto total = Simulation::Religion::total_pressure(entries).raw;
     Simulation::Religion::Q8 others = 0;
-    for (const auto& row : entries) if (row.type != type) others = Simulation::Religion::add(others, row.pressure);
+    for (const auto& row : entries) if (row.m_eReligion != ReligionTypes(type)) others = Simulation::Religion::add(others, row.m_xPressure.raw);
     if (others <= 0) return;
     if (!total) {
         AddReligiousPressure(previous, Simulation::Religion::whole(game.rules.atheism_per_pop), Simulation::Religion::none, game);
@@ -1185,11 +1200,11 @@ void Religion::AddOneFollower(Simulation::Religion::Id type, const GameCore::Gam
     }
     const auto quota = Simulation::Religion::divide(total, Simulation::Religion::whole(population));
     for (auto& row : entries) {
-        if (row.type == type) {
-            row.pressure = Simulation::Religion::add(row.pressure, quota);
+        if (row.m_eReligion == ReligionTypes(type)) {
+            row.m_xPressure = row.m_xPressure + FixedPoint::FromRaw(quota);
         } else {
-            const auto reduction = Simulation::Religion::multiply(Simulation::Religion::divide(row.pressure, quota), Simulation::Religion::divide(total, others));
-            row.pressure = Simulation::Religion::subtract(row.pressure, reduction);
+            const auto reduction = Simulation::Religion::multiply(Simulation::Religion::divide(row.m_xPressure.raw, quota), Simulation::Religion::divide(total, others));
+            row.m_xPressure = row.m_xPressure - FixedPoint::FromRaw(reduction);
         }
     }
     RecomputeFollowers(previous, Simulation::Religion::none, game);
@@ -1198,13 +1213,14 @@ void Religion::AddOneFollower(Simulation::Religion::Id type, const GameCore::Gam
 // Linux XP2 RVA 0x28c4620
 void Religion::SetAllCityToReligion(Simulation::Religion::Id type, const GameCore::Game::Religion& game) {
     const auto previous = GetMajorityReligion();
-    const auto amount = Simulation::Religion::whole(Simulation::Religion::I32(Simulation::Religion::I64{game.rules.atheism_per_pop} * parent->city.population));
-    entries.assign(1, Simulation::Religion::ReligionInCity{type, 0, amount});
+    entries.clear();
+    const FixedPoint amount(static_cast<int>(std::int64_t{game.rules.atheism_per_pop} * parent->city.population));
+    entries.push_back({ReligionTypes(type), 0, amount, false});
     RecomputeFollowers(previous, Simulation::Religion::none, game);
 }
 
 // Linux XP2 RVA 0x28c4b20
-void Religion::RecomputeFollowersForList(Simulation::Religion::List& list) const {
+void Religion::RecomputeFollowersForList(ReligionInCityList& list) const {
     const auto population = parent->city.population;
     if (population <= 0) return;
     const auto total = Simulation::Religion::total_pressure(list);
@@ -1220,8 +1236,8 @@ void Religion::SimulateSpreadReligion(Simulation::Religion::Id type, Simulation:
     AddReligiousPressureToList(type, amount, list);
     RecomputeFollowersForList(list);
     projected_majority = ComputeReligiousMajority(game, &list);
-    const auto it = std::ranges::find(list, type, &Simulation::Religion::ReligionInCity::type);
-    if (it != list.end()) followers = it->followers;
+    const auto it = std::ranges::find(list, ReligionTypes(type), &ReligionInCity::m_eReligion);
+    if (it != list.end()) followers = it->m_iFollowers;
 }
 
 // Linux XP2 RVA 0x2428660
@@ -1384,8 +1400,8 @@ void Religion::RecomputeNextReligion(const GameCore::Game::Religion& game) {
     // The native temporary array indexes each religion by type + 1.
     // Only the final value for the strongest incoming religion is read.
     Simulation::Religion::Q8 current = 0;
-    for (const auto& row : entries) if (row.type == strongest) current = row.pressure;
-    const auto deficit = Simulation::Religion::subtract(Simulation::Religion::divide(Simulation::Religion::total_pressure(entries), Simulation::Religion::whole(2)), current);
+    for (const auto& row : entries) if (row.m_eReligion == ReligionTypes(strongest)) current = row.m_xPressure.raw;
+    const auto deficit = Simulation::Religion::subtract(Simulation::Religion::divide(Simulation::Religion::total_pressure(entries).raw, Simulation::Religion::whole(2)), current);
     next = strongest;
     turns = Simulation::Religion::add(Simulation::Religion::divide(deficit, gain) >> 8, 1);
 }
@@ -5379,47 +5395,6 @@ GameCore::ReligionTypes Religion::GetNextReligion() const {
 // Linux XP2 RVA 0x271fad0
 int Religion::GetTurnsToNextReligion() const {
     return turns;
-}
-
-// XP2 pending 0x28af250
-GameCore::City::Religion & Religion::Assign(const GameCore::City::Religion &) {
-    /* XP2 assembly
-    0x28af250: push   r14
-    0x28af252: push   rbx
-    0x28af253: push   rax
-    0x28af254: mov    r14,rsi
-    0x28af257: mov    rbx,rdi
-    0x28af25a: call   1fb69a0 <GameCore::ParentPtr<GameCore::City::Instance>::operator=(GameCore::ParentPtr<GameCore::City::Instance> const&)@plt>
-    0x28af25f: mov    eax,DWORD PTR [r14+0x8]
-    0x28af263: mov    DWORD PTR [rbx+0x8],eax
-    0x28af266: lea    rdi,[rbx+0x10]
-    0x28af26a: lea    rsi,[r14+0x10]
-    0x28af26e: call   1fb38c0 <Types::Vector<GameCore::City::ReligionInCity, Types::LinearAlloc::DefaultInline<GameCore::City::ReligionInCity, 7u, 51u, 0u> >::operator=(Types::Vector<GameCore::City::ReligionInCity, Types::LinearAlloc::DefaultInline<GameCore::City::ReligionInCity, 7u, 51u, 0u> > const&)@plt>
-    0x28af273: movups xmm0,XMMWORD PTR [r14+0xc8]
-    0x28af27b: movups xmm1,XMMWORD PTR [r14+0xd8]
-    0x28af283: movups XMMWORD PTR [rbx+0xc8],xmm0
-    0x28af28a: movups XMMWORD PTR [rbx+0xd8],xmm1
-    0x28af291: mov    rax,rbx
-    0x28af294: add    rsp,0x8
-    0x28af298: pop    rbx
-    0x28af299: pop    r14
-    0x28af29b: ret
-    */
-    ::xp2::unimplemented(0x28af250);
-}
-
-// XP2 pending 0x28c2c50
-void Religion::Destruct() {
-    /* XP2 assembly
-    0x28c2c50: push   rbx
-    0x28c2c51: mov    rbx,rdi
-    0x28c2c54: lea    rdi,[rbx+0x10]
-    0x28c2c58: call   1f87bc0 <Types::Vector<GameCore::City::ReligionInCity, Types::LinearAlloc::DefaultInline<GameCore::City::ReligionInCity, 7u, 51u, 0u> >::~Vector()@plt>
-    0x28c2c5d: mov    rdi,rbx
-    0x28c2c60: pop    rbx
-    0x28c2c61: jmp    1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
-    */
-    ::xp2::unimplemented(0x28c2c50);
 }
 
 // Linux XP2 RVA 0x28c2d40

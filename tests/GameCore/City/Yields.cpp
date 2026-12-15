@@ -350,7 +350,7 @@ void CheckModifiers() {
     y.established_governor_titles = 3;
     GameCore::City::Religion religion;
     religion.majority = 1;
-    religion.entries = {{0, 5}, {1, 2}};
+    religion.entries = {{GameCore::ReligionTypes(0), 5, {}, false}, {GameCore::ReligionTypes(1), 2, {}, false}};
     y.religion = &religion;
     GameCore::Player::Religion founder{0};
     founder.AddReligiousBuildingModifier(production, 5, true);

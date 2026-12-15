@@ -1371,7 +1371,7 @@ void culture_bombs() {
     prior.citizens.plots.resize(2);
     prior.view.location = {21, 8};
     prior.faith.Initialize(prior.view);
-    prior.faith.entries = {{-1, 1, 256}};
+    prior.faith.entries = {{GameCore::ReligionTypes(-1), 1, GameCore::FixedPoint::FromRaw(256), false}};
     f.religions.religions.Edit().push_back({1, 0, f.p.location});
     GameCore::City::Religion* cities[] = {&city.faith, &prior.faith};
     f.religions.ever_alive_cities = cities;

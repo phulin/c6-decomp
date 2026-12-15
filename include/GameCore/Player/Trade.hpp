@@ -318,7 +318,6 @@ struct Trade {
     void ForEachUnit(const std::function<void(GameCore::Unit::Trade&)>&);
     bool AnyUnit(const std::function<bool(const GameCore::Unit::Trade&)>&) const;
     bool barbarian = false, scratch = false, observer = false;
-    Simulation::Trade::Int pressure_origin_modifier = 0, pressure_destination_modifier = 0;
     Simulation::Trade::Int anyone_trade_to_favor = 0, anyone_plunder_favor = 0;
 
     bool human = false;

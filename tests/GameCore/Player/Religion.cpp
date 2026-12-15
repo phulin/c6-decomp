@@ -18,10 +18,22 @@
 #include <stdexcept>
 #include <string>
 
+void CheckReligionInCity();
+
 namespace {
 
 using namespace Simulation::Religion;
+using List = GameCore::City::ReligionInCityList;
 constexpr Q8 unit = 256;
+
+GameCore::City::ReligionInCity city_row(Id type, int followers = 0, Q8 pressure = 0,
+                                        Q8 remainder = 0, bool initiated = false) {
+    GameCore::City::ReligionInCity result(GameCore::ReligionTypes(type), followers,
+                                         GameCore::FixedPoint::FromRaw(pressure), initiated);
+    result.m_xRemainder.SetRaw(remainder);
+    return result;
+}
+
 constexpr GameCore::Game::ReligionData religions[] = {
     {1, 4, {2, 2}, true}, {2, 5, {9, 9}}, {0, 6, {7, 7}}
 };
@@ -368,10 +380,10 @@ void belief_yields() {
     third_view.district_counts = districts;
     other_view.has_wonder = third_view.has_wonder = true;
     f.state.majority = second.majority = 2;
-    f.state.entries = {{2, 2, 200}};
-    second.entries = {{2, 3, 300}};
+    f.state.entries = {city_row(2, 2, 200)};
+    second.entries = {city_row(2, 3, 300)};
     third.majority = 1;
-    third.entries = {{1, 2, 200}, {2, 1, 100}};
+    third.entries = {city_row(1, 2, 200), city_row(2, 1, 100)};
     ReligionStats stats{p, f.game};
     check(stats.GetNumCitiesFollowingReligion(true) == 2 &&
           stats.GetNumForeignCitiesFollowingReligion(true) == 1, "world and foreign majorities");
@@ -512,12 +524,12 @@ void turn_spread() {
     foreign.spread_distance = 0;
     f.owner.spread_distance = 1;
     f.city.population = 1;
-    f.state.entries = {{2, 1, 100}};
+    f.state.entries = {city_row(2, 1, 100)};
     f.state.majority = 2;
     CityView near_view{f.city, foreign, {4, 2}};
     CityView far_view{f.city, foreign, {5, 2}};
     GameCore::City::Religion near{&near_view}, far{&far_view};
-    near.entries = far.entries = {{none, 1, 100}};
+    near.entries = far.entries = {city_row(none, 1, 100)};
     GameCore::City::Religion* all[]{&f.state, &near, &far};
     f.game.ever_alive_cities = all;
     f.game.alive_cities = {};
@@ -530,21 +542,21 @@ void turn_spread() {
           "skip self, zero and negative net pressure");
     f.record.reverse = 0;
     p.SpreadReligionFromOneCity(2, &f.state, f.game);
-    check(near.majority == 2 && near.entries.back().pressure == unit &&
+    check(near.majority == 2 && near.entries.back().m_xPressure.raw == unit &&
           near.turns == -1 && !far.turns && f.record.responsible == none &&
           f.record.turns_on_report == 0, "positive pressure applied before explicit invalidation");
     near.turns = 0;
     p.SpreadReligionFromOneCity(2, &f.state, f.game);
-    check(near.entries.back().pressure == 2 * unit && near.turns == -1,
+    check(near.entries.back().m_xPressure.raw == 2 * unit && near.turns == -1,
           "target stays dirty when no followers change");
-    near.entries = {{none, 1, 100}};
+    near.entries = {city_row(none, 1, 100)};
     near.majority = none;
     f.record.queries.clear();
     foreign.SpreadMyReligion(f.game);
     check(f.record.queries.empty(), "unfounded player does no work");
     p.SpreadMyReligion(f.game);
-    check(far.majority == 2 && near.entries.back().pressure == 2 * unit &&
-          f.state.entries[0].pressure == 100 + unit && far.turns == -1,
+    check(far.majority == 2 && near.entries.back().m_xPressure.raw == 2 * unit &&
+          f.state.entries[0].m_xPressure.raw == 100 + unit && far.turns == -1,
           "newly converted foreign cities spread immediately using founder range");
     f.game.alive_cities = std::span(all).first(2);
     f.game.UpdateNextReligionForCities();
@@ -552,7 +564,7 @@ void turn_spread() {
     near.majority = 0;
     p.id = 6;
     p.SpreadMyReligion(f.game);
-    check(far.entries.back().type == 0, "created type zero still spreads");
+    check(far.entries.back().m_eReligion == GameCore::ReligionTypes(0), "created type zero still spreads");
 }
 
 void religious_ai() {
@@ -706,14 +718,14 @@ void religion_activation() {
 
     p.id = 5;
     f.state.majority = 2;
-    f.state.entries = {{2, 3, 300}};
+    f.state.entries = {city_row(2, 3, 300)};
     CityView other_view{f.city, p, {4, 2}};
     GameCore::City::Religion other{&other_view};
-    other.entries = {{none, 3, 3000}};
+    other.entries = {city_row(none, 3, 3000)};
     GameCore::City::Religion* both[]{&f.state, &other};
     f.game.ever_alive_cities = f.game.alive_cities = both;
     p.DoReligion(f.game, f.in, f);
-    check(other.entries.back().pressure == unit && other.next == 2 && other.turns == 11,
+    check(other.entries.back().m_xPressure.raw == unit && other.next == 2 && other.turns == 11,
           "founder spread precedes refresh even in anarchy");
 }
 
@@ -786,15 +798,29 @@ void construction() {
     check(&city.EditPlayer(f.game) == &f.game.players[1], "city resolves owner through manager");
     owner.id = 0;
     check(&city.EditPlayer(f.game) == &f.game.players[0], "city uses current owner");
-    city.entries.assign(9, {2, 3, 17, 6, true});
+    for (int i = 0; i < 9; ++i) city.entries.push_back(city_row(2, 3, 17, 6, true));
     city.SetMajorityReligion(2);
     city.SetMajorityReligion(none);
     city.turns = 7;
     city.ignore_combat = true;
     city.extra_promotions = 2;
     auto snapshot = GameCore::City::Religion::Copy(city);
+    {
+        GameCore::City::Religion assigned;
+        assigned.entries.push_back(city_row(3));
+        check(&(assigned = city) == &assigned && assigned.entries == city.entries &&
+              assigned.entries.data() != city.entries.data() && assigned.parent == city.parent &&
+              assigned.majority == none && assigned.previous_majority == 2 && assigned.turns == 7 &&
+              assigned.ignore_combat && assigned.extra_promotions == 2, "assign city and replace inline rows");
+        auto* saved = assigned.entries.data();
+        auto& same = assigned;
+        assigned = same;
+        check(assigned.entries.data() == saved && assigned.entries == snapshot.entries, "self-assignment");
+        assigned.entries[0].m_xRemainder = 0;
+        check(city.entries[0].m_xRemainder.raw == 6, "independent allocation state");
+    }
     city.entries.clear();
-    check(snapshot.parent == &view && snapshot.entries.size() == 9 && snapshot.entries.back().initiated &&
+    check(snapshot.parent == &view && snapshot.entries.size() == 9 && snapshot.entries.back().m_bInitiationBonusPaid &&
           snapshot.GetLastRealReligion() == 2 && snapshot.majority == none && snapshot.turns == 7 &&
           snapshot.ignore_combat && snapshot.extra_promotions == 2, "city copy retains history and independent rows");
 }
@@ -845,7 +871,7 @@ void lookup_and_state() {
           "no record");
 
     check(&s.GetCity() == &f.view && &s.GetPlayer() == &f.owner, "live city and owner");
-    s.entries = {{1, 3, 99}};
+    s.entries = {city_row(1, 3, 99)};
     s.SetMajorityReligion(1);
     s.SetMajorityReligion(none);
     check(s.GetMajorityReligion() == none && s.previous_majority == 1, "save previous majority");
@@ -858,11 +884,11 @@ void lookup_and_state() {
     s.Initialize(replacement);
     check(s.entries.empty() && &s.GetCity() == &replacement && &s.GetPlayer() == &other &&
           s.majority == 2, "rebind owner and clear rows on init");
-    s.entries = {{1, 2, 4}, {1, 7, 9}};
+    s.entries = {city_row(1, 2, 4), city_row(1, 7, 9)};
     check(s.GetNumFollowers(1) == 2 && !s.GetNumFollowers(3), "first match");
     s.SetInitiated(1, true);
     s.SetInitiated(4, true);
-    check(s.HasBeenInitiated(1) && !s.HasBeenInitiated(4) && !s.entries[1].initiated &&
+    check(s.HasBeenInitiated(1) && !s.HasBeenInitiated(4) && !s.entries[1].m_bInitiationBonusPaid &&
           s.entries.size() == 2, "initiation first match and absent");
     s.SetInitiated(1, false);
     check(!s.HasBeenInitiated(1), "clear initiation");
@@ -885,55 +911,55 @@ void granary_and_population() {
     f.owner.id = 0;
     f.game.religions = {};
     f.city.population = 1;
-    s.entries = {{none, 1, 12800, 0, true}};
+    s.entries = {city_row(none, 1, 12800, 0, true)};
     s.DoPopulationChange(0, f.game);
-    check(f.record.events.empty() && !s.turns && s.entries[0].pressure == 12800, "no delta");
+    check(f.record.events.empty() && !s.turns && s.entries[0].m_xPressure.raw == 12800, "no delta");
     f.city.population = 2;
     s.DoPopulationChange(1, f.game);
-    check(s.entries == List{{none, 2, 25600, 0, true}} && s.majority == none &&
+    check(s.entries == List{city_row(none, 2, 25600, 0, true)} && s.majority == none &&
           s.previous_majority == none && s.next == none && s.turns == -1, "Granary round one");
     check(f.record.events == "CRPF" && f.record.before && f.record.responsible == none &&
           f.record.turns_on_report == -1, "count change without conversion");
     s.RecomputeNextReligion(f.game);
-    check(s.next == none && s.turns == 0 && s.entries[0].pressure == 25600, "Granary round two");
+    check(s.next == none && s.turns == 0 && s.entries[0].m_xPressure.raw == 25600, "Granary round two");
 
     s.majority = 2;
-    s.entries = {{2, 2, 25600}};
+    s.entries = {city_row(2, 2, 25600)};
     f.city.population = 4;
     s.DoPopulationChange(2, f.game);
-    check(s.entries == List{{2, 4, 51200, 0, true}}, "growth adds to existing majority");
+    check(s.entries == List{city_row(2, 4, 51200, 0, true)}, "growth adds to existing majority");
     f.city.population = 1;
     s.DoPopulationChange(-3, f.game);
-    check(s.entries == List{{2, 1, 51200, 0, true}}, "loss preserves pressure");
+    check(s.entries == List{city_row(2, 1, 51200, 0, true)}, "loss preserves pressure");
 }
 
 void allocation() {
     Fixture f;
     auto& s = f.state;
     f.city.population = 5;
-    List list{{1, 0, 512}, {2, 0, 512}, {3, 0, 512}};
+    List list{city_row(1, 0, 512), city_row(2, 0, 512), city_row(3, 0, 512)};
     s.RecomputeFollowersForList(list);
-    check(list == List{{1, 1, 512, 205}, {2, 2, 512}, {3, 2, 512}},
+    check(list == List{city_row(1, 1, 512, 205), city_row(2, 2, 512), city_row(3, 2, 512)},
           "307 Q8 quota, later remainders win ties and reset");
     s.entries = list;
     s.RecomputeFollowers(none, none, f.game);
     check(s.entries == list && s.majority == none && f.record.events.empty(), "no majority change");
     f.city.population = 3;
-    list = {{1, 0, 5}};
+    list = {city_row(1, 0, 5)};
     s.RecomputeFollowersForList(list);
-    check(list[0].followers == 5, "truncated quota can overallocate");
-    list = {{1, 1, -1}, {2, 1, 1}};
+    check(list[0].m_iFollowers == 5, "truncated quota can overallocate");
+    list = {city_row(1, 1, -1), city_row(2, 1, 1)};
     const auto copy = list;
     s.RecomputeFollowersForList(list);
     check(list == copy, "nonpositive preview preserves rows");
     s.entries = copy;
     s.RecomputeFollowers(1, none, f.game);
-    check(s.entries == List{{none, 3, 12800, 2, true}}, "live fallback is one pressure allotment");
+    check(s.entries == List{city_row(none, 3, 12800, 2, true)}, "live fallback is one pressure allotment");
     f.city.population = 0;
-    s.entries = {{1, 7, 200}};
+    s.entries = {city_row(1, 7, 200)};
     s.RecomputeFollowers(1, none, f.game);
     s.RecomputeFollowersForList(s.entries);
-    check(s.entries == List{{1, 7, 200}}, "empty population stops both paths");
+    check(s.entries == List{city_row(1, 7, 200)}, "empty population stops both paths");
     f.city.population = 201;
     try {
         s.RecomputeFollowersForList(s.entries);
@@ -945,11 +971,11 @@ void majority_and_conquest() {
     Fixture f;
     auto& s = f.state;
     check(s.ComputeReligiousMajority(f.game) == none, "empty");
-    s.entries = {{1, 2, 900}, {2, 2, 900}};
+    s.entries = {city_row(1, 2, 900), city_row(2, 2, 900)};
     check(s.ComputeReligiousMajority(f.game) == 2, "equal half and pressure chooses last");
-    List list{{1, 1, 900}, {2, 3, 800}};
+    List list{city_row(1, 1, 900), city_row(2, 3, 800)};
     check(s.ComputeReligiousMajority(f.game, &list) == none, "both comparisons required");
-    list[1].pressure = 901;
+    list[1].m_xPressure.SetRaw(901);
     check(s.ComputeReligiousMajority(f.game, &list) == 2, "explicit list");
     f.owner.suzerain = 4;
     s.OnPlayerGaveInfluenceToken(f.game);
@@ -958,7 +984,7 @@ void majority_and_conquest() {
     s.OnPlayerGaveInfluenceToken(f.game);
     check(!s.CanConvert(f.game) && s.majority == none, "major skips token recompute");
     f.owner.is_major = false;
-    s.entries = {{2, 3, 300}};
+    s.entries = {city_row(2, 3, 300)};
     s.OnPlayerGaveInfluenceToken(f.game);
     check(s.majority == 1 && !s.HasBeenInitiated(1) && !s.GetNumFollowers(1),
           "suzerain override without a row");
@@ -982,7 +1008,7 @@ void change_effects() {
     f.owner.id = 8;
     f.owner.level = minor_level;
     f.owner.is_major = false;
-    s.entries = {{none, 3, 300}};
+    s.entries = {city_row(none, 3, 300)};
     s.AddReligiousPressure(1, 600, 4, f.game);
     check(f.record.events == "ECRPF" && f.record.previous == none && f.record.current == 1 &&
           f.record.sender == 4 && f.record.recipient == 8 && !f.record.before && f.record.after &&
@@ -997,7 +1023,7 @@ void change_effects() {
     f.owner.level = 0;
     for (auto actor : {none, 5, 4}) {
         f.record.events.clear();
-        s.entries[1].followers = 0;
+        s.entries[1].m_iFollowers = 0;
         s.RecomputeFollowers(1, actor, f.game);
         check(f.record.events == (actor == 4 ? "CRPDF" : "CRPF"), "foreign conversion condition");
     }
@@ -1009,13 +1035,13 @@ void change_effects() {
 void change_pressure() {
     Fixture f;
     auto& s = f.state;
-    List rows{{none, 1, 300}, {1, 1, 501, 33, true}, {2, 1, 501}};
+    List rows{city_row(none, 1, 300), city_row(1, 1, 501, 33, true), city_row(2, 1, 501)};
     s.AddReligiousPressureToList(1, -30, rows);
     s.AddReligiousPressureToList(3, 0, rows);
-    check(rows[1] == ReligionInCity{1, 1, 471, 33, true} && rows.back() == ReligionInCity{3},
+    check(rows[1] == city_row(1, 1, 471, 33, true) && rows.back() == city_row(3),
           "preserve fields and append zero");
     s.RemoveOtherReligionsFromList(1, 50, rows);
-    check(rows == List{{none, 1, 300}, {1, 1, 471, 33, true}, {2, 1, 250}, {3}},
+    check(rows == List{city_row(none, 1, 300), city_row(1, 1, 471, 33, true), city_row(2, 1, 250), city_row(3)},
           "scale other rows with truncation");
     s.entries = rows;
     Id projected = none;
@@ -1026,53 +1052,78 @@ void change_pressure() {
     s.SimulateSpreadReligion(3, 100, 1, projected, followers, f.game);
     check(projected == none && followers == 0, "return target count separately");
     s.RemoveOtherReligions(1, 100);
-    check(s.entries == List{{none, 1, 300}, {1, 1, 471, 33, true}} && f.record.events.empty(),
+    check(s.entries == List{city_row(none, 1, 300), city_row(1, 1, 471, 33, true)} && f.record.events.empty(),
           "removal preserves unaffiliated and delays recompute");
-    s.entries.push_back({3, 0, 0});
+    s.entries.push_back(city_row(3));
     s.RemovePressureOneReligion(1, 171, 4, f.game);
-    check(s.entries == List{{none, 1, 300, 100}, {1, 2, 300, 0, true}} && s.majority == 1 &&
+    check(s.entries == List{city_row(none, 1, 300, 100), city_row(1, 2, 300, 0, true)} && s.majority == 1 &&
           f.record.responsible == 4, "positive rows only and recompute");
     s.RemovePressureOneReligion(1, 300, 4, f.game);
-    check(s.entries.size() == 1 && s.entries.front().followers == 3 && s.majority == none,
+    check(s.entries.size() == 1 && s.entries.front().m_iFollowers == 3 && s.majority == none,
           "exact removal");
 
-    s.entries = {{1, 2, 600}, {2, 1, 300}};
+    s.entries = {city_row(1, 2, 600), city_row(2, 1, 300)};
     check(s.PressureNeededForMajority(2) == 1156, "odd population rounds up");
     f.city.population = 4;
     check(s.PressureNeededForMajority(1) == 556, "even population");
     f.city.population = 0;
     check(!s.PressureNeededForMajority(1), "empty population");
     f.city.population = 3;
-    s.entries = {{none, 2, 300}, {1, 1, 600}};
+    s.entries = {city_row(none, 2, 300), city_row(1, 1, 600)};
     f.game.rules.holy_city_per_pop = 0;
     s.DoReligionFounded(2, f.game);
-    check(s.entries.size() == 2 && s.entries[1].pressure == 656 && s.majority == 2,
+    check(s.entries.size() == 2 && s.entries[1].m_xPressure.raw == 656 && s.majority == 2,
           "founding removes competitors before required pressure");
     f.game.rules.holy_city_per_pop = 200;
     s.DoReligionFounded(1, f.game);
-    check(s.entries.size() == 2 && s.entries[1].pressure == 600 * unit, "holy city amount wins");
+    check(s.entries.size() == 2 && s.entries[1].m_xPressure.raw == 600 * unit, "holy city amount wins");
+}
+
+void spread_across_inline_limit() {
+    Fixture f;
+    auto& city = f.state;
+    f.city.population = 8;
+    for (Id i = 1; i <= 7; ++i) city.entries.push_back(city_row(i, 1, unit, i, true));
+    const auto before = city.entries;
+    Id majority = 0, followers = -1;
+    city.SimulateSpreadReligion(8, 0, unit, majority, followers, f.game);
+    check(majority == none && followers == 1 && city.entries == before &&
+          city.entries.capacity() == 7 && f.record.events.empty(), "preview grows its own list only");
+    city.AddReligiousPressure(8, unit, none, f.game);
+    check(city.entries.capacity() == 14 && city.entries.back() == city_row(8, 1, unit) &&
+          city.entries[6] == city_row(7, 1, unit, 0, true) && f.record.events.empty(),
+          "live eighth row preserves prior initiation and resets remainders");
+
+    f.city.population = 0;
+    city.entries.push_back(city_row(8, 3, 2 * unit, 99, true));
+    city.RemovePressureOneReligion(8, unit, none, f.game);
+    check(city.entries.size() == 8 && city.entries.back() == city_row(8, 3, unit, 99, true),
+          "filter all matches in order before zero-population early return");
+    city.SetAllCityToReligion(2, f.game);
+    check(city.entries == List{city_row(2)} && f.record.events.empty(),
+          "replace stale initiation before zero-population recompute");
 }
 
 void force_followers() {
     Fixture f;
     auto& s = f.state;
     f.city.population = 4;
-    s.entries = {{1, 1, 50 * unit}, {2, 3, 150 * unit}};
+    s.entries = {city_row(1, 1, 50 * unit), city_row(2, 3, 150 * unit)};
     s.majority = 2;
     s.AddOneFollower(1, f.game);
-    check(s.entries[0].pressure == 100 * unit && s.entries[1].pressure == 150 * unit - 1023,
+    check(s.entries[0].m_xPressure.raw == 100 * unit && s.entries[1].m_xPressure.raw == 150 * unit - 1023,
           "subtract product of separate Q8 quotients");
     s.AddOneFollower(3, f.game);
-    check(s.entries.size() == 2 && s.entries[0].pressure < 100 * unit, "no missing target insertion");
+    check(s.entries.size() == 2 && s.entries[0].m_xPressure.raw < 100 * unit, "no missing target insertion");
     s.SetAllCityToReligion(1, f.game);
-    check(s.entries == List{{1, 4, 200 * unit, 0, true}} && s.majority == 1,
+    check(s.entries == List{city_row(1, 4, 200 * unit, 0, true)} && s.majority == 1,
           "single replacement row");
     s.AddOneFollower(1, f.game);
-    check(s.entries[0].pressure == 200 * unit, "no other pressure");
-    s.entries = {{1, 1, -100}, {2, 3, 100}};
+    check(s.entries[0].m_xPressure.raw == 200 * unit, "no other pressure");
+    s.entries = {city_row(1, 1, -100), city_row(2, 3, 100)};
     s.majority = 2;
     s.AddOneFollower(1, f.game);
-    check(s.entries[1].pressure == 12900, "zero total gives pressure to previous majority");
+    check(s.entries[1].m_xPressure.raw == 12900, "zero total gives pressure to previous majority");
 }
 
 void outgoing_pressure() {
@@ -1131,7 +1182,7 @@ void incoming_and_forecast() {
     auto& game = f.game;
     auto& record = f.record;
     target.majority = 2;
-    target.entries = {{2, 5, 11 * unit}, {1, 1, 3 * unit}};
+    target.entries = {city_row(2, 5, 11 * unit), city_row(1, 1, 3 * unit)};
     CityView source_view{f.city, source_owner, {4, 2}};
     GameCore::City::Religion source{&source_view};
     source.majority = 1;
@@ -1198,7 +1249,9 @@ void incoming_and_forecast() {
 } // namespace
 
 int main() {
+    static_assert(sizeof(GameCore::City::Religion) == 232);
     try {
+        CheckReligionInCity();
         construction();
         game_lifecycle();
         lookup_and_state();
@@ -1219,6 +1272,7 @@ int main() {
         majority_and_conquest();
         change_effects();
         change_pressure();
+        spread_across_inline_limit();
         force_followers();
         outgoing_pressure();
         incoming_and_forecast();
@@ -1243,8 +1297,6 @@ int main() {
 // XP2 test 0x21760c0 Religious::LogBeliefAnalyzers
 // XP2 test 0x21761c0 Religious::PostAutoArchiveCreate
 
-// XP2 test 0x28af250 Religion::operator=
-// XP2 test 0x28c2c50 Religion::~Religion
 // XP2 test 0x28c4dc0 Religion::toString
 
 // XP2 test 0x2a15cf0 Religion::CreateComponent

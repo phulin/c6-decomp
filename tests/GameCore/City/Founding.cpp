@@ -848,8 +848,8 @@ void test_opening() {
           c.citizens.GetPlotIndexWorkers(0) == 1 && c.citizens.GetPlotIndexWorkers(3) == 1 &&
           c.buildings.GetBuildingLocation(1) == 502 && c.buildings.GetEraCreated(1) == 0 &&
           !c.queue.Front() && f.chose, "workers and palace");
-    check(c.faith.entries.size() == 1 && c.faith.entries[0].pressure == 50 * 256 &&
-          c.faith.entries[0].followers == 1, "population pressure");
+    check(c.faith.entries.size() == 1 && c.faith.entries[0].m_xPressure.raw == 50 * 256 &&
+          c.faith.entries[0].m_iFollowers == 1, "population pressure");
     check(f.grants.occupants.GetUnits(center).empty() && !f.grants.layer_zero_counts.at(502),
           "surface count");
     using enum Step;
@@ -909,7 +909,7 @@ void test_second() {
           f.tile(second).feature == -1 && !city.buildings.HasBuilding(1) &&
           player.home_continent == 5 && player.continents == std::vector<Id>{5, 8},
           "second city start and continent");
-    check(city.faith.entries.size() == 2 && city.faith.entries[1].pressure == 202 * 256 &&
+    check(city.faith.entries.size() == 2 && city.faith.entries[1].m_xPressure.raw == 202 * 256 &&
           city.faith.majority == 2, "pre-creation majority spreads double pressure");
     // The second fixture stops after roster cleanup. Timing is supplied here.
     const auto before = f.gameplay;

@@ -265,7 +265,7 @@ void city_bonuses() {
 
     auto followers = args.Create<GameEffects::Effects::AdjustFollowerYieldModifier>("YIELD_GOLD", "1.75");
     c.faith.majority = 1;
-    c.faith.entries = {{1, 2}, {2, 1}};
+    c.faith.entries = {{GameCore::ReligionTypes(1), 2, {}, false}, {GameCore::ReligionTypes(2), 1, {}, false}};
     y.religion = &c.faith;
     std::vector<Id> reports;
     c.yield_report = [&](auto, auto, Id type) { reports.push_back(y.effects.at(type).follower_percent); };

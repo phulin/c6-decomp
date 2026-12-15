@@ -326,6 +326,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerRandomEventsAvoided>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlotPurchaseCostTerrain>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustRockBandLevelNationalPark>(registry, game);

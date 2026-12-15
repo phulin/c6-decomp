@@ -935,9 +935,9 @@ void CheckTrainingRestrictions() {
     f.city_religion.majority = 1;
     Check(eligible(), "majority grants unit");
     f.costs.gains_all_follower_beliefs = true;
-    f.city_religion.entries = {{1, 2}};
+    f.city_religion.entries = {{GameCore::ReligionTypes(1), 2, {}, false}};
     Check(!eligible(), "all enabling religions need followers");
-    f.city_religion.entries.push_back({2, 1});
+    f.city_religion.entries.push_back({GameCore::ReligionTypes(2), 1, {}, false});
     f.city_religion.majority = -1;
     Check(eligible(), "follower beliefs bypass majority");
     def.religious_strength = 1;

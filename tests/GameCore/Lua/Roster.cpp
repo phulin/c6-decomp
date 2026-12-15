@@ -269,14 +269,14 @@ void exercise() {
           stats.GetNumMyCitiesFollowingSpecificReligion(R(-1)) == 0, "only -1 is excluded");
     capital.faith.SetMajorityReligion(3);
     other.faith.SetMajorityReligion(3);
-    capital.faith.entries = {{3,4}};
-    other.faith.entries = {{3,1}};
+    capital.faith.entries = {{GameCore::ReligionTypes(3), 4, {}, false}};
+    other.faith.entries = {{GameCore::ReligionTypes(3), 1, {}, false}};
     constexpr Id districts[]{0,2};
     capital.view.district_counts = districts;
     capital.view.has_wonder = true;
     auto& foreign = f.cities.players[1].cities.try_emplace(42, WorkerCityID{1,42},
         f.grants.State(1).religion).first->second;
-    foreign.faith.entries = {{3,2}};
+    foreign.faith.entries = {{GameCore::ReligionTypes(3), 2, {}, false}};
     foreign.faith.SetMajorityReligion(1);
     GameCore::City::Religion* cities[]{&capital.faith, &other.faith, &foreign.faith};
     f.religions.ever_alive_cities = cities;

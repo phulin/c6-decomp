@@ -1,6 +1,9 @@
 #include "GameEffects/Effects/Religion.hpp"
 #include "PlayerAmountEffectFixture.hpp"
+#include "GameEffects/Modifiers/DynamicModifier.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameEffects/Requirements/Emergency.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/Combat/Ranged.hpp"
@@ -240,8 +243,8 @@ void emergency_pressure() {
     GameCore::Player::Religion other{2};
     City city{3, 0}, near{3, 0}, far{1, 0};
     rel::CityView first{city, owner, center}, second{near, other, {11, 4}}, third{far, owner, {2, 4}};
-    GameCore::City::Religion subject{&first, {{2, 3, 80 * 256}}, 2};
-    GameCore::City::Religion neighbor{&second, {{0, 3, 40 * 256}, {-1, 0, 10 * 256}}, 0};
+    GameCore::City::Religion subject{&first, 2, {{GameCore::ReligionTypes(2), 3, 80, false}}};
+    GameCore::City::Religion neighbor{&second, 0, {{GameCore::ReligionTypes(0), 3, 40, false}, {GameCore::ReligionTypes(-1), 0, 10, false}}};
     GameCore::City::Religion distant{&third};
     GameCore::City::Religion* cities[]{&subject, &distant, &neighbor};
     game.ever_alive_cities = cities;
@@ -270,17 +273,17 @@ void emergency_pressure() {
     };
     manager.ApplyRewards(&e, false);
     check(e.members.empty() && subject.entries.size() == 1 && subject.majority == 1 &&
-          subject.entries.front().pressure == 40 * 256 && subject.GetNumFollowers(1) == 3,
+          subject.entries.front().m_xPressure.raw == 40 * 256 && subject.GetNumFollowers(1) == 3,
           "member snapshot includes duplicates despite callback clearing the live roster");
     check(f.changes.size() >= 3 && f.changes[0] == std::tuple{-1, 1, 2} &&
           f.changes[1] == std::tuple{0, 1, 1} && f.changes[2] == std::tuple{0, 1, 1},
           "add with no responsible player, then subtract per member on behalf of the target");
-    check(neighbor.entries.size() == 2 && neighbor.entries[0].type == -1 &&
-          neighbor.entries[0].pressure == 10 * 256 && neighbor.entries[1].type == 1 &&
-          neighbor.entries[1].pressure == 40 * 256 && distant.entries.empty(),
+    check(neighbor.entries.size() == 2 && neighbor.entries[0].m_eReligion == GameCore::ReligionTypes(-1) &&
+          neighbor.entries[0].m_xPressure.raw == 10 * 256 && neighbor.entries[1].m_eReligion == GameCore::ReligionTypes(1) &&
+          neighbor.entries[1].m_xPressure.raw == 40 * 256 && distant.entries.empty(),
           "wrapped range includes ever-alive cities, removes type zero and skips unfounded members");
     check(!burst.SupportsRemove() && !burst.Remove(subject) && burst.Initialize(context, 256, -1) &&
-          burst.Apply(subject, game, queries) && subject.entries[0].pressure == 40 * 256,
+          burst.Apply(subject, game, queries) && subject.entries[0].m_xPressure.raw == 40 * 256,
           "no removal and negative range excludes the subject itself");
     f.unchanged_rng();
 }
@@ -385,7 +388,7 @@ void great_person_pressure() {
     p.OnGreatPersonActivated(unit, 5);
     check(local.entries.empty(), "no founded or majority religion");
     local.majority = 2;
-    local.entries = {{2, 2, 90 * 256}};
+    local.entries = {{GameCore::ReligionTypes(2), 2, 90, false}};
     p.OnGreatPersonActivated(nullptr, 5);
     p.OnGreatPersonActivated(unit, -1);
     unit->owner = 1;
@@ -393,22 +396,22 @@ void great_person_pressure() {
     unit->owner = 0;
     unit->operations.location = init::invalid;
     p.OnGreatPersonActivated(unit, 5);
-    check(local.entries[0].pressure == 90 * 256, "missing, foreign or unplaced unit");
+    check(local.entries[0].m_xPressure.raw == 90 * 256, "missing, foreign or unplaced unit");
     unit->operations.location = center;
     p.OnGreatPersonActivated(unit, 5);
-    check(local.entries[0].pressure == 100 * 256 && distant.entries.empty(),
+    check(local.entries[0].m_xPressure.raw == 100 * 256 && distant.entries.empty(),
           "majority fallback applies at inclusive wrapped victory radius");
     f.religions.religions.Edit() = {{1, 0, center}, {2, 1, {4, 4}}};
     activated.Emit(unit, 8);
-    check(local.entries.size() == 2 && local.entries[1].type == 1 &&
-          local.entries[1].pressure == 10 * 256 && local.entries[0].pressure == 100 * 256,
+    check(local.entries.size() == 2 && local.entries[1].m_eReligion == GameCore::ReligionTypes(1) &&
+          local.entries[1].m_xPressure.raw == 10 * 256 && local.entries[0].m_xPressure.raw == 100 * 256,
           "founder takes priority and applies no pressure loss");
     check(effect->Remove(live.recipient, 0) && p.GetReligiousPressurePerGreatPersonActivated() == -1,
           "reverse great person bonus");
     activated.Emit(unit, 8);
     p.ChangeReligiousPressurePerGreatPersonActivated(1);
     p.OnGreatPersonActivated(unit, 8);
-    check(local.entries[1].pressure == 10 * 256, "nonpositive modifier skipped");
+    check(local.entries[1].m_xPressure.raw == 10 * 256, "nonpositive modifier skipped");
     p.Uninitialize();
     activated.Emit(unit, 8);
     f.unchanged_rng();
@@ -448,16 +451,53 @@ void trade_and_sites() {
     auto& p = f.grants.State(0).religion;
     p.ChangeSpreadTradeRoutePressureOriginModifier(3);
     p.ChangeSpreadTradeRoutePressureDestinationModifier(-2);
-    GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure routes;
+    Simulation::Test::GrantAmountFixture live{f};
+    Simulation::Modifiers::ModifierRegistry registry;
+    const auto type = GameCore::Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TRADE_ROUTE_RELIGIOUS_PRESSURE");
+    registry.rows.push_back({0, type, 1});
+    Simulation::Modifiers::RegisterEffects(registry, live.effects);
+    check(registry.effects.size() == 1 && registry.effects.front()->type == type, "registered trade pressure");
+    const auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(81);
+    const auto recipient = std::make_shared<GameEffects::Objects::Player>(live.objects, f.game.GetPlayer(0), 0, 0);
+    const auto create = [&] { return registry.effects.front()->create(live.definition, owner); };
     const auto pair = [&](Id origin, Id destination) {
         return p.GetSpreadTradeRoutePressureOriginModifier() == origin &&
                p.GetSpreadTradeRoutePressureDestinationModifier() == destination;
     };
-    check(routes.Initialize() && routes.Apply(p) && pair(3, -2) &&
-          routes.Initialize(-257, true, false) && routes.Apply(p) && pair(1, -2) &&
-          routes.Remove(p) && pair(3, -2) && routes.Initialize(511, false, true) &&
-          routes.Apply(p) && pair(3, -1) && routes.Initialize(256, true, true) &&
-          routes.Apply(p) && pair(4, 0) && routes.Remove(p) && pair(3, -1), "directional pressure");
+    auto routes = create();
+    check(routes && !routes->apply(owner, 0) && !routes->remove(owner, 0) &&
+          routes->apply(recipient, 0) && pair(3, -2), "invalid subject and absent arguments");
+    live.definition->arguments = {{"Amount", "-1.00390625"}, {"Origin", "1"}};
+    routes = create();
+    check(routes && routes->apply(recipient, 0) && pair(1, -2) &&
+          routes->remove(recipient, 0) && pair(3, -2), "negative fractional origin pressure");
+    live.definition->arguments = {{"Amount", "1.99609375"}, {"Destination", "1"}};
+    routes = create();
+    check(routes && routes->apply(recipient, 0) && pair(3, -1), "destination only");
+    // TRAIT_ORIGIN_DESTINATION_RELIGIOUS_PRESSURE in the pinned gameplay catalog.
+    live.definition->arguments = {{"Origin", "1"}, {"Destination", "1"}, {"Amount", "100"}};
+    routes = create();
+    GameCore::Trade::Manager trade(f.map);
+    trade.Bind(f.cities);
+    const Simulation::Trade::CityID from{0, 1}, to{1, 2};
+    const auto add_city = [&](Simulation::Trade::CityID key, int majority) {
+        auto& city = f.cities.players[key.owner].cities.try_emplace(
+            key.id, key, f.grants.State(key.owner).religion).first->second;
+        city.EditTrade().Initialize(&city, 6);
+        city.faith.SetMajorityReligion(majority);
+    };
+    add_city(from, 1);
+    add_city(to, 2);
+    trade.pressure_origin = 0.5f;
+    trade.pressure_destination = 1.0f;
+    const auto pressures = [&] {
+        return std::pair{trade.CalculateOriginReligiousPressureFromPotentialRoute(from, to, 2),
+                         trade.CalculateDestinationReligiousPressureFromPotentialRoute(from, to, 1)};
+    };
+    check(pressures() == std::pair{131, 254} && routes && routes->apply(recipient, 0) &&
+          pair(103, 99) && pressures() == std::pair{259, 509} &&
+          routes->remove(recipient, 0) && pair(3, -1) && pressures() == std::pair{131, 254},
+          "trade uses the route owner's live religion for both endpoints");
     f.religions.religions.Edit() = {{1, 1, {1, 2}}};
     City population{2, 0};
     rel::Site site{true, true};
@@ -466,7 +506,6 @@ void trade_and_sites() {
     local.majority = 1;
     const auto pressure = [&] { return local.GetPressureFromCity(f.religions); };
     p.SetTreatHolySitesAsHolyCities(false);
-    Simulation::Test::GrantAmountFixture live{f};
     Simulation::Test::CheckBoolean<GameEffects::Effects::TreatHolySiteAsHolyCity>(
         live, live.recipient, "Value", false, [&] { return p.TreatHolySitesAsHolyCities(); });
     auto holy = Simulation::Test::CreateAmount<GameEffects::Effects::TreatHolySiteAsHolyCity>(live, "true", "Value");
@@ -602,7 +641,7 @@ void belief_income() {
     view.district_counts = districts;
     GameCore::City::Religion local{&view};
     local.majority = 1;
-    local.entries = {{1, 3}};
+    local.entries = {{GameCore::ReligionTypes(1), 3, {}, false}};
     GameCore::City::Religion* cities[]{&local};
     game.ever_alive_cities = cities;
     GameEffects::Effects::AddPlayerBeliefYield personal;
@@ -659,7 +698,6 @@ int main() {
 
 // XP2 test 0x2494c40 AdjustPlayerFaithFromDispersal::AdjustPlayerFaithFromDispersal
 
-// XP2 test 0x2607720 AdjustPlayerTradeRouteReligiousPressure::AdjustPlayerTradeRouteReligiousPressure
 
 // XP2 test 0x24a8980 AdjustReligionAwardsEnvoy::AdjustReligionAwardsEnvoy
 

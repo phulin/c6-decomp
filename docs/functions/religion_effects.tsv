@@ -123,12 +123,13 @@ rva	implementation	test	status	limits
 0x23af780	GameEffects::Effects::TreatHolySiteAsHolyCity::Initialize	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	ArgumentProcessor reads Value, default false. See tools/amount_effects.py.
 0x23af7e0	GameEffects::Effects::TreatHolySiteAsHolyCity::Apply	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	EditReligion() then SetTreatHolySitesAsHolyCities with the stored flag.
 0x23af800	GameEffects::Effects::TreatHolySiteAsHolyCity::Remove	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	EditReligion() then SetTreatHolySitesAsHolyCities with the inverted flag.
-0x23d57c0	GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure::Initialize	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	Resolved argument values
-0x23d58a0	GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure::Apply	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
-0x23d58f0	GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure::Remove	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
+0x23d57c0	GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure::Initialize	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	ArgumentProcessor resolves Amount in Q8, then Origin and Destination, both defaulting to false.
+0x23d58a0	GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure::Apply	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	PlayerEffect dispatch. Destination editor before origin.
+0x23d58f0	GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure::Remove	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	Separate edits for enabled directions using negated whole amount.
 0x23d8110	GameEffects::Effects::AdjustUnitInitiationYieldPopulation::Initialize	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	Resolved argument values
 0x23d81d0	GameEffects::Effects::AdjustUnitInitiationYieldPopulation::Apply	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	-
 0x23d81f0	GameEffects::Effects::AdjustUnitInitiationYieldPopulation::Remove	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	-
 0x2422760	Simulation::ReligionEffects::ChangeEnableWallAttackWholeGameSameReligion	tests/GameEffects/Effects/Religion.cpp wall_counts	implemented	-
 0x2422790	Simulation::ReligionEffects::ChangeEnableWallAttackWholeGameSameReligionPromotionClass	tests/GameEffects/Effects/Religion.cpp wall_counts	implemented	Valid promotion class index
 0x24230f0	Simulation::ReligionEffects::PlayerUnits::ChangeExtraSpreadCharges	tests/GameEffects/Effects/Religion.cpp charges	implemented	-
+0x2607720	GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure::AdjustPlayerTradeRouteReligiousPressure	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	Implicit PlayerEffect construction through registered factory. Stock trait arguments supplied in the test.

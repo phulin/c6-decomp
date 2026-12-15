@@ -176,7 +176,7 @@ void exercise() {
     )");
     check(city.citizens.focus[1].favored && city.citizens.focus[0].disfavored &&
           reports == std::vector<Hash>{0x7bbbe6e0, 0x7bbbe6e0, 0xe808a01e, 0xe808a01e}, "focus reports");
-    check(city.faith.entries.size()==2 && city.faith.entries[1].pressure == 21 * 256, "integer Q8 pressure");
+    check(city.faith.entries.size()==2 && city.faith.entries[1].m_xPressure.raw == 21 * 256, "integer Q8 pressure");
     run(L, R"(
         r:RemovePressureOneReligion(4,1,-1)
         r:AddOneFollower(4)
@@ -208,7 +208,7 @@ void exercise() {
           "district production completed");
     check(damage.changes == std::vector<int>{37,99,100,0} && combat.last_turn_damaged == 37 && !garrison,
           "damage cap and current turn");
-    check(city.faith.entries.size() == 1 && city.faith.entries[0].type == 3, "other religion removed");
+    check(city.faith.entries.size() == 1 && city.faith.entries[0].m_eReligion == GameCore::ReligionTypes(3), "other religion removed");
     namespace mod = Simulation::Modifiers;
     f.game.turn_state(1).valid = true;
     f.game.player_to_index[1] = 1;

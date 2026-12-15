@@ -1220,7 +1220,7 @@ void CheckLiveAmenities() {
     GameCore::Player::Resources resources{definitions};
     GameCore::Player::Treasury treasury{0};
     GameCore::City::Religion faith;
-    faith.entries = {{5, 2}, {0, 7}, {3, 1}};
+    faith.entries = {{GameCore::ReligionTypes(5), 2, {}, false}, {GameCore::ReligionTypes(0), 7, {}, false}, {GameCore::ReligionTypes(3), 1, {}, false}};
     constexpr std::int32_t types[]{3, 5, 7};
     LuxuryCity cities[]{{id, 4}};
     auto& sources = cities[0].sources;
@@ -1243,7 +1243,7 @@ void CheckLiveAmenities() {
     treasury.SetGoldBalance(-256);
     Check(treasury.ApplyBankruptcyPenalties() == 0 && treasury.GetBankruptcyAmenities() == 1,
         "bankruptcy without a disband");
-    faith.entries[2].followers = 2;
+    faith.entries[2].m_iFollowers = 2;
     weariness.entries.clear();
     Check(GameCore::City::Growth::GetAmenitiesFromLuxuries(amenities) == 1 &&
           GameCore::City::Growth::GetAmenities(sources, standard) == 6, "allocation plus two faith bonuses less bankruptcy");

@@ -169,7 +169,7 @@ void live_fills() {
           "fully loyal branch and clear");
 
     f.faith.players[0].pantheon = 9;
-    r.faith.entries = {{2, 2, 257}, {1, 1, 21}};
+    r.faith.entries = {{GameCore::ReligionTypes(2), 2, GameCore::FixedPoint::FromRaw(257), false}, {GameCore::ReligionTypes(1), 1, GameCore::FixedPoint::FromRaw(21), false}};
     r.faith.majority = 2;
     r.faith.next = 1;
     r.faith.turns = 5;

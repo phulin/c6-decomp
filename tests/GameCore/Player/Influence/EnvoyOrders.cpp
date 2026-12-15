@@ -747,19 +747,19 @@ void real_changes() {
     o.SetTokensReceived(city, sender, 2);
     check(events == "return favor game sent received report " && congress.favor == 12 &&
           congress.favor_earned == 12 && o.GetTokensReceived(city, sender) == 5 &&
-          o.GetMaxTokensReceived(city, sender) == 5 && capital.entries.front().pressure == 30 * 256,
+          o.GetMaxTokensReceived(city, sender) == 5 && capital.entries.front().m_xPressure.raw == 30 * 256,
           "single pressure award, event delta differs from total, equal write silent");
     o.signals = {};
     o.ChangeTokensReceived(city, sender, -1);
     check(p.received[sender] == 1 && o.GetSuzerain(city) == none && p.maximum[sender] == 2 &&
-          capital.entries.front().pressure == 60 * 256 && congress.favor == 12,
+          capital.entries.front().m_xPressure.raw == 60 * 256 && congress.favor == 12,
           "negative delta gives pressure without favor");
     auto* data = religions.EditReligion(1);
     data->SetAwardsEnvoyReligiousPressure(-40);
     check(data->GetAwardsEnvoyReligiousPressure() == -10, "setter adds signed pressure");
     p.minor_bonus = none;
     o.ChangeTokensReceived(city, sender, 1);
-    check(capital.entries.front().pressure == 60 * 256 && congress.favor == 12,
+    check(capital.entries.front().m_xPressure.raw == 60 * 256 && congress.favor == 12,
           "no pressure for nonpositive award and no favor without bonus");
     data->SetAwardsEnvoyReligiousPressure(INT32_MIN);
     check(data->GetAwardsEnvoyReligiousPressure() == INT32_MAX - 9, "envoy pressure wraps");

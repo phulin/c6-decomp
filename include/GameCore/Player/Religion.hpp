@@ -14,6 +14,7 @@
 #include "GameCore/Game/Components.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/City/Growth.hpp"
+#include "GameCore/City/ReligionInCity.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
 #include <cstdint>
@@ -44,17 +45,6 @@ using Id = std::int32_t;
 using Q8 = std::int32_t;
 inline constexpr Id none = -1;
 inline constexpr std::uint32_t minor_level = 0xc2577075;
-
-struct ReligionInCity {
-    Id type = none;
-    std::int32_t followers = 0;
-    Q8 pressure = 0;
-    Q8 remainder = 0;
-    bool initiated = false;
-
-    bool operator==(const ReligionInCity&) const = default;
-};
-using List = std::vector<ReligionInCity>;
 
 struct BeliefDefinitions;
 struct FoundingEffects;
@@ -613,16 +603,16 @@ namespace GameCore::City {
 
 struct Religion {
     const Simulation::Religion::CityView* parent = nullptr;
-    Simulation::Religion::List entries{};
     Simulation::Religion::Id majority = Simulation::Religion::none;
+    ReligionInCityList entries{};
     Simulation::Religion::Id previous_majority = Simulation::Religion::none;
     Simulation::Religion::Id next = Simulation::Religion::none;
     std::int32_t turns = 0;
     std::int32_t pressure_modifier = 0;
-    bool ignore_pressure = false;
-    bool ignore_combat = false;
     Simulation::Religion::Id religious_combat_bonus = 0;
     Simulation::Religion::Id extra_religious_heal = 0;
+    bool ignore_pressure = false;
+    bool ignore_combat = false;
     Simulation::Religion::Id extra_promotions = 0;
     void ChangeNumExtraPromotions(Simulation::Religion::Id delta);
     [[nodiscard]] Simulation::Religion::Id GetNumExtraPromotions() const;
@@ -646,18 +636,18 @@ struct Religion {
     [[nodiscard]] Simulation::Religion::Id GetMajorityReligion() const;
     void SetMajorityReligion(Simulation::Religion::Id type);
     [[nodiscard]] std::int32_t GetNumFollowers(Simulation::Religion::Id type) const;
-    static bool MatchesInitiationQuery(Simulation::Religion::Id type, const Simulation::Religion::ReligionInCity&);
-    static bool MatchesInitiationUpdate(Simulation::Religion::Id type, const Simulation::Religion::ReligionInCity&);
+    static bool MatchesInitiationQuery(Simulation::Religion::Id type, const ReligionInCity&);
+    static bool MatchesInitiationUpdate(Simulation::Religion::Id type, const ReligionInCity&);
     [[nodiscard]] bool HasBeenInitiated(Simulation::Religion::Id type) const;
     void SetInitiated(Simulation::Religion::Id type, bool initiated);
     [[nodiscard]] bool CanConvert(const GameCore::Game::Religion&) const;
-    [[nodiscard]] Simulation::Religion::Id ComputeReligiousMajority(const GameCore::Game::Religion&, const Simulation::Religion::List* list = nullptr) const;
+    [[nodiscard]] Simulation::Religion::Id ComputeReligiousMajority(const GameCore::Game::Religion&, const ReligionInCityList* list = nullptr) const;
     // The population on parent->city must already include the change.
     void DoPopulationChange(std::int32_t delta, const GameCore::Game::Religion&);
     void RecomputeFollowers(Simulation::Religion::Id previous, Simulation::Religion::Id responsible, const GameCore::Game::Religion&);
     void OnPlayerGaveInfluenceToken(const GameCore::Game::Religion&);
-    static void AddReligiousPressureToList(Simulation::Religion::Id type, Simulation::Religion::Q8 amount, Simulation::Religion::List&);
-    static void RemoveOtherReligionsFromList(Simulation::Religion::Id keep, std::int32_t percent, Simulation::Religion::List&);
+    static void AddReligiousPressureToList(Simulation::Religion::Id type, Simulation::Religion::Q8 amount, ReligionInCityList&);
+    static void RemoveOtherReligionsFromList(Simulation::Religion::Id keep, std::int32_t percent, ReligionInCityList&);
     void AddReligiousPressure(Simulation::Religion::Id type, Simulation::Religion::Q8 amount, Simulation::Religion::Id responsible, const GameCore::Game::Religion&);
     void RemoveOtherReligions(Simulation::Religion::Id keep, std::int32_t percent);
     void RemovePressureOneReligion(Simulation::Religion::Id type, Simulation::Religion::Q8 amount, Simulation::Religion::Id responsible, const GameCore::Game::Religion&);
@@ -665,7 +655,7 @@ struct Religion {
     void DoReligionFounded(Simulation::Religion::Id type, const GameCore::Game::Religion&);
     void AddOneFollower(Simulation::Religion::Id type, const GameCore::Game::Religion&);
     void SetAllCityToReligion(Simulation::Religion::Id type, const GameCore::Game::Religion&);
-    void RecomputeFollowersForList(Simulation::Religion::List&) const;
+    void RecomputeFollowersForList(ReligionInCityList&) const;
     void SimulateSpreadReligion(Simulation::Religion::Id type, std::int32_t remove_percent, Simulation::Religion::Q8 amount,
         Simulation::Religion::Id& projected_majority, std::int32_t& followers, const GameCore::Game::Religion&) const;
 
@@ -681,10 +671,10 @@ struct Religion {
 public:
     GameCore::ReligionTypes GetNextReligion() const;
     int GetTurnsToNextReligion() const;
-    // XP2 declaration 0x28af250
-    GameCore::City::Religion & Assign(const GameCore::City::Religion &);
-    // XP2 declaration 0x28c2c50
-    void Destruct();
+    // Linux XP2 RVA 0x28af250
+    Religion& operator=(const Religion&) = default;
+    // Linux XP2 RVA 0x28c2c50
+    ~Religion() = default;
     void DoFoundCity();
 
     Simulation::Religion::Q8 GetAdjacentCityReligiousPressure(Simulation::Religion::Id type, const Religion& source, const GameCore::Game::Religion& game,

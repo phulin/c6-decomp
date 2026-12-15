@@ -587,10 +587,10 @@ void TestAllianceYields() {
           !a.GetReligiousPressureIncreaseFromAlliances(live.city.faith, terms, live.religions),
           "no religion founded by partner");
     live.religions.religions.Edit().push_back({7, 3, {}});
-    live.city.faith.entries = {{2, 5, 100}};
+    live.city.faith.entries = {{GameCore::ReligionTypes(2), 5, GameCore::FixedPoint::FromRaw(100), false}};
     check(a.GetReligiousPressureIncreaseFromAlliances(live.city.faith, terms, live.religions) == 76,
           "pressure only where there are no followers");
-    live.city.faith.entries.push_back({7, 3, 100});
+    live.city.faith.entries.push_back({GameCore::ReligionTypes(7), 3, GameCore::FixedPoint::FromRaw(100), false});
     check(a.GetFaithBonusFromAlliances(terms, live.religions) == 6 * 256 &&
           !a.GetReligiousPressureIncreaseFromAlliances(live.city.faith, terms, live.religions) &&
           pressure.Remove(a, d) && faith.Remove(a, d) && !a.alliance_pressure && !d.alliance_pressure &&

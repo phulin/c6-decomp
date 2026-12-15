@@ -127,24 +127,24 @@ void followers() {
     a.majority = 1;
     b.majority = 2;
     c.majority = 3;
-    a.entries = {{1, 5, 500}, {2, 1, 100}};
-    b.entries = {{2, 5, 500}};
-    c.entries = {{3, 2, 200}};
+    a.entries = {{GameCore::ReligionTypes(1), 5, GameCore::FixedPoint::FromRaw(500), false}, {GameCore::ReligionTypes(2), 1, GameCore::FixedPoint::FromRaw(100), false}};
+    b.entries = {{GameCore::ReligionTypes(2), 5, GameCore::FixedPoint::FromRaw(500), false}};
+    c.entries = {{GameCore::ReligionTypes(3), 2, GameCore::FixedPoint::FromRaw(200), false}};
     auto player = f.make<GameEffects::Requirements::PlayerHasMostReligionFollowers>(0);
     auto team = f.make<GameEffects::Requirements::TeamHasMostReligionFollowers>(0);
     int count = -1;
     std::vector<int> tied;
     check(player->CheckFollowerCount(count, tied) && count == 5 && tied == std::vector{1} &&
           !player->IsMet() && team->IsMet(), "majority followers only, individual tie, team lead");
-    b.entries = {{2, 7, 700}};
+    b.entries = {{GameCore::ReligionTypes(2), 7, GameCore::FixedPoint::FromRaw(700), false}};
     std::vector<const v::Members*> teams;
     check(team->CheckFollowerCount(count, teams) && count == 7 && teams.size() == 1 &&
           team->IsMet() && team->Test() == GameEffects::RequirementState::NotMet, "team tie before turn refresh");
     f.events.turn_started.Emit(7);
     check(!team->IsMet() && !player->CheckFollowerCount(count, tied), "greater rival, tied team");
-    b.entries = {{2, 8, 800}};
+    b.entries = {{GameCore::ReligionTypes(2), 8, GameCore::FixedPoint::FromRaw(800), false}};
     check(!team->CheckFollowerCount(count, teams), "higher team rejects");
-    b.entries = {{2, 4, 400}};
+    b.entries = {{GameCore::ReligionTypes(2), 4, GameCore::FixedPoint::FromRaw(400), false}};
     f.events.turn_started.Emit(8);
     check(player->IsMet() && team->IsMet(), "unique leader after turn");
     check(player->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(), {}, f.subjects[0]}) &&

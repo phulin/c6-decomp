@@ -110,7 +110,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         row.city.population = 3;
         row.view.location = p->location;
         row.faith.Initialize(row.view);
-        row.faith.entries = {{other, 3, 200 * 256}};
+        row.faith.entries = {{GameCore::ReligionTypes(other), 3, 200, false}};
         row.faith.majority = other;
         alive.push_back(&row.faith);
         religions.alive_cities = alive;
@@ -408,8 +408,8 @@ void xp2_start() {
     f.xp.Start(manager, f.node, data);
     check(data.remove && data.action && !manager.unit.CanMove() && state.GetSpreadCharges() == 1 &&
           !manager.operations.IsDelayedDeath(), "XP2 consumes movement");
-    check(city.entries.size() == 2 && city.entries[0].pressure == 100 * 256 &&
-          city.entries[1].pressure == 250 * 256 && city.GetNumFollowers(own) == 2 &&
+    check(city.entries.size() == 2 && city.entries[0].m_xPressure.raw == 100 * 256 &&
+          city.entries[1].m_xPressure.raw == 250 * 256 && city.GetNumFollowers(own) == 2 &&
           city.GetMajorityReligion() == own && city.HasBeenInitiated(own) && city.turns == -1,
           "evict then apply foreign pressure");
     check(f.rewards == std::vector<std::pair<Id, Q8>>{{faith, 9 * 256}, {gold, 6 * 256}} &&
@@ -424,7 +424,7 @@ void xp2_start() {
     check(manager.Execute(f.xp.MakeRequest(f.context)) == ops::Result::started &&
           manager.operations.queue.empty(), "registered XP2 consumes order");
     check(state.GetSpreadCharges() == 0 && f.rewards.size() == 2 &&
-          city.entries[0].pressure == 50 * 256 && city.entries[1].pressure == 500 * 256,
+          city.entries[0].m_xPressure.raw == 50 * 256 && city.entries[1].m_xPressure.raw == 500 * 256,
           "later spread without repeat grant");
     check(manager.operations.IsDelayedDeath() && f.unit().health.delayed_death &&
           !manager.operations.location.IsValid() && f.grants.occupants.GetUnits(origin).empty() &&
@@ -558,7 +558,7 @@ void rejection() {
     state.SetInitiationAmount(20);
     f.unit().health.damage = 99;
     f.xp.Start(manager, f.node, data);
-    check(data.action && city.faith.entries.front().pressure == 200 * 256 &&
+    check(data.action && city.faith.entries.front().m_xPressure.raw == 200 * 256 &&
           city.faith.GetMajorityReligion() == other && f.rewards.empty(), "no new majority");
     f.unchanged_rng();
 

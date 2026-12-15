@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <initializer_list>
 #include <memory>
 #include <new>
 #include <stdexcept>
@@ -102,6 +103,49 @@ public:
     }
     Vector(const Vector&) requires growing_inline = delete;
     Vector& operator=(const Vector&) requires growing_inline = delete;
+    // Some lists start with no block, take their inline buffer on the first
+    // insertion and retain the current allocation across clear and assignment.
+    static constexpr bool lazy_inline = requires(LINEAR_ALLOCATOR& a) { a.GetAlignedBuffer(); };
+    Vector(const Vector& other) requires lazy_inline : Vector() {
+        push_back(other.begin(), other.size());
+    }
+    Vector(std::initializer_list<T> values) requires lazy_inline : Vector() {
+        push_back(values.begin(), values.size());
+    }
+    Vector& operator=(const Vector& other) requires lazy_inline {
+        if (this != &other) {
+            clear();
+            push_back(other.begin(), other.size());
+        }
+        return *this;
+    }
+    bool operator==(const Vector& other) const requires lazy_inline {
+        return size() == other.size() && std::equal(begin(), end(), other.begin());
+    }
+    void reserve(std::size_t count) requires lazy_inline {
+        if (count > UINT32_MAX) throw std::length_error("inline vector overflow");
+        if (count > capacity()) request_block(static_cast<unsigned>(count), true);
+    }
+    void push_back(const T* values, std::size_t count) requires lazy_inline {
+        if (!count) return;
+        if (count > UINT32_MAX - size()) throw std::length_error("inline vector overflow");
+        const auto total = size() + static_cast<unsigned>(count);
+        if (total > capacity()) request_block(total, false);
+        std::uninitialized_copy_n(values, count, end());
+        m_nCurrSize = total;
+    }
+    void push_back(const T& value) requires lazy_inline {
+        if (size() == UINT32_MAX) throw std::length_error("inline vector overflow");
+        if (size() == capacity()) request_block(size() + 1, false, &value);
+        else std::construct_at(end(), value);
+        ++m_nCurrSize;
+    }
+    void push_back() requires lazy_inline {
+        if (size() == UINT32_MAX) throw std::length_error("inline vector overflow");
+        if (size() == capacity()) request_block(size() + 1, false);
+        std::construct_at(end());
+        ++m_nCurrSize;
+    }
     // Player-indexed inline storage never grows beyond the configured slot count.
     static constexpr bool fixed_inline = requires(LINEAR_ALLOCATOR& a) { a.inline_data(); };
     Vector() requires fixed_inline {
@@ -196,6 +240,7 @@ public:
         return data()[m_nCurrSize++];
     }
     T& front() { return data()[0]; }
+    const T& back() const { return data()[size() - 1]; }
     T& back() { return data()[size() - 1]; }
     // Visibility layers keep their cell buffers when the host array grows.
     template<class... Args>
@@ -219,7 +264,27 @@ public:
         return *value;
     }
 private:
+    void request_block(unsigned count, bool exact, const T* append = nullptr) requires lazy_inline {
+        static_assert(std::is_nothrow_move_constructible_v<T> && std::is_nothrow_copy_constructible_v<T>);
+        const bool local = count <= LINEAR_ALLOCATOR::inline_capacity;
+        const auto next = local ? LINEAR_ALLOCATOR::inline_capacity :
+            exact ? count : std::max(count, capacity() * 2);
+        auto* block = local ? this->GetAlignedBuffer() : std::allocator<T>{}.allocate(next);
+        T* old = data();
+        if (old) std::uninitialized_move_n(old, size(), block);
+        // An appended row can refer to the old block.
+        if (append) std::construct_at(block + size(), *append);
+        if (old) {
+            std::destroy_n(old, size());
+            release_block(old);
+        }
+        m_kBlock.pBlock = block;
+        m_kBlock.nElements = next;
+    }
     void release_block(T* block) {
+        if constexpr (lazy_inline) {
+            if (block == this->GetAlignedBuffer()) return;
+        }
         if constexpr (growing_inline) {
             if (block == this->initial_data()) return;
         }
@@ -227,7 +292,7 @@ private:
     }
 public:
     ~Vector() = default;
-    ~Vector() requires (growing_inline || std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> ||
+    ~Vector() requires (lazy_inline || growing_inline || std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> ||
                         std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::DefaultInline<T, 8, 51, 0>>) {
         if (T* data = m_kBlock.pBlock) {
             std::destroy_n(data, m_nCurrSize);

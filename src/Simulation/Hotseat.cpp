@@ -480,7 +480,7 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, GameCore::City
     city.identity.location = city.view.location = host.map.GetPlotXY(center);
     city.identity.original_owner = city.key.owner;
     city.identity.capital = city.original_capital = true;
-    city.faith.entries = {{-1, start.population, start.population * 12800, 0, true}};
+    city.faith.entries = {{GameCore::ReligionTypes(-1), start.population, GameCore::FixedPoint(start.population * 50), true}};
     city.plot_state.center = center;
     city.gold.Initialize(city, {0, 3, h.defs.districts.size(), h.defs.terrains.size()});
     purchase.gold = &city.gold;

@@ -589,7 +589,7 @@ void test_granary() {
     GameCore::Player::Religion founder{0};
     Simulation::Religion::CityView view{city, founder, map.GetPlotXY(center)};
     GameCore::City::Religion belief{&view};
-    belief.entries = {{-1, 1, 12800, 0, true}};
+    belief.entries = {{GameCore::ReligionTypes(-1), 1, GameCore::FixedPoint::FromRaw(12800), true}};
     GameCore::City::Religion* live[] = {&belief};
     GameCore::Game::Religion religions{map, events, {}, {}, live, live};
     World::Religion world_faith;
@@ -774,7 +774,7 @@ void test_granary() {
     check(points.GetPointsEarnedThisTurn(0) == 256 && events.balances == std::vector<int>{128} &&
           world_faith.players[0].faith_q8 == 128,
           "faith credited once before first population change");
-    check(events.reports == 1 && belief.entries == Simulation::Religion::List{{-1, 2, 25600, 0, true}} &&
+    check(events.reports == 1 && belief.entries == GameCore::City::ReligionInCityList{{GameCore::ReligionTypes(-1), 2, GameCore::FixedPoint::FromRaw(25600), true}} &&
           belief.turns == -1 && treasury.GetGoldBalance() == 4352,
           "first activation pressure, followers and tax");
     check(queue.entries.empty() && queue.GetConstructionPlot(granary) == -1 &&
@@ -863,7 +863,7 @@ void test_granary() {
     check(events.balances == std::vector<int>{128, 512} && world_faith.players[0].faith_q8 == 512 &&
           points.GetPointsTotal(0) == 512,
           "unused points increase faith only on the next activation");
-    check(events.reports == 1 && belief.entries[0].pressure == 25600 &&
+    check(events.reports == 1 && belief.entries[0].m_xPressure.raw == 25600 &&
           treasury.GetGoldBalance() == 6144 && treasury.GetLastIncome() == 1792,
           "second activation must collect tax without repeating population effects");
     check(queue.GetCurrentBuildProgress() == 2303 && !buildings.HasBuilding(monument) &&

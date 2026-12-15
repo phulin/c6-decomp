@@ -20,9 +20,16 @@ rva	implementation	test	status	limits
 0x242ca10	GameCore::Player::Religion::ChangeSpreadTradeRoutePressureOriginModifier	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
 0x2767400	GameCore::Game::Religion::GetMinimumFaithNextPantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Current whole faith threshold
 0x2889760	GameCore::Player::Religion::GetReligionBuildingDiscount	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
+0x28af250	GameCore::City::Religion::operator=	tests/GameCore/Player/Religion.cpp construction	implemented	Copies the borrowed parent view, majority, independent native list and remaining fields in declaration order.
+0x28af4d0	GameCore::City::ReligionInCity::ReligionInCity	tests/GameCore/City/ReligionInCity.cpp CheckReligionInCity	implemented	DWARF implicit copy. Copies both Q8 words including the working remainder.
+0x28af5c0	GameCore::City::ReligionInCity::ReligionInCity	tests/GameCore/City/ReligionInCity.cpp CheckReligionInCity	implemented	Native instructions match the copy body. Moving preserves the source fields.
+0x28af660	Types::LinearAlloc::DefaultInlineStatic<GameCore::City::ReligionInCity, 7, Platform::StaticHeapAllocator<51, 0>>::GetAlignedBuffer	tests/GameCore/City/ReligionInCity.cpp CheckReligionInCity	implemented	16-byte aligned inline storage for seven rows. Overflow uses host allocation in place of XP2 pool 51.
 0x28bcd40	GameCore::City::Religion::GetNumExtraPromotions	tests/GameCore/City/Training.cpp CheckReligion	implemented	Live city religion
 0x28bce40	GameCore::City::Religion::Copy	tests/GameCore/Player/Religion.cpp construction	implemented	Parent view shared, city rows copied by value
+0x28c2b80	GameCore::City::ReligionInCity::ReligionInCity	tests/GameCore/City/ReligionInCity.cpp CheckReligionInCity	implemented	Unaffiliated sentinel, zero followers, default Q8 remainder, zero pressure and unpaid initiation.
+0x28c2bc0	GameCore::City::ReligionInCity::ReligionInCity	tests/GameCore/City/ReligionInCity.cpp CheckReligionInCity	implemented	Takes a scaled FixedPoint, with a fresh remainder and supplied initiation flag.
 0x28c2bf0	GameCore::City::Religion::Default	tests/GameCore/Player/Religion.cpp construction	implemented	Named constructor preserves aggregate callers
+0x28c2c50	GameCore::City::Religion::~Religion	tests/GameCore/Player/Religion.cpp construction	implemented	Releases list storage. The borrowed city view has no ownership or cleanup.
 0x28c2c70	GameCore::City::Religion::Initialize	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Borrowed city view
 0x28c2cb0	GameCore::City::Religion::Uninitialize	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Empty return
 0x28c2cc0	GameCore::City::Religion::GetPlayer	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Live owner religion view represents the player lookup
@@ -34,7 +41,7 @@ rva	implementation	test	status	limits
 0x28c3440	GameCore::City::Religion::HasHolySite	tests/GameCore/Player/Religion.cpp outgoing_pressure	implemented	Supplied district and building definition order and presence
 0x28c3530	GameCore::City::Religion::GetNumFollowers	tests/GameCore/Player/Religion.cpp lookup_and_state, majority_and_conquest, change_effects	implemented	First matching row
 0x28c3590	GameCore::City::Religion::DoPopulationChange	tests/GameCore/Player/Religion.cpp granary_and_population	implemented	Caller updates population and citizens first
-0x28c3620	GameCore::City::Religion::AddReligiousPressure	tests/GameCore/Player/Religion.cpp change_effects	implemented	Reason 8 floating text excluded from simulation
+0x28c3620	GameCore::City::Religion::AddReligiousPressure	tests/GameCore/Player/Religion.cpp change_effects, spread_across_inline_limit	implemented	Reason 8 floating text excluded from simulation
 0x28c37f0	GameCore::City::Religion::DoReligionFounded	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Pressure update only, caller manages game religion records
 0x28c38a0	GameCore::City::Religion::RemoveOtherReligions	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Unused player argument omitted, no recomputation
 0x28c38d0	GameCore::City::Religion::PressureNeededForMajority	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Q8 result with staged rounding
@@ -44,11 +51,11 @@ rva	implementation	test	status	limits
 0x28c42b0	GameCore::City::Religion::SetInitiated	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Absent row unchanged
 0x28c4360	GameCore::City::Religion::CanConvert	tests/GameCore/Player/Religion.cpp majority_and_conquest	implemented	Supplied suzerain and adoption effect
 0x28c43e0	GameCore::City::Religion::AddOneFollower	tests/GameCore/Player/Religion.cpp force_followers	implemented	Zero Q8 divisor raises domain error
-0x28c4620	GameCore::City::Religion::SetAllCityToReligion	tests/GameCore/Player/Religion.cpp force_followers	implemented	Caller supplies pressure parameter
-0x28c46d0	GameCore::City::Religion::AddReligiousPressureToList	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Signed Q8 pressure
+0x28c4620	GameCore::City::Religion::SetAllCityToReligion	tests/GameCore/Player/Religion.cpp force_followers, spread_across_inline_limit	implemented	Clear before reading the supplied atheism pressure parameter.
+0x28c46d0	GameCore::City::Religion::AddReligiousPressureToList	tests/GameCore/Player/Religion.cpp change_pressure	implemented	First matching row adds signed Q8 pressure. Missing religion appends an unpaid row.
 0x28c4770	GameCore::City::Religion::RemoveOtherReligionsFromList	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Percentage removal exempts unaffiliated rows
-0x28c48a0	GameCore::City::Religion::RemovePressureOneReligion	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Positive rows retained
-0x28c4a20	GameCore::City::Religion::SimulateSpreadReligion	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Local copy, no signal dispatch
+0x28c48a0	GameCore::City::Religion::RemovePressureOneReligion	tests/GameCore/Player/Religion.cpp change_pressure, spread_across_inline_limit	implemented	Snapshot rows, then rebuild in order with positive pressure only.
+0x28c4a20	GameCore::City::Religion::SimulateSpreadReligion	tests/GameCore/Player/Religion.cpp change_pressure, spread_across_inline_limit	implemented	Local copy, no signal dispatch
 0x28c4b20	GameCore::City::Religion::RecomputeFollowersForList	tests/GameCore/Player/Religion.cpp allocation	implemented	Unused native arguments omitted, zero Q8 divisor raises domain error
 0x28c4d70	GameCore::City::Religion::OnPlayerGaveInfluenceToken	tests/GameCore/Player/Religion.cpp majority_and_conquest	implemented	Caller supplies updated suzerain, unused native arguments omitted
 0x28c4e10	GameCore::City::Religion::SetMajorityReligion	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Preserves previous nonempty majority

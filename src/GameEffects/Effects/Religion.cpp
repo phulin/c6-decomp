@@ -787,24 +787,27 @@ bool TreatHolySiteAsHolyCity::Remove(PlayerReference player) {
 }
 
 // Linux XP2 RVA 0x23d57c0
-bool AdjustPlayerTradeRouteReligiousPressure::Initialize(Simulation::ReligionEffects::Q8 amount_q8, bool from, bool to) {
-    amount = amount_q8 >> 8;
-    origin = from;
-    destination = to;
+bool AdjustPlayerTradeRouteReligiousPressure::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    b_AffectsOrigin = args.GetBooleanValue("Origin", false);
+    b_AffectsDestination = args.GetBooleanValue("Destination", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23d58a0
-bool AdjustPlayerTradeRouteReligiousPressure::Apply(GameCore::Player::Religion& subject) const {
-    if (destination) subject.ChangeSpreadTradeRoutePressureDestinationModifier(amount);
-    if (origin) subject.ChangeSpreadTradeRoutePressureOriginModifier(amount);
+bool AdjustPlayerTradeRouteReligiousPressure::Apply(PlayerReference player) {
+    if (b_AffectsDestination) player->EditReligion()->ChangeSpreadTradeRoutePressureDestinationModifier(m_Amount);
+    if (b_AffectsOrigin) player->EditReligion()->ChangeSpreadTradeRoutePressureOriginModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d58f0
-bool AdjustPlayerTradeRouteReligiousPressure::Remove(GameCore::Player::Religion& subject) const {
-    if (destination) subject.ChangeSpreadTradeRoutePressureDestinationModifier(Simulation::ReligionEffects::negate(amount));
-    if (origin) subject.ChangeSpreadTradeRoutePressureOriginModifier(Simulation::ReligionEffects::negate(amount));
+bool AdjustPlayerTradeRouteReligiousPressure::Remove(PlayerReference player) {
+    if (b_AffectsDestination)
+        player->EditReligion()->ChangeSpreadTradeRoutePressureDestinationModifier(Simulation::ReligionEffects::negate(m_Amount));
+    if (b_AffectsOrigin)
+        player->EditReligion()->ChangeSpreadTradeRoutePressureOriginModifier(Simulation::ReligionEffects::negate(m_Amount));
     return true;
 }
 
@@ -1048,21 +1051,6 @@ const char* AdjustPlayerTradeRouteReligiousPressure::GetTypeName() { return "EFF
 
 // Linux XP2 RVA 0x23d57b0
 void AdjustPlayerTradeRouteReligiousPressure::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2607720
-void AdjustPlayerTradeRouteReligiousPressure::Construct() {
-    /* XP2 assembly
-    0x2607720: push   rbx
-    0x2607721: mov    rbx,rdi
-    0x2607724: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2607729: mov    rax,QWORD PTR [rip+0x1517848]        # 3b1ef78 <vtable for GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure+0xc2f30>
-    0x2607730: add    rax,0x10
-    0x2607734: mov    QWORD PTR [rbx],rax
-    0x2607737: pop    rbx
-    0x2607738: ret
-    */
-    ::xp2::unimplemented(0x2607720);
-}
 
 // Linux XP2 RVA 0x23536a0
 const char* AdjustReligionAwardsEnvoy::GetTypeName() { return "EFFECT_ENABLE_RELIGION_AWARDS_ENVOY"; }

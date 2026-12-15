@@ -566,20 +566,22 @@ void player_rates() {
           !p.GetYieldForPlayer(gold, 63), "unit factors and cleared rates after reset");
 }
 
+namespace rel = Simulation::Religion;
+struct NoEffects final : rel::Effects {
+    void GiveFreeTokenToPlayer(Int, Int) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Int, Int) override {}
+    void ReportReligion(const GameCore::City::Religion&, Int) override {}
+    void PlayerSignal(Int, Int, Int) override {}
+    void SetHasCityConvertedBy(Int, Int, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
+    bool ReligiousAlliance(Int, Int) const override { return false; }
+    Int TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Int, bool) const override {
+        return 0;
+    }
+};
+
 void follower_yield() {
-    namespace rel = Simulation::Religion;
-    struct NoEffects final : rel::Effects {
-        void GiveFreeTokenToPlayer(Int, Int) override {}
-        void CityChangedReligion(GameCore::City::Religion&, Int, Int) override {}
-        void ReportReligion(const GameCore::City::Religion&, Int) override {}
-        void PlayerSignal(Int, Int, Int) override {}
-        void SetHasCityConvertedBy(Int, Int, const GameCore::City::Religion&) override {}
-        void ReportFollowers(const GameCore::City::Religion&) override {}
-        bool ReligiousAlliance(Int, Int) const override { return false; }
-        Int TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Int, bool) const override {
-            return 0;
-        }
-    } effects;
+    NoEffects effects;
     Fixture f;
     GameCore::Game::Religion religion{f.map, effects};
     GameCore::Player::Religion owner{0};
@@ -1325,9 +1327,15 @@ void pressure() {
     g.cities[2].religion = &b;
     g.pressure_origin = 1.25f;
     g.pressure_destination = 2.5f;
-    f.p.pressure_origin_modifier = 33;
-    f.p.pressure_destination_modifier = -33;
-    f.q.pressure_origin_modifier = 50;
+    NoEffects effects;
+    GameCore::Game::Religion religion{f.map, effects};
+    GameCore::Player::Religion first{0}, second{1};
+    rel::ReligionStats first_stats{first, religion}, second_stats{second, religion};
+    f.p.religion = &first_stats;
+    f.q.religion = &second_stats;
+    first.ChangeSpreadTradeRoutePressureOriginModifier(33);
+    first.ChangeSpreadTradeRoutePressureDestinationModifier(-33);
+    second.ChangeSpreadTradeRoutePressureOriginModifier(50);
     check(g.CalculateOriginReligiousPressureFromPotentialRoute(home, foreign, 5) == 425 &&
           g.CalculateDestinationReligiousPressureFromPotentialRoute(home, foreign, 3) == 429 &&
           !g.CalculateOriginReligiousPressureFromPotentialRoute(home, foreign, 3) &&

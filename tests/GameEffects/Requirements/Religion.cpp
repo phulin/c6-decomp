@@ -115,7 +115,7 @@ void city_religion() {
     check(by_type.Initialize(f.params(f.religion_key, f.town)) &&
           by_founder.Initialize(f.params(f.founder, f.town)), "city conditions");
     f.a.SetGainsAllFollowerBeliefs(true);
-    f.first.entries.push_back({3, 1, 50 * 256});
+    f.first.entries.push_back({GameCore::ReligionTypes(3), 1, 50, false});
     f.signals.conversion.Emit(&f.two, -1, 3);
     check(!by_type.IsMet(), "different city ID");
     f.signals.conversion.Emit(&f.other, -1, 3);

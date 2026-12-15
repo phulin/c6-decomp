@@ -73,8 +73,8 @@ struct CityStream {
     std::istream& Read(std::istream&, GameCore::City::Culture::GreatWorkYield&) const;
     std::ostream& Write(std::ostream&, const GameCore::City::Gold&) const;
     std::istream& Read(std::istream&, GameCore::City::Gold&) const;
-    std::ostream& Write(std::ostream&, const Simulation::Religion::ReligionInCity&) const;
-    std::istream& Read(std::istream&, Simulation::Religion::ReligionInCity&) const;
+    std::ostream& Write(std::ostream&, const GameCore::City::ReligionInCity&) const;
+    std::istream& Read(std::istream&, GameCore::City::ReligionInCity&) const;
     std::ostream& Write(std::ostream&, const GameCore::City::Religion&) const;
     std::istream& Read(std::istream&, GameCore::City::Religion&) const;
     std::ostream& Write(std::ostream&, const Relics::Slot&) const;

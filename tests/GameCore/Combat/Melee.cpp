@@ -1182,7 +1182,7 @@ struct Theology : Fixture {
         city.view.location = city.identity.location = to;
         city.faith.Initialize(city.view);
         city.faith.majority = 2;
-        city.faith.entries = {{2, 3, 300 * 256}};
+        city.faith.entries = {{GameCore::ReligionTypes(2), 3, 300, false}};
         religions.ever_alive_cities = affected;
     }
 };
@@ -1339,10 +1339,10 @@ void religious_resolution() {
     check(lost.kills == std::vector<Id>{enemy} && lost.a.move.remaining_q8 == 512 &&
           lost.stages == std::vector{Stage::create_relic, Stage::attacker_defeated, Stage::attacker_death_notice},
           "dead attacker skips movement and reports martyr first");
-    lost.city.faith.entries = {{1, 3, 300 * 256}};
+    lost.city.faith.entries = {{GameCore::ReligionTypes(1), 3, 300, false}};
     lost.city.faith.majority = 1;
     lost.combat_world.AwardPostCombatEffects(defeat);
-    check(lost.city.faith.entries[0].pressure == 50 * 256 && lost.city.faith.entries[1].pressure == 250 * 256 &&
+    check(lost.city.faith.entries[0].m_xPressure.raw == 50 * 256 && lost.city.faith.entries[1].m_xPressure.raw == 250 * 256 &&
           lost.city.faith.majority == 2, "defender victory spreads own religion");
 }
 
@@ -1360,12 +1360,12 @@ void religious_pressure() {
     check(f.city.faith.entries.size() == 1, "barbarian death excluded");
     f.config.slots[enemy].level = Simulation::Religion::minor_level;
     f.combat_world.AwardPostCombatEffects(r);
-    check(f.city.faith.majority == 1 && f.city.faith.entries[1].pressure == 250 * 256,
+    check(f.city.faith.majority == 1 && f.city.faith.entries[1].m_xPressure.raw == 250 * 256,
           "minor defeat and fallback to founded religion");
     auto& rows = f.religions.religions.Edit();
     rows.erase(rows.begin());
     f.combat_world.AwardPostCombatEffects(r);
-    check(f.city.faith.entries.back().type == 1 && f.city.faith.entries.back().pressure == 500 * 256,
+    check(f.city.faith.entries.back().m_eReligion == GameCore::ReligionTypes(1) && f.city.faith.entries.back().m_xPressure.raw == 500 * 256,
           "fallback to majority when no founded religion");
 }
 
@@ -1407,7 +1407,7 @@ void religious_order() {
     check(f.stages == std::vector{Stage::propose, Stage::forget, Stage::defeated, Stage::death_notice,
           Stage::kill_points, Stage::post_combat, Stage::weariness, Stage::stats, Stage::game_signal,
           Stage::player_signal} && !f.a.xp.points && !f.d.xp.points && f.joint.empty(), "effects without XP");
-    check(f.city.faith.entries[0].pressure == 50 * 256 && f.city.faith.entries[1].pressure == 250 * 256 &&
+    check(f.city.faith.entries[0].m_xPressure.raw == 50 * 256 && f.city.faith.entries[1].m_xPressure.raw == 250 * 256 &&
           culture.works.size() == 1 && sites[0].GetGreatWorkInSlot(0, 0) == 0 &&
           f.gameplay.calls == 604 && f.gameplay.seed == 0x85de4f29, "pressure after advance, two rolls and relic");
 }

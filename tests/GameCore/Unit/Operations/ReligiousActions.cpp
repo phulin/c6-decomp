@@ -85,7 +85,7 @@ struct Scenario : Fixture {
         result.identity.location = result.view.location = location;
         result.identity.always_loyal = 1;
         result.faith.Initialize(result.view);
-        result.faith.entries = {{2, 3, 200 * 256}};
+        result.faith.entries = {{GameCore::ReligionTypes(2), 3, 200, false}};
         result.faith.majority = 2;
         cities_in_order.push_back(&result.faith);
         religions.ever_alive_cities = cities_in_order;
@@ -154,20 +154,20 @@ void pressure() {
     auto& neutral = f.city(2, 13, center).faith;
     for (auto* city : f.cities_in_order) city->SetReligionIgnoreCombat(true);
     f.rules.SpreadReligiousPressure(1, 2, center, 0, 50, 100 * 256 + 1, 1);
-    check(ally.entries.size() == 2 && ally.entries[0].pressure == 100 * 256 - 1 &&
-          ally.entries[1].pressure == 50 * 256 && neutral.entries == ally.entries,
+    check(ally.entries.size() == 2 && ally.entries[0].m_xPressure.raw == 100 * 256 - 1 &&
+          ally.entries[1].m_xPressure.raw == 50 * 256 && neutral.entries == ally.entries,
           "wrapped edge, matching winner and non-founder despite immunity");
-    check(loss.entries == rel::List{{2, 3, 200 * 256}} && far.entries == loss.entries,
+    check(loss.entries == GameCore::City::ReligionInCityList{{GameCore::ReligionTypes(2), 3, 200, false}} && far.entries == loss.entries,
           "matching loser immune and foreign gain blocked");
     loss.SetReligionIgnoreCombat(false);
     f.grants.State(1).religion.ChangeCombatLoss(-33);
     f.rules.capture_range = 1;
     f.rules.ApplyReligiousCombatImpact(-1, 2, center, 0, true);
-    check(loss.entries[0].pressure == 117 * 256 && far.entries[0].pressure == 200 * 256,
+    check(loss.entries[0].m_xPressure.raw == 117 * 256 && far.entries[0].m_xPressure.raw == 200 * 256,
           "125 times 67 percent truncates before Q8, capture range");
     f.rules.ApplyReligiousCombatImpact(1, 2, center, 0, false);
-    check(far.entries == rel::List{{2, 3, 200 * 256}} && loss.entries.back().type == 1 &&
-          loss.entries.back().pressure == 250 * 256 && loss.majority == 1,
+    check(far.entries == GameCore::City::ReligionInCityList{{GameCore::ReligionTypes(2), 3, 200, false}} && loss.entries.back().m_eReligion == GameCore::ReligionTypes(1) &&
+          loss.entries.back().m_xPressure.raw == 250 * 256 && loss.majority == 1,
           "victory loss precedes gain and majority update");
     const auto before = loss.entries;
     f.rules.ApplyReligiousCombatImpact(-1, 99, center, 0, true);
@@ -306,7 +306,7 @@ void condemnation() {
     Scenario g;
     auto& victim = g.target(1, 2);
     auto& city = g.city(1, 44, {1, 4}).faith;
-    city.entries.push_back({1, 0, 110 * 256});
+    city.entries.push_back({GameCore::ReligionTypes(1), 0, 110, false});
     auto request = GameCore::Unit::Commands::CondemnHeretic::MakeRequest(g.commands);
     g.commands.Execute(g.actor, request);
     check(!victim.operations.IsDelayedDeath() && g.manager.unit.CanMove() && g.events.empty(),
@@ -322,12 +322,12 @@ void condemnation() {
     g.rules.notify = [&](Notice n) {
         check(n.type == 0x3f11d594 && n.victim == key(victim) && n.actor == key(g.unit) &&
               n.location == center && victim.operations.IsDelayedDeath() && !victim.operations.location.IsValid() &&
-              city.entries.front().pressure == 200 * 256, "notification after removal before pressure");
+              city.entries.front().m_xPressure.raw == 200 * 256, "notification after removal before pressure");
         g.trace += "notice ";
     };
     g.congress.favor_changed = [&](Id, Id amount, Id reason) {
         check(amount == 5 && reason == 1 && g.manager.unit.CanMove() &&
-              city.entries.front().pressure == 75 * 256, "favor after pressure before finish");
+              city.entries.front().m_xPressure.raw == 75 * 256, "favor after pressure before finish");
         g.trace += "favor ";
     };
     g.commands.Execute(g.actor, request);

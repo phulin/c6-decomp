@@ -421,13 +421,14 @@ void growth() {
 }
 
 void religion_and_identity() {
-    Simulation::Religion::ReligionInCity row{0, 2, 251, 7, true};
+    GameCore::City::ReligionInCity row{GameCore::ReligionTypes(0), 2, GameCore::FixedPoint::FromRaw(251), true};
+    row.m_xRemainder.SetRaw(7);
     check(save(row) == words({5, religions[0], 2, 251}) + '\1', "religion excludes remainder");
     load(words({3, UINT32_MAX, 1, 256}), row);
-    check(row.type == -1 && !row.initiated && row.remainder == 7, "old religion row");
+    check(row.m_eReligion == GameCore::ReligionTypes(-1) && !row.m_bInitiationBonusPaid && row.m_xRemainder.raw == 7, "old religion row");
     Fixture a, b;
     auto& r = a.r.faith;
-    r.entries = {{0, 6, 912, 0, true}};
+    r.entries = {{GameCore::ReligionTypes(0), 6, GameCore::FixedPoint::FromRaw(912), true}};
     r.majority = r.previous_majority = 0;
     r.turns = -1;
     r.extra_promotions = 2;
@@ -435,6 +436,15 @@ void religion_and_identity() {
     load(save(r), b.r.faith);
     check(b.r.faith.entries == r.entries && b.r.faith.ignore_pressure && b.r.faith.turns == -1 &&
           b.r.faith.extra_promotions == 2 && b.r.faith.previous_majority == 0, "religion forecast");
+    for (int i = 1; i < 9; ++i) {
+        r.entries.push_back({GameCore::ReligionTypes(0), i, GameCore::FixedPoint::FromRaw(-i), i % 2 != 0});
+        r.entries.back().m_xRemainder.SetRaw(i);
+    }
+    load(save(r), b.r.faith);
+    check(b.r.faith.entries.size() == 9 && b.r.faith.entries.capacity() == 9 &&
+          b.r.faith.entries[7].m_bInitiationBonusPaid && b.r.faith.entries[7].m_xPressure.raw == -7 &&
+          !b.r.faith.entries.back().m_bInitiationBonusPaid && b.r.faith.entries.back().m_xRemainder.IsZero(),
+          "religion load reserves the saved count and reconstructs each transient remainder");
     GameCore::City::PlayerIdentityPresence p{GameCore::PlayerTypes(2), GameCore::FixedPoint::FromRaw(-17), true};
     check(save(p) == words({14, 2, Hash(-17)}) + '\1', "presence rejection flag");
     load(words({5, 3, 4, 78}), p);
@@ -635,7 +645,7 @@ void instance() {
     r.city.growth.food_q8 = 3839;
     r.citizens.plots[0].ordinary = r.citizens.plots[3].ordinary = 1;
     r.citizens.assigned = 1;
-    r.faith.entries = {{-1, 1, 12800, 0, true}};
+    r.faith.entries = {{GameCore::ReligionTypes(-1), 1, GameCore::FixedPoint::FromRaw(12800), true}};
     r.queue.entries.push_back({{ProductionKind::building, 1}});
     r.queue.construction_plots[1] = 502;
     r.queue.buildings_q8[1] = 16639;
@@ -695,7 +705,7 @@ void instance() {
     activate(b, 1, true, two);
     same(save(a.state), save(b.state));
     check(dst.city.population == 2 && dst.city.growth.food_q8 == 767 && dst.buildings.HasBuilding(1) &&
-          dst.faith.entries[0].followers == 2 && dst.queue.overflow_q8 == 1023, "growth after reload");
+          dst.faith.entries[0].m_iFollowers == 2 && dst.queue.overflow_q8 == 1023, "growth after reload");
     Fixture resumed;
     load(save(b.state), resumed.state);
     activate(a, 1, false, one);

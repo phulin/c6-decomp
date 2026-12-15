@@ -58,8 +58,8 @@ rva	implementation	test	status	limits
 0x2c08a40	GameCore::Trade::Manager::CalculateDestinationYieldsFromAttachingResource	tests/GameCore/Player/Trade.cpp batch_yields	implemented	-
 0x2c09140	GameCore::Trade::Manager::CalculateOriginYieldsFromPath	tests/GameCore/Player/Trade.cpp batch_yields	implemented	Resolved transportation inputs, cache or trade path search.
 0x2c095c0	GameCore::Trade::Manager::CalculateDestinationYieldsFromPath	tests/GameCore/Player/Trade.cpp batch_yields	implemented	-
-0x2c0b460	GameCore::Trade::Manager::CalculateOriginReligiousPressureFromPotentialRoute	tests/GameCore/Player/Trade.cpp pressure	implemented	Bound city religion. Supplied parameter and origin owner modifier.
-0x2c0b570	GameCore::Trade::Manager::CalculateDestinationReligiousPressureFromPotentialRoute	tests/GameCore/Player/Trade.cpp pressure	implemented	Bound city religion. Supplied parameter and origin owner modifier.
+0x2c0b460	GameCore::Trade::Manager::CalculateOriginReligiousPressureFromPotentialRoute	tests/GameCore/Player/Trade.cpp pressure, tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	Bound cities use the route owner's live religion. Standalone endpoints use supplied rosters or religion stats. Supplied base pressure.
+0x2c0b570	GameCore::Trade::Manager::CalculateDestinationReligiousPressureFromPotentialRoute	tests/GameCore/Player/Trade.cpp pressure, tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	Bound cities use the route owner's live religion. Standalone endpoints use supplied rosters or religion stats. Supplied base pressure.
 0x2c0bc00	GameCore::Trade::Manager::HasActiveRoute(Map::Plot)	tests/GameCore/Player/Trade.cpp road_queries	implemented	-
 0x2c0bc20	GameCore::Trade::Manager::HasActiveRoute(Int)	tests/GameCore/Player/Trade.cpp road_queries	implemented	-
 0x2c0bc30	GameCore::Trade::Manager::HasActiveRoute(PlotCoord)	tests/GameCore/Player/Trade.cpp road_queries	implemented	-

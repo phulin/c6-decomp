@@ -466,16 +466,16 @@ In& CityStream::ReadGrowth(In& in, State& state) const {
 }
 
 // Linux XP2 RVA 0x28c2810
-Out& CityStream::Write(Out& out, const Simulation::Religion::ReligionInCity& row) const {
-    return put(out, 5, hash(religions, row.type), row.followers, row.pressure, row.initiated);
+Out& CityStream::Write(Out& out, const GameCore::City::ReligionInCity& row) const {
+    return put(out, 5, hash(religions, static_cast<int>(row.m_eReligion)), row.m_iFollowers, row.m_xPressure.raw, row.m_bInitiationBonusPaid);
 }
 
 // Linux XP2 RVA 0x28c2870
-In& CityStream::Read(In& in, Simulation::Religion::ReligionInCity& row) const {
+In& CityStream::Read(In& in, GameCore::City::ReligionInCity& row) const {
     Version v(in);
-    row.type = index(in, religions);
-    get(in, row.followers, row.pressure);
-    v.since(4, row.initiated);
+    row.m_eReligion = GameCore::ReligionTypes(index(in, religions));
+    get(in, row.m_iFollowers, row.m_xPressure.raw);
+    v.since(4, row.m_bInitiationBonusPaid);
     return in;
 }
 
@@ -492,7 +492,13 @@ Out& CityStream::Write(Out& out, const GameCore::City::Religion& r) const {
 In& CityStream::Read(In& in, GameCore::City::Religion& r) const {
     Version v(in);
     r.majority = index(in, religions);
-    read_rows(in, *this, r.entries);
+    r.entries.clear();
+    const auto count = take<Hash>(in);
+    r.entries.reserve(count);
+    for (Hash i = 0; i < count; ++i) {
+        r.entries.push_back();
+        Read(in, r.entries.back());
+    }
     r.next = v.number >= 2 ? index(in, religions) : -1;
     v.since(2, r.turns);
     v.since(3, r.pressure_modifier);

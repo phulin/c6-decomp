@@ -352,10 +352,10 @@ void TestScoreSignals() {
     Test::ConstructionFixture city;
     city.religions.religions.Edit().push_back({2, 0, {1, 1}});
     auto& faith = city.city.faith;
-    faith.entries = {{.type = 2}};
+    faith.entries = {{GameCore::ReligionTypes(2), 0, {}, false}};
     signals.religion_changed.Emit(city.religions, faith, 3);
     signals.religion_changed.Emit(city.religions, faith, 2);
-    faith.entries[0].initiated = true;
+    faith.entries[0].m_bInitiationBonusPaid = true;
     signals.religion_changed.Emit(city.religions, faith, 2);
     check(points[3] == 5, "only an uninitiated city scores for the religion founder");
 

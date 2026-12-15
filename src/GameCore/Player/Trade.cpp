@@ -2718,29 +2718,52 @@ Simulation::Trade::Amounts Manager::CalculateTradeRouteDestinationYields(Simulat
     return total;
 }
 
+namespace {
+const GameCore::City::Religion* route_city_religion(const GameCore::City::Trade* city) {
+    if (!city) return nullptr;
+    return city->m_pCity.IsNULL() ? city->religion : &city->GetCity().GetReligion();
+}
+
+const GameCore::Player::Religion* route_owner_religion(const Manager& game, int owner) {
+    if (game.city_roster) {
+        const auto* player = game.city_roster->grants.game.GetPlayer(owner);
+        return player ? player->GetReligion() : nullptr;
+    }
+    const auto& trade = game.players.at(owner);
+    if (trade.roster) return &trade.roster->religion;
+    return trade.religion ? &trade.religion->owner : nullptr;
+}
+} // namespace
+
 // Linux XP2 RVA 0x2c0b460
 Simulation::Trade::Int Manager::CalculateOriginReligiousPressureFromPotentialRoute(Simulation::Trade::CityID from, Simulation::Trade::CityID to, Simulation::Trade::Int type) const {
-    const auto* source = FindCityTrade(to);
-    if (!source || !source->religion || source->religion->GetMajorityReligion() != type) return 0;
+    const auto* source = route_city_religion(FindCityTrade(to));
+    if (!source || source->GetMajorityReligion() != type) return 0;
     const auto base = Simulation::Trade::fixed(pressure_origin);
     if (from.owner == -1) return base;
-    return Simulation::Trade::add(base, Simulation::Trade::multiply(base, Simulation::Trade::whole(players.at(from.owner).pressure_origin_modifier)) / 100);
+    const auto* religion = route_owner_religion(*this, from.owner);
+    if (!religion) return base;
+    const auto modifier = religion->GetSpreadTradeRoutePressureOriginModifier();
+    return Simulation::Trade::add(base, Simulation::Trade::multiply(base, Simulation::Trade::whole(modifier)) / 100);
 }
 
 // Linux XP2 RVA 0x2c0b570
 Simulation::Trade::Int Manager::CalculateDestinationReligiousPressureFromPotentialRoute(Simulation::Trade::CityID from, Simulation::Trade::CityID, Simulation::Trade::Int type) const {
-    const auto* source = FindCityTrade(from);
-    if (!source || !source->religion || source->religion->GetMajorityReligion() != type) return 0;
+    const auto* source = route_city_religion(FindCityTrade(from));
+    if (!source || source->GetMajorityReligion() != type) return 0;
     const auto base = Simulation::Trade::fixed(pressure_destination);
     if (from.owner == -1) return base;
-    return Simulation::Trade::add(base, Simulation::Trade::multiply(base, Simulation::Trade::whole(players.at(from.owner).pressure_destination_modifier)) / 100);
+    const auto* religion = route_owner_religion(*this, from.owner);
+    if (!religion) return base;
+    const auto modifier = religion->GetSpreadTradeRoutePressureDestinationModifier();
+    return Simulation::Trade::add(base, Simulation::Trade::multiply(base, Simulation::Trade::whole(modifier)) / 100);
 }
 
 Simulation::Trade::Int Manager::TradePressure(const GameCore::City::Religion& source, const GameCore::City::Religion& target,
                            Simulation::Trade::Int type, bool reverse) const {
     const auto endpoints = CityTrades();
-    auto a = std::ranges::find(endpoints, &source, &GameCore::City::Trade::religion);
-    auto b = std::ranges::find(endpoints, &target, &GameCore::City::Trade::religion);
+    auto a = std::ranges::find(endpoints, &source, route_city_religion);
+    auto b = std::ranges::find(endpoints, &target, route_city_religion);
     if (a == endpoints.end() || b == endpoints.end()) return 0;
     if (reverse) std::swap(a, b);
     if (!HasOutgoingRoute((*a)->key, (*b)->key)) return 0;

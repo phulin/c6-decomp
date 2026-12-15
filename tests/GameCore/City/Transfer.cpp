@@ -2529,8 +2529,8 @@ void capture_religion() {
           "dominance persists despite false Apply and Remove");
     const Int expected = 2 * old.faith.PressureNeededForMajority(2);
     auto* result = f.world.Transfer(old, 1, CityTransfer::combat);
-    check(result && !result->faith.entries.empty() && result->faith.entries.back().type == 2 &&
-          result->faith.entries.back().pressure == expected && !f.gameplay.calls,
+    check(result && !result->faith.entries.empty() && result->faith.entries.back().m_eReligion == GameCore::ReligionTypes(2) &&
+          result->faith.entries.back().m_xPressure.raw == expected && !f.gameplay.calls,
           "live adjacent third-party unit changes captured religion without an injected predicate");
 }
 
@@ -2551,8 +2551,8 @@ void pressure_and_failure() {
     const Int expected = 2 * old.faith.PressureNeededForMajority(2);
     auto* next = f.world.Transfer(old, 1, cultural);
     const auto& rows = next->faith.entries;
-    check(visited == std::vector<Hash>{77, 78} && rows.back().type == 2 &&
-          rows.back().pressure == expected, "first adjacent dominant unit doubles required pressure");
+    check(visited == std::vector<Hash>{77, 78} && rows.back().m_eReligion == GameCore::ReligionTypes(2) &&
+          rows.back().m_xPressure.raw == expected, "first adjacent dominant unit doubles required pressure");
     f.cities.plots.at(f.map.GetPlotIndex(center)).impassable = true;
     f.world.effects.dominant = {};
     const auto key = next->key;

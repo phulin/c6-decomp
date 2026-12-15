@@ -28,7 +28,7 @@ void Religion::Fill(const GameCore::City::Religion * pkCityReligion, GameCore::C
     kValues.m_vkReligionsInCity.clear();
     for (const auto& row : pkCityReligion->entries)
         kValues.m_vkReligionsInCity.push_back(
-            {ReligionTypes(row.type), row.followers, FixedPointT<8>::FromRaw(row.pressure)});
+            {row.m_eReligion, row.m_iFollowers, row.m_xPressure});
     kValues.m_vkReligiousPressureSources.clear();
     eastl::vector<GameCore::City::CityReligiousPressure> sources;
     pkCityReligion->GetReligiousPressureBreakdown(sources, game, players, treaties);

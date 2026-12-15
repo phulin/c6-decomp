@@ -59,8 +59,8 @@ rva	implementation	test	status	limits
 0x28be220	Simulation::CityStream::Read(GeneratedPowerSource)	tests/Serialization/CityStream.cpp power	implemented	Pre-v9 fuel and plot defaults.
 0x28be2d0	Simulation::CityStream::Write(CityPower)	tests/Serialization/CityStream.cpp power	implemented	All four source lists and aggregate amounts.
 0x28be390	Simulation::CityStream::Read(CityPower)	tests/Serialization/CityStream.cpp power	implemented	Initializes lists before reading the version.
-0x28c2810	Simulation::CityStream::Write(Simulation::Religion::ReligionInCity)	tests/Serialization/CityStream.cpp religion_and_identity	implemented	Omits the temporary allocation remainder.
-0x28c2870	Simulation::CityStream::Read(Simulation::Religion::ReligionInCity)	tests/Serialization/CityStream.cpp religion_and_identity	implemented	Pre-v4 initiation defaults to false.
+0x28c2810	Simulation::CityStream::Write(GameCore::City::ReligionInCity)	tests/Serialization/CityStream.cpp religion_and_identity	implemented	Omits the temporary allocation remainder.
+0x28c2870	Simulation::CityStream::Read(GameCore::City::ReligionInCity)	tests/Serialization/CityStream.cpp religion_and_identity	implemented	Pre-v4 initiation defaults to false.
 0x28c28e0	Simulation::CityStream::Write(GameCore::City::Religion)	tests/Serialization/CityStream.cpp religion_and_identity	implemented	Ordered entries, forecast and modifiers.
 0x28c29b0	Simulation::CityStream::Read(GameCore::City::Religion)	tests/Serialization/CityStream.cpp religion_and_identity	implemented	Keeps the city view and player binding.
 0x28c6190	Simulation::CityStream::WriteResources	tests/Serialization/CityStream.cpp economy	implemented	Writes the parent component ID before local modifiers.
