@@ -18,19 +18,16 @@ Id add(Id value, Id delta) {
 
 } // namespace
 
-// Linux XP2 RVA 0x1fe4de0
 Id NpcUnit::GetAIType() const { return ai_type; }
 
-// Linux XP2 RVA 0x1fe4e10
 void NpcUnit::SetAIType(Id type) {
     ai_type = type;
-    if (record) record->ai_type = type;
+    if (record) record->SetAIType(GameCore::UnitAITypes(type));
 }
 
-// Linux XP2 RVA 0x1fe4e30
 void NpcUnit::SetBarbarianTribeIndex(Id index) {
     tribe = index;
-    if (record) record->barbarian_tribe = index;
+    if (record) record->SetBarbarianTribeIndex(index);
 }
 
 }

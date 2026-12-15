@@ -1687,8 +1687,42 @@ unsigned Instance::GetAiController() const {
     return controller;
 }
 
+FAutoArchive& Instance::BindArchiveFields() {
+    auto& fields = archive.fields.bound;
+    if (!fields) {
+        auto bound = std::make_unique<FAutoArchive>(this, "Unit");
+        bound->Register("m_eAIType", &ai_type);
+        bound->Register("m_aiController", &controller);
+        bound->Register("m_iBarbarianTribeIndex", &barbarian_tribe);
+        fields = std::move(bound);
+    }
+    return *fields;
+}
+
+void Instance::MarkEdited(const void* field) {
+    auto& fields = BindArchiveFields().variables;
+    auto it = std::ranges::find(fields, field, &FAutoArchive::Variable::value);
+    if (it != fields.end()) it->dirty = true;
+}
+
+// Linux XP2 RVA 0x1fe4de0
+GameCore::UnitAITypes Instance::GetAIType() const { return UnitAITypes(ai_type); }
+
+// Linux XP2 RVA 0x1fe4e10
+void Instance::SetAIType(UnitAITypes aiType) {
+    MarkEdited(&ai_type);
+    ai_type = int(aiType);
+}
+
+// Linux XP2 RVA 0x1fe4e30
+void Instance::SetBarbarianTribeIndex(int index) {
+    MarkEdited(&barbarian_tribe);
+    barbarian_tribe = index;
+}
+
 // Linux XP2 RVA 0x1fe5c10
 void Instance::SetAiController(unsigned value) {
+    MarkEdited(&controller);
     controller = value;
 }
 

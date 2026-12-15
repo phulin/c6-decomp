@@ -1,4 +1,6 @@
 #include "GameCore/AI/CultureAi.hpp"
+#include "ASL/StdLib/Sort.hpp"
+#include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -2112,6 +2114,18 @@ void CultureAi::IncreasePriority(GameCore::CivicTypes civic, GameCore::FixedPoin
 GameCore::FixedPoint CultureAi::GetValueOfPolicy(GameCore::PolicyTypes policy) const {
     if (policy == PolicyTypes{-1}) return {};
     return m_policyAnalyzers.m_value[static_cast<unsigned>(policy)].Value();
+}
+
+void CultureAi::RefreshParkSpots(const Game::NationalParks& parks) {
+    const auto candidates = parks.GetPossibleParks(m_player->GetID());
+    auto& spots = m_nationalParkSpots.edit();
+    spots.resize(candidates.size());
+    std::copy(candidates.begin(), candidates.end(), spots.begin());
+    // Linux XP2 RVA 0x20334b0
+    const auto less = [&parks](int a, int b) {
+        return parks.GetTourismFromParkAt(a) < parks.GetTourismFromParkAt(b);
+    };
+    Simulation::Detail::AslSort(std::span<int>(spots.data(), spots.size()), spots.size(), less);
 }
 
 // Linux XP2 RVA 0x202d150
@@ -5124,7 +5138,13 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
     while (contracts.end() != tail) contracts.erase(contracts.end() - 1);
     m_mustChangePolicies.m_value = false;
 
-    // Congress, national parks and archaeology remain outside this path.
+    // Only a human owner refreshes the plan here (0x202f4bb). NPCs
+    // retain their existing plan when city defense runs.
+    auto* game = m_player->game;
+    if (game && game->GetConfiguration(m_player->GetID()).IsHuman() && game->components)
+        if (const auto* parks = Game::NationalParks::Get(*game->components)) RefreshParkSpots(*parks);
+
+    // Congress, naturalist counts and archaeology remain outside this path.
     if (m_player->GetCulture()->GetProgressingCivic() == -1) QueueNextCivic(CivicTypes{-1});
 
     // XP2 sorts the analysis array itself (0x20339d0) and restores the

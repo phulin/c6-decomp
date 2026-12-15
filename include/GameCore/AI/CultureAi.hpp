@@ -55,6 +55,8 @@ public:
     int EstimatedTimeToResearch(GameCore::CivicTypes civic) const;
     void IncreasePriority(GameCore::CivicTypes civic, GameCore::FixedPoint amount);
     GameCore::FixedPoint GetValueOfPolicy(GameCore::PolicyTypes policy) const;
+    // Park analysis stage of DoTurnActivate, also usable with a borrowed park manager.
+    void RefreshParkSpots(const Game::NationalParks& parks);
     int GetBestParkSpot() const;
     // XP2 declaration 0x202d180
     int GetBestParkTourism() const;

@@ -112,6 +112,7 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Unit/RockBand.hpp"
 #include <cstddef>
 #include <iostream>
 #include <stdexcept>
@@ -6764,6 +6765,10 @@ void cityDefense() {
     weight->SetCollectionIndex(0);
     weight->SetDefaultValue(0.75f);
     weights.push_back(std::move(weight));
+    auto explorer = std::make_unique<PseudoYield>();
+    explorer->SetPseudoYieldType("PSEUDOYIELD_UNIT_EXPLORER");
+    explorer->SetCollectionIndex(1);
+    weights.push_back(std::move(explorer));
     auto& types = const_cast<UnitCollection&>(repository.GetUnitDefinitions());
     UnitAiType role;
     role.SetCollectionIndex(3);
@@ -6796,15 +6801,32 @@ void cityDefense() {
     player.game = &f.game;
     f.game.grants = &f.grants;
     f.game.lists.alive = {0, 1};
-    f.game.turn_state(1).valid = true;
+    f.game.turn_state(1).valid = f.game.turn_state(1).alive = true;
+    player.ai_control = &f.control;
+    GameCore::AI::Military military;
+    player.military_ai = &military;
+    GameCore::Barbarian::Manager barbarians;
+    f.grants.barbarians = &barbarians;
     f.config.slots[1].level = init::major;
     f.config.slots[0].level = Simulation::Religion::minor_level;
     f.turns.players[0].major = false;
     GameCore::AI::Targets targets;
     GameCore::Game::GlobalParameters rules;
     player.external_targets = &targets;
-    Simulation::Movement::Relations relations{2, {0}};
-    targets.relations = &relations;
+    GameCore::Game::DiplomaticRelations relations{2};
+    GameCore::Player::Diplomacy participants[2];
+    for (int id : {0, 1}) {
+        participants[id].player = id;
+        relations.players[id] = &participants[id];
+    }
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{f.game, relations, sessions, 0};
+    Deals::Context context;
+    Diplomacy::WarContext wars{context};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState diplomacy{contacts, proposals};
+    f.game.player_lifecycle.diplomacy = &diplomacy;
+    relations.war_types[0] = 0;
     auto& knowledge = targets.EditKnowledgeBase();
     knowledge.game = &f.game;
     knowledge.parameters = &rules;
@@ -6842,17 +6864,74 @@ void cityDefense() {
     army.m_armySize[0][0].TurnsSinceObservation = 2;
     check(a.CalculateIsUnderThreat() == Priority{7} && !a.underAttack(),
           "five-hex major at defense plus five includes capital, wonder and population");
+    f.game.turn_state(1).alive = false;
+    check(a.CalculateIsUnderThreat() == Priority{-1}, "stale alive list cannot restore wartime margin");
+    f.game.turn_state(1).alive = true;
+    auto& operation = military.install(0x10001, player);
+    operation.m_target.Enemy = GameCore::PlayerTypes{1};
+    operation.m_target.Location = {17, 8};
+    operation.m_treeControlId = 0x10002;
+    f.control.controllers.push_back({operation.m_treeControlId});
+    combat.outer_damage = 1;
+    check(a.CalculateIsUnderThreat() == Priority{-1}, "friendly operation at five suppresses threat despite wall damage");
+    combat.damage = 1;
+    check(a.CalculateIsUnderThreat() == Priority{7}, "garrison damage bypasses operation exclusion");
+    combat.damage = combat.outer_damage = 0;
+    f.control.controllers.pop_back();
+    check(a.CalculateIsUnderThreat() == Priority{7}, "operation missing its controller is inactive");
     relations.war_types[0] = -1;
     check(a.CalculateIsUnderThreat() == Priority{-1}, "peace needs the larger defense margin");
+    participants[1].denounced_turn[0] = 0;
+    check(a.CalculateIsUnderThreat() == Priority{7}, "reverse denouncement uses hostile margin and priority");
+    participants[1].ResetDenouncement(0);
+    participants[0].denounced_turn[1] = 0;
+    check(a.CalculateIsUnderThreat() == Priority{7}, "outgoing denouncement uses hostile margin");
+    participants[0].ResetDenouncement(1);
     sighting(0, {16, 8}, 1);
     check(a.CalculateIsUnderThreat() == Priority{1}, "peaceful threat caps priority at one");
+    relations.SetHasDeclaredFriendship(0, 1, true, 1);
+    check(a.CalculateIsUnderThreat() == Priority{-1}, "declared friends excluded before strength comparison");
+    relations.SetHasDeclaredFriendship(0, 1, false, 2);
     army.Reset();
     relations.war_types[0] = 0;
+    f.config.slots[1].level = init::barbarian;
+    sighting(0, {15, 8}, 0);
+    check(a.CalculateIsUnderThreat() == Priority{7}, "barbarian within three hexes uses hostile margin");
+    barbarians.defender_types.push_back(0);
+    check(a.CalculateIsUnderThreat() == Priority{-1}, "camp defender contributes no attack strength");
+    barbarians.defender_types.clear();
+    f.config.slots[1].level = Simulation::Religion::minor_level;
+    check(a.CalculateIsUnderThreat() == Priority{7}, "enemy minor within three hexes");
+    relations.war_types[0] = -1;
+    participants[0].denounced_turn[1] = 0;
+    check(a.CalculateIsUnderThreat() == Priority{-1}, "denouncement alone cannot admit a peaceful minor");
+    participants[0].ResetDenouncement(1);
+    relations.war_types[0] = 0;
+    f.config.slots[1].level = init::major;
+    auto& observed = *const_cast<GameCore::Definition::Unit*>(types.At(0));
+    observed.SetPseudoYieldReference(weights.At(1));
+    check(a.CalculateIsUnderThreat() == Priority{-1}, "explorers contribute no attack strength");
+    observed.SetPseudoYieldReference(nullptr);
+    army.Reset();
+    auto& siege = *const_cast<GameCore::Definition::Unit*>(types.At(1));
+    siege.SetBombard(5);
+    sighting(1, {15, 8}, 0);
+    check(a.CalculateIsUnderThreat() == Priority{7}, "bombard gets twenty power and bypasses the melee cutoff");
+    siege.SetBombard(0);
+    army.Reset();
     sighting(1, {13, 8}, 0);
     sighting(1, {11, 8}, 1);
     check(a.CalculateIsUnderThreat() == Priority{-1} && !a.underAttack(), "two weak units do not trigger attack");
     sighting(1, {12, 9}, 2);
+    f.config.slots[1].level = init::barbarian;
+    check(a.CalculateIsUnderThreat() == Priority{-1} && a.underAttack(),
+          "nearby barbarians set attack but cannot use the wartime override");
+    f.config.slots[1].level = init::major;
+    auto& fields = a.GetAutoArchive().variables;
+    for (unsigned index : {2, 3, 4, 5}) fields[index].dirty = false;
     f.manager.DoTurnActivate(2, true, f.gameplay);
+    check(fields[2].dirty && fields[3].dirty && fields[4].dirty && fields[5].dirty &&
+          *static_cast<const int*>(fields[4].value) == 2, "activation archives threat, attack, desired and needed counts");
     check(a.GetCityThreat() == 7 && a.underAttack() && a.DefendersNeeded() == 2,
           "first activation counts three nearby units independently of strength and truncates weighted square root");
     army.IncrementTurn();
@@ -6871,7 +6950,11 @@ void cityDefense() {
     weak.SetAiController(999);
     NpcUnit view{999, -1, 0, 3, center, &weak};
     f.control.units.push_back(&view);
+    auto& edits = weak.BindArchiveFields().variables;
+    for (auto& field : edits) field.dirty = false;
     a.AssignDefender(&weak);
+    check(edits[0].dirty && edits[1].dirty && edits[2].dirty, "explicit assignment marks all three unit fields");
+    for (auto& field : edits) field.dirty = false;
     check(weak.GetAiController() == none && weak.ai_type == 4 && weak.barbarian_tribe == int(first) &&
           view.controller == none && view.GetAIType() == 4 && view.tribe == int(first),
           "explicit assignment clears controller and records city");
@@ -6886,6 +6969,9 @@ void cityDefense() {
           "default roles use resolved AI tags");
     GameCore::AI::CultureAi culture;
     player.culture_ai = &culture;
+    culture.BindAnalysis(player, {});
+    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
+    GameCore::Game::NationalParks parks{builder};
     tied.park_charges = 1;
     check(culture.GetBestParkSpot() == -1, "no reserved national park");
     strong.SetAiController(123);
@@ -6899,6 +6985,38 @@ void cityDefense() {
           weak.ai_type == 3 && weak.barbarian_tribe == -1 && strong.barbarian_tribe == int(first) &&
           view.GetAIType() == 3 && view.tribe == -1,
           "surplus scout replaces the first weakest defender in slot order");
+    check(edits[0].dirty && !edits[1].dirty && edits[2].dirty,
+          "replacement edits the old role and affiliation without writing a controller");
+    for (int x : {4, 8}) {
+        for (PlotCoord tile : {PlotCoord{x, 2}, {x - 1, 3}, {x, 3}, {x, 4}}) {
+            auto& plot = f.rules.plots.at(f.map.GetPlotIndex(tile));
+            plot.owner = 0;
+            plot.city_id = first;
+            plot.appeal = x == 4 ? 2 : 3;
+        }
+    }
+    culture.RefreshParkSpots(parks);
+    check(culture.GetBestParkSpot() == f.map.GetPlotIndex(4, 2),
+          "ascending tourism order reverses the two park candidates returned in descending appeal order");
+    tied.SetAiController(111);
+    weak.park_charges = 1;
+    a.CalculateDefendersNeeded();
+    check(a.DefendersNeeded() == 1 && tied.ai_type == 3 && tied.barbarian_tribe == -1 &&
+          tied.GetAiController() == 111 && weak.ai_type == 3 && strong.ai_type == 4,
+          "park releases assigned defender without clearing control and reserves free candidate");
+    auto& ship = recruit(first + 4, 30, 3);
+    auto& mover = f.roster.grants.movement.units.try_emplace(ship.GetID()).first->second;
+    mover.domain = 0;
+    auto& coast = f.cities.plots.at(f.map.GetPlotIndex(13, 8));
+    coast.water = true;
+    coast.landmass = 1;
+    f.cities.landmass_sizes[1] = 9;
+    a.CalculateDefendersNeeded();
+    check(a.DefendersNeeded() == 1 && ship.ai_type == 3, "small lake excludes a live sea unit");
+    f.cities.landmass_sizes[1] = 10;
+    a.CalculateDefendersNeeded();
+    check(!a.DefendersNeeded() && ship.ai_type == 4 && ship.barbarian_tribe == int(first),
+          "ocean-size neighbor admits a sea defender");
     f.record.city.population = 1;
     a.CalculateDefendersNeeded();
     check(a.DefendersNeeded() == -2 && !f.gameplay.calls, "surplus remains signed without dismissals or RNG");
@@ -6906,6 +7024,10 @@ void cityDefense() {
     f.manager.district_strength = nullptr;
     player.culture_ai = nullptr;
     player.external_targets = nullptr;
+    player.ai_control = nullptr;
+    player.military_ai = nullptr;
+    f.grants.barbarians = nullptr;
+    f.game.player_lifecycle.diplomacy = nullptr;
     f.zoning.districts.pop_back();
 }
 

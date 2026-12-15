@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "FAutoArchive.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 
 #include "XP2/Types.hpp"
@@ -248,7 +249,21 @@ struct Instance {
         std::uint8_t priority = 0;
         bool full_payload_delta_union = false;
         void (*formation_changed)(Instance&, Simulation::Initialization::StartingGrants&, Simulation::Initialization::Hash) = nullptr;
+        // Unit slots can be copied during construction. Archive registrations
+        // borrow addresses in the final slot and must never follow a copy.
+        struct Fields {
+            std::unique_ptr<FAutoArchive> bound;
+            Fields() = default;
+            Fields(const Fields&) {}
+            Fields& operator=(const Fields&) { bound.reset(); return *this; }
+        } fields;
     } archive{};
+
+    FAutoArchive& BindArchiveFields();
+    void MarkEdited(const void* field);
+    GameCore::UnitAITypes GetAIType() const;
+    void SetAIType(GameCore::UnitAITypes aiType);
+    void SetBarbarianTribeIndex(int index);
 
 public:
     unsigned GetAiController() const;
