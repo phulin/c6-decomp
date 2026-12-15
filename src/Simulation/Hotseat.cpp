@@ -994,6 +994,7 @@ void GameSession::Hotseat::bind_policy_yields() {
     // The Palace is present throughout the scenario. Resolve its requirement
     // at setup. The native factories resolve both the yield names and amounts.
     m::EffectBindings bindings;
+    bindings.cities = &cities;
     auto& library = bindings.modifiers;
     const auto owned = GameCore::Utilities::MakeHash("COLLECTION_PLAYER_CITIES");
     const auto capital = GameCore::Utilities::MakeHash("COLLECTION_PLAYER_CAPITAL_CITY");

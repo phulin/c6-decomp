@@ -162,8 +162,8 @@ public:
     // XP2 declaration 0x23ee010
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;
-    // XP2 declaration 0x23ee150
-    bool operator<(const GameEffects::IModifierObject & rhs) const;
+    bool operator<(const GameEffects::IModifierObject& rhs) const;
+    bool Less(const ModifierObject& other) const override { return *this < other; }
     ~PlotYields() override;
 };
 
@@ -196,7 +196,6 @@ namespace GameEffects::Collections {
 struct CityPlotYields final : SimpleCollection {
     explicit CityPlotYields(GameCore::City::Placement&);
     ~CityPlotYields() override;
-    std::function<std::optional<Simulation::WorkerCityID>(const Simulation::Modifiers::Object&)> city{};
     bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
     bool ObjectRelevant(const Simulation::Modifiers::Object&) const;
@@ -215,7 +214,6 @@ private:
 struct PlayerPlotYields final : SimpleCollection {
     explicit PlayerPlotYields(GameCore::City::Placement&);
     ~PlayerPlotYields() override;
-    std::function<Simulation::FoundCity::Id(const Simulation::Modifiers::Object&)> player{};
     bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
     bool ObjectRelevant(const Simulation::Modifiers::Object&) const;
@@ -234,7 +232,6 @@ private:
 struct SinglePlotYields final : SimpleCollection {
     explicit SinglePlotYields(GameCore::City::Placement&);
     ~SinglePlotYields() override;
-    std::function<std::optional<Simulation::FoundCity::Id>(const Simulation::Modifiers::Object&)> plot{};
     bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
     bool ObjectRelevant(const Simulation::Modifiers::Object&) const;

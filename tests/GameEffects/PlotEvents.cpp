@@ -1,6 +1,11 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/GameEventHandler.hpp"
+#include "GameEffects/Requirements/Plot.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "DefinitionContext.hpp"
 #include "CombatEventFixture.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -75,6 +80,128 @@ struct Rules : OwnerFixture {
         return def;
     }
 };
+
+void plot_yield_events() {
+    using GameCore::Utilities::MakeHash;
+    Rules f;
+    Test::DefinitionContext catalog(f.game);
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& yields = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
+    auto food = std::make_unique<GameCore::Definition::Yield>();
+    food->SetYieldType("YIELD_FOOD");
+    food->SetCollectionIndex(0);
+    yields.push_back(std::move(food));
+    auto& resources = const_cast<GameCore::Definition::ResourceCollection&>(GameCore::Definitions::GetResourceDefinitions());
+    auto rice = std::make_unique<GameCore::Definition::Resource>();
+    rice->name = "RESOURCE_RICE";
+    rice->collection_index = 0;
+    resources.push_back(std::move(rice));
+    auto& improvements = const_cast<GameCore::Definition::ImprovementCollection&>(GameCore::Definitions::GetImprovementDefinitions());
+    auto farm = std::make_unique<GameCore::Definition::Improvement>();
+    farm->SetImprovementType("IMPROVEMENT_FARM");
+    farm->SetCollectionIndex(1);
+    improvements.push_back(std::move(farm));
+
+    GameCore::Player::Districts districts{{}, {}};
+    GameCore::City::Districts production{districts, f.yields, {&f.district}};
+    f.city.queue.effects.districts = &production;
+    f.city.buildings.entries = {{static_cast<std::int16_t>(f.p.index)}};
+    f.objects.rules[{ev::Source::building, 0}] = {MakeHash("BUILDING_WATER_MILL"), {"WATERMILL_ADDRICEFOOD"}};
+    f.objects.rules[{ev::Source::improvement, 0}] = {MakeHash("IMPROVEMENT_STEPWELL"), {"STEPWELL_FARMADJACENCY_FOOD"}};
+    f.cities.BindPlotYields(f.yields);
+    f.cities.plots[f.p.index].improvement_owner = 0;
+    f.cities.SetPurchasedByCity(f.p.location, 0, f.key.id);
+    const auto& adjacent = *f.map.GetPlot(f.neighbor(0));
+    auto& neighbor = f.yields.plots.at(adjacent.index);
+    neighbor.resource = 0;
+    f.tile.resource = -1;
+    auto bonus = [&](const auto& tile) { return tile.effects->GetPlotYield(GameCore::YieldTypes(0)); };
+    auto& registry = f.cities.PlotModifiers();
+    auto& signals = f.game.GetSignals();
+    req::PlotConditions conditions{f.b, {}};
+    const auto stepwell = registry.GetCollection().front().object;
+    int destroyed = 0;
+    {
+        EffectBindings bindings;
+        bindings.plot_conditions = &conditions;
+        const auto city = MakeHash("MODIFIER_CITY_PLOT_YIELDS_ADJUST_PLOT_YIELD");
+        const auto single = MakeHash("MODIFIER_SINGLE_PLOT_ADJUST_PLOT_YIELDS");
+        const auto owner = MakeHash("OWNER_PLOT_BONUS");
+        const auto effect = MakeHash("EFFECT_ADJUST_PLOT_YIELD");
+        bindings.modifiers.rows = {{MakeHash("COLLECTION_CITY_PLOT_YIELDS"), effect, city},
+                                   {MakeHash("COLLECTION_SINGLE_PLOT_YIELDS"), effect, single},
+                                   {MakeHash("COLLECTION_OWNER"), effect, owner}};
+        GameEffects::Instance game(f.objects.pool, std::move(bindings));
+        auto& system = game.GetModifierSystem();
+        auto& requirements = game.GetRequirementSystem();
+        ev::GameplayEvents events(f.objects, system);
+        check(&game.GetPlotYields() == &registry && registry.system == &system && registry.GetCollection().size() == 1,
+              "placement and instance share existing entries");
+        const auto configure = [&](const char* name, unsigned type, const char* set, const char* id,
+                                   const char* test, const char* key, const char* value) {
+            auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(id, MakeHash(test));
+            leaf->arguments.emplace_back(key, value);
+            requirements.AddRequirementDefinition(leaf);
+            requirements.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+                std::vector<std::string>{id}, set, MakeHash("REQUIREMENTSET_TEST_ALL")));
+            auto definition = f.definition({{"YieldType", "YIELD_FOOD"}, {"Amount", "1"}});
+            definition->id = name;
+            definition->type = type;
+            definition->subject_set = set;
+            system.AddModifierDefinition(definition);
+        };
+        configure("WATERMILL_ADDRICEFOOD", city, "RESOURCE_IS_RICE", "REQUIRES_RICE_IN_PLOT",
+                  "REQUIREMENT_PLOT_RESOURCE_TYPE_MATCHES", "ResourceType", "RESOURCE_RICE");
+        configure("STEPWELL_FARMADJACENCY_FOOD", single, "PLOT_ADJACENT_TO_FARM_REQUIREMENTS", "REQUIRES_PLOT_ADJACENT_FARM",
+                  "REQUIREMENT_PLOT_ADJACENT_IMPROVEMENT_TYPE_MATCHES", "ImprovementType", "IMPROVEMENT_FARM");
+        events.OnBuildingConstructed_AttachGameEffects(&f.city, 0, 77, true);
+        events.OnImprovementConstructed_AttachGameEffects(GameEffects::ImprovementReference(f.cities, &f.p, 0));
+        check(system.GetAllModifiers().size() == 2 && !bonus(f.tile), "Water Mill and Stepwell start without matching plots");
+        f.cities.SetPurchasedByCity(adjacent.location, 0, f.key.id);
+        check(bonus(neighbor) == 1 && !bonus(f.tile), "Water Mill reaches newly purchased rice");
+        neighbor.improvement = 1;
+        signals.improvement_constructed.Emit(&adjacent, GameCore::ImprovementInitializationParameters(1));
+        check(bonus(f.tile) == 1 && bonus(neighbor) == 1, "adjacent farm adds food only to the Stepwell");
+        neighbor.pillaged = true;
+        signals.improvement_pillaged.Emit(&adjacent, 1);
+        check(!bonus(f.tile) && bonus(neighbor) == 1, "farm pillage preserves Water Mill food");
+        neighbor.pillaged = false;
+        signals.improvement_repaired.Emit(&adjacent, 1);
+        check(bonus(f.tile) == 1, "farm repair restores Stepwell food");
+        events.OnImprovementPillaged_DetatchGameEffects(&f.p, 0);
+        check(!bonus(f.tile) && signals.improvement_repaired.Empty(), "Stepwell removal reverses yield and disconnects");
+        events.OnImprovementRepaired_AttachGameEffects(&f.p, 0);
+        const auto previous = f.cities.plots.at(adjacent.index).yield_effect;
+        WorkerCityID other{0, f.key.id + 1};
+        f.cities.players[0].cities.try_emplace(other.id, other, f.religion);
+        f.cities.SetPurchasedByCity(adjacent.location, 0, other.id);
+        check(!registry.GetPlotYields(previous) && !bonus(neighbor) && bonus(f.tile) == 1,
+              "transfer drops the old Water Mill subject without moving the Stepwell");
+        f.cities.SetPurchasedByCity(adjacent.location, 0, f.key.id);
+        check(bonus(neighbor) == 1, "returning plot rejoins Water Mill");
+        events.OnBuildingDestroyed_DetachGameEffects(&f.city, 0, 0, false);
+        check(!bonus(neighbor) && signals.resource_harvested.Empty(), "building destruction removes the rice listener");
+        events.OnBuildingConstructed_AttachGameEffects(&f.city, 0, 77, true);
+        check(bonus(neighbor) == 1 && !signals.resource_harvested.Empty(), "reconstruction scans current plots");
+        auto child = f.definition({{"YieldType", "YIELD_FOOD"}, {"Amount", "2"}});
+        child->type = owner;
+        child->id = "PLOT_CHILD";
+        check(system.AttachModifier(stepwell, child, true).code == 0 &&
+              stepwell->GetOwnedModifiers().size() == 1 && bonus(f.tile) == 3,
+              "a plot subject can own a second live modifier");
+        f.cities.yield_destroyed = [&](const auto& item) {
+            check(item.object->GetOwnedModifiers().empty() && registry.GetCollection().empty() && !neighbor.effects && !f.tile.effects &&
+                  system.GetModifierDefinition("WATERMILL_ADDRICEFOOD"), "plot teardown precedes definition release");
+            ++destroyed;
+        };
+    }
+    f.cities.yield_destroyed = {};
+    check(stepwell->GetPlotYields().GetPlotYield(GameCore::YieldTypes(0)) == 3 && stepwell->GetOnDestroyed().Empty(),
+          "disable precedes plot destruction and suppresses effect reversal");
+    check(destroyed == 2 && !registry.system && registry.GetCollectionItemAddedEvent().Empty() &&
+          signals.improvement_repaired.Empty() && signals.resource_harvested.Empty() &&
+          f.objects.pool.GetObjects().empty() && !f.gameplay.calls, "instance releases plot data, subscriptions and owners");
+}
 
 void formation_class() {
     Rules f;
@@ -351,4 +478,5 @@ int main() {
     artifact();
     district();
     opponent();
+    plot_yield_events();
 }

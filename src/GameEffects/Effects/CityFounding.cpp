@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/CityFounding.hpp"
+#include "GameEffects/Collections/AllPlotYields.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -24,8 +25,10 @@ void RegisterPlotYieldCollections(ModifierRegistry& registry, GameCore::City::Pl
         };
         registry.collections.push_back(std::move(factory));
     };
+    bind.operator()<GameEffects::Collections::AllPlotYields>();
     bind.operator()<GameEffects::Collections::CityPlotYields>();
     bind.operator()<GameEffects::Collections::PlayerPlotYields>();
+    bind.operator()<GameEffects::Collections::SinglePlotYields>();
 }
 
 } // namespace Simulation::Modifiers
@@ -466,57 +469,10 @@ std::string PlotYields::ToString() const {
     ::xp2::unimplemented(0x23ee010);
 }
 
-// XP2 pending 0x23ee150
-bool PlotYields::operator<(const GameEffects::IModifierObject & rhs) const {
-    /* XP2 assembly
-    0x23ee150: push   rbp
-    0x23ee151: push   r15
-    0x23ee153: push   r14
-    0x23ee155: push   r12
-    0x23ee157: push   rbx
-    0x23ee158: mov    rbx,rsi
-    0x23ee15b: mov    r12,rdi
-    0x23ee15e: movabs r14,0xf7ff8c89c67b0fa9
-    0x23ee168: movabs r15,0x4003d094d30ce7a4
-    0x23ee172: mov    rax,QWORD PTR [rbx]
-    0x23ee175: mov    rdi,rbx
-    0x23ee178: call   QWORD PTR [rax+0x10]
-    0x23ee17b: mov    rdi,rax
-    0x23ee17e: mov    rsi,rdx
-    0x23ee181: mov    rdx,r15
-    0x23ee184: mov    rcx,r14
-    0x23ee187: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x23ee18c: test   al,al
-    0x23ee18e: je     23ee1b1
-    0x23ee190: mov    rdi,r12
-    0x23ee193: call   1f56b20 <GameEffects::Objects::ModifierObject::GetInstanceId() const@plt>
-    0x23ee198: mov    ebp,eax
-    0x23ee19a: mov    rax,QWORD PTR [rbx]
-    0x23ee19d: mov    rdi,rbx
-    0x23ee1a0: call   QWORD PTR [rax+0x28]
-    0x23ee1a3: cmp    ebp,eax
-    0x23ee1a5: setl   al
-    0x23ee1a8: pop    rbx
-    0x23ee1a9: pop    r12
-    0x23ee1ab: pop    r14
-    0x23ee1ad: pop    r15
-    0x23ee1af: pop    rbp
-    0x23ee1b0: ret
-    0x23ee1b1: mov    rax,QWORD PTR [rbx]
-    0x23ee1b4: mov    rdi,rbx
-    0x23ee1b7: call   QWORD PTR [rax+0x10]
-    0x23ee1ba: mov    rdi,rax
-    0x23ee1bd: mov    rsi,rdx
-    0x23ee1c0: mov    rdx,r15
-    0x23ee1c3: mov    rcx,r14
-    0x23ee1c6: pop    rbx
-    0x23ee1c7: pop    r12
-    0x23ee1c9: pop    r14
-    0x23ee1cb: pop    r15
-    0x23ee1cd: pop    rbp
-    0x23ee1ce: jmp    1f0cb20 <Types::operator<(Types::guid_t, Types::guid_t)@plt>
-    */
-    ::xp2::unimplemented(0x23ee150);
+// Linux XP2 RVA 0x23ee150
+bool PlotYields::operator<(const GameEffects::IModifierObject& rhs) const {
+    if (rhs.GetTypeId() != GetTypeId()) return rhs.GetTypeId() < GetTypeId();
+    return GetInstanceId() < rhs.GetInstanceId();
 }
 
 // Linux XP2 RVA 0x2438c80

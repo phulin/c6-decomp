@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+namespace Simulation::Requirements { struct PlotConditions; }
 namespace Simulation::Diplomacy { struct DiplomacyEffectContext; }
 namespace Simulation::Initialization { struct StartingGrants; }
 
@@ -173,6 +174,8 @@ struct EffectBindings {
     std::function<void(Validation&)> before_load, after_load;
     Diplomacy::DiplomacyEffectContext* diplomacy = nullptr;
     Initialization::StartingGrants* unit_grants = nullptr;
+    GameCore::City::Placement* cities = nullptr;
+    Requirements::PlotConditions* plot_conditions = nullptr;
 };
 
 }
@@ -182,6 +185,7 @@ namespace GameEffects {
 class Instance {
 public:
     explicit Instance(ObjectPool&, Simulation::Modifiers::EffectBindings = {});
+    ~Instance();
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;
     void Initialize();
@@ -221,9 +225,9 @@ public:
     // Linux XP2 RVA 0x23292b0
     const CombatProposals& GetCombatProposals() const { return combat_; }
     // Linux XP2 RVA 0x23292c0
-    PlotYields& GetPlotYields() { return plots_; }
+    PlotYields& GetPlotYields() { return *plots_; }
     // Linux XP2 RVA 0x23292d0
-    const PlotYields& GetPlotYields() const { return plots_; }
+    const PlotYields& GetPlotYields() const { return *plots_; }
 private:
     ObjectPool& pool_;
     Simulation::Modifiers::EffectBindings bindings_;
@@ -235,11 +239,7 @@ private:
     MetaDataProvider metadata_;
     TextProvider text_;
     CombatProposals combat_;
-    PlotYields plots_;
-
-public:
-    // XP2 declaration 0x23284e0
-    void Destruct();
+    std::shared_ptr<PlotYields> plots_;
 };
 
 } // namespace GameEffects

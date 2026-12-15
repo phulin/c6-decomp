@@ -1,17 +1,17 @@
 rva	implementation	test	status	limits
 0x2373b90	GameEffects::Requirements::AdjacentPlotRequirement::AdjacentPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp adjacency	implemented	Caller supplies arguments and events.
-0x2373ba0	GameEffects::Requirements::AdjacentPlotRequirement::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp adjacency	implemented	Caller supplies arguments and events.
+0x2373ba0	GameEffects::Requirements::AdjacentPlotRequirement::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp adjacency	implemented	Resolves MinRange and MaxRange, defaults to one, preserves the low byte after Q8 conversion.
 0x2373ca0	GameEffects::Requirements::AdjacentPlotRequirement::TestPlot	tests/GameEffects/Requirements/Plot.cpp adjacency	implemented	-
 0x2389e60	GameEffects::Requirements::PlotAdjacentBuildingTypeMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
-0x2389ec0	GameEffects::Requirements::PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Caller supplies arguments and events.
+0x2389ec0	GameEffects::Requirements::PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Resolves BuildingType and binds game construction, destruction and pillage signals.
 0x238a1a0	GameEffects::Requirements::PlotAdjacentBuildingTypeMatches::TestAdjacentPlot	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	-
 0x238a250	GameEffects::Requirements::PlotAdjacentBuildingTypeMatches::OnBuildingChanged	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	-
 0x238a270	GameEffects::Requirements::PlotAdjacentFeatureTypeMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
-0x238a290	GameEffects::Requirements::PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp features	implemented	Subscribes to the game signal bus. Caller supplies plot queries.
+0x238a290	GameEffects::Requirements::PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp features	implemented	Resolves FeatureType and subscribes to feature signals.
 0x238a4e0	GameEffects::Requirements::PlotAdjacentFeatureTypeMatches::TestAdjacentPlot	tests/GameEffects/Requirements/Plot.cpp features	implemented	-
 0x238a510	GameEffects::Requirements::PlotAdjacentFeatureTypeMatches::OnFeaturePlacedOrRemoved	tests/GameEffects/Requirements/Plot.cpp features	implemented	-
 0x238b590	GameEffects::Requirements::PlotAdjacentImprovementTypeMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
-0x238b5b0	GameEffects::Requirements::PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	Subscribes to the game signal bus. Caller supplies plot queries.
+0x238b5b0	GameEffects::Requirements::PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	Resolves ImprovementType and subscribes to construction, destruction, pillage and repair. Stepwell check uses live placement.
 0x238b920	GameEffects::Requirements::PlotAdjacentImprovementTypeMatches::TestAdjacentPlot	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	-
 0x238b960	GameEffects::Requirements::PlotAdjacentImprovementTypeMatches::OnImprovementConstructedOrDestroyed	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	-
 0x238b980	GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
@@ -29,7 +29,7 @@ rva	implementation	test	status	limits
 0x238c2f0	GameEffects::Requirements::PlotAdjacentToRiver::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
 0x238c310	GameEffects::Requirements::PlotAdjacentToRiver::TestPlot	tests/GameEffects/Requirements/Plot.cpp physical	implemented	-
 0x238c350	GameEffects::Requirements::PlotAdjacentToWonder::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
-0x238c370	GameEffects::Requirements::PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Caller supplies arguments and events.
+0x238c370	GameEffects::Requirements::PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Subscribes to game building construction, destruction and pillage signals.
 0x238c610	GameEffects::Requirements::PlotAdjacentToWonder::TestAdjacentPlot	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	-
 0x238c680	GameEffects::Requirements::PlotAdjacentToWonder::OnBuildingConstructed	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	-
 0x238c700	GameEffects::Requirements::PlotAdjacentToWonder::OnBuildingDestroyed	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	-
@@ -37,11 +37,11 @@ rva	implementation	test	status	limits
 0x238cbe0	GameEffects::Requirements::PlotDistrictIsDefended::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
 0x238cc00	GameEffects::Requirements::PlotDistrictIsDefended::TestPlot	tests/GameEffects/Requirements/Plot.cpp districts	implemented	Live placed district with bound combat.
 0x238cc50	GameEffects::Requirements::PlotFeatureTagMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
-0x238cc70	GameEffects::Requirements::PlotFeatureTagMatches::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp features	implemented	Subscribes to the game signal bus. Caller supplies plot queries.
+0x238cc70	GameEffects::Requirements::PlotFeatureTagMatches::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp features	implemented	Reads Tag and subscribes to game feature signals. Requires a tag repository.
 0x238cf20	GameEffects::Requirements::PlotFeatureTagMatches::TestPlot	tests/GameEffects/Requirements/Plot.cpp features	implemented	-
 0x238cf80	GameEffects::Requirements::PlotFeatureTagMatches::OnFeaturePlacedOrRemoved	tests/GameEffects/Requirements/Plot.cpp features	implemented	-
 0x238cf90	GameEffects::Requirements::PlotFeatureTypeMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
-0x238cfe0	GameEffects::Requirements::PlotFeatureTypeMatches::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp features	implemented	Subscribes to the game signal bus. Caller supplies plot queries.
+0x238cfe0	GameEffects::Requirements::PlotFeatureTypeMatches::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp features	implemented	Resolves FeatureType and subscribes to game feature signals.
 0x238d230	GameEffects::Requirements::PlotFeatureTypeMatches::TestPlot	tests/GameEffects/Requirements/Plot.cpp features	implemented	-
 0x238d260	GameEffects::Requirements::PlotFeatureTypeMatches::OnFeaturePlacedOrRemoved	tests/GameEffects/Requirements/Plot.cpp features	implemented	-
 0x238d270	GameEffects::Requirements::PlotHasAnyImprovement::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
@@ -50,7 +50,7 @@ rva	implementation	test	status	limits
 0x238d600	GameEffects::Requirements::PlotHasAnyImprovement::OnImprovementConstructedOrDestroyed	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	-
 0x238ddc0	GameEffects::Requirements::PlotImprovementTypeMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
 0x238dde0	GameEffects::Requirements::PlotImprovementTypeMatches::OnInitialize	tests/GameEffects/Requirements/Plot.cpp improvements, stock_plot_yields	implemented	Stock definition arguments take precedence over supplied plot arguments. Subscribes to the game signal bus.
-0x238e2d0	GameEffects::Requirements::PlotImprovementTypeMatches::Test	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	Subject player and preview bindings supplied.
+0x238e2d0	GameEffects::Requirements::PlotImprovementTypeMatches::Test	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	Reads the plot yield preview override through IPlotYieldsInterface when available.
 0x238e3a0	GameEffects::PlotYieldData::GetImprovementOverride	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	Read the immutable preview override from the subject’s embedded data.
 0x238e3b0	GameEffects::Requirements::PlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	-
 0x238e6b0	GameEffects::Requirements::PlotIsCoast::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
@@ -85,13 +85,13 @@ rva	implementation	test	status	limits
 0x238fd40	GameEffects::Requirements::PlotResourceVisible::TestPlot	tests/GameEffects/Requirements/Plot.cpp resources	implemented	-
 0x238fdb0	GameEffects::Requirements::PlotResourceVisible::OnTileResourceVisiblityChanged	tests/GameEffects/Requirements/Plot.cpp resources	implemented	-
 0x238fe10	GameEffects::Requirements::PlotTerrainClassMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
-0x238fe90	GameEffects::Requirements::PlotTerrainClassMatches::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp terrain_types	implemented	Caller supplies arguments and events.
+0x238fe90	GameEffects::Requirements::PlotTerrainClassMatches::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp terrain_types	implemented	Resolves TerrainClass to the definition hash. The terrain class index table is supplied.
 0x238ff00	GameEffects::Requirements::PlotTerrainClassMatches::TestPlot	tests/GameEffects/Requirements/Plot.cpp terrain_types	implemented	Resolved terrain class hash table.
 0x238ffb0	GameEffects::Requirements::PlotTerrainTypeMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
-0x238ffd0	GameEffects::Requirements::PlotTerrainTypeMatches::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp terrain_types	implemented	Caller supplies arguments and events.
+0x238ffd0	GameEffects::Requirements::PlotTerrainTypeMatches::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp terrain_types	implemented	Resolves TerrainType from active definitions.
 0x2390040	GameEffects::Requirements::PlotTerrainTypeMatches::TestPlot	tests/GameEffects/Requirements/Plot.cpp terrain_types	implemented	-
 0x23c4760	GameEffects::Requirements::PlotAdjacentDistrictTypeMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
-0x23c4780	GameEffects::Requirements::PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp adjacent_districts	implemented	Caller supplies arguments and events.
+0x23c4780	GameEffects::Requirements::PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp adjacent_districts	implemented	Resolves DistrictType. Watches the game construction and destruction signals only.
 0x23c49b0	GameEffects::Requirements::PlotAdjacentDistrictTypeMatches::TestAdjacentPlot	tests/GameEffects/Requirements/Plot.cpp adjacent_districts	implemented	-
 0x23c4a30	GameEffects::Requirements::PlotAdjacentDistrictTypeMatches::OnDistrictBuiltOrDestroyed	tests/GameEffects/Requirements/Plot.cpp adjacent_districts	implemented	-
 0x23c5c90	GameEffects::Requirements::PlotDistrictIsFunctioning::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
@@ -135,16 +135,16 @@ rva	implementation	test	status	limits
 0x23c7bc0	GameEffects::Requirements::PlotIsMountain::TestPlot	tests/GameEffects/Requirements/Plot.cpp physical	implemented	-
 0x23fd010	GameEffects::Requirements::AdjacentPlotRequirement::TestPlot lambda fixed plot	tests/GameEffects/Requirements/Plot.cpp adjacency	implemented	-
 0x23fd1b0	GameEffects::Requirements::AdjacentPlotRequirement::TestPlot lambda mobile	tests/GameEffects/Requirements/Plot.cpp adjacency	implemented	-
-0x24055c0	GameEffects::Requirements::PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize lambda construction/destruction	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Caller supplies arguments and events.
-0x24056a0	GameEffects::Requirements::PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize lambda pillage	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Caller supplies arguments and events.
+0x24055c0	GameEffects::Requirements::PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize lambda construction/destruction	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Uses game signal payloads.
+0x24056a0	GameEffects::Requirements::PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize lambda pillage	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Uses game signal payloads.
 0x2405780	GameEffects::Requirements::PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize lambda placed/removed	tests/GameEffects/Requirements/Plot.cpp features	implemented	Receives the game signal payload.
 0x2405a20	GameEffects::Requirements::PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize lambda constructed	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	Reference projected to its type.
 0x2405b40	GameEffects::Requirements::PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize lambda destroyed	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	Filters on the player argument passed as improvement type. Reference projected to its type.
 0x2405c60	GameEffects::Requirements::PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize lambda pillaged/repaired	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	Reference projected to its type.
 0x2405d80	GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches::AdjacentPlotRequirement_OnInitialize lambda harvested	tests/GameEffects/Requirements/Plot.cpp resources	implemented	Caller supplies arguments and events.
-0x2405f40	GameEffects::Requirements::PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize lambda construction	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Caller supplies arguments and events.
-0x2406020	GameEffects::Requirements::PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize lambda destruction	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Caller supplies arguments and events.
-0x2406100	GameEffects::Requirements::PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize lambda pillage	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Caller supplies arguments and events.
+0x2405f40	GameEffects::Requirements::PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize lambda construction	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Uses game signal payloads.
+0x2406020	GameEffects::Requirements::PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize lambda destruction	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Uses game signal payloads.
+0x2406100	GameEffects::Requirements::PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize lambda pillage	tests/GameEffects/Requirements/Plot.cpp building_sites	implemented	Uses game signal payloads.
 0x24062c0	GameEffects::Requirements::PlotFeatureTagMatches::PlotRequirement_OnInitialize lambda placed/removed	tests/GameEffects/Requirements/Plot.cpp features	implemented	Receives the game signal payload.
 0x24063a0	GameEffects::Requirements::PlotFeatureTypeMatches::PlotRequirement_OnInitialize lambda placed/removed	tests/GameEffects/Requirements/Plot.cpp features	implemented	Receives the game signal payload.
 0x2406480	GameEffects::Requirements::PlotHasAnyImprovement::PlotRequirement_OnInitialize lambda constructed	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	Receives the game signal payload.
@@ -160,8 +160,8 @@ rva	implementation	test	status	limits
 0x24075e0	GameEffects::Requirements::PlotResourceTypeMatches::PlotRequirement_OnInitialize lambda harvested move	tests/GameEffects/Requirements/Plot.cpp subscription_lifetimes	implemented	Transfers the typed weak pointer and clears both source words. Compiler-generated closure member.
 0x2407620	GameEffects::Requirements::PlotResourceTypeMatches::PlotRequirement_OnInitialize lambda harvested	tests/GameEffects/Requirements/Plot.cpp resources	implemented	Locks the typed weak pointer for the duration of the callback.
 0x2407740	GameEffects::Requirements::PlotResourceVisible::PlotRequirement_OnInitialize lambda tile visibility	tests/GameEffects/Requirements/Plot.cpp resources	implemented	Receives the game signal payload.
-0x2416f70	GameEffects::Requirements::PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize lambda constructed	tests/GameEffects/Requirements/Plot.cpp adjacent_districts	implemented	Caller supplies arguments and events.
-0x2417050	GameEffects::Requirements::PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize lambda changed	tests/GameEffects/Requirements/Plot.cpp adjacent_districts	implemented	Caller supplies arguments and events.
+0x2416f70	GameEffects::Requirements::PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize lambda constructed	tests/GameEffects/Requirements/Plot.cpp adjacent_districts	implemented	Uses game signal payloads.
+0x2417050	GameEffects::Requirements::PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize lambda changed	tests/GameEffects/Requirements/Plot.cpp adjacent_districts	implemented	Uses game signal payloads.
 0x2417b90	GameEffects::Requirements::PlotDistrictIsFunctioning::PlotRequirement_OnInitialize lambda constructed	tests/GameEffects/Requirements/Plot.cpp districts	implemented	Caller supplies arguments and events.
 0x2417c70	GameEffects::Requirements::PlotDistrictIsFunctioning::PlotRequirement_OnInitialize lambda changed	tests/GameEffects/Requirements/Plot.cpp districts	implemented	Caller supplies arguments and events.
 0x2417d50	GameEffects::Requirements::PlotDistrictTagMatches::PlotRequirement_OnInitialize lambda constructed	tests/GameEffects/Requirements/Plot.cpp districts	implemented	Caller supplies arguments and events.
@@ -180,6 +180,15 @@ rva	implementation	test	status	limits
 0x2418810	GameEffects::Requirements::PlotHasAnyResource::PlotRequirement_OnInitialize lambda harvested	tests/GameEffects/Requirements/Plot.cpp resources	implemented	Locks the typed weak pointer for the duration of the callback.
 0x2418970	GameEffects::Requirements::PlotHasAnyResource::PlotRequirement_OnInitialize lambda owner_visibility move	tests/GameEffects/Requirements/Plot.cpp subscription_lifetimes	implemented	Transfers the typed weak pointer and clears both source words. Compiler-generated closure member.
 0x24189b0	GameEffects::Requirements::PlotHasAnyResource::PlotRequirement_OnInitialize lambda owner visibility	tests/GameEffects/Requirements/Plot.cpp resources	implemented	Locks the typed weak pointer for the duration of the callback.
+0x253fcb0	GameEffects::Requirements::PlotAdjacentToRiver::PlotAdjacentToRiver	tests/GameEffects/Requirements/Plot.cpp test_constructors, registration	implemented	Constructs PlotRequirement with borrowed plot queries. XP2 initializes the vtable after the base constructor.
+0x2545b80	GameEffects::Requirements::PlotIsCoast::PlotIsCoast	tests/GameEffects/Requirements/Plot.cpp test_constructors, registration	implemented	Constructs PlotRequirement with borrowed plot queries. XP2 initializes the vtable after the base constructor.
+0x2546b40	GameEffects::Requirements::PlotIsFreshWater::PlotIsFreshWater	tests/GameEffects/Requirements/Plot.cpp test_constructors, registration	implemented	Constructs PlotRequirement with borrowed plot queries. XP2 initializes the vtable after the base constructor.
+0x2547320	GameEffects::Requirements::PlotIsHills::PlotIsHills	tests/GameEffects/Requirements/Plot.cpp test_constructors, registration	implemented	Constructs PlotRequirement with borrowed plot queries. XP2 initializes the vtable after the base constructor.
+0x25482e0	GameEffects::Requirements::PlotIsOwnerCapitalContinent::PlotIsOwnerCapitalContinent	tests/GameEffects/Requirements/Plot.cpp test_constructors, registration	implemented	Constructs PlotRequirement with borrowed plot queries. XP2 initializes the vtable after the base constructor.
+0x254bdf0	GameEffects::Requirements::PlotTerrainClassMatches::PlotTerrainClassMatches	tests/GameEffects/Requirements/Plot.cpp test_constructors, registration	implemented	Constructs PlotRequirement with borrowed plot queries. XP2 initializes the vtable after the base constructor.
+0x254c600	GameEffects::Requirements::PlotTerrainTypeMatches::PlotTerrainTypeMatches	tests/GameEffects/Requirements/Plot.cpp test_constructors, registration	implemented	Constructs PlotRequirement with borrowed plot queries. XP2 initializes the vtable after the base constructor.
+0x25d88f0	GameEffects::Requirements::PlotIsImpassable::PlotIsImpassable	tests/GameEffects/Requirements/Plot.cpp test_constructors, registration	implemented	Constructs PlotRequirement with borrowed plot queries. XP2 initializes the vtable after the base constructor.
+0x25d90d0	GameEffects::Requirements::PlotIsMountain::PlotIsMountain	tests/GameEffects/Requirements/Plot.cpp test_constructors, registration	implemented	Constructs PlotRequirement with borrowed plot queries. XP2 initializes the vtable after the base constructor.
 0x2641520	GameEffects::Requirements::PlotImprovedResourceClassTypeMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
 0x2641540	GameEffects::Requirements::PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/Plot.cpp improved_resources, stock_plot_yields	implemented	Stock definition arguments take precedence over supplied plot arguments. Subscribes to the game signal bus.
 0x26419b0	GameEffects::Requirements::PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize lambda harvested copy	tests/GameEffects/Requirements/Plot.cpp subscription_lifetimes	implemented	Copies the typed weak pointer and retains its control block. Compiler-generated closure member.

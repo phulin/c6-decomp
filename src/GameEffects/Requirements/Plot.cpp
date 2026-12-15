@@ -1,6 +1,10 @@
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Requirements/Plot.hpp"
+#include "GameEffects/Requirements/PlotUnit.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/TerrainClass.hpp"
 #include "GameEffects/Requirements/PlotNearCapital.hpp"
 #include "GameEffects/Requirements/PlotImprovementTagMatches.hpp"
 #include "GameEffects/Requirements/PlotAnyAdjacentResource.hpp"
@@ -24,6 +28,59 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 
 namespace Simulation::Requirements {
+
+namespace {
+template<class T>
+const T* Interface(const Object& object) {
+    auto* target = const_cast<GameEffects::IModifierObject*>(object.get());
+    return target ? target->TryQueryInterface<T>() : nullptr;
+}
+} // namespace
+
+void PlotConditions::RegisterPlotYieldRequirements(GameEffects::RequirementSystem& system) {
+    using namespace GameEffects::Requirements;
+    if (!subject.plot) {
+        subject.plot = [this](const Object& object) -> const Plot* {
+            const auto* view = Interface<GameEffects::IPlotInterface>(object);
+            if (!view) return nullptr;
+            if (const auto* plot = view->GetPlot()) return &plot->plot;
+            return terrain.world.build.yields.map.GetPlot(view->GetPlotIndex());
+        };
+        subject.plot_index = [](const Object& object) {
+            const auto* view = Interface<GameEffects::IPlotInterface>(object);
+            return view ? view->GetPlotIndex() : -1;
+        };
+        has_plot = [](const Object& object) { return Interface<GameEffects::IPlotInterface>(object) != nullptr; };
+        fixed_location = [](const Object& object) {
+            const auto* view = Interface<GameEffects::IPlotInterface>(object);
+            return view && view->IsFixedLocation();
+        };
+    }
+    if (!player) player = [](const Object& object) {
+        const auto* view = Interface<GameEffects::IPlayerInterface>(object);
+        return view ? int(view->GetPlayerId()) : -1;
+    };
+    if (!city_owner) city_owner = [](const Object& object) {
+        const auto* view = Interface<GameEffects::ICityInterface>(object);
+        return view ? int(view->GetCityComponentId().GetOwner()) : -1;
+    };
+
+    for (const auto name : {
+        PlotAdjacentBuildingTypeMatches::GetTypeName(), PlotAdjacentDistrictTypeMatches::GetTypeName(),
+        PlotAdjacentFeatureTypeMatches::GetTypeName(), PlotAdjacentImprovementTypeMatches::GetTypeName(),
+        PlotAdjacentToCoast::GetTypeName(), PlotAdjacentToOwner::GetTypeName(), PlotAdjacentToRiver::GetTypeName(),
+        PlotAdjacentToWonder::GetTypeName(), PlotFeatureTagMatches::GetTypeName(), PlotFeatureTypeMatches::GetTypeName(),
+        PlotHasAnyFeature::GetTypeName(), PlotHasAnyImprovement::GetTypeName(), PlotHasAnyResource::GetTypeName(),
+        PlotImprovementTypeMatches::GetTypeName(), PlotImprovedResourceClassTypeMatches::GetTypeName(),
+        PlotIsCoast::GetTypeName(), PlotIsFreshWater::GetTypeName(), PlotIsHills::GetTypeName(),
+        PlotIsImpassable::GetTypeName(), PlotIsMountain::GetTypeName(), PlotIsOwnerCapitalContinent::GetTypeName(),
+        PlotResourceClassTypeMatches::GetTypeName(), PlotResourceTypeMatches::GetTypeName(),
+        PlotResourceVisible::GetTypeName(), PlotTerrainClassMatches::GetTypeName(), PlotTerrainTypeMatches::GetTypeName()
+    }) {
+        const auto type = GameCore::Utilities::MakeHash(name.data());
+        if (!system.GetRequirementFactoryByType(type)) Register(system, type, name);
+    }
+}
 
 GameCore::Game::Signals& PlotConditions::GetSignals() const {
     return terrain.world.build.game.grants.game.GetSignals();
@@ -198,9 +255,10 @@ bool AdjacentPlotRequirement::AdjacentPlotRequirement_OnInitialize(const Simulat
 
 // Linux XP2 RVA 0x2373ba0
 bool AdjacentPlotRequirement::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    const auto args = Arguments(parameters);
-    minimum_ = static_cast<std::uint8_t>(Simulation::PlayerEffects::AsInt(args.min_range_q8));
-    maximum_ = static_cast<std::uint8_t>(Simulation::PlayerEffects::AsInt(args.max_range_q8));
+    const auto defaults = Arguments(parameters);
+    ArgumentProcessor args(parameters.definition->GetArguments(), {});
+    minimum_ = static_cast<std::uint8_t>(Simulation::PlayerEffects::AsInt(args.GetNumericValue("MinRange", defaults.min_range_q8)));
+    maximum_ = static_cast<std::uint8_t>(Simulation::PlayerEffects::AsInt(args.GetNumericValue("MaxRange", defaults.max_range_q8)));
     return AdjacentPlotRequirement_OnInitialize(parameters);
 }
 
@@ -243,7 +301,10 @@ std::string_view PlotAdjacentFeatureTypeMatches::GetTypeName() { return "REQUIRE
 
 // Linux XP2 RVA 0x238a290
 bool PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    feature_ = Arguments(p).feature;
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    feature_ = args.FindArgument("FeatureType")
+        ? Int(args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX))
+        : Arguments(p).feature;
     mutable_ = MutableFeature(feature_);
     WatchFeature(
         // Linux XP2 RVA 0x2405780
@@ -307,7 +368,8 @@ std::string_view PlotFeatureTagMatches::GetTypeName() { return "REQUIREMENT_PLOT
 
 // Linux XP2 RVA 0x238cc70
 bool PlotFeatureTagMatches::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    tag_ = Arguments(p).tag;
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    tag_ = args.FindArgument("Tag") ? args.GetStringValue("Tag", "") : Arguments(p).tag;
     WatchFeature(
         // Linux XP2 RVA 0x24062c0
         [this](const Plot*, Int) { OnFeaturePlacedOrRemoved(); });
@@ -333,7 +395,10 @@ std::string_view PlotFeatureTypeMatches::GetTypeName() { return "REQUIREMENT_PLO
 
 // Linux XP2 RVA 0x238cfe0
 bool PlotFeatureTypeMatches::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    feature_ = Arguments(p).feature;
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    feature_ = args.FindArgument("FeatureType")
+        ? Int(args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX))
+        : Arguments(p).feature;
     mutable_ = MutableFeature(feature_);
     WatchFeature(
         // Linux XP2 RVA 0x24063a0
@@ -410,7 +475,10 @@ std::string_view PlotTerrainClassMatches::GetTypeName() { return "REQUIREMENT_PL
 
 // Linux XP2 RVA 0x238fe90
 bool PlotTerrainClassMatches::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    hash_ = Arguments(p).terrain_class;
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    hash_ = args.FindArgument("TerrainClass")
+        ? Hash(args.GetDefinitionHash("TerrainClass", GameCore::Definitions::GetTerrainClassDefinitions(), 0))
+        : Arguments(p).terrain_class;
     return true;
 }
 
@@ -432,7 +500,10 @@ std::string_view PlotTerrainTypeMatches::GetTypeName() { return "REQUIREMENT_PLO
 
 // Linux XP2 RVA 0x238ffd0
 bool PlotTerrainTypeMatches::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    terrain_ = Arguments(p).terrain;
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    terrain_ = args.FindArgument("TerrainType")
+        ? Int(args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX))
+        : Arguments(p).terrain;
     return true;
 }
 
@@ -554,7 +625,10 @@ std::string_view PlotAdjacentImprovementTypeMatches::GetTypeName() { return "REQ
 
 // Linux XP2 RVA 0x238b5b0
 bool PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    improvement_ = Arguments(p).improvement;
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    improvement_ = args.FindArgument("ImprovementType")
+        ? Int(args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX))
+        : Arguments(p).improvement;
     events_.Clear();
     // The destruction callback passes the player argument in edx to the type filter.
     auto& signals = data_.GetSignals();
@@ -677,9 +751,10 @@ GameEffects::RequirementState PlotImprovementTypeMatches::Test() {
     if (!data_.subject.plot || (data_.has_plot && !data_.has_plot(GetSubject()))) return GameEffects::RequirementState::NeverMet;
     const auto* plot = data_.subject.plot(GetSubject());
     if (!plot) return GameEffects::RequirementState::NotMet;
-    if (data_.plot_yields) {
-        const auto* yields = data_.plot_yields(GetSubject());
-        const auto type = yields ? int(yields->GetPlotYields().GetImprovementOverride()) : -1;
+    const IPlotYieldsInterface* yields = data_.plot_yields ? data_.plot_yields(GetSubject())
+        : Simulation::Requirements::Interface<IPlotYieldsInterface>(GetSubject());
+    if (yields) {
+        const auto type = int(yields->GetPlotYields().GetImprovementOverride());
         if (type != -1 && type == improvement_) return GameEffects::RequirementState::Met;
     }
     const auto& builder = data_.terrain.world.build;
@@ -977,16 +1052,20 @@ std::string_view PlotAdjacentBuildingTypeMatches::GetTypeName() { return "REQUIR
 
 // Linux XP2 RVA 0x2389ec0
 bool PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    building_ = Arguments(p).building;
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    building_ = args.FindArgument("BuildingType")
+        ? Int(args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), UINT32_MAX))
+        : Arguments(p).building;
     if (building_ == -1) return false;
     events_.Clear();
+    auto& signals = data_.GetSignals();
     // Linux XP2 RVA 0x24055c0
-    const auto change = [this](Int, Int building) { OnBuildingChanged(building); };
-    events_.handles.push_back(data_.building_constructed.Subscribe(change));
-    events_.handles.push_back(data_.building_destroyed.Subscribe(change));
-    events_.handles.push_back(data_.building_pillage.Subscribe(
+    const auto change = [this](const GameCore::City::Instance*, Int building, Int, bool) { OnBuildingChanged(building); };
+    events_.handles.push_back(signals.building_constructed.Subscribe(change));
+    events_.handles.push_back(signals.building_destroyed.Subscribe(change));
+    events_.handles.push_back(signals.building_pillage_changed.Subscribe(
         // Linux XP2 RVA 0x24056a0
-        [this](Int, Int building) { OnBuildingChanged(building); }));
+        [this](const GameCore::City::Instance*, Int building, bool) { OnBuildingChanged(building); }));
     return true;
 }
 
@@ -1012,15 +1091,22 @@ std::string_view PlotAdjacentToWonder::GetTypeName() { return "REQUIREMENT_PLOT_
 // Linux XP2 RVA 0x238c370
 bool PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
     events_.Clear();
-    events_.handles.push_back(data_.building_constructed.Subscribe(
+    auto& signals = data_.GetSignals();
+    events_.handles.push_back(signals.building_constructed.Subscribe(
         // Linux XP2 RVA 0x2405f40
-        [this](Int owner, Int building) { OnBuildingConstructed(owner, building); }));
-    events_.handles.push_back(data_.building_destroyed.Subscribe(
+        [this](const GameCore::City::Instance* city, Int building, Int, bool) {
+            OnBuildingConstructed(city, GameCore::BuildingTypes(building));
+        }));
+    events_.handles.push_back(signals.building_destroyed.Subscribe(
         // Linux XP2 RVA 0x2406020
-        [this](Int owner, Int building) { OnBuildingDestroyed(owner, building); }));
-    events_.handles.push_back(data_.building_pillage.Subscribe(
+        [this](const GameCore::City::Instance* city, Int building, Int, bool) {
+            OnBuildingDestroyed(city, GameCore::BuildingTypes(building));
+        }));
+    events_.handles.push_back(signals.building_pillage_changed.Subscribe(
         // Linux XP2 RVA 0x2406100
-        [this](Int owner, Int building) { OnBuildingPillageChanged(owner, building); }));
+        [this](const GameCore::City::Instance* city, Int building, bool) {
+            OnBuildingPillageChanged(city, GameCore::BuildingTypes(building));
+        }));
     return true;
 }
 
@@ -1033,18 +1119,18 @@ GameEffects::RequirementState PlotAdjacentToWonder::TestAdjacentPlot(const Plot*
 }
 
 // Linux XP2 RVA 0x238c680
-void PlotAdjacentToWonder::OnBuildingConstructed(Int owner, Int building) {
-    RefreshWonder(*this, owner, building);
+void PlotAdjacentToWonder::OnBuildingConstructed(const GameCore::City::Instance* city, GameCore::BuildingTypes building) {
+    if (city) RefreshWonder(*this, city->GetOwner(), int(building));
 }
 
 // Linux XP2 RVA 0x238c700
-void PlotAdjacentToWonder::OnBuildingDestroyed(Int owner, Int building) {
-    RefreshWonder(*this, owner, building);
+void PlotAdjacentToWonder::OnBuildingDestroyed(const GameCore::City::Instance* city, GameCore::BuildingTypes building) {
+    if (city) RefreshWonder(*this, city->GetOwner(), int(building));
 }
 
 // Linux XP2 RVA 0x238c780
-void PlotAdjacentToWonder::OnBuildingPillageChanged(Int owner, Int building) {
-    RefreshWonder(*this, owner, building);
+void PlotAdjacentToWonder::OnBuildingPillageChanged(const GameCore::City::Instance* city, GameCore::BuildingTypes building) {
+    if (city) RefreshWonder(*this, city->GetOwner(), int(building));
 }
 
 // Linux XP2 RVA 0x238cbe0
@@ -1061,12 +1147,22 @@ std::string_view PlotAdjacentDistrictTypeMatches::GetTypeName() { return "REQUIR
 
 // Linux XP2 RVA 0x23c4780
 bool PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    district_ = Arguments(p).district;
-    WatchDistricts(false,
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    district_ = args.FindArgument("DistrictType")
+        ? Int(args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX))
+        : Arguments(p).district;
+    events_.Clear();
+    auto& signals = data_.GetSignals();
+    events_.handles.push_back(signals.district_constructed.Subscribe(
         // Linux XP2 RVA 0x2416f70
-        [this](const Simulation::DistrictWork& district) { OnDistrictBuiltOrDestroyed(district); },
+        [this](Simulation::DistrictWork* district, bool) {
+            if (district) OnDistrictBuiltOrDestroyed(*district);
+        }));
+    events_.handles.push_back(signals.district_destroyed.Subscribe(
         // Linux XP2 RVA 0x2417050
-        [this](const Simulation::DistrictWork& district) { OnDistrictBuiltOrDestroyed(district); });
+        [this](const Simulation::DistrictWork* district) {
+            if (district) OnDistrictBuiltOrDestroyed(*district);
+        }));
     return true;
 }
 
@@ -1649,20 +1745,8 @@ PlotAdjacentToNaturalWonder::PlotAdjacentToNaturalWonder(Simulation::Requirement
 // Linux XP2 RVA 0x238c300
 void PlotAdjacentToRiver::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x253fcb0
-void PlotAdjacentToRiver::Construct() {
-    /* XP2 assembly
-    0x253fcb0: push   rbx
-    0x253fcb1: mov    rbx,rdi
-    0x253fcb4: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x253fcb9: mov    rax,QWORD PTR [rip+0x15d7e08]        # 3b17ac8 <vtable for GameEffects::Requirements::PlotAdjacentToRiver+0xc9fb0>
-    0x253fcc0: add    rax,0x10
-    0x253fcc4: mov    QWORD PTR [rbx],rax
-    0x253fcc7: pop    rbx
-    0x253fcc8: ret
-    */
-    ::xp2::unimplemented(0x253fcb0);
-}
+// Linux XP2 RVA 0x253fcb0
+PlotAdjacentToRiver::PlotAdjacentToRiver(Simulation::Requirements::PlotConditions& data) : PlotLeaf(data) {}
 
 // Linux XP2 RVA 0x238c360
 void PlotAdjacentToWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -1813,20 +1897,8 @@ void PlotImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x238e6c0
 void PlotIsCoast::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2545b80
-void PlotIsCoast::Construct() {
-    /* XP2 assembly
-    0x2545b80: push   rbx
-    0x2545b81: mov    rbx,rdi
-    0x2545b84: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x2545b89: mov    rax,QWORD PTR [rip+0x15c0880]        # 3b06410 <vtable for GameEffects::Requirements::PlotIsCoast+0xb85d8>
-    0x2545b90: add    rax,0x10
-    0x2545b94: mov    QWORD PTR [rbx],rax
-    0x2545b97: pop    rbx
-    0x2545b98: ret
-    */
-    ::xp2::unimplemented(0x2545b80);
-}
+// Linux XP2 RVA 0x2545b80
+PlotIsCoast::PlotIsCoast(Simulation::Requirements::PlotConditions& data) : PlotLeaf(data) {}
 
 // Linux XP2 RVA 0x238e700
 void PlotIsCoastalLand::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -1849,56 +1921,20 @@ void PlotIsCoastalLand::Construct() {
 // Linux XP2 RVA 0x238e740
 void PlotIsFreshWater::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2546b40
-void PlotIsFreshWater::Construct() {
-    /* XP2 assembly
-    0x2546b40: push   rbx
-    0x2546b41: mov    rbx,rdi
-    0x2546b44: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x2546b49: mov    rax,QWORD PTR [rip+0x15c3fa8]        # 3b0aaf8 <vtable for GameEffects::Requirements::PlotIsFreshWater+0xbcac0>
-    0x2546b50: add    rax,0x10
-    0x2546b54: mov    QWORD PTR [rbx],rax
-    0x2546b57: pop    rbx
-    0x2546b58: ret
-    */
-    ::xp2::unimplemented(0x2546b40);
-}
+// Linux XP2 RVA 0x2546b40
+PlotIsFreshWater::PlotIsFreshWater(Simulation::Requirements::PlotConditions& data) : PlotLeaf(data) {}
 
 // Linux XP2 RVA 0x238e780
 void PlotIsHills::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2547320
-void PlotIsHills::Construct() {
-    /* XP2 assembly
-    0x2547320: push   rbx
-    0x2547321: mov    rbx,rdi
-    0x2547324: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x2547329: mov    rax,QWORD PTR [rip+0x15d6b70]        # 3b1dea0 <vtable for GameEffects::Requirements::PlotIsHills+0xcfd68>
-    0x2547330: add    rax,0x10
-    0x2547334: mov    QWORD PTR [rbx],rax
-    0x2547337: pop    rbx
-    0x2547338: ret
-    */
-    ::xp2::unimplemented(0x2547320);
-}
+// Linux XP2 RVA 0x2547320
+PlotIsHills::PlotIsHills(Simulation::Requirements::PlotConditions& data) : PlotLeaf(data) {}
 
 // Linux XP2 RVA 0x23c7b60
 void PlotIsImpassable::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25d88f0
-void PlotIsImpassable::Construct() {
-    /* XP2 assembly
-    0x25d88f0: push   rbx
-    0x25d88f1: mov    rbx,rdi
-    0x25d88f4: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x25d88f9: mov    rax,QWORD PTR [rip+0x153fe70]        # 3b18770 <vtable for GameEffects::Requirements::PlotIsImpassable+0xc1408>
-    0x25d8900: add    rax,0x10
-    0x25d8904: mov    QWORD PTR [rbx],rax
-    0x25d8907: pop    rbx
-    0x25d8908: ret
-    */
-    ::xp2::unimplemented(0x25d88f0);
-}
+// Linux XP2 RVA 0x25d88f0
+PlotIsImpassable::PlotIsImpassable(Simulation::Requirements::PlotConditions& data) : PlotLeaf(data) {}
 
 // Linux XP2 RVA 0x238e7c0
 void PlotIsLake::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -1921,38 +1957,14 @@ void PlotIsLake::Construct() {
 // Linux XP2 RVA 0x23c7bb0
 void PlotIsMountain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25d90d0
-void PlotIsMountain::Construct() {
-    /* XP2 assembly
-    0x25d90d0: push   rbx
-    0x25d90d1: mov    rbx,rdi
-    0x25d90d4: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x25d90d9: mov    rax,QWORD PTR [rip+0x1531a70]        # 3b0ab50 <vtable for GameEffects::Requirements::PlotIsMountain+0xb36e8>
-    0x25d90e0: add    rax,0x10
-    0x25d90e4: mov    QWORD PTR [rbx],rax
-    0x25d90e7: pop    rbx
-    0x25d90e8: ret
-    */
-    ::xp2::unimplemented(0x25d90d0);
-}
+// Linux XP2 RVA 0x25d90d0
+PlotIsMountain::PlotIsMountain(Simulation::Requirements::PlotConditions& data) : PlotLeaf(data) {}
 
 // Linux XP2 RVA 0x238e800
 void PlotIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25482e0
-void PlotIsOwnerCapitalContinent::Construct() {
-    /* XP2 assembly
-    0x25482e0: push   rbx
-    0x25482e1: mov    rbx,rdi
-    0x25482e4: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x25482e9: mov    rax,QWORD PTR [rip+0x15ce698]        # 3b16988 <vtable for GameEffects::Requirements::PlotIsOwnerCapitalContinent+0xc8650>
-    0x25482f0: add    rax,0x10
-    0x25482f4: mov    QWORD PTR [rbx],rax
-    0x25482f7: pop    rbx
-    0x25482f8: ret
-    */
-    ::xp2::unimplemented(0x25482e0);
-}
+// Linux XP2 RVA 0x25482e0
+PlotIsOwnerCapitalContinent::PlotIsOwnerCapitalContinent(Simulation::Requirements::PlotConditions& data) : PlotLeaf(data) {}
 
 // Linux XP2 RVA 0x238f250
 void PlotResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -1995,37 +2007,13 @@ void PlotTerrainClassMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x254bdf0
-void PlotTerrainClassMatches::Construct() {
-    /* XP2 assembly
-    0x254bdf0: push   rbx
-    0x254bdf1: mov    rbx,rdi
-    0x254bdf4: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x254bdf9: mov    rax,QWORD PTR [rip+0x15d09f0]        # 3b1c7f0 <vtable for GameEffects::Requirements::PlotTerrainClassMatches+0xce218>
-    0x254be00: add    rax,0x10
-    0x254be04: mov    QWORD PTR [rbx],rax
-    0x254be07: pop    rbx
-    0x254be08: ret
-    */
-    ::xp2::unimplemented(0x254bdf0);
-}
+// Linux XP2 RVA 0x254bdf0
+PlotTerrainClassMatches::PlotTerrainClassMatches(Simulation::Requirements::PlotConditions& data) : PlotLeaf(data) {}
 
 // Linux XP2 RVA 0x238ffc0
 void PlotTerrainTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x254c600
-void PlotTerrainTypeMatches::Construct() {
-    /* XP2 assembly
-    0x254c600: push   rbx
-    0x254c601: mov    rbx,rdi
-    0x254c604: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
-    0x254c609: mov    rax,QWORD PTR [rip+0x15c8650]        # 3b14c60 <vtable for GameEffects::Requirements::PlotTerrainTypeMatches+0xc6588>
-    0x254c610: add    rax,0x10
-    0x254c614: mov    QWORD PTR [rbx],rax
-    0x254c617: pop    rbx
-    0x254c618: ret
-    */
-    ::xp2::unimplemented(0x254c600);
-}
+// Linux XP2 RVA 0x254c600
+PlotTerrainTypeMatches::PlotTerrainTypeMatches(Simulation::Requirements::PlotConditions& data) : PlotLeaf(data) {}
 
 } // namespace GameEffects::Requirements

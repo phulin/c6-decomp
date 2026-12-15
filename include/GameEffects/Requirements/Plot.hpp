@@ -78,6 +78,7 @@ struct PlotConditions {
     PlotCoord Location(const Object&) const;
     bool Fixed(const Object&) const;
     bool SameUnit(const Object&, const Unit&) const;
+    void RegisterPlotYieldRequirements(GameEffects::RequirementSystem&);
     bool RegisterUnitPlot(GameEffects::RequirementSystem&, std::uint32_t type, std::string_view name);
     bool SubjectAt(const Object&, const Plot*) const;
     bool Register(GameEffects::RequirementSystem&, std::uint32_t type, std::string_view name);
@@ -202,14 +203,12 @@ public:
 
 // Linux XP2 RVA 0x2435400
 struct PlotAdjacentToRiver final : Simulation::Requirements::PlotLeaf {
-    using Simulation::Requirements::PlotLeaf::PlotLeaf;
+    explicit PlotAdjacentToRiver(Simulation::Requirements::PlotConditions&);
     static std::string_view GetTypeName();
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x253fcb0
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x238ce70
@@ -247,14 +246,12 @@ public:
 
 // Linux XP2 RVA 0x2435440
 struct PlotIsCoast final : Simulation::Requirements::PlotLeaf {
-    using Simulation::Requirements::PlotLeaf::PlotLeaf;
+    explicit PlotIsCoast(Simulation::Requirements::PlotConditions&);
     static std::string_view GetTypeName();
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2545b80
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x2435460
@@ -271,26 +268,22 @@ public:
 
 // Linux XP2 RVA 0x2435480
 struct PlotIsFreshWater final : Simulation::Requirements::PlotLeaf {
-    using Simulation::Requirements::PlotLeaf::PlotLeaf;
+    explicit PlotIsFreshWater(Simulation::Requirements::PlotConditions&);
     static std::string_view GetTypeName();
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2546b40
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x24354a0
 struct PlotIsHills final : Simulation::Requirements::PlotLeaf {
-    using Simulation::Requirements::PlotLeaf::PlotLeaf;
+    explicit PlotIsHills(Simulation::Requirements::PlotConditions&);
     static std::string_view GetTypeName();
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2547320
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x24354c0
@@ -307,19 +300,17 @@ public:
 
 // Linux XP2 RVA 0x24354e0
 struct PlotIsOwnerCapitalContinent final : Simulation::Requirements::PlotLeaf {
-    using Simulation::Requirements::PlotLeaf::PlotLeaf;
+    explicit PlotIsOwnerCapitalContinent(Simulation::Requirements::PlotConditions&);
     static std::string_view GetTypeName();
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25482e0
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x2435550
 struct PlotTerrainClassMatches final : Simulation::Requirements::PlotLeaf {
-    using Simulation::Requirements::PlotLeaf::PlotLeaf;
+    explicit PlotTerrainClassMatches(Simulation::Requirements::PlotConditions&);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
@@ -328,13 +319,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x254bdf0
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x2435570
 struct PlotTerrainTypeMatches final : Simulation::Requirements::PlotLeaf {
-    using Simulation::Requirements::PlotLeaf::PlotLeaf;
+    explicit PlotTerrainTypeMatches(Simulation::Requirements::PlotConditions&);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
@@ -343,8 +332,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x254c600
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x23c7410
@@ -363,26 +350,22 @@ public:
 
 // Linux XP2 RVA 0x2437190
 struct PlotIsImpassable final : Simulation::Requirements::PlotLeaf {
-    using Simulation::Requirements::PlotLeaf::PlotLeaf;
+    explicit PlotIsImpassable(Simulation::Requirements::PlotConditions&);
     static std::string_view GetTypeName();
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25d88f0
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x24371b0
 struct PlotIsMountain final : Simulation::Requirements::PlotLeaf {
-    using Simulation::Requirements::PlotLeaf::PlotLeaf;
+    explicit PlotIsMountain(Simulation::Requirements::PlotConditions&);
     static std::string_view GetTypeName();
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25d90d0
-    static void Construct();
 };
 
 struct PlotAdjacentImprovementTypeMatches final : AdjacentPlotRequirement {
@@ -567,9 +550,9 @@ struct PlotAdjacentToWonder final : AdjacentPlotRequirement {
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState TestAdjacentPlot(const Plot* center, const Plot* plot) override;
-    void OnBuildingConstructed(Int owner, Int building);
-    void OnBuildingDestroyed(Int owner, Int building);
-    void OnBuildingPillageChanged(Int owner, Int building);
+    void OnBuildingConstructed(const GameCore::City::Instance*, GameCore::BuildingTypes);
+    void OnBuildingDestroyed(const GameCore::City::Instance*, GameCore::BuildingTypes);
+    void OnBuildingPillageChanged(const GameCore::City::Instance*, GameCore::BuildingTypes);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);

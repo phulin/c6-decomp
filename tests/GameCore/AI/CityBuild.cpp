@@ -3496,16 +3496,16 @@ void plotYieldModifiers() {
                                         "COLLECTION_SINGLE_PLOT_YIELDS"};
     GameEffects::ObjectPool objects;
     Modifiers::EffectBindings bindings;
-    auto effect = std::make_shared<Modifiers::EffectFactory>();
-    effect->type = MakeHash("EFFECT_ADJUST_PLOT_YIELD");
-    bindings.modifiers.effects.push_back(effect);
-    for (int i = 0; i < 3; ++i) {
-        auto collection = std::make_shared<Modifiers::CollectionFactory>();
-        collection->type = MakeHash(collections[i]);
-        bindings.modifiers.collections.push_back(collection);
-        bindings.modifiers.rows.push_back({collection->type, effect->type, MakeHash(types[i])});
-    }
+    bindings.cities = &f.cities;
+    for (int i = 0; i < 3; ++i)
+        bindings.modifiers.rows.push_back({MakeHash(collections[i]), MakeHash("EFFECT_ADJUST_PLOT_YIELD"), MakeHash(types[i])});
     GameEffects::Instance effects(objects, std::move(bindings));
+    check(&effects.GetPlotYields() == &f.cities.PlotModifiers(), "analysis uses the live plot registry");
+    for (const auto* type : types) {
+        const auto factory = effects.GetModifierSystem().GetLibrary().GetModifierFactoryByType(MakeHash(type));
+        check(factory && factory->collection && factory->collection->create && factory->effect && factory->effect->create,
+              "plot forecasts resolve executable collection and effect factories");
+    }
     defs.active.effects = &effects;
     auto& system = effects.GetRequirementSystem();
     system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(

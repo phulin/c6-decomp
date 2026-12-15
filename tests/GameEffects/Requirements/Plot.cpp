@@ -312,11 +312,11 @@ void adjacent_lifetimes() {
             f.signals.improvement_constructed, f.signals.improvement_destroyed, f.signals.improvement_pillaged, f.signals.improvement_repaired);
     release(std::make_unique<GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches>(data), f.signals.resource_harvested);
     release(std::make_unique<GameEffects::Requirements::PlotAdjacentDistrictTypeMatches>(data),
-            data.district_constructed, data.district_destroyed);
+            f.signals.district_constructed, f.signals.district_destroyed);
     release(std::make_unique<GameEffects::Requirements::PlotAdjacentBuildingTypeMatches>(data),
-            data.building_constructed, data.building_destroyed, data.building_pillage);
+            f.signals.building_constructed, f.signals.building_destroyed, f.signals.building_pillage_changed);
     release(std::make_unique<GameEffects::Requirements::PlotAdjacentToWonder>(data),
-            data.building_constructed, data.building_destroyed, data.building_pillage);
+            f.signals.building_constructed, f.signals.building_destroyed, f.signals.building_pillage_changed);
 
     GameEffects::RequirementSystem system;
     check(data.Register(system, 55, GameEffects::Requirements::PlotAdjacentToCoast::GetTypeName()), "register mobile coast check");
@@ -463,24 +463,22 @@ void stock_plot_yields() {
     const auto player_type = MakeHash("MODIFIER_PLAYER_ADJUST_PLOT_YIELD");
     const auto effect = MakeHash("EFFECT_ADJUST_PLOT_YIELD");
     mods::EffectBindings bindings;
-    mods::RegisterPlotYieldCollections(bindings.modifiers, f.cities);
+    PlotConditions conditions{f.terrain, {}};
+    bindings.plot_conditions = &conditions;
     bindings.modifiers.rows = {{MakeHash("COLLECTION_CITY_PLOT_YIELDS"), effect, city_type},
                                {MakeHash("COLLECTION_PLAYER_PLOT_YIELDS"), effect, player_type}};
     GameEffects::ObjectPool pool;
     GameEffects::Instance game(pool, std::move(bindings));
     auto& system = game.GetModifierSystem();
     auto& requirements = game.GetRequirementSystem();
-    f.data.arguments = {};
-    f.data.subject.plot = [](const Object& obj) { return dynamic_cast<const PlotYields&>(*obj).GeometryPlot(); };
-    f.data.subject.plot_index = [](const Object& obj) { return dynamic_cast<const PlotYields&>(*obj).GetPlotIndex(); };
-    f.data.player = [](const Object& obj) { return int(dynamic_cast<const PlotYields&>(*obj).GetPlayerId()); };
     const auto all = MakeHash("REQUIREMENTSET_TEST_ALL");
-    requirements.set_types[all] = [] { return std::make_shared<GameEffects::RequirementSets::TestAll>(); };
+    const auto* any = requirements.GetRequirementSetFactoryByType(MakeHash("REQUIREMENTSET_TEST_ANY"));
+    check(any && std::dynamic_pointer_cast<GameEffects::RequirementSets::TestAny>((*any)()), "stock disjunction factory");
     auto leaf = [&](const char* id, const char* type, GameEffects::ArgumentList args = {}, bool inverse = false) {
         auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>(id, MakeHash(type));
         def->arguments = std::move(args);
         def->inverse = inverse;
-        check(f.data.Register(requirements, def->type, type), "register stock plot requirement");
+        check(requirements.GetRequirementFactoryByType(def->type), "registered stock plot requirement");
         requirements.AddRequirementDefinition(def);
     };
     auto set = [&](const char* id, std::vector<std::string> members) {
@@ -896,19 +894,19 @@ void adjacent_districts() {
     Simulation::PlotYield::DistrictState state{2, true};
     Simulation::DistrictWork work{state, f.neighbor(0)->index};
     f.other(0).district = &state;
-    f.data.district_constructed.Emit(work);
+    f.signals.district_constructed.Emit(&work, true);
     check(!leaf.IsMet() && leaf.TestAdjacentPlot(f.p, f.neighbor(0)) == GameEffects::RequirementState::Met,
           "replacement matches adjacency but construction filters by exact type");
     state.type = 1;
-    leaf.OnDistrictBuiltOrDestroyed(work);
+    f.signals.district_constructed.Emit(&work, true);
     check(leaf.IsMet(), "exact event invalidates");
     state.pillaged = true;
-    f.data.district_pillaged.Emit(work);
+    f.signals.district_pillaged.Emit(&work);
     check(leaf.IsMet() && leaf.TestAdjacentPlot(f.p, f.neighbor(0)) == GameEffects::RequirementState::NotMet,
           "pillaged district fails without a pillage subscription");
     state.pillaged = false;
     state.complete = false;
-    f.data.district_destroyed.Emit(work);
+    f.signals.district_destroyed.Emit(&work);
     check(!leaf.IsMet(), "incomplete district on destruction");
 }
 
@@ -931,31 +929,32 @@ void building_sites() {
     tile.district = &state;
     auto& record = f.city.buildings.entries.at(0);
     record.location = f.neighbor(0)->index;
-    f.data.building_constructed.Emit(0, 1);
+    f.signals.building_constructed.Emit(&f.city, 1, 0, true);
     check(!building.IsMet() && !wonder.IsMet(), "unrelated building");
-    f.data.building_constructed.Emit(1, 0);
+    GameCore::City::Instance foreign{{1, 77}, f.grants.State(1).religion};
+    f.signals.building_constructed.Emit(&foreign, 0, 0, true);
     check(building.IsMet() && !wonder.IsMet(), "only wonder events require the same owner");
-    wonder.OnBuildingConstructed(0, 0);
+    wonder.OnBuildingConstructed(&f.city, GameCore::BuildingTypes(0));
     check(wonder.IsMet() && building.TestAdjacentPlot(f.p, f.neighbor(0)) == GameEffects::RequirementState::Met,
           "completed wonder at owned site");
     tile.owner = 1;
     check(wonder.TestAdjacentPlot(f.p, f.neighbor(0)) == GameEffects::RequirementState::NotMet, "neighbor owner differs");
     tile.owner = 0;
     record.pillaged = true;
-    f.data.building_pillage.Emit(0, 0);
+    f.signals.building_pillage_changed.Emit(&f.city, 0, true);
     check(!building.IsMet() && wonder.IsMet(), "building pillage and district pillage are distinct");
     state.pillaged = true;
-    wonder.OnBuildingPillageChanged(0, 0);
+    wonder.OnBuildingPillageChanged(&f.city, GameCore::BuildingTypes(0));
     check(!wonder.IsMet(), "district pillaged");
     state.pillaged = record.pillaged = false;
-    f.data.building_constructed.Emit(0, 0);
+    f.signals.building_constructed.Emit(&f.city, 0, 0, true);
     check(building.IsMet() && wonder.IsMet(), "restored building");
     record.location = f.p->index;
     building.OnBuildingChanged(0);
     check(!building.IsMet(), "building moved to center");
     record.location = -1;
-    f.data.building_destroyed.Emit(0, 0);
-    wonder.OnBuildingDestroyed(0, 0);
+    f.signals.building_destroyed.Emit(&f.city, 0, 0, false);
+    wonder.OnBuildingDestroyed(&f.city, GameCore::BuildingTypes(0));
     check(!wonder.IsMet(), "destroyed wonder");
 }
 
@@ -1021,6 +1020,15 @@ void wonder_era() {
 void test_constructors() {
     Fixture f;
     using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::PlotAdjacentToRiver(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotIsCoast(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotIsFreshWater(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotIsHills(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotIsImpassable(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotIsMountain(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotIsOwnerCapitalContinent(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotTerrainClassMatches(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotTerrainTypeMatches(f.data));
     CheckFreshRequirement(GameEffects::Requirements::PlotImprovedResourceClassTypeMatches(f.data));
     CheckFreshRequirement(GameEffects::Requirements::PlotDistrictTagMatches(f.data));
     CheckFreshRequirement(GameEffects::Requirements::PlotResourceTypeMatches(f.data));
@@ -1069,28 +1077,10 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x253fcb0 PlotAdjacentToRiver::PlotAdjacentToRiver
-
 // XP2 test 0x2541510 PlotDistrictIsDefended::PlotDistrictIsDefended
-
-// XP2 test 0x2545b80 PlotIsCoast::PlotIsCoast
 
 // XP2 test 0x2546360 PlotIsCoastalLand::PlotIsCoastalLand
 
-// XP2 test 0x2546b40 PlotIsFreshWater::PlotIsFreshWater
-
-// XP2 test 0x2547320 PlotIsHills::PlotIsHills
-
-// XP2 test 0x25d88f0 PlotIsImpassable::PlotIsImpassable
-
 // XP2 test 0x2547b00 PlotIsLake::PlotIsLake
 
-// XP2 test 0x25d90d0 PlotIsMountain::PlotIsMountain
-
-// XP2 test 0x25482e0 PlotIsOwnerCapitalContinent::PlotIsOwnerCapitalContinent
-
 // XP2 test 0x254a590 PlotResourceTagMatches::PlotResourceTagMatches
-
-// XP2 test 0x254bdf0 PlotTerrainClassMatches::PlotTerrainClassMatches
-
-// XP2 test 0x254c600 PlotTerrainTypeMatches::PlotTerrainTypeMatches

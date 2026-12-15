@@ -21,7 +21,7 @@ AllPlotYields::AllPlotYields(GameCore::City::Placement& world) : world_(world) {
 // Linux XP2 RVA 0x233eba0
 // Linux XP2 RVA 0x233ec00
 AllPlotYields::~AllPlotYields() {
-    if (m_OnPlotYieldsCollectionItemAddedEventHandle) m_OnPlotYieldsCollectionItemAddedEventHandle();
+    m_OnPlotYieldsCollectionItemAddedEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x233ec60
@@ -37,12 +37,13 @@ bool AllPlotYields::GetItems(Simulation::Modifiers::Objects& items) {
 
 // Linux XP2 RVA 0x233eca0
 bool AllPlotYields::OnInitialize() {
-    m_PlotYields = &world_.PlotModifiers();
-    auto handle = m_PlotYields->GetCollectionItemAddedEvent().Subscribe(
+    auto& registry = world_.PlotModifiers();
+    auto handle = registry.GetCollectionItemAddedEvent().SubscribeHandle(
         // Linux XP2 RVA 0x23fa460
         [this](const Simulation::Modifiers::Object& item) { AddItem(item); });
-    if (m_OnPlotYieldsCollectionItemAddedEventHandle) m_OnPlotYieldsCollectionItemAddedEventHandle();
+    m_OnPlotYieldsCollectionItemAddedEventHandle.Unsubscribe();
     m_OnPlotYieldsCollectionItemAddedEventHandle = std::move(handle);
+    m_PlotYields = world_.plot_modifiers;
     return true;
 }
 

@@ -968,11 +968,8 @@ bool CityPlotYields::OnInitialize() {
     m_PlotYields = nullptr;
     signal_owner_.reset();
     m_CityId.Reset();
-    if (city) {
-        if (const auto key = city(GetOwner())) m_CityId.Set(key->owner, key->id, 2);
-    } else if (const auto* target = dynamic_cast<Simulation::Modifiers::Events::CityInterface*>(GetOwner().get())) {
-        m_CityId = target->GetCityComponentId();
-    }
+    const auto* target = GetOwner() ? GetOwner()->QueryInterface<ICityInterface>() : nullptr;
+    if (target) m_CityId = target->GetCityComponentId();
     if (!m_CityId.IsValid()) return false;
     m_PlotYields = &world_.PlotModifiers();
     signal_owner_ = world_.plot_modifiers;
@@ -983,7 +980,7 @@ bool CityPlotYields::OnInitialize() {
 
 // Linux XP2 RVA 0x233f8f0
 bool CityPlotYields::ObjectRelevant(const Simulation::Modifiers::Object& item) const {
-    const auto* object = dynamic_cast<const Simulation::Modifiers::Events::CityInterface*>(item.get());
+    const auto* object = item ? item->QueryInterface<ICityInterface>() : nullptr;
     return object && m_CityId == object->GetCityComponentId();
 }
 
@@ -1007,9 +1004,9 @@ bool PlayerPlotYields::OnInitialize() {
     m_OnPlotYieldsCollectionItemAddedEventHandle.Unsubscribe();
     m_PlotYields = nullptr;
     signal_owner_.reset();
-    const auto* target = dynamic_cast<Simulation::Modifiers::Events::PlayerInterface*>(GetOwner().get());
-    m_ePlayer = player ? GameCore::PlayerTypes(player(GetOwner())) :
-                target ? target->GetPlayerId() : GameCore::PlayerTypes(-1);
+    m_ePlayer = GameCore::PlayerTypes(-1);
+    const auto* target = GetOwner() ? GetOwner()->QueryInterface<IPlayerInterface>() : nullptr;
+    if (target) m_ePlayer = target->GetPlayerId();
     if (int(m_ePlayer) == -1) return false;
     m_PlotYields = &world_.PlotModifiers();
     signal_owner_ = world_.plot_modifiers;
@@ -1020,7 +1017,7 @@ bool PlayerPlotYields::OnInitialize() {
 
 // Linux XP2 RVA 0x2341e90
 bool PlayerPlotYields::ObjectRelevant(const Simulation::Modifiers::Object& item) const {
-    const auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(item.get());
+    const auto* object = item ? item->QueryInterface<IPlayerInterface>() : nullptr;
     return object && object->GetPlayerId() == m_ePlayer;
 }
 
@@ -1046,7 +1043,7 @@ bool SinglePlotYields::OnInitialize() {
     signal_owner_.reset();
     // The missing-interface path retains the initial index of zero.
     const auto* target = GetOwner() ? GetOwner()->QueryInterface<GameEffects::IPlotInterface>() : nullptr;
-    m_PlotIndex = plot ? plot(GetOwner()).value_or(0) : target ? target->GetPlotIndex() : 0;
+    m_PlotIndex = target ? target->GetPlotIndex() : 0;
     if (m_PlotIndex < 0) return false;
     m_PlotYields = &world_.PlotModifiers();
     signal_owner_ = world_.plot_modifiers;

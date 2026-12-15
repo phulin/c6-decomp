@@ -395,8 +395,6 @@ int main() {
           "no active gameplay database");
 }
 
-// XP2 test 0x23284e0 Instance::~Instance
-
 // XP2 test 0x232eac0 MetaDataProvider::GetValue
 // XP2 test 0x232eb10 MetaDataProvider::GetValue
 // XP2 test 0x232eb60 MetaDataProvider::GetValue

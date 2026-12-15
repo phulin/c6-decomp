@@ -1846,6 +1846,9 @@ void test_yield_collections() {
         GameEffects::Collections::CityPlotYields observer(w);
         struct CitySubject final : GameEffects::Objects::ModifierObject, Modifiers::Events::CityInterface {
             GameCore::Player::ComponentID component{-1, 0, UINT32_MAX};
+            GameEffects::IModifierObjectInterface* QueryInterface(const Modifiers::ObjectTypeId& type, bool) override {
+                return type == GameEffects::ICityInterface::GetInterfaceTypeId() ? static_cast<GameEffects::ICityInterface*>(this) : nullptr;
+            }
             GameCore::Player::ComponentID GetCityComponentId() const override { return component; }
             GameCore::City::Instance* EditCity() override { return nullptr; }
             GameCore::City::Instance* GetCity() const override { return nullptr; }
@@ -1857,19 +1860,18 @@ void test_yield_collections() {
         Modifiers::Objects untouched{owner};
         check(!observer.GetOwner() && observer.GetItems(untouched) && untouched == Modifiers::Objects{owner} &&
               added.Empty() && !observer.Initialize(owner) && added.Empty(), "unbound city yield observer");
-        observer.city = [&](const auto&) { return city.key; };
-        check(observer.Initialize(owner) && observer.OnInitialize() && !added.Empty(),
+        subject->component = city.GetComponentID();
+        check(observer.Initialize(subject) && observer.OnInitialize() && !added.Empty(),
               "bind city yield event with a resolved component");
     }
     check(added.Empty(), "release city yield signal after rebinding");
     {
         auto player = std::make_shared<GameEffects::Collections::PlayerPlotYields>(w);
-        player->player = [](const auto&) { return 0; };
-        check(player->Initialize(owner) && player->OnInitialize() && !added.Empty(), "rebind player yield event");
+        auto item = std::make_shared<GameEffects::Objects::PlotYields>(w, 0, &city, -1);
+        const auto old_owner = std::exchange(w.plots.at(0).owner, 0);
+        check(player->Initialize(item) && player->OnInitialize() && !added.Empty(), "rebind player yield event");
         int hits = 0;
         player->GetOnItemsAddedOrRemoved().Subscribe([&](const auto&, bool) { ++hits; });
-        const auto old_owner = std::exchange(w.plots.at(0).owner, 0);
-        auto item = std::make_shared<GameEffects::Objects::PlotYields>(w, 0, &city, -1);
         added.Emit(item);
         check(hits == 1, "one player event after rebinding");
         player.reset();
@@ -1890,9 +1892,9 @@ void test_yield_collections() {
         std::weak_ptr<GameEffects::PlotYields> registry = other->w.plot_modifiers;
         other->w.plot_modifiers.reset();
         check(!registry.expired(), "subscription protects the old signal");
-        observer.plot = [](const auto&) { return -1; };
+        auto invalid = std::make_shared<GameEffects::Objects::PlotYields>(other->w, -1, nullptr, -1);
         Modifiers::Objects items;
-        check(!observer.OnInitialize() && registry.expired() && observer.GetItems(items) && items.empty(),
+        check(!observer.Initialize(invalid) && registry.expired() && observer.GetItems(items) && items.empty(),
               "rejected rebind releases the old registry immediately and clears the borrowed pointer");
     }
     {
@@ -1915,12 +1917,11 @@ void test_yield_collections() {
           "missing interfaces reject city and player, plot retains index zero");
     auto zero = std::make_shared<GameEffects::Objects::PlotYields>(w, 0, &city, -1);
     check(single->ObjectRelevant(zero), "default plot zero");
-    single->plot = [](const auto&) { return -1; };
-    check(!single->Initialize(owner), "negative single plot rejected");
-    local->city = [&](const auto&) { return city.key; };
-    empire->player = [](const auto&) { return 0; };
-    single->plot = [&](const auto&) { return p.index; };
-    check(local->Initialize(owner) && empire->Initialize(owner) && single->Initialize(owner),
+    auto invalid = std::make_shared<GameEffects::Objects::PlotYields>(w, -1, nullptr, -1);
+    check(!single->Initialize(invalid), "negative single plot rejected");
+    auto source = std::make_shared<GameEffects::Objects::PlotYields>(w, p.index, &city, -1);
+    w.SetOwner(p, 0, city.key.id);
+    check(local->Initialize(source) && empire->Initialize(source) && single->Initialize(source),
           "initialize live plot collections");
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields rules{f.map, defs};
@@ -1931,6 +1932,8 @@ void test_yield_collections() {
     w.PlotModifiers().system = &system;
     w.SetPurchasedByCity(center, 0, first);
     const auto old = w.PlotModifiers().GetCollection().front().object;
+    check(*source < *old && !(*old < *source) && !(*old < *old) && source->Less(*old) &&
+          (*old < *owner) == (owner->GetTypeId() < old->GetTypeId()), "plot order uses signed ID within type and reversed GUID otherwise");
     check(local->ObjectRelevant(old) && empire->ObjectRelevant(old) && single->ObjectRelevant(old) &&
           !local->ObjectRelevant(owner) && !empire->ObjectRelevant(owner) && !single->ObjectRelevant(owner),
           "match current ownership, player and plot interfaces");

@@ -17,8 +17,8 @@ public:
 private:
     bool OnInitialize() override;
     GameCore::City::Placement& world_;
-    GameEffects::PlotYields* m_PlotYields = nullptr;
-    Simulation::Modifiers::Unsubscribe m_OnPlotYieldsCollectionItemAddedEventHandle{};
+    std::shared_ptr<GameEffects::PlotYields> m_PlotYields;
+    GameCore::Message::Handle m_OnPlotYieldsCollectionItemAddedEventHandle;
 };
 
 } // namespace GameEffects::Collections
