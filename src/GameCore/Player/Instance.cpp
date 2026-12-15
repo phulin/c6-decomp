@@ -3,6 +3,7 @@
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/Tactical.hpp"
+#include "GameCore/AI/Targets.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Research.hpp"
@@ -982,6 +983,7 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
     if (m_pkHomelandAI && m_pkHomelandAI->IsInitialized()) GetHomelandAI().Uninitialize();
     if (research_ai) research_ai->Uninitialize();
     if (m_pkTacticalAI && m_pkTacticalAI->IsInitialized()) GetTacticalAI().Uninitialize();
+    if (external_targets && external_targets->boundTo(*this)) external_targets->Uninitialize();
     if (unit_planning) unit_planning->Uninitialize();
     Instance fresh;
     fresh.roster = roster;
@@ -1018,6 +1020,7 @@ void Instance::Destroy() {
     if (m_pkHomelandAI && m_pkHomelandAI->IsInitialized()) GetHomelandAI().Uninitialize();
     if (research_ai) research_ai->Uninitialize();
     if (m_pkTacticalAI && m_pkTacticalAI->IsInitialized()) GetTacticalAI().Uninitialize();
+    if (external_targets && external_targets->boundTo(*this)) external_targets->Uninitialize();
     if (unit_planning) unit_planning->Uninitialize();
     SetModifierObject(nullptr);
     for (Simulation::Initialization::Kind kind : Simulation::Initialization::manager_order) {
@@ -1271,6 +1274,7 @@ void Initializer::UninitializePlayerInstance(Id id) {
     if (player.m_pkHomelandAI && player.m_pkHomelandAI->IsInitialized()) player.GetHomelandAI().Uninitialize();
     if (player.research_ai) player.GetResearchAI().Uninitialize();
     if (player.m_pkTacticalAI && player.m_pkTacticalAI->IsInitialized()) player.GetTacticalAI().Uninitialize();
+    if (player.external_targets && player.external_targets->boundTo(player)) player.EditTargets()->Uninitialize();
     if (player.unit_planning) player.EditUnitPlanning().Uninitialize();
     if (player.ai_control && player.ai_control->owner == &player && player.ai_control->IsInitialized())
         player.GetAiControlManager().Uninitialize();

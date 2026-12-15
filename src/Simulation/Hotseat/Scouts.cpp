@@ -1,6 +1,7 @@
 #include "Simulation/Hotseat/Scouts.hpp"
 #include "Simulation/BarbarianUnitEnd.hpp"
 #include "Database/Sqlite.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
@@ -207,6 +208,9 @@ struct HotseatScouts::World final : ops::Effects {
     AI::InfluenceMap influence;
     AI::GrandStrategic strategy;
     AI::Targets targets;
+    GameCore::Player::Instance& freeCities = game.players.at(62);
+    AI::InfluenceMap freeInfluence;
+    AI::Targets freeTargets;
     AI::Planning::Manager planning;
     AI::Homeland homeland;
     AI::Tactical tactical;
@@ -337,12 +341,20 @@ void HotseatScouts::World::initialize() {
         pillage.players.at(player.id).units.erase(id);
         capture.modifiers.erase({player.id, id});
     };
-    influence.Initialize(&player);
-    influence.bindGeneration(sites, diplomacy, &strength);
-    player.influence_map = &influence;
+    // Both NPCs observe the same map through their own visibility and knowledge.
+    const auto bindTargets = [&](GameCore::Player::Instance& owner, AI::InfluenceMap& cells, AI::Targets& list) {
+        cells.Initialize(&owner);
+        cells.bindGeneration(sites, diplomacy, &strength);
+        owner.influence_map = &cells;
+        owner.EditDistricts()->sites = &sites;
+        owner.GetCityManager()->district_strength = &strength;
+        list.relations = &diplomacy;
+        owner.external_targets = &list;
+    };
+    bindTargets(freeCities, freeInfluence, freeTargets);
+    freeCities.InitializeAiSystems();
+    bindTargets(player, influence, targets);
     strategy.bind(player);
-    player.external_targets = &targets;
-    targets.relations = &diplomacy;
     planning.bindUnit = [this](auto& planner, Unit& unit) {
         // Failed placements remain on the roster until delayed death and never search.
         if (unit.operations.IsDelayedDeath()) {
@@ -362,7 +374,8 @@ void HotseatScouts::World::initialize() {
     player.InitializeAiSystems();
     if (!homeland.IsInitialized() || !tactical.IsInitialized())
         throw std::logic_error("camp unit AI startup failed");
-    if (!targets.Initialize(&player, sites, strength)) throw std::logic_error("missing scout target services");
+    if (!freeTargets.boundTo(freeCities) || !targets.boundTo(player))
+        throw std::logic_error("missing NPC target services");
 }
 
 HotseatScouts::World::~World() {
@@ -370,13 +383,18 @@ HotseatScouts::World::~World() {
     if (tactical.IsInitialized()) tactical.Uninitialize();
     player.m_pkHomelandAI = nullptr;
     player.m_pkTacticalAI = nullptr;
-    targets.Uninitialize();
+    for (auto* owner : {&freeCities, &player}) {
+        if (auto* list = owner->EditTargets()) list->Uninitialize();
+        owner->external_targets = nullptr;
+        if (owner->influence_map) owner->influence_map->Uninitialize();
+        owner->influence_map = nullptr;
+        owner->GetCityManager()->district_strength = nullptr;
+        owner->EditDistricts()->sites = nullptr;
+    }
+    if (freeCities.GetAiControlManager().IsInitialized()) freeCities.GetAiControlManager().Uninitialize();
     planning.Uninitialize();
     player.unit_planning = nullptr;
-    player.external_targets = nullptr;
     player.grand_strategic_ai = nullptr;
-    player.influence_map = nullptr;
-    influence.Uninitialize();
     if (control.IsInitialized()) control.Uninitialize();
     end.removed = {};
     roster.manager.unit_start = nullptr;

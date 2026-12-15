@@ -2,6 +2,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Targets.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/RegionEvaluator.hpp"
@@ -257,6 +258,7 @@ namespace Simulation {
 // Local adapter. The views stay valid through delayed death, like the roster.
 void NpcPlayer::BindUnits(GameCore::Unit::Manager& lifetime, std::map<UInt, NpcUnit>& views) {
     auto& grants = lifetime.world.grants;
+    live = &grants.game.players.at(id);
     occupied = [&grants, this](Int plot) {
         return Initialization::GetUnitCount(grants, *world.map.GetPlot(plot)) != 0;
     };
@@ -467,7 +469,7 @@ void Manager::DoTurnActivate(bool first, GameCore::Random& gameplay) {
     // 0x201e9ba walks EditUnits after the off-turn wait. Starting grants can
     // precede Control initialization, so acquire any missing views here.
     if (auto storage = players.lock(); storage && storage->view && owner && initialized && !human &&
-        (owner->game->IsMinor(player) || owner->game->IsBarbarian(player))) {
+        (owner->game->IsMinor(player) || owner->game->IsBarbarian(player) || owner->game->IsFreeCities(player))) {
         if (auto* roster = owner->EditUnits()) {
             std::size_t index = 0;
             for (auto it = roster->Begin(); it != roster->End(); ++it, ++index) {
@@ -715,10 +717,17 @@ void Manager::DoTurnActivate(Simulation::Int priority, bool first, GameCore::Ran
 }
 
 // Linux XP2 RVA 0x294cdb0
-bool Instance::NearbyTarget(const GameCore::Map::IInstance& map, Simulation::FreeCityTarget target) const {
-    if (!target.high_priority_unit || !target.unit) return false;
-    const auto at = target.unit->record ? target.unit->record->GetLocation() : target.unit->location;
-    return map.GetPlotDistance(at, location) < 6;
+bool Instance::NearbyTarget(const Player::Instance& owner, const AI::AiTarget& target) const {
+    if (target.TargetType != owner.GetTargets().resolve("TARGET_HIGH_PRIORITY_UNIT")) return false;
+    const auto& key = target.TargetId;
+    auto& world = *owner.game;
+    if (!key.IsValid() || unsigned(key.GetPlayer()) >= world.players.size() || !world.GetPlayer(key.GetPlayer()))
+        return false;
+    // CManager::GetUnit (0x2c15810) follows the current recycled slot.
+    auto& players = world.grants->players;
+    const auto it = players.find(key.GetPlayer());
+    auto* unit = it == players.end() ? nullptr : it->second.FindByID(key.GetID());
+    return unit && world.map->GetPlotDistance(unit->GetLocation(), location) < 6;
 }
 
 // Linux XP2 RVA 0x294c040
@@ -774,8 +783,14 @@ void Instance::OnTurnActivate(Manager& m, GameCore::Random& gameplay) {
             if (!builder) {
                 if (auto* city = m.city_at(location)) {
                     const auto& world = player.world;
-                    const bool threatened = std::ranges::any_of(m.targets,
-                        [&](auto target) { return NearbyTarget(world.map, target); });
+                    bool threatened = false;
+                    if (player.live && player.live->external_targets) {
+                        const auto& targets = player.live->GetTargets().GetTargetList();
+                        const auto nearby = targets.Filter([&](const AI::AiTarget& target) {
+                            return NearbyTarget(*player.live, target);
+                        });
+                        threatened = nearby.size() != 0;
+                    }
                     if (!threatened) {
                         repair = std::ranges::any_of(city->city_plots, [&](Simulation::Int i) {
                             if (i == -1) return false;

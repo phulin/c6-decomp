@@ -19,6 +19,7 @@ namespace Simulation::Movement { struct Relations; }
 #include <vector>
 
 namespace Simulation { struct TargetSignals; }
+namespace GameCore::FreeCities { struct Instance; }
 
 namespace GameCore {
 template<class T>
@@ -54,6 +55,7 @@ public:
     bool Initialize(GameCore::Player::Instance* player, Simulation::DistrictConstruction::World& sites,
                     const Simulation::CityRangeAttack::DistrictStrength& strength);
     bool IsInitialized() const;
+    bool boundTo(const Player::Instance& player) const { return m_Initialized && m_player == &player; }
     void Uninitialize();
     // XP2 declaration 0x21a9150
     void InitializePostLoad();
@@ -90,6 +92,7 @@ public:
 private:
     friend struct TargetsTest;
     friend struct CityBuild;
+    friend struct FreeCities::Instance;
     friend class Tactical;
     friend class Homeland;
     friend class BehaviorTree::OperationAttackCityNode;

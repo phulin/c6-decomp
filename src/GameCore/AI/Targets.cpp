@@ -45,6 +45,11 @@ namespace GameCore::AI {
 namespace {
 using Simulation::Initialization::StartingGrants;
 
+bool npcTargets(const Configuration::Player::Instance& slot) {
+    return slot.IsMinor() || slot.level == Simulation::Initialization::barbarian ||
+           slot.level == Simulation::Initialization::free_cities;
+}
+
 Unit::Instance* findUnit(StartingGrants& grants, int owner, unsigned id) {
     auto player = grants.players.find(owner);
     if (player == grants.players.end()) return nullptr;
@@ -1031,7 +1036,7 @@ bool Targets::Initialize(GameCore::Player::Instance* player, Simulation::Distric
         return false;
     const auto& config = game.GetConfiguration(player->GetID());
     const bool barbarian = config.level == Simulation::Initialization::barbarian;
-    if (!config.IsMinor() && !barbarian) return false;
+    if (!npcTargets(config)) return false;
     sites_ = &sites;
     strength_ = &strength;
     m_player = player;
@@ -2589,7 +2594,7 @@ void Targets::CollectTargets() {
     auto& game = grants.game;
     const auto owner = m_player->GetID();
     const auto& config = game.GetConfiguration(owner);
-    if (!config.IsMinor() && config.level != Simulation::Initialization::barbarian) return;
+    if (!npcTargets(config)) return;
     const auto& visibility = m_player->GetVisibility(*game.visibility);
     const int turn = game.GetCurrentGameTurn();
     const int release = GetReleaseTurn();
@@ -2848,7 +2853,7 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCo
     auto& game = grants.game;
     const auto& config = game.GetConfiguration(player.GetID());
     const bool barbarian = config.level == Simulation::Initialization::barbarian;
-    if (!config.IsMinor() && !barbarian) return;
+    if (!npcTargets(config)) return;
     if (!game.visibility) throw std::logic_error("missing target visibility");
     sites_ = &sites;
     strength_ = &strength;
@@ -2909,7 +2914,7 @@ void Targets::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bo
     if (m_Initialized && (m_player != &player || sites_ != &sites || strength_ != &strength)) return;
     auto& game = sites.terrain.builder.game.grants.game;
     const auto& config = game.GetConfiguration(player.GetID());
-    if (!config.IsMinor() && config.level != Simulation::Initialization::barbarian) return;
+    if (!npcTargets(config)) return;
     auto& knowledge = EditKnowledgeBase();
     knowledge.game = &game;
     knowledge.relations = relations;

@@ -1135,11 +1135,6 @@ void free_units() {
     city.index = 4;
     city.retaliation_tree = 12;
     city.buildable_units = {true,true,true,true,true,true,false};
-    NpcUnit target{none,-1,0,-1,{11,4}};
-    check(!city.NearbyTarget(f.map, {false,&target}) && !city.NearbyTarget(f.map, {true,nullptr}) &&
-        city.NearbyTarget(f.map, {true,&target}), "high priority live target inside radius");
-    target.location.x = 12;
-    check(!city.NearbyTarget(f.map, {true,&target}), "six is outside");
     m.DoTurnActivate(4, true, f.rng);
     m.player = &f.player;
     m.DoTurnActivate(3, true, f.rng);
@@ -1165,13 +1160,12 @@ void free_units() {
     check(f.attempts.back() == 1 && f.rng.seed == 2207042835u && f.rng.calls == 1,
           "builder already present, ranged draw");
     f.created[0].controller = 11;
-    target.location = center;
-    m.targets = {{true, &target}};
+    f.world.plots[1].pillaged = false;
     city.turns_since_unit = 5;
     city.buildable_units.clear();
     city.OnTurnActivate(m, f.rng);
     check(f.rng.calls == 2 && f.attempts.size() == 2 && !city.turns_since_unit,
-          "nearby threat suppresses builder, failed spawn resets timer");
+          "no repairs remain, failed spawn resets timer");
     for (int i = 0; i < 5; ++i) {
         f.created.push_back({none,4});
         f.player.units.push_back(&f.created.back());

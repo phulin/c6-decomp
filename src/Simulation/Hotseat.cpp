@@ -367,6 +367,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
             : player{id, h.terrain, h.npc_units}, cities{h.players.at(id).roster} {
             cities.Initialize(control);
             control.owner->ai_control = &control;
+            player.live = control.owner;
             control.run = [&h](GameCore::AI::Control::Manager::Step step) {
                 using enum GameCore::AI::Control::Manager::Step;
                 if (step == process_ai) h.global_ai.ProcessAi();

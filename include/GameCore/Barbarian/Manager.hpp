@@ -35,6 +35,7 @@ struct TurnUnit;
 }
 
 namespace GameCore::Barbarian { struct Manager; }
+namespace GameCore::AI { class AiTarget; }
 
 namespace Simulation {
 struct ClanReports;
@@ -258,6 +259,7 @@ struct NpcPlayer {
     bool initialized = true;
     // The actor's tree manager must outlive these bindings.
     void BindTrees(GameCore::AI::BehaviorTree::Manager&);
+    GameCore::Player::Instance* live = nullptr;
     // Keep one stable view per allocated unit until the host completes delayed cleanup.
     void BindUnits(GameCore::Unit::Manager&, std::map<std::uint32_t, NpcUnit>& views);
 };
@@ -723,11 +725,6 @@ struct FreeCitySite {
     std::function<void(ProductionItem, PlotCoord)> request{};
 };
 
-struct FreeCityTarget {
-    bool high_priority_unit;
-    const NpcUnit* unit;
-};
-
 // Resolve CanTrain and CanConstruct against the city before ownership changes.
 struct FreeCityTransfer {
     std::int32_t owner;
@@ -759,7 +756,7 @@ struct Instance {
     [[nodiscard]] std::int32_t GetUrbanDefenses() const;
     void Initialize(Simulation::NpcPlayer&, const Simulation::FreeCityTransfer&, std::int32_t id);
     void SetAlive(Simulation::NpcPlayer&, bool value);
-    [[nodiscard]] bool NearbyTarget(const GameCore::Map::IInstance&, Simulation::FreeCityTarget target) const;
+    [[nodiscard]] bool NearbyTarget(const GameCore::Player::Instance&, const AI::AiTarget&) const;
     std::vector<Simulation::NpcUnit*> CreateUnits(Simulation::NpcPlayer&, std::string_view tag, Simulation::PlotCoord center,
                                       std::int32_t radius, std::int32_t count);
     void VisitUnitSite(Simulation::NpcPlayer&, const GameCore::Map::IInstance::Plot&, std::int32_t type, std::int32_t count,
@@ -791,7 +788,6 @@ struct Manager final : Simulation::Components::Component {
     Simulation::NpcPlayer* player = nullptr;
     std::int32_t control_priority = 4;
     std::vector<Instance> cities{};
-    std::vector<Simulation::FreeCityTarget> targets{};
     std::function<Simulation::FreeCitySite*(Simulation::PlotCoord)> city_at{};
     Simulation::NpcGame* game = nullptr;
     std::uint64_t archive_id = 0xffffffff;

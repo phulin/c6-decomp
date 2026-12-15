@@ -449,6 +449,12 @@ void test_hotseat_centers() {
                   view && view->key == city.key && view->districts.size() == 1 && view->districts[0] == &district->state,
                   "completed center is shared by the yield and spotting views");
         }
+        const auto& free = game.players.at(62);
+        check(free.GetTargets().boundTo(free) && free.GetTargets().GetReleaseTurn() == 0 &&
+              !free.GetTargets().GetKnowledgeBase().NumKnownCities() &&
+              game.visibility->GetVisibility(62).IsRevealed(session.capital(0).GetLocation()) &&
+              !game.visibility->GetVisibility(62).IsVisible(session.capital(0).GetLocation()),
+              "Free Cities starts with revealed terrain and no observations before activation");
         check(game.players.at(63).GetTargets().GetKnowledgeBase().NumKnownCities() == 0,
               "registration alone does not reveal cities");
     };

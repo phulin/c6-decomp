@@ -6093,6 +6093,176 @@ void purchases() {
     check(e.balance().raw == 120 * gold && f.queue.Front()->item == project, "city deactivation has no effects");
 }
 
+void freeCityTargets() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    UnitDefinitions definitions;
+    GameCore::Game::GlobalParameters rules;
+    GameCore::Context::Globals::ms_pkParameters = &rules;
+    definitions.append(GetUnitDefinitions(), [](auto& row) {
+        row.SetUnitType("UNIT_WARRIOR");
+        row.SetCombat(20);
+    });
+    for (const auto* name : {"TARGET_FRIENDLY_CITY", "TARGET_LOW_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT"})
+        definitions.append(GetTargetTypeDefinitions(), [name](auto& row) { row.SetTargetType(name); });
+
+    Fixture f;
+    MinorCityCenter city(f);
+    f.config.slots[0].level = init::free_cities;
+    f.config.slots[0].SetAsAI();
+    f.config.slots[1].level = init::major;
+    f.config.participants = f.game.allocation = f.game.lists.alive = {0, 1};
+    f.game.lists.majors = {1};
+    for (int id : f.config.participants) {
+        f.game.player_to_index[id] = id;
+        f.game.turn_state(id).valid = true;
+        check(f.game.InitializePlayerInstance(id, 0), "live Free Cities and opposing player startup");
+    }
+    auto& owner = f.game.players[0];
+    owner.grand_strategic_ai = nullptr;
+    owner.ai_control = &f.control;
+    owner.districts = &f.zone_player;
+    f.record.identity.original_owner = 1;
+    f.world.RefreshViews();
+    f.record.yields.emplace(f.record.city, f.record.citizens, f.queue, f.rules, f.local);
+    f.record.resources.Initialize(f.record, f.cities.plots);
+    f.queue.entries.push_back({project});
+    auto& build = f.ai();
+
+    Wonders::World land{city.builder};
+    Harvest::World harvest{city.builder, city.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    definitions.catalog.game.map_instance = f.game.map_instance = &map;
+    city.builder.definitions.resize(1);
+    city.builder.definitions[0].camp = true;
+    DistrictConstruction::World sites{land, f.zones};
+    f.zone_player.sites = &sites;
+    sites.players[0] = &f.zone_player;
+    GameCore::District::Combat combat{200};
+    combat.damage = 1;
+    city.cityCenter.defenses = &combat;
+    city.cityCenter.id = 0x10007;
+    city.cityCenter.SetCity(f.record);
+    f.zone_player.districts.emplace(city.cityCenter.id, &city.cityCenter);
+    auto& plot = f.cities.plots.at(f.local.center);
+    plot.owner = 0;
+    plot.SetDistrict(city.cityCenter.id);
+    GameCore::Formation::Instance formation;
+    GameCore::Rules::Players::Shared::Instance placement{f.map, formation, f.roster.grants.movement.units, 0, 0};
+    placement.occupants = [](PlotCoord, int) { return Movement::Occupants{}; };
+    const int bonuses[]{0, 0};
+    CityRangeAttack::DistrictStrength strength{f.grants, placement, {}, bonuses};
+    f.manager.district_strength = &strength;
+    GameCore::Game::DiplomaticRelations relations{2};
+    GameCore::Player::Diplomacy participants[2];
+    for (int id : {0, 1}) {
+        participants[id].player = id;
+        relations.players[id] = &participants[id];
+    }
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{f.game, relations, sessions, 0};
+    Deals::Context context;
+    Diplomacy::WarContext wars{context};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState diplomacy{contacts, proposals};
+    f.game.player_lifecycle.diplomacy = &diplomacy;
+    relations.war_types[0] = 0;
+    InfluenceMap influence;
+    influence.Initialize(&owner);
+    influence.bindGeneration(sites, relations, &strength);
+    owner.influence_map = &influence;
+    Targets targets;
+    targets.relations = &relations;
+    owner.external_targets = &targets;
+    owner.InitializeAiSystems();
+    check(!targets.IsInitialized(), "Free Cities waits for global AI");
+    definitions.catalog.global_ai.m_eState = InitializationState::INITIALIZED;
+    owner.InitializeAiSystems();
+    owner.InitializeAiSystems();
+    const auto& knowledge = owner.GetTargets().GetKnowledgeBase();
+    const auto& army = knowledge.GetArmyKnowledge(GameCore::PlayerTypes{1});
+    check(targets.boundTo(owner) && !targets.GetReleaseTurn() && army.size() == 1 && !army[0] &&
+          f.control.IsInitialized() && !owner.GetSignals().turn_activate.Empty() &&
+          !owner.GetSignals().turn_deactivate.Empty(),
+          "one priority-four observer, no barbarian release delay and an empty participant army");
+
+    auto& enemy = f.grants.State(1);
+    enemy.max_melee = 20;
+    f.grants.types = {{.combat = 20}};
+    constexpr unsigned id = 0x10001;
+    const auto at = f.workers[1].location;
+    auto& unit = enemy.units.try_emplace(id, 1, 0, id).first->second;
+    unit.operations.location = at;
+    auto& moving = enemy.movement.units[id];
+    moving.owner = 1;
+    moving.type = 0;
+    moving.base_moves = 2;
+    moving.domain = 2;
+    moving.combat = 20;
+    f.grants.occupants.AddUnit({1, 1, id}, at, 0, f.map);
+    auto& view = city.visibility.EditVisibility(0);
+    view.SetGroupVisibilityCount(Visibility::combined, f.map.GetPlotIndex(at), 1);
+    const int repair = f.map.GetPlotIndex(f.workers[2].location);
+    f.rules.plots.at(repair).improvement = 0;
+    f.rules.plots.at(repair).pillaged = true;
+    const std::vector<NpcUnitDefinition> units;
+    NpcPlayer npc{0, f.rules, units};
+    npc.live = &owner;
+    GameCore::FreeCities::Manager free{&npc};
+    FreeCitySite site{f.queue, f.record.buildings, {repair}};
+    free.city_at = [&](PlotCoord location) { return location == center ? &site : nullptr; };
+    auto& rebel = free.cities.emplace_back();
+    rebel.location = center;
+    rebel.alive = true;
+    rebel.turns_since_unit = 4;
+    f.control.listeners.emplace_back(&free);
+    f.control.DoTurnActivate(false, f.gameplay);
+    check(!army[0] && !knowledge.NumKnownCities() && rebel.turns_since_unit == 4,
+          "reactivation skips both the free unit timer and observations");
+    f.control.DoTurnActivate(true, f.gameplay);
+    check(!f.gameplay.calls && !rebel.turns_since_unit && army[0] == 1 && army.GetUnit(0, 0) == id &&
+          knowledge.NumKnownCities() == 1 && knowledge.GetKnownCity(0u).GetId() == f.record.GetComponentID() &&
+          targets.GetOperationStartPoints() == std::vector{center} && build.GetCityThreat() == 2 &&
+          !build.underAttack() && f.queue.Front()->item == project && f.steps.empty(),
+          "repair sees the old list, priority four observes a Warrior and priority two stores city threat only");
+    const auto high = std::ranges::find(targets.GetTargetList(), AiTargetType{2}, &AiTarget::TargetType);
+    check(high != targets.end() && high->TargetId.GetID() == id && rebel.NearbyTarget(owner, *high) &&
+          !rebel.NearbyTarget(owner, *targets.begin()), "own city promotes the nearby enemy to high priority");
+    unit.health.damage = 17;
+    f.control.DoTurnDeactivate(false);
+    ArmyKnowledge::UnitInfoList observed;
+    check(army.Units(0, observed) == 1 && observed[0].KnownDamage == 17 && !observed[0].TurnsSinceObservation,
+          "deactivation refreshes the army without advancing observation age");
+    rebel.turns_since_unit = 4;
+    f.control.DoTurnActivate(true, f.gameplay);
+    check(f.gameplay.calls == 1 && !rebel.turns_since_unit, "live threat suppresses repair and draws a military class");
+    const auto threat = std::ranges::find(targets.GetTargetList(), AiTargetType{2}, &AiTarget::TargetType);
+    check(threat != targets.end(), "second activation recollects the high-priority target");
+    unit.operations.location = {17, 8};
+    check(rebel.NearbyTarget(owner, *threat), "live unit at five is inside the repair exclusion");
+    unit.operations.location = {18, 8};
+    check(!rebel.NearbyTarget(owner, *threat), "distance six uses the current position instead of the target snapshot");
+    f.grants.occupants.RemoveUnit({1, 1, id}, at, 0);
+    enemy.units.erase(id);
+    check(!rebel.NearbyTarget(owner, *threat), "a removed unit no longer blocks repairs");
+    auto& replacement = enemy.units.try_emplace(0x20001, 1, 0, 0x20001).first->second;
+    replacement.operations.location = at;
+    check(rebel.NearbyTarget(owner, *threat), "a recycled slot resolves the current unit");
+    enemy.units.erase(0x20001);
+    rebel.turns_since_unit = 4;
+    rebel.OnTurnActivate(free, f.gameplay);
+    check(f.gameplay.calls == 1 && !rebel.turns_since_unit, "stale target permits repair without another draw");
+    f.game.player_lifecycle.diplomacy = nullptr;
+    f.game.UninitializePlayerInstance(0);
+    check(!owner.player_signals && !targets.IsInitialized() && !army.size() && !knowledge.NumKnownCities() &&
+          targets.GetOperationStartPoints().empty() && !targets.GetTargetList().size() &&
+          f.game.GetSignals().plot_revealed.Empty(), "shutdown detaches observations before signal destruction");
+    owner.external_targets = nullptr;
+    owner.influence_map = nullptr;
+    definitions.catalog.game.map_instance = f.game.map_instance = nullptr;
+}
+
 void observe(Fixture& f, GameCore::AI::Targets& targets) {
     auto& player = f.game.players[0];
     auto& city = f.record;
@@ -8257,6 +8427,7 @@ int main() {
     sites();
     foodCurve();
     cityDefense();
+    freeCityTargets();
     activation();
     GameCore::AI::StrategicLifetimeTest::run();
     std::cout << "AI city checks passed\n";

@@ -7,6 +7,7 @@
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Tactical.hpp"
+#include "GameCore/AI/Targets.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -3388,8 +3389,11 @@ void Instance::InitializeAiSystems() {
     0x2b30dde: ret
     */
     if (!AI::GlobalAi::IsInstanced() || !AI::GlobalAi::Get().IsInitialized()) return;
+    auto* cities = GetCityManager();
+    const bool targetAI = external_targets && cities && cities->district_strength && districts &&
+                          districts->sites && game && game->map_instance && game->visibility;
     bool unitAI = false;
-    if (game && ai_control && (m_pkHomelandAI || m_pkTacticalAI)) {
+    if (game && ai_control && (m_pkHomelandAI || m_pkTacticalAI || targetAI)) {
         const auto& slot = game->config.GetPlayerConfiguration(GetID());
         unitAI = !slot.IsHuman() && (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian ||
                                      IsFreeCities(game->config));
@@ -3421,6 +3425,16 @@ void Instance::InitializeAiSystems() {
             GetResearchAI().Initialize(this);
     }
     if (unitAI && m_pkTacticalAI) GetTacticalAI().Initialize(this);
+    // 0x2b30dc8 follows Tactical even for players with no tactical services.
+    // The host supplies the same district world and strength inputs as CityBuild.
+    if (targetAI && !external_targets->IsInitialized()) {
+        const auto& slot = game->config.GetPlayerConfiguration(GetID());
+        if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian || IsFreeCities(game->config)) {
+            if (!player_signals) player_signals = std::make_unique<Player::Signals>();
+            if (!external_targets->Initialize(this, *districts->sites, *cities->district_strength))
+                throw std::logic_error("invalid NPC target world");
+        }
+    }
 }
 
 // XP2 pending 0x2b312f0
