@@ -2543,7 +2543,7 @@ void Instance::InitializeAiSystems() {
                           districts->sites && game && game->map_instance && game->visibility;
     const bool startCities = cities && roster && !cities->IsInitialized();
     bool unitAI = false;
-    if (game && ai_control && (startCities || m_pkHomelandAI || m_pkTacticalAI || targetAI || behavior_trees)) {
+    if (game && ai_control && (startCities || grand_strategic_ai || m_pkHomelandAI || m_pkTacticalAI || targetAI || behavior_trees)) {
         const auto& slot = game->config.GetPlayerConfiguration(GetID());
         unitAI = !slot.IsHuman() && (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian ||
                                      IsFreeCities(game->config));
@@ -2570,6 +2570,9 @@ void Instance::InitializeAiSystems() {
         GetEconomicAI().Initialize(this);
     // 0x2b30d62 accesses the AI component after Economic, before GrandStrategic.
     if (game) AI::Governors::Attach(*this);
+    if (unitAI && grand_strategic_ai && !grand_strategic_ai->boundTo(*this) &&
+        Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+        GetGrandStrategicAI().Initialize(this);
     if (unitAI && m_pkHomelandAI) GetHomelandAI().Initialize(this);
     if (military_ai) GetMilitaryAI().Initialize(this);
     if (research_ai && game) {

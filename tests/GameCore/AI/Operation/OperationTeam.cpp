@@ -644,7 +644,8 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     auto& request = retry.editDefinitions()[1].Data;
     auto& fields = request.get<BT::RecruitUnitsData>();
     check(fields.UnitContract.Get() != source.UnitContract.Get() && *fields.AllowedRange.Get() == 1);
-    player.GetGrandStrategicAI().unitPriorityBoosts() = {2, 0, 0};
+    player.GetGrandStrategicAI().unitPriorityBoosts().assign(3, 0);
+    player.GetGrandStrategicAI().unitPriorityBoosts()[0] = 2;
     retry.SetRecruitPriority(Control::ControlPriority{4});
     retry.SetPresentValue(Q8::FromRaw(45 * 256 + 32));
     unsigned offers = 0;

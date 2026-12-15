@@ -388,6 +388,14 @@ fn native() {
 }
 
 #[test]
+#[ignore = "Requires the Linux international trade completion player record"]
+fn captured_strategic_stream() {
+    run(Command::new("python3")
+        .arg("tests/strategic_stream.py")
+        .arg(build().join("check_ai_cities")));
+}
+
+#[test]
 #[ignore = "Requires the Linux Granary and batch 8258 core records"]
 fn captured_economic_stream() {
     run(Command::new("python3")

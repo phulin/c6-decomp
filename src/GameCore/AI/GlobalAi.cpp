@@ -1,3 +1,4 @@
+#include "GameCore/Definition/CommemorationType.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -2299,14 +2300,35 @@ void GlobalAi::Initialize() {
                 [](Player::Instance& player) -> auto& { return player.GetGrandStrategicAI().EditSettlementValues(); });
             m_citySpecializationQuery.Initialize("AiBuildSpecializations", "SpecializationType", 0,
                 Definitions::GetAiBuildSpecializationDefinitions(), {});
-            m_cityTriggersQuery.Initialize("CityEvents", "EventType", String::Basic{},
-                Definitions::GetCityEventDefinitions(), {});
-
+            m_favoredAgendaQuery.Initialize("Agendas", "AgendaType", 0, Definitions::GetAgendaDefinitions(),
+                // Linux XP2 RVA 0x20fb3e0
+                [](Player::Instance& player) -> auto& { return player.GetGrandStrategicAI().EditFavoredAgendas(); });
             m_favoredTechQuery.Initialize("Technologies", "TechnologyType", false,
                 Definitions::GetTechnologyDefinitions(),
                 // Linux XP2 RVA 0x20fb4a0
                 [](Player::Instance& player) -> auto& { return player.GetResearchAI().EditFavoredTechs(); });
             m_savingsQuery.Initialize("SavingTypes", "SavingType", 0, Definitions::GetSavingTypeDefinitions(), {});
+            m_cityTriggersQuery.Initialize("CityEvents", "EventType", String::Basic{},
+                Definitions::GetCityEventDefinitions(), {});
+
+            using Preferences = Lists::Handler<int>;
+            auto preferences = [](Preferences& handler, const auto& rows, const char* table, const char* column,
+                                  Preferences::LISTFUNC retrieve, const char* system = nullptr) {
+                handler.Initialize(table, column, system ? system : table, 0,
+                    // Linux XP2 RVA 0x20fd760 0x20fdbf0 0x20fec00 0x20fb680 0x20fe150
+                    [&rows] { return rows.GetCount(); },
+                    // Linux XP2 RVA 0x20fd860 0x20fdcf0 0x20fed00 0x20fb780 0x20fe250
+                    [&rows](int row) { return rows.AtRow(row)->GetCollectionIndex(); },
+                    [](Preferences::LIST&) {},
+                    // Linux XP2 RVA 0x20fd9f0 0x20fde80 0x20fee90 0x20fb910 0x20fe3e0
+                    [](Database::IDatabaseQuery1* query, int& value, bool remove) {
+                        value = static_cast<int>(static_cast<unsigned>(value) +
+                            (Lists::GetQueryVal<bool>(query) != remove ? 1u : -1u));
+                    }, std::move(retrieve));
+            };
+            preferences(m_favoredProjectQuery, Definitions::GetProjectDefinitions(), "Projects", "ProjectType",
+                // Linux XP2 RVA 0x20fb9f0
+                [](Player::Instance& player) -> auto& { return player.GetGrandStrategicAI().EditFavoredProjects(); });
             m_playerPseudoYieldBonusQuery.Initialize("PseudoYields", "PseudoYieldType", FixedPointT<8>{},
                 Definitions::GetPseudoYieldDefinitions(),
                 // Linux XP2 RVA 0x20fc550
@@ -2317,30 +2339,30 @@ void GlobalAi::Initialize() {
                 Definitions::GetAiScoutUseDefinitions(),
                 // Linux XP2 RVA 0x20fc610
                 [](Player::Instance& player) -> auto& { return player.GetMilitaryAI().GetScoutUses(); });
+            m_playerYieldBonusQuery.Initialize("Yields", "YieldType", FixedPointT<8>{},
+                Definitions::GetYieldDefinitions(),
+                // Linux XP2 RVA 0x20fc6d0
+                [](Player::Instance& player) -> auto& { return player.GetGrandStrategicAI().GetYieldPriorityBoosts(); });
             m_unitPreferenceQuery.Initialize("UnitPromotionClasses", "PromotionClassType", FixedPointT<8>{1},
                                             Definitions::GetUnitPromotionClassDefinitions(), {});
 
-            using Preferences = Lists::Handler<int>;
-            auto preferences = [](Preferences& handler, const auto& rows, const char* table, const char* column,
-                                  Preferences::LISTFUNC retrieve) {
-                handler.Initialize(table, column, table, 0,
-                    // Linux XP2 RVA 0x20fd760 0x20fdbf0 0x20fec00
-                    [&rows] { return rows.GetCount(); },
-                    // Linux XP2 RVA 0x20fd860 0x20fdcf0 0x20fed00
-                    [&rows](int row) { return rows.AtRow(row)->GetCollectionIndex(); },
-                    [](Preferences::LIST&) {},
-                    // Linux XP2 RVA 0x20fd9f0 0x20fde80 0x20fee90
-                    [](Database::IDatabaseQuery1* query, int& value, bool remove) {
-                        value = static_cast<int>(static_cast<unsigned>(value) +
-                            (Lists::GetQueryVal<bool>(query) != remove ? 1u : -1u));
-                    }, std::move(retrieve));
-            };
+            m_playerYieldSensitivityQuery.Initialize("Yields", "YieldType", "YieldSensitivities", FixedPointT<8>{},
+                Definitions::GetYieldDefinitions(),
+                // Linux XP2 RVA 0x20fc790
+                [](Player::Instance& player) -> auto& { return player.GetGrandStrategicAI().GetYieldSensitivities(); });
             preferences(m_favoredWonderQuery, Definitions::GetBuildingDefinitions(), "Buildings", "BuildingType", {});
             preferences(m_favoredDistrictQuery, Definitions::GetDistrictDefinitions(), "Districts", "DistrictType",
                 // Linux XP2 RVA 0x20fdf60
                 [](Player::Instance& player) -> auto& {
                     return player.GetGrandStrategicAI().GetCityPlanner().EditDistrictPreferences();
                 });
+
+            preferences(m_favoredCommemorationsQuery, Definitions::GetCommemorationTypeDefinitions(),
+                "CommemorationTypes", "CommemorationType",
+                // Linux XP2 RVA 0x20fe4c0
+                [](Player::Instance& player) -> auto& {
+                    return player.GetGrandStrategicAI().EditFavoredCommemorations();
+                }, "Commemorations");
 
             const auto& alliances = Definitions::GetAllianceDefinitions();
             m_favoredAllianceQuery.Initialize("Alliances", "AllianceType", "Alliances", DiplomaticPreference::NEUTRAL,
@@ -2469,6 +2491,7 @@ void GlobalAi::Initialize() {
                     const unsigned delta = Lists::GetQueryVal<int>(query);
                     current = static_cast<int>(current + (remove ? -delta : delta));
                 }, {});
+            m_unitPriorityQuery.Initialize("Units", "UnitType", 0, Definitions::GetUnitDefinitions(), {});
             m_victoryStrategyQuery.Initialize("Strategies", "StrategyType", 0,
                 Definitions::GetStrategyDefinitions(), {});
         }
@@ -2483,6 +2506,12 @@ void GlobalAi::Initialize() {
         m_diplomaticActionEvaluators.reset();
         indices = {};
         m_citySettlementQuery = {};
+        m_favoredAgendaQuery = {};
+        m_favoredProjectQuery = {};
+        m_favoredCommemorationsQuery = {};
+        m_playerYieldBonusQuery = {};
+        m_playerYieldSensitivityQuery = {};
+        m_unitPriorityQuery = {};
         m_favoredTechQuery = {};
         m_savingsQuery = {};
         m_playerPseudoYieldBonusQuery = {};

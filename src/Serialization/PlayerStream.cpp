@@ -35,6 +35,7 @@
 
 #include "Serialization/RecycledStream.hpp"
 #include "Serialization/TradeGraphStream.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/Tactical.hpp"
@@ -677,6 +678,12 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
             records.governor_stream->WriteGovernors(out);
         else if (part == PlayerPart::cultural_identity && records.governor_stream)
             records.governor_stream->WriteIdentity(out);
+        else if (part == PlayerPart::grand_strategic && records.strategic_definitions) {
+            if (!player.grand_strategic_ai || !player.grand_strategic_ai->boundTo(player))
+                throw std::invalid_argument("missing strategic AI binding");
+            Serialization::OStream stream{out, *records.strategic_definitions, {}};
+            stream << *player.grand_strategic_ai;
+        }
         else if (part == PlayerPart::control && records.control_definitions) {
             if (!player.ai_control || player.ai_control->owner != &player)
                 throw std::invalid_argument("AI control binding differs from player");
@@ -789,6 +796,12 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
             records.governor_stream->ReadGovernors(in);
         else if (part == PlayerPart::cultural_identity && records.governor_stream)
             records.governor_stream->ReadIdentity(in);
+        else if (part == PlayerPart::grand_strategic && records.strategic_definitions) {
+            if (!player.grand_strategic_ai)
+                throw std::invalid_argument("missing strategic AI binding");
+            Serialization::IStream stream{in, *records.strategic_definitions, {}};
+            stream >> *player.grand_strategic_ai;
+        }
         else if (part == PlayerPart::control && records.control_definitions) {
             if (!player.ai_control || &GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes{player.GetID()}) != &player)
                 throw std::invalid_argument("AI control binding differs from player");

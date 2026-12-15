@@ -73,6 +73,7 @@ struct PlayerRecords {
     // Supply the stream context to serialize the player's live AI control.
     const GameCore::AI::ValueManager* control_definitions = nullptr;
     const GameCore::AI::ValueManager* city_ai_definitions = nullptr;
+    const GameCore::AI::ValueManager* strategic_definitions = nullptr;
     // Bind both movement receivers on the player and restore Control first.
     const GameCore::AI::ValueManager* movement_definitions = nullptr;
 };

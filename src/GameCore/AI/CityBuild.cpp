@@ -1,3 +1,4 @@
+#include "Simulation/CityAIStream.hpp"
 #include "Serialization/RecycledStream.hpp"
 #include "Serialization/StringStream.hpp"
 #include "Simulation/Components/Context.hpp"
@@ -1346,56 +1347,6 @@ FAutoArchive& CityBuild::GetAutoArchive() { return m_syncArchive; }
 
 namespace Serialization {
 
-namespace CityAI {
-using Simulation::MessageStream::Read;
-using Simulation::MessageStream::Write;
-using Serialization::Read;
-using Serialization::Write;
-
-void put(std::ostream& out, const auto&... fields) {
-    (Write(out, fields), ...);
-}
-
-void get(std::istream& in, auto&... fields) {
-    (Read(in, fields), ...);
-}
-
-void requireDefinitions() {
-    if (!GameCore::Context::Globals::GetContext() || !GameCore::Context::Globals::GetDefinitions())
-        throw std::logic_error("missing city AI definitions");
-}
-
-void version(std::istream& in, unsigned expected) {
-    unsigned value;
-    get(in, value);
-    if (value != expected) throw std::runtime_error("unsupported city AI stream version");
-}
-
-void writeValues(std::ostream& out, const auto& rows) {
-    put(out, unsigned(rows.size()));
-    for (const auto& value : rows) put(out, value);
-}
-
-void readValues(std::istream& in, auto& rows) {
-    unsigned count;
-    get(in, count);
-    rows.clear();
-    for (unsigned i = 0; i < count; ++i) get(in, rows.emplace_back());
-}
-
-void writeIndexed(std::ostream& out, const auto& rows, const auto& definitions, unsigned row = 0) {
-    const auto width = unsigned(definitions.GetCount());
-    if (width && row >= rows.size() / width) throw std::logic_error("missing city AI evaluation row");
-    Serialization::WriteIndexHashArray(out, width ? rows.data() + width * row : nullptr, definitions);
-}
-
-void readIndexed(std::istream& in, auto& rows, const auto& definitions, unsigned row = 0) {
-    const auto width = unsigned(definitions.GetCount());
-    if (width && row >= rows.size() / width) throw std::runtime_error("invalid city AI evaluation row");
-    Serialization::ReadIndexHashArray(in, width ? rows.data() + width * row : nullptr, definitions);
-}
-} // namespace CityAI
-
 // Linux XP2 RVA 0x2018250
 OStream& operator<<(OStream& out, const GameCore::AI::Control::Handle& handle) {
     CityAI::put(out.bytes, 1);
@@ -1490,21 +1441,6 @@ IStream& operator>>(IStream& in, GameCore::AI::UnitEfficiencyInfo& row) {
     CityAI::get(in.bytes, row.NumResourceNeeded);
     return in;
 }
-
-namespace CityAI {
-void writeRows(OStream& stream, const auto& rows) {
-    put(stream.bytes, unsigned(rows.size()));
-    for (const auto& row : rows) stream << row;
-}
-
-void readRows(IStream& stream, auto& rows) {
-    unsigned count;
-    get(stream.bytes, count);
-    rows.clear();
-    for (unsigned i = 0; i < count; ++i) stream >> rows.emplace_back();
-}
-
-} // namespace CityAI
 
 } // namespace Serialization
 

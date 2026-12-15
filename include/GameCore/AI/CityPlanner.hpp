@@ -7,9 +7,16 @@
 #include "Types/Vector.hpp"
 #include "FixedPointT.hpp"
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::CityPlanner&);
+IStream& operator>>(IStream&, GameCore::AI::CityPlanner&);
+} // namespace Serialization
+
 namespace GameCore::AI {
 
 class CityPlanner {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const CityPlanner&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, CityPlanner&);
 public:
     using CityEvaluation = ::Types::Vector<CitySiteEvaluation, ::Types::LinearAlloc::Default<1, 0>>;
 

@@ -56,6 +56,8 @@
 #include "GameCore/Definition/TargetType.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Definition/CommemorationType.hpp"
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definition/Policy_XP1.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
@@ -923,7 +925,7 @@ void repairProjectValues(Fixture& f, DistrictWork& centerDistrict, GameCore::AI:
     GrandStrategic strategy;
     auto& owner = f.game.players[0];
     owner.grand_strategic_ai = &strategy;
-    strategy.EditFavoredProjects() = {-1};
+    strategy.EditFavoredProjects().assign(1, -1);
     const auto type = GameCore::ProjectTypes{0};
     check(strategy.GetPlayerDiscount().raw == 512 && global.GetHorizon(ValueHorizon::LONG) == 200 &&
           &global.GetProjectModifierAnalyzers() == &modifiers && !strategy.IsProjectFavored(type),
@@ -1525,7 +1527,9 @@ struct UnitDefinitions {
     Test::DefinitionContext catalog;
     GameCore::Game::Instance active;
     GameCore::AI::GlobalAi::UnitAbilityModifiers modifiers;
-    UnitDefinitions() {
+    UnitDefinitions() { initialize(); }
+    explicit UnitDefinitions(init::Initializer& live) : catalog(live) { initialize(); }
+    void initialize() {
         using namespace GameCore::Definitions;
         catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
         GameCore::Context::Globals::ms_pkCurrentGame = &active;
@@ -6967,7 +6971,8 @@ void buildRequests(bool naval) {
     GameCore::AI::GrandStrategic strategic;
     player.military_ai = &military;
     strategic.bind(player);
-    strategic.unitPriorityBoosts() = {4, -3};
+    strategic.unitPriorityBoosts().assign(2, 4);
+    strategic.unitPriorityBoosts()[1] = -3;
     GameCore::Map::Improvement::Builder build{f.cities, f.rules};
     Wonders::World land{build};
     GameCore::Map::Player::Visibility::Manager sight{f.game};
@@ -7810,7 +7815,8 @@ void requestPrototype(bool shutdown) {
     GameCore::AI::GrandStrategic strategic;
     player.military_ai = &military;
     strategic.bind(player);
-    strategic.unitPriorityBoosts() = {4, -3};
+    strategic.unitPriorityBoosts().assign(2, 4);
+    strategic.unitPriorityBoosts()[1] = -3;
     f.roster.grants.build_units = {1};
     f.techs.unit_techs.resize(1);
     f.culture.unit_civics.resize(1);
@@ -10102,7 +10108,7 @@ void districtIncome() {
     tile.city_id = first;
     center.visibility.EditVisibility(0).SetGroupRevealed(Visibility::combined, site->index, true);
     center.strategy.GetCityPlanner().EditDistrictPreferences().resize(2);
-    center.strategy.EditFavoredProjects() = {1};
+    center.strategy.EditFavoredProjects().assign(1, 1);
     auto& ai = f.ai();
     ai.InitializePlotAnalyzers();
     const auto bid = [&] { return ValueManager::NetValue(GameCore::DistrictTypes{1}, {}, 2, 12, &plot, f.record).raw; };
@@ -11049,7 +11055,7 @@ void economicContracts() {
     GrandStrategic strategy;
     player.military_ai = &military;
     strategy.bind(player);
-    strategy.unitPriorityBoosts() = {0, 0, 0};
+    strategy.unitPriorityBoosts().assign(3, 0);
     auto submit = [&](int type, int priority, unsigned required) {
         auto& row = definitions.append(GetUnitDefinitions());
         row.SetPurchaseYield("YIELD_GOLD");
@@ -12132,7 +12138,8 @@ void threats() {
           "original capital takes precedence");
     GameCore::AI::GrandStrategic strategic;
     strategic.bind(player);
-    strategic.unitPriorityBoosts() = {4, -3};
+    strategic.unitPriorityBoosts().assign(2, 4);
+    strategic.unitPriorityBoosts()[1] = -3;
     const auto production = GameCore::YieldTypes(1);
     const auto base = GameCore::PseudoYieldTypes(1);
     auto& victory = strategic.victoryStrategy();
@@ -12244,6 +12251,8 @@ void cityManagerStartup() {
     CityTransfer::Roster roster{player};
     GameCore::AI::Control::Manager control;
     owner.ai_control = &control;
+    GameCore::AI::GrandStrategic strategic;
+    owner.grand_strategic_ai = &strategic;
     slot.level = init::barbarian;
     slot.SetAsAI();
     owner.InitializeAiSystems();
@@ -12254,18 +12263,18 @@ void cityManagerStartup() {
     slot.level = init::free_cities;
     slot.SetAsHuman();
     owner.InitializeAiSystems();
-    check(!manager->IsInitialized() && !control.IsInitialized(), "major and human decisions stay external");
+    check(!manager->IsInitialized() && !control.IsInitialized() && !strategic.boundTo(owner), "major and human decisions stay external");
     slot.SetAsAI();
     owner.InitializeAiSystems();
     auto* build = manager->Create();
     owner.InitializeAiSystems();
-    check(build && manager->IsInitialized() && control.IsInitialized() && roster.city_manager == manager &&
+    check(build && strategic.boundTo(owner) && manager->IsInitialized() && control.IsInitialized() && roster.city_manager == manager &&
           manager->Find(0) == build && control.update.size() == 1 && control.finish.size() == 1,
           "repeated NPC startup keeps the active city pool and subscriptions");
     owner.initialized = true;
     f.game.UninitializePlayerInstance(1);
     check(!control.IsInitialized() && control.update.empty() && control.finish.empty() && !manager->IsInitialized() &&
-          !owner.player_signals && manager->Find(0) == build, "shutdown detaches control and retains the pool");
+          !owner.player_signals && !strategic.boundTo(owner) && manager->Find(0) == build, "shutdown detaches control and retains the pool");
     owner.Destroy();
     check(!owner.GetCityManager() && !roster.city_manager && !f.gameplay.calls,
           "player disposal removes the surviving AI borrower without gameplay draws");
@@ -13129,6 +13138,62 @@ struct StrategicLifetimeTest {
               "strategic fields release in reverse order before archive detach");
     }
 
+    static void capturedStrategy(const char* path) {
+        sqlite3* raw{};
+        check(!sqlite3_open_v2(path, &raw, 1, nullptr), "open the archived gameplay database read-only");
+        std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+        UnitDefinitions::Restore restore;
+        auto fixture = std::make_unique<Simulation::Test::DefinitionContext>();
+        fixture->context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
+        fixture->context.StartupGame();
+        Game::Instance active;
+        active.global_ai = &fixture->global_ai;
+        Context::Globals::ms_pkCurrentGame = &active;
+        fixture->global_ai.Initialize();
+        auto& game = fixture->game;
+        game.config.slots[63].civilization = Utilities::MakeHash("CIVILIZATION_BARBARIAN");
+        game.config.slots[63].level = init::barbarian;
+        game.turn_state(63).valid = true;
+        auto& player = game.players[63];
+        player.game = &game;
+        player.id = 63;
+        player.ever_alive = true;
+        Control::Manager control;
+        player.ai_control = &control;
+        GrandStrategic ai;
+        player.grand_strategic_ai = &ai;
+        const auto unit = Definitions::GetUnitDefinitions().FindIndex(1983448017u);
+        check(unit >= 0, "match first archived unit to its original definition");
+        ValueManager definitions{};
+        Serialization::IStream input{std::cin, definitions, {}};
+        Serialization::OStream output{std::cout, definitions, {}};
+        for (int i = 0; i < 4; ++i) {
+            input >> ai;
+            const auto& jobs = ai.settleEvaluators();
+            const auto& units = ai.GetUnitProduction();
+            check(ai.boundTo(player) && ai.GetPrimaryRegions().empty() && ai.GetSecondaryRegions().empty() &&
+                  !units.IsReady() && !fixture->gameplay.calls && !fixture->map.calls &&
+                  player.GetSignals().start_new_turn.count == 1 && player.GetSignals().off_turn_processing.count == 1,
+                  "one listener per signal after reload without RNG");
+            if (i % 2 == 0) {
+                check(ai.GetTertiaryRegions().empty() && jobs.empty() && units.m_offenseUnits.empty(),
+                      "initial barbarian archive clears later settlement jobs and unit estimates");
+            } else {
+                check(ai.GetTertiaryRegions().size() == 4 && ai.GetTertiaryRegions()[0] == 131073 &&
+                      jobs.size() == 12 && jobs[0].GetRegion() == 65536 && jobs[0].sites.size() == 5 &&
+                      jobs[0].scratch.CulturalPressure == 20 && jobs[0].scratch.IsCoastal && jobs[0].scratch.IsValid &&
+                      jobs[0].evaluator && !jobs[0].IsReady() && units.m_offenseUnits.size() == 16 &&
+                      units.m_offenseUnits[0].EfficiencyAgainstPlayer.size() == 64 &&
+                      units.GetUnitEfficiency(UnitTypes{unit}).raw == 976, "restored barbarian settlement and unit state");
+            }
+            output << ai;
+        }
+        check(std::cin.peek() == std::char_traits<char>::eof(), "strategic component stops before Homeland");
+        ai.Uninitialize();
+        check(!player.GetSignals().start_new_turn.count && !player.GetSignals().off_turn_processing.count &&
+              player.GetSignals().turn_activate.Empty(), "strategic teardown disconnects loaded listeners");
+    }
+
     static void settlementRegions() {
         using namespace Definitions;
         sqlite3* raw{};
@@ -13156,6 +13221,35 @@ struct StrategicLifetimeTest {
             INSERT INTO PlotEvalConditions VALUES ('Nearest Enemy City'),('Nearest Friendly City'),('New Resources'),
                 ('Inner Ring Yield'),('Total Yield'),('Coastal'),('Fresh Water'),('Specific Resource'),
                 ('Specific Feature'),('Resource Class'),('Foreign Continent'),('Cultural Pressure');
+            CREATE TABLE Agendas(AgendaType);
+            CREATE TABLE CommemorationTypes(CommemorationType);
+            CREATE TABLE Projects(ProjectType);
+            INSERT INTO Agendas VALUES ('AGENDA_TEST');
+            INSERT INTO AgendaTraits VALUES ('AGENDA_TEST','TEST_TRAIT');
+            INSERT INTO CommemorationTypes VALUES ('COMMEMORATION_TEST');
+            INSERT INTO Projects VALUES ('PROJECT_TEST');
+            CREATE TABLE Units(UnitType);
+            CREATE TABLE Yields(YieldType);
+            INSERT INTO Yields VALUES ('YIELD_FOOD'), ('YIELD_PRODUCTION'), ('YIELD_GOLD');
+            CREATE TABLE ScenarioSpecificCommand(CommandName, TargetHeuristic, TraitName);
+            INSERT INTO ScenarioSpecificCommand VALUES ('TEST','SCORE','TRAIT_TEST');
+            INSERT INTO CivilizationTraits VALUES ('CIVILIZATION_GENEVA','TRAIT_TEST');
+            INSERT INTO AiLists VALUES
+                ('AgendaTest',NULL,'Agendas',NULL,NULL,'TEST_TRAIT'),
+                ('CommemorationTest',NULL,'Commemorations',NULL,NULL,'TEST_TRAIT'),
+                ('ProjectTest',NULL,'Projects',NULL,NULL,'TEST_TRAIT'),
+                ('StrategyTest',NULL,'Strategies',NULL,NULL,'TEST_TRAIT'),
+                ('UnitsTest','MINOR_CIV_DEFAULT_TRAIT','Units',NULL,NULL,NULL),
+                ('YieldsTest','MINOR_CIV_DEFAULT_TRAIT','Yields',NULL,NULL,NULL),
+                ('SensitivityTest','MINOR_CIV_DEFAULT_TRAIT','YieldSensitivities',NULL,NULL,NULL);
+            INSERT INTO AiFavoredItems VALUES
+                ('AgendaTest','AGENDA_TEST',1,5,NULL,NULL),
+                ('CommemorationTest','COMMEMORATION_TEST',0,3,NULL,NULL),
+                ('ProjectTest','PROJECT_TEST',1,-2,NULL,NULL),
+                ('StrategyTest','STRATEGY_NAVAL',1,3,NULL,NULL),
+                ('UnitsTest','UNIT_SETTLER',1,-2,NULL,NULL),
+                ('YieldsTest','YIELD_PRODUCTION',1,50,NULL,NULL),
+                ('SensitivityTest','YIELD_PRODUCTION',1,25,NULL,NULL);
             CREATE TABLE SettlementPreferences(PreferenceType);
             CREATE TABLE Strategies(StrategyType);
             CREATE TABLE PseudoYields(PseudoYieldType);
@@ -13172,7 +13266,11 @@ struct StrategicLifetimeTest {
                 ('StandardSettlePlot','Fresh Water',0,20,NULL,NULL),
                 ('StandardSettlePlot','Cultural Pressure',1,-6,NULL,NULL);
         )", nullptr, nullptr, nullptr), "seed settlement preferences");
-        UnitDefinitions defs;
+        Fixture f;
+        UnitDefinitions defs(f.game);
+        for (unsigned i = 0; i < GetYieldDefinitions().GetCount(); ++i)
+            const_cast<Definition::Yield*>(GetYieldDefinitions().At(i))->SetDatabaseRowId(i + 1);
+
         defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
         auto& leader = defs.append(GetLeaderDefinitions(), [](auto& row) {
             row.SetLeaderType("LEADER_MINOR_CIV_GENEVA");
@@ -13200,15 +13298,21 @@ struct StrategicLifetimeTest {
                 (row.*setter)(name);
             });
         };
+        named(GetAgendaDefinitions(), &Definition::Agenda::SetAgendaType, "AGENDA_TEST");
+        named(GetCommemorationTypeDefinitions(), &Definition::CommemorationType::SetCommemorationType,
+              "COMMEMORATION_TEST");
+        named(GetProjectDefinitions(), &Definition::Project::SetProjectType, "PROJECT_TEST");
         named(GetSettlementPreferenceDefinitions(), &Definition::SettlementPreference::SetPreferenceType,
               "SETTLEMENT_CITY_MINIMUM_VALUE");
         defs.addWeight("PSEUDOYIELD_UNIT_NAVAL_COMBAT", 1).SetDatabaseRowId(1);
+        defs.addWeight("PSEUDOYIELD_TEST_A", 1).SetDatabaseRowId(2);
+        defs.addWeight("PSEUDOYIELD_TEST_B", 1).SetDatabaseRowId(3);
+        defs.addWeight("PSEUDOYIELD_TEST_C", 1).SetDatabaseRowId(4);
         named(GetTechnologyDefinitions(), &Definition::Technology::SetTechnologyType, "TECH_SAILING");
         auto& global = defs.catalog.global_ai;
         global.Initialize();
         Game::GlobalParameters parameters;
         Context::Globals::ms_pkParameters = &parameters;
-        Fixture f;
         MinorCityCenter center(f);
         f.turns.players[0].valid = true;
         auto& player = f.game.players[0];
@@ -13429,6 +13533,8 @@ struct StrategicLifetimeTest {
         check(!victory.m_isDone, "turn reset clears job completion");
         f.turns.turn = 8;
         auto& settler = named(GetUnitDefinitions(), &Definition::Unit::SetUnitType, "UNIT_SETTLER");
+        check(!sqlite3_exec(raw, "INSERT INTO Units VALUES ('UNIT_SETTLER')", nullptr, nullptr, nullptr),
+              "attach unit priorities after the settler definition exists");
         f.unit_defs[0].hash = settler.GetUnitTypeHash();
         f.unit_defs[0].combat = 0;
         f.training.major = false;
@@ -13517,7 +13623,92 @@ struct StrategicLifetimeTest {
 
         victory.m_pursuingStrategies[0] = true;
         const auto prior = victory.m_nextTurnChangeAllowed[0];
-        victory.InitializePostLoad();
+        auto& production = ai.GetUnitProduction();
+        check(production.IsReady(), "strategic save starts with complete unit estimates");
+        production.m_offenseUnits[0].RawEfficiency.raw = -937;
+        auto& city = f.ai();
+        city.BindCity(f.record);
+        const auto region = jobs.front().GetRegion();
+        const auto siteScore = ai.GetSettleScoreFor({18, 18});
+        const auto pressure = jobs.front().scratch.CulturalPressure;
+        victory.pseudoYieldPriorities()[0].raw = 134;
+        victory.pseudoYieldPriorities()[3].raw = 97;
+        ai.pseudoYieldAdjustments()[0].raw = -289;
+        ai.yieldSensitivityBoosts()[2].raw = 987;
+        ai.AddPrimaryRegion(region);
+        Simulation::Regions::KnownRegions known;
+        known.insert(0x80000001u);
+        ai.CreateTertiaryRegions(known);
+        const auto save = [&] {
+            std::ostringstream bytes;
+            Serialization::OStream out{bytes, f.defs, {}};
+            out << ai;
+            return bytes.str();
+        };
+        const auto load = [&](const std::string& saved) {
+            std::istringstream bytes(saved + "!");
+            Serialization::IStream in{bytes, f.defs, {}};
+            in >> ai;
+            check(bytes.get() == '!', "strategic stream stops at the next AI component");
+        };
+        const auto saved = save();
+        const auto rejected = [&](std::string data) {
+            std::istringstream bytes(data);
+            Serialization::IStream in{bytes, f.defs, {}};
+            try { in >> ai; }
+            catch (const std::exception&) { return; }
+            check(false, "rejected malformed strategic record");
+        };
+        ai.Uninitialize();
+        check(ai.m_syncArchive.GetID() == UINT32_MAX && !ai.boundTo(player) && jobs.empty() &&
+              ai.GetPrimaryRegions().empty() && ai.GetTertiaryRegions().empty() &&
+              ai.GetScriptedUnitCommands().empty(), "explicit teardown clears strategic jobs and lists");
+        for (unsigned offset : {0u, 4u, 8u, 12u, 44u, 48u, 52u, 64u}) {
+            auto invalid = saved;
+            invalid.at(offset) ^= 0x40;
+            rejected(invalid);
+        }
+        load(saved);
+        rejected(saved.substr(0, saved.size() - 1));
+        check(!ai.boundTo(player) && jobs.empty() && ai.m_syncArchive.GetID() == UINT32_MAX,
+              "interrupted strategic reload releases jobs and the active archive");
+        for (int pass = 0; pass < 2; ++pass) {
+            load(saved);
+            check(ai.boundTo(player) && city.GetCityPlanner() == &planner &&
+                  ai.m_syncArchive.GetID() == Player::ComponentID{PlayerTypes{0}, 0,
+                      Player::ComponentID::AI_GRANDSTRATEGIC}.GetBits() &&
+                  ai.GetPrimaryRegions() == IdList{region} && ai.GetSecondaryRegions().empty() &&
+                  ai.GetTertiaryRegions() == IdList{0x80000001u} && jobs.size() == 2 && !jobs[0].IsReady() &&
+                  jobs[0].scratch.CulturalPressure == pressure && ai.GetSettleScoreFor({18, 18}) == siteScore &&
+                  !production.IsReady() && production.GetUnitEfficiency(UnitTypes{0}).raw == -937 &&
+                  victory.pseudoYieldPriorities()[0].raw == 134 && !victory.pseudoYieldPriorities()[3].raw &&
+                  ai.pseudoYieldAdjustments()[0].raw == -289 && ai.yieldSensitivityBoosts()[2].raw == 987 &&
+                  ai.GetScriptedUnitCommands().size() == 1 && ai.GetScriptedUnitCommands()[0].first == "TEST" &&
+                  ai.GetYieldSensitivities()[1].raw == 64 && ai.GetUnitPriorityBoost(UnitTypes{0}) == -2 &&
+                  ai.GetYieldPriorityBoosts()[1].raw == 128 && ai.IsPursuingStrategy(0) &&
+                  victory.m_nextTurnChangeAllowed[0] == prior && events == std::vector{1, -1},
+                  "repeated load preserves the city planner, resets readiness and rebuilds leader priorities");
+        }
+        const auto normalized = save();
+        load(normalized);
+        check(save() == normalized, "post-registration strategic record is stable");
+        ai.AddPlayerAgenda(AgendaTypes{0});
+        check(ai.EditFavoredAgendas().at(0) == 5 && ai.EditFavoredCommemorations().at(0) == -1 &&
+              ai.IsProjectFavored(ProjectTypes{0}) && victory.m_extraStrategyConditions.at(0) == 3,
+              "agenda replay changes shared preferences and victory conditions before postload");
+        global.GetAgendaHandler().AddListDirectly("AgendaTest", player, HandicapTypes{0}, true);
+        global.GetCommemorationsHandler().AddListDirectly("CommemorationTest", player, HandicapTypes{0}, true);
+        global.GetProjectsHandler().AddListDirectly("ProjectTest", player, HandicapTypes{0}, true);
+        global.GetYieldBonusHandler().AddListDirectly("YieldsTest", player, HandicapTypes{0}, true);
+        global.GetYieldSensitivityHandler().AddListDirectly("SensitivityTest", player, HandicapTypes{0}, true);
+        check(!ai.EditFavoredAgendas()[0] && !ai.EditFavoredCommemorations()[0] &&
+              !ai.IsProjectFavored(ProjectTypes{0}) && !ai.GetYieldPriorityBoosts()[1].raw &&
+              !ai.GetYieldSensitivities()[1].raw, "direct list removal uses the restored player's storage");
+        ai.InitializePostLoad();
+        jobs[0].Execute(0);
+        check(jobs[0].IsReady() && jobs[0].HasLocation() && !f.gameplay.calls && !f.map_random.calls,
+              "loaded settlement callback scores the original map without random draws");
+
         check(ai.EditSettlementValues()[0] == 100 && ai.GetPseudoyieldPriorityBoosts()[0].raw == 384 &&
               victory.m_nextTurnChangeAllowed[0] == prior && events == std::vector{1, -1},
               "replay saved naval priorities without a start signal or cooldown change");
@@ -13558,9 +13749,9 @@ struct StrategicLifetimeTest {
               "temporary exclusion ends pursuit during the lock while retaining exclusive precedence");
 
         named(GetEraDefinitions(), &Definition::Era::SetEraType, "ERA_INDUSTRIAL").SetChronologyIndex(4);
-        named(GetAgendaDefinitions(), &Definition::Agenda::SetAgendaType, "AGENDA_WONDER_OBSESSED");
+        const auto& wonder = named(GetAgendaDefinitions(), &Definition::Agenda::SetAgendaType, "AGENDA_WONDER_OBSESSED");
         player.era = 0;
-        player.agendas = {0};
+        player.agendas = {static_cast<int>(wonder.GetCollectionIndex())};
         victory.BeginTurn();
         victory.Execute(0);
         check(victory.m_mustChangeState[2], "agenda and industrial era jointly enable the ungated wonder strategy");
@@ -13802,6 +13993,10 @@ struct StrategicLifetimeTest {
 } // namespace GameCore::AI
 
 int main(int argc, char** argv) {
+    if (argc == 3 && std::string_view(argv[1]) == "--captured-strategy") {
+        GameCore::AI::StrategicLifetimeTest::capturedStrategy(argv[2]);
+        return 0;
+    }
     if (argc == 2) {
         stockModifierCatalog(argv[1]);
         return 0;

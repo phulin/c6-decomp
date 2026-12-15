@@ -1,3 +1,4 @@
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/Tactical.hpp"
@@ -2081,6 +2082,15 @@ void test_player_body() {
         MessageStream::Write(movement, word);
     Serialization::IStream input{movement, values, {}};
     input >> homeland >> tactical;
+    GameCore::AI::GrandStrategic strategic;
+    p.grand_strategic_ai = &strategic;
+    records.strategic_definitions = &values;
+    strategic.Initialize(&p);
+    strategic.GetUnitProduction().Initialize(&p);
+    strategic.victoryStrategy().Initialize(&p);
+    Simulation::Regions::KnownRegions known;
+    known.insert(0x81000123u);
+    strategic.CreateTertiaryRegions(known);
     for (bool historical : {true, false}) {
         f.game.turn_state(5).alive = false;
         p.ever_alive = historical;
@@ -2118,6 +2128,7 @@ void test_player_body() {
         p.properties[123].Set(512);
         auto expected = common;
         if (historical) expected.insert(expected.end(), participant.begin() + 1, participant.end());
+        std::erase(expected, Part::grand_strategic);
         std::erase(expected, Part::homeland);
         std::erase(expected, Part::tactical);
         expected.push_back(Part::properties);
@@ -2184,7 +2195,10 @@ void test_player_body() {
                    "influence map setup is the first call even for nonparticipants");
             influence = true;
         };
-        if (historical) manager.controllers.Clear();
+        if (historical) {
+            manager.controllers.Clear();
+            strategic.Uninitialize();
+        }
         codec.ReadPlayer(archive, p, records, consume);
         expect(manager.Find(0x10000) && manager.Find(0x10000)->GetRecruitPriority() ==
                GameCore::AI::Control::ControlPriority{3}, "participant control restores the live recycled controller");
@@ -2192,6 +2206,8 @@ void test_player_body() {
                dynamic_cast<GameCore::AI::TacticalAiControlCallbacks*>(manager.Find(combatId)->callbacks) &&
                manager.controllers.size() == 3 && manager.update.size() == 2 && manager.finish.size() == 2,
                "Player v47 restores existing movement IDs without duplicate receivers");
+        expect(strategic.boundTo(p) && strategic.GetTertiaryRegions() == GameCore::IdList{0x81000123u},
+               "participant reload restores the same strategic AI before movement");
         expect(influence, "missing influence map setup");
         codec.initialize_influence_map = {};
         expect(calls == expected && archive.get() == '!' && f.calls.back() == Call{listeners, 5} &&

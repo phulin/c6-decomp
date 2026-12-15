@@ -14,6 +14,7 @@
 #include "GameCore/AI/UnitEfficiencyInfo.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/DefinitionIndexLists.hpp"
+#include "GameCore/YieldIndexList.hpp"
 #include "GameCore/AI/CityPlotReservationInfo.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/Trade/City.hpp"
@@ -249,7 +250,7 @@ enum class Step {
 namespace GameCore::AI {
 
 struct CityBuild {
-    using YieldList = IndexList<FixedPoint, Definition::YieldCollection, &Definitions::GetYieldDefinitions>;
+    using YieldList = YieldIndexList<FixedPoint>;
     using PseudoYieldList = IndexList<FixedPoint, Definition::PseudoYieldCollection, &Definitions::GetPseudoYieldDefinitions>;
     template<class T> using List = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
     using EventList = List<String::Basic>;

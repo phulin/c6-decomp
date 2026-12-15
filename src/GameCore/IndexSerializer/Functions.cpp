@@ -1,107 +1,16 @@
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "Serialization/Array.hpp"
+#include "Serialization/TradeGraphStream.hpp"
 #include "GameCore/IndexSerializer/Functions.hpp"
 
 namespace GameCore::IndexSerializer {
 
-// XP2 pending 0x2194880
+// Linux XP2 RVA 0x2194880
 template<> void YieldTypes_ReadArray<int>(::Serialization::IStream& readFrom, YieldIndexList<int>& writeTo, bool needsize) {
-    /* XP2 assembly
-    0x2194880: push   rbp
-    0x2194881: push   r15
-    0x2194883: push   r14
-    0x2194885: push   rbx
-    0x2194886: push   rax
-    0x2194887: mov    ebp,edx
-    0x2194889: mov    r14,rsi
-    0x219488c: mov    r15,rdi
-    0x219488f: call   1e70de0 <GameCore::IndexSerializer::GetVersion()@plt>
-    0x2194894: mov    ebx,eax
-    0x2194896: mov    rdi,r14
-    0x2194899: call   1e52000 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::Reset()@plt>
-    0x219489e: test   ebx,ebx
-    0x21948a0: jle    21948b2
-    0x21948a2: mov    rdi,r15
-    0x21948a5: mov    rsi,r14
-    0x21948a8: call   1f58a10 <Serialization::IStream& Serialization::operator>><int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions>(Serialization::IStream&, GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>&)@plt>
-    0x21948ad: jmp    21949a2
-    0x21948b2: test   bpl,bpl
-    0x21948b5: je     21948c4
-    0x21948b7: lea    rsi,[rsp+0x4]
-    0x21948bc: mov    rdi,r15
-    0x21948bf: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x21948c4: mov    rsi,rsp
-    0x21948c7: mov    rdi,r15
-    0x21948ca: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x21948cf: mov    rax,QWORD PTR [rip+0x1981eda]        # 3b167b0 <GameCore::YIELD_FOOD-0xf1148>
-    0x21948d6: mov    esi,DWORD PTR [rax]
-    0x21948d8: test   esi,esi
-    0x21948da: js     21948e9
-    0x21948dc: mov    ebx,DWORD PTR [rsp]
-    0x21948df: mov    rdi,r14
-    0x21948e2: call   1ebc510 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator[](int)@plt>
-    0x21948e7: mov    DWORD PTR [rax],ebx
-    0x21948e9: mov    rsi,rsp
-    0x21948ec: mov    rdi,r15
-    0x21948ef: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x21948f4: mov    rax,QWORD PTR [rip+0x1977f5d]        # 3b0c858 <GameCore::YIELD_PRODUCTION-0xfb0a8>
-    0x21948fb: mov    esi,DWORD PTR [rax]
-    0x21948fd: test   esi,esi
-    0x21948ff: js     219490e
-    0x2194901: mov    ebx,DWORD PTR [rsp]
-    0x2194904: mov    rdi,r14
-    0x2194907: call   1ebc510 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator[](int)@plt>
-    0x219490c: mov    DWORD PTR [rax],ebx
-    0x219490e: mov    rsi,rsp
-    0x2194911: mov    rdi,r15
-    0x2194914: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2194919: mov    rax,QWORD PTR [rip+0x19780e0]        # 3b0ca00 <GameCore::YIELD_GOLD-0xfaefc>
-    0x2194920: mov    esi,DWORD PTR [rax]
-    0x2194922: test   esi,esi
-    0x2194924: js     2194933
-    0x2194926: mov    ebx,DWORD PTR [rsp]
-    0x2194929: mov    rdi,r14
-    0x219492c: call   1ebc510 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator[](int)@plt>
-    0x2194931: mov    DWORD PTR [rax],ebx
-    0x2194933: mov    rsi,rsp
-    0x2194936: mov    rdi,r15
-    0x2194939: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x219493e: mov    rax,QWORD PTR [rip+0x197f103]        # 3b13a48 <GameCore::YIELD_SCIENCE-0xf3ebc>
-    0x2194945: mov    esi,DWORD PTR [rax]
-    0x2194947: test   esi,esi
-    0x2194949: js     2194958
-    0x219494b: mov    ebx,DWORD PTR [rsp]
-    0x219494e: mov    rdi,r14
-    0x2194951: call   1ebc510 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator[](int)@plt>
-    0x2194956: mov    DWORD PTR [rax],ebx
-    0x2194958: mov    rsi,rsp
-    0x219495b: mov    rdi,r15
-    0x219495e: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2194963: mov    rax,QWORD PTR [rip+0x1988586]        # 3b1cef0 <GameCore::YIELD_CULTURE-0xeaa00>
-    0x219496a: mov    esi,DWORD PTR [rax]
-    0x219496c: test   esi,esi
-    0x219496e: js     219497d
-    0x2194970: mov    ebx,DWORD PTR [rsp]
-    0x2194973: mov    rdi,r14
-    0x2194976: call   1ebc510 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator[](int)@plt>
-    0x219497b: mov    DWORD PTR [rax],ebx
-    0x219497d: mov    rsi,rsp
-    0x2194980: mov    rdi,r15
-    0x2194983: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2194988: mov    rax,QWORD PTR [rip+0x197b0e9]        # 3b0fa78 <GameCore::YIELD_FAITH-0xf7e7c>
-    0x219498f: mov    esi,DWORD PTR [rax]
-    0x2194991: test   esi,esi
-    0x2194993: js     21949a2
-    0x2194995: mov    ebx,DWORD PTR [rsp]
-    0x2194998: mov    rdi,r14
-    0x219499b: call   1ebc510 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator[](int)@plt>
-    0x21949a0: mov    DWORD PTR [rax],ebx
-    0x21949a2: add    rsp,0x8
-    0x21949a6: pop    rbx
-    0x21949a7: pop    r14
-    0x21949a9: pop    r15
-    0x21949ab: pop    rbp
-    0x21949ac: ret
-    */
-    xp2::unimplemented(0x2194880);
+    (void)needsize;
+    writeTo.Reset();
+    Serialization::ReadIndexHashArray(readFrom.bytes, writeTo.edit().data(), Definitions::GetYieldDefinitions());
 }
 
 // XP2 pending 0x289a040

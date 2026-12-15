@@ -3,9 +3,16 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::CitySettleSiteEvaluation&);
+IStream& operator>>(IStream&, GameCore::AI::CitySettleSiteEvaluation&);
+} // namespace Serialization
+
 namespace GameCore::AI {
 
 class CitySettleSiteEvaluation {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const CitySettleSiteEvaluation&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, CitySettleSiteEvaluation&);
 public:
     // XP2 declaration 0x211edb0
     // DWARF: AutoVariableString toString() const;

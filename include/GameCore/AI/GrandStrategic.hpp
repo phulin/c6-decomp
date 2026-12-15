@@ -37,6 +37,11 @@ private:
 
 } // namespace Simulation::Regions
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::GrandStrategic&);
+IStream& operator>>(IStream&, GameCore::AI::GrandStrategic&);
+} // namespace Serialization
+
 namespace GameCore::AI {
 
 template<>
@@ -49,51 +54,42 @@ struct RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation>
 };
 
 class GrandStrategic {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const GrandStrategic&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, GrandStrategic&);
 public:
     bool IsProjectFavored(GameCore::ProjectTypes project) const;
     GameCore::AI::CityPlanner & GetCityPlanner();
     GameCore::AI::UnitProduction & GetUnitProduction();
     int GetUnitPriorityBoost(GameCore::UnitTypes unit) const;
     const GameCore::AI::UnitProduction & GetUnitProduction() const;
-    using SettlementValues = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    using Preferences = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    using SettlementValues = Preferences;
     SettlementValues& EditSettlementValues();
-    // XP2 declaration 0x210b410
-    // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredAgendas();
-    std::vector<int> & EditFavoredAgendas();
-    // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredProjects();
-    std::vector<int> & EditFavoredProjects();
+    Preferences& EditFavoredAgendas();
+    Preferences& EditFavoredProjects();
     ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& GetPseudoyieldPriorityBoosts();
     ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& GetYieldPriorityBoosts();
-    // XP2 declaration 0x2110eb0
-    // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetYieldSensitivities();
-    std::vector<FixedPointT<8>> & GetYieldSensitivities();
-    // XP2 declaration 0x2112870
-    // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredCommemorations();
-    std::vector<int> & EditFavoredCommemorations();
+    YieldIndexList<FixedPointT<8>>::Storage& GetYieldSensitivities();
+    Preferences& EditFavoredCommemorations();
 private:
-    // XP2 declaration 0x211e180
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x211e2b0
     void Read(Serialization::IStream & stream);
 public:
     GrandStrategic();
     void bind(Player::Instance& owner);
     bool boundTo(const Player::Instance& player) const;
     VictoryStrategy& victoryStrategy();
-    std::vector<FixedPointT<8>>& yieldSensitivityBoosts();
+    YieldIndexList<FixedPointT<8>>::Storage& yieldSensitivityBoosts();
     PseudoYieldIndexList<FixedPointT<8>>::Storage& pseudoYieldAdjustments();
-    std::vector<int>& unitPriorityBoosts();
+    Preferences& unitPriorityBoosts();
     ~GrandStrategic();
-    // XP2 declaration 0x2120740
     void Initialize(GameCore::Player::Instance * pPlayer);
 private:
-    // XP2 declaration 0x21208b0
     void InitArchive();
     void InitializeSignals();
 public:
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     void InitializePostLoad();
-    // XP2 declaration 0x2121570
     void Uninitialize();
 private:
     bool BeginTurn(GameCore::AI::Control::ControlPriority priority);
@@ -139,7 +135,6 @@ public:
     const GameCore::IdList & GetTertiaryRegions() const;
     const GameCore::AI::CityPlanner & GetCityPlanner() const;
     bool IsOnIsland() const;
-    // XP2 declaration 0x2702e50
     // DWARF: const Types::Vector<Types::pair<String::BasicT<String::BasicStringAlloc, ASCII>, String::BasicT<String::BasicStringAlloc, ASCII> >, Types::LinearAlloc::Default<1, 0> > & GetScriptedUnitCommands() const;
     const std::vector<std::pair<std::string, std::string>> & GetScriptedUnitCommands() const;
     // XP2 declaration 0x29fbcc0
@@ -162,11 +157,11 @@ private:
     ::FAutoVariable<bool, GameCore::AI::GrandStrategic> m_commemorateEra;  // 0x268
     FAutoVariable<VictoryStrategy, GrandStrategic> m_victoryManager;  // 0x280
     FAutoVariable<YieldIndexList<FixedPointT<8>>, GrandStrategic> m_yieldSensitivityBoost;  // 0x388
-    std::vector<int> m_favoredAgendas;  // 0x3b8
-    std::vector<int> m_favoredProjects;  // 0x3d0
+    Preferences m_favoredAgendas;  // 0x3b8
+    Preferences m_favoredProjects;  // 0x3d0
     SettlementValues m_settlementValues;  // 0x3e8
-    std::vector<int> m_unitPriorityBoost;  // 0x400
-    std::vector<int> m_favoredCommemorations;  // 0x418
+    Preferences m_unitPriorityBoost;  // 0x400
+    Preferences m_favoredCommemorations;  // 0x418
     GameCore::PseudoYieldIndexList<FixedPointT<8>> m_pseudoYieldPriorityBoost;  // 0x430
     GameCore::PseudoYieldIndexList<FixedPointT<8>> m_pseudoYieldAdjustments;  // 0x450
     GameCore::YieldIndexList<FixedPointT<8>> m_yieldSensitivity;  // 0x470

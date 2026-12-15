@@ -4,9 +4,17 @@
 #include "GameCore/AI/UnitEfficiencyInfo.hpp"
 #include <vector>
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::UnitProduction&);
+IStream& operator>>(IStream&, GameCore::AI::UnitProduction&);
+} // namespace Serialization
+
 namespace GameCore::AI {
 
 class UnitProduction {
+    friend class GrandStrategic;
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const UnitProduction&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, UnitProduction&);
 public:
     using const_iterator = const UnitEfficiencyInfo*;
 

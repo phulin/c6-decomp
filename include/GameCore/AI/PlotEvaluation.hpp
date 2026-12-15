@@ -6,9 +6,16 @@
 #include "GameCore/YieldIndexList.hpp"
 #include <vector>
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::PlotEvaluation&);
+IStream& operator>>(IStream&, GameCore::AI::PlotEvaluation&);
+} // namespace Serialization
+
 namespace GameCore::AI {
 
 class PlotEvaluation {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const PlotEvaluation&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, PlotEvaluation&);
 public:
     PlotEvaluation();
     ~PlotEvaluation();
@@ -24,7 +31,7 @@ private:
     friend class CityPlanner;
     friend struct StrategicLifetimeTest;
     GameCore::PlotCoord Location;  // 0x0
-    GameCore::ContinentTypes Continent;  // 0x8
+    GameCore::ContinentTypes Continent{-1};  // 0x8
     GameCore::YieldIndexList<int> InnerRingYield;  // 0x10
     GameCore::YieldIndexList<int> FullCityYield;  // 0x30
     GameCore::TerrainIndexList<int> NumTerrains;  // 0x50

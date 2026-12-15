@@ -1052,6 +1052,7 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
     if (culture_ai && culture_ai->boundTo(*this)) culture_ai->Uninitialize();
     if (GetCityManager()) GetEconomicAI().Uninitialize();
     if (auto* ai = AI::Governors::Find(*this); ai && ai->boundTo(*this)) ai->Uninitialize();
+    if (grand_strategic_ai && grand_strategic_ai->boundTo(*this)) GetGrandStrategicAI().Uninitialize();
     if (m_pkHomelandAI && m_pkHomelandAI->boundTo(*this)) GetHomelandAI().Uninitialize();
     if (research_ai) research_ai->Uninitialize();
     if (m_pkTacticalAI && m_pkTacticalAI->boundTo(*this)) GetTacticalAI().Uninitialize();
@@ -1103,6 +1104,7 @@ void Instance::Destroy() {
     if (culture_ai && culture_ai->boundTo(*this)) culture_ai->Uninitialize();
     if (GetCityManager()) GetEconomicAI().Uninitialize();
     if (auto* ai = AI::Governors::Find(*this); ai && ai->boundTo(*this)) ai->Uninitialize();
+    if (grand_strategic_ai && grand_strategic_ai->boundTo(*this)) GetGrandStrategicAI().Uninitialize();
     if (m_pkHomelandAI && m_pkHomelandAI->boundTo(*this)) GetHomelandAI().Uninitialize();
     if (research_ai) research_ai->Uninitialize();
     if (m_pkTacticalAI && m_pkTacticalAI->boundTo(*this)) GetTacticalAI().Uninitialize();
@@ -1375,6 +1377,7 @@ void Initializer::UninitializePlayerInstance(Id id) {
     auto* ai = manager ? manager->roster.at(id).EditAIComponentByIndex(manager->ai_governors_index) : nullptr;
     if (ai) ai->Uninitialize();
     else uninitialize(Kind::ai_governors);
+    if (player.grand_strategic_ai && player.grand_strategic_ai->boundTo(player)) player.GetGrandStrategicAI().Uninitialize();
     if (player.m_pkHomelandAI && player.m_pkHomelandAI->boundTo(player)) player.GetHomelandAI().Uninitialize();
     if (player.research_ai) player.GetResearchAI().Uninitialize();
     if (player.m_pkTacticalAI && player.m_pkTacticalAI->boundTo(player)) player.GetTacticalAI().Uninitialize();

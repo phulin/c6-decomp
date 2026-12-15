@@ -1156,40 +1156,10 @@ void VictoryStrategy::Execute(const uint32_t nThreadID) {
     m_isDone = true;
 }
 
-// XP2 pending 0x21d9e40
-void VictoryStrategy::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    /* XP2 assembly
-    0x21d9e40: push   rbp
-    0x21d9e41: push   r15
-    0x21d9e43: push   r14
-    0x21d9e45: push   rbx
-    0x21d9e46: push   rax
-    0x21d9e47: mov    r14d,esi
-    0x21d9e4a: mov    rbx,rdi
-    0x21d9e4d: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21d9e52: mov    rdi,rax
-    0x21d9e55: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x21d9e5a: mov    rdi,rax
-    0x21d9e5d: call   1f320f0 <GameCore::AI::GlobalAi::GetVictoryStrategyHandler()@plt>
-    0x21d9e62: mov    rbp,rax
-    0x21d9e65: lea    r15,[rbx+0xa8]
-    0x21d9e6c: add    rbx,0x28
-    0x21d9e70: mov    rdi,rbx
-    0x21d9e73: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x21d9e78: mov    rdi,rax
-    0x21d9e7b: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x21d9e80: mov    rdi,rbp
-    0x21d9e83: mov    rsi,r15
-    0x21d9e86: mov    edx,r14d
-    0x21d9e89: mov    ecx,eax
-    0x21d9e8b: add    rsp,0x8
-    0x21d9e8f: pop    rbx
-    0x21d9e90: pop    r14
-    0x21d9e92: pop    r15
-    0x21d9e94: pop    rbp
-    0x21d9e95: jmp    1ee0eb0 <GameCore::AI::Lists::Handler<int>::ExecuteAgendaQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    */
-    xp2::unimplemented(0x21d9e40);
+// Linux XP2 RVA 0x21d9e40
+void VictoryStrategy::AddPlayerAgenda(AgendaTypes agenda) {
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetVictoryStrategyHandler();
+    handler.ExecuteAgendaQuery(m_extraStrategyConditions, agenda, HandicapTypes{m_player->difficulty});
 }
 
 // Linux XP2 RVA 0x21d9ea0

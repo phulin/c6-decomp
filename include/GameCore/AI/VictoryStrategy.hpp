@@ -7,9 +7,16 @@
 #include "Platform/Job.hpp"
 #include "Types/Vector.hpp"
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::VictoryStrategy&);
+IStream& operator>>(IStream&, GameCore::AI::VictoryStrategy&);
+} // namespace Serialization
+
 namespace GameCore::AI {
 
 class VictoryStrategy : public Platform::Job {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const VictoryStrategy&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, VictoryStrategy&);
 public:
     void BeginTurn();
     FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const;
@@ -39,7 +46,6 @@ private:
     void LogVictories(bool startedExclusive) const;
 public:
     void Execute(const uint32_t nThreadID) override;
-    // XP2 declaration 0x21d9e40
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     bool IsPursuingStrategy(int iStrategyIndex) const;
 private:

@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -68,7 +69,9 @@ struct RegionEvaluator {
     // Linux XP2 template RegionEvaluator.Read
     void Read(auto& in) {
         int version;
-        in >> version >> player >> region >> sites >> scratch >> has_location;
+        in >> version;
+        if (version != 1) throw std::runtime_error("unsupported region evaluator version");
+        in >> player >> region >> sites >> scratch >> has_location;
     }
     // Linux XP2 template RegionEvaluator.Write
     void Write(auto& out) const {
