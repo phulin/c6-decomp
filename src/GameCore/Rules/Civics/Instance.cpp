@@ -25,7 +25,7 @@ void Instance::Initialize() { last_read_version = 0; }
 void Instance::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x2bd8630
-void Instance::Uninitialize(std::unique_ptr<Instance>& owner) { owner.reset(); }
+void Instance::Uninitialize() { ReleaseInstance(); }
 
 // Linux XP2 RVA 0x2bd85f0
 void Instance::Read(std::istream& input) { Simulation::MessageStream::Read(input, last_read_version); }

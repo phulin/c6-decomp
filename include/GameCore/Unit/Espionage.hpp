@@ -37,13 +37,14 @@ using UnitOperations::Hash;
 using UnitOperations::Id;
 using UnitOperations::Registry;
 
-struct EspionageRules final : Components::Component {
+struct EspionageRules final : GameCore::Rules::IInstance {
     static EspionageRules* Get(const GameCore::Rules::Manager&);
     Hash last_read_version = 0;
 
     void Initialize() override;
     void InitializePostLoad() override;
-    [[nodiscard]] Hash GetID() const;
+    void Uninitialize() override;
+    [[nodiscard]] Hash GetID() const override;
 };
 
 struct DistrictMission {

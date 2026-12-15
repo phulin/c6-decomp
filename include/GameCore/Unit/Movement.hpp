@@ -210,12 +210,8 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2becee0
     void Write(Serialization::OStream & stream);
-    // XP2 declaration 0x2becf10
-    void Uninitialize();
     // XP2 declaration 0x2beefe0
     void Destruct();
-    // XP2 declaration 0x2bef000
-    unsigned int GetID() const;
 };
 
 } // namespace GameCore::Rules::Movement

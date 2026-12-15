@@ -99,6 +99,9 @@ void EspionageRules::Initialize() { last_read_version = 0; }
 // Linux XP2 RVA 0x2be6310
 void EspionageRules::InitializePostLoad() {}
 
+// Linux XP2 RVA 0x2be6320
+void EspionageRules::Uninitialize() { ReleaseInstance(); }
+
 // Linux XP2 RVA 0x2bea510
 Hash EspionageRules::GetID() const { return 0x34668093; }
 

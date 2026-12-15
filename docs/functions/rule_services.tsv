@@ -8,7 +8,7 @@ rva	implementation	test	status	limits
 0x2bd4040	GameCore::Rules::Buildings::Instance::GetID	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bd3fd0	GameCore::Rules::Buildings::Instance::Initialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bd3fe0	GameCore::Rules::Buildings::Instance::InitializePostLoad	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
-0x2bd3ff0	GameCore::Rules::Buildings::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
+0x2bd3ff0	GameCore::Rules::Buildings::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Release through the owning game slot. Unbound instances have no slot.
 0x2bd3fb0	GameCore::Rules::Buildings::Instance::Read	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bd3fc0	GameCore::Rules::Buildings::Instance::Write	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x26ac6e0	GameCore::Rules::Civics::Shared::Instance::Instance	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
@@ -19,7 +19,7 @@ rva	implementation	test	status	limits
 0x2bd8680	GameCore::Rules::Civics::Instance::GetID	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bd8610	GameCore::Rules::Civics::Instance::Initialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bd8620	GameCore::Rules::Civics::Instance::InitializePostLoad	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
-0x2bd8630	GameCore::Rules::Civics::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
+0x2bd8630	GameCore::Rules::Civics::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Release through the owning game slot. Unbound instances have no slot.
 0x2bd85f0	GameCore::Rules::Civics::Instance::Read	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bd8600	GameCore::Rules::Civics::Instance::Write	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x26ac6f0	GameCore::Rules::Civilizations::Shared::Instance::Instance	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
@@ -30,7 +30,7 @@ rva	implementation	test	status	limits
 0x2bd8810	GameCore::Rules::Civilizations::Instance::GetID	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bd87a0	GameCore::Rules::Civilizations::Instance::Initialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bd87b0	GameCore::Rules::Civilizations::Instance::InitializePostLoad	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
-0x2bd87c0	GameCore::Rules::Civilizations::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
+0x2bd87c0	GameCore::Rules::Civilizations::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Release through the owning game slot. Unbound instances have no slot.
 0x2bd8780	GameCore::Rules::Civilizations::Instance::Read	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bd8790	GameCore::Rules::Civilizations::Instance::Write	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x26adc10	GameCore::Rules::Era::Shared::Instance::Instance	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
@@ -44,7 +44,7 @@ rva	implementation	test	status	limits
 0x2be61e0	GameCore::Rules::Era::Instance::GetID	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2be6170	GameCore::Rules::Era::Instance::Initialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2be6180	GameCore::Rules::Era::Instance::InitializePostLoad	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
-0x2be6190	GameCore::Rules::Era::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
+0x2be6190	GameCore::Rules::Era::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Release through the owning game slot. Unbound instances have no slot.
 0x2be6150	GameCore::Rules::Era::Instance::Read	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2be6160	GameCore::Rules::Era::Instance::Write	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x26ae670	GameCore::Rules::Governments::Shared::Instance::Instance	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
@@ -55,7 +55,7 @@ rva	implementation	test	status	limits
 0x2bea820	GameCore::Rules::Governments::Instance::GetID	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bea7b0	GameCore::Rules::Governments::Instance::Initialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bea7c0	GameCore::Rules::Governments::Instance::InitializePostLoad	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
-0x2bea7d0	GameCore::Rules::Governments::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
+0x2bea7d0	GameCore::Rules::Governments::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Release through the owning game slot. Unbound instances have no slot.
 0x2bea790	GameCore::Rules::Governments::Instance::Read	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bea7a0	GameCore::Rules::Governments::Instance::Write	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x26ae8f0	GameCore::Rules::Religions::Shared::Instance::Instance	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
@@ -66,7 +66,7 @@ rva	implementation	test	status	limits
 0x2bf22b0	GameCore::Rules::Religions::Instance::GetID	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bf2240	GameCore::Rules::Religions::Instance::Initialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bf2250	GameCore::Rules::Religions::Instance::InitializePostLoad	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
-0x2bf2260	GameCore::Rules::Religions::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
+0x2bf2260	GameCore::Rules::Religions::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Release through the owning game slot. Unbound instances have no slot.
 0x2bf2220	GameCore::Rules::Religions::Instance::Read	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bf2230	GameCore::Rules::Religions::Instance::Write	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x26ae900	GameCore::Rules::Techs::Shared::Instance::Instance	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
@@ -77,8 +77,8 @@ rva	implementation	test	status	limits
 0x2bf2440	GameCore::Rules::Techs::Instance::GetID	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bf23d0	GameCore::Rules::Techs::Instance::Initialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bf23e0	GameCore::Rules::Techs::Instance::InitializePostLoad	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
-0x2bf23f0	GameCore::Rules::Techs::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
+0x2bf23f0	GameCore::Rules::Techs::Instance::Uninitialize	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Release through the owning game slot. Unbound instances have no slot.
 0x2bf23b0	GameCore::Rules::Techs::Instance::Read	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
 0x2bf23c0	GameCore::Rules::Techs::Instance::Write	tests/GameCore/Rules/Services.cpp lifecycle	implemented	Explicit per-game owner. Standard C++ allocation.
-0x2bd8580	GameCore::Rules::Civics::Get	tests/GameCore/Rules/Services.cpp active_research_rules	implemented	XP2 loads ms_pkInstance at 0x3c06750. Return the current game registry's CIVICS service by reference. Unbound host access throws. Native Create remains pending.
-0x2bf2340	GameCore::Rules::Techs::Get	tests/GameCore/Rules/Services.cpp active_research_rules	implemented	XP2 loads ms_pkInstance at 0x3c067c8. Return the current game registry's TECHS service by reference. Unbound host access throws. Native Create remains pending.
+0x2bd8580	GameCore::Rules::Civics::Get	tests/GameCore/Rules/Services.cpp active_research_rules	implemented	XP2 loads ms_pkInstance at 0x3c06750. Return the current game registry's CIVICS service by reference. Unbound host access throws.
+0x2bf2340	GameCore::Rules::Techs::Get	tests/GameCore/Rules/Services.cpp active_research_rules	implemented	XP2 loads ms_pkInstance at 0x3c067c8. Return the current game registry's TECHS service by reference. Unbound host access throws.

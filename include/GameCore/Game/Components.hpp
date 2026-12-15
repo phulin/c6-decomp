@@ -3,6 +3,12 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Rules/IInstance.hpp"
+#include "GameCore/Rules/Districts/Shared/Instance.hpp"
+#include "GameCore/Rules/Economic/Shared/Instance.hpp"
+#include "GameCore/Rules/Improvements/Shared/Instance.hpp"
+#include "GameCore/Rules/Units/Shared/Instance.hpp"
+#include "GameCore/Rules/Yields/Shared/Instance.hpp"
 
 #include <array>
 #include <cstdint>
@@ -28,170 +34,100 @@ namespace GameCore::Rules { struct Manager; }
 
 namespace Simulation::Components {
 
-using Id = std::int32_t;
-using Hash = std::uint32_t;
-
-// A binding owns the state it needs or delegates to a longer-lived manager.
-struct Component {
-    virtual ~Component() = default;
-    // Linux XP2 RVA 0x2976d70
-    virtual void DoTurn() {}
-    // Linux XP2 RVA 0x2976d80
-    virtual void Update() {}
-    virtual void Initialize() {}
-    virtual void InitializePlayer(Id) { Initialize(); }
-    virtual void ResetPlayer() {}
-    // Linux XP2 RVA 0x2976db0
-    virtual void InitializeNewGame() {}
-    virtual void InitializePostLoad() {}
-    virtual void Uninitialize() {}
-};
-
-template<class T>
-struct RuleService final : Component {
-    std::unique_ptr<T> rule = std::make_unique<T>();
-    void Initialize() override { rule->Initialize(); }
-    void InitializePostLoad() override { rule->InitializePostLoad(); }
-    void Uninitialize() override { if (rule) rule->Uninitialize(rule); }
-};
-
-// Each game owns its own singleton slots. Copies of an entry share the slot,
-// so releasing a rule clears all views even if registration moved the entry.
-struct RuleSlot {
-    std::unique_ptr<Component> instance;
-};
-
-struct Rule : Component {
-protected:
-    void ReleaseInstance() {
-        if (auto slot = owner.lock()) slot->instance.reset();
-    }
-
-private:
-    friend struct GameCore::Rules::Manager;
-    std::weak_ptr<RuleSlot> owner;
-};
-
 struct Game;
 }
 
 namespace GameCore::Rules::Units {
 
-struct Instance final : Simulation::Components::Rule {
+struct Instance final : Shared::Instance, IInstance {
+    Instance();
+    ~Instance() override;
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
     void Uninitialize() override;
-
-public:
-    // XP2 declaration 0x2bf3fb0
     bool IsKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2bf3fd0
     bool IsFinalKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2bf3fe0
-    static void Construct();
     // XP2 declaration 0x2bf4010
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bf4020
     void Write(Serialization::OStream & stream);
-    // XP2 declaration 0x2bf56c0
-    void Destruct();
-    // XP2 declaration 0x2bf56e0
-    unsigned int GetID() const;
+    unsigned int GetID() const override;
 };
 
 } // namespace GameCore::Rules::Units
 
 namespace GameCore::Rules::Districts {
 
-struct Instance final : Simulation::Components::Rule {
+struct Instance final : Shared::Instance, IInstance {
+    Instance();
+    ~Instance() override;
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
     void Uninitialize() override;
-
-public:
-    // XP2 declaration 0x2be2c20
     bool IsKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2be2c40
     bool IsFinalKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2be2c50
-    static void Construct();
     // XP2 declaration 0x2be2c80
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2be2c90
     void Write(Serialization::OStream & stream);
-    // XP2 declaration 0x2be2d50
-    void Destruct();
-    // XP2 declaration 0x2be2d70
-    unsigned int GetID() const;
+    unsigned int GetID() const override;
 };
 
 } // namespace GameCore::Rules::Districts
 
 namespace GameCore::Rules::Improvements {
 
-struct Instance final : Simulation::Components::Rule {
+struct Instance final : Shared::Instance, IInstance {
+    Instance();
+    ~Instance() override;
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
     void Uninitialize() override;
-
-public:
-    // XP2 declaration 0x2bea8c0
     bool IsKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2bea8e0
     bool IsFinalKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2bea8f0
-    static void Construct();
     // XP2 declaration 0x2bea920
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bea930
     void Write(Serialization::OStream & stream);
-    // XP2 declaration 0x2bec190
-    void Destruct();
-    // XP2 declaration 0x2bec1b0
-    unsigned int GetID() const;
+    unsigned int GetID() const override;
 };
 
 } // namespace GameCore::Rules::Improvements
 
 namespace GameCore::Rules::Yields {
 
-struct Instance final : Simulation::Components::Rule {
+struct Instance final : Shared::Instance, IInstance {
+    Instance();
+    ~Instance() override;
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
     void Uninitialize() override;
-
-public:
-    // XP2 declaration 0x2bf5a00
     bool IsKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2bf5a20
     bool IsFinalKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2bf5a30
-    static void Construct();
     // XP2 declaration 0x2bf5a60
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bf5a70
     void Write(Serialization::OStream & stream);
     [[nodiscard]] Simulation::Components::Id GetAdjacencyYield(const GameCore::Map::Instance&, Simulation::PlotYield::PlotInput,
         Simulation::Components::Id player, Simulation::Components::Hash city, Simulation::Components::Id district, Simulation::Components::Id yield);
-    // XP2 declaration 0x2bf6ba0
-    void Destruct();
-    // XP2 declaration 0x2bf6bc0
-    unsigned int GetID() const;
+    unsigned int GetID() const override;
 };
 
 } // namespace GameCore::Rules::Yields
 
 namespace GameCore::Rules::Economic {
 
-struct Instance final : Simulation::Components::Rule {
+struct Instance final : Shared::Instance, IInstance {
+    Instance();
+    ~Instance() override;
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
@@ -199,13 +135,8 @@ struct Instance final : Simulation::Components::Rule {
     void Uninitialize() override;
     [[nodiscard]] Simulation::Components::Id GetGoldPerPlayerForEmergency(const GameCore::Game::Eras&, Simulation::Components::Id gold_per_member_per_era) const;
 
-public:
-    // XP2 declaration 0x2be2de0
     bool IsKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2be2e00
     bool IsFinalKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2be2e10
-    static void Construct();
     // XP2 declaration 0x2be2e30
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2be2e40
@@ -216,10 +147,7 @@ public:
     int GetFavorForEmergency();
     int GetPlayerFavorForMemberSucceedEmergency(GameCore::PlayerTypes ePlayer);
     int GetPlayerFavorForTargetSucceedEmergency(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2be5c70
-    void Destruct();
-    // XP2 declaration 0x2be5c90
-    unsigned int GetID() const;
+    unsigned int GetID() const override;
 };
 
 } // namespace GameCore::Rules::Economic
@@ -258,15 +186,6 @@ struct AIPlayerComponentEntry : Entry {
     AIPlayerComponentEntry(AIPlayerComponentEntry&&) noexcept = default;
 };
 
-struct RuleEntry : Entry {
-    using Entry::Entry;
-    std::shared_ptr<RuleSlot> slot;
-    [[nodiscard]] Component* GetInstance() const { return slot ? slot->instance.get() : nullptr; }
-    // Linux XP2 RVA 0x2becd80
-    RuleEntry(const RuleEntry&) = default;
-    RuleEntry(RuleEntry&&) noexcept = default;
-};
-
 struct LiveEntry {
     Hash hash;
     std::string name;
@@ -279,9 +198,38 @@ struct LiveEntry {
 namespace GameCore::Rules {
 
 struct Manager {
+    using Creator = std::function<Simulation::Components::Component*(
+        const std::shared_ptr<Simulation::Components::RuleSlot>&)>;
+
+    struct Entry {
+        std::shared_ptr<Simulation::Components::RuleSlot> slot;
+        Simulation::Components::Hash hash = 0;
+        std::string name;
+        Creator create;
+
+        // Linux XP2 RVA 0x2bec7e0
+        Entry() = default;
+        // Linux XP2 RVA 0x2bec810
+        ~Entry() = default;
+        // Linux XP2 RVA 0x2becd80
+        Entry(const Entry&) = default;
+        // Linux XP2 RVA 0x2becb40
+        Entry(Entry&&) noexcept = default;
+
+        [[nodiscard]] Simulation::Components::Component* GetInstance() const {
+            return slot ? slot->instance.get() : nullptr;
+        }
+    };
+
+    // Linux XP2 RVA 0x2bec830
+    Manager() = default;
+    virtual ~Manager();
+    Manager(const Manager&) = delete;
+    Manager& operator=(const Manager&) = delete;
+    static void Create(Simulation::Components::Game&);
     static Manager& Get(Simulation::Components::Game&);
     static void Set(Simulation::Components::Game&, Manager* owned);
-    std::vector<Simulation::Components::RuleEntry> entries;
+    std::vector<Entry> entries;
     void Register(const char*, Simulation::Components::Factory);
     [[nodiscard]] Simulation::Components::Component* GetRules(Simulation::Components::Hash) const;
     void CreateRules();
@@ -290,16 +238,6 @@ struct Manager {
     void UninitializeRules();
     void Initialize();
     void Uninitialize();
-
-public:
-    class Entry;
-    // XP2 declaration 0x2bec250
-    // XP2 declaration 0x2bec2a0
-    void Destruct();
-    // XP2 declaration 0x2bec650
-    static void Create();
-    // XP2 declaration 0x2bec830
-    static void Construct();
 };
 
 } // namespace GameCore::Rules
@@ -569,7 +507,7 @@ struct Game : GameComponents {
     Hash heroes_index = UINT32_MAX, heroes_hash = 0;
     Hash behavior_tree_factory_index = UINT32_MAX;
     Hash economic_index = UINT32_MAX, economic_hash = 0;
-    std::unique_ptr<GameCore::Rules::Manager> rules = std::make_unique<GameCore::Rules::Manager>();
+    std::unique_ptr<GameCore::Rules::Manager> rules;
     PlayerSlot players;
     std::unique_ptr<PlayerManager> base_player_manager;
     std::unique_ptr<Map> map;
@@ -612,22 +550,3 @@ public:
 };
 
 } // namespace GameCore::XP2::Game
-
-namespace GameCore::Rules {
-
-class Manager::Entry {
-public:
-    // XP2 declaration 0x2bec7e0
-    Entry();
-    // XP2 declaration 0x2bec810
-    ~Entry();
-    // XP2 declaration 0x2becb40
-    Entry(Manager::Entry &&);
-private:
-    GameCore::Rules::IInstance * m_pkRule;  // 0x0
-    unsigned int m_uiID;  // 0x8
-    String::BasicA m_szID;  // 0x10
-    GameCore::Rules::CreateRuleFunc m_kCreator;  // 0x20
-};
-
-} // namespace GameCore::Rules

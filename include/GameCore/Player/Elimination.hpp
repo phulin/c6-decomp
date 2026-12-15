@@ -23,7 +23,7 @@ using Victory::Unsubscribe;
 
 namespace GameCore::Rules::Players {
 
-struct Instance final : Simulation::Components::Rule {
+struct Instance final : IInstance {
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Elimination::Hash last_read_version = 0;
     std::function<void(Simulation::Elimination::Hash event, Simulation::Elimination::Hash reason, Simulation::Elimination::Hash key, Simulation::Elimination::Id)> report{};
@@ -31,7 +31,7 @@ struct Instance final : Simulation::Components::Rule {
     void Initialize() override;
     void InitializePostLoad() override;
     void Uninitialize() override;
-    [[nodiscard]] Simulation::Elimination::Hash GetID() const;
+    [[nodiscard]] Simulation::Elimination::Hash GetID() const override;
     void PlayerIntroduced(Simulation::Initialization::Initializer&, Simulation::Elimination::Id player, Simulation::Elimination::Hash reason);
 
 public:

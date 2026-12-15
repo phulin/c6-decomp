@@ -7,11 +7,13 @@
 
 namespace Simulation::Components {
 
-struct MovementRules final : Component {
+struct MovementRules final : GameCore::Rules::IInstance {
     static MovementRules* Get(const GameCore::Rules::Manager&);
     Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
+    void Uninitialize() override;
+    unsigned int GetID() const override;
     [[nodiscard]] static PlotCoord GetBestRetreatLocation(const GameCore::City::Placement&,
         const GameCore::Unit::Instance*, WorkerCityID excluded);
 };

@@ -3515,22 +3515,6 @@ void Instance::Write(Serialization::OStream & stream) {
     ::xp2::unimplemented(0x2becee0);
 }
 
-// XP2 pending 0x2becf10
-void Instance::Uninitialize() {
-    /* XP2 assembly
-    0x2becf10: mov    rdi,QWORD PTR [rip+0x1019891]        # 3c067a8 <GameCore::Rules::Movement::ms_pkInstance>
-    0x2becf17: test   rdi,rdi
-    0x2becf1a: je     2becf27
-    0x2becf1c: push   rax
-    0x2becf1d: mov    rax,QWORD PTR [rdi]
-    0x2becf20: call   QWORD PTR [rax+0x8]
-    0x2becf23: add    rsp,0x8
-    0x2becf27: mov    QWORD PTR [rip+0x1019876],0x0        # 3c067a8 <GameCore::Rules::Movement::ms_pkInstance>
-    0x2becf32: ret
-    */
-    ::xp2::unimplemented(0x2becf10);
-}
-
 // XP2 pending 0x2beefe0
 void Instance::Destruct() {
     /* XP2 assembly
@@ -3542,15 +3526,6 @@ void Instance::Destruct() {
     0x2beefed: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2beefe0);
-}
-
-// XP2 pending 0x2bef000
-unsigned int Instance::GetID() const {
-    /* XP2 assembly
-    0x2bef000: mov    eax,0xcd11f644
-    0x2bef005: ret
-    */
-    ::xp2::unimplemented(0x2bef000);
 }
 
 } // namespace GameCore::Rules::Movement

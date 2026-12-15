@@ -18,8 +18,6 @@ public:
     virtual void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bd8920
     virtual void Write(Serialization::OStream & stream);
-    // XP2 declaration 0x2bd8950
-    virtual void Uninitialize();
     // XP2 declaration 0x2be0030
     bool IsBetterAntiAirThan(const GameCore::Unit::Instance * pNewUnit, const GameCore::Unit::Instance * pExistingUnit, const GameCore::District::Instance * pkAttacker);
     // XP2 declaration 0x2be0dd0
@@ -32,8 +30,6 @@ public:
     bool CanWMDStrikePlot(const GameCore::PlayerTypes eAttacker, const GameCore::WMDTypes eWMD, const GameCore::Map::Plot::Instance * pkPlot);
     // XP2 declaration 0x2be25b0
     virtual ~Instance();
-    // XP2 declaration 0x2be25d0
-    virtual unsigned int GetID() const;
 private:
     unsigned int m_uiLastReadVersion;  // 0x8
 };

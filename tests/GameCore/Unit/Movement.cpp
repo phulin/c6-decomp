@@ -2708,9 +2708,7 @@ int main(int argc, char** argv) {
 // XP2 test 0x2becea0 Instance::Instance
 // XP2 test 0x2beced0 Instance::Read
 // XP2 test 0x2becee0 Instance::Write
-// XP2 test 0x2becf10 Instance::Uninitialize
 // XP2 test 0x2beefe0 Instance::~Instance
-// XP2 test 0x2bef000 Instance::GetID
 
 // XP2 test 0x26ae6b0 Instance::Instance
 // XP2 test 0x26ae740 Instance::GetAgendaName

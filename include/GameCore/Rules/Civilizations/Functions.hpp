@@ -1,11 +1,9 @@
 #pragma once
 
-#include "XP2/Types.hpp"
+#include "GameCore/Rules/IInstance.hpp"
 
 namespace GameCore::Rules::Civilizations {
 
-// XP2 declaration 0x2bd8690
-GameCore::Rules::IInstance * Create();
-// XP2 declaration 0x2bd8710
+IInstance* Create(const std::shared_ptr<Simulation::Components::RuleSlot>& slot);
 GameCore::Rules::Civilizations::Instance & Get();
 } // namespace GameCore::Rules::Civilizations

@@ -1,17 +1,18 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/Interfaces/ICore.hpp"
+#include "Simulation/Rule.hpp"
 
 namespace GameCore::Rules {
 
-class IInstance : public GameCore::Interfaces::ICore {
+class IInstance : public GameCore::Interfaces::ICore, public Simulation::Components::Rule {
 public:
-    // XP2 declaration 0x2bd3ce0
     IInstance();
-    // XP2 declaration 0x2bd3df0
-    virtual ~IInstance();
-    virtual void InitializePostLoad();
+    ~IInstance() override;
+    virtual unsigned int GetID() const = 0;
+    void Initialize() override = 0;
+    void InitializePostLoad() override;
+    void Uninitialize() override = 0;
 };
 
 } // namespace GameCore::Rules

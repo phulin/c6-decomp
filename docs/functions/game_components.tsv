@@ -59,12 +59,12 @@ rva	implementation	test	status	limits
 0x2bea8b0	GameCore::Rules::Improvements::Instance::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
 0x2bec2c0	GameCore::Rules::Manager::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	-
 0x2bec2e0	GameCore::Rules::Manager::Uninitialize	tests/GameCore/Game/Components.cpp rules	implemented	-
-0x2bec2f0	GameCore::Rules::Manager::CreateRules	tests/GameCore/Game/Components.cpp rules	implemented	-
+0x2bec2f0	GameCore::Rules::Manager::CreateRules	tests/GameCore/Game/Components.cpp rules	implemented	Invoke in registration order. Built-ins reuse their game slot. Supplied factories may return null or replace it. A throw preserves the previous product and stops the pass.
 0x2bec330	GameCore::Rules::Manager::InitializeRules	tests/GameCore/Game/Components.cpp rules	implemented	-
 0x2bec370	GameCore::Rules::Manager::InitializePostLoad	tests/GameCore/Game/Components.cpp rules	implemented	-
-0x2bec3b0	GameCore::Rules::Manager::UninitializeRules	tests/GameCore/Game/Components.cpp rules	implemented	-
+0x2bec3b0	GameCore::Rules::Manager::UninitializeRules	tests/GameCore/Game/Components.cpp rules	implemented	Forward uninitialization followed by reverse registration destruction. Clears shared slots even for supplied components.
 0x2bec430	GameCore::Rules::Manager::GetRules	tests/GameCore/Game/Components.cpp rules	implemented	-
-0x2bec560	GameCore::Rules::Manager::Register	tests/GameCore/Game/Components.cpp rules	implemented	-
+0x2bec560	GameCore::Rules::Manager::Register	tests/GameCore/Game/Components.cpp rules	implemented	Host registrations take precedence. Appeal, Cities, Diplomacy and Placement require supplied factories with live dependencies.
 0x2bec6a0	GameCore::Rules::Manager::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
 0x2bf3fa0	GameCore::Rules::Units::Instance::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
 0x2bf4030	GameCore::Rules::Units::Instance::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	Zeroes the rule version word.

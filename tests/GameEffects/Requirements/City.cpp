@@ -723,5 +723,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x26ad550 Instance::Instance

@@ -64,22 +64,6 @@ void Instance::Write(Serialization::OStream & stream) {
     xp2::unimplemented(0x2be62f0);
 }
 
-// XP2 pending 0x2be6320
-void Instance::Uninitialize() {
-    /* XP2 assembly
-    0x2be6320: mov    rdi,QWORD PTR [rip+0x1020461]        # 3c06788 <GameCore::Rules::Espionage::ms_pkInstance>
-    0x2be6327: test   rdi,rdi
-    0x2be632a: je     2be6337
-    0x2be632c: push   rax
-    0x2be632d: mov    rax,QWORD PTR [rdi]
-    0x2be6330: call   QWORD PTR [rax+0x8]
-    0x2be6333: add    rsp,0x8
-    0x2be6337: mov    QWORD PTR [rip+0x1020446],0x0        # 3c06788 <GameCore::Rules::Espionage::ms_pkInstance>
-    0x2be6342: ret
-    */
-    xp2::unimplemented(0x2be6320);
-}
-
 // XP2 pending 0x2be6a80
 Localization::String Instance::BuildOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, Localization::String szRewardText) {
     /* XP2 assembly

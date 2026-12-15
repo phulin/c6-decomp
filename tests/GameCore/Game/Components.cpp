@@ -4,6 +4,22 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Rules/Buildings/Functions.hpp"
+#include "GameCore/Rules/Civics/Functions.hpp"
+#include "GameCore/Rules/Civilizations/Functions.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Rules/Governments/Functions.hpp"
+#include "GameCore/Rules/Religions/Functions.hpp"
+#include "GameCore/Rules/Techs/Functions.hpp"
+#include "GameCore/Rules/Districts/Functions.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Improvements/Functions.hpp"
+#include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/Rules/Yields/Functions.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Rules/Movement/Functions.hpp"
+#include "GameCore/Rules/Espionage/Functions.hpp"
 #include "GameCore/Rules/Economic/Shared/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
@@ -22,6 +38,7 @@
 
 namespace {
 using namespace Simulation::Components;
+using RuleEntry = GameCore::Rules::Manager::Entry;
 using GameCore::Utilities::MakeHash;
 using Log = std::vector<std::string>;
 
@@ -198,21 +215,30 @@ void registry_copies() {
     verify(game.factories.front());
     verify(players.entries.front());
     verify(players.ai_entries.front());
-    verify(rules.entries.front());
-    {
-        const RuleEntry copy = rules.entries.front();
-        check(copy.GetInstance() && copy.GetInstance() == rules.entries.front().GetInstance(),
-              "rule entry points at the existing instance");
-    }
+    auto& source = rules.entries.front();
+    const RuleEntry copy = source;
+    source.name.clear();
+    source.hash = 0;
+    source.create = {};
+    check(copy.GetInstance() && copy.GetInstance() == source.GetInstance() &&
+          copy.name == "original" && copy.hash == MakeHash("original") && copy.create,
+          "rule copies share the instance and copy registration metadata");
+    auto slot = std::make_shared<RuleSlot>();
+    auto* product = copy.create(slot);
+    check(product && product == slot->instance.get() && f.log.back() == "+copy",
+          "copied supplied creator remains callable");
     f.log.clear();
     GameCore::Rules::Manager::Set(game, &rules);
     check(&GameCore::Rules::Manager::Get(game) == &rules && f.log.empty(), "same rules remain installed");
     auto* replacement = new GameCore::Rules::Manager;
     GameCore::Rules::Manager::Set(game, replacement);
-    check(f.log == Log{"-copy"} && &GameCore::Rules::Manager::Get(game) == replacement, "replacement releases old rules");
+    check(f.log == Log{"end copy", "-copy"} && !copy.GetInstance() &&
+          &GameCore::Rules::Manager::Get(game) == replacement, "replacement shuts down and deletes old rules");
     GameCore::Rules::Manager::Set(game, nullptr);
     GameCore::Rules::Manager::Set(game, nullptr);
     check(!game.rules, "detached rule manager");
+    GameCore::Rules::Manager::Create(game);
+    check(game.rules && game.rules->entries.empty(), "manager can be recreated after detach");
 }
 
 void rules() {
@@ -220,26 +246,98 @@ void rules() {
     units.last_read_version = UINT32_MAX;
     units.Initialize();
     check(!units.last_read_version, "fresh unit rules clear the version");
-    const auto version = [](auto rule) {
+    const auto version = [](auto rule, Hash id) {
+        check(!rule.last_read_version && rule.GetID() == id && rule.IsKindOf(0) && !rule.IsFinalKindOf(0) &&
+              rule.IsKindOf(id) && rule.IsFinalKindOf(id) && !rule.IsKindOf(id + 1) &&
+              !rule.IsFinalKindOf(id + 1), "new rule identity and version");
         rule.last_read_version = 42;
         rule.InitializePostLoad();
         check(rule.last_read_version == 42, "post-load preserves the version");
         rule.Initialize();
         check(!rule.last_read_version, "fresh rules clear the last read version");
     };
-    version(GameCore::Rules::Units::Instance{});
-    version(GameCore::Rules::Economic::Instance{});
-    version(GameCore::Rules::Districts::Instance{});
-    version(GameCore::Rules::Improvements::Instance{});
-    version(GameCore::Rules::Yields::Instance{});
+    version(GameCore::Rules::Units::Instance{}, 0xe11b4906);
+    version(GameCore::Rules::Economic::Instance{}, 0xe2d56ff4);
+    GameCore::Rules::Districts::Instance districts;
+    check(districts.replaces.empty() && districts.capture.empty() && districts.yields.empty(),
+          "fresh shared district bindings are empty");
+    version(districts, 0xd3def9cc);
+    version(GameCore::Rules::Improvements::Instance{}, 0xd23c514a);
+    version(GameCore::Rules::Yields::Instance{}, 0x83626bbf);
 
     Fixture f;
     Game game(f.parent, f.resolve);
     auto& builtin = GameCore::Rules::Manager::Get(game);
     check(&builtin == game.rules.get() && !GameCore::Rules::Units::Instance::Get(builtin), "rule services belong to their game");
-    for (auto* name : {"DISTRICTS", "ECONOMIC", "IMPROVEMENT", "UNITS", "YIELDS"})
-        builtin.Register(name, {});
+    using GameCore::Rules::IInstance;
+    using GameCore::Rules::Manager;
+    static_assert(std::is_abstract_v<IInstance>);
+    RuleEntry empty;
+    check(!empty.GetInstance() && !empty.hash && empty.name.empty() && !empty.create,
+          "empty registration defaults");
+    struct Builtin {
+        const char* name;
+        IInstance* (*create)(const std::shared_ptr<RuleSlot>&);
+        Hash id;
+    };
+    const Builtin services[] = {
+        {"BUILDINGS", GameCore::Rules::Buildings::Create, 0x216c57b7},
+        {"CIVICS", GameCore::Rules::Civics::Create, 0x2a09e61f},
+        {"CIVILIZATIONS", GameCore::Rules::Civilizations::Create, 0x2ea66215},
+        {"ERA", GameCore::Rules::Era::Create, 0xffb92716},
+        {"GOVERNMENTS", GameCore::Rules::Governments::Create, 0xbf8f7586},
+        {"RELIGIONS", GameCore::Rules::Religions::Create, 0x64423157},
+        {"TECHS", GameCore::Rules::Techs::Create, 0xe09a3f3c},
+        {"DISTRICTS", GameCore::Rules::Districts::Create, 0xd3def9cc},
+        {"ECONOMIC", GameCore::Rules::Economic::Create, 0xe2d56ff4},
+        {"IMPROVEMENT", GameCore::Rules::Improvements::Create, 0xd23c514a},
+        {"UNITS", GameCore::Rules::Units::Create, 0xe11b4906},
+        {"YIELDS", GameCore::Rules::Yields::Create, 0x83626bbf},
+        {"PLAYERS", GameCore::Rules::Players::Create, 0xe6f44243},
+        {"COMBAT", GameCore::Rules::Combat::Create, 0x8256dbe1},
+        {"MOVEMENT", GameCore::Rules::Movement::Create, 0xcd11f644},
+        {"ESPIONAGE", GameCore::Rules::Espionage::Create, 0x34668093},
+    };
+    Game second(f.parent, f.resolve);
+    auto& other = Manager::Get(second);
+    for (const auto& service : services) {
+        builtin.Register(service.name, {});
+        other.Register(service.name, {});
+    }
+    Manager::Create(game);
+    check(game.rules.get() == &builtin && builtin.entries.size() == std::size(services),
+          "repeated manager creation preserves registrations");
     builtin.CreateRules();
+    other.Initialize();
+    std::vector<Component*> first;
+    for (std::size_t i = 0; i < std::size(services); ++i) {
+        auto& entry = builtin.entries[i];
+        const auto& service = services[i];
+        auto* instance = service.create(entry.slot);
+        check(instance && instance == entry.GetInstance() && instance->GetID() == service.id &&
+              instance != other.GetRules(entry.hash), "factory returns this game's live rule");
+        first.push_back(instance);
+        auto fresh = std::make_shared<RuleSlot>();
+        auto* direct = service.create(fresh);
+        check(direct != instance && direct == fresh->instance.get() && service.create(fresh) == direct,
+              "factory publishes once into a vacant slot");
+        direct->Uninitialize();
+        check(!fresh->instance && service.create(fresh)->GetID() == service.id,
+              "direct release permits reconstruction");
+    }
+    auto* live = GameCore::Rules::Units::Instance::Get(builtin);
+    check(live, "unit rule is available before initialization");
+    live->last_read_version = 17;
+    const RuleEntry copy = builtin.entries.front();
+    RuleEntry moved = copy;
+    RuleEntry destination(std::move(moved));
+    check(destination.GetInstance() == copy.GetInstance() && destination.hash == copy.hash &&
+          destination.name == copy.name && destination.create, "moving a live registration preserves its fields");
+    builtin.Register("UNITS", {});
+    builtin.CreateRules();
+    for (std::size_t i = 0; i < first.size(); ++i)
+        check(first[i] == builtin.entries[i].GetInstance(), "repeat creation preserves all identities");
+    check(live->last_read_version == 17, "repeat creation skips initialization");
     check(GameCore::Rules::Districts::Instance::Get(builtin) && GameCore::Rules::Districts::Instance::Get(builtin) == builtin.GetRules(MakeHash("DISTRICTS")),
           "DISTRICTS rule instance");
     check(GameCore::Rules::Economic::Instance::Get(builtin) && GameCore::Rules::Economic::Instance::Get(builtin) == builtin.GetRules(MakeHash("ECONOMIC")),
@@ -250,9 +348,6 @@ void rules() {
           "UNITS rule instance");
     check(GameCore::Rules::Yields::Instance::Get(builtin) && GameCore::Rules::Yields::Instance::Get(builtin) == builtin.GetRules(MakeHash("YIELDS")),
           "YIELDS rule instance");
-    GameCore::Rules::Manager other;
-    other.Register("UNITS", {});
-    other.Initialize();
     const auto* other_units = GameCore::Rules::Units::Instance::Get(other);
     for (const auto& entry : builtin.entries) {
         const RuleEntry copy = entry;
@@ -265,10 +360,47 @@ void rules() {
           "unbound and foreign rules leave this game alone");
     builtin.CreateRules();
     const RuleEntry restored = builtin.entries.front();
-    check(restored.GetInstance(), "rule registrations survive individual releases");
+    check(restored.GetInstance() && copy.GetInstance() == restored.GetInstance() &&
+          !GameCore::Rules::Units::Instance::Get(builtin)->last_read_version,
+          "reconstruction uses the same slot and a fresh version");
     builtin.UninitializeRules();
     check(!restored.GetInstance() && !GameCore::Rules::Units::Instance::Get(builtin),
           "manager shutdown releases live rules even with a registration copy");
+
+    struct Failing final : Component {
+        explicit Failing(bool fail) {
+            if (fail) throw std::runtime_error("construction failed");
+        }
+    };
+    int calls = 0;
+    Manager retry;
+    retry.Register("CIVICS", {});
+    retry.Register("UNITS", [&] { return std::make_unique<Failing>(++calls != 2); });
+    retry.Register("YIELDS", {});
+    const auto attempt = [&] {
+        try {
+            retry.CreateRules();
+        } catch (const std::runtime_error&) {
+            return;
+        }
+        throw std::runtime_error("failed constructor did not propagate");
+    };
+    attempt();
+    auto* prior = retry.GetRules(MakeHash("CIVICS"));
+    check(prior && calls == 1 && !retry.GetRules(MakeHash("UNITS")) && !retry.GetRules(MakeHash("YIELDS")),
+          "failed construction publishes nothing and stops later calls");
+    retry.CreateRules();
+    auto* supplied = retry.GetRules(MakeHash("UNITS"));
+    check(calls == 2 && dynamic_cast<Failing*>(supplied) && retry.GetRules(MakeHash("YIELDS")),
+          "supplied creator overrides the built-in and can retry");
+    attempt();
+    check(calls == 3 && retry.GetRules(MakeHash("CIVICS")) == prior && retry.GetRules(MakeHash("UNITS")) == supplied,
+          "supplied creator runs on every pass and throws before replacing the live product");
+
+    retry.Register("UNITS", {});
+    retry.CreateRules();
+    check(GameCore::Rules::Units::Instance::Get(retry) && calls == 3,
+          "restoring a built-in replaces an unrelated supplied component");
 
     GameCore::Rules::Manager rules;
     const auto make = [&](const char* name) { return f.resolve(Group::rule,name); };
@@ -682,53 +814,20 @@ int main() {
 
 // XP2 test 0x2b1c630 IInstance::~IInstance
 
-// XP2 test 0x2be2c20 Instance::IsKindOf
-// XP2 test 0x2be2c40 Instance::IsFinalKindOf
-// XP2 test 0x2be2c50 Instance::Instance
 // XP2 test 0x2be2c80 Instance::Read
 // XP2 test 0x2be2c90 Instance::Write
-// XP2 test 0x2be2d50 Instance::~Instance
-// XP2 test 0x2be2d70 Instance::GetID
 
-// XP2 test 0x2be2de0 Instance::IsKindOf
-// XP2 test 0x2be2e00 Instance::IsFinalKindOf
-// XP2 test 0x2be2e10 Instance::Instance
 // XP2 test 0x2be2e30 Instance::Read
 // XP2 test 0x2be2e40 Instance::Write
-// XP2 test 0x2be5c70 Instance::~Instance
-// XP2 test 0x2be5c90 Instance::GetID
 
-// XP2 test 0x2bea8c0 Instance::IsKindOf
-// XP2 test 0x2bea8e0 Instance::IsFinalKindOf
-// XP2 test 0x2bea8f0 Instance::Instance
 // XP2 test 0x2bea920 Instance::Read
 // XP2 test 0x2bea930 Instance::Write
-// XP2 test 0x2bec190 Instance::~Instance
-// XP2 test 0x2bec1b0 Instance::GetID
 
-// XP2 test 0x2bec250 Manager::~Manager
-// XP2 test 0x2bec2a0 Manager::~Manager
-// XP2 test 0x2bec650 Manager::Create
-// XP2 test 0x2bec830 Manager::Manager
-// XP2 test 0x2bec7e0 Entry::Entry
-// XP2 test 0x2bec810 Entry::~Entry
-// XP2 test 0x2becb40 Entry::Entry
-
-// XP2 test 0x2bf3fb0 Instance::IsKindOf
-// XP2 test 0x2bf3fd0 Instance::IsFinalKindOf
-// XP2 test 0x2bf3fe0 Instance::Instance
 // XP2 test 0x2bf4010 Instance::Read
 // XP2 test 0x2bf4020 Instance::Write
-// XP2 test 0x2bf56c0 Instance::~Instance
-// XP2 test 0x2bf56e0 Instance::GetID
 
-// XP2 test 0x2bf5a00 Instance::IsKindOf
-// XP2 test 0x2bf5a20 Instance::IsFinalKindOf
-// XP2 test 0x2bf5a30 Instance::Instance
 // XP2 test 0x2bf5a60 Instance::Read
 // XP2 test 0x2bf5a70 Instance::Write
-// XP2 test 0x2bf6ba0 Instance::~Instance
-// XP2 test 0x2bf6bc0 Instance::GetID
 
 // XP2 test 0x2d769b0 Instance::Instance
 // XP2 test 0x2d769d0 Instance::CreateGame

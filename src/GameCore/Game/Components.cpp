@@ -39,33 +39,42 @@
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/History/Manager.hpp"
 #include "GameCore/Unit/Manager.hpp"
-#include "GameCore/Rules/Buildings/Instance.hpp"
-#include "GameCore/Rules/Civics/Instance.hpp"
-#include "GameCore/Rules/Civilizations/Instance.hpp"
-#include "GameCore/Rules/Era/Instance.hpp"
-#include "GameCore/Rules/Governments/Instance.hpp"
-#include "GameCore/Rules/Religions/Instance.hpp"
-#include "GameCore/Rules/Techs/Instance.hpp"
+#include "GameCore/Rules/Buildings/Functions.hpp"
+#include "GameCore/Rules/Civics/Functions.hpp"
+#include "GameCore/Rules/Civilizations/Functions.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Rules/Governments/Functions.hpp"
+#include "GameCore/Rules/Religions/Functions.hpp"
+#include "GameCore/Rules/Techs/Functions.hpp"
+#include "GameCore/Rules/Districts/Functions.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Improvements/Functions.hpp"
+#include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/Rules/Yields/Functions.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Rules/Movement/Functions.hpp"
+#include "GameCore/Rules/Espionage/Functions.hpp"
 
 namespace Simulation::Components {
 namespace {
-Factory builtin_rule(std::string_view name) {
-    if (name == "PLAYERS") return [] { return std::make_unique<GameCore::Rules::Players::Instance>(); };
-    if (name == "COMBAT") return [] { return std::make_unique<Combat::StrengthRules>(); };
-    if (name == "DISTRICTS") return [] { return std::make_unique<GameCore::Rules::Districts::Instance>(); };
-    if (name == "MOVEMENT") return [] { return std::make_unique<MovementRules>(); };
-    if (name == "ESPIONAGE") return [] { return std::make_unique<SpyOperations::EspionageRules>(); };
-    if (name == "ECONOMIC") return [] { return std::make_unique<GameCore::Rules::Economic::Instance>(); };
-    if (name == "IMPROVEMENT") return [] { return std::make_unique<GameCore::Rules::Improvements::Instance>(); };
-    if (name == "UNITS") return [] { return std::make_unique<GameCore::Rules::Units::Instance>(); };
-    if (name == "YIELDS") return [] { return std::make_unique<GameCore::Rules::Yields::Instance>(); };
-    if (name == "BUILDINGS") return [] { return std::make_unique<RuleService<GameCore::Rules::Buildings::Instance>>(); };
-    if (name == "CIVICS") return [] { return std::make_unique<RuleService<GameCore::Rules::Civics::Instance>>(); };
-    if (name == "CIVILIZATIONS") return [] { return std::make_unique<RuleService<GameCore::Rules::Civilizations::Instance>>(); };
-    if (name == "ERA") return [] { return std::make_unique<RuleService<GameCore::Rules::Era::Instance>>(); };
-    if (name == "GOVERNMENTS") return [] { return std::make_unique<RuleService<GameCore::Rules::Governments::Instance>>(); };
-    if (name == "RELIGIONS") return [] { return std::make_unique<RuleService<GameCore::Rules::Religions::Instance>>(); };
-    if (name == "TECHS") return [] { return std::make_unique<RuleService<GameCore::Rules::Techs::Instance>>(); };
+GameCore::Rules::Manager::Creator builtin_rule(std::string_view name) {
+    if (name == "BUILDINGS") return GameCore::Rules::Buildings::Create;
+    if (name == "CIVICS") return GameCore::Rules::Civics::Create;
+    if (name == "CIVILIZATIONS") return GameCore::Rules::Civilizations::Create;
+    if (name == "ERA") return GameCore::Rules::Era::Create;
+    if (name == "GOVERNMENTS") return GameCore::Rules::Governments::Create;
+    if (name == "RELIGIONS") return GameCore::Rules::Religions::Create;
+    if (name == "TECHS") return GameCore::Rules::Techs::Create;
+    if (name == "DISTRICTS") return GameCore::Rules::Districts::Create;
+    if (name == "ECONOMIC") return GameCore::Rules::Economic::Create;
+    if (name == "IMPROVEMENT") return GameCore::Rules::Improvements::Create;
+    if (name == "UNITS") return GameCore::Rules::Units::Create;
+    if (name == "YIELDS") return GameCore::Rules::Yields::Create;
+    if (name == "PLAYERS") return GameCore::Rules::Players::Create;
+    if (name == "COMBAT") return GameCore::Rules::Combat::Create;
+    if (name == "MOVEMENT") return GameCore::Rules::Movement::Create;
+    if (name == "ESPIONAGE") return GameCore::Rules::Espionage::Create;
     return {};
 }
 
@@ -88,6 +97,15 @@ Id Install(std::vector<Row>& entries, const char* name, Creator create) {
 }
 
 namespace GameCore::Rules {
+
+// Linux XP2 RVA 0x2bec250
+// Linux XP2 RVA 0x2bec2a0
+Manager::~Manager() { Uninitialize(); }
+
+// Linux XP2 RVA 0x2bec650
+void Manager::Create(Simulation::Components::Game& game) {
+    if (!game.rules) game.rules = std::make_unique<Manager>();
+}
 
 // Linux XP2 RVA 0x2bec6a0
 Manager& Manager::Get(Simulation::Components::Game& game) { return *game.rules; }
@@ -209,8 +227,25 @@ namespace GameCore::Rules {
 
 // Linux XP2 RVA 0x2bec560
 void Manager::Register(const char* name, Simulation::Components::Factory create) {
-    if (name && !create) create = Simulation::Components::builtin_rule(name);
-    Simulation::Components::Install(entries, name, std::move(create));
+    if (!name) return;
+    const auto hash = GameCore::Utilities::MakeHash(name);
+    Entry registration;
+    registration.name = name;
+    registration.hash = hash;
+    if (create) {
+        registration.create = [factory = std::move(create)](const auto& slot) {
+            return Simulation::Components::Rule::Install(slot, factory());
+        };
+    } else {
+        registration.create = Simulation::Components::builtin_rule(name);
+    }
+    for (auto& entry : entries) {
+        if (entry.hash != hash) continue;
+        entry.name = std::move(registration.name);
+        entry.create = std::move(registration.create);
+        return;
+    }
+    entries.push_back(std::move(registration));
 }
 
 // Linux XP2 RVA 0x2bec430
@@ -223,9 +258,8 @@ Simulation::Components::Component* Manager::GetRules(Simulation::Components::Has
 // Linux XP2 RVA 0x2bec2f0
 void Manager::CreateRules() {
     for (auto& entry : entries) {
-        entry.slot = std::make_shared<Simulation::Components::RuleSlot>(entry.create());
-        if (auto* rule = dynamic_cast<Simulation::Components::Rule*>(entry.GetInstance()))
-            rule->owner = entry.slot;
+        if (!entry.slot) entry.slot = std::make_shared<Simulation::Components::RuleSlot>();
+        entry.create(entry.slot);
     }
 }
 
@@ -245,7 +279,10 @@ void Manager::InitializePostLoad() {
 void Manager::UninitializeRules() {
     for (const auto& entry : entries)
         if (auto* instance = entry.GetInstance()) instance->Uninitialize();
-    while (!entries.empty()) entries.pop_back();
+    while (!entries.empty()) {
+        if (auto& slot = entries.back().slot) slot->instance.reset();
+        entries.pop_back();
+    }
 }
 
 // Linux XP2 RVA 0x2bec2c0
@@ -795,48 +832,14 @@ void IInstance::Destruct() {
 
 namespace GameCore::Rules::Districts {
 
-// XP2 pending 0x2be2c20
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2be2c20: mov    al,0x1
-    0x2be2c22: cmp    esi,0xd3def9cc
-    0x2be2c28: je     2be2c2e
-    0x2be2c2a: test   esi,esi
-    0x2be2c2c: jne    2be2c2f
-    0x2be2c2e: ret
-    0x2be2c2f: xor    eax,eax
-    0x2be2c31: ret
-    */
-    ::xp2::unimplemented(0x2be2c20);
-}
+// Linux XP2 RVA 0x2be2c20
+bool Instance::IsKindOf(unsigned int type) const { return !type || type == GetID(); }
 
-// XP2 pending 0x2be2c40
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2be2c40: cmp    esi,0xd3def9cc
-    0x2be2c46: sete   al
-    0x2be2c49: ret
-    */
-    ::xp2::unimplemented(0x2be2c40);
-}
+// Linux XP2 RVA 0x2be2c40
+bool Instance::IsFinalKindOf(unsigned int type) const { return type == GetID(); }
 
-// XP2 pending 0x2be2c50
-void Instance::Construct() {
-    /* XP2 assembly
-    0x2be2c50: push   rbx
-    0x2be2c51: mov    rbx,rdi
-    0x2be2c54: call   1e29680 <GameCore::Rules::Districts::Shared::Instance::Instance()@plt>
-    0x2be2c59: mov    rdi,rbx
-    0x2be2c5c: call   1ec32e0 <GameCore::Rules::IInstance::IInstance()@plt>
-    0x2be2c61: mov    rax,QWORD PTR [rip+0xf2a408]        # 3b0d070 <vtable for GameCore::Rules::Districts::Instance+0x29d00>
-    0x2be2c68: add    rax,0x10
-    0x2be2c6c: mov    QWORD PTR [rbx],rax
-    0x2be2c6f: mov    DWORD PTR [rbx+0x8],0x0
-    0x2be2c76: pop    rbx
-    0x2be2c77: ret
-    */
-    ::xp2::unimplemented(0x2be2c50);
-}
+// Linux XP2 RVA 0x2be2c50
+Instance::Instance() = default;
 
 // XP2 pending 0x2be2c80
 void Instance::Read(Serialization::IStream & stream) {
@@ -860,72 +863,24 @@ void Instance::Write(Serialization::OStream & stream) {
 // Linux XP2 RVA 0x2be2cc0
 void Instance::Uninitialize() { ReleaseInstance(); }
 
-// XP2 pending 0x2be2d50
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2be2d50: push   rbx
-    0x2be2d51: mov    rbx,rdi
-    0x2be2d54: call   1ef9c30 <GameCore::Interfaces::ICore::~ICore()@plt>
-    0x2be2d59: mov    rdi,rbx
-    0x2be2d5c: pop    rbx
-    0x2be2d5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2be2d50);
-}
+// Linux XP2 RVA 0x2be2d50
+Instance::~Instance() = default;
 
-// XP2 pending 0x2be2d70
-unsigned int Instance::GetID() const {
-    /* XP2 assembly
-    0x2be2d70: mov    eax,0xd3def9cc
-    0x2be2d75: ret
-    */
-    ::xp2::unimplemented(0x2be2d70);
-}
+// Linux XP2 RVA 0x2be2d70
+unsigned int Instance::GetID() const { return 0xd3def9cc; }
 
 } // namespace GameCore::Rules::Districts
 
 namespace GameCore::Rules::Economic {
 
-// XP2 pending 0x2be2de0
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2be2de0: mov    al,0x1
-    0x2be2de2: cmp    esi,0xe2d56ff4
-    0x2be2de8: je     2be2dee
-    0x2be2dea: test   esi,esi
-    0x2be2dec: jne    2be2def
-    0x2be2dee: ret
-    0x2be2def: xor    eax,eax
-    0x2be2df1: ret
-    */
-    ::xp2::unimplemented(0x2be2de0);
-}
+// Linux XP2 RVA 0x2be2de0
+bool Instance::IsKindOf(unsigned int type) const { return !type || type == GetID(); }
 
-// XP2 pending 0x2be2e00
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2be2e00: cmp    esi,0xe2d56ff4
-    0x2be2e06: sete   al
-    0x2be2e09: ret
-    */
-    ::xp2::unimplemented(0x2be2e00);
-}
+// Linux XP2 RVA 0x2be2e00
+bool Instance::IsFinalKindOf(unsigned int type) const { return type == GetID(); }
 
-// XP2 pending 0x2be2e10
-void Instance::Construct() {
-    /* XP2 assembly
-    0x2be2e10: push   rbx
-    0x2be2e11: mov    rbx,rdi
-    0x2be2e14: call   1ec32e0 <GameCore::Rules::IInstance::IInstance()@plt>
-    0x2be2e19: mov    rax,QWORD PTR [rip+0xf30018]        # 3b12e38 <vtable for GameCore::Rules::Economic::Instance+0x2fa18>
-    0x2be2e20: add    rax,0x10
-    0x2be2e24: mov    QWORD PTR [rbx],rax
-    0x2be2e27: mov    DWORD PTR [rbx+0x8],0x0
-    0x2be2e2e: pop    rbx
-    0x2be2e2f: ret
-    */
-    ::xp2::unimplemented(0x2be2e10);
-}
+// Linux XP2 RVA 0x2be2e10
+Instance::Instance() = default;
 
 // XP2 pending 0x2be2e30
 void Instance::Read(Serialization::IStream & stream) {
@@ -1008,74 +963,24 @@ int Instance::GetPlayerFavorForTargetSucceedEmergency(GameCore::PlayerTypes play
     return Simulation::Components::scaled_favor(base, GameCore::Player::Congress::Get(*players, Simulation::Components::Id(player))->GetEmergencyTargetFavorModifier());
 }
 
-// XP2 pending 0x2be5c70
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2be5c70: push   rbx
-    0x2be5c71: mov    rbx,rdi
-    0x2be5c74: call   1ef9c30 <GameCore::Interfaces::ICore::~ICore()@plt>
-    0x2be5c79: mov    rdi,rbx
-    0x2be5c7c: pop    rbx
-    0x2be5c7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2be5c70);
-}
+// Linux XP2 RVA 0x2be5c70
+Instance::~Instance() = default;
 
-// XP2 pending 0x2be5c90
-unsigned int Instance::GetID() const {
-    /* XP2 assembly
-    0x2be5c90: mov    eax,0xe2d56ff4
-    0x2be5c95: ret
-    */
-    ::xp2::unimplemented(0x2be5c90);
-}
+// Linux XP2 RVA 0x2be5c90
+unsigned int Instance::GetID() const { return 0xe2d56ff4; }
 
 } // namespace GameCore::Rules::Economic
 
 namespace GameCore::Rules::Improvements {
 
-// XP2 pending 0x2bea8c0
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bea8c0: mov    al,0x1
-    0x2bea8c2: cmp    esi,0xd23c514a
-    0x2bea8c8: je     2bea8ce
-    0x2bea8ca: test   esi,esi
-    0x2bea8cc: jne    2bea8cf
-    0x2bea8ce: ret
-    0x2bea8cf: xor    eax,eax
-    0x2bea8d1: ret
-    */
-    ::xp2::unimplemented(0x2bea8c0);
-}
+// Linux XP2 RVA 0x2bea8c0
+bool Instance::IsKindOf(unsigned int type) const { return !type || type == GetID(); }
 
-// XP2 pending 0x2bea8e0
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bea8e0: cmp    esi,0xd23c514a
-    0x2bea8e6: sete   al
-    0x2bea8e9: ret
-    */
-    ::xp2::unimplemented(0x2bea8e0);
-}
+// Linux XP2 RVA 0x2bea8e0
+bool Instance::IsFinalKindOf(unsigned int type) const { return type == GetID(); }
 
-// XP2 pending 0x2bea8f0
-void Instance::Construct() {
-    /* XP2 assembly
-    0x2bea8f0: push   rbx
-    0x2bea8f1: mov    rbx,rdi
-    0x2bea8f4: call   1ee3970 <GameCore::Rules::Improvements::Shared::Instance::Instance()@plt>
-    0x2bea8f9: mov    rdi,rbx
-    0x2bea8fc: call   1ec32e0 <GameCore::Rules::IInstance::IInstance()@plt>
-    0x2bea901: mov    rax,QWORD PTR [rip+0xf21b78]        # 3b0c480 <vtable for GameCore::Rules::Improvements::Instance+0x28da0>
-    0x2bea908: add    rax,0x10
-    0x2bea90c: mov    QWORD PTR [rbx],rax
-    0x2bea90f: mov    DWORD PTR [rbx+0x8],0x0
-    0x2bea916: pop    rbx
-    0x2bea917: ret
-    */
-    ::xp2::unimplemented(0x2bea8f0);
-}
+// Linux XP2 RVA 0x2bea8f0
+Instance::Instance() = default;
 
 // XP2 pending 0x2bea920
 void Instance::Read(Serialization::IStream & stream) {
@@ -1099,212 +1004,24 @@ void Instance::Write(Serialization::OStream & stream) {
 // Linux XP2 RVA 0x2bea960
 void Instance::Uninitialize() { ReleaseInstance(); }
 
-// XP2 pending 0x2bec190
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2bec190: push   rbx
-    0x2bec191: mov    rbx,rdi
-    0x2bec194: call   1ef9c30 <GameCore::Interfaces::ICore::~ICore()@plt>
-    0x2bec199: mov    rdi,rbx
-    0x2bec19c: pop    rbx
-    0x2bec19d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2bec190);
-}
+// Linux XP2 RVA 0x2bec190
+Instance::~Instance() = default;
 
-// XP2 pending 0x2bec1b0
-unsigned int Instance::GetID() const {
-    /* XP2 assembly
-    0x2bec1b0: mov    eax,0xd23c514a
-    0x2bec1b5: ret
-    */
-    ::xp2::unimplemented(0x2bec1b0);
-}
+// Linux XP2 RVA 0x2bec1b0
+unsigned int Instance::GetID() const { return 0xd23c514a; }
 
 } // namespace GameCore::Rules::Improvements
 
-namespace GameCore::Rules {
-
-// XP2 pending 0x2bec250
-// XP2 pending 0x2bec2a0
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x2bec250: push   r14
-    0x2bec252: push   rbx
-    0x2bec253: push   rax
-    0x2bec254: mov    rbx,rdi
-    0x2bec257: mov    rax,QWORD PTR [rip+0xf1b9fa]        # 3b07c58 <vtable for GameCore::Rules::Manager+0x24450>
-    0x2bec25e: add    rax,0x10
-    0x2bec262: mov    QWORD PTR [rbx],rax
-    0x2bec265: call   1e00ea0 <GameCore::Rules::Manager::Uninitialize()@plt>
-    0x2bec26a: add    rbx,0x8
-    0x2bec26e: mov    rdi,rbx
-    0x2bec271: add    rsp,0x8
-    0x2bec275: pop    rbx
-    0x2bec276: pop    r14
-    0x2bec278: jmp    1e87b20 <std::__1::__vector_base<GameCore::Rules::Manager::Entry, std::__1::allocator<GameCore::Rules::Manager::Entry> >::~__vector_base()@plt>
-    0x2bec27d: mov    r14,rax
-    0x2bec280: add    rbx,0x8
-    0x2bec284: mov    rdi,rbx
-    0x2bec287: call   1e87b20 <std::__1::__vector_base<GameCore::Rules::Manager::Entry, std::__1::allocator<GameCore::Rules::Manager::Entry> >::~__vector_base()@plt>
-    0x2bec28c: mov    rdi,r14
-    0x2bec28f: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2bec2a0: push   rbx
-    0x2bec2a1: mov    rbx,rdi
-    0x2bec2a4: call   1ebbe60 <GameCore::Rules::Manager::~Manager()@plt>
-    0x2bec2a9: mov    rdi,rbx
-    0x2bec2ac: pop    rbx
-    0x2bec2ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2bec250);
-}
-
-// XP2 pending 0x2bec650
-void Manager::Create() {
-    /* XP2 assembly
-    0x2bec650: push   rbx
-    0x2bec651: cmp    QWORD PTR [rip+0x101a147],0x0        # 3c067a0 <GameCore::Rules::ms_pkInstance>
-    0x2bec659: je     2bec65d
-    0x2bec65b: pop    rbx
-    0x2bec65c: ret
-    0x2bec65d: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2bec662: lea    rdx,[rip+0x3817d1]        # 2f6de3a <typeinfo name for GameCore::Rules::Manager+0x1a>
-    0x2bec669: mov    edi,0x20
-    0x2bec66e: mov    ecx,0xcf
-    0x2bec673: mov    r8d,0x33
-    0x2bec679: xor    r9d,r9d
-    0x2bec67c: mov    esi,eax
-    0x2bec67e: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2bec683: mov    rbx,rax
-    0x2bec686: mov    rdi,rbx
-    0x2bec689: call   1e880d0 <GameCore::Rules::Manager::Manager()@plt>
-    0x2bec68e: mov    QWORD PTR [rip+0x101a10b],rbx        # 3c067a0 <GameCore::Rules::ms_pkInstance>
-    0x2bec695: pop    rbx
-    0x2bec696: ret
-    */
-    ::xp2::unimplemented(0x2bec650);
-}
-
-// XP2 pending 0x2bec830
-void Manager::Construct() {
-    /* XP2 assembly
-    0x2bec830: mov    rax,QWORD PTR [rip+0xf1b421]        # 3b07c58 <vtable for GameCore::Rules::Manager+0x24450>
-    0x2bec837: add    rax,0x10
-    0x2bec83b: mov    QWORD PTR [rdi],rax
-    0x2bec83e: xorps  xmm0,xmm0
-    0x2bec841: movups XMMWORD PTR [rdi+0x8],xmm0
-    0x2bec845: mov    QWORD PTR [rdi+0x18],0x0
-    0x2bec84d: ret
-    */
-    ::xp2::unimplemented(0x2bec830);
-}
-
-// XP2 pending 0x2bec7e0
-Manager::Entry::Entry() {
-    /* XP2 assembly
-    0x2bec7e0: push   rbx
-    0x2bec7e1: mov    rbx,rdi
-    0x2bec7e4: mov    QWORD PTR [rbx],0x0
-    0x2bec7eb: mov    DWORD PTR [rbx+0x8],0x0
-    0x2bec7f2: lea    rdi,[rbx+0x10]
-    0x2bec7f6: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2bec7fb: mov    QWORD PTR [rbx+0x40],0x0
-    0x2bec803: pop    rbx
-    0x2bec804: ret
-    */
-    ::xp2::unimplemented(0x2bec7e0);
-}
-
-// XP2 pending 0x2bec810
-Manager::Entry::~Entry() {
-    /* XP2 assembly
-    0x2bec810: push   rbx
-    0x2bec811: mov    rbx,rdi
-    0x2bec814: lea    rdi,[rbx+0x20]
-    0x2bec818: call   1e6a730 <std::__1::function<GameCore::Rules::IInstance* ()>::~function()@plt>
-    0x2bec81d: add    rbx,0x10
-    0x2bec821: mov    rdi,rbx
-    0x2bec824: pop    rbx
-    0x2bec825: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    */
-    ::xp2::unimplemented(0x2bec810);
-}
-
-// XP2 pending 0x2becb40
-Manager::Entry::Entry(Manager::Entry &&) {
-    /* XP2 assembly
-    0x2becb40: push   r14
-    0x2becb42: push   rbx
-    0x2becb43: push   rax
-    0x2becb44: mov    r14,rsi
-    0x2becb47: mov    rbx,rdi
-    0x2becb4a: mov    eax,DWORD PTR [r14+0x8]
-    0x2becb4e: mov    DWORD PTR [rbx+0x8],eax
-    0x2becb51: mov    rax,QWORD PTR [r14]
-    0x2becb54: mov    QWORD PTR [rbx],rax
-    0x2becb57: lea    rdi,[rbx+0x10]
-    0x2becb5b: lea    rsi,[r14+0x10]
-    0x2becb5f: call   1ebedb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    0x2becb64: add    rbx,0x20
-    0x2becb68: add    r14,0x20
-    0x2becb6c: mov    rdi,rbx
-    0x2becb6f: mov    rsi,r14
-    0x2becb72: add    rsp,0x8
-    0x2becb76: pop    rbx
-    0x2becb77: pop    r14
-    0x2becb79: jmp    1ea4670 <std::__1::function<GameCore::Rules::IInstance* ()>::function(std::__1::function<GameCore::Rules::IInstance* ()>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2becb40);
-}
-
-} // namespace GameCore::Rules
-
 namespace GameCore::Rules::Units {
 
-// XP2 pending 0x2bf3fb0
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bf3fb0: mov    al,0x1
-    0x2bf3fb2: cmp    esi,0xe11b4906
-    0x2bf3fb8: je     2bf3fbe
-    0x2bf3fba: test   esi,esi
-    0x2bf3fbc: jne    2bf3fbf
-    0x2bf3fbe: ret
-    0x2bf3fbf: xor    eax,eax
-    0x2bf3fc1: ret
-    */
-    ::xp2::unimplemented(0x2bf3fb0);
-}
+// Linux XP2 RVA 0x2bf3fb0
+bool Instance::IsKindOf(unsigned int type) const { return !type || type == GetID(); }
 
-// XP2 pending 0x2bf3fd0
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bf3fd0: cmp    esi,0xe11b4906
-    0x2bf3fd6: sete   al
-    0x2bf3fd9: ret
-    */
-    ::xp2::unimplemented(0x2bf3fd0);
-}
+// Linux XP2 RVA 0x2bf3fd0
+bool Instance::IsFinalKindOf(unsigned int type) const { return type == GetID(); }
 
-// XP2 pending 0x2bf3fe0
-void Instance::Construct() {
-    /* XP2 assembly
-    0x2bf3fe0: push   rbx
-    0x2bf3fe1: mov    rbx,rdi
-    0x2bf3fe4: call   1e76b20 <GameCore::Rules::Units::Shared::Instance::Instance()@plt>
-    0x2bf3fe9: mov    rdi,rbx
-    0x2bf3fec: call   1ec32e0 <GameCore::Rules::IInstance::IInstance()@plt>
-    0x2bf3ff1: mov    rax,QWORD PTR [rip+0xf1a350]        # 3b0e348 <vtable for GameCore::Rules::Units::Instance+0x2a3a8>
-    0x2bf3ff8: add    rax,0x10
-    0x2bf3ffc: mov    QWORD PTR [rbx],rax
-    0x2bf3fff: mov    DWORD PTR [rbx+0x8],0x0
-    0x2bf4006: pop    rbx
-    0x2bf4007: ret
-    */
-    ::xp2::unimplemented(0x2bf3fe0);
-}
+// Linux XP2 RVA 0x2bf3fe0
+Instance::Instance() = default;
 
 // XP2 pending 0x2bf4010
 void Instance::Read(Serialization::IStream & stream) {
@@ -1331,74 +1048,24 @@ void Instance::InitializePostLoad() {}
 // Linux XP2 RVA 0x2bf4050
 void Instance::Uninitialize() { ReleaseInstance(); }
 
-// XP2 pending 0x2bf56c0
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2bf56c0: push   rbx
-    0x2bf56c1: mov    rbx,rdi
-    0x2bf56c4: call   1ef9c30 <GameCore::Interfaces::ICore::~ICore()@plt>
-    0x2bf56c9: mov    rdi,rbx
-    0x2bf56cc: pop    rbx
-    0x2bf56cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2bf56c0);
-}
+// Linux XP2 RVA 0x2bf56c0
+Instance::~Instance() = default;
 
-// XP2 pending 0x2bf56e0
-unsigned int Instance::GetID() const {
-    /* XP2 assembly
-    0x2bf56e0: mov    eax,0xe11b4906
-    0x2bf56e5: ret
-    */
-    ::xp2::unimplemented(0x2bf56e0);
-}
+// Linux XP2 RVA 0x2bf56e0
+unsigned int Instance::GetID() const { return 0xe11b4906; }
 
 } // namespace GameCore::Rules::Units
 
 namespace GameCore::Rules::Yields {
 
-// XP2 pending 0x2bf5a00
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bf5a00: mov    al,0x1
-    0x2bf5a02: cmp    esi,0x83626bbf
-    0x2bf5a08: je     2bf5a0e
-    0x2bf5a0a: test   esi,esi
-    0x2bf5a0c: jne    2bf5a0f
-    0x2bf5a0e: ret
-    0x2bf5a0f: xor    eax,eax
-    0x2bf5a11: ret
-    */
-    ::xp2::unimplemented(0x2bf5a00);
-}
+// Linux XP2 RVA 0x2bf5a00
+bool Instance::IsKindOf(unsigned int type) const { return !type || type == GetID(); }
 
-// XP2 pending 0x2bf5a20
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bf5a20: cmp    esi,0x83626bbf
-    0x2bf5a26: sete   al
-    0x2bf5a29: ret
-    */
-    ::xp2::unimplemented(0x2bf5a20);
-}
+// Linux XP2 RVA 0x2bf5a20
+bool Instance::IsFinalKindOf(unsigned int type) const { return type == GetID(); }
 
-// XP2 pending 0x2bf5a30
-void Instance::Construct() {
-    /* XP2 assembly
-    0x2bf5a30: push   rbx
-    0x2bf5a31: mov    rbx,rdi
-    0x2bf5a34: call   1ea6660 <GameCore::Rules::Yields::Shared::Instance::Instance()@plt>
-    0x2bf5a39: mov    rdi,rbx
-    0x2bf5a3c: call   1ec32e0 <GameCore::Rules::IInstance::IInstance()@plt>
-    0x2bf5a41: mov    rax,QWORD PTR [rip+0xf162f0]        # 3b0bd38 <vtable for GameCore::Rules::Yields::Instance+0x27c68>
-    0x2bf5a48: add    rax,0x10
-    0x2bf5a4c: mov    QWORD PTR [rbx],rax
-    0x2bf5a4f: mov    DWORD PTR [rbx+0x8],0x0
-    0x2bf5a56: pop    rbx
-    0x2bf5a57: ret
-    */
-    ::xp2::unimplemented(0x2bf5a30);
-}
+// Linux XP2 RVA 0x2bf5a30
+Instance::Instance() = default;
 
 // XP2 pending 0x2bf5a60
 void Instance::Read(Serialization::IStream & stream) {
@@ -1429,27 +1096,11 @@ Simulation::Components::Id Instance::GetAdjacencyYield(const GameCore::Map::Inst
     return owner.GetImprovementYields().GetPlayerDistrictYieldFrom(player, city, district, yield, plot);
 }
 
-// XP2 pending 0x2bf6ba0
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2bf6ba0: push   rbx
-    0x2bf6ba1: mov    rbx,rdi
-    0x2bf6ba4: call   1ef9c30 <GameCore::Interfaces::ICore::~ICore()@plt>
-    0x2bf6ba9: mov    rdi,rbx
-    0x2bf6bac: pop    rbx
-    0x2bf6bad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2bf6ba0);
-}
+// Linux XP2 RVA 0x2bf6ba0
+Instance::~Instance() = default;
 
-// XP2 pending 0x2bf6bc0
-unsigned int Instance::GetID() const {
-    /* XP2 assembly
-    0x2bf6bc0: mov    eax,0x83626bbf
-    0x2bf6bc5: ret
-    */
-    ::xp2::unimplemented(0x2bf6bc0);
-}
+// Linux XP2 RVA 0x2bf6bc0
+unsigned int Instance::GetID() const { return 0x83626bbf; }
 
 } // namespace GameCore::Rules::Yields
 

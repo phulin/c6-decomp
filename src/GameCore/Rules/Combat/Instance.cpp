@@ -64,22 +64,6 @@ void Instance::Write(Serialization::OStream & stream) {
     xp2::unimplemented(0x2bd8920);
 }
 
-// XP2 pending 0x2bd8950
-void Instance::Uninitialize() {
-    /* XP2 assembly
-    0x2bd8950: mov    rdi,QWORD PTR [rip+0x102de09]        # 3c06760 <GameCore::Rules::Combat::ms_pkInstance>
-    0x2bd8957: test   rdi,rdi
-    0x2bd895a: je     2bd8967
-    0x2bd895c: push   rax
-    0x2bd895d: mov    rax,QWORD PTR [rdi]
-    0x2bd8960: call   QWORD PTR [rax+0x8]
-    0x2bd8963: add    rsp,0x8
-    0x2bd8967: mov    QWORD PTR [rip+0x102ddee],0x0        # 3c06760 <GameCore::Rules::Combat::ms_pkInstance>
-    0x2bd8972: ret
-    */
-    xp2::unimplemented(0x2bd8950);
-}
-
 // XP2 pending 0x2be0030
 bool Instance::IsBetterAntiAirThan(const GameCore::Unit::Instance * pNewUnit, const GameCore::Unit::Instance * pExistingUnit, const GameCore::District::Instance * pkAttacker) {
     /* XP2 assembly
@@ -304,15 +288,6 @@ Instance::~Instance() {
     0x2be25bd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     xp2::unimplemented(0x2be25b0);
-}
-
-// XP2 pending 0x2be25d0
-unsigned int Instance::GetID() const {
-    /* XP2 assembly
-    0x2be25d0: mov    eax,0x8256dbe1
-    0x2be25d5: ret
-    */
-    xp2::unimplemented(0x2be25d0);
 }
 
 } // namespace GameCore::Rules::Combat

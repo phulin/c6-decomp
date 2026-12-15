@@ -9,14 +9,21 @@
 
 namespace Simulation::Components {
 
+// Publish only after the concrete constructor succeeds.
+template<class T>
+T* CreateRule(const std::shared_ptr<RuleSlot>& slot) {
+    if (!slot) throw std::invalid_argument("missing rule slot");
+    if (auto* instance = dynamic_cast<T*>(slot->instance.get())) return instance;
+    return static_cast<T*>(Rule::Install(slot, std::make_unique<T>()));
+}
+
 // XP2 loads a process singleton. The simulator keeps one slot per game.
 template<class T>
 T& ActiveRule(const char* name) {
     const auto* game = GameCore::Context::Globals::GetGame();
     if (game && game->components && game->components->rules) {
         auto* component = game->components->rules->GetRules(GameCore::Utilities::MakeHash(name));
-        auto* service = dynamic_cast<RuleService<T>*>(component);
-        if (service && service->rule) return *service->rule;
+        if (auto* instance = dynamic_cast<T*>(component)) return *instance;
     }
     throw std::logic_error("missing active rule service");
 }

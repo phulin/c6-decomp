@@ -831,6 +831,12 @@ void StrengthRules::Initialize()
 // Linux XP2 RVA 0x2bd8940
 void StrengthRules::InitializePostLoad() {}
 
+// Linux XP2 RVA 0x2be25d0
+unsigned int StrengthRules::GetID() const { return 0x8256dbe1; }
+
+// Linux XP2 RVA 0x2bd8950
+void StrengthRules::Uninitialize() { ReleaseInstance(); }
+
 // Linux XP2 RVA 0x2bde1a0
 std::int32_t StrengthRules::GetPopulationDefenseBoost(std::int32_t population,
                                                       std::int32_t population_per_strength) const

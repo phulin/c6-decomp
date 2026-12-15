@@ -5,9 +5,12 @@
 #include "GameCore/Rules/Civics/Functions.hpp"
 #include "GameCore/Rules/Buildings/Instance.hpp"
 #include "GameCore/Rules/Civics/Instance.hpp"
+#include "GameCore/Rules/Civilizations/Functions.hpp"
 #include "GameCore/Rules/Civilizations/Instance.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
+#include "GameCore/Rules/Governments/Functions.hpp"
 #include "GameCore/Rules/Governments/Instance.hpp"
+#include "GameCore/Rules/Religions/Functions.hpp"
 #include "GameCore/Rules/Religions/Instance.hpp"
 #include "GameCore/Rules/Techs/Instance.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -22,7 +25,8 @@
 namespace {
 template<class Instance>
 void lifecycle(std::uint32_t expected) {
-    auto owner = std::make_unique<Instance>();
+    auto slot = std::make_shared<Simulation::Components::RuleSlot>();
+    auto* owner = static_cast<Instance*>(Simulation::Components::Rule::Install(slot, std::make_unique<Instance>()));
     if (owner->last_read_version || owner->GetID() != expected || !owner->IsKindOf(0) ||
         owner->IsFinalKindOf(0) || !owner->IsKindOf(expected) || !owner->IsFinalKindOf(expected) ||
         owner->IsKindOf(expected + 1) || owner->IsFinalKindOf(expected + 1))
@@ -36,16 +40,15 @@ void lifecycle(std::uint32_t expected) {
         throw std::runtime_error("rule stream");
     owner->Initialize();
     if (owner->last_read_version) throw std::runtime_error("rule initialization");
-    Instance receiver;
-    receiver.Uninitialize(owner);
-    if (owner) throw std::runtime_error("rule release");
-    receiver.Uninitialize(owner);
+    owner->Uninitialize();
+    if (slot->instance) throw std::runtime_error("rule release");
+    Instance unbound;
+    unbound.Uninitialize();
 }
 
 void active_research_rules() {
     using namespace GameCore::Rules;
     using GameCore::Context::Globals;
-    using Simulation::Components::RuleService;
     Simulation::Components::Context context;
     Simulation::Components::Game first(context, {}), second(context, {});
     GameCore::Game::Instance game;
@@ -56,19 +59,31 @@ void active_research_rules() {
     for (auto* owner : {&first, &second}) {
         game.components = owner;
         auto& rules = Manager::Get(*owner);
-        rules.Register("TECHS", {});
-        rules.Register("CIVICS", {});
+        for (auto name : {"TECHS", "CIVICS", "CIVILIZATIONS", "GOVERNMENTS", "RELIGIONS"})
+            rules.Register(name, {});
         rules.Initialize();
-        auto& techs = dynamic_cast<RuleService<Techs::Instance>&>(*rules.entries[0].GetInstance());
-        auto& civics = dynamic_cast<RuleService<Civics::Instance>&>(*rules.entries[1].GetInstance());
-        if (&Techs::Get() != techs.rule.get() || &Civics::Get() != civics.rule.get())
-            throw std::runtime_error("research singleton identity");
+        if (&Techs::Get() != rules.entries[0].GetInstance() || &Civics::Get() != rules.entries[1].GetInstance() ||
+            &Civilizations::Get() != rules.entries[2].GetInstance() ||
+            &Governments::Get() != rules.entries[3].GetInstance() || &Religions::Get() != rules.entries[4].GetInstance())
+            throw std::runtime_error("active singleton identity");
         Techs::Get().last_read_version = owner == &first ? 3 : 7;
         Civics::Get().last_read_version = owner == &first ? 8 : 4;
     }
     game.components = &first;
     if (Techs::Get().last_read_version != 3 || Civics::Get().last_read_version != 8)
         throw std::runtime_error("live per-game research rules");
+    auto* techs = &Techs::Get();
+    first.rules->CreateRules();
+    if (&Techs::Get() != techs || Techs::Get().last_read_version != 3)
+        throw std::runtime_error("active service replaced on repeated creation");
+    Civics::Get().Uninitialize();
+    try {
+        (void)Civics::Get();
+        throw std::runtime_error("individually released civic rule still visible");
+    } catch (const std::logic_error&) {}
+    first.rules->CreateRules();
+    if (Civics::Get().last_read_version || Techs::Get().last_read_version != 3)
+        throw std::runtime_error("active service reconstruction");
     first.rules->Uninitialize();
     try {
         (void)Techs::Get();

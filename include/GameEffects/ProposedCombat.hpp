@@ -36,7 +36,7 @@ namespace Simulation::Combat {
 std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit*, const GameCore::Game::Religion&,
                                              std::span<const GameCore::Player::Religion* const> ever_alive);
 
-struct StrengthRules : Components::Component {
+struct StrengthRules : GameCore::Rules::IInstance {
     static StrengthRules* Get(const GameCore::Rules::Manager&);
     // The initialization store at offset 8 has no identified consumer.
     std::uint32_t state = 0;
@@ -48,6 +48,8 @@ struct StrengthRules : Components::Component {
     std::map<std::int32_t, Player> players{};
     void Initialize() override;
     void InitializePostLoad() override;
+    void Uninitialize() override;
+    unsigned int GetID() const override;
     [[nodiscard]] std::int32_t GetPopulationDefenseBoost(std::int32_t population,
                                                         std::int32_t population_per_strength) const;
     [[nodiscard]] std::int32_t GetDiplomaticCombatBonus(const MeleeUnit*, CombatType) const;

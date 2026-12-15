@@ -48,13 +48,16 @@ GameCore::Random& EditGameplay(Initializer& game) noexcept {
 
 namespace Simulation::Components {
 
-Game::Game(Context& context, Resolve resolver) : parent(context), resolve(std::move(resolver)) {}
+Game::Game(Context& context, Resolve resolver) : parent(context), resolve(std::move(resolver)) {
+    GameCore::Rules::Manager::Create(*this);
+}
 
 // Linux XP2 RVA 0x2660670
 Game::Game(Context& context, Resolve resolver, GameCore::Configuration::Game::Instance& config,
            GameCore::Random& map_random, Initialization::Effects& host)
     : parent(context), resolve(std::move(resolver)),
       state(std::make_unique<Initialization::GameState>(*this, config, map_random, host)) {
+    GameCore::Rules::Manager::Create(*this);
     state->processor.auto_player_game = true;
     Initialization::EditGameplay(state->game).SetSynchronous(true);
     state->archive.SetID(GameCore::Player::ComponentID{-1, 4, 0}.GetBits());

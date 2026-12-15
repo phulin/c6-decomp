@@ -56,6 +56,12 @@ void MovementRules::Initialize() { last_read_version = 0; }
 // Linux XP2 RVA 0x2becf00
 void MovementRules::InitializePostLoad() {}
 
+// Linux XP2 RVA 0x2bef000
+unsigned int MovementRules::GetID() const { return 0xcd11f644; }
+
+// Linux XP2 RVA 0x2becf10
+void MovementRules::Uninitialize() { ReleaseInstance(); }
+
 // Linux XP2 RVA 0x2bedff0
 PlotCoord MovementRules::GetBestRetreatLocation(const GameCore::City::Placement& cities,
         const GameCore::Unit::Instance* unit, WorkerCityID excluded) {

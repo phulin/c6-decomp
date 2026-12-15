@@ -741,14 +741,6 @@ void CityIsPowered::OnCityPowerChanged(const Simulation::Requirements::CityView&
 
 namespace GameCore::Rules::Districts::Shared {
 
-// XP2 pending 0x26ad550
-void Instance::Construct() {
-    /* XP2 assembly
-    0x26ad550: ret
-    */
-    ::xp2::unimplemented(0x26ad550);
-}
-
 // Linux XP2 RVA 0x26ad670
 bool Instance::DistrictsMatch(const Simulation::DistrictWork* first, const Simulation::DistrictWork* second, bool exact) const {
     if (first == second) return true;
