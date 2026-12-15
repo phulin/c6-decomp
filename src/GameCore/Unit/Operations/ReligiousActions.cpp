@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 #include "GameCore/Player/EventManager.hpp"
 
@@ -207,20 +208,21 @@ bool AdjustReligiousCombatLoss::Remove(GameCore::Player::Religion& founder) cons
 bool AdjustReligiousCombatLoss::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23a3800
-bool AdjustCityReligiousCombatBonus::Initialize(std::optional<Simulation::ReligiousActions::Id> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustCityReligiousCombatBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a3880
-bool AdjustCityReligiousCombatBonus::Apply(GameCore::City::Religion& city) const {
-    city.ChangeReligiousCombatBonus(amount);
+bool AdjustCityReligiousCombatBonus::Apply(CityReference city) {
+    city->EditReligion().ChangeReligiousCombatBonus(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a38a0
-bool AdjustCityReligiousCombatBonus::Remove(GameCore::City::Religion& city) const {
-    city.ChangeReligiousCombatBonus(Simulation::ReligiousActions::negate(amount));
+bool AdjustCityReligiousCombatBonus::Remove(CityReference city) {
+    city->EditReligion().ChangeReligiousCombatBonus(Simulation::ReligiousActions::negate(m_Amount));
     return true;
 }
 
@@ -743,21 +745,6 @@ const char* AdjustCityReligiousCombatBonus::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x23a37f0
 void AdjustCityReligiousCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x257d2f0
-void AdjustCityReligiousCombatBonus::Construct() {
-    /* XP2 assembly
-    0x257d2f0: push   rbx
-    0x257d2f1: mov    rbx,rdi
-    0x257d2f4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x257d2f9: mov    rax,QWORD PTR [rip+0x1589a90]        # 3b06d90 <vtable for GameEffects::Effects::AdjustCityReligiousCombatBonus+0xb5db8>
-    0x257d300: add    rax,0x10
-    0x257d304: mov    QWORD PTR [rbx],rax
-    0x257d307: pop    rbx
-    0x257d308: ret
-    */
-    ::xp2::unimplemented(0x257d2f0);
-}
 
 // Linux XP2 RVA 0x23cfa80
 const char* AdjustCondemnProhibited::GetTypeName() { return "EFFECT_ADJUST_RELIGION_CONDEMN_PROHIBITED"; }

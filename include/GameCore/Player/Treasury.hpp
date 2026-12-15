@@ -108,6 +108,7 @@ struct Gold {
     void ChangeUnitCostModifier(std::int32_t index, std::int32_t delta);
     void ChangeBuildingCostModifier(std::int32_t index, std::int32_t delta);
     void ChangeDistrictCostModifier(std::int32_t index, std::int32_t delta);
+    void ChangePlotCostModifier(std::int32_t delta) noexcept;
     void ChangeGoldFromCitizens(std::int32_t delta);
     void SetUnitFaithPurchaseByTag(const std::string&, bool enable,
         std::span<const Simulation::TrainingDefinition>, const GameCore::Tag::Repository&, bool heroes_active);

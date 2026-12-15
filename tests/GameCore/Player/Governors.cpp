@@ -1,4 +1,5 @@
 #include "GameCore/Player/Governors.hpp"
+#include "AmountEffectFixture.hpp"
 
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -863,8 +864,9 @@ void TestCityEffects() {
     Fixture f;
     auto& m = f.m;
     Site& site = f.sites[0];
-    Simulation::AmenitySources growth;
-    site.amenities = &growth;
+    Simulation::Test::CityProductionFixture live;
+    site.city = &live.city;
+    auto& growth = live.city.growth.amenities;
     GameEffects::Effects::AdjustGovernorIdentityPressure pressure{};
     GameEffects::Effects::GovernorAdjustIdentityPerTitle per_title{};
     GameEffects::Effects::AdjustIgnoreIdentityPressure ignore{};
@@ -884,10 +886,10 @@ void TestCityEffects() {
           pair.m_Amounts[0] == -2 && pair.m_Amounts[1] == 1, "signed Q8 governor values");
     Simulation::YieldEffects::SetResolvedArguments(pair, {}, types);
     check(!pair.m_Yields.size() && pair.m_Amounts.size() == 32, "separate 32-entry argument buffers");
-    GameEffects::Effects::AdjustCityAmenitiesFromGovernors amenities;
-    check(amenities.Initialize({}) && !amenities.amount && amenities.Initialize(511) &&
-          amenities.Apply(m,site) && growth.GetAmenitiesFromGovernors() == 1 &&
-          amenities.Remove(m,site) && !growth.GetAmenitiesFromGovernors(), "governor growth source");
+    using AmenityEffect = GameEffects::Effects::AdjustCityAmenitiesFromGovernors;
+    auto amenities = Simulation::Test::CreateAmount<AmenityEffect>(live, "1.99609375");
+    check(ApplyAmount(live, amenities, "m_kGrowth") && growth.GetAmenitiesFromGovernors() == 1 &&
+          RemoveAmount(live, amenities, "m_kGrowth") && !growth.GetAmenitiesFromGovernors(), "governor growth source");
     GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle titles;
     check(titles.Initialize({}, {}) && titles.yield == -1 && !titles.amount_q8 &&
           titles.Initialize(science,-1) && titles.amount_q8 == -256 &&
@@ -899,7 +901,7 @@ void TestCityEffects() {
     site.ChangeYieldModifierPerGovernorTitle(m, science, 128);
     check(f.payload == std::vector<Int>(4,science), "yield reports have selected yield");
     f.expect({yield,yield,yield,yield}, "yield reports on every change");
-    f.r.modifiers = {{0,titles},{1,amenities}};
+    f.r.modifiers = {{0,titles},{1,std::static_pointer_cast<AmenityEffect>(amenities)}};
     check(grant.Apply(m) && m.AppointGovernor(0), "governor for live city effects");
     m.AssignGovernor(0,home);
     auto& g = *m.EditGovernor(0);
@@ -990,8 +992,6 @@ int main() {
 // XP2 test 0x25e84a0 AdjustCanFaithPurchaseDistricts::AdjustCanFaithPurchaseDistricts
 
 // XP2 test 0x25e8a00 AdjustChangeResourcePowerProvidedGovernor::AdjustChangeResourcePowerProvidedGovernor
-
-// XP2 test 0x2578210 AdjustCityAmenitiesFromGovernors::AdjustCityAmenitiesFromGovernors
 
 // XP2 test 0x2578cd0 AdjustCityCanPurchaseDistricts::AdjustCityCanPurchaseDistricts
 

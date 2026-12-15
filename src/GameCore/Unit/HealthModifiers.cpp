@@ -1,4 +1,5 @@
 #include "GameCore/Unit/HealthModifiers.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Combat/Ranged.hpp"
@@ -385,20 +386,21 @@ bool AdjustUnitHealingReligionModifiers::Remove(Simulation::Combat::MeleeUnit* u
 }
 
 // Linux XP2 RVA 0x23a38e0
-bool AdjustCityReligiousHeal::Initialize(std::optional<Simulation::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustCityReligiousHeal::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a3960
-bool AdjustCityReligiousHeal::Apply(GameCore::City::Religion& city) const {
-    city.ChangeExtraReligiousHeal(amount);
+bool AdjustCityReligiousHeal::Apply(CityReference city) {
+    city->EditReligion().ChangeExtraReligiousHeal(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3980
-bool AdjustCityReligiousHeal::Remove(GameCore::City::Religion& city) const {
-    city.ChangeExtraReligiousHeal(Simulation::negate(amount));
+bool AdjustCityReligiousHeal::Remove(CityReference city) {
+    city->EditReligion().ChangeExtraReligiousHeal(Simulation::negate(m_Amount));
     return true;
 }
 
@@ -557,21 +559,6 @@ const char* AdjustCityReligiousHeal::GetTypeName() { return "EFFECT_ADJUST_CITY_
 
 // Linux XP2 RVA 0x23a38d0
 void AdjustCityReligiousHeal::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x257d850
-void AdjustCityReligiousHeal::Construct() {
-    /* XP2 assembly
-    0x257d850: push   rbx
-    0x257d851: mov    rbx,rdi
-    0x257d854: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x257d859: mov    rax,QWORD PTR [rip+0x1589f78]        # 3b077d8 <vtable for GameEffects::Effects::AdjustCityReligiousHeal+0xb6760>
-    0x257d860: add    rax,0x10
-    0x257d864: mov    QWORD PTR [rbx],rax
-    0x257d867: pop    rbx
-    0x257d868: ret
-    */
-    ::xp2::unimplemented(0x257d850);
-}
 
 // Linux XP2 RVA 0x23a45e0
 const char* AdjustDisableHealing::GetTypeName() { return "EFFECT_ADJUST_DISABLE_HEALING"; }

@@ -2,7 +2,7 @@
 
 #include "GameCore/Player/Governors.hpp"
 #include "GameEffects/RequirementSystem.hpp"
-#include "ConstructionFixture.hpp"
+#include "AmountEffectFixture.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -134,7 +134,7 @@ void prohibitions() {
 }
 
 void city_healing() {
-    Test::ConstructionFixture f;
+    Test::CityProductionFixture f;
     GameCore::Player::CulturalIdentity player{.id = 0};
     Identity::Context identities{.map = &f.map};
     Governors::Rules rules;
@@ -200,9 +200,9 @@ void city_healing() {
     expect(0, "nonpositive sum suppresses reporting");
     governor.ChangeExtraHeal(26);
 
-    GameEffects::Effects::AdjustCityReligiousHeal city;
-    check(city.Initialize({}) && !city.amount && city.Initialize(4 * 256 + 3) &&
-          city.Apply(f.city.faith) && f.city.faith.GetExtraReligiousHeal() == 4, "city religion adjustment");
+    auto city = Test::CreateAmount<GameEffects::Effects::AdjustCityReligiousHeal>(f, "4.01171875");
+    check(Test::ApplyAmount(f, city, "m_kReligion") && f.city.faith.GetExtraReligiousHeal() == 4,
+          "city religion adjustment");
     unit.religious_strength = 1;
     unit.religious_healing.friendly = 3;
     f.plot.improvement = 0;
@@ -223,7 +223,7 @@ void city_healing() {
     f.plot.owner = 0;
     unit.naval_domain = true;
     expect(20, "naval excludes governor and religion");
-    check(city.Remove(f.city.faith) && !f.city.faith.GetExtraReligiousHeal() &&
+    check(Test::RemoveAmount(f, city, "m_kReligion") && !f.city.faith.GetExtraReligiousHeal() &&
           bonus.Remove(manager, governor) && !governor.GetExtraHeal(), "reversible live bonuses");
     rules.modifiers.push_back({0, bonus});
     governor.type = governor.owner = 0;
@@ -323,8 +323,6 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x257d850 AdjustCityReligiousHeal::AdjustCityReligiousHeal
 
 // XP2 test 0x2580910 AdjustDisableHealing::AdjustDisableHealing
 

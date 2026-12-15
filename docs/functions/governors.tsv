@@ -5,9 +5,9 @@ rva	implementation	test	status	limits
 0x21d5c80	GameCore::Definition::Governor::GetGovernorTypeHash	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
 0x21d5c90	GameCore::Definition::GovernorCannotAssign::IsCannotAssign	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
 0x21d71f0	GameCore::Governor::Instance::GetAssignedCityID	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
-0x23a29c0	GameEffects::Effects::AdjustCityAmenitiesFromGovernors::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
-0x23a2a40	GameEffects::Effects::AdjustCityAmenitiesFromGovernors::Apply	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	-
-0x23a2a60	GameEffects::Effects::AdjustCityAmenitiesFromGovernors::Remove	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	-
+0x23a29c0	GameEffects::Effects::AdjustCityAmenitiesFromGovernors::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
+0x23a2a40	GameEffects::Effects::AdjustCityAmenitiesFromGovernors::Apply	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	EditGrowth updates the governor amenity source. Governor sites require a live city binding.
+0x23a2a60	GameEffects::Effects::AdjustCityAmenitiesFromGovernors::Remove	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	EditGrowth updates the governor amenity source. Governor sites require a live city binding.
 0x23a3ee0	GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
 0x23a3fb0	GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle::Apply	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	-
 0x23a3ff0	GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle::Remove	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	-

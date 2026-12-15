@@ -1,4 +1,5 @@
 #include "GameCore/City/CulturalIdentity.hpp"
+#include "GameCore/City/Turn.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Trade.hpp"
@@ -293,10 +294,12 @@ void TestPopulation() {
     b.capital = false;
     b.project_per_citizen.reset();
     b.great_works = 1;
-    b.ChangeLoyaltyFromGreatWorksCitizen(-1);
+    GameCore::City::Culture works;
+    b.culture_citizens_per_work = &works.citizens_per_work;
+    works.ChangeLoyaltyFromGreatWorksCitizen(-1);
     check(b.GetLoyaltyFromGreatWorksCitizen() == -1 &&
           b.GetIdentityPressureFromPopulation(w, b.location) == 1024, "negative work bonus ignored");
-    b.ChangeLoyaltyFromGreatWorksCitizen(3);
+    works.ChangeLoyaltyFromGreatWorksCitizen(3);
     check(b.GetLoyaltyFromGreatWorksCitizen() == 2, "additive citizens per work");
     b.location.x = 23;
     GameCore::Game::Culture rules;

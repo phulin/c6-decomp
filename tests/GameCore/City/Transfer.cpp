@@ -2025,7 +2025,7 @@ void transfer_culture() {
     source.ChangeGreatWorkYieldModifier(1, 2, 7, 135);
     source.tourism_modifiers.push_back({2, 2, true, false, 125, 3});
     source.expended_person_tiles = 3;
-    old.identity.ChangeLoyaltyFromGreatWorksCitizen(9);
+    old.EditCulture().ChangeLoyaltyFromGreatWorksCitizen(9);
     bool refused = false;
     try { (void)f.world.Transfer(old, 1, init::none); }
     catch (const std::invalid_argument&) { refused = true; }

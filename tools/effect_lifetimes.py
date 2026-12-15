@@ -274,7 +274,7 @@ def verify_host(records, cleanup, abstract):
     # Diplomacy still has a separate host interface with the destructor first.
     # The native effect hierarchy places it after the eleven interface methods.
     contexts = {code["end_" + name][0][4:] for name in
-                ("DoNothing", "AdjustCityGreenEnergyTourism", "AdjustPlayerUnitDistrictPercent")}
+                ("DoNothing", "GrantTourismPerExcessLuxuries", "AdjustPlayerUnitDistrictPercent")}
     require(len(contexts) == 3 and all("13EffectAdapter" in d for d in contexts), "effect adapters")
     require(code[code["end_" + BASE][0][4:]] == ("ret",), "native base owns no context")
     library = {"shared_ptr": "__shared_ptr", "Vector": "vector", "__vector_base": "vector",

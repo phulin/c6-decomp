@@ -5,7 +5,7 @@
 #include "GameEffects/Objects/Governor.hpp"
 #include "GameCore/District/Pillage.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
-#include "ConstructionFixture.hpp"
+#include "AmountEffectFixture.hpp"
 
 #include <iostream>
 #include <limits>
@@ -226,7 +226,8 @@ void loaded_player() {
 }
 
 void growth() {
-    City city{1, 0};
+    Test::CityProductionFixture live;
+    auto& city = live.city.city;
     auto& g = city.growth;
     g.ChangeExtraAppeal(maximum);
     g.ChangeExtraAppeal(1);
@@ -253,10 +254,9 @@ void growth() {
     check(g.FindFeatureAppealModifier(4)->amount == 5 &&
           g.FindUpdateFeatureAppealModifier(4)->amount == 5, "first duplicate wins");
 
-    GameEffects::Effects::AdjustCityAppeal bonus;
-    check(bonus.Initialize({}) && bonus.amount == 0 && bonus.Initialize(-257) &&
-          bonus.Apply(city) && g.GetExtraAppeal() == -2 && bonus.Remove(city) &&
-          g.GetExtraAppeal() == 0, "city argument default, negative fraction and removal");
+    auto bonus = Test::CreateAmount<GameEffects::Effects::AdjustCityAppeal>(live, "-1.00390625");
+    check(Test::ApplyAmount(live, bonus, "m_kGrowth") && g.GetExtraAppeal() == -2 &&
+          Test::RemoveAmount(live, bonus, "m_kGrowth") && !g.GetExtraAppeal(), "negative appeal and removal");
     GameEffects::Effects::AdjustFeatureAppealModifier feature;
     check(feature.Initialize({}, {}) && feature.feature == -1 && feature.amount == 0 &&
           feature.Initialize(767, 4) && feature.Apply(city) && g.GetFeatureAppealModifier(4) == 7 &&
@@ -679,7 +679,5 @@ int main() {
 // XP2 test 0x2bd3560 Instance::Write
 // XP2 test 0x2bd3590 Instance::Uninitialize
 // XP2 test 0x2bd3dc0 Instance::~Instance
-
-// XP2 test 0x2471ca0 AdjustCityAppeal::AdjustCityAppeal
 
 // XP2 test 0x24894e0 AdjustFeatureAppealModifier::AdjustFeatureAppealModifier

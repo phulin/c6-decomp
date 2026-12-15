@@ -96,7 +96,7 @@ Only positive whole power contributes. The product with the green rate
 wraps to 32 bits before division by 100 toward zero. Neither temporary
 power nor unmet demand enters this calculation.
 
-`TourismEffectFactory` binds `EFFECT_ADJUST_CITY_GREEN_ENERGY_TOURISM`
+`EffectFactory<AdjustCityGreenEnergyTourism>` binds `EFFECT_ADJUST_CITY_GREEN_ENERGY_TOURISM`
 to the existing modifier system. The [effect](functions/tourism_effects.tsv)
 reads `Amount` as signed Q8 with a zero fallback and shifts right by eight.
 Apply adds the resulting percentage. Remove subtracts it once. The

@@ -1,4 +1,5 @@
 #include "GameCore/Utilities/MakeHash.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -1047,8 +1048,10 @@ bool ApplyGovernorRow(GameCore::Player::Governors& m, GameCore::Governor::Instan
         using Effect = std::decay_t<decltype(row)>;
         if constexpr (std::is_same_v<Effect, GameEffects::Effects::AdjustCityYieldModifier>) {
             return city && city->ApplyYieldModifier(m, row, remove);
+        } else if constexpr (std::is_same_v<Effect, std::shared_ptr<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>>) {
+            if (!city || !city->city || !row) return false;
+            return remove ? row->Remove(city->city) : row->Apply(city->city);
         } else if constexpr (std::is_same_v<Effect, GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle> ||
-                      std::is_same_v<Effect, GameEffects::Effects::AdjustCityAmenitiesFromGovernors> ||
                       std::is_same_v<Effect, GameEffects::Effects::AdjustCityCanPurchaseDistricts>) {
             if (!city) return false;
             return remove ? row.Remove(m, *city) : row.Apply(m, *city);
@@ -1271,22 +1274,21 @@ bool AdjustCityYieldModifierPerGovernorTitle::Remove(GameCore::Player::Governors
 }
 
 // Linux XP2 RVA 0x23a29c0
-bool AdjustCityAmenitiesFromGovernors::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustCityAmenitiesFromGovernors::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a2a40
-bool AdjustCityAmenitiesFromGovernors::Apply(GameCore::Player::Governors&, Simulation::Governors::Site& site) const {
-    if (!site.amenities) throw std::logic_error("governor amenities need AmenitySources");
-    site.amenities->ChangeAmenitiesFromGovernors(amount);
+bool AdjustCityAmenitiesFromGovernors::Apply(CityReference city) {
+    city->EditGrowth().sources.amenities.ChangeAmenitiesFromGovernors(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2a60
-bool AdjustCityAmenitiesFromGovernors::Remove(GameCore::Player::Governors&, Simulation::Governors::Site& site) const {
-    if (!site.amenities) throw std::logic_error("governor amenities need AmenitySources");
-    site.amenities->ChangeAmenitiesFromGovernors(Simulation::Governors::negate(amount));
+bool AdjustCityAmenitiesFromGovernors::Remove(CityReference city) {
+    city->EditGrowth().sources.amenities.ChangeAmenitiesFromGovernors(Simulation::Governors::negate(m_Amount));
     return true;
 }
 
@@ -2005,21 +2007,6 @@ const char* AdjustCityAmenitiesFromGovernors::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x23a29b0
 void AdjustCityAmenitiesFromGovernors::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2578210
-void AdjustCityAmenitiesFromGovernors::Construct() {
-    /* XP2 assembly
-    0x2578210: push   rbx
-    0x2578211: mov    rbx,rdi
-    0x2578214: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2578219: mov    rax,QWORD PTR [rip+0x15a1200]        # 3b19420 <vtable for GameEffects::Effects::AdjustCityAmenitiesFromGovernors+0xc8da8>
-    0x2578220: add    rax,0x10
-    0x2578224: mov    QWORD PTR [rbx],rax
-    0x2578227: pop    rbx
-    0x2578228: ret
-    */
-    ::xp2::unimplemented(0x2578210);
-}
 
 // Linux XP2 RVA 0x23a2ba0
 const char* AdjustCityCanPurchaseDistricts::GetTypeName() { return "EFFECT_ADJUST_CITY_CAN_PURCHASE_DISTRICTS"; }

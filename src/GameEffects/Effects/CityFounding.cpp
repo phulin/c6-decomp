@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/CityFounding.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
@@ -169,26 +170,30 @@ void SinglePlotYields::Construct() {
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2344de0
+bool AdjustBorderExpansion::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    return true;
+}
+
+// Linux XP2 RVA 0x2344e60
+bool AdjustBorderExpansion::Apply(CityReference city) {
+    city->EditCulture().ChangeBorderExpansionModifier(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2344e80
+bool AdjustBorderExpansion::Remove(CityReference city) {
+    city->EditCulture().ChangeBorderExpansionModifier(static_cast<int>(0u - static_cast<unsigned>(m_Amount)));
+    return true;
+}
+
 // Linux XP2 RVA 0x2344dc0
 const char* AdjustBorderExpansion::GetTypeName() { return "EFFECT_ADJUST_CITY_CULTURE_BORDER_EXPANSION"; }
 
 // Linux XP2 RVA 0x2344dd0
 void AdjustBorderExpansion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x246db30
-void AdjustBorderExpansion::Construct() {
-    /* XP2 assembly
-    0x246db30: push   rbx
-    0x246db31: mov    rbx,rdi
-    0x246db34: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x246db39: mov    rax,QWORD PTR [rip+0x1698da0]        # 3b068e0 <vtable for GameEffects::Effects::AdjustBorderExpansion+0xcc668>
-    0x246db40: add    rax,0x10
-    0x246db44: mov    QWORD PTR [rbx],rax
-    0x246db47: pop    rbx
-    0x246db48: ret
-    */
-    ::xp2::unimplemented(0x246db30);
-}
 
 // Linux XP2 RVA 0x2347a60
 const char* AdjustCityReligionOnCapture::GetTypeName() { return "EFFECT_ADJUST_CITY_RELIGION_ON_CAPTURE"; }

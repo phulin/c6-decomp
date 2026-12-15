@@ -2,6 +2,7 @@
 #include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
 
 #include "GameCore/City/CulturalIdentity.hpp"
 
@@ -217,18 +218,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2437b40
-struct AdjustLoyaltyFromGreatWorksCitizenModifier {
-    Simulation::Identity::Int amount = 0;
-    bool Initialize(Simulation::Identity::Int value_q8 = 0);
-    bool Apply(GameCore::City::CulturalIdentity& city) const;
-    bool Remove(GameCore::City::CulturalIdentity& city) const;
+// Linux XP2 RVA 0x2437b40 0x25f7e90
+struct AdjustLoyaltyFromGreatWorksCitizenModifier : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f7e90
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2436d30

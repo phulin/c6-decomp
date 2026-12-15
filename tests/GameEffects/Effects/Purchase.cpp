@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/Purchase.hpp"
 #include "GameCore/City/Founding.hpp"
-#include "CityProductionFixture.hpp"
+#include "AmountEffectFixture.hpp"
 #include "GameCore/Definition/Unit.hpp"
 
 #include <array>
@@ -286,17 +286,15 @@ void buildings() {
 }
 
 void citizen_yield() {
-    Fixture f;
-    GameCore::Map::IInstance map{44, 26, true, false};
-    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
-    GameCore::Map::Improvement::Yields plots{map, defs};
+    Test::CityProductionFixture f;
     f.city.city.population = 3;
-    CityYields rates{f.city.city, f.city.citizens, f.city.queue, plots, f.city.plot_state};
-    rates.gold = &f.gold;
-    GameEffects::Effects::AdjustCityGoldFromCitizens effect;
-    check(effect.Initialize(700) && effect.Apply(f.gold) && rates.GetGoldFromCitizens() == 6 * 256 &&
-          effect.Remove(f.gold) && !rates.GetGoldFromCitizens(), "live gold grant and reversal");
-    check(effect.Initialize(-1) && effect.Apply(f.gold) && f.gold.gold_per_citizen == -1 &&
+    CityYields rates{f.city.city, f.city.citizens, f.city.queue, f.yields, f.city.plot_state};
+    rates.gold = &f.city.gold;
+    auto effect = Test::CreateAmount<GameEffects::Effects::AdjustCityGoldFromCitizens>(f, "2.734375");
+    check(Test::ApplyAmount(f, effect, "m_kGold") && rates.GetGoldFromCitizens() == 6 * 256 &&
+          Test::RemoveAmount(f, effect, "m_kGold") && !rates.GetGoldFromCitizens(), "live gold grant and reversal");
+    f.definition->arguments = {{"Amount", "-0.00390625"}};
+    check(effect->Initialize(f.params) && effect->Apply(f.subject, 0) && f.city.gold.gold_per_citizen == -1 &&
           !rates.GetGoldFromCitizens(), "negative stored rate yields zero");
 }
 } // namespace
@@ -325,10 +323,6 @@ int main() {
 // XP2 test 0x25e4ec0 AdjustAllUnitsPurchaseCost::AdjustAllUnitsPurchaseCost
 
 // XP2 test 0x246ec20 AdjustBuildingPurchaseCost::AdjustBuildingPurchaseCost
-
-// XP2 test 0x2579790 AdjustCityGoldFromCitizens::AdjustCityGoldFromCitizens
-
-// XP2 test 0x24a6b90 AdjustPlotPurchaseCost::AdjustPlotPurchaseCost
 
 // XP2 test 0x2608ca0 AdjustPlotPurchaseCostTerrain::AdjustPlotPurchaseCostTerrain
 

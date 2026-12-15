@@ -66,7 +66,7 @@ rva	implementation	test	status	limits
 0x2385e10	GameEffects::Requirements::PlayerIsAttacking::OnInitialize	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	Host supplies resolved interfaces.
 0x23961b0	GameEffects::Requirements::UnitDamageMinimum::GetTypeName	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	-
 0x23961d0	GameEffects::Requirements::UnitDamageMinimum::OnInitialize	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	External proposal and argument lookups. Constant result captured at initialization.
-0x23a38e0	GameEffects::Effects::AdjustCityReligiousHeal::Initialize	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	Resolved arguments
+0x23a38e0	GameEffects::Effects::AdjustCityReligiousHeal::Initialize	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23a3960	GameEffects::Effects::AdjustCityReligiousHeal::Apply	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	-
 0x23a3980	GameEffects::Effects::AdjustCityReligiousHeal::Remove	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	-
 0x23a4600	GameEffects::Effects::AdjustDisableHealing::Initialize	tests/GameCore/Unit/HealthModifiers.cpp prohibitions	implemented	Resolved arguments

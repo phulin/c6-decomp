@@ -362,7 +362,7 @@ void culture() {
     c.expended_person_tiles = -8;
     c.plots_from_culture = 3;
     c.plots_acquired = 11;
-    a.r.identity.ChangeLoyaltyFromGreatWorksCitizen(2);
+    a.r.EditCulture().ChangeLoyaltyFromGreatWorksCitizen(2);
     c.tourism_modifiers = {m, {0, 2, false, true, -5, 37}};
     c.improvement_percent = -10;
     c.park_percent = 20;

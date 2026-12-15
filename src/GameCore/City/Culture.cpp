@@ -94,18 +94,37 @@ Int City::GetWonderTourismModifier() const {
     return modifier(*this, [](const Modifier& row) { return row.wonder; });
 }
 
+} // namespace Simulation::Tourism
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x242b370
-void City::ChangeImprovementTourismModifier(Int delta) {
-    improvement_percent = add(improvement_percent, delta);
+void Culture::ChangeImprovementTourismModifier(std::int32_t delta) {
+    improvement_percent = Simulation::Tourism::add(improvement_percent, delta);
 }
 
 // Linux XP2 RVA 0x242b390
-void City::ChangeNationalParkTourismModifier(Int delta) {
-    park_percent = add(park_percent, delta);
+void Culture::ChangeNationalParkTourismModifier(std::int32_t delta) {
+    park_percent = Simulation::Tourism::add(park_percent, delta);
 }
 
 // Linux XP2 RVA 0x242b4f0
-void City::ChangeTourismPerFeature(Int delta) { per_feature = add(per_feature, delta); }
+void Culture::ChangeTourismPerFeature(std::int32_t delta) {
+    per_feature = Simulation::Tourism::add(per_feature, delta);
+}
+
+// Linux XP2 RVA 0x242bf30
+void Culture::ChangeLoyaltyFromGreatWorksCitizen(std::int32_t delta) {
+    citizens_per_work = Simulation::Tourism::add(citizens_per_work, delta);
+}
+
+} // namespace GameCore::City
+
+namespace Simulation::Tourism {
+
+void City::ChangeImprovementTourismModifier(Int delta) { record.EditCulture().ChangeImprovementTourismModifier(delta); }
+void City::ChangeNationalParkTourismModifier(Int delta) { record.EditCulture().ChangeNationalParkTourismModifier(delta); }
+void City::ChangeTourismPerFeature(Int delta) { record.EditCulture().ChangeTourismPerFeature(delta); }
 
 // Linux XP2 RVA 0x28831f0
 Int City::GetImprovementTourismModifier() const { return improvement_percent; }

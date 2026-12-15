@@ -6,6 +6,7 @@
 #include "RecycledIDContainer.hpp"
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
 #include "GameEffects/Effects/CityYields.hpp"
 
 #include "GameCore/City/CulturalIdentity.hpp"
@@ -63,7 +64,7 @@ struct Site {
     bool revealed = true, at_war = false, can_give_tokens = false, can_receive_influence = false;
 
     CityPurchase* purchase = nullptr;
-    AmenitySources* amenities = nullptr;
+    GameEffects::CityReference city = nullptr;
 
     [[nodiscard]] CityID key() const { return {identity.owner, id}; }
     void ChangeYieldModifier(GameCore::Player::Governors&, Int yield, Int delta);
@@ -90,18 +91,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2435a10
-struct AdjustCityAmenitiesFromGovernors {
-    Simulation::Governors::Int amount = 0;
-    bool Initialize(std::optional<Simulation::Governors::Int> amount_q8);
-    bool Apply(GameCore::Player::Governors&, Simulation::Governors::Site&) const;
-    bool Remove(GameCore::Player::Governors&, Simulation::Governors::Site&) const;
+// Linux XP2 RVA 0x2435a10 0x2578210
+struct AdjustCityAmenitiesFromGovernors : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2578210
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2435e90
@@ -339,7 +341,7 @@ struct Modifier {
         GameEffects::Effects::GovernorAdjustIdentityPerTitle, GameEffects::Effects::AdjustIgnoreIdentityPressure,
         GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor, GameEffects::Effects::AdjustCityCanPurchaseDistricts,
         GameEffects::Effects::AdjustCanFaithPurchaseDistricts, GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor,
-        GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle, GameEffects::Effects::AdjustCityAmenitiesFromGovernors,
+        GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle, std::shared_ptr<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>,
         GameEffects::Effects::GovernorAdjustCityTokensGranted, GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier,
         GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport, GameEffects::Effects::GovernorAdjustCityCopyStrategicsForImport,
         GameEffects::Effects::AdjustExtraHealGovernor, GameEffects::Effects::AdjustGovernorAlliancePoints, GameEffects::Effects::AdjustGovernorGrievenceScore,

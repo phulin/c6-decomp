@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
 
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -18,18 +19,19 @@ using Plot = GameCore::Map::IInstance::Plot;
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x24311f0
-struct AdjustCityAppeal {
-    Simulation::Appeal::Index amount = 0;
-    bool Initialize(std::optional<Simulation::Appeal::Index> amount_q8);
-    bool Apply(Simulation::City&) const;
-    bool Remove(Simulation::City&) const;
+// Linux XP2 RVA 0x24311f0 0x2471ca0
+struct AdjustCityAppeal : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2471ca0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431c10

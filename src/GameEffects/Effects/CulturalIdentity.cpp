@@ -305,20 +305,21 @@ bool AdjustCityIdentityPressureFromAges::Remove(GameCore::City::CulturalIdentity
 }
 
 // Linux XP2 RVA 0x23d1d00
-bool AdjustLoyaltyFromGreatWorksCitizenModifier::Initialize(Simulation::Identity::Int value_q8) {
-    amount = value_q8 >> 8;
+bool AdjustLoyaltyFromGreatWorksCitizenModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d1d80
-bool AdjustLoyaltyFromGreatWorksCitizenModifier::Apply(GameCore::City::CulturalIdentity& city) const {
-    city.ChangeLoyaltyFromGreatWorksCitizen(amount);
+bool AdjustLoyaltyFromGreatWorksCitizenModifier::Apply(CityReference city) {
+    city->EditCulture().ChangeLoyaltyFromGreatWorksCitizen(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d1da0
-bool AdjustLoyaltyFromGreatWorksCitizenModifier::Remove(GameCore::City::CulturalIdentity& city) const {
-    city.ChangeLoyaltyFromGreatWorksCitizen(Simulation::Identity::negate(amount));
+bool AdjustLoyaltyFromGreatWorksCitizenModifier::Remove(CityReference city) {
+    city->EditCulture().ChangeLoyaltyFromGreatWorksCitizen(Simulation::Identity::negate(m_Amount));
     return true;
 }
 
@@ -502,21 +503,6 @@ const char* AdjustLoyaltyFromGreatWorksCitizenModifier::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23d1cf0
 void AdjustLoyaltyFromGreatWorksCitizenModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25f7e90
-void AdjustLoyaltyFromGreatWorksCitizenModifier::Construct() {
-    /* XP2 assembly
-    0x25f7e90: push   rbx
-    0x25f7e91: mov    rbx,rdi
-    0x25f7e94: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25f7e99: mov    rax,QWORD PTR [rip+0x15220c0]        # 3b19f60 <vtable for GameEffects::Effects::AdjustLoyaltyFromGreatWorksCitizenModifier+0xbfbf8>
-    0x25f7ea0: add    rax,0x10
-    0x25f7ea4: mov    QWORD PTR [rbx],rax
-    0x25f7ea7: pop    rbx
-    0x25f7ea8: ret
-    */
-    ::xp2::unimplemented(0x25f7e90);
-}
 
 // Linux XP2 RVA 0x23d26b0
 const char* AdjustPlayerAlwaysLoyalCoastalHomeContinent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ALWAYS_LOYAL_COASTAL_HOME_CONTINENT"; }

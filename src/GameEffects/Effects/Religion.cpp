@@ -16,20 +16,21 @@ Id negate(Id value) { return Id(0u - std::uint32_t(value)); }
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23479a0
-bool AdjustCityReligionExtraPromotions::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustCityReligionExtraPromotions::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2347a20
-bool AdjustCityReligionExtraPromotions::Apply(GameCore::City::Religion& subject) const {
-    subject.ChangeNumExtraPromotions(amount);
+bool AdjustCityReligionExtraPromotions::Apply(CityReference city) {
+    city->EditReligion().ChangeNumExtraPromotions(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2347a40
-bool AdjustCityReligionExtraPromotions::Remove(GameCore::City::Religion& subject) const {
-    subject.ChangeNumExtraPromotions(Simulation::ReligionEffects::negate(amount));
+bool AdjustCityReligionExtraPromotions::Remove(CityReference city) {
+    city->EditReligion().ChangeNumExtraPromotions(Simulation::ReligionEffects::negate(m_Amount));
     return true;
 }
 
@@ -309,20 +310,21 @@ bool AdjustUnitSpreadCharges::Remove(GameCore::Unit::Instance& unit, Simulation:
 }
 
 // Linux XP2 RVA 0x23a3720
-bool AdjustCityReligionPressure::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustCityReligionPressure::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a37a0
-bool AdjustCityReligionPressure::Apply(GameCore::City::Religion& subject) const {
-    subject.ChangePressureModifier(amount);
+bool AdjustCityReligionPressure::Apply(CityReference city) {
+    city->EditReligion().ChangePressureModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a37c0
-bool AdjustCityReligionPressure::Remove(GameCore::City::Religion& subject) const {
-    subject.ChangePressureModifier(Simulation::ReligionEffects::negate(amount));
+bool AdjustCityReligionPressure::Remove(CityReference city) {
+    city->EditReligion().ChangePressureModifier(Simulation::ReligionEffects::negate(m_Amount));
     return true;
 }
 
@@ -976,21 +978,6 @@ const char* AdjustCityReligionExtraPromotions::GetTypeName() { return "EFFECT_AD
 // Linux XP2 RVA 0x2347990
 void AdjustCityReligionExtraPromotions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2477f30
-void AdjustCityReligionExtraPromotions::Construct() {
-    /* XP2 assembly
-    0x2477f30: push   rbx
-    0x2477f31: mov    rbx,rdi
-    0x2477f34: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2477f39: mov    rax,QWORD PTR [rip+0x16a6e80]        # 3b1edc0 <vtable for GameEffects::Effects::AdjustCityReligionExtraPromotions+0xe3868>
-    0x2477f40: add    rax,0x10
-    0x2477f44: mov    QWORD PTR [rbx],rax
-    0x2477f47: pop    rbx
-    0x2477f48: ret
-    */
-    ::xp2::unimplemented(0x2477f30);
-}
-
 // Linux XP2 RVA 0x23a3630
 const char* AdjustCityReligionIgnorePressure::GetTypeName() { return "EFFECT_ADJUST_CITY_RELIGION_IGNORE_PRESSURE"; }
 
@@ -1017,21 +1004,6 @@ const char* AdjustCityReligionPressure::GetTypeName() { return "EFFECT_ADJUST_CI
 
 // Linux XP2 RVA 0x23a3710
 void AdjustCityReligionPressure::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x257cd90
-void AdjustCityReligionPressure::Construct() {
-    /* XP2 assembly
-    0x257cd90: push   rbx
-    0x257cd91: mov    rbx,rdi
-    0x257cd94: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x257cd99: mov    rax,QWORD PTR [rip+0x1591040]        # 3b0dde0 <vtable for GameEffects::Effects::AdjustCityReligionPressure+0xbcea8>
-    0x257cda0: add    rax,0x10
-    0x257cda4: mov    QWORD PTR [rbx],rax
-    0x257cda7: pop    rbx
-    0x257cda8: ret
-    */
-    ::xp2::unimplemented(0x257cd90);
-}
 
 // Linux XP2 RVA 0x234bf70
 const char* AdjustFaithPeacefulReligionFounders::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FAITH_PEACEFUL_FOUNDERS"; }

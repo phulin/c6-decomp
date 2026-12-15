@@ -1,4 +1,5 @@
 #include "GameCore/Rules/Appeal/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -195,20 +196,21 @@ void Plot::SetAppeal(Index value) { appeal = std::int16_t(value); }
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23462e0
-bool AdjustCityAppeal::Initialize(std::optional<Simulation::Appeal::Index> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustCityAppeal::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2346360
-bool AdjustCityAppeal::Apply(Simulation::City& city) const {
-    city.growth.ChangeExtraAppeal(amount);
+bool AdjustCityAppeal::Apply(CityReference city) {
+    city->EditGrowth().ChangeExtraAppeal(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2346380
-bool AdjustCityAppeal::Remove(Simulation::City& city) const {
-    city.growth.ChangeExtraAppeal(Simulation::negative(amount));
+bool AdjustCityAppeal::Remove(CityReference city) {
+    city->EditGrowth().ChangeExtraAppeal(Simulation::negative(m_Amount));
     return true;
 }
 
@@ -577,21 +579,6 @@ const char* AdjustCityAppeal::GetTypeName() { return "EFFECT_ADJUST_CITY_APPEAL"
 
 // Linux XP2 RVA 0x23462d0
 void AdjustCityAppeal::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2471ca0
-void AdjustCityAppeal::Construct() {
-    /* XP2 assembly
-    0x2471ca0: push   rbx
-    0x2471ca1: mov    rbx,rdi
-    0x2471ca4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2471ca9: mov    rax,QWORD PTR [rip+0x16aeed0]        # 3b20b80 <vtable for GameEffects::Effects::AdjustCityAppeal+0xe6168>
-    0x2471cb0: add    rax,0x10
-    0x2471cb4: mov    QWORD PTR [rbx],rax
-    0x2471cb7: pop    rbx
-    0x2471cb8: ret
-    */
-    ::xp2::unimplemented(0x2471ca0);
-}
 
 // Linux XP2 RVA 0x234c050
 const char* AdjustFeatureAppealModifier::GetTypeName() { return "EFFECT_ADJUST_FEATURE_APPEAL_MODIFIER"; }

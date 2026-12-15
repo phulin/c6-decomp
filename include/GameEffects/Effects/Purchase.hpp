@@ -92,32 +92,34 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2435a90
-struct AdjustCityGoldFromCitizens {
-    Simulation::PurchaseEffects::Int amount = 0;
-    bool Initialize(Simulation::PurchaseEffects::Int amount_q8 = 0);
-    bool Apply(GameCore::City::Gold& gold) const;
-    bool Remove(GameCore::City::Gold& gold) const;
+// Linux XP2 RVA 0x2435a90 0x2579790
+struct AdjustCityGoldFromCitizens : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2579790
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2432780
-struct AdjustPlotPurchaseCost {
-    Simulation::PurchaseEffects::Int amount = 0;
-    bool Initialize(Simulation::PurchaseEffects::Int amount_q8 = 0);
-    bool Apply(Simulation::CityPurchase& city) const;
-    bool Remove(Simulation::CityPurchase& city) const;
+// Linux XP2 RVA 0x2432780 0x24a6b90
+struct AdjustPlotPurchaseCost : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a6b90
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24381a0

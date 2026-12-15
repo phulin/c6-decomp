@@ -144,9 +144,13 @@ void pressure() {
     auto& game = f.religions;
     game.religions.Edit() = {{1, 0, {2, 1}}, {2, 1, {0, 2}}};
     GameCore::Player::Religion player{0}, rival{1};
-    City city{2, 0};
+    Simulation::Test::CityProductionFixture live;
+    auto& city = live.city.city;
+    city.population = 2;
     rel::CityView first{city, player, center}, second{city, rival, {2, 4}};
-    GameCore::City::Religion source{&first}, target{&second};
+    auto& source = live.city.faith;
+    source.parent = &first;
+    GameCore::City::Religion target{&second};
     source.majority = 1;
     target.majority = 2;
     const auto pressure = [&] { return player.GetAdjacentCityReligiousPressure(1, source, target, game); };
@@ -161,9 +165,9 @@ void pressure() {
           player.spread_tech == 3 && pressure() == 320, "replace prior spread strength");
     player.has_spread_tech = true;
     check(pressure() == 384, "enhancing technology");
-    GameEffects::Effects::AdjustCityReligionPressure city_bonus;
-    check(city_bonus.Initialize(-1) && city_bonus.Apply(source) && pressure() == 381 &&
-          city_bonus.Remove(source) && pressure() == 384, "city pressure stacks before division");
+    auto city_bonus = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityReligionPressure>(live, "-0.00390625");
+    check(ApplyAmount(live, city_bonus, "m_kReligion") && pressure() == 381 &&
+          RemoveAmount(live, city_bonus, "m_kReligion") && pressure() == 384, "city pressure stacks before division");
     GameEffects::Effects::AdjustCityReligionIgnorePressure ignore;
     check(ignore.Initialize(true) && ignore.Apply(target) && pressure() == 0 &&
           ignore.Remove(target) && pressure() == 384, "foreign pressure blocked");
@@ -632,11 +636,8 @@ int main() {
 
 // XP2 test 0x246f180 AdjustBuildingSpreadCharges::AdjustBuildingSpreadCharges
 
-// XP2 test 0x2477f30 AdjustCityReligionExtraPromotions::AdjustCityReligionExtraPromotions
-
 // XP2 test 0x257c830 AdjustCityReligionIgnorePressure::AdjustCityReligionIgnorePressure
 
-// XP2 test 0x257cd90 AdjustCityReligionPressure::AdjustCityReligionPressure
 
 // XP2 test 0x248c540 AdjustGainsAllFollowerBeliefs::AdjustGainsAllFollowerBeliefs
 

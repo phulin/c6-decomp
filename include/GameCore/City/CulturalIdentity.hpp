@@ -275,7 +275,6 @@ struct CulturalIdentity : Simulation::Identity::CulturalIdentityState {
 
     void VisitOutgoingRoute(const GameCore::Trade::Route&, Simulation::Identity::Int rate_q8, Simulation::Identity::Int& total_q8) const;
     [[nodiscard]] Simulation::Identity::Int GetLoyaltyFromGreatWorksCitizen() const;
-    void ChangeLoyaltyFromGreatWorksCitizen(Simulation::Identity::Int delta);
 
     [[nodiscard]] Simulation::Identity::Int GetLoyalty() const;
     [[nodiscard]] Simulation::Identity::Int GetLastLoyaltyChnage() const;

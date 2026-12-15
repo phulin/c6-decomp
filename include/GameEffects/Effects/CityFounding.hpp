@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 
@@ -10,18 +11,19 @@ namespace Simulation::Harvest { struct World; }
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2431010
-struct AdjustBorderExpansion {
-    Simulation::FoundCity::Id amount = 0;
-    bool Initialize(Simulation::FoundCity::Id amount_q8 = 0);
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
+// Linux XP2 RVA 0x2431010 0x246db30
+struct AdjustBorderExpansion : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x246db30
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2438be0

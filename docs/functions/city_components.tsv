@@ -3,7 +3,7 @@ rva	implementation	test	status	limits
 0x2345420	GameEffects::Effects::AdjustBuildingPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Decoded arguments. Numeric inputs use signed Q8.
 0x23454f0	GameEffects::Effects::AdjustBuildingPurchaseCost::Apply	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Bind the owner building manager.
 0x2345550	GameEffects::Effects::AdjustBuildingPurchaseCost::Remove	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Bind the owner building manager.
-0x2352e10	GameEffects::Effects::AdjustPlotPurchaseCost::Initialize	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	Decoded arguments. Numeric inputs use signed Q8.
+0x2352e10	GameEffects::Effects::AdjustPlotPurchaseCost::Initialize	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x2352e90	GameEffects::Effects::AdjustPlotPurchaseCost::Apply	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	-
 0x2352eb0	GameEffects::Effects::AdjustPlotPurchaseCost::Remove	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	-
 0x235ab00	GameEffects::Effects::AdjustUnitPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp unit_purchase_cost	implemented	Current UnitType collection and signed Q8 Amount list use independent 32-entry buffers.
@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x23a17e0	GameEffects::Effects::AdjustAllBuildingsPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Decoded arguments. Numeric inputs use signed Q8.
 0x23a1860	GameEffects::Effects::AdjustAllBuildingsPurchaseCost::Apply	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Initialized dense collection indices.
 0x23a18e0	GameEffects::Effects::AdjustAllBuildingsPurchaseCost::Remove	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Initialized dense collection indices.
-0x23a2d70	GameEffects::Effects::AdjustCityGoldFromCitizens::Initialize	tests/GameEffects/Effects/Purchase.cpp citizen_yield	implemented	Decoded arguments. Numeric inputs use signed Q8.
+0x23a2d70	GameEffects::Effects::AdjustCityGoldFromCitizens::Initialize	tests/GameEffects/Effects/Purchase.cpp citizen_yield	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23a2df0	GameEffects::Effects::AdjustCityGoldFromCitizens::Apply	tests/GameEffects/Effects/Purchase.cpp citizen_yield	implemented	-
 0x23a2e10	GameEffects::Effects::AdjustCityGoldFromCitizens::Remove	tests/GameEffects/Effects/Purchase.cpp citizen_yield	implemented	-
 0x23cd150	GameEffects::Effects::AdjustAllDistrictsPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Decoded arguments. Numeric inputs use signed Q8.

@@ -80,7 +80,7 @@ void culture_assignment() {
     source.expansion_modifier = -12;
     source.expended_person_tiles = 5;
     source.next_plot = 79;
-    f.city.identity.ChangeLoyaltyFromGreatWorksCitizen(-2);
+    f.city.EditCulture().ChangeLoyaltyFromGreatWorksCitizen(-2);
     source.no_expansion = true;
     source.SetMinEraEnhancedTourismModifier(4, -8);
     source.ChangeGreatWorkYieldModifier(2, 4, 3, 125);

@@ -111,6 +111,10 @@ struct Culture {
     [[nodiscard]] const Simulation::Initialization::GrantPlayer& GetPlayer(const Simulation::Initialization::StartingGrants&) const;
     [[nodiscard]] Simulation::Initialization::GrantPlayer& EditPlayer(Simulation::Initialization::StartingGrants&) const;
     [[nodiscard]] std::int32_t GetCultureYield() const;
+    void ChangeImprovementTourismModifier(std::int32_t delta);
+    void ChangeNationalParkTourismModifier(std::int32_t delta);
+    void ChangeTourismPerFeature(std::int32_t delta);
+    void ChangeLoyaltyFromGreatWorksCitizen(std::int32_t delta);
     void ChangeTourismFromGreenEnergyModifier(std::int32_t delta);
     [[nodiscard]] std::int32_t GetTourismFromGreenEnergyModifier() const;
     [[nodiscard]] std::int32_t GetTourismFromGreenEnergy() const;
@@ -486,6 +490,7 @@ struct CityTurnState {
     GameCore::City::Culture culture = GameCore::City::Culture::Construct();
     GameCore::City::Combat combat{};
     GameCore::City::Power power = GameCore::City::Power::Construct();
+    PowerRules power_rules{};
     bool project_production = false;
 
     [[nodiscard]] bool GetProjectProduction() const noexcept;

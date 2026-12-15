@@ -592,18 +592,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2431280
-struct AdjustCityExtraDistricts {
-    Simulation::ProductionModifiers::Index amount = 0;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(GameCore::City::Districts& city) const;
-    bool Remove(GameCore::City::Districts& city) const;
+// Linux XP2 RVA 0x2431280 0x2472cf0
+struct AdjustCityExtraDistricts : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2472cf0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2436390

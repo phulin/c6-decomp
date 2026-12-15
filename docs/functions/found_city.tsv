@@ -12,9 +12,9 @@ rva	implementation	test	status	limits
 0x23423b0	GameEffects::Collections::SinglePlotYields::GetItems	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
 0x2342450	GameEffects::Collections::SinglePlotYields::ObjectRelevant	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
 0x2342480	GameEffects::Collections::SinglePlotYields::OnInitialize	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	Owner interface supplied.
-0x2344de0	GameEffects::Effects::AdjustBorderExpansion::Initialize	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Signed Q8 Amount. Ordinary city culture
-0x2344e60	GameEffects::Effects::AdjustBorderExpansion::Apply	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Signed Q8 Amount. Ordinary city culture
-0x2344e80	GameEffects::Effects::AdjustBorderExpansion::Remove	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Signed Q8 Amount. Ordinary city culture
+0x2344de0	GameEffects::Effects::AdjustBorderExpansion::Initialize	tests/GameCore/City/Founding.cpp test_border_effects	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
+0x2344e60	GameEffects::Effects::AdjustBorderExpansion::Apply	tests/GameCore/City/Founding.cpp test_border_effects	implemented	EditCulture marks the archive and adjusts the whole culture expansion rate.
+0x2344e80	GameEffects::Effects::AdjustBorderExpansion::Remove	tests/GameCore/City/Founding.cpp test_border_effects	implemented	EditCulture marks the archive and adjusts the whole culture expansion rate.
 0x2347a80	GameEffects::Effects::AdjustCityReligionOnCapture::Initialize	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
 0x2347af0	GameEffects::Effects::AdjustCityReligionOnCapture::Apply	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
 0x2347b10	GameEffects::Effects::AdjustCityReligionOnCapture::Remove	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal

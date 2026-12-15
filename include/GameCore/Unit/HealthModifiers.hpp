@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
 
 #include "GameCore/Combat/Manager.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
@@ -88,18 +89,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2435c10
-struct AdjustCityReligiousHeal {
-    std::int32_t amount = 0;
-    bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(GameCore::City::Religion&) const;
-    bool Remove(GameCore::City::Religion&) const;
+// Linux XP2 RVA 0x2435c10 0x257d850
+struct AdjustCityReligiousHeal : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x257d850
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2435d60

@@ -49,16 +49,16 @@ rva	implementation	test	status	limits
 0x23cddb0	GameEffects::Effects::AdjustAutoThemedBuildingsWithXSlots::Apply	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	-
 0x23cddf0	GameEffects::Effects::AdjustAutoThemedBuildingsWithXSlots::Remove	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Overwrites with the negative amount.
 0x23cee40	GameEffects::Effects::AdjustCityGreenEnergyTourism::GetTypeName	tests/GameEffects/Effects/Tourism.cpp green_energy_effect	implemented	-
-0x23cee60	GameEffects::Effects::AdjustCityGreenEnergyTourism::Initialize	tests/GameEffects/Effects/Tourism.cpp green_energy_effect, green_energy_dispatch	implemented	Host supplies the definition, owner and any registered numeric functions.
+0x23cee60	GameEffects::Effects::AdjustCityGreenEnergyTourism::Initialize	tests/GameEffects/Effects/Tourism.cpp green_energy_effect, green_energy_dispatch	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23ceee0	GameEffects::Effects::AdjustCityGreenEnergyTourism::Apply	tests/GameEffects/Effects/Tourism.cpp green_energy_effect, green_energy_dispatch	implemented	Adds the whole rate to live city culture.
 0x23cef00	GameEffects::Effects::AdjustCityGreenEnergyTourism::Remove	tests/GameEffects/Effects/Tourism.cpp green_energy_effect, green_energy_dispatch	implemented	Subtracts the initialized rate once per removal.
-0x23cef40	GameEffects::Effects::AdjustCityImprovementTourism::Initialize	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23cef40	GameEffects::Effects::AdjustCityImprovementTourism::Initialize	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23cefc0	GameEffects::Effects::AdjustCityImprovementTourism::Apply	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	-
 0x23cefe0	GameEffects::Effects::AdjustCityImprovementTourism::Remove	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	-
-0x23cf020	GameEffects::Effects::AdjustCityNationalParkTourism::Initialize	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23cf020	GameEffects::Effects::AdjustCityNationalParkTourism::Initialize	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23cf0a0	GameEffects::Effects::AdjustCityNationalParkTourism::Apply	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	-
 0x23cf0c0	GameEffects::Effects::AdjustCityNationalParkTourism::Remove	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	-
-0x23cf510	GameEffects::Effects::AdjustCityTourismPerFeature::Initialize	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
+0x23cf510	GameEffects::Effects::AdjustCityTourismPerFeature::Initialize	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23cf590	GameEffects::Effects::AdjustCityTourismPerFeature::Apply	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	-
 0x23cf5b0	GameEffects::Effects::AdjustCityTourismPerFeature::Remove	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	-
 0x23d12c0	GameEffects::Effects::AdjustGreatWorkObjectNoTourism::Initialize	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.

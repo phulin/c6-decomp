@@ -164,38 +164,40 @@ bool AdjustAllDistrictsPurchaseCost::Remove(GameCore::City::Gold& gold) const {
 }
 
 // Linux XP2 RVA 0x23a2d70
-bool AdjustCityGoldFromCitizens::Initialize(Simulation::PurchaseEffects::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustCityGoldFromCitizens::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a2df0
-bool AdjustCityGoldFromCitizens::Apply(GameCore::City::Gold& gold) const {
-    gold.ChangeGoldFromCitizens(amount);
+bool AdjustCityGoldFromCitizens::Apply(CityReference city) {
+    city->EditGold().ChangeGoldFromCitizens(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2e10
-bool AdjustCityGoldFromCitizens::Remove(GameCore::City::Gold& gold) const {
-    gold.ChangeGoldFromCitizens(Simulation::PurchaseEffects::negate(amount));
+bool AdjustCityGoldFromCitizens::Remove(CityReference city) {
+    city->EditGold().ChangeGoldFromCitizens(Simulation::PurchaseEffects::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2352e10
-bool AdjustPlotPurchaseCost::Initialize(Simulation::PurchaseEffects::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlotPurchaseCost::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2352e90
-bool AdjustPlotPurchaseCost::Apply(Simulation::CityPurchase& city) const {
-    city.ChangePlotCostModifier(amount);
+bool AdjustPlotPurchaseCost::Apply(CityReference city) {
+    city->EditGold().ChangePlotCostModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2352eb0
-bool AdjustPlotPurchaseCost::Remove(Simulation::CityPurchase& city) const {
-    city.ChangePlotCostModifier(Simulation::PurchaseEffects::negate(amount));
+bool AdjustPlotPurchaseCost::Remove(CityReference city) {
+    city->EditGold().ChangePlotCostModifier(Simulation::PurchaseEffects::negate(m_Amount));
     return true;
 }
 
@@ -367,41 +369,11 @@ const char* AdjustCityGoldFromCitizens::GetTypeName() { return "EFFECT_ADJUST_CI
 // Linux XP2 RVA 0x23a2d60
 void AdjustCityGoldFromCitizens::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2579790
-void AdjustCityGoldFromCitizens::Construct() {
-    /* XP2 assembly
-    0x2579790: push   rbx
-    0x2579791: mov    rbx,rdi
-    0x2579794: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2579799: mov    rax,QWORD PTR [rip+0x15a0478]        # 3b19c18 <vtable for GameEffects::Effects::AdjustCityGoldFromCitizens+0xc9320>
-    0x25797a0: add    rax,0x10
-    0x25797a4: mov    QWORD PTR [rbx],rax
-    0x25797a7: pop    rbx
-    0x25797a8: ret
-    */
-    ::xp2::unimplemented(0x2579790);
-}
-
 // Linux XP2 RVA 0x2352df0
 const char* AdjustPlotPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_PLOT_PURCHASE_COST"; }
 
 // Linux XP2 RVA 0x2352e00
 void AdjustPlotPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24a6b90
-void AdjustPlotPurchaseCost::Construct() {
-    /* XP2 assembly
-    0x24a6b90: push   rbx
-    0x24a6b91: mov    rbx,rdi
-    0x24a6b94: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24a6b99: mov    rax,QWORD PTR [rip+0x1673bc0]        # 3b1a760 <vtable for GameEffects::Effects::AdjustPlotPurchaseCost+0xd9c78>
-    0x24a6ba0: add    rax,0x10
-    0x24a6ba4: mov    QWORD PTR [rbx],rax
-    0x24a6ba7: pop    rbx
-    0x24a6ba8: ret
-    */
-    ::xp2::unimplemented(0x24a6b90);
-}
 
 // Linux XP2 RVA 0x23d5fd0
 const char* AdjustPlotPurchaseCostTerrain::GetTypeName() { return "EFFECT_ADJUST_PLOT_PURCHASE_COST_TERRAIN"; }

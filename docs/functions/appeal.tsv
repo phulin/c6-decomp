@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x21d58e0	Simulation::PlotYield::District::GetAppeal	tests/GameCore/Rules/Appeal/Instance.cpp adjacent	implemented	-
 0x21d6770	GameCore::Definition::Feature::GetAppeal	tests/GameCore/Rules/Appeal/Instance.cpp adjacent	implemented	-
-0x23462e0	GameEffects::Effects::AdjustCityAppeal::Initialize	tests/GameCore/Rules/Appeal/Instance.cpp growth	implemented	Resolved numeric argument in Q8.
+0x23462e0	GameEffects::Effects::AdjustCityAppeal::Initialize	tests/GameCore/Rules/Appeal/Instance.cpp growth	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x2346360	GameEffects::Effects::AdjustCityAppeal::Apply	tests/GameCore/Rules/Appeal/Instance.cpp growth	implemented	-
 0x2346380	GameEffects::Effects::AdjustCityAppeal::Remove	tests/GameCore/Rules/Appeal/Instance.cpp growth	implemented	-
 0x234c070	GameEffects::Effects::AdjustFeatureAppealModifier::Initialize	tests/GameCore/Rules/Appeal/Instance.cpp growth	implemented	Resolved feature index and Q8 argument.

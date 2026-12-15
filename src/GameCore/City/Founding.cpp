@@ -1267,24 +1267,6 @@ Simulation::FoundCity::Id Placement::AnnexFailure(const GameCore::Unit::Instance
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2344de0
-bool AdjustBorderExpansion::Initialize(Simulation::FoundCity::Id amount_q8) {
-    amount = amount_q8 >> 8;
-    return true;
-}
-
-// Linux XP2 RVA 0x2344e60
-bool AdjustBorderExpansion::Apply(GameCore::City::Instance& city) const {
-    city.EditCulture().ChangeBorderExpansionModifier(amount);
-    return true;
-}
-
-// Linux XP2 RVA 0x2344e80
-bool AdjustBorderExpansion::Remove(GameCore::City::Instance& city) const {
-    city.EditCulture().ChangeBorderExpansionModifier(static_cast<Simulation::FoundCity::Id>(0u - static_cast<Simulation::FoundCity::Hash>(amount)));
-    return true;
-}
-
 // Linux XP2 RVA 0x23dd480
 bool NoCultureBorderExpansion::Initialize() { return true; }
 

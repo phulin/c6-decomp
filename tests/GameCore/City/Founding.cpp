@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "AmountEffectFixture.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameEffects/Validation.hpp"
 #include "GameEffects/EventInterfaces.hpp"
@@ -738,14 +739,14 @@ void test_location() {
 }
 
 void test_border_effects() {
-    Fixture f;
-    auto& city = *f.w.Create(0, {});
+    Test::CityProductionFixture f;
+    auto& city = f.city;
     auto& culture = city.turn.culture;
     BorderExpansion border{f.map, f.gameplay, true, true, true, 50};
     border.culture_yield_q8 = [] { return 256; };
     border.buyable_plots = [] { return std::vector<Id>{}; };
-    GameEffects::Effects::AdjustBorderExpansion change;
-    check(change.Initialize(25 * 256 + 127) && change.Apply(city) &&
+    auto change = Test::CreateAmount<GameEffects::Effects::AdjustBorderExpansion>(f, "25.49609375");
+    check(Test::ApplyAmount(f, change, "m_kCulture") &&
           culture.GetBorderExpansionModifier() == 25, "whole percentage from Q8 Amount");
     GameEffects::Effects::NoCultureBorderExpansion stop;
     check(stop.Initialize() && stop.Apply(city) && stop.Apply(city), "disable cultural annexation");
@@ -754,10 +755,14 @@ void test_border_effects() {
     check(!culture.stored_q8 && stop.Remove(city) && !culture.GetNoCultureBorderExpansion(),
           "gate skips culture and removal clears even after repeated applications");
     culture.DoBorderExpansion(border, f.grants.economic);
-    check(culture.stored_q8 == 320 && change.Remove(city) && !culture.GetBorderExpansionModifier(),
+    check(culture.stored_q8 == 320 && Test::RemoveAmount(f, change, "m_kCulture") && !culture.GetBorderExpansionModifier(),
           "live border modifier applies to the culture gain");
-    check(change.Initialize(-1) && change.Apply(city) && culture.GetBorderExpansionModifier() == -1 &&
-          change.Remove(city) && change.Initialize() && !change.amount && f.gameplay.calls == calls,
+    f.definition->arguments = {{"Amount", "-0.00390625"}};
+    check(change->Initialize(f.params) && change->Apply(f.subject, 0) &&
+          culture.GetBorderExpansionModifier() == -1 && change->Remove(f.subject, 0), "negative amount");
+    f.definition->arguments.clear();
+    check(change->Initialize(f.params) && change->Apply(f.subject, 0) &&
+          !culture.GetBorderExpansionModifier() && f.gameplay.calls == calls,
           "negative fractional amount, inverse and missing argument");
 }
 

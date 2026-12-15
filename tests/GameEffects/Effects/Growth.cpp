@@ -302,7 +302,7 @@ void training() {
 }
 
 void power() {
-    Test::ConstructionFixture f;
+    Test::CityProductionFixture f;
     auto& city = f.city;
     auto& state = city.turn.power;
     const std::array names{"GEOTHERMAL", "SOLAR", "WATER", "WIND", "MISC"};
@@ -312,7 +312,7 @@ void power() {
     }
     check(NameToFreePowerSourceType(0) == -1, "unknown source");
     std::vector<bool> signals;
-    PowerRules rules;
+    auto& rules = city.turn.power_rules;
     rules.signal = [&](bool first) { signals.push_back(first); };
     const PowerTarget wind{&city, f.p->location};
     GameEffects::Effects::AdjustCityFreePower supply;
@@ -326,11 +326,10 @@ void power() {
     GameEffects::Effects::AdjustCityRequiredPower demand;
     check(demand.Initialize(3 * 256 + 1) && demand.Apply(city, rules) &&
           state.GetRequiredPower() == 768 && state.GetMissingPower() == 256, "whole demand becomes Q8");
-    GameEffects::Effects::AdjustModifiedFreePowerInCity multiplier;
-    check(multiplier.Initialize(50 * 256 + 255) && multiplier.SupportsRemove() &&
-          multiplier.Apply(city, rules) && state.GetModifiedFreePower() == 50 &&
+    auto multiplier = Test::CreateAmount<GameEffects::Effects::AdjustModifiedFreePowerInCity>(f, "50.99609375");
+    check(multiplier->SupportsRemove() && Test::ApplyAmount(f, multiplier, "m_kPower") && state.GetModifiedFreePower() == 50 &&
           state.IsFullyPowered({city.buildings, city.queue, rules}), "percentage closes shortage");
-    check(multiplier.Remove(city, rules) && state.GetMissingPower() == 256 &&
+    check(Test::RemoveAmount(f, multiplier, "m_kPower") && state.GetMissingPower() == 256 &&
           demand.Remove(city, rules) && !state.GetRequiredPower() && supply.Remove(wind, rules) &&
           !state.GetFreePower() && !state.free_sources.front().count, "demand and supply removal");
     check(signals == std::vector{true, false, false, false, false, false}, "each edit recalculates live power");
@@ -384,7 +383,6 @@ int main() {
 
 // XP2 test 0x24833f0 AdjustDistrictHousing::AdjustDistrictHousing
 
-// XP2 test 0x25f83f0 AdjustModifiedFreePowerInCity::AdjustModifiedFreePowerInCity
 
 // XP2 test 0x2491be0 AdjustNoFreshWaterHousing::AdjustNoFreshWaterHousing
 

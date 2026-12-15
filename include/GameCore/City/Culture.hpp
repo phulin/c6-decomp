@@ -78,7 +78,7 @@ struct District {
 
 // Bind to a live city and its ordered district lookups. City tourism is in whole units.
 struct City {
-    const GameCore::City::Instance& record;
+    GameCore::City::Instance& record;
     const Rules& rules;
     const Relics::Buildings* buildings = nullptr;
     std::span<const District* const> districts{};

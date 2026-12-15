@@ -107,10 +107,16 @@ void TestCollections() {
           f.a.GetIdentityPerTurnFromNearbyWonders(f.w, 1) == 258 &&
           f.a.CalculateLoyaltyPerTurn(f.w) == 1280 + 384 - 258 && !wonders.Remove(p) &&
           !p.domestic_wonder_q8 && !p.foreign_wonder_q8, "wonder and work rates remain independent");
-    GameEffects::Effects::AdjustLoyaltyFromGreatWorksCitizenModifier citizens;
-    check(citizens.Initialize(513) && citizens.Apply(f.b) &&
-          f.b.GetIdentityPressureFromPopulation(f.w, f.b.location) == 10 * 256 &&
-          citizens.Remove(f.b) && !f.b.citizens_per_work, "two additional citizens per work");
+    Simulation::Test::CityProductionFixture live;
+    live.city.city.population = 4;
+    auto& identity = live.city.identity;
+    identity.great_works = 3;
+    auto citizens = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustLoyaltyFromGreatWorksCitizenModifier>(
+        live, "2.00390625");
+    check(ApplyAmount(live, citizens, "m_kCulture") &&
+          identity.GetIdentityPressureFromPopulation(f.w, identity.location) == 10 * 256 &&
+          RemoveAmount(live, citizens, "m_kCulture") && !identity.GetLoyaltyFromGreatWorksCitizen(),
+          "two additional citizens per work");
 }
 
 void TestCityModifiers() {
@@ -189,8 +195,6 @@ int main() {
 // XP2 test 0x25f68c0 AdjustIdentityPerTurnFromNearbyGreatWorks::AdjustIdentityPerTurnFromNearbyGreatWorks
 
 // XP2 test 0x25f6e60 AdjustIdentityPerTurnFromNearbyWonders::AdjustIdentityPerTurnFromNearbyWonders
-
-// XP2 test 0x25f7e90 AdjustLoyaltyFromGreatWorksCitizenModifier::AdjustLoyaltyFromGreatWorksCitizenModifier
 
 // XP2 test 0x25fa970 AdjustPlayerAlwaysLoyalCoastalHomeContinent::AdjustPlayerAlwaysLoyalCoastalHomeContinent
 

@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"
+#include "AmountEffectFixture.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "UnitOwnerFixture.hpp"
@@ -163,12 +164,12 @@ void modifiers() {
     check(loss.Initialize() && loss.reduction == 0 && loss.Initialize(10 * 256 + 20) && loss.Apply(founder) &&
           founder.GetCombatLoss() == -15 && !loss.SupportsRemove() && loss.Remove(founder) &&
           founder.GetCombatLoss() == -5, "loss applies negative amount despite supports-remove flag");
-    GameCore::City::Religion city;
+    Simulation::Test::CityProductionFixture live;
+    auto& city = live.city.faith;
     city.ChangeReligiousCombatBonus(-1);
-    GameEffects::Effects::AdjustCityReligiousCombatBonus territory;
-    check(territory.Initialize() && !territory.amount && territory.Initialize(3 * 256 + 255) &&
-          territory.Apply(city) && city.GetReligiousCombatBonus() == 2 && territory.Remove(city) &&
-          city.GetReligiousCombatBonus() == -1, "city bonus stacks and reverses");
+    auto territory = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityReligiousCombatBonus>(live, "3.99609375");
+    check(ApplyAmount(live, territory, "m_kReligion") && city.GetReligiousCombatBonus() == 2 &&
+          RemoveAmount(live, territory, "m_kReligion") && city.GetReligiousCombatBonus() == -1, "city bonus stacks and reverses");
     founder.strength_by_religion.resize(3);
     founder.ChangeUnitsReligionStrengthByReligion(1, 7);
     GameEffects::Effects::AdjustUnitsReligiousStrengthByRelionType specific;
@@ -519,8 +520,6 @@ int main() {
 // XP2 test 0x25e5430 AdjustAnyoneCondemnsFavor::AdjustAnyoneCondemnsFavor
 
 // XP2 test 0x257c2d0 AdjustCityReligionIgnoreCombat::AdjustCityReligionIgnoreCombat
-
-// XP2 test 0x257d2f0 AdjustCityReligiousCombatBonus::AdjustCityReligiousCombatBonus
 
 // XP2 test 0x25efaa0 AdjustCondemnProhibited::AdjustCondemnProhibited
 

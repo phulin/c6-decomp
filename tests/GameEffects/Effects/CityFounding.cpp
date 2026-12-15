@@ -8,8 +8,6 @@
 // XP2 test 0x2342370 SinglePlotYields::~SinglePlotYields
 // XP2 test 0x2465240 SinglePlotYields::SinglePlotYields
 
-// XP2 test 0x246db30 AdjustBorderExpansion::AdjustBorderExpansion
-
 // XP2 test 0x2478490 AdjustCityReligionOnCapture::AdjustCityReligionOnCapture
 
 // XP2 test 0x2581930 AdjustDisableSettling::AdjustDisableSettling

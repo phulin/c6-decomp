@@ -1094,20 +1094,21 @@ bool GrantFreeCheapestBuilding::Remove(GameCore::City::BuildQueue&) const { retu
 bool GrantFreeCheapestBuilding::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23468c0
-bool AdjustCityExtraDistricts::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustCityExtraDistricts::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2346940
-bool AdjustCityExtraDistricts::Apply(GameCore::City::Districts& city) const {
-    city.ChangeExtraDistricts(amount);
+bool AdjustCityExtraDistricts::Apply(CityReference city) {
+    Simulation::ProductionModifiers::Bound(city->EditDistricts().production).ChangeExtraDistricts(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2346960
-bool AdjustCityExtraDistricts::Remove(GameCore::City::Districts& city) const {
-    city.ChangeExtraDistricts(-amount);
+bool AdjustCityExtraDistricts::Remove(CityReference city) {
+    Simulation::ProductionModifiers::Bound(city->EditDistricts().production).ChangeExtraDistricts(Simulation::ProductionModifiers::negate(m_Amount));
     return true;
 }
 
@@ -1586,21 +1587,6 @@ const char* AdjustCityExtraDistricts::GetTypeName() { return "EFFECT_ADJUST_CITY
 
 // Linux XP2 RVA 0x23468b0
 void AdjustCityExtraDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2472cf0
-void AdjustCityExtraDistricts::Construct() {
-    /* XP2 assembly
-    0x2472cf0: push   rbx
-    0x2472cf1: mov    rbx,rdi
-    0x2472cf4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2472cf9: mov    rax,QWORD PTR [rip+0x16ac7e0]        # 3b1f4e0 <vtable for GameEffects::Effects::AdjustCityExtraDistricts+0xe48e8>
-    0x2472d00: add    rax,0x10
-    0x2472d04: mov    QWORD PTR [rbx],rax
-    0x2472d07: pop    rbx
-    0x2472d08: ret
-    */
-    ::xp2::unimplemented(0x2472cf0);
-}
 
 // Linux XP2 RVA 0x2347410
 const char* AdjustCityProductionBuilding::GetTypeName() { return "EFFECT_ADJUST_CITY_PRODUCTION_BUILDING"; }

@@ -16,47 +16,28 @@ Int negate(Int amount) { return Int(0u - Hash(amount)); }
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23cee40
-std::string_view AdjustCityGreenEnergyTourism::GetTypeName() {
+const char* AdjustCityGreenEnergyTourism::GetTypeName() {
     return "EFFECT_ADJUST_CITY_GREEN_ENERGY_TOURISM";
 }
 
 // Linux XP2 RVA 0x23cee60
-bool AdjustCityGreenEnergyTourism::Initialize(const Simulation::Modifiers::Definition& definition) {
-    GameEffects::ArgumentProcessor args(definition, context);
-    args.functions = functions;
-    amount_ = args.GetNumericValue("Amount", 0) >> 8;
+bool AdjustCityGreenEnergyTourism::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23ceee0
-bool AdjustCityGreenEnergyTourism::Apply(GameCore::City::Instance& city) {
-    city.EditCulture().ChangeTourismFromGreenEnergyModifier(amount_);
+bool AdjustCityGreenEnergyTourism::Apply(CityReference city) {
+    city->EditCulture().ChangeTourismFromGreenEnergyModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cef00
-bool AdjustCityGreenEnergyTourism::Remove(GameCore::City::Instance& city) {
-    city.EditCulture().ChangeTourismFromGreenEnergyModifier(Simulation::Tourism::negate(amount_));
+bool AdjustCityGreenEnergyTourism::Remove(CityReference city) {
+    city->EditCulture().ChangeTourismFromGreenEnergyModifier(Simulation::Tourism::negate(m_Amount));
     return true;
 }
-
-} // namespace GameEffects::Effects
-
-namespace Simulation::Tourism {
-
-std::optional<Modifiers::EffectFactory> TourismEffectFactory(
-        Hash type, std::string_view name, std::span<const GameEffects::ArgumentFunction> functions) {
-    if (name != GameEffects::Effects::AdjustCityGreenEnergyTourism::GetTypeName()) return {};
-    return Modifiers::MakeEffectFactory(type, [functions] {
-        auto effect = std::make_shared<GameEffects::Effects::AdjustCityGreenEnergyTourism>();
-        effect->functions = functions;
-        return effect;
-    });
-}
-
-}
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x234abf0
 bool AdjustDistrictTourismAdjacencyYieldModifier::Initialize(
@@ -342,56 +323,59 @@ bool AdjustDistrictTourismChange::Remove(Simulation::Tourism::District& subject)
 }
 
 // Linux XP2 RVA 0x23cef40
-bool AdjustCityImprovementTourism::Initialize(const Simulation::Tourism::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustCityImprovementTourism::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23cefc0
-bool AdjustCityImprovementTourism::Apply(Simulation::Tourism::City& subject) const {
-    subject.ChangeImprovementTourismModifier(amount);
+bool AdjustCityImprovementTourism::Apply(CityReference city) {
+    city->EditCulture().ChangeImprovementTourismModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cefe0
-bool AdjustCityImprovementTourism::Remove(Simulation::Tourism::City& subject) const {
-    subject.ChangeImprovementTourismModifier(Simulation::Tourism::negate(amount));
+bool AdjustCityImprovementTourism::Remove(CityReference city) {
+    city->EditCulture().ChangeImprovementTourismModifier(Simulation::Tourism::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23cf020
-bool AdjustCityNationalParkTourism::Initialize(const Simulation::Tourism::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustCityNationalParkTourism::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23cf0a0
-bool AdjustCityNationalParkTourism::Apply(Simulation::Tourism::City& subject) const {
-    subject.ChangeNationalParkTourismModifier(amount);
+bool AdjustCityNationalParkTourism::Apply(CityReference city) {
+    city->EditCulture().ChangeNationalParkTourismModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cf0c0
-bool AdjustCityNationalParkTourism::Remove(Simulation::Tourism::City& subject) const {
-    subject.ChangeNationalParkTourismModifier(Simulation::Tourism::negate(amount));
+bool AdjustCityNationalParkTourism::Remove(CityReference city) {
+    city->EditCulture().ChangeNationalParkTourismModifier(Simulation::Tourism::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23cf510
-bool AdjustCityTourismPerFeature::Initialize(const Simulation::Tourism::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustCityTourismPerFeature::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23cf590
-bool AdjustCityTourismPerFeature::Apply(Simulation::Tourism::City& subject) const {
-    subject.ChangeTourismPerFeature(amount);
+bool AdjustCityTourismPerFeature::Apply(CityReference city) {
+    city->EditCulture().ChangeTourismPerFeature(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cf5b0
-bool AdjustCityTourismPerFeature::Remove(Simulation::Tourism::City& subject) const {
-    subject.ChangeTourismPerFeature(Simulation::Tourism::negate(amount));
+bool AdjustCityTourismPerFeature::Remove(CityReference city) {
+    city->EditCulture().ChangeTourismPerFeature(Simulation::Tourism::negate(m_Amount));
     return true;
 }
 
@@ -564,62 +548,17 @@ void AdjustCityGreatWorkYield::Construct() {
 // Linux XP2 RVA 0x23cee50
 void AdjustCityGreenEnergyTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25eb500
-void AdjustCityGreenEnergyTourism::Construct() {
-    /* XP2 assembly
-    0x25eb500: push   rbx
-    0x25eb501: mov    rbx,rdi
-    0x25eb504: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25eb509: mov    rax,QWORD PTR [rip+0x152cba0]        # 3b180b0 <vtable for GameEffects::Effects::AdjustCityGreenEnergyTourism+0xbf458>
-    0x25eb510: add    rax,0x10
-    0x25eb514: mov    QWORD PTR [rbx],rax
-    0x25eb517: pop    rbx
-    0x25eb518: ret
-    */
-    ::xp2::unimplemented(0x25eb500);
-}
-
 // Linux XP2 RVA 0x23cef20
 const char* AdjustCityImprovementTourism::GetTypeName() { return "EFFECT_ADJUST_CITY_IMPROVEMENT_TOURISM"; }
 
 // Linux XP2 RVA 0x23cef30
 void AdjustCityImprovementTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25eba60
-void AdjustCityImprovementTourism::Construct() {
-    /* XP2 assembly
-    0x25eba60: push   rbx
-    0x25eba61: mov    rbx,rdi
-    0x25eba64: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25eba69: mov    rax,QWORD PTR [rip+0x152f8f8]        # 3b1b368 <vtable for GameEffects::Effects::AdjustCityImprovementTourism+0xc2670>
-    0x25eba70: add    rax,0x10
-    0x25eba74: mov    QWORD PTR [rbx],rax
-    0x25eba77: pop    rbx
-    0x25eba78: ret
-    */
-    ::xp2::unimplemented(0x25eba60);
-}
-
 // Linux XP2 RVA 0x23cf000
 const char* AdjustCityNationalParkTourism::GetTypeName() { return "EFFECT_ADJUST_CITY_NATIONAL_PARK_TOURISM"; }
 
 // Linux XP2 RVA 0x23cf010
 void AdjustCityNationalParkTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25ebfc0
-void AdjustCityNationalParkTourism::Construct() {
-    /* XP2 assembly
-    0x25ebfc0: push   rbx
-    0x25ebfc1: mov    rbx,rdi
-    0x25ebfc4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25ebfc9: mov    rax,QWORD PTR [rip+0x1533c70]        # 3b1fc40 <vtable for GameEffects::Effects::AdjustCityNationalParkTourism+0xc6ea8>
-    0x25ebfd0: add    rax,0x10
-    0x25ebfd4: mov    QWORD PTR [rbx],rax
-    0x25ebfd7: pop    rbx
-    0x25ebfd8: ret
-    */
-    ::xp2::unimplemented(0x25ebfc0);
-}
 
 // Linux XP2 RVA 0x23a3c10
 const char* AdjustCityTourism::GetTypeName() { return "EFFECT_ADJUST_CITY_TOURISM"; }
@@ -668,21 +607,6 @@ const char* AdjustCityTourismPerFeature::GetTypeName() { return "EFFECT_ADJUST_C
 
 // Linux XP2 RVA 0x23cf500
 void AdjustCityTourismPerFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25edfc0
-void AdjustCityTourismPerFeature::Construct() {
-    /* XP2 assembly
-    0x25edfc0: push   rbx
-    0x25edfc1: mov    rbx,rdi
-    0x25edfc4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25edfc9: mov    rax,QWORD PTR [rip+0x151da38]        # 3b0ba08 <vtable for GameEffects::Effects::AdjustCityTourismPerFeature+0xb28b0>
-    0x25edfd0: add    rax,0x10
-    0x25edfd4: mov    QWORD PTR [rbx],rax
-    0x25edfd7: pop    rbx
-    0x25edfd8: ret
-    */
-    ::xp2::unimplemented(0x25edfc0);
-}
 
 // Linux XP2 RVA 0x234abd0
 const char* AdjustDistrictTourismAdjacencyYieldModifier::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_TOURISM_ADJACENCY_YIELD_MOFIFIER"; }

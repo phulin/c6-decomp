@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x23ce4c0	GameEffects::Effects::AdjustCanFaithPurchaseDistricts::Apply	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Signed grant change.
 0x23ce4f0	GameEffects::Effects::AdjustCanFaithPurchaseDistricts::Remove	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Reverses the signed change.
 0x2421670	GameCore::Player::Resources::SetFullAccessOneStrategic	tests/GameCore/City/Gold.cpp CheckResourceAccess	implemented	Logical flag only.
-0x2422180	Simulation::CityPurchase::ChangePlotCostModifier	tests/GameCore/City/Founding.cpp test_plot_quotes	implemented	-
+0x2422180	GameCore::City::Gold::ChangePlotCostModifier	tests/GameCore/City/Founding.cpp test_plot_quotes	implemented	-
 0x2428500	Simulation::CityPurchase::SetCanPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckDistricts, CheckGovernorPermissions	implemented	City flag.
 0x242b230	GameCore::Governor::Instance::ChangeFaithPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Signed 32-bit count.
 0x242cad0	Simulation::CityPurchase::ChangePlotCostTerrainModifier	tests/GameCore/City/Founding.cpp test_plot_quotes	implemented	Initialized terrain modifier table.

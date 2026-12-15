@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x23a3580	GameEffects::Effects::AdjustCityReligionIgnoreCombat::Initialize	tests/GameCore/Unit/Operations/ReligiousActions.cpp modifiers	implemented	Resolved effect arguments.
 0x23a35e0	GameEffects::Effects::AdjustCityReligionIgnoreCombat::Apply	tests/GameCore/Unit/Operations/ReligiousActions.cpp modifiers	implemented	-
 0x23a3600	GameEffects::Effects::AdjustCityReligionIgnoreCombat::Remove	tests/GameCore/Unit/Operations/ReligiousActions.cpp modifiers	implemented	-
-0x23a3800	GameEffects::Effects::AdjustCityReligiousCombatBonus::Initialize	tests/GameCore/Unit/Operations/ReligiousActions.cpp modifiers	implemented	Resolved Q8 amount.
+0x23a3800	GameEffects::Effects::AdjustCityReligiousCombatBonus::Initialize	tests/GameCore/Unit/Operations/ReligiousActions.cpp modifiers	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23a3880	GameEffects::Effects::AdjustCityReligiousCombatBonus::Apply	tests/GameCore/Unit/Operations/ReligiousActions.cpp modifiers	implemented	-
 0x23a38a0	GameEffects::Effects::AdjustCityReligiousCombatBonus::Remove	tests/GameCore/Unit/Operations/ReligiousActions.cpp modifiers	implemented	-
 0x23a9370	GameEffects::Effects::AdjustUnitDirectLoyaltyDamage::Initialize	tests/GameCore/Unit/Operations/ReligiousActions.cpp modifiers	implemented	Resolved effect arguments.

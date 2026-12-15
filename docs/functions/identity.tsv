@@ -11,7 +11,7 @@ rva	implementation	test	status	limits
 0x242be20	GameCore::Player::CulturalIdentity::ChangeForeignIdentityPerTurnFromNearbyGreatWorks	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	-
 0x242be70	GameCore::Player::CulturalIdentity::ChangeDomesticIdentityPerTurnFromNearbyWonders	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	-
 0x242beb0	GameCore::Player::CulturalIdentity::ChangeForeignIdentityPerTurnFromNearbyWonders	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	-
-0x242bf30	GameCore::City::CulturalIdentity::ChangeLoyaltyFromGreatWorksCitizen	tests/GameCore/City/CulturalIdentity.cpp TestPopulation, tests/GameCore/City/Culture.cpp culture_assignment	implemented	Live city culture field or standalone pressure input.
+0x242bf30	GameCore::City::Culture::ChangeLoyaltyFromGreatWorksCitizen	tests/GameCore/City/CulturalIdentity.cpp TestPopulation, tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Live city identity reads the culture counter. Standalone pressure calculations retain a separate input.
 0x242c040	GameCore::Player::CulturalIdentity::ChangeAlwaysLoyalCoastalHomeContinentCount	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	-
 0x242c8b0	GameCore::Player::CulturalIdentity::ChangeGetSkipFreeCityStep	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	-
 0x2713020	GameCore::City::CulturalIdentity::GetCity	tests/GameCore/City/CulturalIdentity.cpp TestCityLifetime	implemented	The parent is the stable city population and food record

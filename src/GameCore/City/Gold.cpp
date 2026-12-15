@@ -634,14 +634,18 @@ int Gold::GetDistrictPurchaseCost(YieldTypes yield, DistrictTypes district) cons
         static_cast<int>(district));
 }
 
+// Linux XP2 RVA 0x2422180
+void Gold::ChangePlotCostModifier(std::int32_t delta) noexcept {
+    plot_cost_modifier = Simulation::Add(plot_cost_modifier, delta);
+}
+
 } // namespace GameCore::City
 
 namespace Simulation {
 
-// Linux XP2 RVA 0x2422180
 void CityPurchase::ChangePlotCostModifier(Int delta) noexcept {
-    auto& value = gold ? gold->plot_cost_modifier : plot_cost_modifier;
-    value = Add(value, delta);
+    if (gold) gold->ChangePlotCostModifier(delta);
+    else plot_cost_modifier = Add(plot_cost_modifier, delta);
 }
 
 // Linux XP2 RVA 0x242cad0

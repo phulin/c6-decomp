@@ -20,9 +20,9 @@ rva	implementation	test	status	limits
 0x23463c0	GameEffects::Effects::AdjustCityCorpsArmyProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
 0x2346500	GameEffects::Effects::AdjustCityCorpsArmyProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
 0x2346600	GameEffects::Effects::AdjustCityCorpsArmyProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
-0x23468c0	GameEffects::Effects::AdjustCityExtraDistricts::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
-0x2346940	GameEffects::Effects::AdjustCityExtraDistricts::Apply	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Adds or subtracts a signed whole amount from the live city capacity.
-0x2346960	GameEffects::Effects::AdjustCityExtraDistricts::Remove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Adds or subtracts a signed whole amount from the live city capacity.
+0x23468c0	GameEffects::Effects::AdjustCityExtraDistricts::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
+0x2346940	GameEffects::Effects::AdjustCityExtraDistricts::Apply	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	EditDistricts marks the city archive. Requires the production district roster bound to the city queue.
+0x2346960	GameEffects::Effects::AdjustCityExtraDistricts::Remove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	EditDistricts marks the city archive. Requires the production district roster bound to the city queue.
 0x2347420	GameEffects::Effects::AdjustCityProductionBuilding::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
 0x23474b0	GameEffects::Effects::AdjustCityProductionBuilding::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
 0x23474d0	GameEffects::Effects::AdjustCityProductionBuilding::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-

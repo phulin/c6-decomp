@@ -24,4 +24,18 @@ GameEffects::ModifierEffectReference CreateAmount(auto& f, const char* amount) {
     return product;
 }
 
+inline bool ApplyAmount(CityProductionFixture& f, const GameEffects::ModifierEffectReference& product,
+                        std::string_view component) {
+    auto& dirty = ComponentDirty(f, component);
+    dirty = false;
+    return product->Apply(f.subject, 0) && dirty;
+}
+
+inline bool RemoveAmount(CityProductionFixture& f, const GameEffects::ModifierEffectReference& product,
+                         std::string_view component) {
+    auto& dirty = ComponentDirty(f, component);
+    dirty = false;
+    return product->Remove(f.subject, 0) && dirty;
+}
+
 } // namespace Simulation::Test

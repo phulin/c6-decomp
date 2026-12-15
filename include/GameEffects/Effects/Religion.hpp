@@ -2,6 +2,7 @@
 #include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
 
 #include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
@@ -182,32 +183,34 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2431460
-struct AdjustCityReligionExtraPromotions {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::City::Religion& subject) const;
-    bool Remove(GameCore::City::Religion& subject) const;
+// Linux XP2 RVA 0x2431460 0x2477f30
+struct AdjustCityReligionExtraPromotions : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2477f30
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2435bd0
-struct AdjustCityReligionPressure {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::City::Religion& subject) const;
-    bool Remove(GameCore::City::Religion& subject) const;
+// Linux XP2 RVA 0x2435bd0 0x257cd90
+struct AdjustCityReligionPressure : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x257cd90
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2435bb0

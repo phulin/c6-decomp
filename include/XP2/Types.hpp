@@ -5958,7 +5958,7 @@ struct AdjustCityFriendlyCombatBonus;
 struct AdjustCityGoldFromCitizens;
 struct AdjustCityGreatPersonPointsModifier;
 struct AdjustCityGreatWorkYield;
-class AdjustCityGreenEnergyTourism;
+struct AdjustCityGreenEnergyTourism;
 struct AdjustCityGrowth;
 struct AdjustCityHappinessGreatPerson;
 struct AdjustCityHappinessYield;

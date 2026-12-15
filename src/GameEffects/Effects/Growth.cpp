@@ -685,20 +685,21 @@ bool AdjustCityRequiredPower::Remove(GameCore::City::Instance& city, const Simul
 }
 
 // Linux XP2 RVA 0x23d1de0
-bool AdjustModifiedFreePowerInCity::Initialize(Simulation::GrowthEffects::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustModifiedFreePowerInCity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d1e60
-bool AdjustModifiedFreePowerInCity::Apply(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const {
-    city.turn.power.ChangeModifiedFreePower(amount, {city.buildings, city.queue, rules});
+bool AdjustModifiedFreePowerInCity::Apply(CityReference city) {
+    city->EditPower().ChangeModifiedFreePower(m_Amount, {city->buildings, city->queue, city->turn.power_rules});
     return true;
 }
 
 // Linux XP2 RVA 0x23d1e80
-bool AdjustModifiedFreePowerInCity::Remove(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const {
-    city.turn.power.ChangeModifiedFreePower(-amount, {city.buildings, city.queue, rules});
+bool AdjustModifiedFreePowerInCity::Remove(CityReference city) {
+    city->EditPower().ChangeModifiedFreePower(Simulation::GrowthEffects::negate(m_Amount), {city->buildings, city->queue, city->turn.power_rules});
     return true;
 }
 
@@ -1120,21 +1121,6 @@ const char* AdjustModifiedFreePowerInCity::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x23d1dd0
 void AdjustModifiedFreePowerInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25f83f0
-void AdjustModifiedFreePowerInCity::Construct() {
-    /* XP2 assembly
-    0x25f83f0: push   rbx
-    0x25f83f1: mov    rbx,rdi
-    0x25f83f4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25f83f9: mov    rax,QWORD PTR [rip+0x150e2f8]        # 3b066f8 <vtable for GameEffects::Effects::AdjustModifiedFreePowerInCity+0xac2f0>
-    0x25f8400: add    rax,0x10
-    0x25f8404: mov    QWORD PTR [rbx],rax
-    0x25f8407: pop    rbx
-    0x25f8408: ret
-    */
-    ::xp2::unimplemented(0x25f83f0);
-}
 
 // Linux XP2 RVA 0x23d21a0
 const char* AdjustNaturalWonderAmenity::GetTypeName() { return "EFFECT_ADJUST_NATURAL_WONDER_AMENITY"; }

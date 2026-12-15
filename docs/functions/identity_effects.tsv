@@ -40,7 +40,7 @@ rva	implementation	test	status	limits
 0x23d1910	GameEffects::Effects::AdjustIdentityPerTurnFromNearbyWonders::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Resolved effect arguments with signed Q8 numeric values
 0x23d19f0	GameEffects::Effects::AdjustIdentityPerTurnFromNearbyWonders::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Returns false even when pressure changes
 0x23d1a70	GameEffects::Effects::AdjustIdentityPerTurnFromNearbyWonders::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Returns false even when pressure changes
-0x23d1d00	GameEffects::Effects::AdjustLoyaltyFromGreatWorksCitizenModifier::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23d1d00	GameEffects::Effects::AdjustLoyaltyFromGreatWorksCitizenModifier::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23d1d80	GameEffects::Effects::AdjustLoyaltyFromGreatWorksCitizenModifier::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	-
 0x23d1da0	GameEffects::Effects::AdjustLoyaltyFromGreatWorksCitizenModifier::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	-
 0x23d26d0	GameEffects::Effects::AdjustPlayerAlwaysLoyalCoastalHomeContinent::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags	implemented	-

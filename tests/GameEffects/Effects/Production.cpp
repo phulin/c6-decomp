@@ -1019,12 +1019,14 @@ void CheckQueueRelease() {
 }
 
 void CheckDistrictEffects() {
-    Fixture f;
+    Test::CityProductionFixture live;
+    Fixture f{&live.queue};
     auto& player = f.district_player;
-    GameEffects::Effects::AdjustCityExtraDistricts extra;
-    Check(extra.Initialize({.amount_q8 = 511}) && extra.Apply(f.districts) &&
-        f.districts.GetNumAllowedDistricts(f.city, 3) == 2 && extra.Remove(f.districts) &&
-        f.districts.GetNumAllowedDistricts(f.city, 3) == 1, "capacity uses the whole amount");
+    live.city.city.population = 3;
+    auto extra = Test::CreateAmount<GameEffects::Effects::AdjustCityExtraDistricts>(live, "1.99609375");
+    Check(Test::ApplyAmount(live, extra, "m_kDistricts") &&
+        f.districts.GetNumAllowedDistricts(live.city.city, 3) == 2 && Test::RemoveAmount(live, extra, "m_kDistricts") &&
+        f.districts.GetNumAllowedDistricts(live.city.city, 3) == 1, "capacity uses the whole amount");
     GameEffects::Effects::AdjustValidFeaturesDistricts features;
     Check(features.Initialize({.district = 2, .feature = 0}) && features.Apply(f.queue) &&
         features.Apply(f.queue) && f.queue.GetValidFeatureForDistrict(2, 0) &&
@@ -1033,7 +1035,6 @@ void CheckDistrictEffects() {
     GameEffects::Effects::AdjustDistrictPrereq prereq;
     f.zones[1].technology = 1;
     f.zones[1].civic = 2;
-    Test::ConstructionFixture live;
     auto& owner = live.game.players[0];
     live.game.grants = &live.grants;
     owner.game = &live.game;
@@ -1239,8 +1240,6 @@ int main() {
 // XP2 test 0x2470710 AdjustCityAllMilitaryUnitsProduction::AdjustCityAllMilitaryUnitsProduction
 
 // XP2 test 0x2472220 AdjustCityCorpsArmyProduction::AdjustCityCorpsArmyProduction
-
-// XP2 test 0x2472cf0 AdjustCityExtraDistricts::AdjustCityExtraDistricts
 
 // XP2 test 0x24762e0 AdjustCityProductionBuilding::AdjustCityProductionBuilding
 

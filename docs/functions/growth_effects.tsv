@@ -98,9 +98,9 @@ rva	implementation	test	status	limits
 0x23cf2c0	GameEffects::Effects::AdjustCityRequiredPower::Initialize	tests/GameEffects/Effects/Growth.cpp power	implemented	Resolved Amount in Q8.
 0x23cf340	GameEffects::Effects::AdjustCityRequiredPower::Apply	tests/GameEffects/Effects/Growth.cpp power	implemented	Bound rules and power subscribers.
 0x23cf380	GameEffects::Effects::AdjustCityRequiredPower::Remove	tests/GameEffects/Effects/Growth.cpp power	implemented	Bound rules and power subscribers.
-0x23d1de0	GameEffects::Effects::AdjustModifiedFreePowerInCity::Initialize	tests/GameEffects/Effects/Growth.cpp power	implemented	Resolved Amount in Q8.
-0x23d1e60	GameEffects::Effects::AdjustModifiedFreePowerInCity::Apply	tests/GameEffects/Effects/Growth.cpp power	implemented	Bound rules and power subscribers.
-0x23d1e80	GameEffects::Effects::AdjustModifiedFreePowerInCity::Remove	tests/GameEffects/Effects/Growth.cpp power	implemented	Bound rules and power subscribers.
+0x23d1de0	GameEffects::Effects::AdjustModifiedFreePowerInCity::Initialize	tests/GameEffects/Effects/Growth.cpp power	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
+0x23d1e60	GameEffects::Effects::AdjustModifiedFreePowerInCity::Apply	tests/GameEffects/Effects/Growth.cpp power	implemented	EditPower recalculates with the live buildings, queue and host power rules on the city turn state.
+0x23d1e80	GameEffects::Effects::AdjustModifiedFreePowerInCity::Remove	tests/GameEffects/Effects/Growth.cpp power	implemented	EditPower recalculates with the live buildings, queue and host power rules on the city turn state.
 0x23d1ea0	GameEffects::Effects::AdjustModifiedFreePowerInCity::SupportsRemove	tests/GameEffects/Effects/Growth.cpp power	implemented	-
 0x23d21c0	GameEffects::Effects::AdjustNaturalWonderAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23d2240	GameEffects::Effects::AdjustNaturalWonderAmenity::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-

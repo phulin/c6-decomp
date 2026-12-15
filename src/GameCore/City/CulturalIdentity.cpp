@@ -404,12 +404,6 @@ Simulation::Identity::Int CulturalIdentity::GetLoyaltyFromGreatWorksCitizen() co
     return culture_citizens_per_work ? *culture_citizens_per_work : citizens_per_work;
 }
 
-// Linux XP2 RVA 0x242bf30
-void CulturalIdentity::ChangeLoyaltyFromGreatWorksCitizen(Simulation::Identity::Int delta) {
-    auto& value = culture_citizens_per_work ? *culture_citizens_per_work : citizens_per_work;
-    value = Simulation::Identity::add(value, delta);
-}
-
 } // namespace GameCore::City
 
 namespace GameCore::Player {

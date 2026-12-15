@@ -1,4 +1,5 @@
 #include "GameCore/City/Gold.hpp"
+#include "AmountEffectFixture.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -208,7 +209,8 @@ void CheckCatalogPurchases() {
 
 void CheckLivePrices() {
     Fixture f;
-    GameCore::City::Instance city{{0, 17}, f.owner};
+    Test::CityProductionFixture live;
+    auto& city = live.city;
     auto& gold = city.gold;
     gold.Initialize(city, {1, 2, 2, 3});
     auto& p = f.p;
@@ -220,12 +222,12 @@ void CheckLivePrices() {
           p.GetDistrictCostModifier(0) == 10, "purchase quotes read the bound city gold component");
     p.SetCanPurchaseDistricts(true);
     Check(gold.purchase_districts && p.CanPurchaseDistricts(), "live purchase permission");
-    GameEffects::Effects::AdjustPlotPurchaseCost plot;
+    auto plot = Test::CreateAmount<GameEffects::Effects::AdjustPlotPurchaseCost>(live, "-1.00390625");
     GameEffects::Effects::AdjustPlotPurchaseCostTerrain terrain;
-    Check(plot.Initialize(-257) && plot.Apply(p) && p.GetPlotCostModifier() == -2 &&
+    Check(Test::ApplyAmount(live, plot, "m_kGold") && p.GetPlotCostModifier() == -2 &&
           terrain.Initialize(1, 513) && terrain.Apply(p) && p.GetPlotCostTerrainModifier(1) == 2 &&
           gold.terrain_modifiers[0] == 0, "plot cost adjustments");
-    Check(plot.Remove(p) && !gold.plot_cost_modifier && terrain.Remove(p) && !gold.terrain_modifiers[1],
+    Check(Test::RemoveAmount(live, plot, "m_kGold") && !gold.plot_cost_modifier && terrain.Remove(p) && !gold.terrain_modifiers[1],
           "remove plot adjustments");
 }
 

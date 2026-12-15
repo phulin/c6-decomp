@@ -2,6 +2,7 @@
 #include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
 
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -11,31 +12,24 @@ namespace Simulation::Relics { struct Rules; }
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2437670
-class AdjustCityGreenEnergyTourism final : public Simulation::Modifiers::CityEffectAdapter {
-public:
-    using Simulation::Modifiers::CityEffectAdapter::Apply;
-    using Simulation::Modifiers::CityEffectAdapter::Remove;
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(GameCore::City::Instance&) override;
-    bool Remove(GameCore::City::Instance&) override;
-    std::span<const GameEffects::ArgumentFunction> functions{};
-private:
-    Simulation::Tourism::Int amount_ = 0;
+// Linux XP2 RVA 0x2437670 0x25eb500
+struct AdjustCityGreenEnergyTourism : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25eb500
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 } // namespace GameEffects::Effects
 
 namespace Simulation::Tourism {
-
-[[nodiscard]] std::optional<Modifiers::EffectFactory> TourismEffectFactory(
-    Hash type, std::string_view name, std::span<const GameEffects::ArgumentFunction> functions = {});
 
 // Resolved arguments. Numeric inputs are signed Q8 and types are collection indices.
 struct Arguments {
@@ -252,46 +246,49 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2437690
-struct AdjustCityImprovementTourism {
-    Simulation::Tourism::Int amount = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(Simulation::Tourism::City&) const;
-    bool Remove(Simulation::Tourism::City&) const;
+// Linux XP2 RVA 0x2437690 0x25eba60
+struct AdjustCityImprovementTourism : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25eba60
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24376b0
-struct AdjustCityNationalParkTourism {
-    Simulation::Tourism::Int amount = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(Simulation::Tourism::City&) const;
-    bool Remove(Simulation::Tourism::City&) const;
+// Linux XP2 RVA 0x24376b0 0x25ebfc0
+struct AdjustCityNationalParkTourism : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25ebfc0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2437770
-struct AdjustCityTourismPerFeature {
-    Simulation::Tourism::Int amount = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(Simulation::Tourism::City&) const;
-    bool Remove(Simulation::Tourism::City&) const;
+// Linux XP2 RVA 0x2437770 0x25edfc0
+struct AdjustCityTourismPerFeature : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25edfc0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24373a0 0x25e43e0

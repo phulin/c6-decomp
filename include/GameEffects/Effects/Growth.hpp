@@ -510,19 +510,20 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2437b60
-struct AdjustModifiedFreePowerInCity {
-    Simulation::GrowthEffects::Id amount = 0;
-    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
-    bool Apply(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const;
-    bool Remove(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const;
-    bool SupportsRemove() const;
+// Linux XP2 RVA 0x2437b60 0x25f83f0
+struct AdjustModifiedFreePowerInCity : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f83f0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2437ba0 0x25f8eb0
