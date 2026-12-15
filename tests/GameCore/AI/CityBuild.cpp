@@ -6134,6 +6134,9 @@ void freeCityTargets() {
     GameCore::Map::Terrain::Builder terrain{harvest, land};
     GameCore::Map::Instance map{f.map, terrain};
     definitions.catalog.game.map_instance = f.game.map_instance = &map;
+    const auto area = map.areas.Add()->GetID();
+    city.builder.areas.try_emplace(area);
+    for (auto& tile : city.builder.tiles) tile.area = area;
     city.builder.definitions.resize(1);
     city.builder.definitions[0].camp = true;
     DistrictConstruction::World sites{land, f.zones};
@@ -6276,7 +6279,10 @@ void freeCityTargets() {
     f.game.player_lifecycle.diplomacy = nullptr;
     military.Uninitialize();
     owner.military_ai = nullptr;
+    const auto buildId = build.GetComponentID().GetID();
     f.game.UninitializePlayerInstance(0);
+    check(!f.manager.IsInitialized() && !f.manager.Find(buildId) && !f.record.HasCityBuildAI(),
+          "player shutdown disconnects the city manager and releases the city's AI");
     check(!owner.player_signals && !targets.IsInitialized() && !army.size() && !knowledge.NumKnownCities() &&
           targets.GetOperationStartPoints().empty() && !targets.GetTargetList().size() &&
           f.game.GetSignals().plot_revealed.Empty(), "shutdown detaches observations before signal destruction");

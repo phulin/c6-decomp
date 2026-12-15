@@ -1206,6 +1206,12 @@ void Initializer::UninitializePlayerInstance(Id id) {
         case Kind::formations:
             if (auto* formations = formations_for(player)) formations->Uninitialize();
             break;
+        case Kind::cities:
+            // XP2 clears the city container here. The host owns the records
+            // separately, but their AI must unsubscribe before player signals die.
+            if (auto* cities = player.EditCities())
+                for (auto& [key, city] : cities->cities) city.ReleaseCityBuildAI();
+            break;
         case Kind::units:
             if (auto* units = units_for(player)) units->Uninitialize();
             else if (!player_lifecycle.uninitialize)
@@ -1278,6 +1284,7 @@ void Initializer::UninitializePlayerInstance(Id id) {
     if (player.unit_planning) player.EditUnitPlanning().Uninitialize();
     if (player.ai_control && player.ai_control->owner == &player && player.ai_control->IsInitialized())
         player.GetAiControlManager().Uninitialize();
+    if (auto* manager = player.GetCityManager()) manager->Uninitialize();
     uninitialize(Kind::ai_governors);
     player.encountered_units.clear();
     player.revealed_features.clear();
