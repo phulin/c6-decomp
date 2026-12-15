@@ -72,25 +72,6 @@ private:
 
 }
 
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2433be0
-struct CityLevyUnitsInTerritory {
-    Simulation::DismissalCommands::Int type = -1, duration = 0;
-    bool Initialize(std::optional<Simulation::DismissalCommands::Int> definition, std::optional<Simulation::DismissalCommands::Int> duration_q8);
-    bool Apply(Simulation::DismissalCommands::State&, const GameCore::City::Instance&) const;
-    bool Remove(const GameCore::City::Instance&) const;
-    [[nodiscard]] bool SupportsRemove() const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24d2a70
-    static void Construct();
-};
-
-} // namespace GameEffects::Effects
-
 namespace GameCore::Unit::Commands {
 
 struct Delete final : BaseHandler {

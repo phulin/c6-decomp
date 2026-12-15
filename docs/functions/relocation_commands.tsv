@@ -1,13 +1,13 @@
 rva	implementation	test	status	limits
-0x23a9610	GameEffects::Effects::AdjustUnitParadropAbility::Initialize	tests/GameCore/Unit/Commands/Relocation.cpp modifiers	implemented	Supplied decoded CanDrop boolean.
-0x23a9670	GameEffects::Effects::AdjustUnitParadropAbility::Apply	tests/GameCore/Unit/Commands/Relocation.cpp modifiers	implemented	-
-0x23a9690	GameEffects::Effects::AdjustUnitParadropAbility::Remove	tests/GameCore/Unit/Commands/Relocation.cpp modifiers	implemented	-
-0x23d8230	GameEffects::Effects::AdjustUnitJumpAbility::Initialize	tests/GameCore/Unit/Commands/Relocation.cpp modifiers	implemented	Supplied decoded Range in Q8.
-0x23d82b0	GameEffects::Effects::AdjustUnitJumpAbility::Apply	tests/GameCore/Unit/Commands/Relocation.cpp modifiers	implemented	-
-0x23d82d0	GameEffects::Effects::AdjustUnitJumpAbility::Remove	tests/GameCore/Unit/Commands/Relocation.cpp modifiers	implemented	-
-0x2429000	GameCore::Unit::MovementModifiers::SetCanParadrop	tests/GameCore/Unit/Commands/Relocation.cpp modifiers	implemented	-
-0x242cf70	GameCore::Unit::MovementModifiers::SetJumpRange	tests/GameCore/Unit/Commands/Relocation.cpp modifiers	implemented	-
-0x2702c70	GameCore::Unit::MovementModifiers::CanParadrop	tests/GameCore/Unit/Commands/Relocation.cpp modifiers	implemented	-
+0x23a9610	GameEffects::Effects::AdjustUnitParadropAbility::Initialize	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	Supplied decoded CanDrop boolean.
+0x23a9670	GameEffects::Effects::AdjustUnitParadropAbility::Apply	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
+0x23a9690	GameEffects::Effects::AdjustUnitParadropAbility::Remove	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
+0x23d8230	GameEffects::Effects::AdjustUnitJumpAbility::Initialize	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	Supplied decoded Range in Q8.
+0x23d82b0	GameEffects::Effects::AdjustUnitJumpAbility::Apply	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
+0x23d82d0	GameEffects::Effects::AdjustUnitJumpAbility::Remove	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
+0x2429000	GameCore::Unit::MovementModifiers::SetCanParadrop	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
+0x242cf70	GameCore::Unit::MovementModifiers::SetJumpRange	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
+0x2702c70	GameCore::Unit::MovementModifiers::CanParadrop	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
 0x2bee9c0	Simulation::RelocationCommands::State::CanDropOnLocation	tests/GameCore/Unit/Commands/Relocation.cpp drop_locations	implemented	Live layered occupancy. Only the first resident influences the result.
 0x2c41520	Simulation::RelocationCommands::State::SetLandUnit	tests/GameCore/Unit/Commands/Relocation.cpp placement, live_placement, starts	implemented	Shared UnitPlacement::Set for options 1 and 5. Live grants, sight and discovery. Supply validation and rule subscribers.
 0x2d7d350	GameCore::Unit::Commands::Airlift::GetCommandType	tests/GameCore/Unit/Commands/Relocation.cpp requests	implemented	-
@@ -27,7 +27,7 @@ rva	implementation	test	status	limits
 0x2d8b090	GameCore::Unit::Commands::Jump::MakeRequests	tests/GameCore/Unit/Commands/Relocation.cpp requests	implemented	XP2 requests Priority Target. Requires its location factory.
 0x2d8b120	GameCore::Unit::Commands::Jump::MakeParameters	tests/GameCore/Unit/Commands/Relocation.cpp requests	implemented	-
 0x2d8b280	GameCore::Unit::Commands::Jump::InspectTarget	tests/GameCore/Unit/Commands/Relocation.cpp drop_targets	implemented	Supplied placement and map queries.
-0x2d8b370	GameCore::Unit::MovementModifiers::GetJumpRange	tests/GameCore/Unit/Commands/Relocation.cpp modifiers	implemented	-
+0x2d8b370	GameCore::Unit::MovementModifiers::GetJumpRange	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
 0x2d8d0b0	GameCore::Unit::Commands::Paradrop::GetCommandType	tests/GameCore/Unit/Commands/Relocation.cpp requests	implemented	-
 0x2d8d0d0	GameCore::Unit::Commands::Paradrop::Paradrop	tests/GameCore/Unit/Commands/Relocation.cpp requests	implemented	-
 0x2d8d0f0	GameCore::Unit::Commands::Paradrop::CanStart	tests/GameCore/Unit/Commands/Relocation.cpp gates, drop_targets	implemented	Nonnegative global ranges. Visibility, validation and ZOC supplied.

@@ -2,13 +2,13 @@ rva	implementation	test	status	limits
 0x213cce0	GameCore::Definition::Unit::IsEvangelizeBelief	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
 0x2273880	GameCore::Definition::Unit::SetIsEvangelizeBelief	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
 0x2273950	GameCore::Definition::Unit::SetIsLaunchInquisition	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x23568d0	GameEffects::Effects::AdjustUnitConvertsBarbarians::Initialize	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	Resolved optional effect argument
-0x2356940	GameEffects::Effects::AdjustUnitConvertsBarbarians::Apply	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x2356970	GameEffects::Effects::AdjustUnitConvertsBarbarians::Remove	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x23a5520	GameEffects::Effects::AdjustInquisitionStartCharges::Initialize	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	Resolved optional effect argument
-0x23a55b0	GameEffects::Effects::AdjustInquisitionStartCharges::Apply	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x23a55d0	GameEffects::Effects::AdjustInquisitionStartCharges::Remove	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x23a55f0	GameEffects::Effects::AdjustInquisitionStartCharges::SupportsRemove	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
+0x23568d0	GameEffects::Effects::AdjustUnitConvertsBarbarians::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	Resolved optional effect argument
+0x2356940	GameEffects::Effects::AdjustUnitConvertsBarbarians::Apply	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	-
+0x2356970	GameEffects::Effects::AdjustUnitConvertsBarbarians::Remove	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	-
+0x23a5520	GameEffects::Effects::AdjustInquisitionStartCharges::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	Resolved optional effect argument
+0x23a55b0	GameEffects::Effects::AdjustInquisitionStartCharges::Apply	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	-
+0x23a55d0	GameEffects::Effects::AdjustInquisitionStartCharges::Remove	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	-
+0x23a55f0	GameEffects::Effects::AdjustInquisitionStartCharges::SupportsRemove	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	-
 0x24289b0	GameCore::Player::Religion::SetStartInquisitionCharges	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
 0x26d76c0	GameCore::Definition::Unit::IsLaunchInquisition	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
 0x2b61290	GameCore::Player::Religion::HasLaunchedInquisition	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-

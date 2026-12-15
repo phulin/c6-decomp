@@ -1,4 +1,5 @@
 #include "GameCore/Unit/GreatPerson/Activation.hpp"
+#include "GameEffects/Effects/UnitActions.hpp"
 #include "GameCore/Unit/GreatPerson.hpp"
 
 #include "GameCore/Game/Eras.hpp"
@@ -626,5 +627,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2469ab0 AddExpendedGreatPersonTiles::AddExpendedGreatPersonTiles

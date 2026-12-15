@@ -23,46 +23,6 @@ std::int32_t MovementModifiers::GetJumpRange() const { return jump_range; }
 
 } // namespace GameCore::Unit
 
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x23a9610
-bool AdjustUnitParadropAbility::Initialize(std::optional<bool> can_drop) {
-    enabled = can_drop.value_or(false);
-    return true;
-}
-
-// Linux XP2 RVA 0x23a9670
-bool AdjustUnitParadropAbility::Apply(Simulation::Movement::Unit& unit) const {
-    unit.modifiers.SetCanParadrop(enabled);
-    return true;
-}
-
-// Linux XP2 RVA 0x23a9690
-bool AdjustUnitParadropAbility::Remove(Simulation::Movement::Unit& unit) const {
-    unit.modifiers.SetCanParadrop(!enabled);
-    return true;
-}
-
-// Linux XP2 RVA 0x23d8230
-bool AdjustUnitJumpAbility::Initialize(std::optional<Simulation::RelocationCommands::Int> range_q8) {
-    range = range_q8.value_or(0) >> 8;
-    return true;
-}
-
-// Linux XP2 RVA 0x23d82b0
-bool AdjustUnitJumpAbility::Apply(Simulation::Movement::Unit& unit) const {
-    unit.modifiers.SetJumpRange(range);
-    return true;
-}
-
-// Linux XP2 RVA 0x23d82d0
-bool AdjustUnitJumpAbility::Remove(Simulation::Movement::Unit& unit) const {
-    unit.modifiers.SetJumpRange(range == 0);
-    return true;
-}
-
-} // namespace GameEffects::Effects
-
 namespace Simulation::RelocationCommands {
 
 namespace {
@@ -540,49 +500,3 @@ Jump::~Jump() = default;
 Paradrop::~Paradrop() = default;
 
 } // namespace GameCore::Unit::Commands
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x23d8210
-const char* AdjustUnitJumpAbility::GetTypeName() { return "EFFECT_ADJUST_UNIT_JUMP_ABILITY"; }
-
-// Linux XP2 RVA 0x23d8220
-void AdjustUnitJumpAbility::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2614360
-void AdjustUnitJumpAbility::Construct() {
-    /* XP2 assembly
-    0x2614360: push   rbx
-    0x2614361: mov    rbx,rdi
-    0x2614364: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x2614369: mov    rax,QWORD PTR [rip+0x14f3620]        # 3b07990 <vtable for GameEffects::Effects::AdjustUnitJumpAbility+0xaa188>
-    0x2614370: add    rax,0x10
-    0x2614374: mov    QWORD PTR [rbx],rax
-    0x2614377: pop    rbx
-    0x2614378: ret
-    */
-    ::xp2::unimplemented(0x2614360);
-}
-
-// Linux XP2 RVA 0x23a95f0
-const char* AdjustUnitParadropAbility::GetTypeName() { return "EFFECT_ADJUST_UNIT_PARADROP_ABILITY"; }
-
-// Linux XP2 RVA 0x23a9600
-void AdjustUnitParadropAbility::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25958a0
-void AdjustUnitParadropAbility::Construct() {
-    /* XP2 assembly
-    0x25958a0: push   rbx
-    0x25958a1: mov    rbx,rdi
-    0x25958a4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x25958a9: mov    rax,QWORD PTR [rip+0x15780a8]        # 3b0d958 <vtable for GameEffects::Effects::AdjustUnitParadropAbility+0xb9c70>
-    0x25958b0: add    rax,0x10
-    0x25958b4: mov    QWORD PTR [rbx],rax
-    0x25958b7: pop    rbx
-    0x25958b8: ret
-    */
-    ::xp2::unimplemented(0x25958a0);
-}
-
-} // namespace GameEffects::Effects

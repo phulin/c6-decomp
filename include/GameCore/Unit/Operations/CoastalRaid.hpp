@@ -30,39 +30,6 @@ struct Modifiers {
 
 }
 
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2433600
-struct AdjustUnitRaiding {
-    bool enabled = false;
-    Simulation::CoastalRaid::Id bonus = 0;
-    bool Initialize(bool can_raid = false, Simulation::CoastalRaid::Id bonus_q8 = 0);
-    bool Apply(Simulation::CoastalRaid::Modifiers&) const;
-    bool Remove(Simulation::CoastalRaid::Modifiers&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c7010
-    static void Construct();
-};
-
-// Linux XP2 RVA 0x2438440
-struct AdjustUnitAdvancedCoastalRaid {
-    bool enabled = false;
-    bool Initialize(bool use_advanced = false);
-    bool Apply(Simulation::CoastalRaid::Modifiers&) const;
-    bool Remove(Simulation::CoastalRaid::Modifiers&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x260fd80
-    static void Construct();
-};
-
-} // namespace GameEffects::Effects
-
 namespace Simulation::CoastalRaid {
 
 // The combat manager also accepts ordinary melee/ranged captures. Bind the

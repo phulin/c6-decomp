@@ -245,11 +245,13 @@ set_source_files_properties(
     src/GameEffects/Effects/Quests.cpp
     src/GameEffects/Effects/Ranged.cpp
     src/GameEffects/Effects/Religion.cpp
+    src/GameEffects/Effects/ReligiousActions.cpp
     src/GameEffects/Effects/Research.cpp
     src/GameEffects/Effects/Resources.cpp
     src/GameEffects/Effects/RockBand.cpp
     src/GameEffects/Effects/Tourism.cpp
     src/GameEffects/Effects/Trade.cpp
+    src/GameEffects/Effects/UnitActions.cpp
     src/GameEffects/Effects/UnitCombat.cpp
     src/GameEffects/Effects/UnitProgression.cpp
     src/GameEffects/Effects/UnitTeleport.cpp

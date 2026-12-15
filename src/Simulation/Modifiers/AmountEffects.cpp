@@ -10,7 +10,7 @@
 #include "GameEffects/Effects/Appeal.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
-#include "GameCore/Unit/Operations/ReligiousActions.hpp"
+#include "GameEffects/Effects/ReligiousActions.hpp"
 #include "GameEffects/Effects/UnitProgression.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameEffects/Effects/CulturalIdentity.hpp"

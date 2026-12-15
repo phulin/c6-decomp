@@ -58,24 +58,6 @@ struct ActivationCity {
 
 }
 
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2430e90
-struct AddExpendedGreatPersonTiles {
-    Simulation::GreatPeople::Int amount = 0;
-    bool Initialize(std::optional<Simulation::GreatPeople::Q8> amount_q8);
-    bool Apply(Simulation::GreatPeople::ActivationCity&) const;
-    bool Remove(Simulation::GreatPeople::ActivationCity&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2469ab0
-    static void Construct();
-};
-
-} // namespace GameEffects::Effects
-
 namespace Simulation::GreatPeople {
 
 struct ActivationSite {

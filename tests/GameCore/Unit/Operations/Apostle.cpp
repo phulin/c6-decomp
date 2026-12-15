@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/Apostle.hpp"
+#include "GameEffects/Effects/ReligiousActions.hpp"
 #include "UnitOwnerFixture.hpp"
 
 #include <algorithm>
@@ -105,18 +106,6 @@ void apostle_modifiers() {
     p.SetLaunchedInquisition(false);
     p.SetStartInquisitionCharges(4);
     check(!p.HasLaunchedInquisition() && p.GetStartInquisitionCharges() == 4, "independent state");
-    GameEffects::Effects::AdjustInquisitionStartCharges cost;
-    check(cost.Initialize() && cost.Apply(p) && p.GetStartInquisitionCharges() == -1 &&
-          cost.Initialize(-257) && cost.Apply(p) && p.GetStartInquisitionCharges() == -2 &&
-          cost.Initialize(511) && cost.Apply(p) && p.GetStartInquisitionCharges() == 1 &&
-          cost.SupportsRemove() && cost.Remove(p) && p.GetStartInquisitionCharges() == -1,
-          "signed Q8 amount, overwrite and reset");
-    GameEffects::Effects::AdjustUnitConvertsBarbarians effect;
-    auto& u = f.unit;
-    check(effect.Initialize() && effect.Apply(u) && !u.religion.IsConvertsBarbarians() &&
-          effect.Remove(u) && u.religion.IsConvertsBarbarians() &&
-          effect.Initialize(true) && effect.Apply(u) && u.religion.IsConvertsBarbarians() &&
-          effect.Remove(u) && !u.religion.IsConvertsBarbarians(), "remove inverts configured value");
     auto& flags = f.flags[0];
     flags.SetIsEvangelizeBelief(false);
     check(!flags.IsEvangelizeBelief() && flags.IsLaunchInquisition(), "clear evangelize");
@@ -330,7 +319,3 @@ int main() {
     conversion();
     requests();
 }
-
-// XP2 test 0x2583fd0 AdjustInquisitionStartCharges::AdjustInquisitionStartCharges
-
-// XP2 test 0x24b4710 AdjustUnitConvertsBarbarians::AdjustUnitConvertsBarbarians

@@ -95,28 +95,6 @@ void ActivationCity::ChangeExpendedGreatPersonTiles(Int delta) {
 
 }
 
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2343d90
-bool AddExpendedGreatPersonTiles::Initialize(std::optional<Simulation::GreatPeople::Q8> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
-    return true;
-}
-
-// Linux XP2 RVA 0x2343e10
-bool AddExpendedGreatPersonTiles::Apply(Simulation::GreatPeople::ActivationCity& target) const {
-    target.ChangeExpendedGreatPersonTiles(amount);
-    return true;
-}
-
-// Linux XP2 RVA 0x2343e30
-bool AddExpendedGreatPersonTiles::Remove(Simulation::GreatPeople::ActivationCity& target) const {
-    target.ChangeExpendedGreatPersonTiles(Simulation::GreatPeople::Int(0u - Simulation::GreatPeople::Hash(amount)));
-    return true;
-}
-
-} // namespace GameEffects::Effects
-
 namespace Simulation::GreatPeople {
 
 // Linux XP2 RVA 0x28823a0
@@ -548,28 +526,3 @@ Request ActivateGreatPerson::MakeRequest(const GameCore::XP2::Unit::Commands::Ma
 ActivateGreatPerson::~ActivateGreatPerson() = default;
 
 } // namespace GameCore::Unit::Commands
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2343d70
-const char* AddExpendedGreatPersonTiles::GetTypeName() { return "EFFECT_ADD_EXPENDED_GREAT_PERSON_TILES"; }
-
-// Linux XP2 RVA 0x2343d80
-void AddExpendedGreatPersonTiles::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2469ab0
-void AddExpendedGreatPersonTiles::Construct() {
-    /* XP2 assembly
-    0x2469ab0: push   rbx
-    0x2469ab1: mov    rbx,rdi
-    0x2469ab4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2469ab9: mov    rax,QWORD PTR [rip+0x16a5fd0]        # 3b0fa90 <vtable for GameEffects::Effects::AddExpendedGreatPersonTiles+0xd5fb8>
-    0x2469ac0: add    rax,0x10
-    0x2469ac4: mov    QWORD PTR [rbx],rax
-    0x2469ac7: pop    rbx
-    0x2469ac8: ret
-    */
-    ::xp2::unimplemented(0x2469ab0);
-}
-
-} // namespace GameEffects::Effects

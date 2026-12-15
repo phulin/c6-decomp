@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Commands/Dismissal.hpp"
+#include "GameEffects/Effects/UnitActions.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 
 #include "GameCore/Player/EventManager.hpp"
@@ -522,5 +523,3 @@ int main() {
     activation();
     sight();
 }
-
-// XP2 test 0x24d2a70 CityLevyUnitsInTerritory::CityLevyUnitsInTerritory

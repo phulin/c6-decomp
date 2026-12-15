@@ -144,52 +144,6 @@ Request Unlevy::MakeRequest(const GameCore::XP2::Unit::Commands::Manager& manage
 
 } // namespace GameCore::Unit::Commands
 
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x235eee0
-bool CityLevyUnitsInTerritory::Initialize(std::optional<Simulation::DismissalCommands::Int> definition, std::optional<Simulation::DismissalCommands::Int> duration_q8) {
-    type = definition.value_or(-1);
-    duration = duration_q8.value_or(0) >> 8;
-    return true;
-}
-
-// Linux XP2 RVA 0x235efa0
-bool CityLevyUnitsInTerritory::Apply(Simulation::DismissalCommands::State& state, const GameCore::City::Instance& city) const {
-    auto& lifetime = state.owners.lifetime;
-    const auto& grants = lifetime.world.grants;
-    std::vector<GameCore::Player::ComponentID> occupants;
-    using Hex = Simulation::FoundCity::CityHexspace;
-    const auto count = Hex::GetNumPlots();
-    for (Simulation::DismissalCommands::Hash i = 0; i < count; ++i) {
-        const auto* plot = Hex::GetPlotFromCityIndex(*grants.game.map, city, i);
-        if (!plot) continue;
-        const auto working = lifetime.world.plots.at(plot->index).working;
-        if (!working || working->id != city.key.id) continue;
-        const auto& units = grants.occupants.GetUnits(plot->location);
-        occupants.insert(occupants.end(), units.begin(), units.end());
-    }
-    for (const auto key : occupants) {
-        auto* old = lifetime.EditUnit(key);
-        if (!old || old->type != type) continue;
-        Simulation::DismissalCommands::Unit* next = nullptr;
-        state.owners.ChangeOwner(old, city.key.owner, true, false, &next);
-        if (!next) continue;
-        next->levy_start = grants.game.GetCurrentGameTurn();
-        next->levy_duration = duration;
-        if (state.report_unit) state.report_unit(Simulation::UnitLifetime::GetComponentID(*next), 0);
-        if (state.report_player) state.report_player(city.key.owner);
-    }
-    return true;
-}
-
-// Linux XP2 RVA 0x235f280
-bool CityLevyUnitsInTerritory::Remove(const GameCore::City::Instance&) const { return false; }
-
-// Linux XP2 RVA 0x235f290
-bool CityLevyUnitsInTerritory::SupportsRemove() const { return false; }
-
-} // namespace GameEffects::Effects
-
 namespace Simulation::DismissalCommands {
 
 void State::ReturnUnit(Unit& u, Int target) {
@@ -399,28 +353,3 @@ Delete::~Delete() = default;
 Unlevy::~Unlevy() = default;
 
 } // namespace GameCore::Unit::Commands
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x235eec0
-const char* CityLevyUnitsInTerritory::GetTypeName() { return "EFFECT_CITY_LEVY_UNITS_IN_TERRITORY"; }
-
-// Linux XP2 RVA 0x235eed0
-void CityLevyUnitsInTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24d2a70
-void CityLevyUnitsInTerritory::Construct() {
-    /* XP2 assembly
-    0x24d2a70: push   rbx
-    0x24d2a71: mov    rbx,rdi
-    0x24d2a74: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24d2a79: mov    rax,QWORD PTR [rip+0x1636b00]        # 3b09580 <vtable for GameEffects::Effects::CityLevyUnitsInTerritory+0xc3928>
-    0x24d2a80: add    rax,0x10
-    0x24d2a84: mov    QWORD PTR [rbx],rax
-    0x24d2a87: pop    rbx
-    0x24d2a88: ret
-    */
-    ::xp2::unimplemented(0x24d2a70);
-}
-
-} // namespace GameEffects::Effects

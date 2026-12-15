@@ -73,49 +73,6 @@ bool find_barbarians(const Rules& rules, const Unit& unit,
 
 }
 
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x23a5520
-bool AdjustInquisitionStartCharges::Initialize(std::optional<Simulation::Religion::Q8> amount_q8) {
-    amount = amount_q8.value_or(-256) >> 8;
-    return true;
-}
-
-// Linux XP2 RVA 0x23a55b0
-bool AdjustInquisitionStartCharges::Apply(GameCore::Player::Religion& player) const {
-    player.SetStartInquisitionCharges(amount);
-    return true;
-}
-
-// Linux XP2 RVA 0x23a55d0
-bool AdjustInquisitionStartCharges::Remove(GameCore::Player::Religion& player) const {
-    player.SetStartInquisitionCharges(-1);
-    return true;
-}
-
-// Linux XP2 RVA 0x23a55f0
-bool AdjustInquisitionStartCharges::SupportsRemove() const { return true; }
-
-// Linux XP2 RVA 0x23568d0
-bool AdjustUnitConvertsBarbarians::Initialize(std::optional<bool> value) {
-    converts = value.value_or(false);
-    return true;
-}
-
-// Linux XP2 RVA 0x2356940
-bool AdjustUnitConvertsBarbarians::Apply(Simulation::ApostleOperations::Unit& unit) const {
-    unit.religion.SetConvertsBarbarians(converts != 0);
-    return true;
-}
-
-// Linux XP2 RVA 0x2356970
-bool AdjustUnitConvertsBarbarians::Remove(Simulation::ApostleOperations::Unit& unit) const {
-    unit.religion.SetConvertsBarbarians(converts == 0);
-    return true;
-}
-
-} // namespace GameEffects::Effects
-
 namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2d9cd70
@@ -272,51 +229,3 @@ EvangelizeBelief::~EvangelizeBelief() = default;
 LaunchInquisition::~LaunchInquisition() = default;
 
 } // namespace GameCore::Unit::Operations
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x23a5500
-const char* AdjustInquisitionStartCharges::GetTypeName() { return "EFFECT_ADJUST_INQUISITION_START_CHARGES"; }
-
-// Linux XP2 RVA 0x23a5510
-void AdjustInquisitionStartCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2583fd0
-void AdjustInquisitionStartCharges::Construct() {
-    /* XP2 assembly
-    0x2583fd0: push   rbx
-    0x2583fd1: mov    rbx,rdi
-    0x2583fd4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2583fd9: mov    rax,QWORD PTR [rip+0x159a088]        # 3b1e068 <vtable for GameEffects::Effects::AdjustInquisitionStartCharges+0xcc410>
-    0x2583fe0: add    rax,0x10
-    0x2583fe4: mov    QWORD PTR [rbx],rax
-    0x2583fe7: pop    rbx
-    0x2583fe8: ret
-    */
-    ::xp2::unimplemented(0x2583fd0);
-}
-
-// Linux XP2 RVA 0x23568b0
-const char* AdjustUnitConvertsBarbarians::GetTypeName() { return "EFFECT_ADJUST_UNIT_CONVERTS_BARBARIANS"; }
-
-// Linux XP2 RVA 0x23568c0
-void AdjustUnitConvertsBarbarians::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24b4710
-void AdjustUnitConvertsBarbarians::Construct() {
-    /* XP2 assembly
-    0x24b4710: push   rbx
-    0x24b4711: mov    rbx,rdi
-    0x24b4714: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b4719: mov    rax,QWORD PTR [rip+0x1665f38]        # 3b1a658 <vtable for GameEffects::Effects::AdjustUnitConvertsBarbarians+0xd82a0>
-    0x24b4720: add    rax,0x10
-    0x24b4724: mov    QWORD PTR [rbx],rax
-    0x24b4727: xorps  xmm0,xmm0
-    0x24b472a: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x24b472e: pop    rbx
-    0x24b472f: ret
-    */
-    ::xp2::unimplemented(0x24b4710);
-}
-
-} // namespace GameEffects::Effects

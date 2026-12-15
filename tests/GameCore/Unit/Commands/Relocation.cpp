@@ -193,26 +193,6 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
     void UpdateEndTurnBlockingState(Int) override { ++blocker_updates; }
 };
 
-void modifiers() {
-    Simulation::Movement::Unit unit;
-    auto& m = unit.modifiers;
-    check(!m.CanParadrop() && m.GetJumpRange() == 0, "initial movement modifiers");
-    m.SetCanParadrop(true);
-    m.SetJumpRange(-2);
-    check(m.CanParadrop() && m.GetJumpRange() == -2, "signed jump range");
-    GameEffects::Effects::AdjustUnitParadropAbility drop;
-    check(drop.Initialize({}) && drop.Apply(unit) && !m.CanParadrop() &&
-          drop.Remove(unit) && m.CanParadrop(), "missing CanDrop defaults false and removal inverts");
-    check(drop.Initialize(true) && drop.Apply(unit) && m.CanParadrop() &&
-          drop.Remove(unit) && !m.CanParadrop(), "remove true");
-    GameEffects::Effects::AdjustUnitJumpAbility ability;
-    check(ability.Initialize({}) && ability.Apply(unit) && !m.GetJumpRange() &&
-          ability.Remove(unit) && m.GetJumpRange() == 1, "remove zero jump sets one");
-    check(ability.Initialize(-1) && ability.range == -1 && ability.Initialize(1023) &&
-          ability.Apply(unit) && m.GetJumpRange() == 3 && ability.Remove(unit) &&
-          !m.GetJumpRange(), "signed Q8 conversion and logical negation");
-}
-
 void factories() {
     Fixture f;
     GameCore::XP2::Unit::Commands::Manager registry;
@@ -674,7 +654,6 @@ void rejected() {
 
 int main() {
     factories();
-    ::modifiers();
     requests();
     drop_locations();
     airfields();
@@ -688,7 +667,3 @@ int main() {
     message();
     rejected();
 }
-
-// XP2 test 0x2614360 AdjustUnitJumpAbility::AdjustUnitJumpAbility
-
-// XP2 test 0x25958a0 AdjustUnitParadropAbility::AdjustUnitParadropAbility

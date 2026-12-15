@@ -66,49 +66,6 @@ bool Modifiers::CanCaptureCombatUnits() const { return capture_combat; }
 
 }
 
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x235ae60
-bool AdjustUnitRaiding::Initialize(bool can_raid, Simulation::CoastalRaid::Id bonus_q8) {
-    enabled = can_raid;
-    bonus = bonus_q8 >> 8;
-    return true;
-}
-
-// Linux XP2 RVA 0x235af10
-bool AdjustUnitRaiding::Apply(Simulation::CoastalRaid::Modifiers& unit) const {
-    unit.SetConductRaid(enabled);
-    unit.ChangeRaidBonus(bonus);
-    return true;
-}
-
-// Linux XP2 RVA 0x235af50
-bool AdjustUnitRaiding::Remove(Simulation::CoastalRaid::Modifiers& unit) const {
-    unit.SetConductRaid(!enabled);
-    unit.ChangeRaidBonus(Simulation::CoastalRaid::Id(0u - Simulation::CoastalRaid::Hash(bonus)));
-    return true;
-}
-
-// Linux XP2 RVA 0x23d7610
-bool AdjustUnitAdvancedCoastalRaid::Initialize(bool use_advanced) {
-    enabled = use_advanced;
-    return true;
-}
-
-// Linux XP2 RVA 0x23d7670
-bool AdjustUnitAdvancedCoastalRaid::Apply(Simulation::CoastalRaid::Modifiers& unit) const {
-    unit.ChangeAdvancedCoastalRaid(enabled ? 1 : -1);
-    return true;
-}
-
-// Linux XP2 RVA 0x23d76a0
-bool AdjustUnitAdvancedCoastalRaid::Remove(Simulation::CoastalRaid::Modifiers& unit) const {
-    unit.ChangeAdvancedCoastalRaid(enabled ? -1 : 1);
-    return true;
-}
-
-} // namespace GameEffects::Effects
-
 namespace Simulation::CoastalRaid {
 
 const Modifiers& Capture::Effects(const Unit& unit) const {
@@ -547,49 +504,3 @@ Simulation::CoastalRaid::Id CoastalRaid::GetOperationType(const Simulation::Skip
 CoastalRaid::~CoastalRaid() = default;
 
 } // namespace GameCore::Unit::Operations::XP2
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x23d75f0
-const char* AdjustUnitAdvancedCoastalRaid::GetTypeName() { return "EFFECT_ADJUST_UNIT_ADVANCED_COASTAL_RAID"; }
-
-// Linux XP2 RVA 0x23d7600
-void AdjustUnitAdvancedCoastalRaid::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x260fd80
-void AdjustUnitAdvancedCoastalRaid::Construct() {
-    /* XP2 assembly
-    0x260fd80: push   rbx
-    0x260fd81: mov    rbx,rdi
-    0x260fd84: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x260fd89: mov    rax,QWORD PTR [rip+0x150a098]        # 3b19e28 <vtable for GameEffects::Effects::AdjustUnitAdvancedCoastalRaid+0xbce40>
-    0x260fd90: add    rax,0x10
-    0x260fd94: mov    QWORD PTR [rbx],rax
-    0x260fd97: pop    rbx
-    0x260fd98: ret
-    */
-    ::xp2::unimplemented(0x260fd80);
-}
-
-// Linux XP2 RVA 0x235ae40
-const char* AdjustUnitRaiding::GetTypeName() { return "EFFECT_ADJUST_UNIT_RAIDING"; }
-
-// Linux XP2 RVA 0x235ae50
-void AdjustUnitRaiding::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24c7010
-void AdjustUnitRaiding::Construct() {
-    /* XP2 assembly
-    0x24c7010: push   rbx
-    0x24c7011: mov    rbx,rdi
-    0x24c7014: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c7019: mov    rax,QWORD PTR [rip+0x164b448]        # 3b12468 <vtable for GameEffects::Effects::AdjustUnitRaiding+0xcde60>
-    0x24c7020: add    rax,0x10
-    0x24c7024: mov    QWORD PTR [rbx],rax
-    0x24c7027: pop    rbx
-    0x24c7028: ret
-    */
-    ::xp2::unimplemented(0x24c7010);
-}
-
-} // namespace GameEffects::Effects

@@ -20,40 +20,6 @@ using Definition = GameCore::Definition::Unit;
 
 }
 
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2435ed0
-struct AdjustInquisitionStartCharges {
-    Simulation::ApostleOperations::Id amount = -1;
-    bool Initialize(std::optional<Simulation::Religion::Q8> amount_q8 = {});
-    bool Apply(GameCore::Player::Religion&) const;
-    bool Remove(GameCore::Player::Religion&) const;
-    [[nodiscard]] bool SupportsRemove() const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2583fd0
-    static void Construct();
-};
-
-// Linux XP2 RVA 0x2432d40 0x2432d70
-struct AdjustUnitConvertsBarbarians {
-    Simulation::ApostleOperations::Id converts = 0;
-    const GameEffects::ModifierObjectReference owner{};
-    bool Initialize(std::optional<bool> value = {});
-    bool Apply(Simulation::ApostleOperations::Unit&) const;
-    bool Remove(Simulation::ApostleOperations::Unit&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b4710
-    static void Construct();
-};
-
-} // namespace GameEffects::Effects
-
 namespace Simulation::ApostleOperations {
 
 enum class Failure { charges, territory };

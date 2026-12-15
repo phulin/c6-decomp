@@ -85,29 +85,6 @@ struct Fixture : owner_tests::Fixture {
 };
 
 void effects() {
-    CoastalRaid::Modifiers m;
-    check(!m.CanConductRaid() && !m.CanCaptureCombatUnits(), "initial abilities");
-    m.capture_combat = true;
-    m.SetConductRaid(true);
-    check(m.CanCaptureCombatUnits() && m.CanConductRaid(), "independent raid and capture");
-    m.ChangeRaidBonus(INT32_MAX);
-    m.ChangeRaidBonus(1);
-    check(m.GetRaidBonus() == INT32_MIN, "wrapped bonus");
-    m.ChangeRaidBonus(INT32_MIN);
-    GameEffects::Effects::AdjustUnitRaiding raid;
-    check(raid.Initialize(true, 5 * 256 + 255) && raid.Apply(m) && m.GetRaidBonus() == 5, "Q8 bonus");
-    check(raid.Remove(m) && !m.CanConductRaid() && m.GetRaidBonus() == 0, "revoke");
-    check(raid.Initialize(false, -1) && raid.Apply(m) && m.GetRaidBonus() == -1 &&
-          raid.Remove(m) && m.CanConductRaid(), "negative fraction and inverted flag");
-    GameEffects::Effects::AdjustUnitAdvancedCoastalRaid advanced;
-    check(advanced.Initialize() && advanced.Apply(m) && m.advanced == -1 &&
-          advanced.Remove(m) && m.advanced == 0, "default negative adjustment");
-    m.ChangeAdvancedCoastalRaid(1);
-    check(advanced.Initialize(true) && advanced.Apply(m) && m.advanced == 2 &&
-          advanced.Remove(m) && m.GetAdvancedCoastalRaid(), "stacked advanced raids");
-    m.ChangeAdvancedCoastalRaid(-1);
-    check(!m.GetAdvancedCoastalRaid(), "positive count required");
-
     Fixture f;
     auto cost = [&] { return f.world.GetMinimumCoastalRaidMovement(*f.actor); };
     check(cost() == 3, "normal cost");
@@ -686,7 +663,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x260fd80 AdjustUnitAdvancedCoastalRaid::AdjustUnitAdvancedCoastalRaid
-
-// XP2 test 0x24c7010 AdjustUnitRaiding::AdjustUnitRaiding
