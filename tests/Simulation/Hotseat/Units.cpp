@@ -1,4 +1,6 @@
 #include "Simulation/Hotseat.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Rules/Movement/Definitions.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -132,6 +134,36 @@ struct Scenario {
         unit(owner, dest, remaining, true);
     }
 };
+
+void freeCityPlacement() {
+    Scenario scenario;
+    auto& game = scenario.session.units().game;
+    auto& roster = *game.players.at(62).roster;
+    auto& world = roster.player.world;
+    auto& wonders = game.GetSignals().wonder_started;
+    const auto initial = wonders.GetSubscriptionCount();
+    const auto before = scenario.random();
+    // Enter the recipient half of placement with a detached original owner.
+    // Neither human capital changes hands in this synthetic session.
+    auto* city = world.cities.Create(62, {.original_owner = 0}, PlotCoord{15, 5}, true);
+    check(city && city->HasCityBuildAI() && city->yields && wonders.GetSubscriptionCount() == initial + 1,
+          "Free Cities placement allocates its own build receiver");
+    world.RefreshViews();
+    auto& build = city->EditCityBuildAI();
+    const auto slot = city->city_build_ai_id;
+    build.CalculateYields();
+    check(build.GetCityBaseYield(GameCore::YieldTypes{1}).raw == 256 &&
+          build.GetCityYield(GameCore::YieldTypes{1}).raw == 231,
+          "one worked Production receives the live one-amenity deficit");
+    city->ChangeAmenitiesFromStartingEra(1);
+    roster.ActivateCity(city->GetID());
+    build.CalculateYields();
+    check(city->yields->happiness == Happiness::Content && build.GetCityYield(GameCore::YieldTypes{1}).raw == 256 &&
+          city->queue.IsEmpty(), "a fresh amenity changes activation and AI rates without a production order");
+    world.Destroy(city, true);
+    check(!roster.city_manager->Find(slot) && wonders.GetSubscriptionCount() == initial &&
+          roster.CityOrder().empty() && scenario.random() == before, "Free Cities removal releases the build without a draw");
+}
 
 void admission() {
     Scenario s;
@@ -285,7 +317,7 @@ void walking() {
 } // namespace
 
 int main() {
-    try { definitions(); admission(); costs_and_wrap(); walking(); improvements(); }
+    try { definitions(); freeCityPlacement(); admission(); costs_and_wrap(); walking(); improvements(); }
     catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

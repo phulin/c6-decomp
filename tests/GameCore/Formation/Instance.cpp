@@ -2,6 +2,7 @@
 #include "TacticalRules.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "Simulation/CampLocation.hpp"
+#include "Simulation/CityWorkers.hpp"
 #include "CampAttackRules.hpp"
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
@@ -5180,6 +5181,9 @@ void cityStateOpening(int monumentCulture) {
     f.processor.players[0].active = f.processor.players[0].alive = true;
     f.game.lists.alive = f.game.lists.minors = f.game.lists.ever_alive = {0};
     f.cities.BindPlotYields(f.yields);
+    f.cities.workers = [&](GameCore::City::Instance& city) {
+        return CityWorkers(f.cities, city, f.workers);
+    };
 
     sqlite3* raw{};
     check(!sqlite3_open(":memory:", &raw), "open city-state rules");
@@ -5295,6 +5299,7 @@ void cityStateOpening(int monumentCulture) {
     change.SetYieldChange(monumentCulture);
     monument.m_YieldChanges.push_back(&change);
     f.cities.capital_buildings.resize(1);
+    std::array<GameCore::Definition::Building_XP2, 1> growth{};
     BuildingWork work;
     std::optional<BuildingCompletion> completion;
     PlayerBuildingProduction buildings;
@@ -5448,6 +5453,7 @@ void cityStateOpening(int monumentCulture) {
             cityCenter.SetCity(*city);
             f.yields.plots.at(work.center).district = &center;
             city->yields->buildings.resize(1);
+            city->growth.buildings = growth;
             completion.emplace(city->buildings, 0);
             completion->work = &work;
             building.completion = &*completion;
@@ -5605,6 +5611,24 @@ void cityStateOpening(int monumentCulture) {
           city.queue.entries.size() == 1 && city.queue.Front()->item == expected &&
           f.gameplay.calls == beforeTurn.calls && f.gameplay.seed == beforeTurn.seed,
           "the joined city job leaves the existing order and gameplay RNG alone");
+    // The queue chosen by the previous turn's priority-two listener now
+    // receives the live city's first production, without a supplied rate.
+    transfers.RefreshViews();
+    roster.ActivateCity(city.GetID());
+    check(city.queue.entries.size() == 1 && city.queue.Front()->item == expected &&
+          city.queue.GetCurrentBuildProgress() == 461 && city.yields->happiness == Happiness::Displeased &&
+          build.focus.data() == city.citizens.focus.data() && f.workers.size() == FoundCity::CityHexspace::GetNumPlots() &&
+          f.gameplay.calls == beforeTurn.calls && f.gameplay.seed == beforeTurn.seed && !f.map_rng.calls,
+          "the first city activation applies the live amenity penalty to the selected Warrior or Monument");
+
+    const auto slotId = city.city_build_ai_id;
+    auto& wonders = f.game.GetSignals().wonder_started;
+    auto& contracts = player.GetSignals().received_new_contract;
+    const auto wonderCount = wonders.GetSubscriptionCount(), contractCount = contracts.GetSubscriptionCount();
+    cities.begin()->second.ReleaseCityBuildAI();
+    check(!city.HasCityBuildAI() && !cityManager.Find(slotId) &&
+          wonders.GetSubscriptionCount() + 1 == wonderCount && contracts.GetSubscriptionCount() + 1 == contractCount &&
+          city.queue.GetCurrentBuildProgress() == 461, "releasing the city AI detaches its game and player handles");
     economy.Uninitialize();
     player.GetDiplomaticAI().Uninitialize();
     military.Uninitialize();

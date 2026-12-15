@@ -1473,11 +1473,62 @@ ActivationCity* Roster::FindCity(Id key) {
 void Roster::ActivateCity(Id key) {
     auto* city = player.world.Find({player.owner,key});
     if (!city) return;
-    if (!city_inputs) throw std::logic_error("missing activation inputs for live city");
-    auto inputs = city_inputs(*city, player.world.state(*city).activation);
-    inputs.growth.housing.owner_fresh_water_bonus =
-        player.world.cities.players.at(player.owner).HasCitiesFreshWaterHousingBonus();
-    city->EditTurnManager().DoTurnActivate(inputs);
+    auto& world = player.world;
+    auto& placement = world.cities;
+    auto& game = placement.grants.game;
+    auto& activation = world.state(*city).activation;
+    const auto activate = [&](CityTurnInputs inputs) {
+        inputs.growth.housing.owner_fresh_water_bonus =
+            placement.players.at(player.owner).HasCitiesFreshWaterHousingBonus();
+        city->EditTurnManager().DoTurnActivate(inputs);
+    };
+    if (city_inputs) return activate(city_inputs(*city, activation));
+    if (!city_manager || !city->HasCityBuildAI() || !city->yields || game.IsHuman(player.owner) ||
+        (!game.IsMinor(player.owner) && !game.IsFreeCities(player.owner)))
+        throw std::logic_error("missing activation inputs for live city");
+
+    // A city founded during Homeland has no pre-existing host turn record.
+    // Resolve its current order and borrow the same city components as the
+    // founding evaluator. Keep the views alive until activation returns.
+    auto& queue = city->queue;
+    BuildingCompletion idle{city->buildings, game.players.at(player.owner).era};
+    idle.economic = placement.grants.economic;
+    const auto* completion = &idle;
+    ProductionRules rules;
+    if (const auto* front = queue.Front()) {
+        const auto index = front->item.index;
+        if (front->item.kind == ProductionKind::building) {
+            const auto* production = queue.effects.buildings;
+            if (!production || Hash(index) >= production->definitions.size() || !production->definitions[index].completion)
+                throw std::logic_error("missing NPC building completion");
+            completion = production->definitions[index].completion;
+            rules = production->definitions[index].rules;
+        } else if (front->item.kind == ProductionKind::unit) {
+            const auto* training = queue.effects.units;
+            if (!training || Hash(index) >= training->definitions.size())
+                throw std::logic_error("missing NPC unit production");
+            if (!queue.effects.rules_for) {
+                rules = training->rules_for ? training->rules_for(*front) :
+                    ProductionRules{queue.GetUnitProductionCost(index, front->formation), training->definitions[index].hash};
+            }
+        } else if (!queue.effects.rules_for) {
+            throw std::logic_error("missing NPC production rules");
+        }
+        if (queue.effects.rules_for) rules = queue.effects.rules_for(*front);
+    }
+    auto border = placement.CultureBorders(*city);
+    PopulationEffects population{city->citizens, placement.Workers(*city), &city->faith, &placement.religions};
+    CityTurnInputs inputs{*completion, border, {}, {}, rules};
+    inputs.growth = city->growth;
+    inputs.population = &population;
+    inputs.yields = &*city->yields;
+    inputs.defenses.districts = city->GetDistricts().GetList();
+    inputs.defenses.find_district = [city](Hash id) {
+        auto* district = city->EditDistricts().EditDistrictByID(id);
+        return district ? district->GetCombat() : nullptr;
+    };
+    inputs.identity.emplace(city->identity, world.pressure, activation);
+    activate(inputs);
 }
 
 void Roster::TransferCityByCulturalIdentity(Id key, Int target) {

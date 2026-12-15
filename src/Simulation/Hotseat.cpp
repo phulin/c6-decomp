@@ -1,4 +1,5 @@
 #include "Simulation/Hotseat.hpp"
+#include "Simulation/CityWorkers.hpp"
 #include "Simulation/BarbarianUnitEnd.hpp"
 #include "Simulation/CampLocation.hpp"
 #include "Simulation/Hotseat/Units.hpp"
@@ -360,6 +361,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         NpcPlayer player;
         GameCore::AI::Control::Manager control;
         GameCore::AI::CityManager cities;
+        std::vector<WorkerPlot> workers;
 
         Npc(Hotseat& h, Id id)
             : player{id, h.terrain, h.npc_units}, cities{h.players.at(id).roster} {
@@ -686,7 +688,9 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
         cities.plot_influence = {3, 10, 12, 6, -3, -5, -7, -1};
     }
     cities.workers = [this](GameCore::City::Instance& record) {
-        return capitals.at(record.key.owner).workers();
+        const auto owner = record.GetOwner();
+        if (game.IsFreeCities(owner)) return CityWorkers(cities, record, free_owner->workers);
+        return capitals.at(owner).workers();
     };
     registry.Initialize();
     if (camps) {
@@ -1200,6 +1204,13 @@ GameSession::~GameSession() {
     Hotseat::ActiveGame active(*live, game);
     for (auto& disconnect : live->barbarians.handles)
         if (disconnect) disconnect();
+    // City builds own subscriptions and may still refer to player trees.
+    // Retire them before the scout services and global components go away.
+    for (auto* npc : {&*live->free_owner, &*live->barbarian_owner}) {
+        for (auto& [key, city] : live->cities.players.at(npc->player.id).cities)
+            city.ReleaseCityBuildAI();
+        npc->cities.Uninitialize();
+    }
     live->scouts.reset();
     live->grants.barbarians = nullptr;
     live->land.shutting_down = true;

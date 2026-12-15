@@ -120,7 +120,10 @@ void CityBuild::BindCity(GameCore::City::Instance& record, bool restoring) {
     auto& grants = manager().roster.player.world.cities.grants;
     auto& game = grants.game;
     auto& owner = game.players.at(record.GetOwner());
-    if (record.yields && (game.IsMinor(record.GetOwner()) || game.IsBarbarian(record.GetOwner()))) {
+    if (record.yields && (game.IsMinor(record.GetOwner()) || game.IsBarbarian(record.GetOwner()) ||
+                          game.IsFreeCities(record.GetOwner()))) {
+        focus = record.citizens.focus;
+        food = record.yields->rules.defs.types.food;
         record.yields->economic = &grants.economic;
         record.growth.amenities.buildings = &record.buildings;
         record.growth.amenities.queue = &record.queue;
