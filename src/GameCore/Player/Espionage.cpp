@@ -420,45 +420,7 @@ void PlayerPromotions::RemoveUnlimitedPromotionChoiceUnitType(Int type) {
 
 }
 
-namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x236e800
-bool GrantUnitTypeUnlimitedPromotionChoices::Initialize(std::optional<Simulation::Int> unit_type) {
-    type = unit_type.value_or(-1);
-    return true;
-}
-
-// Linux XP2 RVA 0x236e870
-bool GrantUnitTypeUnlimitedPromotionChoices::Apply(Simulation::PlayerPromotions& player) const {
-    player.AddUnlimitedPromotionChoiceUnitType(type);
-    return true;
-}
-
-// Linux XP2 RVA 0x236e890
-bool GrantUnitTypeUnlimitedPromotionChoices::Remove(Simulation::PlayerPromotions& player) const {
-    player.RemoveUnlimitedPromotionChoiceUnitType(type);
-    return true;
-}
-
-// Linux XP2 RVA 0x2370e70
-bool PlayerUnitsGrantRandomBasePromotion::Initialize(std::optional<Simulation::Int> unit_type) {
-    type = unit_type.value_or(-1);
-    return true;
-}
-
-// Linux XP2 RVA 0x2370ee0
-bool PlayerUnitsGrantRandomBasePromotion::Apply(
-        Simulation::PlayerPromotions& player, Simulation::Initialization::StartingGrants& grants, Simulation::Int owner) const {
-    player.AddRandomBasePromotion(grants, owner, type);
-    return true;
-}
-
-// Linux XP2 RVA 0x2370f00
-bool PlayerUnitsGrantRandomBasePromotion::Remove() const {
-    return false;
-}
-
-} // namespace GameEffects::Effects
 
 namespace Simulation {
 
@@ -1157,54 +1119,3 @@ GameCore::Unit::Experience & Experience::Assign(const GameCore::Unit::Experience
 }
 
 } // namespace GameCore::Unit
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x236e7b0
-const char* GrantUnitTypeUnlimitedPromotionChoices::GetTypeName() { return "EFFECT_GRANT_UNIT_TYPE_UNLIMITED_PROMOTION_CHOICES"; }
-
-// Linux XP2 RVA 0x236e7c0
-void GrantUnitTypeUnlimitedPromotionChoices::GetTypeInfo(GameEffects::TypeInfo& info) {
-    info.Argument("UnitType")
-        .ArgumentType("database")
-        .DatabaseKind("KIND_UNIT")
-        .IsRequired();
-}
-
-// XP2 pending 0x24f1a90
-void GrantUnitTypeUnlimitedPromotionChoices::Construct() {
-    /* XP2 assembly
-    0x24f1a90: push   rbx
-    0x24f1a91: mov    rbx,rdi
-    0x24f1a94: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24f1a99: mov    rax,QWORD PTR [rip+0x162dce0]        # 3b1f780 <vtable for GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices+0xd5f98>
-    0x24f1aa0: add    rax,0x10
-    0x24f1aa4: mov    QWORD PTR [rbx],rax
-    0x24f1aa7: pop    rbx
-    0x24f1aa8: ret
-    */
-    ::xp2::unimplemented(0x24f1a90);
-}
-
-// Linux XP2 RVA 0x2370e50
-const char* PlayerUnitsGrantRandomBasePromotion::GetTypeName() { return "EFFECT_GRANT_RANDOM_BASE_PROMOTION"; }
-
-// Linux XP2 RVA 0x2370e60
-void PlayerUnitsGrantRandomBasePromotion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24f96c0
-void PlayerUnitsGrantRandomBasePromotion::Construct() {
-    /* XP2 assembly
-    0x24f96c0: push   rbx
-    0x24f96c1: mov    rbx,rdi
-    0x24f96c4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24f96c9: mov    rax,QWORD PTR [rip+0x16159c0]        # 3b0f090 <vtable for GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion+0xc49d0>
-    0x24f96d0: add    rax,0x10
-    0x24f96d4: mov    QWORD PTR [rbx],rax
-    0x24f96d7: pop    rbx
-    0x24f96d8: ret
-    */
-    ::xp2::unimplemented(0x24f96c0);
-}
-
-} // namespace GameEffects::Effects

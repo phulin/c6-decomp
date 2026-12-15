@@ -409,7 +409,7 @@ rva	implementation	test	status	limits	header
 0x2434990	GameEffects::Effects::GrantUnitInEachDistrict::~GrantUnitInEachDistrict	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/GreatPersonActions.hpp
 0x24349b0	GameEffects::Effects::GrantUnitNaturalWonderYield::~GrantUnitNaturalWonderYield	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/Movement.hpp
 0x24349d0	GameEffects::Effects::GrantUnitTerrainYield::~GrantUnitTerrainYield	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/Movement.hpp
-0x24349f0	GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices::~GrantUnitTypeUnlimitedPromotionChoices	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameCore/Player/Espionage.hpp
+0x24349f0	GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices::~GrantUnitTypeUnlimitedPromotionChoices	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/Espionage.hpp
 0x2434a10	GameEffects::Effects::GrantUnitWithExperience::~GrantUnitWithExperience	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/UnitProgression.hpp
 0x2434a30	GameEffects::Effects::GrantYield::~GrantYield	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameCore/Player/Goody_Hut.hpp
 0x2434a50	GameEffects::Effects::GrantYieldBasedOnCurrentYieldRate::~GrantYieldBasedOnCurrentYieldRate	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameCore/Player/Goody_Hut.hpp
@@ -432,7 +432,7 @@ rva	implementation	test	status	limits	header
 0x2434cc0	GameEffects::Effects::PlayerDistrictCreateUnit::~PlayerDistrictCreateUnit	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/Production.hpp
 0x2434ce0	GameEffects::Effects::PlayerDistrictCreateYield::~PlayerDistrictCreateYield	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/Production.hpp
 0x2434d00	GameEffects::Effects::PlayerEffect::~PlayerEffect	tools/effect_lifetimes.py	implemented	Abstract deleting slot traps.	GameEffects/Effects/PlayerEffect.hpp
-0x2434d10	GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion::~PlayerUnitsGrantRandomBasePromotion	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameCore/Player/Espionage.hpp
+0x2434d10	GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion::~PlayerUnitsGrantRandomBasePromotion	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/Espionage.hpp
 0x2434d30	GameEffects::Effects::PurchaseProductionInCity::~PurchaseProductionInCity	tools/effect_lifetimes.py	implemented	Virtual destructor. Simulator adapter owns the context.	GameEffects/Effects/PurchaseProductionInCity.hpp
 0x2434d50	GameEffects::Effects::RestoreUnitMovement::~RestoreUnitMovement	tools/effect_lifetimes.py	implemented	Virtual deletion through UnitEffect. No bound simulator context.	GameEffects/Effects/Attachment.hpp
 0x2434dc0	GameEffects::Effects::TreatCapitalAsHolyCity::~TreatCapitalAsHolyCity	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/Religion.hpp

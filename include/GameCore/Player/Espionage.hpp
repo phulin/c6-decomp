@@ -141,38 +141,7 @@ struct PlayerPromotions {
 
 }
 
-namespace GameEffects::Effects {
 
-// The argument processor supplies the resolved UnitType index.
-// Linux XP2 RVA 0x24349f0
-struct GrantUnitTypeUnlimitedPromotionChoices {
-    std::int32_t type = -1;
-    bool Initialize(std::optional<std::int32_t> unit_type);
-    bool Apply(Simulation::PlayerPromotions&) const;
-    bool Remove(Simulation::PlayerPromotions&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f1a90
-    static void Construct();
-};
-
-// Linux XP2 RVA 0x2434d10
-struct PlayerUnitsGrantRandomBasePromotion {
-    std::int32_t type = -1;
-    bool Initialize(std::optional<std::int32_t> unit_type);
-    bool Apply(Simulation::PlayerPromotions&, Simulation::Initialization::StartingGrants&, std::int32_t owner) const;
-    bool Remove() const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f96c0
-    static void Construct();
-};
-
-} // namespace GameEffects::Effects
 
 namespace GameCore::Unit {
 

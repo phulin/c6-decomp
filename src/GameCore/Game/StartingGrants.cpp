@@ -34,6 +34,7 @@
 #include "GameCore/Player/Discovery.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
+#include "GameEffects/Effects/Espionage.hpp"
 
 #include <algorithm>
 #include <cmath>

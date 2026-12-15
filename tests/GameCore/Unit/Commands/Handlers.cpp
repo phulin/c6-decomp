@@ -1,6 +1,7 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameEffects/Effects/UnitProgression.hpp"
+#include "GameEffects/Effects/Espionage.hpp"
 
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

@@ -74,3 +74,6 @@ int main() {
 // XP2 test 0x24eef40 GrantSpy::GrantSpy
 
 // XP2 test 0x25a1f70 KillEmergencyTargetSpyInCity::KillEmergencyTargetSpyInCity
+
+// XP2 test 0x24f1a90 GrantUnitTypeUnlimitedPromotionChoices::GrantUnitTypeUnlimitedPromotionChoices
+// XP2 test 0x24f96c0 PlayerUnitsGrantRandomBasePromotion::PlayerUnitsGrantRandomBasePromotion

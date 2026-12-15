@@ -18425,8 +18425,8 @@ rva	module	origin
 0x236e3a0	GameEffects/Effects/Movement	method
 0x236e590	GameEffects/Effects/Movement	method
 0x236e5a0	GameEffects/Effects/Movement	method
-0x236e7b0	GameCore/Player/Espionage	method
-0x236e7c0	GameCore/Player/Espionage	method
+0x236e7b0	GameEffects/Effects/Espionage	method
+0x236e7c0	GameEffects/Effects/Espionage	method
 0x236e8b0	GameEffects/Effects/UnitProgression	method
 0x236e8c0	GameEffects/Effects/UnitProgression	method
 0x236ebd0	GameCore/Player/Goody_Hut	method
@@ -18476,8 +18476,8 @@ rva	module	origin
 0x23709a0	GameEffects/Effects/Production	method
 0x2370b40	GameEffects/Effects/Production	method
 0x2370b50	GameEffects/Effects/Production	method
-0x2370e50	GameCore/Player/Espionage	method
-0x2370e60	GameCore/Player/Espionage	method
+0x2370e50	GameEffects/Effects/Espionage	method
+0x2370e60	GameEffects/Effects/Espionage	method
 0x2370f10	GameEffects/Effects/PurchaseProductionInCity	method
 0x2370f20	GameEffects/Effects/PurchaseProductionInCity	method
 0x23710a0	GameEffects/Effects/Attachment	method
@@ -22564,7 +22564,7 @@ rva	module	origin
 0x2434990	GameEffects/Effects/GreatPersonActions	method
 0x24349b0	GameEffects/Effects/Movement	method
 0x24349d0	GameEffects/Effects/Movement	method
-0x24349f0	GameCore/Player/Espionage	method
+0x24349f0	GameEffects/Effects/Espionage	method
 0x2434a10	GameEffects/Effects/UnitProgression	method
 0x2434a30	GameCore/Player/Goody_Hut	method
 0x2434a50	GameCore/Player/Goody_Hut	method
@@ -22589,7 +22589,7 @@ rva	module	origin
 0x2434cc0	GameEffects/Effects/Production	method
 0x2434ce0	GameEffects/Effects/Production	method
 0x2434d00	GameEffects/Effects/World	method
-0x2434d10	GameCore/Player/Espionage	method
+0x2434d10	GameEffects/Effects/Espionage	method
 0x2434d30	GameEffects/Effects/PurchaseProductionInCity	method
 0x2434d50	GameEffects/Effects/Attachment	method
 0x2434d70	GameEffects/Effects/StealPopOnPlotToCreateUnit	method
@@ -30852,7 +30852,7 @@ rva	module	origin
 0x24f1990	GameEffects/Memory/Allocator	method
 0x24f19b0	GameEffects/Memory/Allocator	method
 0x24f1a80	GameEffects/Memory/Allocator	method
-0x24f1a90	GameCore/Player/Espionage	method
+0x24f1a90	GameEffects/Effects/Espionage	method
 0x24f1ae0	GameEffects/Memory/Allocator	method
 0x24f1af0	GameEffects/Registry	method
 0x24f1b60	GameEffects/Factories/EffectFactory	method
@@ -31243,7 +31243,7 @@ rva	module	origin
 0x24f95a0	GameEffects/Memory/Allocator	method
 0x24f95d0	GameEffects/Memory/Allocator	method
 0x24f95f0	GameEffects/Memory/Allocator	method
-0x24f96c0	GameCore/Player/Espionage	method
+0x24f96c0	GameEffects/Effects/Espionage	method
 0x24f9710	GameEffects/Memory/Allocator	method
 0x24f9720	GameEffects/Registry	method
 0x24f9790	GameEffects/Factories/EffectFactory	method

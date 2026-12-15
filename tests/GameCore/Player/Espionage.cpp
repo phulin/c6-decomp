@@ -1,5 +1,6 @@
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Elimination.hpp"
+#include "GameEffects/Effects/Espionage.hpp"
 
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -453,7 +454,3 @@ int main() {
 // XP2 test 0x2c180e0 Experience::~Experience
 // XP2 test 0x2c18dd0 Experience::toString
 // XP2 test 0x2c3b410 Experience::operator=
-
-// XP2 test 0x24f1a90 GrantUnitTypeUnlimitedPromotionChoices::GrantUnitTypeUnlimitedPromotionChoices
-
-// XP2 test 0x24f96c0 PlayerUnitsGrantRandomBasePromotion::PlayerUnitsGrantRandomBasePromotion
