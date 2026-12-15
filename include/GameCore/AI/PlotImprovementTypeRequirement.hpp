@@ -7,25 +7,18 @@ namespace GameCore::AI {
 
 class PlotImprovementTypeRequirement : public GameCore::AI::GameRequirementAnalysis {
 public:
-    class ImprovementTypeData;
-    // XP2 declaration 0x20f0da0
+    struct ImprovementTypeData;
     // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    // XP2 declaration 0x20f0ee0
+    DataPtr InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList& newArguments) const override;
     // DWARF: virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    // XP2 declaration 0x20f0f30
+    bool MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const override;
     // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
+    DataPtr clone(DataPtr data) const override;
 };
 
-class PlotImprovementTypeRequirement::ImprovementTypeData : public GameCore::AI::GameRequirementAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20f3580
+struct PlotImprovementTypeRequirement::ImprovementTypeData : public GameRequirementAnalysis::AnalysisData {
     ImprovementTypeData();
-    // XP2 declaration 0x20f3c30
-    virtual ~ImprovementTypeData();
-private:
+    ~ImprovementTypeData() override;
     GameCore::ImprovementTypes m_improvement;  // 0x8
 };
 

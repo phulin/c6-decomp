@@ -15,6 +15,11 @@
 #include "GameCore/AI/PlayerUnitsAnalyzer.hpp"
 #include "GameCore/AI/PlotAdjacentToOwnerRequirement.hpp"
 #include "GameCore/AI/PlotHasDistrict.hpp"
+#include "GameCore/AI/PlotTerrainMatchRequirement.hpp"
+#include "GameCore/AI/PlotFeatureRequirement.hpp"
+#include "GameCore/AI/PlotImprovementTypeRequirement.hpp"
+#include "GameCore/AI/PlotDistrictTypeRequirement.hpp"
+#include "GameCore/AI/PlotResourceTypeRequirement.hpp"
 #include "GameCore/AI/UnitCombatAnalyzer.hpp"
 #include "GameCore/AI/UnitPromotionClassMatchesRequirement.hpp"
 #include "GameCore/AI/AdjustBuildingYieldEffect.hpp"
@@ -3305,22 +3310,27 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_WONDER"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_RIVER"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_DISTRICT_TAG_MATCHES"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_DISTRICT_TYPE_MATCHES"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_FEATURE_TYPE_MATCHES"), nullptr);
+    static PlotDistrictTypeRequirement plotDistrictType;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_DISTRICT_TYPE_MATCHES"), &plotDistrictType);
+    static PlotFeatureRequirement plotFeature;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_FEATURE_TYPE_MATCHES"), &plotFeature);
     static PlotHasDistrict plotDistrictExists;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_HAS_ANY_DISTRICT"), &plotDistrictExists);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_HAS_ANY_IMPROVEMENT"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IMPROVEMENT_TAG_MATCHES"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IMPROVEMENT_TYPE_MATCHES"), nullptr);
+    static PlotImprovementTypeRequirement plotImprovementType;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IMPROVEMENT_TYPE_MATCHES"), &plotImprovementType);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IS_APPEAL_BETWEEN"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IS_COAST"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IS_HILLS"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_CLASS_TYPE_MATCHES"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IMPROVED_RESOURCE_CLASS_TYPE_MATCHES"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_TYPE_MATCHES"), nullptr);
+    static PlotResourceTypeRequirement plotResourceType;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_TYPE_MATCHES"), &plotResourceType);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_VISIBLE"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_TERRAIN_TYPE_MATCHES"), nullptr);
+    static PlotTerrainMatchRequirement plotTerrainMatch;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_TERRAIN_TYPE_MATCHES"), &plotTerrainMatch);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_TRADE_ROUTE_BETWEEN_ALLIANCE_PARTNERS"), nullptr);
     static UnitPromotionClassMatchesRequirement unitPromotionClass;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_UNIT_PROMOTION_CLASS_MATCHES"), &unitPromotionClass);

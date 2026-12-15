@@ -85,6 +85,11 @@
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/GameCollectionAnalysis.hpp"
+#include "GameCore/AI/PlotTerrainMatchRequirement.hpp"
+#include "GameCore/AI/PlotFeatureRequirement.hpp"
+#include "GameCore/AI/PlotImprovementTypeRequirement.hpp"
+#include "GameCore/AI/PlotDistrictTypeRequirement.hpp"
+#include "GameCore/AI/PlotResourceTypeRequirement.hpp"
 #include "GameCore/AI/OwnerAnalyzer.hpp"
 #include "GameCore/AI/AdjustCityYieldEffect.hpp"
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
@@ -5766,6 +5771,100 @@ void districtYieldModifiers() {
     rules.defs.catalog.game.map_instance = nullptr;
 }
 
+void plotYieldRequirements() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Utilities::MakeHash;
+    constexpr auto type = "MODIFIER_PLAYER_DISTRICT_ADJUST_BASE_YIELD_CHANGE";
+    YieldModifierRules rules({{"COLLECTION_OWNER", "EFFECT_ADJUST_DISTRICT_BASE_YIELD_CHANGE", type}});
+    rules.defs.append(GetTerrainDefinitions(), [](auto& row) { row.SetTerrainType("TERRAIN_COAST"); });
+    rules.defs.append(GetFeatureDefinitions(), [](auto& row) { row.SetFeatureType("FEATURE_FOREST"); });
+    rules.defs.append(GetImprovementDefinitions(), [](auto& row) { row.SetImprovementType("IMPROVEMENT_FARM"); });
+    rules.defs.append(GetDistrictDefinitions(), [](auto& row) { row.SetDistrictType("DISTRICT_HARBOR"); });
+    rules.defs.append(GetResourceDefinitions(), [](auto& row) { row.SetResourceType("RESOURCE_RICE"); });
+    Fixture f;
+    MinorCityCenter city(f);
+    Wonders::World land{city.builder};
+    Harvest::World harvest{city.builder, city.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    const auto* site = map.BorrowPlot(f.map.GetPlotIndex(13, 8));
+    auto& tile = f.rules.plots.at(site->plot.index);
+    py::DistrictState harbor{1, true};
+    PlotTerrainMatchRequirement ground;
+    PlotFeatureRequirement feature;
+    PlotImprovementTypeRequirement improvement;
+    PlotDistrictTypeRequirement district;
+    PlotResourceTypeRequirement resource;
+    auto& system = rules.effects->GetRequirementSystem();
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    auto& proposed = changes.emplace_back();
+    proposed.PlotIndex = site->plot.index;
+    proposed.AddedDistrict = GameCore::DistrictTypes{1};
+    proposed.AddedImprovement = GameCore::ImprovementTypes{0};
+    const auto exercise = [&](GameRequirementAnalysis& test, const char* requirement, const char* key,
+                              const char* value, bool retainUnknown, auto setMatch) {
+        using Data = std::unique_ptr<const GameRequirementAnalysis::AnalysisData>;
+        analysis.Plot = nullptr;
+        const Data data(test.InitializeData({{key, value}}, {}));
+        const Data unknown(test.InitializeData({{key, "UNKNOWN"}}, {}));
+        const Data absent(test.InitializeData({}, {}));
+        check(data && bool(unknown) == retainUnknown && !absent &&
+              !test.MeetsRequirement(analysis, data.get(), changes), "plot argument and missing plot handling");
+        const Data copy(test.clone(data.get()));
+        check(copy && copy != data, "plot requirement clone owns separate typed data");
+        const auto hash = MakeHash(requirement);
+        auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(key, hash);
+        leaf->arguments.emplace_back(key, value);
+        system.AddRequirementDefinition(leaf);
+        system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+            std::vector<std::string>{key}, requirement, MakeHash("REQUIREMENTSET_TEST_ALL")));
+        ValueManager::ModList rows;
+        check(rules.initialize(rows.emplace_back(), "PLOT_GOLD", type, "4", "YIELD_GOLD", requirement),
+              "register plot requirement on a placement modifier");
+        analysis.Plot = site;
+        setMatch(true);
+        check(test.MeetsRequirement(analysis, copy.get(), changes) &&
+              !test.MeetsRequirement(analysis, unknown.get(), changes) &&
+              !test.MeetsRequirement(analysis, nullptr, changes) &&
+              ValueManager::ModifierValue(analysis, rows, changes).raw == 2 * 256,
+              "matching plot unlocks the normalized placement bonus");
+        setMatch(false);
+        check(!test.MeetsRequirement(analysis, data.get(), changes) &&
+              !ValueManager::ModifierValue(analysis, rows, changes).raw,
+              "live plot mismatch rejects the bonus despite a proposed map change");
+    };
+    exercise(ground, "REQUIREMENT_PLOT_TERRAIN_TYPE_MATCHES", "TerrainType", "TERRAIN_COAST", true,
+             [&](bool match) { tile.terrain = match ? 0 : 1; });
+    const std::unique_ptr<const GameRequirementAnalysis::AnalysisData> unresolved(
+        ground.InitializeData({{"TerrainType", "TERRAIN_UNKNOWN"}}, {}));
+    tile.terrain = -1;
+    check(ground.MeetsRequirement(analysis, unresolved.get(), changes), "terrain compares even the absent index");
+    tile.terrain = 1;
+    exercise(feature, "REQUIREMENT_PLOT_FEATURE_TYPE_MATCHES", "FeatureType", "FEATURE_FOREST", false,
+             [&](bool match) { tile.feature = match ? 0 : -1; });
+    exercise(improvement, "REQUIREMENT_PLOT_IMPROVEMENT_TYPE_MATCHES", "ImprovementType", "IMPROVEMENT_FARM", false,
+             [&](bool match) { tile.improvement = match ? 0 : -1; });
+    exercise(district, "REQUIREMENT_PLOT_DISTRICT_TYPE_MATCHES", "DistrictType", "DISTRICT_HARBOR", true,
+             [&](bool match) { tile.district = match ? &harbor : nullptr; });
+    struct ResourceLog final : GameCore::Context::Globals, GameCore::Interfaces::ILoggingManager1 {
+        GameCore::Interfaces::ILoggingManager1* previous = GetLogging();
+        unsigned calls = 0;
+        ResourceLog() { ms_pkLoggingManager = this; }
+        ~ResourceLog() { ms_pkLoggingManager = previous; }
+        void SetLogFileName(unsigned, const wchar_t*, unsigned, const char*) override {}
+        GameCore::Interfaces::ILogFile1* GetLogFile(unsigned id) override {
+            check(id == 0xfb86ecbfu, "unknown resource diagnostic channel");
+            ++calls;
+            return nullptr;
+        }
+    } logging;
+    exercise(resource, "REQUIREMENT_PLOT_RESOURCE_TYPE_MATCHES", "ResourceType", "RESOURCE_RICE", true,
+             [&](bool match) { tile.resource = match ? 0 : -1; });
+    check(logging.calls == 1 && changes.size() == 1 && !f.gameplay.calls, "plot checks preserve proposals and gameplay RNG");
+}
+
 // stock-city-state-opening-inputs.QaFTXk/events.jsonl, see docs/npc.md.
 // Only these five owners have planner_delay_call records for all four bids.
 void archivedOpeningProduction() {
@@ -8987,6 +9086,7 @@ int main() {
     requestPrototype(true);
     cityYieldModifiers();
     districtYieldModifiers();
+    plotYieldRequirements();
     archivedOpeningProduction();
     decisions();
     trees();

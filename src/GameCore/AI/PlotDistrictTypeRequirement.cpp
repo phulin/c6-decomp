@@ -1,9 +1,16 @@
 #include "GameCore/AI/PlotDistrictTypeRequirement.hpp"
 
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x20f0350
-GameCore::AI::GameRequirementAnalysis::DataPtr PlotDistrictTypeRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+// Linux XP2 RVA 0x20f0350
+GameRequirementAnalysis::DataPtr PlotDistrictTypeRequirement::InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
     /* XP2 assembly
     0x20f0350: push   rbp
     0x20f0351: push   r15
@@ -94,102 +101,38 @@ GameCore::AI::GameRequirementAnalysis::DataPtr PlotDistrictTypeRequirement::Init
     0x20f048d: mov    rdi,rbx
     0x20f0490: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x20f0350);
+    const auto found = arguments.find("DistrictType");
+    if (found == arguments.end()) return nullptr;
+    auto data = std::make_unique<DistrictTypeData>();
+    for (const auto& row : Definitions::GetDistrictDefinitions()) {
+        if (found->second != row->GetDistrictType()) continue;
+        data->m_district = DistrictTypes(row->GetCollectionIndex());
+        return data.release();
+    }
+    // XP2 leaves this field unwritten on a miss. Keep invalid rules from matching.
+    data->m_district = DistrictTypes{-1};
+    return data.release();
 }
 
-// XP2 pending 0x20f04a0
-bool PlotDistrictTypeRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
-    /* XP2 assembly
-    0x20f04a0: push   r14
-    0x20f04a2: push   rbx
-    0x20f04a3: push   rax
-    0x20f04a4: mov    r14,rdx
-    0x20f04a7: mov    rbx,rsi
-    0x20f04aa: mov    rdi,QWORD PTR [rbx+0x88]
-    0x20f04b1: test   rdi,rdi
-    0x20f04b4: je     20f04f0
-    0x20f04b6: mov    rax,QWORD PTR [rdi]
-    0x20f04b9: call   QWORD PTR [rax+0x38]
-    0x20f04bc: mov    rdi,rax
-    0x20f04bf: call   1f985f0 <GameCore::Map::Plot::CityAttributes::GetDistrictType() const@plt>
-    0x20f04c4: mov    ecx,eax
-    0x20f04c6: xor    eax,eax
-    0x20f04c8: test   r14,r14
-    0x20f04cb: je     20f04f2
-    0x20f04cd: cmp    ecx,0xffffffff
-    0x20f04d0: je     20f04f2
-    0x20f04d2: mov    rdi,QWORD PTR [rbx+0x88]
-    0x20f04d9: mov    rax,QWORD PTR [rdi]
-    0x20f04dc: call   QWORD PTR [rax+0x38]
-    0x20f04df: mov    rdi,rax
-    0x20f04e2: call   1f985f0 <GameCore::Map::Plot::CityAttributes::GetDistrictType() const@plt>
-    0x20f04e7: cmp    eax,DWORD PTR [r14+0x8]
-    0x20f04eb: sete   al
-    0x20f04ee: jmp    20f04f2
-    0x20f04f0: xor    eax,eax
-    0x20f04f2: add    rsp,0x8
-    0x20f04f6: pop    rbx
-    0x20f04f7: pop    r14
-    0x20f04f9: ret
-    */
-    xp2::unimplemented(0x20f04a0);
+// Linux XP2 RVA 0x20f04a0
+bool PlotDistrictTypeRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const DistrictTypeData*>(baseData);
+    if (!analysis.Plot) return false;
+    const int district = analysis.Plot->GetDistrictType();
+    return data && district != -1 && analysis.Plot->GetDistrictType() == int(data->m_district);
 }
 
-// XP2 pending 0x20f0500
-GameCore::AI::GameRequirementAnalysis::DataPtr PlotDistrictTypeRequirement::clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const {
-    /* XP2 assembly
-    0x20f0500: push   r14
-    0x20f0502: push   rbx
-    0x20f0503: push   rax
-    0x20f0504: mov    r14,rsi
-    0x20f0507: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x20f050c: lea    rdx,[rip+0xd24283]        # 2e14796 <std::__1::piecewise_construct+0x1>
-    0x20f0513: mov    edi,0x10
-    0x20f0518: mov    ecx,0x4c0
-    0x20f051d: mov    r8d,0x33
-    0x20f0523: xor    r9d,r9d
-    0x20f0526: mov    esi,eax
-    0x20f0528: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x20f052d: mov    rbx,rax
-    0x20f0530: mov    rdi,rbx
-    0x20f0533: call   1e32780 <GameCore::AI::PlotDistrictTypeRequirement::DistrictTypeData::DistrictTypeData()@plt>
-    0x20f0538: mov    eax,DWORD PTR [r14+0x8]
-    0x20f053c: mov    DWORD PTR [rbx+0x8],eax
-    0x20f053f: mov    rax,rbx
-    0x20f0542: add    rsp,0x8
-    0x20f0546: pop    rbx
-    0x20f0547: pop    r14
-    0x20f0549: ret
-    */
-    xp2::unimplemented(0x20f0500);
+// Linux XP2 RVA 0x20f0500
+GameRequirementAnalysis::DataPtr PlotDistrictTypeRequirement::clone(DataPtr data) const {
+    auto copy = std::make_unique<DistrictTypeData>();
+    copy->m_district = static_cast<const DistrictTypeData*>(data)->m_district;
+    return copy.release();
 }
 
-// XP2 pending 0x20f34b0
-PlotDistrictTypeRequirement::DistrictTypeData::DistrictTypeData() {
-    /* XP2 assembly
-    0x20f34b0: push   rbx
-    0x20f34b1: mov    rbx,rdi
-    0x20f34b4: call   1e48480 <GameCore::AI::GameRequirementAnalysis::AnalysisData::AnalysisData()@plt>
-    0x20f34b9: mov    rax,QWORD PTR [rip+0x1a1eda0]        # 3b12260 <vtable for GameCore::AI::PlotDistrictTypeRequirement::DistrictTypeData+0xfc838>
-    0x20f34c0: add    rax,0x10
-    0x20f34c4: mov    QWORD PTR [rbx],rax
-    0x20f34c7: pop    rbx
-    0x20f34c8: ret
-    */
-    xp2::unimplemented(0x20f34b0);
-}
+// Linux XP2 RVA 0x20f34b0
+PlotDistrictTypeRequirement::DistrictTypeData::DistrictTypeData() = default;
 
-// XP2 pending 0x20f3b80
-PlotDistrictTypeRequirement::DistrictTypeData::~DistrictTypeData() {
-    /* XP2 assembly
-    0x20f3b80: push   rbx
-    0x20f3b81: mov    rbx,rdi
-    0x20f3b84: call   1e244e0 <GameCore::AI::GameRequirementAnalysis::AnalysisData::~AnalysisData()@plt>
-    0x20f3b89: mov    rdi,rbx
-    0x20f3b8c: pop    rbx
-    0x20f3b8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x20f3b80);
-}
+// Linux XP2 RVA 0x20f3b80
+PlotDistrictTypeRequirement::DistrictTypeData::~DistrictTypeData() = default;
 
 } // namespace GameCore::AI

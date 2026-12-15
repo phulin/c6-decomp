@@ -7,25 +7,18 @@ namespace GameCore::AI {
 
 class PlotResourceTypeRequirement : public GameCore::AI::GameRequirementAnalysis {
 public:
-    class ResourceTypeData;
-    // XP2 declaration 0x20f18e0
+    struct ResourceTypeData;
     // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    // XP2 declaration 0x20f1a70
+    DataPtr InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList& newArguments) const override;
     // DWARF: virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    // XP2 declaration 0x20f1ac0
+    bool MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const override;
     // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
+    DataPtr clone(DataPtr data) const override;
 };
 
-class PlotResourceTypeRequirement::ResourceTypeData : public GameCore::AI::GameRequirementAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20f3690
+struct PlotResourceTypeRequirement::ResourceTypeData : public GameRequirementAnalysis::AnalysisData {
     ResourceTypeData();
-    // XP2 declaration 0x20f3d60
-    virtual ~ResourceTypeData();
-private:
+    ~ResourceTypeData() override;
     GameCore::ResourceTypes m_resource;  // 0x8
 };
 

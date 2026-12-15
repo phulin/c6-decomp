@@ -7,25 +7,18 @@ namespace GameCore::AI {
 
 class PlotTerrainMatchRequirement : public GameCore::AI::GameRequirementAnalysis {
 public:
-    class TerrainTypeData;
-    // XP2 declaration 0x20f1b80
+    struct TerrainTypeData;
     // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    // XP2 declaration 0x20f1c90
+    DataPtr InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList& newArguments) const override;
     // DWARF: virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    // XP2 declaration 0x20f1cc0
+    bool MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const override;
     // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
+    DataPtr clone(DataPtr data) const override;
 };
 
-class PlotTerrainMatchRequirement::TerrainTypeData : public GameCore::AI::GameRequirementAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20f36b0
+struct PlotTerrainMatchRequirement::TerrainTypeData : public GameRequirementAnalysis::AnalysisData {
     TerrainTypeData();
-    // XP2 declaration 0x20f3d80
-    virtual ~TerrainTypeData();
-private:
+    ~TerrainTypeData() override;
     GameCore::TerrainTypes m_terrain;  // 0x8
 };
 
