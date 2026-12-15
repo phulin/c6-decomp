@@ -5407,13 +5407,65 @@ void archivedOpeningProduction() {
         start.starting_population_capital = 1;
         start.starting_amenities_capital = 0;
         units.max_melee = start.GetStartingMeleeStrengthMinor();
-        for (unsigned id : {1u, 2u}) units.units.try_emplace(id, 0, int(warrior), id);
+        f.config.participants = f.game.lists.ever_alive = {0};
+        f.turns.players[0].alive = owner.ever_alive = true;
+        owner.game = &f.game;
+        if (!owner.player_signals) owner.player_signals = std::make_unique<GameCore::Player::Signals>();
+        auto& signals = owner.GetSignals();
+        Wonders::World land{center.builder};
+        Harvest::World harvest{center.builder, center.visibility};
+        GameCore::Map::Terrain::Builder terrain{harvest, land};
+        GameCore::Map::Instance map{f.map, terrain};
+        f.game.map_instance = &map;
+        struct RestoreMap {
+            GameCore::Map::Instance*& slot;
+            GameCore::Map::Instance* previous;
+            ~RestoreMap() { slot = previous; }
+        } restoreMap{defs.catalog.game.map_instance, std::exchange(defs.catalog.game.map_instance, &map)};
+        center.builder.definitions.resize(1);
+        center.builder.definitions[0].camp = true;
+        center.builder.areas.try_emplace(3);
+        for (auto& tile : center.builder.tiles) tile.area = 3;
+        GameCore::Unit::Sight::Manager sight{f.grants, f.rules, center.visibility};
+        f.grants.unit_sight = &sight;
+        f.grants.plot = [&](const GameCore::Unit::Instance&, const GameCore::Map::IInstance::Plot& plot) {
+            return init::PlacementPlot{.area = 3, .terrain = f.rules.plots.at(plot.index).terrain};
+        };
+        f.grants.types.resize(GetUnitDefinitions().GetCount());
+        f.grants.types[int(warrior)] = {.hash = f.unit_defs[int(warrior)].hash,
+            .formation_class = MakeHash("FORMATION_CLASS_LAND_COMBAT"), .base_moves = 2, .combat = 20, .sight = 2,
+            .zoc = true, .capture = true, .attack = true, .promotion_class = "PROMOTION_CLASS_MELEE"};
+        // The count is stock. The two neighboring land plots are synthetic.
+        for (const auto location : {f.workers[1].location, f.workers[2].location}) {
+            const auto* soldier = f.grants.InitUnitByName(0, "UNIT_WARRIOR", location);
+            expect(soldier && soldier->GetLocation() == location && soldier->GetType() == int(warrior) &&
+                   center.visibility.GetVisibility(0).IsVisible(location), "placed Warrior sight");
+        }
+        DistrictConstruction::World sites{land, f.zones};
+        GameCore::Formation::Instance formation;
+        GameCore::Rules::Players::Shared::Instance placement{f.map, formation, units.movement.units, 0, 0};
+        CityRangeAttack::DistrictStrength strength{f.grants, placement};
+        Movement::Relations relations{1};
+        GameCore::Definition::TargetTypeCollection types;
         Targets targets;
+        targets.targetTypes = &types;
+        targets.relations = &relations;
         owner.external_targets = &targets;
-        auto& knowledge = targets.EditKnowledgeBase();
-        knowledge.game = &f.game;
-        auto& own = knowledge.m_playerArmies[0];
-        own.Initialize();
+        expect(targets.Initialize(&owner, sites, strength), "target listeners");
+        const auto& knowledge = owner.GetTargets().GetKnowledgeBase();
+        const auto& own = knowledge.GetArmyKnowledge(GameCore::PlayerTypes{0});
+        const auto checkWarriors = [&] {
+            ArmyKnowledge::UnitInfoList observations;
+            expect(own.Units(unsigned(warrior), observations) == 2 && observations[0].UnitId != observations[1].UnitId,
+                   "two distinct Warrior observations");
+            for (const auto& observation : observations) {
+                const auto* soldier = units.FindByID(observation.UnitId);
+                expect(soldier && soldier->GetID() == observation.UnitId && soldier->GetLocation() == observation.Location &&
+                       soldier->health.damage == observation.KnownDamage && !observation.TurnsSinceObservation &&
+                       observation.AreaId == 3 && observation.RegionId == UINT32_MAX &&
+                       observation.MilitaryFormation == GameCore::MilitaryFormationTypes{0}, "fresh live Warrior");
+            }
+        };
         GameCore::Game::GreatPeople people;
         Score::Eras eraScores;
         eraScores.current.resize(1);
@@ -5454,6 +5506,8 @@ void archivedOpeningProduction() {
             f.turns.turn = turn;
             f.control.BeginTurn();
             expect(f.control.DispatchOffTurn() && production.IsReady(), "off-turn production estimates");
+            const auto* trained = std::ranges::find(production, warrior, &UnitEfficiencyInfo::UnitType);
+            expect(trained != production.end() && trained->NumInUse == 2, "Warriors in the live roster");
             const int count = knowledge.GetNumKnownUnits(GameCore::PlayerTypes{0}, warrior);
             expect(count == (turn == 1 ? 0 : 2) && production.GetUnitEfficiency(warrior).raw == 256 &&
                    production.GetUnitEfficiency(ranged).raw == (turn == 1 ? 256 : 199), "combat estimates");
@@ -5462,18 +5516,15 @@ void archivedOpeningProduction() {
                        count * matchups.GetEfficiency(warrior, ranged).raw == 656, "observed efficiency totals");
                 for (const auto& entry : production)
                     expect(!entry.EfficiencyAgainstAllEnemies.raw, "own observations at peace");
+                checkWarriors();
             }
-            // 0x2123035 precedes Targets activation. Project that later refresh
-            // from the roster, retaining the two IDs for the next off-turn.
+            // 0x212303a precedes the first activation scan at 0x21aaef1.
+            signals.turn_activate.Emit(4, true);
+            checkWarriors();
+            for (int priority = 3; priority >= 0; --priority) signals.turn_activate.Emit(priority, true);
             if (turn < row.turn) {
-                for (const auto& [id, unit] : units.units) {
-                    UnitInfo observation;
-                    observation.UnitId = id;
-                    observation.KnownDamage = observation.TurnsSinceObservation = 0;
-                    observation.AreaId = observation.RegionId = 0;
-                    observation.MilitaryFormation = GameCore::MilitaryFormationTypes{0};
-                    own.m_armySize[unit.GetType()].push_back(observation);
-                }
+                signals.turn_deactivate.Emit(-1);
+                checkWarriors();
             }
         }
         expect(production.GetUnitEfficiency(ranged).raw == row.slingerAmount, "Slinger raw efficiency");

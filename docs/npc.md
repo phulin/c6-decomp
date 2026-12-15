@@ -507,13 +507,26 @@ earlier bids.
 `252b4be1913f39caa29210d4c5db559f787cc124f1a62771f882dda6809064fc`)
 records unit estimation at return address `0x212303a` before the priority-four
 Targets refresh. The fixture dispatches the registered off-turn listener
-through `GrandStrategic::DoOffTurn`. The projected Prince roster contains the
-two Ancient Warriors in `BonusMinorStartingUnits`. The minor melee record of
-25 comes from `StartEras`, so training a strength-20 Warrior earns no record
-bonus. Army knowledge starts empty. Between Kumasi's two off-turns the
-fixture copies the two unit IDs and types from the roster into the owner's
-army knowledge. It assumes no known foreign combat units. It omits the
-visibility scan and unit placement.
+through `GrandStrategic::DoOffTurn`. Owner 17 has an activation scan at
+return PC `0x21aaef1`, priorities 3 through 0, and a deactivation scan
+at `0x202111d` before the second estimate. The fixture emits those player
+signals. Priority 4 ages observations before scanning visible ground units.
+Deactivation refreshes them without aging. Both Warriors already count
+toward `NumInUse` on turn one, when the estimator knows none. On Kumasi's
+second off-turn it knows both before the next activation. The check compares
+the distinct full IDs, positions, damage, formation, area, region and zero
+observation ages against the fixture state.
+
+The Ancient `BonusMinorStartingUnits` row grants two Warriors at Prince.
+The extra Warrior requires Emperor. The minor melee record of 25 comes
+from `StartEras`, so training a strength-20 Warrior earns no record bonus.
+The fixture calls `InitUnitByName` on two synthetic neighboring land plots.
+Placement registers the units and their formations and updates player
+visibility through the Warriors' range-two sight. The captures do not
+establish their IDs, positions, visibility footprints or individual ages.
+The fixture assumes no foreign observations and omits the settler, start
+plot search and intervening moves. It stages the city before the scans
+and evaluates founding production after them.
 
 `stock-city-state-opening-context.XShr6b/events.jsonl` (SHA-256
 `07734f0d1f6b8a0e718ca91b04fcab834cd7ab8a6caa8faab52b2131d496d8c8`)
