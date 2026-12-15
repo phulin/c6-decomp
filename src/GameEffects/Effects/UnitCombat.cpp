@@ -181,128 +181,135 @@ bool AdjustUnitIgnoreShores::Remove(Simulation::Movement::Unit& unit) const {
 }
 
 // Linux XP2 RVA 0x2359e00
-bool AdjustUnitNumAttacks::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitNumAttacks::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iNumAttacks = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2359e80
-bool AdjustUnitNumAttacks::Apply(Simulation::Movement::Unit& unit) const {
-    unit.ChangeBonusAttacks(amount);
+bool AdjustUnitNumAttacks::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeBonusAttacks(m_iNumAttacks);
     return true;
 }
 
 // Linux XP2 RVA 0x2359ea0
-bool AdjustUnitNumAttacks::Remove(Simulation::Movement::Unit& unit) const {
-    unit.ChangeBonusAttacks(Simulation::negate(amount));
+bool AdjustUnitNumAttacks::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeBonusAttacks(Simulation::negate(m_iNumAttacks));
     return true;
 }
 
 // Linux XP2 RVA 0x23555d0
-bool AdjustUnitBarbarianCombat::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitBarbarianCombat::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2355650
-bool AdjustUnitBarbarianCombat::Apply(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeVersusBarbarian(amount);
+bool AdjustUnitBarbarianCombat::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeVersusBarbarian(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2355670
-bool AdjustUnitBarbarianCombat::Remove(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeVersusBarbarian(Simulation::negate(amount));
+bool AdjustUnitBarbarianCombat::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeVersusBarbarian(Simulation::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2357a10
-bool AdjustUnitFriendlyTerritoryCombat::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitFriendlyTerritoryCombat::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2357a90
-bool AdjustUnitFriendlyTerritoryCombat::Apply(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeFriendlyTerritoryCombatMod(amount);
+bool AdjustUnitFriendlyTerritoryCombat::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeFriendlyTerritoryCombatMod(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2357ab0
-bool AdjustUnitFriendlyTerritoryCombat::Remove(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeFriendlyTerritoryCombatMod(Simulation::negate(amount));
+bool AdjustUnitFriendlyTerritoryCombat::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeFriendlyTerritoryCombatMod(Simulation::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2358790
-bool AdjustUnitHolyCitiesCombatModifier::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitHolyCitiesCombatModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2358810
-bool AdjustUnitHolyCitiesCombatModifier::Apply(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeNumberHolyCitiesCombatModifier(amount);
+bool AdjustUnitHolyCitiesCombatModifier::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeNumberHolyCitiesCombatModifier(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x2358830
-bool AdjustUnitHolyCitiesCombatModifier::Remove(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeNumberHolyCitiesCombatModifier(Simulation::negate(amount));
+bool AdjustUnitHolyCitiesCombatModifier::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeNumberHolyCitiesCombatModifier(Simulation::negate(m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x2359810
-bool AdjustUnitMilitaryPoliciesCombatModifier::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitMilitaryPoliciesCombatModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2359890
-bool AdjustUnitMilitaryPoliciesCombatModifier::Apply(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeNumberMilitaryPoliciesCombatModifier(amount);
+bool AdjustUnitMilitaryPoliciesCombatModifier::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeNumberMilitaryPoliciesCombatModifier(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23598b0
-bool AdjustUnitMilitaryPoliciesCombatModifier::Remove(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeNumberMilitaryPoliciesCombatModifier(Simulation::negate(amount));
+bool AdjustUnitMilitaryPoliciesCombatModifier::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeNumberMilitaryPoliciesCombatModifier(Simulation::negate(m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x2359b70
-bool AdjustUnitNeighborCombatModifier::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitNeighborCombatModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2359bf0
-bool AdjustUnitNeighborCombatModifier::Apply(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeNumberNeighborCombatModifier(amount);
+bool AdjustUnitNeighborCombatModifier::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeNumberNeighborCombatModifier(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x2359c10
-bool AdjustUnitNeighborCombatModifier::Remove(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeNumberNeighborCombatModifier(Simulation::negate(amount));
+bool AdjustUnitNeighborCombatModifier::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeNumberNeighborCombatModifier(Simulation::negate(m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x2359f90
-bool AdjustUnitPerLuxuryAttackModifier::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitPerLuxuryAttackModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x235a010
-bool AdjustUnitPerLuxuryAttackModifier::Apply(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangePerLuxuryAttackModifier(amount);
+bool AdjustUnitPerLuxuryAttackModifier::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangePerLuxuryAttackModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x235a030
-bool AdjustUnitPerLuxuryAttackModifier::Remove(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangePerLuxuryAttackModifier(Simulation::negate(amount));
+bool AdjustUnitPerLuxuryAttackModifier::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangePerLuxuryAttackModifier(Simulation::negate(m_Amount));
     return true;
 }
 
@@ -325,20 +332,21 @@ bool AdjustUnitPlunderYields::Remove(Simulation::Combat::MeleeUnit& unit) const 
 }
 
 // Linux XP2 RVA 0x235b790
-bool AdjustUnitStrengthReductionForDamageModifier::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitStrengthReductionForDamageModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x235b810
-bool AdjustUnitStrengthReductionForDamageModifier::Apply(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeStrengthReductionForDamageModifier(amount);
+bool AdjustUnitStrengthReductionForDamageModifier::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeStrengthReductionForDamageModifier(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x235b830
-bool AdjustUnitStrengthReductionForDamageModifier::Remove(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeStrengthReductionForDamageModifier(Simulation::negate(amount));
+bool AdjustUnitStrengthReductionForDamageModifier::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeStrengthReductionForDamageModifier(Simulation::negate(m_iAmount));
     return true;
 }
 
@@ -361,92 +369,97 @@ bool AdjustUnitWaterProtection::Remove(Simulation::TurnUnit& unit) const {
 }
 
 // Linux XP2 RVA 0x23cd070
-bool AdjustAdjacentLevyCombatBonus::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustAdjacentLevyCombatBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23cd0f0
-bool AdjustAdjacentLevyCombatBonus::Apply(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeAdjacentLevyCombatModifier(amount);
+bool AdjustAdjacentLevyCombatBonus::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeAdjacentLevyCombatModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cd110
-bool AdjustAdjacentLevyCombatBonus::Remove(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeAdjacentLevyCombatModifier(Simulation::negate(amount));
+bool AdjustAdjacentLevyCombatBonus::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeAdjacentLevyCombatModifier(Simulation::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d2380
-bool AdjustNumberAlliesCombatBonus::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustNumberAlliesCombatBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d2400
-bool AdjustNumberAlliesCombatBonus::Apply(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeNumberAlliesCombatModifier(amount);
+bool AdjustNumberAlliesCombatBonus::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeNumberAlliesCombatModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d2420
-bool AdjustNumberAlliesCombatBonus::Remove(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeNumberAlliesCombatModifier(Simulation::negate(amount));
+bool AdjustNumberAlliesCombatBonus::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeNumberAlliesCombatModifier(Simulation::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d76f0
-bool AdjustUnitAgainstDistrictCombatBonus::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitAgainstDistrictCombatBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d7770
-bool AdjustUnitAgainstDistrictCombatBonus::Apply(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeCombatBonusAgainstDistrict(amount);
+bool AdjustUnitAgainstDistrictCombatBonus::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeCombatBonusAgainstDistrict(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7790
-bool AdjustUnitAgainstDistrictCombatBonus::Remove(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangeCombatBonusAgainstDistrict(Simulation::negate(amount));
+bool AdjustUnitAgainstDistrictCombatBonus::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeCombatBonusAgainstDistrict(Simulation::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d77d0
-bool AdjustUnitAntiAirStrength::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitAntiAirStrength::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d7850
-bool AdjustUnitAntiAirStrength::Apply(Simulation::RangedOperations::Actor& unit) const {
-    Simulation::Combat::ChangeAntiAirStrengthModifier(unit, amount);
+bool AdjustUnitAntiAirStrength::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeAntiAirStrengthModifier(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7870
-bool AdjustUnitAntiAirStrength::Remove(Simulation::RangedOperations::Actor& unit) const {
-    Simulation::Combat::ChangeAntiAirStrengthModifier(unit, Simulation::negate(amount));
+bool AdjustUnitAntiAirStrength::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeAntiAirStrengthModifier(Simulation::negate(m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d8320
-bool AdjustUnitPerUnusedMovementCombatBonus::Initialize(std::int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitPerUnusedMovementCombatBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d83a0
-bool AdjustUnitPerUnusedMovementCombatBonus::Apply(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangePerUnusedMovementCombatModifier(amount);
+bool AdjustUnitPerUnusedMovementCombatBonus::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangePerUnusedMovementCombatModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d83c0
-bool AdjustUnitPerUnusedMovementCombatBonus::Remove(Simulation::Combat::MeleeUnit& unit) const {
-    unit.ChangePerUnusedMovementCombatModifier(Simulation::negate(amount));
+bool AdjustUnitPerUnusedMovementCombatBonus::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangePerUnusedMovementCombatModifier(Simulation::negate(m_Amount));
     return true;
 }
 
@@ -634,7 +647,7 @@ void AdjustUnitCombatStrength::change(Simulation::RangedOperations::Actor& actor
     case Type::melee: unit.ChangeCombatStrengthModifier(delta); break;
     case Type::ranged: unit.ChangeRangedStrengthModifier(delta); break;
     case Type::bombard: unit.health.ChangeBombardStrengthModifier(delta); break;
-    case Type::anti_air: Simulation::Combat::ChangeAntiAirStrengthModifier(actor, delta); break;
+    case Type::anti_air: unit.health.ChangeAntiAirStrengthModifier(delta); break;
     case Type::none: break;
     }
 }
@@ -657,41 +670,11 @@ const char* AdjustAdjacentLevyCombatBonus::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23cd060
 void AdjustAdjacentLevyCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25e3920
-void AdjustAdjacentLevyCombatBonus::Construct() {
-    /* XP2 assembly
-    0x25e3920: push   rbx
-    0x25e3921: mov    rbx,rdi
-    0x25e3924: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x25e3929: mov    rax,QWORD PTR [rip+0x1525c68]        # 3b09598 <vtable for GameEffects::Effects::AdjustAdjacentLevyCombatBonus+0xb1780>
-    0x25e3930: add    rax,0x10
-    0x25e3934: mov    QWORD PTR [rbx],rax
-    0x25e3937: pop    rbx
-    0x25e3938: ret
-    */
-    ::xp2::unimplemented(0x25e3920);
-}
-
 // Linux XP2 RVA 0x23d2360
 const char* AdjustNumberAlliesCombatBonus::GetTypeName() { return "EFFECT_ADJUST_NUMBER_ALLIES_UNIT_COMBAT_BONUS"; }
 
 // Linux XP2 RVA 0x23d2370
 void AdjustNumberAlliesCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25f9970
-void AdjustNumberAlliesCombatBonus::Construct() {
-    /* XP2 assembly
-    0x25f9970: push   rbx
-    0x25f9971: mov    rbx,rdi
-    0x25f9974: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x25f9979: mov    rax,QWORD PTR [rip+0x1521588]        # 3b1af08 <vtable for GameEffects::Effects::AdjustNumberAlliesCombatBonus+0xc0880>
-    0x25f9980: add    rax,0x10
-    0x25f9984: mov    QWORD PTR [rbx],rax
-    0x25f9987: pop    rbx
-    0x25f9988: ret
-    */
-    ::xp2::unimplemented(0x25f9970);
-}
 
 // Linux XP2 RVA 0x2355260
 const char* AdjustUnitAdvancedPillaging::GetTypeName() { return "EFFECT_ADJUST_UNIT_ADVANCED_PILLAGING"; }
@@ -720,62 +703,17 @@ const char* AdjustUnitAgainstDistrictCombatBonus::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23d76e0
 void AdjustUnitAgainstDistrictCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x26102e0
-void AdjustUnitAgainstDistrictCombatBonus::Construct() {
-    /* XP2 assembly
-    0x26102e0: push   rbx
-    0x26102e1: mov    rbx,rdi
-    0x26102e4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x26102e9: mov    rax,QWORD PTR [rip+0x15006a0]        # 3b10990 <vtable for GameEffects::Effects::AdjustUnitAgainstDistrictCombatBonus+0xb3908>
-    0x26102f0: add    rax,0x10
-    0x26102f4: mov    QWORD PTR [rbx],rax
-    0x26102f7: pop    rbx
-    0x26102f8: ret
-    */
-    ::xp2::unimplemented(0x26102e0);
-}
-
 // Linux XP2 RVA 0x23d77b0
 const char* AdjustUnitAntiAirStrength::GetTypeName() { return "EFFECT_ADJUST_UNIT_ANTI_AIR_STRENGTH"; }
 
 // Linux XP2 RVA 0x23d77c0
 void AdjustUnitAntiAirStrength::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2610840
-void AdjustUnitAntiAirStrength::Construct() {
-    /* XP2 assembly
-    0x2610840: push   rbx
-    0x2610841: mov    rbx,rdi
-    0x2610844: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x2610849: mov    rax,QWORD PTR [rip+0x150bbe0]        # 3b1c430 <vtable for GameEffects::Effects::AdjustUnitAntiAirStrength+0xbf308>
-    0x2610850: add    rax,0x10
-    0x2610854: mov    QWORD PTR [rbx],rax
-    0x2610857: pop    rbx
-    0x2610858: ret
-    */
-    ::xp2::unimplemented(0x2610840);
-}
-
 // Linux XP2 RVA 0x23555b0
 const char* AdjustUnitBarbarianCombat::GetTypeName() { return "EFFECT_ADJUST_UNIT_BARBARIAN_COMBAT"; }
 
 // Linux XP2 RVA 0x23555c0
 void AdjustUnitBarbarianCombat::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24b16a0
-void AdjustUnitBarbarianCombat::Construct() {
-    /* XP2 assembly
-    0x24b16a0: push   rbx
-    0x24b16a1: mov    rbx,rdi
-    0x24b16a4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b16a9: mov    rax,QWORD PTR [rip+0x16672a0]        # 3b18950 <vtable for GameEffects::Effects::AdjustUnitBarbarianCombat+0xd6b38>
-    0x24b16b0: add    rax,0x10
-    0x24b16b4: mov    QWORD PTR [rbx],rax
-    0x24b16b7: pop    rbx
-    0x24b16b8: ret
-    */
-    ::xp2::unimplemented(0x24b16a0);
-}
 
 // Linux XP2 RVA 0x2355a40
 const char* AdjustUnitBypassWalls::GetTypeName() { return "EFFECT_ADJUST_UNIT_BYPASS_WALLS"; }
@@ -993,21 +931,6 @@ const char* AdjustUnitFriendlyTerritoryCombat::GetTypeName() { return "EFFECT_AD
 // Linux XP2 RVA 0x2357a00
 void AdjustUnitFriendlyTerritoryCombat::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24ba290
-void AdjustUnitFriendlyTerritoryCombat::Construct() {
-    /* XP2 assembly
-    0x24ba290: push   rbx
-    0x24ba291: mov    rbx,rdi
-    0x24ba294: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24ba299: mov    rax,QWORD PTR [rip+0x1666020]        # 3b202c0 <vtable for GameEffects::Effects::AdjustUnitFriendlyTerritoryCombat+0xdd468>
-    0x24ba2a0: add    rax,0x10
-    0x24ba2a4: mov    QWORD PTR [rbx],rax
-    0x24ba2a7: pop    rbx
-    0x24ba2a8: ret
-    */
-    ::xp2::unimplemented(0x24ba290);
-}
-
 // Linux XP2 RVA 0x2357ad0
 const char* AdjustUnitFriendlyTerritoryStartMovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_FRIENDLY_TERRITORY_START_MOVEMENT"; }
 
@@ -1034,21 +957,6 @@ const char* AdjustUnitHolyCitiesCombatModifier::GetTypeName() { return "EFFECT_A
 
 // Linux XP2 RVA 0x2358780
 void AdjustUnitHolyCitiesCombatModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24bd850
-void AdjustUnitHolyCitiesCombatModifier::Construct() {
-    /* XP2 assembly
-    0x24bd850: push   rbx
-    0x24bd851: mov    rbx,rdi
-    0x24bd854: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24bd859: mov    rax,QWORD PTR [rip+0x1652710]        # 3b0ff70 <vtable for GameEffects::Effects::AdjustUnitHolyCitiesCombatModifier+0xccad8>
-    0x24bd860: add    rax,0x10
-    0x24bd864: mov    QWORD PTR [rbx],rax
-    0x24bd867: pop    rbx
-    0x24bd868: ret
-    */
-    ::xp2::unimplemented(0x24bd850);
-}
 
 // Linux XP2 RVA 0x2358850
 const char* AdjustUnitIgnoreCliffWalls::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNORE_CLIFF_WALLS"; }
@@ -1140,21 +1048,6 @@ const char* AdjustUnitMilitaryPoliciesCombatModifier::GetTypeName() { return "EF
 // Linux XP2 RVA 0x2359800
 void AdjustUnitMilitaryPoliciesCombatModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24c18e0
-void AdjustUnitMilitaryPoliciesCombatModifier::Construct() {
-    /* XP2 assembly
-    0x24c18e0: push   rbx
-    0x24c18e1: mov    rbx,rdi
-    0x24c18e4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c18e9: mov    rax,QWORD PTR [rip+0x1652b38]        # 3b14428 <vtable for GameEffects::Effects::AdjustUnitMilitaryPoliciesCombatModifier+0xd0810>
-    0x24c18f0: add    rax,0x10
-    0x24c18f4: mov    QWORD PTR [rbx],rax
-    0x24c18f7: pop    rbx
-    0x24c18f8: ret
-    */
-    ::xp2::unimplemented(0x24c18e0);
-}
-
 // Linux XP2 RVA 0x2359990
 const char* AdjustUnitMovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_MOVEMENT"; }
 
@@ -1181,21 +1074,6 @@ const char* AdjustUnitNeighborCombatModifier::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x2359b60
 void AdjustUnitNeighborCombatModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24c2e60
-void AdjustUnitNeighborCombatModifier::Construct() {
-    /* XP2 assembly
-    0x24c2e60: push   rbx
-    0x24c2e61: mov    rbx,rdi
-    0x24c2e64: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c2e69: mov    rax,QWORD PTR [rip+0x165ba08]        # 3b1e878 <vtable for GameEffects::Effects::AdjustUnitNeighborCombatModifier+0xda9e0>
-    0x24c2e70: add    rax,0x10
-    0x24c2e74: mov    QWORD PTR [rbx],rax
-    0x24c2e77: pop    rbx
-    0x24c2e78: ret
-    */
-    ::xp2::unimplemented(0x24c2e60);
-}
 
 // Linux XP2 RVA 0x2359d00
 const char* AdjustUnitNoReductionForDamage::GetTypeName() { return "EFFECT_ADJUST_UNIT_NO_REDUCTION_DAMAGE"; }
@@ -1224,62 +1102,17 @@ const char* AdjustUnitNumAttacks::GetTypeName() { return "EFFECT_ADJUST_UNIT_NUM
 // Linux XP2 RVA 0x2359df0
 void AdjustUnitNumAttacks::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24c3e80
-void AdjustUnitNumAttacks::Construct() {
-    /* XP2 assembly
-    0x24c3e80: push   rbx
-    0x24c3e81: mov    rbx,rdi
-    0x24c3e84: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c3e89: mov    rax,QWORD PTR [rip+0x164c978]        # 3b10808 <vtable for GameEffects::Effects::AdjustUnitNumAttacks+0xcc790>
-    0x24c3e90: add    rax,0x10
-    0x24c3e94: mov    QWORD PTR [rbx],rax
-    0x24c3e97: pop    rbx
-    0x24c3e98: ret
-    */
-    ::xp2::unimplemented(0x24c3e80);
-}
-
 // Linux XP2 RVA 0x2359f70
 const char* AdjustUnitPerLuxuryAttackModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_PER_LUXURY_ATTACK_MODIFIER"; }
 
 // Linux XP2 RVA 0x2359f80
 void AdjustUnitPerLuxuryAttackModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24c4940
-void AdjustUnitPerLuxuryAttackModifier::Construct() {
-    /* XP2 assembly
-    0x24c4940: push   rbx
-    0x24c4941: mov    rbx,rdi
-    0x24c4944: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c4949: mov    rax,QWORD PTR [rip+0x164c880]        # 3b111d0 <vtable for GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier+0xcd018>
-    0x24c4950: add    rax,0x10
-    0x24c4954: mov    QWORD PTR [rbx],rax
-    0x24c4957: pop    rbx
-    0x24c4958: ret
-    */
-    ::xp2::unimplemented(0x24c4940);
-}
-
 // Linux XP2 RVA 0x23d8300
 const char* AdjustUnitPerUnusedMovementCombatBonus::GetTypeName() { return "EFFECT_ADJUST_UNIT_PER_UNUSED_MOVEMENT_COMBAT_BONUS"; }
 
 // Linux XP2 RVA 0x23d8310
 void AdjustUnitPerUnusedMovementCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x26148c0
-void AdjustUnitPerUnusedMovementCombatBonus::Construct() {
-    /* XP2 assembly
-    0x26148c0: push   rbx
-    0x26148c1: mov    rbx,rdi
-    0x26148c4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x26148c9: mov    rax,QWORD PTR [rip+0x14f7440]        # 3b0bd10 <vtable for GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus+0xae468>
-    0x26148d0: add    rax,0x10
-    0x26148d4: mov    QWORD PTR [rbx],rax
-    0x26148d7: pop    rbx
-    0x26148d8: ret
-    */
-    ::xp2::unimplemented(0x26148c0);
-}
 
 // Linux XP2 RVA 0x235a050
 const char* AdjustUnitPlunderYields::GetTypeName() { return "EFFECT_ADJUST_UNIT_PLUNDER_YIELDS"; }
@@ -1307,21 +1140,6 @@ const char* AdjustUnitStrengthReductionForDamageModifier::GetTypeName() { return
 
 // Linux XP2 RVA 0x235b780
 void AdjustUnitStrengthReductionForDamageModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24c9b10
-void AdjustUnitStrengthReductionForDamageModifier::Construct() {
-    /* XP2 assembly
-    0x24c9b10: push   rbx
-    0x24c9b11: mov    rbx,rdi
-    0x24c9b14: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c9b19: mov    rax,QWORD PTR [rip+0x16468a8]        # 3b103c8 <vtable for GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier+0xcb8c0>
-    0x24c9b20: add    rax,0x10
-    0x24c9b24: mov    QWORD PTR [rbx],rax
-    0x24c9b27: pop    rbx
-    0x24c9b28: ret
-    */
-    ::xp2::unimplemented(0x24c9b10);
-}
 
 // Linux XP2 RVA 0x235bf30
 const char* AdjustUnitWMDProtection::GetTypeName() { return "EFFECT_ADJUST_UNIT_WMD_PROTECTION"; }

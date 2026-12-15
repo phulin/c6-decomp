@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameEffects/Effects/Attachment.hpp"
+
 #include "GameCore/Unit/CombatModifiers.hpp"
 
 #include <string_view>
@@ -133,102 +135,109 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2433450
-struct AdjustUnitNumAttacks {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Movement::Unit&) const;
-    bool Remove(Simulation::Movement::Unit&) const;
+// Linux XP2 RVA 0x2433450 0x24c3e80
+struct AdjustUnitNumAttacks : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c3e80
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iNumAttacks;
 };
 
-// Linux XP2 RVA 0x2432bf0
-struct AdjustUnitBarbarianCombat {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x2432bf0 0x24b16a0
+struct AdjustUnitBarbarianCombat : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b16a0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2433020
-struct AdjustUnitFriendlyTerritoryCombat {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x2433020 0x24ba290
+struct AdjustUnitFriendlyTerritoryCombat : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ba290
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2433160
-struct AdjustUnitHolyCitiesCombatModifier {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x2433160 0x24bd850
+struct AdjustUnitHolyCitiesCombatModifier : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24bd850
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2433310
-struct AdjustUnitMilitaryPoliciesCombatModifier {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x2433310 0x24c18e0
+struct AdjustUnitMilitaryPoliciesCombatModifier : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c18e0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x24333c0
-struct AdjustUnitNeighborCombatModifier {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x24333c0 0x24c2e60
+struct AdjustUnitNeighborCombatModifier : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c2e60
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2433490
-struct AdjustUnitPerLuxuryAttackModifier {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x2433490 0x24c4940
+struct AdjustUnitPerLuxuryAttackModifier : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c4940
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24334b0
@@ -245,18 +254,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2433730
-struct AdjustUnitStrengthReductionForDamageModifier {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x2433730 0x24c9b10
+struct AdjustUnitStrengthReductionForDamageModifier : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c9b10
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2433820
@@ -273,74 +283,79 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2437360
-struct AdjustAdjacentLevyCombatBonus {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x2437360 0x25e3920
+struct AdjustAdjacentLevyCombatBonus : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e3920
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2437be0
-struct AdjustNumberAlliesCombatBonus {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x2437be0 0x25f9970
+struct AdjustNumberAlliesCombatBonus : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f9970
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2438460
-struct AdjustUnitAgainstDistrictCombatBonus {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x2438460 0x26102e0
+struct AdjustUnitAgainstDistrictCombatBonus : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26102e0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2438480
-struct AdjustUnitAntiAirStrength {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::RangedOperations::Actor&) const;
-    bool Remove(Simulation::RangedOperations::Actor&) const;
+// Linux XP2 RVA 0x2438480 0x2610840
+struct AdjustUnitAntiAirStrength : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2610840
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2438630
-struct AdjustUnitPerUnusedMovementCombatBonus {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x2438630 0x26148c0
+struct AdjustUnitPerUnusedMovementCombatBonus : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26148c0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2432b70

@@ -4,7 +4,6 @@
 #include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Unit/CombatModifiers.hpp"
-#include "GameCore/Combat/Ranged.hpp"
 
 namespace GameEffects::Effects {
 
@@ -76,13 +75,7 @@ bool AdjustUnitCombatStrengthForEra::Change(UnitReference unit, int delta) {
         unit->hero_ranged_modifier = turn.ranged_modifier;
         break;
     case 3: unit->EditCombatModifiers().ChangeBombardStrengthModifier(delta); break;
-    case 4: {
-        if (!services->combat_world) throw std::logic_error("anti-air strength requires combat actors");
-        auto& actor = services->combat_world->actor(moving);
-        if (&actor.xp.state.unit != unit) return false;
-        Simulation::Combat::ChangeAntiAirStrengthModifier(actor, delta);
-        break;
-    }
+    case 4: unit->EditCombatModifiers().ChangeAntiAirStrengthModifier(delta); break;
     }
     return true;
 }

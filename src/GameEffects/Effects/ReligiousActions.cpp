@@ -141,20 +141,21 @@ bool AdjustCityReligionIgnoreCombat::Remove(GameCore::City::Religion& city) cons
 }
 
 // Linux XP2 RVA 0x23a9370
-bool AdjustUnitDirectLoyaltyDamage::Initialize(std::optional<Simulation::ReligiousActions::Id> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustUnitDirectLoyaltyDamage::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a93f0
-bool AdjustUnitDirectLoyaltyDamage::Apply(Simulation::Movement::Unit& unit, Simulation::ReligiousActions::Id maximum) const {
-    unit.modifiers.ChangeDirectLoyaltyDamage(amount, maximum);
+bool AdjustUnitDirectLoyaltyDamage::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeDirectLoyaltyDamage(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a9410
-bool AdjustUnitDirectLoyaltyDamage::Remove(Simulation::Movement::Unit& unit, Simulation::ReligiousActions::Id maximum) const {
-    unit.modifiers.ChangeDirectLoyaltyDamage(Simulation::ReligiousActions::negate(amount), maximum);
+bool AdjustUnitDirectLoyaltyDamage::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeDirectLoyaltyDamage(Simulation::ReligiousActions::negate(m_iAmount));
     return true;
 }
 
@@ -253,21 +254,6 @@ const char* AdjustUnitDirectLoyaltyDamage::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x23a9360
 void AdjustUnitDirectLoyaltyDamage::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2594880
-void AdjustUnitDirectLoyaltyDamage::Construct() {
-    /* XP2 assembly
-    0x2594880: push   rbx
-    0x2594881: mov    rbx,rdi
-    0x2594884: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x2594889: mov    rax,QWORD PTR [rip+0x157f4b0]        # 3b13d40 <vtable for GameEffects::Effects::AdjustUnitDirectLoyaltyDamage+0xc0238>
-    0x2594890: add    rax,0x10
-    0x2594894: mov    QWORD PTR [rbx],rax
-    0x2594897: pop    rbx
-    0x2594898: ret
-    */
-    ::xp2::unimplemented(0x2594880);
-}
 
 // Linux XP2 RVA 0x23d8740
 const char* AdjustUnitsReligiousStrengthByRelionType::GetTypeName() { return "EFFECT_ADJUST_UNITS_RELIGIOUS_STRENGTH_BY_RELIGION_TYPE"; }

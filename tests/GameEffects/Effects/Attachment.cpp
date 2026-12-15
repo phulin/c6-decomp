@@ -462,7 +462,7 @@ void unit_movement() {
     auto& move = f.moving(f.unit);
     move.remaining_q8 = 11;
     move.attacks_remaining = 0;
-    move.bonus_attacks = 1;
+    f.unit.EditCombatModifiers().ChangeBonusAttacks(1);
     f.roster.attacks = [&](unsigned id, int value) {
         check(id == f.unit.id && value == 2, "restore bonus attacks on target");
         f.trace += "attacks ";

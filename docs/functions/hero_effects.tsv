@@ -6,9 +6,9 @@ rva	implementation	test	status	limits
 0x234fb90	GameEffects::Effects::AdjustPlayerProperty::Apply	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Write before shared signed delta signal.
 0x234fc00	GameEffects::Effects::AdjustPlayerProperty::Remove	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Write before shared signed delta signal.
 0x23561c0	GameEffects::Effects::AdjustUnitCombatStrengthForEra::Initialize	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Nine signed amounts, unknown Type defaults melee.
-0x2356690	GameEffects::Effects::AdjustUnitCombatStrengthForEra::Apply	tests/GameEffects/Effects/World.cpp hero_effects, tests/GameCore/Combat/Ranged.cpp era_anti_air	implemented	Recompute current amount. Anti-air requires live combat world.
+0x2356690	GameEffects::Effects::AdjustUnitCombatStrengthForEra::Apply	tests/GameEffects/Effects/World.cpp hero_effects, tests/GameCore/Combat/Ranged.cpp era_anti_air	implemented	Recompute current amount. The actor reads the live unit combat modifier.
 0x2356720	GameEffects::Effects::AdjustUnitCombatStrengthForEra::GetEraAmount	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Game era, first chronological for -1 or 0. Unknown hash contributes zero.
-0x2356810	GameEffects::Effects::AdjustUnitCombatStrengthForEra::Remove	tests/GameEffects/Effects/World.cpp hero_effects, tests/GameCore/Combat/Ranged.cpp era_anti_air	implemented	Recompute current amount. Anti-air requires live combat world.
+0x2356810	GameEffects::Effects::AdjustUnitCombatStrengthForEra::Remove	tests/GameEffects/Effects/World.cpp hero_effects, tests/GameCore/Combat/Ranged.cpp era_anti_air	implemented	Recompute current amount. The actor reads the live unit combat modifier.
 0x235a950	GameEffects::Effects::AdjustUnitProperty::Initialize	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Signed Q8 Amount then Key hash, defaults zero and empty string.
 0x235aa40	GameEffects::Effects::AdjustUnitProperty::Apply	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Live additive property, no signal.
 0x235aa90	GameEffects::Effects::AdjustUnitProperty::Remove	tests/GameEffects/Effects/World.cpp hero_effects	implemented	Live additive property, no signal.

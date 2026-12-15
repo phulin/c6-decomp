@@ -68,8 +68,8 @@ struct Actor {
     bool ignore_district_penalty = false, retreat_when_killed = false, force_retreat = false;
 
     bool cannot_attack = false;
-    Id post_combat_heal = 0;
-    Id anti_air_modifier = 0;
+    Id& post_combat_heal = xp.state.unit.health.post_combat_heal;
+    Id& anti_air_modifier = xp.state.unit.health.anti_air_modifier;
     bool bypass_walls = false, enable_wall_attack = false;
     std::map<Hash, std::uint8_t>& bypass_classes = xp.state.unit.bypass_classes;
     std::map<Hash, std::uint8_t>& wall_attack_classes = xp.state.unit.wall_attack_classes;

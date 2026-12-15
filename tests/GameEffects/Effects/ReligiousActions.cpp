@@ -1,5 +1,7 @@
 #include "GameEffects/Effects/ReligiousActions.hpp"
 #include "AmountEffectFixture.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 #include "UnitOwnerFixture.hpp"
 
 namespace {
@@ -54,15 +56,23 @@ void modifiers() {
     check(city.IsReligionIgnoreCombat() && immunity.Initialize() && immunity.Apply(city) &&
           !city.IsReligionIgnoreCombat() && immunity.Remove(city) && city.IsReligionIgnoreCombat() &&
           !city.IsReligionIgnorePressure(), "combat immunity separate from passive pressure");
-    Simulation::Movement::Unit state;
-    state.modifiers.ChangeDirectLoyaltyDamage(12);
-    GameEffects::Effects::AdjustUnitDirectLoyaltyDamage loyalty;
-    check(loyalty.Initialize() && loyalty.amount == 0 && loyalty.Initialize(25 * 256 + 1) &&
-          loyalty.Apply(state) && state.modifiers.GetDirectLoyaltyDamage() == 30 && loyalty.Remove(state) &&
-          state.modifiers.GetDirectLoyaltyDamage() == 5 && loyalty.Remove(state) &&
-          state.modifiers.GetDirectLoyaltyDamage() == 0, "direct damage clamps each change");
-    check(loyalty.Initialize(-1) && loyalty.amount == -1 && loyalty.Remove(state, 0) &&
-          state.modifiers.GetDirectLoyaltyDamage() == 0, "negative Q8 and maximum override");
+    auto& unit = live.grants.State(0).units.try_emplace(7, 0, 0, 7).first->second;
+    const auto target = live.objects.MakeObject(&unit);
+    auto& state = unit.EditCombatModifiers();
+    using Loyalty = GameEffects::Effects::AdjustUnitDirectLoyaltyDamage;
+    GameCore::Game::GlobalParameters parameters;
+    auto* prior = std::exchange(GameCore::Context::Globals::ms_pkParameters, &parameters);
+    state.ChangeDirectLoyaltyDamage(12);
+    auto zero = Simulation::Test::CreateAmount<Loyalty>(live, nullptr);
+    auto loyalty = Simulation::Test::CreateAmount<Loyalty>(live, "25.00390625");
+    check(zero->Apply(target, 1) && state.GetDirectLoyaltyDamage() == 12 &&
+          loyalty->Apply(target, 1) && state.GetDirectLoyaltyDamage() == 30 && loyalty->Remove(target, 1) &&
+          state.GetDirectLoyaltyDamage() == 5 && loyalty->Remove(target, 1) &&
+          state.GetDirectLoyaltyDamage() == 0, "direct damage clamps each change");
+    auto negative = Simulation::Test::CreateAmount<Loyalty>(live, "-0.00390625");
+    check(negative->Remove(target, 2) && state.GetDirectLoyaltyDamage() == 1 &&
+          negative->Apply(target, 2) && !state.GetDirectLoyaltyDamage(), "negative Q8 and removal");
+    GameCore::Context::Globals::ms_pkParameters = prior;
     f.unchanged_rng();
 }
 
@@ -99,8 +109,6 @@ int main() {
 // XP2 test 0x25efaa0 AdjustCondemnProhibited::AdjustCondemnProhibited
 
 // XP2 test 0x24a99a0 AdjustReligiousCombatLoss::AdjustReligiousCombatLoss
-
-// XP2 test 0x2594880 AdjustUnitDirectLoyaltyDamage::AdjustUnitDirectLoyaltyDamage
 
 // XP2 test 0x2615900 AdjustUnitsReligiousStrengthByRelionType::AdjustUnitsReligiousStrengthByRelionType
 

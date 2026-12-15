@@ -9,7 +9,7 @@ rva	implementation	test	status	limits
 0x23a3800	GameEffects::Effects::AdjustCityReligiousCombatBonus::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23a3880	GameEffects::Effects::AdjustCityReligiousCombatBonus::Apply	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
 0x23a38a0	GameEffects::Effects::AdjustCityReligiousCombatBonus::Remove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
-0x23a9370	GameEffects::Effects::AdjustUnitDirectLoyaltyDamage::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Resolved effect arguments.
+0x23a9370	GameEffects::Effects::AdjustUnitDirectLoyaltyDamage::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	EffectParameters and signed Q8 Amount.
 0x23a93f0	GameEffects::Effects::AdjustUnitDirectLoyaltyDamage::Apply	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
 0x23a9410	GameEffects::Effects::AdjustUnitDirectLoyaltyDamage::Remove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
 0x23cd9c0	GameEffects::Effects::AdjustAnyoneCondemnsFavor::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Resolved effect arguments.
@@ -24,7 +24,7 @@ rva	implementation	test	status	limits
 0x2422270	GameCore::Player::Religion::ChangeCombatLoss	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
 0x2428620	GameCore::City::Religion::SetReligionIgnoreCombat	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
 0x2428680	GameCore::City::Religion::ChangeReligiousCombatBonus	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
-0x2428f80	GameCore::Unit::MovementModifiers::ChangeDirectLoyaltyDamage	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
+0x2428f80	Simulation::Combat::MeleeUnit::ChangeDirectLoyaltyDamage	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Live combat fields on MeleeUnit. Uses Globals::GetParameters with stock fallback 30 when unbound.
 0x242afd0	GameCore::Game::ReligionData::ChangeAnyoneCondemnsFavor	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
 0x242b5e0	GameCore::Game::ReligionData::SetCondemnProhibited	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
 0x242cfe0	GameCore::Player::Religion::ChangeUnitsReligionStrengthByReligion	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Supply initialized vector and valid definition index.
@@ -51,7 +51,7 @@ rva	implementation	test	status	limits
 0x2d91270	GameCore::Unit::Commands::SpreadDissent::MakeRequests	tests/GameCore/Unit/Operations/ReligiousActions.cpp registration	implemented	-
 0x2d91300	GameCore::Unit::Commands::SpreadDissent::MakeParameters	tests/GameCore/Unit/Operations/ReligiousActions.cpp registration	implemented	-
 0x2d91460	GameCore::Unit::Commands::SpreadDissent::InspectTarget	tests/GameCore/Unit/Operations/ReligiousActions.cpp dissent_command	implemented	City center and owner resolved from live plot. Ability query supplied.
-0x2d914c0	GameCore::Unit::MovementModifiers::GetDirectLoyaltyDamage	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
+0x2d914c0	Simulation::Combat::MeleeUnit::GetDirectLoyaltyDamage	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Live combat fields on MeleeUnit.
 0x2d914d0	GameCore::Unit::Commands::SpreadDissent::EditParameters	tests/GameCore/Unit/Operations/ReligiousActions.cpp registration	implemented	-
 0x2d92770	GameCore::Unit::Commands::XP2::CondemnHeretic::Register	tests/GameCore/Unit/Operations/ReligiousActions.cpp registration	implemented	-
 0x2d927f0	GameCore::Unit::Commands::XP2::CondemnHeretic::Create	tests/GameCore/Unit/Operations/ReligiousActions.cpp registration	implemented	-

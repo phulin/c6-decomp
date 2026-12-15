@@ -99,12 +99,6 @@ void Unit::SetIgnoreShores(bool value) { ignore_shores = value; }
 // Linux XP2 RVA 0x293ea00
 bool Unit::CanIgnoreShores() const { return ignore_shores; }
 
-// Linux XP2 RVA 0x2422d60
-void Unit::ChangeBonusAttacks(Int delta) { bonus_attacks = add(bonus_attacks, delta); }
-
-// Linux XP2 RVA 0x2c2c490
-Int Unit::GetBonusAttacks() const { return bonus_attacks; }
-
 } // namespace Movement
 
 namespace RangedOperations {
@@ -190,7 +184,7 @@ void CombatModifiers::Reset() {
     unit.no_reduction_for_damage = false;
     raid.capture_combat = false;
     unit.captured_combat_unit_type = -1;
-    move.bonus_attacks = 0;
+    unit.bonus_attacks = 0;
     actor.force_retreat = false;
     actor.ignore_district_penalty = false;
     move.fight_while_embarked = unit.can_fight_embarked = false;
@@ -201,7 +195,7 @@ void CombatModifiers::Reset() {
     unit.per_holy_city = 0;
     unit.per_military_policy = 0;
     unit.per_neighbor = 0;
-    move.modifiers.direct_loyalty_damage = 0;
+    unit.direct_loyalty_damage = 0;
     unit.attack_district = 0;
     unit.blast_resistance = 0;
     turn.fallout_resistance = 0;
@@ -221,6 +215,12 @@ void CombatModifiers::Reset() {
 namespace Simulation {
 
 namespace Combat {
+
+// Linux XP2 RVA 0x2422d60
+void MeleeUnit::ChangeBonusAttacks(Int delta) { bonus_attacks = add(bonus_attacks, delta); }
+
+// Linux XP2 RVA 0x2c2c490
+Int MeleeUnit::GetBonusAttacks() const { return bonus_attacks; }
 
 // Linux XP2 RVA 0x24224e0
 void SetAdvancedPillaging(UnitPillage::Modifiers& pillage, bool value) { pillage.advanced = value; }
@@ -266,8 +266,8 @@ void MeleeUnit::ChangeBombardStrengthModifier(Int delta) {
 Int MeleeUnit::GetBombardStrengthModifier() const { return bombard_modifier; }
 
 // Linux XP2 RVA 0x24226c0
-void ChangeAntiAirStrengthModifier(RangedOperations::Actor& actor, Int delta) {
-    actor.anti_air_modifier = add(actor.anti_air_modifier, delta);
+void MeleeUnit::ChangeAntiAirStrengthModifier(Int delta) {
+    anti_air_modifier = add(anti_air_modifier, delta);
 }
 
 // Linux XP2 RVA 0x2c2c520

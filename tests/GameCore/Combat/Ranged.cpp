@@ -2948,7 +2948,6 @@ void era_anti_air() {
     f.game.components = &registry;
     GameEffects::ObjectPool pool;
     GameEffects::Instance effects{pool, {.unit_grants = &f.grants}};
-    effects.units()->combat_world = &f.combat_world;
     auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
     definition->arguments = {{"Type", "ANTIAIR"}, {"AtomicEraAmount", "64"}};
     GameEffects::Effects::AdjustUnitCombatStrengthForEra effect;

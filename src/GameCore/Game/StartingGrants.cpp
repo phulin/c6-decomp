@@ -465,6 +465,7 @@ GameCore::Unit::Instance* insert_unit(GrantPlayer& player, Hash id) {
     auto& unit = player.units.try_emplace(id, player.movement.formations.owner, -1, id).first->second;
     ConstructUnit(unit, moving, player.grants);
     moving.movement_owner = &player;
+    moving.combat_unit_id = unit.id;
     return &unit;
 }
 
@@ -1441,6 +1442,7 @@ bool StartingGrants::InitializeUnit(GameCore::Unit::Instance& unit, bool starts_
     GameCore::Unit::SightModifiers::Reset(unit);
     GameCore::Unit::AttackRangeModifiers{unit}.Reset();
     moving.movement_owner = &player;
+    moving.combat_unit_id = unit.id;
     if (game.player_lifecycle.diplomacy)
         moving.modifiers.diplomacy = game.players.at(unit.owner).GetDiplomacy();
     moving.owner = moving.original_owner = unit.owner;

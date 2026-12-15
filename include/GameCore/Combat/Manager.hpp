@@ -189,6 +189,14 @@ struct MeleeUnit {
     std::int32_t higher_visibility = 0, each_visibility = 0;
     std::int32_t bombard_modifier = 0, plunder_percent = 0, blast_resistance = 0;
     std::int32_t captured_combat_unit_type = -1;
+    std::int32_t bonus_attacks = 0, post_combat_heal = 0, anti_air_modifier = 0, direct_loyalty_damage = 0;
+
+    void ChangeBonusAttacks(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetBonusAttacks() const;
+    void ChangePostCombatHeal(std::int32_t delta);
+    void ChangeAntiAirStrengthModifier(std::int32_t delta);
+    void ChangeDirectLoyaltyDamage(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetDirectLoyaltyDamage() const;
 
     [[nodiscard]] std::int32_t GetCombatStrengthModifier() const;
     void ChangeBombardStrengthModifier(std::int32_t delta);

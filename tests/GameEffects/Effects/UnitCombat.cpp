@@ -1,5 +1,7 @@
 #include "GameEffects/Effects/UnitCombat.hpp"
 #include "UnitCombatFixture.hpp"
+#include "UnitOwnerFixture.hpp"
+#include "AmountEffectFixture.hpp"
 
 #include <array>
 #include <stdexcept>
@@ -61,33 +63,71 @@ void movement_effects() {
           "removal adds one even when application hit the floor");
 }
 
+struct UnitAmounts : owner_tests::Fixture {
+    GameCore::AI::ValueManager values{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields plots{map, values};
+    Modifiers::Events::Objects objects{cities, plots, {}};
+    GameEffects::Instance effects{objects.pool, {.unit_grants = &grants}};
+    std::shared_ptr<GameEffects::SimpleModifierDefinition> definition =
+        std::make_shared<GameEffects::SimpleModifierDefinition>();
+    Modifiers::Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(81);
+    GameEffects::EffectParameters params{effects, std::make_shared<Modifiers::DefinitionRef>(definition), owner};
+    GameCore::Unit::Instance& unit = *grants.InitUnit(0, owner_tests::warrior, owner_tests::center);
+    Modifiers::Object subject = objects.MakeObject(&unit);
+    UnitAmounts() {
+        game.player_to_index[0] = game.player_to_id[0] = game.players[0].id = 0;
+    }
+};
+
+template<class Product, class Read>
+void combat_amount(UnitAmounts& live, Read read) {
+    const auto* name = Product::GetTypeName();
+    const auto refs = live.owner.use_count();
+    auto missing = Test::CreateAmount<Product>(live, nullptr);
+    check(missing->Apply(live.subject, 8) && !read() && missing->Remove(live.subject, 8) && !read(), name);
+    auto negative = Test::CreateAmount<Product>(live, "-1.00390625");
+    auto positive = Test::CreateAmount<Product>(live, "3.99609375");
+    check(live.owner.use_count() == refs && negative->Apply(live.subject, 8) && read() == -2 &&
+          negative->Remove(live.subject, 8) && !read(), name);
+    check(positive->Apply(live.subject, 9) && read() == 3 &&
+          positive->Apply(live.subject, 10) && read() == 6, name);
+    live.game.player_to_index[0] = -1;
+    check(!positive->Apply(live.subject, 8) && !positive->Remove(live.subject, 8) && read() == 6, name);
+    live.game.player_to_index[0] = 0;
+    check(positive->Remove(live.subject, 10) && read() == 3 &&
+          positive->Remove(live.subject, 9) && !read(), name);
+}
+
+void combat_amounts() {
+    UnitAmounts live;
+    auto& unit = live.unit;
+    auto& h = unit.EditCombatModifiers();
+    combat_amount<GameEffects::Effects::AdjustAdjacentLevyCombatBonus>(live, [&] { return h.GetAdjacentLevyCombatModifier(); });
+    combat_amount<GameEffects::Effects::AdjustNumberAlliesCombatBonus>(live, [&] { return h.GetNumberAlliesCombatModifier(); });
+    combat_amount<GameEffects::Effects::AdjustUnitAgainstDistrictCombatBonus>(live, [&] { return h.GetCombatBonusAgainstDistrict(); });
+    combat_amount<GameEffects::Effects::AdjustUnitAntiAirStrength>(live, [&] { return h.anti_air_modifier; });
+    combat_amount<GameEffects::Effects::AdjustUnitBarbarianCombat>(live, [&] { return h.GetVersusBarbarian(); });
+    combat_amount<GameEffects::Effects::AdjustUnitFriendlyTerritoryCombat>(live, [&] { return h.GetFriendlyTerritoryCombatMod(); });
+    combat_amount<GameEffects::Effects::AdjustUnitHolyCitiesCombatModifier>(live, [&] { return h.GetNumberHolyCitiesCombatModifier(); });
+    combat_amount<GameEffects::Effects::AdjustUnitMilitaryPoliciesCombatModifier>(live, [&] { return h.GetNumberMilitaryPoliciesCombatModifier(); });
+    combat_amount<GameEffects::Effects::AdjustUnitNeighborCombatModifier>(live, [&] { return h.GetNumberNeighborCombatModifier(); });
+    combat_amount<GameEffects::Effects::AdjustUnitNumAttacks>(live, [&] { return live.moving(unit).GetMaxNumAttacks() - 1; });
+    combat_amount<GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier>(live, [&] { return h.GetPerLuxuryAttackModifier(); });
+    combat_amount<GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus>(live, [&] { return h.GetPerUnusedMovementCombatModifier(); });
+    combat_amount<GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier>(live, [&] { return h.GetStrengthReductionForDamageModifier(); });
+    h.ChangeBonusAttacks(INT32_MAX);
+    h.ChangeBonusAttacks(1);
+    check(h.GetBonusAttacks() == INT32_MIN && live.moving(unit).GetMaxNumAttacks() == INT32_MIN + 1,
+          "movement reads the live wrapped combat bonus");
+    live.unchanged_rng();
+}
+
 void combat_effects() {
     Fixture f;
     auto& h = f.health;
     auto& a = f.actor;
-    auto& u = f.move;
-    amount_effect<GameEffects::Effects::AdjustUnitNumAttacks>(u, [&] { return u.GetBonusAttacks(); }, "attacks");
-    amount_effect<GameEffects::Effects::AdjustUnitBarbarianCombat>(h, [&] { return h.GetVersusBarbarian(); }, "barbarians");
-    amount_effect<GameEffects::Effects::AdjustUnitFriendlyTerritoryCombat>(h, [&] { return h.GetFriendlyTerritoryCombatMod(); },
-                                                    "friendly combat");
-    amount_effect<GameEffects::Effects::AdjustUnitHolyCitiesCombatModifier>(h, [&] { return h.GetNumberHolyCitiesCombatModifier(); },
-                                                      "holy cities");
-    amount_effect<GameEffects::Effects::AdjustUnitMilitaryPoliciesCombatModifier>(h,
-        [&] { return h.GetNumberMilitaryPoliciesCombatModifier(); }, "military policies");
-    amount_effect<GameEffects::Effects::AdjustUnitNeighborCombatModifier>(h, [&] { return h.GetNumberNeighborCombatModifier(); },
-                                                   "neighbors");
-    amount_effect<GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier>(h, [&] { return h.GetPerLuxuryAttackModifier(); }, "luxury");
     amount_effect<GameEffects::Effects::AdjustUnitPlunderYields>(h, [&] { return h.GetPlunderYieldModifier(); }, "plunder");
-    amount_effect<GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier>(h,
-        [&] { return h.GetStrengthReductionForDamageModifier(); }, "damage reduction");
     amount_effect<GameEffects::Effects::AdjustUnitWaterProtection>(f.turn, [&] { return f.turn.GetWaterDamageResistance(); }, "water");
-    amount_effect<GameEffects::Effects::AdjustAdjacentLevyCombatBonus>(h, [&] { return h.GetAdjacentLevyCombatModifier(); }, "levies");
-    amount_effect<GameEffects::Effects::AdjustNumberAlliesCombatBonus>(h, [&] { return h.GetNumberAlliesCombatModifier(); }, "allies");
-    amount_effect<GameEffects::Effects::AdjustUnitAgainstDistrictCombatBonus>(h, [&] { return h.GetCombatBonusAgainstDistrict(); },
-                                                        "district");
-    amount_effect<GameEffects::Effects::AdjustUnitAntiAirStrength>(a, [&] { return GetAntiAirStrengthModifier(a); }, "anti air");
-    amount_effect<GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus>(h,
-        [&] { return h.GetPerUnusedMovementCombatModifier(); }, "unused moves");
     flag_effect<GameEffects::Effects::AdjustUnitAdvancedPillaging>(f.pillage, [&] { return f.pillage.GetAdvancedPillaging(); },
                                             "advanced pillage");
     flag_effect<GameEffects::Effects::AdjustUnitBypassWalls>(a, [&] { return a.IsBypassWalls(); }, "bypass");
@@ -138,20 +178,11 @@ void combat_effects() {
 
 int main() {
     movement_effects();
+    combat_amounts();
     combat_effects();
 }
 
-// XP2 test 0x25e3920 AdjustAdjacentLevyCombatBonus::AdjustAdjacentLevyCombatBonus
-
-// XP2 test 0x25f9970 AdjustNumberAlliesCombatBonus::AdjustNumberAlliesCombatBonus
-
 // XP2 test 0x24b0120 AdjustUnitAdvancedPillaging::AdjustUnitAdvancedPillaging
-
-// XP2 test 0x26102e0 AdjustUnitAgainstDistrictCombatBonus::AdjustUnitAgainstDistrictCombatBonus
-
-// XP2 test 0x2610840 AdjustUnitAntiAirStrength::AdjustUnitAntiAirStrength
-
-// XP2 test 0x24b16a0 AdjustUnitBarbarianCombat::AdjustUnitBarbarianCombat
 
 // XP2 test 0x24b26c0 AdjustUnitBypassWalls::AdjustUnitBypassWalls
 
@@ -173,11 +204,7 @@ int main() {
 
 // XP2 test 0x24b97d0 AdjustUnitForceRetreat::AdjustUnitForceRetreat
 
-// XP2 test 0x24ba290 AdjustUnitFriendlyTerritoryCombat::AdjustUnitFriendlyTerritoryCombat
-
 // XP2 test 0x24ba7f0 AdjustUnitFriendlyTerritoryStartMovement::AdjustUnitFriendlyTerritoryStartMovement
-
-// XP2 test 0x24bd850 AdjustUnitHolyCitiesCombatModifier::AdjustUnitHolyCitiesCombatModifier
 
 // XP2 test 0x24bddb0 AdjustUnitIgnoreCliffWalls::AdjustUnitIgnoreCliffWalls
 
@@ -187,23 +214,11 @@ int main() {
 
 // XP2 test 0x24bedd0 AdjustUnitIgnoreShores::AdjustUnitIgnoreShores
 
-// XP2 test 0x24c18e0 AdjustUnitMilitaryPoliciesCombatModifier::AdjustUnitMilitaryPoliciesCombatModifier
-
 // XP2 test 0x24c23a0 AdjustUnitMovement::AdjustUnitMovement
-
-// XP2 test 0x24c2e60 AdjustUnitNeighborCombatModifier::AdjustUnitNeighborCombatModifier
 
 // XP2 test 0x24c3920 AdjustUnitNoReductionForDamage::AdjustUnitNoReductionForDamage
 
-// XP2 test 0x24c3e80 AdjustUnitNumAttacks::AdjustUnitNumAttacks
-
-// XP2 test 0x24c4940 AdjustUnitPerLuxuryAttackModifier::AdjustUnitPerLuxuryAttackModifier
-
-// XP2 test 0x26148c0 AdjustUnitPerUnusedMovementCombatBonus::AdjustUnitPerUnusedMovementCombatBonus
-
 // XP2 test 0x24c4ea0 AdjustUnitPlunderYields::AdjustUnitPlunderYields
-
-// XP2 test 0x24c9b10 AdjustUnitStrengthReductionForDamageModifier::AdjustUnitStrengthReductionForDamageModifier
 
 // XP2 test 0x24cb620 AdjustUnitWMDProtection::AdjustUnitWMDProtection
 

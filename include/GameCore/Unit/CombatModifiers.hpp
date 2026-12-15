@@ -42,7 +42,6 @@ void SetCannotAttack(RangedOperations::Actor&, bool);
 void SetIgnoreRangedVsDistrictPenalty(RangedOperations::Actor&, bool);
 void SetForceRetreat(RangedOperations::Actor&, bool);
 [[nodiscard]] bool CanForceRetreat(const RangedOperations::Actor&);
-void ChangeAntiAirStrengthModifier(RangedOperations::Actor&, std::int32_t delta);
 [[nodiscard]] std::int32_t GetAntiAirStrengthModifier(const RangedOperations::Actor&);
 [[nodiscard]] std::int32_t GetRangedStrengthModifier(const TurnUnit&);
 void ChangeWMDFalloutResistance(TurnUnit&, std::int32_t delta);

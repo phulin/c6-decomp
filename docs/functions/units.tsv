@@ -258,7 +258,7 @@ rva	implementation	test	status	limits
 0x2bf5590	Simulation::Movement::Unit::IsEligibleToHeal	tests/GameCore/Unit/Movement.cpp CheckManagerRestore	implemented	-
 0x2c12ca0	Simulation::Movement::Unit::IsEmbarked	tests/GameCore/Unit/Movement.cpp CheckUnit, CheckAttributeReports	implemented	Intercept masks the stored flag.
 0x2c12cc0	Simulation::Fortify::IsWaiting	tests/GameCore/Unit/Operations/Fortify.cpp Eligibility	implemented	-
-0x2c27140	Simulation::Movement::Unit::GetMaxNumAttacks	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	Resolved base attack parameter and bonus.
+0x2c27140	Simulation::Movement::Unit::GetMaxNumAttacks	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	Roster movement views resolve the combat bonus by owner and unit ID. Standalone movement inputs supply the resolved bonus. See also tests/GameEffects/Effects/UnitCombat.cpp combat_amounts.
 0x2c27180	Simulation::Movement::Unit::GetMaxMoves	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	Resolved diplomacy, plot cost and starting bonuses.
 0x2c27360	Simulation::SkipTurn::Operations::IsBusy	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
 0x2c27740	Simulation::Movement::Unit::GetMovementMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-

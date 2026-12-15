@@ -116,7 +116,6 @@ struct UnitServices {
     Initialization::StartingGrants& grants;
     Combat::HealthEffects* health = nullptr;
     const GameCore::AI::ValueManager* yields = nullptr;
-    GameCore::Combat::Manager* combat_world = nullptr;
     GameCore::Unit::Manager* lifetime = nullptr;
     SkipTurn::Effects* unit_reports = nullptr;
     CoastalRaid::Capture* capture = nullptr;

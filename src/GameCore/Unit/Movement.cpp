@@ -2828,7 +2828,12 @@ bool Unit::HasMoved() const {
 
 // Linux XP2 RVA 0x2c27140
 int32_t Unit::GetMaxNumAttacks() const {
-    return add(base_attacks == 0 ? 1 : base_attacks, GetBonusAttacks());
+    auto bonus = bonus_attacks;
+    if (movement_owner && combat_unit_id != UINT32_MAX) {
+        const auto it = movement_owner->units.find(combat_unit_id);
+        if (it != movement_owner->units.end()) bonus = it->second.GetCombatModifiers().GetBonusAttacks();
+    }
+    return add(base_attacks == 0 ? 1 : base_attacks, bonus);
 }
 
 // Linux XP2 RVA 0x2bf5590

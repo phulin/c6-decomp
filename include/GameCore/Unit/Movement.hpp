@@ -417,7 +417,6 @@ struct MovementModifiers {
     Simulation::Movement::Territory territory = Simulation::Movement::Territory::none;
     std::int32_t jump_range = 0;
     bool can_paradrop = false;
-    std::int32_t direct_loyalty_damage = 0;
 
     const GameCore::Player::Diplomacy* diplomacy = nullptr;
     void ChangeExtraMoves(std::int32_t delta);
@@ -428,9 +427,6 @@ struct MovementModifiers {
     [[nodiscard]] std::int32_t GetClearTerrainStartMovement() const;
     [[nodiscard]] std::int32_t GetFriendlyTerritoryStartMovement() const;
     [[nodiscard]] std::int32_t GetEnemyTerritoryStartMovement() const;
-
-    void ChangeDirectLoyaltyDamage(std::int32_t delta, std::int32_t maximum = 30);
-    [[nodiscard]] std::int32_t GetDirectLoyaltyDamage() const;
 
     void SetCanParadrop(bool);
     [[nodiscard]] bool CanParadrop() const;
@@ -454,7 +450,7 @@ struct Unit {
     std::int32_t remaining_q8 = 0;
     std::int32_t attacks_remaining = 1;
     std::int32_t base_attacks = 1;
-    std::int32_t bonus_attacks = 0;
+    std::int32_t bonus_attacks = 0; // Resolved input for standalone movement snapshots.
     std::uint32_t activity = 0;
     std::int32_t move_after_attacking = 0;
     bool can_heal_after_action = false;
@@ -491,11 +487,12 @@ struct Unit {
     // Roster units borrow the owner's live embark modifier. Standalone units
     // use the resolved bonus in MovementModifiers.
     const Initialization::GrantPlayer* movement_owner = nullptr;
+    // Resolve combat state by ID so copied views never retain a unit address.
+    Id combat_unit_id = UINT32_MAX;
     bool immobile = false;
 
     [[nodiscard]] std::int32_t GetDomain() const;
     [[nodiscard]] bool IsEmbarked() const;
-    // The movement flags and bonus attack count live on this shared unit.
     [[nodiscard]] const GameCore::Unit::MovementModifiers& GetMovementModifiers() const;
     void ResetMovementModifiers();
     void SetIgnoreTerrain(std::int32_t index, bool value);
@@ -514,8 +511,6 @@ struct Unit {
     [[nodiscard]] bool CanIgnoreCliffs() const;
     [[nodiscard]] bool CanIgnoreShores() const;
     [[nodiscard]] bool HasEscortMobility() const;
-    void ChangeBonusAttacks(std::int32_t delta);
-    [[nodiscard]] std::int32_t GetBonusAttacks() const;
     [[nodiscard]] bool GetIgnoreTerrainCost() const;
     [[nodiscard]] std::int32_t GetOriginalOwner() const;
     void SetOriginalOwner(std::int32_t);

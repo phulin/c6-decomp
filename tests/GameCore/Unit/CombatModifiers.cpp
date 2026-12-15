@@ -1,3 +1,4 @@
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/Effects/Combat.hpp"
 #include "GameCore/Unit/CombatModifiers.hpp"
 #include "GameEffects/Effects/UnitCombat.hpp"
@@ -66,8 +67,7 @@ void movement_state() {
     m.ChangeEnemyTerritoryStartMovement(4);
     m.SetCanParadrop(true);
     m.SetJumpRange(8);
-    m.ChangeDirectLoyaltyDamage(7);
-    unit.ChangeBonusAttacks(9);
+    unit.bonus_attacks = 9;
     unit.SetEnterForeignLands(true);
     unit.SetEscortMobility(true);
     unit.SetIgnoreRivers(true);
@@ -80,7 +80,7 @@ void movement_state() {
         && !unit.CanIgnoreCliffs() && !unit.CanIgnoreShores() && !m.CanParadrop(), "movement flags reset");
     check(!m.GetExtraMoves() && !m.GetClearTerrainStartMovement() && !m.GetFriendlyTerritoryStartMovement()
         && !m.GetEnemyTerritoryStartMovement() && !m.GetJumpRange(), "movement amounts reset");
-    check(m.GetDirectLoyaltyDamage() == 7 && unit.GetBonusAttacks() == 9 && unit.remaining_q8 == 123
+    check(unit.GetMaxNumAttacks() == 10 && unit.remaining_q8 == 123
         && m.embarked_base == 4 && m.embarked_bonus == 5 && m.plot_cost == 1
         && m.territory == Simulation::Movement::Territory::enemy && unit.GetMaxMoves() == 4, "unrelated inputs survive");
 }
@@ -216,17 +216,17 @@ void combat_state() {
     u.attacks_remaining = 2;
     u.SetIgnoreShores(true);
     u.modifiers.ChangeExtraMoves(1);
-    u.modifiers.ChangeDirectLoyaltyDamage(3);
+    h.ChangeDirectLoyaltyDamage(3);
     f.pillage.heal = 8;
     a.attack_after_moving = true;
 
-    u.ChangeBonusAttacks(high);
-    u.ChangeBonusAttacks(1);
-    check(u.GetBonusAttacks() == low && u.GetMaxNumAttacks() == low + 1, "bonus attacks wrap");
+    h.ChangeBonusAttacks(high);
+    h.ChangeBonusAttacks(1);
+    check(h.GetBonusAttacks() == low, "bonus attacks wrap");
     turn.ChangeCombatStrengthModifier(4);
     turn.ChangeRangedStrengthModifier(-5);
     h.ChangeBombardStrengthModifier(6);
-    ChangeAntiAirStrengthModifier(a, 7);
+    h.ChangeAntiAirStrengthModifier(7);
     check(h.GetCombatStrengthModifier() == 4 && h.GetCombat() == 24 && GetRangedStrengthModifier(turn) == -5
         && h.GetBombardStrengthModifier() == 6 && GetAntiAirStrengthModifier(a) == 7
         && a.GetAntiAirCombat() == 37, "four independent strength modifiers");
@@ -297,7 +297,7 @@ void combat_state() {
     check(!h.GetVersusBarbarian() && !h.GetFriendlyTerritoryCombatMod() && !h.GetFlankingBonusModifier()
         && !h.GetSupportBonusModifier() && !h.GetPerLuxuryAttackModifier() && !h.GetPlunderYieldModifier()
         && !f.raid.GetRaidBonus() && !a.GetPostCombatHeal() && h.captured_combat_unit_type == -1
-        && !u.GetBonusAttacks(), "reset ordinary bonuses and capture sentinel");
+        && !h.GetBonusAttacks(), "reset ordinary bonuses and capture sentinel");
     check(!a.IsBypassWalls() && !a.IsEnableWallAttack() && !a.IsCannotAttack()
         && !f.pillage.GetAdvancedPillaging() && !u.bypass_combat && !f.raid.CanConductRaid()
         && !h.IsNoReductionForDamage() && !f.raid.CanCaptureCombatUnits() && !CanForceRetreat(a)
@@ -310,7 +310,7 @@ void combat_state() {
         && !h.GetCombatBonusAgainstDistrict() && !h.GetWMDBlastResistance()
         && !turn.GetWMDFalloutResistance() && !turn.GetWaterDamageResistance(), "reset conditional bonuses");
     check(!h.GetNumberHolyCitiesCombatModifier() && !h.GetNumberMilitaryPoliciesCombatModifier()
-        && !h.GetNumberNeighborCombatModifier() && !u.modifiers.GetDirectLoyaltyDamage()
+        && !h.GetNumberNeighborCombatModifier() && !h.GetDirectLoyaltyDamage()
         && !h.GetCombatStrengthModifier() && !GetRangedStrengthModifier(turn)
         && !h.GetBombardStrengthModifier() && !GetAntiAirStrengthModifier(a), "reset counters and strengths");
     check(h.GetCombat() == 20 && h.damage == 23 && h.alliances == 3 && a.GetAntiAirCombat() == 30
@@ -371,7 +371,17 @@ void shared_bonuses() {
 }
 
 void combat_integration() {
-    MeleeUnit h{.owner = 1, .combat = 20, .damage = 50};
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects(pool);
+    auto params = [&](const char* amount) {
+        auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        definition->arguments = {{"Amount", amount}};
+        return GameEffects::EffectParameters(effects, std::make_shared<Modifiers::DefinitionRef>(definition), {});
+    };
+    GameCore::Unit::Instance unit{1, 0, 7};
+    auto& h = unit.EditCombatModifiers();
+    h.combat = 20;
+    h.damage = 50;
     MeleeUnit opponent{.owner = 2, .barbarian = true};
     h.owned_luxuries = 2;
     h.alliances = 3;
@@ -381,8 +391,9 @@ void combat_integration() {
     GameEffects::Effects::AdjustNumberAlliesCombatBonus allies;
     GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus moves;
     GameEffects::Effects::AdjustUnitNoReductionForDamage wounded;
-    check(barb.Initialize(-257) && barb.Apply(h) && luxury.Initialize(3 * 256) && luxury.Apply(h)
-        && allies.Initialize(256) && allies.Apply(h) && moves.Initialize(2 * 256) && moves.Apply(h)
+    check(barb.Initialize(params("-1.00390625")) && barb.Apply(&unit) &&
+          luxury.Initialize(params("3")) && luxury.Apply(&unit) &&
+          allies.Initialize(params("1")) && allies.Apply(&unit) && moves.Initialize(params("2")) && moves.Apply(&unit)
         && wounded.Initialize() && wounded.Apply(h), "apply combat effects");
     check(GetAttackStrengthModifier(h, opponent, {}) == (-2 + 6 + 3 + 3) * 256,
           "strength query reads modified counters");

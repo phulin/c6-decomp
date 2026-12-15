@@ -154,20 +154,21 @@ bool GrantHealAfterAction::Remove(Simulation::Movement::Unit& unit) const {
 bool GrantHealAfterAction::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x235a150
-bool AdjustUnitPostCombatHeal::Initialize(std::optional<Simulation::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustUnitPostCombatHeal::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iHealAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x235a1d0
-bool AdjustUnitPostCombatHeal::Apply(Simulation::RangedOperations::Actor& actor) const {
-    Simulation::Combat::ChangePostCombatHeal(actor, amount);
+bool AdjustUnitPostCombatHeal::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangePostCombatHeal(m_iHealAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x235a1f0
-bool AdjustUnitPostCombatHeal::Remove(Simulation::RangedOperations::Actor& actor) const {
-    Simulation::Combat::ChangePostCombatHeal(actor, Simulation::negate(amount));
+bool AdjustUnitPostCombatHeal::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangePostCombatHeal(Simulation::negate(m_iHealAmount));
     return true;
 }
 
@@ -266,21 +267,6 @@ const char* AdjustUnitPostCombatHeal::GetTypeName() { return "EFFECT_ADJUST_UNIT
 
 // Linux XP2 RVA 0x235a140
 void AdjustUnitPostCombatHeal::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24c5400
-void AdjustUnitPostCombatHeal::Construct() {
-    /* XP2 assembly
-    0x24c5400: push   rbx
-    0x24c5401: mov    rbx,rdi
-    0x24c5404: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c5409: mov    rax,QWORD PTR [rip+0x1646790]        # 3b0bba0 <vtable for GameEffects::Effects::AdjustUnitPostCombatHeal+0xc78a8>
-    0x24c5410: add    rax,0x10
-    0x24c5414: mov    QWORD PTR [rbx],rax
-    0x24c5417: pop    rbx
-    0x24c5418: ret
-    */
-    ::xp2::unimplemented(0x24c5400);
-}
 
 // Linux XP2 RVA 0x236b9a0
 const char* GrantHealAfterAction::GetTypeName() { return "EFFECT_GRANT_HEAL_AFTER_ACTION"; }

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Unit/HealthModifiers.hpp"
-#include "GameEffects/Effects/CityEffect.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
 
 namespace GameEffects::Effects {
 
@@ -93,18 +93,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24334d0
-struct AdjustUnitPostCombatHeal {
-    std::int32_t amount = 0;
-    bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(Simulation::RangedOperations::Actor&) const;
-    bool Remove(Simulation::RangedOperations::Actor&) const;
+// Linux XP2 RVA 0x24334d0 0x24c5400
+struct AdjustUnitPostCombatHeal : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c5400
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iHealAmount;
 };
 
 } // namespace GameEffects::Effects

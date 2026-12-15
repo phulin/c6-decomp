@@ -80,6 +80,4 @@ int main() {
 
 // XP2 test 0x24bcd90 AdjustUnitHealingReligionModifiers::AdjustUnitHealingReligionModifiers
 
-// XP2 test 0x24c5400 AdjustUnitPostCombatHeal::AdjustUnitPostCombatHeal
-
 // XP2 test 0x24e8c50 GrantHealAfterAction::GrantHealAfterAction

@@ -51,12 +51,6 @@ void SetHealAfterAction(Simulation::Movement::Unit&, bool);
 
 namespace Simulation::Combat {
 
-void ChangePostCombatHeal(RangedOperations::Actor&, std::int32_t delta);
-
-}
-
-namespace Simulation::Combat {
-
 struct ParticipantID {
     std::int32_t owner = -1;
     std::uint32_t id = UINT32_MAX;

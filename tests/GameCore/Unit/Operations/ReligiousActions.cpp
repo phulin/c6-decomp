@@ -415,7 +415,7 @@ void dissent_command() {
     tile.working = WorkerCityID{1, 8};
     spread.Start(f.actor, request);
     check(f.events.empty() && f.unit.GetActionCharges() == 2, "missing owner, missing city, zero damage");
-    f.manager.unit.modifiers.ChangeDirectLoyaltyDamage(12);
+    f.unit.EditCombatModifiers().ChangeDirectLoyaltyDamage(12);
     f.unit.operations.SetNeedsMovementCompletion(true);
     f.commands.Execute(f.actor, request);
     check(city.identity.GetLoyalty() == 88 * 256 && city.identity.GetLastLoyaltyChnage() == -12 * 256 &&

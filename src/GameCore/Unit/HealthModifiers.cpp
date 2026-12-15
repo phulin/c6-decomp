@@ -325,8 +325,8 @@ bool CanHealAfterAction(const Simulation::Movement::Unit& unit) { return unit.ca
 namespace Simulation::Combat {
 
 // Linux XP2 RVA 0x2422dd0
-void ChangePostCombatHeal(RangedOperations::Actor& actor, Int delta) {
-    actor.post_combat_heal = add(actor.post_combat_heal, delta);
+void MeleeUnit::ChangePostCombatHeal(Int delta) {
+    post_combat_heal = add(post_combat_heal, delta);
 }
 
 } // namespace Simulation::Combat

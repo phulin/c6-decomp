@@ -14,6 +14,8 @@
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameEffects/Effects/UnitHealing.hpp"
+#include "GameEffects/Factories/EffectFactory.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/Effects/CulturalIdentity.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Player/Espionage.hpp"
@@ -1997,18 +1999,26 @@ void aftermath() {
     Fixture f;
     auto r = f.result();
     auto& w = f.combat_world;
-    GameEffects::Effects::AdjustUnitPostCombatHeal bonus;
-    check(bonus.Initialize({}) && bonus.amount == 0 && bonus.Initialize(10 * 256 + 1),
-          "post-combat effect reads integer amount");
-    Combat::ChangePostCombatHeal(f.a.actor, 1);
-    check(bonus.Apply(f.a.actor) && f.a.actor.GetPostCombatHeal() == 11, "post-combat bonus stacks");
+    f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
+    Modifiers::Events::Objects objects{f.cities, f.tiles, {}};
+    GameEffects::Instance effects{objects.pool};
+    auto subject = objects.MakeObject(&f.a.unit);
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    GameEffects::EffectParameters params{effects, std::make_shared<Modifiers::DefinitionRef>(def), {}};
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitPostCombatHeal> factory;
+    auto zero = factory.Create(params);
+    check(zero && zero->Apply(subject, 1) && !f.a.actor.GetPostCombatHeal(), "default post-combat amount");
+    def->arguments = {{"Amount", "10.00390625"}};
+    auto bonus = factory.Create(params);
+    f.a.unit.EditCombatModifiers().ChangePostCombatHeal(1);
+    check(bonus && bonus->Apply(subject, 2) && f.a.actor.GetPostCombatHeal() == 11, "post-combat bonus stacks");
     f.a.unit.health.damage = 9;
     w.AwardPostCombatEffects(r);
     check(f.a.unit.health.damage == 9 && f.a.actor.GetPostCombatHeal() == 11, "heal only after a kill");
     f.d.unit.health.damage = 100;
     w.AwardPostCombatEffects(r);
     check(!f.a.unit.health.damage && f.hits == std::vector<Id>{0}, "winner heals through instance damage");
-    check(bonus.Remove(f.a.actor) && f.a.actor.GetPostCombatHeal() == 1, "remove only the effect's amount");
+    check(bonus->Remove(subject, 2) && f.a.actor.GetPostCombatHeal() == 1, "remove only the effect's amount");
     GameCore::Player::Diplomacy a, d;
     War war{[&](Id owner, Id) {
         using CityRangeAttack::Weariness;

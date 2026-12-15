@@ -2,7 +2,7 @@
 
 #include "GameCore/Unit/Operations/Apostle.hpp"
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"
-#include "GameEffects/Effects/CityEffect.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
 
 namespace GameEffects::Effects {
 
@@ -93,18 +93,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2436520
-struct AdjustUnitDirectLoyaltyDamage {
-    Simulation::ReligiousActions::Id amount = 0;
-    bool Initialize(std::optional<Simulation::ReligiousActions::Id> amount_q8 = {});
-    bool Apply(Simulation::Movement::Unit&, Simulation::ReligiousActions::Id maximum = 30) const;
-    bool Remove(Simulation::Movement::Unit&, Simulation::ReligiousActions::Id maximum = 30) const;
+// Linux XP2 RVA 0x2436520 0x2594880
+struct AdjustUnitDirectLoyaltyDamage : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2594880
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2435ed0

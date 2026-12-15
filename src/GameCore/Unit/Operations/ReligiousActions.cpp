@@ -1,6 +1,8 @@
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"
 
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
@@ -84,18 +86,20 @@ void Religion::SetReligionIgnoreCombat(bool value) { ignore_combat = value; }
 
 } // namespace GameCore::City
 
-namespace GameCore::Unit {
+namespace Simulation::Combat {
 
 // Linux XP2 RVA 0x2d914c0
-std::int32_t MovementModifiers::GetDirectLoyaltyDamage() const { return direct_loyalty_damage; }
+std::int32_t MeleeUnit::GetDirectLoyaltyDamage() const { return direct_loyalty_damage; }
 
 // Linux XP2 RVA 0x2428f80
-void MovementModifiers::ChangeDirectLoyaltyDamage(std::int32_t delta, std::int32_t maximum) {
-    const auto sum = std::int32_t(std::uint32_t(direct_loyalty_damage) + delta);
-    direct_loyalty_damage = sum < 0 ? 0 : std::min(sum, maximum);
+void MeleeUnit::ChangeDirectLoyaltyDamage(std::int32_t delta) {
+    direct_loyalty_damage = std::int32_t(std::uint32_t(direct_loyalty_damage) + delta);
+    const auto* parameters = GameCore::Context::Globals::GetParameters();
+    const auto maximum = parameters ? parameters->UNIT_MAX_DIRECT_LOYALTY_DAMAGE() : 30;
+    direct_loyalty_damage = direct_loyalty_damage < 0 ? 0 : std::min(direct_loyalty_damage, maximum);
 }
 
-} // namespace GameCore::Unit
+} // namespace Simulation::Combat
 
 namespace Simulation::ReligiousActions {
 namespace {
@@ -499,7 +503,7 @@ void SpreadDissent::Start(Simulation::UnitCommands::Actor& source, const Command
     if (owner == world.players.end()) return;
     const auto found = owner->second.cities.find(key->id);
     if (found == owner->second.cities.end()) return;
-    const auto damage = manager.unit.modifiers.GetDirectLoyaltyDamage();
+    const auto damage = unit.GetCombatModifiers().GetDirectLoyaltyDamage();
     if (!damage) return;
     if (!world.identities) throw std::invalid_argument("Spread Dissent requires the city identity context");
     auto& city = found->second;
