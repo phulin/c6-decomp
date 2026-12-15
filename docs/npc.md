@@ -423,16 +423,56 @@ also used by `c6-arena/runs/native-npc-full-game-10/native/rules`.
 | 13 | Nazca | 1 | 671–836 | Slinger | Monument | 8445 |
 | 17 | Kumasi | 2 | 1096–1261 | Warrior | Monument | 8445 |
 
-For each `planner_delay_call` use the following `planner_delay_input` cost,
-zero progress and projected Production. The four items are Scout, Warrior,
-Slinger and Monument. The fixture takes the discount rate and horizon from
-`value_start`. It computes all 20 delays, normalizes the three unit
-`other-pseudo` inputs from `stage_start` with the stock Explorer and Combat
-weights, and reads the Monument's one direct Culture from
-`Building_YieldChanges`. The checks compare the resulting incomes and both
-discount streams with the archived stages. The stock weights are one. The
-trace records the combined normalization results only, so these checks use
-the default strategy lists and cannot isolate strategic or diplomatic bonuses.
+The check drives `CityPlotEvaluation::Execute` on the city center. For each
+`planner_delay_call`, it checks the zero-progress estimate for Scout,
+Warrior, Slinger and Monument against `planner_delay_input` and the returned
+delay. The check uses the discount rate and horizon from `value_start`.
+It compares all 20 delays and bids, the normalized incomes and both discount
+streams. A separate one-turn valuation with zero discount isolates each
+unit's income. The Monument has one direct Culture from `Building_YieldChanges`.
+The stock weights are one. The trace records combined normalization results
+only, so these checks use default strategy lists and cannot isolate strategic
+or diplomatic bonuses.
+
+The production projection uses aggregate base Production and Displeased
+happiness (−10%). `stock-city-state-opening-yields.VhPUEu/events.jsonl`
+records the tile totals of one and three for Preslav and Geneva. Four, two
+and two for Brussels, Nazca and Kumasi are inferred from their respective
+projected yields of 922, 461 and 461 Q8 under the same modifier. The check
+does not reconstruct the worked tiles or derive happiness.
+
+#### Unit estimates before founding
+
+`stock-city-state-opening-knowledge.jS8iSK/events.jsonl` (SHA-256
+`252b4be1913f39caa29210d4c5db559f787cc124f1a62771f882dda6809064fc`)
+records unit estimation at return address `0x212303a` before the priority-four
+Targets refresh. The fixture dispatches the registered off-turn listener
+through `GrandStrategic::DoOffTurn`. The projected Prince roster contains the
+two Ancient Warriors in `BonusMinorStartingUnits`. The minor melee record of
+25 comes from `StartEras`, so training a strength-20 Warrior earns no record
+bonus. Army knowledge starts empty. Between Kumasi's two off-turns the
+fixture copies the two unit IDs and types from the roster into the owner's
+army knowledge. It assumes no known foreign combat units. It omits the
+visibility scan and unit placement.
+
+`stock-city-state-opening-context.XShr6b/events.jsonl` (SHA-256
+`07734f0d1f6b8a0e718ca91b04fcab834cd7ab8a6caa8faab52b2131d496d8c8`)
+records neutral turn-one efficiency for Preslav, Geneva and Kumasi.
+Brussels and Nazca use the same timing assumption. On turn two the trace
+records two own Warriors at peace. The scratch combat matrix yields 256
+against Warrior and 328 against Slinger. `UnitProduction::CalculateBestUnits`
+inverts the sums of 512 and 656 Q8 for two observations, giving 256 and
+199 Q8. These numbers are assertions. No recorded efficiency or unit bid
+enters the planner.
+
+GNU `0x21c5fa9..0x21c606f` starts an explorer at one and multiplies by
+one plus the normalized Golden Age value of the player's era score per
+successful spy mission. The shared minor leader query reads the −100 recon
+preference from `MinorCivUnitBuilds` and cancels that income before Explorer
+normalization at `0x21c64eb`. A separate synthetic test uses a positive
+preference and non-unit weights to expose the era bonus.
+
+#### Monument modifiers and the queue
 
 The [building scorer](../src/GameCore/Map/Plot/Yields.cpp) now evaluates both
 stock `BuildingModifiers` entries in order through the owner collection.
@@ -455,7 +495,7 @@ records the five founding turns on lines 1–15, 16–30, 31–45, 76–90 and
 dispatch at return site `0x1fcfaf2` has priority two. The city chooses
 production at `0x1fde534`, then receives priorities one and zero.
 
-The fixture supplies the computed bids and observed zero project score,
+The fixture reads the center bids, supplies the observed zero project score,
 checks the empty queue and resumes `Control::Manager::DoTurn` at priority
 two with the registered city manager. It compares the best building,
 project and ordinary unit, the order and score from `build_unit` or
@@ -465,8 +505,8 @@ The GNU listing shows the unit query and order return sites at
 `0x1fd98ff`, `0x1fd9b24` and `0x1fd9a52`.
 
 The fixture represents one minor at a time with compact legal candidate slots.
-It omits founding, eligibility discovery, the unit calculations preceding
-`other-pseudo`, contract generation and later progress. The separate matched
+It omits founding, eligibility discovery, contract generation and later
+progress. The separate matched
 `stock-city-state-opening-production.qldSl5` witness reports no gameplay
 draws between AI founding and insertion. The check asserts zero simulated
 draws in the narrower decision path. It does not compare RNG state or

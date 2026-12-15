@@ -4971,6 +4971,16 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
             if (!cities) return invalid;
             income.raw = add(income.raw, FixedPoint::FromFloat(cities->Size() * 0.5f));
         }
+    } else if (categoryYield == PseudoYieldIndex("PSEUDOYIELD_UNIT_EXPLORER")) {
+        const auto* eras = game.components ? Game::Eras::Get(*game.components) : nullptr;
+        const auto points = PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT");
+        if (!eras || points < 0) return invalid;
+        // XP2 shares this bonus with spies even for an explorer (0x21c5fa9..606f).
+        income = 1;
+        const FixedPoint score{eras->GetPlayerEraScorePerSpySuccessfulMission(player.GetID())};
+        auto bonus = NormalizePseudoYields(score, PseudoYieldTypes{points}, &player, PlayerTypes{-1});
+        bonus += FixedPoint{1};
+        income *= bonus;
     } else if (categoryYield == PseudoYieldIndex("PSEUDOYIELD_UNIT_TRADE")) {
         if (!player.GetTrade() || !player.external_targets || !game.components || !Game::Eras::Get(*game.components))
             return invalid;

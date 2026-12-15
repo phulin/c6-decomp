@@ -134,6 +134,11 @@ void check(bool value, const char* message) {
 namespace GameCore::AI {
 
 struct MilitaryOffTurnTest {
+    static void MinorPreferences(Military& military, GlobalAi& global, int difficulty) {
+        global.GetUnitPreferenceHandler().ExecuteLeaderQuery(military.m_defaultUnitPreferences,
+            "LEADER_MINOR_CIV_DEFAULT", CivilizationTypes{-1}, HandicapTypes{difficulty});
+        military.m_modifiedUnitPreferences.assign(military.m_defaultUnitPreferences.size(), FixedPoint{});
+    }
     static auto Run(Military& military, ShouldContinueFunction poll) {
         return military.UpdateOffTurn(std::move(poll));
     }
@@ -2336,7 +2341,24 @@ void traderValues() {
     check(value() == expected && !f.gameplay.calls && f.queue.IsEmpty(), "positive fuel without RNG or orders");
     owner.external_targets = nullptr;
     f.roster.manager.upkeep = nullptr;
+    // An explorer shares the spy mission era bonus, independently of trade route capacity.
+    auto& explorer = definitions.addWeight("PSEUDOYIELD_UNIT_EXPLORER", 2);
+    auto& scout = definitions.append(GetUnitDefinitions());
+    scout.SetUnitType("UNIT_SCOUT");
+    scout.SetIsCanTrain(true);
+    scout.SetCombat(10);
+    scout.SetPseudoYieldReference(&explorer);
+    definitions.modifiers.emplace_back();
+    f.unit_defs[1].hash = scout.GetUnitTypeHash();
+    f.unit_defs[1].domain = 2;
+    f.unit_defs[1].combat = 10;
+    f.costs.build_units.push_back(1);
+    const auto scoutValue = [&] { return ValueManager::Value(GameCore::UnitTypes{1}, {}, 1, 2, owner, f.record).raw; };
+    check(scoutValue() == 2 * 256, "base explorer uses the explorer weight");
+    eras.ChangePlayerEraScorePerSpySuccessfulMission(0, 3);
+    check(scoutValue() == 5 * 256, "explorer weights one plus three half-value golden age points");
     f.game.components = nullptr;
+    check(scoutValue() == invalid_value, "missing era component invalidates the explorer estimate");
 }
 
 void unitValues() {
@@ -5191,7 +5213,7 @@ void archivedOpeningProduction() {
     using GameCore::Utilities::MakeHash;
     struct Opening {
         const char* city;
-        int turn, production, slingerAmount;
+        int turn, baseProduction, production, slingerAmount;
         int slingerIncome, slingerFull;
         // Observed modifier_factor.amount, modifiers subtotal, delay, delayed stream and final score.
         int cultureBonus, monumentModifier;
@@ -5203,23 +5225,78 @@ void archivedOpeningProduction() {
     // Compact slots 0..2 represent stock units 20..22. Building 0 is Monument.
     constexpr ProductionItem slinger{Kind::unit, 2};
     constexpr Opening openings[] = {
-        {"Preslav", 1, 231, 256, 256, 10834, 6, 1536, {34, 45, 39, 67}, {0, 7889, 6860, 9261},
+        {"Preslav", 1, 1, 231, 256, 256, 10834, 6, 1536, {34, 45, 39, 67}, {0, 7889, 6860, 9261},
          {0, 2945, 3974, 3109}, 22, 3974, slinger, 3974},
-        {"Geneva", 1, 692, 256, 256, 10834, 22, 5632, {12, 15, 13, 23}, {0, 3541, 3072, 5083},
+        {"Geneva", 1, 3, 692, 256, 256, 10834, 22, 5632, {12, 15, 13, 23}, {0, 3541, 3072, 5083},
          {0, 7293, 7762, 11383}, 22, 7762, building, 11383},
-        {"Brussels", 1, 922, 256, 256, 10834, 28, 7168, {9, 12, 10, 17}, {0, 2816, 2346, 3474},
+        {"Brussels", 1, 4, 922, 256, 256, 10834, 28, 7168, {9, 12, 10, 17}, {0, 2816, 2346, 3474},
          {0, 8018, 8488, 14528}, 22, 8488, building, 14528},
-        {"Nazca", 1, 461, 256, 256, 10834, 16, 4096, {17, 23, 20, 34}, {0, 5083, 4425, 6485},
+        {"Nazca", 1, 2, 461, 256, 256, 10834, 16, 4096, {17, 23, 20, 34}, {0, 5083, 4425, 6485},
          {0, 5751, 6409, 8445}, 22, 6409, building, 8445},
-        {"Kumasi", 2, 461, 199, 199, 8414, 16, 4096, {17, 23, 20, 34}, {0, 5083, 3437, 6485},
+        {"Kumasi", 2, 2, 461, 199, 199, 8414, 16, 4096, {17, 23, 20, 34}, {0, 5083, 3437, 6485},
          {0, 5751, 4977, 8445}, 21, 5751, building, 8445},
     };
 
     // Stock gameplay.sqlite definition projection. The AI registry has neither
     // a full-loyalty requirement analyzer nor a city identity effect analyzer.
+    sqlite3* rawDatabase{};
+    check(!sqlite3_open(":memory:", &rawDatabase), "open unit preferences");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> database(rawDatabase, sqlite3_close);
+    check(!sqlite3_exec(rawDatabase, R"(
+        CREATE TABLE Leaders(LeaderType, InheritFrom);
+        CREATE TABLE LeaderTraits(LeaderType, TraitType);
+        CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
+        CREATE TABLE AgendaTraits(AgendaType, TraitType);
+        CREATE TABLE Difficulties(DifficultyType);
+        CREATE TABLE AiLists(ListType, LeaderType, System, MinDifficulty, MaxDifficulty, AgendaType);
+        CREATE TABLE AiFavoredItems(ListType, Item, Favored BOOLEAN, Value, StringVal, TooltipString);
+        CREATE TABLE UnitPromotionClasses(PromotionClassType);
+        INSERT INTO Leaders VALUES ('LEADER_MINOR_CIV_DEFAULT',NULL);
+        INSERT INTO LeaderTraits VALUES ('LEADER_MINOR_CIV_DEFAULT','MINOR_CIV_DEFAULT_TRAIT');
+        INSERT INTO AiLists VALUES ('MinorCivUnitBuilds','MINOR_CIV_DEFAULT_TRAIT','UnitPromotionClasses',NULL,NULL,NULL);
+        INSERT INTO AiFavoredItems VALUES ('MinorCivUnitBuilds','PROMOTION_CLASS_RECON',1,-100,NULL,NULL);
+        INSERT INTO UnitPromotionClasses VALUES ('PROMOTION_CLASS_RECON'),('PROMOTION_CLASS_MELEE'),('PROMOTION_CLASS_RANGED');
+    )", nullptr, nullptr, nullptr), "stock minor recon preference");
+    GameCore::Game::GlobalParameters parameters;
     UnitDefinitions defs;
-    const auto combat = GameCore::PseudoYieldTypes(defs.addWeight("PSEUDOYIELD_UNIT_COMBAT", 1).GetCollectionIndex());
-    const auto explorer = GameCore::PseudoYieldTypes(defs.addWeight("PSEUDOYIELD_UNIT_EXPLORER", 1).GetCollectionIndex());
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
+    defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(rawDatabase);
+    defs.addWeight("PSEUDOYIELD_UNIT_COMBAT", 1);
+    auto& explorer = defs.addWeight("PSEUDOYIELD_UNIT_EXPLORER", 1);
+    defs.addWeight("PSEUDOYIELD_GOLDENAGE_POINT", 1);
+    const auto addUnit = [&](const char* name, const char* promotion, int cost, int moves,
+                             int strength, int ranged, int range, bool zone) -> GameCore::Definition::Unit& {
+        auto& category = defs.append(GetUnitPromotionClassDefinitions(), [&](auto& entry) {
+            entry.SetPromotionClassType(promotion);
+            entry.SetDatabaseRowId(entry.GetCollectionIndex() + 1);
+        });
+        return defs.append(GetUnitDefinitions(), [&](auto& entry) {
+            entry.SetUnitType(name);
+            entry.SetIsCanTrain(true);
+            entry.SetDomain("DOMAIN_LAND");
+            entry.SetPromotionClassReference(&category);
+            entry.SetCost(cost);
+            entry.SetBaseMoves(moves);
+            entry.SetCombat(strength);
+            entry.SetRangedCombat(ranged);
+            entry.SetRange(range);
+            entry.SetIsZoneOfControl(zone);
+        });
+    };
+    addUnit("UNIT_SCOUT", "PROMOTION_CLASS_RECON", 30, 3, 10, 0, 0, true).SetPseudoYieldReference(&explorer);
+    addUnit("UNIT_WARRIOR", "PROMOTION_CLASS_MELEE", 40, 2, 20, 0, 0, true);
+    addUnit("UNIT_SLINGER", "PROMOTION_CLASS_RANGED", 35, 2, 5, 15, 1, false);
+    defs.modifiers.resize(3);
+    auto& global = defs.catalog.global_ai;
+    global.GetUnitPreferenceHandler().Initialize("UnitPromotionClasses", "PromotionClassType", FixedPoint{1},
+                                                GetUnitPromotionClassDefinitions(), {});
+    global.m_defaultAiDiscount = 2;
+    global.m_valueHorizons[unsigned(ValueHorizon::STANDARD)] = 100;
+    global.m_unitEfficiencies.Initialize();
+    const auto& matchups = global.GetUnitEfficiencyManager();
+    constexpr GameCore::UnitTypes warrior{1}, ranged{2};
+    check(matchups.GetEfficiency(warrior, warrior).raw == 256 && matchups.GetEfficiency(warrior, ranged).raw == 328 &&
+          !defs.active.gameplay.calls, "stock Warrior previews without gameplay rolls");
     for (const char* name : {"YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"}) {
         defs.append(GetYieldDefinitions(), [&](auto& yield) {
             yield.SetYieldType(name);
@@ -5254,7 +5331,6 @@ void archivedOpeningProduction() {
     GlobalAi::BuildingModifiers modifiers;
     auto& list = modifiers.emplace_back();
     list.reserve(2);
-    auto& global = defs.catalog.global_ai;
     global.m_buildingModifiers = &modifiers;
     const auto initialize = [&](const char* id, const char* type, bool hasYield) {
         auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
@@ -5278,11 +5354,8 @@ void archivedOpeningProduction() {
 
     for (const auto& row : openings) {
         Fixture f;
-        f.config.slots[0].level = Religion::minor_level;
-        f.turns.players[0].major = false;
-        f.record.founded = f.turns.turn = row.turn;
+        f.record.founded = row.turn;
         f.manager.units.resize(3);
-        auto& city = f.ai();
         MinorCityCenter center(f);
         auto& owner = f.game.players[0];
         f.building_defs[0].rules.type_hash = monument.GetBuildingTypeHash();
@@ -5291,26 +5364,108 @@ void archivedOpeningProduction() {
         const auto expect = [&](bool matches, const char* stage) {
             if (!matches) throw std::runtime_error(std::string(row.city) + " XP2 opening " + stage);
         };
-        constexpr int costs[] = {30, 40, 35, 60};
+        f.turns.players[0].valid = true;
+        f.game.lists.alive = {0};
+        owner.difficulty = 3;
+        Military military;
+        owner.military_ai = &military;
+        auto& units = f.roster.grants;
+        GameCore::Player::Congress congress;
+        GameCore::Player::Stats stats{units.treasury, congress};
+        stats.player = &units;
+        units.statistics = &stats;
+        PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+        init::UnitManager manager{units, f.training, promotions};
+        units.unit_manager = &manager;
+        f.training.major = false;
+        f.costs.build_units = {0, 1, 2};
+        for (const auto& entry : GetUnitDefinitions()) {
+            const unsigned i = entry->GetCollectionIndex();
+            f.costs.entries[i].cost = entry->GetCost();
+            f.unit_defs[i].hash = entry->GetUnitTypeHash();
+            f.unit_defs[i].domain = 2;
+            f.unit_defs[i].combat = entry->GetCombat();
+        }
+        // Prince BonusMinorStartingUnits and StartEras.StartingMeleeStrengthMinor.
+        units.max_melee = 25;
+        for (unsigned id : {1u, 2u}) units.units.try_emplace(id, 0, int(warrior), id);
+        Targets targets;
+        owner.external_targets = &targets;
+        auto& knowledge = targets.EditKnowledgeBase();
+        knowledge.game = &f.game;
+        auto& own = knowledge.m_playerArmies[0];
+        own.Initialize();
+        GameCore::Game::GreatPeople people;
+        Score::Eras eraScores;
+        eraScores.current.resize(1);
+        GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, eraScores};
+        Components::Context context;
+        Components::Game registry{context, {}};
+        registry.AddComponent(std::make_unique<Components::ErasComponent>(eras), "GameEras");
+        registry.eras_index = 0;
+        f.game.components = &registry;
+        PlayerBuildingProduction buildings;
+        buildings.build_buildings = {0};
+        f.buildings.player = &buildings;
+        auto& city = f.ai();
+        MilitaryOffTurnTest::MinorPreferences(military, global, owner.difficulty);
+        expect(!military.GetUnitPreference(GameCore::UnitPromotionClassTypes{0}).raw, "minor recon preference");
+        auto& production = center.strategy.GetUnitProduction();
+        f.control.check_time = [] { return Status::stop; };
+        for (int turn = 1; turn <= row.turn; ++turn) {
+            f.turns.turn = turn;
+            f.control.BeginTurn();
+            expect(f.control.DispatchOffTurn() && production.IsReady(), "off-turn production estimates");
+            const int count = knowledge.GetNumKnownUnits(GameCore::PlayerTypes{0}, warrior);
+            expect(count == (turn == 1 ? 0 : 2) && production.GetUnitEfficiency(warrior).raw == 256 &&
+                   production.GetUnitEfficiency(ranged).raw == (turn == 1 ? 256 : 199), "combat estimates");
+            if (turn == 2) {
+                expect(count * matchups.GetEfficiency(warrior, warrior).raw == 512 &&
+                       count * matchups.GetEfficiency(warrior, ranged).raw == 656, "observed efficiency totals");
+                for (const auto& entry : production)
+                    expect(!entry.EfficiencyAgainstAllEnemies.raw, "own observations at peace");
+            }
+            // 0x2123035 precedes Targets activation. Project that later refresh
+            // from the roster, retaining the two IDs for the next off-turn.
+            if (turn < row.turn) {
+                for (const auto& [id, unit] : units.units) {
+                    UnitInfo observation;
+                    observation.UnitId = id;
+                    observation.KnownDamage = observation.TurnsSinceObservation = 0;
+                    observation.AreaId = observation.RegionId = 0;
+                    observation.MilitaryFormation = GameCore::MilitaryFormationTypes{0};
+                    own.m_armySize[unit.GetType()].push_back(observation);
+                }
+            }
+        }
+        expect(production.GetUnitEfficiency(ranged).raw == row.slingerAmount, "Slinger raw efficiency");
+
+        // Project the aggregate production pending full tile and amenity reconstruction.
+        f.rates.effects[1].change = row.baseProduction;
+        f.rates.effects[1].modifier_percent = 0;
+        f.rates.happiness = Happiness::Displeased;
+        const int output = f.rates.GetProductionYield(0x15d11e18u);
+        expect(output == row.production && f.rates.GetProductionYield(0xd8a30267u) == output, "production");
         constexpr FixedPoint rate{2};
-        // Inputs to other-pseudo from stage_start. XP2 reports separate
-        // stage_end and unit-income-full values even when the weight is one.
-        const int raw[] = {0, 256, row.slingerAmount};
+        expect(!city.evaluators.empty(), "city plot evaluators");
+        city.evaluators.front().Execute(0);
+        // With zero discount, turns one to two isolate one turn of income.
         const int normalized[] = {0, 256, row.slingerIncome, 256};
         const int full[] = {0, 10834, row.slingerFull, 10834};
         int bids[4];
         for (int i = 0; i < 4; ++i) {
-            const int delay = GameCore::Utilities::ComputeTurnsLeft(costs[i], 0, row.production);
+            const int delay = i == 3
+                ? f.queue.GetTurnsLeft(building, f.building_defs[0].rules, output)
+                : f.queue.GetTurnsLeft({Kind::unit, i}, {.cost = f.queue.GetUnitProductionCost(i, 0)}, output);
             expect(delay == row.delays[i], "completion estimate");
             const auto income = i == 3
                 ? ValueManager::NormalizeYields(FixedPoint{culture.GetYieldChange()}, GameCore::YieldTypes{4}, &owner)
-                : ValueManager::NormalizePseudoYields(FixedPoint::FromRaw(raw[i]), i ? combat : explorer,
-                                                      &owner, GameCore::PlayerTypes{-1});
+                : ValueManager::Value(GameCore::UnitTypes{i}, {}, 1, 2, owner, f.record);
             expect(income.raw == normalized[i], "normalized income");
             expect(ValueManager::DiscountIncomeStream(income, rate, 100).raw == full[i] &&
                    ValueManager::DiscountIncomeStream(income, rate, delay).raw == row.delayed[i], "discount streams");
             if (i != 3) {
-                bids[i] = ValueManager::DiscountTimedIncomeStream(income, rate, delay, 100).raw;
+                bids[i] = city.UnitValue(i);
             } else {
                 GameModifierAnalysis analysis;
                 analysis.City = &f.record;
@@ -5335,8 +5490,7 @@ void archivedOpeningProduction() {
             }
             expect(bids[i] == row.values[i], "discounted bid");
         }
-        scores(city.unitValues(), {bids[0], bids[1], bids[2]});
-        scores(city.buildingValues(), {bids[3]});
+        expect(city.BuildingValue(0, nullptr) == bids[3], "center Monument bid");
         scores(city.projectValues(), {0});
         // The founding check precedes the first city turn. The activation
         // sweep already ran before Homeland placed this city.
@@ -5357,6 +5511,8 @@ void archivedOpeningProduction() {
                city.defaultBuildValue().raw == row.orderScore, "queue order and score");
         expect(!f.queue.GetCurrentBuildProgress() && f.steps.empty(), "no production credit or city activation");
         expect(!f.gameplay.calls && f.gameplay.GetSeed() == seed, "unexpected gameplay draw");
+        f.game.components = nullptr;
+        owner.external_targets = nullptr;
     }
     global.m_buildingModifiers = nullptr;
     defs.active.effects = nullptr;
