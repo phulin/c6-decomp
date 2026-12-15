@@ -1,6 +1,15 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/IndexList.hpp"
 #include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Quests/Logic/ClearBarbarianCamp.hpp"
+#include "GameCore/Quests/Logic/ConvertCapitalToReligion.hpp"
+#include "GameCore/Quests/Logic/RecruitGreatPersonClass.hpp"
+#include "GameCore/Quests/Logic/SendTradeRoute.hpp"
+#include "GameCore/Quests/Logic/TrainUnitType.hpp"
+#include "GameCore/Quests/Logic/TriggerCivicBoost.hpp"
+#include "GameCore/Quests/Logic/TriggerTechBoost.hpp"
+#include "GameCore/Quests/Logic/ZoneDistrictType.hpp"
+#include "GameCore/City/Founding.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/Culture.hpp"
@@ -15,6 +24,7 @@
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
+#include <string_view>
 
 namespace Simulation::Quests {
 namespace {
@@ -27,6 +37,12 @@ constexpr std::array names{
 
 Hash quest_hash(Kind kind) {
     return GameCore::Utilities::MakeHash(names.at(static_cast<std::size_t>(kind)));
+}
+
+Kind quest_kind(const GameCore::Quests::Logic::BaseQuest& quest) {
+    const auto found = std::ranges::find(names, std::string_view(quest.GetTypeName()));
+    if (found == names.end()) throw std::logic_error("unknown quest type");
+    return static_cast<Kind>(found - names.begin());
 }
 
 bool valid(const auto& values, Id id) {
@@ -118,27 +134,6 @@ void Listeners::Clear(std::size_t first) {
         if (auto stop = std::exchange(handles[i], {})) stop();
 }
 
-// Linux XP2 RVA 0x2c94c30
-BaseQuest::BaseQuest() : Listeners(2) {}
-
-Registration::Registration(Kind type) : kind(type) {
-    switch (kind) {
-    case Kind::train_unit: handles.resize(5); break;
-    case Kind::tech_boost:
-    case Kind::civic_boost: handles.resize(4); break;
-    default: handles.resize(3); break;
-    }
-}
-
-// Linux XP2 RVA 0x26ab220
-TrainUnitType::TrainUnitType() : Registration(Kind::train_unit) {}
-
-// Linux XP2 RVA 0x26ab2e0
-TriggerTechBoost::TriggerTechBoost() : Registration(Kind::tech_boost) {}
-
-// Linux XP2 RVA 0x26ab340
-TriggerCivicBoost::TriggerCivicBoost() : Registration(Kind::civic_boost) {}
-
 }
 
 namespace GameCore::Quests {
@@ -190,14 +185,14 @@ void Manager::Initialize(std::vector<Simulation::Quests::Hash> collection, bool 
     std::array<Simulation::Quests::Id, Simulation::Quests::names.size()> types;
     for (std::size_t i = 0; i < types.size(); ++i)
         types[i] = GetIndex(GameCore::Utilities::MakeHash(Simulation::Quests::names[i]));
-    AllocateAndRegisterConversion(types[0]);
-    AllocateAndRegisterTradeRoute(types[1]);
-    AllocateAndRegisterCamp(types[2]);
-    AllocateAndRegisterUnit(types[3]);
-    AllocateAndRegisterDistrict(types[4]);
-    AllocateAndRegisterTechBoost(types[5]);
-    AllocateAndRegisterCivicBoost(types[6]);
-    AllocateAndRegisterGreatPerson(types[7]);
+    AllocateAndRegisterQuest<Logic::ConvertCapitalToReligion>(QuestTypes(types[0]));
+    AllocateAndRegisterQuest<Logic::SendTradeRoute>(QuestTypes(types[1]));
+    AllocateAndRegisterQuest<Logic::ClearBarbarianCamp>(QuestTypes(types[2]));
+    AllocateAndRegisterQuest<Logic::TrainUnitType>(QuestTypes(types[3]));
+    AllocateAndRegisterQuest<Logic::ZoneDistrictType>(QuestTypes(types[4]));
+    AllocateAndRegisterQuest<Logic::TriggerTechBoost>(QuestTypes(types[5]));
+    AllocateAndRegisterQuest<Logic::TriggerCivicBoost>(QuestTypes(types[6]));
+    AllocateAndRegisterQuest<Logic::RecruitGreatPersonClass>(QuestTypes(types[7]));
     SubscribeToSignals();
 }
 
@@ -233,168 +228,169 @@ void Manager::ResetLogic() {
     GameCore::IndexList<decltype(fallback)>::Reset(logic, fallback, [this] { return GetCount(); });
 }
 
-void Manager::register_quest(Simulation::Quests::Id type, Simulation::Quests::Kind kind) {
+template<class T>
+void Manager::AllocateAndRegisterQuest(QuestTypes quest) {
+    const auto type = static_cast<int>(quest);
     if (type < 0 || static_cast<std::size_t>(type) > logic.size()) return;
     // IndexList has a separate default element for out-of-range indices.
     auto& slot = static_cast<std::size_t>(type) == logic.size() ? fallback : logic[type];
-    switch (kind) {
-    case Simulation::Quests::Kind::train_unit: slot = std::make_unique<Simulation::Quests::TrainUnitType>(); break;
-    case Simulation::Quests::Kind::tech_boost: slot = std::make_unique<Simulation::Quests::TriggerTechBoost>(); break;
-    case Simulation::Quests::Kind::civic_boost: slot = std::make_unique<Simulation::Quests::TriggerCivicBoost>(); break;
-    default: slot = std::make_unique<Simulation::Quests::Registration>(kind); break;
-    }
-    SubscribeQuest(*slot);
+    slot.reset(new T);
+    slot->SubscribeToSignals(*this);
 }
 
 // Linux XP2 RVA 0x26a8510
-void Manager::AllocateAndRegisterConversion(Simulation::Quests::Id type) { register_quest(type, Simulation::Quests::Kind::conversion); }
+template void Manager::AllocateAndRegisterQuest<Logic::ConvertCapitalToReligion>(QuestTypes);
 
 // Linux XP2 RVA 0x26a85e0
-void Manager::AllocateAndRegisterTradeRoute(Simulation::Quests::Id type) { register_quest(type, Simulation::Quests::Kind::trade_route); }
+template void Manager::AllocateAndRegisterQuest<Logic::SendTradeRoute>(QuestTypes);
 
 // Linux XP2 RVA 0x26a86b0
-void Manager::AllocateAndRegisterCamp(Simulation::Quests::Id type) { register_quest(type, Simulation::Quests::Kind::clear_camp); }
+template void Manager::AllocateAndRegisterQuest<Logic::ClearBarbarianCamp>(QuestTypes);
 
 // Linux XP2 RVA 0x26a8780
-void Manager::AllocateAndRegisterUnit(Simulation::Quests::Id type) { register_quest(type, Simulation::Quests::Kind::train_unit); }
+template void Manager::AllocateAndRegisterQuest<Logic::TrainUnitType>(QuestTypes);
 
 // Linux XP2 RVA 0x26a8850
-void Manager::AllocateAndRegisterDistrict(Simulation::Quests::Id type) { register_quest(type, Simulation::Quests::Kind::district); }
+template void Manager::AllocateAndRegisterQuest<Logic::ZoneDistrictType>(QuestTypes);
 
 // Linux XP2 RVA 0x26a8920
-void Manager::AllocateAndRegisterTechBoost(Simulation::Quests::Id type) { register_quest(type, Simulation::Quests::Kind::tech_boost); }
+template void Manager::AllocateAndRegisterQuest<Logic::TriggerTechBoost>(QuestTypes);
 
 // Linux XP2 RVA 0x26a89f0
-void Manager::AllocateAndRegisterCivicBoost(Simulation::Quests::Id type) { register_quest(type, Simulation::Quests::Kind::civic_boost); }
+template void Manager::AllocateAndRegisterQuest<Logic::TriggerCivicBoost>(QuestTypes);
 
 // Linux XP2 RVA 0x26a8ac0
-void Manager::AllocateAndRegisterGreatPerson(Simulation::Quests::Id type) { register_quest(type, Simulation::Quests::Kind::great_person); }
+template void Manager::AllocateAndRegisterQuest<Logic::RecruitGreatPersonClass>(QuestTypes);
 
 // Linux XP2 RVA 0x2c94f80
-void Manager::SubscribeQuest(Simulation::Quests::Registration& quest) {
-    quest.Clear();
-    auto* live = game_signals();
+void Logic::BaseQuest::SubscribeToSignals(Manager& manager) {
+    const auto kind = Simulation::Quests::quest_kind(*this);
+    auto* live = manager.game_signals();
     if (live) {
-        quest.handles[0] = live->war_declared.Subscribe(
-            [this, kind = quest.kind](Simulation::Quests::Id a, Simulation::Quests::Id b, Simulation::Quests::Hash, bool) { OnWarDeclared(kind, a, b); });
+        m_OnWarDeclaredHandle = live->war_declared.SubscribeHandle(
+            [&manager, kind](int a, int b, std::uint32_t, bool) { manager.OnWarDeclared(kind, a, b); });
     } else {
-        quest.handles[0] = signals.war.Subscribe(
-            [this, kind = quest.kind](Simulation::Quests::Id a, Simulation::Quests::Id b) { OnWarDeclared(kind, a, b); });
+        m_OnWarDeclaredHandle = manager.signals.war.SubscribeHandle(
+            [&manager, kind](int a, int b) { manager.OnWarDeclared(kind, a, b); });
     }
-    quest.handles[1] = (live ? live->player_destroyed : signals.destroyed).Subscribe(
-        [this, kind = quest.kind](Simulation::Quests::Id player) { OnPlayerDestroyed(kind, player); });
-    switch (quest.kind) {
-    case Simulation::Quests::Kind::conversion: SubscribeConversion(quest); break;
-    case Simulation::Quests::Kind::trade_route: SubscribeTradeRoute(quest); break;
-    case Simulation::Quests::Kind::clear_camp: SubscribeCamp(quest); break;
-    case Simulation::Quests::Kind::train_unit: SubscribeUnit(quest); break;
-    case Simulation::Quests::Kind::district: SubscribeDistrict(quest); break;
-    case Simulation::Quests::Kind::tech_boost: SubscribeTechBoost(quest); break;
-    case Simulation::Quests::Kind::civic_boost: SubscribeCivicBoost(quest); break;
-    case Simulation::Quests::Kind::great_person: SubscribeGreatPerson(quest); break;
-    }
+    m_OnPlayerDestroyedHandle = (live ? live->player_destroyed : manager.signals.destroyed).SubscribeHandle(
+        [&manager, kind](int player) { manager.OnPlayerDestroyed(kind, player); });
+    SubscribeToSignals_Impl(manager);
 }
 
 // Linux XP2 RVA 0x2c96590
-void Manager::SubscribeConversion(Simulation::Quests::Registration& quest) {
-    quest.Clear(2);
-    quest.handles[2] = signals.religion.Subscribe(
-        [this](Simulation::Quests::Id owner, bool capital, Simulation::Quests::Id religion) { OnCityChangesReligion(owner, capital, religion); });
+void Logic::ConvertCapitalToReligion::SubscribeToSignals_Impl(Manager& manager) {
+    if (auto* live = manager.game_signals()) {
+        m_OnCityChangesReligionHandle = live->city_changes_religion.SubscribeHandle(
+            [&manager](const GameCore::City::Instance* city, int, int current) {
+                if (city) manager.OnCityChangesReligion(city->GetOwner(), city->IsCapital(), current);
+            });
+        return;
+    }
+    m_OnCityChangesReligionHandle = manager.signals.religion.SubscribeHandle(
+        [&manager](int owner, bool capital, int religion) { manager.OnCityChangesReligion(owner, capital, religion); });
 }
 
 // Linux XP2 RVA 0x2c978a0
-void Manager::SubscribeTradeRoute(Simulation::Quests::Registration& quest) {
-    quest.Clear(2);
-    if (auto* live = game_signals()) {
-        quest.handles[2] = live->route_started.Subscribe(
-            [this](Simulation::WorkerCityID from, Simulation::WorkerCityID to) { OnTradeRouteStarted(from.owner, to.owner); });
+void Logic::SendTradeRoute::SubscribeToSignals_Impl(Manager& manager) {
+    if (auto* live = manager.game_signals()) {
+        m_OnTradeRouteStartedHandle = live->route_started.SubscribeHandle(
+            [&manager](Simulation::WorkerCityID from, Simulation::WorkerCityID to) { manager.OnTradeRouteStarted(from.owner, to.owner); });
         return;
     }
-    quest.handles[2] = signals.trade_route.Subscribe(
-        [this](Simulation::Quests::Id from, Simulation::Quests::Id to) { OnTradeRouteStarted(from, to); });
+    m_OnTradeRouteStartedHandle = manager.signals.trade_route.SubscribeHandle(
+        [&manager](int from, int to) { manager.OnTradeRouteStarted(from, to); });
 }
 
 // Linux XP2 RVA 0x2c95e50
-void Manager::SubscribeCamp(Simulation::Quests::Registration& quest) {
-    quest.Clear(2);
-    if (auto* live = game_signals()) {
-        quest.handles[2] = live->improvement_destroyed_by_unit.Subscribe(
-            [this](Simulation::Quests::Id type, const GameCore::Unit::Instance* unit) {
-                if (unit) OnImprovementDestroyedByUnit(type, unit->GetOwner(), unit->GetLocation());
+void Logic::ClearBarbarianCamp::SubscribeToSignals_Impl(Manager& manager) {
+    if (auto* live = manager.game_signals()) {
+        m_OnImprovementDestroyedByUnit = live->improvement_destroyed_by_unit.SubscribeHandle(
+            [&manager](int type, const GameCore::Unit::Instance* unit) {
+                if (unit) manager.OnImprovementDestroyedByUnit(type, unit->GetOwner(), unit->GetLocation());
             });
         return;
     }
-    quest.handles[2] = signals.improvement.Subscribe(
-        [this](Simulation::Quests::Id type, Simulation::Quests::Id owner, Simulation::PlotCoord location) { OnImprovementDestroyedByUnit(type, owner, location); });
+    m_OnImprovementDestroyedByUnit = manager.signals.improvement.SubscribeHandle(
+        [&manager](int type, int owner, Simulation::PlotCoord location) { manager.OnImprovementDestroyedByUnit(type, owner, location); });
 }
 
 // Linux XP2 RVA 0x2c97f60
-void Manager::SubscribeUnit(Simulation::Quests::Registration& quest) {
-    quest.Clear(2);
-    auto* live = game_signals();
+void Logic::TrainUnitType::SubscribeToSignals_Impl(Manager& manager) {
+    auto* live = manager.game_signals();
     if (live) {
-        quest.handles[2] = live->unit_created.Subscribe(
-            [this](const GameCore::Unit::Instance* unit, const GameCore::City::Instance*) {
-                if (unit) OnUnitCreated(unit->GetOwner(), unit->GetType());
+        m_OnUnitCreated = live->unit_created.SubscribeHandle(
+            [&manager](const GameCore::Unit::Instance* unit, const GameCore::City::Instance*) {
+                if (unit) manager.OnUnitCreated(unit->GetOwner(), unit->GetType());
             });
     } else {
-        quest.handles[2] = signals.unit.Subscribe([this](Simulation::Quests::Id actor, Simulation::Quests::Id unit) { OnUnitCreated(actor, unit); });
+        m_OnUnitCreated = manager.signals.unit.SubscribeHandle([&manager](int actor, int unit) { manager.OnUnitCreated(actor, unit); });
     }
-    quest.handles[3] = (live ? live->tech_researched : signals.technology).Subscribe(
-        [this](Simulation::Quests::Id actor, Simulation::Quests::Id tech) { OnTrainUnitTechnologyResearched(actor, tech); });
-    quest.handles[4] = (live ? live->civic_culturevated : signals.civic).Subscribe(
-        [this](Simulation::Quests::Id actor, Simulation::Quests::Id civic) { OnTrainUnitCivicCulturevated(actor, civic); });
+    m_OnTechnologyResearched = (live ? live->tech_researched : manager.signals.technology).SubscribeHandle(
+        [&manager](int actor, int tech) { manager.OnTrainUnitTechnologyResearched(actor, tech); });
+    m_OnCivicCulturevated = (live ? live->civic_culturevated : manager.signals.civic).SubscribeHandle(
+        [&manager](int actor, int civic) { manager.OnTrainUnitCivicCulturevated(actor, civic); });
 }
 
 // Linux XP2 RVA 0x2c9a240
-void Manager::SubscribeDistrict(Simulation::Quests::Registration& quest) {
-    quest.Clear(2);
-    if (auto* live = game_signals(); live && live->build) {
-        quest.handles[2] = live->district_constructed.Subscribe(
-            [this, live](const Simulation::DistrictWork* district, bool) {
-                if (district) OnDistrictConstructed(district->GetOwner(live->build->yields),
-                                                     district->GetType());
+void Logic::ZoneDistrictType::SubscribeToSignals_Impl(Manager& manager) {
+    if (auto* live = manager.game_signals(); live && live->build) {
+        m_OnDistrictConstructed = live->district_constructed.SubscribeHandle(
+            [&manager, live](const Simulation::DistrictWork* district, bool) {
+                if (district) manager.OnDistrictConstructed(district->GetOwner(live->build->yields),
+                                                            district->GetType());
             });
         return;
     }
-    quest.handles[2] = signals.district.Subscribe(
-        [this](Simulation::Quests::Id actor, Simulation::Quests::Id district) { OnDistrictConstructed(actor, district); });
+    m_OnDistrictConstructed = manager.signals.district.SubscribeHandle(
+        [&manager](int actor, int district) { manager.OnDistrictConstructed(actor, district); });
 }
 
 // Linux XP2 RVA 0x2c998f0
-void Manager::SubscribeTechBoost(Simulation::Quests::Registration& quest) {
-    quest.Clear(2);
-    auto* live = game_signals();
-    quest.handles[2] = (live ? live->tech_researched : signals.technology).Subscribe(
-        [this](Simulation::Quests::Id actor, Simulation::Quests::Id tech) { OnTechnologyResearched(actor, tech); });
-    quest.handles[3] = signals.tech_boost.Subscribe(
-        [this](Simulation::Quests::Id actor, Simulation::Quests::Id tech) { OnTechnologyBoosted(actor, tech); });
+void Logic::TriggerTechBoost::SubscribeToSignals_Impl(Manager& manager) {
+    auto* live = manager.game_signals();
+    m_OnTechnologyResearched = (live ? live->tech_researched : manager.signals.technology).SubscribeHandle(
+        [&manager](int actor, int tech) { manager.OnTechnologyResearched(actor, tech); });
+    if (live) {
+        m_OnTechnologyBoosted = live->technology_boost_triggered.SubscribeHandle(
+            [&manager](const GameCore::Player::Instance* actor, int target) {
+                if (actor) manager.OnTechnologyBoosted(actor->GetID(), target);
+            });
+        return;
+    }
+    m_OnTechnologyBoosted = manager.signals.tech_boost.SubscribeHandle(
+        [&manager](int actor, int tech) { manager.OnTechnologyBoosted(actor, tech); });
 }
 
 // Linux XP2 RVA 0x2c98fc0
-void Manager::SubscribeCivicBoost(Simulation::Quests::Registration& quest) {
-    quest.Clear(2);
-    auto* live = game_signals();
-    quest.handles[2] = (live ? live->civic_culturevated : signals.civic).Subscribe(
-        [this](Simulation::Quests::Id actor, Simulation::Quests::Id civic) { OnCivicCulturevated(actor, civic); });
-    quest.handles[3] = signals.civic_boost.Subscribe(
-        [this](Simulation::Quests::Id actor, Simulation::Quests::Id civic) { OnCivicBoosted(actor, civic); });
+void Logic::TriggerCivicBoost::SubscribeToSignals_Impl(Manager& manager) {
+    auto* live = manager.game_signals();
+    m_OnCivicCulturevated = (live ? live->civic_culturevated : manager.signals.civic).SubscribeHandle(
+        [&manager](int actor, int civic) { manager.OnCivicCulturevated(actor, civic); });
+    if (live) {
+        m_OnCivicBoosted = live->civic_boost_triggered.SubscribeHandle(
+            [&manager](const GameCore::Player::Instance* actor, int target) {
+                if (actor) manager.OnCivicBoosted(actor->GetID(), target);
+            });
+        return;
+    }
+    m_OnCivicBoosted = manager.signals.civic_boost.SubscribeHandle(
+        [&manager](int actor, int civic) { manager.OnCivicBoosted(actor, civic); });
 }
 
 // Linux XP2 RVA 0x2c96c40
-void Manager::SubscribeGreatPerson(Simulation::Quests::Registration& quest) {
-    quest.Clear(2);
-    auto* live = game_signals();
-    if (!live && people && people->parent) live = people->parent->signals.get();
+void Logic::RecruitGreatPersonClass::SubscribeToSignals_Impl(Manager& manager) {
+    auto* live = manager.game_signals();
+    if (!live && manager.people && manager.people->parent) live = manager.people->parent->signals.get();
     if (live) {
-        quest.handles[2] = live->great_person_created.Subscribe(
-            [this](const GameCore::Unit::Instance* unit, Simulation::Quests::Id, Simulation::Quests::Id, Simulation::Quests::Id) {
-                if (unit) OnGreatPersonCreated(unit->GetOwner(), unit->IsGreatPerson(),
-                                                int(unit->GetGreatPerson().GetClass()));
+        m_OnGreatPersonCreated = live->great_person_created.SubscribeHandle(
+            [&manager](const GameCore::Unit::Instance* unit, int, int, int) {
+                if (unit) manager.OnGreatPersonCreated(unit->GetOwner(), unit->IsGreatPerson(),
+                                                        int(unit->GetGreatPerson().GetClass()));
             });
     } else {
-        quest.handles[2] = signals.great_person.Subscribe(
-            [this](Simulation::Quests::Id owner, bool person, Simulation::Quests::Id type) { OnGreatPersonCreated(owner, person, type); });
+        m_OnGreatPersonCreated = manager.signals.great_person.SubscribeHandle(
+            [&manager](int owner, bool person, int type) { manager.OnGreatPersonCreated(owner, person, type); });
     }
 }
 
@@ -456,8 +452,8 @@ Simulation::Quests::Id Manager::CountActiveQuestsFromPlayer(Simulation::Quests::
 }
 
 // Linux XP2 RVA 0x26a81b0
-bool Manager::MatchesType(Simulation::Quests::Id type, const std::unique_ptr<Simulation::Quests::Registration>& quest) const {
-    return quest && GetType(quest->kind) == type;
+bool Manager::MatchesType(Simulation::Quests::Id type, const std::unique_ptr<Logic::BaseQuest>& quest) const {
+    return quest && GetType(Simulation::Quests::quest_kind(*quest)) == type;
 }
 
 // Linux XP2 RVA 0x26a7cb0
@@ -474,7 +470,7 @@ void Manager::AttemptNewQuests(Simulation::Quests::Id client, Simulation::Quests
     std::vector<Simulation::Quests::Id> choices;
     for (const auto& quest : logic) {
         if (!quest) throw std::logic_error("unregistered quest definition");
-        const auto kind = quest->kind;
+        const auto kind = Simulation::Quests::quest_kind(*quest);
         const auto type = GetType(kind);
         if (type != previous && IsValidToStartQuest(kind, client, actor)) choices.push_back(type);
     }
@@ -485,7 +481,7 @@ void Manager::AttemptNewQuests(Simulation::Quests::Id client, Simulation::Quests
     auto q = Simulation::Quests::NewQuest();
     const auto id = assigned;
     assigned = static_cast<Simulation::Quests::Id>(static_cast<std::uint32_t>(assigned) + 1u);
-    StartQuest((*it)->kind, q, client, actor, id);
+    StartQuest(Simulation::Quests::quest_kind(**it), q, client, actor, id);
     GetCurrentQuestData().push_back(q);
 }
 

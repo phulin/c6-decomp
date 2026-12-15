@@ -6,14 +6,12 @@
 
 namespace GameCore::Quests::Logic {
 
+// Linux XP2 RVA 0x26ab1e0
 class ClearBarbarianCamp : public GameCore::Quests::Logic::BaseQuest {
 public:
-    // XP2 declaration 0x26ab1e0
-    ClearBarbarianCamp();
-    // XP2 declaration 0x2c95dd0
-    // XP2 declaration 0x2c95e30
-    virtual ~ClearBarbarianCamp();
+    ~ClearBarbarianCamp() override;
 private:
+    friend struct QuestLifetimeTest;
     // XP2 declaration 0x2c96020
     virtual bool IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const;
     // XP2 declaration 0x2c960f0
@@ -22,12 +20,13 @@ private:
     virtual void CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData);
     virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
 public:
-    virtual const char * GetTypeName() const;
+    const char* GetTypeName() const override;
     // XP2 declaration 0x2c96360
-    virtual void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data);
+    void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) override;
     // XP2 declaration 0x2c96370
-    virtual void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data);
+    void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) override;
 private:
+    void SubscribeToSignals_Impl(Manager&) override;
     GameCore::Message::Handle m_OnImprovementDestroyedByUnit;  // 0x28
 };
 

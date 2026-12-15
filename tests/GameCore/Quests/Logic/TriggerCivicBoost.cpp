@@ -1,7 +1,5 @@
 #include "GameCore/Quests/Logic/TriggerCivicBoost.hpp"
 
-// XP2 test 0x2c98cc0 TriggerCivicBoost::~TriggerCivicBoost
-// XP2 test 0x2c98d30 TriggerCivicBoost::~TriggerCivicBoost
 // XP2 test 0x2c98d50 TriggerCivicBoost::WriteParameterData
 // XP2 test 0x2c98da0 TriggerCivicBoost::ReadParameterData
 // XP2 test 0x2c98de0 TriggerCivicBoost::GetName

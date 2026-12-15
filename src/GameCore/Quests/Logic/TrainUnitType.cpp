@@ -2,62 +2,12 @@
 
 namespace GameCore::Quests::Logic {
 
-// XP2 pending 0x2c97c30
-// XP2 pending 0x2c97cd0
+// Linux XP2 RVA 0x2c97c30
+// Linux XP2 RVA 0x2c97cd0
 TrainUnitType::~TrainUnitType() {
-    /* XP2 assembly
-    0x2c97c30: push   r15
-    0x2c97c32: push   r14
-    0x2c97c34: push   r12
-    0x2c97c36: push   rbx
-    0x2c97c37: push   rax
-    0x2c97c38: mov    r12,rdi
-    0x2c97c3b: mov    rax,QWORD PTR [rip+0xe6ec1e]        # 3b06860 <vtable for GameCore::Quests::Logic::TrainUnitType+0x15160>
-    0x2c97c42: add    rax,0x10
-    0x2c97c46: mov    QWORD PTR [r12],rax
-    0x2c97c4a: lea    r14,[r12+0x28]
-    0x2c97c4f: mov    rdi,r14
-    0x2c97c52: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2c97c57: lea    r15,[r12+0x38]
-    0x2c97c5c: mov    rdi,r15
-    0x2c97c5f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2c97c64: lea    rbx,[r12+0x48]
-    0x2c97c69: mov    rdi,rbx
-    0x2c97c6c: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2c97c71: mov    rdi,rbx
-    0x2c97c74: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c97c79: mov    rdi,r15
-    0x2c97c7c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c97c81: mov    rdi,r14
-    0x2c97c84: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c97c89: mov    rdi,r12
-    0x2c97c8c: add    rsp,0x8
-    0x2c97c90: pop    rbx
-    0x2c97c91: pop    r12
-    0x2c97c93: pop    r14
-    0x2c97c95: pop    r15
-    0x2c97c97: jmp    1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x2c97c9c: mov    rbx,rax
-    0x2c97c9f: lea    rdi,[r12+0x48]
-    0x2c97ca4: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c97ca9: lea    rdi,[r12+0x38]
-    0x2c97cae: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c97cb3: mov    rdi,r14
-    0x2c97cb6: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c97cbb: mov    rdi,r12
-    0x2c97cbe: call   1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x2c97cc3: mov    rdi,rbx
-    0x2c97cc6: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2c97cd0: push   rbx
-    0x2c97cd1: mov    rbx,rdi
-    0x2c97cd4: call   1f940a0 <GameCore::Quests::Logic::TrainUnitType::~TrainUnitType()@plt>
-    0x2c97cd9: mov    rdi,rbx
-    0x2c97cdc: pop    rbx
-    0x2c97cdd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2c97c30);
+    m_OnUnitCreated.Unsubscribe();
+    m_OnTechnologyResearched.Unsubscribe();
+    m_OnCivicCulturevated.Unsubscribe();
 }
 
 // XP2 pending 0x2c97cf0

@@ -2,43 +2,14 @@
 
 namespace GameCore::Quests::Logic {
 
-// XP2 pending 0x2c94c80
-// XP2 pending 0x2c94cf0
+// Linux XP2 RVA 0x2c94c30
+BaseQuest::BaseQuest() = default;
+
+// Linux XP2 RVA 0x2c94c80
+// Linux XP2 RVA 0x2c94cf0
 BaseQuest::~BaseQuest() {
-    /* XP2 assembly
-    0x2c94c80: push   r15
-    0x2c94c82: push   r14
-    0x2c94c84: push   rbx
-    0x2c94c85: mov    r15,rdi
-    0x2c94c88: mov    rax,QWORD PTR [rip+0xe8a5b9]        # 3b1f248 <vtable for GameCore::Quests::Logic::BaseQuest+0x2e2b8>
-    0x2c94c8f: add    rax,0x10
-    0x2c94c93: mov    QWORD PTR [r15],rax
-    0x2c94c96: lea    r14,[r15+0x8]
-    0x2c94c9a: mov    rdi,r14
-    0x2c94c9d: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2c94ca2: lea    rbx,[r15+0x18]
-    0x2c94ca6: mov    rdi,rbx
-    0x2c94ca9: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2c94cae: mov    rdi,rbx
-    0x2c94cb1: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c94cb6: mov    rdi,r14
-    0x2c94cb9: pop    rbx
-    0x2c94cba: pop    r14
-    0x2c94cbc: pop    r15
-    0x2c94cbe: jmp    1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c94cc3: mov    rbx,rax
-    0x2c94cc6: add    r15,0x18
-    0x2c94cca: mov    rdi,r15
-    0x2c94ccd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c94cd2: mov    rdi,r14
-    0x2c94cd5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c94cda: mov    rdi,rbx
-    0x2c94cdd: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2c94cf0: ud2
-    */
-    xp2::unimplemented(0x2c94c80);
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPlayerDestroyedHandle.Unsubscribe();
 }
 
 // XP2 pending 0x2c94d50

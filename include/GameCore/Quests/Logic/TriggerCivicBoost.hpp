@@ -6,28 +6,29 @@
 
 namespace GameCore::Quests::Logic {
 
+// Linux XP2 RVA 0x26ab340
 class TriggerCivicBoost : public GameCore::Quests::Logic::BaseQuest {
 public:
-    // XP2 declaration 0x2c98cc0
-    // XP2 declaration 0x2c98d30
-    virtual ~TriggerCivicBoost();
+    ~TriggerCivicBoost() override;
     // XP2 declaration 0x2c98d50
-    virtual void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data);
+    void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) override;
     // XP2 declaration 0x2c98da0
-    virtual void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data);
+    void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) override;
     // XP2 declaration 0x2c98de0
-    virtual void GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const;
+    void GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const override;
     // XP2 declaration 0x2c98ed0
-    virtual void GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const;
+    void GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const override;
 private:
+    friend struct QuestLifetimeTest;
     // XP2 declaration 0x2c991e0
     virtual bool IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const;
     // XP2 declaration 0x2c99380
     virtual void CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData);
     virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
 public:
-    virtual const char * GetTypeName() const;
+    const char* GetTypeName() const override;
 private:
+    void SubscribeToSignals_Impl(Manager&) override;
     GameCore::Message::Handle m_OnCivicCulturevated;  // 0x28
     GameCore::Message::Handle m_OnCivicBoosted;  // 0x38
 };

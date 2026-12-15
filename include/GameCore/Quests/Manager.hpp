@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Quests/Logic/BaseQuest.hpp"
 
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
@@ -82,20 +83,6 @@ struct Listeners {
     std::vector<Requirements::Unsubscribe> handles;
 };
 
-struct BaseQuest : Listeners {
-    BaseQuest();
-    virtual ~BaseQuest() = default;
-};
-
-struct Registration : BaseQuest {
-    explicit Registration(Kind type);
-    const Kind kind;
-};
-
-struct TrainUnitType final : Registration { TrainUnitType(); };
-struct TriggerTechBoost final : Registration { TriggerTechBoost(); };
-struct TriggerCivicBoost final : Registration { TriggerCivicBoost(); };
-
 struct Capital {
     PlotCoord location;
     Id majority = none;
@@ -156,8 +143,8 @@ struct Manager {
     std::vector<Simulation::Quests::Hash> definitions{};
     Simulation::Quests::Signals signals{};
     Simulation::Quests::Listeners manager_listeners{3};
-    std::vector<std::unique_ptr<Simulation::Quests::Registration>> logic{};
-    std::unique_ptr<Simulation::Quests::Registration> fallback{};
+    std::vector<std::unique_ptr<Logic::BaseQuest>> logic{};
+    std::unique_ptr<Logic::BaseQuest> fallback{};
     std::map<Simulation::Quests::Id, Simulation::Quests::Player> players{};
     std::vector<Simulation::Quests::Id> ever_alive{};
     bool meeting_signal = false;
@@ -182,25 +169,9 @@ struct Manager {
     [[nodiscard]] Simulation::Quests::Id GetIndex(Simulation::Quests::Hash) const;
     [[nodiscard]] Simulation::Quests::Id GetTypeIndex(Simulation::Quests::Hash) const;
     [[nodiscard]] const Simulation::Quests::Hash* Find(Simulation::Quests::Hash) const;
-    [[nodiscard]] bool MatchesType(Simulation::Quests::Id type, const std::unique_ptr<Simulation::Quests::Registration>& quest) const;
+    [[nodiscard]] bool MatchesType(Simulation::Quests::Id type, const std::unique_ptr<Logic::BaseQuest>& quest) const;
     void ResetLogic();
-    void AllocateAndRegisterConversion(Simulation::Quests::Id);
-    void AllocateAndRegisterTradeRoute(Simulation::Quests::Id);
-    void AllocateAndRegisterCamp(Simulation::Quests::Id);
-    void AllocateAndRegisterUnit(Simulation::Quests::Id);
-    void AllocateAndRegisterDistrict(Simulation::Quests::Id);
-    void AllocateAndRegisterTechBoost(Simulation::Quests::Id);
-    void AllocateAndRegisterCivicBoost(Simulation::Quests::Id);
-    void AllocateAndRegisterGreatPerson(Simulation::Quests::Id);
-    void SubscribeQuest(Simulation::Quests::Registration&);
-    void SubscribeConversion(Simulation::Quests::Registration&);
-    void SubscribeTradeRoute(Simulation::Quests::Registration&);
-    void SubscribeCamp(Simulation::Quests::Registration&);
-    void SubscribeUnit(Simulation::Quests::Registration&);
-    void SubscribeDistrict(Simulation::Quests::Registration&);
-    void SubscribeTechBoost(Simulation::Quests::Registration&);
-    void SubscribeCivicBoost(Simulation::Quests::Registration&);
-    void SubscribeGreatPerson(Simulation::Quests::Registration&);
+    template<class T> void AllocateAndRegisterQuest(QuestTypes);
     void UnsubscribeFromSignals();
     void Uninitialize();
     void Reset();
@@ -264,9 +235,8 @@ struct Manager {
     void StartGreatPerson(Simulation::World::Quest&, Simulation::Quests::Id actor);
     void OnGreatPersonCreated(Simulation::Quests::Id owner, bool great_person, Simulation::Quests::Id person_class);
 
-private:
     GameCore::Game::Signals* game_signals();
-    void register_quest(Simulation::Quests::Id, Simulation::Quests::Kind);
+private:
     void cancel_upgraded_units(Simulation::Quests::Id actor);
 
 public:

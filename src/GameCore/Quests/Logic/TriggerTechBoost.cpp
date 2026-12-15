@@ -2,51 +2,11 @@
 
 namespace GameCore::Quests::Logic {
 
-// XP2 pending 0x2c995f0
-// XP2 pending 0x2c99660
+// Linux XP2 RVA 0x2c995f0
+// Linux XP2 RVA 0x2c99660
 TriggerTechBoost::~TriggerTechBoost() {
-    /* XP2 assembly
-    0x2c995f0: push   r15
-    0x2c995f2: push   r14
-    0x2c995f4: push   rbx
-    0x2c995f5: mov    r15,rdi
-    0x2c995f8: mov    rax,QWORD PTR [rip+0xe75e69]        # 3b0f468 <vtable for GameCore::Quests::Logic::TriggerTechBoost+0x1da28>
-    0x2c995ff: add    rax,0x10
-    0x2c99603: mov    QWORD PTR [r15],rax
-    0x2c99606: lea    r14,[r15+0x28]
-    0x2c9960a: mov    rdi,r14
-    0x2c9960d: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2c99612: lea    rbx,[r15+0x38]
-    0x2c99616: mov    rdi,rbx
-    0x2c99619: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2c9961e: mov    rdi,rbx
-    0x2c99621: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c99626: mov    rdi,r14
-    0x2c99629: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c9962e: mov    rdi,r15
-    0x2c99631: pop    rbx
-    0x2c99632: pop    r14
-    0x2c99634: pop    r15
-    0x2c99636: jmp    1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x2c9963b: mov    rbx,rax
-    0x2c9963e: lea    rdi,[r15+0x38]
-    0x2c99642: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c99647: mov    rdi,r14
-    0x2c9964a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c9964f: mov    rdi,r15
-    0x2c99652: call   1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x2c99657: mov    rdi,rbx
-    0x2c9965a: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2c99660: push   rbx
-    0x2c99661: mov    rbx,rdi
-    0x2c99664: call   1f8dc40 <GameCore::Quests::Logic::TriggerTechBoost::~TriggerTechBoost()@plt>
-    0x2c99669: mov    rdi,rbx
-    0x2c9966c: pop    rbx
-    0x2c9966d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2c995f0);
+    m_OnTechnologyResearched.Unsubscribe();
+    m_OnTechnologyBoosted.Unsubscribe();
 }
 
 // XP2 pending 0x2c99680

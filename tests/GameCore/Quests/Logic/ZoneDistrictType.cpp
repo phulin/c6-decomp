@@ -1,8 +1,5 @@
 #include "GameCore/Quests/Logic/ZoneDistrictType.hpp"
 
-// XP2 test 0x26ab2a0 ZoneDistrictType::ZoneDistrictType
-// XP2 test 0x2c99f50 ZoneDistrictType::~ZoneDistrictType
-// XP2 test 0x2c99fb0 ZoneDistrictType::~ZoneDistrictType
 // XP2 test 0x2c99fd0 ZoneDistrictType::WriteParameterData
 // XP2 test 0x2c9a020 ZoneDistrictType::ReadParameterData
 // XP2 test 0x2c9a060 ZoneDistrictType::GetName

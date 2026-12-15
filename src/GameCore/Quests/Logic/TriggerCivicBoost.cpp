@@ -2,51 +2,11 @@
 
 namespace GameCore::Quests::Logic {
 
-// XP2 pending 0x2c98cc0
-// XP2 pending 0x2c98d30
+// Linux XP2 RVA 0x2c98cc0
+// Linux XP2 RVA 0x2c98d30
 TriggerCivicBoost::~TriggerCivicBoost() {
-    /* XP2 assembly
-    0x2c98cc0: push   r15
-    0x2c98cc2: push   r14
-    0x2c98cc4: push   rbx
-    0x2c98cc5: mov    r15,rdi
-    0x2c98cc8: mov    rax,QWORD PTR [rip+0xe786f9]        # 3b113c8 <vtable for GameCore::Quests::Logic::TriggerCivicBoost+0x1faa8>
-    0x2c98ccf: add    rax,0x10
-    0x2c98cd3: mov    QWORD PTR [r15],rax
-    0x2c98cd6: lea    r14,[r15+0x28]
-    0x2c98cda: mov    rdi,r14
-    0x2c98cdd: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2c98ce2: lea    rbx,[r15+0x38]
-    0x2c98ce6: mov    rdi,rbx
-    0x2c98ce9: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2c98cee: mov    rdi,rbx
-    0x2c98cf1: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c98cf6: mov    rdi,r14
-    0x2c98cf9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c98cfe: mov    rdi,r15
-    0x2c98d01: pop    rbx
-    0x2c98d02: pop    r14
-    0x2c98d04: pop    r15
-    0x2c98d06: jmp    1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x2c98d0b: mov    rbx,rax
-    0x2c98d0e: lea    rdi,[r15+0x38]
-    0x2c98d12: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c98d17: mov    rdi,r14
-    0x2c98d1a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c98d1f: mov    rdi,r15
-    0x2c98d22: call   1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x2c98d27: mov    rdi,rbx
-    0x2c98d2a: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2c98d30: push   rbx
-    0x2c98d31: mov    rbx,rdi
-    0x2c98d34: call   1eda5e0 <GameCore::Quests::Logic::TriggerCivicBoost::~TriggerCivicBoost()@plt>
-    0x2c98d39: mov    rdi,rbx
-    0x2c98d3c: pop    rbx
-    0x2c98d3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2c98cc0);
+    m_OnCivicCulturevated.Unsubscribe();
+    m_OnCivicBoosted.Unsubscribe();
 }
 
 // XP2 pending 0x2c98d50

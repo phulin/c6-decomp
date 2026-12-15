@@ -7,16 +7,21 @@ namespace GameCore::Quests::Logic {
 
 class BaseQuest {
 public:
-    // XP2 declaration 0x2c94c80
-    // XP2 declaration 0x2c94cf0
+    BaseQuest();
     virtual ~BaseQuest();
+    virtual const char* GetTypeName() const = 0;
+    void SubscribeToSignals(Manager&);
     // XP2 declaration 0x2c94d50
     virtual void GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const;
     // XP2 declaration 0x2c94df0
     virtual void GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const;
     // XP2 declaration 0x2c94e90
     virtual void GetReward(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const;
+    virtual void WriteParameterData(Serialization::OStream&, const QuestData&) = 0;
+    virtual void ReadParameterData(Serialization::IStream&, QuestData&) = 0;
 private:
+    friend struct QuestLifetimeTest;
+    virtual void SubscribeToSignals_Impl(Manager&) = 0;
     GameCore::Message::Handle m_OnWarDeclaredHandle;  // 0x8
     GameCore::Message::Handle m_OnPlayerDestroyedHandle;  // 0x18
 };

@@ -6,24 +6,23 @@
 
 namespace GameCore::Quests::Logic {
 
+// Linux XP2 RVA 0x26ab1a0
 class SendTradeRoute : public GameCore::Quests::Logic::BaseQuest {
 public:
-    // XP2 declaration 0x26ab1a0
-    SendTradeRoute();
-    // XP2 declaration 0x2c97820
-    // XP2 declaration 0x2c97880
-    virtual ~SendTradeRoute();
+    ~SendTradeRoute() override;
 private:
+    friend struct QuestLifetimeTest;
     // XP2 declaration 0x2c97a60
     virtual void StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor);
     virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
 public:
-    virtual const char * GetTypeName() const;
+    const char* GetTypeName() const override;
     // XP2 declaration 0x2c97af0
-    virtual void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data);
+    void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) override;
     // XP2 declaration 0x2c97b00
-    virtual void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data);
+    void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) override;
 private:
+    void SubscribeToSignals_Impl(Manager&) override;
     GameCore::Message::Handle m_OnTradeRouteStartedHandle;  // 0x28
 };
 

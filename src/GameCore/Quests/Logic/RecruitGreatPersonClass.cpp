@@ -2,70 +2,10 @@
 
 namespace GameCore::Quests::Logic {
 
-// XP2 pending 0x26ab3a0
-RecruitGreatPersonClass::RecruitGreatPersonClass() {
-    /* XP2 assembly
-    0x26ab3a0: push   r14
-    0x26ab3a2: push   rbx
-    0x26ab3a3: push   rax
-    0x26ab3a4: mov    rbx,rdi
-    0x26ab3a7: call   1e17530 <GameCore::Quests::Logic::BaseQuest::BaseQuest()@plt>
-    0x26ab3ac: mov    rax,QWORD PTR [rip+0x14718fd]        # 3b1ccb0 <vtable for GameCore::Quests::Logic::RecruitGreatPersonClass+0x2b7f0>
-    0x26ab3b3: add    rax,0x10
-    0x26ab3b7: mov    QWORD PTR [rbx],rax
-    0x26ab3ba: lea    rdi,[rbx+0x28]
-    0x26ab3be: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x26ab3c3: add    rsp,0x8
-    0x26ab3c7: pop    rbx
-    0x26ab3c8: pop    r14
-    0x26ab3ca: ret
-    0x26ab3cb: mov    r14,rax
-    0x26ab3ce: mov    rdi,rbx
-    0x26ab3d1: call   1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x26ab3d6: mov    rdi,r14
-    0x26ab3d9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26ab3a0);
-}
-
-// XP2 pending 0x2c96940
-// XP2 pending 0x2c969a0
+// Linux XP2 RVA 0x2c96940
+// Linux XP2 RVA 0x2c969a0
 RecruitGreatPersonClass::~RecruitGreatPersonClass() {
-    /* XP2 assembly
-    0x2c96940: push   r15
-    0x2c96942: push   r14
-    0x2c96944: push   rbx
-    0x2c96945: mov    rbx,rdi
-    0x2c96948: mov    rax,QWORD PTR [rip+0xe86361]        # 3b1ccb0 <vtable for GameCore::Quests::Logic::RecruitGreatPersonClass+0x2b7f0>
-    0x2c9694f: add    rax,0x10
-    0x2c96953: mov    QWORD PTR [rbx],rax
-    0x2c96956: lea    r14,[rbx+0x28]
-    0x2c9695a: mov    rdi,r14
-    0x2c9695d: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2c96962: mov    rdi,r14
-    0x2c96965: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c9696a: mov    rdi,rbx
-    0x2c9696d: pop    rbx
-    0x2c9696e: pop    r14
-    0x2c96970: pop    r15
-    0x2c96972: jmp    1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x2c96977: mov    r15,rax
-    0x2c9697a: mov    rdi,r14
-    0x2c9697d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c96982: mov    rdi,rbx
-    0x2c96985: call   1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x2c9698a: mov    rdi,r15
-    0x2c9698d: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2c969a0: push   rbx
-    0x2c969a1: mov    rbx,rdi
-    0x2c969a4: call   1e7c610 <GameCore::Quests::Logic::RecruitGreatPersonClass::~RecruitGreatPersonClass()@plt>
-    0x2c969a9: mov    rdi,rbx
-    0x2c969ac: pop    rbx
-    0x2c969ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2c96940);
+    m_OnGreatPersonCreated.Unsubscribe();
 }
 
 // XP2 pending 0x2c969c0

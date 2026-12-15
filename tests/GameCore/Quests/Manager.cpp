@@ -1,5 +1,14 @@
 #include "GameEffects/Effects/Quests.hpp"
 #include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Quests/Logic/ClearBarbarianCamp.hpp"
+#include "GameCore/Quests/Logic/ConvertCapitalToReligion.hpp"
+#include "GameCore/Quests/Logic/RecruitGreatPersonClass.hpp"
+#include "GameCore/Quests/Logic/SendTradeRoute.hpp"
+#include "GameCore/Quests/Logic/TrainUnitType.hpp"
+#include "GameCore/Quests/Logic/TriggerCivicBoost.hpp"
+#include "GameCore/Quests/Logic/TriggerTechBoost.hpp"
+#include "GameCore/Quests/Logic/ZoneDistrictType.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Reporting/Notification/DecisionExpiry.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -15,9 +24,60 @@
 #include <limits>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
+
+namespace GameCore::Quests::Logic {
+
+struct QuestLifetimeTest {
+    // Decline each unsubscribe so the subsequent Handle destructor remains observable.
+    struct Recorder final : Message::ISignal {
+        std::vector<std::size_t> order;
+        bool Unsubscribe(Message::Handle& handle) override {
+            order.push_back(handle.get());
+            return false;
+        }
+    };
+
+    template<class T, class... Others>
+    static void check(Message::Handle T::*first, Others... others) {
+        Recorder recorder;
+        auto quest = std::make_unique<T>();
+        std::size_t next = 0;
+        auto attach = [&](Message::Handle& handle) {
+            if (handle.get() || handle.Unsubscribe()) throw std::runtime_error("quest handle starts connected");
+            handle = Message::Handle(++next, &recorder);
+        };
+        attach(quest->m_OnWarDeclaredHandle);
+        attach(quest->m_OnPlayerDestroyedHandle);
+        attach(quest.get()->*first);
+        (attach(quest.get()->*others), ...);
+        std::unique_ptr<BaseQuest> owner = std::move(quest);
+        owner.reset();
+        std::vector<std::size_t> expected;
+        for (std::size_t i = 3; i <= next; ++i) expected.push_back(i);
+        for (std::size_t i = next; i >= 3; --i) expected.push_back(i);
+        expected.insert(expected.end(), {1, 2, 2, 1});
+        if (recorder.order != expected) throw std::runtime_error("quest handle release order");
+    }
+
+    static void run() {
+        static_assert(std::is_abstract_v<BaseQuest>);
+        check(&ClearBarbarianCamp::m_OnImprovementDestroyedByUnit);
+        check(&ConvertCapitalToReligion::m_OnCityChangesReligionHandle);
+        check(&RecruitGreatPersonClass::m_OnGreatPersonCreated);
+        check(&SendTradeRoute::m_OnTradeRouteStartedHandle);
+        check(&TrainUnitType::m_OnUnitCreated, &TrainUnitType::m_OnTechnologyResearched, &TrainUnitType::m_OnCivicCulturevated);
+        check(&TriggerCivicBoost::m_OnCivicCulturevated, &TriggerCivicBoost::m_OnCivicBoosted);
+        check(&TriggerTechBoost::m_OnTechnologyResearched, &TriggerTechBoost::m_OnTechnologyBoosted);
+        check(&ZoneDistrictType::m_OnDistrictConstructed);
+    }
+};
+
+} // namespace GameCore::Quests::Logic
 
 namespace {
 using namespace Simulation::Quests;
+using namespace GameCore::Quests::Logic;
 using Simulation::Influence::CivilizationLevel;
 
 void Check(bool condition, const char* why) {
@@ -87,18 +147,11 @@ void TestPlayer() {
 }
 
 void TestConstructors() {
-    BaseQuest base;
-    TrainUnitType unit;
-    TriggerTechBoost tech;
-    TriggerCivicBoost civic;
+    QuestLifetimeTest::run();
     auto empty = [](const Listeners& listeners, std::size_t count) {
         return listeners.handles.size() == count &&
             std::ranges::none_of(listeners.handles, [](const auto& handle) { return bool(handle); });
     };
-    Check(empty(base, 2) && empty(unit, 5) && unit.kind == Kind::train_unit &&
-          empty(tech, 4) && tech.kind == Kind::tech_boost && empty(civic, 4) &&
-          civic.kind == Kind::civic_boost, "base and specific handles start disconnected");
-
     Simulation::World::Quests records{{NewQuest()}, {NewQuest()}};
     Envoys envoys;
     GameCore::Random rng;
@@ -206,6 +259,36 @@ void TestRegisteredGame() {
     owner.UninitializeComponents();
 }
 
+void TestLiveTargets() {
+    Simulation::Test::ConstructionFixture fixture;
+    Simulation::Components::Context context;
+    Simulation::Components::Game owner{context, {}, fixture.config, fixture.map_rng, fixture};
+    owner.state->game.signals = Simulation::Initialization::make_signals();
+    auto& live = owner.state->game.GetSignals();
+    Game g;
+    g.m.parent = &owner;
+    g.m.Initialize({Kind::conversion, Kind::tech_boost, Kind::civic_boost});
+    auto& list = g.records.current;
+    for (Id i = 0; i < 3; ++i) list.push_back({1,1,0,i,i,0,-1,3,-1});
+    GameCore::Player::Instance actor;
+    actor.id = 0;
+    GameCore::Player::Religion religion{1};
+    GameCore::City::Instance city{{1, 65536}, religion};
+    live.city_changes_religion.Emit(&city, 0, 3);
+    city.identity.capital = true;
+    live.city_changes_religion.Emit(&city, 3, 0);
+    live.technology_boost_triggered.Emit(&actor, 4);
+    live.civic_boost_triggered.Emit(&actor, 4);
+    Check(!g.envoys.received, "capital and current religion or matching boost required");
+    live.city_changes_religion.Emit(&city, 0, 3);
+    live.technology_boost_triggered.Emit(&actor, 3);
+    live.civic_boost_triggered.Emit(&actor, 3);
+    Check(g.envoys.received == 3 && !g.rng.calls, "game events deliver all three rewards");
+    g.m.Uninitialize();
+    Check(live.city_changes_religion.Empty() && live.technology_boost_triggered.Empty() &&
+          live.civic_boost_triggered.Empty(), "live target subscriptions released");
+}
+
 void TestRegistration() {
     using GameCore::Utilities::MakeHash;
     Game g;
@@ -230,7 +313,7 @@ void TestRegistration() {
     std::vector<Id> reports;
     m.report = [&](const Quest& q) { reports.push_back(q.type); };
     for (Id i = 0; i < 8; ++i) {
-        Check(m.logic[i] && static_cast<Id>(m.logic[i]->kind) == 7 - i, "assignment by index");
+        Check(m.logic[i] && MakeHash(m.logic[i]->GetTypeName()) == collection[i], "assignment by index");
         list.push_back({1,1,0,i,i,0,-1,0,-1});
     }
     m.signals.war.Emit(0, 1);
@@ -239,21 +322,21 @@ void TestRegistration() {
     for (auto& q : list) q.state = 1;
     m.signals.destroyed.Emit(1);
     Check(reports.size() == 8 && !m.logic[0] && !m.logic[7], "reset removes base listeners");
-    m.AllocateAndRegisterConversion(none);
-    m.AllocateAndRegisterConversion(9);
+    m.AllocateAndRegisterQuest<ConvertCapitalToReligion>(GameCore::QuestTypes(none));
+    m.AllocateAndRegisterQuest<ConvertCapitalToReligion>(GameCore::QuestTypes(9));
     Check(!m.fallback, "negative and beyond default ignored");
-    m.AllocateAndRegisterConversion(8);
-    Check(m.fallback && m.fallback->kind == Kind::conversion, "size selects default slot");
+    m.AllocateAndRegisterQuest<ConvertCapitalToReligion>(GameCore::QuestTypes(8));
+    Check(dynamic_cast<ConvertCapitalToReligion*>(m.fallback.get()), "size selects default slot");
     m.ResetLogic();
-    m.AllocateAndRegisterConversion(7);
-    m.AllocateAndRegisterTradeRoute(6);
-    m.AllocateAndRegisterCamp(5);
-    m.AllocateAndRegisterUnit(4);
-    m.AllocateAndRegisterDistrict(3);
-    m.AllocateAndRegisterTechBoost(2);
-    m.AllocateAndRegisterCivicBoost(1);
-    m.AllocateAndRegisterGreatPerson(0);
-    m.AllocateAndRegisterConversion(7);
+    m.AllocateAndRegisterQuest<ConvertCapitalToReligion>(GameCore::QuestTypes(7));
+    m.AllocateAndRegisterQuest<SendTradeRoute>(GameCore::QuestTypes(6));
+    m.AllocateAndRegisterQuest<ClearBarbarianCamp>(GameCore::QuestTypes(5));
+    m.AllocateAndRegisterQuest<TrainUnitType>(GameCore::QuestTypes(4));
+    m.AllocateAndRegisterQuest<ZoneDistrictType>(GameCore::QuestTypes(3));
+    m.AllocateAndRegisterQuest<TriggerTechBoost>(GameCore::QuestTypes(2));
+    m.AllocateAndRegisterQuest<TriggerCivicBoost>(GameCore::QuestTypes(1));
+    m.AllocateAndRegisterQuest<RecruitGreatPersonClass>(GameCore::QuestTypes(0));
+    m.AllocateAndRegisterQuest<ConvertCapitalToReligion>(GameCore::QuestTypes(7));
     reports.clear();
     m.signals.destroyed.Emit(0);
     Check(!m.fallback && reports == std::vector<Id>{6,5,4,3,2,1,0,7},
@@ -302,18 +385,24 @@ void TestQuestListeners() {
     for (Id i = 0; i < 8; ++i) list.push_back({1,1,0,i,i,0,-1,3,-1});
     m.signals.trade_route.Emit(0, 1);
     Check(list[1].state == 2, "quest listeners independent of manager subscriptions");
-    for (auto& q : m.logic) q->Clear();
+    m.ResetLogic();
+    const auto& signals = m.signals;
+    Check(signals.war.Empty() && signals.destroyed.Empty() && signals.trade_route.Empty() &&
+          signals.unit.Empty() && signals.technology.Empty() && signals.civic.Empty() &&
+          signals.tech_boost.Empty() && signals.civic_boost.Empty() && signals.religion.Empty() &&
+          signals.great_person.Empty() && signals.improvement.Empty() && signals.district.Empty(),
+          "reset releases every quest subscription");
     list[1].state = 1;
     m.signals.trade_route.Emit(0, 1);
     Check(list[1].state == 1, "specific listener released");
-    m.SubscribeConversion(*m.logic[0]);
-    m.SubscribeTradeRoute(*m.logic[1]);
-    m.SubscribeCamp(*m.logic[2]);
-    m.SubscribeUnit(*m.logic[3]);
-    m.SubscribeDistrict(*m.logic[4]);
-    m.SubscribeTechBoost(*m.logic[5]);
-    m.SubscribeCivicBoost(*m.logic[6]);
-    m.SubscribeGreatPerson(*m.logic[7]);
+    m.AllocateAndRegisterQuest<ConvertCapitalToReligion>(GameCore::QuestTypes(0));
+    m.AllocateAndRegisterQuest<SendTradeRoute>(GameCore::QuestTypes(1));
+    m.AllocateAndRegisterQuest<ClearBarbarianCamp>(GameCore::QuestTypes(2));
+    m.AllocateAndRegisterQuest<TrainUnitType>(GameCore::QuestTypes(3));
+    m.AllocateAndRegisterQuest<ZoneDistrictType>(GameCore::QuestTypes(4));
+    m.AllocateAndRegisterQuest<TriggerTechBoost>(GameCore::QuestTypes(5));
+    m.AllocateAndRegisterQuest<TriggerCivicBoost>(GameCore::QuestTypes(6));
+    m.AllocateAndRegisterQuest<RecruitGreatPersonClass>(GameCore::QuestTypes(7));
     GameCore::Map::IInstance map{16, 12, true, false};
     m.map = &map;
     g.client.capital = Capital{{2,2}, 1};
@@ -332,7 +421,7 @@ void TestQuestListeners() {
     m.signals.great_person.Emit(0, true, 3);
     Check(reports == std::vector<Id>{0,1,2,3,4,5,6,7} && g.envoys.received == 9 &&
           !g.rng.calls, "each specific listener completes its own quest without a draw");
-    m.SubscribeQuest(*m.logic[3]);
+    m.AllocateAndRegisterQuest<TrainUnitType>(GameCore::QuestTypes(3));
     list[3].state = 1;
     m.signals.war.Emit(1, 0);
     Check(list[3].state == 3, "base registration restores war listener");
@@ -944,6 +1033,7 @@ int main() {
         TestPlayer();
         TestConstructors();
         TestRegisteredGame();
+        TestLiveTargets();
         TestCommemorationRequirement();
         TestCommemorationEffects();
         TestRegistration();

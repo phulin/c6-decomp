@@ -2,70 +2,10 @@
 
 namespace GameCore::Quests::Logic {
 
-// XP2 pending 0x26ab2a0
-ZoneDistrictType::ZoneDistrictType() {
-    /* XP2 assembly
-    0x26ab2a0: push   r14
-    0x26ab2a2: push   rbx
-    0x26ab2a3: push   rax
-    0x26ab2a4: mov    rbx,rdi
-    0x26ab2a7: call   1e17530 <GameCore::Quests::Logic::BaseQuest::BaseQuest()@plt>
-    0x26ab2ac: mov    rax,QWORD PTR [rip+0x145dc35]        # 3b08ee8 <vtable for GameCore::Quests::Logic::ZoneDistrictType+0x17388>
-    0x26ab2b3: add    rax,0x10
-    0x26ab2b7: mov    QWORD PTR [rbx],rax
-    0x26ab2ba: lea    rdi,[rbx+0x28]
-    0x26ab2be: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x26ab2c3: add    rsp,0x8
-    0x26ab2c7: pop    rbx
-    0x26ab2c8: pop    r14
-    0x26ab2ca: ret
-    0x26ab2cb: mov    r14,rax
-    0x26ab2ce: mov    rdi,rbx
-    0x26ab2d1: call   1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x26ab2d6: mov    rdi,r14
-    0x26ab2d9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26ab2a0);
-}
-
-// XP2 pending 0x2c99f50
-// XP2 pending 0x2c99fb0
+// Linux XP2 RVA 0x2c99f50
+// Linux XP2 RVA 0x2c99fb0
 ZoneDistrictType::~ZoneDistrictType() {
-    /* XP2 assembly
-    0x2c99f50: push   r15
-    0x2c99f52: push   r14
-    0x2c99f54: push   rbx
-    0x2c99f55: mov    rbx,rdi
-    0x2c99f58: mov    rax,QWORD PTR [rip+0xe6ef89]        # 3b08ee8 <vtable for GameCore::Quests::Logic::ZoneDistrictType+0x17388>
-    0x2c99f5f: add    rax,0x10
-    0x2c99f63: mov    QWORD PTR [rbx],rax
-    0x2c99f66: lea    r14,[rbx+0x28]
-    0x2c99f6a: mov    rdi,r14
-    0x2c99f6d: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2c99f72: mov    rdi,r14
-    0x2c99f75: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c99f7a: mov    rdi,rbx
-    0x2c99f7d: pop    rbx
-    0x2c99f7e: pop    r14
-    0x2c99f80: pop    r15
-    0x2c99f82: jmp    1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x2c99f87: mov    r15,rax
-    0x2c99f8a: mov    rdi,r14
-    0x2c99f8d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c99f92: mov    rdi,rbx
-    0x2c99f95: call   1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x2c99f9a: mov    rdi,r15
-    0x2c99f9d: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2c99fb0: push   rbx
-    0x2c99fb1: mov    rbx,rdi
-    0x2c99fb4: call   1f8a7a0 <GameCore::Quests::Logic::ZoneDistrictType::~ZoneDistrictType()@plt>
-    0x2c99fb9: mov    rdi,rbx
-    0x2c99fbc: pop    rbx
-    0x2c99fbd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2c99f50);
+    m_OnDistrictConstructed.Unsubscribe();
 }
 
 // XP2 pending 0x2c99fd0

@@ -6,30 +6,29 @@
 
 namespace GameCore::Quests::Logic {
 
+// Linux XP2 RVA 0x26ab3a0
 class RecruitGreatPersonClass : public GameCore::Quests::Logic::BaseQuest {
 public:
-    // XP2 declaration 0x26ab3a0
-    RecruitGreatPersonClass();
-    // XP2 declaration 0x2c96940
-    // XP2 declaration 0x2c969a0
-    virtual ~RecruitGreatPersonClass();
+    ~RecruitGreatPersonClass() override;
     // XP2 declaration 0x2c969c0
-    virtual void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data);
+    void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) override;
     // XP2 declaration 0x2c96a10
-    virtual void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data);
+    void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) override;
     // XP2 declaration 0x2c96a50
-    virtual void GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const;
+    void GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const override;
     // XP2 declaration 0x2c96b40
-    virtual void GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const;
+    void GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const override;
 private:
+    friend struct QuestLifetimeTest;
     // XP2 declaration 0x2c96dc0
     virtual bool IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const;
     // XP2 declaration 0x2c96f70
     virtual void CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData);
     virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
 public:
-    virtual const char * GetTypeName() const;
+    const char* GetTypeName() const override;
 private:
+    void SubscribeToSignals_Impl(Manager&) override;
     GameCore::Message::Handle m_OnGreatPersonCreated;  // 0x28
 };
 

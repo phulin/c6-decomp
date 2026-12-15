@@ -2,70 +2,10 @@
 
 namespace GameCore::Quests::Logic {
 
-// XP2 pending 0x26ab160
-ConvertCapitalToReligion::ConvertCapitalToReligion() {
-    /* XP2 assembly
-    0x26ab160: push   r14
-    0x26ab162: push   rbx
-    0x26ab163: push   rax
-    0x26ab164: mov    rbx,rdi
-    0x26ab167: call   1e17530 <GameCore::Quests::Logic::BaseQuest::BaseQuest()@plt>
-    0x26ab16c: mov    rax,QWORD PTR [rip+0x1476495]        # 3b21608 <vtable for GameCore::Quests::Logic::ConvertCapitalToReligion+0x30268>
-    0x26ab173: add    rax,0x10
-    0x26ab177: mov    QWORD PTR [rbx],rax
-    0x26ab17a: lea    rdi,[rbx+0x28]
-    0x26ab17e: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x26ab183: add    rsp,0x8
-    0x26ab187: pop    rbx
-    0x26ab188: pop    r14
-    0x26ab18a: ret
-    0x26ab18b: mov    r14,rax
-    0x26ab18e: mov    rdi,rbx
-    0x26ab191: call   1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x26ab196: mov    rdi,r14
-    0x26ab199: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26ab160);
-}
-
-// XP2 pending 0x2c964a0
-// XP2 pending 0x2c96500
+// Linux XP2 RVA 0x2c964a0
+// Linux XP2 RVA 0x2c96500
 ConvertCapitalToReligion::~ConvertCapitalToReligion() {
-    /* XP2 assembly
-    0x2c964a0: push   r15
-    0x2c964a2: push   r14
-    0x2c964a4: push   rbx
-    0x2c964a5: mov    rbx,rdi
-    0x2c964a8: mov    rax,QWORD PTR [rip+0xe8b159]        # 3b21608 <vtable for GameCore::Quests::Logic::ConvertCapitalToReligion+0x30268>
-    0x2c964af: add    rax,0x10
-    0x2c964b3: mov    QWORD PTR [rbx],rax
-    0x2c964b6: lea    r14,[rbx+0x28]
-    0x2c964ba: mov    rdi,r14
-    0x2c964bd: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2c964c2: mov    rdi,r14
-    0x2c964c5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c964ca: mov    rdi,rbx
-    0x2c964cd: pop    rbx
-    0x2c964ce: pop    r14
-    0x2c964d0: pop    r15
-    0x2c964d2: jmp    1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x2c964d7: mov    r15,rax
-    0x2c964da: mov    rdi,r14
-    0x2c964dd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2c964e2: mov    rdi,rbx
-    0x2c964e5: call   1f15b70 <GameCore::Quests::Logic::BaseQuest::~BaseQuest()@plt>
-    0x2c964ea: mov    rdi,r15
-    0x2c964ed: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2c96500: push   rbx
-    0x2c96501: mov    rbx,rdi
-    0x2c96504: call   1eb3ed0 <GameCore::Quests::Logic::ConvertCapitalToReligion::~ConvertCapitalToReligion()@plt>
-    0x2c96509: mov    rdi,rbx
-    0x2c9650c: pop    rbx
-    0x2c9650d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2c964a0);
+    m_OnCityChangesReligionHandle.Unsubscribe();
 }
 
 // XP2 pending 0x2c96520
