@@ -412,8 +412,30 @@ The next turn resets the analyses. The city waits for technology,
 policy and diplomatic analysis before its job can run again. The check
 adds a revealed destination to the live roster and verifies that the city
 finds a trade path on its first eligible pass. Its previous production order
-survives this work without a gameplay draw.
-These cases exercise the order of the archived opening on different inputs.
+survives this work without a gameplay draw. The test then invokes the
+roster's city activation directly. Both orders receive 461 Q8 of progress
+from the selected production yield. The assignment pass reads all 37
+city indices and borrows the city's focus list. Releasing the build removes
+its contract and wonder subscriptions and preserves the queue. This
+checks a single city activation on synthetic inputs. A full second player
+turn and completion of the order remain outside the check.
+
+The [Free Cities placement check](../tests/Simulation/Hotseat/Units.cpp)
+uses the recipient half of placement in a Hotseat session. The two
+human capitals stay with their original owners. The new city initially
+works one Production with a one-amenity deficit. Its AI reads 231 Q8.
+Adding one starting amenity and activating the city raises the rate to
+256 Q8. Removal releases its build slot and wonder subscription. This
+case uses the simple center flag and no district roster for the new city.
+It covers neither a rebellion nor autonomous production by Free Cities.
+Hotseat still starts without a minor player.
+
+For these openings the roster borrows the city's growth rows, queue
+services, worker plots and cultural identity. Refresh the transfer world's
+views after changing the roster. The shared workers cover the center and
+ordinary plots. Bind specialist slots, richer defensive inputs, powered
+buildings and culture expansion separately for scenarios that need them.
+Major orders remain external.
 
 The separate `firstTurnSettler` check supplies movement and cache records
 to isolate a positive fractional Q8 score, deferred movement and the
