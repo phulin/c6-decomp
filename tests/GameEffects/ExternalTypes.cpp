@@ -15,6 +15,10 @@
 #include "GameEffects/Effects/Production.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "EffectOwnerFixture.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Promotions.hpp"
+#include "PlayerAmountEffectFixture.hpp"
+#include "YieldEffectFixture.hpp"
 
 namespace {
 namespace col = Simulation::Modifiers::Collections;
@@ -478,50 +482,41 @@ void nested_victory_collections() {
 
 void resolution_prices() {
     using namespace Simulation::Modifiers;
-    OwnerFixture f;
+    using GameCore::Utilities::MakeHash;
+    Test::PlayerAmountFixture f;
+    Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
     PlayerUnitProduction units;
     units.entries.resize(1);
     units.entries[0].cost = 100;
     TrainingDefinition defs[1]{};
     UnitTraining training{defs, units, &f.city.city};
+    PlayerPromotions promotions{f.gameplay, 5, {}, {}};
+    Initialization::UnitManager unit_manager{f.roster.grants, training, promotions};
+    f.roster.grants.unit_manager = &unit_manager;
     auto& queue = f.city.queue;
     queue.effects.units = &training;
     GameCore::Player::Treasury treasury{0};
     Simulation::Religion::FaithInputs inputs{.world = f.faith, .cities = {}};
-    CityPurchase purchase{queue, 0, treasury, f.religion, inputs, f};
-    GameEffects::ModifierSystem system;
+    CityPurchase purchase{queue, 0, treasury, f.roster.grants.religion, inputs, f};
+    col::Player major{f.objects.MakeObject(f.game.GetPlayer(0)), 0};
+    col::Roster roster;
+    roster.majors = {&major};
+    const auto collection = MakeHash("COLLECTION_MAJOR_PLAYERS");
+    const auto type = MakeHash("MODIFIER_PLAYERS_ADJUST_UNIT_BUFF_PRODUCTION_YIELD");
+    EffectBindings bindings;
+    bindings.modifiers.collections.push_back(std::make_shared<CollectionFactory>(
+        roster.Factory(collection, "COLLECTION_MAJOR_PLAYERS").value()));
+    bindings.modifiers.rows.push_back({collection, MakeHash("EFFECT_ADJUST_PLAYER_BUFF_UNIT_PRODUCTION_YIELD"), type});
+    GameEffects::Instance effects{f.objects.pool, std::move(bindings)};
+    auto& system = effects.GetModifierSystem();
     EventRules rules{f.objects, system};
     GameCore::Congress::Manager manager;
     ev::BindCongressObjects(rules, manager);
     const auto owner = ev::MakeCongressObject(f.objects);
-    auto collection = std::make_shared<CollectionFactory>();
-    collection->type = 1;
-    collection->create = [](const Object& object) {
-        auto result = std::make_shared<GameEffects::Collections::Owner>();
-        result->Initialize(object);
-        return result;
-    };
-    auto factory = std::make_shared<EffectFactory>();
-    factory->type = 2;
-    factory->create = [&](const Definition& def, const Object& object) {
-        check(object == owner, "resolution attached to Congress");
-        const auto& args = def->GetArguments();
-        check(args.size() == 2 && args[0].name == "Amount" && args[1].name == "YieldType",
-              "Congress supplies the selected yield alongside the base amount");
-        GameEffects::Effects::AdjustPlayerBuffUnitProductionYield buff;
-        const auto yield = args[1].value == "YIELD_PRODUCTION" ? 1 : 2;
-        check(buff.Initialize({.amount_q8 = std::stoi(args[0].value) * 256, .yield = yield}),
-              "initialize resolution price effect");
-        Effect effect;
-        effect.apply = [&, buff](const Object&, int) { return buff.Apply(units); };
-        effect.remove = [&, buff](const Object&, int) { return buff.Remove(units); };
-        return effect;
-    };
-    system.GetLibrary().factories[3] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(Resolve{}, collection, factory);
     for (const auto& [name, amount] : {std::pair{"discount", "50"}, {"premium", "-100"}}) {
         auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
         def->id = name;
-        def->type = 3;
+        def->type = type;
         def->arguments.emplace_back("Amount", amount);
         system.AddModifierDefinition(def);
     }
@@ -534,7 +529,15 @@ void resolution_prices() {
     r.options[0] = 1;
     r.target->SetFinalTarget(71);
     manager.ApplyResolution(r);
-    check(system.GetModifiersOwnedBy(owner).size() == 1 && queue.GetUnitProductionCost(0, 0) == 50 &&
+    {
+        const auto modifiers = system.GetModifiersOwnedBy(owner);
+        check(modifiers.size() == 1 && modifiers.front()->GetSubjects() == Modifiers::Objects{major.object},
+              "Congress applies the resolution to the live major player");
+        const auto& args = modifiers.front()->GetDefinition()->GetArguments();
+        check(args.size() == 2 && args[0].name == "Amount" && args[1].name == "YieldType",
+              "Congress supplies the selected yield alongside the base amount");
+    }
+    check(queue.GetUnitProductionCost(0, 0) == 50 &&
           purchase.GetUnitPurchaseCost(PurchaseYield::gold, 0, 0) == 400, "production discount only");
     manager.RemoveEffects();
     check(system.GetModifiersOwnedBy(owner).empty() && queue.GetUnitProductionCost(0, 0) == 100,

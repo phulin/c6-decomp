@@ -1,4 +1,11 @@
 #include "GameEffects/Effects/Congress.hpp"
+#include "GameEffects/Effects/AdjustGlobalWMDStockpile.hpp"
+#include "GameEffects/Effects/AdjustPlayerWMDCount.hpp"
+#include "GameEffects/ExternalTypes.hpp"
+#include "GameEffects/GameEventHandler.hpp"
+#include "GameEffects/GameEvents.hpp"
+#include "GameCore/City/ProjectProduction.hpp"
+#include "GameCore/Definition/WMD.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
@@ -337,6 +344,136 @@ void test_culture_effects() {
           policy->Remove(subject, 0) && policies.GetFavorPerTurnFromPolicy(3) == 2, "live policy and slot changes");
 }
 
+void test_project_counters() {
+    using namespace Simulation::Modifiers;
+    using GameCore::Utilities::MakeHash;
+    using Type = GameCore::WMDTypes;
+    Fixture f;
+    auto& rows = const_cast<GameCore::Definition::WMDCollection&>(GameCore::Definitions::GetWMDDefinitions());
+    for (const char* name : {"WMD_NUCLEAR_DEVICE", "WMD_THERMONUCLEAR_DEVICE"}) {
+        auto row = std::make_unique<GameCore::Definition::WMD>();
+        row->SetWeaponType(name);
+        row->SetCollectionIndex(rows.GetCount());
+        rows.push_back(std::move(row));
+    }
+    for (int id : {0, 1, 2}) {
+        f.game.player_to_index[id] = f.game.player_to_id[id] = id;
+        f.processor.players[id].valid = true;
+        auto& player = f.game.players[id];
+        player.game = &f.game;
+        player.id = id;
+        player.owned_wmds = std::make_unique<GameCore::Player::WMDs>(&player);
+        player.m_pkWMDs = player.owned_wmds.get();
+        player.EditWMDs().Initialize(&player);
+    }
+    f.game.lists.majors = {1, 0};
+    auto& first = f.game.players[0].EditWMDs();
+    auto& second = f.game.players[1].EditWMDs();
+    auto& excluded = f.game.players[2].EditWMDs();
+    const Type a{0}, b{1};
+    check(first.GetWMDListSize() == 2 && first.GetAllWMDCounts() == 0, "definition-sized counter table");
+    auto copy = first.GetWMDs();
+    copy[0] = 3;
+    first.SetWeaponCount(Type{-1}, 7);
+    first.ChangeWeaponCount(Type{-1}, 7);
+    check(first.GetWeaponCount(a) == 0 && copy[0] == 3, "snapshot is independent and missing index ignored");
+
+    first.SetWeaponCount(a, INT32_MAX);
+    first.ChangeWeaponCount(Type(MakeHash("WMD_NUCLEAR_DEVICE")), 1);
+    check(first.GetWeaponCount(a) == INT32_MIN, "hashed type resolves before wrapping addition");
+    first.SetWeaponCount(a, 0);
+
+    GameEffects::Factories::EffectFactory<AdjustPlayerWMDCount> project;
+    GameEffects::Factories::EffectFactory<AdjustGlobalWMDStockpile> congress;
+    check(project.GetTypeId() == 0x395d47f7u && congress.GetTypeId() == 0x078df455u,
+          "stock effect hashes");
+    EffectBindings bindings;
+    bindings.objects = &f.objects;
+    bindings.modifiers.rows = {
+        {MakeHash("COLLECTION_OWNER"), project.GetTypeId(), MakeHash("MODIFIER_PLAYER_CREATE_WMD")},
+        {MakeHash("COLLECTION_OWNER"), congress.GetTypeId(), MakeHash("MODIFIER_PLAYERS_ADJUST_WMD_STOCKPILE")},
+        {MakeHash("COLLECTION_OWNER"), MakeHash("EFFECT_ATTACH_MODIFIER_TO_PLAYERTYPE"),
+         MakeHash("MODIFIER_CONGRESS_ATTACH_MODIFIER_TO_PLAYERTYPE")}};
+    GameEffects::Instance effects{f.objects.pool, std::move(bindings)};
+    auto& system = effects.GetModifierSystem();
+    const auto define = [&](const char* name, const char* type, GameEffects::ArgumentList args, bool once = false) {
+        auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        def->id = name;
+        def->type = MakeHash(type);
+        def->arguments = std::move(args);
+        def->permanent = def->run_once = once;
+        system.AddModifierDefinition(def);
+    };
+    constexpr auto one = "PROJECT_COMPLETION_MODIFIER_CREATE_NUCLEAR_DEVICE";
+    constexpr auto two = "PROJECT_COMPLETION_MODIFIER_CREATE_THERMONUCLEAR_DEVICE";
+    define(one, "MODIFIER_PLAYER_CREATE_WMD", {{"Type", "WMD_NUCLEAR_DEVICE"}, {"Amount", "1"}}, true);
+    define(two, "MODIFIER_PLAYER_CREATE_WMD", {{"Type", "WMD_THERMONUCLEAR_DEVICE"}, {"Amount", "1"}}, true);
+    f.objects.rules[{Events::Source::project, 0}] = {MakeHash("PROJECT_BUILD_NUCLEAR_DEVICE"), {one}};
+    f.objects.rules[{Events::Source::project, 1}] = {MakeHash("PROJECT_BUILD_THERMONUCLEAR_DEVICE"), {two}};
+    Events::GameplayEvents handler{f.objects, system};
+    auto& signals = f.game.GetSignals();
+    handler.Listen(signals.project_completed.Subscribe([&](const auto* city, int index) {
+        handler.OnProjectCompleted_AttachGameEffects(city, index);
+    }));
+    std::vector<int> order;
+    handler.Listen(signals.wmd_count_changed.Subscribe([&](const auto* player, int index, int delta) {
+        check(player == &f.game.players[0] && player->GetWMDs().GetWeaponCount(Type(index)) == delta,
+              "count signal observes the write");
+        order.push_back(index);
+    }));
+    handler.Listen(signals.wmd_built.Subscribe([&](auto* player, int delta) {
+        check(player == &f.game.players[0], "project subject resolves city owner");
+        order.push_back(10 + delta);
+    }));
+    std::array<Simulation::ProjectDefinition, 2> definitions{};
+    Simulation::ProjectStats stats{{0, 0}};
+    Simulation::ProjectProduction production{definitions, stats};
+    f.city.districts.world = &f.cities;
+    f.queue.effects.projects = &production;
+    check(f.queue.PostCreateProject(1) && f.queue.PostCreateProject(0) &&
+          first.GetWeaponCount(a) == 1 && first.GetWeaponCount(b) == 1 &&
+          order == std::vector<int>{1, 11, 0, 11}, "both stock projects apply in count then built order");
+    auto missing = f.create<AdjustPlayerWMDCount>({{"Type", "UNKNOWN"}, {"Amount", "2.75"}});
+    check(!missing->SupportsRemove() && missing->Apply(f.recipient, 0) && !missing->Remove(f.recipient, 0) &&
+          order == std::vector<int>{1, 11, 0, 11, 12} && first.GetAllWMDCounts() == 2,
+          "unknown definition still emits the whole built amount");
+
+    define("WC_RES_MEET_WMD_TARGET", "MODIFIER_CONGRESS_ATTACH_MODIFIER_TO_PLAYERTYPE",
+           {{"ModifierId", "PLAYERS_EQUALIZE_WMD_COUNTS"}});
+    define("WC_RES_WMD_BAN", "MODIFIER_CONGRESS_ATTACH_MODIFIER_TO_PLAYERTYPE",
+           {{"ModifierId", "PLAYER_TARGET_WMD_BAN"}});
+    define("PLAYERS_EQUALIZE_WMD_COUNTS", "MODIFIER_PLAYERS_ADJUST_WMD_STOCKPILE", {});
+    define("PLAYER_TARGET_WMD_BAN", "MODIFIER_PLAYERS_ADJUST_WMD_STOCKPILE",
+           {{"TargetOnly", "1"}, {"Amount", "0"}});
+    EventRules rules{f.objects, system};
+    Events::BindCongressObjects(rules, f.session);
+    f.session.definitions = {{8, MakeHash("WC_RES_ARMS_CONTROL")}};
+    f.session.definitions.front().effects = {{1, "WC_RES_MEET_WMD_TARGET"}, {2, "WC_RES_WMD_BAN"}};
+    GameCore::Congress::Resolution vote(8, Simulation::Congress::TargetKind::player);
+    vote.winner = 0;
+    vote.options[0] = 1;
+    vote.target->SetFinalTarget(1);
+    second.SetWeaponCount(a, 4);
+    excluded.SetWeaponCount(b, 9);
+    f.session.ApplyResolution(vote);
+    check(first.GetWeaponCount(a) == 4 && first.GetWeaponCount(b) == 0 &&
+          second.GetWeaponCount(a) == 4 && excluded.GetWeaponCount(b) == 9,
+          "option one copies each target slot to alive majors only");
+    f.session.RemoveEffects();
+    vote.options[0] = 2;
+    second.SetWeaponCount(b, 3);
+    f.session.ApplyResolution(vote);
+    f.session.RemoveEffects();
+    check(second.GetAllWMDCounts() == 0 && first.GetWeaponCount(a) == 4 &&
+          excluded.GetWeaponCount(b) == 9 && order.size() == 5 && !f.gameplay.GetCallCount(),
+          "option two clears only the target and neither option emits project signals or consumes RNG");
+    auto set = f.create<AdjustGlobalWMDStockpile>({{"TargetOnly", "true"}, {"Amount", "-1.25"}});
+    check(set->SupportsRemove() && set->Apply(f.recipient, 0) && !set->Remove(f.recipient, 0) &&
+          first.GetWeaponCount(a) == -2 && first.GetWeaponCount(b) == -2,
+          "base removal capability, rejected rollback and signed Q8 conversion");
+    f.queue.effects.projects = nullptr;
+}
+
 void test_registered_modifiers() {
     using namespace Simulation::Modifiers;
     using GameCore::Utilities::MakeHash;
@@ -416,4 +553,5 @@ int main() {
     test_culture_effects();
     test_refund();
     test_registered_modifiers();
+    test_project_counters();
 }

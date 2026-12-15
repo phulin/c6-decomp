@@ -1,33 +1,22 @@
 #include "GameCore/Player/WMDs.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/WMD.hpp"
 #include "GameCore/Types/Functions.hpp"
 
 namespace GameCore::Player {
 
-// XP2 pending 0x242b860
-std::vector<int> WMDs::GetWMDs() const {
-    /* XP2 assembly
-    0x242b860: push   rbx
-    0x242b861: mov    rbx,rdi
-    0x242b864: add    rsi,0xb0
-    0x242b86b: call   1eaacc0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x242b870: mov    rax,rbx
-    0x242b873: pop    rbx
-    0x242b874: ret
-    */
-    xp2::unimplemented(0x242b860);
+// Linux XP2 RVA 0x242b860
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> WMDs::GetWMDs() const {
+    return m_aiWMDs.m_value;
 }
 
-// XP2 pending 0x27f6370
+// Linux XP2 RVA 0x27f6370
 int WMDs::GetWMDListSize() const {
-    /* XP2 assembly
-    0x27f6370: add    rdi,0xb0
-    0x27f6377: jmp    1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    */
-    xp2::unimplemented(0x27f6370);
+    return int(m_aiWMDs.m_value.size());
 }
 
 // Linux XP2 RVA 0x2bc6050
@@ -58,7 +47,7 @@ void WMDs::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
 }
 
-// XP2 pending 0x2bc6270
+// Linux XP2 RVA 0x2bc6270
 void WMDs::ChangeWeaponCount(GameCore::WMDTypes eWMD, int iDelta) {
     /* XP2 assembly
     0x2bc6270: push   rbp
@@ -101,7 +90,11 @@ void WMDs::ChangeWeaponCount(GameCore::WMDTypes eWMD, int iDelta) {
     0x2bc62f8: pop    rbp
     0x2bc62f9: ret
     */
-    xp2::unimplemented(0x2bc6270);
+    const int index = int(Types::GetIndex(eWMD));
+    if (index == -1) return;
+    auto& count = m_aiWMDs.edit()[index];
+    count = int(unsigned(count) + unsigned(iDelta));
+    m_pkParent->game->GetSignals().wmd_count_changed.Emit(m_pkParent, index, iDelta);
 }
 
 // Linux XP2 RVA 0x2bc6300
@@ -110,7 +103,7 @@ int WMDs::GetWeaponCount(GameCore::WMDTypes eWMD) const {
     return int(index) == -1 ? -1 : m_aiWMDs.m_value[int(index)];
 }
 
-// XP2 pending 0x2bc6330
+// Linux XP2 RVA 0x2bc6330
 void WMDs::SetWeaponCount(GameCore::WMDTypes eWMD, int iValue) {
     /* XP2 assembly
     0x2bc6330: push   rbp
@@ -143,7 +136,7 @@ void WMDs::SetWeaponCount(GameCore::WMDTypes eWMD, int iValue) {
     0x2bc638d: pop    rbp
     0x2bc638e: ret
     */
-    xp2::unimplemented(0x2bc6330);
+    if (int(eWMD) != -1) m_aiWMDs.edit()[int(eWMD)] = iValue;
 }
 
 // XP2 pending 0x2bc6390

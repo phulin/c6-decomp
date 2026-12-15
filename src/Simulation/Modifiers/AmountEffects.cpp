@@ -9,6 +9,8 @@
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameEffects/Effects/Bonuses.hpp"
 #include "GameEffects/Effects/Combat.hpp"
+#include "GameEffects/Effects/AdjustPlayerWMDCount.hpp"
+#include "GameEffects/Effects/AdjustGlobalWMDStockpile.hpp"
 #include "GameEffects/Effects/Congress.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"
 #include "GameEffects/Effects/Plot.hpp"
@@ -251,6 +253,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitWonderPercent>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerValidImprovement>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerWMDCount>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerYieldChange>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerYieldChangePerTributary>(registry, game);
@@ -661,6 +664,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustExtraHealGovernor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGameRealismSetting>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustGlobalWMDStockpile>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGovernmentSlots>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGovernorAlliancePoints>(registry, game);

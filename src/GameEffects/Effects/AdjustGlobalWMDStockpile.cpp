@@ -1,7 +1,14 @@
 #include "GameEffects/Effects/AdjustGlobalWMDStockpile.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x25f3080
+AdjustGlobalWMDStockpile::AdjustGlobalWMDStockpile() = default;
 
 // Linux XP2 RVA 0x23d0560
 const char* AdjustGlobalWMDStockpile::GetTypeName() { return "EFFECT_ADJUST_GLOBAL_WMD_STOCKPILE"; }
@@ -21,57 +28,16 @@ void AdjustGlobalWMDStockpile::GetTypeInfo(GameEffects::TypeInfo& info) {
         .DefaultValue(nullptr);
 }
 
-// XP2 pending 0x23d0610
-bool AdjustGlobalWMDStockpile::Initialize(const GameEffects::EffectParameters & parameters) {
-    /* XP2 assembly
-    0x23d0610: push   rbx
-    0x23d0611: sub    rsp,0x50
-    0x23d0615: mov    rbx,rdi
-    0x23d0618: lea    rdi,[rsp+0x30]
-    0x23d061d: call   1eb32b0 <GameEffects::ArgumentProcessor::ArgumentProcessor(GameEffects::EffectParameters const&)@plt>
-    0x23d0622: lea    rsi,[rip+0xad2247]        # 2ea2870 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xd140>
-    0x23d0629: lea    rdi,[rsp+0x20]
-    0x23d062e: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x23d0633: mov    rsi,QWORD PTR [rsp+0x20]
-    0x23d0638: mov    rdx,QWORD PTR [rsp+0x28]
-    0x23d063d: lea    rdi,[rsp+0x30]
-    0x23d0642: xor    ecx,ecx
-    0x23d0644: call   1f73f40 <GameEffects::ArgumentProcessor::GetBooleanValue(eastl::basic_string_view<char>, bool) const@plt>
-    0x23d0649: mov    BYTE PTR [rbx+0x8],al
-    0x23d064c: lea    rsi,[rip+0xac8563]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23d0653: lea    rdi,[rsp+0x10]
-    0x23d0658: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x23d065d: mov    rdi,rsp
-    0x23d0660: xor    esi,esi
-    0x23d0662: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x23d0667: mov    rdx,QWORD PTR [rsp+0x10]
-    0x23d066c: mov    rcx,QWORD PTR [rsp+0x18]
-    0x23d0671: lea    rdi,[rsp+0x8]
-    0x23d0676: lea    rsi,[rsp+0x30]
-    0x23d067b: mov    r8,rsp
-    0x23d067e: call   1ebcf80 <GameEffects::ArgumentProcessor::GetNumericValue(eastl::basic_string_view<char>, FixedPointT<8u> const&) const@plt>
-    0x23d0683: lea    rdi,[rsp+0x8]
-    0x23d0688: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x23d068d: mov    DWORD PTR [rbx+0xc],eax
-    0x23d0690: lea    rdi,[rsp+0x30]
-    0x23d0695: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x23d069a: mov    al,0x1
-    0x23d069c: add    rsp,0x50
-    0x23d06a0: pop    rbx
-    0x23d06a1: ret
-    0x23d06a2: jmp    23d06a6
-    0x23d06a4: jmp    23d06a6
-    0x23d06a6: mov    rbx,rax
-    0x23d06a9: lea    rdi,[rsp+0x30]
-    0x23d06ae: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x23d06b3: mov    rdi,rbx
-    0x23d06b6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x23d0610);
+// Linux XP2 RVA 0x23d0610
+bool AdjustGlobalWMDStockpile::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bTargetOnly = args.GetBooleanValue("TargetOnly", false);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    return true;
 }
 
-// XP2 pending 0x23d06c0
-bool AdjustGlobalWMDStockpile::Apply(GameEffects::PlayerReference object) {
+// Linux XP2 RVA 0x23d06c0
+bool AdjustGlobalWMDStockpile::Apply(PlayerReference object) {
     /* XP2 assembly
     0x23d06c0: push   rbp
     0x23d06c1: push   r15
@@ -213,31 +179,28 @@ bool AdjustGlobalWMDStockpile::Apply(GameEffects::PlayerReference object) {
     0x23d08ce: mov    rdi,rbx
     0x23d08d1: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x23d06c0);
+    auto& target = object->EditWMDs();
+    if (m_bTargetOnly) {
+        const auto counts = target.GetWMDs();
+        for (unsigned i = 0; i < counts.size(); ++i)
+            target.SetWeaponCount(GameCore::WMDTypes(i), m_iAmount);
+    } else {
+        for (const auto id : object->game->GetAliveMajors()) {
+            auto& inventory = object->game->GetPlayer(id)->EditWMDs();
+            const auto counts = inventory.GetWMDs();
+            for (unsigned i = 0; i < counts.size(); ++i) {
+                const auto type = GameCore::WMDTypes(i);
+                const int value = target.GetWeaponCount(type);
+                inventory.SetWeaponCount(type, value);
+            }
+        }
+    }
+    return true;
 }
 
-// XP2 pending 0x23d08e0
-bool AdjustGlobalWMDStockpile::Remove(GameEffects::PlayerReference object) {
-    /* XP2 assembly
-    0x23d08e0: xor    eax,eax
-    0x23d08e2: ret
-    */
-    xp2::unimplemented(0x23d08e0);
-}
-
-// XP2 pending 0x25f3080
-void AdjustGlobalWMDStockpile::Construct() {
-    /* XP2 assembly
-    0x25f3080: push   rbx
-    0x25f3081: mov    rbx,rdi
-    0x25f3084: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25f3089: mov    rax,QWORD PTR [rip+0x151ec10]        # 3b11ca0 <vtable for GameEffects::Effects::AdjustGlobalWMDStockpile+0xb81f8>
-    0x25f3090: add    rax,0x10
-    0x25f3094: mov    QWORD PTR [rbx],rax
-    0x25f3097: pop    rbx
-    0x25f3098: ret
-    */
-    xp2::unimplemented(0x25f3080);
+// Linux XP2 RVA 0x23d08e0
+bool AdjustGlobalWMDStockpile::Remove(PlayerReference) {
+    return false;
 }
 
 } // namespace GameEffects::Effects

@@ -1,23 +1,23 @@
 #pragma once
 
 #include "XP2/Types.hpp"
-#include "GameEffects/Effects/World.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2437950
-class AdjustGlobalWMDStockpile : public GameEffects::Effects::PlayerEffect {
+class AdjustGlobalWMDStockpile : public PlayerEffect {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23d0610
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23d06c0
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23d08e0
-    virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x25f3080
-    static void Construct();
+    AdjustGlobalWMDStockpile();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
 private:
     bool m_bTargetOnly;  // 0x8
     int m_iAmount;  // 0xc

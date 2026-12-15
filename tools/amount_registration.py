@@ -77,7 +77,7 @@ def check_registrations(native):
     tables = ("trade_religion_dispatch", "city_unit_dispatch", "growth_products", "diplomacy_products", "religion_effects", "religious_actions", "apostle_operations",
               "tourism_dispatch", "production_effects", "amount_effects", "eras", "index_effects", "movement_effects",
               "unit_modifiers", "unit_dispatch", "movement_grant_dispatch", "research_dispatch", "world_dispatch", "spy_governor_dispatch", "village_effects", "city_components", "resource_effects", "resource_dispatch", "city_combat_state",
-              "plot_effects", "envoy_orders", "player_bonuses", "trade_grants", "trade_dispatch", "congress")
+              "plot_effects", "envoy_orders", "player_bonuses", "trade_grants", "trade_dispatch", "congress", "project_counters")
     products = {m[1] for table in tables for r in read_tsv(docs / (table + ".tsv"))
                 if (m := re.fullmatch(r"GameEffects::Effects::(\w+)::\1", r["implementation"]))}
     products.discard("GameEffect")
@@ -146,6 +146,27 @@ def check_registrations(native):
     catalog = native.image.parents[1] / "c6-re/artifacts/linux-village-research-boost/native-3/rules/gameplay.sqlite"
     require(digest(catalog) == "c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e", "stock rules")
     with closing(sqlite3.connect(catalog.as_uri() + "?mode=ro", uri=True)) as db:
+        projects = db.execute("""SELECT ProjectType, ModifierId, Name, Value
+            FROM ProjectCompletionModifiers JOIN Modifiers USING(ModifierId)
+            JOIN DynamicModifiers USING(ModifierType) JOIN ModifierArguments USING(ModifierId)
+            WHERE EffectType='EFFECT_ADJUST_PLAYER_WMD_COUNT' AND CollectionType='COLLECTION_OWNER'
+            AND RunOnce=1 AND Permanent=1 ORDER BY ProjectType, Name""")
+        require(list(projects) == [
+            ("PROJECT_BUILD_" + suffix, "PROJECT_COMPLETION_MODIFIER_CREATE_" + suffix, key, value)
+            for suffix in ("NUCLEAR_DEVICE", "THERMONUCLEAR_DEVICE")
+            for key, value in (("Amount", "1"), ("Type", "WMD_" + suffix))], "project counters")
+        decisions = db.execute("""SELECT WhichEffect, parent.ModifierId, child.ModifierId, arg.Name, arg.Value
+            FROM ResolutionEffects JOIN ModifierArguments parent USING(ModifierId)
+            JOIN Modifiers child ON child.ModifierId=parent.Value
+            JOIN DynamicModifiers d ON d.ModifierType=child.ModifierType
+            LEFT JOIN ModifierArguments arg ON arg.ModifierId=child.ModifierId
+            WHERE ResolutionType='WC_RES_ARMS_CONTROL' AND parent.Name='ModifierId'
+            AND d.CollectionType='COLLECTION_OWNER' AND d.EffectType='EFFECT_ADJUST_GLOBAL_WMD_STOCKPILE'
+            ORDER BY WhichEffect, arg.Name""")
+        require(list(decisions) == [
+            (1, "WC_RES_MEET_WMD_TARGET", "PLAYERS_EQUALIZE_WMD_COUNTS", None, None),
+            (2, "WC_RES_WMD_BAN", "PLAYER_TARGET_WMD_BAN", "Amount", "0"),
+            (2, "WC_RES_WMD_BAN", "PLAYER_TARGET_WMD_BAN", "TargetOnly", "1")], "Congress counter options")
         types = dict(db.execute("SELECT Type, Hash FROM Types"))
         dynamic = {r[0] for r in db.execute("SELECT EffectType FROM DynamicModifiers")}
         used = {r[0] for r in db.execute("SELECT EffectType FROM DynamicModifiers JOIN Modifiers USING(ModifierType)")}

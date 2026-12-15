@@ -1,0 +1,14 @@
+rva	implementation	test	status	limits	assembly
+0x23523f0	GameEffects::Effects::AdjustPlayerWMDCount::Initialize	tests/GameEffects/Effects/Congress.cpp test_project_counters	implemented	Resolve Type as a definition index and convert Amount from Q8.	-
+0x23524b0	GameEffects::Effects::AdjustPlayerWMDCount::Apply	tests/GameEffects/Effects/Congress.cpp test_project_counters	implemented	Emit the built signal after the component call even for a missing definition. The component omits reporting.	-
+0x2352500	GameEffects::Effects::AdjustPlayerWMDCount::Remove	tests/GameEffects/Effects/Congress.cpp test_project_counters	implemented	Reject removal.	-
+0x2352510	GameEffects::Effects::AdjustPlayerWMDCount::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_project_counters	implemented	Return false.	-
+0x23d0610	GameEffects::Effects::AdjustGlobalWMDStockpile::Initialize	tests/GameEffects/Effects/Congress.cpp test_project_counters	implemented	Default TargetOnly to false and Amount to zero.	-
+0x23d06c0	GameEffects::Effects::AdjustGlobalWMDStockpile::Apply	tests/GameEffects/Effects/Congress.cpp test_project_counters	partial	Replace target slots or copy target values to all alive majors. Omit notification sends and the prior count read used solely to select notifications.	inline
+0x23d08e0	GameEffects::Effects::AdjustGlobalWMDStockpile::Remove	tests/GameEffects/Effects/Congress.cpp test_project_counters	implemented	Reject removal despite inherited support.	-
+0x242b860	GameCore::Player::WMDs::GetWMDs	tests/GameEffects/Effects/Congress.cpp test_project_counters	implemented	Return the native counter vector by value.	-
+0x24a4490	GameEffects::Effects::AdjustPlayerWMDCount::AdjustPlayerWMDCount	tests/GameEffects/Effects/Congress.cpp test_project_counters	implemented	Default player effect construction.	-
+0x25f3080	GameEffects::Effects::AdjustGlobalWMDStockpile::AdjustGlobalWMDStockpile	tests/GameEffects/Effects/Congress.cpp test_project_counters	implemented	Default player effect construction.	-
+0x27f6370	GameCore::Player::WMDs::GetWMDListSize	tests/GameEffects/Effects/Congress.cpp test_project_counters	implemented	Read the current vector size.	-
+0x2bc6270	GameCore::Player::WMDs::ChangeWeaponCount	tests/GameEffects/Effects/Congress.cpp test_project_counters	partial	Resolve the index, add with 32-bit wrap and emit the game signal. Omit the reporting event.	inline
+0x2bc6330	GameCore::Player::WMDs::SetWeaponCount	tests/GameEffects/Effects/Congress.cpp test_project_counters	partial	Write the supplied index directly unless it is -1. Omit the reporting event.	inline

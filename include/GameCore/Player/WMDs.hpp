@@ -4,26 +4,20 @@
 #include "FAutoVariable.hpp"
 #include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
-#include <vector>
 
 namespace GameCore::Player {
 
 class WMDs {
 public:
-    // XP2 declaration 0x242b860
-    // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > GetWMDs() const;
-    std::vector<int> GetWMDs() const;
-    // XP2 declaration 0x27f6370
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> GetWMDs() const;
     int GetWMDListSize() const;
     WMDs(GameCore::Player::Instance * pkParent);
     ~WMDs();
     void Initialize(GameCore::Player::Instance * pkPlayer);
     void Reset();
     void Uninitialize();
-    // XP2 declaration 0x2bc6270
     void ChangeWeaponCount(GameCore::WMDTypes eWMD, int iDelta);
     int GetWeaponCount(GameCore::WMDTypes eWMD) const;
-    // XP2 declaration 0x2bc6330
     void SetWeaponCount(GameCore::WMDTypes eWMD, int iValue);
     // XP2 declaration 0x2bc6390
     bool CanDeployWMD(GameCore::WMDTypes eWMD) const;
