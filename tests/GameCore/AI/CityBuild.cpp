@@ -7590,6 +7590,27 @@ void threats() {
     known.m_isCapital = true;
     check(f.defs.CityValue(known, nullptr, f.building_defs, f.world.pressure).raw == 56 * 256 + 128,
           "current capital gets half the original-capital bonus");
+    {
+        GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
+        Wonders::World land{builder};
+        GameCore::Map::Player::Visibility::Manager sight{f.game};
+        Harvest::World harvest{builder, sight};
+        GameCore::Map::Terrain::Builder terrain{harvest, land};
+        GameCore::Map::Instance map{f.map, terrain};
+        f.game.map_instance = &map;
+        GameCore::AI::WarKnowledge war;
+        war.Initialize(GameCore::PlayerTypes{1}, GameCore::WarTypes{0}, 100);
+        const GameCore::Player::CityID former{GameCore::PlayerTypes{1}, 0x10007};
+        war.CityAttacked(former, known, false);
+        check(war.CurrentWarScore().raw == 282, "attack adds two percent of observed capital value in Q8");
+        war.CityAttacked(former, known, true);
+        check(war.CurrentWarScore().raw == -1, "attack applies sign before rounding negative fractions");
+        war.LoseCity(former, known, true);
+        check(war.CurrentWarScore().raw == -4295, "loss uses the observation after the old city ID disappears");
+        war.LoseCity(former, known, false);
+        check(war.CurrentWarScore().raw == -1 && war.Goal().raw == 100 * 256, "city transfer reverses the loss");
+        f.game.map_instance = nullptr;
+    }
     known.m_isOriginalCapital = true;
     check(f.defs.CityValue(known, nullptr, f.building_defs, f.world.pressure).raw == 61 * 256,
           "original capital takes precedence");

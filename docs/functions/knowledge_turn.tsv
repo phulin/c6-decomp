@@ -108,3 +108,12 @@ rva	implementation	test	status	limits	assembly
 0x20b3e60	GameCore::AI::CityKnowledge::GetNextHighestIdentity	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Read potential transfer player at +0x28.	-
 0x20b3e70	GameCore::AI::CityKnowledge::GetLoyalty	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Copy Q8 current loyalty at +0x20.	-
 0x20def30	GameCore::AI::CityKnowledge::GetReligion	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Read observed majority religion at +0x2c.	-
+0x1fff6a0	GameCore::AI::WarKnowledge::CaptureCity	tests/GameCore/AI/Operation/Operation.cpp OpeningKnowledge	implemented	Single ret, leaves tally unchanged. City loss is a separate event.	-
+0x1fff6b0	GameCore::AI::WarKnowledge::EnemyKilledMyUnit	tests/GameCore/AI/Operation/Operation.cpp OpeningKnowledge	implemented	Subtract cost shifted by 2 plus (level minus 1) times cost shifted by 4. Live roster experience and definition cost, 32-bit Q8.	-
+0x1fff720	GameCore::AI::WarKnowledge::KilledEnemyUnit	tests/GameCore/AI/Operation/Operation.cpp OpeningKnowledge	implemented	Add independently shifted cost terms using observed unit level before clearing the roster slot.	-
+0x1fff790	GameCore::AI::WarKnowledge::ImprovementPillaged	tests/GameCore/AI/Operation/Operation.cpp OpeningKnowledge	implemented	Subtract 30 when mine, add 30 otherwise. Improvement type unused.	-
+0x1fff7d0	GameCore::AI::WarKnowledge::BuildingPillaged	tests/GameCore/AI/Operation/Operation.cpp OpeningKnowledge	implemented	Arithmetic right shift building definition cost by 2 before applying the ownership sign.	-
+0x1fff840	GameCore::AI::WarKnowledge::DistrictPillaged	tests/GameCore/AI/Operation/Operation.cpp OpeningKnowledge	implemented	Arithmetic right shift district definition cost by 2 before applying the ownership sign.	-
+0x1fff8b0	GameCore::AI::WarKnowledge::CityAttacked	tests/GameCore/AI/CityBuild.cpp threats	implemented	ValueManager::CityValue from city observation and null player using the shared production definitions. Multiply Q8 sign before 0.02f at 0x2dfdb78.	-
+0x1fff950	GameCore::AI::WarKnowledge::LoseCity	tests/GameCore/AI/CityBuild.cpp threats	implemented	Observation and null player as at 0x1fff8b0. Multiply 0.3f at 0x2dfdb7c before Q8 sign, old city ID unused.	-
+0x2001f20	GameCore::AI::CivKnowledge::UnitKilledBy	tests/GameCore/AI/Operation/Operation.cpp OpeningKnowledge	implemented	Null unit and -1 killer ignored. Charge own losses against killer and credit other losses against victim owner. No war-active check.	-

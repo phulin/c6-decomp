@@ -28,7 +28,10 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -475,6 +478,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         auto row = std::make_unique<GameCore::Definition::Unit>();
         row->SetCollectionIndex(rows.size());
         row->SetUnitType(name);
+        row->SetCost(rows.size() ? 83 : 50);
         row->SetCombat(rows.size() ? 11 : 15);
         row->SetRangedCombat(rows.size() ? 0 : 20);
         rows.push_back(std::move(row));
@@ -1359,6 +1363,7 @@ void OpeningKnowledge() {
     const auto add = [&](short owner, unsigned id, Coord location, unsigned layer) -> Unit& {
         auto& roster = world.grants.State(owner);
         auto& unit = roster.units.try_emplace(id, owner, int(warrior), id).first->second;
+        unit.roster = &world.grants;
         unit.operations.location = location;
         auto& moving = roster.movement.units[id];
         moving.owner = owner;
@@ -1413,6 +1418,53 @@ void OpeningKnowledge() {
     auto& events = game.GetSignals();
     auto& live = targets.EditKnowledgeBase();
     const auto seed = world.gameplay.GetSeed();
+    Simulation::PlayerPromotions promotions{world.gameplay, 5, {}, {}};
+    bool friendlyPromote{}, friendlyNotify{}, hostilePromote{}, hostileNotify{};
+    GameCore::Unit::Experience friendly{second, second.health, promotions, friendlyPromote, friendlyNotify};
+    GameCore::Unit::Experience hostile{hidden, hidden.health, promotions, hostilePromote, hostileNotify};
+    world.grants.experience = [&](Unit& unit) -> GameCore::Unit::Experience& {
+        if (&unit == &friendly.unit) return friendly;
+        check(&unit == &hostile.unit);
+        return hostile;
+    };
+    auto& war = live.EditWarKnowledge(Enemy{1});
+    war.Initialize(Enemy{1}, GameCore::WarTypes{0}, 40);
+    live.UnitKilledBy(nullptr, Enemy{1});
+    live.UnitKilledBy(&second, Enemy{-1});
+    war.CaptureCity({Enemy{0}, world.city.GetID()});
+    check(!war.CurrentWarScore().raw);
+    friendly.level = 3;
+    live.UnitKilledBy(&second, Enemy{1});
+    check(war.CurrentWarScore().raw == -30 * 256);
+    live.UnitKilledBy(&hidden, Enemy{0});
+    check(war.CurrentWarScore().raw == -10 * 256 && !live.GetWarKnowledge(Enemy{0}).CurrentWarScore().raw);
+    hostile.level = 4;
+    live.UnitKilledBy(&hidden, Enemy{2});
+    check(war.CurrentWarScore().raw == 25 * 256 && !live.GetWarKnowledge(Enemy{2}).CurrentWarScore().raw);
+    world.grants.experience = {};
+    const auto& definitions = *GameCore::Context::Globals::GetDefinitions();
+    auto& buildings = const_cast<GameCore::Definition::BuildingCollection&>(definitions.GetBuildingDefinitions());
+    auto& districtsDef = const_cast<GameCore::Definition::DistrictCollection&>(definitions.GetDistrictDefinitions());
+    auto building = std::make_unique<GameCore::Definition::Building>();
+    auto districtDef = std::make_unique<GameCore::Definition::District>();
+    const auto buildingType = GameCore::BuildingTypes(buildings.GetCount());
+    const auto districtType = GameCore::DistrictTypes(districtsDef.GetCount());
+    building->SetCollectionIndex(buildings.GetCount());
+    building->SetBuildingType("BUILDING_LIBRARY");
+    building->SetCost(91);
+    districtDef->SetCollectionIndex(districtsDef.GetCount());
+    districtDef->SetDistrictType("DISTRICT_CAMPUS");
+    districtDef->SetCost(55);
+    buildings.push_back(std::move(building));
+    districtsDef.push_back(std::move(districtDef));
+    war.ImprovementPillaged(GameCore::ImprovementTypes{0}, true);
+    war.BuildingPillaged(buildingType, false);
+    war.DistrictPillaged(districtType, true);
+    check(war.CurrentWarScore().raw == 4 * 256);
+    war.ImprovementPillaged(GameCore::ImprovementTypes{0}, false);
+    war.BuildingPillaged(buildingType, true);
+    war.DistrictPillaged(districtType, false);
+    check(war.CurrentWarScore().raw == 25 * 256 && war.Goal().raw == 40 * 256);
     second.military_formation = 1;
     signals.unit_created_in_city.Emit(&second, world.city.GetID());
     check(army.Units(1, rows) == 2 && rows[1].UnitId == second.GetID() &&

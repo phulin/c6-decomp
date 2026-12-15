@@ -79,7 +79,6 @@ public:
     // DWARF: void GetUnseenUnits(GameCore::PlayerTypes playerId, GameCore::AI::CivKnowledge::ArmyInfo & info, int turnsSinceSeen, int allowedRange) const;
     void GetUnseenUnits(GameCore::PlayerTypes playerId, ArmyInfo & info, int turnsSinceSeen, int allowedRange) const;
     void StartWar(GameCore::PlayerTypes opponent, GameCore::WarTypes warType, FixedPointT<8> goalScore);
-    // XP2 declaration 0x2001f20
     void UnitKilledBy(const GameCore::Unit::Instance * unit, GameCore::PlayerTypes player);
     void InitializePlayer(GameCore::PlayerTypes player);
     const GameCore::AI::PlayerKnowledge & GetPlayerKnowledge(GameCore::PlayerTypes player) const;

@@ -1012,58 +1012,13 @@ void CivKnowledge::StartWar(GameCore::PlayerTypes opponent, GameCore::WarTypes w
     m_warKnowledge[int(opponent)].Initialize(opponent, warType, goalScore);
 }
 
-// XP2 pending 0x2001f20
+// Linux XP2 RVA 0x2001f20
 void CivKnowledge::UnitKilledBy(const GameCore::Unit::Instance * unit, GameCore::PlayerTypes player) {
-    /* XP2 assembly
-    0x2001f20: push   rbp
-    0x2001f21: push   r15
-    0x2001f23: push   r14
-    0x2001f25: push   rbx
-    0x2001f26: push   rax
-    0x2001f27: mov    r14d,edx
-    0x2001f2a: mov    rbx,rsi
-    0x2001f2d: mov    rbp,rdi
-    0x2001f30: test   rbx,rbx
-    0x2001f33: je     2001f72
-    0x2001f35: cmp    r14d,0xffffffff
-    0x2001f39: je     2001f72
-    0x2001f3b: mov    rdi,rbx
-    0x2001f3e: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x2001f43: lea    r15,[rbp+0x668]
-    0x2001f4a: cmp    eax,DWORD PTR [rbp+0x6e8]
-    0x2001f50: jne    2001f7d
-    0x2001f52: movsxd rsi,r14d
-    0x2001f55: mov    rdi,r15
-    0x2001f58: call   1ee63a0 <Types::Vector<GameCore::AI::WarKnowledge, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2001f5d: mov    rdi,rax
-    0x2001f60: mov    rsi,rbx
-    0x2001f63: add    rsp,0x8
-    0x2001f67: pop    rbx
-    0x2001f68: pop    r14
-    0x2001f6a: pop    r15
-    0x2001f6c: pop    rbp
-    0x2001f6d: jmp    1e40670 <GameCore::AI::WarKnowledge::EnemyKilledMyUnit(GameCore::Unit::Instance const*)@plt>
-    0x2001f72: add    rsp,0x8
-    0x2001f76: pop    rbx
-    0x2001f77: pop    r14
-    0x2001f79: pop    r15
-    0x2001f7b: pop    rbp
-    0x2001f7c: ret
-    0x2001f7d: mov    rdi,rbx
-    0x2001f80: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x2001f85: movsxd rsi,eax
-    0x2001f88: mov    rdi,r15
-    0x2001f8b: call   1ee63a0 <Types::Vector<GameCore::AI::WarKnowledge, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2001f90: mov    rdi,rax
-    0x2001f93: mov    rsi,rbx
-    0x2001f96: add    rsp,0x8
-    0x2001f9a: pop    rbx
-    0x2001f9b: pop    r14
-    0x2001f9d: pop    r15
-    0x2001f9f: pop    rbp
-    0x2001fa0: jmp    1f996c0 <GameCore::AI::WarKnowledge::KilledEnemyUnit(GameCore::Unit::Instance const*)@plt>
-    */
-    xp2::unimplemented(0x2001f20);
+    if (!unit || player == PlayerTypes{-1}) return;
+    if (unit->GetOwner() == int(m_owner))
+        m_warKnowledge.at(int(player)).EnemyKilledMyUnit(unit);
+    else
+        m_warKnowledge.at(unit->GetOwner()).KilledEnemyUnit(unit);
 }
 
 // Linux XP2 RVA 0x2001fb0

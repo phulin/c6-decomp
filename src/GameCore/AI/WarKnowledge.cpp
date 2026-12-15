@@ -1,5 +1,16 @@
 #include "GameCore/AI/WarKnowledge.hpp"
+#include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include <stdexcept>
 
 namespace GameCore::AI {
 
@@ -71,302 +82,76 @@ void WarKnowledge::CaptureUnit(GameCore::UnitTypes capturedUnit, FixedPointT<8> 
     m_currentTally.raw = int(unsigned(m_currentTally.raw) + unsigned(unitValue.raw));
 }
 
-// XP2 pending 0x1fff6a0
-void WarKnowledge::CaptureCity(GameCore::Player::CityID city) {
-    /* XP2 assembly
-    0x1fff6a0: ret
-    */
-    xp2::unimplemented(0x1fff6a0);
+// Linux XP2 RVA 0x1fff6a0
+void WarKnowledge::CaptureCity(GameCore::Player::CityID city) {}
+
+namespace {
+
+FixedPointT<8> unitWarScore(const Unit::Instance& unit) {
+    const int cost = Definitions::GetUnitDefinitions().At(unsigned(unit.GetType()))->GetCost();
+    auto& roster = *unit.roster;
+    auto& live = roster.players.at(unit.GetOwner()).units.at(unit.GetID());
+    const auto level = roster.GetExperience(live).GetLevel();
+    return FixedPointT<8>(int(unsigned(cost >> 2) + (unsigned(level) - 1u) * unsigned(cost >> 4)));
 }
 
-// XP2 pending 0x1fff6b0
+FixedPointT<8> observedCityValue(const CityKnowledge& knowledge) {
+    const auto* map = Context::Globals::GetMap();
+    if (!map || !map->GetImprovementBuilder().game.identities)
+        throw std::logic_error("missing city valuation services");
+    const auto& builder = map->GetImprovementBuilder();
+    // All production queues bind the same building definitions. A captured
+    // city may no longer exist under the ID recorded in the observation.
+    for (const auto& [owner, cities] : builder.game.players) {
+        for (const auto& [id, city] : cities.GetList()) {
+            const auto* production = city.GetBuildQueue().effects.buildings;
+            if (production)
+                return builder.yields.defs.CityValue(knowledge, nullptr, production->definitions,
+                                                      *builder.game.identities);
+        }
+    }
+    throw std::logic_error("missing building definitions for war score");
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x1fff6b0
 void WarKnowledge::EnemyKilledMyUnit(const GameCore::Unit::Instance * unit) {
-    /* XP2 assembly
-    0x1fff6b0: push   rbp
-    0x1fff6b1: push   r15
-    0x1fff6b3: push   r14
-    0x1fff6b5: push   rbx
-    0x1fff6b6: push   rax
-    0x1fff6b7: mov    r15,rsi
-    0x1fff6ba: mov    r14,rdi
-    0x1fff6bd: mov    rdi,r15
-    0x1fff6c0: call   1f29750 <GameCore::Unit::IInstance::GetDefinition() const@plt>
-    0x1fff6c5: mov    rdi,rax
-    0x1fff6c8: call   1f58450 <GameCore::Definition::Unit::GetCost() const@plt>
-    0x1fff6cd: mov    ebp,eax
-    0x1fff6cf: mov    ebx,ebp
-    0x1fff6d1: sar    ebx,0x2
-    0x1fff6d4: sar    ebp,0x4
-    0x1fff6d7: mov    rdi,r15
-    0x1fff6da: call   1f52b00 <GameCore::Unit::Instance::GetExperience() const@plt>
-    0x1fff6df: mov    rdi,rax
-    0x1fff6e2: call   1f5d1b0 <GameCore::Unit::Experience::GetLevel() const@plt>
-    0x1fff6e7: lea    esi,[rax-0x1]
-    0x1fff6ea: imul   esi,ebp
-    0x1fff6ed: add    esi,ebx
-    0x1fff6ef: mov    rbx,rsp
-    0x1fff6f2: mov    rdi,rbx
-    0x1fff6f5: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fff6fa: add    r14,0xc
-    0x1fff6fe: mov    rdi,r14
-    0x1fff701: mov    rsi,rbx
-    0x1fff704: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x1fff709: add    rsp,0x8
-    0x1fff70d: pop    rbx
-    0x1fff70e: pop    r14
-    0x1fff710: pop    r15
-    0x1fff712: pop    rbp
-    0x1fff713: ret
-    */
-    xp2::unimplemented(0x1fff6b0);
+    m_currentTally -= unitWarScore(*unit);
 }
 
-// XP2 pending 0x1fff720
+// Linux XP2 RVA 0x1fff720
 void WarKnowledge::KilledEnemyUnit(const GameCore::Unit::Instance * unit) {
-    /* XP2 assembly
-    0x1fff720: push   rbp
-    0x1fff721: push   r15
-    0x1fff723: push   r14
-    0x1fff725: push   rbx
-    0x1fff726: push   rax
-    0x1fff727: mov    r15,rsi
-    0x1fff72a: mov    r14,rdi
-    0x1fff72d: mov    rdi,r15
-    0x1fff730: call   1f29750 <GameCore::Unit::IInstance::GetDefinition() const@plt>
-    0x1fff735: mov    rdi,rax
-    0x1fff738: call   1f58450 <GameCore::Definition::Unit::GetCost() const@plt>
-    0x1fff73d: mov    ebp,eax
-    0x1fff73f: mov    ebx,ebp
-    0x1fff741: sar    ebx,0x2
-    0x1fff744: sar    ebp,0x4
-    0x1fff747: mov    rdi,r15
-    0x1fff74a: call   1f52b00 <GameCore::Unit::Instance::GetExperience() const@plt>
-    0x1fff74f: mov    rdi,rax
-    0x1fff752: call   1f5d1b0 <GameCore::Unit::Experience::GetLevel() const@plt>
-    0x1fff757: lea    esi,[rax-0x1]
-    0x1fff75a: imul   esi,ebp
-    0x1fff75d: add    esi,ebx
-    0x1fff75f: mov    rbx,rsp
-    0x1fff762: mov    rdi,rbx
-    0x1fff765: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fff76a: add    r14,0xc
-    0x1fff76e: mov    rdi,r14
-    0x1fff771: mov    rsi,rbx
-    0x1fff774: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x1fff779: add    rsp,0x8
-    0x1fff77d: pop    rbx
-    0x1fff77e: pop    r14
-    0x1fff780: pop    r15
-    0x1fff782: pop    rbp
-    0x1fff783: ret
-    */
-    xp2::unimplemented(0x1fff720);
+    m_currentTally += unitWarScore(*unit);
 }
 
-// XP2 pending 0x1fff790
+// Linux XP2 RVA 0x1fff790
 void WarKnowledge::ImprovementPillaged(GameCore::ImprovementTypes improvement, bool mine) {
-    /* XP2 assembly
-    0x1fff790: push   r14
-    0x1fff792: push   rbx
-    0x1fff793: push   rax
-    0x1fff794: mov    rbx,rdi
-    0x1fff797: test   edx,edx
-    0x1fff799: mov    eax,0xffffffe2
-    0x1fff79e: mov    esi,0x1e
-    0x1fff7a3: cmovne esi,eax
-    0x1fff7a6: mov    r14,rsp
-    0x1fff7a9: mov    rdi,r14
-    0x1fff7ac: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fff7b1: add    rbx,0xc
-    0x1fff7b5: mov    rdi,rbx
-    0x1fff7b8: mov    rsi,r14
-    0x1fff7bb: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x1fff7c0: add    rsp,0x8
-    0x1fff7c4: pop    rbx
-    0x1fff7c5: pop    r14
-    0x1fff7c7: ret
-    */
-    xp2::unimplemented(0x1fff790);
+    m_currentTally += FixedPointT<8>(mine ? -30 : 30);
 }
 
-// XP2 pending 0x1fff7d0
+// Linux XP2 RVA 0x1fff7d0
 void WarKnowledge::BuildingPillaged(GameCore::BuildingTypes building, bool mine) {
-    /* XP2 assembly
-    0x1fff7d0: push   rbp
-    0x1fff7d1: push   r14
-    0x1fff7d3: push   rbx
-    0x1fff7d4: sub    rsp,0x10
-    0x1fff7d8: mov    ebp,edx
-    0x1fff7da: mov    r14d,esi
-    0x1fff7dd: mov    rbx,rdi
-    0x1fff7e0: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x1fff7e5: mov    rdi,rax
-    0x1fff7e8: mov    esi,r14d
-    0x1fff7eb: call   1e931b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::At(unsigned int) const@plt>
-    0x1fff7f0: mov    rdi,rax
-    0x1fff7f3: call   1e94130 <GameCore::Definition::Building::GetCost() const@plt>
-    0x1fff7f8: xor    bpl,0x1
-    0x1fff7fc: movzx  ecx,bpl
-    0x1fff800: lea    esi,[rcx+rcx*1]
-    0x1fff803: add    esi,0xffffffff
-    0x1fff806: sar    eax,0x2
-    0x1fff809: imul   esi,eax
-    0x1fff80c: lea    rbp,[rsp+0x8]
-    0x1fff811: mov    rdi,rbp
-    0x1fff814: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fff819: add    rbx,0xc
-    0x1fff81d: mov    rdi,rbx
-    0x1fff820: mov    rsi,rbp
-    0x1fff823: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x1fff828: add    rsp,0x10
-    0x1fff82c: pop    rbx
-    0x1fff82d: pop    r14
-    0x1fff82f: pop    rbp
-    0x1fff830: ret
-    */
-    xp2::unimplemented(0x1fff7d0);
+    const int value = Definitions::GetBuildingDefinitions().At(unsigned(building))->GetCost() >> 2;
+    m_currentTally += FixedPointT<8>(mine ? -value : value);
 }
 
-// XP2 pending 0x1fff840
+// Linux XP2 RVA 0x1fff840
 void WarKnowledge::DistrictPillaged(GameCore::DistrictTypes district, bool mine) {
-    /* XP2 assembly
-    0x1fff840: push   rbp
-    0x1fff841: push   r14
-    0x1fff843: push   rbx
-    0x1fff844: sub    rsp,0x10
-    0x1fff848: mov    ebp,edx
-    0x1fff84a: mov    r14d,esi
-    0x1fff84d: mov    rbx,rdi
-    0x1fff850: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x1fff855: mov    rdi,rax
-    0x1fff858: mov    esi,r14d
-    0x1fff85b: call   1ecc450 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::At(unsigned int) const@plt>
-    0x1fff860: mov    rdi,rax
-    0x1fff863: call   1f61390 <GameCore::Definition::District::GetCost() const@plt>
-    0x1fff868: xor    bpl,0x1
-    0x1fff86c: movzx  ecx,bpl
-    0x1fff870: lea    esi,[rcx+rcx*1]
-    0x1fff873: add    esi,0xffffffff
-    0x1fff876: sar    eax,0x2
-    0x1fff879: imul   esi,eax
-    0x1fff87c: lea    rbp,[rsp+0x8]
-    0x1fff881: mov    rdi,rbp
-    0x1fff884: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fff889: add    rbx,0xc
-    0x1fff88d: mov    rdi,rbx
-    0x1fff890: mov    rsi,rbp
-    0x1fff893: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x1fff898: add    rsp,0x10
-    0x1fff89c: pop    rbx
-    0x1fff89d: pop    r14
-    0x1fff89f: pop    rbp
-    0x1fff8a0: ret
-    */
-    xp2::unimplemented(0x1fff840);
+    const int value = Definitions::GetDistrictDefinitions().At(unsigned(district))->GetCost() >> 2;
+    m_currentTally += FixedPointT<8>(mine ? -value : value);
 }
 
-// XP2 pending 0x1fff8b0
+// Linux XP2 RVA 0x1fff8b0
 void WarKnowledge::CityAttacked(GameCore::Player::CityID city, const GameCore::AI::CityKnowledge & knowledge, bool mine) {
-    /* XP2 assembly
-    0x1fff8b0: push   rbp
-    0x1fff8b1: push   r15
-    0x1fff8b3: push   r14
-    0x1fff8b5: push   rbx
-    0x1fff8b6: sub    rsp,0x28
-    0x1fff8ba: mov    ebp,ecx
-    0x1fff8bc: mov    rax,rdx
-    0x1fff8bf: mov    rbx,rdi
-    0x1fff8c2: lea    r14,[rsp+0x20]
-    0x1fff8c7: xor    edx,edx
-    0x1fff8c9: mov    rdi,r14
-    0x1fff8cc: mov    rsi,rax
-    0x1fff8cf: call   1e08a70 <GameCore::AI::ValueManager::CityValue(GameCore::AI::CityKnowledge const&, GameCore::Player::Instance const*)@plt>
-    0x1fff8d4: xor    bpl,0x1
-    0x1fff8d8: movzx  eax,bpl
-    0x1fff8dc: lea    esi,[rax+rax*1]
-    0x1fff8df: add    esi,0xffffffff
-    0x1fff8e2: lea    rbp,[rsp+0x10]
-    0x1fff8e7: mov    rdi,rbp
-    0x1fff8ea: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fff8ef: lea    r15,[rsp+0x8]
-    0x1fff8f4: mov    rdi,r15
-    0x1fff8f7: mov    rsi,r14
-    0x1fff8fa: mov    rdx,rbp
-    0x1fff8fd: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x1fff902: mov    rbp,rsp
-    0x1fff905: movss  xmm0,DWORD PTR [rip+0xdfe26b]        # 2dfdb78 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x48>
-    0x1fff90d: mov    rdi,rbp
-    0x1fff910: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x1fff915: lea    r14,[rsp+0x18]
-    0x1fff91a: mov    rdi,r14
-    0x1fff91d: mov    rsi,r15
-    0x1fff920: mov    rdx,rbp
-    0x1fff923: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x1fff928: add    rbx,0xc
-    0x1fff92c: mov    rdi,rbx
-    0x1fff92f: mov    rsi,r14
-    0x1fff932: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x1fff937: add    rsp,0x28
-    0x1fff93b: pop    rbx
-    0x1fff93c: pop    r14
-    0x1fff93e: pop    r15
-    0x1fff940: pop    rbp
-    0x1fff941: ret
-    */
-    xp2::unimplemented(0x1fff8b0);
+    const auto value = observedCityValue(knowledge);
+    m_currentTally += value * FixedPointT<8>(mine ? -1 : 1) * FixedPointT<8>(0.02f);
 }
 
-// XP2 pending 0x1fff950
+// Linux XP2 RVA 0x1fff950
 void WarKnowledge::LoseCity(GameCore::Player::CityID city, const GameCore::AI::CityKnowledge & knowledge, bool isMyCity) {
-    /* XP2 assembly
-    0x1fff950: push   rbp
-    0x1fff951: push   r15
-    0x1fff953: push   r14
-    0x1fff955: push   r12
-    0x1fff957: push   rbx
-    0x1fff958: sub    rsp,0x30
-    0x1fff95c: mov    ebp,ecx
-    0x1fff95e: mov    rax,rdx
-    0x1fff961: mov    rbx,rdi
-    0x1fff964: lea    r14,[rsp+0x28]
-    0x1fff969: xor    edx,edx
-    0x1fff96b: mov    rdi,r14
-    0x1fff96e: mov    rsi,rax
-    0x1fff971: call   1e08a70 <GameCore::AI::ValueManager::CityValue(GameCore::AI::CityKnowledge const&, GameCore::Player::Instance const*)@plt>
-    0x1fff976: lea    r15,[rsp+0x18]
-    0x1fff97b: movss  xmm0,DWORD PTR [rip+0xdfe1f9]        # 2dfdb7c <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x4c>
-    0x1fff983: mov    rdi,r15
-    0x1fff986: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x1fff98b: lea    r12,[rsp+0x10]
-    0x1fff990: mov    rdi,r12
-    0x1fff993: mov    rsi,r14
-    0x1fff996: mov    rdx,r15
-    0x1fff999: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x1fff99e: xor    bpl,0x1
-    0x1fff9a2: movzx  eax,bpl
-    0x1fff9a6: lea    esi,[rax+rax*1]
-    0x1fff9a9: add    esi,0xffffffff
-    0x1fff9ac: lea    rbp,[rsp+0x8]
-    0x1fff9b1: mov    rdi,rbp
-    0x1fff9b4: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fff9b9: lea    r14,[rsp+0x20]
-    0x1fff9be: mov    rdi,r14
-    0x1fff9c1: mov    rsi,r12
-    0x1fff9c4: mov    rdx,rbp
-    0x1fff9c7: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x1fff9cc: add    rbx,0xc
-    0x1fff9d0: mov    rdi,rbx
-    0x1fff9d3: mov    rsi,r14
-    0x1fff9d6: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x1fff9db: add    rsp,0x30
-    0x1fff9df: pop    rbx
-    0x1fff9e0: pop    r12
-    0x1fff9e2: pop    r14
-    0x1fff9e4: pop    r15
-    0x1fff9e6: pop    rbp
-    0x1fff9e7: ret
-    */
-    xp2::unimplemented(0x1fff950);
+    const auto value = observedCityValue(knowledge);
+    m_currentTally += value * FixedPointT<8>(0.3f) * FixedPointT<8>(isMyCity ? -1 : 1);
 }
 
 // XP2 pending 0x1fff9f0
