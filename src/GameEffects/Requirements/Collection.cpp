@@ -1,4 +1,7 @@
 #include "GameEffects/Requirements/Collection.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameEffects/Effects/Player.hpp"
@@ -280,22 +283,23 @@ std::string_view CollectionCountEquals::GetTypeName() { return "REQUIREMENT_COLL
 std::string_view CollectionCountGreaterThan::GetTypeName() { return "REQUIREMENT_COLLECTION_COUNT_GREATERTHAN"; }
 
 // Linux XP2 RVA 0x23911d0
-std::string_view RequirementSetIsMet::GetTypeName() { return "REQUIREMENT_REQUIREMENTSET_IS_MET"; }
+const char* RequirementSetIsMet::GetTypeName() { return "REQUIREMENT_REQUIREMENTSET_IS_MET"; }
 
 // Linux XP2 RVA 0x23913a0
 // Linux XP2 RVA 0x2391430
 RequirementSetIsMet::~RequirementSetIsMet() {
-    if (disconnect_) disconnect_();
+    m_OnRequirementSetStateChangedHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23911f0
-bool RequirementSetIsMet::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    if (disconnect_) disconnect_();
-    const auto args = rules_.arguments ? rules_.arguments(p) : Simulation::Requirements::CollectionArguments{};
-    set_ = rules_.object ? rules_.system.GetRequirementSet(
-        rules_.object(GetContext()), rules_.object(GetSubject()), args.requirement_set) : nullptr;
-    if (!set_) return false;
-    disconnect_ = set_->GetOnStateChanged().Subscribe(
+bool RequirementSetIsMet::OnInitialize(const RequirementParameters& params) {
+    m_OnRequirementSetStateChangedHandle.Unsubscribe();
+    const auto id = ArgumentProcessor(params).GetStringValue("RequirementSetId", "");
+    m_RequirementSet = params.GameEffects.GetRequirementSystem().GetRequirementSet(
+        std::dynamic_pointer_cast<Objects::ModifierObject>(params.Context),
+        std::dynamic_pointer_cast<Objects::ModifierObject>(params.Subject), id);
+    if (!m_RequirementSet) return false;
+    m_OnRequirementSetStateChangedHandle = m_RequirementSet->GetOnStateChanged().SubscribeHandle(
         // Linux XP2 RVA 0x2407c80
         [this](const GameEffects::RequirementSets::SimpleRequirementSet*, GameEffects::RequirementState, GameEffects::RequirementState next) {
             if (next == GameEffects::RequirementState::MetOnce || next != GetState()) Invalidate();
@@ -305,12 +309,12 @@ bool RequirementSetIsMet::OnInitialize(const Simulation::Requirements::Parameter
 
 // Linux XP2 RVA 0x2391450
 GameEffects::RequirementState RequirementSetIsMet::Test() {
-    return set_ ? static_cast<GameEffects::RequirementState>(set_->GetState()) : GameEffects::RequirementState::NeverMet;
+    return m_RequirementSet ? static_cast<GameEffects::RequirementState>(m_RequirementSet->GetState()) : GameEffects::RequirementState::NeverMet;
 }
 
 // Linux XP2 RVA 0x2391470
 bool RequirementSetIsMet::References(const Object& object) const {
-    return SimpleRequirement::References(object) || (set_ && set_->References(object));
+    return SimpleRequirement::References(object) || (m_RequirementSet && m_RequirementSet->References(object));
 }
 
 } // namespace GameEffects::Requirements
@@ -323,8 +327,6 @@ bool CollectionRules::Register(std::uint32_t type, std::string_view name) {
         factory.create = [] { return std::make_shared<GameEffects::Requirements::AlwaysMet>(); };
     else if (name == GameEffects::Requirements::NeverMet::GetTypeName())
         factory.create = [] { return std::make_shared<GameEffects::Requirements::NeverMet>(); };
-    else if (name == GameEffects::Requirements::RequirementSetIsMet::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::RequirementSetIsMet>(*this); };
     else if (name == GameEffects::Requirements::CollectionAllMet::GetTypeName())
         factory.create = [this] { return std::make_shared<GameEffects::Requirements::CollectionAllMet>(*this); };
     else if (name == GameEffects::Requirements::CollectionAnyMet::GetTypeName())

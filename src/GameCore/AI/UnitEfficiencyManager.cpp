@@ -2,7 +2,6 @@
 
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/Definition/UnitAbilityModifier.hpp"
-#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameEffects/Collections/Combat.hpp"
@@ -122,17 +121,11 @@ struct ScratchAbilities {
         return proposal ? proposal->GetCombat() : nullptr;
     }};
     Modifiers::Events::Objects objects;
-    GameEffects::Instance effects{objects.pool};
+    GameEffects::Instance effects{objects.pool, {.objects = &objects}};
     GameEffects::RequirementSystem& requirements = effects.GetRequirementSystem();
     GameEffects::ModifierSystem& system = effects.GetModifierSystem();
     GameEffects::CombatProposals& proposals = effects.GetCombatProposals();
     Modifiers::Events::GameplayEvents events{objects, system};
-    Modifiers::Collections::Roster players;
-    Congress::EmergencyStore emergencies;
-    GameCore::Game::DiplomaticRelations diplomacy{0};
-    Modifiers::Collections::DiplomaticRoster groups{players, emergencies, diplomacy};
-    Modifiers::Collections::CombatRoster roster{groups, proposals};
-
     bool bindSet(const GameEffects::RequirementSystem& catalog, const std::string& name) {
         if (name.empty()) return true;
         const auto set = catalog.GetRequirementSetDefinition(name);
@@ -174,33 +167,17 @@ struct ScratchAbilities {
         requirements.ClearAllRequirementDefinitions();
         requirements.ClearAllRequirementSetDefinitions();
         system.ClearAllModifierDefinitions();
-        Combat::CombatQueries queries{conditions.proposal, plots.player};
-        queries.Register(requirements, MakeHash("REQUIREMENT_PLAYER_IS_ATTACKING"), "REQUIREMENT_PLAYER_IS_ATTACKING");
         // Even an unplaced unit needs the negative territory tests. These
         // return NotMet for the null plot before the leaf applies Inverse.
         for (auto name : {"REQUIREMENT_UNIT_IN_OWNER_TERRITORY", "REQUIREMENT_UNIT_ON_HOME_CONTINENT",
                           "REQUIREMENT_UNIT_ADJACENT_TO_OWNER_TERRITORY"})
             units.Register(requirements, MakeHash(name), name);
-        requirements.set_types[MakeHash("REQUIREMENTSET_TEST_ALL")] = [] {
-            return std::make_shared<GameEffects::RequirementSets::TestAll>();
-        };
-        requirements.set_types[MakeHash("REQUIREMENTSET_TEST_ANY")] = [] {
-            return std::make_shared<GameEffects::RequirementSets::TestAny>();
-        };
-
-        proposals.objects = &objects;
-        roster.unit = [](const Modifiers::Object& object) {
-            const auto* owner = object->QueryInterface<GameEffects::IUnitInterface>();
-            const auto* unit = owner ? owner->GetUnit() : nullptr;
-            return unit ? &unit->health : nullptr;
-        };
         const auto collection = MakeHash("COLLECTION_UNIT_COMBAT");
         const auto strength = MakeHash("MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH");
         Modifiers::ModifierRegistry registry;
         registry.resolve = requirements.Resolver();
         registry.rows.push_back({collection, MakeHash("EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER"), strength});
-        registry.collections.push_back(std::make_shared<Modifiers::CollectionFactory>(
-            roster.Factory(collection, "COLLECTION_UNIT_COMBAT").value()));
+        Modifiers::Collections::RegisterCombatCollections(registry, proposals);
         Modifiers::RegisterEffects(registry, effects);
         system.Initialize(registry);
         for (const auto& ability : GameCore::Definitions::GetUnitAbilityDefinitions()) {
@@ -272,11 +249,7 @@ struct ScratchCombat {
             if (row) grants.unit_tags[row->GetCollectionIndex()] = tags->GetTypeTags(row->GetTypeHash());
         if (!active.effects) return;
         abilities = std::make_unique<ScratchAbilities>(cities, tiles, vision, *tags, *active.effects);
-        combat.proposals = &abilities->proposals;
-        grants.ability_signal = [this](GameCore::Unit::Instance& unit, Id type, bool earned) {
-            if (earned) abilities->events.OnUnitAbilityEarned_AttachGameEffects(&unit, type);
-            else abilities->events.OnUnitAbilityRevoked_DetachGameEffects(&unit, type);
-        };
+        abilities->events.BindUnitEffects();
     }
 
     bool acquire(const GameCore::Definition::UnitCollection& units) {

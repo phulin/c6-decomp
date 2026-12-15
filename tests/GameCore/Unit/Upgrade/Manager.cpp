@@ -938,10 +938,14 @@ void abilities() {
     m.unit_tags[warrior] = {7, 13};
     check(m.CanHaveAbility(unit, 2), "any shared tag qualifies");
     std::vector<Id> calls;
-    m.ability_signal = [&](Unit&, Id index, bool added) {
-        check(state.HasAbility(index) == added, "signal observes changed count");
-        calls.push_back(added ? 10 + index : -10 - index);
-    };
+    f.game.GetSignals().unit_ability_earned.Subscribe([&](const Unit* subject, Id index) {
+        check(subject == &unit && state.HasAbility(index), "earned signal observes changed count");
+        calls.push_back(10 + index);
+    });
+    f.game.GetSignals().unit_ability_revoked.Subscribe([&](const Unit* subject, Id index) {
+        check(subject == &unit && !state.HasAbility(index), "revoked signal observes changed count");
+        calls.push_back(-10 - index);
+    });
     m.ability_report = [&](Unit&, Id index, bool added) { calls.push_back(added ? index : -index); };
     check(m.AddAbilityCount(unit, 2) && m.AddAbilityCount(unit, 1) &&
           m.ChangeAbilityCount(unit, 2, 3) && state.abilities[2] == 4, "multiple ability counts");

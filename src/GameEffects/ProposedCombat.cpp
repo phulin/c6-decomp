@@ -3,67 +3,12 @@
 
 namespace GameEffects {
 
-// XP2 pending 0x23ca3a0
-void CombatProposals::Destruct() {
-    /* XP2 assembly
-    0x23ca3a0: push   r15
-    0x23ca3a2: push   r14
-    0x23ca3a4: push   r13
-    0x23ca3a6: push   r12
-    0x23ca3a8: push   rbx
-    0x23ca3a9: mov    rbx,rdi
-    0x23ca3ac: lea    r14,[rbx+0x58]
-    0x23ca3b0: mov    rdi,r14
-    0x23ca3b3: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23ca3b8: lea    r15,[rbx+0x68]
-    0x23ca3bc: mov    rdi,r15
-    0x23ca3bf: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23ca3c4: lea    r12,[rbx+0x28]
-    0x23ca3c8: mov    rdi,r12
-    0x23ca3cb: call   1f24f40 <std::__1::__tree<std::__1::__value_type<GameCore::PlayerTypes, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> > >, std::__1::__map_value_compare<GameCore::PlayerTypes, std::__1::__value_type<GameCore::PlayerTypes, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> > >, std::__1::less<GameCore::PlayerTypes>, true>, std::__1::allocator<std::__1::__value_type<GameCore::PlayerTypes, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> > > > >::clear()@plt>
-    0x23ca3d0: lea    r13,[rbx+0x40]
-    0x23ca3d4: mov    rdi,r13
-    0x23ca3d7: call   1e31c90 <std::__1::__tree<std::__1::__value_type<GameCore::Player::ComponentID, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> > >, std::__1::__map_value_compare<GameCore::Player::ComponentID, std::__1::__value_type<GameCore::Player::ComponentID, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> > >, std::__1::less<GameCore::Player::ComponentID>, true>, std::__1::allocator<std::__1::__value_type<GameCore::Player::ComponentID, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> > > > >::clear()@plt>
-    0x23ca3dc: lea    rdi,[rbx+0x90]
-    0x23ca3e3: call   1f708c0 <std::__1::__vector_base<std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierObject> > >::~__vector_base()@plt>
-    0x23ca3e8: lea    rdi,[rbx+0x78]
-    0x23ca3ec: call   1ecc800 <std::__1::__vector_base<unsigned int, std::__1::allocator<unsigned int> >::~__vector_base()@plt>
-    0x23ca3f1: mov    rdi,r15
-    0x23ca3f4: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23ca3f9: mov    rdi,r14
-    0x23ca3fc: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23ca401: mov    rdi,r13
-    0x23ca404: call   1f914b0 <std::__1::map<GameCore::Player::ComponentID, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::less<GameCore::Player::ComponentID>, std::__1::allocator<std::__1::pair<GameCore::Player::ComponentID const, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> > > > >::~map()@plt>
-    0x23ca409: mov    rdi,r12
-    0x23ca40c: call   1f20e70 <std::__1::map<GameCore::PlayerTypes, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::less<GameCore::PlayerTypes>, std::__1::allocator<std::__1::pair<GameCore::PlayerTypes const, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> > > > >::~map()@plt>
-    0x23ca411: add    rbx,0x10
-    0x23ca415: mov    rdi,rbx
-    0x23ca418: pop    rbx
-    0x23ca419: pop    r12
-    0x23ca41b: pop    r13
-    0x23ca41d: pop    r14
-    0x23ca41f: pop    r15
-    0x23ca421: jmp    1e962d0 <GameCore::Message::SignalBase::ProtoSignal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> >::~ProtoSignal()@plt>
-    0x23ca426: mov    r15,rax
-    0x23ca429: lea    rdi,[rbx+0x90]
-    0x23ca430: call   1f708c0 <std::__1::__vector_base<std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierObject> > >::~__vector_base()@plt>
-    0x23ca435: lea    rdi,[rbx+0x78]
-    0x23ca439: call   1ecc800 <std::__1::__vector_base<unsigned int, std::__1::allocator<unsigned int> >::~__vector_base()@plt>
-    0x23ca43e: lea    rdi,[rbx+0x68]
-    0x23ca442: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23ca447: mov    rdi,r14
-    0x23ca44a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23ca44f: lea    rdi,[rbx+0x40]
-    0x23ca453: call   1f914b0 <std::__1::map<GameCore::Player::ComponentID, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::less<GameCore::Player::ComponentID>, std::__1::allocator<std::__1::pair<GameCore::Player::ComponentID const, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> > > > >::~map()@plt>
-    0x23ca458: lea    rdi,[rbx+0x28]
-    0x23ca45c: call   1f20e70 <std::__1::map<GameCore::PlayerTypes, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> >, std::__1::less<GameCore::PlayerTypes>, std::__1::allocator<std::__1::pair<GameCore::PlayerTypes const, GameCore::Message::Signal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> > > > >::~map()@plt>
-    0x23ca461: add    rbx,0x10
-    0x23ca465: mov    rdi,rbx
-    0x23ca468: call   1e962d0 <GameCore::Message::SignalBase::ProtoSignal<void (std::__1::shared_ptr<GameEffects::IModifierObject> const&), GameCore::Message::SignalBase::CollectorDefault<void> >::~ProtoSignal()@plt>
-    0x23ca46d: mov    rdi,r15
-    0x23ca470: call   1fcd1f0 <__clang_call_terminate>
-    */
-    ::xp2::unimplemented(0x23ca3a0);
+// Linux XP2 RVA 0x23ca3a0
+CombatProposals::~CombatProposals() {
+    m_PlayerCombatProposedRouterHandle.Unsubscribe();
+    m_UnitCombatProposedRouterHandle.Unsubscribe();
+    by_player_.clear();
+    by_unit_.clear();
 }
 
 } // namespace GameEffects
@@ -160,37 +105,9 @@ void AdjustUnitSupportBonusModifier::Construct() {
 
 namespace GameEffects::Objects {
 
-// XP2 pending 0x23ef200
-// XP2 pending 0x23ef250
-void ProposedCombat::Destruct() {
-    /* XP2 assembly
-    0x23ef200: push   rbx
-    0x23ef201: mov    rbx,rdi
-    0x23ef204: mov    rax,QWORD PTR [rip+0x17318dd]        # 3b20ae8 <vtable for GameEffects::Objects::ProposedCombat+0xe95b8>
-    0x23ef20b: lea    rcx,[rax+0x10]
-    0x23ef20f: mov    QWORD PTR [rbx],rcx
-    0x23ef212: lea    rcx,[rax+0x130]
-    0x23ef219: mov    QWORD PTR [rbx+0xf8],rcx
-    0x23ef220: lea    rcx,[rax+0x150]
-    0x23ef227: mov    QWORD PTR [rbx+0x100],rcx
-    0x23ef22e: add    rax,0x170
-    0x23ef234: mov    QWORD PTR [rbx+0x108],rax
-    0x23ef23b: lea    rdi,[rbx+0x110]
-    0x23ef242: call   1e2dd50 <GameEffects::ProposedCombat::~ProposedCombat()@plt>
-    0x23ef247: mov    rdi,rbx
-    0x23ef24a: pop    rbx
-    0x23ef24b: jmp    1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    */
-    /* XP2 assembly
-    0x23ef250: push   rbx
-    0x23ef251: mov    rbx,rdi
-    0x23ef254: call   1e6ef40 <GameEffects::Objects::ProposedCombat::~ProposedCombat()@plt>
-    0x23ef259: mov    rdi,rbx
-    0x23ef25c: pop    rbx
-    0x23ef25d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23ef200);
-}
+// Linux XP2 RVA 0x23ef200
+// Linux XP2 RVA 0x23ef250
+ProposedCombat::~ProposedCombat() = default;
 
 // XP2 pending 0x23ef400
 std::string ProposedCombat::ToString() const {
@@ -273,19 +190,7 @@ std::string ProposedCombat::ToString() const {
 
 namespace GameEffects {
 
-// XP2 pending 0x242ffd0
-void ProposedCombat::Destruct() {
-    /* XP2 assembly
-    0x242ffd0: push   rbx
-    0x242ffd1: mov    rbx,rdi
-    0x242ffd4: lea    rdi,[rbx+0x60]
-    0x242ffd8: call   1ee5690 <eastl::vector<GameEffects::ProposedCombat::PostCombatYield, eastl::allocator>::~vector()@plt>
-    0x242ffdd: add    rbx,0x40
-    0x242ffe1: mov    rdi,rbx
-    0x242ffe4: pop    rbx
-    0x242ffe5: jmp    1ee5690 <eastl::vector<GameEffects::ProposedCombat::PostCombatYield, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x242ffd0);
-}
+// Linux XP2 RVA 0x242ffd0
+ProposedCombat::~ProposedCombat() = default;
 
 } // namespace GameEffects

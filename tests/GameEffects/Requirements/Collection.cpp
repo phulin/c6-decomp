@@ -1,5 +1,7 @@
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Collection.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 
 #include "GameCore/Game/StartingGrants.hpp"
 
@@ -38,7 +40,9 @@ struct Child : GameEffects::RequirementSets::SimpleRequirementSet {
 mod::Object object(int id) { return std::make_shared<GameEffects::Objects::ModifierObject>(id); }
 
 struct Fixture {
-    GameEffects::RequirementSystem system;
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects{pool};
+    GameEffects::RequirementSystem& system = effects.GetRequirementSystem();
     CollectionRules rules{system};
     CollectionArguments args{"TEST_LIST", "CHILD"};
     std::shared_ptr<List> list = std::make_shared<List>();
@@ -74,7 +78,13 @@ void registration() {
     Fixture f;
     f.registration<GameEffects::Requirements::AlwaysMet>("REQUIREMENT_ALWAYS_MET");
     f.registration<GameEffects::Requirements::NeverMet>("REQUIREMENT_NEVER_MET");
-    f.registration<GameEffects::Requirements::RequirementSetIsMet>("REQUIREMENT_REQUIREMENTSET_IS_MET");
+    const auto type = GameCore::Utilities::MakeHash("REQUIREMENT_REQUIREMENTSET_IS_MET");
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>("nested", type);
+    def->arguments.emplace_back("RequirementSetId", "CHILD");
+    f.system.AddRequirementDefinition(def);
+    auto leaf = f.system.GetRequirement(f.context, f.subject, "nested");
+    check(std::dynamic_pointer_cast<GameEffects::Requirements::RequirementSetIsMet>(leaf) &&
+          leaf->IsActive(), "native nested requirement factory");
     f.registration<GameEffects::Requirements::CollectionAllMet>("REQUIREMENT_COLLECTION_ALL_MET");
     f.registration<GameEffects::Requirements::CollectionAnyMet>("REQUIREMENT_COLLECTION_ANY_MET");
     f.registration<GameEffects::Requirements::CollectionCountAtLeast>("REQUIREMENT_COLLECTION_COUNT_ATLEAST");
@@ -94,13 +104,15 @@ void registration() {
 
 void nested() {
     Fixture f;
-    GameEffects::Requirements::RequirementSetIsMet leaf(f.rules);
+    GameEffects::Requirements::RequirementSetIsMet leaf;
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    GameEffects::RequirementParameters params{f.effects, def, f.context, f.subject};
     check(GameEffects::Requirements::CollectionCountEquals(f.rules).GetRequirements().empty(), "empty collection before initialization");
     Simulation::Test::CheckFreshRequirement(leaf);
-    f.args.requirement_set.clear();
-    check(!leaf.Initialize(f.p) && leaf.Test() == GameEffects::RequirementState::NeverMet, "unresolved set");
-    f.args.requirement_set = "CHILD";
-    check(leaf.Initialize(f.p) && leaf.Test() == GameEffects::RequirementState::NotMet, "nested set initialized");
+    def->arguments.clear();
+    check(!leaf.Initialize(params) && leaf.Test() == GameEffects::RequirementState::NeverMet, "unresolved set");
+    def->arguments.emplace_back("RequirementSetId", "CHILD");
+    check(leaf.Initialize(params) && leaf.Test() == GameEffects::RequirementState::NotMet, "nested set initialized");
     auto set = f.system.GetRequirementSet(f.context, f.subject, "CHILD");
     check(leaf.References(f.subject) && !leaf.References(f.a), "nested reference");
     set->SetState(GameEffects::RequirementState::AlwaysMet, true);
@@ -116,12 +128,12 @@ void nested() {
     set->SetState(GameEffects::RequirementState::Met, false);
     set->GetOnStateChanged().Emit(set.get(), GameEffects::RequirementState::Met, GameEffects::RequirementState::NotMet);
     check(!leaf.IsMet(), "unchanged ordinary signal skipped");
-    f.args.requirement_set.clear();
-    check(!leaf.Initialize(f.p) && set->GetOnStateChanged().Empty(), "disconnect on failed rebind");
-    f.args.requirement_set = "CHILD";
+    def->arguments.clear();
+    check(!leaf.Initialize(params) && set->GetOnStateChanged().Empty(), "disconnect on failed rebind");
+    def->arguments.emplace_back("RequirementSetId", "CHILD");
     {
-        GameEffects::Requirements::RequirementSetIsMet listener(f.rules);
-        check(listener.Initialize(f.p) && !set->GetOnStateChanged().Empty(), "child bound");
+        GameEffects::Requirements::RequirementSetIsMet listener;
+        check(listener.Initialize(params) && !set->GetOnStateChanged().Empty(), "child bound");
     }
     check(set->GetOnStateChanged().Empty(), "released listener disconnects from surviving set");
 }

@@ -1306,6 +1306,13 @@ void StartingGrants::AssignBasePromotionsToUnits(Id owner) {
     for (auto& [id, unit] : State(owner).units) AssignBasePromotions(&unit);
 }
 
+// The player may grant a starting promotion before an experience view is bound.
+void RecordPromotion(GameCore::Unit::Instance& unit, Id promotion) {
+    unit.promotions.insert(promotion);
+    if (unit.roster && unit.roster->game.game_attached)
+        unit.roster->game.GetSignals().unit_promotion_earned.Emit(&unit, promotion);
+}
+
 // Linux XP2 RVA 0x2ba71d0
 void StartingGrants::AssignBasePromotions(GameCore::Unit::Instance* unit) {
     if (!unit) return;
@@ -1315,7 +1322,7 @@ void StartingGrants::AssignBasePromotions(GameCore::Unit::Instance* unit) {
         const auto row = promotions[i];
         if (row.type != type || row.count <= 0 || unit->promotions.contains(row.promotion)) continue;
         if (experience) GetExperience(*unit).SetPromotion(row.promotion);
-        else unit->promotions.insert(row.promotion);
+        else RecordPromotion(*unit, row.promotion);
         Signal(GrantStep::promotion, unit->owner, unit, row.promotion);
     }
 }
@@ -1345,8 +1352,8 @@ void StartingGrants::AddInitialAbilities(GameCore::Unit::Instance& unit) {
         const bool before = state.HasAbility(i);
         state.abilities[i] = static_cast<Id>(static_cast<Hash>(state.abilities[i]) + 1u);
         const bool after = state.HasAbility(i);
-        if (before != after && game.game_attached && ability_signal)
-            ability_signal(unit, i, after);
+        if (before != after && game.game_attached)
+            game.GetSignals().unit_ability_earned.Emit(&unit, i);
     }
 }
 

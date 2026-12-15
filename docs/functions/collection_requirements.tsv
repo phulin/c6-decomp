@@ -29,7 +29,7 @@ rva	implementation	test	status	limits
 0x233aa60	GameEffects::Requirements::NeverMet::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
 0x233aa90	GameEffects::Requirements::NeverMet::OnInitialize	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
 0x23911d0	GameEffects::Requirements::RequirementSetIsMet::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
-0x23911f0	GameEffects::Requirements::RequirementSetIsMet::OnInitialize	tests/GameEffects/Requirements/Collection.cpp nested	implemented	-
+0x23911f0	GameEffects::Requirements::RequirementSetIsMet::OnInitialize	tests/GameEffects/Requirements/Collection.cpp nested, tests/GameEffects/Instance.cpp stockCombatEffects	implemented	ArgumentProcessor resolves RequirementSetId. Uses the same effects instance, context and subject as the outer set.
 0x2391450	GameEffects::Requirements::RequirementSetIsMet::Test	tests/GameEffects/Requirements/Collection.cpp nested	implemented	-
 0x2391470	GameEffects::Requirements::RequirementSetIsMet::References	tests/GameEffects/Requirements/Collection.cpp nested	implemented	-
 0x23f99b0	GameEffects::Requirements::CollectionRequirement::OnInitialize lambda factory	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-

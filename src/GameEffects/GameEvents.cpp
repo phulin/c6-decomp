@@ -104,6 +104,17 @@ const ObjectPool::Entries& ObjectPool::GetObjects() const { return live_.entries
 
 namespace Simulation::Modifiers {
 
+void Events::GameplayEvents::BindUnitEffects() {
+    auto& signals = objects.world.grants.game.GetSignals();
+    auto listen = [this](auto& signal, auto method) {
+        Listen(signal.Subscribe([this, method](const Unit* unit, Id type) { (this->*method)(unit, type); }));
+    };
+    listen(signals.unit_ability_earned, &GameplayEvents::OnUnitAbilityEarned_AttachGameEffects);
+    listen(signals.unit_ability_revoked, &GameplayEvents::OnUnitAbilityRevoked_DetachGameEffects);
+    listen(signals.unit_promotion_earned, &GameplayEvents::OnUnitPromotionEarned_AttachGameEffects);
+    listen(signals.unit_promotion_revoked, &GameplayEvents::OnUnitPromotionRevoked_DetachGameEffects);
+}
+
 // Linux XP2 RVA 0x23de2b0
 Events::GameplayEvents::GameplayEvents(EventRules& rules, Movement& moved, Collections::Roster& roster,
         Requirements::CitySignals& cities, const GreatPeople::GreatActivation& activation,
@@ -166,10 +177,7 @@ Events::GameplayEvents::GameplayEvents(EventRules& rules, Movement& moved, Colle
     player_event(signals.government_retracted, &GameplayEvents::OnGovernmentRetracted_DetachGameEffects);
     player_event(signals.tech_researched, &GameplayEvents::OnTechnologyResearched_AttachGameEffects);
     listen(signals.unit_destroyed, &GameplayEvents::OnUnitDestroyed_DetachGameEffects);
-    listen(signals.unit_ability_earned, &GameplayEvents::OnUnitAbilityEarned_AttachGameEffects);
-    listen(signals.unit_ability_revoked, &GameplayEvents::OnUnitAbilityRevoked_DetachGameEffects);
-    listen(signals.unit_promotion_earned, &GameplayEvents::OnUnitPromotionEarned_AttachGameEffects);
-    listen(signals.unit_promotion_revoked, &GameplayEvents::OnUnitPromotionRevoked_DetachGameEffects);
+    BindUnitEffects();
     BindGoodyHuts();
     BindGreatPeople(activation.people);
     BindActivation(rules, activation);

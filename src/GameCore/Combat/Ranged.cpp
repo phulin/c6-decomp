@@ -2,7 +2,8 @@
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameEffects/ProposedCombat.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
 #include "GameCore/Combat/CityAttack.hpp"
 #include "GameCore/Combat/Melee.hpp"
 #include "GameCore/Player/Espionage.hpp"
@@ -17,6 +18,13 @@
 #include <stdexcept>
 
 namespace Simulation::RangedOperations {
+
+GameEffects::CombatProposals* CombatProposalsFor(const GameCore::Combat::Manager& manager) {
+    if (manager.proposals) return manager.proposals;
+    const auto services = manager.sight.units.unit_services.lock();
+    return services ? &services->game.GetCombatProposals() : nullptr;
+}
+
 namespace {
 
 constexpr auto garrison = TurnDistrict::garrison, outer = TurnDistrict::outer;
@@ -667,15 +675,16 @@ void Manager::strengths(Results& r, Simulation::Combat::MeleeContext context) co
         const auto* live = district.strike && district.strike->strength ? district.strike : nullptr;
         defense.base_q8 = live ? live->GetBaseDefenseStrength() : district.site.base_defense_q8;
         const Simulation::RangedOperations::Id base_mods = live ? live->GetBaseDefenseStrengthModifiers(false) : district.defense_modifier_q8;
-        if (proposals) {
-            context.proposals = proposals;
+        auto* service = Simulation::RangedOperations::CombatProposalsFor(*this);
+        if (service) {
+            context.proposals = service;
             const auto* plot = sight.tiles.map.GetPlot(r.location);
-            context.proposal_id = proposals->ProposeCombat({attacker, district.site.owner, plot, context.type});
+            context.proposal_id = service->ProposeCombat({attacker, district.site.owner, plot, context.type});
         }
         attack.modifier_q8 = Simulation::Combat::GetAttackStrengthModifier(attacker, district,
             r.attacker->GetIgnoreRangedVsDistrictPenalty(), context);
         defense.modifier_q8 = Simulation::RangedOperations::add(base_mods, Simulation::Combat::GetDefenseStrengthModifier(district, attacker, context));
-        if (proposals) proposals->ForgetCombat(context.proposal_id);
+        if (service) service->ForgetCombat(context.proposal_id);
     }
 }
 

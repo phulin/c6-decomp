@@ -27,7 +27,7 @@ rva	implementation	test	status	limits
 0x2c181d0	GameCore::Unit::Experience::CanEarnPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	Supplied definition indices and prerequisite joins.
 0x2c18330	GameCore::Unit::Experience::HasPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	Starting unit promotion set.
 0x2c18350	GameCore::Unit::Experience::GetPromotions	tests/GameCore/Player/Espionage.cpp experience	implemented	Ascending collection order from the starting unit promotion set.
-0x2c183d0	GameCore::Unit::Experience::SetPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	Signal and report subscribers supplied.
+0x2c183d0	GameCore::Unit::Experience::SetPromotion	tests/GameCore/Player/Espionage.cpp experience, tests/GameEffects/Instance.cpp stockCombatEffects	implemented	Roster units emit OnUnitPromotionEarned at Signals +0x1638 between insertion and the promotion report. Detached views may supply observers.
 0x2c18460	GameCore::Unit::Experience::GrantPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	-
 0x2c186f0	GameCore::Unit::Experience::GetExperienceForNextLevel	tests/GameCore/Player/Espionage.cpp experience	implemented	Supplied level multiplier.
 0x2c18730	GameCore::Unit::Experience::GetExperiencePoints	tests/GameCore/Player/Espionage.cpp experience	implemented	-

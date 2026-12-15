@@ -173,6 +173,7 @@ struct EffectBindings {
     std::function<void()> initialize_logging;
     std::function<void(Validation&)> before_load, after_load;
     Diplomacy::DiplomacyEffectContext* diplomacy = nullptr;
+    Events::Objects* objects = nullptr;
     Initialization::StartingGrants* unit_grants = nullptr;
     GameCore::City::Placement* cities = nullptr;
     Requirements::PlotConditions* plot_conditions = nullptr;

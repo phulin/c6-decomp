@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/PlayerGrants.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "CityProductionFixture.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -130,10 +131,15 @@ void index_products() {
     live->grants.abilities = {{}, {.all_units = true}};
     live->game.game_attached = true;
     std::vector<bool> signals;
-    live->grants.ability_signal = [&](auto& subject, int index, bool gain) {
-        check(&subject == &unit && index == 1, "ability signal subject");
-        signals.push_back(gain);
-    };
+    auto& game = live->game.GetSignals();
+    auto earned = game.unit_ability_earned.Subscribe([&](const auto* subject, int index) {
+        check(subject == &unit && index == 1, "ability earned subject");
+        signals.push_back(true);
+    });
+    auto revoked = game.unit_ability_revoked.Subscribe([&](const auto* subject, int index) {
+        check(subject == &unit && index == 1, "ability revoked subject");
+        signals.push_back(false);
+    });
     auto p = std::make_shared<GameEffects::Objects::Player>(live->objects, &player, 0, 0);
     auto u = live->objects.MakeObject(&unit);
     struct Product {
@@ -202,7 +208,8 @@ void index_products() {
     auto incompatible = registry.effects[1]->create(live->definition, live->owner);
     check(incompatible && incompatible->apply(u, 3) && !unit.veteran.HasAbility(0) &&
           incompatible->remove(u, 3), "ability effect succeeds despite incompatible unit");
-    live->grants.ability_signal = {};
+    earned();
+    revoked();
     check(signals == std::vector<bool>{true, false} && unit.bypass_classes.empty() && unit.wall_attack_classes.empty() &&
           player.foreign_continent_units.empty() && player.naval_districts.empty() && player.avoided_events.empty() &&
           live->city.plot_state.allowed_improvements.empty() && live->owner.use_count() == 2, "grant teardown");

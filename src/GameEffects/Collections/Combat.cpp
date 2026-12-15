@@ -1,4 +1,8 @@
 #include "GameEffects/Collections/Combat.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+#include <algorithm>
 
 namespace Simulation::Modifiers::Collections {
 namespace {
@@ -35,10 +39,13 @@ bool PlayerCombat::ObjectRelevant(const Simulation::Modifiers::Object& object) c
 bool PlayerCombat::OnInitialize() {
     m_CombatProposalAdded.Unsubscribe();
     m_CombatProposals = nullptr;
-    const auto player = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner());
-    if (!player || *player == -1) return false;
-    m_PlayerId = GameCore::PlayerTypes(*player);
-    m_CombatProposals = &roster_.proposals;
+    const auto& owner = GetOwner();
+    const auto* player = owner ? owner->QueryInterface<IPlayerInterface>() : nullptr;
+    if (!player) return false;
+    const auto id = player->GetPlayerId();
+    if (int(id) == -1) return false;
+    m_PlayerId = id;
+    m_CombatProposals = &proposals_;
     m_CombatProposalAdded = m_CombatProposals->WhenPlayerCombatProposed(m_PlayerId,
         // Linux XP2 RVA 0x23fb8d0
         [this](const Simulation::Modifiers::Object& object) { OnCombatProposed(object); });
@@ -73,10 +80,12 @@ bool UnitCombat::ObjectRelevant(const Simulation::Modifiers::Object& object) con
 bool UnitCombat::OnInitialize() {
     m_CombatProposalAdded.Unsubscribe();
     m_CombatProposals = nullptr;
-    const auto* unit = roster_.unit(GetOwner());
+    const auto& owner = GetOwner();
+    const auto* view = owner ? owner->QueryInterface<IUnitInterface>() : nullptr;
+    const auto* unit = view ? view->GetUnit() : nullptr;
     if (!unit) return false;
-    m_UnitId = GameCore::Player::UnitID(GameCore::PlayerTypes(unit->owner), unit->id);
-    m_CombatProposals = &roster_.proposals;
+    m_UnitId.Set(Simulation::UnitLifetime::GetComponentID(*unit));
+    m_CombatProposals = &proposals_;
     m_CombatProposalAdded = m_CombatProposals->WhenUnitCombatProposed(m_UnitId,
         // Linux XP2 RVA 0x23fca90
         [this](const Simulation::Modifiers::Object& object) { OnCombatProposed(object); });
@@ -174,7 +183,7 @@ namespace Simulation::Modifiers::Collections {
 
 namespace {
 template<class T>
-CollectionFactory MakeFactory(CombatRoster& data, std::uint32_t type) {
+CollectionFactory MakeFactory(auto& data, std::uint32_t type) {
     return {type, [&data](const Object& owner) -> std::shared_ptr<GameEffects::Collections::SimpleCollection> {
         auto collection = std::make_shared<T>(data);
         return collection->Initialize(owner) ? collection : nullptr;
@@ -182,9 +191,19 @@ CollectionFactory MakeFactory(CombatRoster& data, std::uint32_t type) {
 }
 }
 
+void RegisterCombatCollections(ModifierRegistry& registry, GameEffects::CombatProposals& proposals) {
+    const auto bind = [&]<class Collection>() {
+        const auto type = GameCore::Utilities::MakeHash(Collection::GetTypeName().data());
+        if (std::ranges::any_of(registry.collections, [type](const auto& item) { return item && item->type == type; })) return;
+        registry.collections.push_back(std::make_shared<CollectionFactory>(MakeFactory<Collection>(proposals, type)));
+    };
+    bind.operator()<GameEffects::Collections::PlayerCombat>();
+    bind.operator()<GameEffects::Collections::UnitCombat>();
+}
+
 std::optional<CollectionFactory> CombatRoster::Factory(std::uint32_t type, std::string_view name) {
-    if (name == GameEffects::Collections::PlayerCombat::GetTypeName()) return MakeFactory<GameEffects::Collections::PlayerCombat>(*this, type);
-    if (name == GameEffects::Collections::UnitCombat::GetTypeName()) return MakeFactory<GameEffects::Collections::UnitCombat>(*this, type);
+    if (name == GameEffects::Collections::PlayerCombat::GetTypeName()) return MakeFactory<GameEffects::Collections::PlayerCombat>(proposals, type);
+    if (name == GameEffects::Collections::UnitCombat::GetTypeName()) return MakeFactory<GameEffects::Collections::UnitCombat>(proposals, type);
     if (name == GameEffects::Collections::AllianceCombats::GetTypeName()) return MakeFactory<GameEffects::Collections::AllianceCombats>(*this, type);
     if (name == GameEffects::Collections::EmergencyCombats::GetTypeName()) return MakeFactory<GameEffects::Collections::EmergencyCombats>(*this, type);
     return {};
@@ -220,7 +239,7 @@ void EmergencyCombats::Disconnect() {
 void EmergencyCombats::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2462890
-PlayerCombat::PlayerCombat(Simulation::Modifiers::Collections::CombatRoster& roster) : roster_(roster) {}
+PlayerCombat::PlayerCombat(CombatProposals& proposals) : proposals_(proposals) {}
 
 // Linux XP2 RVA 0x2341330
 // Linux XP2 RVA 0x2341390
@@ -232,7 +251,7 @@ PlayerCombat::~PlayerCombat() {
 void PlayerCombat::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2467f50
-UnitCombat::UnitCombat(Simulation::Modifiers::Collections::CombatRoster& roster) : roster_(roster) {}
+UnitCombat::UnitCombat(CombatProposals& proposals) : proposals_(proposals) {}
 
 // Linux XP2 RVA 0x2343340
 // Linux XP2 RVA 0x23433a0

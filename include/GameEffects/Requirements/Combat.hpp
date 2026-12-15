@@ -28,8 +28,6 @@ struct CombatConditions {
     std::function<const DistrictWork*(const Object&)> attacking_district{};
     std::function<const GameCore::Game::Eras*(const Object&)> eras{};
     std::function<CombatArguments(const Parameters&)> arguments{};
-    // An empty promotion class normally represents a null definition field.
-    std::function<bool(const Initialization::UnitType&)> has_promotion_class{};
     EmergencyQueries* emergencies = nullptr;
 
     CombatArguments Arguments(const Parameters&) const;

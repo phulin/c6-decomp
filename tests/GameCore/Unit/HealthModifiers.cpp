@@ -2,6 +2,10 @@
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameEffects/Effects/UnitHealing.hpp"
 #include "HealingFixture.hpp"
+#include "ConstructionFixture.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/Instance.hpp"
 
 #include "GameCore/Player/Governors.hpp"
 #include "GameEffects/Effects/Governors.hpp"
@@ -15,7 +19,6 @@ namespace {
 using healing_tests::Log;
 using namespace Simulation;
 using namespace Simulation::Combat;
-namespace req = Simulation::Requirements;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
@@ -189,63 +192,50 @@ void requirements_for_damage() {
     ProposedCombat combat{&attacker, 5, &defender};
     check(combat.PlayerIsAttacking(3) && combat.PlayerIsAttacking(5) && !combat.PlayerIsAttacking(7) &&
           !ProposedCombat{}.PlayerIsAttacking(-1), "unit first, then district owner");
-    req::Parameters p{std::make_shared<GameEffects::SimpleRequirementDefinition>(),
-        std::make_shared<req::ModifierObject>(3), std::make_shared<req::ModifierObject>(1)};
-    std::optional<int> minimum = 6 * 256 + 255;
-    CombatQueries queries{
-        [&](const auto& subject) { return subject ? &combat : nullptr; },
-        [](const auto& context) -> std::optional<int> { if (context) return context->GetInstanceId(); return {}; },
-        [&](const auto&) { return minimum; }};
-    GameEffects::Requirements::PlayerIsAttacking attacking(queries);
-    check(attacking.GetTypeName() == "REQUIREMENT_PLAYER_IS_ATTACKING" &&
-          attacking.Initialize(p) && attacking.GetState() == GameEffects::RequirementState::AlwaysMet, "attacking unit");
-    auto absent = p;
-    absent.context.reset();
-    check(attacking.Initialize(absent) && !attacking.IsMet(), "absent player");
-    absent = p;
-    absent.subject.reset();
-    check(attacking.Initialize(absent) && !attacking.IsMet(), "absent proposal");
-    GameEffects::Requirements::OpponentIsWounded wounded(queries);
-    GameEffects::Requirements::UnitDamageMinimum threshold(queries);
-    check(wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::NeverMet && threshold.OnInitialize(p) &&
-          threshold.Test() == GameEffects::RequirementState::NeverMet, "only defender damage matters");
+    Test::ConstructionFixture world;
+    Modifiers::Events::Objects objects{world.cities, world.yields, {}};
+    GameEffects::Instance game{objects.pool};
+    auto owner = [&](int id) {
+        world.game.player_to_index[id] = world.game.players[id].id = id;
+        world.processor.players[id].valid = true;
+        return objects.MakeObject(&world.game.players[id]);
+    };
+    auto definition = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    definition->arguments.emplace_back("MinimumAmount", "6.75");
+    auto subject = std::make_shared<GameEffects::Objects::ProposedCombat>(
+        GameEffects::ProposedCombat{attacker, defender, nullptr, CombatType::melee});
+    GameEffects::RequirementParameters p{game, definition, owner(3), subject};
+    GameEffects::Requirements::PlayerIsAttacking attacking;
+    GameEffects::Requirements::OpponentIsWounded wounded;
+    GameEffects::Requirements::UnitDamageMinimum threshold;
+    check(attacking.Initialize(p) && attacking.IsMet() && !attacking.IsActive() &&
+          wounded.Initialize(p) && !wounded.IsMet() && threshold.Initialize(p) && !threshold.IsMet(),
+          "attacking unit and undamaged defender");
     defender.damage = 6;
-    check(wounded.Test() == GameEffects::RequirementState::NeverMet && threshold.Test() == GameEffects::RequirementState::NeverMet, "constant snapshot");
-    check(wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::AlwaysMet && threshold.OnInitialize(p) &&
-          threshold.Test() == GameEffects::RequirementState::AlwaysMet, "inclusive minimum after Q8 conversion");
-    p.context = std::make_shared<req::ModifierObject>(7);
-    check(wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::NeverMet, "defending player excluded");
-    p.context.reset();
-    check(wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::NeverMet && threshold.OnInitialize(p) &&
-          threshold.Test() == GameEffects::RequirementState::AlwaysMet, "minimum does not require player context");
-    p.subject.reset();
-    check(!threshold.OnInitialize(p) && threshold.Test() == GameEffects::RequirementState::AlwaysMet &&
-          wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::NeverMet, "different absent-interface paths");
-    p.subject = std::make_shared<req::ModifierObject>(1);
-    p.context = std::make_shared<req::ModifierObject>(5);
-    combat.attacker = nullptr;
-    check(wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::AlwaysMet, "district attacker");
-    combat.defender = nullptr;
-    check(threshold.OnInitialize(p) && threshold.Test() == GameEffects::RequirementState::NeverMet &&
-          wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::NeverMet, "non-unit target");
-    GameEffects::RequirementSystem system;
-    check(GameEffects::Requirements::OpponentIsWounded::GetTypeName() == "REQUIREMENT_OPPONENT_IS_WOUNDED" &&
-          GameEffects::Requirements::UnitDamageMinimum::GetTypeName() == "REQUIREMENT_UNIT_DAMAGE_MINIMUM" &&
-          queries.Register(system, 1, GameEffects::Requirements::OpponentIsWounded::GetTypeName()) &&
-          queries.Register(system, 2, GameEffects::Requirements::UnitDamageMinimum::GetTypeName()) &&
-          !queries.Register(system, 3, "unknown"), "registered constant combat requirements");
-    check(queries.Register(system, 4, GameEffects::Requirements::PlayerIsAttacking::GetTypeName()), "registered attack condition");
-    auto attack = system.leaf_types.at(4).create();
-    check(attack->Initialize(p) && attack->IsMet() && !attack->IsActive(), "district attacker snapshot");
-    p.context = std::make_shared<req::ModifierObject>(7);
-    check(attack->Initialize(p) && !attack->IsMet(), "defender is not attacking");
-    p.context = std::make_shared<req::ModifierObject>(5);
-    combat.defender = &defender;
-    minimum.reset();
+    check(!wounded.IsMet() && !threshold.IsMet(), "constant snapshot");
+    check(wounded.Initialize(p) && wounded.IsMet() && threshold.Initialize(p) && threshold.IsMet(),
+          "inclusive damage minimum after Q8 conversion");
+    p.Context = owner(7);
+    check(attacking.Initialize(p) && !attacking.IsMet() && wounded.Initialize(p) && !wounded.IsMet(),
+          "defender is not attacking");
+    p.Context.reset();
+    check(attacking.Initialize(p) && !attacking.IsMet() && wounded.Initialize(p) && !wounded.IsMet() &&
+          threshold.Initialize(p) && threshold.IsMet(), "damage minimum does not require player context");
+    p.Subject.reset();
+    check(!threshold.Initialize(p) && threshold.IsMet() && wounded.Initialize(p) && !wounded.IsMet() &&
+          attacking.Initialize(p) && !attacking.IsMet(), "different absent-interface paths");
+    p.Context = owner(5);
+    p.Subject = subject;
+    *subject->EditCombat() = GameEffects::ProposedCombat{5, defender, nullptr, CombatType::ranged};
+    check(wounded.Initialize(p) && wounded.IsMet() && attacking.Initialize(p) && attacking.IsMet(),
+          "district attacker");
+    definition->arguments.clear();
     defender.damage = 0;
-    const auto first = system.leaf_types.at(1).create(), second = system.leaf_types.at(2).create();
-    check(first->Initialize(p) && !first->IsMet() && second->Initialize(p) && second->IsMet(),
+    check(wounded.Initialize(p) && !wounded.IsMet() && threshold.Initialize(p) && threshold.IsMet(),
           "default minimum zero, wounded strictly positive");
+    *subject->EditCombat() = GameEffects::ProposedCombat{attacker, 5, nullptr, CombatType::melee};
+    check(threshold.Initialize(p) && !threshold.IsMet() && wounded.Initialize(p) && !wounded.IsMet(),
+          "non-unit target");
 }
 
 } // namespace
@@ -261,9 +251,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2514da0 OpponentIsWounded::OpponentIsWounded
-
-// XP2 test 0x252c540 PlayerIsAttacking::PlayerIsAttacking
-
-// XP2 test 0x2555ca0 UnitDamageMinimum::UnitDamageMinimum

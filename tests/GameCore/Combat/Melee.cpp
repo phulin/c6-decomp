@@ -1477,8 +1477,9 @@ void live_generation() {
     f.grants.occupants.AddUnit({0, 1, 2}, {17, 12}, 0, f.grid);
     f.a.unit.health.combat_adjacency = true;
     f.a.unit.health.per_adjacent_levy = 1;
-    GameEffects::CombatProposals proposals;
-    w.proposals = &proposals;
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects{pool, {.unit_grants = &f.grants}};
+    auto& proposals = effects.GetCombatProposals();
     std::string events;
     proposals.proposed = [&](Hash id, auto& proposal) {
         check(proposal.plot == f.grid.GetPlot(to) && proposal.type == Combat::CombatType::melee &&

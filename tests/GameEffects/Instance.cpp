@@ -1,4 +1,13 @@
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/GameEventHandler.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "ConstructionFixture.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Components.hpp"
@@ -302,6 +311,160 @@ void stockOwnerEffects(sqlite3* db) {
     fixture->upkeep.resource_effects.report_change = {};
 }
 
+void stockCombatEffects(sqlite3* db, GameCore::Context::Instance& context) {
+    // Stock XP2 dynamic rows, arguments and requirement trees.
+    check(!sqlite3_exec(db, R"(
+        INSERT INTO Types VALUES
+            ('COLLECTION_PLAYER_COMBAT', -327288896), ('COLLECTION_UNIT_COMBAT', -1966494364),
+            ('EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER', -182349635), ('MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH', -1889105973),
+            ('EFFECT_ADJUST_UNIT_POST_COMBAT_YIELD', -1982297785), ('MODIFIER_PLAYER_UNITS_ADJUST_POST_COMBAT_YIELD', 111617181),
+            ('REQUIREMENTSET_TEST_ALL', -1116364298), ('REQUIREMENTSET_TEST_ANY', -492951649),
+            ('REQUIREMENT_OPPONENT_UNIT_PROMOTION_CLASS_MATCHES', 1121599841), ('REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES', -1388312466),
+            ('REQUIREMENT_PLAYER_IS_ATTACKING', -918459071), ('REQUIREMENT_REQUIREMENTSET_IS_MET', -1805287312);
+        INSERT INTO DynamicModifiers VALUES
+            ('MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH','COLLECTION_UNIT_COMBAT','EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER'),
+            ('MODIFIER_PLAYER_UNITS_ADJUST_POST_COMBAT_YIELD','COLLECTION_PLAYER_COMBAT','EFFECT_ADJUST_UNIT_POST_COMBAT_YIELD');
+        INSERT INTO Modifiers VALUES
+            ('ANTI_CAVALRY_COMBAT_BONUS','MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',0,0,0,0,NULL,'ANTI_CAVALRY_OPPONENT_REQUIREMENTS',NULL,NULL),
+            ('BATTLECRY_BONUS_VS_MELEE_RANGED','MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',0,0,0,0,NULL,'BATTLECRY_REQUIREMENTS',NULL,NULL),
+            ('NATIVECONQUEST_ADJUSTPOSTCOMBATYIELD','MODIFIER_PLAYER_UNITS_ADJUST_POST_COMBAT_YIELD',0,0,0,0,NULL,NULL,NULL,NULL);
+        INSERT INTO ModifierArguments VALUES
+            ('ANTI_CAVALRY_COMBAT_BONUS','Amount','10','ARGTYPE_IDENTITY',NULL,NULL),
+            ('BATTLECRY_BONUS_VS_MELEE_RANGED','Amount','7','ARGTYPE_IDENTITY',NULL,NULL),
+            ('NATIVECONQUEST_ADJUSTPOSTCOMBATYIELD','OnlyWhenDefeatedEarlierEraUnit','1','ARGTYPE_IDENTITY',NULL,NULL),
+            ('NATIVECONQUEST_ADJUSTPOSTCOMBATYIELD','PercentDefeatedStrength','50','ARGTYPE_IDENTITY',NULL,NULL),
+            ('NATIVECONQUEST_ADJUSTPOSTCOMBATYIELD','YieldType','YIELD_GOLD','ARGTYPE_IDENTITY',NULL,NULL);
+        INSERT INTO RequirementSets VALUES
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENTS','REQUIREMENTSET_TEST_ANY'),
+            ('BATTLECRY_REQUIREMENTS','REQUIREMENTSET_TEST_ALL'), ('BATTLECRY_OPPONENT_REQUIREMENTS','REQUIREMENTSET_TEST_ANY');
+        INSERT INTO Requirements VALUES
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENT_HC','REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES',0,0,0,0,0,1,0),
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENT_LC','REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES',0,0,0,0,0,1,0),
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENT_RC','REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES',0,0,0,0,0,1,0),
+            ('PLAYER_IS_ATTACKER_REQUIREMENTS','REQUIREMENT_PLAYER_IS_ATTACKING',0,0,0,0,0,1,0),
+            ('BATTLECRY_OPPONENT_REQUIREMENTS_MET','REQUIREMENT_REQUIREMENTSET_IS_MET',0,0,0,0,0,1,0),
+            ('OPPONENT_IS_PROMOTION_CLASS_MELEE','REQUIREMENT_OPPONENT_UNIT_PROMOTION_CLASS_MATCHES',0,0,0,0,0,1,0),
+            ('OPPONENT_RANGED_REQUIREMENT','REQUIREMENT_OPPONENT_UNIT_PROMOTION_CLASS_MATCHES',0,0,0,0,0,1,0),
+            ('OPPONENT_ANTI_CAVALRY_REQUIREMENT','REQUIREMENT_OPPONENT_UNIT_PROMOTION_CLASS_MATCHES',0,0,0,0,0,1,0);
+        INSERT INTO RequirementArguments VALUES
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENT_HC','Tag','CLASS_HEAVY_CAVALRY','ARGTYPE_IDENTITY',NULL,NULL),
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENT_LC','Tag','CLASS_LIGHT_CAVALRY','ARGTYPE_IDENTITY',NULL,NULL),
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENT_RC','Tag','CLASS_RANGED_CAVALRY','ARGTYPE_IDENTITY',NULL,NULL),
+            ('BATTLECRY_OPPONENT_REQUIREMENTS_MET','RequirementSetId','BATTLECRY_OPPONENT_REQUIREMENTS','ARGTYPE_IDENTITY',NULL,NULL),
+            ('OPPONENT_IS_PROMOTION_CLASS_MELEE','UnitPromotionClass','PROMOTION_CLASS_MELEE','ARGTYPE_IDENTITY',NULL,NULL),
+            ('OPPONENT_RANGED_REQUIREMENT','UnitPromotionClass','PROMOTION_CLASS_RANGED','ARGTYPE_IDENTITY',NULL,NULL),
+            ('OPPONENT_ANTI_CAVALRY_REQUIREMENT','UnitPromotionClass','PROMOTION_CLASS_ANTI_CAVALRY','ARGTYPE_IDENTITY',NULL,NULL);
+        INSERT INTO RequirementSetRequirements VALUES
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENTS','ANTI_CAVALRY_OPPONENT_REQUIREMENT_HC'),
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENTS','ANTI_CAVALRY_OPPONENT_REQUIREMENT_LC'),
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENTS','ANTI_CAVALRY_OPPONENT_REQUIREMENT_RC'),
+            ('BATTLECRY_REQUIREMENTS','PLAYER_IS_ATTACKER_REQUIREMENTS'),
+            ('BATTLECRY_REQUIREMENTS','BATTLECRY_OPPONENT_REQUIREMENTS_MET'),
+            ('BATTLECRY_OPPONENT_REQUIREMENTS','OPPONENT_IS_PROMOTION_CLASS_MELEE'),
+            ('BATTLECRY_OPPONENT_REQUIREMENTS','OPPONENT_RANGED_REQUIREMENT'),
+            ('BATTLECRY_OPPONENT_REQUIREMENTS','OPPONENT_ANTI_CAVALRY_REQUIREMENT');
+    )", nullptr, nullptr, nullptr), "stock combat rules");
+    using GameCore::Utilities::MakeHash;
+    using namespace Simulation::Combat;
+    context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto ability = std::make_unique<GameCore::Definition::UnitAbility>();
+    ability->SetUnitAbilityType("ABILITY_ANTI_CAVALRY");
+    ability->SetCollectionIndex(0);
+    const_cast<GameCore::Definition::UnitAbilityCollection&>(GameCore::Definitions::GetUnitAbilityDefinitions()).push_back(std::move(ability));
+    auto& defs = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
+    for (auto name : {"UNIT_SPEARMAN", "UNIT_HORSEMAN", "UNIT_WARRIOR"}) {
+        auto row = std::make_unique<GameCore::Definition::Unit>();
+        row->SetUnitType(name);
+        row->SetCollectionIndex(defs.size());
+        defs.push_back(std::move(row));
+    }
+    defs.m_Definitions[0]->SetPromotionClass("PROMOTION_CLASS_ANTI_CAVALRY");
+    defs.m_Definitions[1]->SetPromotionClass("PROMOTION_CLASS_LIGHT_CAVALRY");
+    defs.m_Definitions[2]->SetPromotionClass("PROMOTION_CLASS_MELEE");
+    using Tags = GameCore::Tag::Repository;
+    context.m_pkTags = std::make_unique<Tags>(Tags{
+        {"UNIT_HORSEMAN"}, {"CLASS_LIGHT_CAVALRY"}, {{defs.At(1)->GetTypeHash(), 0}}, {{0, 0}}});
+    auto gold = std::make_unique<GameCore::Definition::Yield>();
+    gold->SetYieldType("YIELD_GOLD");
+    gold->SetCollectionIndex(2);
+    const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions()).push_back(std::move(gold));
+
+    auto f = std::make_unique<Simulation::Test::ConstructionFixture>();
+    auto unit = [&](int player, int type, unsigned id) -> GameCore::Unit::Instance& {
+        f->processor.players[player].valid = true;
+        f->game.player_to_index[player] = f->game.players[player].id = player;
+        auto& unit = f->grants.State(player).units.try_emplace(id, GameCore::Unit::Instance{player, type, id}).first->second;
+        unit.roster = &f->grants;
+        return unit;
+    };
+    auto& spear = unit(0, 0, 4);
+    auto& horse = unit(1, 1, 4);
+    auto& warrior = unit(1, 2, 5);
+    auto& other = unit(0, 0, 6);
+    auto& cavalry = unit(0, 1, 8);
+    Events::Objects objects{f->cities, f->yields, {}};
+    std::weak_ptr<GameEffects::Objects::ModifierObject> outstanding;
+    int destroyed = 0;
+    {
+        GameEffects::Instance effects{objects.pool, {.objects = &objects}};
+        auto& proposals = effects.GetCombatProposals();
+        auto& system = effects.GetModifierSystem();
+        Events::GameplayEvents events{objects, system};
+        events.BindUnitEffects();
+        objects.rules[{Events::Source::ability, 0}] = {MakeHash("ABILITY_ANTI_CAVALRY"), {"ANTI_CAVALRY_COMBAT_BONUS"}};
+        objects.rules[{Events::Source::promotion, 2}] = {MakeHash("PROMOTION_BATTLECRY"), {"BATTLECRY_BONUS_VS_MELEE_RANGED"}};
+        objects.rules[{Events::Source::policy, 3}] = {MakeHash("POLICY_NATIVE_CONQUEST"), {"NATIVECONQUEST_ADJUSTPOSTCOMBATYIELD"}};
+        const auto draws = f->gameplay.GetCallCount();
+        spear.veteran.abilities.resize(1);
+        f->grants.abilities = {{.tags = {MakeHash("CLASS_ANTI_CAVALRY")}}};
+        f->grants.types.resize(3);
+        f->grants.unit_tags[0] = {MakeHash("CLASS_ANTI_CAVALRY")};
+        f->grants.AddInitialAbilities(spear);
+        Simulation::PlayerPromotions promotions{f->gameplay, 1, {}, {}};
+        bool ready = false, notify = false;
+        GameCore::Unit::Experience xp{warrior, warrior.health, promotions, ready, notify};
+        xp.report = [&](auto, int type) {
+            check(xp.HasPromotion(type) && system.GetAllModifiers().size() == 2, "promotion dispatch precedes report");
+        };
+        xp.SetPromotion(2);
+        events.OnPolicyEnacted_AttachGameEffects(&f->game.players[0], 3);
+        check(system.GetAllModifiers().size() == 3 && proposals.objects == &objects, "three combat owners at startup");
+        MeleeContext combat{};
+        combat.proposals = &proposals;
+        check(GetAttackStrengthModifier(spear.health, horse.health, f->p, combat) == 10 * 256 &&
+              GetDefenseStrengthModifier(spear.health, horse.health, f->p, combat) == 10 * 256 &&
+              !GetAttackStrengthModifier(other.health, horse.health, f->p, combat), "anti-cavalry uses the full unit key");
+        check(GetAttackStrengthModifier(warrior.health, spear.health, f->p, combat) == 7 * 256 &&
+              !GetDefenseStrengthModifier(warrior.health, spear.health, f->p, combat) &&
+              !GetAttackStrengthModifier(warrior.health, cavalry.health, f->p, combat) &&
+              !GetAttackStrengthModifier(spear.health, warrior.health, f->p, combat), "Battlecry is limited to eligible attacks");
+        const auto active = proposals.ProposeCombat({warrior.health, other.health, f->p, CombatType::melee});
+        const auto* info = proposals.GetCombatInfo(active);
+        check(info && info->defense_yields.size() == 1 && info->attack_yields.empty() && info->attack == 7 &&
+              info->defense_yields[0].yield == 2 && info->defense_yields[0].percent_defeated_strength == 50 &&
+              info->defense_yields[0].earlier_era_only, "policy follows the player across units");
+        proposals.ForgetCombat(active);
+        check(proposals.GetCollection().empty() && effects.GetRequirementSystem().GetAllRequirementSets().empty(),
+              "proposal subjects and requirement sets released");
+        for (const auto& modifier : system.GetAllModifiers())
+            check(modifier->GetSubjects().empty(), "forgotten subject removed from modifier");
+        check(spear.RemoveAbilityCount(GameCore::UnitAbilityTypes{0}), "remove last ability count");
+        f->game.GetSignals().unit_promotion_revoked.Emit(&warrior, 2);
+        events.OnPolicyRetracted_DetachGameEffects(&f->game.players[0], 3);
+        check(system.GetAllModifiers().empty() && !GetAttackStrengthModifier(warrior.health, spear.health, f->p, combat) &&
+              !GetAttackStrengthModifier(spear.health, horse.health, f->p, combat) &&
+              f->gameplay.GetCallCount() == draws, "revoked combat effects stay detached without RNG draws");
+
+        f->grants.AddInitialAbilities(spear);
+        const auto last = proposals.ProposeCombat({spear.health, horse.health, f->p, CombatType::melee});
+        check(proposals.GetCombatInfo(last)->attack == 10, "reactivated bonus before shutdown");
+        outstanding = proposals.GetCollection().front();
+        proposals.destroyed = [&destroyed](auto, auto&) { ++destroyed; };
+    }
+    check(destroyed == 1 && outstanding.expired() && f->grants.unit_services.expired(),
+          "shutdown forgets outstanding combat and releases the unit service");
+}
+
 void catalog() {
     sqlite3* raw = nullptr;
     check(!sqlite3_open(":memory:", &raw), "open catalog");
@@ -443,6 +606,7 @@ void catalog() {
     };
     for (const auto& [sql, clause] : queries)
         check(sql.find(clause) != std::string_view::npos, "modifier query filter");
+    stockCombatEffects(raw, fixture.context);
     stockOwnerEffects(raw);
 }
 }

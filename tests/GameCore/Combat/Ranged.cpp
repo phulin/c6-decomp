@@ -3607,8 +3607,9 @@ void unit_proposals() {
     AirFixture f;
     auto& world = f.combat_world;
     auto r = f.units();
-    GameEffects::CombatProposals proposals;
-    world.proposals = &proposals;
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects{pool, {.unit_grants = &f.grants}};
+    auto& proposals = effects.GetCombatProposals();
     auto expected = Combat::CombatType::ranged;
     int proposed = 0, forgotten = 0;
     proposals.proposed = [&](Hash, GameEffects::ProposedCombat& proposal) {

@@ -1,6 +1,7 @@
 #include "ResearchFixture.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/Formation/Instance.hpp"
@@ -818,6 +819,11 @@ void test_base_promotions() {
         };
         return it->second;
     };
+    std::vector<std::pair<Hash, Id>> dispatched;
+    f.game.GetSignals().unit_promotion_earned.Subscribe([&](const auto* unit, Id promotion) {
+        expect(unit->promotions.contains(promotion), "committed before dispatch");
+        dispatched.emplace_back(unit->id, promotion);
+    });
     auto& a = *g.Create(0, 1);
     auto& b = *g.Create(0, 2);
     auto& c = *g.Create(0, 1);
@@ -847,7 +853,7 @@ void test_base_promotions() {
            xp.can_promote && xp.notify_needed && xp.at_threshold && player.proposed.size() == 2 &&
            f.gameplay.calls == 6 && !f.map_random.calls,
            "future units receive base grants then one threshold and a full shuffle");
-    expect(promoted.size() == 6 && promoted[4] == std::pair{d.id, 3} && promoted[5] == std::pair{d.id, 2},
+    expect(dispatched == promoted && promoted.size() == 6 && promoted[4] == std::pair{d.id, 3} && promoted[5] == std::pair{d.id, 2},
            "base promotions applied in insertion order");
 
     Fixture hostile;
@@ -950,14 +956,18 @@ void test_initial_abilities() {
     g.feature_count = 7;
     g.types[1].spread_charges = 4;
     player.base_promotions = {{1, 5, 1}};
-    std::vector<Id> gained;
-    g.ability_signal = [&](GameCore::Unit::Instance& u, Id index, bool active) {
-        expect(u.veteran.HasAbility(index) == active && u.promotions.empty(), "signal precedes promotions");
-        gained.push_back(active ? index : -index);
-    };
+    std::vector<Id> gained, promotions;
+    f.game.GetSignals().unit_promotion_earned.Subscribe([&](const auto* unit, Id index) {
+        expect(unit->promotions.contains(index), "starting promotion committed before dispatch");
+        promotions.push_back(index);
+    });
+    f.game.GetSignals().unit_ability_earned.Subscribe([&](const GameCore::Unit::Instance* unit, Id index) {
+        expect(unit->veteran.HasAbility(index) && unit->promotions.empty(), "signal precedes promotions");
+        gained.push_back(index);
+    });
     auto& u = *g.Create(0, 1);
     auto& moving = player.movement.units.at(u.id);
-    expect(gained == std::vector<Id>{0, 1, 2} && u.promotions.contains(5) &&
+    expect(gained == std::vector<Id>{0, 1, 2} && promotions == std::vector<Id>{5} && u.promotions.contains(5) &&
            g.CanHaveAbility(u, 2) && !g.CanHaveAbility(u, 4) &&
            u.veteran.abilities == std::vector<Id>{1, 1, 1, 0, 0}, "eligible active abilities in order");
     g.AddInitialAbilities(u);

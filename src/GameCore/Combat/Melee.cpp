@@ -2,7 +2,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Combat/CityAttack.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
-#include "GameEffects/ProposedCombat.hpp"
+#include "GameCore/Combat/UnitProposal.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -671,7 +671,7 @@ void Manager::GenerateMeleeUnitVsUnitCombatResults(Results& r, GameCore::Random*
     context.has_defender_plot = rules.map.IsPlot(live.defender);
     if (!context.world && context.adjacent_to_attacker.empty() && context.adjacent_to_defender.empty())
         context.world = &live;
-    if (proposals) context.proposals = proposals;
+    if (auto* service = Simulation::RangedOperations::CombatProposalsFor(*this)) context.proposals = service;
     if (target && a.embarked) {
         const auto* cities = territory ? territory : (conquest ? &conquest->transfers : nullptr);
         if (cities) context.coastal_land = cities->cities.IsCoastalLand(*target, -1);
@@ -835,11 +835,11 @@ void Manager::AwardPostCombatEffects(const Results& r) const {
             if (religious && (r.type == Simulation::RangedOperations::Type::religious || r.defender->orders.unit.religious_strength > 0 ||
                               winner->xp.state.unit.religion.IsLandVictorySpread()))
                 religious->spread(*winner, *loser, origin);
-            if (proposals) {
-                const auto id = proposals->ProposeCombat({r.attacker->maintenance.unit.health,
+            if (auto* service = Simulation::RangedOperations::CombatProposalsFor(*this)) {
+                const auto id = service->ProposeCombat({r.attacker->maintenance.unit.health,
                     r.defender->maintenance.unit.health, units.game.map->GetPlot(r.location),
                     Simulation::Combat::CombatType(r.type)});
-                if (const auto* proposal = proposals->GetCombatInfo(id)) {
+                if (const auto* proposal = service->GetCombatInfo(id)) {
                     const auto& eras = units.techs.eras;
                     const auto chronology = [&](const Simulation::RangedOperations::Actor& a) {
                         const Simulation::RangedOperations::Id era = a.GetEra(units);
@@ -854,7 +854,7 @@ void Manager::AwardPostCombatEffects(const Results& r) const {
                         if (amount > 0) units.GrantYield(owner, reward.yield, whole(amount), sight.tiles.defs.types);
                     }
                 }
-                proposals->ForgetCombat(id);
+                service->ForgetCombat(id);
             }
         }
     }

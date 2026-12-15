@@ -41,6 +41,7 @@ struct GameplayEvents : GameEffects::GameEventHandler {
                    const GreatPeople::GreatActivation&, AllianceEffects&, Quests::CommemorationEffects&);
     void BindGreatPeople(const GameCore::Game::GreatPeople&);
     void OnGreatPersonCreated_AttachGameEffects(const GameCore::Game::GreatPeople&, Unit*, Id type, Id yield, Id percent);
+    void BindUnitEffects();
     void BindPlots(Requirements::PlotConditions&);
     void OnCivicCulturevated_AttachGameEffects(const Player* subject, Id type);
     void OnPolicyEnacted_AttachGameEffects(const Player* subject, Id type);

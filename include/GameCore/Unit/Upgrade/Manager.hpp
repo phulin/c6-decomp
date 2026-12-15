@@ -79,7 +79,6 @@ struct Manager : public Simulation::Components::Component {
     bool ignore_strategic = false;
     std::vector<Simulation::UnitUpgrade::Ability>& abilities = live.grants.abilities;
     std::map<Simulation::UnitUpgrade::Id, std::vector<Simulation::UnitUpgrade::Hash>>& unit_tags = live.grants.unit_tags;
-    std::function<void(Simulation::UnitUpgrade::Unit&, Simulation::UnitUpgrade::Id, bool)>& ability_signal = live.grants.ability_signal;
     std::function<void(Simulation::UnitUpgrade::Unit&, Simulation::UnitUpgrade::Id, bool)> ability_report{};
     std::function<void(Simulation::UnitUpgrade::Event, Simulation::UnitUpgrade::Unit&)> notify{};
     std::function<void(Simulation::UnitUpgrade::Unit&)> base_start{};

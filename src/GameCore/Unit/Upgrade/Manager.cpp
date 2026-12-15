@@ -271,7 +271,9 @@ static bool ChangeCount(Initialization::StartingGrants& grants, Unit& unit, Id i
     const Id after = static_cast<Id>(Wide{before} + delta);
     counts[index] = std::max(0, after);
     if ((gained || (before > 0 && after <= 0)) && grants.game.game_attached) {
-        if (grants.ability_signal) grants.ability_signal(unit, index, gained);
+        auto& signals = grants.game.GetSignals();
+        if (gained) signals.unit_ability_earned.Emit(&unit, index);
+        else signals.unit_ability_revoked.Emit(&unit, index);
         if (report) report(unit, index, gained);
     }
     return true;

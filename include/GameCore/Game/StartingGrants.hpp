@@ -296,6 +296,8 @@ public:
 
 namespace Simulation::Initialization {
 
+void RecordPromotion(GameCore::Unit::Instance&, Id promotion);
+
 struct BasePromotion {
     Id type, promotion, count;
 };
@@ -491,7 +493,6 @@ struct StartingGrants {
     std::vector<std::pair<Hash, bool>> operation_overrides{};
     std::vector<UnitUpgrade::Ability> abilities{};
     std::map<Id, std::vector<Hash>> unit_tags{};
-    std::function<void(GameCore::Unit::Instance&, Id, bool)> ability_signal{};
     [[nodiscard]] Id AbilityIndex(Hash key) const;
     [[nodiscard]] bool CanHaveAbility(const GameCore::Unit::Instance&, Id index) const;
     void AddInitialAbilities(GameCore::Unit::Instance&);

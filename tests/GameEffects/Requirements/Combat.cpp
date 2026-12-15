@@ -5,6 +5,7 @@
 #include "GameEffects/Objects/CombatResults.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/District/Instance.hpp"
@@ -60,7 +61,6 @@ struct Fixture : Test::ConstructionFixture {
     CombatConditions data{units, [this](const Object& obj) {
         return obj == subject ? subject->GetCombat() : nullptr;
     }};
-    GameCore::Tag::Repository tags{{"UNIT"}, {"SPECIAL"}, {{101, 0}}, {{0, 0}}};
     UnitArguments unit_args{0};
     PlotArguments plot_args;
     CombatArguments args;
@@ -99,7 +99,18 @@ struct Fixture : Test::ConstructionFixture {
         definition->arguments = {{"CombatType", "COMBAT_MELEE"}, {"CombatVersusType", "COMBAT_UNIT_VS_UNIT"},
                                  {"DistrictType", "DISTRICT_TEST"}, {"UnitDomain", "LAND"},
                                  {"UnitPromotionClass", "CLASS"}, {"Tag", "SPECIAL"}};
-        plots.tags = &tags;
+        auto& rows = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
+        for (auto name : {"ATTACKER", "DEFENDER"}) {
+            auto row = std::make_unique<GameCore::Definition::Unit>();
+            row->SetUnitType(name);
+            row->SetCollectionIndex(rows.size());
+            rows.push_back(std::move(row));
+        }
+        rows.m_Definitions[1]->SetPromotionClass("CLASS");
+        using Tags = GameCore::Tag::Repository;
+        catalog.context.m_pkTags = std::make_unique<Tags>(Tags{
+            {"DEFENDER"}, {"SPECIAL"}, {{rows.At(1)->GetTypeHash(), 0}}, {{0, 0}}});
+        plots.tags = catalog.context.m_pkTags.get();
         plots.player = [](const Object& o) {
             const auto* view = dynamic_cast<const GameEffects::IPlayerInterface*>(o.get());
             return view ? int(view->GetPlayerId()) : -1;
@@ -179,7 +190,6 @@ void barbarian_bonus() {
     col::DiplomaticRoster groups{players, store, f.diplomacy};
     col::CombatRoster roster{groups, proposals};
     auto owner = f.objects.MakeObject(&f.a);
-    roster.unit = [&](const auto& obj) { return obj == owner ? &f.a.health : nullptr; };
     const auto type = MakeHash("COLLECTION_UNIT_COMBAT");
     auto collection = roster.Factory(type, "COLLECTION_UNIT_COMBAT");
     auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
@@ -218,6 +228,9 @@ void registration() {
         [](const Object&) -> std::optional<Congress::EmergencyStore::Key> { return {}; },
         f.plots.player, f.data.proposal};
     f.data.emergencies = &queries;
+    Test::CheckRegistration<GameEffects::Requirements::PlayerIsAttacking>(f, "REQUIREMENT_PLAYER_IS_ATTACKING");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentIsWounded>(f, "REQUIREMENT_OPPONENT_IS_WOUNDED");
+    Test::CheckRegistration<GameEffects::Requirements::UnitDamageMinimum>(f, "REQUIREMENT_UNIT_DAMAGE_MINIMUM");
     Test::CheckRegistration<GameEffects::Requirements::AttackerPlotImprovementDefenseStrength>(f, "REQUIREMENT_ATTACKER_PLOT_IMPROVEMENT_DEFENSE_STRENGTH");
     Test::CheckRegistration<GameEffects::Requirements::AttackerPlotImprovementTypeMatches>(f, "REQUIREMENT_ATTACKER_PLOT_IMPROVEMENT_TYPE_MATCHES");
     Test::CheckRegistration<GameEffects::Requirements::CombatTypeMatches>(f, "REQUIREMENT_COMBAT_TYPE_MATCHES");
@@ -363,7 +376,7 @@ void opponent_units() {
           "defender context reads attacker but cannot claim fortification");
     Test::Argument(*f.definition, "UnitPromotionClass").clear();
     check(f.state_of<GameEffects::Requirements::OpponentUnitPromotionClassMatches>() == GameEffects::RequirementState::NeverMet, "null promotion class");
-    f.data.has_promotion_class = [](const auto&) { return true; };
+    GameCore::Definitions::GetUnitDefinitions().m_Definitions[0]->SetPromotionClass("");
     check(f.state_of<GameEffects::Requirements::OpponentUnitPromotionClassMatches>() == GameEffects::RequirementState::AlwaysMet, "present empty promotion class");
     f.grants.types[0].domain = -1;
     Test::Argument(*f.definition, "UnitDomain").clear();

@@ -338,7 +338,7 @@ void wonder_boosts() {
     f.rows[0].rules.wonder = true;
     f.rows[0].tech_era = 0;
     f.player.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(0, 1, 4);
-    f.grants.ability_signal = [&](auto&, int, bool) { f.unchanged(); };
+    f.signals.unit_ability_earned.Subscribe([&](const auto*, int) { f.unchanged(); });
     f.signals.building_constructed.Emit(&f.city, 0, f.p->index, false);
     check(f.roster.units.empty(), "building transfer grants neither units nor boosts");
     f.unchanged();
@@ -358,10 +358,10 @@ void nested_signals() {
     p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(0, 1, 4);
     p.ChangeSpecificDistrictGrantEnvoys(1, 3);
     std::vector<int> order;
-    f.grants.ability_signal = [&](auto& unit, int ability, bool added) {
-        check(added && !ability && unit.GetLocation() == f.p->location, "unit placed before ability");
+    f.signals.unit_ability_earned.Subscribe([&](const auto* unit, int ability) {
+        check(!ability && unit->GetLocation() == f.p->location, "unit placed before ability");
         order.push_back(1);
-    };
+    });
     f.work.game_constructed = [&](int type, int plot, bool fresh) {
         check(type == 2 && plot == f.p->index && fresh, "strict minimum follows reference order");
         order.push_back(2);

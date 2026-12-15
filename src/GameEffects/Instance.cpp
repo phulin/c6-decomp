@@ -1,6 +1,9 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Requirements/Plot.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameEffects/Collections/Combat.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/Requirements/Collection.hpp"
 #include "Simulation/Requirements/Factory.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -90,6 +93,9 @@ Instance::Instance(ObjectPool& pool, Simulation::Modifiers::EffectBindings bindi
     } else {
         plots_ = std::make_shared<PlotYields>(&modifiers_);
     }
+    combat_.objects = bindings_.objects;
+    if (!bindings_.unit_grants && bindings_.objects) bindings_.unit_grants = &bindings_.objects->world.grants;
+    Simulation::Modifiers::Collections::RegisterCombatCollections(bindings_.modifiers, GetCombatProposals());
     if (auto* grants = bindings_.unit_grants) {
         units_ = std::make_shared<Simulation::Modifiers::UnitServices>(*this, *grants);
         grants->unit_services = units_;
@@ -131,7 +137,8 @@ void Instance::Initialize() {
     Simulation::Requirements::RegisterCombatRequirements(requirements_.library);
     Simulation::Requirements::RegisterUnitRequirements(requirements_.library);
     Simulation::Requirements::NativeRequirements<Requirements::MapHasFeature>::Register(requirements_.library);
-    Simulation::Requirements::NativeRequirements<Requirements::PlayerHasAtLeastNumMilitaryUnits,
+    Simulation::Requirements::NativeRequirements<Requirements::RequirementSetIsMet,
+        Requirements::PlayerHasAtLeastNumMilitaryUnits,
         Requirements::PlayerHasGivenInfluenceTokens, Requirements::PlayerIsAtPeace,
         Requirements::PlayerIsSuzerain, Requirements::PlayerIsSuzerainBonusEnabled>::Register(requirements_.library);
     const auto all = GameCore::Utilities::MakeHash(RequirementSets::TestAll::GetTypeName());

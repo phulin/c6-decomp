@@ -7,6 +7,6 @@ rva	implementation	test	status	limits
 0x2451050	GameEffects::Requirements::CollectionRequirement::CollectionRequirement	tests/GameEffects/Requirements/Collection.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
 0x2522d50	GameEffects::Requirements::PlayerHasCompletedProject::PlayerHasCompletedProject	tests/GameEffects/Requirements/Player.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
 0x2543620	GameEffects::Requirements::PlotHasFallout::PlotHasFallout	tests/GameCore/Player/CleanupOrders.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x254eea0	GameEffects::Requirements::RequirementSetIsMet::RequirementSetIsMet	tests/GameEffects/Requirements/Collection.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x254eea0	GameEffects::Requirements::RequirementSetIsMet::RequirementSetIsMet	tests/GameEffects/Requirements/Collection.cpp	implemented	Default construction leaves the nested set and state-change handle empty.
 0x2551950	GameEffects::Requirements::TeamHasHighestScore::TeamHasHighestScore	tests/GameCore/Game/TeamVictory.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
 0x25dba50	GameEffects::Requirements::TeamDominationVictory::TeamDominationVictory	tests/GameCore/Game/TeamVictory.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.

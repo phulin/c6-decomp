@@ -420,7 +420,7 @@ namespace GameEffects {
 
 // Linux XP2 RVA 0x23ca1a0
 CombatProposals::CombatProposals(ModifierSystem* system) : system_(system) {
-    event_.Subscribe(
+    m_PlayerCombatProposedRouterHandle = event_.SubscribeHandle(
         // Linux XP2 RVA 0x2419690
         [this](const Simulation::Modifiers::Object& obj) {
             const auto* proposal = dynamic_cast<const GameEffects::Objects::ProposedCombat*>(obj.get());
@@ -431,7 +431,7 @@ CombatProposals::CombatProposals(ModifierSystem* system) : system_(system) {
             if (a != -1) Simulation::Combat::emit_if_bound(by_player_, GameCore::PlayerTypes(a), obj);
             if (d != -1 && d != a) Simulation::Combat::emit_if_bound(by_player_, GameCore::PlayerTypes(d), obj);
         });
-    event_.Subscribe(
+    m_UnitCombatProposedRouterHandle = event_.SubscribeHandle(
         // Linux XP2 RVA 0x2419860
         [this](const Simulation::Modifiers::Object& obj) {
             const auto* proposal = dynamic_cast<const GameEffects::Objects::ProposedCombat*>(obj.get());

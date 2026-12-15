@@ -68,59 +68,32 @@ struct ProposedCombat {
     [[nodiscard]] std::uint32_t GetVersusType() const;
 };
 
-struct CombatQueries {
-    std::function<const ProposedCombat*(const Requirements::Object&)> proposal;
-    std::function<std::optional<std::int32_t>(const Requirements::Object&)> player;
-    std::function<std::optional<std::int32_t>(const Requirements::Parameters&)> minimum_amount_q8{};
-    bool Register(GameEffects::RequirementSystem&, std::uint32_t type, std::string_view name) const;
-};
-
-// Both native leaves store a constant state at initialization.
-class CombatCondition : public GameEffects::Requirements::ConstRequirement {
-public:
-    explicit CombatCondition(CombatQueries queries) : queries_(std::move(queries)) {}
-protected:
-    CombatQueries queries_;
-};
-
-}
+} // namespace Simulation::Combat
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2435240
-struct PlayerIsAttacking final : Simulation::Combat::CombatCondition {
-    using Simulation::Combat::CombatCondition::CombatCondition;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x252c540
-    static void Construct();
+struct PlayerIsAttacking final : ConstRequirement {
+    PlayerIsAttacking();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
+    static void GetTypeInfo(GameEffects::TypeInfo&);
 };
 
 // Linux XP2 RVA 0x2435180
-struct OpponentIsWounded final : Simulation::Combat::CombatCondition {
-    using Simulation::Combat::CombatCondition::CombatCondition;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2514da0
-    static void Construct();
+struct OpponentIsWounded final : ConstRequirement {
+    OpponentIsWounded();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
+    static void GetTypeInfo(GameEffects::TypeInfo&);
 };
 
 // Linux XP2 RVA 0x24355b0
-struct UnitDamageMinimum final : Simulation::Combat::CombatCondition {
-    using Simulation::Combat::CombatCondition::CombatCondition;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2555ca0
-    static void Construct();
+struct UnitDamageMinimum final : ConstRequirement {
+    UnitDamageMinimum();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
+    static void GetTypeInfo(GameEffects::TypeInfo&);
 };
 
 } // namespace GameEffects::Requirements

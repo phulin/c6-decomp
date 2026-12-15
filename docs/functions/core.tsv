@@ -61,11 +61,11 @@ rva	implementation	test	status	limits
 0x236ba00	GameEffects::Effects::GrantHealAfterAction::SupportsRemove	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action	implemented	-
 0x236d660	Simulation::Combat::ProposedCombat::PlayerIsAttacking	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	-
 0x237b8b0	GameEffects::Requirements::OpponentIsWounded::GetTypeName	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	-
-0x237b8d0	GameEffects::Requirements::OpponentIsWounded::OnInitialize	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	External proposal and argument lookups. Constant result captured at initialization.
+0x237b8d0	GameEffects::Requirements::OpponentIsWounded::OnInitialize	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	Attacker context and defender damage read from the proposal. Constant snapshot.
 0x2385df0	GameEffects::Requirements::PlayerIsAttacking::GetTypeName	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	-
-0x2385e10	GameEffects::Requirements::PlayerIsAttacking::OnInitialize	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	Host supplies resolved interfaces.
+0x2385e10	GameEffects::Requirements::PlayerIsAttacking::OnInitialize	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage, tests/GameEffects/Instance.cpp stockCombatEffects	implemented	Player and proposed combat interfaces are queried at initialization.
 0x23961b0	GameEffects::Requirements::UnitDamageMinimum::GetTypeName	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	-
-0x23961d0	GameEffects::Requirements::UnitDamageMinimum::OnInitialize	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	External proposal and argument lookups. Constant result captured at initialization.
+0x23961d0	GameEffects::Requirements::UnitDamageMinimum::OnInitialize	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	MinimumAmount is a signed Q8 argument. Reads defender damage from the proposal.
 0x23a38e0	GameEffects::Effects::AdjustCityReligiousHeal::Initialize	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23a3960	GameEffects::Effects::AdjustCityReligiousHeal::Apply	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	-
 0x23a3980	GameEffects::Effects::AdjustCityReligiousHeal::Remove	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	-

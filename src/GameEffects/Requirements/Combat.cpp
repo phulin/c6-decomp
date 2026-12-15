@@ -1,4 +1,7 @@
 #include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -79,6 +82,27 @@ Side opponent(const Proposal& proposal, Int player) {
     return side(proposal, !proposal.PlayerIsAttacking(player));
 }
 
+// MeleeUnit stores the participant key. Resolve it in the proposal's own world
+// so preview units never borrow a matching ID from the live roster.
+const GameCore::Definition::Unit* opponent_definition(const GameEffects::RequirementParameters& params) {
+    const auto player = player_id(params.Context);
+    const auto* combat = proposed(params.Subject);
+    if (player == -1 || !combat) return nullptr;
+    const auto* member = opponent(*combat, player).unit;
+    if (!member) return nullptr;
+    const auto* object = dynamic_cast<const GameEffects::Objects::ProposedCombat*>(params.Subject.get());
+    const auto* objects = object ? object->Objects() : nullptr;
+    const auto* units = params.GameEffects.units();
+    auto* grants = objects ? &objects->world.grants : units ? &units->grants : nullptr;
+    if (!grants) return nullptr;
+    const auto owner = grants->players.find(member->owner);
+    if (owner == grants->players.end()) return nullptr;
+    const auto* unit = owner->second.FindByID(member->id);
+    using GameCore::Context::Globals;
+    if (!unit || !Globals::GetContext() || !Globals::GetDefinitions()) return nullptr;
+    return GameCore::Definitions::GetUnitDefinitions().At(unit->GetType());
+}
+
 bool outside(Alliance pair, Int owner) {
     return owner != pair.first && owner != pair.second;
 }
@@ -117,6 +141,42 @@ const Initialization::UnitType* CombatConditions::OpponentDefinition(const GameE
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x2385df0
+const char* PlayerIsAttacking::GetTypeName() { return "REQUIREMENT_PLAYER_IS_ATTACKING"; }
+
+// Linux XP2 RVA 0x2385e10
+bool PlayerIsAttacking::OnInitialize(const RequirementParameters& params) {
+    const auto player = Simulation::Requirements::player_id(params.Context);
+    const auto* combat = Simulation::Requirements::proposed(params.Subject);
+    SetState(Simulation::Requirements::constant(player != -1 && combat && combat->PlayerIsAttacking(player)));
+    return true;
+}
+
+// Linux XP2 RVA 0x237b8b0
+const char* OpponentIsWounded::GetTypeName() { return "REQUIREMENT_OPPONENT_IS_WOUNDED"; }
+
+// Linux XP2 RVA 0x237b8d0
+bool OpponentIsWounded::OnInitialize(const RequirementParameters& params) {
+    ArgumentProcessor arguments(params);
+    const auto player = Simulation::Requirements::player_id(params.Context);
+    const auto* combat = Simulation::Requirements::proposed(params.Subject);
+    SetState(Simulation::Requirements::constant(player != -1 && combat && combat->PlayerIsAttacking(player) &&
+        combat->defender && combat->defender->damage > 0));
+    return true;
+}
+
+// Linux XP2 RVA 0x23961b0
+const char* UnitDamageMinimum::GetTypeName() { return "REQUIREMENT_UNIT_DAMAGE_MINIMUM"; }
+
+// Linux XP2 RVA 0x23961d0
+bool UnitDamageMinimum::OnInitialize(const RequirementParameters& params) {
+    const auto minimum = ArgumentProcessor(params).GetNumericValue("MinimumAmount", 0) >> 8;
+    const auto* combat = Simulation::Requirements::proposed(params.Subject);
+    if (!combat) return false;
+    SetState(Simulation::Requirements::constant(combat->defender && combat->defender->damage >= minimum));
+    return true;
+}
 
 // Linux XP2 RVA 0x2374930
 bool AttackerPlotRequirement::IsFixedPlot() {
@@ -380,13 +440,10 @@ const char* OpponentUnitPromotionClassMatches::GetTypeName() {
 
 // Linux XP2 RVA 0x237bba0
 bool OpponentUnitPromotionClassMatches::OnInitialize(const RequirementParameters& params) {
-    const auto* data = params.GameEffects.GetRequirementSystem().combat;
-    if (!data) return false;
     const auto promotion_class = ArgumentProcessor(params).GetStringValue("UnitPromotionClass", "");
-    const auto* def = data->OpponentDefinition(params);
-    const bool present = def && (data->has_promotion_class ? data->has_promotion_class(*def)
-                                                           : !def->promotion_class.empty());
-    SetState(Simulation::Requirements::constant(present && def->promotion_class == promotion_class));
+    const auto* def = Simulation::Requirements::opponent_definition(params);
+    const auto* actual = def ? def->GetPromotionClass() : nullptr;
+    SetState(Simulation::Requirements::constant(actual && promotion_class == actual));
     return true;
 }
 
@@ -397,12 +454,10 @@ const char* OpponentUnitTagMatches::GetTypeName() {
 
 // Linux XP2 RVA 0x237bd70
 bool OpponentUnitTagMatches::OnInitialize(const RequirementParameters& params) {
-    const auto* data = params.GameEffects.GetRequirementSystem().combat;
-    if (!data) return false;
     const auto tag = ArgumentProcessor(params).GetStringValue("Tag", "");
-    const auto* def = data->OpponentDefinition(params);
-    const auto* tags = data->units.plots.tags;
-    SetState(Simulation::Requirements::constant(def && tags && tags->HasTag(def->hash, tag)));
+    const auto* def = Simulation::Requirements::opponent_definition(params);
+    const auto* tags = def ? GameCore::Context::Globals::GetTags() : nullptr;
+    SetState(Simulation::Requirements::constant(tags && tags->HasTag(def->GetTypeHash(), tag)));
     return true;
 }
 
@@ -685,6 +740,7 @@ namespace Simulation::Requirements {
 namespace {
 using namespace GameEffects::Requirements;
 using CombatRequirements = NativeRequirements<
+        PlayerIsAttacking, OpponentIsWounded, UnitDamageMinimum,
         CombatTypeMatches, DistrictTypeMatches, OpponentIsDistrict, OpponentIsFortified,
         OpponentIsOtherReligion, OpponentUnitDomainMatches, OpponentUnitPromotionClassMatches,
         OpponentUnitTagMatches, AllianceAtWarWithCombatTarget, CombatAttackerIsPlayer,

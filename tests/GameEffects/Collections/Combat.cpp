@@ -1,5 +1,7 @@
 #include "GameEffects/Collections/Combat.hpp"
 #include "DiplomaticSubjects.hpp"
+#include "ConstructionFixture.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 
 #include <iostream>
@@ -15,14 +17,6 @@ void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
 Object object(Id id) { return std::make_shared<GameEffects::Objects::ModifierObject>(id); }
-
-struct PlayerSubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::PlayerInterface {
-    PlayerSubject(Id instance, Id player) : GameEffects::Objects::ModifierObject{instance}, player{player} {}
-    Simulation::Modifiers::Events::Player* EditPlayer() override { return nullptr; }
-    const Simulation::Modifiers::Events::Player* GetPlayer() const override { return nullptr; }
-    GameCore::PlayerTypes GetPlayerId() const override { return GameCore::PlayerTypes(player); }
-    Id player;
-};
 
 using Simulation::Test::AllianceSubject;
 using Simulation::Test::EmergencySubject;
@@ -81,7 +75,8 @@ void objects() {
     check(a.Equal(b) && !a.Less(b), "type and instance identity");
 }
 
-struct Fixture {
+struct Fixture : Simulation::Test::ConstructionFixture {
+    Events::Objects owners{cities, yields, {}};
     col::Roster data;
     Simulation::Congress::EmergencyStore store;
     GameCore::Game::DiplomaticRelations diplomacy{6};
@@ -89,7 +84,7 @@ struct Fixture {
     GameEffects::ModifierSystem system;
     GameEffects::CombatProposals proposals{&system};
     col::CombatRoster roster{groups, proposals};
-    Object player = std::make_shared<PlayerSubject>(20, 1), unit = object(21);
+    Object player, unit;
     Object alliance = std::make_shared<AllianceSubject>(22, col::AllianceReference{4, 2, 5});
     Object emergency = std::make_shared<EmergencySubject>(23, Simulation::Congress::EmergencyStore::Key{3, 2, 7});
     MeleeUnit a{}, b{}, c{};
@@ -100,7 +95,11 @@ struct Fixture {
         b.id = 7;
         c.owner = 3;
         c.id = 9;
-        roster.unit = [this](const Object& o) { return o == unit ? &a : nullptr; };
+        game.player_to_index[1] = game.players[1].id = 1;
+        processor.players[1].valid = true;
+        player = owners.MakeObject(&game.players[1]);
+        auto& live = grants.State(1).units.try_emplace(7, GameCore::Unit::Instance{1, 0, 7}).first->second;
+        unit = owners.MakeObject(&live);
         auto& row = store.entries.emplace_back();
         row.target = 3;
         row.type = 2;
@@ -150,8 +149,8 @@ void dispatch() {
 void lifetimes() {
     Fixture f;
     using namespace GameEffects::Collections;
-    std::unique_ptr<SimpleCollection> player = std::make_unique<PlayerCombat>(f.roster);
-    std::shared_ptr<SimpleCollection> unit = std::make_shared<UnitCombat>(f.roster);
+    std::unique_ptr<SimpleCollection> player = std::make_unique<PlayerCombat>(f.proposals);
+    std::shared_ptr<SimpleCollection> unit = std::make_shared<UnitCombat>(f.proposals);
     check(player->Initialize(f.player) && unit->Initialize(f.unit) &&
           player->OnInitialize() && unit->OnInitialize(), "rebind both combat keys");
     int players = 0, units = 0;
@@ -207,19 +206,20 @@ void lifetimes() {
 
 void collections_test() {
     Fixture f;
-    GameEffects::Collections::PlayerCombat p{f.roster};
-    GameEffects::Collections::UnitCombat u{f.roster};
+    GameEffects::Collections::PlayerCombat p{f.proposals};
+    GameEffects::Collections::UnitCombat u{f.proposals};
     check(!u.GetOwner(), "unit combat starts unbound");
     GameEffects::Collections::AllianceCombats a{f.roster};
     GameEffects::Collections::EmergencyCombats e{f.roster};
     check(p.GetTypeName() == "COLLECTION_PLAYER_COMBAT" && u.GetTypeName() == "COLLECTION_UNIT_COMBAT" &&
           a.GetTypeName() == "COLLECTION_ALLIANCE_COMBATS" && e.GetTypeName() == "COLLECTION_EMERGENCY_COMBATS",
           "type names");
-    check(!p.Initialize({}) && !p.Initialize(f.unit) && !u.Initialize(f.player) &&
+    check(!p.Initialize({}) && !p.Initialize(f.emergency) && !u.Initialize(f.player) &&
           !a.Initialize(f.emergency) && !e.Initialize(f.alliance), "owner interface gates");
     Objects out;
     check(p.Items(out) && out.empty() && u.Items(out) && a.Items(out) && e.Items(out),
           "unbound snapshots");
+    check(p.Initialize(f.unit), "unit also exposes its player interface");
     check(p.Initialize(f.player) && u.Initialize(f.unit) && a.Initialize(f.alliance) &&
           e.Initialize(f.emergency), "valid subscriptions");
     std::vector<Id> players, units, allies, members;
@@ -258,6 +258,21 @@ void collections_test() {
           "keyed handlers trust their dispatcher");
     f.store.entries.clear();
     check(!e.ObjectRelevant(rows[1]) && e.Items(out) && out.empty(), "emergency re-resolved");
+}
+
+void proposal_release() {
+    std::weak_ptr<GameEffects::Objects::ModifierObject> weak;
+    MeleeUnit a{}, d{};
+    GameEffects::ProposedCombat combat{a, d, nullptr, CombatType::melee};
+    combat.AddPostCombatYield(0, 1, 20, false, false);
+    combat.AddPostCombatYield(1, 2, 40, true, false);
+    {
+        GameEffects::CombatProposals proposals;
+        const auto id = proposals.ProposeCombat(combat);
+        weak = proposals.GetCollection().front();
+        check(!weak.expired() && proposals.GetCombatInfo(id)->defense_yields.size() == 1, "owned proposal copy");
+    }
+    check(weak.expired() && combat.attack_yields.size() == 1, "service destruction releases outstanding proposals");
 }
 
 void modifier_lifetime() {
@@ -303,6 +318,7 @@ int main() try {
     dispatch();
     lifetimes();
     collections_test();
+    proposal_release();
     modifier_lifetime();
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

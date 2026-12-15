@@ -401,15 +401,10 @@ Simulation::RangedOperations::Id Manager::generate_support(Results& r, GameCore:
         Results pair{r.attacker, &d, nullptr, r.location, intercept ? Simulation::RangedOperations::Type::melee : Simulation::RangedOperations::Type::ranged};
         pair.execution = r.execution;
         emit(Simulation::RangedOperations::Step::propose, pair);
-        const auto proposal = proposals ? proposals->ProposeCombat(
-            {health, defender, sight.tiles.map.GetPlot(r.location), Simulation::Combat::CombatType(pair.type)}) : 0;
+        Simulation::RangedOperations::UnitProposal proposal(*this, pair);
         const Simulation::RangedOperations::Id base = intercept ? defender.GetCombat(false) : d.GetAntiAirCombat();
         auto context = modifiers ? modifiers(pair) : Simulation::Combat::MeleeContext{};
-        if (proposals) {
-            context.proposals = proposals;
-            context.proposal_id = proposal;
-        }
-        strengths(pair, context);
+        strengths(pair, proposal.bind(context));
         attack.modifier_q8 = pair.attack.strength.modifier_q8;
         const Simulation::Combat::Strength defense{Simulation::RangedOperations::q8(base), pair.defense.strength.modifier_q8};
         auto& hit = support->hit;
@@ -434,7 +429,7 @@ Simulation::RangedOperations::Id Manager::generate_support(Results& r, GameCore:
             if (location) r.defense.SetExperience(xp);
             else hit.SetExperience(xp);
         }
-        if (proposals) proposals->ForgetCombat(proposal);
+        proposal.forget();
         emit(Simulation::RangedOperations::Step::forget, pair);
     }
     const Simulation::Combat::MemberDamage total{attack, incoming, Simulation::RangedOperations::add(health.damage, incoming)};

@@ -49,16 +49,15 @@ namespace GameEffects::Requirements {
 
 struct RequirementSetIsMet final : SimpleRequirement {
     // Linux XP2 RVA 0x254eea0
-    explicit RequirementSetIsMet(Simulation::Requirements::CollectionRules& rules) : rules_(rules) {}
+    RequirementSetIsMet() = default;
     ~RequirementSetIsMet() override;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
     GameEffects::RequirementState Test() override;
     bool References(const Object&) const override;
 private:
-    Simulation::Requirements::CollectionRules& rules_;
-    Simulation::Modifiers::Set set_{};
-    Simulation::Requirements::Unsubscribe disconnect_{};
+    Simulation::Modifiers::Set m_RequirementSet{};
+    GameCore::Message::Handle m_OnRequirementSetStateChangedHandle;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);

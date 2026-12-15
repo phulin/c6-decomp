@@ -650,7 +650,7 @@ std::vector<Simulation::Int> Experience::GetPromotions() const {
 
 // Linux XP2 RVA 0x2c183d0
 void Experience::SetPromotion(Simulation::Int promotion) {
-    unit.promotions.insert(promotion);
+    Simulation::Initialization::RecordPromotion(unit, promotion);
     if (promoted) promoted(promotion);
     if (report) report(0x661109d9, promotion);
 }

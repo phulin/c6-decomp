@@ -165,9 +165,7 @@ struct ProposedCombat : Simulation::Combat::ProposedCombat {
                             bool earlier_era_only, bool religious);
     void AdjustPlayerStrengthModifier(std::int32_t player, std::int32_t amount);
 
-public:
-    // XP2 declaration 0x242ffd0
-    void Destruct();
+    ~ProposedCombat();
 };
 
 } // namespace GameEffects
@@ -200,9 +198,7 @@ private:
     Simulation::Modifiers::Events::Objects* objects_;
 
 public:
-    // XP2 declaration 0x23ef200
-    // XP2 declaration 0x23ef250
-    void Destruct();
+    ~ProposedCombat() override;
     // XP2 declaration 0x23ef400
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;
@@ -217,6 +213,7 @@ struct CombatProposals {
     using Event = Simulation::Requirements::Signal<const Simulation::Modifiers::Object&>;
     explicit CombatProposals(ModifierSystem* system = nullptr);
     Simulation::Modifiers::Events::Objects* objects = nullptr;
+    ~CombatProposals();
     CombatProposals(const CombatProposals&) = delete;
     CombatProposals& operator=(const CombatProposals&) = delete;
     std::function<void(Id, ProposedCombat&)> proposed{}, destroyed{};
@@ -234,7 +231,6 @@ private:
     void Destroy(const Simulation::Modifiers::Object&);
     Id serial_ = 0;
     ModifierSystem* system_;
-    Simulation::Modifiers::Objects active_{};
     Event event_{};
     struct ComponentOrder {
         bool operator()(GameCore::Player::ComponentID a, GameCore::Player::ComponentID b) const {
@@ -244,9 +240,8 @@ private:
     std::map<GameCore::PlayerTypes, Event> by_player_{};
     std::map<GameCore::Player::ComponentID, Event, ComponentOrder> by_unit_{};
 
-public:
-    // XP2 declaration 0x23ca3a0
-    void Destruct();
+    GameCore::Message::Handle m_PlayerCombatProposedRouterHandle, m_UnitCombatProposedRouterHandle;
+    Simulation::Modifiers::Objects active_{};
 };
 
 } // namespace GameEffects

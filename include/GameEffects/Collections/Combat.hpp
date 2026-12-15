@@ -11,9 +11,10 @@ namespace Simulation::Modifiers::Collections {
 struct CombatRoster {
     DiplomaticRoster& groups;
     GameEffects::CombatProposals& proposals;
-    std::function<const Combat::MeleeUnit*(const Object&)> unit{};
     [[nodiscard]] std::optional<CollectionFactory> Factory(std::uint32_t type, std::string_view name);
 };
+
+void RegisterCombatCollections(ModifierRegistry&, GameEffects::CombatProposals&);
 
 class CombatCollection : public DiplomaticCollection {
 public:
@@ -28,7 +29,7 @@ protected:
 namespace GameEffects::Collections {
 
 struct PlayerCombat final : SimpleCollection {
-    explicit PlayerCombat(Simulation::Modifiers::Collections::CombatRoster&);
+    explicit PlayerCombat(GameEffects::CombatProposals&);
     ~PlayerCombat() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects&) override;
@@ -38,14 +39,14 @@ struct PlayerCombat final : SimpleCollection {
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 
 private:
-    Simulation::Modifiers::Collections::CombatRoster& roster_;
+    GameEffects::CombatProposals& proposals_;
     GameEffects::CombatProposals* m_CombatProposals = nullptr;
     GameCore::PlayerTypes m_PlayerId{};
     GameCore::Message::Handle m_CombatProposalAdded;
 };
 
 struct UnitCombat final : SimpleCollection {
-    explicit UnitCombat(Simulation::Modifiers::Collections::CombatRoster&);
+    explicit UnitCombat(GameEffects::CombatProposals&);
     ~UnitCombat() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects&) override;
@@ -55,7 +56,7 @@ struct UnitCombat final : SimpleCollection {
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 
 private:
-    Simulation::Modifiers::Collections::CombatRoster& roster_;
+    GameEffects::CombatProposals& proposals_;
     GameEffects::CombatProposals* m_CombatProposals = nullptr;
     GameCore::Player::UnitID m_UnitId;
     GameCore::Message::Handle m_CombatProposalAdded;

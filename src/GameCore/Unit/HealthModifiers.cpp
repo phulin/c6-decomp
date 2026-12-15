@@ -318,115 +318,26 @@ bool ProposedCombat::PlayerIsAttacking(Int owner) const {
     return (attacker && attacker->owner == owner) || attacking_district_owner == owner;
 }
 
-bool CombatQueries::Register(GameEffects::RequirementSystem& system, std::uint32_t type,
-                             std::string_view name) const {
-    if (name == GameEffects::Requirements::OpponentIsWounded::GetTypeName())
-        system.leaf_types[type].create = [q = *this] { return std::make_shared<GameEffects::Requirements::OpponentIsWounded>(q); };
-    else if (name == GameEffects::Requirements::PlayerIsAttacking::GetTypeName())
-        system.leaf_types[type].create = [q = *this] { return std::make_shared<GameEffects::Requirements::PlayerIsAttacking>(q); };
-    else if (name == GameEffects::Requirements::UnitDamageMinimum::GetTypeName())
-        system.leaf_types[type].create = [q = *this] { return std::make_shared<GameEffects::Requirements::UnitDamageMinimum>(q); };
-    else return false;
-    return true;
-}
-
 } // namespace Simulation::Combat
-
-namespace GameEffects::Requirements {
-
-// Linux XP2 RVA 0x2385df0
-std::string_view PlayerIsAttacking::GetTypeName() { return "REQUIREMENT_PLAYER_IS_ATTACKING"; }
-
-// Linux XP2 RVA 0x2385e10
-bool PlayerIsAttacking::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    const auto player = queries_.player(parameters.context);
-    const auto* combat = queries_.proposal(parameters.subject);
-    SetState(player && combat && combat->PlayerIsAttacking(*player)
-        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
-    return true;
-}
-
-// Linux XP2 RVA 0x237b8b0
-std::string_view OpponentIsWounded::GetTypeName() { return "REQUIREMENT_OPPONENT_IS_WOUNDED"; }
-
-// Linux XP2 RVA 0x237b8d0
-bool OpponentIsWounded::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    const auto player = queries_.player(parameters.context);
-    const auto* combat = queries_.proposal(parameters.subject);
-    SetState(player && combat && combat->PlayerIsAttacking(*player) && combat->defender &&
-        combat->defender->damage > 0 ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
-    return true;
-}
-
-// Linux XP2 RVA 0x23961b0
-std::string_view UnitDamageMinimum::GetTypeName() { return "REQUIREMENT_UNIT_DAMAGE_MINIMUM"; }
-
-// Linux XP2 RVA 0x23961d0
-bool UnitDamageMinimum::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    const auto minimum = queries_.minimum_amount_q8 ? queries_.minimum_amount_q8(parameters).value_or(0) >> 8 : 0;
-    const auto* combat = queries_.proposal(parameters.subject);
-    if (!combat) return false;
-    SetState(combat->defender && combat->defender->damage >= minimum
-        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
-    return true;
-}
-
-} // namespace GameEffects::Requirements
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x237b8c0
 void OpponentIsWounded::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2514da0
-void OpponentIsWounded::Construct() {
-    /* XP2 assembly
-    0x2514da0: push   rbx
-    0x2514da1: mov    rbx,rdi
-    0x2514da4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2514da9: mov    rax,QWORD PTR [rip+0x15f2ce0]        # 3b07a90 <vtable for GameEffects::Requirements::OpponentIsWounded+0xbb9a8>
-    0x2514db0: add    rax,0x10
-    0x2514db4: mov    QWORD PTR [rbx],rax
-    0x2514db7: pop    rbx
-    0x2514db8: ret
-    */
-    ::xp2::unimplemented(0x2514da0);
-}
+// Linux XP2 RVA 0x2514da0
+OpponentIsWounded::OpponentIsWounded() = default;
 
 // Linux XP2 RVA 0x2385e00
 void PlayerIsAttacking::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x252c540
-void PlayerIsAttacking::Construct() {
-    /* XP2 assembly
-    0x252c540: push   rbx
-    0x252c541: mov    rbx,rdi
-    0x252c544: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x252c549: mov    rax,QWORD PTR [rip+0x15eb688]        # 3b17bd8 <vtable for GameEffects::Requirements::PlayerIsAttacking+0xcb0b0>
-    0x252c550: add    rax,0x10
-    0x252c554: mov    QWORD PTR [rbx],rax
-    0x252c557: pop    rbx
-    0x252c558: ret
-    */
-    ::xp2::unimplemented(0x252c540);
-}
+// Linux XP2 RVA 0x252c540
+PlayerIsAttacking::PlayerIsAttacking() = default;
 
 // Linux XP2 RVA 0x23961c0
 void UnitDamageMinimum::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2555ca0
-void UnitDamageMinimum::Construct() {
-    /* XP2 assembly
-    0x2555ca0: push   rbx
-    0x2555ca1: mov    rbx,rdi
-    0x2555ca4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2555ca9: mov    rax,QWORD PTR [rip+0x15c6920]        # 3b1c5d0 <vtable for GameEffects::Requirements::UnitDamageMinimum+0xcdb38>
-    0x2555cb0: add    rax,0x10
-    0x2555cb4: mov    QWORD PTR [rbx],rax
-    0x2555cb7: pop    rbx
-    0x2555cb8: ret
-    */
-    ::xp2::unimplemented(0x2555ca0);
-}
+// Linux XP2 RVA 0x2555ca0
+UnitDamageMinimum::UnitDamageMinimum() = default;
 
 } // namespace GameEffects::Requirements
