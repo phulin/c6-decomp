@@ -54,7 +54,7 @@ rva	implementation	test	status	limits
 0x2887a00	GameCore::City::Gold::~Gold	tests/GameEffects/Effects/Purchase.cpp gold_lifetime	implemented	Reverse vector release. Parent is borrowed.
 0x2887a50	GameCore::City::Gold::Initialize	tests/GameEffects/Effects/Purchase.cpp gold_state	implemented	Supplied unit, building, district and terrain definition counts.
 0x2887bb0	GameCore::City::Gold::DoFoundCity	tests/GameEffects/Effects/Purchase.cpp gold_founding	implemented	Empty return. No call in the XP2 placement sequence.
-0x2888100	GameCore::City::Gold::SetUnitFaithPurchaseByTag	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Current context supplies unit definitions and tags. Read hero state through the game grants roster. No bound hero manager means inactive mode.
+0x2888100	GameCore::City::Gold::SetUnitFaithPurchaseByTag	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Current context supplies unit definitions and tags. Hero mode and class lookup use the game manager and catalog references. No bound hero manager means inactive mode.
 0x28881d0	GameCore::City::Gold::SetBuildingFaithPurchaseEnabled	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Resolved building index.
 0x2888220	GameCore::City::Gold::SetBuildingFaithPurchaseByDistrict	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Compare each non-null prerequisite district reference by collection index and update the building collection index.
 0x2888410	GameCore::City::Gold::IsUnitFaithPurchaseEnabled	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Resolved unit index.

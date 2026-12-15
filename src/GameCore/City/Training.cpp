@@ -285,8 +285,8 @@ CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const G
         if (religion == -1 && game_faith) religion = player.religion.GetReligionInMajorityOfCities(*game_faith);
         if (religion == -1) return nullptr;
     }
-    // HeroesManager at 0x2658c00 returns false in the pinned build.
-    const bool hero = hero_at_holy_site && hero_at_holy_site(type);
+    const auto* manager = Heroes::ForTraining(&grants);
+    const bool hero = manager && manager->IsHeroUnitSpawnAtHolySite(static_cast<GameCore::UnitTypes>(type));
     if (tracks || hero) select(true);
     if (!location.IsValid()) return nullptr;
     if (grants.game.manager_initialized && !grants.game.GetPlayer(owner)) return nullptr;

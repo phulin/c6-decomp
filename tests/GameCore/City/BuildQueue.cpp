@@ -2936,20 +2936,12 @@ void CheckTrainingSiteDiagnostics() {
     auto& work = districts.work;
     units.queue.effects.districts = &work;
     def.domain = 2;
-    def.hero_class = 0;
     D out;
     auto& messages = std::get<D::Messages>(out.values[D::failure]);
     const auto train = [&](bool preview = false) {
         messages.clear();
         return units.queue.CanTrain(0, 0, false, false, preview, false, &out);
     };
-    units.training.hero_can_train = [&](int type, bool preview, D* results) {
-        Check(!type && results == &out, "hero receives training diagnostics");
-        results->AddString(D::failure, {"hero"});
-        return preview;
-    };
-    Check(!train() && messages.size() == 1 && train(true) && messages.front().key == "hero", "hero preview");
-    def.hero_class = -1;
     def.trader = true;
     units.player.free_cities = true;
     Check(!train() && messages.empty(), "free cities reject traders silently");

@@ -830,8 +830,9 @@ in `c6-re/artifacts/linux-settler-production/native-1/action/setup-turn0/settler
 `CheckRecordedProduction` checks that result at population two and three
 positive `builder-legality` observations at population one for the Builder,
 Scout and Warrior in the city batches listed below. These checks use a
-simplified catalog. No engine process ran. Supply the hero and religion
-enablement queries, occupation, player flags, definition references,
+simplified catalog. No engine process ran. Hero recall uses the parent city
+and the [hero manager](heroes.md). Supply the religious enablement queries,
+occupation, player flags, definition references,
 unlock values, and any additional execution restrictions. The unbound
 city has no existing roster or Great Works and uses a supplied sea mask.
 

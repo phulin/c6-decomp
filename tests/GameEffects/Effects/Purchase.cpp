@@ -2,6 +2,7 @@
 #include "GameCore/City/Founding.hpp"
 #include "AmountEffectFixture.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
@@ -216,7 +217,19 @@ void faith() {
     f.game.grants = &f.grants;
     f.grants.hero_manager = &heroes;
     heroes.enabled = true;
-    heroes.classes[4].unit = 2;
+    auto& classes = const_cast<GameCore::Definition::HeroClassCollection&>(
+        GameCore::Definitions::GetHeroClassDefinitions());
+    const auto* builder = GameCore::Definitions::GetUnitDefinitions().At(0);
+    for (int index : {0, 1, 2}) {
+        auto row = std::make_unique<GameCore::Definition::HeroClass>();
+        row->SetCollectionIndex(index);
+        row->SetHeroClassType(index == 0 ? "HEROCLASS_EMPTY" : index == 1 ? "HEROCLASS_FIRST" : "HEROCLASS_SECOND");
+        row->SetUnitReference(index ? builder : nullptr);
+        classes.push_back(std::move(row));
+    }
+    check(heroes.GetUnitHeroClassType(2) == 1 && heroes.GetUnitHeroClassType(0) == -1 &&
+          heroes.GetHeroClassUnitType(1) == 2 && heroes.GetHeroClassUnitType(3) == -1,
+          "hero lookup skips unresolved references and uses the first matching collection index");
     auto tag = Test::CreateAmount<GameEffects::Effects::EnableUnitFaithPurchase>(f, "CLASS_MELEE", "Tag");
     check(Test::ApplyAmount(f, tag, "m_kGold") && g.unit_faith == std::vector<Int>{1, 0, 0, 0} &&
           g.IsUnitFaithPurchaseEnabled(GameCore::HashID{types[1].hash}) && !g.IsUnitFaithPurchaseEnabled(-1),

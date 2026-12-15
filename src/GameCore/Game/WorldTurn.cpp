@@ -1,6 +1,7 @@
 #include "GameCore/Game/WorldTurn.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Eras.hpp"
 
 #include "GameCore/Game/Instance/Initialization.hpp"
@@ -13,7 +14,7 @@
 namespace Simulation::Components {
 
 void HeroesComponent::Initialize() {
-    if (manager.world) manager.Initialize(*manager.world);
+    if (manager.world) manager.Initialize(GameCore::Context::Globals::EditGame(), *manager.world);
 }
 
 void HeroesComponent::InitializePostLoad() {

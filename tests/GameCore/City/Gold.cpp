@@ -369,10 +369,12 @@ void CheckPlacement() {
     Check(!p.CanPlaceUnit(0) && visits == std::vector<int>{7},
           "both holy sites use the first district of their type for occupation");
     f.zoning.occupied_by_enemy = {};
-    def.tracks_religion = false;
-    p.hero_at_holy_site = [](int) { return true; };
     f.zoning.district_occupied = [](int) { return true; };
     Check(!p.CanPlaceUnit(0), "occupied holy districts force center fallback");
+    f.zoning.district_occupied = {};
+    def.tracks_religion = false;
+    visits.clear();
+    Check(p.CanPlaceUnit(0) && visits == std::vector<int>{8}, "ordinary combat tries the first military site");
 }
 
 void CheckDispatch() {

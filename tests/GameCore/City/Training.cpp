@@ -622,10 +622,11 @@ void CheckReligion() {
           "city precedence and blocked center ignored for holy site fallback");
     f.defs[scout].tracks_religion = false;
     f.defs[scout].stackable = true;
-    f.live.hero_at_holy_site = [](Id id) { return id == scout; };
+    f.grants.hero_types = {scout_hash};
     unit = f.Create();
-    Check(unit->operations.location == east && f.player.movement.units.at(unit->id).religion == -1,
-          "holy hero needs no religion");
+    Check(unit->hero_class == 0 && unit->operations.location == west &&
+          f.player.movement.units.at(unit->id).religion == -1,
+          "a stackable hero keeps the last military district and skips religion");
 }
 
 void CheckUnitManager() {
@@ -923,10 +924,9 @@ void CheckTrainingRestrictions() {
     auto& def = f.defs[scout];
     const auto preview = [&] { return q.CanTrain(scout, 0, false, false, true); };
     const auto eligible = [&] { return q.CanTrain(scout, 0, false); };
-    def.hero_class = 1;
-    f.training.hero_can_train = [](Id type, bool preview, ProductionDiagnostics*) { return type == scout && preview; };
-    Check(!eligible() && preview(), "hero receives preview mode");
-    def.hero_class = -1;
+    f.grants.hero_types = {scout_hash};
+    Check(!eligible() && !preview(), "a hero without a claimant cannot be trained");
+    f.grants.hero_types.clear();
     def.enabled_by_religion = true;
     const Id religions[]{0, 1, 2};
     f.training.religions = religions;

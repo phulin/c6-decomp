@@ -56,9 +56,9 @@ the decoded command has its own coordinate.
    or a sea-valid city center. Pillage does not remove this permission.
 2. A unit tracking religion first tries city majority, then founder religion,
    then the majority of owned cities. Failure exits before allocation.
-   These units run a second district pass. The hero query at 0x2658c00
-   always returns false on this build. A supplied `hero_at_holy_site`
-   callback can exercise the alternative branch. A blocked holy
+   Creation calls the hero manager even when a religion was found.
+   Its predicate at `0x2658c00` always returns false on this build, so only
+   units tracking religion run the second district pass. A blocked holy
    district immediately restores the requested coordinate. A later
    district may override it. Reject an invalid final coordinate.
 3. The city passes the type hash and originating city to the parameter

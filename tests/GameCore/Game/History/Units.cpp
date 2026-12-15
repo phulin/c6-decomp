@@ -3,6 +3,7 @@
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"
 #include "GameCore/Combat/Ranged.hpp"
@@ -267,15 +268,14 @@ void formations() {
 
 struct HeroFixture : Fixture {
     CityTransfer::World transfer{cities};
+    GameCore::Game::Instance parent;
     GameCore::Game::HeroesManager heroes{transfer.pressure};
     PlayerEffects::Grants projects{game.players[0]};
     HeroFixture() {
-        grants.hero_manager = &heroes;
         heroes.enabled = true;
-        heroes.world = &transfer;
-        heroes.SubscribeToSignals();
         heroes.classes[6].unit = 2;
-        heroes.players.try_emplace(0, heroes, 0, projects, stats);
+        heroes.Initialize(&parent, transfer);
+        heroes.players.try_emplace(0, heroes, 0, projects, stats).first->second.Initialize(game.players[0]);
         city.gold.unit_faith.resize(definitions.size());
         define({0x29e380a0, 0xf2084e48, 0xa643863a, 0x8e842ff9, 0x53fde071, 0x25f6750a,
                 0x1269d6e0, 0x08ac7f62, 0x34c90daf});

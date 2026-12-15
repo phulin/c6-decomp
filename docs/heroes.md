@@ -26,11 +26,22 @@ external callbacks at those sites run after the hero listener. Ordering
 relative to unrelated native subscribers is unverified.
 
 The host calls the startup, era, technology, district and conquest handlers
-at those events. Bind `CanTrain` and `CanAdvanceProject` to the respective
-training and project checks. Invoke `CreateHero` from the resolved creation
+at those events. The unit queue calls the manager's `CanTrain` directly.
+Bind `CanAdvanceProject` to the project check. Invoke `CreateHero` from the resolved creation
 effect. Additional discovery and claim decisions are external through
 `attempt` and `claim_allowed`. Supply any required controller-specific
 checks and RNG there. Influence-token discovery uses the shared game signal.
+
+Pass the game parent and transfer world to `HeroesManager::Initialize`.
+The registry adapter uses the active game. A missing parent prevents signal
+subscriptions and hero claims. Initialize each player's `Heroes` with its
+own player instance and keep that player alive until the component is
+destroyed. Uninitialization retains the player binding while clearing
+the claim and discovery state. The queue checks the claimed class, city
+property, owner and faith permission before consulting that player's era
+and last appearance. Same-era recall is visible in preview and rejected
+at execution. A standalone roster with only class hashes cannot admit
+hero training without claim state.
 
 Construction leaves player vectors empty until initialization. The manager
 starts with a low lifespan threshold of 10 and the hashed goody hut type.

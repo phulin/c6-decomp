@@ -55,8 +55,9 @@ Direct Start calls to these handlers skip XP2's resource debits.
 * Bind [city unit creation](training.md) to read live residents and formation
   classes, allocate the unit and finish its movement. Without this binding,
   for ordinary nonstackable units supply the ordered residents of the
-  placement layer and the pairwise blocking query. Religious units and
-  applicable heroes try the last qualifying holy district. Combat units
+  placement layer and the pairwise blocking query. Units tracking religion
+  skip the hero lookup and try the last qualifying holy district. For other
+  units the XP2 hero placement predicate always returns false. Combat units
   try matching military districts in order. Both can fall back to the
   center. Domain zero requires a separate center permission.
 * Buildings run CanConstruct then reject pillage, including in preview.

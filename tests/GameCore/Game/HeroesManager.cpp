@@ -1,4 +1,7 @@
 #include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
@@ -108,6 +111,7 @@ void test_hero() {
 }
 struct Fixture : Test::ConstructionFixture {
     CityTransfer::World transfer{cities};
+    GameCore::Game::Instance parent;
     GameCore::Game::HeroesManager m{transfer.pressure};
     PlayerEffects::Grants projects{game.players[0]}, other_projects{game.players[1]};
     GameCore::Player::Congress congress{};
@@ -161,7 +165,6 @@ struct Fixture : Test::ConstructionFixture {
             def.formation_class = 2;
             def.base_lifespan = 10;
             units[i].domain = 2;
-            units[i].hero_class = i;
             m.classes[i] = {.unit=i, .project=i};
         }
         grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{}; };
@@ -178,19 +181,64 @@ struct Fixture : Test::ConstructionFixture {
         queue.effects.buildings = &production;
         queue.effects.units = &training;
         training.creation = &creation;
-        training.hero_can_train = [&](Id type, bool preview, ProductionDiagnostics* d) {
-            return m.CanTrain(city, type, preview, d);
-        };
         queue.projects_q8.resize(5);
         rival.queue.projects_q8.resize(5);
         cities.plots[map.GetPlotIndex(city.GetLocation())].purchased = city.key;
         gameplay.Initialize(1);
         cities.yield_rules = &yields;
-        m.Initialize(transfer);
-        owner.Reset();
-        other_player.Reset();
+        m.Initialize(&parent, transfer);
+        owner.Initialize(game.players[0]);
+        other_player.Initialize(game.players[1]);
     }
 };
+
+void test_placement() {
+    Fixture f;
+    Components::Context context;
+    Components::Game registry{context, {}};
+    f.parent.components = f.game.components = &registry;
+    struct Restore {
+        GameCore::Game::Instance* saved = GameCore::Context::Globals::GetGame();
+        ~Restore() { GameCore::Context::Globals::ms_pkCurrentGame = saved; }
+    } restore;
+    GameCore::Context::Globals::ms_pkCurrentGame = &f.parent;
+    registry.heroes_index = registry.GetComponentCount();
+    registry.AddComponent(std::make_unique<Components::HeroesComponent>(f.m), "GameHeroesManager");
+    const auto& manager = GameCore::Game::HeroesManager::Get();
+    check(&manager == &f.m && !manager.IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes(0)) &&
+          !manager.IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes(-1)), "registered manager and constant placement gate");
+    f.m.enabled = false;
+    check(!manager.IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes(1)), "placement does not depend on mode");
+    f.m.enabled = true;
+    f.grants.State(0).build_units = {0, 1, 2, 3};
+    check(!f.queue.CanTrain(0, 0, false, false, true), "unclaimed hero hidden even in preview");
+    f.m.SetHeroClaimPlayer(0, 0);
+    f.city.gold.SetUnitFaithPurchaseEnabled(0, true);
+    check(!f.queue.CanTrain(0, 0, false, false, true), "claim requires the matching city property");
+    f.city.properties[0x64a77ab9].Set(0);
+    check(f.queue.CanTrain(0, 0, false, false, true), "claimed hero shown in preview");
+    f.city.gold.SetUnitFaithPurchaseEnabled(0, false);
+    check(!f.queue.CanTrain(0, 0, false, false, true), "faith permission required even in preview");
+
+    // An invalid component index makes an unintended lookup observable.
+    ++registry.heroes_index;
+    f.units[0].tracks_religion = true;
+    check(f.city.gold.CanPlaceUnit(GameCore::UnitTypes(0)), "religious purchase bypasses hero lookup");
+    f.units[0].tracks_religion = false;
+    bool rejected = false;
+    try { (void)f.city.gold.CanPlaceUnit(GameCore::UnitTypes(0)); }
+    catch (const std::logic_error&) { rejected = true; }
+    check(rejected && !f.gameplay.calls, "ordinary placement resolves the active hero component without RNG");
+    f.units[0].tracks_religion = true;
+    f.training.city_religion = &f.city.faith;
+    f.city.faith.majority = 1;
+    rejected = false;
+    try { (void)f.creation.CreateUnit(&f.training, nullptr, 0, f.city.GetLocation(), 0, false); }
+    catch (const std::logic_error&) { rejected = true; }
+    check(rejected && f.grants.State(0).units.empty() && !f.gameplay.calls,
+          "creation checks the hero manager even after finding a religion, before allocation");
+    f.parent.components = f.game.components = nullptr;
+}
 
 void test_construction() {
     Fixture f;
@@ -200,14 +248,22 @@ void test_construction() {
           manager->low_lifespan_threshold == 10 &&
           manager->goody_hut == GameCore::Utilities::MakeHash("IMPROVEMENT_GOODY_HUT"),
           "constructor precedes rule-dependent reset");
+    f.m.players.erase(0);
+    f.m.Uninitialize();
     auto& p = manager->players.try_emplace(0, *manager, 0, f.projects, f.stats).first->second;
-    check(&p.grants.player == &f.game.players[0] && p.discovery_project == -1 &&
+    check(&f.game.players[0].GetHeroes() == &p && p.m_pkParent == &f.game.players[0] && p.discovery_project == -1 &&
           p.archive_id == UINT32_MAX && p.handles.empty() && !p.hut_chance &&
           p.discovered.empty() && p.influence_chance.empty() && p.suzerain_count.empty() &&
           p.claims.empty() && p.order.empty(), "player constructor leaves vectors empty");
-    f.m.Uninitialize();
+    manager->classes[0].unit = 0;
     manager->enabled = true;
-    manager->Initialize(f.transfer);
+    manager->Initialize(nullptr, f.transfer);
+    check(!manager->GetParent() && !manager->EditParent() && manager->handles.empty() &&
+          !manager->CreateHero(0, 0, f.city.GetLocation(), 0) && !f.city.properties.contains(0x64a77ab9),
+          "a missing game parent prevents subscriptions and claims");
+    manager->Initialize(&f.parent, f.transfer);
+    check(manager->GetParent() == &f.parent && manager->EditParent() == &f.parent,
+          "game component accessors borrow the initialized parent");
     p.Initialize(f.game.players[0]);
     check(p.influence_chance.size() == 64 && p.handles.size() == 4, "player initialized separately");
     manager->players.clear();
@@ -281,6 +337,11 @@ void test_event_listeners() {
     m.SetHeroClaimPlayer(0, 0);
     f.city.gold.SetUnitFaithPurchaseEnabled(0, true);
     crossing();
+    ProductionDiagnostics reasons;
+    check(f.queue.CanTrain(0, 0, false, false, true, false, &reasons) && reasons.values.empty() &&
+          !f.queue.CanTrain(0, 0, false, false, false, false, &reasons) &&
+          std::get<ProductionDiagnostics::Messages>(reasons.values.at(ProductionDiagnostics::failure)).front().key ==
+              "LOC_CAN_TRAIN_FAILURE_SAME_ERA", "queue passes preview and rejection diagnostics to the claimant");
     f.cities.game_era = 2;
     check(f.queue.CanTrain(0, 0, false), "later era enables recall at queue");
     m.OnCheckNewFaithPurchases(-1, price, 0);
@@ -313,7 +374,10 @@ void test_lifecycle() {
     projects[4].type = "PROJECT_DISCOVER_NEXT_HERO";
     projects[4].required_building = 1;
     m.projects = projects;
+    f.other_player.Uninitialize();
     p.Initialize(player);
+    check(&player.GetHeroes() == &p && &player.EditHeroes() == &p,
+          "player reads and writes the same hero component");
     p.SubscribeToSignals();
     m.SubscribeToSignals();
     check(m.archive_id == GameCore::Player::ComponentID{-1,90,0}.GetBits() &&
@@ -350,21 +414,22 @@ void test_lifecycle() {
     p.hut_chance = 9;
     p.Uninitialize();
     m.Uninitialize();
-    check(p.hut_chance == 9 && p.claims.empty() && p.order.empty() && p.discovered.empty() &&
+    check(&player.GetHeroes() == &p && p.hut_chance == 9 && p.claims.empty() && p.order.empty() && p.discovered.empty() &&
           p.influence_chance.empty() && p.suzerain_count.empty() && m.valid.empty() && m.claimants.empty() &&
           s.player_property_changed.Empty() && s.city_property_changed.Empty() && s.building_constructed.Empty() &&
           s.unit_property_changed.Empty() && s.gave_influence_token.Empty() && s.combat_occurred.Empty(),
           "teardown clears arrays and releases subscriptions");
     m.enabled = false;
-    m.Initialize(f.transfer);
+    m.Initialize(&f.parent, f.transfer);
     p.Initialize(player);
     check(!p.hut_chance && p.discovered.size() == 4 && s.player_initialized.Empty() &&
           s.find_wonder.Empty(), "disabled initialization still resets");
     m.enabled = true;
-    m.Initialize(f.transfer);
+    m.Initialize(&f.parent, f.transfer);
     p.Initialize(player);
     check(!s.player_initialized.Empty() && !s.find_wonder.Empty(), "reconnect");
     m.players.erase(0);
+    check(!player.m_pkHeroes, "player destruction clears the borrowed component");
     check(s.player_initialized.Empty(), "player destruction releases listeners");
 }
 
@@ -831,6 +896,7 @@ int main() {
         test_allowance();
         test_hero();
         test_construction();
+        test_placement();
         test_event_listeners();
         test_lifecycle();
         test_influence();
@@ -848,17 +914,13 @@ int main() {
     }
 }
 
-// XP2 test 0x2654b60 HeroesManager::Get
 // XP2 test 0x2655c50 HeroesManager::InitializeLogging
-// XP2 test 0x2656090 HeroesManager::GetParent
-// XP2 test 0x26560a0 HeroesManager::EditParent
 // XP2 test 0x2657a00 HeroesManager::LogEvent
 // XP2 test 0x2657c60 HeroesManager::SendHeroClaimedByPlayerNotifications
 // XP2 test 0x2658210 HeroesManager::SendHeroExpiredNotifications
 // XP2 test 0x2658530 HeroesManager::OnMetPlayer
 // XP2 test 0x2658840 HeroesManager::SendCanFaithPurchaseHeroNotification
 // XP2 test 0x2658930 HeroesManager::SendHeroRecalledByPlayerNotifications
-// XP2 test 0x2658c00 HeroesManager::IsHeroUnitSpawnAtHolySite
 // XP2 test 0x265a680 HeroTrackingData::HeroTrackingData
 // XP2 test 0x265a700 HeroTrackingData::~HeroTrackingData
 // XP2 test 0x265a630 PlayerHeroesTrackingData::PlayerHeroesTrackingData

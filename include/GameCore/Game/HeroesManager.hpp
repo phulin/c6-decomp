@@ -26,6 +26,7 @@ namespace GameCore::Game { struct Archaeology; }
 namespace Simulation::World { struct EventChoices; }
 namespace GameCore::Combat { struct Results; }
 namespace Simulation::CityTransfer { struct World; }
+namespace Simulation::Initialization { struct StartingGrants; }
 namespace GameCore::City { struct Instance; }
 namespace GameCore::Unit { struct Instance; }
 namespace GameCore::Player { struct Instance; }
@@ -93,6 +94,10 @@ struct Source {
 }
 
 namespace GameCore::Game { struct HeroesManager; }
+
+namespace Simulation::Heroes {
+[[nodiscard]] const GameCore::Game::HeroesManager* ForTraining(const Initialization::StartingGrants*);
+}
 namespace GameCore::Unit { struct Hero; }
 
 namespace GameCore::Player {
@@ -102,6 +107,7 @@ struct Heroes {
     Simulation::Heroes::Int id;
     Simulation::PlayerEffects::Grants& grants;
     Stats& stats;
+    Instance* m_pkParent = nullptr;
     Simulation::Heroes::Int discovery_project = -1, hut_chance = 0;
     std::vector<bool> discovered{};
     std::vector<Simulation::Heroes::Int> influence_chance{}, suzerain_count{};
@@ -182,6 +188,7 @@ struct HeroesManager {
     std::map<Simulation::Heroes::Int, std::vector<GameCore::City::CulturalIdentity*>> cities{};
     std::function<void(const GameCore::City::CulturalIdentity&, Simulation::Heroes::Int)> report{}; // 0x45b517d6
     // The world owns the map, roster, city components, rules and gameplay RNG.
+    Instance* m_pkParent = nullptr;
     Simulation::CityTransfer::World* world = nullptr;
     std::map<Simulation::Heroes::Int, GameCore::Player::Heroes> players{};
     std::vector<Simulation::Heroes::Progression> progression{};
@@ -251,20 +258,17 @@ struct HeroesManager {
 public:
     class HeroTrackingData;
     class PlayerHeroesTrackingData;
-    // XP2 declaration 0x2654b60
     static const GameCore::Game::HeroesManager & Get();
     static std::unique_ptr<HeroesManager> CreateComponent(const Simulation::Identity::Context&);
     explicit HeroesManager(const Simulation::Identity::Context&);
     ~HeroesManager();
-    void Initialize(Simulation::CityTransfer::World& parent);
+    void Initialize(Instance* parent, Simulation::CityTransfer::World&);
     void SubscribeToSignals();
     // XP2 declaration 0x2655c50
     void InitializeLogging();
     void Uninitialize();
     void UnsubscribeFromSignals();
-    // XP2 declaration 0x2656090
     const GameCore::Game::Instance * GetParent() const;
-    // XP2 declaration 0x26560a0
     GameCore::Game::Instance * EditParent();
     void OnArtifactExtracted(const Simulation::Heroes::Unit*, const GameCore::Map::IInstance::Plot*, Simulation::Heroes::Int work);
     void OnUnitFindWonder(const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int, Simulation::PlotCoord);
@@ -285,7 +289,6 @@ public:
     void SendCanFaithPurchaseHeroNotification(const GameCore::City::Instance & kCity, const GameCore::Definition::HeroClass & kHeroInfo) const;
     // XP2 declaration 0x2658930
     void SendHeroRecalledByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const;
-    // XP2 declaration 0x2658c00
     bool IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes eUnitType) const;
     bool TryAddHeroArtifactToBuilding(const Simulation::Heroes::Unit* unit);
     struct ClassCommand {

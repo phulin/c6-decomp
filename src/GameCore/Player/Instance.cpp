@@ -1025,6 +1025,14 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
             if (game->player_lifecycle.construct) game->player_lifecycle.construct(kind, *this);
             if (kind == Simulation::Initialization::Kind::units)
                 if (auto* units = Simulation::Initialization::units_for(*this)) units->Construct();
+            if (kind == Simulation::Initialization::Kind::heroes) {
+                const auto* grants = Simulation::Initialization::grants_for(*this);
+                if (auto* manager = grants ? grants->hero_manager : nullptr) {
+                    const auto component = manager->players.find(slot);
+                    if (component != manager->players.end() && component->second.m_pkParent == this)
+                        m_pkHeroes = &component->second;
+                }
+            }
         }
     }
 }
@@ -1154,8 +1162,7 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
             }
             break;
         case Kind::heroes:
-            if (auto* manager = grants ? grants->hero_manager : nullptr; manager && manager->players.contains(id))
-                manager->players.at(id).Initialize(player);
+            if (player.m_pkHeroes) player.EditHeroes().Initialize(player);
             break;
         case Kind::wmds: {
             const auto* context = GameCore::Context::Globals::GetContext();
@@ -1269,8 +1276,7 @@ void Initializer::UninitializePlayerInstance(Id id) {
             if (auto* envoys = envoys_for(player)) envoys->Uninitialize();
             break;
         case Kind::heroes:
-            if (auto* manager = grants ? grants->hero_manager : nullptr; manager && manager->players.contains(id))
-                manager->players.at(id).Uninitialize();
+            if (player.m_pkHeroes) player.EditHeroes().Uninitialize();
             break;
         case Kind::wmds:
             if (player.m_pkWMDs) player.EditWMDs().Uninitialize();
@@ -1389,9 +1395,7 @@ bool Instance::Reset() {
     else external(Simulation::Initialization::Kind::influence);
     if (auto* quests = EditQuests()) quests->Reset();
     else external(Simulation::Initialization::Kind::quests);
-    auto* grants = Simulation::Initialization::grants_for(*this);
-    auto* heroes = grants ? grants->hero_manager : nullptr;
-    if (heroes && heroes->players.contains(id)) heroes->players.at(id).Reset();
+    if (m_pkHeroes) EditHeroes().Reset();
     else external(Simulation::Initialization::Kind::heroes);
     if (auto* view = EditImprovements(); view && view->improvements) view->improvements->Reset();
     else external(Simulation::Initialization::Kind::improvements);

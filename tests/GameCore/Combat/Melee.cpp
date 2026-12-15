@@ -8,6 +8,7 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameEffects/Collections/Roster.hpp"
 #include "GameEffects/ExternalTypes.hpp"
 #include "GameEffects/ProposedCombat.hpp"
@@ -872,13 +873,12 @@ void conquest_decisions() {
         auto& city = f.create();
         const auto key = city.key;
         auto& c = f.conquest;
+        GameCore::Game::Instance parent;
         GameCore::Game::HeroesManager heroes{f.transfers.pressure};
-        heroes.world = &f.transfers;
         heroes.enabled = kind != 2;
         heroes.classes[0] = {};
+        heroes.Initialize(&parent, f.transfers);
         heroes.valid = {false};
-        f.grants.hero_manager = &heroes;
-        heroes.SubscribeToSignals();
         f.config.slots[0].team = kind == 3 ? 7 : 0;
         f.game.player_to_index[0] = 0;
         Modifiers::Events::Objects objects{f.cities, f.tiles, {}};

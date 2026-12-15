@@ -314,7 +314,7 @@ void Gold::ChangeGoldFromCitizens(Simulation::Int delta) {
 void Gold::SetUnitFaithPurchaseByTag(std::string& tag, bool enable) {
     const auto& units = Definitions::GetUnitDefinitions();
     const auto* grants = Context::Globals::GetContext()->stream.game.grants;
-    const auto* heroes = grants ? grants->hero_manager : nullptr;
+    const auto* heroes = Simulation::Heroes::ForTraining(grants);
     for (const auto& unit : units) {
         if (heroes && heroes->IsActive() && heroes->GetUnitHeroClassType(unit->GetCollectionIndex()) != -1)
             continue;
@@ -915,15 +915,20 @@ bool LivePlacement(const GameCore::City::BuildQueue& queue, Int unit, const Plot
 }
 
 template<class CanPlace>
-bool PlacementScan(const GameCore::City::BuildQueue& queue, Int unit, Int center,
-                   const std::function<bool(Int)>& hero, CanPlace can_place) {
+bool PlacementScan(const GameCore::City::BuildQueue& queue, Int unit, Int center, CanPlace can_place) {
     const auto* units = queue.effects.units;
     if (!units || !Valid(units->definitions, unit)) return false;
     const auto& def = units->definitions[unit];
     const auto* definition = GameCore::City::HasPurchaseCatalog()
         ? GameCore::Definitions::GetUnitDefinitions().At(unit) : nullptr;
     if (definition ? definition->IsStackable() : def.stackable) return true;
-    const bool holy = (definition ? definition->IsTrackReligion() : def.tracks_religion) || (hero && hero(unit));
+    bool holy = definition ? definition->IsTrackReligion() : def.tracks_religion;
+    if (!holy) {
+        const auto* grants = units->creation ? &units->creation->grants :
+            queue.parent && queue.parent->districts.world ? &queue.parent->districts.world->grants : nullptr;
+        if (const auto* heroes = Heroes::ForTraining(grants))
+            holy = heroes->IsHeroUnitSpawnAtHolySite(static_cast<GameCore::UnitTypes>(unit));
+    }
     const auto* work = queue.effects.districts;
     if (work && (holy || (definition ? definition->GetCombat() : def.combat) > 0)) {
         const auto domain = definition ? NameToDomainType(definition->GetDomainHash()) : def.domain;
@@ -971,7 +976,7 @@ bool CityPurchase::CanPlaceUnit(Int unit) const {
     if (live && gold && gold->record && &gold->GetCity().GetBuildQueue() == &queue)
         return gold->CanPlaceUnit(static_cast<GameCore::UnitTypes>(unit));
     return PlacementScan(queue, unit, live && live->grants.game.map ? live->grants.game.map->GetPlotIndex(live->center) : center,
-        live ? live->hero_at_holy_site : hero_at_holy_site, [&](Int plot) { return CanPlaceAtLocation(unit, plot); });
+        [&](Int plot) { return CanPlaceAtLocation(unit, plot); });
 }
 
 } // namespace Simulation
@@ -998,7 +1003,7 @@ bool Gold::CanPlaceUnit(UnitTypes unit) const {
     const auto& map = *live->grants.game.map;
     const auto& center = GetCity().GetLocation();
     return Simulation::PlacementScan(queue, static_cast<int>(unit), center.IsValid() ? map.GetPlotIndex(center) : -1,
-        live->hero_at_holy_site, [&](int plot) {
+        [&](int plot) {
             const auto* tile = map.GetPlot(plot);
             return tile && CanPlaceAtLocation(unit, tile->location);
         });

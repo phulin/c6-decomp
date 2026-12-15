@@ -15,6 +15,7 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Game/Stats.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/Yields.hpp"
@@ -4156,7 +4157,7 @@ bool TrainingSite(const GameCore::City::BuildQueue& queue, const UnitTraining& t
 
 namespace GameCore::City {
 
-// Hero and religion queries are supplied. Queued and purchase calls set the same stock bypass.
+// Queued and purchase calls set the same stock bypass.
 // Linux XP2 RVA 0x2851040
 bool BuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool queued,
     bool skip_stock_check, bool preview, bool ignore_prerequisites, Simulation::ProductionDiagnostics* diagnostics) const {
@@ -4181,8 +4182,16 @@ bool BuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool queue
         if (owned >= GetUnitResourceCost(target, formation)) return false;
     }
     if (!ignore_prerequisites && !Simulation::TrainingBuilding(*this, *training, index, def)) return false;
-    if (def.hero_class != -1 && (!training->hero_can_train || !training->hero_can_train(index, preview, diagnostics)))
+    const auto* grants = training->creation ? &training->creation->grants :
+        parent && parent->districts.world ? &parent->districts.world->grants : nullptr;
+    if (const auto* heroes = Simulation::Heroes::ForTraining(grants)) {
+        if (heroes->GetUnitHeroClassType(index) != -1 &&
+            (!parent || !heroes->CanTrain(GetCity(), index, preview, diagnostics))) return false;
+    } else if (grants && Simulation::Valid(grants->types, index) &&
+               std::ranges::find(grants->hero_types, grants->types[index].hash) != grants->hero_types.end()) {
+        // A standalone roster can identify the class but has no claimant or recall state.
         return false;
+    }
     if (!Simulation::TrainingReligion(*training, index, def)) return false;
     const auto& player = training->player;
     if (def.spy) {

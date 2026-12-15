@@ -3284,22 +3284,16 @@ GameCore::Player::WMDs & Instance::EditWMDs() {
     return *m_pkWMDs;
 }
 
-// XP2 pending 0x24245b0
-GameCore::Player::Heroes & Instance::EditHeroes() {
-    /* XP2 assembly
-    0x24245b0: mov    rax,QWORD PTR [rdi+0x770]
-    0x24245b7: ret
-    */
-    ::xp2::unimplemented(0x24245b0);
+// Linux XP2 RVA 0x24245b0
+Heroes& Instance::EditHeroes() {
+    if (!m_pkHeroes) throw std::logic_error("missing player heroes component");
+    return *m_pkHeroes;
 }
 
-// XP2 pending 0x265a690
-const GameCore::Player::Heroes & Instance::GetHeroes() const {
-    /* XP2 assembly
-    0x265a690: mov    rax,QWORD PTR [rdi+0x770]
-    0x265a697: ret
-    */
-    ::xp2::unimplemented(0x265a690);
+// Linux XP2 RVA 0x265a690
+const Heroes& Instance::GetHeroes() const {
+    if (!m_pkHeroes) throw std::logic_error("missing player heroes component");
+    return *m_pkHeroes;
 }
 
 // XP2 pending 0x27a30a0

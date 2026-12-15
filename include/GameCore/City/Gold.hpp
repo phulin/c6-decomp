@@ -42,7 +42,6 @@ struct CityPurchase {
     std::function<std::int32_t(const GameCore::Governor::Instance&)> faith_district_grants{};
 
     std::int32_t center = -1;
-    std::function<bool(std::int32_t unit)> hero_at_holy_site{};
     // Resolve the placement layer for the requested unit and return the
     // resident types in native order. Missing occupancy data rejects placement.
     std::function<std::span<const std::int32_t>(std::int32_t plot, std::int32_t unit)> units_at{};

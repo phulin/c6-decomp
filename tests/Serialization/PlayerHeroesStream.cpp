@@ -63,9 +63,10 @@ struct Fixture : Test::ConstructionFixture {
     Fixture() {
         config.eras = {{ancient, 0}, {modern, 1}};
         game.InitializePlayerManager();
-        game.AllocateInstance(0);
         game.grants = &grants;
         grants.hero_manager = &manager;
+        auto* player = game.AllocateInstance(0);
+        check(player && &player->GetHeroes() == &owner, "fresh player slot binds its registered heroes");
         manager.enabled = true;
         for (Id i = 0; i < 3; ++i) manager.classes[i] = {};
         owner.Reset();

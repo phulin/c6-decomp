@@ -508,7 +508,7 @@ struct TrainingDefinition {
     bool can_form_military_formation = true, use_max_melee_trained_strength = false;
     std::int32_t ranged = 0, bombard = 0, build_charges = 0, prerequisite_district = -1;
     bool enabled_by_religion = false, requires_inquisition = false, spy = false, trader = false;
-    std::int32_t religious_strength = 0, hero_class = -1;
+    std::int32_t religious_strength = 0;
     std::uint32_t hash = 0;
     // Optional native string pointers distinguish a null field from an empty name.
     std::optional<std::string> domain_name{}, promotion_class{};
@@ -682,7 +682,6 @@ struct UnitTraining {
     const GameCore::City::Religion* city_religion = nullptr;
     std::span<const std::int32_t> religions{};
     std::function<bool(std::int32_t religion, std::int32_t unit)> enabled_by_religion{};
-    std::function<bool(std::int32_t unit, bool preview, ProductionDiagnostics*)> hero_can_train{};
     bool sea_domain_valid = false, train_when_contaminated = false;
     bool corps_command = true, army_command = true;
     const GameCore::Tag::Repository* tags = nullptr;

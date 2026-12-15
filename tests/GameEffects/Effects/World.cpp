@@ -14,6 +14,7 @@
 #include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Effects/ActivateVolcanoes.hpp"
@@ -111,6 +112,7 @@ void scenario_belief() {
 void hero_effects() {
     WorldFixture f;
     CityTransfer::World transfer{f.cities};
+    GameCore::Game::Instance parent;
     GameCore::Game::HeroesManager manager{transfer.pressure};
     manager.enabled = true;
     manager.classes[0] = {.unit=0, .project=0};
@@ -126,7 +128,7 @@ void hero_effects() {
     f.game.grants = &f.grants;
     f.grants.types.resize(2);
     f.grants.types[0].base_lifespan = 10;
-    manager.Initialize(transfer);
+    manager.Initialize(&parent, transfer);
     heroes.Initialize(owner);
     heroes.order = {{1, 50}, {0, 40}};
     GameCore::Definition::HeroClass anansi;

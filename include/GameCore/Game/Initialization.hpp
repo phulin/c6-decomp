@@ -667,6 +667,7 @@ struct Instance : Simulation::Initialization::StartingValues {
     GameCore::AI::Homeland* m_pkHomelandAI = nullptr; // 0x680
     std::unique_ptr<WMDs> owned_wmds{};
     WMDs* m_pkWMDs = nullptr; // 0x760
+    Heroes* m_pkHeroes = nullptr; // 0x770, borrowed from the game hero manager
     GameCore::AI::Military* military_ai = nullptr;
     GameCore::AI::Tactical* m_pkTacticalAI = nullptr;
     GameCore::AI::GrandStrategic* grand_strategic_ai = nullptr;
@@ -821,9 +822,7 @@ public:
     const GameCore::AI::BehaviorTree::Manager & GetBehaviorTreeManager() const;
     const GameCore::AI::InfluenceMap & GetInfluenceMap() const;
     GameCore::Player::WMDs & EditWMDs();
-    // XP2 declaration 0x24245b0
     GameCore::Player::Heroes & EditHeroes();
-    // XP2 declaration 0x265a690
     const GameCore::Player::Heroes & GetHeroes() const;
     // XP2 declaration 0x27a30a0
     const GameCore::Player::NameManager & GetNameManager() const;

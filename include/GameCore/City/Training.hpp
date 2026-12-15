@@ -44,7 +44,6 @@ struct CityTraining {
     Id game_escalation = 0;
     GameCore::ObjectPairing::Manager* pairing = nullptr;
     const TrainingDistricts* district_map = nullptr;
-    std::function<bool(Id)> hero_at_holy_site{};
     std::function<void(Hash event, const Unit&)> formation_report{};
     std::function<void(const Unit&)> formation_signal{};
     std::function<void(Unit&, bool subscribe)> home_subscription{};
