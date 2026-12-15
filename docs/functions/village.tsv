@@ -9,7 +9,7 @@ rva	implementation	test	status	limits
 0x234ff50	GameEffects::Effects::AdjustPlayerRandomTechnologyBoostGoodyHut::Remove	tests/GameCore/Player/Goody_Hut.cpp tech_boost	implemented	-
 0x234ff60	GameEffects::Effects::AdjustPlayerRandomTechnologyBoostGoodyHut::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp tech_boost	implemented	-
 0x2357c50	GameEffects::Effects::AdjustUnitGrantExperience::operator()	tests/GameCore/Player/Goody_Hut.cpp experience_grant, archived_entries	implemented	Requires live unit experience
-0x2358100	Simulation::Village::AdjustUnitHeal::operator()	tests/GameCore/Player/Goody_Hut.cpp healing	implemented	Health effects bound by caller
+0x2358100	Simulation::Village::AdjustUnitHeal::operator()	tests/GameCore/Player/Goody_Hut.cpp healing	implemented	Test-only village adapter delegates to GameEffects::Effects::AdjustUnitHeal::Apply with health effects bound by the caller.
 0x235bec0	GameEffects::Effects::AdjustUnitUpgradeGoodyHut::operator()	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	Bound upgrade manager
 0x236b010	GameEffects::Effects::GrantFreeUnitByClass::Initialize	tests/GameCore/Player/Goody_Hut.cpp free_units	implemented	Resolved promotion class index.
 0x236b080	GameEffects::Effects::GrantFreeUnitByClass::operator()	tests/GameCore/Player/Goody_Hut.cpp free_units	implemented	Bound city training manager and eligibility query
