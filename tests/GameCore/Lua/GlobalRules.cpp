@@ -210,7 +210,7 @@ void game_state() {
     CityTransfer::Roster roster{player};
     roster.grants.statistics = &stats;
     stats.ChangeDiplomaticVictoryPoints() = 7 * 256;
-    f.game.EditTeamPlayers(0) = {0};
+    f.game.EditTeamPlayers(GameCore::TeamTypes(0)) = {&f.game.players[0]};
     GameCore::Game::VictoryManager victory{effects};
     f.game.victory = &victory;
     victory.Initialize();

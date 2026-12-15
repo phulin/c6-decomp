@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
+#include "GameEffects/Collections/Roster.hpp"
 #include "GameEffects/Validation.hpp"
 #include "GameEffects/EventInterfaces.hpp"
 #include "GameCore/Game/NameManager.hpp"
@@ -1719,16 +1720,20 @@ void test_yield_interfaces() {
     };
     check(!object.QueryInterface(team_guid, false) && !reports && !query(team_guid) && reports == 1,
           "team accessors exist but team interface is absent");
+    Modifiers::Collections::Roster roster;
+    GameEffects::Collections::MajorOpposingPlayers opponents(roster);
+    check(!opponents.Initialize(subject) && reports == 2 && roster.revived.Empty(),
+          "collection honors the denied team GUID despite the inherited team interface");
     check(!object.GetCity() && !object.EditCity() && !object.GetPlayer() && !object.EditPlayer() &&
-          object.GetTeam() == -1 && !object.GetTeamPlayers(), "unowned plot ignores initial city");
+          object.GetTeam() == GameCore::TeamTypes(-1) && !object.GetTeamPlayers(), "unowned plot ignores initial city");
     f.processor.players[0].valid = true;
     f.game.players[0].id = 0;
     f.config.slots[0].team = 4;
-    auto& members = f.game.EditTeamPlayers(4);
-    members = {0, 1};
+    auto& members = f.game.EditTeamPlayers(GameCore::TeamTypes(4));
+    members = {&f.game.players[0], &f.game.players[1]};
     tile.improvement_owner = 0;
     check(object.GetPlayer() == &f.game.players[0] && object.EditPlayer() == object.GetPlayer() &&
-          object.GetTeam() == 4 && object.GetTeamPlayers() == &members, "improvement owner and roster");
+          object.GetTeam() == GameCore::TeamTypes(4) && object.GetTeamPlayers() == &members, "improvement owner and roster");
     tile.purchased = second_city.key;
     check(object.GetCity() == &second_city && object.EditCity() == &second_city,
           "current purchasing city differs from preview");

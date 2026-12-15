@@ -36,6 +36,18 @@ struct VictoryRoster : OwnerFixture {
     }
 };
 
+struct DelegatingOwner final : GameEffects::Objects::ModifierObject {
+    Modifiers::Object target;
+    std::vector<Modifiers::ObjectTypeId> queries;
+
+    GameEffects::IModifierObjectInterface* QueryInterface(const GameEffects::ModifierObjectInterfaceTypeId& id,
+                                                         bool report) override {
+        check(report, "collection queries request diagnostics");
+        queries.push_back(id);
+        return target ? target->QueryInterface(id, report) : nullptr;
+    }
+};
+
 void inferred_owners() {
     VictoryRoster f;
     f.roster.team_objects = &f.objects;
@@ -45,16 +57,30 @@ void inferred_owners() {
     f.game.player_to_index[0] = 0;
     f.objects.rules[{ev::Source::promotion, 9}] = {17, {}};
     auto subtype = f.objects.MakePromotion(&f.unit, 9);
-    auto player = players.create(subtype);
-    auto unit = units.create(subtype);
+    auto proxy = std::make_shared<DelegatingOwner>();
+    proxy->target = subtype;
+    auto player = players.create(proxy);
+    auto unit = units.create(proxy);
+    check(proxy->queries == std::vector{GameEffects::IPlayerInterface::GetInterfaceTypeId(),
+                                        GameEffects::IUnitInterface::GetInterfaceTypeId()},
+          "query the delegated owner once per initialization");
     auto primary = f.objects.MakeObject(&f.unit);
     Modifiers::Objects out{f.home};
-    check(player && unit && player->GetOwner() == subtype && player->GetItems(out) &&
+    check(player && unit && player->GetOwner() == proxy && unit->GetOwner() == proxy && player->GetItems(out) &&
           out == Modifiers::Objects{f.home, f.player_owner}, "infer primary player from promotion");
     check(unit->GetItems(out) && out == Modifiers::Objects{f.home, f.player_owner, primary},
           "infer primary unit and append");
-    check(!unit->Initialize(f.player_owner) && unit->Items(out) && out == Modifiers::Objects{primary},
-          "failed interface query preserves the cached object");
+    proxy->target.reset();
+    proxy->queries.clear();
+    check(!player->OnInitialize() && !unit->OnInitialize() && player->Items(out) &&
+          out == Modifiers::Objects{f.player_owner} && unit->Items(out) && out == Modifiers::Objects{primary} &&
+          proxy->queries == std::vector{GameEffects::IPlayerInterface::GetInterfaceTypeId(),
+                                        GameEffects::IUnitInterface::GetInterfaceTypeId()},
+          "missing interfaces preserve both cached primary objects without querying during enumeration");
+    std::weak_ptr<DelegatingOwner> lifetime = proxy;
+    proxy.reset();
+    check(!unit->Initialize(f.player_owner) && !lifetime.expired() && player->Initialize(subtype) &&
+          lifetime.expired(), "replacing the last collection owner releases its delegate");
     f.grants.State(0).units.erase(42);
     check(unit->Items(out) && out == Modifiers::Objects{primary} && !unit->Initialize(subtype) &&
           !unit->GetItems(out) && out == Modifiers::Objects{primary}, "stale unit clears cache on lookup");
@@ -100,12 +126,18 @@ void live_subjects() {
     {
         auto make = [&](const char* name) {
             auto factory = roster.Factory(10, name).value();
-            auto view = factory.create(f.first.object);
+            auto proxy = std::make_shared<DelegatingOwner>();
+            auto view = factory.create(proxy);
             Modifiers::Objects out{f.home};
             check(view && factory.type == 10 && !view->IsStreamingCollection(), "bound snapshot");
-            if (name != std::string_view("COLLECTION_ALL_CAPITAL_CITIES"))
-                check(view->GetItems(out) && out == Modifiers::Objects{f.home}, "no team leaves output intact");
-            check(view->Initialize(f.player_owner), "reinitialize snapshot");
+            if (name != std::string_view("COLLECTION_ALL_CAPITAL_CITIES")) {
+                const auto guid = GameEffects::ITeamInterface::GetInterfaceTypeId();
+                check(proxy->queries.empty() && view->GetItems(out) && out == Modifiers::Objects{f.home} &&
+                      proxy->queries == std::vector{guid}, "query on enumeration, missing team leaves output intact");
+                proxy->target = f.player_owner;
+                check(view->GetItems(out) && proxy->queries == std::vector{guid, guid},
+                      "retry the delegated team on the next snapshot");
+            }
             return view;
         };
         auto all = make("COLLECTION_ALL_CAPITAL_CITIES");
@@ -185,8 +217,12 @@ void live_teams() {
         auto all = roster.Factory(1, "COLLECTION_ALL_TEAMS")->create(f.home);
         auto factory = roster.Factory(2, "COLLECTION_MAJOR_OPPOSING_TEAMS").value();
         check(!factory.create({}) && !factory.create(f.first.object), "reject missing team interface");
-        auto opponents = factory.create(f.player_owner);
-        check(all && opponents && all->OnInitialize() && opponents->OnInitialize(), "rebind team signals");
+        auto proxy = std::make_shared<DelegatingOwner>();
+        proxy->target = f.player_owner;
+        auto opponents = factory.create(proxy);
+        check(all && opponents && all->OnInitialize() && opponents->OnInitialize() && proxy->queries.size() == 2,
+              "rebind team signals after delegated lookup");
+        proxy->target.reset();
         Modifiers::Objects out{f.away, f.away};
         check(all->GetItems(out) && out == Modifiers::Objects{f.away, f.home, f.away, f.home},
               "append and remove adjacent duplicates only, including earlier output");

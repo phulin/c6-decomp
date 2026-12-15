@@ -27,9 +27,10 @@ bool TeamUnits::GetItems(Simulation::Modifiers::Objects& items) {
     auto& objects = *data_.team_objects;
     auto& game = objects.world.grants.game;
     const auto& players = game.GetAlive();
-    const auto* owner = dynamic_cast<const Simulation::Modifiers::Events::TeamInterface*>(GetOwner().get());
+    IModifierObject* object = GetOwner().get();
+    const auto* owner = object ? object->QueryInterface<ITeamInterface>() : nullptr;
     if (!owner) return true;
-    const auto team = owner->GetTeam();
+    const auto team = int(owner->GetTeam());
     std::size_t count = 0;
     for (const auto id : players) {
         if (!game.turn_state(id).IsAlive() || game.GetTeam(id) != team) continue;

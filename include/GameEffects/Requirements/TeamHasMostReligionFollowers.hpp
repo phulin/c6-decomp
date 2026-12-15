@@ -18,7 +18,7 @@ public:
     GameEffects::RequirementState Test() override;
     // XP2 declaration 0x2394680
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    bool CheckFollowerCount(int& count, std::vector<const std::vector<int>*>& tied) const;
+    bool CheckFollowerCount(int& count, std::vector<const GameCore::Player::List*>& tied) const;
     void OnGameTurnStarted();
 private:
     std::array<Simulation::Requirements::Unsubscribe, 1> handles_{};

@@ -1549,7 +1549,7 @@ Hash Initializer::GetWasEverAliveMinorsCount() const noexcept {
 }
 
 // Linux XP2 RVA 0x24274a0
-const std::map<Id, std::vector<Id>>& Initializer::GetTeamPlayersMap() const noexcept {
+const GameCore::Player::TeamMap& Initializer::GetTeamPlayersMap() const noexcept {
     return lists.teams;
 }
 

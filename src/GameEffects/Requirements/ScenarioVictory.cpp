@@ -48,11 +48,10 @@ bool ScenarioBindings::Register(GameEffects::RequirementSystem& system, std::uin
 }
 
 namespace {
-template<class I>
-const I* ResolveInterface(ev::Objects& objects, const Object& ref) {
+GameEffects::IModifierObject* ResolveObject(ev::Objects& objects, const Object& ref) {
     if (!ref) return nullptr;
     const auto pooled = objects.pool.FindObject(ref->GetInstanceId());
-    return pooled.get() == ref.get() ? dynamic_cast<const I*>(pooled.get()) : nullptr;
+    return pooled.get() == ref.get() ? pooled.get() : nullptr;
 }
 }
 
@@ -89,22 +88,27 @@ int ScenarioBindings::GetNumUnitsOfPromotionClass(int player, const std::string&
 }
 
 std::optional<int> ScenarioBindings::Player(const Object& ref) const {
-    if (auto* player = ResolveInterface<ev::PlayerInterface>(objects, ref)) return int(player->GetPlayerId());
+    auto* object = ResolveObject(objects, ref);
+    if (auto* player = object ? object->QueryInterface<GameEffects::IPlayerInterface>() : nullptr)
+        return int(player->GetPlayerId());
     return {};
 }
 
 std::optional<int> ScenarioBindings::Team(const Object& ref) const {
-    if (auto* team = ResolveInterface<ev::TeamInterface>(objects, ref)) return team->GetTeam();
+    auto* object = ResolveObject(objects, ref);
+    if (auto* team = object ? object->QueryInterface<GameEffects::ITeamInterface>() : nullptr)
+        return int(team->GetTeam());
     return {};
 }
 
-const std::vector<int>* ScenarioBindings::TeamPlayers(const Object& ref) const {
-    auto* team = ResolveInterface<ev::TeamInterface>(objects, ref);
+const GameCore::Player::List* ScenarioBindings::TeamPlayers(const Object& ref) const {
+    auto* object = ResolveObject(objects, ref);
+    auto* team = object ? object->QueryInterface<GameEffects::ITeamInterface>() : nullptr;
     return team ? team->GetTeamPlayers() : nullptr;
 }
 
 bool ScenarioBindings::IsGame(const Object& ref) const {
-    auto* game = ResolveInterface<ev::GameInterface>(objects, ref);
+    auto* game = dynamic_cast<const ev::GameInterface*>(ResolveObject(objects, ref));
     return game && game->GetGame() == &world.game;
 }
 

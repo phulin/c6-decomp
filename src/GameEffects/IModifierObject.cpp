@@ -31,28 +31,9 @@ template<> ICityInterface* IModifierObject::QueryInterface<ICityInterface>() {
     return static_cast<ICityInterface*>(QueryInterface(ICityInterface::GetInterfaceTypeId(), true));
 }
 
-// XP2 pending 0x241f270
+// Linux XP2 RVA 0x241f270
 template<> ITeamInterface* IModifierObject::QueryInterface<ITeamInterface>() {
-    /* XP2 assembly
-    0x241f270: push   r14
-    0x241f272: push   rbx
-    0x241f273: sub    rsp,0x18
-    0x241f277: mov    rbx,rdi
-    0x241f27a: mov    rax,QWORD PTR [rbx]
-    0x241f27d: mov    r14,QWORD PTR [rax+0x18]
-    0x241f281: call   1f1c300 <GameEffects::ITeamInterface::GetInterfaceTypeId()@plt>
-    0x241f286: mov    QWORD PTR [rsp+0x8],rax
-    0x241f28b: mov    QWORD PTR [rsp+0x10],rdx
-    0x241f290: lea    rsi,[rsp+0x8]
-    0x241f295: mov    edx,0x1
-    0x241f29a: mov    rdi,rbx
-    0x241f29d: call   r14
-    0x241f2a0: add    rsp,0x18
-    0x241f2a4: pop    rbx
-    0x241f2a5: pop    r14
-    0x241f2a7: ret
-    */
-    xp2::unimplemented(0x241f270);
+    return static_cast<ITeamInterface*>(QueryInterface(ITeamInterface::GetInterfaceTypeId(), true));
 }
 
 // Linux XP2 RVA 0x241f3a0

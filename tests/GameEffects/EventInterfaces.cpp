@@ -52,8 +52,6 @@ int main() {
 
 // XP2 test 0x242fbd0 IReligionInterface::IReligionInterface
 
-// XP2 test 0x242fc40 ITeamInterface::ITeamInterface
-
 // XP2 test 0x242fee0 ITradeRouteInterface::ITradeRouteInterface
 
 // XP2 test 0x2424a80 IUnitDeathInterface::IUnitDeathInterface

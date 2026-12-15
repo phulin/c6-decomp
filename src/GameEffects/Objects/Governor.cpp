@@ -65,7 +65,7 @@ Simulation::Modifiers::Events::ObjectInterface* Governor::QueryInterface(const S
     if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
     if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
-    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::TeamInterface*>(this);
+    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<GameEffects::ITeamInterface*>(this);
     if (report && manager.game_effects && manager.game_effects->unsupported_interface)
         manager.game_effects->unsupported_interface(*this, type);
     return nullptr;
@@ -170,15 +170,15 @@ Simulation::PlotCoord Governor::GetPlotLocation() const {
 }
 
 // Linux XP2 RVA 0x23ec5f0
-Simulation::Governors::Int Governor::GetTeam() const {
+GameCore::TeamTypes Governor::GetTeam() const {
     const auto* player = GetPlayer();
-    return player ? GetGame()->GetTeam(player->GetID()) : -1;
+    return GameCore::TeamTypes(player ? GetGame()->GetTeam(player->GetID()) : -1);
 }
 
 // Linux XP2 RVA 0x23ec620
-const std::vector<Simulation::Governors::Int>* Governor::GetTeamPlayers() const {
+const GameCore::Player::List* Governor::GetTeamPlayers() const {
     const auto team = GetTeam();
-    return team == -1 ? nullptr : GetGame()->GetPlayerManager().GetTeamPlayers(team);
+    return team == GameCore::TeamTypes(-1) ? nullptr : GetGame()->GetPlayerManager().GetTeamPlayers(team);
 }
 
 // Linux XP2 RVA 0x23ec520

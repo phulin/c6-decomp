@@ -72,7 +72,7 @@ void TeamHasMostReligionFollowers::PushTextArguments(GameEffects::LocalizedStrin
 }
 
 // Linux XP2 RVA 0x2394750
-bool TeamHasMostReligionFollowers::CheckFollowerCount(int& count, std::vector<const std::vector<int>*>& tied) const {
+bool TeamHasMostReligionFollowers::CheckFollowerCount(int& count, std::vector<const GameCore::Player::List*>& tied) const {
     return GameEffects::Requirements::Victory::CheckTeamPointsSumLead(
         data_, GetContext(), GetSubject(), count, tied,
         // Linux XP2 RVA 0x2409260
@@ -96,7 +96,7 @@ TeamHasMostReligionFollowers::~TeamHasMostReligionFollowers() { Disconnect(handl
 // Linux XP2 RVA 0x2394910
 GameEffects::RequirementState TeamHasMostReligionFollowers::Test() {
     int count;
-    std::vector<const std::vector<int>*> tied;
+    std::vector<const GameCore::Player::List*> tied;
     return CheckFollowerCount(count, tied) && tied.empty() ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 

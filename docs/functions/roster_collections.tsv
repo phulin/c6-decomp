@@ -87,7 +87,7 @@ rva	implementation	test	status	limits
 0x240ec80	GameEffects::Collections::UnitNearestOwnerCity::OnInitialize lambda city_destroyed	tests/GameCore/Player/Goody_Hut.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
 0x233fd10	GameEffects::Collections::MajorOpposingPlayers::GetTypeName	tests/GameEffects/ExternalTypes.cpp opposing_players	implemented	-
 0x233fd50	GameEffects::Collections::MajorOpposingPlayers::GetItems	tests/GameEffects/ExternalTypes.cpp opposing_players	implemented	Caller supplies roster views and signals.
-0x233fe40	GameEffects::Collections::MajorOpposingPlayers::OnInitialize	tests/GameEffects/ExternalTypes.cpp opposing_players	implemented	Caller supplies roster views and signals.
+0x233fe40	GameEffects::Collections::MajorOpposingPlayers::OnInitialize	tests/GameEffects/Collections/Roster.cpp team_queries, tests/GameEffects/ExternalTypes.cpp opposing_players	implemented	Copy owner before team query at 0x233fe81 and cache GetTeam. Reject missing interface before binding roster signals.
 0x23fad10	GameEffects::Collections::MajorOpposingPlayers::OnInitialize lambda player_destroyed	tests/GameEffects/ExternalTypes.cpp opposing_players	implemented	Caller supplies roster views and signals.
 0x23fae50	GameEffects::Collections::MajorOpposingPlayers::OnInitialize lambda player_initialized/revived	tests/GameEffects/ExternalTypes.cpp opposing_players	implemented	Caller supplies roster views and signals.
 0x2340910	GameEffects::Collections::MajorTeams::GetTypeName	tests/GameEffects/ExternalTypes.cpp major_teams	implemented	-
@@ -96,7 +96,7 @@ rva	implementation	test	status	limits
 0x23fb540	GameEffects::Collections::MajorTeams::OnInitialize lambda player change	tests/GameEffects/ExternalTypes.cpp major_teams	implemented	Caller supplies roster views and signals.
 0x2340be0	GameEffects::Collections::MajorTeams::OnPlayerRemovedFromOrAddedToGame	tests/GameEffects/ExternalTypes.cpp major_teams	implemented	Caller supplies roster views and signals.
 0x2342c50	GameEffects::Collections::TeamPlayers::GetTypeName	tests/GameEffects/ExternalTypes.cpp team_players	implemented	-
-0x2342c70	GameEffects::Collections::TeamPlayers::GetItems	tests/GameEffects/ExternalTypes.cpp team_players	implemented	Caller supplies roster views and signals.
+0x2342c70	GameEffects::Collections::TeamPlayers::GetItems	tests/GameEffects/Collections/Roster.cpp team_queries, tests/GameEffects/ExternalTypes.cpp team_players	implemented	Borrow owner for reporting team query at 0x2342c9f. Missing interface succeeds without appending. Caller supplies roster views.
 0x2342d90	GameEffects::Collections::TeamPlayers::OnInitialize	tests/GameEffects/ExternalTypes.cpp team_players	implemented	Caller supplies roster views and signals.
 0x23fc720	GameEffects::Collections::TeamPlayers::OnInitialize lambda player change	tests/GameEffects/ExternalTypes.cpp team_players	implemented	Caller supplies roster views and signals.
 0x2342f30	GameEffects::Collections::TeamPlayers::OnPlayerRemovedFromOrAddedToGame	tests/GameEffects/ExternalTypes.cpp team_players	implemented	Caller supplies roster views and signals.

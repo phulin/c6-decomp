@@ -43,7 +43,7 @@ Simulation::Modifiers::Events::ObjectInterface* City::QueryInterface(const Simul
     if (type == GameEffects::ICityInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::CityInterface*>(this);
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
     if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
-    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::TeamInterface*>(this);
+    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<GameEffects::ITeamInterface*>(this);
     if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
@@ -82,7 +82,7 @@ Simulation::Modifiers::Events::ObjectInterface* Improvement::QueryInterface(cons
     if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
     if (type == GameEffects::ICityInterface::GetInterfaceTypeId()) return GetCity() ? static_cast<Simulation::Modifiers::Events::CityInterface*>(this) : nullptr;
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
-    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::TeamInterface*>(this);
+    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<GameEffects::ITeamInterface*>(this);
     if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
@@ -108,7 +108,7 @@ Simulation::Modifiers::Id Player::GetPlayerSubValue() const { return std::bit_ca
 
 // Linux XP2 RVA 0x23ef910
 Simulation::Modifiers::Events::ObjectInterface* Team::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
-    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::TeamInterface*>(this);
+    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<GameEffects::ITeamInterface*>(this);
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
     if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
@@ -120,7 +120,7 @@ Simulation::Modifiers::Events::ObjectInterface* Unit::QueryInterface(const Simul
     if (type == GameEffects::IUnitInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::UnitInterface*>(this);
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
     if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
-    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::TeamInterface*>(this);
+    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<GameEffects::ITeamInterface*>(this);
     if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
@@ -443,7 +443,7 @@ Simulation::Modifiers::Events::Component District::GetCityComponentId() const {
 bool Team::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x23efda0
-Simulation::Modifiers::Id Team::GetTeam() const { return team; }
+GameCore::TeamTypes Team::GetTeam() const { return GameCore::TeamTypes(team); }
 
 } // namespace GameEffects::Objects
 
@@ -512,7 +512,7 @@ namespace GameEffects::Objects {
 // Linux XP2 RVA 0x23ed690
 Simulation::Modifiers::Events::ObjectInterface* Player::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
-    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::TeamInterface*>(this);
+    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<GameEffects::ITeamInterface*>(this);
     if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
@@ -525,15 +525,15 @@ Simulation::Modifiers::Events::Game* Player::EditGame() { return &objects.world.
 const Simulation::Modifiers::Events::Game* Player::GetGame() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23edac0
-Simulation::Modifiers::Id Player::GetTeam() const {
+GameCore::TeamTypes Player::GetTeam() const {
     const auto* value = GetPlayer();
-    return value ? GetGame()->GetTeam(value->GetID()) : -1;
+    return GameCore::TeamTypes(value ? GetGame()->GetTeam(value->GetID()) : -1);
 }
 
 // Linux XP2 RVA 0x23edaf0
-const std::vector<Simulation::Modifiers::Id>* Player::GetTeamPlayers() const {
+const GameCore::Player::List* Player::GetTeamPlayers() const {
     const auto id = GetTeam();
-    return id == -1 ? nullptr : GetGame()->GetTeamPlayers(id);
+    return id == GameCore::TeamTypes(-1) ? nullptr : GetGame()->GetTeamPlayers(id);
 }
 
 // Linux XP2 RVA 0x23eda40
@@ -549,15 +549,15 @@ Simulation::Modifiers::Events::Game* City::EditGame() { return &objects.world.gr
 const Simulation::Modifiers::Events::Game* City::GetGame() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23e96b0
-Simulation::Modifiers::Id City::GetTeam() const {
+GameCore::TeamTypes City::GetTeam() const {
     const auto* value = GetPlayer();
-    return value ? GetGame()->GetTeam(value->GetID()) : -1;
+    return GameCore::TeamTypes(value ? GetGame()->GetTeam(value->GetID()) : -1);
 }
 
 // Linux XP2 RVA 0x23e96e0
-const std::vector<Simulation::Modifiers::Id>* City::GetTeamPlayers() const {
+const GameCore::Player::List* City::GetTeamPlayers() const {
     const auto id = GetTeam();
-    return id == -1 ? nullptr : GetGame()->GetTeamPlayers(id);
+    return id == GameCore::TeamTypes(-1) ? nullptr : GetGame()->GetTeamPlayers(id);
 }
 
 // Linux XP2 RVA 0x23e9570
@@ -593,7 +593,7 @@ Simulation::Modifiers::Events::ObjectInterface* District::QueryInterface(const S
     if (type == GameEffects::IDistrictInterface::GetInterfaceTypeId()) return static_cast<IDistrictInterface*>(this);
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
     if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
-    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::TeamInterface*>(this);
+    if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<GameEffects::ITeamInterface*>(this);
     if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
@@ -617,15 +617,15 @@ Simulation::Modifiers::Events::Game* District::EditGame() { return &objects.worl
 const Simulation::Modifiers::Events::Game* District::GetGame() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23ea8d0
-Simulation::Modifiers::Id District::GetTeam() const {
+GameCore::TeamTypes District::GetTeam() const {
     const auto* value = GetPlayer();
-    return value ? GetGame()->GetTeam(value->GetID()) : -1;
+    return GameCore::TeamTypes(value ? GetGame()->GetTeam(value->GetID()) : -1);
 }
 
 // Linux XP2 RVA 0x23ea900
-const std::vector<Simulation::Modifiers::Id>* District::GetTeamPlayers() const {
+const GameCore::Player::List* District::GetTeamPlayers() const {
     const auto id = GetTeam();
-    return id == -1 ? nullptr : GetGame()->GetTeamPlayers(id);
+    return id == GameCore::TeamTypes(-1) ? nullptr : GetGame()->GetTeamPlayers(id);
 }
 
 // Linux XP2 RVA 0x23ea790
@@ -662,15 +662,15 @@ Simulation::Modifiers::Events::Game* Unit::EditGame() { return &objects.world.gr
 const Simulation::Modifiers::Events::Game* Unit::GetGame() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23f14c0
-Simulation::Modifiers::Id Unit::GetTeam() const {
+GameCore::TeamTypes Unit::GetTeam() const {
     const auto* value = GetPlayer();
-    return value ? GetGame()->GetTeam(value->GetID()) : -1;
+    return GameCore::TeamTypes(value ? GetGame()->GetTeam(value->GetID()) : -1);
 }
 
 // Linux XP2 RVA 0x23f14f0
-const std::vector<Simulation::Modifiers::Id>* Unit::GetTeamPlayers() const {
+const GameCore::Player::List* Unit::GetTeamPlayers() const {
     const auto id = GetTeam();
-    return id == -1 ? nullptr : GetGame()->GetTeamPlayers(id);
+    return id == GameCore::TeamTypes(-1) ? nullptr : GetGame()->GetTeamPlayers(id);
 }
 
 // Linux XP2 RVA 0x23f1350
@@ -760,15 +760,15 @@ const Simulation::Modifiers::Events::Player* Improvement::GetPlayer() const { re
 GameCore::PlayerTypes Improvement::GetPlayerId() const { return GameCore::PlayerTypes(reference.owner); }
 
 // Linux XP2 RVA 0x23ed140
-Simulation::Modifiers::Id Improvement::GetTeam() const {
+GameCore::TeamTypes Improvement::GetTeam() const {
     const auto* value = GetPlayer();
-    return value ? GetGame()->GetTeam(value->GetID()) : -1;
+    return GameCore::TeamTypes(value ? GetGame()->GetTeam(value->GetID()) : -1);
 }
 
 // Linux XP2 RVA 0x23ed170
-const std::vector<Simulation::Modifiers::Id>* Improvement::GetTeamPlayers() const {
+const GameCore::Player::List* Improvement::GetTeamPlayers() const {
     const auto id = GetTeam();
-    return id == -1 ? nullptr : GetGame()->GetTeamPlayers(id);
+    return id == GameCore::TeamTypes(-1) ? nullptr : GetGame()->GetTeamPlayers(id);
 }
 
 // Linux XP2 RVA 0x23ed000
@@ -812,9 +812,9 @@ GameCore::PlayerTypes Team::GetPlayerId() const {
 }
 
 // Linux XP2 RVA 0x23efdc0
-const std::vector<Simulation::Modifiers::Id>* Team::GetTeamPlayers() const {
+const GameCore::Player::List* Team::GetTeamPlayers() const {
     const auto id = GetTeam();
-    return id == -1 ? nullptr : GetGame()->GetTeamPlayers(id);
+    return id == GameCore::TeamTypes(-1) ? nullptr : GetGame()->GetTeamPlayers(id);
 }
 
 } // namespace GameEffects::Objects

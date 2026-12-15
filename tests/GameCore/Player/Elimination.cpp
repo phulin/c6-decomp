@@ -237,7 +237,7 @@ void test_alive() {
           f.at_configuration == std::vector<Id>{2, 0, 3, 1} &&
           f.game.lists.majors == std::vector<Id>{2, 1} &&
           f.processor.alive_order == std::vector<Id>{2, 3, 1} &&
-          f.game.lists.teams.at(0) == std::vector<Id>{0} &&
+          f.game.lists.teams.at(GameCore::TeamTypes(0)) == GameCore::Player::List{&f.game.players[0]} &&
           f.transfers.alive.empty() && f.transfers.ever_alive.at(0) == &city.faith &&
           !p.turn_complete, "roster and historical views after death");
     f.processor.alive_order.clear();
@@ -531,7 +531,7 @@ void test_diplomatic_victory() {
     check(absent.Initialize(params) && absent.Test() == GameEffects::RequirementState::NotMet &&
           !absent.GetProgress(current, total) && current == 1 && total == 2,
           "missing list does not mean permanent failure");
-    f.game.EditTeamPlayers(9);
+    f.game.EditTeamPlayers(GameCore::TeamTypes(9));
     check(absent.GetProgress(current, total) && !current && total == 20 &&
           absent.Test() == GameEffects::RequirementState::NotMet, "empty list has zero progress");
 
@@ -551,9 +551,9 @@ void test_diplomatic_victory() {
     check(points.DiplomaticVictoryPointsRequired() == 20, "stock diplomatic threshold");
     f.config.slots[1].team = 0;
     f.game.InitializeLists();
-    auto& members = f.game.EditTeamPlayers(0);
-    members.insert(members.begin(), -1);
-    members.push_back(2);
+    auto& members = f.game.EditTeamPlayers(GameCore::TeamTypes(0));
+    members.insert(members.begin(), nullptr);
+    members.push_back(&f.game.players[2]);
     f.processor.players[2].alive = false;
     a.ChangeDiplomaticVictoryPoints() = -1;
     b.ChangeDiplomaticVictoryPoints() = -257;

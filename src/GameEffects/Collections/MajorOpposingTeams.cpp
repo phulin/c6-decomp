@@ -34,7 +34,7 @@ bool MajorOpposingTeams::GetItems(Simulation::Modifiers::Objects& items) {
     items.reserve(players.size());
     for (const auto id : players) {
         const auto team = game.GetTeam(id);
-        if (game.turn_state(id).IsAlive() && team != team_)
+        if (game.turn_state(id).IsAlive() && team != int(m_eTeam))
             items.push_back(Simulation::Modifiers::Events::MakeObject(*data_.team_objects, team));
     }
     std::sort(items.begin(), items.end());
@@ -45,9 +45,11 @@ bool MajorOpposingTeams::GetItems(Simulation::Modifiers::Objects& items) {
 // Linux XP2 RVA 0x2340280
 bool MajorOpposingTeams::OnInitialize() {
     if (!data_.team_objects) return false;
-    const auto* team = dynamic_cast<const Simulation::Modifiers::Events::TeamInterface*>(GetOwner().get());
+    const auto owner = GetOwner();
+    IModifierObject* object = owner.get();
+    const auto* team = object ? object->QueryInterface<ITeamInterface>() : nullptr;
     if (!team) return false;
-    team_ = team->GetTeam();
+    m_eTeam = team->GetTeam();
     auto& signals = data_.team_objects->world.grants.game.GetSignals();
     Disconnect();
     // Linux XP2 RVA 0x23fb060
@@ -62,7 +64,7 @@ bool MajorOpposingTeams::OnInitialize() {
 // Linux XP2 RVA 0x2340480
 void MajorOpposingTeams::OnPlayerRemovedFromOrAddedToGame(Simulation::Modifiers::Id id) {
     auto& game = data_.team_objects->world.grants.game;
-    if (game.IsMajor(id) && game.GetTeam(id) != team_) Invalidate();
+    if (game.IsMajor(id) && game.GetTeam(id) != int(m_eTeam)) Invalidate();
 }
 
 } // namespace GameEffects::Collections

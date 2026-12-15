@@ -19,15 +19,15 @@ rva	implementation	test	status	limits
 0x2340060	GameEffects::Collections::MajorOpposingTeams::~MajorOpposingTeams	tests/GameEffects/ExternalTypes.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
 0x2340100	GameEffects::Collections::MajorOpposingTeams::~MajorOpposingTeams	tests/GameEffects/ExternalTypes.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
 0x2340160	GameEffects::Collections::MajorOpposingTeams::GetItems	tests/GameEffects/ExternalTypes.cpp	implemented	-
-0x2340280	GameEffects::Collections::MajorOpposingTeams::OnInitialize	tests/GameEffects/ExternalTypes.cpp	implemented	-
+0x2340280	GameEffects::Collections::MajorOpposingTeams::OnInitialize	tests/GameEffects/ExternalTypes.cpp live_teams	implemented	Copy owner, query ITeamInterface at 0x23402c1 and cache GetTeam before binding signals. Missing interface fails.
 0x2340480	GameEffects::Collections::MajorOpposingTeams::OnPlayerRemovedFromOrAddedToGame	tests/GameEffects/ExternalTypes.cpp	implemented	-
 0x2340d50	GameEffects::Collections::OwnerPlayer::GetItems	tests/GameEffects/ExternalTypes.cpp	implemented	-
-0x2340db0	GameEffects::Collections::OwnerPlayer::OnInitialize	tests/GameEffects/ExternalTypes.cpp	implemented	-
+0x2340db0	GameEffects::Collections::OwnerPlayer::OnInitialize	tests/GameEffects/ExternalTypes.cpp inferred_owners	implemented	Borrow owner. Query IPlayerInterface at 0x2340dc2 with reporting. Missing interface preserves m_Object. Move the primary object into the cache even on a null lookup. Standalone roster supplies the object pool.
 0x2340e70	GameEffects::Collections::OwnerUnit::GetItems	tests/GameEffects/ExternalTypes.cpp	implemented	-
-0x2340ed0	GameEffects::Collections::OwnerUnit::OnInitialize	tests/GameEffects/ExternalTypes.cpp	implemented	-
+0x2340ed0	GameEffects::Collections::OwnerUnit::OnInitialize	tests/GameEffects/ExternalTypes.cpp inferred_owners	implemented	Borrow owner. Query IUnitInterface at 0x2340ee2 with reporting. Missing interface preserves m_Object. Move the primary object into the cache even on a null lookup. Standalone roster supplies the object pool.
 0x23425a0	GameEffects::Collections::TeamCapitalCities::~TeamCapitalCities	tests/GameEffects/ExternalTypes.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
 0x2342610	GameEffects::Collections::TeamCapitalCities::~TeamCapitalCities	tests/GameEffects/ExternalTypes.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
-0x2342650	GameEffects::Collections::TeamCapitalCities::GetItems	tests/GameEffects/ExternalTypes.cpp	implemented	Live slot maps. An absent manager contributes no items.
+0x2342650	GameEffects::Collections::TeamCapitalCities::GetItems	tests/GameEffects/ExternalTypes.cpp live_subjects	implemented	GetAlive then borrow owner and query ITeamInterface at 0x2342680 with reporting. Missing interface succeeds without appending. Host uses live slot maps and skips absent managers.
 0x2342830	GameEffects::Collections::TeamCapitalCities::OnInitialize	tests/GameEffects/ExternalTypes.cpp	implemented	-
 0x2342970	GameEffects::Collections::TeamCapitalCities::OnPlayerCapitalCityChanged	tests/GameEffects/ExternalTypes.cpp	implemented	-
 0x2342980	GameEffects::Collections::TeamCapitalCities::OnPlayerRemovedFromGame	tests/GameEffects/ExternalTypes.cpp	implemented	-
@@ -39,7 +39,7 @@ rva	implementation	test	status	limits
 0x2342b80	GameEffects::Collections::TeamCapturedCities::GetItems	tests/GameEffects/ExternalTypes.cpp	implemented	-
 0x2342f40	GameEffects::Collections::TeamUnits::~TeamUnits	tests/GameEffects/ExternalTypes.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
 0x2342fb0	GameEffects::Collections::TeamUnits::~TeamUnits	tests/GameEffects/ExternalTypes.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
-0x2342ff0	GameEffects::Collections::TeamUnits::GetItems	tests/GameEffects/ExternalTypes.cpp	implemented	Live slot maps. An absent manager contributes no items.
+0x2342ff0	GameEffects::Collections::TeamUnits::GetItems	tests/GameEffects/ExternalTypes.cpp live_subjects	implemented	GetAlive then borrow owner and query ITeamInterface at 0x234301f with reporting. Missing interface succeeds without appending. Host uses live slot maps and skips absent managers.
 0x23431f0	GameEffects::Collections::TeamUnits::OnInitialize	tests/GameEffects/ExternalTypes.cpp	implemented	-
 0x2343330	GameEffects::Collections::TeamUnits::OnUnitCreatedOrDestroyed	tests/GameEffects/ExternalTypes.cpp	implemented	-
 0x239e6d0	GameEffects::Collections::PlayerCapturedCities::~PlayerCapturedCities	tests/GameEffects/ExternalTypes.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
@@ -55,12 +55,12 @@ rva	implementation	test	status	limits
 0x239fd80	GameEffects::Collections::PlayerUnitCombatResults::OnCombatOccurred	tests/GameEffects/PlotEvents.cpp	implemented	Checks attacker then defender. A matching result constructs one temporary wrapper with three gameplay RNG draws. Computed C++ checks only.
 0x239fe30	GameEffects::Collections::TeamCities::~TeamCities	tests/GameEffects/ExternalTypes.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
 0x239fea0	GameEffects::Collections::TeamCities::~TeamCities	tests/GameEffects/ExternalTypes.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
-0x239fee0	GameEffects::Collections::TeamCities::GetItems	tests/GameEffects/ExternalTypes.cpp	implemented	Live slot maps. An absent manager contributes no items.
+0x239fee0	GameEffects::Collections::TeamCities::GetItems	tests/GameEffects/ExternalTypes.cpp live_subjects	implemented	GetAlive then borrow owner and query ITeamInterface at 0x239ff0f with reporting. Missing interface succeeds without appending. Host uses live slot maps and skips absent managers.
 0x23a00e0	GameEffects::Collections::TeamCities::OnInitialize	tests/GameEffects/ExternalTypes.cpp	implemented	Absent city transfer state means no transfer.
 0x23a0220	GameEffects::Collections::TeamCities::OnCityBuiltOrDestroyed	tests/GameEffects/ExternalTypes.cpp	implemented	-
 0x23a0230	GameEffects::Collections::TeamDistricts::~TeamDistricts	tests/GameEffects/ExternalTypes.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
 0x23a02a0	GameEffects::Collections::TeamDistricts::~TeamDistricts	tests/GameEffects/ExternalTypes.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
-0x23a02e0	GameEffects::Collections::TeamDistricts::GetItems	tests/GameEffects/ExternalTypes.cpp	implemented	Live slot maps. An absent manager contributes no items.
+0x23a02e0	GameEffects::Collections::TeamDistricts::GetItems	tests/GameEffects/ExternalTypes.cpp live_subjects	implemented	GetAlive then borrow owner and query ITeamInterface at 0x23a030f with reporting. Missing interface succeeds without appending. Host uses live slot maps and skips absent managers.
 0x23a04f0	GameEffects::Collections::TeamDistricts::OnInitialize	tests/GameEffects/ExternalTypes.cpp	implemented	-
 0x23a0630	GameEffects::Collections::TeamDistricts::OnDistrictConstructedOrDestroyed	tests/GameEffects/ExternalTypes.cpp	implemented	-
 0x23f9f90	GameEffects::Collections::AllCapitalCities::OnInitialize	tests/GameEffects/ExternalTypes.cpp	implemented	-
@@ -92,3 +92,5 @@ rva	implementation	test	status	limits
 0x256fb30	GameEffects::Collections::PlayerUnitCombatResults::PlayerUnitCombatResults	tests/GameEffects/PlotEvents.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
 0x25704c0	GameEffects::Collections::TeamCities::TeamCities	tests/GameEffects/ExternalTypes.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
 0x2570d90	GameEffects::Collections::TeamDistricts::TeamDistricts	tests/GameEffects/ExternalTypes.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x241f270	GameEffects::IModifierObject::QueryInterface<GameEffects::ITeamInterface>	tests/GameEffects/Collections/Roster.cpp team_queries, tests/GameEffects/ExternalTypes.cpp live_subjects	implemented	Dispatch the team GUID at virtual slot 0x18 with report true. Return the borrowed interface, including delegated or null results. Computed C++ checks only.
+0x242fc40	GameEffects::ITeamInterface::ITeamInterface	tests/GameEffects/Collections/Roster.cpp team_queries, tests/GameEffects/Objects/EffectOwners.cpp live_owners	implemented	DWARF base IModifierObjectInterface. Constructor sets the vptr. GetTeam and GetTeamPlayers use TeamTypes and the borrowed Player::List. Host C++ ABI.

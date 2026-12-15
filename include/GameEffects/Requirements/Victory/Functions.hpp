@@ -2,15 +2,14 @@
 
 #include "GameEffects/Requirements/ScenarioVictory.hpp"
 #include <functional>
-#include <map>
 
 namespace GameEffects::Requirements::Victory {
 
 using Bindings = Simulation::Requirements::ScenarioBindings;
 using Metric = Simulation::Requirements::PlayerMetric;
 using Game = Simulation::Initialization::Initializer;
-using Members = std::vector<int>;
-using Teams = std::map<int, Members>;
+using Members = GameCore::Player::List;
+using Teams = GameCore::Player::TeamMap;
 using GetScoreFunction = std::function<unsigned int(GameCore::Player::Instance*)>;
 using TeamScoreVec = std::vector<std::pair<const Members*, int>>;
 

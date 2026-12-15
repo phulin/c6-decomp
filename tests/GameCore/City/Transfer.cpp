@@ -2854,7 +2854,7 @@ void conquest_requirements() {
     f.config.slots[0].team = f.config.slots[1].team = 7;
     f.config.slots[2].team = 8;
     f.config.slots[3].team = 9;
-    f.game.lists.teams[7] = {0, 1};
+    f.game.EditTeamPlayers(GameCore::TeamTypes(7)) = {&f.game.players[0], &f.game.players[1]};
     a.identity.original_owner = 3;
     b.identity.original_owner = 6;
     check(!p.GetNumOriginalCities() && !p.GetNumCapturedCityStates(), "major and barbarian excluded");

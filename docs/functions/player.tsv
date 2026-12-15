@@ -24,7 +24,7 @@ rva	implementation	test	status	limits
 0x2423740	Simulation::Initialization::Initializer::GetWasEverAliveMajorIDs	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
 0x2425460	Simulation::Initialization::Initializer::GetWasEverAliveMinorsCount	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
 0x24273f0	Simulation::Initialization::Initializer::GetWasEverAlive	tests/GameCore/Game/Initialization.cpp test_player_lists, test_archived_roster	implemented	Native pointer list represented by IDs in allocation order.
-0x24274a0	Simulation::Initialization::Initializer::GetTeamPlayersMap	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Team members represented by IDs in historical major order.
+0x24274a0	Simulation::Initialization::Initializer::GetTeamPlayersMap	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Borrow the EASTL TeamMap shared with the initializer. Each Player::List holds historical major player pointers in allocation order.
 0x242d200	Simulation::Initialization::Initializer::GetWasEverAliveMinors	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Native pointer list represented by IDs in allocation order.
 0x256d6a0	Simulation::Initialization::Initializer::GetPlayer	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Const lookup, IDs 0 through 64.
 0x263d5d0	Simulation::Initialization::Initializer::GetWasEverAliveMajors	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Native pointer list represented by IDs in allocation order.

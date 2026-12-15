@@ -534,7 +534,7 @@ void test_startup() {
     f.game.InitializePlayers();
     expect(f.game.lists.majors == std::vector<Id>{0, 1} && f.game.lists.minors == std::vector<Id>{2, 3} &&
            f.game.lists.free == std::vector<Id>{62} && f.game.lists.barbarians == std::vector<Id>{63} &&
-           f.game.lists.teams.at(8) == std::vector<Id>{0, 1} && f.gameplay.calls == 10,
+           f.game.lists.teams.at(GameCore::TeamTypes(8)) == GameCore::Player::List{&f.game.players[0], &f.game.players[1]} && f.gameplay.calls == 10,
            "resolved choices feed actual startup roster");
 }
 

@@ -90,10 +90,43 @@ void items(GameEffects::Collections::SimpleCollection& c, const Objects& expecte
     check(c.Items(out) && out == expected, "ordered collection snapshot");
 }
 
-struct TeamSubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::TeamInterface {
-    Id GetTeam() const override { return 4; }
-    const std::vector<Id>* GetTeamPlayers() const override { return nullptr; }
+struct TeamSubject final : GameEffects::Objects::ModifierObject, GameEffects::ITeamInterface {
+    GameCore::TeamTypes GetTeam() const override { return GameCore::TeamTypes(4); }
+    GameEffects::IModifierObjectInterface* QueryInterface(const GameEffects::ModifierObjectInterfaceTypeId& id, bool) override {
+        return id == GameEffects::ITeamInterface::GetInterfaceTypeId() ? this : nullptr;
+    }
+    const GameCore::Player::List* GetTeamPlayers() const override { return nullptr; }
 };
+
+void team_queries() {
+    struct Delegate final : GameEffects::Objects::ModifierObject {
+        TeamSubject team;
+        bool available = true;
+        std::vector<long> references;
+        GameEffects::IModifierObjectInterface* QueryInterface(
+            const GameEffects::ModifierObjectInterfaceTypeId& id, bool report) override {
+            check(report && id == GameEffects::ITeamInterface::GetInterfaceTypeId(), "team GUID and report flag");
+            references.push_back(weak_from_this().use_count());
+            return available ? &team : nullptr;
+        }
+    };
+    auto owner = std::make_shared<Delegate>();
+    col::Roster roster;
+    col::Player member{object(1), 1}, rival{object(2), 2};
+    member.team = 4;
+    rival.team = 3;
+    roster.majors = roster.alive = {&rival, &member};
+    GameEffects::Collections::TeamPlayers players(roster);
+    GameEffects::Collections::MajorOpposingPlayers opponents(roster);
+    check(players.Initialize(owner) && owner->references.empty(), "snapshot defers query");
+    items(players, {member.object});
+    check(opponents.Initialize(owner), "opponents cache delegated team");
+    owner->available = false;
+    items(players, {});
+    items(opponents, {rival.object});
+    check(owner->references == std::vector<long>{2, 4, 3},
+          "snapshot borrows owner, opponent initialization keeps a local shared reference");
+}
 
 template<class T>
 void lifecycle(col::Roster& roster, const Object& owner, auto&... signals) {
@@ -331,6 +364,7 @@ void streams() {
 
 int main() {
     try {
+        team_queries();
         lifetimes();
         factories();
         players();

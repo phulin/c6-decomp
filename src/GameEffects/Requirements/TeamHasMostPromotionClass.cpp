@@ -142,7 +142,7 @@ void TeamHasMostPromotionClass::PushTextArguments(GameEffects::LocalizedString &
 }
 
 // Linux XP2 RVA 0x2393d50
-bool TeamHasMostPromotionClass::CheckUnitCount(int& count, std::vector<const std::vector<int>*>& tied) const {
+bool TeamHasMostPromotionClass::CheckUnitCount(int& count, std::vector<const GameCore::Player::List*>& tied) const {
     if (!data_.IsGame(GetContext())) return false;
     const auto* members = data_.TeamPlayers(GetSubject());
     if (!members) return false;
@@ -182,7 +182,7 @@ TeamHasMostPromotionClass::~TeamHasMostPromotionClass() { Disconnect(handles_); 
 // Linux XP2 RVA 0x23942b0
 GameEffects::RequirementState TeamHasMostPromotionClass::Test() {
     int count;
-    std::vector<const std::vector<int>*> tied;
+    std::vector<const GameCore::Player::List*> tied;
     if (!CheckUnitCount(count, tied)) return GameEffects::RequirementState::NotMet;
     if (tied.empty()) return GameEffects::RequirementState::Met;
     const auto subject = data_.TeamPlayers(GetSubject());
@@ -199,29 +199,32 @@ GameEffects::RequirementState TeamHasMostPromotionClass::Test() {
 }
 
 // Linux XP2 RVA 0x2394480
-unsigned TeamHasMostPromotionClass::CountTeamScore(const std::vector<int>* members) const {
+unsigned TeamHasMostPromotionClass::CountTeamScore(const GameCore::Player::List* members) const {
     unsigned result = 0;
     if (members) std::ranges::for_each(*members,
         // Linux XP2 RVA 0x2409070
-        [&](int player) { result += data_.world.GetScore(player); });
+        [&](const auto* player) { result += data_.world.GetScore(player->GetID()); });
     return result;
 }
 
 // Linux XP2 RVA 0x2394500
-int TeamHasMostPromotionClass::FindLowestPlayerID(const std::vector<int>* members) const {
+int TeamHasMostPromotionClass::FindLowestPlayerID(const GameCore::Player::List* members) const {
     int result = -1;
     if (members) std::ranges::for_each(*members,
         // Linux XP2 RVA 0x2409090
-        [&](int player) { if (result == -1 || player < result) result = player; });
+        [&](const auto* player) {
+            const int id = player->GetID();
+            if (result == -1 || id < result) result = id;
+        });
     return result;
 }
 
 // Linux XP2 RVA 0x2394580
-unsigned TeamHasMostPromotionClass::CountPromotionClass(const std::vector<int>* members) const {
+unsigned TeamHasMostPromotionClass::CountPromotionClass(const GameCore::Player::List* members) const {
     unsigned result = 0;
     if (members) std::ranges::for_each(*members,
         // Linux XP2 RVA 0x2409020
-        [&](int player) { result += data_.GetNumUnitsOfPromotionClass(player, m_promotionClass); });
+        [&](const auto* player) { result += data_.GetNumUnitsOfPromotionClass(player->GetID(), m_promotionClass); });
     return result;
 }
 

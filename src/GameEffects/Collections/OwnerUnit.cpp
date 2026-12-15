@@ -32,7 +32,8 @@ bool OwnerUnit::GetItems(Simulation::Modifiers::Objects& items) {
 
 // Linux XP2 RVA 0x2340ed0
 bool OwnerUnit::OnInitialize() {
-    const auto* owner = dynamic_cast<const Simulation::Modifiers::Events::UnitInterface*>(GetOwner().get());
+    IModifierObject* object = GetOwner().get();
+    const auto* owner = object ? object->QueryInterface<IUnitInterface>() : nullptr;
     if (!owner || !data_.team_objects) return false;
     m_Object = data_.team_objects->MakeObject(owner->GetUnit());
     return bool(m_Object);

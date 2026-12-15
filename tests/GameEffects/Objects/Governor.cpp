@@ -60,7 +60,7 @@ void identity() {
           obj.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) == static_cast<event::GameInterface*>(&obj) &&
           obj.QueryInterface(GameEffects::IPlayerInterface::GetInterfaceTypeId(), true) == static_cast<event::PlayerInterface*>(&obj) &&
           obj.QueryInterface(GameEffects::IPlotInterface::GetInterfaceTypeId(), true) == static_cast<event::PlotInterface*>(&obj) &&
-          obj.QueryInterface(GameEffects::ITeamInterface::GetInterfaceTypeId(), true) == static_cast<event::TeamInterface*>(&obj),
+          obj.QueryInterface(GameEffects::ITeamInterface::GetInterfaceTypeId(), true) == static_cast<GameEffects::ITeamInterface*>(&obj),
           "governor exposes six distinct interfaces even before assignment");
     check(!obj.QueryInterface(obj.GetTypeId(), false) && !misses &&
           !obj.QueryInterface(obj.GetTypeId(), true) && misses == 1, "optional unsupported interface report");
@@ -115,8 +115,8 @@ void live_owner() {
     player.game = &game;
     live.processor.players[0].valid = true;
     live.config.slots[0].team = 8;
-    auto& members = game.EditTeamPlayers(8);
-    members = {1, 0};
+    auto& members = game.EditTeamPlayers(GameCore::TeamTypes(8));
+    members = {&game.players[1], &game.players[0]};
     f.player.parent = &player;
     f.world.map = &live.map;
     f.site.city = &live.city;
@@ -132,10 +132,10 @@ void live_owner() {
     f.g->assigned = f.site.key();
     check(owner.EditGame() == &game && owner.GetGame() == &game &&
           owner.GetPlayer() == &player && owner.EditPlayer() == &player &&
-          owner.GetTeam() == 8 && owner.GetTeamPlayers() == &members &&
+          owner.GetTeam() == GameCore::TeamTypes(8) && owner.GetTeamPlayers() == &members &&
           owner.GetPlotLocation() == f.city.location, "foreign site retains governor player and team");
     game.player_to_index[0] = -1;
-    check(!owner.EditPlayer() && !owner.GetPlayer() && owner.GetTeam() == -1 &&
+    check(!owner.EditPlayer() && !owner.GetPlayer() && owner.GetTeam() == GameCore::TeamTypes(-1) &&
           !owner.GetTeamPlayers(), "unmapped owner");
     GameEffects::Objects::Governor empty(f.manager, nullptr, 0, 0);
     check(!empty.GetPlayer() && !empty.EditPlayer(), "invalid component");

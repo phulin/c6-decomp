@@ -17,7 +17,7 @@ public:
 
 private:
     void OnPlayerRemovedFromOrAddedToGame(Simulation::Modifiers::Id);
-    Simulation::Modifiers::Id team_{};
+    GameCore::TeamTypes m_eTeam{};
 };
 
 } // namespace GameEffects::Collections

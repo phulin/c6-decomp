@@ -1160,20 +1160,20 @@ bool Initializer::IsHuman(Id id) const {
 }
 
 // Linux XP2 RVA 0x2b51f30
-std::vector<Id>& Initializer::EditTeamPlayers(Id team) {
+GameCore::Player::List& Initializer::EditTeamPlayers(GameCore::TeamTypes team) {
     return lists.teams[team];
 }
 
 // Linux XP2 RVA 0x2b52940
-const std::vector<Id>* Initializer::GetTeamPlayers(Id team) const {
+const GameCore::Player::List* Initializer::GetTeamPlayers(GameCore::TeamTypes team) const {
     const auto& teams = GetTeamPlayersMap();
     const auto it = teams.find(team);
     return it == teams.end() ? nullptr : &it->second;
 }
 
 // Linux XP2 RVA 0x2b529b0
-Id Initializer::GetListTeamID(const std::vector<Id>* members) const {
-    return !members || members->empty() ? -1 : GetTeam(members->front());
+GameCore::TeamTypes Initializer::GetListTeamID(const GameCore::Player::List* members) const {
+    return GameCore::TeamTypes(!members || members->empty() ? -1 : GetTeam(members->front()->GetID()));
 }
 
 // Linux XP2 RVA 0x2b51570
@@ -1196,11 +1196,12 @@ void Initializer::InitializeLists() {
             else if (slot.level == free_cities) lists.free.push_back(id);
             else lists.minors.push_back(id);
         }
-        if (!(id == scratch_id ? scratch_player : players[id]).WasEverAlive()) continue;
+        auto& player = id == scratch_id ? scratch_player : players[id];
+        if (!player.WasEverAlive()) continue;
         lists.ever_alive.push_back(id);
         if (slot.IsMajor()) {
             lists.ever_majors.push_back(id);
-            if (const Id team = GetTeam(id); team != -1) EditTeamPlayers(team).push_back(id);
+            if (const Id team = GetTeam(id); team != -1) EditTeamPlayers(GameCore::TeamTypes(team)).push_back(&player);
         } else if (slot.level != barbarian && slot.level != free_cities) {
             lists.ever_minors.push_back(id);
         }

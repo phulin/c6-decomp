@@ -32,7 +32,8 @@ bool OwnerPlayer::GetItems(Simulation::Modifiers::Objects& items) {
 
 // Linux XP2 RVA 0x2340db0
 bool OwnerPlayer::OnInitialize() {
-    const auto* owner = dynamic_cast<const Simulation::Modifiers::Events::PlayerInterface*>(GetOwner().get());
+    IModifierObject* object = GetOwner().get();
+    const auto* owner = object ? object->QueryInterface<IPlayerInterface>() : nullptr;
     if (!owner || !data_.team_objects) return false;
     m_Object = data_.team_objects->MakeObject(owner->GetPlayer());
     return bool(m_Object);

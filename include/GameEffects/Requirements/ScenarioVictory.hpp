@@ -38,7 +38,7 @@ struct ScenarioBindings {
     bool Register(GameEffects::RequirementSystem&, std::uint32_t, std::string_view);
     std::optional<int> Player(const Object&) const;
     std::optional<int> Team(const Object&) const;
-    const std::vector<int>* TeamPlayers(const Object&) const;
+    const GameCore::Player::List* TeamPlayers(const Object&) const;
     bool IsGame(const Object&) const;
     const GameCore::Player::Stats& Stats(int) const;
     unsigned GetAICitiesCaptured(int player, bool never_human) const;

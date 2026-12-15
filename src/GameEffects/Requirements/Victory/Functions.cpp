@@ -8,7 +8,7 @@ namespace GameEffects::Requirements::Victory {
 // Linux XP2 RVA 0x2392830
 unsigned CalcTeamPointsSum(const Members* members, const Bindings& data, Metric metric) {
     unsigned sum = 0;
-    if (members) for (int player : *members) sum += metric(data, player);
+    if (members) for (const auto* player : *members) sum += metric(data, player->GetID());
     return sum;
 }
 
@@ -94,7 +94,7 @@ void CalculatePoints(TeamScoreVec& points, const Teams& teams, const Bindings& d
 // Linux XP2 RVA 0x2392b30
 int GetScoreForTeam(const TeamScoreVec& scores, const Game& game, int team) {
     for (auto [members, score] : scores)
-        if (game.GetListTeamID(members) == team) return score;
+        if (game.GetListTeamID(members) == GameCore::TeamTypes(team)) return score;
     return -1;
 }
 
@@ -107,7 +107,7 @@ void FilterByHighestScore(TeamScoreVec& scores) {
 
 // Linux XP2 RVA 0x2392c40
 bool ContainsTeam(const TeamScoreVec& scores, const Game& game, int team) {
-    return std::ranges::any_of(scores, [&](auto row) { return game.GetListTeamID(row.first) == team; });
+    return std::ranges::any_of(scores, [&](auto row) { return game.GetListTeamID(row.first) == GameCore::TeamTypes(team); });
 }
 
 // Linux XP2 RVA 0x23930f0
@@ -122,7 +122,10 @@ void CalculatePoints(TeamScoreVec& points, const TeamScoreVec& tied, const Bindi
 // Linux XP2 RVA 0x2393210
 int FindLowestPlayerID(const Members* members) {
     int result = -1;
-    if (members) for (int p : *members) if (result == -1 || p < result) result = p;
+    if (members) for (const auto* player : *members) {
+        const int id = player->GetID();
+        if (result == -1 || id < result) result = id;
+    }
     return result;
 }
 
@@ -135,7 +138,7 @@ bool CheckTeamPointsSumLead(const Bindings& data, const Simulation::Requirements
     if (!team || !members) return false;
     points = static_cast<int>(CalcTeamPointsSum(members, data, metric));
     for (const auto& [id, other] : data.world.game.GetTeamPlayersMap()) {
-        if (id == *team) continue;
+        if (int(id) == *team) continue;
         const int score = static_cast<int>(CalcTeamPointsSum(&other, data, metric));
         if (score > points) return false;
         if (score == points) tied.push_back(&other);
@@ -151,8 +154,9 @@ bool ScoreTieBreaker(TeamScoreVec& scores, const Simulation::Victory::TeamWorld&
         for (auto& [members, score] : scores) {
             unsigned sum = 0;
             if (members) {
-                for (int p : *members) {
-                    if (p == -1) continue;
+                for (const auto* player : *members) {
+                    if (!player) continue;
+                    const auto p = player->GetID();
                     sum += item ? world.GetScoring(p).GetRawScore(*item) : world.GetScore(p);
                 }
             }
@@ -172,9 +176,9 @@ bool ScoreTieBreaker(TeamScoreVec& scores, const Simulation::Victory::TeamWorld&
     }
     // The comparator at 0x23f9060 takes the absolute team ID.
     auto first = std::ranges::min_element(scores, {}, [&](auto row) {
-        return std::abs(game.GetListTeamID(row.first));
+        return std::abs(int(game.GetListTeamID(row.first)));
     });
-    return first != scores.end() && game.GetListTeamID(first->first) == team;
+    return first != scores.end() && game.GetListTeamID(first->first) == GameCore::TeamTypes(team);
 }
 
 // Linux XP2 RVA 0x2398b10

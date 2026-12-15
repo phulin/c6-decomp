@@ -11,6 +11,8 @@
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Processor.hpp"
 
+#include <EASTL/fixed_vector.h>
+#include <EASTL/hash_map.h>
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -846,7 +848,7 @@ namespace Simulation::Initialization {
 struct Lists {
     std::vector<Id> alive, majors, minors, barbarians, free;
     std::vector<Id> ever_alive, ever_majors, ever_minors;
-    std::map<Id, std::vector<Id>> teams;
+    GameCore::Player::TeamMap teams;
 };
 
 enum class StartType : Id { empty, player, leader, civilization, random_major, random_minor };
@@ -1103,7 +1105,7 @@ struct Initializer {
     [[nodiscard]] Hash GetWasEverAliveCount() const noexcept;
     [[nodiscard]] Hash GetWasEverAliveMajorsCount() const noexcept;
     [[nodiscard]] Hash GetWasEverAliveMinorsCount() const noexcept;
-    [[nodiscard]] const std::map<Id, std::vector<Id>>& GetTeamPlayersMap() const noexcept;
+    [[nodiscard]] const GameCore::Player::TeamMap& GetTeamPlayersMap() const noexcept;
     GameCore::Player::Instance* GetScratchPlayer(bool refresh);
     void ReleaseScratchPlayer();
     void DeallocateInstance(Id id, GameCore::Player::Instance* instance);
@@ -1136,9 +1138,9 @@ struct Initializer {
     [[nodiscard]] bool IsHuman(Id id) const;
     void ClearLists();
     void InitializeLists();
-    std::vector<Id>& EditTeamPlayers(Id team);
-    [[nodiscard]] const std::vector<Id>* GetTeamPlayers(Id team) const;
-    [[nodiscard]] Id GetListTeamID(const std::vector<Id>* members) const;
+    GameCore::Player::List& EditTeamPlayers(GameCore::TeamTypes team);
+    [[nodiscard]] const GameCore::Player::List* GetTeamPlayers(GameCore::TeamTypes team) const;
+    [[nodiscard]] GameCore::TeamTypes GetListTeamID(const GameCore::Player::List* members) const;
     void SetLocalPlayer(Id id);
     void InitializeLocalPlayer();
     void SetEra(Id id, Hash era);

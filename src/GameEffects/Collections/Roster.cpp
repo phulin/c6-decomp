@@ -160,9 +160,10 @@ bool MajorOpposingPlayers::GetItems(Simulation::Modifiers::Objects& out) {
 // Linux XP2 RVA 0x233fe40
 bool MajorOpposingPlayers::OnInitialize() {
     const auto owner = GetOwner();
-    const auto* team = dynamic_cast<const Simulation::Modifiers::Events::TeamInterface*>(owner.get());
+    IModifierObject* object = owner.get();
+    const auto* team = object ? object->QueryInterface<ITeamInterface>() : nullptr;
     if (!team) return false;
-    m_eTeam = static_cast<GameCore::TeamTypes>(team->GetTeam());
+    m_eTeam = team->GetTeam();
     Disconnect();
     m_OnPlayerRemovedFromGameEventHandle = data_.player_destroyed.SubscribeHandle(
         // Linux XP2 RVA 0x23fad10
@@ -213,9 +214,10 @@ std::string_view TeamPlayers::GetTypeName() { return "COLLECTION_TEAM_PLAYERS"; 
 
 // Linux XP2 RVA 0x2342c70
 bool TeamPlayers::GetItems(Simulation::Modifiers::Objects& out) {
-    const auto* team = dynamic_cast<const Simulation::Modifiers::Events::TeamInterface*>(GetOwner().get());
+    IModifierObject* object = GetOwner().get();
+    const auto* team = object ? object->QueryInterface<ITeamInterface>() : nullptr;
     if (!team) return true;
-    const auto id = team->GetTeam();
+    const auto id = int(team->GetTeam());
     out.reserve(data_.alive.size());
     for (const auto* player : data_.alive)
         if (player->alive && player->team == id) out.push_back(player->object);

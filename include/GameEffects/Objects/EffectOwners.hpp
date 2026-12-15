@@ -71,11 +71,6 @@ namespace Simulation::Modifiers::Events {
 using ReligionReference = std::pair<Id, Id>;
 using BeliefReference = std::pair<Id, ReligionReference>;
 
-struct TeamInterface : ObjectInterface {
-    virtual Id GetTeam() const = 0;
-    virtual const std::vector<Id>* GetTeamPlayers() const = 0;
-};
-
 using PlayerInterface = GameEffects::IPlayerInterface;
 
 struct BeliefInterface : ObjectInterface {
@@ -98,7 +93,7 @@ struct ImprovementInterface : ObjectInterface {
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23ed590
-struct Player final : ModifierObject, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface {
+struct Player final : ModifierObject, Simulation::Modifiers::Events::GameInterface, GameEffects::ITeamInterface, Simulation::Modifiers::Events::PlayerInterface {
     bool IsTemporary() const;
     Simulation::Modifiers::Id GetPlayerSubType() const;
     Simulation::Modifiers::Id GetPlayerSubValue() const;
@@ -111,8 +106,8 @@ struct Player final : ModifierObject, Simulation::Modifiers::Events::GameInterfa
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     Simulation::Modifiers::Events::Game* EditGame() override;
     const Simulation::Modifiers::Events::Game* GetGame() const override;
-    Simulation::Modifiers::Id GetTeam() const override;
-    const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
+    GameCore::TeamTypes GetTeam() const override;
+    const GameCore::Player::List* GetTeamPlayers() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
 
     Simulation::Modifiers::Events::Objects& objects;
@@ -134,7 +129,7 @@ public:
 };
 
 // Linux XP2 RVA 0x23f0cc0
-struct Unit final : ModifierObject, Simulation::Modifiers::Events::UnitInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface, Simulation::Modifiers::Events::PlotInterface {
+struct Unit final : ModifierObject, Simulation::Modifiers::Events::UnitInterface, Simulation::Modifiers::Events::GameInterface, GameEffects::ITeamInterface, Simulation::Modifiers::Events::PlayerInterface, Simulation::Modifiers::Events::PlotInterface {
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     bool IsTemporary() const;
     Simulation::Modifiers::Id GetUnitSubType() const;
@@ -149,8 +144,8 @@ struct Unit final : ModifierObject, Simulation::Modifiers::Events::UnitInterface
     GameCore::PlayerTypes GetPlayerId() const override;
     Simulation::Modifiers::Events::Game* EditGame() override;
     const Simulation::Modifiers::Events::Game* GetGame() const override;
-    Simulation::Modifiers::Id GetTeam() const override;
-    const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
+    GameCore::TeamTypes GetTeam() const override;
+    const GameCore::Player::List* GetTeamPlayers() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     const GameCore::Map::IInstance::Plot* GetPlot() const override;
@@ -188,7 +183,7 @@ using CityInterface = GameEffects::ICityInterface;
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23e8ea0
-struct City final : ModifierObject, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface,
+struct City final : ModifierObject, Simulation::Modifiers::Events::GameInterface, GameEffects::ITeamInterface, Simulation::Modifiers::Events::PlayerInterface,
         Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::CityInterface {
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     bool IsTemporary() const;
@@ -204,8 +199,8 @@ struct City final : ModifierObject, Simulation::Modifiers::Events::GameInterface
     Simulation::Modifiers::Events::City* EditCity() override;
     Simulation::Modifiers::Events::Game* EditGame() override;
     const Simulation::Modifiers::Events::Game* GetGame() const override;
-    Simulation::Modifiers::Id GetTeam() const override;
-    const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
+    GameCore::TeamTypes GetTeam() const override;
+    const GameCore::Player::List* GetTeamPlayers() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;
@@ -232,7 +227,7 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
-struct District final : ModifierObject, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface,
+struct District final : ModifierObject, Simulation::Modifiers::Events::GameInterface, GameEffects::ITeamInterface, Simulation::Modifiers::Events::PlayerInterface,
         Simulation::Modifiers::Events::PlotInterface, IDistrictInterface, Simulation::Modifiers::Events::CityInterface {
     bool IsTemporary() const;
     Simulation::Modifiers::Id GetDistrictSubType() const;
@@ -251,8 +246,8 @@ struct District final : ModifierObject, Simulation::Modifiers::Events::GameInter
     Simulation::Modifiers::Events::City* EditCity() override;
     Simulation::Modifiers::Events::Game* EditGame() override;
     const Simulation::Modifiers::Events::Game* GetGame() const override;
-    Simulation::Modifiers::Id GetTeam() const override;
-    const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
+    GameCore::TeamTypes GetTeam() const override;
+    const GameCore::Player::List* GetTeamPlayers() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;
@@ -310,7 +305,7 @@ public:
 };
 
 // Linux XP2 RVA 0x23ec980
-struct Improvement final : ModifierObject, Simulation::Modifiers::Events::ImprovementInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface,
+struct Improvement final : ModifierObject, Simulation::Modifiers::Events::ImprovementInterface, Simulation::Modifiers::Events::GameInterface, GameEffects::ITeamInterface, Simulation::Modifiers::Events::PlayerInterface,
         Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::CityInterface {
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     bool IsTemporary() const;
@@ -327,8 +322,8 @@ struct Improvement final : ModifierObject, Simulation::Modifiers::Events::Improv
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;
-    Simulation::Modifiers::Id GetTeam() const override;
-    const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
+    GameCore::TeamTypes GetTeam() const override;
+    const GameCore::Player::List* GetTeamPlayers() const override;
     const GameCore::Map::IInstance::Plot* GetPlot() const override;
     Simulation::Modifiers::Id GetPlotIndex() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
@@ -351,19 +346,19 @@ public:
 };
 
 // Linux XP2 RVA 0x23ef800
-struct Team final : ModifierObject, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface {
+struct Team final : ModifierObject, Simulation::Modifiers::Events::GameInterface, GameEffects::ITeamInterface, Simulation::Modifiers::Events::PlayerInterface {
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     Team(Simulation::Modifiers::Events::Objects& objects, Simulation::Modifiers::Id team);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
     bool IsTemporary() const;
-    Simulation::Modifiers::Id GetTeam() const override;
+    GameCore::TeamTypes GetTeam() const override;
     Simulation::Modifiers::Events::Game* EditGame() override;
     const Simulation::Modifiers::Events::Game* GetGame() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;
-    const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
+    const GameCore::Player::List* GetTeamPlayers() const override;
 
     Simulation::Modifiers::Id team;
     Simulation::Modifiers::Events::Objects& objects;

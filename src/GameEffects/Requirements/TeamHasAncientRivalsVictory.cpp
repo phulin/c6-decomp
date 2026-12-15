@@ -397,7 +397,7 @@ GameEffects::RequirementState TeamHasAncientRivalsVictory::Test() {
     for (const auto& [members, score] : scores) {
         const int player = v::FindLowestPlayerID(members);
         if (winner == -1 || player < lowest) {
-            winner = game.GetListTeamID(members);
+            winner = int(game.GetListTeamID(members));
             lowest = player;
         }
     }

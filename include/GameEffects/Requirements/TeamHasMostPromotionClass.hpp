@@ -18,12 +18,12 @@ public:
     GameEffects::RequirementState Test() override;
     // XP2 declaration 0x2393b90
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    bool CheckUnitCount(int& count, std::vector<const std::vector<int>*>& tied) const;
+    bool CheckUnitCount(int& count, std::vector<const GameCore::Player::List*>& tied) const;
     void OnGameTurnStarted();
     void OnUnitCreatedOrDestroyed(const GameCore::Unit::Instance*);
-    unsigned CountTeamScore(const std::vector<int>*) const;
-    unsigned CountPromotionClass(const std::vector<int>*) const;
-    int FindLowestPlayerID(const std::vector<int>*) const;
+    unsigned CountTeamScore(const GameCore::Player::List*) const;
+    unsigned CountPromotionClass(const GameCore::Player::List*) const;
+    int FindLowestPlayerID(const GameCore::Player::List*) const;
 private:
     std::array<Simulation::Requirements::Unsubscribe, 3> handles_{};
     std::string m_promotionClass{};

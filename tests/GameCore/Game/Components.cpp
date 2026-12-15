@@ -440,7 +440,7 @@ void manager_storage() {
     }
     game.DeallocateInstance(6, game.GetPlayer(6));
     game.lists.alive = game.processor.alive_order = {5, 2};
-    game.lists.teams[1] = {2};
+    game.EditTeamPlayers(GameCore::TeamTypes(1)) = {&game.players[2]};
     game.player_lifecycle.destroy = [&](auto kind, auto& player) {
         if (kind == Simulation::Initialization::PlayerManagerKind::trade)
             log.push_back(game.lists.alive.empty() && game.lists.teams.empty() &&

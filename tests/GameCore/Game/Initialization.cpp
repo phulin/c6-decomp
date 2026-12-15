@@ -1306,20 +1306,20 @@ void test_roster_queries() {
            g.IsBarbarian(2) && g.IsFreeCities(1) && !g.IsHuman(2) &&
            g.IsMinor(4) && !g.IsMinor(3) && g.lists.minors == Ids{3, 4},
            "allocated dead major and strict minor type versus residual list");
-    const auto* members = g.GetTeamPlayers(7);
-    expect(members && *members == Ids{5} && g.GetListTeamID(members) == 7 &&
-           g.GetListTeamID(g.GetTeamPlayers(8)) == -1 && g.lists.teams.size() == 1,
+    const auto* members = g.GetTeamPlayers(GameCore::TeamTypes(7));
+    expect(members && *members == GameCore::Player::List{&g.players[5]} && g.GetListTeamID(members) == GameCore::TeamTypes(7) &&
+           g.GetListTeamID(g.GetTeamPlayers(GameCore::TeamTypes(8))) == GameCore::TeamTypes(-1) && g.lists.teams.size() == 1,
            "missing team lookup is read only");
-    auto& empty = g.EditTeamPlayers(8);
-    expect(g.GetTeamPlayers(8) == &empty && g.GetListTeamID(&empty) == -1, "empty team");
+    auto& empty = g.EditTeamPlayers(GameCore::TeamTypes(8));
+    expect(g.GetTeamPlayers(GameCore::TeamTypes(8)) == &empty && g.GetListTeamID(&empty) == GameCore::TeamTypes(-1), "empty team");
     f.config.slots[5].team = 9;
     f.config.slots[5].SetAsAI();
-    expect(g.GetListTeamID(members) == 9 && !g.IsHuman(5), "live first member configuration");
+    expect(g.GetListTeamID(members) == GameCore::TeamTypes(9) && !g.IsHuman(5), "live first member configuration");
     g.ClearLists();
-    expect(!g.GetTeamPlayers(7) && g.lists.ever_alive.empty() && g.lists.alive.empty() &&
+    expect(!g.GetTeamPlayers(GameCore::TeamTypes(7)) && g.lists.ever_alive.empty() && g.lists.alive.empty() &&
            g.processor.alive_order.empty() && g.IsMajor(5), "clear preserves allocation");
     g.InitializeLists();
-    expect(g.GetTeamPlayers(9) && g.lists.alive == Ids{2, 3, 4, 1}, "rebuild after team change");
+    expect(g.GetTeamPlayers(GameCore::TeamTypes(9)) && g.lists.alive == Ids{2, 3, 4, 1}, "rebuild after team change");
 }
 
 void test_player_identity() {
@@ -1455,7 +1455,7 @@ void test_player_lookup() {
            g.GetTeam(7) == 5 && g.GetAliveMajorsCount() == 2, "life, allocation and cached list differ");
     g.InitializeLists();
     expect(g.GetAliveMajors() == Ids{3} && g.GetAliveMajorsCount() == 1 &&
-           *g.GetTeamPlayers(5) == Ids{7}, "rebuild with live team for eliminated player");
+           *g.GetTeamPlayers(GameCore::TeamTypes(5)) == GameCore::Player::List{&g.players[7]}, "rebuild with live team for eliminated player");
 }
 
 void test_player_lists() {
@@ -1491,8 +1491,8 @@ void test_player_lists() {
            g.GetWasEverAliveMajors() == Ids{9, 2} && g.GetWasEverAliveMajorsCount() == 2 &&
            g.GetWasEverAliveMinors() == Ids{5, 4} && g.GetWasEverAliveMinorsCount() == 2,
            "historical lists include defeated players");
-    expect(teams.size() == 1 && teams.at(11) == Ids{9, 2} &&
-           g.GetTeamPlayers(11) == &teams.at(11), "team maps include only historical majors");
+    expect(teams.size() == 1 && teams.at(GameCore::TeamTypes(11)) == GameCore::Player::List{&g.players[9], &g.players[2]} &&
+           g.GetTeamPlayers(GameCore::TeamTypes(11)) == &teams.at(GameCore::TeamTypes(11)), "team maps include only historical majors");
     g.ClearLists();
     expect(teams.empty() && ever.empty() && alive.empty() && f.gameplay.calls == 0,
            "views follow clearing without consuming randomness");
@@ -1558,7 +1558,7 @@ void test_player_prefix() {
         prefix_start = in.tellg();
         expect(codec.ReadPrefix(in, player) == 47 && in.get() == 'F' &&
                game.GetAliveIDs() == Ids{9} && game.GetWasEverAliveIDs() == initialized &&
-               *game.GetTeamPlayers(11) == initialized, "membership rebuilt before formations");
+               std::ranges::equal(*game.GetTeamPlayers(GameCore::TeamTypes(11)), initialized, {}, &GameCore::Player::Instance::GetID), "membership rebuilt before formations");
     });
     auto& restored = *game.GetPlayer(9);
     const auto& m = restored.modifiers;
@@ -2107,7 +2107,7 @@ void test_player_stream() {
     };
     expect(&game.ReadPlayerManager(archive, body) == &archive && archive.get() == '!' &&
            read == order && game.allocation == order && game.GetAlive() == Ids{9, 3} &&
-           game.processor.alive_order == Ids{9, 3} && *game.GetTeamPlayers(11) == order &&
+           game.processor.alive_order == Ids{9, 3} && std::ranges::equal(*game.GetTeamPlayers(GameCore::TeamTypes(11)), order, {}, &GameCore::Player::Instance::GetID) &&
            !game.GetPlayer(64) && !target.gameplay.calls, "restored live and historical rosters");
     from.UninitializePlayer(5);
     std::stringstream sparse;
@@ -2370,7 +2370,7 @@ void test_slots() {
     expect(g.processor.alive_order == g.lists.alive && g.lists.alive == Ids{5, 1, 2, 4} && g.lists.majors == Ids{5} &&
            g.lists.free == Ids{1} && g.lists.barbarians == Ids{2} && g.lists.minors == Ids{4} &&
            g.lists.ever_alive == g.allocation && g.lists.ever_minors == Ids{4} &&
-           g.lists.ever_majors == Ids{5, 3} && g.lists.teams.at(8) == Ids{5, 3}, "allocation order");
+           g.lists.ever_majors == Ids{5, 3} && g.lists.teams.at(GameCore::TeamTypes(8)) == GameCore::Player::List{&g.players[5], &g.players[3]}, "allocation order");
     g.SetLocalPlayer(-1);
     expect(g.local_observer == 1000 && f.turn.local_player == -1, "observer fallback");
     g.InitializeLocalPlayer();

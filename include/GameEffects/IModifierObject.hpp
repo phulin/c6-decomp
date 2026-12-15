@@ -69,7 +69,6 @@ template<> IAllianceInterface* IModifierObject::TryQueryInterface<IAllianceInter
 
 template<> ICityInterface* IModifierObject::QueryInterface<ICityInterface>();
 
-// XP2 declaration 0x241f270
 template<> ITeamInterface* IModifierObject::QueryInterface<ITeamInterface>();
 
 template<> IPlayerInterface* IModifierObject::QueryInterface<IPlayerInterface>();

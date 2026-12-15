@@ -98,10 +98,11 @@ struct IReligionInterface {
     static void Construct();
 };
 
-struct ITeamInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x242fc40
-    static void Construct();
+struct ITeamInterface : IModifierObjectInterface {
+    ITeamInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual GameCore::TeamTypes GetTeam() const = 0;
+    virtual const GameCore::Player::List* GetTeamPlayers() const = 0;
 };
 
 struct ITradeRouteInterface {

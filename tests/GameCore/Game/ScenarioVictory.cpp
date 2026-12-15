@@ -62,7 +62,8 @@ struct Fixture : Test::ConstructionFixture {
         game.lists.majors = {2, 1, 0};
         game.lists.alive = game.lists.ever_alive = game.allocation = {0, 1, 2, 3};
         game.lists.ever_majors = {0, 1, 2, 4};
-        game.lists.teams = {{5, {2, 0}}, {1, {1}}};
+        game.EditTeamPlayers(GameCore::TeamTypes(5)) = {&game.players[2], &game.players[0]};
+        game.EditTeamPlayers(GameCore::TeamTypes(1)) = {&game.players[1]};
         for (int i = 0; i <= 4; ++i) {
             game.players[i].id = i;
             game.players[i].game = &game;
@@ -441,12 +442,12 @@ void teams() {
     v::TeamScoreVec points;
     v::CalculatePoints(points, f.game.lists.teams, f.data, Rivals::GetScore);
     check(v::GetScoreForTeam(points, f.game, 5) == 1 && v::GetScoreForTeam(points, f.game, 3) == -1 &&
-          v::FindLowestPlayerID(points.back().first) == 0 && v::FindLowestPlayerID(nullptr) == -1 &&
+          v::FindLowestPlayerID(f.game.GetTeamPlayers(GameCore::TeamTypes(5))) == 0 && v::FindLowestPlayerID(nullptr) == -1 &&
           !v::CalcTeamPointsSum(nullptr, f.data, Rivals::GetScore), "team identity and absent rows");
     std::vector<const v::Members*> tied;
     int sum = 0;
     check(v::CheckTeamPointsSumLead(f.data, f.subjects[0], f.subjects[0], sum, tied, Rivals::GetScore)
-          && sum == 2 && tied == std::vector{&f.game.GetTeamPlayersMap().at(1)}, "equal opponents only");
+          && sum == 2 && tied == std::vector{&f.game.GetTeamPlayersMap().at(GameCore::TeamTypes(1))}, "equal opponents only");
     f.scores[1]->cached_score = 3;
     check(!v::CheckTeamPointsSumLead(f.data, f.subjects[0], f.subjects[0], sum, tied, Rivals::GetScore)
           && sum == 2 && tied.size() == 1, "higher opponent rejects without clearing output");

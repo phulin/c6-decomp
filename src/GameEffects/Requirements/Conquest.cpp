@@ -157,12 +157,12 @@ GameEffects::RequirementState TeamConqueredXCityStates::Test() {
     const auto& game = queries_.world.cities.grants.game;
     if (!team) return GameEffects::RequirementState::NotMet;
     if (!game.GetWasEverAliveMinorsCount()) return GameEffects::RequirementState::NeverMet;
-    const auto* members = game.GetTeamPlayers(*team);
+    const auto* members = game.GetTeamPlayers(GameCore::TeamTypes(*team));
     if (!members) return GameEffects::RequirementState::NotMet;
     std::uint32_t count = 0;
     std::ranges::for_each(*members,
         // Linux XP2 RVA 0x2408150
-        [&](Id member) { count += Simulation::CityTransfer::Player{queries_.world, member}.GetNumCapturedCityStates(); });
+        [&](const auto* member) { count += Simulation::CityTransfer::Player{queries_.world, member->GetID()}.GetNumCapturedCityStates(); });
     return Id(count) >= (threshold_q8_ >> 8) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 

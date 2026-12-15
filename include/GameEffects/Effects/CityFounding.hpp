@@ -129,7 +129,7 @@ struct PlotYieldInterface : Modifiers::Events::ObjectInterface {
 namespace GameEffects::Objects {
 
 // The original city argument and the current owning city can differ.
-struct PlotYields final : ModifierObject, Simulation::Modifiers::Events::GameInterface,
+struct PlotYields final : ModifierObject, GameEffects::ITeamInterface, Simulation::Modifiers::Events::GameInterface,
         Simulation::Modifiers::Events::PlayerInterface, Simulation::Modifiers::Events::PlotInterface,
         Simulation::Modifiers::Events::CityInterface, Simulation::FoundCity::PlotYieldInterface {
     PlotYields(GameCore::City::Placement&, Simulation::FoundCity::Id plot, Simulation::WorkerCityID city, Simulation::FoundCity::Id improvement);
@@ -143,8 +143,8 @@ struct PlotYields final : ModifierObject, Simulation::Modifiers::Events::GameInt
     GameCore::Player::Instance* EditPlayer() override;
     const GameCore::Player::Instance* GetPlayer() const override;
     [[nodiscard]] GameCore::PlayerTypes GetPlayerId() const override;
-    [[nodiscard]] Simulation::FoundCity::Id GetTeam() const;
-    [[nodiscard]] const std::vector<Simulation::FoundCity::Id>* GetTeamPlayers() const;
+    [[nodiscard]] GameCore::TeamTypes GetTeam() const override;
+    [[nodiscard]] const GameCore::Player::List* GetTeamPlayers() const override;
     GameEffects::PlotYieldData& EditPlotYields() override;
     const GameEffects::PlotYieldData& GetPlotYields() const override;
     const GameCore::Map::IInstance::Plot* GetPlot() const override;

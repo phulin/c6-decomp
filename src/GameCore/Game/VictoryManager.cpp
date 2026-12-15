@@ -626,12 +626,13 @@ std::optional<Simulation::Victory::Id> TeamDiplomaticVictory::LivingPlayerPoints
 // Linux XP2 RVA 0x23f3e80
 bool TeamDiplomaticVictory::GetProgress(Simulation::Victory::Id& current, Simulation::Victory::Id& total) const {
     if (team_ == Simulation::Victory::none) return false;
-    const auto* members = game_.GetTeamPlayers(team_);
+    const auto* members = game_.GetTeamPlayers(GameCore::TeamTypes(team_));
     if (!members) return false;
     current = 0;
     total = points_.DiplomaticVictoryPointsRequired();
-    for (Simulation::Victory::Id player : *members) {
-        if (const auto value = LivingPlayerPoints(player)) current = std::max(current, *value);
+    for (const auto* player : *members) {
+        if (!player) continue;
+        if (const auto value = LivingPlayerPoints(player->GetID())) current = std::max(current, *value);
     }
     return true;
 }
@@ -654,11 +655,12 @@ TeamDiplomaticVictory::~TeamDiplomaticVictory() {
 // Linux XP2 RVA 0x23f40f0
 GameEffects::RequirementState TeamDiplomaticVictory::Test() {
     if (team_ == Simulation::Victory::none) return GameEffects::RequirementState::NeverMet;
-    const auto* members = game_.GetTeamPlayers(team_);
+    const auto* members = game_.GetTeamPlayers(GameCore::TeamTypes(team_));
     if (!members) return GameEffects::RequirementState::NotMet;
     const Simulation::Victory::Id required = points_.DiplomaticVictoryPointsRequired();
-    for (Simulation::Victory::Id player : *members) {
-        const auto value = LivingPlayerPoints(player);
+    for (const auto* player : *members) {
+        if (!player) continue;
+        const auto value = LivingPlayerPoints(player->GetID());
         if (value && *value >= required) return GameEffects::RequirementState::AlwaysMet;
     }
     return GameEffects::RequirementState::NotMet;

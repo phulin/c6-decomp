@@ -286,7 +286,7 @@ void other_owners() {
     check(belief == o.MakeObject(4, 3, 2) && belief != o.MakeObject(4, 3, 1) &&
           belief->GetTypeId().bytes[0] == 0x4e && !a.Equal(*belief), "belief identity");
     GameEffects::Objects::Team team(o, 9), same(o, 9), different(o, 8);
-    check(team.GetTeam() == 9 && !team.IsTemporary() && team.GetTypeId().bytes[0] == 0x69 &&
+    check(team.GetTeam() == GameCore::TeamTypes(9) && !team.IsTemporary() && team.GetTypeId().bytes[0] == 0x69 &&
           team.Equal(same) && !team.Equal(different) && !team.Equal(a), "team identity");
 }
 
@@ -294,8 +294,8 @@ void live_owners() {
     OwnerFixture f;
     auto& o = f.objects;
     f.config.slots[0].team = 7;
-    auto& members = f.game.EditTeamPlayers(7);
-    members = {0};
+    auto& members = f.game.EditTeamPlayers(GameCore::TeamTypes(7));
+    members = {&f.game.players[0]};
     f.city.identity.location = f.unit.operations.location = f.p.location;
 
     GameEffects::Objects::Player player(o, &f.game.players[0], 0, 0);
@@ -326,7 +326,7 @@ void live_owners() {
     auto owner = [&](auto& subject) {
         check(subject.EditGame() == &f.game && subject.GetGame() == &f.game &&
               int(subject.GetPlayerId()) == 0 && subject.GetPlayer() == &f.game.players[0] &&
-              subject.EditPlayer() == &f.game.players[0] && subject.GetTeam() == 7 &&
+              subject.EditPlayer() == &f.game.players[0] && subject.GetTeam() == GameCore::TeamTypes(7) &&
               subject.GetTeamPlayers() == &members, "owner and team roster");
     };
     owner(player);
@@ -367,7 +367,7 @@ void live_owners() {
 
     f.game.player_to_index[0] = -1;
     auto invalid = [](auto& subject) {
-        check(!subject.GetPlayer() && !subject.EditPlayer() && subject.GetTeam() == -1 &&
+        check(!subject.GetPlayer() && !subject.EditPlayer() && subject.GetTeam() == GameCore::TeamTypes(-1) &&
               !subject.GetTeamPlayers(), "unmapped player");
     };
     invalid(player);
@@ -450,7 +450,7 @@ void interface_queries() {
     reports.clear();
     auto shared = [&](auto& subject) {
         check(subject.QueryInterface(player_id, true) == static_cast<ev::PlayerInterface*>(&subject) &&
-              subject.QueryInterface(team_id, true) == static_cast<ev::TeamInterface*>(&subject) &&
+              subject.QueryInterface(team_id, true) == static_cast<GameEffects::ITeamInterface*>(&subject) &&
               subject.QueryInterface(game_id, true) == static_cast<ev::GameInterface*>(&subject),
               "player, team and game views");
     };
@@ -469,7 +469,7 @@ void interface_queries() {
     check(city.QueryInterface(id(0x43af121db653a88b, 0x849fd3a2ad2e1789), true) ==
           static_cast<ev::PlotInterface*>(&city), "City Plot");
     check(city.QueryInterface(id(0x4f447dba211ebd46, 0x69d500c7e42cd883), true) ==
-          static_cast<ev::TeamInterface*>(&city), "City Team");
+          static_cast<GameEffects::ITeamInterface*>(&city), "City Team");
     check(city.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
           static_cast<ev::GameInterface*>(&city), "City Game");
     check(!city.QueryInterface(city.GetTypeId(), false), "City unsupported");
@@ -491,7 +491,7 @@ void interface_queries() {
     check(improvement.QueryInterface(id(0x44aef4223bca4c49, 0x3afdce3e7b85108a), true) ==
           static_cast<ev::PlayerInterface*>(&improvement), "Improvement Player");
     check(improvement.QueryInterface(id(0x4f447dba211ebd46, 0x69d500c7e42cd883), true) ==
-          static_cast<ev::TeamInterface*>(&improvement), "Improvement Team");
+          static_cast<GameEffects::ITeamInterface*>(&improvement), "Improvement Team");
     check(improvement.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
           static_cast<ev::GameInterface*>(&improvement), "Improvement Game");
     check(!improvement.QueryInterface(improvement.GetTypeId(), false), "Improvement unsupported");
@@ -502,7 +502,7 @@ void interface_queries() {
     check(player.GetPlayerSubType() == 3, "Player GetPlayerSubType");
     check(player.GetPlayerSubValue() == -2, "Player GetPlayerSubValue");
     check(team.QueryInterface(id(0x4f447dba211ebd46, 0x69d500c7e42cd883), true) ==
-          static_cast<ev::TeamInterface*>(&team), "Team Team");
+          static_cast<GameEffects::ITeamInterface*>(&team), "Team Team");
     check(team.QueryInterface(id(0x44aef4223bca4c49, 0x3afdce3e7b85108a), true) ==
           static_cast<ev::PlayerInterface*>(&team), "Team Player");
     check(team.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
@@ -515,7 +515,7 @@ void interface_queries() {
     check(unit.QueryInterface(id(0x43af121db653a88b, 0x849fd3a2ad2e1789), true) ==
           static_cast<ev::PlotInterface*>(&unit), "Unit Plot");
     check(unit.QueryInterface(id(0x4f447dba211ebd46, 0x69d500c7e42cd883), true) ==
-          static_cast<ev::TeamInterface*>(&unit), "Unit Team");
+          static_cast<GameEffects::ITeamInterface*>(&unit), "Unit Team");
     check(unit.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
           static_cast<ev::GameInterface*>(&unit), "Unit Game");
     check(!unit.QueryInterface(unit.GetTypeId(), false), "Unit unsupported");

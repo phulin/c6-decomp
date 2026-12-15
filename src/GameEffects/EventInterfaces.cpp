@@ -217,16 +217,8 @@ void IReligionInterface::Construct() {
     ::xp2::unimplemented(0x242fbd0);
 }
 
-// XP2 pending 0x242fc40
-void ITeamInterface::Construct() {
-    /* XP2 assembly
-    0x242fc40: mov    rax,QWORD PTR [rip+0x16eac61]        # 3b1a8a8 <vtable for GameEffects::ITeamInterface+0xa9d08>
-    0x242fc47: add    rax,0x10
-    0x242fc4b: mov    QWORD PTR [rdi],rax
-    0x242fc4e: ret
-    */
-    ::xp2::unimplemented(0x242fc40);
-}
+// Linux XP2 RVA 0x242fc40
+ITeamInterface::ITeamInterface() = default;
 
 // XP2 pending 0x242fee0
 void ITradeRouteInterface::Construct() {

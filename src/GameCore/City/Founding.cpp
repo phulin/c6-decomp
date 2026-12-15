@@ -906,15 +906,15 @@ GameCore::City::Instance* PlotYields::EditCity() { return Simulation::FoundCity:
 const GameCore::City::Instance* PlotYields::GetCity() const { return Simulation::FoundCity::owning_city(world, GetCityComponentId()); }
 
 // Linux XP2 RVA 0x23ee5e0
-Simulation::FoundCity::Id PlotYields::GetTeam() const {
+GameCore::TeamTypes PlotYields::GetTeam() const {
     const auto* player = GetPlayer();
-    return player ? GetGame()->GetTeam(player->GetID()) : -1;
+    return GameCore::TeamTypes(player ? GetGame()->GetTeam(player->GetID()) : -1);
 }
 
 // Linux XP2 RVA 0x23ee610
-const std::vector<Simulation::FoundCity::Id>* PlotYields::GetTeamPlayers() const {
+const GameCore::Player::List* PlotYields::GetTeamPlayers() const {
     const auto team = GetTeam();
-    return team == -1 ? nullptr : GetGame()->GetPlayerManager().GetTeamPlayers(team);
+    return team == GameCore::TeamTypes(-1) ? nullptr : GetGame()->GetPlayerManager().GetTeamPlayers(team);
 }
 
 // Linux XP2 RVA 0x23531c0
