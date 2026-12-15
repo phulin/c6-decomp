@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 
@@ -160,17 +161,20 @@ struct BoostSignals {
 
 namespace GameCore::Boost {
 
-// The game, players and effect bindings are borrowed. Uninitialize before
-// destroying the manager or replacing the world.
-struct Manager final : Simulation::Components::Component {
+// Registered managers bind the live research components. Standalone callers
+// can supply a BoostWorld and retain ownership of its players and effects.
+struct Manager final : GameCore::Game::Component::IInstance {
     static void RegisterComponent(Simulation::Components::Game&, const char* name, Simulation::Components::Factory);
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
 
+    ~Manager() override;
+    static std::unique_ptr<Manager> CreateComponent();
     Manager();
-    [[nodiscard]] const Simulation::Research::BoostWorld* GetParent() const;
-    [[nodiscard]] Simulation::Research::BoostWorld* EditParent();
-    Simulation::Research::BoostWorld* parent = nullptr;
+    [[nodiscard]] const GameCore::Game::IInstance* GetParent() const;
+    [[nodiscard]] GameCore::Game::IInstance* EditParent();
+    std::optional<Simulation::Research::BoostWorld> research;
+    Simulation::Research::BoostWorld* world = nullptr;
     Simulation::Research::BoostSignals signals{};
     struct RequirementListener {
         Simulation::Research::BoostSet set;
@@ -179,8 +183,8 @@ struct Manager final : Simulation::Components::Component {
     std::vector<RequirementListener> requirements{};
     std::vector<Simulation::Research::BoostHandle> handles{};
 
-    void Initialize() override;
-    void Initialize(Simulation::Research::BoostWorld*);
+    void Initialize(GameCore::Game::IInstance*) override;
+    void Subscribe(Simulation::Research::BoostWorld&);
     void Uninitialize() override;
     void Reset();
     void RemoveRequirement(const GameEffects::RequirementSets::SimpleRequirementSet*);
@@ -239,8 +243,6 @@ private:
     [[nodiscard]] bool SameUnit(std::int32_t first, std::int32_t second) const;
 
 public:
-    // XP2 declaration 0x283eae0
-    static GameCore::Boost::Manager * CreateComponent();
     // XP2 declaration 0x2842390
     void PublishTelemetry(const GameCore::Player::Instance * player, const char * systemBoosted);
     void CheckGoldAndUnit(std::int32_t owner, const Simulation::Research::BoostRule& row) const;
@@ -255,9 +257,6 @@ public:
                              const Simulation::Research::BoostRule& row) const;
     void OnPolicyEnacted(const Simulation::Research::BoostPlayer* player, std::int32_t policy, const Simulation::Research::BoostRule& row) const;
     void OnHaveMajorityReligion(std::int32_t owner, const Simulation::Research::BoostRule&) const;
-    // XP2 declaration 0x2849d10
-    // XP2 declaration 0x2849d40
-    void Destruct();
 };
 
 } // namespace GameCore::Boost

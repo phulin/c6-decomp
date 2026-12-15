@@ -25,16 +25,18 @@ rva	implementation	test	status	limits
 0x2a2c1b0	Simulation::Research::Stream::WriteTechs	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
 0x2a2c200	Simulation::Research::Stream::ReadTechs	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
 0x2a2c290	GameCore::Game::Techs::ValidateTechs	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	-
-0x2a2c3f0	GameCore::Game::Techs::Get	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
-0x2a2c410	GameCore::Game::Techs::Edit	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
-0x2a2c430	GameCore::Game::Techs::RegisterComponent	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
-0x2a2c4b0	GameCore::Game::Techs::CreateComponent	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
+0x2a2c3f0	GameCore::Game::Techs::Get	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game registration and typed component access.
+0x2a2c410	GameCore::Game::Techs::Edit	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game registration and typed component access.
+0x2a2c430	GameCore::Game::Techs::RegisterComponent	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game registration and typed component access.
+0x2a2c4b0	GameCore::Game::Techs::CreateComponent	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Standard allocation with an initially detached parent.
 0x2a2c520	GameCore::Game::TechNode::TechNode()	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
 0x2a2c550	GameCore::Game::TechNode::TechNode(TechTypes,bool,FixedPoint)	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
 0x2a2c6c0	GameCore::Game::Techs::Techs	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Archive identity and graph storage. No engine sync machinery.
-0x2a2c8b0	GameCore::Game::Techs::Initialize	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Game binding represented by its gameplay stream.
-0x2a2c8c0	GameCore::Game::Techs::Uninitialize	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Game binding represented by its gameplay stream.
-0x2a2d120	GameCore::Game::Techs::InitializePostLoad	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Game binding represented by its gameplay stream.
+0x2a2c840	GameCore::Game::Techs::~Techs	tests/GameCore/Boost/Manager.cpp tech_component	implemented	C++ member and base destruction. Platform allocation and sync tracking excluded.
+0x2a2c890	GameCore::Game::Techs::~Techs	tests/GameCore/Boost/Manager.cpp tech_component	implemented	C++ member and base destruction. Platform allocation and sync tracking excluded.
+0x2a2c8b0	GameCore::Game::Techs::Initialize	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Stores the game parent and clears the graph. Standalone tests can bind gameplay separately.
+0x2a2c8c0	GameCore::Game::Techs::Uninitialize	tests/GameCore/Boost/Manager.cpp tech_component	implemented	The initialized parent and gameplay stream remain bound.
+0x2a2d120	GameCore::Game::Techs::InitializePostLoad	tests/GameCore/Boost/Manager.cpp tech_component	implemented	The initialized parent and gameplay stream remain bound.
 0x2a2d730	Simulation::Research::Detail::MatchesPrereq	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
 0x2a2d740	Simulation::Research::Detail::MatchesTech	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
 0x2a2d760	Simulation::Research::Detail::MatchesEditableTech	tests/GameCore/Boost/Manager.cpp nodes	implemented	-

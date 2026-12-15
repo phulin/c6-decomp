@@ -269,10 +269,8 @@ void Manager::RegisterComponent(Simulation::Components::Game& game, const char* 
 }
 
 // Linux XP2 RVA 0x296af40
-std::unique_ptr<Manager> Manager::CreateComponent(Simulation::Components::Game& game, Simulation::ResourceClimate& fuel) {
-    auto manager = std::make_unique<Manager>(fuel);
-    manager->game = &game;
-    return manager;
+std::unique_ptr<Manager> Manager::CreateComponent(Simulation::ResourceClimate& fuel) {
+    return std::make_unique<Manager>(fuel);
 }
 
 // Linux XP2 RVA 0x296afb0
@@ -309,9 +307,8 @@ void Manager::operator delete(Manager* manager, std::destroying_delete_t) noexce
 }
 
 // Linux XP2 RVA 0x296b0e0
-void Manager::Initialize(Simulation::Components::Game* parent, Simulation::Weather::Context* component) {
-    game = parent;
-    weather = component;
+void Manager::Initialize(GameCore::Game::IInstance* owner) {
+    parent = owner;
     m_kValues.EditValues().Initialize(weather);
 }
 
@@ -320,7 +317,7 @@ void Manager::Uninitialize() {}
 
 // Linux XP2 RVA 0x296b110
 void Manager::Reset() {
-    Initialize(game, weather);
+    Initialize(parent);
 }
 
 // Linux XP2 RVA 0x29735b0
@@ -1511,9 +1508,10 @@ void ClimateDataHandler::SetClimateChangeForLastSeaLevelEvent(Simulation::Climat
 // Linux XP2 RVA 0x2975360
 void ClimateDataHandler::SetSeverityForLastSeaLevelEvent(Simulation::Climate::Int value) { last_severity = value; }
 
-void Manager::Initialize(Simulation::Weather::Context* component) { Initialize(game, component); }
-
-void Manager::Initialize() { Initialize(game, weather); }
+void Manager::Initialize(Simulation::Weather::Context* component) {
+    weather = component;
+    Initialize(parent);
+}
 
 // Linux XP2 RVA 0x2730900
 const ClimateDataModel& Manager::GetClimateModel() const { return m_kValues; }

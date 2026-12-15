@@ -72,33 +72,48 @@ Id local_weight(const Manager& manager, const Definition& row, float frequency,
 
 } // namespace
 
+} // namespace Simulation::RandomEvents
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2a0ef80
-const Component* Component::Get(const Components::Game& game) {
-    return dynamic_cast<const Component*>(game.GetComponentByIndex(game.events_index));
+const RandomEvents* RandomEvents::Get(const Simulation::Components::Game& game) {
+    return dynamic_cast<const RandomEvents*>(game.GetComponentByIndex(game.events_index));
 }
 
 // Linux XP2 RVA 0x2a0efa0
-Component* Component::Edit(Components::Game& game) {
-    return dynamic_cast<Component*>(game.EditComponentByIndex(game.events_index));
+RandomEvents* RandomEvents::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<RandomEvents*>(game.EditComponentByIndex(game.events_index));
 }
 
 // Linux XP2 RVA 0x2a0efc0
-void Component::RegisterComponent(Components::Game& game, const char* name, Components::Factory factory) {
+void RandomEvents::RegisterComponent(Simulation::Components::Game& game, const char* name,
+                                     Simulation::Components::Factory factory) {
     game.events_index = game.RegisterComponent(name, std::move(factory));
     game.events_hash = GameCore::Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x2a0f040
-std::unique_ptr<Component> Component::CreateComponent(World::RandomEvents& world, Manager& events) {
-    return std::make_unique<Component>(world, events);
+std::unique_ptr<RandomEvents> RandomEvents::CreateComponent(Climate::Manager& climate,
+        GameCore::Map::Improvement::Builder& builder, GameCore::Unit::Manager& lifetime,
+        Simulation::Combat::HealthEffects& health, Simulation::CityEndEffects& defenses) {
+    return std::make_unique<RandomEvents>(climate, builder, lifetime, health, defenses);
 }
 
 // Linux XP2 RVA 0x2a0f0b0
-Component::Component(World::RandomEvents& world, Manager& events)
-    : world(world), events(events), archive_id(GameCore::Player::ComponentID{-1, 0x50, 0}.GetBits()) {}
+RandomEvents::RandomEvents(Climate::Manager& climate, GameCore::Map::Improvement::Builder& builder,
+        GameCore::Unit::Manager& lifetime, Simulation::Combat::HealthEffects& health, Simulation::CityEndEffects& defenses)
+    : archive_id(GameCore::Player::ComponentID{-1, 0x50, 0}.GetBits()), events{climate}, builder(builder),
+      lifetime(lifetime), health(health), defenses(defenses) {}
+
+// Linux XP2 RVA 0x2a0f280
+// Linux XP2 RVA 0x2a0f2e0
+RandomEvents::~RandomEvents() = default;
 
 // Linux XP2 RVA 0x2a0f300
-void Component::Initialize() {
+void RandomEvents::Initialize(GameCore::Game::IInstance* owner) {
+    parent = owner;
+    Bind();
     world.manager = &events;
     for (auto* category : {&events.eruptions, &events.floods, &events.storms,
                            &events.droughts, &events.fires, &events.one_offs})
@@ -108,25 +123,21 @@ void Component::Initialize() {
 }
 
 // Linux XP2 RVA 0x2a0f450
-void Component::Uninitialize() {}
+void RandomEvents::Uninitialize() {}
 
 // Linux XP2 RVA 0x2a0f460
-void Component::Reset() { Initialize(); }
+void RandomEvents::Reset() { Initialize(parent); }
 
 // Linux XP2 RVA 0x2a12d20
-void Component::SetRealism(Id setting, std::span<const GameCore::Definition::RealismSetting* const> definitions,
-                           Id turn, GameCore::Random& gameplay) {
+void RandomEvents::SetRealism(int setting, std::span<const GameCore::Definition::RealismSetting* const> definitions,
+                              int turn, GameCore::Random& gameplay) {
     for (const auto* row : definitions) {
-        if (row->GetTypeHash() != Hash(setting) && row->GetCollectionIndex() != Hash(setting)) continue;
-        world.realism = Id(row->GetCollectionIndex());
+        if (row->GetTypeHash() != unsigned(setting) && row->GetCollectionIndex() != unsigned(setting)) continue;
+        world.realism = int(row->GetCollectionIndex());
         events.CompilePossibleEvents(world, world.realism, turn, gameplay);
         return;
     }
 }
-
-}
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a13760
 HistoricalEvent::HistoricalEvent() = default;

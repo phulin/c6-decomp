@@ -9456,7 +9456,7 @@ void stockModifierCatalog(const char* path) {
             ResourceClimate fuel;
             Components::Game registry{parent, {}};
             GameCore::Game::Climate::Manager::RegisterComponent(registry, "GameClimate", [&] {
-                return GameCore::Game::Climate::Manager::CreateComponent(registry, fuel);
+                return GameCore::Game::Climate::Manager::CreateComponent(fuel);
             });
             registry.AddComponent(registry.factories.front().create(), "GameClimate");
             auto& climate = *GameCore::Game::Climate::Manager::Edit(registry);

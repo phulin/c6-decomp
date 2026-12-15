@@ -190,22 +190,27 @@ void Eras::RegisterComponent(Simulation::Components::Game& game, const char* nam
 
 // Linux XP2 RVA 0x2994970
 std::unique_ptr<Eras> Eras::CreateComponent(Simulation::Initialization::Initializer& game, GreatPeople& people,
-                                            Simulation::Initialization::ResearchComponents& graphs) {
+                                            Simulation::Initialization::ResearchComponents* graphs) {
     return std::make_unique<Eras>(game, people, graphs);
 }
 
 // Linux XP2 RVA 0x29949e0
 Eras::Eras(Simulation::Initialization::Initializer& game, GreatPeople& people,
-           Simulation::Initialization::ResearchComponents& graphs)
-    : game(game), people(people), technologies(graphs.techs), civics(graphs.culture),
+           Simulation::Initialization::ResearchComponents* graphs)
+    : game(game), people(people),
       owned_scores(std::make_unique<Simulation::Score::Eras>()), scores(*owned_scores) {
-    people.current_era = technologies.current_era = civics.current_era = -1;
+    people.current_era = -1;
+    if (graphs) {
+        technologies = &graphs->techs;
+        civics = &graphs->culture;
+        technologies->current_era = civics->current_era = -1;
+    }
 }
 
 // Standalone scenarios provide existing score rows and research state.
 Eras::Eras(Simulation::Initialization::Initializer& game, GreatPeople& people, Techs& techs,
            Culture& culture, Simulation::Score::Eras& scores)
-    : game(game), people(people), technologies(techs), civics(culture), scores(scores) {}
+    : game(game), people(people), technologies(&techs), civics(&culture), scores(scores) {}
 
 // Linux XP2 RVA 0x299e4d0
 // Linux XP2 RVA 0x299e700
@@ -237,6 +242,11 @@ const Simulation::Components::Game* Eras::GetParent() const { return static_cast
 // Linux XP2 RVA 0x2995540
 void Eras::Initialize(GameCore::Game::IInstance* owner) {
     parent = owner;
+    if (auto* registry = EditParent()) {
+        if (auto* techs = Techs::Edit(*registry)) technologies = techs;
+        if (auto* culture = Culture::Edit(*registry)) civics = culture;
+    }
+    if (!technologies || !civics) throw std::logic_error("GameEras requires Culture and Techs");
     Initialize(events);
 }
 
@@ -380,7 +390,7 @@ void Eras::OnTeamVictorious() {
 
 // Linux XP2 RVA 0x2999ec0
 void Eras::Reset() {
-    people.current_era = technologies.current_era = civics.current_era = -1;
+    people.current_era = technologies->current_era = civics->current_era = -1;
     start_turn = countdown = -1;
     player_eras_changed = thresholds_calculated = false;
     golden.assign(64, false);
@@ -424,7 +434,7 @@ Simulation::Eras::Int Eras::GetCurrentEra() const {
 void Eras::SetCurrentEra(Simulation::Eras::Int era, Simulation::Eras::Int turn) {
     const Simulation::Eras::Int previous = GetCurrentEra();
     if (era == previous) return;
-    people.current_era = technologies.current_era = civics.current_era = era;
+    people.current_era = technologies->current_era = civics->current_era = era;
     if (!game.game_attached || !configuration_present) return;
     start_turn = era == Simulation::Eras::starting_era(game.config) ? game.config.GetStartTurn() : turn;
     game.GetSignals().game_era_changed.Emit(previous, era);
@@ -555,17 +565,17 @@ void Eras::RecalculateThresholdShifts(Simulation::Eras::Int player, Simulation::
     }
     shifts[2] = GetThresholdShiftFromGovernment(p.government);
     shifts[3] = shifts[5] = 0;
-    for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(technologies.definitions, i); ++i) {
-        const auto ref = technologies.definitions[i].era;
-        if (!Simulation::Eras::valid(people.eras, ref) || (p.techs && p.techs->HasTech(technologies, i))) continue;
+    for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(technologies->definitions, i); ++i) {
+        const auto ref = technologies->definitions[i].era;
+        if (!Simulation::Eras::valid(people.eras, ref) || (p.techs && p.techs->HasTech(*technologies, i))) continue;
         if (ref == era) shifts[3] = Simulation::Eras::add(shifts[3], rules.era_tech);
         else if (Simulation::GreatPeople::GetMaxEra(people.eras, era, ref) == era)
             shifts[5] = Simulation::Eras::add(shifts[5], rules.old_tech);
     }
     shifts[4] = shifts[6] = 0;
-    for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(civics.definitions, i); ++i) {
-        const auto ref = civics.definitions[i].era;
-        if (!Simulation::Eras::valid(people.eras, ref) || (p.culture && p.culture->HasCivic(civics, i))) continue;
+    for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(civics->definitions, i); ++i) {
+        const auto ref = civics->definitions[i].era;
+        if (!Simulation::Eras::valid(people.eras, ref) || (p.culture && p.culture->HasCivic(*civics, i))) continue;
         if (ref == era) shifts[4] = Simulation::Eras::add(shifts[4], rules.era_civic);
         else if (Simulation::GreatPeople::GetMaxEra(people.eras, era, ref) == era)
             shifts[6] = Simulation::Eras::add(shifts[6], rules.old_civic);
@@ -1130,18 +1140,18 @@ Simulation::Eras::Int Eras::CalculateEra() const {
     const auto& p = world.players.at(id);
     const auto& eras = world.people.eras;
     Simulation::Eras::Int highest = std::numeric_limits<Simulation::Eras::Int>::min();
-    for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(world.technologies.definitions, i); ++i) {
-        if (!p.techs || !p.techs->HasTech(world.technologies, i)) continue;
-        const auto era = world.technologies.definitions[i].era;
+    for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(world.technologies->definitions, i); ++i) {
+        if (!p.techs || !p.techs->HasTech(*world.technologies, i)) continue;
+        const auto era = world.technologies->definitions[i].era;
         if (!Simulation::Eras::valid(eras, era) || eras[era].chronology <= highest) continue;
         highest = eras[era].chronology;
         tech = era;
     }
     Simulation::Eras::Int civic = world.GetFirstEra();
     highest = std::numeric_limits<Simulation::Eras::Int>::min();
-    for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(world.civics.definitions, i); ++i) {
-        if (!p.culture || !p.culture->HasCivic(world.civics, i)) continue;
-        const auto era = world.civics.definitions[i].era;
+    for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(world.civics->definitions, i); ++i) {
+        if (!p.culture || !p.culture->HasCivic(*world.civics, i)) continue;
+        const auto era = world.civics->definitions[i].era;
         if (!Simulation::Eras::valid(eras, era) || eras[era].chronology <= highest) continue;
         highest = eras[era].chronology;
         civic = era;

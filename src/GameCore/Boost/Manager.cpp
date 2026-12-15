@@ -1,3 +1,7 @@
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -23,6 +27,7 @@
 
 #include <algorithm>
 #include <EASTL/sort.h>
+#include <ranges>
 #include <stdexcept>
 
 namespace Simulation {
@@ -205,20 +210,25 @@ void Techs::RegisterComponent(Simulation::Components::Game& game, const char* na
 }
 
 // Linux XP2 RVA 0x2a2c4b0
-std::unique_ptr<Techs> Techs::CreateComponent(GameCore::Random* gameplay, Simulation::Int speed_percent) {
-    auto component = std::make_unique<Techs>(speed_percent);
-    component->gameplay_ = gameplay;
-    return component;
-}
+std::unique_ptr<Techs> Techs::CreateComponent() { return std::make_unique<Techs>(); }
 
-// Linux XP2 RVA 0x2a2c8b0
-void Techs::Initialize(GameCore::Random* gameplay) {
-    gameplay_ = gameplay;
+// Linux XP2 RVA 0x2a2c840
+// Linux XP2 RVA 0x2a2c890
+Techs::~Techs() = default;
+
+void Techs::BindGameplay(GameCore::Random& gameplay) {
+    gameplay_ = &gameplay;
     ClearTechs();
 }
 
-// Component adapters use the stream supplied by the factory.
-void Techs::Initialize() { Initialize(gameplay_); }
+// Linux XP2 RVA 0x2a2c8b0
+void Techs::Initialize(GameCore::Game::IInstance* owner) {
+    parent = owner;
+    auto* game = static_cast<Simulation::Components::Game*>(owner);
+    if (!game) gameplay_ = nullptr;
+    else if (game->state) gameplay_ = &game->state->gameplay;
+    ClearTechs();
+}
 
 void Techs::InitializeNewGame() {
     if (gameplay_) InitializeNewGame(*gameplay_);
@@ -513,7 +523,8 @@ void Culture::ValidateCivics() {
 
 // Component factories bind the shared game state and collection lookups before initialization.
 // Linux XP2 RVA 0x29778d0
-void Culture::Initialize() {
+void Culture::Initialize(GameCore::Game::IInstance* owner) {
+    parent = owner;
     if (!works || !slot_index || !object_index)
         throw std::logic_error("culture initialization requires Great Works and both type registries");
     works->works.clear();
@@ -594,19 +605,61 @@ Manager* Manager::Edit(Simulation::Components::Game& game) {
     return dynamic_cast<Manager*>(game.EditComponentByIndex(game.boost_index));
 }
 
+// Linux XP2 RVA 0x283eae0
+std::unique_ptr<Manager> Manager::CreateComponent() { return std::make_unique<Manager>(); }
+
+// Linux XP2 RVA 0x2849d10
+// Linux XP2 RVA 0x2849d40
+Manager::~Manager() {
+    // XP2 destroys requirement handles before ordinary signals, in reverse order.
+    for (auto& listener : requirements | std::views::reverse)
+        if (listener.unsubscribe) listener.unsubscribe();
+    for (auto& release : handles | std::views::reverse)
+        if (release) release();
+}
+
 // Linux XP2 RVA 0x2849900
 Manager::Manager() = default;
 
 // Linux XP2 RVA 0x283eb70
-const Simulation::Research::BoostWorld* Manager::GetParent() const { return parent; }
+const GameCore::Game::IInstance* Manager::GetParent() const { return parent; }
 
 // Linux XP2 RVA 0x283eb80
-Simulation::Research::BoostWorld* Manager::EditParent() { return parent; }
+GameCore::Game::IInstance* Manager::EditParent() { return parent; }
 
 // Linux XP2 RVA 0x283eb90
-void Manager::Initialize(Simulation::Research::BoostWorld* game) {
-    if (!game) return;
-    parent = game;
+void Manager::Initialize(GameCore::Game::IInstance* owner) {
+    if (!owner) return;
+    parent = owner;
+    auto& registry = *static_cast<Simulation::Components::Game*>(owner);
+    if (!world) {
+        auto* techs = GameCore::Game::Techs::Get(registry);
+        auto* culture = GameCore::Game::Culture::Get(registry);
+        if (!techs || !culture) throw std::logic_error("BoostManager requires Culture and Techs");
+        world = &research.emplace(*techs, *culture);
+    }
+    if (registry.state) {
+        auto& game = registry.state->game;
+        game.boosts = this;
+        world->game = &game;
+        world->game_signals = &game.GetSignals();
+        world->trade = GameCore::Trade::Manager::Get(registry);
+        world->religions = GameCore::Game::Religion::Edit(registry);
+        world->relations = GameCore::Game::DiplomaticRelations::Get(registry);
+        if (game.map_instance) {
+            world->build = &game.map_instance->GetImprovementBuilder();
+            world->visibility = &game.map_instance->EditPlayerVisibility();
+        }
+        if (game.grants) {
+            game.grants->boost_manager = this;
+            world->player = [grants = game.grants](int owner) { return grants->FindBoostPlayer(owner); };
+        }
+    }
+    Subscribe(*world);
+}
+
+void Manager::Subscribe(Simulation::Research::BoostWorld& bindings) {
+    auto* game = world = &bindings;
     handles.reserve(game->definitions.size() * 2);
 
     // Linux XP2 RVA 0x28417f0
@@ -1103,7 +1156,7 @@ void Manager::Initialize(Simulation::Research::BoostWorld* game) {
 
 // Linux XP2 RVA 0x2842120
 void Manager::Uninitialize() {
-    if (parent && parent->game_present) {
+    if (world && world->game_present) {
         for (const auto& listener : requirements) {
             if (listener.set) listener.unsubscribe();
         }
@@ -1120,8 +1173,10 @@ void Manager::Uninitialize() {
 // Linux XP2 RVA 0x2842200
 void Manager::Reset() {
     auto* game = EditParent();
+    auto* bindings = world;
     Uninitialize();
-    Initialize(game);
+    if (game) Initialize(game);
+    else if (bindings) Subscribe(*bindings);
 }
 
 // Linux XP2 RVA 0x2842230
@@ -1139,27 +1194,27 @@ void Manager::RemoveRequirement(const GameEffects::RequirementSets::SimpleRequir
 
 // Linux XP2 RVA 0x2842570
 void Manager::TriggerBoost(const Simulation::Research::BoostRule& row, const Simulation::Research::BoostPlayer* player) const {
-    if (!player || player->scratch || player->barbarian || !parent) return;
+    if (!player || player->scratch || player->barbarian || !world) return;
     if (row.technology != Simulation::Research::no_tech
-        && !player->techs.HasBoostBeenTriggered(parent->techs, row.technology)
-        && !player->techs.HasTech(parent->techs, row.technology)) {
-        player->techs.TriggerBoost(parent->techs, row.technology, 0, player->effects);
+        && !player->techs.HasBoostBeenTriggered(world->techs, row.technology)
+        && !player->techs.HasTech(world->techs, row.technology)) {
+        player->techs.TriggerBoost(world->techs, row.technology, 0, player->effects);
     }
     if (row.civic != Simulation::Civics::no_civic
-        && !player->culture.HasBoostBeenTriggered(parent->culture, row.civic)
-        && !player->culture.HasCivic(parent->culture, row.civic)) {
-        player->culture.TriggerBoost(parent->culture, row.civic);
+        && !player->culture.HasBoostBeenTriggered(world->culture, row.civic)
+        && !player->culture.HasCivic(world->culture, row.civic)) {
+        player->culture.TriggerBoost(world->culture, row.civic);
     }
 }
 
 std::optional<Simulation::Research::BoostPlayer> Manager::FindPlayer(Simulation::Int owner) const {
-    if (!parent || !parent->player) return std::nullopt;
-    return parent->player(owner);
+    if (!world || !world->player) return std::nullopt;
+    return world->player(owner);
 }
 
 bool Manager::SameUnit(Simulation::Int first, Simulation::Int second) const {
-    return parent && parent->same_or_replacement
-        ? parent->same_or_replacement(first, second) : first == second;
+    return world && world->same_or_replacement
+        ? world->same_or_replacement(first, second) : first == second;
 }
 
 } // namespace GameCore::Boost
@@ -1181,8 +1236,8 @@ namespace GameCore::Boost {
 
 // Linux XP2 RVA 0x2842da0
 void Manager::CheckAirbaseForeignContinent(Simulation::Int index, const Simulation::Research::BoostRule& row) const {
-    if (!parent || !parent->build || index < 0) return;
-    const auto& build = *parent->build;
+    if (!world || !world->build || index < 0) return;
+    const auto& build = *world->build;
     const auto& plot = build.yields.plots.at(index);
     const Simulation::Int district = plot.GetDistrictType();
     Simulation::Int owner = plot.GetOwner();
@@ -1193,8 +1248,8 @@ void Manager::CheckAirbaseForeignContinent(Simulation::Int index, const Simulati
     const auto player = FindPlayer(owner);
     if (!player) return;
     if (district != -1) {
-        if (static_cast<unsigned>(district) >= parent->district_air_slots.size() ||
-            parent->district_air_slots[district] <= 0 ||
+        if (static_cast<unsigned>(district) >= world->district_air_slots.size() ||
+            world->district_air_slots[district] <= 0 ||
             plot.IsCity(build.yields.defs)) return;
     } else if (build.definitions.at(plot.GetImprovementType()).air_slots <= 0) return;
     const auto cities = build.game.players.find(owner);
@@ -1206,10 +1261,10 @@ void Manager::CheckAirbaseForeignContinent(Simulation::Int index, const Simulati
 
 // Linux XP2 RVA 0x2842ed0
 void Manager::CheckCoastalCity(const GameCore::City::Instance& city, bool copied, const Simulation::Research::BoostRule& row) const {
-    if (copied || !parent || !parent->build) return;
+    if (copied || !world || !world->build) return;
     const auto player = FindPlayer(city.key.owner);
-    const auto& cities = parent->build->game;
-    const auto* plot = city.GetPlot(parent->build->yields.map);
+    const auto& cities = world->build->game;
+    const auto* plot = city.GetPlot(world->build->yields.map);
     if (plot && cities.IsCoastalLand(*plot, -1)) TriggerBoost(row, player ? &*player : nullptr);
 }
 
@@ -1222,9 +1277,9 @@ void Manager::CheckGreatPersonCount(const Simulation::Research::BoostUnit& unit,
 
 // Linux XP2 RVA 0x2843750
 void Manager::CheckDistrictMinAppeal(const Simulation::Research::BoostDistrict& district, const Simulation::Research::BoostRule& row) const {
-    if (row.district == -1 || !parent || !parent->build) return;
+    if (row.district == -1 || !world || !world->build) return;
     const auto player = FindPlayer(district.owner);
-    const auto& yields = parent->build->yields;
+    const auto& yields = world->build->yields;
     if (!player || !yields.defs.AreSameOrReplacement(row.district, district.type)) return;
     const auto* plot = yields.map.GetPlot(district.plot);
     if (plot && yields.GetAppeal(*plot) >= row.num_items) TriggerBoost(row, &*player);
@@ -1234,15 +1289,15 @@ void Manager::CheckDistrictMinAppeal(const Simulation::Research::BoostDistrict& 
 void Manager::CheckNumImprovements(const Simulation::PlotYield::Plot& plot, Simulation::Int, const Simulation::Research::BoostRule& row) const {
     if (plot.GetOwner() == -1) return;
     const auto player = FindPlayer(plot.GetOwner());
-    if (player && player->stats && parent->build &&
-        player->stats->GetNumImprovedTiles(parent->build->yields, parent->barbarian_camp) >= row.num_items)
+    if (player && player->stats && world->build &&
+        player->stats->GetNumImprovedTiles(world->build->yields, world->barbarian_camp) >= row.num_items)
         TriggerBoost(row, &*player);
 }
 
 // Linux XP2 RVA 0x28440a0
 void Manager::CheckNumCitiesFollowingYourReligion(Simulation::Int type, const Simulation::Research::BoostRule& row) const {
-    if (!parent || !parent->religions) return;
-    const auto* religion = parent->religions->GetReligion(type);
+    if (!world || !world->religions) return;
+    const auto* religion = world->religions->GetReligion(type);
     if (!religion) return;
     const auto player = FindPlayer(religion->founder);
     const auto* score = player && player->stats ? player->stats->score : nullptr;
@@ -1254,11 +1309,11 @@ void Manager::CheckNumCitiesFollowingYourReligion(Simulation::Int type, const Si
 void Manager::CheckUnitAndImprovement(Simulation::Int owner, const Simulation::Research::BoostRule& row) const {
     if (row.unit == -1 || row.improvement == -1 || owner == -1) return;
     const auto player = FindPlayer(owner);
-    if (!player || !parent->build) return;
+    if (!player || !world->build) return;
     const auto& units = Simulation::LiveUnits(*player);
     const Simulation::Int build = units.GetBuildUnit(row.unit);
     if (units.GetNumUnitsOfType(build) <= 0) return;
-    const auto& yields = parent->build->yields;
+    const auto& yields = world->build->yields;
     for (Simulation::Int x = 0; x < yields.map.GetGridWidth(); ++x) {
         for (Simulation::Int y = 0; y < yields.map.GetGridHeight(); ++y) {
             const auto& plot = yields.plots.at(yields.map.GetPlot(x, y)->index);
@@ -1299,13 +1354,13 @@ void Manager::OnContinentDiscovered(Simulation::Int owner, Simulation::Int, cons
 
 // Linux XP2 RVA 0x2844f00
 void Manager::HaveAllianceLevelNum(Simulation::Int first, Simulation::Int second, const Simulation::Research::BoostRule& row) const {
-    if (first == -1 || second == -1 || !parent || !parent->relations) return;
+    if (first == -1 || second == -1 || !world || !world->relations) return;
     const auto a = FindPlayer(first);
     const auto b = FindPlayer(second);
-    const auto& relations = *parent->relations;
+    const auto& relations = *world->relations;
     const auto check = [&](Simulation::Int owner, const std::optional<Simulation::Research::BoostPlayer>& player) {
         if (!player) return;
-        for (const auto& other : parent->alive_majors) {
+        for (const auto& other : world->alive_majors) {
             const Simulation::Int id = other.effects.player;
             const auto& diplomacy = relations.player(owner);
             if (diplomacy.GetAllianceLevelWithPlayer(id, relations) >= row.num_items &&
@@ -1318,13 +1373,13 @@ void Manager::HaveAllianceLevelNum(Simulation::Int first, Simulation::Int second
 
 // Linux XP2 RVA 0x2845060
 void Manager::CheckGovernmentTier(const Simulation::Research::BoostPlayer* player, Simulation::Int government, const Simulation::Research::BoostRule& row) const {
-    if (!player || government == -1 || !row.government_tier_hash || !parent || !parent->policies) return;
-    const auto& rules = *parent->policies;
+    if (!player || government == -1 || !row.government_tier_hash || !world || !world->policies) return;
+    const auto& rules = *world->policies;
     const auto index = rules.GetGovernmentIndex(government);
     if (index == -1) return;
     const auto tier = rules.governments.at(index).tier;
-    if (static_cast<unsigned>(tier) < parent->government_tier_hashes.size() &&
-        parent->government_tier_hashes[tier] == *row.government_tier_hash) TriggerBoost(row, player);
+    if (static_cast<unsigned>(tier) < world->government_tier_hashes.size() &&
+        world->government_tier_hashes[tier] == *row.government_tier_hash) TriggerBoost(row, player);
 }
 
 // Linux XP2 RVA 0x2843570
@@ -1380,12 +1435,12 @@ void Manager::CheckWonderPastEra(const GameCore::City::Instance& city, Simulatio
     const auto& building = buildings->definitions[type];
     Simulation::Int chronology = 0;
     if (building.civic != Simulation::Civics::no_civic) {
-        const auto era = parent->culture.definitions.at(building.civic).era;
-        chronology = parent->culture.eras.at(era).chronology;
+        const auto era = world->culture.definitions.at(building.civic).era;
+        chronology = world->culture.eras.at(era).chronology;
     }
     if (building.technology != Simulation::Research::no_tech) {
-        const auto era = parent->techs.definitions.at(building.technology).era;
-        chronology = std::max(chronology, parent->techs.eras.at(era).chronology);
+        const auto era = world->techs.definitions.at(building.technology).era;
+        chronology = std::max(chronology, world->techs.eras.at(era).chronology);
     }
     if (chronology >= row.num_items && building.rules.wonder) TriggerBoost(row, &*player);
 }
@@ -1496,8 +1551,8 @@ void Manager::CheckNumCorps(const Simulation::Research::BoostUnit& unit, const S
 
 // Linux XP2 RVA 0x2843bb0
 void Manager::CheckNumTradeRoutes(Simulation::WorkerCityID from, Simulation::WorkerCityID, const Simulation::Research::BoostRule& row) const {
-    if (from.owner == -1 || !parent || !parent->trade ||
-        parent->trade->CountOutgoingRoutes(from.owner) < row.num_items) return;
+    if (from.owner == -1 || !world || !world->trade ||
+        world->trade->CountOutgoingRoutes(from.owner) < row.num_items) return;
     const auto player = FindPlayer(from.owner);
     TriggerBoost(row, player ? &*player : nullptr);
 }
@@ -1505,7 +1560,7 @@ void Manager::CheckNumTradeRoutes(Simulation::WorkerCityID from, Simulation::Wor
 // Linux XP2 RVA 0x2843e10
 void Manager::CheckPercentCivsMetAndDistrict(const Simulation::Research::BoostPlayer& first,
         const Simulation::Research::BoostPlayer* second, const Simulation::Research::BoostRule& row) const {
-    const Simulation::Int alive = parent ? static_cast<Simulation::Int>(parent->alive_majors.size()) : 0;
+    const Simulation::Int alive = world ? static_cast<Simulation::Int>(world->alive_majors.size()) : 0;
     if (row.district == -1 || alive <= 0) return;
     const auto check = [&](const Simulation::Research::BoostPlayer& player) {
         const auto met = static_cast<std::uint32_t>(player.majors_met());
@@ -1553,7 +1608,7 @@ void Manager::CheckUniqueSpecialtyDistricts(Simulation::Int owner, const Simulat
 
 // Linux XP2 RVA 0x2844540
 void Manager::OnCampDestroyed(Simulation::Int type, const Simulation::Research::BoostUnit& unit, const Simulation::Research::BoostRule& row) const {
-    if (!parent || type != parent->barbarian_camp) return;
+    if (!world || type != world->barbarian_camp) return;
     const auto player = FindPlayer(unit.owner);
     TriggerBoost(row, player ? &*player : nullptr);
 }
@@ -1598,16 +1653,16 @@ void Manager::PlayerResourceCheck(const Simulation::Research::BoostPlayer& playe
 // Linux XP2 RVA 0x2844b60
 void Manager::OnResearchedTech(Simulation::Int owner, Simulation::Research::TechId id, const Simulation::Research::BoostRule& row) const {
     if (row.boosting_tech == Simulation::Research::no_tech || row.boosting_tech != id) return;
-    if (!parent || !parent->player) return;
-    const auto player = parent->player(owner);
+    if (!world || !world->player) return;
+    const auto player = world->player(owner);
     TriggerBoost(row, player ? &*player : nullptr);
 }
 
 // Linux XP2 RVA 0x2844bc0
 void Manager::OnCulturvatedCivic(Simulation::Int owner, Simulation::Civics::CivicId id, const Simulation::Research::BoostRule& row) const {
     if (row.boosting_civic == Simulation::Civics::no_civic || row.boosting_civic != id) return;
-    if (!parent || !parent->player) return;
-    const auto player = parent->player(owner);
+    if (!world || !world->player) return;
+    const auto player = world->player(owner);
     TriggerBoost(row, player ? &*player : nullptr);
 }
 
@@ -1654,49 +1709,6 @@ void Manager::TechAcquired(Simulation::Int owner, Simulation::Research::TechId i
 
 void Manager::CivicAcquired(Simulation::Int owner, Simulation::Civics::CivicId id) const {
     signals.civic.Emit(owner, id);
-}
-
-// XP2 pending 0x283eae0
-GameCore::Boost::Manager * Manager::CreateComponent() {
-    /* XP2 assembly
-    0x283eae0: push   rbp
-    0x283eae1: push   r14
-    0x283eae3: push   rbx
-    0x283eae4: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x283eae9: mov    ebp,eax
-    0x283eaeb: lea    rdx,[rip+0x6e10bf]        # 2f1fbb1 <typeinfo name for GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_74+0x41>
-    0x283eaf2: mov    edi,0x48
-    0x283eaf7: mov    ecx,0x49
-    0x283eafc: mov    r8d,0x33
-    0x283eb02: xor    r9d,r9d
-    0x283eb05: mov    esi,ebp
-    0x283eb07: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x283eb0c: mov    rbx,rax
-    0x283eb0f: xorps  xmm0,xmm0
-    0x283eb12: movups XMMWORD PTR [rbx+0x30],xmm0
-    0x283eb16: movups XMMWORD PTR [rbx+0x20],xmm0
-    0x283eb1a: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x283eb1e: movups XMMWORD PTR [rbx],xmm0
-    0x283eb21: mov    QWORD PTR [rbx+0x40],0x0
-    0x283eb29: mov    rdi,rbx
-    0x283eb2c: call   1e1b010 <GameCore::Boost::Manager::Manager()@plt>
-    0x283eb31: mov    rax,rbx
-    0x283eb34: pop    rbx
-    0x283eb35: pop    r14
-    0x283eb37: pop    rbp
-    0x283eb38: ret
-    0x283eb39: mov    r14,rax
-    0x283eb3c: lea    rdx,[rip+0x6e106e]        # 2f1fbb1 <typeinfo name for GameCore::Boost::Manager::Initialize(GameCore::Game::IInstance*)::$_74+0x41>
-    0x283eb43: mov    ecx,0x49
-    0x283eb48: mov    r8d,0x33
-    0x283eb4e: xor    r9d,r9d
-    0x283eb51: mov    rdi,rbx
-    0x283eb54: mov    esi,ebp
-    0x283eb56: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x283eb5b: mov    rdi,r14
-    0x283eb5e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x283eae0);
 }
 
 // XP2 pending 0x2842390
@@ -1863,8 +1875,8 @@ void Manager::CheckUnitLevel(const GameCore::Unit::Instance* unit, Simulation::I
 
 // Linux XP2 RVA 0x2843fb0
 void Manager::CheckNumCityStatesSuzerain(const Simulation::Research::BoostPlayer* player, const Simulation::Research::BoostRule& row) const {
-    if (player && parent &&
-        Simulation::Influence::CountTributaries(player->effects.player, parent->alive_suzerains) >= row.num_items)
+    if (player && world &&
+        Simulation::Influence::CountTributaries(player->effects.player, world->alive_suzerains) >= row.num_items)
         TriggerBoost(row, player);
 }
 
@@ -1876,16 +1888,16 @@ void Manager::CheckNationalPark(Simulation::Int owner, Simulation::PlotCoord, co
 
 // Linux XP2 RVA 0x2844120
 void Manager::CheckTurnNumber(Simulation::Int owner, const Simulation::Research::BoostRule& row) const {
-    if (parent && parent->game && parent->game->GetCurrentGameTurn() >= row.num_items)
+    if (world && world->game && world->game->GetCurrentGameTurn() >= row.num_items)
         TriggerFromPlayer(owner, row);
 }
 
 // Linux XP2 RVA 0x2844180
 void Manager::CheckResourceRevealed(Simulation::Int owner, const Simulation::Research::BoostRule& row) const {
     const auto player = FindPlayer(owner);
-    if (!player || !parent->game || !parent->game->map || !parent->visibility) return;
-    const auto& map = *parent->game->map;
-    const auto& visibility = *parent->visibility;
+    if (!player || !world->game || !world->game->map || !world->visibility) return;
+    const auto& map = *world->game->map;
+    const auto& visibility = *world->visibility;
     const auto& view = visibility.GetVisibility(owner);
     Simulation::Int count = 0;
     for (Simulation::Int x = 0; x < map.GetGridWidth(); ++x) {
@@ -1914,8 +1926,8 @@ void Manager::OnResearchAgreement(const GameCore::Player::Instance* first, const
 
 // Linux XP2 RVA 0x2844c20
 void Manager::OnPolicyEnacted(const Simulation::Research::BoostPlayer* player, Simulation::Int policy, const Simulation::Research::BoostRule& row) const {
-    if (!player || policy == -1 || !parent || !parent->policies) return;
-    const auto& definitions = parent->policies->policies;
+    if (!player || policy == -1 || !world || !world->policies) return;
+    const auto& definitions = world->policies->policies;
     if (static_cast<std::size_t>(policy) < definitions.size() && row.government_slot_type != -1 &&
         definitions[policy].type == row.government_slot_type) TriggerBoost(row, player);
 }
@@ -1923,39 +1935,9 @@ void Manager::OnPolicyEnacted(const Simulation::Research::BoostPlayer* player, S
 // Linux XP2 RVA 0x2844e70
 void Manager::OnHaveMajorityReligion(Simulation::Int owner, const Simulation::Research::BoostRule& row) const {
     const auto player = FindPlayer(owner);
-    if (player && player->unit_roster && parent->religions &&
-        player->unit_roster->religion.GetReligionInMajorityOfCities(*parent->religions) != Simulation::Religion::none)
+    if (player && player->unit_roster && world->religions &&
+        player->unit_roster->religion.GetReligionInMajorityOfCities(*world->religions) != Simulation::Religion::none)
         TriggerBoost(row, &*player);
 }
-
-// XP2 pending 0x2849d10
-// XP2 pending 0x2849d40
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x2849d10: push   rbx
-    0x2849d11: mov    rbx,rdi
-    0x2849d14: mov    rax,QWORD PTR [rip+0x12cbebd]        # 3b15bd8 <vtable for GameCore::Boost::Manager+0x5a188>
-    0x2849d1b: add    rax,0x10
-    0x2849d1f: mov    QWORD PTR [rbx],rax
-    0x2849d22: lea    rdi,[rbx+0x30]
-    0x2849d26: call   1f1d340 <std::__1::__vector_base<std::__1::tuple<GameCore::Message::Handle, std::__1::shared_ptr<GameEffects::IRequirementSet> >, std::__1::allocator<std::__1::tuple<GameCore::Message::Handle, std::__1::shared_ptr<GameEffects::IRequirementSet> > > >::~__vector_base()@plt>
-    0x2849d2b: lea    rdi,[rbx+0x18]
-    0x2849d2f: call   1e769b0 <Types::Vector<GameCore::Message::Handle, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2849d34: mov    rdi,rbx
-    0x2849d37: pop    rbx
-    0x2849d38: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x2849d40: push   rbx
-    0x2849d41: mov    rbx,rdi
-    0x2849d44: call   1efa320 <GameCore::Boost::Manager::~Manager()@plt>
-    0x2849d49: mov    rdi,rbx
-    0x2849d4c: pop    rbx
-    0x2849d4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2849d10);
-}
-
-void Manager::Initialize() { Initialize(parent); }
 
 } // namespace GameCore::Boost

@@ -41,7 +41,7 @@ void test_lifecycle() {
     registry.CreateComponents();
     auto* m = GameCore::Game::Fallout::Manager::Edit(registry);
     check(m && GameCore::Game::Fallout::Manager::Get(registry) == m && GameCore::Game::Fallout::Manager::GetInstance(registry) == m &&
-          registry.GetComponentByIndex(8) == m && m->parent == &f.game && &m->map == &f.map &&
+          registry.GetComponentByIndex(8) == m && !m->parent && m->game == &f.game && &m->map == &f.map &&
           m->plots.empty() && m->reactors.empty() && m->GetFalloutDamageOverride() == -1 &&
           signal.count == 0, "factory defaults and shared component identity");
 
@@ -51,7 +51,7 @@ void test_lifecycle() {
     m->plots[0].turns = 5;
     std::vector<int> order;
     auto before = signal.Subscribe([&](GameCore::Map::Instance*) { order.push_back(m->GetFalloutTurnsRemaining(0)); });
-    m->Initialize();
+    m->Initialize(&registry);
     check(signal.count == 2 && m->plots.size() == 1 && m->HasFallout(0), "deferred plot initialization");
     auto after = signal.Subscribe([&](GameCore::Map::Instance*) { order.push_back(m->GetFalloutTurnsRemaining(0)); });
     signal.Dispatch(&initialized);
@@ -73,7 +73,7 @@ void test_lifecycle() {
     signal.Dispatch(&initialized);
     check(signal.count == 2 && m->plots.empty() && order == std::vector<int>{5, 0, 2, 0, -1, -1},
           "unsubscribed manager skips later map dispatch");
-    m->Initialize();
+    m->Initialize(&registry);
     signal.Dispatch(&initialized);
     check(signal.count == 3 && m->GetFalloutTurnsRemaining(0) == 0, "manager can subscribe again");
     registry.UninitializeComponents();
@@ -83,13 +83,13 @@ void test_lifecycle() {
         GameCore::Game::Fallout::Manager standalone{f.map};
         check(!standalone.parent && standalone.plots.empty() && standalone.reactors.empty() &&
               standalone.GetFalloutDamageOverride() == -1, "standalone defaults");
-        standalone.parent = &f.game;
+        standalone.game = &f.game;
         standalone.Initialize();
         check(signal.count == 3, "outstanding subscription");
     }
     check(signal.count == 2, "destructor releases handle");
-    std::unique_ptr<Components::Component> owned = GameCore::Game::Fallout::Manager::CreateComponent(f.map, f.game);
-    owned->Initialize();
+    std::unique_ptr<GameCore::Game::Component::IInstance> owned = GameCore::Game::Fallout::Manager::CreateComponent(f.map, f.game);
+    owned->Initialize(&registry);
     check(signal.count == 3, "heap subscription");
     owned.reset();
     check(signal.count == 2 && f.gameplay.GetCallCount() == draws, "deleting destructor without RNG");

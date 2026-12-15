@@ -87,18 +87,18 @@ void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-GameCore::Game::Techs tech_graph() {
-    GameCore::Game::Techs game;
-    game.definitions = {{1}, {2}, {3, -1, true}, {4}};
-    Simulation::Test::SetResearchNodes(game, {{0}, {1}, {2}, {3, false}});
-    game.iteration = {GameCore::TechTypes{2}, GameCore::TechTypes{1}, GameCore::TechTypes{0}};
+std::unique_ptr<GameCore::Game::Techs> tech_graph() {
+    auto game = GameCore::Game::Techs::CreateComponent();
+    game->definitions = {{1}, {2}, {3, -1, true}, {4}};
+    Simulation::Test::SetResearchNodes(*game, {{0}, {1}, {2}, {3, false}});
+    game->iteration = {GameCore::TechTypes{2}, GameCore::TechTypes{1}, GameCore::TechTypes{0}};
     return game;
 }
 
-GameCore::Game::Culture civic_graph() {
-    GameCore::Game::Culture game;
-    game.definitions = {{1}, {2}, {3, -1, true}, {4}};
-    Simulation::Test::SetResearchNodes(game, {{0}, {1}, {2}, {3, false}});
+std::unique_ptr<GameCore::Game::Culture> civic_graph() {
+    auto game = GameCore::Game::Culture::CreateComponent();
+    game->definitions = {{1}, {2}, {3, -1, true}, {4}};
+    Simulation::Test::SetResearchNodes(*game, {{0}, {1}, {2}, {3, false}});
     return game;
 }
 
@@ -118,8 +118,10 @@ struct Fixture {
     std::deque<NpcUnit> created{};
     std::vector<int> attempts{};
     NpcPlayer player{63, world, units};
-    GameCore::Game::Techs techs = tech_graph();
-    GameCore::Game::Culture civics = civic_graph();
+    std::unique_ptr<GameCore::Game::Techs> techs_owner = tech_graph();
+    GameCore::Game::Techs& techs = *techs_owner;
+    std::unique_ptr<GameCore::Game::Culture> civics_owner = civic_graph();
+    GameCore::Game::Culture& civics = *civics_owner;
     GameCore::Player::Techs owned{techs}, t1{techs}, t2{techs};
     GameCore::Player::Culture culture{civics}, c1{civics}, c2{civics};
     NpcKnowledge knowledge{techs, civics, owned, culture};
@@ -2376,8 +2378,10 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
 
         // The XP2 indices use the mixed-case AI_EVENT_GAIN_civic. Only
         // the tech event resolves against the uppercase stock catalog.
-        auto research = tech_graph();
-        auto civics = civic_graph();
+        auto research_owner = tech_graph();
+        auto& research = *research_owner;
+        auto civics_owner = civic_graph();
+        auto& civics = *civics_owner;
         GameCore::Player::Techs learned{&game.players[2]};
         learned.Initialize(research, game.players[2]);
         GameCore::Player::Culture adopted{civics, &game.players[2]};

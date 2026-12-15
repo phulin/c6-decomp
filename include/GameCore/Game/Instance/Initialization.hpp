@@ -10,6 +10,9 @@
 
 namespace Simulation { struct NpcGame; }
 namespace Simulation::Influence { struct EnvoyEffects; }
+namespace Simulation { struct ResourceClimate; }
+namespace Simulation::Relics { struct Culture; }
+namespace Simulation::Combat { class HealthEffects; }
 namespace Simulation::Emergency { struct Events; }
 
 namespace Simulation::Initialization {
@@ -68,6 +71,11 @@ struct GameState {
     NpcGame* npc = nullptr;
     Influence::EnvoyEffects* quest_envoys = nullptr;
     Emergency::Events* emergency_events = nullptr;
+    Relics::Culture* great_works = nullptr;
+    ResourceClimate* fuel = nullptr;
+    Combat::HealthEffects* health = nullptr;
+    CityEndEffects* defenses = nullptr;
+    std::optional<ResearchComponents> research;
     WorldEffects world_effects{game};
     WorldTurnManager world{.gameplay = gameplay, .effects = world_effects, .game = &game};
     void BindWorldTurn(TurnEffects&, World::Effects* host = nullptr);

@@ -672,18 +672,18 @@ namespace GameCore::Game::History {
 void CivicCompletedMomentDispatcher::OnSignal(Simulation::History::Id owner, Simulation::History::Id civic) const {
     const auto& ages = manager.eras;
     if (Simulation::History::Hash(owner) >= ages.game.players.size() || !ages.game.GetPlayer(owner) ||
-        Simulation::History::Hash(civic) >= ages.civics.definitions.size() || !ages.civics.definitions[civic].present) return;
-    Simulation::History::first_in_era(*this, owner, civic, ages.civics.definitions[civic].era, 0x7447ad7c, 0xd715f5a7, 0x76a31604,
-        [&](const GameCore::Player::Stats& s, Simulation::History::Id era) { return s.GetNumCivicsCulturevatedPerEra(ages.civics, era); });
+        Simulation::History::Hash(civic) >= ages.civics->definitions.size() || !ages.civics->definitions[civic].present) return;
+    Simulation::History::first_in_era(*this, owner, civic, ages.civics->definitions[civic].era, 0x7447ad7c, 0xd715f5a7, 0x76a31604,
+        [&](const GameCore::Player::Stats& s, Simulation::History::Id era) { return s.GetNumCivicsCulturevatedPerEra(*ages.civics, era); });
 }
 
 // Linux XP2 RVA 0x29e7060
 void TechCompletedMomentDispatcher::OnSignal(Simulation::History::Id owner, Simulation::History::Id tech) const {
     const auto& ages = manager.eras;
     if (Simulation::History::Hash(owner) >= ages.game.players.size() || !ages.game.GetPlayer(owner) ||
-        Simulation::History::Hash(tech) >= ages.technologies.definitions.size() || !ages.technologies.definitions[tech].present) return;
-    Simulation::History::first_in_era(*this, owner, tech, ages.technologies.definitions[tech].era, 0xfb62d79e, 0x3abaa94e, 0xf2750f18,
-        [&](const GameCore::Player::Stats& s, Simulation::History::Id era) { return s.GetNumTechnologiesResearchedPerEra(ages.technologies, era); });
+        Simulation::History::Hash(tech) >= ages.technologies->definitions.size() || !ages.technologies->definitions[tech].present) return;
+    Simulation::History::first_in_era(*this, owner, tech, ages.technologies->definitions[tech].era, 0xfb62d79e, 0x3abaa94e, 0xf2750f18,
+        [&](const GameCore::Player::Stats& s, Simulation::History::Id era) { return s.GetNumTechnologiesResearchedPerEra(*ages.technologies, era); });
 }
 
 // Linux XP2 RVA 0x29e5dd0

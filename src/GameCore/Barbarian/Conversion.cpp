@@ -278,8 +278,8 @@ bool TribeConversion::CanTribeTrainUnit(const GameCore::Barbarian::Instance* tri
 Simulation::Initialization::Id TribeConversion::GetUnitEraAvailable(Simulation::Initialization::Id unit) const {
     if (unit == -1) return -1;
     const auto& def = lifecycle.rules.manager.GetPlayer()->definitions.at(unit);
-    if (def.tech != -1) return eras.technologies.definitions.at(def.tech).era;
-    if (def.civic != -1) return eras.civics.definitions.at(def.civic).era;
+    if (def.tech != -1) return eras.technologies->definitions.at(def.tech).era;
+    if (def.civic != -1) return eras.civics->definitions.at(def.civic).era;
     return 0;
 }
 

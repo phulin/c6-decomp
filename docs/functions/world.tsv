@@ -5,13 +5,13 @@ rva	implementation	test	status	limits
 0x20deaa0	Simulation::World::PlayerReligion::GetFaithBalance	tests/GameCore/Player/Processor.cpp test_pantheon_rotation	implemented	Signed Q8 raw balance
 0x263ce80	Simulation::World::EventChoices::ChooseByWeight	tests/GameCore/Player/Processor.cpp test_event_choice	implemented	Gameplay RNG delegate and 16-bit bound
 0x263ef30	Simulation::World::EventChoices::GetTotalWeight	tests/GameCore/Player/Processor.cpp test_event_choice	implemented	Signed 32-bit weight sum with wrap
-0x26472b0	Simulation::WorldTurnManager::EconomicDoTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch, test_live_map_turn	implemented	Bound resource monopolies or external recalculation
+0x26472b0	GameCore::Game::Economic::Manager::DoTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch, test_live_map_turn	implemented	RecalculateValues on the registered manager. The standalone scheduler can supply a callback.
 0x2661e40	Simulation::WorldTurnManager::BaseDoBeginTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch	implemented	Empty base implementation
 0x26a7710	GameCore::Quests::Manager::DoTurn	tests/GameCore/Player/Processor.cpp test_world_quests	implemented	Calls finished quest cleanup
 0x26a7720	GameCore::Quests::Manager::CleanupFinishedQuests	tests/GameCore/Player/Processor.cpp test_world_quests	implemented	Archives state 2 and discards state 3
 0x2824880	GameCore::Game::Autoplay::Manager::SetActive	tests/GameCore/Player/Processor.cpp test_autoplay_end	implemented	Queues a pending state change. Platform logging excluded.
 0x2824910	GameCore::Game::Autoplay::Manager::EndTurn	tests/GameCore/Player/Processor.cpp test_autoplay_end	implemented	AutoPlayEndTurn script result supplied. Pending transitions run on post-initialization or a valid update.
-0x29a8670	Simulation::WorldTurnManager::FalloutDoTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch, test_bound_fallout	implemented	Bound plot timers and reactor ages or external callbacks
+0x29a8670	GameCore::Game::Fallout::Manager::DoTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch, test_bound_fallout	implemented	Registered manager updates plot timers before reactor ages. The standalone scheduler can supply callbacks.
 0x29cf480	Simulation::WorldTurnManager::GreatPeopleDoTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch, test_world_great_people, tests/GameCore/Game/GreatPeople/Grants.cpp world_guarantee	implemented	Live timeline, grants and claims or fallback callbacks.
 0x2a0f470	Simulation::World::RandomEvents::DoTurn	tests/GameCore/Player/Processor.cpp test_random_events, test_bound_sea_level, test_weather_turn, test_world_capabilities	implemented	Live or supplied capability, resolved parameters. Live weather or supplied continuation and notifications. Logging supplied.
 0x2a0f570	Simulation::World::RandomEvents::GetRealism	tests/GameCore/Player/Processor.cpp test_random_events	implemented	Configured realism supplied
@@ -32,7 +32,7 @@ rva	implementation	test	status	limits
 0x2c4a830	Simulation::World::Congress::AwardFavor	tests/GameCore/Player/Processor.cpp test_congress	implemented	Bound Congress players or external Q8 favor yield and balance change.
 0x2d23260	GameCore::Messages::GameTurnComplete::GameTurnComplete	tests/GameCore/Player/Processor.cpp test_end_broadcast	implemented	Resolved message with type, name and sender. No serialization.
 0x2d233c0	GameCore::Messages::GameTurnComplete::GetUnreadiesTurn	tests/GameCore/Player/Processor.cpp test_end_broadcast	implemented	-
-0x2d77fa0	Simulation::WorldTurnManager::DoBeginTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch, test_era_quest_trade, test_bound_congress, test_bound_emergency, tests/Serialization/GameStream.cpp world_registry	implemented	Registry or supplied managers. Remaining subscribers and manager inputs are external.
+0x2d77fa0	Simulation::WorldTurnManager::DoBeginTurn	tests/GameCore/Player/Processor.cpp test_world_dispatch, test_era_quest_trade, test_bound_congress, test_bound_emergency, tests/Serialization/GameStream.cpp world_registry	implemented	RandomEvents and Fallout resolve through the registry in XP2 order. Standalone managers and missing subscribers may be supplied.
 0x2dd4200	Simulation::World::Volcanoes::SetVolcanoActive	tests/GameCore/Player/Processor.cpp test_volcanoes	implemented	Gameplay RNG and activation turn, report and visibility callbacks, no localization
 0x2dd45d0	Simulation::World::Volcanoes::SetVolcanoInactive	tests/GameCore/Player/Processor.cpp test_volcanoes	implemented	Gameplay RNG and reset to -1, report and visibility callbacks, no localization
 0x2dd63a0	Simulation::World::Volcanoes::GetPercentVolcanoesActive	tests/GameCore/Player/Processor.cpp test_volcanoes	implemented	Includes natural wonders in integer percentage

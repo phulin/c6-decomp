@@ -1,3 +1,6 @@
+#include "CombatParticipants.hpp"
+#include "HealingFixture.hpp"
+#include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -64,10 +67,20 @@ struct WorldFixture : Fixture {
     GameCore::Game::Climate::Manager climate{fuel, &yields};
     Relics::Rules rules;
     Relics::Culture culture_state{gameplay, rules};
-    GameCore::Game::Archaeology sites{harvest, culture_state, 1};
+    GameCore::Unit::Manager lifetime{cities};
+    healing_tests::Log health;
+    Test::DistrictEffects defenses;
     ev::Objects objects{cities, yields};
     comp::Context component_context;
     comp::Game component_registry{component_context, {}};
+    GameCore::Game::Archaeology& sites = InstallSites();
+
+    GameCore::Game::Archaeology& InstallSites() {
+        component_registry.archaeology_index = 0;
+        component_registry.AddComponent(GameCore::Game::Archaeology::CreateComponent(harvest, culture_state, 1),
+                                        "GameArchaeology");
+        return *GameCore::Game::Archaeology::Edit(component_registry);
+    }
     Object invalid = std::make_shared<GameEffects::Objects::ModifierObject>(4);
     Object world = ev::MakeGameObject(objects, 0, 0);
     Object player;
@@ -78,8 +91,6 @@ struct WorldFixture : Fixture {
         game.players[0].id = 0;
         processor.players[0].valid = true;
         game.player_to_index[0] = game.player_to_id[0] = 0;
-        component_registry.archaeology_index = 0;
-        component_registry.AddComponent(comp::GameArchaeologyComponent::CreateComponent(sites), "GameArchaeology");
         game.components = &component_registry;
         player = objects.MakeObject(&game.players[0]);
         GameEffects::ImprovementReference reference;
@@ -227,8 +238,6 @@ void hero_effects() {
 
 void apocalypse_settings() {
     WorldFixture f;
-    World::RandomEvents world;
-    Simulation::RandomEvents::Manager events{f.climate};
     init::WorldEffects reports{f.game};
     f.bindings.world_effects = &reports;
     GameCore::Definition::RealismSetting setting;
@@ -242,7 +251,11 @@ void apocalypse_settings() {
     check(f.bindings.Factory(1, realism.GetTypeName()) && f.bindings.Factory(2, activate.GetTypeName()) &&
           realism.Initialize(definition()) && !realism.Apply(f.world), "missing event component");
     f.component_registry.events_index = 1;
-    f.component_registry.AddComponent(Simulation::RandomEvents::Component::CreateComponent(world, events), "RandomEvents");
+    f.component_registry.AddComponent(GameCore::Game::RandomEvents::CreateComponent(
+        f.climate, f.build, f.lifetime, f.health, f.defenses), "RandomEvents");
+    auto& component = *GameCore::Game::RandomEvents::Edit(f.component_registry);
+    auto& world = component.world;
+    auto& events = component.events;
     events.triggerable.push_back({99});
     check(realism.Apply(f.world) && events.triggerable.size() == 1, "unknown setting keeps candidates");
     check(realism.Initialize(definition({{"RealismSettingType", "REALISM_SETTING_APOCALYPSE"}})) &&

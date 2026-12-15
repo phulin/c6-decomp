@@ -650,40 +650,6 @@ void RandomEvents::DealEventDamage(Simulation::DisasterDamage::Hash index, Simul
     }
 }
 
-// XP2 pending 0x2a0f280
-// XP2 pending 0x2a0f2e0
-void RandomEvents::Destruct() {
-    /* XP2 assembly
-    0x2a0f280: push   rbx
-    0x2a0f281: mov    rbx,rdi
-    0x2a0f284: mov    rax,QWORD PTR [rip+0x110498d]        # 3b13c18 <vtable for GameCore::Game::RandomEvents+0x40718>
-    0x2a0f28b: add    rax,0x10
-    0x2a0f28f: mov    QWORD PTR [rbx],rax
-    0x2a0f292: lea    rdi,[rbx+0x148]
-    0x2a0f299: call   1f27690 <GameCore::Utilities::WeightedVector<int, 1>::~WeightedVector()@plt>
-    0x2a0f29e: lea    rdi,[rbx+0x128]
-    0x2a0f2a5: call   1f970f0 <eastl::vector<GameCore::Game::PossibleEvent, eastl::allocator>::~vector()@plt>
-    0x2a0f2aa: lea    rdi,[rbx+0x108]
-    0x2a0f2b1: call   1f970f0 <eastl::vector<GameCore::Game::PossibleEvent, eastl::allocator>::~vector()@plt>
-    0x2a0f2b6: lea    rdi,[rbx+0xe8]
-    0x2a0f2bd: call   1e21c90 <eastl::vector<GameCore::Game::HistoricalEvent, eastl::allocator>::~vector()@plt>
-    0x2a0f2c2: lea    rdi,[rbx+0x18]
-    0x2a0f2c6: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2a0f2cb: mov    rdi,rbx
-    0x2a0f2ce: pop    rbx
-    0x2a0f2cf: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x2a0f2e0: push   rbx
-    0x2a0f2e1: mov    rbx,rdi
-    0x2a0f2e4: call   1fb0660 <GameCore::Game::RandomEvents::~RandomEvents()@plt>
-    0x2a0f2e9: mov    rdi,rbx
-    0x2a0f2ec: pop    rbx
-    0x2a0f2ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2a0f280);
-}
-
 // XP2 pending 0x2a0f720
 void RandomEvents::LogPossibleEvents(GameCore::RealismSettingTypes eRealism) {
     /* XP2 assembly

@@ -409,12 +409,17 @@ void components_setup() {
         c->object_index = [](Hash key) { return key == GameCore::Utilities::MakeHash("GREATWORKOBJECT_ARTIFACT") ? 4 : -1; };
         return c;
     });
-    using Sites = Components::GameArchaeologyComponent;
+    using Sites = GameCore::Game::Archaeology;
     const auto sites = game.archaeology_index;
     check(sites < game.factories.size() && game.factories[sites].name == "GameArchaeology" &&
           game.archaeology_hash == GameCore::Utilities::MakeHash("GameArchaeology") &&
           !Sites::Get(game) && !Sites::Edit(game), "archaeology slot before creation");
-    Sites::RegisterComponent(game, "GameArchaeology", [&] { return Sites::CreateComponent(f.w); });
+    Sites::RegisterComponent(game, "GameArchaeology", [&] {
+        auto component = Sites::CreateComponent(f.harvest, f.culture, artifact);
+        component->records = f.w.records;
+        component->unit_name = f.w.unit_name;
+        return component;
+    });
     using People = Components::GreatPeopleComponent;
     const auto slot = game.great_people_index;
     check(slot < game.factories.size() && game.factories[slot].name == "GreatPeople" &&
@@ -425,21 +430,23 @@ void components_setup() {
     });
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
-    check(game.archaeology_index == sites && Sites::Get(game) == &f.w && Sites::Edit(game) == &f.w,
-          "replaced archaeology factory exposes the existing world");
+    auto* archaeology = Sites::Edit(game);
+    check(archaeology && game.archaeology_index == sites && Sites::Get(game) == archaeology &&
+          game.GetComponentByIndex(sites) == archaeology && !archaeology->parent && archaeology->records.size() == 2,
+          "the registered game owns the site records");
     check(game.great_people_index == slot && People::Get(game) == &people && People::Edit(game) == &people &&
           !people.parent && people.present.empty(), "replaced factory binds the same manager before initialization");
     f.game.InitializeBaseComponents();
-    check(f.w.records.empty() && f.culture.works.empty() && people.present.size() == 2 &&
+    check(archaeology->parent == &game && archaeology->records.empty() && f.culture.works.empty() && people.present.size() == 2 &&
           !f.game.GetSignals().game_era_changed.Empty() && !f.gameplay.calls,
           "ordered registered components initialize the shared worlds");
-    f.w.WriteRecord(5, site, 3, 0, 4, 1);
-    check(f.w.AssignArtifactType(f.p) == 4 && f.gameplay.calls == 1,
+    archaeology->WriteRecord(5, site, 3, 0, 4, 1);
+    check(archaeology->AssignArtifactType(f.p) == 4 && f.gameplay.calls == 1,
           "artifact selection uses the initialized object index");
     Registry operations{f.rows};
     operations.RegisterAvailable({.harvest = &f.harvest});
     const auto* handler = dynamic_cast<const GameCore::Unit::Operations::ExtractArtifact*>(operations.GetHandlerFromHash(operation));
-    check(handler && &handler->world == &f.w, "operation registration resolves archaeology from the game");
+    check(handler && &handler->world == archaeology, "operation registration resolves archaeology from the game");
     auto manager = f.manager();
     ops::StartData data;
     GameCore::Game::Archaeology unrelated(f.harvest, f.culture, 4);
@@ -455,7 +462,7 @@ void components_setup() {
     check(data.remove && f.state().artifact == 0 && f.state().work == 0 && f.culture.works.at(0).type == 4 &&
           f.gameplay.calls == 2, "registered extraction reads initialized records and writes the shared culture");
     game.UninitializeComponents();
-    check(f.w.records.empty() && f.game.GetSignals().game_era_changed.Empty(),
+    check(archaeology->parent == &game && archaeology->records.empty() && f.game.GetSignals().game_era_changed.Empty(),
           "reverse shutdown clears sites and removes listeners");
 }
 
@@ -994,6 +1001,3 @@ int main() {
 }
 
 // XP2 test 0x295ec30 ArchaeologicalRecord::toString
-
-// XP2 test 0x29614c0 Archaeology::~Archaeology
-// XP2 test 0x2961520 Archaeology::~Archaeology

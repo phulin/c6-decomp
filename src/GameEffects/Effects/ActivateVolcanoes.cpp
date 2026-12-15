@@ -1,3 +1,4 @@
+#include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -25,7 +26,7 @@ bool ActivateVolcanoes::Initialize(const Simulation::Modifiers::Definition& defi
 // Linux XP2 RVA 0x23cc730
 bool ActivateVolcanoes::Apply(Game&) {
     auto& game = data_.terrain.world.build.game.grants.game;
-    auto* events = game.components ? Simulation::RandomEvents::Component::Edit(*game.components) : nullptr;
+    auto* events = game.components ? GameCore::Game::RandomEvents::Edit(*game.components) : nullptr;
     if (!events) return false;
     if (!data_.world_effects) return false;
     auto& volcanoes = events->world.volcanoes;

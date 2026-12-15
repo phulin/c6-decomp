@@ -695,10 +695,8 @@ struct DistrictFixture : Fixture, Combat::HealthEffects, CityEndEffects {
     PillageEffects pillage{map};
     ResourceClimate resources{};
     GameCore::Game::Climate::Manager climate{resources, &yields};
-    Simulation::RandomEvents::Manager disasters{climate};
-    World::RandomEvents disaster_state{};
     GameCore::Unit::Manager lifetime{cities};
-    GameCore::Game::RandomEvents damage{disasters, disaster_state, builder, lifetime, *this, *this};
+    GameCore::Game::RandomEvents damage{climate, builder, lifetime, *this, *this};
     GameCore::Player::Espionage defender{0};
     Elimination::Captivity prisoners;
     GameCore::City::Gold gold{7 * 256 + 255};
@@ -2366,7 +2364,7 @@ struct DamFixture : DistrictFixture {
         second.id = 6;
         rivers.plot_river_ids.resize(map.GetPlotCount());
         rivers.plot_river_ids[plot_id] = {6, 9, 3};
-        disasters.rivers = &rivers;
+        damage.events.rivers = &rivers;
         damage.districts.emplace(plot_id, &work);
         for (auto index : {field, mill}) {
             auto& tile = yields.plots.at(index);

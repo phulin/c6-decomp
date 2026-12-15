@@ -1,4 +1,9 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Game/Archaeology.hpp"
+#include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -667,14 +672,38 @@ void Instance::RegisterComponents() {
         "FreeCitiesManager", "EmergencyManager", "GameEras", "HistoryManager", "SecretSocietyManager",
         "GameStats", "Techs", "HeroesManager", "GameClimate", "RandomEvents", "WorldCongress",
         "BehaviorTreeFactory", "GameEconomic", "GameQuests", "BoostManager"}) {
-        if (std::string_view{name} == "Culture")
-            GameCore::Game::Culture::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        if (std::string_view{name} == "Culture") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                if (!state || !state->great_works) throw std::logic_error("Culture requires Great Works");
+                auto culture = GameCore::Game::Culture::CreateComponent();
+                culture->works = state->great_works;
+                culture->slot_index = [](unsigned hash) {
+                    const auto* context = GameCore::Context::Globals::GetContext();
+                    return context && context->GetDefinitions()
+                        ? int(GameCore::Types::GetIndex(GameCore::GreatWorkSlotTypes(hash))) : -1;
+                };
+                culture->object_index = [](unsigned hash) {
+                    const auto* context = GameCore::Context::Globals::GetContext();
+                    return context && context->GetDefinitions()
+                        ? int(GameCore::Types::GetIndex(GameCore::GreatWorkObjectTypes(hash))) : -1;
+                };
+                return culture;
+            };
+            GameCore::Game::Culture::RegisterComponent(*this, name, std::move(create));
+        }
         else if (std::string_view{name} == "NameManager")
             GameCore::Game::NameManager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "BoostManager")
-            GameCore::Boost::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "Techs")
-            GameCore::Game::Techs::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "BoostManager") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::Boost::Manager::CreateComponent;
+            GameCore::Boost::Manager::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "Techs") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::Game::Techs::CreateComponent;
+            GameCore::Game::Techs::RegisterComponent(*this, name, std::move(create));
+        }
         else if (std::string_view{name} == "DiplomaticRelations") {
             auto create = resolve(Simulation::Components::Group::game, name);
             if (!create) create = &GameCore::Game::DiplomaticRelations::CreateComponent;
@@ -722,8 +751,25 @@ void Instance::RegisterComponents() {
             Simulation::UnitOperations::Registry::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "UnitUpgrade")
             GameCore::Unit::Upgrade::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "GameArchaeology")
-            Simulation::Components::GameArchaeologyComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "GameNationalParks") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                if (!state || !state->game.map_instance) throw std::logic_error("GameNationalParks requires a builder");
+                return GameCore::Game::NationalParks::CreateComponent(state->game.map_instance->GetImprovementBuilder());
+            };
+            GameCore::Game::NationalParks::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "GameArchaeology") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                auto* culture = GameCore::Game::Culture::Edit(*this);
+                if (!state || !state->game.map_instance || !culture || !culture->works)
+                    throw std::logic_error("GameArchaeology requires harvest and Culture");
+                return GameCore::Game::Archaeology::CreateComponent(state->game.map_instance->GetTerrainBuilder().world,
+                                                                    *culture->works, -1);
+            };
+            GameCore::Game::Archaeology::RegisterComponent(*this, name, std::move(create));
+        }
         else if (std::string_view{name} == "GreatPeople")
             Simulation::Components::GreatPeopleComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "CityOperations") {
@@ -741,20 +787,61 @@ void Instance::RegisterComponents() {
             if (!create) create = &GameCore::City::Commands::Manager::CreateComponent;
             GameCore::City::Commands::Manager::RegisterComponent(*this, name, std::move(create));
         }
-        else if (std::string_view{name} == "FalloutManager")
-            GameCore::Game::Fallout::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "GameClimate")
-            GameCore::Game::Climate::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "RandomEvents")
-            Simulation::RandomEvents::Component::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "FalloutManager") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                if (!state || !state->game.map) throw std::logic_error("FalloutManager requires the game map");
+                return GameCore::Game::Fallout::Manager::CreateComponent(*state->game.map, state->game);
+            };
+            GameCore::Game::Fallout::Manager::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "GameClimate") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                if (!state || !state->fuel) throw std::logic_error("GameClimate requires resource consumption");
+                auto climate = GameCore::Game::Climate::Manager::CreateComponent(*state->fuel);
+                if (state->game.map_instance) climate->map = &state->game.map_instance->GetImprovementBuilder().yields;
+                return climate;
+            };
+            GameCore::Game::Climate::Manager::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "RandomEvents") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                auto* climate = GameCore::Game::Climate::Manager::Edit(*this);
+                auto* units = GameCore::Unit::Manager::Edit(*this);
+                if (!state || !state->game.map_instance || !climate || !units || !state->health || !state->defenses)
+                    throw std::logic_error("RandomEvents requires climate, units, harvest and damage effects");
+                return GameCore::Game::RandomEvents::CreateComponent(*climate, state->game.map_instance->GetImprovementBuilder(), *units,
+                                                                     *state->health, *state->defenses);
+            };
+            GameCore::Game::RandomEvents::RegisterComponent(*this, name, std::move(create));
+        }
         else if (std::string_view{name} == "HistoryManager")
             GameCore::Game::History::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "SecretSocietyManager")
             GameCore::Game::SecretSocietyManager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "BehaviorTreeFactory")
             behavior_tree_factory_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "GameEconomic")
-            GameCore::Game::Economic::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "GameEconomic") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                if (!state || !state->game.map_instance) throw std::logic_error("GameEconomic requires a builder");
+                auto economy = GameCore::Game::Economic::Manager::CreateComponent();
+                economy->world = &state->game.map_instance->GetImprovementBuilder();
+                economy->trade = GameCore::Trade::Manager::Get(*this);
+                economy->capability = [this](unsigned hash) {
+                    auto* rules = state->game.capability_manager;
+                    return rules && rules->HasCapability(hash);
+                };
+                economy->allowance = [this](int player, unsigned hash) {
+                    auto* rules = state->game.capability_manager;
+                    return rules ? rules->GetAllowance(player, hash) : 0;
+                };
+                return economy;
+            };
+            GameCore::Game::Economic::Manager::RegisterComponent(*this, name, std::move(create));
+        }
         else if (std::string_view{name} == "TradeManager") {
             auto create = resolve(Simulation::Components::Group::game, name);
             if (!create) create = [this] {
@@ -787,9 +874,8 @@ void Instance::RegisterComponents() {
             auto create = resolve(Simulation::Components::Group::game, name);
             if (!create) create = [this] {
                 auto* people = Simulation::Components::GreatPeopleComponent::Edit(*this);
-                if (!state || !state->game.graphs || !people)
-                    throw std::logic_error("GameEras requires GreatPeople and research graphs");
-                return GameCore::Game::Eras::CreateComponent(state->game, *people, *state->game.graphs);
+                if (!state || !people) throw std::logic_error("GameEras requires GreatPeople");
+                return GameCore::Game::Eras::CreateComponent(state->game, *people, state->game.graphs);
             };
             GameCore::Game::Eras::RegisterComponent(*this, name, std::move(create));
         }
@@ -873,6 +959,15 @@ void Game::CreateComponents() {
     for (auto& entry : factories) {
         auto instance = entry.create();
         AddComponent(std::move(instance), entry.name.c_str());
+    }
+    // Eras precedes Techs in XP2. Publish the research view only once all slots exist.
+    if (state) {
+        auto* culture = GameCore::Game::Culture::Edit(*this);
+        auto* techs = GameCore::Game::Techs::Edit(*this);
+        if (culture && techs) {
+            techs->culture = culture;
+            state->game.graphs = &state->research.emplace(*culture, *techs, culture_index, techs_index);
+        }
     }
     auto& manager = CreatePlayerManager();
     map = CreateMap();

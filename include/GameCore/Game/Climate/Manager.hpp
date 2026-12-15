@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/StormID.hpp"
 #include "FAutoArchive.hpp"
 #include "FixedPointT.hpp"
@@ -392,7 +393,7 @@ public:
     [[nodiscard]] Drought* EditActiveDroughtByIndex(Simulation::Climate::Int index);
 };
 
-struct Manager final : Simulation::Components::Component {
+struct Manager final : GameCore::Game::Component::IInstance {
     FAutoArchiveClassContainer<Manager> m_syncArchive;
     ClimateDataHandler m_kValues;
 private:
@@ -407,13 +408,11 @@ public:
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
     static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
-    static std::unique_ptr<Manager> CreateComponent(Simulation::Components::Game&, Simulation::ResourceClimate&);
+    static std::unique_ptr<Manager> CreateComponent(Simulation::ResourceClimate&);
     explicit Manager(Simulation::ResourceClimate& fuel, GameCore::Map::Improvement::Yields* rules = nullptr,
                      std::span<Simulation::Movement::Plot> plots = {});
     ~Manager() override;
     static void operator delete(Manager*, std::destroying_delete_t) noexcept;
-
-    Simulation::Components::Game* game = nullptr;
 
     // Optional parallel view in dense plot order for roads and terrain.
     std::span<Simulation::Movement::Plot> movement_plots{};
@@ -432,9 +431,8 @@ public:
     std::set<Simulation::Climate::Int> volatile_features{};
     Simulation::Weather::Context*& weather = m_kValues.EditValues().weather;
 
-    void Initialize(Simulation::Components::Game* parent, Simulation::Weather::Context* component);
     void Initialize(Simulation::Weather::Context* component);
-    void Initialize() override;
+    void Initialize(GameCore::Game::IInstance* owner = nullptr) override;
     void Uninitialize() override;
     [[nodiscard]] GameCore::Game::Climate::ClimateData& EditValues();
     void InitializeLists(Simulation::Climate::Int turn);

@@ -44,7 +44,7 @@ void Manager::RegisterComponent(Simulation::Components::Game& game, const char* 
 // Linux XP2 RVA 0x29a82d0
 std::unique_ptr<Manager> Manager::CreateComponent(const GameCore::Map::IInstance& grid, Simulation::Initialization::Initializer& game) {
     auto manager = std::make_unique<Manager>(grid);
-    manager->parent = &game;
+    manager->game = &game;
     return manager;
 }
 
@@ -61,9 +61,10 @@ void Manager::operator delete(Manager* manager, std::destroying_delete_t) noexce
 }
 
 // Linux XP2 RVA 0x29a8530
-void Manager::Initialize() {
-    signals = parent->signals;
-    map_initialized = parent->GetSignals().map_initialized.Subscribe(
+void Manager::Initialize(GameCore::Game::IInstance* owner) {
+    parent = owner;
+    signals = game->signals;
+    map_initialized = game->GetSignals().map_initialized.Subscribe(
         [this](GameCore::Map::Instance* initialized) { OnMapInitialized(initialized); });
 }
 
@@ -88,6 +89,12 @@ void Manager::Reset() {
 void Manager::changed(Simulation::PlotCoord location, Instance value) const {
     if (signal) signal(location, value.turns, value.prevents_work);
     if (report_change) report_change(location, value.turns, value.prevents_work);
+}
+
+// Linux XP2 RVA 0x29a8670
+void Manager::DoTurn() {
+    UpdateFallout();
+    UpdateNuclearReactorStatus();
 }
 
 // Linux XP2 RVA 0x29a8690

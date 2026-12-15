@@ -5,12 +5,6 @@
 
 namespace Simulation::Components {
 
-GameArchaeologyComponent::GameArchaeologyComponent(GameCore::Game::Archaeology& world) : world(world) {}
-
-void GameArchaeologyComponent::Initialize() { world.Initialize(); }
-
-void GameArchaeologyComponent::Uninitialize() { world.Uninitialize(); }
-
 GreatPeopleComponent::GreatPeopleComponent(Initialization::Initializer& game, GameCore::Game::GreatPeople& people)
     : game(game), people(people) {}
 

@@ -1,4 +1,5 @@
 #include "GameCore/Game/Gossip/Manager.hpp"
+#include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
@@ -1176,7 +1177,7 @@ void WorldTurnManager::MapDoTurn(std::int32_t turn) {
             }
         }
         if (features.manager && i == features.index) {
-            auto* events = game ? Simulation::RandomEvents::Component::Get(*game->components) : nullptr;
+            auto* events = game ? GameCore::Game::RandomEvents::Edit(*game->components) : nullptr;
             features.manager->DoTurn(turn, (events ? events->world : random_events).volcanoes);
         } else if (rivers.manager && i == rivers.index)
             rivers.manager->DoTurn(turn);
@@ -1201,20 +1202,17 @@ void WorldTurnManager::GreatPeopleDoTurn() {
     else effects.Run(World::Step::check_lapsed_claims);
 }
 
-// Linux XP2 RVA 0x29a8670
 void WorldTurnManager::FalloutDoTurn() {
     if (fallout) {
-        fallout->UpdateFallout();
-        fallout->UpdateNuclearReactorStatus();
+        fallout->DoTurn();
         return;
     }
     effects.Run(World::Step::update_fallout);
     effects.Run(World::Step::update_reactor_status);
 }
 
-// Linux XP2 RVA 0x26472b0
 void WorldTurnManager::EconomicDoTurn() {
-    if (economy) economy->RecalculateValues();
+    if (economy) economy->DoTurn();
     else effects.Run(World::Step::recalculate_values);
 }
 
@@ -1275,7 +1273,7 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     MapDoTurn(turn);
     if (registry) climate_manager = GameCore::Game::Climate::Manager::Edit(*registry);
     auto* atmosphere = climate_manager;
-    auto* event_slot = registry ? Simulation::RandomEvents::Component::Get(*registry) : nullptr;
+    auto* event_slot = registry ? GameCore::Game::RandomEvents::Get(*registry) : nullptr;
     auto& settings = event_slot ? event_slot->world : random_events;
     if (settings.manager && (!registry || !atmosphere)) atmosphere = &settings.manager->climate;
     if (atmosphere) {
@@ -1314,16 +1312,18 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     }
     if (quest_manager) quest_manager->DoTurn();
 
-    auto* slot = registry ? Simulation::RandomEvents::Component::Edit(*registry) : nullptr;
+    auto* slot = registry ? GameCore::Game::RandomEvents::Edit(*registry) : nullptr;
     auto& events = slot ? slot->world : random_events;
     if (slot) events.manager = &slot->events;
     if (game) update_event_inputs(*game, events);
     if (auto* manager = events.manager) {
-        if (fallout) manager->fallout = fallout;
+        if (registry) manager->fallout = GameCore::Game::Fallout::Manager::Edit(*registry);
+        else if (fallout) manager->fallout = fallout;
         if (registry || features.manager) manager->features = features.manager;
         if (registry || rivers.manager) manager->rivers = rivers.manager;
     }
     events.DoTurn(turn, gameplay, effects);
+    if (registry) fallout = GameCore::Game::Fallout::Manager::Edit(*registry);
     FalloutDoTurn();
     if (registry) relations = GameCore::Game::DiplomaticRelations::Edit(*registry);
     if (relations) {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Definition/TechnologyPrereq.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
@@ -304,7 +305,8 @@ namespace GameCore::Game {
 
 // The initialized graph can differ from the definition table and iteration order.
 // Technology and era references are resolved collection indexes.
-struct Techs final : Simulation::Components::Component {
+struct Techs final : GameCore::Game::Component::IInstance {
+    ~Techs() override;
     explicit Techs(std::int32_t speed_percent = 100);
 
     std::uint64_t archive_id;
@@ -323,11 +325,11 @@ struct Techs final : Simulation::Components::Component {
     std::int32_t before_era_percent_change = -20;
 
     static void RegisterComponent(Simulation::Components::Game&, const char* name, Simulation::Components::Factory);
-    static std::unique_ptr<Techs> CreateComponent(GameCore::Random* gameplay, std::int32_t speed_percent = 100);
+    static std::unique_ptr<Techs> CreateComponent();
     static const Techs* Get(const Simulation::Components::Game&);
     static Techs* Edit(Simulation::Components::Game&);
-    void Initialize(GameCore::Random* gameplay);
-    void Initialize() override;
+    void BindGameplay(GameCore::Random& gameplay);
+    void Initialize(GameCore::Game::IInstance* owner = nullptr) override;
     void Uninitialize() override;
     void InitializeNewGame() override;
     void InitializePostLoad() override;
@@ -357,9 +359,6 @@ private:
 
 public:
     const GameCore::Game::TechList & GetActiveTechs() const;
-    // XP2 declaration 0x2a2c840
-    // XP2 declaration 0x2a2c890
-    void Destruct();
 };
 
 } // namespace GameCore::Game

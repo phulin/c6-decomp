@@ -42,9 +42,6 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::Map::Improvement::Yields yields{map, defs};
     ResourceClimate resources{};
     GameCore::Game::Climate::Manager climate{resources, &yields};
-    re::Manager events{climate};
-    World::RandomEvents world{};
-    Simulation::Weather::Context weather{events};
     GameCore::Game::Fallout::Manager fallout{map};
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor processor;
@@ -59,7 +56,10 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::City::Placement cities{grants, religions};
     GameCore::Map::Improvement::Builder builder{cities, yields};
     GameCore::Unit::Manager lifetime{cities};
-    GameCore::Game::RandomEvents damage{events, world, builder, lifetime, *this, *this};
+    GameCore::Game::RandomEvents damage{climate, builder, lifetime, *this, *this};
+    re::Manager& events = damage.events;
+    World::RandomEvents& world = damage.world;
+    Simulation::Weather::Context weather{events};
     GameCore::Governor::Instance governor{};
     py::DistrictState center{0, true}, campus{1, true};
     Id garrison = 0, outer = 0;
@@ -907,6 +907,4 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x2a0f280 RandomEvents::~RandomEvents
-// XP2 test 0x2a0f2e0 RandomEvents::~RandomEvents
 // XP2 test 0x2a0f720 RandomEvents::LogPossibleEvents

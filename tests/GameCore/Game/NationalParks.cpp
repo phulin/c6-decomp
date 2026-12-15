@@ -103,19 +103,19 @@ void park_data() {
 void lifecycle() {
     Fixture f;
     GameCore::Game::NationalParks separate{f.builder};
-    check(!separate.game && separate.parks.empty(), "fresh manager");
+    check(!separate.parent && separate.parks.empty(), "fresh manager");
     auto& parks = f.parks();
-    check(&parks.world == &f.builder && !parks.game && !parks.GetCount(), "created component");
+    check(&parks.world == &f.builder && !parks.parent && !parks.GetCount(), "created component");
     parks.ChangeTourismNationalParksModifier(0, 100);
     int removals = 0;
     parks.removed = [&](int, PlotCoord) { ++removals; };
     const auto verify_clear = [&] {
         check(!parks.GetCount() && !f.tile.national_park && !removals &&
-              parks.game == &f.game && parks.GetTourismNationalParksModifier(0) == 512,
+              parks.parent == &f.registry && parks.GetTourismNationalParksModifier(0) == 512,
               "lifecycle clears just the park list and its mirror");
     };
     parks.DesignatePark(0, f.p->location);
-    parks.Initialize();
+    parks.Initialize(&f.registry);
     verify_clear();
     parks.DesignatePark(0, f.p->location);
     parks.DoTurn();

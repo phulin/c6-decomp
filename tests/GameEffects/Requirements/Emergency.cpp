@@ -2,7 +2,7 @@
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
-#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Emergency.hpp"
 
@@ -53,10 +53,7 @@ struct Fixture {
 void constants() {
     Fixture f;
     Simulation::Test::ConstructionFixture world;
-    GameCore::Map::Player::Visibility::Manager sight{world.game};
-    Simulation::Harvest::World harvest{world.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, world.world};
-    GameCore::Map::Instance live{world.map, terrain};
+    GameCore::Map::Instance live{world.map, world.world};
     Simulation::Modifiers::Events::Objects objects{world.cities, world.yields, {}};
     GameEffects::Instance effects{objects.pool};
     for (int id : {0, 2, 4}) {

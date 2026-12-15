@@ -223,7 +223,7 @@ void TestConstruction() {
     Fixture f;
     f.people.current_era = f.tech.current_era = f.civics.current_era = 2;
     Initialization::ResearchComponents graphs{f.civics, f.tech, 0, 1};
-    auto component = GameCore::Game::Eras::CreateComponent(f.game, f.people, graphs);
+    auto component = GameCore::Game::Eras::CreateComponent(f.game, f.people, &graphs);
     auto& ages = *component;
     check(ages.GetCurrentEra() == -1 && f.tech.current_era == -1 && f.civics.current_era == -1 &&
           ages.start_turn == -1 && ages.countdown == -1 && !ages.player_eras_changed &&

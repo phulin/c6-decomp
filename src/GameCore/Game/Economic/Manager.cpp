@@ -123,13 +123,15 @@ std::unique_ptr<Manager> Manager::CreateComponent() { return std::make_unique<Ma
 Manager::Manager() : archive_id(GameCore::Player::ComponentID{-1, 0x56, 0}.GetBits()) {}
 
 // Linux XP2 RVA 0x26468d0
+// Linux XP2 RVA 0x2646990
 Manager::~Manager() {
     for (auto& release : subscriptions_ | std::views::reverse)
         if (release) release();
 }
 
 // Linux XP2 RVA 0x26469b0
-void Manager::Initialize() {
+void Manager::Initialize(GameCore::Game::IInstance* owner) {
+    parent = owner;
     SubscribeToSignals();
     Reset();
 }
@@ -466,6 +468,9 @@ bool Manager::IsAllowedToUse(Simulation::Monopolies::Int player) const {
     const auto local = live.processor.local_player;
     return local == -1 || allowance(local, Simulation::Monopolies::economic_mode) == 1;
 }
+
+// Linux XP2 RVA 0x26472b0
+void Manager::DoTurn() { RecalculateValues(); }
 
 // Linux XP2 RVA 0x26472c0
 void Manager::RecalculateValues() {
@@ -848,19 +853,6 @@ Simulation::Monopolies::Int Manager::GetTourismFromMonopolies(Simulation::Monopo
         total = Simulation::Monopolies::add(total, Simulation::Monopolies::multiply(Simulation::Monopolies::multiply(factor, summary.count), without));
     }
     return total;
-}
-
-// XP2 pending 0x2646990
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x2646990: push   rbx
-    0x2646991: mov    rbx,rdi
-    0x2646994: call   1f594d0 <GameCore::Game::Economic::Manager::~Manager()@plt>
-    0x2646999: mov    rdi,rbx
-    0x264699c: pop    rbx
-    0x264699d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2646990);
 }
 
 // XP2 pending 0x26471e0

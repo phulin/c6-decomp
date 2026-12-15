@@ -1305,7 +1305,7 @@ void test_bound_game_components() {
     ResearchComponents graphs{culture, techs, 0, 2};
     Research::BoostWorld world{techs, culture};
     GameCore::Boost::Manager boosts;
-    boosts.Initialize(&world);
+    boosts.Subscribe(world);
     bool reset = false;
     boosts.handles = {[&] {
         expect(!f.gameplay.seed && !f.game.initializing && f.turn.turn == 1, "reset before seed");
@@ -1320,7 +1320,7 @@ void test_bound_game_components() {
                    techs.nodes.empty() && f.gameplay.calls == 1, "intermediate component order");
     };
     f.game.InitializeGameInstance();
-    expect(reset && boosts.parent == &world && rules.GetAllowance(1, 0x7237dec9) == 4 &&
+    expect(reset && boosts.world == &world && rules.GetAllowance(1, 0x7237dec9) == 4 &&
            !f.saw(Step::capabilities) && !f.saw(reset_boosts) && f.saw(game_component) &&
            techs.GetTechCost(0) == 60 && f.gameplay.calls == 2 && f.gameplay.seed == 1495354192u &&
            !f.map_random.calls, "graph order and gameplay draw sequence");

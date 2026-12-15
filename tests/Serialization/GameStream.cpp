@@ -6,6 +6,13 @@
 #include "GameCore/Game/Gossip/Manager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Boost/Manager.hpp"
+#include "GameCore/Game/Archaeology.hpp"
+#include "GameCore/Unit/RockBand.hpp"
+#include "CombatParticipants.hpp"
+#include "HealingFixture.hpp"
+#include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "MapComponentFixture.hpp"
 #include "Serialization/PlayerID.hpp"
@@ -333,9 +340,20 @@ void world_registry() {
     Diplomacy::SessionSetup setup{sessions, messages, f};
     Emergency::Events emergency_events;
     GameCore::Game::GreatPeople people;
-    ResearchComponents graphs{f.culture, f.techs, 9, 25};
+    ResourceClimate fuel;
+    healing_tests::Log health;
+    Test::DistrictEffects defenses;
+    Relics::Rules rules;
     GameCore::XP2::Context::Instance parent;
-    GameCore::XP2::Game::Instance owner(parent, world_factory, f.config, f.map_rng, f);
+    auto factory = [](cc::Group group, std::string_view name) -> cc::Factory {
+        if (group == cc::Group::game &&
+            (name == "UnitManager" || name == "DiplomaticRelations" || name == "Culture" || name == "Techs" ||
+             name == "GameNationalParks" || name == "GameArchaeology" ||
+             name == "GameClimate" || name == "RandomEvents" || name == "FalloutManager" ||
+             name == "GameEconomic" || name == "BoostManager")) return {};
+        return world_factory(group, name);
+    };
+    GameCore::XP2::Game::Instance owner(parent, factory, f.config, f.map_rng, f);
     auto& state = *owner.state;
     auto& game = state.game;
     auto& turns = state.processor;
@@ -349,7 +367,11 @@ void world_registry() {
     state.quest_envoys = &envoys;
     game.diplomacy_setup = &setup;
     state.emergency_events = &emergency_events;
-    game.graphs = &graphs;
+    Relics::Culture works{state.gameplay, rules};
+    state.great_works = &works;
+    state.fuel = &fuel;
+    state.health = &health;
+    state.defenses = &defenses;
     Identity::Context identity;
     GameCore::Game::HeroesManager heroes{identity};
     auto bind = [&]<class Component>(const char* name, auto& manager, Hash& index, Hash& hash) {
@@ -378,24 +400,6 @@ void world_registry() {
     cc::GreatPeopleComponent::RegisterComponent(owner, "GreatPeople", [&] {
         return cc::GreatPeopleComponent::CreateComponent(game, people);
     });
-    ResourceClimate fuel;
-    GameCore::Game::Climate::Manager::RegisterComponent(owner, "GameClimate", [&] {
-        return GameCore::Game::Climate::Manager::CreateComponent(owner, fuel);
-    });
-    World::RandomEvents event_state;
-    std::unique_ptr<Simulation::RandomEvents::Manager> events;
-    Simulation::RandomEvents::Component::RegisterComponent(owner, "RandomEvents", [&] {
-        events = std::make_unique<Simulation::RandomEvents::Manager>(*GameCore::Game::Climate::Manager::Edit(owner));
-        return Simulation::RandomEvents::Component::CreateComponent(event_state, *events);
-    });
-    GameCore::Game::DiplomaticRelations::RegisterComponent(owner, "DiplomaticRelations",
-                                                      GameCore::Game::DiplomaticRelations::CreateComponent);
-    GameCore::Game::Economic::Manager::RegisterComponent(owner, "GameEconomic", [&] {
-        auto manager = GameCore::Game::Economic::Manager::CreateComponent();
-        manager->world = &f.builder;
-        return manager;
-    });
-
     cc::Map empty{owner};
     empty.RegisterComponent("absent", [](auto*) { return std::unique_ptr<GameCore::Map::Component::IInstance>{}; });
     check(!empty.GetComponentCount() && !empty.EditComponentByIndex(0), "map factory is not a live slot");
@@ -414,6 +418,28 @@ void world_registry() {
           owner.map->GetComponentByIndex(4) == &tiles.EditTerritories() &&
           owner.map->GetComponentByIndex(5) == &GameCore::Map::Territory::Builder::Get(tiles),
           "native map factories share the registry, host geometry and plot rules");
+    auto& graphs = *game.graphs;
+    auto& disasters = *GameCore::Game::RandomEvents::Edit(owner);
+    auto& event_state = disasters.world;
+    auto* events = &disasters.events;
+    auto& boosts = *GameCore::Boost::Manager::Edit(owner);
+    auto& sites = *GameCore::Game::Archaeology::Edit(owner);
+    auto& fallout = *GameCore::Game::Fallout::Manager::Edit(owner);
+    auto* parks = GameCore::Game::NationalParks::Edit(owner);
+    auto* economic = GameCore::Game::Economic::Manager::Edit(owner);
+    GameCore::Game::Component::IInstance* gameplay[]{
+        &fallout, &graphs.culture, parks, &sites, &graphs.techs, &events->climate, &disasters, economic, &boosts
+    };
+    constexpr unsigned indices[]{8, 9, 11, 12, 25, 27, 28, 31, 33};
+    for (unsigned i = 0; i < std::size(indices); ++i)
+        check(gameplay[i] && owner.EditComponentByIndex(indices[i]) == gameplay[i] && !gameplay[i]->parent,
+              "default XP2 gameplay components start detached in their native slots");
+    check(graphs.culture.works == &works && &sites.culture == &works && &sites.harvest == &game.map_instance->GetTerrainBuilder().world &&
+          &parks->world == &f.builder && economic->world == &f.builder && graphs.techs.culture == &graphs.culture &&
+          &disasters.lifetime == GameCore::Unit::Manager::Edit(owner) && owner.national_parks_index == 11 &&
+          owner.national_parks_hash == MakeHash("GameNationalParks"), "managers share the same game services");
+    sites.land_generated = true;
+    graphs.techs.iteration.push_back(GameCore::TechTypes{0});
     check(owner.map->feature_index == 1 && GameCore::Map::Feature::Manager::Get(owner) == &features &&
           GameCore::Map::Feature::Manager::Edit(owner) == &features, "XP2 feature slot follows route");
     check(owner.map->GetComponentCount() == 6 && owner.map->EditComponentByIndex(1) ==
@@ -467,14 +493,25 @@ void world_registry() {
     people.individuals = {{0, 0}, {0, 0}};
     people.start_era = 0;
     game.InitializeGameInstance();
+    for (auto* component : gameplay)
+        check(component->parent == &owner, "initialization supplies the XP2 parent to every gameplay component");
+    check(!sites.land_generated && graphs.techs.iteration.empty() && event_state.manager == events &&
+          events->damage_manager == &disasters && game.boosts == &boosts && boosts.world &&
+          &boosts.world->techs == &graphs.techs && &boosts.world->culture == &graphs.culture &&
+          boosts.world->game_signals == &game.GetSignals() && works.slots && works.objects,
+          "research, climate events and Great Works initialize from registered managers");
     check(routes.parent == &owner && quests.EditParent() == &owner && eras.EditParent() == &owner &&
           stats.EditParent() == &owner && &routes.map == game.map && routes.gameplay == &state.gameplay &&
           &quests.gameplay == &state.gameplay && &quests.envoys == &envoys && quests.map == game.map &&
           quests.techs == &graphs.techs && quests.culture == &graphs.culture && quests.people == &people &&
-          &eras.game == &game && &eras.people == &people && &eras.technologies == &graphs.techs &&
-          &eras.civics == &graphs.culture && eras.GetCurrentEra() == 0 && !eras.listeners.handles.empty() &&
+          &eras.game == &game && &eras.people == &people && eras.technologies == &graphs.techs &&
+          eras.civics == &graphs.culture && eras.GetCurrentEra() == 0 && !eras.listeners.handles.empty() &&
           quests.era_signal == Quests::EraSignal::game && !game.GetSignals().unit_destroyed.Empty() && game.GetSignals().trade == &routes,
           "base initialization connects world managers to the same game and graph storage");
+    boosts.world->definitions = {{4}};
+    boosts.Reset();
+    check(boosts.GetParent() == &owner && boosts.handles.size() == 1 &&
+          !game.GetSignals().building_constructed.Empty(), "boost reset attaches to live construction signals");
     for (Id id : {1, 0}) game.ManagerInitializePlayer(id, -1);
     game.InitializeLocalPlayer();
     check(game.GetAliveMajors() == std::vector<Id>{1, 0}, "allocation order differs from turn order");
@@ -576,7 +613,11 @@ void world_registry() {
     } catch (const std::invalid_argument&) {}
     check(log.empty() && !state.gameplay_changed && routes.temporary.size() == 1,
           "foreign processor rejected before any world work");
+    fallout.plots.resize(1);
+    fallout.plots.front().turns = 2;
     turns.BeginTurn(f);
+    check(world.fallout == &fallout && events->fallout == &fallout && fallout.plots.front().turns == 1,
+          "world events and turn dispatch use the registered fallout manager");
     check(log == std::vector<std::string>{"eruption", "eruption", "flood", "timeline", "era", "economy", "heroes"} &&
           turns.turn == 8 && turns.ActivePlayer() == 0 && world.features.manager == &features &&
           events->rivers == &rivers && world.relations == &relations && world.economy == &economy &&
@@ -638,7 +679,13 @@ void world_registry() {
     check(cleared == 2, "only nonempty trade previews signal at turn start");
     detach();
     auto signals = game.signals;
+    sites.land_generated = true;
+    fallout.plots.resize(1);
+    graphs.techs.iteration.push_back(GameCore::TechTypes{0});
     stream.Uninitialize();
+    check(!sites.land_generated && fallout.plots.empty() && graphs.techs.iteration.empty() &&
+          boosts.handles.empty() && boosts.requirements.empty() && signals->building_constructed.Empty(),
+          "reverse shutdown clears gameplay managers");
     check(!quests.meeting_signal && quests.completed.empty() && eras.listeners.handles.empty() &&
           signals->unit_destroyed.Empty() && !signals->trade && signals->game_era_changed.Empty() &&
           signals->turn_phase_started.Empty() && signals->turn_phase_ended.Empty() &&
@@ -752,7 +799,7 @@ void world_reload() {
           GameCore::Quests::Manager::Get(owner) == &quests && quests.assigned == 3 &&
           GameCore::Game::Stats::Get(owner) == &stats && stats.GetNumUnitsConstructed(0) == 1 &&
           GameCore::Game::Eras::Get(owner) == &eras && eras.GetPlayerEraScorePerTechBoost(0) == 5 &&
-          &eras.technologies == &graphs.techs && &eras.civics == &graphs.culture && rng(state.gameplay) == before,
+          eras.technologies == &graphs.techs && eras.civics == &graphs.culture && rng(state.gameplay) == before,
           "post-load preserves registered objects, research graphs and RNG");
     check(GameCore::Game::Religion::Get(owner) == &religion && religion.GetMinimumFaithNextPantheon() == 41 &&
           GameCore::Congress::Manager::Get(owner) == &session && session.last_special == 7 &&
@@ -1293,7 +1340,7 @@ void terrain_climate_roundtrip() {
     Components::Context context;
     Components::Game registry{context, {}};
     ClimateManager::RegisterComponent(registry, "GameClimate", [&] {
-        return ClimateManager::CreateComponent(registry, fuel);
+        return ClimateManager::CreateComponent(fuel);
     });
     auto& entry = registry.factories.front();
     registry.AddComponent(entry.create(), entry.name.c_str());
@@ -1560,7 +1607,7 @@ void graph_rng() {
     Relics::Rules rules;
     Relics::Culture works{target.gameplay, rules};
     target.culture.works = &works;
-    target.techs.Initialize(&target.gameplay);
+    target.techs.BindGameplay(target.gameplay);
     target.techs.definitions = {{12}};
     target.culture.definitions = {{12}};
     target.techs.definitions[0].random_costs = {25, 35};

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "AutoVariableString.hpp"
 #include "Simulation/Initialization/Types.hpp"
 #include "XP2/Types.hpp"
@@ -73,7 +74,13 @@ using GreatWorks = GameCore::Definition::DefinitionCollectionWithTypeIndex<GameC
 
 namespace GameCore::Game {
 
-struct Archaeology {
+struct Archaeology final : GameCore::Game::Component::IInstance {
+    ~Archaeology() override;
+    static const Archaeology* Get(const Simulation::Components::Game&);
+    static Archaeology* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Archaeology> CreateComponent(Simulation::Harvest::World&, Simulation::Relics::Culture&,
+                                                        Simulation::Archaeology::Id artifact_object);
     Archaeology(Simulation::Harvest::World&, Simulation::Relics::Culture&, Simulation::Archaeology::Id artifact_object);
     const Simulation::Archaeology::GreatWorks* work_definitions = nullptr;
     Simulation::Harvest::World& harvest;
@@ -101,10 +108,10 @@ struct Archaeology {
     std::map<Simulation::Archaeology::Id, Simulation::Archaeology::Site> candidates{};
     std::vector<Simulation::Archaeology::Id> usage{};
 
-    void Initialize();
-    void Uninitialize();
+    void Initialize(GameCore::Game::IInstance* owner = nullptr) override;
+    void Uninitialize() override;
     void Reset();
-    void DoTurn();
+    void DoTurn() override;
     void GenerateLandSites();
     void GenerateNavalSites();
     void GenerateAntiquitySites(bool sea, Simulation::Archaeology::Id count);
@@ -132,10 +139,6 @@ struct Archaeology {
     void AddArtifactToBuilding(GameCore::Unit::Instance&);
     [[nodiscard]] Simulation::PlayerOperations::Artifacts Choices(Simulation::Archaeology::Id owner, Simulation::SkipTurn::Effects&);
 
-public:
-    // XP2 declaration 0x29614c0
-    // XP2 declaration 0x2961520
-    void Destruct();
 };
 
 } // namespace GameCore::Game

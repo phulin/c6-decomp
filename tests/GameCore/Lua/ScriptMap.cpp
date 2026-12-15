@@ -96,7 +96,10 @@ void climate_queries() {
     f.yields.plots[6].owner = key.owner;
     f.yields.plots[6].city_id = key.id;
 
-    Simulation::RandomEvents::Manager events{climate};
+    ClimateDefense defenses;
+    GameCore::Unit::Manager lifetime{f.cities};
+    GameCore::Game::RandomEvents damage{climate, f.build, lifetime, f, defenses};
+    auto& events = damage.events;
     Simulation::Weather::Context weather{events};
     climate.weather = events.weather = &weather;
     weather.storms = {{31, 7, 4, 5, 3, 8, {6}, {}, {}, false},
@@ -137,10 +140,6 @@ void climate_queries() {
     events.rivers = &rivers;
     events.definitions = {{.type=1, .effect_operator=Simulation::RandomEvents::floodplain}};
     events.triggerable = {{1, 5, 2}};
-    World::RandomEvents world{};
-    ClimateDefense defenses;
-    GameCore::Unit::Manager lifetime{f.cities};
-    GameCore::Game::RandomEvents damage{events, world, f.build, lifetime, f, defenses};
     events.damage_manager = &damage;
 
     lua::ScriptMapBindings host{{f.world}, rivers};

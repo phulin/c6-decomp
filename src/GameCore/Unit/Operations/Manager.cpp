@@ -328,7 +328,7 @@ void RegistrationPass::run() const {
     auto* sites = worlds.archaeology;
     if (worlds.harvest) {
         if (auto* game = worlds.harvest->build.game.grants.game.components)
-            sites = Components::GameArchaeologyComponent::Edit(*game);
+            sites = GameCore::Game::Archaeology::Edit(*game);
     }
     if (sites) Archaeology::Register(registry, *sites);
     else external(GameCore::Unit::Operations::ExtractArtifact::GetOperationHash());

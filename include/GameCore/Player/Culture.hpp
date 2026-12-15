@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/City/WorkerCityID.hpp"
 #include "Localization/String.hpp"
 
@@ -216,7 +217,9 @@ struct Boost {
 
 namespace GameCore::Game {
 
-struct Culture final : Simulation::Components::Component {
+struct Culture final : GameCore::Game::Component::IInstance {
+    ~Culture() override;
+    static std::unique_ptr<Culture> CreateComponent();
     explicit Culture(std::int32_t speed_percent = 100);
 
     static void RegisterComponent(Simulation::Components::Game&, const char* name, Simulation::Components::Factory);
@@ -248,7 +251,7 @@ struct Culture final : Simulation::Components::Component {
     Simulation::Relics::Culture* works = nullptr;
     using Lookup = std::function<std::int32_t(std::uint32_t)>;
     Lookup slot_index{}, object_index{};
-    void Initialize() override;
+    void Initialize(GameCore::Game::IInstance* owner = nullptr) override;
     void InitializeNewGame() override;
     void InitializePostLoad() override;
     void Uninitialize() override;
@@ -278,11 +281,6 @@ public:
     // DWARF: eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator end() const;
     eastl::vector<GameCore::CivicTypes>::const_iterator end() const;
     const GameCore::Game::CivicList & GetActiveCivics() const;
-    // XP2 declaration 0x2977380
-    static GameCore::Game::Culture * CreateComponent();
-    // XP2 declaration 0x2977850
-    // XP2 declaration 0x29778b0
-    void Destruct();
 };
 
 } // namespace GameCore::Game

@@ -262,7 +262,7 @@ void test_previous_boosts() {
     grants.boost_manager = &boosts;
     Research::BoostWorld world{f.techs, f.culture, {{10, 0, -1, -1, 1}, {39, -1, 2, 1}}};
     world.player = [&](Id id) { return grants.FindBoostPlayer(id); };
-    boosts.Initialize(&world);
+    boosts.Subscribe(world);
     boosts.Reset();
     f.techs.boosts = {{1, 50}};
     f.culture.boosts = {{1, 50}};

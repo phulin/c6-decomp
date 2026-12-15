@@ -159,7 +159,7 @@ void load(const Fixture& file) {
     GameCore::Random random;
     random.Initialize(2);
     GameCore::Game::Techs techs;
-    techs.Initialize(&random);
+    techs.BindGameplay(random);
     GameCore::Game::Culture culture;
     LoadResearchCatalog(file.path, techs, culture);
     expect(techs.nodes.empty() && culture.nodes.empty() && !random.calls && random.seed == 2,

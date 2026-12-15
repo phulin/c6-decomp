@@ -68,10 +68,10 @@ GameCore::Game::Archaeology* ArchaeologyFromObject(const Object& object) {
     auto* interface = object ? object->QueryInterface<GameEffects::IGameInterface>() : nullptr;
     if (!interface) return nullptr;
     if (auto* game = interface->EditGame())
-        return game->components ? Components::GameArchaeologyComponent::Edit(*game->components) : nullptr;
+        return game->components ? GameCore::Game::Archaeology::Edit(*game->components) : nullptr;
     const auto* context = dynamic_cast<const Events::GameContext*>(interface);
     auto* standalone = context ? context->GetInitializer() : nullptr;
-    return standalone && standalone->components ? Components::GameArchaeologyComponent::Edit(*standalone->components) : nullptr;
+    return standalone && standalone->components ? GameCore::Game::Archaeology::Edit(*standalone->components) : nullptr;
 }
 
 GameEffects::PlayerReference PlayerFromObject(const GameEffects::ModifierObjectReference& object) {

@@ -24,13 +24,6 @@ void clear_parks(GameCore::Game::NationalParks& manager) {
     manager.parks.clear();
 }
 
-// Registration belongs to this game. Resolve its index without global storage.
-Hash park_index(const Components::Game& game) {
-    const auto hash = GameCore::Utilities::MakeHash("GameNationalParks");
-    const auto entry = std::ranges::find(game.factories, hash, &Components::Entry::hash);
-    return Hash(entry - game.factories.begin());
-}
-
 // Both XP2 loops rank component IDs before resolving mutable cities. The
 // application loop changes growth immediately, while the query only appends.
 template<class Visit>
@@ -88,13 +81,19 @@ AutoVariableString ParkData::toString() const {
 
 // Linux XP2 RVA 0x2a04bb0
 const NationalParks* NationalParks::Get(const Simulation::Components::Game& game) {
-    const auto index = Simulation::CultureOperations::park_index(game);
-    return index < game.live.size() ? dynamic_cast<const NationalParks*>(game.live[index].instance.get()) : nullptr;
+    return dynamic_cast<const NationalParks*>(game.GetComponentByIndex(game.national_parks_index));
 }
 
 // Linux XP2 RVA 0x2a04bd0
 NationalParks* NationalParks::Edit(Simulation::Components::Game& game) {
-    return dynamic_cast<NationalParks*>(game.EditComponentByIndex(Simulation::CultureOperations::park_index(game)));
+    return dynamic_cast<NationalParks*>(game.EditComponentByIndex(game.national_parks_index));
+}
+
+// Linux XP2 RVA 0x2a04bf0
+void NationalParks::RegisterComponent(Simulation::Components::Game& game, const char* name,
+                                      Simulation::Components::Factory create) {
+    game.national_parks_index = game.RegisterComponent(name, std::move(create));
+    game.national_parks_hash = GameCore::Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x2a04c70
@@ -105,9 +104,13 @@ std::unique_ptr<NationalParks> NationalParks::CreateComponent(GameCore::Map::Imp
 // Linux XP2 RVA 0x2a04ce0
 NationalParks::NationalParks(GameCore::Map::Improvement::Builder& world) : world(world) {}
 
+// Linux XP2 RVA 0x2a04de0
+// Linux XP2 RVA 0x2a04e10
+NationalParks::~NationalParks() = default;
+
 // Linux XP2 RVA 0x2a04e30
-void NationalParks::Initialize() {
-    game = &world.game.grants.game;
+void NationalParks::Initialize(GameCore::Game::IInstance* owner) {
+    parent = owner;
     Simulation::CultureOperations::clear_parks(*this);
 }
 

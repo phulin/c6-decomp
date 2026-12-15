@@ -33,12 +33,12 @@ void CheckInvalid(Action action, const char* message) {
     throw std::runtime_error(message);
 }
 
-GameCore::Game::Techs Example() {
-    GameCore::Game::Techs game;
-    game.definitions = {{25}, {50}, {50, -1, false, true}, {100, -1, true}, {30}};
-    Simulation::Test::SetResearchNodes(game, {{0}, {1}, {2, true, -256, {0, 1}}, {3}, {4, false}});
-    game.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}, GameCore::TechTypes{2}, GameCore::TechTypes{3}};
-    game.boosts = {{1, 40}, {2, 40}, {1, 100}, {3, 50}};
+std::unique_ptr<GameCore::Game::Techs> Example() {
+    auto game = GameCore::Game::Techs::CreateComponent();
+    game->definitions = {{25}, {50}, {50, -1, false, true}, {100, -1, true}, {30}};
+    Simulation::Test::SetResearchNodes(*game, {{0}, {1}, {2, true, -256, {0, 1}}, {3}, {4, false}});
+    game->iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}, GameCore::TechTypes{2}, GameCore::TechTypes{3}};
+    game->boosts = {{1, 40}, {2, 40}, {1, 100}, {3, 50}};
     return game;
 }
 
@@ -210,7 +210,8 @@ void CheckGraphAndCosts() {
 }
 
 void CheckObjectPrerequisites() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Techs player{game};
     const auto hash = GameCore::Utilities::MakeHash("TECH_TEST");
     game.definitions[0].hash = game.definitions[1].hash = hash;
@@ -252,7 +253,8 @@ void CheckObjectPrerequisites() {
 }
 
 void CheckCanTriggerBoost() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Techs player{game};
     GameCore::Game::Culture civics;
     civics.definitions = {{20}};
@@ -289,7 +291,8 @@ void CheckCanTriggerBoost() {
 }
 
 void CheckEligibilityAndCounts() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Techs player{game};
     Check(!player.IsRemainingTech(game, no_tech) && player.IsRemainingTech(game, 0),
         "missing definition and unowned choice");
@@ -335,7 +338,8 @@ void CheckEligibilityAndCounts() {
 }
 
 void CheckQueueReports() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Techs player{game};
     std::vector<TechId> items{0, 1, 1, 2, 1, 3};
     Detail::RemoveByValue(items, 1);
@@ -416,7 +420,8 @@ void CheckRemoval() {
 }
 
 void CheckQueue() {
-    const auto game = Example();
+    auto graph = Example();
+    const auto& game = *graph;
     GameCore::Player::Techs player{game};
     Check(player.GetResearchingTech() == no_tech && !player.IsResearchingTech(no_tech), "empty");
     player.SetResearchingTech(game, 0, InsertMode::Replace);
@@ -445,7 +450,8 @@ void CheckQueue() {
 }
 
 void CheckScienceYield() {
-    const auto game = Example();
+    auto graph = Example();
+    const auto& game = *graph;
     GameCore::Player::Techs p{game};
     Simulation::TrackedValue value{10, 20, 4};
     Check(value.Value() == 20, "maximum applied before minimum");
@@ -480,7 +486,8 @@ void CheckScienceYield() {
 }
 
 void CheckReports() {
-    const auto game = Example();
+    auto graph = Example();
+    const auto& game = *graph;
     GameCore::Player::Techs p{game};
     using enum Report;
     std::vector<Report> events;
@@ -518,7 +525,8 @@ void CheckReports() {
 
 void CheckTeamResearch() {
     using enum ResearchStep;
-    const auto game = Example();
+    auto graph = Example();
+    const auto& game = *graph;
     GameCore::Player::Techs owner{game}, ally{game}, rival{game};
     ResearchEffects source{.player = 0, .team = 3};
     ResearchEffects partner{.player = 1, .team = 3};
@@ -573,7 +581,8 @@ void CheckTeamResearch() {
 }
 
 void CheckProgress() {
-    const auto game = Example();
+    auto graph = Example();
+    const auto& game = *graph;
     GameCore::Player::Techs player{game};
     player.DoResearch(game, 321);
     Check(player.overflow_q8 == 321 && player.queue.empty(), "no automatic selection");
@@ -611,7 +620,8 @@ void CheckProgress() {
 }
 
 void CheckBoosts() {
-    const auto game = Example();
+    auto graph = Example();
+    const auto& game = *graph;
     GameCore::Player::Techs player{game};
     Check(game.GetBoostValue(game.boosts[0]) == 20, "whole initial boost value");
     player.TriggerBoost(game, 1);
@@ -647,7 +657,8 @@ void CheckBoosts() {
 
 void CheckEstimate() {
     using GameCore::TechTypes;
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     game.nodes[1].AddPrereq(GameCore::TechTypes{0});
     const auto& active = game.GetActiveTechs();
     Check(&active == &game.iteration && active.data() == game.begin(), "live technology list");
@@ -697,7 +708,8 @@ void CheckTurnsLeft() {
     Check(ComputeTurnsLeft(25, 1, 2133) == 3, "exact division");
     Check(ComputeTurnsLeft(25, 0, 2133) == 4, "one tick remainder");
     Check(ComputeTurnsLeft(65537, 255, 256) == 65536, "single precision remainder comparison");
-    const auto game = Example();
+    auto graph = Example();
+    const auto& game = *graph;
     GameCore::Player::Techs player{game};
     Check(player.GetResearchCost(game, 0) == 25, "player cost");
     player.SetResearchProgress(game, 0, 5 * 256);
@@ -754,7 +766,8 @@ void CheckCapturedPottery() {
 }
 
 void CheckGrantEffects() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     game.eras = {{1, {1, 4}}, {0, {0, 2, 3}}};
     game.definitions[1].era = 0;
     game.definitions[2].era = game.definitions[3].era = 1;
@@ -798,7 +811,8 @@ void CheckGrantEffects() {
 }
 
 void CheckEraGrants() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     game.eras = {{1, {1, 4}}, {0, {0, 2, 3}}};
     game.definitions[1].era = 0;
     game.definitions[2].era = game.definitions[3].era = 1;
@@ -867,7 +881,8 @@ void CheckCapturedBoosts() {
 }
 
 void CheckCatchUp() {
-    const auto game = Example();
+    auto graph = Example();
+    const auto& game = *graph;
     std::array majors{GameCore::Player::Techs{game}, GameCore::Player::Techs{game}, GameCore::Player::Techs{game}};
     majors[0].SetTech(game, 0, true);
     GameCore::Player::Techs city_state{game};
@@ -935,7 +950,5 @@ int main() {
 
 // XP2 test 0x2a2c630 TechNode::toString
 
-// XP2 test 0x2a2c840 Techs::~Techs
-// XP2 test 0x2a2c890 Techs::~Techs
 
 // XP2 test 0x2b8a800 Techs::~Techs

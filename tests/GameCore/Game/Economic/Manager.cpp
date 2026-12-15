@@ -167,7 +167,7 @@ void TestComponent() {
         auto* m = GameCore::Game::Economic::Manager::Edit(game);
         check(m && m == GameCore::Game::Economic::Manager::Get(game) && m->archive_id == 0x56ffff &&
               game.factories.size() == 34 && m->map_resources.empty(), "economic component identity");
-        game.EditComponentByIndex(game.economic_index)->Initialize();
+        m->Initialize(&game);
         f.deposit(1, 1, 0);
         signals.tile_resource_visibility_changed.Emit(&f.game.players[1], 0);
         check(m->GetNumControlledResources(1, 0) == 1, "resource revealed to live component");
@@ -829,7 +829,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2646990 Manager::~Manager
 // XP2 test 0x26471e0 Manager::HandleLogging
 
 // XP2 test 0x264cc80 PlayerCorporation::~PlayerCorporation

@@ -99,8 +99,8 @@ rva	implementation	test	status	limits
 0x2994830	GameCore::Game::Eras::PlayerThresholds::GetBaseline	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
 0x29948b0	GameCore::Game::Eras::Get	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Explicit game registry, absent or incompatible slot returns null
 0x29948d0	GameCore::Game::Eras::Edit	tests/GameEffects/Effects/Eras.cpp TestScoreModifiers, tests/Serialization/GameStream.cpp world_registry	implemented	Game::GetInstance and indexed component lookup. Missing or mistyped simulator binding throws.
-0x29949e0	GameCore::Game::Eras::Eras	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Game owns the manager. Its scores start empty and the supplied era views start at -1. Native sync bookkeeping omitted.
-0x2995540	GameCore::Game::Eras::Initialize	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Base component pass supplies the game parent. Uses host configuration and projected score signals. Diagnostic logging omitted.
+0x29949e0	GameCore::Game::Eras::Eras	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Scores start empty. The registered game can supply its research components after creation. Sync bookkeeping omitted.
+0x2995540	GameCore::Game::Eras::Initialize	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Resolve Culture and Techs once the entire game registry exists. Standalone fixtures can supply the graphs. Diagnostic logging omitted.
 0x2995590	GameCore::Game::Eras::SubscribeToSignals	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Live route completion, Great Person and team victory signals plus projected host inputs. Logging-only subscriber omitted.
 0x29961d0	GameCore::Game::Eras::SetCurrentEra	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Game turn supplied, listeners external
 0x29962c0	GameCore::Game::Eras::Uninitialize	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Vtable slot +0x20 resolves to Reset before unsubscribing. Uses the bound game and rules.
@@ -215,6 +215,6 @@ rva	implementation	test	status	limits
 0x2be3a70	Simulation::Eras::Speed::AdjustForGameSpeed	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
 0x2d578f0	Simulation::Eras::ClampToInt	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Symmetric signed range
 0x2d57930	Simulation::Eras::ScaleByPercentageClamped	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Signed 64-bit product
-0x2994970	GameCore::Game::Eras::CreateComponent	tests/GameCore/Game/Eras.cpp TestConstruction, tests/Serialization/GameStream.cpp world_reload	implemented	Owns score storage and listeners. GreatPeople and research references must outlive the manager. The stream test supplies scalar record bodies.
+0x2994970	GameCore::Game::Eras::CreateComponent	tests/GameCore/Game/Eras.cpp TestConstruction, tests/Serialization/GameStream.cpp world_reload	implemented	Owns scores and listeners. GreatPeople and optional standalone research references are borrowed.
 0x299e4d0	GameCore::Game::Eras::~Eras	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Virtual C++ destruction releases local members and handles. Native archive tracking and allocator instrumentation omitted.
 0x299e700	GameCore::Game::Eras::~Eras	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Virtual C++ destruction releases local members and handles. Compiler-generated deleting destructor. Native archive tracking and allocator instrumentation omitted.

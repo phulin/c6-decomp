@@ -17,12 +17,12 @@ rva	implementation	test	status	limits
 0x295c690	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::GetCount	tests/GameCore/Game/Archaeology.cpp catalog	implemented	Delegates to the indexed collection size.
 0x295ebd0	GameCore::Game::ArchaeologicalRecord::ArchaeologicalRecord	tests/GameCore/Game/Archaeology.cpp records	implemented	Default coordinate and participant sentinels.
 0x295ebf0	GameCore::Game::ArchaeologicalRecord::ArchaeologicalRecord	tests/GameCore/Game/Archaeology.cpp records	implemented	-
-0x295ecb0	Simulation::Components::GameArchaeologyComponent::Get	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Explicit registry, null for an absent or mismatched component.
-0x295ecd0	Simulation::Components::GameArchaeologyComponent::Edit	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Explicit registry, null for an absent or mismatched component.
-0x295ecf0	Simulation::Components::GameArchaeologyComponent::RegisterComponent	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Slot and hash stored per game. Host supplies factory.
-0x295ed70	Simulation::Components::GameArchaeologyComponent::CreateComponent	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Allocates the component bound to the host-owned world.
+0x295ecb0	GameCore::Game::Archaeology::Get	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Explicit registry, null for an absent or mismatched component.
+0x295ecd0	GameCore::Game::Archaeology::Edit	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Explicit registry, null for an absent or mismatched component.
+0x295ecf0	GameCore::Game::Archaeology::RegisterComponent	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	The game owns the index, hash and creator.
+0x295ed70	GameCore::Game::Archaeology::CreateComponent	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Game owns the records. The component borrows the map harvest world and Great Works.
 0x295ede0	GameCore::Game::Archaeology::Archaeology	tests/GameCore/Game/Archaeology.cpp lifecycle	implemented	Harvest and culture supplied. Archive synchronization is external.
-0x295ef90	GameCore::Game::Archaeology::Initialize	tests/GameCore/Game/Archaeology.cpp lifecycle, components_setup	implemented	Parent supplied at construction via harvest world.
+0x295ef90	GameCore::Game::Archaeology::Initialize	tests/GameCore/Game/Archaeology.cpp lifecycle, components_setup	implemented	Stores the parent before Reset.
 0x295efa0	GameCore::Game::Archaeology::Reset	tests/GameCore/Game/Archaeology.cpp custom_sites	implemented	-
 0x295f000	GameCore::Game::Archaeology::Uninitialize	tests/GameCore/Game/Archaeology.cpp lifecycle, components_setup	implemented	-
 0x295f010	GameCore::Game::Archaeology::DoTurn	tests/GameCore/Game/Archaeology.cpp lifecycle	implemented	Inert in XP2.
@@ -51,6 +51,8 @@ rva	implementation	test	status	limits
 0x2961340	Simulation::Archaeology::Site::Site	tests/GameCore/Game/Archaeology.cpp site_history	implemented	-
 0x29613e0	GameCore::Game::History::Moment::GetActingPlayerID	tests/GameCore/Game/Archaeology.cpp site_history	implemented	-
 0x29614a0	GameCore::Game::Archaeology::GetPlayerCount	tests/GameCore/Game/Archaeology.cpp site_history	implemented	-
+0x29614c0	GameCore::Game::Archaeology::~Archaeology	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	C++ member and base destruction. Platform allocation and sync tracking excluded.
+0x2961520	GameCore::Game::Archaeology::~Archaeology	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	C++ member and base destruction. Platform allocation and sync tracking excluded.
 0x2962670	GameCore::Game::ArchaeologicalRecord::ArchaeologicalRecord	tests/GameCore/Game/Archaeology.cpp records	implemented	Move preserves scalar fields in the source.
 0x29790f0	GameCore::Game::Archaeology::AddArtifactToArchaeologist	tests/GameCore/Game/Archaeology.cpp create_work	implemented	Unit name supplied. Uses live game turn.
 0x2979270	GameCore::Game::Archaeology::AddArtifactToBuilding	tests/GameCore/Game/Archaeology.cpp museum	implemented	Supplied city buildings, live hero slot diversion checked by tests/GameCore/Game/HeroesManager.cpp test_rewards.

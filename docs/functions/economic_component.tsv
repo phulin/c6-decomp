@@ -5,6 +5,7 @@ rva	implementation	test	status	limits
 0x2646520	GameCore::Game::Economic::Manager::CreateComponent	tests/GameCore/Game/Economic/Manager.cpp TestComponent	implemented	Standard allocation
 0x2646590	GameCore::Game::Economic::Manager::Manager	tests/GameCore/Game/Economic/Manager.cpp TestComponent	implemented	State and archive ID. Host supplies synchronization
 0x26468d0	GameCore::Game::Economic::Manager::~Manager	tests/GameCore/Game/Economic/Manager.cpp TestComponent	implemented	Reverse release of signal handles. Standard container destruction
+0x2646990	GameCore::Game::Economic::Manager::~Manager	tests/GameCore/Game/Economic/Manager.cpp TestComponent	implemented	C++ member and base destruction. Platform allocation and sync tracking excluded.
 0x264acc0	GameCore::Game::Economic::Manager::CityHasImprovementType	tests/GameCore/Game/Economic/Manager.cpp TestIndustryChanges	implemented	City hexspace includes foreign and pillaged improvements.
 0x264be80	GameCore::Game::Economic::Manager::IndustryTechMatches	tests/GameCore/Game/Economic/Manager.cpp TestOpportunities	implemented	Currency hash equality.
 0x264bea0	GameCore::Game::Economic::Manager::CorporationTechMatches	tests/GameCore/Game/Economic/Manager.cpp TestOpportunities	implemented	Economics hash equality.

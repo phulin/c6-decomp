@@ -7,18 +7,6 @@
 
 namespace Simulation::Components {
 
-// Local factory bindings for managers also borrowed by the turn and unit systems.
-struct GameArchaeologyComponent final : Component {
-    GameCore::Game::Archaeology& world;
-    static const GameCore::Game::Archaeology* Get(const Game&);
-    static GameCore::Game::Archaeology* Edit(Game&);
-    static void RegisterComponent(Game&, const char*, Factory);
-    static std::unique_ptr<GameArchaeologyComponent> CreateComponent(GameCore::Game::Archaeology&);
-    explicit GameArchaeologyComponent(GameCore::Game::Archaeology& world);
-    void Initialize() override;
-    void Uninitialize() override;
-};
-
 struct GreatPeopleComponent final : Component {
     Initialization::Initializer& game;
     GameCore::Game::GreatPeople& people;

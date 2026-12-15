@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
@@ -99,7 +100,7 @@ enum class Signal {
 
 namespace GameCore::Game::Economic {
 
-struct Manager final : Simulation::Components::Component {
+struct Manager final : GameCore::Game::Component::IInstance {
     Manager();
     ~Manager() override;
     Manager(const Manager&) = delete;
@@ -136,10 +137,11 @@ struct Manager final : Simulation::Components::Component {
     std::function<void(Simulation::Monopolies::Hash event, Simulation::Monopolies::Int player, const GameCore::City::Instance&, Simulation::Monopolies::Int building, Simulation::Monopolies::Int work)> report{};
     std::function<void(Simulation::Monopolies::Hash notice, const GameCore::City::Instance&, Simulation::Monopolies::Int building, Simulation::Monopolies::Int type)> notify{};
 
-    void Initialize() override;
+    void Initialize(GameCore::Game::IInstance* owner = nullptr) override;
     void SubscribeToSignals();
     void UnsubscribeFromSignals();
     void Uninitialize() override;
+    void DoTurn() override;
     bool InitializeVisualState(Simulation::Monopolies::Int sequence);
     bool RestoreVisualState(Simulation::Monopolies::Int sequence);
     void GetPlayerIndustries(std::vector<PlayerIndustry>&) const;
@@ -207,8 +209,6 @@ private:
     std::vector<std::vector<Simulation::Monopolies::Int>> controlled_{};
 
 public:
-    // XP2 declaration 0x2646990
-    void Destruct();
     // XP2 declaration 0x26471e0
     void HandleLogging(String::Basic sEventType, GameCore::ResourceTypes eResource, int iAmount, GameCore::PlayerTypes ePlayer);
 };

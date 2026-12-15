@@ -3991,9 +3991,7 @@ void TacticalScenario::operationDistrictPillage() {
         void ReportDamage(Id, Id, int, int) override {}
     } defenses;
     GameCore::Game::Climate::Manager climate{f.climate, &f.yields};
-    Simulation::RandomEvents::Manager events{climate};
-    World::RandomEvents world{};
-    GameCore::Game::RandomEvents damage{events, world, f.builder, f.lifetime, f, defenses};
+    GameCore::Game::RandomEvents damage{climate, f.builder, f.lifetime, f, defenses};
     Score::Player score;
     f.stats.score = &score;
     UnitPillage::World pillage{f.builder, f};

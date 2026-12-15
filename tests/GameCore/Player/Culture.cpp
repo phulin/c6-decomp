@@ -84,7 +84,8 @@ void CheckCivic() {
     Check(*row.GetTypeName() == '\0' && *row.GetCivicType() == '\0'
         && row.GetTypeHash() == 0 && row.GetCivicTypeHash() == 0, "cleared type aliases");
 
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     game.definitions[0].SetCost(127);
     Check(game.definitions[0].GetCost() == 127 && game.GetCivicCost(0, true) == 127,
           "unspecified node cost falls back to whole civic cost");
@@ -133,7 +134,8 @@ void CheckCivic() {
 void CheckCivicCollection() {
     const CivicCollection empty{};
     Check(!empty.size() && !empty.GetCount() && !empty.At(0) && !empty.AtRow(0), "empty catalog");
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     game.definitions[0].SetDatabaseRowId(-7);
     game.definitions[1].present = false;
     game.definitions[2].SetDatabaseRowId(-7);
@@ -149,7 +151,8 @@ void CheckCivicCollection() {
 }
 
 void CheckPlayerReset() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     Simulation::Policies::Rules rules;
     rules.governments.resize(3);
     rules.policies.resize(4);
@@ -229,7 +232,8 @@ void CheckPlayerReset() {
 }
 
 void CheckCultureInitialization() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     game.great_work_object_types = {4, 3};
     Simulation::Policies::Rules rules;
     rules.policies.resize(2);
@@ -317,7 +321,8 @@ void CheckCatalogRequirements() {
 }
 
 void CheckCivicRequirements() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     auto& row = game.definitions[1];
     row.hash = GameCore::Utilities::MakeHash("CIVIC_TEST");
     game.definitions[2].hash = row.hash;
@@ -341,7 +346,8 @@ void CheckCivicRequirements() {
 }
 
 void CheckCultureBombTriggers() {
-    GameCore::Player::Culture player{Example()};
+    auto graph = Example();
+    GameCore::Player::Culture player{*graph};
     std::array<Simulation::ZoningDefinition, 3> defs{};
     defs[0].hash = 0x4321;
     const std::array replacements{2, 1, 2};
@@ -386,7 +392,8 @@ void CheckCultureBombTriggers() {
 }
 
 void CheckCultureModifiers() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Culture player{game};
     player.SetFeatureModifiedUnlock(GameCore::FeatureTypes(4), GameCore::CivicTypes(7));
     player.SetFeatureModifiedUnlock(GameCore::FeatureTypes(4), GameCore::CivicTypes(6));
@@ -454,7 +461,8 @@ void CheckGraph() {
 }
 
 void CheckOwnership() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     const auto& active = game.GetActiveCivics();
     Check(&active == &game.iteration && active.size() == 4, "live civic list");
     GameCore::Player::Culture player{game};
@@ -498,7 +506,8 @@ void CheckOwnership() {
 }
 
 void CheckQueueReports() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Culture player{game};
     std::vector<CivicId> items{0, 1, 1, 2, 1, 3};
     Detail::RemoveByValue(items, 1);
@@ -579,7 +588,8 @@ void CheckRemoval() {
 }
 
 void CheckQueueAndForecast() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Culture player{game};
     Check(player.GetProgressingCivic() == no_civic && !player.IsProgressingCivic(no_civic), "empty");
     player.SetProgressingCivic(game, 0, InsertMode::Replace);
@@ -626,7 +636,8 @@ void CheckQueueAndForecast() {
 }
 
 void CheckStateQueries() {
-    GameCore::Player::Culture player{Example()};
+    auto graph = Example();
+    GameCore::Player::Culture player{*graph};
     player.lifetime_culture_q8 = 100 * 256 + 17;
     player.staycationers = -3;
     player.completed_civic = 4;
@@ -641,7 +652,8 @@ void CheckStateQueries() {
 }
 
 void CheckCultureYield() {
-    GameCore::Player::Culture player{Example()};
+    auto graph = Example();
+    GameCore::Player::Culture player{*graph};
     int changes = 0;
     const Observer rate = [&](Report report, int id) {
         Check(report == Report::culture_changed && id == -1, "rate event type");
@@ -676,7 +688,8 @@ void CheckCultureYield() {
 }
 
 void CheckTourismYield() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Culture owner{game}, other{game};
     std::array majors{Major{2, 0, owner}, Major{4, 1, other}};
     auto& target = majors[1];
@@ -723,7 +736,8 @@ void CheckTourismYield() {
 }
 
 void CheckTouristFlows() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Culture a{game}, b{game}, c{game};
     std::array majors{Major{4, 0, a}, Major{1, 0, b}, Major{6, 1, c}};
     TourismWorld world{majors[0], majors, 4};
@@ -828,7 +842,8 @@ void CheckLocationOrder() {
 }
 
 void CheckLocations() {
-    const auto game = Example();
+    auto graph = Example();
+    const auto& game = *graph;
     GameCore::Player::Culture a{game}, b{game}, c{game};
     std::array majors{Major{0, 0, a}, Major{3, 1, b}, Major{1, 2, c}};
     majors[0].met.set(3);
@@ -876,7 +891,8 @@ void CheckLocations() {
 }
 
 void CheckDominance() {
-    const auto game = Example();
+    auto graph = Example();
+    const auto& game = *graph;
     GameCore::Player::Culture a{game}, b{game}, c{game};
     std::array majors{Major{2, 0, a}, Major{5, 3, b}, Major{0, 0, c}};
     TourismWorld world{majors[0], majors, 3};
@@ -919,7 +935,8 @@ void CheckDominance() {
 
 void CheckActivation() {
     namespace policy = Simulation::Policies;
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Culture a{game}, b{game};
     policy::Rules rules;
     rules.governments.resize(1);
@@ -1029,7 +1046,8 @@ void CheckActivation() {
 }
 
 void CheckProgress() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Culture player{game};
     player.government_change_considered = true;
     player.DoCulture(game, 300);
@@ -1088,7 +1106,8 @@ void CheckProgress() {
 
 void CheckTeamCulture() {
     using enum CivicStep;
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Culture owner{game}, ally{game}, rival{game}, second{game};
     owner.owner = 0;
     ally.owner = 1;
@@ -1136,7 +1155,8 @@ void CheckTeamCulture() {
 }
 
 void CheckCatchUp() {
-    const auto game = Example();
+    auto graph = Example();
+    const auto& game = *graph;
     std::array majors{GameCore::Player::Culture{game}, GameCore::Player::Culture{game}, GameCore::Player::Culture{game}};
     GameCore::Player::Culture minor{game};
     const auto catch_up = [&](std::span<const GameCore::Player::Culture> roster) {
@@ -1158,7 +1178,8 @@ void CheckCatchUp() {
 }
 
 void CheckBoosts() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Culture player{game};
     GameCore::Game::Techs techs;
     techs.definitions = {{25}, {50}};
@@ -1241,7 +1262,8 @@ void CheckBoosts() {
 }
 
 void CheckGrantEffects() {
-    auto game = Example();
+    auto graph = Example();
+    auto& game = *graph;
     GameCore::Player::Culture player{game};
     GameCore::Random gameplay;
     gameplay.Initialize(1);
@@ -1302,7 +1324,8 @@ void CheckGrantEffects() {
 }
 
 void CheckDraws() {
-    const auto game = Example();
+    auto graph = Example();
+    const auto& game = *graph;
     GameCore::Player::Culture player{game};
     GameCore::Random gameplay;
     gameplay.Initialize(1);
@@ -1449,9 +1472,6 @@ int main() {
 
 // XP2 test 0x21dffe0 Culture::begin
 // XP2 test 0x21dfff0 Culture::end
-// XP2 test 0x2977380 Culture::CreateComponent
-// XP2 test 0x2977850 Culture::~Culture
-// XP2 test 0x29778b0 Culture::~Culture
 
 // XP2 test 0x2a71590 Culture::~Culture
 // XP2 test 0x2a718a0 Culture::operator=

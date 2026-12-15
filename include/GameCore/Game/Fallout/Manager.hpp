@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
@@ -51,7 +52,7 @@ using Reactor = GameCore::Game::Fallout::NuclearReactors;
 
 namespace GameCore::Game::Fallout {
 
-struct Manager final : Simulation::Components::Component {
+struct Manager final : GameCore::Game::Component::IInstance {
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
     static Manager* GetInstance(Simulation::Components::Game&);
@@ -61,7 +62,7 @@ struct Manager final : Simulation::Components::Component {
     ~Manager() override;
     static void operator delete(Manager*, std::destroying_delete_t) noexcept;
 
-    Simulation::Initialization::Initializer* parent = nullptr; // Bound by the game factory.
+    Simulation::Initialization::Initializer* game = nullptr;
     using Int = std::int32_t;
     const GameCore::Map::IInstance& map;
     std::vector<Instance> plots{};
@@ -80,8 +81,9 @@ struct Manager final : Simulation::Components::Component {
     std::function<void(Int plot, Int building)> repair{};
     std::function<void(Int)> report_reset{}; // 0x686fdce3
 
-    void Initialize() override;
+    void Initialize(GameCore::Game::IInstance* owner = nullptr) override;
     void Uninitialize() override;
+    void DoTurn() override;
     void OnMapInitialized(const GameCore::Map::Instance* initialized = nullptr);
     void GetFalloutData(Instance* buffer, std::uint32_t size) const;
     void GetReactorData(std::vector<Simulation::World::Reactor>& data) const;

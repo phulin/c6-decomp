@@ -1,3 +1,4 @@
+#include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -25,7 +26,7 @@ bool AdjustGameRealismSetting::Initialize(const Simulation::Modifiers::Definitio
 // Linux XP2 RVA 0x23d0530
 bool AdjustGameRealismSetting::Apply(Game&) {
     auto& game = data_.terrain.world.build.game.grants.game;
-    auto* events = game.components ? Simulation::RandomEvents::Component::Edit(*game.components) : nullptr;
+    auto* events = game.components ? GameCore::Game::RandomEvents::Edit(*game.components) : nullptr;
     if (!events) return false;
     events->SetRealism(m_Setting, data_.realism, game.GetCurrentGameTurn(), game.gameplay);
     return true;

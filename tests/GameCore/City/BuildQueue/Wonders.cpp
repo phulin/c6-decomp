@@ -738,14 +738,14 @@ void coastal_sites() {
     }};
     game.RegisterComponents();
     GameCore::Game::Climate::Manager::RegisterComponent(game, "GameClimate", [&] {
-        return GameCore::Game::Climate::Manager::CreateComponent(game, resources);
+        return GameCore::Game::Climate::Manager::CreateComponent(resources);
     });
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     GameCore::Map::Terrain::Manager coastManager{&f.map};
     auto& climate = *GameCore::Game::Climate::Manager::Edit(game);
     climate.BindTerrain(coastManager);
-    climate.Initialize();
+    climate.Initialize(&game);
     climate.map = &f.yields;
     f.world.climate = &climate;
     const auto key = f.city.key;

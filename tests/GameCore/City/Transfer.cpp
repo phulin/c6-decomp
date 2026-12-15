@@ -1947,7 +1947,7 @@ void registered_parks() {
         Components::Game registry{context, [](auto, auto) {
             return [] { return std::make_unique<Components::Component>(); };
         }};
-        registry.RegisterComponent("GameNationalParks", [&] { return GameCore::Game::NationalParks::CreateComponent(builder); });
+        GameCore::Game::NationalParks::RegisterComponent(registry, "GameNationalParks", [&] { return GameCore::Game::NationalParks::CreateComponent(builder); });
         registry.resolve_map = Simulation::Test::MapFactory;
         registry.CreateComponents();
         f.game.components = &registry;

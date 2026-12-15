@@ -108,7 +108,7 @@ void tech_component() {
     game.RegisterComponents();
     expect(game.techs_index == 25 && game.techs_hash == GameCore::Utilities::MakeHash("Techs") &&
            !GameCore::Game::Techs::Get(game) && !GameCore::Game::Techs::Edit(game), "typed access before creation");
-    GameCore::Game::Techs::RegisterComponent(game, "Techs", [&] { return GameCore::Game::Techs::CreateComponent(&stream); });
+    GameCore::Game::Techs::RegisterComponent(game, "Techs", GameCore::Game::Techs::CreateComponent);
     expect(game.techs_index == 25 && game.factories.size() == 34, "replace factory in place");
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
@@ -116,11 +116,12 @@ void tech_component() {
     expect(t && GameCore::Game::Techs::Get(game) == t && game.GetComponentByIndex(25) == t &&
            !game.GetComponentByIndex(34) && !game.GetComponentByIndex(UINT32_MAX) &&
            t->archive_id == 0x51ffff && t->nodes.empty(), "registered technology component and archive ID");
+    t->BindGameplay(stream);
     t->definitions = {{12}};
     t->definitions[0].random_costs = {25, 35};
     t->iteration = {Tech{4}};
     t->nodes.emplace_back(Tech{4}, true, -1);
-    t->Initialize();
+    t->Initialize(&game);
     expect(t->iteration.empty() && t->nodes.empty() && !stream.calls, "component init clears both vectors");
     t->InitializePostLoad();
     expect(t->iteration == GameCore::Game::TechList{Tech{0}} && t->GetTechCost(0) == 35 && stream.calls == 1,
@@ -164,7 +165,7 @@ void culture_component() {
     expect(game.culture_index == 9 && game.culture_hash == GameCore::Utilities::MakeHash("Culture")
            && !GameCore::Game::Culture::Get(game) && !GameCore::Game::Culture::Edit(game), "culture registration");
     GameCore::Game::Culture::RegisterComponent(game, "Culture", [&] {
-        auto component = std::make_unique<GameCore::Game::Culture>();
+        auto component = GameCore::Game::Culture::CreateComponent();
         component->works = &works;
         component->slot_index = index;
         component->object_index = [&](std::uint32_t key) {
@@ -183,7 +184,7 @@ void culture_component() {
     auto& c = *live;
     Simulation::Test::SetResearchNodes(c, {{8}});
     c.iteration = {Civic{8}};
-    c.Initialize();
+    c.Initialize(&game);
     std::vector<std::uint32_t> expected;
     for (const auto* key : {"GREATWORKSLOT_ART", "GREATWORKSLOT_ARTIFACT", "GREATWORKSLOT_CATHEDRAL",
              "GREATWORKSLOT_MUSIC", "GREATWORKSLOT_PALACE", "GREATWORKSLOT_RELIC", "GREATWORKSLOT_WRITING",
@@ -545,19 +546,29 @@ void boost_component() {
     game.RegisterComponents();
     expect(game.boost_index == 33 && game.boost_hash == GameCore::Utilities::MakeHash("BoostManager")
            && !GameCore::Boost::Manager::Get(game) && !GameCore::Boost::Manager::Edit(game), "boost registration");
-    GameCore::Boost::Manager::RegisterComponent(game, "BoostManager", [] { return std::make_unique<GameCore::Boost::Manager>(); });
+    GameCore::Boost::Manager::RegisterComponent(game, "BoostManager", GameCore::Boost::Manager::CreateComponent);
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* live = GameCore::Boost::Manager::Edit(game);
     expect(live && live == GameCore::Boost::Manager::Get(game) && game.GetComponentByIndex(33) == live
            && live->handles.empty() && live->requirements.empty() && !live->GetParent()
            && !live->EditParent(), "empty live manager before parent binding");
-    live->parent = &world;
-    game.EditComponentByIndex(33)->Initialize();
-    expect(live->EditParent() == &world && live->GetParent() == &world && live->handles.size() == 1,
+    live->world = &world;
+    live->Initialize(&game);
+    expect(live->EditParent() == &game && live->GetParent() == &game && live->handles.size() == 1,
            "game component initializes subscriptions on its bound world");
     game.UninitializeComponents();
-    expect(live->handles.empty() && live->GetParent() == &world, "game shutdown removes subscriptions");
+    GameCore::Game::Signals signals;
+    world.game_signals = &signals;
+    world.definitions = {{4}};
+    {
+        auto detached = GameCore::Boost::Manager::CreateComponent();
+        detached->world = &world;
+        detached->Initialize(&game);
+        expect(!signals.building_constructed.Empty(), "registered boost listener");
+    }
+    expect(signals.building_constructed.Empty(), "destruction releases a live subscription");
+    expect(live->handles.empty() && live->GetParent() == &game, "game shutdown removes subscriptions");
 }
 
 void listeners() {
@@ -588,7 +599,7 @@ void listeners() {
     };
     manager.Initialize(nullptr);
     expect(!manager.parent, "ignore null parent");
-    manager.Initialize(&world);
+    manager.Subscribe(world);
     manager.OnResearchedTech(3, 1, from_tech);
     manager.OnCulturvatedCivic(3, 1, from_civic);
     manager.OnCulturvatedCivic(3, -1, from_tech);
@@ -627,10 +638,10 @@ void listeners() {
     manager.handles.push_back([&] {
         expect(manager.requirements.empty(), "requirements released before handles");
         order.push_back(3);
-        manager.parent = nullptr;
+        manager.world = nullptr;
     });
     manager.Reset();
-    expect(manager.parent == &world && order == IDs{1, 2, 3} && manager.handles.size() == 3,
+    expect(manager.world == &world && order == IDs{1, 2, 3} && manager.handles.size() == 3,
            "reset restores original parent and renews listeners");
     techs.Reset(t);
     culture = GameCore::Player::Culture(c);
@@ -708,7 +719,7 @@ struct BoostFixture {
         second.boost = [&](BoostReport report, int id, int, int) {
             if (report == BoostReport::triggered) awards.push_back(-id);
         };
-        manager.Initialize(&world);
+        manager.Subscribe(world);
     }
 
     void add_unit(std::int32_t owner, std::int32_t type, std::int32_t id) {
@@ -1515,7 +1526,7 @@ void event_boosts() {
     auto& second = game.game.players[2];
     auto& a = grants.State(1);
     auto& b = grants.State(2);
-    manager.Initialize(&world);
+    manager.Subscribe(world);
     const auto draws = game.gameplay.GetCallCount();
     a.build_units = {1};
     auto& unit = a.units.emplace(4, GameCore::Unit::Instance{1, 0, 4}).first->second;
@@ -1820,7 +1831,4 @@ int main(int argc, char** argv) {
     }
 }
 
-// XP2 test 0x283eae0 Manager::CreateComponent
 // XP2 test 0x2842390 Manager::PublishTelemetry
-// XP2 test 0x2849d10 Manager::~Manager
-// XP2 test 0x2849d40 Manager::~Manager

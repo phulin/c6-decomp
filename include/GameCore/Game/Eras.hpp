@@ -244,8 +244,8 @@ struct Eras final : GameCore::Game::Component::IInstance {
 
     Simulation::Initialization::Initializer& game;
     GreatPeople& people;
-    Techs& technologies;
-    Culture& civics;
+    Techs* technologies = nullptr;
+    Culture* civics = nullptr;
 private:
     std::unique_ptr<Simulation::Score::Eras> owned_scores;
 public:
@@ -273,10 +273,10 @@ public:
     Simulation::Eras::EraListeners listeners{};
 
     Eras(Simulation::Initialization::Initializer&, GreatPeople&, Techs&, Culture&, Simulation::Score::Eras&);
-    Eras(Simulation::Initialization::Initializer&, GreatPeople&, Simulation::Initialization::ResearchComponents&);
+    Eras(Simulation::Initialization::Initializer&, GreatPeople&, Simulation::Initialization::ResearchComponents*);
     ~Eras() override;
     static std::unique_ptr<Eras> CreateComponent(Simulation::Initialization::Initializer&, GreatPeople&,
-                                                  Simulation::Initialization::ResearchComponents&);
+                                                  Simulation::Initialization::ResearchComponents*);
     [[nodiscard]] static Eras& Edit();
     [[nodiscard]] static const Eras* Get(const Simulation::Components::Game&);
     [[nodiscard]] Simulation::Components::Game* EditParent();

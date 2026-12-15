@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Game/ParkData.hpp"
 #include "Simulation/Initialization/Types.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -54,7 +55,7 @@ struct PotentialPark {
 
 namespace GameCore::Game {
 
-struct NationalParks final : Simulation::Components::Component {
+struct NationalParks final : GameCore::Game::Component::IInstance {
     GameCore::Map::Improvement::Builder& world;
     std::vector<ParkData> parks{};
     Simulation::CultureOperations::Id owning_amenities = 2, nearby_cities = 4;
@@ -65,13 +66,14 @@ struct NationalParks final : Simulation::Components::Component {
     std::function<std::string(Simulation::CultureOperations::Id feature, const GameCore::City::Instance* city)> park_name{};
 
     Simulation::Requirements::Signal<Simulation::CultureOperations::Id, Simulation::PlotCoord> park_constructed{}, park_removed{};
-    Simulation::Initialization::Initializer* game = nullptr;
 
+    ~NationalParks() override;
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
     explicit NationalParks(GameCore::Map::Improvement::Builder&);
     [[nodiscard]] static std::unique_ptr<NationalParks> CreateComponent(GameCore::Map::Improvement::Builder&);
     [[nodiscard]] static const NationalParks* Get(const Simulation::Components::Game&);
     [[nodiscard]] static NationalParks* Edit(Simulation::Components::Game&);
-    void Initialize() override;
+    void Initialize(GameCore::Game::IInstance* owner = nullptr) override;
     void Uninitialize() override;
     void Reset();
     void DoTurn() override;
@@ -106,11 +108,6 @@ struct NationalParks final : Simulation::Components::Component {
     void ComputeParkAmenitiesForPlayer(Simulation::CultureOperations::Id player);
 
 public:
-    // XP2 declaration 0x2a04bf0
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2a04de0
-    // XP2 declaration 0x2a04e10
-    void Destruct();
     // XP2 declaration 0x2a06ff0
     bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
     // XP2 declaration 0x2a07040

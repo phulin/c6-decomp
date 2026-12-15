@@ -53,11 +53,11 @@ rva	implementation	test	status	limits
 0x296ae80	GameCore::Game::Climate::Manager::Get	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	Per-game component slot.
 0x296aea0	GameCore::Game::Climate::Manager::Edit	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	Per-game component slot.
 0x296aec0	GameCore::Game::Climate::Manager::RegisterComponent	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	Game supplies the factory and stores the slot and name hash.
-0x296af40	GameCore::Game::Climate::Manager::CreateComponent	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	Standard allocation, host binds game and fuel records.
+0x296af40	GameCore::Game::Climate::Manager::CreateComponent	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	Detached component borrowing fuel records.
 0x296afb0	GameCore::Game::Climate::Manager::Manager	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	Owns the Game::Climate archive and handler. The map supplies a separate terrain component for coastal operations. No native sync manager.
 0x296b090	GameCore::Game::Climate::Manager::~Manager	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	Releases the host terrain binding before member destruction. Borrowed game, weather, map and fuel survive.
 0x296b0c0	GameCore::Game::Climate::Manager::operator delete	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	C++20 destroying delete and standard allocation.
-0x296b0e0	GameCore::Game::Climate::Manager::Initialize	tests/GameCore/Game/Climate/Manager.cpp lifecycle, tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Host supplies game and weather bindings.
+0x296b0e0	GameCore::Game::Climate::Manager::Initialize	tests/GameCore/Game/Climate/Manager.cpp lifecycle, tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Stores the game parent before initializing the climate values. Weather context supplied separately.
 0x296b100	GameCore::Game::Climate::Manager::Uninitialize	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	No operation.
 0x296b110	GameCore::Game::Climate::Manager::Reset	tests/GameCore/Game/Climate/Manager.cpp lifecycle, tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Reuses the bound game and weather.
 0x296b470	GameCore::Game::Climate::Manager::DoTurn	tests/GameCore/Game/Climate/Manager.cpp turns	implemented	Resolved definition joins, player lists and shared map. Absent map models zero plots.

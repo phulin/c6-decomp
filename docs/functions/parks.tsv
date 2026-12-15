@@ -13,9 +13,12 @@ rva	implementation	test	status	limits
 0x2a04ae0	GameCore::Game::ParkData::toString	tests/GameCore/Game/NationalParks.cpp park_data	implemented	Archive format at .rodata 0x2f524b0. Reserve 512, signed founder and turn, name without indices.
 0x2a04bb0	GameCore::Game::NationalParks::Get	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Per-game registry replaces the global index.
 0x2a04bd0	GameCore::Game::NationalParks::Edit	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Per-game registry replaces the global index.
+0x2a04bf0	GameCore::Game::NationalParks::RegisterComponent	tests/GameCore/Game/NationalParks.cpp lifecycle, tests/Serialization/GameStream.cpp world_registry	implemented	Per-game slot and hash.
 0x2a04c70	GameCore::Game::NationalParks::CreateComponent	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	C++ ownership replaces platform allocation.
 0x2a04ce0	GameCore::Game::NationalParks::NationalParks	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Empty park collection. Archive synchronization excluded.
-0x2a04e30	GameCore::Game::NationalParks::Initialize	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Game bound through the builder world. Also clears mirrored flags.
+0x2a04de0	GameCore::Game::NationalParks::~NationalParks	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	C++ member and base destruction. Platform allocation and sync tracking excluded.
+0x2a04e10	GameCore::Game::NationalParks::~NationalParks	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	C++ member and base destruction. Platform allocation and sync tracking excluded.
+0x2a04e30	GameCore::Game::NationalParks::Initialize	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Stores the game parent. Also clears the mirrored plot flags.
 0x2a04e50	GameCore::Game::NationalParks::Uninitialize	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Also clears mirrored flags.
 0x2a04e70	GameCore::Game::NationalParks::Reset	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Also clears mirrored flags.
 0x2a04e90	GameCore::Game::NationalParks::DoTurn	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Empty in XP2.

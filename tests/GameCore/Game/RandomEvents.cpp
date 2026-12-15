@@ -1,3 +1,7 @@
+#include "ConstructionFixture.hpp"
+#include "CombatParticipants.hpp"
+#include "HealingFixture.hpp"
+#include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -64,8 +68,12 @@ struct Fixture {
 
 void lifecycle() {
     Fixture f;
-    auto& world = f.state;
-    auto& events = f.events;
+    using Component = GameCore::Game::RandomEvents;
+    Test::ConstructionFixture host;
+    GameCore::Unit::Manager units{host.cities};
+    healing_tests::Log health;
+    Test::DistrictEffects defenses;
+    GameCore::Game::Climate::Manager climate{f.resources, &host.yields};
     Components::Context context;
     GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
         return [] { return std::make_unique<Components::Component>(); };
@@ -73,12 +81,14 @@ void lifecycle() {
     game.RegisterComponents();
     check(!Component::Get(game) && !Component::Edit(game) && game.events_index == 28 &&
           game.events_hash == GameCore::Utilities::MakeHash("RandomEvents"), "event component identity");
-    Component::RegisterComponent(game, "RandomEvents", [&] { return Component::CreateComponent(world, events); });
+    Component::RegisterComponent(game, "RandomEvents", [&] { return Component::CreateComponent(climate, host.builder, units, health, defenses); });
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* c = Component::Edit(game);
     check(c && Component::Get(game) == c && c->archive_id == 0x50ffff && game.factories.size() == 34,
           "registered event component and archive ID");
+    auto& world = c->world;
+    auto& events = c->events;
     world.realism = 7;
     world.configured_realism = 4;
     world.choices.events = {{3}};
@@ -88,8 +98,8 @@ void lifecycle() {
     Chances* categories[]{&events.storms, &events.floods, &events.fires,
                           &events.droughts, &events.eruptions, &events.one_offs};
     for (auto* category : categories) *category = {5, -2};
-    c->Initialize();
-    check(world.manager == &events && world.GetRealism() == 4 && events.history.empty() &&
+    c->Initialize(&game);
+    check(c->parent == &game && events.damage_manager == c && world.manager == &events && world.GetRealism() == 4 && events.history.empty() &&
           world.choices.events[0].type == 3 && world.choices.GetTotalWeight() == 10 &&
           events.triggerable[0].type == 33, "initialization retains candidate lists until compilation");
     for (auto* category : categories)

@@ -242,23 +242,6 @@ struct Manager {
     [[nodiscard]] std::vector<WorkerCityID> GetCurrentAffectedCities(Id turn, const World::Volcanoes&);
 };
 
-// The world and event manager outlive the component. Other services use
-// those same instances for the active map, climate and turn scheduler.
-struct Component final : Components::Component {
-    World::RandomEvents& world;
-    Manager& events;
-    std::uint64_t archive_id;
-    Component(World::RandomEvents&, Manager&);
-    static const Component* Get(const Components::Game&);
-    static Component* Edit(Components::Game&);
-    static void RegisterComponent(Components::Game&, const char*, Components::Factory);
-    static std::unique_ptr<Component> CreateComponent(World::RandomEvents&, Manager&);
-    void Initialize() override;
-    void Uninitialize() override;
-    void Reset();
-    void SetRealism(Id setting, std::span<const GameCore::Definition::RealismSetting* const> definitions, Id turn, GameCore::Random&);
-};
-
 // Shared local helpers for the event and weather implementations.
 namespace Detail {
 const Definition* find_event(const Manager&, Id type);

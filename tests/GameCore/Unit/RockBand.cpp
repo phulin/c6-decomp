@@ -1058,9 +1058,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2a04bf0 NationalParks::RegisterComponent
-// XP2 test 0x2a04de0 NationalParks::~NationalParks
-// XP2 test 0x2a04e10 NationalParks::~NationalParks
 // XP2 test 0x2a06ff0 NationalParks::RestoreVisualState
 // XP2 test 0x2a07040 NationalParks::RestoreVisibility
 

@@ -21,32 +21,36 @@
 #include <stdexcept>
 #include <utility>
 
-namespace Simulation::Components {
+namespace GameCore::Game {
 
 // Linux XP2 RVA 0x295ecb0
-const GameCore::Game::Archaeology* GameArchaeologyComponent::Get(const Game& game) {
-    const auto* slot = dynamic_cast<const GameArchaeologyComponent*>(game.GetComponentByIndex(game.archaeology_index));
-    return slot ? &slot->world : nullptr;
+const Archaeology* Archaeology::Get(const Simulation::Components::Game& game) {
+    return dynamic_cast<const Archaeology*>(game.GetComponentByIndex(game.archaeology_index));
 }
 
 // Linux XP2 RVA 0x295ecd0
-GameCore::Game::Archaeology* GameArchaeologyComponent::Edit(Game& game) {
-    auto* slot = dynamic_cast<GameArchaeologyComponent*>(game.EditComponentByIndex(game.archaeology_index));
-    return slot ? &slot->world : nullptr;
+Archaeology* Archaeology::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Archaeology*>(game.EditComponentByIndex(game.archaeology_index));
 }
 
 // Linux XP2 RVA 0x295ecf0
-void GameArchaeologyComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
+void Archaeology::RegisterComponent(Simulation::Components::Game& game, const char* name,
+                                    Simulation::Components::Factory factory) {
     game.archaeology_index = game.RegisterComponent(name, std::move(factory));
     game.archaeology_hash = GameCore::Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x295ed70
-std::unique_ptr<GameArchaeologyComponent> GameArchaeologyComponent::CreateComponent(GameCore::Game::Archaeology& world) {
-    return std::make_unique<GameArchaeologyComponent>(world);
+std::unique_ptr<Archaeology> Archaeology::CreateComponent(Simulation::Harvest::World& harvest,
+        Simulation::Relics::Culture& culture, Simulation::Archaeology::Id artifact_object) {
+    return std::make_unique<Archaeology>(harvest, culture, artifact_object);
 }
 
-} // namespace Simulation::Components
+// Linux XP2 RVA 0x29614c0
+// Linux XP2 RVA 0x2961520
+Archaeology::~Archaeology() = default;
+
+} // namespace GameCore::Game
 
 // Linux XP2 RVA 0x203b760
 const GameCore::Unit::Archaeology& GameCore::Unit::Instance::GetArchaeology() const {
@@ -250,7 +254,10 @@ Archaeology::Archaeology(Simulation::Harvest::World& harvest, Simulation::Relics
     : harvest(harvest), culture(culture), artifact_object(artifact_object) {}
 
 // Linux XP2 RVA 0x295ef90
-void Archaeology::Initialize() { Reset(); }
+void Archaeology::Initialize(GameCore::Game::IInstance* owner) {
+    parent = owner;
+    Reset();
+}
 
 // Linux XP2 RVA 0x295f000
 void Archaeology::Uninitialize() { Reset(); }
@@ -694,7 +701,7 @@ bool ExtractArtifact::CanStart(const Manager& manager, const Simulation::SkipTur
 // Linux XP2 RVA 0x2d9d990
 void ExtractArtifact::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
     const auto* registry = world.harvest.build.game.grants.game.components;
-    const auto* sites = registry ? Simulation::Components::GameArchaeologyComponent::Get(*registry) : &world;
+    const auto* sites = registry ? GameCore::Game::Archaeology::Get(*registry) : &world;
     if (sites != &world) throw std::logic_error("extraction requires the registered archaeology world");
     auto& unit = Simulation::Archaeology::actor(world, manager);
     Simulation::CultureOperations::ReportStart(manager, unit, world.harvest.build.game.grants.game,
@@ -767,42 +774,6 @@ AutoVariableString ArchaeologicalRecord::toString() const {
     0x295ec9e: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x295ec30);
-}
-
-// XP2 pending 0x29614c0
-// XP2 pending 0x2961520
-void Archaeology::Destruct() {
-    /* XP2 assembly
-    0x29614c0: push   rbx
-    0x29614c1: mov    rbx,rdi
-    0x29614c4: mov    rax,QWORD PTR [rip+0x11ba955]        # 3b1be20 <vtable for GameCore::Game::Archaeology+0x53fc0>
-    0x29614cb: add    rax,0x10
-    0x29614cf: mov    QWORD PTR [rbx],rax
-    0x29614d2: lea    rdi,[rbx+0x140]
-    0x29614d9: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x29614de: lea    rdi,[rbx+0x110]
-    0x29614e5: call   1f61ee0 <eastl::rbtree<int, eastl::pair<int const, GameCore::Game::TempArchaeologicalRecord>, eastl::less<int>, eastl::allocator, eastl::use_first<eastl::pair<int const, GameCore::Game::TempArchaeologicalRecord> >, true, true>::~rbtree()@plt>
-    0x29614ea: lea    rdi,[rbx+0xf8]
-    0x29614f1: call   1f256d0 <FAutoVariable<bool, GameCore::Game::Archaeology>::~FAutoVariable()@plt>
-    0x29614f6: lea    rdi,[rbx+0xe0]
-    0x29614fd: call   1f256d0 <FAutoVariable<bool, GameCore::Game::Archaeology>::~FAutoVariable()@plt>
-    0x2961502: lea    rdi,[rbx+0xb0]
-    0x2961509: call   1fab070 <FAutoVariable<eastl::vector<GameCore::Game::ArchaeologicalRecord, eastl::allocator>, GameCore::Game::Archaeology>::~FAutoVariable()@plt>
-    0x296150e: lea    rdi,[rbx+0x18]
-    0x2961512: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2961517: mov    rdi,rbx
-    0x296151a: pop    rbx
-    0x296151b: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x2961520: push   rbx
-    0x2961521: mov    rbx,rdi
-    0x2961524: call   1e51580 <GameCore::Game::Archaeology::~Archaeology()@plt>
-    0x2961529: mov    rdi,rbx
-    0x296152c: pop    rbx
-    0x296152d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29614c0);
 }
 
 } // namespace GameCore::Game

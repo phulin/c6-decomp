@@ -19,7 +19,8 @@ void Check(bool value, const char* message) {
 }
 
 void CheckCultureBombEffects() {
-    GameCore::Player::Culture player{Example()};
+    auto graph = Example();
+    GameCore::Player::Culture player{*graph};
     GameEffects::Effects::AddCultureBombTrigger effect;
     Check(effect.Initialize(Trigger(4, 3, 2, false)) && effect.Apply(player) &&
           player.culture_bomb_triggers == eastl::vector<GameCore::Player::CultureBombTrigger>{Trigger(4, -1, -1, false)},

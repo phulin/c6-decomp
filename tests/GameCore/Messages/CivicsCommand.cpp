@@ -119,17 +119,18 @@ Policies::Rules rules() {
     return r;
 }
 
-GameCore::Game::Culture graph() {
-    GameCore::Game::Culture g;
-    g.definitions.resize(41, {20});
-    for (Id i = 0; i <= 40; ++i) g.nodes.emplace_back(GameCore::CivicTypes{i}, true, -1);
-    g.eras = {{0}};
+std::unique_ptr<GameCore::Game::Culture> graph() {
+    auto g = GameCore::Game::Culture::CreateComponent();
+    g->definitions.resize(41, {20});
+    for (Id i = 0; i <= 40; ++i) g->nodes.emplace_back(GameCore::CivicTypes{i}, true, -1);
+    g->eras = {{0}};
     return g;
 }
 
 struct Fixture {
     Policies::Rules definitions = rules();
-    GameCore::Game::Culture game = graph();
+    std::unique_ptr<GameCore::Game::Culture> game_owner = graph();
+    GameCore::Game::Culture& game = *game_owner;
     GameCore::Player::Culture culture{game};
     GameCore::Game::Techs techs;
     GameCore::Player::Techs research{techs};

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -38,9 +39,24 @@ struct Building {
 
 namespace GameCore::Game {
 
-struct RandomEvents {
-    Simulation::RandomEvents::Manager& events;
-    Simulation::World::RandomEvents& world;
+struct RandomEvents final : Component::IInstance {
+    RandomEvents(Climate::Manager&, GameCore::Map::Improvement::Builder&, GameCore::Unit::Manager&,
+                 Simulation::Combat::HealthEffects&, Simulation::CityEndEffects&);
+    ~RandomEvents() override;
+    static const RandomEvents* Get(const Simulation::Components::Game&);
+    static RandomEvents* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<RandomEvents> CreateComponent(Climate::Manager&, GameCore::Map::Improvement::Builder&,
+        GameCore::Unit::Manager&, Simulation::Combat::HealthEffects&, Simulation::CityEndEffects&);
+    void Initialize(GameCore::Game::IInstance*) override;
+    void Uninitialize() override;
+    void Reset();
+    void SetRealism(int setting, std::span<const GameCore::Definition::RealismSetting* const> definitions,
+                    int turn, GameCore::Random&);
+
+    std::uint64_t archive_id;
+    Simulation::RandomEvents::Manager events;
+    Simulation::World::RandomEvents world{};
     GameCore::Map::Improvement::Builder& builder;
     GameCore::Unit::Manager& lifetime;
     Simulation::Combat::HealthEffects& health;
@@ -110,9 +126,6 @@ private:
     bool damage_unit(GameCore::Unit::Instance&, Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id event, Simulation::DisasterDamage::Id& owner, Simulation::DisasterDamage::Id amount, bool specified);
 
 public:
-    // XP2 declaration 0x2a0f280
-    // XP2 declaration 0x2a0f2e0
-    void Destruct();
     // XP2 declaration 0x2a0f720
     void LogPossibleEvents(GameCore::RealismSettingTypes eRealism);
 };

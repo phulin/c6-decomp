@@ -128,7 +128,7 @@ void lifecycle() {
     std::weak_ptr<int> listener;
     {
         GameCore::Game::Climate::Manager standalone{resources};
-        check(!standalone.game && standalone.m_syncArchive.GetID() == 0x4fffff &&
+        check(!standalone.parent && standalone.m_syncArchive.GetID() == 0x4fffff &&
               standalone.GetValues().sequestered.empty(), "global climate archive and unbound game");
         auto state = std::make_shared<int>();
         listener = state;
@@ -147,7 +147,7 @@ void lifecycle() {
     check(game.climate_index == 27 && game.climate_hash == GameCore::Utilities::MakeHash("GameClimate") &&
           !GameCore::Game::Climate::Manager::Get(game), "XP2 climate slot registered before creation");
     GameCore::Game::Climate::Manager::RegisterComponent(game, "GameClimate", [&] {
-        return GameCore::Game::Climate::Manager::CreateComponent(game, resources);
+        return GameCore::Game::Climate::Manager::CreateComponent(resources);
     });
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
@@ -156,22 +156,22 @@ void lifecycle() {
           c->m_syncArchive.GetID() == 0x4fffff && &c->EditValues().resources == &resources && game.GetComponentCount() == 34,
           "replacement factory retains the XP2 slot and binds shared resources");
     c->EditValues().last_severity = 5;
-    game.EditComponentByIndex(27)->Initialize();
-    check(c->game == &game && c->EditValues().last_severity == 0, "registry initializes climate values");
+    c->Initialize(&game);
+    check(c->parent == &game && c->EditValues().last_severity == 0, "registry initializes climate values");
     auto& values = c->EditValues();
     values.last_severity = 7;
     c->SequesterCarbon(3, 8, true);
     c->Uninitialize();
     check(&values == &GameCore::Game::Climate::Manager::Get(game)->GetValues() && c->GetSeverityForLastSeaLevelEvent() == 7 &&
-          c->GetValues().GetPlayerCarbonSequestered(3) == 8 && c->game == &game && c->m_syncArchive.GetID() == 0x4fffff,
+          c->GetValues().GetPlayerCarbonSequestered(3) == 8 && c->parent == &game && c->m_syncArchive.GetID() == 0x4fffff,
           "uninitialize leaves values, parent and identity intact");
     Components::Game other{context, {}};
-    c->Initialize(&other, nullptr);
-    check(c->game == &other && !values.last_severity && values.sequestered.empty(),
+    c->Initialize(&other);
+    check(c->parent == &other && !values.last_severity && values.sequestered.empty(),
           "initialize replaces parent and clears climate state");
     values.last_severity = 8;
     c->Reset();
-    check(c->game == &other && !values.last_severity, "reset reuses the new parent");
+    check(c->parent == &other && !values.last_severity, "reset reuses the new parent");
 
     auto state = std::make_shared<int>();
     listener = state;

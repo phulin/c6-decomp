@@ -713,11 +713,9 @@ void structures() {
     for (Id i : {0, 1}) city.buildings.SetBuildingLocation(i, plot);
     ResourceClimate resources{};
     GameCore::Game::Climate::Manager climate{resources, &f.yields};
-    Simulation::RandomEvents::Manager events{climate};
-    World::RandomEvents world{};
     GameCore::Unit::Manager lifetime{f.cities};
     EndEffects end;
-    GameCore::Game::RandomEvents damage{events, world, f.build, lifetime, f, end};
+    GameCore::Game::RandomEvents damage{climate, f.build, lifetime, f, end};
     damage.buildings = {{10}, {20}};
     w.first_pillagable_building = [&](const GameCore::City::Instance& owner, const DistrictWork& target) {
         return damage.GetFirstPillagableBuilding(owner, target);
