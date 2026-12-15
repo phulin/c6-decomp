@@ -1,5 +1,16 @@
 #include "GameCore/AI/UnitEfficiencyManager.hpp"
 
+#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/UnitAbilityModifier.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Unit/HealthModifiers.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Collections/Combat.hpp"
+#include "GameEffects/Effects/Combat.hpp"
+#include "GameEffects/GameEventHandler.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Requirements/Combat.hpp"
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -30,7 +41,7 @@ using init::Id;
 using RangedOperations::Actor;
 using RangedOperations::Slot;
 
-// Unplaced previews have no subscribers, purchases, operations or damage
+// Unplaced previews have no external subscribers, purchases, operations or damage
 // resolution. Keep their reports local, even when the host has a live game.
 struct ScratchEffects final : init::Effects, Movement::Reporter, Religion::Effects,
                               Religion::FaithEffects, SkipTurn::Effects, Combat::HealthEffects {
@@ -97,6 +108,132 @@ struct ScratchActor {
     }
 };
 
+// Ability owners and temporary combat subjects must refer to the scratch
+// roster. Share immutable definitions with the game but no live modifiers,
+// subscriptions or requirement instances.
+struct ScratchAbilities {
+    GameCore::Map::Improvement::Builder builder;
+    Wonders::World wonders{builder};
+    Harvest::World harvest;
+    GameCore::Map::Terrain::Builder terrain{harvest, wonders};
+    Requirements::PlotConditions plots{terrain, {}};
+    Requirements::UnitConditions units{plots};
+    Requirements::CombatConditions conditions{units, [](const Requirements::Object& object) {
+        const auto* proposal = dynamic_cast<const GameEffects::Objects::ProposedCombat*>(object.get());
+        return proposal ? proposal->GetCombat() : nullptr;
+    }};
+    GameEffects::RequirementSystem requirements;
+    GameEffects::ModifierSystem system;
+    GameEffects::CombatProposals proposals{&system};
+    Modifiers::Events::Objects objects;
+    Modifiers::Events::GameplayEvents events{objects, system};
+    Modifiers::Collections::Roster players;
+    Congress::EmergencyStore emergencies;
+    GameCore::Game::DiplomaticRelations diplomacy{0};
+    Modifiers::Collections::DiplomaticRoster groups{players, emergencies, diplomacy};
+    Modifiers::Collections::CombatRoster roster{groups, proposals};
+    Combat::ProposalBindings bindings;
+
+    bool bindSet(const GameEffects::RequirementSystem& catalog, const std::string& name) {
+        if (name.empty() || requirements.GetRequirementSetDefinition(name)) return true;
+        const auto set = catalog.GetRequirementSetDefinition(name);
+        if (!set || !requirements.GetRequirementSetFactoryByType(set->GetTypeId())) return false;
+        for (const auto& id : set->GetRequirements()) {
+            const auto leaf = catalog.GetRequirementDefinition(id);
+            if (!leaf || !requirements.GetRequirementFactoryByType(leaf->GetTypeId())) return false;
+            if (!requirements.GetRequirementDefinition(id)) requirements.AddRequirementDefinition(leaf);
+        }
+        requirements.AddRequirementSetDefinition(set);
+        return true;
+    }
+
+    ScratchAbilities(init::Initializer& game, GameCore::City::Placement& cities,
+                     GameCore::Map::Improvement::Yields& tiles, GameCore::Map::Player::Visibility::Manager& vision,
+                     const GameCore::Tag::Repository& tags, const GameEffects::Instance& catalog)
+        : builder{cities, tiles}, harvest{builder, vision}, objects{cities, tiles, {}}, bindings{game} {
+        using GameCore::Utilities::MakeHash;
+        plots.tags = &tags;
+        plots.player = [](const Requirements::Object& object) {
+            const auto* owner = dynamic_cast<const GameEffects::IPlayerInterface*>(object.get());
+            return owner ? int(owner->GetPlayerId()) : -1;
+        };
+        plots.unit = [](const Requirements::Object& object) {
+            const auto* owner = dynamic_cast<const GameEffects::IUnitInterface*>(object.get());
+            return owner ? owner->GetUnit() : nullptr;
+        };
+        plots.subject.plot = [this](const Requirements::Object& object) {
+            const auto* proposal = conditions.proposal(object);
+            return proposal ? proposal->plot : nullptr;
+        };
+        units.proposal = conditions.proposal;
+        units.arguments = [](const Requirements::Parameters& p) {
+            GameEffects::ArgumentProcessor args(p.definition->GetArguments(), {});
+            Requirements::UnitArguments result;
+            result.tag = args.GetStringValue("Tag", "");
+            result.promotion_class = args.GetStringValue("UnitPromotionClass", "");
+            return result;
+        };
+        conditions.arguments = [](const Requirements::Parameters& p) {
+            GameEffects::ArgumentProcessor args(p.definition->GetArguments(), {});
+            Requirements::CombatArguments result;
+            result.combat_type = args.GetStringValue("CombatType", "");
+            return result;
+        };
+        for (auto name : {"REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES", "REQUIREMENT_OPPONENT_UNIT_PROMOTION_CLASS_MATCHES",
+                          "REQUIREMENT_COMBAT_TYPE_MATCHES", "REQUIREMENT_OPPONENT_IS_DISTRICT"})
+            conditions.Register(requirements, MakeHash(name), name);
+        Combat::CombatQueries queries{conditions.proposal, plots.player};
+        queries.Register(requirements, MakeHash("REQUIREMENT_PLAYER_IS_ATTACKING"), "REQUIREMENT_PLAYER_IS_ATTACKING");
+        // Even an unplaced unit needs the negative territory tests. These
+        // return NotMet for the null plot before the leaf applies Inverse.
+        for (auto name : {"REQUIREMENT_UNIT_IN_OWNER_TERRITORY", "REQUIREMENT_UNIT_ON_HOME_CONTINENT",
+                          "REQUIREMENT_UNIT_ADJACENT_TO_OWNER_TERRITORY"})
+            units.Register(requirements, MakeHash(name), name);
+        requirements.set_types[MakeHash("REQUIREMENTSET_TEST_ALL")] = [] {
+            return std::make_shared<GameEffects::RequirementSets::TestAll>();
+        };
+        requirements.set_types[MakeHash("REQUIREMENTSET_TEST_ANY")] = [] {
+            return std::make_shared<GameEffects::RequirementSets::TestAny>();
+        };
+
+        proposals.objects = &objects;
+        bindings.unit = [](const Modifiers::Object& object) {
+            const auto* owner = object->QueryInterface<GameEffects::IUnitInterface>();
+            return owner ? owner->GetUnit() : nullptr;
+        };
+        bindings.player = [](const Modifiers::Object& object) {
+            const auto* owner = object->QueryInterface<GameEffects::IPlayerInterface>();
+            return owner ? owner->GetPlayer() : nullptr;
+        };
+        roster.unit = [this](const Modifiers::Object& object) {
+            const auto* unit = bindings.unit(object);
+            return unit ? &unit->health : nullptr;
+        };
+        const auto collection = roster.Factory(MakeHash("COLLECTION_UNIT_COMBAT"), "COLLECTION_UNIT_COMBAT");
+        const auto effect = bindings.Factory(MakeHash("EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER"),
+                                             "EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER");
+        const auto strength = MakeHash("MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH");
+        system.GetLibrary().factories[strength] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
+            requirements.Resolver(), std::make_shared<Modifiers::CollectionFactory>(collection.value()),
+            std::make_shared<Modifiers::EffectFactory>(effect.value()));
+        for (const auto& ability : GameCore::Definitions::GetUnitAbilityDefinitions()) {
+            if (!ability || ability->IsInactive()) continue;
+            auto& rule = objects.rules[{Modifiers::Events::Source::ability, ability->GetCollectionIndex()}];
+            rule.hash = ability->GetTypeHash();
+            for (const auto* link : ability->GetUnitAbilityModifierCollection()) {
+                if (!link) continue;
+                const auto def = catalog.GetModifierSystem().GetModifierDefinition(link->GetModifierId());
+                if (!def || def->GetTypeId() != strength || !def->GetOwnerRequirementSetId().empty() ||
+                    !bindSet(catalog.GetRequirementSystem(), def->GetSubjectRequirementSetId())) continue;
+                if (!system.GetModifierDefinition(def->GetId())) system.AddModifierDefinition(def);
+                rule.modifiers.push_back(def->GetId());
+            }
+        }
+    }
+
+    ~ScratchAbilities() { system.ClearAllModifiers(); }
+};
+
 struct ScratchCombat {
     ScratchEffects effects;
     GameCore::Configuration::Game::Instance config;
@@ -125,9 +262,35 @@ struct ScratchCombat {
     GameCore::Combat::Manager combat{sight, game.gameplay, effects, effects, {},
         [this](const Actor& actor) -> const auto& { return actors.at(actor.orders.unit.type).placement; }, {}};
     init::GrantPlayer* roster{};
+    std::unique_ptr<ScratchAbilities> abilities;
 
     explicit ScratchCombat(GameCore::Game::Instance& active)
-        : game{config, turns, active.gameplay, active.map, effects, &map} {}
+        : game{config, turns, active.gameplay, active.map, effects, &map} {
+        const auto* tags = GameCore::Context::Globals::GetTags();
+        const auto& catalog = GameCore::Definitions::GetUnitAbilityDefinitions();
+        if (!tags || !catalog.GetCount()) return;
+        grants.abilities.resize(catalog.GetCount());
+        for (const auto& row : catalog) {
+            if (!row) continue;
+            auto& ability = grants.abilities.at(row->GetCollectionIndex());
+            ability.hash = row->GetTypeHash();
+            ability.inactive = row->IsInactive();
+            ability.permanent = row->IsPermanent();
+            ability.all_units = tags->HasTag(ability.hash, "CLASS_ALL_UNITS");
+            ability.all_combat_units = tags->HasTag(ability.hash, "CLASS_ALL_COMBAT_UNITS");
+            const auto keys = tags->GetTypeTags(ability.hash);
+            ability.tags.insert(keys.begin(), keys.end());
+        }
+        for (const auto& row : GameCore::Definitions::GetUnitDefinitions())
+            if (row) grants.unit_tags[row->GetCollectionIndex()] = tags->GetTypeTags(row->GetTypeHash());
+        if (!active.effects) return;
+        abilities = std::make_unique<ScratchAbilities>(game, cities, tiles, vision, *tags, *active.effects);
+        combat.proposals = &abilities->proposals;
+        grants.ability_signal = [this](GameCore::Unit::Instance& unit, Id type, bool earned) {
+            if (earned) abilities->events.OnUnitAbilityEarned_AttachGameEffects(&unit, type);
+            else abilities->events.OnUnitAbilityRevoked_DetachGameEffects(&unit, type);
+        };
+    }
 
     bool acquire(const GameCore::Definition::UnitCollection& units) {
         game.grants = &grants;
@@ -183,6 +346,7 @@ struct ScratchCombat {
         if (roster) {
             for (auto it = roster->Begin(); it != roster->End();) {
                 auto& unit = (it++)->second;
+                if (abilities) abilities->events.OnUnitDestroyed_DetachGameEffects(&unit);
                 cities.Destroy(&unit);
             }
         }
@@ -231,18 +395,14 @@ bool matchup(ScratchCombat& scratch, GameCore::Combat::Results& attack, GameCore
         lag = delay(secondRange, firstMoves);
 
     using GameCore::FixedPoint;
-    const auto divide = [](FixedPoint a, FixedPoint b) {
-        return FixedPoint::FromRaw(int(std::int64_t(a.raw) * 256 / b.raw));
+    const auto turns = [](int delay, FixedPoint damage) {
+        const auto duration = FixedPoint(100) / std::max(FixedPoint(1), damage);
+        return std::max(FixedPoint::FromRaw(1), FixedPoint(delay) + duration);
     };
-    const auto turns = [&](int delay, int damage) {
-        const auto duration = divide(100, std::max(1, damage));
-        const int raw = int(unsigned(FixedPoint(delay).raw) + unsigned(duration.raw));
-        return FixedPoint::FromRaw(std::max(1, raw));
-    };
-    const auto toDefeatSecond = turns(lag, dealtOnAttack + dealtOnDefense);
-    const auto toDefeatFirst = turns(lead, takenOnDefense + takenOnAttack);
-    reverse = divide(toDefeatSecond, toDefeatFirst);
-    forward = divide(toDefeatFirst, toDefeatSecond);
+    const auto toDefeatSecond = turns(lag, FixedPoint(dealtOnAttack) + FixedPoint(dealtOnDefense));
+    const auto toDefeatFirst = turns(lead, FixedPoint(takenOnDefense) + FixedPoint(takenOnAttack));
+    reverse = toDefeatSecond / toDefeatFirst;
+    forward = toDefeatFirst / toDefeatSecond;
     // 0x21bd8f8..a89. Cap each change against its own unadjusted value.
     const auto adjust = [](int strength, FixedPoint& air, FixedPoint& antiAir) {
         FixedPoint adjustment(0.05f);

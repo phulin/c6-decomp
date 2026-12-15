@@ -3027,9 +3027,9 @@ void unitValues() {
     for (unsigned id = 1; id <= 5; ++id) units.units.try_emplace(id, 0, 0, id);
     check(value(20) == 2185, "a fifth unit leaves room to train");
     units.units.try_emplace(6, 0, 0, 6u);
-    GameCore::Game::DiplomaticRelations live{2};
-    GameCore::Player::Diplomacy participants[2];
-    for (int id : {0, 1}) {
+    GameCore::Game::DiplomaticRelations live{3};
+    GameCore::Player::Diplomacy participants[3];
+    for (int id : {0, 1, 2}) {
         participants[id].player = id;
         live.players[id] = &participants[id];
     }
@@ -3185,6 +3185,15 @@ void unitValues() {
     f.costs.build_units = {0, 1, -1, -1};
     GameCore::Definition::Trait trait;
     warrior.SetTraitReference(&trait);
+    auto& combatRole = definitions.append(GetUnitAiTypeDefinitions());
+    combatRole.SetAiType("UNITAI_COMBAT");
+    auto combatInfo = std::make_unique<GameCore::Definition::UnitAiInfo>();
+    combatInfo->SetAiType("UNITAI_COMBAT");
+    combatInfo->SetUnitAiTypeReference(&combatRole);
+    GameCore::Definition::UnitAiInfoReferenceCollection combatRoles;
+    combatRoles.push_back(combatInfo.get());
+    warrior.SetAiInfoCollection(std::move(combatRoles));
+    const_cast<GameCore::Definition::UnitAiInfoCollection&>(GetUnitAiInfoDefinitions()).push_back(std::move(combatInfo));
     global.m_unitEfficiencies.Initialize();
     const auto& matrix = global.GetUnitEfficiencyManager();
     const GameCore::UnitTypes builder{1};
@@ -3244,6 +3253,65 @@ void unitValues() {
           rows.front().RawEfficiency.raw == 595 && rows.front().EfficiencyAgainstAllEnemies.raw == 595 &&
           rows.front().EfficiencyAgainstPlayer[1].raw == 595 && rows[1].NumInUse == 6,
           "three observed warriors favor the archer over a unique warrior");
+    f.game.lists.alive.push_back(2);
+    f.costs.entries[0].multiplier_q8 = 384;
+    f.costs.entries[0].extra_copies = 2;
+    production.CalculateBestUnits();
+    check(rows.size() == 3 && rows[0].UnitType == archer &&
+          rows[0].RawEfficiency.raw == 447 && rows[0].EfficiencyAgainstAllEnemies.raw == 595 &&
+          rows[0].EfficiencyAgainstPlayer[2].raw == 256 && rows[1].RawEfficiency.raw == 241 &&
+          rows[1].EfficiencyAgainstAllEnemies.raw == 320 && rows[1].EfficiencyAgainstPlayer[2].raw == 111,
+          "a neutral army affects global and per-owner scores independently of war, copies and cost");
+    f.game.lists.alive.pop_back();
+    f.costs.entries[0].multiplier_q8 = 256;
+    f.costs.entries[0].extra_copies = 0;
+    {
+        GameCore::Player::Influence influence;
+        GameCore::Player::Resources stock{Simulation::Economic{100}, {std::nullopt}};
+        PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+        f.roster.manager.upkeep = &upkeep;
+        auto& resource = definitions.append(GetResourceDefinitions());
+        warrior.SetStrategicResourceReference(&resource);
+        stock.Stock()[0].amounts[1] = 4;
+        stock.Stock()[0].amounts[0] = stock.Stock()[0].reserved = 1;
+        production.CalculateBestUnits();
+        check(rows.size() == 3 && rows.back().UnitType == type && !rows.back().CanBuild,
+              "imports and reserved copies cannot satisfy the owned stock test");
+        stock.Stock()[0].amounts[0] = 2;
+        auto& fuel = definitions.append(GetUnit_XP2Definitions());
+        fuel.SetUnitType(warrior.GetUnitType());
+        fuel.SetResourceReference(&resource);
+        fuel.SetResourceMaintenanceAmount(1);
+        production.CalculateBestUnits();
+        check(rows.empty() && production.calculationIncomplete(), "unavailable unit demand cannot be treated as zero");
+        ResourceClimate climate;
+        UnitActivation activation{0, climate};
+        upkeep.unit_activation = &activation;
+        activation.demand = {2};
+        stock.ChangeAccumulatedResourcesPerTurn(0, 1);
+        production.CalculateBestUnits();
+        check(rows.size() == 3 && rows[1].UnitType == type && rows[1].CanBuild &&
+              rows[1].RawEfficiency.raw == 160 && rows[1].EfficiencyAgainstEveryone.raw == 160 &&
+              rows[1].EfficiencyAgainstAllEnemies.raw == 160 && rows[1].EfficiencyAgainstPlayer[1].raw == 256,
+              "shortfall of two halves the three aggregate scores after the unique bonus");
+        stock.ChangeAccumulatedResourcesPerTurn(0, 1);
+        production.CalculateBestUnits();
+        check(rows[1].RawEfficiency.raw == 320, "shortfall of one leaves the aggregate scores intact");
+        const auto state = global.m_eState.load();
+        global.m_eState = InitializationState::INITIALIZED;
+        auto select = [&] { return production.GetBestUnitWith({combatRole.GetAiTypeHash()}, {}, GameCore::PlayerTypes{1}); };
+        check(int(select()) == -1, "unit demand equal to supply blocks selection");
+        stock.ChangeAccumulatedResourcesPerTurn(0, 1);
+        check(select() == type, "positive net supply unlocks selection");
+        stock.ChangePowerResourceDemandPerTurn(0, 1);
+        production.CalculateBestUnits();
+        check(rows[1].RawEfficiency.raw == 320 && int(select()) == -1,
+              "power demand enters the strict selection check only");
+        global.m_eState = state;
+        warrior.SetStrategicResourceReference(nullptr);
+        fuel.SetResourceReference(nullptr);
+        f.roster.manager.upkeep = nullptr;
+    }
     tie.SetRange(1);
     global.m_unitEfficiencies.Execute(0);
     check(matrix.GetEfficiency(type, archer).raw == 150 && matrix.GetEfficiency(archer, type).raw == 434 &&

@@ -22,6 +22,10 @@
 #include "GameCore/Definition/UnitAiInfo.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/UnitAbilityModifier.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -179,6 +183,116 @@ void ScratchMatchups(GameCore::Definition::UnitCollection& units, GameCore::Game
     units = std::move(original);
 }
 
+void InitialAbilities(Definitions& defs, GameCore::Game::Instance& game) {
+    using namespace GameCore::Definition;
+    using GameCore::Utilities::MakeHash;
+    using Tags = GameCore::Tag::Repository;
+    auto& context = defs.context.context;
+    auto& repository = *context.m_pkDefinitions;
+    auto& units = const_cast<UnitCollection&>(repository.GetUnitDefinitions());
+    auto original = std::move(units);
+    units = {};
+    auto add = [&](const char* name, const char* promotion, int strength) -> Unit& {
+        auto unit = std::make_unique<Unit>();
+        unit->SetUnitType(name);
+        unit->SetCollectionIndex(units.size());
+        unit->SetDomain("DOMAIN_LAND");
+        unit->SetPromotionClass(promotion);
+        unit->SetCombat(strength);
+        unit->SetBaseMoves(2);
+        auto& result = *unit;
+        units.push_back(std::move(unit));
+        return result;
+    };
+    auto& warrior = add("UNIT_WARRIOR", "PROMOTION_CLASS_MELEE", 20);
+    auto& spear = add("UNIT_SPEARMAN", "PROMOTION_CLASS_ANTI_CAVALRY", 25);
+    auto& abilities = const_cast<UnitAbilityCollection&>(repository.GetUnitAbilityDefinitions());
+    auto ability = std::make_unique<UnitAbility>();
+    ability->SetUnitAbilityType("ABILITY_ANTI_SPEAR");
+    UnitAbilityModifier link;
+    link.SetModifierId("ANTI_SPEAR_COMBAT_BONUS");
+    UnitAbilityModifierReferenceCollection links;
+    links.push_back(&link);
+    ability->SetUnitAbilityModifierCollection(std::move(links));
+    const Tags::TypeRow types[]{{ability->GetTypeName(), ability->GetTypeHash(), "KIND_ABILITY"},
+                                {warrior.GetTypeName(), warrior.GetTypeHash(), "KIND_UNIT"}};
+    const Tags::TagRow tags[]{{"CLASS_MELEE", "ABILITY_CLASS"}};
+    const Tags::Link associations[]{{ability->GetTypeName(), "CLASS_MELEE"}, {warrior.GetTypeName(), "CLASS_MELEE"}};
+    const std::string vocabularies[]{"ABILITY_CLASS"};
+    context.m_pkTags = std::make_unique<Tags>(Tags::Construct(types, vocabularies, tags, associations));
+    abilities.push_back(std::move(ability));
+
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects{pool};
+    game.effects = &effects;
+    const auto calls = game.gameplay.GetCallCount();
+    auto bonus = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    bonus->id = link.GetModifierId();
+    bonus->type = MakeHash("MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH");
+    bonus->arguments.emplace_back("Amount", "5");
+    bonus->subject_set = "ANTI_SPEAR_OPPONENT_REQUIREMENTS";
+    effects.GetModifierSystem().AddModifierDefinition(bonus);
+    auto opponent = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "OPPONENT_IS_ANTI_CAVALRY", MakeHash("REQUIREMENT_OPPONENT_UNIT_PROMOTION_CLASS_MATCHES"));
+    opponent->arguments.emplace_back("UnitPromotionClass", "PROMOTION_CLASS_ANTI_CAVALRY");
+    effects.GetRequirementSystem().AddRequirementDefinition(opponent);
+    effects.GetRequirementSystem().AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        std::vector<std::string>{opponent->id}, bonus->subject_set, MakeHash("REQUIREMENTSET_TEST_ALL")));
+
+    UnitEfficiencyManager matrix;
+    matrix.Initialize();
+    const UnitTypes first{0}, second{1};
+    auto score = [&] { return matrix.GetEfficiency(first, second).raw; };
+    // The warrior attacks at parity. With both actors owned by 64, the
+    // opponent of that player during the counter is the warrior itself.
+    check(score() == 213 && matrix.GetEfficiency(second, first).raw == 307);
+    abilities.m_Definitions[0]->SetIsInactive(true);
+    matrix.Execute(0);
+    check(score() == 177);
+    abilities.m_Definitions[0]->SetIsInactive(false);
+    spear.SetPromotionClass("PROMOTION_CLASS_MELEE");
+    matrix.Execute(0);
+    check(score() == 177);
+    spear.SetPromotionClass("PROMOTION_CLASS_ANTI_CAVALRY");
+    warrior.SetRangedCombat(21);
+    matrix.Execute(0);
+    const auto ranged = score();
+    warrior.SetRangedCombat(0);
+    warrior.SetBombard(38); // Offset the 17 point land penalty.
+    matrix.Execute(0);
+    check(score() == ranged);
+    abilities.m_Definitions[0]->SetIsInactive(true);
+    matrix.Execute(0);
+    check(score() < ranged && game.gameplay.GetCallCount() == calls &&
+          effects.GetModifierSystem().GetAllModifiers().empty());
+    // Reuse the tag-based initial ability grant for an any-of cavalry
+    // requirement. A match in the second member must still apply.
+    abilities.m_Definitions[0]->SetIsInactive(false);
+    warrior.SetBombard(0);
+    const Tags::TypeRow tagged[]{types[0], {spear.GetTypeName(), spear.GetTypeHash(), "KIND_UNIT"}, types[1]};
+    const Tags::TagRow classes[]{{"CLASS_HEAVY_CAVALRY", "ABILITY_CLASS"}, {"CLASS_LIGHT_CAVALRY", "ABILITY_CLASS"},
+                                 {"CLASS_MELEE", "ABILITY_CLASS"}};
+    const Tags::Link taggedLinks[]{associations[0], {spear.GetTypeName(), "CLASS_LIGHT_CAVALRY"}, associations[1]};
+    *context.m_pkTags = Tags::Construct(tagged, vocabularies, classes, taggedLinks);
+    bonus->subject_set = "ANTI_CAVALRY_OPPONENT_REQUIREMENTS";
+    std::vector<std::string> members;
+    for (const auto* tag : {"CLASS_HEAVY_CAVALRY", "CLASS_LIGHT_CAVALRY"}) {
+        auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+            tag, MakeHash("REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES"));
+        leaf->arguments.emplace_back("Tag", tag);
+        effects.GetRequirementSystem().AddRequirementDefinition(leaf);
+        members.emplace_back(tag);
+    }
+    effects.GetRequirementSystem().AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        members, bonus->subject_set, MakeHash("REQUIREMENTSET_TEST_ANY")));
+    matrix.Execute(0);
+    check(score() == 213 && matrix.GetEfficiency(second, first).raw == 307);
+    game.effects = nullptr;
+    context.m_pkTags.reset();
+    abilities = {};
+    units = std::move(original);
+}
+
 void ScratchSlots() {
     using Simulation::Initialization::Initializer;
     auto fixture = std::make_unique<Simulation::Test::ConstructionFixture>();
@@ -253,6 +367,7 @@ void RoleCache(Definitions& defs, GameCore::Game::Instance& game) {
     Globals::ms_pkCurrentContext = &defs.context.context;
     ScratchSlots();
     ScratchMatchups(units, game);
+    InitialAbilities(defs, game);
     probe->Initialize();
     check(probe->HasAiType(warrior, UnitAITypes{32}));
     game.global_ai = &global;
@@ -342,6 +457,21 @@ void Selection(UnitProduction& production, const Definitions& defs) {
     check(production.GetBestUnitWith({defs.ranged}, {}, PlayerTypes{0}) == UnitTypes{2});
     check(production.GetBestUnitWith({defs.ranged}, {}, noEnemy) == UnitTypes{1});
     check(rows[0].UnitType == UnitTypes{0} && rows[2].UnitType == UnitTypes{2});
+
+    // At 33..41 the median of three moves the last row to the front.
+    // Insertion sort through 32 and the nine-sample pivot at 42 leave
+    // the first tied ranged row ahead in this input.
+    auto original = std::move(rows);
+    for (int count : {32, 33, 41, 42}) {
+        rows.assign(count, original.front());
+        rows[1].UnitType = UnitTypes{1};
+        rows.back().UnitType = UnitTypes{2};
+        rows[1].EfficiencyAgainstPlayer[0] = rows.back().EfficiencyAgainstPlayer[0] = 2;
+        check(production.GetBestUnitWith({defs.ranged}, {}, noEnemy) == UnitTypes{1});
+        check(production.GetBestUnitWith({defs.ranged}, {}, PlayerTypes{0}) == UnitTypes{count == 33 || count == 41 ? 2 : 1});
+        check(rows[1].UnitType == UnitTypes{1} && rows.back().UnitType == UnitTypes{2});
+    }
+    rows = std::move(original);
 }
 
 void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player,

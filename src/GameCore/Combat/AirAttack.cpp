@@ -9,6 +9,8 @@
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
+#include "GameCore/Combat/UnitProposal.hpp"
+
 #include <algorithm>
 #include <stdexcept>
 
@@ -445,15 +447,17 @@ Simulation::RangedOperations::Id Manager::generate_support(Results& r, GameCore:
 void Manager::generate_air_strike(Results& r, Simulation::RangedOperations::Type type) const {
     r.type = type;
     emit(Simulation::RangedOperations::Step::propose, r);
+    Simulation::RangedOperations::UnitProposal proposal(*this, r);
     const auto& health = r.attacker->maintenance.unit.health;
     // In addition to the ordinary modifier for existing wounds, XP2 applies
     // a reduction based on wounds including both pending support hits.
     const Simulation::RangedOperations::Id penalty = health.no_reduction_for_damage ? 0 : Simulation::Combat::GetStrengthReductionForDamage(
         Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(r.attack.final_damage_to) * 100u) / 100, health.reduction_percent);
     const auto base = r.attack.strength.base_q8;
-    strengths(r, modifiers ? modifiers(r) : Simulation::Combat::MeleeContext{});
+    strengths(r, proposal.bind(modifiers ? modifiers(r) : Simulation::Combat::MeleeContext{}));
     if (type == Simulation::RangedOperations::Type::melee || type == Simulation::RangedOperations::Type::none) r.attack.strength.base_q8 = base;
     r.attack.strength.modifier_q8 = Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(r.attack.strength.modifier_q8) - Simulation::RangedOperations::Hash(penalty));
+    proposal.forget();
     emit(Simulation::RangedOperations::Step::forget, r);
 }
 

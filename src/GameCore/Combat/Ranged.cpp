@@ -11,6 +11,8 @@
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/District/Pillage.hpp"
 
+#include "GameCore/Combat/UnitProposal.hpp"
+
 #include <algorithm>
 #include <stdexcept>
 
@@ -680,12 +682,19 @@ void Manager::strengths(Results& r, Simulation::Combat::MeleeContext context) co
 void Manager::generate_unit(Results& r, Simulation::RangedOperations::Type type, GameCore::Random* random) const {
     r.type = type;
     emit(Simulation::RangedOperations::Step::propose, r);
-    strengths(r, modifiers ? modifiers(r) : Simulation::Combat::MeleeContext{});
-    if (type == Simulation::RangedOperations::Type::bombard) emit(Simulation::RangedOperations::Step::forget, r);
+    Simulation::RangedOperations::UnitProposal proposal(*this, r);
+    strengths(r, proposal.bind(modifiers ? modifiers(r) : Simulation::Combat::MeleeContext{}));
+    if (type == Simulation::RangedOperations::Type::bombard) {
+        proposal.forget();
+        emit(Simulation::RangedOperations::Step::forget, r);
+    }
     const auto damage = Simulation::Combat::CalculateUnitVsUnitDamage(r.defense.strength, r.attack.strength, random);
     const auto& defender = r.defender->maintenance.unit.health;
     const auto final_damage = Simulation::RangedOperations::add(defender.damage, damage);
-    if (type == Simulation::RangedOperations::Type::ranged) emit(Simulation::RangedOperations::Step::forget, r);
+    if (type == Simulation::RangedOperations::Type::ranged) {
+        proposal.forget();
+        emit(Simulation::RangedOperations::Step::forget, r);
+    }
     const bool kill = final_damage >= 100;
     r.defense.StoreHit({r.defense.strength, damage, final_damage});
     r.attack.StoreHit({r.attack.strength});

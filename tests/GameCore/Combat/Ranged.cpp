@@ -3594,6 +3594,41 @@ void air_support_resolution() {
           "simultaneous loss reports the interceptor first and suppresses later support");
 }
 
+void unit_proposals() {
+    AirFixture f;
+    auto& world = f.combat_world;
+    auto r = f.units();
+    GameEffects::CombatProposals proposals;
+    world.proposals = &proposals;
+    auto expected = Combat::CombatType::ranged;
+    int proposed = 0, forgotten = 0;
+    proposals.proposed = [&](Hash, GameEffects::ProposedCombat& proposal) {
+        check(proposal.type == expected && proposal.attacker == &f.a.unit.health &&
+              proposal.defender == &f.d.unit.health && proposal.plot == f.dest, "unit combat proposal inputs");
+        proposal.attack = 5;
+        proposal.defense = 2;
+        ++proposed;
+    };
+    proposals.destroyed = [&](Hash, auto&) {
+        check(proposed == forgotten + 1 && proposals.GetCollection().empty(), "forget each combat exactly once");
+        ++forgotten;
+    };
+    world.GenerateRangedUnitVsUnitCombatResults(r, nullptr);
+    check(r.attack.strength.modifier_q8 == 5 * 256 && r.defense.strength.modifier_q8 == 2 * 256 &&
+          forgotten == 1, "ranged proposal adjusts both sides");
+    expected = Combat::CombatType::bombard;
+    f.a.move.bombard_combat = 40;
+    world.GenerateBombardUnitVsUnitCombatResults(r, nullptr);
+    check(r.attack.strength.modifier_q8 == -12 * 256 && r.defense.strength.modifier_q8 == 2 * 256 &&
+          forgotten == 2, "bombard penalty and proposal stack");
+    expected = Combat::CombatType::ranged;
+    f.a.move.bombard_combat = 0;
+    r.type = Type::air;
+    world.GenerateAirUnitVsUnitCombatResults(r, nullptr);
+    check(r.attack.strength.modifier_q8 == 5 * 256 && r.defense.strength.modifier_q8 == 2 * 256 &&
+          forgotten == 3 && f.gameplay.calls == 601, "air proposal uses the resolved strike type without RNG");
+}
+
 void air_units() {
     AirFixture f;
     auto& w = f.combat_world;
@@ -3919,6 +3954,7 @@ int main() {
         attacker_anti_air_loss();
         nonfatal_anti_air();
         air_support_resolution();
+        unit_proposals();
         air_units();
         air_districts();
         air_locations();
