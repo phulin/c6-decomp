@@ -290,16 +290,16 @@ void player_reset() {
           "reset uses live upkeep and retains event listeners");
     check(!envoys.received[1] && !f.influence.tokens_to_give && f.influence.initialized &&
           envoys.yield_per_given_token == std::vector<Id>(2) && !stats.GetDiplomaticVictoryPoints().Value().raw &&
-          !points.GetFreeGreatPersonPoints() && !governors.considered && quests.archive_id == 0x1e0000,
+          !points.GetFreeGreatPersonPoints() && !governors.considered && quests.m_syncArchive.GetID() == 0x1e0000,
           "envoys, stats, points and governors reset with quest archive retained");
     f.game.grants = &f.grants;
     f.game.UninitializePlayerInstance(0);
-    check(!f.influence.initialized && quests.archive_id == UINT32_MAX, "detached influence and quests");
+    check(!f.influence.initialized && quests.m_syncArchive.GetID() == UINT32_MAX, "detached influence and quests");
     envoys.received[1] = 9;
     stats.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(9));
     check(f.game.InitializePlayerInstance(0, 3) && f.influence.initialized && !envoys.received[1] &&
           !stats.GetDiplomaticVictoryPoints().Value().raw && stats.GetPlayer() == &f.grants.State(0) &&
-          quests.archive_id == 0x1e0000 && !f.gameplay.calls && !f.map_rng.calls,
+          quests.m_syncArchive.GetID() == 0x1e0000 && !f.gameplay.calls && !f.map_rng.calls,
           "rebinding the same upkeep after a previous game");
 }
 

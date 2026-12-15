@@ -286,7 +286,7 @@ void player_body(Fixture& f) {
     using Part = init::PlayerPart;
     init::PlayerStream stream{f.config};
     GameCore::Player::Bonuses bonuses{f.player};
-    std::vector<Id> goodies;
+    init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{f.grant.movement.formations, goodies, bonuses};
     records.resources_stream = &f.stock;
     records.treasury_stream = &f.gold;

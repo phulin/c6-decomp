@@ -81,12 +81,28 @@ bool matches(const GameCore::Quests::QuestData& q, Id type, Id actor, Id target)
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b5ccc0
-Quests::Quests() = default;
+Quests::Quests(Simulation::ArchiveSync* sync)
+    : m_syncArchive(*this, "Player::Quests", sync) {
+    m_syncArchive.SetID(UINT32_MAX);
+}
+
+// Linux XP2 RVA 0x2b341c0
+Quests::~Quests() = default;
 
 // Linux XP2 RVA 0x2b5cc30
+void Quests::Initialize(Instance* player) {
+    m_pPlayer = player;
+    m_syncArchive.SetID(player->IsParticipant()
+        ? ComponentID{GameCore::PlayerTypes(GetPlayer().GetID()), 0, ComponentID::PLAYER_QUESTS}.GetBits()
+        : UINT32_MAX);
+}
+
 void Quests::Initialize(const Simulation::Influence::Player& owner, bool participant) {
-    parent = &owner;
-    archive_id = participant ? 0x1e0000u | static_cast<std::uint16_t>(GetPlayer().id) : 0xffffffffu;
+    m_pPlayer = nullptr;
+    influence = &owner;
+    m_syncArchive.SetID(participant
+        ? ComponentID{GameCore::PlayerTypes(owner.id), 0, ComponentID::PLAYER_QUESTS}.GetBits()
+        : UINT32_MAX);
 }
 
 // Linux XP2 RVA 0x2b5cd20
@@ -94,13 +110,17 @@ void Quests::Reset() {}
 
 // Linux XP2 RVA 0x2b5cd30
 void Quests::Uninitialize() {
-    archive_id = 0xffffffffu;
+    m_syncArchive.SetID(UINT32_MAX);
 }
 
 // Linux XP2 RVA 0x2b5cdb0
-const Simulation::Influence::Player& Quests::GetPlayer() const {
-    if (!parent) throw std::logic_error("unbound player quests");
-    return *parent;
+const Instance& Quests::GetPlayer() const {
+    if (m_pPlayer.IsNULL()) throw std::logic_error("unbound player quests");
+    return *m_pPlayer;
+}
+
+Simulation::Influence::Player Quests::InfluenceRole() const {
+    return influence ? *influence : Simulation::Influence::Giver(GetPlayer());
 }
 
 // Linux XP2 RVA 0x2b5cd40
@@ -108,12 +128,12 @@ void Quests::DoTurn() {}
 
 // Linux XP2 RVA 0x2b5cd50
 bool Quests::CanProposeQuests() const {
-    return Simulation::Influence::CanReceiveInfluence(GetPlayer());
+    return Simulation::Influence::CanReceiveInfluence(InfluenceRole());
 }
 
 // Linux XP2 RVA 0x2b5cd70
 bool Quests::CanCompleteQuests() const {
-    return Simulation::Influence::CanGiveInfluence(GetPlayer());
+    return Simulation::Influence::CanGiveInfluence(InfluenceRole());
 }
 
 } // namespace GameCore::Player
@@ -966,24 +986,6 @@ void PlayerAlwaysAllowedCommemorationQuest::OnCommemorationBegun(std::int32_t, s
 }
 
 } // namespace GameEffects::Requirements
-
-namespace GameCore::Player {
-
-// XP2 pending 0x2b341c0
-void Quests::Destruct() {
-    /* XP2 assembly
-    0x2b341c0: push   rbx
-    0x2b341c1: mov    rbx,rdi
-    0x2b341c4: lea    rdi,[rbx+0x98]
-    0x2b341cb: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2b341d0: mov    rdi,rbx
-    0x2b341d3: pop    rbx
-    0x2b341d4: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2b341c0);
-}
-
-} // namespace GameCore::Player
 
 namespace GameCore::Quests {
 

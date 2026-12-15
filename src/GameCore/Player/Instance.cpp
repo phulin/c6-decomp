@@ -1265,12 +1265,11 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
             break;
         }
         case Kind::quests:
-            if (auto* quests = player.EditQuests(); quests && quests->parent)
-                quests->Initialize(*quests->parent, player.IsParticipant());
+            if (auto* quests = player.EditQuests()) quests->Initialize(&player);
             break;
         case Kind::improvements:
             if (auto* view = player.EditImprovements(); view && view->improvements)
-                view->improvements->Initialize(player);
+                view->improvements->Initialize(&player);
             break;
         case Kind::cultural_identity:
             if (auto* identity = player.EditCulturalIdentity()) identity->Initialize(player);

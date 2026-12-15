@@ -1,0 +1,6 @@
+rva	implementation	test	status	limits
+0x2b06290	GameCore::Player::Goody_Hut::~Goody_Hut	tests/GameCore/Player/Goody_Hut.cpp:lifecycle	implemented	Player destructor call at 0x2b2ebf4. Release live goody counts before PlayerGoodyHut. Host supplies starting grants and sync.
+0x2b1cf00	GameCore::Player::Improvements::~Improvements	tests/GameCore/Map/Improvement/Builder.cpp:placement	implemented	Player destructor call at 0x2b2ec9c. Parent, independent size word, plot list, archive. Host supplies placement bindings and sync.
+0x2b341c0	GameCore::Player::Quests::~Quests	tests/GameCore/Quests/Manager.cpp:TestPlayer	implemented	Player destructor call at 0x2b2ec64. Parent then archive. Role data for standalone scenarios and sync are supplied.
+0x2b7bf00	GameCore::Player::Scoring::~Scoring	tests/GameCore/Player/Stats/Score.cpp:TestOpening	implemented	Player destructor call at 0x2b2eb68. Bare return. The score view is borrowed.
+0x2ba0b20	GameCore::Player::TurnManager::~TurnManager	tests/GameCore/Player/Processor.cpp:test_turn_manager_constructor	implemented	Player destructor call at 0x2b2ed0c. Bare return. Movement and activation services are borrowed.

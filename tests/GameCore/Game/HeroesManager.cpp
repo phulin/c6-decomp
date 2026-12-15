@@ -692,7 +692,7 @@ void test_discovery_signals() {
     GameCore::Player::Goody_Hut hut{f.grants};
     hut.plots = &f.yields;
     hut.types = {{1, -1, {{1, 1}}}};
-    hut.player_goodies.resize(1);
+    hut.EditPlayerGoodies().resize(1);
     f.defs.improvements = {{1}, {GameCore::Utilities::MakeHash("IMPROVEMENT_GOODY_HUT")}};
     f.plot.improvement = 0;
     m.OnUnitTriggerGoodyHut(&unit, 1, f.yields);

@@ -362,8 +362,7 @@ void read_types(std::istream& in, Definitions rows, auto& values) {
     });
 }
 
-template<class T>
-void write_array(std::ostream& out, Definitions rows, const std::vector<T>& values) {
+void write_array(std::ostream& out, Definitions rows, const auto& values) {
     if (values.size() != rows.size()) throw std::invalid_argument("player definition array size mismatch");
     write_count(out, rows.size());
     for (std::size_t i = 0; i < rows.size(); ++i) {
@@ -372,8 +371,8 @@ void write_array(std::ostream& out, Definitions rows, const std::vector<T>& valu
     }
 }
 
-template<class T>
-void read_array(std::istream& in, Definitions rows, std::vector<T>& values) {
+template<class T, class A, template<class, class> class Container>
+void read_array(std::istream& in, Definitions rows, Container<T, A>& values) {
     values.resize(rows.size());
     const auto count = read<Hash>(in);
     for (Hash i = 0; i < count; ++i) {
@@ -385,14 +384,14 @@ void read_array(std::istream& in, Definitions rows, std::vector<T>& values) {
 } // namespace
 
 // Linux XP2 RVA 0x2b06130
-std::ostream& PlayerStream::WriteGoodies(std::ostream& out, const std::vector<Id>& counts) const {
+std::ostream& PlayerStream::WriteGoodies(std::ostream& out, const PlayerRecords::Goodies& counts) const {
     Write(out, Id{1});
     write_array(out, goodies, counts);
     return out;
 }
 
 // Linux XP2 RVA 0x2b06180
-std::istream& PlayerStream::ReadGoodies(std::istream& in, std::vector<Id>& counts) const {
+std::istream& PlayerStream::ReadGoodies(std::istream& in, PlayerRecords::Goodies& counts) const {
     read<Id>(in);
     read_array(in, goodies, counts);
     return in;
@@ -605,7 +604,8 @@ void check_bindings(const GameCore::Player::Instance& player, const PlayerRecord
     if (records.quests_stream) {
         const auto& q = *records.quests_stream;
         if (&q.game != player.game || q.owner.id != player.id ||
-            (q.state.parent && q.state.parent != &q.owner) ||
+            (q.state.influence && q.state.influence != &q.owner) ||
+            (!q.state.m_pPlayer.IsNULL() && q.state.m_pPlayer.get() != &player) ||
             (player.GetQuests() && player.GetQuests() != &q.state))
             throw std::invalid_argument("quests belong to another player");
     }
@@ -615,7 +615,7 @@ void check_bindings(const GameCore::Player::Instance& player, const PlayerRecord
     if (records.improvements_stream) {
         const auto& state = records.improvements_stream->state;
         const auto* view = player.GetImprovements();
-        if (state.parent != &player || (view && (view->player != player.id || view->improvements != &state)))
+        if (state.m_pPlayer.get() != &player || (view && (view->player != player.id || view->improvements != &state)))
             throw std::invalid_argument("improvements differ from player");
     }
     if (records.heroes_stream) {
@@ -1038,13 +1038,13 @@ void visit_player(const PlayerManagerStream& stream, const Initializer& game,
     auto& player = *slot.game->GetPlayer(slot.id);
     auto* groups = player.EditFormations();
     auto* hut = player.EditGoodyHut();
-    if (!groups || !hut || hut->parent != &player || hut->owner != slot.id || &hut->grants.game != &game)
+    if (!groups || !hut || hut->m_pkParent != &player || hut->owner != slot.id || &hut->grants.game != &game)
         throw std::invalid_argument("missing or mismatched player formations or village");
     auto* manager = game.components ? game.components->ActiveManager() : nullptr;
     auto* bonuses = manager ? GameCore::Player::Bonuses::Edit(*manager, slot.id)
                             : stream.standalone_bonuses ? &stream.standalone_bonuses(player) : nullptr;
     if (!bonuses) throw std::invalid_argument("missing player bonuses");
-    PlayerRecords records{*groups, hut->player_goodies, *bonuses};
+    PlayerRecords records{*groups, hut->StreamCounts(), *bonuses};
     std::optional<CongressStream> congress;
     if (manager) {
         auto* council = GameCore::Player::Congress::Edit(*manager, slot.id);

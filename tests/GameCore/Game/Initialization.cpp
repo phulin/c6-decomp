@@ -1866,7 +1866,10 @@ void test_player_fields() {
            pillage.plunder == 4 && pillage.improvement == 1 && !pillage.district && pillage.amount == -20,
            "raw feature, plunder and yield, hashed improvement and district");
     std::stringstream input;
-    codec.WriteGoodies(input, {9, -2});
+    PlayerRecords::Goodies counts;
+    counts.push_back(9);
+    counts.push_back(-2);
+    codec.WriteGoodies(input, counts);
     GameCore::Player::Instance player;
     player.game = &f.game;
     GameCore::Player::Bonuses bonuses{player};
@@ -1883,11 +1886,12 @@ void test_player_fields() {
     codec.goodies = changed;
     bonuses.Reset(changed);
     bonuses.EditFlatBonuses()[0] = 777;
-    Ids counts{3, 4};
+    counts[0] = 3;
+    counts[1] = 4;
     codec.ReadGoodies(input, counts);
     codec.ReadBonuses(input, bonuses);
     codec.ReadEras(input, player);
-    expect(counts == Ids{3, 9} && bonuses.FlatBonuses()[0] == 0 && bonuses.FlatBonuses()[1] == 42 &&
+    expect(std::ranges::equal(counts, Ids{3, 9}) && bonuses.FlatBonuses()[0] == 0 && bonuses.FlatBonuses()[1] == 42 &&
            player.era == 1 && player.game_era == 2, "unknown hashes consumed and component defaults retained");
     for (Id version : {1, 2, 3, 5}) {
         std::stringstream bad;
@@ -2072,7 +2076,7 @@ void test_player_body() {
     codec.goodies = codec.units = codec.features = codec.continents = rows;
     codec.agendas = codec.promotion_classes = codec.improvements = codec.random_events = rows;
     GameCore::Player::Instance::Formations groups(5);
-    Ids goodies;
+    PlayerRecords::Goodies goodies;
     GameCore::Player::Bonuses bonuses{p};
     bonuses.Reset(rows);
     PlayerRecords records{groups, goodies, bonuses};
@@ -2128,7 +2132,9 @@ void test_player_body() {
         formation->owner = 5;
         formation->members = {0x60007};
         groups.slots.serial = 0x30000;
-        goodies = {8, 9};
+        goodies.clear();
+        goodies.push_back(8);
+        goodies.push_back(9);
         bonuses.EditFlatBonuses()[1] = -11;
         p.encountered_units = {true, false};
         p.revealed_features = {false, true};
@@ -2241,7 +2247,7 @@ void test_player_body() {
         codec.initialize_influence_map = {};
         expect(calls == expected && archive.get() == '!' && f.calls.back() == Call{listeners, 5} &&
                !f.gameplay.calls && groups.at(0x30002).members.at(0) == 0x60007 &&
-               goodies == Ids{8, 9} && bonuses.FlatBonuses()[1] == -11 && p.score == -8 &&
+               std::ranges::equal(goodies, Ids{8, 9}) && bonuses.FlatBonuses()[1] == -11 && p.score == -8 &&
                p.era == 1 && p.game_era == 2 && p.properties.at(123).AsInt() == 512 &&
                p.hut_replacements == Ids{1, -1} && p.avoided_events == Ids{1} &&
                p.terrain_work_impassable == Ids{2, 3, 4} && p.random_event_no_unit_damage == Ids{9, -11} &&

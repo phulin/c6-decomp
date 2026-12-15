@@ -131,7 +131,7 @@ std::int32_t CaptureDefinition::GetAirSlots() const noexcept {
 
 // Linux XP2 RVA 0x20e0990
 std::span<const ImprovementCapture::Id> ImprovementCapture::GetImprovementPlots() const noexcept {
-    return improvements ? improvements->improved : improvement_plots;
+    return improvements ? std::span<const int>(improvements->Plots()) : improvement_plots;
 }
 
 void ImprovementCapture::BindUnits(GameCore::Unit::Manager& manager) {

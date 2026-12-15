@@ -53,7 +53,7 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects {
             player.valid = player.alive = true;
             player.human = id != 2;
             config.slots[id].level = id == 2 ? Initialization::barbarian : Initialization::major;
-            builder.players[id] = {};
+            builder.players.try_emplace(id);
         }
         grants.types = {{.hash=5000, .base_moves=2, .combat=10}, {.hash=5001, .layer=7, .base_moves=2}};
         grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{.terrain=0, .revealed=true}; };

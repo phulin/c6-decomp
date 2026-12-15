@@ -1107,9 +1107,13 @@ struct Activation : Simulation::ActivationEffects {
 void test_turn_manager_constructor() {
     Activation host;
     Simulation::Movement::Player owner;
-    GameCore::Player::TurnManager manager{owner, host};
-    check(&manager.player == &owner && &manager.effects == &host && !manager.upkeep &&
-          host.steps.empty() && !host.ai_activations, "constructor binds owner without activation");
+    {
+        GameCore::Player::TurnManager manager{owner, host};
+        check(&manager.player == &owner && &manager.effects == &host && !manager.upkeep &&
+              host.steps.empty() && !host.ai_activations, "constructor binds owner without activation");
+    }
+    check(host.steps.empty() && !host.ai_activations && !host.random.calls,
+          "turn manager teardown leaves activation and gameplay untouched");
 }
 
 void test_influence_map() {
@@ -5027,5 +5031,3 @@ int main(int argc, char** argv) {
 
 // XP2 test 0x2a54850 Processor::Uninitialize
 // XP2 test 0x2a55340 Processor::GetPhaseSound
-
-// XP2 test 0x2ba0b20 TurnManager::~TurnManager

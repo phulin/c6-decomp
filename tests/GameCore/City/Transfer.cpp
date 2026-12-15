@@ -2712,7 +2712,7 @@ void captured_districts() {
     check(f.plots.plots.at(adjacent(2)->index).wonder == 0 && !to.GetDistrictAt(adjacent(3)->index) &&
           !to.GetDistrict(6) && !to.GetDistrict(3), "retain only completed wonder and transferable districts");
     check(f.plots.plots.at(farm->index).pillaged && f.cities.plots.at(farm->index).improvement_owner == 1 &&
-          builder.players[0].improved.empty() && builder.players[1].improved == std::vector<Int>{farm->index},
+          builder.players[0].Plots().empty() && std::ranges::equal(builder.players[1].Plots(), std::vector<Int>{farm->index}),
           "live builder ownership and pillage restoration");
 }
 

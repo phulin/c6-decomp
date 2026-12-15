@@ -113,6 +113,9 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2b7bdd0
 Scoring::Scoring(const Simulation::Score::Player& owner) : player(owner), cached_turn(-1), cached_score(0) {}
 
+// Linux XP2 RVA 0x2b7bf00
+Scoring::~Scoring() = default;
+
 // Linux XP2 RVA 0x2b7bf10
 Simulation::Score::Int Scoring::CalculateScore(Simulation::Score::Int turn, bool force) {
     if (turn == cached_turn && !force) return cached_score;
@@ -389,15 +392,3 @@ Int Eras::GetMinScoreForExtraEraScore(Int player) const {
 }
 
 } // namespace Simulation::Score
-
-namespace GameCore::Player {
-
-// XP2 pending 0x2b7bf00
-void Scoring::Destruct() {
-    /* XP2 assembly
-    0x2b7bf00: ret
-    */
-    ::xp2::unimplemented(0x2b7bf00);
-}
-
-} // namespace GameCore::Player

@@ -746,7 +746,7 @@ struct Roster : World {
     GameCore::Player::Instance& parent = game.players[1];
     init::PlayerStream player_stream{config};
     GameCore::Player::Bonuses bonuses{parent};
-    std::vector<Id> goodies;
+    init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{owner.movement.formations, goodies, bonuses};
 
     Roster() {

@@ -1,5 +1,8 @@
 #pragma once
 
+#include "FAutoArchive.hpp"
+#include "Types/Vector.hpp"
+
 #include "XP2/Types.hpp"
 
 #include "GameCore/Player/Espionage.hpp"
@@ -124,15 +127,23 @@ struct Report {
 namespace GameCore::Player {
 
 struct Goody_Hut {
-    Goody_Hut(Simulation::Initialization::StartingGrants&, Instance* parent = nullptr);
-    Instance* parent;
+    using Counts = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    FAutoArchiveClassContainer<Goody_Hut> m_syncArchive;
+    Instance* m_pkParent;
+    bool m_applyingGoody = false;
+    FAutoVariable<Counts, Goody_Hut> m_aiPlayerGoodies{"m_aiPlayerGoodies", m_syncArchive};
+
+    Goody_Hut(Simulation::Initialization::StartingGrants&, Instance* parent = nullptr,
+              Simulation::ArchiveSync* sync = nullptr);
+    ~Goody_Hut();
+    const Counts& PlayerGoodies() const;
+    Counts& EditPlayerGoodies();
+    Counts& StreamCounts();
+
     Simulation::Initialization::StartingGrants& grants;
     std::vector<Simulation::Village::Type> types{}; // In GoodyHut collection order.
     std::vector<bool> ignore_turn{}; // StartEra flags by collection index.
     Simulation::Village::Int owner = -1;
-    Simulation::Village::Hash archive_id = Simulation::Initialization::none;
-    bool applying = false;
-    std::vector<Simulation::Village::Int> player_goodies{};
 
     Simulation::Village::Int max_hit_points = 100, activation_experience = 5;
     std::set<Simulation::Village::Int> recon_types{}; // Types whose promotion class is PROMOTION_CLASS_RECON.
@@ -162,10 +173,6 @@ struct Goody_Hut {
     [[nodiscard]] const Simulation::Village::SubType* GetNewType(const Simulation::Village::Unit*, const Simulation::Village::Plot*, Simulation::Village::Int improvement);
     void GrantRandomTechs(Simulation::Village::Int player, Simulation::Village::Int count);
     void ApplyGoodyHut(Simulation::Village::Unit*, const Simulation::Village::Plot*, Simulation::Village::Int improvement);
-
-public:
-    // XP2 declaration 0x2b06290
-    void Destruct();
 };
 
 } // namespace GameCore::Player

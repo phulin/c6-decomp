@@ -1,5 +1,8 @@
 #pragma once
 
+#include "FAutoArchive.hpp"
+#include "GameCore/ParentPtr.hpp"
+
 #include "XP2/Types.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Quests/Logic/BaseQuest.hpp"
@@ -39,21 +42,22 @@ inline constexpr Id none = -1;
 namespace GameCore::Player {
 
 struct Quests {
-    Quests();
-    const Simulation::Influence::Player* parent = nullptr;
-    std::uint64_t archive_id = 0xffffffffu;
+    FAutoArchiveClassContainer<Quests> m_syncArchive;
+    ParentPtr<Instance> m_pPlayer{nullptr};
 
+    // Standalone quest scenarios supply the influence role directly.
+    const Simulation::Influence::Player* influence = nullptr;
+    explicit Quests(Simulation::ArchiveSync* sync = nullptr);
+    ~Quests();
+    void Initialize(Instance*);
     void Initialize(const Simulation::Influence::Player& owner, bool participant);
     void Reset();
     void Uninitialize();
-    [[nodiscard]] const Simulation::Influence::Player& GetPlayer() const;
+    [[nodiscard]] const Instance& GetPlayer() const;
+    [[nodiscard]] Simulation::Influence::Player InfluenceRole() const;
     void DoTurn();
     [[nodiscard]] bool CanProposeQuests() const;
     [[nodiscard]] bool CanCompleteQuests() const;
-
-public:
-    // XP2 declaration 0x2b341c0
-    void Destruct();
 };
 
 } // namespace GameCore::Player

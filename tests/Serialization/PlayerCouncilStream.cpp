@@ -333,7 +333,7 @@ void player_body() {
     GameCore::Player::Instance::Formations groups(0);
     GameCore::Player::Bonuses effects{player};
     f.council.ChangGreatPersonFavorModifier(23);
-    Ids goodies;
+    init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{groups, goodies, effects};
     records.congress_stream = &f.congress;
     records.influence_stream = &f.influence;

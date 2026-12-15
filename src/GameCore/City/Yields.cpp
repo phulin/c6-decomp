@@ -114,7 +114,7 @@ Index CityYields::GetYieldFromTiles(Index yield) const {
     if (capital) {
         for (const auto type : outside_improvements) {
             if (type == -1) continue;
-            for (const auto index : improvements ? improvements->improved : improvement_plots) {
+            for (const auto index : improvements ? std::span<const int>(improvements->Plots()) : improvement_plots) {
                 const auto* plot = rules.map.GetPlot(index);
                 if (plot && rules.plots.at(index).improvement == type) {
                     total = add(total, q8(rules.GetPlotYield(*plot, yield, state.key.owner, false)));

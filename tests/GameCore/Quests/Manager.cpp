@@ -180,24 +180,39 @@ struct Game {
 };
 
 void TestPlayer() {
+    struct Observer final : Simulation::ArchiveSync {
+        unsigned detached = 0;
+        void Detach(FAutoArchive& archive) noexcept override {
+            if (archive.variables.empty() && archive.GetID() == 0x1e0007) ++detached;
+        }
+    } observer;
+    GameCore::Player::Instance owner;
+    owner.id = 7;
+    owner.ever_alive = true;
+    {
+        GameCore::Player::Quests owned(&observer);
+        owned.Initialize(&owner);
+        Check(&owned.GetPlayer() == &owner, "native quest parent");
+    }
+    Check(observer.detached == 1 && owner.id == 7 && owner.ever_alive, "archive detached without resetting parent");
     GameCore::Player::Quests q;
-    Check(!q.parent && q.archive_id == 0xffffffffu, "player quests start detached");
+    Check(q.m_pPlayer.IsNULL() && q.m_syncArchive.GetID() == 0xffffffffu, "player quests start detached");
     Simulation::Influence::Player p{7, true, CivilizationLevel{true, false}};
     q.Initialize(p, true);
-    Check(&q.GetPlayer() == &p && q.archive_id == 0x1e0007, "participant archive");
+    Check(q.influence == &p && q.m_syncArchive.GetID() == 0x1e0007, "participant archive");
     Check(!q.CanProposeQuests() && q.CanCompleteQuests(), "major role");
     p.level = CivilizationLevel{false, true};
     q.Reset();
     q.DoTurn();
-    Check(q.archive_id == 0x1e0007 && q.CanProposeQuests() && !q.CanCompleteQuests(),
+    Check(q.m_syncArchive.GetID() == 0x1e0007 && q.CanProposeQuests() && !q.CanCompleteQuests(),
           "player quest turn and reset preserve binding");
     p.alive = false;
     Check(!q.CanProposeQuests(), "dead proposer");
     q.Uninitialize();
-    Check(q.archive_id == 0xffffffffu && &q.GetPlayer() == &p, "only clears archive");
+    Check(q.m_syncArchive.GetID() == 0xffffffffu && q.influence == &p, "only clears archive");
     p.id = 18;
     q.Initialize(p, false);
-    Check(q.archive_id == 0xffffffffu && q.GetPlayer().id == 18, "nonparticipant");
+    Check(q.m_syncArchive.GetID() == 0xffffffffu && q.influence->id == 18, "nonparticipant");
 }
 
 void TestConstructors() {
@@ -1220,8 +1235,6 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2b341c0 Quests::~Quests
 
 // XP2 test 0x26a78c0 Manager::GetActiveQuestName
 // XP2 test 0x26a7a10 Manager::GetActiveQuestDescription

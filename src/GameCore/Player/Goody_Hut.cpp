@@ -28,29 +28,45 @@
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b061d0
-Goody_Hut::Goody_Hut(Simulation::Initialization::StartingGrants& source, Instance* player)
-    : parent(player), grants(source), owner(player ? player->GetID() : -1) {}
+Goody_Hut::Goody_Hut(Simulation::Initialization::StartingGrants& source, Instance* player,
+                     Simulation::ArchiveSync* sync)
+    : m_syncArchive(*this, "PlayerGoodyHut", sync), m_pkParent(player),
+      grants(source), owner(player ? player->GetID() : -1) {
+    m_syncArchive.SetID(Simulation::Initialization::none);
+}
+
+// Linux XP2 RVA 0x2b06290
+Goody_Hut::~Goody_Hut() = default;
+
+const Goody_Hut::Counts& Goody_Hut::PlayerGoodies() const { return m_aiPlayerGoodies.m_value; }
+Goody_Hut::Counts& Goody_Hut::EditPlayerGoodies() { return m_aiPlayerGoodies.edit(); }
+
+// Binding the player stream for a save must not dirty the field.
+Goody_Hut::Counts& Goody_Hut::StreamCounts() { return m_aiPlayerGoodies.m_value; }
 
 // Linux XP2 RVA 0x2b062b0
 void Goody_Hut::Initialize(Simulation::Village::Int player, std::optional<bool> participant) {
-    parent = player == Simulation::Initialization::Initializer::scratch_id ? &grants.game.scratch_player
+    m_pkParent = player == Simulation::Initialization::Initializer::scratch_id ? &grants.game.scratch_player
                                                                  : &grants.game.players.at(player);
     owner = player;
     if (!participant) participant = grants.game.config.slots.at(player).IsParticipant();
-    archive_id = *participant
-        ? 0x1b0000u | static_cast<std::uint16_t>(player) : Simulation::Initialization::none;
+    m_syncArchive.SetID(*participant
+        ? ComponentID{GameCore::PlayerTypes(player), 0, ComponentID::PLAYER_GOODYHUT}.GetBits()
+        : Simulation::Initialization::none);
     Reset();
 }
 
 // Linux XP2 RVA 0x2b06320
 void Goody_Hut::Reset() {
-    applying = false;
-    player_goodies.assign(types.size(), 0);
+    m_applyingGoody = false;
+    auto& counts = EditPlayerGoodies();
+    counts.clear();
+    counts.resize(types.size());
 }
 
 // Linux XP2 RVA 0x2b06380
 void Goody_Hut::Uninitialize() {
-    archive_id = Simulation::Initialization::none;
+    m_syncArchive.SetID(Simulation::Initialization::none);
 }
 
 // Linux XP2 RVA 0x2b2be60
@@ -163,7 +179,7 @@ const Simulation::Village::SubType* Goody_Hut::GetNewType(const Simulation::Vill
         auto weight = static_cast<Simulation::Village::Int>(Simulation::Village::Hash(types.size()) * Simulation::Village::Hash(type.weight) << 8);
         const auto count = std::ranges::count_if(type.subtypes, eligible);
         if (count == 0 || weight <= 0) continue;
-        for (Simulation::Village::Int n = player_goodies.at(i); n > 0; --n) {
+        for (Simulation::Village::Int n = PlayerGoodies().at(i); n > 0; --n) {
             if (weight < 512) {
                 weight = 256;
                 break;
@@ -183,7 +199,7 @@ const Simulation::Village::SubType* Goody_Hut::GetNewType(const Simulation::Vill
     }
     if (pool.empty()) return nullptr;
     const auto& chosen = subtypes.at(grants.ChooseByWeight(pool));
-    auto& visits = player_goodies.at(group);
+    auto& visits = EditPlayerGoodies().at(group);
     visits = static_cast<Simulation::Village::Int>(Simulation::Village::Hash(visits) + 1);
     return &chosen;
 }
@@ -191,8 +207,8 @@ const Simulation::Village::SubType* Goody_Hut::GetNewType(const Simulation::Vill
 // The modifier argument pass preceding CompleteMovement feeds visualization only.
 // Linux XP2 RVA 0x2b06db0
 void Goody_Hut::ApplyGoodyHut(Simulation::Village::Unit* unit, const Simulation::Village::Plot* plot, Simulation::Village::Int improvement) {
-    if (applying) return;
-    applying = true;
+    if (m_applyingGoody) return;
+    m_applyingGoody = true;
     const auto* row = GetNewType(unit, plot, improvement);
     if (!row) return; // XP2 returns before the store clearing the guard.
     if (unit) {
@@ -225,7 +241,7 @@ void Goody_Hut::ApplyGoodyHut(Simulation::Village::Unit* unit, const Simulation:
             if (report) report({target, row->type_hash, row->subtype_hash});
         }
     }
-    applying = false;
+    m_applyingGoody = false;
 }
 
 void Goody_Hut::GrantRandomTechs(Simulation::Village::Int player, Simulation::Village::Int count) {
@@ -304,24 +320,6 @@ bool UnitNearestOwnerCity::operator()(GameCore::Player::Goody_Hut&, const Subjec
 }
 
 
-
-namespace GameCore::Player {
-
-// XP2 pending 0x2b06290
-void Goody_Hut::Destruct() {
-    /* XP2 assembly
-    0x2b06290: push   rbx
-    0x2b06291: mov    rbx,rdi
-    0x2b06294: lea    rdi,[rbx+0xa8]
-    0x2b0629b: call   1f30b40 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Goody_Hut>::~FAutoVariable()@plt>
-    0x2b062a0: mov    rdi,rbx
-    0x2b062a3: pop    rbx
-    0x2b062a4: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2b06290);
-}
-
-} // namespace GameCore::Player
 
 namespace Simulation::Village {
 

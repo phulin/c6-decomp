@@ -194,6 +194,9 @@ TurnManager::TurnManager(Simulation::Movement::Player& owner, Simulation::Activa
                                      Simulation::PlayerUpkeep* upkeep) noexcept
     : player(owner), effects(effects), upkeep(upkeep) {}
 
+// Linux XP2 RVA 0x2ba0b20
+TurnManager::~TurnManager() = default;
+
 // Linux XP2 RVA 0x2ba0b30
 TurnManager TurnManager::Initialize(Simulation::Movement::Player& owner, Simulation::ActivationEffects& effects) {
     return {owner, effects};
@@ -3025,15 +3028,3 @@ const char* Processor::GetCurrentTurnSegmentName() const {
 }
 
 } // namespace GameCore::Phase
-
-namespace GameCore::Player {
-
-// XP2 pending 0x2ba0b20
-void TurnManager::Destruct() {
-    /* XP2 assembly
-    0x2ba0b20: ret
-    */
-    ::xp2::unimplemented(0x2ba0b20);
-}
-
-} // namespace GameCore::Player

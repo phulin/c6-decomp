@@ -124,7 +124,7 @@ void playerBody(Fixture& f, Player::Instance& player, const std::string& expecte
     init::PlayerStream stream{f.config};
     Player::Instance::Formations formations{0};
     Player::Bonuses bonuses{player};
-    std::vector<int> goodies;
+    init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{formations, goodies, bonuses};
     records.target_definitions = &f.defs;
     std::ostringstream bytes;

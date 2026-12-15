@@ -612,7 +612,7 @@ void player_body() {
     init::PlayerStream stream{f.config, {types}};
     GameCore::Player::Instance::Formations groups(0);
     GameCore::Player::Bonuses bonuses{p};
-    Ids goodies;
+    init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.district_stream = &f.stream;
     std::stringstream wire;

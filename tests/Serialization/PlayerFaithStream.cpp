@@ -375,7 +375,7 @@ void player_body() {
     init::PlayerStream stream{host.config};
     GameCore::Player::Instance::Formations groups(0);
     GameCore::Player::Bonuses bonuses{p};
-    Ids goodies;
+    init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.religion_stream = &f.religion;
     records.great_people_points_stream = &f.gp;

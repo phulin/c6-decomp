@@ -365,7 +365,7 @@ void player_body() {
     init::PlayerStream stream{f.config};
     GameCore::Player::Instance::Formations groups(0);
     GameCore::Player::Bonuses bonuses{player};
-    Values goodies;
+    init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.stats_stream = &f.codec;
     using Part = init::PlayerPart;

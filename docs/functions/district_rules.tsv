@@ -11,7 +11,7 @@ rva	implementation	test	status	limits
 0x291cb30	GameCore::District::Combat::Initialize	tests/GameCore/District/State.cpp reset	implemented	Borrow the placed district. No other combat state changes.
 0x2920ba0	GameCore::District::Instance::AddYieldAdjacencyBonusMirror predicate	tests/GameCore/District/State.cpp district_archive	implemented	Compare the ordered yield pair only.
 0x2920bc0	GameCore::District::Instance::RemoveYieldAdjacencyBonusMirror predicate	tests/GameCore/District/State.cpp district_archive	implemented	Compare the ordered yield pair only.
-0x2b1cf40	GameCore::Player::Improvements::Initialize	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	Live parent, reset and archive ID. No dirty tracking.
+0x2b1cf40	GameCore::Player::Improvements::Initialize	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	Live parent, reset and archive ID. Sync observer supplied by host.
 0x2b1cfb0	GameCore::Player::Improvements::Reset	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	Clear the plot list and independent size word.
 0x2b1d110	GameCore::Player::Improvements::GetImprovementPlots	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	Bounded signed index copy. Leave unused output slots unchanged.
 0x2b1d570	GameCore::Player::Improvements::GetPlayer	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	Requires an initialized parent.

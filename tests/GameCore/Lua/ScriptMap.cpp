@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "GameCore/Exports/ScriptSystemUtility.hpp"
 #include "GameCore/Lua/IEnums.hpp"
 #include "GameCore/Lua/IGameCapabilities.hpp"
@@ -572,7 +573,7 @@ void builders() {
           f.world.GetContinentInUse(GameCore::ContinentTypes{7})->GetBoundaries().west == 1,
           "northwest cliff and continent on live plot");
     check(f.yields.plots[6].improvement == 1 && f.cities.plots[6].improvement_owner == 0 &&
-          f.build.players.at(0).improved == std::vector<int>{6} && !site.GetImprovement().GetDirections(),
+          std::ranges::equal(f.build.players.at(0).Plots(), std::vector<int>{6}) && !site.GetImprovement().GetDirections(),
           "owner and default direction survive invalid replacement");
     check(climate.ice.empty() && terrain.GetCoastalLowlands().GetList().empty() && river->floodplains.empty() &&
           river->periods_q8.empty(), "invalid arguments precede component edits");
@@ -586,7 +587,7 @@ void builders() {
         assert(select('#',T.GenerateFloodplains(0,1,2)) == 0)
     )");
     check(f.terrain.edges.at(6).cliffs == 2 && f.yields.plots[6].improvement == -1 &&
-          f.cities.plots[6].improvement_owner == -1 && f.build.players.at(0).improved.empty(),
+          f.cities.plots[6].improvement_owner == -1 && f.build.players.at(0).Plots().empty(),
           "west cliff and removal ignoring owner argument");
     check(terrain.GetCoastalLowlands().GetList().size() == 1 && terrain.GetCoastalLowlands().GetList()[0].plot == 6 &&
           int(terrain.GetCoastalLowlands().GetList()[0].type) == 0 && int(terrain.GetCoastalLowlands().GetList()[0].original_terrain) == 0,

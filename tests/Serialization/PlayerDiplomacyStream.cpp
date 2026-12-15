@@ -495,7 +495,7 @@ void player_body() {
     init::PlayerStream stream{f.config};
     GameCore::Player::Instance::Formations formations(0);
     GameCore::Player::Bonuses bonuses{p};
-    std::vector<Int> goodies;
+    init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{formations, goodies, bonuses};
     records.diplomacy_stream = &f.stream;
     using Part = init::PlayerPart;

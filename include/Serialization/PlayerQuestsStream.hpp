@@ -2,7 +2,8 @@
 
 #include "Simulation/Initialization/Types.hpp"
 #include <iosfwd>
-#include <vector>
+#include "Types/Vector.hpp"
+#include <span>
 
 namespace Simulation::Initialization { struct Initializer; }
 namespace GameCore::Player { struct Quests; struct Instance; }
@@ -13,10 +14,10 @@ namespace Simulation::Initialization {
 
 struct PlayerQuestsStream {
     GameCore::Player::Quests& state;
-    const Initializer& game;
+    Initializer& game;
     const Influence::Player& owner;
 
-    [[nodiscard]] const GameCore::Player::Instance* GetPlayer(Id) const;
+    [[nodiscard]] GameCore::Player::Instance* GetPlayer(Id) const;
     std::ostream& WriteQuests(std::ostream&) const;
     std::istream& ReadQuests(std::istream&) const;
 };
@@ -24,8 +25,8 @@ struct PlayerQuestsStream {
 struct PlayerImprovementsStream {
     GameCore::Player::Improvements& state;
 
-    static std::ostream& WritePlots(std::ostream&, const std::vector<Id>&);
-    static void ReadPlots(std::istream&, std::vector<Id>&);
+    static std::ostream& WritePlots(std::ostream&, std::span<const Id>);
+    static void ReadPlots(std::istream&, ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>&);
     std::ostream& WriteImprovements(std::ostream&) const;
     std::istream& ReadImprovements(std::istream&) const;
 };

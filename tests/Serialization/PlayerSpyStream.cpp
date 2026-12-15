@@ -385,7 +385,7 @@ void player_body() {
     init::PlayerStream stream{world.config};
     GameCore::Player::Instance::Formations groups(0);
     GameCore::Player::Bonuses bonuses{player};
-    Ids goodies;
+    init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.spy_stream = &f.codec;
     using Part = init::PlayerPart;

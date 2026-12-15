@@ -295,7 +295,7 @@ void player_body() {
     init::PlayerStream player{f.config};
     GameCore::Player::Instance::Formations groups(0);
     GameCore::Player::Bonuses bonuses{f.owner};
-    std::vector<Id> goodies;
+    init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.trade_stream = &f.stream;
     using Part = init::PlayerPart;

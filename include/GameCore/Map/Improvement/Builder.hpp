@@ -1,5 +1,9 @@
 #pragma once
 
+#include "FAutoArchive.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include "Types/Vector.hpp"
+
 #include "GameCore/Map/Improvement/Housing.hpp"
 #include "XP2/Types.hpp"
 
@@ -154,8 +158,19 @@ struct Area {
 namespace GameCore::Player {
 
 struct Improvements {
-    Improvements(const Instance* = nullptr);
-    std::vector<Simulation::Builder::Id> improved{};
+    using PlotList = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    FAutoArchiveClassContainer<Improvements> m_syncArchive;
+    FAutoVariable<PlotList, Improvements> m_aiImprovements{"m_aiImprovements", m_syncArchive};
+    FAutoVariable<unsigned int, Improvements> m_uiImprovementArraySize{"m_uiImprovementArraySize", m_syncArchive};
+    ParentPtr<Instance> m_pPlayer;
+
+    Improvements(const Instance* = nullptr, Simulation::ArchiveSync* sync = nullptr);
+    ~Improvements();
+    const PlotList& Plots() const;
+    PlotList& EditPlots();
+    unsigned int ArraySize() const;
+    unsigned int& EditArraySize();
+
     std::set<Simulation::Builder::Id> allowed{}, open_borders_from{}, trainable{};
     std::map<Simulation::Builder::Hash, std::set<Simulation::Builder::Id>> city_allowed{};
     std::map<Simulation::Builder::Hash, std::set<std::pair<Simulation::Builder::Id, Simulation::Builder::Id>>> city_terrains{}; // Improvement, terrain
@@ -163,11 +178,7 @@ struct Improvements {
     Resources* stock = nullptr;
     Simulation::ResourceEffects effects{};
 
-    const Instance* parent = nullptr;
-    std::uint64_t archive_id = Simulation::Initialization::none;
-    Simulation::Builder::Hash improvement_array_size = 0;
-
-    void Initialize(const Instance&);
+    void Initialize(Instance*);
     void Reset();
     [[nodiscard]] const Instance& GetPlayer() const;
     void Uninitialize();
@@ -176,10 +187,6 @@ struct Improvements {
     void GetImprovementPlots(Simulation::Builder::Id* plots, Simulation::Builder::Hash capacity) const;
     void AddImprovement(Simulation::Builder::Id index);
     void RemoveImprovement(Simulation::Builder::Id index);
-
-public:
-    // XP2 declaration 0x2b1cf00
-    void Destruct();
 };
 
 } // namespace GameCore::Player

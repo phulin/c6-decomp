@@ -1475,8 +1475,8 @@ void test_annex_transition() {
     PlotYield::Player viewer;
     rules.players.slots[0] = {0, &viewer};
     GameCore::Map::Improvement::Builder build{w, rules};
-    build.players[0] = {};
-    build.players[1] = {};
+    build.players.try_emplace(0);
+    build.players.try_emplace(1);
     build.definitions.resize(1);
     Simulation::Movement::Relations relations{2, {0, 0}};
     ImprovementEntry::Rules entry{build, relations, health};

@@ -3262,18 +3262,18 @@ void player_prefix() {
               player.GetQuests() == &quests && player.GetTrade() == &trade, "live player components");
         check(player.GetLocation() == PlotCoord{74, 43} && player.GetFormations()->size() == 35 &&
               player.GetCities()->Size() == 11 &&
-              player.GetGoodyHut()->player_goodies == std::vector<Id>{1, 2, 0, 0, 0, 0, 0} &&
+              std::ranges::equal(player.GetGoodyHut()->PlayerGoodies(), std::vector<Id>{1, 2, 0, 0, 0, 0, 0}) &&
               GameCore::Player::Bonuses::Get(*f.owner.ActiveManager(), 0)->FlatBonuses().at(7) == 50 &&
               GameCore::Player::Congress::Get(*f.owner.ActiveManager(), 0)->favor == 104 &&
               GameCore::Game::Religion::Get(f.owner)->GetReligions().size() == 7 &&
               contact.wars_declared == 3 && grant.name_counts.size() == 40 &&
-              grant.GetCount() == 36 && quests.parent == &quest_owner &&
+              grant.GetCount() == 36 && quests.influence == &quest_owner && &quests.GetPlayer() == &player &&
               player.GetInfluence()->points_earned_q8 == 27008, "live player views");
         const auto inventory = player.GetWMDs().GetWMDs();
         const auto plots = player.GetImprovements()->GetImprovementPlots();
         check(inventory.size() == 2 && inventory[0] == 0 && inventory[1] == 8 &&
               plots.size() == 157 && plots.front() == 4631 && plots.back() == 4046 &&
-              plots.data() == f.services->improvements.players.at(0).improved.data(), "inventory and improved plots");
+              plots.data() == f.services->improvements.players.at(0).Plots().data(), "inventory and improved plots");
         const auto& manager = *GameCore::Player::Governors::Get(*f.owner.ActiveManager(), 0);
         check(&manager == account.governors && manager.GetNumGovernors() == 7 && manager.points == 15 &&
               manager.GetGovernorByID(65536) && manager.GetGovernorByID(65536)->GetTurnsOnSite({19, 65536}) == 5 &&
@@ -3327,8 +3327,8 @@ void player_prefix() {
                   "canonical player prefix roundtrip");
         }
         game.lists.ever_alive = initialized_players;
-        player.EditGoodyHut()->player_goodies[0] = 99;
-        capture.improvements->improved.clear();
+        player.EditGoodyHut()->EditPlayerGoodies()[0] = 99;
+        capture.improvements->EditPlots().clear();
         account.governors->points = 0;
         player.EditHeroes().influence_chance.clear();
         player.encountered_units.clear();
@@ -3810,10 +3810,10 @@ void player_bindings() {
     std::ostringstream out;
     rejected([&] { manager.Write(out, target.game); });
     check(out.str().empty(), "catalog checked before manager header");
-    village.parent = source.game.GetPlayer(1);
+    village.m_pkParent = source.game.GetPlayer(1);
     rejected([&] { manager.Write(out, source.game); });
     check(out.tellp() == 12, "village checked before v47 header");
-    village.parent = &player;
+    village.m_pkParent = &player;
     std::ostringstream valid;
     manager.Write(valid, source.game);
     auto test = [&](bool wrong_owner) {

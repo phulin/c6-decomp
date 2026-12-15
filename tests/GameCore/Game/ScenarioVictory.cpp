@@ -331,7 +331,7 @@ void horde() {
     check(!f.make<Horde>(3)->IsMet(), "non-major excluded");
     f.statistics[1]->history.barbarians = 7;
     f.statistics[0]->history.camps = 1;
-    f.builder.players[0].improved = {f.p->index};
+    f.builder.players[0].AddImprovement(f.p->index);
     check(Horde::GetBarbariansKilledScore(f.data, 1) == 7 &&
           Horde::GetBarbariansCampsClearedScore(f.data, 0) == 3 &&
           Horde::GetUnpillagedImprovementScore(f.data, 0) == 5 && zero->Test() == GameEffects::RequirementState::Met,

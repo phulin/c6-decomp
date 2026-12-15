@@ -141,14 +141,11 @@ struct Scoring {
     Simulation::Score::Int cached_score;
 
     explicit Scoring(const Simulation::Score::Player& owner);
+    ~Scoring();
     Simulation::Score::Int CalculateScore(Simulation::Score::Int turn, bool force);
     [[nodiscard]] Simulation::Score::Int GetScore(Simulation::Score::Int turn) const;
     [[nodiscard]] Simulation::Score::Int GetCategoryScore(std::size_t index) const;
     [[nodiscard]] Simulation::Score::Int GetRawScore(const Simulation::Score::LineItem& item) const;
-
-public:
-    // XP2 declaration 0x2b7bf00
-    void Destruct();
 };
 
 } // namespace GameCore::Player

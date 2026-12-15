@@ -35,7 +35,7 @@ int main() {
     f.gameplay.Initialize(1);
     f.processor.players[2].valid = f.processor.players[2].alive = true;
     f.config.slots[2].level = Initialization::barbarian;
-    f.builder.players[2] = {};
+    f.builder.players.try_emplace(2);
     f.plot.owner = -1;
     f.yields.players.slots[2] = {2, &f.viewer};
     f.defs.improvements = {{0x7000}};

@@ -53,8 +53,8 @@ rva	implementation	test	status	limits
 0x2958ff0	GameCore::Quests::Manager::GetTypeIndex	tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	-
 0x295cda0	GameCore::Quests::Manager::Find	tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	Linear scan of unique type hashes
 0x295d410	Simulation::Quests::CommemorationEffects::At	tests/GameCore/Quests/Manager.cpp:TestCommemorationEffects	implemented	Dense commemoration definitions supplied
-0x2b5cc30	GameCore::Player::Quests::Initialize	tests/GameCore/Quests/Manager.cpp:TestPlayer	implemented	Borrowed influence owner and supplied participation
-0x2b5ccc0	GameCore::Player::Quests::Quests	tests/GameCore/Quests/Manager.cpp:TestPlayer	implemented	Archive represented by inactive ID
+0x2b5cc30	GameCore::Player::Quests::Initialize	tests/GameCore/Quests/Manager.cpp:TestPlayer	implemented	Initialize binds the live player. Standalone scenarios supply the influence view and participation.
+0x2b5ccc0	GameCore::Player::Quests::Quests	tests/GameCore/Quests/Manager.cpp:TestPlayer	implemented	Empty Player::Quests archive and null player link. Host sync observer is optional.
 0x2b5cd20	GameCore::Player::Quests::Reset	tests/GameCore/Quests/Manager.cpp:TestPlayer	implemented	-
 0x2b5cd30	GameCore::Player::Quests::Uninitialize	tests/GameCore/Quests/Manager.cpp:TestPlayer	implemented	-
 0x2b5cd40	GameCore::Player::Quests::DoTurn	tests/GameCore/Quests/Manager.cpp:TestPlayer	implemented	-

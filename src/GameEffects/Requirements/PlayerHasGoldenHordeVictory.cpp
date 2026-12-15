@@ -244,7 +244,7 @@ int PlayerHasGoldenHordeVictory::GetUnpillagedImprovementNum(const Simulation::R
     if (!builder) throw std::logic_error("missing improvements manager");
     const auto it = builder->players.find(player);
     const std::span<const int> plots = it == builder->players.end()
-        ? std::span<const int>{} : it->second.improved;
+        ? std::span<const int>{} : it->second.Plots();
     return data.Stats(player).GetNumUnpillagedImprovements(builder->yields, plots);
 }
 

@@ -428,7 +428,7 @@ void player_body() {
     init::PlayerStream stream{f.config};
     GameCore::Player::Instance::Formations groups(1);
     GameCore::Player::Bonuses bonuses{player};
-    IDs goodies;
+    init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.tech_rules = &f.techs;
     records.culture_catalog = &catalog;

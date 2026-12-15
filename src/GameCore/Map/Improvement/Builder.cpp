@@ -32,7 +32,18 @@
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b1ce00
-Improvements::Improvements(const Instance*) {}
+Improvements::Improvements(const Instance*, Simulation::ArchiveSync* sync)
+    : m_syncArchive(*this, "Player::Improvements", sync) {
+    m_syncArchive.SetID(Simulation::Initialization::none);
+}
+
+// Linux XP2 RVA 0x2b1cf00
+Improvements::~Improvements() = default;
+
+const Improvements::PlotList& Improvements::Plots() const { return m_aiImprovements.m_value; }
+Improvements::PlotList& Improvements::EditPlots() { return m_aiImprovements.edit(); }
+unsigned int Improvements::ArraySize() const { return m_uiImprovementArraySize.m_value; }
+unsigned int& Improvements::EditArraySize() { return m_uiImprovementArraySize.edit(); }
 
 } // namespace GameCore::Player
 
@@ -542,7 +553,7 @@ bool Builder::CanHaveImprovement(const Simulation::Builder::Plot& p, Simulation:
         return !q.IsWater(yields.defs);
     })) return false;
     if (row.one_per_city && yields.players.IsValid(player) && city && player == owner) {
-        for (Simulation::Builder::Id index : state.improved) {
+        for (Simulation::Builder::Id index : state.Plots()) {
             if (!Simulation::Builder::valid(yields.plots, index)) continue;
             const auto& other = yields.plots[index];
             if (other.improvement == type && other.owner == owner && other.city_id == plot.city_id)
@@ -702,50 +713,53 @@ void Area::ChangeImprovementCount(Id type, Id delta) {
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b1d570
-const Instance& Improvements::GetPlayer() const { return *parent; }
+const Instance& Improvements::GetPlayer() const { return *m_pPlayer; }
 
 // Linux XP2 RVA 0x2b1cfb0
 void Improvements::Reset() {
-    improved.clear();
-    improvement_array_size = 0;
+    EditPlots().clear();
+    EditArraySize() = 0;
 }
 
 // Linux XP2 RVA 0x2b1cf40
-void Improvements::Initialize(const Instance& player) {
-    parent = &player;
+void Improvements::Initialize(Instance* player) {
+    m_pPlayer = player;
     Reset();
-    archive_id = ComponentID{GameCore::PlayerTypes(GetPlayer().GetID()), 0, ComponentID::PLAYER_IMPROVEMENTS}.GetBits();
+    m_syncArchive.SetID(ComponentID{GameCore::PlayerTypes(GetPlayer().GetID()), 0, ComponentID::PLAYER_IMPROVEMENTS}.GetBits());
 }
 
 // Linux XP2 RVA 0x2b1cff0
 void Improvements::Uninitialize() {
-    archive_id = Simulation::Initialization::none;
+    m_syncArchive.SetID(Simulation::Initialization::none);
 }
 
 // Linux XP2 RVA 0x27dcaf0
 Simulation::Builder::Hash Improvements::GetImprovementPlotListSize() const {
-    return static_cast<Simulation::Builder::Hash>(improved.size());
+    return Plots().size();
 }
 
 // Linux XP2 RVA 0x2b1d180
 bool Improvements::OwnsImprovementAtPlot(Simulation::Builder::Id index) const {
-    return Simulation::Builder::contains(improved, index);
+    return Simulation::Builder::contains(Plots(), index);
 }
 
 // Linux XP2 RVA 0x2b1d110
 void Improvements::GetImprovementPlots(Simulation::Builder::Id* plots, Simulation::Builder::Hash capacity) const {
     if (!plots) return;
-    for (Simulation::Builder::Hash i = 0; i < capacity && i < improved.size(); ++i) plots[i] = improved[i];
+    for (Simulation::Builder::Hash i = 0; i < capacity && i < Plots().size(); ++i) plots[i] = Plots()[i];
 }
 
 // Linux XP2 RVA 0x2b1d000
 void Improvements::AddImprovement(Simulation::Builder::Id index) {
-    if (index >= 0 && !Simulation::Builder::contains(improved, index)) improved.push_back(index);
+    if (index >= 0 && !Simulation::Builder::contains(Plots(), index)) EditPlots().emplace_back(index);
 }
 
 // Linux XP2 RVA 0x2b1d090
 void Improvements::RemoveImprovement(Simulation::Builder::Id index) {
-    if (index >= 0) std::erase(improved, index);
+    if (index < 0 || !OwnsImprovementAtPlot(index)) return;
+    auto& plots = EditPlots();
+    const auto end = std::remove(plots.begin(), plots.end(), index);
+    plots.resize(end - plots.begin());
 }
 
 } // namespace GameCore::Player
@@ -1720,28 +1734,6 @@ bool Builder::RestoreVisualState() {
 }
 
 } // namespace GameCore::Map::Improvement
-
-namespace GameCore::Player {
-
-// XP2 pending 0x2b1cf00
-void Improvements::Destruct() {
-    /* XP2 assembly
-    0x2b1cf00: push   rbx
-    0x2b1cf01: mov    rbx,rdi
-    0x2b1cf04: lea    rdi,[rbx+0xd8]
-    0x2b1cf0b: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2b1cf10: lea    rdi,[rbx+0xc0]
-    0x2b1cf17: call   1e6a8f0 <FAutoVariable<unsigned int, GameCore::Player::Improvements>::~FAutoVariable()@plt>
-    0x2b1cf1c: lea    rdi,[rbx+0x98]
-    0x2b1cf23: call   1e5a870 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Improvements>::~FAutoVariable()@plt>
-    0x2b1cf28: mov    rdi,rbx
-    0x2b1cf2b: pop    rbx
-    0x2b1cf2c: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2b1cf00);
-}
-
-} // namespace GameCore::Player
 
 namespace GameCore::Unit::Operations::XP2 {
 

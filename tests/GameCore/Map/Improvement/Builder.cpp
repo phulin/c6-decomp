@@ -163,7 +163,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         w.definitions[farm].terrains = {{0}};
         w.consumption.resize(52);
         w.consumption[iron] = GameCore::Definition::Resource_Consumption{true, 0, 2, 50};
-        w.players[0] = {};
+        w.players.try_emplace(0);
         gameplay.Initialize(3017048674u);
         gameplay.calls = 601;
         map_rng.Initialize(222);
@@ -946,7 +946,7 @@ void adjacency() {
     check(legal(), "continue line");
     row.one_per_city = true;
     f.adjacent(3).city_id = capital;
-    w.players[0].improved.push_back(f.map.GetAdjacentPlot(f.p.location, 3)->index);
+    w.players[0].EditPlots().push_back(f.map.GetAdjacentPlot(f.p.location, 3)->index);
     check(!legal(), "one per city");
     row.one_per_city = false;
     row.no_specialty = true;
@@ -962,25 +962,46 @@ void placement() {
     auto& state = w.players[0];
     GameCore::Player::Instance parent;
     parent.id = 7;
+    struct Observer final : ArchiveSync {
+        unsigned releases = 0;
+        bool detached = false;
+        void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+            if (releases == 0 && field.name == "m_uiImprovementArraySize" &&
+                *static_cast<const unsigned*>(field.value) == 43) ++releases;
+            else if (releases == 1 && field.name == "m_aiImprovements" &&
+                     static_cast<const GameCore::Player::Improvements::PlotList*>(field.value)->back() == 42)
+                ++releases;
+        }
+        void Detach(FAutoArchive& archive) noexcept override {
+            detached = archive.variables.empty() && releases == 2 && archive.GetID() == 0x2a0007;
+        }
+    } observer;
+    {
+        GameCore::Player::Improvements owned(&parent, &observer);
+        owned.Initialize(&parent);
+        owned.AddImprovement(42);
+        owned.EditArraySize() = 43;
+    }
+    check(observer.detached && parent.id == 7, "size and live plots released before archive, owner retained");
     GameCore::Player::Improvements fresh(&parent);
-    check(!fresh.parent && !fresh.improvement_array_size && fresh.improved.empty() &&
-          fresh.archive_id == init::none, "improvement owner binding waits for initialization");
-    state.improvement_array_size = 20;
+    check(fresh.m_pPlayer.IsNULL() && !fresh.ArraySize() && fresh.Plots().empty() &&
+          fresh.m_syncArchive.GetID() == init::none, "improvement owner binding waits for initialization");
+    state.EditArraySize() = 20;
     state.AddImprovement(33);
-    state.Initialize(parent);
+    state.Initialize(&parent);
     const auto key = GameCore::Player::ComponentID{GameCore::PlayerTypes(7), 0, GameCore::Player::ComponentID::PLAYER_IMPROVEMENTS}.GetBits();
-    check(&state.GetPlayer() == &parent && state.improved.empty() && state.archive_id == key &&
-          !state.improvement_array_size, "initialize resets plots and binds even an inactive player");
-    state.improvement_array_size = 10;
+    check(&state.GetPlayer() == &parent && state.Plots().empty() && state.m_syncArchive.GetID() == key &&
+          !state.ArraySize(), "initialize resets plots and binds even an inactive player");
+    state.EditArraySize() = 10;
     state.AddImprovement(17);
     state.Reset();
-    check(&state.GetPlayer() == &parent && state.improved.empty() && state.archive_id == key &&
-          !state.improvement_array_size, "reset retains parent and archive identity");
+    check(&state.GetPlayer() == &parent && state.Plots().empty() && state.m_syncArchive.GetID() == key &&
+          !state.ArraySize(), "reset retains parent and archive identity");
     state.AddImprovement(-1);
     state.AddImprovement(9);
     state.AddImprovement(9);
     state.AddImprovement(42);
-    check(state.improved == std::vector<Id>{9, 42}, "distinct ordered improvement plots");
+    check(std::ranges::equal(state.Plots(), std::vector<Id>{9, 42}), "distinct ordered improvement plots");
     std::array<Id, 3> output{-1, -2, -3};
     state.GetImprovementPlots(nullptr, 2);
     state.GetImprovementPlots(output.data(), 0);
@@ -988,14 +1009,14 @@ void placement() {
     state.GetImprovementPlots(output.data(), 1);
     check(output == std::array<Id, 3>{9, -2, -3}, "bounded plot prefix");
     state.GetImprovementPlots(output.data(), output.size());
-    check(output == std::array<Id, 3>{9, 42, -3} && !state.improvement_array_size,
+    check(output == std::array<Id, 3>{9, 42, -3} && !state.ArraySize(),
           "stop at improvement count, leaving tail and archived size untouched");
-    state.improved.push_back(9);
-    state.improvement_array_size = 1;
+    state.EditPlots().push_back(9);
+    state.EditArraySize() = 1;
     state.GetImprovementPlots(output.data(), output.size());
     check(output == std::array<Id, 3>{9, 42, 9}, "copy preserves duplicates regardless of size word");
     state.RemoveImprovement(9);
-    check(state.improved == std::vector<Id>{42}, "erase every match");
+    check(std::ranges::equal(state.Plots(), std::vector<Id>{42}), "erase every match");
     state.RemoveImprovement(42);
     auto& area = w.areas.at(0);
     area.ChangeImprovementCount(-1, 1);
@@ -1016,17 +1037,17 @@ void placement() {
     check(changes.size() == 7 && changes.front() == f.p.index &&
           changes[1] == f.map.GetAdjacentPlot(f.p.location, 0)->index, "center then directions");
     w.SetImprovementOwner(f.p, 63);
-    check(changes.size() == 14 && changes[7] == -f.p.index && state.improved.empty() &&
+    check(changes.size() == 14 && changes[7] == -f.p.index && state.Plots().empty() &&
           f.cities.plots[f.p.index].improvement_owner == -1, "invalid replacement clears sight and owner");
     std::vector<Id> order;
     w.constructed = [&](const Plot& p, const GameCore::ImprovementInitializationParameters& params) {
-        check(f.plot.improvement == params.type && state.improved == std::vector<Id>{p.index} &&
+        check(f.plot.improvement == params.type && std::ranges::equal(state.Plots(), std::vector<Id>{p.index}) &&
               area.counts[params.type] == 1, "constructed state visible");
         order.push_back(params.type);
     };
     w.destroyed = [&](const Plot&, Id owner, Id type, bool pillaged) {
         check(owner == 0 && f.plot.improvement == -1 && !f.plot.pillaged &&
-              pillaged == (type == farm) && state.improved.empty() && area.counts[type] == 0,
+              pillaged == (type == farm) && state.Plots().empty() && area.counts[type] == 0,
               "removed state before replacement");
         order.push_back(-1);
     };
@@ -1655,5 +1676,3 @@ int main() {
 // XP2 test 0x28bcf70 ImprovementInitializationParameters::ImprovementInitializationParameters
 
 // XP2 test 0x2a3d100 Builder::RestoreVisualState
-
-// XP2 test 0x2b1cf00 Improvements::~Improvements

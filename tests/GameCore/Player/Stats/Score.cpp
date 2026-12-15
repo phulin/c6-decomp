@@ -86,6 +86,12 @@ struct Fixture {
 void TestOpening() {
     // Archived opening, player 2. The four era points are supplied.
     Fixture f;
+    {
+        GameCore::Player::Scoring temporary{f.player};
+        temporary.cached_score = 99;
+    }
+    Check(f.player.GetScoringScenario1() == 0 && f.scoring.cached_score == 0,
+          "teardown leaves the borrowed player and independent caches intact");
     auto& s = f.scoring;
     Check(&s.player == &f.player && s.cached_turn == -1 && s.cached_score == 0,
           "constructor and uninitialized turn");
@@ -423,5 +429,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2b7bf00 Scoring::~Scoring

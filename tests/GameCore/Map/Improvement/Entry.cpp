@@ -42,7 +42,7 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects {
         for (Id id : game.lists.alive) {
             processor.players[id].valid = processor.players[id].alive = true;
             config.slots[id].level = id == 2 ? init::barbarian : init::major;
-            builder.players[id] = {};
+            builder.players.try_emplace(id);
         }
         grants.types = {{.hash=5000}};
         grants.plot = [](const auto&, const auto&) { return init::PlacementPlot{}; };
@@ -333,11 +333,11 @@ void live_entry() {
         events += 'p';
     };
     f.rules.UnitMoved(*f.unit, {0, 0});
-    check(events == "ermu" && f.plot.improvement == -1 && hut.player_goodies.at(0) == 1,
+    check(events == "ermu" && f.plot.improvement == -1 && hut.PlayerGoodies().at(0) == 1,
           "unit receives modified goody before cleanup");
     f.place(f.p, 1, 0);
     check(f.rules.UnitActivateImprovement(nullptr, f.p) && events == "ermup" &&
-          f.plot.improvement == -1 && hut.player_goodies.at(0) == 2, "owner shares player's goody history");
+          f.plot.improvement == -1 && hut.PlayerGoodies().at(0) == 2, "owner shares player's goody history");
 }
 
 void dispersal() {

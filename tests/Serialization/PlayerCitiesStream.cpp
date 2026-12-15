@@ -1013,7 +1013,7 @@ void player_body() {
     using Part = init::PlayerPart;
     init::PlayerStream codec{a.config};
     GameCore::Player::Instance::Formations src(0), dst(0);
-    Ids goodies;
+    init::PlayerRecords::Goodies goodies;
     GameCore::Player::Bonuses from{a.player}, to{b.player};
     init::PlayerRecords source{src, goodies, from, &a.codec}, target{dst, goodies, to, &b.codec};
     std::stringstream archive;

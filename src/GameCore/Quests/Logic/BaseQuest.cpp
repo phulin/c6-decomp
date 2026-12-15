@@ -47,7 +47,7 @@ bool BaseQuest::IsValidToStartQuest(PlayerTypes client, PlayerTypes actor) const
     const auto* completions = participant.GetQuests();
     if (!proposals) proposals = &giver.quests;
     if (!completions) completions = &receiver.quests;
-    if (!proposals->GetPlayer().alive || !completions->GetPlayer().alive ||
+    if (!proposals->InfluenceRole().alive || !completions->InfluenceRole().alive ||
         !proposals->CanProposeQuests() || !completions->CanCompleteQuests() ||
         !giver.met.test(int(actor)) || giver.at_war.test(int(actor))) return false;
     return IsValidToStartQuest_Impl(client, actor);
@@ -97,8 +97,8 @@ void BaseQuest::GiveFreeToken(Player::Instance& actor, PlayerTypes client) {
     if (!influence) throw std::logic_error("missing quest actor influence");
     const auto& target = manager.players.at(int(client));
     const Simulation::Influence::Recipient recipient{
-        target.quests.GetPlayer(), target.blocked_from, sender.met.test(int(client))};
-    (void)influence->GiveFreeTokenToPlayer(sender.quests.GetPlayer(), recipient, manager.envoys);
+        target.quests.InfluenceRole(), target.blocked_from, sender.met.test(int(client))};
+    (void)influence->GiveFreeTokenToPlayer(sender.quests.InfluenceRole(), recipient, manager.envoys);
 }
 
 // XP2 pending 0x2c94d50

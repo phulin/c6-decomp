@@ -532,7 +532,7 @@ void registration() {
         };
         hut.recon_types.insert(f.unit.type);
         hut.complete_movement = [&](auto&) {
-            check(hut.applying && !xp.points && f.gameplay.calls == 2, "selection precedes movement completion");
+            check(hut.m_applyingGoody && !xp.points && f.gameplay.calls == 2, "selection precedes movement completion");
             f.trace += 'M';
         };
         auto offUnit = s.unit_trigger_goody_hut.Subscribe([&](const auto* unit, int id) {
@@ -542,7 +542,7 @@ void registration() {
         });
         hut.ApplyGoodyHut(&f.unit, nullptr, 9);
         offUnit();
-        check(xp.points == 25 && f.gameplay.calls == 2 && !hut.applying, "recon XP after trigger without a second draw pair");
+        check(xp.points == 25 && f.gameplay.calls == 2 && !hut.m_applyingGoody, "recon XP after trigger without a second draw pair");
         hut.types.front().subtypes.front().index = 5;
         f.grants.economic = Economic{150};
         Village::Plot plot{f.p.location, 0, f.key.id};

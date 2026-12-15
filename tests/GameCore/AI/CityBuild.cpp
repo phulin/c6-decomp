@@ -2360,7 +2360,7 @@ void treeJobs() {
         f.game.player_to_index[0] = 0;
         init::PlayerStream codec{f.config};
         GameCore::Player::Bonuses bonuses{owner};
-        std::vector<int> goodies;
+        init::PlayerRecords::Goodies goodies;
         init::PlayerRecords records{*owner.EditFormations(), goodies, bonuses};
         records.economic_definitions = &f.defs;
         using Part = init::PlayerPart;
@@ -7461,7 +7461,7 @@ void cityBuildStream() {
 
     init::PlayerStream stream{f.config};
     GameCore::Player::Bonuses bonuses{player};
-    std::vector<int> goodies;
+    init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{*player.EditFormations(), goodies, bonuses};
     records.control_definitions = records.city_ai_definitions = &f.defs;
     std::stringstream wire;

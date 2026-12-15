@@ -2,6 +2,7 @@
 
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "Types/Vector.hpp"
 
 namespace GameCore::AI { struct ValueManager; }
 namespace Simulation { struct PlayerCitiesStream; }
@@ -42,11 +43,12 @@ struct PlayerHeroesStream;
 struct PlayerSpyStream;
 struct PlayerPropertyStream;
 
-// These borrow live state, including GoodyHut::player_goodies. A roster can
+// These borrow live state, including the player's goody counts. A roster can
 // also be supplied before the player has an activation manager.
 struct PlayerRecords {
     GameCore::Player::Instance::Formations& formations;
-    std::vector<Id>& player_goodies;
+    using Goodies = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    Goodies& player_goodies;
     GameCore::Player::Bonuses& bonuses;
     const PlayerCitiesStream* cities = nullptr; // Otherwise delegated at PlayerPart::cities.
     const DistrictStream* district_stream = nullptr;
@@ -117,8 +119,8 @@ struct PlayerStream {
     static std::istream& ReadContainer(std::istream&, GameCore::Player::Instance::Formations&);
     static std::ostream& WriteFormations(std::ostream&, const GameCore::Player::Instance::Formations&);
     static std::istream& ReadFormations(std::istream&, GameCore::Player::Instance::Formations&);
-    std::ostream& WriteGoodies(std::ostream&, const std::vector<Id>&) const;
-    std::istream& ReadGoodies(std::istream&, std::vector<Id>&) const;
+    std::ostream& WriteGoodies(std::ostream&, const PlayerRecords::Goodies&) const;
+    std::istream& ReadGoodies(std::istream&, PlayerRecords::Goodies&) const;
     static std::ostream& WriteBonuses(std::ostream&, const GameCore::Player::Bonuses&);
     static std::istream& ReadBonuses(std::istream&, GameCore::Player::Bonuses&);
     std::ostream& WriteEras(std::ostream&, const GameCore::Player::Instance&) const;

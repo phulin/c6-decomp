@@ -166,6 +166,7 @@ struct TurnManager {
     GameCore::Random& Gameplay() const;
     TurnManager(Simulation::Movement::Player& owner, Simulation::ActivationEffects& effects,
                       Simulation::PlayerUpkeep* upkeep = nullptr) noexcept;
+    ~TurnManager();
     static TurnManager Initialize(Simulation::Movement::Player& owner, Simulation::ActivationEffects& effects);
     void Uninitialize() noexcept;
     void Reset() noexcept;
@@ -184,10 +185,6 @@ struct TurnManager {
     void UnitsDoEndTurn(std::int32_t turn, Simulation::UnitEndEffects& end, const GameCore::Game::Fallout::Manager* fallout = nullptr);
     void DoEndTurn(std::int32_t turn, const GameCore::Game::Fallout::Manager* fallout = nullptr);
     void DoSetTurnComplete(Simulation::PlayerCities& cities, std::uint32_t reason);
-
-public:
-    // XP2 declaration 0x2ba0b20
-    void Destruct();
 };
 
 } // namespace GameCore::Player

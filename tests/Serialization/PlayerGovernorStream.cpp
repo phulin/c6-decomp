@@ -439,7 +439,7 @@ void player_body() {
     init::PlayerStream stream{game.config};
     auto& formations = owner.movement.formations;
     GameCore::Player::Bonuses bonuses{p};
-    std::vector<Id> goodies;
+    init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{formations, goodies, bonuses};
     records.governor_stream = &f.codec;
     using Part = init::PlayerPart;

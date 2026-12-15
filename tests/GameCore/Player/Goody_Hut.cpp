@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "GameCore/City/UnitTraining.hpp"
@@ -105,30 +106,48 @@ struct Fixture : Test::ConstructionFixture {
 void lifecycle() {
     Fixture f;
     f.game.players[7].id = 7;
+    struct Observer final : Simulation::ArchiveSync {
+        bool released = false, detached = false;
+        void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+            const auto& counts = *static_cast<const GameCore::Player::Goody_Hut::Counts*>(field.value);
+            released = field.name == "m_aiPlayerGoodies" && counts.size() == 1 && counts[0] == 17;
+        }
+        void Detach(FAutoArchive& archive) noexcept override {
+            detached = released && archive.variables.empty() && archive.GetID() == 0x1b0007;
+        }
+    } observer;
+    {
+        GameCore::Player::Goody_Hut owned(f.grants, &f.game.players[7], &observer);
+        owned.types.resize(1);
+        owned.Initialize(7, true);
+        owned.EditPlayerGoodies()[0] = 17;
+    }
+    expect(observer.detached && f.game.players[7].id == 7, "live goody counts released before archive");
     GameCore::Player::Goody_Hut fresh(f.grants, &f.game.players[7]);
-    expect(fresh.parent == &f.game.players[7] && fresh.owner == 7 && fresh.player_goodies.empty() &&
-           fresh.archive_id == Initialization::none, "parent saved before goody definitions are initialized");
+    expect(fresh.m_pkParent == &f.game.players[7] && fresh.owner == 7 && fresh.PlayerGoodies().empty() &&
+           fresh.m_syncArchive.GetID() == Initialization::none, "parent saved before goody definitions are initialized");
     auto& h = f.hut;
     f.config.slots[7].status = 3;
     h.types.resize(2);
-    h.applying = true;
+    h.m_applyingGoody = true;
     h.Initialize(7);
-    expect(h.owner == 7 && h.archive_id == 0x1b0007 && !h.applying &&
-           h.player_goodies == std::vector<Int>{0, 0}, "participant initialized");
-    h.player_goodies = {4, -6};
-    h.applying = true;
+    expect(h.owner == 7 && h.m_syncArchive.GetID() == 0x1b0007 && !h.m_applyingGoody &&
+           std::ranges::equal(h.PlayerGoodies(), std::vector<Int>{0, 0}), "participant initialized");
+    h.EditPlayerGoodies()[0] = 4;
+    h.EditPlayerGoodies()[1] = -6;
+    h.m_applyingGoody = true;
     h.Uninitialize();
-    expect(h.owner == 7 && h.archive_id == UINT32_MAX && h.applying &&
-           h.player_goodies == std::vector<Int>{4, -6}, "uninitialize only detaches archive");
+    expect(h.owner == 7 && h.m_syncArchive.GetID() == UINT32_MAX && h.m_applyingGoody &&
+           std::ranges::equal(h.PlayerGoodies(), std::vector<Int>{4, -6}), "uninitialize only detaches archive");
     h.types.resize(3);
     h.Reset();
-    expect(!h.applying && h.player_goodies == std::vector<Int>{0, 0, 0} &&
-           h.archive_id == UINT32_MAX, "clear and resize");
+    expect(!h.m_applyingGoody && std::ranges::equal(h.PlayerGoodies(), std::vector<Int>{0, 0, 0}) &&
+           h.m_syncArchive.GetID() == UINT32_MAX, "clear and resize");
     h.Initialize(7, false);
-    expect(h.archive_id == UINT32_MAX, "explicit participant flag takes precedence");
+    expect(h.m_syncArchive.GetID() == UINT32_MAX, "explicit participant flag takes precedence");
     h.types.clear();
     h.Initialize(2);
-    expect(h.owner == 2 && h.archive_id == UINT32_MAX && h.player_goodies.empty(),
+    expect(h.owner == 2 && h.m_syncArchive.GetID() == UINT32_MAX && h.PlayerGoodies().empty(),
            "nonparticipant initialized");
 }
 
@@ -307,16 +326,16 @@ void selection() {
     auto& h = f.hut;
     h.types = {{1, -1, {{4, 0}, {17, 1}, {5, 3}}}, {1, 42, {{9, 1}}}, {50, 43, {{3, 1}}}};
     h.Reset();
-    h.player_goodies[0] = 1;
+    h.EditPlayerGoodies()[0] = 1;
     auto draw = [&] {
         f.gameplay.Initialize(13);
         const auto* result = h.GetNewType(&f.unit, nullptr, 42);
         expect(f.gameplay.calls == 2 && f.gameplay.seed == 0xb61dedd3, "two gameplay draws");
         return result;
     };
-    expect(draw() == &h.types[0].subtypes[2] && h.player_goodies == std::vector<Int>{2, 0, 0},
+    expect(draw() == &h.types[0].subtypes[2] && std::ranges::equal(h.PlayerGoodies(), std::vector<Int>{2, 0, 0}),
            "3 / 2 rounds to 2, local reference index selects global subtype 5");
-    expect(draw() == &h.types[1].subtypes[0] && h.player_goodies == std::vector<Int>{2, 1, 0},
+    expect(draw() == &h.types[1].subtypes[0] && std::ranges::equal(h.PlayerGoodies(), std::vector<Int>{2, 1, 0}),
            "repeated category falls to 1, exact boundary selects next category");
     h.types[0].weight = -1;
     h.types[1].subtypes[0].weight = 0;
@@ -324,17 +343,17 @@ void selection() {
            "no eligible groups consume no RNG");
     h.types[1].subtypes[0].weight = 1;
     h.types[1].subtypes[0].experience = true;
-    h.player_goodies[1] = INT32_MAX;
+    h.EditPlayerGoodies()[1] = INT32_MAX;
     int visits = 0;
     h.experience = [&](const Unit&) -> Experience& {
         f.xp.at_threshold = ++visits == 2;
         return f.experience;
     };
     expect(!h.GetNewType(&f.unit, nullptr, 42) && visits == 2 && f.gameplay.calls == 3 &&
-           h.player_goodies[1] == INT32_MAX, "second pass revalidates, failed choice leaves count");
-    expect(draw() && h.player_goodies[1] == INT32_MIN, "singleton draws and counter wraps");
+           h.PlayerGoodies()[1] == INT32_MAX, "second pass revalidates, failed choice leaves count");
+    expect(draw() && h.PlayerGoodies()[1] == INT32_MIN, "singleton draws and counter wraps");
     h.types[1].subtypes = {{3, 1}, {4, 65536}};
-    expect(draw()->index == 3 && h.player_goodies[1] == INT32_MIN + 1,
+    expect(draw()->index == 3 && h.PlayerGoodies()[1] == INT32_MIN + 1,
            "subtype total narrows to unsigned short");
     expect(f.map_rng.calls == 0, "map stream untouched");
 }
@@ -499,7 +518,7 @@ void application() {
     auto& u = f.unit;
     u.operations.SetNeedsMovementCompletion(true);
     hut.ApplyGoodyHut(&u, nullptr, 9);
-    expect(hut.applying && !f.gameplay.calls && u.operations.GetNeedsMovementCompletion(),
+    expect(hut.m_applyingGoody && !f.gameplay.calls && u.operations.GetNeedsMovementCompletion(),
            "no selection leaves the guard set and movement pending");
     hut.types = {{1, 9, {{12, 5}}}};
     hut.ApplyGoodyHut(&u, nullptr, 9);
@@ -515,8 +534,8 @@ void application() {
     });
     std::vector<Int> order;
     hut.complete_movement = [&](Unit& actor) {
-        expect(actor.operations.GetNeedsMovementCompletion() && hut.player_goodies[0] == 1 &&
-               hut.applying && f.gameplay.calls == 2, "movement completion follows selection");
+        expect(actor.operations.GetNeedsMovementCompletion() && hut.PlayerGoodies()[0] == 1 &&
+               hut.m_applyingGoody && f.gameplay.calls == 2, "movement completion follows selection");
         actor.operations.SetNeedsMovementCompletion(false);
         order.push_back(1);
     };
@@ -526,7 +545,7 @@ void application() {
         order.push_back(2);
     };
     hut.report = [&](Report r) {
-        expect(hut.applying && r.target.unit == &u && r.type_hash == 35 && r.subtype_hash == 48 &&
+        expect(hut.m_applyingGoody && r.target.unit == &u && r.type_hash == 35 && r.subtype_hash == 48 &&
                f.xp.points == 10, "report follows modified recon experience");
         order.push_back(3);
     };
@@ -536,7 +555,7 @@ void application() {
     f.config.slots[0].SetAsHuman();
     Plot tile{f.p->location, 0, 42};
     hut.ApplyGoodyHut(&u, &tile, 9);
-    expect(order == std::vector<Int>{1, 2, 3} && !hut.applying && f.gameplay.calls == 2,
+    expect(order == std::vector<Int>{1, 2, 3} && !hut.m_applyingGoody && f.gameplay.calls == 2,
            "unit before plot, recursive activation blocked");
     hut.complete_movement = {};
     hut.unit_triggered = {};
@@ -564,8 +583,8 @@ void application() {
     hut.ApplyGoodyHut(nullptr, &tile, 9);
     tile.city_id = UINT32_MAX;
     hut.ApplyGoodyHut(nullptr, &tile, 9);
-    expect(order == std::vector<Int>{1, 2, 3, 4, 5} && hut.player_goodies[0] == 5 &&
-           f.gameplay.calls == 10 && !hut.applying &&
+    expect(order == std::vector<Int>{1, 2, 3, 4, 5} && hut.PlayerGoodies()[0] == 5 &&
+           f.gameplay.calls == 10 && !hut.m_applyingGoody &&
            f.grants.State(0).treasury.GetGoldBalance() == 5 * 256, "only resolved city gets effects");
 }
 
@@ -625,7 +644,7 @@ void archived_entries() {
         h.ApplyGoodyHut(&f.unit, nullptr, 9);
         std::vector<Int> expected(7);
         expected[entry.group] = 1;
-        expect(h.player_goodies == expected && !h.applying, "archived category counters");
+        expect(std::ranges::equal(h.PlayerGoodies(), expected) && !h.m_applyingGoody, "archived category counters");
         expect(f.gameplay.seed == entry.after_seed && f.gameplay.calls == entry.after_calls,
                "archived RNG endpoints");
         expect(f.xp.points == entry.xp && f.xp.level == 2, "archived Scout XP");
@@ -979,5 +998,3 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x2b06290 Goody_Hut::~Goody_Hut

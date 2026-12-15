@@ -35,7 +35,7 @@ bool PlayerImprovements::GetItems(Simulation::Modifiers::Objects& items) {
     const auto it = data_.builder.players.find(player->GetID());
     if (it == data_.builder.players.end()) return true;
     const auto& plots = data_.objects.plots;
-    for (const auto id : it->second.improved) {
+    for (const auto id : it->second.Plots()) {
         const auto* plot = plots.map.GetPlot(id);
         if (!plot) continue;
         const auto& tile = plots.plots.at(plot->index);
