@@ -1,4 +1,6 @@
 #include "GameCore/Lua/IMapAreas.hpp"
+#include "GameCore/Lua/IMapArea.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
 
 namespace GameCore::Lua {
 
@@ -129,38 +131,14 @@ int32_t IMapAreas::lGetArea(lua_State * L) {
     xp2::unimplemented(0x2cc5770);
 }
 
-// XP2 pending 0x2cc57d0
-int32_t IMapAreas::lFindBiggestArea(lua_State * L) {
-    /* XP2 assembly
-    0x2cc57d0: push   rbp
-    0x2cc57d1: push   r14
-    0x2cc57d3: push   rbx
-    0x2cc57d4: mov    rbp,rdi
-    0x2cc57d7: mov    r14d,0x1
-    0x2cc57dd: mov    esi,0x1
-    0x2cc57e2: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2cc57e7: mov    ebx,eax
-    0x2cc57e9: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc57ee: mov    rcx,QWORD PTR [rax]
-    0x2cc57f1: mov    rdi,rax
-    0x2cc57f4: call   QWORD PTR [rcx+0xe0]
-    0x2cc57fa: movzx  esi,bl
-    0x2cc57fd: mov    rdi,rax
-    0x2cc5800: call   1e4d0b0 <GameCore::Map::Area::Container::FindBiggestArea(bool) const@plt>
-    0x2cc5805: test   rax,rax
-    0x2cc5808: je     2cc5817
-    0x2cc580a: mov    rdi,rbp
-    0x2cc580d: mov    rsi,rax
-    0x2cc5810: call   1f308c0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapArea, GameCore::Map::Area::Instance>::Push(lua_State*, GameCore::Map::Area::Instance*)@plt>
-    0x2cc5815: jmp    2cc581a
-    0x2cc5817: xor    r14d,r14d
-    0x2cc581a: mov    eax,r14d
-    0x2cc581d: pop    rbx
-    0x2cc581e: pop    r14
-    0x2cc5820: pop    rbp
-    0x2cc5821: ret
-    */
-    xp2::unimplemented(0x2cc57d0);
+// Linux XP2 RVA 0x2cc57d0
+int32_t IMapAreas::lFindBiggestArea(lua_State* L) {
+    const bool water = lua_toboolean(L, 1);
+    auto& areas = ScriptMapBindings::Get(L).map.world.EditAreas();
+    const auto* area = areas.FindBiggestArea(water);
+    if (!area) return 0;
+    IMapArea::Push(L, areas.Get(area->GetID()));
+    return 1;
 }
 
 // XP2 pending 0x2cc5830

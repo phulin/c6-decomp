@@ -17,8 +17,7 @@ protected:
     static int32_t lMembersAux(lua_State * L);
     // XP2 declaration 0x2cc5770
     static int32_t lGetArea(lua_State * L);
-    // XP2 declaration 0x2cc57d0
-    static int32_t lFindBiggestArea(lua_State * L);
+    static int32_t lFindBiggestArea(lua_State* L);
     // XP2 declaration 0x2cc5830
     static int32_t lGetCount(lua_State * L);
     // XP2 declaration 0x2cc5860

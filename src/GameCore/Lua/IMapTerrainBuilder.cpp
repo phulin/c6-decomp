@@ -1,4 +1,9 @@
 #include "GameCore/Lua/IMapTerrainBuilder.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Continent.hpp"
+#include "GameCore/Definition/Map.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -44,33 +49,13 @@ void IMapTerrainBuilder::RegisterMembers(lua_State* L) {
     RegisterMethod(L, lGenerateFloodplains, "GenerateFloodplains");
 }
 
-// XP2 pending 0x2ccde10
-int32_t IMapTerrainBuilder::lGetInlandCorner(lua_State * L) {
-    /* XP2 assembly
-    0x2ccde10: push   r14
-    0x2ccde12: push   rbx
-    0x2ccde13: push   rax
-    0x2ccde14: mov    rbx,rdi
-    0x2ccde17: mov    esi,0x1
-    0x2ccde1c: mov    edx,0x1
-    0x2ccde21: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ccde26: mov    r14,rax
-    0x2ccde29: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2ccde2e: mov    rdi,rax
-    0x2ccde31: call   1f235f0 <GameCore::Map::Instance::GetTerrainBuilder()@plt>
-    0x2ccde36: mov    rdi,rax
-    0x2ccde39: mov    rsi,r14
-    0x2ccde3c: call   1fb7740 <GameCore::Map::Terrain::Builder::GetInlandCorner(GameCore::Map::Plot::Instance const*)@plt>
-    0x2ccde41: mov    rdi,rbx
-    0x2ccde44: mov    rsi,rax
-    0x2ccde47: call   1f48b30 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::Push(lua_State*, GameCore::Map::Plot::Instance*)@plt>
-    0x2ccde4c: mov    eax,0x1
-    0x2ccde51: add    rsp,0x8
-    0x2ccde55: pop    rbx
-    0x2ccde56: pop    r14
-    0x2ccde58: ret
-    */
-    xp2::unimplemented(0x2ccde10);
+// Linux XP2 RVA 0x2ccde10
+int32_t IMapTerrainBuilder::lGetInlandCorner(lua_State* L) {
+    auto* plot = IMapPlot::GetInstance(L, 1);
+    auto& host = ScriptMapBindings::Get(L);
+    const auto* corner = host.map.world.GetTerrainBuilder().GetInlandCorner(plot->plot);
+    IMapPlot::Push(L, host.PlotView(corner));
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cce190
@@ -105,80 +90,42 @@ int32_t IMapTerrainBuilder::lSetContinentType(lua_State* L) {
     return 0;
 }
 
-// XP2 pending 0x2cce320
-int32_t IMapTerrainBuilder::lGetFractalFlags(lua_State * L) {
-    /* XP2 assembly
-    0x2cce320: push   rbp
-    0x2cce321: push   rbx
-    0x2cce322: push   rax
-    0x2cce323: mov    rbx,rdi
-    0x2cce326: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cce32b: mov    rdi,rax
-    0x2cce32e: call   1e716b0 <GameCore::Map::Instance::GetTerrainBuilder() const@plt>
-    0x2cce333: mov    rdi,rax
-    0x2cce336: call   1f66290 <GameCore::Map::Terrain::Builder::GetFractalFlags() const@plt>
-    0x2cce33b: mov    ebp,eax
-    0x2cce33d: xor    esi,esi
-    0x2cce33f: mov    edx,0x2
-    0x2cce344: mov    rdi,rbx
-    0x2cce347: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cce34c: test   bpl,0x1
-    0x2cce350: je     2cce373
-    0x2cce352: mov    esi,0x1
-    0x2cce357: mov    rdi,rbx
-    0x2cce35a: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cce35f: lea    rdx,[rip+0x2b0a6e]        # 2f7edd4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0xb4>
-    0x2cce366: mov    esi,0xfffffffe
-    0x2cce36b: mov    rdi,rbx
-    0x2cce36e: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cce373: test   bpl,0x2
-    0x2cce377: je     2cce39a
-    0x2cce379: mov    esi,0x1
-    0x2cce37e: mov    rdi,rbx
-    0x2cce381: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cce386: lea    rdx,[rip+0x2b0a53]        # 2f7ede0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0xc0>
-    0x2cce38d: mov    esi,0xfffffffe
-    0x2cce392: mov    rdi,rbx
-    0x2cce395: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cce39a: mov    eax,0x1
-    0x2cce39f: add    rsp,0x8
-    0x2cce3a3: pop    rbx
-    0x2cce3a4: pop    rbp
-    0x2cce3a5: ret
-    */
-    xp2::unimplemented(0x2cce320);
+// Linux XP2 RVA 0x2cce320
+int32_t IMapTerrainBuilder::lGetFractalFlags(lua_State* L) {
+    const auto& world = ScriptMapBindings::Get(L).map.world;
+    const int flags = world.GetTerrainBuilder().GetFractalFlags();
+    lua_createtable(L, 0, 2);
+    if (flags & 1) {
+        lua_pushboolean(L, true);
+        lua_setfield(L, -2, "FRAC_WRAP_X");
+    }
+    if (flags & 2) {
+        lua_pushboolean(L, true);
+        lua_setfield(L, -2, "FRAC_WRAP_Y");
+    }
+    return 1;
 }
 
-// XP2 pending 0x2cce3b0
-int32_t IMapTerrainBuilder::lAnalyzeChokepoints(lua_State * L) {
-    /* XP2 assembly
-    0x2cce3b0: push   rax
-    0x2cce3b1: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2cce3b6: mov    rdi,rax
-    0x2cce3b9: call   1f235f0 <GameCore::Map::Instance::GetTerrainBuilder()@plt>
-    0x2cce3be: mov    rdi,rax
-    0x2cce3c1: call   1f984c0 <GameCore::Map::Terrain::Builder::AnalyzeChokepoints()@plt>
-    0x2cce3c6: xor    eax,eax
-    0x2cce3c8: pop    rcx
-    0x2cce3c9: ret
-    */
-    xp2::unimplemented(0x2cce3b0);
+// Linux XP2 RVA 0x2cce3b0
+int32_t IMapTerrainBuilder::lAnalyzeChokepoints(lua_State* L) {
+    ScriptMapBindings::Get(L).map.world.GetTerrainBuilder().AnalyzeChokepoints();
+    return 0;
 }
 
-// XP2 pending 0x2cce3d0
-int32_t IMapTerrainBuilder::lStampContinents(lua_State * L) {
-    /* XP2 assembly
-    0x2cce3d0: push   rax
-    0x2cce3d1: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2cce3d6: mov    rdi,rax
-    0x2cce3d9: call   1f235f0 <GameCore::Map::Instance::GetTerrainBuilder()@plt>
-    0x2cce3de: mov    rdi,rax
-    0x2cce3e1: call   1e5ec80 <GameCore::Map::Terrain::Builder::StampContinents()@plt>
-    0x2cce3e6: xor    eax,eax
-    0x2cce3e8: pop    rcx
-    0x2cce3e9: ret
-    */
-    xp2::unimplemented(0x2cce3d0);
+// Linux XP2 RVA 0x2cce3d0
+int32_t IMapTerrainBuilder::lStampContinents(lua_State* L) {
+    auto& world = ScriptMapBindings::Get(L).map.world;
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
+        return luaL_error(L, "Missing map definitions.");
+    const auto* size = Definitions::GetMapDefinitions().At(world.grid.GetMapSize());
+    if (!size) return luaL_error(L, "Invalid map size.");
+    const auto& continents = Definitions::GetContinentDefinitions();
+    if (!continents.size()) return luaL_error(L, "Missing continent definitions.");
+    std::vector<int> types;
+    types.reserve(continents.size());
+    for (const auto& row : continents) types.push_back(int(row->GetCollectionIndex()));
+    world.GetTerrainBuilder().StampContinents(size->GetContinents(), types);
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cce3f0

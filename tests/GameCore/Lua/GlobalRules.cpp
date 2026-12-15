@@ -1,4 +1,8 @@
 #include "GameCore/Lua/IUnit.hpp"
+#include "GameCore/Lua/IMapTerrainBuilder.hpp"
+#include "GameCore/Lua/IMapAreaBuilder.hpp"
+#include "GameCore/Definition/Map.hpp"
+#include "GameCore/Definition/Continent.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -77,6 +81,61 @@ void add(const def::DefinitionCollectionWithTypeIndex<Row>& rows, std::uint32_t 
     row->SetCollectionIndex(rows.size());
     row.get()->*field = hash;
     const_cast<def::DefinitionCollectionWithTypeIndex<Row>&>(rows).push_back(std::move(row));
+}
+
+void mapDefinitions() {
+    Fixture f(9, 5);
+    f.land.lake_max_size = 1;
+    f.world.Initialize();
+    Test::DefinitionContext context{f.game};
+    auto& repo = *(context.context.m_pkDefinitions = std::make_unique<def::Repository>());
+    auto size = std::make_unique<def::Map>();
+    size->SetCollectionIndex(0);
+    size->SetContinents(1);
+    const_cast<def::MapCollection&>(repo.GetMapDefinitions()).push_back(std::move(size));
+    for (Hash hash : {101u, 102u, 103u}) add(repo.GetContinentDefinitions(), &def::Continent::m_ContinentTypeHash, hash);
+    f.map_rng.Initialize(0);
+    GameCore::Map::River::Manager rivers{f.yields};
+    lua::ScriptMapBindings host{{f.world}, rivers};
+    std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
+    auto* L = state.get();
+    check(L, "map definitions Lua state");
+    luaL_openlibs(L);
+    host.Bind(L);
+    lua::IMap::Register(L);
+    lua::IMapTerrainBuilder::Register(L);
+    lua::IMapAreaBuilder::Register(L);
+    f.world.RestoreMapSize(1);
+    run(L, R"(
+        T = TerrainBuilder
+        assert(not pcall(T.StampContinents) and #Map.GetContinentsInUse() == 0)
+        assert(next(T.GetFractalFlags()) == nil)
+        for i=0,44 do T.SetTerrainType(i,i < 9 and 3 or 0) end
+        AreaBuilder.Recalculate()
+        assert(select('#',T.AnalyzeChokepoints()) == 0)
+    )");
+    const auto& regions = f.world.GetRegionBuilder();
+    check(regions.container.GetCount() == 1 && regions.container.Get(0)->plots == 36 &&
+          !regions.owners[0] && regions.owners[9] && !f.map_rng.calls, "chokepoints use live areas");
+    f.world.RestoreMapSize(0);
+    run(L, R"(
+        assert(select('#',T.StampContinents()) == 0)
+        local used = Map.GetContinentsInUse()
+        assert(#used == 1 and used[1] == 0)
+        local plots = Map.GetContinentPlots(used[1])
+        assert(#plots == 36 and plots[1] == 9 and plots[36] == 44)
+        assert(#Map.GetContinentPlots(99) == 0)
+        assert(table.concat(Map.GetContinentPlots(-1),',') == '0,1,2,3,4,5,6,7,8')
+        T.SetContinentType(Map.GetPlotByIndex(10),2)
+        T.SetContinentType(Map.GetPlotByIndex(9),1)
+        T.SetContinentType(Map.GetPlotByIndex(11),9)
+        assert(table.concat(Map.GetContinentsInUse(),',') == '0,1,2')
+        assert(Map.GetContinentPlots(nil)[1] == 12 and Map.GetContinentPlots('2')[1] == 10)
+    )");
+    check(f.yields.plots[44].continent == 0 && f.cities.plots[44].continent == 0 &&
+          f.cities.plots[0].continent == -1 && f.map_rng.calls == 3 && !f.gameplay.calls,
+          "repository-order shuffle updates both live views and only the map RNG");
+    GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
 }
 
 void game_state() {
@@ -453,6 +512,7 @@ void exercise() {
 
 int main() {
     try {
+        mapDefinitions();
         game_state();
         exercise();
     } catch (const std::exception& error) {

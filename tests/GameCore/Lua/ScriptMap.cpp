@@ -1,4 +1,5 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Lua/IMapAreas.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "Simulation/Components/Context.hpp"
@@ -230,6 +231,144 @@ void climate_queries() {
     )");
     check(!f.gameplay.calls && !f.map_rng.calls && f.gameplay.seed == gameSeed && f.map_rng.seed == mapSeed,
           "climate queries and coastal calls preserve both RNG streams");
+}
+
+void stockMap() {
+    Fixture f(5, 4, true);
+    f.build.definitions[1].terrains = {{0}};
+    f.land.lake_max_size = 1;
+    f.world.Initialize();
+    f.world.RestoreMapSize(0x80000007u);
+    f.map_rng.Initialize(1);
+    GameCore::Map::River::Manager rivers{f.yields};
+    lua::ScriptMapBindings host{{f.world}, rivers};
+    std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
+    auto* L = state.get();
+    check(L, "stock map Lua state");
+    luaL_openlibs(L);
+    host.Bind(L);
+    lua::IMap::Register(L);
+    lua::IMapAreas::Register(L);
+    lua::IMapAreaBuilder::Register(L);
+    lua::IMapTerrainBuilder::Register(L);
+    lua::IMapImprovementBuilder::Register(L);
+    run(L, R"(
+        T, I = TerrainBuilder, ImprovementBuilder
+        assert(Map.GetMapSize() == -2147483641)
+        assert(Map.GetPlotDistance(nil, '4') == 1 and Map.GetPlotDistance(0,1,4,1) == 1)
+        assert(Map.GetPlotDistance() == 5 and Map.GetPlotDistance(1,2,3) == 5)
+        local at = Map.GetPlotXYWithRangeCheck
+        assert(at(0,1,-1,0,1) == Map.GetPlot(4,1) and at() == Map.GetPlot(0,0))
+        assert(at(1,1,0,1,1) == Map.GetPlot(2,2))
+        assert(at(1,1,1,1,1) == nil and select('#',at(1,1,1,1,1)) == 1)
+        assert(at(0,0,0,-1,1) == nil and at(0,0,0,0,-1) == nil)
+        assert(select('#',Areas.FindBiggestArea(false)) == 0)
+        local flags = T.GetFractalFlags()
+        assert(flags.FRAC_WRAP_X == true and flags.FRAC_WRAP_Y == nil)
+        p = Map.GetPlotByIndex(6)
+        for _,fn in ipairs({Map.FindSecondContinent,Map.FindWater,I.CanHaveImprovement}) do
+            assert(not pcall(fn,nil,1,-1) and not pcall(fn,p,{},-1))
+        end
+        assert(not pcall(I.CanHaveImprovement,p,1) and not pcall(T.GetInlandCorner,{}))
+        for i=0,19 do T.SetTerrainType(i,0) end
+        assert(I.CanHaveImprovement(p,'1',-1) and not I.CanHaveImprovement(p,99,-1))
+        assert(T.GetInlandCorner(p) == Map.GetAdjacentPlot(1,1,0))
+        assert(not Map.FindWater(p,1) and not Map.FindSecondContinent(p,3))
+        for i=0,19 do T.SetTerrainType(i,3) end
+        local function corner(...) assert(select('#',...) == 1 and ... == nil) end
+        corner(T.GetInlandCorner(p))
+        assert(not I.CanHaveImprovement(p,1,-1))
+        for i=0,19 do if i ~= 7 then T.SetTerrainType(i,0) end end
+        AreaBuilder.Recalculate()
+        local land, lake = Areas.FindBiggestArea(false), Areas.FindBiggestArea(0)
+        assert(land == p:GetArea() and land:GetPlotCount() == 19)
+        assert(lake == Map.GetPlotByIndex(7):GetArea() and lake:IsWater() and lake:GetPlotCount() == 1)
+        assert(not Map.FindWater(p,0) and Map.FindWater(p,'1') and Map.FindWater(p,0,true))
+        assert(not Map.FindWater(p,-1,true))
+        for i=0,19 do T.SetContinentType(Map.GetPlotByIndex(i),2) end
+        assert(not Map.FindSecondContinent(p,1))
+        T.SetContinentType(Map.GetPlotByIndex(11),1)
+        assert(Map.FindSecondContinent(p,'1') and not Map.FindSecondContinent(p,0))
+        assert(not Map.FindSecondContinent(Map.GetPlotByIndex(7),3))
+        assert(not pcall(Map.GetContinentsInUse) and not pcall(T.StampContinents))
+    )");
+    GameCore::Random expected;
+    expected.Initialize(1);
+    for (int i = 0; i < 2; ++i)
+        for (int bound = 4; bound; --bound) expected.Get(bound);
+    check(f.map_rng.calls == 8 && f.map_rng.seed == expected.seed && !f.gameplay.calls,
+          "inland corners each draw four times on the map stream");
+}
+
+void startRegions() {
+    Fixture f;
+    f.defs.terrains[0].hash = 6000;
+    f.defs.features[1].hash = 0x5bec0394;
+    f.defs.yields = {{py::food}, {py::production}};
+    f.defs.terrain_changes = {{6000, {py::food, 2}}};
+    f.land.lake_max_size = 1;
+    auto& starts = f.world.GetStartPositioner();
+    starts.parameters = {.gold_exchange=4, .coast=0, .fresh_water=0};
+    f.world.Initialize();
+    GameCore::Map::River::Manager rivers{f.yields};
+    lua::ScriptMapBindings host{{f.world}, rivers};
+    std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
+    auto* L = state.get();
+    check(L, "starting regions Lua state");
+    luaL_openlibs(L);
+    host.Bind(L);
+    lua::IMap::Register(L);
+    lua::IMapAreaBuilder::Register(L);
+    lua::IMapTerrainBuilder::Register(L);
+    lua::IMapStartPositioner::Register(L);
+    run(L, R"(
+        S, T = StartPositioner, TerrainBuilder
+        for i=0,19 do T.SetTerrainType(i,i == 7 and 3 or 0) end
+        AreaBuilder.Recalculate()
+        for i=0,19 do T.SetContinentType(Map.GetPlotByIndex(i),i == 11 and 3 or 2) end
+        assert(Map.GetPlotByIndex(7):GetContinentType() == 2)
+        assert(S.GetNumMajorCivStarts() == 0 and S.GetNumMinorCivStarts() == 0)
+        assert(not pcall(S.DivideMapIntoMajorRegions,{},1,1))
+        assert(not pcall(S.DivideMapIntoMajorRegions,1,nil,1))
+        assert(not pcall(S.DivideMapIntoMajorRegions,1,1))
+        assert(not pcall(S.DivideMapIntoMinorRegions,{}))
+        assert(select('#',S.DivideMapIntoMajorRegions('1',10,1,true)) == 0)
+        assert(S.GetNumMajorCivStarts() == 1 and S.GetNumMinorCivStarts() == 1)
+        local info = S.GetMajorCivStartInfo(nil)
+        assert(info.ContinentType == 2 and info.Fertility == 144 and info.TotalPlots == 20)
+        assert(info.NorthEdge == 3 and info.SouthEdge == 0 and info.WestEdge == 0 and info.EastEdge == 4)
+        mass = info.LandmassID
+        major = '0,1,2,3,4,5,6,8,9,10,12,13,14,15,16,17,18,19'
+        assert(table.concat(S.GetMajorCivStartPlots('0'),',') == major)
+        assert(S.GetPlotFertility(Map.GetPlotByIndex(0):GetIndex(),-1) == 8)
+        assert(S.GetPlotFertility(nil,'0',false) == 8 and S.GetPlotFertility(0,0,0) == 6)
+        assert(not pcall(S.GetPlotFertility,20,-1) and not pcall(S.GetPlotFertility,0,{}))
+        assert(not pcall(S.GetPlotFertility,0,1))
+        assert(not pcall(S.MarkMajorRegionUsed,nil) and not pcall(S.MarkMajorRegionUsed,1))
+        assert(select('#',S.MarkMajorRegionUsed('0')) == 0)
+        assert(select('#',S.DivideMapIntoMinorRegions(1)) == 0)
+        assert(S.GetNumMinorCivStarts() == 2)
+        assert(S.GetMinorCivStartInfo(0).Fertility == 144 and S.GetMinorCivStartInfo(1).Fertility == 8)
+        local other = S.GetMinorCivStartInfo(1)
+        assert(other.ContinentType == 3 and other.LandmassID == mass and other.TotalPlots == 1)
+        assert(other.NorthEdge == 2 and other.SouthEdge == 2 and other.WestEdge == 1 and other.EastEdge == 1)
+        assert(table.concat(S.GetMinorCivStartPlots(0),',') == major)
+        assert(table.concat(S.GetMinorCivStartPlots(1),',') == '11')
+        for _,fn in ipairs({S.GetMajorCivStartInfo,S.GetMajorCivStartPlots,
+                            S.GetMinorCivStartInfo,S.GetMinorCivStartPlots}) do
+            assert(select('#',fn(2)) == 0 and select('#',fn(-1)) == 0)
+        end
+    )");
+    lua_getfield(L, lua::detail::globals, "mass");
+    check(lua_tointeger(L, -1) == f.world.View(0).GetLandmass()->GetID() &&
+          starts.majors[0].used && !starts.minors[0].used && !starts.minors[1].used,
+          "landmass identity and independent minor copies after marking a major region");
+    lua_settop(L, 0);
+    run(L, R"(
+        S.DivideMapIntoMajorRegions(1,-1,1)
+        assert(S.GetNumMajorCivStarts() == 0 and S.GetNumMinorCivStarts() == 2)
+    )");
+    check(!f.gameplay.calls && !f.map_rng.calls, "region queries and division consume no RNG");
 }
 
 void generation() {
@@ -752,6 +891,8 @@ void exercise() {
 
 int main() {
     try {
+        stockMap();
+        startRegions();
         climate_queries();
         generation();
         builders();

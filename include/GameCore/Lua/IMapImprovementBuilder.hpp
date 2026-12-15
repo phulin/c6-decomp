@@ -14,8 +14,7 @@ protected:
     static int32_t lSetImprovementType(lua_State* L);
     // XP2 declaration 0x2cc6ad0
     static int32_t lSetImprovementPillaged(lua_State * L);
-    // XP2 declaration 0x2cc6b30
-    static int32_t lCanHaveImprovement(lua_State * L);
+    static int32_t lCanHaveImprovement(lua_State* L);
 public:
     static const char* GetInstanceName();
 };

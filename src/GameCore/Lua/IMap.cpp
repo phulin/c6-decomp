@@ -1,4 +1,9 @@
 #include "GameCore/Lua/IMap.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Lua/IMapPlot.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
 
 namespace GameCore::Lua {
 
@@ -44,77 +49,21 @@ void IMap::RegisterMembers(lua_State* L) {
     RegisterMethod(L, lGetUnitsAt, "GetUnitsAt");
 }
 
-// XP2 pending 0x2cc3530
-int32_t IMap::lFindWater(lua_State * L) {
-    /* XP2 assembly
-    0x2cc3530: push   rbp
-    0x2cc3531: push   r15
-    0x2cc3533: push   r14
-    0x2cc3535: push   rbx
-    0x2cc3536: push   rax
-    0x2cc3537: mov    rbx,rdi
-    0x2cc353a: mov    esi,0x1
-    0x2cc353f: mov    edx,0x1
-    0x2cc3544: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc3549: mov    r14,rax
-    0x2cc354c: mov    esi,0x2
-    0x2cc3551: mov    rdi,rbx
-    0x2cc3554: call   1ef7830 <luaL_checkinteger(lua_State*, int)@plt>
-    0x2cc3559: mov    ebp,eax
-    0x2cc355b: mov    esi,0x3
-    0x2cc3560: mov    rdi,rbx
-    0x2cc3563: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2cc3568: mov    r15d,eax
-    0x2cc356b: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc3570: movzx  ecx,r15b
-    0x2cc3574: mov    rdi,rax
-    0x2cc3577: mov    rsi,r14
-    0x2cc357a: mov    edx,ebp
-    0x2cc357c: call   1f6a570 <GameCore::Map::IInstance::FindWater(GameCore::Map::Plot::Instance*, int, bool) const@plt>
-    0x2cc3581: movzx  esi,al
-    0x2cc3584: mov    rdi,rbx
-    0x2cc3587: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cc358c: mov    eax,0x1
-    0x2cc3591: add    rsp,0x8
-    0x2cc3595: pop    rbx
-    0x2cc3596: pop    r14
-    0x2cc3598: pop    r15
-    0x2cc359a: pop    rbp
-    0x2cc359b: ret
-    */
-    xp2::unimplemented(0x2cc3530);
+// Linux XP2 RVA 0x2cc3530
+int32_t IMap::lFindWater(lua_State* L) {
+    auto* plot = IMapPlot::GetInstance(L, 1);
+    const int range = int(luaL_checkinteger(L, 2));
+    const bool fresh = lua_toboolean(L, 3);
+    lua_pushboolean(L, ScriptMapBindings::Get(L).map.world.FindWater(&plot->plot, range, fresh));
+    return 1;
 }
 
-// XP2 pending 0x2cc35a0
-int32_t IMap::lFindSecondContinent(lua_State * L) {
-    /* XP2 assembly
-    0x2cc35a0: push   rbp
-    0x2cc35a1: push   r14
-    0x2cc35a3: push   rbx
-    0x2cc35a4: mov    rbx,rdi
-    0x2cc35a7: mov    esi,0x1
-    0x2cc35ac: mov    edx,0x1
-    0x2cc35b1: call   1fb5240 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cc35b6: mov    r14,rax
-    0x2cc35b9: mov    esi,0x2
-    0x2cc35be: mov    rdi,rbx
-    0x2cc35c1: call   1ef7830 <luaL_checkinteger(lua_State*, int)@plt>
-    0x2cc35c6: mov    ebp,eax
-    0x2cc35c8: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc35cd: mov    rdi,rax
-    0x2cc35d0: mov    rsi,r14
-    0x2cc35d3: mov    edx,ebp
-    0x2cc35d5: call   1ec83d0 <GameCore::Map::IInstance::FindSecondContinent(GameCore::Map::Plot::Instance*, int) const@plt>
-    0x2cc35da: movzx  esi,al
-    0x2cc35dd: mov    rdi,rbx
-    0x2cc35e0: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2cc35e5: mov    eax,0x1
-    0x2cc35ea: pop    rbx
-    0x2cc35eb: pop    r14
-    0x2cc35ed: pop    rbp
-    0x2cc35ee: ret
-    */
-    xp2::unimplemented(0x2cc35a0);
+// Linux XP2 RVA 0x2cc35a0
+int32_t IMap::lFindSecondContinent(lua_State* L) {
+    auto* plot = IMapPlot::GetInstance(L, 1);
+    const int range = int(luaL_checkinteger(L, 2));
+    lua_pushboolean(L, ScriptMapBindings::Get(L).map.world.FindSecondContinent(&plot->plot, range));
+    return 1;
 }
 
 // XP2 pending 0x2cc38c0
@@ -182,22 +131,10 @@ int32_t IMap::lGetPlotIndex(lua_State * L) {
     xp2::unimplemented(0x2cc3920);
 }
 
-// XP2 pending 0x2cc3990
-int32_t IMap::lGetMapSize(lua_State * L) {
-    /* XP2 assembly
-    0x2cc3990: push   rbx
-    0x2cc3991: mov    rbx,rdi
-    0x2cc3994: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc3999: mov    rdi,rax
-    0x2cc399c: call   1f1c360 <GameCore::Map::IInstance::GetMapSize() const@plt>
-    0x2cc39a1: mov    rdi,rbx
-    0x2cc39a4: mov    esi,eax
-    0x2cc39a6: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc39ab: mov    eax,0x1
-    0x2cc39b0: pop    rbx
-    0x2cc39b1: ret
-    */
-    xp2::unimplemented(0x2cc3990);
+// Linux XP2 RVA 0x2cc3990
+int32_t IMap::lGetMapSize(lua_State* L) {
+    lua_pushinteger(L, int(ScriptMapBindings::Get(L).map.world.grid.GetMapSize()));
+    return 1;
 }
 
 // XP2 pending 0x2cc39c0
@@ -285,138 +222,32 @@ int32_t IMap::lGetMaxPlotDistance(lua_State * L) {
     xp2::unimplemented(0x2cc3a70);
 }
 
-// XP2 pending 0x2cc3aa0
-int32_t IMap::lGetPlotDistance(lua_State * L) {
-    /* XP2 assembly
-    0x2cc3aa0: push   rbp
-    0x2cc3aa1: push   r15
-    0x2cc3aa3: push   r14
-    0x2cc3aa5: push   r12
-    0x2cc3aa7: push   rbx
-    0x2cc3aa8: mov    rbx,rdi
-    0x2cc3aab: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cc3ab0: cmp    eax,0x2
-    0x2cc3ab3: jne    2cc3ae8
-    0x2cc3ab5: mov    esi,0x1
-    0x2cc3aba: mov    rdi,rbx
-    0x2cc3abd: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc3ac2: mov    r14d,eax
-    0x2cc3ac5: mov    esi,0x2
-    0x2cc3aca: mov    rdi,rbx
-    0x2cc3acd: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc3ad2: mov    ebp,eax
-    0x2cc3ad4: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc3ad9: mov    rdi,rax
-    0x2cc3adc: mov    esi,r14d
-    0x2cc3adf: mov    edx,ebp
-    0x2cc3ae1: call   1f6d170 <GameCore::Map::IInstance::GetPlotDistance(int, int) const@plt>
-    0x2cc3ae6: jmp    2cc3b5c
-    0x2cc3ae8: mov    rdi,rbx
-    0x2cc3aeb: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2cc3af0: cmp    eax,0x4
-    0x2cc3af3: jne    2cc3b4f
-    0x2cc3af5: mov    esi,0x1
-    0x2cc3afa: mov    rdi,rbx
-    0x2cc3afd: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc3b02: mov    r14d,eax
-    0x2cc3b05: mov    esi,0x2
-    0x2cc3b0a: mov    rdi,rbx
-    0x2cc3b0d: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc3b12: mov    r15d,eax
-    0x2cc3b15: mov    esi,0x3
-    0x2cc3b1a: mov    rdi,rbx
-    0x2cc3b1d: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc3b22: mov    r12d,eax
-    0x2cc3b25: mov    esi,0x4
-    0x2cc3b2a: mov    rdi,rbx
-    0x2cc3b2d: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc3b32: mov    ebp,eax
-    0x2cc3b34: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc3b39: mov    rdi,rax
-    0x2cc3b3c: mov    esi,r14d
-    0x2cc3b3f: mov    edx,r15d
-    0x2cc3b42: mov    ecx,r12d
-    0x2cc3b45: mov    r8d,ebp
-    0x2cc3b48: call   1eb8a80 <GameCore::Map::IInstance::GetPlotDistance(int, int, int, int) const@plt>
-    0x2cc3b4d: jmp    2cc3b5c
-    0x2cc3b4f: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc3b54: mov    rdi,rax
-    0x2cc3b57: call   1f26a80 <GameCore::Map::IInstance::GetGridWidth() const@plt>
-    0x2cc3b5c: mov    rdi,rbx
-    0x2cc3b5f: mov    esi,eax
-    0x2cc3b61: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc3b66: mov    eax,0x1
-    0x2cc3b6b: pop    rbx
-    0x2cc3b6c: pop    r12
-    0x2cc3b6e: pop    r14
-    0x2cc3b70: pop    r15
-    0x2cc3b72: pop    rbp
-    0x2cc3b73: ret
-    */
-    xp2::unimplemented(0x2cc3aa0);
+// Linux XP2 RVA 0x2cc3aa0
+int32_t IMap::lGetPlotDistance(lua_State* L) {
+    const auto& grid = ScriptMapBindings::Get(L).map.world.grid;
+    const int count = lua_gettop(L);
+    if (count == 2) {
+        const int first = int(lua_tointeger(L, 1)), second = int(lua_tointeger(L, 2));
+        lua_pushinteger(L, grid.GetPlotDistance(first, second));
+    } else if (count == 4) {
+        const int x1 = int(lua_tointeger(L, 1)), y1 = int(lua_tointeger(L, 2));
+        const int x2 = int(lua_tointeger(L, 3)), y2 = int(lua_tointeger(L, 4));
+        lua_pushinteger(L, grid.GetPlotDistance(x1, y1, x2, y2));
+    } else {
+        lua_pushinteger(L, grid.GetGridWidth());
+    }
+    return 1;
 }
 
-// XP2 pending 0x2cc3b80
-int32_t IMap::lGetPlotXYWithRangeCheck(lua_State * L) {
-    /* XP2 assembly
-    0x2cc3b80: push   rbp
-    0x2cc3b81: push   r15
-    0x2cc3b83: push   r14
-    0x2cc3b85: push   r13
-    0x2cc3b87: push   r12
-    0x2cc3b89: push   rbx
-    0x2cc3b8a: sub    rsp,0x18
-    0x2cc3b8e: mov    rbx,rdi
-    0x2cc3b91: mov    esi,0x1
-    0x2cc3b96: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc3b9b: mov    ebp,eax
-    0x2cc3b9d: mov    esi,0x2
-    0x2cc3ba2: mov    rdi,rbx
-    0x2cc3ba5: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc3baa: mov    r13d,eax
-    0x2cc3bad: mov    esi,0x3
-    0x2cc3bb2: mov    rdi,rbx
-    0x2cc3bb5: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc3bba: mov    DWORD PTR [rsp+0x4],eax
-    0x2cc3bbe: mov    esi,0x4
-    0x2cc3bc3: mov    rdi,rbx
-    0x2cc3bc6: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc3bcb: mov    r12d,eax
-    0x2cc3bce: mov    esi,0x5
-    0x2cc3bd3: mov    rdi,rbx
-    0x2cc3bd6: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc3bdb: mov    r15d,eax
-    0x2cc3bde: lea    r14,[rsp+0x10]
-    0x2cc3be3: mov    rdi,r14
-    0x2cc3be6: mov    esi,ebp
-    0x2cc3be8: mov    edx,r13d
-    0x2cc3beb: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
-    0x2cc3bf0: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc3bf5: mov    rbp,rax
-    0x2cc3bf8: lea    r13,[rsp+0x8]
-    0x2cc3bfd: mov    rdi,r13
-    0x2cc3c00: mov    rsi,r14
-    0x2cc3c03: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2cc3c08: mov    rdi,rbp
-    0x2cc3c0b: mov    rsi,r13
-    0x2cc3c0e: mov    edx,DWORD PTR [rsp+0x4]
-    0x2cc3c12: mov    ecx,r12d
-    0x2cc3c15: mov    r8d,r15d
-    0x2cc3c18: call   1f786b0 <GameCore::Map::IInstance::GetPlotFromDeltaWithRangeCheck(GameCore::PlotCoord, int, int, int) const@plt>
-    0x2cc3c1d: mov    rdi,rbx
-    0x2cc3c20: mov    rsi,rax
-    0x2cc3c23: call   1f48b30 <GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::Push(lua_State*, GameCore::Map::Plot::Instance*)@plt>
-    0x2cc3c28: mov    eax,0x1
-    0x2cc3c2d: add    rsp,0x18
-    0x2cc3c31: pop    rbx
-    0x2cc3c32: pop    r12
-    0x2cc3c34: pop    r13
-    0x2cc3c36: pop    r14
-    0x2cc3c38: pop    r15
-    0x2cc3c3a: pop    rbp
-    0x2cc3c3b: ret
-    */
-    xp2::unimplemented(0x2cc3b80);
+// Linux XP2 RVA 0x2cc3b80
+int32_t IMap::lGetPlotXYWithRangeCheck(lua_State* L) {
+    const Simulation::PlotCoord origin{int(lua_tointeger(L, 1)), int(lua_tointeger(L, 2))};
+    const int dx = int(lua_tointeger(L, 3)), dy = int(lua_tointeger(L, 4));
+    const int range = int(lua_tointeger(L, 5));
+    auto& host = ScriptMapBindings::Get(L);
+    const auto* plot = host.map.world.grid.GetPlotFromDeltaWithRangeCheck(origin, dx, dy, range);
+    IMapPlot::Push(L, host.PlotView(plot));
+    return 1;
 }
 
 // XP2 pending 0x2cc3cb0
@@ -595,116 +426,35 @@ int32_t IMap::lGetNeighborPlots(lua_State * L) {
     xp2::unimplemented(0x2cc3e10);
 }
 
-// XP2 pending 0x2cc3ed0
-int32_t IMap::lGetContinentsInUse(lua_State * L) {
-    /* XP2 assembly
-    0x2cc3ed0: push   rbp
-    0x2cc3ed1: push   r15
-    0x2cc3ed3: push   r14
-    0x2cc3ed5: push   r12
-    0x2cc3ed7: push   rbx
-    0x2cc3ed8: mov    r15,rdi
-    0x2cc3edb: call   1f0ff20 <GameCore::Definitions::GetContinentDefinitions()@plt>
-    0x2cc3ee0: mov    rdi,rax
-    0x2cc3ee3: call   1e2a6d0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Continent>::GetCount() const@plt>
-    0x2cc3ee8: mov    r14d,eax
-    0x2cc3eeb: xor    ebp,ebp
-    0x2cc3eed: xor    edx,edx
-    0x2cc3eef: mov    rdi,r15
-    0x2cc3ef2: mov    esi,r14d
-    0x2cc3ef5: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cc3efa: test   r14d,r14d
-    0x2cc3efd: jle    2cc3f4e
-    0x2cc3eff: mov    r12d,0x1
-    0x2cc3f05: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2cc3f10: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2cc3f15: mov    rdi,rax
-    0x2cc3f18: mov    esi,ebp
-    0x2cc3f1a: call   1f00870 <GameCore::Map::Instance::GetContinentInUse(GameCore::ContinentTypes)@plt>
-    0x2cc3f1f: test   rax,rax
-    0x2cc3f22: je     2cc3f46
-    0x2cc3f24: mov    rdi,r15
-    0x2cc3f27: mov    esi,ebp
-    0x2cc3f29: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc3f2e: lea    ebx,[r12+0x1]
-    0x2cc3f33: mov    esi,0xfffffffe
-    0x2cc3f38: mov    rdi,r15
-    0x2cc3f3b: mov    edx,r12d
-    0x2cc3f3e: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cc3f43: mov    r12d,ebx
-    0x2cc3f46: add    ebp,0x1
-    0x2cc3f49: cmp    r14d,ebp
-    0x2cc3f4c: jne    2cc3f10
-    0x2cc3f4e: mov    eax,0x1
-    0x2cc3f53: pop    rbx
-    0x2cc3f54: pop    r12
-    0x2cc3f56: pop    r14
-    0x2cc3f58: pop    r15
-    0x2cc3f5a: pop    rbp
-    0x2cc3f5b: ret
-    */
-    xp2::unimplemented(0x2cc3ed0);
+// Linux XP2 RVA 0x2cc3ed0
+int32_t IMap::lGetContinentsInUse(lua_State* L) {
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
+        return luaL_error(L, "Missing continent definitions.");
+    const int count = int(Definitions::GetContinentDefinitions().GetCount());
+    auto& world = ScriptMapBindings::Get(L).map.world;
+    lua_createtable(L, count, 0);
+    int next = 1;
+    for (int i = 0; i < count; ++i) {
+        if (!world.GetContinentInUse(ContinentTypes{i})) continue;
+        lua_pushinteger(L, i);
+        lua_rawseti(L, -2, next++);
+    }
+    return 1;
 }
 
-// XP2 pending 0x2cc3f60
-int32_t IMap::lGetContinentPlots(lua_State * L) {
-    /* XP2 assembly
-    0x2cc3f60: push   rbp
-    0x2cc3f61: push   r15
-    0x2cc3f63: push   r14
-    0x2cc3f65: push   r13
-    0x2cc3f67: push   r12
-    0x2cc3f69: push   rbx
-    0x2cc3f6a: push   rax
-    0x2cc3f6b: mov    r14,rdi
-    0x2cc3f6e: mov    r13d,0x1
-    0x2cc3f74: mov    esi,0x1
-    0x2cc3f79: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2cc3f7e: mov    r15d,eax
-    0x2cc3f81: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc3f86: mov    rdi,rax
-    0x2cc3f89: call   1f5e000 <GameCore::Map::IInstance::GetPlotCount() const@plt>
-    0x2cc3f8e: mov    r12d,eax
-    0x2cc3f91: xor    ebp,ebp
-    0x2cc3f93: xor    edx,edx
-    0x2cc3f95: mov    rdi,r14
-    0x2cc3f98: mov    esi,r12d
-    0x2cc3f9b: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cc3fa0: test   r12d,r12d
-    0x2cc3fa3: jle    2cc3ff6
-    0x2cc3fa5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2cc3fb0: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2cc3fb5: mov    rcx,QWORD PTR [rax]
-    0x2cc3fb8: mov    rdi,rax
-    0x2cc3fbb: mov    esi,ebp
-    0x2cc3fbd: call   QWORD PTR [rcx+0x48]
-    0x2cc3fc0: mov    rdi,rax
-    0x2cc3fc3: call   1e22400 <GameCore::Map::Plot::Instance::GetContinentType() const@plt>
-    0x2cc3fc8: cmp    eax,r15d
-    0x2cc3fcb: jne    2cc3fee
-    0x2cc3fcd: mov    rdi,r14
-    0x2cc3fd0: mov    esi,ebp
-    0x2cc3fd2: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2cc3fd7: lea    ebx,[r13+0x1]
-    0x2cc3fdb: mov    esi,0xfffffffe
-    0x2cc3fe0: mov    rdi,r14
-    0x2cc3fe3: mov    edx,r13d
-    0x2cc3fe6: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2cc3feb: mov    r13d,ebx
-    0x2cc3fee: add    ebp,0x1
-    0x2cc3ff1: cmp    r12d,ebp
-    0x2cc3ff4: jne    2cc3fb0
-    0x2cc3ff6: mov    eax,0x1
-    0x2cc3ffb: add    rsp,0x8
-    0x2cc3fff: pop    rbx
-    0x2cc4000: pop    r12
-    0x2cc4002: pop    r13
-    0x2cc4004: pop    r14
-    0x2cc4006: pop    r15
-    0x2cc4008: pop    rbp
-    0x2cc4009: ret
-    */
-    xp2::unimplemented(0x2cc3f60);
+// Linux XP2 RVA 0x2cc3f60
+int32_t IMap::lGetContinentPlots(lua_State* L) {
+    const int type = int(lua_tointeger(L, 1));
+    const auto& world = ScriptMapBindings::Get(L).map.world;
+    const int count = int(world.grid.GetPlotCount());
+    lua_createtable(L, count, 0);
+    int next = 1;
+    for (int i = 0; i < count; ++i) {
+        if (world.View(i).tile().GetContinentType() != type) continue;
+        lua_pushinteger(L, i);
+        lua_rawseti(L, -2, next++);
+    }
+    return 1;
 }
 
 // XP2 pending 0x2cc4010
