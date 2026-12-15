@@ -320,14 +320,8 @@ bool DiplomacyAgendaEthiopianHighlands::Remove(const GameEffects::PlayerReferenc
     xp2::unimplemented(0x235fd90);
 }
 
-// XP2 pending 0x235fdb0
-bool DiplomacyAgendaEthiopianHighlands::SupportsRemove() const {
-    /* XP2 assembly
-    0x235fdb0: xor    eax,eax
-    0x235fdb2: ret
-    */
-    xp2::unimplemented(0x235fdb0);
-}
+// Linux XP2 RVA 0x235fdb0
+bool DiplomacyAgendaEthiopianHighlands::SupportsRemove() const { return false; }
 
 // XP2 pending 0x235fdc0
 void DiplomacyAgendaEthiopianHighlands::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -355,21 +349,6 @@ void DiplomacyAgendaEthiopianHighlands::PushTextArguments(GameEffects::Localized
     0x235fe07: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x235fdc0);
-}
-
-// XP2 pending 0x24d3f40
-DiplomacyAgendaEthiopianHighlands::DiplomacyAgendaEthiopianHighlands() {
-    /* XP2 assembly
-    0x24d3f40: push   rbx
-    0x24d3f41: mov    rbx,rdi
-    0x24d3f44: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x24d3f49: mov    rax,QWORD PTR [rip+0x1647dc0]        # 3b1bd10 <vtable for GameEffects::Effects::DiplomacyAgendaEthiopianHighlands+0xd5e78>
-    0x24d3f50: add    rax,0x10
-    0x24d3f54: mov    QWORD PTR [rbx],rax
-    0x24d3f57: pop    rbx
-    0x24d3f58: ret
-    */
-    xp2::unimplemented(0x24d3f40);
 }
 
 } // namespace GameEffects::Effects

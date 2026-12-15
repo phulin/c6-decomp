@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2433fb0
+// Linux XP2 RVA 0x2433fb0 0x24dada0
 class DiplomacyAgendaTrieuDefender : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -24,12 +24,9 @@ public:
     virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);
     // XP2 declaration 0x23650d0
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
-    // XP2 declaration 0x23650e0
-    virtual bool SupportsRemove() const;
+    bool SupportsRemove() const override;
     // XP2 declaration 0x23650f0
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x24dada0
-    DiplomacyAgendaTrieuDefender();
 private:
     int m_maxBonus;  // 0x78
     int m_maxPenalty;  // 0x7c

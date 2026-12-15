@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2433f20
+// Linux XP2 RVA 0x2433f20 0x24d9c40
 class DiplomacyAgendaParanoid : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -17,16 +17,12 @@ public:
     // XP2 declaration 0x2364340
     virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
-    // XP2 declaration 0x23645c0
-    virtual bool SupportsRemove() const;
+    bool SupportsRemove() const override;
     // XP2 declaration 0x23645d0
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
 protected:
     // XP2 declaration 0x2433f40
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
-public:
-    // XP2 declaration 0x24d9c40
-    DiplomacyAgendaParanoid();
 private:
     float m_DominantMilitaryPercentage;  // 0x78
     unsigned int m_NearbyCityRange;  // 0x7c

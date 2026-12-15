@@ -210,28 +210,7 @@ bool DiplomacyAgendaOpportunist::Remove(const GameEffects::PlayerReference & obj
     xp2::unimplemented(0x2363cc0);
 }
 
-// XP2 pending 0x2363cd0
-bool DiplomacyAgendaOpportunist::SupportsRemove() const {
-    /* XP2 assembly
-    0x2363cd0: xor    eax,eax
-    0x2363cd2: ret
-    */
-    xp2::unimplemented(0x2363cd0);
-}
-
-// XP2 pending 0x24d90a0
-DiplomacyAgendaOpportunist::DiplomacyAgendaOpportunist() {
-    /* XP2 assembly
-    0x24d90a0: push   rbx
-    0x24d90a1: mov    rbx,rdi
-    0x24d90a4: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x24d90a9: mov    rax,QWORD PTR [rip+0x1644200]        # 3b1d2b0 <vtable for GameEffects::Effects::DiplomacyAgendaOpportunist+0xd6998>
-    0x24d90b0: add    rax,0x10
-    0x24d90b4: mov    QWORD PTR [rbx],rax
-    0x24d90b7: pop    rbx
-    0x24d90b8: ret
-    */
-    xp2::unimplemented(0x24d90a0);
-}
+// Linux XP2 RVA 0x2363cd0
+bool DiplomacyAgendaOpportunist::SupportsRemove() const { return false; }
 
 } // namespace GameEffects::Effects

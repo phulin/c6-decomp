@@ -269,19 +269,4 @@ const char * DiplomacyAgendaHorseLord::GetEffectNameTextKey(GameCore::PlayerType
     xp2::unimplemented(0x2438950);
 }
 
-// XP2 pending 0x261a150
-DiplomacyAgendaHorseLord::DiplomacyAgendaHorseLord() {
-    /* XP2 assembly
-    0x261a150: push   rbx
-    0x261a151: mov    rbx,rdi
-    0x261a154: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x261a159: mov    rax,QWORD PTR [rip+0x14fcfa0]        # 3b17100 <vtable for GameEffects::Effects::DiplomacyAgendaHorseLord+0xb8e08>
-    0x261a160: add    rax,0x10
-    0x261a164: mov    QWORD PTR [rbx],rax
-    0x261a167: pop    rbx
-    0x261a168: ret
-    */
-    xp2::unimplemented(0x261a150);
-}
-
 } // namespace GameEffects::Effects

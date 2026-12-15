@@ -4,5 +4,3 @@
 // XP2 test 0x2363aa0 DiplomacyAgendaOpportunist::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2363c10 DiplomacyAgendaOpportunist::Apply
 // XP2 test 0x2363cc0 DiplomacyAgendaOpportunist::Remove
-// XP2 test 0x2363cd0 DiplomacyAgendaOpportunist::SupportsRemove
-// XP2 test 0x24d90a0 DiplomacyAgendaOpportunist::DiplomacyAgendaOpportunist

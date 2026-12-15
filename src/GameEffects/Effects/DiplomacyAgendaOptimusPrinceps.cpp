@@ -241,14 +241,8 @@ bool DiplomacyAgendaOptimusPrinceps::Apply(const GameEffects::PlayerReference & 
 // Linux XP2 RVA 0x2364070
 bool DiplomacyAgendaOptimusPrinceps::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// XP2 pending 0x2364080
-bool DiplomacyAgendaOptimusPrinceps::SupportsRemove() const {
-    /* XP2 assembly
-    0x2364080: xor    eax,eax
-    0x2364082: ret
-    */
-    xp2::unimplemented(0x2364080);
-}
+// Linux XP2 RVA 0x2364080
+bool DiplomacyAgendaOptimusPrinceps::SupportsRemove() const { return false; }
 
 // XP2 pending 0x2364090
 void DiplomacyAgendaOptimusPrinceps::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -327,21 +321,6 @@ const char * DiplomacyAgendaOptimusPrinceps::GetEffectNameTextKey(GameCore::Play
     0x2433f17: ret
     */
     xp2::unimplemented(0x2433f10);
-}
-
-// XP2 pending 0x24d9670
-DiplomacyAgendaOptimusPrinceps::DiplomacyAgendaOptimusPrinceps() {
-    /* XP2 assembly
-    0x24d9670: push   rbx
-    0x24d9671: mov    rbx,rdi
-    0x24d9674: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x24d9679: mov    rax,QWORD PTR [rip+0x163ebc0]        # 3b18240 <vtable for GameEffects::Effects::DiplomacyAgendaOptimusPrinceps+0xd1868>
-    0x24d9680: add    rax,0x10
-    0x24d9684: mov    QWORD PTR [rbx],rax
-    0x24d9687: pop    rbx
-    0x24d9688: ret
-    */
-    xp2::unimplemented(0x24d9670);
 }
 
 } // namespace GameEffects::Effects

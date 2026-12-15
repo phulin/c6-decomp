@@ -5,6 +5,4 @@
 // XP2 test 0x235fb40 DiplomacyAgendaEthiopianHighlands::CalculateScore
 // XP2 test 0x235fd50 DiplomacyAgendaEthiopianHighlands::Apply
 // XP2 test 0x235fd90 DiplomacyAgendaEthiopianHighlands::Remove
-// XP2 test 0x235fdb0 DiplomacyAgendaEthiopianHighlands::SupportsRemove
 // XP2 test 0x235fdc0 DiplomacyAgendaEthiopianHighlands::PushTextArguments
-// XP2 test 0x24d3f40 DiplomacyAgendaEthiopianHighlands::DiplomacyAgendaEthiopianHighlands

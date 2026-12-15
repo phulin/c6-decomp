@@ -490,19 +490,4 @@ const char * DiplomacyAgendaKaitiakitanga::GetEffectNameTextKey(GameCore::Player
     xp2::unimplemented(0x2438980);
 }
 
-// XP2 pending 0x261a720
-DiplomacyAgendaKaitiakitanga::DiplomacyAgendaKaitiakitanga() {
-    /* XP2 assembly
-    0x261a720: push   rbx
-    0x261a721: mov    rbx,rdi
-    0x261a724: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x261a729: mov    rax,QWORD PTR [rip+0x1501968]        # 3b1c098 <vtable for GameEffects::Effects::DiplomacyAgendaKaitiakitanga+0xbdce0>
-    0x261a730: add    rax,0x10
-    0x261a734: mov    QWORD PTR [rbx],rax
-    0x261a737: pop    rbx
-    0x261a738: ret
-    */
-    xp2::unimplemented(0x261a720);
-}
-
 } // namespace GameEffects::Effects

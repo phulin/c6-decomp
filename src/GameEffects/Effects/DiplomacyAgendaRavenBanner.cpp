@@ -244,19 +244,4 @@ const char * DiplomacyAgendaRavenBanner::GetEffectNameTextKey(GameCore::PlayerTy
     xp2::unimplemented(0x2438a10);
 }
 
-// XP2 pending 0x261b890
-DiplomacyAgendaRavenBanner::DiplomacyAgendaRavenBanner() {
-    /* XP2 assembly
-    0x261b890: push   rbx
-    0x261b891: mov    rbx,rdi
-    0x261b894: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x261b899: mov    rax,QWORD PTR [rip+0x14ef7a0]        # 3b0b040 <vtable for GameEffects::Effects::DiplomacyAgendaRavenBanner+0xaca48>
-    0x261b8a0: add    rax,0x10
-    0x261b8a4: mov    QWORD PTR [rbx],rax
-    0x261b8a7: pop    rbx
-    0x261b8a8: ret
-    */
-    xp2::unimplemented(0x261b890);
-}
-
 } // namespace GameEffects::Effects

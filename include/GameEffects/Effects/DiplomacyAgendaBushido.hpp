@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2433d10
+// Linux XP2 RVA 0x2433d10 0x24d5c60
 class DiplomacyAgendaBushido : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -21,16 +21,12 @@ private:
     int GetFaithCultureStrength(GameCore::PlayerTypes ePlayer);
 public:
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
-    // XP2 declaration 0x23614c0
-    virtual bool SupportsRemove() const;
+    bool SupportsRemove() const override;
     // XP2 declaration 0x23614d0
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
 protected:
     // XP2 declaration 0x2433d30
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
-public:
-    // XP2 declaration 0x24d5c60
-    DiplomacyAgendaBushido();
 private:
     float m_TopMilitaryPercentage;  // 0x78
     float m_TopFaithCulturePercentage;  // 0x7c

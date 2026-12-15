@@ -218,19 +218,4 @@ const char * DiplomacyAgendaFlatEarther::GetEffectNameTextKey(GameCore::PlayerTy
     xp2::unimplemented(0x2438920);
 }
 
-// XP2 pending 0x2619b80
-DiplomacyAgendaFlatEarther::DiplomacyAgendaFlatEarther() {
-    /* XP2 assembly
-    0x2619b80: push   rbx
-    0x2619b81: mov    rbx,rdi
-    0x2619b84: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x2619b89: mov    rax,QWORD PTR [rip+0x14ecec8]        # 3b06a58 <vtable for GameEffects::Effects::DiplomacyAgendaFlatEarther+0xa8820>
-    0x2619b90: add    rax,0x10
-    0x2619b94: mov    QWORD PTR [rbx],rax
-    0x2619b97: pop    rbx
-    0x2619b98: ret
-    */
-    xp2::unimplemented(0x2619b80);
-}
-
 } // namespace GameEffects::Effects

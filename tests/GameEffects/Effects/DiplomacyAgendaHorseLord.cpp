@@ -4,4 +4,3 @@
 // XP2 test 0x23daaf0 DiplomacyAgendaHorseLord::Apply
 // XP2 test 0x23dac90 DiplomacyAgendaHorseLord::Remove
 // XP2 test 0x2438950 DiplomacyAgendaHorseLord::GetEffectNameTextKey
-// XP2 test 0x261a150 DiplomacyAgendaHorseLord::DiplomacyAgendaHorseLord

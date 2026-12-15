@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2433c80
+// Linux XP2 RVA 0x2433c80 0x24d4ae0
 class DiplomacyAgendaArchipelagicState : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -22,16 +22,12 @@ private:
 public:
     // XP2 declaration 0x23606e0
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
-    // XP2 declaration 0x23606f0
-    virtual bool SupportsRemove() const;
+    bool SupportsRemove() const override;
     // XP2 declaration 0x2360700
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
 protected:
     // XP2 declaration 0x2433ca0
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
-public:
-    // XP2 declaration 0x24d4ae0
-    DiplomacyAgendaArchipelagicState();
 private:
     GameCore::FixedPoint m_fAcceptableIslandPercentage;  // 0x78
     int m_iMaxTilesSmallIsland;  // 0x7c

@@ -362,19 +362,4 @@ const char * DiplomacyAgendaLawgiver::GetEffectNameTextKey(GameCore::PlayerTypes
     xp2::unimplemented(0x24389b0);
 }
 
-// XP2 pending 0x261acf0
-DiplomacyAgendaLawgiver::DiplomacyAgendaLawgiver() {
-    /* XP2 assembly
-    0x261acf0: push   rbx
-    0x261acf1: mov    rbx,rdi
-    0x261acf4: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x261acf9: mov    rax,QWORD PTR [rip+0x14ee780]        # 3b09480 <vtable for GameEffects::Effects::DiplomacyAgendaLawgiver+0xab008>
-    0x261ad00: add    rax,0x10
-    0x261ad04: mov    QWORD PTR [rbx],rax
-    0x261ad07: pop    rbx
-    0x261ad08: ret
-    */
-    xp2::unimplemented(0x261acf0);
-}
-
 } // namespace GameEffects::Effects

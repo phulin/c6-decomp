@@ -300,14 +300,8 @@ bool DiplomacyAgendaHornChestLoins::Remove(const GameEffects::PlayerReference & 
     xp2::unimplemented(0x23ac320);
 }
 
-// XP2 pending 0x23ac330
-bool DiplomacyAgendaHornChestLoins::SupportsRemove() const {
-    /* XP2 assembly
-    0x23ac330: xor    eax,eax
-    0x23ac332: ret
-    */
-    xp2::unimplemented(0x23ac330);
-}
+// Linux XP2 RVA 0x23ac330
+bool DiplomacyAgendaHornChestLoins::SupportsRemove() const { return false; }
 
 // XP2 pending 0x2436ac0
 const char * DiplomacyAgendaHornChestLoins::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
@@ -316,21 +310,6 @@ const char * DiplomacyAgendaHornChestLoins::GetEffectNameTextKey(GameCore::Playe
     0x2436ac7: ret
     */
     xp2::unimplemented(0x2436ac0);
-}
-
-// XP2 pending 0x259c0c0
-DiplomacyAgendaHornChestLoins::DiplomacyAgendaHornChestLoins() {
-    /* XP2 assembly
-    0x259c0c0: push   rbx
-    0x259c0c1: mov    rbx,rdi
-    0x259c0c4: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x259c0c9: mov    rax,QWORD PTR [rip+0x157f6f8]        # 3b1b7c8 <vtable for GameEffects::Effects::DiplomacyAgendaHornChestLoins+0xc6e90>
-    0x259c0d0: add    rax,0x10
-    0x259c0d4: mov    QWORD PTR [rbx],rax
-    0x259c0d7: pop    rbx
-    0x259c0d8: ret
-    */
-    xp2::unimplemented(0x259c0c0);
 }
 
 } // namespace GameEffects::Effects

@@ -403,14 +403,8 @@ bool DiplomacyAgendaArchipelagicState::Remove(const GameEffects::PlayerReference
     xp2::unimplemented(0x23606e0);
 }
 
-// XP2 pending 0x23606f0
-bool DiplomacyAgendaArchipelagicState::SupportsRemove() const {
-    /* XP2 assembly
-    0x23606f0: xor    eax,eax
-    0x23606f2: ret
-    */
-    xp2::unimplemented(0x23606f0);
-}
+// Linux XP2 RVA 0x23606f0
+bool DiplomacyAgendaArchipelagicState::SupportsRemove() const { return false; }
 
 // XP2 pending 0x2360700
 void DiplomacyAgendaArchipelagicState::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -447,23 +441,6 @@ const char * DiplomacyAgendaArchipelagicState::GetEffectNameTextKey(GameCore::Pl
     0x2433ca7: ret
     */
     xp2::unimplemented(0x2433ca0);
-}
-
-// XP2 pending 0x24d4ae0
-DiplomacyAgendaArchipelagicState::DiplomacyAgendaArchipelagicState() {
-    /* XP2 assembly
-    0x24d4ae0: push   rbx
-    0x24d4ae1: mov    rbx,rdi
-    0x24d4ae4: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x24d4ae9: mov    rax,QWORD PTR [rip+0x16468e8]        # 3b1b3d8 <vtable for GameEffects::Effects::DiplomacyAgendaArchipelagicState+0xd53c0>
-    0x24d4af0: add    rax,0x10
-    0x24d4af4: mov    QWORD PTR [rbx],rax
-    0x24d4af7: add    rbx,0x78
-    0x24d4afb: mov    rdi,rbx
-    0x24d4afe: pop    rbx
-    0x24d4aff: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    xp2::unimplemented(0x24d4ae0);
 }
 
 } // namespace GameEffects::Effects

@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x24388a0
+// Linux XP2 RVA 0x24388a0 0x2618fe0
 class DiplomacyAgendaAngevinEmpire : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -20,9 +20,6 @@ public:
 protected:
     // XP2 declaration 0x24388c0
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
-public:
-    // XP2 declaration 0x2618fe0
-    DiplomacyAgendaAngevinEmpire();
 private:
     float m_HighPopulationThreshold;  // 0x78
     float m_LowPopulationThreshold;  // 0x7c

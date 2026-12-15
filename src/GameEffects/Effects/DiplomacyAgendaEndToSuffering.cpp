@@ -317,14 +317,8 @@ bool DiplomacyAgendaEndToSuffering::Remove(const GameEffects::PlayerReference & 
     xp2::unimplemented(0x2361a90);
 }
 
-// XP2 pending 0x2361aa0
-bool DiplomacyAgendaEndToSuffering::SupportsRemove() const {
-    /* XP2 assembly
-    0x2361aa0: xor    eax,eax
-    0x2361aa2: ret
-    */
-    xp2::unimplemented(0x2361aa0);
-}
+// Linux XP2 RVA 0x2361aa0
+bool DiplomacyAgendaEndToSuffering::SupportsRemove() const { return false; }
 
 // XP2 pending 0x2361ab0
 void DiplomacyAgendaEndToSuffering::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -361,21 +355,6 @@ const char * DiplomacyAgendaEndToSuffering::GetEffectNameTextKey(GameCore::Playe
     0x2433d67: ret
     */
     xp2::unimplemented(0x2433d60);
-}
-
-// XP2 pending 0x24d6230
-DiplomacyAgendaEndToSuffering::DiplomacyAgendaEndToSuffering() {
-    /* XP2 assembly
-    0x24d6230: push   rbx
-    0x24d6231: mov    rbx,rdi
-    0x24d6234: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x24d6239: mov    rax,QWORD PTR [rip+0x163de90]        # 3b140d0 <vtable for GameEffects::Effects::DiplomacyAgendaEndToSuffering+0xcddb8>
-    0x24d6240: add    rax,0x10
-    0x24d6244: mov    QWORD PTR [rbx],rax
-    0x24d6247: pop    rbx
-    0x24d6248: ret
-    */
-    xp2::unimplemented(0x24d6230);
 }
 
 } // namespace GameEffects::Effects

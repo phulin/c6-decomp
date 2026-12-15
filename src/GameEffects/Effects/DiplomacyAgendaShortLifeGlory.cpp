@@ -217,14 +217,8 @@ bool DiplomacyAgendaShortLifeGlory::Remove(const GameEffects::PlayerReference & 
     xp2::unimplemented(0x23ac620);
 }
 
-// XP2 pending 0x23ac630
-bool DiplomacyAgendaShortLifeGlory::SupportsRemove() const {
-    /* XP2 assembly
-    0x23ac630: xor    eax,eax
-    0x23ac632: ret
-    */
-    xp2::unimplemented(0x23ac630);
-}
+// Linux XP2 RVA 0x23ac630
+bool DiplomacyAgendaShortLifeGlory::SupportsRemove() const { return false; }
 
 // XP2 pending 0x23ac640
 void DiplomacyAgendaShortLifeGlory::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -303,21 +297,6 @@ void DiplomacyAgendaShortLifeGlory::PushTextArguments(GameEffects::LocalizedStri
     0x23ac75f: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x23ac640);
-}
-
-// XP2 pending 0x259c690
-DiplomacyAgendaShortLifeGlory::DiplomacyAgendaShortLifeGlory() {
-    /* XP2 assembly
-    0x259c690: push   rbx
-    0x259c691: mov    rbx,rdi
-    0x259c694: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x259c699: mov    rax,QWORD PTR [rip+0x1571b78]        # 3b0e218 <vtable for GameEffects::Effects::DiplomacyAgendaShortLifeGlory+0xb9820>
-    0x259c6a0: add    rax,0x10
-    0x259c6a4: mov    QWORD PTR [rbx],rax
-    0x259c6a7: pop    rbx
-    0x259c6a8: ret
-    */
-    xp2::unimplemented(0x259c690);
 }
 
 } // namespace GameEffects::Effects

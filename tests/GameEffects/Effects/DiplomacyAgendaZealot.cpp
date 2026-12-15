@@ -3,4 +3,3 @@
 // XP2 test 0x2365a50 DiplomacyAgendaZealot::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2365b20 DiplomacyAgendaZealot::Apply
 // XP2 test 0x2434010 DiplomacyAgendaZealot::GetEffectNameTextKey
-// XP2 test 0x24db9d0 DiplomacyAgendaZealot::DiplomacyAgendaZealot

@@ -295,14 +295,8 @@ int DiplomacyAgendaBlackQueen::GetEspionageStrength(GameCore::PlayerTypes ePlaye
 // Linux XP2 RVA 0x2360fc0
 bool DiplomacyAgendaBlackQueen::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// XP2 pending 0x2360fd0
-bool DiplomacyAgendaBlackQueen::SupportsRemove() const {
-    /* XP2 assembly
-    0x2360fd0: xor    eax,eax
-    0x2360fd2: ret
-    */
-    xp2::unimplemented(0x2360fd0);
-}
+// Linux XP2 RVA 0x2360fd0
+bool DiplomacyAgendaBlackQueen::SupportsRemove() const { return false; }
 
 // XP2 pending 0x2360fe0
 void DiplomacyAgendaBlackQueen::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -372,21 +366,6 @@ const char * DiplomacyAgendaBlackQueen::GetEffectNameTextKey(GameCore::PlayerTyp
     0x2433d07: ret
     */
     xp2::unimplemented(0x2433d00);
-}
-
-// XP2 pending 0x24d5690
-DiplomacyAgendaBlackQueen::DiplomacyAgendaBlackQueen() {
-    /* XP2 assembly
-    0x24d5690: push   rbx
-    0x24d5691: mov    rbx,rdi
-    0x24d5694: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x24d5699: mov    rax,QWORD PTR [rip+0x1647e18]        # 3b1d4b8 <vtable for GameEffects::Effects::DiplomacyAgendaBlackQueen+0xd7320>
-    0x24d56a0: add    rax,0x10
-    0x24d56a4: mov    QWORD PTR [rbx],rax
-    0x24d56a7: pop    rbx
-    0x24d56a8: ret
-    */
-    xp2::unimplemented(0x24d5690);
 }
 
 } // namespace GameEffects::Effects

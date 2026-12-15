@@ -1,4 +1,39 @@
 #include "GameEffects/Effects/Diplomacy.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaAmbiorixArmy.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaAngevinEmpire.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaArchipelagicState.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaAyyubidDynasty.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaBlackQueen.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaBullMoose.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaBushido.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaCanadianExpeditionary.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaEndToSuffering.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaEnvironment.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaEthiopianHighlands.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaExploitative.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaFlatEarther.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaHammurabiDistricts.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaHornChestLoins.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaHorseLord.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaKaitiakitanga.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaKublaiPax.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaLastVikingKing.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaLawgiver.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaLordMines.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaMagnificences.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaOpportunist.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaOptimusPrinceps.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaParanoid.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaPatronArts.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaPerpetuallyOnGuard.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaQueenNile.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaRavenBanner.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaShortLifeGlory.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaSimonBolivar.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaTrieuDefender.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaTurtler.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaWithShieldOrOnIt.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaZealot.hpp"
 
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Player/Trade.hpp"
@@ -7,6 +42,7 @@
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 
 namespace {
@@ -48,6 +84,68 @@ struct Game {
         return p[0].GetBlackboard().GetUnsigned(modifier, 0x069a7776, 1);
     }
 };
+
+template<class Product>
+void AgendaLifetime() {
+    using namespace GameEffects::Effects;
+    auto product = std::make_shared<Product>();
+    std::weak_ptr<Product> observation = product;
+    std::shared_ptr<DiplomacyBaseEffect> effect = product;
+    Check(!effect->owner && !effect->context && !effect->override_value &&
+          effect->update_while_dead && effect->reason_visibility == 1 &&
+          product->GetMessageThrottleTurns() == 20 && !product->hidden_agenda &&
+          product->diplomacy_key.empty() && product->statement_key.empty() && effect->Description().empty(),
+          Product::GetTypeName());
+    product->diplomacy_key.assign(90, 'd');
+    product->statement_key.assign(80, 's');
+    product->description.assign(70, 'a');
+    product->SetMaxValue(-7);
+    product.reset();
+    Check(!observation.expired() && dynamic_cast<Product*>(effect.get()) &&
+          !effect->SupportsRemove() && effect->Description() == std::string(70, 'a') && effect->GetMaxValue() == -7,
+          Product::GetTypeName());
+    effect.reset();
+    Check(observation.expired(), Product::GetTypeName());
+}
+
+void Agendas() {
+    using namespace GameEffects::Effects;
+    AgendaLifetime<DiplomacyAgendaAmbiorixArmy>();
+    AgendaLifetime<DiplomacyAgendaAngevinEmpire>();
+    AgendaLifetime<DiplomacyAgendaArchipelagicState>();
+    AgendaLifetime<DiplomacyAgendaAyyubidDynasty>();
+    AgendaLifetime<DiplomacyAgendaBlackQueen>();
+    AgendaLifetime<DiplomacyAgendaBullMoose>();
+    AgendaLifetime<DiplomacyAgendaBushido>();
+    AgendaLifetime<DiplomacyAgendaCanadianExpeditionary>();
+    AgendaLifetime<DiplomacyAgendaEndToSuffering>();
+    AgendaLifetime<DiplomacyAgendaEnvironment>();
+    AgendaLifetime<DiplomacyAgendaEthiopianHighlands>();
+    AgendaLifetime<DiplomacyAgendaExploitative>();
+    AgendaLifetime<DiplomacyAgendaFlatEarther>();
+    AgendaLifetime<DiplomacyAgendaHammurabiDistricts>();
+    AgendaLifetime<DiplomacyAgendaHornChestLoins>();
+    AgendaLifetime<DiplomacyAgendaHorseLord>();
+    AgendaLifetime<DiplomacyAgendaKaitiakitanga>();
+    AgendaLifetime<DiplomacyAgendaKublaiPax>();
+    AgendaLifetime<DiplomacyAgendaLastVikingKing>();
+    AgendaLifetime<DiplomacyAgendaLawgiver>();
+    AgendaLifetime<DiplomacyAgendaLordMines>();
+    AgendaLifetime<DiplomacyAgendaMagnificences>();
+    AgendaLifetime<DiplomacyAgendaOpportunist>();
+    AgendaLifetime<DiplomacyAgendaOptimusPrinceps>();
+    AgendaLifetime<DiplomacyAgendaParanoid>();
+    AgendaLifetime<DiplomacyAgendaPatronArts>();
+    AgendaLifetime<DiplomacyAgendaPerpetuallyOnGuard>();
+    AgendaLifetime<DiplomacyAgendaQueenNile>();
+    AgendaLifetime<DiplomacyAgendaRavenBanner>();
+    AgendaLifetime<DiplomacyAgendaShortLifeGlory>();
+    AgendaLifetime<DiplomacyAgendaSimonBolivar>();
+    AgendaLifetime<DiplomacyAgendaTrieuDefender>();
+    AgendaLifetime<DiplomacyAgendaTurtler>();
+    AgendaLifetime<DiplomacyAgendaWithShieldOrOnIt>();
+    AgendaLifetime<DiplomacyAgendaZealot>();
+}
 
 void Base() {
     Game f;
@@ -692,6 +790,7 @@ void Grievances() {
 
 int main() {
     try {
+        Agendas();
         Base();
         Metadata();
         Simple();

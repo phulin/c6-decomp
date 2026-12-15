@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2433c60
+// Linux XP2 RVA 0x2433c60 0x24d4510
 class DiplomacyAgendaAmbiorixArmy : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -18,16 +18,12 @@ public:
     virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);
     // XP2 declaration 0x2360050
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
-    // XP2 declaration 0x2360060
-    virtual bool SupportsRemove() const;
+    bool SupportsRemove() const override;
     // XP2 declaration 0x2360070
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
 protected:
     // XP2 declaration 0x23600c0
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
-public:
-    // XP2 declaration 0x24d4510
-    DiplomacyAgendaAmbiorixArmy();
 private:
     int m_minUnitsNeeded;  // 0x78
     int m_deltaUnits;  // 0x7c

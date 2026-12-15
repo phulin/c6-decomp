@@ -127,19 +127,4 @@ const char * DiplomacyAgendaTurtler::GetEffectNameTextKey(GameCore::PlayerTypes 
     xp2::unimplemented(0x2438a40);
 }
 
-// XP2 pending 0x261be50
-DiplomacyAgendaTurtler::DiplomacyAgendaTurtler() {
-    /* XP2 assembly
-    0x261be50: push   rbx
-    0x261be51: mov    rbx,rdi
-    0x261be54: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x261be59: mov    rax,QWORD PTR [rip+0x14fd2f8]        # 3b19158 <vtable for GameEffects::Effects::DiplomacyAgendaTurtler+0xbaaa0>
-    0x261be60: add    rax,0x10
-    0x261be64: mov    QWORD PTR [rbx],rax
-    0x261be67: pop    rbx
-    0x261be68: ret
-    */
-    xp2::unimplemented(0x261be50);
-}
-
 } // namespace GameEffects::Effects

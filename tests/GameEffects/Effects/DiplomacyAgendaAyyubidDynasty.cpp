@@ -4,7 +4,5 @@
 // XP2 test 0x2360890 DiplomacyAgendaAyyubidDynasty::Apply
 // XP2 test 0x2360970 DiplomacyAgendaAyyubidDynasty::AtWarWithOurReligion
 // XP2 test 0x2360a00 DiplomacyAgendaAyyubidDynasty::HasOurReligiousBuilding
-// XP2 test 0x2360ac0 DiplomacyAgendaAyyubidDynasty::SupportsRemove
 // XP2 test 0x2360ad0 DiplomacyAgendaAyyubidDynasty::PushTextArguments
 // XP2 test 0x2433cd0 DiplomacyAgendaAyyubidDynasty::GetEffectNameTextKey
-// XP2 test 0x24d50c0 DiplomacyAgendaAyyubidDynasty::DiplomacyAgendaAyyubidDynasty

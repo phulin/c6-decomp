@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2438930
+// Linux XP2 RVA 0x2438930 0x261a150
 class DiplomacyAgendaHorseLord : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -21,9 +21,6 @@ public:
 protected:
     // XP2 declaration 0x2438950
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
-public:
-    // XP2 declaration 0x261a150
-    DiplomacyAgendaHorseLord();
 private:
     GameCore::UnitPromotionClassTypes m_eFirstClass;  // 0x78
     GameCore::UnitPromotionClassTypes m_eSecondClass;  // 0x7c

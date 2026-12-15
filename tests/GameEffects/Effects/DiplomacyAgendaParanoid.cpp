@@ -2,7 +2,5 @@
 
 // XP2 test 0x23641c0 DiplomacyAgendaParanoid::DiplomacySimpleEffect_Initialize
 // XP2 test 0x2364340 DiplomacyAgendaParanoid::Apply
-// XP2 test 0x23645c0 DiplomacyAgendaParanoid::SupportsRemove
 // XP2 test 0x23645d0 DiplomacyAgendaParanoid::PushTextArguments
 // XP2 test 0x2433f40 DiplomacyAgendaParanoid::GetEffectNameTextKey
-// XP2 test 0x24d9c40 DiplomacyAgendaParanoid::DiplomacyAgendaParanoid

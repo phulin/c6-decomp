@@ -242,19 +242,4 @@ const char * DiplomacyAgendaLordMines::GetEffectNameTextKey(GameCore::PlayerType
     xp2::unimplemented(0x2433e60);
 }
 
-// XP2 pending 0x24d8510
-DiplomacyAgendaLordMines::DiplomacyAgendaLordMines() {
-    /* XP2 assembly
-    0x24d8510: push   rbx
-    0x24d8511: mov    rbx,rdi
-    0x24d8514: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x24d8519: mov    rax,QWORD PTR [rip+0x163bec0]        # 3b143e0 <vtable for GameEffects::Effects::DiplomacyAgendaLordMines+0xcdc48>
-    0x24d8520: add    rax,0x10
-    0x24d8524: mov    QWORD PTR [rbx],rax
-    0x24d8527: pop    rbx
-    0x24d8528: ret
-    */
-    xp2::unimplemented(0x24d8510);
-}
-
 } // namespace GameEffects::Effects

@@ -273,14 +273,8 @@ bool DiplomacyAgendaAyyubidDynasty::HasOurReligiousBuilding(GameCore::PlayerType
 // Linux XP2 RVA 0x2360ab0
 bool DiplomacyAgendaAyyubidDynasty::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// XP2 pending 0x2360ac0
-bool DiplomacyAgendaAyyubidDynasty::SupportsRemove() const {
-    /* XP2 assembly
-    0x2360ac0: xor    eax,eax
-    0x2360ac2: ret
-    */
-    xp2::unimplemented(0x2360ac0);
-}
+// Linux XP2 RVA 0x2360ac0
+bool DiplomacyAgendaAyyubidDynasty::SupportsRemove() const { return false; }
 
 // XP2 pending 0x2360ad0
 void DiplomacyAgendaAyyubidDynasty::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -350,21 +344,6 @@ const char * DiplomacyAgendaAyyubidDynasty::GetEffectNameTextKey(GameCore::Playe
     0x2433cd7: ret
     */
     xp2::unimplemented(0x2433cd0);
-}
-
-// XP2 pending 0x24d50c0
-DiplomacyAgendaAyyubidDynasty::DiplomacyAgendaAyyubidDynasty() {
-    /* XP2 assembly
-    0x24d50c0: push   rbx
-    0x24d50c1: mov    rbx,rdi
-    0x24d50c4: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x24d50c9: mov    rax,QWORD PTR [rip+0x1630e78]        # 3b05f48 <vtable for GameEffects::Effects::DiplomacyAgendaAyyubidDynasty+0xbfe70>
-    0x24d50d0: add    rax,0x10
-    0x24d50d4: mov    QWORD PTR [rbx],rax
-    0x24d50d7: pop    rbx
-    0x24d50d8: ret
-    */
-    xp2::unimplemented(0x24d50c0);
 }
 
 } // namespace GameEffects::Effects

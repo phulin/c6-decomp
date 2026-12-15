@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2433fd0
+// Linux XP2 RVA 0x2433fd0 0x24db370
 class DiplomacyAgendaWithShieldOrOnIt : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -24,12 +24,9 @@ public:
     virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);
     // XP2 declaration 0x23659c0
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
-    // XP2 declaration 0x23659d0
-    virtual bool SupportsRemove() const;
+    bool SupportsRemove() const override;
     // XP2 declaration 0x23659e0
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x24db370
-    DiplomacyAgendaWithShieldOrOnIt();
 private:
     int m_iWentToWarBonus;  // 0x78
     int m_iMinWarLengthTurns;  // 0x7c

@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2438900
+// Linux XP2 RVA 0x2438900 0x2619b80
 class DiplomacyAgendaFlatEarther : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -20,9 +20,6 @@ public:
 protected:
     // XP2 declaration 0x2438920
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
-public:
-    // XP2 declaration 0x2619b80
-    DiplomacyAgendaFlatEarther();
 private:
     int m_TopRankingDiploMod;  // 0x78
     int m_DiploModForCircumnavigation;  // 0x7c

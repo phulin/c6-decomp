@@ -5,6 +5,4 @@
 // XP2 test 0x23654d0 DiplomacyAgendaWithShieldOrOnIt::CalculateScore
 // XP2 test 0x2365970 DiplomacyAgendaWithShieldOrOnIt::Apply
 // XP2 test 0x23659c0 DiplomacyAgendaWithShieldOrOnIt::Remove
-// XP2 test 0x23659d0 DiplomacyAgendaWithShieldOrOnIt::SupportsRemove
 // XP2 test 0x23659e0 DiplomacyAgendaWithShieldOrOnIt::PushTextArguments
-// XP2 test 0x24db370 DiplomacyAgendaWithShieldOrOnIt::DiplomacyAgendaWithShieldOrOnIt

@@ -280,14 +280,8 @@ int DiplomacyAgendaBushido::GetFaithCultureStrength(GameCore::PlayerTypes ePlaye
 // Linux XP2 RVA 0x23614b0
 bool DiplomacyAgendaBushido::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// XP2 pending 0x23614c0
-bool DiplomacyAgendaBushido::SupportsRemove() const {
-    /* XP2 assembly
-    0x23614c0: xor    eax,eax
-    0x23614c2: ret
-    */
-    xp2::unimplemented(0x23614c0);
-}
+// Linux XP2 RVA 0x23614c0
+bool DiplomacyAgendaBushido::SupportsRemove() const { return false; }
 
 // XP2 pending 0x23614d0
 void DiplomacyAgendaBushido::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -366,21 +360,6 @@ const char * DiplomacyAgendaBushido::GetEffectNameTextKey(GameCore::PlayerTypes 
     0x2433d37: ret
     */
     xp2::unimplemented(0x2433d30);
-}
-
-// XP2 pending 0x24d5c60
-DiplomacyAgendaBushido::DiplomacyAgendaBushido() {
-    /* XP2 assembly
-    0x24d5c60: push   rbx
-    0x24d5c61: mov    rbx,rdi
-    0x24d5c64: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x24d5c69: mov    rax,QWORD PTR [rip+0x1645408]        # 3b1b078 <vtable for GameEffects::Effects::DiplomacyAgendaBushido+0xd4e20>
-    0x24d5c70: add    rax,0x10
-    0x24d5c74: mov    QWORD PTR [rbx],rax
-    0x24d5c77: pop    rbx
-    0x24d5c78: ret
-    */
-    xp2::unimplemented(0x24d5c60);
 }
 
 } // namespace GameEffects::Effects

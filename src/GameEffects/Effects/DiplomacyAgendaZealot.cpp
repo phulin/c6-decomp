@@ -136,19 +136,4 @@ const char * DiplomacyAgendaZealot::GetEffectNameTextKey(GameCore::PlayerTypes o
     xp2::unimplemented(0x2434010);
 }
 
-// XP2 pending 0x24db9d0
-DiplomacyAgendaZealot::DiplomacyAgendaZealot() {
-    /* XP2 assembly
-    0x24db9d0: push   rbx
-    0x24db9d1: mov    rbx,rdi
-    0x24db9d4: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x24db9d9: mov    rax,QWORD PTR [rip+0x1638078]        # 3b13a58 <vtable for GameEffects::Effects::DiplomacyAgendaZealot+0xccc00>
-    0x24db9e0: add    rax,0x10
-    0x24db9e4: mov    QWORD PTR [rbx],rax
-    0x24db9e7: pop    rbx
-    0x24db9e8: ret
-    */
-    xp2::unimplemented(0x24db9d0);
-}
-
 } // namespace GameEffects::Effects

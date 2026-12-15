@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2438960
+// Linux XP2 RVA 0x2438960 0x261a720
 class DiplomacyAgendaKaitiakitanga : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -20,9 +20,6 @@ public:
 protected:
     // XP2 declaration 0x2438980
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
-public:
-    // XP2 declaration 0x261a720
-    DiplomacyAgendaKaitiakitanga();
 private:
     float m_TopPercentage;  // 0x78
     float m_BottomPercentage;  // 0x7c

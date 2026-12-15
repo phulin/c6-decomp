@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x24389f0
+// Linux XP2 RVA 0x24389f0 0x261b890
 class DiplomacyAgendaRavenBanner : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -20,9 +20,6 @@ public:
 protected:
     // XP2 declaration 0x2438a10
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
-public:
-    // XP2 declaration 0x261b890
-    DiplomacyAgendaRavenBanner();
 private:
     float m_TopPercentage;  // 0x78
     float m_BottomPercentage;  // 0x7c

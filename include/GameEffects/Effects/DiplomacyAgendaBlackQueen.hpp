@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2433ce0
+// Linux XP2 RVA 0x2433ce0 0x24d5690
 class DiplomacyAgendaBlackQueen : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -21,16 +21,12 @@ private:
     int GetEspionageStrength(GameCore::PlayerTypes ePlayer);
 public:
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
-    // XP2 declaration 0x2360fd0
-    virtual bool SupportsRemove() const;
+    bool SupportsRemove() const override;
     // XP2 declaration 0x2360fe0
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
 protected:
     // XP2 declaration 0x2433d00
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
-public:
-    // XP2 declaration 0x24d5690
-    DiplomacyAgendaBlackQueen();
 private:
     float m_TopEspionagePercentage;  // 0x78
     unsigned int m_TopEspionageBonus;  // 0x7c

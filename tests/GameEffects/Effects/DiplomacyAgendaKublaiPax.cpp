@@ -5,6 +5,4 @@
 // XP2 test 0x2362a80 DiplomacyAgendaKublaiPax::CalculateScore
 // XP2 test 0x2362a90 DiplomacyAgendaKublaiPax::Apply
 // XP2 test 0x2362d60 DiplomacyAgendaKublaiPax::Remove
-// XP2 test 0x2362d70 DiplomacyAgendaKublaiPax::SupportsRemove
 // XP2 test 0x2362d80 DiplomacyAgendaKublaiPax::PushTextArguments
-// XP2 test 0x24d7970 DiplomacyAgendaKublaiPax::DiplomacyAgendaKublaiPax

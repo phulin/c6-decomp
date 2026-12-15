@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2438990
+// Linux XP2 RVA 0x2438990 0x261acf0
 class DiplomacyAgendaLawgiver : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -24,9 +24,6 @@ public:
 protected:
     // XP2 declaration 0x24389b0
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
-public:
-    // XP2 declaration 0x261acf0
-    DiplomacyAgendaLawgiver();
 private:
     float m_TopPercentage;  // 0x78
     float m_BottomPercentage;  // 0x7c

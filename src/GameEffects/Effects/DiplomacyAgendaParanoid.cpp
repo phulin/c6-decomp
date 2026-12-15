@@ -273,14 +273,8 @@ bool DiplomacyAgendaParanoid::Apply(const GameEffects::PlayerReference & object,
 // Linux XP2 RVA 0x23645b0
 bool DiplomacyAgendaParanoid::Remove(const GameEffects::PlayerReference &, int) { return true; }
 
-// XP2 pending 0x23645c0
-bool DiplomacyAgendaParanoid::SupportsRemove() const {
-    /* XP2 assembly
-    0x23645c0: xor    eax,eax
-    0x23645c2: ret
-    */
-    xp2::unimplemented(0x23645c0);
-}
+// Linux XP2 RVA 0x23645c0
+bool DiplomacyAgendaParanoid::SupportsRemove() const { return false; }
 
 // XP2 pending 0x23645d0
 void DiplomacyAgendaParanoid::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -359,21 +353,6 @@ const char * DiplomacyAgendaParanoid::GetEffectNameTextKey(GameCore::PlayerTypes
     0x2433f47: ret
     */
     xp2::unimplemented(0x2433f40);
-}
-
-// XP2 pending 0x24d9c40
-DiplomacyAgendaParanoid::DiplomacyAgendaParanoid() {
-    /* XP2 assembly
-    0x24d9c40: push   rbx
-    0x24d9c41: mov    rbx,rdi
-    0x24d9c44: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x24d9c49: mov    rax,QWORD PTR [rip+0x16344b8]        # 3b0e108 <vtable for GameEffects::Effects::DiplomacyAgendaParanoid+0xc7670>
-    0x24d9c50: add    rax,0x10
-    0x24d9c54: mov    QWORD PTR [rbx],rax
-    0x24d9c57: pop    rbx
-    0x24d9c58: ret
-    */
-    xp2::unimplemented(0x24d9c40);
 }
 
 } // namespace GameEffects::Effects

@@ -4,7 +4,5 @@
 // XP2 test 0x23603a0 DiplomacyAgendaArchipelagicState::Apply
 // XP2 test 0x23605b0 DiplomacyAgendaArchipelagicState::GetIslandPercentage
 // XP2 test 0x23606e0 DiplomacyAgendaArchipelagicState::Remove
-// XP2 test 0x23606f0 DiplomacyAgendaArchipelagicState::SupportsRemove
 // XP2 test 0x2360700 DiplomacyAgendaArchipelagicState::PushTextArguments
 // XP2 test 0x2433ca0 DiplomacyAgendaArchipelagicState::GetEffectNameTextKey
-// XP2 test 0x24d4ae0 DiplomacyAgendaArchipelagicState::DiplomacyAgendaArchipelagicState

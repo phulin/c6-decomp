@@ -232,19 +232,4 @@ const char * DiplomacyAgendaCanadianExpeditionary::GetEffectNameTextKey(GameCore
     xp2::unimplemented(0x24388f0);
 }
 
-// XP2 pending 0x26195b0
-DiplomacyAgendaCanadianExpeditionary::DiplomacyAgendaCanadianExpeditionary() {
-    /* XP2 assembly
-    0x26195b0: push   rbx
-    0x26195b1: mov    rbx,rdi
-    0x26195b4: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x26195b9: mov    rax,QWORD PTR [rip+0x14fb388]        # 3b14948 <vtable for GameEffects::Effects::DiplomacyAgendaCanadianExpeditionary+0xb67d0>
-    0x26195c0: add    rax,0x10
-    0x26195c4: mov    QWORD PTR [rbx],rax
-    0x26195c7: pop    rbx
-    0x26195c8: ret
-    */
-    xp2::unimplemented(0x26195b0);
-}
-
 } // namespace GameEffects::Effects

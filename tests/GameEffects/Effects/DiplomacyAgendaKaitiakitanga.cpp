@@ -3,4 +3,3 @@
 // XP2 test 0x23dacc0 DiplomacyAgendaKaitiakitanga::DiplomacySimpleEffect_Initialize
 // XP2 test 0x23dae50 DiplomacyAgendaKaitiakitanga::Apply
 // XP2 test 0x2438980 DiplomacyAgendaKaitiakitanga::GetEffectNameTextKey
-// XP2 test 0x261a720 DiplomacyAgendaKaitiakitanga::DiplomacyAgendaKaitiakitanga

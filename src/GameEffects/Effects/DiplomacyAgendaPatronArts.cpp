@@ -244,19 +244,4 @@ const char * DiplomacyAgendaPatronArts::GetEffectNameTextKey(GameCore::PlayerTyp
     xp2::unimplemented(0x24389e0);
 }
 
-// XP2 pending 0x261b2c0
-DiplomacyAgendaPatronArts::DiplomacyAgendaPatronArts() {
-    /* XP2 assembly
-    0x261b2c0: push   rbx
-    0x261b2c1: mov    rbx,rdi
-    0x261b2c4: call   1f6ef40 <GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect()@plt>
-    0x261b2c9: mov    rax,QWORD PTR [rip+0x14eb240]        # 3b06510 <vtable for GameEffects::Effects::DiplomacyAgendaPatronArts+0xa7fd8>
-    0x261b2d0: add    rax,0x10
-    0x261b2d4: mov    QWORD PTR [rbx],rax
-    0x261b2d7: pop    rbx
-    0x261b2d8: ret
-    */
-    xp2::unimplemented(0x261b2c0);
-}
-
 } // namespace GameEffects::Effects

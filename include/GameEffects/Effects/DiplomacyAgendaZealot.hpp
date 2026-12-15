@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2433ff0
+// Linux XP2 RVA 0x2433ff0 0x24db9d0
 class DiplomacyAgendaZealot : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -20,9 +20,6 @@ public:
 protected:
     // XP2 declaration 0x2434010
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
-public:
-    // XP2 declaration 0x24db9d0
-    DiplomacyAgendaZealot();
 private:
     int m_TopRankingDiploMod;  // 0x78
     int m_BottomRankingDiploMod;  // 0x7c
