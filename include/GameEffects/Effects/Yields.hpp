@@ -79,12 +79,13 @@ private:
 
 // Linux XP2 RVA 0x2431760
 struct AdjustCityYieldPerTerrainType {
-    Simulation::YieldEffects::Id terrain = -1, yield = -1, amount_q8 = 0;
+    GameCore::YieldTypes m_Yield;
+    GameCore::TerrainTypes m_Terrain;
+    GameCore::FixedPoint m_Amount;
     bool Initialize(const Simulation::YieldEffects::Arguments&);
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
+    bool Apply(CityReference);
+    bool Remove(CityReference);
 
-public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x247f2d0
@@ -355,13 +356,16 @@ private:
 
 // Linux XP2 RVA 0x2435e00 0x2435e30
 struct AdjustDistrictYieldBasedOnAppeal {
-    Simulation::YieldEffects::Id district = -1, yield = -1, minimum = 0, tiles = 1, amount = 0;
-    std::string description{};
+    GameCore::DistrictTypes m_District;
+    GameCore::YieldTypes m_Yield;
+    int m_iRequiredAppeal;
+    int m_iTilesRequired;
+    int m_iYieldChange;
+    GameCore::LocalizationString m_Description;
     bool Initialize(const Simulation::YieldEffects::Arguments&);
-    bool Apply(Simulation::PlotYield::CityState&) const;
-    bool Remove(Simulation::PlotYield::CityState&) const;
+    bool Apply(CityReference);
+    bool Remove(CityReference);
 
-public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2582490

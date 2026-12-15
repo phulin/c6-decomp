@@ -523,7 +523,8 @@ void test_initialize() {
     state.terrain_modifiers.resize(1);
     state.valid_terrains.resize(1);
     state.class_modifiers.resize(1);
-    state.dynamic_adjacency.resize(1);
+    city.AddImprovementAdjacencyBonus(GameCore::DistrictTypes(0), GameCore::ImprovementTypes(1),
+        GameCore::YieldTypes(2), 1, 3, "LOC_OLD_BONUS");
     state.per_flood = {3};
     state.per_flood_fallback = 4;
     state.allowed_improvements = {7};
@@ -531,7 +532,7 @@ void test_initialize() {
     auto& yields = *city.yields;
     yields.cache.assign(2, 75);
     yields.project = 44;
-    yields.terrain_yields.resize(1);
+    city.AddYieldPerTerrainType(GameCore::TerrainTypes(2), GameCore::YieldTypes(0), GameCore::FixedPoint::FromRaw(128));
     yields.happiness_modifiers.resize(1);
     auto& food = yields.effects.front();
     food.change = food.modifier_percent = food.follower_percent = food.per_title_percent_q8 = 1;

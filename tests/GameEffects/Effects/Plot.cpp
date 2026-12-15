@@ -301,9 +301,10 @@ void district_bonuses() {
     const auto total = [&] { return commercial.yields.GetYield(2); };
     auto subject = f.objects.MakeObject(&f.city);
     check(district.apply(subject, 0) && feature.apply(subject, 1) && terrain.apply(subject, 2)
-        && rows.size() == 3 && rows[0].adjacent_district && rows[1].feature == 1 && rows[2].terrain == 2
-        && rows[0].description == "LOC_DISTRICT_DISTRICT_1_GOLD" && rows[1].description == "LOC_DISTRICT_JUNGLE_2_GOLD"
-        && rows[2].description == "LOC_BUILDING_MACHU_PICCHU_GOLD" && total() == 0, "startup order and owned descriptions");
+        && rows.size() == 3 && rows[0].m_bAdjacentDistrict
+        && int(rows[1].m_eFeatureType) == 1 && int(rows[2].m_eTerrainType) == 2
+        && rows[0].m_szDescription == "LOC_DISTRICT_DISTRICT_1_GOLD" && rows[1].m_szDescription == "LOC_DISTRICT_JUNGLE_2_GOLD"
+        && rows[2].m_szDescription == "LOC_BUILDING_MACHU_PICCHU_GOLD" && total() == 0, "startup order and owned descriptions");
     place(neighbor, 2);
     f.other(1).terrain = 2;
     f.other(2).feature = 1;
@@ -321,26 +322,27 @@ void district_bonuses() {
     GameEffects::Effects::DistrictAdjacency fractional;
     f.definition->arguments = {{"Amount", "-1.25"}, {"TilesRequired", "2.75"},
         {"DistrictType", "DISTRICT_COMMERCIAL_HUB"}, {"YieldType", "YIELD_GOLD"}};
-    check(fractional.Initialize(f.params) && fractional.Apply(&f.city) && rows.back().amount == -2
-        && rows.back().tiles_required == 2 && total() == -1 && fractional.Remove(&f.city),
+    check(fractional.Initialize(f.params) && fractional.Apply(&f.city) && rows.back().m_iAmount == -2
+        && rows.back().m_iTilesRequired == 2 && total() == -1 && fractional.Remove(&f.city),
         "negative Q8 floor before tile division");
     f.definition->arguments = {{"DistrictType", "UNKNOWN"}};
-    check(fractional.Initialize(f.params) && fractional.Apply(&f.city) && rows.back().district == -1
-        && rows.back().yield == -1 && rows.back().tiles_required == 1 && !rows.back().amount
-        && rows.back().description.empty() && fractional.Remove(&f.city) && rows.empty(), "default adjacency arguments");
+    check(fractional.Initialize(f.params) && fractional.Apply(&f.city) && int(rows.back().m_eDistrict) == -1
+        && int(rows.back().m_eYield) == -1 && rows.back().m_iTilesRequired == 1 && !rows.back().m_iAmount
+        && rows.back().m_szDescription.IsEmpty() && fractional.Remove(&f.city) && rows.empty(), "default adjacency arguments");
 
     Arguments args{.amount_q8 = 5 * 256 + 1, .yield = 2, .improvement = 1,
         .tiles_required_q8 = 2 * 256 + 255, .district = 1};
     args.description = "LOC_ADJACENCY_DESCRIPTION_TEST";
     f.plot.river = true;
     f.other(4).improvement = 1;
-    auto& city = f.city.plot_state;
+    auto* city = &f.city;
     GameEffects::Effects::RiverAdjacency river;
     GameEffects::Effects::ImprovementAdjacency improvement;
     check(river.Initialize(args) && river.Apply(city) && total() == 5
-        && rows.back().tiles_required == 1, "river always uses one tile");
+        && rows.back().m_iTilesRequired == 1, "river always uses one tile");
     check(improvement.Initialize(args) && improvement.Apply(city) && total() == 7
-        && river.description == args.description && improvement.description == args.description, "one matching improvement");
+        && rows.size() == 2 && rows[0].m_szDescription == args.description.c_str()
+        && rows[1].m_szDescription == args.description.c_str(), "one matching improvement");
     args.amount_q8 = 7 * 256;
     args.tiles_required_q8 = 256;
     check(improvement.Initialize(args) && improvement.Apply(city) && total() == 14
@@ -390,13 +392,13 @@ void stock(const char* path) {
             check(!attached.code && attached.modifier && attached.modifier->GetSubjects() == Objects{city.object}
                 && rows.size() == 1, id.c_str());
             const auto& bonus = rows.front();
-            check(bonus.district >= 0 && bonus.yield >= 0 && bonus.amount == 1 && bonus.tiles_required == 1
-                && !bonus.description.empty(), id.c_str());
-            terrain += bonus.terrain >= 0;
-            features += bonus.feature >= 0;
-            districts += bonus.adjacent_district;
+            check(int(bonus.m_eDistrict) >= 0 && int(bonus.m_eYield) >= 0 && bonus.m_iAmount == 1 && bonus.m_iTilesRequired == 1
+                && !bonus.m_szDescription.IsEmpty(), id.c_str());
+            terrain += int(bonus.m_eTerrainType) >= 0;
+            features += int(bonus.m_eFeatureType) >= 0;
+            districts += bonus.m_bAdjacentDistrict;
             if (id.starts_with("MACHUPICCHU_")) {
-                check(bonus.terrain >= 0, id.c_str());
+                check(int(bonus.m_eTerrainType) >= 0, id.c_str());
                 ++mountains;
             }
             system.ClearModifier(attached.modifier);

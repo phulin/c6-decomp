@@ -127,41 +127,46 @@ In& CityStream::Read(In& in, std::string& text) const {
 }
 
 // Linux XP2 RVA 0x2890910
-Out& CityStream::Write(Out& out, const PlotYield::DynamicAdjacencyBonus& row) const {
+Out& CityStream::Write(Out& out, const GameCore::City::DynamicAdjacencyBonus& row) const {
     put(out, city_version);
-    production.districts.WriteIndexToHash(out, row.district);
-    put(out, hash(production.features, row.feature), hash(terrains, row.terrain), hash(improvements, row.improvement),
-        row.river, row.adjacent_district, row.minimum_appeal, hash(yields, row.yield), row.tiles_required, row.amount);
-    return Write(out, row.description);
+    production.districts.WriteIndexToHash(out, int(row.m_eDistrict));
+    put(out, hash(production.features, int(row.m_eFeatureType)), hash(terrains, int(row.m_eTerrainType)),
+        hash(improvements, int(row.m_eImprovementType)), row.m_bRiver, row.m_bAdjacentDistrict, row.m_iAppeal,
+        hash(yields, int(row.m_eYield)), row.m_iTilesRequired, row.m_iAmount);
+    return Write(out, std::string(row.m_szDescription.c_str(), row.m_szDescription.GetLength()));
 }
 
 // Linux XP2 RVA 0x28909f0
-In& CityStream::Read(In& in, PlotYield::DynamicAdjacencyBonus& row) const {
+In& CityStream::Read(In& in, GameCore::City::DynamicAdjacencyBonus& row) const {
     Version v(in);
-    row.district = production.districts.Read(in);
-    row.feature = index(in, production.features);
-    row.terrain = index(in, terrains);
-    row.improvement = v.number >= 51 ? index(in, improvements) : -1;
-    v.since(27, row.river);
-    get(in, row.adjacent_district);
-    v.since(15, row.minimum_appeal, -1);
-    row.yield = v.number >= 15 ? index(in, yields) : take(in);
-    v.since(22, row.tiles_required, 1);
-    get(in, row.amount);
-    return Read(in, row.description);
+    row.m_eDistrict = GameCore::DistrictTypes(production.districts.Read(in));
+    row.m_eFeatureType = GameCore::FeatureTypes(index(in, production.features));
+    row.m_eTerrainType = GameCore::TerrainTypes(index(in, terrains));
+    row.m_eImprovementType = GameCore::ImprovementTypes(v.number >= 51 ? index(in, improvements) : -1);
+    v.since(27, row.m_bRiver);
+    get(in, row.m_bAdjacentDistrict);
+    v.since(15, row.m_iAppeal, -1);
+    row.m_eYield = GameCore::YieldTypes(v.number >= 15 ? index(in, yields) : take(in));
+    v.since(22, row.m_iTilesRequired, 1);
+    get(in, row.m_iAmount);
+    std::string description;
+    Read(in, description);
+    if (!description.empty()) row.m_szDescription.Assign(description.data(), description.size());
+    return in;
 }
 
 // Linux XP2 RVA 0x2890bf0
-Out& CityStream::Write(Out& out, const TerrainYield& row) const {
-    return put(out, city_version, hash(terrains, row.terrain), hash(yields, row.yield), row.amount_q8);
+Out& CityStream::Write(Out& out, const GameCore::City::YieldPerTerrainType& row) const {
+    return put(out, city_version, hash(terrains, int(row.m_eTerrainType)), hash(yields, int(row.m_eYieldType)),
+        row.m_xAmount.GetRaw());
 }
 
 // Linux XP2 RVA 0x2890c50
-In& CityStream::Read(In& in, TerrainYield& row) const {
+In& CityStream::Read(In& in, GameCore::City::YieldPerTerrainType& row) const {
     Version v(in);
-    row.terrain = v.number >= 50 ? index(in, terrains) : -1;
-    row.yield = v.number >= 50 ? index(in, yields) : -1;
-    v.since(50, row.amount_q8);
+    row.m_eTerrainType = GameCore::TerrainTypes(v.number >= 50 ? index(in, terrains) : -1);
+    row.m_eYieldType = GameCore::YieldTypes(v.number >= 50 ? index(in, yields) : -1);
+    row.m_xAmount.SetRaw(v.number >= 50 ? take(in) : 0);
     return in;
 }
 

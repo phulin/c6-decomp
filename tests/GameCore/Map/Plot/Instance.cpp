@@ -20,6 +20,11 @@
 
 namespace {
 using namespace Simulation;
+using GameCore::DistrictTypes;
+using GameCore::FeatureTypes;
+using GameCore::ImprovementTypes;
+using GameCore::TerrainTypes;
+using GameCore::YieldTypes;
 using namespace Simulation::PlotViews;
 namespace init = Simulation::Initialization;
 namespace py = Simulation::PlotYield;
@@ -583,7 +588,9 @@ void adjacency_yield() {
     constexpr Id campus = 2, science = 3;
     constexpr Hash city = 0x81230007u;
     f.yields.players.slots[2] = {0, &player};
-    f.yields.cities = {{{2, city}}};
+    GameCore::Player::Religion religion{2};
+    GameCore::City::Instance record{{2, city}, religion};
+    f.yields.cities = {record.plot_state};
     f.defs.districts.resize(3);
     // Base districts.xml and Expansion2_Districts.xml on a synthetic map.
     f.defs.adjacency = {{"Jungle_Science", {science, 1}, 2}, {"District_Science", {science, 1}, 2},
@@ -601,7 +608,8 @@ void adjacency_yield() {
     const auto before = f.gameplay.calls;
     check(f.view.GetAdjacencyYield(2, city, campus, science) == 3,
         "three rainforests and one district truncate separately, reef adds two");
-    f.yields.cities[0].AddDynamicAdjacencyBonus(campus, -1, 0, false, -1, false, science, 2, 3);
+    record.AddDynamicAdjacencyBonus(DistrictTypes(campus), TerrainTypes(-1), FeatureTypes(0), false, -1, false,
+        YieldTypes(science), 2, 3, {});
     check(f.view.GetAdjacencyYield(2, city, campus, science) == 7 &&
           f.view.GetAdjacencyYield(2, 7, campus, science) == 7 &&
           f.view.GetAdjacencyYield(2, 8, campus, science) == 3 &&
@@ -620,8 +628,9 @@ void adjacency_types() {
     Fixture f;
     py::Player player;
     f.yields.players.slots[2] = {0, &player};
-    f.yields.cities = {{{2, 7}}};
-    auto& city = f.yields.cities.front();
+    GameCore::Player::Religion religion{2};
+    GameCore::City::Instance city{{2, 7}, religion};
+    f.yields.cities = {city.plot_state};
     f.defs.districts[0].adjacency = {-1, 0, 1};
     f.defs.adjacency = {{"inactive", {3, 0}}, {"test", {3, 1}, 2}};
     f.defs.adjacency[0].terrain = 0;
@@ -680,17 +689,22 @@ void adjacency_types() {
     check(bonus() == ADJACENCY_DISTRICT && subtype == 0, "complete owned district");
     district.pillaged = true;
     check(bonus() == NO_ADJACENCY, "static generic district excludes pillage");
-    city.AddDynamicAdjacencyBonus(0, -1, -1, false, -1, true, 4, 1, 2);
+    city.AddDynamicAdjacencyBonus(DistrictTypes(0), TerrainTypes(-1), FeatureTypes(-1), false, -1, true,
+        YieldTypes(4), 1, 2, {});
     check(bonus() == ADJACENCY_DISTRICT, "dynamic district accepts pillage");
     tile.owner = 1;
-    city.AddImprovementAdjacencyBonus(0, 5, 2, 1, 1);
+    city.AddImprovementAdjacencyBonus(DistrictTypes(0), ImprovementTypes(5), YieldTypes(2), 1, 1, {});
     check(bonus() == ADJACENCY_IMPROVEMENT && subtype == 5, "dynamic pillaged improvement");
-    city.dynamic_adjacency.clear();
-    city.AddDynamicAdjacencyBonus(0, 3, 1, false, -1, false, 0, 1, 1);
-    city.AddDynamicAdjacencyBonus(0, -1, -1, true, -1, false, 0, 1, 1);
+    city.plot_state.dynamic_adjacency.clear();
+    city.AddDynamicAdjacencyBonus(DistrictTypes(0), TerrainTypes(3), FeatureTypes(1), false, -1, false,
+        YieldTypes(0), 1, 1, {});
+    city.AddDynamicAdjacencyBonus(DistrictTypes(0), TerrainTypes(-1), FeatureTypes(-1), true, -1, false,
+        YieldTypes(0), 1, 1, {});
     check(bonus() == ADJACENCY_RIVER && bonus(4) == NO_ADJACENCY, "mixed selectors cannot match");
-    city.AddDynamicAdjacencyBonus(0, -1, 1, false, -1, false, 0, 1, 1);
-    city.AddDynamicAdjacencyBonus(0, 3, -1, false, -1, false, 0, 1, 1);
+    city.AddDynamicAdjacencyBonus(DistrictTypes(0), TerrainTypes(-1), FeatureTypes(1), false, -1, false,
+        YieldTypes(0), 1, 1, {});
+    city.AddDynamicAdjacencyBonus(DistrictTypes(0), TerrainTypes(3), FeatureTypes(-1), false, -1, false,
+        YieldTypes(0), 1, 1, {});
     check(bonus(4) == ADJACENCY_FEATURE && subtype == 1, "first matching dynamic row");
     tile.feature = -1;
     check(bonus(4) == ADJACENCY_TERRAIN && subtype == 3, "dynamic terrain");

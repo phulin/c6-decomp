@@ -672,36 +672,56 @@ Index CityYields::GetCalculatedYieldByNumberOfResources(Index yield) const {
     return product(count, bonus);
 }
 
-// Linux XP2 RVA 0x2898d10
-void CityYields::AddYieldPerTerrainType(Index terrain, Index yield, Index amount_q8) {
-    terrain_yields.push_back({terrain, yield, amount_q8});
+} // namespace Simulation
+
+namespace GameCore::City {
+namespace {
+
+auto& editTerrainYields(Instance& city) {
+    // Several archive fields share the optional yields binding, including after late setup.
+    auto& rows = city.yields.value().terrain_yields;
+    auto& fields = city.archive.variables;
+    const auto field = std::ranges::find(fields, "m_aYieldPerTerrainType", &FAutoArchive::Variable::name);
+    if (field != fields.end()) field->dirty = true;
+    return rows;
 }
 
-// Linux XP2 RVA 0x2899590
-bool TerrainYield::Matches(const TerrainYield& row) const {
-    return terrain == row.terrain && amount_q8 == row.amount_q8 && yield == row.yield;
+} // namespace
+
+// Linux XP2 RVA 0x2898d10
+void Instance::AddYieldPerTerrainType(TerrainTypes terrain, YieldTypes yield, FixedPoint amount) {
+    YieldPerTerrainType row;
+    row.m_eTerrainType = terrain;
+    row.m_eYieldType = yield;
+    row.m_xAmount = amount;
+    editTerrainYields(*this).push_back(row);
 }
 
 // Linux XP2 RVA 0x2898d70
-void CityYields::RemoveYieldPerTerrainType(Index terrain, Index yield, Index amount_q8) {
-    const TerrainYield match{terrain, yield, amount_q8};
-    std::erase_if(terrain_yields, [&](const auto& row) { return match.Matches(row); });
+void Instance::RemoveYieldPerTerrainType(TerrainTypes terrain, YieldTypes yield, FixedPoint amount) {
+    std::erase_if(editTerrainYields(*this), [=](const YieldPerTerrainType& row) {
+        return row.Matches(terrain, yield, amount);
+    });
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x28963f0
 Index CityYields::CalculateYieldPerTerrainType(Index yield) const {
     Index total = 0;
     for (const auto& row : terrain_yields) {
-        if (row.yield != yield) continue;
+        if (int(row.m_eYieldType) != yield) continue;
         Index count = 0;
         for (const auto index : state.plots) {
             if (!rules.map.GetPlot(index)) continue;
             const auto working = working_cities.find(index);
             if (working == working_cities.end() || working->second != state.key.id) continue;
             const auto terrain = rules.plots.at(index).terrain;
-            if (terrain != -1 && terrain == row.terrain) ++count;
+            if (terrain != -1 && terrain == int(row.m_eTerrainType)) ++count;
         }
-        total = add(total, multiply(q8(count), row.amount_q8) >> 8);
+        total = add(total, (row.m_xAmount * GameCore::FixedPoint(count)).Floor());
     }
     return total;
 }

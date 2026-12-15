@@ -340,24 +340,24 @@ bool AdjustCityAllowedImprovement::Remove(CityReference city) {
 
 // Linux XP2 RVA 0x236f6b0
 bool ImprovementAdjacency::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    description = args.description;
-    tiles_required = Simulation::PlayerEffects::AsInt(args.tiles_required_q8);
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    improvement = args.improvement;
-    district = args.district;
-    yield = args.yield;
+    m_TilesRequired = GameCore::FixedPoint::AsInt(args.tiles_required_q8);
+    m_Amount = GameCore::FixedPoint::AsInt(args.amount_q8);
+    m_Description = args.description.c_str();
+    m_Improvement = GameCore::ImprovementTypes(args.improvement);
+    m_District = GameCore::DistrictTypes(args.district);
+    m_Yield = GameCore::YieldTypes(args.yield);
     return true;
 }
 
 // Linux XP2 RVA 0x236f8a0
-bool ImprovementAdjacency::Apply(Simulation::PlotYield::CityState& city) const {
-    city.AddImprovementAdjacencyBonus(district, improvement, yield, tiles_required, amount);
+bool ImprovementAdjacency::Apply(CityReference city) {
+    city->AddImprovementAdjacencyBonus(m_District, m_Improvement, m_Yield, m_TilesRequired, m_Amount, m_Description);
     return true;
 }
 
 // Linux XP2 RVA 0x236f920
-bool ImprovementAdjacency::Remove(Simulation::PlotYield::CityState& city) const {
-    city.RemoveImprovementAdjacencyBonus(district, improvement, yield);
+bool ImprovementAdjacency::Remove(CityReference city) {
+    city->RemoveImprovementAdjacencyBonus(m_District, m_Improvement, m_Yield);
     return true;
 }
 
@@ -423,22 +423,24 @@ bool FeatureAdjacency::Remove(CityReference city) {
 
 // Linux XP2 RVA 0x23af010
 bool RiverAdjacency::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    description = args.description;
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    district = args.district;
-    yield = args.yield;
+    m_Amount = GameCore::FixedPoint::AsInt(args.amount_q8);
+    m_Description = args.description.c_str();
+    m_District = GameCore::DistrictTypes(args.district);
+    m_Yield = GameCore::YieldTypes(args.yield);
     return true;
 }
 
 // Linux XP2 RVA 0x23af170
-bool RiverAdjacency::Apply(Simulation::PlotYield::CityState& city) const {
-    city.AddDynamicAdjacencyBonus(district, -1, -1, true, -1, false, yield, 1, amount);
+bool RiverAdjacency::Apply(CityReference city) {
+    city->AddDynamicAdjacencyBonus(m_District, GameCore::TerrainTypes(-1), GameCore::FeatureTypes(-1),
+        true, -1, false, m_Yield, 1, m_Amount, m_Description);
     return true;
 }
 
 // Linux XP2 RVA 0x23af200
-bool RiverAdjacency::Remove(Simulation::PlotYield::CityState& city) const {
-    city.RemoveDynamicAdjacencyBonus(district, -1, -1, true, -1, false, yield);
+bool RiverAdjacency::Remove(CityReference city) {
+    city->RemoveDynamicAdjacencyBonus(m_District, GameCore::TerrainTypes(-1), GameCore::FeatureTypes(-1),
+        true, -1, false, m_Yield);
     return true;
 }
 

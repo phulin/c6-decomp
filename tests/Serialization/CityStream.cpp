@@ -203,36 +203,58 @@ void building_names() {
           "previous fields remain after failed building read");
 }
 
+GameCore::City::DynamicAdjacencyBonus adjacencyRow() {
+    GameCore::City::DynamicAdjacencyBonus row;
+    row.m_eDistrict = GameCore::DistrictTypes(0);
+    row.m_eTerrainType = GameCore::TerrainTypes(0);
+    row.m_eFeatureType = GameCore::FeatureTypes(0);
+    row.m_eImprovementType = GameCore::ImprovementTypes(0);
+    row.m_bRiver = true;
+    row.m_bAdjacentDistrict = false;
+    row.m_iAppeal = -1;
+    row.m_eYield = GameCore::YieldTypes(5);
+    row.m_iTilesRequired = 2;
+    row.m_iAmount = 3;
+    return row;
+}
+
 void modifier_rows() {
-    PlotYield::DynamicAdjacencyBonus dynamic{0, 0, 0, 0, true, false, -1, 5, 2, 3}, copy{};
+    auto dynamic = adjacencyRow();
+    GameCore::City::DynamicAdjacencyBonus copy;
     const auto bytes = save(dynamic);
     check(bytes == words({51, districts[0], features[0], terrain[0], improvements[0]}) +
           std::string("\1\0", 2) + words({UINT32_MAX, yields[5], 2, 3, 0}), "adjacency field order");
     load(bytes, copy);
-    check(copy.feature == 0 && copy.improvement == 0 && copy.river && copy.yield == 5 &&
-          copy.tiles_required == 2 && copy.amount == 3, "read adjacency");
-    dynamic.description = std::string("A\0B", 3);
-    const auto described = bytes.substr(0, bytes.size() - 4) + words({3}) + dynamic.description;
+    check(copy.m_eFeatureType == GameCore::FeatureTypes(0) && copy.m_eImprovementType == GameCore::ImprovementTypes(0)
+          && copy.m_bRiver && copy.m_eYield == GameCore::YieldTypes(5)
+          && copy.m_iTilesRequired == 2 && copy.m_iAmount == 3, "read adjacency");
+    const std::string text("A\0B", 3);
+    dynamic.m_szDescription.Assign(text.data(), text.size());
+    const auto described = bytes.substr(0, bytes.size() - 4) + words({3}) + text;
     check(save(dynamic) == described, "adjacency carries counted description bytes");
     load(described, copy);
-    check(copy.description == dynamic.description && save(copy) == described &&
-          copy.MatchesDynamic(0, 0, 0, true, -1, false, 5), "saved text excluded from matching");
+    check(save(copy) == described && copy.MatchesDynamic(GameCore::DistrictTypes(0), GameCore::TerrainTypes(0),
+          GameCore::FeatureTypes(0), true, -1, false, GameCore::YieldTypes(5)), "saved text excluded from matching");
     load(bytes, copy);
-    check(copy.description == dynamic.description, "empty bonus description retains the previous bytes");
+    check(save(copy) == described, "empty bonus description retains the previous bytes");
     std::istringstream truncated(described.substr(0, described.size() - 1));
     rejects([&] { codec.Read(truncated, copy); }, "truncated adjacency description");
     std::ostringstream failed;
     failed.setstate(std::ios::badbit);
     rejects([&] { codec.Write(failed, dynamic); }, "failed adjacency output");
     load(words({14, districts[0], features[0], terrain[0]}) + '\1' + words({3, 4, 0}), copy);
-    check(copy.improvement == -1 && !copy.river && copy.adjacent_district && copy.minimum_appeal == -1 &&
-          copy.tiles_required == 1 && copy.yield == 3, "old adjacency raw yield");
-    TerrainYield t{0, 4, -2};
+    check(copy.m_eImprovementType == GameCore::ImprovementTypes(-1) && !copy.m_bRiver
+          && copy.m_bAdjacentDistrict && copy.m_iAppeal == -1 && copy.m_iTilesRequired == 1
+          && copy.m_eYield == GameCore::YieldTypes(3), "old adjacency raw yield");
+    GameCore::City::YieldPerTerrainType t;
+    t.m_eTerrainType = GameCore::TerrainTypes(0);
+    t.m_eYieldType = GameCore::YieldTypes(4);
+    t.m_xAmount.SetRaw(-2);
     check(save(t) == words({51, terrain[0], yields[4], Hash(-2)}), "terrain yield hashes");
     load(words({50, terrain[0], yields[3], 53}), t);
-    check(t.yield == 3 && t.amount_q8 == 53, "terrain Q8");
+    check(t.m_eYieldType == GameCore::YieldTypes(3) && t.m_xAmount.GetRaw() == 53, "terrain Q8");
     load(words({49}), t);
-    check(t.terrain == -1 && t.yield == -1 && !t.amount_q8, "old terrain defaults");
+    check(t.Matches(GameCore::TerrainTypes(-1), GameCore::YieldTypes(-1), {}), "old terrain defaults");
     HappinessYield h{Happiness::Revolt, 4, 15, 0, 21};
     check(save(h) == words({0, persons[0], 4, 15, 21}), "raw happiness, class hash");
     load(words({happy[0], UINT32_MAX, 3, 5, 7}), h);
@@ -659,7 +681,8 @@ void instance() {
     r.controller_id = 93;
     r.city_build_ai_id = 123;
     r.name = "Delta";
-    r.plot_state.dynamic_adjacency = {{0, 0, 0, 0, true, false, -1, 5, 2, 3, "river"}};
+    r.plot_state.dynamic_adjacency = {adjacencyRow()};
+    r.plot_state.dynamic_adjacency.front().m_szDescription = "river";
     r.buildings.names = {{1, {"Granary", {{Id(12), "id"}}}}};
     GameCore::Random one, two;
     one.Initialize(412);
@@ -702,7 +725,7 @@ void instance() {
           "live owner, view and manager bindings");
     same(bytes, save(b.state));
     check(one.seed == 412 && two.seed == 412 && !one.calls && !two.calls &&
-          dst.plot_state.dynamic_adjacency.at(0).description == "river" &&
+          dst.plot_state.dynamic_adjacency.at(0).m_szDescription == "river" &&
           dst.buildings.names.at(0).text.key == "Granary", "load and rejection leave gameplay RNG untouched");
     activate(a, 1, true, one);
     activate(b, 1, true, two);
@@ -1028,15 +1051,15 @@ void archived(const std::filesystem::path& root) {
     same(before, save(city.state, stream));
     const auto& bonuses = city.r.plot_state.dynamic_adjacency;
     check(city.r.key == WorkerCityID{1, 65536} && bonuses.size() == 6 &&
-          std::ranges::all_of(bonuses, [](const auto& row) { return !row.description.empty(); }) &&
-          bonuses.front().yield == 3 && bonuses.front().district == 2 && bonuses.front().adjacent_district,
+          std::ranges::all_of(bonuses, [](const auto& row) { return !row.m_szDescription.IsEmpty(); }) &&
+          int(bonuses.front().m_eYield) == 3 && int(bonuses.front().m_eDistrict) == 2 && bonuses.front().m_bAdjacentDistrict,
           "six archived dynamic bonuses including Campus science");
     std::istringstream rows(before.substr(1784 - 747, 433));
     std::ostringstream serialized;
     for (const auto& saved : bonuses) {
-        PlotYield::DynamicAdjacencyBonus bonus{};
+        GameCore::City::DynamicAdjacencyBonus bonus{};
         stream.Read(rows, bonus);
-        check(bonus.description == saved.description, "archived description alignment");
+        check(bonus.m_szDescription == saved.m_szDescription, "archived description alignment");
         stream.Write(serialized, bonus);
     }
     check(rows.peek() == EOF && serialized.str() == before.substr(1784 - 747, 433),
@@ -1095,9 +1118,9 @@ void checkpoint() {
     }
     for (auto n = count(); n; --n) {
         const auto bytes = record();
-        PlotYield::DynamicAdjacencyBonus row{};
+        GameCore::City::DynamicAdjacencyBonus row{};
         load(bytes, row, stream);
-        check(!row.description.empty(), "checkpoint bonus description");
+        check(!row.m_szDescription.IsEmpty(), "checkpoint bonus description");
         same(bytes, save(row, stream));
     }
     check(std::cin.peek() == EOF, "trailing checkpoint fixture data");

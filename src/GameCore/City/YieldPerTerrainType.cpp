@@ -1,15 +1,11 @@
 #include "GameCore/City/YieldPerTerrainType.hpp"
 
+#include "AutoVariableString.hpp"
+
 namespace GameCore::City {
 
-// XP2 pending 0x289cb10
-YieldPerTerrainType::YieldPerTerrainType() {
-    /* XP2 assembly
-    0x289cb10: add    rdi,0x8
-    0x289cb14: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    xp2::unimplemented(0x289cb10);
-}
+// Linux XP2 RVA 0x289cb10
+YieldPerTerrainType::YieldPerTerrainType() = default;
 
 // XP2 pending 0x289cd50
 AutoVariableString YieldPerTerrainType::toString() const {
@@ -54,62 +50,21 @@ AutoVariableString YieldPerTerrainType::toString() const {
     xp2::unimplemented(0x289cd50);
 }
 
-// XP2 pending 0x289e660
-GameCore::City::YieldPerTerrainType & YieldPerTerrainType::operator=(const GameCore::City::YieldPerTerrainType &) {
-    /* XP2 assembly
-    0x289e660: push   rbx
-    0x289e661: mov    rbx,rdi
-    0x289e664: mov    rax,QWORD PTR [rsi]
-    0x289e667: mov    QWORD PTR [rbx],rax
-    0x289e66a: lea    rdi,[rbx+0x8]
-    0x289e66e: add    rsi,0x8
-    0x289e672: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x289e677: mov    rax,rbx
-    0x289e67a: pop    rbx
-    0x289e67b: ret
-    */
-    xp2::unimplemented(0x289e660);
-}
+// Linux XP2 RVA 0x289e660
+YieldPerTerrainType& YieldPerTerrainType::operator=(const YieldPerTerrainType&) = default;
 
-// XP2 pending 0x289e770
-YieldPerTerrainType::YieldPerTerrainType(const GameCore::City::YieldPerTerrainType &) {
-    /* XP2 assembly
-    0x289e770: mov    rax,QWORD PTR [rsi]
-    0x289e773: mov    QWORD PTR [rdi],rax
-    0x289e776: add    rdi,0x8
-    0x289e77a: add    rsi,0x8
-    0x289e77e: jmp    1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x289e770);
-}
+// Linux XP2 RVA 0x289e770
+YieldPerTerrainType::YieldPerTerrainType(const YieldPerTerrainType&) = default;
 
-// XP2 pending 0x28aa970
-YieldPerTerrainType::YieldPerTerrainType(GameCore::City::YieldPerTerrainType &&) {
-    /* XP2 assembly
-    0x28aa970: mov    rax,QWORD PTR [rsi]
-    0x28aa973: mov    QWORD PTR [rdi],rax
-    0x28aa976: add    rdi,0x8
-    0x28aa97a: add    rsi,0x8
-    0x28aa97e: jmp    1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x28aa970);
-}
+// Linux XP2 RVA 0x28aa970
+YieldPerTerrainType::YieldPerTerrainType(YieldPerTerrainType&&) noexcept = default;
 
-// XP2 pending 0x28aaac0
-GameCore::City::YieldPerTerrainType & YieldPerTerrainType::operator=(GameCore::City::YieldPerTerrainType &&) {
-    /* XP2 assembly
-    0x28aaac0: push   rbx
-    0x28aaac1: mov    rbx,rdi
-    0x28aaac4: mov    rax,QWORD PTR [rsi]
-    0x28aaac7: mov    QWORD PTR [rbx],rax
-    0x28aaaca: lea    rdi,[rbx+0x8]
-    0x28aaace: add    rsi,0x8
-    0x28aaad2: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x28aaad7: mov    rax,rbx
-    0x28aaada: pop    rbx
-    0x28aaadb: ret
-    */
-    xp2::unimplemented(0x28aaac0);
+// Linux XP2 RVA 0x28aaac0
+YieldPerTerrainType& YieldPerTerrainType::operator=(YieldPerTerrainType&&) noexcept = default;
+
+// Linux XP2 RVA 0x2899590
+bool YieldPerTerrainType::Matches(TerrainTypes terrain, YieldTypes yield, FixedPoint amount) const {
+    return m_eTerrainType == terrain && m_xAmount == amount && m_eYieldType == yield;
 }
 
 } // namespace GameCore::City

@@ -305,21 +305,34 @@ void terrain_bonuses() {
     c.plot_state.plots = {22, 23};
     y.working_cities = {{22, 9}, {23, 9}};
     f.rules.plots[22].terrain = f.rules.plots[23].terrain = 5;
+    auto& fields = c.archive.variables;
+    const auto field = std::ranges::find(fields, "m_aYieldPerTerrainType", &FAutoArchive::Variable::name);
+    const auto modifiers = std::ranges::find(fields, "m_aYieldModifiers", &FAutoArchive::Variable::name);
+    check(field != fields.end() && modifiers != fields.end(), "terrain and modifier fields registered");
+    field->dirty = modifiers->dirty = false;
     GameEffects::Effects::AdjustCityYieldPerTerrainType bonus;
     check(bonus.Initialize({.yield = food, .amount_q8 = 128, .terrain = 5})
-          && bonus.Apply(c) && bonus.Apply(c) && y.CalculateYieldPerTerrainType(food) == 2,
-          "fractional terrain rows stack");
-    y.AddYieldPerTerrainType(5, food, 129);
-    y.AddYieldPerTerrainType(5, gold, 128);
-    y.AddYieldPerTerrainType(4, food, 128);
-    const auto first = y.terrain_yields[0];
-    check(first.Matches(y.terrain_yields[1]) && !first.Matches(y.terrain_yields[2])
-          && !first.Matches(y.terrain_yields[3]) && !first.Matches(y.terrain_yields[4]),
+          && bonus.Apply(&c) && bonus.Apply(&c) && y.CalculateYieldPerTerrainType(food) == 2
+          && field->dirty && !modifiers->dirty, "fractional terrain rows stack and edit their own archive field");
+    const auto terrain = GameCore::TerrainTypes(5);
+    const auto foodType = GameCore::YieldTypes(food);
+    const auto goldType = GameCore::YieldTypes(gold);
+    const auto half = GameCore::FixedPoint::FromRaw(128);
+    c.AddYieldPerTerrainType(terrain, foodType, GameCore::FixedPoint::FromRaw(129));
+    c.AddYieldPerTerrainType(terrain, goldType, half);
+    c.AddYieldPerTerrainType(GameCore::TerrainTypes(4), foodType, half);
+    const auto& rows = y.terrain_yields;
+    check(rows[1].Matches(terrain, foodType, half) && !rows[2].Matches(terrain, foodType, half)
+          && !rows[3].Matches(terrain, foodType, half) && !rows[4].Matches(terrain, foodType, half),
           "terrain predicate includes raw Q8 amount");
-    check(bonus.Remove(c) && y.terrain_yields.size() == 3 && y.terrain_yields[0].amount_q8 == 129
+    field->dirty = false;
+    check(bonus.Remove(&c) && field->dirty && rows.size() == 3 && rows[0].m_xAmount.GetRaw() == 129
           && y.CalculateYieldPerTerrainType(food) == 1, "remove every exact match in stable order");
-    y.RemoveYieldPerTerrainType(5, gold, 128);
-    check(y.terrain_yields.size() == 2 && y.terrain_yields[1].terrain == 4, "direct terrain removal");
+    c.RemoveYieldPerTerrainType(terrain, goldType, half);
+    check(rows.size() == 2 && int(rows[1].m_eTerrainType) == 4, "direct terrain removal");
+    field->dirty = false;
+    c.RemoveYieldPerTerrainType(terrain, goldType, half);
+    check(field->dirty && rows.size() == 2, "missing terrain row still edits the list");
 
     Test::YieldEffectFixture args;
     auto classes = args.Create<GameEffects::Effects::AdjustCityYieldPerTerrainClassCities>("YIELD_FOOD", "-0.25");
@@ -624,7 +637,8 @@ void appeal_bonus() {
     f.defs.districts.resize(1);
     r.players.slots[0] = {0, &f.player};
     r.cities.push_back(f.city.plot_state);
-    auto& city = r.cities.front();
+    auto& city = f.city;
+    const auto& rows = city.plot_state.dynamic_adjacency;
     auto& plot = r.plots[22];
     plot.owner = 0;
     plot.city_id = city.key.id;
@@ -632,16 +646,18 @@ void appeal_bonus() {
     GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal bonus;
     check(bonus.Initialize({.yield = science, .district = 0, .required_appeal_q8 = 3 * 256 + 1,
                             .tiles_required_q8 = 513, .yield_change_q8 = 5 * 256, .description = "LOC_APPEAL_DESCRIPTION"})
-          && bonus.description == "LOC_APPEAL_DESCRIPTION"
-          && bonus.Apply(city) && r.GetDistrictYieldFrom(0, science, f.map.GetPlot(22)) == 2,
+          && bonus.Apply(&city) && rows.size() == 1 && rows.front().m_szDescription == "LOC_APPEAL_DESCRIPTION"
+          && r.GetDistrictYieldFrom(0, science, f.map.GetPlot(22)) == 2,
           "appeal threshold inclusive and divisor applied");
     plot.SetAppeal(2);
     check(!r.GetDistrictYieldFrom(0, science, f.map.GetPlot(22)), "low appeal skips the grant");
-    city.AddDynamicAdjacencyBonus(0, -1, -1, false, 3, false, science, 1, 10);
-    check(bonus.Remove(city) && city.dynamic_adjacency.empty(), "removal ignores divisor and amount");
-    check(bonus.Initialize({.district = 0, .required_appeal_q8 = -1}) && bonus.Apply(city)
-          && bonus.Remove(city) && bonus.Initialize({}) && bonus.description.empty() && bonus.tiles == 1 && bonus.Apply(city)
-          && bonus.Remove(city) && city.dynamic_adjacency.empty(), "negative threshold or missing district");
+    city.AddDynamicAdjacencyBonus(GameCore::DistrictTypes(0), GameCore::TerrainTypes(-1), GameCore::FeatureTypes(-1),
+        false, 3, false, GameCore::YieldTypes(science), 1, 10, {});
+    check(bonus.Remove(&city) && rows.empty(), "removal ignores divisor and amount");
+    check(bonus.Initialize({.district = 0, .required_appeal_q8 = -1}) && bonus.Apply(&city)
+          && rows.empty() && bonus.Remove(&city), "negative threshold skips the bonus");
+    check(bonus.Initialize({}) && bonus.m_Description.IsEmpty() && bonus.m_iTilesRequired == 1
+          && bonus.Apply(&city) && rows.empty() && bonus.Remove(&city), "missing district skips the bonus");
 }
 
 void registered_yields() {

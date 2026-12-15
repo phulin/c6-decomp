@@ -1,26 +1,24 @@
 #pragma once
 
-#include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+
+class AutoVariableString;
 
 namespace GameCore::City {
 
 class YieldPerTerrainType {
 public:
-    // XP2 declaration 0x289cb10
     YieldPerTerrainType();
     // XP2 declaration 0x289cd50
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x289e660
-    GameCore::City::YieldPerTerrainType & operator=(const GameCore::City::YieldPerTerrainType &);
-    // XP2 declaration 0x289e770
-    YieldPerTerrainType(const GameCore::City::YieldPerTerrainType &);
-    // XP2 declaration 0x28aa970
-    YieldPerTerrainType(GameCore::City::YieldPerTerrainType &&);
-    // XP2 declaration 0x28aaac0
-    GameCore::City::YieldPerTerrainType & operator=(GameCore::City::YieldPerTerrainType &&);
-private:
+    YieldPerTerrainType& operator=(const YieldPerTerrainType&);
+    YieldPerTerrainType(const YieldPerTerrainType&);
+    YieldPerTerrainType(YieldPerTerrainType&&) noexcept;
+    YieldPerTerrainType& operator=(YieldPerTerrainType&&) noexcept;
+
+    [[nodiscard]] bool Matches(TerrainTypes terrain, YieldTypes yield, FixedPoint amount) const;
+
     GameCore::TerrainTypes m_eTerrainType;  // 0x0
     GameCore::YieldTypes m_eYieldType;  // 0x4
     GameCore::FixedPoint m_xAmount;  // 0x8

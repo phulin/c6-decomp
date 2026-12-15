@@ -8,6 +8,7 @@
 
 #include "GameCore/Player/Culture.hpp"
 #include "FixedPointT.hpp"
+#include "GameCore/City/DynamicAdjacencyBonus.hpp"
 #include "GameCore/City/WorkerCityID.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 
@@ -683,17 +684,6 @@ struct TerrainClassModifier {
     Change change;
 };
 
-struct DynamicAdjacencyBonus {
-    Index district, terrain, feature, improvement;
-    bool river, adjacent_district;
-    Index minimum_appeal, yield, tiles_required, amount;
-    std::string description{}; // Counted save bytes. Not part of adjacency matching.
-
-    [[nodiscard]] bool MatchesDynamic(Index type, Index terrain_type, Index feature_type,
-        bool on_river, Index appeal, bool other_district, Index yield_type) const;
-    [[nodiscard]] bool MatchesImprovement(Index type, Index improvement_type, Index yield_type) const;
-};
-
 struct CityState {
     WorkerCityID key;
     Index center = -1;
@@ -703,7 +693,7 @@ struct CityState {
     std::vector<Index> per_flood{};
     std::vector<TerrainModifier> terrain_modifiers{};
     std::vector<TerrainClassModifier> class_modifiers{};
-    std::vector<DynamicAdjacencyBonus> dynamic_adjacency{};
+    std::vector<GameCore::City::DynamicAdjacencyBonus> dynamic_adjacency{};
     Index per_flood_fallback = 0;
     struct ValidTerrain { Index terrain, improvement; };
     std::vector<ValidTerrain> valid_terrains{};
@@ -717,14 +707,7 @@ struct CityState {
     void RemoveCityValidTerrainImprovement(Index improvement, Index terrain);
     [[nodiscard]] bool HasCityValidTerrainImprovement(Index improvement, Index terrain) const;
 
-    void AddDynamicAdjacencyBonus(Index district, Index terrain, Index feature, bool river,
-        Index minimum_appeal, bool adjacent_district, Index yield, Index tiles_required, Index amount);
-    void RemoveDynamicAdjacencyBonus(Index district, Index terrain, Index feature, bool river,
-        Index minimum_appeal, bool adjacent_district, Index yield);
-    void AddImprovementAdjacencyBonus(Index district, Index improvement, Index yield,
-        Index tiles_required, Index amount);
-    void RemoveImprovementAdjacencyBonus(Index district, Index improvement, Index yield);
-    [[nodiscard]] std::vector<DynamicAdjacencyBonus> GetDynamicAdjacencyBonuses(
+    [[nodiscard]] std::vector<GameCore::City::DynamicAdjacencyBonus> GetDynamicAdjacencyBonuses(
         const GameCore::AI::ValueManager& defs, Index district, Index yield) const;
 
     [[nodiscard]] bool HasDistrict(const GameCore::AI::ValueManager& defs, Index type, bool complete,

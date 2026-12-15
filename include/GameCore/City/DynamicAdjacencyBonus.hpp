@@ -1,28 +1,27 @@
 #pragma once
 
-#include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+
+class AutoVariableString;
 
 namespace GameCore::City {
 
 class DynamicAdjacencyBonus {
 public:
-    // XP2 declaration 0x289c9e0
     DynamicAdjacencyBonus();
-    // XP2 declaration 0x289ca20
     ~DynamicAdjacencyBonus();
     // XP2 declaration 0x289ccd0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x28a9560
-    DynamicAdjacencyBonus(GameCore::City::DynamicAdjacencyBonus &&);
-    // XP2 declaration 0x28a96d0
-    GameCore::City::DynamicAdjacencyBonus & operator=(GameCore::City::DynamicAdjacencyBonus &&);
-    // XP2 declaration 0x28b8f90
-    DynamicAdjacencyBonus(const GameCore::City::DynamicAdjacencyBonus &);
-    // XP2 declaration 0x28b90e0
-    GameCore::City::DynamicAdjacencyBonus & operator=(const GameCore::City::DynamicAdjacencyBonus &);
-private:
+    DynamicAdjacencyBonus(DynamicAdjacencyBonus&&) noexcept;
+    DynamicAdjacencyBonus& operator=(DynamicAdjacencyBonus&&) noexcept;
+    DynamicAdjacencyBonus(const DynamicAdjacencyBonus&);
+    DynamicAdjacencyBonus& operator=(const DynamicAdjacencyBonus&);
+
+    [[nodiscard]] bool MatchesDynamic(DistrictTypes district, TerrainTypes terrain, FeatureTypes feature,
+        bool river, int appeal, bool adjacentDistrict, YieldTypes yield) const;
+    [[nodiscard]] bool MatchesImprovement(DistrictTypes district, ImprovementTypes improvement, YieldTypes yield) const;
+
     GameCore::DistrictTypes m_eDistrict;  // 0x0
     GameCore::TerrainTypes m_eTerrainType;  // 0x4
     GameCore::FeatureTypes m_eFeatureType;  // 0x8

@@ -155,13 +155,16 @@ private:
 
 // Linux XP2 RVA 0x2434af0 0x2434b20
 struct ImprovementAdjacency {
-    Simulation::PlotEffects::Index improvement = -1, district = -1, yield = -1, tiles_required = 1, amount = 0;
-    std::string description{};
+    GameCore::DistrictTypes m_District;
+    GameCore::ImprovementTypes m_Improvement;
+    GameCore::YieldTypes m_Yield;
+    int m_TilesRequired;
+    int m_Amount;
+    GameCore::LocalizationString m_Description;
     bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(Simulation::PlotYield::CityState&) const;
-    bool Remove(Simulation::PlotYield::CityState&) const;
+    bool Apply(CityReference);
+    bool Remove(CityReference);
 
-public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x24f4630
@@ -211,13 +214,14 @@ private:
 
 // Linux XP2 RVA 0x2436e50 0x2436e80
 struct RiverAdjacency {
-    Simulation::PlotEffects::Index district = -1, yield = -1, amount = 0;
-    std::string description{};
+    GameCore::DistrictTypes m_District;
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
+    GameCore::LocalizationString m_Description;
     bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(Simulation::PlotYield::CityState&) const;
-    bool Remove(Simulation::PlotYield::CityState&) const;
+    bool Apply(CityReference);
+    bool Remove(CityReference);
 
-public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x25a2fd0

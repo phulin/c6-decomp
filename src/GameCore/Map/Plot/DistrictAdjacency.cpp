@@ -5,37 +5,68 @@
 #include <stdexcept>
 
 namespace GameCore::City {
+namespace {
+
+DynamicAdjacencyBonus makeBonus(DistrictTypes district, TerrainTypes terrain, FeatureTypes feature,
+    ImprovementTypes improvement, bool river, int appeal, bool adjacentDistrict, YieldTypes yield,
+    int tilesRequired, int amount, const LocalizationString& description) {
+    DynamicAdjacencyBonus bonus;
+    bonus.m_eDistrict = district;
+    bonus.m_eTerrainType = terrain;
+    bonus.m_eFeatureType = feature;
+    bonus.m_eImprovementType = improvement;
+    bonus.m_bRiver = river;
+    bonus.m_iAppeal = appeal;
+    bonus.m_bAdjacentDistrict = adjacentDistrict;
+    bonus.m_eYield = yield;
+    bonus.m_iTilesRequired = tilesRequired;
+    bonus.m_iAmount = amount;
+    bonus.m_szDescription = description;
+    return bonus;
+}
+
+} // namespace
 
 // Linux XP2 RVA 0x2898840
 void Instance::AddDynamicAdjacencyBonus(DistrictTypes district, TerrainTypes terrain, FeatureTypes feature,
     bool river, int appeal, bool adjacentDistrict, YieldTypes yield, int tilesRequired,
     int amount, LocalizationString description) {
-    Simulation::PlotYield::DynamicAdjacencyBonus bonus{int(district), int(terrain), int(feature), -1,
-        river, adjacentDistrict, appeal, int(yield), tilesRequired, amount,
-        {description.c_str(), description.GetLength()}};
+    const auto bonus = makeBonus(district, terrain, feature, ImprovementTypes(-1), river,
+        appeal, adjacentDistrict, yield, tilesRequired, amount, description);
     MarkEdited(&plot_state.dynamic_adjacency);
-    plot_state.dynamic_adjacency.push_back(std::move(bonus));
+    plot_state.dynamic_adjacency.push_back(bonus);
 }
 
 // Linux XP2 RVA 0x2898910
 void Instance::RemoveDynamicAdjacencyBonus(DistrictTypes district, TerrainTypes terrain, FeatureTypes feature,
     bool river, int appeal, bool adjacentDistrict, YieldTypes yield) {
     MarkEdited(&plot_state.dynamic_adjacency);
-    plot_state.RemoveDynamicAdjacencyBonus(int(district), int(terrain), int(feature), river,
-        appeal, adjacentDistrict, int(yield));
+    std::erase_if(plot_state.dynamic_adjacency, [=](const auto& row) {
+        return row.MatchesDynamic(district, terrain, feature, river, appeal, adjacentDistrict, yield);
+    });
+}
+
+// Linux XP2 RVA 0x2898a90
+void Instance::AddImprovementAdjacencyBonus(DistrictTypes district, ImprovementTypes improvement, YieldTypes yield,
+    int tilesRequired, int amount, LocalizationString description) {
+    const auto bonus = makeBonus(district, TerrainTypes(-1), FeatureTypes(-1), improvement, false,
+        -1, false, yield, tilesRequired, amount, description);
+    MarkEdited(&plot_state.dynamic_adjacency);
+    plot_state.dynamic_adjacency.push_back(bonus);
+}
+
+// Linux XP2 RVA 0x2898b50
+void Instance::RemoveImprovementAdjacencyBonus(DistrictTypes district, ImprovementTypes improvement, YieldTypes yield) {
+    MarkEdited(&plot_state.dynamic_adjacency);
+    std::erase_if(plot_state.dynamic_adjacency, [=](const auto& row) {
+        return row.MatchesImprovement(district, improvement, yield);
+    });
 }
 
 } // namespace GameCore::City
 
 namespace Simulation::PlotYield {
 namespace {
-
-// Placement and load copy the plot view. The owning city keeps the archived list.
-auto& bonuses(CityState& city) {
-    if (city.buildings && city.buildings->parent)
-        return city.buildings->parent->plot_state.dynamic_adjacency;
-    return city.dynamic_adjacency;
-}
 
 Index add(Index a, Index b) {
     return static_cast<Index>(static_cast<Hash>(a) + b);
@@ -55,56 +86,15 @@ Index adjacent_matches(const GameCore::Map::Improvement::Yields& rules, const Ga
 
 } // namespace
 
-void CityState::AddDynamicAdjacencyBonus(Index district, Index terrain, Index feature, bool river,
-    Index minimum_appeal, bool adjacent_district, Index yield, Index tiles_required, Index amount) {
-    bonuses(*this).push_back({district, terrain, feature, -1, river, adjacent_district,
-        minimum_appeal, yield, tiles_required, amount});
-}
-
-// Linux XP2 RVA 0x2899520
-bool DynamicAdjacencyBonus::MatchesDynamic(Index type, Index terrain_type, Index feature_type,
-    bool on_river, Index appeal, bool other_district, Index yield_type) const {
-    return district == type && feature == feature_type && terrain == terrain_type && river == on_river
-        && minimum_appeal == appeal && adjacent_district == other_district && yield == yield_type;
-}
-
-void CityState::RemoveDynamicAdjacencyBonus(Index district, Index terrain, Index feature, bool river,
-    Index minimum_appeal, bool adjacent_district, Index yield) {
-    std::erase_if(bonuses(*this), [&](const auto& row) {
-        return row.MatchesDynamic(district, terrain, feature, river, minimum_appeal,
-            adjacent_district, yield);
-    });
-}
-
-// Linux XP2 RVA 0x2898a90
-void CityState::AddImprovementAdjacencyBonus(Index district, Index improvement, Index yield,
-    Index tiles_required, Index amount) {
-    bonuses(*this).push_back({district, -1, -1, improvement, false, false,
-        -1, yield, tiles_required, amount});
-}
-
-// Linux XP2 RVA 0x2899570
-bool DynamicAdjacencyBonus::MatchesImprovement(Index type, Index improvement_type,
-    Index yield_type) const {
-    return district == type && improvement == improvement_type && yield == yield_type;
-}
-
-// Linux XP2 RVA 0x2898b50
-void CityState::RemoveImprovementAdjacencyBonus(Index district, Index improvement, Index yield) {
-    std::erase_if(bonuses(*this), [&](const auto& row) {
-        return row.MatchesImprovement(district, improvement, yield);
-    });
-}
-
 // Linux XP2 RVA 0x2898c80
-std::vector<DynamicAdjacencyBonus> CityState::GetDynamicAdjacencyBonuses(
+std::vector<GameCore::City::DynamicAdjacencyBonus> CityState::GetDynamicAdjacencyBonuses(
     const GameCore::AI::ValueManager& defs, Index district, Index yield) const {
-    std::vector<DynamicAdjacencyBonus> result;
+    std::vector<GameCore::City::DynamicAdjacencyBonus> result;
     const auto& rows = buildings && buildings->parent
         ? buildings->GetCity().plot_state.dynamic_adjacency : dynamic_adjacency;
     for (const auto& row : rows) {
-        if (defs.AreSameOrReplacement(row.district, district)
-            && (yield == -1 || row.yield == yield)) {
+        if (defs.AreSameOrReplacement(int(row.m_eDistrict), district)
+            && (yield == -1 || int(row.m_eYield) == yield)) {
             result.push_back(row);
         }
     }
@@ -190,26 +180,29 @@ Simulation::PlotYield::Index Yields::GetPlayerDistrictYieldFrom(Simulation::Plot
         Simulation::PlotYield::Index value = 0;
         // A terrain, feature or improvement must be the sole selector. The
         // three other checks below can each pay on the same bonus.
-        if (!row.adjacent_district && row.minimum_appeal < 0 && !row.river) {
-            if (row.feature == -1 && row.improvement == -1) {
-                value = GetYieldFromTerrain(row.terrain, row.amount, *plot);
+        if (!row.m_bAdjacentDistrict && row.m_iAppeal < 0 && !row.m_bRiver) {
+            const int terrain = int(row.m_eTerrainType);
+            const int feature = int(row.m_eFeatureType);
+            const int improvement = int(row.m_eImprovementType);
+            if (feature == -1 && improvement == -1) {
+                value = GetYieldFromTerrain(terrain, row.m_iAmount, *plot);
             }
-            if (row.terrain == -1 && row.improvement == -1) {
-                value = Simulation::PlotYield::add(value, GetYieldFromFeature(row.feature, row.amount, *plot));
+            if (terrain == -1 && improvement == -1) {
+                value = Simulation::PlotYield::add(value, GetYieldFromFeature(feature, row.m_iAmount, *plot));
             }
-            if (row.terrain == -1 && row.feature == -1) {
-                value = Simulation::PlotYield::add(value, GetYieldFromImprovement(row.improvement, row.amount, *plot));
+            if (terrain == -1 && feature == -1) {
+                value = Simulation::PlotYield::add(value, GetYieldFromImprovement(improvement, row.m_iAmount, *plot));
             }
         }
         const auto& center = plots.at(plot->index);
-        if (center.owner == player && row.adjacent_district) {
-            value = Simulation::PlotYield::add(value, GetYieldFromAdjacentDistrict(row.amount, plot, changes));
+        if (center.owner == player && row.m_bAdjacentDistrict) {
+            value = Simulation::PlotYield::add(value, GetYieldFromAdjacentDistrict(row.m_iAmount, plot, changes));
         }
-        if (row.minimum_appeal >= 0 && GetAppeal(*plot) >= row.minimum_appeal) {
-            value = Simulation::PlotYield::add(value, row.amount);
+        if (row.m_iAppeal >= 0 && GetAppeal(*plot) >= row.m_iAppeal) {
+            value = Simulation::PlotYield::add(value, row.m_iAmount);
         }
-        if (row.river && center.river) value = Simulation::PlotYield::add(value, row.amount);
-        if (row.tiles_required > 1) value /= row.tiles_required;
+        if (row.m_bRiver && center.river) value = Simulation::PlotYield::add(value, row.m_iAmount);
+        if (row.m_iTilesRequired > 1) value /= row.m_iTilesRequired;
         total = Simulation::PlotYield::add(total, value);
     }
     return total;

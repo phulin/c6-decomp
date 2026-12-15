@@ -49,10 +49,10 @@ struct CityStream {
     std::istream& Read(std::istream&, std::vector<BuildingName>&) const;
     std::ostream& WriteBuildings(std::ostream&, const State&) const;
     std::istream& ReadBuildings(std::istream&, State&) const;
-    std::ostream& Write(std::ostream&, const PlotYield::DynamicAdjacencyBonus&) const;
-    std::istream& Read(std::istream&, PlotYield::DynamicAdjacencyBonus&) const;
-    std::ostream& Write(std::ostream&, const TerrainYield&) const;
-    std::istream& Read(std::istream&, TerrainYield&) const;
+    std::ostream& Write(std::ostream&, const GameCore::City::DynamicAdjacencyBonus&) const;
+    std::istream& Read(std::istream&, GameCore::City::DynamicAdjacencyBonus&) const;
+    std::ostream& Write(std::ostream&, const GameCore::City::YieldPerTerrainType&) const;
+    std::istream& Read(std::istream&, GameCore::City::YieldPerTerrainType&) const;
     std::ostream& Write(std::ostream&, const HappinessYield&) const;
     std::istream& Read(std::istream&, HappinessYield&) const;
     std::ostream& Write(std::ostream&, const PlotYield::TerrainModifier&) const;

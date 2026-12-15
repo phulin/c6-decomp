@@ -8,6 +8,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <utility>
 
 namespace {
 using namespace Simulation;
@@ -42,6 +43,31 @@ struct Fixture {
     }
 };
 
+GameCore::City::YieldPerTerrainType terrainRow(Index terrain, Index yield, Index raw) {
+    GameCore::City::YieldPerTerrainType row;
+    row.m_eTerrainType = GameCore::TerrainTypes(terrain);
+    row.m_eYieldType = GameCore::YieldTypes(yield);
+    row.m_xAmount.SetRaw(raw);
+    return row;
+}
+
+void CheckTerrainRows() {
+    using GameCore::City::YieldPerTerrainType;
+    YieldPerTerrainType assigned;
+    Check(assigned.m_xAmount.IsZero(), "zero default fixed point");
+    const auto original = terrainRow(7, production, -257);
+    const auto intact = [](const YieldPerTerrainType& row) {
+        return row.Matches(GameCore::TerrainTypes(7), GameCore::YieldTypes(production), GameCore::FixedPoint::FromRaw(-257));
+    };
+    YieldPerTerrainType copy(original);
+    Check(intact(copy) && &(assigned = copy) == &assigned && intact(assigned), "copy both selectors and raw Q8");
+    YieldPerTerrainType moved(std::move(copy));
+    Check(intact(moved) && intact(copy), "move constructor copies the fixed point");
+    assigned = terrainRow(-1, gold, 0);
+    Check(&(assigned = std::move(moved)) == &assigned && intact(assigned) && intact(moved),
+        "move assignment leaves raw Q8 and selectors in the source");
+}
+
 void CheckTiles() {
     Fixture f;
     f.defs.terrains = {{111}};
@@ -71,7 +97,8 @@ void CheckTiles() {
     f.rules.plots[503].improvement = -1;
     Check(y.GetYieldFromTiles(production) == 8 * 256, "improvement was removed");
     y.working_cities = {{499, 9}, {500, 9}, {501, 9}, {502, 7}};
-    y.terrain_yields = {{0, production, 128}, {0, production, -1}, {0, food, 512}, {-1, production, 999}};
+    y.terrain_yields = {terrainRow(0, production, 128), terrainRow(0, production, -1),
+        terrainRow(0, food, 512), terrainRow(-1, production, 999)};
     Check(y.CalculateYieldPerTerrainType(production) == 0
         && y.CalculateYieldPerTerrainType(food) == 6, "per-row floor, working city independent of workers");
 }
@@ -483,6 +510,7 @@ void CheckGranary() {
 
 int main() {
     try {
+        CheckTerrainRows();
         CheckTiles();
         CheckPopulation();
         CheckBuildings();

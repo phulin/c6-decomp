@@ -1,6 +1,7 @@
 #pragma once
 
 #include "TrackedAttributes.hpp"
+#include "GameCore/City/YieldPerTerrainType.hpp"
 #include "GameCore/District/AdjacencyBonusMirror.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -103,11 +104,6 @@ struct FeatureAdjustment {
     std::int32_t feature, yield, amount;
 };
 
-struct TerrainYield {
-    [[nodiscard]] bool Matches(const TerrainYield& row) const;
-    std::int32_t terrain, yield, amount_q8;
-};
-
 struct RegionalDistrict {
     std::int32_t range = 0;
     std::vector<PlotYield::Change> extra{};
@@ -147,7 +143,7 @@ struct CityYields {
     Index loyalty_q8 = 100 * 256;
     std::vector<HappinessYield> happiness_modifiers{};
     std::vector<Index> outside_improvements{}, improvement_plots{};
-    std::vector<TerrainYield> terrain_yields{};
+    std::vector<GameCore::City::YieldPerTerrainType> terrain_yields{};
     // Map index to working city ID, independently of the owning city.
     std::map<Index, Hash> working_cities{};
     std::vector<BuildingYields> buildings{};
@@ -215,8 +211,6 @@ struct CityYields {
     [[nodiscard]] Index GetYieldFromForeignRoutesPassingThrough(Index yield) const;
     [[nodiscard]] Index GetCalculatedResourceYieldByCount(Index yield) const;
     [[nodiscard]] Index GetCalculatedYieldByNumberOfResources(Index yield) const;
-    void AddYieldPerTerrainType(Index terrain, Index yield, Index amount_q8);
-    void RemoveYieldPerTerrainType(Index terrain, Index yield, Index amount_q8);
     [[nodiscard]] Index CalculateYieldPerTerrainType(Index yield) const;
     [[nodiscard]] Index GetYieldOffsetFromFaith(Index yield) const;
     void AddProductionSpecificYield(GameAttribute& value, Index yield, Hash kind) const;

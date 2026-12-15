@@ -65,9 +65,9 @@ rva	implementation	test	status	limits
 0x23a4050	GameEffects::Effects::AdjustCityYieldPerPopulation::Initialize	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Amount converted from Q8 to float before YieldType lookup.
 0x23a4110	GameEffects::Effects::AdjustCityYieldPerPopulation::Apply	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Float to Q8 through FixedPointT. Negate before conversion on removal.
 0x23a4150	GameEffects::Effects::AdjustCityYieldPerPopulation::Remove	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Float to Q8 through FixedPointT. Negate before conversion on removal.
-0x23a4c40	GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal::Initialize	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Resolved arguments. Localized description omitted.
-0x23a4e70	GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal::Apply	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Apply to the city entry in plot rules. Description omitted.
-0x23a4f20	GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal::Remove	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Apply to the city entry in plot rules. Description omitted.
+0x23a4c40	GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal::Initialize	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Resolved arguments including the description.
+0x23a4e70	GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal::Apply	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Uses the archived city list for a valid district and nonnegative appeal threshold.
+0x23a4f20	GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal::Remove	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Uses the archived city list for a valid district and nonnegative appeal threshold.
 0x23cf5f0	GameEffects::Effects::AdjustCityYieldFromPoweredBuilding::Initialize	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	YieldType then Amount. Signed Q8 floor, yield fallback -1.
 0x23cf6b0	GameEffects::Effects::AdjustCityYieldFromPoweredBuilding::Apply	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityReference dispatch to ChangeYieldChangesBonusWithPowerModifier.
 0x23cf6d0	GameEffects::Effects::AdjustCityYieldFromPoweredBuilding::Remove	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityReference dispatch to ChangeYieldChangesBonusWithPowerModifier.
@@ -83,9 +83,9 @@ rva	implementation	test	status	limits
 0x247d130	GameEffects::Effects::AdjustCityYieldChange::AdjustCityYieldChange	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	DWARF size 56. CityEffect followed by Types::Vector members at +8 and +32. Host allocator. Reverse cleanup checked by tools/effect_lifetimes.py.
 0x247dc90	GameEffects::Effects::AdjustCityYieldModifier::AdjustCityYieldModifier	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	DWARF size 56. CityEffect followed by Types::Vector members at +8 and +32. Host allocator. Reverse cleanup checked by tools/effect_lifetimes.py.
 0x2865a00	Simulation::CityYields::ChangeYieldChangeFromFeature	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	Negative branch discards temporary vector. Allocation omitted.
-0x2898d10	Simulation::CityYields::AddYieldPerTerrainType	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	-
-0x2898d70	Simulation::CityYields::RemoveYieldPerTerrainType	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Stable removal of all matching entries.
-0x2899590	Simulation::TerrainYield::Matches	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Predicate of RemoveYieldPerTerrainType.
+0x2898d10	GameCore::City::Instance::AddYieldPerTerrainType	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Copies the signed Q8 amount. The list lives in the bound CityYields and uses the terrain archive key.
+0x2898d70	GameCore::City::Instance::RemoveYieldPerTerrainType	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Stable removal of all matching entries.
+0x2899590	GameCore::City::YieldPerTerrainType::Matches	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Predicate of RemoveYieldPerTerrainType.
 0x25ee520	GameEffects::Effects::AdjustCityYieldFromPoweredBuilding::AdjustCityYieldFromPoweredBuilding	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityEffect construction. Initialize before dispatch.
 0x247e230	GameEffects::Effects::AdjustCityYieldModifierFromFaith::AdjustCityYieldModifierFromFaith	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityEffect construction. Initialize before dispatch.
 0x247e790	GameEffects::Effects::AdjustCityYieldPerDistrict::AdjustCityYieldPerDistrict	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityEffect construction. Initialize before dispatch.

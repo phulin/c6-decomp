@@ -18326,16 +18326,19 @@ GameCore::AdjacencyBonusTypes Yields::GetAdjacencyBonusType(Simulation::PlotYiel
     const auto* owner = FindCity(player, city);
     if (!owner) return NO_ADJACENCY;
     for (const auto& row : owner->GetDynamicAdjacencyBonuses(defs, district, -1)) {
-        if (!row.adjacent_district && row.minimum_appeal < 0 && !row.river) {
-            if (row.feature == -1 && row.improvement == -1 && row.terrain == tile.terrain)
+        if (!row.m_bAdjacentDistrict && row.m_iAppeal < 0 && !row.m_bRiver) {
+            const int terrain = int(row.m_eTerrainType);
+            const int feature = int(row.m_eFeatureType);
+            const int improvement = int(row.m_eImprovementType);
+            if (feature == -1 && improvement == -1 && terrain == tile.terrain)
                 return typed(ADJACENCY_TERRAIN, tile.terrain);
-            if (row.terrain == -1 && row.improvement == -1 && row.feature == tile.feature)
+            if (terrain == -1 && improvement == -1 && feature == tile.feature)
                 return typed(ADJACENCY_FEATURE, tile.feature);
-            if (row.terrain == -1 && row.feature == -1 && row.improvement == tile.improvement)
+            if (terrain == -1 && feature == -1 && improvement == tile.improvement)
                 return typed(ADJACENCY_IMPROVEMENT, tile.improvement);
         }
-        if (row.river && crosses_river()) return ADJACENCY_RIVER;
-        if (row.adjacent_district && other_district()) return typed(ADJACENCY_DISTRICT, district_type);
+        if (row.m_bRiver && crosses_river()) return ADJACENCY_RIVER;
+        if (row.m_bAdjacentDistrict && other_district()) return typed(ADJACENCY_DISTRICT, district_type);
     }
     return NO_ADJACENCY;
 }

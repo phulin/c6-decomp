@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x2352790	GameEffects::Effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Apply	tests/GameEffects/Effects/Plot.cpp person_resource	implemented	-
 0x23527c0	GameEffects::Effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Remove	tests/GameEffects/Effects/Plot.cpp person_resource	implemented	Passes the original amount unchanged.
 0x236f6b0	GameEffects::Effects::ImprovementAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x236f8a0	GameEffects::Effects::ImprovementAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
+0x236f8a0	GameEffects::Effects::ImprovementAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Copies the localized description to the archived city bonus.
 0x236f920	GameEffects::Effects::ImprovementAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
 0x23a2760	GameEffects::Effects::AdjustCityAllowedImprovement::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	ImprovementType in GetImprovementDefinitions(), missing or unknown names store -1. tools/index_effects.py checks the pinned Linux key, dispatch and factory.
 0x23a27d0	GameEffects::Effects::AdjustCityAllowedImprovement::Apply	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x23ae2a0	GameEffects::Effects::GrantImprovementAdjacentYields::Apply	tests/GameEffects/Effects/Plot.cpp adjacent_grant	implemented	Supplied plot interface and live map. Standard writable typed containers.
 0x23ae500	GameEffects::Effects::GrantImprovementAdjacentYields::Remove	tests/GameEffects/Effects/Plot.cpp adjacent_grant	implemented	Supplied plot interface and live map. Standard writable typed containers.
 0x23af010	GameEffects::Effects::RiverAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23af170	GameEffects::Effects::RiverAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
+0x23af170	GameEffects::Effects::RiverAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Copies the localized description to the archived city bonus.
 0x23af200	GameEffects::Effects::RiverAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
 0x23af350	GameEffects::Effects::TerrainAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	TilesRequired and Amount use signed Q8 floor with defaults 1 and 0. Description defaults empty. District, Terrain, Yield indices default to -1.
 0x23af540	GameEffects::Effects::TerrainAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	CityReference dispatch. Retains description bytes without resolving localized text.

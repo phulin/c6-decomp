@@ -189,21 +189,21 @@ bool AdjustCityYieldPerDistrict::Remove(CityReference city) {
 
 // Linux XP2 RVA 0x2349860
 bool AdjustCityYieldPerTerrainType::Initialize(const Simulation::YieldEffects::Arguments& args) {
-    amount_q8 = args.amount_q8;
-    yield = args.yield;
-    terrain = args.terrain;
+    m_Amount.SetRaw(args.amount_q8);
+    m_Yield = GameCore::YieldTypes(args.yield);
+    m_Terrain = GameCore::TerrainTypes(args.terrain);
     return true;
 }
 
 // Linux XP2 RVA 0x2349950
-bool AdjustCityYieldPerTerrainType::Apply(GameCore::City::Instance& city) const {
-    city.yields.value().AddYieldPerTerrainType(terrain, yield, amount_q8);
+bool AdjustCityYieldPerTerrainType::Apply(CityReference city) {
+    city->AddYieldPerTerrainType(m_Terrain, m_Yield, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2349990
-bool AdjustCityYieldPerTerrainType::Remove(GameCore::City::Instance& city) const {
-    city.yields.value().RemoveYieldPerTerrainType(terrain, yield, amount_q8);
+bool AdjustCityYieldPerTerrainType::Remove(CityReference city) {
+    city->RemoveYieldPerTerrainType(m_Terrain, m_Yield, m_Amount);
     return true;
 }
 
@@ -590,26 +590,28 @@ bool AdjustCityYieldPerPopulation::Remove(CityReference city) {
 
 // Linux XP2 RVA 0x23a4c40
 bool AdjustDistrictYieldBasedOnAppeal::Initialize(const Simulation::YieldEffects::Arguments& args) {
-    description = args.description;
-    yield = args.yield;
-    minimum = args.required_appeal_q8 >> 8;
-    tiles = args.tiles_required_q8 >> 8;
-    amount = args.yield_change_q8 >> 8;
-    district = args.district;
+    m_Yield = GameCore::YieldTypes(args.yield);
+    m_iRequiredAppeal = GameCore::FixedPoint::AsInt(args.required_appeal_q8);
+    m_iTilesRequired = GameCore::FixedPoint::AsInt(args.tiles_required_q8);
+    m_iYieldChange = GameCore::FixedPoint::AsInt(args.yield_change_q8);
+    m_District = GameCore::DistrictTypes(args.district);
+    m_Description = GameCore::LocalizationString(args.description.c_str());
     return true;
 }
 
 // Linux XP2 RVA 0x23a4e70
-bool AdjustDistrictYieldBasedOnAppeal::Apply(Simulation::PlotYield::CityState& city) const {
-    if (district != -1 && minimum >= 0)
-        city.AddDynamicAdjacencyBonus(district, -1, -1, false, minimum, false, yield, tiles, amount);
+bool AdjustDistrictYieldBasedOnAppeal::Apply(CityReference city) {
+    if (m_District != GameCore::DistrictTypes(-1) && m_iRequiredAppeal >= 0)
+        city->AddDynamicAdjacencyBonus(m_District, GameCore::TerrainTypes(-1), GameCore::FeatureTypes(-1),
+            false, m_iRequiredAppeal, false, m_Yield, m_iTilesRequired, m_iYieldChange, m_Description);
     return true;
 }
 
 // Linux XP2 RVA 0x23a4f20
-bool AdjustDistrictYieldBasedOnAppeal::Remove(Simulation::PlotYield::CityState& city) const {
-    if (district != -1 && minimum >= 0)
-        city.RemoveDynamicAdjacencyBonus(district, -1, -1, false, minimum, false, yield);
+bool AdjustDistrictYieldBasedOnAppeal::Remove(CityReference city) {
+    if (m_District != GameCore::DistrictTypes(-1) && m_iRequiredAppeal >= 0)
+        city->RemoveDynamicAdjacencyBonus(m_District, GameCore::TerrainTypes(-1), GameCore::FeatureTypes(-1),
+            false, m_iRequiredAppeal, false, m_Yield);
     return true;
 }
 

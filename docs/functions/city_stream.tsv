@@ -31,10 +31,10 @@ rva	implementation	test	status	limits
 0x2887460	Simulation::CityStream::Read(CityGold)	tests/Serialization/CityStream.cpp economy	implemented	Legacy boolean faith lists are consumed into temporaries. Early cost conversion has synthetic evidence only.
 0x2889970	Simulation::CityStream::WriteGrowth	tests/Serialization/CityStream.cpp growth	implemented	Version 23. Requires valid feature indices.
 0x2889bf0	Simulation::CityStream::ReadGrowth	tests/Serialization/CityStream.cpp growth	implemented	Restores food, housing, amenities, appeal and notification turns. External player housing stays separate.
-0x2890910	Simulation::CityStream::Write(Simulation::PlotYield::DynamicAdjacencyBonus)	tests/Serialization/CityStream.cpp modifier_rows, archived, checkpoint	implemented	Version 51 including counted description bytes.
-0x28909f0	Simulation::CityStream::Read(Simulation::PlotYield::DynamicAdjacencyBonus)	tests/Serialization/CityStream.cpp modifier_rows, archived, checkpoint	implemented	Definition remapping and preserved description. Six archived query rows and two checkpoint captures.
-0x2890bf0	Simulation::CityStream::Write(TerrainYield)	tests/Serialization/CityStream.cpp modifier_rows	implemented	Terrain and yield hashes with signed Q8 amount.
-0x2890c50	Simulation::CityStream::Read(TerrainYield)	tests/Serialization/CityStream.cpp modifier_rows	implemented	Pre-v50 fields default to absent and zero.
+0x2890910	Simulation::CityStream::Write(GameCore::City::DynamicAdjacencyBonus)	tests/Serialization/CityStream.cpp modifier_rows, archived, checkpoint	implemented	Version 51 including counted description bytes.
+0x28909f0	Simulation::CityStream::Read(GameCore::City::DynamicAdjacencyBonus)	tests/Serialization/CityStream.cpp modifier_rows, archived, checkpoint	implemented	Definition remapping and preserved description. Six archived query rows and two checkpoint captures.
+0x2890bf0	Simulation::CityStream::Write(GameCore::City::YieldPerTerrainType)	tests/Serialization/CityStream.cpp modifier_rows	implemented	Terrain and yield hashes with signed Q8 amount.
+0x2890c50	Simulation::CityStream::Read(GameCore::City::YieldPerTerrainType)	tests/Serialization/CityStream.cpp modifier_rows	implemented	Pre-v50 fields default to absent and zero.
 0x2890d00	Simulation::CityStream::Write(HappinessYield)	tests/Serialization/CityStream.cpp modifier_rows	implemented	Raw happiness and yield ordinals. Great Person class hash.
 0x2890d60	Simulation::CityStream::Read(HappinessYield)	tests/Serialization/CityStream.cpp modifier_rows	implemented	Accepts a happiness ordinal or hash. Requires the happiness catalog.
 0x2890db0	Simulation::CityStream::Write(Simulation::PlotYield::TerrainModifier)	tests/Serialization/CityStream.cpp modifier_rows	implemented	Terrain and improvement hashes and raw yield.

@@ -6,9 +6,16 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <string_view>
+#include <utility>
 
 namespace {
 using namespace Simulation;
+using GameCore::DistrictTypes;
+using GameCore::FeatureTypes;
+using GameCore::ImprovementTypes;
+using GameCore::TerrainTypes;
+using GameCore::YieldTypes;
 namespace py = Simulation::PlotYield;
 using Index = py::Index;
 constexpr py::YieldTypes types{0, 1, 2, 3, 4, 5};
@@ -31,12 +38,15 @@ struct Fixture {
     const GameCore::Map::IInstance::Plot* center = map.GetPlot(0, 2);
     py::Plot& plot = rules.plots[center->index];
 
+    GameCore::Player::Religion religion{player};
+    GameCore::City::Instance city{{player, city_id}, religion};
+
     Fixture() {
         defs.districts.resize(8);
         defs.districts[internal].internal_only = true;
         defs.districts[campus].replaced_by = {replacement};
         rules.players.slots[player] = {0, &owner};
-        rules.cities = {{{0, city_id}}, {{player, city_id}}};
+        rules.cities = {{{0, city_id}}, city.plot_state};
         plot.owner = player;
         plot.city_id = city_id;
     }
@@ -120,8 +130,8 @@ void CheckResources() {
     Check(r.GetDistrictYieldFrom(industrial, production, f.center) == 2,
         "pillaged mine and incomplete aqueduct lose production");
     f.neighbor(5).terrain = mountain;
-    r.cities.back().AddDynamicAdjacencyBonus(industrial, mountain, -1, false, -1,
-        false, production, 1, 1);
+    f.city.AddDynamicAdjacencyBonus(DistrictTypes(industrial), TerrainTypes(mountain), FeatureTypes(-1), false, -1, false,
+        YieldTypes(production), 1, 1, {});
     Check(r.GetDistrictYieldFrom(industrial, production, f.center) == 3,
         "Machu Picchu adds production from an adjacent mountain");
     f.row(harbor, gold, 1).sea_resource = true;
@@ -140,41 +150,87 @@ void CheckResources() {
     Check(r.GetDistrictYieldFrom(commercial, gold, f.center) == 4, "river plus Harbor");
 }
 
+void CheckBonusLifetime() {
+    using GameCore::City::DynamicAdjacencyBonus;
+    DynamicAdjacencyBonus original;
+    Check(original.m_szDescription.IsEmpty(), "default description");
+    original.m_eDistrict = DistrictTypes(1);
+    original.m_eTerrainType = TerrainTypes(2);
+    original.m_eFeatureType = FeatureTypes(3);
+    original.m_eImprovementType = ImprovementTypes(4);
+    original.m_bRiver = true;
+    original.m_bAdjacentDistrict = false;
+    original.m_iAppeal = 5;
+    original.m_eYield = YieldTypes(6);
+    original.m_iTilesRequired = 7;
+    original.m_iAmount = -8;
+    constexpr std::string_view text{"A\0B", 3};
+    original.m_szDescription.Assign(text.data(), text.size());
+    const auto intact = [&](const DynamicAdjacencyBonus& row) {
+        return row.MatchesDynamic(DistrictTypes(1), TerrainTypes(2), FeatureTypes(3), true, 5, false, YieldTypes(6))
+            && row.m_eImprovementType == ImprovementTypes(4) && row.m_iTilesRequired == 7 && row.m_iAmount == -8
+            && std::string_view(row.m_szDescription.c_str(), row.m_szDescription.GetLength()) == text;
+    };
+    DynamicAdjacencyBonus assigned;
+    {
+        DynamicAdjacencyBonus copy(original);
+        Check(intact(copy) && copy.m_szDescription.c_str() != original.m_szDescription.c_str(), "deep copy construction");
+        assigned.m_szDescription = "old";
+        Check(&(assigned = copy) == &assigned && intact(assigned)
+            && assigned.m_szDescription.c_str() != copy.m_szDescription.c_str(), "deep copy assignment");
+    }
+    const auto* storage = assigned.m_szDescription.c_str();
+    DynamicAdjacencyBonus moved(std::move(assigned));
+    Check(intact(moved) && moved.m_szDescription.c_str() == storage && assigned.m_szDescription.IsEmpty(),
+        "move constructor takes the owned buffer");
+    original.m_szDescription = "previous";
+    const auto* previous = original.m_szDescription.c_str();
+    Check(&(original = std::move(moved)) == &original && intact(original)
+        && original.m_szDescription.c_str() == storage && moved.m_szDescription.c_str() == previous,
+        "move assignment swaps the two buffers");
+}
+
 void CheckBonuses() {
     Fixture f;
     auto& r = f.rules;
-    auto& city = r.cities.back();
-    Check(r.FindCity(player, 8) == &city && r.FindCity(0, city_id) == &r.cities.front()
+    auto& city = f.city;
+    Check(r.FindCity(player, 8) == &r.cities.back() && r.FindCity(0, city_id) == &r.cities.front()
         && !r.FindCity(player, 9) && !r.FindCity(player, 0xffffffffu), "recycled city slot and owner");
-    city.AddDynamicAdjacencyBonus(campus, mountain, -1, false, -1, false, science, 2, 3);
-    city.AddImprovementAdjacencyBonus(campus, mine, science, 1, 5);
-    city.AddDynamicAdjacencyBonus(campus, mountain, -1, false, -1, false, science, 1, 7);
-    city.AddDynamicAdjacencyBonus(campus, mountain, -1, false, -1, false, gold, 1, 9);
-    city.AddImprovementAdjacencyBonus(commercial, mine, science, 1, 11);
-    auto rows = city.GetDynamicAdjacencyBonuses(f.defs, replacement, science);
-    Check(rows.size() == 3 && rows[0].tiles_required == 2 && rows[0].amount == 3
-        && rows[1].amount == 5 && rows[2].amount == 7
-        && city.GetDynamicAdjacencyBonuses(f.defs, campus, -1).size() == 4,
+    city.AddDynamicAdjacencyBonus(DistrictTypes(campus), TerrainTypes(mountain), FeatureTypes(-1), false, -1, false,
+        YieldTypes(science), 2, 3, {});
+    city.AddImprovementAdjacencyBonus(DistrictTypes(campus), ImprovementTypes(mine), YieldTypes(science), 1, 5, {});
+    city.AddDynamicAdjacencyBonus(DistrictTypes(campus), TerrainTypes(mountain), FeatureTypes(-1), false, -1, false,
+        YieldTypes(science), 1, 7, {});
+    city.AddDynamicAdjacencyBonus(DistrictTypes(campus), TerrainTypes(mountain), FeatureTypes(-1), false, -1, false,
+        YieldTypes(gold), 1, 9, {});
+    city.AddImprovementAdjacencyBonus(DistrictTypes(commercial), ImprovementTypes(mine), YieldTypes(science), 1, 11, {});
+    auto rows = r.cities.back().GetDynamicAdjacencyBonuses(f.defs, replacement, science);
+    Check(rows.size() == 3 && rows[0].m_iTilesRequired == 2 && rows[0].m_iAmount == 3
+        && rows[1].m_iAmount == 5 && rows[2].m_iAmount == 7
+        && r.cities.back().GetDynamicAdjacencyBonuses(f.defs, campus, -1).size() == 4,
         "replacement and all-yield selection preserve insertion order");
-    Check(rows[0].MatchesDynamic(campus, mountain, -1, false, -1, false, science)
-        && !rows[0].MatchesDynamic(campus, -1, mountain, false, -1, false, science)
-        && rows[1].MatchesImprovement(campus, mine, science)
-        && !rows[1].MatchesImprovement(campus, quarry, science), "removal keys");
-    city.RemoveDynamicAdjacencyBonus(campus, mountain, -1, false, -1, false, science);
-    Check(city.dynamic_adjacency.size() == 3 && city.dynamic_adjacency[0].amount == 5
-        && city.dynamic_adjacency[1].amount == 9, "remove all matching amounts and divisors");
-    city.AddImprovementAdjacencyBonus(campus, mine, science, 2, 30);
-    city.RemoveImprovementAdjacencyBonus(campus, mine, science);
-    Check(city.dynamic_adjacency.size() == 2 && city.dynamic_adjacency.back().amount == 11
-        && rows[1].amount == 5, "stable removal and independent bonus snapshot");
-    city.RemoveDynamicAdjacencyBonus(campus, -1, -1, false, -1, false, gold);
-    Check(city.dynamic_adjacency.size() == 2, "unmatched removal");
+    Check(rows[0].MatchesDynamic(DistrictTypes(campus), TerrainTypes(mountain), FeatureTypes(-1),
+            false, -1, false, YieldTypes(science))
+        && !rows[0].MatchesDynamic(DistrictTypes(campus), TerrainTypes(-1), FeatureTypes(mountain),
+            false, -1, false, YieldTypes(science))
+        && rows[1].MatchesImprovement(DistrictTypes(campus), ImprovementTypes(mine), YieldTypes(science))
+        && !rows[1].MatchesImprovement(DistrictTypes(campus), ImprovementTypes(quarry), YieldTypes(science)), "removal keys");
+    city.RemoveDynamicAdjacencyBonus(DistrictTypes(campus), TerrainTypes(mountain), FeatureTypes(-1), false, -1, false,
+        YieldTypes(science));
+    Check(city.plot_state.dynamic_adjacency.size() == 3 && city.plot_state.dynamic_adjacency[0].m_iAmount == 5
+        && city.plot_state.dynamic_adjacency[1].m_iAmount == 9, "remove all matching amounts and divisors");
+    city.AddImprovementAdjacencyBonus(DistrictTypes(campus), ImprovementTypes(mine), YieldTypes(science), 2, 30, {});
+    city.RemoveImprovementAdjacencyBonus(DistrictTypes(campus), ImprovementTypes(mine), YieldTypes(science));
+    Check(city.plot_state.dynamic_adjacency.size() == 2 && city.plot_state.dynamic_adjacency.back().m_iAmount == 11
+        && rows[1].m_iAmount == 5, "stable removal and independent bonus snapshot");
+    city.RemoveDynamicAdjacencyBonus(DistrictTypes(campus), TerrainTypes(-1), FeatureTypes(-1), false, -1, false,
+        YieldTypes(gold));
+    Check(city.plot_state.dynamic_adjacency.size() == 2, "unmatched removal");
 }
 
 void CheckCityBonuses() {
     Fixture f;
-    GameCore::Player::Religion religion{player};
-    GameCore::City::Instance city{{player, city_id}, religion};
+    auto& city = f.city;
     auto& rows = city.plot_state.dynamic_adjacency;
     auto field = std::ranges::find(city.archive.variables, "m_aDynamicBonuses", &FAutoArchive::Variable::name);
     Check(field != city.archive.variables.end() && field->value == &rows, "archived list binding");
@@ -184,7 +240,7 @@ void CheckCityBonuses() {
     const auto feature = GameCore::FeatureTypes(-1);
     const auto yield = GameCore::YieldTypes(science);
     city.AddDynamicAdjacencyBonus(type, terrain, feature, false, -1, false, yield, 1, 3, "LOC_FIRST");
-    Check(field->dirty && rows.size() == 1 && rows.front().description == "LOC_FIRST", "owned description and dirty add");
+    Check(field->dirty && rows.size() == 1 && rows.front().m_szDescription == "LOC_FIRST", "owned description and dirty add");
     f.rules.cities.back() = city.plot_state;
     f.neighbor(0).terrain = mountain;
     const auto total = [&] { return f.rules.GetDistrictYieldFrom(replacement, science, f.center); };
@@ -196,12 +252,24 @@ void CheckCityBonuses() {
     field->dirty = false;
     city.RemoveDynamicAdjacencyBonus(type, terrain, feature, false, -1, false, yield);
     Check(field->dirty && rows.empty(), "absent removal still edits the list");
+    field->dirty = false;
+    const auto improvement = ImprovementTypes(mine);
+    city.AddImprovementAdjacencyBonus(type, improvement, yield, 2, -5, "LOC_MINE");
+    Check(field->dirty && rows.size() == 1, "improvement addition edits the city archive");
+    const auto& row = rows.front();
+    Check(row.MatchesImprovement(type, improvement, yield)
+        && row.m_eTerrainType == TerrainTypes(-1) && row.m_eFeatureType == FeatureTypes(-1)
+        && !row.m_bRiver && !row.m_bAdjacentDistrict && row.m_iAppeal == -1 && row.m_iTilesRequired == 2
+        && row.m_iAmount == -5 && row.m_szDescription == "LOC_MINE", "improvement row selectors and text");
+    field->dirty = false;
+    city.RemoveImprovementAdjacencyBonus(type, improvement, yield);
+    Check(field->dirty && rows.empty(), "improvement removal edits the city archive");
 }
 
 void CheckDynamicTiles() {
     Fixture f;
     auto& r = f.rules;
-    auto& city = r.cities.back();
+    auto& city = f.city;
     f.neighbor(0).terrain = f.neighbor(5).terrain = mountain;
     f.neighbor(1).feature = jungle;
     f.neighbor(2).improvement = quarry;
@@ -212,11 +280,14 @@ void CheckDynamicTiles() {
         && r.GetYieldFromFeature(-1, 80, *f.center) == 0, "dynamic feature bonus");
     Check(r.GetYieldFromImprovement(quarry, 2, *f.center) == 2
         && r.GetYieldFromImprovement(-1, 80, *f.center) == 0, "dynamic pillaged quarry counts");
-    city.AddDynamicAdjacencyBonus(campus, mountain, -1, false, -1, false, science, 3, 4);
-    city.AddDynamicAdjacencyBonus(campus, -1, jungle, false, -1, false, science, 2, -1);
-    city.AddDynamicAdjacencyBonus(campus, mountain, jungle, false, -1, false, science, 1, 15);
-    city.AddImprovementAdjacencyBonus(campus, quarry, science, 1, 2);
-    city.AddImprovementAdjacencyBonus(campus, quarry, production, 1, 1);
+    city.AddDynamicAdjacencyBonus(DistrictTypes(campus), TerrainTypes(mountain), FeatureTypes(-1), false, -1, false,
+        YieldTypes(science), 3, 4, {});
+    city.AddDynamicAdjacencyBonus(DistrictTypes(campus), TerrainTypes(-1), FeatureTypes(jungle), false, -1, false,
+        YieldTypes(science), 2, -1, {});
+    city.AddDynamicAdjacencyBonus(DistrictTypes(campus), TerrainTypes(mountain), FeatureTypes(jungle), false, -1, false,
+        YieldTypes(science), 1, 15, {});
+    city.AddImprovementAdjacencyBonus(DistrictTypes(campus), ImprovementTypes(quarry), YieldTypes(science), 1, 2, {});
+    city.AddImprovementAdjacencyBonus(DistrictTypes(campus), ImprovementTypes(quarry), YieldTypes(production), 1, 1, {});
     Check(r.GetDistrictYieldFrom(replacement, science, f.center) == 4
         && r.GetDistrictYieldFrom(replacement, -1, f.center) == 5,
         "dynamic selectors must stand alone and integer division truncates per bonus");
@@ -252,7 +323,8 @@ void CheckDynamicDistricts() {
     Check(r.GetYieldFromAdjacentDistrict(2, f.center) == 2
         && r.GetYieldFromAdjacentDistrict(2, f.center, plan) == 6
         && r.GetYieldFromAdjacentDistrict(2, nullptr) == 0, "ring filtering and planned districts");
-    r.cities.back().AddDynamicAdjacencyBonus(campus, mountain, -1, true, 3, true, science, 2, 3);
+    f.city.AddDynamicAdjacencyBonus(DistrictTypes(campus), TerrainTypes(mountain), FeatureTypes(-1), true, 3, true,
+        YieldTypes(science), 2, 3, {});
     f.row(campus, science, 7).district = harbor;
     f.neighbor(5).terrain = mountain;
     f.plot.appeal = 3;
@@ -314,6 +386,7 @@ int main() {
     try {
         CheckCampus();
         CheckResources();
+        CheckBonusLifetime();
         CheckBonuses();
         CheckCityBonuses();
         CheckDynamicTiles();
