@@ -7,13 +7,13 @@
 
 namespace Simulation::Map {
 
-// Bind the same instance and definitions throughout the load. The three
+// Bind the same instance and definitions throughout the load. The two
 // manager calls use the current cursor, with no additional length prefix.
 struct Stream {
     GameCore::Map::Instance& map;
     std::span<const Hash> sizes{}, continents{};
     CityOperations::Types<ProductionKind::building> buildings{};
-    enum class Section { visibility, units, components };
+    enum class Section { units, components };
     std::function<bool(Section, const GameCore::Map::Instance&, std::ostream&)> write_section{};
     std::function<bool(Section, GameCore::Map::Instance&, std::istream&)> read_section{};
 

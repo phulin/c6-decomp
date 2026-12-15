@@ -440,7 +440,7 @@ void team_sight() {
     check(relations.IsPermanentlyAllied(0, 1) && relations.GetDeclaredFriendshipTurn(0, 1) == 7 &&
           people[0].GetVisibilityOn(1) == 1 && people[1].GetVisibilityOn(0) == 2,
           "mutual alliance then both diplomatic visibility checks");
-    check(f.sight.GetOutgoingVisibility(0).at(1).count == 2 &&
+    check(f.sight.GetOutgoingVisibility(0).at(1).uCount == 2 &&
           f.sight.GetVisibility(1).GetVisibilityCount(index) == 1 &&
           f.game.players[1].HasFoundContinent(1) && !f.game.players[1].GetRevealedFeature(1),
           "one shared contribution and unknown visitor state for a grant without sight");

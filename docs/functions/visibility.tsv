@@ -26,13 +26,23 @@ rva	implementation	test	status	limits
 0x2a4fdb0	Simulation::Visibility::Builder::SetRevealed	tests/GameCore/Map/Player/Visibility/Instance.cpp plot_queries	implemented	-
 0x2a4fe30	Simulation::Visibility::Builder::ChangeVisibilityCount	tests/GameCore/Map/Player/Visibility/Instance.cpp plot_queries	implemented	-
 0x2a4fea0	GameCore::Map::Player::Visibility::Instance::SetGroupRevealed	tests/GameCore/Map/Player/Visibility/Instance.cpp plot_queries	implemented	-
-0x2bba4c0	GameCore::Map::Player::Visibility::Instance::Validate	tests/GameCore/Map/Player/Visibility/Instance.cpp validate_contents	implemented	Uses the supplied builder and live resource and improvement type lookups.
+0x2bba130	Serialization::operator<<(Instance)	tests/Serialization/MapStream.cpp visibility_manager, tests/map_stream.py	implemented	Writes the cached count even when stale. Only explicit layers are stored.
+0x2bba1e0	Serialization::operator>>(Instance)	tests/Serialization/MapStream.cpp visibility_manager, tests/map_stream.py	implemented	Requires initialized geometry and definitions. Rebuilds combined layer descriptors and sight pointers. Combined counts come from later game recalculation.
+0x2bba4c0	GameCore::Map::Player::Visibility::Instance::Validate	tests/GameCore/Map/Player/Visibility/Instance.cpp validate_contents	implemented	Uses the supplied definition tables and live resource and improvement type lookups.
 0x2bba5a0	GameCore::Map::Player::Visibility::Instance::InitializeVisibilityLayer	tests/GameCore/Map/Player/Visibility/Instance.cpp layers	implemented	-
 0x2bba5e0	GameCore::Map::Player::Visibility::Instance::AddLayer	tests/GameCore/Map/Player/Visibility/Instance.cpp layers	implemented	-
+0x2bba5f0	GameCore::Map::Player::Visibility::Instance::Layer::ReadCountData	tests/Serialization/MapStream.cpp visibility_records, tests/map_stream.py	implemented	Reads a counted signed short array into existing storage and skips excess.
+0x2bba610	Serialization::operator<<(PlayerTypeCount)	tests/Serialization/MapStream.cpp visibility_records, tests/map_stream.py	implemented	PlayerTypes is signed. The count is unsigned.
+0x2bba650	Serialization::operator>>(PlayerTypeCount)	tests/Serialization/MapStream.cpp visibility_records, tests/map_stream.py	implemented	The native version gate defaults the count to zero before v5.
+0x2bba950	GameCore::Map::Player::Visibility::operator<<(Layer)	tests/Serialization/MapStream.cpp visibility_records, tests/map_stream.py	implemented	Returns the output stream.
+0x2bba970	GameCore::Map::Player::Visibility::Instance::Layer::Write	tests/Serialization/MapStream.cpp visibility_records, tests/map_stream.py	implemented	Preserves ID, index, size and width independently.
+0x2bba9c0	GameCore::Map::Player::Visibility::operator>>(Layer)	tests/Serialization/MapStream.cpp visibility_records, tests/map_stream.py	implemented	Returns the input stream.
+0x2bba9e0	GameCore::Map::Player::Visibility::Instance::Layer::Read	tests/Serialization/MapStream.cpp visibility_records, tests/map_stream.py	implemented	Uses Initialize before loading the counted array. Reads dimensions into locals for safe replacement of existing buffers.
 0x2bbaa40	GameCore::Map::Player::Visibility::Instance::Layer::~Layer	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	-
 0x2bbaa50	GameCore::Map::Player::Visibility::Instance::Layer::Destroy	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	-
 0x2bbaa80	GameCore::Map::Player::Visibility::Instance::Layer::Initialize	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	-
 0x2bbab00	GameCore::Map::Player::Visibility::Instance::Layer::Clear	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	-
+0x2bbab20	GameCore::Map::Player::Visibility::Instance::Layer::WriteCountData	tests/Serialization/MapStream.cpp visibility_records, tests/map_stream.py	implemented	Uses the layer size for the counted signed short array.
 0x2bbab70	GameCore::Map::Player::Visibility::Instance::Instance	tests/GameCore/Map/Player/Visibility/Instance.cpp indexed_views	implemented	Logical archive registrations in native order. Network sync and delegate dispatch omitted.
 0x2bbb120	GameCore::Map::Player::Visibility::Instance::OnLayerDesync	tests/GameCore/Map/Player/Visibility/Instance.cpp layers	implemented	Direct call. Network dispatch is external.
 0x2bbb130	GameCore::Map::Player::Visibility::Instance::~Instance	tests/GameCore/Map/Player/Visibility/Instance.cpp indexed_views	implemented	Release logical registrations before member destruction. Native sync manager and delta dispatch omitted.
@@ -62,7 +72,9 @@ rva	implementation	test	status	limits
 0x2bbc5a0	GameCore::Map::Player::Visibility::Instance::Layer::SetCount	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	-
 0x2bbc610	GameCore::Map::Player::Visibility::Instance::Layer::ChangeCount	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	-
 0x2bbfb90	GameCore::Map::Player::Visibility::Instance::Layer::Layer	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	-
+0x2bc0f50	Serialization::operator<<(Manager)	tests/Serialization/MapStream.cpp visibility_manager, tests/map_stream.py	implemented	Uses the manager count and slot order including both player IDs.
 0x2bc0fd0	GameCore::Map::Player::Visibility::Manager::GetVisibilityByIndex	tests/GameCore/Map/Player/Visibility/Instance.cpp indexed_views	implemented	Requires an allocated index. Invalid slots raise an exception.
+0x2bc0fe0	Serialization::operator>>(Manager)	tests/Serialization/MapStream.cpp visibility_manager, tests/map_stream.py	implemented	The player allocation and map initialization precede the read. Replaces indexed instances and refreshes cached views. The archive fixture supplies player allocation.
 0x2bc1060	GameCore::Map::Player::Visibility::Manager::InitializeIndex	tests/GameCore/Map/Player/Visibility/Instance.cpp indexed_views	implemented	Replaces the slot with sight only. Allocation mapping and player count remain unchanged.
 0x2bc1170	GameCore::Map::Player::Visibility::Manager::EditVisibilityByIndex	tests/GameCore/Map/Player/Visibility/Instance.cpp indexed_views	implemented	Requires an allocated index. Invalid slots raise an exception.
 0x2bc1180	GameCore::Map::Player::Visibility::Manager::InitializeCachedValues	tests/GameCore/Map/Player/Visibility/Instance.cpp setup	implemented	-

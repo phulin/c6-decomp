@@ -124,8 +124,8 @@ bool Manager::RemoveOutgoingVisibility(Simulation::Visibility::Id source, Simula
 }
 
 // Linux XP2 RVA 0x2bc48b0
-const std::vector<Simulation::Visibility::PlayerCount>& Manager::GetOutgoingVisibilityBlockers(Simulation::Visibility::Id player) const {
-    static const std::vector<Simulation::Visibility::PlayerCount> empty;
+const PlayerTypeCounts& Manager::GetOutgoingVisibilityBlockers(Simulation::Visibility::Id player) const {
+    static const PlayerTypeCounts empty{};
     return IsValid(player) ? GetVisibility(player).GetOutgoingVisibilityBlockers() : empty;
 }
 
@@ -185,8 +185,9 @@ void Manager::RecalculateOutgoingVisibility() {
         if (!IsValid(player)) continue;
         auto& from = EditVisibility(player);
         for (const auto& recipient : from.GetOutgoingVisibility()) {
-            if (from.HasOutgoingVisibilityBlocker(recipient.player)) continue;
-            auto& to = EditVisibility(recipient.player);
+            const auto id = static_cast<Simulation::Visibility::Id>(recipient.ePlayer);
+            if (from.HasOutgoingVisibilityBlocker(id)) continue;
+            auto& to = EditVisibility(id);
             for (Simulation::Visibility::Index plot = 0; plot < size; ++plot) {
                 to.ChangeGroupVisibilityCount(Simulation::Visibility::combined, plot, from.GetGroupVisibilityCount(Simulation::Visibility::own, plot));
                 auto& layer = to.EditLayer(Simulation::Visibility::combined, hidden_layers_[0]);

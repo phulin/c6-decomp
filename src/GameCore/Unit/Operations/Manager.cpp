@@ -430,7 +430,11 @@ namespace Simulation::UnitOperations {
 
 // Linux XP2 RVA 0x2954570
 Id Improvements::GetTypeIndex(Hash value) const {
-    const auto& rows = world.yields.defs.improvements;
+    return Lookup(world.yields.defs, value);
+}
+
+Id Improvements::Lookup(const GameCore::AI::ValueManager& definitions, Hash value) {
+    const auto& rows = definitions.improvements;
     if (value < rows.size()) return Id(value);
     if (!IsHash(value)) return -1;
     const auto it = std::ranges::find(rows, value, &PlotYield::Improvement::hash);

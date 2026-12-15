@@ -439,9 +439,96 @@ void malformed_geography() {
     check(!point.initialized && point.endpoints.empty(), "chokepoint reset precedes version");
 }
 
+void visibility_records() {
+    using namespace GameCore::Map::Player::Visibility;
+    State f;
+    std::stringstream bytes;
+    Serialization::OStream out{bytes, f.defs, {}};
+    Serialization::IStream in{bytes, f.defs, {}};
+    PlayerTypeCount row{GameCore::PlayerTypes{-1}, UINT32_MAX};
+    check(&(out << row) == &out && bytes.str().size() == 12 && bytes.str()[0] == 6, "visibility record");
+    PlayerTypeCount read{};
+    check(&(in >> read) == &in && read.ePlayer == row.ePlayer && read.uCount == UINT32_MAX, "player/count widths");
+    wire::Write(bytes, 4);
+    wire::Write(bytes, 62);
+    bytes.put('!');
+    in >> read;
+    check(read.ePlayer == GameCore::PlayerTypes{62} && read.uCount == 0 && bytes.get() == '!', "count version gate");
+
+    Instance::Layer source{0x12345678, 17}, loaded;
+    source.Initialize(2, 9);
+    source.SetCount(0, INT16_MIN);
+    source.SetCount(1, INT16_MAX);
+    loaded.Initialize(1, 1);
+    check(&(out << source) == &out && &(in >> loaded) == &in && loaded.id == source.id &&
+          loaded.index == 17 && loaded.width == 9 && loaded.GetSize() == 2 &&
+          loaded.GetCount(0) == INT16_MIN && loaded.GetCount(1) == INT16_MAX, "signed layer and replacement");
+    loaded.Initialize(1, 1);
+    check(source.WriteCountData(out) && loaded.ReadCountData(in) && loaded.GetCount(0) == INT16_MIN,
+          "excess layer data consumed");
+    source.Clear(13);
+    check(loaded.WriteCountData(out) && source.ReadCountData(in) && source.GetCount(0) == INT16_MIN &&
+          source.GetCount(1) == 13, "short counted array preserves suffix");
+    Instance::Layer empty;
+    out << empty;
+    in >> loaded;
+    check(!loaded.IsInitialized() && loaded.GetSize() == 0 && bytes.peek() == EOF, "empty layer releases counts");
+}
+
+void visibility_manager() {
+    State f;
+    f.game.allocation = f.game.lists.ever_alive = {7, 2, 63};
+    f.prepare();
+    auto& manager = f.world.EditPlayerVisibility();
+    auto& source = manager.EditVisibility(7);
+    source.SetGroupRevealed(Visibility::own, 1, true);
+    source.SetGroupVisibilityCount(Visibility::own, 1, 4);
+    source.SetGroupVisibilityCount(Visibility::combined, 1, 23);
+    source.EditLayer(Visibility::own, manager.GetHiddenVisibilityLayerID(0)).SetCount(1, 3);
+    source.AddOutgoingVisibility(2);
+    source.AddOutgoingVisibility(2);
+    source.AddOutgoingVisibility(63);
+    source.AddOutgoingVisibilityBlocker(63);
+    source.AddOutgoingVisibilityBlocker(63);
+    manager.SetRevealedResourceType(7, 0, 1);
+    manager.SetRevealedImprovementType(7, 0, 19);
+    manager.SetRevealedRouteType(7, 0, 6);
+    std::ostringstream saved;
+    Serialization::OStream out{saved, f.defs, {}};
+    check(&(out << manager) == &out, "manager insertion");
+    auto data = saved.str();
+    check(data[0] == 1 && data[4] == 3 && data[8] == 7 && data[12] == 6 && data[16] == 7 &&
+          data[20] == 0 && data[24] == 1 && data[25] == 2 && data[30] == 1, "cached stale count and revealed bytes");
+    for (std::size_t n = 0; n < data.size(); ++n) {
+        std::istringstream partial(data.substr(0, n));
+        Serialization::IStream in{partial, f.defs, {}};
+        reject([&] { in >> manager; });
+    }
+    std::istringstream input(data + "!");
+    Serialization::IStream in{input, f.defs, {}};
+    check(&(in >> manager) == &in && input.get() == '!', "manager extraction");
+    auto& loaded = manager.EditVisibility(7);
+    check(manager.GetPlayerCount() == 3 && &loaded.GetParent() == &manager &&
+          &manager.GetVisibilityByIndex(0) == &loaded && loaded.GetPlayerID() == 7 &&
+          manager.GetVisibility(1000).IsVisible(1) && !manager.GetVisibility(12).IsVisible(1),
+          "allocation order and fallback views");
+    check(loaded.IsRevealed(1) && loaded.GetNumRevealedHexes() == 1 &&
+          loaded.GetGroupVisibilityCount(Visibility::own, 1) == 4 && !loaded.IsVisible(1) &&
+          manager.GetRevealedResourceType(7, 0) == 1 && manager.GetRevealedImprovementType(7, 0) == -1 &&
+          manager.GetRevealedRouteType(7, 0) == 6, "content validation and omitted combined state");
+    check(loaded.GetOutgoingVisibility()[1].uCount == 2 && loaded.GetOutgoingVisibilityBlockers()[0].uCount == 2,
+          "reference counts survive a load");
+    manager.RecalculateOutgoingVisibility();
+    const auto& recipient = f.world.GetPlayerVisibility(2);
+    check(loaded.GetVisibilityCount(1) == 4 && recipient.GetVisibilityCount(1) == 4 &&
+          recipient.GetVisibilityCount(1, manager.GetHiddenVisibilityLayerID(0)) == 3 &&
+          !manager.GetVisibility(63).IsVisible(1), "rebuilt sight, stealth and blockers");
+}
+
 void map_body() {
     State f;
     f.prepare();
+    f.sight.EditVisibility(0).SetGroupVisibilityCount(Visibility::own, 1, 5);
     f.b.land_plots = 14;
     f.world.owned_plots = 3;
     f.harvest.natural_wonders = 5;
@@ -456,7 +543,7 @@ void map_body() {
         return section != Section::components;
     };
     std::ostringstream out;
-    check(!s.Write(out) && calls == std::vector{Section::visibility, Section::units, Section::components},
+    check(!s.Write(out) && calls == std::vector{Section::units, Section::components},
           "map write order and component result");
     std::ostringstream copy;
     check(&(copy << s) == &copy && copy.str() == out.str(), "map insertion");
@@ -477,8 +564,9 @@ void map_body() {
     s.read_section = [&](Section section, auto& world, std::istream& in) {
         calls.push_back(section);
         check(in.get() == 10 + int(section), "map section cursor");
-        if (section == Section::visibility)
-            check(world.grid.GetMapSize() == 0 && world.GetLandPlotCount() == 14 &&
+        if (section == Section::units)
+            check(world.GetPlayerVisibility(0).GetGroupVisibilityCount(Visibility::own, 1) == 5 &&
+                  world.grid.GetMapSize() == 0 && world.GetLandPlotCount() == 14 &&
                   world.GetOwnedPlotCount() == 3 && world.GetNaturalWonderCount() == 5 &&
                   world.GetResourceCount(1) == 9 && world.GetLandResourceCount(1) == 4, "header fields");
         if (section == Section::units)
@@ -491,11 +579,10 @@ void map_body() {
         calls.clear();
         auto bytes = current;
         bytes[0] = char(version);
-        auto expected = std::vector{Section::visibility};
+        auto expected = std::vector{Section::units};
         if (version < 4) bytes.pop_back();
         if (version < 3) bytes.erase(layout_start, layouts.str().size());
         if (version == 1) bytes.insert(22, 8, 'z');
-        expected.push_back(Section::units);
         if (version >= 4) expected.push_back(Section::components);
         std::istringstream in(bytes + "#");
         check(s.Read(in) == (version < 4) && calls == expected && in.get() == '#', "map version and return");
@@ -533,7 +620,10 @@ void archive() {
     rows(f.defs.yields);
     f.build.definitions.resize(f.defs.improvements.size());
     Stream stream{f.world, f.sizes, f.continents, {f.buildings}};
-    std::array<Hash, 3> lengths;
+    f.game.allocation.resize(word());
+    for (auto& id : f.game.allocation) id = Id(word());
+    f.game.lists.ever_alive = f.game.allocation;
+    std::array<Hash, 2> lengths;
     for (auto& length : lengths) length = word();
     stream.read_section = [&](Section section, auto&, std::istream& in) {
         in.ignore(lengths[std::size_t(section)]);
@@ -543,6 +633,15 @@ void archive() {
     std::cin >> stream;
     check(std::cin.get() == '!' && std::cin.get() == EOF, "archive continuation");
     std::cout << stream;
+    f.sight.RecalculateOutgoingVisibility();
+    for (auto id : f.game.allocation) {
+        const auto& view = f.world.GetPlayerVisibility(id);
+        wire::Write(std::cout, view.GetPlayerID());
+        for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) {
+            wire::Write(std::cout, view.IsRevealed(i));
+            wire::Write(std::cout, view.GetVisibilityCount(i));
+        }
+    }
     for (const auto& city : f.cities.plots) {
         wire::Write(std::cout, std::int8_t(city.GetPlayer()));
         wire::Write(std::cout, city.purchased ? city.purchased->id : UINT32_MAX);
@@ -562,6 +661,8 @@ int main(int argc, char** argv) try {
         missing_links();
         geography();
         malformed_geography();
+        visibility_records();
+        visibility_manager();
         map_body();
     }
 } catch (const std::exception& error) {

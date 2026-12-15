@@ -217,7 +217,7 @@ void validate_contents() {
     world.defs.improvements.resize(1);
     world.defs.improvements[0].hash = 7;
     GameCore::Map::Player::Visibility::Instance empty;
-    empty.Validate(world.builder);
+    empty.Validate(world.defs);
     check(!empty.GetLayerCount(), "validation never creates missing layers");
     Fixture f;
     auto& m = f.manager;
@@ -230,7 +230,7 @@ void validate_contents() {
     m.SetRevealedImprovementType(7, 19, 1);
     m.SetRevealedRouteType(7, 1, 11);
     view.AddLayer(combined, 0xd180288f).SetCount(0, 3);
-    view.Validate(world.builder);
+    view.Validate(world.defs);
     check(m.GetRevealedResourceType(7, 0) == -1 && m.GetRevealedResourceType(7, 1) == 1 &&
           m.GetRevealedResourceType(7, 2) == -2 && m.GetRevealedResourceType(7, 3) == -1 &&
           m.GetRevealedImprovementType(7, 0) == 0 && m.GetRevealedImprovementType(7, 1) == -1 &&
@@ -324,14 +324,14 @@ void sharing() {
     auto& v = m.EditVisibility(7);
     auto& to = m.EditVisibility(2);
     const auto& list = v.GetOutgoingVisibility();
-    check(&m.GetOutgoingVisibility(7) == &list && list.size() == 1 && list.front().player == 7 &&
-          list.front().count == 1 && m.GetOutgoingVisibility(64).empty(), "initial recipients");
+    check(&m.GetOutgoingVisibility(7) == &list && list.size() == 1 && list[0].ePlayer == GameCore::PlayerTypes{7} &&
+          list[0].uCount == 1 && m.GetOutgoingVisibility(64).empty(), "initial recipients");
     check(!v.AddOutgoingVisibility(-1) && !v.HasOutgoingVisibilityTo(8) &&
-          v.AddOutgoingVisibility(2) && !v.AddOutgoingVisibility(2) && list.back().count == 2 &&
+          v.AddOutgoingVisibility(2) && !v.AddOutgoingVisibility(2) && list.back().uCount == 2 &&
           v.HasOutgoingVisibilityTo(2), "reference counted grants");
     check(!v.AddOutgoingVisibilityBlocker(9) && v.AddOutgoingVisibilityBlocker(7) &&
           !v.HasOutgoingVisibilityBlocker(7) && v.AddOutgoingVisibilityBlocker(2) &&
-          !v.AddOutgoingVisibilityBlocker(2) && v.GetOutgoingVisibilityBlockers().back().count == 2 &&
+          !v.AddOutgoingVisibilityBlocker(2) && v.GetOutgoingVisibilityBlockers().back().uCount == 2 &&
           v.HasOutgoingVisibilityBlocker(2), "self ignores blocker");
     check(!v.RemoveOutgoingVisibilityBlocker(2) && m.ChangeVisibilityCount(7, 6, 1) == State::visible &&
           v.IsVisible(6) && !to.IsRevealed(6), "remaining blocker");
@@ -482,10 +482,6 @@ int main() {
 }
 
 // XP2 test 0x2bba740 Instance::toString
-// XP2 test 0x2bba5f0 Layer::ReadCountData
 // XP2 test 0x2bba830 Layer::toString
-// XP2 test 0x2bba970 Layer::Write
-// XP2 test 0x2bba9e0 Layer::Read
-// XP2 test 0x2bbab20 Layer::WriteCountData
 
 // XP2 test 0x2bc1430 Manager::toString

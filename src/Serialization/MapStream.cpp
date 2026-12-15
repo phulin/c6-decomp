@@ -414,9 +414,8 @@ bool Stream::Write(std::ostream& out) const {
     const TradeOperations::Resources table{map.build.yields.defs};
     WriteResourceCounts(out, table, map.GetTerrainBuilder().world.resource_count);
     WriteResourceCounts(out, table, map.GetTerrainBuilder().world.land_resource_count);
-    write_section(Section::visibility, map, out);
     Serialization::OStream geography{out, map.build.yields.defs, {}};
-    geography << map.GetAreas() << map.GetLandmasses() << map.GetRegions();
+    geography << map.GetPlayerVisibility() << map.GetAreas() << map.GetLandmasses() << map.GetRegions();
     wire::Write(out, Hash(map.GetContinents().size()));
     for (const auto& row : map.GetContinents()) WriteContinent(out, row);
     geography << map.GetFeaturePlots();
@@ -453,9 +452,8 @@ bool Stream::Read(std::istream& in) const {
     const TradeOperations::Resources table{map.build.yields.defs};
     ReadResourceCounts(in, table, map.GetTerrainBuilder().world.resource_count);
     ReadResourceCounts(in, table, map.GetTerrainBuilder().world.land_resource_count);
-    read_section(Section::visibility, map, in);
     Serialization::IStream geography{in, map.build.yields.defs, {}};
-    geography >> map.EditAreas() >> map.EditLandmasses() >> map.EditRegions();
+    geography >> map.EditPlayerVisibility() >> map.EditAreas() >> map.EditLandmasses() >> map.EditRegions();
     auto& rows = map.EditContinents();
     rows.clear();
     for (Hash n = read<Hash>(in); n; --n) ReadContinent(in, rows.emplace_back());

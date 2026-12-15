@@ -8,9 +8,9 @@ rva	implementation	test	status	limits
 0x2a427f0	Serialization::operator>>(GameCore::Map::FeaturePlots)	tests/Serialization/MapStream.cpp geography, tests/map_stream.py	implemented	Uses the simulation-owned layout pool in place of the native file-static cache.
 0x2a42810	GameCore::Map::FeaturePlots::Read	tests/Serialization/MapStream.cpp geography, tests/map_stream.py	implemented	Uses the simulation-owned layout pool in place of the native file-static cache. Current 16-bit XP2 pools only. Invalid slot partitions are rejected.
 0x2a46dd0	Simulation::Map::operator<<(Stream)	tests/Serialization/MapStream.cpp map_body	implemented	Returns the stream regardless of the component result.
-0x2a46df0	Simulation::Map::Stream::Write	tests/Serialization/MapStream.cpp map_body, tests/map_stream.py	implemented	Visibility, units and components supplied. Archive checks header, geography, continents and plots.
+0x2a46df0	Simulation::Map::Stream::Write	tests/Serialization/MapStream.cpp map_body, tests/map_stream.py	implemented	Units and components supplied. Archive checks header, visibility, geography, continents and plots.
 0x2a46ff0	Simulation::Map::operator>>(Stream)	tests/Serialization/MapStream.cpp map_body	implemented	Returns the stream regardless of the component result.
-0x2a47010	Simulation::Map::Stream::Read	tests/Serialization/MapStream.cpp map_body, tests/map_stream.py	implemented	Visibility, units and components supplied. Versions 1 to 3 synthetic. Requires supported grid dimensions.
+0x2a47010	Simulation::Map::Stream::Read	tests/Serialization/MapStream.cpp map_body, tests/map_stream.py	implemented	Units and components supplied. Versions 1 to 3 synthetic. Requires supported grid dimensions.
 0x2a47240	Simulation::Map::Stream::WritePlots	tests/Serialization/MapStream.cpp plots, tests/map_stream.py	implemented	Writes the stored vector length even when it differs from the grid dimensions.
 0x2a472c0	Simulation::Map::Stream::ReadPlots	tests/Serialization/MapStream.cpp plots, tests/map_stream.py	implemented	Resizes stored plots and their associated fields before reading. Geometry dimensions remain independent.
 0x2bc8030	Simulation::Map::Stream::WriteAttributes	tests/Serialization/MapStream.cpp attributes	implemented	Uses supplied building definitions.

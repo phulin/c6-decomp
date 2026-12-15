@@ -135,7 +135,7 @@ void grants() {
           m.GetRevealedRouteType(7, 0) == -1, "only positive own counts transfer, content stays local");
 
     f.log.clear();
-    check(!m.AddOutgoingVisibility(2, 7) && m.GetOutgoingVisibility(2).back().count == 2 &&
+    check(!m.AddOutgoingVisibility(2, 7) && m.GetOutgoingVisibility(2).back().uCount == 2 &&
           to.GetVisibilityCount(0) == 3 && f.log.empty(), "duplicate only increases references");
     check(!m.RemoveOutgoingVisibility(2, 7) && to.GetVisibilityCount(0) == 3 && f.log.empty(),
           "intermediate withdrawal");
@@ -166,15 +166,15 @@ void blockers() {
           f.log == std::vector<Action>{{full, 0, revealed}}, "blocker withdraws regular sight only");
     f.log.clear();
     const auto& blockers = m.GetOutgoingVisibilityBlockers(2);
-    check(!m.AddOutgoingVisibilityBlocker(2, 7) && blockers.size() == 1 && blockers[0].player == 7 &&
-          blockers[0].count == 2 && &blockers == &m.GetVisibility(2).GetOutgoingVisibilityBlockers(),
+    check(!m.AddOutgoingVisibilityBlocker(2, 7) && blockers.size() == 1 && blockers[0].ePlayer == GameCore::PlayerTypes{7} &&
+          blockers[0].uCount == 2 && &blockers == &m.GetVisibility(2).GetOutgoingVisibilityBlockers(),
           "live blocker references");
     m.effects = {};
     m.ChangeVisibilityCount(2, 0, 3, 0);
     m.ChangeVisibilityCount(2, 2, 0);
     m.ChangeVisibilityCount(2, 3, 1, 0);
     f.record();
-    check(!m.RemoveOutgoingVisibilityBlocker(2, 7) && blockers[0].count == 1 &&
+    check(!m.RemoveOutgoingVisibilityBlocker(2, 7) && blockers[0].uCount == 1 &&
           !to.IsVisible(0u) && !to.IsRevealed(2u) && f.log.empty(), "intermediate unblock");
     check(!m.RemoveOutgoingVisibilityBlocker(2, 7) && blockers.empty() &&
           to.GetVisibilityCount(0) == 5 && to.GetVisibilityCount(0, hidden) == 2 &&
@@ -366,10 +366,10 @@ void alliance_effects() {
     live.definition->arguments = {{"ShareVis", "true"}};
     check(all->Initialize(live.params) && all->Apply(live.recipient, 0) && b.shared_visibility, "enable alliance sight");
     f.relations.SetIsAllied(2, 7, 0, 1);
-    check(m.GetOutgoingVisibility(2).back().count == 2 && m.GetVisibility(7).GetVisibilityCount(0) == 1,
+    check(m.GetOutgoingVisibility(2).back().uCount == 2 && m.GetVisibility(7).GetVisibilityCount(0) == 1,
           "player alliance grant and pair modifier stack without duplicating sight");
     f.relations.SetAlliesShareVisFlag(true);
-    check(effect->Remove(pair, 0) && m.GetOutgoingVisibility(7).back().count == 1 &&
+    check(effect->Remove(pair, 0) && m.GetOutgoingVisibility(7).back().uCount == 1 &&
           m.GetVisibility(2).IsVisible(1u), "pair removal preserves alliance grant");
     f.relations.SetIsAllied(2, 7, -1, 2);
     check(!m.GetVisibility(2).IsVisible(1u) && !m.GetVisibility(7).IsVisible(0u) &&
@@ -388,8 +388,8 @@ void teams() {
     f.relations.allies_share_visibility = true;
     f.rechecks.clear();
     f.game.InitializeTeams();
-    check(m.GetOutgoingVisibility(2).size() == 2 && m.GetOutgoingVisibility(2)[1].count == 2 &&
-          m.GetOutgoingVisibility(7).size() == 2 && m.GetOutgoingVisibility(7)[1].count == 2 &&
+    check(m.GetOutgoingVisibility(2).size() == 2 && m.GetOutgoingVisibility(2)[1].uCount == 2 &&
+          m.GetOutgoingVisibility(7).size() == 2 && m.GetOutgoingVisibility(7)[1].uCount == 2 &&
           m.GetOutgoingVisibility(5).size() == 1 && m.GetVisibility(7).GetVisibilityCount(1) == 2 &&
           m.GetVisibility(2).GetVisibilityCount(2) == 1 &&
           f.rechecks == std::vector<std::pair<Id, Id>>{{2, 7}, {7, 2}},

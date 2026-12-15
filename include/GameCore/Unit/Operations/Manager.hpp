@@ -181,6 +181,7 @@ public:
 namespace Simulation::UnitOperations {
 
 struct Improvements {
+    [[nodiscard]] static Id Lookup(const GameCore::AI::ValueManager&, Hash value);
     const GameCore::Map::Improvement::Builder& world;
     [[nodiscard]] Id GetTypeIndex(Hash value) const;
     [[nodiscard]] Id GetIndex(Hash value) const;

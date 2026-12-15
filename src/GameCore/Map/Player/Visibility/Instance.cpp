@@ -15,6 +15,8 @@
 #include "GameCore/Player/Discovery.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "Serialization/ArrayStream.hpp"
+#include "Serialization/TradeGraphStream.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -85,18 +87,22 @@ Instance::LayerArray& Instance::EditGroupLayerArray(Simulation::Visibility::Grou
 }
 
 // Linux XP2 RVA 0x2bba4c0
-void Instance::Validate(const GameCore::Map::Improvement::Builder& world) {
-    auto validate = [&](Simulation::Visibility::Index id, const auto& rows) {
+void Instance::Validate(const GameCore::AI::ValueManager& definitions) {
+    auto validate = [&](Simulation::Visibility::Index id, auto lookup) {
         auto* layer = FindLayer(Simulation::Visibility::own, id);
         if (!layer) return;
         for (Simulation::Visibility::Index i = layer->GetSize(); i != 0; --i) {
             const Simulation::Visibility::Id value = layer->GetCount(i - 1);
-            if (value != -1 && rows.GetIndex(Simulation::Visibility::Index(value)) == -1)
+            if (value != -1 && lookup(Simulation::Visibility::Index(value)) == -1)
                 layer->SetCount(i - 1, -1);
         }
     };
-    validate(Simulation::Visibility::content[1], Simulation::TradeOperations::Resources{world.yields.defs});
-    validate(Simulation::Visibility::content[0], Simulation::UnitOperations::Improvements{world});
+    validate(Simulation::Visibility::content[1], [&](auto value) {
+        return Simulation::TradeOperations::Resources{definitions}.GetIndex(value);
+    });
+    validate(Simulation::Visibility::content[0], [&](auto value) {
+        return Simulation::UnitOperations::Improvements::Lookup(definitions, value);
+    });
 }
 
 // Linux XP2 RVA 0x2bbfb90
@@ -256,7 +262,7 @@ void Instance::Destroy() {
     archive_.SetID(UINT32_MAX);
     for (auto& layers : layers_) layers.clear();
     sight_layers_.fill(nullptr);
-    std::vector<std::uint8_t>().swap(revealed_);
+    revealed_ = RevealedArray{};
     size_ = 0;
 }
 
@@ -277,7 +283,8 @@ bool Instance::Initialize(Manager* manager, Simulation::Visibility::Id player, S
     height_ = height;
     wrap_x_ = wrap_x;
     wrap_y_ = wrap_y;
-    outgoing_ = {{player, 1}};
+    outgoing_.clear();
+    outgoing_.push_back({GameCore::PlayerTypes(player), 1});
     blockers_.clear();
     InitializeVisibilityLayer();
     revealed_.assign(size_, 0);
@@ -371,7 +378,7 @@ bool Instance::IsValid(Simulation::Visibility::Id x, Simulation::Visibility::Id 
 }
 
 // Linux XP2 RVA 0x1fe6b40
-const std::vector<std::uint8_t>& Instance::GetGroupRevealedStateArray(Simulation::Visibility::Group) const {
+const RevealedArray& Instance::GetGroupRevealedStateArray(Simulation::Visibility::Group) const {
     return revealed_;
 }
 
@@ -488,12 +495,12 @@ Simulation::Visibility::Id Instance::GetAdjacentNonRevealedCount(Simulation::Plo
 }
 
 // Linux XP2 RVA 0x2bc5580
-const std::vector<Simulation::Visibility::PlayerCount>& Instance::GetOutgoingVisibility() const {
+const PlayerTypeCounts& Instance::GetOutgoingVisibility() const {
     return outgoing_;
 }
 
 // Linux XP2 RVA 0x2bc5590
-const std::vector<Simulation::Visibility::PlayerCount>& Instance::GetOutgoingVisibilityBlockers() const {
+const PlayerTypeCounts& Instance::GetOutgoingVisibilityBlockers() const {
     return blockers_;
 }
 
@@ -502,19 +509,22 @@ const std::vector<Simulation::Visibility::PlayerCount>& Instance::GetOutgoingVis
 namespace Simulation::Visibility {
 
 namespace {
-bool add_reference(std::vector<PlayerCount>& entries, Id player) {
-    auto found = std::ranges::find(entries, player, &PlayerCount::player);
+using GameCore::Map::Player::Visibility::PlayerTypeCount;
+using GameCore::Map::Player::Visibility::PlayerTypeCounts;
+
+bool add_reference(PlayerTypeCounts& entries, Id player) {
+    auto found = std::ranges::find(entries, GameCore::PlayerTypes(player), &PlayerTypeCount::ePlayer);
     if (found != entries.end()) {
-        ++found->count;
+        ++found->uCount;
         return false;
     }
-    entries.push_back({player, 1});
+    entries.push_back({GameCore::PlayerTypes(player), 1});
     return true;
 }
 
-bool remove_reference(std::vector<PlayerCount>& entries, Id player) {
-    auto found = std::ranges::find(entries, player, &PlayerCount::player);
-    if (found == entries.end() || --found->count != 0) return false;
+bool remove_reference(PlayerTypeCounts& entries, Id player) {
+    auto found = std::ranges::find(entries, GameCore::PlayerTypes(player), &PlayerTypeCount::ePlayer);
+    if (found == entries.end() || --found->uCount != 0) return false;
     entries.erase(found);
     return true;
 }
@@ -537,7 +547,7 @@ bool Instance::RemoveOutgoingVisibility(Simulation::Visibility::Id player) {
 // Linux XP2 RVA 0x2bbbcd0
 bool Instance::HasOutgoingVisibilityTo(Simulation::Visibility::Id player) const {
     return GetParent().IsValid(player) && (player == GetPlayerID() ||
-        std::ranges::find(outgoing_, player, &Simulation::Visibility::PlayerCount::player) != outgoing_.end());
+        std::ranges::find(outgoing_, GameCore::PlayerTypes(player), &PlayerTypeCount::ePlayer) != outgoing_.end());
 }
 
 // Linux XP2 RVA 0x2bbbd40
@@ -553,7 +563,7 @@ bool Instance::RemoveOutgoingVisibilityBlocker(Simulation::Visibility::Id player
 // Linux XP2 RVA 0x2bbbe40
 bool Instance::HasOutgoingVisibilityBlocker(Simulation::Visibility::Id player) const {
     return GetParent().IsValid(player) && player != GetPlayerID() &&
-        std::ranges::find(blockers_, player, &Simulation::Visibility::PlayerCount::player) != blockers_.end();
+        std::ranges::find(blockers_, GameCore::PlayerTypes(player), &PlayerTypeCount::ePlayer) != blockers_.end();
 }
 
 // Linux XP2 RVA 0x2bc14d0
@@ -721,8 +731,8 @@ Simulation::Visibility::Index Manager::GetHiddenVisibilityLayerID(Simulation::Vi
 }
 
 // Linux XP2 RVA 0x2bc36f0
-const std::vector<Simulation::Visibility::PlayerCount>& Manager::GetOutgoingVisibility(Simulation::Visibility::Id player) const {
-    static const std::vector<Simulation::Visibility::PlayerCount> empty;
+const PlayerTypeCounts& Manager::GetOutgoingVisibility(Simulation::Visibility::Id player) const {
+    static const PlayerTypeCounts empty{};
     return IsValid(player) ? GetVisibility(player).GetOutgoingVisibility() : empty;
 }
 
@@ -895,7 +905,7 @@ Simulation::Visibility::State Manager::ChangeVisibilityCount(Simulation::Visibil
     const auto& recipients = GetOutgoingVisibility(player);
     const auto& from = EditVisibility(player);
     for (const auto& recipient : recipients) {
-        const Simulation::Visibility::Id id = recipient.player;
+        const Simulation::Visibility::Id id = static_cast<Simulation::Visibility::Id>(recipient.ePlayer);
         if (from.HasOutgoingVisibilityBlocker(id)) continue;
         auto& view = EditVisibility(id);
         if (id == player && view.ChangeGroupVisibilityCount(Simulation::Visibility::own, plot, delta) < 0)
@@ -1005,6 +1015,176 @@ Id Builder::ChangeVisibilityCount(Id player, Id plot, Id delta) {
 
 namespace GameCore::Map::Player::Visibility {
 
+namespace wire = Simulation::MessageStream;
+
+// Linux XP2 RVA 0x2bba5f0
+bool Instance::Layer::ReadCountData(Serialization::IStream& in) {
+    wire::ReadArray(in.bytes, std::span{counts.get(), size});
+    return true;
+}
+
+// Linux XP2 RVA 0x2bbab20
+bool Instance::Layer::WriteCountData(Serialization::OStream& out) const {
+    wire::WriteArray(out.bytes, std::span{counts.get(), size});
+    return true;
+}
+
+// Linux XP2 RVA 0x2bba970
+bool Instance::Layer::Write(Serialization::OStream& out) const {
+    wire::Write(out.bytes, id);
+    wire::Write(out.bytes, index);
+    wire::Write(out.bytes, size);
+    wire::Write(out.bytes, width);
+    WriteCountData(out);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bba9e0
+bool Instance::Layer::Read(Serialization::IStream& in) {
+    wire::Read(in.bytes, id);
+    wire::Read(in.bytes, index);
+    unsigned int count, row_width;
+    wire::Read(in.bytes, count);
+    wire::Read(in.bytes, row_width);
+    Initialize(count, row_width);
+    ReadCountData(in);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bba950
+Serialization::OStream& operator<<(Serialization::OStream& out, const Instance::Layer& layer) {
+    layer.Write(out);
+    return out;
+}
+
+// Linux XP2 RVA 0x2bba9c0
+Serialization::IStream& operator>>(Serialization::IStream& in, Instance::Layer& layer) {
+    layer.Read(in);
+    return in;
+}
+
+} // namespace GameCore::Map::Player::Visibility
+
+namespace Serialization {
+namespace {
+namespace visibility = GameCore::Map::Player::Visibility;
+namespace wire = Simulation::MessageStream;
+constexpr int visibility_version = 6;
+
+template<class T>
+T read_visibility(IStream& in) {
+    T value;
+    wire::Read(in.bytes, value);
+    return value;
+}
+
+template<class Rows>
+void write_visibility_rows(OStream& out, const Rows& rows) {
+    wire::Write(out.bytes, static_cast<unsigned>(rows.size()));
+    for (const auto& row : rows) out << row;
+}
+
+template<class Rows>
+void read_visibility_rows(IStream& in, Rows& rows) {
+    rows.clear();
+    const auto count = read_visibility<unsigned>(in);
+    rows.reserve(count);
+    for (unsigned i = 0; i < count; ++i) in >> rows.emplace_back();
+}
+} // namespace
+
+// Linux XP2 RVA 0x2bba610
+OStream& operator<<(OStream& out, const visibility::PlayerTypeCount& entry) {
+    wire::Write(out.bytes, visibility_version);
+    wire::Write(out.bytes, entry.ePlayer);
+    wire::Write(out.bytes, entry.uCount);
+    return out;
+}
+
+// Linux XP2 RVA 0x2bba650
+IStream& operator>>(IStream& in, visibility::PlayerTypeCount& entry) {
+    const auto version = read_visibility<int>(in);
+    wire::Read(in.bytes, entry.ePlayer);
+    entry.uCount = version >= 5 ? read_visibility<unsigned>(in) : 0;
+    return in;
+}
+
+// Linux XP2 RVA 0x2bba130
+OStream& operator<<(OStream& out, const visibility::Instance& view) {
+    wire::Write(out.bytes, visibility_version);
+    wire::Write(out.bytes, GameCore::PlayerTypes(view.player_));
+    wire::Write(out.bytes, view.revealed_count_);
+    wire::Write(out.bytes, view.dirty_);
+    wire::WriteArray(out.bytes, std::span{view.revealed_.data(), view.revealed_.size()});
+    write_visibility_rows(out, view.layers_[Simulation::Visibility::own]);
+    write_visibility_rows(out, view.outgoing_);
+    write_visibility_rows(out, view.blockers_);
+    return out;
+}
+
+// Linux XP2 RVA 0x2bba1e0
+IStream& operator>>(IStream& in, visibility::Instance& view) {
+    using namespace Simulation::Visibility;
+    const auto version = read_visibility<int>(in);
+    view.player_ = static_cast<Id>(read_visibility<GameCore::PlayerTypes>(in));
+    view.revealed_count_ = version >= 3 ? read_visibility<unsigned>(in) : 0;
+    view.dirty_ = version >= 3 && read_visibility<bool>(in);
+    wire::ReadArray(in.bytes, std::span{view.revealed_.data(), view.revealed_.size()});
+    if (version >= 2) {
+        auto& layers = view.layers_[own];
+        view.sight_layers_.fill(nullptr);
+        read_visibility_rows(in, layers);
+        auto& shared = view.layers_[combined];
+        shared.clear();
+        for (const auto& layer : layers)
+            shared.emplace_back(layer.id, static_cast<unsigned>(shared.size()));
+        view.Validate(in.definitions);
+        view.InitializeVisibilityLayer();
+    } else {
+        for (auto n = read_visibility<unsigned>(in); n; --n)
+            view.AddLayer(own, read_visibility<unsigned>(in)).ReadCountData(in);
+    }
+    if (version == 4) {
+        ::Types::Vector<GameCore::PlayerTypes, ::Types::LinearAlloc::Default<1, 0>> recipients;
+        recipients.resize(read_visibility<unsigned>(in));
+        for (auto& player : recipients) wire::Read(in.bytes, player);
+        for (auto player : recipients) view.outgoing_.push_back({player, 1});
+    } else if (version >= 5) {
+        read_visibility_rows(in, view.outgoing_);
+    }
+    if (version >= 6) read_visibility_rows(in, view.blockers_);
+    return in;
+}
+
+// Linux XP2 RVA 0x2bc0f50
+OStream& operator<<(OStream& out, const visibility::Manager& manager) {
+    wire::Write(out.bytes, 1);
+    wire::Write(out.bytes, manager.GetPlayerCount());
+    for (unsigned i = 0; i < manager.GetPlayerCount(); ++i) {
+        wire::Write(out.bytes, GameCore::PlayerTypes(manager.GetVisibilityByIndex(i).GetPlayerID()));
+        out << manager.GetVisibilityByIndex(i);
+    }
+    return out;
+}
+
+// Linux XP2 RVA 0x2bc0fe0
+IStream& operator>>(IStream& in, visibility::Manager& manager) {
+    read_visibility<int>(in);
+    wire::Read(in.bytes, manager.player_count_);
+    for (unsigned i = 0; i < manager.player_count_; ++i) {
+        const auto player = read_visibility<GameCore::PlayerTypes>(in);
+        if (!manager.InitializeIndex(static_cast<int>(i), static_cast<int>(player)))
+            throw std::logic_error("uninitialized visibility manager");
+        in >> manager.EditVisibilityByIndex(i);
+    }
+    manager.InitializeCachedValues();
+    return in;
+}
+
+} // namespace Serialization
+
+namespace GameCore::Map::Player::Visibility {
+
 // XP2 pending 0x2bba740
 AutoVariableString Instance::toString() const {
     /* XP2 assembly
@@ -1048,22 +1228,6 @@ AutoVariableString Instance::toString() const {
     0x2bba7d0: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2bba740);
-}
-
-// XP2 pending 0x2bba5f0
-bool Instance::Layer::ReadCountData(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x2bba5f0: push   rax
-    0x2bba5f1: mov    rax,QWORD PTR [rdi+0x10]
-    0x2bba5f5: mov    edx,DWORD PTR [rdi+0x8]
-    0x2bba5f8: mov    rdi,rsi
-    0x2bba5fb: mov    rsi,rax
-    0x2bba5fe: call   1e93ef0 <Serialization::ReadArray(Serialization::IStream&, short*, unsigned long)@plt>
-    0x2bba603: mov    al,0x1
-    0x2bba605: pop    rcx
-    0x2bba606: ret
-    */
-    ::xp2::unimplemented(0x2bba5f0);
 }
 
 // XP2 pending 0x2bba830
@@ -1147,90 +1311,6 @@ AutoVariableString Instance::Layer::toString() const {
     0x2bba940: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2bba830);
-}
-
-// XP2 pending 0x2bba970
-bool Instance::Layer::Write(Serialization::OStream & writeTo) const {
-    /* XP2 assembly
-    0x2bba970: push   r14
-    0x2bba972: push   rbx
-    0x2bba973: push   rax
-    0x2bba974: mov    r14,rsi
-    0x2bba977: mov    rbx,rdi
-    0x2bba97a: mov    rdi,r14
-    0x2bba97d: mov    rsi,rbx
-    0x2bba980: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x2bba985: lea    rsi,[rbx+0x4]
-    0x2bba989: mov    rdi,r14
-    0x2bba98c: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x2bba991: lea    rsi,[rbx+0x8]
-    0x2bba995: mov    rdi,r14
-    0x2bba998: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x2bba99d: lea    rsi,[rbx+0xc]
-    0x2bba9a1: mov    rdi,r14
-    0x2bba9a4: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x2bba9a9: mov    rdi,rbx
-    0x2bba9ac: mov    rsi,r14
-    0x2bba9af: call   1e15370 <GameCore::Map::Player::Visibility::Instance::Layer::WriteCountData(Serialization::OStream&) const@plt>
-    0x2bba9b4: mov    al,0x1
-    0x2bba9b6: add    rsp,0x8
-    0x2bba9ba: pop    rbx
-    0x2bba9bb: pop    r14
-    0x2bba9bd: ret
-    */
-    ::xp2::unimplemented(0x2bba970);
-}
-
-// XP2 pending 0x2bba9e0
-bool Instance::Layer::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x2bba9e0: push   r14
-    0x2bba9e2: push   rbx
-    0x2bba9e3: push   rax
-    0x2bba9e4: mov    r14,rsi
-    0x2bba9e7: mov    rbx,rdi
-    0x2bba9ea: mov    rdi,r14
-    0x2bba9ed: mov    rsi,rbx
-    0x2bba9f0: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2bba9f5: lea    rsi,[rbx+0x4]
-    0x2bba9f9: mov    rdi,r14
-    0x2bba9fc: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2bbaa01: lea    rsi,[rbx+0x8]
-    0x2bbaa05: mov    rdi,r14
-    0x2bbaa08: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2bbaa0d: lea    rsi,[rbx+0xc]
-    0x2bbaa11: mov    rdi,r14
-    0x2bbaa14: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2bbaa19: mov    esi,DWORD PTR [rbx+0x8]
-    0x2bbaa1c: mov    edx,DWORD PTR [rbx+0xc]
-    0x2bbaa1f: mov    rdi,rbx
-    0x2bbaa22: call   1f24fd0 <GameCore::Map::Player::Visibility::Instance::Layer::Initialize(unsigned int, unsigned int)@plt>
-    0x2bbaa27: mov    rdi,rbx
-    0x2bbaa2a: mov    rsi,r14
-    0x2bbaa2d: call   1eb69f0 <GameCore::Map::Player::Visibility::Instance::Layer::ReadCountData(Serialization::IStream&)@plt>
-    0x2bbaa32: mov    al,0x1
-    0x2bbaa34: add    rsp,0x8
-    0x2bbaa38: pop    rbx
-    0x2bbaa39: pop    r14
-    0x2bbaa3b: ret
-    */
-    ::xp2::unimplemented(0x2bba9e0);
-}
-
-// XP2 pending 0x2bbab20
-bool Instance::Layer::WriteCountData(Serialization::OStream & writeTo) const {
-    /* XP2 assembly
-    0x2bbab20: push   rax
-    0x2bbab21: mov    rax,QWORD PTR [rdi+0x10]
-    0x2bbab25: mov    edx,DWORD PTR [rdi+0x8]
-    0x2bbab28: mov    rdi,rsi
-    0x2bbab2b: mov    rsi,rax
-    0x2bbab2e: call   1f06500 <Serialization::WriteArray(Serialization::OStream&, short const*, unsigned long)@plt>
-    0x2bbab33: mov    al,0x1
-    0x2bbab35: pop    rcx
-    0x2bbab36: ret
-    */
-    ::xp2::unimplemented(0x2bbab20);
 }
 
 // XP2 pending 0x2bc1430

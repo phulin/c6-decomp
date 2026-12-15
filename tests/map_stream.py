@@ -1,4 +1,4 @@
-"""Check Linux map headers, geography, continents, plots and their live ownership offline."""
+"""Check Linux map headers, visibility, geography, continents, plots and their live ownership offline."""
 
 import argparse
 import hashlib
@@ -39,10 +39,25 @@ def compare(check, reader, data, label):
     area = state["areas"]["entries"][0][1]
     rows(h for h, _ in area["improvements"])
     rows(h for h, _ in area["yields"][0])
-    supplied = ("visibility", "units", "components")
+    visibility = dict(state["visibility"])
+    rows(visibility)
+    supplied = ("units", "components")
     words([len(blocks[name]) for name in supplied])
-    rebuilt = ("header", "areas", "landmasses", "regions", "continents", "features", "plots")
+    rebuilt = ("header", "visibility", "areas", "landmasses", "regions", "continents", "features", "plots")
     expected = bytearray().join(blocks[name] for name in rebuilt)
+    # Match the live post-load lookups independently from the serialized
+    # explicit sight and recipient lists. Each grant contributes once.
+    combined = {player: [0] * len(plots) for player in visibility}
+    for player, view in visibility.items():
+        own = next(layer["values"] for layer in view["layers"] if layer["id"] == 0x11351026)
+        grants, blockers = map(dict, view["shared"])
+        for recipient in grants:
+            if recipient == player or recipient not in blockers:
+                combined[recipient] = [a + b for a, b in zip(combined[recipient], own)]
+    for player, view in visibility.items():
+        expected += struct.pack("<i", player)
+        for revealed, count in zip(view["revealed"], combined[player]):
+            expected += struct.pack("<Bh", revealed, count)
     for plot in plots:
         city = plot["city"]
         fields = (city["owner"], city["owning"], city["working"]) if city else (-1, 0xFFFFFFFF, 0xFFFFFFFF)
@@ -53,7 +68,8 @@ def compare(check, reader, data, label):
         offset = next((i for i, (a, b) in enumerate(zip(result.stdout, expected)) if a != b),
                       min(len(result.stdout), len(expected)))
         raise ValueError(f"{label} differs at byte {offset}")
-    print(f"{label} matched {len(state['areas']['entries'])} areas, "
+    print(f"{label} matched {len(visibility)} visibility instances ({len(blocks['visibility'])} bytes), "
+          f"{len(state['areas']['entries'])} areas, "
           f"{len(state['landmasses']['entries'])} landmasses, "
           f"{len(state['regions']['regions']['entries'])} regions, "
           f"{len(state['regions']['chokepoints']['entries'])} chokepoints, "

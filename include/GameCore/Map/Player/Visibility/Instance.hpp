@@ -3,6 +3,7 @@
 #include "FAutoArchive.hpp"
 #include "FAutoVariable.hpp"
 #include "XP2/Types.hpp"
+#include "Types/Vector.hpp"
 
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Map/IInstance.hpp"
@@ -31,14 +32,30 @@ enum class State : Id { unknown, revealed, visible };
 inline constexpr Index sight = 0x11351026;
 inline const GameCore::Player::ComponentID no_source{};
 
-struct PlayerCount {
-    Id player;
-    Index count;
+} // namespace Simulation::Visibility
+
+namespace GameCore::Map::Player::Visibility {
+
+struct PlayerTypeCount {
+    GameCore::PlayerTypes ePlayer;
+    unsigned int uCount;
 };
 
-}
+using PlayerTypeCounts = ::Types::Vector<PlayerTypeCount, ::Types::LinearAlloc::Default<1, 0>>;
+using RevealedArray = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
 
-namespace GameCore::Map::Player::Visibility { struct Manager; }
+} // namespace GameCore::Map::Player::Visibility
+
+namespace Serialization {
+
+OStream& operator<<(OStream&, const GameCore::Map::Player::Visibility::PlayerTypeCount&);
+IStream& operator>>(IStream&, GameCore::Map::Player::Visibility::PlayerTypeCount&);
+OStream& operator<<(OStream&, const GameCore::Map::Player::Visibility::Instance&);
+IStream& operator>>(IStream&, GameCore::Map::Player::Visibility::Instance&);
+OStream& operator<<(OStream&, const GameCore::Map::Player::Visibility::Manager&);
+IStream& operator>>(IStream&, GameCore::Map::Player::Visibility::Manager&);
+
+} // namespace Serialization
 
 namespace Simulation::Visibility {
 struct Discovery;
@@ -73,18 +90,13 @@ struct Instance {
         void SetCount(Simulation::Visibility::Index plot, Simulation::Visibility::Id value);
         Simulation::Visibility::Count ChangeCount(Simulation::Visibility::Index plot, Simulation::Visibility::Id delta);
 
-    public:
-        // XP2 declaration 0x2bba5f0
-        bool ReadCountData(Serialization::IStream & loadFrom);
+        bool ReadCountData(Serialization::IStream&);
+        bool WriteCountData(Serialization::OStream&) const;
+        bool Read(Serialization::IStream&);
+        bool Write(Serialization::OStream&) const;
         // XP2 declaration 0x2bba830
         // DWARF: AutoVariableString toString() const;
         AutoVariableString toString() const;
-        // XP2 declaration 0x2bba970
-        bool Write(Serialization::OStream & writeTo) const;
-        // XP2 declaration 0x2bba9e0
-        bool Read(Serialization::IStream & loadFrom);
-        // XP2 declaration 0x2bbab20
-        bool WriteCountData(Serialization::OStream & writeTo) const;
     };
 
     static_assert(sizeof(Layer) == 24);
@@ -96,7 +108,7 @@ struct Instance {
     Manager& GetParent() const;
     void OnLayerDesync(FAutoVariableBase*);
     const LayerArray& GetGroupLayerArray(Simulation::Visibility::Group) const;
-    void Validate(const GameCore::Map::Improvement::Builder&);
+    void Validate(const GameCore::AI::ValueManager&);
     LayerArray& EditGroupLayerArray(Simulation::Visibility::Group);
     bool Initialize(Manager* manager, Simulation::Visibility::Id player, Simulation::Visibility::Index width, Simulation::Visibility::Index height, bool wrap_x, bool wrap_y);
     void Destroy();
@@ -130,7 +142,7 @@ struct Instance {
     bool IsValid(Simulation::Visibility::Index plot) const;
     bool IsValid(Simulation::PlotCoord coord) const;
     bool IsValid(Simulation::Visibility::Id x, Simulation::Visibility::Id y) const;
-    const std::vector<std::uint8_t>& GetGroupRevealedStateArray(Simulation::Visibility::Group group) const;
+    const RevealedArray& GetGroupRevealedStateArray(Simulation::Visibility::Group group) const;
     bool IsRevealedToGroup(Simulation::Visibility::Group group, Simulation::Visibility::Index plot) const;
     void SetGroupRevealed(Simulation::Visibility::Group group, Simulation::Visibility::Index plot, bool value);
     Simulation::Visibility::Index GetNumRevealedHexes();
@@ -149,8 +161,8 @@ struct Instance {
     Simulation::Visibility::Id GetAdjacentNonRevealedCount(Simulation::Visibility::Id x, Simulation::Visibility::Id y) const;
     Simulation::Visibility::Id GetAdjacentNonRevealedCount(Simulation::PlotCoord coord) const;
 
-    const std::vector<Simulation::Visibility::PlayerCount>& GetOutgoingVisibility() const;
-    const std::vector<Simulation::Visibility::PlayerCount>& GetOutgoingVisibilityBlockers() const;
+    const PlayerTypeCounts& GetOutgoingVisibility() const;
+    const PlayerTypeCounts& GetOutgoingVisibilityBlockers() const;
     bool AddOutgoingVisibility(Simulation::Visibility::Id player);
     bool RemoveOutgoingVisibility(Simulation::Visibility::Id player);
     bool HasOutgoingVisibilityTo(Simulation::Visibility::Id player) const;
@@ -159,23 +171,28 @@ struct Instance {
     bool HasOutgoingVisibilityBlocker(Simulation::Visibility::Id player) const;
 
 private:
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Instance&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Instance&);
     FAutoArchiveClassContainer<Instance> archive_;
     Manager* parent_ = nullptr;
     Simulation::Visibility::Id player_ = -1;
     Simulation::Visibility::Index width_ = 0, height_ = 0, size_ = 0;
     bool wrap_x_ = false, wrap_y_ = false, initialized_ = false;
     std::array<Layer*, 2> sight_layers_{};
-    std::vector<std::uint8_t> revealed_;
+    RevealedArray revealed_;
     Simulation::Visibility::Index revealed_count_ = 0;
     bool dirty_ = false;
     std::array<LayerArray, 2> layers_;
-    std::vector<Simulation::Visibility::PlayerCount> blockers_, outgoing_;
+    PlayerTypeCounts blockers_, outgoing_;
 
 public:
     // XP2 declaration 0x2bba740
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 };
+
+Serialization::OStream& operator<<(Serialization::OStream&, const Instance::Layer&);
+Serialization::IStream& operator>>(Serialization::IStream&, Instance::Layer&);
 
 } // namespace GameCore::Map::Player::Visibility
 
@@ -242,8 +259,8 @@ struct Manager {
     const Instance& GetVisibility(Simulation::Visibility::Id player) const;
     Instance& EditVisibility(Simulation::Visibility::Id player);
     Simulation::Visibility::Index GetHiddenVisibilityLayerID(Simulation::Visibility::Id type) const;
-    const std::vector<Simulation::Visibility::PlayerCount>& GetOutgoingVisibility(Simulation::Visibility::Id player) const;
-    const std::vector<Simulation::Visibility::PlayerCount>& GetOutgoingVisibilityBlockers(Simulation::Visibility::Id player) const;
+    const PlayerTypeCounts& GetOutgoingVisibility(Simulation::Visibility::Id player) const;
+    const PlayerTypeCounts& GetOutgoingVisibilityBlockers(Simulation::Visibility::Id player) const;
     // All four native mutators return false even when they change sight.
     bool AddOutgoingVisibility(Simulation::Visibility::Id source, Simulation::Visibility::Id recipient);
     bool RemoveOutgoingVisibility(Simulation::Visibility::Id source, Simulation::Visibility::Id recipient);
@@ -279,6 +296,7 @@ struct Manager {
     bool IsVisibleToAnyPlayer(Simulation::Visibility::Id x, Simulation::Visibility::Id y) const;
 
 private:
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Manager&);
     friend struct Instance;
     Simulation::Initialization::Initializer& game_;
     Simulation::Visibility::Index width_ = 0, height_ = 0, player_count_ = 0;
