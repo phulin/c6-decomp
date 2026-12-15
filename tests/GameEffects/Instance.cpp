@@ -3,6 +3,7 @@
 
 #include "Database/Sqlite.hpp"
 #include "CityProductionFixture.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 
 #include <stdexcept>
 #include <string_view>
@@ -36,6 +37,16 @@ void shrineHousing(sqlite3* db) {
     auto& game = fixture->effects;
     game.Initialize();
     auto& system = game.GetModifierSystem();
+    ModifierRegistry registry;
+    registry.rows = {{68787000, 476100580, 1}, {68787000, 476100580, 2},
+                     {68787000, GameCore::Utilities::MakeHash("EFFECT_DIPLOMACY_SIMPLE_EFFECT"), 3}};
+    RegisterEffects(registry, game);
+    check(registry.effects.size() == 1 && registry.effects.front()->type == 476100580,
+          "repeated scalar rows share a factory and diplomacy needs its context");
+    auto original = registry.effects.front();
+    RegisterEffects(registry, game);
+    check(registry.effects.size() == 1 && registry.effects.front() == original,
+          "existing registration takes precedence");
     auto definition = system.GetModifierDefinition("FEED_THE_WORLD_SHRINE_HOUSING_MODIFIER");
     auto factory = system.GetLibrary().GetModifierFactoryByType(static_cast<std::uint32_t>(-2056241268));
     check(definition && factory && !factory->collection && factory->GetEffectTypeId() == 476100580 &&

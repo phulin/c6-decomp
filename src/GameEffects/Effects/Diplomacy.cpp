@@ -2,7 +2,6 @@
 #include "GameEffects/Effects/DiplomacyConvertCity.hpp"
 #include "GameEffects/Effects/DiplomacyCulturalId.hpp"
 #include "GameEffects/Effects/DiplomacyTension.hpp"
-#include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/Instance.hpp"
@@ -20,31 +19,6 @@
 #include <stdexcept>
 
 namespace Simulation::Diplomacy {
-
-void RegisterEffects(Modifiers::ModifierRegistry& registry, GameEffects::Instance& game) {
-    using namespace GameEffects::Effects;
-    Modifiers::RegisterEffect<DiplomacyArchaeology>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyBrokenPledge>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyBrokenPromise>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyConvertCity>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyCulturalId>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyEspionage>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyForceIncursion>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyGovernments>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyKeptPledge>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyKeptPromise>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyNewWarmonger>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyNoPledge>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyNoPromise>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyOneSidedTrades>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyRandomEffect>(registry, game);
-    Modifiers::RegisterEffect<DiplomacySettledCities>(registry, game);
-    Modifiers::RegisterEffect<DiplomacySimpleEffect>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyTension>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyThirdPartyEffects>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyThirdPartyWarmonger>(registry, game);
-    Modifiers::RegisterEffect<DiplomacyTradeRelations>(registry, game);
-}
 
 namespace {
 Int Fixed(Int n) { return Int(Id(n) << 8); }

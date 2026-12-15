@@ -14,6 +14,10 @@
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameEffects/Effects/CulturalIdentity.hpp"
+#include "GameEffects/Effects/Diplomacy.hpp"
+#include "GameEffects/Effects/DiplomacyConvertCity.hpp"
+#include "GameEffects/Effects/DiplomacyCulturalId.hpp"
+#include "GameEffects/Effects/DiplomacyTension.hpp"
 #include "GameEffects/Effects/GreatPeople.hpp"
 #include "GameEffects/Effects/Growth.hpp"
 #include "GameEffects/Effects/Movement.hpp"
@@ -25,10 +29,11 @@
 #include "GameEffects/Effects/RockBand.hpp"
 #include "GameEffects/Effects/Tourism.hpp"
 #include "GameEffects/Effects/Trade.hpp"
+#include "GameEffects/Instance.hpp"
 
 namespace Simulation::Modifiers {
 
-void RegisterAmountEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
+void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     if (registry.rows.empty()) return;
     // Preserve the relative startup order in _GLOBAL__sub_I__GameEffects_XP2_All.cpp.
     RegisterEffect<GameEffects::Effects::AdjustCityHitPoints>(registry, game);
@@ -72,6 +77,20 @@ void RegisterAmountEffects(ModifierRegistry& registry, GameEffects::Instance& ga
     RegisterEffect<GameEffects::Effects::AdjustUnitMaintenanceDiscount>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWaterHousing>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWonderProduction>(registry, game);
+    if (game.diplomacy()) {
+        RegisterEffect<GameEffects::Effects::DiplomacyArchaeology>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyBrokenPromise>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyConvertCity>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyEspionage>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyForceIncursion>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyGovernments>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyKeptPromise>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyNoPromise>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyOneSidedTrades>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacySettledCities>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacySimpleEffect>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyThirdPartyEffects>(registry, game);
+    }
     RegisterEffect<GameEffects::Effects::GrantPlayerReligiousPressureGreatPersonActivated>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllUnitProductionModifier>(registry, game);
@@ -115,6 +134,14 @@ void RegisterAmountEffects(ModifierRegistry& registry, GameEffects::Instance& ga
     RegisterEffect<GameEffects::Effects::AdjustPlayerTourismFromNationalParks>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTraitAmenity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWMDMaintenanceModifier>(registry, game);
+    if (game.diplomacy()) {
+        RegisterEffect<GameEffects::Effects::DiplomacyCulturalId>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyBrokenPledge>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyKeptPledge>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyNoPledge>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyRandomEffect>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyTradeRelations>(registry, game);
+    }
     RegisterEffect<GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllGreatWorksTourismModifier>(registry, game);
@@ -138,6 +165,11 @@ void RegisterAmountEffects(ModifierRegistry& registry, GameEffects::Instance& ga
     RegisterEffect<GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount>(registry, game);
+    if (game.diplomacy()) {
+        RegisterEffect<GameEffects::Effects::DiplomacyNewWarmonger>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyTension>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyThirdPartyWarmonger>(registry, game);
+    }
     RegisterEffect<GameEffects::Effects::PlayerAdjustFavorFromDelegations>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerAdjustFavorFromEmbassies>(registry, game);
 }

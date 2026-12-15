@@ -1,11 +1,13 @@
-"""Check the scalar effect startup list against XP2 global initializers and stock rules."""
+"""Check the effect startup list against XP2 global initializers and stock rules."""
 from contextlib import closing
 import re
 import sqlite3
 import zlib
 
 from class_assembly import read_tsv
+from effect_lifetimes import emitted
 from effect_metadata import literal
+from handler_assembly import symbol
 from inventory import ROOT, digest, require
 from special_members import Native
 
@@ -34,17 +36,43 @@ def registrations(native):
         yield name
 
 
+def subject_interfaces(native):
+    code = emitted([ROOT / "src/GameEffects/EventInterfaces.cpp", ROOT / "src/GameEffects/IModifierObject.cpp"], [])
+    for name, ctor, optional, required in (
+            ("ICityInterface", "0x242fc20", "0x241ee30", "0x241f180"),
+            ("IPlayerInterface", "0x242fc30", "0x241eeb0", "0x241f3a0")):
+        owner = "GameEffects::" + name
+        entry = symbol(owner, "C2")
+        target = "_ZTV" + entry[2:-4] + "E"
+        load, *tail = native.body(ctor)
+        require((entry, 15) in native.raw[ctor] and f"<vtable for {owner}+" in load and
+                code[entry] == ("mov " + target, *tail), name)
+        for addr, flag in ((optional, "xor edx,edx"), (required, "mov edx,0x1")):
+            (query, _), = native.raw[addr]
+            xp2 = native.body(addr)
+            host = code[query]
+            require(xp2[5] == "mov r14,QWORD PTR [rax+0x18]" and
+                    xp2[6].endswith(f"<{owner}::GetInterfaceTypeId()@plt>") and
+                    xp2[10:13] == (flag, "mov rdi,rbx", "call r14") and
+                    host[3] == f"call _ZN11GameEffects{len(name)}{name}18GetInterfaceTypeIdEv" and
+                    host[9:11] == (flag, "call QWORD PTR [rax+0x18]"), addr)
+    print("Verified both interface constructors, GUID calls, report flags and query slots")
+
+
 def check():
     native = Native()
+    subject_interfaces(native)
     order = list(registrations(native))
     require(len(order) == len(set(order)) == 771, "effect startup coverage")
     docs = ROOT / "docs/functions"
     products = {m[1] for table in ("amount_effects", "eras") for r in read_tsv(docs / (table + ".tsv"))
                 if (m := re.fullmatch(r"GameEffects::Effects::(\w+)::\1", r["implementation"]))}
+    # Agenda initialization and application are still pending.
+    products.update(n for n in order if n.startswith("Diplomacy") and not n.startswith("DiplomacyAgenda"))
     source = (ROOT / "src/Simulation/Modifiers/AmountEffects.cpp").read_text()
     registered = re.findall(r"RegisterEffect<GameEffects::Effects::(\w+)>\(registry, game\);", source)
     require(set(registered) == products and registered == [p for p in order if p in products],
-            "missing, duplicate or unordered scalar effect registration")
+            "missing, duplicate or unordered effect registration")
     getters = {label: address for address, labels in native.symbols.items()
                for label in labels if label.endswith("::GetTypeName()")}
     image = native.image.read_bytes()
@@ -65,7 +93,7 @@ def check():
         require(list(rows) == [("MODIFIER_SINGLE_CITY_ADJUST_BUILDING_HOUSING", "COLLECTION_OWNER",
                                "EFFECT_ADJUST_BUILDING_HOUSING", 0, 0, 0, 0, None, None, None, None,
                                "Amount", "ARGTYPE_IDENTITY", "2", None, None)], "stock shrine housing")
-    print(f"Verified {len(order)} XP2 startup calls and {len(names)} scalar registrations and hashes")
+    print(f"Verified {len(order)} XP2 startup calls and {len(names)} supported registrations and hashes")
     print("Without dynamic rows:", sorted(names - dynamic))
     print("Dynamic rows without modifier definitions:", sorted((names & dynamic) - used))
 

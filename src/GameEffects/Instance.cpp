@@ -1,6 +1,5 @@
 #include "GameEffects/Instance.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"
-#include "GameEffects/Effects/Diplomacy.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Utilities.hpp"
 
@@ -76,8 +75,7 @@ void Instance::Initialize() {
         for (const auto& row : database_.GetDynamicModifiers())
             registry.rows.push_back({row.CollectionTypeId, row.EffectTypeId, row.ModifierTypeId});
     }
-    Simulation::Modifiers::RegisterAmountEffects(registry, *this);
-    if (bindings_.diplomacy) Simulation::Diplomacy::RegisterEffects(registry, *this);
+    Simulation::Modifiers::RegisterEffects(registry, *this);
     modifiers_.Initialize(registry);
     requirements_.Initialize();
     database_.Initialize();

@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
-0x23282d0	GameEffects::Instance::Instance	tests/GameEffects/Instance.cpp main	implemented	Host supplies factories, logging, validation and event bindings. Active gameplay database supplies dynamic rows and definitions.
-0x2328480	GameEffects::Instance::Initialize	tests/GameEffects/Instance.cpp main	implemented	Host supplies factories, logging, validation and event bindings. Active gameplay database supplies dynamic rows and definitions.
+0x23282d0	GameEffects::Instance::Instance	tests/GameEffects/Instance.cpp main and shrineHousing, tools/amount_registration.py	implemented	Host bindings take precedence. Dynamic rows select native scalar factories and, with a supplied context, non-agenda diplomacy factories. Other products and collection bindings remain host-supplied.
+0x2328480	GameEffects::Instance::Initialize	tests/GameEffects/Instance.cpp main and shrineHousing, tools/amount_registration.py	implemented	Host bindings take precedence. Dynamic rows select native scalar factories and, with a supplied context, non-agenda diplomacy factories. Other products and collection bindings remain host-supplied.
 0x2328d60	GameEffects::DatabaseUtility::Initialize	tests/GameEffects/Instance.cpp catalog	implemented	Load modifiers, requirements and sets from the active gameplay database in order. Skip absent context or connection.
 0x23291c0	GameEffects::Instance::GetModifierSystem	tests/GameEffects/Instance.cpp main	implemented	-
 0x23291d0	GameEffects::Instance::GetModifierSystem	tests/GameEffects/Instance.cpp main	implemented	-

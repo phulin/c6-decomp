@@ -30,8 +30,6 @@ struct DiplomacyEffectContext {
     std::map<Int, DiplomacyGovernment> governments{};
 };
 
-void RegisterEffects(Modifiers::ModifierRegistry&, GameEffects::Instance&);
-
 }
 
 namespace GameEffects::Effects {
