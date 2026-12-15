@@ -236,10 +236,10 @@ void bonuses() {
           "building completion percentage and index fallback");
     city.per_unit[1] = -13;
     city.per_unit_fallback = 2;
-    check(city.GetYieldPerUnitComplete(1) == -13 && city.GetYieldPerUnitComplete(-1) == 2,
+    check(city.GetYieldPerUnitComplete(GameCore::YieldTypes(1)) == -13 && city.GetYieldPerUnitComplete(GameCore::YieldTypes(-1)) == 2,
           "unit completion list independent from buildings");
     rates.district_count = 3;
-    city.ChangeYieldPerDistrict(4, 2);
+    city.ChangeYieldPerDistrict(GameCore::YieldTypes(4), 2);
     check(rates.CalculateYieldFromDistricts(4).Value() == 6 * 256, "per-district whole yield");
     city.city.population = 4;
     city.ChangeExtraYieldPerPopulation(0, 129);
@@ -247,8 +247,8 @@ void bonuses() {
     city.ChangeExtraYieldPerPopulation(-1, 47);
     check(city.GetExtraYieldPerPopulation(0) == 128 && rates.GetYieldFromPopulation(0) == 512 &&
           city.GetExtraYieldPerPopulation(99) == 47, "Q8 population contribution and fallback");
-    city.ChangeYieldChangesBonusWithPowerModifier(3, 2);
-    city.ChangeYieldChangesBonusWithPowerModifier(-1, -8);
+    city.ChangeYieldChangesBonusWithPowerModifier(GameCore::YieldTypes(3), 2);
+    city.ChangeYieldChangesBonusWithPowerModifier(GameCore::YieldTypes(-1), -8);
     check(city.GetYieldChangesBonusWithPowerModifier(3) == 2 &&
           city.GetYieldChangesBonusWithPowerModifier(6) == -8, "powered row bonus and distinct fallback");
     rates.effects[2].from_faith_percent = -50;
@@ -274,7 +274,7 @@ void city_yields() {
         check(rates.effects[2].follower_percent == 4 && (yield == 2 || rates.effects[0].change == 6),
               "report follows mutation");
     };
-    city.ChangeFollowerYieldModifier(2, 4);
+    city.ChangeFollowerYieldModifier(GameCore::YieldTypes(2), 4);
     city.ChangeYieldChange(GameCore::YieldTypes(0), 6);
     city.ChangeYieldChange(GameCore::YieldTypes(0), 0);
     check(reported == std::vector<Id>{2, 0, 0}, "zero delta still reports");
@@ -326,7 +326,7 @@ void building_yields() {
     rates.buildings[1].prerequisite = &f.other;
     rates.regional_districts[32].extra = {{1, 3}};
     rates.modifiers = {{1, 1, 50}};
-    city.ChangeYieldChangesBonusWithPowerModifier(1, 2);
+    city.ChangeYieldChangesBonusWithPowerModifier(GameCore::YieldTypes(1), 2);
     rates.buildings[2].changes = {{3, 5}};
     rates.buildings[3].valid = false;
     rates.buildings[3].changes = {{2, 55}};

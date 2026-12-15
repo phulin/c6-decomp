@@ -92,9 +92,9 @@ rva	implementation	test	status	limits
 0x2369e00	GameEffects::Effects::GrantCityYieldBuildingCreated::Initialize	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Resolved argument processor values.
 0x2369ef0	GameEffects::Effects::GrantCityYieldBuildingCreated::Apply	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Initialized city yield lists.
 0x2369f30	GameEffects::Effects::GrantCityYieldBuildingCreated::Remove	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Initialized city yield lists.
-0x2369f90	GameEffects::Effects::GrantCityYieldUnitCreated::Initialize	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Resolved argument processor values.
-0x236a050	GameEffects::Effects::GrantCityYieldUnitCreated::Apply	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Initialized city yield lists.
-0x236a070	GameEffects::Effects::GrantCityYieldUnitCreated::Remove	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Initialized city yield lists.
+0x2369f90	GameEffects::Effects::GrantCityYieldUnitCreated::Initialize	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	YieldType then UnitProductionPercent. Signed Q8 floor, yield fallback 0.
+0x236a050	GameEffects::Effects::GrantCityYieldUnitCreated::Apply	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityReference dispatch to ChangeYieldPerUnitComplete.
+0x236a070	GameEffects::Effects::GrantCityYieldUnitCreated::Remove	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityReference dispatch to ChangeYieldPerUnitComplete.
 0x236a170	GameEffects::Effects::GrantFreeBuilding::Initialize	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	Resolved argument processor values.
 0x236a210	GameEffects::Effects::GrantFreeBuilding::Apply	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	Uses bound construction rules and placement effects. Returns false even on completion.
 0x236a2b0	GameEffects::Effects::GrantFreeBuilding::Remove	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	-
@@ -173,7 +173,7 @@ rva	implementation	test	status	limits
 0x2422f70	Simulation::PlayerUnitProduction::ChangeProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
 0x24232e0	GameCore::City::BuildQueue::ChangeWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
 0x2423b50	Simulation::CompletionYields::ChangeYieldPerBuildingComplete	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	-
-0x2423bc0	Simulation::CompletionYields::ChangeYieldPerUnitComplete	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	-
+0x2423bc0	GameCore::City::Instance::ChangeYieldPerUnitComplete	tests/GameCore/City/Training.cpp CheckCopyTraining	implemented	Archived per-unit rates read for each created copy.
 0x2428300	GameCore::City::BuildQueue::ChangeBuildingProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
 0x2428340	GameCore::City::BuildQueue::ChangeBuildingNonWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
 0x24283a0	GameCore::City::BuildQueue::ChangeCityUnitProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
@@ -195,7 +195,6 @@ rva	implementation	test	status	limits
 0x285f5e0	GameCore::City::BuildQueue::GetBuildingNonWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
 0x285f600	GameCore::City::BuildQueue::GetBuildingProductionMultiplier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
 0x285f880	GameCore::City::BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x285fe40	Simulation::UnitTraining::GetYieldPerUnitComplete	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	City rates or borrowed percentages with a zero fallback.
 0x285fe90	GameCore::City::BuildQueue::IsEmpty	tests/GameEffects/Effects/Production.cpp CheckQueue	implemented	Mutable overload. Standalone queue uses an ordered vector.
 0x289c270	GameCore::City::BuildQueue::GetCityUnitProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
 0x289c2a0	GameCore::City::BuildQueue::GetDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
@@ -226,3 +225,4 @@ rva	implementation	test	status	limits
 0x246e630	GameEffects::Effects::AdjustBuildingProduction::AdjustBuildingProduction	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	DWARF size 64. CityEffect at +0. Building vector at +8, scalar at +32 untouched until Initialize, district vector at +40. Host allocation. Reverse cleanup checked by tools/effect_lifetimes.py.
 0x235a810	GameEffects::Effects::AdjustUnitProduction::PushTextArguments	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Empty native handler.
 0x24c59c0	GameEffects::Effects::AdjustUnitProduction::AdjustUnitProduction	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	DWARF size 56. Direct IModifierEffect at +0, UnitTypes vector at +8 and int vector at +32. Host allocation. Reverse cleanup checked by tools/effect_lifetimes.py.
+0x24e3f00	GameEffects::Effects::GrantCityYieldUnitCreated::GrantCityYieldUnitCreated	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityEffect construction. Initialize before dispatch.

@@ -572,9 +572,8 @@ public:
 namespace Simulation {
 
 struct CompletionYields {
-    std::vector<std::int32_t> units{}, buildings{};
-    std::int32_t unit_fallback = 0, building_fallback = 0;
-    void ChangeYieldPerUnitComplete(std::int32_t yield, std::int32_t delta);
+    std::vector<std::int32_t> buildings{};
+    std::int32_t building_fallback = 0;
     void ChangeYieldPerBuildingComplete(std::int32_t yield, std::int32_t delta);
 };
 
@@ -687,8 +686,6 @@ struct UnitTraining {
     bool sea_domain_valid = false, train_when_contaminated = false;
     bool corps_command = true, army_command = true;
     const GameCore::Tag::Repository* tags = nullptr;
-    const CompletionYields* completion_yields = nullptr; // Overrides the fixed yield_percent view.
-    [[nodiscard]] std::int32_t GetYieldPerUnitComplete(std::int32_t yield) const noexcept;
     void SetCanEverTrain(const TrainingTraits&) const;
     [[nodiscard]] bool CanEverTrain(std::int32_t index) const;
     [[nodiscard]] bool IsUnitObsolete(std::int32_t index) const;

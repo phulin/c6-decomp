@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Plot.hpp"
+#include "YieldEffectFixture.hpp"
 
 #include <iostream>
 #include <limits>
@@ -148,15 +149,19 @@ void adjacent_grant() {
 void city_yields() {
     Fixture f;
     auto& city = f.rules.cities.front();
-    city.per_flood.resize(3);
-    city.ChangeYieldPerFlood(-1, high);
-    city.ChangeYieldPerFlood(3, 1);
+    GameCore::Player::Religion religion{0};
+    GameCore::City::Instance record{{0, 7}, religion};
+    city.buildings = &record.buildings;
+    record.plot_state.per_flood.resize(3);
+    record.ChangeYieldPerFlood(GameCore::YieldTypes(-1), high);
+    record.ChangeYieldPerFlood(GameCore::YieldTypes(3), 1);
     check(city.GetYieldPerFlood(-7) == low && city.GetYieldPerFlood(0) == 0,
         "invalid flood indices share the mutable fallback");
     GameCore::Map::River::Instance river{2, {}, {{1, 1, 0}, {4, 1, 1}}};
     f.plot.floodplain_river = &river;
-    GameEffects::Effects::AdjustCityYieldPerFlood flood;
-    check(flood.Initialize({.amount_q8 = 767, .yield = 1}) && flood.Apply(city)
+    Simulation::Test::YieldEffectFixture args;
+    auto flood = args.Create<GameEffects::Effects::AdjustCityYieldPerFlood>("YIELD_PRODUCTION", "2.75");
+    check(flood->Apply(&record)
         && city.GetYieldPerFlood(1) == 2 && f.get(1) == 4, "flood history uses live amount");
     auto& neighbor = f.rules.plots.at(f.index(1));
     neighbor.improvement = 1;
@@ -168,7 +173,7 @@ void city_yields() {
     GameEffects::Effects::AdjustCityYieldPerTerrainClassCitiesImprovement classes;
     check(classes.Initialize({.amount_q8 = 4 * 256, .yield = 1, .improvement = 0})
         && classes.Apply(city) && f.get(1) == 15, "two terrain classes");
-    check(adjacent.Remove(city) && f.get(1) == 12 && flood.Remove(city) && f.get(1) == 8
+    check(adjacent.Remove(city) && f.get(1) == 12 && flood->Remove(&record) && f.get(1) == 8
         && classes.Remove(city) && f.get(1) == 0, "removal changes live plot calculations");
     city.AddCityTerrainModifier(0, -1, 1, 5);
     city.AddCityTerrainModifier(0, 0, 1, 0);
@@ -317,7 +322,6 @@ int main() {
 
 // XP2 test 0x25771f0 AdjustCityAllowedImprovement::AdjustCityAllowedImprovement
 
-// XP2 test 0x25eea80 AdjustCityYieldPerFlood::AdjustCityYieldPerFlood
 
 // XP2 test 0x25ef540 AdjustCityYieldPerTerrainClassCitiesImprovement::AdjustCityYieldPerTerrainClassCitiesImprovement
 

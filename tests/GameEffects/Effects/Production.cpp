@@ -716,7 +716,7 @@ struct BuildingFixture : Test::ConstructionFixture {
 
 void CheckCompletionYields() {
     BuildingFixture f{50};
-    CompletionYields rates{{0, 0}, {0, 0}};
+    CompletionYields rates{{0, 0}};
     auto& completion = f.completions[0];
     completion.completion_yields = &rates;
     f.sites.yield_percent = {1, 2};
@@ -736,15 +736,7 @@ void CheckCompletionYields() {
     Check(f.queue.CreateBuilding(0, f.center, 100, false, false) && amounts == std::vector{1280} &&
         building.Remove(rates, f.sites) && !rates.buildings[1], "live building grant reads the city rate");
     rates.ChangeYieldPerBuildingComplete(-1, -3);
-    rates.ChangeYieldPerUnitComplete(2, 4);
-    Fixture units;
-    units.training.completion_yields = &rates;
-    Check(completion.GetYieldPerBuildingComplete(2) == -3 && units.training.GetYieldPerUnitComplete(-1) == 4,
-        "invalid indices share a distinct fallback per category");
-    GameEffects::Effects::GrantCityYieldUnitCreated unit;
-    Check(unit.Initialize({.unit_production_percent_q8 = -1}) && unit.Apply(rates) &&
-        units.training.GetYieldPerUnitComplete(0) == -1 && unit.Remove(rates) && !rates.units[0],
-        "unit percent is signed Q8 and the default yield is zero");
+    Check(completion.GetYieldPerBuildingComplete(2) == -3, "building completion fallback");
 }
 
 void CheckFreeBuildings() {
@@ -1287,7 +1279,6 @@ int main() {
 
 // XP2 test 0x24e39a0 GrantCityYieldBuildingCreated::GrantCityYieldBuildingCreated
 
-// XP2 test 0x24e3f00 GrantCityYieldUnitCreated::GrantCityYieldUnitCreated
 
 // XP2 test 0x24e49c0 GrantFreeBuilding::GrantFreeBuilding
 

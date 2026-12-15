@@ -247,16 +247,8 @@ std::span<const std::int32_t> CompletionRates(const Completion& completion) {
     return completion.yield_percent;
 }
 
-std::span<const std::int32_t> CompletionRates(const UnitTraining& training) {
-    return training.completion_yields ? std::span{training.completion_yields->units} : training.yield_percent;
-}
-
 std::span<const std::int32_t> CompletionRates(const BuildingCompletion& completion) {
     return completion.completion_yields ? std::span{completion.completion_yields->buildings} : completion.yield_percent;
-}
-
-std::int32_t CompletionPercent(const UnitTraining& training, std::int32_t yield) {
-    return training.GetYieldPerUnitComplete(yield);
 }
 
 template <typename Completion>
@@ -269,9 +261,10 @@ std::int32_t CompletionPercent(const BuildingCompletion& completion, std::int32_
 }
 
 template <typename Completion>
-void GrantCompletionYields(std::int32_t definition_cost, const Completion& completion) {
-    for (std::size_t yield = 0; yield < CompletionRates(completion).size(); ++yield) {
-        const auto percent = CompletionPercent(completion, static_cast<std::int32_t>(yield));
+void GrantCompletionYields(std::int32_t definition_cost, const Completion& completion,
+                           std::size_t count, auto percentage) {
+    for (std::size_t yield = 0; yield < count; ++yield) {
+        const auto percent = percentage(static_cast<std::int32_t>(yield));
         if (percent > 0) {
             if (!completion.grant_yield) throw std::invalid_argument("missing completion yield sink");
             // The integer speed adjustment discards fractions before ScaleByPercentage.
@@ -280,6 +273,12 @@ void GrantCompletionYields(std::int32_t definition_cost, const Completion& compl
             completion.grant_yield(static_cast<std::int32_t>(yield), static_cast<std::int32_t>(scaled));
         }
     }
+}
+
+template <typename Completion>
+void GrantCompletionYields(std::int32_t definition_cost, const Completion& completion) {
+    GrantCompletionYields(definition_cost, completion, CompletionRates(completion).size(),
+                          [&](int yield) { return CompletionPercent(completion, yield); });
 }
 
 GameCore::Player::Resources& UnitResources(const UnitTraining& training) {
@@ -5144,7 +5143,12 @@ bool BuildQueue::CheckIfUnitFinished(const Simulation::ProductionRules& rules, S
         // Each creation may change the number of extra copies.
         for (std::int64_t copy = 0; copy <= GetExtraUnitCopy(index); ++copy) {
             if (definition.formation_class && *definition.formation_class != 2) {
-                Simulation::GrantCompletionYields(definition.cost, *training);
+                Simulation::GrantCompletionYields(definition.cost, *training,
+                    parent ? parent->per_unit.size() : training->yield_percent.size(),
+                    [&](int yield) {
+                        return parent ? parent->GetYieldPerUnitComplete(YieldTypes(yield))
+                                      : training->yield_percent[yield];
+                    });
             }
             const auto* live = training->creation;
             std::optional<std::uint32_t> id;
@@ -5296,19 +5300,6 @@ namespace Simulation {
 void CompletionYields::ChangeYieldPerBuildingComplete(std::int32_t yield, std::int32_t delta) {
     auto& value = Valid(buildings, yield) ? buildings[yield] : building_fallback;
     value = Add(value, delta);
-}
-
-// Linux XP2 RVA 0x2423bc0
-void CompletionYields::ChangeYieldPerUnitComplete(std::int32_t yield, std::int32_t delta) {
-    auto& value = Valid(units, yield) ? units[yield] : unit_fallback;
-    value = Add(value, delta);
-}
-
-// Linux XP2 RVA 0x285fe40
-std::int32_t UnitTraining::GetYieldPerUnitComplete(std::int32_t yield) const noexcept {
-    const auto rates = CompletionRates(*this);
-    if (Valid(rates, yield)) return rates[yield];
-    return completion_yields ? completion_yields->unit_fallback : 0;
 }
 
 // Linux XP2 RVA 0x2860280

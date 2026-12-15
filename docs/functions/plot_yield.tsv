@@ -69,6 +69,6 @@ rva	implementation	test	status	limits
 0x2bcba20	GameCore::Map::Improvement::Yields::GetVisibleResource	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Player index and observer bypass
 0x2bcba50	GameCore::Map::Improvement::Yields::GetVisibleResource	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Player reference overload
 0x2bf5ad0	GameCore::Map::Improvement::Yields::GetYield	tests/GameCore/Map/Plot/Yields.cpp CheckBase, CheckDistricts, CheckLateBonuses, CheckDrought, CheckBonuses, CheckCachedPlot, CheckProperties	implemented	Live and cached plots with valid map coordinates. Initialized rule data and standard typed properties.
-0x2bf6b70	Simulation::PlotYield::CityState::GetYieldPerFlood	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	-
+0x2bf6b70	GameCore::City::Instance::GetYieldPerFlood	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Bound plot views read their city through the building owner.
 0x2dd39b0	Simulation::PlotYield::FeatureManager::GetPlotYield	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	Initialized sparse data and default list
 0x2de4080	GameCore::Map::River::Instance::GetFloods	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	Supplied flood history

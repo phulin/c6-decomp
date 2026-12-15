@@ -1,4 +1,5 @@
 #include "GameCore/City/Training.hpp"
+#include "YieldEffectFixture.hpp"
 #include "AmountEffectFixture.hpp"
 
 #include "GameCore/City/Gold.hpp"
@@ -202,12 +203,15 @@ void CheckCopyTraining() {
     f.defs[scout].type = "UNIT_SCOUT";
     f.defs[scout].hash = scout_hash;
     f.defs[scout].formation_class = 1;
-    CompletionYields rates{{0, 0}};
-    f.training.completion_yields = &rates;
-    GameEffects::Effects::GrantCityYieldUnitCreated yield;
+    GameCore::City::Instance city{{0, 65536}, f.player.religion};
+    city.per_unit.resize(2);
+    q.parent = &city;
+    Test::YieldEffectFixture args;
+    auto yield = args.Create<GameEffects::Effects::GrantCityYieldUnitCreated>(
+        "YIELD_PRODUCTION", "10.5", "UnitProductionPercent");
     GameEffects::Effects::AdjustExtraUnitCopy copy;
     GameEffects::Effects::AdjustExtraUnitCopyTag tagged;
-    Check(yield.Initialize({.yield = 1, .unit_production_percent_q8 = 10 * 256 + 1}) && yield.Apply(rates) &&
+    Check(yield->Apply(&city) &&
         copy.Initialize({.amount_q8 = 256, .unit = scout}) && copy.Apply(f.training) &&
         tagged.Initialize({.amount_q8 = 256, .tag = "TEST_TAG"}) && tagged.Apply(q) &&
         q.GetExtraUnitCopy(scout) == 2, "two extra copies and production yields");
@@ -226,8 +230,8 @@ void CheckCopyTraining() {
         f.player.units.size() == 2 && f.stats.GetNumUnitsConstructed(scout) == 2 &&
         f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u && !f.map_random.calls,
         "live copy count checked again after each training signal without RNG");
-    Check(tagged.Remove(q) && yield.Remove(rates) && !q.GetExtraUnitCopy(scout) &&
-        !f.training.GetYieldPerUnitComplete(1), "city and player effects return to baseline");
+    Check(tagged.Remove(q) && yield->Remove(&city) && !q.GetExtraUnitCopy(scout) &&
+        !city.GetYieldPerUnitComplete(GameCore::YieldTypes(1)), "city and player effects return to baseline");
 }
 
 void CheckLiveFaithPurchase() {

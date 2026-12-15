@@ -5,6 +5,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
@@ -922,22 +923,26 @@ bool GrantCityYieldBuildingCreated::Remove(Simulation::CompletionYields& city, S
     return true;
 }
 
+// Linux XP2 RVA 0x24e3f00
+GrantCityYieldUnitCreated::GrantCityYieldUnitCreated() = default;
+
 // Linux XP2 RVA 0x2369f90
-bool GrantCityYieldUnitCreated::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    yield = args.yield.value_or(0);
-    percent = args.unit_production_percent_q8 >> 8;
+bool GrantCityYieldUnitCreated::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), 0));
+    m_UnitProductionPercent = GameCore::FixedPoint::AsInt(args.GetNumericValue("UnitProductionPercent", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236a050
-bool GrantCityYieldUnitCreated::Apply(Simulation::CompletionYields& city) const {
-    city.ChangeYieldPerUnitComplete(yield, percent);
+bool GrantCityYieldUnitCreated::Apply(CityReference city) {
+    city->ChangeYieldPerUnitComplete(m_Yield, m_UnitProductionPercent);
     return true;
 }
 
 // Linux XP2 RVA 0x236a070
-bool GrantCityYieldUnitCreated::Remove(Simulation::CompletionYields& city) const {
-    city.ChangeYieldPerUnitComplete(yield, -percent);
+bool GrantCityYieldUnitCreated::Remove(CityReference city) {
+    city->ChangeYieldPerUnitComplete(m_Yield, int(0u - unsigned(m_UnitProductionPercent)));
     return true;
 }
 
@@ -2103,20 +2108,6 @@ const char* GrantCityYieldUnitCreated::GetTypeName() { return "EFFECT_GRANT_CITY
 // Linux XP2 RVA 0x2369f80
 void GrantCityYieldUnitCreated::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24e3f00
-void GrantCityYieldUnitCreated::Construct() {
-    /* XP2 assembly
-    0x24e3f00: push   rbx
-    0x24e3f01: mov    rbx,rdi
-    0x24e3f04: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24e3f09: mov    rax,QWORD PTR [rip+0x1636008]        # 3b19f18 <vtable for GameEffects::Effects::GrantCityYieldUnitCreated+0xd1fc0>
-    0x24e3f10: add    rax,0x10
-    0x24e3f14: mov    QWORD PTR [rbx],rax
-    0x24e3f17: pop    rbx
-    0x24e3f18: ret
-    */
-    ::xp2::unimplemented(0x24e3f00);
-}
 
 // Linux XP2 RVA 0x236a150
 const char* GrantFreeBuilding::GetTypeName() { return "EFFECT_GRANT_BUILDING_IN_CITY"; }

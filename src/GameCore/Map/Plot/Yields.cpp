@@ -1,4 +1,5 @@
 #include "GameCore/AI/WarEvaluation.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
@@ -919,8 +920,9 @@ Simulation::PlotYield::Index Yields::GetBuildingsAtLocation(const GameCore::City
 
 namespace Simulation::PlotYield {
 
-// Linux XP2 RVA 0x2bf6b70
 Index CityState::GetYieldPerFlood(Index yield) const {
+    if (buildings && buildings->parent)
+        return buildings->GetCity().GetYieldPerFlood(GameCore::YieldTypes(yield));
     return in_range(per_flood, yield) ? per_flood[yield] : per_flood_fallback;
 }
 

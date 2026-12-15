@@ -1,4 +1,5 @@
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/YieldIndexList.hpp"
 
 #include <stdexcept>
 #include <utility>
@@ -270,6 +271,13 @@ Id add(Id a, Id b) {
     return static_cast<Id>(std::int64_t{a} + b);
 }
 
+// Several native lists share one CityYields view in the simulator.
+void mark_yield(GameCore::City::Instance& city, std::string_view field) {
+    auto& variables = city.archive.variables;
+    const auto it = std::ranges::find(variables, field, &FAutoArchive::Variable::name);
+    if (it != variables.end()) it->dirty = true;
+}
+
 template<class CityRecord>
 auto& effect(CityRecord& city, Id yield) {
     auto& rows = city.yields.value().effects;
@@ -355,20 +363,26 @@ Simulation::FoundCity::Id Instance::GetDistrictProductionBonus() const { return 
 Simulation::FoundCity::Id Instance::GetUnitProductionBonus() const { return city.m_iProductionUnitChanges; }
 
 // Linux XP2 RVA 0x24207d0
-void Instance::ChangeYieldModifierFromFaithCity(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+void Instance::ChangeYieldModifierFromFaithCity(GameCore::YieldTypes type, int delta) {
+    const int yield = int(type);
+    Simulation::FoundCity::mark_yield(*this, "m_aYieldModifierFromFaithCity");
     auto& amount = Simulation::FoundCity::effect(*this, yield).from_faith_percent;
     amount = Simulation::FoundCity::add(amount, delta);
 }
 
 // Linux XP2 RVA 0x242b590
-void Instance::ChangeYieldPerTerrainClassCities(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+void Instance::ChangeYieldPerTerrainClassCities(GameCore::YieldTypes type, int delta) {
+    const int yield = int(type);
+    MarkEdited(&per_terrain_class);
     auto& amount = static_cast<Simulation::FoundCity::Hash>(yield) < per_terrain_class.size()
         ? per_terrain_class[yield] : per_terrain_class_fallback;
     amount = Simulation::FoundCity::add(amount, delta);
 }
 
 // Linux XP2 RVA 0x2420810
-void Instance::ChangeYieldPerDistrict(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+void Instance::ChangeYieldPerDistrict(GameCore::YieldTypes type, int delta) {
+    const int yield = int(type);
+    Simulation::FoundCity::mark_yield(*this, "m_aYieldPerDistrict");
     auto& amount = Simulation::FoundCity::effect(*this, yield).per_district;
     amount = Simulation::FoundCity::add(amount, delta);
 }
@@ -379,9 +393,28 @@ void Instance::ChangeYieldPerBuildingComplete(Simulation::FoundCity::Id yield, S
     amount = Simulation::FoundCity::add(amount, delta);
 }
 
+// Linux XP2 RVA 0x242b550
+void Instance::ChangeYieldPerFlood(GameCore::YieldTypes type, int delta) {
+    MarkEdited(&plot_state.per_flood);
+    auto& amount = GameCore::YieldIndexList<int>::At(plot_state.per_flood, int(type), plot_state.per_flood_fallback);
+    amount = Simulation::FoundCity::add(amount, delta);
+}
+
+// Linux XP2 RVA 0x2bf6b70
+int Instance::GetYieldPerFlood(GameCore::YieldTypes type) const {
+    return GameCore::YieldIndexList<int>::At(plot_state.per_flood, int(type), plot_state.per_flood_fallback);
+}
+
+// Linux XP2 RVA 0x2423bc0
+void Instance::ChangeYieldPerUnitComplete(GameCore::YieldTypes type, int delta) {
+    MarkEdited(&per_unit);
+    auto& amount = GameCore::YieldIndexList<int>::At(per_unit, int(type), per_unit_fallback);
+    amount = Simulation::FoundCity::add(amount, delta);
+}
+
 // Linux XP2 RVA 0x285fe40
-Simulation::FoundCity::Id Instance::GetYieldPerUnitComplete(Simulation::FoundCity::Id yield) const {
-    return static_cast<Simulation::FoundCity::Hash>(yield) < per_unit.size() ? per_unit[yield] : per_unit_fallback;
+int Instance::GetYieldPerUnitComplete(GameCore::YieldTypes type) {
+    return GameCore::YieldIndexList<int>::At(per_unit, int(type), per_unit_fallback);
 }
 
 // Linux XP2 RVA 0x2428740
@@ -396,7 +429,9 @@ Simulation::FoundCity::Id Instance::GetExtraYieldPerPopulation(Simulation::Found
 }
 
 // Linux XP2 RVA 0x242b510
-void Instance::ChangeYieldChangesBonusWithPowerModifier(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+void Instance::ChangeYieldChangesBonusWithPowerModifier(GameCore::YieldTypes type, int delta) {
+    const int yield = int(type);
+    Simulation::FoundCity::mark_yield(*this, "m_aYieldChangeBonusWithPowerModifier");
     auto& amount = Simulation::FoundCity::effect(*this, yield).powered_row_bonus;
     amount = Simulation::FoundCity::add(amount, delta);
 }
@@ -448,7 +483,9 @@ Simulation::FoundCity::Id Instance::GetYieldModifier(Simulation::FoundCity::Id y
 }
 
 // Linux XP2 RVA 0x2897580
-void Instance::ChangeFollowerYieldModifier(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+void Instance::ChangeFollowerYieldModifier(GameCore::YieldTypes type, int delta) {
+    const int yield = int(type);
+    Simulation::FoundCity::mark_yield(*this, "m_aFollowerYieldModifiers");
     auto& amount = Simulation::FoundCity::effect(*this, yield).follower_percent;
     amount = Simulation::FoundCity::add(amount, delta);
     if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);

@@ -1,5 +1,10 @@
 #include "GameEffects/Effects/Plot.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/Player.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 
@@ -22,12 +27,6 @@ void retain_prefix(std::vector<Row>& rows, Match matches) {
 } // namespace
 
 namespace PlotYield {
-
-// Linux XP2 RVA 0x242b550
-void CityState::ChangeYieldPerFlood(Index yield, Index amount) {
-    auto& value = static_cast<Hash>(yield) < per_flood.size() ? per_flood[yield] : per_flood_fallback;
-    value = static_cast<Index>(static_cast<Hash>(value) + amount);
-}
 
 // Linux XP2 RVA 0x2897f90
 void CityState::AddCityTerrainModifier(Index terrain, Index improvement, Index yield, Index amount) {
@@ -200,22 +199,26 @@ bool GrantImprovementAdjacentYields::Remove(const Simulation::PlotEffects::PlotT
     return true;
 }
 
+// Linux XP2 RVA 0x25eea80
+AdjustCityYieldPerFlood::AdjustCityYieldPerFlood() = default;
+
 // Linux XP2 RVA 0x23cf710
-bool AdjustCityYieldPerFlood::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    yield = args.yield;
+bool AdjustCityYieldPerFlood::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x23cf7d0
-bool AdjustCityYieldPerFlood::Apply(Simulation::PlotYield::CityState& city) const {
-    city.ChangeYieldPerFlood(yield, amount);
+bool AdjustCityYieldPerFlood::Apply(CityReference city) {
+    city->ChangeYieldPerFlood(m_Yield, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cf7f0
-bool AdjustCityYieldPerFlood::Remove(Simulation::PlotYield::CityState& city) const {
-    city.ChangeYieldPerFlood(yield, Simulation::negate_amount(amount));
+bool AdjustCityYieldPerFlood::Remove(CityReference city) {
+    city->ChangeYieldPerFlood(m_Yield, int(0u - unsigned(m_Amount)));
     return true;
 }
 
@@ -458,20 +461,6 @@ const char* AdjustCityYieldPerFlood::GetTypeName() { return "EFFECT_ADJUST_CITY_
 // Linux XP2 RVA 0x23cf700
 void AdjustCityYieldPerFlood::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25eea80
-void AdjustCityYieldPerFlood::Construct() {
-    /* XP2 assembly
-    0x25eea80: push   rbx
-    0x25eea81: mov    rbx,rdi
-    0x25eea84: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25eea89: mov    rax,QWORD PTR [rip+0x15254f8]        # 3b13f88 <vtable for GameEffects::Effects::AdjustCityYieldPerFlood+0xbacf0>
-    0x25eea90: add    rax,0x10
-    0x25eea94: mov    QWORD PTR [rbx],rax
-    0x25eea97: pop    rbx
-    0x25eea98: ret
-    */
-    ::xp2::unimplemented(0x25eea80);
-}
 
 // Linux XP2 RVA 0x23cf930
 const char* AdjustCityYieldPerTerrainClassCitiesImprovement::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_PER_TERRAIN_CLASS_CITIES_IMPROVEMENT"; }

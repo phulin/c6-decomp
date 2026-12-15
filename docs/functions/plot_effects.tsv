@@ -26,9 +26,9 @@ rva	implementation	test	status	limits
 0x23af350	GameEffects::Effects::TerrainAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
 0x23af540	GameEffects::Effects::TerrainAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
 0x23af5d0	GameEffects::Effects::TerrainAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
-0x23cf710	GameEffects::Effects::AdjustCityYieldPerFlood::Initialize	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23cf7d0	GameEffects::Effects::AdjustCityYieldPerFlood::Apply	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
-0x23cf7f0	GameEffects::Effects::AdjustCityYieldPerFlood::Remove	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
+0x23cf710	GameEffects::Effects::AdjustCityYieldPerFlood::Initialize	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	Amount then YieldType. Signed Q8 floor, yield fallback -1.
+0x23cf7d0	GameEffects::Effects::AdjustCityYieldPerFlood::Apply	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityReference dispatch to ChangeYieldPerFlood.
+0x23cf7f0	GameEffects::Effects::AdjustCityYieldPerFlood::Remove	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityReference dispatch to ChangeYieldPerFlood.
 0x23cf950	GameEffects::Effects::AdjustCityYieldPerTerrainClassCitiesImprovement::Initialize	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
 0x23cfa40	GameEffects::Effects::AdjustCityYieldPerTerrainClassCitiesImprovement::Apply	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
 0x23cfa60	GameEffects::Effects::AdjustCityYieldPerTerrainClassCitiesImprovement::Remove	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
@@ -38,7 +38,7 @@ rva	implementation	test	status	limits
 0x23d6e30	GameEffects::Effects::AdjustTerrainYieldFromAdjacentImprovements::Initialize	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
 0x23d6f60	GameEffects::Effects::AdjustTerrainYieldFromAdjacentImprovements::Apply	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
 0x23d6f80	GameEffects::Effects::AdjustTerrainYieldFromAdjacentImprovements::Remove	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
-0x242b550	Simulation::PlotYield::CityState::ChangeYieldPerFlood	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Supply a yield-sized list. Out-of-range edits share the fallback.
+0x242b550	GameCore::City::Instance::ChangeYieldPerFlood	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Supply a yield-sized list. Out-of-range edits share the fallback.
 0x2897f90	Simulation::PlotYield::CityState::AddCityTerrainModifier	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
 0x2897fd0	Simulation::PlotYield::CityState::RemoveCityTerrainModifier	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Truncates on the first matching terrain, improvement or amount. Ignores yield.
 0x28981d0	Simulation::PlotYield::CityState::AddCityValidTerrainImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
@@ -50,3 +50,4 @@ rva	implementation	test	status	limits
 0x2898ed0	Simulation::PlotYield::CityState::RemoveCityAllowedImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
 0x2898fb0	Simulation::PlotYield::CityState::GetCityAllowedImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
 0x2b12ef0	Simulation::PlotYield::Player::ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource	tests/GameEffects/Effects/Plot.cpp person_resource	implemented	Negative amounts truncate on the first exact match.
+0x25eea80	GameEffects::Effects::AdjustCityYieldPerFlood::AdjustCityYieldPerFlood	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityEffect construction. Initialize before dispatch.

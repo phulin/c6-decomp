@@ -1,11 +1,13 @@
 #include "GameEffects/Effects/Yields.hpp"
+#include "YieldEffectFixture.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Factories/EffectFactory.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "DefinitionContext.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
+#include <ranges>
 
 #include <array>
 #include <iostream>
@@ -125,6 +127,56 @@ void native_city_yields() {
     check(weak.expired(), "factory product released through interface");
 }
 
+void city_pairs() {
+    using namespace Simulation::Modifiers;
+    Fixture f;
+    Test::YieldEffectFixture args;
+    auto& c = f.city;
+    c.per_unit.resize(6);
+    c.plot_state.per_flood.resize(6);
+    auto subject = std::make_shared<Subject>();
+    subject->city = &c;
+    constexpr std::array names{
+        "EFFECT_ADJUST_CITY_YIELD_MODIFIER_FROM_FAITH", "EFFECT_ADJUST_CITY_YIELD_PER_DISTRICT",
+        "EFFECT_ADJUST_FOLLOWER_YIELD_MODIFIER", "EFFECT_GRANT_CITY_YIELD_PERCENT_UNIT_CREATED_COST",
+        "EFFECT_ADJUST_CITY_YIELD_FROM_POWERED_BUILDING", "EFFECT_ADJUST_CITY_YIELD_PER_FLOOD",
+        "EFFECT_ADJUST_CITY_YIELD_PER_TERRAIN_CLASS_CITIES"
+    };
+    ModifierRegistry registry;
+    for (auto name : names | std::views::reverse)
+        registry.rows.push_back({0, GameCore::Utilities::MakeHash(name), 1});
+    RegisterEffects(registry, args.game);
+    RegisterEffects(registry, args.game);
+    check(registry.effects.size() == names.size(), "one city factory per type");
+    const auto read = [&](int index) {
+        const auto& row = index < 0 ? c.fallback : c.yields->effects.at(index);
+        return std::array{row.from_faith_percent, row.per_district, row.follower_percent,
+                          c.GetYieldPerUnitComplete(GameCore::YieldTypes(index)), row.powered_row_bonus,
+                          c.GetYieldPerFlood(GameCore::YieldTypes(index)),
+                          index < 0 ? c.per_terrain_class_fallback : c.per_terrain_class.at(index)};
+    };
+    for (unsigned i = 0; i < names.size(); ++i) {
+        const auto& factory = registry.effects[i];
+        check(factory->type == GameCore::Utilities::MakeHash(names[i]), "city startup order");
+        args.definition->arguments = {{"YieldType", "YIELD_GOLD"}, {"Amount", "-1.25"},
+                                      {"UnitProductionPercent", "4.75"}};
+        auto effect = factory->create(args.definition, args.owner);
+        const int value = i == 3 ? 4 : -2;
+        check(effect && !effect->apply(args.owner, i) && effect->apply(subject, i) &&
+              effect->apply(subject, i) && read(gold)[i] == 2 * value &&
+              effect->remove(subject, i) && read(gold)[i] == value &&
+              effect->remove(subject, i) && !read(gold)[i], names[i]);
+        args.definition->arguments[0].value = "UNKNOWN";
+        auto invalid = factory->create(args.definition, args.owner);
+        check(invalid && invalid->apply(subject, i) && read(i == 3 ? 0 : -1)[i] == value &&
+              invalid->remove(subject, i) && !read(i == 3 ? 0 : -1)[i], "city fallback index");
+        args.definition->arguments = {{"Amount", "invalid"}};
+        auto empty = factory->create(args.definition, args.owner);
+        check(empty && empty->apply(subject, i) && !read(i == 3 ? 0 : -1)[i] &&
+              empty->remove(subject, i), "absent or invalid amount defaults to zero");
+    }
+}
+
 void changes() {
     Fixture f;
     auto& c = f.city;
@@ -181,12 +233,14 @@ void city_bonuses() {
     Fixture f;
     auto& c = f.city;
     auto& y = *c.yields;
-    GameEffects::Effects::AdjustCityYieldPerDistrict districts;
+    Test::YieldEffectFixture args;
+    auto districts = args.Create<GameEffects::Effects::AdjustCityYieldPerDistrict>("YIELD_PRODUCTION", "2.75");
     y.district_count = 3;
-    check(districts.Initialize({production, 767}) && districts.Apply(c)
+    check(districts->Apply(&c)
           && y.GetYield(production) == 6 * 256, "whole amount per district");
-    check(districts.Remove(c) && !y.GetYield(production) && districts.Initialize({-1, 256})
-          && districts.Apply(c) && c.fallback.per_district == 1 && districts.Remove(c)
+    check(districts->Remove(&c) && !y.GetYield(production), "per district yield removed");
+    districts = args.Create<GameEffects::Effects::AdjustCityYieldPerDistrict>("UNKNOWN", "1");
+    check(districts->Apply(&c) && c.fallback.per_district == 1 && districts->Remove(&c)
           && !c.fallback.per_district, "district yield and fallback reversed");
 
     GameEffects::Effects::AdjustCityYieldPerPopulation population;
@@ -200,21 +254,21 @@ void city_bonuses() {
           && c.GetExtraYieldPerPopulation(food) == std::numeric_limits<Id>::min()
           && population.Remove(c) && !c.GetExtraYieldPerPopulation(food), "signed Q8 wraps");
 
-    GameEffects::Effects::AdjustCityYieldModifierFromFaith offset;
-    c.ChangeYieldModifierFromFaithCity(-1, -7);
+    auto offset = args.Create<GameEffects::Effects::AdjustCityYieldModifierFromFaith>("YIELD_FOOD", "25.5");
+    c.ChangeYieldModifierFromFaithCity(GameCore::YieldTypes(-1), -7);
     check(c.GetYieldModifierFromFaithCity(9) == -7, "faith percentage fallback");
     y.effects[faith].change = 4;
-    check(offset.Initialize({food, 25 * 256 + 1}) && offset.Apply(c) && y.GetYield(food) == 256
-          && offset.Remove(c) && !y.GetYield(food), "city income from final faith");
+    check(offset->Apply(&c) && y.GetYield(food) == 256
+          && offset->Remove(&c) && !y.GetYield(food), "city income from final faith");
 
-    GameEffects::Effects::AdjustFollowerYieldModifier followers;
+    auto followers = args.Create<GameEffects::Effects::AdjustFollowerYieldModifier>("YIELD_GOLD", "1.75");
     c.faith.majority = 1;
     c.faith.entries = {{1, 2}, {2, 1}};
     y.religion = &c.faith;
     std::vector<Id> reports;
     c.yield_report = [&](auto, auto, Id type) { reports.push_back(y.effects.at(type).follower_percent); };
-    check(followers.Initialize({gold, 511}) && followers.Apply(c)
-          && y.CalculateYield(gold).modifier.Value() == 512 && followers.Remove(c)
+    check(followers->Apply(&c)
+          && y.CalculateYield(gold).modifier.Value() == 512 && followers->Remove(&c)
           && !y.CalculateYield(gold).modifier.Value() && reports == std::vector<Id>{1, 0},
           "majority followers and reports after each mutation");
 }
@@ -242,10 +296,11 @@ void terrain_bonuses() {
     y.RemoveYieldPerTerrainType(5, gold, 128);
     check(y.terrain_yields.size() == 2 && y.terrain_yields[1].terrain == 4, "direct terrain removal");
 
-    GameEffects::Effects::AdjustCityYieldPerTerrainClassCities classes;
-    c.ChangeYieldPerTerrainClassCities(6, 7);
-    check(classes.Initialize({food, -1}) && classes.Apply(c) && c.per_terrain_class[food] == -1
-          && c.per_terrain_class_fallback == 7 && classes.Remove(c) && !c.per_terrain_class[food],
+    Test::YieldEffectFixture args;
+    auto classes = args.Create<GameEffects::Effects::AdjustCityYieldPerTerrainClassCities>("YIELD_FOOD", "-0.25");
+    c.ChangeYieldPerTerrainClassCities(GameCore::YieldTypes(6), 7);
+    check(classes->Apply(&c) && c.per_terrain_class[food] == -1
+          && c.per_terrain_class_fallback == 7 && classes->Remove(&c) && !c.per_terrain_class[food],
           "terrain class counter independent of improvement rows");
 }
 
@@ -331,11 +386,12 @@ void building_bonuses() {
           && wonder.Remove(c) && !y.GetYield(gold) && y.wonder_changes.size() == 1,
           "wonder amount returns to zero and keeps its row");
 
-    GameEffects::Effects::AdjustCityYieldFromPoweredBuilding powered;
-    check(powered.Initialize({gold, 512}) && powered.Apply(c) && !y.GetYield(gold),
+    Test::YieldEffectFixture args;
+    auto powered = args.Create<GameEffects::Effects::AdjustCityYieldFromPoweredBuilding>("YIELD_GOLD", "2");
+    check(powered->Apply(&c) && !y.GetYield(gold),
           "unpowered rows contribute nothing");
     y.fully_powered = true;
-    check(y.GetYield(gold) == 7 * 256 && powered.Remove(c) && y.GetYield(gold) == 3 * 256,
+    check(y.GetYield(gold) == 7 * 256 && powered->Remove(&c) && y.GetYield(gold) == 3 * 256,
           "powered bonus paid for each row");
 
     GameEffects::Effects::CityAdjustBuildingFeatureYieldChange feature;
@@ -451,6 +507,7 @@ int main() {
         regional();
         appeal_bonus();
         native_city_yields();
+        city_pairs();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
@@ -467,15 +524,11 @@ int main() {
 
 // XP2 test 0x2577750 AdjustCityAllowedIncomingRegionalStacking::AdjustCityAllowedIncomingRegionalStacking
 
-// XP2 test 0x25ee520 AdjustCityYieldFromPoweredBuilding::AdjustCityYieldFromPoweredBuilding
 
-// XP2 test 0x247e230 AdjustCityYieldModifierFromFaith::AdjustCityYieldModifierFromFaith
 
-// XP2 test 0x247e790 AdjustCityYieldPerDistrict::AdjustCityYieldPerDistrict
 
 // XP2 test 0x257f8d0 AdjustCityYieldPerPopulation::AdjustCityYieldPerPopulation
 
-// XP2 test 0x25eefe0 AdjustCityYieldPerTerrainClassCities::AdjustCityYieldPerTerrainClassCities
 
 // XP2 test 0x247f2d0 AdjustCityYieldPerTerrainType::AdjustCityYieldPerTerrainType
 
@@ -491,7 +544,6 @@ int main() {
 
 // XP2 test 0x2485ef0 AdjustDistrictYieldModifier::AdjustDistrictYieldModifier
 
-// XP2 test 0x248a500 AdjustFollowerYieldModifier::AdjustFollowerYieldModifier
 
 // XP2 test 0x24a4b50 AdjustPlayerYieldChange::AdjustPlayerYieldChange
 

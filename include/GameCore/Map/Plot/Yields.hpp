@@ -707,7 +707,6 @@ struct CityState {
     std::vector<ValidTerrain> valid_terrains{};
     std::vector<Index> allowed_improvements{};
 
-    void ChangeYieldPerFlood(Index yield, Index amount);
     void AddCityTerrainModifier(Index terrain, Index improvement, Index yield, Index amount);
     void RemoveCityTerrainModifier(Index terrain, Index improvement, Index yield, Index amount);
     void AddYieldPerTerrainClassCitiesImprovement(Index yield, Index improvement, Index amount);

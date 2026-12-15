@@ -30,7 +30,7 @@ struct Arguments {
     std::string tag{};
     bool ignore_prereqs = true, include_wonder = true;
     std::optional<Index> yield{}; // Completion effects default to 0, other effects to -1.
-    Index unit_production_percent_q8 = 0, building_production_percent_q8 = 0;
+    Index building_production_percent_q8 = 0;
     Index civic = -1, tech = -1, improvement = -1;
     bool keep_overflow = true, ban_district_buildings = false;
     bool yield_based_on_appeal = false, must_replace_improvement = false;
@@ -519,17 +519,20 @@ public:
 };
 
 // Linux XP2 RVA 0x2434410
-struct GrantCityYieldUnitCreated {
-    Simulation::ProductionModifiers::Index yield = 0, percent = 0;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(Simulation::CompletionYields& city) const;
-    bool Remove(Simulation::CompletionYields& city) const;
+struct GrantCityYieldUnitCreated : CityEffect {
+    GrantCityYieldUnitCreated();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e3f00
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_UnitProductionPercent;
 };
 
 // Linux XP2 RVA 0x24343f0
