@@ -468,7 +468,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     contextGame.map_instance = &map;
     check(Globals::GetMap() == &map);
     auto& rows = const_cast<GameCore::Definition::UnitCollection&>(Globals::GetDefinitions()->GetUnitDefinitions());
-    for (const char* name : {"UNIT_FIRST", "UNIT_SECOND"}) {
+    for (const char* name : {"UNIT_FIRST", "UNIT_WARRIOR"}) {
         auto row = std::make_unique<GameCore::Definition::Unit>();
         row->SetCollectionIndex(rows.size());
         row->SetUnitType(name);
@@ -1149,6 +1149,105 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     targets.targetTypes = nullptr;
 }
 
+void OpeningKnowledge() {
+    Simulation::Test::ConstructionFixture world;
+    auto& game = world.game;
+    game.grants = &world.grants;
+    game.config.participants = game.allocation = game.lists.alive = {0, 1};
+    game.config.slots[0].level = Simulation::Religion::minor_level;
+    game.config.slots[1].level = Simulation::Initialization::major;
+    for (int id : {0, 1}) {
+        game.turn_state(id).valid = game.turn_state(id).alive = true;
+        game.players[id].id = id;
+        game.players[id].game = &game;
+        game.players[id].ever_alive = true;
+    }
+    auto& player = game.players[0];
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    sight.Initialize(world.map.GetGridWidth(), world.map.GetGridHeight(), true, false);
+    sight.InitializePlayer(0);
+    game.visibility = &sight;
+    auto& view = sight.EditVisibility(0);
+    Simulation::Harvest::World harvest{world.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, world.world};
+    GameCore::Map::Instance map{world.map, terrain};
+    auto& contextGame = GameCore::Context::Globals::GetContext()->stream.game;
+    contextGame.map_instance = game.map_instance = &map;
+    Simulation::DistrictConstruction::World sites{world.world, {}};
+    GameCore::Formation::Instance formation;
+    GameCore::Rules::Players::Shared::Instance placement{world.map, formation, world.grants.State(0).movement.units, 0, 0};
+    Simulation::CityRangeAttack::DistrictStrength strength{world.grants, placement};
+    Simulation::Movement::Relations relations{2, {-1}};
+    GameCore::Definition::TargetTypeCollection types;
+    GameCore::AI::Targets targets;
+    targets.targetTypes = &types;
+    targets.relations = &relations;
+    player.external_targets = &targets;
+    world.builder.definitions.resize(1);
+    world.builder.definitions[0].camp = true;
+    world.builder.areas.try_emplace(3);
+    world.grants.types = {{.combat = 10}, {.combat = 20}};
+    constexpr GameCore::UnitTypes warrior{1};
+    const Coord west{2, 4}, east{3, 4};
+    const auto add = [&](short owner, unsigned id, Coord location, unsigned layer) -> Unit& {
+        auto& roster = world.grants.State(owner);
+        auto& unit = roster.units.try_emplace(id, owner, int(warrior), id).first->second;
+        unit.operations.location = location;
+        auto& moving = roster.movement.units[id];
+        moving.owner = owner;
+        moving.type = int(warrior);
+        moving.combat = 20;
+        const auto index = world.map.GetPlotIndex(location);
+        world.builder.tiles.at(index).area = 3;
+        view.SetGroupVisibilityCount(Simulation::Visibility::combined, index, 1);
+        world.grants.occupants.AddUnit({owner, 1, id}, location, layer, world.map);
+        return unit;
+    };
+    // Reverse roster order to distinguish the map scan from enumeration of owned units.
+    auto& second = add(0, 0x10001, east, 0);
+    auto& first = add(0, 0x10002, west, 0);
+    add(0, 0x10003, east, 3);
+    auto& hidden = add(1, 0x20002, west, 0);
+    world.grants.State(1).movement.units.at(hidden.GetID()).hidden_visibility = true;
+    check(targets.Initialize(&player, sites, strength));
+    const auto& knowledge = player.GetTargets().GetKnowledgeBase();
+    const auto& army = knowledge.GetArmyKnowledge(Enemy{0});
+    auto& signals = player.GetSignals();
+    // The first off-turn estimate precedes priority 4 in the archived opening.
+    game.processor.turn = 1;
+    check(army.size() == 2 && knowledge.GetNumKnownUnits(Enemy{0}, warrior) == 0);
+    signals.turn_activate.Emit(4, false);
+    signals.turn_activate.Emit(3, true);
+    check(!army[1] && targets.GetOperationStartPoints().empty());
+    signals.turn_activate.Emit(4, true);
+    check(army[1] == 2 && army.GetUnit(1, 0) == first.GetID() && army.GetUnit(1, 1) == second.GetID());
+    check(!knowledge.GetNumKnownUnits(Enemy{1}, warrior) && !targets.GetTargetList().size());
+    first.health.damage = 13;
+    for (int priority = 3; priority >= 0; --priority) signals.turn_activate.Emit(priority, true);
+    GameCore::AI::ArmyKnowledge::UnitInfoList rows;
+    check(army.Units(1, rows) == 2 && rows[0].Location == west && !rows[0].KnownDamage && rows[0].AreaId == 3);
+    // A recycled grid key resolves through the live roster. The hidden unit
+    // becomes observable on deactivation after forfeiting hidden visibility.
+    world.grants.occupants.RemoveUnit({1, 1, hidden.GetID()}, west, 0);
+    world.grants.occupants.AddUnit({1, 1, 0x10002}, west, 0);
+    hidden.hidden_visibility_forfeited = true;
+    signals.turn_deactivate.Emit(-1);
+    game.processor.turn = 2;
+    check(knowledge.GetNumKnownUnits(Enemy{0}, warrior) == 2 &&
+          knowledge.GetArmyKnowledge(Enemy{1}).GetUnit(1, 0) == hidden.GetID());
+    check(army.Units(1, rows) == 2 && rows[0].KnownDamage == 13 && !rows[1].TurnsSinceObservation);
+    view.SetGroupVisibilityCount(Simulation::Visibility::combined, world.map.GetPlotIndex(east), 0);
+    view.SetGroupRevealed(Simulation::Visibility::combined, world.map.GetPlotIndex(east), true);
+    second.health.damage = 17;
+    signals.turn_activate.Emit(4, true);
+    check(army.Units(1, rows) == 2 && !rows[0].TurnsSinceObservation &&
+          rows[1].TurnsSinceObservation == 1 && !rows[1].KnownDamage && !world.gameplay.GetCallCount());
+    targets.Uninitialize();
+    player.external_targets = nullptr;
+    contextGame.map_instance = nullptr;
+}
+
 void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
     GameCore::Definition::BehaviorTreeCollection rows;
     auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
@@ -1265,6 +1364,7 @@ int main() {
     Startup(world, player, targets);
     ConditionalTeams(world, player, definitions.global_ai);
     Knowledge(world, player, targets);
+    OpeningKnowledge();
     CityOrder(world, player);
     player.external_targets = nullptr;
 }
