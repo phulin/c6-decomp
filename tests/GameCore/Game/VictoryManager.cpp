@@ -13,6 +13,7 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include "GameEffects/Effects/Stats.hpp"
 
 namespace {
 using namespace Simulation::Victory;

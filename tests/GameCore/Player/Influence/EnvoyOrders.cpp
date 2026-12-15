@@ -16,6 +16,7 @@
 #include <limits>
 #include <stdexcept>
 #include <string>
+#include "GameEffects/Effects/EnvoyOrders.hpp"
 
 namespace {
 using namespace Simulation::Influence;

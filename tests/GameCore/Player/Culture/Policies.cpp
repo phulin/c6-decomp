@@ -8,6 +8,7 @@
 #include <limits>
 #include <stdexcept>
 #include <type_traits>
+#include "GameEffects/Effects/Policies.hpp"
 
 namespace {
 

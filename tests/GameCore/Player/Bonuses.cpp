@@ -4,6 +4,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include "GameEffects/Effects/Bonuses.hpp"
 
 namespace {
 using namespace Simulation;

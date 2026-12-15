@@ -117,6 +117,12 @@ set_source_files_properties(
     src/GameCore/ObjectPairing/Manager.cpp
     src/GameCore/Pathfinder/PathCache.cpp
     src/GameCore/Player/Bonuses.cpp
+    src/GameEffects/Effects/Bonuses.cpp
+    src/GameEffects/Effects/Culture.cpp
+    src/GameEffects/Effects/EnvoyOrders.cpp
+    src/GameEffects/Effects/Policies.cpp
+    src/GameEffects/Effects/Stats.cpp
+    src/GameEffects/Effects/Treasury.cpp
     src/GameCore/Player/CleanupOrders.cpp
     src/GameCore/Player/Culture.cpp
     src/GameCore/Player/Culture/Policies.cpp

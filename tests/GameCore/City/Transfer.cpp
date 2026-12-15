@@ -79,6 +79,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <tuple>
+#include "GameEffects/Effects/EnvoyOrders.hpp"
 
 namespace GameCore::AI {
 

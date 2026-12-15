@@ -21,6 +21,8 @@
 #include <array>
 #include <limits>
 #include <stdexcept>
+#include "GameEffects/Effects/Bonuses.hpp"
+#include "GameEffects/Effects/Treasury.hpp"
 
 namespace {
 using namespace Simulation;

@@ -11,6 +11,7 @@
 #include <limits>
 #include <stdexcept>
 #include <tuple>
+#include "GameEffects/Effects/Stats.hpp"
 
 namespace {
 using namespace Simulation;

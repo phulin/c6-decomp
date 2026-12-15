@@ -11,6 +11,7 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include "GameEffects/Effects/Culture.hpp"
 
 namespace {
 

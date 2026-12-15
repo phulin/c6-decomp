@@ -12,6 +12,7 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include "GameEffects/Effects/Treasury.hpp"
 
 namespace {
 

@@ -12,6 +12,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include "GameEffects/Effects/EnvoyOrders.hpp"
 
 namespace {
 using namespace Simulation;

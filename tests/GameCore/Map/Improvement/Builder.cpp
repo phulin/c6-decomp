@@ -20,6 +20,7 @@
 #include <iostream>
 #include <memory>
 #include <stdexcept>
+#include "GameEffects/Effects/Culture.hpp"
 
 namespace {
 
