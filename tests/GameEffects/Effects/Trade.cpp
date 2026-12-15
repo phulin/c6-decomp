@@ -1,5 +1,7 @@
 #include "GameEffects/Effects/Trade.hpp"
 #include "PlayerAmountEffectFixture.hpp"
+#include "YieldEffectFixture.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "CityProductionFixture.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
@@ -198,31 +200,58 @@ void city_bonuses() {
           !receive.Remove(c) && !c.GetFlatYieldBonusFromOthers(GameCore::YieldTypes{gold}).raw, "Q8 minimum negation wraps");
 }
 
+void player_yield_products() {
+    using namespace GameEffects::Effects;
+    Simulation::Test::PlayerAmountFixture f;
+    Simulation::Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
+    GameCore::Trade::Manager game{f.map};
+    f.upkeep.trade.emplace(game, 0);
+    auto& player = game.players[0];
+    auto& rates = player.rates[gold];
+    auto verify_product = [&](auto effect, Int PlayerRates::*field, Int delta, bool result, bool overseas = false) {
+        static_assert(std::is_base_of_v<PlayerEffect, decltype(effect)>);
+        auto& value = rates.*field;
+        value = 13;
+        f.definition->arguments = {{"Amount", "-1.00390625"}, {"YieldType", "YIELD_GOLD"}};
+        if (overseas) f.definition->arguments.emplace_back("Intercontinental", "1");
+        auto* subject = f.game.GetPlayer(0);
+        check(effect.Initialize(f.params) && effect.SupportsRemove() &&
+              !effect.Apply(f.owner, 0) && !effect.Remove(f.owner, 0) && value == 13 &&
+              effect.Apply(subject) == result && value == 13 + delta &&
+              effect.Apply(f.recipient, 1) == result && value == 13 + 2 * delta &&
+              effect.Remove(f.recipient, 1) == result && value == 13 + delta &&
+              effect.Remove(subject) == result && value == 13, effect.GetTypeName());
+        f.definition->arguments[1].value = "UNKNOWN";
+        check(effect.Initialize(f.params) && effect.Apply(subject) == result && value == 13 &&
+              player.rates[0].*field == 0, "unresolved yield resets the previous index");
+        f.definition->arguments = {{"YieldType", "YIELD_GOLD"}};
+        check(effect.Initialize(f.params) && effect.Apply(subject) == result && value == 13,
+              "missing amount defaults to zero");
+        value = 0;
+    };
+    verify_product(AdjustCityStateTradeRouteDistrictYield{}, &PlayerRates::city_state_district, -512, true);
+    verify_product(AdjustCityStateTradeRouteFlatYield{}, &PlayerRates::city_state, -512, true);
+    verify_product(AdjustTradeRouteYield{}, &PlayerRates::flat, -512, false);
+    verify_product(AdjustTradeRouteYieldForDomestic{}, &PlayerRates::domestic, -512, false);
+    verify_product(AdjustTradeRouteYieldForDomestic{}, &PlayerRates::domestic_overseas, -512, false, true);
+    verify_product(AdjustTradeRouteYieldForInternational{}, &PlayerRates::international, -512, false);
+    verify_product(AdjustTradeRouteYieldForInternational{}, &PlayerRates::international_overseas, -512, false, true);
+    verify_product(AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic{}, &PlayerRates::domestic_specialty, -257, false);
+    verify_product(AdjustTradeRouteYieldPerSpecialtyDistrictForInternational{}, &PlayerRates::international_specialty, -257, true);
+    verify_product(AdjustPlayerTradeRouteDestinationYieldForAllyRoute{}, &PlayerRates::ally_destination, -257, false);
+    verify_product(AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute{}, &PlayerRates::suzerain_destination, -257, false);
+    verify_product(AdjustPlayerTradeRouteOriginYieldForAllyRoute{}, &PlayerRates::ally_origin, -257, false);
+    verify_product(AdjustPlayerTradeRouteOriginYieldForSuzerainRoute{}, &PlayerRates::suzerain_origin, -257, false);
+    verify_product(AdjustPlayerTradeRouteYieldPerPostInForeignCity{}, &PlayerRates::foreign_post, -512, true);
+    verify_product(AdjustPlayerTradeRouteYieldPerPostInOwnCity{}, &PlayerRates::own_post, -512, true);
+}
+
 void player_bonuses() {
     GameCore::Map::IInstance map{44, 26, true, false};
     GameCore::Trade::Manager g{map};
     auto& p = g.players[0];
-    verify(GameEffects::Effects::AdjustCityStateTradeRouteDistrictYield{}, p, &PlayerRates::city_state_district, -512, true);
-    verify(GameEffects::Effects::AdjustCityStateTradeRouteFlatYield{}, p, &PlayerRates::city_state, -512, true);
-    verify(GameEffects::Effects::AdjustTradeRouteYield{}, p, &PlayerRates::flat, -512, false);
-    verify(GameEffects::Effects::AdjustTradeRouteYieldForDomestic{}, p, &PlayerRates::domestic, -512, false);
-    verify(GameEffects::Effects::AdjustTradeRouteYieldForDomestic{}, p, &PlayerRates::domestic_overseas,
-           -512, false, {.intercontinental = true});
-    verify(GameEffects::Effects::AdjustTradeRouteYieldForInternational{}, p, &PlayerRates::international, -512, false);
-    verify(GameEffects::Effects::AdjustTradeRouteYieldForInternational{}, p, &PlayerRates::international_overseas,
-           -512, false, {.intercontinental = true});
-    verify(GameEffects::Effects::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic{}, p, &PlayerRates::domestic_specialty, -257, false);
-    verify(GameEffects::Effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational{},
-           p, &PlayerRates::international_specialty, -257, true);
-    verify(GameEffects::Effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute{}, p, &PlayerRates::ally_destination, -257, false);
-    verify(GameEffects::Effects::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute{},
-           p, &PlayerRates::suzerain_destination, -257, false);
-    verify(GameEffects::Effects::AdjustPlayerTradeRouteOriginYieldForAllyRoute{}, p, &PlayerRates::ally_origin, -257, false);
-    verify(GameEffects::Effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute{}, p, &PlayerRates::suzerain_origin, -257, false);
     verify(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerFollower{}, p, &PlayerRates::per_follower, -257, true);
     verify(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPathTile{}, p, &PlayerRates::path_tile, -257, true);
-    verify(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity{}, p, &PlayerRates::foreign_post, -512, true);
-    verify(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInOwnCity{}, p, &PlayerRates::own_post, -512, true);
 
     Simulation::Test::PlayerAmountFixture live;
     live.upkeep.trade.emplace(g, 0);
@@ -290,16 +319,24 @@ void plot_bonuses() {
 }
 
 void percentages() {
-    GameCore::Player::Trade p;
-    GameEffects::Effects::AdjustPlayerTradeRouteYieldModifier ends;
-    for (int mask : {0, 1, 2, 3}) {
-        const bool origin = mask & 1, destination = mask & 2;
-        check(ends.Initialize({.yield = gold, .amount_q8 = -3 * 256 + 51,
-                               .origin = origin, .destination = destination}) &&
-              ends.Apply(p) && p.GetOriginYieldModifier(gold) == (origin ? 249 : 256) &&
-              p.GetDestinationYieldModifier(gold) == (destination ? 249 : 256) &&
-              ends.Remove(p) && p.GetOriginYieldModifier(gold) == 256 &&
-              p.GetDestinationYieldModifier(gold) == 256, "floor percentage before signed division");
+    {
+        Simulation::Test::PlayerAmountFixture f;
+        Simulation::Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
+        GameCore::Trade::Manager game{f.map};
+        f.upkeep.trade.emplace(game, 0);
+        auto& p = game.players[0];
+        GameEffects::Effects::AdjustPlayerTradeRouteYieldModifier ends;
+        for (int mask : {3, 1, 2, 0}) {
+            const bool origin = mask & 1, destination = mask & 2;
+            f.definition->arguments = {{"YieldType", "YIELD_GOLD"}, {"Amount", "-2.8"}};
+            if (origin) f.definition->arguments.emplace_back("Origin", "1");
+            if (destination) f.definition->arguments.emplace_back("Destination", "true");
+            check(ends.Initialize(f.params) && ends.Apply(f.game.GetPlayer(0)) &&
+                  p.GetOriginYieldModifier(gold) == (origin ? 249 : 256) &&
+                  p.GetDestinationYieldModifier(gold) == (destination ? 249 : 256) &&
+                  ends.Remove(f.recipient, 0) && p.GetOriginYieldModifier(gold) == 256 &&
+                  p.GetDestinationYieldModifier(gold) == 256, "floor percentage before signed division");
+        }
     }
 
     using Effect = GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier;
@@ -354,6 +391,98 @@ void percentages() {
     f.roster.manager.upkeep = nullptr;
 }
 
+void registered_yields() {
+    using namespace Simulation::Modifiers;
+    using GameCore::Utilities::MakeHash;
+    Simulation::Test::PlayerAmountFixture f;
+    Simulation::Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
+    GameCore::Trade::Manager game{f.map};
+    f.upkeep.trade.emplace(game, 0);
+    auto& p = game.players[0];
+    game.players[1].allied.insert(0);
+    game.cities = {{home, 0}, {foreign, 2}};
+
+    // The international percentage effect has a stock type but needs a supplied dynamic row.
+    constexpr std::array names{
+        "EFFECT_ADJUST_CITY_STATE_TRADE_ROUTE_DISTRICT_YIELD",
+        "EFFECT_ADJUST_CITY_STATE_TRADE_ROUTE_FLAT_YIELD",
+        "EFFECT_ADJUST_PLAYER_INTERNATIONAL_TRADE_ROUTE_YIELD_MODIFIER",
+        "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_DESTINATION_YIELD_FOR_ALLY_ROUTE",
+        "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_DESTINATION_YIELD_FOR_SUZERAIN_ROUTE",
+        "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_ORIGIN_YIELD_FOR_ALLY_ROUTE",
+        "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_ORIGIN_YIELD_FOR_SUZERAIN_ROUTE",
+        "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_PER_POST_IN_FOREIGN_CITY",
+        "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_PER_POST_IN_OWN_CITY",
+        "EFFECT_ADJUST_TRADE_ROUTE_YIELD",
+        "EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_DOMESTIC",
+        "EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL",
+        "EFFECT_ADJUST_TRADE_ROUTE_YIELD_PER_SPECIALTY_DISTRICT_FOR_DOMESTIC",
+        "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_MODIFIER",
+        "EFFECT_ADJUST_TRADE_ROUTE_YIELD_PER_SPECIALTY_DISTRICT_FOR_INTERNATIONAL",
+    };
+    ModifierRegistry registry;
+    for (auto it = names.rbegin(); it != names.rend(); ++it)
+        registry.rows.push_back({MakeHash("COLLECTION_OWNER"), MakeHash(*it), MakeHash(*it)});
+    RegisterEffects(registry, f.effects);
+    RegisterEffects(registry, f.effects);
+    check(registry.effects.size() == names.size(), "one factory per requested trade yield product");
+    f.definition->arguments = {{"YieldType", "YIELD_GOLD"}, {"Amount", "25"}};
+    auto subject = f.objects.MakeObject(f.game.GetPlayer(0));
+    for (unsigned i = 0; i < names.size(); ++i) {
+        const auto& factory = registry.effects[i];
+        check(factory->type == MakeHash(names[i]), "trade yield startup order");
+        auto product = factory->create(f.definition, subject);
+        check(product && !product->apply(f.owner, 0) && !product->remove(f.owner, 0), names[i]);
+        if (factory->type == MakeHash("EFFECT_ADJUST_PLAYER_INTERNATIONAL_TRADE_ROUTE_YIELD_MODIFIER"))
+            check(product->apply(subject, 0) && p.GetInternationalYieldModifier(gold) == 320 &&
+                  product->remove(subject, 0) && p.GetInternationalYieldModifier(gold) == 256,
+                  "registered international percentage");
+    }
+
+    EffectBindings bindings;
+    const auto row = [&](const char* type, const char* effect) {
+        bindings.modifiers.rows.push_back({MakeHash("COLLECTION_OWNER"), MakeHash(effect), MakeHash(type)});
+    };
+    row("MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_YIELD", "EFFECT_ADJUST_TRADE_ROUTE_YIELD");
+    row("MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_ORIGIN_YIELD_FOR_ALLY_ROUTE",
+        "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_ORIGIN_YIELD_FOR_ALLY_ROUTE");
+    row("MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_DESTINATION_YIELD_FOR_ALLY_ROUTE",
+        "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_DESTINATION_YIELD_FOR_ALLY_ROUTE");
+    GameEffects::Instance effects{f.objects.pool, std::move(bindings)};
+    auto& system = effects.GetModifierSystem();
+    auto player = f.objects.MakeObject(f.game.GetPlayer(0));
+    const auto attach = [&](const char* id, const char* type, const char* yield) {
+        auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        def->id = id;
+        def->type = MakeHash(type);
+        def->arguments = {{"Amount", "2"}, {"YieldType", yield}};
+        system.AddModifierDefinition(def);
+        auto result = system.AttachModifier(player, id, true);
+        check(!result.code && result.modifier && result.modifier->GetSubjects() == Objects{player}, id);
+        return result.modifier;
+    };
+    auto gold_bonus = attach("CARAVANSARIES_TRADEROUTEGOLD", "MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_YIELD", "YIELD_GOLD");
+    auto origin = attach("WISSELBANKEN_TRADEROUTEFOODFROMALLY",
+                         "MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_ORIGIN_YIELD_FOR_ALLY_ROUTE", "YIELD_FOOD");
+    auto destination = attach("WISSELBANKEN_TRADEROUTEFOODTOALLY",
+                              "MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_DESTINATION_YIELD_FOR_ALLY_ROUTE", "YIELD_FOOD");
+    check(game.CalculateOriginYieldFromModifiers(home, foreign, gold, -1, false) == 512 &&
+          game.CalculateOriginYieldFromModifiers(home, foreign, 0, -1, false) == 512 &&
+          game.CalculateDestinationYieldFromModifiers(home, foreign, 0, -1, false) == 512,
+          "Caravansaries and Wisselbanken change live routes despite false effect returns");
+    origin->Deactivate();
+    check(!p.GetOriginYieldForAllyRoute(0) && p.GetDestinationYieldForAllyRoute(0) == 512,
+          "independent endpoint removal");
+    origin->Activate();
+    for (auto* modifier : {&gold_bonus, &origin, &destination}) {
+        system.ClearModifier(*modifier);
+        modifier->reset();
+    }
+    check(!p.GetFlatYieldBonus(gold) && !p.GetOriginYieldForAllyRoute(0) &&
+          !p.GetDestinationYieldForAllyRoute(0) && player->GetOwnedModifiers().empty(),
+          "final release reverses false-returning effects");
+}
+
 void live_yields() {
     GameCore::Map::IInstance map{44, 26, true, false};
     GameCore::Trade::Manager g{map};
@@ -363,7 +492,10 @@ void live_yields() {
     auto& c = g.cities[2];
     a.bonus = 3;
     c.luxury = 2;
-    auto& p = g.players[0];
+    Simulation::Test::PlayerAmountFixture f;
+    Simulation::Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
+    f.upkeep.trade.emplace(g, 0);
+    g.players[0].major = true;
     g.players[1].major = true;
     GameCore::Trade::Route route;
     route.Initialize(1, 0, {0, 10}, home, foreign, 6);
@@ -371,13 +503,14 @@ void live_yields() {
     g.graph.AddRoute(home, foreign, route);
     auto& active = *g.graph.EditRoute(home, foreign);
 
+    f.definition->arguments = {{"Amount", "1.99609375"}, {"YieldType", "YIELD_GOLD"}};
     GameEffects::Effects::AdjustTradeRouteYield flat;
     GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational bonus;
     GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational luxury;
     GameEffects::Effects::AdjustTradeRouteYieldToOthers gift;
     GameEffects::Effects::AdjustTradeRouteYieldFromOthers receive;
     GameEffects::Effects::AdjustTradeRouteYieldChange ends;
-    check(flat.Initialize({gold, 511}) && !flat.Apply(p) &&
+    check(flat.Initialize(f.params) && !flat.Apply(f.recipient, 0) &&
           bonus.Initialize({gold, 35}) && bonus.Apply(a) && luxury.Initialize({gold, 19}) && luxury.Apply(a) &&
           gift.Initialize({gold, 7}) && !gift.Apply(c) && receive.Initialize({gold, 51}) && !receive.Apply(c) &&
           ends.Initialize({.yield = gold, .amount_q8 = 257, .affect_destination = true}) && ends.Apply(active),
@@ -404,6 +537,8 @@ int main() {
         route_state();
         city_bonuses();
         player_bonuses();
+        player_yield_products();
+        registered_yields();
         route_endpoints();
         plot_bonuses();
         percentages();
@@ -413,10 +548,6 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2478f50 AdjustCityStateTradeRouteDistrictYield::AdjustCityStateTradeRouteDistrictYield
-
-// XP2 test 0x24794b0 AdjustCityStateTradeRouteFlatYield::AdjustCityStateTradeRouteFlatYield
 
 // XP2 test 0x2479f70 AdjustCityTradeRouteYieldForDomestic::AdjustCityTradeRouteYieldForDomestic
 
@@ -442,25 +573,11 @@ int main() {
 
 // XP2 test 0x24972c0 AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity
 
-// XP2 test 0x249eb10 AdjustPlayerTradeRouteDestinationYieldForAllyRoute::AdjustPlayerTradeRouteDestinationYieldForAllyRoute
-
-// XP2 test 0x249f0b0 AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute
-
-// XP2 test 0x249f650 AdjustPlayerTradeRouteOriginYieldForAllyRoute::AdjustPlayerTradeRouteOriginYieldForAllyRoute
-
-// XP2 test 0x249fbf0 AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute
-
-// XP2 test 0x25906f0 AdjustPlayerTradeRouteYieldModifier::AdjustPlayerTradeRouteYieldModifier
-
 // XP2 test 0x24a06f0 AdjustPlayerTradeRouteYieldPerFollower::AdjustPlayerTradeRouteYieldPerFollower
 
 // XP2 test 0x24a0c60 AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity
 
 // XP2 test 0x24a11f0 AdjustPlayerTradeRouteYieldPerPathTile::AdjustPlayerTradeRouteYieldPerPathTile
-
-// XP2 test 0x24a1760 AdjustPlayerTradeRouteYieldPerPostInForeignCity::AdjustPlayerTradeRouteYieldPerPostInForeignCity
-
-// XP2 test 0x24a1cc0 AdjustPlayerTradeRouteYieldPerPostInOwnCity::AdjustPlayerTradeRouteYieldPerPostInOwnCity
 
 // XP2 test 0x2607c80 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic
 
@@ -468,19 +585,9 @@ int main() {
 
 // XP2 test 0x24adf80 AdjustTradeRouteWaterRange::AdjustTradeRouteWaterRange
 
-// XP2 test 0x24ae510 AdjustTradeRouteYield::AdjustTradeRouteYield
-
 // XP2 test 0x2592770 AdjustTradeRouteYieldChange::AdjustTradeRouteYieldChange
 
-// XP2 test 0x24aeac0 AdjustTradeRouteYieldForDomestic::AdjustTradeRouteYieldForDomestic
-
-// XP2 test 0x24af070 AdjustTradeRouteYieldForInternational::AdjustTradeRouteYieldForInternational
-
 // XP2 test 0x24af610 AdjustTradeRouteYieldFromOthers::AdjustTradeRouteYieldFromOthers
-
-// XP2 test 0x24afbb0 AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic
-
-// XP2 test 0x2592d20 AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational
 
 // XP2 test 0x25932d0 AdjustTradeRouteYieldToOthers::AdjustTradeRouteYieldToOthers
 

@@ -534,213 +534,268 @@ bool AdjustTradeRouteYieldChange::Remove(GameCore::Trade::Route& target) const {
 }
 
 // Linux XP2 RVA 0x2347c30
-bool AdjustCityStateTradeRouteDistrictYield::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    yield = args.yield;
+bool AdjustCityStateTradeRouteDistrictYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_eYieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2347cf0
-bool AdjustCityStateTradeRouteDistrictYield::Apply(GameCore::Player::Trade& target) const {
-    target.ChangeCityStateDistrictTradeRouteBonus(yield, Simulation::TradeEffects::whole(amount));
+bool AdjustCityStateTradeRouteDistrictYield::Apply(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeCityStateDistrictTradeRouteBonus(static_cast<int>(m_eYieldType), GameCore::FixedPoint(m_iAmount).GetRaw());
     return true;
 }
 
 // Linux XP2 RVA 0x2347d40
-bool AdjustCityStateTradeRouteDistrictYield::Remove(GameCore::Player::Trade& target) const {
-    target.ChangeCityStateDistrictTradeRouteBonus(yield, Simulation::TradeEffects::whole(-amount));
+bool AdjustCityStateTradeRouteDistrictYield::Remove(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeCityStateDistrictTradeRouteBonus(static_cast<int>(m_eYieldType), GameCore::FixedPoint(-m_iAmount).GetRaw());
     return true;
 }
 
 // Linux XP2 RVA 0x2347db0
-bool AdjustCityStateTradeRouteFlatYield::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    yield = args.yield;
+bool AdjustCityStateTradeRouteFlatYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_eYieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2347e70
-bool AdjustCityStateTradeRouteFlatYield::Apply(GameCore::Player::Trade& target) const {
-    target.ChangeFlatYieldBonusForCityState(yield, Simulation::TradeEffects::whole(amount));
+bool AdjustCityStateTradeRouteFlatYield::Apply(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeFlatYieldBonusForCityState(static_cast<int>(m_eYieldType), GameCore::FixedPoint(m_iAmount).GetRaw());
     return true;
 }
 
 // Linux XP2 RVA 0x2347ec0
-bool AdjustCityStateTradeRouteFlatYield::Remove(GameCore::Player::Trade& target) const {
-    target.ChangeFlatYieldBonusForCityState(yield, Simulation::TradeEffects::whole(-amount));
+bool AdjustCityStateTradeRouteFlatYield::Remove(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeFlatYieldBonusForCityState(static_cast<int>(m_eYieldType), GameCore::FixedPoint(-m_iAmount).GetRaw());
     return true;
 }
 
 // Linux XP2 RVA 0x2354aa0
-bool AdjustTradeRouteYield::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount_q8 = Simulation::TradeEffects::whole(Simulation::PlayerEffects::AsInt(args.amount_q8));
-    yield = args.yield;
+bool AdjustTradeRouteYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2354b60
-bool AdjustTradeRouteYield::Apply(GameCore::Player::Trade& target) const {
-    target.ChangeFlatYieldBonus(yield, amount_q8);
+bool AdjustTradeRouteYield::Apply(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeFlatYieldBonus(static_cast<int>(m_Yield), m_Amount.GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x2354bb0
-bool AdjustTradeRouteYield::Remove(GameCore::Player::Trade& target) const {
-    target.ChangeFlatYieldBonus(yield, Simulation::TradeEffects::negative(amount_q8));
+bool AdjustTradeRouteYield::Remove(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeFlatYieldBonus(static_cast<int>(m_Yield), (-m_Amount).GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x2354c20
-bool AdjustTradeRouteYieldForDomestic::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount_q8 = Simulation::TradeEffects::whole(Simulation::PlayerEffects::AsInt(args.amount_q8));
-    intercontinental = args.intercontinental;
-    yield = args.yield;
+bool AdjustTradeRouteYieldForDomestic::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Intercontinental = args.GetBooleanValue("Intercontinental", false);
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2354d10
-bool AdjustTradeRouteYieldForDomestic::Apply(GameCore::Player::Trade& target) const {
-    target.ChangeFlatYieldBonusForDomestic(yield, intercontinental, amount_q8);
+bool AdjustTradeRouteYieldForDomestic::Apply(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeFlatYieldBonusForDomestic(static_cast<int>(m_Yield), m_Intercontinental, m_Amount.GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x2354d60
-bool AdjustTradeRouteYieldForDomestic::Remove(GameCore::Player::Trade& target) const {
-    target.ChangeFlatYieldBonusForDomestic(yield, intercontinental, Simulation::TradeEffects::negative(amount_q8));
+bool AdjustTradeRouteYieldForDomestic::Remove(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeFlatYieldBonusForDomestic(static_cast<int>(m_Yield), m_Intercontinental, (-m_Amount).GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x2354dd0
-bool AdjustTradeRouteYieldForInternational::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    intercontinental = args.intercontinental;
-    amount_q8 = Simulation::TradeEffects::whole(Simulation::PlayerEffects::AsInt(args.amount_q8));
-    yield = args.yield;
+bool AdjustTradeRouteYieldForInternational::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Intercontinental = args.GetBooleanValue("Intercontinental", false);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2354ec0
-bool AdjustTradeRouteYieldForInternational::Apply(GameCore::Player::Trade& target) const {
-    target.ChangeFlatYieldBonusForInternational(yield, intercontinental, amount_q8);
+bool AdjustTradeRouteYieldForInternational::Apply(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeFlatYieldBonusForInternational(static_cast<int>(m_Yield), m_Intercontinental, m_Amount.GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x2354f10
-bool AdjustTradeRouteYieldForInternational::Remove(GameCore::Player::Trade& target) const {
-    target.ChangeFlatYieldBonusForInternational(yield, intercontinental, Simulation::TradeEffects::negative(amount_q8));
+bool AdjustTradeRouteYieldForInternational::Remove(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeFlatYieldBonusForInternational(static_cast<int>(m_Yield), m_Intercontinental, (-m_Amount).GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x2355100
-bool AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount_q8 = args.amount_q8;
-    yield = args.yield;
+bool AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::FromRaw(args.GetNumericValue("Amount", 0));
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x23551c0
-bool AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Apply(GameCore::Player::Trade& target) const {
-    target.ChangePerSpecialtyDistrictYieldBonusForDomestic(yield, amount_q8);
+bool AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Apply(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangePerSpecialtyDistrictYieldBonusForDomestic(static_cast<int>(m_YieldType), m_Amount.GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x2355210
-bool AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Remove(GameCore::Player::Trade& target) const {
-    target.ChangePerSpecialtyDistrictYieldBonusForDomestic(yield, Simulation::TradeEffects::negative(amount_q8));
+bool AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Remove(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangePerSpecialtyDistrictYieldBonusForDomestic(static_cast<int>(m_YieldType), (-m_Amount).GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x23a8be0
-bool AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount_q8 = args.amount_q8;
-    yield = args.yield;
+bool AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::FromRaw(args.GetNumericValue("Amount", 0));
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x23a8ca0
-bool AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Apply(GameCore::Player::Trade& target) const {
-    target.ChangePerSpecialtyDistrictYieldBonusForInternational(yield, amount_q8);
+bool AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Apply(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangePerSpecialtyDistrictYieldBonusForInternational(static_cast<int>(m_YieldType), m_Amount.GetRaw());
     return true;
 }
 
 // Linux XP2 RVA 0x23a8cf0
-bool AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Remove(GameCore::Player::Trade& target) const {
-    target.ChangePerSpecialtyDistrictYieldBonusForInternational(yield, Simulation::TradeEffects::negative(amount_q8));
+bool AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Remove(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangePerSpecialtyDistrictYieldBonusForInternational(static_cast<int>(m_YieldType), (-m_Amount).GetRaw());
     return true;
 }
 
 // Linux XP2 RVA 0x2350e10
-bool AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount_q8 = args.amount_q8;
-    yield = args.yield;
+bool AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::FromRaw(args.GetNumericValue("Amount", 0));
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2350ed0
-bool AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Apply(GameCore::Player::Trade& target) const {
-    target.ChangeDestinationYieldForAllyRoute(yield, amount_q8);
+bool AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Apply(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeDestinationYieldForAllyRoute(static_cast<int>(m_YieldType), m_Amount.GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x2350f20
-bool AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Remove(GameCore::Player::Trade& target) const {
-    target.ChangeDestinationYieldForAllyRoute(yield, Simulation::TradeEffects::negative(amount_q8));
+bool AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Remove(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeDestinationYieldForAllyRoute(static_cast<int>(m_YieldType), (-m_Amount).GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x2350f90
-bool AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount_q8 = args.amount_q8;
-    yield = args.yield;
+bool AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::FromRaw(args.GetNumericValue("Amount", 0));
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2351050
-bool AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Apply(GameCore::Player::Trade& target) const {
-    target.ChangeDestinationYieldForSuzerainRoute(yield, amount_q8);
+bool AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Apply(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeDestinationYieldForSuzerainRoute(static_cast<int>(m_YieldType), m_Amount.GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x23510a0
-bool AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Remove(GameCore::Player::Trade& target) const {
-    target.ChangeDestinationYieldForSuzerainRoute(yield, Simulation::TradeEffects::negative(amount_q8));
+bool AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Remove(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeDestinationYieldForSuzerainRoute(static_cast<int>(m_YieldType), (-m_Amount).GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x2351110
-bool AdjustPlayerTradeRouteOriginYieldForAllyRoute::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount_q8 = args.amount_q8;
-    yield = args.yield;
+bool AdjustPlayerTradeRouteOriginYieldForAllyRoute::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::FromRaw(args.GetNumericValue("Amount", 0));
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x23511d0
-bool AdjustPlayerTradeRouteOriginYieldForAllyRoute::Apply(GameCore::Player::Trade& target) const {
-    target.ChangeOriginYieldForAllyRoute(yield, amount_q8);
+bool AdjustPlayerTradeRouteOriginYieldForAllyRoute::Apply(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeOriginYieldForAllyRoute(static_cast<int>(m_YieldType), m_Amount.GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x2351220
-bool AdjustPlayerTradeRouteOriginYieldForAllyRoute::Remove(GameCore::Player::Trade& target) const {
-    target.ChangeOriginYieldForAllyRoute(yield, Simulation::TradeEffects::negative(amount_q8));
+bool AdjustPlayerTradeRouteOriginYieldForAllyRoute::Remove(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeOriginYieldForAllyRoute(static_cast<int>(m_YieldType), (-m_Amount).GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x2351290
-bool AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount_q8 = args.amount_q8;
-    yield = args.yield;
+bool AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::FromRaw(args.GetNumericValue("Amount", 0));
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2351350
-bool AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Apply(GameCore::Player::Trade& target) const {
-    target.ChangeOriginYieldForSuzerainRoute(yield, amount_q8);
+bool AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Apply(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeOriginYieldForSuzerainRoute(static_cast<int>(m_YieldType), m_Amount.GetRaw());
     return false;
 }
 
 // Linux XP2 RVA 0x23513a0
-bool AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Remove(GameCore::Player::Trade& target) const {
-    target.ChangeOriginYieldForSuzerainRoute(yield, Simulation::TradeEffects::negative(amount_q8));
+bool AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Remove(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeOriginYieldForSuzerainRoute(static_cast<int>(m_YieldType), (-m_Amount).GetRaw());
     return false;
 }
 
@@ -783,40 +838,50 @@ bool AdjustPlayerTradeRouteYieldPerPathTile::Remove(GameCore::Player::Trade& tar
 }
 
 // Linux XP2 RVA 0x2351ac0
-bool AdjustPlayerTradeRouteYieldPerPostInForeignCity::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    yield = args.yield;
+bool AdjustPlayerTradeRouteYieldPerPostInForeignCity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2351b80
-bool AdjustPlayerTradeRouteYieldPerPostInForeignCity::Apply(GameCore::Player::Trade& target) const {
-    target.ChangeYieldPerTradingPostInForeignCity(yield, Simulation::TradeEffects::whole(amount));
+bool AdjustPlayerTradeRouteYieldPerPostInForeignCity::Apply(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeYieldPerTradingPostInForeignCity(static_cast<int>(m_YieldType), GameCore::FixedPoint(m_Amount).GetRaw());
     return true;
 }
 
 // Linux XP2 RVA 0x2351bd0
-bool AdjustPlayerTradeRouteYieldPerPostInForeignCity::Remove(GameCore::Player::Trade& target) const {
-    target.ChangeYieldPerTradingPostInForeignCity(yield, Simulation::TradeEffects::whole(-amount));
+bool AdjustPlayerTradeRouteYieldPerPostInForeignCity::Remove(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeYieldPerTradingPostInForeignCity(static_cast<int>(m_YieldType), GameCore::FixedPoint(-m_Amount).GetRaw());
     return true;
 }
 
 // Linux XP2 RVA 0x2351c40
-bool AdjustPlayerTradeRouteYieldPerPostInOwnCity::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    yield = args.yield;
+bool AdjustPlayerTradeRouteYieldPerPostInOwnCity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2351d00
-bool AdjustPlayerTradeRouteYieldPerPostInOwnCity::Apply(GameCore::Player::Trade& target) const {
-    target.ChangeYieldPerTradingPostInOwnCity(yield, Simulation::TradeEffects::whole(amount));
+bool AdjustPlayerTradeRouteYieldPerPostInOwnCity::Apply(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeYieldPerTradingPostInOwnCity(static_cast<int>(m_YieldType), GameCore::FixedPoint(m_Amount).GetRaw());
     return true;
 }
 
 // Linux XP2 RVA 0x2351d50
-bool AdjustPlayerTradeRouteYieldPerPostInOwnCity::Remove(GameCore::Player::Trade& target) const {
-    target.ChangeYieldPerTradingPostInOwnCity(yield, Simulation::TradeEffects::whole(-amount));
+bool AdjustPlayerTradeRouteYieldPerPostInOwnCity::Remove(PlayerReference player) {
+    auto* trade = player->EditTrade();
+    if (!trade) return false;
+    trade->ChangeYieldPerTradingPostInOwnCity(static_cast<int>(m_YieldType), GameCore::FixedPoint(-m_Amount).GetRaw());
     return true;
 }
 
@@ -932,25 +997,42 @@ bool AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Remove(G
 }
 
 // Linux XP2 RVA 0x23a8020
-bool AdjustPlayerTradeRouteYieldModifier::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    origin = args.origin;
-    destination = args.destination;
-    yield = args.yield;
+bool AdjustPlayerTradeRouteYieldModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    b_AffectsOrigin = args.GetBooleanValue("Origin", false);
+    b_AffectsDestination = args.GetBooleanValue("Destination", false);
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x23a8130
-bool AdjustPlayerTradeRouteYieldModifier::Apply(GameCore::Player::Trade& target) const {
-    if (destination) target.ChangeDestinationYieldModifier(yield, Simulation::TradeEffects::whole(amount) / 100);
-    if (origin) target.ChangeOriginYieldModifier(yield, Simulation::TradeEffects::whole(amount) / 100);
+bool AdjustPlayerTradeRouteYieldModifier::Apply(PlayerReference player) {
+    if (b_AffectsDestination) {
+        auto* trade = player->EditTrade();
+        if (!trade) return false;
+        trade->ChangeDestinationYieldModifier(static_cast<int>(m_YieldType), (GameCore::FixedPoint(m_Amount) / 100).GetRaw());
+    }
+    if (b_AffectsOrigin) {
+        auto* trade = player->EditTrade();
+        if (!trade) return false;
+        trade->ChangeOriginYieldModifier(static_cast<int>(m_YieldType), (GameCore::FixedPoint(m_Amount) / 100).GetRaw());
+    }
     return true;
 }
 
 // Linux XP2 RVA 0x23a8200
-bool AdjustPlayerTradeRouteYieldModifier::Remove(GameCore::Player::Trade& target) const {
-    if (destination) target.ChangeDestinationYieldModifier(yield, Simulation::TradeEffects::whole(-amount) / 100);
-    if (origin) target.ChangeOriginYieldModifier(yield, Simulation::TradeEffects::whole(-amount) / 100);
+bool AdjustPlayerTradeRouteYieldModifier::Remove(PlayerReference player) {
+    if (b_AffectsDestination) {
+        auto* trade = player->EditTrade();
+        if (!trade) return false;
+        trade->ChangeDestinationYieldModifier(static_cast<int>(m_YieldType), (GameCore::FixedPoint(-m_Amount) / 100).GetRaw());
+    }
+    if (b_AffectsOrigin) {
+        auto* trade = player->EditTrade();
+        if (!trade) return false;
+        trade->ChangeOriginYieldModifier(static_cast<int>(m_YieldType), (GameCore::FixedPoint(-m_Amount) / 100).GetRaw());
+    }
     return true;
 }
 
@@ -1005,41 +1087,11 @@ const char* AdjustCityStateTradeRouteDistrictYield::GetTypeName() { return "EFFE
 // Linux XP2 RVA 0x2347c20
 void AdjustCityStateTradeRouteDistrictYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2478f50
-void AdjustCityStateTradeRouteDistrictYield::Construct() {
-    /* XP2 assembly
-    0x2478f50: push   rbx
-    0x2478f51: mov    rbx,rdi
-    0x2478f54: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2478f59: mov    rax,QWORD PTR [rip+0x168edf8]        # 3b07d58 <vtable for GameEffects::Effects::AdjustCityStateTradeRouteDistrictYield+0xcc620>
-    0x2478f60: add    rax,0x10
-    0x2478f64: mov    QWORD PTR [rbx],rax
-    0x2478f67: pop    rbx
-    0x2478f68: ret
-    */
-    ::xp2::unimplemented(0x2478f50);
-}
-
 // Linux XP2 RVA 0x2347d90
 const char* AdjustCityStateTradeRouteFlatYield::GetTypeName() { return "EFFECT_ADJUST_CITY_STATE_TRADE_ROUTE_FLAT_YIELD"; }
 
 // Linux XP2 RVA 0x2347da0
 void AdjustCityStateTradeRouteFlatYield::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24794b0
-void AdjustCityStateTradeRouteFlatYield::Construct() {
-    /* XP2 assembly
-    0x24794b0: push   rbx
-    0x24794b1: mov    rbx,rdi
-    0x24794b4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24794b9: mov    rax,QWORD PTR [rip+0x169aa38]        # 3b13ef8 <vtable for GameEffects::Effects::AdjustCityStateTradeRouteFlatYield+0xd8720>
-    0x24794c0: add    rax,0x10
-    0x24794c4: mov    QWORD PTR [rbx],rax
-    0x24794c7: pop    rbx
-    0x24794c8: ret
-    */
-    ::xp2::unimplemented(0x24794b0);
-}
 
 // Linux XP2 RVA 0x2348030
 const char* AdjustCityTradeRouteYieldForDomestic::GetTypeName() { return "EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_FOR_DOMESTIC"; }
@@ -1339,45 +1391,11 @@ const char* AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeName() { 
 // Linux XP2 RVA 0x2350e00
 void AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x249eb10
-void AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Construct() {
-    /* XP2 assembly
-    0x249eb10: push   rbx
-    0x249eb11: mov    rbx,rdi
-    0x249eb14: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x249eb19: mov    rax,QWORD PTR [rip+0x167a670]        # 3b19190 <vtable for GameEffects::Effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute+0xd9508>
-    0x249eb20: add    rax,0x10
-    0x249eb24: mov    QWORD PTR [rbx],rax
-    0x249eb27: add    rbx,0xc
-    0x249eb2b: mov    rdi,rbx
-    0x249eb2e: pop    rbx
-    0x249eb2f: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x249eb10);
-}
-
 // Linux XP2 RVA 0x2350f70
 const char* AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_DESTINATION_YIELD_FOR_SUZERAIN_ROUTE"; }
 
 // Linux XP2 RVA 0x2350f80
 void AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x249f0b0
-void AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Construct() {
-    /* XP2 assembly
-    0x249f0b0: push   rbx
-    0x249f0b1: mov    rbx,rdi
-    0x249f0b4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x249f0b9: mov    rax,QWORD PTR [rip+0x167a668]        # 3b19728 <vtable for GameEffects::Effects::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute+0xd9a00>
-    0x249f0c0: add    rax,0x10
-    0x249f0c4: mov    QWORD PTR [rbx],rax
-    0x249f0c7: add    rbx,0xc
-    0x249f0cb: mov    rdi,rbx
-    0x249f0ce: pop    rbx
-    0x249f0cf: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x249f0b0);
-}
 
 // Linux XP2 RVA 0x23510f0
 const char* AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_ORIGIN_YIELD_FOR_ALLY_ROUTE"; }
@@ -1385,66 +1403,17 @@ const char* AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeName() { retur
 // Linux XP2 RVA 0x2351100
 void AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x249f650
-void AdjustPlayerTradeRouteOriginYieldForAllyRoute::Construct() {
-    /* XP2 assembly
-    0x249f650: push   rbx
-    0x249f651: mov    rbx,rdi
-    0x249f654: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x249f659: mov    rax,QWORD PTR [rip+0x167caf0]        # 3b1c150 <vtable for GameEffects::Effects::AdjustPlayerTradeRouteOriginYieldForAllyRoute+0xdc388>
-    0x249f660: add    rax,0x10
-    0x249f664: mov    QWORD PTR [rbx],rax
-    0x249f667: add    rbx,0xc
-    0x249f66b: mov    rdi,rbx
-    0x249f66e: pop    rbx
-    0x249f66f: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x249f650);
-}
-
 // Linux XP2 RVA 0x2351270
 const char* AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_ORIGIN_YIELD_FOR_SUZERAIN_ROUTE"; }
 
 // Linux XP2 RVA 0x2351280
 void AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x249fbf0
-void AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Construct() {
-    /* XP2 assembly
-    0x249fbf0: push   rbx
-    0x249fbf1: mov    rbx,rdi
-    0x249fbf4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x249fbf9: mov    rax,QWORD PTR [rip+0x167fb90]        # 3b1f790 <vtable for GameEffects::Effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute+0xdf928>
-    0x249fc00: add    rax,0x10
-    0x249fc04: mov    QWORD PTR [rbx],rax
-    0x249fc07: add    rbx,0xc
-    0x249fc0b: mov    rdi,rbx
-    0x249fc0e: pop    rbx
-    0x249fc0f: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x249fbf0);
-}
-
 // Linux XP2 RVA 0x23a8000
 const char* AdjustPlayerTradeRouteYieldModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_MODIFIER"; }
 
 // Linux XP2 RVA 0x23a8010
 void AdjustPlayerTradeRouteYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25906f0
-void AdjustPlayerTradeRouteYieldModifier::Construct() {
-    /* XP2 assembly
-    0x25906f0: push   rbx
-    0x25906f1: mov    rbx,rdi
-    0x25906f4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25906f9: mov    rax,QWORD PTR [rip+0x157f920]        # 3b10020 <vtable for GameEffects::Effects::AdjustPlayerTradeRouteYieldModifier+0xbcca8>
-    0x2590700: add    rax,0x10
-    0x2590704: mov    QWORD PTR [rbx],rax
-    0x2590707: pop    rbx
-    0x2590708: ret
-    */
-    ::xp2::unimplemented(0x25906f0);
-}
 
 // Linux XP2 RVA 0x23514d0
 const char* AdjustPlayerTradeRouteYieldPerFollower::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_PER_FOLLOWER"; }
@@ -1519,41 +1488,11 @@ const char* AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeName() { ret
 // Linux XP2 RVA 0x2351ab0
 void AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24a1760
-void AdjustPlayerTradeRouteYieldPerPostInForeignCity::Construct() {
-    /* XP2 assembly
-    0x24a1760: push   rbx
-    0x24a1761: mov    rbx,rdi
-    0x24a1764: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24a1769: mov    rax,QWORD PTR [rip+0x166d3f8]        # 3b0eb68 <vtable for GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity+0xce9e0>
-    0x24a1770: add    rax,0x10
-    0x24a1774: mov    QWORD PTR [rbx],rax
-    0x24a1777: pop    rbx
-    0x24a1778: ret
-    */
-    ::xp2::unimplemented(0x24a1760);
-}
-
 // Linux XP2 RVA 0x2351c20
 const char* AdjustPlayerTradeRouteYieldPerPostInOwnCity::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_PER_POST_IN_OWN_CITY"; }
 
 // Linux XP2 RVA 0x2351c30
 void AdjustPlayerTradeRouteYieldPerPostInOwnCity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24a1cc0
-void AdjustPlayerTradeRouteYieldPerPostInOwnCity::Construct() {
-    /* XP2 assembly
-    0x24a1cc0: push   rbx
-    0x24a1cc1: mov    rbx,rdi
-    0x24a1cc4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24a1cc9: mov    rax,QWORD PTR [rip+0x1666760]        # 3b08430 <vtable for GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInOwnCity+0xc8208>
-    0x24a1cd0: add    rax,0x10
-    0x24a1cd4: mov    QWORD PTR [rbx],rax
-    0x24a1cd7: pop    rbx
-    0x24a1cd8: ret
-    */
-    ::xp2::unimplemented(0x24a1cc0);
-}
 
 // Linux XP2 RVA 0x23d5940
 const char* AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_YIELD_PER_TERRAIN_FOR_DOMESTIC"; }
@@ -1636,23 +1575,6 @@ const char* AdjustTradeRouteYield::GetTypeName() { return "EFFECT_ADJUST_TRADE_R
 // Linux XP2 RVA 0x2354a90
 void AdjustTradeRouteYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24ae510
-void AdjustTradeRouteYield::Construct() {
-    /* XP2 assembly
-    0x24ae510: push   rbx
-    0x24ae511: mov    rbx,rdi
-    0x24ae514: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24ae519: mov    rax,QWORD PTR [rip+0x165aa50]        # 3b08f70 <vtable for GameEffects::Effects::AdjustTradeRouteYield+0xc76f8>
-    0x24ae520: add    rax,0x10
-    0x24ae524: mov    QWORD PTR [rbx],rax
-    0x24ae527: add    rbx,0xc
-    0x24ae52b: mov    rdi,rbx
-    0x24ae52e: pop    rbx
-    0x24ae52f: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x24ae510);
-}
-
 // Linux XP2 RVA 0x23a88e0
 const char* AdjustTradeRouteYieldChange::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_YIELD_CHANGE"; }
 
@@ -1694,45 +1616,11 @@ const char* AdjustTradeRouteYieldForDomestic::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x2354c10
 void AdjustTradeRouteYieldForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24aeac0
-void AdjustTradeRouteYieldForDomestic::Construct() {
-    /* XP2 assembly
-    0x24aeac0: push   rbx
-    0x24aeac1: mov    rbx,rdi
-    0x24aeac4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24aeac9: mov    rax,QWORD PTR [rip+0x1664b00]        # 3b135d0 <vtable for GameEffects::Effects::AdjustTradeRouteYieldForDomestic+0xd1cb8>
-    0x24aead0: add    rax,0x10
-    0x24aead4: mov    QWORD PTR [rbx],rax
-    0x24aead7: add    rbx,0xc
-    0x24aeadb: mov    rdi,rbx
-    0x24aeade: pop    rbx
-    0x24aeadf: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x24aeac0);
-}
-
 // Linux XP2 RVA 0x2354db0
 const char* AdjustTradeRouteYieldForInternational::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL"; }
 
 // Linux XP2 RVA 0x2354dc0
 void AdjustTradeRouteYieldForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24af070
-void AdjustTradeRouteYieldForInternational::Construct() {
-    /* XP2 assembly
-    0x24af070: push   rbx
-    0x24af071: mov    rbx,rdi
-    0x24af074: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24af079: mov    rax,QWORD PTR [rip+0x166f4f8]        # 3b1e578 <vtable for GameEffects::Effects::AdjustTradeRouteYieldForInternational+0xdcbc0>
-    0x24af080: add    rax,0x10
-    0x24af084: mov    QWORD PTR [rbx],rax
-    0x24af087: add    rbx,0xc
-    0x24af08b: mov    rdi,rbx
-    0x24af08e: pop    rbx
-    0x24af08f: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x24af070);
-}
 
 // Linux XP2 RVA 0x2354f60
 const char* AdjustTradeRouteYieldFromOthers::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_YIELD_FROM_OTHERS"; }
@@ -1763,45 +1651,11 @@ const char* AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeName() 
 // Linux XP2 RVA 0x23550f0
 void AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24afbb0
-void AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Construct() {
-    /* XP2 assembly
-    0x24afbb0: push   rbx
-    0x24afbb1: mov    rbx,rdi
-    0x24afbb4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24afbb9: mov    rax,QWORD PTR [rip+0x1664e10]        # 3b149d0 <vtable for GameEffects::Effects::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic+0xd2ed8>
-    0x24afbc0: add    rax,0x10
-    0x24afbc4: mov    QWORD PTR [rbx],rax
-    0x24afbc7: add    rbx,0xc
-    0x24afbcb: mov    rdi,rbx
-    0x24afbce: pop    rbx
-    0x24afbcf: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x24afbb0);
-}
-
 // Linux XP2 RVA 0x23a8bc0
 const char* AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_YIELD_PER_SPECIALTY_DISTRICT_FOR_INTERNATIONAL"; }
 
 // Linux XP2 RVA 0x23a8bd0
 void AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2592d20
-void AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Construct() {
-    /* XP2 assembly
-    0x2592d20: push   rbx
-    0x2592d21: mov    rbx,rdi
-    0x2592d24: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2592d29: mov    rax,QWORD PTR [rip+0x1583548]        # 3b16278 <vtable for GameEffects::Effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational+0xc2a80>
-    0x2592d30: add    rax,0x10
-    0x2592d34: mov    QWORD PTR [rbx],rax
-    0x2592d37: add    rbx,0xc
-    0x2592d3b: mov    rdi,rbx
-    0x2592d3e: pop    rbx
-    0x2592d3f: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x2592d20);
-}
 
 // Linux XP2 RVA 0x23a8d40
 const char* AdjustTradeRouteYieldToOthers::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_YIELD_TO_OTHERS"; }
