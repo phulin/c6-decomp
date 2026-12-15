@@ -9,6 +9,8 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -19,6 +21,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/WMDs.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include <cmath>
 #include "GameCore/AI/Operation/Operation.hpp"
@@ -49,6 +52,7 @@ struct GrandStrategicTest {
 };
 
 struct MilitaryTest {
+    static auto& Definition(Military& military, unsigned slot) { return military.m_allowedOperations.at(slot); }
     static const auto& Defenses(const Military& military) { return military.m_civDefense; }
     static const auto& Jobs(const Military& military) { return military.m_opEvaluators; }
     static void Update(Military& military) { military.UpdateOps(); }
@@ -1676,20 +1680,73 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     CityTraining live{world.grants, minorStats, 2, 9, home};
     training.creation = &live;
     city.queue.effects.units = &training;
+    GameCore::AI::CityManager citiesAI{defenders};
+    auto& build = citiesAI.allocateBuild();
+    build.BindCity(city);
+    build.setThreatState(GameCore::AI::Control::ControlPriority{-1}, false);
+    auto& owner = game.players[2];
+    owner.owned_wmds = std::make_unique<GameCore::Player::WMDs>(&owner);
+    owner.m_pkWMDs = owner.owned_wmds.get();
+    owner.m_pkWMDs->Initialize(&owner);
     const auto& attacks = evaluate(2);
-    check(attacks.size() == 8 && attacks[4].IsValid() && attacks[4].GetRally() == home &&
-          attacks[4].GetTarget() == near && attacks[4].GetOdds() == 0.9f, "minor starts at its city");
-    check(attacks[5].IsValid() && attacks[5].GetTarget() == home && attacks[5].GetRally() == home &&
-          attacks[5].Value().raw == 0 && !attacks[6].IsValid(),
+    check(attacks.size() == 24 && attacks[12].IsValid() && attacks[12].GetRally() == home &&
+          attacks[12].GetTarget() == near && attacks[12].GetOdds() == 0.9f, "minor starts at its city");
+    check(attacks[18].IsValid() && attacks[18].GetTarget() == home && attacks[18].GetRally() == home &&
+          attacks[18].Value().raw == 0 && !attacks[19].IsValid(),
           "friendly city permits zero distance and settlement requires a positive regional score");
     knowledge.m_playerArmies[0].m_armySize.resize(1);
     knowledge.UpdateUnit(PlayerTypes{0}, GameCore::UnitTypes{0}, near, 0, GameCore::MilitaryFormationTypes{0}, 22);
-    check(!attacks[7].IsValid(), "city has no sea production");
+    check(!attacks[23].IsValid(), "city has no sea production");
+    // Exercise a joint war with the live relation table and no movement
+    // table. The second group follows player 1's war slots in alive order.
+    auto* previousRelations = std::exchange(targets[2].relations, nullptr);
+    relations.SetJointWarTarget(2, 0, 1, game.GetCurrentGameTurn());
+    known.m_id = GameCore::Player::CityID{PlayerTypes{1}, 9};
+    known.m_location = near;
+    const auto& joint = evaluate(2);
+    check(joint.size() == 36 && joint[3].GetEnemy() == PlayerTypes{1} && !joint[9].GetOp() &&
+          !joint[15].GetOp() && joint[21].GetOp() && joint[21].GetOp()->OpName == "Aid Ally" &&
+          joint[21].GetEnemy() == PlayerTypes{0} && joint[21].IsValid() && joint[21].GetTarget() == near &&
+          joint[21].Value().raw == 100 * 256 && joint[24].IsValid(), "war, support and independent jobs");
+    controllers[2].PrepareForWarWith(PlayerTypes{0}, true);
+    const auto& preparing = evaluate(2);
+    check(preparing.size() == 36 && preparing[15].GetOp() && !preparing[15].IsValid() &&
+          !preparing[21].GetOp(), "preparation takes precedence over joint-war support");
+    controllers[2].PrepareForWarWith(PlayerTypes{0}, false);
+    relations.SetJointWarTarget(2, 0, -1, game.GetCurrentGameTurn());
+    targets[2].relations = previousRelations;
+    known.m_id = GameCore::Player::CityID{PlayerTypes{2}, 9};
+    known.m_location = home;
+
+    // Stock operations have no ActiveEmergency. Qualify a WAR row to
+    // isolate the alternate eligibility test in the final group.
+    auto& definition = GameCore::AI::MilitaryTest::Definition(controllers[2], 3);
+    definition.ActiveEmergency = "EMERGENCY_TEST";
+    check(!evaluate(2)[15].GetOp(), "unknown emergency skips the opponent-free slot");
+    auto type = std::make_unique<GameCore::Definition::EmergencyAlliance>();
+    type->SetCollectionIndex(0);
+    type->SetEmergencyType("EMERGENCY_TEST");
+    auto& types = const_cast<GameCore::Definition::EmergencyAllianceCollection&>(
+        GameCore::Definitions::GetEmergencyAllianceDefinitions());
+    types.push_back(std::move(type));
+    Congress::EmergencyStore store;
+    diplomacy.emergencies = &store;
+    auto& event = store.entries.emplace_back();
+    event.type = 0;
+    event.target = 2;
+    const auto& qualified = evaluate(2);
+    check(qualified[3].GetOp() == &definition && qualified[15].GetOp() == &definition &&
+          !qualified[15].IsValid(), "qualified no-opponent slot still requires an enemy at execution");
+    event.expired = true;
+    check(!evaluate(2)[15].GetOp(), "expired emergency removes the extra slot");
+    diplomacy.emergencies = nullptr;
+    definition.ActiveEmergency.clear();
+
     training.sea_domain_valid = true;
     const auto& available = evaluate(2);
-    check(available[7].IsValid() && available[7].GetTarget() == sea &&
-          available[7].Value().raw == 100 * 256, "naval operation uses nearby water");
-    const auto& guarded = available[4];
+    check(available[23].IsValid() && available[23].GetTarget() == sea &&
+          available[23].Value().raw == 100 * 256, "naval operation uses nearby water");
+    const auto& guarded = available[12];
     const auto* campDef = guarded.GetOp();
     check(guarded.GetTarget() == middle && guarded.GetOdds() == 0.9f * std::pow(0.97f, 3.0f) &&
           guarded.Value().raw == 150 * 256, "a remembered defender shifts the attack to the next camp");
@@ -1762,17 +1819,13 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
           "valid explicit barbarian job and invalid Free Cities jobs do not self-start");
 
     {
-        Test::CampAttackRules rules;
+        Test::CampAttackRules rules(true);
         Test::BehaviorTreeGame activeGame(&ai);
         bt::Factory::Edit().Initialize();
         bt::BehaviorTree::InitializeUpdateFunctions();
         auto& defense = controllers[2];
         auto& control = controls[2];
         auto& signals = game.players[2].GetSignals();
-        GameCore::AI::CityManager citiesAI{defenders};
-        auto& build = citiesAI.allocateBuild();
-        build.BindCity(city);
-        build.setThreatState(GameCore::AI::Control::ControlPriority{-1}, false);
         city.identity.capital = true;
         city.districts.parent = &city;
         city.districts.world = &world.cities;
@@ -1792,7 +1845,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         control.suppress_off_turn = false;
         control.DoTurn(false, world.gameplay);
         check(control.HasOutOfTurnProcessing() && defense.HasAnalyzedForces() && !ai.AreJobsRunning() && !tail &&
-              MilitaryTest::Jobs(defense).at(4).GetTarget() == middle && !defense.GetAllOperations().size(),
+              MilitaryTest::Jobs(defense).at(12).GetTarget() == middle && !defense.GetAllOperations().size(),
               "inactive evaluation stops before the next signal, waits and defers self-start");
         const int combat = GameCore::Definitions::GetPseudoYieldDefinitions().FindIndex("PSEUDOYIELD_UNIT_COMBAT");
         check(!defense.IsOnWarFooting() && !defense.IsPreparingForWarWith(PlayerTypes{1}) &&
@@ -1911,12 +1964,45 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         backup.Execute(0);
         check(backup.IsValid() && backup.GetTarget() == last && backup.GetRally() == middle &&
               backup.GetOdds() == 0.9f, "backup strength and search location override the ordinary origin");
+        // The active camp occupies its quota. The next first activation
+        // consumes the backup slot, then starts the stock naval operation.
+        world.config.slots[1].level = Initialization::major;
+        game.lists.majors = {1};
+        control.BeginTurn();
+        control.DoTurn(false, world.gameplay);
+        const auto& batch = MilitaryTest::Jobs(defense);
+        const auto nuclear = GameCore::PseudoYieldTypes{
+            GameCore::Definitions::GetPseudoYieldDefinitions().FindIndex("PSEUDOYIELD_NUCLEAR_WEAPON")};
+        check(!ai.AreJobsRunning() && batch.size() == 25 && batch[0].GetRunningOperation() == selected->GetControlId() &&
+              !batch[1].GetOp() && batch[4].GetEnemy() == PlayerTypes{1} &&
+              batch[4].GetOp()->OpName == "Wartime Attack Enemy City" && !batch[4].IsValid() &&
+              batch[9].GetOp()->MustHaveNukes && !batch[9].IsValid() && !batch[10].GetOp() &&
+              batch[13].GetOp() == campDef && batch[13].IsValid() && !batch[23].IsValid() &&
+              batch[24].IsValid() && batch[24].GetOdds() == 0.5f && batch[24].GetTarget() == sea &&
+              defense.PseudoYieldBonus(nuclear).raw == 128 && defense.GetAllOperations().size() == 1,
+              "one backup, twelve war slots and twelve unopposed slots observe the living major before activation");
+        control.DoTurnActivate(true, world.gameplay);
+        auto* patrol = defense.EditOperation(0x20001);
+        check(patrol && patrol->IsActive() && patrol->GetOpDef().OpName == "Naval Superiority" &&
+              patrol->GetTargetPoint() == sea && patrol->m_rallyPoint == home &&
+              patrol->m_teams.size() == 1 && patrol->m_teams[0].m_perRequirement.size() == 4 &&
+              selected->IsActive() && MilitaryTest::Current(defense, 0) == 1 && MilitaryTest::Current(defense, 6) == 1,
+              "camp quota leaves the naval force as the best eligible self-start");
+        auto* navalTree = trees[2].FindById(patrol->GetTreeManagerId());
+        check(navalTree && navalTree->GetOperation() == patrol && navalTree->GetTreeName() == "Naval Superiority Tree" &&
+              navalTree->m_numNodes == 15 && navalTree->GetTrigger().Count == 100 && navalTree->m_ownerName == "Military Op" &&
+              !world.gameplay.GetCallCount() && world.gameplay.GetSeed() == seed,
+              "registered activation passes the naval target value to its stock tree without a gameplay draw");
+        game.lists.majors.clear();
+        world.config.slots[1].level = oldLevel;
+        controls[2].DestroyController(navalTree->GetControlId());
         controls[2].DestroyController(tree->GetControlId());
         check(!selected->IsActive(), "lost camp controller leaves an inactive operation until refresh");
         training.sea_domain_valid = false;
-        check(evaluate(2)[4].IsValid(), "camp remains available on the next evaluation");
+        check(evaluate(2)[12].IsValid(), "camp remains available on the next evaluation");
         MilitaryTest::Update(defense);
-        check(!defense.GetAllOperations().size() && !MilitaryTest::Current(defense, 0) && tree->m_markForDestroy,
+        check(!defense.GetAllOperations().size() && !MilitaryTest::Current(defense, 0) && !MilitaryTest::Current(defense, 6) &&
+              tree->m_markForDestroy && navalTree->m_markForDestroy,
               "prior quota blocks immediate replacement before inactive cleanup");
         // A new turn after the operation ends uses the city's live defender
         // shortage and refreshed observations in both primary regions.
@@ -1953,8 +2039,8 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         check(subjects.size() == 2 && subjects[0].IsType(Type::CITY) && subjects[0].GetId() == city.GetID() &&
               subjects[1].IsType(Type::CHOKE) && subjects[1].GetId() == pass->GetID(),
               "city precedes one shared choke even when both regions are primary");
-        check(defense.GetRegionalStrengthOf(PlayerTypes{2}) == 20 && defense.GetRegionalStrengthOf(PlayerTypes{0}) == 80 &&
-              !defense.NeedsMoreMilitary() && MilitaryTest::Jobs(defense).size() == 8 &&
+        check(!defense.PseudoYieldBonus(nuclear).raw && defense.GetRegionalStrengthOf(PlayerTypes{2}) == 20 && defense.GetRegionalStrengthOf(PlayerTypes{0}) == 80 &&
+              !defense.NeedsMoreMilitary() && MilitaryTest::Jobs(defense).size() == 24 &&
               build.DefendersNeeded() == 1 && defense.PseudoYieldBonus(GameCore::PseudoYieldTypes{combat}).raw == 128,
               "neutral margin of sixty is inclusive and the city still needs one defender");
         auto& guard = defenders.grants.units.try_emplace(21, 2, 0, 21u).first->second;
@@ -1971,8 +2057,8 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         defense.SetRival(PlayerTypes{0});
         defense.SetRival(PlayerTypes{0});
         refresh();
-        check(defense.NeedsMoreMilitary() && MilitaryTest::Jobs(defense).size() == 12 &&
-              MilitaryTest::Jobs(defense)[8].GetOp() == campDef &&
+        check(defense.NeedsMoreMilitary() && MilitaryTest::Jobs(defense).size() == 36 &&
+              MilitaryTest::Jobs(defense)[24].GetOp() == campDef &&
               defense.PseudoYieldBonus(GameCore::PseudoYieldTypes{combat}).raw == 512,
               "one rival group precedes the unopposed camp job and unthreatened combat weight caps at two");
         build.setThreatState(GameCore::AI::Control::ControlPriority{7}, true);
@@ -2076,7 +2162,7 @@ void military_lists() {
     sqlite3* raw{};
     check(!sqlite3_open(":memory:", &raw), "open military catalog");
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
-    // XP2 NPC operation rows and limits, a subset of Default_List, and synthetic agenda overlays.
+    // XP2 NPC lists, operation definitions and limits, with synthetic agenda overlays.
     check(!sqlite3_exec(raw, R"(
         CREATE TABLE TypeProperties(Type, Name, Value);
         CREATE TABLE Leaders(LeaderType, Name DEFAULT 'Name', InheritFrom, OperationList,
@@ -2107,7 +2193,8 @@ void military_lists() {
         CREATE TABLE UnitPromotionClasses(PromotionClassType, Name);
         INSERT INTO UnitPromotionClasses VALUES ('PROMOTION_CLASS_RECON','Recon');
         CREATE TABLE AiOperationTypes(OperationType, Value);
-        INSERT INTO AiOperationTypes(rowid, OperationType, Value) VALUES (3,'ATTACK_BARBARIANS',0),(9,'CITY_ASSAULT',1);
+        INSERT INTO AiOperationTypes(rowid, OperationType, Value) VALUES (3,'ATTACK_BARBARIANS',0),(9,'CITY_ASSAULT',1),
+            (10,'OP_ESCORT',2),(11,'OP_SETTLE',3),(12,'OP_DEFENSE',4),(13,'OP_NUCLEAR',5),(14,'NAVAL_SUPERIORITY',6);
         CREATE TABLE AiLists(ListType,LeaderType,AgendaType,System,MinDifficulty,MaxDifficulty);
         INSERT INTO AiLists VALUES
             ('FreeCitiesOperationLimits','TRAIT_LEADER_FREE_CITIES',NULL,'AiOperationTypes',NULL,NULL),
@@ -2120,7 +2207,9 @@ void military_lists() {
         CREATE TABLE AiFavoredItems(ListType,Item,Favored DEFAULT 1,Value,StringVal,TooltipString);
         INSERT INTO AiFavoredItems(ListType,Item,Value) VALUES
             ('FreeCitiesOperationLimits','CITY_ASSAULT',10),('BaseOperationsLimits','CITY_ASSAULT',1),
-            ('BaseOperationsLimits','ATTACK_BARBARIANS',1),('MinorCivUnitBuilds','PROMOTION_CLASS_RECON',-100),
+            ('BaseOperationsLimits','ATTACK_BARBARIANS',1),('BaseOperationsLimits','NAVAL_SUPERIORITY',1),
+            ('BaseOperationsLimits','OP_DEFENSE',1),('BaseOperationsLimits','OP_NUCLEAR',2),
+            ('BaseOperationsLimits','OP_SETTLE',1),('MinorCivUnitBuilds','PROMOTION_CLASS_RECON',-100),
             ('Change','CITY_ASSAULT',-2),('War','CITY_ASSAULT',3),('Scouts','DEFAULT_LAND_SCOUTS',25),
             ('Recon','PROMOTION_CLASS_RECON',-25);
         CREATE TABLE Agendas(AgendaType, Description, Name, OperationList);
@@ -2129,12 +2218,16 @@ void military_lists() {
         INSERT INTO AgendaTraits VALUES ('AGENDA_CHANGE','TEST');
         CREATE TABLE TargetTypes(TargetType);
         INSERT INTO TargetTypes VALUES ('TARGET_BARBARIAN_CAMP'),('TARGET_ENEMY_COMBAT_DISTRICT'),
-            ('TARGET_FRIENDLY_CITY'),('TARGET_SETTLE_LOCATION'),('TARGET_NAVAL_SUPERIORITY');
+            ('TARGET_FRIENDLY_CITY'),('TARGET_SETTLE_LOCATION'),('TARGET_NAVAL_SUPERIORITY'),('TARGET_ALLY_SUPPORT');
         CREATE TABLE AiOperationLists(ListType, BaseList);
         CREATE TABLE AllowedOperations(ListType, OperationDef, RemoveRef);
         INSERT INTO AllowedOperations VALUES
-            ('Default_List','Attack Barb Camp',0),('Default_List','Civilian Builder Capture',0),
-            ('Default_List','Settle New City',0),('Default_List','Naval Superiority',0),
+            ('Default_List','Attack Barb Camp',0),('Default_List','Barb Camp Tech Boost',0),
+            ('Default_List','Attack Enemy City',0),('Default_List','Wartime Attack Enemy City',0),
+            ('Default_List','Attack Walled City',0),('Default_List','Wartime Attack Walled City',0),
+            ('Default_List','Civilian Builder Capture',0),('Default_List','Settle New City',0),
+            ('Default_List','Nuclear Assault',0),('Default_List','Aid Ally',0),
+            ('Default_List','City Defense',0),('Default_List','Naval Superiority',0),
             ('Barbarian Ops','Barbarian Builder Capture',0),
             ('Barbarian Ops','Barbarian Attack',0),('Barbarian Ops','Barbarian City Assault',0),
             ('Free Cities Operations','Free Cities Raid',0),('Replace','Free Cities Raid',1),
@@ -2146,6 +2239,22 @@ void military_lists() {
         INSERT INTO AiOperationDefs VALUES
             ('Attack Barb Camp','TARGET_BARBARIAN_CAMP',0,'NONE','Simple Operation Attack',3,-1,25,0,-1,-1,
              0.5,1,0,0,-1,'ATTACK_BARBARIANS',1,NULL,NULL),
+            ('Barb Camp Tech Boost','TARGET_BARBARIAN_CAMP',0,'NONE','Simple Operation Attack',3,
+             -1,-1,0,-1,-1,0.0,0,0,0,-1,'ATTACK_BARBARIANS',1,NULL,NULL),
+            ('Attack Enemy City','TARGET_ENEMY_COMBAT_DISTRICT',0,'WAR','Early City Assault',3,
+             -1,30,0,-1,-1,0.5,1,0,0,5,'CITY_ASSAULT',1,NULL,NULL),
+            ('Wartime Attack Enemy City','TARGET_ENEMY_COMBAT_DISTRICT',0,'WAR','Early City Assault',3,
+             -1,45,-1,-1,-1,0.25,1,1,0,3,'CITY_ASSAULT',1,NULL,NULL),
+            ('Attack Walled City','TARGET_ENEMY_COMBAT_DISTRICT',1,'WAR','Siege City Assault',3,
+             -1,30,0,-1,-1,0.6,1,0,0,10,'CITY_ASSAULT',1,NULL,NULL),
+            ('Wartime Attack Walled City','TARGET_ENEMY_COMBAT_DISTRICT',1,'WAR','Siege City Assault',3,
+             -1,45,-1,-1,-1,0.4,1,1,0,6,'CITY_ASSAULT',1,NULL,NULL),
+            ('Nuclear Assault','TARGET_ENEMY_COMBAT_DISTRICT',1,'WAR','Nuclear Assault',3,
+             -1,-1,0,-1,-1,0.0,1,1,1,-1,'OP_NUCLEAR',1,NULL,NULL),
+            ('Aid Ally','TARGET_ALLY_SUPPORT',0,'ALLY','Reinforce Ally',3,
+             -1,45,0,-1,-1,0.0,1,0,0,-1,'CITY_ASSAULT',1,NULL,NULL),
+            ('City Defense','TARGET_FRIENDLY_CITY',1,'NONE','Simple City Defense',4,
+             -1,-1,0,-1,-1,0.0,0,0,0,-1,NULL,1,NULL,NULL),
             ('Civilian Builder Capture','TARGET_FRIENDLY_CITY',0,'NONE','Escort Worker To Camp',1,-1,-1,0,
              -1,-1,0,0,0,0,-1,NULL,1,NULL,NULL),
             ('Settle New City','TARGET_SETTLE_LOCATION',0,'NONE','Settle City Op',4,-1,-1,-1,
@@ -2163,11 +2272,16 @@ void military_lists() {
         CREATE TABLE AiOperationTeams(OperationName, TeamName, MinUnits, MaxUnits, InitialStrengthAdvantage,
             OngoingStrengthAdvantage, SafeRallyPoint, Condition);
         INSERT INTO AiOperationTeams VALUES ('Free Cities Raid','Free Cities Assault Force',1,-1,-40,0,0,NULL),
-            ('Attack Barb Camp','Simple Early Attack Force',1,-1,0,0.5,0,NULL);
+            ('Attack Barb Camp','Simple Early Attack Force',1,-1,0,0.5,0,NULL),
+            ('Naval Superiority','Naval Superiority Force',1,-1,0,3,0,NULL);
         CREATE TABLE OpTeamRequirements(TeamName, AiType, MinNumber, MaxNumber, MinPercentage, MaxPercentage,
             ReconsiderWhilePreparing, AiTypeDependence);
         INSERT INTO OpTeamRequirements VALUES
             ('Free Cities Assault Force','UNITAI_COMBAT',2,6,0,1,0,NULL),
+            ('Naval Superiority Force','UNITTYPE_CIVILIAN_LEADER',NULL,1,0,1,0,NULL),
+            ('Naval Superiority Force','UNITTYPE_MELEE',1,NULL,0,1,0,NULL),
+            ('Naval Superiority Force','UNITTYPE_NAVAL',NULL,NULL,1,1,0,NULL),
+            ('Naval Superiority Force','UNITTYPE_RANGED',0,NULL,0,1,0,NULL),
             ('Simple Early Attack Force','UNITAI_COMBAT',1,10,0,1,0,NULL),
             ('Simple Early Attack Force','UNITTYPE_MELEE',1,NULL,0,1,0,NULL),
             ('Simple Early Attack Force','UNITTYPE_RANGED',0,3,0,1,0,NULL),
@@ -2228,16 +2342,16 @@ void military_lists() {
     auto& limits = military.GetAllowedOperationTypes();
     check(military.archive().GetID() == 0x370001 && military.archive().header.m_priority == 4 &&
           ops.size() == 1 && ops[0].OpName == "Free Cities Raid" && ops[0].OpType == 1 &&
-          ops[0].Teams.size() == 1 && int(ops[0].Priority) == 3 && limits.size() == 2 &&
+          ops[0].Teams.size() == 1 && int(ops[0].Priority) == 3 && limits.size() == 7 &&
           limits[0] == 0 && limits[1] == 10 && military.perWarLimits()[1] == 0, "Free Cities raid and limits");
     check(controllers[3].allowedOperations().size() == 1 &&
           controllers[3].allowedOperations()[0].OpName == "Free Cities Raid", "inherited operation list");
-    check(controllers[2].allowedOperations().size() == 4 &&
+    check(controllers[2].allowedOperations().size() == 12 &&
           controllers[2].allowedOperations()[0].OpName == "Attack Barb Camp" &&
           controllers[2].GetAllowedOperationTypes()[1] == 1 &&
           controllers[2].GetUnitPreference(GameCore::UnitPromotionClassTypes{0}).raw == 0,
           "minor uses default list with inherited trait limits and recon suppression");
-    check(controllers[4].allowedOperations().size() == 4 && controllers[4].GetAllowedOperationTypes().size() == 2 &&
+    check(controllers[4].allowedOperations().size() == 12 && controllers[4].GetAllowedOperationTypes().size() == 7 &&
           controllers[4].GetAllowedOperationTypes()[1] == 0 && controllers[4].GetScoutUses().size() == 1 &&
           controllers[4].GetUnitPreference(GameCore::UnitPromotionClassTypes{0}).raw == 0 &&
           controllers[5].allowedOperations().empty() && controllers[5].GetAllowedOperationTypes().empty(),

@@ -23,7 +23,7 @@
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/AI/Operation/Relations.hpp"
 #include "RecycledIDContainer.hpp"
 #include "String/Basic.hpp"
 #include <algorithm>
@@ -52,11 +52,6 @@ void resolveDistrict(Operation& op, const Simulation::PlotCoord& location, const
     }
     const auto index = op.m_player->game->map->GetPlotIndex(location);
     op.m_target.TargetId = op.m_player->roster->player.world.cities.plots.at(index).GetDistrict();
-}
-
-const Game::DiplomaticRelations* diplomaticRelations(const Simulation::Initialization::Initializer& game) {
-    if (const auto* state = game.player_lifecycle.diplomacy) return &state->contacts.relations;
-    return game.components ? Game::DiplomaticRelations::Get(*game.components) : nullptr;
 }
 
 bool canDamageDistrict(const Operation& operation, const Simulation::DistrictWork& district,
@@ -995,8 +990,10 @@ void Operation::UpdateEnemyInfo() {
         if (!targets) throw std::logic_error("missing operation targets");
         if (player != enemy) {
             if (enemy != -1) continue;
-            if (!targets->relations) throw std::logic_error("missing operation diplomacy");
-            if (!targets->relations->IsAtWar(m_player->GetID(), player)) continue;
+            const auto* relations = Simulation::Diplomacy::operationRelations(game);
+            const auto* wars = relations ? relations : targets->relations;
+            if (!wars) throw std::logic_error("missing operation diplomacy");
+            if (!wars->IsAtWar(m_player->GetID(), player)) continue;
         }
         const auto& knowledge = targets->GetKnowledgeBase();
         const int strength = knowledge.GetArmyAt(PlayerTypes(player), m_target.Location, 3, army, 0, 2, false);
@@ -1184,7 +1181,7 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
         };
         if (!near(m_target.Enemy)) return false;
         const auto& game = *m_player->game;
-        const auto* relations = diplomaticRelations(game);
+        const auto* relations = Simulation::Diplomacy::operationRelations(game);
         const auto* wars = relations ? relations : targets.relations;
         if (!wars) throw std::logic_error("missing operation diplomacy");
         const int owner = m_player->GetID();
@@ -1216,7 +1213,7 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
             if (roster == grants.players.end()) continue;
             const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster->second.units, key.id);
             if (!unit || unit->GetOwner() == owner) continue;
-            const auto* relations = diplomaticRelations(game);
+            const auto* relations = Simulation::Diplomacy::operationRelations(game);
             const auto* wars = relations ? relations : m_player->GetTargets().relations;
             if (!wars) throw std::logic_error("missing settlement diplomacy");
             if (!wars->IsAtWar(owner, unit->GetOwner()))

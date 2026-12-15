@@ -968,7 +968,11 @@ void Diplomacy::SetFightingJointWar(Simulation::Diplomacy::Int target, Simulatio
 // Linux XP2 RVA 0x2aa4d40
 Simulation::Diplomacy::Int Diplomacy::NumMajorCivWars(const GameCore::Game::DiplomaticRelations& game) const {
     Simulation::Diplomacy::Int count = 0;
-    for (Simulation::Diplomacy::Int other : alive_majors)
+    // 0x2aa4d56 asks the player manager on every call. Standalone
+    // diplomacy records without an owner supply the list directly.
+    const auto* manager = m_pPlayer.get() ? m_pPlayer->game : nullptr;
+    const auto& majors = manager ? manager->GetAliveMajors() : alive_majors;
+    for (Simulation::Diplomacy::Int other : majors)
         if (other != player && game.IsAtWar(player, other)) ++count;
     return count;
 }

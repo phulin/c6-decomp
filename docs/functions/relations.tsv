@@ -124,7 +124,7 @@ rva	implementation	test	status	limits
 0x2988960	GameCore::Player::Diplomacy::IsGrievanceDecayDisabled	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
 0x2988a10	GameCore::Player::Diplomacy::GetGrievanceDecayModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
 0x2aa2f80	Simulation::Diplomacy::WearinessDistribution::ApplyWarWeariness	tests/GameCore/Game/DiplomaticRelations.cpp TestWearinessDistribution	implemented	Bound player and city rosters, economic rules and four global parameters
-0x2aa4d40	GameCore::Player::Diplomacy::NumMajorCivWars	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	Requires current living major IDs and war types
+0x2aa4d40	GameCore::Player::Diplomacy::NumMajorCivWars	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers, tests/GameCore/Barbarian/Manager.cpp evaluate_operations	implemented	0x2aa4d56 reads live major IDs from the player manager on each call. Detached records supply their list directly. Requires war types
 0x2aa7860	GameCore::Player::Diplomacy::HasDeclaredFriendship	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
 0x2aa78e0	GameCore::Player::Diplomacy::HasPermanentAlliance	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
 0x2aa8780	GameCore::Player::Diplomacy::GetResearchAgreementTech	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
