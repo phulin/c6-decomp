@@ -95,9 +95,7 @@ public:
     bool NeedsMoreMilitary() const;
 private:
     void EvaluateNewOps();
-    // XP2 declaration 0x2148ff0
     void OnPlayerConnectionChanged(GameCore::PlayerTypes player);
-    // XP2 declaration 0x21490a0
     void OnCityConquered(GameCore::PlayerTypes previousOwner, const GameCore::City::Instance * city);
 public:
     void WarUpdateOps();

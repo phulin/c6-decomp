@@ -52,6 +52,8 @@ struct GrandStrategicTest {
 };
 
 struct MilitaryTest {
+    static const auto& Losses(const Military& military) { return military.m_turnsCitiesTaken; }
+    static void ClearLossDirty(Military& military) { military.m_syncArchive.variables[8].dirty = false; }
     static auto& Definition(Military& military, unsigned slot) { return military.m_allowedOperations.at(slot); }
     static const auto& Defenses(const Military& military) { return military.m_civDefense; }
     static const auto& Jobs(const Military& military) { return military.m_opEvaluators; }
@@ -1511,8 +1513,22 @@ void diplomatic_operations(Test::ConstructionFixture& world, Contact::Manager& c
     ai.Uninitialize();
     signals.peace_declared.Emit(0, 2);
     check(urgent->IsActive() && military.IsPreparingForWarWith(neutral), "detached diplomacy ignores peace");
-    military.PrepareForWarWith(neutral, false);
-    for (auto* op : {urgent, ready, unopposed, inactive}) op->Uninitialize();
+    signals.player_destroyed.Emit(0);
+    check(!urgent->IsActive() && !ready->IsActive() && unopposed->IsActive() &&
+          !military.IsPreparingForWarWith(neutral) && military.GetAllOperations().size() == 7,
+          "elimination cancels both enemy operations and preparation even with diplomacy detached");
+    signals.player_connected.Emit(2);
+    check(unopposed->IsActive(), "an AI connection preserves operations");
+    auto& status = world.config.slots[2].status;
+    const auto prior = std::exchange(status, 3);
+    signals.player_disconnected.Emit(1);
+    check(unopposed->IsActive(), "foreign disconnection leaves the new human's operations intact");
+    const auto remainingTree = unopposed->GetTreeManagerId();
+    const auto inactiveTree = inactive->GetTreeManagerId();
+    signals.player_disconnected.Emit(2);
+    check(!military.GetAllOperations().size() && trees.FindById(remainingTree)->m_markForDestroy &&
+          trees.FindById(inactiveTree)->m_markForDestroy, "owner change cleans active and inactive trees before clearing slots");
+    status = prior;
     for (int priority : {2, 3, 4}) trees.DoTurnEnd(Priority{priority});
     check(!military.GetAllOperations().size() && world.gameplay.GetSeed() == seed &&
           world.gameplay.GetCallCount() == draws, "tree sweep retires slots without gameplay draws");
@@ -2369,11 +2385,25 @@ void military_lists() {
     child.InitializeAgenda(0);
     check(controllers[3].perWarLimits()[1] == 0 && controllers[3].GetAllowedOperationTypes()[1] == 8,
           "agenda handicap gate is per player and per handler");
+    using GameCore::AI::MilitaryTest;
+    auto& conquest = world->game.GetSignals().city_conquered;
     military.Uninitialize();
+    conquest.Emit(1, &world->city);
+    check(MilitaryTest::Losses(military).empty(), "detached military ignores conquest");
     check(!free.GetSignals().start_new_turn.GetSubscriptionCount() &&
           !free.GetSignals().off_turn_processing.GetSubscriptionCount() && free.GetSignals().turn_activate.Empty(),
           "military teardown removes all turn callbacks");
     military.Initialize(&free);
+    MilitaryTest::ClearLossDirty(military);
+    conquest.Emit(2, &world->city);
+    check(!military.archive().variables[8].dirty, "a foreign conquest leaves the loss history clean");
+    world->processor.turn = 41;
+    conquest.Emit(1, &world->city);
+    conquest.Emit(1, &world->city);
+    world->processor.turn = 42;
+    conquest.Emit(1, &world->city);
+    check(military.archive().variables[8].dirty && MilitaryTest::Losses(military) == std::vector<int>{41, 41, 42},
+          "one listener records every city lost by its owner, including repeated turns");
     check(ops.size() == 1 && ops[0].OpName == "Free Cities Raid" && limits[1] == 10 &&
           military.GetScoutUses()[0].raw == 0 && world->gameplay.GetCallCount() == 0, "reset without RNG");
     controllers[5].Uninitialize();
