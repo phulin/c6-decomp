@@ -154,16 +154,9 @@ struct PossibleTable {
     const Relics::Culture* culture = nullptr;
     std::function<Text(Int definition)> work_name{};
 
-    void Write(std::string_view key, Field value) const {
-        if (set_field) set_field(key, value);
-    }
-    void WriteText(std::string_view key, const Text& value) const {
-        Write(key, value ? Field{std::string_view{*value}} : Field{});
-    }
-    void SetForType(Id value) {
-        for_type = value;
-        Write("ForType", Int(value));
-    }
+    void Write(std::string_view key, Field value) const;
+    void WriteText(std::string_view key, const Text& value) const;
+    void SetForType(Id value);
 };
 
 }
@@ -177,9 +170,9 @@ struct Instance {
     void SetPlayers(Simulation::Deals::Int sender, Simulation::Deals::Int recipient);
     [[nodiscard]] const Simulation::Deals::Parameters& GetParameters() const;
     [[nodiscard]] Simulation::Deals::Parameters& EditParameters();
-    [[nodiscard]] virtual bool HasPossibleValues() const { return false; }
-    [[nodiscard]] virtual bool HasPossibleDurations() const { return false; }
-    [[nodiscard]] virtual bool HasPossibleAmounts() const { return false; }
+    [[nodiscard]] virtual bool HasPossibleValues() const;
+    [[nodiscard]] virtual bool HasPossibleDurations() const;
+    [[nodiscard]] virtual bool HasPossibleAmounts() const;
     virtual void SetPossibleTableItems(Simulation::Deals::PossibleTable&, Simulation::Deals::Int viewer = -1) const;
 
     [[nodiscard]] Simulation::Deals::Id GetID() const;
@@ -224,12 +217,11 @@ struct Instance {
     Simulation::Deals::Int from, to, duration, amount;
 
     explicit Instance(Simulation::Deals::Context& context);
-    Instance(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Int duration, Simulation::Deals::Int amount)
-        : context(context), from(from), to(to), duration(duration), amount(amount) {}
+    Instance(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Int duration, Simulation::Deals::Int amount);
     Instance(const Instance&) = delete;
     virtual ~Instance() = default;
 
-    [[nodiscard]] virtual Simulation::Deals::Id GetType() const { return 0; } // Local custom items.
+    [[nodiscard]] virtual Simulation::Deals::Id GetType() const; // Local custom items.
     [[nodiscard]] virtual bool IsBidirectional() const;
     [[nodiscard]] Simulation::Deals::Int GetOtherPlayer(Simulation::Deals::Int player) const;
     [[nodiscard]] virtual bool IsEquivalent(const Instance&) const;
@@ -334,8 +326,7 @@ struct Resources final : Instance {
     void Write(std::ostream&) const override;
     void ReadParameters(std::istream&) override;
     void WriteParameters(std::ostream&) const override;
-    Resources(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Int duration, Simulation::Deals::Int amount, Simulation::Deals::Int resource)
-        : Instance(context, from, to, duration, amount), resource(resource) {}
+    Resources(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Int duration, Simulation::Deals::Int amount, Simulation::Deals::Int resource);
     ~Resources() override;
     [[nodiscard]] static Simulation::Deals::Int GetRemainingResourceAmount(const Simulation::Deals::Context& context, Simulation::Deals::Int player,
                                                         Simulation::Deals::Int resource, const GameCore::Diplomacy::Deal::Instance* proposal);
@@ -403,8 +394,7 @@ struct Instance {
     std::vector<std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance>> items;
 
     explicit Instance(Simulation::Deals::Context& context);
-    Instance(Simulation::Deals::Context& context, Simulation::Deals::Int first, Simulation::Deals::Int second)
-        : context(context), first(first), second(second) {}
+    Instance(Simulation::Deals::Context& context, Simulation::Deals::Int first, Simulation::Deals::Int second);
     Instance(const Instance&);
     Instance& Assign(const Instance&);
     [[nodiscard]] bool IsEquivalent(const Instance&) const;
@@ -494,23 +484,21 @@ namespace GameCore::Diplomacy::Deal {
 
 class Manager {
 public:
-    explicit Manager(Simulation::Deals::Context& context) : context_(context) { Initialize(); }
+    explicit Manager(Simulation::Deals::Context& context);
     void Initialize();
     void Uninitialize();
     using ILogFile = GameCore::Interfaces::ILogFile1;
     using ParameterManager = GameCore::Definition::PropertyManager;
     [[nodiscard]] const ParameterManager& GetParameterManager() const;
     [[nodiscard]] static Simulation::Deals::Id GetItemValueType(const Simulation::Deals::Context&, Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Id value);
-    [[nodiscard]] Simulation::Deals::Id GetItemValueType(Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Id value) const {
-        return GetItemValueType(context_, type, subtype, value);
-    }
+    [[nodiscard]] Simulation::Deals::Id GetItemValueType(Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Id value) const;
     void CreatePossibleDealItems(const Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Items&) const;
     void GetPossibleDealItems(const Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Items&) const;
     void GetPossibleDealItems(const Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Items&) const;
     Simulation::Deals::Int CreateDiplomacySession(Simulation::Deals::Int action, const Instance&, Simulation::Deals::Int from, Simulation::Deals::Int to, GameCore::Diplomacy::Manager&) const;
     Simulation::Deals::Id next_id = 1000;
 
-    [[nodiscard]] Simulation::Deals::Context& GetContext() const { return context_; }
+    [[nodiscard]] Simulation::Deals::Context& GetContext() const;
     [[nodiscard]] static std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance> CreateDealItem(Simulation::Deals::Context&, Simulation::Deals::Id type);
     [[nodiscard]] bool AreWorkingDealsEqual(Simulation::Deals::Int first, Simulation::Deals::Int second);
     void CopyIncomingToOutgoingWorkingDeal(Simulation::Deals::Int first, Simulation::Deals::Int second);

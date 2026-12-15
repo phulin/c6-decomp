@@ -1,5 +1,5 @@
 #include "Database/Interfaces.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
 #include <memory>
 #include "GameCore/Definition/Building_XP2CollectionBuilder.hpp"
 

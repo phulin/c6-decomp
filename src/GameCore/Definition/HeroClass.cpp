@@ -85,3 +85,47 @@ const char* HeroClass::GetArtifactGreatWorkType() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2296a70
+    [[nodiscard]] std::int32_t HeroClass::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2239a40
+    void HeroClass::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x20e32f0
+    [[nodiscard]] std::uint32_t HeroClass::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x22dca70
+    void HeroClass::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22dcfa0
+    [[nodiscard]] std::uint32_t HeroClass::GetTypeHash() const { return m_HeroClassTypeHash; }
+
+    // Linux XP2 RVA 0x265b000
+    [[nodiscard]] std::uint32_t HeroClass::GetArtifactGreatWorkTypeHash() const { return m_ArtifactGreatWorkTypeHash; }
+
+    // Linux XP2 RVA 0x265b140
+    [[nodiscard]] std::uint32_t HeroClass::GetCreationProjectTypeHash() const { return m_CreationProjectTypeHash; }
+
+    // Linux XP2 RVA 0x265b280
+    [[nodiscard]] std::uint32_t HeroClass::GetEpicGreatWorkTypeHash() const { return m_EpicGreatWorkTypeHash; }
+
+    // Linux XP2 RVA 0x2c2c140
+    [[nodiscard]] std::uint32_t HeroClass::GetUnitTypeHash() const { return m_UnitTypeHash; }
+
+    // Linux XP2 RVA 0x269ed80
+    [[nodiscard]] const Era* HeroClass::GetDiscoveryMinEraReference() const { return m_DiscoveryMinEraReference; }
+
+    // Linux XP2 RVA 0x2296a90
+    void HeroClass::SetDiscoveryMinEraReference(const Era* discoveryMinEraReference) { m_DiscoveryMinEraReference = discoveryMinEraReference; }
+
+    // Linux XP2 RVA 0x265a6a0
+    [[nodiscard]] const Unit* HeroClass::GetUnitReference() const { return m_UnitReference; }
+
+    // Linux XP2 RVA 0x2296ac0
+    void HeroClass::SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
+
+}

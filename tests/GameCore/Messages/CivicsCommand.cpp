@@ -1,4 +1,7 @@
 #include "ResearchFixture.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Cache/Player/Techs.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/Cache/Player/Culture.hpp"

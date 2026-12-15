@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/PurchasePlotNode.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/Control/Factory.hpp"

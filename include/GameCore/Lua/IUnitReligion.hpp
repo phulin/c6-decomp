@@ -7,14 +7,12 @@ namespace GameCore::Lua {
 
 class IUnitReligion : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitReligion, GameCore::Unit::Religion> {
 public:
-    // Linux XP2 RVA 0x2ce39f0
-    static const char* GetTypeName() { return "Unit::Religion"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     static int32_t lSetReligionType(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce5f50
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     static int32_t lGetReligiousStrength(lua_State * L);
     static int32_t lChangeReligiousStrength(lua_State * L);

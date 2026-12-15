@@ -1,4 +1,6 @@
+#include "GameCore/Player/Districts/Production.hpp"
 #include "DistrictAmountEffectFixture.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameEffects/Effects/Player.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"

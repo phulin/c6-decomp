@@ -1,7 +1,12 @@
+#include "GameCore/City/GrowthSources.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Rules/Manager.hpp"
+#include "GameCore/Rules/Yields/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Operations/ClanActions.hpp"
@@ -887,5 +892,20 @@ GameCore::EraTypes Instance::GetRouteEra() const {
     }
     return static_cast<EraTypes>(-1);
 }
+
+Instance::Instance(GameCore::Map::Terrain::Builder& builder, const GameCore::Map::IInstance::Plot& tile,
+         std::span<GameCore::Map::Region::Instance* const> owners)
+    : terrain(builder), plot(tile), regions(owners) {}
+
+const Simulation::PlotYield::PropertyMap& Instance::GetDynamicProperties() const {
+    return tile().GetDynamicProperties();
+}
+
+Simulation::PlotYield::PropertyMap& Instance::EditDynamicProperties() {
+    auto& owner = copy ? copy->tile : terrain.world.build.yields.plots.at(plot.index);
+    return owner.EditDynamicProperties();
+}
+
+const Simulation::PlotViews::PlotCopy* Instance::CopiedFields() const { return copy.get(); }
 
 } // namespace GameCore::Map::Plot

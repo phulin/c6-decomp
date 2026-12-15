@@ -21,33 +21,20 @@ public:
     const District* m_DistrictReference{};
     const Yield* m_YieldReference{};
 
-    // Linux XP2 RVA 0x228f650
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2230bf0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22c4250
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2230c00
-    void SetYieldChangeAsDomesticDestination(float yieldChangeAsDomesticDestination) { m_YieldChangeAsDomesticDestination = yieldChangeAsDomesticDestination; }
-    // Linux XP2 RVA 0x2230c10
-    void SetYieldChangeAsInternationalDestination(float yieldChangeAsInternationalDestination) { m_YieldChangeAsInternationalDestination = yieldChangeAsInternationalDestination; }
-    // Linux XP2 RVA 0x2230c20
-    void SetYieldChangeAsOrigin(float yieldChangeAsOrigin) { m_YieldChangeAsOrigin = yieldChangeAsOrigin; }
-    // Linux XP2 RVA 0x228fc70
-    void SetDistrictReference(const District* districtReference) { m_DistrictReference = districtReference; }
-    // Linux XP2 RVA 0x228fca0
-    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetYieldChangeAsDomesticDestination(float yieldChangeAsDomesticDestination);
+    void SetYieldChangeAsInternationalDestination(float yieldChangeAsInternationalDestination);
+    void SetYieldChangeAsOrigin(float yieldChangeAsOrigin);
+    void SetDistrictReference(const District* districtReference);
+    void SetYieldReference(const Yield* yieldReference);
 
-    // Linux XP2 RVA 0x2c0d6d0
-    [[nodiscard]] const District* GetDistrictReference() const { return m_DistrictReference; }
-    // Linux XP2 RVA 0x2c0d6f0
-    [[nodiscard]] float GetYieldChangeAsDomesticDestination() const { return m_YieldChangeAsDomesticDestination; }
-    // Linux XP2 RVA 0x2c0d700
-    [[nodiscard]] float GetYieldChangeAsInternationalDestination() const { return m_YieldChangeAsInternationalDestination; }
-    // Linux XP2 RVA 0x2c0d6e0
-    [[nodiscard]] float GetYieldChangeAsOrigin() const { return m_YieldChangeAsOrigin; }
-    // Linux XP2 RVA 0x2c0d6c0
-    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
+    [[nodiscard]] const District* GetDistrictReference() const;
+    [[nodiscard]] float GetYieldChangeAsDomesticDestination() const;
+    [[nodiscard]] float GetYieldChangeAsInternationalDestination() const;
+    [[nodiscard]] float GetYieldChangeAsOrigin() const;
+    [[nodiscard]] const Yield* GetYieldReference() const;
 
     void SetDistrictType(const char * districtType);
     void SetYieldType(const char * yieldType);

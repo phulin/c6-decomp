@@ -21,28 +21,18 @@ public:
     const Technology* m_PrereqTechReference{};
     const Yield* m_YieldReference{};
 
-    // Linux XP2 RVA 0x231f910
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x226c9e0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22fe7f0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x226c9f0
-    void SetAmount(std::int32_t amount) { m_Amount = amount; }
-    // Linux XP2 RVA 0x2320540
-    void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
-    // Linux XP2 RVA 0x21d6810
-    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
-    // Linux XP2 RVA 0x2320570
-    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetAmount(std::int32_t amount);
+    void SetPrereqTechReference(const Technology* prereqTechReference);
+    [[nodiscard]] const Yield* GetYieldReference() const;
+    void SetYieldReference(const Yield* yieldReference);
 
-    // Linux XP2 RVA 0x26d1530
-    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
+    [[nodiscard]] const Technology* GetPrereqTechReference() const;
 
-    // Linux XP2 RVA 0x21d6800
-    [[nodiscard]] std::int32_t GetAmount() const { return m_Amount; }
-    // Linux XP2 RVA 0x2bcd370
-    [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
+    [[nodiscard]] std::int32_t GetAmount() const;
+    [[nodiscard]] std::uint32_t GetYieldTypeHash() const;
 
     void SetPrereqTech(const char * prereqTech);
     void SetResourceType(const char * resourceType);

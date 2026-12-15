@@ -4715,4 +4715,6 @@ bool Describe(const Occurrence&, const WMDStrikeData&, Localization::String&, co
     xp2::unimplemented(0x29c2ed0);
 }
 
+void SendGossipToAi(const Occurrence&, Player::Instance&) {}
+
 } // namespace GameCore::Game::Gossip::detail

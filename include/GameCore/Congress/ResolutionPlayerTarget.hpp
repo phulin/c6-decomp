@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c62a60
     ~ResolutionPlayerTarget() = default;
 
-    // Linux XP2 RVA 0x2c58480
-    const char* GetResolutionTypeString() const override { return "PlayerType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c584f0
     String::Basic GetTargetStringForUI() const override;

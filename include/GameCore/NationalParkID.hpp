@@ -1,7 +1,6 @@
 #pragma once
 
-#include "XP2/Types.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
 namespace GameCore {
 
@@ -17,9 +16,7 @@ public:
     NationalParkID(GameCore::NationalParkID &&);
     // XP2 declaration 0x2765280
     NationalParkID();
-    // Linux XP2 RVA 0x2a08fa0
-    NationalParkID(GameCore::PlayerTypes playerID, unsigned int objectID)
-        : ComponentID{static_cast<std::int16_t>(playerID), 0x48, objectID} {}
+    NationalParkID(GameCore::PlayerTypes playerID, unsigned int objectID);
 };
 
 } // namespace GameCore

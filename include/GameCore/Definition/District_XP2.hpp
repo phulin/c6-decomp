@@ -21,36 +21,22 @@ public:
     bool m_PreventsDrought{};
     bool m_PreventsFloods{};
 
-    // Linux XP2 RVA 0x2230e70
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22c4570
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2230e80
-    void SetAttackRange(std::int32_t attackRange) { m_AttackRange = attackRange; }
-    // Linux XP2 RVA 0x2230e90
-    void SetIsCanal(bool canal) { m_Canal = canal; }
-    // Linux XP2 RVA 0x2230ea0
-    void SetIsOnePerRiver(bool onePerRiver) { m_OnePerRiver = onePerRiver; }
-    // Linux XP2 RVA 0x2230eb0
-    void SetIsPreventsDrought(bool preventsDrought) { m_PreventsDrought = preventsDrought; }
-    // Linux XP2 RVA 0x2230ec0
-    void SetIsPreventsFloods(bool preventsFloods) { m_PreventsFloods = preventsFloods; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetAttackRange(std::int32_t attackRange);
+    void SetIsCanal(bool canal);
+    void SetIsOnePerRiver(bool onePerRiver);
+    void SetIsPreventsDrought(bool preventsDrought);
+    void SetIsPreventsFloods(bool preventsFloods);
 
-    // Linux XP2 RVA 0x21d5a40
-    [[nodiscard]] bool IsCanal() const { return m_Canal; }
-    // Linux XP2 RVA 0x285fe60
-    [[nodiscard]] bool IsOnePerRiver() const { return m_OnePerRiver; }
-    // Linux XP2 RVA 0x288c600
-    [[nodiscard]] bool IsPreventsDrought() const { return m_PreventsDrought; }
-    // Linux XP2 RVA 0x21d5720
-    [[nodiscard]] bool IsPreventsFloods() const { return m_PreventsFloods; }
+    [[nodiscard]] bool IsCanal() const;
+    [[nodiscard]] bool IsOnePerRiver() const;
+    [[nodiscard]] bool IsPreventsDrought() const;
+    [[nodiscard]] bool IsPreventsFloods() const;
 
-    // Linux XP2 RVA 0x2921af0
-    [[nodiscard]] std::int32_t GetAttackRange() const { return m_AttackRange; }
-    // Linux XP2 RVA 0x288c610
-    [[nodiscard]] std::uint32_t GetDistrictTypeHash() const { return m_DistrictTypeHash; }
-    // Linux XP2 RVA 0x21d6dd0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DistrictTypeHash; }
+    [[nodiscard]] std::int32_t GetAttackRange() const;
+    [[nodiscard]] std::uint32_t GetDistrictTypeHash() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetDistrictType(const char * districtType);
     District_XP2();

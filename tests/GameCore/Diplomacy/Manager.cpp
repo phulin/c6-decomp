@@ -1,4 +1,7 @@
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/Diplomacy/Actions.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"

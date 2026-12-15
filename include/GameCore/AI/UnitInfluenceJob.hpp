@@ -30,12 +30,7 @@ public:
     using InfluenceVector = std::vector<short>;
     void bindWorld(Simulation::DistrictConstruction::World& sites, const Simulation::CoastalRaid::Capture* raids,
                    const Simulation::InfluenceSearch* search = nullptr,
-                   std::span<const Simulation::Movement::Plot> plots = {}) {
-        sites_ = &sites;
-        raids_ = raids;
-        search_ = search;
-        plots_ = plots;
-    }
+                   std::span<const Simulation::Movement::Plot> plots = {});
     UnitInfluenceJob() noexcept;
     void Intialize(GameCore::PlayerTypes eForPlayer, UnitVector* paUnits, AvailableUnitsVector* paAvailableUnits, InfluenceVector* paInfluence, InfluenceVector* paReligiousInfluence, Platform::CriticalSection * pkInfluenceLock);
     void ExecuteIndex(unsigned int uiIndex);

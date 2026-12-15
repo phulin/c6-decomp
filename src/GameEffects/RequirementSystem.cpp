@@ -1,10 +1,14 @@
 #include "GameEffects/RequirementSystem.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/RequirementParameters.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 
 #include <bit>
 
 namespace GameEffects {
+
+RequirementSystem::TemporaryRequirements::~TemporaryRequirements() {
+    while (!entries.empty()) entries.pop_back();
+}
 
 // Linux XP2 RVA 0x233b670
 const std::string& SimpleRequirementDefinition::GetId() const { return id; }

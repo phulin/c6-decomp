@@ -122,3 +122,9 @@ void JobManager::DestroyJobSet(JobSet* set) {
 }
 
 } // namespace Platform
+
+namespace Simulation {
+
+AiJobList::~AiJobList() { Platform::JobManager::FreeJobList(handle); }
+
+} // namespace Simulation

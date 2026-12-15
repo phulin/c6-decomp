@@ -311,4 +311,10 @@ int32_t ICityReligion::lGetTurnsToNextReligion(lua_State * L) {
     xp2::unimplemented(0x277f510);
 }
 
+// Linux XP2 RVA 0x2773e90
+const char* ICityReligion::GetTypeName() { return "CacheCityReligion"; }
+
+// Linux XP2 RVA 0x277efd0
+void ICityReligion::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

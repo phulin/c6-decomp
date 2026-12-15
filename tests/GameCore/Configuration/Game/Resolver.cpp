@@ -1,5 +1,5 @@
 #include "GameCore/Configuration/Game/Resolver.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include <iostream>
 #include <stdexcept>

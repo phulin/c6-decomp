@@ -82,4 +82,7 @@ int32_t IMapTerrainManager::lClearCoastalFlooding(lua_State* L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2ce9bd0
+const char* IMapTerrainManager::GetInstanceName() { return "TerrainManager"; }
+
 } // namespace GameCore::Lua

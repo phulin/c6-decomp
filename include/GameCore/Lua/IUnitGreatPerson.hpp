@@ -7,14 +7,12 @@ namespace GameCore::Lua {
 
 class IUnitGreatPerson : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitGreatPerson, GameCore::Unit::Instance> {
 public:
-    // Linux XP2 RVA 0x2ce39e0
-    static const char* GetTypeName() { return "Unit::GreatPerson"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     static int32_t lGetIndividualHash(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce4790
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     static int32_t lGetIndividual(lua_State * L);
     static int32_t lGetClass(lua_State * L);

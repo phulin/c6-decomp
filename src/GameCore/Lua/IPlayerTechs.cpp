@@ -1,4 +1,6 @@
 #include "GameCore/Lua/ScriptMap.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
@@ -225,5 +227,11 @@ int32_t IPlayerTechs::lChangeCurrentResearchProgress(lua_State* L) {
     Args::pushValue(L, techs->ChangeCurrentResearchProgress(state.rules, value, state.effects));
     return 1;
 }
+
+// Linux XP2 RVA 0x2cd6220
+const char* IPlayerTechs::GetTypeName() { return "PlayerTechs"; }
+
+// Linux XP2 RVA 0x2cdd240
+void IPlayerTechs::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

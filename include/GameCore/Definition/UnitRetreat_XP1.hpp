@@ -22,22 +22,15 @@ public:
     std::optional<std::string> m_BuildingType{};
     std::optional<std::string> m_ImprovementType{};
 
-    // Linux XP2 RVA 0x2276d30
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2316a60
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
-    // Linux XP2 RVA 0x28e1360
-    [[nodiscard]] const char* GetBuildingType() const { return m_BuildingType ? m_BuildingType->c_str() : nullptr; }
-    // Linux XP2 RVA 0x28e13c0
-    [[nodiscard]] const char* GetImprovementType() const { return m_ImprovementType ? m_ImprovementType->c_str() : nullptr; }
+    [[nodiscard]] const char* GetBuildingType() const;
+    [[nodiscard]] const char* GetImprovementType() const;
 
-    // Linux XP2 RVA 0x28e13b0
-    [[nodiscard]] std::uint32_t GetBuildingTypeHash() const { return m_BuildingTypeHash; }
-    // Linux XP2 RVA 0x28e1410
-    [[nodiscard]] std::uint32_t GetImprovementTypeHash() const { return m_ImprovementTypeHash; }
-    // Linux XP2 RVA 0x28e05a0
-    [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
+    [[nodiscard]] std::uint32_t GetBuildingTypeHash() const;
+    [[nodiscard]] std::uint32_t GetImprovementTypeHash() const;
+    [[nodiscard]] std::uint32_t GetUnitTypeHash() const;
 
     void SetBuildingType(const char * buildingType);
     void SetImprovementType(const char * improvementType);

@@ -1,4 +1,6 @@
 #include "GameCore/AI/AdjustUnitUpgradeDiscountEffect.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "Simulation/YieldAnalysis.hpp"

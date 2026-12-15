@@ -2,6 +2,13 @@
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x250fdd0
+GameTurnAtLeast::GameTurnAtLeast(Simulation::Requirements::GameConditions& data) : data_(&data) {}
+
+// Linux XP2 RVA 0x237a680
+// Linux XP2 RVA 0x237a6e0
+GameTurnAtLeast::~GameTurnAtLeast() { if (m_OnGameTurnIncrementedEventHandle) m_OnGameTurnIncrementedEventHandle(); }
+
 // Linux XP2 RVA 0x237a3d0
 void GameTurnAtLeast::GetTypeInfo(GameEffects::TypeInfo&) {}
 

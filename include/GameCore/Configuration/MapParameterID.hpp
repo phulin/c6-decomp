@@ -1,7 +1,6 @@
 #pragma once
 
-#include "XP2/Types.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
 namespace GameCore::Configuration {
 

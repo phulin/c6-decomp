@@ -9,8 +9,7 @@ namespace GameCore::Lua {
 
 class IDistrict : public GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, Simulation::DistrictWork> {
 public:
-    // Linux XP2 RVA 0x2ca3d00
-    static const char* GetTypeName() { return "District"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cabd40
@@ -23,8 +22,7 @@ protected:
     static int32_t lGetProperty(lua_State * L);
     static int32_t lSetProperty(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cabf30
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     static int32_t lGetX(lua_State * L);
     static int32_t lGetY(lua_State * L);

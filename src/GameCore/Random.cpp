@@ -423,4 +423,23 @@ void Random::ClearCallstacks() {
     ::xp2::unimplemented(0x2d48f50);
 }
 
+// Linux XP2 RVA 0x2d48c10
+Random::Random() noexcept : resets(0) { Reset(0); }
+
+// Linux XP2 RVA 0x2d48ca0
+bool Random::operator!=(const Random& other) const noexcept { return !(*this == other); }
+
 } // namespace GameCore
+
+namespace Simulation {
+
+// Linux XP2 RVA 0x2d4d030
+ScopedRandom::ScopedRandom(std::uint32_t initial_seed) noexcept : seed(0) { Reset(initial_seed); }
+
+// Linux XP2 RVA 0x2d4d040
+void ScopedRandom::Reset(std::uint32_t value) noexcept { seed = value; }
+
+// Linux XP2 RVA 0x2d4d070
+std::uint32_t ScopedRandom::GetSeed() const noexcept { return seed; }
+
+} // namespace Simulation

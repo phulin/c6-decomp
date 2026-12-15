@@ -1,6 +1,6 @@
 #include "GameCore/Configuration/Game/Resolver.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/District/Pillage.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 
 #include <algorithm>
 #include <stdexcept>

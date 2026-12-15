@@ -24,36 +24,22 @@ public:
     bool m_Unimproved{};
     const Yield* m_YieldReference{};
 
-    // Linux XP2 RVA 0x2282240
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2220640
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22a6b10
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2220650
-    void SetMaximumValue(std::int32_t maximumValue) { m_MaximumValue = maximumValue; }
-    // Linux XP2 RVA 0x2220660
-    void SetMinimumValue(std::int32_t minimumValue) { m_MinimumValue = minimumValue; }
-    // Linux XP2 RVA 0x2220670
-    void SetIsUnimproved(bool unimproved) { m_Unimproved = unimproved; }
-    // Linux XP2 RVA 0x2220680
-    void SetYieldChange(std::int32_t yieldChange) { m_YieldChange = yieldChange; }
-    // Linux XP2 RVA 0x2282260
-    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetMaximumValue(std::int32_t maximumValue);
+    void SetMinimumValue(std::int32_t minimumValue);
+    void SetIsUnimproved(bool unimproved);
+    void SetYieldChange(std::int32_t yieldChange);
+    void SetYieldReference(const Yield* yieldReference);
 
-    // Linux XP2 RVA 0x2bf6b10
-    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
-    // Linux XP2 RVA 0x2bf6b20
-    [[nodiscard]] bool IsUnimproved() const { return m_Unimproved; }
+    [[nodiscard]] const Yield* GetYieldReference() const;
+    [[nodiscard]] bool IsUnimproved() const;
 
-    // Linux XP2 RVA 0x2bf6b30
-    [[nodiscard]] std::uint32_t GetBuildingTypeHash() const { return m_BuildingTypeHash; }
-    // Linux XP2 RVA 0x2bf6b50
-    [[nodiscard]] std::int32_t GetMaximumValue() const { return m_MaximumValue; }
-    // Linux XP2 RVA 0x2bf6b40
-    [[nodiscard]] std::int32_t GetMinimumValue() const { return m_MinimumValue; }
-    // Linux XP2 RVA 0x2bf6b60
-    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
+    [[nodiscard]] std::uint32_t GetBuildingTypeHash() const;
+    [[nodiscard]] std::int32_t GetMaximumValue() const;
+    [[nodiscard]] std::int32_t GetMinimumValue() const;
+    [[nodiscard]] std::int32_t GetYieldChange() const;
 
     void SetBuildingType(const char * buildingType);
     void SetDescription(const char * description);

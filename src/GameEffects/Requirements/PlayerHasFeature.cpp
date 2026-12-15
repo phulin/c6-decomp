@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/PlayerHasFeature.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Requirements/Player.hpp"

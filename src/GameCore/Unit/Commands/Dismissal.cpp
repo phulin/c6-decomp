@@ -1,4 +1,7 @@
 #include "GameCore/Unit/Commands/Dismissal.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"

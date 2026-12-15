@@ -54,8 +54,7 @@ protected:
     // XP2 declaration 0x2cc2fe0
     static int32_t lLookupDataSet(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce95e0
-    static const char* GetInstanceName() { return "GameSummary"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

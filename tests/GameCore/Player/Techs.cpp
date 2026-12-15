@@ -1,4 +1,6 @@
 #include "ResearchFixture.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

@@ -273,4 +273,6 @@ AutoVariableString UnitContainer::toString() const {
     ::xp2::unimplemented(0x2a4ebe0);
 }
 
+const SparseComponentIDGridVector& UnitContainer::GetLayers() const { return m_aLayers; }
+
 } // namespace GameCore::Map

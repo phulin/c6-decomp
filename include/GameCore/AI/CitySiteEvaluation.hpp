@@ -23,13 +23,7 @@ public:
     // XP2 declaration 0x2191fa0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // Linux XP2 RVA 0x2192520
-    CitySiteEvaluation() : ThresholdValue(0), Value(0) {
-        // Standalone turn owners can be constructed before the game context.
-        if (Context::Globals::GetContext() && Context::Globals::GetDefinitions())
-            ResetDefinitionValues();
-        ResourceClassValues.assign(3, 0);
-    }
+    CitySiteEvaluation();
     void AddSubValue(int value, const String::Basic & subType);
 private:
     friend class CityPlanner;
@@ -37,11 +31,7 @@ private:
     friend struct Lists::HandlerTest;
     friend struct StrategicLifetimeTest;
 
-    void ResetDefinitionValues() {
-        ResourceValues.assign(Definitions::GetResourceDefinitions().GetCount(), 0);
-        FeatureValues.assign(Definitions::GetFeatureDefinitions().GetCount(), 0);
-        YieldValues.assign(Definitions::GetYieldDefinitions().GetCount(), 0);
-    }
+    void ResetDefinitionValues();
 
     GameCore::AI::CitySiteConditions Condition{-1};  // 0x0
     int ThresholdValue;  // 0x4

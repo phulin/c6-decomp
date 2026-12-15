@@ -1,4 +1,6 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/References.hpp"
@@ -1462,3 +1464,49 @@ BuildRoute::~BuildRoute() = default;
 RemoveImprovement::~RemoveImprovement() = default;
 
 } // namespace GameCore::Unit::Operations::XP2
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x261fb00
+std::uint32_t Route::GetCollectionIndex() const { return collection_index; }
+
+// Linux XP2 RVA 0x2300fa0
+std::uint32_t Route::GetTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x231e0d0
+const char* Route::GetTypeName() const { return type.c_str(); }
+
+// Linux XP2 RVA 0x2b98630
+float Route::GetMovementCost() const { return movement_cost.value(); }
+
+// Linux XP2 RVA 0x2bcead0
+std::uint32_t Route::GetRouteTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x2b98620
+const GameCore::Definition::Era* Route::GetPrereqEraReference() const { return prerequisite_era; }
+
+// Linux XP2 RVA 0x2301dd0
+std::uint32_t Route_XP2::GetTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x2189e50
+const GameCore::Definition::Technology* Route_XP2::GetPrereqTechReference() const { return prerequisite_tech; }
+
+// Linux XP2 RVA 0x2dc5d80
+const GameCore::Definition::Resource* Route_ResourceCost::GetResourceReference() const { return resource_reference; }
+
+// Linux XP2 RVA 0x2dc5d70
+const Route* Route_ResourceCost::GetRouteReference() const { return route_reference; }
+
+} // namespace GameCore::Definition
+
+namespace Simulation::Builder::Base {
+
+// Linux XP2 RVA 0x2da9d90
+Id RemoveImprovement::GetOperationType(const SkipTurn::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2daa090
+Hash RemoveImprovement::GetOperationHash() { return 0xb1a33524; }
+
+} // namespace Simulation::Builder::Base

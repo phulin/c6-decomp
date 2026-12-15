@@ -1,4 +1,5 @@
 #include "GameCore/AI/ProposePeaceEvaluator.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/DiploActions/Functions.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Context/Globals.hpp"

@@ -6,21 +6,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2d48270
-inline void PushScopedInstanceTypeName(lua_State* L, int index) {
-    if (lua_type(L, index) == detail::table)
-        lua_getfield(L, index, "TypeName");
-    else
-        lua_pushnil(L);
-}
+void PushScopedInstanceTypeName(lua_State* L, int index);
 
-// Linux XP2 RVA 0x2d482b0
-inline bool CheckScopedInstanceType(lua_State* L, int index, const char* type) {
-    PushScopedInstanceTypeName(L, index);
-    const bool match = lua_isstring(L, -1) && std::strcmp(lua_tolstring(L, -1, nullptr), type) == 0;
-    lua_settop(L, -2);
-    return match;
-}
+bool CheckScopedInstanceType(lua_State* L, int index, const char* type);
 
 namespace detail {
 template<class Derived, class InstanceType>

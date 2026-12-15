@@ -163,7 +163,7 @@ public:
     // DWARF: virtual std::__1::string ToString() const;
     std::string ToString() const;
     bool operator<(const GameEffects::IModifierObject& rhs) const;
-    bool Less(const ModifierObject& other) const override { return *this < other; }
+    bool Less(const ModifierObject& other) const override;
     ~PlotYields() override;
 };
 

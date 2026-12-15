@@ -1,4 +1,10 @@
+#include "GameCore/Player/Districts/Production.hpp"
+#include "Serialization/PlayerID.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Tag/Repository.hpp"
 #include "Serialization/GameStream.hpp"
+#include "GameCore/Rules/Manager.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 
@@ -2267,3 +2273,9 @@ GameCore::Tutorial::Instance * Instance::GetTutorial() {
 }
 
 } // namespace GameCore::Context
+
+namespace Simulation::Initialization {
+
+bool ContextTrailers::ComponentOrder::operator()(GameCore::Player::ComponentID a, GameCore::Player::ComponentID b) const { return a.GetBits() < b.GetBits(); }
+
+} // namespace Simulation::Initialization

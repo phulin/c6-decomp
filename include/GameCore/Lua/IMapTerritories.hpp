@@ -22,8 +22,7 @@ protected:
     // XP2 declaration 0x2cceca0
     static int32_t lGetCount(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce9e50
-    static const char* GetInstanceName() { return "Territories"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

@@ -1,3 +1,5 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "ResearchFixture.hpp"
 #include "ConstructionFixture.hpp"
 #include "PlayerAmountEffectFixture.hpp"

@@ -1,4 +1,18 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/City/ProductionDiagnostics.hpp"
+#include "GameCore/City/ProjectProduction.hpp"
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Utilities/Estimates.hpp"
 #include "GameCore/Rules/Economic/Shared/Instance.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Utilities.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/BuildQueue.hpp"
@@ -42,6 +56,64 @@
 #include <cstring>
 #include <limits>
 #include <stdexcept>
+
+namespace GameCore::City {
+
+std::int32_t BuildQueueNode::Type(Simulation::ProductionKind kind) const {
+    return item.kind == kind ? item.index : other_types.at(static_cast<std::size_t>(kind));
+}
+
+BuildQueueNode::BuildQueueNode(Simulation::ProductionItem target, std::int32_t formation, std::int32_t location)
+    : item(target), formation(formation), plot(location) {}
+
+bool BuildQueue::AddFrontOrder(BuildQueueNode node) {
+    return AddOrder(node, Simulation::BuildInsertMode::front);
+}
+
+} // namespace GameCore::City
+
+namespace GameCore::City::Operations {
+
+BaseHandler::BaseHandler(std::uint32_t key) : BaseHandler() { hash = key; }
+
+} // namespace GameCore::City::Operations
+
+namespace Simulation {
+
+void BuildParameters::SetType(ProductionKind kind, std::int32_t id) {
+    if (item.kind == kind) item.index = id;
+    else other_types.at(static_cast<std::size_t>(kind)) = id;
+}
+
+// Linux XP2 RVA 0x2822960
+void BuildParameters::SetBuildingType(std::int32_t id) { SetType(ProductionKind::building, id); }
+
+// Linux XP2 RVA 0x2822970
+void BuildParameters::SetUnitType(std::int32_t id) { SetType(ProductionKind::unit, id); }
+
+// Linux XP2 RVA 0x2822990
+void BuildParameters::SetDistrictType(std::int32_t id) { SetType(ProductionKind::district, id); }
+
+// Linux XP2 RVA 0x28229a0
+void BuildParameters::SetProjectType(std::int32_t id) { SetType(ProductionKind::project, id); }
+
+// Linux XP2 RVA 0x2822980
+void BuildParameters::SetMilitaryFormationType(std::int32_t id) { formation = id; }
+
+// Linux XP2 RVA 0x2822950
+void BuildParameters::SetModifiers(std::uint32_t value) { modifiers = value; }
+
+// Linux XP2 RVA 0x1fe57c0
+void BuildParameters::SetLocation(PlotCoord location, const GameCore::Map::IInstance& map) {
+    raw_location = location;
+    const auto* p = location.IsValid() ? map.GetPlot(location) : nullptr;
+    plot = p ? p->index : -1;
+}
+
+CoastalBuildingCost::CoastalBuildingCost(const BuildingTerrain& terrain, WorkerCityID city, std::int32_t& count)
+    : terrain(terrain), city(city), count(count) {}
+
+} // namespace Simulation
 
 namespace GameCore::City {
 

@@ -1,4 +1,6 @@
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/RandomEvent.hpp"

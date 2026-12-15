@@ -3,7 +3,7 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Game/Climate/Manager.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Component.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -122,9 +122,9 @@ struct PlayerRandomDamageArray {
     std::vector<Simulation::RandomEvents::Id> districts{};
     // Summary view for existing event consumers and externally supplied damage.
     std::map<Simulation::RandomEvents::Id, Simulation::RandomEvents::Damage> totals{};
-    Simulation::RandomEvents::Damage& operator[](Simulation::RandomEvents::Id player) { return totals[player]; }
-    const Simulation::RandomEvents::Damage& at(Simulation::RandomEvents::Id player) const { return totals.at(player); }
-    bool empty() const { return totals.empty(); }
+    Simulation::RandomEvents::Damage& operator[](Simulation::RandomEvents::Id player);
+    const Simulation::RandomEvents::Damage& at(Simulation::RandomEvents::Id player) const;
+    bool empty() const;
 
     void add_count(Simulation::RandomEvents::Id player, Simulation::RandomEvents::Id slot, Simulation::RandomEvents::Id amount);
     void SendSignal(const Simulation::RandomEvents::Manager&, Simulation::RandomEvents::Id event) const;

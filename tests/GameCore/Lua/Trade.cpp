@@ -1,4 +1,6 @@
 #include "GameCoreLock.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Cache/Trade/Manager.hpp"
 #include "GameCore/Lua/ITradeManager.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"

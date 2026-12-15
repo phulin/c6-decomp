@@ -16,8 +16,7 @@ using StoredValue = std::conditional_t<std::is_same_v<std::remove_const_t<T>, un
 class Blackboard {
 public:
     struct JobHolder {
-        // Linux XP2 RVA 0x26c5190
-        JobHolder() : Jobs(nullptr) {}
+        JobHolder();
         ~JobHolder();
 
         int Turn;

@@ -1,3 +1,7 @@
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
@@ -31,7 +35,19 @@
 #include <string_view>
 #include <system_error>
 
+namespace GameCore::City {
+
+void Citizens::Initialize(const Instance& city, std::size_t yield_count) {
+    Initialize(&city, yield_count);
+}
+
+} // namespace GameCore::City
+
 namespace Simulation {
+
+City::City(std::int32_t population, std::int32_t food_q8) noexcept
+    : population(population) { growth.food_q8 = food_q8; }
+
 namespace {
 
 constexpr std::uint32_t luxury_class = 0xa9f06a65u;

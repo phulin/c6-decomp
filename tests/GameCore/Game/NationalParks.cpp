@@ -1,4 +1,7 @@
+#include "GameCore/City/Growth.hpp"
 #include "MapComponentFixture.hpp"
+#include "GameCore/XP2/Context/Instance.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 
 #include "GameCore/Unit/RockBand.hpp"

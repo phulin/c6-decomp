@@ -21,37 +21,22 @@ public:
     std::int32_t m_SeaPlotCountToLabel{};
     std::string m_MapSizeType{};
 
-    // Linux XP2 RVA 0x223ec50
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22e4c20
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x223ec60
-    void SetCO2For1DegreeTempRise(std::int32_t cO2For1DegreeTempRise) { m_CO2For1DegreeTempRise = cO2For1DegreeTempRise; }
-    // Linux XP2 RVA 0x223ec70
-    void SetDesertPlotCountToLabel(std::int32_t desertPlotCountToLabel) { m_DesertPlotCountToLabel = desertPlotCountToLabel; }
-    // Linux XP2 RVA 0x223ec80
-    void SetLakePlotCountToLabel(std::int32_t lakePlotCountToLabel) { m_LakePlotCountToLabel = lakePlotCountToLabel; }
-    // Linux XP2 RVA 0x223ec90
-    void SetMountainPlotCountToLabel(std::int32_t mountainPlotCountToLabel) { m_MountainPlotCountToLabel = mountainPlotCountToLabel; }
-    // Linux XP2 RVA 0x223eca0
-    void SetOceanPlotCountToLabel(std::int32_t oceanPlotCountToLabel) { m_OceanPlotCountToLabel = oceanPlotCountToLabel; }
-    // Linux XP2 RVA 0x223ecb0
-    void SetSeaPlotCountToLabel(std::int32_t seaPlotCountToLabel) { m_SeaPlotCountToLabel = seaPlotCountToLabel; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetCO2For1DegreeTempRise(std::int32_t cO2For1DegreeTempRise);
+    void SetDesertPlotCountToLabel(std::int32_t desertPlotCountToLabel);
+    void SetLakePlotCountToLabel(std::int32_t lakePlotCountToLabel);
+    void SetMountainPlotCountToLabel(std::int32_t mountainPlotCountToLabel);
+    void SetOceanPlotCountToLabel(std::int32_t oceanPlotCountToLabel);
+    void SetSeaPlotCountToLabel(std::int32_t seaPlotCountToLabel);
 
-    // Linux XP2 RVA 0x2973e30
-    [[nodiscard]] std::int32_t GetCO2For1DegreeTempRise() const { return m_CO2For1DegreeTempRise; }
-    // Linux XP2 RVA 0x2df27e0
-    [[nodiscard]] std::int32_t GetDesertPlotCountToLabel() const { return m_DesertPlotCountToLabel; }
-    // Linux XP2 RVA 0x2df2840
-    [[nodiscard]] std::int32_t GetLakePlotCountToLabel() const { return m_LakePlotCountToLabel; }
-    // Linux XP2 RVA 0x2df2780
-    [[nodiscard]] std::int32_t GetMountainPlotCountToLabel() const { return m_MountainPlotCountToLabel; }
-    // Linux XP2 RVA 0x2df29b0
-    [[nodiscard]] std::int32_t GetOceanPlotCountToLabel() const { return m_OceanPlotCountToLabel; }
-    // Linux XP2 RVA 0x2df2920
-    [[nodiscard]] std::int32_t GetSeaPlotCountToLabel() const { return m_SeaPlotCountToLabel; }
-    // Linux XP2 RVA 0x22e5150
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MapSizeTypeHash; }
+    [[nodiscard]] std::int32_t GetCO2For1DegreeTempRise() const;
+    [[nodiscard]] std::int32_t GetDesertPlotCountToLabel() const;
+    [[nodiscard]] std::int32_t GetLakePlotCountToLabel() const;
+    [[nodiscard]] std::int32_t GetMountainPlotCountToLabel() const;
+    [[nodiscard]] std::int32_t GetOceanPlotCountToLabel() const;
+    [[nodiscard]] std::int32_t GetSeaPlotCountToLabel() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetMapSizeType(const char * mapSizeType);
     Map_XP2();

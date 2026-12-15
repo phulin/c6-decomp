@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Diplomacy.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/Effects/DiplomacyConvertCity.hpp"
 #include "GameEffects/Effects/DiplomacyCulturalId.hpp"
 #include "GameEffects/Effects/DiplomacyTension.hpp"

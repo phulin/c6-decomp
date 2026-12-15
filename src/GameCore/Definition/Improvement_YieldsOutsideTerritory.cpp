@@ -27,3 +27,20 @@ const char* Improvement_YieldsOutsideTerritory::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x223d8f0
+    void Improvement_YieldsOutsideTerritory::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22e1740
+    void Improvement_YieldsOutsideTerritory::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22e1c70
+    [[nodiscard]] std::uint32_t Improvement_YieldsOutsideTerritory::GetTypeHash() const { return m_ImprovementTypeHash; }
+
+    // Linux XP2 RVA 0x289c440
+    [[nodiscard]] std::uint32_t Improvement_YieldsOutsideTerritory::GetImprovementTypeHash() const { return m_ImprovementTypeHash; }
+
+}

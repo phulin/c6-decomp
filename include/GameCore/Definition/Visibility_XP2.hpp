@@ -9,16 +9,11 @@ namespace GameCore::Definition {
 
 class Visibility_XP2 : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2277810
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x23180e0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2318610
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_VisibilityTypeHash; }
-    // Linux XP2 RVA 0x2277820
-    void SetIsEspionageViewAll(bool espionageViewAll) { m_EspionageViewAll = espionageViewAll; }
-    // Linux XP2 RVA 0x2277830
-    void SetIsEspionageViewCapital(bool espionageViewCapital) { m_EspionageViewCapital = espionageViewCapital; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    void SetIsEspionageViewAll(bool espionageViewAll);
+    void SetIsEspionageViewCapital(bool espionageViewCapital);
 
     void SetVisibilityType(const char * visibilityType);
     Visibility_XP2();

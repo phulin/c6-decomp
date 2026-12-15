@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Statement/OpenBorders.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 
 namespace GameCore::Diplomacy::Statement {
@@ -45,5 +46,9 @@ bool OpenBorders::GetNotificationText(Localization::String & kMessage, Localizat
 
 // Linux XP2 RVA 0x291b8e0
 OpenBorders::~OpenBorders() = default;
+
+void OpenBorders::ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    FromVariants(*this, fields, wars);
+}
 
 } // namespace GameCore::Diplomacy::Statement

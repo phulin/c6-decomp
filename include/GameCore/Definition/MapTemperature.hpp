@@ -10,18 +10,12 @@ namespace GameCore::Definition {
 
 class MapTemperature : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x223e960
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22e5450
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22e5980
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MapTemperatureTypeHash; }
-    // Linux XP2 RVA 0x2973ec0
-    [[nodiscard]] std::optional<float> GetAverageStartingTemperature() const { return m_AverageStartingTemperature; }
-    // Linux XP2 RVA 0x223e970
-    void SetAverageStartingTemperature(const std::optional<float>& averageStartingTemperature) { m_AverageStartingTemperature = averageStartingTemperature; }
-    // Linux XP2 RVA 0x223e980
-    void SetScale(const std::optional<float>& scale) { m_Scale = scale; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] std::optional<float> GetAverageStartingTemperature() const;
+    void SetAverageStartingTemperature(const std::optional<float>& averageStartingTemperature);
+    void SetScale(const std::optional<float>& scale);
 
     void SetDescription(const char * description);
     void SetMapTemperatureType(const char * mapTemperatureType);

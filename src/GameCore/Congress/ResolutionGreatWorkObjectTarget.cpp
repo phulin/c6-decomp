@@ -306,4 +306,7 @@ Serialization::IStream & ResolutionGreatWorkObjectTarget::Read(Serialization::IS
     xp2::unimplemented(0x2c5c1e0);
 }
 
+// Linux XP2 RVA 0x2c5bb70
+const char* ResolutionGreatWorkObjectTarget::GetResolutionTypeString() const { return "GreatWorkObjectType"; }
+
 } // namespace GameCore::Congress

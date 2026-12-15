@@ -74,4 +74,6 @@ bool Purchase::Start(const Simulation::CityCommandManager& manager, const Simula
     return manager.purchase && item && manager.purchase->StartBase(*item, manager.context);
 }
 
+bool Purchase::Supported() const { return true; }
+
 } // namespace GameCore::City::Commands

@@ -19,15 +19,11 @@ public:
     std::optional<std::string> m_PrereqImprovement{};
     std::optional<std::string> m_ResourceType{};
 
-    // Linux XP2 RVA 0x2243580
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22f1f60
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
-    // Linux XP2 RVA 0x285fe30
-    [[nodiscard]] std::uint32_t GetResourceTypeHash() const { return m_ResourceTypeHash; }
-    // Linux XP2 RVA 0x22f2490
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ProjectTypeHash; }
+    [[nodiscard]] std::uint32_t GetResourceTypeHash() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetPrereqImprovement(const char * prereqImprovement);
     void SetProjectType(const char * projectType);

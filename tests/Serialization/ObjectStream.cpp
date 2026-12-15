@@ -1,4 +1,5 @@
 #include "Serialization/ObjectStream.hpp"
+#include "GameCore/Player/Trade.hpp"
 
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definition/Belief.hpp"

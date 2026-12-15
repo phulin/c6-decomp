@@ -16,15 +16,11 @@ public:
     std::string m_ImprovementType{};
     std::string m_RandomEventType{};
 
-    // Linux XP2 RVA 0x229cfc0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2246110
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22fa840
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
-    // Linux XP2 RVA 0x29740b0
-    [[nodiscard]] const char* GetImprovementType() const { return m_ImprovementType.c_str(); }
+    [[nodiscard]] const char* GetImprovementType() const;
 
     void SetImprovementType(const char * improvementType);
     void SetRandomEventType(const char * randomEventType);

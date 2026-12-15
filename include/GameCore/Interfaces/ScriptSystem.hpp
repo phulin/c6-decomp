@@ -2,7 +2,7 @@
 
 #include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include <algorithm>
 
 namespace GameCore::Lua {

@@ -1,4 +1,5 @@
 #include "FixedPointT.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/Effects/AdjustUnitDisasterCharges.hpp"
 

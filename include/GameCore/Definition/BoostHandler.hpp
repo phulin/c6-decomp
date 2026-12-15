@@ -10,22 +10,14 @@ namespace GameCore::Definition {
 
 class BoostHandler : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x21136b0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22244d0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22afea0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2113a30
-    [[nodiscard]] std::uint32_t GetOperationNameHash() const { return m_OperationNameHash; }
-    // Linux XP2 RVA 0x2113a40
-    [[nodiscard]] std::uint32_t GetUniquenessTagHash() const { return m_UniquenessTagHash; }
-    // Linux XP2 RVA 0x2113a50
-    [[nodiscard]] std::uint32_t GetWinnowFunctionHash() const { return m_WinnowFunctionHash; }
-    // Linux XP2 RVA 0x21136a0
-    [[nodiscard]] const BoostName* GetBoostTypeReference() const { return m_BoostTypeReference; }
-    // Linux XP2 RVA 0x22845a0
-    void SetBoostTypeReference(const BoostName* boostTypeReference) { m_BoostTypeReference = boostTypeReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetOperationNameHash() const;
+    [[nodiscard]] std::uint32_t GetUniquenessTagHash() const;
+    [[nodiscard]] std::uint32_t GetWinnowFunctionHash() const;
+    [[nodiscard]] const BoostName* GetBoostTypeReference() const;
+    void SetBoostTypeReference(const BoostName* boostTypeReference);
 
     const char * GetBehaviorTree() const;
     void SetBehaviorTree(const char * behaviorTree);

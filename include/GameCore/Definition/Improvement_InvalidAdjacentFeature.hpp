@@ -18,19 +18,13 @@ public:
     const Feature* m_FeatureReference{};
     const Improvement* m_ImprovementReference{};
 
-    // Linux XP2 RVA 0x2297430
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x223be40
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22de690
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2298b50
-    void SetFeatureReference(const Feature* featureReference) { m_FeatureReference = featureReference; }
-    // Linux XP2 RVA 0x2298b80
-    void SetImprovementReference(const Improvement* improvementReference) { m_ImprovementReference = improvementReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetFeatureReference(const Feature* featureReference);
+    void SetImprovementReference(const Improvement* improvementReference);
 
-    // Linux XP2 RVA 0x2a3e4a0
-    [[nodiscard]] const Feature* GetFeatureReference() const { return m_FeatureReference; }
+    [[nodiscard]] const Feature* GetFeatureReference() const;
 
     void SetFeatureType(const char * featureType);
     void SetImprovementType(const char * improvementType);

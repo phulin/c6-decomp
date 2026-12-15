@@ -47,7 +47,7 @@ boost requirements and other subscribers remain external.
 
 ## Placement definitions and observer changes
 
-`LoadPlacementRows` in [Instance.hpp](../include/GameCore/Rules/Improvements/Instance.hpp)
+`LoadPlacementRows` in [Placement.hpp](../include/Simulation/Builder/Placement.hpp)
 accepts prehashed terrain and feature placement rows. Supply the technology
 hashes in collection order and the civic hashes on their definitions. The
 loader performs the two sets of first-match scans from `0x2a398f0` and

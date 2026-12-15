@@ -44,3 +44,35 @@ const char* Trait::GetTraitType() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2282a00
+    [[nodiscard]] std::int32_t Trait::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22729f0
+    void Trait::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x230c7f0
+    void Trait::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2272a00
+    void Trait::SetIsInternalOnly(bool internalOnly) { m_InternalOnly = internalOnly; }
+
+    // Linux XP2 RVA 0x2915680
+    [[nodiscard]] const TraitModifierReferenceCollection& Trait::GetModifierCollection() const { return m_ModifierCollection; }
+
+    // Linux XP2 RVA 0x23235e0
+    void Trait::SetModifierCollection(TraitModifierReferenceCollection&& modifierCollection) { m_ModifierCollection = std::move(modifierCollection); }
+
+    // Linux XP2 RVA 0x29d3d00
+    [[nodiscard]] const char* Trait::GetName() const { return m_Name ? m_Name->c_str() : nullptr; }
+
+    // Linux XP2 RVA 0x263d670
+    [[nodiscard]] std::uint32_t Trait::GetTraitTypeHash() const { return m_TraitTypeHash; }
+
+    // Linux XP2 RVA 0x230cd20
+    [[nodiscard]] std::uint32_t Trait::GetTypeHash() const { return m_TraitTypeHash; }
+
+}

@@ -10,16 +10,11 @@ namespace GameCore::Definition {
 
 class CityName : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2289b20
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2228510
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22b5ba0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2228520
-    void SetID(const std::optional<std::int32_t>& iD) { m_ID = iD; }
-    // Linux XP2 RVA 0x2228530
-    void SetSortIndex(std::int32_t sortIndex) { m_SortIndex = sortIndex; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetID(const std::optional<std::int32_t>& iD);
+    void SetSortIndex(std::int32_t sortIndex);
 
     void SetCityName(const char * cityName);
     void SetCivilizationType(const char * civilizationType);

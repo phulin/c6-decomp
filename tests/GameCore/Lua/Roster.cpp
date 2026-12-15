@@ -1,3 +1,6 @@
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/Lua/IPlayerManager.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Districts.hpp"

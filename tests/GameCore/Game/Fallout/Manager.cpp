@@ -1,4 +1,6 @@
 #include "MapComponentFixture.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 
 #include "GameCore/Map/Instance.hpp"

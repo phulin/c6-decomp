@@ -1,3 +1,6 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Citizens.hpp"
 #include "GameCore/Unit/Operations/RestRepair.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"

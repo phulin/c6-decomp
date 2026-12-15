@@ -68,4 +68,10 @@ int32_t IUnitTrade::lGetLastDestinationTradeCityComponentID(lua_State * L) {
 // Linux XP2 RVA 0x27b4a70
 IUnitTrade::IUnitTrade() = default;
 
+// Linux XP2 RVA 0x27af6d0
+const char* IUnitTrade::GetTypeName() { return "CacheUnitTrade"; }
+
+// Linux XP2 RVA 0x27b4970
+void IUnitTrade::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

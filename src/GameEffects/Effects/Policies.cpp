@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/Policies.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

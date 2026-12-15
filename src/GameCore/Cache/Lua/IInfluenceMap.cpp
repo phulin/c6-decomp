@@ -44,4 +44,10 @@ int32_t IInfluenceMap::lFind(lua_State * L) {
 // Linux XP2 RVA 0x2797800
 IInfluenceMap::IInfluenceMap() = default;
 
+// Linux XP2 RVA 0x2797760
+void IInfluenceMap::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2797920
+const char* IInfluenceMap::GetTypeName() { return "CacheInfluenceMap"; }
+
 } // namespace GameCore::Cache::Lua

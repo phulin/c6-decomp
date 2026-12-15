@@ -27,3 +27,23 @@ const char* Happiness_XP1::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2239900
+    void Happiness_XP1::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22dc240
+    void Happiness_XP1::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2239910
+    void Happiness_XP1::SetIdentityPerTurnChange(std::int32_t identityPerTurnChange) { m_IdentityPerTurnChange = identityPerTurnChange; }
+
+    // Linux XP2 RVA 0x2be5940
+    [[nodiscard]] std::int32_t Happiness_XP1::GetIdentityPerTurnChange() const { return m_IdentityPerTurnChange; }
+
+    // Linux XP2 RVA 0x22dc770
+    [[nodiscard]] std::uint32_t Happiness_XP1::GetTypeHash() const { return m_HappinessTypeHash; }
+
+}

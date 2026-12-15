@@ -1,5 +1,5 @@
 #include "GameCore/Exports/MapImprovement.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
 namespace GameCore::Exports {
 

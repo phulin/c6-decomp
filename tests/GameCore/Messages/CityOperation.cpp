@@ -1,3 +1,5 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Player/Processor.hpp"

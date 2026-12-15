@@ -1,3 +1,6 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "ResearchFixture.hpp"
 #include "GameEffects/Requirements/City.hpp"
 #include "GameEffects/Requirements/PlayerDistrictThreshold.hpp"

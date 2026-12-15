@@ -1,4 +1,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Requirements/PlayerIsSuzerainOfX.hpp"
 #include "GameEffects/Requirements/Envoy.hpp"
@@ -13,6 +16,39 @@
 #include "GameCore/Player/Stats.hpp"
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x25ccf70
+PlayerIsSuzerainXType::PlayerIsSuzerainXType(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys, Int leader,
+    Int amount_q8)
+    : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys), leader_(leader), amount_(amount_q8 >> 8) {}
+
+// Linux XP2 RVA 0x2517d20
+PlayerCityStateProtector::PlayerCityStateProtector(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::EnvoyQueries& envoys,
+    Simulation::Requirements::WarCountBounds bounds)
+    : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys), bounds_(bounds) {}
+
+// Linux XP2 RVA 0x25bcc40
+PlayerCompetingMinors::PlayerCompetingMinors(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys, Int percent_q8)
+    : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys), percent_(percent_q8 >> 8) {}
+
+// Linux XP2 RVA 0x25ce010
+PlayerNotCompetingMinors::PlayerNotCompetingMinors(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys)
+    : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys) {}
+
+// Linux XP2 RVA 0x25bd460
+PlayerConqueringAllyingMinors::PlayerConqueringAllyingMinors(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys)
+    : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys) {}
+
+// Linux XP2 RVA 0x25ce840
+PlayerNotInvolvedMinors::PlayerNotInvolvedMinors(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys)
+    : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys) {}
 
 namespace {
 const Simulation::Influence::EnvoyOrders* Envoys(const IRequirement::Object& context) {
@@ -218,6 +254,9 @@ void PlayerCityStateProtector::OnTurnStarted(View player) {
 } // namespace GameEffects::Requirements
 
 namespace Simulation::Requirements {
+
+EnvoyRequirement::EnvoyRequirement(PlayerQueries queries, EnvoyQueries& envoys)
+    : RelationRequirement(std::move(queries), envoys.world), envoys_(envoys) {}
 
 // Linux XP2 RVA 0x2aacc20
 bool EnvoyQueries::HasConqueredMinor(Int subject) const {

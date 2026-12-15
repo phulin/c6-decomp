@@ -25,8 +25,7 @@ protected:
     // XP2 declaration 0x278d700
     static int32_t lGetPlayerDarkAgeThresholdBreakdown(lua_State * L);
 public:
-    // Linux XP2 RVA 0x278dae0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     // XP2 declaration 0x278daf0
     // DWARF: static String::Basic GetTextForEraScoreType(GameCore::Cache::Game::Eras * pkInstance, GameCore::Game::Eras::EraScoreTypes eEraScoreType, GameCore::PlayerTypes ePlayer, bool bForPreviousEra);
@@ -75,8 +74,7 @@ protected:
     // XP2 declaration 0x278e8a0
     static int32_t lGetFinalEra(lua_State * L);
 public:
-    // Linux XP2 RVA 0x278eb80
-    static const char* GetTypeName() { return "CacheGameEras"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Cache::Lua

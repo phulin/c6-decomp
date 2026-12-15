@@ -1,3 +1,4 @@
+#include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Lua/IFreeCities.hpp"
 #include "GameCore/Lua/IGameConfiguration.hpp"
 #include "GameCore/Lua/IMapConfiguration.hpp"

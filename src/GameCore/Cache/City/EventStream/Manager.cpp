@@ -1,4 +1,5 @@
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/Manager.hpp"
 #include "GameCore/Cache/CityBuildQueue/EventStream/Manager.hpp"

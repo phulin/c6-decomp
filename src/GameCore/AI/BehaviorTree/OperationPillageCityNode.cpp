@@ -1,4 +1,6 @@
 #include "GameCore/AI/BehaviorTree/OperationPillageCityNode.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "Simulation/OperationActors.hpp"

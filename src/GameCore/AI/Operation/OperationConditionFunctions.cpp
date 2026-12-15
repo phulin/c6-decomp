@@ -1,4 +1,5 @@
 #include "GameCore/AI/Operation/OperationConditionFunctions.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/City/Transfer.hpp"

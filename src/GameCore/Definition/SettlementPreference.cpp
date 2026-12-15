@@ -28,3 +28,23 @@ const char* SettlementPreference::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x210a4a0
+    [[nodiscard]] std::int32_t SettlementPreference::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x226e500
+    void SettlementPreference::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x210a490
+    [[nodiscard]] std::uint32_t SettlementPreference::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x2304ca0
+    void SettlementPreference::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x23051c0
+    [[nodiscard]] std::uint32_t SettlementPreference::GetTypeHash() const { return m_PreferenceTypeHash; }
+
+}

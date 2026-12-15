@@ -9,7 +9,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x2435360
 class PlayerTypeMatches : public ConstRequirement {
 public:
-    explicit PlayerTypeMatches(Simulation::Requirements::PlayerQueries queries) : queries_(std::move(queries)) {}
+    explicit PlayerTypeMatches(Simulation::Requirements::PlayerQueries queries);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 private:
     Simulation::Requirements::PlayerQueries queries_;

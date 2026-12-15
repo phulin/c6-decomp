@@ -18,7 +18,7 @@ public:
     void Uninitialize();
     void AddNewTradeUnit(GameCore::Unit::Instance * unit);
     void UnlockNewRoute(GameCore::RouteTypes route);
-    GameCore::RouteTypes bestRoad() const { return m_bestTechDrivenRoad; }
+    GameCore::RouteTypes bestRoad() const;
 private:
     friend GameCore::AI::Economic;
     void ManageTradeRoutes(GameCore::AI::Economic * econ);

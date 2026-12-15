@@ -10,26 +10,16 @@ namespace GameCore::Definition {
 
 class PlotEvalCondition : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2113010
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2241620
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2113000
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22ef000
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22ef520
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ConditionTypeHash; }
-    // Linux XP2 RVA 0x2126cc0
-    [[nodiscard]] std::int32_t GetGoodValue() const { return m_GoodValue; }
-    // Linux XP2 RVA 0x2241630
-    void SetGoodValue(std::int32_t goodValue) { m_GoodValue = goodValue; }
-    // Linux XP2 RVA 0x2126bc0
-    [[nodiscard]] std::int32_t GetPoorValue() const { return m_PoorValue; }
-    // Linux XP2 RVA 0x2241640
-    void SetPoorValue(std::int32_t poorValue) { m_PoorValue = poorValue; }
-    // Linux XP2 RVA 0x2241650
-    void SetValue(std::int32_t value) { m_Value = value; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] std::int32_t GetGoodValue() const;
+    void SetGoodValue(std::int32_t goodValue);
+    [[nodiscard]] std::int32_t GetPoorValue() const;
+    void SetPoorValue(std::int32_t poorValue);
+    void SetValue(std::int32_t value);
 
     const char * GetPoorTooltipString() const;
     const char * GetGoodTooltipString() const;

@@ -1,4 +1,8 @@
+#include "GameCore/City/Districts/Production.hpp"
 #include "GameEffects/GameEvents.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameEffects/Requirements/City.hpp"

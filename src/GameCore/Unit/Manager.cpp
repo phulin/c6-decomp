@@ -1,4 +1,10 @@
 #include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Reporting/Notification/PromoteUnit.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "Simulation/Components/Game.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -79,6 +85,8 @@ Manager::Manager(GameCore::City::Placement& state) : world(state) {}
 
 // Linux XP2 RVA 0x26aee60
 void Manager::Initialize(Simulation::Components::Game* parent) { game = parent; }
+
+void Manager::Initialize() { Initialize(world.grants.game.components); }
 
 // Linux XP2 RVA 0x26aee70
 void Manager::Uninitialize() {}

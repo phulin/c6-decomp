@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c630a0
     ~ResolutionPolicyTarget() = default;
 
-    // Linux XP2 RVA 0x2c5a6a0
-    const char* GetResolutionTypeString() const override { return "PolicyType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c5a700
     String::Basic GetTargetStringForUI() const override;

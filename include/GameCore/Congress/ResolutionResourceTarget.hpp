@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c62ce0
     ~ResolutionResourceTarget() = default;
 
-    // Linux XP2 RVA 0x2c591f0
-    const char* GetResolutionTypeString() const override { return "ResourceType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c59250
     String::Basic GetTargetStringForUI() const override;

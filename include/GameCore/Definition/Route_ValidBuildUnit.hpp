@@ -18,21 +18,14 @@ public:
     const Route* m_RouteReference{};
     const Unit* m_UnitReference{};
 
-    // Linux XP2 RVA 0x23206c0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x226d720
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2301580
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2320a80
-    void SetRouteReference(const Route* routeReference) { m_RouteReference = routeReference; }
-    // Linux XP2 RVA 0x2320ab0
-    void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetRouteReference(const Route* routeReference);
+    void SetUnitReference(const Unit* unitReference);
 
-    // Linux XP2 RVA 0x2d992c0
-    [[nodiscard]] const Route* GetRouteReference() const { return m_RouteReference; }
-    // Linux XP2 RVA 0x2d992b0
-    [[nodiscard]] const Unit* GetUnitReference() const { return m_UnitReference; }
+    [[nodiscard]] const Route* GetRouteReference() const;
+    [[nodiscard]] const Unit* GetUnitReference() const;
 
     void SetRouteType(const char * routeType);
     void SetUnitType(const char * unitType);

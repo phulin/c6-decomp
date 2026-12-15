@@ -10,6 +10,30 @@
 
 namespace Simulation::Modifiers {
 
+DefinitionRef::DefinitionRef(Definition value) : definition(std::move(value)) {}
+
+const GameEffects::ModifierId& DefinitionRef::GetId() const { return definition->GetId(); }
+
+GameEffects::ModifierTypeId DefinitionRef::GetTypeId() const { return definition->GetTypeId(); }
+
+bool DefinitionRef::IsPermanent() const { return definition->IsPermanent(); }
+
+bool DefinitionRef::IsRunOnce() const { return definition->IsRunOnce(); }
+
+bool DefinitionRef::IsNewOnly() const { return definition->IsNewOnly(); }
+
+bool DefinitionRef::IsRepeatable() const { return definition->IsRepeatable(); }
+
+std::uint16_t DefinitionRef::GetOwnerStackLimit() const { return definition->GetOwnerStackLimit(); }
+
+std::uint16_t DefinitionRef::GetSubjectStackLimit() const { return definition->GetSubjectStackLimit(); }
+
+const GameEffects::ArgumentList& DefinitionRef::GetArguments() const { return definition->GetArguments(); }
+
+const GameEffects::RequirementSetId& DefinitionRef::GetOwnerRequirementSetId() const { return definition->GetOwnerRequirementSetId(); }
+
+const GameEffects::RequirementSetId& DefinitionRef::GetSubjectRequirementSetId() const { return definition->GetSubjectRequirementSetId(); }
+
 // Linux XP2 RVA 0x2326da0
 LexicalConversion::Type LexicalConversion::GetLexicalType(const std::string& value) {
     if (value.empty()) return Null;

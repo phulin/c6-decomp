@@ -15,26 +15,17 @@ public:
     std::int32_t m_Weight{};
     std::string m_DirectionType{};
 
-    // Linux XP2 RVA 0x2241f80
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22f0e30
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2241f90
-    void SetMaximumLatitude(std::int32_t maximumLatitude) { m_MaximumLatitude = maximumLatitude; }
-    // Linux XP2 RVA 0x2241fa0
-    void SetMinimumLatitude(std::int32_t minimumLatitude) { m_MinimumLatitude = minimumLatitude; }
-    // Linux XP2 RVA 0x2241fb0
-    void SetWeight(std::int32_t weight) { m_Weight = weight; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetMaximumLatitude(std::int32_t maximumLatitude);
+    void SetMinimumLatitude(std::int32_t minimumLatitude);
+    void SetWeight(std::int32_t weight);
 
-    // Linux XP2 RVA 0x2974800
-    [[nodiscard]] const char* GetDirectionType() const { return m_DirectionType.c_str(); }
+    [[nodiscard]] const char* GetDirectionType() const;
 
-    // Linux XP2 RVA 0x2974820
-    [[nodiscard]] std::int32_t GetMaximumLatitude() const { return m_MaximumLatitude; }
-    // Linux XP2 RVA 0x2974810
-    [[nodiscard]] std::int32_t GetMinimumLatitude() const { return m_MinimumLatitude; }
-    // Linux XP2 RVA 0x2974830
-    [[nodiscard]] std::int32_t GetWeight() const { return m_Weight; }
+    [[nodiscard]] std::int32_t GetMaximumLatitude() const;
+    [[nodiscard]] std::int32_t GetMinimumLatitude() const;
+    [[nodiscard]] std::int32_t GetWeight() const;
 
     void SetDirectionType(const char * directionType);
     PrevailingWind();

@@ -13,4 +13,8 @@ MovementNode::MovementNode() : m_iPortalSource(-1), m_iPortalDestination(-1) {}
 // Linux XP2 RVA 0x2807d60
 MovementNode::MovementNode(MovementNode&&) = default;
 
+short MovementNode::PortalSource() const { return m_iPortalSource; }
+
+short MovementNode::PortalDestination() const { return m_iPortalDestination; }
+
 } // namespace GameCore::Cache::Unit

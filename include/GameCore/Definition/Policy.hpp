@@ -27,47 +27,28 @@ public:
     const Technology* m_PrereqTechReference{};
     const GovernmentSlot* m_SlotReference{};
 
-    // Linux XP2 RVA 0x210c7d0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2241750
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ef820
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2241760
-    void SetIsExplicitUnlock(bool explicitUnlock) { m_ExplicitUnlock = explicitUnlock; }
-    // Linux XP2 RVA 0x2241770
-    void SetIsRequiresGovernmentUnlock(const std::optional<bool>& requiresGovernmentUnlock) { m_RequiresGovernmentUnlock = requiresGovernmentUnlock; }
-    // Linux XP2 RVA 0x229aa20
-    void SetPolicyModifiers(PolicyModifierReferenceCollection&& policyModifiers) { m_PolicyModifiers = std::move(policyModifiers); }
-    // Linux XP2 RVA 0x229aae0
-    void SetPrereqCivicReference(const Civic* prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
-    // Linux XP2 RVA 0x229ab10
-    void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
-    // Linux XP2 RVA 0x229ab40
-    void SetSlotReference(const GovernmentSlot* slotReference) { m_SlotReference = slotReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetIsExplicitUnlock(bool explicitUnlock);
+    void SetIsRequiresGovernmentUnlock(const std::optional<bool>& requiresGovernmentUnlock);
+    void SetPolicyModifiers(PolicyModifierReferenceCollection&& policyModifiers);
+    void SetPrereqCivicReference(const Civic* prereqCivicReference);
+    void SetPrereqTechReference(const Technology* prereqTechReference);
+    void SetSlotReference(const GovernmentSlot* slotReference);
 
-    // Linux XP2 RVA 0x2a80e60
-    [[nodiscard]] std::optional<bool> IsRequiresGovernmentUnlock() const { return m_RequiresGovernmentUnlock; }
+    [[nodiscard]] std::optional<bool> IsRequiresGovernmentUnlock() const;
 
-    // Linux XP2 RVA 0x203b140
-    [[nodiscard]] const char* GetPolicyType() const { return m_PolicyType.c_str(); }
-    // Linux XP2 RVA 0x20368f0
-    [[nodiscard]] const Civic* GetPrereqCivicReference() const { return m_PrereqCivicReference; }
-    // Linux XP2 RVA 0x26ae220
-    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
-    // Linux XP2 RVA 0x2036800
-    [[nodiscard]] const GovernmentSlot* GetSlotReference() const { return m_SlotReference; }
-    // Linux XP2 RVA 0x231d480
-    [[nodiscard]] const char* GetTypeName() const { return m_PolicyType.c_str(); }
-    // Linux XP2 RVA 0x2a80e50
-    [[nodiscard]] bool IsExplicitUnlock() const { return m_ExplicitUnlock; }
+    [[nodiscard]] const char* GetPolicyType() const;
+    [[nodiscard]] const Civic* GetPrereqCivicReference() const;
+    [[nodiscard]] const Technology* GetPrereqTechReference() const;
+    [[nodiscard]] const GovernmentSlot* GetSlotReference() const;
+    [[nodiscard]] const char* GetTypeName() const;
+    [[nodiscard]] bool IsExplicitUnlock() const;
 
-    // Linux XP2 RVA 0x20364d0
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x21d5fb0
-    [[nodiscard]] std::uint32_t GetPolicyTypeHash() const { return m_PolicyTypeHash; }
-    // Linux XP2 RVA 0x2036890
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_PolicyTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetPolicyTypeHash() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetDescription(const char * description);
     void SetGovernmentSlotType(const char * governmentSlotType);

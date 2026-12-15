@@ -22,8 +22,7 @@ protected:
     // XP2 declaration 0x2cbe430
     static int32_t lApplyEvent(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce9b50
-    static const char* GetInstanceName() { return "GameRandomEvents"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

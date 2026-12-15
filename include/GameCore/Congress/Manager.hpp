@@ -9,8 +9,8 @@
 #include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
 
-#include "GameCore/Game/Components.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/Player/Component/IInstance.hpp"
+#include "Simulation/Economic.hpp"
 #include "GameCore/Random.hpp"
 
 #include <array>
@@ -182,7 +182,7 @@ struct Congress : Component::IInstance {
     void Initialize(Instance&);
     void Uninitialize() override;
     void Reset();
-    void ResetPlayer() override { Reset(); }
+    void ResetPlayer() override;
     void Reset(Simulation::Congress::BonusTables);
     void ResetTables(unsigned bonuses, unsigned slots);
     void ChangeWantsCongressToMeet(bool value);
@@ -229,9 +229,9 @@ namespace Simulation::Congress {
 struct PlayerBinding final : GameCore::Player::Component::IInstance {
     GameCore::Congress::Manager& session;
     GameCore::Player::Congress* state = nullptr;
-    explicit PlayerBinding(GameCore::Congress::Manager& manager) : session(manager) {}
+    explicit PlayerBinding(GameCore::Congress::Manager& manager);
     void InitializePlayer(Int id) override;
-    void Uninitialize() override { state = nullptr; }
+    void Uninitialize() override;
 };
 
 struct ResolutionEffect { Int option; std::string modifier; };
@@ -349,138 +349,42 @@ struct ResolutionTarget {
 
     // Each concrete target overrides just its own pair. The other overloads
     // retain the base hash conversion and the per-type static empty vector.
-    // Linux XP2 RVA 0x2c61480
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const PlayerTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::player, value);
-    }
-    // Linux XP2 RVA 0x2c610a0
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const ReligionTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::religion, value);
-    }
-    // Linux XP2 RVA 0x2c610d0
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const ResourceTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::resource, value);
-    }
-    // Linux XP2 RVA 0x2c61100
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const UnitPromotionClassTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::promotion_class, value);
-    }
-    // Linux XP2 RVA 0x2c61130
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const DistrictTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::district, value);
-    }
-    // Linux XP2 RVA 0x2c61160
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const PolicyTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::policy, value);
-    }
-    // Linux XP2 RVA 0x2c61190
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const GovernmentTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::government, value);
-    }
-    // Linux XP2 RVA 0x2c611c0
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const ProjectTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::project, value);
-    }
-    // Linux XP2 RVA 0x2c611f0
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const GreatWorkObjectTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::great_work_object, value);
-    }
-    // Linux XP2 RVA 0x2c61220
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const GreatPersonClassTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::great_person_class, value);
-    }
-    // Linux XP2 RVA 0x2c61250
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const MinorCivBonusTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::minor_civ_bonus, value);
-    }
-    // Linux XP2 RVA 0x2c61280
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const GovernorTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::governor, value);
-    }
-    // Linux XP2 RVA 0x2c612b0
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const YieldTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::yield, value);
-    }
-    // Linux XP2 RVA 0x2c612e0
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const BuildingTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::building, value);
-    }
-    // Linux XP2 RVA 0x2c61310
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const FeatureTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::feature, value);
-    }
-    // Linux XP2 RVA 0x2c61340
-    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const UnitOperationTypes& value) {
-        SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::unit_operation, value);
-    }
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const PlayerTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const ReligionTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const ResourceTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const UnitPromotionClassTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const DistrictTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const PolicyTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const GovernmentTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const ProjectTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const GreatWorkObjectTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const GreatPersonClassTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const MinorCivBonusTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const GovernorTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const YieldTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const BuildingTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const FeatureTypes& value);
+    virtual void SubmitTarget(const Manager& m, PlayerTypes p, const UnitOperationTypes& value);
 
     virtual void SetFinalTarget(std::uint32_t index) = 0;
     virtual void SetPlayerChoiceToDefault(PlayerTypes player) = 0;
 
-    // Linux XP2 RVA 0x2c614b0
-    virtual const Options<PlayerTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, PlayerTypes) {
-        return EmptyTargets<PlayerTypes>();
-    }
-    // Linux XP2 RVA 0x2c61380
-    virtual const Options<ReligionTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, ReligionTypes) {
-        return EmptyTargets<ReligionTypes>();
-    }
-    // Linux XP2 RVA 0x2c61390
-    virtual const Options<ResourceTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, ResourceTypes) {
-        return EmptyTargets<ResourceTypes>();
-    }
-    // Linux XP2 RVA 0x2c613a0
-    virtual const Options<UnitPromotionClassTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, UnitPromotionClassTypes) {
-        return EmptyTargets<UnitPromotionClassTypes>();
-    }
-    // Linux XP2 RVA 0x2c613b0
-    virtual const Options<DistrictTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, DistrictTypes) {
-        return EmptyTargets<DistrictTypes>();
-    }
-    // Linux XP2 RVA 0x2c613c0
-    virtual const Options<PolicyTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, PolicyTypes) {
-        return EmptyTargets<PolicyTypes>();
-    }
-    // Linux XP2 RVA 0x2c613d0
-    virtual const Options<GovernmentTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, GovernmentTypes) {
-        return EmptyTargets<GovernmentTypes>();
-    }
-    // Linux XP2 RVA 0x2c613e0
-    virtual const Options<ProjectTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, ProjectTypes) {
-        return EmptyTargets<ProjectTypes>();
-    }
-    // Linux XP2 RVA 0x2c613f0
-    virtual const Options<GreatWorkObjectTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, GreatWorkObjectTypes) {
-        return EmptyTargets<GreatWorkObjectTypes>();
-    }
-    // Linux XP2 RVA 0x2c61400
-    virtual const Options<GreatPersonClassTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, GreatPersonClassTypes) {
-        return EmptyTargets<GreatPersonClassTypes>();
-    }
-    // Linux XP2 RVA 0x2c61410
-    virtual const Options<MinorCivBonusTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, MinorCivBonusTypes) {
-        return EmptyTargets<MinorCivBonusTypes>();
-    }
-    // Linux XP2 RVA 0x2c61420
-    virtual const Options<GovernorTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, GovernorTypes) {
-        return EmptyTargets<GovernorTypes>();
-    }
-    // Linux XP2 RVA 0x2c61430
-    virtual const Options<YieldTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, YieldTypes) {
-        return EmptyTargets<YieldTypes>();
-    }
-    // Linux XP2 RVA 0x2c61440
-    virtual const Options<BuildingTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, BuildingTypes) {
-        return EmptyTargets<BuildingTypes>();
-    }
-    // Linux XP2 RVA 0x2c61450
-    virtual const Options<FeatureTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, FeatureTypes) {
-        return EmptyTargets<FeatureTypes>();
-    }
-    // Linux XP2 RVA 0x2c61460
-    virtual const Options<UnitOperationTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, UnitOperationTypes) {
-        return EmptyTargets<UnitOperationTypes>();
-    }
+    virtual const Options<PlayerTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, PlayerTypes);
+    virtual const Options<ReligionTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, ReligionTypes);
+    virtual const Options<ResourceTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, ResourceTypes);
+    virtual const Options<UnitPromotionClassTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, UnitPromotionClassTypes);
+    virtual const Options<DistrictTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, DistrictTypes);
+    virtual const Options<PolicyTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, PolicyTypes);
+    virtual const Options<GovernmentTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, GovernmentTypes);
+    virtual const Options<ProjectTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, ProjectTypes);
+    virtual const Options<GreatWorkObjectTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, GreatWorkObjectTypes);
+    virtual const Options<GreatPersonClassTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, GreatPersonClassTypes);
+    virtual const Options<MinorCivBonusTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, MinorCivBonusTypes);
+    virtual const Options<GovernorTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, GovernorTypes);
+    virtual const Options<YieldTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, YieldTypes);
+    virtual const Options<BuildingTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, BuildingTypes);
+    virtual const Options<FeatureTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, FeatureTypes);
+    virtual const Options<UnitOperationTypes>& GetPossibleResolutionTargetsFor(PlayerTypes, UnitOperationTypes);
 
     virtual void GetPossibleResolutionTargetHashesFor(const Manager&, PlayerTypes, std::vector<std::uint32_t>&) = 0;
     virtual void SetPossibleResolutionTargetsByHashFor(const Manager&, PlayerTypes, std::span<const std::uint32_t>) = 0;

@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 

@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c63320
     ~ResolutionProjectTarget() = default;
 
-    // Linux XP2 RVA 0x2c5b480
-    const char* GetResolutionTypeString() const override { return "ProjectType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c5b4e0
     String::Basic GetTargetStringForUI() const override;

@@ -46,3 +46,74 @@ const char* Project_XP2::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x229ba20
+    [[nodiscard]] std::int32_t Project_XP2::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2243930
+    void Project_XP2::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22f32b0
+    void Project_XP2::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2243940
+    void Project_XP2::SetIsFullyPoweredWhileActive(const std::optional<bool>& fullyPoweredWhileActive) { m_FullyPoweredWhileActive = fullyPoweredWhileActive; }
+
+    // Linux XP2 RVA 0x2243950
+    void Project_XP2::SetMaxSimultaneousInstances(const std::optional<std::int32_t>& maxSimultaneousInstances) { m_MaxSimultaneousInstances = maxSimultaneousInstances; }
+
+    // Linux XP2 RVA 0x2243960
+    void Project_XP2::SetReligiousPressureModifier(std::int32_t religiousPressureModifier) { m_ReligiousPressureModifier = religiousPressureModifier; }
+
+    // Linux XP2 RVA 0x2243970
+    void Project_XP2::SetRequiredPowerWhileActive(std::int32_t requiredPowerWhileActive) { m_RequiredPowerWhileActive = requiredPowerWhileActive; }
+
+    // Linux XP2 RVA 0x2243980
+    void Project_XP2::SetIsUnlocksFromEffect(bool unlocksFromEffect) { m_UnlocksFromEffect = unlocksFromEffect; }
+
+    // Linux XP2 RVA 0x21d61d0
+    [[nodiscard]] const Project_BuildingCostReferenceCollection& Project_XP2::GetBuildingCostCollectionReference() const { return m_BuildingCostCollectionReference; }
+
+    // Linux XP2 RVA 0x229bcf0
+    void Project_XP2::SetBuildingCostCollectionReference(Project_BuildingCostReferenceCollection&& buildingCostCollectionReference) { m_BuildingCostCollectionReference = std::move(buildingCostCollectionReference); }
+
+    // Linux XP2 RVA 0x229bdb0
+    void Project_XP2::SetCreateBuildingReference(const Building* createBuildingReference) { m_CreateBuildingReference = createBuildingReference; }
+
+    // Linux XP2 RVA 0x21d60f0
+    [[nodiscard]] const EmergencyScoreSourceReferenceCollection& Project_XP2::GetEmergencyScoreCollectionReference() const { return m_EmergencyScoreCollectionReference; }
+
+    // Linux XP2 RVA 0x229bde0
+    void Project_XP2::SetEmergencyScoreCollectionReference(EmergencyScoreSourceReferenceCollection&& emergencyScoreCollectionReference) { m_EmergencyScoreCollectionReference = std::move(emergencyScoreCollectionReference); }
+
+    // Linux XP2 RVA 0x229be10
+    void Project_XP2::SetRequiredBuildingReference(const Building* requiredBuildingReference) { m_RequiredBuildingReference = requiredBuildingReference; }
+
+    // Linux XP2 RVA 0x28c0310
+    [[nodiscard]] std::optional<bool> Project_XP2::IsFullyPoweredWhileActive() const { return m_FullyPoweredWhileActive; }
+
+    // Linux XP2 RVA 0x21d61c0
+    [[nodiscard]] const Building* Project_XP2::GetCreateBuildingReference() const { return m_CreateBuildingReference; }
+
+    // Linux XP2 RVA 0x285fd40
+    [[nodiscard]] std::optional<std::int32_t> Project_XP2::GetMaxSimultaneousInstances() const { return m_MaxSimultaneousInstances; }
+
+    // Linux XP2 RVA 0x285fda0
+    [[nodiscard]] const Building* Project_XP2::GetRequiredBuildingReference() const { return m_RequiredBuildingReference; }
+
+    // Linux XP2 RVA 0x1fe2860
+    [[nodiscard]] bool Project_XP2::IsUnlocksFromEffect() const { return m_UnlocksFromEffect; }
+
+    // Linux XP2 RVA 0x28c5370
+    [[nodiscard]] std::int32_t Project_XP2::GetReligiousPressureModifier() const { return m_ReligiousPressureModifier; }
+
+    // Linux XP2 RVA 0x28c0370
+    [[nodiscard]] std::int32_t Project_XP2::GetRequiredPowerWhileActive() const { return m_RequiredPowerWhileActive; }
+
+    // Linux XP2 RVA 0x1fe84f0
+    [[nodiscard]] std::uint32_t Project_XP2::GetTypeHash() const { return m_ProjectTypeHash; }
+
+}

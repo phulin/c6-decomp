@@ -27,3 +27,23 @@ const char* AiScoutUse::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x210f9c0
+    [[nodiscard]] std::int32_t AiScoutUse::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2221850
+    void AiScoutUse::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22a9a90
+    void AiScoutUse::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x210f9b0
+    [[nodiscard]] std::uint32_t AiScoutUse::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x2151410
+    [[nodiscard]] std::uint32_t AiScoutUse::GetTypeHash() const { return m_ScoutUseTypeHash; }
+
+}

@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c62f60
     ~ResolutionDistrictTarget() = default;
 
-    // Linux XP2 RVA 0x2c59fb0
-    const char* GetResolutionTypeString() const override { return "DistrictType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c5a010
     String::Basic GetTargetStringForUI() const override;

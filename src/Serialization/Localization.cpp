@@ -1,6 +1,7 @@
+#include "GameCore/City/Buildings.hpp"
 #include "Localization/String.hpp"
 #include "Serialization/StringStream.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "Serialization/SavedText.hpp"
 
 #include <bit>
 

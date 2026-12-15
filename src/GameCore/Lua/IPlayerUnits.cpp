@@ -1,3 +1,4 @@
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Lua/IPlayerUnits.hpp"
 #include "GameCore/Lua/IUnit.hpp"
 #include "GameCore/Lua/ScriptUnits.hpp"
@@ -126,5 +127,11 @@ int32_t IPlayerUnits::lRecomputeAllCosts(lua_State* L) {
     manager->RecomputeAllCosts();
     return 0;
 }
+
+// Linux XP2 RVA 0x2cd6210
+const char* IPlayerUnits::GetTypeName() { return "PlayerUnits"; }
+
+// Linux XP2 RVA 0x2cde490
+void IPlayerUnits::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

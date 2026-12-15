@@ -25,8 +25,7 @@ struct EnvoyQueries {
 
 class EnvoyRequirement : public RelationRequirement {
 public:
-    EnvoyRequirement(PlayerQueries queries, EnvoyQueries& envoys)
-        : RelationRequirement(std::move(queries), envoys.world), envoys_(envoys) {}
+    EnvoyRequirement(PlayerQueries queries, EnvoyQueries& envoys);
 protected:
     EnvoyQueries& envoys_;
 };
@@ -87,9 +86,7 @@ private:
 // Linux XP2 RVA 0x23c0d00
 class PlayerIsSuzerainXType final : public Simulation::Requirements::EnvoyRequirement {
 public:
-    // Linux XP2 RVA 0x25ccf70
-    PlayerIsSuzerainXType(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys, Int leader, Int amount_q8 = 0)
-        : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys), leader_(leader), amount_(amount_q8 >> 8) {}
+    PlayerIsSuzerainXType(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys, Int leader, Int amount_q8 = 0);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerGaveInfluenceToken(View, View);
@@ -118,9 +115,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x237c5c0
 class PlayerCityStateProtector final : public Simulation::Requirements::EnvoyRequirement {
 public:
-    // Linux XP2 RVA 0x2517d20
-    PlayerCityStateProtector(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys, Simulation::Requirements::WarCountBounds bounds = {})
-        : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys), bounds_(bounds) {}
+    PlayerCityStateProtector(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys, Simulation::Requirements::WarCountBounds bounds = {});
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnTurnStarted(View);
@@ -136,9 +131,7 @@ public:
 // Linux XP2 RVA 0x23b8dd0
 class PlayerCompetingMinors final : public Simulation::Requirements::EnvoyRequirement {
 public:
-    // Linux XP2 RVA 0x25bcc40
-    PlayerCompetingMinors(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys, Int percent_q8 = 0)
-        : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys), percent_(percent_q8 >> 8) {}
+    PlayerCompetingMinors(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys, Int percent_q8 = 0);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerGaveInfluenceToken(View, View, Int);
@@ -154,9 +147,7 @@ public:
 // Linux XP2 RVA 0x23c1830
 class PlayerNotCompetingMinors final : public Simulation::Requirements::EnvoyRequirement {
 public:
-    // Linux XP2 RVA 0x25ce010
-    PlayerNotCompetingMinors(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys)
-        : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys) {}
+    PlayerNotCompetingMinors(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerGaveInfluenceToken(View, View, Int);
@@ -170,9 +161,7 @@ public:
 // Linux XP2 RVA 0x23b9200
 class PlayerConqueringAllyingMinors final : public Simulation::Requirements::EnvoyRequirement {
 public:
-    // Linux XP2 RVA 0x25bd460
-    PlayerConqueringAllyingMinors(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys)
-        : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys) {}
+    PlayerConqueringAllyingMinors(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnWarDeclared(View, View, Int);
@@ -188,9 +177,7 @@ public:
 // Linux XP2 RVA 0x23c1c60
 class PlayerNotInvolvedMinors final : public Simulation::Requirements::EnvoyRequirement {
 public:
-    // Linux XP2 RVA 0x25ce840
-    PlayerNotInvolvedMinors(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys)
-        : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys) {}
+    PlayerNotInvolvedMinors(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnWarDeclared(View, View, Int);

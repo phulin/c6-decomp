@@ -93,3 +93,20 @@ const char* EmergencyGoalText::GetTargetListGoal() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2290150
+    [[nodiscard]] std::int32_t EmergencyGoalText::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2231c10
+    void EmergencyGoalText::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22c6900
+    void EmergencyGoalText::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22c6e30
+    [[nodiscard]] std::uint32_t EmergencyGoalText::GetTypeHash() const { return m_GoalTypeHash; }
+
+}

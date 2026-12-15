@@ -19,23 +19,15 @@ public:
     const District* m_DistrictReference{};
     const Yield* m_YieldReference{};
 
-    // Linux XP2 RVA 0x228e0c0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22306f0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22c3c50
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2230700
-    void SetYieldChange(std::int32_t yieldChange) { m_YieldChange = yieldChange; }
-    // Linux XP2 RVA 0x228fb70
-    void SetDistrictReference(const District* districtReference) { m_DistrictReference = districtReference; }
-    // Linux XP2 RVA 0x228fba0
-    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetYieldChange(std::int32_t yieldChange);
+    void SetDistrictReference(const District* districtReference);
+    void SetYieldReference(const Yield* yieldReference);
 
-    // Linux XP2 RVA 0x2bf6950
-    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
-    // Linux XP2 RVA 0x2bf6940
-    [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
+    [[nodiscard]] std::int32_t GetYieldChange() const;
+    [[nodiscard]] std::uint32_t GetYieldTypeHash() const;
 
     void SetDistrictType(const char * districtType);
     void SetYieldType(const char * yieldType);

@@ -1,3 +1,4 @@
+#include "GameCore/City/Citizens.hpp"
 #include "ResearchFixture.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"
 #include "GameEffects/Effects/Religion.hpp"

@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class IMapPlotUnitList : public GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector> {
 public:
-    // Linux XP2 RVA 0x2cc4d50
-    static const char* GetTypeName() { return "PlotUnitList"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cca290
@@ -18,8 +17,7 @@ protected:
     // XP2 declaration 0x2cca450
     static int32_t lGetCount(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cca480
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 };
 
 } // namespace GameCore::Lua

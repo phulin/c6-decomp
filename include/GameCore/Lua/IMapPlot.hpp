@@ -60,10 +60,8 @@ protected:
     static int32_t lSetOwner(lua_State * L);
     static int32_t lSetProperty(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cc9090
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // Linux XP2 RVA 0x2cc90a0
-    static const char* GetTypeName() { return "Plot"; }
+    static void HandleMissingInstance(lua_State* L);
+    static const char* GetTypeName();
     static bool GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
     static bool GetPlotInstance(lua_State * L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
     static bool EditPlotInstance(lua_State * L, GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int * piNextParamIndex);

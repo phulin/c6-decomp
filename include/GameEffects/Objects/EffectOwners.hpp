@@ -3,11 +3,13 @@
 #include "XP2/Types.hpp"
 #include "GameEffects/EventInterfaces.hpp"
 #include "GameEffects/GameEvents.hpp"
-#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
 #include <string>
 
 namespace GameCore { struct ImprovementInitializationParameters; }
+namespace GameCore::City { struct Placement; }
+namespace GameCore::Map::Improvement { struct Yields; }
 
 namespace Simulation::Modifiers::Events {
 

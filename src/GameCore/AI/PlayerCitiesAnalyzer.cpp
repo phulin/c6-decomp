@@ -2,7 +2,7 @@
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {
 

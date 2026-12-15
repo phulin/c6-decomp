@@ -1,4 +1,8 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "Serialization/GameStream.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"

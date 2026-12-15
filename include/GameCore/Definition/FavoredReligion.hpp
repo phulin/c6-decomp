@@ -10,10 +10,8 @@ namespace GameCore::Definition {
 
 class FavoredReligion : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x22336f0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ca8e0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
     void SetCivilizationType(const char * civilizationType);
     void SetLeaderType(const char * leaderType);

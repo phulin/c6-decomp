@@ -13,15 +13,9 @@ namespace detail {
 class GameCoreLock {
     inline static std::recursive_mutex standalone;
 public:
-    void lock() {
-        if (auto* engine = Context::Globals::GetEngineUtility()) engine->GetGameCoreLock();
-        else standalone.lock();
-    }
+    void lock();
 
-    void unlock() {
-        if (auto* engine = Context::Globals::GetEngineUtility()) engine->ReleaseGameCoreLock();
-        else standalone.unlock();
-    }
+    void unlock();
 };
 } // namespace detail
 

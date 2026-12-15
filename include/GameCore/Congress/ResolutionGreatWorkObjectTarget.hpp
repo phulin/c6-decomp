@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c63460
     ~ResolutionGreatWorkObjectTarget() = default;
 
-    // Linux XP2 RVA 0x2c5bb70
-    const char* GetResolutionTypeString() const override { return "GreatWorkObjectType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c5bbd0
     String::Basic GetTargetStringForUI() const override;

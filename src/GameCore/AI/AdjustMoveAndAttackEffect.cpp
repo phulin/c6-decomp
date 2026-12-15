@@ -1,4 +1,5 @@
 #include "GameCore/AI/AdjustMoveAndAttackEffect.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -6,7 +7,7 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "Simulation/UnitModifierValue.hpp"

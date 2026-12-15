@@ -11,6 +11,10 @@ namespace Simulation::UnitCommands { struct Actor; struct Values; }
 
 namespace GameCore::Unit::Commands {
 
+struct BaseHandler;
+struct Command;
+struct Request;
+
 class Manager : public GameCore::Game::Component::IInstance {
 public:
     static const Manager* Get(const Simulation::Components::Game&);

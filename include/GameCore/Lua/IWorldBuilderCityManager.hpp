@@ -41,15 +41,13 @@ protected:
     // XP2 declaration 0x2d3fa20
     static int32_t lSetDistrictValue(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2d3fb70
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 private:
     // XP2 declaration 0x2d3fb80
     // DWARF: static void PushRequirementsResults(lua_State * L, GameCore::Requirements::Results * pResults);
     static void PushRequirementsResults(lua_State * L, GameCore::Requirements::Results * pResults);
 public:
-    // Linux XP2 RVA 0x2d40390
-    static const char* GetTypeName() { return "WorldBuilderCityManager"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Lua

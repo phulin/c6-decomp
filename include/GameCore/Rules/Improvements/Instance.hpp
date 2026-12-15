@@ -1,64 +1,25 @@
 #pragma once
 
-#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Rules/IInstance.hpp"
+#include "GameCore/Rules/Improvements/Shared/Instance.hpp"
 
-namespace Simulation::Builder {
+namespace GameCore::Rules::Improvements {
 
-// Visitors retain the result across the entire center-inclusive neighborhood.
-struct AdjacentImprovement {
-    const GameCore::Map::Improvement::Yields& rules;
-    Id type;
-    bool& found;
-    void operator()(const Plot*) const;
+struct Instance final : Shared::Instance, IInstance {
+    Instance();
+    ~Instance() override;
+    static Instance* Get(const GameCore::Rules::Manager&);
+    Simulation::Components::Hash last_read_version = 0;
+    void Initialize() override;
+    void InitializePostLoad() override;
+    void Uninitialize() override;
+    bool IsKindOf(unsigned int uiType) const;
+    bool IsFinalKindOf(unsigned int uiType) const;
+    // XP2 declaration 0x2bea920
+    void Read(Serialization::IStream & stream);
+    // XP2 declaration 0x2bea930
+    void Write(Serialization::OStream & stream);
+    unsigned int GetID() const override;
 };
 
-struct AdjacentSpecialty {
-    const GameCore::Map::Improvement::Builder& world;
-    Id owner;
-    bool& found;
-    void operator()(const Plot*) const;
-};
-
-struct AdjacentResource {
-    const GameCore::Map::Improvement::Yields& rules;
-    Id row;
-    bool& found;
-    void operator()(const Plot*) const;
-};
-
-struct RevealedResource {
-    const GameCore::Map::Improvement::Yields& rules;
-    Id player;
-    bool& found;
-
-    void Sea(const Plot*) const;
-    void BonusOrLuxury(const Plot*) const;
-    void Luxury(const Plot*) const;
-};
-
-namespace ValidTerrain {
-bool MatchesTerrain(const GameCore::Definition::Terrain&, Hash);
-bool MatchesImprovement(const PlotYield::Improvement&, Hash);
-bool MatchesCivic(const GameCore::Definition::Civic&, Hash);
-bool MatchesTechnology(Hash technology, Hash key);
-}
-
-namespace ValidFeature {
-bool MatchesFeature(const GameCore::Definition::Feature&, Hash);
-bool MatchesImprovement(const PlotYield::Improvement&, Hash);
-bool MatchesCivic(const GameCore::Definition::Civic&, Hash);
-bool MatchesTechnology(Hash technology, Hash key);
-}
-
-// Prehashed name columns in Improvement_ValidTerrains and Improvement_ValidFeatures.
-struct PlacementRow {
-    Hash improvement, type;
-    std::optional<Hash> civic{}, tech{};
-};
-
-// Load resolved rows into the same per-improvement lists used by placement.
-// Technology hashes follow the collection order in StartingGrants::techs.
-void LoadPlacementRows(GameCore::Map::Improvement::Builder&, std::span<const PlacementRow> terrains,
-                       std::span<const PlacementRow> features, std::span<const Hash> technologies);
-
-} // namespace Simulation::Builder
+} // namespace GameCore::Rules::Improvements

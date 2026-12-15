@@ -1,3 +1,4 @@
+#include "GameCore/City/Districts/Production.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Game/GreatPeople/Grants.hpp"
 #include "GameEffects/Effects/GreatPeople.hpp"

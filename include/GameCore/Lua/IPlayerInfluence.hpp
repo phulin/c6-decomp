@@ -7,15 +7,13 @@ namespace GameCore::Lua {
 
 class IPlayerInfluence : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerInfluence, GameCore::Player::Influence> {
 public:
-    // Linux XP2 RVA 0x2cd62c0
-    static const char* GetTypeName() { return "PlayerInfluence"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cda6d0
     static int32_t lGiveFreeTokenToPlayer(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cda710
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     // XP2 declaration 0x2cda720
     static int32_t lCanGiveInfluence(lua_State * L);

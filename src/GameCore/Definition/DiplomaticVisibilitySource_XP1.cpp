@@ -33,3 +33,26 @@ const char* DiplomaticVisibilitySource_XP1::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x228cd90
+    [[nodiscard]] std::int32_t DiplomaticVisibilitySource_XP1::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x222e060
+    void DiplomaticVisibilitySource_XP1::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22c1b30
+    void DiplomaticVisibilitySource_XP1::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x228cdb0
+    void DiplomaticVisibilitySource_XP1::SetTradePostTraitReference(const Trait* tradePostTraitReference) { m_TradePostTraitReference = tradePostTraitReference; }
+
+    // Linux XP2 RVA 0x21b6f90
+    [[nodiscard]] const Trait* DiplomaticVisibilitySource_XP1::GetTradePostTraitReference() const { return m_TradePostTraitReference; }
+
+    // Linux XP2 RVA 0x21b7320
+    [[nodiscard]] std::uint32_t DiplomaticVisibilitySource_XP1::GetTypeHash() const { return m_VisibilitySourceTypeHash; }
+
+}

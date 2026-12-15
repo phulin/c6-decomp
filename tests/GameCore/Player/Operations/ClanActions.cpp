@@ -1,3 +1,5 @@
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Operations/ClanActions.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"

@@ -1,3 +1,6 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/Game/History/ClimateTrade.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"

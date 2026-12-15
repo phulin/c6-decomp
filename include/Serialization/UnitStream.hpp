@@ -1,7 +1,8 @@
 #pragma once
 
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
+namespace Simulation::Initialization { struct BasePromotion; struct GrantPlayer; }
 namespace Simulation {
 struct UnitMaintenance;
 struct RandomPromotionSelection;

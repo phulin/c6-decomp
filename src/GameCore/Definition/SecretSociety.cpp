@@ -68,3 +68,53 @@ const char* SecretSociety::GetName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2295350
+    [[nodiscard]] std::int32_t SecretSociety::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x226e370
+    void SecretSociety::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x2118ee0
+    [[nodiscard]] std::uint32_t SecretSociety::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x2304480
+    void SecretSociety::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x23049a0
+    [[nodiscard]] std::uint32_t SecretSociety::GetTypeHash() const { return m_SecretSocietyTypeHash; }
+
+    // Linux XP2 RVA 0x2dcec40
+    [[nodiscard]] std::int32_t SecretSociety::GetDiscoverAtBarbarianCampBaseChance() const { return m_DiscoverAtBarbarianCampBaseChance; }
+
+    // Linux XP2 RVA 0x226e380
+    void SecretSociety::SetDiscoverAtBarbarianCampBaseChance(std::int32_t discoverAtBarbarianCampBaseChance) { m_DiscoverAtBarbarianCampBaseChance = discoverAtBarbarianCampBaseChance; }
+
+    // Linux XP2 RVA 0x2dcec50
+    [[nodiscard]] std::int32_t SecretSociety::GetDiscoverAtCityStateBaseChance() const { return m_DiscoverAtCityStateBaseChance; }
+
+    // Linux XP2 RVA 0x226e390
+    void SecretSociety::SetDiscoverAtCityStateBaseChance(std::int32_t discoverAtCityStateBaseChance) { m_DiscoverAtCityStateBaseChance = discoverAtCityStateBaseChance; }
+
+    // Linux XP2 RVA 0x2dcec60
+    [[nodiscard]] std::int32_t SecretSociety::GetDiscoverAtGoodyHutBaseChance() const { return m_DiscoverAtGoodyHutBaseChance; }
+
+    // Linux XP2 RVA 0x226e3a0
+    void SecretSociety::SetDiscoverAtGoodyHutBaseChance(std::int32_t discoverAtGoodyHutBaseChance) { m_DiscoverAtGoodyHutBaseChance = discoverAtGoodyHutBaseChance; }
+
+    // Linux XP2 RVA 0x2dcec30
+    [[nodiscard]] std::int32_t SecretSociety::GetDiscoverAtNaturalWonderBaseChance() const { return m_DiscoverAtNaturalWonderBaseChance; }
+
+    // Linux XP2 RVA 0x226e3b0
+    void SecretSociety::SetDiscoverAtNaturalWonderBaseChance(std::int32_t discoverAtNaturalWonderBaseChance) { m_DiscoverAtNaturalWonderBaseChance = discoverAtNaturalWonderBaseChance; }
+
+    // Linux XP2 RVA 0x2dceba0
+    [[nodiscard]] const Governor* SecretSociety::GetGovernorReference() const { return m_GovernorReference; }
+
+    // Linux XP2 RVA 0x2320f60
+    void SecretSociety::SetGovernorReference(const Governor* governorReference) { m_GovernorReference = governorReference; }
+
+}

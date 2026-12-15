@@ -215,4 +215,6 @@ AutoVariableString Handle::toString() const {
     xp2::unimplemented(0x2018560);
 }
 
+Handle::operator bool() const { return get() != nullptr; }
+
 } // namespace GameCore::AI::Control

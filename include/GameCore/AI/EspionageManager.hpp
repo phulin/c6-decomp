@@ -20,7 +20,7 @@ public:
     // XP2 declaration 0x20b94a0
     GameCore::AI::EspionageManager & operator=(GameCore::AI::EspionageManager && rhs);
     void Initialize();
-    bool empty() const { return m_aPlayerEspionage.empty(); }
+    bool empty() const;
     void Destroy();
     GameCore::AI::Espionage & GetEspionageAi(GameCore::PlayerTypes player);
     const GameCore::AI::Espionage & GetEspionageAi(GameCore::PlayerTypes player) const;

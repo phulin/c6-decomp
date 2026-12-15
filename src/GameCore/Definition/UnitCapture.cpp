@@ -23,3 +23,23 @@ UnitCapture::~UnitCapture() = default;
 void UnitCapture::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2324030
+    [[nodiscard]] std::int32_t UnitCapture::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22756e0
+    void UnitCapture::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x2313380
+    void UnitCapture::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2324dd0
+    void UnitCapture::SetBecomeUnitReference(const Unit* becomeUnitReference) { m_BecomeUnitReference = becomeUnitReference; }
+
+    // Linux XP2 RVA 0x21d65e0
+    [[nodiscard]] const Unit* UnitCapture::GetBecomeUnitReference() const { return m_BecomeUnitReference; }
+
+}

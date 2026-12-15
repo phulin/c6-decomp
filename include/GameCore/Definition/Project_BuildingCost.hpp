@@ -20,22 +20,15 @@ public:
     const Building* m_ConsumedBuildingReference{};
     const Project* m_ProjectReference{};
 
-    // Linux XP2 RVA 0x229b880
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2243040
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22f1940
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x229b8a0
-    void SetConsumedBuildingReference(const Building* consumedBuildingReference) { m_ConsumedBuildingReference = consumedBuildingReference; }
-    // Linux XP2 RVA 0x229b8d0
-    void SetProjectReference(const Project* projectReference) { m_ProjectReference = projectReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetConsumedBuildingReference(const Building* consumedBuildingReference);
+    void SetProjectReference(const Project* projectReference);
 
-    // Linux XP2 RVA 0x21d6200
-    [[nodiscard]] const Building* GetConsumedBuildingReference() const { return m_ConsumedBuildingReference; }
+    [[nodiscard]] const Building* GetConsumedBuildingReference() const;
 
-    // Linux XP2 RVA 0x285fd90
-    [[nodiscard]] std::uint32_t GetProjectTypeHash() const { return m_ProjectTypeHash; }
+    [[nodiscard]] std::uint32_t GetProjectTypeHash() const;
 
     void SetConsumedBuildingType(const char * consumedBuildingType);
     void SetProjectType(const char * projectType);

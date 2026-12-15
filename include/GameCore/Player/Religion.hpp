@@ -11,9 +11,8 @@
 #include "XP2/Types.hpp"
 #include <EASTL/vector.h>
 
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Component.hpp"
 #include "GameCore/Map/IInstance.hpp"
-#include "GameCore/City/Growth.hpp"
 #include "GameCore/City/ReligionInCity.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
@@ -23,6 +22,7 @@
 #include <string>
 #include <vector>
 
+namespace Simulation { struct City; }
 namespace GameCore::Player { struct Diplomacy; }
 namespace Simulation::Deals { struct Treaties; }
 namespace Simulation {
@@ -111,8 +111,8 @@ namespace Simulation::Religion {
 class ReligionStore {
 public:
     ReligionStore() = default;
-    ReligionStore(std::span<const GameCore::Game::ReligionData> rows) : initial(rows) {}
-    ReligionStore(const GameCore::Game::ReligionData* rows, std::size_t count) : initial(rows, count) {}
+    ReligionStore(std::span<const GameCore::Game::ReligionData> rows);
+    ReligionStore(const GameCore::Game::ReligionData* rows, std::size_t count);
     template<std::size_t N>
     ReligionStore(const GameCore::Game::ReligionData (&rows)[N]) : initial(rows) {}
     [[nodiscard]] std::span<const GameCore::Game::ReligionData> Rows() const;
@@ -247,8 +247,8 @@ private:
     std::unique_ptr<Simulation::UnitAiTurns<Religious>> turns_;
     Message::Handle m_turnActivatedSignal, m_doTurnSignal;
 public:
-    bool pantheonPending() const { return m_mustFoundPantheon.m_value; }
-    auto& yieldPriorityBoosts() { return m_yieldPriorityBoost.m_value; }
+    bool pantheonPending() const;
+    Values<FixedPointT<8>>& yieldPriorityBoosts();
     void ChoosePantheon();
     GameCore::ReligionTypes GetFavoredReligion() const;
     FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;
@@ -592,9 +592,9 @@ struct GameReligionComponent final : Components::Component {
     World::Religion& world;
     static GameReligionComponent* Edit(Components::Game&);
     static void RegisterComponent(Components::Game&, const char*, Components::Factory);
-    GameReligionComponent(GameCore::Game::Religion& game, World::Religion& world) : game(game), world(world) {}
-    void Initialize() override { game.Initialize(world); }
-    void Uninitialize() override { game.Uninitialize(); }
+    GameReligionComponent(GameCore::Game::Religion& game, World::Religion& world);
+    void Initialize() override;
+    void Uninitialize() override;
 };
 
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "Simulation/Initialization/Types.hpp"
 
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Unit/Manager.hpp"

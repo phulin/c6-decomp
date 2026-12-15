@@ -19,29 +19,19 @@ public:
     std::optional<std::string> m_AllianceType{};
     DefinitionReferenceCollection<DiplomaticAction> m_ActionCollection{};
 
-    // Linux XP2 RVA 0x2112910
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22218f0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22aa2a0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x208ebd0
-    [[nodiscard]] std::uint32_t GetAllianceTypeHash() const { return m_AllianceTypeHash; }
-    // Linux XP2 RVA 0x2283240
-    void SetActionCollection(DiplomaticActionReferenceCollection&& actionCollection) { m_ActionCollection = std::move(actionCollection); }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetAllianceTypeHash() const;
+    void SetActionCollection(DiplomaticActionReferenceCollection&& actionCollection);
 
-    // Linux XP2 RVA 0x231abc0
-    [[nodiscard]] const char* GetTypeName() const { return m_AllianceType ? m_AllianceType->c_str() : nullptr; }
+    [[nodiscard]] const char* GetTypeName() const;
 
-    // Linux XP2 RVA 0x206de60
-    [[nodiscard]] const DefinitionReferenceCollection<DiplomaticAction>& GetActionCollection() const { return m_ActionCollection; }
-    // Linux XP2 RVA 0x2104270
-    [[nodiscard]] const char* GetAllianceType() const { return m_AllianceType ? m_AllianceType->c_str() : nullptr; }
+    [[nodiscard]] const DefinitionReferenceCollection<DiplomaticAction>& GetActionCollection() const;
+    [[nodiscard]] const char* GetAllianceType() const;
 
-    // Linux XP2 RVA 0x208ed30
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x2082e90
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_AllianceTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetAllianceType(const char * allianceType);
     void SetDescription(const char * description);

@@ -10,12 +10,9 @@ namespace GameCore::Definition {
 
 class Calendar : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2228410
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22b4b70
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22b50a0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CalendarTypeHash; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetCalendarType(const char * calendarType);
     void SetDescription(const char * description);

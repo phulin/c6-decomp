@@ -27,8 +27,7 @@ protected:
     static int32_t lGetItemParent(lua_State * L);
     static int32_t lItems(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ca9440
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     static int32_t lItemsAux(lua_State * L);
     static int32_t lRemoveItemByID(lua_State * L);
@@ -38,8 +37,7 @@ protected:
     static int32_t lIsDemand(lua_State * L);
     static int32_t lIsGift(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ca9bc0
-    static const char* GetTypeName() { return "DiplomacyDeal"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Lua

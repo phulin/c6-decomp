@@ -1,4 +1,5 @@
 #include "GameCore/AI/TechTreeAnalysis.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"

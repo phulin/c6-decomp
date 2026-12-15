@@ -579,4 +579,7 @@ int32_t IDealManager::lGetPlayerDeals(lua_State * L) {
     xp2::unimplemented(0x2cab630);
 }
 
+// Linux XP2 RVA 0x2ce9950
+const char* IDealManager::GetInstanceName() { return "DealManager"; }
+
 } // namespace GameCore::Lua

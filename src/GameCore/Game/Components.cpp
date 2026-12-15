@@ -1,4 +1,18 @@
+#include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Player/Component/IInstance.hpp"
+#include "GameCore/Rules/Districts/Instance.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Improvements/Instance.hpp"
+#include "GameCore/Rules/Manager.hpp"
+#include "GameCore/Rules/Units/Instance.hpp"
+#include "GameCore/Rules/Yields/Instance.hpp"
+#include "GameCore/XP2/Context/Instance.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
+#include "GameCore/XP2/Map/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/PlayerManager.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -8,7 +22,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "Serialization/GameStream.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Game/NameManager.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
@@ -35,7 +49,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Player/Bonuses.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/History/Manager.hpp"
@@ -119,6 +133,10 @@ Id Install(std::vector<Row>& entries, const char* name, Creator create) {
 }
 
 namespace GameCore::Rules {
+
+Simulation::Components::Component* Manager::Entry::GetInstance() const {
+    return slot ? slot->instance.get() : nullptr;
+}
 
 // Linux XP2 RVA 0x2bec250
 // Linux XP2 RVA 0x2bec2a0
@@ -646,6 +664,9 @@ void Game::RegisterComponents() {
 }
 
 namespace GameCore::XP2::Game {
+
+Instance::Instance(Simulation::Components::Context& parent, Simulation::Components::Resolve resolve)
+    : Simulation::Components::Game(parent, std::move(resolve)) {}
 
 // Linux XP2 RVA 0x2d76d20
 void Instance::RegisterComponents() {

@@ -149,4 +149,10 @@ int32_t ICityGrowth::lGetHappiness(lua_State * L) {
     xp2::unimplemented(0x2ca55e0);
 }
 
+// Linux XP2 RVA 0x2ca5500
+void ICityGrowth::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2ca5510
+const char* ICityGrowth::GetTypeName() { return "CityGrowth"; }
+
 } // namespace GameCore::Lua

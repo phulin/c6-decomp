@@ -1,4 +1,5 @@
 #include "GameCore/AI/AdjustCityUnitProductionEffect.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/CityUnitProductionAnalysis.hpp"
 #include "GameCore/Definition/Era.hpp"

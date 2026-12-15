@@ -2020,4 +2020,7 @@ int32_t IGame::lGetGreatWorkTypeFromIndex(lua_State * L) {
     xp2::unimplemented(0x2788820);
 }
 
+// Linux XP2 RVA 0x278b1d0
+const char* IGame::GetInstanceName() { return "Game"; }
+
 } // namespace GameCore::Cache::Lua

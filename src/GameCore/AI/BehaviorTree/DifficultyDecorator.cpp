@@ -1,6 +1,6 @@
 #include "GameCore/AI/BehaviorTree/DifficultyDecorator.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 

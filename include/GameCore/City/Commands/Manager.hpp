@@ -3,8 +3,10 @@
 #include "XP2/Types.hpp"
 #include "GameCore/City/Commands/BaseHandler.hpp"
 
-#include "GameCore/Game/Components.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "Simulation/Component.hpp"
+#include "GameCore/City/BuildQueueNode.hpp"
+#include "GameCore/City/ProductionDiagnostics.hpp"
+#include "GameCore/City/WorkerCityID.hpp"
 #include "GameCore/Player/Processor.hpp"
 
 #include <memory>
@@ -17,6 +19,9 @@ namespace GameCore::City { struct Instance; }
 namespace GameCore::Game::Economic { struct Manager; }
 
 namespace Simulation {
+
+struct WorkerYield;
+struct WorkerInputs;
 
 namespace CityCommandRequests {
 struct SetFocus;
@@ -86,21 +91,13 @@ struct Manager : Simulation::Components::Component {
         static std::shared_ptr<Simulation::CityCommandRequests::Parameters> MakeParameters();
         std::shared_ptr<Simulation::CityCommandRequests::Parameters> (*make_parameters)() = MakeParameters;
         Handler(Hash key, decltype(can_start) check = {}, decltype(start) run = {},
-                decltype(updates_blocking) update = {}, decltype(make_parameters) factory = MakeParameters)
-            : can_start(std::move(check)), start(std::move(run)), updates_blocking(std::move(update)),
-              make_parameters(factory) { hash = key; }
-        bool Supported() const override { return can_start || start; }
-        std::shared_ptr<Payload> NewParameters() const override { return make_parameters(); }
+                decltype(updates_blocking) update = {}, decltype(make_parameters) factory = MakeParameters);
+        bool Supported() const override;
+        std::shared_ptr<Payload> NewParameters() const override;
         bool CanStart(const Simulation::CityCommandManager& city, const Simulation::CityCommand& request, bool preview,
-                      Simulation::CityCommandResults* results) const override {
-            return can_start && can_start(city, request, preview, results);
-        }
-        bool Start(const Simulation::CityCommandManager& city, const Simulation::CityCommand& request) const override {
-            return start && start(city, request);
-        }
-        bool UpdatesBlocking(const Simulation::CityCommandManager& city) const override {
-            return updates_blocking && updates_blocking(city);
-        }
+                      Simulation::CityCommandResults* results) const override;
+        bool Start(const Simulation::CityCommandManager& city, const Simulation::CityCommand& request) const override;
+        bool UpdatesBlocking(const Simulation::CityCommandManager& city) const override;
     };
 
     Manager();
@@ -114,7 +111,7 @@ struct Manager : Simulation::Components::Component {
     virtual void RegisterCommands();
     [[nodiscard]] Base* GetHandler(Id);
     [[nodiscard]] Base* GetHandlerFromHash(Hash);
-    void Register(Handler handler) { Register(std::make_unique<Handler>(std::move(handler))); }
+    void Register(Handler handler);
     void Register(std::unique_ptr<Base>);
     void UnregisterCommands();
     [[nodiscard]] Id GetHandlerIDFromHash(Hash) const;
@@ -181,9 +178,9 @@ struct SetFocus final : GameCore::City::Commands::BaseHandler {
     static std::unique_ptr<SetFocus> Create();
     SetFocus();
     ~SetFocus() override;
-    bool Supported() const override { return true; }
+    bool Supported() const override;
     std::shared_ptr<Payload> NewParameters() const override;
-    bool UpdatesBlocking(const Simulation::CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
+    bool UpdatesBlocking(const Simulation::CityCommandManager&) const override;
     static Simulation::CityCommandRequests::SetFocus* EditParameters(Simulation::CityCommandRequests::Parameters*);
     static const Simulation::CityCommandRequests::SetFocus* GetParameters(const Simulation::CityCommandRequests::Parameters*);
     static void SetParameters(Simulation::CityCommand&, std::int32_t yield, bool enabled);
@@ -198,9 +195,9 @@ struct ManageCitizen final : GameCore::City::Commands::BaseHandler {
     static std::unique_ptr<ManageCitizen> Create();
     ManageCitizen();
     ~ManageCitizen() override;
-    bool Supported() const override { return true; }
+    bool Supported() const override;
     std::shared_ptr<Payload> NewParameters() const override;
-    bool UpdatesBlocking(const Simulation::CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
+    bool UpdatesBlocking(const Simulation::CityCommandManager&) const override;
     static Simulation::CityCommandRequests::ManageCitizen* EditParameters(Simulation::CityCommandRequests::Parameters*);
     static const Simulation::CityCommandRequests::ManageCitizen* GetParameters(const Simulation::CityCommandRequests::Parameters*);
     static void SetParameters(Simulation::CityCommand&, Simulation::PlotCoord);
@@ -215,9 +212,9 @@ struct SwapTileOwner final : GameCore::City::Commands::BaseHandler {
     static std::unique_ptr<SwapTileOwner> Create();
     SwapTileOwner();
     ~SwapTileOwner() override;
-    bool Supported() const override { return true; }
+    bool Supported() const override;
     std::shared_ptr<Payload> NewParameters() const override;
-    bool UpdatesBlocking(const Simulation::CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
+    bool UpdatesBlocking(const Simulation::CityCommandManager&) const override;
     static Simulation::CityCommandRequests::SwapTileOwner* EditParameters(Simulation::CityCommandRequests::Parameters*);
     static const Simulation::CityCommandRequests::SwapTileOwner* GetParameters(const Simulation::CityCommandRequests::Parameters*);
     static void SetParameters(Simulation::CityCommand&, Simulation::PlotCoord);
@@ -250,9 +247,7 @@ struct CityCommandManager {
         std::vector<std::uint32_t>* plot_results = nullptr) const;
     bool Start(const PurchaseRequest&) const;
     // Local convenience for callers that have not yet validated the request.
-    bool Execute(const PurchaseRequest& request) const {
-        return CanStart(request) && Start(request);
-    }
+    bool Execute(const PurchaseRequest& request) const;
 };
 
 } // namespace Simulation

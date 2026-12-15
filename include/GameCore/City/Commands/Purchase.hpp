@@ -15,7 +15,7 @@ public:
     using ClassParameters = Simulation::CityCommandRequests::PurchaseBase;
     static void Register(Manager&);
     std::shared_ptr<Payload> NewParameters() const override;
-    bool Supported() const override { return true; }
+    bool Supported() const override;
     bool UpdatesBlocking(const Simulation::CityCommandManager&) const override;
     ClassParameters* EditParameters(Payload*) const;
     const ClassParameters* GetParameters(const Payload*) const;

@@ -11,8 +11,7 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     UniqueUnitClaimData();
-    UniqueUnitClaimData(UnitTypes unit, int tribe = -1, int turn = -1)
-        : m_eUnitType(unit), m_iTribeIndex(tribe), m_iTurnClaimed(turn) {}
+    UniqueUnitClaimData(UnitTypes unit, int tribe = -1, int turn = -1);
 
     GameCore::UnitTypes m_eUnitType;  // 0x0
     int m_iTribeIndex;  // 0x4

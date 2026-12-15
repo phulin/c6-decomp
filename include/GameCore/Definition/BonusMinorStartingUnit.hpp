@@ -25,38 +25,23 @@ public:
     const Era* m_EraReference{};
     const Unit* m_UnitReference{};
 
-    // Linux XP2 RVA 0x2284140
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22231e0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22af8a0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22231f0
-    void SetDifficultyDelta(float difficultyDelta) { m_DifficultyDelta = difficultyDelta; }
-    // Linux XP2 RVA 0x2223200
-    void SetIsOnDistrictCreated(bool onDistrictCreated) { m_OnDistrictCreated = onDistrictCreated; }
-    // Linux XP2 RVA 0x2223210
-    void SetQuantity(std::int32_t quantity) { m_Quantity = quantity; }
-    // Linux XP2 RVA 0x2284160
-    void SetDifficultyReference(const Difficulty* difficultyReference) { m_DifficultyReference = difficultyReference; }
-    // Linux XP2 RVA 0x22841f0
-    void SetEraReference(const Era* eraReference) { m_EraReference = eraReference; }
-    // Linux XP2 RVA 0x2284220
-    void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetDifficultyDelta(float difficultyDelta);
+    void SetIsOnDistrictCreated(bool onDistrictCreated);
+    void SetQuantity(std::int32_t quantity);
+    void SetDifficultyReference(const Difficulty* difficultyReference);
+    void SetEraReference(const Era* eraReference);
+    void SetUnitReference(const Unit* unitReference);
 
-    // Linux XP2 RVA 0x2b2c420
-    [[nodiscard]] float GetDifficultyDelta() const { return m_DifficultyDelta; }
-    // Linux XP2 RVA 0x2b2c410
-    [[nodiscard]] const Difficulty* GetDifficultyReference() const { return m_DifficultyReference; }
-    // Linux XP2 RVA 0x2b2c3f0
-    [[nodiscard]] const Unit* GetUnitReference() const { return m_UnitReference; }
-    // Linux XP2 RVA 0x2b2c430
-    [[nodiscard]] bool IsOnDistrictCreated() const { return m_OnDistrictCreated; }
+    [[nodiscard]] float GetDifficultyDelta() const;
+    [[nodiscard]] const Difficulty* GetDifficultyReference() const;
+    [[nodiscard]] const Unit* GetUnitReference() const;
+    [[nodiscard]] bool IsOnDistrictCreated() const;
 
-    // Linux XP2 RVA 0x2b2c440
-    [[nodiscard]] std::uint32_t GetDistrictHash() const { return m_DistrictHash; }
-    // Linux XP2 RVA 0x2b2c400
-    [[nodiscard]] std::int32_t GetQuantity() const { return m_Quantity; }
+    [[nodiscard]] std::uint32_t GetDistrictHash() const;
+    [[nodiscard]] std::int32_t GetQuantity() const;
 
     void SetDistrict(const char * district);
     void SetEra(const char * era);

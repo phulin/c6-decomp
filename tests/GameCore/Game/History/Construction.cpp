@@ -1,3 +1,5 @@
+#include "GameCore/City/ProjectProduction.hpp"
+#include "GameCore/City/Operations/Manager.hpp"
 #include "CostGroupFixture.hpp"
 #include "GameCore/Game/History/Construction.hpp"
 

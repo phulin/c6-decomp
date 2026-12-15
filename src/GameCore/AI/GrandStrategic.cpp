@@ -3701,3 +3701,27 @@ int GrandStrategic::GetAgendaPreference(GameCore::AgendaTypes agenda) const {
 }
 
 } // namespace GameCore::AI
+
+namespace Simulation::Regions {
+
+std::list<unsigned int>::const_iterator KnownRegions::begin() const { return ids.begin(); }
+
+std::list<unsigned int>::const_iterator KnownRegions::end() const { return ids.end(); }
+
+} // namespace Simulation::Regions
+
+namespace GameCore::AI {
+
+bool GrandStrategic::boundTo(const Player::Instance& player) const { return m_pPlayer == &player; }
+
+VictoryStrategy& GrandStrategic::victoryStrategy() { return m_victoryManager.m_value; }
+
+std::vector<FixedPointT<8>>& GrandStrategic::yieldSensitivityBoosts() { return m_yieldSensitivityBoost.m_value.edit(); }
+
+PseudoYieldIndexList<FixedPointT<8>>::Storage& GrandStrategic::pseudoYieldAdjustments() { return m_pseudoYieldAdjustments.edit(); }
+
+std::vector<int>& GrandStrategic::unitPriorityBoosts() { return m_unitPriorityBoost; }
+
+std::vector<GrandStrategic::SettleEvaluator>& GrandStrategic::settleEvaluators() { return m_settleCities.m_value; }
+
+} // namespace GameCore::AI

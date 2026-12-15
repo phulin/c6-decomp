@@ -2,7 +2,7 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Component.hpp"
 #include "GameCore/Player/Processor.hpp"
 
 namespace GameCore::Emergency { struct Manager; }

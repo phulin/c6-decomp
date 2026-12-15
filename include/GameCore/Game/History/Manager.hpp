@@ -1,12 +1,13 @@
 #pragma once
 
+#include "GameCore/City/ProductionRules.hpp"
 #include "GameCore/Message/Signal.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "Localization/String.hpp"
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
-#include "GameCore/Game/Components.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "Simulation/Component.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 #include "Data/VariantKeys.hpp"
 
@@ -18,6 +19,7 @@
 #include <utility>
 #include <vector>
 
+namespace Simulation { struct BuildingDefinition; }
 namespace GameCore::Player { struct ComponentID; }
 namespace Simulation::Village { struct Plot; }
 namespace GameCore::Emergency { struct Manager; }
@@ -73,8 +75,7 @@ struct Moment {
     ~Moment() = default;
 
     // Import ordered pairs verbatim, including duplicate keys from supplied records.
-    Moment(Simulation::History::Hash type, Simulation::History::Id actor, Simulation::PlotCoord location, std::vector<std::pair<Simulation::History::Hash, Simulation::History::Id>> data)
-        : Moment(type, actor, location) { extra = std::move(data); }
+    Moment(Simulation::History::Hash type, Simulation::History::Id actor, Simulation::PlotCoord location, std::vector<std::pair<Simulation::History::Hash, Simulation::History::Id>> data);
     [[nodiscard]] Simulation::History::Hash GetType() const;
     [[nodiscard]] Simulation::History::Id GetActingPlayerID() const;
     [[nodiscard]] Simulation::PlotCoord GetActionPlot() const;
@@ -141,16 +142,11 @@ private:
 
 public:
     Manager& manager;
-    // Linux XP2 RVA 0x29ee6a0
-    explicit IHistoricMomentDispatcher(Manager& owner) : manager(owner) {}
+    explicit IHistoricMomentDispatcher(Manager& owner);
     // Simulator callbacks capture a snapshot of the dispatcher. Subscriptions
     // stay with the original owner even when its callback state is copied.
-    IHistoricMomentDispatcher(const IHistoricMomentDispatcher& other) : IHistoricMomentDispatcher(other.manager) {}
-    // Linux XP2 RVA 0x29ed790
-    virtual ~IHistoricMomentDispatcher() {
-        // XP2's libc++ vector destroys handles from the end (0x242f800).
-        while (!m_Handles.empty()) m_Handles.pop_back();
-    }
+    IHistoricMomentDispatcher(const IHistoricMomentDispatcher& other);
+    virtual ~IHistoricMomentDispatcher();
     virtual bool Initialize() = 0;
     virtual void Shutdown();
 

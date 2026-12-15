@@ -11,7 +11,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/City/BuildQueue.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -1094,5 +1093,20 @@ const char* GameSpeed::GetTypeName() const {
 const char* GameSpeed::GetName() const {
     return name ? name->c_str() : nullptr;
 }
+
+// Linux XP2 RVA 0x295bd60
+std::uint32_t GameSpeed::GetCollectionIndex() const { return collection_index; }
+
+// Linux XP2 RVA 0x21e4d50
+std::uint32_t GameSpeed::GetTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x2973f00
+std::int32_t GameSpeed::GetCostMultiplier() const { return cost_multiplier; }
+
+// Linux XP2 RVA 0x2be5990
+const GameSpeed::Scaling& GameSpeed::GetGameSpeedScalingCollection() const { return scaling; }
+
+// Linux XP2 RVA 0x2667970
+const GameSpeed::Turns& GameSpeed::GetGameSpeedTurnCollection() const { return turns; }
 
 } // namespace GameCore::Definition

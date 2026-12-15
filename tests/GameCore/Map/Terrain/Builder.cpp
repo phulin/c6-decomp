@@ -1,4 +1,6 @@
+#include "GameCore/City/BuildingProduction.hpp"
 #include "TerrainFixture.hpp"
+#include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"

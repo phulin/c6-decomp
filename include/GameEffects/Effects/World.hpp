@@ -46,11 +46,11 @@ struct WorldBindings {
 // World effects still using simulator definitions borrow their services here.
 struct PlayerEffectAdapter : EffectAdapter<GameEffects::Effects::PlayerEffect> {
     using Player = GameCore::Player::Instance;
-    explicit PlayerEffectAdapter(WorldBindings& data) : data_(data) {}
-    bool Apply(const Object& object) { return PlayerEffect::Apply(object, 0); }
-    bool Remove(const Object& object) { return PlayerEffect::Remove(object, 0); }
-    bool Apply(GameEffects::PlayerReference player) override { return player && Apply(*player); }
-    bool Remove(GameEffects::PlayerReference player) override { return player && Remove(*player); }
+    explicit PlayerEffectAdapter(WorldBindings& data);
+    bool Apply(const Object& object);
+    bool Remove(const Object& object);
+    bool Apply(GameEffects::PlayerReference player) override;
+    bool Remove(GameEffects::PlayerReference player) override;
     virtual bool Apply(const Player&) = 0;
     virtual bool Remove(const Player&) = 0;
 protected:
@@ -64,7 +64,7 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x2434320
 struct GameEffect : Simulation::Modifiers::ObjectEffectAdapter {
     using Game = GameCore::Game::Archaeology;
-    explicit GameEffect(Simulation::Modifiers::WorldBindings& data) : data_(data) {}
+    explicit GameEffect(Simulation::Modifiers::WorldBindings& data);
     bool Apply(const Simulation::Modifiers::Object&) override;
     bool Remove(const Simulation::Modifiers::Object&) override;
     virtual bool Apply(Game&) = 0;
@@ -200,7 +200,7 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x2434b40
 class MapRemoveCliffsInDirection final : public Simulation::Modifiers::ObjectEffectAdapter {
 public:
-    explicit MapRemoveCliffsInDirection(Simulation::Modifiers::WorldBindings& data) : data_(data) {}
+    explicit MapRemoveCliffsInDirection(Simulation::Modifiers::WorldBindings& data);
     static std::string_view GetTypeName();
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Simulation::Modifiers::Object&) override;

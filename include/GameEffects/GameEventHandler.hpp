@@ -20,8 +20,7 @@ struct GreatPersonIndividualReference {
 
 class GameEventHandler : public Simulation::Modifiers::GameEventHandler {
 public:
-    GameEventHandler(Simulation::Modifiers::Events::Objects& objects, ModifierSystem& system)
-        : objects(objects), system(system) {}
+    GameEventHandler(Simulation::Modifiers::Events::Objects& objects, ModifierSystem& system);
     Simulation::Modifiers::Events::Objects& objects;
     ModifierSystem& system;
     void BindGoodyHuts();

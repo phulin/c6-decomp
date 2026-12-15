@@ -201,10 +201,7 @@ public:
     bool InitializeGlobalDefeats();
     bool InitializePlayer(const Simulation::Victory::Player& player);
     // Resolve the initializer's roster ID through the manager's live player view.
-    bool InitializeRosterPlayer(Simulation::Victory::Id id) {
-        const auto* player = effects_.GetValidPlayer(id);
-        return player && InitializePlayer(*player);
-    }
+    bool InitializeRosterPlayer(Simulation::Victory::Id id);
     void CullRequirements();
 
     // Queries accept collection indexes or type hashes. Handlers take indexes.
@@ -291,9 +288,7 @@ namespace GameEffects::Requirements {
 // release the last owner of a condition during synchronous dispatch.
 class GameTurnMaxReached final : public SimpleRequirement {
 public:
-    // Linux XP2 RVA 0x25105e0
-    GameTurnMaxReached(const Simulation::Initialization::Initializer* game, Simulation::Requirements::Signal<Simulation::Victory::Id>& begin)
-        : game_(game), begin_(begin) {}
+    GameTurnMaxReached(const Simulation::Initialization::Initializer* game, Simulation::Requirements::Signal<Simulation::Victory::Id>& begin);
     ~GameTurnMaxReached() override;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     [[nodiscard]] GameEffects::RequirementState IsTurnLimitReached() const;
@@ -317,10 +312,9 @@ public:
 // Linux XP2 RVA 0x24350c0
 class GameVictoryEnabled final : public SimpleRequirement {
 public:
-    GameVictoryEnabled(const GameCore::Game::VictoryManager* manager, std::uint64_t victory_hash)
-        : manager_(manager), hash_(victory_hash) {}
+    GameVictoryEnabled(const GameCore::Game::VictoryManager* manager, std::uint64_t victory_hash);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    GameEffects::RequirementState Test() override { return result_; }
+    GameEffects::RequirementState Test() override;
 
 private:
     const GameCore::Game::VictoryManager* manager_;
@@ -350,10 +344,8 @@ namespace GameEffects::Requirements {
 class TeamDiplomaticVictory final : public SimpleRequirement {
 public:
     // Team is the resolved ITeamInterface result, or none for missing subjects.
-    // Linux XP2 RVA 0x2633ed0
     TeamDiplomaticVictory(const Simulation::Initialization::Initializer& game, Simulation::Victory::Id team,
-                          Simulation::Requirements::Signal<Simulation::Victory::Id>& begin, const Simulation::Victory::DiplomaticPoints& points)
-        : game_(game), team_(team), begin_(begin), points_(points) {}
+                          Simulation::Requirements::Signal<Simulation::Victory::Id>& begin, const Simulation::Victory::DiplomaticPoints& points);
     ~TeamDiplomaticVictory() override;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     bool GetProgress(Simulation::Victory::Id& current, Simulation::Victory::Id& total) const override;

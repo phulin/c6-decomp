@@ -1,4 +1,6 @@
 #include "GameCore/Game/History/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/History/CivicCompletedMomentDispatcher.hpp"
 #include "GameCore/Game/History/DiplomaticVPChanged.hpp"
 #include "GameCore/Game/History/EmergencyEndedMomentDispatcher.hpp"
@@ -2175,6 +2177,21 @@ Localization::String Moment::GenerateInstanceDescription() const {
     0x29e10ba: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x29dfe70);
+}
+
+Moment::Moment(Simulation::History::Hash type, Simulation::History::Id actor, Simulation::PlotCoord location,
+        std::vector<std::pair<Simulation::History::Hash, Simulation::History::Id>> data)
+    : Moment(type, actor, location) { extra = std::move(data); }
+
+// Linux XP2 RVA 0x29ee6a0
+IHistoricMomentDispatcher::IHistoricMomentDispatcher(Manager& owner) : manager(owner) {}
+
+IHistoricMomentDispatcher::IHistoricMomentDispatcher(const IHistoricMomentDispatcher& other) : IHistoricMomentDispatcher(other.manager) {}
+
+// Linux XP2 RVA 0x29ed790
+IHistoricMomentDispatcher::~IHistoricMomentDispatcher() {
+    // XP2's libc++ vector destroys handles from the end (0x242f800).
+    while (!m_Handles.empty()) m_Handles.pop_back();
 }
 
 } // namespace GameCore::Game::History

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Localization/String.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -154,7 +155,7 @@ struct Actor {
 namespace GameCore::Unit::Commands {
 
 struct BaseHandler {
-    explicit BaseHandler(Simulation::UnitCommands::Hash type) : hash(type) {}
+    explicit BaseHandler(Simulation::UnitCommands::Hash type);
     virtual ~BaseHandler();
     const Simulation::UnitCommands::Hash hash;
     Simulation::UnitCommands::Int runtime_id = -1;

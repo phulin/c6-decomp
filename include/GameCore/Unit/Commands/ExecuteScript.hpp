@@ -20,10 +20,8 @@ public:
     bool CanStart(const Simulation::UnitCommands::Actor*, const Command&, bool, Simulation::UnitCommands::Values*);
     void Start(Simulation::UnitCommands::Actor*, const Command&);
     bool CanStart(const Simulation::UnitCommands::Actor& actor, const Command& cmd, bool preview,
-                  Simulation::UnitCommands::Values* out) override {
-        return CanStart(&actor, cmd, preview, out);
-    }
-    void Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) override { Start(&actor, cmd); }
+                  Simulation::UnitCommands::Values* out) override;
+    void Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) override;
     // XP2 declaration 0x2d809c0
     static bool MakeRequests(const GameCore::Player::UnitID & unitId, GameCore::Unit::Commands::Request * request);
     // XP2 declaration 0x2d80a00

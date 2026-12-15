@@ -1,4 +1,5 @@
 #include "GameEffects/Collections/Trade.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "DiplomaticSubjects.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 

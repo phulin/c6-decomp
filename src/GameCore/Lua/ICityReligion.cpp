@@ -88,4 +88,10 @@ int32_t ICityReligion::lGetActivePantheon(lua_State * L) {
     xp2::unimplemented(0x2ca6350);
 }
 
+// Linux XP2 RVA 0x2ca6320
+void ICityReligion::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2ca6330
+const char* ICityReligion::GetTypeName() { return "CityReligion"; }
+
 } // namespace GameCore::Lua

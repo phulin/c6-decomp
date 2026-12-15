@@ -63,7 +63,7 @@ class VariantMap : public VariantContainer {
 
 public:
     // Civ6 0x396b570
-    std::uint32_t GetType() const override { return 0; }
+    std::uint32_t GetType() const override;
 };
 
 // XP2 FAutoVariable<Data::VariantMap, Owner> holds m_value at 0x10 of 0x98.

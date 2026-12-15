@@ -273,4 +273,10 @@ int32_t IAiCityBuild::lGetBuildRecommendations(lua_State * L) {
 // Linux XP2 RVA 0x276d530
 IAiCityBuild::IAiCityBuild() = default;
 
+// Linux XP2 RVA 0x276d120
+void IAiCityBuild::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x276dc50
+const char* IAiCityBuild::GetTypeName() { return "CacheAiCityBuild"; }
+
 } // namespace GameCore::Cache::Lua

@@ -2,7 +2,7 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/WorkerCityID.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 
 #include <span>
@@ -73,7 +73,7 @@ struct Roster {
 
 class RosterCollection : public GameEffects::Collections::SimpleCollection {
 public:
-    explicit RosterCollection(Roster& data) : data_(data) {}
+    explicit RosterCollection(Roster& data);
     ~RosterCollection() override;
 protected:
     void Disconnect();

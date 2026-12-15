@@ -1,3 +1,5 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
 #include "GovernorEffectFixture.hpp"
 #include "GameCore/Cache/City/Power.hpp"
 #include "GameCore/City/Power.hpp"

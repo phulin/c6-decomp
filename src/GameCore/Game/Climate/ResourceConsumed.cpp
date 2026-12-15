@@ -109,4 +109,12 @@ AutoVariableString ResourceConsumed::toString() const {
     ::xp2::unimplemented(0x2974fe0);
 }
 
+// Linux XP2 RVA 0x273a1a0
+ResourceConsumed::ResourceConsumed() : weighted_q8(0), turn_weighted_q8(0), amount_q8(0), turn_amount_q8(0) {}
+
+ResourceConsumed::ResourceConsumed(std::int32_t player, std::int32_t type, std::int32_t weighted,
+                 std::int32_t turn_weighted, std::int32_t raw, std::int32_t turn_raw)
+    : owner(player), resource(type), weighted_q8(weighted), turn_weighted_q8(turn_weighted),
+      amount_q8(raw), turn_amount_q8(turn_raw) {}
+
 } // namespace GameCore::Game::Climate

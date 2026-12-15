@@ -1,3 +1,8 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Unit/Operations/XP3/SacrificeUnit.hpp"
 #include "GameEffects/Effects/AdjustUnitDisasterCharges.hpp"

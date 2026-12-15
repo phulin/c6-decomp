@@ -1,4 +1,7 @@
 #include "GameEffects/Objects/CombatResults.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Requirements/Combat.hpp"
 
 #include <bit>

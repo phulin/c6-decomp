@@ -17,7 +17,7 @@ public:
     PlotPropertyMatches() = default;
     // Linux XP2 RVA 0x238eca0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLOT_PROPERTY_MATCHES"; }
-    explicit PlotPropertyMatches(Simulation::Requirements::Scenario& data) : data_(&data) {}
+    explicit PlotPropertyMatches(Simulation::Requirements::Scenario& data);
     static void GetTypeInfo(GameEffects::TypeInfo&);
     ~PlotPropertyMatches() override;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;

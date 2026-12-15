@@ -1,4 +1,5 @@
 #include "Serialization/PlayerSpyStream.hpp"
+#include "Serialization/PlayerID.hpp"
 
 #include "GameCore/Player/Elimination.hpp"
 #include "Serialization/MessageStream.hpp"

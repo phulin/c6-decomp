@@ -10,24 +10,15 @@ namespace GameCore::Definition {
 
 class UnitAiType : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2324d90
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2275650
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x214f220
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x2312b80
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x21a6270
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_AiTypeHash; }
-    // Linux XP2 RVA 0x2159a40
-    [[nodiscard]] std::uint32_t GetAiTypeHash() const { return m_AiTypeHash; }
-    // Linux XP2 RVA 0x21c1410
-    [[nodiscard]] std::optional<bool> IsPriority() const { return m_Priority; }
-    // Linux XP2 RVA 0x2275660
-    void SetIsPriority(const std::optional<bool>& priority) { m_Priority = priority; }
-    // Linux XP2 RVA 0x2275670
-    void SetTypeValue(const std::optional<std::int32_t>& typeValue) { m_TypeValue = typeValue; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] std::uint32_t GetAiTypeHash() const;
+    [[nodiscard]] std::optional<bool> IsPriority() const;
+    void SetIsPriority(const std::optional<bool>& priority);
+    void SetTypeValue(const std::optional<std::int32_t>& typeValue);
 
     void SetAiType(const char * aiType);
     UnitAiType();

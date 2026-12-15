@@ -31,8 +31,7 @@ struct VictorySignals {
 
 class VictoryRequirement : public RelationRequirement {
 public:
-    explicit VictoryRequirement(VictorySignals& events)
-        : RelationRequirement(events.players, events.relations), events_(events) {}
+    explicit VictoryRequirement(VictorySignals& events);
 protected:
     VictorySignals& events_;
 };
@@ -45,8 +44,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x2395cc0
 class TouristsExceedStaycationers final : public Simulation::Requirements::VictoryRequirement {
 public:
-    // Linux XP2 RVA 0x2554c80
-    explicit TouristsExceedStaycationers(Simulation::Requirements::VictorySignals& events) : Simulation::Requirements::VictoryRequirement(events) {}
+    explicit TouristsExceedStaycationers(Simulation::Requirements::VictorySignals& events);
     [[nodiscard]] static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -63,8 +61,7 @@ public:
 // Linux XP2 RVA 0x23f3660
 class PlayerHasScienceVP final : public Simulation::Requirements::VictoryRequirement {
 public:
-    // Linux XP2 RVA 0x2631c80
-    explicit PlayerHasScienceVP(Simulation::Requirements::VictorySignals& events) : Simulation::Requirements::VictoryRequirement(events) {}
+    explicit PlayerHasScienceVP(Simulation::Requirements::VictorySignals& events);
     [[nodiscard]] static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -85,8 +82,7 @@ public:
 // Linux XP2 RVA 0x23bde60
 class PlayerHasHighestRankInAnyVictory final : public Simulation::Requirements::VictoryRequirement {
 public:
-    // Linux XP2 RVA 0x25c64b0
-    explicit PlayerHasHighestRankInAnyVictory(Simulation::Requirements::VictorySignals& events) : Simulation::Requirements::VictoryRequirement(events) {}
+    explicit PlayerHasHighestRankInAnyVictory(Simulation::Requirements::VictorySignals& events);
     [[nodiscard]] static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -100,8 +96,7 @@ public:
 // Linux XP2 RVA 0x2385f70
 class PlayerIsCloseToVictory final : public Simulation::Requirements::VictoryRequirement {
 public:
-    // Linux XP2 RVA 0x252d500
-    explicit PlayerIsCloseToVictory(Simulation::Requirements::VictorySignals& events) : Simulation::Requirements::VictoryRequirement(events) {}
+    explicit PlayerIsCloseToVictory(Simulation::Requirements::VictorySignals& events);
     [[nodiscard]] static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;

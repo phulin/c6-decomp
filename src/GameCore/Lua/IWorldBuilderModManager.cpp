@@ -404,4 +404,10 @@ int32_t IWorldBuilderModManager::lRemoveString(lua_State * L) {
     xp2::unimplemented(0x2d46400);
 }
 
+// Linux XP2 RVA 0x2d42230
+const char* IWorldBuilderModManager::GetTypeName() { return "WorldBuilderModManager"; }
+
+// Linux XP2 RVA 0x2d464a0
+void IWorldBuilderModManager::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

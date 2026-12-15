@@ -1,3 +1,8 @@
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/City/Transfer.hpp"

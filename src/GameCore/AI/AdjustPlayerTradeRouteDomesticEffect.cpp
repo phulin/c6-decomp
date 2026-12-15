@@ -1,6 +1,6 @@
 #include "GameCore/AI/AdjustPlayerTradeRouteDomesticEffect.hpp"
 
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 

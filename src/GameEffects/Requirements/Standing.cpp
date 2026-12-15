@@ -1,4 +1,7 @@
 #include "GameEffects/Requirements/Standing.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "FixedPointT.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -16,6 +19,10 @@
 #include <cstdlib>
 
 namespace Simulation::Requirements {
+
+StandingRequirement::StandingRequirement(PlayerQueries queries, StandingQueries& data, LeadRule rule)
+    : RelationRequirement(std::move(queries), data.relations), data_(data), rule_(rule) {}
+
 namespace {
 using Int = std::int32_t;
 using Wide = std::int64_t;
@@ -60,6 +67,103 @@ GameEffects::RequirementState StandingRequirement::CompareFixed(Int context, Int
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x251be00
+PlayerExplorationLead::PlayerExplorationLead(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::StandingQueries& data,
+    Simulation::Requirements::LeadRule rule)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+
+// Linux XP2 RVA 0x252bd30
+PlayerIncomeLead::PlayerIncomeLead(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::StandingQueries& data,
+    Simulation::Requirements::LeadRule rule)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+
+// Linux XP2 RVA 0x2534770
+PlayerMilitaryStrengthLead::PlayerMilitaryStrengthLead(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::StandingQueries& data,
+    Simulation::Requirements::LeadRule rule)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+
+// Linux XP2 RVA 0x2539250
+PlayerYieldLead::PlayerYieldLead(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::StandingQueries& data,
+    Simulation::Requirements::LeadRule rule)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+
+// Linux XP2 RVA 0x25c0630
+PlayerHappinessLead::PlayerHappinessLead(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::StandingQueries& data,
+    Simulation::Requirements::LeadRule rule)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+
+// Linux XP2 RVA 0x25d0120
+PlayerPillageLead::PlayerPillageLead(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::StandingQueries& data,
+    Simulation::Requirements::LeadRule rule)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+
+// Linux XP2 RVA 0x25d0930
+PlayerPopulationLead::PlayerPopulationLead(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::StandingQueries& data,
+    Simulation::Requirements::LeadRule rule)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+
+// Linux XP2 RVA 0x25d19c0
+PlayerTourismLead::PlayerTourismLead(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::StandingQueries& data,
+    Simulation::Requirements::LeadRule rule)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+
+// Linux XP2 RVA 0x262eca0
+PlayerDiploVPLead::PlayerDiploVPLead(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::StandingQueries& data,
+    Simulation::Requirements::LeadRule rule)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+
+// Linux XP2 RVA 0x262f4b0
+PlayerFavorLead::PlayerFavorLead(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::StandingQueries& data,
+    Simulation::Requirements::LeadRule rule)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+
+// Linux XP2 RVA 0x2517500
+PlayerBuiltWonder::PlayerBuiltWonder(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::StandingQueries& data,
+    Simulation::Requirements::LeadRule rule)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+
+// Linux XP2 RVA 0x25bfe00
+PlayerGotGreatPerson::PlayerGotGreatPerson(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::StandingQueries& data,
+    Simulation::Requirements::LeadRule rule)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+
+// Linux XP2 RVA 0x25bbba0
+PlayerCanEverEarnGreatPersonClass::PlayerCanEverEarnGreatPersonClass(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::StandingQueries& data,
+    Simulation::Requirements::LeadRule rule)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+
+// Linux XP2 RVA 0x25d21c0
+PlayerWallThreshold::PlayerWallThreshold(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data,
+    Int threshold_q8, bool above)
+    : Simulation::Requirements::StandingRequirement(std::move(queries), data, {.ratio_q8 = threshold_q8}), above_(above) {}
 
 // Linux XP2 RVA 0x237e770
 bool PlayerExplorationLead::OnInitialize(const Simulation::Requirements::Parameters&) {

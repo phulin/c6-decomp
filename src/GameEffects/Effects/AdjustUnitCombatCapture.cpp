@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AdjustUnitCombatCapture.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Instance.hpp"
 
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"

@@ -23,10 +23,8 @@ protected:
     static int32_t lRemoveOutgoingVisibility(lua_State * L);
     static int32_t lGetNumRevealedHexes(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cdeed0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // Linux XP2 RVA 0x2cdf260
-    static const char* GetTypeName() { return "PlayerVisibility"; }
+    static void HandleMissingInstance(lua_State* L);
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Lua

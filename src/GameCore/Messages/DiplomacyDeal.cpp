@@ -1,4 +1,5 @@
 #include "GameCore/Messages/DiplomacyDeal.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/District/Pillage.hpp"
@@ -1128,3 +1129,17 @@ void DiplomacyDeal::DebugPrintBody(char * szAddendum, size_t lenAddendum) const 
 }
 
 } // namespace GameCore::Messages
+
+namespace Simulation::DealMessages {
+
+bool IsDeal(Id type) { return type == make_deal || type == make_demand; }
+
+} // namespace Simulation::DealMessages
+
+namespace GameCore::Diplomacy::Statement {
+
+void MakeDeal::ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) {
+    DealFromVariants(fields);
+}
+
+} // namespace GameCore::Diplomacy::Statement

@@ -1,4 +1,7 @@
 #include "GameEffects/Requirements/CityHasCounterspy.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
 namespace Simulation::Requirements {

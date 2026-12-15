@@ -1,4 +1,5 @@
 #include "GameCore/AI/Planning/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/Planning/UnitPlanningJob.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Game/Functions.hpp"

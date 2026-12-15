@@ -1,12 +1,17 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "Simulation/Initialization/Types.hpp"
 
-#include "GameCore/Game/Initialization.hpp"
+#include "Simulation/Initialization/StartPositioner.hpp"
+#include <array>
+#include <optional>
+#include <vector>
 
 #include <span>
 #include <string_view>
 
+namespace Simulation::Initialization { struct Initializer; struct MapParameters; }
 namespace GameCore::Map {
 
 // Map script and initializer entry points share the explicit start tree.

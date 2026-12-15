@@ -38,3 +38,29 @@ const char* BarbarianTribe_UnitCondition::GetReplacesUnitType() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2222d70
+    void BarbarianTribe_UnitCondition::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22ad730
+    void BarbarianTribe_UnitCondition::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x263d610
+    [[nodiscard]] std::int32_t BarbarianTribe_UnitCondition::GetMaxPerTribe() const { return m_MaxPerTribe; }
+
+    // Linux XP2 RVA 0x2222d80
+    void BarbarianTribe_UnitCondition::SetMaxPerTribe(std::int32_t maxPerTribe) { m_MaxPerTribe = maxPerTribe; }
+
+    // Linux XP2 RVA 0x263d580
+    [[nodiscard]] std::uint32_t BarbarianTribe_UnitCondition::GetReplacesUnitTypeHash() const { return m_ReplacesUnitTypeHash; }
+
+    // Linux XP2 RVA 0x263d530
+    [[nodiscard]] std::uint32_t BarbarianTribe_UnitCondition::GetTribeTypeHash() const { return m_TribeTypeHash; }
+
+    // Linux XP2 RVA 0x263d540
+    [[nodiscard]] std::uint32_t BarbarianTribe_UnitCondition::GetUnitTypeHash() const { return m_UnitTypeHash; }
+
+}

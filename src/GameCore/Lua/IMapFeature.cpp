@@ -40,4 +40,10 @@ int32_t IMapFeature::lGetPlots(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cc5ec0
+void IMapFeature::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2cc5fc0
+const char* IMapFeature::GetTypeName() { return "MapFeature"; }
+
 } // namespace GameCore::Lua

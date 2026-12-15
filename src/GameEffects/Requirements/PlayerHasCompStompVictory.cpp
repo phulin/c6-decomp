@@ -6,6 +6,10 @@
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x2521b80
+PlayerHasCompStompVictory::PlayerHasCompStompVictory(Simulation::Requirements::ScenarioBindings& data)
+    : Simulation::Requirements::ScenarioRequirement(data) {}
+
 // Linux XP2 RVA 0x2380460
 void PlayerHasCompStompVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
 

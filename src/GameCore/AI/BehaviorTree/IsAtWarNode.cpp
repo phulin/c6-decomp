@@ -1,7 +1,8 @@
 #include "GameCore/AI/BehaviorTree/IsAtWarNode.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/AI/Operation/Relations.hpp"
 
 namespace GameCore::AI::BehaviorTree {

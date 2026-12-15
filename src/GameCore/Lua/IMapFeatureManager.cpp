@@ -698,4 +698,7 @@ int32_t IMapFeatureManager::lIsAffectedByEruption(lua_State * L) {
     xp2::unimplemented(0x2cc68e0);
 }
 
+// Linux XP2 RVA 0x2ce9cd0
+const char* IMapFeatureManager::GetInstanceName() { return "MapFeatureManager"; }
+
 } // namespace GameCore::Lua

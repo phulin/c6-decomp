@@ -1,4 +1,8 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Reporting/Notification/Instance.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "ResearchFixture.hpp"
+#include "GameCore/Rules/Manager.hpp"
 #include "DistrictAmountEffectFixture.hpp"
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
 #include "PlayerAmountEffectFixture.hpp"

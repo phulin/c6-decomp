@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/Trade.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 

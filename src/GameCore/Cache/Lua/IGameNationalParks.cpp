@@ -576,4 +576,10 @@ int32_t IGameNationalParks::lEnumerateNationalParks(lua_State * L) {
 // Linux XP2 RVA 0x2795f30
 IGameNationalParks::IGameNationalParks() = default;
 
+// Linux XP2 RVA 0x278b240
+const char* IGameNationalParks::GetTypeName() { return "CacheGameNationalParks"; }
+
+// Linux XP2 RVA 0x27954e0
+void IGameNationalParks::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

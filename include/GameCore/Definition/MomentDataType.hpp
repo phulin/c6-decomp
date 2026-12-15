@@ -10,14 +10,10 @@ namespace GameCore::Definition {
 
 class MomentDataType : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x223f370
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22e6cc0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22e71f0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MomentDataTypeHash; }
-    // Linux XP2 RVA 0x223f380
-    void SetName(const std::optional<std::int32_t>& name) { m_Name = name; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    void SetName(const std::optional<std::int32_t>& name);
 
     void SetMomentDataType(const char * momentDataType);
     MomentDataType();

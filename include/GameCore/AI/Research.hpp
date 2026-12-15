@@ -71,14 +71,8 @@ private:
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
 public:
     // Standalone valuation checks can also supply completed rows.
-    void BindAnalysis(Player::Instance& player, TechTreeAnalysis::Rows&& rows, int remaining) {
-        m_pPlayer = &player;
-        m_treeAnalysis.m_value = std::move(rows);
-        m_turnsRemainingOnCurrentResearch.m_value = remaining;
-    }
-    bool HasAnalysis(TechTypes tech) const {
-        return static_cast<unsigned>(tech) < m_treeAnalysis.m_value.size();
-    }
+    void BindAnalysis(Player::Instance& player, TechTreeAnalysis::Rows&& rows, int remaining);
+    bool HasAnalysis(TechTypes tech) const;
     int EstimatedTurnsToResearch(GameCore::TechTypes tech) const;
     GameCore::FixedPoint TechValue(GameCore::TechTypes tech) const;
     bool HasTechBoostFor(GameCore::TechTypes tech) const;

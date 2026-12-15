@@ -49,7 +49,7 @@ public:
     // XP2 declaration 0x27fa090
     bool GetTradeRoutePath(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::Cache::Trade::MovementNodeArray & pathPlots);
     // Borrow the live component registry used by the gameplay instance.
-    void Bind(Simulation::Components::Game& game) { components = &game; }
+    void Bind(Simulation::Components::Game& game);
 private:
     GameCore::TradeManager::Reflection::Constants1 m_kConstants;  // 0x0
     GameCore::TradeManager::Reflection::Variants1 m_kVariants;  // 0x1

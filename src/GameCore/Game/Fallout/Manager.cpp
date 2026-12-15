@@ -1,4 +1,6 @@
 #include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include "GameCore/Map/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"

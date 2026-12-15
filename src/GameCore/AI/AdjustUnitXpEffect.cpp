@@ -1,4 +1,5 @@
 #include "GameCore/AI/AdjustUnitXpEffect.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

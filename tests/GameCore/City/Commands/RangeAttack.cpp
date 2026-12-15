@@ -1,4 +1,9 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Reporting/Notification/Instance.hpp"
+#include "GameCore/Reporting/Notification/Decisions.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameEffects/ProposedCombat.hpp"
+#include "Simulation/PlayerDecisions.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 
 #include "GameCore/City/Transfer.hpp"

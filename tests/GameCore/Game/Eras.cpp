@@ -1,4 +1,8 @@
+#include "GameCore/City/GrowthSources.hpp"
 #include "ResearchFixture.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Cache/GameEras/EventStream/Entry.hpp"
 #include "GameEffects/Effects/ErasFixture.hpp"
 #include "GameCore/Game/Eras.hpp"

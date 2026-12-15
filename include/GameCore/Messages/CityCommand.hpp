@@ -4,7 +4,7 @@
 
 #include "GameCore/SharedParameters.hpp"
 
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
 
 #include <iosfwd>
@@ -68,7 +68,7 @@ struct RangeAttack final : Parameters {
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
     bool Read(std::istream&) override;
-    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override { return location; }
+    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override;
 
 };
 
@@ -82,7 +82,7 @@ struct SetFocus final : Parameters {
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
     bool Read(std::istream&) override;
-    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override { return focus; }
+    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override;
 
 };
 
@@ -96,7 +96,7 @@ struct ManageCitizen final : Parameters {
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
     bool Read(std::istream&) override;
-    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override { return location; }
+    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override;
 
 };
 
@@ -110,7 +110,7 @@ struct SwapTileOwner final : Parameters {
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
     bool Read(std::istream&) override;
-    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override { return location; }
+    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override;
 
 };
 
@@ -124,7 +124,7 @@ struct Destroy final : Parameters {
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
     bool Read(std::istream&) override;
-    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override { return directive; }
+    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override;
 
 };
 
@@ -213,8 +213,7 @@ struct CityCommand {
     CityCommand();
     CityCommand(Simulation::CityCommandRequests::Target, const Simulation::CityCommandRequests::Request&);
     static std::unique_ptr<CityCommand> CreateMessage();
-    // Linux XP2 RVA 0x2d21440
-    bool GetUnreadiesTurn() const { return true; }
+    bool GetUnreadiesTurn() const;
     void Init(Simulation::CityCommandRequests::Target, const Simulation::CityCommandRequests::Request&);
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&, const GameCore::City::Commands::Manager&);

@@ -19,26 +19,17 @@ public:
     const Building* m_BuildingReference{};
     const GreatPersonClass* m_GreatPersonClassReference{};
 
-    // Linux XP2 RVA 0x2284dd0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2227110
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22b17d0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2227120
-    void SetPointsPerTurn(std::int32_t pointsPerTurn) { m_PointsPerTurn = pointsPerTurn; }
-    // Linux XP2 RVA 0x2287610
-    void SetBuildingReference(const Building* buildingReference) { m_BuildingReference = buildingReference; }
-    // Linux XP2 RVA 0x22876a0
-    void SetGreatPersonClassReference(const GreatPersonClass* greatPersonClassReference) { m_GreatPersonClassReference = greatPersonClassReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetPointsPerTurn(std::int32_t pointsPerTurn);
+    void SetBuildingReference(const Building* buildingReference);
+    void SetGreatPersonClassReference(const GreatPersonClass* greatPersonClassReference);
 
-    // Linux XP2 RVA 0x2b146a0
-    [[nodiscard]] const Building* GetBuildingReference() const { return m_BuildingReference; }
-    // Linux XP2 RVA 0x21d52a0
-    [[nodiscard]] const GreatPersonClass* GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
+    [[nodiscard]] const Building* GetBuildingReference() const;
+    [[nodiscard]] const GreatPersonClass* GetGreatPersonClassReference() const;
 
-    // Linux XP2 RVA 0x21d52b0
-    [[nodiscard]] std::int32_t GetPointsPerTurn() const { return m_PointsPerTurn; }
+    [[nodiscard]] std::int32_t GetPointsPerTurn() const;
 
     void SetBuildingType(const char * buildingType);
     void SetGreatPersonClassType(const char * greatPersonClassType);

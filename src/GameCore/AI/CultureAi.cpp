@@ -1,4 +1,5 @@
 #include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
@@ -6672,6 +6673,19 @@ bool CultureAi::HasNaturalist() const {
     0x21d65aa: ret
     */
     xp2::unimplemented(0x21d65a0);
+}
+
+CultureAi_GreatWorks& CultureAi::greatWorkManager() { return m_greatWorkManager.m_value; }
+
+bool CultureAi::boundTo(const Player::Instance& player) const { return m_player.get() == &player; }
+
+void CultureAi::BindAnalysis(Player::Instance& player, CivicAnalysis::Rows&& rows) {
+    m_player = &player;
+    m_civicAnalyzers.m_value = std::move(rows);
+}
+
+bool CultureAi::HasAnalysis(CivicTypes civic) const {
+    return static_cast<unsigned>(civic) < m_civicAnalyzers.m_value.size();
 }
 
 } // namespace GameCore::AI

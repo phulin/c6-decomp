@@ -10,8 +10,7 @@ namespace GameCore::Cache::Lua {
 class IGameHistoryManager : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameHistoryManager, GameCore::Cache::Game::History::Manager> {
 public:
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x27900c0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27901f0
@@ -34,8 +33,7 @@ protected:
     // XP2 declaration 0x2792010
     static int32_t lGetMomentCount(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2792c60
-    static const char* GetTypeName() { return "CacheGameHistoryManager"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Cache::Lua

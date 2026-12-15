@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Statement/RenewAlliance.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 
 namespace GameCore::Diplomacy::Statement {
@@ -45,5 +46,9 @@ bool RenewAlliance::GetNotificationText(Localization::String & kMessage, Localiz
 
 // Linux XP2 RVA 0x291c020
 RenewAlliance::~RenewAlliance() = default;
+
+void RenewAlliance::ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    FromVariants(*this, fields, wars);
+}
 
 } // namespace GameCore::Diplomacy::Statement

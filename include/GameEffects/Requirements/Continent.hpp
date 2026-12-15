@@ -28,8 +28,7 @@ struct CityPercentage {
 
 class ContinentRequirement : public RelationRequirement {
 public:
-    ContinentRequirement(PlayerQueries queries, ContinentQueries& data)
-        : RelationRequirement(std::move(queries), data.relations), data_(data) {}
+    ContinentRequirement(PlayerQueries queries, ContinentQueries& data);
 protected:
     const FoundCity::Player* Cities(Int player) const;
     Int CapitalContinent(Int player) const;
@@ -44,9 +43,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23bc920
 class PlayerHasCityOnEmergencyPlotContinent final : public Simulation::Requirements::ContinentRequirement {
 public:
-    // Linux XP2 RVA 0x25c27a0
-    PlayerHasCityOnEmergencyPlotContinent(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data)
-        : Simulation::Requirements::ContinentRequirement(std::move(queries), data) {}
+    PlayerHasCityOnEmergencyPlotContinent(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerTurnStart(const Simulation::Requirements::PlayerView*);
@@ -60,9 +57,7 @@ public:
 // Linux XP2 RVA 0x23b8040
 class PlayerAttackedContinent final : public Simulation::Requirements::ContinentRequirement {
 public:
-    // Linux XP2 RVA 0x25bb390
-    PlayerAttackedContinent(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data)
-        : Simulation::Requirements::ContinentRequirement(std::move(queries), data) {}
+    PlayerAttackedContinent(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnWarDeclared(View, View, Int);
@@ -76,9 +71,7 @@ public:
 // Linux XP2 RVA 0x23c2610
 class PlayerPeacefulOnContinent final : public Simulation::Requirements::ContinentRequirement {
 public:
-    // Linux XP2 RVA 0x25cf910
-    PlayerPeacefulOnContinent(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data)
-        : Simulation::Requirements::ContinentRequirement(std::move(queries), data) {}
+    PlayerPeacefulOnContinent(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPeaceDeclared(View, View);
@@ -92,9 +85,7 @@ public:
 // Linux XP2 RVA 0x23b88c0
 class PlayerCoastalCities final : public Simulation::Requirements::ContinentRequirement {
 public:
-    // Linux XP2 RVA 0x25bc3e0
-    PlayerCoastalCities(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data, Simulation::Requirements::CityPercentage rule = {})
-        : Simulation::Requirements::ContinentRequirement(std::move(queries), data), rule_(rule) {}
+    PlayerCoastalCities(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data, Simulation::Requirements::CityPercentage rule = {});
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnCityBuilt(const Simulation::WorkerCityID*);
@@ -112,9 +103,7 @@ public:
 // Linux XP2 RVA 0x23c12f0
 class PlayerMountainCities final : public Simulation::Requirements::ContinentRequirement {
 public:
-    // Linux XP2 RVA 0x25cd7b0
-    PlayerMountainCities(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data, Simulation::Requirements::CityPercentage rule = {})
-        : Simulation::Requirements::ContinentRequirement(std::move(queries), data), rule_(rule) {}
+    PlayerMountainCities(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data, Simulation::Requirements::CityPercentage rule = {});
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnCityBuilt(const Simulation::WorkerCityID*);
@@ -133,9 +122,7 @@ public:
 // Linux XP2 RVA 0x23c21a0
 class PlayerOnNonHomeContinent final : public Simulation::Requirements::ContinentRequirement {
 public:
-    // Linux XP2 RVA 0x25cf0b0
-    PlayerOnNonHomeContinent(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data)
-        : Simulation::Requirements::ContinentRequirement(std::move(queries), data) {}
+    PlayerOnNonHomeContinent(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnCityBuilt(const Simulation::WorkerCityID*);
@@ -151,9 +138,7 @@ public:
 // Linux XP2 RVA 0x23c3200
 class PlayerSharesHomeContinent final : public Simulation::Requirements::ContinentRequirement {
 public:
-    // Linux XP2 RVA 0x25d1160
-    PlayerSharesHomeContinent(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data)
-        : Simulation::Requirements::ContinentRequirement(std::move(queries), data) {}
+    PlayerSharesHomeContinent(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnCityBuilt(const Simulation::WorkerCityID*);

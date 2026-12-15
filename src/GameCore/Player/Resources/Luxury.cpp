@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -5,7 +6,7 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Resources/Luxury.hpp"

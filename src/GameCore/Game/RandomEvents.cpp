@@ -1,9 +1,11 @@
 #include "GameCore/Definition/RealismSetting.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
@@ -999,5 +1001,11 @@ void PlayerRandomDamageArray::Destruct() {
     */
     ::xp2::unimplemented(0x2974b50);
 }
+
+Simulation::RandomEvents::Damage& PlayerRandomDamageArray::operator[](Simulation::RandomEvents::Id player) { return totals[player]; }
+
+const Simulation::RandomEvents::Damage& PlayerRandomDamageArray::at(Simulation::RandomEvents::Id player) const { return totals.at(player); }
+
+bool PlayerRandomDamageArray::empty() const { return totals.empty(); }
 
 } // namespace GameCore::Game

@@ -10,20 +10,13 @@ namespace GameCore::Definition {
 
 class DiplomaticTrigger : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x228ca70
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x222d440
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2096d50
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22c04f0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22c0a10
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TriggerTypeHash; }
-    // Linux XP2 RVA 0x2097240
-    [[nodiscard]] const DiplomaticStateReferenceCollection& GetRequiredStateCollection() const { return m_RequiredStateCollection; }
-    // Linux XP2 RVA 0x228ca90
-    void SetRequiredStateCollection(DiplomaticStateReferenceCollection&& requiredStateCollection) { m_RequiredStateCollection = std::move(requiredStateCollection); }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] const DiplomaticStateReferenceCollection& GetRequiredStateCollection() const;
+    void SetRequiredStateCollection(DiplomaticStateReferenceCollection&& requiredStateCollection);
 
     void SetTriggerType(const char * triggerType);
     DiplomaticTrigger();

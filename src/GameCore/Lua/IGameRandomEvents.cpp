@@ -418,4 +418,7 @@ int32_t IGameRandomEvents::lApplyEvent(lua_State * L) {
     xp2::unimplemented(0x2cbe430);
 }
 
+// Linux XP2 RVA 0x2ce9b50
+const char* IGameRandomEvents::GetInstanceName() { return "GameRandomEvents"; }
+
 } // namespace GameCore::Lua

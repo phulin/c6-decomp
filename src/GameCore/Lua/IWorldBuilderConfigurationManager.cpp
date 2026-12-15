@@ -314,4 +314,10 @@ int32_t IWorldBuilderConfigurationManager::lSetMapValue(lua_State * L) {
     xp2::unimplemented(0x2d407e0);
 }
 
+// Linux XP2 RVA 0x2d408d0
+void IWorldBuilderConfigurationManager::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2d40a60
+const char* IWorldBuilderConfigurationManager::GetTypeName() { return "WorldBuilderConfigurationManager"; }
+
 } // namespace GameCore::Lua

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Map/SparseComponentIDGrid.hpp"
+#include <map>
 
 namespace GameCore {
 
@@ -62,7 +63,7 @@ public:
     int GetUnitCountByIndex(const PlotCoord&, int index) const;
     bool ChangeUnitLayer(const GameCore::Player::ComponentID&, const PlotCoord&, unsigned from, unsigned to,
                          const IInstance&, std::map<int, std::uint8_t>& layerZeroCounts);
-    const SparseComponentIDGridVector& GetLayers() const { return m_aLayers; }
+    const SparseComponentIDGridVector& GetLayers() const;
     const SparseComponentIDGrid* FindLayer(unsigned layer) const;
     SparseComponentIDGrid* AddLayer(unsigned layer);
     // XP2 declaration 0x2a4ebe0

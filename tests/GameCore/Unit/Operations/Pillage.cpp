@@ -1,3 +1,7 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Unit/Operations/XP2/Pillage.hpp"
 #include "GameCore/Barbarian/Manager.hpp"

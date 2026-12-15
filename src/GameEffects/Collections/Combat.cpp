@@ -1,10 +1,14 @@
 #include "GameEffects/Collections/Combat.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 
 #include <algorithm>
 
 namespace Simulation::Modifiers::Collections {
+
+CombatCollection::CombatCollection(CombatRoster& roster) : DiplomaticCollection(roster.groups), roster_(roster) {}
+
 namespace {
 const Combat::ProposedCombat* info(const Object& object) {
     const auto* proposal = object ? object->QueryInterface<GameEffects::IProposedCombatInterface>() : nullptr;

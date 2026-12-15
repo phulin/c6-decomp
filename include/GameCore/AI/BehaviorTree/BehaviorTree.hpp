@@ -102,7 +102,7 @@ public:
     // DWARF: FAutoArchive & GetAutoArchive();
     ::FAutoArchive & GetAutoArchive();
 
-    Manager& manager() const { return *m_treeManager; }
+    Manager& manager() const;
     FAutoArchiveClassContainer<BehaviorTree> m_syncArchive{*this, "BehaviorTree"};
     unsigned m_numNodes{};
     std::vector<NodeDefinition> m_definitions;

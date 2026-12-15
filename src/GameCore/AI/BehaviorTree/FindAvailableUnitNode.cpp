@@ -1,4 +1,6 @@
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/BehaviorTree/FindUnitsEvaluator.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"

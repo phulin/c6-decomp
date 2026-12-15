@@ -1,4 +1,5 @@
 #include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Definition/BoostName.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -11,7 +12,7 @@
 #include "GameCore/Definition/References.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Player/Culture.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/Utilities/Estimates.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "Types/VectorErase.hpp"
 #include "GameCore/Utilities/Queue.hpp"
@@ -22,7 +23,7 @@
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Player/Techs/Costs.hpp"
 #include "GameCore/Boost/Manager.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
@@ -1808,3 +1809,11 @@ int Techs::EstimateTurnsTo(GameCore::TechTypes eTech) const {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2a2c550
+TechNode::TechNode(TechTypes type, bool active, FixedPoint cost)
+    : m_eType(type), m_bActive(active), m_xCost(cost) {}
+
+} // namespace GameCore::Game

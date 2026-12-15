@@ -2,10 +2,13 @@
 
 #include "XP2/Types.hpp"
 #include "GameCore/Rules/Placement/Shared/Instance.hpp"
+#include "GameCore/Rules/Placement/ExpelOptions.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Rules/IInstance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
+namespace Simulation::Initialization { struct UnitType; }
 namespace Simulation::Components {
 
 struct MovementRules final : GameCore::Rules::IInstance {

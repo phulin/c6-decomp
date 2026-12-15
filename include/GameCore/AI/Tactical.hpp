@@ -25,9 +25,9 @@ class Tactical {
 public:
     using UnitList = ::Types::Vector<const GameCore::Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>>;
     void bindTurn(Player::Instance& player, const IdList& units);
-    const MoveList& priorities() const { return m_prioritizedMoves.m_value; }
-    const IdList& remainingUnits() const { return m_CurrentTurnUnits; }
-    const IdList& usedUnits() const { return m_usedUnits; }
+    const MoveList& priorities() const;
+    const IdList& remainingUnits() const;
+    const IdList& usedUnits() const;
 private:
     // XP2 declaration 0x2195480
     void Write(Serialization::OStream & stream) const;

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include <EASTL/map.h>
 #include <EASTL/vector.h>
 

@@ -1,9 +1,11 @@
 #pragma once
 
+#include "GameCore/City/ProductionRules.hpp"
 #include "GameCore/Player/Espionage.hpp"
-#include "GameCore/City/BuildQueue.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/City/ProductionItem.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
 
+namespace Simulation { struct UnitTraining; }
 namespace Simulation::Initialization {
 
 // Prerequisite lookups for UNITCOMMAND_FORM_CORPS and UNITCOMMAND_FORM_ARMY.

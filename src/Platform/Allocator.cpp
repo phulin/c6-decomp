@@ -20,3 +20,15 @@ void* Platform::MallocAligned(std::size_t bytes, std::size_t alignment, const ch
 }
 
 void Platform::FreeAligned(void* data) noexcept { std::free(data); }
+
+namespace Platform {
+
+// Linux XP2 RVA 0x2d07660
+void* Allocator::LocalAlloc(std::size_t bytes, std::size_t alignment) {
+    return Allocate(bytes, alignment);
+}
+
+// Linux XP2 RVA 0x2d07650
+void Allocator::LocalFree(void* data) { Free(data); }
+
+} // namespace Platform

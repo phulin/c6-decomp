@@ -1,7 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/Instance.hpp"
 
 namespace GameCore::Reporting::Notification {
 

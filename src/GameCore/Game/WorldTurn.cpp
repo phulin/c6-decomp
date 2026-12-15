@@ -1,4 +1,6 @@
 #include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -7,7 +9,7 @@
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include <stdexcept>
 

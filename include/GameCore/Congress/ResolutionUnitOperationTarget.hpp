@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c63d20
     ~ResolutionUnitOperationTarget() = default;
 
-    // Linux XP2 RVA 0x2c5ec00
-    const char* GetResolutionTypeString() const override { return "OperationType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c5ec60
     String::Basic GetTargetStringForUI() const override;

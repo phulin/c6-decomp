@@ -188,7 +188,7 @@ struct BaseMessage {
     BaseMessage(Simulation::Messages::Hash, std::string_view);
     Simulation::Messages::Hash GetHash() const;
     // Allow the host to register an opaque type and supply its own receiver.
-    auto CreateMessage() const { return std::make_unique<BaseMessage>(*this); }
+    std::unique_ptr<BaseMessage> CreateMessage() const;
 
 public:
     // XP2 declaration 0x203bd50
@@ -304,17 +304,15 @@ public:
     void BindCityOperations(const CityOperations::Codec&, const CityOperations::Cache&);
     void BindCityCommands(const CityCommandRequests::World&);
     void BindPlayerOperations(std::function<const PlayerOperations::Manager*(Id)>);
-    const PlayerOperations::Manager* FindPlayerOperations(Id owner) const {
-        return Hash(owner) < 64 && playerOperations ? playerOperations(owner) : nullptr;
-    }
+    const PlayerOperations::Manager* FindPlayerOperations(Id owner) const;
     void BindSession(Session&);
     void BindPause(PauseState&);
     void BindRetirement(GameCore::Game::VictoryManager&);
     void Bind(Hash, Receiver);
-    std::size_t Registered() const { return handlers.size(); }
+    std::size_t Registered() const;
 
 private:
-    static Hash MessageHash(const GameCore::Messages::BaseMessage& message) { return message.GetHash(); }
+    static Hash MessageHash(const GameCore::Messages::BaseMessage& message);
     template<class T>
     static Hash MessageHash(const T& message) { return message.type; }
 

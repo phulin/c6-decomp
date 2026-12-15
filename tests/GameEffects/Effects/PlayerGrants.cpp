@@ -1,3 +1,8 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/BuildQueueNode.hpp"
+#include "GameCore/City/ProductionItem.hpp"
+#include "GameCore/City/ProjectProduction.hpp"
+#include "GameCore/Definition/Project.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "CityProductionFixture.hpp"

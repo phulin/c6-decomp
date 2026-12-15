@@ -1,4 +1,7 @@
 #include "GameEffects/Instance.hpp"
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
 #include "GameEffects/Effects/AttachUnitModifier.hpp"
@@ -19,6 +22,19 @@
 #include <stdexcept>
 
 namespace Simulation::Modifiers {
+
+bool ObjectEffectAdapter::Remove(const Object& object) { return BaseEffect::Remove(object, 0); }
+
+bool CityEffectAdapter::Apply(const Object& object) { return CityEffect::Apply(object, 0); }
+
+bool CityEffectAdapter::Remove(const Object& object) { return CityEffect::Remove(object, 0); }
+
+bool CityEffectAdapter::Apply(GameEffects::CityReference city) { return city && Apply(*city); }
+
+bool CityEffectAdapter::Remove(GameEffects::CityReference city) { return city && Remove(*city); }
+
+bool CityEffectAdapter::Remove(GameCore::City::Instance& city) { return CityEffect::Remove(&city); }
+
 namespace {
 
 Object PlayerObject(const AttachmentBindings& data, Id id) {
@@ -86,6 +102,13 @@ void set_ignore(const UnitServices& data, const GameCore::Unit::Instance& unit, 
 }
 
 namespace GameEffects::Effects {
+
+AllianceEffect::AllianceEffect(Simulation::Initialization::Initializer& game) : game(game) {}
+
+AttachModifierToMinorCivBonusType::AttachModifierToMinorCivBonusType(Simulation::Modifiers::AttachmentBindings& data)
+    : data_(data) {}
+
+AttachModifierToPlayerType::AttachModifierToPlayerType(Simulation::Modifiers::AttachmentBindings& data) : data_(data) {}
 
 // Linux XP2 RVA 0x2327cd0
 bool BaseEffect::Initialize(const EffectParameters&) { return true; }

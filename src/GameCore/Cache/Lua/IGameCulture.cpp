@@ -240,4 +240,10 @@ int32_t IGameCulture::lGetActiveCivicNodes(lua_State * L) {
     xp2::unimplemented(0x278b510);
 }
 
+// Linux XP2 RVA 0x278b360
+const char* IGameCulture::GetTypeName() { return "CacheGameCulture"; }
+
+// Linux XP2 RVA 0x278b500
+void IGameCulture::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

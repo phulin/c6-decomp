@@ -1,4 +1,5 @@
 #include "Serialization/DistrictStream.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/PropertyStream.hpp"

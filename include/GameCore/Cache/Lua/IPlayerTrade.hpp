@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IPlayerTrade : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerTrade, GameCore::Cache::Player::Trade> {
 public:
-    // Linux XP2 RVA 0x279e960
-    static const char* GetTypeName() { return "CachePlayerTrade"; }
+    static const char* GetTypeName();
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x27a8fd0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
     IPlayerTrade();
 protected:

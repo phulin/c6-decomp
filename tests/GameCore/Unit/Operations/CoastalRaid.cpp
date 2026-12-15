@@ -1,3 +1,4 @@
+#include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"

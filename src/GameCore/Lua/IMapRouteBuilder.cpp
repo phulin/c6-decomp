@@ -126,4 +126,7 @@ int32_t IMapRouteBuilder::lCanHaveRoute(lua_State * L) {
     xp2::unimplemented(0x2ccc620);
 }
 
+// Linux XP2 RVA 0x2ce9260
+const char* IMapRouteBuilder::GetInstanceName() { return "RouteBuilder"; }
+
 } // namespace GameCore::Lua

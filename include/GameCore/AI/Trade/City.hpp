@@ -23,7 +23,7 @@ public:
     // XP2 declaration 0x21b48e0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    int currentRoutes() const { return m_curTradeRoutes; }
+    int currentRoutes() const;
     City();
     ~City();
     void Initialize(GameCore::City::Instance * city);

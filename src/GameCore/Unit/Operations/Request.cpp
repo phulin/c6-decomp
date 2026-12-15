@@ -67,4 +67,6 @@ AutoVariableString Request::toString() const {
     xp2::unimplemented(0x2d28d10);
 }
 
+UnitOperationTypes Request::type() const { return eOperation; }
+
 } // namespace GameCore::Unit::Operations

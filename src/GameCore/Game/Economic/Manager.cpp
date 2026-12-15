@@ -1,4 +1,10 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/ProjectProduction.hpp"
+#include "GameCore/City/ProductionDiagnostics.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -1134,5 +1140,8 @@ AutoVariableString ResourceMonopolySummary::toString() const {
     */
     ::xp2::unimplemented(0x264d060);
 }
+
+PlayerIndustry::PlayerIndustry(Simulation::Monopolies::Int owner, Simulation::Monopolies::Int type, bool inactive)
+    : player(owner), resource(type), deactivated(inactive) {}
 
 } // namespace GameCore::Game::Economic

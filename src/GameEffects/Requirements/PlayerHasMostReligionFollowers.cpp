@@ -6,6 +6,10 @@
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x2527a30
+PlayerHasMostReligionFollowers::PlayerHasMostReligionFollowers(Simulation::Requirements::ScenarioBindings& data)
+    : Simulation::Requirements::ScenarioRequirement(data) {}
+
 // Linux XP2 RVA 0x2384100
 void PlayerHasMostReligionFollowers::GetTypeInfo(GameEffects::TypeInfo&) {}
 

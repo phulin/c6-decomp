@@ -1,7 +1,7 @@
 #pragma once
 
-#include "GameCore/Game/Initialization.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "Simulation/Initialization/Types.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 
 namespace Simulation::Initialization {
 

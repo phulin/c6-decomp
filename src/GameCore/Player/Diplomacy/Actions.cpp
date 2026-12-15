@@ -1,9 +1,10 @@
 #include "GameCore/Player/Diplomacy/Actions.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/District/Pillage.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 
 #include <algorithm>

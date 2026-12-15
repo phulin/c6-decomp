@@ -20,7 +20,7 @@ public:
     // XP2 declaration 0x2182aa0
     GameCore::AI::ReligiousManager & operator=(GameCore::AI::ReligiousManager && rhs);
     void Initialize();
-    bool empty() const { return m_aPlayerReligious.empty(); }
+    bool empty() const;
     void Destroy();
     GameCore::AI::Religious & GetReligiousAi(GameCore::PlayerTypes player);
     const GameCore::AI::Religious & GetReligiousAi(GameCore::PlayerTypes player) const;

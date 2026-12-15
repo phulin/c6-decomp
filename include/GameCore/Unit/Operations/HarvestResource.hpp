@@ -8,10 +8,12 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
 
+namespace Simulation::Initialization { struct Initializer; struct StartingGrants; }
 namespace GameCore::Map::Route { struct Builder; }
 namespace GameCore::Game { struct NationalParks; }
 namespace GameCore::Unit { struct Manager; }
 
+namespace Simulation { struct PopulationEffects; struct BuildingCompletion; }
 namespace Simulation::Harvest {
 
 using BaseRemoveFeature = GameCore::Unit::Operations::RemoveFeature;
@@ -80,7 +82,7 @@ struct World {
     std::function<void(const Plot&)> became_impassable{}, update_appeal{};
     std::function<void(Hash, PlotCoord, Id)> terrain_report{};
     std::function<void(const Plot&, Id)> feature_changed{}, feature_removed{}, resource_removed{};
-    GameCore::Map::Resource::Builder reveal{build.game.grants.game, visibility, build.yields};
+    GameCore::Map::Resource::Builder reveal{Game(), visibility, build.yields};
     std::function<const PopulationEffects*(GameCore::City::Instance&)> population_effects{};
     std::function<const BuildingCompletion*(GameCore::City::Instance&)> completion{};
 
@@ -115,6 +117,7 @@ struct World {
     bool ClearFeature(const Plot&);
 
 private:
+    [[nodiscard]] Initialization::Initializer& Game() const;
     friend struct GameCore::Unit::Operations::HarvestResource;
     friend BaseRemoveFeature;
     friend struct GameCore::Unit::Operations::XP2::RemoveFeature;

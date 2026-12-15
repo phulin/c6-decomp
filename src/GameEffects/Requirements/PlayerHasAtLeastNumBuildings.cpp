@@ -1,4 +1,7 @@
 #include "GameEffects/Requirements/PlayerHasAtLeastNumBuildings.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Requirements/Scenario.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -6,6 +9,8 @@
 #include "GameCore/Player/Stats.hpp"
 
 namespace GameEffects::Requirements {
+
+PlayerHasAtLeastNumBuildings::PlayerHasAtLeastNumBuildings(Simulation::Requirements::Scenario& data) : data_(&data) {}
 
 // Linux XP2 RVA 0x237f540
 void PlayerHasAtLeastNumBuildings::GetTypeInfo(GameEffects::TypeInfo&) {}

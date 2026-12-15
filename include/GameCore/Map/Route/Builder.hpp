@@ -46,18 +46,12 @@ struct Route {
     std::string type{};
     const GameCore::Definition::Era* prerequisite_era = nullptr;
 
-    // Linux XP2 RVA 0x261fb00
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return collection_index; }
-    // Linux XP2 RVA 0x2300fa0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return hash; }
-    // Linux XP2 RVA 0x231e0d0
-    [[nodiscard]] const char* GetTypeName() const { return type.c_str(); }
-    // Linux XP2 RVA 0x2b98630
-    [[nodiscard]] float GetMovementCost() const { return movement_cost.value(); }
-    // Linux XP2 RVA 0x2bcead0
-    [[nodiscard]] std::uint32_t GetRouteTypeHash() const { return hash; }
-    // Linux XP2 RVA 0x2b98620
-    [[nodiscard]] const GameCore::Definition::Era* GetPrereqEraReference() const { return prerequisite_era; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] const char* GetTypeName() const;
+    [[nodiscard]] float GetMovementCost() const;
+    [[nodiscard]] std::uint32_t GetRouteTypeHash() const;
+    [[nodiscard]] const GameCore::Definition::Era* GetPrereqEraReference() const;
 
     [[nodiscard]] Simulation::Builder::Id GetPlacementValue() const;
     [[nodiscard]] bool IsPlacementRequiresRoutePresent() const;
@@ -101,10 +95,8 @@ struct Route_XP2 {
     Simulation::Builder::Hash hash = 0;
     const GameCore::Definition::Technology* prerequisite_tech = nullptr;
 
-    // Linux XP2 RVA 0x2301dd0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return hash; }
-    // Linux XP2 RVA 0x2189e50
-    [[nodiscard]] const GameCore::Definition::Technology* GetPrereqTechReference() const { return prerequisite_tech; }
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] const GameCore::Definition::Technology* GetPrereqTechReference() const;
 
 public:
     std::uint32_t GetCollectionIndex() const;
@@ -140,10 +132,8 @@ struct Route_ResourceCost {
     const GameCore::Definition::Resource* resource_reference = nullptr;
     const Route* route_reference = nullptr;
 
-    // Linux XP2 RVA 0x2dc5d80
-    [[nodiscard]] const GameCore::Definition::Resource* GetResourceReference() const { return resource_reference; }
-    // Linux XP2 RVA 0x2dc5d70
-    [[nodiscard]] const Route* GetRouteReference() const { return route_reference; }
+    [[nodiscard]] const GameCore::Definition::Resource* GetResourceReference() const;
+    [[nodiscard]] const Route* GetRouteReference() const;
 
     [[nodiscard]] Simulation::Builder::Id GetBuildWithUnitCost() const;
 
@@ -281,12 +271,8 @@ namespace Simulation::Builder {
 
 namespace Base {
 struct RemoveImprovement {
-    // Linux XP2 RVA 0x2da9d90
-    static Id GetOperationType(const SkipTurn::Context& context) {
-        return context.GetHandlerIDFromHash(GetOperationHash());
-    }
-    // Linux XP2 RVA 0x2daa090
-    [[nodiscard]] static Hash GetOperationHash() { return 0xb1a33524; }
+    static Id GetOperationType(const SkipTurn::Context& context);
+    [[nodiscard]] static Hash GetOperationHash();
 };
 }
 

@@ -270,4 +270,10 @@ int32_t IGameReligion::lGetMinimumFaithNextPantheon(lua_State * L) {
     xp2::unimplemented(0x27965f0);
 }
 
+// Linux XP2 RVA 0x278b250
+const char* IGameReligion::GetTypeName() { return "CacheGameReligion"; }
+
+// Linux XP2 RVA 0x2796150
+void IGameReligion::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

@@ -10,10 +10,8 @@ namespace GameCore::Definition {
 
 class ScenarioSpecificCommand : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x226dc90
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x23028d0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
     void SetCommandName(const char * commandName);
     void SetTargetHeuristic(const char * targetHeuristic);

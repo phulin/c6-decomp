@@ -1,4 +1,5 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Player/CleanupOrders.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
@@ -314,5 +315,8 @@ int32_t IPlayerManager::lGetAliveBarbariansCount(lua_State* L) {
     lua_pushinteger(L, static_cast<int>(GetInstance(L, 1)->GetAliveBarbariansCount()));
     return 1;
 }
+
+// Linux XP2 RVA 0x2cdbc90
+const char* IPlayerManager::GetInstanceName() { return "PlayerManager"; }
 
 } // namespace GameCore::Lua

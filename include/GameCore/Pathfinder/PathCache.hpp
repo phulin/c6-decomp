@@ -16,8 +16,7 @@ struct ResultNode {
     ResultNode();
     // Local constructor for supplying an already populated cache.
     ResultNode(std::int32_t moves, std::int32_t turns, std::int32_t mask,
-             std::int16_t column, std::int16_t row)
-        : data1_q8(moves), data2(turns), flags(mask), x(column), y(row) {}
+             std::int16_t column, std::int16_t row);
     void Clear();
     ResultNode& operator=(const WorkingNode&);
     [[nodiscard]] Simulation::PlotCoord GetLocation() const;

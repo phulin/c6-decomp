@@ -1,4 +1,5 @@
 #include "GameCore/AI/OpenBordersEvaluator.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/AI/DiploActions/Functions.hpp"
 #include "GameCore/AI/Targets.hpp"

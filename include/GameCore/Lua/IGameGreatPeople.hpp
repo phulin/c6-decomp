@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class IGameGreatPeople : public GameCore::Lua::ScopedInstance<GameCore::Lua::IGameGreatPeople, GameCore::Game::GreatPeople> {
 public:
-    // Linux XP2 RVA 0x2cb55c0
-    static const char* GetTypeName() { return "GameGreatPeople"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cbd540
@@ -19,8 +18,7 @@ protected:
     static int32_t lCreatePerson(lua_State * L);
     static int32_t lGrantPerson(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cbd880
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     // XP2 declaration 0x2cbd890
     static int32_t lIsClassAvailable(lua_State * L);

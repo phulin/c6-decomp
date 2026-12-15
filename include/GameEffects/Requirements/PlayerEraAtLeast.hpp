@@ -10,8 +10,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x237e150
 class PlayerEraAtLeast : public Simulation::Requirements::GameRequirement {
 public:
-    // Linux XP2 RVA 0x251add0
-    explicit PlayerEraAtLeast(Simulation::Requirements::GameConditions& data) : Simulation::Requirements::GameRequirement(data) {}
+    explicit PlayerEraAtLeast(Simulation::Requirements::GameConditions& data);
     // Linux XP2 RVA 0x237df90
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_ERA_AT_LEAST"; }
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;

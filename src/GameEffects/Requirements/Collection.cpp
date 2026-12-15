@@ -1,15 +1,18 @@
 #include "GameEffects/Requirements/Collection.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameEffects/Effects/Player.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 
 #include <bit>
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x2451050
+CollectionRequirement::CollectionRequirement(Simulation::Requirements::CollectionRules& rules) : rules_(rules) {}
 
 // Linux XP2 RVA 0x2338cc0
 bool AlwaysMet::OnInitialize(const Simulation::Requirements::Parameters&) {

@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IPlayerDiplomacy : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerDiplomacy, GameCore::Cache::Player::Diplomacy> {
 public:
-    // Linux XP2 RVA 0x279e940
-    static const char* GetTypeName() { return "CacheTeamDiplomacy"; }
+    static const char* GetTypeName();
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x27a1ca0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27a2380

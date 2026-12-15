@@ -1694,4 +1694,6 @@ void CultureAi_GreatWorks::CalculateGreatWorkValues() {
     xp2::unimplemented(0x2055950);
 }
 
+::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& CultureAi_GreatWorks::workingGreatWorkValues() { return m_workingGreatWorkValues; }
+
 } // namespace GameCore::AI

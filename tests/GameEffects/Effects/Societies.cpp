@@ -1,3 +1,6 @@
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/ProductionItem.hpp"
+#include "GameCore/Unit/Activation.hpp"
 #include "GameEffects/Collections/PlayerImprovements.hpp"
 #include "GovernorEffectFixture.hpp"
 #include "GameEffects/Effects/AdjustNeutralizeIndefinitely.hpp"

@@ -42,4 +42,10 @@ int32_t IFreeCities::lGetUrbanDefenses(lua_State* L) {
     return BasicLuaMethod(L, &GameCore::FreeCities::Instance::GetUrbanDefenses);
 }
 
+// Linux XP2 RVA 0x2cb24f0
+void IFreeCities::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2cb2710
+const char* IFreeCities::GetTypeName() { return "FreeCities"; }
+
 } // namespace GameCore::Lua

@@ -302,4 +302,7 @@ Serialization::IStream & ResolutionReligionTarget::Read(Serialization::IStream &
     xp2::unimplemented(0x2c59190);
 }
 
+// Linux XP2 RVA 0x2c58b20
+const char* ResolutionReligionTarget::GetResolutionTypeString() const { return "ReligionType"; }
+
 } // namespace GameCore::Congress

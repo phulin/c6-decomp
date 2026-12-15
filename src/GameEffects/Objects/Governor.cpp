@@ -1,4 +1,5 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Objects/Governor.hpp"
 
 #include "GameCore/City/Founding.hpp"

@@ -3,12 +3,12 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
-#include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
+namespace GameCore::City { struct Placement; }
 namespace Simulation::TradeOperations {
 
 namespace ops = SkipTurn;

@@ -15,24 +15,16 @@ public:
     std::string m_Tag{};
     std::optional<std::string> m_ForbiddenTag{};
 
-    // Linux XP2 RVA 0x22772f0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x23109f0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2277300
-    void SetNumCreated(std::int32_t numCreated) { m_NumCreated = numCreated; }
-    // Linux XP2 RVA 0x2277310
-    void SetRebellionLevel(std::int32_t rebellionLevel) { m_RebellionLevel = rebellionLevel; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetNumCreated(std::int32_t numCreated);
+    void SetRebellionLevel(std::int32_t rebellionLevel);
 
-    // Linux XP2 RVA 0x2879380
-    [[nodiscard]] const char* GetForbiddenTag() const { return m_ForbiddenTag ? m_ForbiddenTag->c_str() : nullptr; }
-    // Linux XP2 RVA 0x2879370
-    [[nodiscard]] const char* GetTag() const { return m_Tag.c_str(); }
+    [[nodiscard]] const char* GetForbiddenTag() const;
+    [[nodiscard]] const char* GetTag() const;
 
-    // Linux XP2 RVA 0x2879360
-    [[nodiscard]] std::int32_t GetNumCreated() const { return m_NumCreated; }
-    // Linux XP2 RVA 0x2879350
-    [[nodiscard]] std::int32_t GetRebellionLevel() const { return m_RebellionLevel; }
+    [[nodiscard]] std::int32_t GetNumCreated() const;
+    [[nodiscard]] std::int32_t GetRebellionLevel() const;
 
     void SetForbiddenTag(const char * forbiddenTag);
     void SetTag(const char * tag);

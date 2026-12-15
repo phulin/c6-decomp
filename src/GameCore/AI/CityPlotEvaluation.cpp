@@ -1,4 +1,10 @@
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/City/ProjectProduction.hpp"
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/AI/CityPlotEvaluation.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 
 #include <optional>

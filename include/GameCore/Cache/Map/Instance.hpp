@@ -23,7 +23,7 @@ public:
     const GameCore::Cache::Map::Plot::Instance * GetPlotFromDeltaWithRangeCheck(Simulation::PlotCoord kLoc, int iDX, int iDY, int iRange) const;
     const GameCore::Cache::Map::Plot::Instance * GetAdjacentPlot(int iX, int iY, GameCore::DirectionTypes eDirection) const;
     const GameCore::Cache::Map::CityPlots & GetCityPlots() const;
-    CityPlots& EditCityPlots() { return m_kCityPlots; }
+    CityPlots& EditCityPlots();
     virtual bool IsKindOf(unsigned int uiType) const;
     virtual bool IsFinalKindOf(unsigned int uiType) const;
     explicit Instance(GameCore::Cache::Game::Instance * pkParent);

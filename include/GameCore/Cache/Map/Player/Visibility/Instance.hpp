@@ -25,9 +25,7 @@ public:
         void Destroy();
         void Initialize(unsigned int uiPlotCount, unsigned int uiGridWidth);
         Layer(unsigned int id);
-        Layer(Layer&& other) noexcept
-            : m_id(other.m_id), m_uiIndex(other.m_uiIndex), m_uiCount(other.m_uiCount),
-              m_uiGridWidth(other.m_uiGridWidth), m_pCount(std::exchange(other.m_pCount, nullptr)) {}
+        Layer(Layer&& other) noexcept;
         Layer(const Layer&) = delete;
         Layer& operator=(const Layer&) = delete;
         unsigned int GetIndex() const;

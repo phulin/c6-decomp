@@ -1237,4 +1237,8 @@ bool VictoryStrategy::IsPursuingStrategy(int iStrategyIndex) const {
            unsigned(iStrategyIndex) < m_pursuingStrategies.size() && m_pursuingStrategies[iStrategyIndex];
 }
 
+::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& VictoryStrategy::yieldPriorities() { return m_yieldPriorities; }
+
+::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& VictoryStrategy::pseudoYieldPriorities() { return m_pseudoYieldPriorities; }
+
 } // namespace GameCore::AI

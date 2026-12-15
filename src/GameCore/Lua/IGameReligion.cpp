@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -175,5 +178,11 @@ int32_t IGameReligion::lAddBelief(lua_State* L) {
 int32_t IGameReligion::lAddBuilding(lua_State* L) {
     return BasicLuaMethod(L, &Game::Religion::AddBuilding);
 }
+
+// Linux XP2 RVA 0x2cb55f0
+const char* IGameReligion::GetTypeName() { return "GameReligion"; }
+
+// Linux XP2 RVA 0x2cbecf0
+void IGameReligion::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

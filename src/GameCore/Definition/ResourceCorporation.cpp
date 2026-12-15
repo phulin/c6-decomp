@@ -44,3 +44,17 @@ const char* ResourceCorporation::GetResourceEffectTExt() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x226c410
+    void ResourceCorporation::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22ffa10
+    void ResourceCorporation::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22fff40
+    [[nodiscard]] std::uint32_t ResourceCorporation::GetTypeHash() const { return m_ResourceTypeHash; }
+
+}

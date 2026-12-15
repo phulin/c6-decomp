@@ -1,4 +1,6 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Player/Espionage.hpp"
 
@@ -1119,3 +1121,15 @@ GameCore::Unit::Experience & Experience::Assign(const GameCore::Unit::Experience
 }
 
 } // namespace GameCore::Unit
+
+namespace GameCore::Player {
+
+OffMapSpy::OffMapSpy(std::uint32_t type, std::int32_t name, std::int32_t level,
+          std::int32_t experience, std::int32_t turn, std::uint32_t controller,
+          Simulation::PlotCoord destination, std::int32_t owner,
+          std::vector<std::int32_t> promotions, Simulation::Movement::Id previous)
+    : type_hash(type), name(name), level(level), experience(experience), return_turn(turn),
+      controller(controller), destination(destination), destination_owner(owner),
+      promotions(std::move(promotions)), previous_id(previous) {}
+
+} // namespace GameCore::Player

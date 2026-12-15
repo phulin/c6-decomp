@@ -1,4 +1,6 @@
 #include "GameCore/AI/UnitInfluenceJob.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -144,5 +146,14 @@ void UnitInfluenceJob::Execute(uint32_t) {
 
 // Linux XP2 RVA 0x2145220
 UnitInfluenceJob::UnitInfluenceJob(UnitInfluenceJob&&) noexcept = default;
+
+void UnitInfluenceJob::bindWorld(Simulation::DistrictConstruction::World& sites, const Simulation::CoastalRaid::Capture* raids,
+               const Simulation::InfluenceSearch* search,
+               std::span<const Simulation::Movement::Plot> plots) {
+    sites_ = &sites;
+    raids_ = raids;
+    search_ = search;
+    plots_ = plots;
+}
 
 } // namespace GameCore::AI

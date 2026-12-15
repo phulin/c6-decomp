@@ -31,51 +31,30 @@ public:
     bool m_ShowIconSinglePlayer{};
     bool m_VisibleInUI{};
 
-    // Linux XP2 RVA 0x2241140
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ee4d0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2241150
-    void SetIsAutoActivate(bool autoActivate) { m_AutoActivate = autoActivate; }
-    // Linux XP2 RVA 0x2241170
-    void SetIsAutoNotify(bool autoNotify) { m_AutoNotify = autoNotify; }
-    // Linux XP2 RVA 0x2241190
-    void SetIsExpiresEndOfNextTurn(bool expiresEndOfNextTurn) { m_ExpiresEndOfNextTurn = expiresEndOfNextTurn; }
-    // Linux XP2 RVA 0x22411b0
-    void SetIsExpiresEndOfTurn(bool expiresEndOfTurn) { m_ExpiresEndOfTurn = expiresEndOfTurn; }
-    // Linux XP2 RVA 0x22411d0
-    void SetIsShowIconSinglePlayer(bool showIconSinglePlayer) { m_ShowIconSinglePlayer = showIconSinglePlayer; }
-    // Linux XP2 RVA 0x2d2e8c0
-    [[nodiscard]] bool IsVisibleInUI() const { return m_VisibleInUI; }
-    // Linux XP2 RVA 0x22411f0
-    void SetIsVisibleInUI(bool visibleInUI) { m_VisibleInUI = visibleInUI; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetIsAutoActivate(bool autoActivate);
+    void SetIsAutoNotify(bool autoNotify);
+    void SetIsExpiresEndOfNextTurn(bool expiresEndOfNextTurn);
+    void SetIsExpiresEndOfTurn(bool expiresEndOfTurn);
+    void SetIsShowIconSinglePlayer(bool showIconSinglePlayer);
+    [[nodiscard]] bool IsVisibleInUI() const;
+    void SetIsVisibleInUI(bool visibleInUI);
 
-    // Linux XP2 RVA 0x2d2e840
-    [[nodiscard]] const char* GetSummary() const { return m_Summary ? m_Summary->c_str() : nullptr; }
+    [[nodiscard]] const char* GetSummary() const;
 
-    // Linux XP2 RVA 0x2d2e7a0
-    [[nodiscard]] const char* GetGroupType() const { return m_GroupType ? m_GroupType->c_str() : nullptr; }
-    // Linux XP2 RVA 0x2d2e810
-    [[nodiscard]] const char* GetMessageA() const { return m_Message ? m_Message->c_str() : nullptr; }
-    // Linux XP2 RVA 0x2d2e760
-    [[nodiscard]] const char* GetSeverityType() const { return m_SeverityType ? m_SeverityType->c_str() : nullptr; }
-    // Linux XP2 RVA 0x2d2e7e0
-    [[nodiscard]] bool IsAutoActivate() const { return m_AutoActivate; }
-    // Linux XP2 RVA 0x2d2fad0
-    [[nodiscard]] bool IsAutoNotify() const { return m_AutoNotify; }
-    // Linux XP2 RVA 0x2d2e800
-    [[nodiscard]] bool IsExpiresEndOfNextTurn() const { return m_ExpiresEndOfNextTurn; }
-    // Linux XP2 RVA 0x2d2e7f0
-    [[nodiscard]] bool IsExpiresEndOfTurn() const { return m_ExpiresEndOfTurn; }
-    // Linux XP2 RVA 0x2d2e8b0
-    [[nodiscard]] bool IsShowIconSinglePlayer() const { return m_ShowIconSinglePlayer; }
+    [[nodiscard]] const char* GetGroupType() const;
+    [[nodiscard]] const char* GetMessageA() const;
+    [[nodiscard]] const char* GetSeverityType() const;
+    [[nodiscard]] bool IsAutoActivate() const;
+    [[nodiscard]] bool IsAutoNotify() const;
+    [[nodiscard]] bool IsExpiresEndOfNextTurn() const;
+    [[nodiscard]] bool IsExpiresEndOfTurn() const;
+    [[nodiscard]] bool IsShowIconSinglePlayer() const;
 
-    // Linux XP2 RVA 0x2d2e7d0
-    [[nodiscard]] std::uint32_t GetGroupTypeHash() const { return m_GroupTypeHash; }
-    // Linux XP2 RVA 0x2d2e790
-    [[nodiscard]] std::uint32_t GetSeverityTypeHash() const { return m_SeverityTypeHash; }
-    // Linux XP2 RVA 0x22eea00
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NotificationTypeHash; }
+    [[nodiscard]] std::uint32_t GetGroupTypeHash() const;
+    [[nodiscard]] std::uint32_t GetSeverityTypeHash() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetGroupType(const char * groupType);
     void SetIcon(const char * icon);

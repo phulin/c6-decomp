@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/ReservePlotNode.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/CityBuild.hpp"

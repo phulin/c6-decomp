@@ -7,6 +7,11 @@
 #include <stdexcept>
 
 namespace Simulation::Requirements {
+
+EmergencyCondition::EmergencyCondition(EmergencyQueries queries) : queries_(std::move(queries)) {}
+
+EmergencyRequirement::EmergencyRequirement(EmergencyQueries queries) : queries_(std::move(queries)) {}
+
 namespace {
 using Int = std::int32_t;
 
@@ -36,6 +41,19 @@ bool EmergencyCondition::Ranking(const Parameters& p, bool (GameCore::Emergency:
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x26324a0
+PlayerInJointEmergency::PlayerInJointEmergency(Simulation::Requirements::EmergencyQueries queries, bool hostile_only)
+    : Simulation::Requirements::EmergencyRequirement(std::move(queries)), hostile_only_(hostile_only) {}
+
+// Linux XP2 RVA 0x25ba350
+PlayerAtWarWithEmergencyPlayer::PlayerAtWarWithEmergencyPlayer(Simulation::Requirements::EmergencyQueries queries)
+    : Simulation::Requirements::EmergencyRequirement(std::move(queries)) {}
+
+// Linux XP2 RVA 0x25c41d0
+PlayerHasEnvoyWithEmergencyPlayer::PlayerHasEnvoyWithEmergencyPlayer(
+    Simulation::Requirements::EmergencyQueries queries)
+    : Simulation::Requirements::EmergencyRequirement(std::move(queries)) {}
 
 // Linux XP2 RVA 0x23b4570
 std::string_view CombatAttackerIsEmergencyMember::GetTypeName() {

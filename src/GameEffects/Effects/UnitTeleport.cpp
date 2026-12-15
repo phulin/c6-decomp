@@ -1,4 +1,7 @@
 #include "GameEffects/Effects/UnitTeleport.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Manager.hpp"
 
 #include "GameCore/Formation/Instance.hpp"
 #include "GameEffects/Effects/Player.hpp"

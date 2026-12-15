@@ -1,3 +1,6 @@
+#include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/City/ProductionDiagnostics.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 
 #include "GameCore/Cache/Player/EventStream/PlayerEntry.hpp"
@@ -1846,3 +1849,11 @@ void CityOperation::DebugPrintBody(char * szAddendum, size_t lenAddendum) const 
 }
 
 } // namespace GameCore::Messages
+
+namespace GameCore::Cache::Player {
+
+void Instance::SetTurnActive(bool active) { m_kVariant.m_bIsTurnActive = active; }
+
+std::int32_t Instance::Owner() const { return static_cast<std::int32_t>(GetID()); }
+
+} // namespace GameCore::Cache::Player

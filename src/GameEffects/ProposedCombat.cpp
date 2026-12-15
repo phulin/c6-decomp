@@ -1,7 +1,31 @@
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/Combat/Manager.hpp"
 
+namespace Simulation::Combat {
+
+// Linux XP2 RVA 0x242ab40
+PostCombatYield::PostCombatYield(std::int32_t type, std::int32_t percent, std::int32_t earlier, std::int32_t religion)
+    : yield(type), percent_defeated_strength(percent), earlier_era_only(earlier), religious(religion) {}
+
+} // namespace Simulation::Combat
+
 namespace GameEffects {
+
+// Linux XP2 RVA 0x2428f00
+void ProposedCombat::SetCaptureCombatUnits(bool value) { can_capture = value; }
+
+// Linux XP2 RVA 0x28e0600
+bool ProposedCombat::CanCaptureCombatUnits() const { return can_capture; }
+
+// Linux XP2 RVA 0x2428f10
+void ProposedCombat::SetCaptureUnitType(std::int32_t value) { capture_type = value; }
+
+// Linux XP2 RVA 0x28e0990
+std::int32_t ProposedCombat::GetCaptureUnitType() const { return capture_type; }
+
+bool CombatProposals::ComponentOrder::operator()(GameCore::Player::ComponentID a, GameCore::Player::ComponentID b) const {
+    return a.GetBits() < b.GetBits();
+}
 
 // Linux XP2 RVA 0x23ca3a0
 CombatProposals::~CombatProposals() {
@@ -104,6 +128,8 @@ void AdjustUnitSupportBonusModifier::Construct() {
 } // namespace GameEffects::Effects
 
 namespace GameEffects::Objects {
+
+const Simulation::Modifiers::Events::Objects* ProposedCombat::Objects() const { return objects_; }
 
 // Linux XP2 RVA 0x23ef200
 // Linux XP2 RVA 0x23ef250

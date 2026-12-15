@@ -1,9 +1,12 @@
 #include "GameEffects/Requirements/SpecificLeaderEliminated.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Requirements/Scenario.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Definition/Leader.hpp"
 
 namespace GameEffects::Requirements {
+
+SpecificLeaderEliminated::SpecificLeaderEliminated(Simulation::Requirements::Scenario& data) : data_(&data) {}
 
 // Linux XP2 RVA 0x23917c0
 void SpecificLeaderEliminated::GetTypeInfo(GameEffects::TypeInfo&) {}

@@ -1,4 +1,7 @@
 #include "GameCore/Game/SecretSocietyManager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"

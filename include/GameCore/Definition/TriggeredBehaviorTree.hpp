@@ -10,24 +10,15 @@ namespace GameCore::Definition {
 
 class TriggeredBehaviorTree : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2112160
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2272c40
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x230d320
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x230d850
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TriggerTypeHash; }
-    // Linux XP2 RVA 0x21124f0
-    [[nodiscard]] std::int32_t GetPriority() const { return m_Priority; }
-    // Linux XP2 RVA 0x2272c50
-    void SetPriority(std::int32_t priority) { m_Priority = priority; }
-    // Linux XP2 RVA 0x2112140
-    [[nodiscard]] const AiEvent* GetEventReference() const { return m_EventReference; }
-    // Linux XP2 RVA 0x2323700
-    void SetEventReference(const AiEvent* eventReference) { m_EventReference = eventReference; }
-    // Linux XP2 RVA 0x2323780
-    void SetTreeReference(const BehaviorTree* treeReference) { m_TreeReference = treeReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] std::int32_t GetPriority() const;
+    void SetPriority(std::int32_t priority);
+    [[nodiscard]] const AiEvent* GetEventReference() const;
+    void SetEventReference(const AiEvent* eventReference);
+    void SetTreeReference(const BehaviorTree* treeReference);
 
     const char * GetTreeName() const;
     const char * GetOperationName() const;
@@ -40,7 +31,7 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 
-    [[nodiscard]] const BehaviorTree* tree_reference() const { return m_TreeReference; }
+    [[nodiscard]] const BehaviorTree* tree_reference() const;
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

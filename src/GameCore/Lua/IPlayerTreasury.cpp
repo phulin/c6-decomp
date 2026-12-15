@@ -1,4 +1,5 @@
 #include "GameCore/Lua/ScriptMap.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Lua/IPlayerTreasury.hpp"
@@ -107,5 +108,11 @@ int32_t IPlayerTreasury::lGetWMDMaintenance(lua_State* L) {
     Args::pushValue(L, treasury->GetWMDMaintenance(inputs.wmds));
     return 1;
 }
+
+// Linux XP2 RVA 0x2cd6250
+const char* IPlayerTreasury::GetTypeName() { return "PlayerTreasury"; }
+
+// Linux XP2 RVA 0x2cddd90
+void IPlayerTreasury::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

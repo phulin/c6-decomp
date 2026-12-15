@@ -1,4 +1,7 @@
 #include "GameEffects/Effects/AdjustPlayerEraScore.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"

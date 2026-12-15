@@ -10,7 +10,6 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
-#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
@@ -23,6 +22,8 @@
 #include <utility>
 #include <vector>
 
+namespace Simulation { struct GrowthSources; struct ActivationEffects; }
+namespace Simulation::Initialization { struct Initializer; }
 namespace Simulation::CityTransfer { struct Player; }
 namespace GameCore::Game::History { struct Manager; }
 
@@ -144,7 +145,7 @@ struct EraListeners {
     EraListeners& operator=(const EraListeners&) = delete;
     std::vector<Requirements::Unsubscribe> handles;
     void Clear();
-    ~EraListeners() { Clear(); }
+    ~EraListeners();
 };
 
 }
@@ -381,8 +382,6 @@ public:
 };
 
 } // namespace GameCore::Game
-
-
 
 namespace GameCore::Player {
 

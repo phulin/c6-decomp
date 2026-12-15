@@ -1,3 +1,4 @@
+#include "GameCore/City/Citizens.hpp"
 #include "GameCore/Lua/ICityCitizens.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
@@ -63,5 +64,11 @@ int32_t ICityCitizens::lSetDisfavoredYield(lua_State* L) {
     citizenContext(L, *citizens, yield).SetDisfavoredYield(yield, enabled);
     return 0;
 }
+
+// Linux XP2 RVA 0x2ca3090
+const char* ICityCitizens::GetTypeName() { return "CityCitizens"; }
+
+// Linux XP2 RVA 0x2ca44f0
+void ICityCitizens::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

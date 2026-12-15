@@ -1,4 +1,5 @@
 #include "Serialization/PlayerDiplomacyStream.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/Diplomacy.hpp"

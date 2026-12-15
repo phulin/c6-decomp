@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Statement/DeclareFriend.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 
 namespace GameCore::Diplomacy::Statement {
@@ -46,5 +47,9 @@ bool DeclareFriend::GetNotificationText(Localization::String & kMessage, Localiz
 
 // Linux XP2 RVA 0x2918e60
 DeclareFriend::~DeclareFriend() = default;
+
+void DeclareFriend::ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    FromVariants(*this, fields, wars);
+}
 
 } // namespace GameCore::Diplomacy::Statement

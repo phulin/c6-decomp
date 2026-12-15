@@ -1,4 +1,5 @@
 #include "GameCore/OneOffID.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore {
 

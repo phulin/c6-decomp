@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/Scenario.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Requirements/ScenarioVictory.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/CityLocationMatches.hpp"
@@ -17,6 +19,8 @@
 #include "GameEffects/Requirements/UnitHasAbility.hpp"
 
 namespace Simulation::Requirements {
+
+Initialization::Initializer& Scenario::Game() const { return objects.world.grants.game; }
 
 Modifiers::Object Scenario::Resolve(const Object& ref) const {
     if (!ref) return {};

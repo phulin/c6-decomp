@@ -42,12 +42,7 @@ namespace board_stream {
 using Simulation::MessageStream::Read;
 using Simulation::MessageStream::Write;
 
-inline int index(DefinitionHashes hashes, unsigned hash) {
-    if (hash < hashes.size()) return static_cast<int>(hash);
-    if (hash == UINT32_MAX) return -1;
-    auto pos = std::ranges::find(hashes, hash);
-    return pos == hashes.end() ? -1 : static_cast<int>(pos - hashes.begin());
-}
+int index(DefinitionHashes hashes, unsigned hash);
 
 // Linux XP2 template BehaviorTreePriority.write
 template<class T>

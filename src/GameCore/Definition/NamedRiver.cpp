@@ -32,3 +32,32 @@ const char* NamedRiver::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x229a360
+    [[nodiscard]] std::int32_t NamedRiver::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22406c0
+    void NamedRiver::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22ebb10
+    void NamedRiver::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x229a380
+    void NamedRiver::SetRiverCivilizations(CivilizationReferenceCollection&& riverCivilizations) { m_RiverCivilizations = std::move(riverCivilizations); }
+
+    // Linux XP2 RVA 0x295dea0
+    [[nodiscard]] const char* NamedRiver::GetName() const { return m_Name.c_str(); }
+
+    // Linux XP2 RVA 0x2dea2f0
+    [[nodiscard]] const DefinitionReferenceCollection<Civilization>& NamedRiver::GetRiverCivilizations() const { return m_RiverCivilizations; }
+
+    // Linux XP2 RVA 0x295dd30
+    [[nodiscard]] std::uint32_t NamedRiver::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x22ec040
+    [[nodiscard]] std::uint32_t NamedRiver::GetTypeHash() const { return m_NamedRiverTypeHash; }
+
+}

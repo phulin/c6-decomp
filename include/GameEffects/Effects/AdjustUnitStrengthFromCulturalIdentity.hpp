@@ -9,8 +9,7 @@ namespace GameEffects::Effects {
 class AdjustUnitStrengthFromCulturalIdentity : public Simulation::Combat::ProposalEffect {
 public:
     explicit AdjustUnitStrengthFromCulturalIdentity(const Simulation::Combat::ProposalBindings& bindings,
-                                                    const Object& owner = {})
-        : ProposalEffect(bindings), m_Owner(owner) {}
+                                                    const Object& owner = {});
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     bool Initialize(const Definition&) override;

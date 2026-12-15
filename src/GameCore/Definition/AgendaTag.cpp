@@ -27,3 +27,26 @@ const char* AgendaTag::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2282e00
+    [[nodiscard]] std::int32_t AgendaTag::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2220ff0
+    void AgendaTag::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22a7940
+    void AgendaTag::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22a7e70
+    [[nodiscard]] std::uint32_t AgendaTag::GetTypeHash() const { return m_AgendaTagTypeHash; }
+
+    // Linux XP2 RVA 0x2282e20
+    void AgendaTag::SetRandomAgendaCollection(AgendaReferenceCollection&& randomAgendaCollection) { m_RandomAgendaCollection = std::move(randomAgendaCollection); }
+
+    // Linux XP2 RVA 0x29fbb00
+    [[nodiscard]] const DefinitionReferenceCollection<Agenda>& AgendaTag::GetRandomAgendaCollection() const { return m_RandomAgendaCollection; }
+
+}

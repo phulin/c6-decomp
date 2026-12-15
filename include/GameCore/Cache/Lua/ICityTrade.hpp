@@ -11,11 +11,9 @@ namespace GameCore::Cache::Lua {
 
 class ICityTrade : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade> {
 public:
-    // Linux XP2 RVA 0x2773ea0
-    static const char* GetTypeName() { return "CacheCityTrade"; }
+    static const char* GetTypeName();
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x277f8a0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x277f9d0

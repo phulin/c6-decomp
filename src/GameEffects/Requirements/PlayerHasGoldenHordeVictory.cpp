@@ -9,6 +9,10 @@
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x25248b0
+PlayerHasGoldenHordeVictory::PlayerHasGoldenHordeVictory(Simulation::Requirements::ScenarioBindings& data)
+    : Simulation::Requirements::ScenarioRequirement(data) {}
+
 // Linux XP2 RVA 0x2381f90
 void PlayerHasGoldenHordeVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
 

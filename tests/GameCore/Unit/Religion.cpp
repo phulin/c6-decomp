@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Effects/Religion.hpp"
 #include "GameEffects/Requirements/Religion.hpp"
 #include "GameCore/City/Founding.hpp"

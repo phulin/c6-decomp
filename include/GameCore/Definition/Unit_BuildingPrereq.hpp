@@ -19,24 +19,16 @@ public:
     const Building* m_PrereqBuildingReference{};
     const Unit* m_UnitReference{};
 
-    // Linux XP2 RVA 0x2325770
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2277010
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x230fed0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2277020
-    void SetNumSupported(std::int32_t numSupported) { m_NumSupported = numSupported; }
-    // Linux XP2 RVA 0x2325790
-    void SetPrereqBuildingReference(const Building* prereqBuildingReference) { m_PrereqBuildingReference = prereqBuildingReference; }
-    // Linux XP2 RVA 0x23257c0
-    void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetNumSupported(std::int32_t numSupported);
+    void SetPrereqBuildingReference(const Building* prereqBuildingReference);
+    void SetUnitReference(const Unit* unitReference);
 
-    // Linux XP2 RVA 0x2869280
-    [[nodiscard]] const Building* GetPrereqBuildingReference() const { return m_PrereqBuildingReference; }
+    [[nodiscard]] const Building* GetPrereqBuildingReference() const;
 
-    // Linux XP2 RVA 0x2869270
-    [[nodiscard]] std::int32_t GetNumSupported() const { return m_NumSupported; }
+    [[nodiscard]] std::int32_t GetNumSupported() const;
 
     void SetPrereqBuilding(const char * prereqBuilding);
     void SetUnit(const char * unit);

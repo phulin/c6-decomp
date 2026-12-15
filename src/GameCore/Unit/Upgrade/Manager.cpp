@@ -1,5 +1,11 @@
 #include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Player/Bonuses.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -27,6 +33,14 @@ std::unique_ptr<Manager> Manager::CreateComponent(
     std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)> experience) {
     return std::make_unique<Manager>(lifetime, training, live, climate, health, effects, std::move(experience));
 }
+
+// Linux XP2 RVA 0x2c49660
+Manager::Manager(GameCore::Unit::Manager& lifetime, Simulation::UnitTraining& training, Simulation::CityTraining& live,
+        Simulation::ResourceClimate& climate, Simulation::Combat::HealthEffects& health, Simulation::SkipTurn::Effects& effects,
+        std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)> experience)
+    : lifetime(lifetime), training(training), live(live), climate(climate), health(health),
+      effects(effects), experience(std::move(experience)),
+      abilities(live.grants.abilities), unit_tags(live.grants.unit_tags) {}
 
 // Linux XP2 RVA 0x2c496c0
 Manager::~Manager() = default;
@@ -588,4 +602,15 @@ GameCore::Game::Instance & Manager::EditParent() {
     ::xp2::unimplemented(0x2c48b70);
 }
 
+bool Manager::CanHaveAbility(const Simulation::UnitUpgrade::Unit& unit, Simulation::UnitUpgrade::Id index) const {
+    return live.grants.CanHaveAbility(unit, index);
+}
+
 } // namespace GameCore::Unit::Upgrade
+
+namespace GameCore::Unit::Operations {
+
+Upgrade::Upgrade(GameCore::Unit::Upgrade::Manager& manager)
+    : Upgrade([&manager](Simulation::UnitUpgrade::Id) -> GameCore::Unit::Upgrade::Manager& { return manager; }) {}
+
+} // namespace GameCore::Unit::Operations

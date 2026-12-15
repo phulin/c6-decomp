@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/CityFounding.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Collections/AllPlotYields.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
@@ -333,6 +335,8 @@ void NoCultureBorderExpansion::Construct() {
 } // namespace GameEffects::Effects
 
 namespace GameEffects::Objects {
+
+bool PlotYields::Less(const ModifierObject& other) const { return *this < other; }
 
 // Linux XP2 RVA 0x23ede20
 Simulation::Modifiers::ObjectTypeId PlotYields::GetTypeId() const {

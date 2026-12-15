@@ -478,4 +478,10 @@ int32_t IDistrict::lIsUnderSiege(lua_State * L) {
     xp2::unimplemented(0x2781ea0);
 }
 
+// Linux XP2 RVA 0x277abd0
+const char* IDistrict::GetTypeName() { return "CacheDistrict"; }
+
+// Linux XP2 RVA 0x2781610
+void IDistrict::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

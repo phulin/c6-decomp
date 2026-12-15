@@ -19,23 +19,15 @@ public:
     const Unit* m_BaseUnitReference{};
     const Unit* m_ReplacementUnitReference{};
 
-    // Linux XP2 RVA 0x23245c0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2276a90
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2316250
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2316780
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CivUniqueUnitTypeHash; }
-    // Linux XP2 RVA 0x23256c0
-    void SetBaseUnitReference(const Unit* baseUnitReference) { m_BaseUnitReference = baseUnitReference; }
-    // Linux XP2 RVA 0x23256f0
-    void SetReplacementUnitReference(const Unit* replacementUnitReference) { m_ReplacementUnitReference = replacementUnitReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    void SetBaseUnitReference(const Unit* baseUnitReference);
+    void SetReplacementUnitReference(const Unit* replacementUnitReference);
 
-    // Linux XP2 RVA 0x294d1f0
-    [[nodiscard]] const Unit* GetBaseUnitReference() const { return m_BaseUnitReference; }
-    // Linux XP2 RVA 0x26aeb80
-    [[nodiscard]] const Unit* GetReplacementUnitReference() const { return m_ReplacementUnitReference; }
+    [[nodiscard]] const Unit* GetBaseUnitReference() const;
+    [[nodiscard]] const Unit* GetReplacementUnitReference() const;
 
     void SetCivUniqueUnitType(const char * civUniqueUnitType);
     void SetReplacesUnitType(const char * replacesUnitType);

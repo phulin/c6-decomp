@@ -68,9 +68,7 @@ private:
     // recent temporary first, after the library and before the weak lists.
     struct TemporaryRequirements {
         std::vector<Leaf> entries;
-        ~TemporaryRequirements() {
-            while (!entries.empty()) entries.pop_back();
-        }
+        ~TemporaryRequirements();
     } temporary_;
 
     // The simulator binds constructors that take world queries and event sources.

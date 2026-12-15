@@ -1,4 +1,11 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -2767,5 +2774,23 @@ GameCore::Unit::Hero & Hero::Assign(GameCore::Unit::Hero &&) {
     */
     ::xp2::unimplemented(0x2c40820);
 }
+
+} // namespace GameCore::Unit
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x269ee50
+HeroClaimData::HeroClaimData() : hero(-1), era(-1), turn(-1), last_era(-1) {}
+
+HeroClaimData::HeroClaimData(Simulation::Heroes::Int type, Simulation::Heroes::Int first,
+        Simulation::Heroes::Int when,
+        Simulation::Heroes::Int last)
+    : hero(type), era(first), turn(when), last_era(last) {}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Unit {
+
+Hero::Hero(Simulation::Heroes::Unit* parent) : unit(parent) {}
 
 } // namespace GameCore::Unit

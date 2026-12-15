@@ -3,7 +3,7 @@
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Lua/IUnitGreatPerson.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameCore::Lua {
 
@@ -47,5 +47,11 @@ int32_t IUnitGreatPerson::lGetActionCharges(lua_State* L) {
     Args::pushValue(L, int(GetInstance(L, 1)->GetGreatPerson().GetActionCharges()));
     return 1;
 }
+
+// Linux XP2 RVA 0x2ce39e0
+const char* IUnitGreatPerson::GetTypeName() { return "Unit::GreatPerson"; }
+
+// Linux XP2 RVA 0x2ce4790
+void IUnitGreatPerson::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

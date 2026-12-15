@@ -12,7 +12,7 @@ namespace Simulation::Modifiers::Collections {
 
 struct AllianceReference {
     Id first = -1, second = -1, type = -1;
-    bool Contains(Id id) const { return id == first || id == second; }
+    bool Contains(Id id) const;
     bool operator==(const AllianceReference&) const = default;
 };
 
@@ -35,8 +35,7 @@ struct DiplomaticRoster {
 
 class DiplomaticCollection : public RosterCollection {
 public:
-    explicit DiplomaticCollection(DiplomaticRoster& groups)
-        : RosterCollection(groups.roster), groups_(groups) {}
+    explicit DiplomaticCollection(DiplomaticRoster& groups);
 protected:
     DiplomaticRoster& groups_;
     std::array<const Player*, 2> Allies() const;

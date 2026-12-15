@@ -1,4 +1,5 @@
 #include "Serialization/PlayerFaithStream.hpp"
+#include "Serialization/PlayerID.hpp"
 
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Combat/Ranged.hpp"

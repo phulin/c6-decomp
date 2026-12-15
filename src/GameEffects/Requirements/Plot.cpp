@@ -1,4 +1,7 @@
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Requirements/Plot.hpp"
 #include "GameEffects/Requirements/PlotUnit.hpp"
@@ -29,6 +32,11 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 
 namespace Simulation::Requirements {
+
+PlotBindings::PlotBindings(PlotConditions& data) : data_(data) {}
+
+PlotLeaf::PlotLeaf(PlotConditions& data)
+    : GameEffects::Requirements::PlotRequirement(data.subject), PlotBindings(data) {}
 
 namespace {
 template<class T>
@@ -154,6 +162,87 @@ void PlotBindings::WatchFeature(Signal<const Plot*, Int>::Callback callback) {
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x253a360
+PlotAdjacentFeatureTypeMatches::PlotAdjacentFeatureTypeMatches(Simulation::Requirements::PlotConditions& data)
+    : AdjacentPlotRequirement(data) {}
+
+// Linux XP2 RVA 0x2541d10
+PlotFeatureTagMatches::PlotFeatureTagMatches(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x2542570
+PlotFeatureTypeMatches::PlotFeatureTypeMatches(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x25d7820
+PlotHasAnyFeature::PlotHasAnyFeature(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x253c220
+PlotAdjacentImprovementTypeMatches::PlotAdjacentImprovementTypeMatches(Simulation::Requirements::PlotConditions& data)
+    : AdjacentPlotRequirement(data) {}
+
+// Linux XP2 RVA 0x253caa0
+PlotAdjacentResourceClassTypeMatches::PlotAdjacentResourceClassTypeMatches(
+    Simulation::Requirements::PlotConditions& data)
+    : AdjacentPlotRequirement(data) {}
+
+// Linux XP2 RVA 0x2542db0
+PlotHasAnyImprovement::PlotHasAnyImprovement(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x25448d0
+PlotImprovementTypeMatches::PlotImprovementTypeMatches(Simulation::Requirements::PlotConditions& data) : data_(data) {}
+
+// Linux XP2 RVA 0x2549d10
+PlotResourceClassTypeMatches::PlotResourceClassTypeMatches(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x254ad60
+PlotResourceTypeMatches::PlotResourceTypeMatches(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x254b5c0
+PlotResourceVisible::PlotResourceVisible(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x25d8060
+PlotHasAnyResource::PlotHasAnyResource(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x2642a80
+PlotImprovedResourceClassTypeMatches::PlotImprovedResourceClassTypeMatches(
+    Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x2539a90
+PlotAdjacentBuildingTypeMatches::PlotAdjacentBuildingTypeMatches(Simulation::Requirements::PlotConditions& data)
+    : AdjacentPlotRequirement(data) {}
+
+// Linux XP2 RVA 0x25404b0
+PlotAdjacentToWonder::PlotAdjacentToWonder(Simulation::Requirements::PlotConditions& data)
+    : AdjacentPlotRequirement(data) {}
+
+// Linux XP2 RVA 0x25d2a90
+PlotAdjacentDistrictTypeMatches::PlotAdjacentDistrictTypeMatches(Simulation::Requirements::PlotConditions& data)
+    : AdjacentPlotRequirement(data) {}
+
+// Linux XP2 RVA 0x25d5610
+PlotDistrictIsFunctioning::PlotDistrictIsFunctioning(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x25d5ea0
+PlotDistrictTagMatches::PlotDistrictTagMatches(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x25d6750
+PlotDistrictTypeMatches::PlotDistrictTypeMatches(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x25d6fe0
+PlotHasAnyDistrict::PlotHasAnyDistrict(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
 
 // Linux XP2 RVA 0x238e9b0
 bool PlotNearCapital::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {

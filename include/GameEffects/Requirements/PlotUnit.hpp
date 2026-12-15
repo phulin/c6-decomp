@@ -10,7 +10,7 @@ using PlotUnit = GameCore::Unit::Instance;
 
 class PlotPairRequirement : public GameEffects::Requirements::SimpleRequirement {
 public:
-    explicit PlotPairRequirement(PlotConditions& data) : data_(data) {}
+    explicit PlotPairRequirement(PlotConditions& data);
 protected:
     using Int = std::int32_t;
     PlotConditions& data_;
@@ -32,8 +32,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x238c130
 // Linux XP2 RVA 0x238c1b0
 struct PlotAdjacentToOwner final : Simulation::Requirements::PlotPairRequirement {
-    // Linux XP2 RVA 0x253f490
-    explicit PlotAdjacentToOwner(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotPairRequirement(data) {}
+    explicit PlotAdjacentToOwner(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -45,8 +44,7 @@ public:
 // Linux XP2 RVA 0x23c52d0
 // Linux XP2 RVA 0x23c5380
 struct PlotAdjacentToOwnerAtWar final : Simulation::Requirements::PlotPairRequirement {
-    // Linux XP2 RVA 0x25d4310
-    explicit PlotAdjacentToOwnerAtWar(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotPairRequirement(data) {}
+    explicit PlotAdjacentToOwnerAtWar(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -61,8 +59,7 @@ public:
 // Linux XP2 RVA 0x23c4a60
 // Linux XP2 RVA 0x23c4ac0
 struct PlotAdjacentFriendlyTerritory final : AdjacentPlotRequirement {
-    // Linux XP2 RVA 0x25d32c0
-    explicit PlotAdjacentFriendlyTerritory(Simulation::Requirements::PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    explicit PlotAdjacentFriendlyTerritory(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState TestAdjacentPlot(const Plot*, const Plot*) override;
@@ -75,8 +72,7 @@ public:
 // Linux XP2 RVA 0x23c84c0
 // Linux XP2 RVA 0x23c85b0
 struct PlotUnitCityHasAnyDistrict final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x25da120
-    explicit PlotUnitCityHasAnyDistrict(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotUnitCityHasAnyDistrict(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -93,8 +89,7 @@ public:
 // Linux XP2 RVA 0x23c8b50
 // Linux XP2 RVA 0x23c8c20
 struct PlotUnitCityHasDistrictSameOwner final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x25da9d0
-    explicit PlotUnitCityHasDistrictSameOwner(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotUnitCityHasDistrictSameOwner(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState TestPlot(const Plot*) override;
@@ -110,8 +105,7 @@ public:
 // Linux XP2 RVA 0x23c8e70
 // Linux XP2 RVA 0x23c8ed0
 struct PlotUnitEmbarked final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x25db230
-    explicit PlotUnitEmbarked(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotUnitEmbarked(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState TestPlot(const Plot*) override;
@@ -124,8 +118,7 @@ public:
 // Linux XP2 RVA 0x238a860
 // Linux XP2 RVA 0x238a8d0
 struct PlotAdjacentFriendlyUnitTagMatches final : Simulation::Requirements::PlotPairRequirement {
-    // Linux XP2 RVA 0x253aba0
-    explicit PlotAdjacentFriendlyUnitTagMatches(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotPairRequirement(data) {}
+    explicit PlotAdjacentFriendlyUnitTagMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -143,8 +136,7 @@ public:
 // Linux XP2 RVA 0x238b030
 // Linux XP2 RVA 0x238b090
 struct PlotAdjacentFriendlyUnitTypeMatches final : Simulation::Requirements::PlotPairRequirement {
-    // Linux XP2 RVA 0x253b9f0
-    explicit PlotAdjacentFriendlyUnitTypeMatches(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotPairRequirement(data) {}
+    explicit PlotAdjacentFriendlyUnitTypeMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -162,8 +154,7 @@ public:
 // Linux XP2 RVA 0x238c950
 // Linux XP2 RVA 0x238c9b0
 struct PlotAdjacentUnitTypeMatches final : Simulation::Requirements::PlotPairRequirement {
-    // Linux XP2 RVA 0x2540d00
-    explicit PlotAdjacentUnitTypeMatches(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotPairRequirement(data) {}
+    explicit PlotAdjacentUnitTypeMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -178,8 +169,7 @@ public:
 // Linux XP2 RVA 0x2390600
 // Linux XP2 RVA 0x2390660
 struct PlotUnitTypeMatches final : Simulation::Requirements::PlotPairRequirement {
-    // Linux XP2 RVA 0x254d5f0
-    explicit PlotUnitTypeMatches(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotPairRequirement(data) {}
+    explicit PlotUnitTypeMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -194,8 +184,7 @@ public:
 // Linux XP2 RVA 0x23c7e90
 // Linux XP2 RVA 0x23c7f00
 struct PlotNearbyFriendlyUnitTagMatches final : Simulation::Requirements::PlotPairRequirement {
-    // Linux XP2 RVA 0x25d98c0
-    explicit PlotNearbyFriendlyUnitTagMatches(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotPairRequirement(data) {}
+    explicit PlotNearbyFriendlyUnitTagMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -211,8 +200,7 @@ public:
 // Linux XP2 RVA 0x2390140
 // Linux XP2 RVA 0x23901a0
 struct PlotUnitFlanked final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x254cde0
-    explicit PlotUnitFlanked(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotUnitFlanked(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState TestPlot(const Plot*) override;

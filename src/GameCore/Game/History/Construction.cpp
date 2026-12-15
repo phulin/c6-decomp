@@ -1,3 +1,6 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/GrowthSources.hpp"
 #include "GameCore/Game/History/Construction.hpp"
 
 #include "GameCore/Game/Eras.hpp"

@@ -3,7 +3,7 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Utilities/Queue.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/BuildQueueNode.hpp"
 
 namespace GameCore::City {
 

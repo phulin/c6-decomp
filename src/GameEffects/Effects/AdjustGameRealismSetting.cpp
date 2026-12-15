@@ -1,4 +1,7 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Definition/RealismSetting.hpp"
 #include "GameEffects/Effects/AdjustGameRealismSetting.hpp"

@@ -30,3 +30,14 @@ FavoredReligion::~FavoredReligion() = default;
 void FavoredReligion::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x22336f0
+    void FavoredReligion::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22ca8e0
+    void FavoredReligion::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+}

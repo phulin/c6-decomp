@@ -1,4 +1,8 @@
 #include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "Simulation/Initialization/UnitType.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -22,6 +26,10 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
 namespace Simulation::Requirements {
+
+UnitConstant::UnitConstant(UnitConditions& data) : data_(data) {}
+
+UnitRequirement::UnitRequirement(UnitConditions& data) : PlotPairRequirement(data.plots), units_(data) {}
 
 Initialization::StartingGrants& UnitConditions::Grants() const { return plots.terrain.world.build.game.grants; }
 
@@ -56,6 +64,50 @@ UnitArguments UnitConditions::Arguments(const Parameters& p) const {
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x25b4530
+GreatPersonTypeMatches::GreatPersonTypeMatches(Simulation::Requirements::UnitConditions& data)
+    : Simulation::Requirements::UnitRequirement(data) {}
+
+// Linux XP2 RVA 0x2555490
+UnitAdjacentToOwnerTerritory::UnitAdjacentToOwnerTerritory(Simulation::Requirements::UnitConditions& data)
+    : Simulation::Requirements::UnitRequirement(data) {}
+
+// Linux XP2 RVA 0x255ae10
+UnitInEnemyTerritory::UnitInEnemyTerritory(Simulation::Requirements::UnitConditions& data)
+    : Simulation::Requirements::UnitRequirement(data) {}
+
+// Linux XP2 RVA 0x255b620
+UnitInFormation::UnitInFormation(Simulation::Requirements::UnitConditions& data)
+    : Simulation::Requirements::UnitRequirement(data) {}
+
+// Linux XP2 RVA 0x255be40
+UnitInOwnerTerritory::UnitInOwnerTerritory(Simulation::Requirements::UnitConditions& data)
+    : Simulation::Requirements::UnitRequirement(data) {}
+
+// Linux XP2 RVA 0x255d640
+UnitNearReligiousCity::UnitNearReligiousCity(Simulation::Requirements::UnitConditions& data)
+    : Simulation::Requirements::UnitRequirement(data) {}
+
+// Linux XP2 RVA 0x255de90
+UnitOnCoast::UnitOnCoast(Simulation::Requirements::UnitConditions& data)
+    : Simulation::Requirements::UnitRequirement(data) {}
+
+// Linux XP2 RVA 0x255e6a0
+UnitOnHomeContinent::UnitOnHomeContinent(Simulation::Requirements::UnitConditions& data)
+    : Simulation::Requirements::UnitRequirement(data) {}
+
+// Linux XP2 RVA 0x25de230
+UnitEmbarked::UnitEmbarked(Simulation::Requirements::UnitConditions& data)
+    : Simulation::Requirements::UnitRequirement(data) {}
+
+// Linux XP2 RVA 0x25dea40
+UnitInEmergencyTargetTerritory::UnitInEmergencyTargetTerritory(Simulation::Requirements::UnitConditions& data)
+    : Simulation::Requirements::UnitRequirement(data) {}
+
+// Linux XP2 RVA 0x26346e0
+UnitIsLevied::UnitIsLevied(Simulation::Requirements::UnitConditions& data)
+    : Simulation::Requirements::UnitRequirement(data) {}
 
 // Linux XP2 RVA 0x23b5790
 std::string_view GreatPersonTypeMatches::GetTypeName() { return "REQUIREMENT_GREAT_PERSON_TYPE_MATCHES"; }

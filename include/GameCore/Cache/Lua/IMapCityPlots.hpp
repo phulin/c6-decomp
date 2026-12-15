@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IMapCityPlots : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IMapCityPlots, GameCore::Cache::Map::CityPlots> {
 public:
-    // Linux XP2 RVA 0x27997b0
-    static const char* GetTypeName() { return "CityPlots"; }
+    static const char* GetTypeName();
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x2799840
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2799970

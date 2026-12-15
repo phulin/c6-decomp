@@ -1,7 +1,7 @@
 #include "GameCore/Player/Operations/ExecuteScript.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameCore/Lua/Utility/Functions.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 
 namespace Simulation::PlayerOperations {
 

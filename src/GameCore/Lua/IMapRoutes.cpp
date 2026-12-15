@@ -68,4 +68,7 @@ int32_t IMapRoutes::lGetIndexedPortal(lua_State * L) {
     xp2::unimplemented(0x2ccc740);
 }
 
+// Linux XP2 RVA 0x2ce9ed0
+const char* IMapRoutes::GetInstanceName() { return "MapRoutes"; }
+
 } // namespace GameCore::Lua

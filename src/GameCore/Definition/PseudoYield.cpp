@@ -27,3 +27,29 @@ const char* PseudoYield::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x210f090
+    [[nodiscard]] std::int32_t PseudoYield::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22441f0
+    void PseudoYield::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22f5130
+    void PseudoYield::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x206f390
+    [[nodiscard]] float PseudoYield::GetDefaultValue() const { return m_DefaultValue; }
+
+    // Linux XP2 RVA 0x2244200
+    void PseudoYield::SetDefaultValue(float defaultValue) { m_DefaultValue = defaultValue; }
+
+    // Linux XP2 RVA 0x1fe4ca0
+    [[nodiscard]] std::uint32_t PseudoYield::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x1ff8340
+    [[nodiscard]] std::uint32_t PseudoYield::GetTypeHash() const { return m_PseudoYieldTypeHash; }
+
+}

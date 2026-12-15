@@ -1,6 +1,12 @@
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Rules/Manager.hpp"
+#include "GameCore/Rules/Yields/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"

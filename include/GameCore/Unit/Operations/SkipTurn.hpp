@@ -91,11 +91,8 @@ struct Node : Simulation::SkipTurn::Operation {
     Node();
     // Local constructors for supplying existing state.
     Node(const Simulation::SkipTurn::Operation& value, std::int32_t turn = 0, std::uint32_t activity = UINT32_MAX,
-         std::int32_t automation = -1)
-        : Simulation::SkipTurn::Operation(value), push_turn(turn), previous_activity(activity),
-          previous_automation(automation) {}
-    Node(std::int32_t id, std::int32_t turn, std::uint32_t activity, std::int32_t automation)
-        : Node(Simulation::SkipTurn::Operation{id}, turn, activity, automation) {}
+         std::int32_t automation = -1);
+    Node(std::int32_t id, std::int32_t turn, std::uint32_t activity, std::int32_t automation);
     bool operator==(const Node&) const = default;
 
 public:
@@ -165,8 +162,7 @@ struct FormationState {
     bool& evaluating = formation.evaluating;
 
     FormationState(GameCore::Formation::Instance& group, PlotCoord position,
-                   std::function<GameCore::Unit::Operations::Manager*(Simulation::Movement::Id)> lookup)
-        : formation(group), location(group.location), find(std::move(lookup)) { location = position; }
+                   std::function<GameCore::Unit::Operations::Manager*(Simulation::Movement::Id)> lookup);
 
     void SetEvaluatingOperation(bool);
     [[nodiscard]] bool IsEvaluatingOperation() const;
@@ -251,7 +247,7 @@ struct BaseHandler {
     static Simulation::SkipTurn::Parameters* EditParameters(Simulation::SkipTurn::Parameters*);
     static const Simulation::SkipTurn::Parameters* GetParameters(const Simulation::SkipTurn::Parameters*);
     // Local registration helper for built-in and supplied handlers.
-    explicit BaseHandler(std::uint32_t operation_hash) : hash(operation_hash) {}
+    explicit BaseHandler(std::uint32_t operation_hash);
     virtual ~BaseHandler();
     bool Write(std::ostream&, const Node&) const;
     bool Read(std::istream&, Node&) const;
@@ -271,9 +267,7 @@ struct BaseHandler {
                           bool visible_only) const;
     // Local adapter for handlers that ignore the optional output.
     virtual bool CanStart(const Manager& actor, const Simulation::SkipTurn::Operation& order, std::optional<Simulation::PlotCoord> plot,
-                          bool visible_only, Simulation::UnitOperations::Results*) const {
-        return CanStart(actor, order, plot, visible_only);
-    }
+                          bool visible_only, Simulation::UnitOperations::Results*) const;
     virtual void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const;
     virtual bool Update(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const;
     virtual bool CheckComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const;
@@ -298,8 +292,7 @@ public:
 };
 
 struct SkipTurn : BaseHandler {
-    // Linux XP2 RVA 0x2dac8b0
-    SkipTurn() : BaseHandler(GetOperationHash()) {}
+    SkipTurn();
     static std::unique_ptr<SkipTurn> Create();
     static bool Register(Simulation::UnitOperations::Registry&);
     static std::int32_t GetOperationType(const Simulation::SkipTurn::Context&);
@@ -317,11 +310,10 @@ struct MoveTo : BaseHandler {
     static const GameCore::SharedParameters::SingleLocation* GetParameters(const Simulation::SkipTurn::Parameters*);
 protected:
     // The shore operation subclasses replace the native Move To hash.
-    explicit MoveTo(std::uint32_t derived_hash) : BaseHandler(derived_hash) {}
+    explicit MoveTo(std::uint32_t derived_hash);
 public:
     static bool ChangeSelectionCycle(Manager&);
-    // Linux XP2 RVA 0x2da42e0
-    MoveTo() : BaseHandler(GetOperationHash()) {}
+    MoveTo();
     static std::unique_ptr<MoveTo> Create();
     static bool Register(Simulation::UnitOperations::Registry&);
     static std::int32_t GetOperationType(const Simulation::SkipTurn::Context&);
@@ -366,8 +358,7 @@ struct UnitOperation {
     Simulation::SkipTurn::InsertMode mode = Simulation::SkipTurn::InsertMode::use_request;
 
     UnitOperation();
-    UnitOperation(std::int32_t player, Simulation::Movement::Id id, const Simulation::SkipTurn::Request& order, Simulation::SkipTurn::InsertMode insert)
-        : UnitOperation() { Init(player, id, order, insert); }
+    UnitOperation(std::int32_t player, Simulation::Movement::Id id, const Simulation::SkipTurn::Request& order, Simulation::SkipTurn::InsertMode insert);
     static std::string_view GetInstanceName();
     static std::unique_ptr<UnitOperation> CreateMessage();
     void Init(std::int32_t owner, Simulation::Movement::Id, const Simulation::SkipTurn::Request&, Simulation::SkipTurn::InsertMode);

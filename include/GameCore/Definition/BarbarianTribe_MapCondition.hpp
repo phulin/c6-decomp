@@ -10,30 +10,18 @@ namespace GameCore::Definition {
 
 class BarbarianTribe_MapCondition : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2283c20
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2222a20
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22acc00
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x263d0c0
-    [[nodiscard]] std::uint32_t GetFeatureTypeHash() const { return m_FeatureTypeHash; }
-    // Linux XP2 RVA 0x263d040
-    [[nodiscard]] bool IsInvert() const { return m_Invert; }
-    // Linux XP2 RVA 0x2222a30
-    void SetIsInvert(bool invert) { m_Invert = invert; }
-    // Linux XP2 RVA 0x263d010
-    [[nodiscard]] std::uint32_t GetMapConditionSetTypeHash() const { return m_MapConditionSetTypeHash; }
-    // Linux XP2 RVA 0x263d030
-    [[nodiscard]] std::int32_t GetRange() const { return m_Range; }
-    // Linux XP2 RVA 0x2222a40
-    void SetRange(std::int32_t range) { m_Range = range; }
-    // Linux XP2 RVA 0x263d100
-    [[nodiscard]] std::uint32_t GetResourceTypeHash() const { return m_ResourceTypeHash; }
-    // Linux XP2 RVA 0x263d080
-    [[nodiscard]] std::uint32_t GetTerrainTypeHash() const { return m_TerrainTypeHash; }
-    // Linux XP2 RVA 0x2283ca0
-    void SetMapConditionSetTypeReference(const BarbarianTribe_MapConditionSet* mapConditionSetTypeReference) { m_MapConditionSetTypeReference = mapConditionSetTypeReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetFeatureTypeHash() const;
+    [[nodiscard]] bool IsInvert() const;
+    void SetIsInvert(bool invert);
+    [[nodiscard]] std::uint32_t GetMapConditionSetTypeHash() const;
+    [[nodiscard]] std::int32_t GetRange() const;
+    void SetRange(std::int32_t range);
+    [[nodiscard]] std::uint32_t GetResourceTypeHash() const;
+    [[nodiscard]] std::uint32_t GetTerrainTypeHash() const;
+    void SetMapConditionSetTypeReference(const BarbarianTribe_MapConditionSet* mapConditionSetTypeReference);
 
     void SetFeatureType(const char * featureType);
     void SetMapConditionSetType(const char * mapConditionSetType);
@@ -46,7 +34,7 @@ public:
     const char * GetFeatureType() const;
     const char * GetResourceType() const;
 
-    [[nodiscard]] const BarbarianTribe_MapConditionSet* map_condition_set_type_reference() const { return m_MapConditionSetTypeReference; }
+    [[nodiscard]] const BarbarianTribe_MapConditionSet* map_condition_set_type_reference() const;
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

@@ -4,7 +4,7 @@
 #include "GameCore/Definition/UnitPromotion.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Espionage.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
 namespace GameEffects::Requirements {

@@ -8,8 +8,7 @@ namespace GameEffects::Requirements {
 
 class TeamHasAncientRivalsVictory final : public Simulation::Requirements::ScenarioRequirement {
 public:
-    // Linux XP2 RVA 0x2550f80
-    explicit TeamHasAncientRivalsVictory(Simulation::Requirements::ScenarioBindings& data) : Simulation::Requirements::ScenarioRequirement(data) {}
+    explicit TeamHasAncientRivalsVictory(Simulation::Requirements::ScenarioBindings& data);
     // Linux XP2 RVA 0x23922a0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_TEAM_HAS_ANCIENT_RIVALS_VICTORY"; }
 private:

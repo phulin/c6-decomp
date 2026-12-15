@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameEffects/Factories/Factory.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/IRequirementDefinition.hpp"
 #include "GameEffects/IRequirementFactory.hpp"
 #include "GameEffects/TypeInfo.hpp"

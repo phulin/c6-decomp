@@ -90,3 +90,53 @@ const char* UnitCommand::GetDescription() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2296c50
+    [[nodiscard]] std::int32_t UnitCommand::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2275980
+    void UnitCommand::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x295cb60
+    [[nodiscard]] std::uint32_t UnitCommand::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x23136a0
+    void UnitCommand::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2275990
+    void UnitCommand::SetIsHoldCycling(bool holdCycling) { m_HoldCycling = holdCycling; }
+
+    // Linux XP2 RVA 0x22759b0
+    void UnitCommand::SetMaxEra(std::int32_t maxEra) { m_MaxEra = maxEra; }
+
+    // Linux XP2 RVA 0x22759c0
+    void UnitCommand::SetIsVisibleInUI(bool visibleInUI) { m_VisibleInUI = visibleInUI; }
+
+    // Linux XP2 RVA 0x2324e00
+    void UnitCommand::SetPrereqCivicReference(const Civic* prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
+
+    // Linux XP2 RVA 0x2324e30
+    void UnitCommand::SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+
+    // Linux XP2 RVA 0x2d7e910
+    [[nodiscard]] const char* UnitCommand::GetHelp() const { return m_Help ? m_Help->c_str() : nullptr; }
+
+    // Linux XP2 RVA 0x2baa450
+    [[nodiscard]] const Civic* UnitCommand::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
+
+    // Linux XP2 RVA 0x2baa460
+    [[nodiscard]] const Technology* UnitCommand::GetPrereqTechReference() const { return m_PrereqTechReference; }
+
+    // Linux XP2 RVA 0x2d8bed0
+    [[nodiscard]] bool UnitCommand::IsHoldCycling() const { return m_HoldCycling; }
+
+    // Linux XP2 RVA 0x2d92740
+    [[nodiscard]] std::int32_t UnitCommand::GetMaxEra() const { return m_MaxEra; }
+
+    // Linux XP2 RVA 0x2313bd0
+    [[nodiscard]] std::uint32_t UnitCommand::GetTypeHash() const { return m_CommandTypeHash; }
+
+}

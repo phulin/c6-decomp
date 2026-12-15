@@ -383,4 +383,10 @@ int32_t IMapTerritory::lSetName(lua_State * L) {
     xp2::unimplemented(0x2ccf570);
 }
 
+// Linux XP2 RVA 0x2ccef80
+const char* IMapTerritory::GetTypeName() { return "Territory"; }
+
+// Linux XP2 RVA 0x2ccf5f0
+void IMapTerritory::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

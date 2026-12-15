@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class IMapTerritory : public GameCore::Lua::ScopedInstance<GameCore::Lua::IMapTerritory, GameCore::Map::Territory::Instance> {
 public:
-    // Linux XP2 RVA 0x2ccef80
-    static const char* GetTypeName() { return "Territory"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ccf220
@@ -40,8 +39,7 @@ protected:
     // XP2 declaration 0x2ccf570
     static int32_t lSetName(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ccf5f0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 };
 
 } // namespace GameCore::Lua

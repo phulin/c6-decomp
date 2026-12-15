@@ -176,4 +176,10 @@ int32_t IMapAreaPortal::lHasExitAt(lua_State * L) {
     xp2::unimplemented(0x2ccaa20);
 }
 
+// Linux XP2 RVA 0x2ccaa90
+void IMapAreaPortal::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2ccaba0
+const char* IMapAreaPortal::GetTypeName() { return "MapPortal"; }
+
 } // namespace GameCore::Lua

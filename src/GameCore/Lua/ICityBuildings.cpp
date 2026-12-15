@@ -194,4 +194,10 @@ int32_t ICityBuildings::lGetBuildingMaintenance(lua_State * L) {
     xp2::unimplemented(0x2ca4140);
 }
 
+// Linux XP2 RVA 0x2ca3080
+const char* ICityBuildings::GetTypeName() { return "CityBuildings"; }
+
+// Linux XP2 RVA 0x2ca40e0
+void ICityBuildings::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

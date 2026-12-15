@@ -1,4 +1,5 @@
 #include "GameEffects/Collections/AllArtifactExtractions.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Objects/ArtifactExtraction.hpp"
 

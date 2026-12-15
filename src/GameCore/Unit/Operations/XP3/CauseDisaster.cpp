@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/RandomEvents/Operations.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include <algorithm>
 #include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
 #include "GameCore/Unit/Operations/Types/TypeHash.hpp"

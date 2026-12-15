@@ -10,12 +10,9 @@ namespace GameCore::Definition {
 
 class AllianceEffect : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2221a90
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22aaa90
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2221aa0
-    void SetLevelRequirement(std::int32_t levelRequirement) { m_LevelRequirement = levelRequirement; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetLevelRequirement(std::int32_t levelRequirement);
 
     void SetAllianceType(const char * allianceType);
     void SetModifierID(const char * modifierID);

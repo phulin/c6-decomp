@@ -4,13 +4,17 @@
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/CityEffect.hpp"
 #include "Types/Vector.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/ProductionItem.hpp"
+#include "GameCore/City/ProductionRules.hpp"
 
+#include <optional>
 #include <string>
 
+namespace Simulation { struct UnitTraining; struct CompletionYields; struct PlayerUnitProduction; }
 namespace Simulation::CityTransfer { struct CityRules; }
 namespace Simulation::ProductionCommands { struct Player; }
 namespace Simulation::FoundCity { struct Player; }
+namespace Simulation::Wonders { struct Construction; }
 
 namespace Simulation::ProductionModifiers {
 

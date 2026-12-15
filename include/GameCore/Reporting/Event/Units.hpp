@@ -1,8 +1,10 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include <map>
+#include <variant>
 
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
 namespace GameCore::Reporting::Event {
 

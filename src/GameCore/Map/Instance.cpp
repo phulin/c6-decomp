@@ -1,9 +1,11 @@
 #include "GameCore/Map/CityContainer.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Effects/Growth.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -2059,5 +2061,7 @@ void InstanceValues::Destruct() {
     */
     ::xp2::unimplemented(0x2a49220);
 }
+
+void Instance::RestoreMapSize(Simulation::Map::Hash size) { grid.map_size_ = size; }
 
 } // namespace GameCore::Map

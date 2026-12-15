@@ -154,4 +154,10 @@ int32_t IPlayerInfluence::lGetMostTokensReceived(lua_State * L) {
     xp2::unimplemented(0x2cda7c0);
 }
 
+// Linux XP2 RVA 0x2cd62c0
+const char* IPlayerInfluence::GetTypeName() { return "PlayerInfluence"; }
+
+// Linux XP2 RVA 0x2cda710
+void IPlayerInfluence::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

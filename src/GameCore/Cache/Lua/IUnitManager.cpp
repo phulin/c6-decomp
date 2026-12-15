@@ -2575,4 +2575,7 @@ int32_t IUnitManager::lGetUnitTypeBaseLifespan(lua_State * L) {
 // Linux XP2 RVA 0x27b3a00
 IUnitManager::IUnitManager() = default;
 
+// Linux XP2 RVA 0x27b41b0
+const char* IUnitManager::GetInstanceName() { return "UnitManager"; }
+
 } // namespace GameCore::Cache::Lua

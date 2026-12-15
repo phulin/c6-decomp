@@ -1,3 +1,6 @@
+#include "GameCore/City/ProductionItem.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Unit/Activation.hpp"
 #include "GameEffects/Effects/AdjustActiveBuildingProduction.hpp"
 
 #include "EffectOwnerFixture.hpp"

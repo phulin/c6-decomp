@@ -1,4 +1,11 @@
+#include "GameCore/City/ProjectProduction.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/AI/WarEvaluation.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -7,7 +14,7 @@
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "Hex/GridPolicy_Base.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
@@ -727,6 +734,8 @@ bool Plot::IsFinalKindOf(Hash type) {
 
 namespace GameCore::Cache::Map::Plot {
 
+Instance::Instance(GameCore::Map::IInstance::Plot identity) : plot(identity) {}
+
 // Linux XP2 RVA 0x27f7e80
 bool Instance::IsFinalKindOf(Simulation::PlotYield::Hash type) {
     return type == 0x49ec56a8;
@@ -735,6 +744,12 @@ bool Instance::IsFinalKindOf(Simulation::PlotYield::Hash type) {
 } // namespace GameCore::Cache::Map::Plot
 
 namespace Simulation::PlotYield {
+
+PlotInput::PlotInput(const GameCore::Map::IInstance::Plot& live)
+    : plot(live), is_final_kind_of(Plot::IsFinalKindOf) {}
+
+PlotInput::PlotInput(const GameCore::Cache::Map::Plot::Instance& cache)
+    : plot(cache.plot), is_final_kind_of(GameCore::Cache::Map::Plot::Instance::IsFinalKindOf) {}
 
 // Linux XP2 RVA 0x2bca7f0
 const PropertyMap& Plot::GetDynamicProperties() const {

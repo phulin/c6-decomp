@@ -54,3 +54,37 @@ const char* TriggeredBehaviorTree::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2112160
+    [[nodiscard]] std::int32_t TriggeredBehaviorTree::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2272c40
+    void TriggeredBehaviorTree::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x230d320
+    void TriggeredBehaviorTree::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x230d850
+    [[nodiscard]] std::uint32_t TriggeredBehaviorTree::GetTypeHash() const { return m_TriggerTypeHash; }
+
+    // Linux XP2 RVA 0x21124f0
+    [[nodiscard]] std::int32_t TriggeredBehaviorTree::GetPriority() const { return m_Priority; }
+
+    // Linux XP2 RVA 0x2272c50
+    void TriggeredBehaviorTree::SetPriority(std::int32_t priority) { m_Priority = priority; }
+
+    // Linux XP2 RVA 0x2112140
+    [[nodiscard]] const AiEvent* TriggeredBehaviorTree::GetEventReference() const { return m_EventReference; }
+
+    // Linux XP2 RVA 0x2323700
+    void TriggeredBehaviorTree::SetEventReference(const AiEvent* eventReference) { m_EventReference = eventReference; }
+
+    // Linux XP2 RVA 0x2323780
+    void TriggeredBehaviorTree::SetTreeReference(const BehaviorTree* treeReference) { m_TreeReference = treeReference; }
+
+    [[nodiscard]] const BehaviorTree* TriggeredBehaviorTree::tree_reference() const { return m_TreeReference; }
+
+}

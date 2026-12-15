@@ -1,4 +1,6 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Objects/Congress.hpp"
 
 #include <bit>

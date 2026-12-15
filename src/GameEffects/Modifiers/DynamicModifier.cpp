@@ -2,7 +2,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
 #include <bit>
 
@@ -38,6 +38,23 @@ const std::string& SimpleModifierDefinition::GetSubjectRequirementSetId() const 
 } // namespace GameEffects
 
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23357f0
+ModifierObject::ModifierObject() : Simulation::Requirements::ModifierObject{0} {}
+
+// Linux XP2 RVA 0x2335960
+bool ModifierObject::Equals(const ModifierObject& other) const { return Equal(other); }
+
+ModifierObject::ModifierObject(Simulation::Modifiers::Id id) : Simulation::Requirements::ModifierObject{id} {}
+
+bool ModifierObject::Equal(const ModifierObject& other) const {
+    return GetTypeId() == other.GetTypeId() && instance_id == other.instance_id;
+}
+
+bool ModifierObject::Less(const ModifierObject& other) const {
+    if (GetTypeId() != other.GetTypeId()) return other.GetTypeId() < GetTypeId();
+    return instance_id < other.instance_id;
+}
 
 // Linux XP2 RVA 0x2335920
 Simulation::Modifiers::Object ModifierObject::GetPrimaryObject() { return std::static_pointer_cast<ModifierObject>(weak_from_this().lock()); }

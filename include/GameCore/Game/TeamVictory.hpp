@@ -93,9 +93,7 @@ namespace GameEffects::Requirements {
 
 class TeamHasHighestScore final : public SimpleRequirement {
 public:
-    // Linux XP2 RVA 0x2551950
-    TeamHasHighestScore(Simulation::Victory::TeamWorld& world, Simulation::Victory::Id team, bool game_interface = true)
-        : world_(world), team_(team), game_interface_(game_interface) {}
+    TeamHasHighestScore(Simulation::Victory::TeamWorld& world, Simulation::Victory::Id team, bool game_interface = true);
     ~TeamHasHighestScore() override;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -115,8 +113,7 @@ public:
 
 class TeamDominationVictory final : public SimpleRequirement {
 public:
-    // Linux XP2 RVA 0x25dba50
-    TeamDominationVictory(Simulation::Victory::TeamWorld& world, Simulation::Victory::Id team) : world_(world), team_(team) {}
+    TeamDominationVictory(Simulation::Victory::TeamWorld& world, Simulation::Victory::Id team);
     ~TeamDominationVictory() override;
     bool GetProgress(Simulation::Victory::Id& current, Simulation::Victory::Id& total) const override;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;

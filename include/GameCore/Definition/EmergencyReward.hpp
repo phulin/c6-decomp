@@ -23,31 +23,19 @@ public:
     bool m_OnSuccess{};
     bool m_TopTier{};
 
-    // Linux XP2 RVA 0x2290210
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2231ca0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22c7110
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x272e9d0
-    [[nodiscard]] bool IsBottomTier() const { return m_BottomTier; }
-    // Linux XP2 RVA 0x2231cb0
-    void SetIsBottomTier(bool bottomTier) { m_BottomTier = bottomTier; }
-    // Linux XP2 RVA 0x272e9c0
-    [[nodiscard]] bool IsFirstPlace() const { return m_FirstPlace; }
-    // Linux XP2 RVA 0x2231cc0
-    void SetIsFirstPlace(bool firstPlace) { m_FirstPlace = firstPlace; }
-    // Linux XP2 RVA 0x2231cd0
-    void SetIsOnSuccess(bool onSuccess) { m_OnSuccess = onSuccess; }
-    // Linux XP2 RVA 0x272e9e0
-    [[nodiscard]] bool IsTopTier() const { return m_TopTier; }
-    // Linux XP2 RVA 0x2231ce0
-    void SetIsTopTier(bool topTier) { m_TopTier = topTier; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] bool IsBottomTier() const;
+    void SetIsBottomTier(bool bottomTier);
+    [[nodiscard]] bool IsFirstPlace() const;
+    void SetIsFirstPlace(bool firstPlace);
+    void SetIsOnSuccess(bool onSuccess);
+    [[nodiscard]] bool IsTopTier() const;
+    void SetIsTopTier(bool topTier);
 
-    // Linux XP2 RVA 0x2939120
-    [[nodiscard]] const char* GetModifierID() const { return m_ModifierID.c_str(); }
-    // Linux XP2 RVA 0x272e9b0
-    [[nodiscard]] bool IsOnSuccess() const { return m_OnSuccess; }
+    [[nodiscard]] const char* GetModifierID() const;
+    [[nodiscard]] bool IsOnSuccess() const;
 
     void SetDescription(const char * description);
     void SetEmergencyType(const char * emergencyType);

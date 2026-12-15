@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Operations/BuildDistrict.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/City/Districts.hpp"

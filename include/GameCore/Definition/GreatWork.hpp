@@ -30,54 +30,31 @@ public:
     const GreatWorkObjectType* m_GreatWorkObjectReference{};
     DefinitionReferenceCollection<GreatWork_YieldChange> m_YieldChanges{};
 
-    // Linux XP2 RVA 0x2296140
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22389a0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22d8840
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22389b0
-    void SetTourism(std::int32_t tourism) { m_Tourism = tourism; }
-    // Linux XP2 RVA 0x26d7520
-    [[nodiscard]] const BuildingReferenceCollection& GetBuildingCollection() const { return m_BuildingCollection; }
-    // Linux XP2 RVA 0x2296460
-    void SetBuildingCollection(BuildingReferenceCollection&& buildingCollection) { m_BuildingCollection = std::move(buildingCollection); }
-    // Linux XP2 RVA 0x2296490
-    void SetEraReference(const Era* eraReference) { m_EraReference = eraReference; }
-    // Linux XP2 RVA 0x20591c0
-    [[nodiscard]] const GreatPersonIndividual* GetGreatPersonReference() const { return m_GreatPersonReference; }
-    // Linux XP2 RVA 0x22964c0
-    void SetGreatPersonReference(const GreatPersonIndividual* greatPersonReference) { m_GreatPersonReference = greatPersonReference; }
-    // Linux XP2 RVA 0x22964f0
-    void SetGreatWorkObjectReference(const GreatWorkObjectType* greatWorkObjectReference) { m_GreatWorkObjectReference = greatWorkObjectReference; }
-    // Linux XP2 RVA 0x22967e0
-    void SetYieldChanges(GreatWork_YieldChangeReferenceCollection&& yieldChanges) { m_YieldChanges = std::move(yieldChanges); }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetTourism(std::int32_t tourism);
+    [[nodiscard]] const BuildingReferenceCollection& GetBuildingCollection() const;
+    void SetBuildingCollection(BuildingReferenceCollection&& buildingCollection);
+    void SetEraReference(const Era* eraReference);
+    [[nodiscard]] const GreatPersonIndividual* GetGreatPersonReference() const;
+    void SetGreatPersonReference(const GreatPersonIndividual* greatPersonReference);
+    void SetGreatWorkObjectReference(const GreatWorkObjectType* greatWorkObjectReference);
+    void SetYieldChanges(GreatWork_YieldChangeReferenceCollection&& yieldChanges);
 
-    // Linux XP2 RVA 0x2059230
-    [[nodiscard]] const Era* GetEraReference() const { return m_EraReference; }
-    // Linux XP2 RVA 0x2869c90
-    [[nodiscard]] const char* GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType ? m_GreatPersonIndividualType->c_str() : nullptr; }
-    // Linux XP2 RVA 0x203b8f0
-    [[nodiscard]] const GreatWorkObjectType* GetGreatWorkObjectReference() const { return m_GreatWorkObjectReference; }
-    // Linux XP2 RVA 0x2869ba0
-    [[nodiscard]] const char* GetGreatWorkObjectType() const { return m_GreatWorkObjectType.c_str(); }
-    // Linux XP2 RVA 0x264ce80
-    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
-    // Linux XP2 RVA 0x231c770
-    [[nodiscard]] const char* GetTypeName() const { return m_GreatWorkType.c_str(); }
-    // Linux XP2 RVA 0x20592c0
-    [[nodiscard]] const DefinitionReferenceCollection<GreatWork_YieldChange>& GetYieldChanges() const { return m_YieldChanges; }
+    [[nodiscard]] const Era* GetEraReference() const;
+    [[nodiscard]] const char* GetGreatPersonIndividualType() const;
+    [[nodiscard]] const GreatWorkObjectType* GetGreatWorkObjectReference() const;
+    [[nodiscard]] const char* GetGreatWorkObjectType() const;
+    [[nodiscard]] const char* GetName() const;
+    [[nodiscard]] const char* GetTypeName() const;
+    [[nodiscard]] const DefinitionReferenceCollection<GreatWork_YieldChange>& GetYieldChanges() const;
 
-    // Linux XP2 RVA 0x264cd10
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x264cd00
-    [[nodiscard]] std::uint32_t GetGreatWorkObjectTypeHash() const { return m_GreatWorkObjectTypeHash; }
-    // Linux XP2 RVA 0x297aa30
-    [[nodiscard]] std::uint32_t GetGreatWorkTypeHash() const { return m_GreatWorkTypeHash; }
-    // Linux XP2 RVA 0x2059310
-    [[nodiscard]] std::int32_t GetTourism() const { return m_Tourism; }
-    // Linux XP2 RVA 0x22d8d70
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GreatWorkTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetGreatWorkObjectTypeHash() const;
+    [[nodiscard]] std::uint32_t GetGreatWorkTypeHash() const;
+    [[nodiscard]] std::int32_t GetTourism() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetAudio(const char * audio);
     void SetEraType(const char * eraType);

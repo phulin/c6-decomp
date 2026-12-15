@@ -16,8 +16,7 @@ protected:
     // XP2 declaration 0x2cdf2e0
     static int32_t lIsVisibleToNonOwner(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce9660
-    static const char* GetInstanceName() { return "PlayerVisibilityManager"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

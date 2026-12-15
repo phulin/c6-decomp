@@ -2,11 +2,13 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Initialization/Types.hpp"
+#include <string>
 
 #include <iosfwd>
 #include <span>
 
+namespace Simulation::Initialization { struct StartingGrants; }
 namespace GameCore::Player {
 
 // The player grant state owns the counters and selection flags. Supply the

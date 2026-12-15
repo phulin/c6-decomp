@@ -19,23 +19,15 @@ public:
     std::string m_Description{};
     std::string m_Name{};
 
-    // Linux XP2 RVA 0x222b7b0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22bcb50
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22bd080
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DeforestationTypeHash; }
-    // Linux XP2 RVA 0x222b7c0
-    void SetDeforestationPointsPerTurn(std::int32_t deforestationPointsPerTurn) { m_DeforestationPointsPerTurn = deforestationPointsPerTurn; }
-    // Linux XP2 RVA 0x222b7d0
-    void SetMaxDeforestationPercent(std::int32_t maxDeforestationPercent) { m_MaxDeforestationPercent = maxDeforestationPercent; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    void SetDeforestationPointsPerTurn(std::int32_t deforestationPointsPerTurn);
+    void SetMaxDeforestationPercent(std::int32_t maxDeforestationPercent);
 
-    // Linux XP2 RVA 0x295e420
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x2974510
-    [[nodiscard]] std::int32_t GetDeforestationPointsPerTurn() const { return m_DeforestationPointsPerTurn; }
-    // Linux XP2 RVA 0x2974500
-    [[nodiscard]] std::int32_t GetMaxDeforestationPercent() const { return m_MaxDeforestationPercent; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::int32_t GetDeforestationPointsPerTurn() const;
+    [[nodiscard]] std::int32_t GetMaxDeforestationPercent() const;
 
     void SetDeforestationType(const char * deforestationType);
     void SetDescription(const char * description);

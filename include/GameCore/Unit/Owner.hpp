@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Player/Espionage.hpp"
+#include "Simulation/Initialization/Types.hpp"
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
@@ -23,9 +24,7 @@ struct Manager {
     std::function<void(Unit&)> levy_changed{}, processed{}, unit_signal{};
 
     void ChangeOwner(Unit*, Id owner, bool levied, bool allow_alternate, Unit** output = nullptr) const;
-    void operator()(Unit* unit, Id owner, bool levied, bool allow_alternate, Unit** output) const {
-        ChangeOwner(unit, owner, levied, allow_alternate, output);
-    }
+    void operator()(Unit* unit, Id owner, bool levied, bool allow_alternate, Unit** output) const;
 };
 
 } // namespace Simulation::UnitOwner

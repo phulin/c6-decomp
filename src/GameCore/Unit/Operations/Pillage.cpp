@@ -1,4 +1,6 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/Player/EventManager.hpp"

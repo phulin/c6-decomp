@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Unit/Operations/RemoveFeature.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Player/EventManager.hpp"

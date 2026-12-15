@@ -24,4 +24,7 @@ void IMapResourceBuilder::RegisterMembers(lua_State* L) {
     RegisterMethod(L, lCanHaveResource, "CanHaveResource");
 }
 
+// Linux XP2 RVA 0x2ce91e0
+const char* IMapResourceBuilder::GetInstanceName() { return "ResourceBuilder"; }
+
 } // namespace GameCore::Lua

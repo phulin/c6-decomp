@@ -18,8 +18,7 @@ protected:
     static int32_t lIsVisibleToNonOwner(lua_State * L);
 public:
     IPlayerVisibilityManager();
-    // Linux XP2 RVA 0x27aab70
-    static const char* GetInstanceName() { return "PlayerVisibilityManager"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Cache::Lua

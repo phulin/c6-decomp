@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/BarbarianRecruitNode.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/BarbarianRecruiter.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"

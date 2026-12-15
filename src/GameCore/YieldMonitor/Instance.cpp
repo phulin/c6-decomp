@@ -1,4 +1,5 @@
 #include "GameCore/YieldMonitor/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Processor.hpp"
 
@@ -195,5 +196,11 @@ void Instance::Destruct() {
     */
     ::xp2::unimplemented(0x2c66bd0);
 }
+
+// Linux XP2 RVA 0x2c671b0
+Instance::TradeYieldsKey::TradeYieldsKey() : origin(Simulation::Trade::no_city), destination(Simulation::Trade::no_city) {}
+
+Instance::TradeYields::TradeYields(TradeYieldsKey key, Simulation::Trade::Amounts from, Simulation::Trade::Amounts to)
+    : TradeYieldsKey(key), origin_yields(std::move(from)), destination_yields(std::move(to)) {}
 
 } // namespace GameCore::YieldMonitor

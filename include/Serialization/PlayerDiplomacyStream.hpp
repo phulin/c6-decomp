@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Diplomacy/Manager.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/WarWeariness.hpp"
 
 #include <iosfwd>
 

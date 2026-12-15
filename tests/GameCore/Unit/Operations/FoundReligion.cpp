@@ -1,3 +1,7 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/City/Founding.hpp"

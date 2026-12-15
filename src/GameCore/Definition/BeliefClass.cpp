@@ -32,3 +32,32 @@ const char* BeliefClass::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x22840f0
+    [[nodiscard]] std::int32_t BeliefClass::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2223120
+    void BeliefClass::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x2179680
+    [[nodiscard]] std::uint32_t BeliefClass::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x22af090
+    void BeliefClass::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22af5c0
+    [[nodiscard]] std::uint32_t BeliefClass::GetTypeHash() const { return m_BeliefClassTypeHash; }
+
+    // Linux XP2 RVA 0x2223130
+    void BeliefClass::SetAdoptionOrder(std::int32_t adoptionOrder) { m_AdoptionOrder = adoptionOrder; }
+
+    // Linux XP2 RVA 0x2a17d70
+    [[nodiscard]] std::int32_t BeliefClass::GetMaxInReligion() const { return m_MaxInReligion; }
+
+    // Linux XP2 RVA 0x2223140
+    void BeliefClass::SetMaxInReligion(std::int32_t maxInReligion) { m_MaxInReligion = maxInReligion; }
+
+}

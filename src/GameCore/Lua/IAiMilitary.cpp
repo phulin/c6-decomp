@@ -127,4 +127,10 @@ int32_t IAiMilitary::lScriptForceUpdateTargets(lua_State * L) {
     xp2::unimplemented(0x2c9fc50);
 }
 
+// Linux XP2 RVA 0x2c9fba0
+void IAiMilitary::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2c9fe20
+const char* IAiMilitary::GetTypeName() { return "AiMilitary"; }
+
 } // namespace GameCore::Lua

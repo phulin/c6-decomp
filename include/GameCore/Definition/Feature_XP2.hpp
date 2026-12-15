@@ -21,34 +21,21 @@ public:
     bool m_ValidWonderPlacement{};
     bool m_Volcano{};
 
-    // Linux XP2 RVA 0x2234e70
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22cca70
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2234e80
-    void SetIsEruptable(bool eruptable) { m_Eruptable = eruptable; }
-    // Linux XP2 RVA 0x2234e90
-    void SetIsValidDistrictPlacement(bool validDistrictPlacement) { m_ValidDistrictPlacement = validDistrictPlacement; }
-    // Linux XP2 RVA 0x2234ea0
-    void SetIsValidForReplacement(bool validForReplacement) { m_ValidForReplacement = validForReplacement; }
-    // Linux XP2 RVA 0x2234eb0
-    void SetIsValidWonderPlacement(bool validWonderPlacement) { m_ValidWonderPlacement = validWonderPlacement; }
-    // Linux XP2 RVA 0x2234ec0
-    void SetIsVolcano(bool volcano) { m_Volcano = volcano; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetIsEruptable(bool eruptable);
+    void SetIsValidDistrictPlacement(bool validDistrictPlacement);
+    void SetIsValidForReplacement(bool validForReplacement);
+    void SetIsValidWonderPlacement(bool validWonderPlacement);
+    void SetIsVolcano(bool volcano);
 
-    // Linux XP2 RVA 0x2dd94b0
-    [[nodiscard]] bool IsEruptable() const { return m_Eruptable; }
-    // Linux XP2 RVA 0x21d5aa0
-    [[nodiscard]] bool IsValidDistrictPlacement() const { return m_ValidDistrictPlacement; }
-    // Linux XP2 RVA 0x2974e10
-    [[nodiscard]] bool IsValidForReplacement() const { return m_ValidForReplacement; }
-    // Linux XP2 RVA 0x21d5550
-    [[nodiscard]] bool IsValidWonderPlacement() const { return m_ValidWonderPlacement; }
-    // Linux XP2 RVA 0x2dd9880
-    [[nodiscard]] bool IsVolcano() const { return m_Volcano; }
+    [[nodiscard]] bool IsEruptable() const;
+    [[nodiscard]] bool IsValidDistrictPlacement() const;
+    [[nodiscard]] bool IsValidForReplacement() const;
+    [[nodiscard]] bool IsValidWonderPlacement() const;
+    [[nodiscard]] bool IsVolcano() const;
 
-    // Linux XP2 RVA 0x21d6c60
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_FeatureTypeHash; }
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetFeatureType(const char * featureType);
     Feature_XP2();

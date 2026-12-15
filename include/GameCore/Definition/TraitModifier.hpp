@@ -9,14 +9,10 @@ namespace GameCore::Definition {
 
 class TraitModifier : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x23233a0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2272ba0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x230d000
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x29156b0
-    [[nodiscard]] std::uint32_t GetModifierIdHash() const { return m_ModifierIdHash; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetModifierIdHash() const;
 
     void SetModifierId(const char * modifierId);
     void SetTraitType(const char * traitType);

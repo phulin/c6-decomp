@@ -1,4 +1,6 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -27,7 +29,7 @@
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Terms.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -3146,3 +3148,11 @@ AutoVariableString GreatWorkObjectTourismModifier::toString() const {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2977420
+CivicNode::CivicNode(CivicTypes type, bool active, FixedPoint cost)
+    : m_eType(type), m_bActive(active), m_xCost(cost) {}
+
+} // namespace GameCore::Game

@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/Effects/AdjustAccumulatingBonus.hpp"
 
 #include "EffectOwnerFixture.hpp"

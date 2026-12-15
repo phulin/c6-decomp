@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameEffects/Effects/Plot.hpp"
 #include "YieldEffectFixture.hpp"
 #include "CityProductionFixture.hpp"

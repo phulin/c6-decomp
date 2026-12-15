@@ -3082,4 +3082,10 @@ int32_t IEmergencyManager::lGetSingleEmergency(lua_State * L) {
     xp2::unimplemented(0x27841a0);
 }
 
+// Linux XP2 RVA 0x2785d50
+void IEmergencyManager::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x27861e0
+const char* IEmergencyManager::GetTypeName() { return "CacheEmergencyManager"; }
+
 } // namespace GameCore::Cache::Lua

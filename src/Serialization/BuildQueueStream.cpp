@@ -1,3 +1,5 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Operations/Manager.hpp"
 #include "Serialization/BuildQueueStream.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/District/Pillage.hpp"

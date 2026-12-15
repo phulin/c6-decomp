@@ -7,14 +7,12 @@ namespace GameCore::Lua {
 
 class IPlayerTreasury : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerTreasury, GameCore::Player::Treasury> {
 public:
-    // Linux XP2 RVA 0x2cd6250
-    static const char* GetTypeName() { return "PlayerTreasury"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     static int32_t lChangeGoldBalanceByPercentage(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cddd90
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     static int32_t lGetGoldYield(lua_State * L);
     static int32_t lGetGoldBalance(lua_State * L);

@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/ContractManagerDecorator.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
 #include "GameCore/AI/BehaviorTree/OperationChangeTarget.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackCityNode.hpp"
@@ -2778,5 +2779,7 @@ void BehaviorTree::MakeTemporary() {
 ::FAutoArchive & BehaviorTree::GetAutoArchive() {
     return m_syncArchive;
 }
+
+Manager& BehaviorTree::manager() const { return *m_treeManager; }
 
 } // namespace GameCore::AI::BehaviorTree

@@ -18,20 +18,14 @@ public:
     std::optional<std::string> m_TradePostTrait{};
     const Trait* m_TradePostTraitReference{};
 
-    // Linux XP2 RVA 0x228cd90
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x222e060
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22c1b30
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x228cdb0
-    void SetTradePostTraitReference(const Trait* tradePostTraitReference) { m_TradePostTraitReference = tradePostTraitReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetTradePostTraitReference(const Trait* tradePostTraitReference);
 
-    // Linux XP2 RVA 0x21b6f90
-    [[nodiscard]] const Trait* GetTradePostTraitReference() const { return m_TradePostTraitReference; }
+    [[nodiscard]] const Trait* GetTradePostTraitReference() const;
 
-    // Linux XP2 RVA 0x21b7320
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_VisibilitySourceTypeHash; }
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetTradePostTrait(const char * tradePostTrait);
     void SetVisibilitySourceType(const char * visibilitySourceType);

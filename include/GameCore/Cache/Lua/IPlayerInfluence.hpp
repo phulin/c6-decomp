@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IPlayerInfluence : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence> {
 public:
-    // Linux XP2 RVA 0x279e9b0
-    static const char* GetTypeName() { return "CachePlayerInfluence"; }
+    static const char* GetTypeName();
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x27a5180
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
     IPlayerInfluence();
 protected:

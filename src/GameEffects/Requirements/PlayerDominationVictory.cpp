@@ -7,6 +7,10 @@
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x25bed80
+PlayerDominationVictory::PlayerDominationVictory(Simulation::Requirements::ScenarioBindings& data)
+    : Simulation::Requirements::ScenarioRequirement(data) {}
+
 // Linux XP2 RVA 0x23ba690
 void PlayerDominationVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
 

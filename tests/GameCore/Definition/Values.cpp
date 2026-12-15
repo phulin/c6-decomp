@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Definition/Adjacency_YieldChange.hpp"
@@ -215,7 +216,6 @@
 #include "GameCore/Definition/War.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Player/Governors.hpp"
-#include "GameCore/City/Growth.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Techs.hpp"

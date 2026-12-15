@@ -1,4 +1,8 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/IndexList.hpp"
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Quests/Logic/ClearBarbarianCamp.hpp"
@@ -1425,5 +1429,19 @@ const char* PlayerAlwaysAllowedCommemorationQuest::GetTypeName() { return "REQUI
 
 // Linux XP2 RVA 0x23b7180
 void PlayerAlwaysAllowedCommemorationQuest::GetTypeInfo(GameEffects::TypeInfo&) {}
+
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Quests {
+
+Listeners::Listeners(std::size_t count) : handles(count) {}
+
+} // namespace Simulation::Quests
+
+namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x25b90d0
+PlayerAlwaysAllowedCommemorationQuest::PlayerAlwaysAllowedCommemorationQuest(Simulation::Requirements::PlayerQueries queries, Begun& begun)
+    : Simulation::Requirements::PlayerRequirement(std::move(queries)), begun_(begun) {}
 
 } // namespace GameEffects::Requirements

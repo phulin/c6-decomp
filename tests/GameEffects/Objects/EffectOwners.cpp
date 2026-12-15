@@ -1,4 +1,5 @@
 #include "ModifierObjectViews.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"

@@ -199,7 +199,8 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/Culture.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Techs.hpp"
 

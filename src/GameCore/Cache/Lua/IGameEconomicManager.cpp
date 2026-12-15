@@ -430,4 +430,10 @@ int32_t IGameEconomicManager::lHasCorporationOf(lua_State * L) {
     xp2::unimplemented(0x278c380);
 }
 
+// Linux XP2 RVA 0x278b230
+const char* IGameEconomicManager::GetTypeName() { return "CacheGameEconomicManager"; }
+
+// Linux XP2 RVA 0x278bcb0
+void IGameEconomicManager::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

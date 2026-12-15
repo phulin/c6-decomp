@@ -9,20 +9,13 @@ namespace GameCore::Definition {
 
 class VotingBlocker : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x22778a0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2318910
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2051360
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_VotingBlockerTypeHash; }
-    // Linux XP2 RVA 0x2038ed0
-    [[nodiscard]] bool IsNoDownvote() const { return m_NoDownvote; }
-    // Linux XP2 RVA 0x22778b0
-    void SetIsNoDownvote(bool noDownvote) { m_NoDownvote = noDownvote; }
-    // Linux XP2 RVA 0x2038ee0
-    [[nodiscard]] bool IsNoUpvote() const { return m_NoUpvote; }
-    // Linux XP2 RVA 0x22778c0
-    void SetIsNoUpvote(bool noUpvote) { m_NoUpvote = noUpvote; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] bool IsNoDownvote() const;
+    void SetIsNoDownvote(bool noDownvote);
+    [[nodiscard]] bool IsNoUpvote() const;
+    void SetIsNoUpvote(bool noUpvote);
 
     void SetDescription(const char * description);
     void SetVotingBlockerType(const char * votingBlockerType);

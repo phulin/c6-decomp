@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class ITradeManager : public GameCore::Lua::ScopedInstance<GameCore::Lua::ITradeManager, GameCore::Trade::Manager> {
 public:
-    // Linux XP2 RVA 0x2cb55a0
-    static const char* GetTypeName() { return "TradeManager"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     static int32_t lCanStartRoute(lua_State * L);
@@ -32,8 +31,7 @@ protected:
     static int32_t lCalculateYieldFromOutgoingRoutes(lua_State * L);
     static int32_t lCalculateYieldFromIncomingRoutes(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce0e30
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 };
 
 } // namespace GameCore::Lua

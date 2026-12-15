@@ -1,6 +1,7 @@
 #pragma once
 
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PromoteUnit.hpp"
+#include "Simulation/PlayerDecisions.hpp"
 #include "GameCore/Game/Climate/ResourceConsumed.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Processor.hpp"

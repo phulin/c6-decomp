@@ -1,3 +1,4 @@
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameEffects/Effects/Culture.hpp"
 #include "CivicsFixture.hpp"
 #include "GameCore/City/BuildQueue.hpp"

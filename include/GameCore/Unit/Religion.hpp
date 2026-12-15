@@ -49,7 +49,7 @@ namespace GameCore::Unit {
 // The remaining component state belongs to its corresponding roster entry.
 struct Religion {
     struct Parent { Simulation::ReligiousUnits::Id owner; Simulation::Movement::Id unit; };
-    [[nodiscard]] const std::optional<Parent>& ParentUnit() const { return parent; }
+    [[nodiscard]] const std::optional<Parent>& ParentUnit() const;
 
     void Initialize(const Instance&, Simulation::Movement::Unit&, const Simulation::Initialization::UnitType&);
     void Reset(Simulation::Movement::Unit&, const Simulation::Initialization::UnitType&);

@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "DefinitionContext.hpp"

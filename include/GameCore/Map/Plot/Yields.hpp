@@ -3,12 +3,12 @@
 #include "GameCore/Definition/References.hpp"
 #include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
-#include "Data/TypedVariant.hpp"
+#include "Simulation/PlotYield/PropertyMap.hpp"
 #include "GameCore/Map/Improvement/Instance.hpp"
 
 #include "GameCore/Player/Culture.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/WorkerCityID.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 
 #include <array>
@@ -25,6 +25,7 @@
 #include <variant>
 #include <vector>
 
+namespace Simulation { struct BuildingDefinition; struct DistrictWork; struct WorkerPlot; }
 namespace Simulation::Identity { struct Context; }
 namespace Simulation::Builder { struct Area; }
 
@@ -797,9 +798,6 @@ struct Plot;
 inline constexpr Hash root_properties = 0x7be9ccd7, improvement_properties = 0xd9a34c75,
     yield_changes = 0x877b95f0, directions = static_cast<Hash>(GameCore::Map::Improvement::Properties::Types::Directions);
 
-using Property = ::Data::TypedVariant;
-using PropertyMap = ::Data::TypedVariantMap;
-
 }
 
 namespace Simulation::PlotYield {
@@ -876,7 +874,7 @@ struct Instance : Simulation::PlotYield::Plot {
     GameCore::Map::Plot::Reflection::CacheVariants1 cache_variants{};
     std::uint16_t city_attribute_index = 0;
     std::unique_ptr<Simulation::PlotYield::PropertyMap> cached_properties;
-    explicit Instance(GameCore::Map::IInstance::Plot identity) : plot(identity) {}
+    explicit Instance(GameCore::Map::IInstance::Plot identity);
     [[nodiscard]] static bool IsFinalKindOf(Simulation::PlotYield::Hash type);
 
 public:
@@ -942,8 +940,8 @@ namespace Simulation::PlotYield {
 struct PlotInput {
     const GameCore::Map::IInstance::Plot& plot;
     bool (*is_final_kind_of)(Hash);
-    PlotInput(const GameCore::Map::IInstance::Plot& live) : plot(live), is_final_kind_of(Plot::IsFinalKindOf) {}
-    PlotInput(const GameCore::Cache::Map::Plot::Instance& cache) : plot(cache.plot), is_final_kind_of(GameCore::Cache::Map::Plot::Instance::IsFinalKindOf) {}
+    PlotInput(const GameCore::Map::IInstance::Plot& live);
+    PlotInput(const GameCore::Cache::Map::Plot::Instance& cache);
 };
 
 struct MapChange {

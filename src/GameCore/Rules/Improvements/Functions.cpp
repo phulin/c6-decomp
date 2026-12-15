@@ -1,4 +1,5 @@
 #include "GameCore/Rules/Improvements/Functions.hpp"
+#include "GameCore/Rules/Improvements/Instance.hpp"
 #include "Simulation/ActiveRule.hpp"
 
 namespace GameCore::Rules::Improvements {

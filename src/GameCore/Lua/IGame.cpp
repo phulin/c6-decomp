@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IBarbarianTribes.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/IGameHeroesManager.hpp"
 #include "GameCore/Lua/IQuestsManager.hpp"
 #include "GameCore/Lua/ITradeManager.hpp"
@@ -740,5 +741,8 @@ int32_t IGame::lGetCurrentTurnSegmentName(lua_State* L) {
     Args::pushValue(L, GameCore::Game::Instance::GetCurrentTurnSegmentName(processor));
     return 1;
 }
+
+// Linux XP2 RVA 0x2cb5590
+const char* IGame::GetInstanceName() { return "Game"; }
 
 } // namespace GameCore::Lua

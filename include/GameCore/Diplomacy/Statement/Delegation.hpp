@@ -17,9 +17,7 @@ public:
     static void FromVariants(Instance&, const Simulation::Diplomacy::Fields&, std::span<const Simulation::Diplomacy::Id> wars = {});
     static void Register(Simulation::Diplomacy::StatementRegistry&);
     ~Delegation() override;
-    void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) override {
-        FromVariants(*this, fields, wars);
-    }
+    void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) override;
 
     // XP2 declaration 0x2919570
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;

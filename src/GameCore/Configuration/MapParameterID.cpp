@@ -1,4 +1,5 @@
 #include "GameCore/Configuration/MapParameterID.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::Configuration {
 

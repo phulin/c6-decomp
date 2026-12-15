@@ -954,3 +954,34 @@ void Influence::Destruct() {
 }
 
 } // namespace GameCore::Player
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2036410
+std::uint32_t Government::GetCollectionIndex() const { return collection_index; }
+
+// Linux XP2 RVA 0x203c740
+std::uint32_t Government::GetTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x231c330
+const char* Government::GetTypeName() const { return type.c_str(); }
+
+// Linux XP2 RVA 0x203afb0
+const char* Government::GetGovernmentType() const { return type.c_str(); }
+
+// Linux XP2 RVA 0x2a80f70
+std::uint32_t Government::GetGovernmentTypeHash() const { return hash; }
+
+// Linux XP2 RVA 0x2849cb0
+const char* Government::GetTier() const { return tier ? tier->c_str() : nullptr; }
+
+// Linux XP2 RVA 0x21d5b70
+const Government::Slots& Government::GetGovernmentSlotsReference() const { return slots; }
+
+// Linux XP2 RVA 0x2a80ee0
+const GameCore::Definition::Policy* Government::GetPolicyToUnlockReference() const { return unlock; }
+
+// Linux XP2 RVA 0x2a80f80
+const GameCore::Definition::Civic* Government::GetPrereqCivicReference() const { return prerequisite; }
+
+} // namespace GameCore::Definition

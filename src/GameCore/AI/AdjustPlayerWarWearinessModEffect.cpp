@@ -1,7 +1,7 @@
 #include "GameCore/AI/AdjustPlayerWarWearinessModEffect.hpp"
 
 #include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 
 namespace GameCore::AI {

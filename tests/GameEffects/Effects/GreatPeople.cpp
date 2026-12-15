@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/GreatPeople.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Districts.hpp"

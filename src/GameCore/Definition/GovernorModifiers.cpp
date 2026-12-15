@@ -23,3 +23,14 @@ GovernorModifiers::~GovernorModifiers() = default;
 void GovernorModifiers::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2236cc0
+    void GovernorModifiers::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22d58b0
+    void GovernorModifiers::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+}

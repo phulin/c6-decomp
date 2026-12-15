@@ -3,7 +3,7 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Component.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Signal.hpp"
 

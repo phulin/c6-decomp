@@ -76,4 +76,7 @@ bool Destroy::Start(const Simulation::CityCommandManager& manager, const Simulat
 }
 
 } // namespace XP1
+
+bool Destroy::Supported() const { return true; }
+
 } // namespace GameCore::City::Commands

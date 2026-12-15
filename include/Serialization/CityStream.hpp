@@ -5,6 +5,7 @@
 #include "Serialization/PropertyStream.hpp"
 #include "GameCore/City/Culture.hpp"
 
+namespace Simulation::FoundCity { struct CityDistricts; }
 namespace Simulation {
 
 // Bind the same transfer and Great Work state used by the game's city manager.

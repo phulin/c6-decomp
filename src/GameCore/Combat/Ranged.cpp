@@ -1,4 +1,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -3478,3 +3481,16 @@ AirAttack::~AirAttack() = default;
 RangeAttack::~RangeAttack() = default;
 
 } // namespace GameCore::Unit::Operations
+
+namespace Simulation::RangedOperations {
+
+// Linux XP2 RVA 0x20a2f70
+Hash PromotionClasses::size() const { return static_cast<Hash>(hashes.size()); }
+
+// Linux XP2 RVA 0x20a2f60
+Hash PromotionClasses::GetCount() const { return size(); }
+
+// Linux XP2 RVA 0x20e9c30
+const Hash* PromotionClasses::At(Hash i) const { return i < size() ? &hashes[i] : nullptr; }
+
+} // namespace Simulation::RangedOperations

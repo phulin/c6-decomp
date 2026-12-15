@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Commands/HeroTransformUnit.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 #include "HeroCommandState.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"

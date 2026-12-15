@@ -19,21 +19,14 @@ public:
     std::string m_YieldType{};
     const Yield* m_YieldReference{};
 
-    // Linux XP2 RVA 0x2284700
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2226f90
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22b14d0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2226fa0
-    void SetYieldChange(std::int32_t yieldChange) { m_YieldChange = yieldChange; }
-    // Linux XP2 RVA 0x22875c0
-    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetYieldChange(std::int32_t yieldChange);
+    void SetYieldReference(const Yield* yieldReference);
 
-    // Linux XP2 RVA 0x2bf69a0
-    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
-    // Linux XP2 RVA 0x2bf6990
-    [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
+    [[nodiscard]] std::int32_t GetYieldChange() const;
+    [[nodiscard]] std::uint32_t GetYieldTypeHash() const;
 
     void SetBuildingType(const char * buildingType);
     void SetYieldType(const char * yieldType);

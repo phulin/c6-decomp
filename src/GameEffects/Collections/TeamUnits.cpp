@@ -1,4 +1,7 @@
 #include "GameEffects/Collections/TeamUnits.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/ExternalTypes.hpp"

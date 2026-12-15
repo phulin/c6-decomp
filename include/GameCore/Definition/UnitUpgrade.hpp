@@ -19,21 +19,14 @@ public:
     const Unit* m_UnitReference{};
     const Unit* m_UpgradeUnitReference{};
 
-    // Linux XP2 RVA 0x2323c80
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2276da0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2316d60
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x21d5610
-    [[nodiscard]] const Unit* GetUnitReference() const { return m_UnitReference; }
-    // Linux XP2 RVA 0x2325720
-    void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
-    // Linux XP2 RVA 0x2325750
-    void SetUpgradeUnitReference(const Unit* upgradeUnitReference) { m_UpgradeUnitReference = upgradeUnitReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] const Unit* GetUnitReference() const;
+    void SetUnitReference(const Unit* unitReference);
+    void SetUpgradeUnitReference(const Unit* upgradeUnitReference);
 
-    // Linux XP2 RVA 0x285fa30
-    [[nodiscard]] const Unit* GetUpgradeUnitReference() const { return m_UpgradeUnitReference; }
+    [[nodiscard]] const Unit* GetUpgradeUnitReference() const;
 
     void SetUnit(const char * unit);
     void SetUpgradeUnit(const char * upgradeUnit);

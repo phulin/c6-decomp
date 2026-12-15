@@ -1,3 +1,6 @@
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/Citizens.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"

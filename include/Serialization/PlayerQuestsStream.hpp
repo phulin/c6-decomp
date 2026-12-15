@@ -1,7 +1,11 @@
 #pragma once
 
-#include "GameCore/Game/Initialization.hpp"
+#include "Simulation/Initialization/Types.hpp"
+#include <iosfwd>
+#include <vector>
 
+namespace Simulation::Initialization { struct Initializer; }
+namespace GameCore::Player { struct Quests; struct Instance; }
 namespace GameCore::Player { struct Improvements; }
 namespace Simulation::Influence { struct Player; }
 

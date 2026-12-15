@@ -37,8 +37,7 @@ protected:
     static int32_t lAddIce(lua_State* L);
     static int32_t lGenerateFloodplains(lua_State* L);
 public:
-    // Linux XP2 RVA 0x2ce92e0
-    static const char* GetInstanceName() { return "TerrainBuilder"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

@@ -1,4 +1,5 @@
 #include "GameCore/NationalParkID.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore {
 
@@ -56,5 +57,9 @@ NationalParkID::NationalParkID() {
     */
     xp2::unimplemented(0x2765280);
 }
+
+// Linux XP2 RVA 0x2a08fa0
+NationalParkID::NationalParkID(GameCore::PlayerTypes playerID, unsigned int objectID)
+    : ComponentID{static_cast<std::int16_t>(playerID), 0x48, objectID} {}
 
 } // namespace GameCore

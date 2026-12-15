@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AdjustValidFeaturesWonders.hpp"
+#include "GameCore/City/Founding.hpp"
 
 #include "GameCore/Map/Terrain/Builder.hpp"
 

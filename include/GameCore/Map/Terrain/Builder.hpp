@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Serialization/SavedText.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Map/Terrain/CoastalLowlandDataHandler.hpp"
@@ -213,12 +214,12 @@ private:
     FAutoVariable<eastl::vector<NamedTerritory>, Manager> m_aNamedSeas;
 
 public:
-    const auto& Deserts() const { return m_aDeserts.m_value; }
-    auto& EditDeserts() { return m_aDeserts.edit(); }
-    const auto& MountainRanges() const { return m_aMountainRanges.m_value; }
-    const auto& NamedLakes() const { return m_aNamedLakes.m_value; }
-    const auto& NamedOceans() const { return m_aNamedOceans.m_value; }
-    const auto& NamedSeas() const { return m_aNamedSeas.m_value; }
+    const eastl::vector<Desert>& Deserts() const;
+    eastl::vector<Desert>& EditDeserts();
+    const eastl::vector<MountainRange>& MountainRanges() const;
+    const eastl::vector<NamedTerritory>& NamedLakes() const;
+    const eastl::vector<NamedTerritory>& NamedOceans() const;
+    const eastl::vector<NamedTerritory>& NamedSeas() const;
 
     // The host resolves the map size and its XP2 thresholds. Missing joins skip discovery.
     std::optional<Simulation::Terrain::LabelThresholds> thresholds{};

@@ -34,8 +34,7 @@ protected:
     static int32_t lPlaceOceanStartCivs(lua_State * L);
     static int32_t lGetOceanStartTile(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce93e0
-    static const char* GetInstanceName() { return "StartPositioner"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

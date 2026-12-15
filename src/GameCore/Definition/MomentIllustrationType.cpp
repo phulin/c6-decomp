@@ -27,3 +27,17 @@ const char* MomentIllustrationType::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x223f470
+    void MomentIllustrationType::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22e77f0
+    void MomentIllustrationType::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22e7d20
+    [[nodiscard]] std::uint32_t MomentIllustrationType::GetTypeHash() const { return m_MomentIllustrationTypeHash; }
+
+}

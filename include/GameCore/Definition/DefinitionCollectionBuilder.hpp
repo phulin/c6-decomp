@@ -11,8 +11,7 @@ namespace GameCore::Definition {
 
 class DefinitionCollectionBuilder {
 public:
-    // Linux XP2 RVA 0x224a090
-    DefinitionCollectionBuilder(Database::IDatabaseConnection1* connection) : m_Connection(connection) {}
+    DefinitionCollectionBuilder(Database::IDatabaseConnection1* connection);
 
     template<class Builder, class Collection>
     // Linux XP2 template DefinitionCollectionBuilder.BuildCollection

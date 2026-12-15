@@ -1,4 +1,6 @@
 #include "GameCore/Player/NameManager.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "Serialization/ArrayStream.hpp"
 

@@ -26,15 +26,11 @@ struct Input {
     std::istream& in;
     const OccurrenceRules& rules;
 
-    void Version() {
-        int version;
-        Simulation::MessageStream::Read(in, version);
-        if (version != payloadVersion) throw std::runtime_error("unsupported gossip version");
-    }
+    void Version();
 
-    void operator()(GossipTypes& type) { Serialization::operator>>(in, type); }
+    void operator()(GossipTypes& type);
     void operator()(auto& field) { Simulation::MessageStream::Read(in, field); }
-    void operator()(std::string& text) { Simulation::MessageStream::ReadString(in, text); }
+    void operator()(std::string& text);
 
     template<class T>
     void operator()(T& field, Hashes rows) {
@@ -53,10 +49,10 @@ struct Output {
     std::ostream& out;
     const OccurrenceRules& rules;
 
-    void Version() { Simulation::MessageStream::Write(out, payloadVersion); }
-    void operator()(const GossipTypes& type) { Serialization::operator<<(out, type); }
+    void Version();
+    void operator()(const GossipTypes& type);
     void operator()(const auto& field) { Simulation::MessageStream::Write(out, field); }
-    void operator()(const std::string& text) { Simulation::MessageStream::WriteString(out, text); }
+    void operator()(const std::string& text);
 
     template<class T>
     void operator()(T field, Hashes rows) {
@@ -73,35 +69,20 @@ public:
     int m_iGameTurn;
     PlayerTypes m_eViewedPlayer;
 
-    // Linux XP2 RVA 0x29c8030
-    explicit Occurrence(GossipTypes type)
-        : m_eType(type), m_iGameTurn(-1), m_eViewedPlayer{-1} {}
+    explicit Occurrence(GossipTypes type);
 
-    // Linux XP2 RVA 0x29c7e20
-    Occurrence(GossipTypes type, PlayerTypes player)
-        : m_eType(type), m_iGameTurn(-1), m_eViewedPlayer(player) {}
+    Occurrence(GossipTypes type, PlayerTypes player);
 
     virtual ~Occurrence() = default;
     virtual bool GetDescription(Localization::String&, const Player::Instance&, Localization::String&) const = 0;
     virtual void SendGossipToAi(Player::Instance&) const = 0;
     virtual PlayerTypes GetOtherPlayer() const = 0;
 
-    // Linux XP2 RVA 0x29c3a80
-    GossipTypes GetType() const { return m_eType; }
+    GossipTypes GetType() const;
 
-    // Linux XP2 RVA 0x29b6df0
-    virtual void Read(Input& in) {
-        in(m_eType);
-        in(m_iGameTurn);
-        in(m_eViewedPlayer);
-    }
+    virtual void Read(Input& in);
 
-    // Linux XP2 RVA 0x29b6e30
-    virtual void Write(Output& out) const {
-        out(m_eType);
-        out(m_iGameTurn);
-        out(m_eViewedPlayer);
-    }
+    virtual void Write(Output& out) const;
 
     std::string toString() const;
 };

@@ -23,3 +23,17 @@ CommemorationModifiers::~CommemorationModifiers() = default;
 void CommemorationModifiers::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x228b420
+    [[nodiscard]] std::int32_t CommemorationModifiers::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x222a980
+    void CommemorationModifiers::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22b9650
+    void CommemorationModifiers::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+}

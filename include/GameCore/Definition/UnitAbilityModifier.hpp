@@ -9,12 +9,9 @@ namespace GameCore::Definition {
 
 class UnitAbilityModifier : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2324a40
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2275470
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2312570
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
     const char * GetModifierId() const;
     void SetModifierId(const char * modifierId);

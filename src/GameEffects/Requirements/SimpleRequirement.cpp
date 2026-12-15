@@ -7,6 +7,32 @@
 
 namespace GameEffects {
 
+SimpleRequirementDefinition::SimpleRequirementDefinition(
+    std::int32_t weight, bool inverse, bool persistent, bool triggered)
+    : progress_weight(weight), inverse(inverse), persistent(persistent), triggered(triggered) {}
+
+SimpleRequirementDefinition::SimpleRequirementDefinition(std::string name, std::uint32_t type)
+    : id(std::move(name)), type(type) {}
+
+// Linux XP2 RVA 0x233b690
+const GameEffects::ArgumentList& SimpleRequirementDefinition::GetArguments() const { return arguments; }
+
+// Linux XP2 RVA 0x233b6a0
+GameEffects::ArgumentList& SimpleRequirementDefinition::EditArguments() { return arguments; }
+
+// Linux XP2 RVA 0x233b6b0
+std::int32_t SimpleRequirementDefinition::GetImpact() const { return impact; }
+
+// Linux XP2 RVA 0x233b6c0
+std::int32_t SimpleRequirementDefinition::GetLikeliness() const { return likeliness; }
+
+// Linux XP2 RVA 0x233b700
+bool SimpleRequirementDefinition::IsReverse() const { return reverse; }
+
+SimpleRequirementSetDefinition::SimpleRequirementSetDefinition(
+    std::vector<std::string> members, std::string name, std::uint32_t type)
+    : id(std::move(name)), type(type), members(std::move(members)) {}
+
 // Linux XP2 RVA 0x233b5c0
 SimpleRequirementDefinition SimpleRequirementDefinition::Create(std::string&& name, std::uint32_t type, std::int32_t impact,
                               std::int32_t likeliness, std::int32_t weight, bool inverse,
@@ -32,6 +58,16 @@ SimpleRequirementSetDefinition SimpleRequirementSetDefinition::Create(std::strin
 } // namespace GameEffects
 
 namespace Simulation::Requirements {
+
+ModifierObject::ModifierObject(std::int32_t id) : instance_id(id) {}
+
+Simulation::Modifiers::ObjectTypeId ModifierObject::GetTypeId() const { return {}; }
+
+GameEffects::IModifierObjectInterface* ModifierObject::QueryInterface(const GameEffects::ModifierObjectInterfaceTypeId&, bool) {
+    return nullptr;
+}
+
+int ModifierObject::GetInstanceId() const { return instance_id; }
 
 namespace {
 
@@ -80,6 +116,8 @@ bool SimpleRequirementDefinition::IsTriggered() const { return triggered; }
 } // namespace GameEffects
 
 namespace GameEffects::Requirements {
+
+GameEffects::RequirementState ConstRequirement::Test() { return GetState(); }
 
 // Linux XP2 RVA 0x233a400
 ConstRequirement::ConstRequirement() = default;

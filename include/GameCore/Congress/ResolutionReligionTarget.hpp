@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c62ba0
     ~ResolutionReligionTarget() = default;
 
-    // Linux XP2 RVA 0x2c58b20
-    const char* GetResolutionTypeString() const override { return "ReligionType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c58b80
     String::Basic GetTargetStringForUI() const override;

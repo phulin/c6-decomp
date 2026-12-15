@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Statement/Delegation.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 
 namespace GameCore::Diplomacy::Statement {
@@ -45,5 +46,9 @@ bool Delegation::GetNotificationText(Localization::String & kMessage, Localizati
 
 // Linux XP2 RVA 0x2919700
 Delegation::~Delegation() = default;
+
+void Delegation::ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    FromVariants(*this, fields, wars);
+}
 
 } // namespace GameCore::Diplomacy::Statement

@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/AdjustUnitEraStrengthModifier.hpp"
 
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameEffects::Effects {
 

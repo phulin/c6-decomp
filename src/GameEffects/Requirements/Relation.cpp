@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/Relation.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
@@ -13,6 +14,9 @@
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 
 namespace Simulation::Requirements {
+
+RelationRequirement::RelationRequirement(PlayerQueries queries, RelationQueries& relations)
+    : PlayerRequirement(std::move(queries)), world_(relations) {}
 
 Initialization::Initializer* RelationGame(const Object& object) {
     const auto* context = dynamic_cast<const Modifiers::Events::GameContext*>(object.get());
@@ -76,6 +80,87 @@ bool RelationRequirement::SubjectInPair(View a, View b) const {
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x25088a0
+CultureBombed::CultureBombed(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+
+// Linux XP2 RVA 0x25265a0
+PlayerHasMet::PlayerHasMet(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+
+// Linux XP2 RVA 0x2533f40
+PlayerMetXTurnsAgo::PlayerMetXTurnsAgo(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& world, Int turns_q8)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), world), turns_(turns_q8 >> 8) {}
+
+// Linux XP2 RVA 0x25b9b00
+PlayerAtWarAndHaveMet::PlayerAtWarAndHaveMet(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+
+// Linux XP2 RVA 0x25c8560
+PlayerIsAtPeaceWithAllMajors::PlayerIsAtPeaceWithAllMajors(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+
+// Linux XP2 RVA 0x25c8db0
+PlayerIsAtWar::PlayerIsAtWar(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+
+// Linux XP2 RVA 0x25c0ec0
+PlayerHasActiveAllianceOfAtLeastLevel::PlayerHasActiveAllianceOfAtLeastLevel(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& world, Int level_q8)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), world), level_(level_q8 >> 8) {}
+
+// Linux XP2 RVA 0x25b86b0
+PlayerAllianceLevelWithPlayer::PlayerAllianceLevelWithPlayer(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& world, Int level_q8)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), world), level_(level_q8 >> 8) {}
+
+// Linux XP2 RVA 0x25c6cc0
+PlayerHasManyAlliances::PlayerHasManyAlliances(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::RelationQueries& world,
+    Int min_owner_q8,
+    bool fewer)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), world), minimum_(min_owner_q8 >> 8), fewer_(fewer) {}
+
+// Linux XP2 RVA 0x252f510
+PlayerIsNeighbor::PlayerIsNeighbor(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::WarQueries& data)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), data.world), data_(data) {}
+
+// Linux XP2 RVA 0x25bab70
+PlayerAtWarWithNeighbor::PlayerAtWarWithNeighbor(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::WarQueries& data)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), data.world), data_(data) {}
+
+// Linux XP2 RVA 0x25bdcc0
+PlayerDeclaredWar::PlayerDeclaredWar(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::WarQueries& data,
+    Simulation::Requirements::DeclarationOptions options)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), data.world), data_(data), options_(std::move(options)) {}
+
+// Linux XP2 RVA 0x2519570
+PlayerDealEnacted::PlayerDealEnacted(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+
+// Linux XP2 RVA 0x2537a10
+PlayerTurnStarted::PlayerTurnStarted(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+
+// Linux XP2 RVA 0x2538a20
+PlayerWithShieldOrOnIt::PlayerWithShieldOrOnIt(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations,
+    Int agreement_value_q8)
+    : Simulation::Requirements::RelationRequirement(std::move(queries), relations), minimum_(agreement_value_q8 >> 8) {}
 
 // Linux XP2 RVA 0x2378190
 bool CultureBombed::OnInitialize(const Simulation::Requirements::Parameters&) {

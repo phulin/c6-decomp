@@ -1,4 +1,6 @@
 #include "GameCore/AI/BehaviorTree/NavalPatrolNode.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Homeland.hpp"

@@ -18,22 +18,15 @@ public:
     std::string m_ModifierId{};
     std::string m_ResolutionType{};
 
-    // Linux XP2 RVA 0x231f590
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x226b4d0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22fc990
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x226b4e0
-    void SetResolutionEffectId(std::int32_t resolutionEffectId) { m_ResolutionEffectId = resolutionEffectId; }
-    // Linux XP2 RVA 0x226b4f0
-    void SetWhichEffect(std::int32_t whichEffect) { m_WhichEffect = whichEffect; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetResolutionEffectId(std::int32_t resolutionEffectId);
+    void SetWhichEffect(std::int32_t whichEffect);
 
-    // Linux XP2 RVA 0x2907880
-    [[nodiscard]] const char* GetModifierId() const { return m_ModifierId.c_str(); }
+    [[nodiscard]] const char* GetModifierId() const;
 
-    // Linux XP2 RVA 0x242c490
-    [[nodiscard]] std::int32_t GetWhichEffect() const { return m_WhichEffect; }
+    [[nodiscard]] std::int32_t GetWhichEffect() const;
 
     void SetModifierId(const char * modifierId);
     void SetResolutionType(const char * resolutionType);

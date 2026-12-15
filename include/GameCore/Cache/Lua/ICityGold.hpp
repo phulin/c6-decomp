@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class ICityGold : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityGold, GameCore::Cache::City::Gold> {
 public:
-    // Linux XP2 RVA 0x2773e60
-    static const char* GetTypeName() { return "CacheCityGold"; }
+    static const char* GetTypeName();
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x277ac50
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x277ad50

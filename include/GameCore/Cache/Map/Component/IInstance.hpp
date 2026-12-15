@@ -7,7 +7,7 @@ namespace GameCore::Cache::Map::Component {
 
 class IInstance : public GameCore::Map::Component::IInstance {
 protected:
-    IInstance() : GameCore::Map::Component::IInstance(nullptr) {}
+    IInstance();
 public:
     virtual void UpdateCache(bool bUpdateChildObjects, bool bSyncCheck) = 0;
 

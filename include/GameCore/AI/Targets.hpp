@@ -54,7 +54,7 @@ public:
     bool Initialize(GameCore::Player::Instance* player, Simulation::DistrictConstruction::World& sites,
                     const Simulation::CityRangeAttack::DistrictStrength& strength);
     bool IsInitialized() const;
-    bool boundTo(const Player::Instance& player) const { return m_Initialized && m_player == &player; }
+    bool boundTo(const Player::Instance& player) const;
     void Uninitialize();
     void InitializePostLoad();
     void CollectTargets();

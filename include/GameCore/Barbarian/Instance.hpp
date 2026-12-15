@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Barbarian/ClansManager.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Movement.hpp"
 
 namespace Simulation {
 

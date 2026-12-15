@@ -33,3 +33,26 @@ const char* Continent::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x222b490
+    void Continent::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22ba790
+    void Continent::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2907580
+    [[nodiscard]] const char* Continent::GetContinentType() const { return m_ContinentType.c_str(); }
+
+    // Linux XP2 RVA 0x295bd20
+    [[nodiscard]] const char* Continent::GetDescription() const { return m_Description ? m_Description->c_str() : nullptr; }
+
+    // Linux XP2 RVA 0x295bd10
+    [[nodiscard]] std::uint32_t Continent::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x22bacc0
+    [[nodiscard]] std::uint32_t Continent::GetTypeHash() const { return m_ContinentTypeHash; }
+
+}

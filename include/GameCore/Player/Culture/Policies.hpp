@@ -71,16 +71,11 @@ struct GameSpeed {
     Scaling scaling{};
     Turns turns{};
 
-    // Linux XP2 RVA 0x295bd60
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return collection_index; }
-    // Linux XP2 RVA 0x21e4d50
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return hash; }
-    // Linux XP2 RVA 0x2973f00
-    [[nodiscard]] std::int32_t GetCostMultiplier() const { return cost_multiplier; }
-    // Linux XP2 RVA 0x2be5990
-    [[nodiscard]] const Scaling& GetGameSpeedScalingCollection() const { return scaling; }
-    // Linux XP2 RVA 0x2667970
-    [[nodiscard]] const Turns& GetGameSpeedTurnCollection() const { return turns; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] std::int32_t GetCostMultiplier() const;
+    [[nodiscard]] const Scaling& GetGameSpeedScalingCollection() const;
+    [[nodiscard]] const Turns& GetGameSpeedTurnCollection() const;
 
     [[nodiscard]] std::int32_t GetCivicUnlockMaxCost() const;
     [[nodiscard]] std::int32_t GetCivicUnlockMinCost() const;
@@ -269,8 +264,6 @@ struct SlotTarget {
 };
 
 }
-
-
 
 namespace Simulation::Policies {
 

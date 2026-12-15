@@ -6,7 +6,7 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Player/Espionage.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Rules/IInstance.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 

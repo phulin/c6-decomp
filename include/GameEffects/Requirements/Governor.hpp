@@ -36,8 +36,7 @@ struct GovernorQueries {
 
 class GovernorRequirement : public GameEffects::Requirements::SimpleRequirement {
 public:
-    explicit GovernorRequirement(GovernorQueries queries, std::optional<bool> established = {})
-        : queries_(std::move(queries)), require_established_(established.value_or(true)) {}
+    explicit GovernorRequirement(GovernorQueries queries, std::optional<bool> established = {});
     ~GovernorRequirement() override;
 protected:
     const GameCore::Governor::Instance* Assigned() const;
@@ -56,9 +55,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23b1410
 class CityHasGovernor final : public Simulation::Governors::GovernorRequirement {
 public:
-    // Linux XP2 RVA 0x25a8530
-    CityHasGovernor(Simulation::Governors::GovernorQueries queries, std::optional<bool> established = {})
-        : Simulation::Governors::GovernorRequirement(std::move(queries), established) {}
+    CityHasGovernor(Simulation::Governors::GovernorQueries queries, std::optional<bool> established = {});
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;

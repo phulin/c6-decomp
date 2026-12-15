@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/CityIsProducingProject.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 

@@ -1,4 +1,6 @@
 #include "GameCore/Player/Goody_Hut.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"

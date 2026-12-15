@@ -9,10 +9,8 @@ namespace GameCore::Definition {
 
 class AgendaTrait : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2221190
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22a8150
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
     void SetAgendaType(const char * agendaType);
     void SetTraitType(const char * traitType);

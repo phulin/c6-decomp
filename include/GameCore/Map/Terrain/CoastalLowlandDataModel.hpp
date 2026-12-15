@@ -29,10 +29,10 @@ public:
     bool IsSubmerged(int plot) const;
     bool IsProtected(int plot) const;
     void Initialize(std::span<const Simulation::BuildingDefinition>);
-    const BuildingTypesArray& ProtectionBuildings() const { return m_aFloodProtectionBuildingTypes; }
+    const BuildingTypesArray& ProtectionBuildings() const;
 
 protected:
-    CoastalLowlandList& MutableList() { return m_aCoastalLowlands.edit(); }
+    CoastalLowlandList& MutableList();
     CoastalLowlandDataModel(ParentType*, FAutoArchive&, std::span<const Simulation::BuildingDefinition>);
     BuildingTypesArray m_aFloodProtectionBuildingTypes;
     ParentType* m_pkParent;

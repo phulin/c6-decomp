@@ -18,19 +18,13 @@ public:
     const Improvement* m_ImprovementReference{};
     const Terrain* m_TerrainReference{};
 
-    // Linux XP2 RVA 0x2297bf0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x223c740
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22dfcf0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2298d00
-    void SetImprovementReference(const Improvement* improvementReference) { m_ImprovementReference = improvementReference; }
-    // Linux XP2 RVA 0x2298d30
-    void SetTerrainReference(const Terrain* terrainReference) { m_TerrainReference = terrainReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetImprovementReference(const Improvement* improvementReference);
+    void SetTerrainReference(const Terrain* terrainReference);
 
-    // Linux XP2 RVA 0x2a3e460
-    [[nodiscard]] const Terrain* GetTerrainReference() const { return m_TerrainReference; }
+    [[nodiscard]] const Terrain* GetTerrainReference() const;
 
     void SetImprovementType(const char * improvementType);
     void SetTerrainType(const char * terrainType);

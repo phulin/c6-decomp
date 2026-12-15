@@ -22,10 +22,8 @@ protected:
     // XP2 declaration 0x2ccaa20
     static int32_t lHasExitAt(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ccaa90
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // Linux XP2 RVA 0x2ccaba0
-    static const char* GetTypeName() { return "MapPortal"; }
+    static void HandleMissingInstance(lua_State* L);
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Lua

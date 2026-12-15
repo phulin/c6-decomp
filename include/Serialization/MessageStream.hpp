@@ -1,6 +1,7 @@
 #pragma once
 
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/PlotCoord.hpp"
 
 #include <istream>
 #include <ostream>
@@ -37,34 +38,13 @@ std::istream& Read(std::istream& input, T& value) {
     return input;
 }
 
-// Linux XP2 RVA 0x2c9ac60
-inline std::ostream& Write(std::ostream& output, const GameCore::Player::ComponentID& component) {
-    Write(output, component.owner);
-    Write(output, component.type);
-    return Write(output, component.id);
-}
+std::ostream& Write(std::ostream& output, const GameCore::Player::ComponentID& component);
 
-// Linux XP2 RVA 0x2c9acc0
-inline std::istream& Read(std::istream& input, GameCore::Player::ComponentID& component) {
-    GameCore::Player::ComponentID next;
-    Read(input, next.owner);
-    Read(input, next.type);
-    Read(input, next.id);
-    component = next;
-    return input;
-}
+std::istream& Read(std::istream& input, GameCore::Player::ComponentID& component);
 
-// Linux XP2 RVA 0x2c9af20
-inline std::ostream& Write(std::ostream& output, const PlotCoord& plot) {
-    Write(output, plot.x);
-    return Write(output, plot.y);
-}
+std::ostream& Write(std::ostream& output, const PlotCoord& plot);
 
-// Linux XP2 RVA 0x2c9af50
-inline std::istream& Read(std::istream& input, PlotCoord& plot) {
-    Read(input, plot.x);
-    return Read(input, plot.y);
-}
+std::istream& Read(std::istream& input, PlotCoord& plot);
 
 // A caller has already selected the incoming message class before SetFromBuffer.
 template<class Codec, class Message>

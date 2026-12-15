@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c63aa0
     ~ResolutionBuildingTarget() = default;
 
-    // Linux XP2 RVA 0x2c5de20
-    const char* GetResolutionTypeString() const override { return "BuildingType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c5de80
     String::Basic GetTargetStringForUI() const override;

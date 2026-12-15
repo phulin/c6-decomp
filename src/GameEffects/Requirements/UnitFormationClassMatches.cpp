@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/UnitFormationClassMatches.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Unit.hpp"

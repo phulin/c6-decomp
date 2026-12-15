@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Eras.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Eras.hpp"

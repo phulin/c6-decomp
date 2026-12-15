@@ -1,4 +1,5 @@
 #include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Operation/TeamDefinition.hpp"

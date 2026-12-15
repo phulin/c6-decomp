@@ -8,18 +8,9 @@
 
 namespace Serialization {
 
-// Linux XP2 RVA 0x2c9afe0
-inline std::ostream& Write(std::ostream& out, const FixedPointT<8>& value) {
-    return Simulation::MessageStream::Write(out, value.GetRaw());
-}
+std::ostream& Write(std::ostream& out, const FixedPointT<8>& value);
 
-// Linux XP2 RVA 0x2c9b010
-inline std::istream& Read(std::istream& in, FixedPointT<8>& value) {
-    std::int32_t raw;
-    Simulation::MessageStream::Read(in, raw);
-    value.SetRaw(raw);
-    return in;
-}
+std::istream& Read(std::istream& in, FixedPointT<8>& value);
 
 namespace detail {
 // Catalog-dependent enums and objects need the caller's element stream operator.

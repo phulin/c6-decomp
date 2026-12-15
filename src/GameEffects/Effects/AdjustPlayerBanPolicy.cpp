@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AdjustPlayerBanPolicy.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Definition/Policy.hpp"

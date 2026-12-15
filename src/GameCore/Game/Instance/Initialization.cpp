@@ -1,6 +1,9 @@
 #include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/Rules/Manager.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
 
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
@@ -105,3 +108,16 @@ Game::~Game() {
 }
 
 } // namespace Simulation::Components
+
+namespace Simulation::Initialization {
+
+WorldEffects::WorldEffects(Initializer& game) : game(game) {}
+
+bool KeyedParameters::empty() const { return scalars.empty() && arrays.empty(); }
+
+void KeyedParameters::clear() {
+    scalars.clear();
+    arrays.clear();
+}
+
+} // namespace Simulation::Initialization

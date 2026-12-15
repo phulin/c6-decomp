@@ -1,9 +1,11 @@
 #include "GameCore/Game/History/Manager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include "GameCore/Game/Eras.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include <algorithm>
 #include <stdexcept>

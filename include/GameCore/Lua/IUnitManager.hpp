@@ -43,8 +43,7 @@ protected:
     // XP2 declaration 0x2ce57c0
     static int32_t lGetFormationUnitIDs(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce97d0
-    static const char* GetInstanceName() { return "UnitManager"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

@@ -57,3 +57,27 @@ AiList::~AiList() = default;
 void AiList::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2282ee0
+    [[nodiscard]] std::int32_t AiList::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22215a0
+    void AiList::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22a8f60
+    void AiList::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2282f60
+    void AiList::SetMaxDifficultyReference(const Difficulty* maxDifficultyReference) { m_MaxDifficultyReference = maxDifficultyReference; }
+
+    // Linux XP2 RVA 0x2282f90
+    void AiList::SetMinDifficultyReference(const Difficulty* minDifficultyReference) { m_MinDifficultyReference = minDifficultyReference; }
+
+    [[nodiscard]] const Difficulty* AiList::max_difficulty_reference() const { return m_MaxDifficultyReference; }
+
+    [[nodiscard]] const Difficulty* AiList::min_difficulty_reference() const { return m_MinDifficultyReference; }
+
+}

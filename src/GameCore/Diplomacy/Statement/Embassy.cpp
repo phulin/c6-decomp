@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Statement/Embassy.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 
 namespace GameCore::Diplomacy::Statement {
@@ -45,5 +46,9 @@ bool Embassy::GetNotificationText(Localization::String & kMessage, Localization:
 
 // Linux XP2 RVA 0x2919c00
 Embassy::~Embassy() = default;
+
+void Embassy::ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    FromVariants(*this, fields, wars);
+}
 
 } // namespace GameCore::Diplomacy::Statement

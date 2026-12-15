@@ -1,4 +1,6 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Rules/Manager.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Combat/Manager.hpp"
 #include "GameEffects/EventInterfaces.hpp"
@@ -1259,3 +1261,11 @@ AutoVariableString HealthReligionModifiers::toString() const {
 }
 
 } // namespace GameCore::Unit
+
+namespace Simulation::Combat {
+
+std::int32_t MeleeUnit::combat_domain() const { return domain.value_or(naval_domain ? 0 : 2); }
+
+const PlayerHealing& HealingContext::restrictions() const { return player ? *player : *this; }
+
+} // namespace Simulation::Combat

@@ -1,4 +1,6 @@
 #include "GameCore/Lua/IUnitManager.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/IUnit.hpp"
 #include "GameCore/Lua/ScriptUnits.hpp"
@@ -895,5 +897,8 @@ int32_t IUnitManager::lGetFormationUnitIDs(lua_State * L) {
     */
     xp2::unimplemented(0x2ce57c0);
 }
+
+// Linux XP2 RVA 0x2ce97d0
+const char* IUnitManager::GetInstanceName() { return "UnitManager"; }
 
 } // namespace GameCore::Lua

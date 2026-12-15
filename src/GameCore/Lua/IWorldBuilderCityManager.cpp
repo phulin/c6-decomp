@@ -1303,4 +1303,10 @@ void IWorldBuilderCityManager::PushRequirementsResults(lua_State * L, GameCore::
     xp2::unimplemented(0x2d3fb80);
 }
 
+// Linux XP2 RVA 0x2d3fb70
+void IWorldBuilderCityManager::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2d40390
+const char* IWorldBuilderCityManager::GetTypeName() { return "WorldBuilderCityManager"; }
+
 } // namespace GameCore::Lua

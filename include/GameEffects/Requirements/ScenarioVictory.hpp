@@ -53,7 +53,7 @@ using PlayerMetric = int (*)(const ScenarioBindings&, int);
 
 class ScenarioRequirement : public GameEffects::Requirements::SimpleRequirement {
 protected:
-    explicit ScenarioRequirement(ScenarioBindings& data) : data_(data) {}
+    explicit ScenarioRequirement(ScenarioBindings& data);
     ScenarioBindings& data_;
     static void Disconnect(std::span<Unsubscribe>);
     static void Accumulate(PlayerStandings&, const PlayerStandings&);

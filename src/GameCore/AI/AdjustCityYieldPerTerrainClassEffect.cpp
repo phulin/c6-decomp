@@ -1,4 +1,5 @@
 #include "GameCore/AI/AdjustCityYieldPerTerrainClassEffect.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Context/Globals.hpp"

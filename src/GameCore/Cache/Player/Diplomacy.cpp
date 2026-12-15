@@ -1,6 +1,6 @@
 #include "GameCore/Cache/Player/Diplomacy.hpp"
 #include "GameCore/Cache/PlayerDiplomacy/EventStream/Entry.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
 namespace GameCore::Cache::Player {
 

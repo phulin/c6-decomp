@@ -140,7 +140,7 @@ struct MapAnalysis {
         Simulation::Regions::Int chain = -1;
         bool marked = false;
         Line() = default;
-        Line(Simulation::PlotCoord a, Simulation::PlotCoord b) : start(a), end(b) {}
+        Line(Simulation::PlotCoord a, Simulation::PlotCoord b);
         Line(const GameCore::Map::Region::Builder&, const IInstance::Plot&, const IInstance::Plot&, Simulation::Regions::Id, Simulation::Regions::Id);
         bool operator==(const Line&) const;
 

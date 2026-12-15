@@ -1,4 +1,5 @@
 #include "GameCore/AI/Control/Callbacks.hpp"
+#include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Elimination.hpp"
 #include "GameEffects/Effects/Espionage.hpp"

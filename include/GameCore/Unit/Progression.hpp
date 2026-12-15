@@ -2,8 +2,9 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Initialization/Types.hpp"
 
+namespace Simulation::Initialization { struct GrantPlayer; struct Initializer; struct UnitType; }
 namespace Simulation {
 struct CityTraining;
 struct PlayerUnitProduction;

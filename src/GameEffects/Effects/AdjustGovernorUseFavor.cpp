@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/AdjustGovernorUseFavor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Quests/Upkeep.hpp"

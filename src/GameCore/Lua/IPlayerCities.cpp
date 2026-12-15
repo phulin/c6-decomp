@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IPlayerCities.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Lua/ICity.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -123,5 +124,11 @@ int32_t IPlayerCities::lIsValidFoundLocation(lua_State* L) {
     lua_pushboolean(L, x >= 0 && y >= 0 && world.IsValidFoundLocation(owner, x, y));
     return 1;
 }
+
+// Linux XP2 RVA 0x2cd61f0
+const char* IPlayerCities::GetTypeName() { return "PlayerCities"; }
+
+// Linux XP2 RVA 0x2cd68d0
+void IPlayerCities::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

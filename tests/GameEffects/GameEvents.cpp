@@ -1,4 +1,5 @@
 #include "GameEffects/GameEvents.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/Requirements/City.hpp"
 #include "GameEffects/Collections/Diplomatic.hpp"
 #include "GameEffects/GameEventHandler.hpp"

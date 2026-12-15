@@ -1,4 +1,5 @@
 #include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/Rules/Units/Instance.hpp"
 #include "Simulation/ActiveRule.hpp"
 
 namespace GameCore::Rules::Units {

@@ -19,18 +19,13 @@ public:
     std::string m_Name{};
     bool m_AllowDurationTrade{};
 
-    // Linux XP2 RVA 0x222b5a0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22bb2c0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x222b5b0
-    void SetIsAllowDurationTrade(bool allowDurationTrade) { m_AllowDurationTrade = allowDurationTrade; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetIsAllowDurationTrade(bool allowDurationTrade);
 
-    // Linux XP2 RVA 0x2c70eb0
-    [[nodiscard]] bool IsAllowDurationTrade() const { return m_AllowDurationTrade; }
+    [[nodiscard]] bool IsAllowDurationTrade() const;
 
-    // Linux XP2 RVA 0x22bb7f0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DealItemTypeHash; }
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetDealItemType(const char * dealItemType);
     void SetDescription(const char * description);

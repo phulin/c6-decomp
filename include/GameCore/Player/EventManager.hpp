@@ -1,14 +1,18 @@
 #pragma once
 
+#include "GameCore/City/WorkerCityID.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/Initialization.hpp"
+#include "Simulation/Initialization/Types.hpp"
 #include "GameCore/Map/Signal.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 #include "GameCore/Player/Resources.hpp"
 
+namespace Simulation { struct BuildingDefinition; struct TrainingDefinition; }
+namespace Simulation { struct PlayerUpkeep; }
+namespace Simulation::Initialization { struct Initializer; }
 namespace GameCore::Barbarian { struct Instance; }
 namespace GameCore::Diplomacy::Deal { struct Instance; }
 namespace GameCore::Diplomacy::Deal::Item { struct Instance; }

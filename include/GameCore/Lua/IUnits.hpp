@@ -30,8 +30,7 @@ protected:
     // XP2 declaration 0x2ce7260
     static int32_t lGetPlayerUnitsInPlotLayerID(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce9460
-    static const char* GetInstanceName() { return "Units"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

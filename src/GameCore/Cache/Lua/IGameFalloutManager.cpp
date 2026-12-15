@@ -143,4 +143,10 @@ int32_t IGameFalloutManager::lGetFalloutDamageOverride(lua_State * L) {
     xp2::unimplemented(0x2786950);
 }
 
+// Linux XP2 RVA 0x2786730
+void IGameFalloutManager::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2786ac0
+const char* IGameFalloutManager::GetTypeName() { return "CacheGameFalloutManager"; }
+
 } // namespace GameCore::Cache::Lua

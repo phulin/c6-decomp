@@ -1,4 +1,5 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/Culture.hpp"
 #include "GameCore/Game/Functions.hpp"

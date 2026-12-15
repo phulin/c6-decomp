@@ -1,4 +1,8 @@
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Reporting/Notification/Instance.hpp"
+#include "GameCore/Rules/Manager.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Operations/SpyZombify.hpp"

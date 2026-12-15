@@ -67,13 +67,13 @@ struct PlotCoord : TPlotCoord2<int> {
         return {pair[0], pair[1]};
     }
 
-    // Linux XP2 RVA 0x1fe5510
-    void SetInvalid() { *this = Default(); }
+    void SetInvalid();
 
-    // Linux XP2 RVA 0x1fe2340
-    [[nodiscard]] bool IsValid() const { return x > Default().x && y > Default().y; }
+    [[nodiscard]] bool IsValid() const;
 };
 
 static_assert(sizeof(PlotCoord) == 8);
 
 } // namespace GameCore
+
+namespace Simulation { using GameCore::PlotCoord; }

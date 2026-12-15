@@ -58,4 +58,10 @@ int32_t IGameEras::lGetCurrentEra(lua_State * L) {
     xp2::unimplemented(0x2cbd1e0);
 }
 
+// Linux XP2 RVA 0x2cbd0f0
+void IGameEras::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2cbd340
+const char* IGameEras::GetTypeName() { return "GameEras"; }
+
 } // namespace GameCore::Lua

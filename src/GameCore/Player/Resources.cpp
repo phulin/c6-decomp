@@ -1,17 +1,18 @@
 #include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Resources.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/City/Founding.hpp"
 
 #include "GameCore/City/Power.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "Simulation/Economic.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 
@@ -819,5 +820,11 @@ void Resources::Destruct() {
     */
     ::xp2::unimplemented(0x2b6c440);
 }
+
+std::span<Simulation::ResourceStock> Resources::Stock() noexcept { return stock_; }
+
+std::span<const Simulation::ResourceStock> Resources::Stock() const noexcept { return stock_; }
+
+std::span<const Simulation::CityResource> Resources::Assignments() const noexcept { return GetCityResourceAllocation(); }
 
 } // namespace GameCore::Player

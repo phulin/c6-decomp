@@ -31,3 +31,14 @@ ScenarioSpecificCommand::~ScenarioSpecificCommand() = default;
 void ScenarioSpecificCommand::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x226dc90
+    void ScenarioSpecificCommand::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x23028d0
+    void ScenarioSpecificCommand::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+}

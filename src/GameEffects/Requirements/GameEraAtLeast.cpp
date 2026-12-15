@@ -2,6 +2,13 @@
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x250ebd0
+GameEraAtLeast::GameEraAtLeast(Simulation::Requirements::GameConditions& data) : data_(&data) {}
+
+// Linux XP2 RVA 0x237a240
+// Linux XP2 RVA 0x237a2a0
+GameEraAtLeast::~GameEraAtLeast() { if (m_OnPlayerChangeEraEventHandle) m_OnPlayerChangeEraEventHandle(); }
+
 // Linux XP2 RVA 0x237a000
 void GameEraAtLeast::GetTypeInfo(GameEffects::TypeInfo&) {}
 

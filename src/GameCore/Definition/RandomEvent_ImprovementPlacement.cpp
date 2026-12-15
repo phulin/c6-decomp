@@ -26,3 +26,20 @@ RandomEvent_ImprovementPlacement::~RandomEvent_ImprovementPlacement() = default;
 void RandomEvent_ImprovementPlacement::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2245ed0
+    void RandomEvent_ImprovementPlacement::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22f9c40
+    void RandomEvent_ImprovementPlacement::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2974e50
+    [[nodiscard]] std::uint32_t RandomEvent_ImprovementPlacement::GetImprovementTypeHash() const { return m_ImprovementTypeHash; }
+
+    // Linux XP2 RVA 0x2974e40
+    [[nodiscard]] std::uint32_t RandomEvent_ImprovementPlacement::GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
+
+}

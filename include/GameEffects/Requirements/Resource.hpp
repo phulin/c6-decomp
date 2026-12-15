@@ -34,8 +34,7 @@ struct ResourceQueries {
 
 class ResourceRequirement : public PlayerRequirement {
 public:
-    ResourceRequirement(PlayerQueries queries, ResourceQueries& resources)
-        : PlayerRequirement(std::move(queries)), resources_(resources) {}
+    ResourceRequirement(PlayerQueries queries, ResourceQueries& resources);
 protected:
     using Int = std::int32_t;
     ResourceQueries& resources_;
@@ -50,9 +49,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23817b0
 class PlayerHasDesiredLuxury final : public Simulation::Requirements::ResourceRequirement {
 public:
-    // Linux XP2 RVA 0x2523750
-    PlayerHasDesiredLuxury(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources)
-        : Simulation::Requirements::ResourceRequirement(std::move(queries), resources) {}
+    PlayerHasDesiredLuxury(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnLuxuriesChanged(const Simulation::PlotYield::Plot*);
@@ -69,8 +66,7 @@ namespace Simulation::Requirements {
 
 class ResourceTypeRequirement : public ResourceRequirement {
 public:
-    ResourceTypeRequirement(PlayerQueries queries, ResourceQueries& resources, Int resource)
-        : ResourceRequirement(std::move(queries), resources), type_(resource) {}
+    ResourceTypeRequirement(PlayerQueries queries, ResourceQueries& resources, Int resource);
 protected:
     Int type_;
     bool Matches(const PlayerView*, Int) const;
@@ -84,9 +80,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x2385060
 class PlayerHasResourceVisibility final : public Simulation::Requirements::ResourceTypeRequirement {
 public:
-    // Linux XP2 RVA 0x25294d0
-    PlayerHasResourceVisibility(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources, Int resource)
-        : Simulation::Requirements::ResourceTypeRequirement(std::move(queries), resources, resource) {}
+    PlayerHasResourceVisibility(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources, Int resource);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerResourceVisibilityChanged(const Simulation::Requirements::PlayerView*, Int);
@@ -100,9 +94,7 @@ public:
 // Linux XP2 RVA 0x23be590
 class PlayerHasResourceOwned final : public Simulation::Requirements::ResourceTypeRequirement {
 public:
-    // Linux XP2 RVA 0x25c74d0
-    PlayerHasResourceOwned(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources, Int resource)
-        : Simulation::Requirements::ResourceTypeRequirement(std::move(queries), resources, resource) {}
+    PlayerHasResourceOwned(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources, Int resource);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerResourcesChanged(const Simulation::Requirements::PlayerView*, Int);
@@ -116,9 +108,7 @@ public:
 // Linux XP2 RVA 0x23f3220
 class PlayerHasResourceImproved final : public Simulation::Requirements::ResourceTypeRequirement {
 public:
-    // Linux XP2 RVA 0x2631460
-    PlayerHasResourceImproved(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources, Int resource)
-        : Simulation::Requirements::ResourceTypeRequirement(std::move(queries), resources, resource) {}
+    PlayerHasResourceImproved(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources, Int resource);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerResourcesChanged(const Simulation::Requirements::PlayerView*, Int);

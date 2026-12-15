@@ -17,9 +17,7 @@ public:
     using TrackedStep = std::tuple<TrackedValue, Localization::String, TrackedValueId, TrackedValuePriority>;
     using TrackedSteps = std::vector<TrackedStep>;
 
-    // Linux XP2 RVA 0x2128a20
-    TrackedValue(bool includeSteps, FixedPointT<8> value)
-        : m_Value(value), m_IncludeSteps(includeSteps) {}
+    TrackedValue(bool includeSteps, FixedPointT<8> value);
     // Linux XP2 RVA 0x1fe7400
     ~TrackedValue() = default;
     // Linux XP2 RVA 0x2129420
@@ -32,20 +30,12 @@ public:
     TrackedValue& operator=(TrackedValue&&) = default;
 
     [[nodiscard]] FixedPointT<8> Value() const;
-    // Linux XP2 RVA 0x1fe5470
-    void SetMinValue(const FixedPointT<8>& value) { m_MinimumValue = value; }
-    // Linux XP2 RVA 0x1fe5480
-    void SetMaxValue(const FixedPointT<8>& value) { m_MaximumValue = value; }
-    // Linux XP2 RVA 0x289cfe0
-    bool IncludeSteps() const { return m_IncludeSteps; }
-    // Linux XP2 RVA 0x271c0f0
-    const TrackedSteps& Steps() const { return m_Steps; }
-    // Linux XP2 RVA 0x289c040
-    void ReserveSteps(unsigned int count) {
-        if (IncludeSteps()) m_Steps.reserve(count);
-    }
-    // Linux XP2 RVA 0x289c250
-    void ShrinkToFit() { m_Steps.shrink_to_fit(); }
+    void SetMinValue(const FixedPointT<8>& value);
+    void SetMaxValue(const FixedPointT<8>& value);
+    bool IncludeSteps() const;
+    const TrackedSteps& Steps() const;
+    void ReserveSteps(unsigned int count);
+    void ShrinkToFit();
     void AddStep(TrackedValue&&, TrackedValueId, TrackedValuePriority, Localization::String&&);
     void AddStep(TrackedValueId, TrackedValuePriority, Localization::String&&);
 
@@ -59,10 +49,7 @@ protected:
 private:
     class TrackedStepComparer {
     public:
-        // Linux XP2 RVA 0x2128eb0
-        bool operator()(const TrackedStep& step, const int& priority) const {
-            return std::get<3>(step) < priority;
-        }
+        bool operator()(const TrackedStep& step, const int& priority) const;
     };
 
     GameCore::Optional<FixedPointT<8>> m_MinimumValue;
@@ -74,9 +61,7 @@ private:
 
 class GameAttribute {
 public:
-    // Linux XP2 RVA 0x2126a00
-    GameAttribute(bool includeSteps, FixedPointT<8> base, FixedPointT<8> modifier)
-        : m_Base(includeSteps, base), m_Modifier(includeSteps, modifier) {}
+    GameAttribute(bool includeSteps, FixedPointT<8> base, FixedPointT<8> modifier);
     // Linux XP2 RVA 0x1fe5490
     ~GameAttribute() = default;
     // Linux XP2 RVA 0x271b970
@@ -89,14 +74,10 @@ public:
     GameAttribute& operator=(GameAttribute&&) = default;
 
     [[nodiscard]] FixedPointT<8> Value() const;
-    // Linux XP2 RVA 0x2126a70
-    TrackedValue& Base() { return m_Base; }
-    // Linux XP2 RVA 0x271be90
-    const TrackedValue& Base() const { return m_Base; }
-    // Linux XP2 RVA 0x1fe5460
-    TrackedValue& Modifier() { return m_Modifier; }
-    // Linux XP2 RVA 0x271c0e0
-    const TrackedValue& Modifier() const { return m_Modifier; }
+    TrackedValue& Base();
+    const TrackedValue& Base() const;
+    TrackedValue& Modifier();
+    const TrackedValue& Modifier() const;
 
     friend std::ostream& operator<<(std::ostream&, const GameAttribute&);
     friend std::istream& operator>>(std::istream&, GameAttribute&);

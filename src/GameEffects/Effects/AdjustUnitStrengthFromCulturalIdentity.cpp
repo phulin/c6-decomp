@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/ProposedCombat.hpp"
@@ -8,6 +9,10 @@
 #include <algorithm>
 
 namespace GameEffects::Effects {
+
+AdjustUnitStrengthFromCulturalIdentity::AdjustUnitStrengthFromCulturalIdentity(
+    const Simulation::Combat::ProposalBindings& bindings, const Object& owner)
+    : ProposalEffect(bindings), m_Owner(owner) {}
 
 // Linux XP2 RVA 0x23a98f0
 const char* AdjustUnitStrengthFromCulturalIdentity::GetTypeName() { return "EFFECT_ADJUST_UNIT_STRENGTH_FROM_CITY_CULTURAL_IDENTITY"; }

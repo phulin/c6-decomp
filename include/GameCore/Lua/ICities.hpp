@@ -22,8 +22,7 @@ protected:
     // XP2 declaration 0x2ca0f70
     static int32_t lDestroyCity(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce94e0
-    static const char* GetInstanceName() { return "Cities"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

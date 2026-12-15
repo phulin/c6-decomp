@@ -1,4 +1,7 @@
+#include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Rules/Manager.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -27,7 +30,6 @@
 #include "GameCore/Map/Generator.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
-#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
@@ -49,6 +51,15 @@
 #include <utility>
 
 namespace Simulation::Initialization {
+
+PlayerStorageView::PlayerStorageView(Initializer* owner) {
+    storage->view = owner;
+}
+
+PlayerStorageView::~PlayerStorageView() {
+    storage->view = nullptr;
+}
+
 namespace {
 
 template<class Row>

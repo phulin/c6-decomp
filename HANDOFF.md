@@ -29,6 +29,11 @@ connect native addresses to implementations, direct checks and known limits.
 The guides under `docs/templates` describe shared generic C++ families and
 their evidence.
 
+Keep declarations in headers and ordinary function bodies in matching source
+files. Forward-declare borrowed types where sufficient and include definitions
+for complete types. Keep templates, constexpr bodies and in-class defaults in
+headers when required.
+
 For fields and signatures, use the native C++ types identified by original
 DWARF. Add accurate forward declarations or include definitions for native
 dependencies. Do not use `xp2::Type`, `xp2::Name`, `xp2::Specialization` or

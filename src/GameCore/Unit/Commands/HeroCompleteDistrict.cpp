@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Unit/Commands/HeroCompleteDistrict.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 

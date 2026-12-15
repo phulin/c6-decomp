@@ -28,9 +28,8 @@ private:
 class GameRequirementSetAnalyzer::RequirementInfo {
 public:
     RequirementInfo();
-    RequirementInfo(RequirementInfo&& other) noexcept
-        : Requirement(other.Requirement), Data(std::exchange(other.Data, nullptr)), InvertResult(other.InvertResult) {}
-    ~RequirementInfo() { delete Data; }
+    RequirementInfo(RequirementInfo&& other) noexcept;
+    ~RequirementInfo();
     friend class GameRequirementSetAnalyzer;
 private:
     GameCore::AI::GameRequirementAnalysis * Requirement;  // 0x0

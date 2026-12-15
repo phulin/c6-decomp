@@ -1,4 +1,9 @@
 #include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "Simulation/Initialization/UnitType.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
@@ -25,6 +30,9 @@
 #include <type_traits>
 
 namespace Simulation::Requirements {
+
+CombatConstant::CombatConstant(CombatConditions& data) : data_(data) {}
+
 namespace {
 using Int = std::int32_t;
 using Proposal = GameEffects::ProposedCombat;
@@ -141,6 +149,19 @@ const Initialization::UnitType* CombatConditions::OpponentDefinition(const GameE
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x24fd020
+AttackerPlotRequirement::AttackerPlotRequirement(Simulation::Requirements::CombatConditions& data) : data_(data) {}
+
+// Linux XP2 RVA 0x24fcf80
+AttackerPlotImprovementDefenseStrength::AttackerPlotImprovementDefenseStrength(
+    Simulation::Requirements::CombatConditions& data)
+    : AttackerPlotRequirement(data) {}
+
+// Linux XP2 RVA 0x24fd840
+AttackerPlotImprovementTypeMatches::AttackerPlotImprovementTypeMatches(
+    Simulation::Requirements::CombatConditions& data)
+    : AttackerPlotRequirement(data) {}
 
 // Linux XP2 RVA 0x2385df0
 const char* PlayerIsAttacking::GetTypeName() { return "REQUIREMENT_PLAYER_IS_ATTACKING"; }

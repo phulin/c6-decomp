@@ -1,4 +1,5 @@
 #include "GameCore/AI/UnitCombatAnalyzer.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/Targets.hpp"

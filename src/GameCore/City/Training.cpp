@@ -1,4 +1,9 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/Training.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/EventManager.hpp"

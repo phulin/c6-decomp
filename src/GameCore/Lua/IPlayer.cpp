@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Lua/IPlayerDistricts.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/IPlayerTrade.hpp"
 #include "GameCore/Lua/IPlayerResources.hpp"
 #include "GameCore/Lua/IPlayerGreatPeoplePoints.hpp"
@@ -643,5 +646,11 @@ GameCore::Lua::PlayerReference & IPlayer::GetPlayerReference(lua_State* L, GameC
 
 // Linux XP2 RVA 0x2cd32b0
 IPlayer::IPlayer() = default;
+
+// Linux XP2 RVA 0x2cd1cf0
+void IPlayer::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2cd33b0
+const char* IPlayer::GetTypeName() { return "Player"; }
 
 } // namespace GameCore::Lua

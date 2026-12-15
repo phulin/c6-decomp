@@ -1,3 +1,6 @@
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Growth.hpp"
 #include "EnvoyOrdersFixture.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 

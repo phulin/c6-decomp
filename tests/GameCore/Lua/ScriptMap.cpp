@@ -1,4 +1,8 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Rules/Manager.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Lua/IGameClimate.hpp"
 #include "GameCore/Lua/IMapTerrainManager.hpp"
 #include "GameCore/Game/RandomEvents/Damage.hpp"

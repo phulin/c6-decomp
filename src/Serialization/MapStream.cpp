@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "Serialization/MapStream.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Operations/ClanActions.hpp"

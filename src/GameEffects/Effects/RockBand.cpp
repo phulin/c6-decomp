@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/RockBand.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"

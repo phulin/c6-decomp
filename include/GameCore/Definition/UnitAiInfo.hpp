@@ -9,18 +9,12 @@ namespace GameCore::Definition {
 
 class UnitAiInfo : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2323900
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22754e0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2312870
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x216a5e0
-    [[nodiscard]] std::uint32_t GetAiTypeHash() const { return m_AiTypeHash; }
-    // Linux XP2 RVA 0x21c0ff0
-    [[nodiscard]] const UnitAiType* GetUnitAiTypeReference() const { return m_UnitAiTypeReference; }
-    // Linux XP2 RVA 0x2324da0
-    void SetUnitAiTypeReference(const UnitAiType* unitAiTypeReference) { m_UnitAiTypeReference = unitAiTypeReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetAiTypeHash() const;
+    [[nodiscard]] const UnitAiType* GetUnitAiTypeReference() const;
+    void SetUnitAiTypeReference(const UnitAiType* unitAiTypeReference);
 
     void SetAiType(const char * aiType);
     void SetUnitType(const char * unitType);

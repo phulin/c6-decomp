@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Game/Initialization.hpp"
+#include "Simulation/Initialization/Types.hpp"
 #include "GameCore/Player/Trade.hpp"
 
 #include <span>

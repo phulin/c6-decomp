@@ -22,8 +22,7 @@ protected:
     // XP2 declaration 0x277e480
     static int32_t lGetPlotsCoveredByRegionalPower(lua_State * L);
 public:
-    // Linux XP2 RVA 0x277e6b0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     // XP2 declaration 0x277e820
     static int32_t lGetFreePower(lua_State * L);
@@ -38,8 +37,7 @@ protected:
     // XP2 declaration 0x277e870
     static int32_t lIsFullyPoweredByActiveProject(lua_State * L);
 public:
-    // Linux XP2 RVA 0x277edc0
-    static const char* GetTypeName() { return "CacheCityPower"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Cache::Lua

@@ -1,7 +1,7 @@
 #include "GameCore/AI/OpponentIsFortifiedRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 
 namespace GameCore::AI {

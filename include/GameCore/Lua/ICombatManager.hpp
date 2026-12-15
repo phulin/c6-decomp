@@ -31,8 +31,7 @@ private:
     // XP2 declaration 0x2ca7b30
     static int SimulateAttackInto_Internal(lua_State * L, int iAttacker, int iCombatType, int iPlotLocation, bool bPriorityAttack);
 public:
-    // Linux XP2 RVA 0x2ce9850
-    static const char* GetInstanceName() { return "CombatManager"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

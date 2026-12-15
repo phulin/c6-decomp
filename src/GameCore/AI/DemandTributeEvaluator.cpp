@@ -1,4 +1,5 @@
 #include "GameCore/AI/DemandTributeEvaluator.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/DiploActions/Functions.hpp"
 #include "GameCore/City/Transfer.hpp"

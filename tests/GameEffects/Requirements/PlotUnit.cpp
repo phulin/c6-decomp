@@ -1,3 +1,4 @@
+#include "GameCore/Tag/Repository.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/PlotUnit.hpp"
 

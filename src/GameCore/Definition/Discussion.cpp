@@ -65,3 +65,47 @@ const char* Discussion::GetDiscussionType() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x210e4b0
+    [[nodiscard]] std::int32_t Discussion::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x222e230
+    void Discussion::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22c2350
+    void Discussion::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x27ba890
+    [[nodiscard]] std::uint32_t Discussion::GetProposalTypeHash() const { return m_ProposalTypeHash; }
+
+    // Linux XP2 RVA 0x203bba0
+    [[nodiscard]] const CongressAiChangeReferenceCollection& Discussion::GetAiChangeCollectionReference() const { return m_AiChangeCollectionReference; }
+
+    // Linux XP2 RVA 0x228d0b0
+    void Discussion::SetAiChangeCollectionReference(CongressAiChangeReferenceCollection&& aiChangeCollectionReference) { m_AiChangeCollectionReference = std::move(aiChangeCollectionReference); }
+
+    // Linux XP2 RVA 0x2038dd0
+    [[nodiscard]] const EmergencyAlliance* Discussion::GetEmergencyReference() const { return m_EmergencyReference; }
+
+    // Linux XP2 RVA 0x228d1d0
+    void Discussion::SetEmergencyReference(const EmergencyAlliance* emergencyReference) { m_EmergencyReference = emergencyReference; }
+
+    // Linux XP2 RVA 0x2c4f9a0
+    [[nodiscard]] const char* Discussion::GetEmergencyType() const { return m_EmergencyType ? m_EmergencyType->c_str() : nullptr; }
+
+    // Linux XP2 RVA 0x2038e00
+    [[nodiscard]] std::uint32_t Discussion::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x2c4f9d0
+    [[nodiscard]] std::uint32_t Discussion::GetDiscussionTypeHash() const { return m_DiscussionTypeHash; }
+
+    // Linux XP2 RVA 0x27ba8c0
+    [[nodiscard]] std::uint32_t Discussion::GetEmergencyTypeHash() const { return m_EmergencyTypeHash; }
+
+    // Linux XP2 RVA 0x20511f0
+    [[nodiscard]] std::uint32_t Discussion::GetTypeHash() const { return m_DiscussionTypeHash; }
+
+}

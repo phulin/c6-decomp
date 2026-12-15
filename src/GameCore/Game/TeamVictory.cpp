@@ -1,6 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/TeamVictory.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -523,5 +524,12 @@ const char* TeamHasHighestScore::GetTypeName() { return "REQUIREMENT_TEAM_HAS_HI
 
 // Linux XP2 RVA 0x23932c0
 void TeamHasHighestScore::GetTypeInfo(GameEffects::TypeInfo&) {}
+
+// Linux XP2 RVA 0x2551950
+TeamHasHighestScore::TeamHasHighestScore(Simulation::Victory::TeamWorld& world, Simulation::Victory::Id team, bool game_interface)
+    : world_(world), team_(team), game_interface_(game_interface) {}
+
+// Linux XP2 RVA 0x25dba50
+TeamDominationVictory::TeamDominationVictory(Simulation::Victory::TeamWorld& world, Simulation::Victory::Id team) : world_(world), team_(team) {}
 
 } // namespace GameEffects::Requirements

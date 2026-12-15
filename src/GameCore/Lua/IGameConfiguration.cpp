@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IGameConfiguration.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
@@ -89,5 +90,8 @@ int32_t IGameConfiguration::lIsLAN(lua_State* L) {
     lua_pushboolean(L, GetInstance(L, 1)->IsLAN());
     return 1;
 }
+
+// Linux XP2 RVA 0x2ce96e0
+const char* IGameConfiguration::GetInstanceName() { return "GameConfiguration"; }
 
 } // namespace GameCore::Lua

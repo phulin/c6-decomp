@@ -25,3 +25,28 @@ const char* BehaviorTree::GetTreeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2283d30
+    [[nodiscard]] std::int32_t BehaviorTree::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2222de0
+    void BehaviorTree::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x26e22a0
+    [[nodiscard]] std::uint32_t BehaviorTree::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x22ae560
+    void BehaviorTree::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x26e38f0
+    [[nodiscard]] std::uint32_t BehaviorTree::GetTreeNameHash() const { return m_TreeNameHash; }
+
+    // Linux XP2 RVA 0x2283fb0
+    void BehaviorTree::SetTriggerCollection(TriggeredBehaviorTreeReferenceCollection&& triggerCollection) { m_TriggerCollection = std::move(triggerCollection); }
+
+    [[nodiscard]] const TriggeredBehaviorTreeReferenceCollection& BehaviorTree::trigger_collection() const { return m_TriggerCollection; }
+
+}

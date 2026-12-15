@@ -23,3 +23,22 @@ DiplomaticTriggers_RequiredState::~DiplomaticTriggers_RequiredState() = default;
 void DiplomaticTriggers_RequiredState::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x228cc10
+    [[nodiscard]] std::int32_t DiplomaticTriggers_RequiredState::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x222da80
+    void DiplomaticTriggers_RequiredState::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22c0ff0
+    void DiplomaticTriggers_RequiredState::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x228cc30
+    void DiplomaticTriggers_RequiredState::SetStateReference(const DiplomaticState* stateReference) { m_StateReference = stateReference; }
+
+    [[nodiscard]] const DiplomaticState* DiplomaticTriggers_RequiredState::state_reference() const { return m_StateReference; }
+
+}

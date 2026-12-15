@@ -1,8 +1,11 @@
 #pragma once
 
+#include "GameCore/District/Turn.hpp"
 #include "XP2/Types.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/PlayerDecisions.hpp"
+#include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Definition/TurnPhase.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/Unit/Movement.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
@@ -146,26 +149,6 @@ struct CityEndEffects {
     virtual bool CanRaze(Id district, std::int32_t player) const = 0;
     virtual void ReportDamage(Id district, std::uint32_t defense, std::int32_t current,
                               std::int32_t previous) = 0;
-};
-
-struct TurnDistrict {
-    static constexpr std::uint32_t garrison = 0x5e97d629, outer = 0x6da56a3d;
-    std::uint32_t id;
-    // Live district damage storage shared with the combat manager.
-    std::int32_t& garrison_damage;
-    std::int32_t& outer_damage;
-    bool besieged = false;
-    bool city_center = false;
-    bool contaminated = false;
-    bool pillaged = false;
-    std::int32_t garrison_max = 0, outer_max = 0;
-    std::int32_t last_turn_damaged = -1;
-
-    [[nodiscard]] std::int32_t GetDamage(std::uint32_t defense) const noexcept;
-    void SetDamage(std::uint32_t defense, std::int32_t value, CityEndEffects& effects);
-    void SetLastTurnDamaged(std::int32_t turn) noexcept;
-    void ChangeDamage(std::uint32_t defense, std::int32_t delta, std::int32_t attacker,
-                      std::int32_t turn, CityEndEffects& effects);
 };
 
 struct CityEndTurn {
@@ -625,107 +608,6 @@ public:
 };
 
 } // namespace GameCore::Game::Autoplay
-
-namespace GameCore::Definition {
-
-struct TurnSegment {
-    static constexpr std::uint32_t single_player = 0xf980657b;
-    std::uint32_t hash = single_player;
-    bool strategic = true, tactical = true, unready = true;
-    std::int32_t base = 30, per_city = 10, per_unit = 5;
-    std::optional<std::string> name{};
-    [[nodiscard]] const char* GetName() const;
-    std::uint32_t collection_index = 0;
-
-    // Linux XP2 RVA 0x295d230
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return collection_index; }
-    // Linux XP2 RVA 0x230e380
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return hash; }
-
-    [[nodiscard]] std::uint32_t GetTurnSegmentTypeHash() const;
-    [[nodiscard]] std::int32_t GetTimeLimit_Base() const;
-    [[nodiscard]] std::int32_t GetTimeLimit_PerCity() const;
-    [[nodiscard]] std::int32_t GetTimeLimit_PerUnit() const;
-    [[nodiscard]] bool IsAllowStrategicCommands() const;
-    [[nodiscard]] bool IsAllowTacticalCommands() const;
-    [[nodiscard]] bool IsAllowTurnUnready() const;
-    bool operator==(const TurnSegment&) const = default;
-
-public:
-    void SetName(const char* value);
-    void SetSound(const char* value);
-    void SetTurnSegmentType(const char * turnSegmentType);
-    // XP2 declaration 0x2273130
-    static void Construct();
-    void SetDatabaseRowId(std::int32_t value);
-    void SetIsAllowStrategicCommands(bool value);
-    void SetIsAllowTacticalCommands(bool value);
-    void SetIsAllowTurnUnready(bool value);
-    void SetTimeLimit_Base(std::int32_t value);
-    void SetTimeLimit_PerCity(std::int32_t value);
-    void SetTimeLimit_PerUnit(std::int32_t value);
-    // XP2 declaration 0x2281080
-    // XP2 declaration 0x22810c0
-    void Destruct();
-    void SetCollectionIndex(std::uint32_t value);
-    std::string m_TurnSegmentType{};
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
-    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    const char * GetTypeName() const;
-    std::int32_t GetDatabaseRowId() const;
-    const char* GetSound() const;
-
-    std::int32_t database_row_id{};
-    std::optional<std::string> sound{};
-};
-
-struct TurnPhase {
-    static constexpr std::uint32_t sequential = 0x5681fb60, simultaneous = 0xfd4af2d1,
-                                   dynamic = 0xbe9088c4;
-    std::uint32_t mode = sequential;
-    std::uint32_t segment_type = TurnSegment::single_player;
-    std::optional<TurnSegment> segment = TurnSegment{};
-    static constexpr std::uint32_t local = 0x2a45183d;
-    std::uint32_t type = local;
-    std::int32_t order = 0;
-    [[nodiscard]] std::uint32_t GetTurnPhaseTypeHash() const;
-    [[nodiscard]] std::uint32_t GetTurnModeHash() const;
-    [[nodiscard]] std::int32_t GetPhaseOrder() const;
-    [[nodiscard]] std::uint32_t GetActiveSegmentTypeHash() const;
-    [[nodiscard]] const TurnSegment* GetActiveSegment() const;
-    bool operator==(const TurnPhase&) const = default;
-
-public:
-    void SetActiveSegmentType(const char* value);
-    void SetInactiveSegmentType(const char* value);
-    void SetTurnMode(const char* value);
-    void SetTurnPhaseType(const char* value);
-    // XP2 declaration 0x2272e60
-    static void Construct();
-    void SetDatabaseRowId(std::int32_t value);
-    void SetID(const std::optional<int>& value);
-    void SetPhaseOrder(std::int32_t value);
-    // XP2 declaration 0x2281020
-    // XP2 declaration 0x2281060
-    void Destruct();
-    void SetCollectionIndex(std::uint32_t value);
-    void ResolveProperties(Database::IDatabaseQuery1 * db);
-    std::int32_t GetDatabaseRowId() const;
-    void SetActiveSegment(const GameCore::Definition::TurnSegment * activeSegment);
-    const GameCore::Definition::TurnSegment* inactive_segment{};
-    void SetInactiveSegment(const GameCore::Definition::TurnSegment * inactiveSegment);
-
-    std::int32_t database_row_id{};
-    std::string active_segment_type{};
-    std::optional<int> id{};
-    std::optional<std::string> inactive_segment_type{};
-    std::uint32_t inactive_segment_type_hash{};
-    std::string turn_mode{};
-    std::string turn_phase_type{};
-    std::uint32_t collection_index{};
-};
-
-} // namespace GameCore::Definition
 
 namespace GameCore::Phase {
 

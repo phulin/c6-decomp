@@ -25,10 +25,8 @@ protected:
     static int32_t lGetTotalNaturalWonders(lua_State * L);
     static int32_t lGetBoundaries(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cc5360
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // Linux XP2 RVA 0x2cc5530
-    static const char* GetTypeName() { return "Area"; }
+    static void HandleMissingInstance(lua_State* L);
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Lua

@@ -8,8 +8,7 @@ namespace GameCore::Cache::Lua {
 class IPlayerGovernors : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerGovernors, GameCore::Cache::Player::Governors> {
 public:
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x27a3a10
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27a3dd0
@@ -58,8 +57,7 @@ protected:
     // XP2 declaration 0x27a44b0
     static int32_t lIsAwareOfSecretSociety(lua_State * L);
 public:
-    // Linux XP2 RVA 0x27a4b50
-    static const char* GetTypeName() { return "CachePlayerGovernors"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Cache::Lua

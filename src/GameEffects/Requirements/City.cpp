@@ -1,3 +1,6 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Requirements/City.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -12,6 +15,10 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
 namespace Simulation::Requirements {
+
+WorkerCityID CityView::key() const { return {identity.owner, id}; }
+
+CityRequirement::CityRequirement(CityQueries queries) : queries_(std::move(queries)) {}
 
 CityRequirement::~CityRequirement() { Unsubscribe(); }
 
@@ -54,6 +61,71 @@ bool BuildingView::HasGovernmentTierBuilding(std::uint32_t tier) const {
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x24fff90
+CityHasBuilding::CityHasBuilding(Simulation::Requirements::CityQueries queries, std::int32_t building)
+    : Simulation::Requirements::CityRequirement(std::move(queries)), building_(building) {}
+
+// Linux XP2 RVA 0x262c290
+CityHasBuildingTier::CityHasBuildingTier(Simulation::Requirements::CityQueries queries, std::uint32_t tier)
+    : Simulation::Requirements::CityRequirement(std::move(queries)), tier_(tier) {}
+
+// Linux XP2 RVA 0x25a6c80
+CityHasDistrict::CityHasDistrict(
+    Simulation::Requirements::CityQueries queries, std::int32_t type, bool exact, bool functioning)
+    : Simulation::Requirements::CityRequirement(std::move(queries)), type_(type), exact_(exact), functioning_(functioning) {}
+
+// Linux XP2 RVA 0x25aba90
+CityHasXSpecialtyDistricts::CityHasXSpecialtyDistricts(
+    Simulation::Requirements::CityQueries queries, std::int32_t amount_q8, bool functioning)
+    : Simulation::Requirements::CityRequirement(std::move(queries)), amount_q8_(amount_q8), functioning_(functioning) {}
+
+// Linux XP2 RVA 0x25ab260
+CityHasXPopulation::CityHasXPopulation(Simulation::Requirements::CityQueries queries, std::int32_t amount_q8)
+    : Simulation::Requirements::CityRequirement(std::move(queries)), amount_q8_(amount_q8) {}
+
+// Linux XP2 RVA 0x25a74b0
+CityHasFullLoyalty::CityHasFullLoyalty(Simulation::Requirements::CityQueries queries)
+    : Simulation::Requirements::CityRequirement(std::move(queries)) {}
+
+// Linux XP2 RVA 0x25a7d10
+CityHasGarrisonUnit::CityHasGarrisonUnit(
+    Simulation::Requirements::CityQueries queries, std::int32_t military_formation)
+    : Simulation::Requirements::CityRequirement(std::move(queries)), formation_(military_formation) {}
+
+// Linux XP2 RVA 0x2501030
+CityHasFeature::CityHasFeature(Simulation::Requirements::CityQueries queries, std::int32_t feature)
+    : Simulation::Requirements::CityRequirement(std::move(queries)), feature_(feature) {}
+
+// Linux XP2 RVA 0x2501cb0
+CityHasNationalPark::CityHasNationalPark(Simulation::Requirements::CityQueries queries)
+    : Simulation::Requirements::CityRequirement(std::move(queries)) {}
+
+// Linux XP2 RVA 0x2503970
+CityIsOwnerCapitalContinent::CityIsOwnerCapitalContinent(Simulation::Requirements::CityQueries queries)
+    : Simulation::Requirements::CityRequirement(std::move(queries)) {}
+
+// Linux XP2 RVA 0x25a9a00
+CityHasHighAdjacencyDistrict::CityHasHighAdjacencyDistrict(
+    Simulation::Requirements::CityQueries queries,
+    std::int32_t district,
+    std::int32_t yield,
+    std::int32_t amount_q8)
+    : Simulation::Requirements::CityRequirement(std::move(queries)), district_(district), yield_(yield), amount_q8_(amount_q8) {}
+
+// Linux XP2 RVA 0x25aaa40
+CityHasXFeatureType::CityHasXFeatureType(
+    Simulation::Requirements::CityQueries queries, std::int32_t feature, std::int32_t amount_q8)
+    : Simulation::Requirements::CityRequirement(std::move(queries)), feature_(feature), amount_q8_(amount_q8) {}
+
+// Linux XP2 RVA 0x25ac300
+CityHasXTerrainType::CityHasXTerrainType(
+    Simulation::Requirements::CityQueries queries, std::int32_t terrain, std::int32_t amount_q8, bool hills)
+    : Simulation::Requirements::CityRequirement(std::move(queries)), terrain_(terrain), amount_q8_(amount_q8), hills_(hills) {}
+
+// Linux XP2 RVA 0x262cab0
+CityIsPowered::CityIsPowered(Simulation::Requirements::CityQueries queries)
+    : Simulation::Requirements::CityRequirement(std::move(queries)) {}
 
 const Simulation::Requirements::CityView* CityHasAnyWonder::Subject() const {
     return queries_ ? queries_->city(GetSubject()).value_or(nullptr) : nullptr;

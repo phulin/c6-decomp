@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/CulturalIdentity.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 

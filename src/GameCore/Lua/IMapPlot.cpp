@@ -1,3 +1,5 @@
+#include "GameCore/City/GrowthSources.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
@@ -1659,5 +1661,11 @@ int32_t IMapPlot::lGetAppeal(lua_State* L) {
     Args::pushValue(L, rules.GetAppeal(view->plot));
     return 1;
 }
+
+// Linux XP2 RVA 0x2cc9090
+void IMapPlot::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2cc90a0
+const char* IMapPlot::GetTypeName() { return "Plot"; }
 
 } // namespace GameCore::Lua

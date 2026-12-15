@@ -16,10 +16,8 @@ protected:
     static int32_t lRemoveOtherReligions(lua_State * L);
     static int32_t lRemovePressureOneReligion(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ca6320
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // Linux XP2 RVA 0x2ca6330
-    static const char* GetTypeName() { return "CityReligion"; }
+    static void HandleMissingInstance(lua_State* L);
+    static const char* GetTypeName();
 protected:
     static int32_t lGetMajorityReligion(lua_State * L);
     // XP2 declaration 0x2ca6350

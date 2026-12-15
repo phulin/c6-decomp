@@ -90,4 +90,10 @@ int32_t IPlayerResources::lHasResource(lua_State * L) {
 // Linux XP2 RVA 0x2cdc4a0
 IPlayerResources::IPlayerResources() = default;
 
+// Linux XP2 RVA 0x2cd62a0
+const char* IPlayerResources::GetTypeName() { return "PlayerResources"; }
+
+// Linux XP2 RVA 0x2cdc350
+void IPlayerResources::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

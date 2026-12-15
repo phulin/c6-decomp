@@ -1,4 +1,5 @@
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Effects/Espionage.hpp"
 
 #include "GameCore/Game/StartingGrants.hpp"

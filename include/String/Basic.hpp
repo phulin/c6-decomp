@@ -21,13 +21,7 @@ struct BasicStringHeader {
 static_assert(sizeof(BasicStringHeader) == 8);
 
 // The external Civ6 implementation shares this zero-length buffer across encodings.
-inline const char* GetUniversalEmptyBasicString() noexcept {
-    static const struct {
-        BasicStringHeader header;
-        char text[8];
-    } empty{};
-    return empty.text;
-}
+const char* GetUniversalEmptyBasicString() noexcept;
 
 } // namespace Details
 

@@ -1,7 +1,7 @@
 #include "GameCore/AI/BoostSupportFunctions.hpp"
 #include "GameCore/AI/CivKnowledge.hpp"
 #include "GameCore/AI/Targets.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 

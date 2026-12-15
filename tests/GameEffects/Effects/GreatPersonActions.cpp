@@ -1,3 +1,5 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameEffects/Effects/GreatPersonActions.hpp"
 
 #include "GameEffects/Effects/Attachment.hpp"

@@ -159,4 +159,10 @@ int32_t IAiDiplomacy::lSetTradeWithHuman(lua_State * L) {
     xp2::unimplemented(0x2c9f690);
 }
 
+// Linux XP2 RVA 0x2c9f640
+void IAiDiplomacy::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2c9f9a0
+const char* IAiDiplomacy::GetTypeName() { return "AiDiplomacy"; }
+
 } // namespace GameCore::Lua

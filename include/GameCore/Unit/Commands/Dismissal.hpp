@@ -7,6 +7,8 @@
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Unit/Owner.hpp"
 
+namespace Simulation { struct PlayerUnitProduction; }
+
 namespace Simulation::DismissalCommands {
 
 using UnitCommands::Actor;

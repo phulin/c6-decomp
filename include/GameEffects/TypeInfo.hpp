@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/IModifierObject.hpp"
 
 #include <new>
 #include <string>

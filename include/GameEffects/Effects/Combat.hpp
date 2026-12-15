@@ -102,9 +102,7 @@ struct ProposalBindings {
 
 class ProposalEffect : public Simulation::Modifiers::ObjectEffectAdapter {
 public:
-    explicit ProposalEffect(const ProposalBindings& bindings, const Modifiers::Object& owner = {}) : data_(bindings) {
-        context = owner;
-    }
+    explicit ProposalEffect(const ProposalBindings& bindings, const Modifiers::Object& owner = {});
 protected:
     using Object = Modifiers::Object;
     using Definition = Modifiers::Definition;

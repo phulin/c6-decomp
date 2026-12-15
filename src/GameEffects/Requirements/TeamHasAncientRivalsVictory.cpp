@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/TeamHasAncientRivalsVictory.hpp"
+#include "GameCore/City/Founding.hpp"
 
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/TeamVictory.hpp"
@@ -9,6 +10,10 @@
 #include "GameEffects/Objects/EffectOwners.hpp"
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x2550f80
+TeamHasAncientRivalsVictory::TeamHasAncientRivalsVictory(Simulation::Requirements::ScenarioBindings& data)
+    : Simulation::Requirements::ScenarioRequirement(data) {}
 
 // Linux XP2 RVA 0x23922b0
 void TeamHasAncientRivalsVictory::GetTypeInfo(GameEffects::TypeInfo&) {}

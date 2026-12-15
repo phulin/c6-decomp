@@ -42,3 +42,32 @@ const char* DeforestationLevel::GetName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x222b7b0
+    void DeforestationLevel::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22bcb50
+    void DeforestationLevel::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22bd080
+    [[nodiscard]] std::uint32_t DeforestationLevel::GetTypeHash() const { return m_DeforestationTypeHash; }
+
+    // Linux XP2 RVA 0x222b7c0
+    void DeforestationLevel::SetDeforestationPointsPerTurn(std::int32_t deforestationPointsPerTurn) { m_DeforestationPointsPerTurn = deforestationPointsPerTurn; }
+
+    // Linux XP2 RVA 0x222b7d0
+    void DeforestationLevel::SetMaxDeforestationPercent(std::int32_t maxDeforestationPercent) { m_MaxDeforestationPercent = maxDeforestationPercent; }
+
+    // Linux XP2 RVA 0x295e420
+    [[nodiscard]] std::uint32_t DeforestationLevel::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x2974510
+    [[nodiscard]] std::int32_t DeforestationLevel::GetDeforestationPointsPerTurn() const { return m_DeforestationPointsPerTurn; }
+
+    // Linux XP2 RVA 0x2974500
+    [[nodiscard]] std::int32_t DeforestationLevel::GetMaxDeforestationPercent() const { return m_MaxDeforestationPercent; }
+
+}

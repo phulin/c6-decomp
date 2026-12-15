@@ -1,3 +1,4 @@
+#include "GameCore/City/UnitTraining.hpp"
 #include "ModifierObjectViews.hpp"
 #include "DefinitionContext.hpp"
 #include "DiplomaticSubjects.hpp"

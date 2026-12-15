@@ -9,9 +9,7 @@ class JobSet;
 
 // XP2 DWARF 0xa57d8, Platform_JobManager.h.
 struct JobID {
-    // Linux XP2 RVA 0x1fe6b00
-    JobID(const char* szName, std::uint32_t nChannel)
-        : m_szName(szName ? szName : "<Null Job Name>"), m_nHash(0), m_nChannel(nChannel) {}
+    JobID(const char* szName, std::uint32_t nChannel);
 
     const char* m_szName;
     std::uint32_t m_nHash;
@@ -20,8 +18,7 @@ struct JobID {
 
 class Job {
 public:
-    // Linux XP2 RVA 0x1fe2190
-    Job() : task(nullptr), jobSet(nullptr), id(nullptr, 0) {}
+    Job();
 
     // Linux Civ6 0x3c3c9cc. The host destructor only restores the base vptr.
     virtual ~Job() = default;

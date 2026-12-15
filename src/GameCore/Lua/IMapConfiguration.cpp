@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IMapConfiguration.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
@@ -20,5 +21,8 @@ int32_t IMapConfiguration::lGetValue(lua_State* L) {
     if (!lua_isstring(L, 1)) return 0;
     return Utility::GetProperty(L, 1, GetInstance(L, 1)->GetValues());
 }
+
+// Linux XP2 RVA 0x2cc5b40
+const char* IMapConfiguration::GetInstanceName() { return "MapConfiguration"; }
 
 } // namespace GameCore::Lua

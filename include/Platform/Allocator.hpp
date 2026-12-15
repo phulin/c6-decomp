@@ -20,13 +20,9 @@ public:
     virtual void* Allocate(std::size_t bytes, std::size_t alignment) = 0;
     virtual void Free(void* data) = 0;
 
-    // Linux XP2 RVA 0x2d07660
-    void* LocalAlloc(std::size_t bytes, std::size_t alignment) {
-        return Allocate(bytes, alignment);
-    }
+    void* LocalAlloc(std::size_t bytes, std::size_t alignment);
 
-    // Linux XP2 RVA 0x2d07650
-    void LocalFree(void* data) { Free(data); }
+    void LocalFree(void* data);
 };
 
 template<int Pool, int Tag>

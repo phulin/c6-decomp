@@ -1,4 +1,8 @@
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Unit/Activation.hpp"
 #include "MapComponentFixture.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 
 #include "GameCore/Game/RandomEvents.hpp"

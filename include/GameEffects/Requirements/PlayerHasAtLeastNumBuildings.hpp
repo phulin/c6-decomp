@@ -18,7 +18,7 @@ public:
     PlayerHasAtLeastNumBuildings() = default;
     // Linux XP2 RVA 0x237f530
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_BUILDINGS"; }
-    explicit PlayerHasAtLeastNumBuildings(Simulation::Requirements::Scenario& data) : data_(&data) {}
+    explicit PlayerHasAtLeastNumBuildings(Simulation::Requirements::Scenario& data);
     static void GetTypeInfo(GameEffects::TypeInfo&);
     ~PlayerHasAtLeastNumBuildings() override;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;

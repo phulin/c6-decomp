@@ -33,4 +33,10 @@ int32_t IPlayerTrade::lGetOutgoingRouteCapacity(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cd6230
+const char* IPlayerTrade::GetTypeName() { return "PlayerTrade"; }
+
+// Linux XP2 RVA 0x2cdd960
+void IPlayerTrade::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

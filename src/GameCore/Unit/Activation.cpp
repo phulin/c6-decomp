@@ -1,4 +1,8 @@
 #include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Simulation/NotificationUpdate.hpp"
+#include "Simulation/PlayerDecisions.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/Unit/Operations/ExecuteScript.hpp"
 

@@ -3,7 +3,7 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/WorkerCityID.hpp"
 
 #include <array>
 
@@ -31,13 +31,7 @@ struct Trade {
     Trade(Trade&&) = default;
     Trade& operator=(const Trade&) = default;
     Trade& operator=(Trade&&);
-    Trade(Simulation::Trade::UnitID parent, Simulation::Trade::Int location = -1, Simulation::Trade::CityID from = Simulation::Trade::no_city, Simulation::Trade::CityID to = Simulation::Trade::no_city)
-        : Trade() {
-        Initialize(parent);
-        plot = location;
-        origin = from;
-        destination = to;
-    }
+    Trade(Simulation::Trade::UnitID parent, Simulation::Trade::Int location = -1, Simulation::Trade::CityID from = Simulation::Trade::no_city, Simulation::Trade::CityID to = Simulation::Trade::no_city);
     void Initialize(Simulation::Trade::UnitID parent);
     void Reset();
     [[nodiscard]] Simulation::Trade::CityID GetLastOriginTradeCity() const;

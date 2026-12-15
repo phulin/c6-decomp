@@ -1,3 +1,5 @@
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
 #include "DistrictAmountEffectFixture.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameEffects/Collections/Roster.hpp"

@@ -47,8 +47,7 @@ protected:
     static int32_t lGetAliveMinorsCount(lua_State * L);
     static int32_t lGetAliveBarbariansCount(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cdbc90
-    static const char* GetInstanceName() { return "PlayerManager"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

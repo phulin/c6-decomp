@@ -102,4 +102,10 @@ int32_t IUnitAbility::lGetAbilityCount(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2ce3a00
+const char* IUnitAbility::GetTypeName() { return "UnitAbility"; }
+
+// Linux XP2 RVA 0x2ce3eb0
+void IUnitAbility::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

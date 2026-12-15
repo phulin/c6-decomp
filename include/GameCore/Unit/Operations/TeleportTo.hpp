@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/City/Founding.hpp"
 
 #include "GameCore/Unit/Rebase.hpp"
 #include "GameCore/City/Training.hpp"
@@ -128,9 +129,7 @@ struct ReBase final : Simulation::UnitOperations::PreviewHandler {
                   Simulation::UnitOperations::Results* = nullptr) const override;
     void Start(Manager*, const Node&, Simulation::SkipTurn::StartData&) const;
     // Local adapter for the registry's non-null interface.
-    void Start(Manager& actor, const Node& node, Simulation::SkipTurn::StartData& data) const override {
-        Start(&actor, node, data);
-    }
+    void Start(Manager& actor, const Node& node, Simulation::SkipTurn::StartData& data) const override;
 
 public:
     ~ReBase() override;

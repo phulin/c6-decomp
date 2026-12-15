@@ -2,10 +2,10 @@
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
-#include "GameCore/Game/Initialization.hpp"
 
 #include <string>
 
+namespace Simulation::Initialization { struct Initializer; }
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23eb660

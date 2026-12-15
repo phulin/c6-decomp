@@ -1,7 +1,7 @@
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Utilities.hpp"
+#include "Simulation/Component.hpp"
 #include "GameCore/GameCoreTypes.hpp"
-#include "GameCore/Game/Components.hpp"
 #include "GameCore/SharedParameters.hpp"
 #include "GameCore/LuaUtility.hpp"
 

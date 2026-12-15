@@ -1,12 +1,13 @@
 #pragma once
 
 #include "Localization/String.hpp"
+#include "Simulation/Initialization/Types.hpp"
 
 #include "XP2/Types.hpp"
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/Espionage.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Rules/IInstance.hpp"
 #include "GameCore/Game/TeamVictory.hpp"
 
 namespace GameCore::Emergency { struct Manager; }

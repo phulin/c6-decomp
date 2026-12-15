@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class ICityBuildQueue : public GameCore::Lua::ScopedInstance<GameCore::Lua::ICityBuildQueue, GameCore::City::BuildQueue> {
 public:
-    // Linux XP2 RVA 0x2ca30a0
-    static const char* GetTypeName() { return "CityBuildQueue"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ca3410
@@ -49,8 +48,7 @@ protected:
     // XP2 declaration 0x2ca3bd0
     static int32_t lCheckActiveProduction(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ca3c00
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 };
 
 } // namespace GameCore::Lua

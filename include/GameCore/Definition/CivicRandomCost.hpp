@@ -14,28 +14,18 @@ public:
     std::string m_CivicType{};
     const Civic* m_CivicReference{};
 
-    // Linux XP2 RVA 0x22896a0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22b71e0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22896c0
-    void SetCivicReference(const Civic* civicReference) { m_CivicReference = civicReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetCollectionIndex(std::uint32_t index);
+    void SetCivicReference(const Civic* civicReference);
 
-    // Linux XP2 RVA 0x21ef720
-    void SetCivicType(const char* value) {
-        m_CivicType = value ? value : "";
-    }
+    void SetCivicType(const char* value);
     CivicRandomCost();
 
-    // Linux XP2 RVA 0x297acc0
-    [[nodiscard]] const Civic* GetCivicReference() const { return m_CivicReference; }
+    [[nodiscard]] const Civic* GetCivicReference() const;
 
-    // Linux XP2 RVA 0x297ace0
-    [[nodiscard]] std::int32_t GetCost() const { return m_Cost; }
-    // Linux XP2 RVA 0x22297d0
-    void SetCost(std::int32_t value) { m_Cost = value; }
-    // Linux XP2 RVA 0x22297c0
-    void SetDatabaseRowId(std::int32_t value) { m_DatabaseRowId = value; }
+    [[nodiscard]] std::int32_t GetCost() const;
+    void SetCost(std::int32_t value);
+    void SetDatabaseRowId(std::int32_t value);
 
     ~CivicRandomCost() override;
     void ResolveProperties(Database::IDatabaseQuery1 * db);

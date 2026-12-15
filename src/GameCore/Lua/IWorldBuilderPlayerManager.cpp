@@ -1263,4 +1263,10 @@ int32_t IWorldBuilderPlayerManager::lGetStartPositionPlayer(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2d42200
+const char* IWorldBuilderPlayerManager::GetTypeName() { return "WorldBuilderPlayerManager"; }
+
+// Linux XP2 RVA 0x2d47aa0
+void IWorldBuilderPlayerManager::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

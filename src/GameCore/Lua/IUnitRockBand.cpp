@@ -35,4 +35,10 @@ int32_t IUnitRockBand::lIsMaxPromotions(lua_State* L) {
     return BasicLuaMethod(L, &Unit::RockBand::IsMaxPromotions);
 }
 
+// Linux XP2 RVA 0x2ce6660
+void IUnitRockBand::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2ce67f0
+const char* IUnitRockBand::GetTypeName() { return "Unit::RockBand"; }
+
 } // namespace GameCore::Lua

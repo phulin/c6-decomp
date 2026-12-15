@@ -306,4 +306,7 @@ Serialization::IStream & ResolutionGovernorTarget::Read(Serialization::IStream &
     xp2::unimplemented(0x2c5d6b0);
 }
 
+// Linux XP2 RVA 0x2c5d040
+const char* ResolutionGovernorTarget::GetResolutionTypeString() const { return "GovernorType"; }
+
 } // namespace GameCore::Congress

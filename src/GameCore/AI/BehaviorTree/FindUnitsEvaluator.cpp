@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/FindUnitsEvaluator.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 
 namespace GameCore::AI::BehaviorTree {

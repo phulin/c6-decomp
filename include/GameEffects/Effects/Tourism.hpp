@@ -8,6 +8,7 @@
 #include "GameCore/City/Culture.hpp"
 
 namespace GameCore::City { struct Culture; }
+namespace Simulation { struct PlayerBuildingProduction; }
 namespace Simulation::Relics { struct Rules; }
 
 namespace GameEffects::Effects {
@@ -92,7 +93,7 @@ public:
 namespace Simulation::Tourism {
 
 struct CityObject final : GameEffects::Objects::ModifierObject {
-    explicit CityObject(Int id) : GameEffects::Objects::ModifierObject(id) {}
+    explicit CityObject(Int id);
     City* city = nullptr;
 };
 

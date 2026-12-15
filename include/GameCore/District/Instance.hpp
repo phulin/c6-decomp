@@ -1,12 +1,13 @@
 #pragma once
 
+#include "GameCore/City/Districts/Production.hpp"
 #include <EASTL/vector.h>
 #include "FixedPointT.hpp"
 #include "GameCore/City/Turn.hpp"
 #include "GameCore/District/AdjacencyBonusMirror.hpp"
 #include "GameCore/District/AppealYieldChange.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/YieldIndexList.hpp"
 #include "Types/Vector.hpp"
 #include "FAutoArchive.hpp"
@@ -24,20 +25,19 @@ class Instance {
 public:
     using ComponentIDArray = ::Types::Vector<GameCore::Player::ComponentID, ::Types::LinearAlloc::Default<1, 0>>;
 
-    Instance(Simulation::DistrictWork& work, Simulation::DistrictConstruction::World* world)
-        : work(work), world(world) {}
-    const auto& PointChanges() const { return m_aGreatPersonPointChanges.m_value; }
-    void ResetPointChanges(unsigned count) { m_aGreatPersonPointChanges.m_value.assign(count, FixedPoint{}); }
+    Instance(Simulation::DistrictWork& work, Simulation::DistrictConstruction::World* world);
+    const eastl::vector<FixedPointT<8>>& PointChanges() const;
+    void ResetPointChanges(unsigned count);
 
-    GameCore::Player::ComponentID GetComponentID(const GameCore::Map::Improvement::Yields& plots) const { return work.GetComponentID(plots); }
+    GameCore::Player::ComponentID GetComponentID(const GameCore::Map::Improvement::Yields& plots) const;
     [[nodiscard]] GameCore::City::Instance* EditCity();
-    unsigned GetCityID() const { return work.GetCityID(); }
-    int GetType() const { return work.GetType(); }
-    int GetOwner(const GameCore::Map::Improvement::Yields& plots) const { return work.GetOwner(plots); }
-    const GameCore::Map::IInstance::Plot* GetPlot(const GameCore::Map::IInstance& map) const { return work.GetPlot(map); }
+    unsigned GetCityID() const;
+    int GetType() const;
+    int GetOwner(const GameCore::Map::Improvement::Yields& plots) const;
+    const GameCore::Map::IInstance::Plot* GetPlot(const GameCore::Map::IInstance& map) const;
     void ResetModifiers();
     void ResetYieldLists(std::size_t count);
-    std::size_t YieldCount() const { return m_aYieldChanges.m_value.values.size(); }
+    std::size_t YieldCount() const;
     void SetExtraRegionalYield(GameCore::YieldTypes yield, int amount);
     void ChangeYieldChange(GameCore::YieldTypes yield, int delta);
     int GetYieldChange(GameCore::YieldTypes yield) const;
@@ -47,7 +47,7 @@ public:
     int GetAdjacencyYieldModifier(GameCore::YieldTypes yield) const;
     void AddYieldAdjacencyBonusMirror(GameCore::YieldTypes from, GameCore::YieldTypes to);
     void RemoveYieldAdjacencyBonusMirror(GameCore::YieldTypes from, GameCore::YieldTypes to);
-    const auto& AdjacencyMirrors() const { return m_aYieldAdjacencyMirrors.m_value; }
+    const eastl::vector<AdjacencyBonusMirror>& AdjacencyMirrors() const;
     void ChangeExtraRegionalYield(GameCore::YieldTypes yield, int delta);
     int GetExtraRegionalYield(GameCore::YieldTypes yield) const;
     void ChangeTourismAdjacencyYieldModifier(GameCore::YieldTypes yield, int delta);

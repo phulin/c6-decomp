@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c62e20
     ~ResolutionUnitPromotionTarget() = default;
 
-    // Linux XP2 RVA 0x2c598c0
-    const char* GetResolutionTypeString() const override { return "UnitPromotionClass"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c59920
     String::Basic GetTargetStringForUI() const override;

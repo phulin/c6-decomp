@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class ICityCulture : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityCulture, GameCore::Cache::City::Culture> {
 public:
-    // Linux XP2 RVA 0x2773e80
-    static const char* GetTypeName() { return "CacheCityCulture"; }
+    static const char* GetTypeName();
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x2779cd0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2779e30

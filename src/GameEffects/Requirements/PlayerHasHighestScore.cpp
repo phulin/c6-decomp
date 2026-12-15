@@ -6,6 +6,10 @@
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x25250c0
+PlayerHasHighestScore::PlayerHasHighestScore(Simulation::Requirements::ScenarioBindings& data)
+    : Simulation::Requirements::ScenarioRequirement(data) {}
+
 // Linux XP2 RVA 0x2382b50
 void PlayerHasHighestScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 

@@ -2,7 +2,7 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameCore/Map/Plot/Yields.hpp"
+#include "Simulation/PlotYield/PropertyMap.hpp"
 
 namespace GameCore::Configuration::Map {
 
@@ -23,7 +23,7 @@ struct Instance {
     [[nodiscard]] std::int32_t GetMapSize() const;
     [[nodiscard]] std::uint32_t GetRandomSeed() const;
     [[nodiscard]] const Simulation::PlotYield::PropertyMap& GetValues() const;
-    [[nodiscard]] Simulation::PlotYield::PropertyMap& EditValues() { return *values; }
+    [[nodiscard]] Simulation::PlotYield::PropertyMap& EditValues();
 
 private:
     Simulation::PlotYield::PropertyMap* parent = nullptr;

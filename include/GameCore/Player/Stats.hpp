@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Player/ProjectStats.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/City/Yields.hpp"

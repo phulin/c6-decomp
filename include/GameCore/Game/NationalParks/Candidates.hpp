@@ -14,7 +14,7 @@ class ParkCandidates {
     Hash size = 0, capacity = 0;
 
 public:
-    [[nodiscard]] std::span<Entry> Values() { return {entries.get(), size}; }
+    [[nodiscard]] std::span<Entry> Values();
     static void MoveBackward(Entry* first, Entry* last, Entry* end);
     static void MoveBackwardGeneric(Entry* first, Entry* last, Entry* end);
     static void MoveBackwardChooser(Entry* first, Entry* last, Entry* end);

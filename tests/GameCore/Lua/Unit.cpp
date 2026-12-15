@@ -1,3 +1,5 @@
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Unit/Activation.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/Unit.hpp"

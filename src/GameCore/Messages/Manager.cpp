@@ -1,4 +1,5 @@
 #include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "Simulation/TurnEffects.hpp"
 
 #include "GameCore/Messages/CityCommand.hpp"
@@ -7,7 +8,7 @@
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
@@ -2482,4 +2483,18 @@ void PlayerSwap::Destruct() {
     ::xp2::unimplemented(0x2d27a10);
 }
 
+std::unique_ptr<BaseMessage> BaseMessage::CreateMessage() const { return std::make_unique<BaseMessage>(*this); }
+
 } // namespace GameCore::Messages
+
+namespace Simulation::Messages {
+
+const PlayerOperations::Manager* Manager::FindPlayerOperations(Id owner) const {
+    return Hash(owner) < 64 && playerOperations ? playerOperations(owner) : nullptr;
+}
+
+std::size_t Manager::Registered() const { return handlers.size(); }
+
+Hash Manager::MessageHash(const GameCore::Messages::BaseMessage& message) { return message.GetHash(); }
+
+} // namespace Simulation::Messages

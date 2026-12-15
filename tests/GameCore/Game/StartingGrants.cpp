@@ -1,3 +1,6 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

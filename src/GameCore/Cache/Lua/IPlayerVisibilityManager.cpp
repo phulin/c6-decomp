@@ -78,4 +78,7 @@ int32_t IPlayerVisibilityManager::lIsVisibleToNonOwner(lua_State * L) {
 // Linux XP2 RVA 0x27aaa60
 IPlayerVisibilityManager::IPlayerVisibilityManager() = default;
 
+// Linux XP2 RVA 0x27aab70
+const char* IPlayerVisibilityManager::GetInstanceName() { return "PlayerVisibilityManager"; }
+
 } // namespace GameCore::Cache::Lua

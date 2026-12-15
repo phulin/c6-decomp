@@ -147,4 +147,10 @@ int32_t IGameHeroesManager::lGetHeroClaimPlayer(lua_State * L) {
     xp2::unimplemented(0x278fdd0);
 }
 
+// Linux XP2 RVA 0x278b220
+const char* IGameHeroesManager::GetTypeName() { return "CacheGameHeroesManager"; }
+
+// Linux XP2 RVA 0x278fb50
+void IGameHeroesManager::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

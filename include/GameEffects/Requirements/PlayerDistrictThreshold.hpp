@@ -17,9 +17,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23ba460
 class PlayerDistrictThreshold : public Simulation::Requirements::PlayerRequirement {
 public:
-    // Linux XP2 RVA 0x25be4d0
-    PlayerDistrictThreshold(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::CitySignals& cities)
-        : Simulation::Requirements::PlayerRequirement(std::move(queries)), cities_(cities) {}
+    PlayerDistrictThreshold(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::CitySignals& cities);
     // Linux XP2 RVA 0x23b9b00
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_DISTRICT_THRESHOLD"; }
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;

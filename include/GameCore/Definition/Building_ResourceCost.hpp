@@ -20,30 +20,19 @@ public:
     const Building* m_BuildingReference{};
     const Resource* m_ResourceReference{};
 
-    // Linux XP2 RVA 0x2287a80
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22275f0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22b1dd0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2227600
-    void SetPerTurnMaintenanceCost(std::int32_t perTurnMaintenanceCost) { m_PerTurnMaintenanceCost = perTurnMaintenanceCost; }
-    // Linux XP2 RVA 0x2227610
-    void SetStartProductionCost(std::int32_t startProductionCost) { m_StartProductionCost = startProductionCost; }
-    // Linux XP2 RVA 0x2287aa0
-    void SetBuildingReference(const Building* buildingReference) { m_BuildingReference = buildingReference; }
-    // Linux XP2 RVA 0x2287ad0
-    void SetResourceReference(const Resource* resourceReference) { m_ResourceReference = resourceReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetPerTurnMaintenanceCost(std::int32_t perTurnMaintenanceCost);
+    void SetStartProductionCost(std::int32_t startProductionCost);
+    void SetBuildingReference(const Building* buildingReference);
+    void SetResourceReference(const Resource* resourceReference);
 
-    // Linux XP2 RVA 0x2705cd0
-    [[nodiscard]] const Building* GetBuildingReference() const { return m_BuildingReference; }
-    // Linux XP2 RVA 0x2705ce0
-    [[nodiscard]] const Resource* GetResourceReference() const { return m_ResourceReference; }
+    [[nodiscard]] const Building* GetBuildingReference() const;
+    [[nodiscard]] const Resource* GetResourceReference() const;
 
-    // Linux XP2 RVA 0x2b74b40
-    [[nodiscard]] std::int32_t GetPerTurnMaintenanceCost() const { return m_PerTurnMaintenanceCost; }
-    // Linux XP2 RVA 0x2705cf0
-    [[nodiscard]] std::int32_t GetStartProductionCost() const { return m_StartProductionCost; }
+    [[nodiscard]] std::int32_t GetPerTurnMaintenanceCost() const;
+    [[nodiscard]] std::int32_t GetStartProductionCost() const;
 
     void SetBuildingType(const char * buildingType);
     void SetResourceType(const char * resourceType);

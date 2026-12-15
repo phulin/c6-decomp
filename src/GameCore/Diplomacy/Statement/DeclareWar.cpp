@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -842,6 +843,10 @@ void ProposeAction::Destruct() {
     0x291b9c0: ud2
     */
     ::xp2::unimplemented(0x291b980);
+}
+
+void MakePeace::ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    FromVariants(*this, fields, wars);
 }
 
 } // namespace GameCore::Diplomacy::Statement

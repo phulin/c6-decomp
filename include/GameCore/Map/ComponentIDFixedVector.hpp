@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "Types/Vector.hpp"
 
 namespace Types {

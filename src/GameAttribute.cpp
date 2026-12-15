@@ -98,3 +98,48 @@ void TrackedValue::load(std::istream& in) {
         m_Steps.push_back({value, label, id, priority});
     }
 }
+
+// Linux XP2 RVA 0x2128a20
+TrackedValue::TrackedValue(bool includeSteps, FixedPointT<8> value)
+    : m_Value(value), m_IncludeSteps(includeSteps) {}
+
+// Linux XP2 RVA 0x1fe5470
+void TrackedValue::SetMinValue(const FixedPointT<8>& value) { m_MinimumValue = value; }
+
+// Linux XP2 RVA 0x1fe5480
+void TrackedValue::SetMaxValue(const FixedPointT<8>& value) { m_MaximumValue = value; }
+
+// Linux XP2 RVA 0x289cfe0
+bool TrackedValue::IncludeSteps() const { return m_IncludeSteps; }
+
+// Linux XP2 RVA 0x271c0f0
+const TrackedValue::TrackedSteps& TrackedValue::Steps() const { return m_Steps; }
+
+// Linux XP2 RVA 0x289c040
+void TrackedValue::ReserveSteps(unsigned int count) {
+    if (IncludeSteps()) m_Steps.reserve(count);
+}
+
+// Linux XP2 RVA 0x289c250
+void TrackedValue::ShrinkToFit() { m_Steps.shrink_to_fit(); }
+
+// Linux XP2 RVA 0x2128eb0
+bool TrackedValue::TrackedStepComparer::operator()(const TrackedStep& step, const int& priority) const {
+    return std::get<3>(step) < priority;
+}
+
+// Linux XP2 RVA 0x2126a00
+GameAttribute::GameAttribute(bool includeSteps, FixedPointT<8> base, FixedPointT<8> modifier)
+    : m_Base(includeSteps, base), m_Modifier(includeSteps, modifier) {}
+
+// Linux XP2 RVA 0x2126a70
+TrackedValue& GameAttribute::Base() { return m_Base; }
+
+// Linux XP2 RVA 0x271be90
+const TrackedValue& GameAttribute::Base() const { return m_Base; }
+
+// Linux XP2 RVA 0x1fe5460
+TrackedValue& GameAttribute::Modifier() { return m_Modifier; }
+
+// Linux XP2 RVA 0x271c0e0
+const TrackedValue& GameAttribute::Modifier() const { return m_Modifier; }

@@ -1,3 +1,5 @@
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Player/Resources/Luxury.hpp"

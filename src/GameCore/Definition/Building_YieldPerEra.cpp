@@ -26,3 +26,29 @@ Building_YieldPerEra::~Building_YieldPerEra() = default;
 void Building_YieldPerEra::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2287130
+    [[nodiscard]] std::int32_t Building_YieldPerEra::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2228390
+    void Building_YieldPerEra::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22b3a20
+    void Building_YieldPerEra::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22283a0
+    void Building_YieldPerEra::SetYieldChange(std::int32_t yieldChange) { m_YieldChange = yieldChange; }
+
+    // Linux XP2 RVA 0x289c3a0
+    [[nodiscard]] std::uint32_t Building_YieldPerEra::GetBuildingTypeHash() const { return m_BuildingTypeHash; }
+
+    // Linux XP2 RVA 0x289c3c0
+    [[nodiscard]] std::int32_t Building_YieldPerEra::GetYieldChange() const { return m_YieldChange; }
+
+    // Linux XP2 RVA 0x289c3b0
+    [[nodiscard]] std::uint32_t Building_YieldPerEra::GetYieldTypeHash() const { return m_YieldTypeHash; }
+
+}

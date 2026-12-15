@@ -1,4 +1,7 @@
 #include "ResearchFixture.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
+#include "Simulation/PlayerDecisions.hpp"
 #include "GameCore/Reporting/Notification/BoostCivic.hpp"
 #include "GameCore/Reporting/Notification/BoostTech.hpp"
 #include "GameCore/Reporting/Notification/CivicDiscovered.hpp"

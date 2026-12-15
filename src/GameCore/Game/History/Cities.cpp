@@ -1,4 +1,5 @@
 #include "GameCore/Game/History/Cities.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Game/Eras.hpp"

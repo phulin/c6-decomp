@@ -23,3 +23,32 @@ Project_YieldConversion::~Project_YieldConversion() = default;
 void Project_YieldConversion::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x229b4f0
+    [[nodiscard]] std::int32_t Project_YieldConversion::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2243e50
+    void Project_YieldConversion::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22f3ab0
+    void Project_YieldConversion::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2243e60
+    void Project_YieldConversion::SetPercentOfProductionRate(std::int32_t percentOfProductionRate) { m_PercentOfProductionRate = percentOfProductionRate; }
+
+    // Linux XP2 RVA 0x229be60
+    void Project_YieldConversion::SetProjectReference(const Project* projectReference) { m_ProjectReference = projectReference; }
+
+    // Linux XP2 RVA 0x229be90
+    void Project_YieldConversion::SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+
+    // Linux XP2 RVA 0x285f780
+    [[nodiscard]] const Yield* Project_YieldConversion::GetYieldReference() const { return m_YieldReference; }
+
+    // Linux XP2 RVA 0x285f790
+    [[nodiscard]] std::int32_t Project_YieldConversion::GetPercentOfProductionRate() const { return m_PercentOfProductionRate; }
+
+}

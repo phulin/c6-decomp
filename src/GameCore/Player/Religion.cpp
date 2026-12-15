@@ -1,4 +1,6 @@
 #include "GameCore/City/CityReligiousPressure.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -5902,3 +5904,25 @@ void Religion::Destruct() {
 }
 
 } // namespace GameCore::Player
+
+namespace Simulation::Religion {
+
+ReligionStore::ReligionStore(std::span<const GameCore::Game::ReligionData> rows) : initial(rows) {}
+
+ReligionStore::ReligionStore(const GameCore::Game::ReligionData* rows, std::size_t count) : initial(rows, count) {}
+
+GameReligionComponent::GameReligionComponent(GameCore::Game::Religion& game, World::Religion& world) : game(game), world(world) {}
+
+void GameReligionComponent::Initialize() { game.Initialize(world); }
+
+void GameReligionComponent::Uninitialize() { game.Uninitialize(); }
+
+} // namespace Simulation::Religion
+
+namespace GameCore::AI {
+
+bool Religious::pantheonPending() const { return m_mustFoundPantheon.m_value; }
+
+Religious::Values<FixedPointT<8>>& Religious::yieldPriorityBoosts() { return m_yieldPriorityBoost.m_value; }
+
+} // namespace GameCore::AI

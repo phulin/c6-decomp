@@ -833,4 +833,7 @@ int32_t IMapRiverManager::lGetRiverByID(lua_State * L) {
     xp2::unimplemented(0x2ccb970);
 }
 
+// Linux XP2 RVA 0x2ce9c50
+const char* IMapRiverManager::GetInstanceName() { return "RiverManager"; }
+
 } // namespace GameCore::Lua

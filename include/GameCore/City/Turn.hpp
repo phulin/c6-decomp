@@ -4,7 +4,8 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Map/IInstance.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/GrowthSources.hpp"
+#include "GameCore/City/ProductionRules.hpp"
 #include "GameCore/Random.hpp"
 #include "GameCore/City/Culture/TourismModifier.hpp"
 
@@ -14,6 +15,7 @@
 #include <span>
 #include <vector>
 
+namespace Simulation { struct City; struct BuildingCompletion; struct PowerCity; struct PowerNetwork; }
 namespace GameCore::City { struct Instance; }
 namespace Simulation::Map { struct CityPlotView; }
 namespace GameCore::Map::Improvement { struct Yields; }

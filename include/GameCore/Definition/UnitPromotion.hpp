@@ -25,38 +25,23 @@ public:
     DefinitionReferenceCollection<UnitPromotionPrereq> m_PrereqUnitPromotionCollection{};
     const UnitPromotionClass* m_PromotionClassReference{};
 
-    // Linux XP2 RVA 0x2324ef0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2276280
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2314f10
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2276290
-    void SetColumn(std::int32_t column) { m_Column = column; }
-    // Linux XP2 RVA 0x21d6360
-    [[nodiscard]] std::int32_t GetLevel() const { return m_Level; }
-    // Linux XP2 RVA 0x22762a0
-    void SetLevel(std::int32_t level) { m_Level = level; }
-    // Linux XP2 RVA 0x23251d0
-    void SetPrereqUnitPromotionCollection(UnitPromotionPrereqReferenceCollection&& prereqUnitPromotionCollection) { m_PrereqUnitPromotionCollection = std::move(prereqUnitPromotionCollection); }
-    // Linux XP2 RVA 0x2325290
-    void SetPromotionClassReference(const UnitPromotionClass* promotionClassReference) { m_PromotionClassReference = promotionClassReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetColumn(std::int32_t column);
+    [[nodiscard]] std::int32_t GetLevel() const;
+    void SetLevel(std::int32_t level);
+    void SetPrereqUnitPromotionCollection(UnitPromotionPrereqReferenceCollection&& prereqUnitPromotionCollection);
+    void SetPromotionClassReference(const UnitPromotionClass* promotionClassReference);
 
-    // Linux XP2 RVA 0x2c190b0
-    [[nodiscard]] const DefinitionReferenceCollection<UnitPromotionPrereq>& GetPrereqUnitPromotionCollection() const { return m_PrereqUnitPromotionCollection; }
-    // Linux XP2 RVA 0x2baa490
-    [[nodiscard]] const char* GetPromotionClass() const { return m_PromotionClass ? m_PromotionClass->c_str() : nullptr; }
-    // Linux XP2 RVA 0x231f0f0
-    [[nodiscard]] const char* GetTypeName() const { return m_UnitPromotionType.c_str(); }
-    // Linux XP2 RVA 0x20b44d0
-    [[nodiscard]] const char* GetUnitPromotionType() const { return m_UnitPromotionType.c_str(); }
+    [[nodiscard]] const DefinitionReferenceCollection<UnitPromotionPrereq>& GetPrereqUnitPromotionCollection() const;
+    [[nodiscard]] const char* GetPromotionClass() const;
+    [[nodiscard]] const char* GetTypeName() const;
+    [[nodiscard]] const char* GetUnitPromotionType() const;
 
-    // Linux XP2 RVA 0x20b44c0
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x2bab250
-    [[nodiscard]] std::uint32_t GetPromotionClassHash() const { return m_PromotionClassHash; }
-    // Linux XP2 RVA 0x2315440
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_UnitPromotionTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetPromotionClassHash() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetDescription(const char * description);
     void SetName(const char * name);

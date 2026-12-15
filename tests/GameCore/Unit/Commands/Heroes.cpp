@@ -1,3 +1,6 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Unit/Commands/HeroBaseHandler.hpp"
 #include "GameCore/Unit/Commands/HeroGrantRandomTechBoost.hpp"

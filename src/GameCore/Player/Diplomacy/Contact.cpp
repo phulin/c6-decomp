@@ -1,4 +1,5 @@
 #include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
 #include "GameCore/City/Founding.hpp"

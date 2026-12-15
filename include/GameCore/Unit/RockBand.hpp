@@ -1,10 +1,12 @@
 #pragma once
 
 #include "GameCore/Game/ParkData.hpp"
+#include "Simulation/Initialization/Types.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Component.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 #include "GameCore/Unit/Movement/PlotEntry.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"

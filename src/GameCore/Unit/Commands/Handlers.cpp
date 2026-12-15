@@ -1,4 +1,7 @@
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
 #include "GameCore/Unit/Commands/Dismissal.hpp"
@@ -58,6 +61,8 @@ Parameters::Parameters() : modifiers(0) {}
 }
 
 namespace GameCore::Unit::Commands {
+
+BaseHandler::BaseHandler(Simulation::UnitCommands::Hash type) : hash(type) {}
 
 // Linux XP2 RVA 0x2d7d1f0
 Simulation::UnitCommands::Hash BaseHandler::GetHash() const { return hash; }

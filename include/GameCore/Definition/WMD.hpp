@@ -9,52 +9,29 @@ namespace GameCore::Definition {
 
 class WMD : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2277930
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x20e3280
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x2319960
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2319e90
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_WeaponTypeHash; }
-    // Linux XP2 RVA 0x28e0df0
-    [[nodiscard]] bool IsAffectBuildings() const { return m_AffectBuildings; }
-    // Linux XP2 RVA 0x2277940
-    void SetIsAffectBuildings(bool affectBuildings) { m_AffectBuildings = affectBuildings; }
-    // Linux XP2 RVA 0x28e0e00
-    [[nodiscard]] bool IsAffectImprovements() const { return m_AffectImprovements; }
-    // Linux XP2 RVA 0x2277950
-    void SetIsAffectImprovements(bool affectImprovements) { m_AffectImprovements = affectImprovements; }
-    // Linux XP2 RVA 0x28e0de0
-    [[nodiscard]] bool IsAffectPopulation() const { return m_AffectPopulation; }
-    // Linux XP2 RVA 0x2277960
-    void SetIsAffectPopulation(bool affectPopulation) { m_AffectPopulation = affectPopulation; }
-    // Linux XP2 RVA 0x2277970
-    void SetIsAffectResources(bool affectResources) { m_AffectResources = affectResources; }
-    // Linux XP2 RVA 0x28e0e10
-    [[nodiscard]] bool IsAffectRoutes() const { return m_AffectRoutes; }
-    // Linux XP2 RVA 0x2277980
-    void SetIsAffectRoutes(bool affectRoutes) { m_AffectRoutes = affectRoutes; }
-    // Linux XP2 RVA 0x28e0e20
-    [[nodiscard]] bool IsAffectUnits() const { return m_AffectUnits; }
-    // Linux XP2 RVA 0x2277990
-    void SetIsAffectUnits(bool affectUnits) { m_AffectUnits = affectUnits; }
-    // Linux XP2 RVA 0x20df540
-    [[nodiscard]] std::int32_t GetBlastRadius() const { return m_BlastRadius; }
-    // Linux XP2 RVA 0x22779a0
-    void SetBlastRadius(std::int32_t blastRadius) { m_BlastRadius = blastRadius; }
-    // Linux XP2 RVA 0x28e0e90
-    [[nodiscard]] std::int32_t GetFalloutDuration() const { return m_FalloutDuration; }
-    // Linux XP2 RVA 0x22779b0
-    void SetFalloutDuration(std::int32_t falloutDuration) { m_FalloutDuration = falloutDuration; }
-    // Linux XP2 RVA 0x281fc30
-    [[nodiscard]] std::int32_t GetICBMStrikeRange() const { return m_ICBMStrikeRange; }
-    // Linux XP2 RVA 0x22779c0
-    void SetICBMStrikeRange(std::int32_t iCBMStrikeRange) { m_ICBMStrikeRange = iCBMStrikeRange; }
-    // Linux XP2 RVA 0x2b9cdd0
-    [[nodiscard]] std::int32_t GetMaintenance() const { return m_Maintenance; }
-    // Linux XP2 RVA 0x22779d0
-    void SetMaintenance(std::int32_t maintenance) { m_Maintenance = maintenance; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] bool IsAffectBuildings() const;
+    void SetIsAffectBuildings(bool affectBuildings);
+    [[nodiscard]] bool IsAffectImprovements() const;
+    void SetIsAffectImprovements(bool affectImprovements);
+    [[nodiscard]] bool IsAffectPopulation() const;
+    void SetIsAffectPopulation(bool affectPopulation);
+    void SetIsAffectResources(bool affectResources);
+    [[nodiscard]] bool IsAffectRoutes() const;
+    void SetIsAffectRoutes(bool affectRoutes);
+    [[nodiscard]] bool IsAffectUnits() const;
+    void SetIsAffectUnits(bool affectUnits);
+    [[nodiscard]] std::int32_t GetBlastRadius() const;
+    void SetBlastRadius(std::int32_t blastRadius);
+    [[nodiscard]] std::int32_t GetFalloutDuration() const;
+    void SetFalloutDuration(std::int32_t falloutDuration);
+    [[nodiscard]] std::int32_t GetICBMStrikeRange() const;
+    void SetICBMStrikeRange(std::int32_t iCBMStrikeRange);
+    [[nodiscard]] std::int32_t GetMaintenance() const;
+    void SetMaintenance(std::int32_t maintenance);
 
     const char * GetTypeName() const;
     void SetName(const char * name);

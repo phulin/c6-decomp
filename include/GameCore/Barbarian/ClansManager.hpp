@@ -7,6 +7,8 @@
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
 
+namespace Simulation { struct PlayerUnitProduction; }
+
 namespace Simulation {
 
 struct ClanEntry {

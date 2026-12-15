@@ -638,4 +638,7 @@ int32_t INotificationManager::lSendNotification(lua_State * L) {
     xp2::unimplemented(0x2cd0cc0);
 }
 
+// Linux XP2 RVA 0x2ce98d0
+const char* INotificationManager::GetInstanceName() { return "NotificationManager"; }
+
 } // namespace GameCore::Lua

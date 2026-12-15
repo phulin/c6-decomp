@@ -1,7 +1,9 @@
+#include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/XP2/Context/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 
 #include <algorithm>
 #include <iostream>

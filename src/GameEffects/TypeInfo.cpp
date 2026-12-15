@@ -1,11 +1,11 @@
 #include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 
 #include <cstdio>
 #include <cstring>
 
 namespace GameEffects {
 namespace {
-using namespace Simulation::Modifiers::Events;
 
 // Linux XP2 RVA 0x233cdc0
 void AssignOrClear(std::string& field, const char* text) {

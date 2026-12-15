@@ -47,4 +47,10 @@ int32_t IPlayerGovernors::lGetGovernorPointsSpent(lua_State * L) {
     xp2::unimplemented(0x2cd9ef0);
 }
 
+// Linux XP2 RVA 0x2cd9e00
+void IPlayerGovernors::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2cda050
+const char* IPlayerGovernors::GetTypeName() { return "PlayerGovernors"; }
+
 } // namespace GameCore::Lua

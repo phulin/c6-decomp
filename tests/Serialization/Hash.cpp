@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Project.hpp"
 #include "Serialization/Hash.hpp"
 #include "Serialization/CultureStream.hpp"
 #include "Serialization/TradeGraphStream.hpp"

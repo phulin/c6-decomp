@@ -60,8 +60,7 @@ protected:
     static int32_t lGetOneOffByID(lua_State* L);
     static int32_t lGetOneOffPlotsByID(lua_State* L);
 public:
-    // Linux XP2 RVA 0x2ce9dd0
-    static const char* GetInstanceName() { return "GameClimate"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

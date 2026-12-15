@@ -1,4 +1,6 @@
 #include "GameCore/AI/BehaviorTree/UpgradeUnitsNode.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"

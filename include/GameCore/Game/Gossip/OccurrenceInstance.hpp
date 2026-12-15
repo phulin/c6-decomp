@@ -127,7 +127,7 @@ void SendGossipToAi(const OccurrenceInstance<WMDData, GossipTypes::GOSSIP_WMD_BU
 bool Describe(const Occurrence&, const WMDStrikeData&, Localization::String&, const Player::Instance&, Localization::String&);
 
 // Linux XP2 template Gossip.SendGossipToAi
-inline void SendGossipToAi(const Occurrence&, Player::Instance&) {}
+void SendGossipToAi(const Occurrence&, Player::Instance&);
 
 } // namespace detail
 

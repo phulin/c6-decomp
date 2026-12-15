@@ -1,3 +1,6 @@
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/UnitEfficiencyManager.hpp"
 
 #include "GameCore/Definition/UnitAbility.hpp"

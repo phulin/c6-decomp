@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Terms.hpp"

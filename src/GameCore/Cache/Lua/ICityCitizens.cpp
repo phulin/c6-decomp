@@ -87,4 +87,10 @@ int32_t ICityCitizens::lIsDisfavoredYield(lua_State * L) {
     xp2::unimplemented(0x2776920);
 }
 
+// Linux XP2 RVA 0x2773e40
+const char* ICityCitizens::GetTypeName() { return "CacheCityCitizens"; }
+
+// Linux XP2 RVA 0x27767b0
+void ICityCitizens::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

@@ -1,8 +1,12 @@
 #pragma once
 
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Component.hpp"
+
+namespace GameCore::Game { class IInstance; }
 
 namespace GameCore::Game::Component {
+
+enum class VisualStateSequence : int;
 
 // Native base: public CoreComponent<GameCore::Game::IInstance>
 class IInstance : public Simulation::Components::CoreComponent<GameCore::Game::IInstance> {

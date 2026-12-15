@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 #include "GameCore/Combat/Results.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
@@ -41,12 +42,9 @@ using Site = Simulation::Movement::PlacementDistrict;
 
 // Loaded in collection order. The row's position is its collection index.
 struct PromotionClasses {
-    // Linux XP2 RVA 0x20a2f70
-    [[nodiscard]] Hash size() const { return static_cast<Hash>(hashes.size()); }
-    // Linux XP2 RVA 0x20a2f60
-    [[nodiscard]] Hash GetCount() const { return size(); }
-    // Linux XP2 RVA 0x20e9c30
-    [[nodiscard]] const Hash* At(Hash i) const { return i < size() ? &hashes[i] : nullptr; }
+    [[nodiscard]] Hash size() const;
+    [[nodiscard]] Hash GetCount() const;
+    [[nodiscard]] const Hash* At(Hash i) const;
     std::vector<Hash> hashes{};
     [[nodiscard]] const Hash* Find(Hash index_or_hash) const;
     [[nodiscard]] Id GetTypeIndex(Hash index_or_hash) const;

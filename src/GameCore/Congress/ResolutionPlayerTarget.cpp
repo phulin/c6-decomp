@@ -290,4 +290,7 @@ Serialization::IStream & ResolutionPlayerTarget::Read(Serialization::IStream & l
     xp2::unimplemented(0x2c58ac0);
 }
 
+// Linux XP2 RVA 0x2c58480
+const char* ResolutionPlayerTarget::GetResolutionTypeString() const { return "PlayerType"; }
+
 } // namespace GameCore::Congress

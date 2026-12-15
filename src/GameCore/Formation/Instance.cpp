@@ -1,3 +1,6 @@
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/Formation/Instance.hpp"
 
@@ -807,3 +810,15 @@ FormArmy::~FormArmy() = default;
 FormCorps::~FormCorps() = default;
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::SharedParameters {
+
+void SingleUnit::WritePayload(std::ostream& out, const Simulation::UnitCommands::Codec& codec) const {
+    codec.WriteUnit(out, target, modifiers);
+}
+
+void SingleUnit::ReadPayload(std::istream& in, const Simulation::UnitCommands::Codec& codec) {
+    codec.ReadUnit(in, target, modifiers);
+}
+
+} // namespace GameCore::SharedParameters

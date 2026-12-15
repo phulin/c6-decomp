@@ -271,7 +271,7 @@ struct WorkingNode {
 
     void Clear();
     void PushChild(const WorkingNode& child);
-    [[nodiscard]] Simulation::PlotCoord location() const { return {x, y}; }
+    [[nodiscard]] Simulation::PlotCoord location() const;
 
 public:
     // XP2 declaration 0x2a545d0
@@ -353,7 +353,7 @@ struct PathSearch {
     const GameCore::Map::IInstance* map = nullptr;
     std::optional<PlotCoord> formation_location{}, final_destination{};
 
-    [[nodiscard]] PlotCoord FormationLocation() const { return formation_location.value_or(origin); }
+    [[nodiscard]] PlotCoord FormationLocation() const;
 
     [[nodiscard]] std::int32_t GetOwner() const;
     [[nodiscard]] std::int32_t GetDomainType() const;
@@ -513,8 +513,7 @@ struct Unit {
     [[nodiscard]] std::vector<std::int32_t> GetInvalidTerrains() const;
     [[nodiscard]] bool GetInvalidTerrain(std::int32_t index) const;
     [[nodiscard]] bool IsCargo() const;
-    // Linux XP2 RVA 0x2b5cb10
-    [[nodiscard]] bool NeedsAttention() const noexcept { return needs_attention; }
+    [[nodiscard]] bool NeedsAttention() const noexcept;
     void SetNeedsAttention(bool value);
     [[nodiscard]] bool GetIgnoreTerrain(std::int32_t index) const;
     [[nodiscard]] bool GetIgnoreFeature(std::int32_t index) const;
@@ -551,7 +550,7 @@ namespace GameCore::Formation {
 
 struct Instance {
     Instance();
-    explicit Instance(std::vector<Simulation::Movement::Id> initial) : members(std::move(initial)) {}
+    explicit Instance(std::vector<Simulation::Movement::Id> initial);
     std::vector<Simulation::Movement::Id> members;
     std::int32_t remaining_q8 = 0;
     bool has_moved = false;
@@ -635,18 +634,16 @@ struct PathCallbacks {
     virtual ~PathCallbacks() = default;
     // Defaults represent absent delegates. In particular the two udFunc
     // dispatchers return one whole point for a missing cost or predicate.
-    virtual void PathInitialize() {}
-    virtual void PathUninitialize() {}
-    virtual bool PathNodeAdd(GameCore::Pathfinder::WorkingNode&, std::int32_t) { return true; }
-    virtual bool PathValid(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&) { return true; }
-    virtual std::int32_t PathCost(GameCore::Pathfinder::WorkingNode&, GameCore::Pathfinder::WorkingNode&) { return 256; }
-    virtual bool PathAdd(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&, std::int32_t) { return true; }
-    virtual bool PathDest(PlotCoord) const { return false; }
-    virtual bool PathDestValid(PlotCoord) const { return true; }
-    virtual std::int32_t PathNodeExtraChildrenCount(const GameCore::Pathfinder::WorkingNode&) const { return 0; }
-    virtual bool PathNodeGetExtraChildren(const GameCore::Pathfinder::WorkingNode&, std::int32_t, PlotCoord&) const {
-        return false;
-    }
+    virtual void PathInitialize();
+    virtual void PathUninitialize();
+    virtual bool PathNodeAdd(GameCore::Pathfinder::WorkingNode&, std::int32_t);
+    virtual bool PathValid(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&);
+    virtual std::int32_t PathCost(GameCore::Pathfinder::WorkingNode&, GameCore::Pathfinder::WorkingNode&);
+    virtual bool PathAdd(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&, std::int32_t);
+    virtual bool PathDest(PlotCoord) const;
+    virtual bool PathDestValid(PlotCoord) const;
+    virtual std::int32_t PathNodeExtraChildrenCount(const GameCore::Pathfinder::WorkingNode&) const;
+    virtual bool PathNodeGetExtraChildren(const GameCore::Pathfinder::WorkingNode&, std::int32_t, PlotCoord&) const;
 };
 
 }
@@ -766,9 +763,7 @@ struct TwoLayer : Instance {
     bool GenerateInstancePath(const Simulation::Movement::PathFormation* input, Simulation::PlotCoord from, Simulation::PlotCoord to,
                               std::uint32_t flags, bool reuse);
     bool GenerateInstancePath(const Simulation::Movement::PathFormation& input, Simulation::PlotCoord from, Simulation::PlotCoord to,
-                              std::uint32_t flags, bool reuse) {
-        return GenerateInstancePath(&input, from, to, flags, reuse);
-    }
+                              std::uint32_t flags, bool reuse);
     [[nodiscard]] bool isValid(Simulation::PlotCoord) const;
     [[nodiscard]] std::int32_t xRange(std::int32_t x) const;
     [[nodiscard]] std::int32_t yRange(std::int32_t y) const;
@@ -863,8 +858,7 @@ public:
 
 // A bound finder is borrowed until the pool changes.
 struct Movement {
-    // Linux XP2 RVA 0x2945f10
-    explicit Movement(GameCore::Pathfinder::TwoLayer::Execution execution) : execution(execution) {}
+    explicit Movement(GameCore::Pathfinder::TwoLayer::Execution execution);
     GameCore::Pathfinder::TwoLayer::Execution execution;
     const GameCore::Map::IInstance* map = nullptr;
     std::vector<std::unique_ptr<MovementPathFinder>> finders{};

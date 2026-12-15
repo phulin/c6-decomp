@@ -132,9 +132,7 @@ public:
 };
 
 struct Greeting : Instance {
-    void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) override {
-        FromVariants(*this, fields);
-    }
+    void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) override;
     ~Greeting() override;
     static constexpr Simulation::Diplomacy::Id statement_type = 0x7f2fc718;
     explicit Greeting(Simulation::Diplomacy::Id);
@@ -175,9 +173,7 @@ public:
 };
 
 struct FirstMeeting : Instance {
-    void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) override {
-        MeetingFromVariants(fields);
-    }
+    void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) override;
     ~FirstMeeting() override;
     explicit FirstMeeting(Simulation::Diplomacy::Id);
     static std::unique_ptr<Instance> Create(Simulation::Diplomacy::Id);

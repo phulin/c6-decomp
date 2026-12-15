@@ -32,7 +32,7 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Culture.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"

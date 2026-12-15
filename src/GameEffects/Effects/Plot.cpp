@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Plot.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -12,7 +13,6 @@
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/Player.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 
 #include <algorithm>
 

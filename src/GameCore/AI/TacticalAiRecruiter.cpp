@@ -1,4 +1,6 @@
 #include "GameCore/AI/TacticalAiRecruiter.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/Barbarian/Manager.hpp"

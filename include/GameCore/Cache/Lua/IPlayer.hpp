@@ -90,8 +90,7 @@ protected:
     // XP2 declaration 0x279b3a0
     static int32_t lGetProperties(lua_State * L);
 public:
-    // Linux XP2 RVA 0x279b3f0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     // XP2 declaration 0x279b400
     static void PushPlayer(lua_State * L, GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x279b420
@@ -105,8 +104,7 @@ public:
     // XP2 declaration 0x279b520
     static GameCore::PlayerTypes GetPlayerID(lua_State * L, int iIndex);
     IPlayer();
-    // Linux XP2 RVA 0x279b920
-    static const char* GetTypeName() { return "CachePlayer"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Cache::Lua

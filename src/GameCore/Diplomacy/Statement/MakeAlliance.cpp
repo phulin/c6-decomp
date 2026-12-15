@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Statement/MakeAlliance.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 
 namespace GameCore::Diplomacy::Statement {
@@ -45,5 +46,9 @@ bool MakeAlliance::GetNotificationText(Localization::String & kMessage, Localiza
 
 // Linux XP2 RVA 0x291a910
 MakeAlliance::~MakeAlliance() = default;
+
+void MakeAlliance::ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    FromVariants(*this, fields, wars);
+}
 
 } // namespace GameCore::Diplomacy::Statement

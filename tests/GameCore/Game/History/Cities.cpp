@@ -1,4 +1,5 @@
 #include "GameCore/Game/History/Cities.hpp"
+#include "GameCore/Unit/Activation.hpp"
 
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/City/Transfer.hpp"

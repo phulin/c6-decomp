@@ -1,10 +1,17 @@
 #include "GameEffects/Requirements/Resource.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Resources.hpp"
 
 namespace Simulation::Requirements {
+
+ResourceRequirement::ResourceRequirement(PlayerQueries queries, ResourceQueries& resources)
+    : PlayerRequirement(std::move(queries)), resources_(resources) {}
+
+ResourceTypeRequirement::ResourceTypeRequirement(PlayerQueries queries, ResourceQueries& resources, Int resource)
+    : ResourceRequirement(std::move(queries), resources), type_(resource) {}
 
 const GameCore::Player::Resources* ResourceRequirement::Stock(const PlayerView* p) const {
     if (!p) return nullptr;
@@ -20,6 +27,29 @@ bool ResourceTypeRequirement::Matches(const PlayerView* player, Int resource) co
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x2523750
+PlayerHasDesiredLuxury::PlayerHasDesiredLuxury(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources)
+    : Simulation::Requirements::ResourceRequirement(std::move(queries), resources) {}
+
+// Linux XP2 RVA 0x25294d0
+PlayerHasResourceVisibility::PlayerHasResourceVisibility(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources,
+    Int resource)
+    : Simulation::Requirements::ResourceTypeRequirement(std::move(queries), resources, resource) {}
+
+// Linux XP2 RVA 0x25c74d0
+PlayerHasResourceOwned::PlayerHasResourceOwned(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources,
+    Int resource)
+    : Simulation::Requirements::ResourceTypeRequirement(std::move(queries), resources, resource) {}
+
+// Linux XP2 RVA 0x2631460
+PlayerHasResourceImproved::PlayerHasResourceImproved(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources,
+    Int resource)
+    : Simulation::Requirements::ResourceTypeRequirement(std::move(queries), resources, resource) {}
 
 // Linux XP2 RVA 0x23811d0
 bool PlayerHasDesiredLuxury::OnInitialize(const Simulation::Requirements::Parameters&) {

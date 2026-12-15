@@ -1,4 +1,5 @@
 #include "GameCore/Game/History/ClimateTrade.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"

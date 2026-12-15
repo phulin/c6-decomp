@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AssignUnitProperty.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 #include "GameEffects/Effects/Property.hpp"
 #include "GameCore/City/Founding.hpp"

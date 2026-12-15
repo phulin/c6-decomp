@@ -809,4 +809,7 @@ int32_t IPlayerManager::lIsBarbarian(lua_State * L) {
     xp2::unimplemented(0x27a6460);
 }
 
+// Linux XP2 RVA 0x27a66b0
+const char* IPlayerManager::GetInstanceName() { return "PlayerManager"; }
+
 } // namespace GameCore::Cache::Lua

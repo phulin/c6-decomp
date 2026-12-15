@@ -1,4 +1,5 @@
 #include "EffectOwnerFixture.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"

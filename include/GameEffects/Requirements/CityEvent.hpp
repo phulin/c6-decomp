@@ -31,15 +31,14 @@ struct CityEventSignals {
 };
 
 struct CityHistoryRequirement : GameEffects::Requirements::ConstRequirement {
-    explicit CityHistoryRequirement(CityEventSignals& events) : events_(events) {}
+    explicit CityHistoryRequirement(CityEventSignals& events);
 protected:
     CityEventSignals& events_;
     const GameCore::City::Instance* City() const;
 };
 
 struct CityEventRequirement : RelationRequirement {
-    explicit CityEventRequirement(CityEventSignals& events)
-        : RelationRequirement(events.players, events.world), events_(events) {}
+    explicit CityEventRequirement(CityEventSignals& events);
 protected:
     CityEventSignals& events_;
 };
@@ -75,8 +74,7 @@ public:
 // Linux XP2 RVA 0x2379e90
 // Linux XP2 RVA 0x2379ef0
 struct FriendlyCityOccupied final : Simulation::Requirements::CityEventRequirement {
-    // Linux XP2 RVA 0x250e3c0
-    explicit FriendlyCityOccupied(Simulation::Requirements::CityEventSignals& events) : Simulation::Requirements::CityEventRequirement(events) {}
+    explicit FriendlyCityOccupied(Simulation::Requirements::CityEventSignals& events);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -89,8 +87,7 @@ public:
 // Linux XP2 RVA 0x23b00e0
 // Linux XP2 RVA 0x23b0140
 struct CityConverted final : Simulation::Requirements::CityEventRequirement {
-    // Linux XP2 RVA 0x25a6240
-    explicit CityConverted(Simulation::Requirements::CityEventSignals& events) : Simulation::Requirements::CityEventRequirement(events) {}
+    explicit CityConverted(Simulation::Requirements::CityEventSignals& events);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -103,8 +100,7 @@ public:
 // Linux XP2 RVA 0x23b3620
 // Linux XP2 RVA 0x23b3680
 struct CityLiberated final : Simulation::Requirements::CityEventRequirement {
-    // Linux XP2 RVA 0x25acb20
-    explicit CityLiberated(Simulation::Requirements::CityEventSignals& events) : Simulation::Requirements::CityEventRequirement(events) {}
+    explicit CityLiberated(Simulation::Requirements::CityEventSignals& events);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -119,8 +115,7 @@ public:
 // Linux XP2 RVA 0x23b3b60
 // Linux XP2 RVA 0x23b3c50
 struct CityOccupied final : Simulation::Requirements::CityEventRequirement {
-    // Linux XP2 RVA 0x25ad350
-    explicit CityOccupied(Simulation::Requirements::CityEventSignals& events) : Simulation::Requirements::CityEventRequirement(events) {}
+    explicit CityOccupied(Simulation::Requirements::CityEventSignals& events);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -138,8 +133,7 @@ public:
 // Linux XP2 RVA 0x23b41a0
 // Linux XP2 RVA 0x23b4220
 struct CityOwnerAllyIsAtWar final : Simulation::Requirements::CityEventRequirement {
-    // Linux XP2 RVA 0x25adbd0
-    explicit CityOwnerAllyIsAtWar(Simulation::Requirements::CityEventSignals& events) : Simulation::Requirements::CityEventRequirement(events) {}
+    explicit CityOwnerAllyIsAtWar(Simulation::Requirements::CityEventSignals& events);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -154,8 +148,7 @@ public:
 // Linux XP2 RVA 0x23b43e0
 // Linux XP2 RVA 0x23b4440
 struct CityRazed final : Simulation::Requirements::CityEventRequirement {
-    // Linux XP2 RVA 0x25ae3f0
-    explicit CityRazed(Simulation::Requirements::CityEventSignals& events) : Simulation::Requirements::CityEventRequirement(events) {}
+    explicit CityRazed(Simulation::Requirements::CityEventSignals& events);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;

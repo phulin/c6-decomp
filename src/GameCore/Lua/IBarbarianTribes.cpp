@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Lua/IBarbarianTribes.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 
@@ -60,5 +63,11 @@ int32_t IBarbarianTribes::lStartOperationWithCityTarget(lua_State* L) {
     }
     return luaL_error(L, "Barbarian operation services are not bound.");
 }
+
+// Linux XP2 RVA 0x2ca08b0
+void IBarbarianTribes::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2ca0a90
+const char* IBarbarianTribes::GetTypeName() { return "IBarbarianTribes"; }
 
 } // namespace GameCore::Lua

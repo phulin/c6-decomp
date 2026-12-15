@@ -8,8 +8,7 @@ class AutoVariableString : public eastl::string {
 public:
     // Linux XP2 RVA 0x1fcc9b0
     AutoVariableString() = default;
-    // Linux XP2 RVA 0x1fe2b40
-    AutoVariableString(const char* text) : eastl::string(text) {}
+    AutoVariableString(const char* text);
     // Linux XP2 RVA 0x1fe8dc0
     AutoVariableString(const AutoVariableString&) = default;
     // Linux XP2 RVA 0x1fe8ae0

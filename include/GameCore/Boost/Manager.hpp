@@ -7,6 +7,7 @@
 #include "GameCore/Map/IInstance.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
+namespace Simulation { struct City; }
 namespace GameCore::Map::Improvement { struct Builder; }
 namespace GameCore::Game { struct DiplomaticRelations; }
 namespace Simulation::Initialization { struct GrantPlayer; struct Initializer; }
@@ -178,7 +179,7 @@ struct Manager final : Simulation::Components::Component {
     std::vector<RequirementListener> requirements{};
     std::vector<Simulation::Research::BoostHandle> handles{};
 
-    void Initialize() override { Initialize(parent); }
+    void Initialize() override;
     void Initialize(Simulation::Research::BoostWorld*);
     void Uninitialize() override;
     void Reset();

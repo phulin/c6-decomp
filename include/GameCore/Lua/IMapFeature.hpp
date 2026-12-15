@@ -13,10 +13,8 @@ protected:
     static int32_t lGetDirection(lua_State * L);
     static int32_t lGetPlots(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cc5ec0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // Linux XP2 RVA 0x2cc5fc0
-    static const char* GetTypeName() { return "MapFeature"; }
+    static void HandleMissingInstance(lua_State* L);
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Lua

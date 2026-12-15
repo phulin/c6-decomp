@@ -7,11 +7,9 @@ namespace GameCore::Lua {
 
 class ICityCitizens : public GameCore::Lua::ScopedInstance<GameCore::Lua::ICityCitizens, GameCore::City::Citizens> {
 public:
-    // Linux XP2 RVA 0x2ca3090
-    static const char* GetTypeName() { return "CityCitizens"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
-    // Linux XP2 RVA 0x2ca44f0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     static int32_t lIsYieldFavored(lua_State * L);
     static int32_t lIsYieldDisfavored(lua_State * L);

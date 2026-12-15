@@ -1,6 +1,7 @@
 #include "GameCore/Configuration/Map/Instance.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Configuration/Utility.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
 
 #include <algorithm>
 #include <codecvt>
@@ -58,6 +59,8 @@ void set_path(PlotYield::PropertyMap& values, Hash key, const char16_t* path) {
 }
 
 namespace GameCore::Configuration::Map {
+
+Simulation::PlotYield::PropertyMap& Instance::EditValues() { return *values; }
 
 // Linux XP2 RVA 0x28ea2c0
 Instance::Instance() { Reset(); }

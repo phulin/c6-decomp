@@ -1,4 +1,5 @@
 #include "GameCore/AI/AdjustPillageImprovementModEffect.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"

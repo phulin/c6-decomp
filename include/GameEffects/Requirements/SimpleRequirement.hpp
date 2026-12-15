@@ -89,12 +89,10 @@ using StateChanged = Signal<const Source*, GameEffects::RequirementState, GameEf
 
 struct ModifierObject : GameEffects::IModifierObject {
     using GameEffects::IModifierObject::QueryInterface;
-    explicit ModifierObject(std::int32_t id = 0) : instance_id(id) {}
-    Simulation::Modifiers::ObjectTypeId GetTypeId() const override { return {}; }
-    GameEffects::IModifierObjectInterface* QueryInterface(const GameEffects::ModifierObjectInterfaceTypeId&, bool) override {
-        return nullptr;
-    }
-    int GetInstanceId() const override { return instance_id; }
+    explicit ModifierObject(std::int32_t id = 0);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
+    GameEffects::IModifierObjectInterface* QueryInterface(const GameEffects::ModifierObjectInterfaceTypeId&, bool) override;
+    int GetInstanceId() const override;
     std::int32_t instance_id;
 };
 using Object = GameEffects::IRequirement::Object;
@@ -107,9 +105,8 @@ namespace GameEffects {
 // Linux XP2 RVA 0x2430cb0
 struct SimpleRequirementDefinition : GameEffects::IRequirementDefinition {
     SimpleRequirementDefinition() = default;
-    SimpleRequirementDefinition(std::int32_t weight, bool inverse = false, bool persistent = false, bool triggered = false)
-        : progress_weight(weight), inverse(inverse), persistent(persistent), triggered(triggered) {}
-    SimpleRequirementDefinition(std::string name, std::uint32_t type) : id(std::move(name)), type(type) {}
+    SimpleRequirementDefinition(std::int32_t weight, bool inverse = false, bool persistent = false, bool triggered = false);
+    SimpleRequirementDefinition(std::string name, std::uint32_t type);
 
     std::string id{};
     std::uint32_t type = 0;
@@ -124,16 +121,11 @@ struct SimpleRequirementDefinition : GameEffects::IRequirementDefinition {
     static SimpleRequirementDefinition Create(std::string&&, std::uint32_t type, std::int32_t impact,
                              std::int32_t likeliness, std::int32_t weight, bool inverse,
                              bool persistent, bool reverse, bool triggered, Simulation::Modifiers::ModifierArguments&&);
-    // Linux XP2 RVA 0x233b690
-    const GameEffects::ArgumentList& GetArguments() const override { return arguments; }
-    // Linux XP2 RVA 0x233b6a0
-    GameEffects::ArgumentList& EditArguments() override { return arguments; }
-    // Linux XP2 RVA 0x233b6b0
-    std::int32_t GetImpact() const override { return impact; }
-    // Linux XP2 RVA 0x233b6c0
-    std::int32_t GetLikeliness() const override { return likeliness; }
-    // Linux XP2 RVA 0x233b700
-    bool IsReverse() const override { return reverse; }
+    const GameEffects::ArgumentList& GetArguments() const override;
+    GameEffects::ArgumentList& EditArguments() override;
+    std::int32_t GetImpact() const override;
+    std::int32_t GetLikeliness() const override;
+    bool IsReverse() const override;
 
     [[nodiscard]] const std::string& GetId() const override;
     [[nodiscard]] std::uint32_t GetTypeId() const override;
@@ -235,7 +227,7 @@ public:
     void Deactivate() override;
     [[nodiscard]] bool IsActive() const override;
     [[nodiscard]] bool IsEphemeral() const override;
-    GameEffects::RequirementState Test() { return GetState(); }
+    GameEffects::RequirementState Test();
     void SetState(GameEffects::RequirementState);
     void ForceState(GameEffects::RequirementState) override;
     [[nodiscard]] static GameEffects::RequirementState Inverse(GameEffects::RequirementState);
@@ -273,8 +265,7 @@ namespace GameEffects {
 // Linux XP2 RVA 0x2430d00
 struct SimpleRequirementSetDefinition : GameEffects::IRequirementSetDefinition {
     SimpleRequirementSetDefinition() = default;
-    SimpleRequirementSetDefinition(std::vector<std::string> members, std::string name = {}, std::uint32_t type = 0)
-        : id(std::move(name)), type(type), members(std::move(members)) {}
+    SimpleRequirementSetDefinition(std::vector<std::string> members, std::string name = {}, std::uint32_t type = 0);
     static SimpleRequirementSetDefinition Create(std::string&&, std::uint32_t type, std::vector<std::string>&&);
     std::string id{};
     std::uint32_t type = 0;

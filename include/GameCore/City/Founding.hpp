@@ -1,6 +1,13 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Rules/Placement/ExpelOptions.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Treasury.hpp"
 #include "GameCore/City/Instance/BuildingYields.hpp"
 
 #include "FAutoArchive.hpp"
@@ -8,13 +15,18 @@
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Configuration/Player/SlotOrder.hpp"
+#include "GameCore/Unit/Operations/SkipTurn.hpp"
+#include "Simulation/Initialization/Types.hpp"
+#include "GameCore/City/Trade.hpp"
 
 #include <deque>
+#include <set>
 #include <string>
 #include <vector>
 
+namespace Simulation { struct PlayerBuildingProduction; struct BuildingStats; }
+namespace Simulation::Initialization { struct Initializer; struct StartingGrants; struct UnitType; }
 namespace GameCore::Reporting::Notification { struct PromoteUnit; }
 namespace GameEffects::Objects { struct ModifierObject; }
 namespace Simulation::CityTransfer { struct World; }
@@ -545,28 +557,6 @@ enum class Step {
 };
 
 }
-
-namespace GameCore::Rules::Placement {
-
-struct ExpelOptions {
-    using Failure = std::function<Simulation::FoundCity::Id(GameCore::Unit::Instance*, Simulation::PlotCoord, ExpelOptions*)>;
-    using Check = std::function<bool(ExpelOptions*, const GameCore::Map::IInstance::Plot*, const GameCore::Unit::Instance*,
-                                     const Simulation::Initialization::UnitType*)>;
-    Simulation::FoundCity::Id mode, filter, reason;
-    Failure failure{};
-    Check check{};
-    GameCore::Player::ComponentID expeller{-1, 0, UINT32_MAX}, expelled{-1, 0, UINT32_MAX};
-    ExpelOptions();
-    void SetExpeller(GameCore::Player::ComponentID);
-    void SetFailureAction(Simulation::FoundCity::Id);
-    void Clear();
-
-public:
-    // XP2 declaration 0x2882f80
-    void Destruct();
-};
-
-} // namespace GameCore::Rules::Placement
 
 namespace GameCore::City {
 

@@ -1,9 +1,13 @@
 #include "GameEffects/Requirements/Trade.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 
 namespace Simulation::Trade {
+
+RouteCondition::RouteCondition(RouteQueries queries) : queries_(std::move(queries)) {}
+
 namespace req = Requirements;
 
 bool RouteQueries::Register(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name) const {
@@ -22,6 +26,10 @@ bool RouteQueries::Register(GameEffects::RequirementSystem& system, std::uint32_
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x25a4fe0
+AllianceCityHasRouteBetweenAllies::AllianceCityHasRouteBetweenAllies(Simulation::Trade::RouteQueries queries)
+    : queries_(std::move(queries)) {}
 
 // Linux XP2 RVA 0x23af9d0
 std::string_view AllianceCityHasRouteBetweenAllies::GetTypeName() {

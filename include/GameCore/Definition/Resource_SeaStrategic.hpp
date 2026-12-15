@@ -9,24 +9,15 @@ namespace GameCore::Definition {
 
 class Resource_SeaStrategic : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x226cd20
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22fedf0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x226cd30
-    void SetDuel(std::int32_t duel) { m_Duel = duel; }
-    // Linux XP2 RVA 0x226cd40
-    void SetHuge(const std::optional<std::int32_t>& huge) { m_Huge = huge; }
-    // Linux XP2 RVA 0x226cd50
-    void SetLarge(const std::optional<std::int32_t>& large) { m_Large = large; }
-    // Linux XP2 RVA 0x226cd60
-    void SetMapArgument(std::int32_t mapArgument) { m_MapArgument = mapArgument; }
-    // Linux XP2 RVA 0x226cd70
-    void SetSmall(const std::optional<std::int32_t>& small_) { m_Small = small_; }
-    // Linux XP2 RVA 0x226cd80
-    void SetStandard(const std::optional<std::int32_t>& standard) { m_Standard = standard; }
-    // Linux XP2 RVA 0x226cd90
-    void SetTiny(const std::optional<std::int32_t>& tiny) { m_Tiny = tiny; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetDuel(std::int32_t duel);
+    void SetHuge(const std::optional<std::int32_t>& huge);
+    void SetLarge(const std::optional<std::int32_t>& large);
+    void SetMapArgument(std::int32_t mapArgument);
+    void SetSmall(const std::optional<std::int32_t>& small_);
+    void SetStandard(const std::optional<std::int32_t>& standard);
+    void SetTiny(const std::optional<std::int32_t>& tiny);
 
     Resource_SeaStrategic();
     virtual ~Resource_SeaStrategic();

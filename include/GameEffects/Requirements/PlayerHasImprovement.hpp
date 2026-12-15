@@ -38,7 +38,7 @@ public:
     // Linux XP2 RVA 0x2383180
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_IMPROVEMENT"; }
     ~PlayerHasImprovement() override;
-    void Bind(Simulation::Requirements::ImprovementConditions& data) { data_ = &data; }
+    void Bind(Simulation::Requirements::ImprovementConditions& data);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnImprovementConstructedOrDestroyed(const GameEffects::ImprovementReference&);

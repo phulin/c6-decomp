@@ -18,19 +18,13 @@ public:
     const District* m_DistrictReference{};
     const District* m_MutuallyExclusiveDistrictReference{};
 
-    // Linux XP2 RVA 0x228eb40
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x223f7c0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22e8b30
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2299eb0
-    void SetDistrictReference(const District* districtReference) { m_DistrictReference = districtReference; }
-    // Linux XP2 RVA 0x2299ee0
-    void SetMutuallyExclusiveDistrictReference(const District* mutuallyExclusiveDistrictReference) { m_MutuallyExclusiveDistrictReference = mutuallyExclusiveDistrictReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetDistrictReference(const District* districtReference);
+    void SetMutuallyExclusiveDistrictReference(const District* mutuallyExclusiveDistrictReference);
 
-    // Linux XP2 RVA 0x285fcd0
-    [[nodiscard]] const District* GetMutuallyExclusiveDistrictReference() const { return m_MutuallyExclusiveDistrictReference; }
+    [[nodiscard]] const District* GetMutuallyExclusiveDistrictReference() const;
 
     void SetDistrict(const char * district);
     void SetMutuallyExclusiveDistrict(const char * mutuallyExclusiveDistrict);

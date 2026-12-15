@@ -22,8 +22,8 @@ public:
     // XP2 declaration 0x21d8620
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    auto& yieldPriorities() { return m_yieldPriorities; }
-    auto& pseudoYieldPriorities() { return m_pseudoYieldPriorities; }
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& yieldPriorities();
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& pseudoYieldPriorities();
     VictoryStrategy();
     ~VictoryStrategy() override;
     void Initialize(GameCore::Player::Instance * player);

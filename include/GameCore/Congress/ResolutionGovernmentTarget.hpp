@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c631e0
     ~ResolutionGovernmentTarget() = default;
 
-    // Linux XP2 RVA 0x2c5ad90
-    const char* GetResolutionTypeString() const override { return "GovernmentType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c5adf0
     String::Basic GetTargetStringForUI() const override;

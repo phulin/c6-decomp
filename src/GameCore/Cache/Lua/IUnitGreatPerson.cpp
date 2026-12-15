@@ -310,4 +310,10 @@ int32_t IUnitGreatPerson::lHasPassiveEffect(lua_State * L) {
     xp2::unimplemented(0x27b0fc0);
 }
 
+// Linux XP2 RVA 0x27af6c0
+const char* IUnitGreatPerson::GetTypeName() { return "CacheUnitGreatPerson"; }
+
+// Linux XP2 RVA 0x27b0ab0
+void IUnitGreatPerson::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

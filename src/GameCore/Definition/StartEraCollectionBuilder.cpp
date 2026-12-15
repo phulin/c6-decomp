@@ -1,5 +1,5 @@
 #include "Database/Interfaces.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Definition/StartEra.hpp"
 #include <memory>
 #include "GameCore/Definition/StartEraCollectionBuilder.hpp"
 

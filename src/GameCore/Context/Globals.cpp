@@ -1,3 +1,4 @@
+#include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"

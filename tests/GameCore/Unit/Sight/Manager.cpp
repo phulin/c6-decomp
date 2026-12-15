@@ -1,4 +1,6 @@
 #include "BehaviorTreeGame.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "DefinitionContext.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Definitions/Functions.hpp"

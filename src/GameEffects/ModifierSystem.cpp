@@ -1,6 +1,6 @@
 #include "GameEffects/FactoryRepository.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 
 #include <bit>
 #include <unordered_set>

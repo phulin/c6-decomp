@@ -23,31 +23,19 @@ public:
     const District* m_DistrictReference{};
     const Era* m_EraReference{};
 
-    // Linux XP2 RVA 0x2286010
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x226f650
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2307c30
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x226f660
-    void SetIsMinorOnly(bool minorOnly) { m_MinorOnly = minorOnly; }
-    // Linux XP2 RVA 0x23211d0
-    void SetBuildingReference(const Building* buildingReference) { m_BuildingReference = buildingReference; }
-    // Linux XP2 RVA 0x2321200
-    void SetDifficultyReference(const Difficulty* difficultyReference) { m_DifficultyReference = difficultyReference; }
-    // Linux XP2 RVA 0x2321230
-    void SetDistrictReference(const District* districtReference) { m_DistrictReference = districtReference; }
-    // Linux XP2 RVA 0x2321260
-    void SetEraReference(const Era* eraReference) { m_EraReference = eraReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetIsMinorOnly(bool minorOnly);
+    void SetBuildingReference(const Building* buildingReference);
+    void SetDifficultyReference(const Difficulty* difficultyReference);
+    void SetDistrictReference(const District* districtReference);
+    void SetEraReference(const Era* eraReference);
 
-    // Linux XP2 RVA 0x2b2c670
-    [[nodiscard]] const Building* GetBuildingReference() const { return m_BuildingReference; }
-    // Linux XP2 RVA 0x2b2c690
-    [[nodiscard]] const Difficulty* GetDifficultyReference() const { return m_DifficultyReference; }
-    // Linux XP2 RVA 0x2b2c680
-    [[nodiscard]] const District* GetDistrictReference() const { return m_DistrictReference; }
-    // Linux XP2 RVA 0x2b2c6a0
-    [[nodiscard]] bool IsMinorOnly() const { return m_MinorOnly; }
+    [[nodiscard]] const Building* GetBuildingReference() const;
+    [[nodiscard]] const Difficulty* GetDifficultyReference() const;
+    [[nodiscard]] const District* GetDistrictReference() const;
+    [[nodiscard]] bool IsMinorOnly() const;
 
     void SetBuilding(const char * building);
     void SetDistrict(const char * district);

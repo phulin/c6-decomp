@@ -205,4 +205,7 @@ int32_t IMapAreas::lGetLandCount(lua_State * L) {
     xp2::unimplemented(0x2cc5860);
 }
 
+// Linux XP2 RVA 0x2ce90e0
+const char* IMapAreas::GetInstanceName() { return "Areas"; }
+
 } // namespace GameCore::Lua

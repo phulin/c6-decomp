@@ -1,4 +1,6 @@
 #include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/Targets.hpp"

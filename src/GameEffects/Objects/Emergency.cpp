@@ -1,4 +1,7 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
 
 #include <bit>

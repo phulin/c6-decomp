@@ -107,13 +107,13 @@ public:
 
     Parameters() = default;
     Parameters(std::initializer_list<Entry>);
-    auto begin() const { return entries.begin(); }
-    auto end() const { return entries.end(); }
-    auto size() const { return entries.size(); }
-    bool empty() const { return entries.empty(); }
-    void clear() { entries.clear(); }
+    std::vector<Entry>::const_iterator begin() const;
+    std::vector<Entry>::const_iterator end() const;
+    std::size_t size() const;
+    bool empty() const;
+    void clear();
     std::vector<Entry>::const_iterator find(Hash) const;
-    bool contains(Hash key) const { return find(key) != end(); }
+    bool contains(Hash key) const;
     const Value& at(Hash) const;
     Value& operator[](Hash);
     void set(Entry);
@@ -142,16 +142,14 @@ struct Request {
 };
 
 struct BaseHandler {
-    // Linux XP2 RVA 0x26a4db0
-    [[nodiscard]] virtual bool CanBeInterrupted() const { return false; }
-    // Linux XP2 RVA 0x2b56010
-    virtual bool Deactivate() { return true; }
+    [[nodiscard]] virtual bool CanBeInterrupted() const;
+    virtual bool Deactivate();
     Simulation::PlayerOperations::Operation type;
     Simulation::PlayerOperations::Id player = -1;
     Simulation::PlayerOperations::Parameters parameters{};
 
     BaseHandler();
-    explicit BaseHandler(Simulation::PlayerOperations::Operation operation) : BaseHandler() { type = operation; }
+    explicit BaseHandler(Simulation::PlayerOperations::Operation operation);
     virtual ~BaseHandler();
     Simulation::PlayerOperations::Operation GetType() const;
     void Initialize(Simulation::PlayerOperations::Id, const Simulation::PlayerOperations::Parameters&);
@@ -266,9 +264,7 @@ struct Archaeology {
     std::function<void()> unsubscribe_home{};
 
     Archaeology();
-    Archaeology(Simulation::PlayerOperations::Hash parent, Simulation::PlayerOperations::Hash city, Simulation::PlayerOperations::Id building, Simulation::PlayerOperations::Id record, Simulation::PlayerOperations::Id great_work, bool pending, bool sea = false)
-        : unit(parent), home_city(city), home_building(building), artifact(record), work(great_work),
-          choosing(pending), can_extract_sea(sea) {}
+    Archaeology(Simulation::PlayerOperations::Hash parent, Simulation::PlayerOperations::Hash city, Simulation::PlayerOperations::Id building, Simulation::PlayerOperations::Id record, Simulation::PlayerOperations::Id great_work, bool pending, bool sea = false);
     Archaeology(const Archaeology&) = default;
     Archaeology& operator=(const Archaeology&) = default;
     Archaeology(Archaeology&&) = default;

@@ -304,4 +304,10 @@ int32_t IPlayerCities::lIsCityWithinRange(lua_State * L) {
 // Linux XP2 RVA 0x279f170
 IPlayerCities::IPlayerCities() = default;
 
+// Linux XP2 RVA 0x279e980
+const char* IPlayerCities::GetTypeName() { return "CachePlayerCities"; }
+
+// Linux XP2 RVA 0x279ecb0
+void IPlayerCities::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

@@ -9,6 +9,10 @@
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x251a5c0
+PlayerEnvironment::PlayerEnvironment(Simulation::Requirements::ScenarioBindings& data)
+    : Simulation::Requirements::ScenarioRequirement(data) {}
+
 // Linux XP2 RVA 0x237db30
 void PlayerEnvironment::GetTypeInfo(GameEffects::TypeInfo&) {}
 

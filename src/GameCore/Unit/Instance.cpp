@@ -1,10 +1,19 @@
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Rebase.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
 namespace GameCore::Unit {
+
+Instance::Archive::Fields::Fields(const Fields&) {}
+
+Instance::Archive::Fields& Instance::Archive::Fields::operator=(const Fields&) {
+    bound.reset();
+    return *this;
+}
 
 // Linux XP2 RVA 0x2c29b40
 std::shared_ptr<GameEffects::Objects::ModifierObject> Instance::GetModifierObject() const {

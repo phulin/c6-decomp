@@ -306,4 +306,7 @@ Serialization::IStream & ResolutionUnitOperationTarget::Read(Serialization::IStr
     xp2::unimplemented(0x2c5f270);
 }
 
+// Linux XP2 RVA 0x2c5ec00
+const char* ResolutionUnitOperationTarget::GetResolutionTypeString() const { return "OperationType"; }
+
 } // namespace GameCore::Congress

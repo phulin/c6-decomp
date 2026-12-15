@@ -32,3 +32,26 @@ const char* Visibility::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x229c650
+    [[nodiscard]] std::int32_t Visibility::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22777b0
+    void Visibility::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x23178b0
+    void Visibility::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2317de0
+    [[nodiscard]] std::uint32_t Visibility::GetTypeHash() const { return m_VisibilityTypeHash; }
+
+    // Linux XP2 RVA 0x22777c0
+    void Visibility::SetIsRevealAgendas(bool revealAgendas) { m_RevealAgendas = revealAgendas; }
+
+    // Linux XP2 RVA 0x29fba50
+    [[nodiscard]] std::uint32_t Visibility::GetCollectionIndex() const { return m_CollectionIndex; }
+
+}

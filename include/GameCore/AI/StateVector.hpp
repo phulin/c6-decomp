@@ -46,7 +46,7 @@ public:
     StateVector();
     void Initialize(int numPlayers);
     void Execute(const uint32_t nThreadID) override;
-    unsigned size() const { return m_states.size(); }
+    unsigned size() const;
 private:
     DiploStateVector m_states;  // 0x28
     bool m_isUpdated = false;  // 0x3250

@@ -1,12 +1,14 @@
 #pragma once
 
 #include "GameCore/Fractal/Instance.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Map/Script.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Game/Components.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Unit/RockBand.hpp"

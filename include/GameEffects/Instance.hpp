@@ -4,7 +4,7 @@
 #include "GameEffects/Memory/Allocator.hpp"
 #include "XP2/Types.hpp"
 #include "GameEffects/ProposedCombat.hpp"
-#include "GameEffects/Effects/CityFounding.hpp"
+#include "GameEffects/GameEvents.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 
 #include <memory>
@@ -20,8 +20,7 @@ namespace GameEffects {
 class Instance;
 
 struct MetaDataProvider {
-    // Linux XP2 RVA 0x232eab0
-    explicit MetaDataProvider(Instance& instance) : owner(instance) {}
+    explicit MetaDataProvider(Instance& instance);
     Instance& owner;
 
 public:
@@ -40,8 +39,7 @@ public:
 };
 
 struct TextProvider {
-    // Linux XP2 RVA 0x233b940
-    explicit TextProvider(Instance& instance) : owner(instance) {}
+    explicit TextProvider(Instance& instance);
     Instance& owner;
 
 public:
@@ -96,8 +94,7 @@ public:
 namespace Simulation::Modifiers {
 
 struct Validation {
-    // Linux XP2 RVA 0x233d5b0
-    explicit Validation(GameEffects::Instance& instance) : owner(instance) {}
+    explicit Validation(GameEffects::Instance& instance);
     GameEffects::Instance& owner;
 };
 
@@ -114,8 +111,7 @@ struct DatabaseUtility {
 
     using DefinitionList = std::vector<Simulation::Modifiers::Definition, GameEffects::Memory::Allocator<Simulation::Modifiers::Definition>>;
 
-    // Linux XP2 RVA 0x23cab80
-    DatabaseUtility(ModifierSystem& m, RequirementSystem& r) : modifiers(m), requirements(r) {}
+    DatabaseUtility(ModifierSystem& m, RequirementSystem& r);
     void Initialize();
     ModifierSystem& modifiers;
     RequirementSystem& requirements;
@@ -190,45 +186,29 @@ public:
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;
     void Initialize();
-    Simulation::Modifiers::UnitServices* units() const { return units_.get(); }
-    ObjectPool& pool() { return pool_; }
-    const auto& dynamicModifierTypes() const { return bindings_.modifiers.rows; }
-    Simulation::Diplomacy::DiplomacyEffectContext* diplomacy() const { return bindings_.diplomacy; }
+    Simulation::Modifiers::UnitServices* units() const;
+    ObjectPool& pool();
+    const std::vector<Simulation::Modifiers::DynamicModifierType>& dynamicModifierTypes() const;
+    Simulation::Diplomacy::DiplomacyEffectContext* diplomacy() const;
 
-    // Linux XP2 RVA 0x23291c0
-    ModifierSystem& GetModifierSystem() { return modifiers_; }
-    // Linux XP2 RVA 0x23291d0
-    const ModifierSystem& GetModifierSystem() const { return modifiers_; }
-    // Linux XP2 RVA 0x23291e0
-    RequirementSystem& GetRequirementSystem() { return requirements_; }
-    // Linux XP2 RVA 0x23291f0
-    const RequirementSystem& GetRequirementSystem() const { return requirements_; }
+    ModifierSystem& GetModifierSystem();
+    const ModifierSystem& GetModifierSystem() const;
+    RequirementSystem& GetRequirementSystem();
+    const RequirementSystem& GetRequirementSystem() const;
     GameCore::Game::Signals& GetSignals();
     const GameCore::Game::Signals& GetSignals() const;
-    // Linux XP2 RVA 0x2329220
-    Simulation::Modifiers::GameEventHandler& GetGameEventHandler() { return events_; }
-    // Linux XP2 RVA 0x2329230
-    const Simulation::Modifiers::GameEventHandler& GetGameEventHandler() const { return events_; }
-    // Linux XP2 RVA 0x2329240
-    MetaDataProvider& GetMetaDataProvider() { return metadata_; }
-    // Linux XP2 RVA 0x2329250
-    const MetaDataProvider& GetMetaDataProvider() const { return metadata_; }
-    // Linux XP2 RVA 0x2329260
-    TextProvider& GetTextProvider() { return text_; }
-    // Linux XP2 RVA 0x2329270
-    const TextProvider& GetTextProvider() const { return text_; }
-    // Linux XP2 RVA 0x2329280
-    DatabaseUtility& GetDatabaseUtility() { return database_; }
-    // Linux XP2 RVA 0x2329290
-    const DatabaseUtility& GetDatabaseUtility() const { return database_; }
-    // Linux XP2 RVA 0x23292a0
-    CombatProposals& GetCombatProposals() { return combat_; }
-    // Linux XP2 RVA 0x23292b0
-    const CombatProposals& GetCombatProposals() const { return combat_; }
-    // Linux XP2 RVA 0x23292c0
-    PlotYields& GetPlotYields() { return *plots_; }
-    // Linux XP2 RVA 0x23292d0
-    const PlotYields& GetPlotYields() const { return *plots_; }
+    Simulation::Modifiers::GameEventHandler& GetGameEventHandler();
+    const Simulation::Modifiers::GameEventHandler& GetGameEventHandler() const;
+    MetaDataProvider& GetMetaDataProvider();
+    const MetaDataProvider& GetMetaDataProvider() const;
+    TextProvider& GetTextProvider();
+    const TextProvider& GetTextProvider() const;
+    DatabaseUtility& GetDatabaseUtility();
+    const DatabaseUtility& GetDatabaseUtility() const;
+    CombatProposals& GetCombatProposals();
+    const CombatProposals& GetCombatProposals() const;
+    PlotYields& GetPlotYields();
+    const PlotYields& GetPlotYields() const;
 private:
     ObjectPool& pool_;
     Simulation::Modifiers::EffectBindings bindings_;

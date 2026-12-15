@@ -1,9 +1,10 @@
 #pragma once
 
 #include "GameCore/Map/Plot/Yields.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
+namespace Simulation::Initialization { struct StartingGrants; }
+namespace Simulation { struct TurnUnit; }
 namespace GameCore::Barbarian { struct Manager; }
 namespace Simulation::Contact { struct Manager; }
 namespace Simulation::Relics { struct Player; }

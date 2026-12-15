@@ -9,16 +9,11 @@ namespace GameCore::Definition {
 
 class CityEvent : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x210e160
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2228460
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x210e150
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22b53a0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22b58c0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EventTypeHash; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetEventType(const char * eventType);
     CityEvent();

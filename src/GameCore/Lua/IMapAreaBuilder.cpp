@@ -21,4 +21,7 @@ void IMapAreaBuilder::RegisterMembers(lua_State* L) {
     RegisterMethod(L, lCalculate, "Calculate");
 }
 
+// Linux XP2 RVA 0x2ce9360
+const char* IMapAreaBuilder::GetInstanceName() { return "AreaBuilder"; }
+
 } // namespace GameCore::Lua

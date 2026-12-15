@@ -8,8 +8,7 @@ namespace GameCore::Cache::Lua {
 class IGovernor : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGovernor, GameCore::Cache::Governor::Instance> {
 public:
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x2796f90
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27971f0
@@ -42,8 +41,7 @@ protected:
     // XP2 declaration 0x2797370
     static int32_t lGetNeutralizedTurns(lua_State * L);
 public:
-    // Linux XP2 RVA 0x27976e0
-    static const char* GetTypeName() { return "CacheGovernor"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Cache::Lua

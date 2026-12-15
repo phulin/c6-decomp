@@ -1,10 +1,11 @@
 #include "GameCore/Player/Operations/Manager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
 #include "GameCore/Player/Governors.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
 #include <algorithm>
@@ -1174,5 +1175,43 @@ AutoVariableString Archaeology::toString() const {
     */
     ::xp2::unimplemented(0x2c12520);
 }
+
+} // namespace GameCore::Unit
+
+namespace Simulation::PlayerOperations {
+
+std::vector<Parameters::Entry>::const_iterator Parameters::begin() const { return entries.begin(); }
+
+std::vector<Parameters::Entry>::const_iterator Parameters::end() const { return entries.end(); }
+
+std::size_t Parameters::size() const { return entries.size(); }
+
+bool Parameters::empty() const { return entries.empty(); }
+
+void Parameters::clear() { entries.clear(); }
+
+bool Parameters::contains(Hash key) const { return find(key) != end(); }
+
+} // namespace Simulation::PlayerOperations
+
+namespace GameCore::Player::Operations {
+
+// Linux XP2 RVA 0x26a4db0
+bool BaseHandler::CanBeInterrupted() const { return false; }
+
+// Linux XP2 RVA 0x2b56010
+bool BaseHandler::Deactivate() { return true; }
+
+BaseHandler::BaseHandler(Simulation::PlayerOperations::Operation operation) : BaseHandler() { type = operation; }
+
+} // namespace GameCore::Player::Operations
+
+namespace GameCore::Unit {
+
+Archaeology::Archaeology(Simulation::PlayerOperations::Hash parent, Simulation::PlayerOperations::Hash city,
+        Simulation::PlayerOperations::Id building, Simulation::PlayerOperations::Id record,
+        Simulation::PlayerOperations::Id great_work, bool pending, bool sea)
+    : unit(parent), home_city(city), home_building(building), artifact(record), work(great_work),
+      choosing(pending), can_extract_sea(sea) {}
 
 } // namespace GameCore::Unit

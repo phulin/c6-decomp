@@ -16,17 +16,12 @@ public:
     std::int32_t m_IdentityPerTurnChange{};
     std::string m_HappinessType{};
 
-    // Linux XP2 RVA 0x2239900
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22dc240
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2239910
-    void SetIdentityPerTurnChange(std::int32_t identityPerTurnChange) { m_IdentityPerTurnChange = identityPerTurnChange; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetIdentityPerTurnChange(std::int32_t identityPerTurnChange);
 
-    // Linux XP2 RVA 0x2be5940
-    [[nodiscard]] std::int32_t GetIdentityPerTurnChange() const { return m_IdentityPerTurnChange; }
-    // Linux XP2 RVA 0x22dc770
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_HappinessTypeHash; }
+    [[nodiscard]] std::int32_t GetIdentityPerTurnChange() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetHappinessType(const char * happinessType);
     Happiness_XP1();

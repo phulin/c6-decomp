@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/WorldTurn.hpp"

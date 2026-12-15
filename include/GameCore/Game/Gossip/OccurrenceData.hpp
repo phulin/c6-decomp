@@ -28,21 +28,9 @@ struct AnarchyData {
     int iTurns;
 
     // XP2 writes the old government first and reads into the new government first.
-    // Linux XP2 RVA 0x29b5e30
-    static void Serialize(Output& stream, const AnarchyData& data) {
-        stream.Version();
-        stream(data.eOldGov, stream.rules.governments);
-        stream(data.eNewGov, stream.rules.governments);
-        stream(data.iTurns);
-    }
+    static void Serialize(Output& stream, const AnarchyData& data);
 
-    // Linux XP2 RVA 0x29b5e80
-    static void Serialize(Input& stream, AnarchyData& data) {
-        stream.Version();
-        stream(data.eNewGov, stream.rules.governments);
-        stream(data.eOldGov, stream.rules.governments);
-        stream(data.iTurns);
-    }
+    static void Serialize(Input& stream, AnarchyData& data);
 };
 
 struct ArtifactData {

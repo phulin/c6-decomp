@@ -9,12 +9,9 @@ namespace GameCore::Definition {
 
 class CommemorationModifiers : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x228b420
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x222a980
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22b9650
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
     void SetCommemorationType(const char * commemorationType);
     void SetModifierId(const char * modifierId);

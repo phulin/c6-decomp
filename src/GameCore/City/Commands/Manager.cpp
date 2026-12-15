@@ -1,4 +1,9 @@
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/City/Commands/XP2/Purchase.hpp"
 #include "GameCore/City/Commands/Destroy.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -543,4 +548,48 @@ bool SwapTileOwner::UpdatesEndTurnBlockingState() {
     return false;
 }
 
+Manager::Handler::Handler(Hash key, decltype(can_start) check, decltype(start) run,
+        decltype(updates_blocking) update, decltype(make_parameters) factory)
+    : can_start(std::move(check)), start(std::move(run)), updates_blocking(std::move(update)),
+      make_parameters(factory) { hash = key; }
+
+bool Manager::Handler::Supported() const { return can_start || start; }
+
+std::shared_ptr<Manager::Handler::Payload> Manager::Handler::NewParameters() const { return make_parameters(); }
+
+bool Manager::Handler::CanStart(const Simulation::CityCommandManager& city, const Simulation::CityCommand& request, bool preview,
+              Simulation::CityCommandResults* results) const {
+    return can_start && can_start(city, request, preview, results);
+}
+
+bool Manager::Handler::Start(const Simulation::CityCommandManager& city, const Simulation::CityCommand& request) const {
+    return start && start(city, request);
+}
+
+bool Manager::Handler::UpdatesBlocking(const Simulation::CityCommandManager& city) const {
+    return updates_blocking && updates_blocking(city);
+}
+
+void Manager::Register(Handler handler) { Register(std::make_unique<Handler>(std::move(handler))); }
+
+bool SetFocus::Supported() const { return true; }
+
+bool SetFocus::UpdatesBlocking(const Simulation::CityCommandManager&) const { return UpdatesEndTurnBlockingState(); }
+
+bool ManageCitizen::Supported() const { return true; }
+
+bool ManageCitizen::UpdatesBlocking(const Simulation::CityCommandManager&) const { return UpdatesEndTurnBlockingState(); }
+
+bool SwapTileOwner::Supported() const { return true; }
+
+bool SwapTileOwner::UpdatesBlocking(const Simulation::CityCommandManager&) const { return UpdatesEndTurnBlockingState(); }
+
 } // namespace GameCore::City::Commands
+
+namespace Simulation {
+
+bool CityCommandManager::Execute(const PurchaseRequest& request) const {
+    return CanStart(request) && Start(request);
+}
+
+} // namespace Simulation

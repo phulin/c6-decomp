@@ -6,8 +6,8 @@
 
 #include "TrackedAttributes.hpp"
 #include "GameCore/Utilities/Estimates.hpp"
-#include "GameCore/City/Growth.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Economic.hpp"
+#include "Simulation/Component.hpp"
 #include "GameCore/Random.hpp"
 
 #include <EASTL/vector.h>
@@ -150,9 +150,7 @@ struct TechNode {
 
     // Linux XP2 RVA 0x2a2c520
     TechNode() = default;
-    // Linux XP2 RVA 0x2a2c550
-    TechNode(TechTypes type, bool active, FixedPoint cost)
-        : m_eType(type), m_bActive(active), m_xCost(cost) {}
+    TechNode(TechTypes type, bool active, FixedPoint cost);
     // Linux XP2 RVA 0x2a2e620
     ~TechNode() = default;
     // Linux XP2 RVA 0x2a30b40

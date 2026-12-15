@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include <stdexcept>
 #include <utility>

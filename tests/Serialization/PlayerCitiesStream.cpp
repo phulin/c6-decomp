@@ -1,3 +1,7 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "Serialization/PlayerCitiesStream.hpp"

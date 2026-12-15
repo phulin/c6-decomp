@@ -1,4 +1,6 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/AI/Operation/OperationsListReader.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Serialization/GameStream.hpp"

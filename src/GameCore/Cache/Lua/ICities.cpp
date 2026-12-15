@@ -192,4 +192,7 @@ int32_t ICities::lGetPlotWorkingCity(lua_State * L) {
 // Linux XP2 RVA 0x2770be0
 ICities::ICities() = default;
 
+// Linux XP2 RVA 0x2770fb0
+const char* ICities::GetInstanceName() { return "Cities"; }
+
 } // namespace GameCore::Cache::Lua

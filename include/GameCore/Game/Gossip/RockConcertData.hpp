@@ -13,8 +13,7 @@ public:
     std::string szBandName;
     RockBandResultTypes eResult;
 
-    // Linux XP2 RVA 0x29cbff0
-    RockConcertData() {}
+    RockConcertData();
     // Linux XP2 RVA 0x29cc0a0
     ~RockConcertData() = default;
 

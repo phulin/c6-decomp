@@ -1,7 +1,7 @@
 #include "GameCore/AI/PlotResourceTypeRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/GrowthSources.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"

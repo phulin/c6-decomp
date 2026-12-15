@@ -651,4 +651,10 @@ int32_t IPlayerGovernors::lIsAwareOfSecretSociety(lua_State * L) {
     xp2::unimplemented(0x27a44b0);
 }
 
+// Linux XP2 RVA 0x27a3a10
+void IPlayerGovernors::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x27a4b50
+const char* IPlayerGovernors::GetTypeName() { return "CachePlayerGovernors"; }
+
 } // namespace GameCore::Cache::Lua

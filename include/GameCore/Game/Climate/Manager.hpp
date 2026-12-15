@@ -5,8 +5,8 @@
 #include "FixedPointT.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/Components.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "Simulation/Component.hpp"
+#include "GameCore/City/WorkerCityID.hpp"
 #include "GameCore/Unit/Movement.hpp"
 #include "GameCore/Map/Terrain/CoastalLowlandDataHandler.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -79,8 +79,6 @@ struct CoastalLowland {
 };
 
 [[nodiscard]] Int CoastalLowlandTypeIndex(std::span<const CoastalLowland> definitions, Hash key);
-
-
 
 enum class LowlandChange { added, updated, removed };
 
@@ -229,26 +227,15 @@ public:
     [[nodiscard]] Simulation::Climate::Int GetCO2FootprintModifier() const;
     [[nodiscard]] Simulation::Climate::Int GetTotalForestedTiles() const;
     [[nodiscard]] Simulation::Climate::Int GetCumulativeDeforestationPoints() const;
-    // Linux XP2 RVA 0x2c87e30
-    [[nodiscard]] Simulation::Climate::Int GetTilesFlooded() const { return tiles_flooded; }
-    // Linux XP2 RVA 0x2c87e40
-    [[nodiscard]] Simulation::Climate::Int GetTilesSubmerged() const { return tiles_submerged; }
-    // Linux XP2 RVA 0x29752c0
-    [[nodiscard]] Simulation::Climate::Int GetTurnFirstResourceConsumed() const { return first_resource_turn; }
-    // Linux XP2 RVA 0x29752f0
-    [[nodiscard]] Simulation::Climate::Int GetClimateChangeForLastSeaLevelEvent() const { return last_sea_level_points; }
-    // Linux XP2 RVA 0x2975320
-    [[nodiscard]] Simulation::Climate::Int GetSeverityForLastSeaLevelEvent() const { return last_severity; }
-    // Linux XP2 RVA 0x29753a0
-    [[nodiscard]] bool HaltStormFertility() const { return halt_storm_fertility; }
-    // Linux XP2 RVA 0x2dea550
-    [[nodiscard]] bool HaltFloodFertility() const { return halt_flood_fertility; }
-    // Linux XP2 RVA 0x29753c0
-    [[nodiscard]] Simulation::Climate::Int GetFertilityRemovalChance() const { return fertility_removal_chance; }
-    // Linux XP2 RVA 0x2a13b70
-    [[nodiscard]] const std::array<Simulation::Climate::Int, 4>& GetCO2ByUsageTypeList() const {
-        return resources.co2_by_usage;
-    }
+    [[nodiscard]] Simulation::Climate::Int GetTilesFlooded() const;
+    [[nodiscard]] Simulation::Climate::Int GetTilesSubmerged() const;
+    [[nodiscard]] Simulation::Climate::Int GetTurnFirstResourceConsumed() const;
+    [[nodiscard]] Simulation::Climate::Int GetClimateChangeForLastSeaLevelEvent() const;
+    [[nodiscard]] Simulation::Climate::Int GetSeverityForLastSeaLevelEvent() const;
+    [[nodiscard]] bool HaltStormFertility() const;
+    [[nodiscard]] bool HaltFloodFertility() const;
+    [[nodiscard]] Simulation::Climate::Int GetFertilityRemovalChance() const;
+    [[nodiscard]] const std::array<Simulation::Climate::Int, 4>& GetCO2ByUsageTypeList() const;
 
 private:
     FAutoArchive* parent_archive = nullptr;
@@ -260,40 +247,18 @@ protected:
 
 public:
     ~AtmosphereModel();
-    // Linux XP2 RVA 0x243d090
-    [[nodiscard]] Simulation::Climate::Int GetPlayerCO2Footprint(Simulation::Climate::Int player, bool turn) const {
-        return ClimateData::GetPlayerCO2Footprint(player, turn);
-    }
-    // Linux XP2 RVA 0x2939640
-    [[nodiscard]] Simulation::Climate::Int GetPlayerThisTurnCO2(Simulation::Climate::Int player) const {
-        return ClimateData::GetPlayerThisTurnCO2(player);
-    }
-    // Linux XP2 RVA 0x2939670
-    [[nodiscard]] Simulation::Climate::Int GetPlayerLastTurnCO2(Simulation::Climate::Int player) const {
-        return ClimateData::GetPlayerLastTurnCO2(player);
-    }
-    // Linux XP2 RVA 0x29396a0
-    [[nodiscard]] Simulation::Climate::Int GetLastTurnWorstCO2() const { return ClimateData::GetLastTurnWorstCO2(); }
-    // Linux XP2 RVA 0x29396c0
-    [[nodiscard]] Simulation::Climate::Int GetLastTurnAverageCO2() const { return ClimateData::GetLastTurnAverageCO2(); }
-    // Linux XP2 RVA 0x2a13b60
-    [[nodiscard]] Simulation::Climate::Int GetTotalCO2Footprint() const { return ClimateData::GetTotalCO2Footprint(); }
-    // Linux XP2 RVA 0x29744a0
-    [[nodiscard]] float GetTemperatureChange() const { return ClimateData::GetTemperatureChange(); }
-    // Linux XP2 RVA 0x29743a0
-    [[nodiscard]] Simulation::Climate::Int GetTurnFirstResourceConsumed() const {
-        return ClimateData::GetTurnFirstResourceConsumed();
-    }
-    // Linux XP2 RVA 0x29752d0
-    [[nodiscard]] Simulation::Climate::Int GetCO2FootprintModifier() const { return ClimateData::GetCO2FootprintModifier(); }
-    // Linux XP2 RVA 0x2975390
-    [[nodiscard]] bool HaltStormFertility() const { return ClimateData::HaltStormFertility(); }
-    // Linux XP2 RVA 0x2dea090
-    [[nodiscard]] bool HaltFloodFertility() const { return ClimateData::HaltFloodFertility(); }
-    // Linux XP2 RVA 0x29753b0
-    [[nodiscard]] Simulation::Climate::Int GetFertilityRemovalChance() const {
-        return ClimateData::GetFertilityRemovalChance();
-    }
+    [[nodiscard]] Simulation::Climate::Int GetPlayerCO2Footprint(Simulation::Climate::Int player, bool turn) const;
+    [[nodiscard]] Simulation::Climate::Int GetPlayerThisTurnCO2(Simulation::Climate::Int player) const;
+    [[nodiscard]] Simulation::Climate::Int GetPlayerLastTurnCO2(Simulation::Climate::Int player) const;
+    [[nodiscard]] Simulation::Climate::Int GetLastTurnWorstCO2() const;
+    [[nodiscard]] Simulation::Climate::Int GetLastTurnAverageCO2() const;
+    [[nodiscard]] Simulation::Climate::Int GetTotalCO2Footprint() const;
+    [[nodiscard]] float GetTemperatureChange() const;
+    [[nodiscard]] Simulation::Climate::Int GetTurnFirstResourceConsumed() const;
+    [[nodiscard]] Simulation::Climate::Int GetCO2FootprintModifier() const;
+    [[nodiscard]] bool HaltStormFertility() const;
+    [[nodiscard]] bool HaltFloodFertility() const;
+    [[nodiscard]] Simulation::Climate::Int GetFertilityRemovalChance() const;
 
     FixedPointT<8> GetCurrentAverageTemperature() const;
     [[nodiscard]] Simulation::Climate::Int GetTotalForestedTiles() const;
@@ -309,10 +274,7 @@ protected:
 
 public:
     ~ResourceModel();
-    // Linux XP2 RVA 0x2a13540
-    [[nodiscard]] const std::array<Simulation::Climate::Int, 4>& GetCO2ByUsageTypeList() const {
-        return ClimateData::GetCO2ByUsageTypeList();
-    }
+    [[nodiscard]] const std::array<Simulation::Climate::Int, 4>& GetCO2ByUsageTypeList() const;
 
     Simulation::Climate::Int GetPlayerResourceConsumption(Simulation::Climate::Int player, Simulation::Climate::Int resource, bool turn) const;
     Simulation::Climate::Int GetPlayerResourceCO2Footprint(Simulation::Climate::Int player, Simulation::Climate::Int resource, bool turn) const;
@@ -326,18 +288,10 @@ protected:
 
 public:
     ~SeaLevelModel();
-    // Linux XP2 RVA 0x2c87b70
-    [[nodiscard]] Simulation::Climate::Int GetTilesFlooded() const { return ClimateData::GetTilesFlooded(); }
-    // Linux XP2 RVA 0x2c87b80
-    [[nodiscard]] Simulation::Climate::Int GetTilesSubmerged() const { return ClimateData::GetTilesSubmerged(); }
-    // Linux XP2 RVA 0x29752e0
-    [[nodiscard]] Simulation::Climate::Int GetClimateChangeForLastSeaLevelEvent() const {
-        return ClimateData::GetClimateChangeForLastSeaLevelEvent();
-    }
-    // Linux XP2 RVA 0x2975310
-    [[nodiscard]] Simulation::Climate::Int GetSeverityForLastSeaLevelEvent() const {
-        return ClimateData::GetSeverityForLastSeaLevelEvent();
-    }
+    [[nodiscard]] Simulation::Climate::Int GetTilesFlooded() const;
+    [[nodiscard]] Simulation::Climate::Int GetTilesSubmerged() const;
+    [[nodiscard]] Simulation::Climate::Int GetClimateChangeForLastSeaLevelEvent() const;
+    [[nodiscard]] Simulation::Climate::Int GetSeverityForLastSeaLevelEvent() const;
 
 };
 
@@ -409,14 +363,9 @@ struct ClimateDataModel : public virtual SeaLevelModel, public virtual Atmospher
                           public virtual DroughtModel, public virtual OneOffModel {
     ClimateDataModel();
     ~ClimateDataModel();
-    // Linux XP2 RVA 0x2730910
-    [[nodiscard]] const ClimateData& GetValues() const { return *this; }
-    // Linux XP2 RVA 0x243d5d0
-    [[nodiscard]] Simulation::Climate::Int GetClimateChangeLevel() const { return ClimateData::GetClimateChangeLevel(); }
-    // Linux XP2 RVA 0x2975300
-    [[nodiscard]] Simulation::Climate::Int GetClimateChangeFromRealism() const {
-        return ClimateData::GetClimateChangeFromRealism();
-    }
+    [[nodiscard]] const ClimateData& GetValues() const;
+    [[nodiscard]] Simulation::Climate::Int GetClimateChangeLevel() const;
+    [[nodiscard]] Simulation::Climate::Int GetClimateChangeFromRealism() const;
     Simulation::Climate::Int GetClimateChangeFromTemperature() const;
 
 protected:
@@ -429,12 +378,9 @@ struct ClimateDataHandler : ClimateDataModel {
     [[nodiscard]] Storm* EditStormByID(GameCore::StormID);
     [[nodiscard]] Drought* EditDroughtByID(Simulation::Climate::Int);
     [[nodiscard]] OneOff* EditOneOffByID(Simulation::Climate::Int);
-    // Linux XP2 RVA 0x2974320
-    [[nodiscard]] GameCore::Game::Climate::ClimateData& EditValues() { return *this; }
-    // Linux XP2 RVA 0x2975330
-    void SetClimateChangeForLastSeaLevelEvent(Simulation::Climate::Int value) { last_sea_level_points = value; }
-    // Linux XP2 RVA 0x2975360
-    void SetSeverityForLastSeaLevelEvent(Simulation::Climate::Int value) { last_severity = value; }
+    [[nodiscard]] GameCore::Game::Climate::ClimateData& EditValues();
+    void SetClimateChangeForLastSeaLevelEvent(Simulation::Climate::Int value);
+    void SetSeverityForLastSeaLevelEvent(Simulation::Climate::Int value);
     void ChangeTilesFlooded(Simulation::Climate::Int delta);
     void ChangeTilesSubmerged(Simulation::Climate::Int delta);
 
@@ -486,8 +432,8 @@ public:
     Simulation::Weather::Context*& weather = m_kValues.EditValues().weather;
 
     void Initialize(Simulation::Components::Game* parent, Simulation::Weather::Context* component);
-    void Initialize(Simulation::Weather::Context* component) { Initialize(game, component); }
-    void Initialize() override { Initialize(game, weather); }
+    void Initialize(Simulation::Weather::Context* component);
+    void Initialize() override;
     void Uninitialize() override;
     [[nodiscard]] GameCore::Game::Climate::ClimateData& EditValues();
     void InitializeLists(Simulation::Climate::Int turn);
@@ -498,85 +444,30 @@ public:
     void Reset();
     [[nodiscard]] const StormModel& GetStormModel() const;
     [[nodiscard]] const DroughtModel& GetDroughtModel() const;
-    // Linux XP2 RVA 0x2730900
-    [[nodiscard]] const ClimateDataModel& GetClimateModel() const { return m_kValues; }
-    // Linux XP2 RVA 0x2c87b90
-    [[nodiscard]] const AtmosphereModel& GetAtmosphereModel() const { return m_kValues; }
-    // Linux XP2 RVA 0x2a13520
-    [[nodiscard]] const ResourceModel& GetResourceModel() const { return m_kValues; }
-    // Linux XP2 RVA 0x2c87b40
-    [[nodiscard]] const SeaLevelModel& GetSeaLevelModel() const { return m_kValues; }
-    // Linux XP2 RVA 0x2730cc0
-    [[nodiscard]] const GameCore::Game::Climate::ClimateData& GetValues() const { return GetClimateModel().GetValues(); }
+    [[nodiscard]] const ClimateDataModel& GetClimateModel() const;
+    [[nodiscard]] const AtmosphereModel& GetAtmosphereModel() const;
+    [[nodiscard]] const ResourceModel& GetResourceModel() const;
+    [[nodiscard]] const SeaLevelModel& GetSeaLevelModel() const;
+    [[nodiscard]] const GameCore::Game::Climate::ClimateData& GetValues() const;
 
-    // Linux XP2 RVA 0x2430380
-    [[nodiscard]] Simulation::Climate::Int GetClimateChangeLevel() const {
-        return GetClimateModel().GetClimateChangeLevel();
-    }
-    // Linux XP2 RVA 0x2974490
-    [[nodiscard]] Simulation::Climate::Int GetClimateChangeFromRealism() const {
-        return GetClimateModel().GetClimateChangeFromRealism();
-    }
-    // Linux XP2 RVA 0x242d2e0
-    [[nodiscard]] Simulation::Climate::Int GetPlayerCO2Footprint(Simulation::Climate::Int player, bool turn) const {
-        return GetAtmosphereModel().GetPlayerCO2Footprint(player, turn);
-    }
-    // Linux XP2 RVA 0x2939330
-    [[nodiscard]] Simulation::Climate::Int GetPlayerThisTurnCO2(Simulation::Climate::Int player) const {
-        return GetAtmosphereModel().GetPlayerThisTurnCO2(player);
-    }
-    // Linux XP2 RVA 0x2939350
-    [[nodiscard]] Simulation::Climate::Int GetPlayerLastTurnCO2(Simulation::Climate::Int player) const {
-        return GetAtmosphereModel().GetPlayerLastTurnCO2(player);
-    }
-    // Linux XP2 RVA 0x2939370
-    [[nodiscard]] Simulation::Climate::Int GetLastTurnWorstCO2() const {
-        return GetAtmosphereModel().GetLastTurnWorstCO2();
-    }
-    // Linux XP2 RVA 0x2939390
-    [[nodiscard]] Simulation::Climate::Int GetLastTurnAverageCO2() const {
-        return GetAtmosphereModel().GetLastTurnAverageCO2();
-    }
-    // Linux XP2 RVA 0x2a13500
-    [[nodiscard]] Simulation::Climate::Int GetTotalCO2Footprint() const {
-        return GetAtmosphereModel().GetTotalCO2Footprint();
-    }
-    // Linux XP2 RVA 0x29746f0
-    [[nodiscard]] float GetTemperatureChange() const {
-        return GetAtmosphereModel().GetTemperatureChange();
-    }
-    // Linux XP2 RVA 0x29743f0
-    [[nodiscard]] Simulation::Climate::Int GetCO2FootprintModifier() const {
-        return GetAtmosphereModel().GetCO2FootprintModifier();
-    }
-    // Linux XP2 RVA 0x2974ab0
-    [[nodiscard]] bool HaltStormFertility() const {
-        return GetAtmosphereModel().HaltStormFertility();
-    }
-    // Linux XP2 RVA 0x2974b30
-    [[nodiscard]] Simulation::Climate::Int GetFertilityRemovalChance() const {
-        return GetAtmosphereModel().GetFertilityRemovalChance();
-    }
-    // Linux XP2 RVA 0x2974420
-    [[nodiscard]] Simulation::Climate::Int GetClimateChangeForLastSeaLevelEvent() const {
-        return GetSeaLevelModel().GetClimateChangeForLastSeaLevelEvent();
-    }
-    // Linux XP2 RVA 0x2974520
-    [[nodiscard]] Simulation::Climate::Int GetSeverityForLastSeaLevelEvent() const {
-        return GetSeaLevelModel().GetSeverityForLastSeaLevelEvent();
-    }
-    // Linux XP2 RVA 0x2974580
-    void SetClimateChangeForLastSeaLevelEvent(Simulation::Climate::Int value) {
-        m_kValues.SetClimateChangeForLastSeaLevelEvent(value);
-    }
-    // Linux XP2 RVA 0x2974590
-    void SetSeverityForLastSeaLevelEvent(Simulation::Climate::Int value) {
-        m_kValues.SetSeverityForLastSeaLevelEvent(value);
-    }
-    // Linux XP2 RVA 0x2df1f60
-    void ChangeTilesFlooded(Simulation::Climate::Int delta) { m_kValues.ChangeTilesFlooded(delta); }
-    // Linux XP2 RVA 0x2df1f80
-    void ChangeTilesSubmerged(Simulation::Climate::Int delta) { m_kValues.ChangeTilesSubmerged(delta); }
+    [[nodiscard]] Simulation::Climate::Int GetClimateChangeLevel() const;
+    [[nodiscard]] Simulation::Climate::Int GetClimateChangeFromRealism() const;
+    [[nodiscard]] Simulation::Climate::Int GetPlayerCO2Footprint(Simulation::Climate::Int player, bool turn) const;
+    [[nodiscard]] Simulation::Climate::Int GetPlayerThisTurnCO2(Simulation::Climate::Int player) const;
+    [[nodiscard]] Simulation::Climate::Int GetPlayerLastTurnCO2(Simulation::Climate::Int player) const;
+    [[nodiscard]] Simulation::Climate::Int GetLastTurnWorstCO2() const;
+    [[nodiscard]] Simulation::Climate::Int GetLastTurnAverageCO2() const;
+    [[nodiscard]] Simulation::Climate::Int GetTotalCO2Footprint() const;
+    [[nodiscard]] float GetTemperatureChange() const;
+    [[nodiscard]] Simulation::Climate::Int GetCO2FootprintModifier() const;
+    [[nodiscard]] bool HaltStormFertility() const;
+    [[nodiscard]] Simulation::Climate::Int GetFertilityRemovalChance() const;
+    [[nodiscard]] Simulation::Climate::Int GetClimateChangeForLastSeaLevelEvent() const;
+    [[nodiscard]] Simulation::Climate::Int GetSeverityForLastSeaLevelEvent() const;
+    void SetClimateChangeForLastSeaLevelEvent(Simulation::Climate::Int value);
+    void SetSeverityForLastSeaLevelEvent(Simulation::Climate::Int value);
+    void ChangeTilesFlooded(Simulation::Climate::Int delta);
+    void ChangeTilesSubmerged(Simulation::Climate::Int delta);
 
     void SequesterCarbon(Simulation::Climate::Int player, Simulation::Climate::Int amount, bool major);
     [[nodiscard]] Simulation::Climate::Int GetFloodBarrierCostMultiplier(const GameCore::Map::Improvement::Yields&, Simulation::WorkerCityID,

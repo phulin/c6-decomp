@@ -133,4 +133,10 @@ int32_t IUnitExperience::lCanPromote(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2ce39d0
+const char* IUnitExperience::GetTypeName() { return "Unit::Experience"; }
+
+// Linux XP2 RVA 0x2ce4280
+void IUnitExperience::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

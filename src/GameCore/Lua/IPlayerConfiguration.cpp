@@ -1,4 +1,5 @@
 #include "GameCore/Lua/ScriptMap.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/IPlayerConfiguration.hpp"
 
 #include "GameCore/Lua/Utility/Functions.hpp"
@@ -127,5 +128,11 @@ int32_t IPlayerConfiguration::lGetColor(lua_State* L) {
 int32_t IPlayerConfiguration::lGetSlotStatus(lua_State* L) {
     return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetSlotStatus);
 }
+
+// Linux XP2 RVA 0x2cd6e50
+void IPlayerConfiguration::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2cd75c0
+const char* IPlayerConfiguration::GetTypeName() { return "PlayerConfiguration"; }
 
 } // namespace GameCore::Lua

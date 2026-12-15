@@ -38,8 +38,7 @@ protected:
     static int32_t lGetLayerCount(lua_State * L);
 public:
     IUnits();
-    // Linux XP2 RVA 0x27b5e10
-    static const char* GetInstanceName() { return "Units"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Cache::Lua

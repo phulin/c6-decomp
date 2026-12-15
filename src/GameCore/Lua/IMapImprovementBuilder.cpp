@@ -110,4 +110,7 @@ int32_t IMapImprovementBuilder::lCanHaveImprovement(lua_State * L) {
     xp2::unimplemented(0x2cc6b30);
 }
 
+// Linux XP2 RVA 0x2ce9160
+const char* IMapImprovementBuilder::GetInstanceName() { return "ImprovementBuilder"; }
+
 } // namespace GameCore::Lua

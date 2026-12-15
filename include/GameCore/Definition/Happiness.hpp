@@ -22,37 +22,23 @@ public:
     std::string m_HappinessType{};
     std::string m_Name{};
 
-    // Linux XP2 RVA 0x2239840
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22dba10
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2239850
-    void SetGrowthModifier(const std::optional<float>& growthModifier) { m_GrowthModifier = growthModifier; }
-    // Linux XP2 RVA 0x2239880
-    void SetMaximumAmenityScore(const std::optional<std::int32_t>& maximumAmenityScore) { m_MaximumAmenityScore = maximumAmenityScore; }
-    // Linux XP2 RVA 0x2239890
-    void SetMinimumAmenityScore(const std::optional<std::int32_t>& minimumAmenityScore) { m_MinimumAmenityScore = minimumAmenityScore; }
-    // Linux XP2 RVA 0x22398a0
-    void SetNonFoodYieldModifier(const std::optional<float>& nonFoodYieldModifier) { m_NonFoodYieldModifier = nonFoodYieldModifier; }
-    // Linux XP2 RVA 0x22398b0
-    void SetRebellionPoints(std::int32_t rebellionPoints) { m_RebellionPoints = rebellionPoints; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetGrowthModifier(const std::optional<float>& growthModifier);
+    void SetMaximumAmenityScore(const std::optional<std::int32_t>& maximumAmenityScore);
+    void SetMinimumAmenityScore(const std::optional<std::int32_t>& minimumAmenityScore);
+    void SetNonFoodYieldModifier(const std::optional<float>& nonFoodYieldModifier);
+    void SetRebellionPoints(std::int32_t rebellionPoints);
 
-    // Linux XP2 RVA 0x242d330
-    [[nodiscard]] std::optional<float> GetNonFoodYieldModifier() const { return m_NonFoodYieldModifier; }
-    // Linux XP2 RVA 0x2be58b0
-    [[nodiscard]] std::optional<float> GetGrowthModifier() const { return m_GrowthModifier; }
+    [[nodiscard]] std::optional<float> GetNonFoodYieldModifier() const;
+    [[nodiscard]] std::optional<float> GetGrowthModifier() const;
 
-    // Linux XP2 RVA 0x284bf80
-    [[nodiscard]] std::optional<std::int32_t> GetMaximumAmenityScore() const { return m_MaximumAmenityScore; }
-    // Linux XP2 RVA 0x2be5890
-    [[nodiscard]] std::optional<std::int32_t> GetMinimumAmenityScore() const { return m_MinimumAmenityScore; }
-    // Linux XP2 RVA 0x231c970
-    [[nodiscard]] const char* GetTypeName() const { return m_HappinessType.c_str(); }
+    [[nodiscard]] std::optional<std::int32_t> GetMaximumAmenityScore() const;
+    [[nodiscard]] std::optional<std::int32_t> GetMinimumAmenityScore() const;
+    [[nodiscard]] const char* GetTypeName() const;
 
-    // Linux XP2 RVA 0x2473d90
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22dbf40
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_HappinessTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetHappinessType(const char * happinessType);
     void SetName(const char * name);

@@ -1,4 +1,7 @@
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Effects/Tourism.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -11,6 +14,9 @@
 #include "GameCore/City/Buildings/Relics.hpp"
 
 namespace Simulation::Tourism {
+
+CityObject::CityObject(Int id) : GameEffects::Objects::ModifierObject(id) {}
+
 namespace {
 Int negate(Int amount) { return Int(0u - Hash(amount)); }
 } // namespace

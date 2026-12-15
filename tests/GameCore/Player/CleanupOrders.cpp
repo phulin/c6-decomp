@@ -1,3 +1,4 @@
+#include "GameCore/City/Citizens.hpp"
 #include "RequirementFixture.hpp"
 #include "GameCore/Player/CleanupOrders.hpp"
 

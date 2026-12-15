@@ -24,9 +24,9 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     // Mutable access for standalone scoring fixtures.
-    auto& wonderPreferences() { return m_wonderPreferences; }
-    bool hasWonderPreference(unsigned type) const { return type < m_wonderPreferences.size(); }
-    bool hasDistrictPreference(unsigned type) const { return type < m_districtPreferences.size(); }
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& wonderPreferences();
+    bool hasWonderPreference(unsigned type) const;
+    bool hasDistrictPreference(unsigned type) const;
     CityPlanner();
     ~CityPlanner();
     void Uninitialize();

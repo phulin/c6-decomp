@@ -1,4 +1,7 @@
 #include "GameEffects/Effects/AdjustPlayerValidUnitBuild.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"

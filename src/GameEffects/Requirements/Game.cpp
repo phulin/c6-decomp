@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/PlayerEraAtLeast.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/Requirements/Game.hpp"
 
 #include "GameCore/Game/Eras.hpp"
@@ -17,6 +19,8 @@
 #include <cstring>
 
 namespace Simulation::Requirements {
+
+GameRequirement::GameRequirement(GameConditions& data) : PlayerRequirement(data.players), data_(data) {}
 
 GameArguments GameConditions::Arguments(const Parameters& p) const {
     return arguments ? arguments(p) : GameArguments{};
@@ -44,6 +48,18 @@ bool GameConditions::HasTrait(std::int32_t player, const std::string& trait, boo
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x25b2530
+GameEraAtLeastExpansion::GameEraAtLeastExpansion(Simulation::Requirements::GameConditions& data)
+    : Simulation::Requirements::GameRequirement(data) {}
+
+// Linux XP2 RVA 0x25b2d40
+GameEraAtMostExpansion::GameEraAtMostExpansion(Simulation::Requirements::GameConditions& data)
+    : Simulation::Requirements::GameRequirement(data) {}
+
+// Linux XP2 RVA 0x25b3550
+GameEraIs::GameEraIs(Simulation::Requirements::GameConditions& data)
+    : Simulation::Requirements::GameRequirement(data) {}
 
 // Linux XP2 RVA 0x237a100
 bool GameEraAtLeast::OnInitialize(const Simulation::Requirements::Parameters& p) {

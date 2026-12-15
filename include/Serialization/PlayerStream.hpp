@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Messages/CityOperation.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace Simulation { struct PlayerCitiesStream; }
 namespace Simulation::Research::Stream { struct CultureCatalog; }

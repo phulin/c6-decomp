@@ -1,4 +1,6 @@
+#include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Cache/Player/Treasury.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/Cache/CityBuildQueue/EventStream/Manager.hpp"
 #include "GameCore/Cache/CityBuildQueue/EventStream/Entry.hpp"
 #include "GameCore/Cache/CityCitizens/EventStream/Manager.hpp"

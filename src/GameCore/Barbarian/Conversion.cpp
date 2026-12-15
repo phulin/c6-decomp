@@ -1,4 +1,8 @@
 #include "GameCore/Barbarian/Conversion.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "GameCore/Player/Elimination.hpp"

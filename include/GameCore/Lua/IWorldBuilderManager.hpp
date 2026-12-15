@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class IWorldBuilderManager : public GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager> {
 public:
-    // Linux XP2 RVA 0x2ce9a50
-    static const char* GetInstanceName() { return "WorldBuilder"; }
+    static const char* GetInstanceName();
     // XP2 declaration 0x2d40a80
     static GameCore::WorldBuilder::Manager * GetInstance(lua_State *, int);
     static void RegisterMembers(lua_State * L);

@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IPlayerCulture : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture> {
 public:
-    // Linux XP2 RVA 0x279e930
-    static const char* GetTypeName() { return "CachePlayerCulture"; }
+    static const char* GetTypeName();
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x279f3e0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x279fe50

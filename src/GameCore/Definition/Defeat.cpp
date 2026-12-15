@@ -42,3 +42,41 @@ const char* Defeat::GetName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x222b660
+    void Defeat::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22bbaf0
+    void Defeat::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x222b670
+    void Defeat::SetIsEnabledByDefault(bool enabledByDefault) { m_EnabledByDefault = enabledByDefault; }
+
+    // Linux XP2 RVA 0x222b680
+    void Defeat::SetIsGlobal(bool global) { m_Global = global; }
+
+    // Linux XP2 RVA 0x222b690
+    void Defeat::SetIsOneMoreTurn(const std::optional<bool>& oneMoreTurn) { m_OneMoreTurn = oneMoreTurn; }
+
+    // Linux XP2 RVA 0x2a34a10
+    [[nodiscard]] const char* Defeat::GetRequirementSetId() const { return m_RequirementSetId.c_str(); }
+
+    // Linux XP2 RVA 0x231b690
+    [[nodiscard]] const char* Defeat::GetTypeName() const { return m_DefeatType.c_str(); }
+
+    // Linux XP2 RVA 0x2a349e0
+    [[nodiscard]] bool Defeat::IsEnabledByDefault() const { return m_EnabledByDefault; }
+
+    // Linux XP2 RVA 0x2a34a00
+    [[nodiscard]] bool Defeat::IsGlobal() const { return m_Global; }
+
+    // Linux XP2 RVA 0x295c750
+    [[nodiscard]] std::uint32_t Defeat::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x22bc020
+    [[nodiscard]] std::uint32_t Defeat::GetTypeHash() const { return m_DefeatTypeHash; }
+
+}

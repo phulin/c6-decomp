@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/City/Transfer.hpp"
@@ -1128,4 +1131,21 @@ std::string Destroy::toString() const {
     xp2::unimplemented(0x2819c60);
 }
 
+CityCommand::Payload RangeAttack::Decode(const GameCore::Map::IInstance*) const { return location; }
+
+CityCommand::Payload SetFocus::Decode(const GameCore::Map::IInstance*) const { return focus; }
+
+CityCommand::Payload ManageCitizen::Decode(const GameCore::Map::IInstance*) const { return location; }
+
+CityCommand::Payload SwapTileOwner::Decode(const GameCore::Map::IInstance*) const { return location; }
+
+CityCommand::Payload Destroy::Decode(const GameCore::Map::IInstance*) const { return directive; }
+
 } // namespace Simulation::CityCommandRequests
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d21440
+bool CityCommand::GetUnreadiesTurn() const { return true; }
+
+} // namespace GameCore::Messages

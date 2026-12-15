@@ -23,3 +23,20 @@ RandomEvent_PillagedImprovement::~RandomEvent_PillagedImprovement() = default;
 void RandomEvent_PillagedImprovement::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x229cfc0
+    [[nodiscard]] std::int32_t RandomEvent_PillagedImprovement::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2246110
+    void RandomEvent_PillagedImprovement::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22fa840
+    void RandomEvent_PillagedImprovement::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x29740b0
+    [[nodiscard]] const char* RandomEvent_PillagedImprovement::GetImprovementType() const { return m_ImprovementType.c_str(); }
+
+}

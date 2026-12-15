@@ -897,4 +897,7 @@ int32_t IGameEffects::lGetRequirementSetInnerRequirements(lua_State* L) {
 // Linux XP2 RVA 0x2cbcea0
 IGameEffects::IGameEffects() = default;
 
+// Linux XP2 RVA 0x2cbcfb0
+const char* IGameEffects::GetInstanceName() { return "GameEffects"; }
+
 } // namespace GameCore::Lua

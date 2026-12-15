@@ -7,6 +7,10 @@
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x2552710
+TeamHasMostPromotionClass::TeamHasMostPromotionClass(Simulation::Requirements::ScenarioBindings& data)
+    : Simulation::Requirements::ScenarioRequirement(data) {}
+
 // Linux XP2 RVA 0x2393b80
 void TeamHasMostPromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
 

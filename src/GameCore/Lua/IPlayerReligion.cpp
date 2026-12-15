@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
@@ -140,5 +143,11 @@ int32_t IPlayerReligion::lGetReligionTypeCreated(lua_State* L) {
     Args::pushValue(L, religion->GetReligionTypeCreated(state.rules));
     return 1;
 }
+
+// Linux XP2 RVA 0x2cd6280
+const char* IPlayerReligion::GetTypeName() { return "PlayerReligion"; }
+
+// Linux XP2 RVA 0x2cdbf10
+void IPlayerReligion::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

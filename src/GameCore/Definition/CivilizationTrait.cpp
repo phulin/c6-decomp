@@ -36,3 +36,20 @@ const char* CivilizationTrait::GetCivilizationType() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x222a850
+    void CivilizationTrait::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22b8b20
+    void CivilizationTrait::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x263d6a0
+    [[nodiscard]] std::uint32_t CivilizationTrait::GetCivilizationTypeHash() const { return m_CivilizationTypeHash; }
+
+    // Linux XP2 RVA 0x263d680
+    [[nodiscard]] std::uint32_t CivilizationTrait::GetTraitTypeHash() const { return m_TraitTypeHash; }
+
+}

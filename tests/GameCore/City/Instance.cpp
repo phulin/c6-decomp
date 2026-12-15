@@ -1,3 +1,7 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 

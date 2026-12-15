@@ -1437,4 +1437,7 @@ int32_t IMap::lGetLandPlotCount(lua_State * L) {
     xp2::unimplemented(0x2798dc0);
 }
 
+// Linux XP2 RVA 0x27997a0
+const char* IMap::GetInstanceName() { return "Map"; }
+
 } // namespace GameCore::Cache::Lua

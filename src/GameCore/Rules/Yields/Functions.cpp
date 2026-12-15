@@ -1,4 +1,5 @@
 #include "GameCore/Rules/Yields/Functions.hpp"
+#include "GameCore/Rules/Yields/Instance.hpp"
 #include "Simulation/ActiveRule.hpp"
 
 namespace GameCore::Rules::Yields {

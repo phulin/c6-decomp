@@ -17,19 +17,13 @@ public:
     std::string m_ModifierId{};
     const GovernorPromotion* m_GovernorPromotionReference{};
 
-    // Linux XP2 RVA 0x2295a80
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22371e0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22d6bf0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2295aa0
-    void SetGovernorPromotionReference(const GovernorPromotion* governorPromotionReference) { m_GovernorPromotionReference = governorPromotionReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetGovernorPromotionReference(const GovernorPromotion* governorPromotionReference);
 
-    // Linux XP2 RVA 0x242fa80
-    [[nodiscard]] const GovernorPromotion* GetGovernorPromotionReference() const { return m_GovernorPromotionReference; }
-    // Linux XP2 RVA 0x242fa90
-    [[nodiscard]] const char* GetModifierId() const { return m_ModifierId.c_str(); }
+    [[nodiscard]] const GovernorPromotion* GetGovernorPromotionReference() const;
+    [[nodiscard]] const char* GetModifierId() const;
 
     void SetGovernorPromotionType(const char * governorPromotionType);
     void SetModifierId(const char * modifierId);

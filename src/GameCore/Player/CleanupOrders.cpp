@@ -1,3 +1,7 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/CleanupOrders.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"

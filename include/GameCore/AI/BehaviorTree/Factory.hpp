@@ -11,7 +11,7 @@ namespace GameCore::AI::BehaviorTree {
 class Factory : public GameCore::Game::Component::IInstance {
 public:
     // Bind resolved prototypes in collection-index order for focused simulator fixtures.
-    Manager& prototypeManager() { return m_prototypeManager; }
+    Manager& prototypeManager();
     std::span<BehaviorTree> configure(const Definition::BehaviorTreeCollection& rows);
     struct FactoryNodeData;
     struct FactoryNodeDefinition;

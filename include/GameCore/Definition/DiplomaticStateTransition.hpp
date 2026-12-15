@@ -10,44 +10,25 @@
 namespace GameCore::Definition {
 class DiplomaticStateTransition : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x228c630
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x222d190
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x20971e0
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22c01e0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2096b80
-    [[nodiscard]] std::uint32_t GetAllowTransitionCheckHash() const { return m_AllowTransitionCheckHash; }
-    // Linux XP2 RVA 0x2096b00
-    [[nodiscard]] std::optional<std::int32_t> GetAllowTransitionMax() const { return m_AllowTransitionMax; }
-    // Linux XP2 RVA 0x222d1a0
-    void SetAllowTransitionMax(const std::optional<std::int32_t>& allowTransitionMax) { m_AllowTransitionMax = allowTransitionMax; }
-    // Linux XP2 RVA 0x2096b20
-    [[nodiscard]] std::optional<std::int32_t> GetAllowTransitionMin() const { return m_AllowTransitionMin; }
-    // Linux XP2 RVA 0x222d1b0
-    void SetAllowTransitionMin(const std::optional<std::int32_t>& allowTransitionMin) { m_AllowTransitionMin = allowTransitionMin; }
-    // Linux XP2 RVA 0x2096bc0
-    [[nodiscard]] std::uint32_t GetOnTransitionActionHash() const { return m_OnTransitionActionHash; }
-    // Linux XP2 RVA 0x2096ac0
-    [[nodiscard]] std::optional<std::int32_t> GetRequireTransitionMax() const { return m_RequireTransitionMax; }
-    // Linux XP2 RVA 0x222d1c0
-    void SetRequireTransitionMax(const std::optional<std::int32_t>& requireTransitionMax) { m_RequireTransitionMax = requireTransitionMax; }
-    // Linux XP2 RVA 0x2096ae0
-    [[nodiscard]] std::optional<std::int32_t> GetRequireTransitionMin() const { return m_RequireTransitionMin; }
-    // Linux XP2 RVA 0x222d1d0
-    void SetRequireTransitionMin(const std::optional<std::int32_t>& requireTransitionMin) { m_RequireTransitionMin = requireTransitionMin; }
-    // Linux XP2 RVA 0x2096b40
-    [[nodiscard]] std::int32_t GetThrottleTurns() const { return m_ThrottleTurns; }
-    // Linux XP2 RVA 0x222d1e0
-    void SetThrottleTurns(std::int32_t throttleTurns) { m_ThrottleTurns = throttleTurns; }
-    // Linux XP2 RVA 0x228ca00
-    void SetBaseStateReference(const DiplomaticState* baseStateReference) { m_BaseStateReference = baseStateReference; }
-    // Linux XP2 RVA 0x2096aa0
-    [[nodiscard]] const DiplomaticState* GetTransitionStateReference() const { return m_TransitionStateReference; }
-    // Linux XP2 RVA 0x228ca30
-    void SetTransitionStateReference(const DiplomaticState* transitionStateReference) { m_TransitionStateReference = transitionStateReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetAllowTransitionCheckHash() const;
+    [[nodiscard]] std::optional<std::int32_t> GetAllowTransitionMax() const;
+    void SetAllowTransitionMax(const std::optional<std::int32_t>& allowTransitionMax);
+    [[nodiscard]] std::optional<std::int32_t> GetAllowTransitionMin() const;
+    void SetAllowTransitionMin(const std::optional<std::int32_t>& allowTransitionMin);
+    [[nodiscard]] std::uint32_t GetOnTransitionActionHash() const;
+    [[nodiscard]] std::optional<std::int32_t> GetRequireTransitionMax() const;
+    void SetRequireTransitionMax(const std::optional<std::int32_t>& requireTransitionMax);
+    [[nodiscard]] std::optional<std::int32_t> GetRequireTransitionMin() const;
+    void SetRequireTransitionMin(const std::optional<std::int32_t>& requireTransitionMin);
+    [[nodiscard]] std::int32_t GetThrottleTurns() const;
+    void SetThrottleTurns(std::int32_t throttleTurns);
+    void SetBaseStateReference(const DiplomaticState* baseStateReference);
+    [[nodiscard]] const DiplomaticState* GetTransitionStateReference() const;
+    void SetTransitionStateReference(const DiplomaticState* transitionStateReference);
 
     const char * GetTransitionState() const;
     const char * GetAllowTransitionCheck() const;
@@ -60,7 +41,7 @@ public:
     virtual ~DiplomaticStateTransition();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
-    [[nodiscard]] const DiplomaticState* base_state_reference() const { return m_BaseStateReference; }
+    [[nodiscard]] const DiplomaticState* base_state_reference() const;
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

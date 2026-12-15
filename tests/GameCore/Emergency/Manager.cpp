@@ -1,4 +1,6 @@
 #include "ConstructionFixture.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 

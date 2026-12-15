@@ -1,4 +1,10 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Requirements/PlotUnit.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -15,6 +21,8 @@
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 
 namespace Simulation::Requirements {
+
+PlotPairRequirement::PlotPairRequirement(PlotConditions& data) : data_(data) {}
 
 bool PlotConditions::HasPlot(const Object& o) const {
     return subject.plot && (!has_plot || has_plot(o));
@@ -54,6 +62,55 @@ bool PlotPairRequirement::BothFixed() const {
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x253f490
+PlotAdjacentToOwner::PlotAdjacentToOwner(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotPairRequirement(data) {}
+
+// Linux XP2 RVA 0x25d4310
+PlotAdjacentToOwnerAtWar::PlotAdjacentToOwnerAtWar(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotPairRequirement(data) {}
+
+// Linux XP2 RVA 0x25d32c0
+PlotAdjacentFriendlyTerritory::PlotAdjacentFriendlyTerritory(Simulation::Requirements::PlotConditions& data)
+    : AdjacentPlotRequirement(data) {}
+
+// Linux XP2 RVA 0x25da120
+PlotUnitCityHasAnyDistrict::PlotUnitCityHasAnyDistrict(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x25da9d0
+PlotUnitCityHasDistrictSameOwner::PlotUnitCityHasDistrictSameOwner(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x25db230
+PlotUnitEmbarked::PlotUnitEmbarked(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
+
+// Linux XP2 RVA 0x253aba0
+PlotAdjacentFriendlyUnitTagMatches::PlotAdjacentFriendlyUnitTagMatches(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotPairRequirement(data) {}
+
+// Linux XP2 RVA 0x253b9f0
+PlotAdjacentFriendlyUnitTypeMatches::PlotAdjacentFriendlyUnitTypeMatches(
+    Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotPairRequirement(data) {}
+
+// Linux XP2 RVA 0x2540d00
+PlotAdjacentUnitTypeMatches::PlotAdjacentUnitTypeMatches(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotPairRequirement(data) {}
+
+// Linux XP2 RVA 0x254d5f0
+PlotUnitTypeMatches::PlotUnitTypeMatches(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotPairRequirement(data) {}
+
+// Linux XP2 RVA 0x25d98c0
+PlotNearbyFriendlyUnitTagMatches::PlotNearbyFriendlyUnitTagMatches(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotPairRequirement(data) {}
+
+// Linux XP2 RVA 0x254cde0
+PlotUnitFlanked::PlotUnitFlanked(Simulation::Requirements::PlotConditions& data)
+    : Simulation::Requirements::PlotLeaf(data) {}
 
 // Linux XP2 RVA 0x238bdf0
 bool PlotAdjacentToOwner::OnInitialize(const Simulation::Requirements::Parameters& p) {

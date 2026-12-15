@@ -20,23 +20,15 @@ public:
     const Yield* m_NewYieldTypeReference{};
     const Yield* m_OldYieldTypeReference{};
 
-    // Linux XP2 RVA 0x2286db0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2228020
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22b3720
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2287cc0
-    void SetBuildingReference(const Building* buildingReference) { m_BuildingReference = buildingReference; }
-    // Linux XP2 RVA 0x2287cf0
-    void SetNewYieldTypeReference(const Yield* newYieldTypeReference) { m_NewYieldTypeReference = newYieldTypeReference; }
-    // Linux XP2 RVA 0x2287d20
-    void SetOldYieldTypeReference(const Yield* oldYieldTypeReference) { m_OldYieldTypeReference = oldYieldTypeReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetBuildingReference(const Building* buildingReference);
+    void SetNewYieldTypeReference(const Yield* newYieldTypeReference);
+    void SetOldYieldTypeReference(const Yield* oldYieldTypeReference);
 
-    // Linux XP2 RVA 0x2869a80
-    [[nodiscard]] const Yield* GetNewYieldTypeReference() const { return m_NewYieldTypeReference; }
-    // Linux XP2 RVA 0x2869a70
-    [[nodiscard]] const Yield* GetOldYieldTypeReference() const { return m_OldYieldTypeReference; }
+    [[nodiscard]] const Yield* GetNewYieldTypeReference() const;
+    [[nodiscard]] const Yield* GetOldYieldTypeReference() const;
 
     void SetBuildingType(const char * buildingType);
     void SetNewYieldType(const char * newYieldType);

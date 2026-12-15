@@ -1,4 +1,5 @@
 #include "GameCore/Game/Stats.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 
 namespace GameCore::Game {
@@ -182,5 +183,7 @@ void Stats::Destruct() {
     */
     ::xp2::unimplemented(0x2a1bc40);
 }
+
+Stats::~Stats() { Uninitialize(); }
 
 } // namespace GameCore::Game

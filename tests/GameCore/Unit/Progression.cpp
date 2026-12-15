@@ -1,3 +1,5 @@
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Unit/Activation.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Unit/Progression.hpp"
 #include "GameEffects/Effects/UnitProgression.hpp"

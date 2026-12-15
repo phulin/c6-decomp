@@ -19,7 +19,7 @@ public:
     AutoVariableString toString() const;
     explicit Request(const Simulation::SkipTurn::Request& order);
     Simulation::SkipTurn::Request queueRequest() const;
-    UnitOperationTypes type() const { return eOperation; }
+    UnitOperationTypes type() const;
 private:
     bool bAppend{};  // 0x1c
     bool bFromUser{};  // 0x1d

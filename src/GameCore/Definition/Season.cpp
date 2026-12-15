@@ -37,3 +37,17 @@ const char* Season::GetDescription() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x226e240
+    void Season::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x2303c50
+    void Season::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2304180
+    [[nodiscard]] std::uint32_t Season::GetTypeHash() const { return m_SeasonTypeHash; }
+
+}

@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/AssignGameProperty.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameEffects/Effects/Property.hpp"
 #include "GameCore/City/Founding.hpp"

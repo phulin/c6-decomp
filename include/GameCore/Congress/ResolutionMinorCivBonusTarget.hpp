@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c636e0
     ~ResolutionMinorCivBonusTarget() = default;
 
-    // Linux XP2 RVA 0x2c5c950
-    const char* GetResolutionTypeString() const override { return "MinorCivBonusType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c5c9b0
     String::Basic GetTargetStringForUI() const override;

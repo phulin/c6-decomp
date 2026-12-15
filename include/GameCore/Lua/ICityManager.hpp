@@ -28,8 +28,7 @@ protected:
     static int32_t lDestroyDistrict(lua_State * L);
 public:
     ICityManager();
-    // Linux XP2 RVA 0x2ca5f50
-    static const char* GetInstanceName() { return "CityManager"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

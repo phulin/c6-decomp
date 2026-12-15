@@ -535,4 +535,7 @@ int32_t IWorldBuilderManager::lSetMod(lua_State * L) {
     xp2::unimplemented(0x2d41250);
 }
 
+// Linux XP2 RVA 0x2ce9a50
+const char* IWorldBuilderManager::GetInstanceName() { return "WorldBuilder"; }
+
 } // namespace GameCore::Lua

@@ -36,10 +36,7 @@ struct Storm {
     Storm& operator=(const Storm&) = default;
     Storm& operator=(Storm&&) noexcept = default;
     Storm(Simulation::Weather::Id kind, Simulation::Weather::Id turn, Simulation::Weather::Id start, Simulation::Weather::Id current, Simulation::Weather::Id wind, Simulation::Weather::Id strength,
-          std::vector<Simulation::Weather::Id> path = {}, std::vector<Simulation::Weather::Id> hits = {}, std::string label = {}, bool live = true)
-        : type(kind), start_turn(turn), start_plot(start), current_plot(current), direction(wind),
-          severity(strength), endpoints(std::move(path)), affected(std::move(hits)),
-          name(std::move(label)), active(live) {}
+          std::vector<Simulation::Weather::Id> path = {}, std::vector<Simulation::Weather::Id> hits = {}, std::string label = {}, bool live = true);
 
     Simulation::Weather::Id type = -1, start_turn = 0, start_plot = -1, current_plot = -1, direction = -1, severity = -1;
     std::vector<Simulation::Weather::Id> endpoints{}, affected{};
@@ -70,10 +67,7 @@ struct Drought {
     Drought& operator=(Drought&&) noexcept = default;
     Drought(Simulation::Weather::Id kind, Simulation::Weather::Id turn, Simulation::Weather::Id start, Simulation::Weather::Id end, Simulation::Weather::Id current, Simulation::Weather::Id strength,
             std::vector<Simulation::Weather::Id> tiles = {}, std::string label = {}, bool live = true,
-            std::optional<std::size_t> index = {})
-        : type(kind), start_turn(turn), start_plot(start), end_turn(end), current_plot(current),
-          severity(strength), plots(std::move(tiles)), name(std::move(label)), active(live),
-          yield_index(index) {}
+            std::optional<std::size_t> index = {});
 
     Simulation::Weather::Id type = -1, start_turn = 0, start_plot = -1, end_turn = 0, current_plot = -1, severity = -1;
     std::vector<Simulation::Weather::Id> plots{};
@@ -81,12 +75,9 @@ struct Drought {
     bool active = true;
     // Projection into the shared plot-yield manager, assigned at registration.
     std::optional<std::size_t> yield_index{};
-    // Linux XP2 RVA 0x2974030
-    [[nodiscard]] bool IsActive() const { return active; }
-    // Linux XP2 RVA 0x2974c30
-    [[nodiscard]] Simulation::Weather::Id GetCurrentPlot() const { return current_plot; }
-    // Linux XP2 RVA 0x2974c50
-    [[nodiscard]] Simulation::Weather::Id GetEndTurn() const { return end_turn; }
+    [[nodiscard]] bool IsActive() const;
+    [[nodiscard]] Simulation::Weather::Id GetCurrentPlot() const;
+    [[nodiscard]] Simulation::Weather::Id GetEndTurn() const;
     [[nodiscard]] Simulation::Weather::Id GetTurnEndPlot() const;
 
 public:
@@ -110,17 +101,13 @@ struct OneOff {
     OneOff(OneOff&&) noexcept = default;
     OneOff& operator=(const OneOff&) = default;
     OneOff& operator=(OneOff&&) noexcept = default;
-    OneOff(Simulation::Weather::Id kind, Simulation::Weather::Id turn, Simulation::Weather::Id start, Simulation::Weather::Id strength, std::vector<Simulation::Weather::Id> tiles = {}, std::string label = {})
-        : type(kind), start_turn(turn), start_plot(start), severity(strength),
-          plots(std::move(tiles)), name(std::move(label)) {}
+    OneOff(Simulation::Weather::Id kind, Simulation::Weather::Id turn, Simulation::Weather::Id start, Simulation::Weather::Id strength, std::vector<Simulation::Weather::Id> tiles = {}, std::string label = {});
 
     Simulation::Weather::Id type = -1, start_turn = 0, start_plot = -1, severity = -1;
     std::vector<Simulation::Weather::Id> plots{};
     std::string name{};
-    // Linux XP2 RVA 0x2974dc0
-    [[nodiscard]] Simulation::Weather::Id GetType() const { return type; }
-    // Linux XP2 RVA 0x29740e0
-    [[nodiscard]] const std::vector<Simulation::Weather::Id>& GetPlots() const { return plots; }
+    [[nodiscard]] Simulation::Weather::Id GetType() const;
+    [[nodiscard]] const std::vector<Simulation::Weather::Id>& GetPlots() const;
 
 public:
     // XP2 declaration 0x2730a40
@@ -203,29 +190,29 @@ struct Context {
     std::map<Simulation::Weather::Id, std::string> city_names{}, continent_names{}; // By plot.
     Simulation::Weather::Effects effects{};
 
-    [[nodiscard]] const Storm* GetStormByID(GameCore::StormID id) const { return events.climate.GetValues().GetStormByID(id); }
-    [[nodiscard]] const Drought* GetDroughtByID(Id id) const { return events.climate.GetValues().GetDroughtByID(id); }
-    [[nodiscard]] const OneOff* GetOneOffByID(Id id) const { return events.climate.GetValues().GetOneOffByID(id); }
-    [[nodiscard]] const Storm* GetStormByIndex(Id index) const { return events.climate.GetValues().GetStormByIndex(index); }
-    [[nodiscard]] const Drought* GetDroughtByIndex(Id index) const { return events.climate.GetValues().GetDroughtByIndex(index); }
-    [[nodiscard]] const OneOff* GetOneOffByIndex(Id index) const { return events.climate.GetValues().GetOneOffByIndex(index); }
-    [[nodiscard]] const Storm* GetActiveStormByIndex(Id index) const { return events.climate.GetValues().GetActiveStormByIndex(index); }
-    [[nodiscard]] const Drought* GetActiveDroughtByIndex(Id index) const { return events.climate.GetValues().GetActiveDroughtByIndex(index); }
-    [[nodiscard]] Id GetNumStorms() const { return events.climate.GetValues().GetNumStorms(); }
-    [[nodiscard]] Id GetNumStorms(Id type, Id severity) const { return events.climate.GetValues().GetNumStorms(type, severity); }
-    [[nodiscard]] Id GetNumDroughts() const { return events.climate.GetValues().GetNumDroughts(); }
-    [[nodiscard]] Id GetNumDroughts(Id type, Id severity) const { return events.climate.GetValues().GetNumDroughts(type, severity); }
-    [[nodiscard]] Id GetNumActiveStorms() const { return events.climate.GetValues().GetNumActiveStorms(); }
-    [[nodiscard]] Id GetNumActiveStorms(Id type, Id severity) const { return events.climate.GetValues().GetNumActiveStorms(type, severity); }
-    [[nodiscard]] Id GetNumActiveDroughts() const { return events.climate.GetValues().GetNumActiveDroughts(); }
-    [[nodiscard]] Id GetNumActiveDroughts(Id type, Id severity) const { return events.climate.GetValues().GetNumActiveDroughts(type, severity); }
-    [[nodiscard]] GameCore::StormID GetFirstActiveStorm() const { return events.climate.GetValues().GetFirstActiveStorm(); }
-    [[nodiscard]] GameCore::StormID GetNextActiveStorm(GameCore::StormID id) const { return events.climate.GetValues().GetNextActiveStorm(id); }
-    [[nodiscard]] Id GetFirstActiveDrought() const { return events.climate.GetValues().GetFirstActiveDrought(); }
-    [[nodiscard]] Id GetNextActiveDrought(Id id) const { return events.climate.GetValues().GetNextActiveDrought(id); }
-    [[nodiscard]] bool IsDroughtActive(Id id) const { return events.climate.GetValues().IsDroughtActive(id); }
-    [[nodiscard]] bool HaveActiveStorm() const { return events.climate.GetValues().HaveActiveStorm(); }
-    [[nodiscard]] bool HaveActiveDrought() const { return events.climate.GetValues().HaveActiveDrought(); }
+    [[nodiscard]] const Storm* GetStormByID(GameCore::StormID id) const;
+    [[nodiscard]] const Drought* GetDroughtByID(Id id) const;
+    [[nodiscard]] const OneOff* GetOneOffByID(Id id) const;
+    [[nodiscard]] const Storm* GetStormByIndex(Id index) const;
+    [[nodiscard]] const Drought* GetDroughtByIndex(Id index) const;
+    [[nodiscard]] const OneOff* GetOneOffByIndex(Id index) const;
+    [[nodiscard]] const Storm* GetActiveStormByIndex(Id index) const;
+    [[nodiscard]] const Drought* GetActiveDroughtByIndex(Id index) const;
+    [[nodiscard]] Id GetNumStorms() const;
+    [[nodiscard]] Id GetNumStorms(Id type, Id severity) const;
+    [[nodiscard]] Id GetNumDroughts() const;
+    [[nodiscard]] Id GetNumDroughts(Id type, Id severity) const;
+    [[nodiscard]] Id GetNumActiveStorms() const;
+    [[nodiscard]] Id GetNumActiveStorms(Id type, Id severity) const;
+    [[nodiscard]] Id GetNumActiveDroughts() const;
+    [[nodiscard]] Id GetNumActiveDroughts(Id type, Id severity) const;
+    [[nodiscard]] GameCore::StormID GetFirstActiveStorm() const;
+    [[nodiscard]] GameCore::StormID GetNextActiveStorm(GameCore::StormID id) const;
+    [[nodiscard]] Id GetFirstActiveDrought() const;
+    [[nodiscard]] Id GetNextActiveDrought(Id id) const;
+    [[nodiscard]] bool IsDroughtActive(Id id) const;
+    [[nodiscard]] bool HaveActiveStorm() const;
+    [[nodiscard]] bool HaveActiveDrought() const;
     [[nodiscard]] std::vector<Simulation::Weather::Id> GetStormPlots(const Storm&) const;
     Simulation::Weather::Id GetStormPlots(GameCore::StormID id, std::vector<Simulation::Weather::Id>& out) const;
     Simulation::Weather::Id GetDroughtPlots(const Drought&, std::vector<Simulation::Weather::Id>& out) const;
@@ -252,15 +239,9 @@ struct Context {
     void SetOneOffInactive(Simulation::Weather::Id id);
 
     [[nodiscard]] bool IsTerrainValid(Simulation::Weather::Id type, Simulation::Weather::Id terrain) const;
-    // Linux XP2 RVA 0x29712d0
-    [[nodiscard]] bool IsTerrainValid(const Simulation::World::PossibleEvent& event, Simulation::Weather::Id terrain) const {
-        return IsTerrainValid(event.type, terrain);
-    }
+    [[nodiscard]] bool IsTerrainValid(const Simulation::World::PossibleEvent& event, Simulation::Weather::Id terrain) const;
     [[nodiscard]] bool IsFeatureValid(Simulation::Weather::Id type, Simulation::Weather::Id feature) const;
-    // Linux XP2 RVA 0x29718e0
-    [[nodiscard]] bool IsFeatureValid(Simulation::World::PossibleEvent& event, Simulation::Weather::Id feature) const {
-        return IsFeatureValid(event.type, feature);
-    }
+    [[nodiscard]] bool IsFeatureValid(Simulation::World::PossibleEvent& event, Simulation::Weather::Id feature) const;
     [[nodiscard]] bool IsValidDroughtTile(Simulation::Weather::Id type, Simulation::Weather::Id plot) const;
     [[nodiscard]] bool IsValidOneOffTile(Simulation::Weather::Id type, Simulation::Weather::Id plot) const;
     bool FindRequiredTilesAroundPlot(Simulation::Weather::Id plot, Simulation::Weather::Hash count, const std::function<bool(Simulation::Weather::Id)>& valid,

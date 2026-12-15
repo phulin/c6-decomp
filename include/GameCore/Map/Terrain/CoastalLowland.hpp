@@ -22,8 +22,7 @@ namespace GameCore::Map::Terrain {
 
 class CoastalLowland : public Reflection::CoastalLowLand1 {
 public:
-    CoastalLowland(int kind = -1, int index = -1, bool flood = false, bool submerge = false, bool protect = false)
-        : CoastalLowLand1{CoastalLowlandTypes(kind), index, TerrainTypes(-1), {}, flood, submerge, protect} {}
+    CoastalLowland(int kind = -1, int index = -1, bool flood = false, bool submerge = false, bool protect = false);
 
     // XP2 declaration 0x2df30a0
     // DWARF: AutoVariableString toString() const;

@@ -1,4 +1,6 @@
 #include "GameCore/AI/Governors.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/CultureAi.hpp"
@@ -1254,5 +1256,7 @@ GameCore::AI::OffTurnProcessingStatus Governors::DoOffTurn(GameCore::AI::ShouldC
 bool Governors::ReceiveContract(GameCore::AI::Control::Handle & contract) {
     return false;
 }
+
+bool Governors::boundTo(const Player::Instance& player) const { return m_player.get() == &player; }
 
 } // namespace GameCore::AI

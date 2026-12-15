@@ -1,4 +1,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"

@@ -9,10 +9,8 @@ namespace GameCore::Definition {
 
 class GovernorPromotionSet : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x22373c0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22d71f0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
     void SetGovernorPromotion(const char * governorPromotion);
     void SetGovernorType(const char * governorType);

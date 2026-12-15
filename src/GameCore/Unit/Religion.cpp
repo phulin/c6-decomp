@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 
@@ -574,5 +575,7 @@ AutoVariableString Religion::toString() const {
     */
     ::xp2::unimplemented(0x2c43fb0);
 }
+
+const std::optional<Religion::Parent>& Religion::ParentUnit() const { return parent; }
 
 } // namespace GameCore::Unit

@@ -1,3 +1,4 @@
+#include "GameCore/Tag/Repository.hpp"
 #include "ResearchFixture.hpp"
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
 #include "RequirementFixture.hpp"

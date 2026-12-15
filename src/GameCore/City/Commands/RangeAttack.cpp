@@ -1,4 +1,5 @@
 #include "GameCore/Messages/CityCommand.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/Combat/CityAttack.hpp"
 
@@ -760,5 +761,9 @@ Simulation::CityCommandRequests::RangeAttack* RangeAttack::EditParameters(Simula
 const Simulation::CityCommandRequests::RangeAttack* RangeAttack::GetParameters(const Simulation::CityCommandRequests::Parameters* parameters) {
     return static_cast<const Simulation::CityCommandRequests::RangeAttack*>(parameters);
 }
+
+bool RangeAttack::Supported() const { return true; }
+
+bool RangeAttack::UpdatesBlocking(const Simulation::CityCommandManager&) const { return UpdatesEndTurnBlockingState(); }
 
 } // namespace GameCore::City::Commands

@@ -1,4 +1,5 @@
 #include "GameCore/Combat/Ranged.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/Unit/Operations/Deploy.hpp"

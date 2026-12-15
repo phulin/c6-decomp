@@ -282,4 +282,7 @@ int32_t ICities::lDestroyCity(lua_State * L) {
     xp2::unimplemented(0x2ca0f70);
 }
 
+// Linux XP2 RVA 0x2ce94e0
+const char* ICities::GetInstanceName() { return "Cities"; }
+
 } // namespace GameCore::Lua

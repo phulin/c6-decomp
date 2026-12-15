@@ -39,3 +39,23 @@ const char* War::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2277a60
+    void War::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x295d020
+    [[nodiscard]] std::uint32_t War::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x2319130
+    void War::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2319660
+    [[nodiscard]] std::uint32_t War::GetTypeHash() const { return m_WarTypeHash; }
+
+    // Linux XP2 RVA 0x2c6db10
+    [[nodiscard]] std::uint32_t War::GetWarTypeHash() const { return m_WarTypeHash; }
+
+}

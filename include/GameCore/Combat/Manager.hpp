@@ -189,7 +189,7 @@ struct MeleeUnit {
 
     // When absent, infer sea or land from the healing domain flag.
     std::optional<std::int32_t> domain{};
-    [[nodiscard]] std::int32_t combat_domain() const { return domain.value_or(naval_domain ? 0 : 2); }
+    [[nodiscard]] std::int32_t combat_domain() const;
 
     std::int32_t per_adjacent_levy = 0, per_ally = 0, alliances = 0;
     std::int32_t friendly_territory = 0, attack_district = 0;
@@ -310,7 +310,7 @@ struct HealingContext : PlayerHealing {
     const PlayerHealing* player = nullptr;
     const HealingWorld* world = nullptr;
     PlotCoord location = PlotCoord::Default();
-    [[nodiscard]] const PlayerHealing& restrictions() const { return player ? *player : *this; }
+    [[nodiscard]] const PlayerHealing& restrictions() const;
     [[nodiscard]] Territory current_territory(std::int32_t owner, PlotCoord current) const;
     [[nodiscard]] std::int32_t religious_rate(const MeleeUnit&, Territory current) const;
 };

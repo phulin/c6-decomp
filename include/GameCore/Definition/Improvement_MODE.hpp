@@ -18,22 +18,15 @@ public:
     bool m_Corporation{};
     bool m_Industry{};
 
-    // Linux XP2 RVA 0x223c090
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22de9b0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x264cab0
-    [[nodiscard]] bool IsCorporation() const { return m_Corporation; }
-    // Linux XP2 RVA 0x223c0a0
-    void SetIsCorporation(bool corporation) { m_Corporation = corporation; }
-    // Linux XP2 RVA 0x223c0b0
-    void SetIsIndustry(bool industry) { m_Industry = industry; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] bool IsCorporation() const;
+    void SetIsCorporation(bool corporation);
+    void SetIsIndustry(bool industry);
 
-    // Linux XP2 RVA 0x264caa0
-    [[nodiscard]] bool IsIndustry() const { return m_Industry; }
+    [[nodiscard]] bool IsIndustry() const;
 
-    // Linux XP2 RVA 0x22deee0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ImprovementTypeHash; }
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetImprovementType(const char * improvementType);
     Improvement_MODE();

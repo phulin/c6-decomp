@@ -1,6 +1,7 @@
+#include "Simulation/Economic.hpp"
+#include "Serialization/PlayerID.hpp"
 #include "Serialization/EconomicStream.hpp"
 
-#include "GameCore/Game/Initialization.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/MapResources.hpp"
 #include "Serialization/StringStream.hpp"

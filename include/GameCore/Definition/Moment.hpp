@@ -33,50 +33,29 @@ public:
     const Era* m_MinimumGameEraReference{};
     const Era* m_ObsoleteEraReference{};
 
-    // Linux XP2 RVA 0x2299d30
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x223eee0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x295be90
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22e6490
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x223eef0
-    void SetEraScore(const std::optional<std::int32_t>& eraScore) { m_EraScore = eraScore; }
-    // Linux XP2 RVA 0x2792100
-    [[nodiscard]] std::int32_t GetInterestLevel() const { return m_InterestLevel; }
-    // Linux XP2 RVA 0x223ef00
-    void SetInterestLevel(std::int32_t interestLevel) { m_InterestLevel = interestLevel; }
-    // Linux XP2 RVA 0x223ef10
-    void SetRepeatTurnCooldown(const std::optional<std::int32_t>& repeatTurnCooldown) { m_RepeatTurnCooldown = repeatTurnCooldown; }
-    // Linux XP2 RVA 0x2299d50
-    void SetCommemorationReference(const CommemorationType* commemorationReference) { m_CommemorationReference = commemorationReference; }
-    // Linux XP2 RVA 0x2299d80
-    void SetMaximumGameEraReference(const Era* maximumGameEraReference) { m_MaximumGameEraReference = maximumGameEraReference; }
-    // Linux XP2 RVA 0x2299db0
-    void SetMinimumGameEraReference(const Era* minimumGameEraReference) { m_MinimumGameEraReference = minimumGameEraReference; }
-    // Linux XP2 RVA 0x2299de0
-    void SetObsoleteEraReference(const Era* obsoleteEraReference) { m_ObsoleteEraReference = obsoleteEraReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t index);
+    void SetEraScore(const std::optional<std::int32_t>& eraScore);
+    [[nodiscard]] std::int32_t GetInterestLevel() const;
+    void SetInterestLevel(std::int32_t interestLevel);
+    void SetRepeatTurnCooldown(const std::optional<std::int32_t>& repeatTurnCooldown);
+    void SetCommemorationReference(const CommemorationType* commemorationReference);
+    void SetMaximumGameEraReference(const Era* maximumGameEraReference);
+    void SetMinimumGameEraReference(const Era* minimumGameEraReference);
+    void SetObsoleteEraReference(const Era* obsoleteEraReference);
 
-    // Linux XP2 RVA 0x29e12f0
-    [[nodiscard]] const char* GetDescription() const { return m_Description.c_str(); }
-    // Linux XP2 RVA 0x29db630
-    [[nodiscard]] std::optional<std::int32_t> GetEraScore() const { return m_EraScore; }
-    // Linux XP2 RVA 0x29e12c0
-    [[nodiscard]] const char* GetInstanceDescription() const { return m_InstanceDescription ? m_InstanceDescription->c_str() : nullptr; }
-    // Linux XP2 RVA 0x29db680
-    [[nodiscard]] const Era* GetMaximumGameEraReference() const { return m_MaximumGameEraReference; }
-    // Linux XP2 RVA 0x29db670
-    [[nodiscard]] const Era* GetMinimumGameEraReference() const { return m_MinimumGameEraReference; }
-    // Linux XP2 RVA 0x295bea0
-    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
-    // Linux XP2 RVA 0x29db690
-    [[nodiscard]] const Era* GetObsoleteEraReference() const { return m_ObsoleteEraReference; }
-    // Linux XP2 RVA 0x29db6a0
-    [[nodiscard]] std::optional<std::int32_t> GetRepeatTurnCooldown() const { return m_RepeatTurnCooldown; }
+    [[nodiscard]] const char* GetDescription() const;
+    [[nodiscard]] std::optional<std::int32_t> GetEraScore() const;
+    [[nodiscard]] const char* GetInstanceDescription() const;
+    [[nodiscard]] const Era* GetMaximumGameEraReference() const;
+    [[nodiscard]] const Era* GetMinimumGameEraReference() const;
+    [[nodiscard]] const char* GetName() const;
+    [[nodiscard]] const Era* GetObsoleteEraReference() const;
+    [[nodiscard]] std::optional<std::int32_t> GetRepeatTurnCooldown() const;
 
-    // Linux XP2 RVA 0x22e69c0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MomentTypeHash; }
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetBackgroundTexture(const char * backgroundTexture);
     void SetCommemorationType(const char * commemorationType);

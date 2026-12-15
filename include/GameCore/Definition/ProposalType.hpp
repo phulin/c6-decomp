@@ -10,20 +10,13 @@ namespace GameCore::Definition {
 
 class ProposalType : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2244170
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22f4900
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22f4e30
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ProposalTypeHash; }
-    // Linux XP2 RVA 0x2244180
-    void SetIsBigVersion(bool bigVersion) { m_BigVersion = bigVersion; }
-    // Linux XP2 RVA 0x2244190
-    void SetIcon(const std::optional<std::int32_t>& icon) { m_Icon = icon; }
-    // Linux XP2 RVA 0x27ba8a0
-    [[nodiscard]] std::uint32_t GetProposalTypeHash() const { return m_ProposalTypeHash; }
-    // Linux XP2 RVA 0x22441a0
-    void SetSort(std::int32_t sort) { m_Sort = sort; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    void SetIsBigVersion(bool bigVersion);
+    void SetIcon(const std::optional<std::int32_t>& icon);
+    [[nodiscard]] std::uint32_t GetProposalTypeHash() const;
+    void SetSort(std::int32_t sort);
 
     void SetDescription(const char * description);
     void SetName(const char * name);

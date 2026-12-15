@@ -1,4 +1,5 @@
 #include "GameCore/AI/Homeland.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -4460,5 +4461,9 @@ void Homeland::MoveToSafestPoint(Unit::Instance* unit, Locations& usedSafetyPoin
     }
     m_currentMoves.push_back(move);
 }
+
+const MoveList& Homeland::priorities() const { return m_prioritizedMoves.m_value; }
+
+const IdList& Homeland::remainingUnits() const { return m_CurrentTurnUnits; }
 
 } // namespace GameCore::AI

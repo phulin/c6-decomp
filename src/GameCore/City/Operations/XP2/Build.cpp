@@ -1,3 +1,5 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/ProductionDiagnostics.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
 
 namespace GameCore::City::Operations {

@@ -1018,4 +1018,10 @@ int32_t IUnit::lGetBarbarianTribeIndex(lua_State * L) {
     xp2::unimplemented(0x27ae1a0);
 }
 
+// Linux XP2 RVA 0x276ff50
+const char* IUnit::GetTypeName() { return "CacheUnit"; }
+
+// Linux XP2 RVA 0x27ace00
+void IUnit::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

@@ -28,3 +28,14 @@ CivilizationLeader::~CivilizationLeader() = default;
 void CivilizationLeader::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x222a530
+    void CivilizationLeader::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22b8000
+    void CivilizationLeader::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+}

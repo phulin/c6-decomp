@@ -72,162 +72,85 @@ public:
     const GreatPersonClass* m_GreatPersonClassReference{};
     DefinitionReferenceCollection<GreatWork> m_GreatWorkCollection{};
 
-    // Linux XP2 RVA 0x228cce0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2237eb0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22d8020
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2237ec0
-    void SetActionCharges(std::int32_t actionCharges) { m_ActionCharges = actionCharges; }
-    // Linux XP2 RVA 0x2237ed0
-    void SetIsActionEffectTileHighlighting(bool actionEffectTileHighlighting) { m_ActionEffectTileHighlighting = actionEffectTileHighlighting; }
-    // Linux XP2 RVA 0x2237ef0
-    void SetIsActionRequiresAdjacentBarbarianUnit(bool actionRequiresAdjacentBarbarianUnit) { m_ActionRequiresAdjacentBarbarianUnit = actionRequiresAdjacentBarbarianUnit; }
-    // Linux XP2 RVA 0x2237f10
-    void SetIsActionRequiresAdjacentMountain(bool actionRequiresAdjacentMountain) { m_ActionRequiresAdjacentMountain = actionRequiresAdjacentMountain; }
-    // Linux XP2 RVA 0x2237f30
-    void SetIsActionRequiresAdjacentOwnedTile(bool actionRequiresAdjacentOwnedTile) { m_ActionRequiresAdjacentOwnedTile = actionRequiresAdjacentOwnedTile; }
-    // Linux XP2 RVA 0x2237f50
-    void SetIsActionRequiresCityStateTerritory(bool actionRequiresCityStateTerritory) { m_ActionRequiresCityStateTerritory = actionRequiresCityStateTerritory; }
-    // Linux XP2 RVA 0x2237f70
-    void SetActionRequiresEnemyMilitaryUnitWithinXTiles(const std::optional<std::int32_t>& actionRequiresEnemyMilitaryUnitWithinXTiles) { m_ActionRequiresEnemyMilitaryUnitWithinXTiles = actionRequiresEnemyMilitaryUnitWithinXTiles; }
-    // Linux XP2 RVA 0x2237f80
-    void SetIsActionRequiresEnemyTerritory(bool actionRequiresEnemyTerritory) { m_ActionRequiresEnemyTerritory = actionRequiresEnemyTerritory; }
-    // Linux XP2 RVA 0x2237fa0
-    void SetActionRequiresGoldCost(const std::optional<std::int32_t>& actionRequiresGoldCost) { m_ActionRequiresGoldCost = actionRequiresGoldCost; }
-    // Linux XP2 RVA 0x2237fb0
-    void SetIsActionRequiresIncompleteSpaceRaceProject(bool actionRequiresIncompleteSpaceRaceProject) { m_ActionRequiresIncompleteSpaceRaceProject = actionRequiresIncompleteSpaceRaceProject; }
-    // Linux XP2 RVA 0x2237fd0
-    void SetIsActionRequiresIncompleteWonder(bool actionRequiresIncompleteWonder) { m_ActionRequiresIncompleteWonder = actionRequiresIncompleteWonder; }
-    // Linux XP2 RVA 0x2237ff0
-    void SetActionRequiresLandMilitaryUnitWithinXTiles(const std::optional<std::int32_t>& actionRequiresLandMilitaryUnitWithinXTiles) { m_ActionRequiresLandMilitaryUnitWithinXTiles = actionRequiresLandMilitaryUnitWithinXTiles; }
-    // Linux XP2 RVA 0x2238000
-    void SetIsActionRequiresNoMilitaryUnit(bool actionRequiresNoMilitaryUnit) { m_ActionRequiresNoMilitaryUnit = actionRequiresNoMilitaryUnit; }
-    // Linux XP2 RVA 0x2238020
-    void SetIsActionRequiresNonHostileTerritory(bool actionRequiresNonHostileTerritory) { m_ActionRequiresNonHostileTerritory = actionRequiresNonHostileTerritory; }
-    // Linux XP2 RVA 0x2238040
-    void SetIsActionRequiresOnOrAdjacentNaturalWonder(bool actionRequiresOnOrAdjacentNaturalWonder) { m_ActionRequiresOnOrAdjacentNaturalWonder = actionRequiresOnOrAdjacentNaturalWonder; }
-    // Linux XP2 RVA 0x2238060
-    void SetIsActionRequiresOwnedTile(bool actionRequiresOwnedTile) { m_ActionRequiresOwnedTile = actionRequiresOwnedTile; }
-    // Linux XP2 RVA 0x2238080
-    void SetIsActionRequiresPlayerRelicSlot(bool actionRequiresPlayerRelicSlot) { m_ActionRequiresPlayerRelicSlot = actionRequiresPlayerRelicSlot; }
-    // Linux XP2 RVA 0x22380a0
-    void SetIsActionRequiresSuzerainTerritory(bool actionRequiresSuzerainTerritory) { m_ActionRequiresSuzerainTerritory = actionRequiresSuzerainTerritory; }
-    // Linux XP2 RVA 0x22380c0
-    void SetIsActionRequiresUnitCanGainExperience(bool actionRequiresUnitCanGainExperience) { m_ActionRequiresUnitCanGainExperience = actionRequiresUnitCanGainExperience; }
-    // Linux XP2 RVA 0x22380e0
-    void SetIsActionRequiresUnownedTile(bool actionRequiresUnownedTile) { m_ActionRequiresUnownedTile = actionRequiresUnownedTile; }
-    // Linux XP2 RVA 0x2238100
-    void SetIsActionRequiresVisibleLuxury(bool actionRequiresVisibleLuxury) { m_ActionRequiresVisibleLuxury = actionRequiresVisibleLuxury; }
-    // Linux XP2 RVA 0x2803540
-    [[nodiscard]] std::optional<std::int32_t> GetAreaHighlightRadius() const { return m_AreaHighlightRadius; }
-    // Linux XP2 RVA 0x2238120
-    void SetAreaHighlightRadius(const std::optional<std::int32_t>& areaHighlightRadius) { m_AreaHighlightRadius = areaHighlightRadius; }
-    // Linux XP2 RVA 0x2295fa0
-    void SetActionRequiresCityGreatWorkObjectTypeReference(const GreatWorkObjectType* actionRequiresCityGreatWorkObjectTypeReference) { m_ActionRequiresCityGreatWorkObjectTypeReference = actionRequiresCityGreatWorkObjectTypeReference; }
-    // Linux XP2 RVA 0x2295fd0
-    void SetActionRequiresCompletedDistrictReference(const District* actionRequiresCompletedDistrictReference) { m_ActionRequiresCompletedDistrictReference = actionRequiresCompletedDistrictReference; }
-    // Linux XP2 RVA 0x2296000
-    void SetActionRequiresMissingBuildingTypeReference(const Building* actionRequiresMissingBuildingTypeReference) { m_ActionRequiresMissingBuildingTypeReference = actionRequiresMissingBuildingTypeReference; }
-    // Linux XP2 RVA 0x2296030
-    void SetActionRequiresOnOrAdjacentFeatureTypeReference(const Feature* actionRequiresOnOrAdjacentFeatureTypeReference) { m_ActionRequiresOnOrAdjacentFeatureTypeReference = actionRequiresOnOrAdjacentFeatureTypeReference; }
-    // Linux XP2 RVA 0x2296060
-    void SetEraReference(const Era* eraReference) { m_EraReference = eraReference; }
-    // Linux XP2 RVA 0x2296090
-    void SetGreatPersonClassReference(const GreatPersonClass* greatPersonClassReference) { m_GreatPersonClassReference = greatPersonClassReference; }
-    // Linux XP2 RVA 0x2296380
-    void SetGreatWorkCollection(GreatWorkReferenceCollection&& greatWorkCollection) { m_GreatWorkCollection = std::move(greatWorkCollection); }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetActionCharges(std::int32_t actionCharges);
+    void SetIsActionEffectTileHighlighting(bool actionEffectTileHighlighting);
+    void SetIsActionRequiresAdjacentBarbarianUnit(bool actionRequiresAdjacentBarbarianUnit);
+    void SetIsActionRequiresAdjacentMountain(bool actionRequiresAdjacentMountain);
+    void SetIsActionRequiresAdjacentOwnedTile(bool actionRequiresAdjacentOwnedTile);
+    void SetIsActionRequiresCityStateTerritory(bool actionRequiresCityStateTerritory);
+    void SetActionRequiresEnemyMilitaryUnitWithinXTiles(const std::optional<std::int32_t>& actionRequiresEnemyMilitaryUnitWithinXTiles);
+    void SetIsActionRequiresEnemyTerritory(bool actionRequiresEnemyTerritory);
+    void SetActionRequiresGoldCost(const std::optional<std::int32_t>& actionRequiresGoldCost);
+    void SetIsActionRequiresIncompleteSpaceRaceProject(bool actionRequiresIncompleteSpaceRaceProject);
+    void SetIsActionRequiresIncompleteWonder(bool actionRequiresIncompleteWonder);
+    void SetActionRequiresLandMilitaryUnitWithinXTiles(const std::optional<std::int32_t>& actionRequiresLandMilitaryUnitWithinXTiles);
+    void SetIsActionRequiresNoMilitaryUnit(bool actionRequiresNoMilitaryUnit);
+    void SetIsActionRequiresNonHostileTerritory(bool actionRequiresNonHostileTerritory);
+    void SetIsActionRequiresOnOrAdjacentNaturalWonder(bool actionRequiresOnOrAdjacentNaturalWonder);
+    void SetIsActionRequiresOwnedTile(bool actionRequiresOwnedTile);
+    void SetIsActionRequiresPlayerRelicSlot(bool actionRequiresPlayerRelicSlot);
+    void SetIsActionRequiresSuzerainTerritory(bool actionRequiresSuzerainTerritory);
+    void SetIsActionRequiresUnitCanGainExperience(bool actionRequiresUnitCanGainExperience);
+    void SetIsActionRequiresUnownedTile(bool actionRequiresUnownedTile);
+    void SetIsActionRequiresVisibleLuxury(bool actionRequiresVisibleLuxury);
+    [[nodiscard]] std::optional<std::int32_t> GetAreaHighlightRadius() const;
+    void SetAreaHighlightRadius(const std::optional<std::int32_t>& areaHighlightRadius);
+    void SetActionRequiresCityGreatWorkObjectTypeReference(const GreatWorkObjectType* actionRequiresCityGreatWorkObjectTypeReference);
+    void SetActionRequiresCompletedDistrictReference(const District* actionRequiresCompletedDistrictReference);
+    void SetActionRequiresMissingBuildingTypeReference(const Building* actionRequiresMissingBuildingTypeReference);
+    void SetActionRequiresOnOrAdjacentFeatureTypeReference(const Feature* actionRequiresOnOrAdjacentFeatureTypeReference);
+    void SetEraReference(const Era* eraReference);
+    void SetGreatPersonClassReference(const GreatPersonClass* greatPersonClassReference);
+    void SetGreatWorkCollection(GreatWorkReferenceCollection&& greatWorkCollection);
 
-    // Linux XP2 RVA 0x29d4080
-    [[nodiscard]] const char* GetActionEffectTextOverride() const { return m_ActionEffectTextOverride ? m_ActionEffectTextOverride->c_str() : nullptr; }
-    // Linux XP2 RVA 0x29d3d40
-    [[nodiscard]] const char* GetActionNameTextOverride() const { return m_ActionNameTextOverride ? m_ActionNameTextOverride->c_str() : nullptr; }
-    // Linux XP2 RVA 0x29d3e20
-    [[nodiscard]] const char* GetActionRequiresCityGreatWorkObjectType() const { return m_ActionRequiresCityGreatWorkObjectType ? m_ActionRequiresCityGreatWorkObjectType->c_str() : nullptr; }
-    // Linux XP2 RVA 0x29d3e50
-    [[nodiscard]] const GreatWorkObjectType* GetActionRequiresCityGreatWorkObjectTypeReference() const { return m_ActionRequiresCityGreatWorkObjectTypeReference; }
-    // Linux XP2 RVA 0x242fa10
-    [[nodiscard]] const District* GetActionRequiresCompletedDistrictReference() const { return m_ActionRequiresCompletedDistrictReference; }
-    // Linux XP2 RVA 0x29d3e80
-    [[nodiscard]] const char* GetActionRequiresCompletedDistrictType() const { return m_ActionRequiresCompletedDistrictType ? m_ActionRequiresCompletedDistrictType->c_str() : nullptr; }
-    // Linux XP2 RVA 0x2c1bb00
-    [[nodiscard]] std::optional<std::int32_t> GetActionRequiresEnemyMilitaryUnitWithinXTiles() const { return m_ActionRequiresEnemyMilitaryUnitWithinXTiles; }
-    // Linux XP2 RVA 0x29d4060
-    [[nodiscard]] std::optional<std::int32_t> GetActionRequiresGoldCost() const { return m_ActionRequiresGoldCost; }
-    // Linux XP2 RVA 0x29d3f70
-    [[nodiscard]] std::optional<std::int32_t> GetActionRequiresLandMilitaryUnitWithinXTiles() const { return m_ActionRequiresLandMilitaryUnitWithinXTiles; }
-    // Linux XP2 RVA 0x242fa20
-    [[nodiscard]] const char* GetActionRequiresMilitaryUnitDomain() const { return m_ActionRequiresMilitaryUnitDomain ? m_ActionRequiresMilitaryUnitDomain->c_str() : nullptr; }
-    // Linux XP2 RVA 0x29d4020
-    [[nodiscard]] const char* GetActionRequiresMissingBuildingType() const { return m_ActionRequiresMissingBuildingType ? m_ActionRequiresMissingBuildingType->c_str() : nullptr; }
-    // Linux XP2 RVA 0x29d4050
-    [[nodiscard]] const Building* GetActionRequiresMissingBuildingTypeReference() const { return m_ActionRequiresMissingBuildingTypeReference; }
-    // Linux XP2 RVA 0x29d3fa0
-    [[nodiscard]] const char* GetActionRequiresNearbyUnitWithTagA() const { return m_ActionRequiresNearbyUnitWithTagA ? m_ActionRequiresNearbyUnitWithTagA->c_str() : nullptr; }
-    // Linux XP2 RVA 0x29d3fd0
-    [[nodiscard]] const char* GetActionRequiresNearbyUnitWithTagB() const { return m_ActionRequiresNearbyUnitWithTagB ? m_ActionRequiresNearbyUnitWithTagB->c_str() : nullptr; }
-    // Linux XP2 RVA 0x29d3ee0
-    [[nodiscard]] const char* GetActionRequiresOnOrAdjacentFeatureType() const { return m_ActionRequiresOnOrAdjacentFeatureType ? m_ActionRequiresOnOrAdjacentFeatureType->c_str() : nullptr; }
-    // Linux XP2 RVA 0x29d3f10
-    [[nodiscard]] const Feature* GetActionRequiresOnOrAdjacentFeatureTypeReference() const { return m_ActionRequiresOnOrAdjacentFeatureTypeReference; }
-    // Linux XP2 RVA 0x29d3f30
-    [[nodiscard]] const char* GetActionRequiresUnitMilitaryFormation() const { return m_ActionRequiresUnitMilitaryFormation ? m_ActionRequiresUnitMilitaryFormation->c_str() : nullptr; }
-    // Linux XP2 RVA 0x29d41a0
-    [[nodiscard]] const Era* GetEraReference() const { return m_EraReference; }
-    // Linux XP2 RVA 0x29d3c90
-    [[nodiscard]] const GreatPersonClass* GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
-    // Linux XP2 RVA 0x242fa00
-    [[nodiscard]] const char* GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType.c_str(); }
-    // Linux XP2 RVA 0x203b8b0
-    [[nodiscard]] const DefinitionReferenceCollection<GreatWork>& GetGreatWorkCollection() const { return m_GreatWorkCollection; }
-    // Linux XP2 RVA 0x295c6a0
-    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
-    // Linux XP2 RVA 0x29d3df0
-    [[nodiscard]] bool IsActionRequiresAdjacentBarbarianUnit() const { return m_ActionRequiresAdjacentBarbarianUnit; }
-    // Linux XP2 RVA 0x29d3e00
-    [[nodiscard]] bool IsActionRequiresAdjacentMountain() const { return m_ActionRequiresAdjacentMountain; }
-    // Linux XP2 RVA 0x29d3e10
-    [[nodiscard]] bool IsActionRequiresAdjacentOwnedTile() const { return m_ActionRequiresAdjacentOwnedTile; }
-    // Linux XP2 RVA 0x29d3dd0
-    [[nodiscard]] bool IsActionRequiresCityStateTerritory() const { return m_ActionRequiresCityStateTerritory; }
-    // Linux XP2 RVA 0x29d3db0
-    [[nodiscard]] bool IsActionRequiresEnemyTerritory() const { return m_ActionRequiresEnemyTerritory; }
-    // Linux XP2 RVA 0x29d3eb0
-    [[nodiscard]] bool IsActionRequiresIncompleteSpaceRaceProject() const { return m_ActionRequiresIncompleteSpaceRaceProject; }
-    // Linux XP2 RVA 0x29d3ec0
-    [[nodiscard]] bool IsActionRequiresIncompleteWonder() const { return m_ActionRequiresIncompleteWonder; }
-    // Linux XP2 RVA 0x29d3ed0
-    [[nodiscard]] bool IsActionRequiresNoMilitaryUnit() const { return m_ActionRequiresNoMilitaryUnit; }
-    // Linux XP2 RVA 0x29d3dc0
-    [[nodiscard]] bool IsActionRequiresNonHostileTerritory() const { return m_ActionRequiresNonHostileTerritory; }
-    // Linux XP2 RVA 0x29d3f20
-    [[nodiscard]] bool IsActionRequiresOnOrAdjacentNaturalWonder() const { return m_ActionRequiresOnOrAdjacentNaturalWonder; }
-    // Linux XP2 RVA 0x29d3da0
-    [[nodiscard]] bool IsActionRequiresOwnedTile() const { return m_ActionRequiresOwnedTile; }
-    // Linux XP2 RVA 0x29d4010
-    [[nodiscard]] bool IsActionRequiresPlayerRelicSlot() const { return m_ActionRequiresPlayerRelicSlot; }
-    // Linux XP2 RVA 0x29d3de0
-    [[nodiscard]] bool IsActionRequiresSuzerainTerritory() const { return m_ActionRequiresSuzerainTerritory; }
-    // Linux XP2 RVA 0x2c1baf0
-    [[nodiscard]] bool IsActionRequiresUnitCanGainExperience() const { return m_ActionRequiresUnitCanGainExperience; }
-    // Linux XP2 RVA 0x29d3d90
-    [[nodiscard]] bool IsActionRequiresUnownedTile() const { return m_ActionRequiresUnownedTile; }
-    // Linux XP2 RVA 0x29d4000
-    [[nodiscard]] bool IsActionRequiresVisibleLuxury() const { return m_ActionRequiresVisibleLuxury; }
+    [[nodiscard]] const char* GetActionEffectTextOverride() const;
+    [[nodiscard]] const char* GetActionNameTextOverride() const;
+    [[nodiscard]] const char* GetActionRequiresCityGreatWorkObjectType() const;
+    [[nodiscard]] const GreatWorkObjectType* GetActionRequiresCityGreatWorkObjectTypeReference() const;
+    [[nodiscard]] const District* GetActionRequiresCompletedDistrictReference() const;
+    [[nodiscard]] const char* GetActionRequiresCompletedDistrictType() const;
+    [[nodiscard]] std::optional<std::int32_t> GetActionRequiresEnemyMilitaryUnitWithinXTiles() const;
+    [[nodiscard]] std::optional<std::int32_t> GetActionRequiresGoldCost() const;
+    [[nodiscard]] std::optional<std::int32_t> GetActionRequiresLandMilitaryUnitWithinXTiles() const;
+    [[nodiscard]] const char* GetActionRequiresMilitaryUnitDomain() const;
+    [[nodiscard]] const char* GetActionRequiresMissingBuildingType() const;
+    [[nodiscard]] const Building* GetActionRequiresMissingBuildingTypeReference() const;
+    [[nodiscard]] const char* GetActionRequiresNearbyUnitWithTagA() const;
+    [[nodiscard]] const char* GetActionRequiresNearbyUnitWithTagB() const;
+    [[nodiscard]] const char* GetActionRequiresOnOrAdjacentFeatureType() const;
+    [[nodiscard]] const Feature* GetActionRequiresOnOrAdjacentFeatureTypeReference() const;
+    [[nodiscard]] const char* GetActionRequiresUnitMilitaryFormation() const;
+    [[nodiscard]] const Era* GetEraReference() const;
+    [[nodiscard]] const GreatPersonClass* GetGreatPersonClassReference() const;
+    [[nodiscard]] const char* GetGreatPersonIndividualType() const;
+    [[nodiscard]] const DefinitionReferenceCollection<GreatWork>& GetGreatWorkCollection() const;
+    [[nodiscard]] const char* GetName() const;
+    [[nodiscard]] bool IsActionRequiresAdjacentBarbarianUnit() const;
+    [[nodiscard]] bool IsActionRequiresAdjacentMountain() const;
+    [[nodiscard]] bool IsActionRequiresAdjacentOwnedTile() const;
+    [[nodiscard]] bool IsActionRequiresCityStateTerritory() const;
+    [[nodiscard]] bool IsActionRequiresEnemyTerritory() const;
+    [[nodiscard]] bool IsActionRequiresIncompleteSpaceRaceProject() const;
+    [[nodiscard]] bool IsActionRequiresIncompleteWonder() const;
+    [[nodiscard]] bool IsActionRequiresNoMilitaryUnit() const;
+    [[nodiscard]] bool IsActionRequiresNonHostileTerritory() const;
+    [[nodiscard]] bool IsActionRequiresOnOrAdjacentNaturalWonder() const;
+    [[nodiscard]] bool IsActionRequiresOwnedTile() const;
+    [[nodiscard]] bool IsActionRequiresPlayerRelicSlot() const;
+    [[nodiscard]] bool IsActionRequiresSuzerainTerritory() const;
+    [[nodiscard]] bool IsActionRequiresUnitCanGainExperience() const;
+    [[nodiscard]] bool IsActionRequiresUnownedTile() const;
+    [[nodiscard]] bool IsActionRequiresVisibleLuxury() const;
 
-    // Linux XP2 RVA 0x29d3d80
-    [[nodiscard]] std::int32_t GetActionCharges() const { return m_ActionCharges; }
-    // Linux XP2 RVA 0x242fa50
-    [[nodiscard]] std::uint32_t GetActionRequiresMilitaryUnitDomainHash() const { return m_ActionRequiresMilitaryUnitDomainHash; }
-    // Linux XP2 RVA 0x29d3f60
-    [[nodiscard]] std::uint32_t GetActionRequiresUnitMilitaryFormationHash() const { return m_ActionRequiresUnitMilitaryFormationHash; }
-    // Linux XP2 RVA 0x20591d0
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x297abc0
-    [[nodiscard]] std::uint32_t GetGreatPersonIndividualTypeHash() const { return m_GreatPersonIndividualTypeHash; }
-    // Linux XP2 RVA 0x22d8540
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GreatPersonIndividualTypeHash; }
+    [[nodiscard]] std::int32_t GetActionCharges() const;
+    [[nodiscard]] std::uint32_t GetActionRequiresMilitaryUnitDomainHash() const;
+    [[nodiscard]] std::uint32_t GetActionRequiresUnitMilitaryFormationHash() const;
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetGreatPersonIndividualTypeHash() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetActionEffectTextOverride(const char * actionEffectTextOverride);
     void SetActionNameTextOverride(const char * actionNameTextOverride);
@@ -249,8 +172,7 @@ public:
     GreatPersonIndividual();
     ~GreatPersonIndividual() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // Linux XP2 RVA 0x231c730
-    [[nodiscard]] const char* GetTypeName() const { return m_GreatPersonIndividualType.c_str(); }
+    [[nodiscard]] const char* GetTypeName() const;
     const char * GetGreatPersonClassType() const;
     const char * GetBirthNameTextOverride() const;
     const char * GetBirthEffectTextOverride() const;

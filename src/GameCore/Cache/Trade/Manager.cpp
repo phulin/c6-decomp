@@ -539,4 +539,6 @@ bool Manager::GetTradeRoutePath(GameCore::PlayerTypes originCityPlayer, int orig
     xp2::unimplemented(0x27fa090);
 }
 
+void Manager::Bind(Simulation::Components::Game& game) { components = &game; }
+
 } // namespace GameCore::Cache::Trade

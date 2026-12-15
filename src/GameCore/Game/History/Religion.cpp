@@ -1,4 +1,6 @@
 #include "GameCore/Game/History/Religion.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Governors.hpp"

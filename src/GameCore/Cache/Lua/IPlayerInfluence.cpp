@@ -201,4 +201,10 @@ int32_t IPlayerInfluence::lGetLevyTurnLimit(lua_State * L) {
     xp2::unimplemented(0x27a55b0);
 }
 
+// Linux XP2 RVA 0x279e9b0
+const char* IPlayerInfluence::GetTypeName() { return "CachePlayerInfluence"; }
+
+// Linux XP2 RVA 0x27a5180
+void IPlayerInfluence::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

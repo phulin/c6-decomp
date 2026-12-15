@@ -1,4 +1,5 @@
 #include "GameCore/AI/BoostManager.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CultureAi.hpp"
@@ -6,7 +7,8 @@
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/BoostName.hpp"
 #include "GameCore/Definition/Collections.hpp"

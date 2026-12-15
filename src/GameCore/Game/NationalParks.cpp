@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/NationalParks.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include "GameCore/City/Culture/TourismSort.hpp"
 #include "GameCore/Context/Globals.hpp"

@@ -56,3 +56,46 @@ const char* BarbarianTribe_MapCondition::GetResourceType() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2283c20
+    [[nodiscard]] std::int32_t BarbarianTribe_MapCondition::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2222a20
+    void BarbarianTribe_MapCondition::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22acc00
+    void BarbarianTribe_MapCondition::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x263d0c0
+    [[nodiscard]] std::uint32_t BarbarianTribe_MapCondition::GetFeatureTypeHash() const { return m_FeatureTypeHash; }
+
+    // Linux XP2 RVA 0x263d040
+    [[nodiscard]] bool BarbarianTribe_MapCondition::IsInvert() const { return m_Invert; }
+
+    // Linux XP2 RVA 0x2222a30
+    void BarbarianTribe_MapCondition::SetIsInvert(bool invert) { m_Invert = invert; }
+
+    // Linux XP2 RVA 0x263d010
+    [[nodiscard]] std::uint32_t BarbarianTribe_MapCondition::GetMapConditionSetTypeHash() const { return m_MapConditionSetTypeHash; }
+
+    // Linux XP2 RVA 0x263d030
+    [[nodiscard]] std::int32_t BarbarianTribe_MapCondition::GetRange() const { return m_Range; }
+
+    // Linux XP2 RVA 0x2222a40
+    void BarbarianTribe_MapCondition::SetRange(std::int32_t range) { m_Range = range; }
+
+    // Linux XP2 RVA 0x263d100
+    [[nodiscard]] std::uint32_t BarbarianTribe_MapCondition::GetResourceTypeHash() const { return m_ResourceTypeHash; }
+
+    // Linux XP2 RVA 0x263d080
+    [[nodiscard]] std::uint32_t BarbarianTribe_MapCondition::GetTerrainTypeHash() const { return m_TerrainTypeHash; }
+
+    // Linux XP2 RVA 0x2283ca0
+    void BarbarianTribe_MapCondition::SetMapConditionSetTypeReference(const BarbarianTribe_MapConditionSet* mapConditionSetTypeReference) { m_MapConditionSetTypeReference = mapConditionSetTypeReference; }
+
+    [[nodiscard]] const BarbarianTribe_MapConditionSet* BarbarianTribe_MapCondition::map_condition_set_type_reference() const { return m_MapConditionSetTypeReference; }
+
+}

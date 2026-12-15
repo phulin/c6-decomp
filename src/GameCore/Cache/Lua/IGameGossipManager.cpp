@@ -171,4 +171,10 @@ int32_t IGameGossipManager::lGetRecentVisibleGossipStrings(lua_State * L) {
 // Linux XP2 RVA 0x278ee70
 IGameGossipManager::IGameGossipManager() = default;
 
+// Linux XP2 RVA 0x278b210
+const char* IGameGossipManager::GetTypeName() { return "CacheGameGossipManager"; }
+
+// Linux XP2 RVA 0x278ec00
+void IGameGossipManager::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

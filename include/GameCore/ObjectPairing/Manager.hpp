@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/Game/Component/IInstance.hpp"

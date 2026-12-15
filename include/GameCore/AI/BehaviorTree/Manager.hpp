@@ -1,7 +1,6 @@
 #pragma once
 
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
-#include "GameCore/City/Growth.hpp"
 #include <deque>
 #include <map>
 

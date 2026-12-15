@@ -5,6 +5,8 @@
 
 #include <optional>
 
+namespace Simulation { struct City; }
+
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x24311f0 0x2471ca0

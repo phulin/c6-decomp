@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c635a0
     ~ResolutionGreatPersonClassTarget() = default;
 
-    // Linux XP2 RVA 0x2c5c260
-    const char* GetResolutionTypeString() const override { return "GreatPersonClassType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c5c2c0
     String::Basic GetTargetStringForUI() const override;

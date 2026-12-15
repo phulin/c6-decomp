@@ -1,4 +1,6 @@
 #include "GameCore/District/Pillage.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
 #include "GameCore/City/Districts.hpp"

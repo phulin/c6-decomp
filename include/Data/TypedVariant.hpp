@@ -100,7 +100,7 @@ class VariantContainer {
 public:
     virtual ~VariantContainer() = default;
     virtual std::uint32_t GetType() const = 0;
-    virtual void SignalKeyValueChanged(VariantKey, const TypedVariant*) {}
+    virtual void SignalKeyValueChanged(VariantKey, const TypedVariant*);
 };
 
 class TypedVariantKeyedContainer : public VariantContainer {
@@ -111,10 +111,7 @@ public:
     const TypedVariant& GetVariant(VariantKey) const;
     // Civ6 0x3960e90, dvt_None and no modifiers. Existing values survive
     // until the converter recognizes a replacement. No change signal here.
-    TypedVariant& CreateVariant(VariantKey key) {
-        if (auto* current = FindVariant(key)) return *current;
-        return insert(key);
-    }
+    TypedVariant& CreateVariant(VariantKey key);
     virtual TypedVariant* SetVariant(VariantKey, bool);
     virtual TypedVariant* SetVariant(VariantKey, std::int32_t);
     virtual TypedVariant* SetVariant(VariantKey, std::uint32_t);
@@ -132,16 +129,16 @@ private:
 class TypedVariantMap : public TypedVariantKeyedContainer {
     using Tree = eastl::map<VariantKey, TypedVariant>;
     Tree values;
-    TypedVariant& insert(VariantKey key) override { return values[key]; }
+    TypedVariant& insert(VariantKey key) override;
 
 public:
     TypedVariantMap() = default;
-    bool operator==(const TypedVariantMap& other) const { return values == other.values; }
+    bool operator==(const TypedVariantMap& other) const;
     using TypedVariantKeyedContainer::SetVariant;
     TypedVariant* SetVariant(VariantKey, const TypedVariant&);
     // Unfiltered replacement used by the XP2 unit event cache.
     void Copy(const TypedVariantMap& source);
-    TypedVariantMap(std::initializer_list<Tree::value_type> entries) : values(entries) {}
+    TypedVariantMap(std::initializer_list<Tree::value_type> entries);
     std::uint32_t GetType() const override;
     std::uint32_t GetSize() const override;
     const TypedVariant* FindVariant(VariantKey) const override;
@@ -153,19 +150,19 @@ public:
     Tree::const_iterator end() const;
 
     // Existing simulator code also edits the ordered entries directly.
-    auto begin() { return values.begin(); }
-    auto end() { return values.end(); }
-    auto size() const { return values.size(); }
-    bool empty() const { return values.empty(); }
-    bool contains(VariantKey key) const { return values.find(key) != values.end(); }
-    auto find(VariantKey key) const { return values.find(key); }
-    auto find(VariantKey key) { return values.find(key); }
-    auto& operator[](VariantKey key) { return values[key]; }
-    auto& at(VariantKey key) { return values.at(key); }
-    const auto& at(VariantKey key) const { return values.at(key); }
-    auto try_emplace(VariantKey key) { return values.try_emplace(key); }
-    auto erase(VariantKey key) { return values.erase(key); }
-    void clear() { values.clear(); }
+    Tree::iterator begin();
+    Tree::iterator end();
+    Tree::size_type size() const;
+    bool empty() const;
+    bool contains(VariantKey key) const;
+    Tree::const_iterator find(VariantKey key) const;
+    Tree::iterator find(VariantKey key);
+    TypedVariant& operator[](VariantKey key);
+    TypedVariant& at(VariantKey key);
+    const TypedVariant& at(VariantKey key) const;
+    eastl::pair<Tree::iterator, bool> try_emplace(VariantKey key);
+    Tree::size_type erase(VariantKey key);
+    void clear();
 };
 
 struct KeyedTypedVariant {
@@ -175,19 +172,16 @@ struct KeyedTypedVariant {
 
 class TypedVariantVectorMap : public TypedVariantKeyedContainer {
     eastl::vector<KeyedTypedVariant> entries;
-    TypedVariant& insert(VariantKey key) override {
-        entries.push_back({key, {}});
-        return entries.back().m_kVariant;
-    }
+    TypedVariant& insert(VariantKey key) override;
 
 public:
-    std::uint32_t GetType() const override { return 3; }
+    std::uint32_t GetType() const override;
     std::uint32_t GetSize() const override;
     const TypedVariant* FindVariant(VariantKey) const override;
     TypedVariant* FindVariant(VariantKey) override;
     bool RemoveVariant(VariantKey) override;
-    auto begin() const { return entries.begin(); }
-    auto end() const { return entries.end(); }
+    eastl::vector<KeyedTypedVariant>::const_iterator begin() const;
+    eastl::vector<KeyedTypedVariant>::const_iterator end() const;
 };
 
 } // namespace Data

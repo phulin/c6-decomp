@@ -213,4 +213,7 @@ int32_t IMapTerrainBuilder::lGenerateFloodplains(lua_State* L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2ce92e0
+const char* IMapTerrainBuilder::GetInstanceName() { return "TerrainBuilder"; }
+
 } // namespace GameCore::Lua

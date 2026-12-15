@@ -1,4 +1,6 @@
 #include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/XP2/Map/Instance.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -1885,5 +1887,16 @@ GameCore::Map::Feature::Volcano & Volcano::Assign(const GameCore::Map::Feature::
     */
     ::xp2::unimplemented(0x2de2e00);
 }
+
+Volcano::Volcano(Simulation::World::Id kind, Simulation::World::Id center, Simulation::World::Id active, std::vector<Simulation::World::Id> plots,
+        std::vector<Simulation::World::Eruption> history, std::uint32_t civ,
+        std::vector<Simulation::World::Id> periods, std::vector<Simulation::World::Id> chances)
+    : type(kind), plot(center), active_since(active), affected_plots(std::move(plots)),
+      eruptions(std::move(history)), discovering_civ(civ), periods_q8(std::move(periods)),
+      chances_q8(std::move(chances)) {}
+
+NaturalWonderVolcano::NaturalWonderVolcano(Simulation::World::Id kind, std::vector<Simulation::World::Id> tiles,
+        std::vector<Simulation::World::Eruption> history)
+    : feature(kind), plots(std::move(tiles)), eruptions(std::move(history)) {}
 
 } // namespace GameCore::Map::Feature

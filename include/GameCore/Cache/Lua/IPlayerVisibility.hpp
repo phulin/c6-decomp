@@ -26,11 +26,9 @@ protected:
     // XP2 declaration 0x27aa3e0
     static int32_t lGetLayerValue(lua_State * L);
 public:
-    // Linux XP2 RVA 0x27aa470
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     IPlayerVisibility();
-    // Linux XP2 RVA 0x27aa910
-    static const char* GetTypeName() { return "CachePlayerVisibility"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Cache::Lua

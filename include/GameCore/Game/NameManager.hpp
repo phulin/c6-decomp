@@ -2,7 +2,7 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Component.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 

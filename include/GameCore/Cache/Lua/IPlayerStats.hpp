@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IPlayerStats : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerStats, GameCore::Cache::Player::Stats> {
 public:
-    // Linux XP2 RVA 0x279e9f0
-    static const char* GetTypeName() { return "CachePlayerStats"; }
+    static const char* GetTypeName();
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x27a7c70
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
     IPlayerStats();
 protected:

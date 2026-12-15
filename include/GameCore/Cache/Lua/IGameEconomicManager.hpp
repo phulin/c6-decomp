@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IGameEconomicManager : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager> {
 public:
-    // Linux XP2 RVA 0x278b230
-    static const char* GetTypeName() { return "CacheGameEconomicManager"; }
+    static const char* GetTypeName();
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x278bcb0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x278bf10

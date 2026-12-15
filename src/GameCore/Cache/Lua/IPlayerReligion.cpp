@@ -202,4 +202,10 @@ int32_t IPlayerReligion::lGetNumBeliefsEarned(lua_State * L) {
     xp2::unimplemented(0x27a6ae0);
 }
 
+// Linux XP2 RVA 0x279e950
+const char* IPlayerReligion::GetTypeName() { return "CachePlayerReligion"; }
+
+// Linux XP2 RVA 0x27a6730
+void IPlayerReligion::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

@@ -771,4 +771,6 @@ void IInstance::Destruct() {
     ::xp2::unimplemented(0x2a443f0);
 }
 
+IInstance::IInstance() : width_(0), height_(0), wrap_x_(false), wrap_y_(false) {}
+
 } // namespace GameCore::Map

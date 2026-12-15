@@ -27,3 +27,29 @@ const char* Project_XP1::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2243850
+    void Project_XP1::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22f2a90
+    void Project_XP1::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2243860
+    void Project_XP1::SetIdentityPerCitizenChange(float identityPerCitizenChange) { m_IdentityPerCitizenChange = identityPerCitizenChange; }
+
+    // Linux XP2 RVA 0x2243870
+    void Project_XP1::SetIsUnlocksFromEffect(bool unlocksFromEffect) { m_UnlocksFromEffect = unlocksFromEffect; }
+
+    // Linux XP2 RVA 0x21d6180
+    [[nodiscard]] float Project_XP1::GetIdentityPerCitizenChange() const { return m_IdentityPerCitizenChange; }
+
+    // Linux XP2 RVA 0x285fd30
+    [[nodiscard]] bool Project_XP1::IsUnlocksFromEffect() const { return m_UnlocksFromEffect; }
+
+    // Linux XP2 RVA 0x21d72d0
+    [[nodiscard]] std::uint32_t Project_XP1::GetTypeHash() const { return m_ProjectTypeHash; }
+
+}

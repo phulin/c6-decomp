@@ -25,42 +25,25 @@ public:
     bool m_ExtraPromotion{};
     bool m_GainsLevel{};
 
-    // Linux XP2 RVA 0x22773a0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2310d10
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22773b0
-    void SetAlbumSales(std::int32_t albumSales) { m_AlbumSales = albumSales; }
-    // Linux XP2 RVA 0x22773c0
-    void SetBaseProbability(std::int32_t baseProbability) { m_BaseProbability = baseProbability; }
-    // Linux XP2 RVA 0x22773d0
-    void SetIsDies(bool dies) { m_Dies = dies; }
-    // Linux XP2 RVA 0x22773e0
-    void SetIsExtraPromotion(bool extraPromotion) { m_ExtraPromotion = extraPromotion; }
-    // Linux XP2 RVA 0x22773f0
-    void SetIsGainsLevel(bool gainsLevel) { m_GainsLevel = gainsLevel; }
-    // Linux XP2 RVA 0x2277400
-    void SetPerformanceStars(std::int32_t performanceStars) { m_PerformanceStars = performanceStars; }
-    // Linux XP2 RVA 0x2277410
-    void SetTourismBomb(std::int32_t tourismBomb) { m_TourismBomb = tourismBomb; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetAlbumSales(std::int32_t albumSales);
+    void SetBaseProbability(std::int32_t baseProbability);
+    void SetIsDies(bool dies);
+    void SetIsExtraPromotion(bool extraPromotion);
+    void SetIsGainsLevel(bool gainsLevel);
+    void SetPerformanceStars(std::int32_t performanceStars);
+    void SetTourismBomb(std::int32_t tourismBomb);
 
-    // Linux XP2 RVA 0x2bf3d40
-    [[nodiscard]] bool IsDies() const { return m_Dies; }
-    // Linux XP2 RVA 0x2bf3c90
-    [[nodiscard]] bool IsExtraPromotion() const { return m_ExtraPromotion; }
-    // Linux XP2 RVA 0x2bf3ca0
-    [[nodiscard]] bool IsGainsLevel() const { return m_GainsLevel; }
+    [[nodiscard]] bool IsDies() const;
+    [[nodiscard]] bool IsExtraPromotion() const;
+    [[nodiscard]] bool IsGainsLevel() const;
 
-    // Linux XP2 RVA 0x2bf3c70
-    [[nodiscard]] std::int32_t GetAlbumSales() const { return m_AlbumSales; }
-    // Linux XP2 RVA 0x2bf3d70
-    [[nodiscard]] std::int32_t GetBaseProbability() const { return m_BaseProbability; }
-    // Linux XP2 RVA 0x295e1e0
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x2dca8e0
-    [[nodiscard]] std::int32_t GetTourismBomb() const { return m_TourismBomb; }
-    // Linux XP2 RVA 0x2311240
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ResultTypeHash; }
+    [[nodiscard]] std::int32_t GetAlbumSales() const;
+    [[nodiscard]] std::int32_t GetBaseProbability() const;
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::int32_t GetTourismBomb() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetDescription(const char * description);
     void SetName(const char * name);

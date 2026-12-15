@@ -18,24 +18,16 @@ public:
     bool m_UnlocksFromEffect{};
     const Resource* m_ResourceReference{};
 
-    // Linux XP2 RVA 0x2320480
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x226c4f0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22fd4c0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22fd9f0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ResourceTypeHash; }
-    // Linux XP2 RVA 0x226c500
-    void SetIsUnlocksFromEffect(bool unlocksFromEffect) { m_UnlocksFromEffect = unlocksFromEffect; }
-    // Linux XP2 RVA 0x23204a0
-    void SetResourceReference(const Resource* resourceReference) { m_ResourceReference = resourceReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    void SetIsUnlocksFromEffect(bool unlocksFromEffect);
+    void SetResourceReference(const Resource* resourceReference);
 
-    // Linux XP2 RVA 0x2b74850
-    [[nodiscard]] bool IsUnlocksFromEffect() const { return m_UnlocksFromEffect; }
+    [[nodiscard]] bool IsUnlocksFromEffect() const;
 
-    // Linux XP2 RVA 0x2b74840
-    [[nodiscard]] std::uint32_t GetResourceTypeHash() const { return m_ResourceTypeHash; }
+    [[nodiscard]] std::uint32_t GetResourceTypeHash() const;
 
     void SetResourceType(const char * resourceType);
     Resource_Condition();

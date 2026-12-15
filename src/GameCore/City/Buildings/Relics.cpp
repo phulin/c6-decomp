@@ -1,3 +1,4 @@
+#include "GameCore/City/Buildings.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 
@@ -617,3 +618,9 @@ GameCore::Game::GreatWork & GreatWork::Assign(const GameCore::Game::GreatWork &)
 }
 
 } // namespace GameCore::Game
+
+namespace Simulation::Relics {
+
+Int Culture::RelicObject() const { return objects ? objects->relic : rules.relic_object; }
+
+} // namespace Simulation::Relics

@@ -20,26 +20,17 @@ public:
     std::optional<std::string> m_Name{};
     TraitModifierReferenceCollection m_ModifierCollection{};
 
-    // Linux XP2 RVA 0x2282a00
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22729f0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x230c7f0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2272a00
-    void SetIsInternalOnly(bool internalOnly) { m_InternalOnly = internalOnly; }
-    // Linux XP2 RVA 0x2915680
-    [[nodiscard]] const TraitModifierReferenceCollection& GetModifierCollection() const { return m_ModifierCollection; }
-    // Linux XP2 RVA 0x23235e0
-    void SetModifierCollection(TraitModifierReferenceCollection&& modifierCollection) { m_ModifierCollection = std::move(modifierCollection); }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetIsInternalOnly(bool internalOnly);
+    [[nodiscard]] const TraitModifierReferenceCollection& GetModifierCollection() const;
+    void SetModifierCollection(TraitModifierReferenceCollection&& modifierCollection);
 
-    // Linux XP2 RVA 0x29d3d00
-    [[nodiscard]] const char* GetName() const { return m_Name ? m_Name->c_str() : nullptr; }
+    [[nodiscard]] const char* GetName() const;
 
-    // Linux XP2 RVA 0x263d670
-    [[nodiscard]] std::uint32_t GetTraitTypeHash() const { return m_TraitTypeHash; }
-    // Linux XP2 RVA 0x230cd20
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TraitTypeHash; }
+    [[nodiscard]] std::uint32_t GetTraitTypeHash() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetDescription(const char * description);
     void SetName(const char * name);

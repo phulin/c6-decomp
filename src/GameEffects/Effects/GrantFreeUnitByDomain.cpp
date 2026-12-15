@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/City/Training.hpp"

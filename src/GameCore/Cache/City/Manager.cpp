@@ -1,6 +1,6 @@
 #include "GameCore/Cache/City/Manager.hpp"
 #include "GameCore/Cache/Player/Cities.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 
 namespace GameCore::Cache::City {

@@ -1,4 +1,5 @@
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/IPlayerDiplomacy.hpp"
 
 namespace GameCore::Lua {
@@ -351,5 +352,11 @@ int32_t IPlayerDiplomacy::lSetHasEmbassyAt(lua_State* L) {
     self->SetHasEmbassyAt(other, Args::toValue<bool>(L, 3), world);
     return 0;
 }
+
+// Linux XP2 RVA 0x2cd6270
+const char* IPlayerDiplomacy::GetTypeName() { return "PlayerDiplomacy"; }
+
+// Linux XP2 RVA 0x2cd88e0
+void IPlayerDiplomacy::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

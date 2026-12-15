@@ -75,3 +75,32 @@ const char* Quest::GetInstanceDescription() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2244330
+    void Quest::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22f5940
+    void Quest::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2c97070
+    [[nodiscard]] const char* Quest::GetInstanceName() const { return m_InstanceName ? m_InstanceName->c_str() : nullptr; }
+
+    // Linux XP2 RVA 0x2c95780
+    [[nodiscard]] const char* Quest::GetInstanceReward() const { return m_InstanceReward ? m_InstanceReward->c_str() : nullptr; }
+
+    // Linux XP2 RVA 0x2c95760
+    [[nodiscard]] const char* Quest::GetName() const { return m_Name.c_str(); }
+
+    // Linux XP2 RVA 0x2c957b0
+    [[nodiscard]] const char* Quest::GetReward() const { return m_Reward.c_str(); }
+
+    // Linux XP2 RVA 0x295ce10
+    [[nodiscard]] std::uint32_t Quest::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x22f5e70
+    [[nodiscard]] std::uint32_t Quest::GetTypeHash() const { return m_QuestTypeHash; }
+
+}

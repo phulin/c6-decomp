@@ -12,8 +12,7 @@ protected:
     // XP2 declaration 0x2c9f500
     static int32_t lGetDiplomaticModifiers(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2c9f640
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     // XP2 declaration 0x2c9f650
     static int32_t lAdjustBaseDiplomacy(lua_State * L);
@@ -26,8 +25,7 @@ protected:
     // XP2 declaration 0x2c9f690
     static int32_t lSetTradeWithHuman(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2c9f9a0
-    static const char* GetTypeName() { return "AiDiplomacy"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Lua

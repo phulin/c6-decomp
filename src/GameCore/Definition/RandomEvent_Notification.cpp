@@ -36,3 +36,47 @@ RandomEvent_Notification::~RandomEvent_Notification() = default;
 void RandomEvent_Notification::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2245f90
+    void RandomEvent_Notification::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22f9f40
+    void RandomEvent_Notification::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2245fa0
+    void RandomEvent_Notification::SetCompilationRadius(const std::optional<std::int32_t>& compilationRadius) { m_CompilationRadius = compilationRadius; }
+
+    // Linux XP2 RVA 0x2245fb0
+    void RandomEvent_Notification::SetMaxTurn(const std::optional<std::int32_t>& maxTurn) { m_MaxTurn = maxTurn; }
+
+    // Linux XP2 RVA 0x2245fc0
+    void RandomEvent_Notification::SetMinTurn(const std::optional<std::int32_t>& minTurn) { m_MinTurn = minTurn; }
+
+    // Linux XP2 RVA 0x2974d10
+    [[nodiscard]] std::optional<std::int32_t> RandomEvent_Notification::GetCompilationRadius() const { return m_CompilationRadius; }
+
+    // Linux XP2 RVA 0x2974cb0
+    [[nodiscard]] std::optional<std::int32_t> RandomEvent_Notification::GetMaxTurn() const { return m_MaxTurn; }
+
+    // Linux XP2 RVA 0x2974c90
+    [[nodiscard]] std::optional<std::int32_t> RandomEvent_Notification::GetMinTurn() const { return m_MinTurn; }
+
+    // Linux XP2 RVA 0x2974fa0
+    [[nodiscard]] const char* RandomEvent_Notification::GetSummary() const { return m_Summary.c_str(); }
+
+    // Linux XP2 RVA 0x2974f90
+    [[nodiscard]] const char* RandomEvent_Notification::GetTitle() const { return m_Title.c_str(); }
+
+    // Linux XP2 RVA 0x2974d00
+    [[nodiscard]] std::uint32_t RandomEvent_Notification::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x2974fb0
+    [[nodiscard]] std::uint32_t RandomEvent_Notification::GetNotificationTypeHash() const { return m_NotificationTypeHash; }
+
+    // Linux XP2 RVA 0x2974c80
+    [[nodiscard]] std::uint32_t RandomEvent_Notification::GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
+
+}

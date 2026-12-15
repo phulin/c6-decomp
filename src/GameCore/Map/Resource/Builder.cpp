@@ -1,4 +1,5 @@
 #include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
 #include "GameCore/City/BuildQueue/Wonders.hpp"

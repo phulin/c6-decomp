@@ -44,4 +44,7 @@ int32_t ITunerManager::lRequestUpdate(lua_State * L) {
     xp2::unimplemented(0x2d3ec40);
 }
 
+// Linux XP2 RVA 0x2ce9d50
+const char* ITunerManager::GetInstanceName() { return "DealManager"; }
+
 } // namespace GameCore::Lua

@@ -1,4 +1,5 @@
 #include "Database/Sqlite.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "DefinitionContext.hpp"

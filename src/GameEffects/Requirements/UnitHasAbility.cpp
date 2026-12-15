@@ -1,9 +1,14 @@
 #include "GameEffects/Requirements/UnitHasAbility.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/Requirements/Scenario.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
 
 namespace GameEffects::Requirements {
+
+UnitHasAbility::UnitHasAbility(Simulation::Requirements::Scenario& data) : data_(&data) {}
 
 // Linux XP2 RVA 0x2396cb0
 void UnitHasAbility::GetTypeInfo(GameEffects::TypeInfo&) {}

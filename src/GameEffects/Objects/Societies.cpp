@@ -1,4 +1,7 @@
 #include "GameEffects/Objects/Societies.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameEffects/Collections/PlayerImprovements.hpp"
 #include "GameEffects/Requirements/PlayerIsMajor.hpp"

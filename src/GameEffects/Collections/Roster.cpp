@@ -17,6 +17,9 @@
 #include <algorithm>
 
 namespace Simulation::Modifiers::Collections {
+
+RosterCollection::RosterCollection(Roster& data) : data_(data) {}
+
 std::optional<Id> ResolvePlayerID(const Object& object) {
     const auto* interface = object ? dynamic_cast<const Events::PlayerInterface*>(object.get()) : nullptr;
     return interface ? std::optional<Id>{int(interface->GetPlayerId())} : std::nullopt;

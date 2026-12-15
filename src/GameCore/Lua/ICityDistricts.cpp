@@ -358,4 +358,10 @@ int32_t ICityDistricts::lHasDistrict(lua_State * L) {
     xp2::unimplemented(0x2ca4cd0);
 }
 
+// Linux XP2 RVA 0x2ca30b0
+const char* ICityDistricts::GetTypeName() { return "CityDistricts"; }
+
+// Linux XP2 RVA 0x2ca4c90
+void ICityDistricts::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

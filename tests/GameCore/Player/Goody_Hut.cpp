@@ -1,3 +1,4 @@
+#include "GameCore/City/UnitTraining.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
 #include "GameEffects/Collections/Roster.hpp"

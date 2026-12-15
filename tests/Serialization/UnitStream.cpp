@@ -1,3 +1,6 @@
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "Serialization/UnitStream.hpp"
 #include "GameEffects/Validation.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"

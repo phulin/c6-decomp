@@ -1,4 +1,5 @@
 #include "GameCore/AI/AdjustCityUnitDomainProductionEffect.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/AI/CityUnitProductionAnalysis.hpp"
 #include "GameCore/City/Training.hpp"

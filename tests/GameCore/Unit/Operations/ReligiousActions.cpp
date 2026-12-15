@@ -1,3 +1,4 @@
+#include "GameCore/City/Buildings.hpp"
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"

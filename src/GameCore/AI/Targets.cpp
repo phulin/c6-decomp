@@ -1,4 +1,7 @@
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 
 #include "GameCore/City/Commands/RangeAttack.hpp"
@@ -2707,5 +2710,7 @@ int Targets::NumUnrevealedTiles() const {
         count += entry.second.NumCells - entry.second.CellsRevealed;
     return int(count);
 }
+
+bool Targets::boundTo(const Player::Instance& player) const { return m_Initialized && m_player == &player; }
 
 } // namespace GameCore::AI

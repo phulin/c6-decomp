@@ -42,3 +42,17 @@ const char* TurnTimer::GetName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x22732a0
+    void TurnTimer::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x230e680
+    void TurnTimer::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x230ebb0
+    [[nodiscard]] std::uint32_t TurnTimer::GetTypeHash() const { return m_TurnTimerTypeHash; }
+
+}

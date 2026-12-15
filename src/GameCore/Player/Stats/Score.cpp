@@ -1,4 +1,6 @@
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Stats/Score.hpp"

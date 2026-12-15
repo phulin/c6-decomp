@@ -2,6 +2,10 @@
 #include "GameEffects/RequirementSystem.hpp"
 
 namespace Simulation::Governors {
+
+GovernorRequirement::GovernorRequirement(GovernorQueries queries, std::optional<bool> established)
+    : queries_(std::move(queries)), require_established_(established.value_or(true)) {}
+
 namespace req = Requirements;
 
 void GovernorSignals::Dispatch(Signal event, const GameCore::Governor::Instance& governor, Site* city, Int promotion) {
@@ -64,6 +68,10 @@ void GovernorRequirement::CheckCity(const Site& site) {
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x25a8530
+CityHasGovernor::CityHasGovernor(Simulation::Governors::GovernorQueries queries, std::optional<bool> established)
+    : Simulation::Governors::GovernorRequirement(std::move(queries), established) {}
 
 // Linux XP2 RVA 0x23b1130
 std::string_view CityHasGovernor::GetTypeName() {

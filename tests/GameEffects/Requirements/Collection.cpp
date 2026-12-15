@@ -1,9 +1,9 @@
 #include "RequirementFixture.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/Requirements/Collection.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 
-#include "GameCore/Game/StartingGrants.hpp"
 
 #include <iostream>
 #include <stdexcept>

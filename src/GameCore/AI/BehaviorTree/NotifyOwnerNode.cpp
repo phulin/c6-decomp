@@ -1,5 +1,5 @@
 #include "GameCore/AI/BehaviorTree/NotifyOwnerNode.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 

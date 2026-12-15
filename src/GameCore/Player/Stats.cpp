@@ -1,4 +1,6 @@
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Culture.hpp"

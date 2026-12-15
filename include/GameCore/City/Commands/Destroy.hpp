@@ -11,7 +11,7 @@ public:
     static std::unique_ptr<Destroy> Create();
     Destroy();
     ~Destroy() override;
-    bool Supported() const override { return true; }
+    bool Supported() const override;
     std::shared_ptr<Payload> NewParameters() const override;
     bool UpdatesBlocking(const Simulation::CityCommandManager&) const override;
     bool CanStart(const Simulation::CityCommandManager&, const Simulation::CityCommand&, bool, Simulation::CityCommandResults*) const override;

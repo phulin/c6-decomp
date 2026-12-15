@@ -1,17 +1,20 @@
 #pragma once
 
 #include "XP2/Types.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/City/Operations/Operation.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Player/Reflection/Constants1.hpp"
 #include "GameCore/Player/Reflection/Variants1.hpp"
 
 #include <functional>
 #include <iosfwd>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
+namespace Simulation { struct ProductionDiagnostics; }
 namespace GameCore::Cache::Player {
 
 struct Instance {
@@ -21,8 +24,8 @@ struct Instance {
     Instance& operator=(const Instance&) = delete;
 
     Instance(const GameCore::Phase::Processor& processor, std::int32_t owner, bool active = false);
-    void SetTurnActive(bool active) { m_kVariant.m_bIsTurnActive = active; }
-    std::int32_t Owner() const { return static_cast<std::int32_t>(GetID()); }
+    void SetTurnActive(bool active);
+    std::int32_t Owner() const;
     [[nodiscard]] bool IsTurnActive() const;
     [[nodiscard]] bool CanUnreadyTurn() const;
 

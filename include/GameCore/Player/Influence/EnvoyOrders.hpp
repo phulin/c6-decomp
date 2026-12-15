@@ -92,7 +92,7 @@ struct EnvoySignals {
 // One game. Supply valid player slots and the ordered live roster separately.
 // All bindings, including the roster, must remain valid during synchronous calls.
 struct EnvoyOrders final : EnvoyEffects {
-    explicit EnvoyOrders(GameCore::Game::DiplomaticRelations& game) : relations(game) {}
+    explicit EnvoyOrders(GameCore::Game::DiplomaticRelations& game);
     GameCore::Game::DiplomaticRelations& relations;
     std::map<Id, EnvoyPlayer> players{};
     std::vector<Id> alive{}, ever_alive{};

@@ -5,7 +5,7 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
 namespace Simulation::DistrictConstruction { struct World; }
 namespace Simulation::Initialization { struct StartingGrants; }

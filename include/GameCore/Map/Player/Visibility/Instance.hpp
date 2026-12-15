@@ -4,8 +4,8 @@
 #include "FAutoVariable.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Map/IInstance.hpp"
 
 #include <array>
 #include <cstdint>
@@ -14,6 +14,8 @@
 #include <optional>
 #include <vector>
 
+namespace Simulation::Initialization { struct Initializer; }
+namespace Simulation { struct TurnUnit; }
 namespace GameCore::Player { struct Diplomacy; }
 namespace GameCore::Game { struct DiplomaticRelations; }
 namespace GameCore::Map::Improvement { struct Builder; }

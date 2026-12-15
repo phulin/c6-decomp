@@ -18,7 +18,7 @@ void RegisterCombatCollections(ModifierRegistry&, GameEffects::CombatProposals&)
 
 class CombatCollection : public DiplomaticCollection {
 public:
-    explicit CombatCollection(CombatRoster& roster) : DiplomaticCollection(roster.groups), roster_(roster) {}
+    explicit CombatCollection(CombatRoster& roster);
 protected:
     CombatRoster& roster_;
     GameEffects::CombatProposals* proposals_ = nullptr;

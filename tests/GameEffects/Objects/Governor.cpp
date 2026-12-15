@@ -1,3 +1,5 @@
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "ModifierObjectViews.hpp"
 #include "GovernorEffectFixture.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"

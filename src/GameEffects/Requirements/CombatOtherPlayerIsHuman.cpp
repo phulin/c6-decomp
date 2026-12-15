@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/CombatOtherPlayerIsHuman.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 
 namespace GameEffects::Requirements {

@@ -10,12 +10,9 @@ namespace GameCore::Definition {
 
 class ResourceCorporation : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x226c410
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ffa10
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22fff40
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ResourceTypeHash; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetResourceEffect(const char * resourceEffect);
     void SetResourceEffectTExt(const char * resourceEffectTExt);

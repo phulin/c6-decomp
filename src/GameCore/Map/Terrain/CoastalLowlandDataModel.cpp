@@ -1,5 +1,5 @@
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
-#include "GameCore/City/BuildQueue.hpp"
 
 #include <algorithm>
 
@@ -82,5 +82,9 @@ bool CoastalLowlandDataModel::IsProtected(int plot) const {
     const auto* row = GetCoastalLowLand(plot);
     return row && row->protected_from_flooding;
 }
+
+const CoastalLowlandDataModel::BuildingTypesArray& CoastalLowlandDataModel::ProtectionBuildings() const { return m_aFloodProtectionBuildingTypes; }
+
+CoastalLowlandList& CoastalLowlandDataModel::MutableList() { return m_aCoastalLowlands.edit(); }
 
 } // namespace GameCore::Map::Terrain

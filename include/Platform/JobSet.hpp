@@ -64,7 +64,7 @@ struct AiJobList {
     void clear() noexcept;
     AiJobList(const AiJobList&) = delete;
     AiJobList& operator=(const AiJobList&) = delete;
-    ~AiJobList() { Platform::JobManager::FreeJobList(handle); }
+    ~AiJobList();
 };
 
 } // namespace Simulation

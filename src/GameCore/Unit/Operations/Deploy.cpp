@@ -1,4 +1,6 @@
 #include "RecycledIDContainer.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Operations/Deploy.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"
@@ -274,5 +276,9 @@ namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2d9c440
 Deploy::~Deploy() = default;
+
+void Deploy::Start(Manager& actor, const Node& node, Simulation::SkipTurn::StartData& data) const {
+    Start(&actor, node, data);
+}
 
 } // namespace GameCore::Unit::Operations

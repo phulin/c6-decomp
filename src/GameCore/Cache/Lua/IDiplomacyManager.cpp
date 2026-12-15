@@ -814,4 +814,7 @@ int32_t IDiplomacyManager::lIsSessionIDOpen(lua_State * L) {
 // Linux XP2 RVA 0x2781400
 IDiplomacyManager::IDiplomacyManager() = default;
 
+// Linux XP2 RVA 0x2781580
+const char* IDiplomacyManager::GetInstanceName() { return "DiplomacyManager"; }
+
 } // namespace GameCore::Cache::Lua

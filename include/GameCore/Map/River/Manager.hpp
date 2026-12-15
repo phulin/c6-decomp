@@ -5,7 +5,7 @@
 
 #include "GameCore/Map/IInstance.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Components/Map.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -258,10 +258,7 @@ struct Manager : RiverDataModel {
     void Reset();
     [[nodiscard]] const GameCore::Map::IInstance* GetParent() const;
     [[nodiscard]] const RiverDataModel& GetRiverModel() const;
-    // Linux XP2 RVA 0x2a13640
-    [[nodiscard]] const Instance* GetRiverInstanceForFloodplain(Simulation::MapTurn::Id plot) const {
-        return GetRiverModel().GetRiverInstanceForFloodplain(plot);
-    }
+    [[nodiscard]] const Instance* GetRiverInstanceForFloodplain(Simulation::MapTurn::Id plot) const;
     [[nodiscard]] RiverDataModel& EditRiverModel();
     [[nodiscard]] std::uint32_t GetNumRivers() const;
     [[nodiscard]] Simulation::MapTurn::Id GetNumFloodableRivers() const;

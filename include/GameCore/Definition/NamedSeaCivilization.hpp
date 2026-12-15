@@ -17,19 +17,13 @@ public:
     std::string m_NamedSeaType{};
     const NamedSea* m_NamedSeaReference{};
 
-    // Linux XP2 RVA 0x229a4d0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2240b80
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ece50
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x229a540
-    void SetNamedSeaReference(const NamedSea* namedSeaReference) { m_NamedSeaReference = namedSeaReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetNamedSeaReference(const NamedSea* namedSeaReference);
 
-    // Linux XP2 RVA 0x2df2f50
-    [[nodiscard]] const char* GetCivilizationType() const { return m_CivilizationType.c_str(); }
-    // Linux XP2 RVA 0x2df2f60
-    [[nodiscard]] const NamedSea* GetNamedSeaReference() const { return m_NamedSeaReference; }
+    [[nodiscard]] const char* GetCivilizationType() const;
+    [[nodiscard]] const NamedSea* GetNamedSeaReference() const;
 
     void SetCivilizationType(const char * civilizationType);
     void SetNamedSeaType(const char * namedSeaType);

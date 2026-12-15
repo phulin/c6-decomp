@@ -7,10 +7,8 @@ namespace Simulation::Modifiers {
 // GUID bytes in the order stored by the Linux module.
 struct ObjectTypeId {
     std::array<std::uint8_t, 16> bytes{};
-    // Linux XP2 RVA 0x24249a0
-    bool operator==(const ObjectTypeId& other) const { return bytes == other.bytes; }
-    // Linux XP2 RVA 0x24249f0
-    bool operator<(const ObjectTypeId& other) const { return bytes < other.bytes; }
+    bool operator==(const ObjectTypeId& other) const;
+    bool operator<(const ObjectTypeId& other) const;
 };
 
 }

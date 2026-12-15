@@ -2,7 +2,7 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameCore/Definition/References.hpp"
 #include "GameCore/Definition/IProperties.hpp"
@@ -17,29 +17,18 @@ public:
     bool m_HiddenUntilPrereqComplete{};
     bool m_RandomPrereqs{};
 
-    // Linux XP2 RVA 0x22b66d0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetCollectionIndex(std::uint32_t index);
 
-    // Linux XP2 RVA 0x21ef810
-    void SetCivicType(const char* value) {
-        m_CivicType = value ? value : "";
-        m_CivicTypeHash = value ? GameCore::Utilities::MakeHash(m_CivicType.c_str()) : 0;
-    }
+    void SetCivicType(const char* value);
     Civic_XP2();
-    // Linux XP2 RVA 0x2229930
-    void SetIsHiddenUntilPrereqComplete(bool value) { m_HiddenUntilPrereqComplete = value; }
-    // Linux XP2 RVA 0x2229940
-    void SetIsRandomPrereqs(bool value) { m_RandomPrereqs = value; }
+    void SetIsHiddenUntilPrereqComplete(bool value);
+    void SetIsRandomPrereqs(bool value);
 
-    // Linux XP2 RVA 0x2a81130
-    [[nodiscard]] bool IsHiddenUntilPrereqComplete() const { return m_HiddenUntilPrereqComplete; }
-    // Linux XP2 RVA 0x297af70
-    [[nodiscard]] bool IsRandomPrereqs() const { return m_RandomPrereqs; }
+    [[nodiscard]] bool IsHiddenUntilPrereqComplete() const;
+    [[nodiscard]] bool IsRandomPrereqs() const;
 
-    // Linux XP2 RVA 0x22b6c00
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CivicTypeHash; }
-    // Linux XP2 RVA 0x2229920
-    void SetDatabaseRowId(std::int32_t value) { m_DatabaseRowId = value; }
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    void SetDatabaseRowId(std::int32_t value);
 
     ~Civic_XP2() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);

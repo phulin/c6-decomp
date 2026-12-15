@@ -26,32 +26,20 @@ public:
     const Era* m_MaximumGameEraReference{};
     const Era* m_MinimumGameEraReference{};
 
-    // Linux XP2 RVA 0x2112860
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x222aaa0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22b9970
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x228b660
-    void SetCommemorationCollection(CommemorationModifiersReferenceCollection&& commemorationCollection) { m_CommemorationCollection = std::move(commemorationCollection); }
-    // Linux XP2 RVA 0x228b9e0
-    void SetComplimentCollection(ComplimentModifiersReferenceCollection&& complimentCollection) { m_ComplimentCollection = std::move(complimentCollection); }
-    // Linux XP2 RVA 0x228baa0
-    void SetMaximumGameEraReference(const Era* maximumGameEraReference) { m_MaximumGameEraReference = maximumGameEraReference; }
-    // Linux XP2 RVA 0x228bad0
-    void SetMinimumGameEraReference(const Era* minimumGameEraReference) { m_MinimumGameEraReference = minimumGameEraReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetCommemorationCollection(CommemorationModifiersReferenceCollection&& commemorationCollection);
+    void SetComplimentCollection(ComplimentModifiersReferenceCollection&& complimentCollection);
+    void SetMaximumGameEraReference(const Era* maximumGameEraReference);
+    void SetMinimumGameEraReference(const Era* minimumGameEraReference);
 
-    // Linux XP2 RVA 0x2104300
-    [[nodiscard]] const char* GetCommemorationType() const { return m_CommemorationType.c_str(); }
-    // Linux XP2 RVA 0x299de90
-    [[nodiscard]] const Era* GetMaximumGameEraReference() const { return m_MaximumGameEraReference; }
-    // Linux XP2 RVA 0x299de80
-    [[nodiscard]] const Era* GetMinimumGameEraReference() const { return m_MinimumGameEraReference; }
+    [[nodiscard]] const char* GetCommemorationType() const;
+    [[nodiscard]] const Era* GetMaximumGameEraReference() const;
+    [[nodiscard]] const Era* GetMinimumGameEraReference() const;
 
-    // Linux XP2 RVA 0x2112850
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22b9e90
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CommemorationTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetCategoryDescription(const char * categoryDescription);
     void SetCommemorationType(const char * commemorationType);

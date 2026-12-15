@@ -19,20 +19,14 @@ public:
     std::string m_RandomEventType{};
     std::string m_RealismSettingType{};
 
-    // Linux XP2 RVA 0x229cc10
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2245e50
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22f9940
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2245e60
-    void SetOccurrencesPerGame(float occurrencesPerGame) { m_OccurrencesPerGame = occurrencesPerGame; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetOccurrencesPerGame(float occurrencesPerGame);
 
-    // Linux XP2 RVA 0x29aabb0
-    [[nodiscard]] float GetOccurrencesPerGame() const { return m_OccurrencesPerGame; }
+    [[nodiscard]] float GetOccurrencesPerGame() const;
 
-    // Linux XP2 RVA 0x29aaba0
-    [[nodiscard]] std::uint32_t GetRealismSettingTypeHash() const { return m_RealismSettingTypeHash; }
+    [[nodiscard]] std::uint32_t GetRealismSettingTypeHash() const;
 
     void SetRandomEventType(const char * randomEventType);
     void SetRealismSettingType(const char * realismSettingType);

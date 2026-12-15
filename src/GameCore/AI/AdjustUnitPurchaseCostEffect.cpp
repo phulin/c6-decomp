@@ -1,6 +1,6 @@
 #include "GameCore/AI/AdjustUnitPurchaseCostEffect.hpp"
 
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 

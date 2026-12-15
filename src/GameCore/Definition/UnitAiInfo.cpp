@@ -30,3 +30,26 @@ const char* UnitAiInfo::GetUnitType() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2323900
+    [[nodiscard]] std::int32_t UnitAiInfo::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22754e0
+    void UnitAiInfo::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x2312870
+    void UnitAiInfo::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x216a5e0
+    [[nodiscard]] std::uint32_t UnitAiInfo::GetAiTypeHash() const { return m_AiTypeHash; }
+
+    // Linux XP2 RVA 0x21c0ff0
+    [[nodiscard]] const UnitAiType* UnitAiInfo::GetUnitAiTypeReference() const { return m_UnitAiTypeReference; }
+
+    // Linux XP2 RVA 0x2324da0
+    void UnitAiInfo::SetUnitAiTypeReference(const UnitAiType* unitAiTypeReference) { m_UnitAiTypeReference = unitAiTypeReference; }
+
+}

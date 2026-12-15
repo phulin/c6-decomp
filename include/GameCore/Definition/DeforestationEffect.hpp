@@ -19,24 +19,16 @@ public:
     std::string m_DeforestationEffectType{};
     std::optional<std::string> m_Name{};
 
-    // Linux XP2 RVA 0x222b700
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x295e640
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22bc320
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22bc850
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DeforestationEffectTypeHash; }
-    // Linux XP2 RVA 0x222b710
-    void SetCO2PercentModifier(std::int32_t cO2PercentModifier) { m_CO2PercentModifier = cO2PercentModifier; }
-    // Linux XP2 RVA 0x222b720
-    void SetMaxAverageDeforestation(float maxAverageDeforestation) { m_MaxAverageDeforestation = maxAverageDeforestation; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    void SetCO2PercentModifier(std::int32_t cO2PercentModifier);
+    void SetMaxAverageDeforestation(float maxAverageDeforestation);
 
-    // Linux XP2 RVA 0x29743d0
-    [[nodiscard]] float GetMaxAverageDeforestation() const { return m_MaxAverageDeforestation; }
+    [[nodiscard]] float GetMaxAverageDeforestation() const;
 
-    // Linux XP2 RVA 0x29743e0
-    [[nodiscard]] std::int32_t GetCO2PercentModifier() const { return m_CO2PercentModifier; }
+    [[nodiscard]] std::int32_t GetCO2PercentModifier() const;
 
     void SetDeforestationEffectType(const char * deforestationEffectType);
     void SetName(const char * name);

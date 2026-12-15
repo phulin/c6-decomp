@@ -69,4 +69,10 @@ int32_t IPlayerTrade::lGetInternationalYieldModifier(lua_State * L) {
     xp2::unimplemented(0x27a9130);
 }
 
+// Linux XP2 RVA 0x279e960
+const char* IPlayerTrade::GetTypeName() { return "CachePlayerTrade"; }
+
+// Linux XP2 RVA 0x27a8fd0
+void IPlayerTrade::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

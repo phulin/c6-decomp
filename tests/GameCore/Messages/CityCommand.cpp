@@ -1,3 +1,7 @@
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/Commands/XP2/Purchase.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Messages/CityCommand.hpp"

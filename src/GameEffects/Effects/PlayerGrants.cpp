@@ -1,3 +1,5 @@
+#include "GameCore/City/ProjectProduction.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Types/Functions.hpp"

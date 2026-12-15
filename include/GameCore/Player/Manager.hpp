@@ -4,7 +4,7 @@
 #include <EASTL/fixed_vector.h>
 #include <EASTL/hash_map.h>
 #include "Data/TypedVariant.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include <memory>
 #include <vector>
 

@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class IWorldBuilderUnitManager : public GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderUnitManager, GameCore::WorldBuilder::Unit::Manager> {
 public:
-    // Linux XP2 RVA 0x2d42210
-    static const char* GetTypeName() { return "WorldBuilderUnitManager"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2d47e70
@@ -20,8 +19,7 @@ protected:
     // XP2 declaration 0x2d480f0
     static int32_t lRemoveAll(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2d48140
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 };
 
 } // namespace GameCore::Lua

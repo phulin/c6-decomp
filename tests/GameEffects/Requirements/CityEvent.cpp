@@ -1,4 +1,5 @@
 #include "RequirementFixture.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameEffects/Requirements/CityEvent.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Congress/Manager.hpp"

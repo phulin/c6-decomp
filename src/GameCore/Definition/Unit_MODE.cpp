@@ -27,3 +27,23 @@ const char* Unit_MODE::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2277270
+    void Unit_MODE::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x23101f0
+    void Unit_MODE::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2277280
+    void Unit_MODE::SetActionCharges(std::int32_t actionCharges) { m_ActionCharges = actionCharges; }
+
+    // Linux XP2 RVA 0x21d64a0
+    [[nodiscard]] std::int32_t Unit_MODE::GetActionCharges() const { return m_ActionCharges; }
+
+    // Linux XP2 RVA 0x21d7440
+    [[nodiscard]] std::uint32_t Unit_MODE::GetTypeHash() const { return m_UnitTypeHash; }
+
+}

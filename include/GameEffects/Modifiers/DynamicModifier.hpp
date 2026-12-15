@@ -76,19 +76,12 @@ using Objects = std::vector<Object>;
 namespace GameEffects::Objects {
 
 struct ModifierObject : Simulation::Requirements::ModifierObject {
-    // Linux XP2 RVA 0x23357f0
-    ModifierObject() : Simulation::Requirements::ModifierObject{0} {}
-    // Linux XP2 RVA 0x2335960
-    bool Equals(const ModifierObject& other) const { return Equal(other); }
-    explicit ModifierObject(Simulation::Modifiers::Id id) : Simulation::Requirements::ModifierObject{id} {}
+    ModifierObject();
+    bool Equals(const ModifierObject& other) const;
+    explicit ModifierObject(Simulation::Modifiers::Id id);
     virtual ~ModifierObject() = default;
-    virtual bool Equal(const ModifierObject& other) const {
-        return GetTypeId() == other.GetTypeId() && instance_id == other.instance_id;
-    }
-    virtual bool Less(const ModifierObject& other) const {
-        if (GetTypeId() != other.GetTypeId()) return other.GetTypeId() < GetTypeId();
-        return instance_id < other.instance_id;
-    }
+    virtual bool Equal(const ModifierObject& other) const;
+    virtual bool Less(const ModifierObject& other) const;
     virtual Simulation::Modifiers::Object GetPrimaryObject();
     Simulation::Modifiers::Id GetInstanceId() const override;
     void SetInstanceId(Simulation::Modifiers::Id id);

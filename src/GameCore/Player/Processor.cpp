@@ -1,4 +1,8 @@
 #include "Simulation/TurnEffects.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/Components/Game.hpp"
+#include "Simulation/PlayerDecisions.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -1595,6 +1599,12 @@ void Processor::EndPhaseTurn() noexcept {
 } // namespace GameCore::Phase
 
 namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x295d230
+std::uint32_t TurnSegment::GetCollectionIndex() const { return collection_index; }
+
+// Linux XP2 RVA 0x230e380
+std::uint32_t TurnSegment::GetTypeHash() const { return hash; }
 
 // Linux XP2 RVA 0x295d3a0
 const char* TurnSegment::GetName() const { return name ? name->c_str() : nullptr; }

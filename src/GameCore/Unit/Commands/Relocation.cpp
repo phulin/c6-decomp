@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Commands/Relocation.hpp"
+#include "GameCore/City/Founding.hpp"
 
 #include "Simulation/UnitPlacement.hpp"
 #include "GameCore/Formation/Instance.hpp"

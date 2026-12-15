@@ -8,8 +8,7 @@ namespace GameEffects::Requirements {
 
 class EraIs : public Simulation::Requirements::ScenarioRequirement {
 public:
-    // Linux XP2 RVA 0x250cb80
-    explicit EraIs(Simulation::Requirements::ScenarioBindings& data) : Simulation::Requirements::ScenarioRequirement(data) {}
+    explicit EraIs(Simulation::Requirements::ScenarioBindings& data);
     // Linux XP2 RVA 0x23796f0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_ERA_IS"; }
     ~EraIs() override;

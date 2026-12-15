@@ -1888,4 +1888,44 @@ GameCore::Unit::Operations::Node & Node::Assign(const GameCore::Unit::Operations
 // Linux XP2 RVA 0x2daca60
 SkipTurn::~SkipTurn() = default;
 
+Node::Node(const Simulation::SkipTurn::Operation& value, std::int32_t turn, std::uint32_t activity,
+     std::int32_t automation)
+    : Simulation::SkipTurn::Operation(value), push_turn(turn), previous_activity(activity),
+      previous_automation(automation) {}
+
+Node::Node(std::int32_t id, std::int32_t turn, std::uint32_t activity, std::int32_t automation)
+    : Node(Simulation::SkipTurn::Operation{id}, turn, activity, automation) {}
+
+BaseHandler::BaseHandler(std::uint32_t operation_hash) : hash(operation_hash) {}
+
+bool BaseHandler::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation& order, std::optional<Simulation::PlotCoord> plot,
+                      bool visible_only, Simulation::UnitOperations::Results*) const {
+    return CanStart(actor, order, plot, visible_only);
+}
+
+// Linux XP2 RVA 0x2dac8b0
+SkipTurn::SkipTurn() : BaseHandler(GetOperationHash()) {}
+
+MoveTo::MoveTo(std::uint32_t derived_hash) : BaseHandler(derived_hash) {}
+
+// Linux XP2 RVA 0x2da42e0
+MoveTo::MoveTo() : BaseHandler(GetOperationHash()) {}
+
 } // namespace GameCore::Unit::Operations
+
+namespace Simulation::SkipTurn {
+
+FormationState::FormationState(GameCore::Formation::Instance& group, PlotCoord position,
+               std::function<GameCore::Unit::Operations::Manager*(Simulation::Movement::Id)> lookup)
+    : formation(group), location(group.location), find(std::move(lookup)) { location = position; }
+
+} // namespace Simulation::SkipTurn
+
+namespace GameCore::Messages {
+
+UnitOperation::UnitOperation(std::int32_t player,
+        Simulation::Movement::Id id, const Simulation::SkipTurn::Request& order,
+        Simulation::SkipTurn::InsertMode insert)
+    : UnitOperation() { Init(player, id, order, insert); }
+
+} // namespace GameCore::Messages

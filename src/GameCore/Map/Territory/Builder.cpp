@@ -1,4 +1,5 @@
 #include "GameCore/Map/Territory/Builder.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -604,6 +605,14 @@ void Builder::Destruct() {
     0x2d1a4cd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2d1a4c0);
+}
+
+bool Builder::PathValid(GameCore::Pathfinder::WorkingNode* from, GameCore::Pathfinder::WorkingNode& to) {
+    return TerritoryValid(from, to);
+}
+
+bool Builder::PathNodeAdd(GameCore::Pathfinder::WorkingNode& to, Simulation::Builder::Id event) {
+    return JoinTerritory(to, event);
 }
 
 } // namespace GameCore::Map::Territory

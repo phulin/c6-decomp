@@ -1,4 +1,5 @@
 #include "GameCore/Definition/CivicCollectionBuilder.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/CivicPrereqCollectionBuilder.hpp"
 #include "GameCore/Definition/CivicRandomCostCollectionBuilder.hpp"
 #include "GameCore/Definition/Civic_XP2CollectionBuilder.hpp"
@@ -13,7 +14,6 @@
 #include "GameCore/Definition/TechnologyRandomCost.hpp"
 #include "GameCore/Definition/Technology_XP2.hpp"
 #include "GameCore/Definition/ResearchCatalog.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 
 #include <charconv>
 #include <map>

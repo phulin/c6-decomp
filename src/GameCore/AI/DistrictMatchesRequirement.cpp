@@ -1,7 +1,7 @@
 #include "GameCore/AI/DistrictMatchesRequirement.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definitions/Functions.hpp"

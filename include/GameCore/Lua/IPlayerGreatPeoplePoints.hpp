@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class IPlayerGreatPeoplePoints : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerGreatPeoplePoints, GameCore::Player::GreatPeoplePoints> {
 public:
-    // Linux XP2 RVA 0x2cd62b0
-    static const char* GetTypeName() { return "PlayerGreatPeoplePoints"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cda190
@@ -16,8 +15,7 @@ protected:
     // XP2 declaration 0x2cda220
     static int32_t lChangePointsTotal(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cda280
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     // XP2 declaration 0x2cda290
     static int32_t lGetPointsTotal(lua_State * L);

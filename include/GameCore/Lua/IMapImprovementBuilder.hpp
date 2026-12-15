@@ -17,8 +17,7 @@ protected:
     // XP2 declaration 0x2cc6b30
     static int32_t lCanHaveImprovement(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce9160
-    static const char* GetInstanceName() { return "ImprovementBuilder"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

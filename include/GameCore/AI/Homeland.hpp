@@ -29,8 +29,8 @@ public:
     Homeland();
     // Bind the existing controller and the result of the leader move query.
     void bindTurn(Player::Instance& player, unsigned controller, std::span<const int> priorities);
-    const MoveList& priorities() const { return m_prioritizedMoves.m_value; }
-    const IdList& remainingUnits() const { return m_CurrentTurnUnits; }
+    const MoveList& priorities() const;
+    const IdList& remainingUnits() const;
     ~Homeland();
     bool Initialize(GameCore::Player::Instance * pPlayer);
 private:

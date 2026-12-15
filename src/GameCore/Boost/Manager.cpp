@@ -1,4 +1,9 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "FixedPointT.hpp"
@@ -1950,5 +1955,7 @@ void Manager::Destruct() {
     */
     ::xp2::unimplemented(0x2849d10);
 }
+
+void Manager::Initialize() { Initialize(parent); }
 
 } // namespace GameCore::Boost

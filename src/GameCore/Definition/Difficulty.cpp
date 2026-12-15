@@ -37,3 +37,26 @@ const char* Difficulty::GetName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2282f50
+    [[nodiscard]] std::int32_t Difficulty::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x222b840
+    void Difficulty::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22bd380
+    void Difficulty::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x231b7b0
+    [[nodiscard]] const char* Difficulty::GetTypeName() const { return m_DifficultyType.c_str(); }
+
+    // Linux XP2 RVA 0x20e9eb0
+    [[nodiscard]] std::uint32_t Difficulty::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x20e9360
+    [[nodiscard]] std::uint32_t Difficulty::GetTypeHash() const { return m_DifficultyTypeHash; }
+
+}

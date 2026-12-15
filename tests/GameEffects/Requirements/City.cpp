@@ -1,3 +1,5 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameEffects/Requirements/PlayerHasFeature.hpp"
 #include "GameEffects/Requirements/Player.hpp"
 #include "RequirementFixture.hpp"

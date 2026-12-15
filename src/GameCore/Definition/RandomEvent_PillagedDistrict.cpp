@@ -26,3 +26,20 @@ RandomEvent_PillagedDistrict::~RandomEvent_PillagedDistrict() = default;
 void RandomEvent_PillagedDistrict::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x22460a0
+    void RandomEvent_PillagedDistrict::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22fa540
+    void RandomEvent_PillagedDistrict::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2a138e0
+    [[nodiscard]] std::uint32_t RandomEvent_PillagedDistrict::GetDistrictTypeHash() const { return m_DistrictTypeHash; }
+
+    // Linux XP2 RVA 0x2a138d0
+    [[nodiscard]] std::uint32_t RandomEvent_PillagedDistrict::GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
+
+}

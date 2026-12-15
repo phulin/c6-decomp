@@ -1,4 +1,5 @@
 #include "GameEffects/Collections/CombatResults.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Objects/CombatResults.hpp"

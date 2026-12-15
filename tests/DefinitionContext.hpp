@@ -1,6 +1,9 @@
 #pragma once
 
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"

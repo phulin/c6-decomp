@@ -1,4 +1,8 @@
 #include "GameEffects/Collections/PlayerUnitCombatResults.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Objects/PlotEvents.hpp"
 #include "GameEffects/Collections/AllArtifactExtractions.hpp"
 #include "GameEffects/Collections/AllUnitDeaths.hpp"
@@ -22,6 +26,8 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
 namespace Simulation::Modifiers::Events {
+
+Initialization::StartingGrants& PlotEvents::Grants() const { return objects.world.grants; }
 
 const GameCore::Game::Stats* PlotEvents::Stats() const {
     const auto* registry = Grants().game.components;

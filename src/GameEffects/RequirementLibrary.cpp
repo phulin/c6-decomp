@@ -1,7 +1,7 @@
 #include "GameEffects/RequirementLibrary.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameEffects/Registry.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 
 namespace Simulation::Modifiers {
 namespace {
@@ -28,6 +28,14 @@ Factory* FindFactory(std::uint32_t type, const std::vector<std::uint32_t>& index
 }
 
 namespace GameEffects {
+
+void RequirementLibrary::Register(std::uint32_t type, std::unique_ptr<GameEffects::IRequirementFactory> factory) {
+    factories_.emplace_back(type, std::move(factory));
+}
+
+void RequirementLibrary::Register(std::uint32_t type, std::unique_ptr<GameEffects::IRequirementSetFactory> factory) {
+    set_factories_.emplace_back(type, std::move(factory));
+}
 
 // Linux XP2 RVA 0x2336130
 RequirementLibrary::RequirementLibrary() {

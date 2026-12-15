@@ -39,3 +39,20 @@ const char* ResourceIndustry::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x226c4a0
+    void ResourceIndustry::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x2300240
+    void ResourceIndustry::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2d987a0
+    [[nodiscard]] const char* ResourceIndustry::GetResourceEffectTExt() const { return m_ResourceEffectTExt ? m_ResourceEffectTExt->c_str() : nullptr; }
+
+    // Linux XP2 RVA 0x2300770
+    [[nodiscard]] std::uint32_t ResourceIndustry::GetTypeHash() const { return m_ResourceTypeHash; }
+
+}

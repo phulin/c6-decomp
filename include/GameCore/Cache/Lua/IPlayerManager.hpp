@@ -58,8 +58,7 @@ protected:
     // XP2 declaration 0x27a6460
     static int32_t lIsBarbarian(lua_State * L);
 public:
-    // Linux XP2 RVA 0x27a66b0
-    static const char* GetInstanceName() { return "PlayerManager"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Cache::Lua

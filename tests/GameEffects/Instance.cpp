@@ -1,4 +1,8 @@
+#include "GameCore/Definition/Project.hpp"
+#include "GameEffects/Effects/CityFounding.hpp"
+#include "GameCore/Tag/Repository.hpp"
 #include "GameEffects/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameEffects/GameEventHandler.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Espionage.hpp"
@@ -10,7 +14,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Instance.hpp"
 
 #include "Database/Sqlite.hpp"

@@ -1,3 +1,11 @@
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/Operations/Operation.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "ASL/StdLib/Sort.hpp"
@@ -9,7 +17,7 @@
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Message/Functions.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -97,6 +105,10 @@ bool start(GameCore::AI::CityBuild& build, const BuildRequest& request, Int valu
 }
 
 namespace GameCore::AI {
+
+GameCore::Phase::Processor& CityManager::TurnProcessor() const {
+    return roster.player.world.cities.grants.game.processor;
+}
 
 CityManager& CityBuild::manager() const {
     if (!pool) throw std::logic_error("unbound city build manager");
@@ -6644,5 +6656,82 @@ FixedPointT<8> Economic::YieldBonus(GameCore::YieldTypes yield) const {
     const auto index = static_cast<unsigned>(yield);
     return index < boosts.size() ? boosts[index] : FixedPointT<8>{};
 }
+
+void CityBuild::attach(CityManager& owner, IDType id) {
+    pool = &owner;
+    m_cityAiID.edit() = id;
+}
+
+bool CityBuild::hasPlotAnalyzers() const {
+    return !evaluators.empty() && evaluators[0].GetEvaluation().Location.IsValid();
+}
+
+void CityBuild::loadTradeArchive(Serialization::IStream& stream) { stream >> m_cityTrade.m_value; }
+
+void CityBuild::setThreatState(Control::ControlPriority level, bool attack) {
+    m_cityThreat.edit() = level;
+    m_underAttack.edit() = attack;
+}
+
+bool CityBuild::underAttack() const { return m_underAttack.m_value; }
+
+int CityBuild::priority() const { return int(m_priority.m_value); }
+
+bool CityBuild::doneOffTurn() const { return m_doneOffTurn.m_value; }
+
+void CityBuild::setDoneOffTurn(bool done) { m_doneOffTurn.edit() = done; }
+
+CityBuild::EventList& CityBuild::eventHandles() { return m_eventHandles.edit(); }
+
+CityBuild::List<unsigned int>& CityBuild::eventTrees() { return m_eventTrees.edit(); }
+
+CityBuild::List<Control::Handle>& CityBuild::contracts() { return m_managedContracts.edit(); }
+
+Control::Handle& CityBuild::workingContract() { return m_managedWorkingContract.edit(); }
+
+FixedPoint& CityBuild::defaultBuildValue() { return m_defaultBuildPresentValue.edit(); }
+
+CityBuild::Values& CityBuild::unitValues() { return m_unitEvaluations.edit(); }
+
+CityBuild::Values& CityBuild::buildingValues() { return m_buildingEvaluations.edit(); }
+
+CityBuild::Values& CityBuild::projectValues() { return m_projectEvaluations.edit(); }
+
+const CityBuild::Values& CityBuild::yieldPreferences() const { return m_yieldPreferences.m_value; }
+
+const CityBuild::Values& CityBuild::cachedUnits() const { return m_cachedUnitEvaluations.m_value; }
+
+const CityBuild::Values& CityBuild::districtValues() const { return m_districtEvaluations.m_value; }
+
+const CityBuild::List<CityPlotReservationInfo>& CityBuild::reservations() const { return m_reservations.m_value; }
+
+const PlotCoord& CityBuild::bestPlotToClear() const { return m_bestPlotToClear.m_value; }
+
+FixedPoint CityBuild::powerSurplus() const { return m_powerSurplus.m_value; }
+
+void CityBuild::setBestImprovement(ImprovementTypes value) { m_bestImprovementToMake.edit() = value; }
+
+void CityBuild::setFoodProjectionHorizon(int turns) { m_foodProjectionHorizon.edit() = turns; }
+
+bool CityBuild::HasResourceCounts(unsigned index) const { return index < m_unimprovedResources.m_value.size(); }
+
+const ::Types::Vector<Control::Handle, ::Types::LinearAlloc::Default<1, 0>>& Economic::contracts() const { return m_managedContracts.m_value; }
+
+::Types::InlineVector<FixedPoint, 4>& Economic::savings() { return m_savings.m_value; }
+
+void Economic::setSavings(std::array<FixedPoint, 4> values) { std::copy(values.begin(), values.end(), savings().begin()); }
+
+FixedPoint& Economic::balance() { return m_currentBalance.m_value; }
+
+std::array<FixedPoint, 5> Economic::incomeBreakdown() const {
+    return std::array{m_cityIncome.m_value, m_religiousIncome.m_value, m_diplomaticIncome.m_value,
+                      m_percentageBonusesIncome.m_value, m_cityExpenses.m_value};
+}
+
+int Economic::deficitTurns() const { return m_turnsWithNegativeIncome.m_value; }
+
+Trade::Player& Economic::tradeManager() { return m_tradeManager.m_value; }
+
+::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& Economic::yieldPriorityBoosts() { return m_yieldPriorityBoost.m_value; }
 
 } // namespace GameCore::AI

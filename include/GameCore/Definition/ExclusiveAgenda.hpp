@@ -9,16 +9,11 @@ namespace GameCore::Definition {
 
 class ExclusiveAgenda : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2292930
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2233460
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ca5e0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2292950
-    void SetAgendaOneReference(const Agenda* agendaOneReference) { m_AgendaOneReference = agendaOneReference; }
-    // Linux XP2 RVA 0x2292980
-    void SetAgendaTwoReference(const Agenda* agendaTwoReference) { m_AgendaTwoReference = agendaTwoReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetAgendaOneReference(const Agenda* agendaOneReference);
+    void SetAgendaTwoReference(const Agenda* agendaTwoReference);
 
     void SetAgendaOne(const char * agendaOne);
     void SetAgendaTwo(const char * agendaTwo);
@@ -26,8 +21,8 @@ public:
     virtual ~ExclusiveAgenda();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
-    [[nodiscard]] const Agenda* agenda_one_reference() const { return m_AgendaOneReference; }
-    [[nodiscard]] const Agenda* agenda_two_reference() const { return m_AgendaTwoReference; }
+    [[nodiscard]] const Agenda* agenda_one_reference() const;
+    [[nodiscard]] const Agenda* agenda_two_reference() const;
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

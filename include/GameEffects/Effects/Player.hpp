@@ -1,10 +1,11 @@
 #pragma once
 #include "GameEffects/Effects/Attachment.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/Initialization.hpp"
+#include "Simulation/Initialization/Types.hpp"
 
 namespace GameCore::Player {
 

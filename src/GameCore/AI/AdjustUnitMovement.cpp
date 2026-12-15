@@ -1,4 +1,5 @@
 #include "GameCore/AI/AdjustUnitMovement.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -7,7 +8,7 @@
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"

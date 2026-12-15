@@ -37,3 +37,44 @@ CongressAiChange::~CongressAiChange() = default;
 void CongressAiChange::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x228bb10
+    [[nodiscard]] std::int32_t CongressAiChange::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x222b010
+    void CongressAiChange::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22ba470
+    void CongressAiChange::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x203bbe0
+    [[nodiscard]] std::int32_t CongressAiChange::GetValue() const { return m_Value; }
+
+    // Linux XP2 RVA 0x222b020
+    void CongressAiChange::SetValue(std::int32_t value) { m_Value = value; }
+
+    // Linux XP2 RVA 0x228bb30
+    void CongressAiChange::SetDiscussionReference(const Discussion* discussionReference) { m_DiscussionReference = discussionReference; }
+
+    // Linux XP2 RVA 0x203bbd0
+    [[nodiscard]] const PseudoYield* CongressAiChange::GetPseudoYieldReference() const { return m_PseudoYieldReference; }
+
+    // Linux XP2 RVA 0x228bb60
+    void CongressAiChange::SetPseudoYieldReference(const PseudoYield* pseudoYieldReference) { m_PseudoYieldReference = pseudoYieldReference; }
+
+    // Linux XP2 RVA 0x228bb90
+    void CongressAiChange::SetResolutionReference(const Resolution* resolutionReference) { m_ResolutionReference = resolutionReference; }
+
+    // Linux XP2 RVA 0x228bbc0
+    void CongressAiChange::SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+
+    [[nodiscard]] const Discussion* CongressAiChange::discussion_reference() const { return m_DiscussionReference; }
+
+    [[nodiscard]] const Resolution* CongressAiChange::resolution_reference() const { return m_ResolutionReference; }
+
+    [[nodiscard]] const Yield* CongressAiChange::yield_reference() const { return m_YieldReference; }
+
+}

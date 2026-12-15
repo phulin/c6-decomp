@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Game/Functions.hpp"
@@ -2283,5 +2284,7 @@ Factory::FactoryNodeDefinition::FactoryNodeDefinition(Database::IDatabaseQuery1*
     NodeShape = query->GetInt(3);
     TreeName = query->GetText(4);
 }
+
+Manager& Factory::prototypeManager() { return m_prototypeManager; }
 
 } // namespace GameCore::AI::BehaviorTree

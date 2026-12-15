@@ -20,15 +20,13 @@ public:
     std::uint32_t locks = 0;
     std::uint8_t sync = 0;
 
-    // Linux XP2 RVA 0x2d48c10
-    Random() noexcept : resets(0) { Reset(0); }
+    Random() noexcept;
     explicit Random(bool synchronous) noexcept;
     Random(const Random& other) noexcept;
     // Linux XP2 RVA 0x2692810
     Random& operator=(const Random& other) noexcept = default;
     bool operator==(const Random& other) const noexcept;
-    // Linux XP2 RVA 0x2d48ca0
-    bool operator!=(const Random& other) const noexcept { return !(*this == other); }
+    bool operator!=(const Random& other) const noexcept;
 
     void Reset(std::uint32_t new_seed) noexcept;
     void Reseed(std::uint32_t new_seed) noexcept;
@@ -78,12 +76,9 @@ class ScopedRandom {
 public:
     std::uint32_t seed;
 
-    // Linux XP2 RVA 0x2d4d030
-    explicit ScopedRandom(std::uint32_t initial_seed = 0) noexcept : seed(0) { Reset(initial_seed); }
-    // Linux XP2 RVA 0x2d4d040
-    void Reset(std::uint32_t value) noexcept { seed = value; }
-    // Linux XP2 RVA 0x2d4d070
-    [[nodiscard]] std::uint32_t GetSeed() const noexcept { return seed; }
+    explicit ScopedRandom(std::uint32_t initial_seed = 0) noexcept;
+    void Reset(std::uint32_t value) noexcept;
+    [[nodiscard]] std::uint32_t GetSeed() const noexcept;
     std::uint16_t Get(std::uint16_t bound) noexcept;
 };
 

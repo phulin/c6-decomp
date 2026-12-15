@@ -306,4 +306,7 @@ Serialization::IStream & ResolutionPolicyTarget::Read(Serialization::IStream & l
     xp2::unimplemented(0x2c5ad10);
 }
 
+// Linux XP2 RVA 0x2c5a6a0
+const char* ResolutionPolicyTarget::GetResolutionTypeString() const { return "PolicyType"; }
+
 } // namespace GameCore::Congress

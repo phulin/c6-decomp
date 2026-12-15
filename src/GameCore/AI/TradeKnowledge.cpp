@@ -1,4 +1,5 @@
 #include "GameCore/AI/TradeKnowledge.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Targets.hpp"

@@ -1,8 +1,9 @@
 #pragma once
 
 #include "GameEffects/Effects/Attachment.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/ProductionRules.hpp"
 
+namespace Simulation { struct BuildingCompletion; }
 namespace GameCore::Map::Improvement { struct Builder; }
 namespace Simulation::Civics { struct TourismWorld; }
 

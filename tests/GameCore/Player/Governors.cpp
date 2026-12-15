@@ -1,4 +1,9 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Growth.hpp"
 #include "GovernorEffectFixture.hpp"
+#include "Simulation/Components/PlayerManager.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameEffects/Effects/Governors.hpp"
 

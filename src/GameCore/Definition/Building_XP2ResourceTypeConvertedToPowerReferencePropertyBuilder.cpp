@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Building_XP2ResourceTypeConvertedToPowerReferencePropertyBuilder.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
 
 namespace GameCore::Definition {
 

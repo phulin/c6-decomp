@@ -154,9 +154,7 @@ public:
 
 struct MakePeace : ProposeAction {
     ~MakePeace() override;
-    void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) override {
-        FromVariants(*this, fields, wars);
-    }
+    void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) override;
     static constexpr Simulation::Diplomacy::Id statement_type = 0x19a71b70;
     using Registration = std::pair<Simulation::Diplomacy::Id, Simulation::Diplomacy::StatementFactory>;
     explicit MakePeace(Simulation::Diplomacy::Id);

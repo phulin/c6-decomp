@@ -1,10 +1,12 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Rules/Manager.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/Governors.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "Simulation/Economic.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Player/Trade.hpp"
@@ -2837,3 +2839,13 @@ Instance::~Instance() = default;
 unsigned int Instance::GetID() const { return 0xfc731e25; }
 
 } // namespace GameCore::Rules::Diplomacy
+
+namespace GameCore::Game {
+
+GrievanceLogItem::GrievanceLogItem(Simulation::Diplomacy::Int target, Simulation::Diplomacy::Int initiator,
+        Simulation::Diplomacy::Int stamp, Simulation::Diplomacy::Int delta, std::string description,
+        std::string argument)
+    : player(target), other(initiator), turn(stamp), amount(delta),
+      reason(std::move(description)), detail(std::move(argument)) {}
+
+} // namespace GameCore::Game

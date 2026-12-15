@@ -1,6 +1,6 @@
 # Game startup and component lifetime
 
-[Function records](functions/game_components.tsv) · [Interface](../include/GameCore/Game/Components.hpp) · [Tests](../tests/GameCore/Game/Components.cpp)
+[Function records](functions/game_components.tsv) · [Game registry](../include/Simulation/Components/Game.hpp) · [Rules](../include/GameCore/Rules/Manager.hpp) · [Tests](../tests/GameCore/Game/Components.cpp)
 
 ## Construct and release a game
 

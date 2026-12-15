@@ -24,34 +24,21 @@ public:
     CongressAiChangeReferenceCollection m_AiChangeCollectionReference{};
     const EmergencyAlliance* m_EmergencyReference{};
 
-    // Linux XP2 RVA 0x210e4b0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x222e230
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22c2350
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x27ba890
-    [[nodiscard]] std::uint32_t GetProposalTypeHash() const { return m_ProposalTypeHash; }
-    // Linux XP2 RVA 0x203bba0
-    [[nodiscard]] const CongressAiChangeReferenceCollection& GetAiChangeCollectionReference() const { return m_AiChangeCollectionReference; }
-    // Linux XP2 RVA 0x228d0b0
-    void SetAiChangeCollectionReference(CongressAiChangeReferenceCollection&& aiChangeCollectionReference) { m_AiChangeCollectionReference = std::move(aiChangeCollectionReference); }
-    // Linux XP2 RVA 0x2038dd0
-    [[nodiscard]] const EmergencyAlliance* GetEmergencyReference() const { return m_EmergencyReference; }
-    // Linux XP2 RVA 0x228d1d0
-    void SetEmergencyReference(const EmergencyAlliance* emergencyReference) { m_EmergencyReference = emergencyReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetProposalTypeHash() const;
+    [[nodiscard]] const CongressAiChangeReferenceCollection& GetAiChangeCollectionReference() const;
+    void SetAiChangeCollectionReference(CongressAiChangeReferenceCollection&& aiChangeCollectionReference);
+    [[nodiscard]] const EmergencyAlliance* GetEmergencyReference() const;
+    void SetEmergencyReference(const EmergencyAlliance* emergencyReference);
 
-    // Linux XP2 RVA 0x2c4f9a0
-    [[nodiscard]] const char* GetEmergencyType() const { return m_EmergencyType ? m_EmergencyType->c_str() : nullptr; }
+    [[nodiscard]] const char* GetEmergencyType() const;
 
-    // Linux XP2 RVA 0x2038e00
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x2c4f9d0
-    [[nodiscard]] std::uint32_t GetDiscussionTypeHash() const { return m_DiscussionTypeHash; }
-    // Linux XP2 RVA 0x27ba8c0
-    [[nodiscard]] std::uint32_t GetEmergencyTypeHash() const { return m_EmergencyTypeHash; }
-    // Linux XP2 RVA 0x20511f0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DiscussionTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetDiscussionTypeHash() const;
+    [[nodiscard]] std::uint32_t GetEmergencyTypeHash() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetDescription(const char * description);
     void SetDiscussionType(const char * discussionType);

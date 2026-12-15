@@ -9,12 +9,9 @@
 namespace GameCore::Definition {
 class Season : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x226e240
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2303c50
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2304180
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_SeasonTypeHash; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetDescription(const char * description);
     void SetSeasonType(const char * seasonType);

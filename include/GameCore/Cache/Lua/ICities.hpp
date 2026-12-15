@@ -20,8 +20,7 @@ protected:
     static int32_t lGetPlotWorkingCity(lua_State * L);
 public:
     ICities();
-    // Linux XP2 RVA 0x2770fb0
-    static const char* GetInstanceName() { return "Cities"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Cache::Lua

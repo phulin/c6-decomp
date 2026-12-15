@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/ReligiousActions.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 
 #include "GameEffects/ArgumentProcessor.hpp"

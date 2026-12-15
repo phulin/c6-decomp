@@ -4,7 +4,7 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Map/IInstance.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Component.hpp"
 
 #include <array>
 #include <map>
@@ -53,8 +53,7 @@ struct PlayerIndustry {
     Simulation::Monopolies::Int player, resource;
     bool deactivated = false;
     PlayerIndustry();
-    PlayerIndustry(Simulation::Monopolies::Int owner, Simulation::Monopolies::Int type, bool inactive = false)
-        : player(owner), resource(type), deactivated(inactive) {}
+    PlayerIndustry(Simulation::Monopolies::Int owner, Simulation::Monopolies::Int type, bool inactive = false);
 
 public:
     // XP2 declaration 0x264d0c0

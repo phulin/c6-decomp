@@ -9,6 +9,7 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 
+namespace Simulation::Initialization { struct StartPositioner; }
 namespace Simulation { struct CaptureDistrict; }
 namespace GameCore::Map::Region { struct Instance; }
 namespace Simulation::TeleportOperations { struct World; }
@@ -87,19 +88,13 @@ struct Instance {
     std::span<GameCore::Map::Region::Instance* const> regions{};
 
     Instance(GameCore::Map::Terrain::Builder& builder, const GameCore::Map::IInstance::Plot& tile,
-             std::span<GameCore::Map::Region::Instance* const> owners = {})
-        : terrain(builder), plot(tile), regions(owners) {}
+             std::span<GameCore::Map::Region::Instance* const> owners = {});
     Instance(const Instance&);
-    [[nodiscard]] const Simulation::PlotYield::PropertyMap& GetDynamicProperties() const {
-        return tile().GetDynamicProperties();
-    }
-    [[nodiscard]] Simulation::PlotYield::PropertyMap& EditDynamicProperties() {
-        auto& owner = copy ? copy->tile : terrain.world.build.yields.plots.at(plot.index);
-        return owner.EditDynamicProperties();
-    }
+    [[nodiscard]] const Simulation::PlotYield::PropertyMap& GetDynamicProperties() const;
+    [[nodiscard]] Simulation::PlotYield::PropertyMap& EditDynamicProperties();
     [[nodiscard]] const Data::TypedVariantKeyedContainer& GetDynamicProperties(Properties::Types) const;
     [[nodiscard]] Data::TypedVariantKeyedContainer& EditDynamicProperties(Properties::Types);
-    [[nodiscard]] const Simulation::PlotViews::PlotCopy* CopiedFields() const { return copy.get(); }
+    [[nodiscard]] const Simulation::PlotViews::PlotCopy* CopiedFields() const;
     [[nodiscard]] GameCore::Map::Instance& EditMap();
     [[nodiscard]] static Simulation::PlotViews::Id GetSerializationVersion();
     [[nodiscard]] static GameCore::Map::IInstance::Plot Default(GameCore::Map::Terrain::Builder&, Simulation::PlotViews::Id index,

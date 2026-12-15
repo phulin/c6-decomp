@@ -1,5 +1,6 @@
 #include "GameCore/Configuration/Map/Instance.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
 
 #include <stdexcept>
 

@@ -1,4 +1,5 @@
 #include "GameCore/AI/Trade/City.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/AI/Targets.hpp"
@@ -235,3 +236,9 @@ IStream& operator>>(IStream& in, GameCore::AI::Trade::City& trade) {
 }
 
 } // namespace Serialization
+
+namespace GameCore::AI::Trade {
+
+int City::currentRoutes() const { return m_curTradeRoutes; }
+
+} // namespace GameCore::AI::Trade

@@ -25,7 +25,7 @@ public:
     CultureAi_GreatWorks();
     void Initialize(GameCore::Player::Instance * player);
     void DoTurnActivate();
-    auto& workingGreatWorkValues() { return m_workingGreatWorkValues; }
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& workingGreatWorkValues();
     // XP2 declaration 0x2054060
     void ExecuteRequests();
     FixedPointT<8> GetGreatWorkValue(GameCore::GreatWorkListIndex index) const;

@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/AdjustBonusRate.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
-#include "GameCore/Game/StartingGrants.hpp"
 
 namespace GameEffects::Effects {
 

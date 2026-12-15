@@ -22,36 +22,22 @@ public:
     const Era* m_MaximumGameEraReference{};
     const Era* m_MinimumGameEraReference{};
 
-    // Linux XP2 RVA 0x229ab80
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2241d10
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22f0330
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2241d20
-    void SetIsRequiresDarkAge(bool requiresDarkAge) { m_RequiresDarkAge = requiresDarkAge; }
-    // Linux XP2 RVA 0x2241d30
-    void SetIsRequiresGoldenAge(bool requiresGoldenAge) { m_RequiresGoldenAge = requiresGoldenAge; }
-    // Linux XP2 RVA 0x229aba0
-    void SetMaximumGameEraReference(const Era* maximumGameEraReference) { m_MaximumGameEraReference = maximumGameEraReference; }
-    // Linux XP2 RVA 0x229abd0
-    void SetMinimumGameEraReference(const Era* minimumGameEraReference) { m_MinimumGameEraReference = minimumGameEraReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetIsRequiresDarkAge(bool requiresDarkAge);
+    void SetIsRequiresGoldenAge(bool requiresGoldenAge);
+    void SetMaximumGameEraReference(const Era* maximumGameEraReference);
+    void SetMinimumGameEraReference(const Era* minimumGameEraReference);
 
-    // Linux XP2 RVA 0x2a80eb0
-    [[nodiscard]] const char* GetMaximumGameEra() const { return m_MaximumGameEra ? m_MaximumGameEra->c_str() : nullptr; }
-    // Linux XP2 RVA 0x20368e0
-    [[nodiscard]] const Era* GetMaximumGameEraReference() const { return m_MaximumGameEraReference; }
-    // Linux XP2 RVA 0x2a80e80
-    [[nodiscard]] const char* GetMinimumGameEra() const { return m_MinimumGameEra ? m_MinimumGameEra->c_str() : nullptr; }
-    // Linux XP2 RVA 0x20368c0
-    [[nodiscard]] const Era* GetMinimumGameEraReference() const { return m_MinimumGameEraReference; }
-    // Linux XP2 RVA 0x20368a0
-    [[nodiscard]] bool IsRequiresDarkAge() const { return m_RequiresDarkAge; }
-    // Linux XP2 RVA 0x20368b0
-    [[nodiscard]] bool IsRequiresGoldenAge() const { return m_RequiresGoldenAge; }
+    [[nodiscard]] const char* GetMaximumGameEra() const;
+    [[nodiscard]] const Era* GetMaximumGameEraReference() const;
+    [[nodiscard]] const char* GetMinimumGameEra() const;
+    [[nodiscard]] const Era* GetMinimumGameEraReference() const;
+    [[nodiscard]] bool IsRequiresDarkAge() const;
+    [[nodiscard]] bool IsRequiresGoldenAge() const;
 
-    // Linux XP2 RVA 0x203ec10
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_PolicyTypeHash; }
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetMaximumGameEra(const char * maximumGameEra);
     void SetMinimumGameEra(const char * minimumGameEra);

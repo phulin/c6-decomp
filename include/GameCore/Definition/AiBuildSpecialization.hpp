@@ -10,28 +10,17 @@ namespace GameCore::Definition {
 
 class AiBuildSpecialization : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x210ad60
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2221220
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x210ad50
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22a8450
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2221230
-    void SetIsIncludeDefense(bool includeDefense) { m_IncludeDefense = includeDefense; }
-    // Linux XP2 RVA 0x2221240
-    void SetIsIncludeMilitaryUnits(bool includeMilitaryUnits) { m_IncludeMilitaryUnits = includeMilitaryUnits; }
-    // Linux XP2 RVA 0x2221250
-    void SetIsIncludePopulation(bool includePopulation) { m_IncludePopulation = includePopulation; }
-    // Linux XP2 RVA 0x2221260
-    void SetIsIncludeTradeUnits(bool includeTradeUnits) { m_IncludeTradeUnits = includeTradeUnits; }
-    // Linux XP2 RVA 0x2221270
-    void SetPriorityOffset(std::int32_t priorityOffset) { m_PriorityOffset = priorityOffset; }
-    // Linux XP2 RVA 0x2282e70
-    void SetPriorityReference(const Yield* priorityReference) { m_PriorityReference = priorityReference; }
-    // Linux XP2 RVA 0x2282ea0
-    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t index);
+    void SetIsIncludeDefense(bool includeDefense);
+    void SetIsIncludeMilitaryUnits(bool includeMilitaryUnits);
+    void SetIsIncludePopulation(bool includePopulation);
+    void SetIsIncludeTradeUnits(bool includeTradeUnits);
+    void SetPriorityOffset(std::int32_t priorityOffset);
+    void SetPriorityReference(const Yield* priorityReference);
+    void SetYieldReference(const Yield* yieldReference);
 
     void SetBuildingYield(const char * buildingYield);
     void SetPrioritizationYield(const char * prioritizationYield);
@@ -40,8 +29,8 @@ public:
     virtual ~AiBuildSpecialization();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
-    [[nodiscard]] const Yield* priority_reference() const { return m_PriorityReference; }
-    [[nodiscard]] const Yield* yield_reference() const { return m_YieldReference; }
+    [[nodiscard]] const Yield* priority_reference() const;
+    [[nodiscard]] const Yield* yield_reference() const;
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

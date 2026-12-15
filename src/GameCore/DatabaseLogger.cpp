@@ -77,4 +77,11 @@ void DatabaseLogger::Log(const char * szMessage, Database::LogTypes eType) {
     ::xp2::unimplemented(0x2d32990);
 }
 
+// Linux XP2 RVA 0x2d328e0
+DatabaseLogger::DatabaseLogger(Logging& logging, const char* name) {
+    logging.register_file(0x0d1c6135, L"Database.log", 5, false);
+    logging.enable(0x0d1c6135, true);
+    context = name;
+}
+
 } // namespace GameCore

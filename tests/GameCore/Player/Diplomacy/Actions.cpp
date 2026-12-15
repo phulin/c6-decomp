@@ -1,4 +1,6 @@
 #include "ResearchFixture.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "GameCore/Player/Diplomacy/Actions.hpp"
 #include "GameEffects/Effects/Diplomacy.hpp"
 

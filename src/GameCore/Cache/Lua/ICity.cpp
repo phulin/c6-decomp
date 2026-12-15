@@ -815,4 +815,10 @@ int32_t ICity::lGetJustConqueredFrom(lua_State * L) {
     xp2::unimplemented(0x2771e10);
 }
 
+// Linux XP2 RVA 0x2770fc0
+const char* ICity::GetTypeName() { return "CacheCity"; }
+
+// Linux XP2 RVA 0x2771040
+void ICity::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

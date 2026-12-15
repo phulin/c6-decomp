@@ -1,8 +1,8 @@
 #include "GameCore/Game/Capabilities/Manager.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "Serialization/GameStream.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 
 #include <algorithm>
 
@@ -208,5 +208,7 @@ void PlayerAllowances::Destruct() {
     */
     ::xp2::unimplemented(0x290df70);
 }
+
+void Manager::Initialize(const Simulation::Capabilities::Rules& rules) { Initialize(&rules); }
 
 } // namespace GameCore::Game::Capabilities

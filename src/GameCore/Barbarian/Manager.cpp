@@ -1,4 +1,8 @@
 #include "GameCore/Rules/Cities/Instance.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -4151,5 +4155,19 @@ int Instance::GetY() const {
 const Simulation::NpcPlayer& Manager::GetPlayer() const {
     return *player;
 }
+
+} // namespace GameCore::FreeCities
+
+namespace GameCore::Barbarian {
+
+CampLocation::CampLocation(std::int32_t value) : index(value) {}
+
+CampLocationEvaluation::CampLocationEvaluation(PlotCoord plot, FixedPoint score) : Location(plot), Score(score) {}
+
+} // namespace GameCore::Barbarian
+
+namespace GameCore::FreeCities {
+
+Manager::Manager(Simulation::NpcPlayer* owner) : Manager() { player = owner; }
 
 } // namespace GameCore::FreeCities

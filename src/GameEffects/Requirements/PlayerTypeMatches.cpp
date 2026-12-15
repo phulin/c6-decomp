@@ -2,6 +2,8 @@
 
 namespace GameEffects::Requirements {
 
+PlayerTypeMatches::PlayerTypeMatches(Simulation::Requirements::PlayerQueries queries) : queries_(std::move(queries)) {}
+
 // Linux XP2 RVA 0x2389470
 const char* PlayerTypeMatches::GetTypeName() { return "REQUIREMENT_PLAYER_TYPE_MATCHES"; }
 

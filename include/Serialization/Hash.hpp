@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Serialization/MessageStream.hpp"
+#include "XP2/Types.hpp"
 
 #include <cstdint>
 

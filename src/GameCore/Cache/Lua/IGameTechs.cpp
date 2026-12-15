@@ -240,4 +240,10 @@ int32_t IGameTechs::lGetActiveTechNodes(lua_State * L) {
     xp2::unimplemented(0x2796b00);
 }
 
+// Linux XP2 RVA 0x278b350
+const char* IGameTechs::GetTypeName() { return "CacheGameTechs"; }
+
+// Linux XP2 RVA 0x2796af0
+void IGameTechs::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

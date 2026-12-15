@@ -1,3 +1,4 @@
+#include "GameCore/City/WorkerCityID.hpp"
 #include "Serialization/PlayerGovernorStream.hpp"
 
 #include "Serialization/MessageStream.hpp"

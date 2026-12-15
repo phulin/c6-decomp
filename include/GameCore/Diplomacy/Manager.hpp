@@ -6,7 +6,6 @@
 #include "XP2/Types.hpp"
 #include "GameCore/ParentPtr.hpp"
 
-#include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Player/DiplomacyBlackboard.hpp"
 
@@ -22,7 +21,7 @@
 #include <variant>
 #include <vector>
 
-namespace Simulation { class TurnEffects; }
+namespace Simulation { class TurnEffects; class NotificationEffects; }
 namespace Simulation::CityRangeAttack { struct Manager; }
 namespace GameCore::City { struct Religion; }
 namespace GameCore::Game { struct Religion; }
@@ -82,8 +81,7 @@ struct AiStateInformation {
     Int state = -1;
     Id reason = UINT32_MAX, auxiliary = UINT32_MAX;
     AiStateInformation();
-    AiStateInformation(Int value, Id why, Id extra = UINT32_MAX)
-        : state(value), reason(why), auxiliary(extra) {}
+    AiStateInformation(Int value, Id why, Id extra = UINT32_MAX);
     bool operator==(const AiStateInformation&) const = default;
 };
 struct ActionValue;
@@ -108,8 +106,7 @@ struct Instance {
     Instance();
     explicit Instance(Simulation::Diplomacy::Id type);
     Instance(Simulation::Diplomacy::Id type, Simulation::Diplomacy::Id subtype);
-    Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind, Simulation::Diplomacy::Id sub = UINT32_MAX, Simulation::Diplomacy::Id options = 0)
-        : Instance(kind, sub) { from = sender; to = recipient; flags = options; }
+    Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind, Simulation::Diplomacy::Id sub = UINT32_MAX, Simulation::Diplomacy::Id options = 0);
     void Process() const;
     bool TestProcess(std::vector<Simulation::Diplomacy::Id>*) const;
     Simulation::Diplomacy::Id GetType() const;
@@ -143,12 +140,12 @@ namespace Simulation::Diplomacy {
 struct ActionValue final : GameCore::Diplomacy::Action::Instance {
     using Instance::Instance;
     ActionValue() = default;
-    explicit ActionValue(const Instance& base) : Instance(base) {}
+    explicit ActionValue(const Instance& base);
     bool enabled = false, alternate = false;
     Int parameter = -1, duration = -1;
     Fields result{};
 
-    ActionValue Snapshot() const override { return *this; }
+    ActionValue Snapshot() const override;
     bool operator==(const ActionValue&) const = default;
 
     void DelegationToVariants(Simulation::Diplomacy::ActionFields&) const;
@@ -192,19 +189,15 @@ struct Instance {
     bool meeting_instance = false;
 
     virtual ~Instance() = default;
-    Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind)
-        : from(sender), to(recipient), type(kind) {}
+    Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind);
     Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind,
-             Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor = -1)
-        : from(sender), to(recipient), type(kind), session(id), initiator(actor) {}
+             Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor = -1);
     Instance(const Instance&) = default;
     Instance(Instance&&) noexcept = default;
     Instance& operator=(const Instance&) = default;
     Instance& operator=(Instance&&) noexcept = default;
 
-    virtual void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) {
-        FromVariants(fields);
-    }
+    virtual void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>);
 
     Instance();
     explicit Instance(Simulation::Diplomacy::Id type);
@@ -267,12 +260,8 @@ struct Instance {
     std::list<GameCore::Diplomacy::Statement::Instance> pending{}, queued{}, history{};
 
     Instance();
-    Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : Instance(sender, recipient, Simulation::Diplomacy::MakeID(sender, recipient)) {}
-    Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id sid) : Instance() {
-        SetID(sid);
-        SetFromPlayer(sender);
-        SetToPlayer(recipient);
-    }
+    Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient);
+    Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id sid);
     Simulation::Diplomacy::Id GetID() const;
     Simulation::Diplomacy::Int GetFromPlayer() const;
     Simulation::Diplomacy::Int GetToPlayer() const;
@@ -312,8 +301,7 @@ struct PendingAction {
     Id type;
     Int from, to;
     PendingAction(Id type, Int from, Int to);
-    PendingAction(const Simulation::Diplomacy::ActionValue& action)
-        : PendingAction(action.GetType(), action.GetFromPlayer(), action.GetToPlayer()) {}
+    PendingAction(const Simulation::Diplomacy::ActionValue& action);
     Id GetType() const;
     Int GetFromPlayer() const;
     Int GetToPlayer() const;

@@ -19,24 +19,16 @@ public:
     bool m_HiddenWithoutPrereqs{};
     const Era* m_EarliestGameEraReference{};
 
-    // Linux XP2 RVA 0x2295a20
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2237060
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22d63e0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22d6910
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GovernorPromotionTypeHash; }
-    // Linux XP2 RVA 0x2237070
-    void SetIsHiddenWithoutPrereqs(bool hiddenWithoutPrereqs) { m_HiddenWithoutPrereqs = hiddenWithoutPrereqs; }
-    // Linux XP2 RVA 0x2295a40
-    void SetEarliestGameEraReference(const Era* earliestGameEraReference) { m_EarliestGameEraReference = earliestGameEraReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    void SetIsHiddenWithoutPrereqs(bool hiddenWithoutPrereqs);
+    void SetEarliestGameEraReference(const Era* earliestGameEraReference);
 
-    // Linux XP2 RVA 0x2b0d950
-    [[nodiscard]] const Era* GetEarliestGameEraReference() const { return m_EarliestGameEraReference; }
+    [[nodiscard]] const Era* GetEarliestGameEraReference() const;
 
-    // Linux XP2 RVA 0x2b0d940
-    [[nodiscard]] std::uint32_t GetGovernorPromotionTypeHash() const { return m_GovernorPromotionTypeHash; }
+    [[nodiscard]] std::uint32_t GetGovernorPromotionTypeHash() const;
 
     void SetEarliestGameEra(const char * earliestGameEra);
     void SetGovernorPromotionType(const char * governorPromotionType);

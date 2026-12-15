@@ -16,7 +16,7 @@ public:
     PlayerMeetsScoreThreshold() = default;
     // Linux XP2 RVA 0x2387680
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_MEETS_SCORE_THRESHOLD"; }
-    explicit PlayerMeetsScoreThreshold(Simulation::Requirements::Scenario& data) : data_(&data) {}
+    explicit PlayerMeetsScoreThreshold(Simulation::Requirements::Scenario& data);
     static void GetTypeInfo(GameEffects::TypeInfo&);
     ~PlayerMeetsScoreThreshold() override;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;

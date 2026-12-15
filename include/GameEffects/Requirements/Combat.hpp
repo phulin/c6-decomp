@@ -46,8 +46,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x2374920
 class AttackerPlotRequirement : public SimpleRequirement {
 public:
-    // Linux XP2 RVA 0x24fd020
-    explicit AttackerPlotRequirement(Simulation::Requirements::CombatConditions& data) : data_(data) {}
+    explicit AttackerPlotRequirement(Simulation::Requirements::CombatConditions& data);
     bool IsFixedPlot();
     const GameCore::Map::IInstance::Plot* GetPlot() const;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
@@ -66,8 +65,7 @@ protected:
 // Linux XP2 RVA 0x2374420
 // Linux XP2 RVA 0x2374550
 struct AttackerPlotImprovementDefenseStrength final : AttackerPlotRequirement {
-    // Linux XP2 RVA 0x24fcf80
-    explicit AttackerPlotImprovementDefenseStrength(Simulation::Requirements::CombatConditions& data) : AttackerPlotRequirement(data) {}
+    explicit AttackerPlotImprovementDefenseStrength(Simulation::Requirements::CombatConditions& data);
     static std::string_view GetTypeName();
     bool AttackerPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState TestPlot(const Plot*) override;
@@ -82,8 +80,7 @@ public:
 // Linux XP2 RVA 0x23747f0
 // Linux XP2 RVA 0x2374870
 struct AttackerPlotImprovementTypeMatches final : AttackerPlotRequirement {
-    // Linux XP2 RVA 0x24fd840
-    explicit AttackerPlotImprovementTypeMatches(Simulation::Requirements::CombatConditions& data) : AttackerPlotRequirement(data) {}
+    explicit AttackerPlotImprovementTypeMatches(Simulation::Requirements::CombatConditions& data);
     static std::string_view GetTypeName();
     bool AttackerPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState TestPlot(const Plot*) override;
@@ -100,7 +97,7 @@ public:
 namespace Simulation::Requirements {
 
 struct CombatConstant : GameEffects::Requirements::ConstRequirement {
-    explicit CombatConstant(CombatConditions& data) : data_(data) {}
+    explicit CombatConstant(CombatConditions& data);
 protected:
     using Int = std::int32_t;
     CombatConditions& data_;

@@ -4,7 +4,7 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "Simulation/UnitModifierValue.hpp"

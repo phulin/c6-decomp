@@ -1,5 +1,6 @@
 #include "GameCore/Player/WMDs.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/WMD.hpp"
 #include "GameCore/Types/Functions.hpp"

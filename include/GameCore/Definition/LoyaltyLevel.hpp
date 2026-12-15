@@ -23,36 +23,22 @@ public:
     std::string m_Name{};
     std::optional<std::string> m_Description{};
 
-    // Linux XP2 RVA 0x223e1b0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22e35c0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22e3af0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_LoyaltyLevelTypeHash; }
-    // Linux XP2 RVA 0x223e1c0
-    void SetGrowthChange(float growthChange) { m_GrowthChange = growthChange; }
-    // Linux XP2 RVA 0x223e1d0
-    void SetIdentityChange(float identityChange) { m_IdentityChange = identityChange; }
-    // Linux XP2 RVA 0x223e1e0
-    void SetLoyaltyMax(std::int32_t loyaltyMax) { m_LoyaltyMax = loyaltyMax; }
-    // Linux XP2 RVA 0x223e1f0
-    void SetLoyaltyMin(std::int32_t loyaltyMin) { m_LoyaltyMin = loyaltyMin; }
-    // Linux XP2 RVA 0x223e200
-    void SetYieldChange(float yieldChange) { m_YieldChange = yieldChange; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    void SetGrowthChange(float growthChange);
+    void SetIdentityChange(float identityChange);
+    void SetLoyaltyMax(std::int32_t loyaltyMax);
+    void SetLoyaltyMin(std::int32_t loyaltyMin);
+    void SetYieldChange(float yieldChange);
 
-    // Linux XP2 RVA 0x288c5b0
-    [[nodiscard]] float GetGrowthChange() const { return m_GrowthChange; }
-    // Linux XP2 RVA 0x289c240
-    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
-    // Linux XP2 RVA 0x289c230
-    [[nodiscard]] float GetYieldChange() const { return m_YieldChange; }
+    [[nodiscard]] float GetGrowthChange() const;
+    [[nodiscard]] const char* GetName() const;
+    [[nodiscard]] float GetYieldChange() const;
 
-    // Linux XP2 RVA 0x2878f60
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x2878f40
-    [[nodiscard]] std::int32_t GetLoyaltyMax() const { return m_LoyaltyMax; }
-    // Linux XP2 RVA 0x2878f50
-    [[nodiscard]] std::int32_t GetLoyaltyMin() const { return m_LoyaltyMin; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::int32_t GetLoyaltyMax() const;
+    [[nodiscard]] std::int32_t GetLoyaltyMin() const;
 
     void SetDescription(const char * description);
     void SetLoyaltyLevelType(const char * loyaltyLevelType);

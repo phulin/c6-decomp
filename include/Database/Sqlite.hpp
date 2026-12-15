@@ -11,7 +11,7 @@ class SQLiteConnection final : public IDatabaseConnection1 {
     sqlite3* db;
 
 public:
-    explicit SQLiteConnection(sqlite3* database) : db(database) {}
+    explicit SQLiteConnection(sqlite3* database);
     void Destroy() override;
     IDatabaseQuery1* Query(const char* sql, int length) override;
 };

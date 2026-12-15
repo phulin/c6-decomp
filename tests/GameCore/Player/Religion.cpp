@@ -1,4 +1,7 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/Player/Processor.hpp"

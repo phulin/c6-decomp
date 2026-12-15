@@ -1,6 +1,6 @@
 #include "GameCore/AI/AdjustResourceAccumulationEffect.hpp"
 
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 

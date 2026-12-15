@@ -408,4 +408,10 @@ int32_t ICityTrade::lHasInactiveTradingPost(lua_State * L) {
     xp2::unimplemented(0x277fea0);
 }
 
+// Linux XP2 RVA 0x2773ea0
+const char* ICityTrade::GetTypeName() { return "CacheCityTrade"; }
+
+// Linux XP2 RVA 0x277f8a0
+void ICityTrade::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

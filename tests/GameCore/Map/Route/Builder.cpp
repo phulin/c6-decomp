@@ -1,3 +1,8 @@
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/Districts/Production.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Map/Instance.hpp"

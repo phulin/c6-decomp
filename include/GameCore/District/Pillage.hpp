@@ -1,7 +1,8 @@
 #pragma once
 
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/ProductionItem.hpp"
 
+namespace Simulation { struct DistrictWork; struct ZoningDefinition; }
 namespace GameCore::Map::Plot { struct CityAttributes; }
 namespace GameCore::Game::Fallout { struct Manager; }
 

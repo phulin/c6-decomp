@@ -10,14 +10,10 @@ namespace GameCore::Definition {
 
 class GreatWork_ImprovementType : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2239350
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22d9070
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22d95a0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GreatWorkTypeHash; }
-    // Linux XP2 RVA 0x264cd90
-    [[nodiscard]] std::uint32_t GetResourceTypeHash() const { return m_ResourceTypeHash; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] std::uint32_t GetResourceTypeHash() const;
 
     void SetGreatWorkType(const char * greatWorkType);
     void SetImprovementType(const char * improvementType);

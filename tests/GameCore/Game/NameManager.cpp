@@ -1,4 +1,6 @@
 #include "GameCore/Game/NameManager.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "ConstructionFixture.hpp"
 

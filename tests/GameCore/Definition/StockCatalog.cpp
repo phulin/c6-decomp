@@ -1,4 +1,5 @@
 #include "StockCatalog.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
 #include "DefinitionContext.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/Definition/PropertyManagerAccessor.hpp"

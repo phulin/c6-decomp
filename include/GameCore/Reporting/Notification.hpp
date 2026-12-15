@@ -1,9 +1,21 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/DecisionType.hpp"
 #include "Data/TypedVariant.hpp"
+
+#include <span>
+#include <string>
+
+namespace Simulation {
+struct AutoDecision;
+struct NotificationParameters;
+struct NotificationUpdate;
+class NotificationEffects;
+struct PlayerDecisions;
+}
 
 namespace Simulation::Reporting {
 
@@ -21,8 +33,7 @@ struct Value {
     Data::TypedVariant value;
 
     unsigned int GetKey() const;
-    // Linux XP2 RVA 0x2d4b2b0
-    [[nodiscard]] const Data::TypedVariant& GetValue() const { return value; }
+    [[nodiscard]] const Data::TypedVariant& GetValue() const;
     ~Value();
     Value(unsigned int key, bool bValue);
     Value(unsigned int key, int32_t iValue);

@@ -1,11 +1,15 @@
 #pragma once
 
+#include "GameCore/District/Turn.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/City/Yields.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/City/BuildQueue/Wonders.hpp"
 
 namespace GameCore::ObjectPairing { struct Manager; }
 
+namespace Simulation { struct ZoningDefinition; }
 namespace Simulation::Harvest { struct World; }
 namespace GameCore::Map::Route { struct Builder; }
 namespace GameCore::Game { struct GreatPeople; }

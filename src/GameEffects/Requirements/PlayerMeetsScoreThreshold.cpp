@@ -1,9 +1,12 @@
 #include "GameEffects/Requirements/PlayerMeetsScoreThreshold.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Requirements/Scenario.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
 namespace GameEffects::Requirements {
+
+PlayerMeetsScoreThreshold::PlayerMeetsScoreThreshold(Simulation::Requirements::Scenario& data) : data_(&data) {}
 
 // Linux XP2 RVA 0x2387690
 void PlayerMeetsScoreThreshold::GetTypeInfo(GameEffects::TypeInfo&) {}

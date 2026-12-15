@@ -43,3 +43,11 @@ void District_Adjacency::SetCollectionIndex(std::uint32_t index) {
 void District_Adjacency::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x21d5820
+    [[nodiscard]] const Adjacency_YieldChange* District_Adjacency::GetYieldChangeReference() const { return m_YieldChangeReference; }
+
+}

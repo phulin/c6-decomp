@@ -1,4 +1,5 @@
 #include "GameCore/DroughtID.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore {
 

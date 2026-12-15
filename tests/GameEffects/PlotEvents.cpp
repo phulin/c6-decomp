@@ -1,3 +1,8 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameEffects/Effects/CityFounding.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameEffects/Instance.hpp"

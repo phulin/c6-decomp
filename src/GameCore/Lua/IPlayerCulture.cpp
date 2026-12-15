@@ -1,4 +1,6 @@
 #include "GameCore/Lua/ScriptMap.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
@@ -352,5 +354,11 @@ int32_t IPlayerCulture::lReset(lua_State* L) {
     culture->Reset(state.rules, *state.policies, *state.policyRules);
     return 0;
 }
+
+// Linux XP2 RVA 0x2cd6260
+const char* IPlayerCulture::GetTypeName() { return "PlayerCulture"; }
+
+// Linux XP2 RVA 0x2cd7640
+void IPlayerCulture::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

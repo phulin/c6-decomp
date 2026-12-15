@@ -1,3 +1,5 @@
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/ExternalTypes.hpp"

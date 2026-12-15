@@ -46,8 +46,7 @@ protected:
     // XP2 declaration 0x2cc68e0
     static int32_t lIsAffectedByEruption(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce9cd0
-    static const char* GetInstanceName() { return "MapFeatureManager"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

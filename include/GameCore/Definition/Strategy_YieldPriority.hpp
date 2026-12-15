@@ -10,24 +10,15 @@ namespace GameCore::Definition {
 
 class Strategy_YieldPriority : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2321b60
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2270750
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2309040
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x21dd580
-    [[nodiscard]] std::int32_t GetPercentageDelta() const { return m_PercentageDelta; }
-    // Linux XP2 RVA 0x2270760
-    void SetPercentageDelta(std::int32_t percentageDelta) { m_PercentageDelta = percentageDelta; }
-    // Linux XP2 RVA 0x21dd590
-    [[nodiscard]] const PseudoYield* GetPseudoYieldReference() const { return m_PseudoYieldReference; }
-    // Linux XP2 RVA 0x2321e90
-    void SetPseudoYieldReference(const PseudoYield* pseudoYieldReference) { m_PseudoYieldReference = pseudoYieldReference; }
-    // Linux XP2 RVA 0x21dd570
-    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
-    // Linux XP2 RVA 0x2321ec0
-    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::int32_t GetPercentageDelta() const;
+    void SetPercentageDelta(std::int32_t percentageDelta);
+    [[nodiscard]] const PseudoYield* GetPseudoYieldReference() const;
+    void SetPseudoYieldReference(const PseudoYield* pseudoYieldReference);
+    [[nodiscard]] const Yield* GetYieldReference() const;
+    void SetYieldReference(const Yield* yieldReference);
 
     void SetPseudoYieldType(const char * pseudoYieldType);
     void SetStrategyType(const char * strategyType);

@@ -1,4 +1,6 @@
 #include "GameCore/Game/GreatPeople/Grants.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/City/Founding.hpp"

@@ -1535,4 +1535,10 @@ int32_t IPlayerCulture::lIsCivicRevealed(lua_State * L) {
     xp2::unimplemented(0x27a0e70);
 }
 
+// Linux XP2 RVA 0x279e930
+const char* IPlayerCulture::GetTypeName() { return "CachePlayerCulture"; }
+
+// Linux XP2 RVA 0x279f3e0
+void IPlayerCulture::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

@@ -1,4 +1,5 @@
 #include "Serialization/PlayerTradeStream.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "Serialization/PlayerStream.hpp"

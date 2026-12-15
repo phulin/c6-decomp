@@ -1,5 +1,7 @@
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Rules/Manager.hpp"
 #include "GameCore/Rules/Cities/Functions.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"
 #include "GameCore/Barbarian/Manager.hpp"

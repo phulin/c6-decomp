@@ -1,4 +1,7 @@
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
 #include "ResearchFixture.hpp"
+#include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Game/History/Manager.hpp"
 #include "GameCore/Game/History/CivicCompletedMomentDispatcher.hpp"
 #include "GameCore/Game/History/DiplomaticVPChanged.hpp"

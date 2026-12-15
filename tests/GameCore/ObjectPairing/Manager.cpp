@@ -1,5 +1,7 @@
 #include "GameCore/ObjectPairing/Manager.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 
 #include <iostream>
 #include <stdexcept>

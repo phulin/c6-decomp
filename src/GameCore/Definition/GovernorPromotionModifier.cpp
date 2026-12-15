@@ -23,3 +23,26 @@ GovernorPromotionModifier::~GovernorPromotionModifier() = default;
 void GovernorPromotionModifier::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2295a80
+    [[nodiscard]] std::int32_t GovernorPromotionModifier::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22371e0
+    void GovernorPromotionModifier::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22d6bf0
+    void GovernorPromotionModifier::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2295aa0
+    void GovernorPromotionModifier::SetGovernorPromotionReference(const GovernorPromotion* governorPromotionReference) { m_GovernorPromotionReference = governorPromotionReference; }
+
+    // Linux XP2 RVA 0x242fa80
+    [[nodiscard]] const GovernorPromotion* GovernorPromotionModifier::GetGovernorPromotionReference() const { return m_GovernorPromotionReference; }
+
+    // Linux XP2 RVA 0x242fa90
+    [[nodiscard]] const char* GovernorPromotionModifier::GetModifierId() const { return m_ModifierId.c_str(); }
+
+}

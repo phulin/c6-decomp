@@ -4,7 +4,7 @@
 
 #include "FAutoArchive.hpp"
 #include "GameCore/Map/IInstance.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "Simulation/Economic.hpp"
 #include "GameCore/City/PlayerIdentityPresence.hpp"
 #include "GameCore/City/PlayerTotalIdentityPressure.hpp"
 #include "GameCore/City/GovernorIdentityPressure.hpp"
@@ -26,6 +26,7 @@ struct Instance;
 
 } // namespace GameCore::Player
 
+namespace Simulation { struct City; }
 namespace Simulation::Initialization { struct Initializer; }
 namespace GameCore::Trade { struct Manager; }
 namespace GameCore::City { struct Trade; }

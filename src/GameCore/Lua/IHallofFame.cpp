@@ -2070,4 +2070,7 @@ int32_t IHallofFame::lLookupDataSet(lua_State * L) {
     xp2::unimplemented(0x2cc2fe0);
 }
 
+// Linux XP2 RVA 0x2ce95e0
+const char* IHallofFame::GetInstanceName() { return "GameSummary"; }
+
 } // namespace GameCore::Lua

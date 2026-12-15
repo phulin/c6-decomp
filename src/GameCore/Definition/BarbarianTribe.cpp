@@ -100,3 +100,98 @@ const char* BarbarianTribe::GetCityAttackOperation() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x22833a0
+    [[nodiscard]] std::int32_t BarbarianTribe::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2222100
+    void BarbarianTribe::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22ac0f0
+    void BarbarianTribe::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22ac620
+    [[nodiscard]] std::uint32_t BarbarianTribe::GetTypeHash() const { return m_TribeTypeHash; }
+
+    // Linux XP2 RVA 0x2222110
+    void BarbarianTribe::SetCityAttackBoldness(std::int32_t cityAttackBoldness) { m_CityAttackBoldness = cityAttackBoldness; }
+
+    // Linux XP2 RVA 0x2222120
+    void BarbarianTribe::SetIsIsCoastal(bool isCoastal) { m_IsCoastal = isCoastal; }
+
+    // Linux XP2 RVA 0x2222140
+    void BarbarianTribe::SetPercentRangedUnits(std::int32_t percentRangedUnits) { m_PercentRangedUnits = percentRangedUnits; }
+
+    // Linux XP2 RVA 0x2222150
+    void BarbarianTribe::SetRaidingBoldness(std::int32_t raidingBoldness) { m_RaidingBoldness = raidingBoldness; }
+
+    // Linux XP2 RVA 0x2222160
+    void BarbarianTribe::SetResourceRange(std::int32_t resourceRange) { m_ResourceRange = resourceRange; }
+
+    // Linux XP2 RVA 0x2222170
+    void BarbarianTribe::SetTurnsToWarriorSpawn(std::int32_t turnsToWarriorSpawn) { m_TurnsToWarriorSpawn = turnsToWarriorSpawn; }
+
+    // Linux XP2 RVA 0x28299b0
+    [[nodiscard]] const BarbarianAttackForceReferenceCollection& BarbarianTribe::GetAttackCollection() const { return m_AttackCollection; }
+
+    // Linux XP2 RVA 0x2283670
+    void BarbarianTribe::SetAttackCollection(BarbarianAttackForceReferenceCollection&& attackCollection) { m_AttackCollection = std::move(attackCollection); }
+
+    // Linux XP2 RVA 0x2283790
+    void BarbarianTribe::SetRequiredResourceReference(const Resource* requiredResourceReference) { m_RequiredResourceReference = requiredResourceReference; }
+
+    // Linux XP2 RVA 0x2283a80
+    void BarbarianTribe::SetTribeNames(BarbarianTribeNameReferenceCollection&& tribeNames) { m_TribeNames = std::move(tribeNames); }
+
+    // Linux XP2 RVA 0x263d460
+    [[nodiscard]] const char* BarbarianTribe::GetDefenderTag() const { return m_DefenderTag.c_str(); }
+
+    // Linux XP2 RVA 0x263d430
+    [[nodiscard]] const char* BarbarianTribe::GetMeleeTag() const { return m_MeleeTag.c_str(); }
+
+    // Linux XP2 RVA 0x263d440
+    [[nodiscard]] const char* BarbarianTribe::GetRangedTag() const { return m_RangedTag.c_str(); }
+
+    // Linux XP2 RVA 0x2832cc0
+    [[nodiscard]] const Resource* BarbarianTribe::GetRequiredResourceReference() const { return m_RequiredResourceReference; }
+
+    // Linux XP2 RVA 0x263d450
+    [[nodiscard]] const char* BarbarianTribe::GetScoutTag() const { return m_ScoutTag.c_str(); }
+
+    // Linux XP2 RVA 0x263d470
+    [[nodiscard]] const char* BarbarianTribe::GetSiegeTag() const { return m_SiegeTag.c_str(); }
+
+    // Linux XP2 RVA 0x263d480
+    [[nodiscard]] const char* BarbarianTribe::GetSupportTag() const { return m_SupportTag ? m_SupportTag->c_str() : nullptr; }
+
+    // Linux XP2 RVA 0x2832fc0
+    [[nodiscard]] const DefinitionReferenceCollection<BarbarianTribeName>& BarbarianTribe::GetTribeNames() const { return m_TribeNames; }
+
+    // Linux XP2 RVA 0x263cfa0
+    [[nodiscard]] bool BarbarianTribe::IsIsCoastal() const { return m_IsCoastal; }
+
+    // Linux XP2 RVA 0x2829580
+    [[nodiscard]] std::int32_t BarbarianTribe::GetCityAttackBoldness() const { return m_CityAttackBoldness; }
+
+    // Linux XP2 RVA 0x263cf60
+    [[nodiscard]] std::uint32_t BarbarianTribe::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x2829450
+    [[nodiscard]] std::int32_t BarbarianTribe::GetPercentRangedUnits() const { return m_PercentRangedUnits; }
+
+    // Linux XP2 RVA 0x2829600
+    [[nodiscard]] std::int32_t BarbarianTribe::GetRaidingBoldness() const { return m_RaidingBoldness; }
+
+    // Linux XP2 RVA 0x2832cd0
+    [[nodiscard]] std::int32_t BarbarianTribe::GetResourceRange() const { return m_ResourceRange; }
+
+    // Linux XP2 RVA 0x28298c0
+    [[nodiscard]] std::uint32_t BarbarianTribe::GetTribeTypeHash() const { return m_TribeTypeHash; }
+
+    // Linux XP2 RVA 0x28299c0
+    [[nodiscard]] std::int32_t BarbarianTribe::GetTurnsToWarriorSpawn() const { return m_TurnsToWarriorSpawn; }
+
+}

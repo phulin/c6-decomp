@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/NavalChooseTargetDecorator.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Targets.hpp"

@@ -15,7 +15,6 @@
 #include "GameCore/City/Power.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Religion.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
@@ -746,3 +745,9 @@ void EnvoyOrders::Bind(PlayerOperations::Manager& manager) {
 }
 
 }
+
+namespace Simulation::Influence {
+
+EnvoyOrders::EnvoyOrders(GameCore::Game::DiplomaticRelations& game) : relations(game) {}
+
+} // namespace Simulation::Influence

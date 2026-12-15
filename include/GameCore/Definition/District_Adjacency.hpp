@@ -17,8 +17,7 @@ public:
     District_Adjacency();
     ~District_Adjacency() override;
 
-    // Linux XP2 RVA 0x21d5820
-    [[nodiscard]] const Adjacency_YieldChange* GetYieldChangeReference() const { return m_YieldChangeReference; }
+    [[nodiscard]] const Adjacency_YieldChange* GetYieldChangeReference() const;
 
     void SetDistrictType(const char * districtType);
     void SetYieldChangeId(const char * yieldChangeId);

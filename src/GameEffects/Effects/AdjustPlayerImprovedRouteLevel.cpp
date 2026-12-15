@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/AdjustPlayerImprovedRouteLevel.hpp"
 
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "FixedPointT.hpp"
 

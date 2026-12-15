@@ -17,8 +17,6 @@ namespace Simulation {
 namespace Components { struct Map; }
 namespace Map { struct LiveCityMap; }
 
-using GameCore::PlotCoord;
-
 struct Hexspace {
     struct Direction {
         using Offsets = std::array<std::int32_t, 6>;
@@ -182,7 +180,7 @@ private:
     friend struct Simulation::Components::Map;
     friend struct Simulation::Map::LiveCityMap;
     // Only the map interface exists before the first grid is allocated.
-    IInstance() : width_(0), height_(0), wrap_x_(false), wrap_y_(false) {}
+    IInstance();
     std::int32_t top_latitude_ = 90, bottom_latitude_ = -90;
     std::uint32_t map_size_ = UINT32_MAX;
     std::int32_t width_;

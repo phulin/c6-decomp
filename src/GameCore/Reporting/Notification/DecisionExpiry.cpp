@@ -1,4 +1,7 @@
 #include "GameCore/Reporting/Notification/DecisionExpiry.hpp"
+#include "GameCore/Reporting/Notification/Instance.hpp"
+#include "Simulation/NotificationUpdate.hpp"
+#include "Simulation/PlayerDecisions.hpp"
 
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Player/Espionage.hpp"

@@ -1,4 +1,6 @@
 #include "GameCore/AI/BehaviorTree/OperationAttackUnits.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "RecycledIDContainer.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"

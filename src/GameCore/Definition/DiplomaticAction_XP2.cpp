@@ -41,3 +41,47 @@ const char* DiplomaticAction_XP2::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x222c600
+    void DiplomaticAction_XP2::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22bebc0
+    void DiplomaticAction_XP2::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x222c610
+    void DiplomaticAction_XP2::SetFavorCost(std::int32_t favorCost) { m_FavorCost = favorCost; }
+
+    // Linux XP2 RVA 0x222c620
+    void DiplomaticAction_XP2::SetGrievanceCost(std::int32_t grievanceCost) { m_GrievanceCost = grievanceCost; }
+
+    // Linux XP2 RVA 0x222c630
+    void DiplomaticAction_XP2::SetGrievancesForRefusal(std::int32_t grievancesForRefusal) { m_GrievancesForRefusal = grievancesForRefusal; }
+
+    // Linux XP2 RVA 0x222c640
+    void DiplomaticAction_XP2::SetGrievancesPerIncursion(std::int32_t grievancesPerIncursion) { m_GrievancesPerIncursion = grievancesPerIncursion; }
+
+    // Linux XP2 RVA 0x2ab70a0
+    [[nodiscard]] const char* DiplomaticAction_XP2::GetRequiredPromise() const { return m_RequiredPromise ? m_RequiredPromise->c_str() : nullptr; }
+
+    // Linux XP2 RVA 0x291cb00
+    [[nodiscard]] std::int32_t DiplomaticAction_XP2::GetFavorCost() const { return m_FavorCost; }
+
+    // Linux XP2 RVA 0x2ab7f00
+    [[nodiscard]] std::int32_t DiplomaticAction_XP2::GetGrievancesForRefusal() const { return m_GrievancesForRefusal; }
+
+    // Linux XP2 RVA 0x2ab88d0
+    [[nodiscard]] std::int32_t DiplomaticAction_XP2::GetGrievancesPerIncursion() const { return m_GrievancesPerIncursion; }
+
+    // Linux XP2 RVA 0x291caf0
+    [[nodiscard]] std::uint32_t DiplomaticAction_XP2::GetPromiseTypeHash() const { return m_PromiseTypeHash; }
+
+    // Linux XP2 RVA 0x2ab70d0
+    [[nodiscard]] std::uint32_t DiplomaticAction_XP2::GetRequiredPromiseHash() const { return m_RequiredPromiseHash; }
+
+    // Linux XP2 RVA 0x22bf0f0
+    [[nodiscard]] std::uint32_t DiplomaticAction_XP2::GetTypeHash() const { return m_DiplomaticActionTypeHash; }
+
+}

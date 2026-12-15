@@ -1,4 +1,8 @@
+#include "GameCore/City/Founding.hpp"
 #include "RecycledIDContainer.hpp"
+#include "Serialization/PlayerID.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "Serialization/PlayerStream.hpp"
 #include "GameCore/Player/NameManager.hpp"
 #include "Serialization/DistrictStream.hpp"

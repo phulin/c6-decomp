@@ -1,5 +1,6 @@
 #pragma once
 #include "GameEffects/Effects/Attachment.hpp"
+#include "Simulation/Initialization/Types.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"

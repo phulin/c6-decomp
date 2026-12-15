@@ -16,7 +16,7 @@ public:
     SpecificLeaderEliminated() = default;
     // Linux XP2 RVA 0x23917b0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_SPECIFIC_LEADER_ELIMINATED"; }
-    explicit SpecificLeaderEliminated(Simulation::Requirements::Scenario& data) : data_(&data) {}
+    explicit SpecificLeaderEliminated(Simulation::Requirements::Scenario& data);
     static void GetTypeInfo(GameEffects::TypeInfo&);
     ~SpecificLeaderEliminated() override;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;

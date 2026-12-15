@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/GreatPersonActions.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameCore/City/Districts.hpp"

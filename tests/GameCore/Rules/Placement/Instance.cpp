@@ -1,5 +1,8 @@
 #include "GameCore/Rules/Placement/Functions.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
+#include "GameCore/Rules/Manager.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Quests/Upkeep.hpp"

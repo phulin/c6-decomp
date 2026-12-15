@@ -1,4 +1,6 @@
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/AI/Functions.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Targets.hpp"

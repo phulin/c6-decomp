@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/PlayerIsBarbarian.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 namespace GameEffects::Requirements {
 

@@ -306,4 +306,7 @@ Serialization::IStream & ResolutionMinorCivBonusTarget::Read(Serialization::IStr
     xp2::unimplemented(0x2c5cfc0);
 }
 
+// Linux XP2 RVA 0x2c5c950
+const char* ResolutionMinorCivBonusTarget::GetResolutionTypeString() const { return "MinorCivBonusType"; }
+
 } // namespace GameCore::Congress

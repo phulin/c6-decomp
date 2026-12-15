@@ -306,4 +306,7 @@ Serialization::IStream & ResolutionFeatureTarget::Read(Serialization::IStream & 
     xp2::unimplemented(0x2c5eb80);
 }
 
+// Linux XP2 RVA 0x2c5e510
+const char* ResolutionFeatureTarget::GetResolutionTypeString() const { return "FeatureType"; }
+
 } // namespace GameCore::Congress

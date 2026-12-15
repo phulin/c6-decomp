@@ -89,7 +89,7 @@ rva	disposition	owner	home	evidence
 0x21df240	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>::Find(unsigned int) const	include/GameCore/Definition/Collections.hpp#0x21de190	catalog-lookup closure in enclosing symbol
 0x21e4d30	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GameSpeed>::Find(unsigned int) const	include/GameCore/Definition/Collections.hpp#0x21e3c60	catalog-lookup closure in enclosing symbol
 0x21e4df0	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GameSpeed>::Find(unsigned int) const	include/GameCore/Definition/Collections.hpp#0x21e3c60	catalog-lookup closure in enclosing symbol
-0x233d560	scaffold	GameEffects::StringOrEmpty(char const*)	include/GameEffects/Utilities.hpp	GameEffects_Utilities.cpp:109 returns std::__1::string
+0x233d560	scaffold	GameEffects::StringOrEmpty(char const*)	src/GameEffects/Utilities.cpp	GameEffects_Utilities.cpp:109 returns std::__1::string
 0x233ef40	scaffold	GameEffects::MakeObject(GameCore::TeamTypes)	src/GameEffects/ExternalTypes.cpp	GameEffects_ExternalTypes.cpp:261 returns GameEffects::ModifierObjectReference
 0x2341a20	scaffold	GameEffects::MakeObject(GameEffects::ImprovementReference const&)	src/GameEffects/ExternalTypes.cpp	GameEffects_ExternalTypes.cpp:325 returns GameEffects::ModifierObjectReference
 0x239e330	scaffold	GameEffects::MakeObject(std::__1::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes> const&)	src/GameEffects/ExternalTypes.cpp	GameEffects_ExternalTypes.cpp:330 returns GameEffects::ModifierObjectReference
@@ -100,7 +100,7 @@ rva	disposition	owner	home	evidence
 0x23f98a0	lambda	GameEffects::RequirementLibrary::GetRequirementFactoryByType(unsigned int) const	src/GameEffects/RequirementLibrary.cpp#0x23362d0	effect-adapter closure in enclosing symbol
 0x23f98b0	lambda	GameEffects::RequirementLibrary::GetRequirementSetFactoryByType(unsigned int) const	src/GameEffects/RequirementLibrary.cpp#0x2336380	effect-adapter closure in enclosing symbol
 0x241a0c0	lambda	GameEffects::PlotYieldData::ChangePlotYield(GameCore::YieldTypes, int)	src/GameCore/Map/Plot/Yields.cpp#0x23531c0	inline-listener closure in enclosing symbol
-0x244c060	scaffold	GameEffects::MakeHash(unsigned long&)	include/GameEffects/Utilities.hpp	GameEffects_Utilities.h:82 returns void
+0x244c060	scaffold	GameEffects::MakeHash(unsigned long&)	src/GameEffects/Utilities.cpp	GameEffects_Utilities.h:82 returns void
 0x2521230	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::Find(unsigned int) const	include/GameCore/Definition/Collections.hpp#0x2425920	catalog-lookup closure in enclosing symbol
 0x25212e0	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::Find(unsigned int) const	include/GameCore/Definition/Collections.hpp#0x2425920	catalog-lookup closure in enclosing symbol
 0x2521390	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Trait>::Find(unsigned int) const	include/GameCore/Definition/Collections.hpp#0x2425990	catalog-lookup closure in enclosing symbol
@@ -299,7 +299,7 @@ rva	disposition	owner	home	evidence
 0x2c85240	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Notification>::Find(unsigned int) const	include/GameCore/Definition/Collections.hpp#0x2c85140	catalog-lookup closure in enclosing symbol
 0x2c852f0	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Notification>::Find(unsigned int) const	include/GameCore/Definition/Collections.hpp#0x2c85140	catalog-lookup closure in enclosing symbol
 0x2c962f0	lambda	GameCore::Quests::Logic::ClearBarbarianCamp::IsAnyCampNearClient(GameCore::PlayerTypes) const	src/GameCore/Quests/Manager.cpp#0x2c96030	inline-listener closure in enclosing symbol
-0x2ce7870	scaffold	GameCore::luaL_optbool(lua_State*, int, bool)	include/GameCore/LuaUtility.hpp	Lua_Utility.cpp:155 returns bool
+0x2ce7870	scaffold	GameCore::luaL_optbool(lua_State*, int, bool)	src/GameCore/LuaUtility.cpp	Lua_Utility.cpp:155 returns bool
 0x2cf9b60	lambda	GameCore::Map::MergeRegion::MergeRegion(eastl::vector<GameCore::PlotCoord, eastl::allocator> const&, GameCore::Map::MergeRegion&, GameCore::Map::MergeRegion&)	src/GameCore/Map/MapAnalysis.cpp#0x2cf1ab0	constructor closure in enclosing symbol
 0x2cfa780	lambda	GameCore::Map::MergeRegion::MergeRegion(eastl::vector<GameCore::PlotCoord, eastl::allocator> const&, GameCore::Map::MergeRegion&, GameCore::Map::MergeRegion&)	src/GameCore/Map/MapAnalysis.cpp#0x2cf1ab0	constructor closure in enclosing symbol
 0x2d1bcc0	lambda	GameCore::Map::Territory::Builder::BuildBodiesOfWater()	src/GameCore/Map/Territory/Builder.cpp#0x2d1abc0	conditional closure in enclosing symbol

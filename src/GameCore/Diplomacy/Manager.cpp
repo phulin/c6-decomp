@@ -1,4 +1,6 @@
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
@@ -2435,3 +2437,53 @@ AutoVariableString PromiseData::toString() const {
 }
 
 } // namespace GameCore::Player
+
+namespace Simulation::Diplomacy {
+
+AiStateInformation::AiStateInformation(Int value, Id why, Id extra)
+    : state(value), reason(why), auxiliary(extra) {}
+
+ActionValue::ActionValue(const Instance& base) : Instance(base) {}
+
+ActionValue ActionValue::Snapshot() const { return *this; }
+
+PendingAction::PendingAction(const Simulation::Diplomacy::ActionValue& action)
+    : PendingAction(action.GetType(), action.GetFromPlayer(), action.GetToPlayer()) {}
+
+} // namespace Simulation::Diplomacy
+
+namespace GameCore::Diplomacy::Action {
+
+Instance::Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient,
+        Simulation::Diplomacy::Id kind, Simulation::Diplomacy::Id sub, Simulation::Diplomacy::Id options)
+    : Instance(kind, sub) { from = sender; to = recipient; flags = options; }
+
+} // namespace GameCore::Diplomacy::Action
+
+namespace GameCore::Diplomacy::Statement {
+
+Instance::Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind)
+    : from(sender), to(recipient), type(kind) {}
+
+Instance::Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind,
+         Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor)
+    : from(sender), to(recipient), type(kind), session(id), initiator(actor) {}
+
+void Instance::ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) {
+    FromVariants(fields);
+}
+
+} // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Session {
+
+Instance::Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient)
+    : Instance(sender, recipient, Simulation::Diplomacy::MakeID(sender, recipient)) {}
+
+Instance::Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id sid) : Instance() {
+    SetID(sid);
+    SetFromPlayer(sender);
+    SetToPlayer(recipient);
+}
+
+} // namespace GameCore::Diplomacy::Session

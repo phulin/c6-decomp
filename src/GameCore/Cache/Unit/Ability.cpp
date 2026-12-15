@@ -1,6 +1,6 @@
 #include "GameCore/Cache/Unit/Ability.hpp"
 #include "GameCore/Cache/UnitAbility/EventStream/Entry.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameCore::Cache::Unit {
 

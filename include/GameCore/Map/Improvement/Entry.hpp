@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "Simulation/Initialization/Types.hpp"
 
 namespace Simulation { struct ClanEntry; }
 namespace GameCore::Player {

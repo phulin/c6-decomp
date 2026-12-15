@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/Collections.hpp"

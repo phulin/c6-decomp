@@ -64,8 +64,7 @@ protected:
     // XP2 declaration 0x2cc4770
     static int32_t lGetVisibleContinentPlots(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce9060
-    static const char* GetInstanceName() { return "Map"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

@@ -38,3 +38,32 @@ const char* DeforestationEffect::GetName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x222b700
+    void DeforestationEffect::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x295e640
+    [[nodiscard]] std::uint32_t DeforestationEffect::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x22bc320
+    void DeforestationEffect::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22bc850
+    [[nodiscard]] std::uint32_t DeforestationEffect::GetTypeHash() const { return m_DeforestationEffectTypeHash; }
+
+    // Linux XP2 RVA 0x222b710
+    void DeforestationEffect::SetCO2PercentModifier(std::int32_t cO2PercentModifier) { m_CO2PercentModifier = cO2PercentModifier; }
+
+    // Linux XP2 RVA 0x222b720
+    void DeforestationEffect::SetMaxAverageDeforestation(float maxAverageDeforestation) { m_MaxAverageDeforestation = maxAverageDeforestation; }
+
+    // Linux XP2 RVA 0x29743d0
+    [[nodiscard]] float DeforestationEffect::GetMaxAverageDeforestation() const { return m_MaxAverageDeforestation; }
+
+    // Linux XP2 RVA 0x29743e0
+    [[nodiscard]] std::int32_t DeforestationEffect::GetCO2PercentModifier() const { return m_CO2PercentModifier; }
+
+}

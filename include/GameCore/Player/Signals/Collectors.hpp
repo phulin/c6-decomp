@@ -74,15 +74,9 @@ struct Signals {
     public:
         using CollectorResult = bool;
 
-        // Linux XP2 RVA 0x2026f80
-        CollectorOne() : m_result(false) {}
-        // Linux XP2 RVA 0x2026f90
-        const CollectorResult& Result() { return m_result; }
-        // Linux XP2 RVA 0x2027000
-        bool operator()(Status res) {
-            m_result |= res != Status::NOT_PROCESSED;
-            return res != Status::PROCESSED_STOP;
-        }
+        CollectorOne();
+        const CollectorResult& Result();
+        bool operator()(Status res);
 
     private:
         CollectorResult m_result;

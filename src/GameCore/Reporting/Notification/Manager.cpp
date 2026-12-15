@@ -1,6 +1,13 @@
 #include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Reporting/Notification/Decisions.hpp"
+#include "GameCore/Reporting/Notification/DiplomacySession.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Simulation/Components/Game.hpp"
+#include "Simulation/NotificationPools.hpp"
+#include "Simulation/NotificationUpdate.hpp"
+#include "Simulation/PlayerDecisions.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Reporting/Notification.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
@@ -63,6 +70,13 @@ std::uint32_t PlayerDecisions::CityCount() const {
 }
 
 namespace GameCore::Reporting::Notification {
+
+Manager::Manager() { Initialize(); }
+
+void Manager::Initialize() { Initialize(true); }
+
+// Linux XP2 RVA 0x2d2ef40
+bool Manager::IsInitialized() const { return initialized; }
 
 // Linux XP2 RVA 0x2cd1450
 void Instance::SetMessage(const std::string& value) {

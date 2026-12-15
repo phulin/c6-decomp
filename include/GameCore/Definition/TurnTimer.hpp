@@ -9,12 +9,9 @@ namespace GameCore::Definition {
 
 class TurnTimer : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x22732a0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x230e680
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x230ebb0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TurnTimerTypeHash; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetDescription(const char * description);
     void SetName(const char * name);

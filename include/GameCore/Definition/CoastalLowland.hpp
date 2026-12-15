@@ -22,22 +22,15 @@ public:
     std::string m_Name{};
     std::string m_SubmergedEvent{};
 
-    // Linux XP2 RVA 0x222a910
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22b8e40
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
-    // Linux XP2 RVA 0x295e9f0
-    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
+    [[nodiscard]] const char* GetName() const;
 
-    // Linux XP2 RVA 0x295e880
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x2974470
-    [[nodiscard]] std::uint32_t GetFloodedEventHash() const { return m_FloodedEventHash; }
-    // Linux XP2 RVA 0x2974480
-    [[nodiscard]] std::uint32_t GetSubmergedEventHash() const { return m_SubmergedEventHash; }
-    // Linux XP2 RVA 0x22b9370
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CoastalLowlandTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetFloodedEventHash() const;
+    [[nodiscard]] std::uint32_t GetSubmergedEventHash() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetCoastalLowlandType(const char * coastalLowlandType);
     void SetDescription(const char * description);

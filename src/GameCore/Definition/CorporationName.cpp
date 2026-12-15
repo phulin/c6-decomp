@@ -23,3 +23,17 @@ CorporationName::~CorporationName() = default;
 void CorporationName::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x222b500
+    void CorporationName::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22bafa0
+    void CorporationName::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x222b510
+    void CorporationName::SetID(std::int32_t iD) { m_ID = iD; }
+
+}

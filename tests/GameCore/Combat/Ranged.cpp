@@ -1,4 +1,7 @@
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameEffects/Effects/CityCombat.hpp"
 #include "GameEffects/Effects/Ranged.hpp"
 #include "GameCore/AI/GlobalAi.hpp"

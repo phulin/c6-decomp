@@ -9,18 +9,12 @@ namespace GameCore::Definition {
 
 class StartBiasTerrain : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x228aca0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x226ebd0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x23062d0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x226ebe0
-    void SetTier(std::int32_t tier) { m_Tier = tier; }
-    // Linux XP2 RVA 0x2321080
-    void SetCivilizationReference(const Civilization* civilizationReference) { m_CivilizationReference = civilizationReference; }
-    // Linux XP2 RVA 0x23210b0
-    void SetTerrainReference(const Terrain* terrainReference) { m_TerrainReference = terrainReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetTier(std::int32_t tier);
+    void SetCivilizationReference(const Civilization* civilizationReference);
+    void SetTerrainReference(const Terrain* terrainReference);
 
     void SetCivilizationType(const char * civilizationType);
     void SetTerrainType(const char * terrainType);
@@ -28,8 +22,8 @@ public:
     virtual ~StartBiasTerrain();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
-    [[nodiscard]] const Civilization* civilization_reference() const { return m_CivilizationReference; }
-    [[nodiscard]] const Terrain* terrain_reference() const { return m_TerrainReference; }
+    [[nodiscard]] const Civilization* civilization_reference() const;
+    [[nodiscard]] const Terrain* terrain_reference() const;
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

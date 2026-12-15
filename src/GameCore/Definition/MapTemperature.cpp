@@ -37,3 +37,26 @@ const char* MapTemperature::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x223e960
+    void MapTemperature::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22e5450
+    void MapTemperature::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22e5980
+    [[nodiscard]] std::uint32_t MapTemperature::GetTypeHash() const { return m_MapTemperatureTypeHash; }
+
+    // Linux XP2 RVA 0x2973ec0
+    [[nodiscard]] std::optional<float> MapTemperature::GetAverageStartingTemperature() const { return m_AverageStartingTemperature; }
+
+    // Linux XP2 RVA 0x223e970
+    void MapTemperature::SetAverageStartingTemperature(const std::optional<float>& averageStartingTemperature) { m_AverageStartingTemperature = averageStartingTemperature; }
+
+    // Linux XP2 RVA 0x223e980
+    void MapTemperature::SetScale(const std::optional<float>& scale) { m_Scale = scale; }
+
+}

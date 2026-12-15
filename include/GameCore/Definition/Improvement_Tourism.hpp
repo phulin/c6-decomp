@@ -24,34 +24,21 @@ public:
     const Civic* m_PrereqCivicReference{};
     const Technology* m_PrereqTechReference{};
 
-    // Linux XP2 RVA 0x2288860
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x223c150
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22df1e0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x21d5e70
-    [[nodiscard]] std::int32_t GetScalingFactor() const { return m_ScalingFactor; }
-    // Linux XP2 RVA 0x223c160
-    void SetScalingFactor(std::int32_t scalingFactor) { m_ScalingFactor = scalingFactor; }
-    // Linux XP2 RVA 0x21d6290
-    [[nodiscard]] const Improvement* GetImprovementReference() const { return m_ImprovementReference; }
-    // Linux XP2 RVA 0x2298bd0
-    void SetImprovementReference(const Improvement* improvementReference) { m_ImprovementReference = improvementReference; }
-    // Linux XP2 RVA 0x2298c00
-    void SetPrereqCivicReference(const Civic* prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
-    // Linux XP2 RVA 0x2298c30
-    void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::int32_t GetScalingFactor() const;
+    void SetScalingFactor(std::int32_t scalingFactor);
+    [[nodiscard]] const Improvement* GetImprovementReference() const;
+    void SetImprovementReference(const Improvement* improvementReference);
+    void SetPrereqCivicReference(const Civic* prereqCivicReference);
+    void SetPrereqTechReference(const Technology* prereqTechReference);
 
-    // Linux XP2 RVA 0x28831d0
-    [[nodiscard]] const Civic* GetPrereqCivicReference() const { return m_PrereqCivicReference; }
-    // Linux XP2 RVA 0x28831e0
-    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
+    [[nodiscard]] const Civic* GetPrereqCivicReference() const;
+    [[nodiscard]] const Technology* GetPrereqTechReference() const;
 
-    // Linux XP2 RVA 0x21d5e60
-    [[nodiscard]] std::uint32_t GetTourismSourceHash() const { return m_TourismSourceHash; }
-    // Linux XP2 RVA 0x22df710
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ImprovementTypeHash; }
+    [[nodiscard]] std::uint32_t GetTourismSourceHash() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetImprovementType(const char * improvementType);
     void SetPrereqCivic(const char * prereqCivic);

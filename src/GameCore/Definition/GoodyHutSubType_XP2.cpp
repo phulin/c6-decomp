@@ -27,3 +27,29 @@ const char* GoodyHutSubType_XP2::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2235be0
+    void GoodyHutSubType_XP2::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22d0470
+    void GoodyHutSubType_XP2::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2235bf0
+    void GoodyHutSubType_XP2::SetIsCityState(bool cityState) { m_CityState = cityState; }
+
+    // Linux XP2 RVA 0x2235c00
+    void GoodyHutSubType_XP2::SetIsStrategicResources(bool strategicResources) { m_StrategicResources = strategicResources; }
+
+    // Linux XP2 RVA 0x2b07c60
+    [[nodiscard]] bool GoodyHutSubType_XP2::IsCityState() const { return m_CityState; }
+
+    // Linux XP2 RVA 0x2b07c70
+    [[nodiscard]] bool GoodyHutSubType_XP2::IsStrategicResources() const { return m_StrategicResources; }
+
+    // Linux XP2 RVA 0x22d09a0
+    [[nodiscard]] std::uint32_t GoodyHutSubType_XP2::GetTypeHash() const { return m_SubTypeGoodyHutHash; }
+
+}

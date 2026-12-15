@@ -1,3 +1,7 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Operations/BuildImprovement.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Unit/Operations/Functions.hpp"
@@ -10,7 +14,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Rules/Improvements/Instance.hpp"
+#include "Simulation/Builder/Placement.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
@@ -1764,3 +1768,19 @@ std::string BuildParameters::toString() const {
 }
 
 } // namespace Simulation::UnitOperations
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22e1140
+std::uint32_t Improvement_XP2::GetTypeHash() const { return improvement_type_hash; }
+
+// Linux XP2 RVA 0x2a13850
+bool Improvement_XP2::IsDisasterResistant() const { return disaster_resistant; }
+
+// Linux XP2 RVA 0x288c650
+std::uint32_t Improvement_XP2::GetImprovementTypeHash() const { return improvement_type_hash; }
+
+// Linux XP2 RVA 0x288c640
+bool Improvement_XP2::IsPreventsDrought() const { return prevents_drought; }
+
+} // namespace GameCore::Definition

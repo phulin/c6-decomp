@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/Diplomatic.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameEffects/Requirements/CityEvent.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
@@ -38,6 +40,26 @@ bool DiplomaticConditions::Register(GameEffects::RequirementSystem& system, std:
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x2518530
+PlayerCivilized::PlayerCivilized(Simulation::Requirements::DiplomaticConditions& events)
+    : Simulation::Requirements::DiplomaticRequirement(events) {}
+
+// Linux XP2 RVA 0x252fd00
+PlayerIsNotWarmonger::PlayerIsNotWarmonger(Simulation::Requirements::DiplomaticConditions& events)
+    : Simulation::Requirements::DiplomaticRequirement(events) {}
+
+// Linux XP2 RVA 0x25b4f50
+NearCultureBorder::NearCultureBorder(Simulation::Requirements::DiplomaticConditions& events)
+    : Simulation::Requirements::DiplomaticRequirement(events) {}
+
+// Linux XP2 RVA 0x25ca610
+PlayerIsSameReligion::PlayerIsSameReligion(Simulation::Requirements::DiplomaticConditions& events)
+    : Simulation::Requirements::DiplomaticRequirement(events) {}
+
+// Linux XP2 RVA 0x25cbe10
+PlayerIsSharingInfo::PlayerIsSharingInfo(Simulation::Requirements::DiplomaticConditions& events)
+    : Simulation::Requirements::DiplomaticRequirement(events) {}
 
 // Linux XP2 RVA 0x237c6f0
 std::string_view PlayerCivilized::GetTypeName() { return "REQUIREMENT_PLAYER_CIVILIZED"; }

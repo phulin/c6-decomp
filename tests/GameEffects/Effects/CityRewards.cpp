@@ -1,3 +1,7 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/ProductionItem.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameEffects/Effects/GrantYieldPerExcessLuxuries.hpp"
 #include "GameEffects/Effects/GrantTourismPerExcessLuxuries.hpp"

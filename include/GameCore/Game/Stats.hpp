@@ -2,8 +2,8 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/Components.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "Simulation/Component.hpp"
+#include "GameCore/Game/BuildingStats.hpp"
 
 namespace GameCore::Game { struct Signals; }
 namespace GameCore::Unit { struct Instance; }
@@ -32,7 +32,7 @@ struct Stats final : Simulation::Components::Component {
 
     Stats(const Stats&) = delete;
     Stats& operator=(const Stats&) = delete;
-    ~Stats() { Uninitialize(); }
+    ~Stats();
 
     void Initialize(Signals&, std::size_t units, std::size_t buildings);
     void Uninitialize() override;

@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GovernorEffectFixture.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Functions.hpp"

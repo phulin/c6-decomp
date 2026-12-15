@@ -17,17 +17,12 @@ public:
     std::string m_TraitType{};
     const Trait* m_TraitReference{};
 
-    // Linux XP2 RVA 0x228e440
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2233180
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22c9fe0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2292890
-    void SetTraitReference(const Trait* traitReference) { m_TraitReference = traitReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetTraitReference(const Trait* traitReference);
 
-    // Linux XP2 RVA 0x2ae4820
-    [[nodiscard]] const Trait* GetTraitReference() const { return m_TraitReference; }
+    [[nodiscard]] const Trait* GetTraitReference() const;
 
     void SetDistrictType(const char * districtType);
     void SetTraitType(const char * traitType);

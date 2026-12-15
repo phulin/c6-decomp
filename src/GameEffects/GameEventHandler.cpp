@@ -1,4 +1,7 @@
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/GameEventHandler.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/PlotGoodyHutReference.hpp"
@@ -60,6 +63,10 @@ Object Improvement(Objects& objects, const GameEffects::ImprovementReference& re
 } // namespace Simulation::Modifiers::Events
 
 namespace GameEffects {
+
+GameEventHandler::GameEventHandler(Simulation::Modifiers::Events::Objects& objects, ModifierSystem& system)
+    : objects(objects), system(system) {}
+
 namespace {
 
 const GameCore::Definition::GoodyHutSubType* GoodyHutRow(GameCore::GoodyHutTypes type) {

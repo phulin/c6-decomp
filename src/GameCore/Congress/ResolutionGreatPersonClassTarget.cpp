@@ -306,4 +306,7 @@ Serialization::IStream & ResolutionGreatPersonClassTarget::Read(Serialization::I
     xp2::unimplemented(0x2c5c8d0);
 }
 
+// Linux XP2 RVA 0x2c5c260
+const char* ResolutionGreatPersonClassTarget::GetResolutionTypeString() const { return "GreatPersonClassType"; }
+
 } // namespace GameCore::Congress

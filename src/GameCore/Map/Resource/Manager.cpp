@@ -1,3 +1,8 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/GrowthSources.hpp"
+#include "GameCore/City/ProductionDiagnostics.hpp"
 #include "GameCore/Map/Resource/Manager.hpp"
 
 #include "GameCore/Definition/CivilizationLevel.hpp"

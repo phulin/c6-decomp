@@ -1,7 +1,7 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Component.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Signal.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -13,7 +13,7 @@ namespace Simulation::Initialization {
 // Host callbacks cover only missing managers and queries. The live game
 // always supplies the roster and the map component traversal.
 struct WorldEffects final : World::Effects {
-    explicit WorldEffects(Initializer& game) : game(game) {}
+    explicit WorldEffects(Initializer& game);
     Initializer& game;
     World::Effects* host = nullptr;
     void Run(World::Step) override;
@@ -38,11 +38,8 @@ struct WorldEffects final : World::Effects {
 struct KeyedParameters {
     VariantKeys& manager;
     PlotYield::PropertyMap scalars{}, arrays{};
-    bool empty() const { return scalars.empty() && arrays.empty(); }
-    void clear() {
-        scalars.clear();
-        arrays.clear();
-    }
+    bool empty() const;
+    void clear();
 };
 
 // The ordinary simulator bindings borrow their receiver. Keep those references

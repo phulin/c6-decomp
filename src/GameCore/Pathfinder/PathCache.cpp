@@ -165,4 +165,8 @@ void ResultNodeArray::Construct(const GameCore::Pathfinder::ResultNodeArray &) {
     ::xp2::unimplemented(0x2c04f80);
 }
 
+ResultNode::ResultNode(std::int32_t moves, std::int32_t turns, std::int32_t mask,
+         std::int16_t column, std::int16_t row)
+    : data1_q8(moves), data2(turns), flags(mask), x(column), y(row) {}
+
 } // namespace GameCore::Pathfinder

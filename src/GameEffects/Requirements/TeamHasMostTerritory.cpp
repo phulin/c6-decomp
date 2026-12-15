@@ -9,6 +9,10 @@
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x2553c40
+TeamHasMostTerritory::TeamHasMostTerritory(Simulation::Requirements::ScenarioBindings& data)
+    : Simulation::Requirements::ScenarioRequirement(data) {}
+
 // Linux XP2 RVA 0x2394bb0
 void TeamHasMostTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
 

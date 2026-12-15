@@ -1,4 +1,5 @@
 #include "GameCore/Game/Gossip/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
 #include "GameCore/Unit/Espionage.hpp"

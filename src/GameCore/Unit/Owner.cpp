@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Owner.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
@@ -63,6 +65,10 @@ void Manager::ChangeOwner(Unit* old, Id owner, bool levied, bool allow_alternate
     }
     // Placement failure still returns the newly allocated, dying unit.
     if (output) *output = next;
+}
+
+void Manager::operator()(Unit* unit, Id owner, bool levied, bool allow_alternate, Unit** output) const {
+    ChangeOwner(unit, owner, levied, allow_alternate, output);
 }
 
 } // namespace Simulation::UnitOwner

@@ -1,4 +1,8 @@
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameEffects/Effects/GoodyHut.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/City/Training.hpp"

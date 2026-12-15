@@ -56,4 +56,10 @@ int32_t IGameDiplomacy::lGetDenounceTimeLimit(lua_State * L) {
 // Linux XP2 RVA 0x278bb40
 IGameDiplomacy::IGameDiplomacy() = default;
 
+// Linux XP2 RVA 0x278b260
+const char* IGameDiplomacy::GetTypeName() { return "CacheGameDiplomacy"; }
+
+// Linux XP2 RVA 0x278ba60
+void IGameDiplomacy::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

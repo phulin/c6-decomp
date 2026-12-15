@@ -1,4 +1,6 @@
 #include "GameCore/AI/BehaviorTree/ProtectUnitNode.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"

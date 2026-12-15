@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "Serialization/CityStream.hpp"
@@ -2333,3 +2336,19 @@ bool Container::Write(Serialization::OStream & saveTo) const {
 }
 
 } // namespace GameCore::Map::Territory
+
+namespace GameCore::Map::Terrain {
+
+const eastl::vector<Desert>& Manager::Deserts() const { return m_aDeserts.m_value; }
+
+eastl::vector<Desert>& Manager::EditDeserts() { return m_aDeserts.edit(); }
+
+const eastl::vector<MountainRange>& Manager::MountainRanges() const { return m_aMountainRanges.m_value; }
+
+const eastl::vector<NamedTerritory>& Manager::NamedLakes() const { return m_aNamedLakes.m_value; }
+
+const eastl::vector<NamedTerritory>& Manager::NamedOceans() const { return m_aNamedOceans.m_value; }
+
+const eastl::vector<NamedTerritory>& Manager::NamedSeas() const { return m_aNamedSeas.m_value; }
+
+} // namespace GameCore::Map::Terrain

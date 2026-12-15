@@ -1,5 +1,5 @@
 #pragma once
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Component.hpp"
 
 #include "FAutoArchive.hpp"
 #include "FAutoVariable.hpp"
@@ -39,7 +39,7 @@ public:
     void Initialize(Player::IInstance* player) override;
     static void Attach(Player::Instance& player);
     static Governors* Find(Player::Instance& player);
-    bool boundTo(const Player::Instance& player) const { return m_player.get() == &player; }
+    bool boundTo(const Player::Instance& player) const;
     void Uninitialize() override;
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
 private:

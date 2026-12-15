@@ -1,4 +1,5 @@
 #include "GameCore/Map/CityContainer.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
@@ -554,3 +555,11 @@ namespace GameCore::Unit::Operations::XP1 {
 TeleportToCity::~TeleportToCity() = default;
 
 } // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
+void ReBase::Start(Manager& actor, const Node& node, Simulation::SkipTurn::StartData& data) const {
+    Start(&actor, node, data);
+}
+
+} // namespace GameCore::Unit::Operations

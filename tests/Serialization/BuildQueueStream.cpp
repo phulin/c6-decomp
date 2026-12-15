@@ -1,3 +1,7 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Utilities.hpp"
 #include "Serialization/BuildQueueStream.hpp"
 #include "GameCore/City/Founding.hpp"

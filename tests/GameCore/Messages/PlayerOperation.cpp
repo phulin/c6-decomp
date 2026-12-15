@@ -1,4 +1,5 @@
 #include "ResearchFixture.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
 
 #include "GameCore/Messages/CityOperation.hpp"

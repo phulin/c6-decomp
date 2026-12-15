@@ -1,4 +1,6 @@
 #include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"

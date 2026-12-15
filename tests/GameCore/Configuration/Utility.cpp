@@ -1,3 +1,4 @@
+#include "GameCore/City/Operations/Operation.hpp"
 #include "GameCore/Configuration/Utility.hpp"
 #include "GameCore/SharedParameters.hpp"
 #include "GameCore/City/BuildQueue.hpp"

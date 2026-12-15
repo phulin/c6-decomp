@@ -62,4 +62,12 @@ AutoVariableString Trade::toString() const {
     ::xp2::unimplemented(0x2c48860);
 }
 
+Trade::Trade(Simulation::Trade::UnitID parent, Simulation::Trade::Int location, Simulation::Trade::CityID from, Simulation::Trade::CityID to)
+    : Trade() {
+    Initialize(parent);
+    plot = location;
+    origin = from;
+    destination = to;
+}
+
 } // namespace GameCore::Unit

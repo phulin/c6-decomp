@@ -9,8 +9,7 @@ namespace GameCore::Lua {
 
 class IPlayerUnits : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerUnits, Simulation::Initialization::GrantPlayer> {
 public:
-    // Linux XP2 RVA 0x2cd6210
-    static const char* GetTypeName() { return "PlayerUnits"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     static int32_t lMembersAux(lua_State * L);
@@ -20,8 +19,7 @@ protected:
     static int32_t lCreate(lua_State * L);
     static int32_t lDestroy(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cde490
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     static int32_t lIsBuildDisabled(lua_State * L);
     static int32_t lSetBuildDisabled(lua_State * L);

@@ -1,6 +1,9 @@
 #pragma once
 
 #include "GameCore/Unit/Owner.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
 
 #include <array>

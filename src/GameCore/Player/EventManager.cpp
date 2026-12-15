@@ -1,4 +1,7 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Player/Governors.hpp"

@@ -1,7 +1,8 @@
 #include "GameCore/AI/AdjustUnitExtraMovesEffect.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/GrandStrategic.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 
 namespace GameCore::AI {

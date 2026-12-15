@@ -1,4 +1,7 @@
 #include "GameCore/Unit/Operations/XP2/Pillage.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Unit/Operations/XP2/Repair.hpp"
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
 #include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
@@ -1391,3 +1394,45 @@ void SingleLocation::Construct() {
 }
 
 } // namespace GameCore::SharedParameters
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x20b3dd0
+const GameCore::Definition::District* UnitOperation::GetTargetDistrictReference() const { return target_district; }
+
+// Linux XP2 RVA 0x20b4050
+const char* UnitOperation::GetTypeName() const { return operation_type.c_str(); }
+
+// Linux XP2 RVA 0x2704a30
+const char* UnitOperation::GetOperationType() const { return operation_type.c_str(); }
+
+// Linux XP2 RVA 0x2bea350
+Simulation::UnitOperations::Id UnitOperation::GetBaseProbability() const { return base_probability; }
+
+// Linux XP2 RVA 0x2bea360
+Simulation::UnitOperations::Id UnitOperation::GetLevelProbChange() const { return level_change; }
+
+// Linux XP2 RVA 0x2bea3a0
+Simulation::UnitOperations::Id UnitOperation::GetEnemyProbChange() const { return enemy_change; }
+
+// Linux XP2 RVA 0x2bea3b0
+Simulation::UnitOperations::Id UnitOperation::GetEnemyLevelProbChange() const { return enemy_level_change; }
+
+// Linux XP2 RVA 0x2c60f70
+Simulation::UnitOperations::Hash UnitOperation::GetOperationTypeHash() const { return hash; }
+
+} // namespace GameCore::Definition
+
+namespace Simulation::UnitOperations {
+
+// Linux XP2 RVA 0x20e9bc0
+Hash Definitions::GetCount() const { return size(); }
+
+std::size_t Registry::SlotCount() const { return handlers.size(); }
+
+bool PreviewHandler::CanStart(const GameCore::Unit::Operations::Manager& actor, const ops::Operation& order,
+              std::optional<PlotCoord> plot, bool visible_only) const {
+    return CanStart(actor, order, plot, visible_only, nullptr);
+}
+
+} // namespace Simulation::UnitOperations

@@ -34,22 +34,12 @@ Data* Initialize(const GameEffects::ArgumentList& arguments, int Data::*amountFi
     return data.release();
 }
 
-inline void Accumulate(GameCore::AI::GameModifierAnalysis& analysis, int bonus) {
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(bonus));
-}
+void Accumulate(GameCore::AI::GameModifierAnalysis& analysis, int bonus);
 
 // Unlike DiscountTimedIncomeStream, equal endpoints cancel.
-inline void AddIncome(GameCore::AI::GameModifierAnalysis& analysis, GameCore::FixedPoint income) {
-    using GameCore::AI::ValueManager;
-    const GameCore::FixedPoint rate{analysis.DiscountRate};
-    const auto end = ValueManager::DiscountIncomeStream(income, rate, analysis.TimeHorizon);
-    const auto start = ValueManager::DiscountIncomeStream(income, rate, analysis.StartTurn);
-    Accumulate(analysis, (end - start).AsInt());
-}
+void AddIncome(GameCore::AI::GameModifierAnalysis& analysis, GameCore::FixedPoint income);
 
-inline void AddStream(GameCore::AI::GameModifierAnalysis& analysis, GameCore::FixedPoint amount,
-                      GameCore::YieldTypes yield, const GameCore::Player::Instance* player = nullptr) {
-    AddIncome(analysis, GameCore::AI::ValueManager::NormalizeYields(amount, yield, player));
-}
+void AddStream(GameCore::AI::GameModifierAnalysis& analysis, GameCore::FixedPoint amount,
+                      GameCore::YieldTypes yield, const GameCore::Player::Instance* player = nullptr);
 
 } // namespace Simulation::YieldAnalysis

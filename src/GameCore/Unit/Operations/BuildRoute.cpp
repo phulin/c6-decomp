@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Unit/Operations/BuildRoute.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"

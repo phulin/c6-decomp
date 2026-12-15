@@ -1,7 +1,11 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -1389,5 +1393,226 @@ int ResourceModel::GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) con
 Simulation::Climate::Int ResourceModel::GetPlayerRawResourceConsumption(Simulation::Climate::Int player, Simulation::Climate::Int resource, bool turn) const {
     return ClimateData::GetPlayerRawResourceConsumption(player, resource, turn);
 }
+
+// Linux XP2 RVA 0x2c87e30
+Simulation::Climate::Int ClimateData::GetTilesFlooded() const { return tiles_flooded; }
+
+// Linux XP2 RVA 0x2c87e40
+Simulation::Climate::Int ClimateData::GetTilesSubmerged() const { return tiles_submerged; }
+
+// Linux XP2 RVA 0x29752c0
+Simulation::Climate::Int ClimateData::GetTurnFirstResourceConsumed() const { return first_resource_turn; }
+
+// Linux XP2 RVA 0x29752f0
+Simulation::Climate::Int ClimateData::GetClimateChangeForLastSeaLevelEvent() const { return last_sea_level_points; }
+
+// Linux XP2 RVA 0x2975320
+Simulation::Climate::Int ClimateData::GetSeverityForLastSeaLevelEvent() const { return last_severity; }
+
+// Linux XP2 RVA 0x29753a0
+bool ClimateData::HaltStormFertility() const { return halt_storm_fertility; }
+
+// Linux XP2 RVA 0x2dea550
+bool ClimateData::HaltFloodFertility() const { return halt_flood_fertility; }
+
+// Linux XP2 RVA 0x29753c0
+Simulation::Climate::Int ClimateData::GetFertilityRemovalChance() const { return fertility_removal_chance; }
+
+// Linux XP2 RVA 0x2a13b70
+const std::array<Simulation::Climate::Int, 4>& ClimateData::GetCO2ByUsageTypeList() const {
+    return resources.co2_by_usage;
+}
+
+// Linux XP2 RVA 0x243d090
+Simulation::Climate::Int AtmosphereModel::GetPlayerCO2Footprint(Simulation::Climate::Int player, bool turn) const {
+    return ClimateData::GetPlayerCO2Footprint(player, turn);
+}
+
+// Linux XP2 RVA 0x2939640
+Simulation::Climate::Int AtmosphereModel::GetPlayerThisTurnCO2(Simulation::Climate::Int player) const {
+    return ClimateData::GetPlayerThisTurnCO2(player);
+}
+
+// Linux XP2 RVA 0x2939670
+Simulation::Climate::Int AtmosphereModel::GetPlayerLastTurnCO2(Simulation::Climate::Int player) const {
+    return ClimateData::GetPlayerLastTurnCO2(player);
+}
+
+// Linux XP2 RVA 0x29396a0
+Simulation::Climate::Int AtmosphereModel::GetLastTurnWorstCO2() const { return ClimateData::GetLastTurnWorstCO2(); }
+
+// Linux XP2 RVA 0x29396c0
+Simulation::Climate::Int AtmosphereModel::GetLastTurnAverageCO2() const { return ClimateData::GetLastTurnAverageCO2(); }
+
+// Linux XP2 RVA 0x2a13b60
+Simulation::Climate::Int AtmosphereModel::GetTotalCO2Footprint() const { return ClimateData::GetTotalCO2Footprint(); }
+
+// Linux XP2 RVA 0x29744a0
+float AtmosphereModel::GetTemperatureChange() const { return ClimateData::GetTemperatureChange(); }
+
+// Linux XP2 RVA 0x29743a0
+Simulation::Climate::Int AtmosphereModel::GetTurnFirstResourceConsumed() const {
+    return ClimateData::GetTurnFirstResourceConsumed();
+}
+
+// Linux XP2 RVA 0x29752d0
+Simulation::Climate::Int AtmosphereModel::GetCO2FootprintModifier() const { return ClimateData::GetCO2FootprintModifier(); }
+
+// Linux XP2 RVA 0x2975390
+bool AtmosphereModel::HaltStormFertility() const { return ClimateData::HaltStormFertility(); }
+
+// Linux XP2 RVA 0x2dea090
+bool AtmosphereModel::HaltFloodFertility() const { return ClimateData::HaltFloodFertility(); }
+
+// Linux XP2 RVA 0x29753b0
+Simulation::Climate::Int AtmosphereModel::GetFertilityRemovalChance() const {
+    return ClimateData::GetFertilityRemovalChance();
+}
+
+// Linux XP2 RVA 0x2a13540
+const std::array<Simulation::Climate::Int, 4>& ResourceModel::GetCO2ByUsageTypeList() const {
+    return ClimateData::GetCO2ByUsageTypeList();
+}
+
+// Linux XP2 RVA 0x2c87b70
+Simulation::Climate::Int SeaLevelModel::GetTilesFlooded() const { return ClimateData::GetTilesFlooded(); }
+
+// Linux XP2 RVA 0x2c87b80
+Simulation::Climate::Int SeaLevelModel::GetTilesSubmerged() const { return ClimateData::GetTilesSubmerged(); }
+
+// Linux XP2 RVA 0x29752e0
+Simulation::Climate::Int SeaLevelModel::GetClimateChangeForLastSeaLevelEvent() const {
+    return ClimateData::GetClimateChangeForLastSeaLevelEvent();
+}
+
+// Linux XP2 RVA 0x2975310
+Simulation::Climate::Int SeaLevelModel::GetSeverityForLastSeaLevelEvent() const {
+    return ClimateData::GetSeverityForLastSeaLevelEvent();
+}
+
+// Linux XP2 RVA 0x2730910
+const ClimateData& ClimateDataModel::GetValues() const { return *this; }
+
+// Linux XP2 RVA 0x243d5d0
+Simulation::Climate::Int ClimateDataModel::GetClimateChangeLevel() const { return ClimateData::GetClimateChangeLevel(); }
+
+// Linux XP2 RVA 0x2975300
+Simulation::Climate::Int ClimateDataModel::GetClimateChangeFromRealism() const {
+    return ClimateData::GetClimateChangeFromRealism();
+}
+
+// Linux XP2 RVA 0x2974320
+GameCore::Game::Climate::ClimateData& ClimateDataHandler::EditValues() { return *this; }
+
+// Linux XP2 RVA 0x2975330
+void ClimateDataHandler::SetClimateChangeForLastSeaLevelEvent(Simulation::Climate::Int value) { last_sea_level_points = value; }
+
+// Linux XP2 RVA 0x2975360
+void ClimateDataHandler::SetSeverityForLastSeaLevelEvent(Simulation::Climate::Int value) { last_severity = value; }
+
+void Manager::Initialize(Simulation::Weather::Context* component) { Initialize(game, component); }
+
+void Manager::Initialize() { Initialize(game, weather); }
+
+// Linux XP2 RVA 0x2730900
+const ClimateDataModel& Manager::GetClimateModel() const { return m_kValues; }
+
+// Linux XP2 RVA 0x2c87b90
+const AtmosphereModel& Manager::GetAtmosphereModel() const { return m_kValues; }
+
+// Linux XP2 RVA 0x2a13520
+const ResourceModel& Manager::GetResourceModel() const { return m_kValues; }
+
+// Linux XP2 RVA 0x2c87b40
+const SeaLevelModel& Manager::GetSeaLevelModel() const { return m_kValues; }
+
+// Linux XP2 RVA 0x2730cc0
+const GameCore::Game::Climate::ClimateData& Manager::GetValues() const { return GetClimateModel().GetValues(); }
+
+// Linux XP2 RVA 0x2430380
+Simulation::Climate::Int Manager::GetClimateChangeLevel() const {
+    return GetClimateModel().GetClimateChangeLevel();
+}
+
+// Linux XP2 RVA 0x2974490
+Simulation::Climate::Int Manager::GetClimateChangeFromRealism() const {
+    return GetClimateModel().GetClimateChangeFromRealism();
+}
+
+// Linux XP2 RVA 0x242d2e0
+Simulation::Climate::Int Manager::GetPlayerCO2Footprint(Simulation::Climate::Int player, bool turn) const {
+    return GetAtmosphereModel().GetPlayerCO2Footprint(player, turn);
+}
+
+// Linux XP2 RVA 0x2939330
+Simulation::Climate::Int Manager::GetPlayerThisTurnCO2(Simulation::Climate::Int player) const {
+    return GetAtmosphereModel().GetPlayerThisTurnCO2(player);
+}
+
+// Linux XP2 RVA 0x2939350
+Simulation::Climate::Int Manager::GetPlayerLastTurnCO2(Simulation::Climate::Int player) const {
+    return GetAtmosphereModel().GetPlayerLastTurnCO2(player);
+}
+
+// Linux XP2 RVA 0x2939370
+Simulation::Climate::Int Manager::GetLastTurnWorstCO2() const {
+    return GetAtmosphereModel().GetLastTurnWorstCO2();
+}
+
+// Linux XP2 RVA 0x2939390
+Simulation::Climate::Int Manager::GetLastTurnAverageCO2() const {
+    return GetAtmosphereModel().GetLastTurnAverageCO2();
+}
+
+// Linux XP2 RVA 0x2a13500
+Simulation::Climate::Int Manager::GetTotalCO2Footprint() const {
+    return GetAtmosphereModel().GetTotalCO2Footprint();
+}
+
+// Linux XP2 RVA 0x29746f0
+float Manager::GetTemperatureChange() const {
+    return GetAtmosphereModel().GetTemperatureChange();
+}
+
+// Linux XP2 RVA 0x29743f0
+Simulation::Climate::Int Manager::GetCO2FootprintModifier() const {
+    return GetAtmosphereModel().GetCO2FootprintModifier();
+}
+
+// Linux XP2 RVA 0x2974ab0
+bool Manager::HaltStormFertility() const {
+    return GetAtmosphereModel().HaltStormFertility();
+}
+
+// Linux XP2 RVA 0x2974b30
+Simulation::Climate::Int Manager::GetFertilityRemovalChance() const {
+    return GetAtmosphereModel().GetFertilityRemovalChance();
+}
+
+// Linux XP2 RVA 0x2974420
+Simulation::Climate::Int Manager::GetClimateChangeForLastSeaLevelEvent() const {
+    return GetSeaLevelModel().GetClimateChangeForLastSeaLevelEvent();
+}
+
+// Linux XP2 RVA 0x2974520
+Simulation::Climate::Int Manager::GetSeverityForLastSeaLevelEvent() const {
+    return GetSeaLevelModel().GetSeverityForLastSeaLevelEvent();
+}
+
+// Linux XP2 RVA 0x2974580
+void Manager::SetClimateChangeForLastSeaLevelEvent(Simulation::Climate::Int value) {
+    m_kValues.SetClimateChangeForLastSeaLevelEvent(value);
+}
+
+// Linux XP2 RVA 0x2974590
+void Manager::SetSeverityForLastSeaLevelEvent(Simulation::Climate::Int value) {
+    m_kValues.SetSeverityForLastSeaLevelEvent(value);
+}
+
+// Linux XP2 RVA 0x2df1f60
+void Manager::ChangeTilesFlooded(Simulation::Climate::Int delta) { m_kValues.ChangeTilesFlooded(delta); }
+
+// Linux XP2 RVA 0x2df1f80
+void Manager::ChangeTilesSubmerged(Simulation::Climate::Int delta) { m_kValues.ChangeTilesSubmerged(delta); }
 
 } // namespace GameCore::Game::Climate

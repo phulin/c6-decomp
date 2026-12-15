@@ -3898,4 +3898,10 @@ int32_t IWorldCongress::lGetPreviousVotesOnResolution(lua_State * L) {
     xp2::unimplemented(0x27b9f00);
 }
 
+// Linux XP2 RVA 0x27ba6a0
+void IWorldCongress::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x27ba9d0
+const char* IWorldCongress::GetTypeName() { return "CacheCongressManager"; }
+
 } // namespace GameCore::Cache::Lua

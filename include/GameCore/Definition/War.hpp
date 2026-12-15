@@ -17,17 +17,12 @@ public:
     std::optional<std::string> m_Description{};
     std::optional<std::string> m_Name{};
 
-    // Linux XP2 RVA 0x2277a60
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x295d020
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x2319130
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t index);
 
-    // Linux XP2 RVA 0x2319660
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_WarTypeHash; }
-    // Linux XP2 RVA 0x2c6db10
-    [[nodiscard]] std::uint32_t GetWarTypeHash() const { return m_WarTypeHash; }
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] std::uint32_t GetWarTypeHash() const;
 
     void SetDescription(const char * description);
     void SetName(const char * name);

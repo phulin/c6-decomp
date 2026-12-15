@@ -1,4 +1,6 @@
 #include "GameCore/AI/AdjustIgnoreZocEffect.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"

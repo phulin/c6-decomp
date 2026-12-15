@@ -523,4 +523,7 @@ int32_t IGameSummary::lHasDataSetValues(lua_State * L) {
     xp2::unimplemented(0x2cbfe00);
 }
 
+// Linux XP2 RVA 0x2ce9560
+const char* IGameSummary::GetInstanceName() { return "GameSummary"; }
+
 } // namespace GameCore::Lua

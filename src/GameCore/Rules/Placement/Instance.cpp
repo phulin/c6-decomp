@@ -1,4 +1,8 @@
 #include "GameCore/Rules/Placement/Instance.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Rules/Manager.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "Simulation/RuleListener.hpp"

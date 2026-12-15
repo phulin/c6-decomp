@@ -8,8 +8,7 @@ namespace GameEffects::Requirements {
 
 class TeamHasMostReligionFollowers : public Simulation::Requirements::ScenarioRequirement {
 public:
-    // Linux XP2 RVA 0x2553410
-    explicit TeamHasMostReligionFollowers(Simulation::Requirements::ScenarioBindings& data) : Simulation::Requirements::ScenarioRequirement(data) {}
+    explicit TeamHasMostReligionFollowers(Simulation::Requirements::ScenarioBindings& data);
     // Linux XP2 RVA 0x2394660
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_TEAM_HAS_MOST_RELIGION_FOLLOWERS"; }
     ~TeamHasMostReligionFollowers() override;

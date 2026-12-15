@@ -1,4 +1,7 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
 
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/Game/Initialization.hpp"

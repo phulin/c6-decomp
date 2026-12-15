@@ -9,12 +9,9 @@ namespace GameCore::Definition {
 
 class CorporationName : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x222b500
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22bafa0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x222b510
-    void SetID(std::int32_t iD) { m_ID = iD; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetID(std::int32_t iD);
 
     void SetNameType(const char * nameType);
     void SetTextKey(const char * textKey);

@@ -38,3 +38,29 @@ const char* ProposalType::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2244170
+    void ProposalType::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22f4900
+    void ProposalType::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22f4e30
+    [[nodiscard]] std::uint32_t ProposalType::GetTypeHash() const { return m_ProposalTypeHash; }
+
+    // Linux XP2 RVA 0x2244180
+    void ProposalType::SetIsBigVersion(bool bigVersion) { m_BigVersion = bigVersion; }
+
+    // Linux XP2 RVA 0x2244190
+    void ProposalType::SetIcon(const std::optional<std::int32_t>& icon) { m_Icon = icon; }
+
+    // Linux XP2 RVA 0x27ba8a0
+    [[nodiscard]] std::uint32_t ProposalType::GetProposalTypeHash() const { return m_ProposalTypeHash; }
+
+    // Linux XP2 RVA 0x22441a0
+    void ProposalType::SetSort(std::int32_t sort) { m_Sort = sort; }
+
+}

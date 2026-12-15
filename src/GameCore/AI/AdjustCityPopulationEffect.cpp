@@ -1,4 +1,6 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/AdjustCityPopulationEffect.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"

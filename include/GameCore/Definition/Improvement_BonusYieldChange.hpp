@@ -24,34 +24,21 @@ public:
     const Technology* m_PrereqTechReference{};
     const Yield* m_YieldReference{};
 
-    // Linux XP2 RVA 0x22970b0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x223b9b0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22de390
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x223b9c0
-    void SetBonusYieldChange(std::int32_t bonusYieldChange) { m_BonusYieldChange = bonusYieldChange; }
-    // Linux XP2 RVA 0x223b9d0
-    void SetId(std::int32_t id) { m_Id = id; }
-    // Linux XP2 RVA 0x2298a70
-    void SetImprovementReference(const Improvement* improvementReference) { m_ImprovementReference = improvementReference; }
-    // Linux XP2 RVA 0x2298aa0
-    void SetPrereqCivicReference(const Civic* prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
-    // Linux XP2 RVA 0x2298ad0
-    void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
-    // Linux XP2 RVA 0x2298b00
-    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetBonusYieldChange(std::int32_t bonusYieldChange);
+    void SetId(std::int32_t id);
+    void SetImprovementReference(const Improvement* improvementReference);
+    void SetPrereqCivicReference(const Civic* prereqCivicReference);
+    void SetPrereqTechReference(const Technology* prereqTechReference);
+    void SetYieldReference(const Yield* yieldReference);
 
-    // Linux XP2 RVA 0x2a41520
-    [[nodiscard]] const Civic* GetPrereqCivicReference() const { return m_PrereqCivicReference; }
-    // Linux XP2 RVA 0x2a41500
-    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
-    // Linux XP2 RVA 0x2a414f0
-    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
+    [[nodiscard]] const Civic* GetPrereqCivicReference() const;
+    [[nodiscard]] const Technology* GetPrereqTechReference() const;
+    [[nodiscard]] const Yield* GetYieldReference() const;
 
-    // Linux XP2 RVA 0x2a41510
-    [[nodiscard]] std::int32_t GetBonusYieldChange() const { return m_BonusYieldChange; }
+    [[nodiscard]] std::int32_t GetBonusYieldChange() const;
 
     void SetImprovementType(const char * improvementType);
     void SetPrereqCivic(const char * prereqCivic);

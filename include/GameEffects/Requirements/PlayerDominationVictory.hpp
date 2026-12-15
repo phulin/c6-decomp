@@ -8,8 +8,7 @@ namespace GameEffects::Requirements {
 
 class PlayerDominationVictory final : public Simulation::Requirements::ScenarioRequirement {
 public:
-    // Linux XP2 RVA 0x25bed80
-    explicit PlayerDominationVictory(Simulation::Requirements::ScenarioBindings& data) : Simulation::Requirements::ScenarioRequirement(data) {}
+    explicit PlayerDominationVictory(Simulation::Requirements::ScenarioBindings& data);
     // Linux XP2 RVA 0x23ba680
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_DOMINATION_VICTORY"; }
 private:

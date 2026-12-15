@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Governor.hpp"
 #include "GameEffects/RequirementSystem.hpp"

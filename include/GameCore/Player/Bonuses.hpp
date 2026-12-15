@@ -2,7 +2,7 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Player/Component/IInstance.hpp"
 #include <span>
 #include "GameEffects/Effects/Player.hpp"
 #include "GameCore/Player/Stats/Score.hpp"

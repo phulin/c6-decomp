@@ -72,8 +72,7 @@ protected:
     // XP2 declaration 0x2798dc0
     static int32_t lGetLandPlotCount(lua_State * L);
 public:
-    // Linux XP2 RVA 0x27997a0
-    static const char* GetInstanceName() { return "Map"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Cache::Lua

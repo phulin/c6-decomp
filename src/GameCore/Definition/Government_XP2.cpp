@@ -27,3 +27,23 @@ const char* Government_XP2::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2236830
+    void Government_XP2::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22d1fe0
+    void Government_XP2::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2236840
+    void Government_XP2::SetFavor(std::int32_t favor) { m_Favor = favor; }
+
+    // Linux XP2 RVA 0x21d5bf0
+    [[nodiscard]] std::int32_t Government_XP2::GetFavor() const { return m_Favor; }
+
+    // Linux XP2 RVA 0x21d6fc0
+    [[nodiscard]] std::uint32_t Government_XP2::GetTypeHash() const { return m_GovernmentTypeHash; }
+
+}

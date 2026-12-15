@@ -21,4 +21,10 @@ int32_t IGameDiplomacy::lSetAlliesShareVisFlag(lua_State* L) {
     return BasicLuaMethod(L, &Game::DiplomaticRelations::SetAlliesShareVisFlag);
 }
 
+// Linux XP2 RVA 0x2cb55b0
+const char* IGameDiplomacy::GetTypeName() { return "GameDiplomacy"; }
+
+// Linux XP2 RVA 0x2cb7940
+void IGameDiplomacy::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

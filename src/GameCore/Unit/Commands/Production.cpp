@@ -1,3 +1,9 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/Unit/Commands/Production.hpp"
 
 #include "GameCore/Map/Player/Visibility/Instance.hpp"

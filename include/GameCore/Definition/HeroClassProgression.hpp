@@ -10,30 +10,18 @@ namespace GameCore::Definition {
 
 class HeroClassProgression : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2296b00
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2239cd0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22dd280
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x265b1a0
-    [[nodiscard]] std::optional<std::int32_t> GetAbilityCharges() const { return m_AbilityCharges; }
-    // Linux XP2 RVA 0x2239ce0
-    void SetAbilityCharges(const std::optional<std::int32_t>& abilityCharges) { m_AbilityCharges = abilityCharges; }
-    // Linux XP2 RVA 0x265b160
-    [[nodiscard]] std::optional<std::int32_t> GetCombatStrength() const { return m_CombatStrength; }
-    // Linux XP2 RVA 0x2239cf0
-    void SetCombatStrength(const std::optional<std::int32_t>& combatStrength) { m_CombatStrength = combatStrength; }
-    // Linux XP2 RVA 0x265ae90
-    [[nodiscard]] std::uint32_t GetEraTypeHash() const { return m_EraTypeHash; }
-    // Linux XP2 RVA 0x265ae80
-    [[nodiscard]] std::uint32_t GetHeroClassTypeHash() const { return m_HeroClassTypeHash; }
-    // Linux XP2 RVA 0x265b180
-    [[nodiscard]] std::optional<std::int32_t> GetRangedCombatStrength() const { return m_RangedCombatStrength; }
-    // Linux XP2 RVA 0x2239d00
-    void SetRangedCombatStrength(const std::optional<std::int32_t>& rangedCombatStrength) { m_RangedCombatStrength = rangedCombatStrength; }
-    // Linux XP2 RVA 0x2296b70
-    void SetHeroClassReference(const HeroClass* heroClassReference) { m_HeroClassReference = heroClassReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::optional<std::int32_t> GetAbilityCharges() const;
+    void SetAbilityCharges(const std::optional<std::int32_t>& abilityCharges);
+    [[nodiscard]] std::optional<std::int32_t> GetCombatStrength() const;
+    void SetCombatStrength(const std::optional<std::int32_t>& combatStrength);
+    [[nodiscard]] std::uint32_t GetEraTypeHash() const;
+    [[nodiscard]] std::uint32_t GetHeroClassTypeHash() const;
+    [[nodiscard]] std::optional<std::int32_t> GetRangedCombatStrength() const;
+    void SetRangedCombatStrength(const std::optional<std::int32_t>& rangedCombatStrength);
+    void SetHeroClassReference(const HeroClass* heroClassReference);
 
     void SetEraType(const char * eraType);
     void SetHeroClassType(const char * heroClassType);
@@ -41,7 +29,7 @@ public:
     virtual ~HeroClassProgression();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
-    [[nodiscard]] const HeroClass* hero_class_reference() const { return m_HeroClassReference; }
+    [[nodiscard]] const HeroClass* hero_class_reference() const;
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

@@ -1,4 +1,5 @@
 #include "FAutoVariable.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "Serialization/PlayerPropertyStream.hpp"
 
 #include <bit>

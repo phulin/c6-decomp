@@ -4,7 +4,7 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/City/CulturalIdentity.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -68,9 +68,8 @@ namespace GameCore::Player {
 
 struct HeroClaimData {
     Simulation::Heroes::Int hero, era, turn, last_era;
-    // Linux XP2 RVA 0x269ee50
-    HeroClaimData() : hero(-1), era(-1), turn(-1), last_era(-1) {}
-    HeroClaimData(Simulation::Heroes::Int type, Simulation::Heroes::Int first, Simulation::Heroes::Int when, Simulation::Heroes::Int last) : hero(type), era(first), turn(when), last_era(last) {}
+    HeroClaimData();
+    HeroClaimData(Simulation::Heroes::Int type, Simulation::Heroes::Int first, Simulation::Heroes::Int when, Simulation::Heroes::Int last);
     bool operator==(const HeroClaimData&) const = default;
 
 public:
@@ -312,7 +311,7 @@ namespace GameCore::Unit {
 struct Hero {
     Simulation::Heroes::Unit* unit;
     Hero();
-    explicit Hero(Simulation::Heroes::Unit* parent) : unit(parent) {}
+    explicit Hero(Simulation::Heroes::Unit* parent);
     Hero(const Hero&);
     ~Hero();
     [[nodiscard]] const Simulation::Heroes::Unit* GetUnit() const;

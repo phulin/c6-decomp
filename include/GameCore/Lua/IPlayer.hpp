@@ -11,8 +11,7 @@ public:
 protected:
     static int pRegister(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cd1cf0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     static int32_t lGetStartingPlot(lua_State* L);
@@ -74,8 +73,7 @@ public:
     static GameCore::PlayerTypes GetPlayerID(lua_State * L, int iIndex);
     static GameCore::Lua::PlayerReference & GetPlayerReference(lua_State* L, GameCore::PlayerTypes ePlayer);
     IPlayer();
-    // Linux XP2 RVA 0x2cd33b0
-    static const char* GetTypeName() { return "Player"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Lua

@@ -1,4 +1,6 @@
 #include "GameEffects/Collections/PlayerImprovements.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameEffects/ExternalTypes.hpp"

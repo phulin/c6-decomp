@@ -1,3 +1,4 @@
+#include "GameCore/City/ProductionRules.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/DroughtID.hpp"
 #include "GameCore/OneOffID.hpp"
@@ -1784,4 +1785,99 @@ const Storm* StormModel::GetStormByIndex(Simulation::Climate::Int index) const {
     return ClimateData::GetStormByIndex(index);
 }
 
+Storm::Storm(Simulation::Weather::Id kind, Simulation::Weather::Id turn, Simulation::Weather::Id start,
+        Simulation::Weather::Id current, Simulation::Weather::Id wind, Simulation::Weather::Id strength,
+        std::vector<Simulation::Weather::Id> path, std::vector<Simulation::Weather::Id> hits, std::string label, bool live)
+    : type(kind), start_turn(turn), start_plot(start), current_plot(current), direction(wind),
+      severity(strength), endpoints(std::move(path)), affected(std::move(hits)),
+      name(std::move(label)), active(live) {}
+
+Drought::Drought(Simulation::Weather::Id kind, Simulation::Weather::Id turn, Simulation::Weather::Id start,
+        Simulation::Weather::Id end, Simulation::Weather::Id current, Simulation::Weather::Id strength,
+        std::vector<Simulation::Weather::Id> tiles, std::string label, bool live,
+        std::optional<std::size_t> index)
+    : type(kind), start_turn(turn), start_plot(start), end_turn(end), current_plot(current),
+      severity(strength), plots(std::move(tiles)), name(std::move(label)), active(live),
+      yield_index(index) {}
+
+// Linux XP2 RVA 0x2974030
+bool Drought::IsActive() const { return active; }
+
+// Linux XP2 RVA 0x2974c30
+Simulation::Weather::Id Drought::GetCurrentPlot() const { return current_plot; }
+
+// Linux XP2 RVA 0x2974c50
+Simulation::Weather::Id Drought::GetEndTurn() const { return end_turn; }
+
+OneOff::OneOff(Simulation::Weather::Id kind, Simulation::Weather::Id turn, Simulation::Weather::Id start,
+        Simulation::Weather::Id strength, std::vector<Simulation::Weather::Id> tiles, std::string label)
+    : type(kind), start_turn(turn), start_plot(start), severity(strength),
+      plots(std::move(tiles)), name(std::move(label)) {}
+
+// Linux XP2 RVA 0x2974dc0
+Simulation::Weather::Id OneOff::GetType() const { return type; }
+
+// Linux XP2 RVA 0x29740e0
+const std::vector<Simulation::Weather::Id>& OneOff::GetPlots() const { return plots; }
+
 } // namespace GameCore::Game::Climate
+
+namespace Simulation::Weather {
+
+const Storm* Context::GetStormByID(GameCore::StormID id) const { return events.climate.GetValues().GetStormByID(id); }
+
+const Drought* Context::GetDroughtByID(Id id) const { return events.climate.GetValues().GetDroughtByID(id); }
+
+const OneOff* Context::GetOneOffByID(Id id) const { return events.climate.GetValues().GetOneOffByID(id); }
+
+const Storm* Context::GetStormByIndex(Id index) const { return events.climate.GetValues().GetStormByIndex(index); }
+
+const Drought* Context::GetDroughtByIndex(Id index) const { return events.climate.GetValues().GetDroughtByIndex(index); }
+
+const OneOff* Context::GetOneOffByIndex(Id index) const { return events.climate.GetValues().GetOneOffByIndex(index); }
+
+const Storm* Context::GetActiveStormByIndex(Id index) const { return events.climate.GetValues().GetActiveStormByIndex(index); }
+
+const Drought* Context::GetActiveDroughtByIndex(Id index) const { return events.climate.GetValues().GetActiveDroughtByIndex(index); }
+
+Id Context::GetNumStorms() const { return events.climate.GetValues().GetNumStorms(); }
+
+Id Context::GetNumStorms(Id type, Id severity) const { return events.climate.GetValues().GetNumStorms(type, severity); }
+
+Id Context::GetNumDroughts() const { return events.climate.GetValues().GetNumDroughts(); }
+
+Id Context::GetNumDroughts(Id type, Id severity) const { return events.climate.GetValues().GetNumDroughts(type, severity); }
+
+Id Context::GetNumActiveStorms() const { return events.climate.GetValues().GetNumActiveStorms(); }
+
+Id Context::GetNumActiveStorms(Id type, Id severity) const { return events.climate.GetValues().GetNumActiveStorms(type, severity); }
+
+Id Context::GetNumActiveDroughts() const { return events.climate.GetValues().GetNumActiveDroughts(); }
+
+Id Context::GetNumActiveDroughts(Id type, Id severity) const { return events.climate.GetValues().GetNumActiveDroughts(type, severity); }
+
+GameCore::StormID Context::GetFirstActiveStorm() const { return events.climate.GetValues().GetFirstActiveStorm(); }
+
+GameCore::StormID Context::GetNextActiveStorm(GameCore::StormID id) const { return events.climate.GetValues().GetNextActiveStorm(id); }
+
+Id Context::GetFirstActiveDrought() const { return events.climate.GetValues().GetFirstActiveDrought(); }
+
+Id Context::GetNextActiveDrought(Id id) const { return events.climate.GetValues().GetNextActiveDrought(id); }
+
+bool Context::IsDroughtActive(Id id) const { return events.climate.GetValues().IsDroughtActive(id); }
+
+bool Context::HaveActiveStorm() const { return events.climate.GetValues().HaveActiveStorm(); }
+
+bool Context::HaveActiveDrought() const { return events.climate.GetValues().HaveActiveDrought(); }
+
+// Linux XP2 RVA 0x29712d0
+bool Context::IsTerrainValid(const Simulation::World::PossibleEvent& event, Simulation::Weather::Id terrain) const {
+    return IsTerrainValid(event.type, terrain);
+}
+
+// Linux XP2 RVA 0x29718e0
+bool Context::IsFeatureValid(Simulation::World::PossibleEvent& event, Simulation::Weather::Id feature) const {
+    return IsFeatureValid(event.type, feature);
+}
+
+} // namespace Simulation::Weather

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Combat/Results.hpp"
 
 #include "GameCore/City/Districts.hpp"

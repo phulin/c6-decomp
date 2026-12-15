@@ -1,4 +1,6 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Congress/Manager.hpp"

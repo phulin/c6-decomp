@@ -24,34 +24,21 @@ public:
     std::string m_YieldType{};
     bool m_ReplaceFeature{};
 
-    // Linux XP2 RVA 0x229d6c0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2246220
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22fae40
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2246230
-    void SetAmount(std::int32_t amount) { m_Amount = amount; }
-    // Linux XP2 RVA 0x2246240
-    void SetPercentage(std::int32_t percentage) { m_Percentage = percentage; }
-    // Linux XP2 RVA 0x2246250
-    void SetIsReplaceFeature(bool replaceFeature) { m_ReplaceFeature = replaceFeature; }
-    // Linux XP2 RVA 0x2246260
-    void SetTurn(const std::optional<std::int32_t>& turn) { m_Turn = turn; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetAmount(std::int32_t amount);
+    void SetPercentage(std::int32_t percentage);
+    void SetIsReplaceFeature(bool replaceFeature);
+    void SetTurn(const std::optional<std::int32_t>& turn);
 
-    // Linux XP2 RVA 0x2974dd0
-    [[nodiscard]] std::optional<std::int32_t> GetTurn() const { return m_Turn; }
-    // Linux XP2 RVA 0x2974df0
-    [[nodiscard]] bool IsReplaceFeature() const { return m_ReplaceFeature; }
+    [[nodiscard]] std::optional<std::int32_t> GetTurn() const;
+    [[nodiscard]] bool IsReplaceFeature() const;
 
-    // Linux XP2 RVA 0x2974b20
-    [[nodiscard]] std::int32_t GetAmount() const { return m_Amount; }
-    // Linux XP2 RVA 0x2974e00
-    [[nodiscard]] std::uint32_t GetFeatureTypeHash() const { return m_FeatureTypeHash; }
-    // Linux XP2 RVA 0x2974b00
-    [[nodiscard]] std::int32_t GetPercentage() const { return m_Percentage; }
-    // Linux XP2 RVA 0x2974b10
-    [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
+    [[nodiscard]] std::int32_t GetAmount() const;
+    [[nodiscard]] std::uint32_t GetFeatureTypeHash() const;
+    [[nodiscard]] std::int32_t GetPercentage() const;
+    [[nodiscard]] std::uint32_t GetYieldTypeHash() const;
 
     void SetFeatureType(const char * featureType);
     void SetRandomEventType(const char * randomEventType);

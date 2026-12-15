@@ -39,4 +39,7 @@ AutoVariableString UniqueUnitClaimData::toString() const {
 UniqueUnitClaimData::UniqueUnitClaimData()
     : m_eUnitType(UnitTypes{-1}), m_iTribeIndex(-1), m_iTurnClaimed(-1) {}
 
+UniqueUnitClaimData::UniqueUnitClaimData(UnitTypes unit, int tribe, int turn)
+    : m_eUnitType(unit), m_iTribeIndex(tribe), m_iTurnClaimed(turn) {}
+
 } // namespace GameCore::Barbarian

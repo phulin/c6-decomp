@@ -2964,4 +2964,10 @@ int32_t IWorldBuilderMapManager::lSetCoastalLowland(lua_State * L) {
     xp2::unimplemented(0x2d45000);
 }
 
+// Linux XP2 RVA 0x2d42220
+const char* IWorldBuilderMapManager::GetTypeName() { return "WorldBuilderMapManager"; }
+
+// Linux XP2 RVA 0x2d450d0
+void IWorldBuilderMapManager::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

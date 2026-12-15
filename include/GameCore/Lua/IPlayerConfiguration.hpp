@@ -15,8 +15,7 @@ public:
 protected:
     static int32_t lGetStartingPosition(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cd6e50
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     static int32_t lGetCivilizationTypeID(lua_State * L);
     static int32_t lGetCivilizationTypeName(lua_State * L);
@@ -34,8 +33,7 @@ protected:
     static int32_t lGetColor(lua_State * L);
     static int32_t lGetSlotStatus(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cd75c0
-    static const char* GetTypeName() { return "PlayerConfiguration"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Lua

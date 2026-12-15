@@ -1,4 +1,6 @@
 #include "GameCore/Game/History/Units.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Game/Eras.hpp"

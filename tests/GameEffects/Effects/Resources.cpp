@@ -1,3 +1,5 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Growth.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "AmountEffectFixture.hpp"

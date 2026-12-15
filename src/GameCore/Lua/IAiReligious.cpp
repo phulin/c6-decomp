@@ -17,4 +17,10 @@ int32_t IAiReligious::lSetFavoredReligion(lua_State * L) {
     xp2::unimplemented(0x2ca0360);
 }
 
+// Linux XP2 RVA 0x2ca0350
+void IAiReligious::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2ca04f0
+const char* IAiReligious::GetTypeName() { return "AiReligious"; }
+
 } // namespace GameCore::Lua

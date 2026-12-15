@@ -1,3 +1,5 @@
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Unit/Activation.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"

@@ -25,13 +25,7 @@ public:
     void ShutdownGame();
     // DWARF: bool IsGameCoreState(lua_State * L) const;
     // This lookup only reads the VM. The standalone simulator has no global context.
-    // Linux XP2 RVA 0x2d4d1a0
-    static bool IsGameCoreState(lua_State* L) {
-        lua_getfield(L, GameCore::Lua::detail::globals, "GameCoreState");
-        const bool found = lua_type(L, -1) != GameCore::Lua::detail::nil;
-        lua_settop(L, -2);
-        return found;
-    }
+    static bool IsGameCoreState(lua_State* L);
     // XP2 declaration 0x2d4d1e0
     bool LoadGameplayScripts();
     // XP2 declaration 0x2d4d260

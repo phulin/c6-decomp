@@ -11,6 +11,9 @@
 
 namespace GameEffects::Effects {
 
+CityGrantRandomResourceProduct::CityGrantRandomResourceProduct(GameCore::Game::Economic::Manager& manager)
+    : manager(manager) {}
+
 // Linux XP2 RVA 0x235eda0
 std::string_view CityGrantRandomResourceProduct::GetTypeName() {
     return "EFFECT_CITY_GRANT_RANDOM_RESOURCE_PRODUCT";

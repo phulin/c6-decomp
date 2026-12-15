@@ -9,22 +9,14 @@ namespace GameCore::Definition {
 
 class DiplomaticStartState : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x228b080
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x222c6d0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22bf3d0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2096e70
-    [[nodiscard]] const DiplomaticState* GetDiplomaticStateReference() const { return m_DiplomaticStateReference; }
-    // Linux XP2 RVA 0x228c130
-    void SetDiplomaticStateReference(const DiplomaticState* diplomaticStateReference) { m_DiplomaticStateReference = diplomaticStateReference; }
-    // Linux XP2 RVA 0x2096e60
-    [[nodiscard]] const CivilizationLevel* GetOpponentCivLevelReference() const { return m_OpponentCivLevelReference; }
-    // Linux XP2 RVA 0x228c1b0
-    void SetOpponentCivLevelReference(const CivilizationLevel* opponentCivLevelReference) { m_OpponentCivLevelReference = opponentCivLevelReference; }
-    // Linux XP2 RVA 0x228c1e0
-    void SetPlayerCivLevelReference(const CivilizationLevel* playerCivLevelReference) { m_PlayerCivLevelReference = playerCivLevelReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] const DiplomaticState* GetDiplomaticStateReference() const;
+    void SetDiplomaticStateReference(const DiplomaticState* diplomaticStateReference);
+    [[nodiscard]] const CivilizationLevel* GetOpponentCivLevelReference() const;
+    void SetOpponentCivLevelReference(const CivilizationLevel* opponentCivLevelReference);
+    void SetPlayerCivLevelReference(const CivilizationLevel* playerCivLevelReference);
 
     void SetDiplomaticStateType(const char * diplomaticStateType);
     void SetOpponentCivLevel(const char * opponentCivLevel);
@@ -33,7 +25,7 @@ public:
     virtual ~DiplomaticStartState();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
-    [[nodiscard]] const CivilizationLevel* player_civ_level_reference() const { return m_PlayerCivLevelReference; }
+    [[nodiscard]] const CivilizationLevel* player_civ_level_reference() const;
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

@@ -9,12 +9,9 @@ namespace GameCore::Definition {
 
 class MomentIllustrationType : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x223f470
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22e77f0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22e7d20
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MomentIllustrationTypeHash; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetMomentIllustrationType(const char * momentIllustrationType);
     MomentIllustrationType();

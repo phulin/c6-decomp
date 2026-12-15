@@ -1,4 +1,6 @@
 #include "Serialization/PlayerQuestsStream.hpp"
+#include "Serialization/PlayerID.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "Serialization/MessageStream.hpp"

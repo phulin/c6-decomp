@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "FAutoVariable.hpp"
 #include "Serialization/CityStream.hpp"
 #include "Serialization/ArrayStream.hpp"

@@ -60,8 +60,7 @@ protected:
     static int32_t lGetCurrentTurnSegment(lua_State * L);
     static int32_t lGetCurrentTurnSegmentName(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cb5590
-    static const char* GetInstanceName() { return "Game"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

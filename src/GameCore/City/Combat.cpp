@@ -1,4 +1,5 @@
 #include "GameCore/City/Combat.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Unit/Manager.hpp"

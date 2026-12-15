@@ -1,4 +1,5 @@
 #include "GameCore/Map/Route/Manager.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "Serialization/MessageStream.hpp"

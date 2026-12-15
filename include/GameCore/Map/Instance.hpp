@@ -366,7 +366,7 @@ struct Instance : InstanceValues {
     [[nodiscard]] IInstance::Plot* EditPlotCheckInvalid(Simulation::PlotCoord);
     [[nodiscard]] IInstance::Plot* EditPlotUnchecked(Simulation::Map::Id x, Simulation::Map::Id y);
     [[nodiscard]] IInstance::Plot* EditPlotUnchecked(Simulation::PlotCoord);
-    void RestoreMapSize(Simulation::Map::Hash size) { grid.map_size_ = size; }
+    void RestoreMapSize(Simulation::Map::Hash size);
     [[nodiscard]] GameCore::Player::ComponentID GetCity(Simulation::Map::Hash plot) const;
     [[nodiscard]] const GameCore::Map::Plot::CityAttributes& GetCityAttributes(Simulation::PlotCoord) const;
     [[nodiscard]] GameCore::Map::Improvement::Yields& GetImprovementYields();

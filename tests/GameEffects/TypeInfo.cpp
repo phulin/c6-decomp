@@ -1,4 +1,5 @@
 #include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/Effects/AddBelief.hpp"
 #include "GameCore/Player/Governors.hpp"
 

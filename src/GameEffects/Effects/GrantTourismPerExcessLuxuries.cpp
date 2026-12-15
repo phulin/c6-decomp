@@ -1,4 +1,7 @@
 #include "GameEffects/Effects/GrantTourismPerExcessLuxuries.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameEffects/Effects/Player.hpp"
@@ -7,6 +10,9 @@
 #include <stdexcept>
 
 namespace GameEffects::Effects {
+
+GrantTourismPerExcessLuxuries::GrantTourismPerExcessLuxuries(Simulation::Modifiers::CityRewardBindings& data)
+    : data(data) {}
 
 // Linux XP2 RVA 0x236d720
 bool GrantTourismPerExcessLuxuries::Initialize(const Simulation::Modifiers::Definition& definition) {

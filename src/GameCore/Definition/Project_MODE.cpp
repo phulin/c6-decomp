@@ -41,3 +41,20 @@ const char* Project_MODE::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2243580
+    void Project_MODE::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22f1f60
+    void Project_MODE::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x285fe30
+    [[nodiscard]] std::uint32_t Project_MODE::GetResourceTypeHash() const { return m_ResourceTypeHash; }
+
+    // Linux XP2 RVA 0x22f2490
+    [[nodiscard]] std::uint32_t Project_MODE::GetTypeHash() const { return m_ProjectTypeHash; }
+
+}

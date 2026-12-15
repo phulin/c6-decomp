@@ -1,3 +1,9 @@
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/City/Growth.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -12,6 +18,9 @@
 #include <stdexcept>
 
 namespace Simulation::Harvest {
+
+Initialization::Initializer& World::Game() const { return build.game.grants.game; }
+
 namespace ops = SkipTurn;
 namespace {
 

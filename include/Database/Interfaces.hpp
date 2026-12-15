@@ -9,10 +9,7 @@ class IDatabaseUnknown {
 public:
     virtual void Destroy() = 0;
 
-    // Linux XP2 RVA 0x2082db0
-    static void operator delete(IDatabaseUnknown* object, std::destroying_delete_t) noexcept {
-        if (object) object->Destroy();
-    }
+    static void operator delete(IDatabaseUnknown* object, std::destroying_delete_t) noexcept;
 };
 
 inline constexpr int Null = 5;

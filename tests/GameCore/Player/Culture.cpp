@@ -1,4 +1,8 @@
+#include "GameCore/Player/Districts/Production.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "ResearchFixture.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "CivicsFixture.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"

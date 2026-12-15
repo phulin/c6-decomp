@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Building_XP2.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/Definition/ResolutionEffect.hpp"
 #include "GameCore/Definition/Adjacency_YieldChangeFeatureReferencePropertyBuilder.hpp"
@@ -727,7 +728,7 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/Governors.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"

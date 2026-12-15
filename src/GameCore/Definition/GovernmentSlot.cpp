@@ -32,3 +32,32 @@ const char* GovernmentSlot::GetName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2294ee0
+    [[nodiscard]] std::int32_t GovernmentSlot::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22363b0
+    void GovernmentSlot::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22d3030
+    void GovernmentSlot::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22363c0
+    void GovernmentSlot::SetIsAllowsAnyPolicy(bool allowsAnyPolicy) { m_AllowsAnyPolicy = allowsAnyPolicy; }
+
+    // Linux XP2 RVA 0x20e2de0
+    [[nodiscard]] const char* GovernmentSlot::GetTypeName() const { return m_GovernmentSlotType.c_str(); }
+
+    // Linux XP2 RVA 0x203b490
+    [[nodiscard]] bool GovernmentSlot::IsAllowsAnyPolicy() const { return m_AllowsAnyPolicy; }
+
+    // Linux XP2 RVA 0x2036810
+    [[nodiscard]] std::uint32_t GovernmentSlot::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x203c3e0
+    [[nodiscard]] std::uint32_t GovernmentSlot::GetTypeHash() const { return m_GovernmentSlotTypeHash; }
+
+}

@@ -35,8 +35,7 @@ namespace GameEffects::Requirements {
 
 class AllianceCityHasRouteBetweenAllies final : public SimpleRequirement {
 public:
-    // Linux XP2 RVA 0x25a4fe0
-    explicit AllianceCityHasRouteBetweenAllies(Simulation::Trade::RouteQueries queries) : queries_(std::move(queries)) {}
+    explicit AllianceCityHasRouteBetweenAllies(Simulation::Trade::RouteQueries queries);
     ~AllianceCityHasRouteBetweenAllies() override;
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
@@ -60,7 +59,7 @@ namespace Simulation::Trade {
 
 class RouteCondition : public GameEffects::Requirements::ConstRequirement {
 public:
-    explicit RouteCondition(RouteQueries queries) : queries_(std::move(queries)) {}
+    explicit RouteCondition(RouteQueries queries);
 protected:
     RouteQueries queries_;
 };

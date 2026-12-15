@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class IDealItem : public GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance> {
 public:
-    // Linux XP2 RVA 0x2ca9940
-    static const char* GetTypeName() { return "DiplomacyDealItem"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2caa240
@@ -34,8 +33,7 @@ protected:
     static int32_t lGetParameterValue(lua_State * L);
     static int32_t lSetParameterValue(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2caac00
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     static GameCore::Diplomacy::Deal::Item::Types GetItemType(lua_State * L, int indx);
     // DWARF: static uint GetItemValueType(lua_State * L, int indx, GameCore::Diplomacy::Deal::Item::Types eType, uint uiSubType);
     static unsigned int GetItemValueType(lua_State * L, int indx, GameCore::Diplomacy::Deal::Item::Types eType, unsigned int uiSubType);

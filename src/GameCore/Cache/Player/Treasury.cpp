@@ -1,4 +1,5 @@
 #include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Map/Instance.hpp"

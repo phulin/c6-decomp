@@ -4,7 +4,6 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/City/CulturalIdentity.hpp"
-#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Random.hpp"
 #include "GameCore/Player/Religion.hpp"
 
@@ -203,7 +202,7 @@ struct Culture {
     };
     std::optional<Slots> slots{};
     std::optional<Objects> objects{};
-    [[nodiscard]] Int RelicObject() const { return objects ? objects->relic : rules.relic_object; }
+    [[nodiscard]] Int RelicObject() const;
 
     Int FindOrAddGreatWork(Int type);
     [[nodiscard]] bool HasGreatWorkBeenCreated(Int type) const;

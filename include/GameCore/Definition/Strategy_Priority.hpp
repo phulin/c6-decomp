@@ -9,12 +9,9 @@ namespace GameCore::Definition {
 
 class Strategy_Priority : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2321750
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22706c0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2308d40
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
     const char * GetListType() const;
     void SetListType(const char * listType);

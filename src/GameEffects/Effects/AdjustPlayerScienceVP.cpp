@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/AdjustPlayerScienceVP.hpp"
 
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 
 namespace GameEffects::Effects {

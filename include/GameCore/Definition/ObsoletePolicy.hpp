@@ -20,29 +20,18 @@ public:
     const Policy* m_PolicyReference{};
     const GreatPersonClass* m_RequiresAvailableGreatPersonClassReference{};
 
-    // Linux XP2 RVA 0x229a690
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2241290
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22eece0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x229a6b0
-    void SetObsoletePolicyReference(const Policy* obsoletePolicyReference) { m_ObsoletePolicyReference = obsoletePolicyReference; }
-    // Linux XP2 RVA 0x229a6e0
-    void SetPolicyReference(const Policy* policyReference) { m_PolicyReference = policyReference; }
-    // Linux XP2 RVA 0x229a710
-    void SetRequiresAvailableGreatPersonClassReference(const GreatPersonClass* requiresAvailableGreatPersonClassReference) { m_RequiresAvailableGreatPersonClassReference = requiresAvailableGreatPersonClassReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetObsoletePolicyReference(const Policy* obsoletePolicyReference);
+    void SetPolicyReference(const Policy* policyReference);
+    void SetRequiresAvailableGreatPersonClassReference(const GreatPersonClass* requiresAvailableGreatPersonClassReference);
 
-    // Linux XP2 RVA 0x2a80fd0
-    [[nodiscard]] const char* GetObsoletePolicy() const { return m_ObsoletePolicy ? m_ObsoletePolicy->c_str() : nullptr; }
-    // Linux XP2 RVA 0x2a81000
-    [[nodiscard]] const Policy* GetObsoletePolicyReference() const { return m_ObsoletePolicyReference; }
-    // Linux XP2 RVA 0x2a80fc0
-    [[nodiscard]] const Policy* GetPolicyReference() const { return m_PolicyReference; }
-    // Linux XP2 RVA 0x2a81010
-    [[nodiscard]] const char* GetRequiresAvailableGreatPersonClass() const { return m_RequiresAvailableGreatPersonClass ? m_RequiresAvailableGreatPersonClass->c_str() : nullptr; }
-    // Linux XP2 RVA 0x2a81040
-    [[nodiscard]] const GreatPersonClass* GetRequiresAvailableGreatPersonClassReference() const { return m_RequiresAvailableGreatPersonClassReference; }
+    [[nodiscard]] const char* GetObsoletePolicy() const;
+    [[nodiscard]] const Policy* GetObsoletePolicyReference() const;
+    [[nodiscard]] const Policy* GetPolicyReference() const;
+    [[nodiscard]] const char* GetRequiresAvailableGreatPersonClass() const;
+    [[nodiscard]] const GreatPersonClass* GetRequiresAvailableGreatPersonClassReference() const;
 
     void SetObsoletePolicy(const char * obsoletePolicy);
     void SetPolicyType(const char * policyType);

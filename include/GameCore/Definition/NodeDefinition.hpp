@@ -9,18 +9,12 @@ namespace GameCore::Definition {
 
 class NodeDefinition : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2241010
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x26ef090
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22edca0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22ee1d0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NodeTypeHash; }
-    // Linux XP2 RVA 0x2241020
-    void SetNodeId(std::int32_t nodeId) { m_NodeId = nodeId; }
-    // Linux XP2 RVA 0x2241030
-    void SetShapeId(std::int32_t shapeId) { m_ShapeId = shapeId; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    void SetNodeId(std::int32_t nodeId);
+    void SetShapeId(std::int32_t shapeId);
 
     void SetDescription(const char * description);
     void SetNodeType(const char * nodeType);

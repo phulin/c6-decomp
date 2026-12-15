@@ -591,4 +591,10 @@ int32_t INotificationInstance::lIsIconDisplayable(lua_State * L) {
     xp2::unimplemented(0x2cd01f0);
 }
 
+// Linux XP2 RVA 0x2cd00c0
+void INotificationInstance::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2cd0670
+const char* INotificationInstance::GetTypeName() { return "NotificationInstance"; }
+
 } // namespace GameCore::Lua

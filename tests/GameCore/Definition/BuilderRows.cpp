@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Building_XP2.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/Definition/DefinitionCollectionBuilder.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -27,7 +28,7 @@
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/Governors.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"

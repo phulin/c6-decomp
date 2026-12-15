@@ -1,4 +1,7 @@
+#include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Culture.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/District/Instance.hpp"
 
 #include "GameCore/Unit/RockBand.hpp"

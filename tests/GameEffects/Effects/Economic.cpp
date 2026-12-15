@@ -1,3 +1,4 @@
+#include "Simulation/Economic.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameEffects/Effects/Economic.hpp"
 #include "DefinitionContext.hpp"

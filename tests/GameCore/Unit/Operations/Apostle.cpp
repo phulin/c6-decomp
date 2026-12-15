@@ -1,3 +1,4 @@
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Unit/Operations/Apostle.hpp"
 #include "GameEffects/Effects/ReligiousActions.hpp"
 #include "UnitOwnerFixture.hpp"

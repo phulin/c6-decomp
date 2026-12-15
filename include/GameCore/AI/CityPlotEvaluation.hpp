@@ -3,7 +3,7 @@
 #include "XP2/Types.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/AI/CityPlotInfo.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include <memory>
 #include "Types/Vector.hpp"
 

@@ -1,4 +1,5 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
@@ -288,5 +289,11 @@ int32_t IGameGreatPeople::lCanPatronizePerson(lua_State * L) {
     */
     xp2::unimplemented(0x2cbd8f0);
 }
+
+// Linux XP2 RVA 0x2cb55c0
+const char* IGameGreatPeople::GetTypeName() { return "GameGreatPeople"; }
+
+// Linux XP2 RVA 0x2cbd880
+void IGameGreatPeople::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

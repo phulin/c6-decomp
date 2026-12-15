@@ -36,4 +36,10 @@ int32_t IPlayerGreatPeoplePoints::lGetPointsPerTurn(lua_State * L) {
     xp2::unimplemented(0x27a4ce0);
 }
 
+// Linux XP2 RVA 0x279e9a0
+const char* IPlayerGreatPeoplePoints::GetTypeName() { return "CachePlayerGreatPeoplePoints"; }
+
+// Linux XP2 RVA 0x27a4c30
+void IPlayerGreatPeoplePoints::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

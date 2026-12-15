@@ -27,3 +27,32 @@ const char* BuildingCondition::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2287440
+    [[nodiscard]] std::int32_t BuildingCondition::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22268b0
+    void BuildingCondition::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22b3d40
+    void BuildingCondition::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22b4270
+    [[nodiscard]] std::uint32_t BuildingCondition::GetTypeHash() const { return m_BuildingTypeHash; }
+
+    // Linux XP2 RVA 0x22268c0
+    void BuildingCondition::SetIsUnlocksFromEffect(bool unlocksFromEffect) { m_UnlocksFromEffect = unlocksFromEffect; }
+
+    // Linux XP2 RVA 0x2287460
+    void BuildingCondition::SetBuildingReference(const Building* buildingReference) { m_BuildingReference = buildingReference; }
+
+    // Linux XP2 RVA 0x2a5d250
+    [[nodiscard]] bool BuildingCondition::IsUnlocksFromEffect() const { return m_UnlocksFromEffect; }
+
+    // Linux XP2 RVA 0x2a5d240
+    [[nodiscard]] std::uint32_t BuildingCondition::GetBuildingTypeHash() const { return m_BuildingTypeHash; }
+
+}

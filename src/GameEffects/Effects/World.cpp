@@ -1,4 +1,7 @@
 #include "GameEffects/Effects/AdjustAccumulatingBonus.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Effects/AdjustActiveBuildingProduction.hpp"
 #include "GameEffects/Effects/AdjustBonusRate.hpp"
 #include "GameEffects/Effects/AdjustValidFeaturesWonders.hpp"
@@ -34,7 +37,7 @@
 
 #include "GameCore/Game/Archaeology.hpp"
 #include "GameCore/Game/Culture.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Unit/Commands/Production.hpp"
@@ -48,6 +51,17 @@
 #include <stdexcept>
 
 namespace Simulation::Modifiers {
+
+PlayerEffectAdapter::PlayerEffectAdapter(WorldBindings& data) : data_(data) {}
+
+bool PlayerEffectAdapter::Apply(const Object& object) { return PlayerEffect::Apply(object, 0); }
+
+bool PlayerEffectAdapter::Remove(const Object& object) { return PlayerEffect::Remove(object, 0); }
+
+bool PlayerEffectAdapter::Apply(GameEffects::PlayerReference player) { return player && Apply(*player); }
+
+bool PlayerEffectAdapter::Remove(GameEffects::PlayerReference player) { return player && Remove(*player); }
+
 namespace {
 
 GameCore::Game::Archaeology* ArchaeologyFromObject(const Object& object) {
@@ -164,6 +178,10 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
 }
 
 namespace GameEffects::Effects {
+
+GameEffect::GameEffect(Simulation::Modifiers::WorldBindings& data) : data_(data) {}
+
+MapRemoveCliffsInDirection::MapRemoveCliffsInDirection(Simulation::Modifiers::WorldBindings& data) : data_(data) {}
 
 // Linux XP2 RVA 0x2369880
 bool GameEffect::Apply(const Simulation::Modifiers::Object& object) {

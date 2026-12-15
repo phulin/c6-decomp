@@ -16,12 +16,8 @@ public:
     GameEffects::IRequirementFactory* GetRequirementFactoryByType(std::uint32_t type) const;
     GameEffects::IRequirementSetFactory* GetRequirementSetFactoryByType(std::uint32_t type) const;
 
-    void Register(std::uint32_t type, std::unique_ptr<GameEffects::IRequirementFactory> factory) {
-        factories_.emplace_back(type, std::move(factory));
-    }
-    void Register(std::uint32_t type, std::unique_ptr<GameEffects::IRequirementSetFactory> factory) {
-        set_factories_.emplace_back(type, std::move(factory));
-    }
+    void Register(std::uint32_t type, std::unique_ptr<GameEffects::IRequirementFactory> factory);
+    void Register(std::uint32_t type, std::unique_ptr<GameEffects::IRequirementSetFactory> factory);
 
 private:
     std::vector<std::uint32_t> leaves_, sets_;

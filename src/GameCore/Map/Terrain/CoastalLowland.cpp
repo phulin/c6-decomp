@@ -38,4 +38,7 @@ AutoVariableString CoastalLowland::toString() const {
     xp2::unimplemented(0x2df30a0);
 }
 
+CoastalLowland::CoastalLowland(int kind, int index, bool flood, bool submerge, bool protect)
+    : CoastalLowLand1{CoastalLowlandTypes(kind), index, TerrainTypes(-1), {}, flood, submerge, protect} {}
+
 } // namespace GameCore::Map::Terrain

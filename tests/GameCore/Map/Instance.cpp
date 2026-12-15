@@ -1,4 +1,8 @@
+#include "GameCore/City/ProjectProduction.hpp"
 #include "MapComponentFixture.hpp"
+#include "GameCore/Unit/Activation.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Cache/District/EventStream/Entry.hpp"

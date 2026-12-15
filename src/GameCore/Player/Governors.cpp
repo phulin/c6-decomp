@@ -1,10 +1,11 @@
 #include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "Simulation/Components/PlayerManager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/SecretSociety.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"
@@ -1687,5 +1688,41 @@ AutoVariableString Governors::toString() const {
     */
     ::xp2::unimplemented(0x2b0ccb0);
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Governors {
+
+CityID Site::key() const { return {identity.owner, id}; }
+
+GovernorComponent::GovernorComponent(GameCore::Player::Governors& state) : state(state) {}
+
+void GovernorComponent::InitializePlayer(Int) { state.Initialize(); }
+
+void GovernorComponent::ResetPlayer() { state.Reset(); }
+
+void GovernorComponent::Uninitialize() { state.Uninitialize(); }
+
+} // namespace Simulation::Governors
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x231c4d0
+const char* Governor::GetTypeName() const { return governor_type.c_str(); }
+
+} // namespace GameCore::Definition
+
+namespace GameCore::Player {
+
+void Governors::ResetPlayer() { Reset(); }
+
+// Linux XP2 RVA 0x23e5ae0
+void Governors::OnGovernorEstablished(GameCore::Governor::Instance& g, Simulation::Governors::Site& city) { OnGovernorEstablished(&g, &city); }
+
+// Linux XP2 RVA 0x23e60e0
+void Governors::OnGovernorPromoted(GameCore::Governor::Instance& g, Simulation::Governors::Int p) { OnGovernorPromoted(&g, p); }
+
+// Linux XP2 RVA 0x23e5ee0
+void Governors::OnGovernorRemovedFromCity(GameCore::Governor::Instance& g, Simulation::Governors::Site& city) { OnGovernorRemovedFromCity(&g, &city); }
 
 } // namespace GameCore::Player

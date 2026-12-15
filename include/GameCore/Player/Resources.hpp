@@ -3,7 +3,8 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Map/IInstance.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/Player/ResourceEffects.hpp"
+#include "Simulation/Economic.hpp"
 
 #include <array>
 #include <cstdint>
@@ -23,9 +24,7 @@ namespace Simulation {
 namespace PlotYield { struct Player; }
 struct UnitActivation;
 
-enum class ResourceOwnership : std::int32_t { Owned, Imported, Exported };
-
-struct LuxuryCity;
+struct GrowthPlots;
 struct PowerCity;
 struct PowerNetwork;
 struct ConvertResourceResults;
@@ -155,24 +154,6 @@ struct BuildingResourceCost {
     bool pillaged = false;
 };
 
-// Bound to the same player as the stockpile. Omit callbacks for isolated arithmetic.
-struct ResourceEffects {
-    std::function<void()> allocate_luxuries;
-    std::function<void(std::int32_t, ResourceOwnership, std::int32_t)> amount_changed;
-    std::function<void(std::int32_t)> report_change;  // 0x1153df52, player bound.
-    std::function<void()> begin_change_block;
-    std::function<void()> end_change_block;
-    std::function<void(std::int32_t, std::int32_t)> consume_for_building;
-    std::function<void()> compute_park_amenities;
-    bool game_present = true;
-    bool uninitializing = false;
-    // A bound roster (even empty) runs the player's allocator instead of allocate_luxuries.
-    std::optional<std::span<const LuxuryCity>> luxury_cities{};
-    std::optional<std::int32_t> chronology{};
-    std::function<void(std::int32_t player, std::int32_t resource)> advisor_negative_rate{};
-    std::function<void()> report_luxuries{};  // 0x3f5e7f8d, player bound.
-};
-
 }
 
 namespace GameCore::Player {
@@ -193,10 +174,10 @@ public:
     [[nodiscard]] Instance& EditPlayer();
     std::uint32_t archive_id = UINT32_MAX;
 
-    [[nodiscard]] std::span<Simulation::ResourceStock> Stock() noexcept { return stock_; }
-    [[nodiscard]] std::span<const Simulation::ResourceStock> Stock() const noexcept { return stock_; }
+    [[nodiscard]] std::span<Simulation::ResourceStock> Stock() noexcept;
+    [[nodiscard]] std::span<const Simulation::ResourceStock> Stock() const noexcept;
     [[nodiscard]] std::span<const Simulation::CityResource> GetCityResourceAllocation() const noexcept;
-    [[nodiscard]] std::span<const Simulation::CityResource> Assignments() const noexcept { return GetCityResourceAllocation(); }
+    [[nodiscard]] std::span<const Simulation::CityResource> Assignments() const noexcept;
     [[nodiscard]] std::int32_t CalculateExcessLuxuries() const;
 
     std::int32_t extra_per_owned_luxury = 0;

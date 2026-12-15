@@ -25,7 +25,7 @@ struct Scenario {
     ScenarioBindings* victories = nullptr;
 
     bool Register(GameEffects::RequirementSystem&, std::uint32_t, std::string_view);
-    Initialization::Initializer& Game() const { return objects.world.grants.game; }
+    Initialization::Initializer& Game() const;
     Modifiers::Object Resolve(const Object&) const;
     GameEffects::ArgumentProcessor Arguments(const Parameters&) const;
     template<class Interface>

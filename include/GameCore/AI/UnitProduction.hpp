@@ -21,7 +21,7 @@ public:
     void Initialize(GameCore::Player::Instance * player);
     void Uninitialize();
     void CalculateBestUnits();
-    bool calculationIncomplete() const { return incomplete; }
+    bool calculationIncomplete() const;
 private:
     static bool OffenseSort(const GameCore::AI::UnitEfficiencyInfo & a, const GameCore::AI::UnitEfficiencyInfo & b);
 public:

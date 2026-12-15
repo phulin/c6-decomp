@@ -1,4 +1,8 @@
+#include "GameCore/City/GrowthSources.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Effects/GrantYieldPerResourceTypeInCity.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameEffects/Effects/Player.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"

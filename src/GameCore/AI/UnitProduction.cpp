@@ -1,4 +1,6 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -794,5 +796,7 @@ bool UnitProduction::DefenseSort(const GameCore::AI::UnitEfficiencyInfo & a, con
     */
     xp2::unimplemented(0x21c0120);
 }
+
+bool UnitProduction::calculationIncomplete() const { return incomplete; }
 
 } // namespace GameCore::AI

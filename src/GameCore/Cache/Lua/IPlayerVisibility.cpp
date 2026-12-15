@@ -359,4 +359,10 @@ int32_t IPlayerVisibility::lGetLayerValue(lua_State * L) {
 // Linux XP2 RVA 0x27aa4c0
 IPlayerVisibility::IPlayerVisibility() = default;
 
+// Linux XP2 RVA 0x27aa470
+void IPlayerVisibility::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x27aa910
+const char* IPlayerVisibility::GetTypeName() { return "CachePlayerVisibility"; }
+
 } // namespace GameCore::Cache::Lua

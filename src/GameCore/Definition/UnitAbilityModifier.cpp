@@ -28,3 +28,17 @@ UnitAbilityModifier::~UnitAbilityModifier() = default;
 void UnitAbilityModifier::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2324a40
+    [[nodiscard]] std::int32_t UnitAbilityModifier::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2275470
+    void UnitAbilityModifier::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x2312570
+    void UnitAbilityModifier::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+}

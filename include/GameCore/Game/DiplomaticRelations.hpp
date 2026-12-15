@@ -6,8 +6,10 @@
 
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Game/Eras.hpp"
-#include "GameCore/Game/Components.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/Rules/IInstance.hpp"
+#include "GameCore/City/WarWeariness.hpp"
+#include "GameCore/City/WorkerCityID.hpp"
+#include "Simulation/Economic.hpp"
 #include "GameCore/Unit/Movement.hpp"
 #include "GameCore/Player/Techs.hpp"
 
@@ -79,8 +81,6 @@ struct Relationship : AllianceRelationship {
 
 }
 
-
-
 namespace Simulation::Diplomacy {
 
 struct RelationSources {
@@ -121,9 +121,7 @@ struct GrievanceLogItem {
     GrievanceLogItem(const GrievanceLogItem&);
     GrievanceLogItem(GrievanceLogItem&&) noexcept;
     GrievanceLogItem& operator=(const GrievanceLogItem&) = default;
-    GrievanceLogItem(Simulation::Diplomacy::Int target, Simulation::Diplomacy::Int initiator, Simulation::Diplomacy::Int stamp, Simulation::Diplomacy::Int delta, std::string description, std::string argument)
-        : player(target), other(initiator), turn(stamp), amount(delta),
-          reason(std::move(description)), detail(std::move(argument)) {}
+    GrievanceLogItem(Simulation::Diplomacy::Int target, Simulation::Diplomacy::Int initiator, Simulation::Diplomacy::Int stamp, Simulation::Diplomacy::Int delta, std::string description, std::string argument);
 
     Simulation::Diplomacy::Int player, other, turn, amount;
     std::string reason, detail;

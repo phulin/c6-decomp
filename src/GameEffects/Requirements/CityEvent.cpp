@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/CityEvent.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameCore/City/Transfer.hpp"
@@ -9,6 +11,11 @@
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 
 namespace Simulation::Requirements {
+
+CityHistoryRequirement::CityHistoryRequirement(CityEventSignals& events) : events_(events) {}
+
+CityEventRequirement::CityEventRequirement(CityEventSignals& events)
+    : RelationRequirement(events.players, events.world), events_(events) {}
 
 void CityEventSignals::Forward(CityTransfer::Step step, const GameCore::City::Instance& city, Int player) {
     using enum Simulation::CityTransfer::Step;
@@ -46,6 +53,30 @@ const GameCore::City::Instance* CityHistoryRequirement::City() const {
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x250e3c0
+FriendlyCityOccupied::FriendlyCityOccupied(Simulation::Requirements::CityEventSignals& events)
+    : Simulation::Requirements::CityEventRequirement(events) {}
+
+// Linux XP2 RVA 0x25a6240
+CityConverted::CityConverted(Simulation::Requirements::CityEventSignals& events)
+    : Simulation::Requirements::CityEventRequirement(events) {}
+
+// Linux XP2 RVA 0x25acb20
+CityLiberated::CityLiberated(Simulation::Requirements::CityEventSignals& events)
+    : Simulation::Requirements::CityEventRequirement(events) {}
+
+// Linux XP2 RVA 0x25ad350
+CityOccupied::CityOccupied(Simulation::Requirements::CityEventSignals& events)
+    : Simulation::Requirements::CityEventRequirement(events) {}
+
+// Linux XP2 RVA 0x25adbd0
+CityOwnerAllyIsAtWar::CityOwnerAllyIsAtWar(Simulation::Requirements::CityEventSignals& events)
+    : Simulation::Requirements::CityEventRequirement(events) {}
+
+// Linux XP2 RVA 0x25ae3f0
+CityRazed::CityRazed(Simulation::Requirements::CityEventSignals& events)
+    : Simulation::Requirements::CityEventRequirement(events) {}
 
 // Linux XP2 RVA 0x23778d0
 std::string_view CityOriginalOwner::GetTypeName() { return "REQUIREMENT_CITY_IS_ORIGINAL_OWNER"; }

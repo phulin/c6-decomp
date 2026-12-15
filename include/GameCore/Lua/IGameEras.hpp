@@ -8,8 +8,7 @@ namespace GameCore::Lua {
 class IGameEras : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameEras, GameCore::Game::Eras> {
 public:
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x2cbd0f0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cbd170
@@ -20,8 +19,7 @@ protected:
     // XP2 declaration 0x2cbd1e0
     static int32_t lGetCurrentEra(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cbd340
-    static const char* GetTypeName() { return "GameEras"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Lua

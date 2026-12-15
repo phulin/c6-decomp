@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class ICityDistricts : public GameCore::Lua::ScopedInstance<GameCore::Lua::ICityDistricts, GameCore::City::Districts> {
 public:
-    // Linux XP2 RVA 0x2ca30b0
-    static const char* GetTypeName() { return "CityDistricts"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ca4940
@@ -28,8 +27,7 @@ protected:
     // XP2 declaration 0x2ca4c10
     static int32_t lSetDistrictPillaged(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ca4c90
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     // XP2 declaration 0x2ca4ca0
     static int32_t lGetPrereqDistrictPlotID(lua_State * L);

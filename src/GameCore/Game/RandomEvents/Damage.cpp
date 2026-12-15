@@ -1,3 +1,7 @@
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"

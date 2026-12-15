@@ -107,4 +107,6 @@ void StateVector::Execute(const uint32_t nThreadID) {
     m_isUpdated = true;
 }
 
+unsigned StateVector::size() const { return m_states.size(); }
+
 } // namespace GameCore::AI

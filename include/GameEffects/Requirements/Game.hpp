@@ -40,7 +40,7 @@ struct GameConditions {
 
 class GameRequirement : public PlayerRequirement {
 public:
-    explicit GameRequirement(GameConditions& data) : PlayerRequirement(data.players), data_(data) {}
+    explicit GameRequirement(GameConditions& data);
 protected:
     using Int = std::int32_t;
     GameConditions& data_;
@@ -91,8 +91,7 @@ public:
 // Linux XP2 RVA 0x23b4f30
 // Linux XP2 RVA 0x23b4f90
 struct GameEraAtLeastExpansion final : Simulation::Requirements::GameRequirement {
-    // Linux XP2 RVA 0x25b2530
-    explicit GameEraAtLeastExpansion(Simulation::Requirements::GameConditions& data) : Simulation::Requirements::GameRequirement(data) {}
+    explicit GameEraAtLeastExpansion(Simulation::Requirements::GameConditions& data);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -107,8 +106,7 @@ public:
 // Linux XP2 RVA 0x23b51b0
 // Linux XP2 RVA 0x23b5210
 struct GameEraAtMostExpansion final : Simulation::Requirements::GameRequirement {
-    // Linux XP2 RVA 0x25b2d40
-    explicit GameEraAtMostExpansion(Simulation::Requirements::GameConditions& data) : Simulation::Requirements::GameRequirement(data) {}
+    explicit GameEraAtMostExpansion(Simulation::Requirements::GameConditions& data);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -123,8 +121,7 @@ public:
 // Linux XP2 RVA 0x23b5430
 // Linux XP2 RVA 0x23b5490
 struct GameEraIs final : Simulation::Requirements::GameRequirement {
-    // Linux XP2 RVA 0x25b3550
-    explicit GameEraIs(Simulation::Requirements::GameConditions& data) : Simulation::Requirements::GameRequirement(data) {}
+    explicit GameEraIs(Simulation::Requirements::GameConditions& data);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;

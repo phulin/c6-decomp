@@ -8,8 +8,7 @@ namespace GameCore::Lua {
 class IAiMilitary : public GameCore::Lua::ScopedInstance<GameCore::Lua::IAiMilitary, GameCore::AI::Military> {
 public:
     static void PushMethods(lua_State * L, int t);
-    // Linux XP2 RVA 0x2c9fba0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     // XP2 declaration 0x2c9fbb0
     static int32_t lHasOperationAgainst(lua_State * L);
@@ -34,8 +33,7 @@ protected:
     // XP2 declaration 0x2c9fc50
     static int32_t lScriptForceUpdateTargets(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2c9fe20
-    static const char* GetTypeName() { return "AiMilitary"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Lua

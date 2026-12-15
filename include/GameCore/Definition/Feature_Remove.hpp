@@ -19,24 +19,16 @@ public:
     const Feature* m_FeatureReference{};
     const Yield* m_YieldReference{};
 
-    // Linux XP2 RVA 0x2292e60
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2234ba0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22cbf20
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2234bb0
-    void SetYield(std::int32_t yield) { m_Yield = yield; }
-    // Linux XP2 RVA 0x22939c0
-    void SetFeatureReference(const Feature* featureReference) { m_FeatureReference = featureReference; }
-    // Linux XP2 RVA 0x22939f0
-    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetYield(std::int32_t yield);
+    void SetFeatureReference(const Feature* featureReference);
+    void SetYieldReference(const Yield* yieldReference);
 
-    // Linux XP2 RVA 0x21d67b0
-    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
+    [[nodiscard]] const Yield* GetYieldReference() const;
 
-    // Linux XP2 RVA 0x21d67c0
-    [[nodiscard]] std::int32_t GetYield() const { return m_Yield; }
+    [[nodiscard]] std::int32_t GetYield() const;
 
     void SetFeatureType(const char * featureType);
     void SetYieldType(const char * yieldType);

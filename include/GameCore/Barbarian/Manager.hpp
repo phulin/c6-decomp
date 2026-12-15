@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/City/ProductionItem.hpp"
 #include "AutoVariableString.hpp"
 #include "FAutoArchive.hpp"
 #include "RecycledIDContainer.hpp"
@@ -7,7 +8,7 @@
 
 #include "GameCore/Barbarian/UniqueUnitClaimData.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Component.hpp"
 #include "GameCore/Message/Handle.hpp"
 
 #include <EASTL/vector.h>
@@ -28,7 +29,7 @@ namespace GameCore::AI::BehaviorTree { class Manager; }
 namespace GameCore::Game::Capabilities { class Manager; }
 namespace GameCore::Game { struct DiplomaticRelations; }
 namespace Simulation::AICities { struct ContractOwner; }
-namespace Simulation::Initialization { struct StartingGrants; struct GrantPlayer; }
+namespace Simulation::Initialization { struct StartingGrants; struct GrantPlayer; struct PlayerStorage; }
 namespace GameCore::Unit { struct Instance; }
 
 namespace Simulation::DistrictConstruction { struct World; }
@@ -293,7 +294,7 @@ namespace GameCore::Barbarian {
 
 struct CampLocation {
     CampLocation();
-    explicit CampLocation(std::int32_t value) : index(value) {}
+    explicit CampLocation(std::int32_t value);
     [[nodiscard]] std::int32_t GetPlotIndex() const;
     void SetPlotIndex(std::int32_t);
     bool operator==(const CampLocation&) const = default;
@@ -314,7 +315,7 @@ public:
 
 struct CampLocationEvaluation {
     CampLocationEvaluation();
-    CampLocationEvaluation(PlotCoord plot, FixedPoint score) : Location(plot), Score(score) {}
+    CampLocationEvaluation(PlotCoord plot, FixedPoint score);
     static bool LowerScore(const CampLocationEvaluation&, const CampLocationEvaluation&);
     PlotCoord Location = PlotCoord::Default();
     FixedPoint Score{-1};
@@ -773,7 +774,7 @@ struct Manager final : Simulation::Components::Component {
     using Simulation::Components::Component::Initialize;
     using Simulation::Components::Component::InitializePlayer;
     Manager();
-    explicit Manager(Simulation::NpcPlayer* owner) : Manager() { player = owner; }
+    explicit Manager(Simulation::NpcPlayer* owner);
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
     Simulation::NpcPlayer* player = nullptr;

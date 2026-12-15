@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c63960
     ~ResolutionYieldTarget() = default;
 
-    // Linux XP2 RVA 0x2c5d730
-    const char* GetResolutionTypeString() const override { return "YieldType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c5d790
     String::Basic GetTargetStringForUI() const override;

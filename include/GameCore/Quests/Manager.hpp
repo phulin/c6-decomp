@@ -75,7 +75,7 @@ struct Signals {
 };
 
 struct Listeners {
-    explicit Listeners(std::size_t count) : handles(count) {}
+    explicit Listeners(std::size_t count);
     Listeners(const Listeners&) = delete;
     Listeners& operator=(const Listeners&) = delete;
     ~Listeners();
@@ -306,9 +306,7 @@ namespace GameEffects::Requirements {
 class PlayerAlwaysAllowedCommemorationQuest final : public Simulation::Requirements::PlayerRequirement {
 public:
     using Begun = Simulation::Requirements::Signal<std::int32_t, std::int32_t>;
-    // Linux XP2 RVA 0x25b90d0
-    PlayerAlwaysAllowedCommemorationQuest(Simulation::Requirements::PlayerQueries queries, Begun& begun)
-        : Simulation::Requirements::PlayerRequirement(std::move(queries)), begun_(begun) {}
+    PlayerAlwaysAllowedCommemorationQuest(Simulation::Requirements::PlayerQueries queries, Begun& begun);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnCommemorationBegun(std::int32_t type, std::int32_t player);

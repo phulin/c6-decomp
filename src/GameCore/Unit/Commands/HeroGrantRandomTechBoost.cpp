@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Commands/HeroGrantRandomTechBoost.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "HeroCommandState.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"

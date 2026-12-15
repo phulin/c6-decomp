@@ -1,4 +1,5 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IMap.hpp"
 #include "GameCore/Lua/IFreeCities.hpp"
@@ -356,3 +357,13 @@ bool GetPlotIndex(lua_State* L, int * piPlotIndex, int iParamIndex, int iExtraPa
 }
 
 } // namespace GameCore::Lua::Utility
+
+namespace GameCore::Lua {
+
+GameCore::Map::Plot::Instance* ScriptMapBindings::PlotView(const GameCore::Map::IInstance::Plot* plot) {
+    if (!plot) return nullptr;
+    auto it = plots.try_emplace(plot->index, map.world.GetTerrainBuilder(), *plot, map.world.regions.owners);
+    return &it.first->second;
+}
+
+} // namespace GameCore::Lua

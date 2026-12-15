@@ -18,24 +18,16 @@ public:
     std::string m_NamedRiverType{};
     DefinitionReferenceCollection<Civilization> m_RiverCivilizations{};
 
-    // Linux XP2 RVA 0x229a360
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22406c0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ebb10
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x229a380
-    void SetRiverCivilizations(CivilizationReferenceCollection&& riverCivilizations) { m_RiverCivilizations = std::move(riverCivilizations); }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetRiverCivilizations(CivilizationReferenceCollection&& riverCivilizations);
 
-    // Linux XP2 RVA 0x295dea0
-    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
-    // Linux XP2 RVA 0x2dea2f0
-    [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetRiverCivilizations() const { return m_RiverCivilizations; }
+    [[nodiscard]] const char* GetName() const;
+    [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetRiverCivilizations() const;
 
-    // Linux XP2 RVA 0x295dd30
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22ec040
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NamedRiverTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetName(const char * name);
     void SetNamedRiverType(const char * namedRiverType);

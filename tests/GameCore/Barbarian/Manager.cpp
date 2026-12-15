@@ -1,4 +1,8 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/UnitTraining.hpp"
 #include "MapComponentFixture.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/AI/Control/Callbacks.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/AI/GlobalAi.hpp"

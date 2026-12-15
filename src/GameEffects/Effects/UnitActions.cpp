@@ -1,4 +1,7 @@
 #include "GameEffects/Effects/UnitActions.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/Manager.hpp"
 
 namespace GameEffects::Effects {
 

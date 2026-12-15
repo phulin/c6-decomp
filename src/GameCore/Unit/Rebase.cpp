@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Rebase.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "Simulation/UnitPlacement.hpp"

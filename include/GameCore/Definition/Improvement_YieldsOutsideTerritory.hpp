@@ -15,15 +15,11 @@ public:
     std::uint32_t m_ImprovementTypeHash{};
     std::string m_ImprovementType{};
 
-    // Linux XP2 RVA 0x223d8f0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22e1740
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22e1c70
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ImprovementTypeHash; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
-    // Linux XP2 RVA 0x289c440
-    [[nodiscard]] std::uint32_t GetImprovementTypeHash() const { return m_ImprovementTypeHash; }
+    [[nodiscard]] std::uint32_t GetImprovementTypeHash() const;
 
     void SetImprovementType(const char * improvementType);
     Improvement_YieldsOutsideTerritory();

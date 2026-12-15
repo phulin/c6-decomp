@@ -1,10 +1,16 @@
 #include "GameEffects/Requirements/PlayerHasGreatPerson.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Requirements/Scenario.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 
 namespace GameEffects::Requirements {
+
+PlayerHasGreatPerson::PlayerHasGreatPerson(Simulation::Requirements::Scenario& data) : data_(&data) {}
 
 // Linux XP2 RVA 0x23bd7b0
 void PlayerHasGreatPerson::GetTypeInfo(GameEffects::TypeInfo&) {}

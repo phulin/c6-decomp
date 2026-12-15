@@ -22,8 +22,7 @@ protected:
     static int32_t lIsHotseat(lua_State * L);
     static int32_t lIsLAN(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce96e0
-    static const char* GetInstanceName() { return "GameConfiguration"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

@@ -59,22 +59,14 @@ struct UnitOperation {
     const GameCore::Definition::District* target_district{};
     Simulation::UnitOperations::Id base_probability{}, level_change{}, enemy_change{}, enemy_level_change{};
 
-    // Linux XP2 RVA 0x20b3dd0
-    [[nodiscard]] const GameCore::Definition::District* GetTargetDistrictReference() const { return target_district; }
-    // Linux XP2 RVA 0x20b4050
-    [[nodiscard]] const char* GetTypeName() const { return operation_type.c_str(); }
-    // Linux XP2 RVA 0x2704a30
-    [[nodiscard]] const char* GetOperationType() const { return operation_type.c_str(); }
-    // Linux XP2 RVA 0x2bea350
-    [[nodiscard]] Simulation::UnitOperations::Id GetBaseProbability() const { return base_probability; }
-    // Linux XP2 RVA 0x2bea360
-    [[nodiscard]] Simulation::UnitOperations::Id GetLevelProbChange() const { return level_change; }
-    // Linux XP2 RVA 0x2bea3a0
-    [[nodiscard]] Simulation::UnitOperations::Id GetEnemyProbChange() const { return enemy_change; }
-    // Linux XP2 RVA 0x2bea3b0
-    [[nodiscard]] Simulation::UnitOperations::Id GetEnemyLevelProbChange() const { return enemy_level_change; }
-    // Linux XP2 RVA 0x2c60f70
-    [[nodiscard]] Simulation::UnitOperations::Hash GetOperationTypeHash() const { return hash; }
+    [[nodiscard]] const GameCore::Definition::District* GetTargetDistrictReference() const;
+    [[nodiscard]] const char* GetTypeName() const;
+    [[nodiscard]] const char* GetOperationType() const;
+    [[nodiscard]] Simulation::UnitOperations::Id GetBaseProbability() const;
+    [[nodiscard]] Simulation::UnitOperations::Id GetLevelProbChange() const;
+    [[nodiscard]] Simulation::UnitOperations::Id GetEnemyProbChange() const;
+    [[nodiscard]] Simulation::UnitOperations::Id GetEnemyLevelProbChange() const;
+    [[nodiscard]] Simulation::UnitOperations::Hash GetOperationTypeHash() const;
     [[nodiscard]] bool IsOffensive() const;
     [[nodiscard]] Simulation::UnitOperations::Hash GetCollectionIndex() const;
     [[nodiscard]] Simulation::UnitOperations::Hash GetTypeHash() const;
@@ -143,8 +135,7 @@ class Definitions {
 public:
     explicit Definitions(std::vector<GameCore::Definition::UnitOperation> rows);
     [[nodiscard]] Hash size() const;
-    // Linux XP2 RVA 0x20e9bc0
-    [[nodiscard]] Hash GetCount() const { return size(); }
+    [[nodiscard]] Hash GetCount() const;
     [[nodiscard]] const GameCore::Definition::UnitOperation* At(Hash index) const;
     [[nodiscard]] const GameCore::Definition::UnitOperation* Find(Hash value) const;
     [[nodiscard]] Hash FindIndex(Hash value) const;
@@ -296,7 +287,7 @@ public:
     void RegisterXP2(const Worlds& = {}, GameCore::Unit::Upgrade::Manager* upgrades = nullptr);
     void RegisterAvailable(const Worlds& = {});
     void Bind(ops::Context&) const;
-    [[nodiscard]] std::size_t SlotCount() const { return handlers.size(); }
+    [[nodiscard]] std::size_t SlotCount() const;
 private:
     const Definitions& definitions;
     std::vector<std::unique_ptr<GameCore::Unit::Operations::BaseHandler>> handlers;
@@ -339,9 +330,7 @@ struct Results {
 struct PreviewHandler : GameCore::Unit::Operations::BaseHandler {
     using GameCore::Unit::Operations::BaseHandler::BaseHandler;
     bool CanStart(const GameCore::Unit::Operations::Manager& actor, const ops::Operation& order,
-                  std::optional<PlotCoord> plot, bool visible_only) const final {
-        return CanStart(actor, order, plot, visible_only, nullptr);
-    }
+                  std::optional<PlotCoord> plot, bool visible_only) const final;
     bool CanStart(const GameCore::Unit::Operations::Manager&, const ops::Operation&, std::optional<PlotCoord>,
                   bool, Results*) const override = 0;
 };

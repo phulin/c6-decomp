@@ -38,12 +38,8 @@ struct SingleUnit final : Simulation::UnitCommands::Parameters, Simulation::Form
     SingleUnit();
     static bool Read(const Simulation::UnitCommands::Values&, Simulation::FormationCommands::Hash player_key, Simulation::FormationCommands::Hash id_key, Simulation::FormationCommands::Component&);
     bool Read(const Simulation::UnitCommands::Values&) override;
-    void WritePayload(std::ostream& out, const Simulation::UnitCommands::Codec& codec) const override {
-        codec.WriteUnit(out, target, modifiers);
-    }
-    void ReadPayload(std::istream& in, const Simulation::UnitCommands::Codec& codec) override {
-        codec.ReadUnit(in, target, modifiers);
-    }
+    void WritePayload(std::ostream& out, const Simulation::UnitCommands::Codec& codec) const override;
+    void ReadPayload(std::istream& in, const Simulation::UnitCommands::Codec& codec) override;
 
 public:
     // XP2 declaration 0x2d51f40

@@ -1,4 +1,5 @@
 #include "GameCore/Game/History/Stream.hpp"
+#include "Serialization/PlayerID.hpp"
 
 #include "GameCore/Game/Initialization.hpp"
 #include "Serialization/MessageStream.hpp"

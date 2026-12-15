@@ -1,10 +1,10 @@
 #pragma once
 
 #include "GameCore/ObjectPairing/Manager.hpp"
-#include "GameCore/City/BuildQueue.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Stats.hpp"
 
+namespace Simulation::Initialization { struct StartingGrants; }
+namespace Simulation { struct UnitTraining; }
 namespace GameCore::City { struct Placement; }
 
 namespace Simulation {

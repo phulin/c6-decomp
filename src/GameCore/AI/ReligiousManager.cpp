@@ -269,4 +269,6 @@ bool ReligiousManager::DestroyMajorCivReligious(::FAutoArchiveHeader & destroyAr
     xp2::unimplemented(0x2183220);
 }
 
+bool ReligiousManager::empty() const { return m_aPlayerReligious.empty(); }
+
 } // namespace GameCore::AI

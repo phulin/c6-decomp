@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/ExecuteScript.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -247,6 +248,11 @@ void ExecuteScript::ClassParameters::WriteStream(std::ostream&) const {
 
 void ExecuteScript::ClassParameters::ReadStream(std::istream&) {
     throw std::logic_error("ExecuteScript operation deserialization unavailable");
+}
+
+bool ExecuteScript::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation& order,
+              std::optional<Simulation::PlotCoord> plot, bool preview) const {
+    return CanStart(&actor, order, plot, preview);
 }
 
 } // namespace GameCore::Unit::Operations

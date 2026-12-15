@@ -28,8 +28,7 @@ protected:
     // XP2 declaration 0x2ccff90
     static int32_t lGetIconName(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cd00c0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     // XP2 declaration 0x2cd00d0
     static int32_t lAutoExpires(lua_State * L);
@@ -70,8 +69,7 @@ protected:
     // XP2 declaration 0x2cd01f0
     static int32_t lIsIconDisplayable(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2cd0670
-    static const char* GetTypeName() { return "NotificationInstance"; }
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Lua

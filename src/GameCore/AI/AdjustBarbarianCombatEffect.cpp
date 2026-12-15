@@ -1,9 +1,11 @@
 #include "GameCore/AI/AdjustBarbarianCombatEffect.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "Simulation/YieldAnalysis.hpp"

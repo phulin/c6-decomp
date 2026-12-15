@@ -9,6 +9,10 @@
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x2536fb0
+PlayerStandingArmyLead::PlayerStandingArmyLead(Simulation::Requirements::ScenarioBindings& data)
+    : Simulation::Requirements::ScenarioRequirement(data) {}
+
 // Linux XP2 RVA 0x2388e10
 void PlayerStandingArmyLead::GetTypeInfo(GameEffects::TypeInfo&) {}
 

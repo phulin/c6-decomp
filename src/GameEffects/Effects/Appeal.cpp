@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Appeal.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/City/Transfer.hpp"
 

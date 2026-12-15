@@ -37,8 +37,7 @@ namespace GameCore::YieldMonitor {
 struct Instance {
     struct TradeYieldsKey {
         Simulation::YieldMonitor::CityID origin, destination;
-        // Linux XP2 RVA 0x2c671b0
-        TradeYieldsKey() : origin(Simulation::Trade::no_city), destination(Simulation::Trade::no_city) {}
+        TradeYieldsKey();
         // Linux XP2 RVA 0x2c679d0
         TradeYieldsKey(const TradeYieldsKey&) = default;
         // Linux XP2 RVA 0x2c67a50
@@ -65,8 +64,7 @@ struct Instance {
         TradeYields& operator=(TradeYields&&) noexcept = default;
         // Linux XP2 RVA 0x2c67030
         ~TradeYields() = default;
-        TradeYields(TradeYieldsKey key, Simulation::Trade::Amounts from = {}, Simulation::Trade::Amounts to = {})
-            : TradeYieldsKey(key), origin_yields(std::move(from)), destination_yields(std::move(to)) {}
+        TradeYields(TradeYieldsKey key, Simulation::Trade::Amounts from = {}, Simulation::Trade::Amounts to = {});
     };
 
     const GameCore::Map::Improvement::Yields& terrain;

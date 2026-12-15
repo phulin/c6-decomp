@@ -27,3 +27,23 @@ const char* GreatWorkSlotType::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x22969d0
+    [[nodiscard]] std::int32_t GreatWorkSlotType::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22392c0
+    void GreatWorkSlotType::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22db1e0
+    void GreatWorkSlotType::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x205ae00
+    [[nodiscard]] std::uint32_t GreatWorkSlotType::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x22db710
+    [[nodiscard]] std::uint32_t GreatWorkSlotType::GetTypeHash() const { return m_GreatWorkSlotTypeHash; }
+
+}

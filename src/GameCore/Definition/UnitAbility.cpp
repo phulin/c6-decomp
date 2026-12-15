@@ -39,3 +39,50 @@ const char* UnitAbility::GetName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x23249a0
+    [[nodiscard]] std::int32_t UnitAbility::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22752a0
+    void UnitAbility::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x2311d60
+    void UnitAbility::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22752b0
+    void UnitAbility::SetIsInactive(bool inactive) { m_Inactive = inactive; }
+
+    // Linux XP2 RVA 0x22752c0
+    void UnitAbility::SetIsPermanent(bool permanent) { m_Permanent = permanent; }
+
+    // Linux XP2 RVA 0x22752d0
+    void UnitAbility::SetIsShowFloatTextWhenEarned(bool showFloatTextWhenEarned) { m_ShowFloatTextWhenEarned = showFloatTextWhenEarned; }
+
+    // Linux XP2 RVA 0x20dfbb0
+    [[nodiscard]] const UnitAbilityModifierReferenceCollection& UnitAbility::GetUnitAbilityModifierCollection() const { return m_UnitAbilityModifierCollection; }
+
+    // Linux XP2 RVA 0x2324c80
+    void UnitAbility::SetUnitAbilityModifierCollection(UnitAbilityModifierReferenceCollection&& unitAbilityModifierCollection) { m_UnitAbilityModifierCollection = std::move(unitAbilityModifierCollection); }
+
+    // Linux XP2 RVA 0x20e3330
+    [[nodiscard]] const char* UnitAbility::GetTypeName() const { return m_UnitAbilityType.c_str(); }
+
+    // Linux XP2 RVA 0x242f970
+    [[nodiscard]] const char* UnitAbility::GetUnitAbilityType() const { return m_UnitAbilityType.c_str(); }
+
+    // Linux XP2 RVA 0x2c2c5e0
+    [[nodiscard]] bool UnitAbility::IsInactive() const { return m_Inactive; }
+
+    // Linux XP2 RVA 0x2d81980
+    [[nodiscard]] bool UnitAbility::IsPermanent() const { return m_Permanent; }
+
+    // Linux XP2 RVA 0x20e3340
+    [[nodiscard]] std::uint32_t UnitAbility::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x2312290
+    [[nodiscard]] std::uint32_t UnitAbility::GetTypeHash() const { return m_UnitAbilityTypeHash; }
+
+}

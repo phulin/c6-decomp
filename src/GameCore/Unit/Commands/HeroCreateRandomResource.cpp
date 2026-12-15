@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Commands/HeroCreateRandomResource.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 
 #include "HeroCommandState.hpp"

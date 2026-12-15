@@ -1,6 +1,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Lua/IDistrict.hpp"
 #include "GameCore/Lua/ICity.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
@@ -251,5 +252,11 @@ int32_t IDistrict::lGetYield(lua_State * L) {
     */
     xp2::unimplemented(0x2cabff0);
 }
+
+// Linux XP2 RVA 0x2ca3d00
+const char* IDistrict::GetTypeName() { return "District"; }
+
+// Linux XP2 RVA 0x2cabf30
+void IDistrict::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

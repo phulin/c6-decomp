@@ -9,14 +9,10 @@ namespace GameCore::Definition {
 
 class Type : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2273310
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x230eeb0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x230f3e0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TypeHash; }
-    // Linux XP2 RVA 0x2273320
-    void SetHash(std::int32_t hash) { m_Hash = hash; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    void SetHash(std::int32_t hash);
 
     void SetKind(const char * kind);
     void SetType(const char * type);

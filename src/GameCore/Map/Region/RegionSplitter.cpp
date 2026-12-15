@@ -977,4 +977,19 @@ void RegionSplitter::ContinentData::Construct(RegionSplitter::ContinentData &&) 
     ::xp2::unimplemented(0x2d08b30);
 }
 
+bool Builder::PathValid(GameCore::Pathfinder::WorkingNode* p, GameCore::Pathfinder::WorkingNode& c) { return RegionValid(p, c); }
+
+bool Builder::PathNodeAdd(GameCore::Pathfinder::WorkingNode& n, Simulation::Regions::Int event) { return JoinRegion(n, event); }
+
+Simulation::Regions::Id Builder::area(Simulation::Regions::Int i) const { return land.builder.tiles.at(i).area; }
+
+bool Builder::water(Simulation::Regions::Int i) const {
+    const auto& y = land.builder.yields;
+    return y.plots.at(i).IsWater(y.defs);
+}
+
+bool Builder::impassable(Simulation::Regions::Int i) const { return land.builder.yields.plots.at(i).impassable; }
+
+Simulation::Regions::Int Builder::continent(Simulation::Regions::Int i) const { return land.builder.yields.plots.at(i).continent; }
+
 } // namespace GameCore::Map::Region

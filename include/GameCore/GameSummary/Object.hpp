@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/GameSummary/InternedString.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "XP2/Types.hpp"
 
 namespace GameCore::GameSummary {

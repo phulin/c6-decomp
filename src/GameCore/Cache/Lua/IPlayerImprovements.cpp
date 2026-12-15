@@ -83,4 +83,10 @@ int32_t IPlayerImprovements::lGetImprovementPlots(lua_State * L) {
 // Linux XP2 RVA 0x27a5010
 IPlayerImprovements::IPlayerImprovements() = default;
 
+// Linux XP2 RVA 0x279e9e0
+const char* IPlayerImprovements::GetTypeName() { return "CachePlayerImprovements"; }
+
+// Linux XP2 RVA 0x27a4ee0
+void IPlayerImprovements::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

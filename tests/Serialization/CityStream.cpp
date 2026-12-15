@@ -1,3 +1,6 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
 #include "Serialization/CityStream.hpp"
 #include "GameEffects/Effects/BuildingOverrides.hpp"
 #include "Serialization/ArrayStream.hpp"

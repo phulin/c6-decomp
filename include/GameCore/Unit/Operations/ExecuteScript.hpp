@@ -22,9 +22,7 @@ public:
     bool CanStart(const GameCore::Unit::Operations::Manager*, const Simulation::SkipTurn::Operation&,
                   std::optional<Simulation::PlotCoord>, bool) const;
     bool CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation& order,
-                  std::optional<Simulation::PlotCoord> plot, bool preview) const override {
-        return CanStart(&actor, order, plot, preview);
-    }
+                  std::optional<Simulation::PlotCoord> plot, bool preview) const override;
     void Start(GameCore::Unit::Operations::Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
     bool Update(GameCore::Unit::Operations::Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const override;
     bool CheckComplete(GameCore::Unit::Operations::Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const override;

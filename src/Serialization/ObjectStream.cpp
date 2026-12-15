@@ -1,4 +1,8 @@
 #include "Serialization/ObjectStream.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "Serialization/PlayerID.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definition/Belief.hpp"

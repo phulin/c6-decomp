@@ -1313,4 +1313,7 @@ int32_t IMap::lGetVisibleContinentPlots(lua_State * L) {
     xp2::unimplemented(0x2cc4770);
 }
 
+// Linux XP2 RVA 0x2ce9060
+const char* IMap::GetInstanceName() { return "Map"; }
+
 } // namespace GameCore::Lua

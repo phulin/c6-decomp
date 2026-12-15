@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/CityLocationMatches.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Requirements/Scenario.hpp"
 #include "FixedPointT.hpp"

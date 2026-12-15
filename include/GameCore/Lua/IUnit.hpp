@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class IUnit : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance> {
 public:
-    // Linux XP2 RVA 0x2cb5600
-    static const char* GetTypeName() { return "Unit"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     static int32_t lGetID(lua_State * L);
@@ -78,8 +77,7 @@ protected:
     static int32_t lGetParentID(lua_State * L);
     static int32_t lGetChildIDs(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce2ee0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     static int32_t lChangeMovesRemaining(lua_State * L);
     static int32_t lSetActionCharges(lua_State * L);

@@ -3,7 +3,6 @@
 #include "Simulation/Component.hpp"
 
 #include <memory>
-#include <utility>
 
 namespace Simulation::Components {
 
@@ -13,17 +12,10 @@ struct RuleSlot {
 };
 
 struct Rule : Component {
-    static Component* Install(const std::shared_ptr<RuleSlot>& slot, std::unique_ptr<Component> instance) {
-        if (auto* rule = dynamic_cast<Rule*>(instance.get())) rule->owner = slot;
-        slot->instance = std::move(instance);
-        return slot->instance.get();
-    }
+    static Component* Install(const std::shared_ptr<RuleSlot>& slot, std::unique_ptr<Component> instance);
 
 protected:
-    void ReleaseInstance() {
-        if (auto slot = owner.lock(); slot && slot->instance.get() == this)
-            slot->instance.reset();
-    }
+    void ReleaseInstance();
 
 private:
     std::weak_ptr<RuleSlot> owner;

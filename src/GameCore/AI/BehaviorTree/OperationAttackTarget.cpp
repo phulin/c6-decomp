@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Combat/Ranged.hpp"

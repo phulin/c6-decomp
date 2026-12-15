@@ -29,53 +29,31 @@ public:
     EmergencyScoreSourceReferenceCollection m_EmergencyScoreCollectionReference{};
     const Building* m_RequiredBuildingReference{};
 
-    // Linux XP2 RVA 0x229ba20
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2243930
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22f32b0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2243940
-    void SetIsFullyPoweredWhileActive(const std::optional<bool>& fullyPoweredWhileActive) { m_FullyPoweredWhileActive = fullyPoweredWhileActive; }
-    // Linux XP2 RVA 0x2243950
-    void SetMaxSimultaneousInstances(const std::optional<std::int32_t>& maxSimultaneousInstances) { m_MaxSimultaneousInstances = maxSimultaneousInstances; }
-    // Linux XP2 RVA 0x2243960
-    void SetReligiousPressureModifier(std::int32_t religiousPressureModifier) { m_ReligiousPressureModifier = religiousPressureModifier; }
-    // Linux XP2 RVA 0x2243970
-    void SetRequiredPowerWhileActive(std::int32_t requiredPowerWhileActive) { m_RequiredPowerWhileActive = requiredPowerWhileActive; }
-    // Linux XP2 RVA 0x2243980
-    void SetIsUnlocksFromEffect(bool unlocksFromEffect) { m_UnlocksFromEffect = unlocksFromEffect; }
-    // Linux XP2 RVA 0x21d61d0
-    [[nodiscard]] const Project_BuildingCostReferenceCollection& GetBuildingCostCollectionReference() const { return m_BuildingCostCollectionReference; }
-    // Linux XP2 RVA 0x229bcf0
-    void SetBuildingCostCollectionReference(Project_BuildingCostReferenceCollection&& buildingCostCollectionReference) { m_BuildingCostCollectionReference = std::move(buildingCostCollectionReference); }
-    // Linux XP2 RVA 0x229bdb0
-    void SetCreateBuildingReference(const Building* createBuildingReference) { m_CreateBuildingReference = createBuildingReference; }
-    // Linux XP2 RVA 0x21d60f0
-    [[nodiscard]] const EmergencyScoreSourceReferenceCollection& GetEmergencyScoreCollectionReference() const { return m_EmergencyScoreCollectionReference; }
-    // Linux XP2 RVA 0x229bde0
-    void SetEmergencyScoreCollectionReference(EmergencyScoreSourceReferenceCollection&& emergencyScoreCollectionReference) { m_EmergencyScoreCollectionReference = std::move(emergencyScoreCollectionReference); }
-    // Linux XP2 RVA 0x229be10
-    void SetRequiredBuildingReference(const Building* requiredBuildingReference) { m_RequiredBuildingReference = requiredBuildingReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetIsFullyPoweredWhileActive(const std::optional<bool>& fullyPoweredWhileActive);
+    void SetMaxSimultaneousInstances(const std::optional<std::int32_t>& maxSimultaneousInstances);
+    void SetReligiousPressureModifier(std::int32_t religiousPressureModifier);
+    void SetRequiredPowerWhileActive(std::int32_t requiredPowerWhileActive);
+    void SetIsUnlocksFromEffect(bool unlocksFromEffect);
+    [[nodiscard]] const Project_BuildingCostReferenceCollection& GetBuildingCostCollectionReference() const;
+    void SetBuildingCostCollectionReference(Project_BuildingCostReferenceCollection&& buildingCostCollectionReference);
+    void SetCreateBuildingReference(const Building* createBuildingReference);
+    [[nodiscard]] const EmergencyScoreSourceReferenceCollection& GetEmergencyScoreCollectionReference() const;
+    void SetEmergencyScoreCollectionReference(EmergencyScoreSourceReferenceCollection&& emergencyScoreCollectionReference);
+    void SetRequiredBuildingReference(const Building* requiredBuildingReference);
 
-    // Linux XP2 RVA 0x28c0310
-    [[nodiscard]] std::optional<bool> IsFullyPoweredWhileActive() const { return m_FullyPoweredWhileActive; }
+    [[nodiscard]] std::optional<bool> IsFullyPoweredWhileActive() const;
 
-    // Linux XP2 RVA 0x21d61c0
-    [[nodiscard]] const Building* GetCreateBuildingReference() const { return m_CreateBuildingReference; }
-    // Linux XP2 RVA 0x285fd40
-    [[nodiscard]] std::optional<std::int32_t> GetMaxSimultaneousInstances() const { return m_MaxSimultaneousInstances; }
-    // Linux XP2 RVA 0x285fda0
-    [[nodiscard]] const Building* GetRequiredBuildingReference() const { return m_RequiredBuildingReference; }
-    // Linux XP2 RVA 0x1fe2860
-    [[nodiscard]] bool IsUnlocksFromEffect() const { return m_UnlocksFromEffect; }
+    [[nodiscard]] const Building* GetCreateBuildingReference() const;
+    [[nodiscard]] std::optional<std::int32_t> GetMaxSimultaneousInstances() const;
+    [[nodiscard]] const Building* GetRequiredBuildingReference() const;
+    [[nodiscard]] bool IsUnlocksFromEffect() const;
 
-    // Linux XP2 RVA 0x28c5370
-    [[nodiscard]] std::int32_t GetReligiousPressureModifier() const { return m_ReligiousPressureModifier; }
-    // Linux XP2 RVA 0x28c0370
-    [[nodiscard]] std::int32_t GetRequiredPowerWhileActive() const { return m_RequiredPowerWhileActive; }
-    // Linux XP2 RVA 0x1fe84f0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ProjectTypeHash; }
+    [[nodiscard]] std::int32_t GetReligiousPressureModifier() const;
+    [[nodiscard]] std::int32_t GetRequiredPowerWhileActive() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     const char * GetCreateBuilding() const;
     void SetCreateBuilding(const char * createBuilding);

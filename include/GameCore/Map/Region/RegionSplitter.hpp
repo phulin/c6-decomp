@@ -208,19 +208,16 @@ struct Builder : Simulation::Movement::PathCallbacks {
     bool PathDest(Simulation::PlotCoord) const override;
     bool RegionValid(GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& child);
     bool JoinRegion(GameCore::Pathfinder::WorkingNode& node, Simulation::Regions::Int event);
-    bool PathValid(GameCore::Pathfinder::WorkingNode* p, GameCore::Pathfinder::WorkingNode& c) override { return RegionValid(p, c); }
-    bool PathNodeAdd(GameCore::Pathfinder::WorkingNode& n, Simulation::Regions::Int event) override { return JoinRegion(n, event); }
+    bool PathValid(GameCore::Pathfinder::WorkingNode* p, GameCore::Pathfinder::WorkingNode& c) override;
+    bool PathNodeAdd(GameCore::Pathfinder::WorkingNode& n, Simulation::Regions::Int event) override;
     void Recalculate();
     void Calculate();
     Simulation::Regions::Int BuildContinents(Simulation::Regions::Int count, Simulation::Regions::Int minimum, std::span<const Simulation::Regions::Int> types);
 
-    [[nodiscard]] Simulation::Regions::Id area(Simulation::Regions::Int i) const { return land.builder.tiles.at(i).area; }
-    [[nodiscard]] bool water(Simulation::Regions::Int i) const {
-        const auto& y = land.builder.yields;
-        return y.plots.at(i).IsWater(y.defs);
-    }
-    [[nodiscard]] bool impassable(Simulation::Regions::Int i) const { return land.builder.yields.plots.at(i).impassable; }
-    [[nodiscard]] Simulation::Regions::Int continent(Simulation::Regions::Int i) const { return land.builder.yields.plots.at(i).continent; }
+    [[nodiscard]] Simulation::Regions::Id area(Simulation::Regions::Int i) const;
+    [[nodiscard]] bool water(Simulation::Regions::Int i) const;
+    [[nodiscard]] bool impassable(Simulation::Regions::Int i) const;
+    [[nodiscard]] Simulation::Regions::Int continent(Simulation::Regions::Int i) const;
 
 public:
     // XP2 declaration 0x2d04570

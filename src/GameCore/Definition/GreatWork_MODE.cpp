@@ -34,3 +34,20 @@ const char* GreatWork_MODE::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x22393c0
+    void GreatWork_MODE::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22d98a0
+    void GreatWork_MODE::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x297aa40
+    [[nodiscard]] std::uint32_t GreatWork_MODE::GetRequiredGovernorHash() const { return m_RequiredGovernorHash; }
+
+    // Linux XP2 RVA 0x22d9dd0
+    [[nodiscard]] std::uint32_t GreatWork_MODE::GetTypeHash() const { return m_GreatWorkTypeHash; }
+
+}

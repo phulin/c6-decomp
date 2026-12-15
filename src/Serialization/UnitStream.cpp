@@ -1,4 +1,7 @@
+#include "GameCore/City/UnitTraining.hpp"
 #include "Serialization/UnitStream.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Validation.hpp"
 
 #include "GameCore/Messages/CityOperation.hpp"

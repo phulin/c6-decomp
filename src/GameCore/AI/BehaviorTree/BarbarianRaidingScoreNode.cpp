@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/BarbarianRaidingScoreNode.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"

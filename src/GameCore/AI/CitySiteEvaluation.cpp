@@ -170,4 +170,18 @@ void CitySiteEvaluation::AddSubValue(int value, const String::Basic& subType) {
     }
 }
 
+// Linux XP2 RVA 0x2192520
+CitySiteEvaluation::CitySiteEvaluation() : ThresholdValue(0), Value(0) {
+    // Standalone turn owners can be constructed before the game context.
+    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+        ResetDefinitionValues();
+    ResourceClassValues.assign(3, 0);
+}
+
+void CitySiteEvaluation::ResetDefinitionValues() {
+    ResourceValues.assign(Definitions::GetResourceDefinitions().GetCount(), 0);
+    FeatureValues.assign(Definitions::GetFeatureDefinitions().GetCount(), 0);
+    YieldValues.assign(Definitions::GetYieldDefinitions().GetCount(), 0);
+}
+
 } // namespace GameCore::AI

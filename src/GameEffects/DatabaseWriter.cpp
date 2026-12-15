@@ -2,6 +2,16 @@
 
 namespace GameEffects {
 
+// Linux XP2 RVA 0x23273c0
+DatabaseWriter::DatabaseWriter(Connection* connection) : db(connection) {
+    if (!db) return;
+    types = (*db)("INSERT OR IGNORE INTO Types(Type,Kind) VALUES(?,?)", -1);
+    effects = (*db)("INSERT INTO GameEffects(Type, CommonName, Description, Tags, GameCapabilities, "
+                    "ContextInterfaces, SubjectInterfaces, SupportsRemove) VALUES(?,?,?,?,?,?,?,?)", -1);
+    arguments = (*db)("INSERT INTO GameEffectArguments(Type, Name, CommonName, ArgumentType, DefaultValue, "
+                      "Required, MinValue, MaxValue, DatabaseKind, Description) VALUES(?,?,?,?,?,?,?,?,?,?)", -1);
+}
+
 // XP2 pending 0x23274b0
 void DatabaseWriter::Write() {
     /* XP2 assembly

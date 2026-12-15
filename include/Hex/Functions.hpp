@@ -8,12 +8,9 @@
 struct HEXVec {
     float x, y, z, w;
 
-    // Linux XP2 RVA 0x21679a0
-    HEXVec() : x(0), y(0), z(0), w(1) {}
-    // Linux XP2 RVA 0x2166bb0
-    HEXVec(float i, float j) : x(i), y(j), z(-i - j), w(1) {}
-    // Linux XP2 RVA 0x2167980
-    HEXVec(const HEXVec& other) : x(other.x), y(other.y), z(other.z), w(1) {}
+    HEXVec();
+    HEXVec(float i, float j);
+    HEXVec(const HEXVec& other);
 };
 
 namespace Hex {

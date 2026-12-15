@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class IWorldBuilderPlayerManager : public GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderPlayerManager, GameCore::WorldBuilder::Player::Manager> {
 public:
-    // Linux XP2 RVA 0x2d42200
-    static const char* GetTypeName() { return "WorldBuilderPlayerManager"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2d46a70
@@ -60,8 +59,7 @@ protected:
     static int32_t lGetStartPositionInfo(lua_State * L);
     static int32_t lGetStartPositionPlayer(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2d47aa0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 };
 
 } // namespace GameCore::Lua

@@ -1,4 +1,6 @@
 #include "GameCore/Lua/IUnit.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Game/WorldTurn.hpp"

@@ -1,4 +1,8 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameCore/Reporting/Notification/DecisionExpiry.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Simulation/NotificationUpdate.hpp"
+#include "Simulation/PlayerDecisions.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Governors.hpp"

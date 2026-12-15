@@ -113,4 +113,10 @@ int32_t IPlayerStats::lGetNumBuildingsOfType(lua_State * L) {
     xp2::unimplemented(0x27a7ec0);
 }
 
+// Linux XP2 RVA 0x279e9f0
+const char* IPlayerStats::GetTypeName() { return "CachePlayerStats"; }
+
+// Linux XP2 RVA 0x27a7c70
+void IPlayerStats::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

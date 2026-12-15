@@ -1,4 +1,6 @@
 #include "MapComponentFixture.hpp"
+#include "GameCore/XP2/Context/Instance.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
 #include "GameCore/Game/History/Stream.hpp"
 
 #include "GameCore/Game/Capabilities/Manager.hpp"

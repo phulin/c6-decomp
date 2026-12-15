@@ -1,4 +1,7 @@
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "Simulation/Components/Game.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -2245,3 +2248,9 @@ void Eras::Destruct() {
 }
 
 } // namespace GameCore::Player
+
+namespace Simulation::Eras {
+
+EraListeners::~EraListeners() { Clear(); }
+
+} // namespace Simulation::Eras

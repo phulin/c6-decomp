@@ -3,6 +3,9 @@
 #include "GameCore/Player/Processor.hpp"
 
 namespace Simulation::Requirements {
+
+ReligionRequirement::ReligionRequirement(ReligionQueries& queries) : queries_(queries) {}
+
 namespace {
 using Simulation::Religion::Id;
 using Simulation::Religion::none;
@@ -36,6 +39,48 @@ const GameCore::Player::Religion* ReligionRequirement::Player(const Object& obje
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x2528cb0
+PlayerHasPantheon::PlayerHasPantheon(Simulation::Requirements::ReligionQueries& queries)
+    : Simulation::Requirements::ReligionRequirement(queries) {}
+
+// Linux XP2 RVA 0x24fe310
+CityFollowsPantheon::CityFollowsPantheon(Simulation::Requirements::ReligionQueries& queries)
+    : Simulation::Requirements::ReligionRequirement(queries) {}
+
+// Linux XP2 RVA 0x24fed20
+CityFollowsReligion::CityFollowsReligion(Simulation::Requirements::ReligionQueries& queries)
+    : Simulation::Requirements::ReligionRequirement(queries) {}
+
+// Linux XP2 RVA 0x250dbb0
+FoundedNoReligion::FoundedNoReligion(Simulation::Requirements::ReligionQueries& queries)
+    : Simulation::Requirements::ReligionRequirement(queries) {}
+
+// Linux XP2 RVA 0x25bf5f0
+PlayerFoundedNoReligion::PlayerFoundedNoReligion(Simulation::Requirements::ReligionQueries& queries)
+    : Simulation::Requirements::ReligionRequirement(queries) {}
+
+// Linux XP2 RVA 0x251da50
+PlayerFoundedReligionWithBelief::PlayerFoundedReligionWithBelief(
+    Simulation::Requirements::ReligionQueries& queries, std::int32_t belief)
+    : Simulation::Requirements::ReligionRequirement(queries), belief_(belief) {}
+
+// Linux XP2 RVA 0x251d240
+PlayerFoundedOurReligion::PlayerFoundedOurReligion(Simulation::Requirements::ReligionQueries& queries)
+    : Simulation::Requirements::ReligionRequirement(queries) {}
+
+// Linux XP2 RVA 0x2532f10
+PlayerMajorityReligionIsOwner::PlayerMajorityReligionIsOwner(Simulation::Requirements::ReligionQueries& queries)
+    : Simulation::Requirements::ReligionRequirement(queries) {}
+
+// Linux XP2 RVA 0x2536790
+PlayerReligionReceived::PlayerReligionReceived(Simulation::Requirements::ReligionQueries& queries)
+    : Simulation::Requirements::ReligionRequirement(queries) {}
+
+// Linux XP2 RVA 0x2535f80
+PlayerReligionNotReceived::PlayerReligionNotReceived(
+    Simulation::Requirements::ReligionQueries& queries, std::int32_t founding_delay_q8)
+    : Simulation::Requirements::ReligionRequirement(queries), delay_(founding_delay_q8 >> 8) {}
 
 // Linux XP2 RVA 0x2384cc0
 bool PlayerHasPantheon::OnInitialize(const Simulation::Requirements::Parameters&) {

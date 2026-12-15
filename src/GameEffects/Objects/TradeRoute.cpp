@@ -1,4 +1,7 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Objects/TradeRoute.hpp"
 
 #include <bit>

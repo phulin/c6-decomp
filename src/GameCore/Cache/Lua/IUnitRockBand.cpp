@@ -219,4 +219,10 @@ int32_t IUnitRockBand::lGetAlbumSales(lua_State * L) {
     xp2::unimplemented(0x27b4750);
 }
 
+// Linux XP2 RVA 0x27b4710
+void IUnitRockBand::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x27b48f0
+const char* IUnitRockBand::GetTypeName() { return "CacheUnitRockBand"; }
+
 } // namespace GameCore::Cache::Lua

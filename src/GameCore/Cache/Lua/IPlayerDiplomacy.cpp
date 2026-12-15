@@ -1147,4 +1147,10 @@ int32_t IPlayerDiplomacy::lGetSpyCapacity(lua_State * L) {
     xp2::unimplemented(0x27a2fa0);
 }
 
+// Linux XP2 RVA 0x279e940
+const char* IPlayerDiplomacy::GetTypeName() { return "CacheTeamDiplomacy"; }
+
+// Linux XP2 RVA 0x27a1ca0
+void IPlayerDiplomacy::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

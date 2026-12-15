@@ -10,7 +10,7 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2433bc0
 struct CityGrantRandomResourceProduct final : Simulation::Modifiers::ObjectEffectAdapter {
-    explicit CityGrantRandomResourceProduct(GameCore::Game::Economic::Manager& manager) : manager(manager) {}
+    explicit CityGrantRandomResourceProduct(GameCore::Game::Economic::Manager& manager);
     GameCore::Game::Economic::Manager& manager;
     Simulation::Monopolies::Int resource = -1;
     static std::string_view GetTypeName();

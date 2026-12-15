@@ -535,4 +535,8 @@ unsigned int Instance::Layer::GetIndex() const {
     return m_uiIndex;
 }
 
+Instance::Layer::Layer(Layer&& other) noexcept
+    : m_id(other.m_id), m_uiIndex(other.m_uiIndex), m_uiCount(other.m_uiCount),
+      m_uiGridWidth(other.m_uiGridWidth), m_pCount(std::exchange(other.m_pCount, nullptr)) {}
+
 } // namespace GameCore::Cache::Map::Player::Visibility

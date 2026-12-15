@@ -17,18 +17,13 @@ public:
     std::string m_GovernorType{};
     bool m_AssignToMajor{};
 
-    // Linux XP2 RVA 0x2237680
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22d4880
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2237690
-    void SetIsAssignToMajor(bool assignToMajor) { m_AssignToMajor = assignToMajor; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetIsAssignToMajor(bool assignToMajor);
 
-    // Linux XP2 RVA 0x2b0d840
-    [[nodiscard]] bool IsAssignToMajor() const { return m_AssignToMajor; }
+    [[nodiscard]] bool IsAssignToMajor() const;
 
-    // Linux XP2 RVA 0x22d4db0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GovernorTypeHash; }
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetGovernorType(const char * governorType);
     Governor_XP2();

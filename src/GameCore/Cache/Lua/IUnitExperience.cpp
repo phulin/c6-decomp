@@ -216,4 +216,10 @@ int32_t IUnitExperience::lGetVeteranName(lua_State * L) {
 // Linux XP2 RVA 0x27b08d0
 IUnitExperience::IUnitExperience() = default;
 
+// Linux XP2 RVA 0x27af6a0
+const char* IUnitExperience::GetTypeName() { return "CacheUnitExperience"; }
+
+// Linux XP2 RVA 0x27b0560
+void IUnitExperience::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

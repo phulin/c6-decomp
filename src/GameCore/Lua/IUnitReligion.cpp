@@ -196,4 +196,10 @@ int32_t IUnitReligion::lSetRelicUponDeath(lua_State* L) {
     return BasicLuaMethod(L, &Unit::Religion::SetRelicUponDeath);
 }
 
+// Linux XP2 RVA 0x2ce39f0
+const char* IUnitReligion::GetTypeName() { return "Unit::Religion"; }
+
+// Linux XP2 RVA 0x2ce5f50
+void IUnitReligion::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

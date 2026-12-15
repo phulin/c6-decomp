@@ -10,46 +10,26 @@ namespace GameCore::Definition {
 
 class BarbarianAttackForce : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2283310
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2221cc0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ab8c0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22abdf0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_AttackForceTypeHash; }
-    // Linux XP2 RVA 0x28297d0
-    [[nodiscard]] std::int32_t GetNumMeleeUnits() const { return m_NumMeleeUnits; }
-    // Linux XP2 RVA 0x2221cd0
-    void SetNumMeleeUnits(std::int32_t numMeleeUnits) { m_NumMeleeUnits = numMeleeUnits; }
-    // Linux XP2 RVA 0x28297e0
-    [[nodiscard]] std::int32_t GetNumRangeUnits() const { return m_NumRangeUnits; }
-    // Linux XP2 RVA 0x2221ce0
-    void SetNumRangeUnits(std::int32_t numRangeUnits) { m_NumRangeUnits = numRangeUnits; }
-    // Linux XP2 RVA 0x28297f0
-    [[nodiscard]] std::int32_t GetNumSiegeUnits() const { return m_NumSiegeUnits; }
-    // Linux XP2 RVA 0x2221cf0
-    void SetNumSiegeUnits(std::int32_t numSiegeUnits) { m_NumSiegeUnits = numSiegeUnits; }
-    // Linux XP2 RVA 0x2829800
-    [[nodiscard]] std::int32_t GetNumSupportUnits() const { return m_NumSupportUnits; }
-    // Linux XP2 RVA 0x2221d00
-    void SetNumSupportUnits(std::int32_t numSupportUnits) { m_NumSupportUnits = numSupportUnits; }
-    // Linux XP2 RVA 0x2829980
-    [[nodiscard]] bool IsRaidingForce() const { return m_RaidingForce; }
-    // Linux XP2 RVA 0x2221d10
-    void SetIsRaidingForce(bool raidingForce) { m_RaidingForce = raidingForce; }
-    // Linux XP2 RVA 0x26b35e0
-    [[nodiscard]] std::int32_t GetSpawnRate() const { return m_SpawnRate; }
-    // Linux XP2 RVA 0x2221d30
-    void SetSpawnRate(std::int32_t spawnRate) { m_SpawnRate = spawnRate; }
-    // Linux XP2 RVA 0x28299a0
-    [[nodiscard]] const Difficulty* GetMaxDifficultyReference() const { return m_MaxDifficultyReference; }
-    // Linux XP2 RVA 0x2283330
-    void SetMaxDifficultyReference(const Difficulty* maxDifficultyReference) { m_MaxDifficultyReference = maxDifficultyReference; }
-    // Linux XP2 RVA 0x2829990
-    [[nodiscard]] const Difficulty* GetMinDifficultyReference() const { return m_MinDifficultyReference; }
-    // Linux XP2 RVA 0x2283360
-    void SetMinDifficultyReference(const Difficulty* minDifficultyReference) { m_MinDifficultyReference = minDifficultyReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] std::int32_t GetNumMeleeUnits() const;
+    void SetNumMeleeUnits(std::int32_t numMeleeUnits);
+    [[nodiscard]] std::int32_t GetNumRangeUnits() const;
+    void SetNumRangeUnits(std::int32_t numRangeUnits);
+    [[nodiscard]] std::int32_t GetNumSiegeUnits() const;
+    void SetNumSiegeUnits(std::int32_t numSiegeUnits);
+    [[nodiscard]] std::int32_t GetNumSupportUnits() const;
+    void SetNumSupportUnits(std::int32_t numSupportUnits);
+    [[nodiscard]] bool IsRaidingForce() const;
+    void SetIsRaidingForce(bool raidingForce);
+    [[nodiscard]] std::int32_t GetSpawnRate() const;
+    void SetSpawnRate(std::int32_t spawnRate);
+    [[nodiscard]] const Difficulty* GetMaxDifficultyReference() const;
+    void SetMaxDifficultyReference(const Difficulty* maxDifficultyReference);
+    [[nodiscard]] const Difficulty* GetMinDifficultyReference() const;
+    void SetMinDifficultyReference(const Difficulty* minDifficultyReference);
 
     void SetAttackForceType(const char * attackForceType);
     void SetMaxTargetDifficulty(const char * maxTargetDifficulty);

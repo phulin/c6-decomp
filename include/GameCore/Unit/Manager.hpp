@@ -1,11 +1,18 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
-#include "GameCore/City/Founding.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/City/WorkerCityID.hpp"
+#include "GameCore/Combat/Manager.hpp"
+#include "Simulation/Component.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
-#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Pathfinder/PathCache.hpp"
+#include "GameCore/Unit/Movement.hpp"
+#include "Simulation/Initialization/Types.hpp"
+
+namespace GameCore::City { struct Placement; }
+namespace Simulation { struct TurnDistrict; }
 
 namespace GameCore::Map::Route { class Manager; }
 namespace Simulation::Terrain { struct Edges; }
@@ -79,7 +86,7 @@ struct Manager : Simulation::Combat::DeathEffects, Simulation::Components::Compo
     static std::unique_ptr<Manager> CreateComponent(GameCore::City::Placement&);
     Simulation::Components::Game* game = nullptr;
     void Initialize(Simulation::Components::Game*);
-    void Initialize() override { Initialize(world.grants.game.components); }
+    void Initialize() override;
     void Uninitialize() override;
     void Reset();
     void ChangeMovesRemaining(const Instance&, Simulation::UnitLifetime::Id whole_moves);

@@ -1,4 +1,9 @@
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/City/Gold.hpp"
 
 #include "GameCore/City/Commands/Manager.hpp"

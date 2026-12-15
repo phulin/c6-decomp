@@ -416,4 +416,54 @@ bool TypedVariantVectorMap::RemoveVariant(VariantKey key) {
     return false;
 }
 
+void VariantContainer::SignalKeyValueChanged(VariantKey, const TypedVariant*) {}
+
+TypedVariant& TypedVariantKeyedContainer::CreateVariant(VariantKey key) {
+    if (auto* current = FindVariant(key)) return *current;
+    return insert(key);
+}
+
+TypedVariant& TypedVariantMap::insert(VariantKey key) { return values[key]; }
+
+bool TypedVariantMap::operator==(const TypedVariantMap& other) const { return values == other.values; }
+
+TypedVariantMap::TypedVariantMap(std::initializer_list<Tree::value_type> entries) : values(entries) {}
+
+TypedVariantMap::Tree::iterator TypedVariantMap::begin() { return values.begin(); }
+
+TypedVariantMap::Tree::iterator TypedVariantMap::end() { return values.end(); }
+
+TypedVariantMap::Tree::size_type TypedVariantMap::size() const { return values.size(); }
+
+bool TypedVariantMap::empty() const { return values.empty(); }
+
+bool TypedVariantMap::contains(VariantKey key) const { return values.find(key) != values.end(); }
+
+TypedVariantMap::Tree::const_iterator TypedVariantMap::find(VariantKey key) const { return values.find(key); }
+
+TypedVariantMap::Tree::iterator TypedVariantMap::find(VariantKey key) { return values.find(key); }
+
+TypedVariant& TypedVariantMap::operator[](VariantKey key) { return values[key]; }
+
+TypedVariant& TypedVariantMap::at(VariantKey key) { return values.at(key); }
+
+const TypedVariant& TypedVariantMap::at(VariantKey key) const { return values.at(key); }
+
+eastl::pair<TypedVariantMap::Tree::iterator, bool> TypedVariantMap::try_emplace(VariantKey key) { return values.try_emplace(key); }
+
+TypedVariantMap::Tree::size_type TypedVariantMap::erase(VariantKey key) { return values.erase(key); }
+
+void TypedVariantMap::clear() { values.clear(); }
+
+TypedVariant& TypedVariantVectorMap::insert(VariantKey key) {
+    entries.push_back({key, {}});
+    return entries.back().m_kVariant;
+}
+
+std::uint32_t TypedVariantVectorMap::GetType() const { return 3; }
+
+eastl::vector<KeyedTypedVariant>::const_iterator TypedVariantVectorMap::begin() const { return entries.begin(); }
+
+eastl::vector<KeyedTypedVariant>::const_iterator TypedVariantVectorMap::end() const { return entries.end(); }
+
 } // namespace Data

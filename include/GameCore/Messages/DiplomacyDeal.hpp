@@ -62,16 +62,14 @@ namespace Simulation::DealMessages {
 void Bind(GameCore::Exports::Context&, GameCore::Diplomacy::Manager&, GameCore::Diplomacy::Deal::Manager&);
 
 inline constexpr Id make_deal = 0x84e9dc8a, make_demand = 0x134ca13e;
-inline bool IsDeal(Id type) { return type == make_deal || type == make_demand; }
+bool IsDeal(Id type);
 
 }
 
 namespace GameCore::Diplomacy::Statement {
 
 struct MakeDeal : Instance {
-    void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) override {
-        DealFromVariants(fields);
-    }
+    void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) override;
     explicit MakeDeal(Simulation::DealMessages::Id);
     static std::unique_ptr<Instance> Create(Simulation::DealMessages::Id);
     static Instance Create(Simulation::DealMessages::Id, Simulation::DealMessages::Int from, Simulation::DealMessages::Int to);

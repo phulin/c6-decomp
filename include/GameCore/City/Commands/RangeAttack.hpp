@@ -17,9 +17,9 @@ struct RangeAttack final : GameCore::City::Commands::BaseHandler {
     static std::unique_ptr<RangeAttack> Create();
     RangeAttack();
     ~RangeAttack() override;
-    bool Supported() const override { return true; }
+    bool Supported() const override;
     std::shared_ptr<Payload> NewParameters() const override;
-    bool UpdatesBlocking(const Simulation::CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
+    bool UpdatesBlocking(const Simulation::CityCommandManager&) const override;
     static const Simulation::CityCommandRequests::RangeAttack* GetParameters(const Simulation::CityCommandRequests::Parameters*);
     static Simulation::CityCommandRequests::RangeAttack* EditParameters(Simulation::CityCommandRequests::Parameters*);
     static void SetParameters(Simulation::PlotCoord, Simulation::CityCommandRequests::RangeAttack&);

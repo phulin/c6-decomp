@@ -4,6 +4,12 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 
 namespace Simulation::Modifiers::Collections {
+
+bool AllianceReference::Contains(Id id) const { return id == first || id == second; }
+
+DiplomaticCollection::DiplomaticCollection(DiplomaticRoster& groups)
+    : RosterCollection(groups.roster), groups_(groups) {}
+
 namespace {
 template<class Apply>
 void ForParticipants(const Roster& data, const GameCore::Emergency::Instance& event, Apply apply) {

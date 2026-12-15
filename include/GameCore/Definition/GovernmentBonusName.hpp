@@ -15,15 +15,11 @@ public:
     std::uint32_t m_GovernmentBonusTypeHash{};
     std::string m_GovernmentBonusType{};
 
-    // Linux XP2 RVA 0x2236340
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22d2800
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
-    // Linux XP2 RVA 0x295c9c0
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22d2d30
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GovernmentBonusTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetGovernmentBonusType(const char * governmentBonusType);
     GovernmentBonusName();

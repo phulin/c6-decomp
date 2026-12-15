@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "Simulation/Hotseat/Units.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/Rules/Movement/Definitions.hpp"
 #include "GameCore/Quests/Upkeep.hpp"

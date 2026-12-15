@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/Continent.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -6,6 +7,10 @@
 #include "GameCore/Player/Stats.hpp"
 
 namespace Simulation::Requirements {
+
+ContinentRequirement::ContinentRequirement(PlayerQueries queries, ContinentQueries& data)
+    : RelationRequirement(std::move(queries), data.relations), data_(data) {}
+
 namespace {
 using Int = std::int32_t;
 
@@ -36,6 +41,45 @@ Int ContinentRequirement::CapitalContinent(Int player) const {
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x25c27a0
+PlayerHasCityOnEmergencyPlotContinent::PlayerHasCityOnEmergencyPlotContinent(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data)
+    : Simulation::Requirements::ContinentRequirement(std::move(queries), data) {}
+
+// Linux XP2 RVA 0x25bb390
+PlayerAttackedContinent::PlayerAttackedContinent(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data)
+    : Simulation::Requirements::ContinentRequirement(std::move(queries), data) {}
+
+// Linux XP2 RVA 0x25cf910
+PlayerPeacefulOnContinent::PlayerPeacefulOnContinent(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data)
+    : Simulation::Requirements::ContinentRequirement(std::move(queries), data) {}
+
+// Linux XP2 RVA 0x25bc3e0
+PlayerCoastalCities::PlayerCoastalCities(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::ContinentQueries& data,
+    Simulation::Requirements::CityPercentage rule)
+    : Simulation::Requirements::ContinentRequirement(std::move(queries), data), rule_(rule) {}
+
+// Linux XP2 RVA 0x25cd7b0
+PlayerMountainCities::PlayerMountainCities(
+    Simulation::Requirements::PlayerQueries queries,
+    Simulation::Requirements::ContinentQueries& data,
+    Simulation::Requirements::CityPercentage rule)
+    : Simulation::Requirements::ContinentRequirement(std::move(queries), data), rule_(rule) {}
+
+// Linux XP2 RVA 0x25cf0b0
+PlayerOnNonHomeContinent::PlayerOnNonHomeContinent(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data)
+    : Simulation::Requirements::ContinentRequirement(std::move(queries), data) {}
+
+// Linux XP2 RVA 0x25d1160
+PlayerSharesHomeContinent::PlayerSharesHomeContinent(
+    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ContinentQueries& data)
+    : Simulation::Requirements::ContinentRequirement(std::move(queries), data) {}
 
 // Linux XP2 RVA 0x23bc810
 bool PlayerHasCityOnEmergencyPlotContinent::OnInitialize(const Simulation::Requirements::Parameters&) {

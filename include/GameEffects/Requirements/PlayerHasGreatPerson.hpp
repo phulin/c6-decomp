@@ -18,7 +18,7 @@ public:
     PlayerHasGreatPerson() = default;
     // Linux XP2 RVA 0x23bd7a0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_GREAT_PERSON"; }
-    explicit PlayerHasGreatPerson(Simulation::Requirements::Scenario& data) : data_(&data) {}
+    explicit PlayerHasGreatPerson(Simulation::Requirements::Scenario& data);
     static void GetTypeInfo(GameEffects::TypeInfo&);
     ~PlayerHasGreatPerson() override;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;

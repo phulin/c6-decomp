@@ -25,4 +25,6 @@ IInstance::~IInstance() {
     xp2::unimplemented(0x27bbd00);
 }
 
+IInstance::IInstance() : GameCore::Map::Component::IInstance(nullptr) {}
+
 } // namespace GameCore::Cache::Map::Component

@@ -1,0 +1,36 @@
+#pragma once
+
+#include "CoreComponentContainer.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "Simulation/Component.hpp"
+
+#include <functional>
+#include <iosfwd>
+#include <vector>
+
+namespace Simulation::Components {
+
+using MapFactory = GameCore::Map::IInstance::ComponentEntry::Factory;
+
+struct Map : GameCore::Map::IInstance, CoreComponentContainer<GameCore::Map::Component::IInstance> {
+    using GameCore::Map::IInstance::ComponentEntry;
+
+    explicit Map(Game&);
+    [[nodiscard]] const GameCore::Map::IInstance& Geometry() const;
+    ~Map() override;
+    void RegisterBaseComponents();
+    using Reader = std::function<void(Map&, std::istream&)>;
+    using Writer = std::function<void(const Map&, std::ostream&)>;
+    void ReadComponents(std::istream&, const Reader&);
+    void WriteComponents(std::ostream&, const Writer&) const;
+    Game& parent;
+    Hash route_index = UINT32_MAX;
+    std::vector<ComponentEntry> entries;
+    Id RegisterComponent(const char*, MapFactory);
+    Hash feature_index = UINT32_MAX;
+    Hash river_index = UINT32_MAX;
+    virtual void RegisterComponents();
+    void CreateComponents();
+};
+
+} // namespace Simulation::Components

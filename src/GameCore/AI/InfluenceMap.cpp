@@ -1,4 +1,6 @@
 #include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/UnitInfluenceJob.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
@@ -391,5 +393,14 @@ bool InfluenceMap::ShouldIgnoreCity(const GameCore::City::Instance & city) const
 const short * InfluenceMap::front() const {
     return m_influence.m_value.data();
 }
+
+std::vector<short>& InfluenceMap::bindMap(const Map::IInstance& map) {
+    map_ = &map;
+    return m_influence.m_value;
+}
+
+std::vector<short>& InfluenceMap::religiousCells() { return m_religiousInfluence.m_value; }
+
+bool InfluenceMap::generatesFor(const Player::Instance& player) const { return sites_ && m_player == &player; }
 
 } // namespace GameCore::AI

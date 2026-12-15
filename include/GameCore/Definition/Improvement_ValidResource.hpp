@@ -19,25 +19,16 @@ public:
     const Improvement* m_ImprovementReference{};
     const Resource* m_ResourceReference{};
 
-    // Linux XP2 RVA 0x2298320
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x223cee0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22e05f0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x223cef0
-    void SetIsMustRemoveFeature(bool mustRemoveFeature) { m_MustRemoveFeature = mustRemoveFeature; }
-    // Linux XP2 RVA 0x2298e90
-    void SetImprovementReference(const Improvement* improvementReference) { m_ImprovementReference = improvementReference; }
-    // Linux XP2 RVA 0x2298ec0
-    void SetResourceReference(const Resource* resourceReference) { m_ResourceReference = resourceReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetIsMustRemoveFeature(bool mustRemoveFeature);
+    void SetImprovementReference(const Improvement* improvementReference);
+    void SetResourceReference(const Resource* resourceReference);
 
-    // Linux XP2 RVA 0x2194ca0
-    [[nodiscard]] const Improvement* GetImprovementReference() const { return m_ImprovementReference; }
-    // Linux XP2 RVA 0x21d5f50
-    [[nodiscard]] const Resource* GetResourceReference() const { return m_ResourceReference; }
-    // Linux XP2 RVA 0x21d5f60
-    [[nodiscard]] bool IsMustRemoveFeature() const { return m_MustRemoveFeature; }
+    [[nodiscard]] const Improvement* GetImprovementReference() const;
+    [[nodiscard]] const Resource* GetResourceReference() const;
+    [[nodiscard]] bool IsMustRemoveFeature() const;
 
     void SetImprovementType(const char * improvementType);
     void SetResourceType(const char * resourceType);

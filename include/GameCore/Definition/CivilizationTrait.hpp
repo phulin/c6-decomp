@@ -9,14 +9,10 @@ namespace GameCore::Definition {
 
 class CivilizationTrait : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x222a850
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22b8b20
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x263d6a0
-    [[nodiscard]] std::uint32_t GetCivilizationTypeHash() const { return m_CivilizationTypeHash; }
-    // Linux XP2 RVA 0x263d680
-    [[nodiscard]] std::uint32_t GetTraitTypeHash() const { return m_TraitTypeHash; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetCivilizationTypeHash() const;
+    [[nodiscard]] std::uint32_t GetTraitTypeHash() const;
 
     void SetCivilizationType(const char * civilizationType);
     void SetTraitType(const char * traitType);

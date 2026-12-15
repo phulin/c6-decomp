@@ -1,4 +1,6 @@
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Cache/PlayerCulture/EventStream/Entry.hpp"

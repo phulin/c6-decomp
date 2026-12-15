@@ -50,16 +50,16 @@ struct ObjectEffectAdapter : EffectAdapter<GameEffects::Effects::BaseEffect> {
     bool Apply(const GameEffects::ModifierObjectReference&, int) override;
     bool Remove(const GameEffects::ModifierObjectReference&, int) override;
     virtual bool Apply(const Object&) = 0;
-    virtual bool Remove(const Object& object) { return BaseEffect::Remove(object, 0); }
+    virtual bool Remove(const Object& object);
 };
 
 struct CityEffectAdapter : EffectAdapter<GameEffects::Effects::CityEffect> {
-    bool Apply(const Object& object) { return CityEffect::Apply(object, 0); }
-    bool Remove(const Object& object) { return CityEffect::Remove(object, 0); }
-    bool Apply(GameEffects::CityReference city) override { return city && Apply(*city); }
-    bool Remove(GameEffects::CityReference city) override { return city && Remove(*city); }
+    bool Apply(const Object& object);
+    bool Remove(const Object& object);
+    bool Apply(GameEffects::CityReference city) override;
+    bool Remove(GameEffects::CityReference city) override;
     virtual bool Apply(GameCore::City::Instance&) = 0;
-    virtual bool Remove(GameCore::City::Instance& city) { return CityEffect::Remove(&city); }
+    virtual bool Remove(GameCore::City::Instance& city);
 };
 
 Effect BindEffect(const GameEffects::ModifierEffectReference& effect);
@@ -174,7 +174,7 @@ public:
 
 // Linux XP2 RVA 0x24366a0
 struct AllianceEffect : Simulation::Modifiers::ObjectEffectAdapter {
-    explicit AllianceEffect(Simulation::Initialization::Initializer& game) : game(game) {}
+    explicit AllianceEffect(Simulation::Initialization::Initializer& game);
     Simulation::Initialization::Initializer& game;
     bool Apply(const Simulation::Modifiers::Object&) override;
     bool Remove(const Simulation::Modifiers::Object&) override;
@@ -286,7 +286,7 @@ public:
 // Linux XP2 RVA 0x2438790 0x24387c0
 class AttachModifierToMinorCivBonusType final : public Simulation::Modifiers::ObjectEffectAdapter {
 public:
-    explicit AttachModifierToMinorCivBonusType(Simulation::Modifiers::AttachmentBindings& data) : data_(data) {}
+    explicit AttachModifierToMinorCivBonusType(Simulation::Modifiers::AttachmentBindings& data);
     static std::string_view GetTypeName();
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Simulation::Modifiers::Object&) override;
@@ -306,7 +306,7 @@ public:
 // Linux XP2 RVA 0x24387e0 0x2438810
 class AttachModifierToPlayerType final : public Simulation::Modifiers::ObjectEffectAdapter {
 public:
-    explicit AttachModifierToPlayerType(Simulation::Modifiers::AttachmentBindings& data) : data_(data) {}
+    explicit AttachModifierToPlayerType(Simulation::Modifiers::AttachmentBindings& data);
     static std::string_view GetTypeName();
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Simulation::Modifiers::Object&) override;

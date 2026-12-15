@@ -1,3 +1,4 @@
+#include "GameCore/City/BuildingProduction.hpp"
 #include "DistrictAmountEffectFixture.hpp"
 #include "YieldEffectFixture.hpp"
 #include "GameEffects/Effects/Tourism.hpp"

@@ -539,4 +539,10 @@ int32_t IDealItem::lSetLocked(lua_State* L) {
     return BasicLuaMethod(L, &Diplomacy::Deal::Item::Instance::SetLocked);
 }
 
+// Linux XP2 RVA 0x2ca9940
+const char* IDealItem::GetTypeName() { return "DiplomacyDealItem"; }
+
+// Linux XP2 RVA 0x2caac00
+void IDealItem::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

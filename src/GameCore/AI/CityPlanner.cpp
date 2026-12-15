@@ -1,4 +1,5 @@
 #include "GameCore/AI/CityPlanner.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
 #include "GameCore/AI/PlotEvaluation.hpp"
 #include "GameCore/AI/SettleScoreInformation.hpp"
@@ -770,5 +771,11 @@ GameCore::AI::CityPlanner & CityPlanner::operator=(const GameCore::AI::CityPlann
 
 // Linux XP2 RVA 0x21d6600
 int CityPlanner::GetTurnsSinceLastCityFounding() const { return m_turnsSinceCityFounding; }
+
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& CityPlanner::wonderPreferences() { return m_wonderPreferences; }
+
+bool CityPlanner::hasWonderPreference(unsigned type) const { return type < m_wonderPreferences.size(); }
+
+bool CityPlanner::hasDistrictPreference(unsigned type) const { return type < m_districtPreferences.size(); }
 
 } // namespace GameCore::AI

@@ -1,6 +1,8 @@
 #pragma once
 
 #include "PlayerAmountEffectFixture.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Player/Governors.hpp"
 
 #include "GameEffects/Factories/EffectFactory.hpp"

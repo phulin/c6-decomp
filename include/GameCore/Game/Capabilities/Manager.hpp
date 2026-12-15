@@ -86,7 +86,7 @@ public:
 
     void Initialize(const Simulation::Capabilities::Rules* rules);
     // Local convenience for resolved rules supplied by value.
-    void Initialize(const Simulation::Capabilities::Rules& rules) { Initialize(&rules); }
+    void Initialize(const Simulation::Capabilities::Rules& rules);
     void Initialize(const GameCore::Configuration::Game::Instance&);
     void IntializePlayerAllowances(const GameCore::Configuration::Game::Instance&);
     [[nodiscard]] const PlayerAllowances* GetSharedAllowance(const PlayerAllowances&);

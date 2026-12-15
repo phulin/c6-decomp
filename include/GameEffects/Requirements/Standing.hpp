@@ -51,8 +51,7 @@ struct LeadRule {
 
 class StandingRequirement : public RelationRequirement {
 public:
-    StandingRequirement(PlayerQueries queries, StandingQueries& data, LeadRule rule = {})
-        : RelationRequirement(std::move(queries), data.relations), data_(data), rule_(rule) {}
+    StandingRequirement(PlayerQueries queries, StandingQueries& data, LeadRule rule = {});
 protected:
     void SetThresholds(Int minimum, Int ratio_q8);
     bool Ratio(float context, float subject) const;
@@ -72,9 +71,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x237e960
 class PlayerExplorationLead final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x251be00
-    PlayerExplorationLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+    PlayerExplorationLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {});
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player);
@@ -88,9 +85,7 @@ public:
 // Linux XP2 RVA 0x2385b80
 class PlayerIncomeLead final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x252bd30
-    PlayerIncomeLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+    PlayerIncomeLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {});
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnTurnStarted(const Simulation::Requirements::PlayerView* player);
@@ -104,9 +99,7 @@ public:
 // Linux XP2 RVA 0x2388140
 class PlayerMilitaryStrengthLead final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x2534770
-    PlayerMilitaryStrengthLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+    PlayerMilitaryStrengthLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {});
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnTurnStarted(const Simulation::Requirements::PlayerView* player);
@@ -120,9 +113,7 @@ public:
 // Linux XP2 RVA 0x2389c70
 class PlayerYieldLead final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x2539250
-    PlayerYieldLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+    PlayerYieldLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {});
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnTurnStart(const Simulation::Requirements::PlayerView* player);
@@ -136,9 +127,7 @@ public:
 // Linux XP2 RVA 0x23bb8e0
 class PlayerHappinessLead final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x25c0630
-    PlayerHappinessLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+    PlayerHappinessLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {});
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnCityChanged(const Simulation::WorkerCityID* city);
@@ -152,9 +141,7 @@ public:
 // Linux XP2 RVA 0x23c29e0
 class PlayerPillageLead final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x25d0120
-    PlayerPillageLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+    PlayerPillageLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {});
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player);
@@ -168,9 +155,7 @@ public:
 // Linux XP2 RVA 0x23c2de0
 class PlayerPopulationLead final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x25d0930
-    PlayerPopulationLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+    PlayerPopulationLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {});
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPopulationChanged();
@@ -184,9 +169,7 @@ public:
 // Linux XP2 RVA 0x23c36b0
 class PlayerTourismLead final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x25d19c0
-    PlayerTourismLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+    PlayerTourismLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {});
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player);
@@ -200,9 +183,7 @@ public:
 // Linux XP2 RVA 0x23f2970
 class PlayerDiploVPLead final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x262eca0
-    PlayerDiploVPLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+    PlayerDiploVPLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {});
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player);
@@ -216,9 +197,7 @@ public:
 // Linux XP2 RVA 0x23f2d00
 class PlayerFavorLead final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x262f4b0
-    PlayerFavorLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+    PlayerFavorLead(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {});
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player);
@@ -232,9 +211,7 @@ public:
 // Linux XP2 RVA 0x237c200
 class PlayerBuiltWonder final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x2517500
-    PlayerBuiltWonder(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+    PlayerBuiltWonder(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {});
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -248,9 +225,7 @@ public:
 // Linux XP2 RVA 0x23bb2a0
 class PlayerGotGreatPerson final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x25bfe00
-    PlayerGotGreatPerson(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+    PlayerGotGreatPerson(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {});
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -264,9 +239,7 @@ public:
 // Linux XP2 RVA 0x23b83b0
 class PlayerCanEverEarnGreatPersonClass final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x25bbba0
-    PlayerCanEverEarnGreatPersonClass(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
+    PlayerCanEverEarnGreatPersonClass(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {});
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -296,9 +269,7 @@ private:
 // Linux XP2 RVA 0x23c4330
 class PlayerWallThreshold final : public Simulation::Requirements::StandingRequirement {
 public:
-    // Linux XP2 RVA 0x25d21c0
-    PlayerWallThreshold(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Int threshold_q8 = 0, bool above = true)
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, {.ratio_q8 = threshold_q8}), above_(above) {}
+    PlayerWallThreshold(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Int threshold_q8 = 0, bool above = true);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;

@@ -1,4 +1,5 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Game/NationalParks/Candidates.hpp"

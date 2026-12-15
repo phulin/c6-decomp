@@ -238,8 +238,9 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Congress/Manager.hpp"
-#include "GameCore/City/Growth.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/StartEra.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Techs.hpp"
 

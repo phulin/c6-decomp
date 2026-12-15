@@ -10,32 +10,19 @@ namespace GameCore::Definition {
 
 class HeroClass : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2296a70
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2239a40
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x20e32f0
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22dca70
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22dcfa0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_HeroClassTypeHash; }
-    // Linux XP2 RVA 0x265b000
-    [[nodiscard]] std::uint32_t GetArtifactGreatWorkTypeHash() const { return m_ArtifactGreatWorkTypeHash; }
-    // Linux XP2 RVA 0x265b140
-    [[nodiscard]] std::uint32_t GetCreationProjectTypeHash() const { return m_CreationProjectTypeHash; }
-    // Linux XP2 RVA 0x265b280
-    [[nodiscard]] std::uint32_t GetEpicGreatWorkTypeHash() const { return m_EpicGreatWorkTypeHash; }
-    // Linux XP2 RVA 0x2c2c140
-    [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
-    // Linux XP2 RVA 0x269ed80
-    [[nodiscard]] const Era* GetDiscoveryMinEraReference() const { return m_DiscoveryMinEraReference; }
-    // Linux XP2 RVA 0x2296a90
-    void SetDiscoveryMinEraReference(const Era* discoveryMinEraReference) { m_DiscoveryMinEraReference = discoveryMinEraReference; }
-    // Linux XP2 RVA 0x265a6a0
-    [[nodiscard]] const Unit* GetUnitReference() const { return m_UnitReference; }
-    // Linux XP2 RVA 0x2296ac0
-    void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] std::uint32_t GetArtifactGreatWorkTypeHash() const;
+    [[nodiscard]] std::uint32_t GetCreationProjectTypeHash() const;
+    [[nodiscard]] std::uint32_t GetEpicGreatWorkTypeHash() const;
+    [[nodiscard]] std::uint32_t GetUnitTypeHash() const;
+    [[nodiscard]] const Era* GetDiscoveryMinEraReference() const;
+    void SetDiscoveryMinEraReference(const Era* discoveryMinEraReference);
+    [[nodiscard]] const Unit* GetUnitReference() const;
+    void SetUnitReference(const Unit* unitReference);
 
     const char * GetTypeName() const;
     void SetArtifactGreatWorkType(const char * artifactGreatWorkType);

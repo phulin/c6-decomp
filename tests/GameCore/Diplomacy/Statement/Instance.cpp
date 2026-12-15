@@ -1,4 +1,8 @@
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
+#include "GameCore/Reporting/Notification/DiplomacySession.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "GameCore/Congress/Manager.hpp"

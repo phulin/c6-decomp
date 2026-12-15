@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Activation.hpp"
 #include "GameEffects/Effects/CityRemoveOtherReligions.hpp"
 #include "GameCore/City/Transfer.hpp"
 

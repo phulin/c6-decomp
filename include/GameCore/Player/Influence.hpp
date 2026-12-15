@@ -35,24 +35,15 @@ struct Government {
     const GameCore::Definition::Policy* unlock = nullptr;
     const GameCore::Definition::Civic* prerequisite = nullptr;
 
-    // Linux XP2 RVA 0x2036410
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return collection_index; }
-    // Linux XP2 RVA 0x203c740
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return hash; }
-    // Linux XP2 RVA 0x231c330
-    [[nodiscard]] const char* GetTypeName() const { return type.c_str(); }
-    // Linux XP2 RVA 0x203afb0
-    [[nodiscard]] const char* GetGovernmentType() const { return type.c_str(); }
-    // Linux XP2 RVA 0x2a80f70
-    [[nodiscard]] std::uint32_t GetGovernmentTypeHash() const { return hash; }
-    // Linux XP2 RVA 0x2849cb0
-    [[nodiscard]] const char* GetTier() const { return tier ? tier->c_str() : nullptr; }
-    // Linux XP2 RVA 0x21d5b70
-    [[nodiscard]] const Slots& GetGovernmentSlotsReference() const { return slots; }
-    // Linux XP2 RVA 0x2a80ee0
-    [[nodiscard]] const GameCore::Definition::Policy* GetPolicyToUnlockReference() const { return unlock; }
-    // Linux XP2 RVA 0x2a80f80
-    [[nodiscard]] const GameCore::Definition::Civic* GetPrereqCivicReference() const { return prerequisite; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] const char* GetTypeName() const;
+    [[nodiscard]] const char* GetGovernmentType() const;
+    [[nodiscard]] std::uint32_t GetGovernmentTypeHash() const;
+    [[nodiscard]] const char* GetTier() const;
+    [[nodiscard]] const Slots& GetGovernmentSlotsReference() const;
+    [[nodiscard]] const GameCore::Definition::Policy* GetPolicyToUnlockReference() const;
+    [[nodiscard]] const GameCore::Definition::Civic* GetPrereqCivicReference() const;
 
     [[nodiscard]] std::int32_t GetInfluencePointsPerTurn() const;
     [[nodiscard]] std::int32_t GetInfluencePointsThreshold() const;

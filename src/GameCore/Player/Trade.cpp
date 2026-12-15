@@ -1,4 +1,6 @@
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "../Trade/PlayerState.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -6,7 +8,7 @@
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Yields.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "Simulation/Economic.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Boost/Manager.hpp"
@@ -3562,6 +3564,11 @@ AutoVariableString Vertex::toString() const {
     0x2bf85d0: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2bf8580);
+}
+
+bool Vertex::operator<(Vertex other) const {
+    if (kind != other.kind) return kind < other.kind;
+    return city.owner == other.city.owner ? city.id < other.city.id : city.owner < other.city.owner;
 }
 
 } // namespace GameCore::Trade

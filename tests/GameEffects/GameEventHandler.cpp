@@ -1,4 +1,6 @@
+#include "GameCore/City/Districts/Production.hpp"
 #include "EffectOwnerFixture.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/GameEventHandler.hpp"
 #include "GameEffects/Functions.hpp"
 #include "GameCore/Game/GreatPeople/Grants.hpp"

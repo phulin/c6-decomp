@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Trade.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "YieldEffectFixture.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"

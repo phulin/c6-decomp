@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/AI/VictorySupportFunctions.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/City/Transfer.hpp"

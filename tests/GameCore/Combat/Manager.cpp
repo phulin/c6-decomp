@@ -1,4 +1,6 @@
 #include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Rules/Manager.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/Game/StartingGrants.hpp"

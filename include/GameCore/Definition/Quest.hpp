@@ -23,24 +23,16 @@ public:
     std::optional<std::string> m_InstanceName{};
     std::optional<std::string> m_InstanceReward{};
 
-    // Linux XP2 RVA 0x2244330
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22f5940
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
-    // Linux XP2 RVA 0x2c97070
-    [[nodiscard]] const char* GetInstanceName() const { return m_InstanceName ? m_InstanceName->c_str() : nullptr; }
-    // Linux XP2 RVA 0x2c95780
-    [[nodiscard]] const char* GetInstanceReward() const { return m_InstanceReward ? m_InstanceReward->c_str() : nullptr; }
-    // Linux XP2 RVA 0x2c95760
-    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
-    // Linux XP2 RVA 0x2c957b0
-    [[nodiscard]] const char* GetReward() const { return m_Reward.c_str(); }
+    [[nodiscard]] const char* GetInstanceName() const;
+    [[nodiscard]] const char* GetInstanceReward() const;
+    [[nodiscard]] const char* GetName() const;
+    [[nodiscard]] const char* GetReward() const;
 
-    // Linux XP2 RVA 0x295ce10
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22f5e70
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_QuestTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetDescription(const char * description);
     void SetIconString(const char * iconString);

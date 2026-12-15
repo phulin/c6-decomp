@@ -1,4 +1,5 @@
 #include "ModifierObjectViews.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameEffects/Objects/PotentialTradeRoute.hpp"
 #include "EffectOwnerFixture.hpp"
 

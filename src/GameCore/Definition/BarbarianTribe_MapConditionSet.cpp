@@ -39,3 +39,37 @@ const char* BarbarianTribe_MapConditionSet::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2283c90
+    [[nodiscard]] std::int32_t BarbarianTribe_MapConditionSet::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2222bd0
+    void BarbarianTribe_MapConditionSet::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22acf20
+    void BarbarianTribe_MapConditionSet::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22ad450
+    [[nodiscard]] std::uint32_t BarbarianTribe_MapConditionSet::GetTypeHash() const { return m_MapConditionSetTypeHash; }
+
+    // Linux XP2 RVA 0x263d020
+    [[nodiscard]] std::uint32_t BarbarianTribe_MapConditionSet::GetMapConditionSetTypeHash() const { return m_MapConditionSetTypeHash; }
+
+    // Linux XP2 RVA 0x263cfe0
+    [[nodiscard]] std::int32_t BarbarianTribe_MapConditionSet::GetPriority() const { return m_Priority; }
+
+    // Linux XP2 RVA 0x2222be0
+    void BarbarianTribe_MapConditionSet::SetPriority(std::int32_t priority) { m_Priority = priority; }
+
+    // Linux XP2 RVA 0x263cfd0
+    [[nodiscard]] std::uint32_t BarbarianTribe_MapConditionSet::GetTribeTypeHash() const { return m_TribeTypeHash; }
+
+    // Linux XP2 RVA 0x2283cf0
+    void BarbarianTribe_MapConditionSet::SetTribeTypeReference(const BarbarianTribe* tribeTypeReference) { m_TribeTypeReference = tribeTypeReference; }
+
+    [[nodiscard]] const BarbarianTribe* BarbarianTribe_MapConditionSet::tribe_type_reference() const { return m_TribeTypeReference; }
+
+}

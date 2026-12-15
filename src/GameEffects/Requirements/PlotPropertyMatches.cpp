@@ -1,9 +1,13 @@
 #include "GameEffects/Requirements/PlotPropertyMatches.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Requirements/Scenario.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
 namespace GameEffects::Requirements {
+
+PlotPropertyMatches::PlotPropertyMatches(Simulation::Requirements::Scenario& data) : data_(&data) {}
 
 // Linux XP2 RVA 0x238ecb0
 void PlotPropertyMatches::GetTypeInfo(GameEffects::TypeInfo&) {}

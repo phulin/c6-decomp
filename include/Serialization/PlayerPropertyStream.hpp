@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Game/Initialization.hpp"
+#include "XP2/Types.hpp"
 #include "Serialization/PropertyStream.hpp"
 
 namespace Simulation::Initialization {

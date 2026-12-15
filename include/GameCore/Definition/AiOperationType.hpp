@@ -16,21 +16,14 @@ public:
     std::int32_t m_Value{};
     std::string m_OperationType{};
 
-    // Linux XP2 RVA 0x21143b0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22217f0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22a9280
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x206ddd0
-    [[nodiscard]] std::int32_t GetValue() const { return m_Value; }
-    // Linux XP2 RVA 0x2221800
-    void SetValue(std::int32_t value) { m_Value = value; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::int32_t GetValue() const;
+    void SetValue(std::int32_t value);
 
-    // Linux XP2 RVA 0x21143a0
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x20801f0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_OperationTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetOperationType(const char * operationType);
     AiOperationType();

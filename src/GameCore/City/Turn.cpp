@@ -1,3 +1,6 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Turn.hpp"
 #include "GameCore/Utilities/Estimates.hpp"
 #include "GameCore/City/Yields.hpp"

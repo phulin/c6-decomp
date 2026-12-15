@@ -1,4 +1,8 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -352,5 +356,26 @@ const char * Instance::GetName() const {
     */
     xp2::unimplemented(0x2920a90);
 }
+
+Instance::Instance(Simulation::DistrictWork& work, Simulation::DistrictConstruction::World* world)
+    : work(work), world(world) {}
+
+const eastl::vector<FixedPointT<8>>& Instance::PointChanges() const { return m_aGreatPersonPointChanges.m_value; }
+
+void Instance::ResetPointChanges(unsigned count) { m_aGreatPersonPointChanges.m_value.assign(count, FixedPoint{}); }
+
+GameCore::Player::ComponentID Instance::GetComponentID(const GameCore::Map::Improvement::Yields& plots) const { return work.GetComponentID(plots); }
+
+unsigned Instance::GetCityID() const { return work.GetCityID(); }
+
+int Instance::GetType() const { return work.GetType(); }
+
+int Instance::GetOwner(const GameCore::Map::Improvement::Yields& plots) const { return work.GetOwner(plots); }
+
+const GameCore::Map::IInstance::Plot* Instance::GetPlot(const GameCore::Map::IInstance& map) const { return work.GetPlot(map); }
+
+std::size_t Instance::YieldCount() const { return m_aYieldChanges.m_value.values.size(); }
+
+const eastl::vector<AdjacencyBonusMirror>& Instance::AdjacencyMirrors() const { return m_aYieldAdjacencyMirrors.m_value; }
 
 } // namespace GameCore::District

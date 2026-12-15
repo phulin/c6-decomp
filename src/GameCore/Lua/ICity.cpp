@@ -1,4 +1,5 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Lua/ICity.hpp"
@@ -492,5 +493,11 @@ int32_t ICity::lSetName(lua_State * L) {
     */
     xp2::unimplemented(0x2ca2170);
 }
+
+// Linux XP2 RVA 0x2ca12e0
+const char* ICity::GetTypeName() { return "City"; }
+
+// Linux XP2 RVA 0x2ca1460
+void ICity::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 
 } // namespace GameCore::Lua

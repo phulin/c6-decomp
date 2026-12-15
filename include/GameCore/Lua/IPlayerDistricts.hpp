@@ -7,11 +7,9 @@ namespace GameCore::Lua {
 
 class IPlayerDistricts : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerDistricts, GameCore::Player::Districts> {
 public:
-    // Linux XP2 RVA 0x2cd6200
-    static const char* GetTypeName() { return "CachePlayerDistricts"; }
+    static const char* GetTypeName();
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x2cd9810
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cd98d0

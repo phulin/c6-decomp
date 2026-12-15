@@ -35,3 +35,9 @@ GameCore::Player::ComponentID CityContainer::GetCity(int x, int y) const {
 }
 
 } // namespace GameCore::Map
+
+namespace Simulation::Map {
+
+LiveCityMap::LiveCityMap(const GameCore::Map::Improvement::Yields& rules) : yields(rules) {}
+
+} // namespace Simulation::Map

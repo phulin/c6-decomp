@@ -30,8 +30,7 @@ protected:
     // XP2 declaration 0x2cd0cc0
     static int32_t lSendNotification(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce98d0
-    static const char* GetInstanceName() { return "NotificationManager"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

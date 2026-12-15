@@ -19,20 +19,14 @@ public:
     std::string m_TribeType{};
     std::string m_UnitType{};
 
-    // Linux XP2 RVA 0x2222970
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ac900
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2222980
-    void SetNumber(std::int32_t number) { m_Number = number; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetNumber(std::int32_t number);
 
-    // Linux XP2 RVA 0x28298d0
-    [[nodiscard]] const char* GetUnitType() const { return m_UnitType.c_str(); }
+    [[nodiscard]] const char* GetUnitType() const;
 
-    // Linux XP2 RVA 0x28298e0
-    [[nodiscard]] std::int32_t GetNumber() const { return m_Number; }
-    // Linux XP2 RVA 0x28298b0
-    [[nodiscard]] std::uint32_t GetTribeTypeHash() const { return m_TribeTypeHash; }
+    [[nodiscard]] std::int32_t GetNumber() const;
+    [[nodiscard]] std::uint32_t GetTribeTypeHash() const;
 
     void SetTribeType(const char * tribeType);
     void SetUnitType(const char * unitType);

@@ -136,4 +136,10 @@ int32_t IPlayerVisibility::lGetNumRevealedHexes(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cdeed0
+void IPlayerVisibility::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2cdf260
+const char* IPlayerVisibility::GetTypeName() { return "PlayerVisibility"; }
+
 } // namespace GameCore::Lua

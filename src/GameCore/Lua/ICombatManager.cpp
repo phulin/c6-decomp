@@ -1904,4 +1904,7 @@ int ICombatManager::SimulateAttackInto_Internal(lua_State * L, int iAttacker, in
     xp2::unimplemented(0x2ca7b30);
 }
 
+// Linux XP2 RVA 0x2ce9850
+const char* ICombatManager::GetInstanceName() { return "CombatManager"; }
+
 } // namespace GameCore::Lua

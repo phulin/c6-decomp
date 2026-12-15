@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/City/GrowthSources.hpp"
 #include "GameCore/Player/Resources.hpp"
 
 #include <cstddef>

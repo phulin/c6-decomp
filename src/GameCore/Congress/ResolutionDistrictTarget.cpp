@@ -306,4 +306,7 @@ Serialization::IStream & ResolutionDistrictTarget::Read(Serialization::IStream &
     xp2::unimplemented(0x2c5a620);
 }
 
+// Linux XP2 RVA 0x2c59fb0
+const char* ResolutionDistrictTarget::GetResolutionTypeString() const { return "DistrictType"; }
+
 } // namespace GameCore::Congress

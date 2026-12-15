@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AttachModifierToAdjacentPlotUnits.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameEffects/ObjectInterfaces.hpp"

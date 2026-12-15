@@ -284,7 +284,7 @@ struct GreatPeople : Simulation::GreatPeople::Timeline {
     std::vector<Simulation::GreatPeople::Era> eras{};
     std::vector<Simulation::GreatPeople::PointRule> district_rules{}, citizen_rules{}, building_rules{};
     std::vector<Simulation::GreatPeople::MapLimit> map_limits{};
-    std::span<const Simulation::ProjectDefinition> projects{};
+    std::span<const GameCore::Definition::Project> projects{};
     std::vector<Simulation::GreatPeople::ProjectPointRule> project_rules{}; // Reference order, null class for unresolved rows.
     std::vector<Simulation::GreatPeople::Int> belief_classes{};
     bool has_game = true, has_map_definition = true;

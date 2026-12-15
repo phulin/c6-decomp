@@ -1,7 +1,8 @@
 #pragma once
 
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Rules/Manager.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 

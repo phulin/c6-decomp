@@ -26,7 +26,7 @@ public:
     std::array<TurnNotifications*, 64> notifications{};
     // A bound empty list still checks diplomacy and engine unready requests.
     std::array<std::vector<GameCore::Unit::Operations::Manager*>*, 64> automation{};
-    virtual bool EngineWantsUnready(std::int32_t) { return false; }
+    virtual bool EngineWantsUnready(std::int32_t);
     std::uint64_t ai_turn_time = 0;
     std::uint32_t ai_turns = 0;
     void TurnComplete(double seconds);
@@ -34,38 +34,32 @@ public:
     void ResetAccumulatedTurnTime() noexcept;
 
     virtual ~TurnEffects() = default;
-    virtual void EngineRequest(std::uint32_t) {}
-    virtual bool ApproveTurnUnready(std::int32_t, std::uint32_t) { return false; }
-    virtual std::span<const UnitDecision> Decisions(std::int32_t id) {
-        return notifications[id] ? notifications[id]->decisions.units : std::span<const UnitDecision>{};
-    }
-    virtual bool HasOutOfTurnProcessing(std::int32_t) { return false; }
-    virtual void ValidatePending(std::int32_t) {}
-    virtual bool HasPendingSessionStatements(std::int32_t, std::int32_t) { return false; }
-    virtual bool HasPendingControlStatements(std::int32_t, std::int32_t) { return false; }
-    virtual bool HasPendingAction(std::int32_t, std::int32_t) { return false; }
-    virtual bool HasPendingDeal(std::int32_t, std::int32_t) { return false; }
-    virtual bool HasOpenControlSession(std::int32_t) { return false; }
-    virtual bool HasOpenSession(std::int32_t, std::int32_t) { return false; }
-    virtual void WaitForJobs() { global_ai.WaitForJobs(); }
-    virtual bool IsAtWarWithHumans(std::int32_t) { return false; }
-    virtual void TurnModeNotification(std::int32_t, std::uint32_t) {}
-    virtual std::uint32_t PhaseCityCount(std::int32_t id) {
-        return managers[id] ? managers[id]->effects.CityOrder().size() : 0;
-    }
-    virtual std::uint32_t PhaseUnitCount(std::int32_t id) {
-        return managers[id] ? managers[id]->effects.UnitOrder().size() : 0;
-    }
-    virtual bool HasPhaseBlocker(std::int32_t, std::uint32_t) { return false; }
+    virtual void EngineRequest(std::uint32_t);
+    virtual bool ApproveTurnUnready(std::int32_t, std::uint32_t);
+    virtual std::span<const UnitDecision> Decisions(std::int32_t id);
+    virtual bool HasOutOfTurnProcessing(std::int32_t);
+    virtual void ValidatePending(std::int32_t);
+    virtual bool HasPendingSessionStatements(std::int32_t, std::int32_t);
+    virtual bool HasPendingControlStatements(std::int32_t, std::int32_t);
+    virtual bool HasPendingAction(std::int32_t, std::int32_t);
+    virtual bool HasPendingDeal(std::int32_t, std::int32_t);
+    virtual bool HasOpenControlSession(std::int32_t);
+    virtual bool HasOpenSession(std::int32_t, std::int32_t);
+    virtual void WaitForJobs();
+    virtual bool IsAtWarWithHumans(std::int32_t);
+    virtual void TurnModeNotification(std::int32_t, std::uint32_t);
+    virtual std::uint32_t PhaseCityCount(std::int32_t id);
+    virtual std::uint32_t PhaseUnitCount(std::int32_t id);
+    virtual bool HasPhaseBlocker(std::int32_t, std::uint32_t);
     virtual void BeginPlayerTurn(std::int32_t player) = 0;
     virtual void BeginWorldTurn(std::int32_t turn) = 0;
     virtual void BeginPhase(std::int32_t phase) = 0;
-    virtual void BeginPhase(std::uint32_t, std::int32_t phase) { BeginPhase(phase); }
+    virtual void BeginPhase(std::uint32_t, std::int32_t phase);
     virtual void DoTurnActivate(std::int32_t player, bool first) = 0;
     virtual void DoTurn(std::int32_t player) = 0;
     virtual void DoInactiveAITurn(std::int32_t player) = 0;
     virtual void ReportTurn(TurnReport report) = 0;
-    virtual void ReportLastTurnPhaseType(std::uint32_t, GameCore::Configuration::Game::Instance&) {}
+    virtual void ReportLastTurnPhaseType(std::uint32_t, GameCore::Configuration::Game::Instance&);
     virtual std::int32_t EndTurnBlockingState(std::int32_t player, bool refresh) = 0;
     virtual bool IsDoneTurn(std::int32_t npc) = 0;
     virtual void DoSetTurnComplete(std::int32_t player, std::uint32_t reason) = 0;

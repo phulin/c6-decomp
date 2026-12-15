@@ -1,4 +1,5 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 
 #include "GameCore/Game/RandomEvents.hpp"
@@ -2001,6 +2002,11 @@ void RiverDataModel::Destruct() {
     0x2de4ddd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2de4d20);
+}
+
+// Linux XP2 RVA 0x2a13640
+const Instance* Manager::GetRiverInstanceForFloodplain(Simulation::MapTurn::Id plot) const {
+    return GetRiverModel().GetRiverInstanceForFloodplain(plot);
 }
 
 } // namespace GameCore::Map::River

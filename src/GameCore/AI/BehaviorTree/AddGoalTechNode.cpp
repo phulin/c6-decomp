@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/AddGoalTechNode.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Control/CivicResearchContract.hpp"

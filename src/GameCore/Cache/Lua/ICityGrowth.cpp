@@ -442,4 +442,10 @@ int32_t ICityGrowth::lGetHappinessNonFoodYieldModifier(lua_State * L) {
     xp2::unimplemented(0x277ba10);
 }
 
+// Linux XP2 RVA 0x2773e70
+const char* ICityGrowth::GetTypeName() { return "CacheCityGrowth"; }
+
+// Linux XP2 RVA 0x277b0d0
+void ICityGrowth::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

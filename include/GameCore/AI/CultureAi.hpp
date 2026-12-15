@@ -38,20 +38,15 @@ private:
 public:
     GameCore::FixedPoint CivicValue(GameCore::CivicTypes civic) const;
     CultureAi();
-    CultureAi_GreatWorks& greatWorkManager() { return m_greatWorkManager.m_value; }
+    CultureAi_GreatWorks& greatWorkManager();
     ~CultureAi();
     void Uninitialize();
     void Initialize(GameCore::Player::Instance * player);
-    bool boundTo(const Player::Instance& player) const { return m_player.get() == &player; }
+    bool boundTo(const Player::Instance& player) const;
     GameCore::Player::Culture & GetCulture();
     const GameCore::Player::Culture & GetCulture() const;
-    void BindAnalysis(Player::Instance& player, CivicAnalysis::Rows&& rows) {
-        m_player = &player;
-        m_civicAnalyzers.m_value = std::move(rows);
-    }
-    bool HasAnalysis(CivicTypes civic) const {
-        return static_cast<unsigned>(civic) < m_civicAnalyzers.m_value.size();
-    }
+    void BindAnalysis(Player::Instance& player, CivicAnalysis::Rows&& rows);
+    bool HasAnalysis(CivicTypes civic) const;
     int EstimatedTimeToResearch(GameCore::CivicTypes civic) const;
     void IncreasePriority(GameCore::CivicTypes civic, GameCore::FixedPoint amount);
     GameCore::FixedPoint GetValueOfPolicy(GameCore::PolicyTypes policy) const;

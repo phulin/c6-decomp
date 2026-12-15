@@ -19,23 +19,15 @@ public:
     std::string m_YieldType{};
     const Yield* m_YieldReference{};
 
-    // Linux XP2 RVA 0x23232d0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2272840
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x230bca0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2272850
-    void SetYieldChange(std::int32_t yieldChange) { m_YieldChange = yieldChange; }
-    // Linux XP2 RVA 0x23232f0
-    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetYieldChange(std::int32_t yieldChange);
+    void SetYieldReference(const Yield* yieldReference);
 
-    // Linux XP2 RVA 0x2bf69e0
-    [[nodiscard]] std::uint32_t GetTerrainTypeHash() const { return m_TerrainTypeHash; }
-    // Linux XP2 RVA 0x2bf6a10
-    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
-    // Linux XP2 RVA 0x2bf69f0
-    [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
+    [[nodiscard]] std::uint32_t GetTerrainTypeHash() const;
+    [[nodiscard]] std::int32_t GetYieldChange() const;
+    [[nodiscard]] std::uint32_t GetYieldTypeHash() const;
 
     void SetTerrainType(const char * terrainType);
     void SetYieldType(const char * yieldType);

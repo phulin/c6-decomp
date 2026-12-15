@@ -10,32 +10,19 @@ namespace GameCore::Definition {
 
 class StrategyCondition : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x23213d0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2270510
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2309340
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x21dd4b0
-    [[nodiscard]] std::uint32_t GetConditionFunctionHash() const { return m_ConditionFunctionHash; }
-    // Linux XP2 RVA 0x21dd510
-    [[nodiscard]] bool IsDisqualifier() const { return m_Disqualifier; }
-    // Linux XP2 RVA 0x2270520
-    void SetIsDisqualifier(bool disqualifier) { m_Disqualifier = disqualifier; }
-    // Linux XP2 RVA 0x21dd500
-    [[nodiscard]] bool IsExclusive() const { return m_Exclusive; }
-    // Linux XP2 RVA 0x2270530
-    void SetIsExclusive(bool exclusive) { m_Exclusive = exclusive; }
-    // Linux XP2 RVA 0x21dd520
-    [[nodiscard]] bool IsForbidden() const { return m_Forbidden; }
-    // Linux XP2 RVA 0x2270540
-    void SetIsForbidden(bool forbidden) { m_Forbidden = forbidden; }
-    // Linux XP2 RVA 0x21dd4c0
-    [[nodiscard]] std::int32_t GetThresholdValue() const { return m_ThresholdValue; }
-    // Linux XP2 RVA 0x2270550
-    void SetThresholdValue(std::int32_t thresholdValue) { m_ThresholdValue = thresholdValue; }
-    // Linux XP2 RVA 0x2321e60
-    void SetStrategyReference(const Strategy* strategyReference) { m_StrategyReference = strategyReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetConditionFunctionHash() const;
+    [[nodiscard]] bool IsDisqualifier() const;
+    void SetIsDisqualifier(bool disqualifier);
+    [[nodiscard]] bool IsExclusive() const;
+    void SetIsExclusive(bool exclusive);
+    [[nodiscard]] bool IsForbidden() const;
+    void SetIsForbidden(bool forbidden);
+    [[nodiscard]] std::int32_t GetThresholdValue() const;
+    void SetThresholdValue(std::int32_t thresholdValue);
+    void SetStrategyReference(const Strategy* strategyReference);
 
     const char * GetStringValue() const;
     void SetConditionFunction(const char * conditionFunction);
@@ -45,7 +32,7 @@ public:
     virtual ~StrategyCondition();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
-    [[nodiscard]] const Strategy* strategy_reference() const { return m_StrategyReference; }
+    [[nodiscard]] const Strategy* strategy_reference() const;
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

@@ -15,8 +15,7 @@ class ReadWriteLock {
     friend struct String::PaletteLifetimeTest;
     alignas(64) volatile std::int32_t m_iLock;
 public:
-    // Linux XP2 RVA 0x290da30
-    ReadWriteLock() : m_iLock(0) {}
+    ReadWriteLock();
 };
 
 } // namespace Platform

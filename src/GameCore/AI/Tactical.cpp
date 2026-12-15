@@ -1,4 +1,5 @@
 #include "GameCore/AI/Tactical.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/AI/CombatOrders.hpp"
@@ -4577,5 +4578,11 @@ int Tactical::EstimateDamageToTarget(const GameCore::AI::AiTarget & target, cons
     */
     xp2::unimplemented(0x21a1020);
 }
+
+const MoveList& Tactical::priorities() const { return m_prioritizedMoves.m_value; }
+
+const IdList& Tactical::remainingUnits() const { return m_CurrentTurnUnits; }
+
+const IdList& Tactical::usedUnits() const { return m_usedUnits; }
 
 } // namespace GameCore::AI

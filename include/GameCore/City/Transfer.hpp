@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/AI/TradeItem.hpp"
+#include "Simulation/Initialization/Types.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/StateVector.hpp"
 #include "GameCore/AI/ActionEvalVector.hpp"
@@ -17,11 +18,19 @@
 #include <EASTL/vector.h>
 
 #include "GameCore/Diplomacy/Manager.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Yields.hpp"
+#include "GameCore/City/Turn.hpp"
+#include "Simulation/PlotYield/PropertyMap.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
+#include <set>
 #include <vector>
 
+namespace GameCore::City { struct Placement; }
+namespace Simulation::FoundCity { struct Player; }
+namespace Simulation { struct PlayerBuildingProduction; struct BuildingDefinition; }
 namespace Simulation::CityCommandRequests { struct Parameters; struct Destroy; }
 namespace Simulation { struct CityCommandContext; }
 namespace GameCore::Map::Improvement { struct Builder; }

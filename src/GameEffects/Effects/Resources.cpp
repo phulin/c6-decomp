@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Resources.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definitions/Functions.hpp"

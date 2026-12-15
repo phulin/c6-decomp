@@ -4,7 +4,7 @@
 
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Influence.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Initialization/Types.hpp"
 #include "GameCore/Player/Resources.hpp"
 
 #include <functional>
@@ -14,6 +14,7 @@
 #include <string_view>
 #include <vector>
 
+namespace Simulation::Initialization { struct StartingGrants; }
 namespace GameCore::Map::Improvement { struct Builder; }
 namespace GameCore::Player { struct Congress; }
 namespace GameCore::City { struct Instance; }

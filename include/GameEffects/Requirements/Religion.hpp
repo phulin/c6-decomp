@@ -41,7 +41,7 @@ struct ReligionQueries {
 
 class ReligionRequirement : public GameEffects::Requirements::SimpleRequirement {
 public:
-    explicit ReligionRequirement(ReligionQueries& queries) : queries_(queries) {}
+    explicit ReligionRequirement(ReligionQueries& queries);
     ~ReligionRequirement() override;
 protected:
     const GameCore::Player::Religion* Player(const Object&) const;
@@ -59,8 +59,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x2384dd0
 class PlayerHasPantheon final : public Simulation::Requirements::ReligionRequirement {
 public:
-    // Linux XP2 RVA 0x2528cb0
-    explicit PlayerHasPantheon(Simulation::Requirements::ReligionQueries& queries) : Simulation::Requirements::ReligionRequirement(queries) {}
+    explicit PlayerHasPantheon(Simulation::Requirements::ReligionQueries& queries);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnCityChangedPantheon(const Simulation::Requirements::ReligionCity*, std::int32_t, std::int32_t);
@@ -74,8 +73,7 @@ public:
 // Linux XP2 RVA 0x2374c70
 class CityFollowsPantheon final : public Simulation::Requirements::ReligionRequirement {
 public:
-    // Linux XP2 RVA 0x24fe310
-    explicit CityFollowsPantheon(Simulation::Requirements::ReligionQueries& queries) : Simulation::Requirements::ReligionRequirement(queries) {}
+    explicit CityFollowsPantheon(Simulation::Requirements::ReligionQueries& queries);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnCityChangedPantheon(const Simulation::Requirements::ReligionCity*, std::int32_t, std::int32_t);
@@ -89,8 +87,7 @@ public:
 // Linux XP2 RVA 0x2374ea0
 class CityFollowsReligion final : public Simulation::Requirements::ReligionRequirement {
 public:
-    // Linux XP2 RVA 0x24fed20
-    explicit CityFollowsReligion(Simulation::Requirements::ReligionQueries& queries) : Simulation::Requirements::ReligionRequirement(queries) {}
+    explicit CityFollowsReligion(Simulation::Requirements::ReligionQueries& queries);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnCityChangedReligion(const Simulation::Requirements::ReligionCity*, std::int32_t, std::int32_t);
@@ -104,8 +101,7 @@ public:
 // Linux XP2 RVA 0x2379d40
 class FoundedNoReligion final : public Simulation::Requirements::ReligionRequirement {
 public:
-    // Linux XP2 RVA 0x250dbb0
-    explicit FoundedNoReligion(Simulation::Requirements::ReligionQueries& queries) : Simulation::Requirements::ReligionRequirement(queries) {}
+    explicit FoundedNoReligion(Simulation::Requirements::ReligionQueries& queries);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnReligionFounded(std::int32_t, std::int32_t);
@@ -119,8 +115,7 @@ public:
 // Linux XP2 RVA 0x23bb020
 class PlayerFoundedNoReligion final : public Simulation::Requirements::ReligionRequirement {
 public:
-    // Linux XP2 RVA 0x25bf5f0
-    explicit PlayerFoundedNoReligion(Simulation::Requirements::ReligionQueries& queries) : Simulation::Requirements::ReligionRequirement(queries) {}
+    explicit PlayerFoundedNoReligion(Simulation::Requirements::ReligionQueries& queries);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnReligionFounded(std::int32_t, std::int32_t);
@@ -134,9 +129,7 @@ public:
 // Linux XP2 RVA 0x237f360
 class PlayerFoundedReligionWithBelief final : public Simulation::Requirements::ReligionRequirement {
 public:
-    // Linux XP2 RVA 0x251da50
-    PlayerFoundedReligionWithBelief(Simulation::Requirements::ReligionQueries& queries, std::int32_t belief = -1)
-        : Simulation::Requirements::ReligionRequirement(queries), belief_(belief) {}
+    PlayerFoundedReligionWithBelief(Simulation::Requirements::ReligionQueries& queries, std::int32_t belief = -1);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnBeliefAddedToReligion(std::int32_t, std::int32_t, std::int32_t);
@@ -152,8 +145,7 @@ public:
 // Linux XP2 RVA 0x237f040
 class PlayerFoundedOurReligion final : public Simulation::Requirements::ReligionRequirement {
 public:
-    // Linux XP2 RVA 0x251d240
-    explicit PlayerFoundedOurReligion(Simulation::Requirements::ReligionQueries& queries) : Simulation::Requirements::ReligionRequirement(queries) {}
+    explicit PlayerFoundedOurReligion(Simulation::Requirements::ReligionQueries& queries);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnCityChangesReligion(const Simulation::Requirements::ReligionCity*, std::int32_t, std::int32_t);
@@ -167,8 +159,7 @@ public:
 // Linux XP2 RVA 0x2387510
 class PlayerMajorityReligionIsOwner final : public Simulation::Requirements::ReligionRequirement {
 public:
-    // Linux XP2 RVA 0x2532f10
-    explicit PlayerMajorityReligionIsOwner(Simulation::Requirements::ReligionQueries& queries) : Simulation::Requirements::ReligionRequirement(queries) {}
+    explicit PlayerMajorityReligionIsOwner(Simulation::Requirements::ReligionQueries& queries);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnCityChangedReligion(const Simulation::Requirements::ReligionCity*, std::int32_t, std::int32_t);
@@ -182,8 +173,7 @@ public:
 // Linux XP2 RVA 0x2388c80
 class PlayerReligionReceived final : public Simulation::Requirements::ReligionRequirement {
 public:
-    // Linux XP2 RVA 0x2536790
-    explicit PlayerReligionReceived(Simulation::Requirements::ReligionQueries& queries) : Simulation::Requirements::ReligionRequirement(queries) {}
+    explicit PlayerReligionReceived(Simulation::Requirements::ReligionQueries& queries);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnCityChangedReligion(const Simulation::Requirements::ReligionCity*, std::int32_t, std::int32_t);
@@ -197,9 +187,7 @@ public:
 // Linux XP2 RVA 0x2388990
 class PlayerReligionNotReceived final : public Simulation::Requirements::ReligionRequirement {
 public:
-    // Linux XP2 RVA 0x2535f80
-    PlayerReligionNotReceived(Simulation::Requirements::ReligionQueries& queries, std::int32_t founding_delay_q8 = 0)
-        : Simulation::Requirements::ReligionRequirement(queries), delay_(founding_delay_q8 >> 8) {}
+    PlayerReligionNotReceived(Simulation::Requirements::ReligionQueries& queries, std::int32_t founding_delay_q8 = 0);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnCityChangedReligion(const Simulation::Requirements::ReligionCity*, std::int32_t, std::int32_t);

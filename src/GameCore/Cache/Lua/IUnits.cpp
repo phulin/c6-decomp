@@ -1169,4 +1169,7 @@ int32_t IUnits::lGetLayerCount(lua_State * L) {
 // Linux XP2 RVA 0x27b5bc0
 IUnits::IUnits() = default;
 
+// Linux XP2 RVA 0x27b5e10
+const char* IUnits::GetInstanceName() { return "Units"; }
+
 } // namespace GameCore::Cache::Lua

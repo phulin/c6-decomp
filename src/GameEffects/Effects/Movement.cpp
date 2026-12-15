@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Movement.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Definition/Collections.hpp"

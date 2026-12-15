@@ -1,7 +1,13 @@
 #pragma once
 
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Simulation/PlayerDecisions.hpp"
 
+#include <functional>
+#include <optional>
+
+namespace GameCore::Reporting::Notification { struct Instance; struct PromoteUnit; }
 namespace GameCore::Congress { struct Manager; }
 namespace GameCore::Game { struct Eras; }
 namespace GameCore::Player { struct Governors; }

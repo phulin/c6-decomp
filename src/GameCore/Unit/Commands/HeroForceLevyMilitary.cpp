@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Commands/HeroForceLevyMilitary.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 
 #include "HeroCommandState.hpp"

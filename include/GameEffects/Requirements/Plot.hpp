@@ -97,7 +97,7 @@ struct PlotSubscriptions {
 // Shared simulator bindings carry no virtual slots in the requirement hierarchy.
 class PlotBindings {
 protected:
-    explicit PlotBindings(PlotConditions& data) : data_(data) {}
+    explicit PlotBindings(PlotConditions& data);
     using Plot = GameCore::Map::IInstance::Plot;
     using Int = std::int32_t;
     using Hash = std::uint32_t;
@@ -121,7 +121,7 @@ protected:
 
 class PlotLeaf : public GameEffects::Requirements::PlotRequirement, protected PlotBindings {
 public:
-    explicit PlotLeaf(PlotConditions& data) : GameEffects::Requirements::PlotRequirement(data.subject), PlotBindings(data) {}
+    explicit PlotLeaf(PlotConditions& data);
     ~PlotLeaf() override;
 protected:
     void RefreshPlot(const Plot*);
@@ -146,8 +146,7 @@ private:
 };
 
 struct PlotAdjacentFeatureTypeMatches final : AdjacentPlotRequirement {
-    // Linux XP2 RVA 0x253a360
-    explicit PlotAdjacentFeatureTypeMatches(Simulation::Requirements::PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    explicit PlotAdjacentFeatureTypeMatches(Simulation::Requirements::PlotConditions& data);
     ~PlotAdjacentFeatureTypeMatches() override;
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
@@ -214,8 +213,7 @@ public:
 // Linux XP2 RVA 0x238ce70
 // Linux XP2 RVA 0x238cf00
 struct PlotFeatureTagMatches final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x2541d10
-    explicit PlotFeatureTagMatches(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotFeatureTagMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
     void OnFeaturePlacedOrRemoved();
@@ -230,8 +228,7 @@ public:
 // Linux XP2 RVA 0x238d190
 // Linux XP2 RVA 0x238d210
 struct PlotFeatureTypeMatches final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x2542570
-    explicit PlotFeatureTypeMatches(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotFeatureTypeMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
     void OnFeaturePlacedOrRemoved(Int feature);
@@ -337,8 +334,7 @@ public:
 // Linux XP2 RVA 0x23c7410
 // Linux XP2 RVA 0x23c7490
 struct PlotHasAnyFeature final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x25d7820
-    explicit PlotHasAnyFeature(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotHasAnyFeature(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
     void OnFeatureChanged(const Plot* plot, Int);
@@ -369,8 +365,7 @@ public:
 };
 
 struct PlotAdjacentImprovementTypeMatches final : AdjacentPlotRequirement {
-    // Linux XP2 RVA 0x253c220
-    explicit PlotAdjacentImprovementTypeMatches(Simulation::Requirements::PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    explicit PlotAdjacentImprovementTypeMatches(Simulation::Requirements::PlotConditions& data);
     ~PlotAdjacentImprovementTypeMatches() override;
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
@@ -384,8 +379,7 @@ public:
 };
 
 struct PlotAdjacentResourceClassTypeMatches final : AdjacentPlotRequirement {
-    // Linux XP2 RVA 0x253caa0
-    explicit PlotAdjacentResourceClassTypeMatches(Simulation::Requirements::PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    explicit PlotAdjacentResourceClassTypeMatches(Simulation::Requirements::PlotConditions& data);
     ~PlotAdjacentResourceClassTypeMatches() override;
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
@@ -401,8 +395,7 @@ public:
 // Linux XP2 RVA 0x238d4e0
 // Linux XP2 RVA 0x238d5b0
 struct PlotHasAnyImprovement final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x2542db0
-    explicit PlotHasAnyImprovement(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotHasAnyImprovement(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
@@ -417,8 +410,7 @@ public:
 struct PlotImprovementTypeMatches final : SimpleRequirement {
     using Plot = GameCore::Map::IInstance::Plot;
     using Int = std::int32_t;
-    // Linux XP2 RVA 0x25448d0
-    explicit PlotImprovementTypeMatches(Simulation::Requirements::PlotConditions& data) : data_(data) {}
+    explicit PlotImprovementTypeMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters& p) override;
     GameEffects::RequirementState Test() override;
@@ -436,8 +428,7 @@ public:
 // Linux XP2 RVA 0x238f520
 // Linux XP2 RVA 0x238f590
 struct PlotResourceClassTypeMatches final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x2549d10
-    explicit PlotResourceClassTypeMatches(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotResourceClassTypeMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
@@ -468,8 +459,7 @@ public:
 // Linux XP2 RVA 0x238f820
 // Linux XP2 RVA 0x238f890
 struct PlotResourceTypeMatches final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x254ad60
-    explicit PlotResourceTypeMatches(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotResourceTypeMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
@@ -484,8 +474,7 @@ public:
 // Linux XP2 RVA 0x238fbf0
 // Linux XP2 RVA 0x238fc50
 struct PlotResourceVisible final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x254b5c0
-    explicit PlotResourceVisible(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotResourceVisible(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
@@ -498,8 +487,7 @@ public:
 // Linux XP2 RVA 0x23c7970
 // Linux XP2 RVA 0x23c7a20
 struct PlotHasAnyResource final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x25d8060
-    explicit PlotHasAnyResource(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotHasAnyResource(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
@@ -513,8 +501,7 @@ public:
 // Linux XP2 RVA 0x2641a90
 // Linux XP2 RVA 0x2641bc0
 struct PlotImprovedResourceClassTypeMatches final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x2642a80
-    explicit PlotImprovedResourceClassTypeMatches(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotImprovedResourceClassTypeMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
@@ -529,8 +516,7 @@ public:
 };
 
 struct PlotAdjacentBuildingTypeMatches final : AdjacentPlotRequirement {
-    // Linux XP2 RVA 0x2539a90
-    explicit PlotAdjacentBuildingTypeMatches(Simulation::Requirements::PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    explicit PlotAdjacentBuildingTypeMatches(Simulation::Requirements::PlotConditions& data);
     ~PlotAdjacentBuildingTypeMatches() override;
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
@@ -544,8 +530,7 @@ public:
 };
 
 struct PlotAdjacentToWonder final : AdjacentPlotRequirement {
-    // Linux XP2 RVA 0x25404b0
-    explicit PlotAdjacentToWonder(Simulation::Requirements::PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    explicit PlotAdjacentToWonder(Simulation::Requirements::PlotConditions& data);
     ~PlotAdjacentToWonder() override;
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
@@ -571,8 +556,7 @@ public:
 };
 
 struct PlotAdjacentDistrictTypeMatches final : AdjacentPlotRequirement {
-    // Linux XP2 RVA 0x25d2a90
-    explicit PlotAdjacentDistrictTypeMatches(Simulation::Requirements::PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    explicit PlotAdjacentDistrictTypeMatches(Simulation::Requirements::PlotConditions& data);
     ~PlotAdjacentDistrictTypeMatches() override;
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
@@ -588,8 +572,7 @@ public:
 // Linux XP2 RVA 0x23c5ed0
 // Linux XP2 RVA 0x23c5fa0
 struct PlotDistrictIsFunctioning final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x25d5610
-    explicit PlotDistrictIsFunctioning(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotDistrictIsFunctioning(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
@@ -602,8 +585,7 @@ public:
 // Linux XP2 RVA 0x23c6480
 // Linux XP2 RVA 0x23c6560
 struct PlotDistrictTagMatches final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x25d5ea0
-    explicit PlotDistrictTagMatches(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotDistrictTagMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
@@ -619,8 +601,7 @@ public:
 // Linux XP2 RVA 0x23c6a60
 // Linux XP2 RVA 0x23c6b30
 struct PlotDistrictTypeMatches final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x25d6750
-    explicit PlotDistrictTypeMatches(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotDistrictTypeMatches(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
     GameEffects::RequirementState TestPlot(const Plot* plot) override;
@@ -636,8 +617,7 @@ public:
 // Linux XP2 RVA 0x23c6f10
 // Linux XP2 RVA 0x23c6fe0
 struct PlotHasAnyDistrict final : Simulation::Requirements::PlotLeaf {
-    // Linux XP2 RVA 0x25d6fe0
-    explicit PlotHasAnyDistrict(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotHasAnyDistrict(Simulation::Requirements::PlotConditions& data);
     static std::string_view GetTypeName();
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) override;
     GameEffects::RequirementState TestPlot(const Plot* plot) override;

@@ -1,6 +1,7 @@
 #include "GameCore/LuaUtility.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Map/Generator.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Script.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 

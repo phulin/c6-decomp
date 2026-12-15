@@ -1,6 +1,16 @@
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/IModifierObject.hpp"
 
+namespace Simulation::Modifiers {
+
+// Linux XP2 RVA 0x24249a0
+bool ObjectTypeId::operator==(const ObjectTypeId& other) const { return bytes == other.bytes; }
+
+// Linux XP2 RVA 0x24249f0
+bool ObjectTypeId::operator<(const ObjectTypeId& other) const { return bytes < other.bytes; }
+
+} // namespace Simulation::Modifiers
+
 namespace GameEffects {
 
 // Linux XP2 RVA 0x241cd60

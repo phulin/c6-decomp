@@ -2255,4 +2255,10 @@ int32_t ICityCulturalIdentity::lGetLoyaltyLevel(lua_State * L) {
     xp2::unimplemented(0x2779420);
 }
 
+// Linux XP2 RVA 0x2776b00
+void ICityCulturalIdentity::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2779b40
+const char* ICityCulturalIdentity::GetTypeName() { return "CacheCityCulturalIdentity"; }
+
 } // namespace GameCore::Cache::Lua

@@ -1,8 +1,9 @@
 #include "GameEffects/Effects/AdjustUnitEnableWallAttackWholeGame.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
-#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
 
 namespace GameEffects::Effects {
 

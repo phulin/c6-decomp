@@ -44,8 +44,7 @@ protected:
     static int32_t lIsSessionIDOpen(lua_State * L);
 public:
     IDiplomacyManager();
-    // Linux XP2 RVA 0x2781580
-    static const char* GetInstanceName() { return "DiplomacyManager"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Cache::Lua

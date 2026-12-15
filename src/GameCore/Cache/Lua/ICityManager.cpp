@@ -715,4 +715,7 @@ int32_t ICityManager::lIsDistrict(lua_State * L) {
 // Linux XP2 RVA 0x277c790
 ICityManager::ICityManager() = default;
 
+// Linux XP2 RVA 0x277c990
+const char* ICityManager::GetInstanceName() { return "CityManager"; }
+
 } // namespace GameCore::Cache::Lua

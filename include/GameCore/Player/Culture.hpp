@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/City/WorkerCityID.hpp"
 #include "Localization/String.hpp"
 
 #include "GameCore/Definition/CivicPrereq.hpp"
@@ -162,9 +163,7 @@ struct CivicNode {
 
     // Linux XP2 RVA 0x29773f0
     CivicNode() = default;
-    // Linux XP2 RVA 0x2977420
-    CivicNode(CivicTypes type, bool active, FixedPoint cost)
-        : m_eType(type), m_bActive(active), m_xCost(cost) {}
+    CivicNode(CivicTypes type, bool active, FixedPoint cost);
     // Linux XP2 RVA 0x297ae50
     ~CivicNode() = default;
     // Linux XP2 RVA 0x297b860
@@ -445,8 +444,6 @@ struct CultureBombTrigger {
 };
 
 }
-
-
 
 namespace GameCore::Player {
 

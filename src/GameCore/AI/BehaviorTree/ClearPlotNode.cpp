@@ -1,4 +1,6 @@
 #include "GameCore/AI/BehaviorTree/ClearPlotNode.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "BuilderSelection.hpp"
 #include "GameCore/Context/Globals.hpp"

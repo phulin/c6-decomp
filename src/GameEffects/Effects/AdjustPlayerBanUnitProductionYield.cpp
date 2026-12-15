@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/AdjustPlayerBanUnitProductionYield.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameCore/Unit/Promotions.hpp"

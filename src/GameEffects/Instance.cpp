@@ -1,4 +1,7 @@
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/Effects/CityFounding.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameEffects/Requirements/Plot.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameEffects/Collections/Combat.hpp"
@@ -22,6 +25,9 @@
 #include <stdexcept>
 
 namespace Simulation::Modifiers {
+
+// Linux XP2 RVA 0x233d5b0
+Validation::Validation(GameEffects::Instance& instance) : owner(instance) {}
 
 namespace {
 using Query = std::unique_ptr<Database::IDatabaseQuery1>;
@@ -61,6 +67,71 @@ std::uint16_t StackLimit(int value) {
 }
 
 namespace GameEffects {
+
+// Linux XP2 RVA 0x232eab0
+MetaDataProvider::MetaDataProvider(Instance& instance) : owner(instance) {}
+
+// Linux XP2 RVA 0x233b940
+TextProvider::TextProvider(Instance& instance) : owner(instance) {}
+
+// Linux XP2 RVA 0x23cab80
+DatabaseUtility::DatabaseUtility(ModifierSystem& m, RequirementSystem& r) : modifiers(m), requirements(r) {}
+
+Simulation::Modifiers::UnitServices* Instance::units() const { return units_.get(); }
+
+ObjectPool& Instance::pool() { return pool_; }
+
+const std::vector<Simulation::Modifiers::DynamicModifierType>& Instance::dynamicModifierTypes() const { return bindings_.modifiers.rows; }
+
+Simulation::Diplomacy::DiplomacyEffectContext* Instance::diplomacy() const { return bindings_.diplomacy; }
+
+// Linux XP2 RVA 0x23291c0
+ModifierSystem& Instance::GetModifierSystem() { return modifiers_; }
+
+// Linux XP2 RVA 0x23291d0
+const ModifierSystem& Instance::GetModifierSystem() const { return modifiers_; }
+
+// Linux XP2 RVA 0x23291e0
+RequirementSystem& Instance::GetRequirementSystem() { return requirements_; }
+
+// Linux XP2 RVA 0x23291f0
+const RequirementSystem& Instance::GetRequirementSystem() const { return requirements_; }
+
+// Linux XP2 RVA 0x2329220
+Simulation::Modifiers::GameEventHandler& Instance::GetGameEventHandler() { return events_; }
+
+// Linux XP2 RVA 0x2329230
+const Simulation::Modifiers::GameEventHandler& Instance::GetGameEventHandler() const { return events_; }
+
+// Linux XP2 RVA 0x2329240
+MetaDataProvider& Instance::GetMetaDataProvider() { return metadata_; }
+
+// Linux XP2 RVA 0x2329250
+const MetaDataProvider& Instance::GetMetaDataProvider() const { return metadata_; }
+
+// Linux XP2 RVA 0x2329260
+TextProvider& Instance::GetTextProvider() { return text_; }
+
+// Linux XP2 RVA 0x2329270
+const TextProvider& Instance::GetTextProvider() const { return text_; }
+
+// Linux XP2 RVA 0x2329280
+DatabaseUtility& Instance::GetDatabaseUtility() { return database_; }
+
+// Linux XP2 RVA 0x2329290
+const DatabaseUtility& Instance::GetDatabaseUtility() const { return database_; }
+
+// Linux XP2 RVA 0x23292a0
+CombatProposals& Instance::GetCombatProposals() { return combat_; }
+
+// Linux XP2 RVA 0x23292b0
+const CombatProposals& Instance::GetCombatProposals() const { return combat_; }
+
+// Linux XP2 RVA 0x23292c0
+PlotYields& Instance::GetPlotYields() { return *plots_; }
+
+// Linux XP2 RVA 0x23292d0
+const PlotYields& Instance::GetPlotYields() const { return *plots_; }
 
 // Linux XP2 RVA 0x2328d60
 void DatabaseUtility::Initialize() {

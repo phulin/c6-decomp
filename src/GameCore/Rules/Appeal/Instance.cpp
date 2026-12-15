@@ -1,3 +1,7 @@
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
 #include "Simulation/RuleListener.hpp"
 

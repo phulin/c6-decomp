@@ -1,7 +1,10 @@
 #pragma once
 
-#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Initialization/Types.hpp"
+#include "XP2/Types.hpp"
 
+namespace Simulation::Initialization { struct StartingGrants; }
+namespace Simulation::Movement { struct Relations; }
 namespace Simulation::TargetObservation {
 
 // Both camp knowledge and the target scan ask for a layer-zero defender

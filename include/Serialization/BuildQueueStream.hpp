@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 
 namespace Simulation {

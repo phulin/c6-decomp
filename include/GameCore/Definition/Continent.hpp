@@ -14,20 +14,14 @@ public:
     std::string m_ContinentType{};
     std::optional<std::string> m_Description{};
 
-    // Linux XP2 RVA 0x222b490
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ba790
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
-    // Linux XP2 RVA 0x2907580
-    [[nodiscard]] const char* GetContinentType() const { return m_ContinentType.c_str(); }
-    // Linux XP2 RVA 0x295bd20
-    [[nodiscard]] const char* GetDescription() const { return m_Description ? m_Description->c_str() : nullptr; }
+    [[nodiscard]] const char* GetContinentType() const;
+    [[nodiscard]] const char* GetDescription() const;
 
-    // Linux XP2 RVA 0x295bd10
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22bacc0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ContinentTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetContinentType(const char * continentType);
     void SetDescription(const char * description);

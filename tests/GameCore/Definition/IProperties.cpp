@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/AgendaTrait.hpp"
 #include "GameCore/Definition/AiBuildSpecialization.hpp"
 #include "GameCore/Definition/AiEvent.hpp"
@@ -302,7 +303,7 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/Governors.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"

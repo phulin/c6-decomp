@@ -379,4 +379,10 @@ int32_t IAiGrandStrategic::lGetTechRecommendations(lua_State * L) {
 // Linux XP2 RVA 0x276edd0
 IAiGrandStrategic::IAiGrandStrategic() = default;
 
+// Linux XP2 RVA 0x276e850
+void IAiGrandStrategic::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x276efd0
+const char* IAiGrandStrategic::GetTypeName() { return "CacheAiGrandStrategic"; }
+
 } // namespace GameCore::Cache::Lua

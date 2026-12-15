@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/Religion.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"

@@ -48,11 +48,7 @@ struct ScriptMapBindings {
     // Anti-air modifiers live on the active ranged actors.
     std::span<Simulation::RangedOperations::Actor* const> rangedActors{};
 
-    GameCore::Map::Plot::Instance* PlotView(const GameCore::Map::IInstance::Plot* plot) {
-        if (!plot) return nullptr;
-        auto it = plots.try_emplace(plot->index, map.world.GetTerrainBuilder(), *plot, map.world.regions.owners);
-        return &it.first->second;
-    }
+    GameCore::Map::Plot::Instance* PlotView(const GameCore::Map::IInstance::Plot* plot);
 
     void Bind(lua_State* L);
     static ScriptMapBindings& Get(lua_State* L);

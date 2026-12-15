@@ -1,11 +1,13 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "Simulation/Initialization/Types.hpp"
 #include "Database/Interfaces.hpp"
 #include "GameCore/Definition/Repository.hpp"
 
 #include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
 namespace GameCore::Diplomacy::Deal { class Manager; }
 namespace Simulation::Elimination { struct World; }
@@ -100,7 +102,7 @@ struct ContextTrailers {
     std::vector<Hash> dido_continents;
     std::vector<Id> units_trained, cities_conquered, carbon_recaptures, nobel_bits;
     struct ComponentOrder {
-        bool operator()(GameCore::Player::ComponentID a, GameCore::Player::ComponentID b) const { return a.GetBits() < b.GetBits(); }
+        bool operator()(GameCore::Player::ComponentID a, GameCore::Player::ComponentID b) const;
     };
     std::map<GameCore::Player::ComponentID, Hash, ComponentOrder> pillaged_districts;
     std::vector<Id> plague_doctors;

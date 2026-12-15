@@ -1,13 +1,18 @@
 #pragma once
 
+#include "GameCore/Map/Improvement/Housing.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/City/Founding.hpp"
+#include "Simulation/Initialization/Types.hpp"
+#include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Resources.hpp"
 
+#include <set>
 #include <variant>
 
+namespace Simulation { struct BuildingProduction; }
+namespace GameCore::City { struct Placement; struct Instance; }
 namespace Simulation::Builder { struct ImprovementOperation; }
 namespace Simulation::Builder { struct CultureBomb; }
 namespace Simulation::UnitOperations { struct BuildParameters; }
@@ -75,14 +80,10 @@ struct Improvement_XP2 {
     Simulation::Builder::Hash improvement_type_hash = 0;
     bool disaster_resistant = false, prevents_drought = false;
 
-    // Linux XP2 RVA 0x22e1140
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return improvement_type_hash; }
-    // Linux XP2 RVA 0x2a13850
-    [[nodiscard]] bool IsDisasterResistant() const { return disaster_resistant; }
-    // Linux XP2 RVA 0x288c650
-    [[nodiscard]] std::uint32_t GetImprovementTypeHash() const { return improvement_type_hash; }
-    // Linux XP2 RVA 0x288c640
-    [[nodiscard]] bool IsPreventsDrought() const { return prevents_drought; }
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    [[nodiscard]] bool IsDisasterResistant() const;
+    [[nodiscard]] std::uint32_t GetImprovementTypeHash() const;
+    [[nodiscard]] bool IsPreventsDrought() const;
 
     [[nodiscard]] bool IsRemovable() const;
     [[nodiscard]] bool IsBuildOnAdjacentPlot() const;

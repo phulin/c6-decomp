@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/OperationChangeTarget.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"

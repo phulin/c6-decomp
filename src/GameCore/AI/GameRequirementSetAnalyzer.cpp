@@ -89,4 +89,9 @@ bool GameRequirementSetAnalyzer::MeetsRequirements(GameModifierAnalysis& analysi
 GameRequirementSetAnalyzer::RequirementInfo::RequirementInfo()
     : Requirement(nullptr), Data(nullptr), InvertResult(false) {}
 
+GameRequirementSetAnalyzer::RequirementInfo::RequirementInfo(RequirementInfo&& other) noexcept
+    : Requirement(other.Requirement), Data(std::exchange(other.Data, nullptr)), InvertResult(other.InvertResult) {}
+
+GameRequirementSetAnalyzer::RequirementInfo::~RequirementInfo() { delete Data; }
+
 } // namespace GameCore::AI

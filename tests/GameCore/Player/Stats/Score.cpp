@@ -1,3 +1,7 @@
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Game/Eras.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Sight/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "FixedPointT.hpp"
 #include "GameCore/Context/Globals.hpp"

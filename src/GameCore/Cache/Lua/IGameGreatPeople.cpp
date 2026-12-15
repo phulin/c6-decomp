@@ -447,4 +447,10 @@ int32_t IGameGreatPeople::lCanPatronizePerson(lua_State * L) {
     xp2::unimplemented(0x278f770);
 }
 
+// Linux XP2 RVA 0x278b1f0
+const char* IGameGreatPeople::GetTypeName() { return "CacheGameGreatPeople"; }
+
+// Linux XP2 RVA 0x278f040
+void IGameGreatPeople::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

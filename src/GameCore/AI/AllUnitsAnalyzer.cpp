@@ -3,7 +3,7 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
 
 namespace GameCore::AI {
 

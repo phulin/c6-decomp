@@ -17,15 +17,11 @@ public:
     std::string m_RandomEventType{};
     std::string m_UnitType{};
 
-    // Linux XP2 RVA 0x2245d70
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22f9340
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
-    // Linux XP2 RVA 0x2a13960
-    [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
-    // Linux XP2 RVA 0x2a13950
-    [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
+    [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const;
+    [[nodiscard]] std::uint32_t GetUnitTypeHash() const;
 
     void SetRandomEventType(const char * randomEventType);
     void SetUnitType(const char * unitType);

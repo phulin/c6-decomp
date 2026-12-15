@@ -1,4 +1,5 @@
 #include "GameCore/Rules/Districts/Functions.hpp"
+#include "GameCore/Rules/Districts/Instance.hpp"
 #include "Simulation/ActiveRule.hpp"
 
 namespace GameCore::Rules::Districts {

@@ -27,3 +27,41 @@ const char* RandomAgenda::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2282650
+    [[nodiscard]] std::int32_t RandomAgenda::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x2244390
+    void RandomAgenda::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22f6170
+    void RandomAgenda::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22f66a0
+    [[nodiscard]] std::uint32_t RandomAgenda::GetTypeHash() const { return m_AgendaTypeHash; }
+
+    // Linux XP2 RVA 0x22443a0
+    void RandomAgenda::SetGameLimit(std::int32_t gameLimit) { m_GameLimit = gameLimit; }
+
+    // Linux XP2 RVA 0x229bee0
+    void RandomAgenda::SetAgendaReference(const Agenda* agendaReference) { m_AgendaReference = agendaReference; }
+
+    // Linux XP2 RVA 0x229c170
+    void RandomAgenda::SetLeaderCollection(LeaderReferenceCollection&& leaderCollection) { m_LeaderCollection = std::move(leaderCollection); }
+
+    // Linux XP2 RVA 0x29fbc80
+    [[nodiscard]] const Agenda* RandomAgenda::GetAgendaReference() const { return m_AgendaReference; }
+
+    // Linux XP2 RVA 0x29fbbe0
+    [[nodiscard]] std::uint32_t RandomAgenda::GetAgendaTypeHash() const { return m_AgendaTypeHash; }
+
+    // Linux XP2 RVA 0x29fbce0
+    [[nodiscard]] std::uint32_t RandomAgenda::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x29fbb60
+    [[nodiscard]] std::int32_t RandomAgenda::GetGameLimit() const { return m_GameLimit; }
+
+}

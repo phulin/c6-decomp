@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/AdjustCityProperty.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"

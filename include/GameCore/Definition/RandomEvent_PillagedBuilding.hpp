@@ -17,15 +17,11 @@ public:
     std::string m_BuildingType{};
     std::string m_RandomEventType{};
 
-    // Linux XP2 RVA 0x2246030
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22fa240
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
-    // Linux XP2 RVA 0x2a13910
-    [[nodiscard]] std::uint32_t GetBuildingTypeHash() const { return m_BuildingTypeHash; }
-    // Linux XP2 RVA 0x2a13920
-    [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
+    [[nodiscard]] std::uint32_t GetBuildingTypeHash() const;
+    [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const;
 
     void SetBuildingType(const char * buildingType);
     void SetRandomEventType(const char * randomEventType);

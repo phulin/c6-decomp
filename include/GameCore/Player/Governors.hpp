@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "GameCore/City/WorkerCityID.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/ParentPtr.hpp"
 #include "RecycledIDContainer.hpp"
@@ -10,7 +11,7 @@
 #include "GameEffects/Effects/CityYields.hpp"
 
 #include "GameCore/City/CulturalIdentity.hpp"
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Player/Component/IInstance.hpp"
 
 #include <cstdint>
 #include <deque>
@@ -65,7 +66,7 @@ struct Site {
 
     GameEffects::CityReference city = nullptr;
 
-    [[nodiscard]] CityID key() const { return {identity.owner, id}; }
+    [[nodiscard]] CityID key() const;
     void ChangeYieldModifier(GameCore::Player::Governors&, Int yield, Int delta);
     bool ApplyYieldModifier(GameCore::Player::Governors&, const GameEffects::Effects::AdjustCityYieldModifier&, bool remove);
     void ChangeYieldModifierPerGovernorTitle(GameCore::Player::Governors&, Int yield, Int delta_q8);
@@ -73,8 +74,6 @@ struct Site {
 };
 
 }
-
-
 
 namespace Simulation::Governors {
 
@@ -153,8 +152,7 @@ public:
     void SetCollectionIndex(std::uint32_t value);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // Linux XP2 RVA 0x231c4d0
-    [[nodiscard]] const char* GetTypeName() const { return governor_type.c_str(); }
+    [[nodiscard]] const char* GetTypeName() const;
     const char* GetName() const;
 
     std::int32_t database_row_id{};
@@ -407,7 +405,7 @@ struct Governors : Component::IInstance {
     void Initialize(Instance&);
     void Uninitialize() override;
     void Reset();
-    void ResetPlayer() override { Reset(); }
+    void ResetPlayer() override;
     [[nodiscard]] const GovernorList& GetGovernors() const;
     [[nodiscard]] GovernorList::const_iterator begin() const;
     [[nodiscard]] GovernorList::const_iterator end() const;
@@ -463,12 +461,9 @@ struct Governors : Component::IInstance {
     void OnGovernorRemovedFromCity(GameCore::Governor::Instance*, Simulation::Governors::Site*);
 
     // Convenience for callers holding references to both signal arguments.
-    // Linux XP2 RVA 0x23e5ae0
-    void OnGovernorEstablished(GameCore::Governor::Instance& g, Simulation::Governors::Site& city) { OnGovernorEstablished(&g, &city); }
-    // Linux XP2 RVA 0x23e60e0
-    void OnGovernorPromoted(GameCore::Governor::Instance& g, Simulation::Governors::Int p) { OnGovernorPromoted(&g, p); }
-    // Linux XP2 RVA 0x23e5ee0
-    void OnGovernorRemovedFromCity(GameCore::Governor::Instance& g, Simulation::Governors::Site& city) { OnGovernorRemovedFromCity(&g, &city); }
+    void OnGovernorEstablished(GameCore::Governor::Instance& g, Simulation::Governors::Site& city);
+    void OnGovernorPromoted(GameCore::Governor::Instance& g, Simulation::Governors::Int p);
+    void OnGovernorRemovedFromCity(GameCore::Governor::Instance& g, Simulation::Governors::Site& city);
 
 public:
     void SetTargetGovernor(Simulation::Governors::Int type);
@@ -486,11 +481,11 @@ namespace Simulation::Governors {
 
 // The component slot borrows the manager shared by upkeep and governor effects.
 struct GovernorComponent final : GameCore::Player::Component::IInstance {
-    explicit GovernorComponent(GameCore::Player::Governors& state) : state(state) {}
+    explicit GovernorComponent(GameCore::Player::Governors& state);
     GameCore::Player::Governors& state;
-    void InitializePlayer(Int) override { state.Initialize(); }
-    void ResetPlayer() override { state.Reset(); }
-    void Uninitialize() override { state.Uninitialize(); }
+    void InitializePlayer(Int) override;
+    void ResetPlayer() override;
+    void Uninitialize() override;
 };
 
 } // namespace Simulation::Governors

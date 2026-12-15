@@ -16,8 +16,7 @@ public:
     // Linux XP2 RVA 0x2c63be0
     ~ResolutionFeatureTarget() = default;
 
-    // Linux XP2 RVA 0x2c5e510
-    const char* GetResolutionTypeString() const override { return "FeatureType"; }
+    const char* GetResolutionTypeString() const override;
 
     // XP2 declaration 0x2c5e570
     String::Basic GetTargetStringForUI() const override;

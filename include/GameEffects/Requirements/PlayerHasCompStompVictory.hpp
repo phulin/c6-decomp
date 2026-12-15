@@ -8,8 +8,7 @@ namespace GameEffects::Requirements {
 
 class PlayerHasCompStompVictory final : public Simulation::Requirements::ScenarioRequirement {
 public:
-    // Linux XP2 RVA 0x2521b80
-    explicit PlayerHasCompStompVictory(Simulation::Requirements::ScenarioBindings& data) : Simulation::Requirements::ScenarioRequirement(data) {}
+    explicit PlayerHasCompStompVictory(Simulation::Requirements::ScenarioBindings& data);
     // Linux XP2 RVA 0x2380450
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_COMP_STOMP_VICTORY"; }
 private:

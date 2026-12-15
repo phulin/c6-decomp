@@ -1,4 +1,5 @@
 #include "GameCore/Cache/PlayerCulture/EventStream/Entry.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Cache/Player/Culture.hpp"
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
 #include "GameCore/Cache/KeyedBlockContainer.hpp"

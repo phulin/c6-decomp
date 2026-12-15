@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/ScenarioVictory.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/RequirementSystem.hpp"
@@ -22,6 +24,9 @@
 #include "GameEffects/Requirements/TeamHasMostReligionFollowers.hpp"
 
 namespace Simulation::Requirements {
+
+ScenarioRequirement::ScenarioRequirement(ScenarioBindings& data) : data_(data) {}
+
 namespace ev = Modifiers::Events;
 
 bool ScenarioBindings::Register(GameEffects::RequirementSystem& system, std::uint32_t type,

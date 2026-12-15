@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Player/Espionage.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "Simulation/Initialization/Types.hpp"
 
 namespace Simulation::Elimination { struct CapturedSpy; }
 namespace Simulation::UnitCommands { struct Codec; }

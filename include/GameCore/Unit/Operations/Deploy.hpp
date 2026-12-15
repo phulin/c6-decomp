@@ -5,6 +5,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
+namespace Simulation { struct ImprovementCapture; }
 namespace Simulation::DeployOperations {
 
 namespace ops = SkipTurn;
@@ -62,9 +63,7 @@ struct Deploy final : Simulation::UnitOperations::PreviewHandler {
                   Simulation::UnitOperations::Results* = nullptr) const override;
     void Start(Manager*, const Node&, Simulation::SkipTurn::StartData&) const;
     // Adapter for the queue's non-null interface.
-    void Start(Manager& actor, const Node& node, Simulation::SkipTurn::StartData& data) const override {
-        Start(&actor, node, data);
-    }
+    void Start(Manager& actor, const Node& node, Simulation::SkipTurn::StartData& data) const override;
 
 public:
     ~Deploy() override;

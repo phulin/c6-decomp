@@ -125,8 +125,7 @@ protected:
     // XP2 declaration 0x2788820
     static int32_t lGetGreatWorkTypeFromIndex(lua_State * L);
 public:
-    // Linux XP2 RVA 0x278b1d0
-    static const char* GetInstanceName() { return "Game"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Cache::Lua

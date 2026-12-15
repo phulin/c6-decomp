@@ -88,3 +88,20 @@ const char* EmergencyText::GetExtraRewards() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x22900c0
+    [[nodiscard]] std::int32_t EmergencyText::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22320b0
+    void EmergencyText::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22c7c60
+    void EmergencyText::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x22c8190
+    [[nodiscard]] std::uint32_t EmergencyText::GetTypeHash() const { return m_TypeHash; }
+
+}

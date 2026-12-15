@@ -10,14 +10,10 @@ namespace GameCore::Definition {
 
 class EmergencyText : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x22900c0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22320b0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22c7c60
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22c8190
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TypeHash; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetDescription(const char * description);
     void SetDescriptionShorter(const char * descriptionShorter);

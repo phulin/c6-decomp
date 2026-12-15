@@ -1,4 +1,7 @@
 #include "MapComponentFixture.hpp"
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
 
 #include "GameCore/Map/Plot/Yields.hpp"

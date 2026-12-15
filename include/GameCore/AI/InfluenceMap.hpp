@@ -24,17 +24,14 @@ namespace GameCore::AI {
 class InfluenceMap {
 public:
     // Supply the game map and access the player's live signed influence cells.
-    std::vector<short>& bindMap(const Map::IInstance& map) {
-        map_ = &map;
-        return m_influence.m_value;
-    }
-    std::vector<short>& religiousCells() { return m_religiousInfluence.m_value; }
+    std::vector<short>& bindMap(const Map::IInstance& map);
+    std::vector<short>& religiousCells();
     // Borrow the same rosters, war table and city strength rules as target collection.
     void bindGeneration(Simulation::DistrictConstruction::World&, const Simulation::Movement::Relations&,
                         const Simulation::CityRangeAttack::DistrictStrength* = nullptr,
                         const Simulation::CoastalRaid::Capture* = nullptr,
                         const Simulation::InfluenceSearch* = nullptr);
-    bool generatesFor(const Player::Instance& player) const { return sites_ && m_player == &player; }
+    bool generatesFor(const Player::Instance& player) const;
     void bindMovement(std::span<const Map::Plot::Instance> plots, const Game::Fallout::Manager& fallout);
     using LocationVector = ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0>>;
     InfluenceMap();

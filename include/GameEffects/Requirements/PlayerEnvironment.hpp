@@ -8,8 +8,7 @@ namespace GameEffects::Requirements {
 
 class PlayerEnvironment : public Simulation::Requirements::ScenarioRequirement {
 public:
-    // Linux XP2 RVA 0x251a5c0
-    explicit PlayerEnvironment(Simulation::Requirements::ScenarioBindings& data) : Simulation::Requirements::ScenarioRequirement(data) {}
+    explicit PlayerEnvironment(Simulation::Requirements::ScenarioBindings& data);
     // Linux XP2 RVA 0x237db20
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_ENVIRONMENT"; }
     ~PlayerEnvironment() override;

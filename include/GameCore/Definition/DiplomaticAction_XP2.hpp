@@ -24,34 +24,21 @@ public:
     std::optional<std::string> m_PromiseType{};
     std::optional<std::string> m_RequiredPromise{};
 
-    // Linux XP2 RVA 0x222c600
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22bebc0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x222c610
-    void SetFavorCost(std::int32_t favorCost) { m_FavorCost = favorCost; }
-    // Linux XP2 RVA 0x222c620
-    void SetGrievanceCost(std::int32_t grievanceCost) { m_GrievanceCost = grievanceCost; }
-    // Linux XP2 RVA 0x222c630
-    void SetGrievancesForRefusal(std::int32_t grievancesForRefusal) { m_GrievancesForRefusal = grievancesForRefusal; }
-    // Linux XP2 RVA 0x222c640
-    void SetGrievancesPerIncursion(std::int32_t grievancesPerIncursion) { m_GrievancesPerIncursion = grievancesPerIncursion; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetFavorCost(std::int32_t favorCost);
+    void SetGrievanceCost(std::int32_t grievanceCost);
+    void SetGrievancesForRefusal(std::int32_t grievancesForRefusal);
+    void SetGrievancesPerIncursion(std::int32_t grievancesPerIncursion);
 
-    // Linux XP2 RVA 0x2ab70a0
-    [[nodiscard]] const char* GetRequiredPromise() const { return m_RequiredPromise ? m_RequiredPromise->c_str() : nullptr; }
+    [[nodiscard]] const char* GetRequiredPromise() const;
 
-    // Linux XP2 RVA 0x291cb00
-    [[nodiscard]] std::int32_t GetFavorCost() const { return m_FavorCost; }
-    // Linux XP2 RVA 0x2ab7f00
-    [[nodiscard]] std::int32_t GetGrievancesForRefusal() const { return m_GrievancesForRefusal; }
-    // Linux XP2 RVA 0x2ab88d0
-    [[nodiscard]] std::int32_t GetGrievancesPerIncursion() const { return m_GrievancesPerIncursion; }
-    // Linux XP2 RVA 0x291caf0
-    [[nodiscard]] std::uint32_t GetPromiseTypeHash() const { return m_PromiseTypeHash; }
-    // Linux XP2 RVA 0x2ab70d0
-    [[nodiscard]] std::uint32_t GetRequiredPromiseHash() const { return m_RequiredPromiseHash; }
-    // Linux XP2 RVA 0x22bf0f0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DiplomaticActionTypeHash; }
+    [[nodiscard]] std::int32_t GetFavorCost() const;
+    [[nodiscard]] std::int32_t GetGrievancesForRefusal() const;
+    [[nodiscard]] std::int32_t GetGrievancesPerIncursion() const;
+    [[nodiscard]] std::uint32_t GetPromiseTypeHash() const;
+    [[nodiscard]] std::uint32_t GetRequiredPromiseHash() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetDiplomaticActionType(const char * diplomaticActionType);
     void SetPromiseType(const char * promiseType);

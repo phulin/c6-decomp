@@ -10,8 +10,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x2390bc0
 class PlotWonderEra : public Simulation::Requirements::PlotLeaf {
 public:
-    // Linux XP2 RVA 0x254de30
-    explicit PlotWonderEra(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotWonderEra(Simulation::Requirements::PlotConditions& data);
     // Linux XP2 RVA 0x2390830
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLOT_WONDER_IS_ERA"; }
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;

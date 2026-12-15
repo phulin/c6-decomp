@@ -18,24 +18,16 @@ public:
     std::string m_NamedVolcanoType{};
     DefinitionReferenceCollection<Civilization> m_VolcanoCivilizations{};
 
-    // Linux XP2 RVA 0x229a580
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2240d00
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ed170
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x229a5a0
-    void SetVolcanoCivilizations(CivilizationReferenceCollection&& volcanoCivilizations) { m_VolcanoCivilizations = std::move(volcanoCivilizations); }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetVolcanoCivilizations(CivilizationReferenceCollection&& volcanoCivilizations);
 
-    // Linux XP2 RVA 0x295dee0
-    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
-    // Linux XP2 RVA 0x2dd96e0
-    [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetVolcanoCivilizations() const { return m_VolcanoCivilizations; }
+    [[nodiscard]] const char* GetName() const;
+    [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetVolcanoCivilizations() const;
 
-    // Linux XP2 RVA 0x2907600
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22ed6a0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NamedVolcanoTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetName(const char * name);
     void SetNamedVolcanoType(const char * namedVolcanoType);

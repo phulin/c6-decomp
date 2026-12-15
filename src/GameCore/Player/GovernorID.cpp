@@ -1,4 +1,5 @@
 #include "GameCore/Player/GovernorID.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::Player {
 

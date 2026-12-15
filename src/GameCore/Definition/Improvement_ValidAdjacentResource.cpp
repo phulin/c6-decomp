@@ -23,3 +23,26 @@ Improvement_ValidAdjacentResource::~Improvement_ValidAdjacentResource() = defaul
 void Improvement_ValidAdjacentResource::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2297870
+    [[nodiscard]] std::int32_t Improvement_ValidAdjacentResource::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x223c4d0
+    void Improvement_ValidAdjacentResource::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22df9f0
+    void Improvement_ValidAdjacentResource::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2298c80
+    void Improvement_ValidAdjacentResource::SetImprovementReference(const Improvement* improvementReference) { m_ImprovementReference = improvementReference; }
+
+    // Linux XP2 RVA 0x2298cb0
+    void Improvement_ValidAdjacentResource::SetResourceReference(const Resource* resourceReference) { m_ResourceReference = resourceReference; }
+
+    // Linux XP2 RVA 0x2a3e430
+    [[nodiscard]] std::uint32_t Improvement_ValidAdjacentResource::GetCollectionIndex() const { return m_CollectionIndex; }
+
+}

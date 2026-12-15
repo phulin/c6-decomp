@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/Trade.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Effects/Player.hpp"

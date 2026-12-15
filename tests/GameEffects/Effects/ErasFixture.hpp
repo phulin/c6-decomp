@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include <optional>
 #include <stdexcept>

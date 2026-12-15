@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Purchase.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/CityOwner.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Definitions/Functions.hpp"

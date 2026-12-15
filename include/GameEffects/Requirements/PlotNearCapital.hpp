@@ -10,8 +10,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x238e990
 class PlotNearCapital : public Simulation::Requirements::PlotLeaf {
 public:
-    // Linux XP2 RVA 0x2548ae0
-    explicit PlotNearCapital(Simulation::Requirements::PlotConditions& data) : Simulation::Requirements::PlotLeaf(data) {}
+    explicit PlotNearCapital(Simulation::Requirements::PlotConditions& data);
     // Linux XP2 RVA 0x238e880
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLOT_NEAR_CAPITAL"; }
     bool PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;

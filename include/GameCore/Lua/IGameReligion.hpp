@@ -7,11 +7,9 @@ namespace GameCore::Lua {
 
 class IGameReligion : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameReligion, GameCore::Game::Religion> {
 public:
-    // Linux XP2 RVA 0x2cb55f0
-    static const char* GetTypeName() { return "GameReligion"; }
+    static const char* GetTypeName();
     static void Register(lua_State * L);
-    // Linux XP2 RVA 0x2cbecf0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
     virtual void PushMethods(lua_State * L, int t);
 protected:
     static int32_t lGetReligions(lua_State * L);

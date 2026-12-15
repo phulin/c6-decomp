@@ -28,4 +28,7 @@ int32_t IWorldBuilderManager_Inactive::lIsActive(lua_State * L) {
     xp2::unimplemented(0x2d42100);
 }
 
+// Linux XP2 RVA 0x2ce9f50
+const char* IWorldBuilderManager_Inactive::GetInstanceName() { return "WorldBuilder"; }
+
 } // namespace GameCore::Lua

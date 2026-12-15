@@ -1,3 +1,8 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Districts/Production.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"

@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AdjustNeutralizeIndefinitely.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 

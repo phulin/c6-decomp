@@ -95,3 +95,71 @@ const char* Moment::GetMomentType() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2299d30
+    [[nodiscard]] std::int32_t Moment::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x223eee0
+    void Moment::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x295be90
+    [[nodiscard]] std::uint32_t Moment::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x22e6490
+    void Moment::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x223eef0
+    void Moment::SetEraScore(const std::optional<std::int32_t>& eraScore) { m_EraScore = eraScore; }
+
+    // Linux XP2 RVA 0x2792100
+    [[nodiscard]] std::int32_t Moment::GetInterestLevel() const { return m_InterestLevel; }
+
+    // Linux XP2 RVA 0x223ef00
+    void Moment::SetInterestLevel(std::int32_t interestLevel) { m_InterestLevel = interestLevel; }
+
+    // Linux XP2 RVA 0x223ef10
+    void Moment::SetRepeatTurnCooldown(const std::optional<std::int32_t>& repeatTurnCooldown) { m_RepeatTurnCooldown = repeatTurnCooldown; }
+
+    // Linux XP2 RVA 0x2299d50
+    void Moment::SetCommemorationReference(const CommemorationType* commemorationReference) { m_CommemorationReference = commemorationReference; }
+
+    // Linux XP2 RVA 0x2299d80
+    void Moment::SetMaximumGameEraReference(const Era* maximumGameEraReference) { m_MaximumGameEraReference = maximumGameEraReference; }
+
+    // Linux XP2 RVA 0x2299db0
+    void Moment::SetMinimumGameEraReference(const Era* minimumGameEraReference) { m_MinimumGameEraReference = minimumGameEraReference; }
+
+    // Linux XP2 RVA 0x2299de0
+    void Moment::SetObsoleteEraReference(const Era* obsoleteEraReference) { m_ObsoleteEraReference = obsoleteEraReference; }
+
+    // Linux XP2 RVA 0x29e12f0
+    [[nodiscard]] const char* Moment::GetDescription() const { return m_Description.c_str(); }
+
+    // Linux XP2 RVA 0x29db630
+    [[nodiscard]] std::optional<std::int32_t> Moment::GetEraScore() const { return m_EraScore; }
+
+    // Linux XP2 RVA 0x29e12c0
+    [[nodiscard]] const char* Moment::GetInstanceDescription() const { return m_InstanceDescription ? m_InstanceDescription->c_str() : nullptr; }
+
+    // Linux XP2 RVA 0x29db680
+    [[nodiscard]] const Era* Moment::GetMaximumGameEraReference() const { return m_MaximumGameEraReference; }
+
+    // Linux XP2 RVA 0x29db670
+    [[nodiscard]] const Era* Moment::GetMinimumGameEraReference() const { return m_MinimumGameEraReference; }
+
+    // Linux XP2 RVA 0x295bea0
+    [[nodiscard]] const char* Moment::GetName() const { return m_Name.c_str(); }
+
+    // Linux XP2 RVA 0x29db690
+    [[nodiscard]] const Era* Moment::GetObsoleteEraReference() const { return m_ObsoleteEraReference; }
+
+    // Linux XP2 RVA 0x29db6a0
+    [[nodiscard]] std::optional<std::int32_t> Moment::GetRepeatTurnCooldown() const { return m_RepeatTurnCooldown; }
+
+    // Linux XP2 RVA 0x22e69c0
+    [[nodiscard]] std::uint32_t Moment::GetTypeHash() const { return m_MomentTypeHash; }
+
+}

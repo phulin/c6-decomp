@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "Simulation/Initialization/Types.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/Definition/Collections.hpp"

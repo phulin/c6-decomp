@@ -14,20 +14,14 @@ public:
     std::string m_DistrictType{};
     std::string m_UnitType{};
 
-    // Linux XP2 RVA 0x22303f0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22c3650
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2230400
-    void SetPercentProductionPerCharge(std::int32_t percentProductionPerCharge) { m_PercentProductionPerCharge = percentProductionPerCharge; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetPercentProductionPerCharge(std::int32_t percentProductionPerCharge);
 
-    // Linux XP2 RVA 0x2d93720
-    [[nodiscard]] const char* GetDistrictType() const { return m_DistrictType.c_str(); }
-    // Linux XP2 RVA 0x2d93730
-    [[nodiscard]] const char* GetUnitType() const { return m_UnitType.c_str(); }
+    [[nodiscard]] const char* GetDistrictType() const;
+    [[nodiscard]] const char* GetUnitType() const;
 
-    // Linux XP2 RVA 0x2d93740
-    [[nodiscard]] std::int32_t GetPercentProductionPerCharge() const { return m_PercentProductionPerCharge; }
+    [[nodiscard]] std::int32_t GetPercentProductionPerCharge() const;
 
     void SetDistrictType(const char * districtType);
     void SetUnitType(const char * unitType);

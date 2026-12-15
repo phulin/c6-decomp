@@ -80,4 +80,6 @@ IDatabaseQuery1* SQLiteConnection::Query(const char* sql, int length) {
     return new SQLiteQuery(guard.release());
 }
 
+SQLiteConnection::SQLiteConnection(sqlite3* database) : db(database) {}
+
 } // namespace Database

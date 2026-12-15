@@ -31,38 +31,23 @@ public:
     const Civic* m_PrereqCivicReference{};
     const Technology* m_PrereqTechReference{};
 
-    // Linux XP2 RVA 0x2296c50
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2275980
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x295cb60
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x23136a0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2275990
-    void SetIsHoldCycling(bool holdCycling) { m_HoldCycling = holdCycling; }
-    // Linux XP2 RVA 0x22759b0
-    void SetMaxEra(std::int32_t maxEra) { m_MaxEra = maxEra; }
-    // Linux XP2 RVA 0x22759c0
-    void SetIsVisibleInUI(bool visibleInUI) { m_VisibleInUI = visibleInUI; }
-    // Linux XP2 RVA 0x2324e00
-    void SetPrereqCivicReference(const Civic* prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
-    // Linux XP2 RVA 0x2324e30
-    void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t index);
+    void SetIsHoldCycling(bool holdCycling);
+    void SetMaxEra(std::int32_t maxEra);
+    void SetIsVisibleInUI(bool visibleInUI);
+    void SetPrereqCivicReference(const Civic* prereqCivicReference);
+    void SetPrereqTechReference(const Technology* prereqTechReference);
 
-    // Linux XP2 RVA 0x2d7e910
-    [[nodiscard]] const char* GetHelp() const { return m_Help ? m_Help->c_str() : nullptr; }
-    // Linux XP2 RVA 0x2baa450
-    [[nodiscard]] const Civic* GetPrereqCivicReference() const { return m_PrereqCivicReference; }
-    // Linux XP2 RVA 0x2baa460
-    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
-    // Linux XP2 RVA 0x2d8bed0
-    [[nodiscard]] bool IsHoldCycling() const { return m_HoldCycling; }
+    [[nodiscard]] const char* GetHelp() const;
+    [[nodiscard]] const Civic* GetPrereqCivicReference() const;
+    [[nodiscard]] const Technology* GetPrereqTechReference() const;
+    [[nodiscard]] bool IsHoldCycling() const;
 
-    // Linux XP2 RVA 0x2d92740
-    [[nodiscard]] std::int32_t GetMaxEra() const { return m_MaxEra; }
-    // Linux XP2 RVA 0x2313bd0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CommandTypeHash; }
+    [[nodiscard]] std::int32_t GetMaxEra() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetCategoryInUI(const char * categoryInUI);
     void SetCommandType(const char * commandType);

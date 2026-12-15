@@ -74,8 +74,7 @@ protected:
     static int32_t lGetUnitTypeBaseLifespan(lua_State * L);
 public:
     IUnitManager();
-    // Linux XP2 RVA 0x27b41b0
-    static const char* GetInstanceName() { return "UnitManager"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Cache::Lua

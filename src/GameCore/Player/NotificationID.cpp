@@ -1,4 +1,5 @@
 #include "GameCore/Player/NotificationID.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::Player {
 

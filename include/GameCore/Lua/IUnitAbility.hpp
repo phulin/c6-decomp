@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class IUnitAbility : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitAbility, GameCore::Unit::Instance> {
 public:
-    // Linux XP2 RVA 0x2ce3a00
-    static const char* GetTypeName() { return "UnitAbility"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     static int32_t lCanHaveAbility(lua_State * L);
@@ -19,8 +18,7 @@ protected:
     static int32_t lHasAbility(lua_State * L);
     static int32_t lGetAbilityCount(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce3eb0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 };
 
 } // namespace GameCore::Lua

@@ -1,4 +1,5 @@
 #include "GameEffects/Collections/AllUnitDeaths.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Objects/UnitDeath.hpp"
 #include "GameCore/Game/Stats.hpp"

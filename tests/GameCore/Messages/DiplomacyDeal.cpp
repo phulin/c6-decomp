@@ -1,4 +1,6 @@
 #include "GameCore/Messages/DiplomacyDeal.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "Simulation/TurnEffects.hpp"
 
 #include "GameCore/Diplomacy/Statement/Instance.hpp"

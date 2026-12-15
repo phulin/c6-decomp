@@ -1,3 +1,4 @@
+#include "GameCore/City/Buildings.hpp"
 #include "GameCore/Unit/Operations/RestRepair.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
@@ -365,4 +366,25 @@ RestRepair::~RestRepair() = default;
 // Linux XP2 RVA 0x2daccd0
 Sleep::~Sleep() = default;
 
+// Linux XP2 RVA 0x2daab20
+RestRepair::RestRepair(const Simulation::RestRepair::Rules& rules) : BaseHandler(GetOperationHash()), rules(rules) {}
+
+// Linux XP2 RVA 0x2d9fc40
+Heal::Heal(const Simulation::RestRepair::Rules& rules) : BaseHandler(GetOperationHash()), rules(rules) {}
+
+// Linux XP2 RVA 0x2dacb20
+Sleep::Sleep() : BaseHandler(GetOperationHash()) {}
+
+// Linux XP2 RVA 0x2d957a0
+Alert::Alert(const Simulation::RestRepair::Rules& rules) : BaseHandler(GetOperationHash()), rules(rules) {}
+
+// Linux XP2 RVA 0x2d9de90
+Fortify::Fortify(const Simulation::RestRepair::Rules& rules) : BaseHandler(GetOperationHash()), rules(rules) {}
+
 } // namespace GameCore::Unit::Operations
+
+namespace Simulation::RestRepair {
+
+QueueHealth::QueueHealth(UnitStart& start) : start(start) {}
+
+} // namespace Simulation::RestRepair

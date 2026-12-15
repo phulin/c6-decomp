@@ -575,4 +575,10 @@ int32_t IPlayerResources::lIsResourceVisible(lua_State * L) {
     xp2::unimplemented(0x27a7730);
 }
 
+// Linux XP2 RVA 0x279e920
+const char* IPlayerResources::GetTypeName() { return "CachePlayerResources"; }
+
+// Linux XP2 RVA 0x27a6e60
+void IPlayerResources::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

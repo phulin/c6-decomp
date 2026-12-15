@@ -1,4 +1,6 @@
 #include "GameCore/AI/AdjustUnitProductionEffect.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Player/Techs.hpp"

@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/GameIsMultiplayer.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Requirements/Scenario.hpp"
 
 namespace GameEffects::Requirements {

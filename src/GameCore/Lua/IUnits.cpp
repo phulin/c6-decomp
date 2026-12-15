@@ -900,4 +900,7 @@ int32_t IUnits::lGetPlayerUnitsInPlotLayerID(lua_State * L) {
     xp2::unimplemented(0x2ce7260);
 }
 
+// Linux XP2 RVA 0x2ce9460
+const char* IUnits::GetInstanceName() { return "Units"; }
+
 } // namespace GameCore::Lua

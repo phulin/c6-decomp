@@ -1,3 +1,6 @@
+#include "GameCore/Player/Districts/Production.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/IndexList.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"

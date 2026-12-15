@@ -1,9 +1,12 @@
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
+#include "GameCore/Reporting/Notification/DiplomacySession.hpp"
 #include "Simulation/TurnEffects.hpp"
 
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "GameCore/Congress/Manager.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/District/Pillage.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
@@ -2985,3 +2988,15 @@ void DiplomacyStatement::DebugPrintBody(char * szAddendum, size_t lenAddendum) c
 }
 
 } // namespace GameCore::Messages
+
+namespace GameCore::Diplomacy::Statement {
+
+void Greeting::ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) {
+    FromVariants(*this, fields);
+}
+
+void FirstMeeting::ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) {
+    MeetingFromVariants(fields);
+}
+
+} // namespace GameCore::Diplomacy::Statement

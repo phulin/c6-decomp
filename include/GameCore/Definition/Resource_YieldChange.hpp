@@ -18,22 +18,15 @@ public:
     std::string m_YieldType{};
     const Yield* m_YieldReference{};
 
-    // Linux XP2 RVA 0x2320190
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x226cff0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ff6f0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x226d000
-    void SetYieldChange(std::int32_t yieldChange) { m_YieldChange = yieldChange; }
-    // Linux XP2 RVA 0x23205d0
-    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetYieldChange(std::int32_t yieldChange);
+    void SetYieldReference(const Yield* yieldReference);
 
-    // Linux XP2 RVA 0x21d6860
-    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
+    [[nodiscard]] const Yield* GetYieldReference() const;
 
-    // Linux XP2 RVA 0x21d6850
-    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
+    [[nodiscard]] std::int32_t GetYieldChange() const;
 
     void SetResourceType(const char * resourceType);
     void SetYieldType(const char * yieldType);

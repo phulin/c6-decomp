@@ -755,4 +755,7 @@ int32_t IMapStartPositioner::lGetOceanStartTile(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2ce93e0
+const char* IMapStartPositioner::GetInstanceName() { return "StartPositioner"; }
+
 } // namespace GameCore::Lua

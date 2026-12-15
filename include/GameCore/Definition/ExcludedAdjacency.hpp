@@ -17,19 +17,13 @@ public:
     std::string m_YieldChangeId{};
     const Trait* m_TraitReference{};
 
-    // Linux XP2 RVA 0x2292820
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2233010
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22c9ce0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2292840
-    void SetTraitReference(const Trait* traitReference) { m_TraitReference = traitReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetTraitReference(const Trait* traitReference);
 
-    // Linux XP2 RVA 0x2a414b0
-    [[nodiscard]] const Trait* GetTraitReference() const { return m_TraitReference; }
-    // Linux XP2 RVA 0x2a41490
-    [[nodiscard]] const char* GetYieldChangeId() const { return m_YieldChangeId.c_str(); }
+    [[nodiscard]] const Trait* GetTraitReference() const;
+    [[nodiscard]] const char* GetYieldChangeId() const;
 
     void SetTraitType(const char * traitType);
     void SetYieldChangeId(const char * yieldChangeId);

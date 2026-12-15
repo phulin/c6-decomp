@@ -12,4 +12,6 @@ namespace GameCore::Interfaces {
     xp2::unimplemented(0x290bbc0);
 }
 
+int IEngineUtility1::SendEvent(unsigned int, const ::Data::TypedVariantMap&) { return -1; }
+
 } // namespace GameCore::Interfaces

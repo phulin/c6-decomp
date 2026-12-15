@@ -12,6 +12,8 @@ class RequirementSystem;
 } // namespace GameEffects
 
 namespace GameCore::Game { struct Stats; }
+namespace Simulation { struct PopulationEffects; }
+namespace Simulation::Initialization { struct StartingGrants; }
 
 namespace Simulation::Modifiers::Events {
 
@@ -32,7 +34,7 @@ struct PlotEvents {
     std::optional<EffectFactory> Effect(Hash, std::string_view);
     bool Register(GameEffects::RequirementSystem&, Hash, std::string_view);
 
-    Initialization::StartingGrants& Grants() const { return objects.world.grants; }
+    Initialization::StartingGrants& Grants() const;
     const GameCore::Game::Stats* Stats() const;
     Object Resolve(const Requirements::Object&) const;
     GameEffects::ArgumentProcessor Arguments(const Requirements::Parameters&) const;

@@ -18,7 +18,7 @@ public:
     UnitHasAbility() = default;
     // Linux XP2 RVA 0x2396ca0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_UNIT_HAS_ABILITY"; }
-    explicit UnitHasAbility(Simulation::Requirements::Scenario& data) : data_(&data) {}
+    explicit UnitHasAbility(Simulation::Requirements::Scenario& data);
     static void GetTypeInfo(GameEffects::TypeInfo&);
     ~UnitHasAbility() override;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;

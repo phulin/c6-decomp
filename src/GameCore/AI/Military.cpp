@@ -1,4 +1,6 @@
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/Message/Functions.hpp"
@@ -2634,5 +2636,21 @@ void Military::AllowUnitConstruction(bool allow) {
     m_syncArchive.variables[21].dirty = true;
     m_allowUnitConstruction = allow;
 }
+
+std::size_t ActiveOperations::size() const { return rows.size(); }
+
+std::map<unsigned, Operation::Operation>::const_iterator ActiveOperations::begin() const { return rows.begin(); }
+
+std::map<unsigned, Operation::Operation>::const_iterator ActiveOperations::end() const { return rows.end(); }
+
+const Operation::OperationDefList& Military::allowedOperations() const { return m_allowedOperations; }
+
+const Military::Limits& Military::perWarLimits() const { return m_perWarOperationTypes; }
+
+std::vector<FixedPointT<8>>& Military::pseudoYieldPreferences() { return m_pseudoYieldPreferences; }
+
+bool Military::boundTo(const Player::Instance& player) const { return m_player == &player; }
+
+const FAutoArchive& Military::archive() const { return m_syncArchive; }
 
 } // namespace GameCore::AI

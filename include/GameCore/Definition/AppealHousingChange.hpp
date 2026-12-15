@@ -17,21 +17,14 @@ public:
     std::string m_Description{};
     std::string m_DistrictType{};
 
-    // Linux XP2 RVA 0x228d990
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2221b90
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ab5a0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2221ba0
-    void SetAppealChange(std::int32_t appealChange) { m_AppealChange = appealChange; }
-    // Linux XP2 RVA 0x2221bb0
-    void SetMinimumValue(std::int32_t minimumValue) { m_MinimumValue = minimumValue; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetAppealChange(std::int32_t appealChange);
+    void SetMinimumValue(std::int32_t minimumValue);
 
-    // Linux XP2 RVA 0x288c710
-    [[nodiscard]] std::int32_t GetAppealChange() const { return m_AppealChange; }
-    // Linux XP2 RVA 0x288c700
-    [[nodiscard]] std::int32_t GetMinimumValue() const { return m_MinimumValue; }
+    [[nodiscard]] std::int32_t GetAppealChange() const;
+    [[nodiscard]] std::int32_t GetMinimumValue() const;
 
     void SetDescription(const char * description);
     void SetDistrictType(const char * districtType);

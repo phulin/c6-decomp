@@ -10,8 +10,8 @@ public:
     void Copy(const GameCore::Pathfinder::ResultNode & kSrc);
     MovementNode();
     MovementNode(GameCore::Cache::Unit::MovementNode &&);
-    short PortalSource() const { return m_iPortalSource; }
-    short PortalDestination() const { return m_iPortalDestination; }
+    short PortalSource() const;
+    short PortalDestination() const;
 
 private:
     short m_iPortalSource;  // 0x10

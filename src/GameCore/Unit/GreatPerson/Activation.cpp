@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Commands/Handlers.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Unit/GreatPerson/Activation.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"

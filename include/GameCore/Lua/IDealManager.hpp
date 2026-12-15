@@ -30,8 +30,7 @@ protected:
     // XP2 declaration 0x2cab630
     static int32_t lGetPlayerDeals(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ce9950
-    static const char* GetInstanceName() { return "DealManager"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

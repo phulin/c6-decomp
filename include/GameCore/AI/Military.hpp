@@ -40,9 +40,9 @@ public:
     unsigned Add(Operation::Operation** out);
     void Remove(unsigned id);
     void Clear();
-    std::size_t size() const { return rows.size(); }
-    auto begin() const { return rows.begin(); }
-    auto end() const { return rows.end(); }
+    std::size_t size() const;
+    std::map<unsigned, Operation::Operation>::const_iterator begin() const;
+    std::map<unsigned, Operation::Operation>::const_iterator end() const;
 };
 
 class Military {
@@ -61,20 +61,20 @@ public:
     using Limits = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
     Preferences& GetScoutUses();
     Limits& GetAllowedOperationTypes();
-    const Operation::OperationDefList& allowedOperations() const { return m_allowedOperations; }
-    const Limits& perWarLimits() const { return m_perWarOperationTypes; }
+    const Operation::OperationDefList& allowedOperations() const;
+    const Limits& perWarLimits() const;
     FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const;
 private:
     void InitializeLists(const GameCore::Player::Instance * player);
     void InitArchive();
 public:
     Military();
-    std::vector<FixedPointT<8>>& pseudoYieldPreferences() { return m_pseudoYieldPreferences; }
+    std::vector<FixedPointT<8>>& pseudoYieldPreferences();
     void bind(Player::Instance& owner);
-    bool boundTo(const Player::Instance& player) const { return m_player == &player; }
+    bool boundTo(const Player::Instance& player) const;
     // Supplied definitions must outlive their evaluators.
     Operation::OperationEvaluator& addEvaluator(const Operation::OperationDef&, PlayerTypes enemy = PlayerTypes{-1});
-    const FAutoArchive& archive() const { return m_syncArchive; }
+    const FAutoArchive& archive() const;
     ~Military();
     Operation::Operation& install(unsigned id, Player::Instance& owner);
     void Initialize(GameCore::Player::Instance * player);

@@ -1,4 +1,7 @@
 #include "GameCore/Map/StartPositioner.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include <iostream>
 #include <limits>

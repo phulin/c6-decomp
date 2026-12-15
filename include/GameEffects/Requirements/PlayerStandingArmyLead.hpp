@@ -8,8 +8,7 @@ namespace GameEffects::Requirements {
 
 class PlayerStandingArmyLead : public Simulation::Requirements::ScenarioRequirement {
 public:
-    // Linux XP2 RVA 0x2536fb0
-    explicit PlayerStandingArmyLead(Simulation::Requirements::ScenarioBindings& data) : Simulation::Requirements::ScenarioRequirement(data) {}
+    explicit PlayerStandingArmyLead(Simulation::Requirements::ScenarioBindings& data);
     // Linux XP2 RVA 0x2388e00
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_STANDING_ARMY_LEAD"; }
     ~PlayerStandingArmyLead() override;

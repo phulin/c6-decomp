@@ -1265,4 +1265,10 @@ int32_t ICityBuildQueue::lGetAt(lua_State * L) {
 // Linux XP2 RVA 0x27753a0
 ICityBuildQueue::ICityBuildQueue() = default;
 
+// Linux XP2 RVA 0x2773e30
+const char* ICityBuildQueue::GetTypeName() { return "CacheCityBuildQueue"; }
+
+// Linux XP2 RVA 0x2773f20
+void ICityBuildQueue::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

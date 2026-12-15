@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Functions.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Unit/Manager.hpp"

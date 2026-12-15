@@ -1,4 +1,5 @@
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include <algorithm>
 #include <iostream>

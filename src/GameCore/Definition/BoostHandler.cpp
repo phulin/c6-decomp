@@ -63,3 +63,32 @@ BoostHandler::~BoostHandler() = default;
 void BoostHandler::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x21136b0
+    [[nodiscard]] std::int32_t BoostHandler::GetDatabaseRowId() const { return m_DatabaseRowId; }
+
+    // Linux XP2 RVA 0x22244d0
+    void BoostHandler::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22afea0
+    void BoostHandler::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2113a30
+    [[nodiscard]] std::uint32_t BoostHandler::GetOperationNameHash() const { return m_OperationNameHash; }
+
+    // Linux XP2 RVA 0x2113a40
+    [[nodiscard]] std::uint32_t BoostHandler::GetUniquenessTagHash() const { return m_UniquenessTagHash; }
+
+    // Linux XP2 RVA 0x2113a50
+    [[nodiscard]] std::uint32_t BoostHandler::GetWinnowFunctionHash() const { return m_WinnowFunctionHash; }
+
+    // Linux XP2 RVA 0x21136a0
+    [[nodiscard]] const BoostName* BoostHandler::GetBoostTypeReference() const { return m_BoostTypeReference; }
+
+    // Linux XP2 RVA 0x22845a0
+    void BoostHandler::SetBoostTypeReference(const BoostName* boostTypeReference) { m_BoostTypeReference = boostTypeReference; }
+
+}

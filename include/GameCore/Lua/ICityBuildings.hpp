@@ -7,8 +7,7 @@ namespace GameCore::Lua {
 
 class ICityBuildings : public GameCore::Lua::ScopedInstance<GameCore::Lua::ICityBuildings, GameCore::City::Buildings> {
 public:
-    // Linux XP2 RVA 0x2ca3080
-    static const char* GetTypeName() { return "CityBuildings"; }
+    static const char* GetTypeName();
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ca3f90
@@ -18,8 +17,7 @@ protected:
     // XP2 declaration 0x2ca4030
     static int32_t lGetBuildingNameOverride(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2ca40e0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+    static void HandleMissingInstance(lua_State* L);
 protected:
     // XP2 declaration 0x2ca40f0
     static int32_t lHasBuilding(lua_State * L);

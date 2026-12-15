@@ -1,4 +1,5 @@
 #include "GameCore/AI/Trade/Player.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -217,5 +218,7 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
         m_turnsSinceRailroadTree = Simulation::AdjustWholeForGameSpeed(routes->economic, 10);
     }
 }
+
+GameCore::RouteTypes Player::bestRoad() const { return m_bestTechDrivenRoad; }
 
 } // namespace GameCore::AI::Trade

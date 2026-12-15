@@ -7,20 +7,13 @@ namespace GameCore::Definition {
 
 class Resource_Distribution : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x226c900
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22fe4f0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x226c910
-    void SetAverage(std::int32_t average) { m_Average = average; }
-    // Linux XP2 RVA 0x226c920
-    void SetContinents(std::int32_t continents) { m_Continents = continents; }
-    // Linux XP2 RVA 0x226c930
-    void SetPercentAdjusted(std::int32_t percentAdjusted) { m_PercentAdjusted = percentAdjusted; }
-    // Linux XP2 RVA 0x226c940
-    void SetPlentiful(std::int32_t plentiful) { m_Plentiful = plentiful; }
-    // Linux XP2 RVA 0x226c950
-    void SetScarce(std::int32_t scarce) { m_Scarce = scarce; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetAverage(std::int32_t average);
+    void SetContinents(std::int32_t continents);
+    void SetPercentAdjusted(std::int32_t percentAdjusted);
+    void SetPlentiful(std::int32_t plentiful);
+    void SetScarce(std::int32_t scarce);
 
     Resource_Distribution();
     virtual ~Resource_Distribution();

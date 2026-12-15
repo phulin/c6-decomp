@@ -20,7 +20,7 @@ struct EmergencyQueries {
 
 class EmergencyCondition : public GameEffects::Requirements::ConstRequirement {
 public:
-    explicit EmergencyCondition(EmergencyQueries queries) : queries_(std::move(queries)) {}
+    explicit EmergencyCondition(EmergencyQueries queries);
 protected:
     bool CombatMember(const Parameters&, bool attacker, bool score);
     bool Ranking(const Parameters&, bool (GameCore::Emergency::Instance::*)(std::int32_t) const);
@@ -133,7 +133,7 @@ namespace Simulation::Requirements {
 
 class EmergencyRequirement : public GameEffects::Requirements::SimpleRequirement {
 public:
-    explicit EmergencyRequirement(EmergencyQueries queries) : queries_(std::move(queries)) {}
+    explicit EmergencyRequirement(EmergencyQueries queries);
     ~EmergencyRequirement() override;
 protected:
     using Int = std::int32_t;
@@ -149,9 +149,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23f3920
 class PlayerInJointEmergency final : public Simulation::Requirements::EmergencyRequirement {
 public:
-    // Linux XP2 RVA 0x26324a0
-    PlayerInJointEmergency(Simulation::Requirements::EmergencyQueries queries, bool hostile_only = false)
-        : Simulation::Requirements::EmergencyRequirement(std::move(queries)), hostile_only_(hostile_only) {}
+    PlayerInJointEmergency(Simulation::Requirements::EmergencyQueries queries, bool hostile_only = false);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnEmergencyStartOrEnd(Int target, Int type, Int start);
@@ -168,9 +166,7 @@ public:
 // Linux XP2 RVA 0x23b78c0
 // Linux XP2 RVA 0x23b7920
 struct PlayerAtWarWithEmergencyPlayer final : Simulation::Requirements::EmergencyRequirement {
-    // Linux XP2 RVA 0x25ba350
-    explicit PlayerAtWarWithEmergencyPlayer(Simulation::Requirements::EmergencyQueries queries)
-        : Simulation::Requirements::EmergencyRequirement(std::move(queries)) {}
+    explicit PlayerAtWarWithEmergencyPlayer(Simulation::Requirements::EmergencyQueries queries);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerTurnStart(Int player);
@@ -184,9 +180,7 @@ public:
 // Linux XP2 RVA 0x23bcfc0
 // Linux XP2 RVA 0x23bd020
 struct PlayerHasEnvoyWithEmergencyPlayer final : Simulation::Requirements::EmergencyRequirement {
-    // Linux XP2 RVA 0x25c41d0
-    explicit PlayerHasEnvoyWithEmergencyPlayer(Simulation::Requirements::EmergencyQueries queries)
-        : Simulation::Requirements::EmergencyRequirement(std::move(queries)) {}
+    explicit PlayerHasEnvoyWithEmergencyPlayer(Simulation::Requirements::EmergencyQueries queries);
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
     void OnPlayerTurnStart(Int player);

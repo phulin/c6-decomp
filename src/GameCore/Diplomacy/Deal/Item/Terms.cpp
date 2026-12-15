@@ -1,3 +1,7 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Terms.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"

@@ -31,12 +31,8 @@ struct Builder : Simulation::Movement::PathCallbacks {
     bool PathDest(Simulation::PlotCoord) const override;
     bool TerritoryValid(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&);
     bool JoinTerritory(GameCore::Pathfinder::WorkingNode&, Simulation::Builder::Id);
-    bool PathValid(GameCore::Pathfinder::WorkingNode* from, GameCore::Pathfinder::WorkingNode& to) override {
-        return TerritoryValid(from, to);
-    }
-    bool PathNodeAdd(GameCore::Pathfinder::WorkingNode& to, Simulation::Builder::Id event) override {
-        return JoinTerritory(to, event);
-    }
+    bool PathValid(GameCore::Pathfinder::WorkingNode* from, GameCore::Pathfinder::WorkingNode& to) override;
+    bool PathNodeAdd(GameCore::Pathfinder::WorkingNode& to, Simulation::Builder::Id event) override;
     void OnMapGenerationComplete(Simulation::Builder::Hash source);
 
     GameCore::Map::Instance* parent;

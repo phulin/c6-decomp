@@ -294,4 +294,10 @@ int32_t IDeal::lIsGift(lua_State* L) {
     return BasicLuaMethod(L, &Diplomacy::Deal::Instance::IsGift);
 }
 
+// Linux XP2 RVA 0x2ca9440
+void IDeal::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x2ca9bc0
+const char* IDeal::GetTypeName() { return "DiplomacyDeal"; }
+
 } // namespace GameCore::Lua

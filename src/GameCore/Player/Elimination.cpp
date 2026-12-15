@@ -1,4 +1,8 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Elimination.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Rules/Manager.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 

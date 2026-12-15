@@ -442,4 +442,6 @@ int Instance::GetNaturalWonderCount() const {
     return m_kCounts.m_iNaturalWonderCount;
 }
 
+CityPlots& Instance::EditCityPlots() { return m_kCityPlots; }
+
 } // namespace GameCore::Cache::Map

@@ -25,3 +25,17 @@ AllianceEffect::~AllianceEffect() = default;
 void AllianceEffect::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2221a90
+    void AllianceEffect::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22aaa90
+    void AllianceEffect::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2221aa0
+    void AllianceEffect::SetLevelRequirement(std::int32_t levelRequirement) { m_LevelRequirement = levelRequirement; }
+
+}

@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Activation.hpp"
 #include "GameEffects/Effects/AdjustValidFeaturesWonders.hpp"
 
 #include "EffectOwnerFixture.hpp"

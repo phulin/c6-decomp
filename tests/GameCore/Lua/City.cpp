@@ -1,3 +1,6 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Lua/IGame.hpp"
 #include "GameCore/Map/Fixture.hpp"
 #include "GameCore/Lua/ICityManager.hpp"

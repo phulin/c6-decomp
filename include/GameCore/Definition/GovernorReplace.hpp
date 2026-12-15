@@ -18,22 +18,15 @@ public:
     const Governor* m_BaseGovernorReference{};
     const Governor* m_ReplacementGovernorReference{};
 
-    // Linux XP2 RVA 0x2295ae0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2237430
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22d74f0
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2295b00
-    void SetBaseGovernorReference(const Governor* baseGovernorReference) { m_BaseGovernorReference = baseGovernorReference; }
-    // Linux XP2 RVA 0x2295b30
-    void SetReplacementGovernorReference(const Governor* replacementGovernorReference) { m_ReplacementGovernorReference = replacementGovernorReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetBaseGovernorReference(const Governor* baseGovernorReference);
+    void SetReplacementGovernorReference(const Governor* replacementGovernorReference);
 
-    // Linux XP2 RVA 0x2b0d5b0
-    [[nodiscard]] const Governor* GetBaseGovernorReference() const { return m_BaseGovernorReference; }
+    [[nodiscard]] const Governor* GetBaseGovernorReference() const;
 
-    // Linux XP2 RVA 0x2b0d5c0
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
 
     void SetReplacesGovernorType(const char * replacesGovernorType);
     void SetUniqueGovernorType(const char * uniqueGovernorType);

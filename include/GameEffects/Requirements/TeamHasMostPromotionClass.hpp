@@ -8,8 +8,7 @@ namespace GameEffects::Requirements {
 
 class TeamHasMostPromotionClass : public Simulation::Requirements::ScenarioRequirement {
 public:
-    // Linux XP2 RVA 0x2552710
-    explicit TeamHasMostPromotionClass(Simulation::Requirements::ScenarioBindings& data) : Simulation::Requirements::ScenarioRequirement(data) {}
+    explicit TeamHasMostPromotionClass(Simulation::Requirements::ScenarioBindings& data);
     // Linux XP2 RVA 0x2393b70
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_TEAM_HAS_MOST_PROMOTION_CLASS"; }
     ~TeamHasMostPromotionClass() override;

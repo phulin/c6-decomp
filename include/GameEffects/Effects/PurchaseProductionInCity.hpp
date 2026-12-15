@@ -8,7 +8,7 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434d30
 struct PurchaseProductionInCity final : Simulation::Modifiers::CityEffectAdapter {
-    explicit PurchaseProductionInCity(Simulation::Modifiers::CityRewardBindings& data) : data(data) {}
+    explicit PurchaseProductionInCity(Simulation::Modifiers::CityRewardBindings& data);
     using Simulation::Modifiers::CityEffectAdapter::Apply;
     using Simulation::Modifiers::CityEffectAdapter::Remove;
     Simulation::Modifiers::CityRewardBindings& data;

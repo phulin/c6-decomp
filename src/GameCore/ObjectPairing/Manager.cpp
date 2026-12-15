@@ -1,8 +1,11 @@
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Manager.hpp"
 

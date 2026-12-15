@@ -21,30 +21,19 @@ public:
     std::string m_Name{};
     const BeliefClass* m_BeliefClassTypeReference{};
 
-    // Linux XP2 RVA 0x2284080
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2222fb0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ae880
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2179670
-    [[nodiscard]] const BeliefClass* GetBeliefClassTypeReference() const { return m_BeliefClassTypeReference; }
-    // Linux XP2 RVA 0x2284100
-    void SetBeliefClassTypeReference(const BeliefClass* beliefClassTypeReference) { m_BeliefClassTypeReference = beliefClassTypeReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] const BeliefClass* GetBeliefClassTypeReference() const;
+    void SetBeliefClassTypeReference(const BeliefClass* beliefClassTypeReference);
 
-    // Linux XP2 RVA 0x2179690
-    [[nodiscard]] const char* GetBeliefType() const { return m_BeliefType.c_str(); }
-    // Linux XP2 RVA 0x242fbe0
-    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
-    // Linux XP2 RVA 0x231aea0
-    [[nodiscard]] const char* GetTypeName() const { return m_BeliefType.c_str(); }
+    [[nodiscard]] const char* GetBeliefType() const;
+    [[nodiscard]] const char* GetName() const;
+    [[nodiscard]] const char* GetTypeName() const;
 
-    // Linux XP2 RVA 0x29d4180
-    [[nodiscard]] std::uint32_t GetBeliefClassTypeHash() const { return m_BeliefClassTypeHash; }
-    // Linux XP2 RVA 0x20e9e70
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x20e90f0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_BeliefTypeHash; }
+    [[nodiscard]] std::uint32_t GetBeliefClassTypeHash() const;
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetBeliefClassType(const char * beliefClassType);
     void SetBeliefType(const char * beliefType);

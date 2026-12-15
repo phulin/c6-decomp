@@ -59,8 +59,7 @@ protected:
     static int32_t lGetRequirementSetInnerRequirements(lua_State * L);
 public:
     IGameEffects();
-    // Linux XP2 RVA 0x2cbcfb0
-    static const char* GetInstanceName() { return "GameEffects"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

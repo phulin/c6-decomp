@@ -1,11 +1,16 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Unit/Operations/SkipTurn.hpp"
+#include "Simulation/UnitUpgrade/Veteran.hpp"
+#include "Simulation/Initialization/Types.hpp"
 
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Unit/Manager.hpp"
+
+namespace Simulation { struct ResourceClimate; struct PlayerUnitProduction; }
 
 namespace Simulation::UnitUpgrade {
 
@@ -62,12 +67,9 @@ struct Manager : public GameCore::Game::Component::IInstance {
         Simulation::ResourceClimate&, Simulation::Combat::HealthEffects&, Simulation::SkipTurn::Effects&,
         std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)>);
     ~Manager() override;
-    // Linux XP2 RVA 0x2c49660
     Manager(GameCore::Unit::Manager& lifetime, Simulation::UnitTraining& training, Simulation::CityTraining& live,
             Simulation::ResourceClimate& climate, Simulation::Combat::HealthEffects& health, Simulation::SkipTurn::Effects& effects,
-            std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)> experience)
-        : lifetime(lifetime), training(training), live(live), climate(climate), health(health),
-          effects(effects), experience(std::move(experience)) {}
+            std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)> experience);
 
     GameCore::Unit::Manager& lifetime;
     Simulation::UnitTraining& training;
@@ -83,8 +85,8 @@ struct Manager : public GameCore::Game::Component::IInstance {
     void Reset();
     Simulation::UnitUpgrade::Id government_percent = 0;
     bool ignore_strategic = false;
-    std::vector<Simulation::UnitUpgrade::Ability>& abilities = live.grants.abilities;
-    std::map<Simulation::UnitUpgrade::Id, std::vector<Simulation::UnitUpgrade::Hash>>& unit_tags = live.grants.unit_tags;
+    std::vector<Simulation::UnitUpgrade::Ability>& abilities;
+    std::map<Simulation::UnitUpgrade::Id, std::vector<Simulation::UnitUpgrade::Hash>>& unit_tags;
     std::function<void(Simulation::UnitUpgrade::Unit&, Simulation::UnitUpgrade::Id, bool)> ability_report{};
     std::function<void(Simulation::UnitUpgrade::Event, Simulation::UnitUpgrade::Unit&)> notify{};
     std::function<void(Simulation::UnitUpgrade::Unit&)> base_start{};
@@ -95,9 +97,7 @@ struct Manager : public GameCore::Game::Component::IInstance {
     [[nodiscard]] Simulation::UnitUpgrade::Id GetUpgradeResourceCost(const Simulation::UnitUpgrade::Unit&) const;
     [[nodiscard]] bool CanUpgrade(const Simulation::UnitUpgrade::Unit*, bool visible_only, Simulation::UnitUpgrade::Details* = nullptr) const;
     [[nodiscard]] bool CanStart(const Simulation::UnitUpgrade::Unit*, bool visible_only, Simulation::UnitUpgrade::Details* = nullptr) const;
-    [[nodiscard]] bool CanHaveAbility(const Simulation::UnitUpgrade::Unit& unit, Simulation::UnitUpgrade::Id index) const {
-        return live.grants.CanHaveAbility(unit, index);
-    }
+    [[nodiscard]] bool CanHaveAbility(const Simulation::UnitUpgrade::Unit& unit, Simulation::UnitUpgrade::Id index) const;
     bool ChangeAbilityCount(Simulation::UnitUpgrade::Unit&, Simulation::UnitUpgrade::Id index, Simulation::UnitUpgrade::Id delta);
     bool AddAbilityCount(Simulation::UnitUpgrade::Unit&, Simulation::UnitUpgrade::Id index);
     bool RemoveAbilityCount(Simulation::UnitUpgrade::Unit&, Simulation::UnitUpgrade::Id index);
@@ -140,7 +140,7 @@ struct Upgrade : BaseHandler {
     static bool Register(Simulation::UnitOperations::Registry&, Resolver manager);
     Resolver resolve;
     explicit Upgrade(Resolver);
-    explicit Upgrade(GameCore::Unit::Upgrade::Manager& manager) : Upgrade([&manager](Simulation::UnitUpgrade::Id) -> GameCore::Unit::Upgrade::Manager& { return manager; }) {}
+    explicit Upgrade(GameCore::Unit::Upgrade::Manager& manager);
     static Simulation::UnitUpgrade::Id GetOperationType(const Simulation::SkipTurn::Context&);
     [[nodiscard]] static Simulation::UnitUpgrade::Hash GetOperationHash();
     bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&,

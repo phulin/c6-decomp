@@ -1,4 +1,7 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/District/Pillage.hpp"

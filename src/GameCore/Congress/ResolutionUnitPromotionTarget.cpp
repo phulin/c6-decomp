@@ -306,4 +306,7 @@ Serialization::IStream & ResolutionUnitPromotionTarget::Read(Serialization::IStr
     xp2::unimplemented(0x2c59f30);
 }
 
+// Linux XP2 RVA 0x2c598c0
+const char* ResolutionUnitPromotionTarget::GetResolutionTypeString() const { return "UnitPromotionClass"; }
+
 } // namespace GameCore::Congress

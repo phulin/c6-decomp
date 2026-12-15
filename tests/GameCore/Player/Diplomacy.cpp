@@ -1,4 +1,6 @@
 #include "PlayerAmountEffectFixture.hpp"
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/DiplomaticRelations.hpp"

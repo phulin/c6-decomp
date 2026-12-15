@@ -1,4 +1,6 @@
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"

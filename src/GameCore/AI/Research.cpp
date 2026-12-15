@@ -1,4 +1,5 @@
 #include "GameCore/AI/Research.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -2371,6 +2372,16 @@ const TreeModifierLists& Research::GetTechModifierAnalyzers() const {
 // Linux XP2 RVA 0x21d6250
 bool Research::IsFavoredTech(GameCore::TechTypes tech) const {
     return m_favoredTechs.m_value[static_cast<int>(tech)];
+}
+
+void Research::BindAnalysis(Player::Instance& player, TechTreeAnalysis::Rows&& rows, int remaining) {
+    m_pPlayer = &player;
+    m_treeAnalysis.m_value = std::move(rows);
+    m_turnsRemainingOnCurrentResearch.m_value = remaining;
+}
+
+bool Research::HasAnalysis(TechTypes tech) const {
+    return static_cast<unsigned>(tech) < m_treeAnalysis.m_value.size();
 }
 
 } // namespace GameCore::AI

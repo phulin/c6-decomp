@@ -1,3 +1,7 @@
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/Player/Processor.hpp"

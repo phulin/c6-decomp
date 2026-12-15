@@ -9,18 +9,12 @@ namespace GameCore::Definition {
 
 class Feature_UnitMovement : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x22932a0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2234e00
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22cc240
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22cc770
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_FeatureTypeHash; }
-    // Linux XP2 RVA 0x2234e10
-    void SetIsAllowDestination(bool allowDestination) { m_AllowDestination = allowDestination; }
-    // Linux XP2 RVA 0x2234e20
-    void SetIsAllowPassthrough(bool allowPassthrough) { m_AllowPassthrough = allowPassthrough; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
+    void SetIsAllowDestination(bool allowDestination);
+    void SetIsAllowPassthrough(bool allowPassthrough);
 
     void SetFeatureType(const char * featureType);
     Feature_UnitMovement();

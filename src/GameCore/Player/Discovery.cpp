@@ -1,4 +1,6 @@
 #include "GameCore/Player/Discovery.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"

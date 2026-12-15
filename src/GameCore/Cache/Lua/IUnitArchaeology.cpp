@@ -227,4 +227,10 @@ int32_t IUnitArchaeology::lGetHomeBuilding(lua_State * L) {
     xp2::unimplemented(0x27b0190);
 }
 
+// Linux XP2 RVA 0x27af690
+const char* IUnitArchaeology::GetTypeName() { return "CacheUnitArchaeology"; }
+
+// Linux XP2 RVA 0x27afdd0
+void IUnitArchaeology::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

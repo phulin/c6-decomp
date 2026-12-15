@@ -27,3 +27,23 @@ const char* Visibility_XP2::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x2277810
+    void Visibility_XP2::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x23180e0
+    void Visibility_XP2::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2318610
+    [[nodiscard]] std::uint32_t Visibility_XP2::GetTypeHash() const { return m_VisibilityTypeHash; }
+
+    // Linux XP2 RVA 0x2277820
+    void Visibility_XP2::SetIsEspionageViewAll(bool espionageViewAll) { m_EspionageViewAll = espionageViewAll; }
+
+    // Linux XP2 RVA 0x2277830
+    void Visibility_XP2::SetIsEspionageViewCapital(bool espionageViewCapital) { m_EspionageViewCapital = espionageViewCapital; }
+
+}

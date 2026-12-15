@@ -1,4 +1,7 @@
+#include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/AI/AdjustCityEraTagUnitProductionEffect.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/City/Founding.hpp"

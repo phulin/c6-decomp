@@ -17,17 +17,12 @@ public:
     std::string m_CapturedUnitType{};
     const Unit* m_BecomeUnitReference{};
 
-    // Linux XP2 RVA 0x2324030
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22756e0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x2313380
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2324dd0
-    void SetBecomeUnitReference(const Unit* becomeUnitReference) { m_BecomeUnitReference = becomeUnitReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetBecomeUnitReference(const Unit* becomeUnitReference);
 
-    // Linux XP2 RVA 0x21d65e0
-    [[nodiscard]] const Unit* GetBecomeUnitReference() const { return m_BecomeUnitReference; }
+    [[nodiscard]] const Unit* GetBecomeUnitReference() const;
 
     void SetBecomesUnitType(const char * becomesUnitType);
     void SetCapturedUnitType(const char * capturedUnitType);

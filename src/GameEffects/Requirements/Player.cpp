@@ -1,4 +1,10 @@
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Requirements/City.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -15,6 +21,14 @@
 #include <unordered_set>
 
 namespace Simulation::Requirements {
+
+PlayerRequirement::PlayerRequirement(PlayerQueries queries) : queries_(std::move(queries)) {}
+
+PlayerTargetRequirement::PlayerTargetRequirement(PlayerQueries queries, std::int32_t target)
+    : PlayerRequirement(std::move(queries)), target_(target) {}
+
+ConstantPlayerRequirement::ConstantPlayerRequirement(PlayerQueries queries) : queries_(std::move(queries)) {}
+
 namespace {
 using Int = std::int32_t;
 
@@ -53,6 +67,59 @@ bool PlayerRequirement::Involves(Int id) const {
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x251c610
+PlayerFinishedResearch::PlayerFinishedResearch(
+    Simulation::Requirements::PlayerQueries queries, std::int32_t differential_q8)
+    : Simulation::Requirements::PlayerRequirement(std::move(queries)), differential_(differential_q8 >> 8) {}
+
+// Linux XP2 RVA 0x251fcd0
+PlayerHasCivic::PlayerHasCivic(Simulation::Requirements::PlayerQueries queries, std::int32_t target)
+    : Simulation::Requirements::PlayerTargetRequirement(std::move(queries), target) {}
+
+// Linux XP2 RVA 0x252a910
+PlayerHasTechnology::PlayerHasTechnology(Simulation::Requirements::PlayerQueries queries, std::int32_t target)
+    : Simulation::Requirements::PlayerTargetRequirement(std::move(queries), target) {}
+
+// Linux XP2 RVA 0x2522d50
+PlayerHasCompletedProject::PlayerHasCompletedProject(
+    Simulation::Requirements::PlayerQueries queries, std::int32_t project, std::int32_t minimum_q8)
+    : Simulation::Requirements::PlayerTargetRequirement(std::move(queries), project), minimum_q8_(minimum_q8) {}
+
+// Linux XP2 RVA 0x252dd20
+PlayerIsHuman::PlayerIsHuman(Simulation::Requirements::PlayerQueries queries)
+    : Simulation::Requirements::PlayerRequirement(std::move(queries)) {}
+
+// Linux XP2 RVA 0x2529ef0
+PlayerHasSameGovernment::PlayerHasSameGovernment(Simulation::Requirements::PlayerQueries queries)
+    : Simulation::Requirements::PlayerRequirement(std::move(queries)) {}
+
+// Linux XP2 RVA 0x25c2fb0
+PlayerHasDarkAge::PlayerHasDarkAge(Simulation::Requirements::PlayerQueries queries)
+    : Simulation::Requirements::PlayerRequirement(std::move(queries)) {}
+
+// Linux XP2 RVA 0x25c51f0
+PlayerHasGoldenAge::PlayerHasGoldenAge(Simulation::Requirements::PlayerQueries queries)
+    : Simulation::Requirements::PlayerRequirement(std::move(queries)) {}
+
+// Linux XP2 RVA 0x25c1730
+PlayerHasAtLeastNumCities::PlayerHasAtLeastNumCities(
+    Simulation::Requirements::PlayerQueries queries, std::int32_t amount_q8)
+    : Simulation::Requirements::PlayerRequirement(std::move(queries)), amount_(amount_q8 >> 8) {}
+
+// Linux XP2 RVA 0x25c1f90
+PlayerHasBuilding::PlayerHasBuilding(Simulation::Requirements::PlayerQueries queries, std::int32_t target)
+    : Simulation::Requirements::PlayerTargetRequirement(std::move(queries), target) {}
+
+// Linux XP2 RVA 0x25c39c0
+PlayerHasDistrict::PlayerHasDistrict(Simulation::Requirements::PlayerQueries queries, std::int32_t target)
+    : Simulation::Requirements::PlayerTargetRequirement(std::move(queries), target) {}
+
+PlayerIsTeamMember::PlayerIsTeamMember(Simulation::Requirements::PlayerQueries queries, Lookup lookup)
+    : Simulation::Requirements::ConstantPlayerRequirement(std::move(queries)), team_(std::move(lookup)) {}
+
+PlayerIsEmergencyTarget::PlayerIsEmergencyTarget(Simulation::Requirements::PlayerQueries queries, Lookup lookup)
+    : Simulation::Requirements::ConstantPlayerRequirement(std::move(queries)), emergency_(std::move(lookup)) {}
 
 // Linux XP2 RVA 0x237eac0
 bool PlayerFinishedResearch::OnInitialize(const Simulation::Requirements::Parameters&) {

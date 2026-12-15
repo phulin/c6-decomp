@@ -70,8 +70,7 @@ public:
         Simulation::Modifiers::Set set;
         GameCore::Message::Handle handle;
     };
-    // Linux XP2 RVA 0x2451050
-    explicit CollectionRequirement(Simulation::Requirements::CollectionRules& rules) : rules_(rules) {}
+    explicit CollectionRequirement(Simulation::Requirements::CollectionRules& rules);
     ~CollectionRequirement() override;
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     virtual bool CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&);

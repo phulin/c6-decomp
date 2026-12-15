@@ -1,4 +1,8 @@
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "Simulation/Hotseat.hpp"
 #include "GameCore/Barbarian/Manager.hpp"

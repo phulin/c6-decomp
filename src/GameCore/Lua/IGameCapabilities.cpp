@@ -69,4 +69,7 @@ int32_t IGameCapabilities::lHasCapability(lua_State * L) {
     xp2::unimplemented(0x2d3e810);
 }
 
+// Linux XP2 RVA 0x2ce9ad0
+const char* IGameCapabilities::GetInstanceName() { return "GameCapabilities"; }
+
 } // namespace GameCore::Lua

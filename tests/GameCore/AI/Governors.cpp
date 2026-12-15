@@ -1,4 +1,7 @@
 #include "GameCore/AI/Governors.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/GlobalAi.hpp"

@@ -5,7 +5,7 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/Components.hpp"
+#include "Simulation/Components/Map.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 
 #include <cstdint>
@@ -105,10 +105,7 @@ struct Volcano {
 
     Volcano(Simulation::World::Id kind, Simulation::World::Id center, Simulation::World::Id active = -1, std::vector<Simulation::World::Id> plots = {},
             std::vector<Simulation::World::Eruption> history = {}, std::uint32_t civ = 0,
-            std::vector<Simulation::World::Id> periods = {}, std::vector<Simulation::World::Id> chances = {})
-        : type(kind), plot(center), active_since(active), affected_plots(std::move(plots)),
-          eruptions(std::move(history)), discovering_civ(civ), periods_q8(std::move(periods)),
-          chances_q8(std::move(chances)) {}
+            std::vector<Simulation::World::Id> periods = {}, std::vector<Simulation::World::Id> chances = {});
 
     [[nodiscard]] bool IsNaturalWonder() const;
     void StoreVolcanoData(const GameCore::Map::IInstance&, const Simulation::World::RandomEvents&, const Simulation::RandomEvents::Manager&);
@@ -148,8 +145,7 @@ struct NaturalWonderVolcano {
     std::vector<Simulation::World::Id> plots{};
     std::vector<Simulation::World::Eruption> eruptions{};
 
-    NaturalWonderVolcano(Simulation::World::Id kind, std::vector<Simulation::World::Id> tiles = {}, std::vector<Simulation::World::Eruption> history = {})
-        : feature(kind), plots(std::move(tiles)), eruptions(std::move(history)) {}
+    NaturalWonderVolcano(Simulation::World::Id kind, std::vector<Simulation::World::Id> tiles = {}, std::vector<Simulation::World::Eruption> history = {});
 
     [[nodiscard]] bool IsNaturalWonder() const;
 

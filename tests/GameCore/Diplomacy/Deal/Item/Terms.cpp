@@ -1,3 +1,7 @@
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Terms.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/City/Transfer.hpp"

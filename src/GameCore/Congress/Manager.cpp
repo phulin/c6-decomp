@@ -1,4 +1,5 @@
 #include "GameCore/Congress/ResolutionPlayerTarget.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Congress/ResolutionReligionTarget.hpp"
 #include "GameCore/Congress/ResolutionResourceTarget.hpp"
 #include "GameCore/Congress/ResolutionUnitPromotionTarget.hpp"
@@ -2909,4 +2910,178 @@ AutoVariableString Congress::toString() const {
     ::xp2::unimplemented(0x2a66f70);
 }
 
+void Congress::ResetPlayer() { Reset(); }
+
 } // namespace GameCore::Player
+
+namespace Simulation::Congress {
+
+PlayerBinding::PlayerBinding(GameCore::Congress::Manager& manager) : session(manager) {}
+
+void PlayerBinding::Uninitialize() { state = nullptr; }
+
+} // namespace Simulation::Congress
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x2c61480
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const PlayerTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::player, value);
+}
+
+// Linux XP2 RVA 0x2c610a0
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const ReligionTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::religion, value);
+}
+
+// Linux XP2 RVA 0x2c610d0
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const ResourceTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::resource, value);
+}
+
+// Linux XP2 RVA 0x2c61100
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const UnitPromotionClassTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::promotion_class, value);
+}
+
+// Linux XP2 RVA 0x2c61130
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const DistrictTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::district, value);
+}
+
+// Linux XP2 RVA 0x2c61160
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const PolicyTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::policy, value);
+}
+
+// Linux XP2 RVA 0x2c61190
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const GovernmentTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::government, value);
+}
+
+// Linux XP2 RVA 0x2c611c0
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const ProjectTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::project, value);
+}
+
+// Linux XP2 RVA 0x2c611f0
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const GreatWorkObjectTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::great_work_object, value);
+}
+
+// Linux XP2 RVA 0x2c61220
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const GreatPersonClassTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::great_person_class, value);
+}
+
+// Linux XP2 RVA 0x2c61250
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const MinorCivBonusTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::minor_civ_bonus, value);
+}
+
+// Linux XP2 RVA 0x2c61280
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const GovernorTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::governor, value);
+}
+
+// Linux XP2 RVA 0x2c612b0
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const YieldTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::yield, value);
+}
+
+// Linux XP2 RVA 0x2c612e0
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const BuildingTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::building, value);
+}
+
+// Linux XP2 RVA 0x2c61310
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const FeatureTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::feature, value);
+}
+
+// Linux XP2 RVA 0x2c61340
+void ResolutionTarget::SubmitTarget(const Manager& m, PlayerTypes p, const UnitOperationTypes& value) {
+    SubmitTargetFallback(m, p, Simulation::Congress::TargetKind::unit_operation, value);
+}
+
+// Linux XP2 RVA 0x2c614b0
+const ResolutionTarget::Options<PlayerTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, PlayerTypes) {
+    return EmptyTargets<PlayerTypes>();
+}
+
+// Linux XP2 RVA 0x2c61380
+const ResolutionTarget::Options<ReligionTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, ReligionTypes) {
+    return EmptyTargets<ReligionTypes>();
+}
+
+// Linux XP2 RVA 0x2c61390
+const ResolutionTarget::Options<ResourceTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, ResourceTypes) {
+    return EmptyTargets<ResourceTypes>();
+}
+
+// Linux XP2 RVA 0x2c613a0
+const ResolutionTarget::Options<UnitPromotionClassTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, UnitPromotionClassTypes) {
+    return EmptyTargets<UnitPromotionClassTypes>();
+}
+
+// Linux XP2 RVA 0x2c613b0
+const ResolutionTarget::Options<DistrictTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, DistrictTypes) {
+    return EmptyTargets<DistrictTypes>();
+}
+
+// Linux XP2 RVA 0x2c613c0
+const ResolutionTarget::Options<PolicyTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, PolicyTypes) {
+    return EmptyTargets<PolicyTypes>();
+}
+
+// Linux XP2 RVA 0x2c613d0
+const ResolutionTarget::Options<GovernmentTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, GovernmentTypes) {
+    return EmptyTargets<GovernmentTypes>();
+}
+
+// Linux XP2 RVA 0x2c613e0
+const ResolutionTarget::Options<ProjectTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, ProjectTypes) {
+    return EmptyTargets<ProjectTypes>();
+}
+
+// Linux XP2 RVA 0x2c613f0
+const ResolutionTarget::Options<GreatWorkObjectTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, GreatWorkObjectTypes) {
+    return EmptyTargets<GreatWorkObjectTypes>();
+}
+
+// Linux XP2 RVA 0x2c61400
+const ResolutionTarget::Options<GreatPersonClassTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, GreatPersonClassTypes) {
+    return EmptyTargets<GreatPersonClassTypes>();
+}
+
+// Linux XP2 RVA 0x2c61410
+const ResolutionTarget::Options<MinorCivBonusTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, MinorCivBonusTypes) {
+    return EmptyTargets<MinorCivBonusTypes>();
+}
+
+// Linux XP2 RVA 0x2c61420
+const ResolutionTarget::Options<GovernorTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, GovernorTypes) {
+    return EmptyTargets<GovernorTypes>();
+}
+
+// Linux XP2 RVA 0x2c61430
+const ResolutionTarget::Options<YieldTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, YieldTypes) {
+    return EmptyTargets<YieldTypes>();
+}
+
+// Linux XP2 RVA 0x2c61440
+const ResolutionTarget::Options<BuildingTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, BuildingTypes) {
+    return EmptyTargets<BuildingTypes>();
+}
+
+// Linux XP2 RVA 0x2c61450
+const ResolutionTarget::Options<FeatureTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, FeatureTypes) {
+    return EmptyTargets<FeatureTypes>();
+}
+
+// Linux XP2 RVA 0x2c61460
+const ResolutionTarget::Options<UnitOperationTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes, UnitOperationTypes) {
+    return EmptyTargets<UnitOperationTypes>();
+}
+
+} // namespace GameCore::Congress

@@ -17,22 +17,15 @@ public:
     std::string m_MinorCivBonusType{};
     std::string m_Name{};
 
-    // Linux XP2 RVA 0x223ed20
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22e5c80
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
-    // Linux XP2 RVA 0x2c606f0
-    [[nodiscard]] const char* GetMinorCivBonusType() const { return m_MinorCivBonusType.c_str(); }
-    // Linux XP2 RVA 0x231cf30
-    [[nodiscard]] const char* GetTypeName() const { return m_MinorCivBonusType.c_str(); }
+    [[nodiscard]] const char* GetMinorCivBonusType() const;
+    [[nodiscard]] const char* GetTypeName() const;
 
-    // Linux XP2 RVA 0x20e9ef0
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x2c607a0
-    [[nodiscard]] std::uint32_t GetMinorCivBonusTypeHash() const { return m_MinorCivBonusTypeHash; }
-    // Linux XP2 RVA 0x20e95c0
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MinorCivBonusTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetMinorCivBonusTypeHash() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetMinorCivBonusType(const char * minorCivBonusType);
     void SetName(const char * name);

@@ -1,3 +1,4 @@
+#include "GameCore/City/Growth.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/City/Turn.hpp"
 #include "GameCore/Player/Culture.hpp"

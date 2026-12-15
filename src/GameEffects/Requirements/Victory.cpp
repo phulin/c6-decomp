@@ -10,6 +10,9 @@
 
 namespace Simulation::Requirements {
 
+VictoryRequirement::VictoryRequirement(VictorySignals& events)
+    : RelationRequirement(events.players, events.relations), events_(events) {}
+
 bool VictorySignals::Register(GameEffects::RequirementSystem& system, std::uint32_t type,
                               std::string_view name) {
     GameEffects::RequirementSystem::Factory factory;
@@ -29,6 +32,22 @@ bool VictorySignals::Register(GameEffects::RequirementSystem& system, std::uint3
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x2554c80
+TouristsExceedStaycationers::TouristsExceedStaycationers(Simulation::Requirements::VictorySignals& events)
+    : Simulation::Requirements::VictoryRequirement(events) {}
+
+// Linux XP2 RVA 0x2631c80
+PlayerHasScienceVP::PlayerHasScienceVP(Simulation::Requirements::VictorySignals& events)
+    : Simulation::Requirements::VictoryRequirement(events) {}
+
+// Linux XP2 RVA 0x25c64b0
+PlayerHasHighestRankInAnyVictory::PlayerHasHighestRankInAnyVictory(Simulation::Requirements::VictorySignals& events)
+    : Simulation::Requirements::VictoryRequirement(events) {}
+
+// Linux XP2 RVA 0x252d500
+PlayerIsCloseToVictory::PlayerIsCloseToVictory(Simulation::Requirements::VictorySignals& events)
+    : Simulation::Requirements::VictoryRequirement(events) {}
 
 // Linux XP2 RVA 0x2395b90
 std::string_view TouristsExceedStaycationers::GetTypeName() {

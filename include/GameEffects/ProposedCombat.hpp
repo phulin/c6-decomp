@@ -2,8 +2,8 @@
 
 #include "XP2/Types.hpp"
 #include "GameEffects/ObjectInterfaces.hpp"
-#include "GameCore/Game/Components.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Rules/IInstance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 
@@ -127,9 +127,7 @@ namespace Simulation::Combat {
 
 struct PostCombatYield {
     std::int32_t yield, percent_defeated_strength, earlier_era_only, religious;
-    // Linux XP2 RVA 0x242ab40
-    PostCombatYield(std::int32_t type, std::int32_t percent, std::int32_t earlier, std::int32_t religion)
-        : yield(type), percent_defeated_strength(percent), earlier_era_only(earlier), religious(religion) {}
+    PostCombatYield(std::int32_t type, std::int32_t percent, std::int32_t earlier, std::int32_t religion);
 
 };
 
@@ -153,14 +151,10 @@ struct ProposedCombat : Simulation::Combat::ProposedCombat {
     std::int32_t capture_type = -1;
     std::vector<Simulation::Combat::PostCombatYield> attack_yields{}, defense_yields{};
 
-    // Linux XP2 RVA 0x2428f00
-    void SetCaptureCombatUnits(bool value) { can_capture = value; }
-    // Linux XP2 RVA 0x28e0600
-    [[nodiscard]] bool CanCaptureCombatUnits() const { return can_capture; }
-    // Linux XP2 RVA 0x2428f10
-    void SetCaptureUnitType(std::int32_t value) { capture_type = value; }
-    // Linux XP2 RVA 0x28e0990
-    [[nodiscard]] std::int32_t GetCaptureUnitType() const { return capture_type; }
+    void SetCaptureCombatUnits(bool value);
+    [[nodiscard]] bool CanCaptureCombatUnits() const;
+    void SetCaptureUnitType(std::int32_t value);
+    [[nodiscard]] std::int32_t GetCaptureUnitType() const;
 
     [[nodiscard]] const std::vector<Simulation::Combat::PostCombatYield>& GetPostCombatYields(std::int32_t player) const;
     void AddPostCombatYield(std::int32_t player, std::int32_t yield, std::int32_t percent,
@@ -188,7 +182,7 @@ struct ProposedCombat final : ModifierObject, IGameInterface, IProposedCombatInt
     bool Less(const ModifierObject&) const override;
     bool Equal(const ModifierObject&) const override;
     bool IsTemporary() const;
-    [[nodiscard]] const Simulation::Modifiers::Events::Objects* Objects() const { return objects_; }
+    [[nodiscard]] const Simulation::Modifiers::Events::Objects* Objects() const;
     GameEffects::ProposedCombat* EditCombat() override;
     const GameEffects::ProposedCombat* GetCombat() const override;
     GameEffects::PlotReference GetPlot() const override;
@@ -235,9 +229,7 @@ private:
     ModifierSystem* system_;
     Event event_{};
     struct ComponentOrder {
-        bool operator()(GameCore::Player::ComponentID a, GameCore::Player::ComponentID b) const {
-            return a.GetBits() < b.GetBits();
-        }
+        bool operator()(GameCore::Player::ComponentID a, GameCore::Player::ComponentID b) const;
     };
     std::map<GameCore::PlayerTypes, Event> by_player_{};
     std::map<GameCore::Player::ComponentID, Event, ComponentOrder> by_unit_{};

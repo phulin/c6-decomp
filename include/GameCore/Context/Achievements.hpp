@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
 #include "Types/Vector.hpp"

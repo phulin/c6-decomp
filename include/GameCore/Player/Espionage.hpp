@@ -3,8 +3,7 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Reporting/Notification/Manager.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/WorkerCityID.hpp"
 #include "GameCore/Unit/Movement.hpp"
 #include "GameCore/Random.hpp"
 
@@ -16,6 +15,7 @@
 #include <utility>
 #include <vector>
 
+namespace Simulation { class Economic; }
 namespace Simulation::SpyOperations { struct Types; }
 namespace GameCore::Rules::Espionage::Shared { struct Instance; }
 namespace GameCore::Player { struct Instance; }
@@ -65,10 +65,7 @@ struct OffMapSpy {
     OffMapSpy(std::uint32_t type, std::int32_t name, std::int32_t level = 1,
               std::int32_t experience = 0, std::int32_t turn = 0, std::uint32_t controller = UINT32_MAX,
               Simulation::PlotCoord destination = {-9999, -9999}, std::int32_t owner = -1,
-              std::vector<std::int32_t> promotions = {}, Simulation::Movement::Id previous = UINT32_MAX)
-        : type_hash(type), name(name), level(level), experience(experience), return_turn(turn),
-          controller(controller), destination(destination), destination_owner(owner),
-          promotions(std::move(promotions)), previous_id(previous) {}
+              std::vector<std::int32_t> promotions = {}, Simulation::Movement::Id previous = UINT32_MAX);
     bool operator==(const OffMapSpy&) const = default;
 
 public:
@@ -140,8 +137,6 @@ struct PlayerPromotions {
 };
 
 }
-
-
 
 namespace GameCore::Unit {
 

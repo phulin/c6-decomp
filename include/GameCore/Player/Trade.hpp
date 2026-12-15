@@ -5,7 +5,7 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Map/IInstance.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "Simulation/Economic.hpp"
 #include "GameCore/City/Trade.hpp"
 #include "GameCore/Trade/Movement.hpp"
 #include "GameCore/Unit/Trade.hpp"
@@ -114,10 +114,7 @@ struct Vertex {
     [[nodiscard]] Simulation::PlotCoord AsPlotCoord() const;
     [[nodiscard]] bool HasActiveTradingPost(Simulation::Trade::Int owner, const Manager&) const;
     bool operator==(const Vertex&) const;
-    bool operator<(Vertex other) const {
-        if (kind != other.kind) return kind < other.kind;
-        return city.owner == other.city.owner ? city.id < other.city.id : city.owner < other.city.owner;
-    }
+    bool operator<(Vertex other) const;
 
     void Write(Serialization::OStream& saveTo) const;
     void Read(Serialization::IStream& loadFrom);

@@ -1,4 +1,8 @@
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
@@ -19,6 +23,11 @@
 #include <stdexcept>
 
 namespace Simulation::Combat {
+
+ProposalEffect::ProposalEffect(const ProposalBindings& bindings, const Modifiers::Object& owner) : data_(bindings) {
+    context = owner;
+}
+
 namespace {
 using Modifiers::Id;
 using Modifiers::Object;

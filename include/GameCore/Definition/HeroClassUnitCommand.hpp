@@ -10,24 +10,15 @@ namespace GameCore::Definition {
 
 class HeroClassUnitCommand : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x2296bb0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2239e80
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22dd580
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x265b350
-    [[nodiscard]] std::optional<bool> IsPassive() const { return m_Passive; }
-    // Linux XP2 RVA 0x2239e90
-    void SetIsPassive(const std::optional<bool>& passive) { m_Passive = passive; }
-    // Linux XP2 RVA 0x265b330
-    [[nodiscard]] std::uint32_t GetUnitCommandTypeHash() const { return m_UnitCommandTypeHash; }
-    // Linux XP2 RVA 0x265b340
-    [[nodiscard]] const HeroClass* GetHeroClassReference() const { return m_HeroClassReference; }
-    // Linux XP2 RVA 0x2296bd0
-    void SetHeroClassReference(const HeroClass* heroClassReference) { m_HeroClassReference = heroClassReference; }
-    // Linux XP2 RVA 0x2296c60
-    void SetUnitCommandReference(const UnitCommand* unitCommandReference) { m_UnitCommandReference = unitCommandReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    [[nodiscard]] std::optional<bool> IsPassive() const;
+    void SetIsPassive(const std::optional<bool>& passive);
+    [[nodiscard]] std::uint32_t GetUnitCommandTypeHash() const;
+    [[nodiscard]] const HeroClass* GetHeroClassReference() const;
+    void SetHeroClassReference(const HeroClass* heroClassReference);
+    void SetUnitCommandReference(const UnitCommand* unitCommandReference);
 
     void SetHeroClassType(const char * heroClassType);
     void SetUnitCommandType(const char * unitCommandType);
@@ -35,7 +26,7 @@ public:
     virtual ~HeroClassUnitCommand();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
-    [[nodiscard]] const UnitCommand* unit_command_reference() const { return m_UnitCommandReference; }
+    [[nodiscard]] const UnitCommand* unit_command_reference() const;
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

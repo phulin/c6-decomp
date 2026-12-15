@@ -1,3 +1,4 @@
+#include "GameCore/Tag/Repository.hpp"
 #include "GameEffects/Collections/Combat.hpp"
 #include "GameEffects/Effects/Combat.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"

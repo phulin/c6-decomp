@@ -1,6 +1,8 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include "GameCore/City/Operations/Manager.hpp"
+#include "Simulation/Initialization/Types.hpp"
 #include "Platform/Job.hpp"
 #include "RecycledIDContainer.hpp"
 #include "FAutoVariable.hpp"
@@ -296,10 +298,7 @@ private:
     void disconnectCityListeners();
     // Borrow the pool owner even before an archive has supplied a city.
     CityManager* pool{};
-    void attach(CityManager& owner, IDType id) {
-        pool = &owner;
-        m_cityAiID.edit() = id;
-    }
+    void attach(CityManager& owner, IDType id);
 public:
     CityManager& manager() const;
     std::vector<Simulation::AICities::PlotEvaluation> plots{};
@@ -310,35 +309,30 @@ public:
 
     void BindCity(GameCore::City::Instance&, bool restoring = true);
     // Allocation precedes placement. Only a mapped center borrows score rows.
-    [[nodiscard]] bool hasPlotAnalyzers() const {
-        return !evaluators.empty() && evaluators[0].GetEvaluation().Location.IsValid();
-    }
+    [[nodiscard]] bool hasPlotAnalyzers() const;
     // The archive field reader at 0x1ff1370 loads the value without marking an edit.
-    void loadTradeArchive(Serialization::IStream& stream) { stream >> m_cityTrade.m_value; }
-    void setThreatState(Control::ControlPriority level, bool attack) {
-        m_cityThreat.edit() = level;
-        m_underAttack.edit() = attack;
-    }
-    bool underAttack() const { return m_underAttack.m_value; }
-    int priority() const { return int(m_priority.m_value); }
-    bool doneOffTurn() const { return m_doneOffTurn.m_value; }
-    void setDoneOffTurn(bool done) { m_doneOffTurn.edit() = done; }
-    EventList& eventHandles() { return m_eventHandles.edit(); }
-    auto& eventTrees() { return m_eventTrees.edit(); }
-    auto& contracts() { return m_managedContracts.edit(); }
-    auto& workingContract() { return m_managedWorkingContract.edit(); }
-    auto& defaultBuildValue() { return m_defaultBuildPresentValue.edit(); }
-    auto& unitValues() { return m_unitEvaluations.edit(); }
-    auto& buildingValues() { return m_buildingEvaluations.edit(); }
-    auto& projectValues() { return m_projectEvaluations.edit(); }
-    const auto& yieldPreferences() const { return m_yieldPreferences.m_value; }
-    const auto& cachedUnits() const { return m_cachedUnitEvaluations.m_value; }
-    const auto& districtValues() const { return m_districtEvaluations.m_value; }
-    const auto& reservations() const { return m_reservations.m_value; }
-    const auto& bestPlotToClear() const { return m_bestPlotToClear.m_value; }
-    FixedPoint powerSurplus() const { return m_powerSurplus.m_value; }
-    void setBestImprovement(ImprovementTypes value) { m_bestImprovementToMake.edit() = value; }
-    void setFoodProjectionHorizon(int turns) { m_foodProjectionHorizon.edit() = turns; }
+    void loadTradeArchive(Serialization::IStream& stream);
+    void setThreatState(Control::ControlPriority level, bool attack);
+    bool underAttack() const;
+    int priority() const;
+    bool doneOffTurn() const;
+    void setDoneOffTurn(bool done);
+    EventList& eventHandles();
+    List<unsigned int>& eventTrees();
+    List<Control::Handle>& contracts();
+    Control::Handle& workingContract();
+    FixedPoint& defaultBuildValue();
+    Values& unitValues();
+    Values& buildingValues();
+    Values& projectValues();
+    const Values& yieldPreferences() const;
+    const Values& cachedUnits() const;
+    const Values& districtValues() const;
+    const List<CityPlotReservationInfo>& reservations() const;
+    const PlotCoord& bestPlotToClear() const;
+    FixedPoint powerSurplus() const;
+    void setBestImprovement(ImprovementTypes value);
+    void setFoodProjectionHorizon(int turns);
     GameCore::City::Instance& city() const;
     [[nodiscard]] bool HasAnalyzedSurroundings() const;
     void CalculateYields();
@@ -410,7 +404,7 @@ public:
     GameCore::FixedPoint OddsOfBuilding(GameCore::UnitTypes unit, int numTurns) const;
     // XP2 declaration 0x1fded00
     GameCore::FixedPoint CachedPresentValueOf(GameCore::UnitTypes unit) const;
-    bool HasResourceCounts(unsigned index) const { return index < m_unimprovedResources.m_value.size(); }
+    bool HasResourceCounts(unsigned index) const;
     int NumUnimprovedResources(GameCore::ResourceTypes resource) const;
     // XP2 declaration 0x1fdeda0
     bool HasFeature(GameCore::FeatureTypes feature, bool mayHaveDistrict, bool mayHaveImprovement) const;
@@ -502,17 +496,14 @@ struct Economic {
     const GameCore::Game::GreatPeople* people = nullptr;
     YieldTypes goldYield{-1};
     void bindSavings(std::array<int, 4> weights, YieldTypes gold, const GameCore::Game::GreatPeople& timeline);
-    const auto& contracts() const { return m_managedContracts.m_value; }
-    auto& savings() { return m_savings.m_value; }
-    void setSavings(std::array<FixedPoint, 4> values) { std::copy(values.begin(), values.end(), savings().begin()); }
-    auto& balance() { return m_currentBalance.m_value; }
-    auto incomeBreakdown() const {
-        return std::array{m_cityIncome.m_value, m_religiousIncome.m_value, m_diplomaticIncome.m_value,
-                          m_percentageBonusesIncome.m_value, m_cityExpenses.m_value};
-    }
-    int deficitTurns() const { return m_turnsWithNegativeIncome.m_value; }
-    auto& tradeManager() { return m_tradeManager.m_value; }
-    auto& yieldPriorityBoosts() { return m_yieldPriorityBoost.m_value; }
+    const ::Types::Vector<Control::Handle, ::Types::LinearAlloc::Default<1, 0>>& contracts() const;
+    ::Types::InlineVector<FixedPoint, 4>& savings();
+    void setSavings(std::array<FixedPoint, 4> values);
+    FixedPoint& balance();
+    std::array<FixedPoint, 5> incomeBreakdown() const;
+    int deficitTurns() const;
+    Trade::Player& tradeManager();
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>& yieldPriorityBoosts();
     bool TryPurchaseUnit(GameCore::City::Instance* city, UnitTypes unit, MilitaryFormationTypes formation);
 
 public:
@@ -555,7 +546,7 @@ public:
 
 struct CityManager {
     Simulation::CityTransfer::Roster& roster;
-    GameCore::City::Operations::Manager operations{roster.player.world.cities.grants.game.processor, roster.player.owner};
+    GameCore::City::Operations::Manager operations{TurnProcessor(), roster.player.owner};
     std::vector<Simulation::AICities::Unit> units{};
     std::vector<Simulation::AICities::Building> buildings{};
     Economic economy{};
@@ -583,6 +574,7 @@ struct CityManager {
     Initialization init_state = Initialization::uninitialized;
     std::shared_ptr<void> receiver_lifetime = std::make_shared<int>();
     std::array<std::function<void()>, 5> disconnect{};
+    [[nodiscard]] GameCore::Phase::Processor& TurnProcessor() const;
     ~CityManager();
     void Initialize(GameCore::AI::Control::Manager&);
     CityBuild& allocateBuild();

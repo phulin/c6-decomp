@@ -63,8 +63,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x237c9e0
 class PlayerCivilized final : public Simulation::Requirements::DiplomaticRequirement {
 public:
-    // Linux XP2 RVA 0x2518530
-    explicit PlayerCivilized(Simulation::Requirements::DiplomaticConditions& events) : Simulation::Requirements::DiplomaticRequirement(events) {}
+    explicit PlayerCivilized(Simulation::Requirements::DiplomaticConditions& events);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -81,8 +80,7 @@ public:
 // Linux XP2 RVA 0x2386a70
 class PlayerIsNotWarmonger final : public Simulation::Requirements::DiplomaticRequirement {
 public:
-    // Linux XP2 RVA 0x252fd00
-    explicit PlayerIsNotWarmonger(Simulation::Requirements::DiplomaticConditions& events) : Simulation::Requirements::DiplomaticRequirement(events) {}
+    explicit PlayerIsNotWarmonger(Simulation::Requirements::DiplomaticConditions& events);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -96,8 +94,7 @@ public:
 // Linux XP2 RVA 0x23b5d00
 class NearCultureBorder final : public Simulation::Requirements::DiplomaticRequirement {
 public:
-    // Linux XP2 RVA 0x25b4f50
-    explicit NearCultureBorder(Simulation::Requirements::DiplomaticConditions& events) : Simulation::Requirements::DiplomaticRequirement(events) {}
+    explicit NearCultureBorder(Simulation::Requirements::DiplomaticConditions& events);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -113,8 +110,7 @@ public:
 // Linux XP2 RVA 0x23bf860
 class PlayerIsSameReligion final : public Simulation::Requirements::DiplomaticRequirement {
 public:
-    // Linux XP2 RVA 0x25ca610
-    explicit PlayerIsSameReligion(Simulation::Requirements::DiplomaticConditions& events) : Simulation::Requirements::DiplomaticRequirement(events) {}
+    explicit PlayerIsSameReligion(Simulation::Requirements::DiplomaticConditions& events);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;
@@ -129,8 +125,7 @@ public:
 // Linux XP2 RVA 0x23c03b0
 class PlayerIsSharingInfo final : public Simulation::Requirements::DiplomaticRequirement {
 public:
-    // Linux XP2 RVA 0x25cbe10
-    explicit PlayerIsSharingInfo(Simulation::Requirements::DiplomaticConditions& events) : Simulation::Requirements::DiplomaticRequirement(events) {}
+    explicit PlayerIsSharingInfo(Simulation::Requirements::DiplomaticConditions& events);
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     GameEffects::RequirementState Test() override;

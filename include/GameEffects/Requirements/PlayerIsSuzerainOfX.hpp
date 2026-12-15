@@ -10,9 +10,7 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x2386e50
 class PlayerIsSuzerainOfX : public Simulation::Requirements::EnvoyRequirement {
 public:
-    // Linux XP2 RVA 0x2530d30
-    PlayerIsSuzerainOfX(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys)
-        : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys) {}
+    PlayerIsSuzerainOfX(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys);
     // Linux XP2 RVA 0x2386cb0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_IS_SUZERAIN_OF_X"; }
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;

@@ -173,4 +173,10 @@ int32_t IMapPlotUnitList::lUnitsAux(lua_State * L) {
 // Linux XP2 RVA 0x279a230
 IMapPlotUnitList::IMapPlotUnitList() = default;
 
+// Linux XP2 RVA 0x27997c0
+const char* IMapPlotUnitList::GetTypeName() { return "CachePlotUnitList"; }
+
+// Linux XP2 RVA 0x2799fc0
+void IMapPlotUnitList::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Cache::Lua

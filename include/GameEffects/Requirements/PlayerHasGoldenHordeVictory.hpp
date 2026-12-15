@@ -8,8 +8,7 @@ namespace GameEffects::Requirements {
 
 class PlayerHasGoldenHordeVictory final : public Simulation::Requirements::ScenarioRequirement {
 public:
-    // Linux XP2 RVA 0x25248b0
-    explicit PlayerHasGoldenHordeVictory(Simulation::Requirements::ScenarioBindings& data) : Simulation::Requirements::ScenarioRequirement(data) {}
+    explicit PlayerHasGoldenHordeVictory(Simulation::Requirements::ScenarioBindings& data);
     // Linux XP2 RVA 0x2381f80
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_GOLDEN_HORDE_VICTORY"; }
 private:

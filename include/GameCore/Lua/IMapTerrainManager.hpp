@@ -17,8 +17,7 @@ protected:
     static int32_t lSubmergeCoast(lua_State* L);
     static int32_t lClearCoastalFlooding(lua_State* L);
 public:
-    // Linux XP2 RVA 0x2ce9bd0
-    static const char* GetInstanceName() { return "TerrainManager"; }
+    static const char* GetInstanceName();
 };
 
 } // namespace GameCore::Lua

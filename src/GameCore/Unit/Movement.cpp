@@ -1,4 +1,5 @@
 #include "FixedPointT.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/Unit/Movement.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
@@ -3734,3 +3735,54 @@ AutoVariableString MovementModifiers::toString() const {
 }
 
 } // namespace GameCore::Unit
+
+namespace GameCore::Pathfinder {
+
+Simulation::PlotCoord WorkingNode::location() const { return {x, y}; }
+
+bool TwoLayer::GenerateInstancePath(const Simulation::Movement::PathFormation& input, Simulation::PlotCoord from, Simulation::PlotCoord to,
+                          std::uint32_t flags, bool reuse) {
+    return GenerateInstancePath(&input, from, to, flags, reuse);
+}
+
+} // namespace GameCore::Pathfinder
+
+namespace Simulation::Movement {
+
+PlotCoord PathSearch::FormationLocation() const { return formation_location.value_or(origin); }
+
+// Linux XP2 RVA 0x2b5cb10
+bool Unit::NeedsAttention() const noexcept { return needs_attention; }
+
+void PathCallbacks::PathInitialize() {}
+
+void PathCallbacks::PathUninitialize() {}
+
+bool PathCallbacks::PathNodeAdd(GameCore::Pathfinder::WorkingNode&, std::int32_t) { return true; }
+
+bool PathCallbacks::PathValid(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&) { return true; }
+
+std::int32_t PathCallbacks::PathCost(GameCore::Pathfinder::WorkingNode&, GameCore::Pathfinder::WorkingNode&) { return 256; }
+
+bool PathCallbacks::PathAdd(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&, std::int32_t) { return true; }
+
+bool PathCallbacks::PathDest(PlotCoord) const { return false; }
+
+bool PathCallbacks::PathDestValid(PlotCoord) const { return true; }
+
+std::int32_t PathCallbacks::PathNodeExtraChildrenCount(const GameCore::Pathfinder::WorkingNode&) const { return 0; }
+
+bool PathCallbacks::PathNodeGetExtraChildren(const GameCore::Pathfinder::WorkingNode&, std::int32_t, PlotCoord&) const {
+    return false;
+}
+
+} // namespace Simulation::Movement
+
+namespace GameCore::Formation {
+
+Instance::Instance(std::vector<Simulation::Movement::Id> initial) : members(std::move(initial)) {}
+
+// Linux XP2 RVA 0x2945f10
+Movement::Movement(GameCore::Pathfinder::TwoLayer::Execution execution) : execution(execution) {}
+
+} // namespace GameCore::Formation

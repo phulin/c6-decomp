@@ -17,4 +17,10 @@ int32_t IQuestsManager::lHasActiveQuestFromPlayer(lua_State * L) {
     xp2::unimplemented(0x2cdf650);
 }
 
+// Linux XP2 RVA 0x2cb55d0
+const char* IQuestsManager::GetTypeName() { return "QuestsManager"; }
+
+// Linux XP2 RVA 0x2cdf640
+void IQuestsManager::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
 } // namespace GameCore::Lua

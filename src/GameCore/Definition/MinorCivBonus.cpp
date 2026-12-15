@@ -32,3 +32,29 @@ const char* MinorCivBonus::GetName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x223ed20
+    void MinorCivBonus::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22e5c80
+    void MinorCivBonus::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x2c606f0
+    [[nodiscard]] const char* MinorCivBonus::GetMinorCivBonusType() const { return m_MinorCivBonusType.c_str(); }
+
+    // Linux XP2 RVA 0x231cf30
+    [[nodiscard]] const char* MinorCivBonus::GetTypeName() const { return m_MinorCivBonusType.c_str(); }
+
+    // Linux XP2 RVA 0x20e9ef0
+    [[nodiscard]] std::uint32_t MinorCivBonus::GetCollectionIndex() const { return m_CollectionIndex; }
+
+    // Linux XP2 RVA 0x2c607a0
+    [[nodiscard]] std::uint32_t MinorCivBonus::GetMinorCivBonusTypeHash() const { return m_MinorCivBonusTypeHash; }
+
+    // Linux XP2 RVA 0x20e95c0
+    [[nodiscard]] std::uint32_t MinorCivBonus::GetTypeHash() const { return m_MinorCivBonusTypeHash; }
+
+}

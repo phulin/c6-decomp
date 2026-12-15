@@ -1,4 +1,5 @@
 #include "GameCore/Lua/ScriptMap.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/Functions.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
@@ -504,5 +505,8 @@ int32_t IGameClimate::lGetOneOffPlotsByID(lua_State* L) {
     pushClimatePlots(L, plots);
     return 1;
 }
+
+// Linux XP2 RVA 0x2ce9dd0
+const char* IGameClimate::GetInstanceName() { return "GameClimate"; }
 
 } // namespace GameCore::Lua

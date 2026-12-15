@@ -9,16 +9,11 @@ namespace GameCore::Definition {
 
 class BuildingPrereq : public GameCore::Definition::IProperties {
 public:
-    // Linux XP2 RVA 0x22874a0
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x2226a30
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22b4550
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x22874c0
-    void SetBuildingReference(const Building* buildingReference) { m_BuildingReference = buildingReference; }
-    // Linux XP2 RVA 0x22874f0
-    void SetPrereqBuildingReference(const Building* prereqBuildingReference) { m_PrereqBuildingReference = prereqBuildingReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetBuildingReference(const Building* buildingReference);
+    void SetPrereqBuildingReference(const Building* prereqBuildingReference);
 
     void SetBuilding(const char * building);
     void SetPrereqBuilding(const char * prereqBuilding);
@@ -26,8 +21,8 @@ public:
     virtual ~BuildingPrereq();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
-    [[nodiscard]] const Building* building_reference() const { return m_BuildingReference; }
-    [[nodiscard]] const Building* prereq_building_reference() const { return m_PrereqBuildingReference; }
+    [[nodiscard]] const Building* building_reference() const;
+    [[nodiscard]] const Building* prereq_building_reference() const;
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

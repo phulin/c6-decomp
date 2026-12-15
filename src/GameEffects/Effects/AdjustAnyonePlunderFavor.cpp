@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/AdjustAnyonePlunderFavor.hpp"
 
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Trade.hpp"
 

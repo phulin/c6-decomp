@@ -7,7 +7,7 @@
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"

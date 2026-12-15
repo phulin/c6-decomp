@@ -1,3 +1,4 @@
+#include "GameCore/Tag/Repository.hpp"
 #include "GameEffects/Effects/Purchase.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "AmountEffectFixture.hpp"

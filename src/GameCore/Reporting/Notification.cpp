@@ -1,4 +1,8 @@
 #include "GameCore/Reporting/Notification/BoostCivic.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Simulation/NotificationUpdate.hpp"
+#include "Simulation/PlayerDecisions.hpp"
 #include "GameCore/Reporting/Notification/BoostTech.hpp"
 #include "GameCore/Reporting/Notification/CivicDiscovered.hpp"
 #include "GameCore/Reporting/Notification/DedicationQuest.hpp"
@@ -319,5 +323,8 @@ Value::Value(unsigned int key, Data::TypedVariant* input) : key(key) {
         input->Clear();
     }
 }
+
+// Linux XP2 RVA 0x2d4b2b0
+const Data::TypedVariant& Value::GetValue() const { return value; }
 
 } // namespace GameCore::Reporting

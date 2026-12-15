@@ -205,4 +205,10 @@ int32_t IGovernor::lGetNeutralizedTurns(lua_State * L) {
     xp2::unimplemented(0x2797370);
 }
 
+// Linux XP2 RVA 0x2796f90
+void IGovernor::HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
+
+// Linux XP2 RVA 0x27976e0
+const char* IGovernor::GetTypeName() { return "CacheGovernor"; }
+
 } // namespace GameCore::Cache::Lua

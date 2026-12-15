@@ -12,8 +12,7 @@ public:
     static GameCore::Map::Resource::Builder * GetInstance(lua_State *, int);
     // DWARF: static void RegisterMembers(lua_State * L);
     static void RegisterMembers(lua_State * L);
-    // Linux XP2 RVA 0x2ce91e0
-    static const char* GetInstanceName() { return "ResourceBuilder"; }
+    static const char* GetInstanceName();
 protected:
     static int32_t lSetResourceType(lua_State* L);
     static int32_t lSetResourceCount(lua_State* L);

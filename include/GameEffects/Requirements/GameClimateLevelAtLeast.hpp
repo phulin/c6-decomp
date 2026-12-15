@@ -14,11 +14,8 @@ namespace GameEffects::Requirements {
 
 class GameClimateLevelAtLeast : public SimpleRequirement {
 public:
-    // Linux XP2 RVA 0x262e490
-    explicit GameClimateLevelAtLeast(Simulation::Requirements::GameConditions& data) : data_(&data) {}
-    // Linux XP2 RVA 0x23f2680
-    // Linux XP2 RVA 0x23f26e0
-    ~GameClimateLevelAtLeast() override { if (m_OnGameTurnStarted) m_OnGameTurnStarted(); }
+    explicit GameClimateLevelAtLeast(Simulation::Requirements::GameConditions& data);
+    ~GameClimateLevelAtLeast() override;
     // Linux XP2 RVA 0x23f2520
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_GAME_CLIMATE_CHANGE_LEVEL_AT_LEAST"; }
     bool OnInitialize(const Simulation::Requirements::Parameters& p) override;

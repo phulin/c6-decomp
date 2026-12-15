@@ -276,4 +276,11 @@ void ExecuteScript::ClassParameters::ReadPayload(std::istream&, const Simulation
     throw std::logic_error("ExecuteScript command deserialization unavailable");
 }
 
+bool ExecuteScript::CanStart(const Simulation::UnitCommands::Actor& actor, const Command& cmd, bool preview,
+              Simulation::UnitCommands::Values* out) {
+    return CanStart(&actor, cmd, preview, out);
+}
+
+void ExecuteScript::Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) { Start(&actor, cmd); }
+
 } // namespace GameCore::Unit::Commands

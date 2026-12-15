@@ -1,3 +1,7 @@
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Growth.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "PlayerAmountEffectFixture.hpp"

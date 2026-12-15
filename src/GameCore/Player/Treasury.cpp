@@ -1,4 +1,6 @@
 #include "GameCore/Player/Treasury.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/City/Yields.hpp"

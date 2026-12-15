@@ -5,6 +5,9 @@
 
 namespace Simulation {
 struct ImprovementCapture;
+struct BuildingWork;
+struct ProductionDiagnostics;
+struct DistrictWork;
 }
 
 namespace GameCore::Game::Climate { struct Manager; }

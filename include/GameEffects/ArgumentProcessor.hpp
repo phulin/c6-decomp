@@ -15,18 +15,18 @@ namespace Simulation::Modifiers {
 
 // Keep the simulator's immutable definition alive across a native factory call.
 struct DefinitionRef : GameEffects::IModifierDefinition {
-    explicit DefinitionRef(Definition value) : definition(std::move(value)) {}
-    const GameEffects::ModifierId& GetId() const override { return definition->GetId(); }
-    GameEffects::ModifierTypeId GetTypeId() const override { return definition->GetTypeId(); }
-    bool IsPermanent() const override { return definition->IsPermanent(); }
-    bool IsRunOnce() const override { return definition->IsRunOnce(); }
-    bool IsNewOnly() const override { return definition->IsNewOnly(); }
-    bool IsRepeatable() const override { return definition->IsRepeatable(); }
-    std::uint16_t GetOwnerStackLimit() const override { return definition->GetOwnerStackLimit(); }
-    std::uint16_t GetSubjectStackLimit() const override { return definition->GetSubjectStackLimit(); }
-    const GameEffects::ArgumentList& GetArguments() const override { return definition->GetArguments(); }
-    const GameEffects::RequirementSetId& GetOwnerRequirementSetId() const override { return definition->GetOwnerRequirementSetId(); }
-    const GameEffects::RequirementSetId& GetSubjectRequirementSetId() const override { return definition->GetSubjectRequirementSetId(); }
+    explicit DefinitionRef(Definition value);
+    const GameEffects::ModifierId& GetId() const override;
+    GameEffects::ModifierTypeId GetTypeId() const override;
+    bool IsPermanent() const override;
+    bool IsRunOnce() const override;
+    bool IsNewOnly() const override;
+    bool IsRepeatable() const override;
+    std::uint16_t GetOwnerStackLimit() const override;
+    std::uint16_t GetSubjectStackLimit() const override;
+    const GameEffects::ArgumentList& GetArguments() const override;
+    const GameEffects::RequirementSetId& GetOwnerRequirementSetId() const override;
+    const GameEffects::RequirementSetId& GetSubjectRequirementSetId() const override;
     Definition definition;
 };
 

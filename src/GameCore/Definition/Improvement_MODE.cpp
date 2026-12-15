@@ -27,3 +27,29 @@ const char* Improvement_MODE::GetTypeName() const {
 }
 
 } // namespace GameCore::Definition
+
+
+namespace GameCore::Definition {
+
+    // Linux XP2 RVA 0x223c090
+    void Improvement_MODE::SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+
+    // Linux XP2 RVA 0x22de9b0
+    void Improvement_MODE::SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
+    // Linux XP2 RVA 0x264cab0
+    [[nodiscard]] bool Improvement_MODE::IsCorporation() const { return m_Corporation; }
+
+    // Linux XP2 RVA 0x223c0a0
+    void Improvement_MODE::SetIsCorporation(bool corporation) { m_Corporation = corporation; }
+
+    // Linux XP2 RVA 0x223c0b0
+    void Improvement_MODE::SetIsIndustry(bool industry) { m_Industry = industry; }
+
+    // Linux XP2 RVA 0x264caa0
+    [[nodiscard]] bool Improvement_MODE::IsIndustry() const { return m_Industry; }
+
+    // Linux XP2 RVA 0x22deee0
+    [[nodiscard]] std::uint32_t Improvement_MODE::GetTypeHash() const { return m_ImprovementTypeHash; }
+
+}

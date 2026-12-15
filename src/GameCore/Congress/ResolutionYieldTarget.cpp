@@ -306,4 +306,7 @@ Serialization::IStream & ResolutionYieldTarget::Read(Serialization::IStream & lo
     xp2::unimplemented(0x2c5dda0);
 }
 
+// Linux XP2 RVA 0x2c5d730
+const char* ResolutionYieldTarget::GetResolutionTypeString() const { return "YieldType"; }
+
 } // namespace GameCore::Congress

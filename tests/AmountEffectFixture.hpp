@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CityProductionFixture.hpp"
+#include "GameEffects/IModifierEffect.hpp"
 
 #include <algorithm>
 

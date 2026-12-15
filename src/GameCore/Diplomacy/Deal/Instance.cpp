@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Terms.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -2143,5 +2144,57 @@ Manager::ILogFile * Manager::GetLogFile() {
     */
     ::xp2::unimplemented(0x2c75b60);
 }
+
+} // namespace GameCore::Diplomacy::Deal
+
+namespace Simulation::Deals {
+
+void PossibleTable::Write(std::string_view key, Field value) const {
+    if (set_field) set_field(key, value);
+}
+
+void PossibleTable::WriteText(std::string_view key, const Text& value) const {
+    Write(key, value ? Field{std::string_view{*value}} : Field{});
+}
+
+void PossibleTable::SetForType(Id value) {
+    for_type = value;
+    Write("ForType", Int(value));
+}
+
+} // namespace Simulation::Deals
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+bool Instance::HasPossibleValues() const { return false; }
+
+bool Instance::HasPossibleDurations() const { return false; }
+
+bool Instance::HasPossibleAmounts() const { return false; }
+
+Instance::Instance(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to,
+        Simulation::Deals::Int duration, Simulation::Deals::Int amount)
+    : context(context), from(from), to(to), duration(duration), amount(amount) {}
+
+Simulation::Deals::Id Instance::GetType() const { return 0; }
+
+Resources::Resources(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to,
+        Simulation::Deals::Int duration, Simulation::Deals::Int amount, Simulation::Deals::Int resource)
+    : Instance(context, from, to, duration, amount), resource(resource) {}
+
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace GameCore::Diplomacy::Deal {
+
+Instance::Instance(Simulation::Deals::Context& context, Simulation::Deals::Int first, Simulation::Deals::Int second)
+    : context(context), first(first), second(second) {}
+
+Manager::Manager(Simulation::Deals::Context& context) : context_(context) { Initialize(); }
+
+Simulation::Deals::Id Manager::GetItemValueType(Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Id value) const {
+    return GetItemValueType(context_, type, subtype, value);
+}
+
+Simulation::Deals::Context& Manager::GetContext() const { return context_; }
 
 } // namespace GameCore::Diplomacy::Deal

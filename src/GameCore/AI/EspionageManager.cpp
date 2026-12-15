@@ -266,4 +266,6 @@ bool EspionageManager::DestroyMajorCivEspionage(::FAutoArchiveHeader & destroyAr
     xp2::unimplemented(0x20b9c70);
 }
 
+bool EspionageManager::empty() const { return m_aPlayerEspionage.empty(); }
+
 } // namespace GameCore::AI

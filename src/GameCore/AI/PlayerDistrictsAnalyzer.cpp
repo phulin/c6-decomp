@@ -1,8 +1,9 @@
 #include "GameCore/AI/PlayerDistrictsAnalyzer.hpp"
 
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/City/BuildQueue.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {
 

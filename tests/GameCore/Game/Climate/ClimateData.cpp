@@ -1,4 +1,5 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Unit/Activation.hpp"
 #include "GameCore/DroughtID.hpp"
 #include "GameCore/Exports/GameClimateManager.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"

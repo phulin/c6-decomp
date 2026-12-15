@@ -1,7 +1,8 @@
 #include "GameCore/AI/AdjustUnitMaintenanceDiscount.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Game/StartingGrants.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 
 namespace GameCore::AI {

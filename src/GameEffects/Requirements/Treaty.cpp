@@ -9,6 +9,9 @@
 
 namespace Simulation::Requirements {
 
+TreatyRequirement::TreatyRequirement(TreatySignals& events)
+    : RelationRequirement(events.players, events.world), events_(events) {}
+
 bool TreatyRequirement::Matches(const Object& object, const PlayerView* candidate) const {
     const auto* view = ResolvePlayer(object);
     return view && candidate && view->player.id == candidate->player.id;
@@ -21,6 +24,49 @@ bool TreatyRequirement::Ordered(View context, View subject) const {
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x24fc750
+Ally::Ally(Simulation::Requirements::TreatySignals& events) : Simulation::Requirements::TreatyRequirement(events) {}
+
+// Linux XP2 RVA 0x25092d0
+DeclaredFriend::DeclaredFriend(Simulation::Requirements::TreatySignals& events)
+    : Simulation::Requirements::TreatyRequirement(events) {}
+
+// Linux XP2 RVA 0x2509b00
+DefensivePact::DefensivePact(Simulation::Requirements::TreatySignals& events)
+    : Simulation::Requirements::TreatyRequirement(events) {}
+
+// Linux XP2 RVA 0x250a330
+Delegation::Delegation(Simulation::Requirements::TreatySignals& events)
+    : Simulation::Requirements::TreatyRequirement(events) {}
+
+// Linux XP2 RVA 0x250ab50
+DemandReceived::DemandReceived(Simulation::Requirements::TreatySignals& events)
+    : Simulation::Requirements::TreatyRequirement(events) {}
+
+// Linux XP2 RVA 0x250b370
+Denounced::Denounced(Simulation::Requirements::TreatySignals& events)
+    : Simulation::Requirements::TreatyRequirement(events) {}
+
+// Linux XP2 RVA 0x250bb90
+DenouncedFriend::DenouncedFriend(Simulation::Requirements::TreatySignals& events)
+    : Simulation::Requirements::TreatyRequirement(events) {}
+
+// Linux XP2 RVA 0x250d3a0
+EspionageIntrusionDetected::EspionageIntrusionDetected(Simulation::Requirements::TreatySignals& events)
+    : Simulation::Requirements::TreatyRequirement(events) {}
+
+// Linux XP2 RVA 0x25115d0
+HadFriendlyMeeting::HadFriendlyMeeting(Simulation::Requirements::TreatySignals& events)
+    : Simulation::Requirements::TreatyRequirement(events) {}
+
+// Linux XP2 RVA 0x25125d0
+OpenBorders::OpenBorders(Simulation::Requirements::TreatySignals& events)
+    : Simulation::Requirements::TreatyRequirement(events) {}
+
+// Linux XP2 RVA 0x254f6d0
+ResidentEmbassy::ResidentEmbassy(Simulation::Requirements::TreatySignals& events)
+    : Simulation::Requirements::TreatyRequirement(events) {}
 
 // Linux XP2 RVA 0x2373f90
 std::string_view Ally::GetTypeName() { return "REQUIREMENT_ALLY"; }

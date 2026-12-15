@@ -1,4 +1,6 @@
 #include "Serialization/PlayerTradeStream.hpp"
+#include "Serialization/PlayerID.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 #include "Serialization/ArrayStream.hpp"
 #include "Serialization/VersionedYieldStream.hpp"

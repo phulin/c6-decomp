@@ -16,10 +16,8 @@ protected:
     // XP2 declaration 0x2d407e0
     static int32_t lSetMapValue(lua_State * L);
 public:
-    // Linux XP2 RVA 0x2d408d0
-    static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // Linux XP2 RVA 0x2d40a60
-    static const char* GetTypeName() { return "WorldBuilderConfigurationManager"; }
+    static void HandleMissingInstance(lua_State* L);
+    static const char* GetTypeName();
 };
 
 } // namespace GameCore::Lua

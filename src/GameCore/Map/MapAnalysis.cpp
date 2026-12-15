@@ -1439,4 +1439,6 @@ void RegionCell::Log(GameCore::Interfaces::ILogFile1 * log) {
     ::xp2::unimplemented(0x2cf4ec0);
 }
 
+MapAnalysis::Line::Line(Simulation::PlotCoord a, Simulation::PlotCoord b) : start(a), end(b) {}
+
 } // namespace GameCore::Map

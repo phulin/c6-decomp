@@ -27,8 +27,8 @@ public:
     KnownRegions(const KnownRegions&) = delete;
     KnownRegions& operator=(const KnownRegions&) = delete;
     void insert(unsigned int id);
-    auto begin() const { return ids.begin(); }
-    auto end() const { return ids.end(); }
+    std::list<unsigned int>::const_iterator begin() const;
+    std::list<unsigned int>::const_iterator end() const;
 
 private:
     std::list<unsigned int> ids;
@@ -78,11 +78,11 @@ private:
 public:
     GrandStrategic();
     void bind(Player::Instance& owner);
-    bool boundTo(const Player::Instance& player) const { return m_pPlayer == &player; }
-    VictoryStrategy& victoryStrategy() { return m_victoryManager.m_value; }
-    auto& yieldSensitivityBoosts() { return m_yieldSensitivityBoost.m_value.edit(); }
-    auto& pseudoYieldAdjustments() { return m_pseudoYieldAdjustments.edit(); }
-    std::vector<int>& unitPriorityBoosts() { return m_unitPriorityBoost; }
+    bool boundTo(const Player::Instance& player) const;
+    VictoryStrategy& victoryStrategy();
+    std::vector<FixedPointT<8>>& yieldSensitivityBoosts();
+    PseudoYieldIndexList<FixedPointT<8>>::Storage& pseudoYieldAdjustments();
+    std::vector<int>& unitPriorityBoosts();
     ~GrandStrategic();
     // XP2 declaration 0x2120740
     void Initialize(GameCore::Player::Instance * pPlayer);
@@ -119,7 +119,8 @@ public:
 private:
     friend struct GrandStrategicTest;
     friend struct StrategicLifetimeTest;
-    auto& settleEvaluators() { return m_settleCities.m_value; }
+    using SettleEvaluator = RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation>;
+    std::vector<SettleEvaluator>& settleEvaluators();
     friend struct CityManager;
     bool AddPrimaryRegion(GameCore::IDType regionId);
 public:
@@ -151,7 +152,6 @@ private:
     GameCore::Message::Handle m_turnActivatedSignal;  // 0xb8
     GameCore::Message::Handle m_startTurnSignal;  // 0xc8
     GameCore::Message::Handle m_offTurnSignal;  // 0xd8
-    using SettleEvaluator = RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation>;
     FAutoVariable<std::vector<SettleEvaluator>, GrandStrategic> m_settleCities;  // 0xe8
     FAutoVariable<CityPlanner, GrandStrategic> m_cityPlanner;  // 0x110
     UnitProduction m_unitProduction;  // 0x190

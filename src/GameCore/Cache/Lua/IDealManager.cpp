@@ -134,4 +134,7 @@ int32_t IDealManager::lGetPlayerDeals(lua_State * L) {
 // Linux XP2 RVA 0x2780290
 IDealManager::IDealManager() = default;
 
+// Linux XP2 RVA 0x27803a0
+const char* IDealManager::GetInstanceName() { return "DealManager"; }
+
 } // namespace GameCore::Cache::Lua

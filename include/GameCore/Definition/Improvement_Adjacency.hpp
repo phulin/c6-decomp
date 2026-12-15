@@ -17,19 +17,13 @@ public:
     std::string m_YieldChangeId{};
     const Adjacency_YieldChange* m_YieldChangeReference{};
 
-    // Linux XP2 RVA 0x2296d30
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x223b810
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22de090
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x2298a20
-    void SetYieldChangeReference(const Adjacency_YieldChange* yieldChangeReference) { m_YieldChangeReference = yieldChangeReference; }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetYieldChangeReference(const Adjacency_YieldChange* yieldChangeReference);
 
-    // Linux XP2 RVA 0x2a41300
-    [[nodiscard]] const char* GetYieldChangeId() const { return m_YieldChangeId.c_str(); }
-    // Linux XP2 RVA 0x21d5df0
-    [[nodiscard]] const Adjacency_YieldChange* GetYieldChangeReference() const { return m_YieldChangeReference; }
+    [[nodiscard]] const char* GetYieldChangeId() const;
+    [[nodiscard]] const Adjacency_YieldChange* GetYieldChangeReference() const;
 
     void SetImprovementType(const char * improvementType);
     void SetYieldChangeId(const char * yieldChangeId);

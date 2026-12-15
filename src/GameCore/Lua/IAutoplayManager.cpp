@@ -200,4 +200,7 @@ int32_t IAutoplayManager::lIsActive(lua_State * L) {
     xp2::unimplemented(0x2ca0750);
 }
 
+// Linux XP2 RVA 0x2ce99d0
+const char* IAutoplayManager::GetInstanceName() { return "AutoplayManager"; }
+
 } // namespace GameCore::Lua

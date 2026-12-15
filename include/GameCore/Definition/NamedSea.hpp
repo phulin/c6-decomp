@@ -18,24 +18,16 @@ public:
     std::string m_NamedSeaType{};
     DefinitionReferenceCollection<Civilization> m_SeaCivilizations{};
 
-    // Linux XP2 RVA 0x229a470
-    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
-    // Linux XP2 RVA 0x22409e0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22ec640
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
-    // Linux XP2 RVA 0x229a490
-    void SetSeaCivilizations(CivilizationReferenceCollection&& seaCivilizations) { m_SeaCivilizations = std::move(seaCivilizations); }
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
+    void SetSeaCivilizations(CivilizationReferenceCollection&& seaCivilizations);
 
-    // Linux XP2 RVA 0x2df29a0
-    [[nodiscard]] const char* GetName() const { return m_Name.c_str(); }
-    // Linux XP2 RVA 0x2df2ff0
-    [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetSeaCivilizations() const { return m_SeaCivilizations; }
+    [[nodiscard]] const char* GetName() const;
+    [[nodiscard]] const DefinitionReferenceCollection<Civilization>& GetSeaCivilizations() const;
 
-    // Linux XP2 RVA 0x2df2f70
-    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
-    // Linux XP2 RVA 0x22ecb70
-    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NamedSeaTypeHash; }
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    [[nodiscard]] std::uint32_t GetTypeHash() const;
 
     void SetName(const char * name);
     void SetNamedSeaType(const char * namedSeaType);

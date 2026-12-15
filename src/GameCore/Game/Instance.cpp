@@ -1,4 +1,5 @@
 #include "FAutoVariable.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/Instance.hpp"
 
 #include "GameCore/Combat/Manager.hpp"

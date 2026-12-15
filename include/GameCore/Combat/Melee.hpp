@@ -4,6 +4,7 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 
+namespace Simulation { struct UnitTraining; }
 namespace Simulation::ReligiousActions { struct Rules; }
 
 namespace Simulation::MeleeOperations {

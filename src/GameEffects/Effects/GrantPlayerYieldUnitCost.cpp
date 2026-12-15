@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/GrantPlayerYieldUnitCost.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Instance.hpp"
 
 #include "GameCore/Unit/Promotions.hpp"

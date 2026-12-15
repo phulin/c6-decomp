@@ -79,4 +79,7 @@ void Blackboard::Read(std::istream& in, const Catalogs& catalogs) {
     board_stream::Read(in, m_jobIndex);
 }
 
+// Linux XP2 RVA 0x26c5190
+Blackboard::JobHolder::JobHolder() : Jobs(nullptr) {}
+
 } // namespace GameCore::AI::BehaviorTree

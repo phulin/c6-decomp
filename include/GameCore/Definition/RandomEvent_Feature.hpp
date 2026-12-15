@@ -17,15 +17,11 @@ public:
     std::string m_FeatureType{};
     std::string m_RandomEventType{};
 
-    // Linux XP2 RVA 0x2245de0
-    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
-    // Linux XP2 RVA 0x22f9640
-    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    void SetDatabaseRowId(std::int32_t rowId);
+    void SetCollectionIndex(std::uint32_t index);
 
-    // Linux XP2 RVA 0x29749e0
-    [[nodiscard]] std::uint32_t GetFeatureTypeHash() const { return m_FeatureTypeHash; }
-    // Linux XP2 RVA 0x29749d0
-    [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
+    [[nodiscard]] std::uint32_t GetFeatureTypeHash() const;
+    [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const;
 
     void SetFeatureType(const char * featureType);
     void SetRandomEventType(const char * randomEventType);
