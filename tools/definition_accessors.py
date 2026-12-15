@@ -150,13 +150,17 @@ def compile_calls(entries):
     modules = {row["rva"]: row["module"] for row in read(ROOT / "docs/scaffold_inventory.tsv")}
     headers = sorted({modules[rva] for rva, *_ in entries})
     lines = [f'#include "{path}.hpp"' for path in headers]
+    # The accessor definitions live in the native source files now. Include
+    # them in this generated translation unit so Clang can inspect and inline
+    # the same implementations while compiling the comparison probes.
+    lines.extend(f'#include "{path}.cpp"' for path in headers)
     lines.extend(caller(*entry) for entry in entries)
     with tempfile.TemporaryDirectory(dir=ROOT / "target") as tmp:
         source = Path(tmp) / "accessors.cpp"
         source.write_text("\n".join(lines))
         obj = source.with_suffix(".o")
         layout = subprocess.check_output(
-            ["clang++-18", "-std=c++20", "-O2", *eastl_flags(), "-I", ROOT / "include", "-Wno-return-type-c-linkage",
+            ["clang++-18", "-std=c++20", "-O2", *eastl_flags(), "-I", ROOT / "include", "-I", ROOT / "src", "-Wno-return-type-c-linkage",
              "-Xclang", "-fdump-record-layouts", "-c", source, "-o", obj], text=True)
         asm = subprocess.check_output(["objdump", "-dr", "-Mintel", "--no-show-raw-insn", obj], text=True)
     offsets = {}
