@@ -191,18 +191,19 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431880
-struct AdjustDistrictAmenity {
-    Simulation::GrowthEffects::Id amount = 0;
-    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
-    bool Apply(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const;
-    bool Remove(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const;
+// Linux XP2 RVA 0x2431880 0x24813b0
+struct AdjustDistrictAmenity : DistrictEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24813b0
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24318c0 0x2481e70
@@ -250,18 +251,19 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431940
-struct AdjustDistrictHousing {
-    Simulation::GrowthEffects::Id amount = 0;
-    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
-    bool Apply(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const;
-    bool Remove(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const;
+// Linux XP2 RVA 0x2431940 0x24833f0
+struct AdjustDistrictHousing : DistrictEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24833f0
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431ec0 0x2490620
@@ -458,34 +460,18 @@ private:
     int m_Amount;
 };
 
-} // namespace GameEffects::Effects
+// Linux XP2 RVA 0x2437630 0x25eaa40
+struct AdjustCityFreePower : BaseEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-namespace Simulation::GrowthEffects {
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
 
-[[nodiscard]] Id NameToFreePowerSourceType(std::uint32_t hash);
-
-// An unbound city models a failed city query. The plot interface is optional.
-struct PowerTarget {
-    GameCore::City::Instance* city = nullptr;
-    std::optional<PlotCoord> location{};
-};
-
-}
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2437630
-struct AdjustCityFreePower {
-    Simulation::GrowthEffects::Id amount = 0, source = -1;
-    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0, const std::string& source_type = {});
-    bool Apply(const Simulation::GrowthEffects::PowerTarget& target, const Simulation::PowerRules& rules) const;
-    bool Remove(const Simulation::GrowthEffects::PowerTarget& target, const Simulation::PowerRules& rules) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25eaa40
-    static void Construct();
+private:
+    int m_Amount;
+    GameCore::FreePowerSourceTypes m_SourceType;
 };
 
 // Linux XP2 RVA 0x24376d0
@@ -502,18 +488,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2437730
-struct AdjustCityRequiredPower {
-    Simulation::GrowthEffects::Id amount = 0;
-    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
-    bool Apply(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const;
-    bool Remove(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const;
+// Linux XP2 RVA 0x2437730 0x25ed500
+struct AdjustCityRequiredPower : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25ed500
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2437b60 0x25f83f0

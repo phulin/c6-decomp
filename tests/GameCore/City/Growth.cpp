@@ -776,11 +776,12 @@ void CheckContributionChanges() {
         points = 0;
     };
 
+    GameCore::City::Growth growth;
     HousingSources h;
     check_delta(h, h.water_adjustment, &HousingSources::ChangeHousingFromWaterModifier);
     check_delta(h, h.building_adjustment, &HousingSources::ChangeHousingFromBuildingsModifier);
     check_delta(h, h.improvement_adjustment, &HousingSources::ChangeHousingFromImprovementsModifier);
-    check_delta(h, h.district_adjustment, &HousingSources::ChangeHousingFromDistrictsModifier);
+    check_delta(growth, growth.sources.housing.district_adjustment, &GameCore::City::Growth::ChangeHousingFromDistrictsModifer);
     check_delta(h, h.civics, &HousingSources::ChangeHousingFromCivicsModifier);
     check_delta(h, h.great_people, &HousingSources::ChangeHousingFromGreatPeopleModifier);
     check_delta(h, h.great_works, &HousingSources::ChangeHousingFromGreatWorksModifier);
@@ -800,7 +801,7 @@ void CheckContributionChanges() {
     check_delta(a, a.national_parks, &AmenitySources::ChangeAmenitiesFromNationalParks);
     check_delta(a, a.improvements, &AmenitySources::ChangeAmenitiesFromImprovements);
     check_delta(a, a.governors, &AmenitySources::ChangeAmenitiesFromGovernors);
-    check_delta(a, a.districts, &AmenitySources::ChangeAmenitiesFromDistricts);
+    check_delta(growth, growth.sources.amenities.districts, &GameCore::City::Growth::ChangeAmenitiesFromDistricts);
     check_delta(a, a.natural_wonders, &AmenitySources::ChangeAmenitiesFromNaturalWonders);
     check_delta(a, a.traits, &AmenitySources::ChangeAmenitiesFromTraits);
     check_delta(a, a.add_per_adjacent_luxury, &AmenitySources::ChangeAddAmenityPerAdjacentLuxury);

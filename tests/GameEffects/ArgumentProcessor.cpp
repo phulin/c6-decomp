@@ -52,6 +52,28 @@ void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
+void processor_lifetime() {
+    GameEffects::ArgumentList arguments{{"Amount", "2"}};
+    GameEffects::ModifierObjectReference owner = std::make_shared<GameEffects::Objects::ModifierObject>(7);
+    std::weak_ptr<GameEffects::IModifierObject> observer = owner;
+    {
+        GameEffects::ArgumentProcessor processor(arguments, owner);
+        check(observer.use_count() == 2 && processor.FindArgument("Amount") == &arguments.front(),
+              "processor borrows the list and retains one owner");
+    }
+    check(observer.use_count() == 1, "stack destruction releases only the processor reference");
+    struct Derived final : GameEffects::ArgumentProcessor {
+        using ArgumentProcessor::ArgumentProcessor;
+        ~Derived() override = default;
+    };
+    std::unique_ptr<GameEffects::ArgumentProcessor> processor = std::make_unique<Derived>(arguments, owner);
+    owner.reset();
+    check(observer.use_count() == 1 && processor->GetNumericValue("Amount", 0) == 512,
+          "processor holds the last reference during evaluation");
+    processor.reset();
+    check(observer.expired() && arguments.front().value == "2", "virtual delete leaves caller arguments intact");
+}
+
 void registered_functions() {
     auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     def->arguments.emplace_back("X", "2", "Scale", "", "");
@@ -380,6 +402,7 @@ void arrays() {
 
 int main() {
     try {
+        processor_lifetime();
         registered_functions();
         definitions();
         unit_index();
@@ -397,6 +420,3 @@ int main() {
 // XP2 test 0x2325c10 ArgumentFunction::ArgumentFunction
 // XP2 test 0x2325cd0 ArgumentFunction::~ArgumentFunction
 // XP2 test 0x233df80 ArgumentFunction::~ArgumentFunction
-
-// XP2 test 0x20dd310 ArgumentProcessor::~ArgumentProcessor
-// XP2 test 0x20e0c60 ArgumentProcessor::~ArgumentProcessor

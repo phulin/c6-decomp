@@ -6,6 +6,7 @@
 namespace Simulation::Test {
 
 struct DistrictAmountFixture {
+    DistrictConstruction::World world;
     DistrictConstruction::Placed site;
     Modifiers::Events::Objects objects;
     GameEffects::Instance effects{objects.pool};
@@ -16,7 +17,7 @@ struct DistrictAmountFixture {
     Modifiers::Object subject;
 
     explicit DistrictAmountFixture(ConstructionFixture& f)
-        : site(f.yields, *f.p, 0), objects{f.cities, f.yields, [this](GameCore::Player::ComponentID key) {
+        : world{f.world, {}}, site(f.yields, *f.p, 0, &world), objects{f.cities, f.yields, [this](GameCore::Player::ComponentID key) {
             return key == site.work.GetComponentID(objects.plots) ? &site.instance : nullptr;
         }} {
         f.game.player_to_index[0] = f.game.player_to_id[0] = f.game.players[0].id = 0;

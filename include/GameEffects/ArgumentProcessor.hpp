@@ -62,11 +62,12 @@ class ArgumentProcessor {
 public:
     explicit ArgumentProcessor(const EffectParameters&);
     explicit ArgumentProcessor(const RequirementParameters&);
-    ArgumentProcessor(const GameEffects::ArgumentList&, const Simulation::Modifiers::Object&);
+    ArgumentProcessor(const ArgumentList&, const ModifierObjectReference&);
+    // Linux XP2 RVA 0x20dd310 0x20e0c60
+    virtual ~ArgumentProcessor() = default;
     ArgumentProcessor(const Simulation::Modifiers::Definition&, const Simulation::Modifiers::Object&);
     ArgumentProcessor(const Simulation::Requirements::Parameters&,
                       const std::function<Simulation::Modifiers::Object(const Simulation::Requirements::Object&)>& resolve);
-    std::span<const ArgumentFunction> functions{};
 
     // Definition names in native collection index order.
     Simulation::Modifiers::Id GetFeatureIndex(std::string_view, std::span<const std::string>, Simulation::Modifiers::Id fallback) const;
@@ -146,13 +147,12 @@ private:
         for (const auto* fn : ArgumentFunction::GetFunctions()) if (fn && matches(*fn)) return fn;
         return nullptr;
     }
-    const ArgumentList* arguments_ = nullptr;
-    ModifierObjectReference owner_;
+    const ArgumentList* m_Arguments;
+    ModifierObjectReference m_Owner;
 
 public:
-    // XP2 declaration 0x20dd310
-    // XP2 declaration 0x20e0c60
-    void Destruct();
+    // Simulator-only argument functions are borrowed for the evaluation.
+    std::span<const ArgumentFunction> functions{};
 };
 
 } // namespace GameEffects

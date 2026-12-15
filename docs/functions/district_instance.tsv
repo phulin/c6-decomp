@@ -29,7 +29,7 @@ rva	implementation	test	status	limits
 0x291e6a0	Simulation::DistrictWork::IsCityCenter	tests/GameCore/District/State.cpp district_identity	implemented	Live city and district coordinates.
 0x291e6f0	Simulation::DistrictWork::GetCity	tests/GameCore/District/State.cpp district_identity	implemented	Plot owner and low slot of stored city ID.
 0x291e730	Simulation::DistrictWork::GetCityID	tests/GameCore/District/State.cpp district_identity	implemented	-
-0x291e740	Simulation::DistrictWork::EditCity	tests/GameCore/District/State.cpp district_identity	implemented	Plot owner and low slot of stored city ID.
+0x291e740	GameCore::District::Instance::EditCity	tests/GameCore/District/State.cpp district_identity	implemented	Plot owner and low slot of stored city ID.
 0x291e780	Simulation::DistrictWork::SetComplete	tests/GameCore/District/State.cpp completion, training, production, tests/GameCore/AI/CityBuild.cpp structureRequests	implemented	Supply signals, definition tables and native hash traversal order for multiple grants. Bind grant managers or recipients. Live player creation signal when owner and signals are bound.
 0x291eb30	Simulation::DistrictWork::GetTypeHash	tests/GameCore/District/State.cpp district_identity	implemented	Zero for absent definition.
 0x291f1a0	Simulation::DistrictYields::AddAppealYieldChange	tests/GameCore/District/State.cpp regional	implemented	Duplicates retained.

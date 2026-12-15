@@ -24,7 +24,7 @@ rva	implementation	test	status	limits
 0x28bec70	GameCore::City::Power::GetRequiredPower	tests/GameCore/City/Turn.cpp test_power_sources	implemented	-
 0x28bec90	GameCore::City::Power::GetFreePower	tests/GameCore/City/Turn.cpp test_power_sources	implemented	-
 0x28bf090	GameCore::City::Power::ChangeModifiedFreePower	tests/GameCore/City/Turn.cpp test_power_activation	implemented	-
-0x28bf620	GameCore::City::Power::ChangeRequiredPowerFromModifiers	tests/GameCore/City/Turn.cpp test_power_activation	implemented	-
+0x28bf620	GameCore::City::Power::ChangeRequiredPowerFromModifiers	tests/GameCore/City/Turn.cpp test_power_activation	implemented	FixedPoint delta and live city power rules. A zero delta skips recalculation.
 0x28bf6a0	GameCore::City::Power::IsFullyPoweredByActiveProject	tests/GameCore/City/Turn.cpp test_power_activation	implemented	Project definitions joined to XP2 by hash externally
 0x28bf870	GameCore::City::Power::ResetRequiredPower	tests/GameCore/City/Turn.cpp test_power_sources	implemented	-
 0x28bf890	GameCore::City::Power::ChangeRequiredPower	tests/GameCore/City/Turn.cpp test_power_sources	implemented	-

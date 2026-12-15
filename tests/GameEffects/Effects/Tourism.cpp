@@ -189,12 +189,11 @@ void green_energy_dispatch() {
     auto& power_rules = f.city.turn.power_rules;
     int recalculations = 0;
     power_rules.signal = [&](bool) { ++recalculations; };
-    GameEffects::Effects::AdjustCityFreePower wind;
+    f.definition->arguments = {{"Amount", "3"}, {"SourceType", "FREE_POWER_SOURCE_WIND"}};
+    auto wind = GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityFreePower>{}.Create(f.params);
     auto boost = Test::CreateAmount<GameEffects::Effects::AdjustModifiedFreePowerInCity>(f, "50");
-    GameEffects::Effects::AdjustCityRequiredPower demand;
-    const GrowthEffects::PowerTarget target{&f.city, f.p->location};
-    check(wind.Initialize(3 * 256, "FREE_POWER_SOURCE_WIND") && wind.Apply(target, power_rules) &&
-          demand.Initialize(7 * 256) && demand.Apply(f.city, power_rules) && power.GetMissingPower() == 4 * 256 &&
+    auto demand = Test::CreateAmount<GameEffects::Effects::AdjustCityRequiredPower>(f, "7");
+    check(wind && wind->Apply(city, 1) && demand->Apply(city, 2) && power.GetMissingPower() == 4 * 256 &&
           !view.GetReligiousTourism() && view.GetNonreligiousTourism() == 4 && player.GetTourism() == 4 * 256,
           "tourism uses free supply even below demand");
     check(boost->Apply(f.subject, 0) && power.GetFreePower() == 1152 &&
@@ -205,8 +204,8 @@ void green_energy_dispatch() {
           power.GetFreePower() == 1152 && recalculations == 3, "removing the rate leaves power intact");
     attached.modifier->Activate();
     check(player.GetTourism() == 6 * 256 && boost->Remove(f.subject, 0) &&
-          player.GetTourism() == 4 * 256 && wind.Remove(target, power_rules) &&
-          !player.GetTourism() && demand.Remove(f.city, power_rules) && recalculations == 6,
+          player.GetTourism() == 4 * 256 && wind->Remove(city, 1) &&
+          !player.GetTourism() && demand->Remove(city, 2) && recalculations == 6,
           "reactivation sees current power and both power effects can be removed");
     attached.modifier->Deactivate();
     check(!culture.GetTourismFromGreenEnergyModifier() && f.gameplay.GetSeed() == 917431 &&

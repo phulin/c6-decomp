@@ -140,7 +140,7 @@ void district_identity() {
     };
     auto& d = f.make();
     check(registered && f.player.GetList().at(0x81230001) == &d && d.GetCityID() == 42 && d.GetOwner(f.yields) == 0 &&
-          d.GetCity(f.sites) == &f.city && d.EditCity(f.sites) == &f.city &&
+          d.GetCity(f.sites) == &f.city && d.native->EditCity() == &f.city &&
           d.GetComponentID(f.yields) == GameCore::Player::ComponentID{0,3,0x81230001}, "registered instance");
     check(d.GetTypeHash(f.types) == campus && d.GetDefinition(f.types) == &f.types[1] &&
           d.GetCombat()->hit_points == 100 && d.combat->garrison_max == 100 &&
@@ -152,10 +152,10 @@ void district_identity() {
     d.SetCityID(0xbeef002a);
     f.plot.city_id = 5;
     f.plot.owner = -1;
-    check(d.GetCityID() == 0xbeef002a && !d.GetCity(f.sites) && !d.EditCity(f.sites) &&
+    check(d.GetCityID() == 0xbeef002a && !d.GetCity(f.sites) && !d.native->EditCity() &&
           d.GetOwner(f.yields) == -1 && !d.IsCityCenter(f.sites), "unowned plot");
     f.plot.owner = 0;
-    check(d.GetCity(f.sites) == &f.city && d.EditCity(f.sites) == &f.city,
+    check(d.GetCity(f.sites) == &f.city && d.native->EditCity() == &f.city,
           "stored low slot controls city lookup independently of plot city ID");
     f.plot.owner = 1;
     check(!d.GetCity(f.sites) && d.GetComponentID(f.yields).owner == 1, "live plot transfer");

@@ -1,4 +1,5 @@
 #include "GameCore/City/Power.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
 #include "GameCore/City/Yields.hpp"
@@ -87,7 +88,9 @@ void Power::ResetTemporaryPower() {
 }
 
 // Linux XP2 RVA 0x28bee50
-void Power::ChangeFreePower(Simulation::Int delta, Simulation::Int type, Simulation::PlotCoord plot, const Simulation::PowerContext& context) {
+void Power::ChangeFreePower(FixedPoint amount, FreePowerSourceTypes sourceType, PlotCoord plot) {
+    const auto delta = amount.GetRaw();
+    const auto type = static_cast<int>(sourceType);
     if (!delta) return;
     free_q8 = std::max(0, Simulation::add(free_q8, delta));
     const auto row = std::ranges::find_if(free_sources, [&](const auto& source) {
@@ -99,7 +102,8 @@ void Power::ChangeFreePower(Simulation::Int delta, Simulation::Int type, Simulat
         row->amount_q8 = std::max(0, Simulation::add(row->amount_q8, delta));
         row->count = std::max(0, Simulation::add(row->count, delta > 0 ? 1 : -1));
     }
-    RecalculatePower(context);
+    const auto& city = GetCity();
+    RecalculatePower({city.buildings, city.queue, city.turn.power_rules});
 }
 
 // Linux XP2 RVA 0x28bf380

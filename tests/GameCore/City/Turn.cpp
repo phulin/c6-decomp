@@ -338,15 +338,22 @@ void test_power_sources() {
 }
 
 void test_power_activation() {
-    GameCore::City::Buildings buildings;
+    const GameCore::Player::Religion owner{0};
+    GameCore::City::Instance city{{0, 42}, owner};
+    auto& buildings = city.buildings;
     buildings.entries = {{1}, {1, 0, true}, {-1}, {1}};
-    GameCore::City::BuildQueue queue;
+    auto& queue = city.queue;
     queue.entries.push_back({{ProductionKind::project, 3}});
     const BuildingPower rows[] = {{3, 3}, {0, 2}, {1, 2}, {2, 4}, {-1, 5}, {0, -2}, {3, 1}};
     ProjectPower projects[] = {{3, 2, std::nullopt}};
-    PowerRules rules{.buildings = rows, .projects = projects};
+    auto& rules = city.turn.power_rules;
+    rules.buildings = rows;
+    rules.projects = projects;
     PowerContext context{buildings, queue, rules};
-    GameCore::City::Power power{.free_q8 = 256, .required_q8 = 900, .required_from_modifiers_q8 = 1};
+    auto& power = city.EditPower();
+    power.free_q8 = 256;
+    power.required_q8 = 900;
+    power.required_from_modifiers_q8 = 1;
     check(!power.IsFullyPoweredByActiveProject(context) && !power.IsFullyPowered(context),
           "missing override");
     projects[0].fully_powered = false;
@@ -396,9 +403,9 @@ void test_power_activation() {
 
     int count = 0;
     rules.signal = [&](bool) { ++count; };
-    power.ChangeRequiredPowerFromModifiers(0, context);
+    power.ChangeRequiredPowerFromModifiers(GameCore::FixedPoint::FromRaw(0));
     check(count == 0, "zero demand modifier");
-    power.ChangeRequiredPowerFromModifiers(-4, context);
+    power.ChangeRequiredPowerFromModifiers(GameCore::FixedPoint::FromRaw(-4));
     check(count == 1 && !power.required_from_modifiers_q8 && power.GetRequiredPower() == 2048,
           "demand modifier clamp and rebuild");
     power.ChangeModifiedFreePower(0, context);

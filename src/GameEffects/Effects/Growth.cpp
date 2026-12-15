@@ -4,7 +4,9 @@
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 
 #include <stdexcept>
 #include <utility>
@@ -13,12 +15,6 @@ namespace Simulation::GrowthEffects {
 namespace {
 
 int negate(int value) { return static_cast<int>(0u - static_cast<unsigned>(value)); }
-
-GameCore::City::Instance& owner(DistrictWork& district, DistrictConstruction::World& world) {
-    auto* record = district.EditCity(world);
-    if (!record) throw std::logic_error("district effect requires an owning city");
-    return *record;
-}
 
 } // namespace
 
@@ -248,21 +244,32 @@ bool AdjustCityHousingFromGreatWorks::Remove(CityReference city) {
     return true;
 }
 
+namespace {
+
+GameCore::City::Growth& EditDistrictGrowth(DistrictReference district) {
+    auto* city = district->EditCity();
+    if (!city) throw std::logic_error("district effect requires an owning city");
+    return city->EditGrowth();
+}
+
+} // namespace
+
 // Linux XP2 RVA 0x234a1c0
-bool AdjustDistrictAmenity::Initialize(Simulation::GrowthEffects::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustDistrictAmenity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234a240
-bool AdjustDistrictAmenity::Apply(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const {
-    Simulation::GrowthEffects::owner(district, world).growth.amenities.ChangeAmenitiesFromDistricts(amount);
+bool AdjustDistrictAmenity::Apply(DistrictReference district) {
+    EditDistrictGrowth(district).ChangeAmenitiesFromDistricts(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a270
-bool AdjustDistrictAmenity::Remove(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const {
-    Simulation::GrowthEffects::owner(district, world).growth.amenities.ChangeAmenitiesFromDistricts(-amount);
+bool AdjustDistrictAmenity::Remove(DistrictReference district) {
+    EditDistrictGrowth(district).ChangeAmenitiesFromDistricts(-m_Amount);
     return true;
 }
 
@@ -324,20 +331,21 @@ bool AdjustDistrictExtraRegionalRange::Remove(DistrictReference district) {
 }
 
 // Linux XP2 RVA 0x234a7a0
-bool AdjustDistrictHousing::Initialize(Simulation::GrowthEffects::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustDistrictHousing::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234a820
-bool AdjustDistrictHousing::Apply(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const {
-    Simulation::GrowthEffects::owner(district, world).growth.housing.ChangeHousingFromDistrictsModifier(amount);
+bool AdjustDistrictHousing::Apply(DistrictReference district) {
+    EditDistrictGrowth(district).ChangeHousingFromDistrictsModifer(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a850
-bool AdjustDistrictHousing::Remove(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const {
-    Simulation::GrowthEffects::owner(district, world).growth.housing.ChangeHousingFromDistrictsModifier(-amount);
+bool AdjustDistrictHousing::Remove(DistrictReference district) {
+    EditDistrictGrowth(district).ChangeHousingFromDistrictsModifer(-m_Amount);
     return true;
 }
 
@@ -608,49 +616,37 @@ bool AdjustCityEntertainment::SupportsRemove() const {
     return false;
 }
 
-} // namespace GameEffects::Effects
+namespace {
 
-namespace Simulation::GrowthEffects {
-
-// Linux XP2 RVA 0x21f1620
-Id NameToFreePowerSourceType(std::uint32_t hash) {
-    switch (hash) {
-    case 0x408bfea3: return 0; // Geothermal
-    case 0x910c2a9f: return 1; // Solar
-    case 0xf20acca0: return 2; // Water
-    case 0xa1f575f4: return 3; // Wind
-    case 0xff593bb0: return 4; // Misc
-    default: return -1;
-    }
+bool ChangeFreePower(const ModifierObjectReference& object, int amount, GameCore::FreePowerSourceTypes source) {
+    auto* subject = object ? object->QueryInterface<ICityInterface>() : nullptr;
+    if (!subject || !subject->GetCity()) return false;
+    GameCore::PlotCoord location;
+    location.SetInvalid();
+    if (const auto* plot = object->QueryInterface<IPlotInterface>()) location = plot->GetPlotLocation();
+    subject->EditCity()->EditPower().ChangeFreePower(GameCore::FixedPoint(amount), source, location);
+    return true;
 }
 
-}
-
-namespace GameEffects::Effects {
+} // namespace
 
 // Linux XP2 RVA 0x23cead0
-bool AdjustCityFreePower::Initialize(Simulation::GrowthEffects::Id amount_q8, const std::string& source_type) {
-    amount = amount_q8 >> 8;
-    source = Simulation::GrowthEffects::NameToFreePowerSourceType(GameCore::Utilities::MakeHash(source_type.c_str()));
+bool AdjustCityFreePower::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    const auto source = args.GetStringValue("SourceType", "");
+    m_SourceType = GameCore::Definition::Utility::NameToFreePowerSourceType(GameCore::Utilities::MakeHash(source.c_str()));
     return true;
 }
 
 // Linux XP2 RVA 0x23cebc0
-bool AdjustCityFreePower::Apply(const Simulation::GrowthEffects::PowerTarget& target, const Simulation::PowerRules& rules) const {
-    auto* city = target.city;
-    if (!city) return false;
-    const auto plot = target.location.value_or(Simulation::PlotCoord::Default());
-    city->turn.power.ChangeFreePower(amount << 8, source, plot, {city->buildings, city->queue, rules});
-    return true;
+bool AdjustCityFreePower::Apply(const ModifierObjectReference& object, int) {
+    return ChangeFreePower(object, m_Amount, m_SourceType);
 }
 
 // Linux XP2 RVA 0x23cec90
-bool AdjustCityFreePower::Remove(const Simulation::GrowthEffects::PowerTarget& target, const Simulation::PowerRules& rules) const {
-    auto* city = target.city;
-    if (!city) return false;
-    const auto plot = target.location.value_or(Simulation::PlotCoord::Default());
-    city->turn.power.ChangeFreePower(-amount << 8, source, plot, {city->buildings, city->queue, rules});
-    return true;
+bool AdjustCityFreePower::Remove(const ModifierObjectReference& object, int) {
+    return ChangeFreePower(object, -m_Amount, m_SourceType);
 }
 
 // Linux XP2 RVA 0x23cf100
@@ -673,20 +669,21 @@ bool AdjustCityPopulationCreateUnit::Remove(GameCore::City::Instance& city) cons
 }
 
 // Linux XP2 RVA 0x23cf2c0
-bool AdjustCityRequiredPower::Initialize(Simulation::GrowthEffects::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustCityRequiredPower::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23cf340
-bool AdjustCityRequiredPower::Apply(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const {
-    city.turn.power.ChangeRequiredPowerFromModifiers(amount << 8, {city.buildings, city.queue, rules});
+bool AdjustCityRequiredPower::Apply(CityReference city) {
+    city->EditPower().ChangeRequiredPowerFromModifiers(GameCore::FixedPoint(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23cf380
-bool AdjustCityRequiredPower::Remove(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const {
-    city.turn.power.ChangeRequiredPowerFromModifiers(-amount << 8, {city.buildings, city.queue, rules});
+bool AdjustCityRequiredPower::Remove(CityReference city) {
+    city->EditPower().ChangeRequiredPowerFromModifiers(GameCore::FixedPoint(-m_Amount));
     return true;
 }
 
@@ -846,21 +843,6 @@ const char* AdjustCityFreePower::GetTypeName() { return "EFFECT_ADJUST_CITY_FREE
 // Linux XP2 RVA 0x23ceac0
 void AdjustCityFreePower::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25eaa40
-void AdjustCityFreePower::Construct() {
-    /* XP2 assembly
-    0x25eaa40: push   rbx
-    0x25eaa41: mov    rbx,rdi
-    0x25eaa44: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x25eaa49: mov    rax,QWORD PTR [rip+0x151efc8]        # 3b09a18 <vtable for GameEffects::Effects::AdjustCityFreePower+0xb0ef0>
-    0x25eaa50: add    rax,0x10
-    0x25eaa54: mov    QWORD PTR [rbx],rax
-    0x25eaa57: pop    rbx
-    0x25eaa58: ret
-    */
-    ::xp2::unimplemented(0x25eaa40);
-}
-
 // Linux XP2 RVA 0x2346bb0
 const char* AdjustCityGrowth::GetTypeName() { return "EFFECT_ADJUST_CITY_GROWTH"; }
 
@@ -933,21 +915,6 @@ const char* AdjustCityRequiredPower::GetTypeName() { return "EFFECT_ADJUST_CITY_
 // Linux XP2 RVA 0x23cf2b0
 void AdjustCityRequiredPower::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25ed500
-void AdjustCityRequiredPower::Construct() {
-    /* XP2 assembly
-    0x25ed500: push   rbx
-    0x25ed501: mov    rbx,rdi
-    0x25ed504: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25ed509: mov    rax,QWORD PTR [rip+0x15239c8]        # 3b10ed8 <vtable for GameEffects::Effects::AdjustCityRequiredPower+0xb7ec0>
-    0x25ed510: add    rax,0x10
-    0x25ed514: mov    QWORD PTR [rbx],rax
-    0x25ed517: pop    rbx
-    0x25ed518: ret
-    */
-    ::xp2::unimplemented(0x25ed500);
-}
-
 // Linux XP2 RVA 0x23a3a80
 const char* AdjustCitySettlerConsumePop::GetTypeName() { return "EFFECT_ADJUST_CITY_SETTLER_CONSUME_POP"; }
 
@@ -975,21 +942,6 @@ const char* AdjustDistrictAmenity::GetTypeName() { return "EFFECT_ADJUST_DISTRIC
 // Linux XP2 RVA 0x234a1b0
 void AdjustDistrictAmenity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24813b0
-void AdjustDistrictAmenity::Construct() {
-    /* XP2 assembly
-    0x24813b0: push   rbx
-    0x24813b1: mov    rbx,rdi
-    0x24813b4: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x24813b9: mov    rax,QWORD PTR [rip+0x168d088]        # 3b0e448 <vtable for GameEffects::Effects::AdjustDistrictAmenity+0xd1e00>
-    0x24813c0: add    rax,0x10
-    0x24813c4: mov    QWORD PTR [rbx],rax
-    0x24813c7: pop    rbx
-    0x24813c8: ret
-    */
-    ::xp2::unimplemented(0x24813b0);
-}
-
 // Linux XP2 RVA 0x234a3c0
 const char* AdjustDistrictExtraEntertainment::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_EXTRA_ENTERTAINMENT"; }
 
@@ -1013,21 +965,6 @@ const char* AdjustDistrictHousing::GetTypeName() { return "EFFECT_ADJUST_DISTRIC
 
 // Linux XP2 RVA 0x234a790
 void AdjustDistrictHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24833f0
-void AdjustDistrictHousing::Construct() {
-    /* XP2 assembly
-    0x24833f0: push   rbx
-    0x24833f1: mov    rbx,rdi
-    0x24833f4: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x24833f9: mov    rax,QWORD PTR [rip+0x168e248]        # 3b11648 <vtable for GameEffects::Effects::AdjustDistrictHousing+0xd4c40>
-    0x2483400: add    rax,0x10
-    0x2483404: mov    QWORD PTR [rbx],rax
-    0x2483407: pop    rbx
-    0x2483408: ret
-    */
-    ::xp2::unimplemented(0x24833f0);
-}
 
 // Linux XP2 RVA 0x23a5040
 const char* AdjustExtraStartingPopulationOffHomeContinent::GetTypeName() { return "EFFECT_ADJUST_EXTRA_STARTING_POPULATION_OFF_HOME_CONTINENT"; }

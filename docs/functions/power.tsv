@@ -64,7 +64,7 @@ rva	implementation	test	status	limits
 0x28be540	GameCore::City::Power::InitializeLists	tests/GameCore/City/Power.cpp sources	implemented	-
 0x28bea80	GameCore::City::Power::CheckNotifications	tests/GameCore/City/Power.cpp notifications	implemented	Supply the game turn and notification delivery. Excludes localized text.
 0x28bed00	GameCore::City::Power::GetFreePowerAtPlot	tests/GameCore/City/Power.cpp power_snapshot	implemented	Raw Q8 like GetFreePower. First coordinate match only, even if zero. Tourism caller remains pending.
-0x28bee50	GameCore::City::Power::ChangeFreePower	tests/GameCore/City/Power.cpp sources	implemented	The caller supplies the free power source type and city context.
+0x28bee50	GameCore::City::Power::ChangeFreePower	tests/GameCore/City/Power.cpp sources	implemented	FixedPoint, FreePowerSourceTypes and PlotCoord. Recalculation reads the owning city rules and supplied signal subscribers.
 0x28bf0a0	GameCore::City::Power::ChangeTemporaryPower	tests/GameCore/City/Power.cpp temporary	implemented	Generator lookup in the supplied city roster. Signal subscribers are external.
 0x28bf380	GameCore::City::Power::ChangeGeneratedPower	tests/GameCore/City/Power.cpp generation	implemented	-
 0x28bf570	GameCore::City::Power::ResetTemporaryPower	tests/GameCore/City/Power.cpp sources	implemented	-

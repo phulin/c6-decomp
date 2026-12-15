@@ -293,7 +293,6 @@ struct HousingSources : HousingModifiers {
     void ChangeHousingFromWaterModifier(std::int32_t delta) noexcept;
     void ChangeHousingFromBuildingsModifier(std::int32_t delta) noexcept;
     void ChangeHousingFromImprovementsModifier(std::int32_t delta) noexcept;
-    void ChangeHousingFromDistrictsModifier(std::int32_t delta) noexcept;
     void ChangeHousingFromCivicsModifier(std::int32_t delta) noexcept;
     void ChangeHousingFromGreatPeopleModifier(std::int32_t delta) noexcept;
     void ChangeHousingFromGreatWorksModifier(std::int32_t delta) noexcept;
@@ -524,7 +523,6 @@ struct AmenitySources : AmenityModifiers {
     void ChangeAmenitiesFromNationalParks(std::int32_t delta) noexcept;
     void ChangeAmenitiesFromImprovements(std::int32_t delta) noexcept;
     void ChangeAmenitiesFromGovernors(std::int32_t delta) noexcept;
-    void ChangeAmenitiesFromDistricts(std::int32_t delta) noexcept;
     void ChangeAmenitiesFromNaturalWonders(std::int32_t delta) noexcept;
     void ChangeAmenitiesFromTraits(std::int32_t delta) noexcept;
     void ChangeAddAmenityPerAdjacentLuxury(std::int32_t delta) noexcept;
@@ -756,6 +754,8 @@ struct Growth {
     void BroadcastPopulationChange() const;
     [[nodiscard]] const Instance& GetCity() const;
     void DoFoundCity();
+    void ChangeHousingFromDistrictsModifer(std::int32_t delta) noexcept;
+    void ChangeAmenitiesFromDistricts(std::int32_t delta) noexcept;
     void ChangeOtherGrowthModifier(std::int32_t delta_q8) noexcept;
 
     [[nodiscard]] std::int32_t GetExtraAppeal() const;

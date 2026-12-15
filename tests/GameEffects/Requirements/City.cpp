@@ -655,7 +655,7 @@ void nearby_terrain() {
 
 void powered() {
     MapFixture f;
-    PowerRules rules;
+    auto& rules = f.city.turn.power_rules;
     PowerCity source{f.view.key(), f.map.GetPlotIndex(f.city.identity.location),
                      f.city.turn.power, {f.city.buildings, f.queue, rules}};
     f.view.power = &source;
@@ -669,9 +669,9 @@ void powered() {
     condition.OnCityPowerChanged(f.view, true);
     check(!condition.IsMet(), "event flag cannot satisfy demand");
     source.power.required_from_modifiers_q8 = 256;
-    source.power.ChangeFreePower(256, 1, f.city.identity.location, source.context);
+    source.power.ChangeFreePower(GameCore::FixedPoint(1), GameCore::FreePowerSourceTypes(1), f.city.identity.location);
     check(condition.IsMet() && source.power.ever_powered, "live first power signal");
-    source.power.ChangeFreePower(-256, 1, f.city.identity.location, source.context);
+    source.power.ChangeFreePower(GameCore::FixedPoint(-1), GameCore::FreePowerSourceTypes(1), f.city.identity.location);
     check(!condition.IsMet(), "lost power signal");
     f.params.context = f.subject;
     f.params.subject.reset();

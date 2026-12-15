@@ -323,8 +323,8 @@ void TestPopulation() {
     auto& p = f.players[1];
     auto& b = f.b;
     p.capital = &f.c;
-    f.c.ChangeExtraIdentityPerTurnPerCitizen(96);
-    b.ChangeExtraIdentityPerTurnPerCitizen(64);
+    f.c.ChangeExtraIdentityPerTurnPerCitizen(GameCore::FixedPoint::FromRaw(96));
+    b.ChangeExtraIdentityPerTurnPerCitizen(GameCore::FixedPoint::FromRaw(64));
     check(f.c.GetExtraIdentityPerTurnPerCitizen() == 96, "extra per citizen");
     check(p.GetCivWideLoyaltyPerCivilian(w.rules) == 352, "capital bonus in player rate");
     check(p.GetCivWideLoyaltyPerCivilian(w.rules, false) == 256, "no player parent");
@@ -511,14 +511,9 @@ void TestLocal() {
     check(a.GetIdentityPerTurnFromReligion(w) == -768, "another religion");
     a.majority_religion = 5;
     check(a.GetIdentityPerTurnFromReligion(w) == 768, "founded religion");
-    Int reports = 0;
-    w.event = [&](const auto&, auto id, auto trend) {
-        check(id == 0x312df0f6 && trend == 0, "modifier event");
-        ++reports;
-    };
-    a.ChangeIdentityPerTurnFromModifiers(w, -50);
-    a.ChangeIdentityPerTurnFromModifiers(w, 0);
-    check(a.GetIdentityPerTurnFromModifiers() == -50 && reports == 2, "modifier and zero event");
+    a.ChangeIdentityPerTurnFromModifiers(GameCore::FixedPoint::FromRaw(-50));
+    a.ChangeIdentityPerTurnFromModifiers(GameCore::FixedPoint{});
+    check(a.GetIdentityPerTurnFromModifiers() == -50, "fractional and zero modifiers");
     check(a.CalculateIdentityPerTurn(w, 0) == 2832 && a.CalculateIdentityPerTurn(w, 3) == 0 &&
           a.CalculateIdentityPerTurn(w, -1) == 0, "owner modifiers and dead player");
     check(a.CalculateLoyaltyPerTurn(w) == 4112, "all sources plus pressure ratio");

@@ -128,12 +128,25 @@ void TestCollections() {
 
 void TestCityModifiers() {
     Fixture f;
-    auto& city = f.a;
-    GameEffects::Effects::AdjustCityIdentityPerCitizen citizen;
+    Simulation::Test::CityProductionFixture live;
+    live.city.districts.Initialize(live.city, live.cities);
+    live.cities.identities = &f.w;
+    auto& city = live.city.identity;
     f.players[0].capital = &city;
-    check(citizen.Initialize(129) && citizen.Apply(city) &&
-          city.GetIdentityPerTurnPerCitizen(f.w) == 385 && citizen.Remove(city) &&
-          !city.extra_citizen_q8, "fractional per citizen");
+    auto dirty = [&](const char* name) -> bool& {
+        auto& fields = city.archive.variables;
+        auto field = std::ranges::find(fields, name, &FAutoArchive::Variable::name);
+        check(field != fields.end(), "identity field bound");
+        return field->dirty;
+    };
+    auto& citizenDirty = dirty("m_xExtraIdentityPerTurnPerCitizen");
+    auto& rateDirty = dirty("m_xIdentityPerTurnFromModifiers");
+    auto citizen = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityIdentityPerCitizen>(live, "0.50390625");
+    citizenDirty = rateDirty = false;
+    check(citizen->Apply(live.subject, 1) && citizenDirty && !rateDirty &&
+          city.GetIdentityPerTurnPerCitizen(f.w) == 385, "fractional per citizen");
+    citizenDirty = false;
+    check(citizen->Remove(live.subject, 1) && citizenDirty && !city.extra_citizen_q8, "reverse fractional citizen amount");
     GameEffects::Effects::AdjustCityIdentityPressure modifier;
     GameEffects::Effects::AdjustCityIdentityPressureFromAges age;
     check(modifier.Initialize(-1) && modifier.Apply(city) && age.Initialize(513) && age.Apply(city) &&
@@ -142,12 +155,16 @@ void TestCityModifiers() {
           "whole numbers converted back to Q8 before changing pressure");
     std::vector<Int> changes;
     f.w.event = [&](const auto& c, std::uint32_t id, auto trend) {
-        check(id == 0x312df0f6 && trend == 0, "modifier event carries current trend");
+        check(&c == &city && id == 0x312df0f6 && trend == 0 && rateDirty, "event sees archived change and trend");
+        rateDirty = false;
         changes.push_back(c.per_turn_q8);
     };
-    GameEffects::Effects::AdjustCityIdentityPerTurn rate;
-    check(rate.SupportsRemove() && rate.Initialize(-257) && rate.Apply(city, f.w) &&
-          rate.Remove(city, f.w) && changes == std::vector<Int>{-512, 0}, "event sees each signed change");
+    using Rate = GameEffects::Effects::AdjustCityIdentityPerTurn;
+    auto rate = Simulation::Test::CreateAmount<Rate>(live, "-1.00390625");
+    auto zero = Simulation::Test::CreateAmount<Rate>(live, nullptr);
+    check(rate->SupportsRemove() && rate->Apply(live.subject, 2) && zero->Apply(live.subject, 3) &&
+          zero->Remove(live.subject, 3) && rate->Remove(live.subject, 2) &&
+          changes == std::vector<Int>{-512, -512, -512, 0}, "signed floor and zero deltas both report");
 }
 
 void TestLoyalty() {
@@ -204,10 +221,6 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x257a7e0 AdjustCityIdentityPerCitizen::AdjustCityIdentityPerCitizen
-
-// XP2 test 0x257ad50 AdjustCityIdentityPerTurn::AdjustCityIdentityPerTurn
 
 // XP2 test 0x257b2b0 AdjustCityIdentityPressure::AdjustCityIdentityPressure
 

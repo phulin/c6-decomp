@@ -30,6 +30,7 @@ public:
     void ResetPointChanges(unsigned count) { m_aGreatPersonPointChanges.m_value.assign(count, FixedPoint{}); }
 
     GameCore::Player::ComponentID GetComponentID(const GameCore::Map::Improvement::Yields& plots) const { return work.GetComponentID(plots); }
+    [[nodiscard]] GameCore::City::Instance* EditCity();
     unsigned GetCityID() const { return work.GetCityID(); }
     int GetType() const { return work.GetType(); }
     int GetOwner(const GameCore::Map::Improvement::Yields& plots) const { return work.GetOwner(plots); }

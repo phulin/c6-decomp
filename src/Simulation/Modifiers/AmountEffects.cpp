@@ -101,11 +101,13 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityYieldModifierFromFaith>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityYieldPerDistrict>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictAirSlots>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictAmenity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictBaseYieldChange>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictExtraEntertainment>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictExtraRegionalRange>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictExtraRegionalYield>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictHousing>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictProperty>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier>(registry, game);
@@ -274,6 +276,8 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityGoldFromCitizens>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityGreatPersonPointsModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityHousingPerDistrict>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityIdentityPerCitizen>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityIdentityPerTurn>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityReligionIgnoreCombat>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityReligionIgnorePressure>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityReligionPressure>(registry, game);
@@ -351,10 +355,12 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityExtraAccumulate>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityExtraAccumulateForStrategicDiversity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityExtraAmenityForLuxuryDiversity>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityFreePower>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityFriendlyCombatBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityGreenEnergyTourism>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityImprovementTourism>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityNationalParkTourism>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityRequiredPower>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityTourismPerFeature>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityYieldFromPoweredBuilding>(registry, game);

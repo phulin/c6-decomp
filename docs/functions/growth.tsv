@@ -14,8 +14,8 @@ rva	implementation	test	status	limits
 0x2420100	GameCore::City::Growth::ChangeOtherGrowthModifier	tests/GameCore/City/Growth.cpp CheckGrowthRates	implemented	-
 0x2420230	Simulation::HousingSources::ChangeHousingFromGreatPeopleModifier	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
 0x2420250	Simulation::HousingSources::ChangeHousingFromGreatWorksModifier	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
-0x2420cf0	Simulation::AmenitySources::ChangeAmenitiesFromDistricts	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
-0x2420df0	Simulation::HousingSources::ChangeHousingFromDistrictsModifier	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
+0x2420cf0	GameCore::City::Growth::ChangeAmenitiesFromDistricts	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
+0x2420df0	GameCore::City::Growth::ChangeHousingFromDistrictsModifer	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
 0x2421420	Simulation::HousingSources::ChangeHousingFromImprovementsModifier	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
 0x24214c0	Simulation::HousingSources::ChangeNoFreshWaterHousing	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	Always increments by one, ignoring the supplied delta.
 0x24221b0	Simulation::AmenitySources::ChangeAmenitiesFromCivics	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-

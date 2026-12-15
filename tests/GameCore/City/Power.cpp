@@ -72,21 +72,22 @@ void sources() {
           && !generated.Matches(2, nearby, other) && !generated.Matches(1, home, other)
           && !generated.Matches(1, nearby, site), "generated source identity");
 
-    Grid grid;
-    auto& power = grid.local;
-    auto& context = grid.cities[1].context;
+    const GameCore::Player::Religion owner{0};
+    GameCore::City::Instance city{home, owner};
+    auto& power = city.EditPower();
+    power.required_from_modifiers_q8 = 2 * unit;
     int signals = 0;
-    grid.rules.signal = [&](bool) { ++signals; };
-    power.ChangeFreePower(0, 3, site, context);
-    power.ChangeFreePower(-2, 3, site, context);
+    city.turn.power_rules.signal = [&](bool) { ++signals; };
+    power.ChangeFreePower(GameCore::FixedPoint::FromRaw(0), GameCore::FreePowerSourceTypes(3), site);
+    power.ChangeFreePower(GameCore::FixedPoint::FromRaw(-2), GameCore::FreePowerSourceTypes(3), site);
     check(power.free_sources == std::vector<GameCore::City::FreePowerSource>{{0, 3, 1, site}}, "new negative entry has count one");
-    power.ChangeFreePower(7, 3, site, context);
-    power.ChangeFreePower(5, 3, other, context);
-    power.ChangeFreePower(-8, 3, site, context);
+    power.ChangeFreePower(GameCore::FixedPoint::FromRaw(7), GameCore::FreePowerSourceTypes(3), site);
+    power.ChangeFreePower(GameCore::FixedPoint::FromRaw(5), GameCore::FreePowerSourceTypes(3), other);
+    power.ChangeFreePower(GameCore::FixedPoint::FromRaw(-8), GameCore::FreePowerSourceTypes(3), site);
     check(power.free_q8 == 4 && power.free_sources == std::vector<GameCore::City::FreePowerSource>{{0, 3, 1, site}, {5, 3, 1, other}},
           "independent free power floors");
-    power.ChangeFreePower(-1, 3, site, context);
-    power.ChangeFreePower(-1, 3, site, context);
+    power.ChangeFreePower(GameCore::FixedPoint::FromRaw(-1), GameCore::FreePowerSourceTypes(3), site);
+    power.ChangeFreePower(GameCore::FixedPoint::FromRaw(-1), GameCore::FreePowerSourceTypes(3), site);
     check(power.free_sources.front().count == 0 && signals == 6, "count floor, one recalculation per change");
 
     power.temporary_q8 = 19;
@@ -129,20 +130,24 @@ void power_snapshot() {
     const GameCore::Player::CityID id(static_cast<GameCore::PlayerTypes>(0x10002), 0x80000003u);
     transfers(id, [](const auto& key) { return key.GetBits() == 0x8000000300020002ULL; });
 
-    Grid grid;
-    auto& power = grid.local;
-    const auto& target = grid.cities[1];
+    ResourceClimate climate;
+    const GameCore::Player::Religion owner{0};
+    GameCore::City::Instance city{home, owner};
+    auto& power = city.EditPower();
+    power.required_from_modifiers_q8 = 2 * unit;
+    const PowerCity target{home, 2, power, {city.buildings, city.queue, city.turn.power_rules}};
+    const PowerNetwork network{0, climate, {&target, 1}};
     const auto& context = target.context;
     const ProjectPower projects[]{{3, 2, true}};
-    grid.rules.projects = projects;
-    grid.queue.entries.push_back({{ProductionKind::project, 3}});
+    city.turn.power_rules.projects = projects;
+    city.queue.entries.push_back({{ProductionKind::project, 3}});
     check(&power.GetFreePowerSources() == &power.free_sources &&
           &power.GetRequiredPowerSources() == &power.sources &&
           &power.GetTemporaryPowerSources() == &power.temporary_sources &&
           &power.GetGeneratedPowerSources() == &power.generated_sources, "live source list identity");
-    power.ChangeFreePower(257, 3, site, context);
-    power.ChangeFreePower(15, 4, site, context);
-    power.ChangeFreePower(2, 3, invalid, context);
+    power.ChangeFreePower(GameCore::FixedPoint::FromRaw(257), GameCore::FreePowerSourceTypes(3), site);
+    power.ChangeFreePower(GameCore::FixedPoint::FromRaw(15), GameCore::FreePowerSourceTypes(4), site);
+    power.ChangeFreePower(GameCore::FixedPoint::FromRaw(2), GameCore::FreePowerSourceTypes(3), invalid);
     check(power.GetFreePowerAtPlot(site) == 0, "unmodified free power has no plot credit");
     power.ChangeModifiedFreePower(-1, context);
     check(power.GetFreePowerAtPlot(site) == 0, "negative modifier has no plot credit");
@@ -150,7 +155,7 @@ void power_snapshot() {
     check(power.GetFreePowerAtPlot(site) == 385 && power.GetFreePowerAtPlot(other) == 0 &&
           power.GetFreePowerAtPlot(invalid) == 3, "first coordinate match and truncated Q8 scale");
 
-    power.ChangeTemporaryPower(7, 1, 3, home, site, target, grid.network);
+    power.ChangeTemporaryPower(7, 1, 3, home, site, target, network);
     power.ChangeGeneratedPower(5, 1, 2, nearby, site);
     power.ChangeGeneratedPower(8, 2, 4, nearby, site);
     power.ChangeGeneratedPower(6, 2, 4, nearby, invalid);
@@ -196,8 +201,8 @@ void power_snapshot() {
     Cache::Fill(&power, before, context);
     saved = before;
     power.ResetTemporaryPower();
-    power.ChangeFreePower(-257, 3, site, context);
-    grid.queue.entries.clear();
+    power.ChangeFreePower(GameCore::FixedPoint::FromRaw(-257), GameCore::FreePowerSourceTypes(3), site);
+    city.queue.entries.clear();
     power.RecalculatePower(context);
     check(power.GetFreePowerAtPlot(site) == 0, "zero row still wins the live plot search");
     Cache::Fill(&power, before, context);

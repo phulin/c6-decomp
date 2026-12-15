@@ -399,8 +399,7 @@ struct Power {
     [[nodiscard]] const Instance& GetCity() const;
     void InitializeLists();
     void ResetTemporaryPower();
-    void ChangeFreePower(std::int32_t delta_q8, std::int32_t type, Simulation::PlotCoord plot,
-        const Simulation::PowerContext& context);
+    void ChangeFreePower(FixedPoint delta, FreePowerSourceTypes source, PlotCoord plot);
     void ChangeGeneratedPower(std::int32_t delta_q8, std::int32_t resource, std::int32_t fuel_q8,
         Simulation::WorkerCityID recipient, Simulation::PlotCoord plot);
     void ChangeTemporaryPower(std::int32_t delta_q8, std::int32_t resource, std::int32_t fuel_q8,
@@ -416,7 +415,7 @@ struct Power {
     [[nodiscard]] bool IsFullyPowered(const Simulation::PowerContext& context) const;
     void ResetRequiredPower() noexcept;
     void ChangeRequiredPower(std::int32_t delta_q8, std::int32_t building, std::int32_t project);
-    void ChangeRequiredPowerFromModifiers(std::int32_t delta_q8, const Simulation::PowerContext& context);
+    void ChangeRequiredPowerFromModifiers(FixedPoint delta);
     void ChangeModifiedFreePower(std::int32_t delta, const Simulation::PowerContext& context);
     void RecalculatePower(const Simulation::PowerContext& context);
     void DoTurnActivate(const Simulation::PowerContext& context);

@@ -4,7 +4,10 @@
 
 namespace GameCore::AI { struct ValueManager; }
 
-namespace GameCore { enum class ResourceTypes : int; }
+namespace GameCore {
+enum class ResourceTypes : int;
+enum class FreePowerSourceTypes : int;
+}
 
 namespace GameCore::Definition {
 struct Resource;
@@ -14,6 +17,7 @@ struct Utility {
 
     static Id NameToBeliefClassType(Hash name);
     static Id NameToCostProgressionModel(Hash name);
+    static FreePowerSourceTypes NameToFreePowerSourceType(int name);
     static Id NameToDirectionType(Hash name);
 
     struct SlotIds {

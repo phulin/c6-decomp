@@ -224,38 +224,40 @@ bool AdjustCityAlwaysLoyal::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x23a3010
-bool AdjustCityIdentityPerCitizen::Initialize(Simulation::Identity::Int value_q8) {
-    amount_q8 = value_q8;
+bool AdjustCityIdentityPerCitizen::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::FromRaw(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a30a0
-bool AdjustCityIdentityPerCitizen::Apply(GameCore::City::CulturalIdentity& city) const {
-    city.ChangeExtraIdentityPerTurnPerCitizen(amount_q8);
+bool AdjustCityIdentityPerCitizen::Apply(CityReference city) {
+    city->EditCulturalIdentity().ChangeExtraIdentityPerTurnPerCitizen(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a30e0
-bool AdjustCityIdentityPerCitizen::Remove(GameCore::City::CulturalIdentity& city) const {
-    city.ChangeExtraIdentityPerTurnPerCitizen(Simulation::Identity::negate(amount_q8));
+bool AdjustCityIdentityPerCitizen::Remove(CityReference city) {
+    city->EditCulturalIdentity().ChangeExtraIdentityPerTurnPerCitizen(-m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3140
-bool AdjustCityIdentityPerTurn::Initialize(Simulation::Identity::Int value_q8) {
-    amount = value_q8 >> 8;
+bool AdjustCityIdentityPerTurn::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a31c0
-bool AdjustCityIdentityPerTurn::Apply(GameCore::City::CulturalIdentity& city, const Simulation::Identity::Context& w) const {
-    city.ChangeIdentityPerTurnFromModifiers(w, Simulation::Identity::q8(amount));
+bool AdjustCityIdentityPerTurn::Apply(CityReference city) {
+    city->EditCulturalIdentity().ChangeIdentityPerTurnFromModifiers(GameCore::FixedPoint(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a3200
-bool AdjustCityIdentityPerTurn::Remove(GameCore::City::CulturalIdentity& city, const Simulation::Identity::Context& w) const {
-    city.ChangeIdentityPerTurnFromModifiers(w, Simulation::Identity::q8(Simulation::Identity::negate(amount)));
+bool AdjustCityIdentityPerTurn::Remove(CityReference city) {
+    city->EditCulturalIdentity().ChangeIdentityPerTurnFromModifiers(GameCore::FixedPoint(-m_Amount));
     return true;
 }
 
@@ -353,43 +355,11 @@ const char* AdjustCityIdentityPerCitizen::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x23a3000
 void AdjustCityIdentityPerCitizen::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x257a7e0
-void AdjustCityIdentityPerCitizen::Construct() {
-    /* XP2 assembly
-    0x257a7e0: push   rbx
-    0x257a7e1: mov    rbx,rdi
-    0x257a7e4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x257a7e9: mov    rax,QWORD PTR [rip+0x158d4a8]        # 3b07c98 <vtable for GameEffects::Effects::AdjustCityIdentityPerCitizen+0xb71c0>
-    0x257a7f0: add    rax,0x10
-    0x257a7f4: mov    QWORD PTR [rbx],rax
-    0x257a7f7: add    rbx,0x8
-    0x257a7fb: mov    rdi,rbx
-    0x257a7fe: pop    rbx
-    0x257a7ff: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x257a7e0);
-}
-
 // Linux XP2 RVA 0x23a3120
 const char* AdjustCityIdentityPerTurn::GetTypeName() { return "EFFECT_ADJUST_CITY_IDENTITY_PER_TURN"; }
 
 // Linux XP2 RVA 0x23a3130
 void AdjustCityIdentityPerTurn::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x257ad50
-void AdjustCityIdentityPerTurn::Construct() {
-    /* XP2 assembly
-    0x257ad50: push   rbx
-    0x257ad51: mov    rbx,rdi
-    0x257ad54: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x257ad59: mov    rax,QWORD PTR [rip+0x159ff98]        # 3b1acf8 <vtable for GameEffects::Effects::AdjustCityIdentityPerTurn+0xca180>
-    0x257ad60: add    rax,0x10
-    0x257ad64: mov    QWORD PTR [rbx],rax
-    0x257ad67: pop    rbx
-    0x257ad68: ret
-    */
-    ::xp2::unimplemented(0x257ad50);
-}
 
 // Linux XP2 RVA 0x23a3250
 const char* AdjustCityIdentityPressure::GetTypeName() { return "EFFECT_ADJUST_CITY_IDENTITY_PRESSURE"; }

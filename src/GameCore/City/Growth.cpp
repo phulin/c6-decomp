@@ -824,11 +824,6 @@ void HousingSources::ChangeHousingFromImprovementsModifier(std::int32_t delta) n
     improvement_adjustment = AddPoints(improvement_adjustment, delta);
 }
 
-// Linux XP2 RVA 0x2420df0
-void HousingSources::ChangeHousingFromDistrictsModifier(std::int32_t delta) noexcept {
-    district_adjustment = AddPoints(district_adjustment, delta);
-}
-
 // Linux XP2 RVA 0x24221d0
 void HousingSources::ChangeHousingFromCivicsModifier(std::int32_t delta) noexcept {
     civics = AddPoints(civics, delta);
@@ -914,6 +909,18 @@ Growth& Growth::operator=(const Growth& other) {
     last_housing = other.last_housing;
     last_low_amenities = other.last_low_amenities;
     return *this;
+}
+
+// Linux XP2 RVA 0x2420cf0
+void Growth::ChangeAmenitiesFromDistricts(int delta) noexcept {
+    auto& value = sources.amenities.districts;
+    value = Simulation::AddPoints(value, delta);
+}
+
+// Linux XP2 RVA 0x2420df0
+void Growth::ChangeHousingFromDistrictsModifer(int delta) noexcept {
+    auto& value = sources.housing.district_adjustment;
+    value = Simulation::AddPoints(value, delta);
 }
 
 // Linux XP2 RVA 0x288a270
@@ -1140,11 +1147,6 @@ void AmenitySources::ChangeAmenitiesFromImprovements(std::int32_t delta) noexcep
 // Linux XP2 RVA 0x24284b0
 void AmenitySources::ChangeAmenitiesFromGovernors(std::int32_t delta) noexcept {
     governors = AddPoints(governors, delta);
-}
-
-// Linux XP2 RVA 0x2420cf0
-void AmenitySources::ChangeAmenitiesFromDistricts(std::int32_t delta) noexcept {
-    districts = AddPoints(districts, delta);
 }
 
 // Linux XP2 RVA 0x242bfb0

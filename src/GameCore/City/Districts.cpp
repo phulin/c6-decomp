@@ -407,6 +407,11 @@ CityRecord* find_city(const World& world, Id player, Hash id) {
     return nullptr;
 }
 
+CityRecord* find_city(const World& world, const DistrictWork& district) {
+    const Id owner = district.GetOwner(world.terrain.builder.yields);
+    return owner == -1 ? nullptr : find_city(world, owner, district.GetCityID());
+}
+
 bool shallow(const World& world, const PlotYield::Plot& plot) {
     return plot.IsWater(world.terrain.builder.yields.defs) && world.terrain.shallow_terrains.contains(plot.terrain);
 }
@@ -1043,14 +1048,20 @@ namespace Simulation {
 
 // Linux XP2 RVA 0x291e6f0
 const GameCore::City::Instance* DistrictWork::GetCity(const DistrictConstruction::World& world) const {
-    const Id owner = GetOwner(world.terrain.builder.yields);
-    return owner == -1 ? nullptr : DistrictConstruction::find_city(world, owner, city_id);
+    return DistrictConstruction::find_city(world, *this);
 }
 
-// Linux XP2 RVA 0x291e740
 GameCore::City::Instance* DistrictWork::EditCity(DistrictConstruction::World& world) {
-    const Id owner = GetOwner(world.terrain.builder.yields);
-    return owner == -1 ? nullptr : DistrictConstruction::find_city(world, owner, city_id);
+    return DistrictConstruction::find_city(world, *this);
 }
 
 } // namespace Simulation
+
+namespace GameCore::District {
+
+// Linux XP2 RVA 0x291e740
+GameCore::City::Instance* Instance::EditCity() {
+    return world ? Simulation::DistrictConstruction::find_city(*world, work) : nullptr;
+}
+
+} // namespace GameCore::District

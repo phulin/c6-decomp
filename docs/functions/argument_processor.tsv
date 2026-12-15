@@ -1,4 +1,5 @@
 rva	implementation	test	status	limits
+0x20dd310	GameEffects::ArgumentProcessor::~ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp processor_lifetime	implemented	DWARF virtual destructor. Restore the vptr and release the owner shared pointer at +16 by defaulted destruction. Argument list at +8 and trailing simulator function span are borrowed.
 0x20dd760	GameEffects::ArgumentProcessor::GetDefinitionIndex (District)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x20dda00	GameEffects::ArgumentProcessor::GetDefinitionIndex (Era)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x20de040	GameEffects::ArgumentProcessor::GetDefinitionIndex (GreatWorkObjectType)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
@@ -11,6 +12,7 @@ rva	implementation	test	status	limits
 0x20df860	GameEffects::ArgumentProcessor::GetDefinitionIndex (HeroClass)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x20dfa60	GameEffects::ArgumentProcessor::GetDefinitionIndex (UnitAbility)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x20e09b0	GameEffects::ArgumentProcessor::GetDefinitionIndex (UnitOperation)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
+0x20e0c60	GameEffects::ArgumentProcessor::~ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp processor_lifetime	implemented	Deleting entry calls 0x20dd310 then operator delete. Exercised through a base unique_ptr.
 0x241f7b0	GameEffects::ArgumentProcessor::GetDefinitionIndex (DiplomaticVisibilitySource)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x241fb30	GameEffects::ArgumentProcessor::GetDefinitionIndices (Building)	tests/GameEffects/ArgumentProcessor.cpp index_list	implemented	At most 32 output matches.
 0x241fca0	GameEffects::ArgumentProcessor::GetDefinitionIndices (District)	tests/GameEffects/ArgumentProcessor.cpp index_list	implemented	At most 32 output matches.

@@ -53,23 +53,23 @@ void ArgumentFunction::Remove(ArgumentFunction* fn) { std::erase(GetFunctions(),
 
 // Linux XP2 RVA 0x2326200
 ArgumentProcessor::ArgumentProcessor(const RequirementParameters& parameters)
-    : arguments_(&parameters.Definition->GetArguments()), owner_(parameters.Context) {}
+    : m_Arguments(&parameters.Definition->GetArguments()), m_Owner(parameters.Context) {}
 
 ArgumentProcessor::ArgumentProcessor(const Simulation::Requirements::Parameters& params,
                                      const std::function<Simulation::Modifiers::Object(const Simulation::Requirements::Object&)>& resolve)
-    : arguments_(&params.definition->GetArguments()), owner_(resolve(params.context)) {}
+    : m_Arguments(&params.definition->GetArguments()), m_Owner(resolve(params.context)) {}
 
 // Linux XP2 RVA 0x2326130
-ArgumentProcessor::ArgumentProcessor(const GameEffects::ArgumentList& arguments, const Simulation::Modifiers::Object& owner)
-    : arguments_(&arguments), owner_(owner) {}
+ArgumentProcessor::ArgumentProcessor(const ArgumentList& arguments, const ModifierObjectReference& owner)
+    : m_Arguments(&arguments), m_Owner(owner) {}
 
 // Linux XP2 RVA 0x2326160
 ArgumentProcessor::ArgumentProcessor(const EffectParameters& parameters)
-    : arguments_(&parameters.Definition->GetArguments()),
-      owner_(parameters.Owner) {}
+    : m_Arguments(&parameters.Definition->GetArguments()),
+      m_Owner(parameters.Owner) {}
 
 ArgumentProcessor::ArgumentProcessor(const Simulation::Modifiers::Definition& definition, const Simulation::Modifiers::Object& owner)
-    : arguments_(&definition->GetArguments()), owner_(owner) {}
+    : m_Arguments(&definition->GetArguments()), m_Owner(owner) {}
 
 // Linux XP2 RVA 0x20dd650
 Simulation::Modifiers::Id ArgumentProcessor::GetDefinitionIndex(std::string_view key,
@@ -122,7 +122,7 @@ Simulation::Modifiers::Id ArgumentProcessor::GetImprovementIndex(std::string_vie
 
 // Linux XP2 RVA 0x2326350
 const ArgumentDefinition* ArgumentProcessor::FindArgument(std::string_view name) const {
-    const std::span<const ArgumentDefinition> arguments(*arguments_);
+    const std::span<const ArgumentDefinition> arguments(*m_Arguments);
     for (const auto& arg : arguments)
         if (name == arg.name.c_str()) return &arg;
     return nullptr;
@@ -171,7 +171,7 @@ Simulation::Modifiers::Id ArgumentProcessor::ProcessNumeric(const std::string& t
         [&type](const ArgumentFunction& fn) { return type == fn.name; });
     Simulation::Modifiers::Id output = 0;
     if (fn && fn->evaluate(value, extra, second, output,
-                           std::dynamic_pointer_cast<Objects::ModifierObject>(owner_))) return output;
+                           std::dynamic_pointer_cast<Objects::ModifierObject>(m_Owner))) return output;
     return value;
 }
 
@@ -320,27 +320,6 @@ void ArgumentFunction::Destruct() {
     0x233df99: call   1fcd1f0 <__clang_call_terminate>
     */
     ::xp2::unimplemented(0x2325cd0);
-}
-
-// XP2 pending 0x20dd310
-// XP2 pending 0x20e0c60
-void ArgumentProcessor::Destruct() {
-    /* XP2 assembly
-    0x20dd310: mov    rax,QWORD PTR [rip+0x1a3b359]        # 3b18670 <vtable for GameEffects::ArgumentProcessor+0x107718>
-    0x20dd317: add    rax,0x10
-    0x20dd31b: mov    QWORD PTR [rdi],rax
-    0x20dd31e: add    rdi,0x10
-    0x20dd322: jmp    1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    */
-    /* XP2 assembly
-    0x20e0c60: push   rbx
-    0x20e0c61: mov    rbx,rdi
-    0x20e0c64: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x20e0c69: mov    rdi,rbx
-    0x20e0c6c: pop    rbx
-    0x20e0c6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x20dd310);
 }
 
 } // namespace GameEffects

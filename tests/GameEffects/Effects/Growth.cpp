@@ -1,4 +1,8 @@
 #include "DistrictAmountEffectFixture.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameEffects/Collections/Roster.hpp"
+#include "GameEffects/Effects/CulturalIdentity.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameEffects/Effects/Growth.hpp"
 #include "GameEffects/Effects/GoodyHut.hpp"
 #include "PlayerAmountEffectFixture.hpp"
@@ -115,17 +119,27 @@ void flags() {
 }
 
 void districts() {
-    Test::ConstructionFixture f;
-    DistrictConstruction::World world{f.world, {}};
+    Test::CityProductionFixture f;
     Test::DistrictAmountFixture live(f);
     auto& work = live.site.work;
-    GameEffects::Effects::AdjustDistrictAmenity amenity;
-    GameEffects::Effects::AdjustDistrictHousing housing;
-    check(amenity.Initialize(511) && amenity.Apply(work, world) && f.city.growth.amenities.districts == 1 &&
-          housing.Initialize(-1) && housing.Apply(work, world) && f.city.growth.housing.district_adjustment == -1,
+    auto amenity = Test::CreateAmount<GameEffects::Effects::AdjustDistrictAmenity>(live, "1.99609375");
+    auto housing = Test::CreateAmount<GameEffects::Effects::AdjustDistrictHousing>(live, "-0.00390625");
+    auto& dirty = Test::ComponentDirty(f, "m_kGrowth");
+    dirty = false;
+    check(amenity->Apply(live.subject, 1) && dirty && f.city.growth.amenities.districts == 1,
           "district resolves current owning city");
-    check(amenity.Remove(work, world) && !f.city.growth.amenities.districts &&
-          housing.Remove(work, world) && !f.city.growth.housing.district_adjustment, "district removal");
+    dirty = false;
+    check(housing->Apply(live.subject, 2) && dirty && f.city.growth.housing.district_adjustment == -1,
+          "negative district housing floors");
+    dirty = false;
+    check(amenity->Remove(live.subject, 1) && dirty && !f.city.growth.amenities.districts, "district amenity removal");
+    dirty = false;
+    check(housing->Remove(live.subject, 2) && dirty && !f.city.growth.housing.district_adjustment, "district housing removal");
+
+    f.plot.owner = 1;
+    check(!amenity->Apply(live.subject, 1) && !housing->Remove(live.subject, 2),
+          "stale district subject rejected after an ownership change");
+    f.plot.owner = 0;
 
     const std::array copies{RegionalBuilding{.distance = 5, .instance = &work}};
     const std::array buildings{GameCore::Definition::Building_XP2{.entertainment = 1, .regional_range = 3, .regional_copies = copies}};
@@ -308,42 +322,155 @@ void training() {
           record.city.population == 5 && !f.gameplay.calls, "purchase after changing both effects");
 }
 
+struct CityWithoutPlot : GameEffects::Objects::ModifierObject, GameEffects::ICityInterface {
+    GameCore::City::Instance* city = nullptr;
+    GameEffects::IModifierObjectInterface* QueryInterface(const GameEffects::ModifierObjectInterfaceTypeId& type, bool) override {
+        return type == ICityInterface::GetInterfaceTypeId() ? this : nullptr;
+    }
+    const GameCore::City::Instance* GetCity() const override { return city; }
+    GameCore::City::Instance* EditCity() override { return city; }
+    GameCore::Player::ComponentID GetCityComponentId() const override { return city->GetComponentID(); }
+};
+
 void power() {
+    using GameCore::Definition::Utility;
+    using GameCore::FreePowerSourceTypes;
+    using Supply = GameEffects::Effects::AdjustCityFreePower;
+    using Demand = GameEffects::Effects::AdjustCityRequiredPower;
     Test::CityProductionFixture f;
     auto& city = f.city;
     auto& state = city.turn.power;
     const std::array names{"GEOTHERMAL", "SOLAR", "WATER", "WIND", "MISC"};
     for (Id i = 0; i < 5; ++i) {
         const auto name = std::string("FREE_POWER_SOURCE_") + names[i];
-        check(NameToFreePowerSourceType(GameCore::Utilities::MakeHash(name.c_str())) == i, "source hash");
+        check(Utility::NameToFreePowerSourceType(GameCore::Utilities::MakeHash(name.c_str())) == FreePowerSourceTypes(i), "source hash");
     }
-    check(NameToFreePowerSourceType(0) == -1, "unknown source");
+    check(Utility::NameToFreePowerSourceType(0) == FreePowerSourceTypes(-1), "unknown source");
     std::vector<bool> signals;
     auto& rules = city.turn.power_rules;
     rules.signal = [&](bool first) { signals.push_back(first); };
-    const PowerTarget wind{&city, f.p->location};
-    GameEffects::Effects::AdjustCityFreePower supply;
-    check(supply.Initialize() && supply.source == -1 && !supply.amount &&
-          supply.Initialize(513, "FREE_POWER_SOURCE_WIND") && supply.amount == 2 && supply.source == 3 &&
-          !supply.Apply({}, rules) && !supply.Remove({}, rules) && signals.empty(),
-          "missing interface or city has no effect");
-    check(supply.Apply(wind, rules) && state.GetFreePower() == 512 &&
-          state.free_sources == std::vector{GameCore::City::FreePowerSource{512, 3, 1, f.p->location}},
+    auto zero = Test::CreateAmount<Supply>(f, nullptr);
+    auto noPlot = std::make_shared<CityWithoutPlot>();
+    f.definition->arguments = {{"Amount", "2.00390625"}, {"SourceType", "FREE_POWER_SOURCE_WIND"}};
+    auto supply = GameEffects::Factories::EffectFactory<Supply>{}.Create(f.params);
+    check(supply && !supply->Apply(f.owner, 1) && !supply->Remove(f.owner, 1) &&
+          !supply->Apply(noPlot, 1) && !supply->Remove(noPlot, 1) &&
+          Test::ApplyAmount(f, zero, "m_kPower") && Test::RemoveAmount(f, zero, "m_kPower") &&
+          state.free_sources.empty() && signals.empty(), "missing interface, missing city and zero amount");
+    check(Test::ApplyAmount(f, supply, "m_kPower") && state.GetFreePower() == 512 &&
+          state.free_sources == std::vector{GameCore::City::FreePowerSource{512, 3, 1, city.identity.location}},
           "free power source carries target plot");
-    GameEffects::Effects::AdjustCityRequiredPower demand;
-    check(demand.Initialize(3 * 256 + 1) && demand.Apply(city, rules) &&
+    auto demand = Test::CreateAmount<Demand>(f, "3.00390625");
+    check(Test::ApplyAmount(f, demand, "m_kPower") &&
           state.GetRequiredPower() == 768 && state.GetMissingPower() == 256, "whole demand becomes Q8");
     auto multiplier = Test::CreateAmount<GameEffects::Effects::AdjustModifiedFreePowerInCity>(f, "50.99609375");
     check(multiplier->SupportsRemove() && Test::ApplyAmount(f, multiplier, "m_kPower") && state.GetModifiedFreePower() == 50 &&
           state.IsFullyPowered({city.buildings, city.queue, rules}), "percentage closes shortage");
     check(Test::RemoveAmount(f, multiplier, "m_kPower") && state.GetMissingPower() == 256 &&
-          demand.Remove(city, rules) && !state.GetRequiredPower() && supply.Remove(wind, rules) &&
+          Test::RemoveAmount(f, demand, "m_kPower") && !state.GetRequiredPower() && Test::RemoveAmount(f, supply, "m_kPower") &&
           !state.GetFreePower() && !state.free_sources.front().count, "demand and supply removal");
     check(signals == std::vector{true, false, false, false, false, false}, "each edit recalculates live power");
-    check(supply.Initialize(256, "unknown") && supply.Apply({&city}, rules) &&
+    noPlot->city = &city;
+    Test::DistrictAmountFixture district(f);
+    check(supply->Apply(district.subject, 2) &&
+          state.free_sources.back() == GameCore::City::FreePowerSource{512, 3, 1, f.p->location} &&
+          supply->Remove(district.subject, 2) && !state.GetFreePower(), "district subject credits its own plot");
+    auto unknown = Test::CreateAmount<Supply>(f, "1");
+    check(unknown->Apply(noPlot, 1) &&
           state.free_sources.back() == GameCore::City::FreePowerSource{256, -1, 1, PlotCoord::Default()} &&
-          supply.Remove({&city}, rules) && !state.GetFreePower(), "missing plot uses invalid coordinate");
+          unknown->Remove(noPlot, 1) && !state.GetFreePower(), "missing plot uses invalid coordinate");
 }
+// Stock collection/effect pairs and arguments with already qualified subjects.
+void registeredCityEffects() {
+    namespace rosters = Simulation::Modifiers::Collections;
+    using GameCore::Utilities::MakeHash;
+    using namespace GameEffects::Effects;
+    Test::ConstructionFixture f;
+    rosters::Roster roster;
+    Test::DistrictAmountFixture live(f);
+    auto city = live.objects.MakeObject(&f.city);
+    auto player = live.objects.MakeObject(&f.game.players[0]);
+    rosters::District site{live.subject, f.city.key};
+    rosters::City settlement{city, f.city.key};
+    settlement.districts.push_back(&site);
+    rosters::Player civilization{player, 0};
+    civilization.cities.push_back(&settlement);
+    roster.city = [&](WorkerCityID key) { return key == f.city.key ? &settlement : nullptr; };
+    roster.player = [&](int id) { return id == 0 ? &civilization : nullptr; };
+    Modifiers::ModifierRegistry registry;
+    for (auto name : {"COLLECTION_PLAYER_CITIES", "COLLECTION_CITY_DISTRICTS"}) {
+        auto factory = roster.Factory(MakeHash(name), name);
+        check(factory.has_value(), "stock roster collection");
+        registry.collections.push_back(std::make_shared<Modifiers::CollectionFactory>(*factory));
+    }
+    auto row = [&](const char* name, const char* collection, const char* effect) {
+        registry.rows.push_back({MakeHash(collection), MakeHash(effect), MakeHash(name)});
+        return MakeHash(name);
+    };
+    const auto monument = row("MODIFIER_SINGLE_CITY_ADJUST_IDENTITY_PER_TURN", "COLLECTION_OWNER",
+                              AdjustCityIdentityPerTurn::GetTypeName());
+    const auto age = row("MODIFIER_PLAYER_CITIES_ADJUST_IDENTITY_PER_CITIZEN", "COLLECTION_PLAYER_CITIES",
+                         AdjustCityIdentityPerCitizen::GetTypeName());
+    const auto aqueduct = row("MODIFIER_PLAYER_DISTRICT_ADJUST_DISTRICT_AMENITY", "COLLECTION_OWNER",
+                              AdjustDistrictAmenity::GetTypeName());
+    const auto amenity = row("MODIFIER_CITY_DISTRICTS_ADJUST_DISTRICT_AMENITY", "COLLECTION_CITY_DISTRICTS",
+                             AdjustDistrictAmenity::GetTypeName());
+    const auto housing = row("MODIFIER_CITY_DISTRICTS_ADJUST_DISTRICT_HOUSING", "COLLECTION_CITY_DISTRICTS",
+                             AdjustDistrictHousing::GetTypeName());
+    const auto freePower = row("MODIFIER_SINGLE_CITY_ADJUST_FREE_POWER", "COLLECTION_OWNER",
+                               AdjustCityFreePower::GetTypeName());
+    const auto requiredPower = row("MODIFIER_SINGLE_CITY_ADJUST_REQUIRED_POWER", "COLLECTION_OWNER",
+                                   AdjustCityRequiredPower::GetTypeName());
+    Modifiers::RegisterEffects(registry, live.effects);
+    Modifiers::RegisterEffects(registry, live.effects);
+    check(registry.effects.size() == 6, "one registered factory per product");
+    auto& system = live.effects.GetModifierSystem();
+    system.Initialize(registry);
+    auto attach = [&](const Modifiers::Object& owner, const char* name, std::uint32_t type, Modifiers::ModifierArguments args) {
+        auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        definition->id = name;
+        definition->type = type;
+        definition->arguments = std::move(args);
+        auto result = system.AttachModifier(owner, definition, true);
+        check(!result.code && result.modifier, name);
+        return result.modifier;
+    };
+    auto loyalty = attach(city, "MONUMENT_LOYALTY", monument, {{"Amount", "1"}});
+    auto golden = attach(player, "GOLDEN_AGE_CITY_IDENTITY", age, {{"Amount", "0.5"}});
+    const auto& identity = f.city.GetCulturalIdentity();
+    check(identity.GetIdentityPerTurnFromModifiers() == 256 && identity.GetExtraIdentityPerTurnPerCitizen() == 128,
+          "monument and golden age use independent counters");
+    golden->Deactivate();
+    auto dark = attach(player, "DARK_AGE_CITY_IDENTITY", age, {{"Amount", "-0.5"}});
+    check(identity.GetExtraIdentityPerTurnPerCitizen() == -128, "dark age retains fractional penalty");
+    auto water = attach(live.subject, "AQUEDUCT_ADDAMENITIES", aqueduct, {{"Amount", "1"}});
+    auto holy = attach(city, "RIVER_GODDESS_HOLY_SITE_AMENITIES_MODIFIER", amenity, {{"Amount", "2"}});
+    auto homes = attach(city, "RIVER_GODDESS_HOLY_SITE_HOUSING_MODIFIER", housing, {{"Amount", "2"}});
+    auto& growth = f.city.growth;
+    check(growth.amenities.districts == 3 && growth.housing.district_adjustment == 2,
+          "district owner and city district collection both edit growth");
+    roster.district_destroyed.Emit(site);
+    check(growth.amenities.districts == 1 && !growth.housing.district_adjustment, "collection removal preserves owner effect");
+    auto wind = attach(city, "WIND_FARM_GENERATE_POWER", freePower,
+                       {{"Amount", "2"}, {"SourceType", "FREE_POWER_SOURCE_WIND"}});
+    auto laser = attach(city, "PROJECT_COMPLETION_TERRESTRIAL_LASER_REQUIRED_POWER", requiredPower, {{"Amount", "5"}});
+    const auto& power = f.city.GetPower();
+    check(power.GetMissingPower() == 3 * 256, "registered power supply and demand");
+    system.ClearModifier(loyalty);
+    check(identity.GetIdentityPerTurnFromModifiers() == 256, "retained product remains active");
+    loyalty.reset();
+    dark->Deactivate();
+    water->Deactivate();
+    holy->Deactivate();
+    homes->Deactivate();
+    wind->Deactivate();
+    laser->Deactivate();
+    check(!identity.GetIdentityPerTurnFromModifiers() && !identity.GetExtraIdentityPerTurnPerCitizen() &&
+          !growth.amenities.districts && !growth.housing.district_adjustment &&
+          !power.GetRequiredPower() && !power.GetFreePower() && !f.gameplay.calls && !f.map_rng.calls,
+          "registered products reverse all changes without RNG");
+}
+
 } // namespace
 
 int main() {
@@ -358,6 +485,7 @@ int main() {
         population();
         training();
         power();
+        registeredCityEffects();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
@@ -366,19 +494,11 @@ int main() {
 
 // XP2 test 0x2472790 AdjustCityEntertainmentFromWonderAdjacentNextToLake::AdjustCityEntertainmentFromWonderAdjacentNextToLake
 
-// XP2 test 0x25eaa40 AdjustCityFreePower::AdjustCityFreePower
-
 // XP2 test 0x24742a0 AdjustCityHappinessYield::AdjustCityHappinessYield
 
 // XP2 test 0x25ec520 AdjustCityPopulationCreateUnit::AdjustCityPopulationCreateUnit
 
-// XP2 test 0x25ed500 AdjustCityRequiredPower::AdjustCityRequiredPower
-
 // XP2 test 0x257e310 AdjustCitySettlerConsumePop::AdjustCitySettlerConsumePop
-
-// XP2 test 0x24813b0 AdjustDistrictAmenity::AdjustDistrictAmenity
-
-// XP2 test 0x24833f0 AdjustDistrictHousing::AdjustDistrictHousing
 
 // XP2 test 0x2609200 AdjustPopulationAfterConquest::AdjustPopulationAfterConquest
 

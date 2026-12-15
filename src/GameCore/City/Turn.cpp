@@ -575,11 +575,11 @@ void Power::ChangeRequiredPower(std::int32_t delta_q8, std::int32_t building, st
 }
 
 // Linux XP2 RVA 0x28bf620
-void Power::ChangeRequiredPowerFromModifiers(std::int32_t delta_q8, const Simulation::PowerContext& context) {
-    if (delta_q8 != 0) {
-        required_from_modifiers_q8 = std::max(0, Simulation::Add(required_from_modifiers_q8, delta_q8));
-        RecalculatePower(context);
-    }
+void Power::ChangeRequiredPowerFromModifiers(FixedPoint delta) {
+    if (!delta.GetRaw()) return;
+    required_from_modifiers_q8 = std::max(0, Simulation::Add(required_from_modifiers_q8, delta.GetRaw()));
+    const auto& city = GetCity();
+    RecalculatePower({city.buildings, city.queue, city.turn.power_rules});
 }
 
 // Linux XP2 RVA 0x28bf090

@@ -35,6 +35,18 @@ Utility::Id Utility::NameToCostProgressionModel(Hash name) {
     }
 }
 
+// Linux XP2 RVA 0x21f1620
+FreePowerSourceTypes Utility::NameToFreePowerSourceType(int name) {
+    switch (static_cast<Hash>(name)) {
+    case 0x408bfea3u: return FreePowerSourceTypes(0); // Geothermal
+    case 0x910c2a9fu: return FreePowerSourceTypes(1); // Solar
+    case 0xf20acca0u: return FreePowerSourceTypes(2); // Water
+    case 0xa1f575f4u: return FreePowerSourceTypes(3); // Wind
+    case 0xff593bb0u: return FreePowerSourceTypes(4); // Misc
+    default: return FreePowerSourceTypes(-1);
+    }
+}
+
 // Linux XP2 RVA 0x21f16d0
 Utility::Id Utility::NameToDirectionType(Hash name) {
     switch (name) {

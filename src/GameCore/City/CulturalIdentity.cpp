@@ -187,8 +187,10 @@ Simulation::Identity::Int CulturalIdentity::GetExtraIdentityPerTurnPerCitizen() 
 }
 
 // Linux XP2 RVA 0x2876320
-void CulturalIdentity::ChangeExtraIdentityPerTurnPerCitizen(Simulation::Identity::Int delta_q8) {
-    extra_citizen_q8 = Simulation::Identity::add(extra_citizen_q8, delta_q8);
+void CulturalIdentity::ChangeExtraIdentityPerTurnPerCitizen(FixedPoint delta) {
+    extra_citizen_q8 = (FixedPoint::FromRaw(extra_citizen_q8) + delta).GetRaw();
+    for (auto& field : archive.variables)
+        if (field.value == &extra_citizen_q8) field.dirty = true;
 }
 
 // Linux XP2 RVA 0x2713270
@@ -205,9 +207,15 @@ void CulturalIdentity::ChangeCountAlwaysLoyalFlags(const Simulation::Identity::C
 }
 
 // Linux XP2 RVA 0x28763c0
-void CulturalIdentity::ChangeIdentityPerTurnFromModifiers(const Simulation::Identity::Context& w, Simulation::Identity::Int delta_q8) {
-    per_turn_q8 = Simulation::Identity::add(per_turn_q8, delta_q8);
-    if (w.event) w.event(*this, 0x312df0f6, static_cast<Simulation::Identity::Int>(trend));
+void CulturalIdentity::ChangeIdentityPerTurnFromModifiers(FixedPoint delta) {
+    per_turn_q8 = (FixedPoint::FromRaw(per_turn_q8) + delta).GetRaw();
+    for (auto& field : archive.variables)
+        if (field.value == &per_turn_q8) field.dirty = true;
+    const auto* parent = GetCity().growth.parent;
+    const auto* placement = parent ? parent->districts.world : nullptr;
+    const auto* context = placement ? placement->identities : nullptr;
+    if (context && context->event)
+        context->event(*this, 0x312df0f6, static_cast<int>(trend));
 }
 
 // Linux XP2 RVA 0x2877580

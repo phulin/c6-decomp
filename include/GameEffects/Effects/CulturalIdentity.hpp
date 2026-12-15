@@ -157,33 +157,35 @@ private:
     bool b_AlwaysLoyal;
 };
 
-// Linux XP2 RVA 0x2435af0
-struct AdjustCityIdentityPerCitizen {
-    Simulation::Identity::Int amount_q8 = 0;
-    bool Initialize(Simulation::Identity::Int value_q8 = 0);
-    bool Apply(GameCore::City::CulturalIdentity& city) const;
-    bool Remove(GameCore::City::CulturalIdentity& city) const;
+// Linux XP2 RVA 0x2435af0 0x257a7e0
+struct AdjustCityIdentityPerCitizen : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x257a7e0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::FixedPoint m_Amount;
 };
 
-// Linux XP2 RVA 0x2435b10
-struct AdjustCityIdentityPerTurn {
-    Simulation::Identity::Int amount = 0;
-    bool Initialize(Simulation::Identity::Int value_q8 = 0);
-    bool Apply(GameCore::City::CulturalIdentity& city, const Simulation::Identity::Context& w) const;
-    bool Remove(GameCore::City::CulturalIdentity& city, const Simulation::Identity::Context& w) const;
-    bool SupportsRemove() const;
+// Linux XP2 RVA 0x2435b10 0x257ad50
+struct AdjustCityIdentityPerTurn : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x257ad50
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2435b30
