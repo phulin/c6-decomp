@@ -1,0 +1,17 @@
+rva	implementation	test	status	limits
+0x2c92b60	GameCore::Exports::ScriptSystemUtility::operator delete	tests/GameCore/Lua/ScriptMap.cpp gameplayLibraries	implemented	Delegates to the existing export context allocator.
+0x2c92b70	GameCore::Exports::ScriptSystemUtility::operator new	tests/GameCore/Lua/ScriptMap.cpp gameplayLibraries	implemented	Forwards the requested byte count to the export context.
+0x2c92b80	GameCore::Exports::ScriptSystemUtility::ScriptSystemUtility	tests/GameCore/Lua/ScriptMap.cpp gameplayLibraries	implemented	Default construction through the native script utility interface.
+0x2c92bb0	GameCore::Exports::ScriptSystemUtility::QueryInterface	tests/GameCore/Lua/ScriptMap.cpp gameplayLibraries	implemented	Accepts the unknown and script utility GUIDs. Other IDs return null.
+0x2c92c00	GameCore::Exports::ScriptSystemUtility::Destroy	tests/GameCore/Lua/ScriptMap.cpp gameplayLibraries	implemented	Return only. Interface release leaves the borrowed utility usable.
+0x2c92c10	GameCore::Exports::ScriptSystemUtility::RegisterScriptLibraries	tests/GameCore/Lua/ScriptMap.cpp gameplayLibraries	implemented	Interface slot +0x10 delegates to gameplay registration. UI entry excluded.
+0x2c92e10	GameCore::Interfaces::IScriptSystemUtility1::IScriptSystemUtility1	tests/GameCore/Lua/ScriptMap.cpp gameplayLibraries	implemented	Default construction through ICvUnknown.
+0x2c92e30	GameCore::Interfaces::IScriptSystemUtility1::GetInterfaceId	tests/GameCore/Lua/ScriptMap.cpp gameplayLibraries	implemented	GUID from both immediate loads.
+0x2cac3a0	GameCore::Lua::IEnums::Register	tests/GameCore/Lua/Registration.cpp EnumProbe::checkTables	implemented	Protected Lua 5.1 callback. Registration errors return through the host boundary.
+0x2cac3b0	GameCore::Lua::IEnums::pRegister	tests/GameCore/Lua/ScriptMap.cpp gameplayLibraries	implemented	65 starts, 964 ordered signed writes and 63 ends. MilitaryFormationTypes and IdentityConversionOutcome stay on the protected frame. Reads six bound yield IDs and computes 17 diplomacy hashes. Synthetic ordered write digest and stock direction map RNG expression.
+0x2cb1500	GameCore::Lua::IEnums::EnumStart	tests/GameCore/Lua/Registration.cpp EnumProbe::checkTables	implemented	Create only for nil, preserving existing tables.
+0x2cb1560	GameCore::Lua::IEnums::pRegisterEnum	tests/GameCore/Lua/Registration.cpp EnumProbe::checkTables	implemented	Signed integer field write on the top table.
+0x2cb1590	GameCore::Lua::IEnums::EnumEnd	tests/GameCore/Lua/Registration.cpp EnumProbe::checkTables	implemented	Lua 5.1 stack capacity check and pop stand in for the HKS API stack.
+0x2ce8ad0	GameCore::Lua::Utility::RegisterScriptData	tests/GameCore/Lua/ScriptMap.cpp gameplayLibraries	implemented	49 gameplay registrations in call order including XP1 and XP2 overrides. Callback coverage is separate. Repeated registration checked on a bound map.
+0x2d3e7e0	GameCore::Lua::IGameCapabilities::GetInstance	tests/GameCore/Lua/ScriptMap.cpp gameplayLibraries	implemented	Bound game capability manager with the simulator manager fallback for a missing context.
+0x2d3e810	GameCore::Lua::IGameCapabilities::lHasCapability	tests/GameCore/Lua/ScriptMap.cpp gameplayLibraries	implemented	Unsigned numeric lookup before nonempty string lookup, otherwise false. Tests include the expansion 2 terraingenerator.lua line 360 megadisasters gate.

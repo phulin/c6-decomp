@@ -1,3 +1,4 @@
+#include "GameCore/Lua/IEnums.hpp"
 #include "GameCore/Cache/Lua/IGame.hpp"
 #include "GameCore/Scripting/Manager.hpp"
 
@@ -143,6 +144,32 @@ void checkGlobal(lua_State* L, const char* name) {
     }
 }
 
+struct EnumProbe : GameCore::Lua::IEnums {
+    static void checkTables(lua_State* L) {
+        lua_settop(L, 0);
+        lua_pushinteger(L, 47);
+        EnumStart(L, "Probe");
+        pRegisterEnum(L, "First", -42);
+        EnumEnd(L);
+        check(lua_gettop(L) == 1 && lua_tointeger(L, 1) == 47, "enum frame");
+        lua_getfield(L, globals, "Probe");
+        EnumStart(L, "Probe");
+        check(lua_rawequal(L, -1, -2), "enum table reused");
+        lua_getfield(L, -1, "First");
+        check(lua_tointeger(L, -1) == -42, "signed enum");
+        lua_settop(L, 1);
+
+        lua_pushboolean(L, 0);
+        lua_setfield(L, globals, "GameDefines");
+        try {
+            Register(L);
+            check(false, "non-table global replaced");
+        } catch (const std::runtime_error&) {
+            check(lua_gettop(L) == 1 && lua_tointeger(L, 1) == 47, "protected enum error");
+        }
+    }
+};
+
 struct CacheClock : CacheGame::CacheRandom {
     unsigned calls = 0;
     uint32_t GetTime(bool first, bool second) override {
@@ -181,5 +208,6 @@ int main() {
     } catch (const std::runtime_error& e) {
         check(std::strstr(e.what(), "random source") && lua_gettop(L) == 0, "protected failure");
     }
+    EnumProbe::checkTables(L);
     lua_close(L);
 }

@@ -52,6 +52,8 @@ set_source_files_properties(
     src/GameCore/Emergency/Manager.cpp
     src/GameCore/Formation/Instance.cpp
     src/GameCore/Fractal/Instance.cpp
+    # Keep the export vtable and its Lua dependency out of simulation batches.
+    src/GameCore/Exports/ScriptSystemUtility.cpp
     src/GameCore/Game/Archaeology.cpp
     src/GameCore/Game/Autoplay/Manager.cpp
     src/GameCore/Game/Calendar/TurnDates.cpp

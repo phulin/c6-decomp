@@ -22,5 +22,4 @@
 // XP2 test 0x2ce8750 GetTableValue
 // XP2 test 0x2ce87a0 GetTableValue
 // XP2 test 0x2ce8800 GetTableValue
-// XP2 test 0x2ce8ad0 RegisterScriptData
 // XP2 test 0x2ce8c60 RegisterScriptDataForUI

@@ -128,7 +128,6 @@ bool GetTableValue(lua_State * L, int iParam, const char * pszFieldName, int & i
 bool GetTableValue(lua_State * L, int iParam, const char * pszFieldName, float & fVal);
 // XP2 declaration 0x2ce8800
 bool GetTableValue(lua_State * L, int iParam, const char * pszFieldName, bool & bVal);
-// XP2 declaration 0x2ce8ad0
 void RegisterScriptData(lua_State * L);
 // XP2 declaration 0x2ce8c60
 void RegisterScriptDataForUI(lua_State * pkMainState, lua_State * L);

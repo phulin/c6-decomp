@@ -8,22 +8,15 @@ namespace GameCore::Exports {
 
 class ScriptSystemUtility : public GameCore::Interfaces::IScriptSystemUtility1 {
 public:
-    // XP2 declaration 0x2c92b60
     static void operator delete(void * p);
-    // XP2 declaration 0x2c92b70
     static void* operator new(size_t bytes);
-    // XP2 declaration 0x2c92b80
     ScriptSystemUtility();
     ~ScriptSystemUtility();
-    // XP2 declaration 0x2c92bb0
-    virtual void * QueryInterface(::Types::GUID guidInterface);
+    void* QueryInterface(::Types::GUID guidInterface) override;
 private:
-    // XP2 declaration 0x2c92c00
-    virtual void Destroy();
+    void Destroy() override;
 public:
-    // XP2 declaration 0x2c92c10
-    // DWARF: virtual void RegisterScriptLibraries(lua_State * L);
-    virtual void RegisterScriptLibraries(lua_State * L);
+    void RegisterScriptLibraries(lua_State* L) override;
     // XP2 declaration 0x2c92c20
     // DWARF: virtual void RegisterScriptLibrariesForUI(lua_State * pkMainState, lua_State * pkThreadState);
     virtual void RegisterScriptLibrariesForUI(lua_State * pkMainState, lua_State * pkThreadState);

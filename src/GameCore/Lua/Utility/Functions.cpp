@@ -1,3 +1,52 @@
+#include "GameCore/Lua/IAutoplayManager.hpp"
+#include "GameCore/Lua/ICities.hpp"
+#include "GameCore/Lua/ICombatManager.hpp"
+#include "GameCore/Lua/IDealManager.hpp"
+#include "GameCore/Lua/IEnums.hpp"
+#include "GameCore/Lua/IFractal.hpp"
+#include "GameCore/Lua/IGameCapabilities.hpp"
+#include "GameCore/Lua/IGameClimate.hpp"
+#include "GameCore/Lua/IGameConfiguration.hpp"
+#include "GameCore/Lua/IGameEffects.hpp"
+#include "GameCore/Lua/IGameEras.hpp"
+#include "GameCore/Lua/IGameRandomEvents.hpp"
+#include "GameCore/Lua/IGameSummary.hpp"
+#include "GameCore/Lua/IHallofFame.hpp"
+#include "GameCore/Lua/IMap.hpp"
+#include "GameCore/Lua/IMapAreaBuilder.hpp"
+#include "GameCore/Lua/IMapAreas.hpp"
+#include "GameCore/Lua/IMapConfiguration.hpp"
+#include "GameCore/Lua/IMapFeatureManager.hpp"
+#include "GameCore/Lua/IMapImprovementBuilder.hpp"
+#include "GameCore/Lua/IMapResourceBuilder.hpp"
+#include "GameCore/Lua/IMapRiverManager.hpp"
+#include "GameCore/Lua/IMapRouteBuilder.hpp"
+#include "GameCore/Lua/IMapRoutes.hpp"
+#include "GameCore/Lua/IMapStartPositioner.hpp"
+#include "GameCore/Lua/IMapTerrainBuilder.hpp"
+#include "GameCore/Lua/IMapTerrainManager.hpp"
+#include "GameCore/Lua/IMapTerritories.hpp"
+#include "GameCore/Lua/INotificationManager.hpp"
+#include "GameCore/Lua/IPlayerConfiguration.hpp"
+#include "GameCore/Lua/IPlayerVisibility.hpp"
+#include "GameCore/Lua/IPlayerVisibilityManager.hpp"
+#include "GameCore/Lua/IReportingEvents.hpp"
+#include "GameCore/Lua/ITunerManager.hpp"
+#include "GameCore/Lua/IUnitManager.hpp"
+#include "GameCore/Lua/IUnits.hpp"
+#include "GameCore/Lua/IWorldBuilderManager.hpp"
+#include "GameCore/Lua/XP1/ICity.hpp"
+#include "GameCore/Lua/XP1/ICityManager.hpp"
+#include "GameCore/Lua/XP1/IGame.hpp"
+#include "GameCore/Lua/XP1/IPlayer.hpp"
+#include "GameCore/Lua/XP1/IPlayerCulture.hpp"
+#include "GameCore/Lua/XP1/IPlayerManager.hpp"
+#include "GameCore/Lua/XP2/IGameDiplomacy.hpp"
+#include "GameCore/Lua/XP2/IGameFalloutManager.hpp"
+#include "GameCore/Lua/XP2/IPlayerDiplomacy.hpp"
+#include "GameCore/Lua/XP2/IPlayerResources.hpp"
+#include "GameCore/Lua/XP2/IPlayerStats.hpp"
+#include "GameCore/Lua/XP2/IPlayerTrade.hpp"
 #include "GameCore/Lua/IDistrict.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Lua/IUnit.hpp"
@@ -1110,111 +1159,57 @@ bool GetTableValue(lua_State * L, int iParam, const char * pszFieldName, bool & 
     xp2::unimplemented(0x2ce8800);
 }
 
-// XP2 pending 0x2ce8ad0
-void RegisterScriptData(lua_State * L) {
-    /* XP2 assembly
-    0x2ce8ad0: push   rbx
-    0x2ce8ad1: mov    rbx,rdi
-    0x2ce8ad4: call   1e035f0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::Register(lua_State*)@plt>
-    0x2ce8ad9: mov    rdi,rbx
-    0x2ce8adc: call   1fa0060 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapAreas, GameCore::Map::Area::Container>::Register(lua_State*)@plt>
-    0x2ce8ae1: mov    rdi,rbx
-    0x2ce8ae4: call   1e2ba20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapImprovementBuilder, GameCore::Map::Improvement::Builder>::Register(lua_State*)@plt>
-    0x2ce8ae9: mov    rdi,rbx
-    0x2ce8aec: call   1e51b70 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapResourceBuilder, GameCore::Map::Resource::Builder>::Register(lua_State*)@plt>
-    0x2ce8af1: mov    rdi,rbx
-    0x2ce8af4: call   1eeefc0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRouteBuilder, GameCore::Map::Route::Builder>::Register(lua_State*)@plt>
-    0x2ce8af9: mov    rdi,rbx
-    0x2ce8afc: call   1e7cbf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::Register(lua_State*)@plt>
-    0x2ce8b01: mov    rdi,rbx
-    0x2ce8b04: call   1f93680 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapAreaBuilder, GameCore::Map::Area::Builder>::Register(lua_State*)@plt>
-    0x2ce8b09: mov    rdi,rbx
-    0x2ce8b0c: call   1f167c0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::Register(lua_State*)@plt>
-    0x2ce8b11: mov    rdi,rbx
-    0x2ce8b14: call   1f6a5d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnits, GameCore::Map::UnitContainer>::Register(lua_State*)@plt>
-    0x2ce8b19: mov    rdi,rbx
-    0x2ce8b1c: call   1e42d10 <GameCore::Lua::StaticInstance<GameCore::Lua::ICities, GameCore::Map::CityContainer>::Register(lua_State*)@plt>
-    0x2ce8b21: mov    rdi,rbx
-    0x2ce8b24: call   1f6d3b0 <GameCore::Lua::IFractal::Register(lua_State*)@plt>
-    0x2ce8b29: mov    rdi,rbx
-    0x2ce8b2c: call   1f89e60 <GameCore::Lua::XP1::IPlayer::Register(lua_State*)@plt>
-    0x2ce8b31: mov    rdi,rbx
-    0x2ce8b34: call   1f2cbe0 <GameCore::Lua::XP1::IGame::Register(lua_State*)@plt>
-    0x2ce8b39: mov    rdi,rbx
-    0x2ce8b3c: call   1f61cf0 <GameCore::Lua::IGameEffects::Register(lua_State*)@plt>
-    0x2ce8b41: mov    rdi,rbx
-    0x2ce8b44: call   1edac90 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameSummary, GameCore::GameSummary::Instance>::Register(lua_State*)@plt>
-    0x2ce8b49: mov    rdi,rbx
-    0x2ce8b4c: call   1e3c940 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::Register(lua_State*)@plt>
-    0x2ce8b51: mov    rdi,rbx
-    0x2ce8b54: call   1eda840 <GameCore::Lua::IEnums::Register(lua_State*)@plt>
-    0x2ce8b59: mov    rdi,rbx
-    0x2ce8b5c: call   1ed7cc0 <GameCore::Lua::IPlayerVisibility::Register(lua_State*)@plt>
-    0x2ce8b61: mov    rdi,rbx
-    0x2ce8b64: call   1e9a1d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IPlayerVisibilityManager, GameCore::Map::Player::Visibility::Manager>::Register(lua_State*)@plt>
-    0x2ce8b69: mov    rdi,rbx
-    0x2ce8b6c: call   1ecae10 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameConfiguration, GameCore::Configuration::Game::Instance>::Register(lua_State*)@plt>
-    0x2ce8b71: mov    rdi,rbx
-    0x2ce8b74: call   1e55120 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapConfiguration, GameCore::Configuration::Map::Instance>::Register(lua_State*)@plt>
-    0x2ce8b79: mov    rdi,rbx
-    0x2ce8b7c: call   1e67bd0 <GameCore::Lua::IPlayerConfiguration::Register(lua_State*)@plt>
-    0x2ce8b81: mov    rdi,rbx
-    0x2ce8b84: call   1eecb80 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::Register(lua_State*)@plt>
-    0x2ce8b89: mov    rdi,rbx
-    0x2ce8b8c: call   1e633f0 <GameCore::Lua::XP1::ICityManager::Register(lua_State*)@plt>
-    0x2ce8b91: mov    rdi,rbx
-    0x2ce8b94: call   1e609b0 <GameCore::Lua::XP1::IPlayerManager::Register(lua_State*)@plt>
-    0x2ce8b99: mov    rdi,rbx
-    0x2ce8b9c: call   1f425e0 <GameCore::Lua::StaticInstance<GameCore::Lua::ICombatManager, GameCore::Combat::Manager>::Register(lua_State*)@plt>
-    0x2ce8ba1: mov    rdi,rbx
-    0x2ce8ba4: call   1ec8a70 <GameCore::Lua::StaticInstance<GameCore::Lua::INotificationManager, GameCore::Reporting::Notification::Manager>::Register(lua_State*)@plt>
-    0x2ce8ba9: mov    rdi,rbx
-    0x2ce8bac: call   1eb96e0 <GameCore::Lua::StaticInstance<GameCore::Lua::IDealManager, GameCore::Diplomacy::Deal::Manager>::Register(lua_State*)@plt>
-    0x2ce8bb1: mov    rdi,rbx
-    0x2ce8bb4: call   1eb2c50 <GameCore::Lua::StaticInstance<GameCore::Lua::IAutoplayManager, GameCore::Game::Autoplay::Manager>::Register(lua_State*)@plt>
-    0x2ce8bb9: mov    rdi,rbx
-    0x2ce8bbc: call   1e54010 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::Register(lua_State*)@plt>
-    0x2ce8bc1: mov    rdi,rbx
-    0x2ce8bc4: call   1e97630 <GameCore::Lua::IReportingEvents::Register(lua_State*)@plt>
-    0x2ce8bc9: mov    rdi,rbx
-    0x2ce8bcc: call   1eace00 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameCapabilities, GameCore::Game::Capabilities::Manager>::Register(lua_State*)@plt>
-    0x2ce8bd1: mov    rdi,rbx
-    0x2ce8bd4: call   1ea0890 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameRandomEvents, GameCore::Game::RandomEvents>::Register(lua_State*)@plt>
-    0x2ce8bd9: mov    rdi,rbx
-    0x2ce8bdc: call   1f0f4b0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainManager, GameCore::Map::Terrain::Manager>::Register(lua_State*)@plt>
-    0x2ce8be1: mov    rdi,rbx
-    0x2ce8be4: call   1f5c0d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::Register(lua_State*)@plt>
-    0x2ce8be9: mov    rdi,rbx
-    0x2ce8bec: call   1eccc30 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::Register(lua_State*)@plt>
-    0x2ce8bf1: mov    rdi,rbx
-    0x2ce8bf4: call   1e73d10 <GameCore::Lua::StaticInstance<GameCore::Lua::ITunerManager, GameCore::Tuner::Manager>::Register(lua_State*)@plt>
-    0x2ce8bf9: mov    rdi,rbx
-    0x2ce8bfc: call   1f51b20 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::Register(lua_State*)@plt>
-    0x2ce8c01: mov    rdi,rbx
-    0x2ce8c04: call   1e38e70 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerritories, GameCore::Map::Territory::Container>::Register(lua_State*)@plt>
-    0x2ce8c09: mov    rdi,rbx
-    0x2ce8c0c: call   1f04e70 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRoutes, GameCore::Map::Route::Manager>::Register(lua_State*)@plt>
-    0x2ce8c11: mov    rdi,rbx
-    0x2ce8c14: call   1ea96d0 <GameCore::Lua::IGameEras::Register(lua_State*)@plt>
-    0x2ce8c19: mov    rdi,rbx
-    0x2ce8c1c: call   1ef7330 <GameCore::Lua::XP1::ICity::Register(lua_State*)@plt>
-    0x2ce8c21: mov    rdi,rbx
-    0x2ce8c24: call   1f52720 <GameCore::Lua::XP1::IPlayerCulture::Register(lua_State*)@plt>
-    0x2ce8c29: mov    rdi,rbx
-    0x2ce8c2c: call   1ede8a0 <GameCore::Lua::XP2::IGameDiplomacy::Register(lua_State*)@plt>
-    0x2ce8c31: mov    rdi,rbx
-    0x2ce8c34: call   1f46150 <GameCore::Lua::XP2::IGameFalloutManager::Register(lua_State*)@plt>
-    0x2ce8c39: mov    rdi,rbx
-    0x2ce8c3c: call   1f73ca0 <GameCore::Lua::XP2::IPlayerDiplomacy::Register(lua_State*)@plt>
-    0x2ce8c41: mov    rdi,rbx
-    0x2ce8c44: call   1f11d10 <GameCore::Lua::XP2::IPlayerResources::Register(lua_State*)@plt>
-    0x2ce8c49: mov    rdi,rbx
-    0x2ce8c4c: call   1e6b910 <GameCore::Lua::XP2::IPlayerStats::Register(lua_State*)@plt>
-    0x2ce8c51: mov    rdi,rbx
-    0x2ce8c54: pop    rbx
-    0x2ce8c55: jmp    1e790e0 <GameCore::Lua::XP2::IPlayerTrade::Register(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2ce8ad0);
+// Linux XP2 RVA 0x2ce8ad0
+void RegisterScriptData(lua_State* L) {
+    IMap::Register(L);
+    IMapAreas::Register(L);
+    IMapImprovementBuilder::Register(L);
+    IMapResourceBuilder::Register(L);
+    IMapRouteBuilder::Register(L);
+    IMapTerrainBuilder::Register(L);
+    IMapAreaBuilder::Register(L);
+    IMapStartPositioner::Register(L);
+    IUnits::Register(L);
+    ICities::Register(L);
+    IFractal::Register(L);
+    XP1::IPlayer::Register(L);
+    XP1::IGame::Register(L);
+    IGameEffects::Register(L);
+    IGameSummary::Register(L);
+    IHallofFame::Register(L);
+    IEnums::Register(L);
+    IPlayerVisibility::Register(L);
+    IPlayerVisibilityManager::Register(L);
+    IGameConfiguration::Register(L);
+    IMapConfiguration::Register(L);
+    IPlayerConfiguration::Register(L);
+    IUnitManager::Register(L);
+    XP1::ICityManager::Register(L);
+    XP1::IPlayerManager::Register(L);
+    ICombatManager::Register(L);
+    INotificationManager::Register(L);
+    IDealManager::Register(L);
+    IAutoplayManager::Register(L);
+    IWorldBuilderManager::Register(L);
+    IReportingEvents::Register(L);
+    IGameCapabilities::Register(L);
+    IGameRandomEvents::Register(L);
+    IMapTerrainManager::Register(L);
+    IMapRiverManager::Register(L);
+    IMapFeatureManager::Register(L);
+    ITunerManager::Register(L);
+    IGameClimate::Register(L);
+    IMapTerritories::Register(L);
+    IMapRoutes::Register(L);
+    IGameEras::Register(L);
+    XP1::ICity::Register(L);
+    XP1::IPlayerCulture::Register(L);
+    XP2::IGameDiplomacy::Register(L);
+    XP2::IGameFalloutManager::Register(L);
+    XP2::IPlayerDiplomacy::Register(L);
+    XP2::IPlayerResources::Register(L);
+    XP2::IPlayerStats::Register(L);
+    XP2::IPlayerTrade::Register(L);
 }
 
 // XP2 pending 0x2ce8c60

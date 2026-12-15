@@ -1,16 +1,14 @@
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IGameCapabilities.hpp"
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2d3e7e0
-GameCore::Game::Capabilities::Manager * IGameCapabilities::GetInstance(lua_State *, int) {
-    /* XP2 assembly
-    0x2d3e7e0: push   rax
-    0x2d3e7e1: call   1e7beb0 <GameCore::Game::Capabilities::Get()@plt>
-    0x2d3e7e6: pop    rcx
-    0x2d3e7e7: ret
-    */
-    xp2::unimplemented(0x2d3e7e0);
+// Linux XP2 RVA 0x2d3e7e0
+GameCore::Game::Capabilities::Manager* IGameCapabilities::GetInstance(lua_State* L, int) {
+    auto* manager = ScriptMapBindings::Get(L).map.world.game.capability_manager;
+    return manager ? manager : &GameCore::Game::Capabilities::Manager::Edit(nullptr);
 }
 
 // Linux XP2 RVA 0x2d3e7f0
@@ -18,55 +16,20 @@ void IGameCapabilities::RegisterMembers(lua_State* L) {
     RegisterMethod(L, lHasCapability, "HasCapability");
 }
 
-// XP2 pending 0x2d3e810
-int32_t IGameCapabilities::lHasCapability(lua_State * L) {
-    /* XP2 assembly
-    0x2d3e810: push   rbp
-    0x2d3e811: push   r14
-    0x2d3e813: push   rbx
-    0x2d3e814: mov    rbx,rdi
-    0x2d3e817: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2d3e81c: test   eax,eax
-    0x2d3e81e: jle    2d3e882
-    0x2d3e820: mov    esi,0x1
-    0x2d3e825: mov    rdi,rbx
-    0x2d3e828: call   1eb9780 <lua_isnumber(lua_State*, int)@plt>
-    0x2d3e82d: mov    esi,0x1
-    0x2d3e832: mov    rdi,rbx
-    0x2d3e835: test   eax,eax
-    0x2d3e837: je     2d3e851
-    0x2d3e839: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2d3e83e: mov    ebp,eax
-    0x2d3e840: call   1ec7670 <GameCore::Lua::IGameCapabilities::GetInstance(lua_State*, int)@plt>
-    0x2d3e845: mov    rdi,rax
-    0x2d3e848: mov    esi,ebp
-    0x2d3e84a: call   1f2d3b0 <GameCore::Game::Capabilities::Manager::HasCapability(unsigned int) const@plt>
-    0x2d3e84f: jmp    2d3e884
-    0x2d3e851: call   1f90940 <lua_isstring(lua_State*, int)@plt>
-    0x2d3e856: test   eax,eax
-    0x2d3e858: je     2d3e882
-    0x2d3e85a: mov    esi,0x1
-    0x2d3e85f: mov    rdi,rbx
-    0x2d3e862: call   1ebce50 <lua_tostring(lua_State*, int)@plt>
-    0x2d3e867: mov    r14,rax
-    0x2d3e86a: cmp    BYTE PTR [r14],0x0
-    0x2d3e86e: je     2d3e882
-    0x2d3e870: call   1ec7670 <GameCore::Lua::IGameCapabilities::GetInstance(lua_State*, int)@plt>
-    0x2d3e875: mov    rdi,rax
-    0x2d3e878: mov    rsi,r14
-    0x2d3e87b: call   1eb7780 <GameCore::Game::Capabilities::Manager::HasCapability(char const*) const@plt>
-    0x2d3e880: jmp    2d3e84f
-    0x2d3e882: xor    eax,eax
-    0x2d3e884: movzx  esi,al
-    0x2d3e887: mov    rdi,rbx
-    0x2d3e88a: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2d3e88f: mov    eax,0x1
-    0x2d3e894: pop    rbx
-    0x2d3e895: pop    r14
-    0x2d3e897: pop    rbp
-    0x2d3e898: ret
-    */
-    xp2::unimplemented(0x2d3e810);
+// Linux XP2 RVA 0x2d3e810
+int32_t IGameCapabilities::lHasCapability(lua_State* L) {
+    bool present = false;
+    if (lua_gettop(L) > 0) {
+        if (lua_isnumber(L, 1)) {
+            const auto hash = static_cast<unsigned>(lua_tointeger(L, 1));
+            present = GetInstance(L, 1)->HasCapability(hash);
+        } else if (lua_isstring(L, 1)) {
+            const char* name = lua_tolstring(L, 1, nullptr);
+            if (*name) present = GetInstance(L, 1)->HasCapability(name);
+        }
+    }
+    lua_pushboolean(L, present);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ce9ad0

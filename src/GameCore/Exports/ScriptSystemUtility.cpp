@@ -1,96 +1,27 @@
 #include "GameCore/Exports/ScriptSystemUtility.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 
 namespace GameCore::Exports {
 
-// XP2 pending 0x2c92b60
-void ScriptSystemUtility::operator delete(void * p) {
-    /* XP2 assembly
-    0x2c92b60: push   rax
-    0x2c92b61: call   1e24a90 <GameCore::Exports::Context::Free(void*)@plt>
-    0x2c92b66: pop    rax
-    0x2c92b67: ret
-    0x2c92b68: mov    rdi,rax
-    0x2c92b6b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2c92b60);
-}
-
-// XP2 pending 0x2c92b70
-void* ScriptSystemUtility::operator new(size_t bytes) {
-    /* XP2 assembly
-    0x2c92b70: jmp    1e57790 <GameCore::Exports::Context::Allocate(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2c92b70);
-}
-
-// XP2 pending 0x2c92b80
-ScriptSystemUtility::ScriptSystemUtility() {
-    /* XP2 assembly
-    0x2c92b80: push   rbx
-    0x2c92b81: mov    rbx,rdi
-    0x2c92b84: call   1fa0bd0 <GameCore::Interfaces::IScriptSystemUtility1::IScriptSystemUtility1()@plt>
-    0x2c92b89: mov    rax,QWORD PTR [rip+0xe7ce80]        # 3b0fa10 <vtable for GameCore::Exports::ScriptSystemUtility+0x1f500>
-    0x2c92b90: add    rax,0x10
-    0x2c92b94: mov    QWORD PTR [rbx],rax
-    0x2c92b97: pop    rbx
-    0x2c92b98: ret
-    */
-    xp2::unimplemented(0x2c92b80);
-}
+// Linux XP2 RVA 0x2c92b80
+ScriptSystemUtility::ScriptSystemUtility() = default;
 
 // Linux XP2 RVA 0x2c92ba0
 ScriptSystemUtility::~ScriptSystemUtility() = default;
 
-// XP2 pending 0x2c92bb0
-void * ScriptSystemUtility::QueryInterface(::Types::GUID guidInterface) {
-    /* XP2 assembly
-    0x2c92bb0: push   r15
-    0x2c92bb2: push   r14
-    0x2c92bb4: push   rbx
-    0x2c92bb5: mov    r15,rdx
-    0x2c92bb8: mov    rbx,rsi
-    0x2c92bbb: mov    r14,rdi
-    0x2c92bbe: call   1e38c80 <GameCore::Interfaces::ICvUnknown::GetInterfaceId()@plt>
-    0x2c92bc3: mov    rcx,rdx
-    0x2c92bc6: mov    rdi,rbx
-    0x2c92bc9: mov    rsi,r15
-    0x2c92bcc: mov    rdx,rax
-    0x2c92bcf: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c92bd4: test   al,al
-    0x2c92bd6: jne    2c92bf5
-    0x2c92bd8: call   1e395d0 <GameCore::Interfaces::IScriptSystemUtility1::GetInterfaceId()@plt>
-    0x2c92bdd: mov    rcx,rdx
-    0x2c92be0: mov    rdi,rbx
-    0x2c92be3: mov    rsi,r15
-    0x2c92be6: mov    rdx,rax
-    0x2c92be9: call   1fa37d0 <Types::operator==(Types::guid_t, Types::guid_t)@plt>
-    0x2c92bee: test   al,al
-    0x2c92bf0: jne    2c92bf5
-    0x2c92bf2: xor    r14d,r14d
-    0x2c92bf5: mov    rax,r14
-    0x2c92bf8: pop    rbx
-    0x2c92bf9: pop    r14
-    0x2c92bfb: pop    r15
-    0x2c92bfd: ret
-    */
-    xp2::unimplemented(0x2c92bb0);
+// Linux XP2 RVA 0x2c92bb0
+void* ScriptSystemUtility::QueryInterface(::Types::GUID id) {
+    if (id == Interfaces::ICvUnknown::GetInterfaceId() ||
+        id == Interfaces::IScriptSystemUtility1::GetInterfaceId()) return this;
+    return nullptr;
 }
 
-// XP2 pending 0x2c92c00
-void ScriptSystemUtility::Destroy() {
-    /* XP2 assembly
-    0x2c92c00: ret
-    */
-    xp2::unimplemented(0x2c92c00);
-}
+// Linux XP2 RVA 0x2c92c00
+void ScriptSystemUtility::Destroy() {}
 
-// XP2 pending 0x2c92c10
-void ScriptSystemUtility::RegisterScriptLibraries(lua_State * L) {
-    /* XP2 assembly
-    0x2c92c10: mov    rdi,rsi
-    0x2c92c13: jmp    1e963e0 <GameCore::Lua::Utility::RegisterScriptData(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2c92c10);
+// Linux XP2 RVA 0x2c92c10
+void ScriptSystemUtility::RegisterScriptLibraries(lua_State* L) {
+    Lua::Utility::RegisterScriptData(L);
 }
 
 // XP2 pending 0x2c92c20

@@ -1,3 +1,6 @@
+#include "GameCore/Exports/ScriptSystemUtility.hpp"
+#include "GameCore/Lua/IEnums.hpp"
+#include "GameCore/Lua/IGameCapabilities.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Lua/IMapAreas.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -604,6 +607,107 @@ void builders() {
     check(!f.map_rng.calls && !f.gameplay.calls, "map builder mutations consume no RNG");
 }
 
+void gameplayLibraries() {
+    Fixture f;
+    f.world.Initialize();
+    GameCore::Map::River::Manager rivers{f.yields};
+    lua::ScriptMapBindings host{{f.world}, rivers};
+    std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
+    auto* L = state.get();
+    check(L, "gameplay state");
+    luaL_openlibs(L);
+    host.Bind(L);
+
+    // Fingerprint the objdump sequence with the fixture's yield IDs 0..5.
+    // Leave tables empty so repeated assignments still invoke __newindex.
+    run(L, R"(
+        local count, digest = 0, 0
+        local function add(n) digest = (digest * 257 + n) % 4294967296 end
+        local function text(s)
+            for i=1,#s do add(string.byte(s, i)) end
+            add(0)
+        end
+        enumTrace = function() return count, digest end
+        setmetatable(_G, {__newindex = function(_, name, t)
+            setmetatable(t, {__newindex = function(_, key, value)
+                count = count + 1
+                text(name)
+                text(key)
+                add(value)
+            end})
+        end})
+    )");
+    lua::IEnums::Register(L);
+    run(L, R"(
+        setmetatable(_G, nil)
+        local count, digest = enumTrace()
+        assert(count == 964 and digest == 1472548382)
+        GameCoreState = true
+    )");
+
+    auto utility = std::make_unique<GameCore::Exports::ScriptSystemUtility>();
+    using Interface = GameCore::Interfaces::IScriptSystemUtility1;
+    check(Interface::GetInterfaceId() == ::Types::GUID{0xc6d97ecb, 0x78f6, 0x4fff,
+        {0x87, 0x77, 0x26, 0x75, 0x49, 0xdd, 0x73, 0xbb}}, "script utility GUID");
+    auto* script = static_cast<Interface*>(utility->QueryInterface(Interface::GetInterfaceId()));
+    check(script == utility.get() && utility->QueryInterface(GameCore::Interfaces::ICvUnknown::GetInterfaceId()) == script &&
+          !utility->QueryInterface({}), "script utility interfaces");
+    script->RegisterScriptLibraries(L);
+    run(L, R"(
+        assert(GameDefines.MAX_PLAYERS == 64 and ActivityTypes.ACTIVITY_HEAL == -1298237662)
+        assert(DirectionTypes.DIRECTION_NORTHWEST == 5 and DirectionTypes.NO_DIRECTION == -1)
+        assert(MilitaryFormationTypes.ARMY_FORMATION == 2 and IdentityConversionOutcome.STABLE == 0)
+        assert(RevealedState.VISIBLE == 2 and YieldTypes.FOOD == 0 and YieldTypes.FAITH == 5)
+        assert(type(Game.GetEras) == 'function' and type(Players[0].GetGovernors) == 'function')
+        assert(DealManager.GetWorkingDeal and DealManager.RequestUpdate and MapRoutes.GetPortalCount)
+        oldDirections, oldPlayer, oldCapabilities = DirectionTypes, Players[0], GameCapabilities
+        DirectionTypes.NUM_DIRECTION_TYPES, DirectionTypes.extra = -1, 71
+        local has = GameCapabilities.HasCapability
+        assert(has() == false and has(nil) == false and has(false) == false and has({}) == false)
+        -- Expansion 2 Pangaea calls AddTerrainFromContinents in terraingenerator.lua.
+        function volcanoTarget(iDesiredVolcanoes)
+            if GameCapabilities.HasCapability("CAPABILITY_MEGADISASTERS") then
+                iDesiredVolcanoes = iDesiredVolcanoes * 2 + 2
+            end
+            return iDesiredVolcanoes
+        end
+        assert(has('') == false and volcanoTarget(3) == 3)
+    )");
+    Simulation::Components::Context context;
+    f.game.capability_manager = context.m_pkCapabilities.get();
+    const Simulation::Capabilities::Rules rules{{
+        GameCore::Utilities::MakeHash("CAPABILITY_MEGADISASTERS"), 42u, 0xfffffffeu,
+        GameCore::Utilities::MakeHash("17"), GameCore::Utilities::MakeHash("")}};
+    f.game.capability_manager->Initialize(rules);
+    check(lua::IGameCapabilities::GetInstance(L, 0) == f.game.capability_manager, "live capabilities");
+    // The native utility is borrowed. Releasing its interface leaves it usable.
+    GameCore::Interfaces::ICvUnknown::operator delete(script);
+    script = static_cast<Interface*>(utility->QueryInterface(Interface::GetInterfaceId()));
+    check(script == utility.get(), "borrowed script utility survives release");
+    f.defs.types.food = 8;
+    lua_pushinteger(L, 77);
+    script->RegisterScriptLibraries(L);
+    check(lua_gettop(L) == 1 && lua_tointeger(L, 1) == 77, "registration stack");
+    lua_settop(L, 0);
+    run(L, R"(
+        assert(DirectionTypes == oldDirections and DirectionTypes.extra == 71 and YieldTypes.FOOD == 8)
+        assert(DirectionTypes.NUM_DIRECTION_TYPES == 6 and oldPlayer == Players[0])
+        assert(GameCapabilities == oldCapabilities)
+        local has = GameCapabilities.HasCapability
+        assert(volcanoTarget(3) == 8 and not has('CAPABILITY_MISSING'))
+        assert(has(42) and has('42', false) and has(-2) and not has('17') and not has(''))
+        assert(select('#', has({})) == 1)
+    )");
+    check(!f.map_rng.calls && !f.gameplay.calls, "registration and capabilities use no RNG");
+    auto expected = f.map_rng;
+    const auto draw = expected.Get(6);
+    // Expansion 2 assignstartingplots.lua:1055.
+    run(L, R"(dir = TerrainBuilder.GetRandomNumber(DirectionTypes.NUM_DIRECTION_TYPES, "Random Direction"))");
+    lua_getfield(L, lua::detail::globals, "dir");
+    check(lua_tointeger(L, -1) == draw && f.map_rng.calls == 1 &&
+          f.map_rng.seed == expected.seed && !f.gameplay.calls, "stock direction draw");
+}
+
 void exercise() {
     Fixture f(5, 4, true);
     f.defs.resources[1].hash = GameCore::Utilities::MakeHash("RESOURCE_TEST");
@@ -891,6 +995,7 @@ void exercise() {
 
 int main() {
     try {
+        gameplayLibraries();
         stockMap();
         startRegions();
         climate_queries();
