@@ -129,10 +129,9 @@ void deletion() {
     u.levied = true;
     check(dc::IsLevied(u) && !can() && out.strings.empty(), "levy protected");
     u.levied = false;
-    u.great_person_individual = 3;
-    u.great_person_class = 4;
+    u.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(3), GameCore::GreatPersonClassTypes(4), 0);
     f.state.log_great_person = [&](const Unit& person) {
-        check(person.great_person_individual == 3 && f.trace.empty(), "log before removal");
+        check(int(person.GetGreatPerson().GetIndividual()) == 3 && f.trace.empty(), "log before removal");
         f.trace += "log ";
     };
     Id garrison = 0, outer = 0;

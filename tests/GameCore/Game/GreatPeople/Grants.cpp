@@ -5,7 +5,7 @@
 #include "GameEffects/Effects/Research.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Unit/Manager.hpp"
-#include "ConstructionFixture.hpp"
+#include "UnitAmountEffectFixture.hpp"
 
 #include "GameCore/Game/Eras.hpp"
 
@@ -167,9 +167,9 @@ void creation() {
             trace += 'I';
         }
     };
-    grants.report_unit = [&](const Unit& unit) {
-        check(!unit.GetLocation().IsValid() && unit.great_person_individual == 1 &&
-              unit.GetGreatPersonActionCharges() == 2 && !unit.great_person_class, "assigned before placement");
+    grants.units.report_great_person = [&](const Unit& unit) {
+        check(!unit.GetLocation().IsValid() && int(unit.GetGreatPerson().GetIndividual()) == 1 &&
+              unit.GetGreatPerson().GetActionCharges() == 2 && !int(unit.GetGreatPerson().GetClass()), "assigned before placement");
         trace += 'S';
     };
     f.cities.dispatch = [&](FoundCity::Step step, auto*, Unit* unit, Int) {
@@ -192,7 +192,7 @@ void creation() {
         trace += 'A';
     };
     grants.report_grant = [&](const Unit& unit, Int type, Int id) {
-        check(unit.great_person_class == type && !type && id == 1, "created report");
+        check(int(unit.GetGreatPerson().GetClass()) == type && !type && id == 1, "created report");
         trace += 'R';
     };
     check(!game.CreatePerson(0, UINT32_MAX, east) && !game.CreatePerson(0, 0x7ff, east), "missing person");
@@ -212,6 +212,32 @@ void creation() {
           "direct creation bypasses spawn search, timeline, guarantees and RNG");
     created();
     granted();
+
+    auto& unit = player.units.begin()->second;
+    const auto& person = unit.GetGreatPerson();
+    std::vector<int> reports;
+    units.report_great_person = [&](const Unit& changed) {
+        check(&changed == &unit, "charge report identifies recipient");
+        reports.push_back(changed.GetGreatPerson().GetActionCharges());
+    };
+    f.processor.players[0].valid = true;
+    Test::UnitAmountFixture live{f.cities, unit};
+    using Charges = GameEffects::Effects::AdjustUnitGreatPersonCharges;
+    const auto refs = live.owner.use_count();
+    auto zero = Test::CreateAmount<Charges>(live, nullptr);
+    auto bonus = Test::CreateAmount<Charges>(live, "1.99609375");
+    auto excess = Test::CreateAmount<Charges>(live, "3");
+    check(live.owner.use_count() == refs && zero->Apply(live.subject, 1) &&
+          bonus->Apply(live.subject, 2) && person.GetActionCharges() == 3 &&
+          bonus->Remove(live.subject, 2) && person.GetActionCharges() == 2 &&
+          excess->Remove(live.subject, 3) && person.GetActionCharges() == 2 &&
+          reports == std::vector<int>{2, 3, 2} && unit.GetActionCharges() == 8,
+          "zero reports, underflow is ignored and unit charges are independent");
+    auto retained = live.subject;
+    f.cities.dispatch = {};
+    check(life.Kill(&unit, false, -1), "destroy charged unit");
+    check(!bonus->Apply(retained, 2) && !bonus->Remove(retained, 2) && reports.size() == 3,
+          "retained subject cannot edit destroyed person");
 }
 
 void history_events() {
@@ -229,8 +255,7 @@ void history_events() {
     auto handle = listener.SubscribeToSignal();
     listener.HandleSignal(nullptr, 0, gold, 70);
     listener.HandleSignal(&unit, 0, gold, 70);
-    unit.great_person_individual = 0;
-    unit.great_person_class = 1;
+    unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(1), 0);
     game.individuals[0].era = none;
     unit_signal.Emit(&unit, 0, faith, 50);
     game.individuals[0].era = 1;
@@ -332,37 +357,37 @@ void component() {
     Fixture f;
     auto& grants = f.grants;
     auto& people = f.people;
-    Unit unit{0, 0, 11};
-    const auto view = unit.GetGreatPerson();
-    unit.great_person_individual = unit.great_person_class = unit.great_person_charges = 1;
-    unit.InitializeGreatPerson();
-    check(view.individual == -1 && view.person_class == -1 && !view.charges, "parent-bound initialization");
-    unit.great_person_class = 4;
-    unit.great_person_charges = 3;
-    unit.ResetGreatPerson();
-    check(view.individual == -1 && view.person_class == -1 && !view.charges, "reset updates live component");
-    unit.great_person_individual = 0;
+    auto& unit = *f.units.State(0).CreateAt(11);
+    unit.type = 0;
+    const auto& view = unit.GetGreatPerson();
+    unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(1), GameCore::GreatPersonClassTypes(1), 1);
+    unit.EditGreatPerson().Initialize(&unit);
+    check(int(view.GetIndividual()) == -1 && int(view.GetClass()) == -1 && !view.GetActionCharges(), "parent-bound initialization");
+    unit.EditGreatPerson().Set(unit.GetGreatPerson().GetIndividual(), GameCore::GreatPersonClassTypes(4), 3);
+    unit.EditGreatPerson().Reset();
+    check(int(view.GetIndividual()) == -1 && int(view.GetClass()) == -1 && !view.GetActionCharges(), "reset updates live component");
+    unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), unit.GetGreatPerson().GetClass(), 0);
     check(!view.IsGreatPerson() && !unit.IsGreatPerson(), "class missing");
-    unit.great_person_class = 0;
-    unit.great_person_individual = -1;
+    unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(-1), GameCore::GreatPersonClassTypes(0), 0);
     check(!view.IsGreatPerson() && !unit.IsGreatPerson(), "individual missing");
-    unit.great_person_class = -1;
+    unit.EditGreatPerson().Set(unit.GetGreatPerson().GetIndividual(), GameCore::GreatPersonClassTypes(-1), 0);
     check(!unit.IsGreatPerson() && !grants.HasUsedActionCharges(unit) &&
           grants.GetGreatPersonEra(unit) == none && grants.GetGreatPersonEraChronologyIndex(unit) == none,
           "unassigned component");
-    grants.report_unit = [&](const Unit& u) {
-        check(u.IsGreatPerson() && u.great_person_class == 0 && u.great_person_individual == 0,
+    grants.units.report_great_person = [&](const Unit& u) {
+        check(u.IsGreatPerson() && int(u.GetGreatPerson().GetClass()) == 0 && int(u.GetGreatPerson().GetIndividual()) == 0,
               "component written before report");
-        f.trace += char('0' + u.GetGreatPersonActionCharges());
+        f.trace += char('0' + u.GetGreatPerson().GetActionCharges());
     };
     unit.action_charges = 7;
-    grants.Set(unit, 0, 0, 3);
-    check(view.IsGreatPerson() && view.individual == 0 && view.person_class == 0 &&
-          view.charges == 3 && unit.IsGreatPerson(), "live component after assignment");
-    grants.ChangeActionCharges(unit, -4);
-    grants.ChangeActionCharges(unit, 0);
+    unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(0), 3);
+    check(view.IsGreatPerson() && int(view.GetIndividual()) == 0 && int(view.GetClass()) == 0 &&
+          view.GetActionCharges() == 3 && unit.IsGreatPerson(), "live component after assignment");
+    unit.EditGreatPerson().ChangeActionCharges(INT32_MAX);
+    unit.EditGreatPerson().ChangeActionCharges(-4);
+    unit.EditGreatPerson().ChangeActionCharges(0);
     check(f.trace == "33" && !grants.HasUsedActionCharges(unit), "negative result rejected, zero delta reports");
-    grants.ChangeActionCharges(unit, -1);
+    unit.EditGreatPerson().ChangeActionCharges(-1);
     check(f.trace == "332" && unit.GetActionCharges() == 7 && grants.HasUsedActionCharges(unit), "charge use compares against individual");
     check(!people.HasPassiveEffect(0) && !people.HasPassiveEffect(5), "missing birth modifiers");
     people.individuals[0].birth_modifiers = true;
@@ -430,12 +455,7 @@ void city_grant() {
           !effect.Remove() && f.people.past.timeline.size() == 2 && f.people.past.timeline[0].player == 0 &&
           f.people.past.timeline[1].player == 1 && f.gameplay.calls == 1,
           "reread city owner per award and ignore exhausted class");
-    auto& unit = f.units.State(0).units.begin()->second;
-    GameEffects::Effects::AdjustUnitGreatPersonCharges charges;
-    check(charges.Initialize(511) && charges.Apply(f.grants, unit) && unit.GetGreatPersonActionCharges() == 4 &&
-          charges.Remove(f.grants, unit) && unit.GetGreatPersonActionCharges() == 3 &&
-          charges.Initialize(4 * 256) && charges.Remove(f.grants, unit) && unit.GetGreatPersonActionCharges() == 3,
-          "charge counter ignores underflow while the effect succeeds");
+    check(f.units.State(0).units.begin()->second.GetGreatPerson().GetActionCharges() == 3, "initial grant charges");
 }
 
 void earned_boosts() {
@@ -479,7 +499,7 @@ void earned_boosts() {
     check(snapshot == std::vector<GreatPersonEarnedBoost>{{0, true, false}, {0, true, false}, {0, false, true}} &&
           f.points.GetGreatPersonEarnedBoosts(none).empty(), "selection preserves order and duplicates");
     Unit wrong{1, 0, 19};
-    wrong.great_person_class = 1;
+    wrong.EditGreatPerson().Set(wrong.GetGreatPerson().GetIndividual(), GameCore::GreatPersonClassTypes(1), 0);
     f.points.OnGreatPersonCreated(wrong, 0, 3, 100, local, f.gameplay);
     check(!f.gameplay.calls, "class comes from the unit and foreign acquisition skips domestic boost");
 
@@ -529,8 +549,8 @@ void recruitment() {
         }
         if (step == init::GrantStep::entry_effects) f.trace += 'E';
     };
-    f.grants.report_unit = [&](const Unit& unit) {
-        check(!unit.operations.location.IsValid() && unit.GetGreatPersonActionCharges() == 3, "set before placement");
+    f.units.report_great_person = [&](const Unit& unit) {
+        check(!unit.operations.location.IsValid() && unit.GetGreatPerson().GetActionCharges() == 3, "set before placement");
         f.trace += 'S';
     };
     f.grants.created = [&](Unit& unit) {
@@ -549,7 +569,7 @@ void recruitment() {
         f.trace += 'A';
     };
     f.grants.report_grant = [&](const Unit& u, Int type, Int person) {
-        check(!type && !person && u.great_person_individual == person, "report uses original entry");
+        check(!type && !person && int(u.GetGreatPerson().GetIndividual()) == person, "report uses original entry");
         f.trace += 'R';
     };
     people.report_timeline = [&] { f.trace += 'T'; };

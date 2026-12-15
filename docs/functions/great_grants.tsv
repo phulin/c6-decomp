@@ -1,9 +1,9 @@
 rva	implementation	test	status	limits
-0x203b880	GameCore::Unit::Instance::GetGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Borrowed view of the three unit fields.
-0x203b890	Simulation::Initialization::GreatPerson::IsGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	-
+0x203b880	GameCore::Unit::Instance::GetGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Reference to the embedded GreatPerson component.
+0x203b890	GameCore::Unit::GreatPerson::IsGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	-
 0x213ccb0	GameCore::Unit::Instance::IsGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	-
 0x213ccd0	GameCore::Unit::Instance::GetActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Unit mode charges
-0x2803530	GameCore::Unit::Instance::GetGreatPersonActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Great Person component charges
+0x2803530	GameCore::Unit::GreatPerson::GetActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Great Person component charges
 0x29ce4c0	Simulation::GreatPeople::GuaranteeEntry::GuaranteeEntry	tests/GameCore/Game/GreatPeople/Grants.cpp guarantees	implemented	-
 0x29cf190	GameCore::Game::GreatPeople::GetPatronizeCost	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Resolved yields and Q8 costs
 0x29cf310	GameCore::Game::GreatPeople::CanPatronizePerson	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Bound treasury and faith balances
@@ -19,11 +19,11 @@ rva	implementation	test	status	limits
 0x2b128f0	GameCore::Player::GreatPeoplePoints::ChangePatronageDiscountPercent	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	-
 0x2b12990	GameCore::Player::GreatPeoplePoints::IsNoPatronageWith	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Resolved yield indices
 0x2b129c0	GameCore::Player::GreatPeoplePoints::SetNoPatronageWith	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Resolved yield indices
-0x2c19570	GameCore::Unit::Instance::ResetGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Embedded fields bind the parent by construction.
-0x2c19580	GameCore::Unit::Instance::InitializeGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Embedded fields bind the parent by construction.
-0x2c195c0	Simulation::GreatPeople::GreatGrants::ChangeActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Report subscriber supplied
+0x2c19570	GameCore::Unit::GreatPerson::Reset	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Initialize binds ParentPtr before Reset. Reset leaves the parent intact.
+0x2c19580	GameCore::Unit::GreatPerson::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Initialize binds ParentPtr before Reset. Reset leaves the parent intact.
+0x2c195c0	GameCore::Unit::GreatPerson::ChangeActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Roster supplies report 0x9c3482f5 after assignment. ChangeActionCharges suppresses negative wrapped results, including overflow.
 0x2c19610	Simulation::GreatPeople::GreatGrants::HasUsedActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Resolved individual definition
 0x2c196b0	Simulation::GreatPeople::GreatGrants::HasPassiveEffect	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Shared game manager
-0x2c19790	Simulation::GreatPeople::GreatGrants::Set	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Report subscriber supplied
+0x2c19790	GameCore::Unit::GreatPerson::Set	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Set stores individual, class and charges before roster report 0x9c3482f5.
 0x2c197e0	Simulation::GreatPeople::GreatGrants::GetGreatPersonEra	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Resolved unit tag and era references
 0x2c198a0	Simulation::GreatPeople::GreatGrants::GetGreatPersonEraChronologyIndex	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Resolved unit tag and era references

@@ -408,7 +408,7 @@ void person_moment() {
     f.people.grants = &grants;
     auto& unit = f.grants.State(0).units.try_emplace(7, 0, 3, 7u).first->second;
     unit.operations.location = {3, 5};
-    unit.great_person_individual = 0;
+    unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), unit.GetGreatPerson().GetClass(), 0);
     f.history.Initialize(f.keys);
     f.signals.great_person_created.Emit(&unit, 9, f.defs.types.faith, 50);
     check(f.list.size() == 1 && f.list[0].type == 0x3434e197 && f.list[0].actor == 0 &&

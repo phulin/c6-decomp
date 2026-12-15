@@ -288,7 +288,7 @@ void GreatPeoplePoints::OnProjectAdvanced(Simulation::GreatPeople::Int project, 
 // Linux XP2 RVA 0x2b134e0
 void GreatPeoplePoints::OnGreatPersonCreated(const GameCore::Unit::Instance& unit, Simulation::GreatPeople::Int, Simulation::GreatPeople::Int, Simulation::GreatPeople::Int,
                                              Simulation::PlayerUpkeep& active, GameCore::Random& gameplay) {
-    for (const auto& row : GetGreatPersonEarnedBoosts(Simulation::GreatPeople::GreatActivation::GetClass(unit))) {
+    for (const auto& row : GetGreatPersonEarnedBoosts(int(unit.GetGreatPerson().GetClass()))) {
         const bool foreign = unit.GetOwner() != GetPlayer()->id;
         if (row.other_players != foreign) continue;
         if (row.tech_boost)

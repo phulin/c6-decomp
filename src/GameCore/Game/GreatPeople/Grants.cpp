@@ -12,35 +12,8 @@
 
 namespace GameCore::Unit {
 
-// Linux XP2 RVA 0x2c19570
-void Instance::ResetGreatPerson() {
-    great_person_individual = great_person_class = -1;
-    great_person_charges = 0;
-}
-
-// The embedded fields and GetGreatPerson view bind the parent by construction.
-// Linux XP2 RVA 0x2c19580
-void Instance::InitializeGreatPerson() {
-    ResetGreatPerson();
-}
-
-} // namespace GameCore::Unit
-
-namespace Simulation::Initialization {
-
-// Linux XP2 RVA 0x203b890
-bool GreatPerson::IsGreatPerson() const {
-    return individual != -1 && person_class != -1;
-}
-
-}
-
-namespace GameCore::Unit {
-
 // Linux XP2 RVA 0x203b880
-Simulation::Initialization::GreatPerson Instance::GetGreatPerson() const {
-    return {great_person_individual, great_person_class, great_person_charges};
-}
+const GreatPerson& Instance::GetGreatPerson() const { return great_person; }
 
 // Linux XP2 RVA 0x213ccb0
 bool Instance::IsGreatPerson() const {
@@ -50,11 +23,6 @@ bool Instance::IsGreatPerson() const {
 // Linux XP2 RVA 0x213ccd0
 Simulation::Initialization::Id Instance::GetActionCharges() const {
     return action_charges;
-}
-
-// Linux XP2 RVA 0x2803530
-Simulation::Initialization::Id Instance::GetGreatPersonActionCharges() const {
-    return GetGreatPerson().charges;
 }
 
 } // namespace GameCore::Unit
@@ -165,27 +133,11 @@ Simulation::PlotCoord GreatPeople::GetBestSpawnLocation(Simulation::GreatPeople:
 
 namespace Simulation::GreatPeople {
 
-// Linux XP2 RVA 0x2c19790
-void GreatGrants::Set(Unit& unit, Int person, Int type, Int charges) const {
-    unit.great_person_individual = person;
-    unit.great_person_class = type;
-    unit.great_person_charges = charges;
-    if (report_unit) report_unit(unit);
-}
-
-// Linux XP2 RVA 0x2c195c0
-void GreatGrants::ChangeActionCharges(Unit& unit, Int delta) const {
-    const auto charges = Int(std::int64_t{unit.great_person_charges} + delta);
-    if (charges < 0) return;
-    unit.great_person_charges = charges;
-    if (report_unit) report_unit(unit);
-}
-
 // Linux XP2 RVA 0x2c19610
 bool GreatGrants::HasUsedActionCharges(const Unit& unit) const {
     const auto& people = eras.people.individuals;
-    const auto person = unit.great_person_individual;
-    return valid(people, person) && unit.GetGreatPersonActionCharges() < people[person].action_charges;
+    const auto person = int(unit.GetGreatPerson().GetIndividual());
+    return valid(people, person) && unit.GetGreatPerson().GetActionCharges() < people[person].action_charges;
 }
 
 }
@@ -203,13 +155,13 @@ namespace Simulation::GreatPeople {
 
 // Linux XP2 RVA 0x2c196b0
 bool GreatGrants::HasPassiveEffect(const Unit& unit) const {
-    return eras.people.has_game && eras.people.HasPassiveEffect(unit.great_person_individual);
+    return eras.people.has_game && eras.people.HasPassiveEffect(int(unit.GetGreatPerson().GetIndividual()));
 }
 
 // Linux XP2 RVA 0x2c197e0
 Int GreatGrants::GetGreatPersonEra(const Unit& unit) const {
     const auto& people = eras.people;
-    const auto person = unit.great_person_individual;
+    const auto person = int(unit.GetGreatPerson().GetIndividual());
     if (!valid(people.individuals, person)) return none;
     if (units.types.at(unit.type).class_all_eras && player_era(*this, unit) != none)
         return player_era(*this, unit);
@@ -220,7 +172,7 @@ Int GreatGrants::GetGreatPersonEra(const Unit& unit) const {
 // Linux XP2 RVA 0x2c198a0
 Int GreatGrants::GetGreatPersonEraChronologyIndex(const Unit& unit) const {
     const auto& people = eras.people;
-    const auto person = unit.great_person_individual;
+    const auto person = int(unit.GetGreatPerson().GetIndividual());
     if (!valid(people.individuals, person)) return none;
     auto era = people.individuals[person].era;
     if (!valid(people.eras, era)) return none;
@@ -250,7 +202,7 @@ bool GreatPeople::GrantPerson(Simulation::GreatPeople::Entry& entry, Simulation:
     auto* unit = units.InitUnit(player, rule.unit, Simulation::Initialization::invalid);
     if (!unit) return false;
     const auto person = entry.individual, type = entry.person_class;
-    grants->Set(*unit, person, type, definition.action_charges);
+    unit->EditGreatPerson().Set(GreatPersonIndividualTypes(person), GreatPersonClassTypes(type), definition.action_charges);
     // Placement's return code is ignored. Even a blocked unit gets the signals.
     units.Set(*unit, location, true);
     if (parameters.finish_moves) units.State(player).movement.FinishUnitMoves(unit->id, units.reports);
@@ -278,7 +230,7 @@ bool GreatPeople::CreatePerson(Simulation::GreatPeople::Int player, std::uint32_
     if (!Simulation::GreatPeople::valid(units.types, rule.unit)) return false;
     auto* unit = units.InitUnit(player, rule.unit, Simulation::Initialization::invalid);
     if (!unit) return false;
-    grants->Set(*unit, person, type, definition->action_charges);
+    unit->EditGreatPerson().Set(GreatPersonIndividualTypes(person), GreatPersonClassTypes(type), definition->action_charges);
     if (!units.Set(*unit, location, 1, 0)) {
         auto* manager = grants->lifetime;
         if (!manager && units.game.components)
@@ -351,7 +303,7 @@ GameCore::Message::Handle OnGreatPersonCreated::SubscribeToSignal() const {
 void OnGreatPersonCreated::HandleSignal(const GameCore::Unit::Instance* unit, Id, Id yield, Id percent) const {
     if (!grants.units.game.game_attached || !unit) return;
     const auto& people = grants.eras.people;
-    const auto person = unit->GetGreatPerson().individual;
+    const auto person = int(unit->GetGreatPerson().GetIndividual());
     const auto* row = people.IndividualAt(person);
     if (!row || Hash(row->era) >= people.eras.size() || Hash(row->person_class) >= people.classes.size()
         || !people.classes[row->person_class].available_in_timeline) return;

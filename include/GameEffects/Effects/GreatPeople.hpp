@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
@@ -186,18 +187,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24330c0
-struct AdjustUnitGreatPersonCharges {
-    Simulation::GreatPeople::Int amount = 0;
-    bool Initialize(Simulation::GreatPeople::Q8 amount_q8 = 0);
-    bool Apply(const Simulation::GreatPeople::GreatGrants&, GameCore::Unit::Instance&) const;
-    bool Remove(const Simulation::GreatPeople::GreatGrants&, GameCore::Unit::Instance&) const;
+// Linux XP2 RVA 0x24330c0 0x24bbd70
+struct AdjustUnitGreatPersonCharges : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24bbd70
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2433080

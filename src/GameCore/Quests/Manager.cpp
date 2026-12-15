@@ -390,7 +390,7 @@ void Manager::SubscribeGreatPerson(Simulation::Quests::Registration& quest) {
         quest.handles[2] = live->great_person_created.Subscribe(
             [this](const GameCore::Unit::Instance* unit, Simulation::Quests::Id, Simulation::Quests::Id, Simulation::Quests::Id) {
                 if (unit) OnGreatPersonCreated(unit->GetOwner(), unit->IsGreatPerson(),
-                                                unit->GetGreatPerson().person_class);
+                                                int(unit->GetGreatPerson().GetClass()));
             });
     } else {
         quest.handles[2] = signals.great_person.Subscribe(

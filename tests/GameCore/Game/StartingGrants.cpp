@@ -430,13 +430,12 @@ void test_unit_editors() {
     expect(b.GetCombatModifiers().combat_modifier == -7 && b.health.GetHealthModifiers().friendly == 5 &&
            moving.GetMovementModifiers().extra_moves == 3 && a.id == b.id &&
            !a.EditMovementModifiers().extra_moves, "movement and health modifiers remain owner specific");
-    const auto before = b.GetGreatPerson();
-    auto person = b.EditGreatPerson();
-    person.individual = 13;
-    person.person_class = 6;
-    person.charges = 2;
-    expect(before.individual == 13 && before.person_class == 6 && before.charges == 2,
-           "great person views refer to all three fields");
+    const auto& before = b.GetGreatPerson();
+    auto& person = b.EditGreatPerson();
+    person.Set(GameCore::GreatPersonIndividualTypes(13), GameCore::GreatPersonClassTypes(6), 2);
+    expect(&person == &before && int(before.GetIndividual()) == 13 &&
+           int(before.GetClass()) == 6 && before.GetActionCharges() == 2,
+           "great person editors share the embedded component");
     auto* group = b.EditFormation(g);
     expect(group && b.GetFormationID(g) == int(group->GetID()) && group == roster.GetFormation(b.id) && group != a.EditFormation(g),
            "formation lookup uses owner and unit");
@@ -947,7 +946,7 @@ void test_initial_abilities() {
     u.bypass_classes[0] = u.wall_attack_classes[0] = 2;
     u.archaeology.home_city = 7;
     u.operations.espionage_operation = 4;
-    u.great_person_charges = 7;
+    u.EditGreatPerson().ChangeActionCharges(7 - u.GetGreatPerson().GetActionCharges());
     u.hero_class = 4;
     g.types[1].spread_charges = 3;
     u.trade.IncrementPlunderImmunity(2);
@@ -960,7 +959,7 @@ void test_initial_abilities() {
            moving.invalid_terrain == std::vector<bool>(17) && moving.ignore_terrain == std::vector<bool>(17),
            "reset sizes arrays against current definitions");
     expect(u.archaeology.home_city == none && u.operations.espionage_operation == -1 && u.promotions.empty() &&
-           !u.great_person_charges && !u.trade.IsImmuneToPlunder(2) && u.hero_class == -1 &&
+           !u.GetGreatPerson().GetActionCharges() && !u.trade.IsImmuneToPlunder(2) && u.hero_class == -1 &&
            u.religion.GetSpreadCharges() == 3 && !u.disabled_operations->IsOperationDisabled(0) &&
            u.disabled_operations->IsOperationDisabled(1), "component resets and ordered XP2 overrides");
     f.game.game_attached = false;

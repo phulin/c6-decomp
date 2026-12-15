@@ -3,9 +3,9 @@ rva	implementation	test	status	limits
 0x2343e10	GameEffects::Effects::AddExpendedGreatPersonTiles::Apply	tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	-
 0x2343e30	GameEffects::Effects::AddExpendedGreatPersonTiles::Remove	tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	-
 0x241f8c0	Simulation::GreatPeople::ActivationCity::ChangeExpendedGreatPersonTiles	tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	-
-0x2429d50	Simulation::GreatPeople::GreatActivation::GetClass	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	-
+0x2429d50	GameCore::Unit::GreatPerson::GetClass	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	-
 0x242a2c0	GameCore::Unit::GreatPerson::GreatPerson (copy)	tests/GameCore/Unit/GreatPerson/Activation.cpp unit_plots	implemented	ParentPtr and three scalar fields copied
-0x242a2f0	Simulation::GreatPeople::GreatActivation::GetIndividual	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	-
+0x242a2f0	GameCore::Unit::GreatPerson::GetIndividual	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	-
 0x242a300	GameCore::Unit::GreatPerson::~GreatPerson	tests/GameCore/Unit/GreatPerson/Activation.cpp unit_plots	implemented	Non-owning ParentPtr
 0x2865fe0	Simulation::GreatPeople::GreatActivation::CanAddGreatWorkToBuilding	tests/GameCore/Unit/GreatPerson/Activation.cpp works	implemented	-
 0x28660c0	Simulation::GreatPeople::GreatActivation::AddGreatWorkToBuilding	tests/GameCore/Unit/GreatPerson/Activation.cpp works	implemented	Slot assignment precedes global append
@@ -16,7 +16,7 @@ rva	implementation	test	status	limits
 0x29786b0	Simulation::GreatPeople::GreatActivation::CanAddGreatWorkToTile	tests/GameCore/Unit/GreatPerson/Activation.cpp works	implemented	Matching live city and Great Work views
 0x2978860	Simulation::GreatPeople::GreatActivation::AddGreatWorkToTile	tests/GameCore/Unit/GreatPerson/Activation.cpp works	implemented	Supplied unit name, current turn and report subscriber
 0x29793c0	Simulation::GreatPeople::GreatActivation::GetFreeGreatWorkForSlot	tests/GameCore/Unit/GreatPerson/Activation.cpp works	implemented	Resolved definition order, type hashes and object indices
-0x2c19550	GameCore::Unit::GreatPerson::GreatPerson (default)	tests/GameCore/Unit/GreatPerson/Activation.cpp unit_plots	implemented	Null parent and reset values. Simulator binds existing roster units separately without resetting the grant.
+0x2c19550	GameCore::Unit::GreatPerson::GreatPerson (default)	tests/GameCore/Unit/GreatPerson/Activation.cpp unit_plots	implemented	Null parent, both types -1 and action charges zero.
 0x2c19650	Simulation::GreatPeople::GreatActivation::GetIndividualDefinition	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	-
 0x2c19680	Simulation::GreatPeople::GreatActivation::GetClassDefinition	tests/GameCore/Unit/GreatPerson/Activation.cpp command	implemented	-
 0x2c19960	Simulation::GreatPeople::GreatActivation::CanActivate (unit)	tests/GameCore/Unit/GreatPerson/Activation.cpp command, plots	implemented	Unit definition and culture bindings

@@ -243,16 +243,18 @@ void UnitStream::ReadExperience(std::istream& in, GameCore::Unit::Experience& xp
 
 // Linux XP2 RVA 0x2c194b0
 void UnitStream::WritePerson(std::ostream& out, const Unit& u) const {
-    put(out, Id{1}, hash_of(types.individuals, u.great_person_individual),
-        hash_of(types.person_classes, u.great_person_class), u.great_person_charges);
+    const auto& person = u.GetGreatPerson();
+    put(out, Id{1}, hash_of(types.individuals, int(person.m_eIndividual)),
+        hash_of(types.person_classes, int(person.m_eClass)), person.m_iActionCharges);
 }
 
 // Linux XP2 RVA 0x2c19500
 void UnitStream::ReadPerson(std::istream& in, Unit& u) const {
     (void)take<Id>(in);
-    u.great_person_individual = index_of(types.individuals, take<Hash>(in));
-    u.great_person_class = index_of(types.person_classes, take<Hash>(in));
-    get(in, u.great_person_charges);
+    auto& person = u.EditGreatPerson();
+    person.m_eIndividual = GameCore::GreatPersonIndividualTypes(index_of(types.individuals, take<Hash>(in)));
+    person.m_eClass = GameCore::GreatPersonClassTypes(index_of(types.person_classes, take<Hash>(in)));
+    get(in, person.m_iActionCharges);
 }
 
 // Linux XP2 RVA 0x2c43db0

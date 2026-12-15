@@ -140,9 +140,7 @@ void progression() {
     a.stored_promotions = 2;
     a.promotions = {0, 2};
     a.citizen_name = 1;
-    a.great_person_individual = 0;
-    a.great_person_class = 1;
-    a.great_person_charges = 7;
+    a.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(1), 7);
     auto& m = f.moving(a);
     m.religious_strength = 34;
     m.religion = 0;
@@ -160,6 +158,8 @@ void progression() {
     f.codec.WriteReligion(data, a, m);
     auto& restored = g.xp(b);
     g.codec.ReadExperience(data, restored);
+    const Unit* reported = nullptr;
+    g.grants.report_great_person = [&](const Unit& unit) { reported = &unit; };
     g.codec.ReadPerson(data, b);
     ReligiousUnits::InitiationYieldPopulation entry;
     Stream::ReadPopulation(data, entry);
@@ -168,8 +168,11 @@ void progression() {
           restored.attacking_q8 == -7 && restored.can_promote && restored.at_threshold &&
           restored.notify_needed && b.promotions == a.promotions && b.stored_promotions == 2 &&
           b.citizen_name == 1 && b.veteran_name == "second", "experience and name");
-    check(b.great_person_class == 1 && b.great_person_individual == 0 && b.great_person_charges == 7,
-          "individual and class hashes");
+    const auto& person = b.GetGreatPerson();
+    check(!reported && int(person.GetClass()) == 1 && int(person.GetIndividual()) == 0 &&
+          person.GetActionCharges() == 7, "restore hashes and charges without reporting");
+    b.EditGreatPerson().ChangeActionCharges(-1);
+    check(reported == &b && person.GetActionCharges() == 6, "restored component reports its parent");
     check(entry.yield == 10 && entry.amount == -5 && b.religion.GetInitiationYieldPopulation(9) == 11 &&
           b.religion.GetSpreadCharges() == 5 && b.religion.GetReligiousHealCharges() == -3 &&
           b.religion.GetNWDeferredCharges() == 2 && b.religion.GetInitiationYield() == 8 &&
@@ -546,11 +549,11 @@ void construct_unit() {
         steps.push_back(step);
         if (step == espionage) {
             check(xp.points == 33 && unit.archaeology.home_city == init::none, "archaeology before experience");
-            unit.great_person_charges = 8;
+            unit.EditGreatPerson().ChangeActionCharges(8 - unit.GetGreatPerson().GetActionCharges());
             unit.trade.IncrementPlunderImmunity(1);
             unit.religion.ChangeNWDeferredCharges(4);
         } else {
-            check(step == rock_band && xp.level == 1 && !xp.points && !unit.great_person_charges &&
+            check(step == rock_band && xp.level == 1 && !xp.points && !unit.GetGreatPerson().GetActionCharges() &&
                   !unit.trade.IsImmuneToPlunder(1) && !unit.religion.GetNWDeferredCharges(),
                   "experience, Great Person, trade and religion before band");
             unit.hero_class = 5;

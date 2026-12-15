@@ -171,9 +171,9 @@ void buildings() {
     f.unit.build_charges = 0;
     check(!eligible(), "empty charges");
     f.unit.build_charges = 3;
-    f.unit.great_person_individual = f.unit.great_person_class = 1;
+    f.unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(1), GameCore::GreatPersonClassTypes(1), 0);
     check(!eligible(), "great person");
-    f.unit.great_person_class = -1;
+    f.unit.EditGreatPerson().Set(f.unit.GetGreatPerson().GetIndividual(), GameCore::GreatPersonClassTypes(-1), 0);
     f.mover.remaining_q8 = 0;
     check(!eligible(), "spent movement");
     f.mover.remaining_q8 = 512;

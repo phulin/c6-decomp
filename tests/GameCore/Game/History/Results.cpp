@@ -120,7 +120,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects 
     void add(Hash id, Id type, Id person, PlotCoord where, Id owner = 0) {
         auto& unit = grants.State(owner).units.try_emplace(id, owner, type, id).first->second;
         unit.operations.location = where;
-        unit.great_person_individual = person;
+        unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(person), unit.GetGreatPerson().GetClass(), 0);
     }
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
     void Send(Id, Hash, ops::Event) override {}

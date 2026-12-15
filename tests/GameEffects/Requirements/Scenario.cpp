@@ -151,8 +151,7 @@ void alexander() {
     auto strength = f.make(f.soldier, "REQUIREMENT_UNIT_HAS_ABILITY",
                            {{"UnitAbilityType", "ABILITY_GREAT_GENERAL_SINGLE_STRENGTH"}});
     GameCore::Unit::Instance other{1, 3, 42};
-    f.unit.great_person_individual = 0;
-    f.unit.great_person_class = 2;
+    f.unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(2), 0);
     f.unit.veteran.abilities = {1};
     auto& s = f.signals;
     s.great_person_created.Emit(&other, 0, 0, 0);
@@ -170,7 +169,7 @@ void alexander() {
     f.unit.operations.delayed_death = false;
     s.unit_retreated.Emit(&f.unit);
     check(general->IsMet(), "retreat");
-    f.unit.ResetGreatPerson();
+    f.unit.EditGreatPerson().Reset();
     s.unit_destroyed.Emit(&f.unit);
     check(!general->IsMet(), "destroyed");
     general.reset();

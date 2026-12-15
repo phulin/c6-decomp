@@ -468,7 +468,7 @@ void repair_checks() {
     m.unit.remaining_q8 = 0;
     check(!can(), "no moves");
     m.unit.remaining_q8 = 1;
-    f.unit().great_person_class = f.unit().great_person_individual = 0;
+    f.unit().EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(0), 0);
     check(can(), "improvement repair has no great-person exclusion");
     auto& def = f.build.definitions[farm];
     def.units = {{21}, {0}};
@@ -617,9 +617,9 @@ void route_pillage() {
           route_limit() > 128 && f.score.tiles_pillaged == 0 && !f.cut.CanStart(m, {}, raid, true), "only the route is damaged");
     check(!f.mend.CanStart(m, {}, raid, true), "no charges");
     f.unit().build_charges = 2;
-    f.unit().great_person_class = f.unit().great_person_individual = 1;
+    f.unit().EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(1), GameCore::GreatPersonClassTypes(1), 0);
     check(!f.mend.CanStart(m, {}, raid, true), "great person cannot repair routes");
-    f.unit().great_person_class = -1;
+    f.unit().EditGreatPerson().Set(f.unit().GetGreatPerson().GetIndividual(), GameCore::GreatPersonClassTypes(-1), 0);
     check(f.mend.CanStart(m, {}, raid, false), "route repair ignores ownership");
     ops::StartData repaired;
     f.mend.Start(m, {}, repaired);

@@ -68,7 +68,7 @@ GameEffects::RequirementState GreatPersonTypeMatches::Test() {
     if (!units_.HasUnit(GetSubject())) return GameEffects::RequirementState::NeverMet;
     const auto* unit = units_.Unit(GetSubject());
     if (!unit) return GameEffects::RequirementState::NeverMet;
-    if (unit->IsGreatPerson()) return type_ == unit->GetGreatPerson().person_class ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
+    if (unit->IsGreatPerson()) return type_ == int(unit->GetGreatPerson().GetClass()) ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
     const auto* people = units_.people;
     if (!people || std::size_t(type_) >= people->classes.size()) return GameEffects::RequirementState::NeverMet;
     const auto& row = people->classes[type_];

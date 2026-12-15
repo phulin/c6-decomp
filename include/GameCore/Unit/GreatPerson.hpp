@@ -6,6 +6,7 @@
 #include "GameCore/Unit/Movement/PlotEntry.hpp"
 #include "GameCore/Map/IInstance.hpp"
 
+namespace Simulation::Initialization { struct UnitStream; }
 namespace Simulation::GreatPeople { struct GreatActivation; }
 namespace GameCore::Map::Player::Visibility { struct Instance; }
 
@@ -18,8 +19,14 @@ public:
     GreatPerson& operator=(GreatPerson&&);
     ~GreatPerson();
 
-    // Bind the live roster unit without resetting its existing grant.
-    explicit GreatPerson(Instance& unit);
+    void Initialize(Instance*);
+    void Reset();
+    [[nodiscard]] bool IsGreatPerson() const;
+    [[nodiscard]] GreatPersonIndividualTypes GetIndividual() const;
+    [[nodiscard]] GreatPersonClassTypes GetClass() const;
+    [[nodiscard]] int GetActionCharges() const;
+    void ChangeActionCharges(int delta);
+    void Set(GreatPersonIndividualTypes individual, GreatPersonClassTypes type, int charges);
     // XP2 declaration 0x2c196f0
     void GetPassiveNameText(String::Basic & sText) const;
     // XP2 declaration 0x2c19740
@@ -32,6 +39,9 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 private:
+    friend struct Instance;
+    friend struct Simulation::Initialization::UnitStream;
+    void ReportChange() const;
     void VisitActivationPlot(const Simulation::GreatPeople::GreatActivation&,
                              const Map::Player::Visibility::Instance&, const Map::IInstance::Plot*,
                              Movement::PlotList&) const;

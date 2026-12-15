@@ -319,8 +319,8 @@ void FoundReligion::Start(Manager& manager, const Node&, Simulation::SkipTurn::S
     manager.Send({Simulation::SkipTurn::EventType::started, hash, 0});
     Simulation::ReligiousUnits::Id individual = Simulation::Religion::none;
     if (actor.IsGreatPerson()) {
-        individual = actor.great_person_individual;
-        manager.Send({Simulation::SkipTurn::EventType(0x0379681d), 0, actor.great_person_class, individual});
+        individual = int(actor.GetGreatPerson().GetIndividual());
+        manager.Send({Simulation::SkipTurn::EventType(0x0379681d), 0, int(actor.GetGreatPerson().GetClass()), individual});
     }
     const auto* plot = manager.context.has_plot ?
         world.religions.map.GetPlot(manager.operations.location) : nullptr;

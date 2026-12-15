@@ -253,20 +253,21 @@ bool AdjustDistrictGreatPersonPoints::Remove(Simulation::GreatPeople::District& 
 }
 
 // Linux XP2 RVA 0x2357fa0
-bool AdjustUnitGreatPersonCharges::Initialize(Simulation::GreatPeople::Q8 amount_q8) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+bool AdjustUnitGreatPersonCharges::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2358020
-bool AdjustUnitGreatPersonCharges::Apply(const Simulation::GreatPeople::GreatGrants& grants, GameCore::Unit::Instance& unit) const {
-    grants.ChangeActionCharges(unit, amount);
+bool AdjustUnitGreatPersonCharges::Apply(UnitReference unit) {
+    unit->EditGreatPerson().ChangeActionCharges(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2358040
-bool AdjustUnitGreatPersonCharges::Remove(const Simulation::GreatPeople::GreatGrants& grants, GameCore::Unit::Instance& unit) const {
-    grants.ChangeActionCharges(unit, Simulation::GreatPeople::negate(amount));
+bool AdjustUnitGreatPersonCharges::Remove(UnitReference unit) {
+    unit->EditGreatPerson().ChangeActionCharges(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -588,21 +589,6 @@ const char* AdjustUnitGreatPersonCharges::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x2357f90
 void AdjustUnitGreatPersonCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24bbd70
-void AdjustUnitGreatPersonCharges::Construct() {
-    /* XP2 assembly
-    0x24bbd70: push   rbx
-    0x24bbd71: mov    rbx,rdi
-    0x24bbd74: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24bbd79: mov    rax,QWORD PTR [rip+0x1650508]        # 3b0c288 <vtable for GameEffects::Effects::AdjustUnitGreatPersonCharges+0xc9110>
-    0x24bbd80: add    rax,0x10
-    0x24bbd84: mov    QWORD PTR [rbx],rax
-    0x24bbd87: pop    rbx
-    0x24bbd88: ret
-    */
-    ::xp2::unimplemented(0x24bbd70);
-}
 
 // Linux XP2 RVA 0x236ab40
 const char* GrantFreeGreatPersonClassInCity::GetTypeName() { return "EFFECT_GRANT_GREAT_PERSON_CLASS_IN_CITY"; }

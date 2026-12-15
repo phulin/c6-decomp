@@ -125,8 +125,10 @@ GameCore::Formation::Instance* Instance::EditFormation(Simulation::Initializatio
 }
 
 // Linux XP2 RVA 0x24229e0
-Simulation::Initialization::EditableGreatPerson Instance::EditGreatPerson() {
-    return {great_person_individual, great_person_class, great_person_charges};
+GreatPerson& Instance::EditGreatPerson() {
+    // Detached aggregate units can be moved into an existing roster slot.
+    if (great_person.m_pUnit.get() != this) great_person.m_pUnit = this;
+    return great_person;
 }
 
 } // namespace GameCore::Unit
@@ -1388,7 +1390,7 @@ void StartingGrants::ResetUnit(GameCore::Unit::Instance& unit) {
         unit.citizen_name = -1;
     }
     unit.veteran_name.clear();
-    unit.ResetGreatPerson();
+    unit.EditGreatPerson().Reset();
     const auto* type = unit.GetDefinition(*this);
     if (type) unit.religion.Reset(moving, *type);
     else unit.religion.Reset(moving, {});
@@ -1840,7 +1842,7 @@ const char * Instance::GetName() const {
     if (!definition) return "Unknown Unit";
     if (IsGreatPerson()) {
         const auto& people = GameCore::Definitions::GetGreatPersonIndividualDefinitions();
-        if (const auto* person = people.Find(GetGreatPerson().individual)) return person->GetName();
+        if (const auto* person = people.Find(int(GetGreatPerson().GetIndividual()))) return person->GetName();
     }
     return veteran_name.empty() ? definition->GetName() : veteran_name.c_str();
 }

@@ -29,7 +29,6 @@ struct GreatGrants {
     std::span<const ZoningDefinition> zoning{};
     std::array<SpawnLocations, 64> locations{};
     bool obsolete_religion = false; // StartEra lookup
-    std::function<void(const Unit&)> report_unit{}; // 0x9c3482f5
     std::function<void(Unit&)> created{}; // Unit creation signal, null city
     std::function<void(Unit&, Int person, Int yield, Int percent)> granted{};
     std::function<void(Int player, Simulation::Movement::Id unit)> manage_person{};
@@ -38,8 +37,6 @@ struct GreatGrants {
     // Direct creation uses this or the registered manager for immediate removal.
     GameCore::Unit::Manager* lifetime = nullptr;
 
-    void Set(Unit&, Int person, Int type, Int charges) const;
-    void ChangeActionCharges(Unit&, Int delta) const;
     [[nodiscard]] bool HasUsedActionCharges(const Unit&) const;
     [[nodiscard]] bool HasPassiveEffect(const Unit&) const;
     [[nodiscard]] Int GetGreatPersonEra(const Unit&) const;

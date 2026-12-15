@@ -148,7 +148,7 @@ struct TacticalRecruitmentTest {
         auto* charged = add(13, 0, 3);
         charged->SetActionCharges(1);
         auto* great = add(14, 2, 0);
-        great->great_person_class = great->great_person_individual = 1;
+        great->EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(1), GameCore::GreatPersonClassTypes(1), 0);
         great->operations.location.SetInvalid();
         great->SetActionCharges(2);
         auto* park = add(15, 2, 3);

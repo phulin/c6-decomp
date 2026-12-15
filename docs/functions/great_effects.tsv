@@ -30,9 +30,9 @@ rva	implementation	test	status	limits
 0x2357e80	GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKillStrength::Initialize	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	Resolved argument processor values.
 0x2357f40	GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKillStrength::Apply	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	-
 0x2357f60	GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKillStrength::Remove	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	-
-0x2357fa0	GameEffects::Effects::AdjustUnitGreatPersonCharges::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	Resolved argument processor values.
-0x2358020	GameEffects::Effects::AdjustUnitGreatPersonCharges::Apply	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	-
-0x2358040	GameEffects::Effects::AdjustUnitGreatPersonCharges::Remove	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	-
+0x2357fa0	GameEffects::Effects::AdjustUnitGreatPersonCharges::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Signed Q8 Amount through UnitEffect. Rejected charge underflow still returns true.
+0x2358020	GameEffects::Effects::AdjustUnitGreatPersonCharges::Apply	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Signed Q8 Amount through UnitEffect. Rejected charge underflow still returns true.
+0x2358040	GameEffects::Effects::AdjustUnitGreatPersonCharges::Remove	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Signed Q8 Amount through UnitEffect. Rejected charge underflow still returns true.
 0x236ab60	GameEffects::Effects::GrantFreeGreatPersonClassInCity::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	Resolved argument processor values.
 0x236ac20	GameEffects::Effects::GrantFreeGreatPersonClassInCity::Apply	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	Live owner and grant manager. Spawn and placement use the grant bindings.
 0x236ac80	GameEffects::Effects::GrantFreeGreatPersonClassInCity::Remove	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	-

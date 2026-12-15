@@ -61,10 +61,10 @@ GameEffects::RequirementState PlayerHasGreatPerson::Test() {
     if (!units) return GameEffects::RequirementState::NotMet;
     for (const auto& [id, unit] : units->units) {
         if (!unit.IsGreatPerson() || unit.operations.IsDelayedDeath()) continue;
-        const auto person = unit.GetGreatPerson();
+        const auto& person = unit.GetGreatPerson();
         // XP2 looks the individual index up in the class collection here.
         const auto* row = data_->classes.Find(m_eGreatPerson);
-        if (row && std::uint32_t(person.individual) == row->GetCollectionIndex()) return GameEffects::RequirementState::Met;
+        if (row && std::uint32_t(int(person.GetIndividual())) == row->GetCollectionIndex()) return GameEffects::RequirementState::Met;
     }
     return GameEffects::RequirementState::NotMet;
 }

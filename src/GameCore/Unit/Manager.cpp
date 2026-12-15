@@ -262,7 +262,7 @@ void ConstructUnit(GameCore::Unit::Instance& unit, Simulation::Movement::Unit& m
     if (grants && grants->construct_component)
         grants->construct_component(UnitComponent::espionage, unit);
     if (grants && grants->experience) grants->GetExperience(unit).Initialize();
-    unit.InitializeGreatPerson();
+    unit.EditGreatPerson().Initialize(&unit);
     unit.trade.Initialize({owner, id});
     unit.religion.Initialize(unit, moving, {});
     unit.EditRockBand().Initialize(&unit);

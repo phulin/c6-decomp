@@ -14,6 +14,7 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Reporting/Event/Units.hpp"
 #include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Unit/GreatPerson.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Configuration/Player/SlotOrder.hpp"
@@ -105,24 +106,6 @@ struct UnitParameters {
 
 }
 
-namespace Simulation::Initialization {
-
-// Read-only view of the unit's three Great Person fields.
-struct GreatPerson {
-    const Id& individual;
-    const Id& person_class;
-    const Id& charges;
-    [[nodiscard]] bool IsGreatPerson() const;
-};
-
-struct EditableGreatPerson {
-    Id& individual;
-    Id& person_class;
-    Id& charges;
-};
-
-}
-
 namespace GameEffects { struct Validation; }
 namespace Simulation::Modifiers { struct UnitServices; }
 
@@ -146,7 +129,7 @@ struct Instance {
     RockBand rock_band{};
     // The roster owns this unit. Resolve its other components by full slot ID.
     Simulation::Initialization::StartingGrants* roster = nullptr;
-    Simulation::Initialization::Id great_person_individual = -1, great_person_class = -1, great_person_charges = 0;
+    GreatPerson great_person{};
 
     std::optional<std::uint64_t> archive_id{};
     [[nodiscard]] std::optional<std::uint64_t>& GetAutoArchive();
@@ -164,7 +147,7 @@ struct Instance {
     [[nodiscard]] RockBand& EditRockBand();
     [[nodiscard]] const RockBand& GetRockBand() const;
     [[nodiscard]] GameCore::Formation::Instance* EditFormation(Simulation::Initialization::StartingGrants&);
-    [[nodiscard]] Simulation::Initialization::EditableGreatPerson EditGreatPerson();
+    [[nodiscard]] GreatPerson& EditGreatPerson();
     Simulation::Initialization::Id barbarian_tribe = -1;
     Simulation::UnitSight::State vision{};
     // Optional unit properties 0xa61b2d8c and 0x22d3a66a for individual levies.
@@ -221,10 +204,9 @@ struct Instance {
     [[nodiscard]] bool CanSeeThroughTerrain() const;
     [[nodiscard]] const std::vector<GameCore::Unit::Sight::PlotEntry>& GetSightPlots() const;
     [[nodiscard]] bool IsGreatPerson() const;
-    [[nodiscard]] Simulation::Initialization::GreatPerson GetGreatPerson() const;
+    [[nodiscard]] const GreatPerson& GetGreatPerson() const;
     [[nodiscard]] const Archaeology& GetArchaeology() const;
     [[nodiscard]] Simulation::Initialization::Id GetActionCharges() const;
-    [[nodiscard]] Simulation::Initialization::Id GetGreatPersonActionCharges() const;
     mutable std::shared_ptr<GameEffects::Objects::ModifierObject> modifier{};
     std::weak_ptr<Simulation::Modifiers::UnitServices> unit_services{};
     [[nodiscard]] std::shared_ptr<GameEffects::Objects::ModifierObject> GetModifierObject() const;
@@ -235,8 +217,6 @@ struct Instance {
     void SetAiPlanner(GameCore::AI::Planning::Instance*);
     [[nodiscard]] const Simulation::Combat::MeleeUnit& GetCombatModifiers() const;
     [[nodiscard]] const Simulation::UnitSight::State& GetSightModifiers() const;
-    void ResetGreatPerson();
-    void InitializeGreatPerson();
     Simulation::UnitUpgrade::Veteran veteran{};
     std::vector<Simulation::Initialization::Id> points_per_kill{}, points_per_strength{};
     std::map<Simulation::Initialization::Hash, std::uint8_t> bypass_classes{}, wall_attack_classes{};
@@ -491,6 +471,7 @@ struct StartingGrants {
     // When bound, allocate on first access and retain the view for the unit's lifetime.
     std::function<GameCore::Unit::Experience&(GameCore::Unit::Instance&)> experience{};
     [[nodiscard]] GameCore::Unit::Experience& GetExperience(GameCore::Unit::Instance&) const;
+    std::function<void(const GameCore::Unit::Instance&)> report_great_person{}; // 0x9c3482f5
     FormationCommands::State* formations = nullptr;
     // Hero class unit hashes in definition order.
     std::vector<Hash> hero_types{};

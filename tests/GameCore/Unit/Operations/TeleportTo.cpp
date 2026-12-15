@@ -628,10 +628,9 @@ void city_gates() {
     def.spy = true;
     check(IsSpy(def) && !handler.CanUnitEverTeleport(&a), "spy status alone does not grant the operation");
     def.spy = false;
-    unit.great_person_individual = 0;
-    unit.great_person_class = 4;
+    unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(4), 0);
     check(!IsSpy(def) && handler.CanUnitEverTeleport(&a), "Great Person");
-    unit.great_person_individual = -1;
+    unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(-1), unit.GetGreatPerson().GetClass(), 0);
     def.trader = true;
     check(handler.CanUnitEverTeleport(&a), "trader");
     def.trader = false;

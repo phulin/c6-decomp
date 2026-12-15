@@ -151,6 +151,4 @@ int main() {
 
 // XP2 test 0x24bb810 AdjustUnitGreatPeoplePointsPerKillStrength::AdjustUnitGreatPeoplePointsPerKillStrength
 
-// XP2 test 0x24bbd70 AdjustUnitGreatPersonCharges::AdjustUnitGreatPersonCharges
-
 // XP2 test 0x24e6030 GrantFreeGreatPersonClassInCity::GrantFreeGreatPersonClassInCity

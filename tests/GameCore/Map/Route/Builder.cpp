@@ -287,9 +287,9 @@ void forest() {
     f.plot.district = &district;
     check(!handler.CanStart(m, {}, home, false), "district");
     f.plot.district = nullptr;
-    unit.great_person_class = unit.great_person_individual = 0;
+    unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(0), 0);
     check(!handler.CanStart(m, {}, home, false), "great person");
-    unit.great_person_class = -1;
+    unit.EditGreatPerson().Set(unit.GetGreatPerson().GetIndividual(), GameCore::GreatPersonClassTypes(-1), 0);
     f.grants.types[0].formation_class = 0;
     check(!handler.CanStart(m, {}, home, false), "formation");
     f.grants.types[0].formation_class = GameCore::Utilities::MakeHash("FORMATION_CLASS_CIVILIAN");

@@ -350,9 +350,9 @@ void district_operation() {
     SetBuildCharges(f.unit(), 0);
     check(!manager.CanStart(req, {}, true), "district needs build charges");
     SetBuildCharges(f.unit(), 3);
-    f.unit().great_person_individual = f.unit().great_person_class = 0;
+    f.unit().EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(0), 0);
     check(!manager.CanStart(req), "district rejects great people");
-    f.unit().great_person_individual = f.unit().great_person_class = -1;
+    f.unit().EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(-1), GameCore::GreatPersonClassTypes(-1), 0);
     f.w.SetImprovementType(&f.p, farm, 0, -1, false);
     check(!manager.CanStart(req), "district cannot displace a permanent improvement");
     terrain.removable_improvements.insert(farm);
@@ -519,9 +519,9 @@ void previews() {
     GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
     GreatPeople::GreatGrants grants{f.grants, eras, f.defs};
     f.w.used_great_person_charges = [&](const GameCore::Unit::Instance& u) { return grants.HasUsedActionCharges(u); };
-    grants.Set(f.unit(), 0, 0, 2);
+    f.unit().EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(0), 2);
     check(preview() && out.will_retire && !out.used_action, "fresh Great Person warning");
-    grants.ChangeActionCharges(f.unit(), -1);
+    f.unit().EditGreatPerson().ChangeActionCharges(-1);
     check(!preview() && out.used_action && !out.will_retire && !m.CanStart(f.request(plantation)) &&
           f.plot.improvement == -1 && f.unit().build_charges == 3 && f.gameplay.calls == 601,
           "spent action rejection without placement or charge loss");

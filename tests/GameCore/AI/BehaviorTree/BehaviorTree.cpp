@@ -1205,9 +1205,7 @@ void GreatPersonTargets(World& w, BehaviorTree& tree, NodeDefinition& node,
         job.Execute(0);
         return job;
     };
-    auto person = near.EditGreatPerson();
-    person.individual = person.person_class = 0;
-    person.charges = 1;
+    near.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(0), 1);
     const auto prior = near.GetAiGoal();
     try {
         update();
@@ -1272,9 +1270,7 @@ void GreatPersonTargets(World& w, BehaviorTree& tree, NodeDefinition& node,
     const auto blocked = search();
     check(!blocked.GetPlot().IsValid() && blocked.GetNeededDistrict() == DistrictTypes{0} &&
           blocked.GetNeedsGreatWorkBuilding());
-    auto other = far.EditGreatPerson();
-    other.individual = other.person_class = 0;
-    other.charges = 1;
+    far.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(0), 1);
     std::vector<unsigned> processed;
     roster.processed = [&](unsigned id) { processed.push_back(id); };
     check(update() == BT_FAILURE && processed == std::vector<unsigned>{far.GetID(), near.GetID()});
@@ -1338,8 +1334,8 @@ void GreatPersonTargets(World& w, BehaviorTree& tree, NodeDefinition& node,
     second[1] = first[0] = 0;
     check(update() == BT_FAILURE && data.Buildings.Get()->empty() && *data.ContractValue.Get() == 100);
     near.processed_turn = far.processed_turn = false;
-    near.ResetGreatPerson();
-    far.ResetGreatPerson();
+    near.EditGreatPerson().Reset();
+    far.EditGreatPerson().Reset();
     w.game.commands = nullptr;
     w.game.visibility = nullptr;
     w.player.influence_map = nullptr;

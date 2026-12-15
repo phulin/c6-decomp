@@ -64,21 +64,15 @@ bool tagged(const GreatActivation& state, const GameCore::Map::IInstance::Plot& 
 
 } // namespace
 
-// Linux XP2 RVA 0x242a2f0
-Int GreatActivation::GetIndividual(const Unit& unit) { return unit.GetGreatPerson().individual; }
-
-// Linux XP2 RVA 0x2429d50
-Int GreatActivation::GetClass(const Unit& unit) { return unit.GetGreatPerson().person_class; }
-
 // Linux XP2 RVA 0x2c19650
 const Individual* GreatActivation::GetIndividualDefinition(const Unit& unit) const {
-    const Int index = GetIndividual(unit);
+    const Int index = int(unit.GetGreatPerson().GetIndividual());
     return valid(people.individuals, index) ? &people.individuals[index] : nullptr;
 }
 
 // Linux XP2 RVA 0x2c19680
 const PersonClass* GreatActivation::GetClassDefinition(const Unit& unit) const {
-    const Int index = GetClass(unit);
+    const Int index = int(unit.GetGreatPerson().GetClass());
     return valid(people.classes, index) ? &people.classes[index] : nullptr;
 }
 
@@ -413,8 +407,8 @@ bool GreatActivation::CanActivate(Int person, Int player, bool founder, PlotCoor
 bool GreatActivation::CanActivate(const Unit& unit, PlotCoord location, ActivationResults& result) const {
     if (!unit.operations.IsDelayedDeath() && unit.IsGreatPerson() && valid(world.grants.types, unit.type)) {
         const bool founder = types.at(unit.type).found_religion;
-        if (unit.GetGreatPersonActionCharges() > 0 || CanAddGreatWork(GetIndividual(unit)) || founder)
-            return CanActivate(GetIndividualDefinition(unit) ? GetIndividual(unit) : none,
+        if (unit.GetGreatPerson().GetActionCharges() > 0 || CanAddGreatWork(int(unit.GetGreatPerson().GetIndividual())) || founder)
+            return CanActivate(GetIndividualDefinition(unit) ? int(unit.GetGreatPerson().GetIndividual()) : none,
                                unit.owner, founder, location, result);
     }
     result.hidden = true;
@@ -483,21 +477,21 @@ void ActivateGreatPerson::Start(Simulation::UnitCommands::Actor& actor, const Co
     auto& player = units.players.at(unit.owner);
     if (!game.people.grants || &game.people.grants->units != &units)
         throw std::logic_error("Great Person activation requires the granting roster");
-    manager.Send({Event(0x0379681d), 0, game.GetClass(unit), game.GetIndividual(unit)});
+    manager.Send({Event(0x0379681d), 0, int(unit.GetGreatPerson().GetClass()), int(unit.GetGreatPerson().GetIndividual())});
     bool expend;
-    if (unit.GetGreatPersonActionCharges() > 0) {
+    if (unit.GetGreatPerson().GetActionCharges() > 0) {
         if (game.GetIndividualDefinition(unit)) {
-            const auto cost = game.actions.at(game.GetIndividual(unit)).gold;
+            const auto cost = game.actions.at(int(unit.GetGreatPerson().GetIndividual())).gold;
             if (cost) player.treasury.ChangeGoldBalance(Simulation::GreatPeople::Q8(0u - Simulation::GreatPeople::Hash(Simulation::GreatPeople::price(*cost))));
         }
-        game.people.grants->ChangeActionCharges(unit, -1);
-        expend = unit.GetGreatPersonActionCharges() <= 0;
+        unit.EditGreatPerson().ChangeActionCharges(-1);
+        expend = unit.GetGreatPerson().GetActionCharges() <= 0;
     } else {
-        game.AddGreatWorkToTile(unit, game.GetIndividual(unit), unit.operations.location);
-        expend = !game.CanAddGreatWork(game.GetIndividual(unit));
+        game.AddGreatWorkToTile(unit, int(unit.GetGreatPerson().GetIndividual()), unit.operations.location);
+        expend = !game.CanAddGreatWork(int(unit.GetGreatPerson().GetIndividual()));
     }
     if (game.people.has_game) {
-        const auto person = game.GetIndividual(unit);
+        const auto person = int(unit.GetGreatPerson().GetIndividual());
         units.game.GetSignals().great_person_activated.Emit(&unit, person);
         if (game.activated) game.activated(unit, person);
     }

@@ -76,7 +76,7 @@ void CombatOccurredMomentDispatcher::OnSignal(const GameCore::Combat::Results& r
                     for (const auto& [id, candidate] : player->second.GetList()) {
                         if (candidate.GetType() != support.unit || !candidate.GetLocation().IsValid()) continue;
                         const Simulation::History::Id distance = game.map->GetPlotDistance(location, candidate.GetLocation());
-                        const Simulation::History::Id value = Simulation::GreatPeople::GreatActivation::GetIndividual(candidate);
+                        const Simulation::History::Id value = int(candidate.GetGreatPerson().GetIndividual());
                         if (distance < nearest && !HasMomentWithData(type, individual, value, owner)) {
                             nearest = distance;
                             person = value;

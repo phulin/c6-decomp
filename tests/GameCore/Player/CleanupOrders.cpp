@@ -146,9 +146,9 @@ void eligibility() {
     check(!clear.CanStart(m, request, center, true) && !m.CanStart(request), "owner veto even in preview");
     f.game.players[0].EditDynamicProperties()[permission] = {3, 256};
     check(m.CanStart(request), "owner permission");
-    f.unit.great_person_class = f.unit.great_person_individual = 0;
+    f.unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(0), 0);
     check(!clear.CanStart(m, request, other, false), "great person");
-    f.unit.great_person_class = -1;
+    f.unit.EditGreatPerson().Set(f.unit.GetGreatPerson().GetIndividual(), GameCore::GreatPersonClassTypes(-1), 0);
     const auto before = m.unit.remaining_q8;
     m.unit.remaining_q8 = 0;
     check(!clear.CanStart(m, request, center, true), "spent movement");

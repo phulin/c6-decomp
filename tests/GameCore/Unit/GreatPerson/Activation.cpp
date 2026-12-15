@@ -188,7 +188,7 @@ void command() {
     auto created = GameCore::Unit::Commands::ActivateGreatPerson::Create(game);
     check(handler.GetHash() == activate_great_person && &created->game == &game &&
           dynamic_cast<GameCore::Unit::Commands::ActivateGreatPerson*>(f.registry.GetHandler(f.request.runtime_id)), "handler");
-    check(game.GetClass(u) == 0 && game.GetIndividual(u) == 0 &&
+    check(int(u.GetGreatPerson().GetClass()) == 0 && int(u.GetGreatPerson().GetIndividual()) == 0 &&
           game.GetClassDefinition(u) == &f.people.classes[0] &&
           game.GetIndividualDefinition(u) == &f.people.individuals[0], "live component");
     Unit empty{0, 0, 777};
@@ -204,7 +204,7 @@ void command() {
     const auto calls = f.gameplay.calls;
     const auto moves = f.moving().remaining_q8;
     f.registry.Execute(actor, f.request);
-    check(f.trace.empty() && gold.GetGoldBalance() == 2559 && u.great_person_charges == 2 &&
+    check(f.trace.empty() && gold.GetGoldBalance() == 2559 && u.GetGreatPerson().GetActionCharges() == 2 &&
           f.moving().remaining_q8 == moves && f.gameplay.calls == calls, "rejected execution");
     f.world.plots[f.center].impassable = true;
     check(!handler.CanStart(actor, f.request, true, nullptr), "impassable hidden");
@@ -219,14 +219,14 @@ void command() {
     f.moving().formation.reset();
     check(!handler.CanStart(actor, f.request, true, nullptr), "formation required");
     f.moving().formation = formation;
-    u.great_person_charges = 0;
+    u.EditGreatPerson().ChangeActionCharges(-u.GetGreatPerson().GetActionCharges());
     check(!handler.CanStart(actor, f.request, true, nullptr), "no works or charges");
-    u.great_person_charges = 2;
+    u.EditGreatPerson().ChangeActionCharges(2 - u.GetGreatPerson().GetActionCharges());
     gold.SetGoldBalance(5120);
     gold.gold_signal = [&](Int, Int) { f.trace += 'g'; };
-    f.grants.report_unit = [&](const Unit&) { f.trace += 'c'; };
+    f.units.report_great_person = [&](const Unit&) { f.trace += 'c'; };
     game.activated = [&](Unit& person, Int individual) {
-        check(&u == &person && individual == 0 && gold.GetGoldBalance() == u.great_person_charges * 2560
+        check(&u == &person && individual == 0 && gold.GetGoldBalance() == u.GetGreatPerson().GetActionCharges() * 2560
               && !u.operations.IsDelayedDeath(), "paid and decremented before signal");
         f.trace += 'a';
     };
@@ -235,7 +235,7 @@ void command() {
     check(handler.CanStart(actor, f.request, false, nullptr), "eligible");
     handler.Start(actor, f.request);
     check(f.trace == "egcaeeme" && !f.moving().CanMove() && !u.operations.IsDelayedDeath()
-          && u.GetActionCharges() == 7 && u.great_person_charges == 1, "first charge order");
+          && u.GetActionCharges() == 7 && u.GetGreatPerson().GetActionCharges() == 1, "first charge order");
     check(f.events == std::vector<ops::Event>{{ops::EventType(0x0379681d), 0, 0, 0},
           {ops::EventType(0xb6b48d9c), 0, here.x, here.y}, {ops::EventType(0x981a9186), 0x124a351f},
           {cmd::command_started, activate_great_person}}, "event payloads");
@@ -243,7 +243,7 @@ void command() {
     f.player().movement.RestoreUnitMovement(u.id, f);
     f.trace.clear();
     f.registry.Execute(actor, f.request);
-    check(f.trace == "egcaeeede" && u.great_person_charges == 0 && !gold.GetGoldBalance() &&
+    check(f.trace == "egcaeeede" && u.GetGreatPerson().GetActionCharges() == 0 && !gold.GetGoldBalance() &&
           u.operations.IsDelayedDeath() && u.health.delayed_death && !u.operations.location.IsValid() &&
           !f.units.occupants.GetUnitCount(here) && f.player().FindByID(u.id) == &u, "last charge order");
     f.registry.Execute(actor, f.request);
@@ -410,7 +410,7 @@ void plots() {
     game.GetActivationPlots(0, 0, out);
     check(out.empty(), "positive player cap selects founding checks for static query");
     f.state.types[0].found_religion = true;
-    f.unit->great_person_charges = 0;
+    f.unit->EditGreatPerson().ChangeActionCharges(-f.unit->GetGreatPerson().GetActionCharges());
     r = {};
     check(!game.CanActivate(*f.unit, here, r) && r.no_pantheon && r.district == 3 && !r.hidden,
           "founder without pantheon or site");
@@ -420,7 +420,7 @@ void plots() {
     game.GetActivationPlots(0, 0, out);
     check(out == std::vector<Hash>{Hash(f.center)} && game.CanActivate(*f.unit, here, r), "holy city");
     GameCore::Unit::Movement::PlotList targets;
-    GameCore::Unit::GreatPerson(*f.unit).GetActivationPlots(game, targets);
+    f.unit->GetGreatPerson().GetActivationPlots(game, targets);
     check(targets.size() == 1 && targets[0].index == f.center, "zero-charge founder targets the holy city");
     auto op = f.manager();
     cmd::Actor actor{op, *f.unit};
@@ -439,7 +439,7 @@ void unit_plots() {
     sight.EditVisibility(1).SetGroupRevealed(Visibility::combined, 28, true);
     f.world.plots[27].impassable = true;
     const auto calls = f.gameplay.calls;
-    const GameCore::Unit::GreatPerson bound(*f.unit);
+    const auto& bound = f.unit->GetGreatPerson();
     GameCore::Unit::GreatPerson person;
     person = GameCore::Unit::GreatPerson(bound);
     GameCore::Unit::Movement::PlotList entries;
@@ -463,10 +463,10 @@ void unit_plots() {
     for (unsigned i = 0; i < indices.size(); ++i)
         check(entries[i].index == int(i) && indices[i] == i, "entry order survives spill and conversion");
 
-    f.unit->great_person_charges = 0;
+    f.unit->EditGreatPerson().ChangeActionCharges(-f.unit->GetGreatPerson().GetActionCharges());
     person.GetActivationPlots(f.state, indices, 1);
     check(indices.empty(), "unit with neither charges nor works loses all targets");
-    f.unit->great_person_charges = 2;
+    f.unit->EditGreatPerson().ChangeActionCharges(2 - f.unit->GetGreatPerson().GetActionCharges());
     f.rule().owned = true;
     f.rule().gold = 1;
     f.player().treasury.SetGoldBalance(255);
@@ -475,13 +475,13 @@ void unit_plots() {
     auto op = f.manager();
     cmd::Actor actor{op, *f.unit};
     f.registry.Execute(actor, f.request);
-    check(f.events.empty() && f.unit->GetGreatPersonActionCharges() == 2, "same shortfall blocks dispatch");
+    check(f.events.empty() && f.unit->GetGreatPerson().GetActionCharges() == 2, "same shortfall blocks dispatch");
     f.player().treasury.SetGoldBalance(512);
     person.GetActivationPlots(f.state, indices, 1);
     check(indices.size() == 1 && indices[0] == 39, "live ownership and treasury select only the center");
     f.registry.Execute(actor, f.request);
     person.GetActivationPlots(f.state, entries, 0);
-    check(entries.size() == 1 && entries[0].index == 39 && f.unit->GetGreatPersonActionCharges() == 1 &&
+    check(entries.size() == 1 && entries[0].index == 39 && f.unit->GetGreatPerson().GetActionCharges() == 1 &&
           !f.registry.CanStart(actor, f.request, false), "target remains eligible when movement blocks dispatch");
     f.player().movement.RestoreUnitMovement(f.unit->id, f);
     f.registry.Execute(actor, f.request);
@@ -527,7 +527,7 @@ void works() {
     auto& culture = f.culture;
     auto& city = f.city();
     auto& rule = f.rule();
-    u.great_person_charges = 0;
+    u.EditGreatPerson().ChangeActionCharges(-u.GetGreatPerson().GetActionCharges());
     rule.type = GameCore::Utilities::MakeHash("PERSON");
     rule.works = {none, 3, 2};
     rule.gold = 1;

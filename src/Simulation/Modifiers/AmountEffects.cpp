@@ -97,6 +97,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustUnitExperienceModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitFriendlyTerritoryCombat>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitFriendlyTerritoryStartMovement>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitGreatPersonCharges>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitHolyCitiesCombatModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitMaintenanceDiscount>(registry, game);

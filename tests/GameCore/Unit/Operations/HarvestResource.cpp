@@ -271,7 +271,8 @@ void eligibility() {
     for (Id i = 0; i < 4; ++i) {
         unit.build_charges = i == 0 ? 0 : 3;
         f.moving().remaining_q8 = i == 1 ? 0 : 512;
-        unit.great_person_class = unit.great_person_individual = i == 2 ? 1 : -1;
+        unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(i == 2 ? 1 : -1),
+                                   GameCore::GreatPersonClassTypes(i == 2 ? 1 : -1), 0);
         f.plot.owner = i == 3 ? 1 : 0;
         check(!f.harvest.CanStart(m, {}, site, true) && !f.remove.CanStart(m, {}, site, true),
               "charges, movement, great person and plot owner");

@@ -17,12 +17,12 @@ void IUnitGreatPerson::PushMethods(lua_State* L, int t) {
 
 // Linux XP2 RVA 0x2ce4720
 int32_t IUnitGreatPerson::lGetIndividualHash(lua_State* L) {
-    const auto person = GetInstance(L, 1)->GetGreatPerson();
+    const auto& person = GetInstance(L, 1)->GetGreatPerson();
     int hash = -1;
     if (person.IsGreatPerson()) {
         if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
             return luaL_error(L, "Great Person definitions are unavailable.");
-        const auto* row = Definitions::GetGreatPersonIndividualDefinitions().Find(person.individual);
+        const auto* row = Definitions::GetGreatPersonIndividualDefinitions().Find(int(person.GetIndividual()));
         if (!row) return luaL_error(L, "Missing Great Person individual.");
         hash = int(row->GetTypeHash());
     }
@@ -32,19 +32,19 @@ int32_t IUnitGreatPerson::lGetIndividualHash(lua_State* L) {
 
 // Linux XP2 RVA 0x2ce47a0
 int32_t IUnitGreatPerson::lGetIndividual(lua_State* L) {
-    Args::pushValue(L, GetInstance(L, 1)->GetGreatPerson().individual);
+    Args::pushValue(L, int(GetInstance(L, 1)->GetGreatPerson().GetIndividual()));
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce47b0
 int32_t IUnitGreatPerson::lGetClass(lua_State* L) {
-    Args::pushValue(L, GetInstance(L, 1)->GetGreatPerson().person_class);
+    Args::pushValue(L, int(GetInstance(L, 1)->GetGreatPerson().GetClass()));
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce47c0
 int32_t IUnitGreatPerson::lGetActionCharges(lua_State* L) {
-    Args::pushValue(L, GetInstance(L, 1)->GetGreatPerson().charges);
+    Args::pushValue(L, int(GetInstance(L, 1)->GetGreatPerson().GetActionCharges()));
     return 1;
 }
 

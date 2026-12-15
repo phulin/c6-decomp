@@ -74,7 +74,7 @@ ACTION_STATE FindTargetsNode::Update(NodeData& data, ACTION_STATE, bool, const P
         if (!buildings) continue;
         if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
             throw std::logic_error("Great Work requests need the definition repository");
-        const auto* individual = Definitions::GetGreatPersonIndividualDefinitions().At(unit->GetGreatPerson().individual);
+        const auto* individual = Definitions::GetGreatPersonIndividualDefinitions().At(int(unit->GetGreatPerson().GetIndividual()));
         if (!individual) throw std::logic_error("Great Work requests need the individual definition");
         for (const auto* work : individual->GetGreatWorkCollection()) {
             if (!work) continue;

@@ -17,10 +17,53 @@ GreatPerson::GreatPerson()
     : m_pUnit(nullptr), m_eIndividual(GreatPersonIndividualTypes(-1)),
       m_eClass(GreatPersonClassTypes(-1)), m_iActionCharges(0) {}
 
-GreatPerson::GreatPerson(Instance& unit)
-    : m_pUnit(&unit), m_eIndividual(GreatPersonIndividualTypes(unit.GetGreatPerson().individual)),
-      m_eClass(GreatPersonClassTypes(unit.GetGreatPerson().person_class)),
-      m_iActionCharges(unit.GetGreatPersonActionCharges()) {}
+// Linux XP2 RVA 0x2c19570
+void GreatPerson::Reset() {
+    m_eIndividual = GreatPersonIndividualTypes(-1);
+    m_eClass = GreatPersonClassTypes(-1);
+    m_iActionCharges = 0;
+}
+
+// Linux XP2 RVA 0x2c19580
+void GreatPerson::Initialize(Instance* unit) {
+    m_pUnit = unit;
+    Reset();
+}
+
+// Linux XP2 RVA 0x203b890
+bool GreatPerson::IsGreatPerson() const {
+    return m_eIndividual != GreatPersonIndividualTypes(-1) && m_eClass != GreatPersonClassTypes(-1);
+}
+
+// Linux XP2 RVA 0x242a2f0
+GreatPersonIndividualTypes GreatPerson::GetIndividual() const { return m_eIndividual; }
+
+// Linux XP2 RVA 0x2429d50
+GreatPersonClassTypes GreatPerson::GetClass() const { return m_eClass; }
+
+// Linux XP2 RVA 0x2803530
+int GreatPerson::GetActionCharges() const { return m_iActionCharges; }
+
+void GreatPerson::ReportChange() const {
+    if (const auto* unit = m_pUnit.get(); unit && unit->roster && unit->roster->report_great_person)
+        unit->roster->report_great_person(*unit);
+}
+
+// Linux XP2 RVA 0x2c195c0
+void GreatPerson::ChangeActionCharges(int delta) {
+    const int value = static_cast<int>(static_cast<unsigned>(m_iActionCharges) + delta);
+    if (value < 0) return;
+    m_iActionCharges = value;
+    ReportChange();
+}
+
+// Linux XP2 RVA 0x2c19790
+void GreatPerson::Set(GreatPersonIndividualTypes individual, GreatPersonClassTypes type, int charges) {
+    m_eIndividual = individual;
+    m_eClass = type;
+    m_iActionCharges = charges;
+    ReportChange();
+}
 
 // XP2 pending 0x2c196f0
 void GreatPerson::GetPassiveNameText(String::Basic & sText) const {

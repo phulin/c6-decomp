@@ -124,11 +124,11 @@ void repair_eligibility() {
     auto& unit = f.unit;
     auto& health = f.health;
     auto& healing = f.healing;
-    f.record.great_person_individual = 4;
+    f.record.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(4), f.record.GetGreatPerson().GetClass(), 0);
     check(f.can(f.repair, true), "individual without class");
-    f.record.great_person_class = 2;
+    f.record.EditGreatPerson().Set(f.record.GetGreatPerson().GetIndividual(), GameCore::GreatPersonClassTypes(2), 0);
     check(!f.can(f.repair, true), "Great Person");
-    f.record.ResetGreatPerson();
+    f.record.EditGreatPerson().Reset();
     health.damage = 0;
     check(!f.can(f.repair, true), "no damage");
     health.damage = -1;

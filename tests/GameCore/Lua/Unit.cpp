@@ -219,9 +219,7 @@ void exercise() {
     moving.formation = groupID;
     moving.embarked = false;
     formation.members.insert(formation.members.begin(), 31337);
-    unit.great_person_individual = 0;
-    unit.great_person_class = 3;
-    unit.great_person_charges = 11;
+    unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(3), 11);
     const auto key = UnitLifetime::GetComponentID(unit);
     GameCore::Player::ComponentID parent{0, 2, 12}, child{0, 1, 14};
     check(manager.pairings.AddChild(parent, key) && manager.pairings.AddChild(key, child), "pairing");
@@ -236,9 +234,9 @@ void exercise() {
     )");
     manager.pairings.RemoveChild(key, child);
     manager.pairings.RemoveChild(parent, key);
-    unit.great_person_individual = 99;
+    unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(99), GameCore::GreatPersonClassTypes(3), 11);
     run(L, "assert(not pcall(gp.GetIndividualHash, gp) and u:GetName() == 'Veteran')");
-    unit.ResetGreatPerson();
+    unit.EditGreatPerson().Reset();
     unit.hero_class = -1;
     unit.veteran_name.clear();
     formation.members.erase(formation.members.begin());

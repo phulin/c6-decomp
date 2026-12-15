@@ -48,8 +48,7 @@ void NearestCityJob::Execute(const uint32_t) {
     if (roster == grants.players.end()) return;
     const auto* unit = roster->second.FindByID(m_unitId);
     if (!unit || unit->operations.IsDelayedDeath() || !unit->GetLocation().IsValid()) return;
-    using Simulation::GreatPeople::GreatActivation;
-    if (GreatActivation::GetClass(*unit) != -1) {
+    if (int(unit->GetGreatPerson().GetClass()) != -1) {
         const auto* commands = grants.game.commands;
         const auto* activation = commands ? commands->worlds.great_people : nullptr;
         if (!activation || &activation->world.grants != &grants)
@@ -57,7 +56,7 @@ void NearestCityJob::Execute(const uint32_t) {
         if (!activation->GetIndividualDefinition(*unit))
             throw std::logic_error("nearest city search needs a Great Person individual");
         std::vector<unsigned> plots;
-        activation->GetActivationPlots(GreatActivation::GetIndividual(*unit), int(m_ownerId), plots);
+        activation->GetActivationPlots(int(unit->GetGreatPerson().GetIndividual()), int(m_ownerId), plots);
 
         const auto origin = PlotCoord::Copy(unit->GetLocation());
         const auto* source = unit->GetPlot(map);

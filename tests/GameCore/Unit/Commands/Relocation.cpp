@@ -344,9 +344,9 @@ void gates() {
     f.grants.types[0].trader = true;
     check(excluded(), "trader");
     f.grants.types[0].trader = false;
-    a.unit.great_person_class = a.unit.great_person_individual = 2;
+    a.unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(2), GameCore::GreatPersonClassTypes(2), 0);
     check(excluded(), "great person");
-    a.unit.great_person_class = -1;
+    a.unit.EditGreatPerson().Set(a.unit.GetGreatPerson().GetIndividual(), GameCore::GreatPersonClassTypes(-1), 0);
     move.remaining_q8 = 511;
     check(accepted(blink) && accepted(drop) && !blink.CanStart(a, r, false, &out) &&
           !drop.CanStart(a, r, false, &out) && lift.CanStart(a, r, false, &out),

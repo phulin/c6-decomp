@@ -108,9 +108,9 @@ void great_person() {
     auto& signal = f.game.GetSignals().great_person_created;
     GameEffects::Requirements::GreatPersonTypeMatches leaf(f.data);
     check(leaf.Initialize(f.params) && leaf.GetState() == GameEffects::RequirementState::NotMet, "unit type could become this class");
-    f.b.great_person_class = 1;
+    f.b.EditGreatPerson().Set(f.b.GetGreatPerson().GetIndividual(), GameCore::GreatPersonClassTypes(1), 0);
     check(leaf.Test() == GameEffects::RequirementState::NotMet, "assignment also requires an individual");
-    f.b.great_person_individual = 4;
+    f.b.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(4), f.b.GetGreatPerson().GetClass(), 0);
     leaf.OnGreatPersonCreated(&f.other_unit, 4);
     signal.Emit(nullptr, 4, 0, 50);
     signal.Emit(&f.a, 4, 0, 50);
@@ -118,10 +118,10 @@ void great_person() {
     PlotUnit alias{1, 0, 5};
     signal.Emit(&alias, -1, -1, 0);
     check(leaf.GetState() == GameEffects::RequirementState::AlwaysMet, "component identity selects subject, supplied individual ignored");
-    f.b.great_person_class = 0;
+    f.b.EditGreatPerson().Set(f.b.GetGreatPerson().GetIndividual(), GameCore::GreatPersonClassTypes(0), 0);
     leaf.OnGreatPersonCreated(&f.b, 4);
     check(leaf.GetState() == GameEffects::RequirementState::NeverMet, "wrong assigned class");
-    f.b.ResetGreatPerson();
+    f.b.EditGreatPerson().Reset();
     f.b.type = 2;
     check(leaf.Test() == GameEffects::RequirementState::NeverMet, "unrelated unit type");
     f.b.type = 1;

@@ -58,7 +58,7 @@ rva	implementation	test	status	limits
 0x2422630	GameCore::Unit::Instance::EditMovementModifiers	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Requires the live owner and unit in the movement roster.
 0x2423e60	GameCore::Unit::Instance::EditHealthModifiers	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Healing modifiers on MeleeUnit.
 0x21a3c00	GameCore::Unit::Instance::EditFormation	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Resolves the live movement link by owner and full ID.
-0x24229e0	GameCore::Unit::Instance::EditGreatPerson	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Mutable view of individual, class and charges.
+0x24229e0	GameCore::Unit::Instance::EditGreatPerson	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Native GreatPerson reference. Host rebinds ParentPtr after moving a detached unit. Archive dirty tracking omitted.
 0x2beef60	GameCore::LayeredPlotCoord::GetLayerID	tests/GameCore/Game/StartingGrants.cpp test_grid_construction	implemented	-
 0x2907780	Simulation::Initialization::StartingGrants::FindIndex	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	Name hashed with MakeHash.
 0x290b650	Simulation::Initialization::StartingGrants::FindIndex	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	Collection index is the offset into the live unit definition vector. Numeric indices take priority.

@@ -94,8 +94,6 @@ struct GreatActivation {
     std::function<bool(Int player)> observer_can_see{};
     std::function<bool(PlotCoord)> visible_to_local{};
 
-    [[nodiscard]] static Int GetIndividual(const Unit&);
-    [[nodiscard]] static Int GetClass(const Unit&);
     [[nodiscard]] const Individual* GetIndividualDefinition(const Unit&) const;
     [[nodiscard]] const PersonClass* GetClassDefinition(const Unit&) const;
 
