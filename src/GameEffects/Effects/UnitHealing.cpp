@@ -59,21 +59,32 @@ bool AdjustUnitHeal::Remove(Simulation::Combat::MeleeUnit&) const { return false
 // Linux XP2 RVA 0x2358150
 bool AdjustUnitHeal::SupportsRemove() const { return false; }
 
+// Linux XP2 RVA 0x24bc830
+AdjustUnitHealingModifiers::AdjustUnitHealingModifiers() = default;
+
 // Linux XP2 RVA 0x2358180
-bool AdjustUnitHealingModifiers::Initialize(std::optional<Simulation::Int> amount_q8, std::string_view type) {
-    amount = amount_q8.value_or(0) >> 8;
-    return Simulation::Combat::read_territory(type, territory);
+bool AdjustUnitHealingModifiers::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    const auto type = args.GetStringValue("Type", "");
+    using enum GameCore::TerritoryTypes;
+    if (type == "ALL") m_Territory = ALL_TERRITORIES;
+    else if (type == "FRIENDLY") m_Territory = FRIENDLY_TERRITORY;
+    else if (type == "NEUTRAL") m_Territory = NEUTRAL_TERRITORY;
+    else if (type == "ENEMY") m_Territory = ENEMY_TERRITORY;
+    else return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x23583b0
-bool AdjustUnitHealingModifiers::Apply(Simulation::Combat::MeleeUnit* unit) const {
-    if (unit) unit->ChangeTerritoryHealing(territory, amount);
+bool AdjustUnitHealingModifiers::Apply(UnitReference unit) {
+    if (unit) unit->ChangeTerritoryHealing(m_Territory, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23583d0
-bool AdjustUnitHealingModifiers::Remove(Simulation::Combat::MeleeUnit* unit) const {
-    if (unit) unit->ChangeTerritoryHealing(territory, Simulation::negate(amount));
+bool AdjustUnitHealingModifiers::Remove(UnitReference unit) {
+    if (unit) unit->ChangeTerritoryHealing(m_Territory, Simulation::negate(m_Amount));
     return true;
 }
 
@@ -225,21 +236,6 @@ const char* AdjustUnitHealingModifiers::GetTypeName() { return "EFFECT_ADJUST_UN
 
 // Linux XP2 RVA 0x2358170
 void AdjustUnitHealingModifiers::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24bc830
-void AdjustUnitHealingModifiers::Construct() {
-    /* XP2 assembly
-    0x24bc830: push   rbx
-    0x24bc831: mov    rbx,rdi
-    0x24bc834: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24bc839: mov    rax,QWORD PTR [rip+0x16590d0]        # 3b15910 <vtable for GameEffects::Effects::AdjustUnitHealingModifiers+0xd2658>
-    0x24bc840: add    rax,0x10
-    0x24bc844: mov    QWORD PTR [rbx],rax
-    0x24bc847: pop    rbx
-    0x24bc848: ret
-    */
-    ::xp2::unimplemented(0x24bc830);
-}
 
 // Linux XP2 RVA 0x23583f0
 const char* AdjustUnitHealingReligionModifiers::GetTypeName() { return "EFFECT_ADJUST_UNIT_HEALING_RELIGION_MODIFIERS"; }

@@ -24,6 +24,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 
@@ -56,6 +57,30 @@ void PlotConditions::RegisterPlotYieldRequirements(GameEffects::RequirementSyste
             return view && view->IsFixedLocation();
         };
     }
+    if (!unit) unit = [](const Object& object) {
+        const auto* view = Interface<GameEffects::IUnitInterface>(object);
+        return view ? view->GetUnit() : nullptr;
+    };
+    if (!subject.unit_moves) {
+        // The game broadcasts movement for every unit. Plot requirements
+        // subscribe to a single component, including its slot generation.
+        struct Movement {
+            std::map<std::uint64_t, Signal<>> units;
+            PlotSubscriptions events;
+        };
+        auto movement = std::make_shared<Movement>();
+        movement->events.handles.push_back(GetSignals().unit_moved.Subscribe(
+            [weak = std::weak_ptr(movement)](Unit* moved, const PlotCoord&, const PlotCoord&) {
+                auto live = weak.lock();
+                if (!live || !moved) return;
+                const auto key = UnitLifetime::GetComponentID(*moved).GetBits();
+                if (auto it = live->units.find(key); it != live->units.end()) it->second.Emit();
+            }));
+        subject.unit_moves = [movement](const Object& object) -> Signal<>* {
+            const auto* view = Interface<GameEffects::IUnitInterface>(object);
+            return view ? &movement->units[view->GetUnitComponentId().GetBits()] : nullptr;
+        };
+    }
     if (!player) player = [](const Object& object) {
         const auto* view = Interface<GameEffects::IPlayerInterface>(object);
         return view ? int(view->GetPlayerId()) : -1;
@@ -75,7 +100,8 @@ void PlotConditions::RegisterPlotYieldRequirements(GameEffects::RequirementSyste
         PlotIsCoast::GetTypeName(), PlotIsFreshWater::GetTypeName(), PlotIsHills::GetTypeName(),
         PlotIsImpassable::GetTypeName(), PlotIsMountain::GetTypeName(), PlotIsOwnerCapitalContinent::GetTypeName(),
         PlotResourceClassTypeMatches::GetTypeName(), PlotResourceTypeMatches::GetTypeName(),
-        PlotResourceVisible::GetTypeName(), PlotTerrainClassMatches::GetTypeName(), PlotTerrainTypeMatches::GetTypeName()
+        PlotResourceVisible::GetTypeName(), PlotTerrainClassMatches::GetTypeName(), PlotTerrainTypeMatches::GetTypeName(),
+        PlotUnitCityHasDistrictSameOwner::GetTypeName()
     }) {
         const auto type = GameCore::Utilities::MakeHash(name.data());
         if (!system.GetRequirementFactoryByType(type)) Register(system, type, name);

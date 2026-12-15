@@ -8,6 +8,9 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "ConstructionFixture.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -27,7 +30,8 @@ struct Fixture : Simulation::Test::ConstructionFixture {
     GameCore::Map::Terrain::Builder terrain{harvest, world};
     PlotArguments args{};
     GameCore::Tag::Repository tags{{"UNIT_ONE"}, {"FIRST"}, {{101, 0}}, {{0, 0}}};
-    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(0),
+    std::shared_ptr<GameEffects::SimpleRequirementDefinition> definition = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    Parameters params{definition, std::make_shared<ModifierObject>(0),
                       std::make_shared<ModifierObject>(1)};
     const Plot* context = neighbor(0);
     const Plot* subject = p;
@@ -52,7 +56,7 @@ struct Fixture : Simulation::Test::ConstructionFixture {
         data.unit = [&](const Object& obj) { return obj == params.context ? &a : &b; };
         data.player = [](const Object& obj) { return obj ? obj->GetInstanceId() : -1; };
         data.relations = &relations;
-        args.district = 1;
+        definition->arguments = {{"DistrictType", "DISTRICT_HARBOR"}};
         args.tag = "FIRST";
         args.unit_type = 1;
         data.tags = &tags;
@@ -120,8 +124,7 @@ void distance() {
     check(adjacent.Test() == GameEffects::RequirementState::NeverMet, "unplaced fixed actor");
     f.context = f.p;
     check(adjacent.Test() == GameEffects::RequirementState::AlwaysMet, "fixed success");
-    f.args.min_range_q8 = 258 * 256;
-    f.args.max_range_q8 = 260 * 256;
+    f.definition->arguments = {{"MinDistance", "258.75"}, {"MaxDistance", "260"}};
     check(adjacent.OnInitialize(f.params) && adjacent.Test() == GameEffects::RequirementState::NeverMet && f.a_moves.Empty(),
           "full signed range and detachment");
     f.data.has_plot = [&](const Object& obj) { return obj == f.params.context; };
@@ -210,9 +213,9 @@ void unit_districts() {
     f.b.owner = 0;
     same.OnDistrictUpdated(&d);
     check(same.IsMet(), "subject stands elsewhere in same city with replacement");
-    f.args.exact_match = true;
+    f.definition->arguments.emplace_back("ExactMatch", "true");
     check(same.Initialize(f.params) && same.TestPlot(f.p) == GameEffects::RequirementState::NotMet, "exact match");
-    f.args.exact_match = false;
+    f.definition->arguments.pop_back();
     f.subject = f.context;
     check(same.Initialize(f.params) && same.IsMet(), "matching owner and city");
     placed.state.pillaged = true;
@@ -228,9 +231,9 @@ void unit_districts() {
     placed.state.complete = false;
     f.data.district_destroyed.Emit(d);
     check(!same.IsMet(), "city change");
-    f.args.must_be_functioning = false;
+    f.definition->arguments.emplace_back("MustBeFunctioning", "false");
     check(same.Initialize(f.params) && same.IsMet(), "allow incomplete city entry");
-    f.args.district = -1;
+    f.definition->arguments = {{"DistrictType", "UNKNOWN"}};
     check(!same.PlotRequirement_OnInitialize(f.params), "unresolved district");
     f.data.unit = {};
     any.OnDistrictUpdated(nullptr);
@@ -445,6 +448,13 @@ void test_constructors() {
 } // namespace
 
 int main() try {
+    auto catalog = std::make_unique<Simulation::Test::DefinitionContext>();
+    catalog->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto district = std::make_unique<GameCore::Definition::District>();
+    district->SetDistrictType("DISTRICT_HARBOR");
+    district->SetCollectionIndex(1);
+    const_cast<GameCore::Definition::DistrictCollection&>(GameCore::Definitions::GetDistrictDefinitions())
+        .push_back(std::move(district));
     test_constructors();
     registration();
     distance();

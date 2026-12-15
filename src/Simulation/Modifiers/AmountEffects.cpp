@@ -193,6 +193,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustUnitFriendlyTerritoryStartMovement>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitGrantExperience>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitGreatPersonCharges>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitHealingModifiers>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitHiddenVisibility>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitHolyCitiesCombatModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitIgnoreCliffWalls>(registry, game);

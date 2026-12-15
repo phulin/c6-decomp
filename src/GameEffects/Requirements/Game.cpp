@@ -2,6 +2,12 @@
 #include "GameEffects/Requirements/Game.hpp"
 
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/ObjectInterfaces.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
 #include <bit>
@@ -149,18 +155,23 @@ GameEffects::RequirementState CivilizationLevel::Test() {
 }
 
 // Linux XP2 RVA 0x237ad20
-std::string_view MapHasFeature::GetTypeName() { return "REQUIREMENT_MAP_HAS_FEATURE"; }
+const char* MapHasFeature::GetTypeName() { return "REQUIREMENT_MAP_HAS_FEATURE"; }
 
 // Linux XP2 RVA 0x237ad40
-bool MapHasFeature::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto feature = data_.Arguments(p).feature;
-    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
-    if (feature != -1 && data_.players.game && data_.players.game(GetSubject())) {
-        const auto& map = data_.plots.map;
-        const auto count = static_cast<std::int32_t>(map.GetPlotCount());
-        for (std::int32_t i = 0; i < count; ++i) {
-            if (map.GetPlot(i) && data_.plots.plots.at(i).feature == feature) {
-                state = GameEffects::RequirementState::AlwaysMet;
+bool MapHasFeature::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    const auto feature = int(args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+    const auto* view = parameters.Subject ? parameters.Subject->QueryInterface<IGameInterface>() : nullptr;
+    const auto* context = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(view);
+    const auto* game = context ? context->GetInitializer() : nullptr;
+    auto state = RequirementState::NeverMet;
+    if (feature != -1 && game && game->GetMap()) {
+        const auto count = int(game->GetMap()->grid.GetPlotCount());
+        for (int i = 0; i < count; ++i) {
+            const auto* map = game->GetMap();
+            const auto* plot = map->grid.GetPlot(i);
+            if (plot && Simulation::TeleportOperations::GetFeatureType(map->build.yields.plots.at(plot->index)) == feature) {
+                state = RequirementState::AlwaysMet;
                 break;
             }
         }
@@ -323,8 +334,6 @@ bool GameConditions::Register(GameEffects::RequirementSystem& system, std::uint3
         factory.create = [this] { return std::make_shared<GameEffects::Requirements::GameTurnAtLeast>(*this); };
     else if (name == GameEffects::Requirements::GameClimateLevelAtLeast::GetTypeName())
         factory.create = [this] { return std::make_shared<GameEffects::Requirements::GameClimateLevelAtLeast>(*this); };
-    else if (name == GameEffects::Requirements::MapHasFeature::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::MapHasFeature>(*this); };
     else if (name == GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait::GetTypeName())
         factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait>(*this); };
     else if (name == GameEffects::Requirements::GameEraAtLeastExpansion::GetTypeName())
@@ -427,20 +436,8 @@ void GameHasCivilizationOrLeaderTrait::Construct() {
 // Linux XP2 RVA 0x237ad30
 void MapHasFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2511de0
-void MapHasFeature::Construct() {
-    /* XP2 assembly
-    0x2511de0: push   rbx
-    0x2511de1: mov    rbx,rdi
-    0x2511de4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2511de9: mov    rax,QWORD PTR [rip+0x1608ce8]        # 3b1aad8 <vtable for GameEffects::Requirements::MapHasFeature+0xcee70>
-    0x2511df0: add    rax,0x10
-    0x2511df4: mov    QWORD PTR [rbx],rax
-    0x2511df7: pop    rbx
-    0x2511df8: ret
-    */
-    ::xp2::unimplemented(0x2511de0);
-}
+// Linux XP2 RVA 0x2511de0
+MapHasFeature::MapHasFeature() = default;
 
 // Linux XP2 RVA 0x2380280
 void PlayerHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo&) {}

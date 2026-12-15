@@ -726,12 +726,14 @@ void check_apply_damage()
 void check_healing_modifiers()
 {
     using namespace Simulation::Combat;
-    MeleeUnit unit;
-    unit.ChangeTerritoryHealing(Territory::none, 9);
-    unit.ChangeTerritoryHealing(Territory::all, 3);
-    unit.ChangeTerritoryHealing(Territory::enemy, -5);
-    unit.ChangeTerritoryHealing(Territory::neutral, 2);
-    unit.ChangeTerritoryHealing(Territory::friendly, i32_max);
+    GameCore::Unit::Instance actor{0, 1, 0x10001};
+    auto& unit = actor.health;
+    using enum GameCore::TerritoryTypes;
+    actor.ChangeTerritoryHealing(NO_TERRITORY, 9);
+    actor.ChangeTerritoryHealing(ALL_TERRITORIES, 3);
+    actor.ChangeTerritoryHealing(ENEMY_TERRITORY, -5);
+    actor.ChangeTerritoryHealing(NEUTRAL_TERRITORY, 2);
+    actor.ChangeTerritoryHealing(FRIENDLY_TERRITORY, i32_max);
     unit.ChangeTerritoryHealingReligion(Territory::all, -1);
     unit.ChangeTerritoryHealingReligion(Territory::enemy, 4);
     unit.ChangeTerritoryHealingReligion(Territory::neutral, -7);

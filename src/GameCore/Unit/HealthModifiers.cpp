@@ -83,20 +83,20 @@ void HealthReligionModifiers::ChangeEnemyTerritoryHealReligion(Simulation::Int d
     enemy = Simulation::add(enemy, delta);
 }
 
-} // namespace GameCore::Unit
-
-namespace Simulation::Combat {
-
 // Linux XP2 RVA 0x2c27640
-void MeleeUnit::ChangeTerritoryHealing(Territory territory, Int delta) {
+void Instance::ChangeTerritoryHealing(TerritoryTypes territory, int delta) {
     switch (territory) {
-    case Territory::all: return healing.ChangeUniversalHealing(delta);
-    case Territory::friendly: return healing.ChangeFriendlyTerritoryHeal(delta);
-    case Territory::neutral: return healing.ChangeNeutralTerritoryHeal(delta);
-    case Territory::enemy: return healing.ChangeEnemyTerritoryHeal(delta);
+    case TerritoryTypes::ALL_TERRITORIES: return EditHealthModifiers().ChangeUniversalHealing(delta);
+    case TerritoryTypes::FRIENDLY_TERRITORY: return EditHealthModifiers().ChangeFriendlyTerritoryHeal(delta);
+    case TerritoryTypes::NEUTRAL_TERRITORY: return EditHealthModifiers().ChangeNeutralTerritoryHeal(delta);
+    case TerritoryTypes::ENEMY_TERRITORY: return EditHealthModifiers().ChangeEnemyTerritoryHeal(delta);
     default: return;
     }
 }
+
+} // namespace GameCore::Unit
+
+namespace Simulation::Combat {
 
 // Linux XP2 RVA 0x2c276c0
 void MeleeUnit::ChangeTerritoryHealingReligion(Territory territory, Int delta) {

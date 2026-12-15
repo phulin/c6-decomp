@@ -85,6 +85,14 @@ enum class Territory : std::int32_t { none = -1, all, friendly, neutral, enemy }
 }
 }
 
+namespace GameCore {
+
+enum class TerritoryTypes : int {
+    NO_TERRITORY = -1, ALL_TERRITORIES = 0, FRIENDLY_TERRITORY = 1, NEUTRAL_TERRITORY = 2, ENEMY_TERRITORY = 3
+};
+
+}
+
 namespace GameCore::Unit {
 
 struct HealthModifiers {
@@ -245,7 +253,6 @@ struct MeleeUnit {
     [[nodiscard]] bool IsDead() const;
     void SetDamage(std::int32_t value, HealthEffects& effects);
     void ChangeDamage(std::int32_t delta, HealthEffects& effects);
-    void ChangeTerritoryHealing(Territory territory, std::int32_t delta);
     void ChangeTerritoryHealingReligion(Territory territory, std::int32_t delta);
 
     [[nodiscard]] std::int32_t GetEraStrengthModifier() const;

@@ -5,6 +5,12 @@
 #include "GameCore/Game/Eras.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "ConstructionFixture.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Objects/Game.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -25,7 +31,7 @@ struct Fixture : Test::ConstructionFixture {
     PlayerView a{game.players[0]}, b{game.players[1]};
     Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(0),
                       std::make_shared<ModifierObject>(1)};
-    GameArguments args{0, 1};
+    GameArguments args{0};
     bool context_game = true, subject_game = true;
     PlayerQueries queries{signals,
         [](const Object& o) -> std::optional<int> { if (!o) return {}; return o->GetInstanceId(); },
@@ -111,7 +117,6 @@ void registration() {
     f.registration<GameEffects::Requirements::GameTurnAtLeast>("REQUIREMENT_GAME_TURN_ATLEAST");
     f.registration<GameEffects::Requirements::GameClimateLevelAtLeast>("REQUIREMENT_GAME_CLIMATE_CHANGE_LEVEL_AT_LEAST");
     f.registration<GameEffects::Requirements::CivilizationLevel>("REQUIREMENT_CIVILIZATION_LEVEL");
-    f.registration<GameEffects::Requirements::MapHasFeature>("REQUIREMENT_MAP_HAS_FEATURE");
     f.registration<GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait>("REQUIREMENT_PLAYER_HAS_CIVILIZATION_OR_LEADER_TRAIT");
     f.registration<GameEffects::Requirements::GameEraAtLeastExpansion>("REQUIREMENT_GAME_ERA_ATLEAST_EXPANSION");
     f.registration<GameEffects::Requirements::GameEraAtMostExpansion>("REQUIREMENT_GAME_ERA_ATMOST_EXPANSION");
@@ -204,15 +209,40 @@ void traits() {
 
 void feature() {
     Fixture f;
-    GameEffects::Requirements::MapHasFeature leaf(f.data);
-    check(leaf.Initialize(f.params) && leaf.GetState() == GameEffects::RequirementState::NeverMet, "feature missing");
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    auto catalog = std::make_unique<Test::DefinitionContext>(f.game);
+    catalog->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto feature = std::make_unique<GameCore::Definition::Feature>();
+    feature->SetFeatureType("FEATURE_DEAD_SEA");
+    feature->SetCollectionIndex(1);
+    const_cast<GameCore::Definition::FeatureCollection&>(GameCore::Definitions::GetFeatureDefinitions())
+        .push_back(std::move(feature));
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Instance map{f.map, terrain};
+    f.game.map_instance = &map;
+    Modifiers::Events::Objects objects{f.cities, f.yields, {}};
+    GameEffects::Instance effects{objects.pool};
+    auto subject = std::make_shared<GameEffects::Objects::Game>(objects, 0, 0);
+    using Leaf = GameEffects::Requirements::MapHasFeature;
+    const auto type = GameCore::Utilities::MakeHash("REQUIREMENT_MAP_HAS_FEATURE");
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>("has sea", type);
+    def->arguments = {{"FeatureType", "FEATURE_DEAD_SEA"}};
+    GameEffects::RequirementParameters params{effects, def, subject, subject};
+    auto* factory = effects.GetRequirementSystem().library.GetRequirementFactoryByType(type);
+    check(factory != nullptr, "map feature factory");
+    auto leaf = std::dynamic_pointer_cast<Leaf>(factory->Create(params));
+    check(leaf && leaf->GetState() == GameEffects::RequirementState::NeverMet, "feature missing");
     f.yields.plots.back().feature = 1;
-    check(!leaf.IsMet() && leaf.Initialize(f.params) && leaf.GetState() == GameEffects::RequirementState::AlwaysMet, "last plot at initialization");
-    f.subject_game = false;
-    check(leaf.Initialize(f.params) && !leaf.IsMet(), "subject must expose game");
-    f.subject_game = true;
-    f.args.feature = -1;
-    check(leaf.Initialize(f.params) && !leaf.IsMet(), "missing definition cannot match empty plot");
+    check(!leaf->IsMet() && leaf->Initialize(params) && leaf->GetState() == GameEffects::RequirementState::AlwaysMet,
+          "last plot at initialization");
+    params.Subject = std::make_shared<GameEffects::Objects::ModifierObject>(3);
+    check(leaf->Initialize(params) && !leaf->IsMet(), "subject must expose game");
+    params.Subject = subject;
+    def->arguments.clear();
+    check(leaf->Initialize(params) && !leaf->IsMet(), "missing definition cannot match empty plot");
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
 }
 
 void player_era() {
@@ -278,8 +308,6 @@ int main() try {
 
 // XP2 test 0x23b5570 GameHasCivilizationOrLeaderTrait::PushTextArguments
 // XP2 test 0x25b3d50 GameHasCivilizationOrLeaderTrait::GameHasCivilizationOrLeaderTrait
-
-// XP2 test 0x2511de0 MapHasFeature::MapHasFeature
 
 // XP2 test 0x25210d0 PlayerHasCivilizationOrLeaderTrait::PlayerHasCivilizationOrLeaderTrait
 

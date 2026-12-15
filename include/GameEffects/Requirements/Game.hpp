@@ -15,7 +15,7 @@ namespace GameCore::Map::Improvement { struct Yields; }
 namespace Simulation::Requirements {
 
 struct GameArguments {
-    std::int32_t era = -1, feature = -1;
+    std::int32_t era = -1;
     std::string owner_level{}, opponent_level{}, trait{};
 };
 
@@ -67,16 +67,10 @@ public:
 
 // Linux XP2 RVA 0x24350e0
 struct MapHasFeature final : ConstRequirement {
-    explicit MapHasFeature(Simulation::Requirements::GameConditions& data) : data_(data) {}
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-private:
-    Simulation::Requirements::GameConditions& data_;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2511de0
-    static void Construct();
+    MapHasFeature();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2380320

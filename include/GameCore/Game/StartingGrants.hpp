@@ -141,6 +141,7 @@ struct Instance {
     [[nodiscard]] Trade& EditTrade();
     [[nodiscard]] Simulation::Combat::MeleeUnit& EditCombatModifiers();
     [[nodiscard]] HealthModifiers& EditHealthModifiers();
+    void ChangeTerritoryHealing(TerritoryTypes territory, int delta);
     [[nodiscard]] MovementModifiers& EditMovementModifiers();
     [[nodiscard]] Religion& EditReligion();
     [[nodiscard]] Experience& EditExperience();

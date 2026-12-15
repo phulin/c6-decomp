@@ -21,18 +21,20 @@ public:
 };
 
 // Linux XP2 RVA 0x2433100
-struct AdjustUnitHealingModifiers {
-    std::int32_t amount = 0;
-    Simulation::Combat::Territory territory = Simulation::Combat::Territory::none;
-    bool Initialize(std::optional<std::int32_t> amount_q8, std::string_view type);
-    bool Apply(Simulation::Combat::MeleeUnit*) const;
-    bool Remove(Simulation::Combat::MeleeUnit*) const;
+struct AdjustUnitHealingModifiers : UnitEffect {
+    AdjustUnitHealingModifiers();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24bc830
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
+    GameCore::TerritoryTypes m_Territory;
 };
 
 // Linux XP2 RVA 0x2433120

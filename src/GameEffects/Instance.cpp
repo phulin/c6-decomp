@@ -9,6 +9,7 @@
 #include "GameEffects/Utilities.hpp"
 #include "GameEffects/Requirements/Envoy.hpp"
 #include "GameEffects/Requirements/PlayerIsDifferentSecretSociety.hpp"
+#include "GameEffects/Requirements/Game.hpp"
 #include "GameEffects/Requirements/PlayerIsSameSecretSociety.hpp"
 #include "GameEffects/Requirements/Standing.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -129,6 +130,7 @@ void Instance::Initialize() {
     registerRequirement.operator()<Requirements::PlayerIsSameSecretSociety>();
     Simulation::Requirements::RegisterCombatRequirements(requirements_.library);
     Simulation::Requirements::RegisterUnitRequirements(requirements_.library);
+    Simulation::Requirements::NativeRequirements<Requirements::MapHasFeature>::Register(requirements_.library);
     Simulation::Requirements::NativeRequirements<Requirements::PlayerHasAtLeastNumMilitaryUnits,
         Requirements::PlayerHasGivenInfluenceTokens, Requirements::PlayerIsAtPeace,
         Requirements::PlayerIsSuzerain, Requirements::PlayerIsSuzerainBonusEnabled>::Register(requirements_.library);

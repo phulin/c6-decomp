@@ -44,9 +44,9 @@ rva	implementation	test	status	limits
 0x2358100	GameEffects::Effects::AdjustUnitHeal::Apply	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action	implemented	-
 0x2358140	GameEffects::Effects::AdjustUnitHeal::Remove	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action	implemented	-
 0x2358150	GameEffects::Effects::AdjustUnitHeal::SupportsRemove	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action	implemented	-
-0x2358180	GameEffects::Effects::AdjustUnitHealingModifiers::Initialize	tests/GameEffects/Effects/UnitHealing.cpp territory_effects	implemented	Resolved arguments
-0x23583b0	GameEffects::Effects::AdjustUnitHealingModifiers::Apply	tests/GameEffects/Effects/UnitHealing.cpp territory_effects	implemented	-
-0x23583d0	GameEffects::Effects::AdjustUnitHealingModifiers::Remove	tests/GameEffects/Effects/UnitHealing.cpp territory_effects	implemented	-
+0x2358180	GameEffects::Effects::AdjustUnitHealingModifiers::Initialize	tests/GameEffects/Effects/UnitHealing.cpp territory_effects	implemented	Signed Q8 Amount before exact Type validation through ArgumentProcessor.
+0x23583b0	GameEffects::Effects::AdjustUnitHealingModifiers::Apply	tests/GameEffects/Effects/UnitHealing.cpp territory_effects, naval_promotions, stock	implemented	UnitReference null is a successful no-op. Computed naval turns and optional gameplay.sqlite checks exercise promotion, ability, Cothon and Dead Sea modifiers through the live registry. Caller supplies rosters, source links, domain names and world data.
+0x23583d0	GameEffects::Effects::AdjustUnitHealingModifiers::Remove	tests/GameEffects/Effects/UnitHealing.cpp territory_effects, naval_promotions, stock	implemented	UnitReference null is a successful no-op. Computed naval turns and optional gameplay.sqlite checks exercise promotion, ability, Cothon and Dead Sea modifiers through the live registry. Caller supplies rosters, source links, domain names and world data.
 0x2358410	GameEffects::Effects::AdjustUnitHealingReligionModifiers::Initialize	tests/GameEffects/Effects/UnitHealing.cpp territory_effects	implemented	Resolved arguments
 0x2358640	GameEffects::Effects::AdjustUnitHealingReligionModifiers::Apply	tests/GameEffects/Effects/UnitHealing.cpp territory_effects	implemented	-
 0x2358660	GameEffects::Effects::AdjustUnitHealingReligionModifiers::Remove	tests/GameEffects/Effects/UnitHealing.cpp territory_effects	implemented	-
@@ -96,6 +96,7 @@ rva	implementation	test	status	limits
 0x242ab40	Simulation::Combat::PostCombatYield::PostCombatYield	tests/GameCore/Combat/Manager.cpp check_proposal_effects	implemented	-
 0x242b700	GameCore::Governor::Instance::ChangeExtraHeal	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	-
 0x243bb00	GameCore::Map::IInstance::CoordRange	tests/GameCore/Map/IInstance.cpp conversion	implemented	Throws on native signed division faults
+0x24bc830	GameEffects::Effects::AdjustUnitHealingModifiers::AdjustUnitHealingModifiers	tests/GameEffects/Effects/UnitHealing.cpp territory_effects, naval_promotions	implemented	UnitEffect base construction. Initialize supplies both fields before use.
 0x2662080	GameCore::Random::SetSynchronous	tests/GameCore/Random.cpp construction_and_counters	implemented	-
 0x2692810	GameCore::Random::operator=	tests/GameCore/Random.cpp construction_and_counters	implemented	-
 0x26af2c0	Simulation::Combat::ChangeDamage	tests/GameCore/Combat/Manager.cpp check_apply_damage	implemented	Kill request handled by HealthEffects
@@ -170,7 +171,7 @@ rva	implementation	test	status	limits
 0x2c27520	Simulation::Combat::MeleeUnit::SetDamage	tests/GameCore/Combat/Manager.cpp check_apply_damage	implemented	HealthEffects supplies reporting and operation queue callbacks
 0x2c27600	Simulation::Combat::GetMaxDamage	tests/GameCore/Combat/Manager.cpp check_apply_damage	implemented	Supplied converted dynamic property or stock cap
 0x2c27630	Simulation::Combat::MeleeUnit::ChangeDamage	tests/GameCore/Combat/Manager.cpp check_apply_damage	implemented	-
-0x2c27640	Simulation::Combat::MeleeUnit::ChangeTerritoryHealing	tests/GameCore/Combat/Manager.cpp check_healing_modifiers	implemented	-
+0x2c27640	GameCore::Unit::Instance::ChangeTerritoryHealing	tests/GameCore/Combat/Manager.cpp check_healing_modifiers	implemented	-
 0x2c276c0	Simulation::Combat::MeleeUnit::ChangeTerritoryHealingReligion	tests/GameCore/Combat/Manager.cpp check_healing_modifiers	implemented	-
 0x2c285d0	Simulation::Combat::MeleeUnit::GetCombat	tests/GameCore/Combat/Manager.cpp check_base_strength	implemented	Resolved definition, trained maximum and owner formation adjustment
 0x2c287a0	Simulation::Combat::MeleeUnit::GetEraStrengthModifier	tests/GameCore/Combat/Manager.cpp check_base_strength	implemented	Resolved era and strength per era

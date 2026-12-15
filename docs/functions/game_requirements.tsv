@@ -2,8 +2,8 @@ rva	implementation	test	status	limits
 0x2377b40	GameEffects::Requirements::CivilizationLevel::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
 0x2377b60	GameEffects::Requirements::CivilizationLevel::OnInitialize	tests/GameEffects/Requirements/Game.cpp levels	implemented	-
 0x2377c60	GameEffects::Requirements::CivilizationLevel::Test	tests/GameEffects/Requirements/Game.cpp levels	implemented	-
-0x237ad20	GameEffects::Requirements::MapHasFeature::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
-0x237ad40	GameEffects::Requirements::MapHasFeature::OnInitialize	tests/GameEffects/Requirements/Game.cpp feature	implemented	-
+0x237ad20	GameEffects::Requirements::MapHasFeature::GetTypeName	tests/GameEffects/Requirements/Game.cpp feature	implemented	-
+0x237ad40	GameEffects::Requirements::MapHasFeature::OnInitialize	tests/GameEffects/Requirements/Game.cpp feature	implemented	Native FeatureType definition lookup and constant state. The game interface borrows the initializer map and plot yield store.
 0x2380270	GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
 0x2380290	GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait::OnInitialize	tests/GameEffects/Requirements/Game.cpp traits	implemented	Stores owned trait text. XP2 retains a pointer into a temporary string.
 0x2380340	GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait::Test	tests/GameEffects/Requirements/Game.cpp traits	implemented	XP2 discards Contains results and returns NotMet. Trait collections resolved by host.
@@ -28,3 +28,4 @@ rva	implementation	test	status	limits
 0x2411220	GameEffects::Requirements::GameEraAtLeastExpansion::OnInitialize lambda era change	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
 0x2411300	GameEffects::Requirements::GameEraAtMostExpansion::OnInitialize lambda era change	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
 0x24113e0	GameEffects::Requirements::GameEraIs::OnInitialize lambda era change	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
+0x2511de0	GameEffects::Requirements::MapHasFeature::MapHasFeature	tests/GameEffects/Requirements/Game.cpp feature	implemented	ConstRequirement base construction through the registered factory.

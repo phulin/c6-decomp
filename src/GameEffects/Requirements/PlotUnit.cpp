@@ -1,5 +1,9 @@
 #include "GameEffects/Requirements/PlotUnit.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 
 #include "GameEffects/Requirements/City.hpp"
 #include "GameCore/Player/Operations/ClanActions.hpp"
@@ -53,7 +57,9 @@ namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x238bdf0
 bool PlotAdjacentToOwner::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    Range(p);
+    ArgumentProcessor args(p.definition->GetArguments(), std::const_pointer_cast<IModifierObject>(p.context));
+    maximum_ = GameCore::FixedPoint::AsInt(args.GetNumericValue("MaxDistance", 256));
+    minimum_ = GameCore::FixedPoint::AsInt(args.GetNumericValue("MinDistance", 256));
     events_.Clear();
     if (data_.HasPlot(GetContext()) && data_.HasPlot(GetSubject()) && data_.unit && data_.subject.unit_moves) {
         for (const auto& object : {GetContext(), GetSubject()}) {
@@ -193,10 +199,10 @@ void PlotUnitCityHasAnyDistrict::OnDistrictUpdated(const Simulation::DistrictWor
 
 // Linux XP2 RVA 0x23c8850
 bool PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto args = Arguments(p);
-    district_ = args.district;
-    exact_ = args.exact_match;
-    functioning_ = args.must_be_functioning;
+    ArgumentProcessor args(p.definition->GetArguments(), std::const_pointer_cast<IModifierObject>(p.context));
+    district_ = int(args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    exact_ = args.GetBooleanValue("ExactMatch", false);
+    functioning_ = args.GetBooleanValue("MustBeFunctioning", true);
     if (!data_.HasPlot(GetSubject()) || district_ == -1) return false;
     WatchDistricts(functioning_,
         // Linux XP2 RVA 0x2418e50

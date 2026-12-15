@@ -11,7 +11,7 @@ rva	implementation	test	status	limits
 0x238b3a0	GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-
 0x238b540	GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches::IsFriendlyUnit	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-
 0x238bdd0	GameEffects::Requirements::PlotAdjacentToOwner::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x238bdf0	GameEffects::Requirements::PlotAdjacentToOwner::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x238bdf0	GameEffects::Requirements::PlotAdjacentToOwner::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp distance, tests/GameEffects/Effects/UnitHealing.cpp stock	implemented	Resolves MaxDistance and MinDistance in signed Q8. Component movement signals use host subscriptions.
 0x238c1d0	GameEffects::Requirements::PlotAdjacentToOwner::Test	tests/GameEffects/Requirements/PlotUnit.cpp distance	implemented	-
 0x238c800	GameEffects::Requirements::PlotAdjacentUnitTypeMatches::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
 0x238c820	GameEffects::Requirements::PlotAdjacentUnitTypeMatches::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	Caller supplies interfaces, arguments and event dispatch.
@@ -45,7 +45,7 @@ rva	implementation	test	status	limits
 0x23c8680	GameEffects::Requirements::PlotUnitCityHasAnyDistrict::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
 0x23c86f0	GameEffects::Requirements::PlotUnitCityHasAnyDistrict::OnDistrictUpdated	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
 0x23c8750	GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x23c8850	GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23c8850	GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts, tests/GameEffects/Effects/UnitHealing.cpp stock	implemented	Resolves DistrictType, ExactMatch and MustBeFunctioning. Caller supplies district event dispatch.
 0x23c8c40	GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner::TestPlot	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
 0x23c8d10	GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner::OnDistrictUpdated	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
 0x23c8da0	GameEffects::Requirements::PlotUnitEmbarked::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
