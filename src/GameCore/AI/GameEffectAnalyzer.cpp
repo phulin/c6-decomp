@@ -1,5 +1,13 @@
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 
+#include "GameCore/AI/AdjustCityProductionBuilding.hpp"
+#include "GameCore/AI/AdjustCityProductionDistrict.hpp"
+#include "GameCore/AI/AdjustCityProductionUnit.hpp"
+#include "GameCore/AI/PlayerDistrictsAnalyzer.hpp"
+#include "GameCore/AI/CityHasBuildingRequirement.hpp"
+#include "GameCore/AI/CityHasDistrictRequirement.hpp"
+#include "GameCore/AI/CityHasDistrictsRequirement.hpp"
+#include "GameCore/AI/CityHasGoodDistrictRequirement.hpp"
 #include "GameCore/AI/AdjustMoveAndAttackEffect.hpp"
 #include "GameCore/AI/AdjustSeeThroughEffect.hpp"
 #include "GameCore/AI/AdjustUnitMovement.hpp"
@@ -3039,9 +3047,12 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_INNER_DEFENSE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_OUTER_DEFENSE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_POPULATION"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PRODUCTION_BUILDING"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PRODUCTION_DISTRICT"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PRODUCTION_UNIT"), nullptr);
+    static AdjustCityProductionBuilding productionBuilding;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PRODUCTION_BUILDING"), &productionBuilding);
+    static AdjustCityProductionDistrict productionDistrict;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PRODUCTION_DISTRICT"), &productionDistrict);
+    static AdjustCityProductionUnit productionUnit;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PRODUCTION_UNIT"), &productionUnit);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PROPERTY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_RANGED_STRIKE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_RELIGION_PRESSURE"), nullptr);
@@ -3273,7 +3284,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_PLAYER_CAPITAL_DISTRICTS"), nullptr);
     static PlayerCitiesAnalyzer cities;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_PLAYER_CITIES"), &cities);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_PLAYER_DISTRICTS"), nullptr);
+    static PlayerDistrictsAnalyzer playerDistricts;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_PLAYER_DISTRICTS"), &playerDistricts);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_PLAYER_PLOT_YIELDS"), nullptr);
     static PlayerUnitsAnalyzer playerUnits;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_PLAYER_UNITS"), &playerUnits);
@@ -3288,12 +3300,16 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENTSET_IS_MET"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_FOLLOWS_PANTHEON"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_FOLLOWS_RELIGION"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_BUILDING"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_DISTRICT"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_X_SPECIALTY_DISTRICTS"), nullptr);
+    static CityHasBuildingRequirement hasBuilding;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_BUILDING"), &hasBuilding);
+    static CityHasDistrictRequirement hasDistrict;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_DISTRICT"), &hasDistrict);
+    static CityHasDistrictsRequirement hasDistricts;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_X_SPECIALTY_DISTRICTS"), &hasDistricts);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_GARRISON_UNIT"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_GOVERNOR"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_HIGH_ADJACENCY_DISTRICT"), nullptr);
+    static CityHasGoodDistrictRequirement hasGoodDistrict;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_HIGH_ADJACENCY_DISTRICT"), &hasGoodDistrict);
     static CityHasPopulationRequirement population;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_X_POPULATION"), &population);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_IS_OWNER_CAPITAL_CONTINENT"), nullptr);
@@ -3614,7 +3630,14 @@ bool GameEffectAnalyzer::SupportsBuildingModifier(const ModifierAnalyzer& analyz
     // An initialized owner row can have no native effect analyzer, e.g. city identity.
     if (!analyzer.EffectAnalyzer)
         return dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) && !analyzer.EffectAnalyzerData;
-    return IsBuildingYield(analyzer) &&
+    const bool production = dynamic_cast<const AdjustCityProductionBuilding*>(analyzer.EffectAnalyzer) ||
+                            dynamic_cast<const AdjustCityProductionDistrict*>(analyzer.EffectAnalyzer) ||
+                            dynamic_cast<const AdjustCityProductionUnit*>(analyzer.EffectAnalyzer);
+    const bool productionSubject = dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) ||
+                                   dynamic_cast<const PlayerCapitalCityAnalyzer*>(analyzer.CollectionAnalyzer) ||
+                                   dynamic_cast<const PlayerCitiesAnalyzer*>(analyzer.CollectionAnalyzer) ||
+                                   dynamic_cast<const PlayerDistrictsAnalyzer*>(analyzer.CollectionAnalyzer);
+    return (IsBuildingYield(analyzer) || (production && productionSubject)) &&
            (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
 }
 

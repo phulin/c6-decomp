@@ -95,6 +95,12 @@
 #include "GameCore/AI/OwnerAnalyzer.hpp"
 #include "GameCore/AI/AdjustIgnoreZocEffect.hpp"
 #include "GameCore/AI/AdjustCityYieldEffect.hpp"
+#include "GameCore/AI/CityHasBuildingRequirement.hpp"
+#include "GameCore/AI/PlayerDistrictsAnalyzer.hpp"
+#include "GameCore/AI/CityHasDistrictRequirement.hpp"
+#include "GameCore/AI/CityHasDistrictsRequirement.hpp"
+#include "GameCore/AI/CityHasGoodDistrictRequirement.hpp"
+#include "GameCore/Definition/DistrictReplace.hpp"
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
 #include "GameCore/AI/CityHasPopulationRequirement.hpp"
 #include "GameCore/Utilities/Estimates.hpp"
@@ -3003,6 +3009,280 @@ void unitValues() {
     warrior.SetTraitReference(nullptr);
     global.m_unitEfficiencies.Uninitialize();
     owner.external_targets = nullptr;
+}
+
+void productionModifiers() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Utilities::MakeHash;
+    UnitDefinitions defs;
+    auto& global = defs.catalog.global_ai;
+    global.m_valueHorizons = {5, 12, 50};
+    auto& candidate = defs.append(GetBuildingDefinitions(), [](auto& row) { row.SetBuildingType("BUILDING_GRANARY"); });
+    candidate.SetPrereqDistrictReference(GetDistrictDefinitions().At(0));
+    auto& workshop = defs.append(GetBuildingDefinitions(), [](auto& row) { row.SetBuildingType("BUILDING_WORKSHOP"); });
+    defs.append(GetDistrictDefinitions(), [](auto& row) { row.SetDistrictType("DISTRICT_ENCAMPMENT"); });
+
+    // Project one row from each stock minor-civ production effect and collection.
+    struct Row { const char *id, *type, *collection, *effect, *subject; };
+    constexpr Row rows[]{
+        {"MINOR_CIV_INDUSTRIAL_BUILDING_PRODUCTION_FOR_CAPITAL", "MODIFIER_PLAYER_CAPITAL_CITY_ADJUST_BUILDING_PRODUCTION",
+         "COLLECTION_PLAYER_CAPITAL_CITY", "EFFECT_ADJUST_CITY_PRODUCTION_BUILDING", ""},
+        {"MINOR_CIV_INDUSTRIAL_DISTRICT_PRODUCTION_FOR_WORKSHOP", "MODIFIER_PLAYER_CITIES_ADJUST_DISTRICT_PRODUCTION_CHANGE",
+         "COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_CITY_PRODUCTION_DISTRICT", "BUILDING_IS_WORKSHOP"},
+        {"MINOR_CIV_MILITARISTIC_PRODUCTION_FOR_ENCAMPMENT", "MODIFIER_PLAYER_DISTRICTS_ADJUST_UNIT_PRODUCTION",
+         "COLLECTION_PLAYER_DISTRICTS", "EFFECT_ADJUST_CITY_PRODUCTION_UNIT", "DISTRICT_IS_ENCAMPMENT"}
+    };
+    GameEffects::ObjectPool objects;
+    Modifiers::EffectBindings bindings;
+    for (const auto& row : rows) {
+        auto collection = std::make_shared<Modifiers::CollectionFactory>();
+        collection->type = MakeHash(row.collection);
+        bindings.modifiers.collections.push_back(collection);
+        auto effect = std::make_shared<Modifiers::EffectFactory>();
+        effect->type = MakeHash(row.effect);
+        bindings.modifiers.effects.push_back(effect);
+        bindings.modifiers.rows.push_back({collection->type, effect->type, MakeHash(row.type)});
+    }
+    GameEffects::Instance effects(objects, std::move(bindings));
+    defs.active.effects = &effects;
+    auto& requirements = effects.GetRequirementSystem();
+    auto require = [&](const char* set, const char* type, const char* name, const char* value) {
+        auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(value, MakeHash(type));
+        leaf->arguments.emplace_back(name, value);
+        requirements.AddRequirementDefinition(leaf);
+        requirements.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+            std::vector<std::string>{value}, set, MakeHash("REQUIREMENTSET_TEST_ALL")));
+    };
+    require(rows[1].subject, "REQUIREMENT_CITY_HAS_BUILDING", "BuildingType", "BUILDING_WORKSHOP");
+    require(rows[2].subject, "REQUIREMENT_DISTRICT_TYPE_MATCHES", "DistrictType", "DISTRICT_ENCAMPMENT");
+
+    // Synthetic building list exercises the actual candidate valuation and selection path.
+    GlobalAi::BuildingModifiers modifiers;
+    global.m_buildingModifiers = &modifiers;
+    modifiers.resize(2);
+    auto& list = modifiers[0];
+    list.reserve(3);
+    for (const auto& row : rows) {
+        auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        definition->id = row.id;
+        definition->type = MakeHash(row.type);
+        definition->subject_set = row.subject;
+        definition->arguments.emplace_back("Amount", "2", "ARGTYPE_IDENTITY", "", "");
+        check(global.GetEffectAnalyzer().InitializeModifierAnalysis(
+                  std::make_shared<Modifiers::DefinitionRef>(definition), list.emplace_back()),
+              "minor production dispatch and amount");
+    }
+
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    owner.districts = &f.zone_player;
+    f.cities.players[0].Reserve(1);
+    f.manager.buildings.resize(2);
+    PlayerBuildingProduction production;
+    production.build_buildings = {0, -1};
+    f.buildings.player = &production;
+    f.building_defs[0].rules.type_hash = candidate.GetBuildingTypeHash();
+    f.building_defs[0].rules.prerequisite_district = 0;
+    f.building_defs[0].rules.cost = 10;
+    auto& ai = f.ai();
+    ai.InitializePlotAnalyzers();
+    ai.CalculateFoodCurve();
+    AiMapChanges changes;
+    GameModifierAnalysis analysis;
+    analysis.StartTurn = 2;
+    analysis.TimeHorizon = 12;
+    analysis.ExpectedBonusValue = 17;
+    for (const auto& mod : list) {
+        GameEffects::ArgumentList zero;
+        zero.emplace_back("Amount", "0", "ARGTYPE_IDENTITY", "", "");
+        check(!mod.EffectAnalyzer->InitializeData({}) && !mod.EffectAnalyzer->InitializeData(zero) &&
+              !mod.EffectAnalyzer->Analyze(analysis, nullptr, changes) &&
+              mod.EffectAnalyzer->Analyze(analysis, mod.EffectAnalyzerData, changes) &&
+              analysis.ExpectedBonusValue == 17, "no data fails, absent production subject contributes nothing");
+    }
+    auto* weight = const_cast<GameCore::Definition::Yield*>(GetYieldDefinitions().At(1));
+    weight->SetDefaultValue(1.5f);
+    GameModifierAnalysis oneTurn;
+    oneTurn.City = &f.record;
+    oneTurn.StartTurn = oneTurn.TimeHorizon = 1;
+    oneTurn.DiscountRate = 50;
+    oneTurn.ExpectedBonusValue = INT32_MAX;
+    const auto* effect = list[2].EffectAnalyzer;
+    const std::unique_ptr<GameEffectAnalysis::AnalysisData> amount(effect->InitializeData({{"Amount", "4.75"}}));
+    check(effect->Analyze(oneTurn, amount.get(), changes) && oneTurn.ExpectedBonusValue == INT32_MIN,
+          "integer amount, production weight and equal-turn discount precede wrapping addition");
+    weight->SetDefaultValue(1);
+    oneTurn.DiscountRate = 0;
+    const auto* districtEffect = list[1].EffectAnalyzer;
+    const std::unique_ptr<GameEffectAnalysis::AnalysisData> loss(districtEffect->InitializeData({{"Amount", "-1"}}));
+    check(districtEffect->Analyze(oneTurn, loss.get(), changes) && oneTurn.ExpectedBonusValue == INT32_MAX,
+          "negative quarter production floors to minus one");
+    analysis.Player = &owner;
+    auto score = [&] {
+        return ValueManager::Value(GameCore::BuildingTypes{0}, {}, 2, 12, owner, f.record, PlotCoord::Default(), changes).raw;
+    };
+    check(score() == 0, "no capital, workshop or encampment");
+    f.record.identity.capital = true;
+    check(score() == 10 * 256, "half the capital building production over ten turns");
+    f.record.buildings.entries[1].location = f.local.center;
+    check(score() == 15 * 256, "workshop adds quarter district production with no padded city income");
+    py::DistrictState state{1, true};
+    DistrictWork work{state, f.local.center + 1};
+    GameCore::District::Instance district(work, nullptr);
+    work.native = &district;
+    check(f.zone_player.AddAt(0x30005, work) == &work &&
+          GameEffectAnalyzer::AnalyzeModifier(analysis, list[2], changes) &&
+          analysis.ExpectedBonusValue == 10 && !analysis.DistrictInstance &&
+          analysis.CollectionIndex.IteratorIndex == 6 && score() == 25 * 256,
+          "unit bonus from district alone, across holes through the inclusive last slot");
+    ai.evaluators.front().Execute(0);
+    int best{};
+    check(ai.GetBestBuilding(best, true, false) == 0 && best == 25 * 256 && !changes.size() &&
+          !f.gameplay.calls && f.queue.IsEmpty(), "production bonuses reach the building bid without orders or rolls");
+    state.type = 0;
+    check(score() == 15 * 256 && f.zone_player.Remove(work.id), "district type requirement reads current state");
+    f.record.buildings.entries[1].location = -1;
+    workshop.SetIsIsWonder(true);
+    check(score() == 15 * 256, "wonder requirement compares the candidate city ID");
+
+    CityHasBuildingRequirement building;
+    using Data = std::unique_ptr<const GameRequirementAnalysis::AnalysisData>;
+    const Data original(building.InitializeData({{"BuildingType", "BUILDING_WORKSHOP"}}, {}));
+    check(bool(original), "workshop requirement resolves");
+    const Data copy(building.clone(original.get()));
+    analysis.City = &f.record;
+    check(!building.MeetsRequirement(analysis, nullptr, changes) && !building.InitializeData({}, {}) &&
+          !building.InitializeData({{"BuildingType", "UNKNOWN"}}, {}) &&
+          copy != original && !building.MeetsRequirement(analysis, copy.get(), changes), "missing building or other city");
+    analysis.CityId = f.record.GetComponentID();
+    check(building.MeetsRequirement(analysis, copy.get(), changes), "clone keeps the resolved building");
+    analysis.Player = nullptr;
+    analysis.District = GameCore::DistrictTypes{1};
+    PlayerDistrictsAnalyzer districts;
+    districts.Reset(analysis);
+    check(districts.GetNext(analysis) && !analysis.DistrictInstance && !districts.GetNext(analysis),
+          "district type alone yields a single hypothetical subject");
+    analysis.District = GameCore::DistrictTypes{-1};
+    analysis.CollectionIndex.IteratorIndex = 7;
+    districts.Reset(analysis);
+    check(!districts.GetNext(analysis) && analysis.CollectionIndex.IteratorIndex == 7,
+          "without player or district type reset leaves the cursor alone");
+    defs.active.effects = nullptr;
+    global.m_buildingModifiers = nullptr;
+}
+
+void districtRequirements() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::DistrictTypes;
+    using GameCore::Utilities::MakeHash;
+    using Data = std::unique_ptr<const GameRequirementAnalysis::AnalysisData>;
+    UnitDefinitions defs;
+    auto& hub = defs.append(GetDistrictDefinitions(), [](auto& row) { row.SetDistrictType("DISTRICT_COMMERCIAL_HUB"); });
+    auto& unique = defs.append(GetDistrictDefinitions(), [](auto& row) { row.SetDistrictType("DISTRICT_SUGUBA"); });
+    GameCore::Definition::DistrictReplace link;
+    link.SetReplacementDistrictReference(&unique);
+    hub.m_ReplacedByCollection.push_back(&link);
+    Fixture f;
+    MinorCityCenter city(f);
+    f.defs.districts.push_back({hub.GetTypeHash()});
+    f.defs.districts[1].replaced_by.push_back(2);
+    f.defs.districts.push_back({unique.GetTypeHash()});
+    f.zones[0].internal = true;
+    f.zones[1].requires_population = true;
+    py::DistrictState state{1};
+    DistrictWork work{state, f.local.center + 1};
+    GameCore::District::Instance district(work, nullptr);
+    district.ResetYieldLists(3);
+    DistrictYields yields{f.rules, state, *f.map.GetPlot(work.plot)};
+    work.native = &district;
+    work.yields = &yields;
+    state.instance = &work;
+    f.zoning.districts.push_back(&work);
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    const GameEffects::ArgumentList type{{"DistrictType", "DISTRICT_COMMERCIAL_HUB"}};
+    const GameEffects::ArgumentList high{{"Amount", "4"}, {"YieldType", "YIELD_GOLD"},
+                                         {"DistrictType", "DISTRICT_COMMERCIAL_HUB"}};
+    CityHasDistrictRequirement has;
+    CityHasDistrictsRequirement count;
+    CityHasGoodDistrictRequirement good;
+    const Data unknown(has.InitializeData({}, {}));
+    const Data required(has.InitializeData({}, type));
+    const Data number(count.InitializeData({{"Amount", "1"}}, {}));
+    const Data quality(good.InitializeData({}, high));
+    check(unknown && required && number && quality && !count.InitializeData({}, {}) &&
+          !good.InitializeData({}, type) && !good.InitializeData({}, {{"YieldType", "YIELD_GOLD"}}),
+          "district type retains the unknown sentinel, adjacency needs both definitions");
+    const Data typed(has.clone(required.get())), one(count.clone(number.get())), four(good.clone(quality.get()));
+    check(!has.MeetsRequirement(analysis, typed.get(), changes) && !count.MeetsRequirement(analysis, one.get(), changes) &&
+          !good.MeetsRequirement(analysis, four.get(), changes), "district requirements need a city");
+    analysis.City = &f.record;
+    check(!has.MeetsRequirement(analysis, unknown.get(), changes) && !has.MeetsRequirement(analysis, typed.get(), changes) &&
+          !count.MeetsRequirement(analysis, one.get(), changes), "incomplete commercial hub");
+    for (int candidate : {1, 2}) {
+        analysis.District = DistrictTypes(candidate);
+        check(has.MeetsRequirement(analysis, typed.get(), changes), "planned base or replacement satisfies district type");
+    }
+    analysis.District = DistrictTypes{-1};
+    state.complete = true;
+    state.pillaged = true;
+    check(has.MeetsRequirement(analysis, typed.get(), changes) && count.MeetsRequirement(analysis, one.get(), changes),
+          "completed pillaged specialty still counts");
+    f.zones[1].internal = true;
+    check(!count.MeetsRequirement(analysis, one.get(), changes), "internal districts excluded");
+    f.zones[1].internal = false;
+    state.pillaged = false;
+    yields.ChangeBaseYieldChange(2, 3);
+    yields.ChangeAdjacencyYieldModifier(2, 100);
+    check(yields.GetAdjacencyYield(2, true) == 6 && !good.MeetsRequirement(analysis, four.get(), changes) &&
+          !analysis.DistrictInstance, "unmodified gold adjacency below four");
+    yields.ChangeBaseYieldChange(2, 1);
+    check(good.MeetsRequirement(analysis, four.get(), changes) && analysis.DistrictInstance == &district,
+          "threshold equality publishes the actual district");
+    state.pillaged = true;
+    check(!good.MeetsRequirement(analysis, four.get(), changes) && analysis.DistrictInstance == &district,
+          "failure leaves the prior district pointer intact");
+
+    GameEffects::ObjectPool objects;
+    Modifiers::EffectBindings bindings;
+    auto factory = std::make_shared<Modifiers::EffectFactory>();
+    factory->type = MakeHash("EFFECT_ADJUST_CITY_PRODUCTION_BUILDING");
+    bindings.modifiers.effects.push_back(factory);
+    bindings.modifiers.rows.push_back({MakeHash("COLLECTION_OWNER"), factory->type, MakeHash("OWNER_PRODUCTION")});
+    GameEffects::Instance effects(objects, std::move(bindings));
+    defs.active.effects = &effects;
+    auto& system = effects.GetRequirementSystem();
+    const auto add = [&](const char* id, const char* key, const GameEffects::ArgumentList& args) {
+        auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(id, MakeHash(key));
+        leaf->arguments = args;
+        system.AddRequirementDefinition(leaf);
+    };
+    add("HUB", "REQUIREMENT_CITY_HAS_DISTRICT", type);
+    add("ONE", "REQUIREMENT_CITY_HAS_X_SPECIALTY_DISTRICTS", {{"Amount", "1"}});
+    add("GOLD", "REQUIREMENT_CITY_HAS_HIGH_ADJACENCY_DISTRICT", high);
+    system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        std::vector<std::string>{"HUB", "ONE", "GOLD"}, "HUB_REQUIREMENTS", MakeHash("REQUIREMENTSET_TEST_ALL")));
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    definition->id = "HUB_BONUS";
+    definition->type = MakeHash("OWNER_PRODUCTION");
+    definition->subject_set = "HUB_REQUIREMENTS";
+    definition->arguments.emplace_back("Amount", "2");
+    ModifierAnalyzer mod;
+    analysis.DistrictInstance = nullptr;
+    analysis.StartTurn = 1;
+    analysis.TimeHorizon = 11;
+    check(defs.catalog.global_ai.GetEffectAnalyzer().InitializeModifierAnalysis(
+              std::make_shared<Modifiers::DefinitionRef>(definition), mod) &&
+          GameEffectAnalyzer::AnalyzeModifier(analysis, mod, changes) && !analysis.ExpectedBonusValue,
+          "cached owner set rejects pillaged adjacency");
+    state.pillaged = false;
+    check(GameEffectAnalyzer::AnalyzeModifier(analysis, mod, changes) && analysis.ExpectedBonusValue == 10 &&
+          analysis.DistrictInstance == &district && !changes.size() && !f.gameplay.calls,
+          "repaired district enables owner production through all three requirements");
+    defs.active.effects = nullptr;
 }
 
 void buildingValues() {
@@ -9255,6 +9535,8 @@ int main() {
     cultureTurns();
     harvestValues();
     luxuryValues();
+    productionModifiers();
+    districtRequirements();
     buildingValues();
     districtValues();
     decodeTrigger();

@@ -1,31 +1,20 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameRequirementAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class CityHasGoodDistrictRequirement : public GameCore::AI::GameRequirementAnalysis {
+class CityHasGoodDistrictRequirement : public GameRequirementAnalysis {
 public:
-    class DistrictData;
-    // XP2 declaration 0x20eec00
-    // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    // XP2 declaration 0x20eed80
-    // DWARF: virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr baseData, GameCore::AI::AiMapChanges & changes) const;
-    // XP2 declaration 0x20eedf0
-    // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
+    struct DistrictData;
+    DataPtr InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList& newArguments) const override;
+    bool MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const override;
+    DataPtr clone(DataPtr data) const override;
 };
 
-class CityHasGoodDistrictRequirement::DistrictData : public GameCore::AI::GameRequirementAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20f32e0
+struct CityHasGoodDistrictRequirement::DistrictData : public GameRequirementAnalysis::AnalysisData {
     DistrictData();
-    // XP2 declaration 0x20f3a00
-    virtual ~DistrictData();
-private:
+    ~DistrictData() override;
     GameCore::DistrictTypes m_district;  // 0x8
     GameCore::YieldTypes m_yield;  // 0xc
     int m_amount;  // 0x10

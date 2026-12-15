@@ -1101,14 +1101,19 @@ void influenceModifiers() {
     yield->SetYieldType("YIELD_CULTURE");
     yield->SetDefaultValue(1);
     const_cast<def::YieldCollection&>(rows::GetYieldDefinitions()).push_back(std::move(yield));
+    auto production = std::make_unique<def::Yield>();
+    production->SetCollectionIndex(1);
+    production->SetYieldType("YIELD_PRODUCTION");
+    production->SetDefaultValue(1);
+    const_cast<def::YieldCollection&>(rows::GetYieldDefinitions()).push_back(std::move(production));
     auto& buildings = const_cast<def::BuildingCollection&>(rows::GetBuildingDefinitions());
-    for (auto name : {"BUILDING_AMPHITHEATER", "BUILDING_MUSEUM_ART", "BUILDING_MUSEUM_ARTIFACT"}) {
+    for (auto name : {"BUILDING_AMPHITHEATER", "BUILDING_MUSEUM_ART", "BUILDING_MUSEUM_ARTIFACT", "BUILDING_WORKSHOP"}) {
         auto row = std::make_unique<def::Building>();
         row->SetCollectionIndex(buildings.GetCount());
         row->SetBuildingType(name);
         buildings.push_back(std::move(row));
     }
-    capital.buildings.entries.assign(3, {});
+    capital.buildings.entries.assign(4, {});
     using Tags = GameCore::Tag::Repository;
     constexpr auto tokens = "REQUIREMENT_PLAYER_HAS_GIVEN_INFLUENCE_TOKENS";
     constexpr auto suzerain = "REQUIREMENT_PLAYER_IS_SUZERAIN";
@@ -1147,6 +1152,10 @@ void influenceModifiers() {
     dynamic(capitalYield, "COLLECTION_PLAYER_CAPITAL_CITY", "EFFECT_ADJUST_CITY_YIELD_CHANGE");
     dynamic(buildingYield, "COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_BUILDING_YIELD_CHANGE");
     dynamic(housing, "COLLECTION_OWNER", "EFFECT_ADJUST_CITIES_FRESHWATER_HOUSING_BONUS");
+    constexpr auto capitalProduction = "MODIFIER_PLAYER_CAPITAL_CITY_ADJUST_BUILDING_PRODUCTION";
+    constexpr auto districtProduction = "MODIFIER_PLAYER_CITIES_ADJUST_DISTRICT_PRODUCTION_CHANGE";
+    dynamic(capitalProduction, "COLLECTION_PLAYER_CAPITAL_CITY", "EFFECT_ADJUST_CITY_PRODUCTION_BUILDING");
+    dynamic(districtProduction, "COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_CITY_PRODUCTION_DISTRICT");
     GameEffects::Instance effects(objects, std::move(bindings));
     active.game.effects = &effects;
     auto& requirements = effects.GetRequirementSystem();
@@ -1195,6 +1204,21 @@ void influenceModifiers() {
     constexpr auto freshWater = "MINOR_CIV_MOHENJO_DARO_CITIES_FRESHWATER_HOUSING_BONUS";
     modifier("MINOR_CIV_MOHENJO_DARO_UNIQUE_INFLUENCE_BONUS", attach, "PLAYER_IS_SUZERAIN", {{"ModifierId", freshWater}});
     modifier(freshWater, housing, "", {{"HasBonus", "1"}});
+
+    // Industrial trait rows are valued separately from the cultural leader above.
+    constexpr auto small = "MINOR_CIV_INDUSTRIAL_SMALL_INFLUENCE_BONUS_BUILDING";
+    constexpr auto medium = "MINOR_CIV_INDUSTRIAL_MEDIUM_INFLUENCE_BONUS_DISTRICT";
+    constexpr auto forCapital = "MINOR_CIV_INDUSTRIAL_BUILDING_PRODUCTION_FOR_CAPITAL";
+    constexpr auto forWorkshop = "MINOR_CIV_INDUSTRIAL_DISTRICT_PRODUCTION_FOR_WORKSHOP";
+    auto workshop = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "REQUIRES_CITY_HAS_WORKSHOP", MakeHash("REQUIREMENT_CITY_HAS_BUILDING"));
+    workshop->arguments.emplace_back("BuildingType", "BUILDING_WORKSHOP");
+    requirements.AddRequirementDefinition(workshop);
+    set("BUILDING_IS_WORKSHOP", {"REQUIRES_CITY_HAS_WORKSHOP"});
+    modifier(small, attach, "PLAYER_HAS_SMALL_INFLUENCE", {{"ModifierId", forCapital}});
+    modifier(medium, attach, "PLAYER_HAS_MEDIUM_INFLUENCE", {{"ModifierId", forWorkshop}});
+    modifier(forCapital, capitalProduction, "", {{"Amount", "2"}});
+    modifier(forWorkshop, districtProduction, "BUILDING_IS_WORKSHOP", {{"Amount", "2"}});
 
     global.Initialize();
     global.m_valueHorizons = {10, 30, 50, 20};
@@ -1260,6 +1284,23 @@ void influenceModifiers() {
     const auto draws = f.gameplay.GetCallCount();
     const auto value = [&](int count) { return ValueManager::InfluenceValue(count, 0, 0, 11, owner, other, &mods); };
     check(value(0) == FixedPoint{0} && value(1) == FixedPoint{20}, "first projected envoy gives capital culture");
+    GlobalAi::ModList industrial;
+    industrial.reserve(2);
+    for (const auto* id : {small, medium}) {
+        const auto definition = effects.GetModifierSystem().GetModifierDefinition(id);
+        check(definition && global.GetEffectAnalyzer().InitializeModifierAnalysis(
+                  std::make_shared<Modifiers::DefinitionRef>(definition), industrial.emplace_back()),
+              "industrial influence attaches its production modifier");
+    }
+    const auto industrialValue = [&](int count) {
+        return ValueManager::InfluenceValue(count, 0, 0, 11, owner, other, &industrial);
+    };
+    check(industrialValue(0) == FixedPoint{0} && industrialValue(1) == FixedPoint{10} &&
+          industrialValue(3) == FixedPoint{10}, "industrial capital bonus, no workshop");
+    capital.buildings.SetBuildingLocation(3, 0);
+    check(industrialValue(2) == FixedPoint{10} && industrialValue(3) == FixedPoint{15},
+          "third projected envoy activates workshop district production");
+    capital.buildings.SetBuildingLocation(3, -1);
     envoys.SetTokensReceived(5, 0, 1);
     check(value(1) == FixedPoint{20} && value(2) == FixedPoint{30}, "missing amphitheater gives half value at three");
     capital.buildings.SetBuildingLocation(0, 0);
