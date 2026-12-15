@@ -180,6 +180,7 @@ Instance::Instance(ObjectPool& pool, Simulation::Modifiers::EffectBindings bindi
     Simulation::Modifiers::Collections::RegisterCombatCollections(bindings_.modifiers, GetCombatProposals());
     if (auto* grants = bindings_.unit_grants) {
         units_ = std::make_shared<Simulation::Modifiers::UnitServices>(*this, *grants);
+        units_->objects = bindings_.objects;
         grants->unit_services = units_;
         for (auto& [owner, player] : grants->players)
             for (auto& unit : player.units.Native()) unit.unit_services = units_;

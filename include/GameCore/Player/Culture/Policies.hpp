@@ -251,12 +251,6 @@ struct PlayerPolicies;
 // Read-only, synchronous observer. ID is a policy, government, or none for SlotsBuilt.
 using Observer = std::function<void(const PlayerPolicies&, Signal, std::int32_t)>;
 
-// Resolved arguments for granting and replacing single slot types.
-struct SlotArguments {
-    SlotType type = none, added = none, replaced = none;
-    bool replaces_all = false;
-};
-
 struct SlotTarget {
     PlayerPolicies& policies;
     const Context& context;

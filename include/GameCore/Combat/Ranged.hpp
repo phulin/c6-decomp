@@ -90,8 +90,6 @@ struct Actor {
     [[nodiscard]] bool IsSuicide() const;
     std::vector<Id>& points_per_kill = xp.state.unit.points_per_kill;
     std::vector<Id>& points_per_strength = xp.state.unit.points_per_strength;
-    void ChangeBonusPointsPerKill(Id person_class, Id delta);
-    void ChangeBonusPointsPerKillStrength(Id person_class, Id delta);
     [[nodiscard]] Id GetBonusPointsPerKill(Id person_class) const;
     [[nodiscard]] Id GetBonusPointsPerKillStrength(Id person_class) const;
     [[nodiscard]] Id GetEra(const Initialization::StartingGrants&) const;

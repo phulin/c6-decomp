@@ -683,9 +683,8 @@ void technology() {
     const auto& techs = f.grants.State(1).techs;
     expect(techs.acquired == std::vector<bool>{true, true, false} && f.gameplay.calls == 2,
            "snapshot excludes newly eligible technologies");
-    GrantPlayerRandomTechnology grant{1};
-    expect(!grant(f.hut, {-1}) && grant(f.hut, {1}) && techs.acquired[2] &&
-           f.gameplay.calls == 3, "new technology eligible on next grant");
+    f.hut.GrantRandomTechs(1, 1);
+    expect(techs.acquired[2] && f.gameplay.calls == 3, "new technology eligible on next grant");
 }
 
 void strategic() {

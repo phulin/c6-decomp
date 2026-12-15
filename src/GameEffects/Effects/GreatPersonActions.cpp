@@ -1,3 +1,6 @@
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameEffects/Effects/GreatPersonActions.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -6,7 +9,7 @@
 
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Player/Elimination.hpp"
-#include "GameEffects/Effects/Player.hpp"
+#include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/City/Training.hpp"
@@ -36,48 +39,63 @@ const PlotYield::Plot* city_state(CityStateAction action, const ActionUnit* unit
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x24d14d0
+BecomeCitySuzerain::BecomeCitySuzerain() = default;
+
 // Linux XP2 RVA 0x235e740
-bool BecomeCitySuzerain::Initialize(bool remove) {
-    remove_others = remove;
+bool BecomeCitySuzerain::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bRemoveOthers = args.GetBooleanValue("RemoveOthers", false);
     return true;
 }
 
 // Linux XP2 RVA 0x235e7a0
-bool BecomeCitySuzerain::Apply(Simulation::GreatPeople::CityStateAction action, const Simulation::GreatPeople::ActionUnit* unit) const {
-    const auto* tile = Simulation::GreatPeople::city_state(action, unit);
+bool BecomeCitySuzerain::Apply(UnitReference unit) {
+    auto services = unit ? unit->unit_services.lock() : nullptr;
+    if (!services || !services->objects) return false;
+    auto* orders = services->grants.game.GetSignals().envoys;
+    if (!orders) return false;
+    const auto* tile = Simulation::GreatPeople::city_state({*services->objects, *orders}, unit);
     if (!tile) return false;
-    const auto target = tile->GetOwner();
-    action.orders.GrantPlayerSuzerainship(target, unit->GetOwner());
-    if (remove_others) action.orders.RemoveNonSuzerainTokens(target);
+    const auto sender = unit->GetOwner(), recipient = tile->GetOwner();
+    orders->GrantPlayerSuzerainship(recipient, sender);
+    if (m_bRemoveOthers) orders->RemoveNonSuzerainTokens(recipient);
     return true;
 }
 
 // Linux XP2 RVA 0x235e890
-bool BecomeCitySuzerain::Remove() const { return false; }
+bool BecomeCitySuzerain::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x235e8a0
 bool BecomeCitySuzerain::SupportsRemove() const { return false; }
 
+// Linux XP2 RVA 0x24e5ad0
+GrantFreeEnvoysHere::GrantFreeEnvoysHere() = default;
+
 // Linux XP2 RVA 0x236a9b0
-bool GrantFreeEnvoysHere::Initialize(Simulation::GreatPeople::Id amount_q8) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+bool GrantFreeEnvoysHere::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236aa30
-bool GrantFreeEnvoysHere::Apply(Simulation::GreatPeople::CityStateAction action, const Simulation::GreatPeople::ActionUnit* unit) const {
-    const auto* tile = Simulation::GreatPeople::city_state(action, unit);
+bool GrantFreeEnvoysHere::Apply(UnitReference unit) {
+    auto services = unit ? unit->unit_services.lock() : nullptr;
+    if (!services || !services->objects) return false;
+    auto* orders = services->grants.game.GetSignals().envoys;
+    if (!orders) return false;
+    const auto* tile = Simulation::GreatPeople::city_state({*services->objects, *orders}, unit);
     if (!tile) return false;
     const auto sender = unit->GetOwner(), recipient = tile->GetOwner();
-    auto& orders = action.orders;
-    auto& influence = orders.players.at(sender).influence;
-    for (Simulation::GreatPeople::Id i = 0; i < amount; ++i)
-        (void)influence.GiveFreeTokenToPlayer(orders.Owner(sender), orders.Target(recipient, sender), orders);
+    auto& influence = orders->players.at(sender).influence;
+    for (int i = 0; i < m_Amount; ++i)
+        (void)influence.GiveFreeTokenToPlayer(orders->Owner(sender), orders->Target(recipient, sender), *orders);
     return true;
 }
 
 // Linux XP2 RVA 0x236ab20
-bool GrantFreeEnvoysHere::Remove() const { return false; }
+bool GrantFreeEnvoysHere::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x236ab30
 bool GrantFreeEnvoysHere::SupportsRemove() const { return false; }
@@ -144,21 +162,30 @@ bool GrantUnitByClassAndApplyAbility::Remove() const { return false; }
 // Linux XP2 RVA 0x236dd70
 bool GrantUnitByClassAndApplyAbility::SupportsRemove() const { return false; }
 
+// Linux XP2 RVA 0x24f0a70
+GrantUnitInEachDistrict::GrantUnitInEachDistrict() = default;
+
 // Linux XP2 RVA 0x236e060
-bool GrantUnitInEachDistrict::Initialize(Simulation::GreatPeople::Id type, bool ignore, bool unique) {
-    ignore_defensible = ignore;
-    unit_type = type;
-    unique_override = unique;
+bool GrantUnitInEachDistrict::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bIgnoreCenter = args.GetBooleanValue("IgnoreDefensible", true);
+    m_UnitType = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
+    m_UniqueOverride = args.GetBooleanValue("UniqueOverride", false);
     return true;
 }
 
 // Linux XP2 RVA 0x236e130
-bool GrantUnitInEachDistrict::Apply(const Simulation::GreatPeople::DistrictGrant& data, const Simulation::GreatPeople::ActionUnit& unit) const {
-    auto& grants = data.objects.world.grants;
-    const auto owner = unit.GetOwner();
-    const auto type = owner != -1 && unique_override ? grants.State(owner).GetBuildUnit(unit_type) : unit_type;
+bool GrantUnitInEachDistrict::Apply(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services || !services->district_grant) return false;
+    const auto& data = *services->district_grant;
+    auto& grants = services->grants;
+    const auto owner = unit->GetOwner();
+    const auto type = owner != -1 && m_UniqueOverride ? grants.State(owner).GetBuildUnit(int(m_UnitType)) : int(m_UnitType);
+    (void)GameCore::Definitions::GetUnitDefinitions().Find(unsigned(m_UnitType));
     const auto& rules = data.objects.plots;
-    const auto* plot = unit.GetPlot(rules.map);
+    const auto* plot = unit->GetPlot(rules.map);
     if (!plot) return true;
     const auto key = Simulation::TeleportOperations::GetOwningCity(rules.plots.at(plot->index));
     if (!key.IsValid()) return true;
@@ -166,11 +193,11 @@ bool GrantUnitInEachDistrict::Apply(const Simulation::GreatPeople::DistrictGrant
     if (!city) return true;
     for (auto id : city->districts) {
         const auto* district = city->districts.GetDistrictByID(id);
-        const bool own = city->GetOwner() == unit.GetOwner();
+        const bool own = city->GetOwner() == unit->GetOwner();
         if (!district || !district->IsComplete()) continue;
         const bool defensible = district->combat ? Simulation::DistrictConstruction::IsDefensible(*district)
                                                   : district->state.defensible;
-        if (defensible && ignore_defensible) continue;
+        if (defensible && m_bIgnoreCenter) continue;
         if (data.garrisoned(*district) || own) continue;
         const auto* site = district->GetPlot(rules.map);
         if (!site || !site->location.IsValid() || rules.plots.at(site->index).GetWonderType() != -1) continue;
@@ -182,7 +209,7 @@ bool GrantUnitInEachDistrict::Apply(const Simulation::GreatPeople::DistrictGrant
 }
 
 // Linux XP2 RVA 0x236e370
-bool GrantUnitInEachDistrict::Remove() const { return false; }
+bool GrantUnitInEachDistrict::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x236e380
 bool GrantUnitInEachDistrict::SupportsRemove() const { return false; }
@@ -223,41 +250,11 @@ const char* BecomeCitySuzerain::GetTypeName() { return "EFFECT_BECOME_CITY_SUZER
 // Linux XP2 RVA 0x235e730
 void BecomeCitySuzerain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24d14d0
-void BecomeCitySuzerain::Construct() {
-    /* XP2 assembly
-    0x24d14d0: push   rbx
-    0x24d14d1: mov    rbx,rdi
-    0x24d14d4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24d14d9: mov    rax,QWORD PTR [rip+0x1643bf8]        # 3b150d8 <vtable for GameEffects::Effects::BecomeCitySuzerain+0xcf820>
-    0x24d14e0: add    rax,0x10
-    0x24d14e4: mov    QWORD PTR [rbx],rax
-    0x24d14e7: pop    rbx
-    0x24d14e8: ret
-    */
-    ::xp2::unimplemented(0x24d14d0);
-}
-
 // Linux XP2 RVA 0x236a990
 const char* GrantFreeEnvoysHere::GetTypeName() { return "EFFECT_GRANT_FREE_ENVOYS_HERE"; }
 
 // Linux XP2 RVA 0x236a9a0
 void GrantFreeEnvoysHere::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24e5ad0
-void GrantFreeEnvoysHere::Construct() {
-    /* XP2 assembly
-    0x24e5ad0: push   rbx
-    0x24e5ad1: mov    rbx,rdi
-    0x24e5ad4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24e5ad9: mov    rax,QWORD PTR [rip+0x162de10]        # 3b138f0 <vtable for GameEffects::Effects::GrantFreeEnvoysHere+0xcb678>
-    0x24e5ae0: add    rax,0x10
-    0x24e5ae4: mov    QWORD PTR [rbx],rax
-    0x24e5ae7: pop    rbx
-    0x24e5ae8: ret
-    */
-    ::xp2::unimplemented(0x24e5ad0);
-}
 
 // Linux XP2 RVA 0x236d8e0
 const char* GrantUnitByClassAndApplyAbility::GetTypeName() { return "EFFECT_GRANT_UNIT_OF_CLASS_AND_APPLY_ABILITY"; }
@@ -300,21 +297,6 @@ void GrantUnitInEachDistrict::GetTypeInfo(GameEffects::TypeInfo& info) {
         .Description("Whether or not to override with unique units")
         .ArgumentType("bool")
         .DefaultValue("False");
-}
-
-// XP2 pending 0x24f0a70
-void GrantUnitInEachDistrict::Construct() {
-    /* XP2 assembly
-    0x24f0a70: push   rbx
-    0x24f0a71: mov    rbx,rdi
-    0x24f0a74: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24f0a79: mov    rax,QWORD PTR [rip+0x161e500]        # 3b0ef80 <vtable for GameEffects::Effects::GrantUnitInEachDistrict+0xc5978>
-    0x24f0a80: add    rax,0x10
-    0x24f0a84: mov    QWORD PTR [rbx],rax
-    0x24f0a87: pop    rbx
-    0x24f0a88: ret
-    */
-    ::xp2::unimplemented(0x24f0a70);
 }
 
 // Linux XP2 RVA 0x2372100

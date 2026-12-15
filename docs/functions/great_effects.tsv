@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x2346cf0	GameEffects::Effects::AdjustCityHappinessGreatPerson::Initialize	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	Resolved argument processor values.
+0x2346cf0	GameEffects::Effects::AdjustCityHappinessGreatPerson::Initialize	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
 0x2346de0	GameEffects::Effects::AdjustCityHappinessGreatPerson::Apply	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
 0x2346e10	GameEffects::Effects::AdjustCityHappinessGreatPerson::Remove	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
 0x234cf90	GameEffects::Effects::AdjustGreatPersonGuarantee::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	GreatPersonClassType then EraType. Unknown or absent names resolve to -1.
@@ -21,19 +21,19 @@ rva	implementation	test	status	limits
 0x234e7c0	GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x234e840	GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	EditGreatPeoplePoints()->ChangeFreeGreatPersonPoints receives Amount.
 0x234e860	GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	EditGreatPeoplePoints()->ChangeFreeGreatPersonPoints receives the 32-bit negation of Amount.
-0x2352b10	GameEffects::Effects::AdjustPlayerYieldModifierPerEarnedGreatPerson::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
+0x2352b10	GameEffects::Effects::AdjustPlayerYieldModifierPerEarnedGreatPerson::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
 0x2352bd0	GameEffects::Effects::AdjustPlayerYieldModifierPerEarnedGreatPerson::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
 0x2352c20	GameEffects::Effects::AdjustPlayerYieldModifierPerEarnedGreatPerson::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
-0x2357d60	GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKill::Initialize	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	Resolved argument processor values.
+0x2357d60	GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKill::Initialize	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
 0x2357e20	GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKill::Apply	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	-
 0x2357e40	GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKill::Remove	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	-
-0x2357e80	GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKillStrength::Initialize	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	Resolved argument processor values.
+0x2357e80	GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKillStrength::Initialize	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
 0x2357f40	GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKillStrength::Apply	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	-
 0x2357f60	GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKillStrength::Remove	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	-
 0x2357fa0	GameEffects::Effects::AdjustUnitGreatPersonCharges::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Signed Q8 Amount through UnitEffect. Rejected charge underflow still returns true.
 0x2358020	GameEffects::Effects::AdjustUnitGreatPersonCharges::Apply	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Signed Q8 Amount through UnitEffect. Rejected charge underflow still returns true.
 0x2358040	GameEffects::Effects::AdjustUnitGreatPersonCharges::Remove	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Signed Q8 Amount through UnitEffect. Rejected charge underflow still returns true.
-0x236ab60	GameEffects::Effects::GrantFreeGreatPersonClassInCity::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	Resolved argument processor values.
+0x236ab60	GameEffects::Effects::GrantFreeGreatPersonClassInCity::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
 0x236ac20	GameEffects::Effects::GrantFreeGreatPersonClassInCity::Apply	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	Live owner and grant manager. Spawn and placement use the grant bindings.
 0x236ac80	GameEffects::Effects::GrantFreeGreatPersonClassInCity::Remove	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	-
 0x236ac90	GameEffects::Effects::GrantFreeGreatPersonClassInCity::SupportsRemove	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	-
@@ -54,4 +54,4 @@ rva	implementation	test	status	limits
 0x2579cf0	GameEffects::Effects::AdjustCityGreatPersonPointsModifier::AdjustCityGreatPersonPointsModifier	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	CityEffect base and native member construction via EffectFactory.
 0x2581ed0	GameEffects::Effects::AdjustDistrictGreatPersonPoints::AdjustDistrictGreatPersonPoints	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	DistrictEffect base and native member construction via EffectFactory.
 0x25f9410	GameEffects::Effects::AdjustNoGreatPersonPoints::AdjustNoGreatPersonPoints	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	PlayerEffect base and native member construction via EffectFactory.
-0x2c29160	Simulation::RangedOperations::Actor::ChangeBonusPointsPerKillStrength	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	Caller sizes the indexed counters.
+0x2c29160	GameCore::Unit::Instance::ChangeBonusPointsPerKillStrength	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	Caller sizes the indexed counters.

@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Happiness.hpp"
 #include "GameEffects/Effects/GreatPeople.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -10,12 +11,11 @@
 
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/GreatPeople/Grants.hpp"
-#include "GameEffects/Effects/Player.hpp"
-#include "GameCore/Combat/Ranged.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace Simulation::GreatPeople {
 namespace {
-using PlayerEffects::AsInt;
 
 Int negate(Int amount) {
     return Int(0u - std::uint32_t(amount));
@@ -26,22 +26,31 @@ Int negate(Int amount) {
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x24a60d0
+AdjustPlayerYieldModifierPerEarnedGreatPerson::AdjustPlayerYieldModifierPerEarnedGreatPerson() = default;
+
 // Linux XP2 RVA 0x2352b10
-bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Initialize(Simulation::GreatPeople::Int yield_type, Simulation::GreatPeople::Q8 amount_q8) {
-    yield = yield_type;
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), 0));
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2352bd0
-bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Apply(GameCore::Player::GreatPeoplePoints& points) const {
-    points.ChangeYieldModifierPerEarnedGreatPerson(yield, amount * 256);
+bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Apply(PlayerReference player) {
+    auto* points = player->EditGreatPeoplePoints();
+    if (!points) return false;
+    points->ChangeYieldModifierPerEarnedGreatPerson(int(m_Yield), GameCore::FixedPoint(m_Amount).GetRaw());
     return true;
 }
 
 // Linux XP2 RVA 0x2352c20
-bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Remove(GameCore::Player::GreatPeoplePoints& points) const {
-    points.ChangeYieldModifierPerEarnedGreatPerson(yield, Simulation::GreatPeople::negate(amount * 256));
+bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Remove(PlayerReference player) {
+    auto* points = player->EditGreatPeoplePoints();
+    if (!points) return false;
+    points->ChangeYieldModifierPerEarnedGreatPerson(int(m_Yield), GameCore::FixedPoint(Simulation::GreatPeople::negate(m_Amount)).GetRaw());
     return true;
 }
 
@@ -228,21 +237,28 @@ bool AdjustGreatPersonGuarantee::Remove(PlayerReference) {
 // Linux XP2 RVA 0x234d090
 bool AdjustGreatPersonGuarantee::SupportsRemove() const { return false; }
 
+// Linux XP2 RVA 0x24e6030
+GrantFreeGreatPersonClassInCity::GrantFreeGreatPersonClassInCity() = default;
+
 // Linux XP2 RVA 0x236ab60
-bool GrantFreeGreatPersonClassInCity::Initialize(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount_q8) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
-    person_class = type;
+bool GrantFreeGreatPersonClassInCity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_GreatPersonClassType = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x236ac20
-bool GrantFreeGreatPersonClassInCity::Apply(GameCore::Game::GreatPeople& game, const GameCore::City::Instance& city) const {
-    for (Simulation::GreatPeople::Int i = 0; i < amount; ++i) game.AwardFreePersonByClass(city.GetOwner(), person_class);
+bool GrantFreeGreatPersonClassInCity::Apply(CityReference city) {
+    auto& people = GameCore::Game::GreatPeople::Edit();
+    for (int i = 0; i < m_Amount; ++i)
+        people.AwardFreePersonByClass(city->GetOwner(), int(m_GreatPersonClassType));
     return true;
 }
 
 // Linux XP2 RVA 0x236ac80
-bool GrantFreeGreatPersonClassInCity::Remove() const { return false; }
+bool GrantFreeGreatPersonClassInCity::Remove(CityReference) { return false; }
 
 // Linux XP2 RVA 0x236ac90
 bool GrantFreeGreatPersonClassInCity::SupportsRemove() const { return false; }
@@ -269,23 +285,33 @@ bool AdjustCityGreatPersonPointsModifier::Remove(CityReference city) {
     return true;
 }
 
+// Linux XP2 RVA 0x2473d10
+AdjustCityHappinessGreatPerson::AdjustCityHappinessGreatPerson() = default;
+
 // Linux XP2 RVA 0x2346cf0
-bool AdjustCityHappinessGreatPerson::Initialize(Simulation::Happiness state, Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount_q8) {
-    level = state;
-    person_class = type;
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+bool AdjustCityHappinessGreatPerson::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eHappiness = GameCore::HappinessTypes(
+        args.GetDefinitionIndex("HappinessType", GameCore::Definitions::GetHappinessDefinitions(), -1));
+    m_eGreatPersonClassType = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2346de0
-bool AdjustCityHappinessGreatPerson::Apply(Simulation::CityYields& city) const {
-    city.AddCityHappinessModifier(level, Simulation::GreatPeople::none, person_class, 0, amount);
+bool AdjustCityHappinessGreatPerson::Apply(CityReference city) {
+    if (!city->yields) return false;
+    city->yields->AddCityHappinessModifier(Simulation::Happiness(m_eHappiness), -1,
+        int(m_eGreatPersonClassType), 0, m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x2346e10
-bool AdjustCityHappinessGreatPerson::Remove(Simulation::CityYields& city) const {
-    city.RemoveCityHappinessModifier(level, Simulation::GreatPeople::none, person_class, 0, amount);
+bool AdjustCityHappinessGreatPerson::Remove(CityReference city) {
+    if (!city->yields) return false;
+    city->yields->RemoveCityHappinessModifier(Simulation::Happiness(m_eHappiness), -1,
+        int(m_eGreatPersonClassType), 0, m_iAmount);
     return true;
 }
 
@@ -343,41 +369,51 @@ bool AdjustUnitGreatPersonCharges::Remove(UnitReference unit) {
     return true;
 }
 
+// Linux XP2 RVA 0x24bb2b0
+AdjustUnitGreatPeoplePointsPerKill::AdjustUnitGreatPeoplePointsPerKill() = default;
+
 // Linux XP2 RVA 0x2357d60
-bool AdjustUnitGreatPeoplePointsPerKill::Initialize(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount_q8) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
-    person_class = type;
-    return type != Simulation::GreatPeople::none;
+bool AdjustUnitGreatPeoplePointsPerKill::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_GreatPersonClassType = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
+    return int(m_GreatPersonClassType) != -1;
 }
 
 // Linux XP2 RVA 0x2357e20
-bool AdjustUnitGreatPeoplePointsPerKill::Apply(Simulation::RangedOperations::Actor* unit) const {
-    if (unit) unit->ChangeBonusPointsPerKill(person_class, amount);
+bool AdjustUnitGreatPeoplePointsPerKill::Apply(UnitReference unit) {
+    if (unit) unit->ChangeBonusPointsPerKill(m_GreatPersonClassType, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2357e40
-bool AdjustUnitGreatPeoplePointsPerKill::Remove(Simulation::RangedOperations::Actor* unit) const {
-    if (unit) unit->ChangeBonusPointsPerKill(person_class, Simulation::GreatPeople::negate(amount));
+bool AdjustUnitGreatPeoplePointsPerKill::Remove(UnitReference unit) {
+    if (unit) unit->ChangeBonusPointsPerKill(m_GreatPersonClassType, Simulation::GreatPeople::negate(m_Amount));
     return true;
 }
 
+// Linux XP2 RVA 0x24bb810
+AdjustUnitGreatPeoplePointsPerKillStrength::AdjustUnitGreatPeoplePointsPerKillStrength() = default;
+
 // Linux XP2 RVA 0x2357e80
-bool AdjustUnitGreatPeoplePointsPerKillStrength::Initialize(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount_q8) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
-    person_class = type;
-    return type != Simulation::GreatPeople::none;
+bool AdjustUnitGreatPeoplePointsPerKillStrength::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_GreatPersonClassType = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
+    return int(m_GreatPersonClassType) != -1;
 }
 
 // Linux XP2 RVA 0x2357f40
-bool AdjustUnitGreatPeoplePointsPerKillStrength::Apply(Simulation::RangedOperations::Actor* unit) const {
-    if (unit) unit->ChangeBonusPointsPerKillStrength(person_class, amount);
+bool AdjustUnitGreatPeoplePointsPerKillStrength::Apply(UnitReference unit) {
+    if (unit) unit->ChangeBonusPointsPerKillStrength(m_GreatPersonClassType, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2357f60
-bool AdjustUnitGreatPeoplePointsPerKillStrength::Remove(Simulation::RangedOperations::Actor* unit) const {
-    if (unit) unit->ChangeBonusPointsPerKillStrength(person_class, Simulation::GreatPeople::negate(amount));
+bool AdjustUnitGreatPeoplePointsPerKillStrength::Remove(UnitReference unit) {
+    if (unit) unit->ChangeBonusPointsPerKillStrength(m_GreatPersonClassType, Simulation::GreatPeople::negate(m_Amount));
     return true;
 }
 
@@ -392,21 +428,6 @@ const char* AdjustCityHappinessGreatPerson::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x2346ce0
 void AdjustCityHappinessGreatPerson::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2473d10
-void AdjustCityHappinessGreatPerson::Construct() {
-    /* XP2 assembly
-    0x2473d10: push   rbx
-    0x2473d11: mov    rbx,rdi
-    0x2473d14: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2473d19: mov    rax,QWORD PTR [rip+0x169f340]        # 3b13060 <vtable for GameEffects::Effects::AdjustCityHappinessGreatPerson+0xd8288>
-    0x2473d20: add    rax,0x10
-    0x2473d24: mov    QWORD PTR [rbx],rax
-    0x2473d27: pop    rbx
-    0x2473d28: ret
-    */
-    ::xp2::unimplemented(0x2473d10);
-}
 
 // Linux XP2 RVA 0x23a4a10
 const char* AdjustDistrictGreatPersonPoints::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_GREAT_PERSON_POINTS"; }
@@ -467,21 +488,6 @@ const char* AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeName() { retur
 // Linux XP2 RVA 0x2352b00
 void AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24a60d0
-void AdjustPlayerYieldModifierPerEarnedGreatPerson::Construct() {
-    /* XP2 assembly
-    0x24a60d0: push   rbx
-    0x24a60d1: mov    rbx,rdi
-    0x24a60d4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24a60d9: mov    rax,QWORD PTR [rip+0x1677878]        # 3b1d958 <vtable for GameEffects::Effects::AdjustPlayerYieldModifierPerEarnedGreatPerson+0xdcfb0>
-    0x24a60e0: add    rax,0x10
-    0x24a60e4: mov    QWORD PTR [rbx],rax
-    0x24a60e7: pop    rbx
-    0x24a60e8: ret
-    */
-    ::xp2::unimplemented(0x24a60d0);
-}
-
 // Linux XP2 RVA 0x2357cf0
 const char* AdjustUnitGreatPeoplePointsPerKill::GetTypeName() { return "EFFECT_ADJUST_GREAT_PEOPLE_POINTS_PER_KILL"; }
 
@@ -496,41 +502,11 @@ void AdjustUnitGreatPeoplePointsPerKill::GetTypeInfo(GameEffects::TypeInfo& info
         .IsRequired();
 }
 
-// XP2 pending 0x24bb2b0
-void AdjustUnitGreatPeoplePointsPerKill::Construct() {
-    /* XP2 assembly
-    0x24bb2b0: push   rbx
-    0x24bb2b1: mov    rbx,rdi
-    0x24bb2b4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24bb2b9: mov    rax,QWORD PTR [rip+0x16640f0]        # 3b1f3b0 <vtable for GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKill+0xdc378>
-    0x24bb2c0: add    rax,0x10
-    0x24bb2c4: mov    QWORD PTR [rbx],rax
-    0x24bb2c7: pop    rbx
-    0x24bb2c8: ret
-    */
-    ::xp2::unimplemented(0x24bb2b0);
-}
-
 // Linux XP2 RVA 0x2357e60
 const char* AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeName() { return "EFFECT_ADJUST_GREAT_PEOPLE_POINTS_PER_KILL_BY_DEFEATED_STRENGTH"; }
 
 // Linux XP2 RVA 0x2357e70
 void AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24bb810
-void AdjustUnitGreatPeoplePointsPerKillStrength::Construct() {
-    /* XP2 assembly
-    0x24bb810: push   rbx
-    0x24bb811: mov    rbx,rdi
-    0x24bb814: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24bb819: mov    rax,QWORD PTR [rip+0x164a4e0]        # 3b05d00 <vtable for GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKillStrength+0xc2c28>
-    0x24bb820: add    rax,0x10
-    0x24bb824: mov    QWORD PTR [rbx],rax
-    0x24bb827: pop    rbx
-    0x24bb828: ret
-    */
-    ::xp2::unimplemented(0x24bb810);
-}
 
 // Linux XP2 RVA 0x2357f80
 const char* AdjustUnitGreatPersonCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_GREAT_PERSON_CHARGES"; }
@@ -543,20 +519,5 @@ const char* GrantFreeGreatPersonClassInCity::GetTypeName() { return "EFFECT_GRAN
 
 // Linux XP2 RVA 0x236ab50
 void GrantFreeGreatPersonClassInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24e6030
-void GrantFreeGreatPersonClassInCity::Construct() {
-    /* XP2 assembly
-    0x24e6030: push   rbx
-    0x24e6031: mov    rbx,rdi
-    0x24e6034: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24e6039: mov    rax,QWORD PTR [rip+0x1630e18]        # 3b16e58 <vtable for GameEffects::Effects::GrantFreeGreatPersonClassInCity+0xceb40>
-    0x24e6040: add    rax,0x10
-    0x24e6044: mov    QWORD PTR [rbx],rax
-    0x24e6047: pop    rbx
-    0x24e6048: ret
-    */
-    ::xp2::unimplemented(0x24e6030);
-}
 
 } // namespace GameEffects::Effects

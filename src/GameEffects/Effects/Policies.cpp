@@ -24,23 +24,10 @@ namespace {
 
 // Policy state is split from Culture in the simulator. Resolve it for the
 // subject at dispatch time, including starting grants before turn upkeep.
-bool ChangeGovernmentSlots(GameCore::Player::Instance& player, const GameCore::GovernmentTypes& government,
-                           std::span<const GameCore::GovernmentSlotTypes> slots, std::span<const int> amounts,
-                           decltype(&PlayerPolicies::SetGovernmentTypeSlotModifier) change) {
+template<class Apply>
+bool WithPolicySlots(GameCore::Player::Instance& player, Apply apply) {
     auto* culture = player.EditCulture();
-    if (slots.empty()) return true;
     if (!culture) return false;
-    auto apply = [&](const SlotTarget& target) {
-        for (std::size_t i = 0; i < slots.size(); ++i) {
-            if (i >= amounts.size()) throw std::out_of_range("missing government slot amount");
-            const auto type = static_cast<int>(slots[i]);
-            const auto amount = amounts[i];
-            for (auto count = amount > 0 ? amount : -amount; count > 0; --count)
-                (target.policies.*change)(target.context, static_cast<int>(government), type, amount > 0,
-                                          target.observe, target.report);
-        }
-        return true;
-    };
     if (auto* upkeep = player.active_upkeep(); upkeep && upkeep->culture_turn.policies) {
         const auto& turn = upkeep->culture_turn;
         if (!turn.context || &turn.context->player != culture) return false;
@@ -57,45 +44,85 @@ bool ChangeGovernmentSlots(GameCore::Player::Instance& player, const GameCore::G
     return apply({state.policies, context, state.policy_observer});
 }
 
+bool ChangeGovernmentSlots(GameCore::Player::Instance& player, const GameCore::GovernmentTypes& government,
+                           std::span<const GameCore::GovernmentSlotTypes> slots, std::span<const int> amounts,
+                           decltype(&PlayerPolicies::SetGovernmentTypeSlotModifier) change) {
+    if (slots.empty()) return true;
+    return WithPolicySlots(player, [&](const SlotTarget& target) {
+        for (std::size_t i = 0; i < slots.size(); ++i) {
+            if (i >= amounts.size()) throw std::out_of_range("missing government slot amount");
+            const auto type = static_cast<int>(slots[i]);
+            const auto amount = amounts[i];
+            for (auto count = amount > 0 ? amount : -amount; count > 0; --count)
+                (target.policies.*change)(target.context, static_cast<int>(government), type, amount > 0,
+                                          target.observe, target.report);
+        }
+        return true;
+    });
+}
+
 } // namespace
 } // namespace Simulation::Policies
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x248dae0
+AdjustGovernmentSlotType::AdjustGovernmentSlotType() = default;
+
 // Linux XP2 RVA 0x234cec0
-bool AdjustGovernmentSlotType::Initialize(const Simulation::Policies::SlotArguments& args) {
-    type = args.type;
+bool AdjustGovernmentSlotType::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_GovernmentSlotType = GameCore::GovernmentSlotTypes(
+        args.GetDefinitionIndex("GovernmentSlotType", GameCore::Definitions::GetGovernmentSlotDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x234cf30
-bool AdjustGovernmentSlotType::Apply(const Simulation::Policies::SlotTarget& t) const {
-    t.policies.SetModifiedPolicySlot(t.context, type, true, t.observe, t.report);
-    return true;
+bool AdjustGovernmentSlotType::Apply(PlayerReference player) {
+    return Simulation::Policies::WithPolicySlots(*player, [&](const Simulation::Policies::SlotTarget& t) {
+        t.policies.SetModifiedPolicySlot(t.context, int(m_GovernmentSlotType), true, t.observe, t.report);
+        return true;
+    });
 }
 
 // Linux XP2 RVA 0x234cf50
-bool AdjustGovernmentSlotType::Remove(const Simulation::Policies::SlotTarget& t) const {
-    t.policies.RemoveModifiedPolicySlot(t.context, type, true, t.observe, t.report);
-    return true;
+bool AdjustGovernmentSlotType::Remove(PlayerReference player) {
+    return Simulation::Policies::WithPolicySlots(*player, [&](const Simulation::Policies::SlotTarget& t) {
+        t.policies.RemoveModifiedPolicySlot(t.context, int(m_GovernmentSlotType), true, t.observe, t.report);
+        return true;
+    });
 }
 
+// Linux XP2 RVA 0x25a2a30
+ReplaceGovernmentSlotType::ReplaceGovernmentSlotType() = default;
+
 // Linux XP2 RVA 0x23aee10
-bool ReplaceGovernmentSlotType::Initialize(const Simulation::Policies::SlotArguments& args) {
-    change = {args.replaced, args.added, args.replaces_all};
+bool ReplaceGovernmentSlotType::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eAddedGovernmentSlotType = GameCore::GovernmentSlotTypes(
+        args.GetDefinitionIndex("AddedGovernmentSlotType", GameCore::Definitions::GetGovernmentSlotDefinitions(), -1));
+    m_eReplacedGovernmentSlotType = GameCore::GovernmentSlotTypes(
+        args.GetDefinitionIndex("ReplacedGovernmentSlotType", GameCore::Definitions::GetGovernmentSlotDefinitions(), -1));
+    m_bReplacesAll = args.GetBooleanValue("ReplacesAll", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23aeef0
-bool ReplaceGovernmentSlotType::Apply(const Simulation::Policies::SlotTarget& t) const {
-    t.policies.SetReplacedPolicySlot(t.context, change.from, change.to, change.all, t.observe, t.report);
-    return true;
+bool ReplaceGovernmentSlotType::Apply(PlayerReference player) {
+    return Simulation::Policies::WithPolicySlots(*player, [&](const Simulation::Policies::SlotTarget& t) {
+        t.policies.SetReplacedPolicySlot(t.context, int(m_eReplacedGovernmentSlotType),
+            int(m_eAddedGovernmentSlotType), m_bReplacesAll, t.observe, t.report);
+        return true;
+    });
 }
 
 // Linux XP2 RVA 0x23aef20
-bool ReplaceGovernmentSlotType::Remove(const Simulation::Policies::SlotTarget& t) const {
-    t.policies.RemoveReplacedPolicySlot(t.context, change.from, change.to, t.observe, t.report);
-    return true;
+bool ReplaceGovernmentSlotType::Remove(PlayerReference player) {
+    return Simulation::Policies::WithPolicySlots(*player, [&](const Simulation::Policies::SlotTarget& t) {
+        t.policies.RemoveReplacedPolicySlot(t.context, int(m_eReplacedGovernmentSlotType),
+            int(m_eAddedGovernmentSlotType), t.observe, t.report);
+        return true;
+    });
 }
 
 // Linux XP2 RVA 0x25f3b80
@@ -148,21 +175,6 @@ const char* AdjustGovernmentSlotType::GetTypeName() { return "EFFECT_ADJUST_PLAY
 // Linux XP2 RVA 0x234ceb0
 void AdjustGovernmentSlotType::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x248dae0
-void AdjustGovernmentSlotType::Construct() {
-    /* XP2 assembly
-    0x248dae0: push   rbx
-    0x248dae1: mov    rbx,rdi
-    0x248dae4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x248dae9: mov    rax,QWORD PTR [rip+0x168f880]        # 3b1d370 <vtable for GameEffects::Effects::AdjustGovernmentSlotType+0xdf608>
-    0x248daf0: add    rax,0x10
-    0x248daf4: mov    QWORD PTR [rbx],rax
-    0x248daf7: pop    rbx
-    0x248daf8: ret
-    */
-    ::xp2::unimplemented(0x248dae0);
-}
-
 // Linux XP2 RVA 0x23d0a30
 const char* AdjustGovernmentSlots::GetTypeName() { return "EFFECT_ADJUST_GOVERNMENT_SLOTS"; }
 
@@ -180,21 +192,6 @@ void ReplaceGovernmentSlotType::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("ReplacedGovernmentSlotType")
         .ArgumentType("database")
         .IsRequired();
-}
-
-// XP2 pending 0x25a2a30
-void ReplaceGovernmentSlotType::Construct() {
-    /* XP2 assembly
-    0x25a2a30: push   rbx
-    0x25a2a31: mov    rbx,rdi
-    0x25a2a34: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25a2a39: mov    rax,QWORD PTR [rip+0x1568e78]        # 3b0b8b8 <vtable for GameEffects::Effects::ReplaceGovernmentSlotType+0xb6240>
-    0x25a2a40: add    rax,0x10
-    0x25a2a44: mov    QWORD PTR [rbx],rax
-    0x25a2a47: pop    rbx
-    0x25a2a48: ret
-    */
-    ::xp2::unimplemented(0x25a2a30);
 }
 
 } // namespace GameEffects::Effects

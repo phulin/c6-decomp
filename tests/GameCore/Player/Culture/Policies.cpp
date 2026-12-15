@@ -1,6 +1,6 @@
 #include "ResearchFixture.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
-#include "CityProductionFixture.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameEffects/Effects/Policies.hpp"
@@ -50,9 +50,7 @@ void ArchivedChoices() {
     GameCore::Player::Techs techs(f.technologies);
     Context c{rules, f.culture, player, f.technologies, techs, 1};
     PlayerPolicies p(rules);
-    GameEffects::Effects::ReplaceGovernmentSlotType founding_fathers;
-    Check(founding_fathers.Initialize({.added = 4, .replaced = 2, .replaces_all = true})
-        && founding_fathers.Apply({p, c}), "Founding Fathers slot replacement");
+    p.SetReplacedPolicySlot(c, 2, 4, true);
     Check(p.SetCurrentGovernment(c, 0) && p.slots == std::vector<Slot>{{1}, {0}}, "Chiefdom");
     c.turn = 4;
     for (int civic : {0, 2, 1, 5, 4, 8}) player.SetCivic(f.culture, civic, true);
@@ -399,19 +397,37 @@ void SlotEffects() {
     p.SetPolicyChangeMade(true, c.turn);
     std::vector<Signal> signals;
     std::vector<Report> reports;
-    SlotTarget target{p, c, [&](const auto& state, Signal signal, int) {
+    Simulation::Test::PlayerAmountFixture live;
+    Simulation::PlayerUpkeep upkeep{f.technologies, techs, live.roster.grants.treasury, f.culture,
+                                     player, live.influence, live.resources};
+    live.roster.manager.upkeep = &upkeep;
+    auto& slots = const_cast<GameCore::Definition::GovernmentSlotCollection&>(GameCore::Definitions::GetGovernmentSlotDefinitions());
+    for (int i : {1, 4}) {
+        auto slot = std::make_unique<GameCore::Definition::GovernmentSlot>();
+        slot->SetGovernmentSlotType(i == 1 ? "MILITARY" : "WILD");
+        slot->SetCollectionIndex(i);
+        slots.push_back(std::move(slot));
+    }
+    auto& turn = upkeep.culture_turn;
+    turn.policies = &p;
+    turn.policy_signal = [&](const auto& state, Signal signal, int) {
         signals.push_back(signal);
         if (signal == Signal::SlotsBuilt) {
             Check(state.PolicyChangeMade(7) && !player.completed_this_turn,
                 "addition rebuild precedes change turn reset and completion");
         }
-    }, [&](Report report, int) {
+    };
+    turn.report = [&](Report report, int) {
         reports.push_back(report);
         if (report == Report::civic_completion_changed)
             Check(!p.PolicyChangeMade(7) && player.completed_this_turn, "change before completion event");
-    }};
-    GameEffects::Effects::AdjustGovernmentSlotType grant;
-    Check(grant.Initialize({.type = 1}) && grant.Apply(target)
+    };
+    auto grant = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustGovernmentSlotType>(
+        live, "MILITARY", "GovernmentSlotType");
+    Check(!grant->Apply(live.recipient, 2) && p.additions.empty(), "unbound culture context");
+    turn.context = &c;
+    live.definition->arguments.clear();
+    Check(grant->Apply(live.recipient, 2)
         && p.slots == std::vector<Slot>{{1, 0}, {0, 2}, {1}} && p.additions == std::vector<int>{1}
         && signals == std::vector{Signal::PolicyRemoved, Signal::PolicyRemoved, Signal::SlotsBuilt}
         && reports == std::vector{Report::policy_changed, Report::policy_changed,
@@ -419,8 +435,8 @@ void SlotEffects() {
     signals.clear();
     reports.clear();
     player.completed_this_turn = false;
-    target.observe = [&](const auto&, Signal signal, int) { signals.push_back(signal); };
-    Check(grant.Remove(target) && p.additions.empty() && p.slots == std::vector<Slot>{{1}, {0, 2}}
+    turn.policy_signal = [&](const auto&, Signal signal, int) { signals.push_back(signal); };
+    Check(grant->Remove(live.recipient, 2) && p.additions.empty() && p.slots == std::vector<Slot>{{1}, {0, 2}}
         && !player.completed_this_turn && !p.IsPolicyActive(0)
         && signals == std::vector{Signal::PolicyRemoved, Signal::PolicyRemoved,
             Signal::GovernmentRemoved, Signal::PolicyRemoved, Signal::SlotsBuilt, Signal::GovernmentAdded},
@@ -438,18 +454,21 @@ void SlotEffects() {
         Check(false, "invalid removal should be silent");
     });
 
-    GameEffects::Effects::ReplaceGovernmentSlotType replace;
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::ReplaceGovernmentSlotType> factory;
+    live.definition->arguments = {{"AddedGovernmentSlotType", "WILD"}, {"ReplacedGovernmentSlotType", "MILITARY"},
+                                  {"ReplacesAll", "true"}};
+    auto replace = factory.Create(live.params);
     p.SlotPolicy(c, 0, 0);
     p.previous = {{0, 3}};
-    Check(replace.Initialize({.added = 4, .replaced = 1, .replaces_all = true})
-        && replace.Apply(target) && p.slots == std::vector<Slot>{{0, 3}, {4}} && !p.IsPolicyActive(0),
+    Check(replace && !replace->Apply(live.owner, 3) && !replace->Remove(live.owner, 3)
+        && replace->Apply(live.recipient, 3) && p.slots == std::vector<Slot>{{0, 3}, {4}} && !p.IsPolicyActive(0),
         "replace clears before storing and reuses older history");
     p.SetReplacedPolicySlot(c, 1, 4, false);
     p.SetReplacedPolicySlot(c, 0, 4, true);
     p.RemoveReplacedPolicySlot(c, none, 4);
     p.RemoveReplacedPolicySlot(c, 1, none);
     Check(p.replacements.size() == 3 && p.slots == std::vector<Slot>{{4}, {4}}, "invalid endpoints");
-    Check(replace.Remove(target) && p.replacements.size() == 1 && p.replacements[0].from == 0
+    Check(replace->Remove(live.recipient, 3) && p.replacements.size() == 1 && p.replacements[0].from == 0
         && p.slots == std::vector<Slot>{{1}, {4}}, "remove all matching pairs regardless of all flag");
     p.current = none;
     p.SetReplacedPolicySlot(c, 1, 2, true);

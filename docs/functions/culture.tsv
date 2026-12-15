@@ -9,10 +9,10 @@ rva	implementation	test	status	limits
 0x2343b30	GameEffects::Effects::AddCultureBombTrigger::Apply	tests/GameEffects/Effects/Culture.cpp CheckCultureBombEffects	implemented	First non-sentinel type wins.
 0x2343ba0	GameEffects::Effects::AddCultureBombTrigger::Remove	tests/GameEffects/Effects/Culture.cpp CheckCultureBombEffects	implemented	-
 0x2343bb0	GameEffects::Effects::AddCultureBombTrigger::SupportsRemove	tests/GameEffects/Effects/Culture.cpp CheckCultureBombEffects	implemented	-
-0x234cec0	GameEffects::Effects::AdjustGovernmentSlotType::Initialize	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Resolved argument processor output supplied.
+0x234cec0	GameEffects::Effects::AdjustGovernmentSlotType::Initialize	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
 0x234cf30	GameEffects::Effects::AdjustGovernmentSlotType::Apply	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
 0x234cf50	GameEffects::Effects::AdjustGovernmentSlotType::Remove	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
-0x23aee10	GameEffects::Effects::ReplaceGovernmentSlotType::Initialize	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Resolved argument processor output supplied.
+0x23aee10	GameEffects::Effects::ReplaceGovernmentSlotType::Initialize	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
 0x23aeef0	GameEffects::Effects::ReplaceGovernmentSlotType::Apply	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
 0x23aef20	GameEffects::Effects::ReplaceGovernmentSlotType::Remove	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
 0x23d0a50	GameEffects::Effects::AdjustGovernmentSlots::Initialize	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	ArgumentProcessor reads GovernmentType, GovernmentSlotType and Amount from the definition. Signed Q8 amounts become whole units.

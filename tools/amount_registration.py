@@ -76,7 +76,7 @@ def check_registrations(native):
     docs = ROOT / "docs/functions"
     tables = ("religion_effects", "religious_actions", "apostle_operations",
               "production_effects", "amount_effects", "eras", "index_effects", "movement_effects",
-              "unit_modifiers", "unit_dispatch", "spy_governor_dispatch", "village_effects", "city_components", "resource_effects", "city_combat_state",
+              "unit_modifiers", "unit_dispatch", "research_dispatch", "spy_governor_dispatch", "village_effects", "city_components", "resource_effects", "city_combat_state",
               "plot_effects", "envoy_orders", "player_bonuses", "trade_grants", "trade_dispatch", "congress")
     products = {m[1] for table in tables for r in read_tsv(docs / (table + ".tsv"))
                 if (m := re.fullmatch(r"GameEffects::Effects::(\w+)::\1", r["implementation"]))}

@@ -43,7 +43,7 @@ rva	implementation	test	status	limits
 0x2c28320	Simulation::UnitState::IsReadyToAutomate	tests/GameCore/Unit/Instance.cpp readiness	implemented	-
 0x2c28a00	GameCore::Unit::Instance::ChangeAttackRange	tests/GameCore/Unit/CombatModifiers.cpp attack_state	implemented	-
 0x2c28a20	Simulation::Movement::Unit::SetCanMoveAfterAttacking	tests/GameCore/Unit/CombatModifiers.cpp attack_state	implemented	Adds and floors the wrapped count at zero.
-0x2c290d0	Simulation::RangedOperations::Actor::ChangeBonusPointsPerKill	tests/GameCore/Unit/CombatModifiers.cpp attack_state	implemented	Caller sizes class counters.
+0x2c290d0	GameCore::Unit::Instance::ChangeBonusPointsPerKill	tests/GameCore/Unit/CombatModifiers.cpp attack_state	implemented	Caller sizes class counters.
 0x2c29400	GameCore::Unit::Instance::RemoveAbilityCount	tests/GameEffects/Effects/PlayerGrants.cpp index_products, tests/GameCore/Unit/Upgrade/Manager.cpp abilities	implemented	Requires initialized roster abilities and unit counts. Signals use the roster subscriber. The optional upgrade-manager report is scoped to upgrades.
 0x2c29600	GameCore::Unit::Instance::RemoveBypassWallsPromotionClass	tests/GameCore/Unit/CombatModifiers.cpp wall_classes	implemented	-
 0x2c296d0	Simulation::RangedOperations::Actor::HasAnyBypassWallsPromotionClass	tests/GameCore/Unit/CombatModifiers.cpp wall_classes	implemented	-

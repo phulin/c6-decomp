@@ -15,7 +15,6 @@
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
-#include "GameEffects/Effects/Research.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -235,21 +234,6 @@ void Goody_Hut::GrantRandomTechs(Simulation::Village::Int player, Simulation::Vi
 }
 
 } // namespace GameCore::Player
-
-namespace Simulation::Village {
-
-bool GrantPlayerRandomTechnology::operator()(GameCore::Player::Goody_Hut& hut, const Subject& target) const {
-    if (target.player == -1) return false;
-    auto& grants = hut.grants;
-    auto& state = grants.State(target.player);
-    ResearchEffects::Player player{grants.techs, grants.civics, state.techs, state.culture,
-        state.research_effects, grants.game.gameplay};
-    return GameEffects::Effects::GrantPlayerRandomTechnology{count}.Apply(&player);
-}
-
-}
-
-
 
 namespace Simulation::Village {
 

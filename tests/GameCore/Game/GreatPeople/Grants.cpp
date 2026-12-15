@@ -1,3 +1,7 @@
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Game/GreatPeople/Grants.hpp"
@@ -37,7 +41,8 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     Policies::Rules policies;
     World::Religion religion;
     init::StartingGrants units{game, techs, culture, policies, religion, *this, *this};
-    GameCore::Game::GreatPeople people;
+    std::unique_ptr<GameCore::Game::GreatPeople> local_people;
+    GameCore::Game::GreatPeople& people;
     Score::Eras scores;
     GameCore::Game::Eras eras{game, people, techs, culture, scores};
     GameCore::AI::ValueManager defs{{0, 1, gold, 2, 5, faith}};
@@ -47,7 +52,9 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::Player::GreatPeoplePoints points{people};
     std::string trace;
 
-    Fixture() {
+    explicit Fixture(GameCore::Game::GreatPeople* registered = nullptr)
+        : local_people(registered ? nullptr : GameCore::Game::GreatPeople::CreateComponent()),
+          people(registered ? *registered : *local_people) {
         people.classes = {{.unit = 0, .district = 1}, {.unit = 1, .district = 0}};
         people.individuals = {{0, 1, 3}, {0, 1, 1}, {1, 1, 2, true}};
         people.eras = {{1, 50}, {0, 40}, {2, 60}};
@@ -450,18 +457,37 @@ void lifecycle() {
 }
 
 void city_grant() {
-    Fixture f;
-    GameCore::City::Instance city{{0, 4}, f.units.State(0).religion};
-    GameEffects::Effects::GrantFreeGreatPersonClassInCity effect;
-    check(effect.Initialize(0, -1) && effect.Apply(f.people, city) && f.people.past.timeline.empty(),
-          "nonpositive count");
+    Components::Context parent;
+    Components::Game registry{parent, {}};
+    registry.great_people_index = registry.GetComponentCount();
+    registry.AddComponent(GameCore::Game::GreatPeople::CreateComponent(), "GreatPeople");
+    GameCore::Game::Instance active;
+    active.components = &registry;
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentGame;
+    GameCore::Context::Globals::ms_pkCurrentGame = &active;
+    Fixture f{GameCore::Game::GreatPeople::Edit(registry)};
+    auto live = std::make_unique<Test::CityProductionFixture>();
+    live->game.players[0].id = 0;
+    auto& city = live->city;
+    auto type = std::make_unique<GameCore::Definition::GreatPersonClass>();
+    type->SetGreatPersonClassType("ARTIST");
+    type->SetCollectionIndex(0);
+    const_cast<GameCore::Definition::GreatPersonClassCollection&>(
+        GameCore::Definitions::GetGreatPersonClassDefinitions()).push_back(std::move(type));
+    live->definition->arguments = {{"GreatPersonClassType", "ARTIST"}, {"Amount", "-0.00390625"}};
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantFreeGreatPersonClassInCity> factory;
+    auto effect = factory.Create(live->params);
+    check(effect && !effect->Apply(live->owner, 1) && effect->Apply(live->subject, 1) &&
+          f.people.past.timeline.empty(), "nonpositive count");
     f.game.players[1].location = west;
     f.grants.granted = [&](Unit&, Int, Int, Int) { city.key.owner = 1; };
-    check(effect.Initialize(0, 3 * 256 + 3) && effect.Apply(f.people, city) && !effect.SupportsRemove() &&
-          !effect.Remove() && f.people.past.timeline.size() == 2 && f.people.past.timeline[0].player == 0 &&
+    live->definition->arguments.back().value = "3.01171875";
+    check(effect->Initialize(live->params) && effect->Apply(live->subject, 1) && !effect->SupportsRemove() &&
+          !effect->Remove(live->subject, 1) && f.people.past.timeline.size() == 2 && f.people.past.timeline[0].player == 0 &&
           f.people.past.timeline[1].player == 1 && f.gameplay.calls == 1,
           "reread city owner per award and ignore exhausted class");
     check(f.units.State(0).units.begin()->second.GetGreatPerson().GetActionCharges() == 3, "initial grant charges");
+    GameCore::Context::Globals::ms_pkCurrentGame = previous;
 }
 
 void earned_boosts() {
@@ -496,11 +522,29 @@ void earned_boosts() {
     a.InitializeListeners(&f.game);
     b.InitializeListeners(&f.game);
 
-    GameEffects::Effects::GrantBoostWithGreatPerson tech, civic, outsider;
-    check(tech.Initialize(0, true, false) && tech.Apply(f.points) && tech.Apply(f.points) &&
-          civic.Initialize(1, false, false) && civic.Apply(f.points) &&
-          outsider.Initialize(0, false, true) && outsider.Apply(f.points) && outsider.Apply(others),
-          "install class and recipient filters");
+    auto live = std::make_unique<Test::CityProductionFixture>();
+    for (int i : {0, 1}) {
+        auto type = std::make_unique<GameCore::Definition::GreatPersonClass>();
+        type->SetGreatPersonClassType(i ? "ARTIST" : "SCIENTIST");
+        type->SetCollectionIndex(i);
+        const_cast<GameCore::Definition::GreatPersonClassCollection&>(
+            GameCore::Definitions::GetGreatPersonClassDefinitions()).push_back(std::move(type));
+        live->game.player_to_index[i] = live->game.player_to_id[i] = live->game.players[i].id = i;
+        live->processor.players[i].valid = true;
+    }
+    live->roster.manager.upkeep = &local;
+    live->game.players[1].upkeep = &foreign;
+    auto self = live->objects.MakeObject(&live->game.players[0]);
+    auto other = live->objects.MakeObject(&live->game.players[1]);
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantBoostWithGreatPerson> factory;
+    live->definition->arguments = {{"GreatPersonClass", "SCIENTIST"}, {"OtherPlayers", "false"}};
+    auto tech = factory.Create(live->params);
+    live->definition->arguments = {{"GreatPersonClass", "ARTIST"}, {"TechBoost", "false"}, {"OtherPlayers", "false"}};
+    auto civic = factory.Create(live->params);
+    live->definition->arguments = {{"GreatPersonClass", "SCIENTIST"}, {"TechBoost", "false"}};
+    auto outsider = factory.Create(live->params);
+    check(tech && civic && outsider && tech->Apply(self, 1) && tech->Apply(self, 1) && civic->Apply(self, 2) &&
+          outsider->Apply(self, 3) && outsider->Apply(other, 3), "install class and recipient filters");
     const auto snapshot = f.points.GetGreatPersonEarnedBoosts(0);
     check(snapshot == std::vector<GreatPersonEarnedBoost>{{0, true, false}, {0, true, false}, {0, false, true}} &&
           f.points.GetGreatPersonEarnedBoosts(none).empty(), "selection preserves order and duplicates");
@@ -513,7 +557,7 @@ void earned_boosts() {
         if (event != Research::BoostReport::triggered) return;
         check(source == 2 && f.people.past.timeline.size() == 1, "research source and advanced timeline");
         f.trace += char('0' + id);
-        if (!id) tech.Remove(f.points);
+        if (!id) tech->Remove(self, 1);
     };
     Simulation::Civics::CivicEffects events;
     second.culture.effects = &events;
@@ -533,7 +577,8 @@ void earned_boosts() {
     const auto& unit = first.units.begin()->second;
     others.OnGreatPersonCreated(unit, 999, 3, 5, foreign, f.gameplay);
     check(f.gameplay.calls == 4, "exhausted matching pool consumes no further draw");
-    check(civic.Initialize(0, false, false) && civic.Apply(f.points), "install domestic inspiration");
+    live->definition->arguments.push_back({"OtherPlayers", "false"});
+    check(civic->Initialize(live->params) && civic->Apply(self, 2), "install domestic inspiration");
     check(f.people.CreatePerson(0, 0, east) && first.culture.boost_triggered[0] &&
           f.people.past.timeline.size() == 1 && f.gameplay.calls == 5 && f.gameplay.seed == 0xd08e6fac,
           "direct creation can repeat a recruited individual and draws only for its inspiration");

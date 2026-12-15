@@ -5,26 +5,23 @@
 #include "FixedPointT.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/GreatPeople.hpp"
-
-namespace GameCore::Unit { struct Instance; }
-namespace Simulation { struct CityYields; }
-namespace Simulation::RangedOperations { struct Actor; }
-
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2432740
-struct AdjustPlayerYieldModifierPerEarnedGreatPerson {
-    Simulation::GreatPeople::Int yield = 0, amount = 0;
-    bool Initialize(Simulation::GreatPeople::Int yield_type = 0, Simulation::GreatPeople::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Player::GreatPeoplePoints&) const;
-    bool Remove(GameCore::Player::GreatPeoplePoints&) const;
+struct AdjustPlayerYieldModifierPerEarnedGreatPerson : PlayerEffect {
+    AdjustPlayerYieldModifierPerEarnedGreatPerson();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a60d0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431e00
@@ -144,18 +141,21 @@ private:
 };
 
 // Linux XP2 RVA 0x24344d0
-struct GrantFreeGreatPersonClassInCity {
-    Simulation::GreatPeople::Int person_class = Simulation::GreatPeople::none, amount = 0;
-    bool Initialize(Simulation::GreatPeople::Int type = Simulation::GreatPeople::none, Simulation::GreatPeople::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Game::GreatPeople&, const GameCore::City::Instance&) const;
-    bool Remove() const;
-    [[nodiscard]] bool SupportsRemove() const;
+struct GrantFreeGreatPersonClassInCity : CityEffect {
+    GrantFreeGreatPersonClassInCity();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e6030
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::GreatPersonClassTypes m_GreatPersonClassType;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2435ab0
@@ -175,18 +175,21 @@ private:
 };
 
 // Linux XP2 RVA 0x24312e0
-struct AdjustCityHappinessGreatPerson {
-    Simulation::Happiness level = Simulation::Happiness::None;
-    Simulation::GreatPeople::Int person_class = Simulation::GreatPeople::none, amount = 0;
-    bool Initialize(Simulation::Happiness state = Simulation::Happiness::None, Simulation::GreatPeople::Int type = Simulation::GreatPeople::none, Simulation::GreatPeople::Q8 amount_q8 = 0);
-    bool Apply(Simulation::CityYields&) const;
-    bool Remove(Simulation::CityYields&) const;
+struct AdjustCityHappinessGreatPerson : CityEffect {
+    AdjustCityHappinessGreatPerson();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2473d10
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::HappinessTypes m_eHappiness;
+    GameCore::GreatPersonClassTypes m_eGreatPersonClassType;
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2435de0
@@ -223,31 +226,37 @@ private:
 };
 
 // Linux XP2 RVA 0x2433080
-struct AdjustUnitGreatPeoplePointsPerKill {
-    Simulation::GreatPeople::Int person_class = Simulation::GreatPeople::none, amount = 0;
-    bool Initialize(Simulation::GreatPeople::Int type = Simulation::GreatPeople::none, Simulation::GreatPeople::Q8 amount_q8 = 0);
-    bool Apply(Simulation::RangedOperations::Actor*) const;
-    bool Remove(Simulation::RangedOperations::Actor*) const;
+struct AdjustUnitGreatPeoplePointsPerKill : UnitEffect {
+    AdjustUnitGreatPeoplePointsPerKill();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24bb2b0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    GameCore::GreatPersonClassTypes m_GreatPersonClassType;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24330a0
-struct AdjustUnitGreatPeoplePointsPerKillStrength {
-    Simulation::GreatPeople::Int person_class = Simulation::GreatPeople::none, amount = 0;
-    bool Initialize(Simulation::GreatPeople::Int type = Simulation::GreatPeople::none, Simulation::GreatPeople::Q8 amount_q8 = 0);
-    bool Apply(Simulation::RangedOperations::Actor*) const;
-    bool Remove(Simulation::RangedOperations::Actor*) const;
+struct AdjustUnitGreatPeoplePointsPerKillStrength : UnitEffect {
+    AdjustUnitGreatPeoplePointsPerKillStrength();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24bb810
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    GameCore::GreatPersonClassTypes m_GreatPersonClassType;
+    int m_Amount;
 };
 
 } // namespace GameEffects::Effects

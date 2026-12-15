@@ -8,6 +8,8 @@
 #include <string>
 
 namespace Simulation { struct CityTraining; }
+namespace Simulation::GreatPeople { struct DistrictGrant; }
+namespace Simulation::Modifiers::Events { struct Objects; }
 namespace Simulation::UnitOwner { struct Manager; }
 namespace Simulation::CoastalRaid { struct Capture; }
 namespace Simulation::SkipTurn { struct Effects; }
@@ -116,6 +118,8 @@ struct AttachmentBindings {
 struct UnitServices {
     GameEffects::Instance& game;
     Initialization::StartingGrants& grants;
+    Events::Objects* objects = nullptr;
+    const GreatPeople::DistrictGrant* district_grant = nullptr;
     Combat::HealthEffects* health = nullptr;
     const CityTraining* training = nullptr;
     const UnitOwner::Manager* ownership = nullptr;

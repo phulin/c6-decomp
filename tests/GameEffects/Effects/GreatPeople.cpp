@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Happiness.hpp"
 #include "GameEffects/Effects/GreatPeople.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -70,16 +71,6 @@ void player_effects() {
     GameCore::Player::GreatPeoplePoints p{game, &owner};
     game.past.timeline = {{0, 1}, {1, 0}, {1, 1}};
 
-    GameEffects::Effects::AdjustPlayerYieldModifierPerEarnedGreatPerson earned;
-    check(earned.Initialize() && !earned.yield && !earned.amount, "yield defaults to zero");
-    check(earned.Initialize(4, 767) && earned.amount == 2 && earned.Apply(p) &&
-          p.GetYieldModifierFromEarnedGreatPeople(4) == 1024 &&
-          earned.Remove(p) && !p.GetYieldModifierPerEarnedGreatPerson(4), "whole percent per recipient");
-    check(earned.Initialize(4, -1) && earned.Apply(p) && p.GetYieldModifierPerEarnedGreatPerson(4) == -256 &&
-          earned.Remove(p) && !p.GetYieldModifierPerEarnedGreatPerson(4), "negative fraction floors");
-    check(earned.Initialize(0, INT32_MIN) && earned.Apply(p) && earned.Remove(p) &&
-          !p.GetYieldModifierPerEarnedGreatPerson(0), "wrapped Q8 inverse");
-
     using namespace GameEffects::Effects;
     Test::PlayerAmountFixture live;
     live.upkeep.great_people.emplace(p, Simulation::PlotYield::YieldTypes{});
@@ -89,6 +80,17 @@ void player_effects() {
     yield->SetYieldType("YIELD_FAITH");
     yield->SetCollectionIndex(3);
     const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions()).push_back(std::move(yield));
+    auto earned = create<AdjustPlayerYieldModifierPerEarnedGreatPerson>(
+        live, {{"YieldType", "YIELD_FAITH"}, {"Amount", "2.99609375"}});
+    check(earned->Apply(recipient, 1) && p.GetYieldModifierFromEarnedGreatPeople(3) == 1024 &&
+          earned->Remove(recipient, 1) && !p.GetYieldModifierPerEarnedGreatPerson(3), "whole percent per recipient");
+    live.definition->arguments = {{"Amount", "-0.00390625"}};
+    check(earned->Initialize(live.params) && earned->Apply(recipient, 1) &&
+          p.GetYieldModifierPerEarnedGreatPerson(0) == -256 && earned->Remove(recipient, 1) &&
+          !p.GetYieldModifierPerEarnedGreatPerson(0), "negative fraction floors, yield defaults to zero");
+    live.definition->arguments = {{"Amount", "-8388608"}};
+    check(earned->Initialize(live.params) && earned->Apply(recipient, 1) &&
+          earned->Remove(recipient, 1) && !p.GetYieldModifierPerEarnedGreatPerson(0), "wrapped Q8 inverse");
     auto discount = create<AdjustGreatPersonPatronageDiscountPercent>(
         live, {{"YieldType", "YIELD_FAITH"}, {"Amount", "125.015625"}});
     check(!discount->Apply(recipient, 1) && p.GetPatronageDiscountPercent(3) == 100 &&
@@ -262,6 +264,21 @@ void stock(const char* path) {
         system.ClearModifier(attached.modifier);
         attached.modifier.reset();
         check(!points.CalculatePointsPerTurn(artist), "Frescoes release from gameplay catalog");
+        const auto scientist = int(classes.FindIndex("GREAT_PERSON_CLASS_SCIENTIST"));
+        auto library = system.AttachModifier(player, "GREATLIBRARY_BOOST_SCIENTIST", true);
+        check(!library.code && library.modifier && scientist >= 0 &&
+              points.earned_boosts == std::vector<GreatPersonEarnedBoost>{{scientist, true, true}},
+              "Great Library stores the foreign scientist technology filter");
+        system.ClearModifier(library.modifier);
+        library.modifier.reset();
+        check(points.earned_boosts.empty(), "Great Library release removes its scientist filter");
+        const auto calls = f.gameplay.calls;
+        auto seoul = system.AttachModifier(player, "MINOR_CIV_SEOUL_TECH_BOOST_BONUS", true);
+        check(!seoul.code && seoul.modifier && f.upkeep.techs.free_boosts_on_new_era == 1 &&
+              f.gameplay.calls == calls, "Seoul defers its free technology boost");
+        system.ClearModifier(seoul.modifier);
+        seoul.modifier.reset();
+        check(!f.upkeep.techs.free_boosts_on_new_era && f.gameplay.calls == calls, "Seoul release preserves RNG");
     }
     context.ShutdownGame();
     context.Uninitialize();
@@ -293,14 +310,20 @@ void cities() {
     dirty = false;
     check(percent->Apply(f.subject, 1) && dirty && record.GetGreatPersonPointBonusPercent() == 25 &&
           p.CalculatePointsPerTurn(1) == 5 * 256, "live district and city percent");
-    GameEffects::Effects::AdjustCityHappinessGreatPerson mood;
-    check(mood.Initialize(Happiness::Happy, 1, 767) && mood.Apply(yields) &&
+    auto happy = std::make_unique<GameCore::Definition::Happiness>();
+    happy->SetHappinessType("HAPPY");
+    happy->SetCollectionIndex(unsigned(Happiness::Happy));
+    const_cast<GameCore::Definition::HappinessCollection&>(GameCore::Definitions::GetHappinessDefinitions()).push_back(std::move(happy));
+    auto mood = create<GameEffects::Effects::AdjustCityHappinessGreatPerson>(f, {
+        {"HappinessType", "HAPPY"}, {"GreatPersonClassType", "GREAT_PERSON_CLASS_PROPHET"}, {"Amount", "2.99609375"}});
+    check(mood->Apply(f.subject, 2) &&
           p.CalculatePointsPerTurn(1) == 7 * 256 && !p.CalculatePointsPerTurn(0) &&
-          mood.Remove(yields) && p.CalculatePointsPerTurn(1) == 7 * 256,
+          mood->Remove(f.subject, 2) && p.CalculatePointsPerTurn(1) == 7 * 256,
           "happiness follows the city percentage and a positive removal does nothing");
     dirty = false;
-    check(mood.Initialize(Happiness::Happy, 1, -1) && mood.Apply(yields) &&
-          yields.happiness_modifiers.size() == 1 && mood.Remove(yields) && yields.happiness_modifiers.empty() &&
+    f.definition->arguments.back().value = "-0.00390625";
+    check(mood->Initialize(f.params) && mood->Apply(f.subject, 2) &&
+          yields.happiness_modifiers.size() == 1 && mood->Remove(f.subject, 2) && yields.happiness_modifiers.empty() &&
           percent->Remove(f.subject, 1) && dirty && !record.GetGreatPersonPointBonusPercent(), "negative removal reaches the city list");
 
     site.instance.SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(1), GameCore::FixedPoint::FromRaw(-17));
@@ -348,13 +371,3 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
-
-// XP2 test 0x2473d10 AdjustCityHappinessGreatPerson::AdjustCityHappinessGreatPerson
-
-// XP2 test 0x24a60d0 AdjustPlayerYieldModifierPerEarnedGreatPerson::AdjustPlayerYieldModifierPerEarnedGreatPerson
-
-// XP2 test 0x24bb2b0 AdjustUnitGreatPeoplePointsPerKill::AdjustUnitGreatPeoplePointsPerKill
-
-// XP2 test 0x24bb810 AdjustUnitGreatPeoplePointsPerKillStrength::AdjustUnitGreatPeoplePointsPerKillStrength
-
-// XP2 test 0x24e6030 GrantFreeGreatPersonClassInCity::GrantFreeGreatPersonClassInCity

@@ -1,3 +1,4 @@
+#include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameEffects/Instance.hpp"
 #include "CityProductionFixture.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
@@ -114,9 +115,9 @@ void attack_state() {
 
     a.points_per_kill = {7, low};
     a.points_per_strength = {9, 11};
-    a.ChangeBonusPointsPerKill(-1, 4);
-    a.ChangeBonusPointsPerKill(2, 4);
-    a.ChangeBonusPointsPerKill(1, -1);
+    f.unit.ChangeBonusPointsPerKill(GameCore::GreatPersonClassTypes(-1), 4);
+    f.unit.ChangeBonusPointsPerKill(GameCore::GreatPersonClassTypes(2), 4);
+    f.unit.ChangeBonusPointsPerKill(GameCore::GreatPersonClassTypes(1), -1);
     check(a.GetBonusPointsPerKill(0) == 7 && a.GetBonusPointsPerKill(1) == high &&
           a.GetBonusPointsPerKillStrength(1) == 11, "bounded class changes preserve strength points");
 }
@@ -126,19 +127,34 @@ void kill_bonuses() {
     auto& a = f.actor;
     a.points_per_kill = {0, 7};
     a.points_per_strength = {1, high};
-    a.ChangeBonusPointsPerKillStrength(-1, 3);
-    a.ChangeBonusPointsPerKillStrength(2, 3);
-    a.ChangeBonusPointsPerKillStrength(1, 1);
+    f.unit.ChangeBonusPointsPerKillStrength(GameCore::GreatPersonClassTypes(-1), 3);
+    f.unit.ChangeBonusPointsPerKillStrength(GameCore::GreatPersonClassTypes(2), 3);
+    f.unit.ChangeBonusPointsPerKillStrength(GameCore::GreatPersonClassTypes(1), 1);
     check(a.points_per_strength == std::vector<Int>{1, low}, "bounded, wrapping kill strength change");
-    GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKill flat;
-    GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKillStrength strength;
-    check(!flat.Initialize() && !strength.Initialize() && flat.Apply(nullptr) && flat.Remove(nullptr) &&
-          strength.Apply(nullptr) && strength.Remove(nullptr), "missing class and null units");
-    check(flat.Initialize(1, 511) && flat.Apply(&a) && a.GetBonusPointsPerKill(1) == 8 &&
-          strength.Initialize(1, -1) && strength.Apply(&a) && a.GetBonusPointsPerKillStrength(1) == high,
+    Test::CityProductionFixture live;
+    live.game.players[0].id = 0;
+    auto& unit = live.roster.grants.units.try_emplace(7, 0, 0, 7).first->second;
+    unit.points_per_kill = a.points_per_kill;
+    unit.points_per_strength = a.points_per_strength;
+    auto subject = live.objects.MakeObject(&unit);
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKill> flat;
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKillStrength> strength;
+    check(!flat.Create(live.params) && !strength.Create(live.params), "missing class rejected");
+    auto row = std::make_unique<GameCore::Definition::GreatPersonClass>();
+    row->SetGreatPersonClassType("GENERAL");
+    row->SetCollectionIndex(1);
+    const_cast<GameCore::Definition::GreatPersonClassCollection&>(
+        GameCore::Definitions::GetGreatPersonClassDefinitions()).push_back(std::move(row));
+    live.definition->arguments = {{"GreatPersonClassType", "GENERAL"}, {"Amount", "1.99609375"}};
+    auto bonus = flat.Create(live.params);
+    live.definition->arguments.back().value = "-0.00390625";
+    auto scaled = strength.Create(live.params);
+    check(bonus && scaled && !bonus->Apply(live.owner, 1) && !scaled->Remove(live.owner, 2) &&
+          bonus->Apply(subject, 1) && unit.points_per_kill[1] == 8 &&
+          scaled->Apply(subject, 2) && unit.points_per_strength[1] == high,
           "flat and strength amounts from floored Q8 values");
-    check(flat.Remove(&a) && strength.Remove(&a) && a.GetBonusPointsPerKill(1) == 7 &&
-          a.GetBonusPointsPerKillStrength(1) == low, "independent removals");
+    check(bonus->Remove(subject, 1) && scaled->Remove(subject, 2) && unit.points_per_kill[1] == 7 &&
+          unit.points_per_strength[1] == low, "independent removals");
 }
 
 void range_and_walls() {

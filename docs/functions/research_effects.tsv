@@ -21,16 +21,16 @@ rva	implementation	test	status	limits
 0x2354710	GameEffects::Effects::AdjustTechnologyBoost::AfterUpdate	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
 0x2354720	GameEffects::Effects::AdjustTechnologyBoost::Apply	tests/GameEffects/Effects/Research.cpp adjustments	implemented	Player interface resolved on the retained owner.
 0x2354760	GameEffects::Effects::AdjustTechnologyBoost::Remove	tests/GameEffects/Effects/Research.cpp adjustments	implemented	Player interface resolved on the retained owner.
-0x2369ae0	GameEffects::Effects::GrantAllTechnologyBoostByEra::Initialize	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	Resolved argument values supplied.
-0x2369b90	GameEffects::Effects::GrantAllTechnologyBoostByEra::Apply	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	Initialized technology graph and research listeners supplied.
+0x2369ae0	GameEffects::Effects::GrantAllTechnologyBoostByEra::Initialize	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
+0x2369b90	GameEffects::Effects::GrantAllTechnologyBoostByEra::Apply	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	Live player components and gameplay RNG. Rules and callbacks come from upkeep or the starting roster.
 0x2369bb0	GameEffects::Effects::GrantAllTechnologyBoostByEra::Remove	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	-
 0x2369bc0	GameEffects::Effects::GrantAllTechnologyBoostByEra::SupportsRemove	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	-
-0x236bcf0	GameEffects::Effects::GrantPlayerRandomCivic::Initialize	tests/GameEffects/Effects/Research.cpp random_grants	implemented	Resolved argument values supplied.
-0x236bd70	GameEffects::Effects::GrantPlayerRandomCivic::Apply	tests/GameEffects/Effects/Research.cpp random_grants	implemented	Live player, initialized graph and gameplay stream supplied.
-0x236bdb0	GameEffects::Effects::GrantPlayerRandomCivic::SupportsRemove	tests/GameEffects/Effects/Research.cpp random_grants	implemented	-
-0x236bde0	GameEffects::Effects::GrantPlayerRandomTechnology::Initialize	tests/GameEffects/Effects/Research.cpp random_grants	implemented	Resolved argument values supplied.
-0x236be60	GameEffects::Effects::GrantPlayerRandomTechnology::Apply	tests/GameEffects/Effects/Research.cpp random_grants	implemented	Live player, initialized graph and gameplay stream supplied.
-0x236bea0	GameEffects::Effects::GrantPlayerRandomTechnology::SupportsRemove	tests/GameEffects/Effects/Research.cpp random_grants	implemented	-
+0x236bcf0	GameEffects::Effects::GrantPlayerRandomCivic::Initialize	tests/GameEffects/Effects/Research.cpp random_grants, starting_grants	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
+0x236bd70	GameEffects::Effects::GrantPlayerRandomCivic::Apply	tests/GameEffects/Effects/Research.cpp random_grants, starting_grants	implemented	Live player components and gameplay RNG. Rules and callbacks come from upkeep or the starting roster.
+0x236bdb0	GameEffects::Effects::GrantPlayerRandomCivic::SupportsRemove	tests/GameEffects/Effects/Research.cpp random_grants, starting_grants	implemented	-
+0x236bde0	GameEffects::Effects::GrantPlayerRandomTechnology::Initialize	tests/GameEffects/Effects/Research.cpp random_grants, starting_grants	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
+0x236be60	GameEffects::Effects::GrantPlayerRandomTechnology::Apply	tests/GameEffects/Effects/Research.cpp random_grants, starting_grants	implemented	Live player components and gameplay RNG. Rules and callbacks come from upkeep or the starting roster.
+0x236bea0	GameEffects::Effects::GrantPlayerRandomTechnology::SupportsRemove	tests/GameEffects/Effects/Research.cpp random_grants, starting_grants	implemented	-
 0x236bfb0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::Initialize	tests/GameEffects/Effects/Research.cpp great_person	implemented	Resolved argument values supplied.
 0x236c0a0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::AttachModifier	tests/GameEffects/Effects/Research.cpp great_person	implemented	-
 0x236c0b0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::DetachModifier	tests/GameEffects/Effects/Research.cpp great_person	implemented	-
@@ -39,23 +39,23 @@ rva	implementation	test	status	limits
 0x236c0e0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::Apply	tests/GameEffects/Effects/Research.cpp great_person	implemented	Owner lookup and research listeners supplied.
 0x236c1a0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::Remove	tests/GameEffects/Effects/Research.cpp great_person	implemented	-
 0x236c1b0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::SupportsRemove	tests/GameEffects/Effects/Research.cpp great_person	implemented	-
-0x236c210	GameEffects::Effects::GrantPlayerSpecificTechnology::Initialize	tests/GameEffects/Effects/Research.cpp specific_technology	implemented	Resolved argument values supplied.
-0x236c280	GameEffects::Effects::GrantPlayerSpecificTechnology::Apply	tests/GameEffects/Effects/Research.cpp specific_technology	implemented	Initialized technology graph and research listeners supplied.
+0x236c210	GameEffects::Effects::GrantPlayerSpecificTechnology::Initialize	tests/GameEffects/Effects/Research.cpp specific_technology	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
+0x236c280	GameEffects::Effects::GrantPlayerSpecificTechnology::Apply	tests/GameEffects/Effects/Research.cpp specific_technology	implemented	Live player components and gameplay RNG. Rules and callbacks come from upkeep or the starting roster.
 0x236c2d0	GameEffects::Effects::GrantPlayerSpecificTechnology::Remove	tests/GameEffects/Effects/Research.cpp specific_technology	implemented	-
 0x236c2e0	GameEffects::Effects::GrantPlayerSpecificTechnology::SupportsRemove	tests/GameEffects/Effects/Research.cpp specific_technology	implemented	-
-0x236c9d0	GameEffects::Effects::GrantRandomCivicBoostByEra::Initialize	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	Resolved argument values supplied.
-0x236cac0	GameEffects::Effects::GrantRandomCivicBoostByEra::Apply	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	Live player, initialized graph and gameplay stream supplied.
+0x236c9d0	GameEffects::Effects::GrantRandomCivicBoostByEra::Initialize	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
+0x236cac0	GameEffects::Effects::GrantRandomCivicBoostByEra::Apply	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	Live player components and gameplay RNG. Rules and callbacks come from upkeep or the starting roster.
 0x236caf0	GameEffects::Effects::GrantRandomCivicBoostByEra::Remove	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	-
 0x236cb00	GameEffects::Effects::GrantRandomCivicBoostByEra::SupportsRemove	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	-
-0x236cb30	GameEffects::Effects::GrantRandomCivicBoostsOnNewEra::Initialize	tests/GameEffects/Effects/Research.cpp new_era	implemented	Resolved argument values supplied.
-0x236cbe0	GameEffects::Effects::GrantRandomCivicBoostsOnNewEra::Apply	tests/GameEffects/Effects/Research.cpp new_era	implemented	Live player, initialized graph and gameplay stream supplied.
+0x236cb30	GameEffects::Effects::GrantRandomCivicBoostsOnNewEra::Initialize	tests/GameEffects/Effects/Research.cpp new_era	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
+0x236cbe0	GameEffects::Effects::GrantRandomCivicBoostsOnNewEra::Apply	tests/GameEffects/Effects/Research.cpp new_era	implemented	Live player components and gameplay RNG. Rules and callbacks come from upkeep or the starting roster.
 0x236cc00	GameEffects::Effects::GrantRandomCivicBoostsOnNewEra::Remove	tests/GameEffects/Effects/Research.cpp new_era	implemented	-
-0x236ccd0	GameEffects::Effects::GrantRandomTechnologyBoostByEra::Initialize	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	Resolved argument values supplied.
-0x236cdc0	GameEffects::Effects::GrantRandomTechnologyBoostByEra::Apply	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	Live player, initialized graph and gameplay stream supplied.
+0x236ccd0	GameEffects::Effects::GrantRandomTechnologyBoostByEra::Initialize	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
+0x236cdc0	GameEffects::Effects::GrantRandomTechnologyBoostByEra::Apply	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	Live player components and gameplay RNG. Rules and callbacks come from upkeep or the starting roster.
 0x236cdf0	GameEffects::Effects::GrantRandomTechnologyBoostByEra::Remove	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	-
 0x236ce00	GameEffects::Effects::GrantRandomTechnologyBoostByEra::SupportsRemove	tests/GameEffects/Effects/Research.cpp era_boosts	implemented	-
-0x236ce30	GameEffects::Effects::GrantRandomTechnologyBoostsOnNewEra::Initialize	tests/GameEffects/Effects/Research.cpp new_era, modifier_lifetime	implemented	Resolved argument values supplied.
-0x236cee0	GameEffects::Effects::GrantRandomTechnologyBoostsOnNewEra::Apply	tests/GameEffects/Effects/Research.cpp new_era, modifier_lifetime	implemented	Live player, initialized graph and gameplay stream supplied.
+0x236ce30	GameEffects::Effects::GrantRandomTechnologyBoostsOnNewEra::Initialize	tests/GameEffects/Effects/Research.cpp new_era, modifier_lifetime	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
+0x236cee0	GameEffects::Effects::GrantRandomTechnologyBoostsOnNewEra::Apply	tests/GameEffects/Effects/Research.cpp new_era, modifier_lifetime	implemented	Live player components and gameplay RNG. Rules and callbacks come from upkeep or the starting roster.
 0x236cf00	GameEffects::Effects::GrantRandomTechnologyBoostsOnNewEra::Remove	tests/GameEffects/Effects/Research.cpp new_era, modifier_lifetime	implemented	-
 0x2421250	GameCore::Player::Techs::ChangeFreeTechBoostWonderEra	tests/GameEffects/Effects/Research.cpp wonders	implemented	Counter only. Wonder completion dispatch remains external.
 0x2b8d500	GameCore::Player::Techs::GrantRandomTechs	tests/GameEffects/Effects/Research.cpp random_recheck, random_grants	implemented	Initialized technology graph, gameplay stream and research listeners supplied.

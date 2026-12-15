@@ -140,6 +140,8 @@ struct Instance {
     [[nodiscard]] const Simulation::Combat::MeleeUnit& GetCombatModifiers() const;
     [[nodiscard]] const Simulation::UnitSight::State& GetSightModifiers() const;
     Simulation::UnitUpgrade::Veteran veteran{};
+    void ChangeBonusPointsPerKill(GameCore::GreatPersonClassTypes, int delta);
+    void ChangeBonusPointsPerKillStrength(GameCore::GreatPersonClassTypes, int delta);
     std::vector<Simulation::Initialization::Id> points_per_kill{}, points_per_strength{};
     void AddBypassWallsPromotionClass(UnitPromotionClassTypes);
     void AddEnableWallAttackPromotionClass(UnitPromotionClassTypes);

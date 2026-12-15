@@ -314,3 +314,29 @@ mission probabilities and duration, promotion RNG draws, pressure
 priority, faith purchases, diplomacy, and city-state grants. Player
 spy and governor stream checks remove effects against restored state.
 These are synthetic checks without a live XP2 comparison.
+
+## Research, policy slots and Great People
+
+The [constructor records](functions/research_dispatch.tsv) cover 19 XP2
+products. Each factory clears 16 or 24 bytes at control block offset 0x18.
+None retains the owner or definition. The two random research grants derive
+from BaseEffect and query IPlayerInterface at Apply. They inherit Remove
+at 0x2327d20. The other products use typed Apply and Remove slots at 0x68
+and 0x70. Both kill bonuses reject an unresolved Great Person class at
+initialization, and their factories test the return value.
+
+Research reads the active player's graphs, listeners and gameplay RNG.
+Before upkeep the starting roster provides graphs, research listeners and
+the policy context for obsolescence after free civics.
+Policy effects resolve the player's culture and policy context for each
+slot rebuild. Earned boosts use the registered GreatPeoplePoints component.
+Unit kill bonuses update the class counters shared with ranged combat.
+The two envoy actions use the effect instance's object map and the game's
+envoy orders. District grants require a borrowed DistrictGrant for garrison
+checks and player construction reports.
+
+Computed checks exercise missing subjects, cached arguments, signed amounts,
+slot restoration, award order, RNG calls and seeds. The optional stock
+catalog check attaches and releases GREATLIBRARY_BOOST_SCIENTIST and
+MINOR_CIV_SEOUL_TECH_BOOST_BONUS. These use synthetic player components
+without a live XP2 comparison.

@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Unit.hpp"
+#include "CityProductionFixture.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameEffects/Effects/GreatPersonActions.hpp"
@@ -47,33 +49,64 @@ struct Fixture : Test::ConstructionFixture {
     }
 };
 
+struct Products {
+    Fixture& f;
+    Test::DefinitionContext catalog{f.game};
+    GameEffects::Instance effects{f.objects.pool, {.objects = &f.objects}};
+    std::shared_ptr<GameEffects::SimpleModifierDefinition> definition =
+        std::make_shared<GameEffects::SimpleModifierDefinition>();
+    Modifiers::Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(81);
+    GameEffects::EffectParameters params{effects, std::make_shared<Modifiers::DefinitionRef>(definition), owner};
+    ActionUnit& person = f.grants.State(0).units.try_emplace(7, 0, 0, 7).first->second;
+    Modifiers::Object subject;
+
+    explicit Products(Fixture& fixture) : f(fixture) {
+        catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+        f.game.player_to_index[0] = f.game.player_to_id[0] = f.game.players[0].id = 0;
+        f.processor.players[0].valid = true;
+        f.game.GetSignals().envoys = &f.orders;
+        person.unit_services = f.grants.unit_services;
+        person.operations.location = f.p->location;
+        subject = f.objects.MakeObject(&person);
+    }
+
+    template<class Product>
+    GameEffects::ModifierEffectReference create() {
+        GameEffects::Factories::EffectFactory<Product> factory;
+        auto result = factory.Create(params);
+        check(result && !result->Apply(owner, 1) && !result->Remove(owner, 1), Product::GetTypeName());
+        return result;
+    }
+};
+
 void envoys() {
     Fixture f;
-    GameEffects::Effects::BecomeCitySuzerain perry;
-    GameEffects::Effects::GrantFreeEnvoysHere zhou;
-    check(perry.Initialize() && !perry.remove_others && zhou.Initialize() && !zhou.amount, "defaults");
-    check(!perry.Apply(f.action, nullptr) && !zhou.Apply(f.action, nullptr), "missing unit");
-    auto& unit = f.person;
+    Products live{f};
+    auto perry = live.create<GameEffects::Effects::BecomeCitySuzerain>();
+    auto zhou = live.create<GameEffects::Effects::GrantFreeEnvoysHere>();
+    auto& unit = live.person;
     unit.operations.location = Initialization::invalid;
-    check(!perry.Apply(f.action, &unit) && !zhou.Apply(f.action, &unit), "missing plot");
+    check(!perry->Apply(live.subject, 1) && !zhou->Apply(live.subject, 2), "missing plot");
     unit.operations.location = f.p->location;
     for (int owner : {-1, 1}) {
         f.plot.owner = owner;
-        check(!perry.Apply(f.action, &unit) && !zhou.Apply(f.action, &unit), "invalid or major target");
+        check(!perry->Apply(live.subject, 1) && !zhou->Apply(live.subject, 2), "invalid or major target");
     }
     f.plot.owner = 2;
     for (int owner : {2, 4}) {
         unit.owner = owner;
-        check(!perry.Apply(f.action, &unit) && !zhou.Apply(f.action, &unit), "minor or invalid sender");
+        check(!perry->Apply(live.subject, 1) && !zhou->Apply(live.subject, 2), "minor or invalid sender");
     }
     unit.owner = 0;
     auto& minor = f.orders.players.at(2);
-    check(zhou.Apply(f.action, &unit) && zhou.Initialize(-1) && zhou.amount == -1 &&
-          zhou.Apply(f.action, &unit) && !minor.received[0], "nonpositive count succeeds");
-    check(zhou.Initialize(3 * 256 + 1) && zhou.Apply(f.action, &unit) && minor.received[0] == 3 &&
+    live.definition->arguments = {{"Amount", "-0.00390625"}};
+    check(zhou->Apply(live.subject, 2) && zhou->Initialize(live.params) &&
+          zhou->Apply(live.subject, 2) && !minor.received[0], "nonpositive count succeeds");
+    live.definition->arguments.front().value = "3.00390625";
+    check(zhou->Initialize(live.params) && zhou->Apply(live.subject, 2) && minor.received[0] == 3 &&
           !f.envoys[0].tokens_to_give, "Zhou grants three individual free tokens");
     minor.blocked_from.set(0);
-    check(zhou.Apply(f.action, &unit) && minor.received[0] == 3, "rejected tokens do not fail the effect");
+    check(zhou->Apply(live.subject, 2) && minor.received[0] == 3, "rejected tokens do not fail the effect");
     minor.blocked_from.reset();
     minor.received[1] = 5;
     int calls = 0;
@@ -81,11 +114,12 @@ void envoys() {
         check(sender == 0 && target == 2 && force && minor.received[1] == 5, "peace precedes grant and removal");
         ++calls;
     };
-    check(perry.Apply(f.action, &unit) && minor.received[0] == 6 && minor.received[1] == 5,
+    check(perry->Apply(live.subject, 1) && minor.received[0] == 6 && minor.received[1] == 5,
           "default keeps other envoys");
-    check(perry.Initialize(true) && perry.Apply(f.action, &unit) && minor.received[0] == 7 &&
+    live.definition->arguments = {{"RemoveOthers", "true"}};
+    check(perry->Initialize(live.params) && perry->Apply(live.subject, 1) && minor.received[0] == 7 &&
           !minor.received[1] && f.orders.GetSuzerain(2) == 0 && calls == 2, "Perry removes rival after grant");
-    check(!zhou.Remove() && !zhou.SupportsRemove() && !perry.Remove() && !perry.SupportsRemove() &&
+    check(!zhou->Remove(live.subject, 1) && !zhou->SupportsRemove() && !perry->Remove(live.subject, 1) && !perry->SupportsRemove() &&
           minor.received[0] == 7 && !f.gameplay.GetCallCount(), "permanent envoy effects");
 }
 
@@ -274,29 +308,36 @@ void districts() {
             check(player == 0, "stats to activating player");
             events.push_back(unit ? 100 + unit->type : -2);
         }};
-    GameEffects::Effects::GrantUnitInEachDistrict tupac;
-    check(tupac.Initialize() && tupac.ignore_defensible && !tupac.unique_override && tupac.unit_type == -1,
-          "district defaults");
-    f.person.operations.location = Initialization::invalid;
-    check(tupac.Apply(data, f.person), "missing plot succeeds");
-    f.person.operations.location = f.p->location;
+    Products live{f};
+    live.effects.units()->district_grant = &data;
+    auto type = std::make_unique<GameCore::Definition::Unit>();
+    type->SetUnitType("UNIT_BASE");
+    type->SetCollectionIndex(1);
+    const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions()).push_back(std::move(type));
+    auto tupac = live.create<GameEffects::Effects::GrantUnitInEachDistrict>();
+    live.person.operations.location = Initialization::invalid;
+    check(tupac->Apply(live.subject, 1), "missing plot succeeds");
+    live.person.operations.location = f.p->location;
     f.plot.city_id = UINT32_MAX;
-    check(tupac.Apply(data, f.person), "missing city key");
+    check(tupac->Apply(live.subject, 1), "missing city key");
     f.plot.city_id = 55;
-    check(tupac.Apply(data, f.person) && events.empty(), "missing city");
+    check(tupac->Apply(live.subject, 1) && events.empty(), "missing city");
     f.plot.city_id = 42;
-    f.person.owner = 2;
-    check(tupac.Apply(data, f.person) && events.empty(), "own city excluded");
-    f.person.owner = 0;
-    check(tupac.Initialize(1, true, true) && tupac.Apply(data, f.person) &&
+    live.person.owner = 2;
+    check(tupac->Apply(live.subject, 1) && events.empty(), "own city excluded");
+    live.person.owner = 0;
+    live.definition->arguments = {{"UnitType", "UNIT_BASE"}, {"UniqueOverride", "true"}};
+    check(tupac->Initialize(live.params) && tupac->Apply(live.subject, 1) &&
           events == std::vector<int>{45, 103, 40, 103}, "ordered replacement grants, signal before stats");
     city.districts.ids = {2};
     events.clear();
-    check(tupac.Initialize(1, false) && tupac.Apply(data, f.person) &&
+    live.definition->arguments = {{"UnitType", "UNIT_BASE"}, {"IgnoreDefensible", "false"}};
+    check(tupac->Initialize(live.params) && tupac->Apply(live.subject, 1) &&
           events == std::vector<int>{41, 101}, "include defensible and use base unit");
     events.clear();
-    check(tupac.Initialize(-1, false) && tupac.Apply(data, f.person) &&
-          events == std::vector<int>{-1, -2} && !tupac.Remove() && !tupac.SupportsRemove() &&
+    live.definition->arguments = {{"IgnoreDefensible", "false"}};
+    check(tupac->Initialize(live.params) && tupac->Apply(live.subject, 1) &&
+          events == std::vector<int>{-1, -2} && !tupac->Remove(live.subject, 1) && !tupac->SupportsRemove() &&
           !f.gameplay.GetCallCount(), "both calls still made on null creation");
 }
 } // namespace
@@ -314,12 +355,6 @@ int main() {
     }
 }
 
-// XP2 test 0x24d14d0 BecomeCitySuzerain::BecomeCitySuzerain
-
-// XP2 test 0x24e5ad0 GrantFreeEnvoysHere::GrantFreeEnvoysHere
-
 // XP2 test 0x24effa0 GrantUnitByClassAndApplyAbility::GrantUnitByClassAndApplyAbility
-
-// XP2 test 0x24f0a70 GrantUnitInEachDistrict::GrantUnitInEachDistrict
 
 // XP2 test 0x24fbfd0 UnitTransferCityAsGiftAndApplyModifier::UnitTransferCityAsGiftAndApplyModifier

@@ -7,8 +7,6 @@
 
 #include <string>
 
-namespace GameCore::Player { class GreatPeoplePoints; }
-
 namespace Simulation::ResearchEffects {
 
 using Modifiers::Id;
@@ -16,13 +14,9 @@ using Modifiers::Object;
 
 struct Player {
     const GameCore::Game::Techs& technologies;
-    const GameCore::Game::Culture& civics;
     GameCore::Player::Techs& techs;
     GameCore::Player::Culture& culture;
     const Research::ResearchEffects& effects;
-    GameCore::Random& gameplay;
-    Id era = -1;
-    Simulation::Civics::CultureTurn turn{};
 };
 
 // The player interface is queried again on each call. Null denotes a missing player.
@@ -32,9 +26,7 @@ using Resolve = std::function<Player*(const Object&)>;
 struct Arguments {
     Id amount_q8 = 0;
     Id tech_type = Research::no_tech;
-    Id start_era_type = -1, end_era_type = -1;
     bool grant_tech_if_boosted = false;
-    bool apply_immediately = false;
 };
 
 }
@@ -42,18 +34,21 @@ struct Arguments {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2436d10
-struct GrantBoostWithGreatPerson {
-    Simulation::ResearchEffects::Id person_class = -1;
-    bool tech_boost = true, other_players = true;
-    bool Initialize(Simulation::ResearchEffects::Id type = -1, bool technology = true, bool others = true);
-    bool Apply(GameCore::Player::GreatPeoplePoints&) const;
-    bool Remove(GameCore::Player::GreatPeoplePoints&) const;
+struct GrantBoostWithGreatPerson : PlayerEffect {
+    GrantBoostWithGreatPerson();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25a09b0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::GreatPersonClassTypes m_eGreatPersonClass;
+    bool m_bTechBoost;
+    bool m_bOtherPlayers;
 };
 
 // Linux XP2 RVA 0x2431790 0x24317b0
@@ -137,31 +132,31 @@ private:
 };
 
 // Linux XP2 RVA 0x24346b0
-struct GrantPlayerRandomCivic {
-    Simulation::ResearchEffects::Id count = 0;
-    bool Initialize(const Simulation::ResearchEffects::Arguments&);
-    bool Apply(Simulation::ResearchEffects::Player*) const;
-    [[nodiscard]] bool SupportsRemove() const;
+struct GrantPlayerRandomCivic : BaseEffect {
+    GrantPlayerRandomCivic();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ea1d0
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24346d0
-struct GrantPlayerRandomTechnology {
-    Simulation::ResearchEffects::Id count = 0;
-    bool Initialize(const Simulation::ResearchEffects::Arguments&);
-    bool Apply(Simulation::ResearchEffects::Player*) const;
-    [[nodiscard]] bool SupportsRemove() const;
+struct GrantPlayerRandomTechnology : BaseEffect {
+    GrantPlayerRandomTechnology();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ea730
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24eb240
@@ -190,93 +185,110 @@ public:
 };
 
 // Linux XP2 RVA 0x2434710
-struct GrantPlayerSpecificTechnology {
-    Simulation::ResearchEffects::Id tech = Simulation::Research::no_tech;
-    bool Initialize(const Simulation::ResearchEffects::Arguments&);
-    bool Apply(Simulation::ResearchEffects::Player&) const;
-    bool Remove(Simulation::ResearchEffects::Player&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+struct GrantPlayerSpecificTechnology : PlayerEffect {
+    GrantPlayerSpecificTechnology();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24eb770
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::TechTypes m_TechType;
 };
 
 // Linux XP2 RVA 0x2434370
-struct GrantAllTechnologyBoostByEra {
-    Simulation::ResearchEffects::Id first = -1, last = -1;
-    bool Initialize(const Simulation::ResearchEffects::Arguments&);
-    bool Apply(Simulation::ResearchEffects::Player&) const;
-    bool Remove(Simulation::ResearchEffects::Player&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+struct GrantAllTechnologyBoostByEra : PlayerEffect {
+    GrantAllTechnologyBoostByEra();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e2460
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::EraTypes m_StartEra;
+    GameCore::EraTypes m_EndEra;
 };
 
 // Linux XP2 RVA 0x24347e0
-struct GrantRandomCivicBoostByEra {
-    Simulation::ResearchEffects::Id first = -1, last = -1, count = 0;
-    bool Initialize(const Simulation::ResearchEffects::Arguments&);
-    bool Apply(Simulation::ResearchEffects::Player&) const;
-    bool Remove(Simulation::ResearchEffects::Player&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+struct GrantRandomCivicBoostByEra : PlayerEffect {
+    GrantRandomCivicBoostByEra();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ed460
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::EraTypes m_StartEra;
+    GameCore::EraTypes m_EndEra;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2434820
-struct GrantRandomTechnologyBoostByEra {
-    Simulation::ResearchEffects::Id first = -1, last = -1, count = 0;
-    bool Initialize(const Simulation::ResearchEffects::Arguments&);
-    bool Apply(Simulation::ResearchEffects::Player&) const;
-    bool Remove(Simulation::ResearchEffects::Player&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+struct GrantRandomTechnologyBoostByEra : PlayerEffect {
+    GrantRandomTechnologyBoostByEra();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24edf20
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::EraTypes m_StartEra;
+    GameCore::EraTypes m_EndEra;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2434800
-struct GrantRandomCivicBoostsOnNewEra {
-    Simulation::ResearchEffects::Id count = 0;
-    bool immediate = false;
-    bool Initialize(const Simulation::ResearchEffects::Arguments&);
-    bool Apply(Simulation::ResearchEffects::Player&) const;
-    bool Remove(Simulation::ResearchEffects::Player&) const;
+struct GrantRandomCivicBoostsOnNewEra : PlayerEffect {
+    GrantRandomCivicBoostsOnNewEra();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ed9c0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
+    bool m_ApplyImmediately;
 };
 
 // Linux XP2 RVA 0x2434840
-struct GrantRandomTechnologyBoostsOnNewEra {
-    Simulation::ResearchEffects::Id count = 0;
-    bool immediate = false;
-    bool Initialize(const Simulation::ResearchEffects::Arguments&);
-    bool Apply(Simulation::ResearchEffects::Player&) const;
-    bool Remove(Simulation::ResearchEffects::Player&) const;
+struct GrantRandomTechnologyBoostsOnNewEra : PlayerEffect {
+    GrantRandomTechnologyBoostsOnNewEra();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ee480
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
+    bool m_ApplyImmediately;
 };
 
 } // namespace GameEffects::Effects
@@ -295,24 +307,6 @@ Modifiers::Effect BindOwner(T effect, Resolve resolve) {
         [instance, resolve](const Object&, Id) { return instance->Apply(resolve); },
         [instance, resolve](const Object&, Id) { return instance->Remove(resolve); }
     };
-}
-
-template<class T>
-Modifiers::Effect BindSubject(T effect, Resolve resolve) {
-    Modifiers::Effect result;
-    result.apply = [effect, resolve](const Object& subject, Id) {
-        auto* player = resolve(subject);
-        if constexpr (requires { effect.Apply(player); }) return effect.Apply(player);
-        else return player && effect.Apply(*player);
-    };
-    result.remove = [effect, resolve](const Object& subject, Id) {
-        if constexpr (requires(Player& player) { effect.Remove(player); }) {
-            auto* player = resolve(subject);
-            return player && effect.Remove(*player);
-        }
-        return false;
-    };
-    return result;
 }
 
 } // namespace Simulation::ResearchEffects

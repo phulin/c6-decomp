@@ -1,3 +1,6 @@
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
 #include "ResearchFixture.hpp"
 #include "GameEffects/Effects/Research.hpp"
 #include "PlayerAmountEffectFixture.hpp"
@@ -34,10 +37,13 @@ struct Fixture {
     GameCore::Game::Culture civic_graph;
     GameCore::Player::Techs techs{setup_graph(technologies)};
     GameCore::Player::Culture culture{setup_graph(civic_graph)};
-    research::ResearchEffects effects{};
+    Simulation::Test::PlayerAmountFixture live;
+    Simulation::PlayerUpkeep upkeep{technologies, techs, live.roster.grants.treasury, civic_graph,
+                                     culture, live.influence, live.resources};
+    research::ResearchEffects& effects = upkeep.research_effects;
     civics::CivicEffects civic_effects{};
-    GameCore::Random gameplay;
-    Player player{technologies, civic_graph, techs, culture, effects, gameplay, 0};
+    GameCore::Random& gameplay = live.gameplay;
+    Player player{technologies, techs, culture, effects};
     Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(42);
     Object other = std::make_shared<GameEffects::Objects::ModifierObject>(91);
     Resolve resolve = [this](const Object& object) { return object == owner ? &player : nullptr; };
@@ -45,12 +51,25 @@ struct Fixture {
     std::vector<std::pair<Id, Id>> eurekas, inspirations;
 
     Fixture() {
+        live.roster.manager.upkeep = &upkeep;
+        live.game.players[0].era = 0;
+        using namespace GameCore::Definition;
+        for (int i : {0, 1}) {
+            auto era = std::make_unique<Era>();
+            era->SetEraType(i ? "EARLY" : "LATE");
+            era->SetCollectionIndex(i);
+            const_cast<EraCollection&>(GameCore::Definitions::GetEraDefinitions()).push_back(std::move(era));
+        }
+        auto tech = std::make_unique<Technology>();
+        tech->SetTechnologyType("TECH_LOCKED");
+        tech->SetCollectionIndex(3);
+        const_cast<TechnologyCollection&>(GameCore::Definitions::GetTechnologyDefinitions()).push_back(std::move(tech));
         gameplay.Initialize(3);
         culture.effects = &civic_effects;
         effects.report = [this](research::Report event, Id id) {
             if (event == research::Report::completed) completed_techs.push_back(id);
         };
-        player.turn.report = [this](civics::Report event, Id id) {
+        upkeep.culture_turn.report = [this](civics::Report event, Id id) {
             if (event == civics::Report::completed) completed_civics.push_back(id);
         };
         effects.boost = [this](research::BoostReport event, Id id, Id, Id source) {
@@ -59,6 +78,16 @@ struct Fixture {
         civic_effects.boost = [this](civics::BoostReport event, Id id, Id, Id source) {
             if (event == civics::BoostReport::triggered) inspirations.emplace_back(id, source);
         };
+    }
+
+    template<class Product>
+    GameEffects::ModifierEffectReference create(GameEffects::ArgumentList args = {}) {
+        live.definition->arguments = std::move(args);
+        GameEffects::Factories::EffectFactory<Product> factory;
+        auto effect = factory.Create(live.params);
+        check(effect && !effect->Apply(live.owner, 1) && !effect->Remove(live.owner, 1), Product::GetTypeName());
+        live.definition->arguments.clear();
+        return effect;
     }
 
     void rng(std::uint32_t calls, std::uint32_t seed) const {
@@ -94,22 +123,30 @@ void earned_boosts() {
     using namespace Simulation::GreatPeople;
     GameCore::Game::GreatPeople game;
     GameCore::Player::GreatPeoplePoints points{game, nullptr};
-    GameEffects::Effects::GrantBoostWithGreatPerson effect;
-    check(effect.Initialize() && effect.person_class == -1 && effect.tech_boost &&
-          effect.other_players && effect.Apply(points), "earned boost defaults");
+    Simulation::Test::PlayerAmountFixture live;
+    live.upkeep.great_people.emplace(points, Simulation::PlotYield::YieldTypes{});
+    auto effect = Simulation::Test::CreateAmount<GameEffects::Effects::GrantBoostWithGreatPerson>(live, nullptr);
+    check(effect->Apply(live.recipient, 1) && points.earned_boosts.front() == GreatPersonEarnedBoost{-1, true, true},
+          "earned boost defaults");
+    using namespace GameCore::Definition;
+    auto type = std::make_unique<GreatPersonClass>();
+    type->SetGreatPersonClassType("ARTIST");
+    type->SetCollectionIndex(1);
+    const_cast<GreatPersonClassCollection&>(GameCore::Definitions::GetGreatPersonClassDefinitions()).push_back(std::move(type));
+    live.definition->arguments = {{"GreatPersonClass", "ARTIST"}, {"TechBoost", "false"}};
     const GreatPersonEarnedBoost row{1, false, true};
     check(row == row && row != GreatPersonEarnedBoost{2, false, true} &&
           row != GreatPersonEarnedBoost{1, true, true} && row != GreatPersonEarnedBoost{1, false, false},
           "all three fields must match");
     points.AddGreatPersonEarnedBoost(1, false, true);
     points.AddGreatPersonEarnedBoost(1, false, false);
-    check(effect.Initialize(1, false, true) && effect.Apply(points) && points.earned_boosts.size() == 4 &&
+    check(effect->Initialize(live.params) && effect->Apply(live.recipient, 1) && points.earned_boosts.size() == 4 &&
           points.earned_boosts[1] == row && points.earned_boosts[3] == row, "append duplicate grants");
-    check(effect.Remove(points) && points.earned_boosts ==
+    check(effect->Remove(live.recipient, 1) && points.earned_boosts ==
           std::vector<GreatPersonEarnedBoost>{{-1, true, true}, {1, false, false}},
           "stable removal of all exact grants");
     points.RemoveGreatPersonEarnedBoost(-1, true, true);
-    check(effect.Remove(points) && points.earned_boosts.size() == 1, "absent grant still succeeds");
+    check(effect->Remove(live.recipient, 1) && points.earned_boosts.size() == 1, "absent grant still succeeds");
 }
 
 void adjustments() {
@@ -174,31 +211,63 @@ void wonders() {
 
 void random_grants() {
     Fixture f;
-    GameEffects::Effects::GrantPlayerRandomCivic civic;
-    GameEffects::Effects::GrantPlayerRandomTechnology tech;
-    check(civic.Initialize({}) && !civic.count && !civic.SupportsRemove() && !civic.Apply(nullptr)
-        && civic.Apply(&f.player), "random civic requires player, zero count succeeds");
-    check(tech.Initialize({.amount_q8 = -1}) && tech.count == -1 && !tech.SupportsRemove()
-        && !tech.Apply(nullptr) && tech.Apply(&f.player), "nonpositive technology grant");
+    auto civic = f.create<GameEffects::Effects::GrantPlayerRandomCivic>();
+    auto tech = f.create<GameEffects::Effects::GrantPlayerRandomTechnology>({{"Amount", "-0.00390625"}});
+    check(!civic->SupportsRemove() && !civic->Apply({}, 1) && civic->Apply(f.live.recipient, 1),
+          "random civic requires player, zero count succeeds");
+    check(!tech->SupportsRemove() && !tech->Apply({}, 1) && tech->Apply(f.live.recipient, 1),
+          "nonpositive technology grant");
     f.rng(0, 3);
     f.culture.queue = {1, 2, 0};
     f.culture.progress_q8[1] = 1;
-    check(civic.Initialize({.amount_q8 = 767}) && civic.Apply(&f.player)
+    f.live.definition->arguments = {{"Amount", "2.99609375"}};
+    check(civic->Initialize(f.live.params) && civic->Apply(f.live.recipient, 1)
         && f.completed_civics == std::vector<Id>{1, 2} && f.culture.queue == std::vector<Id>{0}
         && f.culture.lifetime_culture_q8 == 100 * 256 - 1, "free civic order, queue and lifetime");
     f.rng(2, 0x1bc3e5b9);
 
-    check(tech.Initialize({.amount_q8 = 5 * 256}), "technology grant amount");
-    auto binding = BindSubject(tech, f.resolve);
+    f.live.definition->arguments = {{"Amount", "5"}};
+    check(tech->Initialize(f.live.params), "technology grant amount");
+    auto binding = Simulation::Modifiers::BindEffect(tech);
+    auto subject = f.live.objects.MakeObject(&f.live.game.players[0]);
     check(!binding.apply(f.other, 9), "unresolved subject rejected");
     f.rng(2, 0x1bc3e5b9);
-    check(binding.apply(f.owner, 9) && f.completed_techs == std::vector<Id>{2, 1, 0}
+    check(binding.apply(subject, 9) && f.completed_techs == std::vector<Id>{2, 1, 0}
         && !f.techs.acquired[3] && f.techs.CanResearch(f.technologies, 3),
         "pool fixed before prerequisite is acquired");
     f.rng(5, 0xd08e6fac);
-    check(!binding.remove(f.owner, 9) && f.techs.acquired[0] && tech.Apply(&f.player)
-        && f.techs.acquired[3] && tech.Apply(&f.player), "single remaining draw and exhaustion");
+    check(!binding.remove(subject, 9) && f.techs.acquired[0] && tech->Apply(f.live.recipient, 1)
+        && f.techs.acquired[3] && tech->Apply(f.live.recipient, 1), "single remaining draw and exhaustion");
     f.rng(6, 0x3db42475);
+}
+
+void starting_grants() {
+    Simulation::Test::PlayerAmountFixture live;
+    live.roster.manager.upkeep = nullptr;
+    live.gameplay.Initialize(3);
+    setup_graph(live.techs);
+    setup_graph(live.culture);
+    auto& state = live.roster.grants;
+    state.techs = GameCore::Player::Techs(live.techs);
+    state.culture = GameCore::Player::Culture(live.culture);
+    live.policies.policies = {{0}, {0, 2}};
+    live.policies.obsolete = {{0, 1}};
+    state.policies = Simulation::Policies::PlayerPolicies(live.policies);
+    state.policies.slots = {{0, 0}};
+    state.policies.SetPolicyActive(0, true);
+    bool obsoleted = false;
+    state.policy_observer = [&](const auto&, Simulation::Policies::Signal signal, int id) {
+        obsoleted = signal == Simulation::Policies::Signal::PolicyObsoleted && id == 0;
+    };
+    std::vector<Id> completed;
+    state.research_effects.report = [&](research::Report event, Id id) {
+        if (event == research::Report::completed) completed.push_back(id);
+    };
+    auto tech = Simulation::Test::CreateAmount<GameEffects::Effects::GrantPlayerRandomTechnology>(live, "1");
+    auto civic = Simulation::Test::CreateAmount<GameEffects::Effects::GrantPlayerRandomCivic>(live, "1");
+    check(tech->Apply(live.recipient, 1) && completed == std::vector<Id>{1} && state.techs.acquired[1] &&
+          civic->Apply(live.recipient, 2) && obsoleted && !state.policies.IsPolicyActive(0) &&
+          live.gameplay.calls == 2 && live.gameplay.seed == 0x1bc3e5b9, "starting roster grants and shared RNG");
 }
 
 void random_recheck() {
@@ -217,9 +286,8 @@ void random_recheck() {
 
 void specific_technology() {
     Fixture f;
-    GameEffects::Effects::GrantPlayerSpecificTechnology grant;
-    check(grant.Initialize({}) && grant.tech == -1 && !grant.Apply(f.player)
-        && !grant.SupportsRemove(), "missing technology default");
+    auto grant = f.create<GameEffects::Effects::GrantPlayerSpecificTechnology>();
+    check(!grant->Apply(f.live.recipient, 1) && !grant->SupportsRemove(), "missing technology default");
     f.techs.queue = {3, 1};
     f.techs.progress_q8[3] = 7;
     f.technologies.definitions[3].repeatable = true;
@@ -227,9 +295,10 @@ void specific_technology() {
     f.effects.dispatch = [&](research::ResearchStep step, Id id) {
         if (step == research::ResearchStep::game_acquired) acquired.push_back(id);
     };
-    check(!f.techs.CanResearch(f.technologies, 3) && grant.Initialize({.tech_type = 3})
-        && !grant.Apply(f.player) && f.techs.acquired[3], "direct grant bypasses prerequisites");
-    check(!grant.Apply(f.player) && !grant.Remove(f.player) && f.techs.acquired[3]
+    f.live.definition->arguments = {{"TechType", "TECH_LOCKED"}};
+    check(!f.techs.CanResearch(f.technologies, 3) && grant->Initialize(f.live.params)
+        && !grant->Apply(f.live.recipient, 1) && f.techs.acquired[3], "direct grant bypasses prerequisites");
+    check(!grant->Apply(f.live.recipient, 1) && !grant->Remove(f.live.recipient, 1) && f.techs.acquired[3]
         && !f.techs.repeated && acquired == std::vector<Id>{3} && f.completed_techs.empty()
         && f.techs.queue == std::vector<Id>{3, 1} && f.techs.progress_q8[3] == 7,
         "direct ownership preserves progress and queue, no repeat grant");
@@ -263,26 +332,24 @@ void great_person() {
 
 void era_boosts() {
     Fixture f;
-    GameEffects::Effects::GrantAllTechnologyBoostByEra all;
-    GameEffects::Effects::GrantRandomTechnologyBoostByEra tech;
-    GameEffects::Effects::GrantRandomCivicBoostByEra civic;
-    check(all.Initialize({}) && all.first == -1 && all.last == -1 && !all.Apply(f.player)
-        && tech.Initialize({.amount_q8 = 256}) && !tech.Apply(f.player)
-        && civic.Initialize({.amount_q8 = 256}) && !civic.Apply(f.player)
+    auto all = f.create<GameEffects::Effects::GrantAllTechnologyBoostByEra>();
+    auto tech = f.create<GameEffects::Effects::GrantRandomTechnologyBoostByEra>({{"Amount", "1"}});
+    auto civic = f.create<GameEffects::Effects::GrantRandomCivicBoostByEra>({{"Amount", "1"}});
+    check(!all->Apply(f.live.recipient, 1) && !tech->Apply(f.live.recipient, 1) && !civic->Apply(f.live.recipient, 1)
         && f.eurekas.empty() && f.inspirations.empty(), "unresolved era range");
     f.rng(0, 3);
 
-    const Arguments range{.amount_q8 = 640, .start_era_type = 1, .end_era_type = 0};
-    check(tech.Initialize(range) && !tech.SupportsRemove() && !tech.Apply(f.player)
-        && !tech.Remove(f.player) && f.eurekas == decltype(f.eurekas){{1, 3}, {0, 3}}
+    f.live.definition->arguments = {{"Amount", "2.5"}, {"StartEraType", "EARLY"}, {"EndEraType", "LATE"}};
+    check(tech->Initialize(f.live.params) && !tech->SupportsRemove() && !tech->Apply(f.live.recipient, 1)
+        && !tech->Remove(f.live.recipient, 1) && f.eurekas == decltype(f.eurekas){{1, 3}, {0, 3}}
         && f.techs.boost_triggered[1] && f.techs.boost_triggered[0], "random era eurekas");
     f.rng(2, 0x1bc3e5b9);
-    check(civic.Initialize(range) && !civic.SupportsRemove() && !civic.Apply(f.player)
-        && !civic.Remove(f.player) && f.inspirations == decltype(f.inspirations){{0, 2}, {1, 2}}
+    check(civic->Initialize(f.live.params) && !civic->SupportsRemove() && !civic->Apply(f.live.recipient, 1)
+        && !civic->Remove(f.live.recipient, 1) && f.inspirations == decltype(f.inspirations){{0, 2}, {1, 2}}
         && f.culture.boost_triggered[0] && f.culture.boost_triggered[1], "random era inspirations");
     f.rng(4, 0xa078995f);
-    check(all.Initialize(range) && !all.SupportsRemove() && !all.Apply(f.player)
-        && !all.Remove(f.player) && f.eurekas == decltype(f.eurekas){{1, 3}, {0, 3}, {2, 2}}
+    check(all->Initialize(f.live.params) && !all->SupportsRemove() && !all->Apply(f.live.recipient, 1)
+        && !all->Remove(f.live.recipient, 1) && f.eurekas == decltype(f.eurekas){{1, 3}, {0, 3}, {2, 2}}
         && f.techs.boost_triggered[2] && !f.techs.boost_triggered[3],
         "all-era grant fills remaining eligible technologies without drawing");
     f.rng(4, 0xa078995f);
@@ -290,33 +357,34 @@ void era_boosts() {
 
 void new_era() {
     Fixture f;
-    GameEffects::Effects::GrantRandomCivicBoostsOnNewEra civic;
-    GameEffects::Effects::GrantRandomTechnologyBoostsOnNewEra tech;
-    const Arguments deferred{.amount_q8 = 511};
-    check(civic.Initialize(deferred) && civic.Apply(f.player) && f.culture.free_boosts_on_new_era == 1
-        && tech.Initialize(deferred) && tech.Apply(f.player) && f.techs.free_boosts_on_new_era == 1,
+    auto civic = f.create<GameEffects::Effects::GrantRandomCivicBoostsOnNewEra>();
+    auto tech = f.create<GameEffects::Effects::GrantRandomTechnologyBoostsOnNewEra>();
+    f.live.definition->arguments = {{"Amount", "1.99609375"}};
+    check(civic->Initialize(f.live.params) && civic->Apply(f.live.recipient, 1) && f.culture.free_boosts_on_new_era == 1
+        && tech->Initialize(f.live.params) && tech->Apply(f.live.recipient, 1) && f.techs.free_boosts_on_new_era == 1,
         "new era amounts default to deferred");
     f.rng(0, 3);
-    const Arguments immediate{.amount_q8 = 256, .apply_immediately = true};
-    check(civic.Initialize(immediate) && civic.Apply(f.player) && f.culture.free_boosts_on_new_era == 2
-        && f.inspirations == decltype(f.inspirations){{2, 2}} && civic.Remove(f.player)
+    f.live.definition->arguments = {{"Amount", "1"}, {"ApplyImmediately", "true"}};
+    check(civic->Initialize(f.live.params) && civic->Apply(f.live.recipient, 1) && f.culture.free_boosts_on_new_era == 2
+        && f.inspirations == decltype(f.inspirations){{2, 2}} && civic->Remove(f.live.recipient, 1)
         && f.culture.free_boosts_on_new_era == 1 && f.culture.boost_triggered[2],
         "remove count while retaining immediate inspiration");
     f.rng(1, 0xc5531b80);
-    check(tech.Initialize(immediate) && tech.Apply(f.player) && f.techs.free_boosts_on_new_era == 2
-        && f.eurekas == decltype(f.eurekas){{0, 3}} && tech.Remove(f.player)
+    check(tech->Initialize(f.live.params) && tech->Apply(f.live.recipient, 1) && f.techs.free_boosts_on_new_era == 2
+        && f.eurekas == decltype(f.eurekas){{0, 3}} && tech->Remove(f.live.recipient, 1)
         && f.techs.free_boosts_on_new_era == 1 && f.techs.boost_triggered[0],
         "remove count while retaining immediate eureka");
     f.rng(2, 0x1bc3e5b9);
 
-    const Arguments negative{.amount_q8 = -1, .apply_immediately = true};
-    check(civic.Initialize(negative) && civic.Apply(f.player) && civic.Remove(f.player)
-        && tech.Initialize(negative) && tech.Apply(f.player) && tech.Remove(f.player)
+    f.live.definition->arguments.front().value = "-0.00390625";
+    check(civic->Initialize(f.live.params) && civic->Apply(f.live.recipient, 1) && civic->Remove(f.live.recipient, 1)
+        && tech->Initialize(f.live.params) && tech->Apply(f.live.recipient, 1) && tech->Remove(f.live.recipient, 1)
         && f.culture.free_boosts_on_new_era == 1 && f.techs.free_boosts_on_new_era == 1,
         "positive change on removal never grants a boost");
-    f.player.era = -1;
-    check(tech.Initialize(immediate) && tech.Apply(f.player)
-        && civic.Initialize(immediate) && civic.Apply(f.player)
+    f.live.game.players[0].era = -1;
+    f.live.definition->arguments.front().value = "1";
+    check(tech->Initialize(f.live.params) && tech->Apply(f.live.recipient, 1)
+        && civic->Initialize(f.live.params) && civic->Apply(f.live.recipient, 1)
         && f.culture.free_boosts_on_new_era == 2 && f.techs.free_boosts_on_new_era == 2,
         "missing player era still updates counts");
     f.rng(2, 0x1bc3e5b9);
@@ -324,11 +392,13 @@ void new_era() {
 
 void modifier_lifetime() {
     Fixture f;
-    GameEffects::Effects::GrantRandomTechnologyBoostsOnNewEra tech;
-    check(tech.Initialize({.amount_q8 = 256, .apply_immediately = true}), "bind subject grant");
+    auto tech = f.create<GameEffects::Effects::GrantRandomTechnologyBoostsOnNewEra>(
+        {{"Amount", "1"}, {"ApplyImmediately", "true"}});
+    auto owner = f.live.objects.MakeObject(&f.live.game.players[0]);
     auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     def->id = "era boost";
-    GameEffects::Modifiers::DynamicModifier dynamic(f.owner, def, BindSubject(tech, f.resolve));
+    GameEffects::Modifiers::DynamicModifier dynamic(owner, def, Simulation::Modifiers::BindEffect(tech));
+    tech.reset();
     dynamic.SetInstanceId(14);
     dynamic.Activate();
     check(f.techs.free_boosts_on_new_era == 1 && f.techs.boost_triggered[2],
@@ -347,6 +417,7 @@ int main() try {
     adjustments();
     wonders();
     random_grants();
+    starting_grants();
     random_recheck();
     specific_technology();
     great_person();
@@ -364,23 +435,5 @@ int main() try {
 // XP2 test 0x23547a0 AdjustTechnologyBoost::PushTextArguments
 // XP2 test 0x24acf60 AdjustTechnologyBoost::AdjustTechnologyBoost
 
-// XP2 test 0x24e2460 GrantAllTechnologyBoostByEra::GrantAllTechnologyBoostByEra
-
-// XP2 test 0x25a09b0 GrantBoostWithGreatPerson::GrantBoostWithGreatPerson
-
-// XP2 test 0x24ea1d0 GrantPlayerRandomCivic::GrantPlayerRandomCivic
-
-// XP2 test 0x24ea730 GrantPlayerRandomTechnology::GrantPlayerRandomTechnology
-
 // XP2 test 0x236c1c0 GrantPlayerSpecificTechBoostGreatPerson::PushTextArguments
 // XP2 test 0x24eb1f0 GrantPlayerSpecificTechBoostGreatPerson::GrantPlayerSpecificTechBoostGreatPerson
-
-// XP2 test 0x24eb770 GrantPlayerSpecificTechnology::GrantPlayerSpecificTechnology
-
-// XP2 test 0x24ed460 GrantRandomCivicBoostByEra::GrantRandomCivicBoostByEra
-
-// XP2 test 0x24ed9c0 GrantRandomCivicBoostsOnNewEra::GrantRandomCivicBoostsOnNewEra
-
-// XP2 test 0x24edf20 GrantRandomTechnologyBoostByEra::GrantRandomTechnologyBoostByEra
-
-// XP2 test 0x24ee480 GrantRandomTechnologyBoostsOnNewEra::GrantRandomTechnologyBoostsOnNewEra

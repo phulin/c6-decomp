@@ -63,11 +63,6 @@ struct Subject {
     PlotCoord location = Initialization::invalid;
 };
 
-struct GrantPlayerRandomTechnology {
-    Int count;
-    bool operator()(GameCore::Player::Goody_Hut&, const Subject&) const;
-};
-
 }
 
 

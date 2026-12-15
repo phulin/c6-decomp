@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/UnitEffect.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -25,33 +26,37 @@ struct CityStateAction {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2433b40
-struct BecomeCitySuzerain {
-    bool remove_others = false;
-    bool Initialize(bool remove = false);
-    bool Apply(Simulation::GreatPeople::CityStateAction, const Simulation::GreatPeople::ActionUnit*) const;
-    bool Remove() const;
-    bool SupportsRemove() const;
+struct BecomeCitySuzerain : UnitEffect {
+    BecomeCitySuzerain();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24d14d0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    bool m_bRemoveOthers;
 };
 
 // Linux XP2 RVA 0x24344b0
-struct GrantFreeEnvoysHere {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::GreatPeople::CityStateAction, const Simulation::GreatPeople::ActionUnit*) const;
-    bool Remove() const;
-    bool SupportsRemove() const;
+struct GrantFreeEnvoysHere : UnitEffect {
+    GrantFreeEnvoysHere();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e5ad0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2434920 0x2434950
@@ -89,19 +94,22 @@ struct DistrictGrant {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434990
-struct GrantUnitInEachDistrict {
-    std::int32_t unit_type = -1;
-    bool ignore_defensible = true, unique_override = false;
-    bool Initialize(std::int32_t type = -1, bool ignore = true, bool unique = false);
-    bool Apply(const Simulation::GreatPeople::DistrictGrant&, const Simulation::GreatPeople::ActionUnit&) const;
-    bool Remove() const;
-    bool SupportsRemove() const;
+struct GrantUnitInEachDistrict : UnitEffect {
+    GrantUnitInEachDistrict();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f0a70
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::UnitTypes m_UnitType;
+    bool m_UniqueOverride;
+    bool m_bIgnoreCenter;
 };
 
 // Linux XP2 RVA 0x2434e60 0x2434e90

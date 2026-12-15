@@ -1,13 +1,50 @@
 #include "GameEffects/Effects/Research.hpp"
-#include "GameCore/Game/Initialization.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
-#include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/Effects/Player.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Effects/Player.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/TypeInfo.hpp"
+
+#include <optional>
 
 namespace Simulation::ResearchEffects {
 namespace {
-using PlayerEffects::AsInt;
+// Resolve rule graphs and callbacks alongside the subject's active components.
+// During initialization the roster can exist before upkeep or a player ID.
+struct ResearchContext {
+    const GameCore::Game::Techs& technologies;
+    const GameCore::Game::Culture& civics;
+    const Research::ResearchEffects& effects;
+    GameCore::Random& gameplay;
+    const Civics::CultureTurn* turn;
+    Initialization::GrantPlayer* starting;
+};
+
+std::optional<ResearchContext> ResolveResearch(GameCore::Player::Instance& player) {
+    auto* starting = player.EditUnits();
+    auto* grants = starting ? starting->grants : player.game ? player.game->grants : nullptr;
+    auto* game = grants ? &grants->game : player.game;
+    if (!game) return {};
+    if (auto* upkeep = player.active_upkeep())
+        return ResearchContext{upkeep->tech_rules, upkeep->civic_rules, upkeep->research_effects,
+                               game->gameplay, &upkeep->culture_turn, nullptr};
+    if (!grants) return {};
+    if (!starting) {
+        auto it = grants->players.find(player.GetID());
+        if (it == grants->players.end()) return {};
+        starting = &it->second;
+    }
+    if (starting->grants != grants) return {};
+    return ResearchContext{grants->techs, grants->civics, starting->research_effects,
+                           game->gameplay, nullptr, starting};
+}
 
 Id negate(Id amount) {
     return static_cast<Id>(0u - static_cast<std::uint32_t>(amount));
@@ -18,23 +55,32 @@ Id negate(Id amount) {
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x25a09b0
+GrantBoostWithGreatPerson::GrantBoostWithGreatPerson() = default;
+
 // Linux XP2 RVA 0x23adfb0
-bool GrantBoostWithGreatPerson::Initialize(Simulation::ResearchEffects::Id type, bool technology, bool others) {
-    tech_boost = technology;
-    other_players = others;
-    person_class = type;
+bool GrantBoostWithGreatPerson::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bTechBoost = args.GetBooleanValue("TechBoost", true);
+    m_bOtherPlayers = args.GetBooleanValue("OtherPlayers", true);
+    m_eGreatPersonClass = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClass", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x23ae080
-bool GrantBoostWithGreatPerson::Apply(GameCore::Player::GreatPeoplePoints& player) const {
-    player.AddGreatPersonEarnedBoost(person_class, tech_boost, other_players);
+bool GrantBoostWithGreatPerson::Apply(PlayerReference player) {
+    auto* points = player->EditGreatPeoplePoints();
+    if (!points) return false;
+    points->AddGreatPersonEarnedBoost(int(m_eGreatPersonClass), m_bTechBoost, m_bOtherPlayers);
     return true;
 }
 
 // Linux XP2 RVA 0x23ae0b0
-bool GrantBoostWithGreatPerson::Remove(GameCore::Player::GreatPeoplePoints& player) const {
-    player.RemoveGreatPersonEarnedBoost(person_class, tech_boost, other_players);
+bool GrantBoostWithGreatPerson::Remove(PlayerReference player) {
+    auto* points = player->EditGreatPeoplePoints();
+    if (!points) return false;
+    points->RemoveGreatPersonEarnedBoost(int(m_eGreatPersonClass), m_bTechBoost, m_bOtherPlayers);
     return true;
 }
 
@@ -150,32 +196,61 @@ bool AdjustFreeTechBoostWonderEra::Remove(PlayerReference player) {
 // Linux XP2 RVA 0x234c9a0
 bool AdjustFreeTechBoostWonderEra::SupportsRemove() const { return true; }
 
+// Linux XP2 RVA 0x24ea1d0
+GrantPlayerRandomCivic::GrantPlayerRandomCivic() = default;
+
 // Linux XP2 RVA 0x236bcf0
-bool GrantPlayerRandomCivic::Initialize(const Simulation::ResearchEffects::Arguments& args) {
-    count = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool GrantPlayerRandomCivic::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236bd70
-bool GrantPlayerRandomCivic::Apply(Simulation::ResearchEffects::Player* player) const {
+bool GrantPlayerRandomCivic::Apply(const ModifierObjectReference& subject, int) {
+    auto* view = subject ? subject->QueryInterface<IPlayerInterface>() : nullptr;
+    auto* player = view ? view->EditPlayer() : nullptr;
     if (!player) return false;
-    player->culture.GrantRandomCivics(player->civics, count, player->gameplay, player->turn);
+    auto live = Simulation::ResearchEffects::ResolveResearch(*player);
+    if (!live) return false;
+    auto* culture = player->EditCulture();
+    if (live->turn) {
+        culture->GrantRandomCivics(live->civics, m_Amount, live->gameplay, *live->turn);
+    } else {
+        auto& state = *live->starting;
+        auto& grants = *state.grants;
+        const Simulation::Policies::Context context{grants.policies, live->civics, *culture, live->technologies,
+            state.techs, grants.game.GetCurrentGameTurn(), grants.ConfiguredEra(), player->GetEra()};
+        Simulation::Civics::CultureTurn turn;
+        turn.policies = &state.policies;
+        turn.context = &context;
+        turn.policy_signal = state.policy_observer;
+        culture->GrantRandomCivics(live->civics, m_Amount, live->gameplay, turn);
+    }
     return true;
 }
 
 // Linux XP2 RVA 0x236bdb0
 bool GrantPlayerRandomCivic::SupportsRemove() const { return false; }
 
+// Linux XP2 RVA 0x24ea730
+GrantPlayerRandomTechnology::GrantPlayerRandomTechnology() = default;
+
 // Linux XP2 RVA 0x236bde0
-bool GrantPlayerRandomTechnology::Initialize(const Simulation::ResearchEffects::Arguments& args) {
-    count = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool GrantPlayerRandomTechnology::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236be60
-bool GrantPlayerRandomTechnology::Apply(Simulation::ResearchEffects::Player* player) const {
+bool GrantPlayerRandomTechnology::Apply(const ModifierObjectReference& subject, int) {
+    auto* view = subject ? subject->QueryInterface<IPlayerInterface>() : nullptr;
+    auto* player = view ? view->EditPlayer() : nullptr;
     if (!player) return false;
-    player->techs.GrantRandomTechs(player->technologies, count, player->gameplay, player->effects);
+    auto live = Simulation::ResearchEffects::ResolveResearch(*player);
+    if (!live) return false;
+    player->EditTechs()->GrantRandomTechs(live->technologies, m_Amount, live->gameplay, live->effects);
     return true;
 }
 
@@ -225,125 +300,172 @@ bool GrantPlayerSpecificTechBoostGreatPerson::Remove(const Simulation::ResearchE
 // Linux XP2 RVA 0x236c1b0
 bool GrantPlayerSpecificTechBoostGreatPerson::SupportsRemove() const { return false; }
 
+// Linux XP2 RVA 0x24eb770
+GrantPlayerSpecificTechnology::GrantPlayerSpecificTechnology() = default;
+
 // Linux XP2 RVA 0x236c210
-bool GrantPlayerSpecificTechnology::Initialize(const Simulation::ResearchEffects::Arguments& args) {
-    tech = args.tech_type;
+bool GrantPlayerSpecificTechnology::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_TechType = GameCore::TechTypes(
+        args.GetDefinitionIndex("TechType", GameCore::Definitions::GetTechnologyDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x236c280
-bool GrantPlayerSpecificTechnology::Apply(Simulation::ResearchEffects::Player& player) const {
-    if (!player.techs.HasTech(player.technologies, tech)) {
-        player.techs.SetTech(player.technologies, tech, true, player.effects);
-    }
+bool GrantPlayerSpecificTechnology::Apply(PlayerReference player) {
+    auto live = Simulation::ResearchEffects::ResolveResearch(*player);
+    if (!live) return false;
+    if (!player->GetTechs()->HasTech(live->technologies, int(m_TechType)))
+        player->EditTechs()->SetTech(live->technologies, int(m_TechType), true, live->effects);
     return false;
 }
 
 // Linux XP2 RVA 0x236c2d0
-bool GrantPlayerSpecificTechnology::Remove(Simulation::ResearchEffects::Player&) const { return false; }
+bool GrantPlayerSpecificTechnology::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x236c2e0
 bool GrantPlayerSpecificTechnology::SupportsRemove() const { return false; }
 
+// Linux XP2 RVA 0x24e2460
+GrantAllTechnologyBoostByEra::GrantAllTechnologyBoostByEra() = default;
+
 // Linux XP2 RVA 0x2369ae0
-bool GrantAllTechnologyBoostByEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
-    first = args.start_era_type;
-    last = args.end_era_type;
+bool GrantAllTechnologyBoostByEra::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_StartEra = GameCore::EraTypes(
+        args.GetDefinitionIndex("StartEraType", GameCore::Definitions::GetEraDefinitions(), -1));
+    m_EndEra = GameCore::EraTypes(
+        args.GetDefinitionIndex("EndEraType", GameCore::Definitions::GetEraDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2369b90
-bool GrantAllTechnologyBoostByEra::Apply(Simulation::ResearchEffects::Player& player) const {
-    player.techs.GrantAllBoostsByEra(player.technologies, first, last, player.effects);
+bool GrantAllTechnologyBoostByEra::Apply(PlayerReference player) {
+    auto live = Simulation::ResearchEffects::ResolveResearch(*player);
+    if (!live) return false;
+    player->EditTechs()->GrantAllBoostsByEra(live->technologies, int(m_StartEra), int(m_EndEra), live->effects);
     return false;
 }
 
 // Linux XP2 RVA 0x2369bb0
-bool GrantAllTechnologyBoostByEra::Remove(Simulation::ResearchEffects::Player&) const { return false; }
+bool GrantAllTechnologyBoostByEra::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x2369bc0
 bool GrantAllTechnologyBoostByEra::SupportsRemove() const { return false; }
 
+// Linux XP2 RVA 0x24ed460
+GrantRandomCivicBoostByEra::GrantRandomCivicBoostByEra() = default;
+
 // Linux XP2 RVA 0x236c9d0
-bool GrantRandomCivicBoostByEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
-    count = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    first = args.start_era_type;
-    last = args.end_era_type;
+bool GrantRandomCivicBoostByEra::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_StartEra = GameCore::EraTypes(
+        args.GetDefinitionIndex("StartEraType", GameCore::Definitions::GetEraDefinitions(), -1));
+    m_EndEra = GameCore::EraTypes(
+        args.GetDefinitionIndex("EndEraType", GameCore::Definitions::GetEraDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x236cac0
-bool GrantRandomCivicBoostByEra::Apply(Simulation::ResearchEffects::Player& player) const {
-    player.culture.GrantRandomBoostsByEra(player.civics, count, first, last, player.gameplay);
+bool GrantRandomCivicBoostByEra::Apply(PlayerReference player) {
+    auto live = Simulation::ResearchEffects::ResolveResearch(*player);
+    if (!live) return false;
+    player->EditCulture()->GrantRandomBoostsByEra(live->civics, m_Amount, int(m_StartEra), int(m_EndEra),
+        live->gameplay);
     return false;
 }
 
 // Linux XP2 RVA 0x236caf0
-bool GrantRandomCivicBoostByEra::Remove(Simulation::ResearchEffects::Player&) const { return false; }
+bool GrantRandomCivicBoostByEra::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x236cb00
 bool GrantRandomCivicBoostByEra::SupportsRemove() const { return false; }
 
+// Linux XP2 RVA 0x24edf20
+GrantRandomTechnologyBoostByEra::GrantRandomTechnologyBoostByEra() = default;
+
 // Linux XP2 RVA 0x236ccd0
-bool GrantRandomTechnologyBoostByEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
-    count = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    first = args.start_era_type;
-    last = args.end_era_type;
+bool GrantRandomTechnologyBoostByEra::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_StartEra = GameCore::EraTypes(
+        args.GetDefinitionIndex("StartEraType", GameCore::Definitions::GetEraDefinitions(), -1));
+    m_EndEra = GameCore::EraTypes(
+        args.GetDefinitionIndex("EndEraType", GameCore::Definitions::GetEraDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x236cdc0
-bool GrantRandomTechnologyBoostByEra::Apply(Simulation::ResearchEffects::Player& player) const {
-    player.techs.GrantRandomBoostsByEra(player.technologies, count, first, last,
-        player.gameplay, player.effects);
+bool GrantRandomTechnologyBoostByEra::Apply(PlayerReference player) {
+    auto live = Simulation::ResearchEffects::ResolveResearch(*player);
+    if (!live) return false;
+    player->EditTechs()->GrantRandomBoostsByEra(live->technologies, m_Amount, int(m_StartEra), int(m_EndEra),
+        live->gameplay, live->effects);
     return false;
 }
 
 // Linux XP2 RVA 0x236cdf0
-bool GrantRandomTechnologyBoostByEra::Remove(Simulation::ResearchEffects::Player&) const { return false; }
+bool GrantRandomTechnologyBoostByEra::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x236ce00
 bool GrantRandomTechnologyBoostByEra::SupportsRemove() const { return false; }
 
+// Linux XP2 RVA 0x24ed9c0
+GrantRandomCivicBoostsOnNewEra::GrantRandomCivicBoostsOnNewEra() = default;
+
 // Linux XP2 RVA 0x236cb30
-bool GrantRandomCivicBoostsOnNewEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
-    count = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    immediate = args.apply_immediately;
+bool GrantRandomCivicBoostsOnNewEra::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_ApplyImmediately = args.GetBooleanValue("ApplyImmediately", false);
     return true;
 }
 
 // Linux XP2 RVA 0x236cbe0
-bool GrantRandomCivicBoostsOnNewEra::Apply(Simulation::ResearchEffects::Player& player) const {
-    player.culture.SetNumFreeCivicBoostOnNewEra(player.civics, count, immediate,
-        player.era, player.gameplay);
+bool GrantRandomCivicBoostsOnNewEra::Apply(PlayerReference player) {
+    auto live = Simulation::ResearchEffects::ResolveResearch(*player);
+    if (!live) return false;
+    player->EditCulture()->SetNumFreeCivicBoostOnNewEra(live->civics, m_Amount, m_ApplyImmediately,
+        player->GetEra(), live->gameplay);
     return true;
 }
 
 // Linux XP2 RVA 0x236cc00
-bool GrantRandomCivicBoostsOnNewEra::Remove(Simulation::ResearchEffects::Player& player) const {
-    player.culture.SetNumFreeCivicBoostOnNewEra(player.civics, Simulation::ResearchEffects::negate(count), false,
-        player.era, player.gameplay);
+bool GrantRandomCivicBoostsOnNewEra::Remove(PlayerReference player) {
+    auto live = Simulation::ResearchEffects::ResolveResearch(*player);
+    if (!live) return false;
+    player->EditCulture()->SetNumFreeCivicBoostOnNewEra(live->civics, Simulation::ResearchEffects::negate(m_Amount), false,
+        player->GetEra(), live->gameplay);
     return true;
 }
 
+// Linux XP2 RVA 0x24ee480
+GrantRandomTechnologyBoostsOnNewEra::GrantRandomTechnologyBoostsOnNewEra() = default;
+
 // Linux XP2 RVA 0x236ce30
-bool GrantRandomTechnologyBoostsOnNewEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
-    count = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    immediate = args.apply_immediately;
+bool GrantRandomTechnologyBoostsOnNewEra::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_ApplyImmediately = args.GetBooleanValue("ApplyImmediately", false);
     return true;
 }
 
 // Linux XP2 RVA 0x236cee0
-bool GrantRandomTechnologyBoostsOnNewEra::Apply(Simulation::ResearchEffects::Player& player) const {
-    player.techs.SetNumFreeTechBoostOnNewEra(player.technologies, count, immediate,
-        player.era, player.gameplay, player.effects);
+bool GrantRandomTechnologyBoostsOnNewEra::Apply(PlayerReference player) {
+    auto live = Simulation::ResearchEffects::ResolveResearch(*player);
+    if (!live) return false;
+    player->EditTechs()->SetNumFreeTechBoostOnNewEra(live->technologies, m_Amount, m_ApplyImmediately,
+        player->GetEra(), live->gameplay, live->effects);
     return true;
 }
 
 // Linux XP2 RVA 0x236cf00
-bool GrantRandomTechnologyBoostsOnNewEra::Remove(Simulation::ResearchEffects::Player& player) const {
-    player.techs.SetNumFreeTechBoostOnNewEra(player.technologies, Simulation::ResearchEffects::negate(count), false,
-        player.era, player.gameplay, player.effects);
+bool GrantRandomTechnologyBoostsOnNewEra::Remove(PlayerReference player) {
+    auto live = Simulation::ResearchEffects::ResolveResearch(*player);
+    if (!live) return false;
+    player->EditTechs()->SetNumFreeTechBoostOnNewEra(live->technologies, Simulation::ResearchEffects::negate(m_Amount), false,
+        player->GetEra(), live->gameplay, live->effects);
     return true;
 }
 
@@ -439,41 +561,11 @@ const char* GrantAllTechnologyBoostByEra::GetTypeName() { return "EFFECT_GRANT_A
 // Linux XP2 RVA 0x2369ad0
 void GrantAllTechnologyBoostByEra::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24e2460
-void GrantAllTechnologyBoostByEra::Construct() {
-    /* XP2 assembly
-    0x24e2460: push   rbx
-    0x24e2461: mov    rbx,rdi
-    0x24e2464: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24e2469: mov    rax,QWORD PTR [rip+0x16397b0]        # 3b1bc20 <vtable for GameEffects::Effects::GrantAllTechnologyBoostByEra+0xd3fe8>
-    0x24e2470: add    rax,0x10
-    0x24e2474: mov    QWORD PTR [rbx],rax
-    0x24e2477: pop    rbx
-    0x24e2478: ret
-    */
-    ::xp2::unimplemented(0x24e2460);
-}
-
 // Linux XP2 RVA 0x23adf90
 const char* GrantBoostWithGreatPerson::GetTypeName() { return "EFFECT_GRANT_BOOST_WITH_GREAT_PERSON"; }
 
 // Linux XP2 RVA 0x23adfa0
 void GrantBoostWithGreatPerson::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25a09b0
-void GrantBoostWithGreatPerson::Construct() {
-    /* XP2 assembly
-    0x25a09b0: push   rbx
-    0x25a09b1: mov    rbx,rdi
-    0x25a09b4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25a09b9: mov    rax,QWORD PTR [rip+0x1568818]        # 3b091d8 <vtable for GameEffects::Effects::GrantBoostWithGreatPerson+0xb3f18>
-    0x25a09c0: add    rax,0x10
-    0x25a09c4: mov    QWORD PTR [rbx],rax
-    0x25a09c7: pop    rbx
-    0x25a09c8: ret
-    */
-    ::xp2::unimplemented(0x25a09b0);
-}
 
 // Linux XP2 RVA 0x236bcd0
 const char* GrantPlayerRandomCivic::GetTypeName() { return "EFFECT_GRANT_PLAYER_RANDOM_CIVIC"; }
@@ -481,41 +573,11 @@ const char* GrantPlayerRandomCivic::GetTypeName() { return "EFFECT_GRANT_PLAYER_
 // Linux XP2 RVA 0x236bce0
 void GrantPlayerRandomCivic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24ea1d0
-void GrantPlayerRandomCivic::Construct() {
-    /* XP2 assembly
-    0x24ea1d0: push   rbx
-    0x24ea1d1: mov    rbx,rdi
-    0x24ea1d4: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x24ea1d9: mov    rax,QWORD PTR [rip+0x162d358]        # 3b17538 <vtable for GameEffects::Effects::GrantPlayerRandomCivic+0xceab0>
-    0x24ea1e0: add    rax,0x10
-    0x24ea1e4: mov    QWORD PTR [rbx],rax
-    0x24ea1e7: pop    rbx
-    0x24ea1e8: ret
-    */
-    ::xp2::unimplemented(0x24ea1d0);
-}
-
 // Linux XP2 RVA 0x236bdc0
 const char* GrantPlayerRandomTechnology::GetTypeName() { return "EFFECT_GRANT_PLAYER_RANDOM_TECHNOLOGY"; }
 
 // Linux XP2 RVA 0x236bdd0
 void GrantPlayerRandomTechnology::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24ea730
-void GrantPlayerRandomTechnology::Construct() {
-    /* XP2 assembly
-    0x24ea730: push   rbx
-    0x24ea731: mov    rbx,rdi
-    0x24ea734: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x24ea739: mov    rax,QWORD PTR [rip+0x162fe60]        # 3b1a5a0 <vtable for GameEffects::Effects::GrantPlayerRandomTechnology+0xd1a88>
-    0x24ea740: add    rax,0x10
-    0x24ea744: mov    QWORD PTR [rbx],rax
-    0x24ea747: pop    rbx
-    0x24ea748: ret
-    */
-    ::xp2::unimplemented(0x24ea730);
-}
 
 // Linux XP2 RVA 0x236bf90
 const char* GrantPlayerSpecificTechBoostGreatPerson::GetTypeName() { return "EFFECT_GRANT_PLAYER_SPECIFIC_TECH_BOOST_GREAT_PERSON"; }
@@ -560,21 +622,6 @@ const char* GrantPlayerSpecificTechnology::GetTypeName() { return "EFFECT_GRANT_
 // Linux XP2 RVA 0x236c200
 void GrantPlayerSpecificTechnology::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24eb770
-void GrantPlayerSpecificTechnology::Construct() {
-    /* XP2 assembly
-    0x24eb770: push   rbx
-    0x24eb771: mov    rbx,rdi
-    0x24eb774: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24eb779: mov    rax,QWORD PTR [rip+0x1633828]        # 3b1efa8 <vtable for GameEffects::Effects::GrantPlayerSpecificTechnology+0xd62e0>
-    0x24eb780: add    rax,0x10
-    0x24eb784: mov    QWORD PTR [rbx],rax
-    0x24eb787: pop    rbx
-    0x24eb788: ret
-    */
-    ::xp2::unimplemented(0x24eb770);
-}
-
 // Linux XP2 RVA 0x236c920
 const char* GrantRandomCivicBoostByEra::GetTypeName() { return "EFFECT_GRANT_RANDOM_CIVIC_BOOST_BY_ERA"; }
 
@@ -593,41 +640,11 @@ void GrantRandomCivicBoostByEra::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x24ed460
-void GrantRandomCivicBoostByEra::Construct() {
-    /* XP2 assembly
-    0x24ed460: push   rbx
-    0x24ed461: mov    rbx,rdi
-    0x24ed464: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24ed469: mov    rax,QWORD PTR [rip+0x1633948]        # 3b20db8 <vtable for GameEffects::Effects::GrantRandomCivicBoostByEra+0xd7dd0>
-    0x24ed470: add    rax,0x10
-    0x24ed474: mov    QWORD PTR [rbx],rax
-    0x24ed477: pop    rbx
-    0x24ed478: ret
-    */
-    ::xp2::unimplemented(0x24ed460);
-}
-
 // Linux XP2 RVA 0x236cb10
 const char* GrantRandomCivicBoostsOnNewEra::GetTypeName() { return "EFFECT_GRANT_RANDOM_CIVIC_BOOST_ON_NEW_ERA"; }
 
 // Linux XP2 RVA 0x236cb20
 void GrantRandomCivicBoostsOnNewEra::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24ed9c0
-void GrantRandomCivicBoostsOnNewEra::Construct() {
-    /* XP2 assembly
-    0x24ed9c0: push   rbx
-    0x24ed9c1: mov    rbx,rdi
-    0x24ed9c4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24ed9c9: mov    rax,QWORD PTR [rip+0x1620250]        # 3b0dc20 <vtable for GameEffects::Effects::GrantRandomCivicBoostsOnNewEra+0xc4b98>
-    0x24ed9d0: add    rax,0x10
-    0x24ed9d4: mov    QWORD PTR [rbx],rax
-    0x24ed9d7: pop    rbx
-    0x24ed9d8: ret
-    */
-    ::xp2::unimplemented(0x24ed9c0);
-}
 
 // Linux XP2 RVA 0x236cc20
 const char* GrantRandomTechnologyBoostByEra::GetTypeName() { return "EFFECT_GRANT_RANDOM_TECHNOLOGY_BOOST_BY_ERA"; }
@@ -647,40 +664,10 @@ void GrantRandomTechnologyBoostByEra::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x24edf20
-void GrantRandomTechnologyBoostByEra::Construct() {
-    /* XP2 assembly
-    0x24edf20: push   rbx
-    0x24edf21: mov    rbx,rdi
-    0x24edf24: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24edf29: mov    rax,QWORD PTR [rip+0x162a230]        # 3b18160 <vtable for GameEffects::Effects::GrantRandomTechnologyBoostByEra+0xcf038>
-    0x24edf30: add    rax,0x10
-    0x24edf34: mov    QWORD PTR [rbx],rax
-    0x24edf37: pop    rbx
-    0x24edf38: ret
-    */
-    ::xp2::unimplemented(0x24edf20);
-}
-
 // Linux XP2 RVA 0x236ce10
 const char* GrantRandomTechnologyBoostsOnNewEra::GetTypeName() { return "EFFECT_GRANT_RANDOM_TECHNOLOGY_BOOST_ON_NEW_ERA"; }
 
 // Linux XP2 RVA 0x236ce20
 void GrantRandomTechnologyBoostsOnNewEra::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24ee480
-void GrantRandomTechnologyBoostsOnNewEra::Construct() {
-    /* XP2 assembly
-    0x24ee480: push   rbx
-    0x24ee481: mov    rbx,rdi
-    0x24ee484: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24ee489: mov    rax,QWORD PTR [rip+0x162d4a0]        # 3b1b930 <vtable for GameEffects::Effects::GrantRandomTechnologyBoostsOnNewEra+0xd2768>
-    0x24ee490: add    rax,0x10
-    0x24ee494: mov    QWORD PTR [rbx],rax
-    0x24ee497: pop    rbx
-    0x24ee498: ret
-    */
-    ::xp2::unimplemented(0x24ee480);
-}
 
 } // namespace GameEffects::Effects
