@@ -15,6 +15,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -361,6 +362,8 @@ void Instance::InitializePostLoad() {
                           religious, research, control}) {
             if (step == behavior_trees && this->behavior_trees && this->behavior_trees->GetOwner() == this)
                 this->behavior_trees->InitializePostLoad();
+            else if (step == diplomatic && m_pkDiplomaticAi && GetDiplomaticAI().GetPlayer() == this)
+                GetDiplomaticAI().InitializePostLoad();
             else if (step == economic && GetCityManager() && GetEconomicAI().IsInitialized() && GetEconomicAI().m_player == this)
                 GetEconomicAI().InitializePostLoad();
             else if (step == grand_strategic && grand_strategic_ai && grand_strategic_ai->boundTo(*this) &&
@@ -1071,6 +1074,7 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2b2c900
 void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulation::Initialization::Id slot) {
     if (culture_ai && culture_ai->boundTo(*this)) culture_ai->Uninitialize();
+    if (m_pkDiplomaticAi && GetDiplomaticAI().GetPlayer() == this) GetDiplomaticAI().Uninitialize();
     if (GetCityManager()) GetEconomicAI().Uninitialize();
     if (auto* ai = AI::Governors::Find(*this); ai && ai->boundTo(*this)) ai->Uninitialize();
     if (grand_strategic_ai && grand_strategic_ai->boundTo(*this)) GetGrandStrategicAI().Uninitialize();
@@ -1124,6 +1128,7 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
 // Linux XP2 RVA 0x2b2e9f0
 void Instance::Destroy() {
     if (culture_ai && culture_ai->boundTo(*this)) culture_ai->Uninitialize();
+    if (m_pkDiplomaticAi && GetDiplomaticAI().GetPlayer() == this) GetDiplomaticAI().Uninitialize();
     if (GetCityManager()) GetEconomicAI().Uninitialize();
     if (auto* ai = AI::Governors::Find(*this); ai && ai->boundTo(*this)) ai->Uninitialize();
     if (grand_strategic_ai && grand_strategic_ai->boundTo(*this)) GetGrandStrategicAI().Uninitialize();

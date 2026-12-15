@@ -2,7 +2,7 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/DiploActions/Functions.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
-#include "GameCore/City/Transfer.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"

@@ -2,6 +2,7 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "Serialization/DiplomaticStream.hpp"
 
 #include "FixedPointT.hpp"
 #include <EASTL/vector.h>
@@ -9,6 +10,8 @@
 namespace GameCore::AI {
 
 class DiplomaticActionHandler {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const DiplomaticActionHandler&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, DiplomaticActionHandler&);
 public:
     class DesirabilityEvaluator;
     bool IsInitialized() const;
@@ -40,6 +43,7 @@ public:
     GameCore::FixedPoint GetWarCost() const;
     GameCore::FixedPoint GetAllianceValue() const;
 private:
+    friend struct Diplomatic;
     friend struct DiplomaticContactTest;
     bool m_isInitialized;  // 0x0
     GameCore::AI::DiplomaticActionEvaluators * m_evaluators;  // 0x8

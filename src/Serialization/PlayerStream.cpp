@@ -43,6 +43,8 @@
 #include "Serialization/RecycledStream.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "Serialization/DiplomaticStream.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
@@ -668,6 +670,12 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
             Serialization::OStream stream{out, *records.city_ai_definitions, {}};
             manager->Write(stream);
         }
+        else if (part == PlayerPart::diplomatic && records.diplomatic_definitions) {
+            if (!player.m_pkDiplomaticAi || player.m_pkDiplomaticAi->GetPlayer() != &player)
+                throw std::invalid_argument("diplomatic AI differs from player");
+            Serialization::OStream stream{out, *records.diplomatic_definitions, {}};
+            stream << player.GetDiplomaticAI();
+        }
         else if (part == PlayerPart::diplomacy && records.diplomacy_stream)
             records.diplomacy_stream->WriteDiplomacy(out);
         else if (part == PlayerPart::districts && records.district_stream)
@@ -823,6 +831,12 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
                 throw std::invalid_argument("city AI manager differs from player");
             Serialization::IStream stream{in, *records.city_ai_definitions, {}};
             manager->Read(stream);
+        }
+        else if (part == PlayerPart::diplomatic && records.diplomatic_definitions) {
+            if (!player.m_pkDiplomaticAi || &GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes{player.GetID()}) != &player)
+                throw std::invalid_argument("diplomatic AI differs from player");
+            Serialization::IStream stream{in, *records.diplomatic_definitions, {}};
+            stream >> player.GetDiplomaticAI();
         }
         else if (part == PlayerPart::diplomacy && records.diplomacy_stream)
             records.diplomacy_stream->ReadDiplomacy(in);

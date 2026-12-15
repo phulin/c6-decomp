@@ -483,11 +483,11 @@ void TestPeaceExclusion() {
     ai.SetExcludedItem(3, 1, 2);
     player.NeverMakePeaceWith(7, ai);
     player.NeverMakePeaceWith(7, ai);
-    Check(ai.excluded_items.size() == 3 && int(ai.excluded_items.front().OtherPlayer) == 3 &&
-          ai.excluded_items.front().ItemType == 1 && ai.excluded_items.front().ItemSubType == 2 &&
+    Check(ai.excludedItems().size() == 3 && int(ai.excludedItems()[0].OtherPlayer) == 3 &&
+          ai.excludedItems()[0].ItemType == 1 && ai.excludedItems()[0].ItemSubType == 2 &&
           !player.at_war[7], "append diplomatic exclusions without changing war state");
     for (int i : {1, 2}) {
-        const auto& item = ai.excluded_items[i];
+        const auto& item = ai.excludedItems()[i];
         Check(int(item.OtherPlayer) == 7 && item.ItemType == 0x8bbf84cc &&
               item.ItemSubType == 0x209afa81 && item.GameTurn == 0 && item.ItemValue == UINT32_MAX,
               "repeated peace exclusion preserves constructor defaults");

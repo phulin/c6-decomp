@@ -5,6 +5,7 @@
 #include "GameCore/AI/DiplomaticState.hpp"
 #include "Platform/Job.hpp"
 #include "XP2/Types.hpp"
+#include "Serialization/DiplomaticStream.hpp"
 
 namespace Types::LinearAlloc {
 template<>
@@ -26,6 +27,8 @@ private:
 namespace GameCore::AI {
 
 class StateVector : public Platform::Job {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const StateVector&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, StateVector&);
     using DiploStateVector = ::Types::InlineVector<DiplomaticState, 64>;
     using iterator = DiploStateVector::iterator;
 public:

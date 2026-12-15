@@ -1,12 +1,15 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "Serialization/DiplomaticStream.hpp"
 #include <EASTL/vector.h>
 #include "GameCore/AI/DiplomaticSupport.hpp"
 
 namespace GameCore::AI {
 
 class DiplomaticTransition {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const DiplomaticTransition&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, DiplomaticTransition&);
     friend class DiplomaticSupport;
 public:
     DiplomaticTransition();

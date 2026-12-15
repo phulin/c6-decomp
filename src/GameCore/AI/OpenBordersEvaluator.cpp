@@ -1,9 +1,10 @@
 #include "GameCore/AI/OpenBordersEvaluator.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/Founding.hpp"
 
 #include "GameCore/AI/DiploActions/Functions.hpp"
 #include "GameCore/AI/Targets.hpp"
-#include "GameCore/City/Transfer.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/AI/GlobalAi.hpp"

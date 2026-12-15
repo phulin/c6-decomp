@@ -1,5 +1,5 @@
 #include "GameCore/AI/DiplomaticState.hpp"
-#include "GameCore/City/Transfer.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticStateAction.hpp"
 #include "GameCore/Definition/DiplomaticStateTransition.hpp"
@@ -420,13 +420,8 @@ void DiplomaticState::Uninitialize(GameCore::AI::Diplomatic * ownerDiplomacy) {
     xp2::unimplemented(0x2096140);
 }
 
-// XP2 pending 0x20961c0
-void DiplomaticState::InitializeSignals(GameCore::AI::Diplomatic * ownerDiplomacy) {
-    /* XP2 assembly
-    0x20961c0: ret
-    */
-    xp2::unimplemented(0x20961c0);
-}
+// Linux XP2 RVA 0x20961c0
+void DiplomaticState::InitializeSignals(GameCore::AI::Diplomatic*) {}
 
 // Linux XP2 RVA 0x20961d0
 void DiplomaticState::UpdateState(GameCore::AI::Diplomatic * ownerDiplomacy) {

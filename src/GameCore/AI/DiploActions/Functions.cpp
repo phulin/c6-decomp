@@ -1,6 +1,8 @@
 #include "GameCore/AI/DiploActions/Functions.hpp"
 
-#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"
 #include "GameCore/Definition/DiplomaticStateAction.hpp"

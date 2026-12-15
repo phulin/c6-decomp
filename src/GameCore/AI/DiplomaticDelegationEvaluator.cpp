@@ -2,7 +2,7 @@
 #include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/AI/DiploActions/Functions.hpp"
-#include "GameCore/City/Transfer.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 
 #include <algorithm>

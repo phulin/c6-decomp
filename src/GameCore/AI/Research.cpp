@@ -20,6 +20,14 @@
 #include <stdexcept>
 
 namespace GameCore::AI {
+
+Research::ContractList& Research::contracts(FAutoVariable<ContractList, Research>& variable) {
+    return variable.edit();
+}
+
+const Research::ContractList& Research::contracts(const FAutoVariable<ContractList, Research>& variable) {
+    return variable.m_value;
+}
 namespace {
 bool autonomousResearch(const Player::Instance& player) {
     const auto& slot = player.game->config.GetPlayerConfiguration(player.GetID());

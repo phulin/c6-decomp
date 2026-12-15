@@ -1,10 +1,12 @@
 # These translation units rely on file-local declarations.
 set_source_files_properties(
+    src/Serialization/DiplomaticStream.cpp
     src/Serialization/EconomicAIStream.cpp
     src/Data/TypedVariant.cpp
     src/GameCore/AI/CityBuild.cpp
     src/GameCore/AI/Control/Instance.cpp
     src/GameCore/AI/Control/Manager.cpp
+    src/GameCore/AI/Diplomatic.cpp
     src/GameCore/AI/GlobalAi.cpp
     src/GameCore/Barbarian/ClansManager.cpp
     src/GameCore/Barbarian/Conversion.cpp

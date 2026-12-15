@@ -2,6 +2,7 @@
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "GameCore/AI/Homeland.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "Simulation/UnitAiTurns.hpp"
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
@@ -2101,6 +2102,11 @@ void test_player_body() {
     input >> homeland >> tactical;
     GameCore::AI::GrandStrategic strategic;
     p.grand_strategic_ai = &strategic;
+    GameCore::AI::Diplomatic diplomatic;
+    p.m_pkDiplomaticAi = &diplomatic;
+    records.diplomatic_definitions = &values;
+    diplomatic.Initialize(&p);
+    diplomatic.TrackTradedFavor(37);
     records.strategic_definitions = &values;
     strategic.Initialize(&p);
     strategic.GetUnitProduction().Initialize(&p);
@@ -2145,6 +2151,7 @@ void test_player_body() {
         p.properties[123].Set(512);
         auto expected = common;
         if (historical) expected.insert(expected.end(), participant.begin() + 1, participant.end());
+        std::erase(expected, Part::diplomatic);
         std::erase(expected, Part::grand_strategic);
         std::erase(expected, Part::homeland);
         std::erase(expected, Part::tactical);
@@ -2214,6 +2221,7 @@ void test_player_body() {
         };
         if (historical) {
             manager.controllers.Clear();
+            diplomatic.Uninitialize();
             strategic.Uninitialize();
         }
         codec.ReadPlayer(archive, p, records, consume);
@@ -2223,6 +2231,8 @@ void test_player_body() {
                dynamic_cast<GameCore::AI::TacticalAiControlCallbacks*>(manager.Find(combatId)->callbacks) &&
                manager.controllers.size() == 3 && manager.update.size() == 2 && manager.finish.size() == 2,
                "Player v47 restores existing movement IDs without duplicate receivers");
+        expect(diplomatic.GetPlayer() == &p && diplomatic.GetFavorTradedThisTurn() == 37,
+               "v47 restores the live diplomatic component only for participants");
         expect(strategic.boundTo(p) && strategic.GetTertiaryRegions() == GameCore::IdList{0x81000123u},
                "participant reload restores the same strategic AI before movement");
         expect(influence, "missing influence map setup");

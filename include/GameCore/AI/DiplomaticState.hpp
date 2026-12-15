@@ -2,6 +2,7 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "Serialization/DiplomaticStream.hpp"
 
 #include "GameCore/AI/DiplomaticTransition.hpp"
 #include "GameCore/AI/TriggeredTransition.hpp"
@@ -10,6 +11,8 @@
 namespace GameCore::AI {
 
 class DiplomaticState {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const DiplomaticState&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, DiplomaticState&);
     friend class StateVector;
     friend struct Diplomatic;
 public:
@@ -37,7 +40,6 @@ public:
     void Initialize(GameCore::PlayerTypes owner, GameCore::PlayerTypes opponent, bool allowSecondStateChange);
     // XP2 declaration 0x2096140
     void Uninitialize(GameCore::AI::Diplomatic * ownerDiplomacy);
-    // XP2 declaration 0x20961c0
     void InitializeSignals(GameCore::AI::Diplomatic * ownerDiplomacy);
 private:
     void UpdateState(GameCore::AI::Diplomatic * ownerDiplomacy);

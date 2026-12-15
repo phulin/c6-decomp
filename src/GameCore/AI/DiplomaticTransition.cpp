@@ -1,5 +1,5 @@
 #include "GameCore/AI/DiplomaticTransition.hpp"
-#include "GameCore/City/Transfer.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"

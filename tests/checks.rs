@@ -337,7 +337,17 @@ cpp_checks!(treaty_terms);
 cpp_checks!(deals);
 cpp_checks!(deal_terms);
 cpp_checks!(deal_messages);
+cpp_checks!(diplomatic_stream);
 cpp_checks!(diplomacy);
+
+#[test]
+#[ignore = "Requires checkpoint 203 and the Linux gameplay catalog"]
+fn captured_diplomatic_stream() {
+    run(Command::new("python3")
+        .arg("tests/diplomatic_stream.py")
+        .arg(build().join("check_diplomatic_stream")));
+}
+
 cpp_checks!(diplomacy_state);
 cpp_checks!(player_diplomacy_stream);
 cpp_checks!(diplomacy_blackboard);

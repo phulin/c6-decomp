@@ -1,7 +1,7 @@
 #include "GameCore/AI/MakeAllianceEvaluator.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/DiploActions/Functions.hpp"
-#include "GameCore/City/Transfer.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 

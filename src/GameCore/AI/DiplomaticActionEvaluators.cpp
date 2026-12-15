@@ -23,7 +23,7 @@
 #include "GameCore/AI/ResearchAgreementEvaluator.hpp"
 #include "GameCore/AI/SurpriseWarEvaluator.hpp"
 #include "GameCore/AI/ThirdPartyWarEvaluator.hpp"
-#include "GameCore/City/Transfer.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticAction_XP1.hpp"

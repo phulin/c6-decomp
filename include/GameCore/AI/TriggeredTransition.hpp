@@ -1,10 +1,13 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "Serialization/DiplomaticStream.hpp"
 
 namespace GameCore::AI {
 
 class TriggeredTransition {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const TriggeredTransition&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, TriggeredTransition&);
 public:
     TriggeredTransition();
     void Initialize(const GameCore::Definition::DiplomaticTriggeredTransition * trigger);

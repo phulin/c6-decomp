@@ -2,7 +2,7 @@
 #include "GameCore/Player/Instance.hpp"
 
 #include "GameCore/AI/DiploActions/Functions.hpp"
-#include "GameCore/City/Transfer.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Era.hpp"
