@@ -266,7 +266,7 @@ bool Instance::Initialize(Manager* manager, Simulation::Visibility::Id player, S
         wrap_x_ == wrap_x && wrap_y_ == wrap_y) return false;
     if (size_ != size) Destroy();
     archive_.SetID(player == -1 ? UINT32_MAX :
-        GameCore::Player::ComponentID{static_cast<std::int16_t>(player), 0x25, Simulation::Visibility::Index(player)}.GetBits());
+        GameCore::Player::ComponentID{GameCore::PlayerTypes(player), Simulation::Visibility::Index(player), GameCore::Player::ComponentID::PLAYER_VISIBILITY}.GetBits());
     parent_ = manager;
     player_ = player;
     revealed_count_ = 0;
@@ -871,7 +871,7 @@ void Manager::PropagateVisibilityChanges(Simulation::Visibility::Id player, Simu
             // One copy per layer. Listeners may move or remove occupants.
             const std::vector<GameCore::Player::ComponentID> snapshot(list.begin(), list.end());
             for (const auto& entry : snapshot) {
-                const GameCore::Player::ComponentID id{static_cast<std::int16_t>(entry.owner), 1, entry.id};
+                const GameCore::Player::ComponentID id{entry.GetOwner(), entry.GetID(), GameCore::Player::ComponentID::UNIT};
                 if (const auto unit = lookup.GetUnit(id))
                     send(0xc1300ee7, visibility.GetRevealedState(&*unit), id);
             }

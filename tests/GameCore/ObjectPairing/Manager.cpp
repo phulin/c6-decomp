@@ -6,6 +6,16 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
+void component_ids();
+void governor_ids();
+void national_park_ids();
+void drought_ids();
+void one_off_ids();
+void map_parameter_ids();
+
 namespace {
 using namespace Simulation;
 
@@ -52,15 +62,24 @@ void test_occupation() {
 }
 
 void test_pairing() {
+    component_ids();
+    governor_ids();
+    national_park_ids();
+    drought_ids();
+    one_off_ids();
+    map_parameter_ids();
     using Key = GameCore::Player::ComponentID;
     struct Pairing : GameCore::ObjectPairing::Manager {
         int resets = 0;
         void Reset() override { ++resets; Manager::Reset(); }
     } pairs;
-    constexpr auto invalid = GameCore::ObjectPairing::Manager::invalid;
-    const Key base{2, 70, 7}, other{2, 70, 8}, a{2, 1, 7}, b{1, 1, 7};
+    const auto invalid = GameCore::ObjectPairing::Manager::invalid;
+    const Key base{PlayerTypes(2), 7, Key::IMPROVEMENT};
+    const Key other{PlayerTypes(2), 8, Key::IMPROVEMENT};
+    const Key a{PlayerTypes(2), 7, Key::UNIT}, b{PlayerTypes(1), 7, Key::UNIT};
+    check(Key(&base) == base && Key(nullptr) == invalid && Key{} == invalid, "pairing pointer keys");
     check(base.GetBits() == 0x0000000700460002ULL && invalid.GetBits() == 0xffffffff0000ffffULL &&
-          Key{2,-1,0}.GetType() == -1 && a.GetType() == 1, "component packing and sign extension");
+          Key{PlayerTypes(2), 0, Key::Type(-1)}.GetType() == -1 && a.GetType() == 1, "component packing and sign extension");
     check(base != a && a != b && base != other && !(base != base) &&
           !(base == a) && !(a == b) && !(base == other), "all three key fields participate");
     std::vector<unsigned> reports;
@@ -72,7 +91,7 @@ void test_pairing() {
     check(!pairs.AddChild(invalid, a) && !pairs.AddChild(base, invalid) &&
           !pairs.RemoveChild(base, a) && pairs.GetChildren(invalid).empty() &&
           pairs.GetParent(invalid) == invalid, "invalid and absent keys");
-    check(pairs.AddChild(base, b) && pairs.AddChild(base, a) && !pairs.AddChild(base, b) &&
+    check(pairs.AddChild(Key(base.GetBits()), b) && pairs.AddChild(base, a) && !pairs.AddChild(base, b) &&
           pairs.GetNumChildren(base) == 2 && pairs.GetChildren(base) == std::vector{b,a},
           "insertion order and duplicates");
     Components::Context context;
@@ -107,21 +126,21 @@ void test_rebase() {
     rules.at_war = [](int other) { return other == 1; };
     std::vector<int> visits;
     rules.find_unit = [&](GameCore::Player::ComponentID key) -> TurnUnit* {
-        visits.push_back(key.id);
-        return key.id == 11 ? nullptr : &plane.unit;
+        visits.push_back(key.GetID());
+        return key.GetID() == 11 ? nullptr : &plane.unit;
     };
     rules.try_rebase = [&](TurnUnit&, const GameCore::Map::IInstance::Plot& plot, bool forced) {
         check(forced, "forced placement flag");
         visits.push_back(-plot.index);
         return true;
     };
-    const GameCore::Player::ComponentID children[]{{0, 3, 10}, {0, 1, 11}, {0, 1, 12}};
-    rules.ExecuteForcedUnitRebase(children, map.GetPlotXY(8));
+    const ComponentID children[]{{PlayerTypes(0), 10, ComponentID::DISTRICT}, {PlayerTypes(0), 11, ComponentID::UNIT}, {PlayerTypes(0), 12, ComponentID::UNIT}};
+    rules.ExecuteForcedUnitRebase(std::span{children}, map.GetPlotXY(8));
     check(visits == std::vector{11,12,-8}, "unit children only and missing unit");
     for (int i = 1; i <= 6; ++i) {
-        GameCore::Player::ComponentID id{0, 3, static_cast<unsigned>(i)};
+        ComponentID id{PlayerTypes(0), static_cast<unsigned>(i), ComponentID::DISTRICT};
         rules.districts.push_back({id, i, i == 2 ? 0 : 1, i != 1, i != 3, i < 5});
-        pairs.AddChild(id, {0, 1, 100u + id.id});
+        pairs.AddChild(id, {PlayerTypes(0), 100u + id.GetID(), ComponentID::UNIT});
     }
     visits.clear();
     rules.ExecuteForcedUnitRebase(rules.districts[0].key, map.GetPlotXY(1));
@@ -137,7 +156,7 @@ void test_rebase() {
         const auto key = site.GetImprovementID(i);
         if (i == 10) pairs.AddChild(key, key);
         if (i == 9) site.layer_zero = {&enemy.unit};
-        pairs.AddChild(key, {0,1,200u + key.id});
+        pairs.AddChild(key, {PlayerTypes(0), 200u + key.GetID(), ComponentID::UNIT});
     }
     visits.clear();
     rules.ExecuteForcedUnitRebase();
@@ -162,23 +181,26 @@ void test_air_slots() {
     rules.plots[5].layer_zero.clear();
     auto& site = rules.plots[7];
     const auto base = site.GetImprovementID(7);
-    check(base == GameCore::Player::ComponentID{0, 0x46, 7}, "owner, component type and plot");
-    for (auto child : std::vector<GameCore::Player::ComponentID>{{0, 3, 1}, {0, 1, 2}, {0, 1, 3}, {0, 1, 4}}) {
+    check(base == ComponentID{PlayerTypes(0), 7, ComponentID::IMPROVEMENT}, "owner, component type and plot");
+    for (const auto& child : {ComponentID{PlayerTypes(0), 1, ComponentID::DISTRICT},
+                              ComponentID{PlayerTypes(0), 2, ComponentID::UNIT},
+                              ComponentID{PlayerTypes(0), 3, ComponentID::UNIT},
+                              ComponentID{PlayerTypes(0), 4, ComponentID::UNIT}}) {
         pairing.AddChild(base, child);
     }
     const auto self = rules.plots[8].GetImprovementID(8);
     pairing.AddChild(self, self);
-    pairing.AddChild(self, {0, 1, 9});
+    pairing.AddChild(self, {PlayerTypes(0), 9, ComponentID::UNIT});
     rules.at_war = [](int other) { return other == 1; };
     std::vector<int> order;
     rules.find_unit = [&](GameCore::Player::ComponentID child) -> TurnUnit* {
-        order.push_back(child.id);
-        if (child.id == 2) return nullptr;
-        return child.id == 3 ? &air.unit : &stranded.unit;
+        order.push_back(child.GetID());
+        if (child.GetID() == 2) return nullptr;
+        return child.GetID() == 3 ? &air.unit : &stranded.unit;
     };
     rules.try_rebase = [&](TurnUnit& unit, const auto& plot, bool force) {
         check(force && plot.location == map.GetPlotXY(7), "force rebase on original plot");
-        pairing.RemoveChild(base, {0, 1, 4});
+        pairing.RemoveChild(base, {PlayerTypes(0), 4, ComponentID::UNIT});
         return &unit == &air.unit;
     };
     rules.notify = [&](int owner, unsigned hash, PlotCoord where) {

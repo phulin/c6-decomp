@@ -84,7 +84,7 @@ void live_queries() {
     GameCore::Trade::Manager routes(f.map);
     GameEffects::Objects::TradeRoute route(f.objects, routes, {0, 4}, {1, 9});
     auto* trade = query<GameEffects::ITradeRouteInterface, false>(route);
-    check(trade->GetOriginCity().id == 4 && trade->GetDestinationCity().id == 9 &&
+    check(trade->GetOriginCity().GetID() == 4 && trade->GetDestinationCity().GetID() == 9 &&
           !trade->GetRoute() && !trade->EditRoute(), "absent route keeps endpoint IDs");
 
     Simulation::Combat::MeleeUnit unit{};

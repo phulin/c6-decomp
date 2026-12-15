@@ -80,7 +80,7 @@ void park_data() {
     ParkData second(PlayerTypes{0}, {-1, -1});
     GameCore::Context::Globals::ms_pkCurrentContext = previous;
     check(first.founder == PlayerTypes{1} && first.turn == 27 && first.plots.empty() && first.GetName() == "" &&
-          first.GetID() == GameCore::Player::ComponentID{1, 0x48, 0} && second.turn == 28 && second.plots.empty(),
+          first.GetID() == GameCore::Player::ComponentID{GameCore::PlayerTypes(1), 0, GameCore::Player::ComponentID::GAME_NATIONALPARKS} && second.turn == 28 && second.plots.empty(),
           "capture the live turn without interpreting either base coordinate");
     first.plots = {7, 22, 23, 39};
     first.name = "Pine";
@@ -96,7 +96,7 @@ void park_data() {
     ParkData moved;
     check(moved.toString() == "m_eFounder = -1, m_iTurnFounded = -1, m_szName = ", "signed empty archive fields");
     check(&(moved = std::move(second)) == &moved && moved.turn == 27 && moved.name == "Lake" &&
-          moved.plots.size() == 4 && moved.GetID() == GameCore::Player::ComponentID{1, 0x48, 8},
+          moved.plots.size() == 4 && moved.GetID() == GameCore::Player::ComponentID{GameCore::PlayerTypes(1), 8, GameCore::Player::ComponentID::GAME_NATIONALPARKS},
           "move assignment transfers park identity, turn, plots and name");
 }
 

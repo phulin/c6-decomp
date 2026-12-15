@@ -841,9 +841,9 @@ GameCore::PlayerTypes PlotYields::GetPlayerId() const {
 
 // Linux XP2 RVA 0x23ee4e0
 GameCore::Player::ComponentID PlotYields::GetCityComponentId() const {
-    GameCore::Player::ComponentID key{-1, 2, UINT32_MAX};
+    GameCore::Player::ComponentID key{GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY};
     if (const auto* location = GeometryPlot()) {
-        if (const auto& city = world.plots.at(location->index).purchased) key.Set(city->owner, city->id);
+        if (const auto& city = world.plots.at(location->index).purchased) key.Set(GameCore::PlayerTypes(city->owner), city->id);
     }
     return key;
 }
@@ -923,7 +923,7 @@ namespace Simulation::FoundCity {
 namespace {
 GameCore::City::Instance* owning_city(GameCore::City::Placement& world, GameCore::Player::ComponentID key) {
     if (!key.IsValid()) return nullptr;
-    const auto owner = world.players.find(key.GetOwner());
+    const auto owner = world.players.find(int(key.GetOwner()));
     if (owner == world.players.end()) return nullptr;
     auto& cities = owner->second.cities;
     const auto city = cities.find(key.GetID());
@@ -1101,8 +1101,8 @@ void Placement::BindPlotYields(GameCore::Map::Improvement::Yields& rules) {
     yield_rules = &rules;
     if (!buyable) buyable = [this](const Instance& city) { return BuyablePlots(city); };
     preview_effects.add = [this](const GameCore::Map::IInstance::Plot& p, const Simulation::PlotYield::CityState* city, Simulation::FoundCity::Id improvement) {
-        GameCore::Player::ComponentID key{-1, 2, UINT32_MAX};
-        if (city) key.Set(city->key.owner, city->key.id);
+        GameCore::Player::ComponentID key{GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY};
+        if (city) key.Set(GameCore::PlayerTypes(city->key.owner), city->key.id);
         const auto* source = Simulation::FoundCity::owning_city(*this, key);
         return AddPlotYields(p, source, improvement);
     };

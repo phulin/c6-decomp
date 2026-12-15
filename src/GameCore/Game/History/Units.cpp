@@ -272,7 +272,7 @@ void UnitTourismBombMomentDispatcher::OnSignal(const Unit* unit, const Simulatio
         const auto& tile = manager.cities.terrain.builder.yields.plots.at(plot->index);
         const auto key = Simulation::TeleportOperations::GetOwningCity(tile);
         if (key.IsValid())
-            if (const auto* city = manager.cities.GetCity(key.owner, key.id)) moment.SetCityName(city->name);
+            if (const auto* city = manager.cities.GetCity(int(key.GetOwner()), key.GetID())) moment.SetCityName(city->name);
     }
     HandleMoment(moment);
 }

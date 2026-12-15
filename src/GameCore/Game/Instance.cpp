@@ -591,7 +591,7 @@ GameCore::GameSummary::Instance & Instance::GetGameSummary() {
 
 // Linux XP2 RVA 0x2cb3d90
 GameCore::Game::GameID Instance::GetComponentID() {
-    return {-1, 4, 0};
+    return {GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME};
 }
 
 // XP2 pending 0x2d7b500

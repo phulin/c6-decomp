@@ -753,7 +753,7 @@ void wait_insert() {
     check(events == std::vector<ops::Event>{{ops::EventType::inserted, 0, 7}} &&
           front.push_turn == 17 && front.previous_activity == ops::sleep && front.previous_automation == 8 &&
           front.directive == -1 && !front.flags && params && !params->modifiers &&
-          params->unit.AsUnitID() == GameCore::Player::ComponentID{3, 1, second}, "front metadata and component");
+          params->unit.AsUnitID() == GameCore::Player::ComponentID{GameCore::PlayerTypes(3), second, GameCore::Player::ComponentID::UNIT}, "front metadata and component");
     check(actor.unit.activity == ops::sleep && orders.timer == 7 && orders.automation == 8 &&
           !f.pending && !f.blocking && f.lookups.empty(), "no immediate activation or clearing");
     registry::Codec codec{f.handlers};

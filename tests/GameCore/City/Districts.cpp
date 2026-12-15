@@ -16,6 +16,9 @@
 #include <array>
 #include <iostream>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 namespace dp = DistrictConstruction;
@@ -283,13 +286,13 @@ void front_results() {
     state.pillaged = true;
     f.tile.fallout = true;
     auto& units = f.grants.occupants;
-    units.AddUnit({2, 1, 1}, f.p->location, 1, f.map);
-    units.AddUnit({1, 1, 2}, f.p->location, 0, f.map);
+    units.AddUnit({PlayerTypes(2), 1, ComponentID::UNIT}, f.p->location, 1, f.map);
+    units.AddUnit({PlayerTypes(1), 2, ComponentID::UNIT}, f.p->location, 0, f.map);
     f.sites.at_war = [](int owner, int unit) { return owner == 0 && unit == 2; };
     out = {};
     check(work.IsComplete(&district) && queue.CanZoneFront(1, plot, &out) && out.contaminated &&
           out.resumed && !out.occupied, "fallout and enemy on another layer");
-    units.AddUnit({2, 1, 3}, f.p->location, 0, f.map);
+    units.AddUnit({PlayerTypes(2), 3, ComponentID::UNIT}, f.p->location, 0, f.map);
     out = {};
     check(!queue.CanZoneFront(1, plot, &out) && out.occupied && !out.blocked &&
           !out.contaminated && !out.resumed, "enemy on layer zero precedes fallout");
@@ -603,8 +606,8 @@ void city_roster() {
     f.cities.plots[f.p->index].SetDistrict(0x10009);
     check(f.sites.EditDistrictAt(f.p->location) == a && f.sites.EditDistrictAt(unsigned(f.p->index)) == a &&
           !f.sites.EditDistrictAt(UINT32_MAX), "plot lookup resolves the player slot without the city");
-    check(f.sites.EditDistrict({0, 2, 9}) == a && !f.sites.EditDistrict({-1, 3, 9}) &&
-          !f.sites.EditDistrict({0, 3, UINT32_MAX}) && f.sites.EditDistrict(0, 0xff010001) == b &&
+    check(f.sites.EditDistrict({PlayerTypes(0), 9, ComponentID::CITY}) == a && !f.sites.EditDistrict({PlayerTypes(-1), 9, ComponentID::DISTRICT}) &&
+          !f.sites.EditDistrict({PlayerTypes(0), UINT32_MAX, ComponentID::DISTRICT}) && f.sites.EditDistrict(0, 0xff010001) == b &&
           !f.sites.EditDistrict(1, 1) && !f.sites.EditDistrict(0, 3) && !f.sites.EditDistrict(65, 9),
           "district slot lookup ignores component type and generation but requires a valid player");
     const auto location = f.p->location;

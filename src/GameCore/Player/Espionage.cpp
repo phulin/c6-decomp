@@ -152,7 +152,7 @@ void Espionage::Initialize(Instance& player, GameCore::Rules::Espionage::Shared:
             }, &endpoints[index]);
         ++index;
     }
-    archive_id = ComponentID{std::int16_t(owner), 26, 0}.GetBits();
+    archive_id = ComponentID{GameCore::PlayerTypes(owner), 0, ComponentID::PLAYER_ESPIONAGE}.GetBits();
     Reset(captivity);
 }
 

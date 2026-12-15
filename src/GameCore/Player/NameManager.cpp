@@ -17,7 +17,7 @@ NameManager::NameManager(Simulation::Initialization::StartingGrants& grants, Sim
 
 // Linux XP2 RVA 0x2b551b0
 void NameManager::Initialize() {
-    archive_id = ComponentID{std::int16_t(owner), 0x16, 0}.GetBits();
+    archive_id = ComponentID{GameCore::PlayerTypes(owner), 0, ComponentID::PLAYER_CITYNAMEMANAGER}.GetBits();
     grants.State(owner).name_counts.clear();
     PadNameUsageCount();
 }

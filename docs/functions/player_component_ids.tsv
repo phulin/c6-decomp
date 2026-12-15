@@ -1,0 +1,27 @@
+rva	implementation	test	status	limits
+0x1fcd6d0	GameCore::Player::ComponentID::operator=	tests/GameCore/Player/ComponentID.cpp component_ids, tests/GameCore/ObjectPairing/Manager.cpp test_pairing	implemented	Stores owner, ID and type in that order and returns the destination.
+0x1fd0e20	GameCore::Player::ComponentID::ComponentID	tests/GameCore/Player/ComponentID.cpp component_ids, tests/GameCore/ObjectPairing/Manager.cpp test_pairing	implemented	Decodes the low owner and type words and high ID dword without inactive union reads.
+0x1fe21f0	GameCore::Player::ComponentID::ComponentID	tests/GameCore/Player/ComponentID.cpp component_ids, tests/GameCore/Reporting/Notification/Manager.cpp test_component_fields	implemented	Owner -1, UNDEFINED type and INVALID_ID.
+0x1fe4710	GameCore::Player::ComponentID::ComponentID	tests/GameCore/Player/ComponentID.cpp component_ids, tests/GameCore/Reporting/Notification/Manager.cpp test_component_fields	implemented	PlayerTypes and Type narrow to signed 16-bit storage. The middle argument is the full unsigned ID.
+0x1ff8e80	GameCore::Player::ComponentID::ComponentID	tests/GameCore/Player/ComponentID.cpp component_ids, tests/GameCore/ObjectPairing/Manager.cpp test_pairing	implemented	Copies owner, type and ID.
+0x242fdb0	GameCore::Player::GovernorID::GovernorID	tests/GameCore/Player/GovernorID.cpp governor_ids	implemented	Default component with GOVERNOR type.
+0x243d320	GameCore::Player::GovernorID::GovernorID	tests/GameCore/Player/GovernorID.cpp governor_ids	implemented	GOVERNOR type, supplied player and full unsigned ID.
+0x2697520	GameCore::Player::ComponentID::ComponentID	tests/GameCore/Player/ComponentID.cpp component_ids, tests/GameCore/ObjectPairing/Manager.cpp test_pairing	implemented	Initializes the invalid component, then copies all fields for a non-null source.
+0x2722e30	GameCore::Player::NotificationID::NotificationID	tests/GameCore/Player/NotificationID.cpp notification_ids	implemented	Forwards all three fields to base copy construction without clearing the source.
+0x273bb30	GameCore::DroughtID::operator=	tests/GameCore/DroughtID.cpp drought_ids	implemented	Forwards all three fields to base assignment without clearing the source.
+0x273c5e0	GameCore::DroughtID::DroughtID	tests/GameCore/DroughtID.cpp drought_ids	implemented	Forwards all three fields to base copy construction without clearing the source.
+0x273c710	GameCore::DroughtID::operator=	tests/GameCore/DroughtID.cpp drought_ids	implemented	Forwards all three fields to base assignment without clearing the source.
+0x2764800	GameCore::NationalParkID::operator=	tests/GameCore/NationalParkID.cpp national_park_ids	implemented	Forwards all three fields to base assignment without clearing the source.
+0x2764b20	GameCore::NationalParkID::operator=	tests/GameCore/NationalParkID.cpp national_park_ids	implemented	Forwards all three fields to base assignment without clearing the source.
+0x2764c90	GameCore::NationalParkID::NationalParkID	tests/GameCore/NationalParkID.cpp national_park_ids	implemented	Forwards all three fields to base copy construction without clearing the source.
+0x2765120	GameCore::NationalParkID::NationalParkID	tests/GameCore/NationalParkID.cpp national_park_ids	implemented	Forwards all three fields to base copy construction without clearing the source.
+0x2765280	GameCore::NationalParkID::NationalParkID	tests/GameCore/NationalParkID.cpp national_park_ids	implemented	Default component with GAME_NATIONALPARKS type.
+0x2973d80	GameCore::OneOffID::OneOffID	tests/GameCore/OneOffID.cpp one_off_ids	implemented	GAME_ONEOFF_EVENT type, owner -1 and full unsigned ID.
+0x2973ff0	GameCore::DroughtID::DroughtID	tests/GameCore/DroughtID.cpp drought_ids	implemented	Default component with GAME_DROUGHT type.
+0x29740d0	GameCore::OneOffID::OneOffID	tests/GameCore/OneOffID.cpp one_off_ids	implemented	Forwards all three fields to base copy construction without clearing the source.
+0x29756e0	GameCore::OneOffID::OneOffID	tests/GameCore/OneOffID.cpp one_off_ids	implemented	Forwards all three fields to base copy construction without clearing the source.
+0x2975810	GameCore::OneOffID::operator=	tests/GameCore/OneOffID.cpp one_off_ids	implemented	Forwards all three fields to base assignment without clearing the source.
+0x2ab70f0	GameCore::Player::NotificationID::NotificationID	tests/GameCore/Player/NotificationID.cpp notification_ids	implemented	Default component with PLAYER_NOTIFICATION type.
+0x2cd10c0	GameCore::Player::NotificationID::NotificationID	tests/GameCore/Player/NotificationID.cpp notification_ids	implemented	PLAYER_NOTIFICATION type, supplied player and full unsigned ID.
+0x2d2e8a0	GameCore::Player::NotificationID::operator=	tests/GameCore/Player/NotificationID.cpp notification_ids	implemented	Forwards all three fields to base assignment without clearing the source.
+0x2d5dcb0	GameCore::Configuration::MapParameterID::MapParameterID	tests/GameCore/Configuration/MapParameterID.cpp map_parameter_ids	implemented	MAP_CONFIGURATION type, owner -1 and full unsigned ID.

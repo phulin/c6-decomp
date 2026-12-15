@@ -277,7 +277,7 @@ std::unique_ptr<Manager> Manager::CreateComponent(Simulation::ResourceClimate& f
 Manager::Manager(Simulation::ResourceClimate& fuel, GameCore::Map::Improvement::Yields* rules, std::span<Simulation::Movement::Plot> plots)
     : m_syncArchive(*this, "Game::Climate"), m_kValues(m_syncArchive, fuel),
       map(rules), movement_plots(plots) {
-    m_syncArchive.SetID(GameCore::Player::ComponentID{-1, 0x4f, 0}.GetBits());
+    m_syncArchive.SetID(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_CLIMATE}.GetBits());
 }
 
 // Linux XP2 RVA 0x296b090
@@ -878,8 +878,8 @@ void Manager::SubmergeTile(Simulation::Climate::Int plot) {
         const auto& occupants = grants.occupants.GetUnits(p.location, layer);
         const std::vector<GameCore::Player::ComponentID> snapshot(occupants.begin(), occupants.end());
         for (auto key : snapshot) {
-            auto& player = grants.players.at(key.owner);
-            if (auto* unit = player.FindByID(key.id)) Simulation::Climate::displace(effects, grants, *unit);
+            auto& player = grants.players.at(int(key.GetOwner()));
+            if (auto* unit = player.FindByID(key.GetID())) Simulation::Climate::displace(effects, grants, *unit);
         }
     }
     if (terrain) {

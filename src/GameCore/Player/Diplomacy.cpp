@@ -317,7 +317,7 @@ void Diplomacy::Initialize(Simulation::Diplomacy::Int owner, Simulation::Diploma
     auto& game = world.contacts.game;
     auto& parent = Simulation::Diplomacy::EditPlayer(*this);
     m_pPlayer = &parent;
-    archive_id = parent.IsParticipant() ? ComponentID{std::int16_t(owner), 0x18, 0}.GetBits() : UINT32_MAX;
+    archive_id = parent.IsParticipant() ? ComponentID{GameCore::PlayerTypes(owner), 0, ComponentID::PLAYER_DIPLOMACY}.GetBits() : UINT32_MAX;
     if (!parent.IsScratch()) {
         if (auto* upkeep = parent.active_upkeep()) upkeep->diplomacy = this;
         if (!world.stats.at(owner)) world.stats[owner] = parent.EditStats();

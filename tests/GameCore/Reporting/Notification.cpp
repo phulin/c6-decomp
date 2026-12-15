@@ -19,6 +19,9 @@
 #include <cstring>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 
 using namespace Simulation;
@@ -78,7 +81,7 @@ void sends() {
     Recipient to{manager, p, update, events, {&def, 1}};
     auto get = [&](GameCore::Player::ComponentID id) -> const GameCore::Reporting::Notification::Instance& {
         const auto* n = manager.Find(id);
-        check(n && n->added_turn == 9 && id.type == 38, "attached and stamped");
+        check(n && n->added_turn == 9 && id.GetType() == 38, "attached and stamped");
         return *n;
     };
     auto plain = manager.Send(ordinary.kind, 24, to.definitions, p, update, events);
@@ -86,10 +89,10 @@ void sends() {
     check(Send(to, ordinary).IsInvalid(), "subtype ignored during duplicate check");
     check(manager.Dismiss(plain, events), "dismiss original");
     check(get(Send(to, ordinary)).expire_delta == 1, "dismissed duplicate ignored");
-    GameCore::Player::ComponentID city{2, 4, 8};
+    ComponentID city{PlayerTypes(2), 8, ComponentID::GAME};
     const auto& a = get(Send(to, ordinary, city));
     check(a.target == city && a.expire_delta == 2 && a.summary == "base", "target and owner deadline");
-    ++city.id;
+    city.SetID(city.GetID() + 1);
     const auto& b = get(Send(to, ordinary, city, "town", "target"));
     check(b.target == city && b.message == "town" && b.summary == "target", "target with text");
     PlotCoord plot{3, 7};
@@ -199,7 +202,7 @@ void gameplay() {
     check(events.added == 2 && manager.players[2].records.back().Integer(0x772a31a3) == 0,
           "pooled replacement has current boost");
     const Type production{DecisionType::ChooseCityProduction};
-    check(Send(to, production, GameCore::Player::ComponentID{2, 4, 7}).IsValid(), "production accepted");
+    check(Send(to, production, ComponentID{PlayerTypes(2), 7, ComponentID::GAME}).IsValid(), "production accepted");
     player.strategic_commands = true;
     check(manager.GetEndTurnBlocking(player) == std::bit_cast<int>(0xe162694fu), "production blocks");
     player.cities = {};
@@ -221,17 +224,18 @@ void gameplay() {
 } // namespace
 
 int main() {
-    GameCore::Player::ComponentID component{1, 7, 42};
+    ComponentID component{PlayerTypes(1), 42, ComponentID::GAME_GREATPEOPLE};
     PlotCoord location{8, 9};
     const GameCore::Reporting::Value id(9, component), plot(10, location);
-    component.id = 0;
+    component.SetID(0);
     location = {};
-    GameCore::Player::ComponentID owned;
+    std::uint64_t bits;
     PlotCoord point;
-    std::memcpy(&owned, id.GetValue().bytes.data(), sizeof(owned));
+    std::memcpy(&bits, id.GetValue().bytes.data(), sizeof(bits));
+    const GameCore::Player::ComponentID owned(bits);
     std::memcpy(&point, plot.GetValue().bytes.data(), sizeof(point));
     check(id.key == 9 && &id.GetValue() == &id.value && id.value.type == 1024 &&
-          owned == GameCore::Player::ComponentID{1, 7, 42}, "owned component");
+          owned == ComponentID{PlayerTypes(1), 42, ComponentID::GAME_GREATPEOPLE}, "owned component");
     check(plot.key == 10 && plot.value.type == 13 && point == PlotCoord{8, 9}, "owned plot");
     try {
         fields();

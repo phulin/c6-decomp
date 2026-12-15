@@ -90,10 +90,10 @@ Simulation::Initialization::StartingGrants& HeroBaseHandler::units() const {
 
 HeroUnit* HeroBaseHandler::find(GameCore::Player::ComponentID id) const {
     auto& players = units().players;
-    const auto player = players.find(id.owner);
+    const auto player = players.find(int(id.GetOwner()));
     if (player == players.end()) return nullptr;
     auto& roster = player->second.units;
-    const auto it = roster.find(id.id);
+    const auto it = roster.find(id.GetID());
     return it == roster.end() ? nullptr : &it->second;
 }
 

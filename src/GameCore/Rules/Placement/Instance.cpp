@@ -125,7 +125,7 @@ bool Instance::ChangeUnitLayer(GameCore::Player::ComponentID key, Simulation::Pl
     // Keep the local movement views of the container layer current.
     if (auto* unit = lifetime.EditUnit(key)) {
         unit->layer = to;
-        grants.players.at(key.owner).movement.units.at(key.id).layer = to;
+        grants.players.at(int(key.GetOwner())).movement.units.at(key.GetID()).layer = to;
     }
     return true;
 }
@@ -227,9 +227,9 @@ void Instance::InitializeToDefault(Options* options, Simulation::Components::Id 
 }
 
 bool Instance::Reject(const Options& options, Simulation::Components::Id owner) const {
-    const auto expeller = options.expeller.GetPlayer();
+    const auto expeller = int(options.expeller.GetPlayer());
     if (owner == expeller) return false;
-    const auto expelled = options.expelled.GetPlayer();
+    const auto expelled = int(options.expelled.GetPlayer());
     if (expelled != -1 && expelled != owner) return true;
     return !teams_friendly(owner, expeller);
 }
@@ -242,7 +242,7 @@ bool Instance::CheckPlayer(Options* options, const GameCore::Map::IInstance::Plo
     if (type->spy || type->IsMakeTradeRoute() ||
         world.grants.players.at(unit->owner).movement.units.at(unit->id).IsEnterForeignLands()) return false;
     const Simulation::Components::Id owner = world.plots.at(p->index).owner;
-    return owner != -1 && owner == options->expeller.GetPlayer() && Reject(*options, unit->GetOwner());
+    return owner != -1 && owner == int(options->expeller.GetPlayer()) && Reject(*options, unit->GetOwner());
 }
 
 // Linux XP2 RVA 0x2bf0c20
@@ -253,9 +253,9 @@ bool Instance::CheckCity(Options* options, const GameCore::Map::IInstance::Plot*
     if (type->spy || type->IsMakeTradeRoute() ||
         world.grants.players.at(unit->owner).movement.units.at(unit->id).IsEnterForeignLands()) return false;
     const auto city = options->expeller;
-    if (city.GetPlayer() == -1) return false;
+    if (city.GetPlayer() == GameCore::PlayerTypes(-1)) return false;
     const auto& purchased = world.plots.at(p->index).purchased;
-    return purchased && GameCore::Player::ComponentID{static_cast<std::int16_t>(purchased->owner), 2, purchased->id}
+    return purchased && GameCore::Player::ComponentID{GameCore::PlayerTypes(purchased->owner), purchased->id, GameCore::Player::ComponentID::CITY}
         == city && Reject(*options, unit->GetOwner());
 }
 
@@ -367,7 +367,7 @@ void Instance::ExpelFromPlot(Simulation::PlotCoord p, Options* options) const {
             }
             if (Simulation::Components::validate(grants, *unit, 0, nullptr, filter)) continue;
             const auto base = parent(*unit);
-            auto* host = base.type == 1 ? lifetime.EditUnit(base) : nullptr;
+            auto* host = base.GetType() == GameCore::Player::ComponentID::UNIT ? lifetime.EditUnit(base) : nullptr;
             if (host && host->GetLocation().IsValid()) relocate(*unit, host->GetLocation());
             else if (!try_rebase(*unit, unit->GetPlot(plots.map), true)) failed(*unit);
         }
@@ -379,7 +379,7 @@ void Instance::ExpelFromCity(Options* options) const {
     if (!options || !options->expeller.IsValid()) return;
     if (!options->check) GetExpelCityTerritoryCheckFunction(options);
     auto& world = lifetime.world;
-    const Simulation::WorkerCityID city{options->expeller.owner, options->expeller.id};
+    const Simulation::WorkerCityID city{int(options->expeller.GetOwner()), options->expeller.GetID()};
     const auto owner = world.players.find(city.owner);
     if (owner == world.players.end() || !owner->second.cities.contains(city.id)) return;
     std::vector<Simulation::Components::Id> purchased;
@@ -396,7 +396,7 @@ void Instance::ExpelFromCity(Simulation::WorkerCityID city, Simulation::Componen
     Options options;
     InitializeToDefault(&options, reason);
     GetExpelCityTerritoryCheckFunction(&options);
-    options.expeller.Set(city.owner, city.id, 2);
+    options.expeller.Set(GameCore::PlayerTypes(city.owner), city.id, GameCore::Player::ComponentID::CITY);
     options.mode = 1;
     ExpelFromCity(&options);
 }

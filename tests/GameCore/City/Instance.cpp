@@ -8,6 +8,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 
 using namespace Simulation;
@@ -127,7 +130,7 @@ void identifiers() {
     city.queue.effects.delayed_death = true;
     check(city.IsDelayedDeath(), "queue and city observe one death flag");
     check(GameCore::City::Placement::GetLocation(nullptr) == PlotCoord::Default() &&
-          GameCore::City::Placement::GetComponentID(nullptr) == GameCore::Player::ComponentID{-1, 2, UINT32_MAX} &&
+          GameCore::City::Placement::GetComponentID(nullptr) == ComponentID{PlayerTypes(-1), UINT32_MAX, ComponentID::CITY} &&
           GameCore::City::Placement::GetName(nullptr) == "Unknown City", "absent city sentinels");
     city.name = "River";
     city.identity.location = {3, 1};
@@ -138,12 +141,12 @@ void identifiers() {
     f.rules.plots[f.first.plot].owner = 7;
     f.first.id = 0x30004;
     check(GameCore::City::Placement::GetLocation(nullptr, f.map) == PlotCoord::Default() &&
-          GameCore::City::Placement::GetComponentID(nullptr, f.rules) == GameCore::Player::ComponentID{-1, 3, UINT32_MAX} &&
+          GameCore::City::Placement::GetComponentID(nullptr, f.rules) == ComponentID{PlayerTypes(-1), UINT32_MAX, ComponentID::DISTRICT} &&
           GameCore::City::Placement::GetLocation(&f.first, f.map) == f.map.GetPlotXY(12) &&
-          GameCore::City::Placement::GetComponentID(&f.first, f.rules) == GameCore::Player::ComponentID{7, 3, 0x30004},
+          GameCore::City::Placement::GetComponentID(&f.first, f.rules) == ComponentID{PlayerTypes(7), 0x30004, ComponentID::DISTRICT},
           "district sentinels and plot-derived owner");
     check(city.GetOwner() == 3 && city.GetID() == 0x12340005 &&
-          city.GetComponentID() == GameCore::Player::ComponentID{3, 2, 0x12340005} &&
+          city.GetComponentID() == ComponentID{PlayerTypes(3), 0x12340005, ComponentID::CITY} &&
           !city.GetPlot(f.map), "unplaced identity");
     city.SetComponentID(3, 0xfabcdef0);
     check(city.archive_id == 0xfabcdef000020003ULL && city.GetID() == 0xfabcdef0 &&

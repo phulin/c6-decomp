@@ -635,7 +635,7 @@ void streams() {
     order.runtime_id = 3;
     check(f.manager.MakeParameters(order), "escort factory");
     auto& escort = dynamic_cast<GameCore::SharedParameters::SingleUnit&>(*order.parameters);
-    escort.target = {-1, 1, 0x80010002};
+    escort.target = {GameCore::PlayerTypes(-1), 0x80010002, GameCore::Player::ComponentID::UNIT};
     escort.modifiers = -1;
     std::stringstream units;
     codec.WriteRequest(units, order);
@@ -669,7 +669,7 @@ void battlecry() {
 
     // Additional synthetic subscriber and notification checks.
     const auto component = UnitLifetime::GetComponentID(f.unit);
-    const GameCore::Player::ComponentID other{0, 1, 3};
+    const GameCore::Player::ComponentID other{GameCore::PlayerTypes(0), 3, GameCore::Player::ComponentID::UNIT};
     f.notice.AddPromotableUnit(component);
     f.notice.AddPromotableUnit(other);
     f.notice.SetTarget(component);

@@ -623,7 +623,7 @@ void CityKnowledge::Update(Simulation::DistrictWork& district, Simulation::Distr
     }
     it->Location = district.GetLocation(map);
     const auto defenses = sites.city_defenses ? sites.city_defenses(*city) : Simulation::CityDefenses{};
-    const Simulation::CityRangeAttack::District source{{id.GetOwner(), id.GetID()}, it->Location, *city,
+    const Simulation::CityRangeAttack::District source{{int(id.GetOwner()), id.GetID()}, it->Location, *city,
         *combat, defenses, {}, district.IsComplete(), district.IsPillaged(), nullptr, &strength};
     it->GarrisonDefense.SetRaw(source.GetDefenseStrength(false));
     it->OuterDefense = combat->HasWalls(source.OuterHP()) ? it->GarrisonDefense : FixedPointT<8>{};
@@ -817,7 +817,7 @@ const Simulation::PlotCoord & CityKnowledge::GetLocation() const {
 
 // Linux XP2 RVA 0x2004110
 bool CityKnowledge::OwnedBy(GameCore::PlayerTypes player) const {
-    return m_id.GetPlayer() == int(player);
+    return m_id.GetPlayer() == player;
 }
 
 // Linux XP2 RVA 0x20042e0

@@ -22,7 +22,7 @@ using Initialization::Id;
 
 // Reuse the signed 16-bit player and component type and unsigned 32-bit ID.
 using Component = GameCore::Player::ComponentID;
-inline constexpr Component empty{-1, 0, UINT32_MAX};
+inline const Component empty{};
 [[nodiscard]] Component GetComponentID(const GameCore::Unit::Instance&);
 void RemovePromotableUnit(GameCore::Reporting::Notification::PromoteUnit&, Component);
 

@@ -1132,7 +1132,7 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
         player.ever_alive = true;
     }
     player.archive_id = player.IsParticipant() && !player.IsScratch()
-        ? GameCore::Player::ComponentID{static_cast<std::int16_t>(id), 0x12, 0}.GetBits() : none;
+        ? GameCore::Player::ComponentID{GameCore::PlayerTypes(id), 0, GameCore::Player::ComponentID::PLAYER}.GetBits() : none;
     reset_discovery(player);
     if (auto* ai = GameCore::AI::Governors::Find(player); ai && ai->boundTo(player)) ai->Uninitialize();
     player.player_signals = std::make_unique<GameCore::Player::Signals>();
@@ -1916,7 +1916,7 @@ void UnitManager::Initialize(GameCore::Player::Instance& player, const TrainingT
                              FormationUnlock army) {
     parent = &player;
     archive_id = player.IsParticipant()
-        ? GameCore::Player::ComponentID{static_cast<std::int16_t>(player.GetID()), 0x28, 0}.GetBits() : none;
+        ? GameCore::Player::ComponentID{GameCore::PlayerTypes(player.GetID()), 0, GameCore::Player::ComponentID::PLAYER_UNITS}.GetBits() : none;
     Reset(traits, era, resources, classes, corps, army);
 }
 
@@ -1952,7 +1952,7 @@ void DistrictManager::Initialize(GameCore::Player::Instance& player, const Distr
     owner = &player;
     player.districts = this;
     archive_id = player.IsParticipant()
-        ? GameCore::Player::ComponentID{static_cast<std::int16_t>(player.GetID()), 0x19, 0}.GetBits() : none;
+        ? GameCore::Player::ComponentID{GameCore::PlayerTypes(player.GetID()), 0, GameCore::Player::ComponentID::PLAYER_DISTRICTS}.GetBits() : none;
     Reset(traits, features);
 }
 

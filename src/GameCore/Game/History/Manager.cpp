@@ -96,7 +96,7 @@ std::string Moment::GetCityName() const { return city_name; }
 // Linux XP2 RVA 0x29da030
 Manager::Manager(GameCore::Game::Eras& world, const Simulation::TeleportOperations::World& map,
                  const Simulation::Requirements::RelationQueries& relations)
-    : archive_id(GameCore::Player::ComponentID{-1, 0xf, 0}.GetBits()), eras(world), cities(map), diplomacy(relations),
+    : archive_id(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_HISTORYMANAGER}.GetBits()), eras(world), cities(map), diplomacy(relations),
       same_or_replacement(Simulation::CityTransfer::BuildingOverrides::AreSameOrReplacement) {}
 
 // Linux XP2 RVA 0x29dbb20
@@ -823,7 +823,7 @@ void Manager::OnImprovementDestroyedByUnit(Simulation::History::Id type, const G
     Moment moment(nearby.IsValid() ? 0xcc33031a : 0xe1a9060b, owner, unit->GetLocation());
     moment.SetExtraData(Simulation::History::player_era, player->GetEra());
     if (nearby.IsValid()) {
-        if (const auto* city = cities.GetCity(nearby.owner, nearby.id)) moment.SetCityName(city->name);
+        if (const auto* city = cities.GetCity(int(nearby.GetOwner()), nearby.GetID())) moment.SetCityName(city->name);
     }
     HandleMoment(moment);
 }

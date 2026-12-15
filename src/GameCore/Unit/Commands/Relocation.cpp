@@ -222,7 +222,7 @@ std::shared_ptr<Simulation::UnitCommands::Parameters> Airlift::MakeParameters() 
 void Airlift::InspectSite(const Simulation::UnitCommands::Actor& actor, Simulation::RelocationCommands::Int building, const GameCore::Map::IInstance::Plot& plot, bool& found) const {
     const auto& fields = state.fields(actor.unit.owner);
     const auto district = std::ranges::find(fields.districts, plot.index, &Simulation::CaptureDistrict::plot);
-    if (district != fields.districts.end() && district->key.owner == actor.unit.owner &&
+    if (district != fields.districts.end() && int(district->key.GetOwner()) == actor.unit.owner &&
         district->GetAirSlots() > 0 && Simulation::RelocationCommands::working_building(state, plot.index, building)) found = true;
     const auto site = fields.plots.find(plot.index);
     if (site != fields.plots.end() && site->second.improvement_owner == actor.unit.owner &&
@@ -330,7 +330,7 @@ std::shared_ptr<Simulation::UnitCommands::Parameters> Paradrop::MakeParameters()
 void Paradrop::InspectAirfield(const Simulation::UnitCommands::Actor& actor, const GameCore::Map::IInstance::Plot& plot, bool& found) const {
     const auto& fields = state.fields(actor.unit.owner);
     const auto district = std::ranges::find(fields.districts, plot.index, &Simulation::CaptureDistrict::plot);
-    if (district != fields.districts.end() && district->key.owner == actor.unit.owner &&
+    if (district != fields.districts.end() && int(district->key.GetOwner()) == actor.unit.owner &&
         district->GetAirSlots() > 0 && !state.lifetime.world.plots.at(plot.index).city) found = true;
     if (found) return;
     const auto it = fields.plots.find(plot.index);

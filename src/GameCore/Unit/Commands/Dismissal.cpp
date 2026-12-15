@@ -165,7 +165,7 @@ void State::ManageIndividualLevies(Int owner) {
         const auto end = expiry(unit);
         if (end && *end <= grants.game.GetCurrentGameTurn()) due.push_back(Simulation::UnitLifetime::GetComponentID(unit));
     }
-    for (const auto key : due) {
+    for (const auto& key : due) {
         if (auto* u = owners.lifetime.EditUnit(key))
             ReturnUnit(*u, moving(grants, *u).GetOriginalOwner());
     }
@@ -270,7 +270,7 @@ void State::LevyMilitary(Int owner, Int target) {
     for (const auto& [id, unit] : roster(grants, target)) {
         if (CanBeLevied(grants, unit, target)) selected.push_back(Simulation::UnitLifetime::GetComponentID(unit));
     }
-    for (const auto key : selected) {
+    for (const auto& key : selected) {
         if (auto* u = owners.lifetime.EditUnit(key)) owners.ChangeOwner(u, owner, true, true);
     }
     IncrementLevyTurnCounter(target);
@@ -287,7 +287,7 @@ void State::ReturnLeviedMilitary(Int owner, Int target) {
         if (IsLevied(unit) && !unit.operations.IsDelayedDeath() &&
             moving(grants, unit).GetOriginalOwner() == target) selected.push_back(Simulation::UnitLifetime::GetComponentID(unit));
     }
-    for (const auto key : selected) {
+    for (const auto& key : selected) {
         if (auto* u = owners.lifetime.EditUnit(key)) ReturnUnit(*u, target);
     }
     ResetLevyTurnCounter(target);

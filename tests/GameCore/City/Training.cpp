@@ -25,6 +25,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using namespace Simulation::Initialization;
@@ -464,8 +467,8 @@ void CheckCreationBindings() {
     // A recycled ID in the map resolves to the current unit in that slot.
     work.occupied_by_enemy = {};
     work.districts = {&f.first};
-    f.grants.occupants.RemoveUnit({0, 1, unit->id}, east, 0);
-    f.grants.occupants.AddUnit({0, 1, unit->id + 65536}, east, 0, f.map);
+    f.grants.occupants.RemoveUnit({PlayerTypes(0), unit->id, ComponentID::UNIT}, east, 0);
+    f.grants.occupants.AddUnit({PlayerTypes(0), unit->id + 65536, ComponentID::UNIT}, east, 0, f.map);
     Check(f.Create()->operations.location == center, "resident lookup resolves the low word");
     auto& def = f.defs[scout];
     def.tracks_religion = true;
@@ -991,7 +994,7 @@ void CheckTrainingRestrictions() {
 void CheckSpecialUnits() {
     Fixture f;
     GameCore::ObjectPairing::Manager pairing;
-    CaptureDistrict airport{{0, 3, 65536}, 502, 1};
+    CaptureDistrict airport{{PlayerTypes(0), 65536, ComponentID::DISTRICT}, 502, 1};
     f.live.pairing = &pairing;
     std::vector<GameCore::Player::ComponentID> keys(f.map.GetPlotCount(), GameCore::ObjectPairing::Manager::invalid);
     keys[502] = airport.key;
@@ -1011,7 +1014,7 @@ void CheckSpecialUnits() {
           districts.GetDistrictAt(center) == &airport, "district resolution");
     f.defs[1].domain = f.grants.types[1].domain = f.stats_defs[1].domain = 1;
     pairing.report = [&](Hash, GameCore::Player::ComponentID, GameCore::Player::ComponentID unit) {
-        Check(!f.player.units.at(unit.id).operations.location.IsValid(), "pair before placement");
+        Check(!f.player.units.at(unit.GetID()).operations.location.IsValid(), "pair before placement");
     };
     f.first.plot = 502;
     f.districts.districts = {&f.first};
@@ -1019,7 +1022,7 @@ void CheckSpecialUnits() {
     Check(f.queue.CanTrain(1, 0, false), "free aircraft slot");
     auto* aircraft = f.Create(1);
     Check(!f.queue.CanTrain(1, 0, false), "paired aircraft fills last slot");
-    Check(pairing.GetParent({0, 1, aircraft->id}) == airport.key, "air district child");
+    Check(pairing.GetParent({PlayerTypes(0), aircraft->id, ComponentID::UNIT}) == airport.key, "air district child");
     airport.air_slots = 0;
     f.Create(1);
     airport.complete = false;

@@ -789,9 +789,9 @@ bool GetOriginAndDestination(lua_State* L, int first, Player::CityID& origin, Pl
     // All callers pass 2. XP2 also requires a slot after the four city components.
     if (lua_gettop(L) < first + 4) return false;
     const int owner = lua_tointeger(L, first);
-    origin.Set(owner, lua_tointeger(L, first + 1));
+    origin.Set(PlayerTypes(owner), lua_tointeger(L, first + 1));
     const int other = lua_tointeger(L, first + 2);
-    destination.Set(other, lua_tointeger(L, first + 3));
+    destination.Set(PlayerTypes(other), lua_tointeger(L, first + 3));
     return true;
 }
 

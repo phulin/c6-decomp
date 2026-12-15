@@ -1305,7 +1305,8 @@ void context() {
     tail.tutorial = tail.newton = tail.comet_strike = true;
     tail.civic_boosts = {1, 2};
     tail.dido_continents = {UINT32_MAX, 7};
-    tail.pillaged_districts = {{{5, 4, 7}, 3}, {{2, 4, 1}, 4}};
+    tail.pillaged_districts = {{{GameCore::PlayerTypes(5), 7, GameCore::Player::ComponentID::GAME}, 3},
+                               {{GameCore::PlayerTypes(2), 1, GameCore::Player::ComponentID::GAME}, 4}};
     tail.cities_lost_in_dark_age = -2;
     tail.tech_boosts_past_era = 12;
     check(source.context.Write(data) == 0 && data.str().ends_with("CONTEXT_ACHIEVEMENTS") &&

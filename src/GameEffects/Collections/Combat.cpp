@@ -77,7 +77,7 @@ bool UnitCombat::GetItems(Simulation::Modifiers::Objects& out) {
 // Linux XP2 RVA 0x2343490
 bool UnitCombat::ObjectRelevant(const Simulation::Modifiers::Object& object) const {
     const auto* c = Simulation::Modifiers::Collections::info(object);
-    return c && c->HasUnit({m_UnitId.owner, m_UnitId.id});
+    return c && c->HasUnit({int(m_UnitId.GetOwner()), m_UnitId.GetID()});
 }
 
 // Linux XP2 RVA 0x23434f0

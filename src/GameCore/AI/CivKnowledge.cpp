@@ -810,7 +810,7 @@ void CivKnowledge::DestroyCity(const GameCore::Player::ComponentID & id) {
 
 // Linux XP2 RVA 0x2001030
 void CivKnowledge::UpdateCity(const GameCore::Player::ComponentID & id, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength) {
-    if (!id.IsValid() || !sites.terrain.builder.yields.players.GetValidPlayer(id.GetOwner())) return;
+    if (!id.IsValid() || !sites.terrain.builder.yields.players.GetValidPlayer(int(id.GetOwner()))) return;
     auto* district = sites.EditDistrict(id);
     if (!district) return;
     const auto* city = district->GetCity(sites);

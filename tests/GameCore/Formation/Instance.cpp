@@ -136,6 +136,9 @@ int sqlite3_close(sqlite3*);
 #include <array>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace GameCore::AI {
 struct TacticalTurnTest {
     static const Map::Plot::Instance* horde(Tactical& ai) {
@@ -1665,7 +1668,7 @@ void retaliationOrders(Test::DefinitionContext& definitions) {
         RangedOperations::District district{site, damage, effects};
         district.location = origin;
         GameCore::Combat::Results result;
-        result.attack.SetID({1, 1, 100});
+        result.attack.SetID({PlayerTypes(1), 100, ComponentID::UNIT});
         result.SetDistrict(RangedOperations::Slot::defender, &district);
         signals.combat_occurred.Emit(result);
         treeId = free.cities.front().retaliation_tree;
@@ -2634,10 +2637,10 @@ void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, 
         player.InitializeAiSystems();
         player.InitializeAiSystems();
         check(control.IsInitialized() && control.owner == &player && control.IsDoneTurn() &&
-              control.m_syncArchive.GetID() == GameCore::Player::ComponentID{0, 0x40, 0}.GetBits() &&
+              control.m_syncArchive.GetID() == ComponentID{PlayerTypes(0), 0, ComponentID::AI_CONTROL_MANAGER}.GetBits() &&
               &player.GetHomelandAI() == &homeland && homeland.Initialize(&player) &&
               homeland.IsInitialized() && AI::HomelandExplorerTest::archive(homeland) ==
-                  GameCore::Player::ComponentID{0, 0x36, 0}.GetBits(), "idempotent Homeland archive");
+                  ComponentID{PlayerTypes(0), 0, ComponentID::AI_HOMELAND}.GetBits(), "idempotent Homeland archive");
         check(control.controllers.size() == 1 && control.controllers.at(0).run_priority == AI::Control::ControlPriority{0} &&
               !player.GetSignals().turn_activate.Empty() && !player.GetSignals().turn_end.Empty() &&
               player.GetSignals().do_turn.size() == 1 && control.update.size() == 1 && control.finish.size() == 1,
@@ -3361,7 +3364,7 @@ void TacticalScenario::zombieHorde() {
     const auto target = [&](const char* name, PlotCoord point, Hash id) {
         AI::AiTarget entry;
         entry.TargetType = AI::AiTargetType(types.FindIndex(name));
-        entry.TargetId = {0, 1, id};
+        entry.TargetId = {PlayerTypes(0), id, ComponentID::UNIT};
         entry.Location = point;
         return entry;
     };
@@ -3370,7 +3373,7 @@ void TacticalScenario::zombieHorde() {
     const auto far = f.map.GetAdjacentPlot(near, 0)->location;
     const auto id = unit.GetID();
     auto district = target("TARGET_ENEMY_COMBAT_DISTRICT", far, 0x10012);
-    district.TargetId.type = 3;
+    district.TargetId.SetType(GameCore::Player::ComponentID::DISTRICT);
     const auto religious = target("TARGET_RELIGIOUS_CIVILIAN", near, 0x10013);
     const auto high = target("TARGET_HIGH_PRIORITY_UNIT", f.neighbor(1)->location, 0x10014);
     f.config.slots[0].leader = GameCore::Definitions::GetLeaderDefinitions().At(1)->GetTypeHash();
@@ -6120,22 +6123,22 @@ void requests() {
     Unit0 key;
     check(key.AsUnitID() == no_unit, "default UnitID");
     key.SetAsUnitID(65538, 0x80000001);
-    check(key.AsUnitID() == Component{2, 1, 0x80000001}, "owner narrowing and unsigned ID");
-    key.SetAsUnitID({1, 1, 42});
-    check(key.AsUnitID() == Component{1, 1, 42}, "UnitID copy");
+    check(key.AsUnitID() == Component{PlayerTypes(2), 0x80000001, ComponentID::UNIT}, "owner narrowing and unsigned ID");
+    key.SetAsUnitID({PlayerTypes(1), 42, ComponentID::UNIT});
+    check(key.AsUnitID() == Component{PlayerTypes(1), 42, ComponentID::UNIT}, "UnitID copy");
     GameCore::SharedParameters::SingleUnit read;
     Values input;
     input.scalars = {{0xd6ee6f87, 2}, {0x438a2440, -3}, {0x97b20a17, 17}};
-    check(read.Read(input) && read.target == Component{2, 1, UINT32_MAX - 2}, "shared keys");
+    check(read.Read(input) && read.target == Component{PlayerTypes(2), UINT32_MAX - 2, ComponentID::UNIT}, "shared keys");
     check(GameCore::SharedParameters::SingleUnit::Read(input, 0xd6ee6f87, 7, read.target) && read.target == no_unit,
           "missing field resets both");
     check(GameCore::SharedParameters::SingleUnit::Read(input, 0x438a2440, 0xd6ee6f87, read.target) &&
-          read.target == Component{-3, 1, 2}, "explicit keys");
+          read.target == Component{PlayerTypes(-3), 2, ComponentID::UNIT}, "explicit keys");
     Fixture f;
     auto& m = f.commands;
     GameCore::Unit::Commands::Request r;
     check(m.MakeRequest(enter, input, r) && r.parameters->modifiers == 17 &&
-          dynamic_cast<GameCore::SharedParameters::SingleUnit&>(*r.parameters).target == Component{2, 1, UINT32_MAX - 2},
+          dynamic_cast<GameCore::SharedParameters::SingleUnit&>(*r.parameters).target == Component{PlayerTypes(2), UINT32_MAX - 2, ComponentID::UNIT},
           "typed map dispatch");
     const auto verify = [&]<typename Handler>(Int id, Hash hash) {
         Handler h(f.state);
@@ -6146,7 +6149,7 @@ void requests() {
         check(h.MakeRequests(m, key.target, r) && r.runtime_id == id &&
               dynamic_cast<GameCore::SharedParameters::SingleUnit&>(*r.parameters).target == key.target, "component request");
         check(h.MakeRequests(m, 7, 32, r) && r.runtime_id == id &&
-              dynamic_cast<GameCore::SharedParameters::SingleUnit&>(*r.parameters).target == Component{7, 1, 32}, "scalar request");
+              dynamic_cast<GameCore::SharedParameters::SingleUnit&>(*r.parameters).target == Component{PlayerTypes(7), 32, ComponentID::UNIT}, "scalar request");
     };
     verify.operator()<GameCore::Unit::Commands::FormArmy>(8, form_army);
     verify.operator()<GameCore::Unit::Commands::FormCorps>(7, form_corps);
@@ -6199,7 +6202,7 @@ void membership() {
 
     std::vector<Component> first;
     s.report = [&](Hash event, Component joined, Component initial) {
-        check(event == 0x7222312b && joined.type == 1, "join event");
+        check(event == 0x7222312b && joined.GetType() == Component::UNIT, "join event");
         first.push_back(initial);
     };
     moving.remaining_q8 = 17;
@@ -6245,7 +6248,7 @@ void escorts() {
     check(!m.CanStart(a, r), "air actor");
     a.operations.unit.domain = 2;
     auto c = f.add(2);
-    f.grants.occupants.AddUnit({1, 1, b.unit.id}, f.p->location, 0, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(1), b.unit.id, ComponentID::UNIT}, f.p->location, 0, f.map);
     const auto kb = UnitLifetime::GetComponentID(b.unit);
     const auto kc = UnitLifetime::GetComponentID(c.unit);
     check(!m.CanStart(a, r), "ambiguous");
@@ -6312,7 +6315,7 @@ void military_gates() {
     auto a = f.add(0), late = f.add(0, 5), early = f.add(0, 0), another = f.add(0, 0);
     auto wrong_type = f.add(1, 2);
     wrong_type.operations.unit.combat = 8;
-    f.grants.occupants.AddUnit({0, 1, 77}, f.neighbor(3)->location, 0, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(0), 77, ComponentID::UNIT}, f.neighbor(3)->location, 0, f.map);
     auto& m = f.commands;
     GameCore::Unit::Commands::FormCorps corps(f.state);
     GameCore::Unit::Commands::FormArmy army(f.state);

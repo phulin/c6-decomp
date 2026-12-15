@@ -837,7 +837,7 @@ void TestPressure() {
     other.EditIdentityPressureForeignOncePerCity(m, 8);
     std::vector<GameCore::City::GovernorIdentityPressure> rows;
     check(f.a.GetIdentityPerTurnFromNearbyGovernors(f.w, 0, &rows) == 5 * 256 &&
-        rows.front().kCityID.GetOwner() == f.a.owner && rows.front().xIdentityPressureFromGovernor.raw == 5 * 256,
+        int(rows.front().kCityID.GetOwner()) == f.a.owner && rows.front().xIdentityPressureFromGovernor.raw == 5 * 256,
         "domestic once follows slot order");
     check(f.c.GetIdentityPerTurnFromNearbyGovernors(f.w, 0) == 5 * 256 &&
         !f.c.assigned_governor_pressure, "foreign field with independent direct pressure");

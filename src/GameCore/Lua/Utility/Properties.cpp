@@ -63,7 +63,7 @@ void Push(lua_State* L, const std::string& value) {
 // Linux XP2 RVA 0x2ce76a0
 void Push(lua_State* L, const GameCore::Player::ComponentID& key) {
     lua_createtable(L, 0, 3);
-    lua_pushinteger(L, key.GetPlayer());
+    lua_pushinteger(L, int(key.GetPlayer()));
     lua_setfield(L, -2, "player");
     lua_pushinteger(L, key.GetType());
     lua_setfield(L, -2, "type");

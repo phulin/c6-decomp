@@ -63,6 +63,9 @@
 #include <sstream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace GameCore::AI {
 struct TacticalAttackTest {
     static auto find(Tactical& ai, const Map::Plot::Instance* plot, bool ranged, bool ignoreDistrict) {
@@ -625,7 +628,7 @@ void member_bindings() {
     for (Slot slot : {Slot::attacker, Slot::defender, Slot::interceptor, Slot::anti_air}) {
         r.SetUnit(slot, &f.a.actor);
         auto& m = *r.EditCombatMember(slot);
-        check(r.GetUnit(slot) == &f.a.actor && m.GetUnitID() == GameCore::Player::ComponentID{0, 1, archer} &&
+        check(r.GetUnit(slot) == &f.a.actor && m.GetUnitID() == ComponentID{PlayerTypes(0), archer, ComponentID::UNIT} &&
               r.GetLocation(slot) == from && !r.GetDistrict(slot), "unit binding copies component and location");
         f.a.unit.operations.location = to;
         check(r.GetLocation(slot) == from, "member location survives unit movement");
@@ -634,7 +637,7 @@ void member_bindings() {
         m.SetFlag(0, true);
         r.SetDistrict(slot, &f.district);
         check(r.GetUnit(slot) == &f.a.actor && r.GetDistrict(slot) == &f.district &&
-              m.GetDistrictID() == GameCore::Player::ComponentID{barbarian, 3, 8} && r.GetLocation(slot) == to &&
+              m.GetDistrictID() == ComponentID{PlayerTypes(barbarian), 8, ComponentID::DISTRICT} && r.GetLocation(slot) == to &&
               m.GetExperience() == 12 && m.GetFlag(0), "district binding updates only its pointer and identity");
         f.site.owner = 1;
         f.district.location = from;
@@ -645,7 +648,7 @@ void member_bindings() {
         check(!r.GetDistrict(slot) && r.GetUnit(slot) == &f.a.actor && !m.IsValid() &&
               m.GetLocation() == PlotCoord::Default(), "clearing a district resets shared identity");
         r.SetUnit(slot, &f.d.actor);
-        check(m.GetUnitID() == GameCore::Player::ComponentID{barbarian, 1, warrior}, "unit replacement");
+        check(m.GetUnitID() == ComponentID{PlayerTypes(barbarian), warrior, ComponentID::UNIT}, "unit replacement");
     }
     r.SetDamageTo(Slot::anti_air, 43);
     r.ClearSupportMembers();
@@ -864,7 +867,7 @@ void tactical_assignment(GameCore::AI::GlobalAi* batch = nullptr, bool bombard =
         plots[i].location = f.grid.GetPlotXY(i);
         plots[i].terrain_cost = 1;
     }
-    f.grants.occupants.AddUnit({std::int16_t(barbarian), 1, warrior}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({PlayerTypes(barbarian), warrior, ComponentID::UNIT}, to, 0, f.grid);
     AI::Planning::Instance firstPlan, secondPlan, thirdPlan;
     const auto bind = [&](Participant& actor, Rules& rules, AI::Planning::Instance& planner) {
         rules.definitions[0].formation_class_hash = 99;
@@ -881,7 +884,7 @@ void tactical_assignment(GameCore::AI::GlobalAi* batch = nullptr, bool bombard =
         actor.unit.health.combat = actor.move.combat = 15;
         actor.move.ranged_combat = 25;
         if (&actor != &a) actor.unit.vision.plots.emplace_back(f.grid.GetPlotIndex(to), 1);
-        f.grants.occupants.AddUnit({0, 1, actor.unit.id}, actor.unit.GetLocation(), 0, f.grid);
+        f.grants.occupants.AddUnit({PlayerTypes(0), actor.unit.id, ComponentID::UNIT}, actor.unit.GetLocation(), 0, f.grid);
         planner.bindPlacement(actor.unit, f.grants, rules, plots);
         planner.Initialize(&actor.unit, targets, 0);
         planner.Execute();
@@ -1090,8 +1093,8 @@ void tactical_assignment(GameCore::AI::GlobalAi* batch = nullptr, bool bombard =
         q.adjacent_nonrevealed = [](auto) { return 0; };
         q.feature = [](auto) { return std::nullopt; };
         auto& effects = moves.ordinary;
-        effects.remove = [&](auto& m, auto p) { f.grants.occupants.RemoveUnit({0, 1, m.context.unit_id}, p, 0); };
-        effects.add = [&](auto& m, auto p) { f.grants.occupants.AddUnit({0, 1, m.context.unit_id}, p, 0, f.grid); };
+        effects.remove = [&](auto& m, auto p) { f.grants.occupants.RemoveUnit({PlayerTypes(0), m.context.unit_id, ComponentID::UNIT}, p, 0); };
+        effects.add = [&](auto& m, auto p) { f.grants.occupants.AddUnit({PlayerTypes(0), m.context.unit_id, ComponentID::UNIT}, p, 0, f.grid); };
         effects.report_move = [&](auto& m, auto) { placements.push_back(m.context.unit_id); };
         effects.update_sight = effects.improvement_moved = [](auto&, auto) {};
         effects.aftermath = [](auto&, auto, auto) {};
@@ -1436,8 +1439,8 @@ void operation_units(AttackMode mode) {
 
     f.a.context.player_human = f.a.context.unit_human = false;
     f.a.move.attacks_remaining = 1;
-    f.grants.occupants.AddUnit({0, 1, archer}, from, 0, f.grid);
-    f.grants.occupants.AddUnit({std::int16_t(barbarian), 1, warrior}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({PlayerTypes(0), archer, ComponentID::UNIT}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({PlayerTypes(barbarian), warrior, ComponentID::UNIT}, to, 0, f.grid);
     std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
     for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
     AI::Planning::Instance planner;
@@ -1637,8 +1640,8 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
     f.grants.types.resize(1);
     f.grants.types[0].ranged = a.move.ranged_combat;
     f.grants.types[0].combat = a.move.combat;
-    f.grants.occupants.AddUnit({0, 1, archer}, from, 0, f.grid);
-    f.grants.occupants.AddUnit({std::int16_t(barbarian), 1, warrior}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({PlayerTypes(0), archer, ComponentID::UNIT}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({PlayerTypes(barbarian), warrior, ComponentID::UNIT}, to, 0, f.grid);
     std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
     for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
     AI::Planning::Instance planner;
@@ -1782,7 +1785,7 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
         tribe.rampage_target = 1;
         check(!Probe::rampage(tactical), "unrelated owner and no clans fallback");
         tribe.rampage_target = barbarian;
-        list.begin()->TargetId.id = 0x10005;
+        list.begin()->TargetId.SetID(0x10005);
         check(!Probe::rampage(tactical), "missing planner entry");
         list.clear();
         list.push_back(fallback);
@@ -1886,8 +1889,8 @@ void camp_defense() {
     auto& a = f.a;
     a.context.player_human = a.context.unit_human = false;
     a.move.attacks_remaining = 1;
-    f.grants.occupants.AddUnit({0, 1, archer}, from, 0, f.grid);
-    f.grants.occupants.AddUnit({std::int16_t(barbarian), 1, warrior}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({PlayerTypes(0), archer, ComponentID::UNIT}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({PlayerTypes(barbarian), warrior, ComponentID::UNIT}, to, 0, f.grid);
     std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
     for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
     AI::Planning::Instance planner;
@@ -1952,8 +1955,8 @@ void camp_ranged(bool canFire) {
     auto& a = f.a;
     a.context.player_human = a.context.unit_human = false;
     a.move.attacks_remaining = canFire ? 1 : 0;
-    f.grants.occupants.AddUnit({0, 1, archer}, from, 0, f.grid);
-    f.grants.occupants.AddUnit({std::int16_t(barbarian), 1, warrior}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({PlayerTypes(0), archer, ComponentID::UNIT}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({PlayerTypes(barbarian), warrior, ComponentID::UNIT}, to, 0, f.grid);
     GameCore::Unit::Manager lifetime{f.cities};
     FormationCommands::State formations{lifetime, {}, [&](GameCore::Unit::Instance& unit) -> auto& {
         check(&unit == &a.unit, "camp attack actor");
@@ -2057,7 +2060,7 @@ void operation_siege() {
     a.context.player_human = a.context.unit_human = false;
     const PlotCoord origin{to.x - 2, to.y}, approach{to.x - 1, to.y};
     a.unit.operations.location = a.group.location = origin;
-    f.grants.occupants.AddUnit({0, 1, archer}, origin, 0, f.grid);
+    f.grants.occupants.AddUnit({PlayerTypes(0), archer, ComponentID::UNIT}, origin, 0, f.grid);
     std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
     for (unsigned i = 0; i < plots.size(); ++i) {
         plots[i].location = f.grid.GetPlotXY(i);
@@ -2179,9 +2182,9 @@ void operation_siege() {
     execute();
     check(queue.empty() && !a.unit.HasProcessedTurn(), "assigned unit blocks its own occupied ring position");
     occupants.RemoveUnit(key, connected, 0);
-    occupants.AddUnit({0, 2, archer}, connected, 0);
+    occupants.AddUnit({PlayerTypes(0), archer, ComponentID::CITY}, connected, 0);
     execute();
-    occupants.RemoveUnit({0, 2, archer}, connected, 0);
+    occupants.RemoveUnit({PlayerTypes(0), archer, ComponentID::CITY}, connected, 0);
     check(a.unit.HasProcessedTurn() && queue.size() == 1 && queue.front().flags == 0x10 &&
           queue.front().parameters->target == connected && f.gameplay.calls == 601,
           "three covered directions beat an earlier isolated river plot without combat RNG");
@@ -2361,7 +2364,7 @@ void operation_district(bool stockTree, bool naval = false) {
     f.a.move.attacks_remaining = 1;
     f.a.move.bombard_combat = 0;
     f.combat_world.joint_war_xp = {};
-    f.grants.occupants.AddUnit({0, 1, archer}, origin, 0, f.grid);
+    f.grants.occupants.AddUnit({PlayerTypes(0), archer, ComponentID::UNIT}, origin, 0, f.grid);
     std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
     for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
     if (naval) {
@@ -2569,7 +2572,7 @@ void districts() {
     f.target.district = f.site;
     f.game.players[0].era = 2;
     f.game.players[barbarian].era = 3;
-    f.grants.occupants.AddUnit({0, 1, archer}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({PlayerTypes(0), archer, ComponentID::UNIT}, from, 0, f.grid);
     check(w.GetDefenseType(f.district, a.actor) == outer, "walls first");
     a.actor.bypass_walls = true;
     check(w.GetDefenseType(f.district, a.actor) == garrison, "bypass selects garrison");
@@ -3149,7 +3152,7 @@ void war_targets() {
     GameCore::Player::Diplomacy attacker, defender;
     MeleeOperations::War war{[&](Id p, Id) { return CityRangeAttack::Weariness{p ? defender : attacker, 0}; }};
     auto r = f.buildings();
-    r.defense.SetID({0, 3, f.damage.id});
+    r.defense.SetID({PlayerTypes(0), f.damage.id, ComponentID::DISTRICT});
     war.ApplyWarWeariness(r, f.placement, &f.game);
     check(attacker.weariness[barbarian] == 32 && defender.weariness[0] == 32,
           "ranged uses live owner and foreign rate for district");

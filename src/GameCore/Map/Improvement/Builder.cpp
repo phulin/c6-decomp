@@ -711,7 +711,7 @@ void Improvements::Reset() {
 void Improvements::Initialize(const Instance& player) {
     parent = &player;
     Reset();
-    archive_id = ComponentID{static_cast<std::int16_t>(GetPlayer().GetID()), 0x2a, 0}.GetBits();
+    archive_id = ComponentID{GameCore::PlayerTypes(GetPlayer().GetID()), 0, ComponentID::PLAYER_IMPROVEMENTS}.GetBits();
 }
 
 // Linux XP2 RVA 0x2b1cff0
@@ -1444,7 +1444,7 @@ void ImprovementOperation::start(GameCore::Unit::Operations::Manager& manager, c
         (void)world.yields.GetVisibleResource(owner, world.yields.plots.at(source->index).resource);
         if (row.fortification > 0) {
             for (auto occupant : grants.occupants.GetUnits(unit.operations.location)) {
-                auto& other = grants.players.at(occupant.owner).units.at(occupant.id);
+                auto& other = grants.players.at(int(occupant.GetOwner())).units.at(occupant.GetID());
                 Fortify::SetFortifyTurns(other.operations, row.fortification);
                 manager.effects.Send(other.owner, other.id, {static_cast<ops::EventType>(0xf90fc0eb)});
             }

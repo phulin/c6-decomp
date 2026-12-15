@@ -364,7 +364,7 @@ void Espionage::InitializeSignals() {
 // Linux XP2 RVA 0x20aff30
 void Espionage::InitArchive() {
     m_syncArchive.SetID(m_player->IsParticipant()
-        ? Player::ComponentID{static_cast<short>(m_player->GetID()), 0x32, 0}.GetBits()
+        ? Player::ComponentID{GameCore::PlayerTypes(m_player->GetID()), 0, Player::ComponentID::AI_ESPIONAGE}.GetBits()
         : UINT32_MAX);
 }
 

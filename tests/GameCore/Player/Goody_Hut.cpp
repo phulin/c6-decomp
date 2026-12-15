@@ -912,7 +912,7 @@ void notifications() {
     h.Reset();
     h.ApplyGoodyHut(&f.unit, nullptr, 9);
     expect(actor.can_promote && !actor.notify_needed && notification.units.size() == 1 &&
-           notification.units.front().id == f.unit.id, "non-recon notification after signal");
+           notification.units.front().GetID() == f.unit.id, "non-recon notification after signal");
 
     GameCore::Player::CulturalIdentity player{.id = 0};
     Identity::Context world{.map = &f.map};

@@ -14,6 +14,9 @@
 #include <string>
 #include <vector>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 
 using namespace Simulation;
@@ -368,10 +371,10 @@ void promotions() {
     StartFixture f;
     auto& actor = f.start.actors.at(6);
     GameCore::Reporting::Notification::PromoteUnit record;
-    record.SetTarget({7, 1, 9});
-    check(record.GetTarget() == GameCore::Player::ComponentID{7, 1, 9}, "component target round trip");
-    record.SetTarget({-1, 2, UINT32_MAX});
-    record.AddPromotableUnit({-1, 0, UINT32_MAX});
+    record.SetTarget({PlayerTypes(7), 9, ComponentID::UNIT});
+    check(record.GetTarget() == ComponentID{PlayerTypes(7), 9, ComponentID::UNIT}, "component target round trip");
+    record.SetTarget({PlayerTypes(-1), UINT32_MAX, ComponentID::CITY});
+    record.AddPromotableUnit({});
     check(record.units.empty(), "invalid component");
     actor.notify_needed = true;
     f.start.CheckPromoteNotification(6);
@@ -395,7 +398,7 @@ void promotions() {
         return ++calls == 1 ? nullptr : &record;
     };
     f.start.send_promotion = [&](int owner, GameCore::Reporting::Notification::PromoteUnit& current) {
-        check(owner == 4 && &record == &current && record.target == GameCore::Player::ComponentID{4, 1, 6},
+        check(owner == 4 && &record == &current && record.target == ComponentID{PlayerTypes(4), 6, ComponentID::UNIT},
               "send follows add with current identity");
         exists = true;
     };
@@ -405,10 +408,10 @@ void promotions() {
         check(!actor.notify_needed && exists == (i != 0), "new, null or existing promotion");
     }
     check(calls == 2 && record.units.size() == 1, "existing notification reused, duplicate ignored");
-    record.AddPromotableUnit({4, 2, 6});
-    record.AddPromotableUnit({4, 1, 7});
-    record.AddPromotableUnit({4, 1, 7});
-    check(record.units.size() == 3 && record.target == GameCore::Player::ComponentID{4, 1, 6},
+    record.AddPromotableUnit({PlayerTypes(4), 6, ComponentID::CITY});
+    record.AddPromotableUnit({PlayerTypes(4), 7, ComponentID::UNIT});
+    record.AddPromotableUnit({PlayerTypes(4), 7, ComponentID::UNIT});
+    check(record.units.size() == 3 && record.target == ComponentID{PlayerTypes(4), 6, ComponentID::UNIT},
           "unique full component identity and stable first target");
 }
 
@@ -428,12 +431,12 @@ void promotion_creation() {
     }), "duplicate registration reports success");
 
     const auto pool = std::make_shared<GameCore::Reporting::Notification::PoolType>();
-    NotificationRequest request{.automatic = false, .parameters = {.target = GameCore::Player::ComponentID{2, 1, 48},
+    NotificationRequest request{.automatic = false, .parameters = {.target = ComponentID{PlayerTypes(2), 48, ComponentID::UNIT},
         .severity = 4}};
     auto manual = GameCore::Reporting::Notification::PromoteUnit::Create(pool, def, player, request);
     check(!manual.automatic && manual.promotion && manual.promotion->units.empty() &&
           manual.promotion->GetTarget().IsInvalid() && manual.severity == 2, "manual ignores variant");
-    manual.promotion->AddPromotableUnit({0, 1, 7});
+    manual.promotion->AddPromotableUnit({PlayerTypes(0), 7, ComponentID::UNIT});
     manual.Release();
     request.automatic = true;
     auto empty = GameCore::Reporting::Notification::PromoteUnit::Create(pool, def, player, request);
@@ -459,8 +462,8 @@ void promotion_creation() {
     };
     const auto result = GameCore::Reporting::Notification::PromoteUnit::Create(pool, def, player, request);
     check(visits == std::vector<Id>{first.id, 1, last.id, 3} &&
-          result.promotion->units == std::vector<GameCore::Player::ComponentID>{{0, 1, first.id},
-              {0, 1, last.id}, {0, 1, 3}} && result.promotion->GetTarget().id == first.id &&
+          result.promotion->units == std::vector<ComponentID>{{PlayerTypes(0), first.id, ComponentID::UNIT},
+              {PlayerTypes(0), last.id, ComponentID::UNIT}, {PlayerTypes(0), 3, ComponentID::UNIT}} && result.promotion->GetTarget().GetID() == first.id &&
           f.xp(last).notify_needed && !f.xp(first).notify_needed,
           "automatic roster order refresh, no pending or delayed-death filter");
     visits.clear();

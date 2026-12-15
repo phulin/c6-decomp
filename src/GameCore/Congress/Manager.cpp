@@ -137,13 +137,13 @@ Congress* Congress::Edit(Simulation::Components::PlayerManager& manager, Player:
 void Congress::Initialize(Instance& owner) {
     m_pPlayer = &owner;
     id = owner.GetID();
-    m_syncArchive.SetID(owner.IsParticipant() ? ComponentID{static_cast<std::int16_t>(id), 0x54, 0}.GetBits() : UINT32_MAX);
+    m_syncArchive.SetID(owner.IsParticipant() ? ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_CONGRESS}.GetBits() : UINT32_MAX);
     Reset();
 }
 
 void Congress::Initialize(int owner, bool participant, unsigned bonuses, unsigned slots) {
     id = owner;
-    m_syncArchive.SetID(participant ? ComponentID{static_cast<std::int16_t>(id), 0x54, 0}.GetBits() : UINT32_MAX);
+    m_syncArchive.SetID(participant ? ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_CONGRESS}.GetBits() : UINT32_MAX);
     ResetTables(bonuses, slots);
 }
 

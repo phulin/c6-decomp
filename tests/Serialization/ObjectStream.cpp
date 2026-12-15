@@ -182,12 +182,12 @@ void improvement() {
     std::shared_ptr<GameEffects::Objects::Improvement> object;
     const auto bytes = words({3, unsigned(f.p.index), 0xf0123456, 0x00020007, 0x88776655, 8});
     f.read(object, bytes, rows);
-    const GameEffects::ImprovementReference key({7, 2, 0x88776655}, &f.p, 0, 8);
+    const GameEffects::ImprovementReference key({GameCore::PlayerTypes(7), 0x88776655, GameCore::Player::ComponentID::CITY}, &f.p, 0, 8);
     check(object->reference == key && key.plot == f.p.index && key.owner == 8, "explicit city and owner");
     f.write(object, bytes, rows);
     f.read(object, words({3, UINT32_MAX, 0xf0123456, 0x00020007, 0x88776655, 8}), rows);
     check(!object, "missing plot consumes owner and clears");
-    const GameEffects::ImprovementReference missing({-1, 2, UINT32_MAX}, nullptr, 0, 4);
+    const GameEffects::ImprovementReference missing({GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY}, nullptr, 0, 4);
     f.write(std::make_shared<GameEffects::Objects::Improvement>(f.objects, missing),
             words({3, UINT32_MAX, 0xf0123456, 0x0002ffff, UINT32_MAX, 4}), rows);
 }

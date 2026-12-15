@@ -535,7 +535,7 @@ int32_t IUnit::lGetFormationUnits(lua_State* L) {
     lua_createtable(L, int(members.size()), 0);
     int index = 1;
     for (const auto id : members) {
-        auto* member = unitManager(L).EditUnit({std::int16_t(group->GetOwner()), 1, id});
+        auto* member = unitManager(L).EditUnit({GameCore::PlayerTypes(group->GetOwner()), id, GameCore::Player::ComponentID::UNIT});
         if (!member) continue;
         Push(L, member);
         lua_rawseti(L, -2, index++);
@@ -552,7 +552,7 @@ int32_t IUnit::lGetFormationUnitIDs(lua_State* L) {
     lua_createtable(L, int(members.size()), 0);
     int index = 1;
     for (const auto id : members) {
-        ::Lua::Details::Push(L, GameCore::Player::ComponentID{std::int16_t(group->GetOwner()), 1, id});
+        ::Lua::Details::Push(L, GameCore::Player::ComponentID{GameCore::PlayerTypes(group->GetOwner()), id, GameCore::Player::ComponentID::UNIT});
         lua_rawseti(L, -2, index++);
     }
     return 1;

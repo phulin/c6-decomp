@@ -77,8 +77,8 @@ void BuildDistrict::Start(GameCore::Unit::Operations::Manager& manager, const No
     if (auto* district = sites.EditDistrictAt(unit.operations.location)) {
         sites.SetComplete(district, true, true);
         const auto id = district->GetComponentID(build.yields);
-        manager.effects.Send(id.owner, id.id, {ops::EventType(0xc3183902), 0, 100, 0, district->GetLocation(map)});
-        if (visible) manager.effects.Send(id.owner, id.id, {ops::EventType(0x28d6ebbe), 0, 2});
+        manager.effects.Send(int(id.GetOwner()), id.GetID(), {ops::EventType(0xc3183902), 0, 100, 0, district->GetLocation(map)});
+        if (visible) manager.effects.Send(int(id.GetOwner()), id.GetID(), {ops::EventType(0x28d6ebbe), 0, 2});
     }
     if (old != -1 && build.plot_report) {
         if (visible) build.plot_report(0xf391d7b3, unit.operations.location, 0);

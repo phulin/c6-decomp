@@ -35,7 +35,7 @@ bool Member::IsDistrict() const {
 
 // Linux XP2 RVA 0x2100a00
 Simulation::RangedOperations::Id Member::GetPlayer() const {
-    return id.GetOwner();
+    return int(id.GetOwner());
 }
 
 // Linux XP2 RVA 0x28e0820
@@ -252,7 +252,7 @@ Simulation::RangedOperations::District* Results::GetDistrict(Simulation::RangedO
 void Results::SetDistrict(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::District* site) {
     *std::array{&attacking_district, &district, &interceptor.district, &anti_air.district}[Simulation::RangedOperations::Hash(slot)] = site;
     auto& member = *EditCombatMember(slot);
-    member.SetID(site ? GameCore::Player::ComponentID{std::int16_t(site->site.owner), 3, site->damage.id} : Simulation::UnitLifetime::empty);
+    member.SetID(site ? GameCore::Player::ComponentID{GameCore::PlayerTypes(site->site.owner), site->damage.id, GameCore::Player::ComponentID::DISTRICT} : Simulation::UnitLifetime::empty);
     member.SetLocation(site ? site->location : Simulation::PlotCoord::Default());
 }
 
@@ -550,9 +550,9 @@ const char* Results::GetMemberTypeName(Simulation::RangedOperations::Slot slot, 
     if (member->IsUnit()) {
         const auto key = member->GetUnitID();
         auto& players = sites.terrain.builder.game.grants.players;
-        const auto player = players.find(key.owner);
+        const auto player = players.find(int(key.GetOwner()));
         if (player != players.end())
-            if (const auto* unit = player->second.FindByID(key.id))
+            if (const auto* unit = player->second.FindByID(key.GetID()))
                 return GameCore::Types::GetName(GameCore::UnitTypes(unit->GetType()));
     } else if (member->IsDistrict()) {
         if (const auto* site = sites.EditDistrict(member->GetDistrictID()))

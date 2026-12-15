@@ -624,7 +624,7 @@ void World::DestroyDistrict(PlotCoord location) {
 
 // Linux XP2 RVA 0x286e240
 DistrictWork* World::EditDistrict(GameCore::Player::ComponentID key) const {
-    return key.IsValid() ? EditDistrict(key.GetOwner(), key.GetID()) : nullptr;
+    return key.IsValid() ? EditDistrict(int(key.GetOwner()), key.GetID()) : nullptr;
 }
 
 // Linux XP2 RVA 0x286e280
@@ -650,7 +650,7 @@ DistrictWork* World::EditDistrictAt(Hash index) const {
     if (!p) return nullptr;
     const auto& plot = rules.plots.at(p->index);
     const auto id = terrain.builder.game.plots.at(p->index).district_id;
-    return EditDistrict({static_cast<std::int16_t>(plot.owner), 3, id});
+    return EditDistrict({GameCore::PlayerTypes(plot.owner), id, GameCore::Player::ComponentID::DISTRICT});
 }
 
 // Linux XP2 RVA 0x286e2c0

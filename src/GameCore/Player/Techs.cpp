@@ -131,7 +131,7 @@ namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a2c6c0
 Techs::Techs(Simulation::Research::Int speed_percent)
-    : archive_id(GameCore::Player::ComponentID{-1, 0x51, 0}.GetBits()), economic_(speed_percent) {
+    : archive_id(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_TECHS}.GetBits()), economic_(speed_percent) {
     // Reject unsupported speeds before any player state can change.
     (void)economic_.AdjustForGameSpeed(0);
 }

@@ -40,10 +40,10 @@ bool HeroKillWeakerUnit::PlotHasValidTarget(const Actor& actor, const HeroPlot& 
     if (!visible(actor, plot)) return false;
     const auto& hero = actor.unit;
     for (auto id : grid.GetUnits(plot.location, hero.GetLocationLayer(grid))) {
-        if (!state.relations.IsAtWar(hero.owner, id.owner)) continue;
+        if (!state.relations.IsAtWar(hero.owner, int(id.GetOwner()))) continue;
         const auto* unit = find(id);
         if (!unit) continue;
-        const auto& moving = movement(*unit).units.at(id.id);
+        const auto& moving = movement(*unit).units.at(id.GetID());
         if (Simulation::Fortify::IsCombat(moving) && unit->health.GetCombat(true) < hero.health.GetCombat(true))
             return true;
     }
@@ -58,10 +58,10 @@ void HeroKillWeakerUnit::Start(Actor& actor, const Command& command) {
     auto& grid = units().occupants;
     HeroUnit* selected = nullptr;
     for (auto id : grid.GetUnits(at)) {
-        if (id.owner == hero.owner) continue;
+        if (int(id.GetOwner()) == hero.owner) continue;
         auto* other = find(id);
         if (!other) continue;
-        const auto& moving = movement(*other).units.at(id.id);
+        const auto& moving = movement(*other).units.at(id.GetID());
         if (!Simulation::Fortify::IsCombat(moving) || other->health.GetCombat(true) >= hero.health.GetCombat(true))
             continue;
         if (!selected) selected = other;

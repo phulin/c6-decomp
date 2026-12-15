@@ -35,7 +35,7 @@ UnitDeath::UnitDeath(Simulation::Modifiers::Events::Objects& objects, const Game
         killer_unit = unit.GetType();
         killer_player = unit.GetOwner();
     } else if (auto* site = results->GetDistrict(killer)) {
-        const Simulation::Modifiers::Events::Component key{std::int16_t(site->site.owner), 3, site->damage.id};
+        const Simulation::Modifiers::Events::Component key{GameCore::PlayerTypes(site->site.owner), site->damage.id, GameCore::Player::ComponentID::DISTRICT};
         const auto* district = objects.district ? objects.district(key) : nullptr;
         if (!district) throw std::logic_error("unit death requires the killer district");
         killer_district = district->GetType();

@@ -8,6 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation::Modifiers;
 using namespace Simulation::Combat;
@@ -114,9 +117,9 @@ void dispatch() {
     std::string events;
     auto off = p.WhenPlayerCombatProposed(GameCore::PlayerTypes(1), [&](const Object&) { events += 'a'; });
     auto secondPlayer = p.WhenPlayerCombatProposed(GameCore::PlayerTypes(2), [&](const Object&) { events += 'b'; });
-    auto stop = p.WhenUnitCombatProposed({1, 1, 7}, [&](const Object&) { events += 'A'; });
-    auto secondUnit = p.WhenUnitCombatProposed({2, 1, 7}, [&](const Object&) { events += 'B'; });
-    auto wrongType = p.WhenUnitCombatProposed({1, 2, 7}, [&](const Object&) { events += '?'; });
+    auto stop = p.WhenUnitCombatProposed({PlayerTypes(1), 7, ComponentID::UNIT}, [&](const Object&) { events += 'A'; });
+    auto secondUnit = p.WhenUnitCombatProposed({PlayerTypes(2), 7, ComponentID::UNIT}, [&](const Object&) { events += 'B'; });
+    auto wrongType = p.WhenUnitCombatProposed({PlayerTypes(1), 7, ComponentID::CITY}, [&](const Object&) { events += '?'; });
     p.GetCombatProposedEvent().Subscribe([&](const Object&) { events += '!'; });
     p.ProposeCombat({f.a, f.b, nullptr, CombatType::melee});
     p.ProposeCombat({f.a, f.a, nullptr, CombatType::melee});
@@ -127,7 +130,7 @@ void dispatch() {
     check(off.Unsubscribe() && stop.Unsubscribe(), "keyed handles detach");
     events.clear();
     auto thirdPlayer = p.WhenPlayerCombatProposed(GameCore::PlayerTypes(3), [&](const Object&) { events += 'c'; });
-    auto invalidUnit = p.WhenUnitCombatProposed({3, 1, UINT32_MAX}, [&](const Object&) { events += 'C'; });
+    auto invalidUnit = p.WhenUnitCombatProposed({PlayerTypes(3), UINT32_MAX, ComponentID::UNIT}, [&](const Object&) { events += 'C'; });
     f.c.id = UINT32_MAX;
     p.ProposeCombat({f.a, f.c, nullptr, CombatType::melee});
     p.GetCombatProposedEvent().Emit(f.player);

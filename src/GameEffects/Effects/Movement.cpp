@@ -348,7 +348,7 @@ void SetHiddenVisibility(Initialization::Initializer& game, UnitMaintenance* rec
         state = after ? view.GetRevealedState(location) : Visibility::State::unknown;
     }
     if (before != after && !sight.AreVisibilityUpdateMessagesDisabled() && sight.effects.report) {
-        const GameCore::Player::ComponentID target{static_cast<std::int16_t>(owner), 1, unit.health.id};
+        const GameCore::Player::ComponentID target{GameCore::PlayerTypes(owner), unit.health.id, GameCore::Player::ComponentID::UNIT};
         sight.effects.report({0xc1300ee7, local, location, state, -1, 1, Visibility::no_source, target});
     }
 }

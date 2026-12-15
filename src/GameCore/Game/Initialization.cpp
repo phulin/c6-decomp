@@ -2612,7 +2612,7 @@ const GameCore::AI::Religious & Instance::GetReligiousAI() const {
 
 // Linux XP2 RVA 0x2cd3630
 GameCore::Player::PlayerID Instance::GetComponentID() const {
-    return {static_cast<std::int16_t>(id), 0x12, 0};
+    return {GameCore::PlayerTypes(id), 0, GameCore::Player::ComponentID::PLAYER};
 }
 
 } // namespace GameCore::Player

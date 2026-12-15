@@ -85,7 +85,7 @@ void governors() {
     values.m_bCanAppoint = true;
     values.m_bCanPromote = true;
     Governor::Instance first;
-    check(first.GetAssignedCityID().type == 2 && first.GetAssignedCityID().IsInvalid()
+    check(first.GetAssignedCityID().GetType() == 2 && first.GetAssignedCityID().IsInvalid()
           && std::string(first.GetName()).empty(), "default governor city and name");
     first.m_kConstants = {27, GameCore::GovernorTypes{1}, PlayerTypes{2}};
     const std::string name(120, 'g');
@@ -113,8 +113,8 @@ void governors() {
     const auto& record = *list[1];
     check(record.m_kConstants.m_id == 27 && record.m_kConstants.m_eOriginalOwner == PlayerTypes{2}
           && record.GetType() == GameCore::GovernorTypes{6} && record.GetOwner() == PlayerTypes{4}
-          && record.GetName() == name && record.GetAssignedCityID().id == 104
-          && record.GetAssignedCityID().owner == 3, "governor identity");
+          && record.GetName() == name && record.GetAssignedCityID().GetID() == 104
+          && int(record.GetAssignedCityID().GetOwner()) == 3, "governor identity");
     check(record.GetTurnsOnSite() == 2 && record.GetIdentityPressure() == -7 && !record.IsEstablished()
           && record.IsGovernCityState() && record.CanAssignToMajorCiv() && record.GetTurnsToEstablish() == 4
           && record.GetNeutralizedTurns() == 9 && record.m_abHasPromotion[0] && !record.m_abHasPromotion[1],
@@ -175,7 +175,7 @@ void player_snapshot() {
           && cache.GetTeam() == GameCore::TeamTypes{-1}
           && cache.GetCivilization() == GameCore::CivilizationTypes{-1}, "player constants and defaults");
     const auto id = cache.GetComponentID();
-    check(id.owner == 5 && id.id == 0 && id.type == 18, "player component");
+    check(int(id.GetOwner()) == 5 && id.GetID() == 0 && id.GetType() == 18, "player component");
     check(cache.GetProperties().empty() && !cache.GetAgendas().size()
           && !cache.GetAgendaVisibilities().size(), "empty parent collections");
     check(&cache.GetCities() == &cache.EditCities()

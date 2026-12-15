@@ -252,7 +252,7 @@ const Instance& CulturalIdentity::GetPlayer() const {
 void CulturalIdentity::Initialize(const Instance& owner) {
     parent = &owner;
     id = GetPlayer().GetID();
-    archive_id = ComponentID{static_cast<std::int16_t>(id), 0x2b, 0}.GetBits();
+    archive_id = ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_CULTURALIDENTITY}.GetBits();
     Reset();
 }
 
@@ -1012,7 +1012,7 @@ template<class Add>
 void collect(const Context& w, const GameCore::City::CulturalIdentity& c, Add add) {
     std::vector<GameCore::City::CityIdentityPressure> records;
     (void)query(w, c).GetLoyaltyPerTurnFromIdentityPressureRatio(&records);
-    for (const auto& row : records) add(row.kCityID.GetOwner(), row.GetIdentityPressureTotal());
+    for (const auto& row : records) add(int(row.kCityID.GetOwner()), row.GetIdentityPressureTotal());
     std::vector<GameCore::City::GovernorIdentityPressure> governors;
     c.GetIdentityPerTurnFromNearbyGovernors(w, -1, &governors);
     for (const auto& row : governors) add(Int(row.eGovernorOwner), row.xIdentityPressureFromGovernor);

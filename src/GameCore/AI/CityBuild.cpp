@@ -2190,7 +2190,7 @@ void CityBuild::InitializePostLoad() {
 
 // Linux XP2 RVA 0x1fd82b0
 GameCore::Player::ComponentID CityBuild::GetComponentID() const {
-    return {static_cast<std::int16_t>(m_playerOwner.m_value), 0x43, m_cityAiID.m_value};
+    return {GameCore::PlayerTypes(m_playerOwner.m_value), m_cityAiID.m_value, GameCore::Player::ComponentID::AI_CITYBUILD};
 }
 
 // Linux XP2 RVA 0x1fd82e0
@@ -3942,12 +3942,11 @@ FAutoArchive * CityManager::CreateCityBuildAi(FAutoArchiveHeader & archiveHeader
 // Linux XP2 RVA 0x1fd00c0
 bool CityManager::DestroyCityBuildAi(FAutoArchiveHeader& destroyArchive) {
     const auto bits = destroyArchive.GetID();
-    const Player::ComponentID key{static_cast<std::int16_t>(bits), static_cast<std::int16_t>(bits >> 16),
-                                  static_cast<std::uint32_t>(bits >> 32)};
+    const Player::ComponentID key{bits};
     auto* context = Context::Globals::GetContext();
-    if (!context || key.GetPlayer() < 0 || key.GetPlayer() > Simulation::Initialization::Initializer::scratch_id)
+    if (!context || int(key.GetPlayer()) < 0 || int(key.GetPlayer()) > Simulation::Initialization::Initializer::scratch_id)
         return false;
-    auto* player = context->stream.game.GameGetPlayer(key.GetPlayer());
+    auto* player = context->stream.game.GameGetPlayer(int(key.GetPlayer()));
     auto* manager = player ? player->GetCityManager() : nullptr;
     auto* build = manager ? manager->Find(key.GetID()) : nullptr;
     if (!build) return false;
@@ -4442,7 +4441,7 @@ GameCore::AI::Control::Handle Contract::InitializeBase(GameCore::PlayerTypes pla
 // Linux XP2 RVA 0x2018b80
 void Contract::InitArchive() {
     const auto index = (static_cast<unsigned>(type) << 16) | (id & 0xffffu);
-    const GameCore::Player::ComponentID key{static_cast<std::int16_t>(player), 0x42, index};
+    const GameCore::Player::ComponentID key{GameCore::PlayerTypes(player), index, GameCore::Player::ComponentID::AI_CONTRACT};
     archive.SetID(key.GetBits());
 }
 

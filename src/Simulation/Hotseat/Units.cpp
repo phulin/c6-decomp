@@ -96,8 +96,8 @@ mv::Occupants HotseatUnits::stack(PlotCoord pos, Id layer) {
     auto& list = occupants.at(map.GetPlotIndex(pos));
     list.clear();
     for (const auto key : grants.occupants.GetUnits(pos, layer)) {
-        auto& roster = grants.players.at(key.owner);
-        const auto* unit = roster.FindByID(key.id);
+        auto& roster = grants.players.at(int(key.GetOwner()));
+        const auto* unit = roster.FindByID(key.GetID());
         list.push_back(unit ? &roster.movement.units.at(unit->id) : nullptr);
     }
     return list;
@@ -135,7 +135,7 @@ HotseatUnits::Actor::Actor(HotseatUnits& w, Unit& record, CityTransfer::Roster& 
     placement.plot = [&w](PlotCoord pos) -> const mv::Plot& { return w.tile(pos); };
     placement.occupants = [&w](PlotCoord pos, Id layer) { return w.stack(pos, layer); };
     placement.unit_layer = [&w](Id owner, Hash id, PlotCoord pos) {
-        return w.grants.occupants.GetUnitLayerID({std::int16_t(owner), 1, id}, pos.x, pos.y);
+        return w.grants.occupants.GetUnitLayerID({GameCore::PlayerTypes(owner), id, GameCore::Player::ComponentID::UNIT}, pos.x, pos.y);
     };
     placement.visible = [](Id, PlotCoord) { return true; };
     const auto subject = [&w](const mv::Unit& u) -> const Unit& { return w.actors.at(u.owner).unit; };

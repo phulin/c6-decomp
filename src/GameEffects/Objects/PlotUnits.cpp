@@ -12,7 +12,7 @@ bool AttachLayer(const AttachmentBindings& data, GameEffects::ModifierSystem& sy
     for (std::size_t index = 0;; ++index) {
         const auto& units = occupants.GetUnitsByIndex(location, layer);
         if (index >= units.size()) break;
-        const auto owner = units[index].GetOwner();
+        const auto owner = int(units[index].GetOwner());
         const auto id = units[index].GetID();
         if (owner == -1 || id == UINT32_MAX) continue;
         const auto player = data.grants.players.find(owner);

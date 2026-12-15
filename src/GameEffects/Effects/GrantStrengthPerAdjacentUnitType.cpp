@@ -114,9 +114,9 @@ bool GrantStrengthPerAdjacentUnitType::Apply(const ModifierObjectReference& subj
         if (!plot) continue;
         for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
             for (auto key : units.GetUnitsByIndex(plot->GetLocation(), layer)) {
-                const GameCore::Player::ComponentID component{std::int16_t(key.owner), 0, key.id};
+                const GameCore::Player::ComponentID component{key.GetOwner(), key.GetID(), GameCore::Player::ComponentID::UNDEFINED};
                 if (!component.IsValid()) continue;
-                const auto* unit = find(component.owner, component.id);
+                const auto* unit = find(int(component.GetOwner()), component.GetID());
                 if (unit && unit->GetOwner() == id && unit->GetType() == int(m_eUnitType)) ++count;
             }
         }

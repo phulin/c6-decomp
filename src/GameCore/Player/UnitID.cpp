@@ -4,7 +4,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x20bcfc0
 UnitID::UnitID(GameCore::PlayerTypes playerID, unsigned int objectID)
-    : ComponentID{static_cast<std::int16_t>(playerID), 1, objectID} {}
+    : ComponentID(playerID, objectID, UNIT) {}
 
 // Linux XP2 RVA 0x21a3ba0
 UnitID& UnitID::operator=(UnitID&&) = default;
@@ -14,7 +14,7 @@ UnitID::UnitID(UnitID&&) = default;
 
 // Linux XP2 RVA 0x21a7450
 UnitID::UnitID() {
-    SetType(1);
+    m_eType = UNIT;
 }
 
 // Linux XP2 RVA 0x21a7630

@@ -609,9 +609,9 @@ bool StartingGrants::GetInvalidTerrain(const Simulation::Movement::Unit& unit, I
 
 bool StartingGrants::Conflict(const GameCore::Unit::Instance& unit, PlotCoord location, Id layer) const {
     for (const auto& other : occupants.GetUnits(location, layer)) {
-        if (other.owner != unit.owner) return true;
-        if (other.id != unit.id &&
-            AreUnitsOfSameType(unit, players.at(other.owner).units.at(other.id), false)) return true;
+        if (int(other.GetOwner()) != unit.owner) return true;
+        if (other.GetID() != unit.id &&
+            AreUnitsOfSameType(unit, players.at(int(other.GetOwner())).units.at(other.GetID()), false)) return true;
     }
     return false;
 }
@@ -754,12 +754,12 @@ UnitPlacement::UnitPlacement(StartingGrants& world, GameCore::Unit::Instance& su
 
 UnitPlacement::UnitPlacement(GameCore::Unit::Operations::Manager& member, SkipTurn::MoveServices& world,
                              StartingGrants* live)
-    : rules(world.placement_rules), key{std::int16_t(member.context.owner), 1, member.context.unit_id},
+    : rules(world.placement_rules), key{GameCore::PlayerTypes(member.context.owner), member.context.unit_id, GameCore::Player::ComponentID::UNIT},
       operations(member.operations), grants(live ? live : world.ordinary.grants),
       actor(&member), services(&world) {}
 
 void UnitPlacement::Signal(GrantStep step, Id prior) const {
-    if (grants && grants->dispatch) grants->dispatch(step, key.owner, unit, prior);
+    if (grants && grants->dispatch) grants->dispatch(step, int(key.GetOwner()), unit, prior);
 }
 
 Id UnitPlacement::LocalVisibility(Simulation::Movement::Unit& moving, PlotCoord location, bool arriving) const {
@@ -777,8 +777,8 @@ Id UnitPlacement::LocalVisibility(Simulation::Movement::Unit& moving, PlotCoord 
     const auto viewer = local == -1 ? game.local_observer : local;
     if (!manager) return 0;
     if (arriving && local != -1) {
-        if (local == key.owner) return 2;
-        const auto& owner = manager->GetVisibility(key.owner);
+        if (local == int(key.GetOwner())) return 2;
+        const auto& owner = manager->GetVisibility(int(key.GetOwner()));
         if (owner.HasOutgoingVisibilityTo(local) && !owner.HasOutgoingVisibilityBlocker(local)) return 2;
     }
     if (viewer != 1000 && !manager->IsValid(viewer)) return 0;
@@ -842,14 +842,14 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
     auto* occupants = bases ? &bases->occupants : nullptr;
     auto* counts = bases ? &bases->layer_zero_counts : nullptr;
     if (grants) {
-        roster = actor ? &grants->players.at(key.owner) : &grants->State(key.owner);
+        roster = actor ? &grants->players.at(int(key.GetOwner())) : &grants->State(int(key.GetOwner()));
         occupants = &grants->occupants;
         counts = &grants->layer_zero_counts;
     }
-    auto& moving = actor ? actor->unit : roster->movement.units.at(key.id);
+    auto& moving = actor ? actor->unit : roster->movement.units.at(key.GetID());
     if (actor && roster) {
-        unit = &roster->units.at(key.id);
-        if (&unit->operations != &operations || &roster->movement.units.at(key.id) != &moving)
+        unit = &roster->units.at(key.GetID());
+        if (&unit->operations != &operations || &roster->movement.units.at(key.GetID()) != &moving)
             throw std::invalid_argument("placement requires the live roster");
     }
     auto* sight = effects ? effects->unit_sight : nullptr;
@@ -909,8 +909,8 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
         const Id observer = game.local_observer;
         const bool team = !grants->types.at(unit->type).team_visibility ||
             (static_cast<Hash>(observer) <= Initializer::scratch_id && game.GetPlayer(observer) &&
-             game.GetPlayer(key.owner) && (observer == key.owner ||
-             (game.GetTeam(observer) != -1 && game.GetTeam(observer) == game.GetTeam(key.owner))));
+             game.GetPlayer(int(key.GetOwner())) && (observer == int(key.GetOwner()) ||
+             (game.GetTeam(observer) != -1 && game.GetTeam(observer) == game.GetTeam(int(key.GetOwner())))));
         Report({.event = 0xb8515a41, .location = destination, .transition = transition_type,
             .charges = std::max(unit->build_charges, unit->GetReligion().GetSpreadCharges()),
             .first_placement = true, .team_visible = team});
@@ -940,7 +940,7 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
             if (effects && effects->embark_changed) effects->embark_changed(*actor, open_water, from.IsValid());
             else if (grants && grants->embark_changed) grants->embark_changed(*unit, open_water, from.IsValid());
             GameCore::Rules::Placement::Instance::EmbarkedStateChange(
-                services ? services->player : roster->movement, key.id, open_water, from.IsValid(),
+                services ? services->player : roster->movement, key.GetID(), open_water, from.IsValid(),
                 services ? services->reports : grants->reports);
         }
     }
@@ -954,10 +954,10 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
         if (air && (options & 8)) {
             if (grants && grants->placement.parent) moved.parent = grants->placement.parent(key);
             else if (bases) moved.parent = bases->owner.pairing.GetParent(
-                {static_cast<std::int16_t>(key.owner), 1, key.id});
+                {key.GetOwner(), key.GetID(), GameCore::Player::ComponentID::UNIT});
         }
         if (moved.parent && !moved.parent->IsValid()) moved.parent.reset();
-        moved.moved.emplace(GameCore::Player::ComponentID{static_cast<std::int16_t>(key.owner), 1, key.id},
+        moved.moved.emplace(GameCore::Player::ComponentID{key.GetOwner(), key.GetID(), GameCore::Player::ComponentID::UNIT},
                             moved.location, was_visible, visible, transition_type,
                             moved.parent.value_or(GameCore::Player::ComponentID{}));
         Report(moved);
@@ -970,11 +970,11 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
     else if (transition) complete();
 
     if (sight) {
-        auto& subject = unit ? *unit : sight->units.State(key.owner).units.at(key.id);
+        auto& subject = unit ? *unit : sight->units.State(int(key.GetOwner())).units.at(key.GetID());
         sight->UpdateMap(subject, destination, true);
     } else if (effects && effects->update_sight) effects->update_sight(*actor, destination);
     else Signal(GrantStep::sight, prior);
-    if (effects && effects->entry) effects->entry->placed(key.owner, key.id, from);
+    if (effects && effects->entry) effects->entry->placed(int(key.GetOwner()), key.GetID(), from);
     else if (grants && grants->entry) grants->entry->UnitMoved(*unit, from);
     else if (effects && effects->improvement_moved) effects->improvement_moved(*actor, from);
     else Signal(GrantStep::improvement_moved, prior);
@@ -994,7 +994,7 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
     if (effects && effects->aftermath) effects->aftermath(*actor, initial, from);
     else Signal(GrantStep::entry_effects, prior);
     CityChanged(*dest, true);
-    if (grants && grants->check_siege) grants->check_siege(operations.location, key.owner);
+    if (grants && grants->check_siege) grants->check_siege(operations.location, int(key.GetOwner()));
     if (const auto* old = map.GetPlot(from)) CityChanged(*old, false);
     auto* placement = grants ? &grants->placement : nullptr;
     // XP2 vtable relocations 0x3ae3ab0 and 0x3ae3ab8.
@@ -1002,7 +1002,7 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
     if (placement && placement->rule_68) placement->rule_68(*unit, destination); // NotifyBarbarianApproach
     auto* discovery = effects ? effects->discovery : nullptr;
     if (!discovery && visibility) discovery = visibility->discovery;
-    if (discovery) discovery->after_placement(key.owner, key.id, from);
+    if (discovery) discovery->after_placement(int(key.GetOwner()), key.GetID(), from);
     else if (placement) {
         if (placement->diplomacy) placement->diplomacy(*unit, from);
         if (placement->units) placement->units(*unit, from);

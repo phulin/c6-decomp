@@ -422,7 +422,7 @@ GameEffects::RequirementState UnitNearReligiousCity::Test() {
     if (type == -1 && religion.GainsFounderBeliefOfMajorityReligion())
         type = religion.GetReligionInMajorityOfCities(game);
     const auto key = Simulation::TeleportOperations::GetOwningCity(rules.plots.at(plot->index));
-    const auto* city = world.Find(key.owner, key.id);
+    const auto* city = world.Find(int(key.GetOwner()), key.GetID());
     if (type == -1 || !city || city->faith.GetMajorityReligion() != type) return GameEffects::RequirementState::NotMet;
     return (city->key.owner == unit->GetOwner()) == friendly_city_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }

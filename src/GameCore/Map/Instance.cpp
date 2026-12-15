@@ -131,9 +131,9 @@ namespace Simulation::Map {
 
 namespace {
 GameCore::City::Instance* edit_plot_city(GameCore::City::Placement& world, WorkerCityID key) {
-    const GameCore::Player::ComponentID city{static_cast<std::int16_t>(key.owner), 2, key.id};
+    const GameCore::Player::ComponentID city{GameCore::PlayerTypes(key.owner), key.id, GameCore::Player::ComponentID::CITY};
     if (!city.IsValid()) return nullptr;
-    const auto owner = world.players.find(city.GetOwner());
+    const auto owner = world.players.find(int(city.GetOwner()));
     if (owner == world.players.end()) return nullptr;
     return const_cast<GameCore::City::Instance*>(TeleportOperations::FindCity(owner->second, city.GetID()));
 }
@@ -1490,9 +1490,9 @@ namespace Simulation::Map {
 
 namespace {
 const GameCore::City::Instance* city_slot(const GameCore::Map::Instance& source, GameCore::Player::ComponentID key) {
-    if (!source.build.yields.players.GetValidPlayer(key.GetOwner())) return nullptr;
+    if (!source.build.yields.players.GetValidPlayer(int(key.GetOwner()))) return nullptr;
     const auto& players = source.build.game.players;
-    const auto it = players.find(key.GetOwner());
+    const auto it = players.find(int(key.GetOwner()));
     return it == players.end() ? nullptr : TeleportOperations::FindCity(it->second, key.GetID());
 }
 } // namespace
@@ -1548,13 +1548,13 @@ Instance* CManager::EditCityAt(Simulation::PlotCoord location) const {
     const auto* plot = live.grid.GetPlot(location);
     if (!plot) return nullptr;
     const auto key = live.GetCity(plot->index);
-    return key.IsValid() ? Simulation::GrowthEffects::EditCity(live.build, key.GetOwner(), key.GetID()) : nullptr;
+    return key.IsValid() ? Simulation::GrowthEffects::EditCity(live.build, int(key.GetOwner()), key.GetID()) : nullptr;
 }
 
 // Linux XP2 RVA 0x286e040
 Instance* CManager::EditCityAt(Simulation::Map::Hash index) const {
     const auto key = live.GetCity(index);
-    return key.IsValid() ? Simulation::GrowthEffects::EditCity(live.build, key.GetOwner(), key.GetID()) : nullptr;
+    return key.IsValid() ? Simulation::GrowthEffects::EditCity(live.build, int(key.GetOwner()), key.GetID()) : nullptr;
 }
 
 } // namespace GameCore::City
@@ -1568,7 +1568,7 @@ GameCore::Player::ComponentID Instance::GetCity(Simulation::Map::Hash index) con
         const auto& tile = build.yields.plots.at(plot->index);
         if (tile.IsCity(build.yields.defs)) return Simulation::TeleportOperations::GetOwningCity(tile);
     }
-    return {-1, 0, UINT32_MAX};
+    return {};
 }
 
 // Linux XP2 RVA 0x2a417d0

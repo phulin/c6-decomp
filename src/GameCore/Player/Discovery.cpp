@@ -216,7 +216,7 @@ void ClansManager::OnViewForeignUnit(Manager& manager, bool active, const Simula
     const auto& occupants = units.occupants;
     for (std::int32_t layer = 0; layer < occupants.GetLayerCount(); ++layer) {
         for (auto entry : occupants.GetUnitsByIndex(origin->location, layer)) {
-            const auto& source = units.players.at(entry.owner).units.at(entry.id);
+            const auto& source = units.players.at(int(entry.GetOwner())).units.at(entry.GetID());
             if (source.owner != barbarian) continue;
             const auto index = source.GetBarbarianTribeIndex();
             if (index < 0) continue;
@@ -232,12 +232,12 @@ namespace Simulation::Visibility {
 
 // Linux XP2 RVA 0x2c15810
 std::optional<TurnUnit> Discovery::GetUnit(GameCore::Player::ComponentID target) const {
-    if (!target.IsValid() || static_cast<Index>(target.owner) >= units.game.players.size() ||
-        !units.game.processor.players[target.owner].valid) return {};
-    const auto owner = units.players.find(target.owner);
+    if (!target.IsValid() || static_cast<Index>(int(target.GetOwner())) >= units.game.players.size() ||
+        !units.game.processor.players[int(target.GetOwner())].valid) return {};
+    const auto owner = units.players.find(int(target.GetOwner()));
     if (owner == units.players.end()) return {};
     auto& roster = owner->second;
-    const auto found = roster.units.find(target.id);
+    const auto found = roster.units.find(target.GetID());
     if (found == roster.units.end()) return {};
     auto& unit = found->second;
     return TurnUnit{roster.movement.units.at(unit.id), unit.health, unit.operations,
@@ -294,7 +294,7 @@ void Discovery::UnitMoved(const TurnUnit& unit, PlotCoord) {
 }
 
 void Discovery::after_placement(Id owner, Index id, PlotCoord previous) {
-    if (auto unit = GetUnit({static_cast<std::int16_t>(owner), 0, id})) {
+    if (auto unit = GetUnit({GameCore::PlayerTypes(owner), id, GameCore::Player::ComponentID::UNDEFINED})) {
         if (contacts) contacts->UnitMoved(*unit, previous);
         UnitMoved(*unit, previous);
     }
@@ -322,7 +322,7 @@ void Manager::ViewPlotContents(Simulation::Visibility::Id id, Simulation::Visibi
         for (Simulation::Visibility::Id i = 0; i < occupants.GetLayerCount(); ++i) {
             const auto& list = occupants.GetUnitsByIndex(plot->location, i);
             for (const auto& entry : list) {
-                if (entry.owner == id) continue;
+                if (int(entry.GetOwner()) == id) continue;
                 auto unit = rules.GetUnit(entry);
                 if (!unit) continue;
                 if (rules.contacts) rules.contacts->ViewUnit(id, &*unit, plot, origin, first, source);
@@ -336,7 +336,7 @@ void Manager::ViewPlotContents(Simulation::Visibility::Id id, Simulation::Visibi
             game_.GetSignals().find_new_continent.Emit(id, continent);
             if (rules.found_continent) rules.found_continent(id, continent);
             if (scout) game_.GetSignals().unit_find_new_continent.Emit(
-                rules.units.players.at(source.owner).FindByID(source.id), tile.GetContinentType());
+                rules.units.players.at(int(source.GetOwner())).FindByID(source.GetID()), tile.GetContinentType());
             if (scout && rules.unit_continent) rules.unit_continent(*scout, tile.GetContinentType());
             if (rules.notify) rules.notify(id, 0x342afde6, plot->location);
         }
@@ -350,7 +350,7 @@ void Manager::ViewPlotContents(Simulation::Visibility::Id id, Simulation::Visibi
             game_.GetSignals().find_wonder.Emit(id, tile.feature, plot->location);
             if (rules.found_wonder) rules.found_wonder(id, tile.feature, plot->location);
             if (scout) game_.GetSignals().unit_find_wonder.Emit(
-                rules.units.players.at(source.owner).FindByID(source.id), tile.feature, plot->location);
+                rules.units.players.at(int(source.GetOwner())).FindByID(source.GetID()), tile.feature, plot->location);
             if (scout && rules.unit_wonder) rules.unit_wonder(*scout, tile.feature, plot->location);
             if (rules.notify) rules.notify(id, 0xb1c06f51, plot->location);
             const auto& faith = rules.units.State(id).religion;

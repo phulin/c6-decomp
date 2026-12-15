@@ -198,7 +198,7 @@ void ImprovementConstructedMomentDispatcher::OnImprovementConstructed(
     const auto& rules = world.yields;
     const auto owning_city = [&] {
         const auto key = Simulation::TeleportOperations::GetOwningCity(rules.plots.at(plot->index));
-        return manager.cities.GetCity(key.owner, key.id);
+        return manager.cities.GetCity(int(key.GetOwner()), key.GetID());
     };
     const auto record = [&](Simulation::History::Hash hash, const GameCore::City::Instance* city, bool business = false) {
         Moment moment(hash, owner, plot->GetLocation());

@@ -16,6 +16,9 @@
 #include <sstream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 namespace req = CityCommandRequests;
@@ -32,7 +35,7 @@ void check(bool value, const char* why) {
 }
 
 constexpr PlotCoord invalid{-9999, -9999};
-constexpr Target actor{0, 2, 42}, district{0, 3, 73};
+const Target actor{PlayerTypes(0), 42, Target::CITY}, district{PlayerTypes(0), 73, ComponentID::DISTRICT};
 constexpr Hash scout = 0x6f961899;
 const auto& handlers = GameCore::City::Commands::Manager::XP2();
 
@@ -70,7 +73,7 @@ struct Fixture : Test::ConstructionFixture {
 
 void component_streams() {
     std::stringstream io;
-    const Target target{-1, 3, 0xabcde123u};
+    const Target target{PlayerTypes(-1), 0xabcde123u, Target::DISTRICT};
     const PlotCoord plot{-9999, 32};
     stream::Write(io, target);
     stream::Write(io, plot);
@@ -322,8 +325,8 @@ void archived_keep() {
     check(fields.str().size() == 20 && parsed.type == 4 && !parsed.from_user &&
         std::get<Id>(parsed.Decode(nullptr).parameters) == 0x029a5a40, "request omits local byte");
     GameCore::Messages::CityCommand message;
-    check(message.target == Target{-1, 0, UINT32_MAX} && message.request.type == -1, "empty message");
-    const Target captured{0, 2, 131073};
+    check(message.target == Target{} && message.request.type == -1, "empty message");
+    const Target captured{PlayerTypes(0), 131073, Target::CITY};
     message.Init(captured, request);
     GameCore::Messages::CityCommand direct(captured, request);
     check(message.target == captured && message.request.from_user && direct.target == message.target &&
@@ -402,7 +405,7 @@ void citizen_commands() {
     f.processor.players[0].active = true;
     f.cached = false;
     check(f.cache.CanStartCommand(actor, manage, args, false, &results) &&
-        f.api.CanStart({0, 9, 42}, manage, args) && !f.api.CanStart(actor, manage, {}) &&
+        f.api.CanStart({PlayerTypes(0), 42, Target::GAME_RELIGION}, manage, args) && !f.api.CanStart(actor, manage, {}) &&
         !f.cache.CanStartCommand(actor, 999, args), "non-district lookup, missing kind or handler");
     f.api.Request(actor, manage, args);
     f.cache.RequestCommand(actor, manage, args);
@@ -557,7 +560,7 @@ void routing() {
     auto cache = req::Cache{live, f.cache.definitions, f.cache.turn_active, f.cache.broadcast};
     const GameCore::Exports::CityCommands api{cache};
     for (std::int16_t owner : {-1, 64}) {
-        const Target bad{owner, 2, 42};
+        const Target bad{PlayerTypes(owner), 42, Target::CITY};
         cache.RequestCommand(bad, 91, {});
         api.Request(bad, 91, {});
         check(!api.CanStart(bad, 91, {}) && !cache.CanStartCommand(bad, 91, {}), "bad owner");
@@ -566,8 +569,8 @@ void routing() {
     cache.RequestCommand(actor, 10, {});
     api.Request(actor, 10, {});
     check(f.sent.empty(), "owner and registration gates");
-    api.Request({63, 2, 42}, 91, {});
-    cache.RequestCommand({0, 2, 99}, 91, {});
+    api.Request({PlayerTypes(63), 42, ComponentID::CITY}, 91, {});
+    cache.RequestCommand({PlayerTypes(0), 99, ComponentID::CITY}, 91, {});
     check(f.sent.size() == 2, "requests allow owner 63 and absent city");
     for (const auto& message : f.sent) message.Execute(live);
     check(f.order.empty(), "no city for delivery");

@@ -25,8 +25,7 @@ void Unit0::SetAsUnitID(Component unit) { target = unit; }
 
 // Linux XP2 RVA 0x2d819b0
 void Unit0::SetAsUnitID(Int owner, Hash id) {
-    target.owner = static_cast<std::int16_t>(owner);
-    target.id = id;
+    target.Set(GameCore::PlayerTypes(owner), id);
 }
 
 }
@@ -41,11 +40,9 @@ bool SingleUnit::Read(const Simulation::UnitCommands::Values& input, Simulation:
     const auto owner = input.scalars.find(player_key);
     const auto id = input.scalars.find(id_key);
     if (owner != input.scalars.end() && id != input.scalars.end()) {
-        unit.owner = static_cast<std::int16_t>(owner->second);
-        unit.id = static_cast<Simulation::FormationCommands::Hash>(id->second);
+        unit.Set(GameCore::PlayerTypes(owner->second), static_cast<Simulation::FormationCommands::Hash>(id->second));
     } else {
-        unit.owner = -1;
-        unit.id = UINT32_MAX;
+        unit.Reset();
     }
     return true;
 }
@@ -456,9 +453,9 @@ bool EnterFormation::CanStart(const Simulation::UnitCommands::Actor& actor, cons
         if (!group) return false;
         std::vector<Simulation::FormationCommands::Component> choices;
         for (auto key : occupants) {
-            if (key.owner != unit.owner || key.id == unit.id) continue;
-            if (state.CanAddUnit(unit.owner, *group, key.id))
-                choices.push_back({static_cast<std::int16_t>(key.owner), 1, key.id});
+            if (int(key.GetOwner()) != unit.owner || key.GetID() == unit.id) continue;
+            if (state.CanAddUnit(unit.owner, *group, key.GetID()))
+                choices.push_back({key.GetOwner(), key.GetID(), GameCore::Player::ComponentID::UNIT});
         }
         const bool found = !choices.empty();
         out->components[Simulation::FormationCommands::candidates] = std::move(choices);
@@ -474,7 +471,7 @@ bool EnterFormation::CanStart(const Simulation::UnitCommands::Actor& actor, cons
     // With no specified target all friendly peers must belong to one group.
     Simulation::FormationCommands::Hash chosen = UINT32_MAX;
     for (auto key : grants.occupants.GetUnits(unit.operations.location, unit.layer)) {
-        if (key.owner != unit.owner || key.id == unit.id) continue;
+        if (int(key.GetOwner()) != unit.owner || key.GetID() == unit.id) continue;
         const auto* other = state.lifetime.EditUnit(key);
         if (!other) return false;
         const auto group = Simulation::FormationCommands::group_of(state, *other);
@@ -496,7 +493,7 @@ void EnterFormation::Start(Simulation::UnitCommands::Actor& actor, const Command
         if (!other) throw std::invalid_argument("missing escort formation target");
     } else {
         for (auto peer : grants.occupants.GetUnits(unit.operations.location, unit.layer)) {
-            if (peer.owner != unit.owner || peer.id == unit.id) continue;
+            if (int(peer.GetOwner()) != unit.owner || peer.GetID() == unit.id) continue;
             other = state.lifetime.EditUnit(peer);
             break;
         }
@@ -563,7 +560,7 @@ std::int32_t Instance::GetOwner() const { return owner; }
 
 // Linux XP2 RVA 0x293de70
 GameCore::Player::ComponentID Instance::GetComponentID() const {
-    return {static_cast<std::int16_t>(owner), 44, id};
+    return {GameCore::PlayerTypes(owner), id, GameCore::Player::ComponentID::FORMATION};
 }
 
 // Only the logical component identity is retained.

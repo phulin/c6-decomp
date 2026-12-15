@@ -45,11 +45,11 @@ bool HeroAreaDamageHeal::PlotHasValidTarget(const Actor& actor, const HeroPlot& 
     if (!grid.GetUnitCount(plot.location) || !visible(actor, plot)) return false;
     const auto& hero = actor.unit;
     for (auto id : grid.GetUnits(plot.location, hero.GetLocationLayer(grid))) {
-        if (id.owner == hero.owner && id.id == hero.id) continue;
+        if (int(id.GetOwner()) == hero.owner && id.GetID() == hero.id) continue;
         const auto* unit = find(id);
         if (unit && !unit->health.IsDead() &&
-            ((hero.owner == id.owner && unit->health.damage > 0) ||
-             state.relations.IsAtWar(hero.owner, id.owner))) return true;
+            ((hero.owner == int(id.GetOwner()) && unit->health.damage > 0) ||
+             state.relations.IsAtWar(hero.owner, int(id.GetOwner())))) return true;
     }
     return false;
 }
@@ -68,8 +68,8 @@ void HeroAreaDamageHeal::Start(Actor& actor, const Command& command) {
             const auto& occupants = grid.GetUnitsByIndex(location, layer);
             // Delayed death can remove a target from the live grid.
             for (auto id : std::vector(occupants.begin(), occupants.end())) {
-                const bool friendly = id.owner == hero.owner;
-                if (friendly ? id.id == hero.id : !state.relations.IsAtWar(hero.owner, id.owner)) continue;
+                const bool friendly = int(id.GetOwner()) == hero.owner;
+                if (friendly ? id.GetID() == hero.id : !state.relations.IsAtWar(hero.owner, int(id.GetOwner()))) continue;
                 auto* unit = find(id);
                 if (!unit) continue;
                 Simulation::Combat::ChangeDamage(unit->health, friendly ? -m_iStrength : m_iStrength, -1, *state.health);

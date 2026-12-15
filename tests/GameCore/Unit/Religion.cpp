@@ -81,7 +81,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         grants.CreateFormation(unit());
         unit().religion.SetReligionType(moving(), hashes[own], hashes);
         unit().operations.location = origin;
-        grants.occupants.AddUnit({0, 1, actor}, origin, 0, map);
+        grants.occupants.AddUnit({GameCore::PlayerTypes(0), actor, GameCore::Player::ComponentID::UNIT}, origin, 0, map);
         grants.layer_zero_counts[map.GetPlotIndex(origin)] = 1;
         cities.plots.resize(map.GetPlotCount());
         cities.dispatch = [this](FoundCity::Step step, auto*, auto*, Id) {

@@ -445,7 +445,7 @@ Simulation::DisasterDamage::Id RandomEvents::DamageUnit(Simulation::DisasterDama
         auto* unit = lifetime.EditUnit(key);
         if (!unit || unit->health.delayed_death ||
             unit->health.formation_class == Simulation::Combat::FormationClass::civilian) continue;
-        const auto& units = builder.game.grants.players.at(key.owner).movement.units;
+        const auto& units = builder.game.grants.players.at(int(key.GetOwner())).movement.units;
         if (units.at(unit->id).domain != domain) continue;
         killed += damage_unit(*unit, plot, event, owner, Simulation::DisasterDamage::roll(low, high, random), false);
     }

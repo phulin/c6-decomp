@@ -23,7 +23,7 @@ namespace GameCore::AI {
 struct CityTradeInfoTest {
     static void Check(const CityTradeInfo& info, unsigned count) {
         for (const auto* city : {&info.m_kFromCity, &info.m_kToCity}) {
-            if (city->GetOwner() != -1 || city->GetID() != UINT32_MAX || city->type != 2)
+            if (city->GetOwner() != GameCore::PlayerTypes(-1) || city->GetID() != UINT32_MAX || city->GetType() != 2)
                 throw std::runtime_error("trade city identity");
         }
         for (const auto* values : {&info.m_kTradeYieldValuesForOriginCity, &info.m_kTradeYieldValuesForDestinationCity}) {
@@ -44,8 +44,8 @@ struct CityTradeInfoTest {
         Definition::RepositoryTest::AddYield(repo);
         info.Clear();
         Check(info, 2);
-        info.m_kFromCity.Set(1, 7);
-        info.m_kToCity.Set(2, 8);
+        info.m_kFromCity.Set(GameCore::PlayerTypes(1), 7);
+        info.m_kToCity.Set(GameCore::PlayerTypes(2), 8);
         info.m_kTradeYieldValuesForOriginCity[0] = 4;
         info.m_kTradeYieldValuesForDestinationCity[1] = -5;
         info.m_eBestYieldForOriginCity = YieldTypes{0};

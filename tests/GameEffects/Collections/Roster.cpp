@@ -43,7 +43,7 @@ struct Fixture {
     col::Player dead{object(3), 3, true, false, false};
     col::Unit unit{object(4), 1}, lost{object(5), 1, true};
     col::Unit first{object(6), 2}, last{object(7), 2}, dying{object(8), 2, true};
-    col::City a{city_object(9, {1, 2, 4}), {1, 4}, true}, b{object(10), {1, 5}};
+    col::City a{city_object(9, {GameCore::PlayerTypes(1), 4, GameCore::Player::ComponentID::CITY}), {1, 4}, true}, b{object(10), {1, 5}};
     col::City foreign{object(11), {2, 4}, true}, ruins{object(12), {1, 6}, true, true};
     col::District one{object(13), a.key}, two{object(14), b.key}, other{object(15), foreign.key};
     col::District pending{object(16), a.key, false}, marked{object(17), a.key, true, true};

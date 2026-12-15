@@ -83,7 +83,7 @@ void SecretSocietyManager::RegisterComponent(Simulation::Components::Game& game,
 std::unique_ptr<SecretSocietyManager> SecretSocietyManager::CreateComponent() { return std::make_unique<SecretSocietyManager>(); }
 
 // Linux XP2 RVA 0x2dcbfb0
-SecretSocietyManager::SecretSocietyManager() : archive_id(GameCore::Player::ComponentID{-1, 0x59, 0}.GetBits()) {}
+SecretSocietyManager::SecretSocietyManager() : archive_id(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_SECRETSOCIETIESMANAGER}.GetBits()) {}
 
 // Linux XP2 RVA 0x2dcc1b0
 // Linux XP2 RVA 0x2dcc240

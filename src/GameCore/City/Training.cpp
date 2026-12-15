@@ -32,7 +32,7 @@ bool BlockedOnLayer(Initialization::StartingGrants& grants, Id type, PlotCoord l
                     bool stop_at_first) {
     bool conflict = false;
     for (const auto& key : grants.occupants.GetUnits(location, layer)) {
-        const auto* resident = grants.players.at(key.owner).FindByID(key.id);
+        const auto* resident = grants.players.at(int(key.GetOwner())).FindByID(key.GetID());
         if (!resident) throw std::logic_error("missing district occupant");
         if (grants.AreTheSameType(type, resident->GetType())) {
             if (stop_at_first) return true;
@@ -57,7 +57,7 @@ GameCore::Player::ComponentID TrainingDistricts::GetDistrictXY(Id x, Id y) const
 // Linux XP2 RVA 0x286e1d0
 const CaptureDistrict* TrainingDistricts::GetDistrictAt(Hash index) const {
     const auto key = GetDistrict(index);
-    return key.IsValid() ? GetDistrict(key.owner, key.id) : nullptr;
+    return key.IsValid() ? GetDistrict(int(key.GetOwner()), key.GetID()) : nullptr;
 }
 
 // Linux XP2 RVA 0x2a41770
@@ -71,7 +71,7 @@ const CaptureDistrict* TrainingDistricts::GetDistrict(Id owner, Hash id) const {
     const auto player = players.find(owner);
     if (player == players.end()) return nullptr;
     for (const auto& district : player->second) {
-        if (district.key.id == id) return &district;
+        if (district.key.GetID() == id) return &district;
     }
     return nullptr;
 }
@@ -80,7 +80,7 @@ const CaptureDistrict* TrainingDistricts::GetDistrict(Id owner, Hash id) const {
 const CaptureDistrict* TrainingDistricts::GetDistrictAt(PlotCoord location) const {
     if (!location.IsValid()) return nullptr;
     const auto key = GetDistrict(location);
-    return key.owner == -1 || key.id == UINT32_MAX ? nullptr : GetDistrict(key.owner, key.id);
+    return !key.IsValid() ? nullptr : GetDistrict(int(key.GetOwner()), key.GetID());
 }
 
 // Linux XP2 RVA 0x21f12d0

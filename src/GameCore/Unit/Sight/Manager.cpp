@@ -337,7 +337,7 @@ void Manager::DoUpdateMap(Simulation::UnitSight::Unit& unit, Simulation::PlotCoo
     const auto& view = visibility.GetVisibility(owner);
     const auto& player = units.game.players.at(owner);
     const Simulation::UnitSight::Id domain = units.players.at(owner).movement.units.at(unit.id).domain;
-    const GameCore::Player::ComponentID source{static_cast<std::int16_t>(owner), 1, unit.id};
+    const GameCore::Player::ComponentID source{GameCore::PlayerTypes(owner), unit.id, GameCore::Player::ComponentID::UNIT};
     for (const auto& entry : plots) {
         const auto& tile = tiles.plots.at(entry.plot);
         const Simulation::UnitSight::Id matching_domain = tile.IsWater(tiles.defs) ? 0 : 2;

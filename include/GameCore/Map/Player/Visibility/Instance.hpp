@@ -29,7 +29,7 @@ using Count = std::int16_t;
 enum Group : Index { own, combined };
 enum class State : Id { unknown, revealed, visible };
 inline constexpr Index sight = 0x11351026;
-inline constexpr GameCore::Player::ComponentID no_source{-1, 0, UINT32_MAX};
+inline const GameCore::Player::ComponentID no_source{};
 
 struct PlayerCount {
     Id player;

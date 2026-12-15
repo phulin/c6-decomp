@@ -403,7 +403,7 @@ Manager::~Manager() = default;
 // Linux XP2 RVA 0x29b1910
 void Manager::Initialize(GameCore::Game::IInstance* game) {
     parent = game;
-    archive_id = GameCore::Player::ComponentID{-1, 14, 0}.GetBits();
+    archive_id = GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_GOSSIP}.GetBits();
     items.clear();
     queued.clear();
     history.clear();

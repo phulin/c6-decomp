@@ -805,15 +805,15 @@ namespace Simulation::Movement {
 
 namespace {
 const Unit* resolveUnit(const GameCore::Rules::Players::Shared::Instance& placement, const GameCore::Player::ComponentID& key) {
-    const auto player = placement.players.find(key.owner);
+    const auto player = placement.players.find(int(key.GetOwner()));
     if (player == placement.players.end() || !player->second.player) return nullptr;
     const auto& units = player->second.player->units;
-    if (key.id == UINT32_MAX) return nullptr;
-    if (const auto unit = units.find(key.id); unit != units.end()) return &unit->second;
+    if (key.GetID() == UINT32_MAX) return nullptr;
+    if (const auto unit = units.find(key.GetID()); unit != units.end()) return &unit->second;
     // Movement maps use full IDs. Native player lookups also accept an old generation.
     using Slots = RecycledIDContainer<Unit>;
     for (const auto& [id, unit] : units)
-        if (Slots::Slot(id) == Slots::Slot(key.id)) return &unit;
+        if (Slots::Slot(id) == Slots::Slot(key.GetID())) return &unit;
     return nullptr;
 }
 } // namespace

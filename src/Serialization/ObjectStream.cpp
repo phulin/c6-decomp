@@ -232,7 +232,7 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::D
     const auto key = object->GetDistrictComponentId();
     object->GetDistrict();
     wire::Write(out, 2u);
-    WritePlayerID(out, key.GetOwner());
+    WritePlayerID(out, int(key.GetOwner()));
     wire::Write(out, key.GetID());
     wire::Write(out, object->GetDistrictSubType());
     return wire::Write(out, object->GetDistrictSubValue());
@@ -242,7 +242,7 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::D
 In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::District>& object) const {
     const auto [player, id, sub] = read_component(in);
     const auto* district = objects.FindPlayer(player) && objects.district
-        ? objects.district({std::int16_t(player), 3, id}) : nullptr;
+        ? objects.district({GameCore::PlayerTypes(player), id, GameCore::Player::ComponentID::DISTRICT}) : nullptr;
     if (district) object = std::static_pointer_cast<GameEffects::Objects::District>(objects.MakeObject(district, sub.type, sub.value));
     else object.reset();
     return in;
@@ -282,7 +282,7 @@ Out& write_city(Out& out, const GameCore::Player::CityID& city) {
 In& read_city(In& in, GameCore::Player::CityID& city) {
     const auto owner = take<std::int16_t>(in);
     const auto type = take<std::int16_t>(in);
-    city.Set(owner, take<Hash>(in), type);
+    city.Set(GameCore::PlayerTypes(owner), take<Hash>(in), GameCore::Player::ComponentID::Type(type));
     return in;
 }
 
@@ -298,7 +298,7 @@ Object read_route(In& in, const Collections::TradeRoster& routes, bool preview) 
     GameCore::Player::CityID origin, destination;
     read_city(in, origin);
     read_city(in, destination);
-    const Trade::CityID from{origin.GetOwner(), origin.GetID()}, to{destination.GetOwner(), destination.GetID()};
+    const Trade::CityID from{int(origin.GetOwner()), origin.GetID()}, to{int(destination.GetOwner()), destination.GetID()};
     const auto* route = preview ? routes.game.GetTempRoute(from, to) : routes.game.GetRoute(from, to);
     return route ? routes.MakeObject(*route) : Object{};
 }

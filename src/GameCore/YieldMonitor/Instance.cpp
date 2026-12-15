@@ -85,7 +85,7 @@ Instance::TradeYieldsKey::TradeYieldsKey(Simulation::YieldMonitor::CityID from, 
 // Linux XP2 RVA 0x2c67660
 bool Instance::TradeYieldsKey::operator<(const TradeYieldsKey& rhs) const {
     const auto bits = [](Simulation::YieldMonitor::CityID key) {
-        return GameCore::Player::ComponentID{static_cast<std::int16_t>(key.owner), 2, key.id}.GetBits();
+        return GameCore::Player::ComponentID{GameCore::PlayerTypes(key.owner), key.id, GameCore::Player::ComponentID::CITY}.GetBits();
     };
     if (bits(origin) != bits(rhs.origin)) return bits(origin) < bits(rhs.origin);
     return bits(destination) < bits(rhs.destination);

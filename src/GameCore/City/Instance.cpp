@@ -72,12 +72,12 @@ Simulation::PlotCoord Placement::GetLocation(const Simulation::DistrictWork* dis
 
 // Linux XP2 RVA 0x286e770
 GameCore::Player::ComponentID Placement::GetComponentID(const Instance* city) {
-    return city ? city->GetComponentID() : GameCore::Player::ComponentID{-1, 2, UINT32_MAX};
+    return city ? city->GetComponentID() : GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY};
 }
 
 // Linux XP2 RVA 0x286e790
 GameCore::Player::ComponentID Placement::GetComponentID(const Simulation::DistrictWork* district, const GameCore::Map::Improvement::Yields& rules) {
-    return district ? district->GetComponentID(rules) : GameCore::Player::ComponentID{-1, 3, UINT32_MAX};
+    return district ? district->GetComponentID(rules) : GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::DISTRICT};
 }
 
 // Linux XP2 RVA 0x1fcd0d0
@@ -145,7 +145,7 @@ Simulation::FoundCity::Hash Instance::GetID() const { return key.id; }
 
 // Linux XP2 RVA 0x1fe2200
 GameCore::Player::ComponentID Instance::GetComponentID() const {
-    return {static_cast<std::int16_t>(key.owner), 2, key.id};
+    return {GameCore::PlayerTypes(key.owner), key.id, GameCore::Player::ComponentID::CITY};
 }
 
 // Linux XP2 RVA 0x28949a0

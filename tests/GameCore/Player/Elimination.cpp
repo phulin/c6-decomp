@@ -396,7 +396,7 @@ void test_liberation_command() {
     CityCommandRequests::Request request;
     check(live.handlers.MakeRequest(CityCommand::destroy, {{{CityCommandRequests::Key::directive, 0}},
           {f.grants}}, request), "liberation request");
-    GameCore::Messages::CityCommand({0, 2, city->key.id}, request).Execute(live);
+    GameCore::Messages::CityCommand({GameCore::PlayerTypes(0), city->key.id, GameCore::Player::ComponentID::CITY}, request).Execute(live);
     const auto* capital = f.host.GetCapitalCity(previous);
     check(revived && f.host.IsAlive(previous) && capital && capital->buildings.HasBuilding(0) &&
           w.pressure.find(previous) && w.pressure.inactive.empty() &&

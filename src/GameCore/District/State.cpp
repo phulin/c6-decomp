@@ -38,9 +38,9 @@ void grant_unit(DistrictConstruction::World& world, GameCore::City::Instance& ci
     auto location = district.GetLocation(world.terrain.builder.yields.map);
     const auto layer = grants.types.at(type).layer;
     for (const auto& key : grants.occupants.GetUnits(location, layer)) {
-        auto found = grants.players.find(key.owner);
+        auto found = grants.players.find(int(key.GetOwner()));
         if (found == grants.players.end()) continue;
-        const auto* resident = found->second.FindByID(key.id);
+        const auto* resident = found->second.FindByID(key.GetID());
         if (!resident || !grants.AreTheSameType(type, resident->GetType())) continue;
         if (const auto* p = grants.FindAlternateLocation(*resident, location, 1, false))
             location = p->location;
@@ -298,7 +298,7 @@ Id DistrictWork::GetOwner(const GameCore::Map::Improvement::Yields& rules) const
 
 // Linux XP2 RVA 0x291d3b0
 GameCore::Player::ComponentID DistrictWork::GetComponentID(const GameCore::Map::Improvement::Yields& rules) const {
-    return {static_cast<std::int16_t>(GetOwner(rules)), 3, id};
+    return {GameCore::PlayerTypes(GetOwner(rules)), id, GameCore::Player::ComponentID::DISTRICT};
 }
 
 // Linux XP2 RVA 0x291e6a0

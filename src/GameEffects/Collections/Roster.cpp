@@ -31,7 +31,7 @@ std::optional<WorkerCityID> ResolveCityID(const Object& object) {
     if (!interface) return {};
     const auto component = interface->GetCityComponentId();
     if (!component.IsValid()) return {};
-    return WorkerCityID{component.owner, component.id};
+    return WorkerCityID{int(component.GetOwner()), component.GetID()};
 }
 
 bool Ready(const District& district) {

@@ -10,6 +10,9 @@
 #include <iostream>
 #include <sstream>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 namespace init = Simulation::Initialization;
@@ -192,7 +195,7 @@ void grievances() {
 
 std::string instance_bytes(Id version) {
     auto wire = fields(version, 0x30003u, governor, 3) + std::string("a\0b", 3) +
-                fields(GameCore::Player::ComponentID{0, 2, 42}, 0, 91, 8);
+                fields(ComponentID{PlayerTypes(0), 42, ComponentID::CITY}, 0, 91, 8);
     if (version >= 5) wire += fields(-2, 3);
     if (version >= 16) wire += fields(-4, 5);
     if (version >= 2) wire += fields(true);
@@ -207,7 +210,7 @@ std::string instance_bytes(Id version) {
     if (version >= 13) wire += fields(13);
     if (version >= 14) wire += fields(14);
     if (version >= 3)
-        wire += fields(2, GameCore::Player::ComponentID{4, 2, 35}, -8, GameCore::Player::ComponentID{0, 2, 42}, 5);
+        wire += fields(2, ComponentID{PlayerTypes(4), 35, ComponentID::CITY}, -8, ComponentID{PlayerTypes(0), 42, ComponentID::CITY}, 5);
     if (version >= 4) wire += fields(2, title, true, 200, false, true);
     if (version >= 9) wire += fields(1, 1, -7, 12);
     return wire;
@@ -240,7 +243,7 @@ void instances() {
         }
     }
     auto repeated = instance_bytes(3);
-    repeated.replace(repeated.size() - 12, 12, fields(GameCore::Player::ComponentID{4, 2, 35}, 31));
+    repeated.replace(repeated.size() - 12, 12, fields(ComponentID{PlayerTypes(4), 35, ComponentID::CITY}, 31));
     std::istringstream overlay(repeated);
     f.codec.ReadInstance(overlay, g);
     check(g.turns.at({4, 35}) == 31 && g.turns.at({0, 42}) == 5, "map assignment preserves absent keys");

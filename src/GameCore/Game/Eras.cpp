@@ -1096,7 +1096,7 @@ Eras Eras::Construct(GameCore::Game::Eras& world, Simulation::Eras::Int player) 
 void Eras::Initialize(const Instance& player) {
     id = player.GetID();
     archive_id = player.IsParticipant()
-        ? ComponentID{static_cast<std::int16_t>(id), 0x14, 0}.GetBits() : UINT32_MAX;
+        ? ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_ERAS}.GetBits() : UINT32_MAX;
 }
 
 // Linux XP2 RVA 0x2aee680

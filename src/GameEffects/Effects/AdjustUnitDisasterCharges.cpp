@@ -33,7 +33,7 @@ bool AdjustUnitDisasterCharges::Remove(UnitReference unit) {
     auto services = unit->unit_services.lock();
     if (!services) return false;
     if (unit->GetDisasterCharges() <= 0) return true;
-    auto* live = services->lifetime ? services->lifetime->EditUnit({std::int16_t(unit->owner), 1, unit->id}) : nullptr;
+    auto* live = services->lifetime ? services->lifetime->EditUnit({GameCore::PlayerTypes(unit->owner), unit->id, GameCore::Player::ComponentID::UNIT}) : nullptr;
     if (live != unit) return false;
     unit->ChangeDisasterCharges(int(0u - m_Amount), services->unit_reports);
     if (unit->GetDisasterCharges() == 0) services->lifetime->Kill(unit, true, -1);

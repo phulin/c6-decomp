@@ -4,18 +4,19 @@ namespace Simulation::MessageStream {
 
 // Linux XP2 RVA 0x2c9ac60
 std::ostream& Write(std::ostream& output, const GameCore::Player::ComponentID& component) {
-    Write(output, component.owner);
-    Write(output, component.type);
-    return Write(output, component.id);
+    Write(output, static_cast<std::int16_t>(component.GetOwner()));
+    Write(output, static_cast<std::int16_t>(component.GetType()));
+    return Write(output, component.GetID());
 }
 
 // Linux XP2 RVA 0x2c9acc0
 std::istream& Read(std::istream& input, GameCore::Player::ComponentID& component) {
-    GameCore::Player::ComponentID next;
-    Read(input, next.owner);
-    Read(input, next.type);
-    Read(input, next.id);
-    component = next;
+    std::int16_t owner, type;
+    std::uint32_t id;
+    Read(input, owner);
+    Read(input, type);
+    Read(input, id);
+    component.Set(GameCore::PlayerTypes(owner), id, GameCore::Player::ComponentID::Type(type));
     return input;
 }
 

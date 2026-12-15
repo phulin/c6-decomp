@@ -157,7 +157,7 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
                 if (knowledge.relations->IsAtWar(owner, int(other))) continue;
             }
 
-            const Simulation::Trade::CityID to{key.GetOwner(), key.GetID()};
+            const Simulation::Trade::CityID to{int(key.GetOwner()), key.GetID()};
             const auto count = Definitions::GetYieldDefinitions().GetCount();
             if (count != unsigned(routes->yield_count)) throw std::logic_error("trade yield definition mismatch");
             const auto out = routes->CalculateTradeRouteOriginYields(origin->key, to, -1, false);

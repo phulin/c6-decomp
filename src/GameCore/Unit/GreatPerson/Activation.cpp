@@ -48,12 +48,12 @@ Int build_district(const GreatActivation& state, Int player, Int type) {
 template<class Predicate>
 bool has_unit(const GameCore::City::Placement& world, PlotCoord location, Predicate matches) {
     const auto& roster = world.grants;
-    for (const auto key : roster.occupants.GetUnits(location)) {
-        auto it = roster.players.find(key.owner);
+    for (const auto& key : roster.occupants.GetUnits(location)) {
+        auto it = roster.players.find(int(key.GetOwner()));
         if (it == roster.players.end()) continue;
         const auto& owner = it->second;
-        auto unit = owner.units.find(key.id);
-        if (unit != owner.units.end() && matches(unit->second, owner.movement.units.at(key.id))) return true;
+        auto unit = owner.units.find(key.GetID());
+        if (unit != owner.units.end() && matches(unit->second, owner.movement.units.at(key.GetID()))) return true;
     }
     return false;
 }
@@ -341,8 +341,8 @@ bool GreatActivation::CanActivate(Int person, Int player, bool founder, PlotCoor
         for (Int i = 0; i < 6; ++i) {
             const auto* p = map.GetAdjacentPlot(location, i);
             if (!p) continue;
-            for (const auto key : units.occupants.GetUnits(p->location)) {
-                if (units.game.IsBarbarian(key.owner)) {
+            for (const auto& key : units.occupants.GetUnits(p->location)) {
+                if (units.game.IsBarbarian(int(key.GetOwner()))) {
                     found = true;
                     break;
                 }

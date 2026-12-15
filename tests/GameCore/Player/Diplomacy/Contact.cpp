@@ -9,6 +9,9 @@
 #include <stdexcept>
 #include <tuple>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using Contact::Int;
@@ -20,7 +23,7 @@ void check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
 }
 
-constexpr GameCore::Player::ComponentID scout{0, 1, 196610};
+const ComponentID scout{PlayerTypes(0), 196610, ComponentID::UNIT};
 
 struct Fixture : init::Effects, SkipTurn::Effects {
     GameCore::Configuration::Game::Instance config;
@@ -80,8 +83,8 @@ struct Fixture : init::Effects, SkipTurn::Effects {
             sources.push_back(source);
         };
         contacts.players_met = [&](Int a, Int b) { signals.emplace_back(a, b); };
-        actor.owner = context.owner = scout.owner;
-        context.unit_id = scout.id;
+        actor.owner = context.owner = int(scout.GetOwner());
+        context.unit_id = scout.GetID();
         contacts.edit_unit = [&](GameCore::Player::ComponentID key) {
             ++lookups;
             return key == scout ? &mover : nullptr;
@@ -106,7 +109,7 @@ struct Fixture : init::Effects, SkipTurn::Effects {
     void ReportError(init::Error, Id) override { throw std::logic_error("unexpected setup"); }
     std::optional<bool> CanStartOperation(Int, Int, Int) override { return {}; }
     void Send(Int owner, Id id, SkipTurn::Event event) override {
-        check(owner == 0 && id == scout.id && event.type == SkipTurn::EventType::movement_completed &&
+        check(owner == 0 && id == scout.GetID() && event.type == SkipTurn::EventType::movement_completed &&
               !operations.needs_movement_completion && events.empty(), "movement before meeting reports");
         ++completed;
     }
@@ -343,8 +346,8 @@ void source_activity() {
 void complete_movement() {
     Fixture f;
     f.operations.needs_movement_completion = true;
-    for (auto source : {GameCore::Player::ComponentID{-1,1,3}, GameCore::Player::ComponentID{0,1,UINT32_MAX},
-                        GameCore::Player::ComponentID{0,2,3}, GameCore::Player::ComponentID{0,1,3}})
+    for (auto source : {ComponentID{PlayerTypes(-1), 3, ComponentID::UNIT}, ComponentID{PlayerTypes(0), UINT32_MAX, ComponentID::UNIT},
+                        ComponentID{PlayerTypes(0), 3, ComponentID::CITY}, ComponentID{PlayerTypes(0), 3, ComponentID::UNIT}})
         f.contacts.CompleteMovement(source);
     check(f.lookups == 1 && f.operations.needs_movement_completion, "component validation then lookup");
     f.contacts.CompleteMovement(scout);

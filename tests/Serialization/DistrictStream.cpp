@@ -15,6 +15,9 @@
 #include <sstream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 namespace init = Initialization;
@@ -188,9 +191,9 @@ void district_archive() {
     } restore;
     Test::DefinitionContext context(f.game);
     check(&Globals::EditPlayer(GameCore::PlayerTypes(0)) == f.manager.owner, "live archive player");
-    const GameCore::Player::ComponentID key{0, 3, 0x5000a};
+    const ComponentID key{PlayerTypes(0), 0x5000a, ComponentID::DISTRICT};
     FAutoArchiveHeader header{key.GetBits(), "District::Instance"};
-    f.city.districts.ids = {key.id};
+    f.city.districts.ids = {key.GetID()};
     std::stringstream bytes;
     Serialization::IStream input{bytes, f.defs, yield_keys};
     check(!Manager::DestroyDistrict(header), "absent district slot");
@@ -199,7 +202,7 @@ void district_archive() {
     const auto prefix = [&](std::ostream& out) {
         put(out, identity, std::uint8_t{7});
         MessageStream::WriteString(out, "District::Instance");
-        put(out, identity.id, location, 42u);
+        put(out, identity.GetID(), location, 42u);
     };
     const auto emit = [&](int cost) {
         prefix(bytes);
@@ -243,14 +246,14 @@ void district_archive() {
     emit(91);
     check(Manager::CreateDistrict(header, input) == archive && d->cost == 91 &&
           f.manager.GetCount() == 1 && f.production.districts.size() == 1, "refresh retains address");
-    identity.id += 0x10000;
+    identity.SetID(identity.GetID() + 0x10000);
     location = f.neighbor(0)->location;
     f.other(0).owner = 0;
     f.other(0).city_id = 42;
     emit(95);
     FAutoArchiveHeader replacement{identity.GetBits(), "District::Instance"};
     check(Manager::CreateDistrict(replacement, input) == archive && archive->GetID() == identity.GetBits() &&
-          d->id == identity.id && f.manager.districts.at(identity.id) == d && f.sites.EditDistrict(key) == d &&
+          d->id == identity.GetID() && f.manager.districts.at(identity.GetID()) == d && f.sites.EditDistrict(key) == d &&
           d->yields->plot.location == location && !f.plot.district && f.other(0).district == &d->state &&
           f.production.districts.at(0) == d && f.manager.GetCount() == 1, "reuse occupied slot and move placement");
     release.roster = &f.manager;
@@ -258,7 +261,7 @@ void district_archive() {
     check(Manager::DestroyDistrict(header) && release.detached && !Manager::DestroyDistrict(header) &&
           f.manager.free_slots.front() == 10 && f.sites.placed.empty() && !f.other(0).district &&
           f.production.districts.empty() && f.city.plot_state.districts.empty() &&
-          f.yields.cities.front().districts.empty() && f.city.districts.ids == std::vector{key.id},
+          f.yields.cities.front().districts.empty() && f.city.districts.ids == std::vector{key.GetID()},
           "archive release drops borrowed views without editing the city ID list");
     location = f.p->location;
     identity = key;
@@ -286,7 +289,7 @@ void instance() {
     DistrictStream::Storage loaded;
     const auto& work = f.stream.ReadInstance(wire, loaded);
     check(work.id == 0x10000 && work.city_id == 42 && work.GetType() == 1 && work.cost == 78 &&
-          work.native->GetAutoArchive().GetID() == GameCore::Player::ComponentID{0, 3, 0x10000}.GetBits() &&
+          work.native->GetAutoArchive().GetID() == ComponentID{PlayerTypes(0), 0x10000, ComponentID::DISTRICT}.GetBits() &&
           work.combat->id == work.id && work.defenses->parent == &work &&
           work.defenses->damage == 17 && work.defenses->outer_damage == 23 &&
           work.defenses->attacks_remaining == 4 && work.combat->last_turn_damaged == -12 &&
@@ -543,7 +546,7 @@ void reload_districts() {
     dest.stream.ReadContainer(wire, m, storage);
     check(m.GetCount() == 2 && m.districts.at(0x60000) == existing && !m.districts.contains(0x10000) &&
           m.peak_slot == 7 && m.district_serial == 0x60000 && existing->combat->id == 0x60000 &&
-          existing->native->GetAutoArchive().GetID() == GameCore::Player::ComponentID{0, 3, 0x60000}.GetBits() &&
+          existing->native->GetAutoArchive().GetID() == ComponentID{PlayerTypes(0), 0x60000, ComponentID::DISTRICT}.GetBits() &&
           dest.cities.plots[dest.p->index].district_id == 0x60000 && dest.production.districts[1] == existing &&
           dest.city.plot_state.districts[1] == &existing->state && dest.sites.EditDistrict(0, 1),
           "rekey live district, add center and rebuild ordered references");

@@ -4,7 +4,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x1fe6b20
 CityID::CityID(GameCore::PlayerTypes playerID, unsigned int objectID)
-    : ComponentID{static_cast<std::int16_t>(playerID), 2, objectID} {}
+    : ComponentID(playerID, objectID, CITY) {}
 
 // Linux XP2 RVA 0x1ff21d0
 CityID::CityID(CityID&&) = default;
@@ -14,7 +14,7 @@ CityID::CityID(const CityID&) = default;
 
 // Linux XP2 RVA 0x2002820
 CityID::CityID() {
-    SetType(2);
+    m_eType = CITY;
 }
 
 // Linux XP2 RVA 0x2002e10

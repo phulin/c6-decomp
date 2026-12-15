@@ -244,11 +244,11 @@ void PromoteUnit::SetTarget(const GameCore::Player::ComponentID& value) noexcept
 
 // Linux XP2 RVA 0x2d318c0
 void PromoteUnit::AddPromotableUnit(GameCore::Player::ComponentID unit) {
-    if (unit == GameCore::Player::ComponentID{-1, 0, UINT32_MAX} ||
+    if (unit == GameCore::Player::ComponentID{} ||
         std::find(units.begin(), units.end(), unit) != units.end()) return;
     units.push_back(unit);
     const auto& current = GetTarget();
-    if (current.owner == -1 && current.id == UINT32_MAX) SetTarget(unit);
+    if (current.IsInvalid()) SetTarget(unit);
 }
 
 } // namespace GameCore::Reporting::Notification
@@ -361,7 +361,7 @@ void UnitStart::CheckPromoteNotification(Simulation::Movement::Id id) {
         notification = create_promotion(unit.owner);
         if (!notification) return;
     }
-    notification->AddPromotableUnit({static_cast<std::int16_t>(unit.owner), 1, unit.id});
+    notification->AddPromotableUnit({GameCore::PlayerTypes(unit.owner), unit.id, GameCore::Player::ComponentID::UNIT});
     if (created) send_promotion(unit.owner, *notification);
 }
 

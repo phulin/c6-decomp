@@ -100,7 +100,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         state().home_city = capital;
         state().home_building = 0;
         player.movement.formations.at(*moving().formation).location = site;
-        grants.occupants.AddUnit({0, 1, actor}, site, 0, map);
+        grants.occupants.AddUnit({GameCore::PlayerTypes(0), actor, GameCore::Player::ComponentID::UNIT}, site, 0, map);
         grants.layer_zero_counts[p.index] = 1;
         cities.plots.resize(map.GetPlotCount());
         defs.terrains = {{100}};
@@ -256,7 +256,7 @@ void home_destroyed() {
     GameCore::Unit::Manager manager{f.cities};
     GameCore::City::Instance city{{0, capital}, f.roster().religion};
     auto& state = f.state();
-    const UnitLifetime::Component host{0, 2, 0x10003};
+    const UnitLifetime::Component host{GameCore::PlayerTypes(0), 0x10003, GameCore::Player::ComponentID::CITY};
     manager.pairings.AddChild(host, UnitLifetime::GetComponentID(f.unit()));
     state.OnHomeCityDestroyed(manager, &f.unit(), nullptr, 0, 5, false);
     state.OnHomeCityDestroyed(manager, nullptr, &city, 0, 5, false);

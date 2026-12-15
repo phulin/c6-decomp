@@ -161,9 +161,9 @@ const GameCore::City::Instance* HealingWorld::GetPurchasedByCity(PlotCoord locat
     if (!plot) return nullptr;
     const auto id = TeleportOperations::GetOwningCity(plots.plots.at(plot->index));
     if (!id.IsValid()) return nullptr;
-    const auto owner = cities.players.find(id.owner);
+    const auto owner = cities.players.find(int(id.GetOwner()));
     if (owner == cities.players.end()) return nullptr;
-    return TeleportOperations::FindCity(owner->second, id.id);
+    return TeleportOperations::FindCity(owner->second, id.GetID());
 }
 
 // Linux XP2 RVA 0x2bcc770

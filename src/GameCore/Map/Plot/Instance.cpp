@@ -18,7 +18,7 @@
 
 namespace {
 GameCore::Player::ComponentID improvementID(int owner, int index) noexcept {
-    return {static_cast<std::int16_t>(owner), 0x46, static_cast<unsigned>(index)};
+    return {GameCore::PlayerTypes(owner), static_cast<unsigned>(index), GameCore::Player::ComponentID::IMPROVEMENT};
 }
 }
 
@@ -139,7 +139,7 @@ bool Placement::IsBeingWorked(const GameCore::Map::IInstance::Plot& p) const { r
 namespace Simulation::PlotYield {
 
 // Linux XP2 RVA 0x1fe23d0
-Index Plot::GetOwner() const { return TeleportOperations::GetOwningCity(*this).owner; }
+Index Plot::GetOwner() const { return int(TeleportOperations::GetOwningCity(*this).GetOwner()); }
 
 // Linux XP2 RVA 0x213d1f0
 bool Plot::IsOwned() const { return GetOwner() != -1; }
@@ -275,7 +275,7 @@ void DeallocateAttributes(GameCore::City::Placement& world, const GameCore::Map:
 
 // Linux XP2 RVA 0x206f2f0
 GameCore::Player::ComponentID DistrictID(Id owner, Hash id) {
-    return {static_cast<std::int16_t>(owner), 3, id};
+    return {GameCore::PlayerTypes(owner), id, GameCore::Player::ComponentID::DISTRICT};
 }
 
 const GameCore::City::Instance* FindCity(const TeleportOperations::World& manager, GameCore::Player::ComponentID key) {
@@ -284,8 +284,8 @@ const GameCore::City::Instance* FindCity(const TeleportOperations::World& manage
 
 // Linux XP2 RVA 0x286e0b0
 const CaptureDistrict* FindDistrict(const TeleportOperations::World& manager, GameCore::Player::ComponentID key) {
-    if (!key.IsValid() || !manager.terrain.builder.yields.players.GetValidPlayer(key.owner)) return nullptr;
-    return manager.districts.GetDistrict(key.owner, key.id);
+    if (!key.IsValid() || !manager.terrain.builder.yields.players.GetValidPlayer(int(key.GetOwner()))) return nullptr;
+    return manager.districts.GetDistrict(int(key.GetOwner()), key.GetID());
 }
 
 // Linux XP2 RVA 0x2bc8310
@@ -880,7 +880,7 @@ Simulation::PlotViews::Id Instance::GetAdjacencyYield(Simulation::PlotViews::Id 
 
 // Linux XP2 RVA 0x2cc9890
 GameCore::Map::Plot::PlotID Instance::GetComponentID() const {
-    return {-1, 0x4e, Simulation::PlotViews::Hash(plot.GetIndex(GetMap()))};
+    return {GameCore::PlayerTypes(-1), Simulation::PlotViews::Hash(plot.GetIndex(GetMap())), GameCore::Player::ComponentID::MAP_PLOT};
 }
 
 // Linux XP2 RVA 0x2d66fb0

@@ -8,7 +8,7 @@ namespace GameCore::Lua {
 namespace {
 Unit::Instance& parentUnit(lua_State* L, const Unit::Religion& religion) {
     const auto& parent = religion.ParentUnit();
-    auto* unit = parent ? unitManager(L).EditUnit({std::int16_t(parent->owner), 1, parent->unit}) : nullptr;
+    auto* unit = parent ? unitManager(L).EditUnit({GameCore::PlayerTypes(parent->owner), parent->unit, GameCore::Player::ComponentID::UNIT}) : nullptr;
     if (!unit || &unit->religion != &religion) luaL_error(L, "Missing unit religion parent.");
     return *unit;
 }

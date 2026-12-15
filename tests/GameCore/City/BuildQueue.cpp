@@ -327,7 +327,7 @@ void CheckProductionDecision() {
     int count = 0;
     q.effects.choose_production = [&] {
         ++count;
-        decision.target.id = city.id;
+        decision.target.SetID(city.id);
         decision.InitializeDecision(Simulation::DecisionType::ChooseCityProduction, player);
     };
     q.effects.delayed_death = true;

@@ -22,6 +22,11 @@
 #include <string>
 #include <vector>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
+void notification_ids();
+
 namespace {
 
 using namespace Simulation;
@@ -67,19 +72,19 @@ void test_initialization() {
     expect(GameCore::Reporting::Notification::Instance::GetSeverityTypeFromHash(5) == UINT32_MAX, "unknown severity");
     auto record = GameCore::Reporting::Notification::Instance::Construct(17);
     expect(record.type == 17 && record.count == -1 && record.group == 0xb6fa1284 &&
-           record.GetID() == GameCore::Player::ComponentID{-1, 38, UINT32_MAX} &&
-           record.target.type == 0 && !record.location.IsValid(), "fresh construction");
+           record.GetID() == ComponentID{PlayerTypes(-1), UINT32_MAX, ComponentID::PLAYER_NOTIFICATION} &&
+           record.target.GetType() == 0 && !record.location.IsValid(), "fresh construction");
     record.component_type = 39;
     record.SetID(2, 7);
     record.SetPlayerID(3);
-    expect(record.GetID() == GameCore::Player::ComponentID{3, 39, 7}, "preserved component type");
-    record.target = {4, 16, 2};
+    expect(record.GetID() == ComponentID{PlayerTypes(3), 7, ComponentID::PLAYER_NOTIFICATION_LIST}, "preserved component type");
+    record.target = {PlayerTypes(4), 2, ComponentID::MAP_INSTANCE};
     record.locks = 1;
     record.dismissed = record.activated = true;
     PlayerDecisions player{.player = -1, .turn = 11, .previously_active_this_turn = true};
     record.Initialize(18, player, false, nullptr);
-    expect(record.type == 18 && record.count == 1 && record.GetID() == GameCore::Player::ComponentID{3, 39, 7}
-           && record.target == GameCore::Player::ComponentID{-1, 16, UINT32_MAX} && !record.IsDismissed() &&
+    expect(record.type == 18 && record.count == 1 && record.GetID() == ComponentID{PlayerTypes(3), 7, ComponentID::PLAYER_NOTIFICATION_LIST}
+           && record.target == ComponentID{PlayerTypes(-1), UINT32_MAX, ComponentID::MAP_INSTANCE} && !record.IsDismissed() &&
            !record.HasBeenActivated() && !record.IsLocked() && !record.automatic, "reused instance");
     player.player = 1;
     AutoDecision def{DecisionType::ChooseTech, 2, true};
@@ -92,7 +97,7 @@ void test_initialization() {
            !record.location.IsValid() && record.automatic && !record.auto_activate && record.bypass_severity &&
            record.check_expiry_on_add && record.expire_delta == 2, "definition and parameter precedence");
     p.location = NotificationParameters::Coordinates{3, 6};
-    p.target = GameCore::Player::ComponentID{2, 3, 4};
+    p.target = ComponentID{PlayerTypes(2), 4, ComponentID::DISTRICT};
     p.severity = hashes[4];
     p.auto_activate.reset();
     p.expire_delta = 9;
@@ -167,7 +172,7 @@ void test_decisions() {
     std::array cities{CityDecision{70, false, false}, CityDecision{71, false, true}};
     PlayerDecisions player{.player = 1, .human = true, .more_to_research = true, .more_civics = true};
     GameCore::Reporting::Notification::Instance city, tech, civic;
-    city.target.id = 71;
+    city.target.SetID(71);
     city.InitializeDecision(DecisionType::ChooseCityProduction, player);
     tech.InitializeDecision(DecisionType::ChooseTech, player);
     civic.InitializeDecision(DecisionType::ChooseCivic, player);
@@ -188,11 +193,11 @@ void test_decisions() {
     }
     auto same = city;
     expect(same.IsDuplicate(city), "production compares the base fields");
-    same.target.id = 70;
+    same.target.SetID(70);
     expect(!same.IsDuplicate(city), "different production target");
     cities[1].delayed_death = true;
     expect(city.IsExpired(player), "city dying");
-    city.target.id = 70;
+    city.target.SetID(70);
     expect(city.IsExpired(player), "queued production");
     player.researching_tech = 0;
     player.progressing_civic = 7;
@@ -427,9 +432,9 @@ void test_records() {
     candidate.duplicate_key = 2;
     expect(!candidate.IsDuplicate(first), "different key");
     candidate.duplicate_key = 3;
-    candidate.target.owner = 2;
+    candidate.target.SetOwner(GameCore::PlayerTypes(2));
     expect(!candidate.IsDuplicate(first), "target equality");
-    candidate.target.owner = -1;
+    candidate.target.SetOwner(GameCore::PlayerTypes(-1));
     candidate.location.x = 3;
     expect(!candidate.IsDuplicate(first), "location equality");
     candidate.location = PlotCoord::Default();
@@ -509,25 +514,26 @@ void test_refresh() {
 }
 
 void test_component_fields() {
-    GameCore::Player::ComponentID key;
-    expect(key.IsInvalid() && !key.IsValid(), "empty component");
-    key.SetOwner(0x18001);
-    expect(key.GetOwner() == -32767 && key.GetPlayer() == -32767 &&
+    notification_ids();
+    ComponentID key;
+    expect(key.IsInvalid() && !key.IsValid() && key.GetType() == ComponentID::UNDEFINED, "empty component");
+    key.SetOwner(PlayerTypes(0x18001));
+    expect(key.GetOwner() == PlayerTypes(-32767) && key.GetPlayer() == PlayerTypes(-32767) &&
            !key.IsValid() && !key.IsInvalid(), "signed owner with missing ID");
     key.SetID(0x81234567);
-    key.SetType(0x1abcd);
+    key.SetType(ComponentID::Type(0x1abcd));
     expect(key.IsValid() && !key.IsInvalid() && key.GetID() == 0x81234567 &&
            key.GetBits() == 0x81234567abcd8001ULL, "independent ID and type stores");
-    key.SetPlayer(0xffff);
-    expect(key.GetOwner() == -1 && !key.IsInvalid() && !key.IsValid() &&
+    key.SetPlayer(PlayerTypes(0xffff));
+    expect(key.GetOwner() == PlayerTypes(-1) && !key.IsInvalid() && !key.IsValid() &&
            key.GetBits() == 0x81234567abcdffffULL, "player alias with missing owner");
-    key.Set(0x10002, 0);
+    key.Set(PlayerTypes(0x10002), 0);
     expect(key.GetBits() == 0x00000000abcd0002ULL && key.IsValid(),
            "two-field write preserves type");
-    key.Set(0x20003, 0xfee1dead, 0x10026);
+    key.Set(PlayerTypes(0x20003), 0xfee1dead, ComponentID::Type(0x10026));
     expect(key.GetBits() == 0xfee1dead00260003ULL, "three-field write replaces type");
     key.Reset();
-    expect(key.GetType() == 0x26 && key.GetBits() == 0xffffffff0026ffffULL && key.IsInvalid(),
+    expect(key.GetType() == ComponentID::PLAYER_NOTIFICATION && key.GetBits() == 0xffffffff0026ffffULL && key.IsInvalid(),
            "reset clears owner and ID only");
 }
 
@@ -539,14 +545,14 @@ void test_component_ids() {
     owner.records = {GameCore::Reporting::Notification::Instance{.type = 5, .can_user_dismiss = false, .id = 2},
                      GameCore::Reporting::Notification::Instance{.type = 6, .id = 2}, GameCore::Reporting::Notification::Instance{.type = 7, .id = 3}};
     const auto saved = owner;
-    for (const auto invalid : {GameCore::Player::ComponentID{-1, 0x26, 2}, GameCore::Player::ComponentID{1, 0x27, 2},
-                               GameCore::Player::ComponentID{1, 0x26, UINT32_MAX}, GameCore::Player::ComponentID{0, 0x26, 2}}) {
+    for (const auto& invalid : {ComponentID{PlayerTypes(-1), 2, ComponentID::PLAYER_NOTIFICATION}, ComponentID{PlayerTypes(1), 2, ComponentID::PLAYER_NOTIFICATION_LIST},
+                               ComponentID{PlayerTypes(1), UINT32_MAX, ComponentID::PLAYER_NOTIFICATION}, ComponentID{PlayerTypes(0), 2, ComponentID::PLAYER_NOTIFICATION}}) {
         expect(!manager.Find(invalid) && !manager.Activate(invalid, events) &&
                !manager.Dismiss(invalid, events), "component checks before lookup");
     }
     expect(saved == owner && events.trace.empty(), "rejected requests leave owner unchanged");
-    const GameCore::Player::ComponentID target{1, 0x26, 2};
-    expect(manager.Find(target) == &owner.records.front() && !owner.CanUserDismiss(2) &&
+    const ComponentID target{PlayerTypes(1), 2, ComponentID::PLAYER_NOTIFICATION};
+    expect(manager.Find(GameCore::Player::ComponentID{target.GetBits()}) == &owner.records.front() && !owner.CanUserDismiss(2) &&
            owner.CanUserDismiss(3) && !owner.CanUserDismiss(4), "first matching record");
     expect(manager.Activate(target, events) && manager.Dismiss(target, events) &&
            manager.Find(target)->dismissed && !owner.FindType(6)->dismissed &&
@@ -671,7 +677,7 @@ void test_forwarding() {
     original.added_turn = 8;
     original.expire_delta = 10;
     original.location = {2, 3};
-    original.target = {1, 4, 5};
+    original.target = {PlayerTypes(1), 5, ComponentID::GAME};
     original.integers.emplace(6, 9);
     original.group = 55;
     original.count = 7;
@@ -704,7 +710,7 @@ void test_forwarding() {
     update.game_uninitializing = false;
     const auto id = send();
     const auto& recipient = manager->GetPlayerNotifications(4);
-    expect(id == GameCore::Player::ComponentID{4, 38, 0} && &recipient.GetList() == &recipient.records &&
+    expect(id == ComponentID{PlayerTypes(4), 0, ComponentID::PLAYER_NOTIFICATION} && &recipient.GetList() == &recipient.records &&
            recipient.GetList().size() == 1 && original.GetPlayerID() == 2, "forward to new owner");
     const auto& stored = recipient.GetList().front();
     expect(stored.pool == manager->base_pool && stored.target == original.target && stored.added_turn == 8 &&
@@ -732,7 +738,7 @@ void test_manager() {
     first_owner.Add(GameCore::Reporting::Notification::Instance{}, player, events);
     first_owner.Initialize(7);
     expect(!first_owner.next_id && first_owner.records.size() == 1, "owner initialization leaves records");
-    expect(first_owner.Add({}, player, events) == GameCore::Player::ComponentID{7, 38, 0}, "collection owns the ID");
+    expect(first_owner.Add({}, player, events) == ComponentID{PlayerTypes(7), 0, ComponentID::PLAYER_NOTIFICATION}, "collection owns the ID");
     first_owner.Uninitialize();
     expect(first_owner.records.empty() && first_owner.owner == 7 && first_owner.next_id == 1, "release without resetting ID");
     manager.Uninitialize();
@@ -749,9 +755,9 @@ void test_manager() {
            "creation alone does not require configured human");
     update.configured_human = true;
     const NotificationRequest request{.automatic = false, .parameters = {
-        .target = GameCore::Player::ComponentID{5, 2, 6}, .auto_activate = false, .expire_delta = 7}};
+        .target = ComponentID{PlayerTypes(5), 6, ComponentID::CITY}, .auto_activate = false, .expire_delta = 7}};
     const auto manual = manager.Create(def, player, update, request);
-    expect(!manual->automatic && !manual->auto_activate && manual->target.id == 6 &&
+    expect(!manual->automatic && !manual->auto_activate && manual->target.GetID() == 6 &&
            !manual->expire_delta, "manual subclass overrides after parameters");
     manager.creators[def.kind] = [](const auto&, const auto&, const auto&) -> std::optional<GameCore::Reporting::Notification::Instance> { return {}; };
     auto generic = GameCore::Reporting::Notification::Instance::Create(manager.base_pool, def, player, true, request);
@@ -783,7 +789,7 @@ void test_manager() {
     manager.ProcessAutoActivate(5, update, events);
     expect(owner.Find(0)->activated && events.trace.back() == "activate(false) 5/0", "direct activation");
     GameCore::Reporting::Notification::Instance base{.type = 6, .added_turn = 4, .expire_delta = 1};
-    expect(manager.Send(base, true, player, update, events) == GameCore::Player::ComponentID{5, 38, 1} &&
+    expect(manager.Send(base, true, player, update, events) == ComponentID{PlayerTypes(5), 1, ComponentID::PLAYER_NOTIFICATION} &&
            !manager.Send(base, true, player, update, events).IsValid(), "manual send and duplicate");
     owner.records.push_back({.type = static_cast<std::uint32_t>(DecisionType::FillCivicSlot),
                              .dismissed = true, .id = 88});
@@ -809,13 +815,13 @@ void test_pool() {
     auto b = GameCore::Reporting::Notification::Instance::Create(pool, def, player, false);
     a.id = 2;
     b.id = 3;
-    b.target.type = 16;
+    b.target.SetType(GameCore::Player::ComponentID::MAP_INSTANCE);
     a.Release();
     b.Release();
     expect(pool->available.size() == 2 && !pool->available.back().pool && !a.pool && !b.pool,
            "pool clears backlinks");
     auto recycled = GameCore::Reporting::Notification::Instance::Create(pool, def, player, false);
-    expect(recycled.id == 3 && recycled.target.type == 16 && recycled.count == 0 &&
+    expect(recycled.id == 3 && recycled.target.GetType() == 16 && recycled.count == 0 &&
            recycled.pool == pool && pool->available.front().id == 2, "last in first out and overrides");
     GameCore::Reporting::Notification::PlayerNotifications owner;
     owner.records.push_back(std::move(recycled));
@@ -858,7 +864,7 @@ void test_supersession() {
     old.Initialize(a);
     GameCore::Reporting::Notification::Instance b{.added_turn = 8, .owner = 0};
     next.Initialize(b);
-    expect(a.target == GameCore::Player::ComponentID{1, 18, 0} && !a.IsDuplicate(b) && !a.can_user_dismiss &&
+    expect(a.target == ComponentID{PlayerTypes(1), 0, ComponentID::PLAYER} && !a.IsDuplicate(b) && !a.can_user_dismiss &&
            !a.IsValidForPhase(player) && old.IsNeeded() && !old.IsExpired(a), "session initialization");
     player.strategic_commands = true;
     expect(a.IsValidForPhase(player), "session strategic phase");
@@ -896,7 +902,7 @@ void test_supersession() {
     recipient.alive = false;
     expect(old.IsExpired(a), "both dead");
     recipient.alive = game.players[1].alive = recipient.active = true;
-    expect(manager.Activate({0, 38, 1}, events) && second.expired && !owner.Find(1)->activated &&
+    expect(manager.Activate({PlayerTypes(0), 1, ComponentID::PLAYER_NOTIFICATION}, events) && second.expired && !owner.Find(1)->activated &&
            queue.HasPendingMessages(), "session activation restores via queue");
     owner.Find(1)->auto_activate = true;
     bool stalled = false;

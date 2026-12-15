@@ -64,8 +64,8 @@ bool npcTargets(const Configuration::Player::Instance& slot) {
 Unit::Instance* findUnit(StartingGrants& grants, const Player::ComponentID& key) {
     // CManager::GetUnit and EditUnit validate the participant before resolving
     // the recycled unit slot (0x2c15817, 0x2c15895).
-    if (!key.IsValid() || !grants.game.EditValidPlayer(key.GetPlayer())) return nullptr;
-    auto player = grants.players.find(key.GetPlayer());
+    if (!key.IsValid() || !grants.game.EditValidPlayer(int(key.GetPlayer()))) return nullptr;
+    auto player = grants.players.find(int(key.GetPlayer()));
     return player == grants.players.end() ? nullptr : player->second.FindByID(key.GetID());
 }
 
@@ -107,7 +107,7 @@ namespace Simulation::TargetObservation {
 GameCore::Unit::Instance* BestDefender(Initialization::StartingGrants& grants, const PlotCoord& location,
                                         const Observer* observer) {
     GameCore::Unit::Instance* best = nullptr;
-    for (const auto key : grants.occupants.GetUnits(location, 0u)) {
+    for (const auto& key : grants.occupants.GetUnits(location, 0u)) {
         auto* unit = GameCore::AI::findUnit(grants, key);
         if (!unit || unit->operations.IsDelayedDeath()) continue;
         if (observer && (unit->GetOwner() == int(observer->owner) ||
@@ -319,7 +319,7 @@ void Targets::InitArchive() {
     0x21a85e0: pop    r14
     0x21a85e2: ret
     */
-    const Player::ComponentID id{static_cast<short>(m_player->GetID()), 0x3c, 0};
+    const Player::ComponentID id{GameCore::PlayerTypes(m_player->GetID()), 0, Player::ComponentID::AI_TARGETS};
     m_syncArchive.SetID(m_player->IsParticipant() ? id.GetBits() : UINT32_MAX);
     // CivKnowledge::InitLogging remains pending.
 }
@@ -2338,10 +2338,10 @@ void Targets::CollectTargets() {
             if (!visible) target.IsCurrentlyVisible = false;
             const bool defensible = district->combat && Simulation::DistrictConstruction::IsDefensible(*district);
             const auto* def = district->GetDefinition(sites_->definitions);
-            if (key.GetOwner() == owner) {
+            if (int(key.GetOwner()) == owner) {
                 const auto mine = resolve("TARGET_FRIENDLY_CITY");
                 if (desired(mine)) push(mine);
-            } else if (war(key.GetOwner())) {
+            } else if (war(int(key.GetOwner()))) {
                 const auto combat = resolve("TARGET_ENEMY_COMBAT_DISTRICT");
                 if (defensible && desired(combat)) {
                     auto* city = district->EditCity(*sites_);
@@ -2354,7 +2354,7 @@ void Targets::CollectTargets() {
                         const auto* xp2 = Definitions::GetDistrict_XP2Definitions().Find(def->hash);
                         if (xp2) range = xp2->GetAttackRange();
                     }
-                    const Simulation::CityRangeAttack::District source{{key.GetOwner(), key.GetID()}, target.Location,
+                    const Simulation::CityRangeAttack::District source{{int(key.GetOwner()), key.GetID()}, target.Location,
                         *city, *defenses, values, range, district->IsComplete(), district->IsPillaged(), nullptr, strength_};
                     target.TargetRange = source.GetAttackRange();
                     push(combat);
@@ -2365,7 +2365,7 @@ void Targets::CollectTargets() {
             } else {
                 const auto ally = resolve("TARGET_ALLY_SUPPORT");
                 const auto neutral = resolve("TARGET_NEUTRAL_CITY");
-                if (!relations->alliance_types.empty() && relations->IsAllied(owner, key.GetOwner()) && desired(ally))
+                if (!relations->alliance_types.empty() && relations->IsAllied(owner, int(key.GetOwner())) && desired(ally))
                     push(ally);
                 else if (desired(neutral)) push(neutral);
             }
@@ -2407,7 +2407,7 @@ void Targets::CollectTargets() {
             continue;
         }
         const auto& units = grants.occupants.GetUnits(target.Location, ground);
-        if (units.size() == 1 && units.front().owner != owner) {
+        if (units.size() == 1 && int(units.front().GetOwner()) != owner) {
             if (!desired(civilian)) continue;
             auto* unit = findUnit(grants, units.front());
             if (!unit || unit->operations.IsDelayedDeath() || unit->GetOwner() == owner) continue;
@@ -2420,7 +2420,7 @@ void Targets::CollectTargets() {
             continue;
         }
         const auto& faith = grants.occupants.GetUnits(target.Location, religious);
-        if (faith.size() == 1 && faith.front().owner != owner) {
+        if (faith.size() == 1 && int(faith.front().GetOwner()) != owner) {
             const auto* religion = m_player->GetReligion();
             if (!religion) throw std::logic_error("missing target religion");
             const auto created = religion->GetReligionTypeCreated(builder.game.religions);
@@ -2468,7 +2468,7 @@ void Targets::PrioritizeCivilianEscorts() {
         if (target.TargetType != low) continue;
         const auto& occupants = grants.occupants.GetUnits(target.Location);
         if (occupants.size() < 2) continue;
-        for (const auto key : occupants) {
+        for (const auto& key : occupants) {
             const auto* unit = findUnit(grants, key);
             if (unit && !combatUnit(grants, *unit)) {
                 target.TargetType = medium;
@@ -2513,7 +2513,7 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCo
                 EditKnowledgeBase().UpdateWonder(BuildingTypes(wonder), plot.GetLocation(), builder);
         }
         if (visible) {
-            for (const auto key : grants.occupants.GetUnits(plot.GetLocation(), layer)) {
+            for (const auto& key : grants.occupants.GetUnits(plot.GetLocation(), layer)) {
                 // CManager::GetUnit resolves the recycled slot (0x2baa661).
                 // Record the live unit's full ID, even if the grid key is older.
                 auto* unit = findUnit(grants, key);

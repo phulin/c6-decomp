@@ -132,7 +132,7 @@ bool NationalParks::HigherAppeal(const Simulation::CultureOperations::PotentialP
 // Linux XP2 RVA 0x2a08bf0
 bool NationalParks::CloserCity(const Simulation::CultureOperations::Plot& base, const Player::ComponentID& first, const Player::ComponentID& second) const {
     const auto distance = [&](const Player::ComponentID& key) {
-        const auto& city = world.game.players.at(key.GetOwner()).cities.at(key.GetID());
+        const auto& city = world.game.players.at(int(key.GetOwner())).cities.at(key.GetID());
         return world.yields.map.GetPlotDistance(base.GetLocation(), city.GetLocation());
     };
     const Simulation::CultureOperations::Id a = distance(first);

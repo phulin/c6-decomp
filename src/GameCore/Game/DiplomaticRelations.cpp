@@ -180,7 +180,7 @@ DiplomaticRelations::DiplomaticRelations(Simulation::Diplomacy::Int slots) : Dip
 // Linux XP2 RVA 0x29819d0
 void DiplomaticRelations::Initialize(GameCore::Game::IInstance* game) {
     parent = game;
-    archive_id = GameCore::Player::ComponentID{-1, 6, 0}.GetBits();
+    archive_id = GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_DIPLOMACY}.GetBits();
     Simulation::Diplomacy::initialize_pairs(*this, 64);
 }
 

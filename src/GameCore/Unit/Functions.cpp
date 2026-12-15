@@ -53,7 +53,7 @@ void AdjustParent(Instance* unit, const PlotCoord& location,
 
     // No early return in the layer-zero loop. Each later carrier can take the child.
     for (const auto& key : grants.occupants.GetUnits(location, 0u)) {
-        if (!key.IsValid() || key.GetOwner() != owner) continue;
+        if (!key.IsValid() || int(key.GetOwner()) != owner) continue;
         const auto* candidate = roster.FindByID(key.GetID());
         if (!candidate) continue;
         const auto parent = Simulation::UnitLifetime::GetComponentID(*candidate);

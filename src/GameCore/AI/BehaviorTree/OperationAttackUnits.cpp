@@ -103,7 +103,7 @@ void OperationAttackUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data, 
 
         if (const auto* nearby = state.NearbyUnits.Get(); !nearby || *nearby) {
             selected = selected.Filter([&](const AiTarget& t) {
-                const int other = t.TargetId.GetOwner();
+                const int other = int(t.TargetId.GetOwner());
                 if (other == player.id || (!atWar(other) && enemy == -1)) return false;
                 if (enemy != -1 && other != enemy && t.TargetType != civilian) return false;
                 for (const auto* unit : units) {
@@ -115,7 +115,7 @@ void OperationAttackUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data, 
             });
         } else if (const auto* march = state.LineOfMarch.Get(); !march || *march) {
             selected = selected.Filter([&](const AiTarget& t) {
-                if (t.TargetId.GetOwner() == player.id) return false;
+                if (int(t.TargetId.GetOwner()) == player.id) return false;
                 const auto p = hex(t.Location);
                 const auto product = [](unsigned a, unsigned b, unsigned origin) {
                     return (a - origin) * (b - origin);
@@ -126,7 +126,7 @@ void OperationAttackUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data, 
             });
         } else if (const auto* near = state.NearTarget.Get(); near && *near) {
             selected = selected.Filter([&](const AiTarget& t) {
-                const int other = t.TargetId.GetOwner();
+                const int other = int(t.TargetId.GetOwner());
                 return other != player.id && atWar(other) &&
                        map.GetPlotDistance(t.Location, target) <= int(3u + unsigned(t.TargetRange));
             });

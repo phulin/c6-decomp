@@ -121,7 +121,7 @@ void Instance::OnPlotSubmergedStateChanged(const Simulation::PlotCoord& location
         const auto site = queue.GetConstructionPlot(i);
         if (site < 0 || !definitions[i].blocks_coastal_flooding) continue;
         if (auto* climate = sites.terrain.climate; climate && climate->effects.report_coastal)
-            climate->effects.report_coastal(Simulation::BuildingEvent::coastal_removed, {key.owner, key.id},
+            climate->effects.report_coastal(Simulation::BuildingEvent::coastal_removed, {int(key.GetOwner()), key.GetID()},
                                             i, map.GetPlotXY(site), location, 0);
     }
 }
@@ -143,10 +143,10 @@ std::int32_t Instance::GetCanalWonderDirection(const GameCore::Map::IInstance::P
         const auto type = tile.GetDistrictType();
         if (type == -1 || tile.owner == -1) continue;
         const auto key = Simulation::TeleportOperations::GetOwningCity(tile);
-        if (!key.IsValid() || !rules.players.GetValidPlayer(key.owner)) continue;
-        const auto player = builder.game.players.find(key.owner);
+        if (!key.IsValid() || !rules.players.GetValidPlayer(int(key.GetOwner()))) continue;
+        const auto player = builder.game.players.find(int(key.GetOwner()));
         if (player == builder.game.players.end()) continue;
-        const auto* city = Simulation::TeleportOperations::FindCity(player->second, key.id);
+        const auto* city = Simulation::TeleportOperations::FindCity(player->second, key.GetID());
         const auto* districts = city ? city->queue.effects.districts : nullptr;
         if (districts && districts->GetDistrictAt(p->location) && type == canal) return -1;
     }

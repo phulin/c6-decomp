@@ -9,6 +9,9 @@
 #include <stdexcept>
 #include <utility>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using GameCore::Cache::Dispatcher;
 using GameCore::Cache::Entry;
@@ -89,24 +92,24 @@ void decoding() {
     GameCore::Player::CityID city;
     GameCore::Player::DistrictID district;
     EventData1 data;
-    check(base.hType == 4 && data.hType == 0x6447c33d && unit.type == 1 && city.type == 2 &&
-          district.type == 3 && data.kUnit1.IsInvalid() && !data.pszMessage, "default event");
+    check(base.hType == 4 && data.hType == 0x6447c33d && unit.GetType() == 1 && city.GetType() == 2 &&
+          district.GetType() == 3 && data.kUnit1.IsInvalid() && !data.pszMessage, "default event");
     Data::TypedVariantMap fields;
-    AddIDs({4, 1, 3}, {5, 1, 8}, fields);
-    AddIDs({6, 2, 9}, {7, 2, 10}, fields);
-    AddIDs({8, 3, 11}, {9, 3, 12}, fields);
-    AddIDs({10, 0x46, 13}, {1, 0x26, 4}, fields);
-    AddID({3, 0x26, 2}, fields);
-    AddID({1, 0x2c, 8}, fields);
-    AddID({1, 7, 8}, fields);
+    AddIDs({PlayerTypes(4), 3, ComponentID::UNIT}, {PlayerTypes(5), 8, ComponentID::UNIT}, fields);
+    AddIDs({PlayerTypes(6), 9, ComponentID::CITY}, {PlayerTypes(7), 10, ComponentID::CITY}, fields);
+    AddIDs({PlayerTypes(8), 11, ComponentID::DISTRICT}, {PlayerTypes(9), 12, ComponentID::DISTRICT}, fields);
+    AddIDs({PlayerTypes(10), 13, ComponentID::IMPROVEMENT}, {PlayerTypes(1), 4, ComponentID::PLAYER_NOTIFICATION}, fields);
+    AddID({PlayerTypes(3), 2, ComponentID::PLAYER_NOTIFICATION}, fields);
+    AddID({PlayerTypes(1), 8, ComponentID::FORMATION}, fields);
+    AddID({PlayerTypes(1), 8, ComponentID::GAME_GREATPEOPLE}, fields);
     AddLocation({3, 6}, fields);
     AddLocation({-1, 0}, 20, fields);
     GameCore::Cache::GetEventData(fields, data);
     check(fields.size() == 11 && fields.contains(0xeab69e5a) && fields.contains(0xb4f9542d) &&
           fields.at(20).type == 0 && data.kLocation == Simulation::PlotCoord{3, 6}, "component keys and location");
-    check(data.kUnit1.id == 3 && data.kUnit2.id == 8 && data.kCity1.id == 9 && data.kCity2.id == 10 &&
-          data.kDistrict1.id == 11 && data.kDistrict2.id == 12 && data.kComponentID1.type == 0x46 &&
-          data.kComponentID1.id == 13, "repeated component types");
+    check(data.kUnit1.GetID() == 3 && data.kUnit2.GetID() == 8 && data.kCity1.GetID() == 9 && data.kCity2.GetID() == 10 &&
+          data.kDistrict1.GetID() == 11 && data.kDistrict2.GetID() == 12 && data.kComponentID1.GetType() == 0x46 &&
+          data.kComponentID1.GetID() == 13, "repeated component types");
     fields.clear();
     int next = 0;
     for (unsigned key : {0xd6ee6f87u, 0x1a446f19u, 0x438a2440u, 0xfb364325u, 0x3fefdf17u,
@@ -114,10 +117,10 @@ void decoding() {
                          0x949929e4u, 0x2c254e81u, 0x82dc566du, 0x4a1faafbu, 0x53777b05u, 0x4a6c4a44u})
         fields.SetVariant(key, ++next);
     GameCore::Cache::GetEventData(fields, data);
-    check(data.kUnit1.owner == 1 && data.kUnit2.owner == 2 && data.kUnit1.id == 3 && data.kUnit2.id == 4 &&
-          data.kCity1.owner == 5 && data.kCity2.owner == 6 && data.kCity1.id == 7 && data.kCity2.id == 8 &&
-          data.kDistrict1.owner == 9 && data.kDistrict2.owner == 10 && data.kDistrict1.id == 11 &&
-          data.kDistrict2.id == 12 && data.kComponentID1.owner == 13 && data.kComponentID1.id == 14 &&
+    check(int(data.kUnit1.GetOwner()) == 1 && int(data.kUnit2.GetOwner()) == 2 && data.kUnit1.GetID() == 3 && data.kUnit2.GetID() == 4 &&
+          int(data.kCity1.GetOwner()) == 5 && int(data.kCity2.GetOwner()) == 6 && data.kCity1.GetID() == 7 && data.kCity2.GetID() == 8 &&
+          int(data.kDistrict1.GetOwner()) == 9 && int(data.kDistrict2.GetOwner()) == 10 && data.kDistrict1.GetID() == 11 &&
+          data.kDistrict2.GetID() == 12 && int(data.kComponentID1.GetOwner()) == 13 && data.kComponentID1.GetID() == 14 &&
           data.kLocation == Simulation::PlotCoord{15, 16}, "split owner and id parameters");
 }
 
@@ -145,7 +148,7 @@ void sends() {
     Engine engine;
     Services::ms_pkEngineUtility = &engine;
     const Type type(42, 7);
-    const GameCore::Player::ComponentID id{2, 2, 25}, other{1, 3, 42};
+    const ComponentID id{PlayerTypes(2), 25, ComponentID::CITY}, other{PlayerTypes(1), 42, ComponentID::DISTRICT};
     const Simulation::PlotCoord plot{-3, 8};
     Dispatcher::Register(42, [&](unsigned event, const EventData1* data, const Data::TypedVariantMap* map) {
         check(event == 42 && data->hSubType == map->GetVariant(0xa1e5a149).AsUnsigned(), "subtype");

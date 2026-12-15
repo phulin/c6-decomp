@@ -15,6 +15,9 @@
 #include <string_view>
 #include <thread>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 
 using namespace Simulation::Movement;
@@ -271,8 +274,8 @@ void CheckLayeredControl() {
 
     GameCore::Map::UnitContainer grid;
     grid.Initialize(5, 5);
-    grid.AddUnit({0, 1, 1}, center, 0, b.map);
-    grid.AddUnit({1, 1, 1}, west, 3, b.map);
+    grid.AddUnit({PlayerTypes(0), 1, ComponentID::UNIT}, center, 0, b.map);
+    grid.AddUnit({PlayerTypes(1), 1, ComponentID::UNIT}, west, 3, b.map);
     std::map<const Unit*, GameCore::Unit::Instance> records{
         {&b.actor, GameCore::Unit::Instance{0, 0, 1}}, {&b.other, GameCore::Unit::Instance{1, 0, 1}}};
     records.at(&b.actor).operations.location = center;
@@ -290,13 +293,13 @@ void CheckLayeredControl() {
     r.delayed_death = [&](const Unit& unit) { return records.at(&unit).operations.IsDelayedDeath(); };
     r.zoc = [&](const Unit& unit) { return records.at(&unit).zoc; };
     r.unit_layer = [&](auto owner, auto id, auto p) {
-        return grid.GetUnitLayerID({std::int16_t(owner), 1, id}, p.x, p.y);
+        return grid.GetUnitLayerID({PlayerTypes(owner), id, ComponentID::UNIT}, p.x, p.y);
     };
     r.occupants = [&](auto pos, int layer) -> Occupants {
         b.list.clear();
-        for (const auto key : grid.GetUnitsByIndex(pos, grid.GetLayerIDIndex(layer))) {
-            const auto& units = r.players.at(key.owner).player->units;
-            const auto it = units.find(key.id);
+        for (const auto& key : grid.GetUnitsByIndex(pos, grid.GetLayerIDIndex(layer))) {
+            const auto& units = r.players.at(int(key.GetOwner())).player->units;
+            const auto it = units.find(key.GetID());
             b.list.push_back(it == units.end() ? nullptr : &it->second);
         }
         return b.list;
@@ -316,8 +319,8 @@ void CheckLayeredControl() {
     const auto detached = *dest;
     Check(r.IsInEnemyZOC(0, 2, 8, religious, &detached, false), "exception compares plot identity");
 
-    grid.RemoveUnit({1, 1, 1}, west, 3);
-    grid.AddUnit({1, 1, 1}, west, 0, b.map);
+    grid.RemoveUnit({PlayerTypes(1), 1, ComponentID::UNIT}, west, 3);
+    grid.AddUnit({PlayerTypes(1), 1, ComponentID::UNIT}, west, 0, b.map);
     r.relations.war_types[2] = 0;
     controller.SetExertsZOC(true);
     Check(!r.IsInEnemyZOC(0, 2, 8, religious, none, false), "layer change removes control");
@@ -579,8 +582,8 @@ void CheckVisibility() {
     Check(!r.HasVisibleEnemyUnit(0, {}, &blocks) && !blocks &&
           !r.HasVisibleEnemyUnit(0, b.list) && !r.HasVisibleEnemyUnit(0, b.list, nullptr),
           "player checks reset even empty output and omit religious rivalry");
-    const GameCore::Player::ComponentID ours[]{{0, 1, 99}, {0, 1, 1}};
-    const GameCore::Player::ComponentID others[]{{3, 1, 1}, {1, 1, 0x20001}};
+    const ComponentID ours[]{{PlayerTypes(0), 99, ComponentID::UNIT}, {PlayerTypes(0), 1, ComponentID::UNIT}};
+    const ComponentID others[]{{PlayerTypes(3), 1, ComponentID::UNIT}, {PlayerTypes(1), 0x20001, ComponentID::UNIT}};
     Check(!r.HasRivalUnit(b.group, ours) && !r.HasRivalUnit(ours, ours) &&
           r.HasRivalUnit(b.group, others) && r.HasRivalUnit(ours, others),
           "rival lookup skips missing slots and resolves equal unit IDs by owner");
@@ -623,7 +626,7 @@ void CheckDefenders() {
     b.dead = nullptr;
     a.religious_strength = u.religious_strength = 2;
     Check(best(0x108) == &u, "religious priority");
-    const GameCore::Player::ComponentID ids[]{{1, 1, 88}, {0, 1, 1}, {1, 1, 1}};
+    const ComponentID ids[]{{PlayerTypes(1), 88, ComponentID::UNIT}, {PlayerTypes(0), 1, ComponentID::UNIT}, {PlayerTypes(1), 1, ComponentID::UNIT}};
     Check(r.HasReligiousDefender(ids, -1, 0, 0) && !r.HasReligiousDefender(ids, 2, 0, 0) &&
           !r.HasReligiousDefender(ids, 1, 0, 4), "religious owner and movement checks");
     b.seen = false;

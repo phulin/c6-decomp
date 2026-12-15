@@ -528,7 +528,7 @@ void live_sight() {
     covered(1);
     std::vector<Hash> reports;
     f.cities.removal_report = [&](Hash event, GameCore::Player::ComponentID key, PlotCoord previous) {
-        check(key == GameCore::Player::ComponentID{0, 1, f.unit->id} && previous == f.p->location &&
+        check(key == GameCore::Player::ComponentID{GameCore::PlayerTypes(0), f.unit->id, GameCore::Player::ComponentID::UNIT} && previous == f.p->location &&
               !f.unit->operations.location.IsValid() && f.unit->GetSightPlots().empty() &&
               f.grants.layer_zero_counts.at(center) == 0, "reports follow removal");
         covered(0);

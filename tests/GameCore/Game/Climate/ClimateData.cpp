@@ -288,7 +288,7 @@ void weather_queries() {
     const GameCore::DroughtID drought{1};
     const GameCore::DroughtID copy{drought};
     GameCore::Game::Climate::PlotIndexVector footprint{99};
-    check(copy.GetID() == 1 && copy.GetOwner() == -1 && copy.type == 0x53 &&
+    check(copy.GetID() == 1 && copy.GetOwner() == GameCore::PlayerTypes(-1) && copy.GetType() == GameCore::Player::ComponentID::GAME_DROUGHT &&
           droughts.GetDroughtPlots(copy, footprint) == 2 && footprint[0] == 5 && footprint[1] == 12 &&
           droughts.GetDroughtPlots(GameCore::DroughtID{UINT32_MAX}, footprint) == 0 && footprint.empty(),
           "typed drought lookup uses full history and clears output on a missing ID");
@@ -612,7 +612,7 @@ void storm_iteration() {
           "first storm expires at half strength without skipping the second storm in the snapshot");
 
     auto other = next;
-    other.SetOwner(2);
+    other.SetOwner(GameCore::PlayerTypes(2));
     w.active_storms = {other, first, next, other};
     check(w.GetStormByID(other) == &w.storms[1] && w.GetNextActiveStorm(next) == other &&
           w.GetNextActiveStorm(other) == first, "lookup uses index while iteration matches all fields");

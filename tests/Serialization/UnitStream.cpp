@@ -17,6 +17,9 @@
 #include <iostream>
 #include <sstream>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace owner_tests;
 using Stream = init::UnitStream;
@@ -209,7 +212,7 @@ void ownership() {
     a.trade.plunder_immunity = {2, 3, -4, 5, 6};
     a.archaeology = {2, 99, 0, 34, 18, true, true};
     a.hero_class = 0;
-    a.hero_origin = {1, 2, 0x12345678};
+    a.hero_origin = {PlayerTypes(1), 0x12345678, ComponentID::CITY};
     std::stringstream data;
     Stream::WriteTrade(data, a.trade);
     f.codec.WriteArchaeology(data, a);
@@ -564,7 +567,7 @@ void construct_unit() {
     };
     init::ConstructUnit(u, m, &f.grants);
     check(steps == std::vector{espionage, rock_band} && u.hero_class == -1 &&
-          u.hero_origin == GameCore::Player::ComponentID{-1, 2, init::none} && !u.health.hero &&
+          u.hero_origin == ComponentID{PlayerTypes(-1), init::none, ComponentID::CITY} && !u.health.hero &&
           u.archive.priority == 1 && u.archive.full_payload_delta_union &&
           u.archive.formation_changed == init::OnFormationIDChanged && !u.archive_id &&
           u.health.owner == 1 && u.health.id == u.id && u.trade.key == Trade::UnitID{1, u.id},
@@ -577,18 +580,18 @@ void construct_unit() {
 
     GameCore::Unit::Hero child{};
     u.hero_class = 5;
-    u.hero_origin = {0, 2, 72};
+    u.hero_origin = {PlayerTypes(0), 72, ComponentID::CITY};
     u.health.hero = true;
     child.Initialize(u);
     check(child.unit == &u && !child.IsHero() && !u.health.hero &&
-          child.GetOriginCityID() == GameCore::Player::ComponentID{-1, 2, init::none}, "hero initialization");
+          child.GetOriginCityID() == ComponentID{PlayerTypes(-1), init::none, ComponentID::CITY}, "hero initialization");
     u.hero_class = 1;
-    u.hero_origin = {1, 2, 5};
+    u.hero_origin = {PlayerTypes(1), 5, ComponentID::CITY};
     u.health.hero = true;
     u.action_charges = 8;
     child.Reset();
     check(!child.IsHero() && !u.health.hero && child.unit == &u && u.action_charges == 8 &&
-          child.GetOriginCityID() == GameCore::Player::ComponentID{-1, 2, init::none}, "hero reset retains parent");
+          child.GetOriginCityID() == ComponentID{PlayerTypes(-1), init::none, ComponentID::CITY}, "hero reset retains parent");
     f.unchanged_rng();
 }
 

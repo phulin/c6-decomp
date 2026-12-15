@@ -964,11 +964,11 @@ OStream& operator<<(OStream& out, const GameCore::Trade::Route& route) {
     Write(out.bytes, 4);
     Write(out.bytes, route.id);
     Write(out.bytes, route.turn);
-    Write(out.bytes, GameCore::Player::ComponentID{static_cast<std::int16_t>(route.trader.owner), 1, route.trader.id});
+    Write(out.bytes, GameCore::Player::ComponentID{GameCore::PlayerTypes(route.trader.owner), route.trader.id, GameCore::Player::ComponentID::UNIT});
     Simulation::WriteResource(out.bytes, {out.definitions}, route.resource);
     Write(out.bytes, route.resource_amount);
     for (const auto city : {route.origin, route.destination})
-        Write(out.bytes, GameCore::Player::ComponentID{static_cast<std::int16_t>(city.owner), 2, city.id});
+        Write(out.bytes, GameCore::Player::ComponentID{GameCore::PlayerTypes(city.owner), city.id, GameCore::Player::ComponentID::CITY});
     Simulation::MessageStream::YieldArrayStream yields{out.yields};
     yields.WriteYields(out.bytes, route.origin_bonus);
     yields.WriteYields(out.bytes, route.destination_bonus);
@@ -985,13 +985,13 @@ IStream& operator>>(IStream& in, GameCore::Trade::Route& route) {
     Read(in.bytes, route.turn);
     GameCore::Player::ComponentID key;
     Read(in.bytes, key);
-    route.trader = {key.owner, key.id};
+    route.trader = {int(key.GetOwner()), key.GetID()};
     route.resource = Simulation::ReadResource(in.bytes, {in.definitions});
     Read(in.bytes, route.resource_amount);
     Read(in.bytes, key);
-    route.origin = {key.owner, key.id};
+    route.origin = {int(key.GetOwner()), key.GetID()};
     Read(in.bytes, key);
-    route.destination = {key.owner, key.id};
+    route.destination = {int(key.GetOwner()), key.GetID()};
     Simulation::MessageStream::YieldArrayStream yields{in.yields};
     route.origin_bonus.resize(in.yields.size());
     route.destination_bonus.resize(in.yields.size());
@@ -1132,7 +1132,7 @@ FAutoArchive& Edge::GetAutoArchive() { return m_syncArchive; }
 
 // Linux XP2 RVA 0x2bf84e0
 void Edge::AttachAutoArchive() {
-    m_syncArchive.SetID(GameCore::Player::ComponentID{-1, 13, static_cast<std::uint32_t>(id)}.GetBits());
+    m_syncArchive.SetID(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), static_cast<std::uint32_t>(id), GameCore::Player::ComponentID::GAME_TRADEEDGE}.GetBits());
 }
 
 // Linux XP2 RVA 0x2bf92f0
@@ -1158,7 +1158,7 @@ void Edge::AddNewPath(const Simulation::Trade::Path& value) {
 // Linux XP2 RVA 0x2bf9740
 Graph::Graph() {
     m_syncArchive.Register("m_iTotalEdgesCreated", &next_id);
-    m_syncArchive.SetID(GameCore::Player::ComponentID{-1, 12, 0}.GetBits());
+    m_syncArchive.SetID(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_TRADEGRAPH}.GetBits());
     m_syncArchive.debug_full_payload_delta_union = true;
 }
 
@@ -1299,7 +1299,7 @@ FAutoArchive* Graph::CreateEdge(FAutoArchiveHeader&, Serialization::IStream& arc
 
 // Linux XP2 RVA 0x2bfbdc0
 bool Graph::DestroyEdge(FAutoArchiveHeader& destroyArchive) {
-    const auto key = std::bit_cast<GameCore::Player::ComponentID>(destroyArchive.GetID());
+    const auto key = GameCore::Player::ComponentID{destroyArchive.GetID()};
     return RemoveEdgeByID(static_cast<Simulation::Trade::Int>(key.GetID()));
 }
 

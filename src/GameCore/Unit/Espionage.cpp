@@ -309,7 +309,7 @@ Id plot_owner(const GameCore::Rules::Espionage::Shared::Instance& world, const G
 const GameCore::City::Instance* owning_city(const GameCore::Rules::Espionage::Shared::Instance& world, const PlotYield::Plot* plot) {
     if (!plot) return nullptr;
     const auto id = TeleportOperations::GetOwningCity(*plot);
-    return world.placement.GetCity(id.owner, id.id);
+    return world.placement.GetCity(int(id.GetOwner()), id.GetID());
 }
 
 const GameCore::Unit::Instance* listening(const GameCore::Rules::Espionage::Shared::Instance& world, Id player, Id other, bool level) {
@@ -336,7 +336,7 @@ void notify(GameCore::Rules::Espionage::Shared::Instance& world, const GameCore:
     if (!player.notify) return;
     GameCore::Reporting::Notification::Instance note{.type = type};
     if (by_location) note.location = actor.operations.location;
-    else note.target = {static_cast<std::int16_t>(context.owner), 1, context.unit_id};
+    else note.target = {GameCore::PlayerTypes(context.owner), context.unit_id, GameCore::Player::ComponentID::UNIT};
     player.notify(context.owner, note);
 }
 } // namespace
@@ -3402,7 +3402,7 @@ bool SpyCounterspy::IsValidTeleportDestination(const Manager* actor, Simulation:
     const auto& rules = Simulation::SpyOperations::plots(world);
     const auto& site = rules.plots.at(district->plot);
     // The district's owning city ID is mirrored by its plot in the placement view.
-    if (!origin || site.city_id != Simulation::TeleportOperations::GetOwningCity(*origin).id ||
+    if (!origin || site.city_id != Simulation::TeleportOperations::GetOwningCity(*origin).GetID() ||
         site.wonder != -1 || !site.district || rules.defs.districts.at(site.GetDistrictType()).internal_only)
         return false;
     return Simulation::SpyOperations::valid_placement(world, *actor, target);

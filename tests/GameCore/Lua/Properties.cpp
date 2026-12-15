@@ -112,7 +112,7 @@ void stackValues(lua_State* L) {
         check(Get<int>(L, -1) == n.s && DecodeU32(Get<double>(L, -1)) == n.u, "conversion widths");
         lua_settop(L, 1);
     }
-    const Key key{-3, 2, 0xfedcba98};
+    const Key key{GameCore::PlayerTypes(-3), 0xfedcba98, Key::CITY};
     Push(L, key);
     lua_getfield(L, -1, "id");
     check(lua_tonumber(L, -1) == -19088744, "signed component id");
@@ -217,9 +217,9 @@ void configuration() {
     f.game.starts.positions[11] = GameCore::Map::StartPosInfo::RandomMajor();
     f.game.starts.positions[12] = GameCore::Map::StartPosInfo::RandomMinor();
     GameCore::Player::UnitID id;
-    id.Set(GameCore::Player::ComponentID{-3, 7, 0xfedcba98u});
+    id.Set(GameCore::Player::ComponentID{GameCore::PlayerTypes(-3), 0xfedcba98u, GameCore::Player::ComponentID::GAME_GREATPEOPLE});
     id.Set(id);
-    check(id.GetOwner() == -3 && id.GetID() == 0xfedcba98u && id.GetType() == 1, "unit type preserved");
+    check(int(id.GetOwner()) == -3 && id.GetID() == 0xfedcba98u && id.GetType() == 1, "unit type preserved");
 
     GameCore::FreeCities::Instance city;
     city.index = 12;
@@ -359,15 +359,15 @@ void exercise() {
             check(key.type == (event == 0x153e72c2 ? 3 : 2), "reported property key signedness");
             switch (event) {
             case 0x30fbf8d2:
-                check(args->contains(0x23739f42) && data->kCity1.GetOwner() == 0 &&
+                check(args->contains(0x23739f42) && data->kCity1.GetOwner() == GameCore::PlayerTypes(0) &&
                       data->kCity1.GetID() == 65537, "city component");
                 break;
             case 0xbba42db5:
-                check(args->contains(0xf0548bb7) && data->kUnit1.GetOwner() == 0 &&
+                check(args->contains(0xf0548bb7) && data->kUnit1.GetOwner() == GameCore::PlayerTypes(0) &&
                       data->kUnit1.GetID() == 7, "unit component");
                 break;
             case 0x9ef8f3e7:
-                check(args->contains(0xf343dc5a) && data->kDistrict1.GetOwner() == 0 &&
+                check(args->contains(0xf343dc5a) && data->kDistrict1.GetOwner() == GameCore::PlayerTypes(0) &&
                       data->kDistrict1.GetID() == 19, "district component");
                 break;
             case 0x153e72c2: check(args->at(0xf06a2af2).AsInt() == 0, "player ID"); break;

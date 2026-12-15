@@ -904,7 +904,7 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Operations::Manager& manage
         if (row.fortification > 0) {
             auto& grants = world.game.grants;
             for (auto occupant : grants.occupants.GetUnits(target)) {
-                auto& other = grants.players.at(occupant.owner).units.at(occupant.id);
+                auto& other = grants.players.at(int(occupant.GetOwner())).units.at(occupant.GetID());
                 Simulation::Fortify::SetFortifyTurns(other.operations, row.fortification);
                 manager.effects.Send(other.owner, other.id, {static_cast<Simulation::SkipTurn::EventType>(0xf90fc0eb)});
             }

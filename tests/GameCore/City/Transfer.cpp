@@ -100,6 +100,9 @@
 #include <stdexcept>
 #include <tuple>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace GameCore::AI {
 
 // The public deal accessors reevaluate joint and third-party war. Inspect the
@@ -1772,7 +1775,7 @@ void transfer_snapshots() {
     district.garrison = 2;
     district.outer = 9;
     district.cost = 300;
-    district.id = {2,3,0x78120005u};
+    district.id = {GameCore::PlayerTypes(2), 0x78120005u, GameCore::Player::ComponentID::DISTRICT};
     DistrictEntry copy{std::move(district)};
     check(copy.location == center && copy.type == 7 && copy.complete && copy.pillaged &&
           copy.garrison == 2 && copy.outer == 9 && copy.cost == 300 && copy.id == district.id &&
@@ -1782,7 +1785,7 @@ void transfer_snapshots() {
           "default improvement ID");
     improvement.location = center;
     improvement.type = 3;
-    improvement.id = {1,0x46,0x20004};
+    improvement.id = {GameCore::PlayerTypes(1), 0x20004, GameCore::Player::ComponentID::IMPROVEMENT};
     improvement.pillaged = true;
     CityTransfer::ImprovementEntry moved{std::move(improvement)}, assigned;
     check(moved.type == 3 && moved.location == center && moved.pillaged && moved.id == improvement.id,
@@ -2146,7 +2149,7 @@ void transferCityBuild() {
     const auto slot = old.city_build_ai_id;
     auto* city = f.world.Transfer(old, 1, cultural);
     check(city && !oldManager.Find(slot) && city->HasCityBuildAI() &&
-          city->GetCityBuildAI().GetComponentID() == GameCore::Player::ComponentID{1, 0x43, slot} &&
+          city->GetCityBuildAI().GetComponentID() == ComponentID{PlayerTypes(1), slot, ComponentID::AI_CITYBUILD} &&
           newManager.Find(slot) == &city->GetCityBuildAI() && !city->EditCityBuildAI().defaultBuildValue().raw,
           "transfer retires the source component and initializes a separate recipient archive");
     auto* recycled = oldManager.Create();
@@ -2226,8 +2229,8 @@ void transfer() {
     check(refused && w.Find(created->key) == created, "unsupported path fails before removal");
     w.Destroy(nullptr);
     const auto header = created->GetAutoArchive().getHeader();
-    const FAutoArchiveHeader stale{GameCore::Player::ComponentID{1, 2, 65537}.GetBits(), "City", 2};
-    check(header.GetID() == GameCore::Player::ComponentID{1, 2, 131073}.GetBits() &&
+    const FAutoArchiveHeader stale{ComponentID{PlayerTypes(1), 65537, ComponentID::CITY}.GetBits(), "City", 2};
+    check(header.GetID() == ComponentID{PlayerTypes(1), 131073, ComponentID::CITY}.GetBits() &&
           !GameCore::City::Manager::DestroyCity(w, stale) && w.Find(created->key) == created &&
           GameCore::City::Manager::DestroyCity(w, header) &&
           !GameCore::City::Manager::DestroyCity(w, header), "destroy only the transferred generation once");
@@ -2682,8 +2685,8 @@ void captured_districts() {
     };
     const auto key = old.key;
     w.effects.displace = [&](GameCore::Player::ComponentID id, PlotCoord) {
-        if (id.type == 0x46) order += 'I';
-        if (id.type == 3 && id.id == canal_id) order += w.Find(key) ? 'D' : 'A';
+        if (id.GetType() == 0x46) order += 'I';
+        if (id.GetType() == 3 && id.GetID() == canal_id) order += w.Find(key) ? 'D' : 'A';
     };
     w.effects.place_district = [&](GameCore::City::Instance&, DistrictWork& d) {
         if (d.GetType() != 2) return;
@@ -2709,7 +2712,7 @@ void capture_religion() {
     f.create(1, {25, 10}).faith.majority = 2;
     const auto adjacent = f.map.GetAdjacentPlotLocation(center, 3);
     auto& unit = f.grants.State(2).units.try_emplace(78, GameCore::Unit::Instance{2, 0, 78}).first->second;
-    f.grants.occupants.AddUnit({2, 1, 78}, adjacent, 4, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(2), 78, ComponentID::UNIT}, adjacent, 4, f.map);
     GameEffects::Effects::AdjustCityReligionOnCapture effect;
     unit.SetDominantOnConquer(true);
     check(effect.Initialize() && !effect.Apply(unit) && !unit.IsDominantOnConquer(), "missing Enable clears");
@@ -2729,13 +2732,13 @@ void pressure_and_failure() {
     auto& recipient = f.create(1, {25, 10});
     recipient.faith.majority = 2;
     const auto adjacent = f.map.GetAdjacentPlotLocation(center, 1);
-    f.grants.occupants.AddUnit({0, 1, 77}, adjacent, 3, f.map);
-    f.grants.occupants.AddUnit({2, 1, 78}, adjacent, 4, f.map);
-    f.grants.occupants.AddUnit({1, 1, 79}, adjacent, 4, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(0), 77, ComponentID::UNIT}, adjacent, 3, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(2), 78, ComponentID::UNIT}, adjacent, 4, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(1), 79, ComponentID::UNIT}, adjacent, 4, f.map);
     std::vector<Hash> visited;
     f.world.effects.dominant = [&](GameCore::Player::ComponentID unit) {
-        visited.push_back(unit.id);
-        return unit.id == 78;
+        visited.push_back(unit.GetID());
+        return unit.GetID() == 78;
     };
     const Int expected = 2 * old.faith.PressureNeededForMajority(2);
     auto* next = f.world.Transfer(old, 1, cultural);
@@ -3397,8 +3400,8 @@ void coastal_cleanup() {
         order += 'N';
     };
     w.effects.displace = [&](GameCore::Player::ComponentID id, PlotCoord coord) {
-        if (id == GameCore::Player::ComponentID{0, 3, 79} && coord == center) order += 'C';
-        else if (id == GameCore::Player::ComponentID{0, 0x46, Hash(index + 1)}) order += 'I';
+        if (id == ComponentID{PlayerTypes(0), 79, ComponentID::DISTRICT} && coord == center) order += 'C';
+        else if (id == ComponentID{PlayerTypes(0), Hash(index + 1), ComponentID::IMPROVEMENT}) order += 'I';
         else check(false, "unexpected displaced object");
     };
     w.Destroy(&city, false);
@@ -3429,7 +3432,7 @@ void naval_displacement() {
         unit.operations.location = center;
         unit.layer = 0;
         owner.movement.units[id].domain = grants.types[type].domain;
-        grants.occupants.AddUnit({0, 1, id}, center, 0, f.map);
+        grants.occupants.AddUnit({PlayerTypes(0), id, ComponentID::UNIT}, center, 0, f.map);
         ++grants.layer_zero_counts[f.map.GetPlotIndex(center)];
         return unit;
     };
@@ -3474,7 +3477,7 @@ void archived_dispositions() {
     namespace req = CityCommandRequests;
     constexpr Hash keep = 0x029a5a40, raze = 0x880500fc;
     constexpr Int consider = Int(0xf510ddc3u), research = Int(0xeef11bf9u);
-    constexpr GameCore::Player::ComponentID target{0, 2, 131073};
+    const ComponentID target{PlayerTypes(0), 131073, ComponentID::CITY};
     for (Hash choice : {keep, raze}) {
         Fixture f;
         f.create(0, {12, 8}, true);
@@ -3494,7 +3497,7 @@ void archived_dispositions() {
         f.gameplay.calls = 609;
         f.gameplay.sync = 1;
         f.gameplay.resets = 0;
-        check(c.key == WorkerCityID{target.owner, target.id} && target.GetBits() == 0x0002000100020000 &&
+        check(c.key == WorkerCityID{int(target.GetOwner()), target.GetID()} && target.GetBits() == 0x0002000100020000 &&
               !w.IsOccupied(c, true) && w.CanRaze(c), "archived noncapital target");
 
         GameCore::XP2::Reporting::Notification::Manager notifications;
@@ -3539,8 +3542,8 @@ void archived_dispositions() {
         live.context = [&](GameCore::City::Instance& actor) {
             CityCommandContext context{w, actor};
             context.report_command = [&](WorkerCityID city, WorkerCityID, Hash command, Int value) {
-                const auto& activation = *w.FindCity(0, target.id);
-                check(city.id == target.id && command == CityCommand::destroy && !value &&
+                const auto& activation = *w.FindCity(0, target.GetID());
+                check(city.id == target.GetID() && command == CityCommand::destroy && !value &&
                       activation.GetJustConqueredFrom() == -1 && activation.GetJustRebelledFrom() == -1,
                       "both markers cleared before BaseHandler");
                 order += 'C';
@@ -3581,7 +3584,7 @@ void archived_dispositions() {
               "paused delivery leaves the choice pending");
         w.paused = false;
         received.Execute(live);
-        auto* after = w.Find({0, target.id});
+        auto* after = w.Find({0, target.GetID()});
         if (choice == keep) {
             check(order == "CKBB" && after == &c && w.IsOccupied(*after, true) &&
                   w.state(*after).activation.GetJustConqueredFrom() == -1 &&

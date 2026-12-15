@@ -44,14 +44,14 @@ bool HeroTransformUnit::PlotHasValidTarget(const Actor& actor, const HeroPlot& p
     if (!visible(actor, plot)) return false;
     const auto& hero = actor.unit;
     for (auto id : grid.GetUnits(plot.location, hero.GetLocationLayer(grid))) {
-        if (id.owner != hero.owner || id.id == hero.id) continue;
+        if (int(id.GetOwner()) != hero.owner || id.GetID() == hero.id) continue;
         auto* unit = find(id);
         if (!unit) continue;
-        const auto& moving = movement(*unit).units.at(id.id);
+        const auto& moving = movement(*unit).units.at(id.GetID());
         const auto* type = unit->GetDefinition(units());
         if (!type || type->hash == m_uiTargetUnitTypeHash || !Simulation::Fortify::IsCombat(moving) ||
             moving.domain != 2) continue;
-        const auto* formation = movement(*unit).GetFormation(id.id);
+        const auto* formation = movement(*unit).GetFormation(id.GetID());
         if (!formation || Simulation::FormationCommands::GetUnitCount(*formation) > 1) continue;
         // The first qualifying formation decides the result, even on rejection.
         return !GameCore::Unit::Hero{unit}.IsHero() && GameCore::Utilities::MakeHash(type->promotion_class.c_str()) != 0x0d3ca786;

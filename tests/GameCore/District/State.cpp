@@ -17,6 +17,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 namespace dp = DistrictConstruction;
@@ -107,7 +110,7 @@ void player_creation() {
     auto* first = roster.Create(f.sites, -10, 6, 1, f.city);
     check(first && first->GetLocation(f.map) == PlotCoord{-10, 6} && first->GetID() == 0x10000 &&
           first->GetCityID() == 42 && first->GetType() == 1 && first->combat->id == first->GetID() &&
-          first->native->GetAutoArchive().GetID() == GameCore::Player::ComponentID{0, 3, 0x10000}.GetBits() && !f.plot.district &&
+          first->native->GetAutoArchive().GetID() == ComponentID{PlayerTypes(0), 0x10000, ComponentID::DISTRICT}.GetBits() && !f.plot.district &&
           f.districts.districts.empty() && roster.GetList().at(0x10000) == first,
           "player creation restores combat and archive before city registration");
     roster.Destroy(nullptr);
@@ -147,7 +150,7 @@ void district_identity() {
     auto& d = f.make();
     check(registered && f.player.GetList().at(0x81230001) == &d && d.GetCityID() == 42 && d.GetOwner(f.yields) == 0 &&
           d.GetCity(f.sites) == &f.city && d.native->EditCity() == &f.city &&
-          d.GetComponentID(f.yields) == GameCore::Player::ComponentID{0,3,0x81230001}, "registered instance");
+          d.GetComponentID(f.yields) == ComponentID{PlayerTypes(0), 0x81230001, ComponentID::DISTRICT}, "registered instance");
     check(d.GetTypeHash(f.types) == campus && d.GetDefinition(f.types) == &f.types[1] &&
           d.GetCombat()->hit_points == 100 && d.combat->garrison_max == 100 &&
           d.GetLastTurnDamaged() == -100 && d.combat->outer_max == 80 &&
@@ -164,7 +167,7 @@ void district_identity() {
     check(d.GetCity(f.sites) == &f.city && d.native->EditCity() == &f.city,
           "stored low slot controls city lookup independently of plot city ID");
     f.plot.owner = 1;
-    check(!d.GetCity(f.sites) && d.GetComponentID(f.yields).owner == 1, "live plot transfer");
+    check(!d.GetCity(f.sites) && d.GetComponentID(f.yields).GetOwner() == GameCore::PlayerTypes(1), "live plot transfer");
     f.plot.owner = 0;
     f.plot.city_id = 42;
     d.SetCity(f.city);
@@ -254,7 +257,7 @@ void aircraft() {
     const auto parent = d.GetComponentID(f.yields);
     GameCore::District::Instance::ComponentIDArray list;
     check(!instance.GetAirUnits(list) && !instance.GetAirUnitCount(), "empty air base");
-    const Key prefix{7, 1, 2};
+    const Key prefix{PlayerTypes(7), 2, Key::UNIT};
     list.push_back(prefix);
     check(instance.GetAirUnits(list) && list.size() == 1 && list[0] == prefix, "test final list size");
 
@@ -268,13 +271,13 @@ void aircraft() {
     auto* air = add(0x40001, 1);
     auto* ground = add(0x50002, 2);
     auto* incoming = add(0x60003, 1);
-    const Key child{0, 1, incoming->id};
-    pairs.AddChild(parent, {0, 3, air->id});
-    pairs.AddChild(parent, {0, 1, 0x70004});
-    pairs.AddChild(parent, {0, 1, ground->id});
-    pairs.AddChild(parent, {1, 1, 0x20001});
+    const Key child{PlayerTypes(0), incoming->id, Key::UNIT};
+    pairs.AddChild(parent, {PlayerTypes(0), air->id, ComponentID::DISTRICT});
+    pairs.AddChild(parent, {PlayerTypes(0), 0x70004, ComponentID::UNIT});
+    pairs.AddChild(parent, {PlayerTypes(0), ground->id, ComponentID::UNIT});
+    pairs.AddChild(parent, {PlayerTypes(1), 0x20001, ComponentID::UNIT});
     check(instance.GetAirUnitCount() == 1 && instance.GetAirUnits(list) && list.size() == 2 &&
-          list[0] == prefix && list[1] == Key{0, 1, air->id}, "owner slot lookup and current generation");
+          list[0] == prefix && list[1] == Key{PlayerTypes(0), air->id, Key::UNIT}, "owner slot lookup and current generation");
 
     ImprovementCapture sites{0, true, f.map, pairs};
     sites.districts.push_back({parent, d.plot, 1, false, true, true, false, false, 0, &d});
@@ -286,9 +289,9 @@ void aircraft() {
     adjust(incoming);
     check(pairs.GetParent(child) == pairs.invalid, "other formation class rejected");
     f.grants.types[0].formation_class = 0x31b700cb;
-    pairs.RemoveChild(parent, {0, 1, ground->id});
+    pairs.RemoveChild(parent, {PlayerTypes(0), ground->id, ComponentID::UNIT});
     adjust(ground);
-    check(pairs.GetParent({0, 1, ground->id}) == pairs.invalid, "land unit rejected");
+    check(pairs.GetParent({PlayerTypes(0), ground->id, ComponentID::UNIT}) == pairs.invalid, "land unit rejected");
     adjust(incoming);
     check(pairs.GetParent(child) == parent && instance.GetAirUnitCount() == 2 &&
           instance.GetAirUnits(list) && list.size() == 4 && list[2] == list[1] && list[3] == child,
@@ -300,16 +303,16 @@ void aircraft() {
     sites.definitions[0].air_slots = 1;
     auto* extra = add(0x70005, 1);
     adjust(extra);
-    check(pairs.GetParent({0, 1, extra->id}) == site.GetImprovementID(d.plot),
+    check(pairs.GetParent({PlayerTypes(0), extra->id, ComponentID::UNIT}) == site.GetImprovementID(d.plot),
           "full district falls through to improvement");
     TurnUnit first{roster.movement.units.at(ground->id), ground->health, ground->operations};
     TurnUnit last{roster.movement.units.at(air->id), air->health, air->operations};
     bases.units.push_back({first, nullptr, 1});
     bases.units.push_back({last, nullptr, 1});
-    f.grants.occupants.AddUnit({0, 1, ground->id}, f.p->location, 0, f.map);
-    f.grants.occupants.AddUnit({0, 1, air->id}, f.p->location, 0, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(0), ground->id, ComponentID::UNIT}, f.p->location, 0, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(0), air->id, ComponentID::UNIT}, f.p->location, 0, f.map);
     adjust(incoming);
-    check(pairs.GetParent(child) == Key{0, 1, air->id} && instance.GetAirUnitCount() == 1,
+    check(pairs.GetParent(child) == Key{PlayerTypes(0), air->id, Key::UNIT} && instance.GetAirUnitCount() == 1,
           "all eligible layer-zero carriers visited after full bases");
 }
 

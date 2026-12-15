@@ -405,7 +405,7 @@ void discovery() {
     };
     bool expected_first = true;
     m.visibility_changed = [&](const GameCore::Map::IInstance::Plot& p, Id player, GameCore::Player::ComponentID source, Id other, bool first) {
-        check(player == 0 && other == -1 && source == GameCore::Player::ComponentID{0, 1, unit.id} &&
+        check(player == 0 && other == -1 && source == GameCore::Player::ComponentID{GameCore::PlayerTypes(0), unit.id, GameCore::Player::ComponentID::UNIT} &&
               first == expected_first && f.visibility.GetVisibility(0).IsVisible(p.index),
               "source and first reveal reported after discovery");
         trace += 'V';
@@ -530,7 +530,7 @@ void movement_updates() {
     std::vector<Id> changes;
     f.visibility.effects.propagate = [&](Id, Id p, Visibility::State state, Index mask, bool,
                                           Id origin, Id range, GameCore::Player::ComponentID source) {
-        check(range == 2 && source == GameCore::Player::ComponentID{0, 1, unit.id}, "movement source and range");
+        check(range == 2 && source == GameCore::Player::ComponentID{GameCore::PlayerTypes(0), unit.id, GameCore::Player::ComponentID::UNIT}, "movement source and range");
         if (mask != 0xff) return;
         if (state == Visibility::State::visible) {
             check(origin == 61 && view.IsVisible(58), "new sight granted before old sight withdrawn");

@@ -4,11 +4,15 @@
 #include <array>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace GameCore::Map;
-using GameCore::Player::ComponentID;
 using GameCore::PlotCoord;
-constexpr ComponentID a{0, 1, 0x10000}, b{1, 1, 0x10000}, c{0, 3, 0x10000};
+const ComponentID a{PlayerTypes(0), 0x10000, ComponentID::UNIT};
+const ComponentID b{PlayerTypes(1), 0x10000, ComponentID::UNIT};
+const ComponentID c{PlayerTypes(0), 0x10000, ComponentID::DISTRICT};
 constexpr PlotCoord p{2, 1};
 constexpr unsigned high = 0x80000001u;
 
@@ -28,9 +32,9 @@ void components() {
           std::ranges::equal(v, std::array{b, a, c}), "full component identity and stable insertion");
     v.push_back(b);
     check(v.Remove(b) && std::ranges::equal(v, std::array{a, c, b}) &&
-          !v.Remove({0, 1, 0x20000}), "erase only the first exact match");
+          !v.Remove({PlayerTypes(0), 0x20000, ComponentID::UNIT}), "erase only the first exact match");
     const auto* local = v.data();
-    for (unsigned i = 0; i < 5; ++i) v.Add({0, 1, i});
+    for (unsigned i = 0; i < 5; ++i) v.Add({PlayerTypes(0), i, ComponentID::UNIT});
     check(v.size() == 8 && v.data() == local, "eight inline components");
     v.push_back(v.front());
     ComponentIDFixedVector copy(v), assigned;
@@ -39,6 +43,9 @@ void components() {
           copy.data() != v.data() && assigned.data() != v.data() && std::ranges::equal(assigned, copy),
           "growth and independent vector copies");
     v.Remove(a);
+    copy = v;
+    check(copy.size() == 8 && std::ranges::equal(copy, v), "shrink live component range");
+    copy = assigned;
     check(copy.size() == 9 && copy.front() == a && assigned.front() == a, "owned overflow blocks");
 }
 

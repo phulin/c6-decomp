@@ -28,6 +28,9 @@
 #include <limits>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 
@@ -286,7 +289,7 @@ void test_construction() {
 
     GameCore::Unit::Hero child;
     check(!child.GetUnit() && !child.IsHero() &&
-          child.GetOriginCityID() == GameCore::Player::ComponentID{-1,2,UINT32_MAX}, "unbound unit hero");
+          child.GetOriginCityID() == ComponentID{PlayerTypes(-1), UINT32_MAX, ComponentID::CITY}, "unbound unit hero");
     auto& unit = *f.grants.State(0).CreateAt(3);
     child.Initialize(unit);
     child.Set(2, f.m);
@@ -392,8 +395,8 @@ void test_lifecycle() {
           "player reads and writes the same hero component");
     p.SubscribeToSignals();
     m.SubscribeToSignals();
-    check(m.archive_id == GameCore::Player::ComponentID{-1,90,0}.GetBits() &&
-          p.archive_id == GameCore::Player::ComponentID{0,91,0}.GetBits() && p.discovery_project == 4,
+    check(m.archive_id == ComponentID{PlayerTypes(-1), 0, ComponentID::GAME_HEROESMANAGER}.GetBits() &&
+          p.archive_id == ComponentID{PlayerTypes(0), 0, ComponentID::PLAYER_HEROES}.GetBits() && p.discovery_project == 4,
           "component archive ownership and project resolution");
     s.player_initialized.Emit(&f.game.players[1]);
     check(p.order.empty(), "foreign initialization");
@@ -854,9 +857,9 @@ void test_rewards() {
     hero.Set(-1, m);
     check(!hero.IsHero() && unit.GetActionCharges() == 3, "clearing class preserves charges");
     hero.Set(0, m);
-    hero.SetOriginCityID({0,2,99});
+    hero.SetOriginCityID({PlayerTypes(0), 99, ComponentID::CITY});
     hero.SetOriginCityID({});
-    check(hero.GetOriginCityID() == GameCore::Player::ComponentID{0,2,99}, "invalid origin ignored");
+    check(hero.GetOriginCityID() == ComponentID{PlayerTypes(0), 99, ComponentID::CITY}, "invalid origin ignored");
     unit.operations.location = f.city.GetLocation();
     check(!m.TryPlaceHeroEpic({}, 0), "missing parent");
     m.classes[0].epic = 0;

@@ -279,7 +279,7 @@ bool CoastalRaid::CanRaidPlot(const Manager& manager, const Simulation::CoastalR
     const auto& unit = world.Actor(manager);
     const auto hostile = [&](Simulation::CoastalRaid::Id owner) { return world.pillage.at_war(unit.owner, owner); };
     bool civilian = false;
-    for (const auto key : grants.occupants.GetUnits(plot->location, unit.layer)) {
+    for (const auto& key : grants.occupants.GetUnits(plot->location, unit.layer)) {
         const auto* other = world.capture.lifetime.EditUnit(key);
         if (!other) continue;
         if (!hostile(other->owner)) return false;
@@ -465,7 +465,7 @@ void CoastalRaid::ExecuteRaid(Manager& manager, const Node& node, Simulation::Sk
     auto& grants = world.pillage.build.game.grants;
     auto& capture = world.capture;
     Simulation::CoastalRaid::Unit* victim = nullptr;
-    for (const auto key : grants.occupants.GetUnits(at, actor.layer)) {
+    for (const auto& key : grants.occupants.GetUnits(at, actor.layer)) {
         auto* other = capture.lifetime.EditUnit(key);
         if (other && !Simulation::Fortify::IsCombat(Simulation::CoastalRaid::mover(grants, *other)) && !other->operations.IsDelayedDeath() &&
             world.pillage.at_war(other->owner, actor.owner)) {

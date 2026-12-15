@@ -82,10 +82,10 @@ void tradeQueries() {
     const auto draws = f.gameplay.calls;
     GameCore::Player::CityID from, to;
     for (int v : {0, 65537, -1, -2, 11}) lua_pushinteger(L, v);
-    check(!lua::GetOriginAndDestination(L, 2, from, to) && from.GetPlayer() == -1, "short pair");
+    check(!lua::GetOriginAndDestination(L, 2, from, to) && from.GetPlayer() == GameCore::PlayerTypes(-1), "short pair");
     lua_pushnil(L);
-    check(lua::GetOriginAndDestination(L, 2, from, to) && from.GetPlayer() == 1 &&
-          from.GetID() == UINT32_MAX && to.GetPlayer() == -2 && to.GetID() == 11, "city ID widths");
+    check(lua::GetOriginAndDestination(L, 2, from, to) && from.GetPlayer() == GameCore::PlayerTypes(1) &&
+          from.GetID() == UINT32_MAX && to.GetPlayer() == GameCore::PlayerTypes(-2) && to.GetID() == 11, "city ID widths");
     lua_settop(L, 0);
     lua::PushVector(L, {16777217, -1});
     lua_setfield(L, lua::detail::globals, "values");

@@ -7,6 +7,9 @@
 #include <stdexcept>
 #include <string>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using Key = GameCore::Player::ComponentID;
@@ -33,7 +36,7 @@ struct Other {
 
 struct Fixture : Simulation::Movement::Reporter, Effects {
     static constexpr int start = 34;
-    static constexpr Key aircraft{2, 1, 17}, base{2, 0x46, start};
+    inline static const Key aircraft{PlayerTypes(2), 17, Key::UNIT}, base{PlayerTypes(2), start, Key::IMPROVEMENT};
     GameCore::Map::IInstance map{16, 8, false, false};
     GameCore::ObjectPairing::Manager pairs;
     ImprovementCapture capture{2, true, map, pairs};
@@ -47,7 +50,7 @@ struct Fixture : Simulation::Movement::Reporter, Effects {
     Context ctx{};
     GameCore::Pathfinder::ResultNodeArray cache;
     FormationState group{formation, map.GetPlotXY(start), [this](auto id) {
-        return id == aircraft.id ? &manager : nullptr;
+        return id == aircraft.GetID() ? &manager : nullptr;
     }};
     GameCore::Unit::Operations::Manager manager{moves, ops, &cache, ctx, *this, &group, &world};
     GameCore::Map::UnitContainer occupants;
@@ -72,7 +75,7 @@ struct Fixture : Simulation::Movement::Reporter, Effects {
         moves.layer = 1;
         moves.domain = formation.domain = 1;
         formation.members = {17};
-        occupants.AddUnit({2, 1, 17}, plane.location, moves.layer, map);
+        occupants.AddUnit({PlayerTypes(2), 17, ComponentID::UNIT}, plane.location, moves.layer, map);
         rules.end_plot = [&](int index) {
             return &end_plots.try_emplace(index, UnitEndPlot{index}).first->second;
         };
@@ -112,7 +115,7 @@ struct Fixture : Simulation::Movement::Reporter, Effects {
             const auto& residents = occupants.GetUnits(to, moves.layer);
             check(to == actor.operations.location && group.location == to &&
                   plane.plot->index == map.GetPlotIndex(to) &&
-                  std::ranges::find(residents, GameCore::Player::ComponentID{2, 1, 17}) != residents.end(),
+                  std::ranges::find(residents, ComponentID{PlayerTypes(2), 17, ComponentID::UNIT}) != residents.end(),
                   "all positions and the layer grid updated before reporting");
             trace.emplace_back("report");
         };
@@ -137,7 +140,7 @@ struct Fixture : Simulation::Movement::Reporter, Effects {
     }
 
     Key district(int plot, int slots = 1) {
-        Key key{2, 3, static_cast<unsigned>(plot)};
+        Key key{PlayerTypes(2), static_cast<unsigned>(plot), Key::DISTRICT};
         capture.districts.push_back({key, plot, slots});
         return key;
     }
@@ -162,7 +165,7 @@ struct Fixture : Simulation::Movement::Reporter, Effects {
 };
 
 void slots() {
-    CaptureDistrict district{{2, 3, 1}, 0, INT32_MAX};
+    CaptureDistrict district{{PlayerTypes(2), 1, ComponentID::DISTRICT}, 0, INT32_MAX};
     check(!district.IsMarkedForDelete() && district.GetAirSlots() == INT32_MAX, "district defaults");
     district.marked_for_delete = true;
     district.extra_air_slots = 1;
@@ -209,7 +212,7 @@ void inspect() {
     visit();
     f.capture.definitions[7].air_slots = 1;
     const auto key = site.GetImprovementID(36);
-    f.pairs.AddChild(key, {2,1,9});
+    f.pairs.AddChild(key, {PlayerTypes(2), 9, ComponentID::UNIT});
     visit();
     check(out == Locations{36}, "type occupation, visibility, distance, damage, owner and slots");
     f.pairs.MoveChild(key, f.aircraft);
@@ -253,8 +256,8 @@ void locations() {
     Other enemy{3, 91, f.map.GetPlotXY(34)};
     f.capture.plots[34].layer_zero = {&enemy.unit};
     check(f.locations() == Locations{36,35,35,37}, "origin occupation disqualifies every district");
-    f.pairs.AddChild({2,1,18}, {2,1,99});
-    f.pairs.MoveChild({2,1,19}, f.aircraft);
+    f.pairs.AddChild({PlayerTypes(2), 18, ComponentID::UNIT}, {PlayerTypes(2), 99, ComponentID::UNIT});
+    f.pairs.MoveChild({PlayerTypes(2), 19, ComponentID::UNIT}, f.aircraft);
     f.rules.units.back().definition_air_slots = 0;
     check(f.locations() == Locations{35,35,37}, "full carrier skipped except current parent");
     f.moves.base_moves = 0;
@@ -290,7 +293,7 @@ void try_rebase() {
           "live formation, location, completion and exhaustion");
     Fixture no_retry;
     no_retry.district(35, 0);
-    no_retry.pairs.MoveChild({2,3,35}, no_retry.aircraft);
+    no_retry.pairs.MoveChild({PlayerTypes(2), 35, ComponentID::DISTRICT}, no_retry.aircraft);
     no_retry.district(36);
     check(!no_retry.rules.TryReBase(&no_retry.air(), no_retry.map.GetPlot(34), true) &&
           no_retry.moves.remaining_q8 == 128 && !no_retry.notices, "no retry after first failure");
@@ -307,13 +310,13 @@ void rebase_unit() {
     f.rules.units.push_back({carrier.unit, nullptr, 1});
     f.rules.units.push_back({second.unit, nullptr, 1});
     site.layer_zero = {nullptr, &foreign.unit, &second.unit, &carrier.unit};
-    f.occupants.AddUnit({2, 1, 28}, to, 1, f.map);
-    f.occupants.AddUnit({2, 1, 77}, to, 0, f.map);
-    f.occupants.AddUnit({1, 1, 28}, to, 0, f.map);
-    f.occupants.AddUnit({2, 1, 29}, to, 0, f.map);
-    f.occupants.AddUnit({2, 1, 28}, to, 0, f.map);
+    f.occupants.AddUnit({PlayerTypes(2), 28, ComponentID::UNIT}, to, 1, f.map);
+    f.occupants.AddUnit({PlayerTypes(2), 77, ComponentID::UNIT}, to, 0, f.map);
+    f.occupants.AddUnit({PlayerTypes(1), 28, ComponentID::UNIT}, to, 0, f.map);
+    f.occupants.AddUnit({PlayerTypes(2), 29, ComponentID::UNIT}, to, 0, f.map);
+    f.occupants.AddUnit({PlayerTypes(2), 28, ComponentID::UNIT}, to, 0, f.map);
     const auto& ground = f.occupants.GetUnits(to);
-    check(ground.size() == 4 && ground[0].id == 77 && ground[2].id == 29,
+    check(ground.size() == 4 && ground[0].GetID() == 77 && ground[2].GetID() == 29,
           "default plot container lookup selects layer zero in map order");
     f.world.validate = [](const auto&, auto, auto, auto*, int, auto) { return 0; };
     check(f.rules.ReBaseUnit(f.air(), from, to, false) && f.pairs.GetParent(f.aircraft) == district &&
@@ -324,12 +327,12 @@ void rebase_unit() {
           f.notices == 1, "existing full parent succeeds without repairing");
     f.capture.districts[0].pillaged = true;
     check(f.rules.ReBaseUnit(f.air(), from, to, false) &&
-          f.pairs.GetParent(f.aircraft) == Key{2,1,29}, "use ground order for carriers");
+          f.pairs.GetParent(f.aircraft) == Key{PlayerTypes(2), 29, Key::UNIT}, "use ground order for carriers");
     f.rules.units.back().definition_air_slots = 0;
     check(f.rules.ReBaseUnit(f.air(), from, to, false) &&
-          f.pairs.GetParent(f.aircraft) == Key{2,1,29}, "carrier parent before positive slot test");
+          f.pairs.GetParent(f.aircraft) == Key{PlayerTypes(2), 29, Key::UNIT}, "carrier parent before positive slot test");
     f.pairs.MoveChild(f.base, f.aircraft);
-    f.pairs.AddChild({2,1,28}, {2,1,3});
+    f.pairs.AddChild({PlayerTypes(2), 28, ComponentID::UNIT}, {PlayerTypes(2), 3, ComponentID::UNIT});
     site.pillaged = true;
     check(f.rules.ReBaseUnit(f.air(), from, to, false) &&
           f.pairs.GetParent(f.aircraft) == site.GetImprovementID(37),
@@ -345,8 +348,8 @@ void placement() {
     check(!f.rules.MoveUnit(unit, {-1,0}) && !f.rules.PlaceUnit(unit, {-9999,0}) &&
           f.trace.empty() && f.moves.remaining_q8 == 128, "invalid destinations preserve movement");
     const auto from = f.plane.location;
-    f.occupants.RemoveUnit({2, 1, 17}, from, -1);
-    f.occupants.AddUnit({2, 1, 17}, from, 0, f.map);
+    f.occupants.RemoveUnit({PlayerTypes(2), 17, ComponentID::UNIT}, from, -1);
+    f.occupants.AddUnit({PlayerTypes(2), 17, ComponentID::UNIT}, from, 0, f.map);
     f.capture.plots[f.start].layer_zero.push_back(&f.plane);
     f.counts[f.start] = 1;
     check(f.rules.SetAirUnit(unit, to, 0xa, 0) == 1 && f.ops.needs_movement_completion &&
@@ -421,7 +424,7 @@ void carrier_move() {
     GameCore::Unit::Operations::Manager manager{carrier_moves, ops, &cache, context, f, &group, &f.world};
     group.find = [&](Simulation::Movement::Id id) { return id == 55 ? &manager : &f.manager; };
     f.capture.plots[38].layer_zero = {&carrier};
-    f.occupants.AddUnit({2, 1, 55}, to, 0, f.map);
+    f.occupants.AddUnit({PlayerTypes(2), 55, ComponentID::UNIT}, to, 0, f.map);
     f.rules.units.push_back({carrier, &manager, 1});
     const auto key = f.rules.units.back().GetComponentID();
     f.pairs.MoveChild(key, f.aircraft);

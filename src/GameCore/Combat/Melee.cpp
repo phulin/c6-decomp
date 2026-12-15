@@ -179,9 +179,9 @@ void Conquest::KillCaptureGarrisonUnits(const GameCore::Combat::Manager& world, 
     // Each capture can remove and replace entries in the live layer.
     const std::vector<GameCore::Player::ComponentID> ids(occupants.begin(), occupants.end());
     for (auto it = ids.rbegin(); it != ids.rend(); ++it) {
-        const auto player = grants.players.find(it->owner);
+        const auto player = grants.players.find(int(it->GetOwner()));
         if (player == grants.players.end()) continue;
-        auto* victim = player->second.FindByID(it->id);
+        auto* victim = player->second.FindByID(it->GetID());
         if (!victim || victim->owner != owner) continue;
         auto& other = world.actor(player->second.movement.units.at(victim->id));
         if (!try_capture) throw std::logic_error("missing garrison capture service");

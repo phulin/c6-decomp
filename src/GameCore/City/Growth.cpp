@@ -66,7 +66,7 @@ std::int32_t worker_yield(const WorkerInputs& inputs, std::int32_t plot,
 void SendPopulationReport(const GameCore::City::Instance& record, GameCore::Player::ComponentID target,
                           std::int32_t count, const PopulationEffects* effects = nullptr) {
     if (record.population_report) record.population_report(0x10419f1f, target, count);
-    if (effects && effects->report_population) effects->report_population({target.owner, target.id}, count);
+    if (effects && effects->report_population) effects->report_population({int(target.GetOwner()), target.GetID()}, count);
 }
 
 struct HappinessBand {

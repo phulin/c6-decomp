@@ -21,6 +21,9 @@
 #include <stdexcept>
 #include <tuple>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 
 using namespace Simulation;
@@ -163,7 +166,7 @@ void test_recorded_start() {
                std::ranges::count(f.events, std::tuple{starting_unit, owner, Id(second)}) == 1,
                "extra starting signal only after first major");
         expect(std::ranges::equal(f.grants.occupants.GetUnits(start),
-            std::vector<GameCore::Player::ComponentID>{{std::int16_t(owner), 1, first}}) &&
+            std::vector<ComponentID>{{PlayerTypes(owner), first, ComponentID::UNIT}}) &&
             f.grants.layer_zero_counts.at(f.map.GetPlotIndex(start)) == 1 &&
             f.grants.layer_zero_counts.at(f.map.GetPlotIndex(warrior)) == 1,
             "warrior removed from start");
@@ -1470,11 +1473,11 @@ void test_placement_reports() {
     auto& source = f.tiles[f.map.GetPlotIndex(center)];
     auto& destination = f.tiles[f.map.GetPlotIndex(west)];
     source.city = source.district = true;
-    source.owning_city = {0, 2, 18};
+    source.owning_city = {PlayerTypes(0), 18, ComponentID::CITY};
     destination.district = true;
-    destination.district_id = {1, 3, 25};
-    destination.owning_city = {1, 2, 39};
-    g.placement.city_unit_changed = [&](GameCore::Player::ComponentID city) { order.push_back(city.id); };
+    destination.district_id = {PlayerTypes(1), 25, ComponentID::DISTRICT};
+    destination.owning_city = {PlayerTypes(1), 39, ComponentID::CITY};
+    g.placement.city_unit_changed = [&](GameCore::Player::ComponentID city) { order.push_back(city.GetID()); };
     g.check_siege = [&](PlotCoord, Id) { order.push_back(3); };
     g.placement.rule_60 = [&](GameCore::Unit::Instance&, PlotCoord p) { expect(p == west, "destination"); order.push_back(4); };
     g.placement.rule_68 = [&](GameCore::Unit::Instance&, PlotCoord) { order.push_back(5); };
@@ -1488,13 +1491,13 @@ void test_placement_reports() {
            !unit.operations.GetNeedsMovementCompletion(), "arrival identity, siege, departure and rule order");
     g.placement.rule_60 = g.placement.diplomacy = {};
     g.placement.parent = [&](GameCore::Player::ComponentID key) {
-        expect(key == GameCore::Player::ComponentID{0, 1, first}, "aircraft pairing query");
-        return GameCore::Player::ComponentID{0, 1, 40};
+        expect(key == ComponentID{PlayerTypes(0), first, ComponentID::UNIT}, "aircraft pairing query");
+        return ComponentID{PlayerTypes(0), 40, ComponentID::UNIT};
     };
     moving.domain = 1;
     reports.clear();
     expect(g.Set(unit, center, 14) == 1 && reports.size() == 4 && reports[1].event == 0xbe121408 &&
-           reports[1].parent == GameCore::Player::ComponentID{0, 1, 40} && reports[2].event == 0x89facdc3 &&
+           reports[1].parent == ComponentID{PlayerTypes(0), 40, ComponentID::UNIT} && reports[2].event == 0x89facdc3 &&
            reports[3].event == 0x4ce3627a, "aircraft parent, city arrival and district departure");
     expect(reports[1].moved &&
            std::get<GameCore::Player::ComponentID>(reports[1].moved->Get().at(0xc02eac8a)) == *reports[1].parent &&
@@ -1522,7 +1525,7 @@ void test_restore_visibility() {
     auto& moving = g.State(0).movement.units.at(unit.id);
     std::vector<PlacementReport> reports;
     g.placement.report = [&](const GameCore::Unit::Instance& subject, const PlacementReport& report) {
-        expect(&subject == &unit && report.target == GameCore::Player::ComponentID{0, 1, unit.id},
+        expect(&subject == &unit && report.target == ComponentID{PlayerTypes(0), unit.id, ComponentID::UNIT},
                "restore reports use unit component");
         reports.push_back(report);
     };
@@ -1600,7 +1603,7 @@ void test_water_search() {
     };
     expect(g.FindAlternateLocation(*ship, center, 1, true)->location == east,
         "closest water area for sea origin on land");
-    g.occupants.AddUnit({1, 1, first}, east, 0, f.map);
+    g.occupants.AddUnit({PlayerTypes(1), first, ComponentID::UNIT}, east, 0, f.map);
     PlotCoord result = invalid;
     expect(g.IsValidLocation(*ship, center, 0x10, &result, 1) == 2 && result == west &&
         !g.IsValidLocation(*ship, center, 0x10, nullptr, 1), "foreign unit and absent result");

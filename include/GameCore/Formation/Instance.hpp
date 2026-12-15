@@ -20,7 +20,7 @@ using UnitLifetime::Component;
 
 inline constexpr Hash enter = 0xc9903c80, exit_formation = 0xfcfe4c4d,
     form_corps = 0x1d13421d, form_army = 0xae2337d1, candidates = 0x1525901c;
-inline constexpr Component no_unit{-1, 1, UINT32_MAX};
+inline const Component no_unit{GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::UNIT};
 
 struct Unit0 {
     Component target;

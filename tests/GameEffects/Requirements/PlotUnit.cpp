@@ -16,6 +16,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation::Requirements;
 using Plot = GameCore::Map::IInstance::Plot;
@@ -81,7 +84,7 @@ struct Fixture : Simulation::Test::ConstructionFixture {
         auto& state = grants.State(owner);
         auto& result = state.units.try_emplace(id, PlotUnit{owner, type, id}).first->second;
         result.operations.location = at->location;
-        grants.occupants.AddUnit({std::int16_t(owner), 1, id}, at->location, layer, map);
+        grants.occupants.AddUnit({PlayerTypes(owner), id, ComponentID::UNIT}, at->location, layer, map);
         state.movement.units[id].combat = 1;
         return result;
     }
@@ -252,7 +255,7 @@ void embarked() {
     check(leaf.Initialize(f.params) && leaf.TestPlot(nullptr) == GameEffects::RequirementState::NeverMet &&
           leaf.GetState() == GameEffects::RequirementState::NeverMet, "no unit count");
     f.grants.layer_zero_counts[f.p->index] = 1;
-    f.grants.occupants.AddUnit({0, 1, 9}, f.p->location, 0, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(0), 9, ComponentID::UNIT}, f.p->location, 0, f.map);
     f.grants.State(0).movement.units[9].embarked = true;
     f.moved(f.a);
     check(leaf.GetState() == GameEffects::RequirementState::NeverMet && leaf.TestPlot(f.p) == GameEffects::RequirementState::NotMet,
@@ -356,7 +359,7 @@ void unit_types() {
     f.a.operations.location = f.p->location;
     f.args.layer_q8 = 7 * 256 + 1;
     f.grants.State(2).build_units[1] = 2;
-    f.grants.occupants.AddUnit({2, 1, 77}, f.p->location, 7, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(2), 77, ComponentID::UNIT}, f.p->location, 7, f.map);
     auto& center = f.place(2, 5, 1, f.p, 7);
     f.place(2, 6, 2, f.neighbor(1), 7);
     check(adj.Initialize(f.params) && same.Initialize(f.params) && !adj.IsMet() && !same.IsMet(),

@@ -4023,11 +4023,11 @@ std::optional<FixedPoint> airUnitBonus(const Definition::Unit& row, const City::
     const auto* creation = work.creation;
     if (!creation || !creation->pairing || !base->GetPlot(districts->world.map)) return std::nullopt;
     const auto key = base->GetComponentID(districts->world);
-    if (!key.IsValid() || key.owner != city.GetOwner()) return std::nullopt;
+    if (!key.IsValid() || int(key.GetOwner()) != city.GetOwner()) return std::nullopt;
     const auto occupied = static_cast<int>(creation->pairing->GetChildren(key).size());
     if (!occupied) return FixedPoint{30};
     const auto* sites = creation->district_map;
-    const auto* site = sites ? sites->GetDistrict(key.owner, key.id) : nullptr;
+    const auto* site = sites ? sites->GetDistrict(int(key.GetOwner()), key.GetID()) : nullptr;
     if (!site || site->key != key) return std::nullopt;
     const int slots = site->GetAirSlots();
     if (occupied >= slots) return FixedPoint{};
@@ -12417,7 +12417,7 @@ FixedPoint ValueManager::CityCaptureValue(const Player::CityID& city, FixedPoint
                                          const Player::Instance& player, bool ignoreDefenses, bool checkStartingPoint) {
     const auto* game = player.game;
     if (!game || !player.external_targets || unsigned(city.GetOwner()) >= game->players.size()) return {};
-    const auto* enemy = game->GetPlayer(city.GetOwner());
+    const auto* enemy = game->GetPlayer(int(city.GetOwner()));
     const auto& knowledge = player.GetTargets().GetKnowledgeBase();
     const auto* target = knowledge.GetKnownCity(city);
     if (!target) return {}; // max(INVALID_PV, 0)
@@ -16118,13 +16118,13 @@ GameCore::FixedPoint ValueManager::WarValue(GameCore::FixedPoint discountRate, i
     bool found = false;
     FixedPoint value{};
     for (const auto& target : targets) {
-        if (target.TargetId.GetOwner() != int(opponent) ||
+        if (int(target.TargetId.GetOwner()) != int(opponent) ||
             (target.TargetType != indices.TARGET_CIVILIAN && target.TargetType != indices.TARGET_NEUTRAL_CIVILIAN))
             continue;
         if (!game.grants) continue;
         const auto owner = game.grants->players.find(int(opponent));
         if (owner == game.grants->players.end()) continue;
-        const auto* unit = owner->second.FindByID(target.TargetId.id);
+        const auto* unit = owner->second.FindByID(target.TargetId.GetID());
         if (!unit || unit->operations.IsDelayedDeath()) continue;
         found = true;
         const auto* row = Definitions::GetUnitDefinitions().At(unit->GetType());

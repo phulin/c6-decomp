@@ -66,7 +66,7 @@ bool clans_active(const GameCore::Barbarian::Manager& manager) {
 Int last_owner(const NpcGame& game, PlotCoord location) {
     if (!game.occupants) throw std::invalid_argument("missing unit occupancy");
     const auto& units = game.occupants->GetUnits(location);
-    return units.empty() ? -1 : units.back().owner;
+    return units.empty() ? -1 : int(units.back().GetOwner());
 }
 
 constexpr UInt none = 0xffffffff;
@@ -862,11 +862,11 @@ bool Instance::NearbyTarget(const Player::Instance& owner, const AI::AiTarget& t
     if (target.TargetType != owner.GetTargets().resolve("TARGET_HIGH_PRIORITY_UNIT")) return false;
     const auto& key = target.TargetId;
     auto& world = *owner.game;
-    if (!key.IsValid() || unsigned(key.GetPlayer()) >= world.players.size() || !world.GetPlayer(key.GetPlayer()))
+    if (!key.IsValid() || unsigned(key.GetPlayer()) >= world.players.size() || !world.GetPlayer(int(key.GetPlayer())))
         return false;
     // CManager::GetUnit (0x2c15810) follows the current recycled slot.
     auto& players = world.grants->players;
-    const auto it = players.find(key.GetPlayer());
+    const auto it = players.find(int(key.GetPlayer()));
     auto* unit = it == players.end() ? nullptr : it->second.FindByID(key.GetID());
     return unit && world.map->GetPlotDistance(unit->GetLocation(), location) < 6;
 }
@@ -2391,7 +2391,7 @@ void Manager::InitArchive() {
     0x201dc52: ret
     */
     if (owner->IsParticipant()) {
-        const Player::ComponentID id{static_cast<short>(owner->GetID()), 0x40, 0};
+        const Player::ComponentID id{GameCore::PlayerTypes(owner->GetID()), 0, Player::ComponentID::AI_CONTROL_MANAGER};
         m_syncArchive.SetID(id.GetBits());
     } else {
         m_syncArchive.SetID(UINT32_MAX);
@@ -3945,7 +3945,7 @@ const City::Instance* Instance::GetNearestPlayerCity(int iMaxDistance, PlayerTyp
     for (const auto* list : {&scouted, &raided}) {
         for (const auto& key : *list) {
             if (eOwner != PlayerTypes{-1} && key.owner != int(eOwner)) continue;
-            const Player::ComponentID id{static_cast<std::int16_t>(key.owner), 2, key.id};
+            const Player::ComponentID id{GameCore::PlayerTypes(key.owner), key.id, Player::ComponentID::CITY};
             const auto* city = City::CManager::GetCity(id, builder);
             if (!city) continue;
             const int distance = builder.yields.map.GetPlotDistance(city->GetLocation(), camp);

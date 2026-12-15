@@ -994,18 +994,12 @@ void Codec::ReadPromote(std::istream& in, GameCore::Unit::Commands::Promote::Cla
 
 // Linux XP2 RVA 0x2c9adc0
 void Codec::WriteUnitID(std::ostream& out, const GameCore::Player::ComponentID& target) {
-    wire::Write(out, target.owner);
-    wire::Write(out, target.type);
-    wire::Write(out, target.id);
+    wire::Write(out, target);
 }
 
 // Linux XP2 RVA 0x2c9ae20
 void Codec::ReadUnitID(std::istream& in, GameCore::Player::ComponentID& target) {
-    GameCore::Player::ComponentID next;
-    wire::Read(in, next.owner);
-    wire::Read(in, next.type);
-    wire::Read(in, next.id);
-    target = next;
+    wire::Read(in, target);
 }
 
 // Linux XP2 RVA 0x2d51e50
@@ -1095,8 +1089,7 @@ std::istream& Codec::ReadRequest(std::istream& in, GameCore::Unit::Commands::Req
 
 // Linux XP2 RVA 0x2d28710
 void Codec::PutInBufferBody(std::ostream& out, const GameCore::Messages::UnitCommand& message) const {
-    wire::Write(out, GameCore::Player::ComponentID{static_cast<std::int16_t>(message.owner),
-                                        message.component_type, message.unit});
+    wire::Write(out, GameCore::Player::ComponentID{GameCore::PlayerTypes(message.owner), message.unit, GameCore::Player::ComponentID::Type(message.component_type)});
     WriteRequest(out, message.request);
 }
 
@@ -1104,9 +1097,9 @@ void Codec::PutInBufferBody(std::ostream& out, const GameCore::Messages::UnitCom
 void Codec::SetFromBufferBody(std::istream& in, GameCore::Messages::UnitCommand& message) const {
     GameCore::Player::ComponentID target;
     wire::Read(in, target);
-    message.owner = target.owner;
-    message.component_type = target.type;
-    message.unit = target.id;
+    message.owner = int(target.GetOwner());
+    message.component_type = target.GetType();
+    message.unit = target.GetID();
     ReadRequest(in, message.request);
 }
 

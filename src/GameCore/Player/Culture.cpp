@@ -129,7 +129,7 @@ Culture::~Culture() = default;
 
 // Linux XP2 RVA 0x2977680
 Culture::Culture(Simulation::Civics::Int speed_percent)
-    : archive_id(GameCore::Player::ComponentID{-1, 5, 0}.GetBits()), economic_(speed_percent) {
+    : archive_id(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_CULTURE}.GetBits()), economic_(speed_percent) {
     (void)economic_.AdjustForGameSpeed(0);
 }
 

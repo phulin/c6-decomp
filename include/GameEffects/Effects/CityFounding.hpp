@@ -207,7 +207,7 @@ private:
     GameCore::City::Placement& world_;
     std::shared_ptr<GameEffects::PlotYields> signal_owner_;
     GameEffects::PlotYields* m_PlotYields = nullptr;
-    GameCore::Player::ComponentID m_CityId{-1, 0, UINT32_MAX};
+    GameCore::Player::ComponentID m_CityId{};
     GameCore::Message::Handle m_OnPlotYieldsCollectionItemAddedEventHandle;
 };
 

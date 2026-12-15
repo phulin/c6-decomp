@@ -354,7 +354,7 @@ Simulation::Modifiers::Id DynamicModifier::GetInstanceId() const { return m_id.m
 // Linux XP2 RVA 0x23334f0
 void DynamicModifier::SetInstanceId(Simulation::Modifiers::Id id) {
     m_id.edit() = id;
-    m_syncArchive.SetID(GameCore::Player::ComponentID{-1, 0x45, static_cast<unsigned>(id)}.GetBits());
+    m_syncArchive.SetID(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), static_cast<unsigned>(id), GameCore::Player::ComponentID::MODIFIER_DYNAMIC}.GetBits());
     m_syncArchive.getHeader().SetPriority(7);
     m_syncArchive.debug_full_payload_delta_union = true;
     m_Owner.edit()->MarkAsOwner(GetInstanceId());
@@ -1102,7 +1102,7 @@ FAutoArchive * ModifierSystem::CreateDynamicModifier(FAutoArchiveHeader & archiv
 
 // Linux XP2 RVA 0x23306a0
 bool ModifierSystem::DestroyDynamicModifier(FAutoArchiveHeader& destroyArchive) {
-    const auto id = std::bit_cast<GameCore::Player::ComponentID>(destroyArchive.GetID()).GetID();
+    const auto id = GameCore::Player::ComponentID{destroyArchive.GetID()}.GetID();
     auto modifier = GameCore::Context::Globals::GetGame()->effects->GetModifierSystem().GetModifier(
         std::bit_cast<int>(id));
     if (!modifier) return false;

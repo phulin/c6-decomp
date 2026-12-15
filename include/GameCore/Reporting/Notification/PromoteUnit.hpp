@@ -14,7 +14,7 @@ struct Manager;
 struct PoolType;
 
 struct PromoteUnit {
-    GameCore::Player::ComponentID target{-1, 0, UINT32_MAX};
+    GameCore::Player::ComponentID target{};
     std::vector<GameCore::Player::ComponentID> units{};
     [[nodiscard]] const GameCore::Player::ComponentID& GetTarget() const noexcept;
     void SetTarget(const GameCore::Player::ComponentID&) noexcept;

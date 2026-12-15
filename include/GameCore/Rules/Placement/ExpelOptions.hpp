@@ -17,7 +17,7 @@ struct ExpelOptions {
     std::int32_t mode, filter, reason;
     Failure failure{};
     Check check{};
-    GameCore::Player::ComponentID expeller{-1, 0, UINT32_MAX}, expelled{-1, 0, UINT32_MAX};
+    GameCore::Player::ComponentID expeller{}, expelled{};
     ExpelOptions();
     void SetExpeller(GameCore::Player::ComponentID);
     void SetFailureAction(std::int32_t);

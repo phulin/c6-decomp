@@ -133,8 +133,8 @@ bool TradeRouteBetweenAllianceMembers::OnInitialize(const RequirementParameters&
     bool matched = false;
     if (alliance && route) {
         const auto [first, second, type] = alliance->GetAlliance();
-        const auto from = route->GetOriginCity().GetOwner();
-        const auto to = route->GetDestinationCity().GetOwner();
+        const auto from = int(route->GetOriginCity().GetOwner());
+        const auto to = int(route->GetDestinationCity().GetOwner());
         matched = (from == int(first) && to == int(second)) || (from == int(second) && to == int(first));
     }
     SetState(matched ? RequirementState::AlwaysMet : RequirementState::NeverMet);
@@ -152,8 +152,8 @@ bool TradeRouteBetweenEmergencyMemberAndTarget::OnInitialize(const RequirementPa
     const auto* route = parameters.Subject ? parameters.Subject->QueryInterface<ITradeRouteInterface>() : nullptr;
     bool matched = false;
     if (emergency && route) {
-        const auto from = route->GetOriginCity().GetOwner();
-        const auto to = route->GetDestinationCity().GetOwner();
+        const auto from = int(route->GetOriginCity().GetOwner());
+        const auto to = int(route->GetDestinationCity().GetOwner());
         matched = from != to && emergency->ContainsPlayerID(from) && emergency->ContainsPlayerID(to) &&
                   (emergency->GetTarget() == from || emergency->GetTarget() == to);
     }
@@ -172,8 +172,8 @@ bool TradeRouteBetweenEmergencyMembers::OnInitialize(const RequirementParameters
     const auto* route = parameters.Subject ? parameters.Subject->QueryInterface<ITradeRouteInterface>() : nullptr;
     bool matched = false;
     if (emergency && route) {
-        const auto from = route->GetOriginCity().GetOwner();
-        const auto to = route->GetDestinationCity().GetOwner();
+        const auto from = int(route->GetOriginCity().GetOwner());
+        const auto to = int(route->GetDestinationCity().GetOwner());
         matched = from != to && emergency->ContainsPlayerID(from) && emergency->ContainsPlayerID(to) &&
                   emergency->GetTarget() != from && emergency->GetTarget() != to;
     }
@@ -191,7 +191,7 @@ bool TradeRouteDestinationIsCityState::OnInitialize(const RequirementParameters&
     const auto* route = parameters.Subject ? parameters.Subject->QueryInterface<ITradeRouteInterface>() : nullptr;
     const auto* world = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(route);
     const auto* game = world ? world->GetInitializer() : nullptr;
-    const auto owner = route ? route->GetDestinationCity().GetOwner() : -1;
+    const auto owner = route ? int(route->GetDestinationCity().GetOwner()) : -1;
     const bool minor = game && unsigned(owner) <= Simulation::Initialization::Initializer::scratch_id &&
         game->GetPlayerToIndex()[owner] != -1 && game->IsMinor(owner);
     SetState(minor ? RequirementState::AlwaysMet : RequirementState::NeverMet);

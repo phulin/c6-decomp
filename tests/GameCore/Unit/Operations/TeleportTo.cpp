@@ -10,6 +10,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using namespace Simulation::TeleportOperations;
@@ -86,7 +89,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
             rules.occupants = [&](PlotCoord pos, Id layer) -> Simulation::Movement::Occupants {
                 occupants.clear();
                 for (auto key : grants.occupants.GetUnits(pos, layer))
-                    occupants.push_back(&roster.units.at(key.id));
+                    occupants.push_back(&roster.units.at(key.GetID()));
                 return occupants;
             };
             return rules;
@@ -108,7 +111,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
         hooks.report_move = [&](auto& actor, PlotCoord) {
             const auto dest = actor.operations.location;
             check(actor.formation->location == dest &&
-                  grants.occupants.IsUnitAt({0, 1, actor.context.unit_id}, dest.x, dest.y, actor.unit.layer),
+                  grants.occupants.IsUnitAt({PlayerTypes(0), actor.context.unit_id, ComponentID::UNIT}, dest.x, dest.y, actor.unit.layer),
                   "map membership and formation changed before report");
             moved.push_back(actor.context.unit_id);
             order.push_back(2);
@@ -175,7 +178,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
     }
 
     GameCore::Player::ComponentID district(Id index, Id slots = 1) {
-        const GameCore::Player::ComponentID key{0, 3, Hash(index)};
+        const ComponentID key{PlayerTypes(0), Hash(index), ComponentID::DISTRICT};
         capture.districts.push_back({key, index, slots});
         keys.at(index) = key;
         districts.players[0] = capture.districts;
@@ -440,7 +443,7 @@ void lookup() {
     auto& tile = f.yields.plots.at(f.remote);
     check(IsCity(tile, f.defs) && !IsCity(f.yields.plots.at(f.harbor), f.defs), "city attributes");
     tile.city_id = 0xfffe002a;
-    check(GetOwningCity(tile) == GameCore::Player::ComponentID{0, 2, tile.city_id} &&
+    check(GetOwningCity(tile) == ComponentID{PlayerTypes(0), tile.city_id, ComponentID::CITY} &&
           f.state.GetCity(away) == GetOwningCity(tile), "owning city component");
     const auto& player = f.cities.players.at(0);
     check(FindSlot(player.cities, 42) == &f.city && !FindSlot(player.cities, UINT32_MAX) &&
@@ -530,7 +533,7 @@ void placement() {
         check(&subject == &unit && deployed && subject.health.embarked == embarked &&
               land.unit.embarked == embarked && !land.operations.needs_movement_completion &&
               f.units.at(unit.id).location == subject.operations.location &&
-              f.grants.occupants.IsUnitAt({0, 1, unit.id}, subject.operations.location.x,
+              f.grants.occupants.IsUnitAt({PlayerTypes(0), unit.id, ComponentID::UNIT}, subject.operations.location.x,
                                          subject.operations.location.y, 0),
               "embark listener sees completion, movement, health, turn view and layer");
         f.order.push_back(embarked ? 8 : 9);
@@ -567,8 +570,8 @@ void ocean_start() {
     auto& patrol = f.add(1, port);
     patrol.unit.activity = ops::intercept;
     const auto parent = f.air.units[0].GetComponentID();
-    f.pairs.AddChild(parent, {0, 3, 1});
-    f.pairs.AddChild(parent, {0, 1, 999});
+    f.pairs.AddChild(parent, {PlayerTypes(0), 1, ComponentID::DISTRICT});
+    f.pairs.AddChild(parent, {PlayerTypes(0), 999, ComponentID::UNIT});
     f.pairs.AddChild(parent, f.air.units[2].GetComponentID());
     f.pairs.AddChild(parent, f.air.units[3].GetComponentID());
     f.ocean();
@@ -674,10 +677,10 @@ void city_gates() {
           f.results.arrays.at(targets) == Rebase::Locations{Hash(f.remote)}, "city list");
     a.unit.domain = 0;
     check(handler.IsValidTeleportDestination(&a, port), "naval district");
-    f.capture.districts.at(1).key.owner = 1;
+    f.capture.districts.at(1).key.SetOwner(PlayerTypes(1));
     check(!handler.IsValidTeleportDestination(&a, port), "foreign district");
-    f.capture.districts.at(1).key.owner = 0;
-    const std::vector<CaptureDistrict> extra{{{1, 3, 5}, -1, 0}, {{1, 3, 6}, f.harbor, 0}};
+    f.capture.districts.at(1).key.SetOwner(PlayerTypes(0));
+    const std::vector<CaptureDistrict> extra{{{PlayerTypes(1), 5, ComponentID::DISTRICT}, -1, 0}, {{PlayerTypes(1), 6, ComponentID::DISTRICT}, f.harbor, 0}};
     f.districts.players[1] = extra;
     check(alt.CanStart(a, {}, home, false, &f.results) &&
           f.results.arrays.at(targets) == Rebase::Locations{Hash(f.harbor), Hash(f.remote), Hash(f.harbor)},
@@ -743,11 +746,11 @@ void rebase_gates() {
     district.pillaged = true;
     check(!check_dest(), "pillaged district");
     district.pillaged = false;
-    f.pairs.AddChild(base, {0, 1, 717});
+    f.pairs.AddChild(base, {PlayerTypes(0), 717, ComponentID::UNIT});
     check(!check_dest(), "full district");
     a.unit.activity = ops::intercept;
     check(check_dest() && !check_list(), "intercept override for full base");
-    f.pairs.RemoveChild(base, {0, 1, 717});
+    f.pairs.RemoveChild(base, {PlayerTypes(0), 717, ComponentID::UNIT});
     f.pairs.AddChild(base, f.air.units.front().GetComponentID());
     a.unit.activity = ops::awake;
     check(!check_dest() && check_list(), "current parent on explicit vs list path");
@@ -763,7 +766,7 @@ void rebase_gates() {
     auto& carrier = f.add(0, away);
     f.air.units.back().definition_air_slots = 1;
     check(check_dest(), "carrier slot");
-    f.pairs.AddChild({0, 1, carrier.context.unit_id}, {0, 1, 99});
+    f.pairs.AddChild({PlayerTypes(0), carrier.context.unit_id, ComponentID::UNIT}, {PlayerTypes(0), 99, ComponentID::UNIT});
     check(!check_dest(), "full carrier");
     f.pairs.Reset();
     f.air.units.back().definition_air_slots = 0;

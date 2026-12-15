@@ -12,6 +12,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using Simulation::Test::CultureRows::Location;
 
@@ -95,7 +98,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         grants.CreateFormation(unit());
         unit().operations.location = location;
         unit().citizen_name = 0;
-        grants.occupants.AddUnit({0, 1, actor_id}, location, 0, map);
+        grants.occupants.AddUnit({PlayerTypes(0), actor_id, ComponentID::UNIT}, location, 0, map);
         grants.layer_zero_counts[44] = 1;
         cities.plots.resize(map.GetPlotCount());
         defs.features = {{0x5001, true}, {0x5002, true}};
@@ -368,7 +371,7 @@ void park_reports() {
           moved.plots.front() == 1 && source.plots.front() == 4, "park copy and move");
     GameCore::Game::ParkData empty;
     check(empty.founder == GameCore::PlayerTypes{-1} && empty.turn == -1 && empty.plots.empty() && !empty.name.GetLength() &&
-          empty.GetID() == GameCore::Player::ComponentID{-1, 0x48, 0}, "empty park identity");
+          empty.GetID() == ComponentID{PlayerTypes(-1), 0, ComponentID::GAME_NATIONALPARKS}, "empty park identity");
     f.game.local_observer = 1;
     f.processor.local_player = 0;
     auto& view = f.sight.EditVisibility(1);
@@ -391,10 +394,10 @@ void park_reports() {
           parks.RestoreVisibility(nullptr) && reports.empty(), "absent park suppressed");
     parks.DesignatePark(0, base);
     const auto* park = parks.GetAtIndex(0);
-    const GameCore::Player::ComponentID id{0, 0x48, 24};
+    const ComponentID id{PlayerTypes(0), 24, ComponentID::GAME_NATIONALPARKS};
     check(park && park->GetID() == id && parks.GetCount() == 1 && !parks.GetAtIndex(1) &&
           parks.FindParkID(id) == park && parks.GetAtLocation(location) == park &&
-          !parks.FindParkID({0, 0, 24}) && !parks.FindParkID({-1, 0x48, 24}) &&
+          !parks.FindParkID({PlayerTypes(0), 24, ComponentID::UNDEFINED}) && !parks.FindParkID({PlayerTypes(-1), 24, ComponentID::GAME_NATIONALPARKS}) &&
           parks.GetNationalParkName({1, 1}).empty(), "base index and founder identify park");
     using Visibility::State;
     const std::vector<ParkReport> expected{
@@ -450,8 +453,8 @@ void park_removal() {
     check(parks.GetCount() == 3 && reports.empty(), "absent plot");
     parks.RemovePark(44);
     check(reports == std::vector<ParkReport>{
-              {ParkEvent::removing, location, {0, 0x48, 24}, 2},
-              {ParkEvent::removed, base, {0, 0x48, 24}, 1}} &&
+              {ParkEvent::removing, location, {PlayerTypes(0), 24, ComponentID::GAME_NATIONALPARKS}, 2},
+              {ParkEvent::removed, base, {PlayerTypes(0), 24, ComponentID::GAME_NATIONALPARKS}, 1}} &&
           parks.GetCount() == 2 && parks.GetAtIndex(0)->plots.front() == 26, "corner then base");
     for (Id index : diamond) check(!f.build.tiles[index].national_park, "builder unlocked");
     reports.clear();
@@ -459,10 +462,10 @@ void park_removal() {
     check(parks.GetCount() == 2 && reports.empty(), "matching city ID with wrong owner");
     parks.RemoveParks(f.city(1));
     check(reports == std::vector<ParkReport>{
-              {ParkEvent::removing, {6, 2}, {1, 0x48, 26}, 1},
-              {ParkEvent::removing, {8, 2}, {1, 0x48, 28}, 1},
-              {ParkEvent::removed, {6, 2}, {1, 0x48, 26}, 1},
-              {ParkEvent::removed, {8, 2}, {1, 0x48, 28}, 1}} &&
+              {ParkEvent::removing, {6, 2}, {PlayerTypes(1), 26, ComponentID::GAME_NATIONALPARKS}, 1},
+              {ParkEvent::removing, {8, 2}, {PlayerTypes(1), 28, ComponentID::GAME_NATIONALPARKS}, 1},
+              {ParkEvent::removed, {6, 2}, {PlayerTypes(1), 26, ComponentID::GAME_NATIONALPARKS}, 1},
+              {ParkEvent::removed, {8, 2}, {PlayerTypes(1), 28, ComponentID::GAME_NATIONALPARKS}, 1}} &&
           signals == std::vector<PlotCoord>{base, {6, 2}, {8, 2}} &&
           !parks.GetCount() && !f.build.tiles[46].national_park, "two-pass city removal in park order");
 }

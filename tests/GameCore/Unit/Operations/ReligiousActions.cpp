@@ -94,7 +94,7 @@ struct Scenario : Fixture {
     }
 
     void Send(Id owner, Hash unit_id, ops::Event event) override {
-        reported.push_back({std::int16_t(owner), 1, unit_id});
+        reported.push_back({GameCore::PlayerTypes(owner), unit_id, GameCore::Player::ComponentID::UNIT});
         Fixture::Send(owner, unit_id, event);
     }
     void PlayerSignal(Id source, Id, Id) override { responsible.push_back(source); }
@@ -197,7 +197,7 @@ void healing() {
     auto& other = f.target(1, 2);
     auto& weak = f.target(1, 1);
     f.moving(weak).religious_strength = 0;
-    f.grants.occupants.AddUnit({1, 1, 455}, center, 3, f.map);
+    f.grants.occupants.AddUnit({GameCore::PlayerTypes(1), 455, GameCore::Player::ComponentID::UNIT}, center, 3, f.map);
     auto& different_layer = *f.grants.InitUnit(0, warrior, center);
     f.moving(different_layer).religion = 1;
     f.moving(different_layer).religious_strength = 50;

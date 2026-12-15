@@ -42,8 +42,8 @@ bool KillEmergencyTargetSpyInCity::Apply(GameCore::Rules::Espionage::Shared::Ins
     if (!event) return true;
     auto& roster = Simulation::SpyOperations::grants(world);
     for (auto entry : roster.occupants.GetUnits(city.identity.location, 2)) {
-        if (entry.owner == -1 || entry.id == UINT32_MAX) continue;
-        const auto* unit = roster.players.at(entry.owner).FindByID(entry.id);
+        if (int(entry.GetOwner()) == -1 || entry.GetID() == UINT32_MAX) continue;
+        const auto* unit = roster.players.at(int(entry.GetOwner())).FindByID(entry.GetID());
         if (unit && unit->owner == event->target)
             world.CaptureSpy(Simulation::TeleportOperations::GetOperation(unit->GetEspionage()), world.manager(unit->owner, unit->id), nullptr);
     }

@@ -172,8 +172,8 @@ void live_trade(Simulation::Test::ConstructionFixture& f) {
     cached.GetOutgoingRoutes(outgoing);
     cached.GetIncomingRoutes(incoming);
     check(outgoing.size() == 1 && incoming.size() == 1
-          && outgoing[0].m_kOriginCity.GetID() == 42 && outgoing[0].m_kDestinationCity.GetOwner() == 1
-          && incoming[0].m_kTraderUnit.GetID() == 262147 && incoming[0].m_kTraderUnit.GetOwner() == 1
+          && outgoing[0].m_kOriginCity.GetID() == 42 && outgoing[0].m_kDestinationCity.GetOwner() == GameCore::PlayerTypes(1)
+          && incoming[0].m_kTraderUnit.GetID() == 262147 && incoming[0].m_kTraderUnit.GetOwner() == GameCore::PlayerTypes(1)
           && outgoing[0].m_axOriginYields.size() == 6 && outgoing[0].m_axOriginYields[1].raw == 71
           && incoming[0].m_axDestinationYields[1].raw == 31, "both route directions with live endpoint yields");
     f.game.lists.ever_alive.clear();
@@ -314,7 +314,7 @@ void snapshots() {
     identity.m_aCityIdentityPressures.clear();
     faith.m_vkReligionsInCity.clear();
     ai.BuildUnitHashes = {};
-    check(city->GetComponentID().GetOwner() == 4 && city->GetComponentID().GetID() == id
+    check(city->GetComponentID().GetOwner() == GameCore::PlayerTypes(4) && city->GetComponentID().GetID() == id
           && city->GetX() == 9 && city->GetY() == -7 && city->GetLocation() == Simulation::PlotCoord{9, -7}
           && city->GetName() == name && city->GetPopulation() == 17 && city->IsOccupied()
           && city->GetProperties().at(12).AsString() == name, "common snapshot");
@@ -332,7 +332,7 @@ void snapshots() {
           "religion arrays");
     City::Trade::RoutesVector routes;
     city->EditTrade().GetOutgoingRoutes(routes);
-    check(routes[0].m_kTraderUnit.GetID() == 92 && routes[0].m_kTraderUnit.type == 1
+    check(routes[0].m_kTraderUnit.GetID() == 92 && routes[0].m_kTraderUnit.GetType() == 1
           && routes[0].m_axOriginYields[0].raw == 345, "outgoing route");
     city->EditTrade().GetIncomingRoutes(routes);
     check(routes[0].m_axDestinationYields[0].raw == -11 && city->EditTrade().HasActiveTradingPost(PlayerTypes{63})

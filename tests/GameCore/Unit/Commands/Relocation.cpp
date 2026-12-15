@@ -6,6 +6,9 @@
 #include <algorithm>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using namespace Simulation::RelocationCommands;
@@ -112,7 +115,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
             const auto to = op.operations.location;
             check(from == p->location && op.formation->location == to &&
                   player.movement.formations.at(*op.unit.formation).GetLocation() == to &&
-                  grants.occupants.IsUnitAt({0, 1, op.context.unit_id}, to.x, to.y, op.unit.layer),
+                  grants.occupants.IsUnitAt({PlayerTypes(0), op.context.unit_id, ComponentID::UNIT}, to.x, to.y, op.unit.layer),
                   "layer and formation updated before movement report");
             order.push_back(3);
         };
@@ -164,7 +167,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
         city.buildings.entries.resize(3);
         city.buildings.SetBuildingLocation(1, remote);
         for (auto i : {p->index, remote}) {
-            fields.districts.push_back({{0, 2, Hash(i)}, i, 1});
+            fields.districts.push_back({{GameCore::PlayerTypes(0), Hash(i), GameCore::Player::ComponentID::CITY}, i, 1});
             cities.plots[i].purchased = city.key;
         }
     }
@@ -234,7 +237,7 @@ void drop_locations() {
     auto& limit = f.contexts.at(a.unit.id).plot_unit_limit;
     limit = 0;
     check(!f.state.CanDropOnLocation(a, init::invalid) && allowed(), "empty layer bypasses limit");
-    f.grants.occupants.AddUnit({0, 1, 123}, far, 1, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(0), 123, ComponentID::UNIT}, far, 1, f.map);
     check(allowed(), "other layer ignored");
     auto b = f.add(1, far);
     check(!allowed(), "nonempty list checks zero limit");
@@ -242,14 +245,14 @@ void drop_locations() {
     check(allowed(), "different class");
     auto same = f.add(0, far);
     check(allowed(), "second resident ignored");
-    f.grants.occupants.RemoveUnit({0, 1, b.unit.id}, far, 0);
+    f.grants.occupants.RemoveUnit({PlayerTypes(0), b.unit.id, ComponentID::UNIT}, far, 0);
     check(!allowed(), "same class in first slot");
     limit = 2;
     check(allowed(), "unsigned limit greater than one");
-    f.grants.occupants.RemoveUnit({0, 1, same.unit.id}, far, 0);
+    f.grants.occupants.RemoveUnit({PlayerTypes(0), same.unit.id, ComponentID::UNIT}, far, 0);
     auto& foreign = f.grants.State(1);
     foreign.units.emplace(17, Unit{1, 1, 17});
-    f.grants.occupants.AddUnit({1, 1, 17}, far, 0, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(1), 17, ComponentID::UNIT}, far, 0, f.map);
     check(!allowed(), "foreign unit always blocks");
     f.grants.types[1].spy = true;
     check(allowed(), "foreign spy");
@@ -282,7 +285,7 @@ void airfields() {
     check(!drop.IsDepartingFromAirfield(a, near), "city center excluded");
     f.city.buildings.entries[1].pillaged = false;
     check(lift.IsValidAirliftLocation(a, near, 1), "airlift site accepts center");
-    home.key.owner = 1;
+    home.key.SetOwner(GameCore::PlayerTypes(1));
     check(!lift.IsValidAirliftLocation(a, near, 1), "foreign district");
     auto& site = f.fields.plots[f.p->index];
     site.type = 3;
@@ -447,7 +450,7 @@ void lift_targets() {
     f.state.improvement_property[f.remote] = 0;
     check(!lift.CanStart(a, query, false, nullptr) && lift.CanStart(a, r, false, nullptr),
           "different explicit and enumeration gates");
-    f.grants.occupants.AddUnit({0, 1, 33}, far, 0, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(0), 33, ComponentID::UNIT}, far, 0, f.map);
     f.add(1, far);
     check(lift.CanStart(a, r, false, nullptr), "skip stale IDs and different friendly class");
     f.contexts.at(a.unit.id).plot_unit_limit = 5;

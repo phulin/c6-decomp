@@ -45,6 +45,9 @@
 #include "GameCore/Diplomacy/Manager.hpp"
 #include <source_location>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using Q8 = FixedPointT<8>;
 using namespace GameCore::AI;
@@ -1197,7 +1200,7 @@ void BattleLines(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     auto observe = [&](int type, PlotCoord p, unsigned id, int component = 1) {
         AiTarget target;
         target.TargetType = AiTargetType(type);
-        target.TargetId.Set(1, id, component);
+        target.TargetId.Set(PlayerTypes(1), id, ComponentID::Type(component));
         target.Location = p;
         list.push_back(target);
     };
@@ -1218,7 +1221,7 @@ void BattleLines(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     observe(2, {6, 4}, 0x2000a);
     check(scan() == 15 && team.HasEnemiesInArea() && team.GetStrengthAdvantage() == 15);
     check(team.GetOpPosition(OPERATION_POINTS{3}) == origin && team.GetOpPosition(OPERATION_POINTS{4}) == origin);
-    check(team.m_teamTargets.size() == 1 && team.m_teamTargets[0].TargetId.id == 0x2000a);
+    check(team.m_teamTargets.size() == 1 && team.m_teamTargets[0].TargetId.GetID() == 0x2000a);
     // Recorded location is reachable, but damage uses the enemy's current location and max moves.
     unit.health.damage = 71;
     moving.modifiers.extra_moves = 1;
@@ -1232,21 +1235,21 @@ void BattleLines(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     check(team.m_teamTargets[0].Location == PlotCoord{6, 4} && team.m_localTeamStrength == 30);
     // An adjacent same-owner occupant protects the member only on its own layer.
     auto& grid = grants.occupants;
-    grid.AddUnit({0, 1, 5}, {4, 4}, 4, world.map);
+    grid.AddUnit({PlayerTypes(0), 5, ComponentID::UNIT}, {4, 4}, 4, world.map);
     check(scan() == 15 && danger.size() == 1);
-    check(grid.RemoveUnit({0, 1, 4}, {7, 4}, 3) == 3);
-    grid.AddUnit({0, 1, 4}, {4, 4}, 3, world.map);
+    check(grid.RemoveUnit({PlayerTypes(0), 4, ComponentID::UNIT}, {7, 4}, 3) == 3);
+    grid.AddUnit({PlayerTypes(0), 4, ComponentID::UNIT}, {4, 4}, 3, world.map);
     check(scan() == 15 && danger.empty());
-    check(grid.RemoveUnit({0, 1, 4}, {4, 4}, 3) == 3);
-    check(grid.RemoveUnit({0, 1, 5}, {4, 4}, 4) == 4);
-    grid.AddUnit({0, 1, 4}, {7, 4}, 3, world.map);
+    check(grid.RemoveUnit({PlayerTypes(0), 4, ComponentID::UNIT}, {4, 4}, 3) == 3);
+    check(grid.RemoveUnit({PlayerTypes(0), 5, ComponentID::UNIT}, {4, 4}, 4) == 4);
+    grid.AddUnit({PlayerTypes(0), 4, ComponentID::UNIT}, {7, 4}, 3, world.map);
     cells.at(world.map.GetPlotIndex(origin)) = -1;
     moving.modifiers.extra_moves = 0;
     enemy.range = 2;
     unit.health.damage = 71;
     check(scan() == 15 && danger.size() == 1);
     observe(1, {8, 4}, 19);
-    check(scan() == 15 && team.m_teamTargets.size() == 2 && team.m_teamTargets.back().TargetId.id == 19);
+    check(scan() == 15 && team.m_teamTargets.size() == 2 && team.m_teamTargets.back().TargetId.GetID() == 19);
     check(team.GetOpPosition(OPERATION_POINTS{4}) == PlotCoord{6, 4});
     actor.base_moves = 0;
     check(!scan() && !team.HasEnemiesInArea() && team.GetOpPosition(OPERATION_POINTS{4}) == PlotCoord{6, 4});
@@ -1422,8 +1425,8 @@ void Reachability(Planning::Instance& planner, Simulation::Test::ConstructionFix
     check(planner.CanReach({6, 4}, 1, true, 2, &output) && output == Simulation::PlotCoord{8, 4});
     check(planner.CanReach({7, 4}, 1, true, 0, &output) && output == Simulation::PlotCoord{7, 4});
     auto& grid = world.grants.occupants;
-    check(grid.RemoveUnit({std::int16_t(actor.owner), 1, 4}, {7, 4}, 3) == 3);
-    grid.AddUnit({std::int16_t(actor.owner), 1, 4}, {7, 4}, 4, world.map);
+    check(grid.RemoveUnit({PlayerTypes(actor.owner), 4, ComponentID::UNIT}, {7, 4}, 3) == 3);
+    grid.AddUnit({PlayerTypes(actor.owner), 4, ComponentID::UNIT}, {7, 4}, 4, world.map);
     check(planner.CanReach({6, 4}, 1, true, 1, &output) && output == Simulation::PlotCoord{7, 4});
 
     planner.Reinitialize(targets, 1);
@@ -1479,7 +1482,7 @@ void AttackPositions(Planning::Instance& planner, Simulation::Test::Construction
         row->SetCollectionIndex(types.size());
         AiTarget target;
         target.Location = far;
-        target.TargetId.Set(1, id);
+        target.TargetId.Set(GameCore::PlayerTypes(1), id);
         target.TargetType = AiTargetType(types.size());
         types.push_back(std::move(row));
         list.push_back(target);
@@ -1509,10 +1512,10 @@ void AttackPositions(Planning::Instance& planner, Simulation::Test::Construction
     planner.Reinitialize(targets, 2);
     candidate(near, origin, 1, 1);
     check(!results[4].NumAttackPositions);
-    world.grants.occupants.AddUnit({1, 1, 8}, far, 3, world.map);
+    world.grants.occupants.AddUnit({PlayerTypes(1), 8, ComponentID::UNIT}, far, 3, world.map);
     candidate(near, origin, 1, 0);
     check(!results[4].NumAttackPositions);
-    check(world.grants.occupants.RemoveUnit({1, 1, 8}, far, 3) == 3);
+    check(world.grants.occupants.RemoveUnit({PlayerTypes(1), 8, ComponentID::UNIT}, far, 3) == 3);
     candidate(near, origin, 1, 0);
     check(results[4].NumAttackPositions == 1 && results[4].AttackPositions[0] == near && results[4].AttackTurn[0] == 2);
     candidate(far, near, 1, 0);
@@ -1716,8 +1719,8 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
         blocker.owner = actor.owner;
         blocker.type = roster.units.at(4).GetType();
         auto& grid = world.grants.occupants;
-        grid.AddUnit({std::int16_t(actor.owner), 1, unit.GetID()}, unit.GetLocation(), 3, world.map);
-        grid.AddUnit({std::int16_t(blocker.owner), 1, 4}, {7, 4}, 3, world.map);
+        grid.AddUnit({PlayerTypes(actor.owner), unit.GetID(), ComponentID::UNIT}, unit.GetLocation(), 3, world.map);
+        grid.AddUnit({PlayerTypes(blocker.owner), 4, ComponentID::UNIT}, {7, 4}, 3, world.map);
         GameCore::Rules::Players::Shared::Instance rules{world.map, group, movement.units, actor.owner, 3};
         rules.players[actor.owner].player = &movement;
         rules.players[actor.owner].alive = true;

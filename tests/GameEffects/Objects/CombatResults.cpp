@@ -34,7 +34,7 @@ int main() {
     auto collision = std::make_shared<Requirements::ModifierObject>(first->GetInstanceId());
     check(conditions.results(first) == &results && !conditions.results(collision) &&
           !conditions.results({}) && !conditions.results(f.objects.MakeObject(&f.unit)), "pool identity checks");
-    results.attack.SetID({0, 1, 42});
+    results.attack.SetID({GameCore::PlayerTypes(0), 42, GameCore::Player::ComponentID::UNIT});
     results.attack.SetMaxHitPoints(100);
     results.attack.SetFinalDamageTo(100);
     GameEffects::Requirements::CombatResultsUnitDied leaf;

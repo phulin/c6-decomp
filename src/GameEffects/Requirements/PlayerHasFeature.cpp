@@ -78,7 +78,7 @@ GameEffects::RequirementState PlayerHasFeature::Test() {
     for (const auto& [id, city] : owner->second.cities) {
         std::vector<std::int32_t> purchased;
         const auto key = city.GetComponentID();
-        cities_->world->GetPurchasedPlots({key.GetOwner(), key.GetID()}, purchased);
+        cities_->world->GetPurchasedPlots({int(key.GetOwner()), key.GetID()}, purchased);
         for (const auto index : purchased) {
             if (rules.map.GetPlot(index) && Simulation::TeleportOperations::GetFeatureType(rules.plots.at(index)) == m_Feature)
                 return GameEffects::RequirementState::Met;

@@ -20,7 +20,7 @@ int32_t IUnitRockBand::lGetLevel(lua_State* L) {
 // Linux XP2 RVA 0x2ce6680
 int32_t IUnitRockBand::lGetAlbumSales(lua_State* L) {
     auto* band = GetInstance(L, 1);
-    const int owner = band->parent.GetOwner();
+    const int owner = int(band->parent.GetOwner());
     Args::pushValue(L, band->GetAlbumSales(owner, unitGrants(L)));
     return 1;
 }

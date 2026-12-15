@@ -276,7 +276,7 @@ void NpcPlayer::BindTrees(GameCore::AI::BehaviorTree::Manager& trees) {
         const auto* tree = std::as_const(trees).FindById(id);
         if (!tree) return {};
         const auto& trigger = tree->GetTrigger();
-        TreeTarget target{trigger.CityId.GetOwner()};
+        TreeTarget target{int(trigger.CityId.GetOwner())};
         if (trigger.City) target.city_owner = trigger.City->GetOwner();
         return target;
     };

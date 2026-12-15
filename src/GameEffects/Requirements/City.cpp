@@ -629,7 +629,7 @@ void CityHasNationalPark::OnNationalParkBuilt(std::int32_t, Simulation::PlotCoor
     const auto* plot = rules.map.GetPlot(location);
     if (!plot) return;
     const auto owning = Simulation::TeleportOperations::GetOwningCity(rules.plots.at(plot->index));
-    if (city->key() == Simulation::WorkerCityID{owning.owner, owning.id}) Invalidate();
+    if (city->key() == Simulation::WorkerCityID{int(owning.GetOwner()), owning.GetID()}) Invalidate();
 }
 
 // Linux XP2 RVA 0x2377290

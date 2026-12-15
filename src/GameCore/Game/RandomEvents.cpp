@@ -103,7 +103,7 @@ std::unique_ptr<RandomEvents> RandomEvents::CreateComponent(Climate::Manager& cl
 // Linux XP2 RVA 0x2a0f0b0
 RandomEvents::RandomEvents(Climate::Manager& climate, GameCore::Map::Improvement::Builder& builder,
         GameCore::Unit::Manager& lifetime, Simulation::Combat::HealthEffects& health, Simulation::CityEndEffects& defenses)
-    : archive_id(GameCore::Player::ComponentID{-1, 0x50, 0}.GetBits()), events{climate}, builder(builder),
+    : archive_id(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_RANDOM_EVENTS}.GetBits()), events{climate}, builder(builder),
       lifetime(lifetime), health(health), defenses(defenses) {}
 
 // Linux XP2 RVA 0x2a0f280
@@ -926,7 +926,7 @@ std::vector<WorkerCityID> Manager::GetCurrentAffectedCities(Id turn, const World
         const auto& tile = map_rules(*this).plots.at(plot);
         if (!tile.IsOwned()) continue;
         const auto owner = TeleportOperations::GetOwningCity(tile);
-        const WorkerCityID city{owner.owner, owner.id};
+        const WorkerCityID city{int(owner.GetOwner()), owner.GetID()};
         if (std::ranges::find(cities, city) == cities.end()) cities.push_back(city);
     }
     return cities;

@@ -630,7 +630,7 @@ void CheckUnitTargets() {
     }
     auto player = std::make_shared<GameEffects::Objects::Player>(f.objects, f.game.GetPlayer(0), 0, 0);
     auto missing = std::make_shared<GameEffects::Objects::City>(f.objects, &f.city, 0, 0);
-    missing->key.id = 43;
+    missing->key.SetID(43);
     f.definition->arguments = {{"UnitType", "U0, unknown, U1, U2, U3"}, {"Amount", "25.75, -49.25"}};
     GameEffects::Factories::EffectFactory<Effect> factory;
     auto effect = factory.Create(f.params);

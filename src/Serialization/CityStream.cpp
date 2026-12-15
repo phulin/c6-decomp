@@ -106,11 +106,11 @@ void read_rows(In& in, const CityStream& codec, std::vector<T>& rows, Args... ar
     });
 }
 
-GameCore::Player::ComponentID component(WorkerCityID key) { return {std::int16_t(key.owner), 2, key.id}; }
+GameCore::Player::ComponentID component(WorkerCityID key) { return {GameCore::PlayerTypes(key.owner), key.id, GameCore::Player::ComponentID::CITY}; }
 
 WorkerCityID city_key(In& in) {
     const auto id = take<GameCore::Player::ComponentID>(in);
-    return {id.owner, id.id};
+    return {int(id.GetOwner()), id.GetID()};
 }
 
 } // namespace
@@ -537,10 +537,10 @@ In& CityStream::ReadResources(In& in, Record& record) const {
     // A newly loaded city may still be staged outside the player roster.
     Record* parent = nullptr;
     if (key.IsValid()) {
-        if (key.GetOwner() == record.key.owner && (key.GetID() & 0xffff) == (record.key.id & 0xffff)) {
+        if (int(key.GetOwner()) == record.key.owner && (key.GetID() & 0xffff) == (record.key.id & 0xffff)) {
             parent = &record;
         } else if (auto* world = record.districts.world) {
-            const auto owner = world->players.find(key.GetOwner());
+            const auto owner = world->players.find(int(key.GetOwner()));
             if (owner != world->players.end())
                 parent = RecycledIDContainer<Record>::Find(owner->second.cities, key.GetID());
         }

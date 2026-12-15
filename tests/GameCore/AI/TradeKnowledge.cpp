@@ -496,7 +496,7 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
         throw std::runtime_error("expired trade destination");
     CheckClearedTradeValue(trade.GetBestTradeCity());
     if (!rules.temporary.empty() || game.gameplay.GetCallCount()) throw std::runtime_error("trade preview side effects");
-    for (const auto& key : {domestic, foreign, hidden, blocked, reachable, deferred}) world.cities.players.at(key.GetOwner()).cities.erase(key.GetID());
+    for (const auto& key : {domestic, foreign, hidden, blocked, reachable, deferred}) world.cities.players.at(int(key.GetOwner())).cities.erase(key.GetID());
     player.grand_strategic_ai = nullptr;
     player.roster->manager.upkeep = saved;
     config.level = level;

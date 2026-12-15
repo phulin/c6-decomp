@@ -186,7 +186,7 @@ bool CityLevyUnitsInTerritory::Apply(Simulation::DismissalCommands::State& state
         const auto& units = grants.occupants.GetUnits(plot->location);
         occupants.insert(occupants.end(), units.begin(), units.end());
     }
-    for (const auto key : occupants) {
+    for (const auto& key : occupants) {
         auto* old = lifetime.EditUnit(key);
         if (!old || old->type != type) continue;
         Simulation::DismissalCommands::Unit* next = nullptr;

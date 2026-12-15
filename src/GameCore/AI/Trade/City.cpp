@@ -108,7 +108,7 @@ void City::Update(const Simulation::Initialization::Initializer& game) {
         const auto id = known.GetId();
         if (std::find(m_knownFailedConnections.begin(), m_knownFailedConnections.end(), id)
             != m_knownFailedConnections.end()) continue;
-        const Simulation::Trade::CityID key{id.GetOwner(), id.GetID()};
+        const Simulation::Trade::CityID key{int(id.GetOwner()), id.GetID()};
         if (connection != m_tradeConnectedCities.end()) {
             if (int(known.GetOwner()) == m_city->GetOwner() && key != m_city->key && !connection->RailConnection) {
                 if (manager.BestPathConnectingValue(m_city->key, key) >= 5) {
@@ -220,7 +220,7 @@ IStream& operator>>(IStream& in, GameCore::AI::Trade::City& trade) {
     if (version != 3) throw std::runtime_error("unsupported AI city trade version");
     GameCore::Player::CityID id;
     Read(in.bytes, id);
-    trade.m_city = id.IsValid() ? in.cities->Find({id.GetOwner(), id.GetID()}) : nullptr;
+    trade.m_city = id.IsValid() ? in.cities->Find({int(id.GetOwner()), id.GetID()}) : nullptr;
     Read(in.bytes, trade.m_curTradeRoutes);
     Read(in.bytes, trade.m_curTradeUnits);
     unsigned count;

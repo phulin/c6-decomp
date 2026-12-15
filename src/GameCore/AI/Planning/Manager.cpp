@@ -28,7 +28,7 @@ void Manager::InitializeSignals() {
 // Linux XP2 RVA 0x21b7720
 void Manager::InitArchive() {
     if (m_player->IsParticipant()) {
-        const Player::ComponentID id{static_cast<short>(m_player->GetID()), 0x3d, 0};
+        const Player::ComponentID id{GameCore::PlayerTypes(m_player->GetID()), 0, Player::ComponentID::AI_UNIT_PLANNING_MANAGER};
         m_syncArchive.SetID(id.GetBits());
     } else {
         m_syncArchive.SetID(UINT32_MAX);

@@ -30,7 +30,7 @@ bool IsCity(const PlotYield::Plot& plot, const GameCore::AI::ValueManager& defs)
 
 // Linux XP2 RVA 0x1fe2460
 GameCore::Player::ComponentID GetOwningCity(const PlotYield::Plot& plot) {
-    return {plot.owner, 2, plot.city_id};
+    return {GameCore::PlayerTypes(plot.owner), plot.city_id, GameCore::Player::ComponentID::CITY};
 }
 
 // Linux XP2 RVA 0x20b4490
@@ -66,7 +66,7 @@ const GameCore::City::Instance* World::GetCity(Id owner, Hash id) const {
 const GameCore::City::Instance* World::GetCityAt(PlotCoord location) const {
     if (!location.IsValid()) return nullptr;
     const auto key = GetCity(location);
-    return key.IsValid() ? GetCity(key.owner, key.id) : nullptr;
+    return key.IsValid() ? GetCity(int(key.GetOwner()), key.GetID()) : nullptr;
 }
 
 namespace {
@@ -344,7 +344,7 @@ bool TeleportToCity::IsValidTeleportDestination(const Manager* actor, Simulation
     const auto* district = world.districts.GetDistrictAt(dest);
     const auto owner = actor->context.owner;
     if ((!city || city->key.owner != owner) &&
-        (!district || actor->unit.domain != 0 || district->key.owner != owner)) return false;
+        (!district || actor->unit.domain != 0 || int(district->key.GetOwner()) != owner)) return false;
     return Simulation::TeleportOperations::available(world, *actor, dest, 1);
 }
 
@@ -448,7 +448,7 @@ bool ReBase::CanStart(const Manager& actor, const Simulation::SkipTurn::Operatio
                actor.unit.activity == Simulation::SkipTurn::intercept;
     };
     const auto* district = world.districts.GetDistrictAt(dest);
-    if (district && district->key.owner == actor.context.owner && !district->pillaged &&
+    if (district && int(district->key.GetOwner()) == actor.context.owner && !district->pillaged &&
         !sites.IsOccupiedByEnemy(plot->index, true) &&
         accepts(district->key, district->GetAirSlots())) return true;
     for (const auto& carrier : bases.units) {

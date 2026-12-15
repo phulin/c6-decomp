@@ -213,9 +213,9 @@ void CityBuiltMomentDispatcher::OnSignal(const GameCore::City::Instance* city, b
     map->IterateNeighbors(center, 5, [&](const auto* p) { VisitCity(p, owner, nearby); });
     if (nearby.IsValid()) {
         Moment moment(0xf01373a2, owner, city->GetLocation());
-        moment.SetExtraData(Simulation::History::other_player, nearby.owner);
+        moment.SetExtraData(Simulation::History::other_player, int(nearby.GetOwner()));
         moment.SetCityName(city->name);
-        if (const auto* other = manager.cities.GetCity(nearby.owner, nearby.id))
+        if (const auto* other = manager.cities.GetCity(int(nearby.GetOwner()), nearby.GetID()))
             moment.SetOtherCityName(other->name);
         HandleMoment(moment);
     }

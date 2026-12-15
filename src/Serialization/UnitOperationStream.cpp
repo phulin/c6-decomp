@@ -173,8 +173,7 @@ void Codec::ReadRequest(std::istream& in, ops::Request& order) const {
 
 // Linux XP2 RVA 0x2d28ab0
 void Codec::PutInBufferBody(std::ostream& out, const GameCore::Messages::UnitOperation& message) const {
-    wire::Write(out, GameCore::Player::ComponentID{static_cast<std::int16_t>(message.owner),
-                                        message.component_type, message.unit});
+    wire::Write(out, GameCore::Player::ComponentID{GameCore::PlayerTypes(message.owner), message.unit, GameCore::Player::ComponentID::Type(message.component_type)});
     WriteRequest(out, message.request);
     WriteMode(out, message.mode);
 }
@@ -183,9 +182,9 @@ void Codec::PutInBufferBody(std::ostream& out, const GameCore::Messages::UnitOpe
 void Codec::SetFromBufferBody(std::istream& in, GameCore::Messages::UnitOperation& message) const {
     GameCore::Player::ComponentID component;
     wire::Read(in, component);
-    message.owner = component.owner;
-    message.component_type = component.type;
-    message.unit = component.id;
+    message.owner = int(component.GetOwner());
+    message.component_type = component.GetType();
+    message.unit = component.GetID();
     ReadRequest(in, message.request);
     message.mode = ReadMode(in);
 }

@@ -306,8 +306,8 @@ GameEffects::RequirementState PlotUnitEmbarked::TestPlot(const Plot* plot) {
     if (!plot || Simulation::Initialization::GetUnitCount(grants, *plot) <= 0) return GameEffects::RequirementState::NeverMet;
     // XP2 passes the sentinel layer, whose ordinary lookup returns the container's empty vector.
     for (const auto& key : grants.occupants.GetUnits(plot->location, -1)) {
-        const auto& movement = grants.players.at(key.owner).movement;
-        if (movement.units.at(key.id).IsEmbarked()) return GameEffects::RequirementState::Met;
+        const auto& movement = grants.players.at(int(key.GetOwner())).movement;
+        if (movement.units.at(key.GetID()).IsEmbarked()) return GameEffects::RequirementState::Met;
     }
     return GameEffects::RequirementState::NotMet;
 }
@@ -331,9 +331,9 @@ using Grants = Initialization::StartingGrants;
 using Key = GameCore::Player::ComponentID;
 
 const PlotUnit* Lookup(Grants& grants, Key key) {
-    if (key.owner == -1 || key.id == UINT32_MAX) return nullptr;
-    auto it = grants.players.find(key.owner);
-    return it == grants.players.end() ? nullptr : it->second.FindByID(key.id);
+    if (int(key.GetOwner()) == -1 || key.GetID() == UINT32_MAX) return nullptr;
+    auto it = grants.players.find(int(key.GetOwner()));
+    return it == grants.players.end() ? nullptr : it->second.FindByID(key.GetID());
 }
 
 bool Friendly(const UnitUpgrade::Territory* territory, int observer, int owner) {

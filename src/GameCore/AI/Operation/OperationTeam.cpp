@@ -667,8 +667,8 @@ bool battleCombatant(const StartingGrants& grants, const Unit::Instance& unit) {
 
 const Unit::Instance* battleUnit(StartingGrants& grants, const Player::ComponentID& id) {
     if (!id.IsValid() || unsigned(id.GetPlayer()) >= grants.game.players.size() ||
-        !grants.game.processor.players[id.GetPlayer()].valid) return nullptr;
-    auto owner = grants.players.find(id.GetPlayer());
+        !grants.game.processor.players[int(id.GetPlayer())].valid) return nullptr;
+    auto owner = grants.players.find(int(id.GetPlayer()));
     return owner == grants.players.end() ? nullptr : owner->second.FindByID(id.GetID());
 }
 
@@ -685,7 +685,7 @@ int districtThreat(Simulation::DistrictConstruction::World& sites, const Player:
         const auto* row = Definitions::GetDistrict_XP2Definitions().Find(def->hash);
         if (row) range = row->GetAttackRange();
     }
-    const Simulation::CityRangeAttack::District source{{key.GetOwner(), key.GetID()}, district->GetLocation(map),
+    const Simulation::CityRangeAttack::District source{{int(key.GetOwner()), key.GetID()}, district->GetLocation(map),
         *city, *district->GetCombat(), defenses, range, district->IsComplete(), district->IsPillaged()};
     if (source.combat.CanAttack(source.OuterHP(), defenses.max_ranged_strength_trained, city->turn.combat) &&
         map.GetPlotDistance(member.GetLocation(), source.location) <= source.GetAttackRange()) {
@@ -784,7 +784,7 @@ int OperationTeam::FindBattleLinesAgainst(PlayerTypes enemyPlayer, const char* /
                 map.IterateRing(unit->GetPlot(map), 1, [&](const Map::IInstance::Plot* plot) {
                     if (supported) return;
                     for (auto key : grants.occupants.GetUnits(plot->GetLocation(), layer))
-                        supported |= key.owner == owner;
+                        supported |= int(key.GetOwner()) == owner;
                 });
                 const auto& key = target.TargetId;
                 const Unit::Instance* enemy = nullptr;
@@ -808,7 +808,7 @@ int OperationTeam::FindBattleLinesAgainst(PlayerTypes enemyPlayer, const char* /
                     }
                 } else if (key.GetType() == 3) {
                     auto* sites = targets.sites_;
-                    if (const auto* roster = m_player->game->players.at(key.GetOwner()).GetDistricts();
+                    if (const auto* roster = m_player->game->players.at(int(key.GetOwner())).GetDistricts();
                         roster && roster->sites) sites = roster->sites;
                     if (sites) districtStrength = districtThreat(*sites, key, *unit, incoming);
                 }

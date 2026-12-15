@@ -258,7 +258,7 @@ auto unit_id(const ops::Operation& order) {
 // The live player/roster provider is reached only for valid component IDs.
 const GameCore::Unit::Operations::Manager* lookup_target(const World& world, const ops::Operation& order) {
     const auto id = unit_id(order);
-    return id.IsValid() ? world.find(id.owner, id.id) : nullptr;
+    return id.IsValid() ? world.find(int(id.GetOwner()), id.GetID()) : nullptr;
 }
 
 } // namespace
@@ -617,7 +617,7 @@ bool WaitFor::CheckComplete(Manager& actor, const Node& node, Simulation::SkipTu
     const auto* params = GetParameters(node.parameters.get());
     if (!params) throw std::invalid_argument("Wait For requires unit parameters");
     const auto id = params->unit.AsUnitID();
-    const auto* target = id.IsValid() ? world.find(id.owner, id.id) : nullptr;
+    const auto* target = id.IsValid() ? world.find(int(id.GetOwner()), id.GetID()) : nullptr;
     if (target && target->operations.IsBusy()) actor.SetTimer(1);
     else data.done = true;
     return false;
@@ -633,7 +633,7 @@ void WaitFor::Insert(Manager& actor, const Manager& target) {
     node.runtime_id = handler->GetType();
     node.parameters = handler->MakeParameters();
     handler->EditParameters(node.parameters.get())->unit.SetAsUnitID(
-        {static_cast<std::int16_t>(target.context.owner), 1, target.context.unit_id});
+        {GameCore::PlayerTypes(target.context.owner), target.context.unit_id, GameCore::Player::ComponentID::UNIT});
     node.flags = 0;
     actor.GetPushNodeDefaults(node);
     Simulation::SkipTurn::NodeQueue::PushFront(actor.GetQueue(), node);

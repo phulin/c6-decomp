@@ -176,7 +176,7 @@ void Religion::Initialize(Instance& owner, const Simulation::ReligiousActions::R
     parent = &owner;
     actions = &rules;
     id = GetPlayer().GetID();
-    archive_id = ComponentID{static_cast<std::int16_t>(id), 0x1f, 0}.GetBits();
+    archive_id = ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_RELIGION}.GetBits();
     strength_by_religion.assign(actions->lifetime.world.religions.religion_hashes.size(), 0);
     auto disconnect = activated.Subscribe([this](const GameCore::Unit::Instance* unit, Simulation::Religion::Id person) {
         OnGreatPersonActivated(unit, person);
@@ -503,7 +503,7 @@ Religion::Religion(const GameCore::Map::IInstance& map, Simulation::Religion::Ef
 Religion::Religion(const GameCore::Map::IInstance& map, Simulation::Religion::Effects& effects,
                    Simulation::World::Religion& selector)
     : map(map), effects(effects), minimum_faith_next_pantheon(std::numeric_limits<Simulation::Religion::Id>::max()),
-      world(&selector), archive_id(GameCore::Player::ComponentID{-1, 9, 0}.GetBits()) {
+      world(&selector), archive_id(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_RELIGION}.GetBits()) {
     selector.pantheon_player = Simulation::Religion::none;
 }
 
@@ -1982,7 +1982,7 @@ Religious::~Religious() {
 // Linux XP2 RVA 0x2172c40
 void Religious::InitializeArchive() {
     m_syncArchive.SetID(m_player->IsParticipant()
-        ? Player::ComponentID{static_cast<short>(m_player->GetID()), 0x39, 0}.GetBits()
+        ? Player::ComponentID{GameCore::PlayerTypes(m_player->GetID()), 0, Player::ComponentID::AI_RELIGION}.GetBits()
         : UINT32_MAX);
 }
 

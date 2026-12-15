@@ -15,6 +15,9 @@
 #include <string>
 #include <string_view>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 
 constexpr Simulation::DamageParameters ordinary{256, 256, 100, 0, 0, 0, 256, 1, 24, 0, 0, false};
@@ -231,20 +234,20 @@ void check_live_support()
         mover.ranged_combat = 13;
         mover.domain = id == 6 ? 1 : 2;
         mover.embarked = id == 7;
-        occupants.AddUnit({1, 1, id}, across_seam, 8, map);
+        occupants.AddUnit({PlayerTypes(1), id, ComponentID::UNIT}, across_seam, 8, map);
     }
     // Repeated slot through a stale serial on a separate layer still counts.
-    occupants.AddUnit({1, 1, 0x10005}, across_seam, 11, map);
-    occupants.AddUnit({1, 1, 8}, across_seam, 11, map);
-    occupants.AddUnit({-1, 1, 5}, across_seam, 11, map);
-    occupants.AddUnit({1, 1, UINT32_MAX}, across_seam, 11, map);
-    occupants.AddUnit({9, 1, 5}, across_seam, 11, map);
+    occupants.AddUnit({PlayerTypes(1), 0x10005, ComponentID::UNIT}, across_seam, 11, map);
+    occupants.AddUnit({PlayerTypes(1), 8, ComponentID::UNIT}, across_seam, 11, map);
+    occupants.AddUnit({PlayerTypes(-1), 5, ComponentID::UNIT}, across_seam, 11, map);
+    occupants.AddUnit({PlayerTypes(1), UINT32_MAX, ComponentID::UNIT}, across_seam, 11, map);
+    occupants.AddUnit({PlayerTypes(9), 5, ComponentID::UNIT}, across_seam, 11, map);
     check(GetSupportBonus(unit, context) == 8 * 256, "all layers, stale serial, air and embarked");
     owner.units.at(6).health.anti_air_combat = 4;
     owner.units.at(6).health.damage = 50;
     owner.movement.units.at(6).activity = Simulation::SkipTurn::intercept;
     check(!GetAirSupportBonus(unit, context), "interception uses the target neighborhood");
-    occupants.AddUnit({1, 1, 6}, {2, 1}, 9, map);
+    occupants.AddUnit({PlayerTypes(1), 6, ComponentID::UNIT}, {2, 1}, 9, map);
     check(GetAirSupportBonus(unit, context) == 640 && GetAntiAirSupportBonus(unit, context) == 640,
           "separate target, live activity and roster health");
     owner.units.at(5).levied = true;

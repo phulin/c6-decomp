@@ -17,12 +17,13 @@ template<>
 class Vector<GameCore::Player::ComponentID, LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8, 1, 51>>
     : public LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8, 1, 51> {
     using ID = GameCore::Player::ComponentID;
-    static_assert(std::is_trivially_copyable_v<ID>);
+    static_assert(std::is_nothrow_copy_constructible_v<ID>);
     LinearAlloc::LinearBlock<ID> m_kBlock{};
     unsigned m_nCurrSize = 0;
 
     ID* local() { return reinterpret_cast<ID*>(m_aInlineBuffer); }
     void release() {
+        if (size()) std::destroy_n(data(), size());
         if (data() && data() != local()) std::allocator<ID>{}.deallocate(data(), capacity());
     }
     void reserve(unsigned count) {
@@ -39,7 +40,12 @@ public:
     Vector& operator=(const Vector& other) {
         if (this != &other) {
             reserve(other.size());
-            if (other.size()) std::uninitialized_copy_n(other.data(), other.size(), data());
+            const unsigned common = std::min(size(), other.size());
+            if (common) std::copy_n(other.data(), common, data());
+            if (other.size() > common)
+                std::uninitialized_copy_n(other.data() + common, other.size() - common, data() + common);
+            else if (size() > common)
+                std::destroy_n(data() + common, size() - common);
             m_nCurrSize = other.size();
         }
         return *this;

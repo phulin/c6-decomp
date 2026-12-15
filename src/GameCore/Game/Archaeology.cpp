@@ -93,7 +93,7 @@ void Archaeology::SubscribeHome(Manager& manager, const Instance& parent) {
     auto& signal = manager.world.grants.game.GetSignals().building_destroyed;
     unsubscribe_home = signal.Subscribe(
         [&manager, owner = parent.owner, id = parent.id](GameCore::City::Instance* city, Simulation::PlayerOperations::Id building, Simulation::PlayerOperations::Id plot, bool flag) {
-            if (auto* live = manager.EditUnit({std::int16_t(owner), 1, id}); live && live->id == id)
+            if (auto* live = manager.EditUnit({GameCore::PlayerTypes(owner), id, GameCore::Player::ComponentID::UNIT}); live && live->id == id)
                 live->archaeology.OnHomeCityDestroyed(manager, live, city, building, plot, flag);
         });
 }

@@ -8,6 +8,9 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "UnitOwnerFixture.hpp"
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace owner_tests;
 namespace dc = DismissalCommands;
@@ -77,7 +80,7 @@ struct Dispatch {
           operations{f.moving(u), u.operations, nullptr, context, f}, actor{operations, u},
           cache{f.registry, [this](Id owner, Hash id) -> cmd::Actor* {
                     return owner == context.owner && id == context.unit_id &&
-                           game.lifetime.EditUnit({std::int16_t(owner), 1, id}) ? &actor : nullptr;
+                           game.lifetime.EditUnit({PlayerTypes(owner), id, ComponentID::UNIT}) ? &actor : nullptr;
                 }, [](Id) { return true; }, [](Id) { return true; },
                 [this](const GameCore::Messages::UnitCommand& message) { message.Execute(cache); }} {}
 };
@@ -125,7 +128,7 @@ void deletion() {
     check(can(), "signed damage comparison");
     u.health.damage = 1;
     f.registry.Execute(d.actor, request);
-    check(!can() && f.lifetime.EditUnit({0, 1, id}) == &u && f.trace.empty(), "reject injured unit");
+    check(!can() && f.lifetime.EditUnit({PlayerTypes(0), id, ComponentID::UNIT}) == &u && f.trace.empty(), "reject injured unit");
     u.health.damage = 0;
     u.levied = true;
     check(dc::IsLevied(u) && !can() && out.strings.empty(), "levy protected");
@@ -147,13 +150,13 @@ void deletion() {
     f.lifetime.auto_siege = [](const Unit&) { return true; };
     f.lifetime.at_war = [](Id, Id) { return true; };
     f.lifetime.report_siege = [&](WorkerCityID, bool value) {
-        check(bool(f.lifetime.EditUnit({0, 1, id})) == value, "siege pass around roster erasure");
+        check(bool(f.lifetime.EditUnit({PlayerTypes(0), id, ComponentID::UNIT})) == value, "siege pass around roster erasure");
         f.trace += value ? "before " : "after ";
     };
     check(d.cache.CanStartCommand(0, id, dc::delete_unit, {}, false, nullptr), "great person allowed");
     d.cache.RequestCommand(0, id, dc::delete_unit, {});
     d.cache.RequestCommand(0, id, dc::delete_unit, {});
-    check(!f.lifetime.EditUnit({0, 1, id}) && f.grants.occupants.GetUnits(center).empty() &&
+    check(!f.lifetime.EditUnit({PlayerTypes(0), id, ComponentID::UNIT}) && f.grants.occupants.GetUnits(center).empty() &&
           f.grants.State(0).movement.formations.empty() && !district.besieged &&
           f.trace == "log before death sight after " && f.events.empty() && f.refreshed == 0,
           "immediate destruction and stale message rejection without base start");
@@ -261,7 +264,7 @@ void city_effect() {
     check(!release.CanStart(made[0]), "automatic return boundary");
     f.state.ManageIndividualLevies(0);
     check(made[0]->operations.IsDelayedDeath() && f.reports.size() == 3 &&
-          f.grants.occupants.GetUnits(center).front().owner == 1, "individual return");
+          f.grants.occupants.GetUnits(center).front().GetOwner() == GameCore::PlayerTypes(1), "individual return");
     f.unchanged_rng();
 }
 
@@ -282,7 +285,7 @@ void individual_expiry() {
         untimed.levy_duration = 3;
     };
     f.state.ManageIndividualLevies(0);
-    check(first.operations.IsDelayedDeath() && !f.lifetime.EditUnit({0, 1, stale}) &&
+    check(first.operations.IsDelayedDeath() && !f.lifetime.EditUnit({PlayerTypes(0), stale, ComponentID::UNIT}) &&
           dead_owner.operations.IsDelayedDeath() && f.grants.State(1).units.size() == 1 &&
           !same_owner.operations.IsDelayedDeath() && !untimed.operations.IsDelayedDeath() &&
           f.reports == std::vector<Id>{0, 0}, "snapshot, stale key, kill and same-owner filters");

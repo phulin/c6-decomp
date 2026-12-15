@@ -4,7 +4,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x242fcc0
 DistrictID::DistrictID() {
-    SetType(3);
+    m_eType = DISTRICT;
 }
 
 } // namespace GameCore::Player

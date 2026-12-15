@@ -10,7 +10,7 @@
 namespace Simulation::DisasterDamage {
 
 GameCore::Unit::Instance* Operations::Actor(const GameCore::Unit::Operations::Manager& manager) const {
-    auto* unit = damage.lifetime.EditUnit({std::int16_t(manager.context.owner), 1, manager.context.unit_id});
+    auto* unit = damage.lifetime.EditUnit({GameCore::PlayerTypes(manager.context.owner), manager.context.unit_id, GameCore::Player::ComponentID::UNIT});
     if (!unit || &unit->operations != &manager.operations) return nullptr;
     const auto& roster = damage.builder.game.grants.players.at(unit->owner).movement;
     return &roster.units.at(unit->id) == &manager.unit ? unit : nullptr;

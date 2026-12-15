@@ -441,7 +441,7 @@ GameCore::City::Instance* EditCity(const GameCore::Map::Improvement::Builder& wo
 // Linux XP2 RVA 0x286df80
 GameCore::City::Instance* EditCity(const GameCore::Map::Improvement::Builder& world, GameCore::Player::ComponentID city) {
     if (!city.IsValid()) return nullptr;
-    return EditCity(world, city.GetOwner(), city.GetID());
+    return EditCity(world, int(city.GetOwner()), city.GetID());
 }
 
 }

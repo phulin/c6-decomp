@@ -83,8 +83,8 @@ void alternateDestination(Player::Instance& player, Unit::Instance& unit, PlotCo
         if (unit.GetPlot(map) != plot) {
             const auto layer = unit.GetLocationLayer(occupants);
             for (const auto& other : occupants.GetUnits(plot->location, layer)) {
-                if (other.owner == unit.GetOwner() &&
-                    !formations.CanAddUnit(unit.GetOwner(), unit.GetFormationID(*player.game->grants), other.id)) return;
+                if (int(other.GetOwner()) == unit.GetOwner() &&
+                    !formations.CanAddUnit(unit.GetOwner(), unit.GetFormationID(*player.game->grants), other.GetID())) return;
             }
         }
         if (!player.game->grants->IsValidLocation(unit, plot->location, 0, nullptr, INT32_MAX)) return;

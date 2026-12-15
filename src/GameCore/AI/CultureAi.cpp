@@ -101,7 +101,7 @@ void CultureAi::InitArchive() {
     0x20293ad: ret
     */
     m_syncArchive.SetID(m_player->IsParticipant()
-        ? Player::ComponentID{static_cast<short>(m_player->GetID()), 0x2f, 0}.GetBits()
+        ? Player::ComponentID{GameCore::PlayerTypes(m_player->GetID()), 0, Player::ComponentID::AI_CULTURE}.GetBits()
         : UINT32_MAX);
 }
 

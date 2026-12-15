@@ -9,8 +9,7 @@ namespace GameCore::City {
 namespace {
 GameCore::Player::ComponentID component(const ::FAutoArchiveHeader& header) {
     const auto bits = header.GetID();
-    return {static_cast<std::int16_t>(bits), static_cast<std::int16_t>(bits >> 16),
-            static_cast<std::uint32_t>(bits >> 32)};
+    return {bits};
 }
 } // namespace
 
@@ -167,7 +166,7 @@ unsigned int Manager::GetNumOriginalAICities(bool neverHuman) {
     0x28bc4fd: ret
     */
     const auto key = component(header);
-    if (!key.IsValid() || key.GetPlayer() != stream.overrides.owner) return nullptr;
+    if (!key.IsValid() || int(key.GetPlayer()) != stream.overrides.owner) return nullptr;
     auto* city = stream.LoadArchive(key.GetID(), data);
     if (!city) return nullptr;
     city->PostAutoArchiveCreate();
@@ -178,7 +177,7 @@ unsigned int Manager::GetNumOriginalAICities(bool neverHuman) {
 bool Manager::DestroyCity(::Simulation::CityTransfer::World& world, const ::FAutoArchiveHeader& header) {
     const auto key = component(header);
     if (!key.IsValid()) return false;
-    auto* city = world.Find({key.GetPlayer(), key.GetID()});
+    auto* city = world.Find({int(key.GetPlayer()), key.GetID()});
     if (!city) return false;
     world.Destroy(city, true);
     return true;

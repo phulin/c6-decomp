@@ -685,7 +685,7 @@ GameCore::Player::ComponentID GetCityID(lua_State* L, int first, int trailing, i
     }
     if (auto* city = Cache::Lua::ICity::GetInstance(L, first, false)) {
         if (next) *next = first + 1;
-        return {static_cast<std::int16_t>(city->GetOwner()), 2, city->GetID()};
+        return {GameCore::PlayerTypes(city->GetOwner()), city->GetID(), GameCore::Player::ComponentID::CITY};
     }
     GameCore::Player::ComponentID key{};
     if (::Lua::Details::Get(L, &key, first)) {
@@ -695,7 +695,7 @@ GameCore::Player::ComponentID GetCityID(lua_State* L, int first, int trailing, i
         const int player = int(lua_tointeger(L, first));
         const unsigned id = unsigned(lua_tointeger(L, first + 1));
         if (next) *next = first + 2;
-        key.Set(player, id, 2);
+        key.Set(GameCore::PlayerTypes(player), id, GameCore::Player::ComponentID::CITY);
         return key;
     }
     return {};

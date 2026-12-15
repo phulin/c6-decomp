@@ -17,6 +17,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using namespace Simulation::Decisions;
@@ -217,13 +220,13 @@ void city_and_artifact() {
     auto n = f.make(ForeignCityBecameFreeCity, 1, {.location = PlotCoord{2, 3}, .expire_delta = 1});
     n.added_turn = f.p.turn;
     check(!n.IsTargetValid() && ForeignCityBecameFreeCityExpired(n, f.p), "invalid foreign city");
-    n.target = {4, 1, 5};
+    n.target = {PlayerTypes(4), 5, ComponentID::UNIT};
     check(n.IsTargetValid() && n.IsExpired(f.p), "non-city component");
-    n.target.type = 2;
+    n.target.SetType(GameCore::Player::ComponentID::CITY);
     std::optional<TargetCity> current;
     int lookups = 0;
     f.sources.city = [&](GameCore::Player::ComponentID key) {
-        check(key == GameCore::Player::ComponentID{4, 2, 5}, "full city identity");
+        check(key == ComponentID{PlayerTypes(4), 5, ComponentID::CITY}, "full city identity");
         ++lookups;
         return current;
     };
@@ -413,7 +416,7 @@ void defeat_and_promotions() {
     auto promote = f.make(DecisionType::PromoteUnit);
     auto& group = *promote.promotion;
     check(PromoteUnitExpired(group) && promote.IsNeeded(f.p) && group.units.capacity() >= 8, "empty group");
-    const GameCore::Player::ComponentID a{0, 1, 5}, b{0, 1, 6};
+    const ComponentID a{PlayerTypes(0), 5, ComponentID::UNIT}, b{PlayerTypes(0), 6, ComponentID::UNIT};
     group.AddPromotableUnit(a);
     group.AddPromotableUnit(b);
     other = promote;
@@ -424,7 +427,7 @@ void defeat_and_promotions() {
     UnitLifetime::RemovePromotableUnit(group, a);
     check(!promote.IsDuplicate(other) && group.GetTarget() == b, "retargeted after first promotion");
     const auto key = f.send(std::move(promote));
-    auto* attached = f.manager.players[0].Find(key.id);
+    auto* attached = f.manager.players[0].Find(key.GetID());
     check(attached && !attached->IsExpired(f.p), "promotion state attached");
     UnitLifetime::RemovePromotableUnit(*attached->promotion, b);
     check(attached->IsExpired(f.p), "last promotion consumed");

@@ -95,7 +95,7 @@ bool PlotEvents::Spawn(const Object& context, const Object& subject, Id type, bo
         } else {
             const auto layer = unit->GetLocationLayer(grants.occupants);
             const auto& occupants = grants.occupants.GetUnits(unit->GetLocation(), layer);
-            if (std::ranges::count(occupants, unit->GetOwner(), &GameCore::Player::ComponentID::owner) > 1)
+            if (std::ranges::count(occupants, GameCore::PlayerTypes(unit->GetOwner()), &GameCore::Player::ComponentID::GetOwner) > 1)
                 if (const auto* other = grants.FindAlternateLocation(*unit, plot->GetPlotLocation(), 3, true))
                     grants.Set(*unit, other->location, 1, 0);
         }

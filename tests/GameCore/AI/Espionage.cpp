@@ -69,7 +69,7 @@ void CheckEspionageAI(Simulation::Initialization::Initializer& game, GameCore::C
           game.players[62].GetEspionageAI().GetOwner() == PlayerTypes{62} &&
           game.players[63].GetEspionageAI().GetOwner() == PlayerTypes{63},
           "four live owner groups and first-entry fallback");
-    check(archive.GetID() == Player::ComponentID{0, 0x32, 0}.GetBits() && archive.variables.size() == 7 &&
+    check(archive.GetID() == Player::ComponentID{GameCore::PlayerTypes(0), 0, Player::ComponentID::AI_ESPIONAGE}.GetBits() && archive.variables.size() == 7 &&
           archive.variables[5].name == "m_spyMissionsAgainstMe", "mission vector archive binding");
     using Counts = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
     const auto& counts = *static_cast<const Counts*>(archive.variables[5].value);

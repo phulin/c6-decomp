@@ -49,7 +49,7 @@ struct IPlayerInterface : IModifierObjectInterface {
 };
 
 struct ImprovementReference {
-    Simulation::Modifiers::Events::Component city{-1, 2, UINT32_MAX};
+    Simulation::Modifiers::Events::Component city{GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY};
     Simulation::Modifiers::Id plot = -1, type = -1, owner = -1;
     ImprovementReference();
     static ImprovementReference Create(const GameCore::City::Placement&, const GameCore::Map::IInstance::Plot*, const GameCore::ImprovementInitializationParameters&);

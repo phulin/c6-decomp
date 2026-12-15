@@ -18,13 +18,16 @@
 #include <sstream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using namespace Simulation::CityRangeAttack;
 namespace req = CityCommandRequests;
 namespace key = req::Key;
 
-constexpr req::Target actor{0, 2, 65536}, district_id{0, 3, 97};
+const req::Target actor{PlayerTypes(0), 65536, req::Target::CITY}, district_id{PlayerTypes(0), 97, ComponentID::DISTRICT};
 constexpr PlotCoord center{18, 11}, target{19, 12}, invalid{-9999, -9999};
 constexpr auto hash = CityCommand::range_attack;
 const req::Arguments args{{key::x, 19}, {key::y, 12}};
@@ -43,7 +46,7 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects, SkipTurn::Eff
     GameCore::Messages::CityCommand sent;
     req::Cache cache{live, {grants}, [](Int) { return true; }, [&](auto& m) { sent = m; }};
     GameCore::Exports::CityCommands api{cache};
-    GameCore::City::Instance& town = cities.players[0].cities.try_emplace(actor.id, WorkerCityID{0, actor.id},
+    GameCore::City::Instance& town = cities.players[0].cities.try_emplace(actor.GetID(), WorkerCityID{0, actor.GetID()},
         grants.State(0).religion).first->second;
     std::optional<Int> buildings[7]{};
     Hash district_keys[1]{97};
@@ -84,7 +87,7 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects, SkipTurn::Eff
         placement.relations.war_types.assign(2016, 0);
         placement.plot = [&](PlotCoord) -> const Simulation::Movement::Plot& { return destination; };
         grants.occupants.Initialize(44, 26);
-        grants.occupants.AddUnit({63, 1, warrior.id}, target, 0, field);
+        grants.occupants.AddUnit({PlayerTypes(63), warrior.id, ComponentID::UNIT}, target, 0, field);
         warrior.operations.location = target;
         warrior.health.barbarian = true;
         warrior.health.combat = moves.combat = 20;
@@ -223,7 +226,7 @@ void defenders() {
     owner.movement.units[7].owner = 63;
     other.operations.location = target;
     other.health.combat = 20;
-    f.grants.occupants.AddUnit({63, 1, 7}, target, 0, f.field);
+    f.grants.occupants.AddUnit({PlayerTypes(63), 7, ComponentID::UNIT}, target, 0, f.field);
     check(!m.IsBetterDefenderThan(nullptr, &u) && m.IsBetterDefenderThan(&u, nullptr) &&
         !m.IsBetterDefenderThan(&other, &u) && m.GetBestDefender(target, -1, &a, 1) == &u, "stable tie");
     other.health.combat++;
@@ -657,13 +660,13 @@ void range_notification() {
     Fixture f;
     auto context = f.live.context(f.town);
     const auto commands = f.live.Manager(context);
-    const CityDecision cities[]{{10, false, false}, {actor.id, false, false, -1, &commands}};
+    const CityDecision cities[]{{10, false, false}, {actor.GetID(), false, false, -1, &commands}};
     PlayerDecisions player{.player = 0, .cities = cities, .command_definitions = &f.cache.definitions};
     GameCore::Reporting::Notification::Instance notice;
     GameCore::Reporting::Notification::CityRangeAttack::Initialize(notice);
     check(notice.type == 0xb9985c59 && notice.count == 0 && notice.check_expiry_on_add &&
           notice.can_user_dismiss && !notice.blocking && !notice.expire_delta, "range overrides");
-    check(player.GetFirstRangedAttackCityID() == actor.id && !GameCore::Reporting::Notification::CityRangeAttack::IsExpired(player) &&
+    check(player.GetFirstRangedAttackCityID() == actor.GetID() && !GameCore::Reporting::Notification::CityRangeAttack::IsExpired(player) &&
           !GameCore::Reporting::Notification::CityRangeAttack::IsValidForPhase(player), "first ready center, separate phase");
     auto other = notice;
     ++other.count;

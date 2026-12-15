@@ -12,6 +12,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 namespace init = Simulation::Initialization;
@@ -60,8 +63,8 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::Player::ComponentID add(Id owner, Hash type, Id layer) {
         auto& unit = *units.Create(owner, type);
         unit.operations.location = site;
-        units.occupants.AddUnit({std::int16_t(owner), 1, unit.id}, site, layer, map);
-        return {static_cast<std::int16_t>(owner), 0, unit.id};
+        units.occupants.AddUnit({PlayerTypes(owner), unit.id, ComponentID::UNIT}, site, layer, map);
+        return {PlayerTypes(owner), unit.id, ComponentID::UNDEFINED};
     }
 
     void Run(init::Step, Id, Id) override {}
@@ -130,15 +133,15 @@ void units() {
     auto& grid = f.units.occupants;
     auto a = f.add(1, 0x3000, 17);
     auto b = f.add(3, 0x4000, 2);
-    check(grid.GetLayerCount() == 2 && grid.GetUnitsByIndex(site, 0).front().owner == 1 &&
-          grid.GetUnitsByIndex(1, 1, 1).front().owner == 3 && grid.GetUnitsByIndex(site, 17).empty() &&
+    check(grid.GetLayerCount() == 2 && grid.GetUnitsByIndex(site, 0).front().GetOwner() == GameCore::PlayerTypes(1) &&
+          grid.GetUnitsByIndex(1, 1, 1).front().GetOwner() == GameCore::PlayerTypes(3) && grid.GetUnitsByIndex(site, 17).empty() &&
           grid.GetUnitsByIndex(0, 1, 0).empty() && grid.GetUnitsByIndex(site, -1).empty(),
           "layers use insertion order, independent of layer ID");
-    check(!Visibility::no_source.IsValid() && !GameCore::Player::ComponentID{0, 1, UINT32_MAX}.IsValid() &&
-          a.IsValid() && !f.rules.GetUnit({2, 0, a.id}) && !f.rules.GetUnit({1, 0, 5}),
+    check(!Visibility::no_source.IsValid() && !ComponentID{PlayerTypes(0), UINT32_MAX, ComponentID::UNIT}.IsValid() &&
+          a.IsValid() && !f.rules.GetUnit({PlayerTypes(2), a.GetID(), ComponentID::UNDEFINED}) && !f.rules.GetUnit({PlayerTypes(1), 5, ComponentID::UNDEFINED}),
           "source validation and lookup");
     auto unit = f.rules.GetUnit(a);
-    check(unit && unit->location == site && unit->health.id == a.id, "resolved unit");
+    check(unit && unit->location == site && unit->health.id == a.GetID(), "resolved unit");
     std::string trace;
     f.rules.encountered = [&](Id id, Id type) {
         check(f.game.players[id].HasEncountered(type), "set before signal");
@@ -169,7 +172,7 @@ void contents() {
     tile.feature = tile.improvement = tile.continent = 1;
     const auto source = f.add(0, 0x3000, 8);
     f.add(1, 0x5000, 8);
-    f.units.occupants.AddUnit({1, 1, 77}, site, 8, f.map);
+    f.units.occupants.AddUnit({PlayerTypes(1), 77, ComponentID::UNIT}, site, 8, f.map);
     f.add(3, 0x4000, 1);
     std::string trace;
     rules.view_plot = [&](Id, const GameCore::Map::IInstance::Plot*, Id, bool, State, GameCore::Player::ComponentID) { trace += 'P'; };
@@ -183,7 +186,7 @@ void contents() {
         trace += 'C';
     };
     rules.unit_continent = [&](const TurnUnit& u, Id id) {
-        check(u.health.id == source.id && id == 1, "source and continent");
+        check(u.health.id == source.GetID() && id == 1, "source and continent");
         trace += 'c';
     };
     rules.notify = [&](Id, Hash hash, PlotCoord) {
@@ -394,12 +397,12 @@ void clan_movement() {
           "movement near camp counts without sight");
     f.rules.VisitCamp(*foreign, camp);
     GameCore::Barbarian::ClansManager::OnForeignUnitMovedNearCamp(manager, true, &*foreign, camp);
-    auto& local_unit = f.units.State(3).units.at(local.id);
+    auto& local_unit = f.units.State(3).units.at(local.GetID());
     check(local_unit.GetBarbarianTribeIndex() == -1, "unaffiliated unit");
     GameCore::Barbarian::ClansManager::OnViewForeignUnit(manager, true, &*foreign, f.map.GetPlot(index), f.units);
     local_unit.barbarian_tribe = 1;
     auto second = f.add(3, 0x5000, 8);
-    f.units.State(3).units.at(second.id).barbarian_tribe = 1;
+    f.units.State(3).units.at(second.GetID()).barbarian_tribe = 1;
     GameCore::Barbarian::ClansManager::OnViewForeignUnit(manager, true, &*own, f.map.GetPlot(index), f.units);
     GameCore::Barbarian::ClansManager::OnViewForeignUnit(manager, false, &*foreign, f.map.GetPlot(index), f.units);
     check(tribe.incite_targets == InciteTargets{{1, 3}}, "no credit from unaffiliated or own sightings");

@@ -299,7 +299,7 @@ void religion_cache() {
           && cache.HasReligiousFoundingUnit() && !cache.HasLaunchedInquisition()
           && cache.GetReligionInMajorityOfCities() == snapshot.m_eReligionMajorityOfCities
           && cache.GetNumBeliefsEarned() == 6 && cache.GetHolyCityID() == holy
-          && holy.GetOwner() == 9 && holy.GetID() == 0xf0200011 && holy.GetType() == 2,
+          && holy.GetOwner() == GameCore::PlayerTypes(9) && holy.GetID() == 0xf0200011 && holy.GetType() == 2,
           "religion event preserves tracked yield separately from reflection");
     cache.Update(event, true);
     check(cache.GetHolyCityID().IsInvalid() && cache.GetFaithYield().raw == -33, "faith replacement");
@@ -381,7 +381,7 @@ void unit_cache() {
     check(first->GetArchaeology().GetUnit() == first && first->GetExperience().GetUnit() == first
           && first->GetRockBand().GetUnit() == first && first->GetGreatPerson().GetUnit() == first
           && !first->GetAbility().GetAbilities().size() && first->GetProperties().empty()
-          && first->GetTrade().GetLastOriginTradeCityComponentID().id == ~0u, "owned unit children");
+          && first->GetTrade().GetLastOriginTradeCityComponentID().GetID() == ~0u, "owned unit children");
 
     Unit::EventStream::Entry event{};
     event.m_eCommand = Unit::EventStream::Command::CREATE;
@@ -418,7 +418,7 @@ void unit_cache() {
     moved.m_kProperties.clear();
     moved.m_kVariants.m_szName.clear();
     const auto key = first->GetComponentID();
-    check(key.owner == 7 && key.type == 1 && key.id == id && first->GetOriginalOwner() == GameCore::PlayerTypes(2)
+    check(int(key.GetOwner()) == 7 && key.GetType() == 1 && key.GetID() == id && first->GetOriginalOwner() == GameCore::PlayerTypes(2)
           && first->GetType() == GameCore::UnitTypes(37) && first->GetActivityType() == 8
           && first->GetLocation() == v.m_kLocation && first->GetX() == 15 && first->GetY() == -8
           && first->GetName() == v.m_szName && first->GetArchaeologyHomeCity() == 0xf0000001
@@ -519,7 +519,7 @@ void unit_cache() {
     source.trade.destination = {7, 0xf0000003u};
     Unit::Trade trade(first);
     trade.Initialize(&source.trade, true);
-    check(trade.GetLastOriginTradeCityComponentID().id == 42, "trade initialization");
+    check(trade.GetLastOriginTradeCityComponentID().GetID() == 42, "trade initialization");
     source.trade.origin.id = 43;
     trade.Update(&source.trade, false, true);
     UnitTrade::EventStream::Entry route{};
@@ -528,8 +528,8 @@ void unit_cache() {
     cache.Update(route, true);
     const auto from = first->GetTrade().GetLastOriginTradeCityComponentID();
     const auto to = first->GetTrade().GetLastDestinationTradeCityComponentID();
-    check(trade.GetLastOriginTradeCityComponentID().id == 43 && from.owner == 3 && from.id == 43
-          && from.type == 2 && to.owner == 7 && to.id == 0xf0000003u && to.type == 2, "trade city components");
+    check(trade.GetLastOriginTradeCityComponentID().GetID() == 43 && int(from.GetOwner()) == 3 && from.GetID() == 43
+          && from.GetType() == 2 && int(to.GetOwner()) == 7 && to.GetID() == 0xf0000003u && to.GetType() == 2, "trade city components");
 
     cache.Remove(id);
     check(!cache.Find(id) && cache.GetFirstReadyUnit() == next, "remove populated unit");
@@ -610,7 +610,7 @@ void district_cache() {
     fields.m_bIsPillaged = false;
     fields.m_bUnderSiege = true;
     fields.m_iAirSlots = 4;
-    fields.m_aChildUnits.push_back({3, 1, 10});
+    fields.m_aChildUnits.push_back({GameCore::PlayerTypes(3), 10, GameCore::Player::ComponentID::UNIT});
     auto copy = event;
     auto moved = std::move(copy);
     fields.m_aChildUnits.clear();
@@ -630,7 +630,7 @@ void district_cache() {
           && district->GetDamage(GameCore::DefenseTypes(0)) == -1, "district defense selection");
     district->Uninitialize();
     check(!district->GetAirUnitCount() && district->GetAirSlots() == 4, "clear children only");
-    fields.m_aChildUnits.push_back({3, 1, 11});
+    fields.m_aChildUnits.push_back({GameCore::PlayerTypes(3), 11, GameCore::Player::ComponentID::UNIT});
     district->Update(event, true);
     check(district->GetAirUnitCount() == 1, "destroy populated district on scope exit");
 }

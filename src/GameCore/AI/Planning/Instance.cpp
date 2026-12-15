@@ -262,8 +262,8 @@ void Instance::bindCombat(const Game::DiplomaticRelations& diplomacy, const Simu
 // CManager::GetUnit uses the valid player and its recycled unit slot.
 const Unit::Instance* targetUnit(Simulation::Initialization::StartingGrants& grants, const Player::ComponentID& id) {
     if (!id.IsValid() || unsigned(id.GetPlayer()) >= grants.game.players.size() ||
-        !grants.game.processor.players[id.GetPlayer()].valid) return nullptr;
-    auto player = grants.players.find(id.GetPlayer());
+        !grants.game.processor.players[int(id.GetPlayer())].valid) return nullptr;
+    auto player = grants.players.find(int(id.GetPlayer()));
     return player == grants.players.end() ? nullptr : player->second.FindByID(id.GetID());
 }
 
@@ -293,7 +293,7 @@ void Instance::AddReachablePosition(const PlotCoord& location, const PlotCoord& 
             } else {
                 if (!m_combatRange && distance == 1 && (!movesRemaining.raw || position == m_kUnitLocation)) {
                     const auto& occupants = grants_->occupants.GetUnits(destination, int(m_uiUnitLayerID));
-                    if (std::ranges::all_of(occupants, [this](auto key) { return key.owner == int(m_eUnitOwner); }))
+                    if (std::ranges::all_of(occupants, [this](auto key) { return int(key.GetOwner()) == int(m_eUnitOwner); }))
                         distance = 0;
                 }
                 if (!movesRemaining.raw || (position != m_kUnitLocation && !m_bUnitCanAttackAfterMoving)) ++turn;
@@ -312,7 +312,7 @@ void Instance::AddReachablePosition(const PlotCoord& location, const PlotCoord& 
             if (!religiousAttack && !m_bUnitIsCombat) continue;
             if (type == religious_ && !religiousAttack) {
                 if (!diplomacy_) throw std::logic_error("planner needs diplomatic relations for religious targets");
-                if (diplomacy_->GetWarType(int(m_eUnitOwner), target.TargetId.GetOwner()) == -1) continue;
+                if (diplomacy_->GetWarType(int(m_eUnitOwner), int(target.TargetId.GetOwner())) == -1) continue;
             }
             if (unitTarget) {
                 const auto* defender = targetUnit(*grants_, target.TargetId);
@@ -370,9 +370,9 @@ const Unit::Instance& unitRecord(const Simulation::Initialization::StartingGrant
 
 const Simulation::Movement::Unit* occupant(const Simulation::Initialization::StartingGrants& grants,
                                             GameCore::Player::ComponentID key) {
-    const auto player = grants.players.find(key.owner);
+    const auto player = grants.players.find(int(key.GetOwner()));
     const auto* unit = player == grants.players.end() ? nullptr :
-        RecycledIDContainer<const Unit::Instance>::Find(player->second.units, key.id);
+        RecycledIDContainer<const Unit::Instance>::Find(player->second.units, key.GetID());
     return unit ? &player->second.movement.units.at(unit->GetID()) : nullptr;
 }
 
@@ -400,7 +400,7 @@ void Instance::bindUnits(Simulation::Initialization::StartingGrants& grants, Rul
     rules.dead = [&grants](const auto& u) { return unitRecord(grants, u).health.IsDead(); };
     rules.zoc = [&grants](const auto& u) { return unitRecord(grants, u).zoc; };
     rules.unit_layer = [&grants](int owner, unsigned id, PlotCoord p) {
-        return grants.occupants.GetUnitLayerID({std::int16_t(owner), 1, id}, p.x, p.y);
+        return grants.occupants.GetUnitLayerID({GameCore::PlayerTypes(owner), id, GameCore::Player::ComponentID::UNIT}, p.x, p.y);
     };
     rules.occupants = [&grants, entries = std::vector<const Simulation::Movement::Unit*>{}]
         (PlotCoord p, int layer) mutable -> Simulation::Movement::Occupants {
@@ -472,7 +472,7 @@ void Instance::bindFinder(Formation::MovementPathFinder& finder) const {
         (PlotCoord p, int layer) mutable -> std::span<const Simulation::Movement::SearchOccupant> {
         entries.clear();
         for (auto key : grants_->occupants.GetUnits(p, layer))
-            entries.push_back({key.owner, occupant(*grants_, key)});
+            entries.push_back({int(key.GetOwner()), occupant(*grants_, key)});
         return entries;
     };
     reach.in_zoc = [&rules](PlotCoord p) {

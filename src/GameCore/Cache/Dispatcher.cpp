@@ -27,8 +27,9 @@ void GetEventData(const Data::TypedVariantMap& parameters, Events::EventData1& d
     for (const auto& [key, value] : parameters) {
         auto component = [&](GameCore::Player::ComponentID& id) {
             if (value.bytes.size() < sizeof(id)) return;
-            GameCore::Player::ComponentID source;
-            std::memcpy(&source, value.bytes.data(), sizeof(source));
+            std::uint64_t bits;
+            std::memcpy(&bits, value.bytes.data(), sizeof(bits));
+            const GameCore::Player::ComponentID source(bits);
             id.Set(source.GetOwner(), source.GetID());
         };
         switch (key) {
@@ -57,29 +58,29 @@ void GetEventData(const Data::TypedVariantMap& parameters, Events::EventData1& d
         case 0x5474afd4: component(data.kCity2); break;
         case 0xf343dc5a: component(data.kDistrict1); break;
         case 0x8444eccc: component(data.kDistrict2); break;
-        case 0xd6ee6f87: data.kUnit1.SetOwner(value.AsInt()); break;
-        case 0x1a446f19: data.kUnit2.SetOwner(value.AsInt()); break;
+        case 0xd6ee6f87: data.kUnit1.SetOwner(PlayerTypes(value.AsInt())); break;
+        case 0x1a446f19: data.kUnit2.SetOwner(PlayerTypes(value.AsInt())); break;
         case 0x438a2440: data.kUnit1.SetID(value.AsUnsigned()); break;
         case 0xfb364325: data.kUnit2.SetID(value.AsUnsigned()); break;
-        case 0x3fefdf17: data.kCity1.SetOwner(value.AsInt()); break;
-        case 0xf345df89: data.kCity2.SetOwner(value.AsInt()); break;
+        case 0x3fefdf17: data.kCity1.SetOwner(PlayerTypes(value.AsInt())); break;
+        case 0xf345df89: data.kCity2.SetOwner(PlayerTypes(value.AsInt())); break;
         case 0x7b21f796: data.kCity1.SetID(value.AsUnsigned()); break;
         case 0xc39d90f3: data.kCity2.SetID(value.AsUnsigned()); break;
-        case 0x65677463: data.kDistrict1.SetOwner(value.AsInt()); break;
-        case 0xa9cd74fd: data.kDistrict2.SetOwner(value.AsInt()); break;
+        case 0x65677463: data.kDistrict1.SetOwner(PlayerTypes(value.AsInt())); break;
+        case 0xa9cd74fd: data.kDistrict2.SetOwner(PlayerTypes(value.AsInt())); break;
         case 0x949929e4: data.kDistrict1.SetID(value.AsUnsigned()); break;
         case 0x2c254e81: data.kDistrict2.SetID(value.AsUnsigned()); break;
         case 0x064207e2:
             component(data.kComponentID1);
-            data.kComponentID1.SetType(0x46);
+            data.kComponentID1.SetType(GameCore::Player::ComponentID::IMPROVEMENT);
             break;
         case 0x82dc566d:
-            data.kComponentID1.SetOwner(value.AsInt());
-            data.kComponentID1.SetType(0x46);
+            data.kComponentID1.SetOwner(PlayerTypes(value.AsInt()));
+            data.kComponentID1.SetType(GameCore::Player::ComponentID::IMPROVEMENT);
             break;
         case 0x4a1faafb:
             data.kComponentID1.SetID(value.AsUnsigned());
-            data.kComponentID1.SetType(0x46);
+            data.kComponentID1.SetType(GameCore::Player::ComponentID::IMPROVEMENT);
             break;
         }
     }

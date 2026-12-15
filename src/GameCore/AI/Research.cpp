@@ -633,7 +633,7 @@ void Research::InitArchive() {
     0x21851ae: ret
     */
     m_syncArchive.SetID(m_pPlayer->IsParticipant()
-        ? Player::ComponentID{static_cast<short>(m_pPlayer->GetID()), 0x3a, 0}.GetBits()
+        ? Player::ComponentID{GameCore::PlayerTypes(m_pPlayer->GetID()), 0, Player::ComponentID::AI_RESEARCH}.GetBits()
         : UINT32_MAX);
 }
 

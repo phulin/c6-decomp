@@ -76,7 +76,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
         grants.CreateFormation(unit());
         moving().remaining_q8 = 256;
         unit().operations.location = site;
-        grants.occupants.AddUnit({0, 1, unit_id}, site, 0, map);
+        grants.occupants.AddUnit({GameCore::PlayerTypes(0), unit_id, GameCore::Player::ComponentID::UNIT}, site, 0, map);
         grants.layer_zero_counts[map.GetPlotIndex(site)] = 1;
         cities.plots.resize(map.GetPlotCount());
         cities.dispatch = [this](FoundCity::Step step, auto*, auto*, Id) {

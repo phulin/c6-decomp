@@ -91,7 +91,7 @@ struct Overrides {
 GameCore::Player::ComponentID deliver(const Recipient& to, Type type, Overrides fields,
                            const NotificationParameters* parameters = nullptr,
                            std::initializer_list<GameCore::Reporting::Value> values = {}) {
-    if (!to.manager.AcceptsNotifications(to.update)) return {-1, 0, UINT32_MAX};
+    if (!to.manager.AcceptsNotifications(to.update)) return {};
     NotificationRequest request{.automatic = false, .map = to.map};
     if (parameters) request.parameters = *parameters;
     for (const auto& item : values) {
@@ -99,9 +99,9 @@ GameCore::Player::ComponentID deliver(const Recipient& to, Type type, Overrides 
         const auto& value = item.GetValue();
         if (value.GetType() == Data::VariantValueType::dvt_UserType &&
             value.bytes.size() == sizeof(GameCore::Player::ComponentID)) {
-            GameCore::Player::ComponentID target;
-            std::memcpy(&target, value.bytes.data(), sizeof(target));
-            request.parameters.target = target;
+            std::uint64_t bits;
+            std::memcpy(&bits, value.bytes.data(), sizeof(bits));
+            request.parameters.target.emplace(bits);
         } else if (value.GetType() == Data::VariantValueType::dvt_Coord2DInt32 &&
                    value.bytes.size() == sizeof(PlotCoord)) {
             if (key != 0x8c468e3c) throw std::invalid_argument("unsupported notification plot key");
@@ -121,7 +121,7 @@ GameCore::Player::ComponentID deliver(const Recipient& to, Type type, Overrides 
     const auto& definition = found == to.definitions.end() ? missing : *found;
     auto record = to.update.create ? to.update.create(definition, to.player)
                                    : to.manager.Create(definition, to.player, to.update, request);
-    if (!record) return {-1, 0, UINT32_MAX};
+    if (!record) return {};
     if (fields.target) {
         record->target = *fields.target;
         if (record->promotion) record->promotion->SetTarget(*fields.target);

@@ -103,7 +103,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         grants.InitializeUnit(unit());
         grants.CreateFormation(unit());
         unit().operations.location = location;
-        grants.occupants.AddUnit({0, 1, actor}, location, 0, map);
+        grants.occupants.AddUnit({GameCore::PlayerTypes(0), actor, GameCore::Player::ComponentID::UNIT}, location, 0, map);
         grants.layer_zero_counts[p.index] = 1;
         cities.plots.resize(map.GetPlotCount());
         cities.players[0].cities.try_emplace(capital, WorkerCityID{0, capital}, state.religion);
@@ -966,7 +966,7 @@ void placement() {
     state.improvement_array_size = 20;
     state.AddImprovement(33);
     state.Initialize(parent);
-    const auto key = GameCore::Player::ComponentID{7, 0x2a, 0}.GetBits();
+    const auto key = GameCore::Player::ComponentID{GameCore::PlayerTypes(7), 0, GameCore::Player::ComponentID::PLAYER_IMPROVEMENTS}.GetBits();
     check(&state.GetPlayer() == &parent && state.improved.empty() && state.archive_id == key &&
           !state.improvement_array_size, "initialize resets plots and binds even an inactive player");
     state.improvement_array_size = 10;

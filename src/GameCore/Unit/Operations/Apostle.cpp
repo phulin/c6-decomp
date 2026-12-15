@@ -58,8 +58,8 @@ bool find_barbarians(const Rules& rules, const Unit& unit,
                      std::vector<GameCore::Player::ComponentID>* targets) {
     const auto& grants = rules.world.grants;
     const auto scan = [&](PlotCoord location) {
-        for (const auto key : grants.occupants.GetUnits(location)) {
-            if (!grants.game.IsBarbarian(key.owner)) continue;
+        for (const auto& key : grants.occupants.GetUnits(location)) {
+            if (!grants.game.IsBarbarian(int(key.GetOwner()))) continue;
             if (!targets) return true;
             targets->push_back(key);
         }
@@ -210,10 +210,10 @@ void ConvertBarbarians::Start(Manager& manager, const Node&, Simulation::SkipTur
     Simulation::ApostleOperations::report_start(rules, manager, hash, 0x70d07fde);
     std::vector<GameCore::Player::ComponentID> targets;
     Simulation::ApostleOperations::find_barbarians(rules, unit, &targets);
-    for (const auto key : targets) {
+    for (const auto& key : targets) {
         if (!rules.transfer || &rules.transfer->lifetime.world != &rules.world)
             throw std::invalid_argument("conversion requires the live ownership manager");
-        auto* target = rules.world.grants.players.at(key.owner).FindByID(key.id);
+        auto* target = rules.world.grants.players.at(int(key.GetOwner())).FindByID(key.GetID());
         rules.transfer->ChangeOwner(target, unit.owner, false, true);
     }
     unit.religion.ChangeSpreadCharges(-1, manager.effects);

@@ -544,7 +544,7 @@ void results() {
     check(f.state_of<GameEffects::Requirements::CombatResultsUnitDied>() == GameEffects::RequirementState::AlwaysMet && f.state_of<GameEffects::Requirements::OpponentIsBarbarian>() == GameEffects::RequirementState::AlwaysMet,
           "stored owner survives change to the live defender");
     f.d.owner = 1;
-    result.defense.SetID({1, 3, 7});
+    result.defense.SetID({GameCore::PlayerTypes(1), 7, GameCore::Player::ComponentID::DISTRICT});
     check(f.state_of<GameEffects::Requirements::CombatResultsUnitDied>() == GameEffects::RequirementState::NeverMet, "district entry cannot trigger unit death");
     result.SetUnit(RangedOperations::Slot::defender, &defense.actor);
     f.d.health.damage = 100;

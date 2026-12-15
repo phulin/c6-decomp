@@ -32,8 +32,8 @@ void ITradeManager::PushMethods(lua_State* L, int t) {
 static bool tradeEndpoints(lua_State* L, Simulation::Trade::CityID& from, Simulation::Trade::CityID& to) {
     Player::CityID origin, destination;
     if (!GetOriginAndDestination(L, ITradeManager::GetStartingArgIndex(), origin, destination)) return false;
-    from = {origin.GetPlayer(), origin.GetID()};
-    to = {destination.GetPlayer(), destination.GetID()};
+    from = {int(origin.GetPlayer()), origin.GetID()};
+    to = {int(destination.GetPlayer()), destination.GetID()};
     return true;
 }
 
@@ -276,7 +276,7 @@ int32_t ITradeManager::lCalculateYieldFromOutgoingRoutes(lua_State* L) {
     const int owner = lua_tointeger(L, 2);
     const Player::CityID city(static_cast<PlayerTypes>(owner), lua_tointeger(L, 3));
     const int yield = lua_tointeger(L, 4);
-    const auto raw = manager->CalculateYieldFromOutgoingRoutes({city.GetPlayer(), city.GetID()}, yield);
+    const auto raw = manager->CalculateYieldFromOutgoingRoutes({int(city.GetPlayer()), city.GetID()}, yield);
     Args::pushValue(L, FixedPointT<8>::FromRaw(raw));
     return 1;
 }
@@ -287,7 +287,7 @@ int32_t ITradeManager::lCalculateYieldFromIncomingRoutes(lua_State* L) {
     const int owner = lua_tointeger(L, 2);
     const Player::CityID city(static_cast<PlayerTypes>(owner), lua_tointeger(L, 3));
     const int yield = lua_tointeger(L, 4);
-    const auto raw = manager->CalculateYieldFromIncomingRoutes({city.GetPlayer(), city.GetID()}, yield);
+    const auto raw = manager->CalculateYieldFromIncomingRoutes({int(city.GetPlayer()), city.GetID()}, yield);
     Args::pushValue(L, FixedPointT<8>::FromRaw(raw));
     return 1;
 }

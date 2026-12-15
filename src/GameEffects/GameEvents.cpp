@@ -283,12 +283,12 @@ Object ActionTarget(Events::Objects& objects, const GreatPeople::GreatActivation
         const auto domain = activation.actions.at(person).military_domain.value_or(2);
         if (!grants.game.map) return {};
         const auto location = unit.GetLayeredLocation(grants.occupants);
-        for (const auto key : grants.occupants.GetUnits(location)) {
-            auto owner = grants.players.find(key.owner);
+        for (const auto& key : grants.occupants.GetUnits(location)) {
+            auto owner = grants.players.find(int(key.GetOwner()));
             if (owner == grants.players.end()) continue;
-            auto* other = owner->second.FindByID(key.id);
+            auto* other = owner->second.FindByID(key.GetID());
             if (!other) continue;
-            const auto& move = owner->second.movement.units.at(key.id);
+            const auto& move = owner->second.movement.units.at(key.GetID());
             if (Fortify::IsCombat(move) && move.domain == domain) return objects.MakeObject(other);
         }
         return {};
@@ -299,8 +299,8 @@ Object ActionTarget(Events::Objects& objects, const GreatPeople::GreatActivation
     if (target == Target::city) {
         const auto key = activation.world.plots.at(plot->index).purchased;
         if (!key) return {};
-        GameCore::Player::ComponentID component{-1, 2, key->id};
-        component.SetOwner(key->owner);
+        GameCore::Player::ComponentID component{GameCore::PlayerTypes(-1), key->id, GameCore::Player::ComponentID::CITY};
+        component.SetOwner(GameCore::PlayerTypes(key->owner));
         return component.IsValid() ? objects.MakeObject(objects.FindCity(component)) : Object{};
     }
     const auto it = activation.sites.find(plot->index);
@@ -462,7 +462,7 @@ void GameEventHandler::OnPlotAnnexed_ReapplyGameEffects(EventRules& rules, const
     const auto type = objects.plots.plots.at(plot.index).GetImprovementType();
     if (type == -1) return;
     const GameEffects::ImprovementReference old{objects.world,
-        {static_cast<std::int16_t>(old_city.owner), 2, old_city.id}, &plot, type};
+        {GameCore::PlayerTypes(old_city.owner), old_city.id, GameCore::Player::ComponentID::CITY}, &plot, type};
     rules.system.ObjectDestroyed(objects.pool.Share(std::make_shared<GameEffects::Objects::Improvement>(objects, old)));
     if (std::uint32_t(type) >= objects.plots.defs.improvements.size()) return;
     const auto row = objects.rules.find({Events::Source::improvement, type});

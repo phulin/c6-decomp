@@ -115,7 +115,7 @@ Simulation::Movement::Unit& moving(const Rules& rules, const GameCore::Unit::Ins
 }
 
 GameCore::Unit::Instance& actor(const Rules& rules, const GameCore::Unit::Operations::Manager& manager) {
-    auto* unit = rules.lifetime.EditUnit({std::int16_t(manager.context.owner), 1, manager.context.unit_id});
+    auto* unit = rules.lifetime.EditUnit({GameCore::PlayerTypes(manager.context.owner), manager.context.unit_id, GameCore::Player::ComponentID::UNIT});
     if (!unit || &unit->operations != &manager.operations || &moving(rules, *unit) != &manager.unit)
         throw std::invalid_argument("religious action requires live unit and queue");
     return *unit;
@@ -215,7 +215,7 @@ std::vector<GameCore::Player::ComponentID> ReligiousHeal::GetHealTargets(const M
     const auto type = GameCore::Unit::Religion::GetReligionType(manager.unit);
     std::vector<GameCore::Player::ComponentID> result;
     const auto scan = [&](Simulation::PlotCoord location) {
-        for (const auto key : world.grants.occupants.GetUnits(location, unit.layer)) {
+        for (const auto& key : world.grants.occupants.GetUnits(location, unit.layer)) {
             const auto* target = rules.lifetime.EditUnit(key);
             if (!target) continue;
             const auto& state = Simulation::ReligiousActions::moving(rules, *target);
@@ -247,7 +247,7 @@ void ReligiousHeal::Start(Manager& manager, const Node&, Simulation::SkipTurn::S
     const auto targets = GetHealTargets(manager);
     const auto delta = Simulation::ReligiousActions::negate(rules.heal_amount);
     if (!targets.empty()) {
-        for (const auto key : targets) {
+        for (const auto& key : targets) {
             auto* target = rules.lifetime.EditUnit(key);
             if (!target) continue;
             target->health.ChangeDamage(delta, rules.health);
@@ -317,12 +317,12 @@ bool CondemnHeretic::CheckTargets(const Simulation::UnitCommands::Actor& source,
     const auto* plot = world.religions.map.GetPlot(unit.operations.location);
     if (!plot) return false;
     const auto& targets = world.grants.occupants.GetUnits(plot->location, 3);
-    if (std::ranges::none_of(targets, [&](GameCore::Player::ComponentID key) { return key.owner != unit.owner; })) return false;
+    if (std::ranges::none_of(targets, [&](GameCore::Player::ComponentID key) { return int(key.GetOwner()) != unit.owner; })) return false;
     if (preview) return true;
 
     const auto& player = world.grants.players.at(unit.owner).religion;
     bool banned = false, peace = false, same = false, eligible = false;
-    for (const auto key : targets) {
+    for (const auto& key : targets) {
         const auto* target = rules.lifetime.EditUnit(key);
         if (!target || target->owner == unit.owner) continue;
         if (!expansion && !rules.lifetime.at_war(unit.owner, target->owner)) {
@@ -376,7 +376,7 @@ void CondemnHeretic::Execute(Simulation::UnitCommands::Actor& source, const Comm
     // Both loops cache end before Kill. Erase shifts the live prefix left
     // (0x2a4f060) and leaves the old tail untouched (0x243c170).
     std::vector<GameCore::Player::ComponentID> slots(layer.begin(), layer.end());
-    for (const auto key : slots) {
+    for (const auto& key : slots) {
         auto* target = rules.lifetime.EditUnit(key);
         if (!target || target->owner == unit.owner) continue;
         if (!expansion && !rules.lifetime.at_war(unit.owner, target->owner)) continue;

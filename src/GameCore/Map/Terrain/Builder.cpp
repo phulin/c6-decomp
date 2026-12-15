@@ -1700,9 +1700,9 @@ void Discovery::OnPlotVisibilityChanged(const Plot& p, Id player, GameCore::Play
     if (!game.IsMajor(player)) return;
     const Hash civ = game.GetConfiguration(player).civilization;
     GameCore::Unit::Instance* unit = nullptr;
-    if (source.type == 1) {
-        const auto it = grants.players.find(source.owner);
-        if (it != grants.players.end()) unit = it->second.FindByID(source.id);
+    if (source.GetType() == GameCore::Player::ComponentID::UNIT) {
+        const auto it = grants.players.find(int(source.GetOwner()));
+        if (it != grants.players.end()) unit = it->second.FindByID(source.GetID());
     }
     const auto send = [&](Hash event) {
         if (report) report(event, p.location, player);

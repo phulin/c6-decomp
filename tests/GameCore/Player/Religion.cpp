@@ -619,7 +619,7 @@ void religious_ai() {
           game.players[62].GetReligiousAI().GetOwner() == PlayerTypes{62} &&
           game.players[63].GetReligiousAI().GetOwner() == PlayerTypes{63},
           "all owner groups, both player overloads and the native first-entry fallback");
-    check(ai.GetAutoArchive().GetID() == Player::ComponentID{4, 0x39, 0}.GetBits() &&
+    check(ai.GetAutoArchive().GetID() == Player::ComponentID{GameCore::PlayerTypes(4), 0, Player::ComponentID::AI_RELIGION}.GetBits() &&
           !ai.IsReligionComplete() && ai.GetFavoredReligion() == ReligionTypes{-1} &&
           minor.GetSignals().do_turn.size() == 1 && control.update.size() == 1,
           "participant archive and single player and control subscriptions");

@@ -76,7 +76,7 @@ void Governors::InitArchive() {
     */
     if (m_player->IsParticipant()) {
         Player::ComponentID id;
-        id.Set(m_player->GetID(), 0, 0x34);
+        id.Set(PlayerTypes(m_player->GetID()), 0, Player::ComponentID::AI_GOVERNORS);
         m_syncArchive.SetID(id.GetBits());
     } else {
         m_syncArchive.SetID(UINT32_MAX);

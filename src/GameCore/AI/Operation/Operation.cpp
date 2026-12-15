@@ -227,8 +227,7 @@ void Operation::ForceReadiness() {
 
 // Linux XP2 RVA 0x215c8c0
 void Operation::InitArchive() {
-    const Player::ComponentID key{static_cast<std::int16_t>(m_player ? m_player->GetID() : -1),
-                                  0x38, m_controlId};
+    const Player::ComponentID key{GameCore::PlayerTypes(m_player ? m_player->GetID() : -1), m_controlId, Player::ComponentID::AI_OPERATION};
     m_syncArchive.SetID(key.GetBits());
 }
 
@@ -453,12 +452,11 @@ bool Operation::DoesUnitNeedFormation(unsigned unit, unsigned& partner, PlotCoor
 void Operation::SyncTeamDefs(FAutoVariableBase* teams) {
     auto& archive = static_cast<FAutoArchive::DeltaVariable*>(teams)->archive;
     const auto bits = archive.GetID();
-    const Player::ComponentID id{static_cast<std::int16_t>(bits), static_cast<std::int16_t>(bits >> 16),
-                                 static_cast<unsigned>(bits >> 32)};
+    const Player::ComponentID id{bits};
     auto* owner = static_cast<Operation*>(archive.owner)->m_player;
     if (!owner || !owner->game) throw std::logic_error("unbound operation archive");
     auto& players = owner->game->GetPlayerManager();
-    auto* player = players.GetPlayer(id.GetPlayer());
+    auto* player = players.GetPlayer(int(id.GetPlayer()));
     auto* operation = player && player->military_ai ? player->GetMilitaryAI().EditOperation(id.GetID()) : nullptr;
     if (!operation) throw std::logic_error("unbound military operation in team archive");
     operation->InitializeTeamDefs();
@@ -1016,7 +1014,7 @@ void Operation::UpdateEnemyInfo() {
     for (const auto& city : m_knownEnemyDistricts) {
         m_targetStrength = int(unsigned(m_targetStrength) + city.GetDefense(false));
         if (city.GetDefense(false) <= 0 || adjusted) continue;
-        const auto* stats = game.GetPlayer(city.GetId().GetOwner())->GetStats();
+        const auto* stats = game.GetPlayer(int(city.GetId().GetOwner()))->GetStats();
         const int melee = stats->GetMaxMeleeStrengthTrained();
         adjusted = true;
         if (enemyStrength < melee)
@@ -1210,10 +1208,10 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
         if (!visibility.IsVisible(location) || !plot) return true;
         const auto& grants = cities.grants;
         if (grants.occupants.GetUnitCount(location) <= 0) return true;
-        for (const auto key : grants.occupants.GetUnits(location)) {
-            const auto roster = grants.players.find(key.owner);
+        for (const auto& key : grants.occupants.GetUnits(location)) {
+            const auto roster = grants.players.find(int(key.GetOwner()));
             if (roster == grants.players.end()) continue;
-            const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster->second.units, key.id);
+            const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster->second.units, key.GetID());
             if (!unit || unit->GetOwner() == owner) continue;
             const auto* relations = Simulation::Diplomacy::operationRelations(game);
             const auto* wars = relations ? relations : m_player->GetTargets().relations;

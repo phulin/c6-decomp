@@ -13,6 +13,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using namespace Simulation::RangedOperations;
@@ -23,31 +26,31 @@ void check(bool ok, const char* message) {
 
 void identity() {
     GameCore::Combat::Member m;
-    constexpr GameCore::Player::ComponentID empty{-1, 0, UINT32_MAX};
+    const GameCore::Player::ComponentID empty{};
     check(!m.IsValid() && !m.IsUnit() && !m.IsDistrict() && m.GetPlayer() == -1 &&
           m.GetID() == empty && m.GetUnitID() == empty && m.GetDistrictID() == empty &&
           m.GetLocation() == PlotCoord::Default() && m.GetCombatSubType() == UINT32_MAX &&
           m.GetEra() == -1, "new member has an empty component and invalid coordinates");
-    GameCore::Player::ComponentID id{-2, 1, 0xabcdefff};
+    ComponentID id{PlayerTypes(-2), 0xabcdefff, ComponentID::UNIT};
     PlotCoord location{70000, -5};
     m.SetLocation(location);
     m.SetID(id);
     m.SetCombatSubType(0xff123456);
-    id.type = 3;
+    id.SetType(GameCore::Player::ComponentID::DISTRICT);
     location.x = 0;
     check(m.GetPlayer() == -2 && m.IsValid() && m.IsUnit() && !m.IsDistrict() &&
-          m.GetUnitID() == GameCore::Player::ComponentID{-2, 1, 0xabcdefff} && m.GetDistrictID() == empty &&
+          m.GetUnitID() == ComponentID{PlayerTypes(-2), 0xabcdefff, ComponentID::UNIT} && m.GetDistrictID() == empty &&
           m.GetLocation() == PlotCoord{70000, -5} && m.GetCombatSubType() == 0xff123456,
           "signed owner, full instance ID, copied position and subtype");
     m.SetID(id);
     check(m.IsDistrict() && m.GetDistrictID() == id && !m.IsUnit() && m.GetUnitID() == empty,
           "district ID is distinct from a unit ID");
-    m.SetID({2, 0, 7});
+    m.SetID({PlayerTypes(2), 7, ComponentID::UNDEFINED});
     check(m.IsValid() && !m.IsUnit() && !m.IsDistrict(), "component validity ignores kind");
-    m.SetID({2, 1, UINT32_MAX});
+    m.SetID({PlayerTypes(2), UINT32_MAX, ComponentID::UNIT});
     check(!m.IsUnit() && !m.IsValid() && m.GetUnitID() == empty && m.GetPlayer() == 2,
           "invalid id preserves owner");
-    m.SetID({-1, 3, 0});
+    m.SetID({PlayerTypes(-1), 0, ComponentID::DISTRICT});
     check(!m.IsDistrict() && !m.IsValid() && m.GetDistrictID() == empty, "invalid owner");
 
     check(!m.GetFlag(0) && !m.GetFlag(15), "flags start clear");
@@ -152,11 +155,11 @@ void member_names() {
     GameCore::Combat::Results r;
     const auto name = [&](Slot slot) { return std::string_view(r.GetMemberTypeName(slot, sites)); };
     check(name(Slot(77)) == "Unknown" && name(Slot::attacker) == "Unknown", "empty combat slots");
-    r.attack.SetID({0, 1, 4});
-    r.defense.SetID({0, 3, 5});
+    r.attack.SetID({PlayerTypes(0), 4, ComponentID::UNIT});
+    r.defense.SetID({PlayerTypes(0), 5, ComponentID::DISTRICT});
     check(name(Slot::attacker) == "UNIT_TEST" && name(Slot::defender) == "DISTRICT_TEST",
           "member names resolve player slots before catalog lookup");
-    r.attack.SetID({0, 1, 8});
+    r.attack.SetID({PlayerTypes(0), 8, ComponentID::UNIT});
     check(name(Slot::attacker) == "Unknown", "missing member slot");
     GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
 }
@@ -200,11 +203,11 @@ void outcome() {
           GameCore::Combat::Results::GetCombatVsName(0xc2f3d823) == "COMBAT_UNIT_VS_DISTRICT"sv &&
           GameCore::Combat::Results::GetCombatVsName(0) == "Unknown"sv, "result keys distinguish unknown versus and missing hash");
     r.SetDefenderRetaliates(true);
-    r.attack.SetID({2, 1, 7});
+    r.attack.SetID({PlayerTypes(2), 7, ComponentID::UNIT});
     r.attack.SetCombatStrength(-12);
     r.attack.SetFlag(1, true);
     r.attack.Clear();
-    check(!r.attack.IsValid() && r.attack.GetID().type == 1 && !r.attack.GetCombatStrength() &&
+    check(!r.attack.IsValid() && r.attack.GetID().GetType() == 1 && !r.attack.GetCombatStrength() &&
           !r.attack.GetFlag(1), "member reset retains component kind");
     r.defense.SetExperience(20);
     r.anti_air.hit.SetDamageTo(17);

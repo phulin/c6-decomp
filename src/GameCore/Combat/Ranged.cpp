@@ -531,10 +531,10 @@ bool Manager::TestAdjacentEnemyUnits(const Simulation::RangedOperations::Distric
         const auto* adjacent = rules.map.GetAdjacentPlot(d.location, dir);
         if (!adjacent) continue;
         for (Simulation::RangedOperations::Id layer = 0; layer < occupants.GetLayerCount(); ++layer) {
-            for (const auto key : occupants.GetUnitsByIndex(adjacent->location, layer)) {
-                const auto player = grants.players.find(key.owner);
+            for (const auto& key : occupants.GetUnitsByIndex(adjacent->location, layer)) {
+                const auto player = grants.players.find(int(key.GetOwner()));
                 if (player == grants.players.end()) continue;
-                const auto* unit = player->second.FindByID(key.id);
+                const auto* unit = player->second.FindByID(key.GetID());
                 if (!unit || unit->operations.IsDelayedDeath() || unit->owner != owner) continue;
                 if (test(&actor(player->second.movement.units.at(unit->id)))) return true;
             }

@@ -50,8 +50,8 @@ void transfer() {
           f.xp(*result).at_threshold, "destination experience and readiness");
     check(f.trace == "death sight create levy event damage formation 1 3 processed signal " &&
           f.events == std::vector<ops::Event>{{ops::EventType(0xb2176dc4), 0, 1, 3}}, "transfer order");
-    check(f.grants.occupants.IsUnitAt({0, 1, result->id}, center.x, center.y, 0) &&
-          !f.grants.occupants.IsUnitAt({std::int16_t(barbarians), 1, old->id}, center.x, center.y, 0) &&
+    check(f.grants.occupants.IsUnitAt({GameCore::PlayerTypes(0), result->id, GameCore::Player::ComponentID::UNIT}, center.x, center.y, 0) &&
+          !f.grants.occupants.IsUnitAt({GameCore::PlayerTypes(barbarians), old->id, GameCore::Player::ComponentID::UNIT}, center.x, center.y, 0) &&
           f.grants.layer_zero_counts.at(f.map.GetPlotIndex(center)) == 1, "live map replacement");
     f.unchanged_rng();
 }

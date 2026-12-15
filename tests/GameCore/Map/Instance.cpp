@@ -20,6 +20,9 @@
 #include <cstddef>
 #include <type_traits>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 void check(bool passed, const char* message) {
     if (!passed) throw std::runtime_error(message);
@@ -48,8 +51,8 @@ void map_children() {
     a.SetDistrict(44);
     a.valid_domains = 3;
     auto& units = f.world.EditUnits();
-    units.AddUnit({7, 1, 11}, 4, 1, 0, f.map);
-    units.AddUnit({2, 1, 12}, 4, 1, 8, f.map);
+    units.AddUnit({PlayerTypes(7), 11, ComponentID::UNIT}, 4, 1, 0, f.map);
+    units.AddUnit({PlayerTypes(2), 12, ComponentID::UNIT}, 4, 1, 8, f.map);
     auto& sight = f.sight.EditVisibility(7);
     sight.SetGroupRevealed(Visibility::combined, 9, true);
     sight.SetGroupVisibilityCount(Visibility::combined, 9, 3);
@@ -65,8 +68,8 @@ void map_children() {
     check(p->GetCityAttributes().GetPlayer() == 7 && p->GetCityAttributes().working->id == 43 &&
           p->GetCityAttributes().district_id == 44 && p->GetCityAttributes().valid_domains == 3,
           "live sparse city attributes");
-    check(cache.GetUnits().GetLayerCount() == 2 && cache.GetUnits().IsUnitAt({2, 1, 12}, 4, 1, 8) &&
-          cache.GetUnits().IsUnitAt({7, 1, 11}, 4, 1, 0), "layered unit snapshot");
+    check(cache.GetUnits().GetLayerCount() == 2 && cache.GetUnits().IsUnitAt({PlayerTypes(2), 12, ComponentID::UNIT}, 4, 1, 8) &&
+          cache.GetUnits().IsUnitAt({PlayerTypes(7), 11, ComponentID::UNIT}, 4, 1, 0), "layered unit snapshot");
     const auto player = GameCore::PlayerTypes(7);
     auto& manager = cache.EditPlayerVisibility();
     auto& view = cache.EditPlayerVisibility(player);
@@ -80,21 +83,21 @@ void map_children() {
           manager.GetVisibility(GameCore::PlayerTypes(1000)).IsVisible(9u), "visibility sentinels");
     p->cached_properties = std::make_unique<py::PropertyMap>();
     (*p->cached_properties)[1].Set(9);
-    units.RemoveUnit({7, 1, 11}, 4, 1, 0);
-    units.AddUnit({2, 1, 19}, 4, 1, 0, f.map);
-    units.RemoveUnit({2, 1, 12}, 4, 1, 8);
-    units.AddUnit({7, 1, 32}, 1, 2, 3, f.map);
+    units.RemoveUnit({PlayerTypes(7), 11, ComponentID::UNIT}, 4, 1, 0);
+    units.AddUnit({PlayerTypes(2), 19, ComponentID::UNIT}, 4, 1, 0, f.map);
+    units.RemoveUnit({PlayerTypes(2), 12, ComponentID::UNIT}, 4, 1, 8);
+    units.AddUnit({PlayerTypes(7), 32, ComponentID::UNIT}, 1, 2, 3, f.map);
     sight.SetGroupVisibilityCount(Visibility::combined, 9, 0);
     a.SetPlayer(-1);
     tile.feature = -1;
     cache.Update(&f.world, false, true);
-    check(p->feature == 1 && view.IsVisible(9u) && cache.GetUnits().IsUnitAt({7, 1, 11}, 4, 1, 0),
+    check(p->feature == 1 && view.IsVisible(9u) && cache.GetUnits().IsUnitAt({PlayerTypes(7), 11, ComponentID::UNIT}, 4, 1, 0),
           "child updates disabled");
     cache.Update(&f.world, true, true);
     check(cache.GetPlot(9) == p && p->feature == -1 && !view.IsVisible(9u) && view.IsRevealed(9u) &&
           !p->GetCityAttributes().IsValid() && p->GetCachedProperties().GetSize() == 1 &&
-          cache.GetUnits().IsUnitAt({2, 1, 19}, 4, 1, 0) && !cache.GetUnits().GetUnitCount(4, 1, 8) &&
-          cache.GetUnits().IsUnitAt({7, 1, 32}, 1, 2, 3), "child refresh, sparse clear and sync overwrite");
+          cache.GetUnits().IsUnitAt({PlayerTypes(2), 19, ComponentID::UNIT}, 4, 1, 0) && !cache.GetUnits().GetUnitCount(4, 1, 8) &&
+          cache.GetUnits().IsUnitAt({PlayerTypes(7), 32, ComponentID::UNIT}, 1, 2, 3), "child refresh, sparse clear and sync overwrite");
 
     Cache::EventStream::PlotEntry event{};
     const auto live = f.world.View(9);
@@ -402,7 +405,7 @@ void city_manager() {
     using Core = GameCore::City::CManager::Core;
     Fixture game(5, 4, true), snapshot;
     GameCore::City::CManager cities{game.world, &snapshot.world};
-    const GameCore::Player::ComponentID stale{64, 3, 0xfa000009};
+    const ComponentID stale{PlayerTypes(64), 0xfa000009, ComponentID::DISTRICT};
     py::Player mapped;
     GameCore::Player::Religion religion{64};
     py::DistrictState center{0};
@@ -412,7 +415,7 @@ void city_manager() {
         auto& plot = f.yields.plots[index];
         plot.district = &center;
         plot.owner = 64;
-        plot.city_id = stale.id;
+        plot.city_id = stale.GetID();
         return f.cities.players[64].cities.try_emplace(id, WorkerCityID{64, id}, religion).first->second;
     };
     auto& live = place(game, 0x10009, 9);
@@ -424,8 +427,8 @@ void city_manager() {
           !cities.GetCityAt(Core::cached, {-1, 1}) && cities.GetCityAt(Core::cached, {2, 1}) == &cached &&
           cities.GetCityAt(Core::cached, 7) == &cached && !cities.GetCityAt(Core::cached, 9),
           "select the appropriate map before resolving city identity");
-    check(!cities.GetCity(Core::live, {}) && !cities.GetCity(Core::live, {65, 2, 9}) &&
-          !cities.GetCity(Core::live, {64, 2, UINT32_MAX}) && !cities.GetCity(Core::cached, {64, 2, 10}) &&
+    check(!cities.GetCity(Core::live, {}) && !cities.GetCity(Core::live, {PlayerTypes(65), 9, ComponentID::CITY}) &&
+          !cities.GetCity(Core::live, {PlayerTypes(64), UINT32_MAX, ComponentID::CITY}) && !cities.GetCity(Core::cached, {PlayerTypes(64), 10, ComponentID::CITY}) &&
           !cities.EditCityAt(PlotCoord::Default()) && !cities.EditCityAt(7) && !cities.EditCityAt(UINT32_MAX),
           "missing city, player and plot");
     auto* city = cities.EditCityAt({-1, 1});
@@ -472,7 +475,7 @@ void improvement_properties() {
     set(0, 1, 3);
     const auto id = read.GetID();
     check(&read.GetProperties() == &properties && int(read.GetOwner()) == 1 && tile.GetOwner() == 0 &&
-          id.owner == 1 && id.type == 0x46 && id.id == 6 && read.GetDirections() == 8 &&
+          int(id.GetOwner()) == 1 && id.GetType() == 0x46 && id.GetID() == 6 && read.GetDirections() == 8 &&
           properties.FindVariant(py::directions)->type == 3 && tile.IsForcedWorkedState(),
           "construction uses improvement owner, unsigned directions and existing properties");
     Simulation::Movement::Relations relations{2, {0, 0}};
@@ -506,7 +509,7 @@ void improvement_properties() {
           int(copy.GetImprovement().GetOwner()) == 1 && int(copy.GetImprovement().GetType()) == 0,
           "replacement follows live plot and copied owner stays independent");
     set(-1, -1, -1);
-    check(destroyed == 2 && count(-1) == 0 && read.GetID().owner == -1 && read.GetID().id == 6 &&
+    check(destroyed == 2 && count(-1) == 0 && read.GetID().GetOwner() == GameCore::PlayerTypes(-1) && read.GetID().GetID() == 6 &&
           read.GetDirections() == 2 && !tile.IsForcedWorkedState() &&
           properties.FindVariant(0xd4c291d2)->AsInt() == 3, "removal retains plot properties");
     set(2, -1, -1);
@@ -676,7 +679,7 @@ void storage() {
 
     const auto& p = *f.map.GetPlot(7);
     auto& grid = w.EditUnits();
-    const GameCore::Player::ComponentID occupant{4, 1, 0x20001};
+    const ComponentID occupant{PlayerTypes(4), 0x20001, ComponentID::UNIT};
     grid.Initialize(f.map.GetGridWidth(), f.map.GetGridHeight());
     auto& layer = *grid.AddLayer(0x80000001u);
     grid.AddUnit(occupant, p.location, 0x80000001u);
@@ -747,7 +750,7 @@ void storage() {
     f.defs.districts = {{py::city_center}};
     const py::DistrictState center{0};
     live.district = &center;
-    const GameCore::Player::ComponentID identity{0, 2, key.id};
+    const ComponentID identity{PlayerTypes(0), key.id, ComponentID::CITY};
     Simulation::Map::LiveCityMap parent(f.yields);
     struct Cities : GameCore::Map::CityContainer {
         using CityContainer::CityContainer;
@@ -979,13 +982,13 @@ void propagation() {
     auto add = [&](Id owner, Hash type, Id layer) {
         auto* unit = f.grants.Create(owner, type);
         unit->operations.location = loc;
-        units.AddUnit({std::int16_t(owner), 1, unit->id}, loc, layer, f.map);
-        return GameCore::Player::ComponentID{std::int16_t(owner), 1, unit->id};
+        units.AddUnit({PlayerTypes(owner), unit->id, ComponentID::UNIT}, loc, layer, f.map);
+        return ComponentID{PlayerTypes(owner), unit->id, ComponentID::UNIT};
     };
     const auto source = add(0, 0x3000, 0);
     const auto other = add(1, 0x4000, 0);
     const auto last = add(1, 0x3000, 9);
-    units.AddUnit({0, 1, 7}, loc, 9, f.map);
+    units.AddUnit({PlayerTypes(0), 7, ComponentID::UNIT}, loc, 9, f.map);
     f.game.players[0].revealed_features.resize(2);
     sight.SetGroupRevealed(Visibility::combined, 0, plot, true);
     sight.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, plot, 1);
@@ -999,7 +1002,7 @@ void propagation() {
     sight.effects.report = [&](const Visibility::Report& r) {
         order.push_back(r.event);
         reports.push_back(r);
-        if (r.target == source) units.RemoveUnit({1, 1, other.id}, loc, 0);
+        if (r.target == source) units.RemoveUnit({PlayerTypes(1), other.GetID(), ComponentID::UNIT}, loc, 0);
     };
     sight.effects.complete_movement = [&](GameCore::Player::ComponentID id) {
         check(id == source && !f.game.players[0].GetRevealedFeature(0), "completion before discovery");
@@ -1274,8 +1277,8 @@ void initialization_order() {
     f.terrain.land_plots = 8;
     f.harvest.natural_wonders = 9;
     const auto* surface = w.GetUnits().FindLayer(0);
-    w.EditUnits().AddUnit({7, 1, 0x10000}, first->location, 0);
-    w.EditUnits().AddUnit({7, 1, 0x10001}, first->location, 8);
+    w.EditUnits().AddUnit({PlayerTypes(7), 0x10000, ComponentID::UNIT}, first->location, 0);
+    w.EditUnits().AddUnit({PlayerTypes(7), 0x10001, ComponentID::UNIT}, first->location, 8);
     f.grants.layer_zero_counts[0] = 1;
     w.View(0).EditImprovement().SetDirection(GameCore::DirectionTypes{2}, true);
     log.clear();

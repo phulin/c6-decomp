@@ -243,7 +243,7 @@ void concealment() {
     f.vis.ChangeVisibilityCount(0, index, 1);
     std::vector<Visibility::State> states;
     f.vis.effects.report = [&](const Visibility::Report& event) {
-        check(event.event == 0xc1300ee7 && event.target == GameCore::Player::ComponentID{1, 1, unit.id}
+        check(event.event == 0xc1300ee7 && event.target == GameCore::Player::ComponentID{GameCore::PlayerTypes(1), unit.id, GameCore::Player::ComponentID::UNIT}
               && event.location == center, "unit sight report identity");
         states.push_back(event.state);
     };

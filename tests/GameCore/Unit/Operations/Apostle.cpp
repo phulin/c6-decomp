@@ -222,7 +222,7 @@ void conversion() {
     f.manager.unit.remaining_q8 = 256;
     const auto a = f.map.GetAdjacentPlot(center, 0)->location;
     const auto b = f.map.GetAdjacentPlot(center, 5)->location;
-    f.grants.occupants.AddUnit({std::int16_t(barbarians), 1, 99}, a, 1, f.map);
+    f.grants.occupants.AddUnit({GameCore::PlayerTypes(barbarians), 99, GameCore::Player::ComponentID::UNIT}, a, 1, f.map);
     f.grants.InitUnit(1, warrior, b);
     f.grants.InitUnit(barbarians, warrior, {6, 3});
     check(can(true) && !can(), "ignore other layer, foreign unit and distant barbarian");
@@ -299,7 +299,7 @@ void requests() {
     i.charges(1);
     ability.Apply(i.unit);
     // A stale slot resolves to null. Its owner still passes CanStart.
-    i.grants.occupants.AddUnit({std::int16_t(barbarians), 1, 43}, center, 0, i.map);
+    i.grants.occupants.AddUnit({GameCore::PlayerTypes(barbarians), 43, GameCore::Player::ComponentID::UNIT}, center, 0, i.map);
     i.grants.State(barbarians);
     request(i, convert, ops::Result::started);
     check(i.unit.operations.IsDelayedDeath() && i.unit.religion.GetSpreadCharges() == 0 &&

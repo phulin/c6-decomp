@@ -353,17 +353,16 @@ void Codec::ReadRequest(std::istream& in, BuildRequest& order) const {
 
 // Linux XP2 RVA 0x2d21750
 void Codec::PutInBufferBody(std::ostream& out, const GameCore::Messages::CityOperation& message) const {
-    wire::Write(out, GameCore::Player::ComponentID{static_cast<std::int16_t>(message.owner),
-                                        message.component_type, message.city});
+    wire::Write(out, GameCore::Player::ComponentID{GameCore::PlayerTypes(message.owner), message.city, GameCore::Player::ComponentID::Type(message.component_type)});
     WriteRequest(out, message.request);
 }
 
 // Linux XP2 RVA 0x2d21780
 void Codec::SetFromBufferBody(std::istream& in, GameCore::Messages::CityOperation& message) const {
     const auto target = read<GameCore::Player::ComponentID>(in);
-    message.owner = target.owner;
-    message.component_type = target.type;
-    message.city = target.id;
+    message.owner = int(target.GetOwner());
+    message.component_type = target.GetType();
+    message.city = target.GetID();
     ReadRequest(in, message.request);
 }
 
@@ -450,7 +449,7 @@ GameCore::TeamTypes Instance::GetTeam() const {
 
 // Linux XP2 RVA 0x279b930
 GameCore::Cache::Player::PlayerID Instance::GetComponentID() const {
-    return {static_cast<std::int16_t>(m_kConstant.m_id), 18, 0};
+    return {GameCore::PlayerTypes(m_kConstant.m_id), 0, GameCore::Player::ComponentID::PLAYER};
 }
 
 // Linux XP2 RVA 0x279b950

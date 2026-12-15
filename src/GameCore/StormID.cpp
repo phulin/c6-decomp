@@ -3,7 +3,7 @@
 namespace GameCore {
 
 // Linux XP2 RVA 0x2730490
-StormID::StormID(unsigned int objectID) : Player::ComponentID{-1, 0x52, objectID} {}
+StormID::StormID(unsigned int objectID) : ComponentID(PlayerTypes{-1}, objectID, GAME_STORM) {}
 
 // Linux XP2 RVA 0x273b510
 StormID& StormID::operator=(const StormID&) = default;

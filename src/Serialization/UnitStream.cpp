@@ -309,7 +309,7 @@ void UnitStream::ReadReligion(std::istream& in, Unit& u, Moving& m) const {
 void UnitStream::WriteTrade(std::ostream& out, const GameCore::Unit::Trade& t) {
     put(out, Id{2});
     for (auto city : {t.origin, t.destination})
-        put(out, GameCore::Player::ComponentID{std::int16_t(city.owner), 2, city.id});
+        put(out, GameCore::Player::ComponentID{GameCore::PlayerTypes(city.owner), city.id, GameCore::Player::ComponentID::CITY});
     for (auto amount : t.plunder_immunity) put(out, amount);
 }
 
@@ -318,8 +318,8 @@ void UnitStream::ReadTrade(std::istream& in, GameCore::Unit::Trade& t) {
     const auto version = take<Id>(in);
     for (auto* city : {&t.origin, &t.destination}) {
         const auto key = take<GameCore::Player::ComponentID>(in);
-        if (key.type != 2) throw std::invalid_argument("expected a city component");
-        *city = {key.owner, key.id};
+        if (key.GetType() != GameCore::Player::ComponentID::CITY) throw std::invalid_argument("expected a city component");
+        *city = {int(key.GetOwner()), key.GetID()};
     }
     if (version >= 2) for (auto& amount : t.plunder_immunity) get(in, amount);
 }
@@ -349,7 +349,7 @@ void UnitStream::ReadArchaeology(std::istream& in, Unit& u) const {
 // Linux XP2 RVA 0x2c1bb20
 void UnitStream::WriteHero(std::ostream& out, const Unit& u) const {
     auto origin = u.hero_origin;
-    if (origin.type == -1 && origin.id == none) origin.type = 2;
+    if (origin == GameCore::Player::ComponentID{}) origin.SetType(GameCore::Player::ComponentID::CITY);
     put(out, Id{5}, hash_of(types.heroes, u.hero_class), origin);
 }
 

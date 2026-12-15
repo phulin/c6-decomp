@@ -78,7 +78,7 @@ struct Scenario {
         for (const auto& [plot, count] : world.layer_zero_counts) {
             out << ' ' << plot << ' ' << unsigned(count);
             for (auto key : world.occupants.GetUnits(world.game.map->GetPlotXY(plot)))
-                out << ' ' << key.owner << ' ' << key.id;
+                out << ' ' << int(key.GetOwner()) << ' ' << key.GetID();
         }
         return out.str();
     }
@@ -111,7 +111,7 @@ struct Scenario {
               &turn.health == &record.health, "shared roster, formation and activation state");
         check(turn.location == pos && record.GetLocation() == pos && group.GetLocation() == pos &&
               record.trade.plot == plot && record.GetLocationLayer(world.occupants) == 0 &&
-              world.occupants.IsUnitAt({std::int16_t(owner), 1, builder_id}, pos.x, pos.y, 0) &&
+              world.occupants.IsUnitAt({GameCore::PlayerTypes(owner), builder_id, GameCore::Player::ComponentID::UNIT}, pos.x, pos.y, 0) &&
               world.layer_zero_counts.at(plot) == 1 && world.occupants.GetUnitCount(pos, 0) == 1,
               "shared placement on " + std::to_string(plot));
         check(moving.GetMovesRemaining() == remaining && group.GetMovesRemaining() == remaining &&

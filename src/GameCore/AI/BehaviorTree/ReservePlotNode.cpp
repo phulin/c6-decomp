@@ -50,7 +50,7 @@ ACTION_STATE ReservePlotNode::Update(NodeData& data, ACTION_STATE, bool, const P
             state.CityId = owningCity.GetID();
         }
     }
-    if (owningCity.GetOwner() != owner.GetID()) return BT_ERROR;
+    if (int(owningCity.GetOwner()) != owner.GetID()) return BT_ERROR;
     if (config.IsHuman()) return BT_FAILURE;
     const auto* city = findCity(state.CityId);
     if (!city) return BT_FAILURE;

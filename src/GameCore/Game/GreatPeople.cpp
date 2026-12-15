@@ -60,7 +60,7 @@ std::unique_ptr<GreatPeople> GreatPeople::CreateComponent() {
 }
 
 // Linux XP2 RVA 0x29ce530
-GreatPeople::GreatPeople() : archive_id(GameCore::Player::ComponentID{-1, 7, 0}.GetBits()) {}
+GreatPeople::GreatPeople() : archive_id(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_GREATPEOPLE}.GetBits()) {}
 
 // Linux XP2 RVA 0x29ce810
 // Linux XP2 RVA 0x29ce8a0
@@ -202,7 +202,7 @@ GreatPeoplePoints::GreatPeoplePoints(GameCore::Game::GreatPeople& game, Simulati
 // Linux XP2 RVA 0x2b11290
 void GreatPeoplePoints::Initialize(Simulation::GreatPeople::Player& owner) {
     player = &owner;
-    archive_id = ComponentID{std::int16_t(GetPlayer()->id), 0x1c, 0}.GetBits();
+    archive_id = ComponentID{GameCore::PlayerTypes(GetPlayer()->id), 0, ComponentID::PLAYER_GPPOINTS}.GetBits();
     Reset();
 }
 

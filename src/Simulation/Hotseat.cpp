@@ -1135,7 +1135,7 @@ void GameSession::Hotseat::build(Id id, Hash city, Hash building) {
 
 void GameSession::Hotseat::city_order(Id id, Hash city, Hash command, const commands::Arguments& args) {
     require(capitals.contains(id) && context.PlayerDecisionReady(id) && capitals.at(id).city.key.id == city);
-    const commands::Target target{static_cast<std::int16_t>(id), 0, city};
+    const commands::Target target{GameCore::PlayerTypes(id), city, commands::Target::UNDEFINED};
     CityCommandResults preview;
     require(command_cache.CanStartCommand(target, command, args, true, &preview));
     if (command == CityCommand::manage_citizen || args.contains(commands::Key::plot)) {
@@ -1158,7 +1158,7 @@ void GameSession::Hotseat::city_order(Id id, Hash city, Hash command, const comm
 void GameSession::Hotseat::show_plots(Id id, std::ostream& output) const {
     require(capitals.contains(id));
     const auto& city = capitals.at(id).city;
-    const auto ctx = command_world.Resolve({static_cast<std::int16_t>(id), 0, city.key.id});
+    const auto ctx = command_world.Resolve({GameCore::PlayerTypes(id), city.key.id, GameCore::Player::ComponentID::UNDEFINED});
     CityCommandResults result;
     require(ctx && ctx->GetManagedPlots(&result));
     output << result.plots.size();

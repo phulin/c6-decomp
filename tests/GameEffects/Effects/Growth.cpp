@@ -249,7 +249,7 @@ void population() {
           !EditCity(f.builder, 0, 43) && !EditCity(f.builder, 0, UINT32_MAX),
           "player validity and occupied city slot independent of serial");
     check(EditCity(f.builder, city.GetComponentID()) == &city && !EditCity(f.builder, {}) &&
-          !EditCity(f.builder, {0, 2, UINT32_MAX}), "component validity");
+          !EditCity(f.builder, {GameCore::PlayerTypes(0), UINT32_MAX, GameCore::Player::ComponentID::CITY}), "component validity");
     GameEffects::Effects::AdjustPopulationFromPlot plot;
     auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(7);
     const std::weak_ptr<GameEffects::Objects::ModifierObject> retained = owner;

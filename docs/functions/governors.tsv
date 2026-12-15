@@ -54,7 +54,7 @@ rva	implementation	test	status	limits
 0x242cb10	GameCore::Governor::Instance::ChangePreventStructuralDamage	tests/GameCore/Player/Governors.cpp TestPrevention	implemented	-
 0x242fac0	GameCore::Definition::GovernorCannotAssign::GetGovernorTypeHash	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
 0x242fdd0	GameCore::Governor::Instance::GetName	tests/GameCore/Player/Governors.cpp TestInstance	implemented	-
-0x242fef0	Simulation::Governors::CityOrder::operator()	tests/GameCore/Player/Governors.cpp TestTurns	implemented	Comparison for two city component IDs
+0x242fef0	GameCore::Player::ComponentID::operator<	tests/GameCore/Player/ComponentID.cpp component_ids, tests/GameCore/Player/Governors.cpp TestTurns	implemented	Unsigned packed comparison includes ID, type and owner.
 0x276d080	GameCore::Governor::Instance::IsGovernCityState	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
 0x276d090	GameCore::Governor::Instance::CanAssignToMajorCiv	tests/GameCore/Player/Governors.cpp TestAssignmentReasons	implemented	-
 0x27d80d0	GameCore::Player::Governors::GetGovernorPoints	tests/GameCore/Player/Governors.cpp TestManager	implemented	Signed title counter

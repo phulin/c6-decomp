@@ -2216,12 +2216,11 @@ void BehaviorTree::InitializeUpdateFunctions() {
 void BehaviorTree::SynchronizeDefinitions(::FAutoVariableBase * nodeDefs) {
     auto& archive = static_cast<FAutoArchive::DeltaVariable*>(nodeDefs)->archive;
     const auto bits = archive.GetID();
-    const Player::ComponentID id{static_cast<std::int16_t>(bits), static_cast<std::int16_t>(bits >> 16),
-                                 static_cast<unsigned>(bits >> 32)};
+    const Player::ComponentID id{bits};
     auto* manager = static_cast<BehaviorTree*>(archive.owner)->m_treeManager;
     auto* owner = manager ? manager->GetOwner() : nullptr;
     if (!owner || !owner->game) throw std::logic_error("unbound behavior tree archive");
-    auto* player = owner->game->GetPlayerManager().GetPlayer(id.GetPlayer());
+    auto* player = owner->game->GetPlayerManager().GetPlayer(int(id.GetPlayer()));
     if (player && player->behavior_trees) {
         if (auto* tree = player->GetBehaviorTreeManager().FindById(id.GetID()))
             tree->SyncDefsToBlackboard();
@@ -2324,7 +2323,7 @@ void BehaviorTree::InitializePostLoad() {
 // Linux XP2 RVA 0x26b63f0
 void BehaviorTree::InitializeTreeId(unsigned index) {
     m_treeId = index;
-    const Player::ComponentID id{static_cast<std::int16_t>(manager().GetOwner()->id), 0x3f, index};
+    const Player::ComponentID id{GameCore::PlayerTypes(manager().GetOwner()->id), index, Player::ComponentID::AI_BEHAVIORTREE};
     m_syncArchive.SetID(id.GetBits());
     m_syncArchive.getHeader().SetPriority(5);
     m_syncArchive.debug_full_payload_delta_union = true;

@@ -468,7 +468,7 @@ bool Tactical::Initialize(GameCore::Player::Instance * pPlayer) {
 // Linux XP2 RVA 0x2195e90
 void Tactical::InitArchive() {
     if (m_pPlayer->IsParticipant()) {
-        const Player::ComponentID id{static_cast<short>(m_pPlayer->GetID()), 0x3b, 0};
+        const Player::ComponentID id{GameCore::PlayerTypes(m_pPlayer->GetID()), 0, Player::ComponentID::AI_TACTICAL};
         m_syncArchive.SetID(id.GetBits());
     } else {
         m_syncArchive.SetID(UINT32_MAX);
@@ -1077,7 +1077,7 @@ void Tactical::PlotAttackUnitMoves(AiTargetType targetType, bool allowPoorOdds) 
         if (it->TargetType != targetType && !(targetType == low && it->TargetType == religious)) continue;
         if (it->TargetType == religious) {
             if (!targets.relations) throw std::logic_error("religious unit attacks require live war relations");
-            if (!targets.relations->IsAtWar(m_pPlayer->id, it->TargetId.GetOwner())) continue;
+            if (!targets.relations->IsAtWar(m_pPlayer->id, int(it->TargetId.GetOwner()))) continue;
         }
         const auto* enemy = Planning::targetUnit(*game.grants, it->TargetId);
         if (!enemy || enemy->operations.IsDelayedDeath()) continue;
@@ -1346,8 +1346,8 @@ void Tactical::PlotMakeFormationMoves() {
         IDType partner = UINT32_MAX;
         // The ring visitor at 0x21a13d0 keeps the first match, even if CanStart later rejects it.
         game.map->IterateRing(plot, 1, [&](const auto* neighbor) {
-            for (const auto key : game.grants->occupants.GetUnits(neighbor->GetLocation(), layer)) {
-                const auto* other = Planning::targetUnit(*game.grants, {static_cast<short>(key.owner), 1, key.id});
+            for (const auto& key : game.grants->occupants.GetUnits(neighbor->GetLocation(), layer)) {
+                const auto* other = Planning::targetUnit(*game.grants, {key.GetOwner(), key.GetID(), GameCore::Player::ComponentID::UNIT});
                 if (other && partner == UINT32_MAX && other->GetOwner() == unit->GetOwner() &&
                     other->GetType() == unit->GetType() && other->military_formation == 0)
                     partner = other->GetID();
@@ -3356,7 +3356,7 @@ void Tactical::PlotBarbarianRampageMoves() {
         bool canAttack = false;
         int distance = 0;
         for (const auto& target : targets) {
-            if (target.TargetId.GetOwner() != owner) continue;
+            if (int(target.TargetId.GetOwner()) != owner) continue;
             const auto range = [&] { return game.map->GetPlotDistance(target.Location, unit->GetLocation()); };
             if (canAttack && distance <= range()) continue;
             const auto* planner = unit->GetAiPlanner();
@@ -3906,7 +3906,7 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
                 for (const auto& key : grants.occupants.GetUnits(point, layer)) {
                     const auto* other = Planning::targetUnit(grants, key);
                     if (!other || other->operations.IsDelayedDeath() || key == goal.id) continue;
-                    if (key.GetOwner() == unit->GetOwner() && other->GetAiController() == unit->GetAiController() &&
+                    if (int(key.GetOwner()) == unit->GetOwner() && other->GetAiController() == unit->GetAiController() &&
                         movers.at(other->GetID()).GetMovesRemaining() != 0) continue;
                     if (Simulation::Harvest::GetFormationClass(grants, *unit) ==
                         Simulation::Harvest::GetFormationClass(grants, *other)) {
@@ -4054,7 +4054,7 @@ void Tactical::ExecuteAttack(const GameCore::AI::CombatOrderVector & orders) {
         std::vector<const Simulation::Movement::Unit*> occupants;
         for (const auto& key : container.GetUnits(p, unit->GetLocationLayer(container))) {
             if (const auto* member = Planning::targetUnit(*game.grants, key))
-                occupants.push_back(&game.grants->players.at(key.GetOwner()).movement.units.at(member->GetID()));
+                occupants.push_back(&game.grants->players.at(int(key.GetOwner())).movement.units.at(member->GetID()));
         }
         if (rules.HasVisibleEnemyUnit(player.id, occupants) ||
             rules.GetFriendlyUnitsOfTypeCount(occupants, false)) continue;
@@ -4240,7 +4240,7 @@ void Tactical::ExecuteLeaderFormationMoves() {
         if (unit->GetPlot(*game.map) == &target->plot) {
             Unit::Commands::Request command;
             const IDType partner = move.GetAuxIntData();
-            Unit::Commands::EnterFormation::MakeRequests(commands, {short(m_pPlayer->id), 1, partner}, command);
+            Unit::Commands::EnterFormation::MakeRequests(commands, {PlayerTypes(m_pPlayer->id), partner, Player::ComponentID::UNIT}, command);
             Simulation::UnitCommands::Actor actor{orders, *unit};
             if (commands.CanStart(actor, command, false, nullptr)) {
                 commands.Start(actor, command);

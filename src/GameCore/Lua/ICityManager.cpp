@@ -13,7 +13,7 @@ GameCore::Player::ComponentID componentArgument(lua_State* L) {
     const int count = lua_gettop(L);
     GameCore::Player::ComponentID key{};
     if (count > 0 && !::Lua::Details::Get(L, &key, 1) && count == 2) {
-        key.SetPlayer(int(lua_tointeger(L, 1)));
+        key.SetPlayer(PlayerTypes(lua_tointeger(L, 1)));
         key.SetID(unsigned(lua_tointeger(L, 2)));
     }
     return key;

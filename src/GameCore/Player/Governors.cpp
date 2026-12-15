@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Simulation/Components/PlayerManager.hpp"
@@ -145,11 +146,10 @@ Int owned_cities(const GameCore::Player::Governors& m) {
 
 } // namespace
 
-// Linux XP2 RVA 0x242fef0
 bool CityOrder::operator()(CityID a, CityID b) const {
-    // City component type is constant. ID occupies the high word.
-    if (a.id != b.id) return a.id < b.id;
-    return static_cast<std::uint16_t>(a.owner) < static_cast<std::uint16_t>(b.owner);
+    using GameCore::Player::ComponentID;
+    return ComponentID{GameCore::PlayerTypes(a.owner), a.id, ComponentID::CITY} <
+           ComponentID{GameCore::PlayerTypes(b.owner), b.id, ComponentID::CITY};
 }
 
 }

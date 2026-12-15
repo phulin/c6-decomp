@@ -448,7 +448,7 @@ void test_hotseat_centers() {
             const auto key = plot.GetDistrict();
             check(district && roster && roster->sites && roster->GetCount() == 1 &&
                   &roster->sites->terrain.builder == &build && roster->sites->EditDistrict(key) == district &&
-                  key.IsValid() && key == district->GetComponentID(build.yields) && key.GetOwner() == owner &&
+                  key.IsValid() && key == district->GetComponentID(build.yields) && int(key.GetOwner()) == owner &&
                   city.GetDistricts().GetList() == std::vector<unsigned>{key.GetID()} &&
                   city.GetDistricts().Find(key.GetID()) == district && district->GetCity(*roster->sites) == &city,
                   "player, city and map resolve the same district and full city ID");
@@ -865,7 +865,7 @@ void test_hotseat_camps() {
             check(record.owner == 63 && record.type == types[i] && &roster.units.at(record.id) == &record &&
                   record.GetBarbarianTribeIndex() == 0 && record.ai_type == role && view->GetAIType() == role &&
                   view->location == at && !record.operations.IsDelayedDeath() && !record.vision.plots.empty() &&
-                  occupants.size() == 1 && occupants.front() == GameCore::Player::ComponentID{63, 1, record.id} &&
+                  occupants.size() == 1 && occupants.front() == GameCore::Player::ComponentID{GameCore::PlayerTypes(63), record.id, GameCore::Player::ComponentID::UNIT} &&
                   units.game.visibility->GetVisibility(63).IsVisible(at), "live role, legal open hex and sight");
             listing << ' ' << record.id << ' ' << player.definitions.at(record.type).name
                     << " 0 " << role << ' ' << map.GetPlotIndex(at);

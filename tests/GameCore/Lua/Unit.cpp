@@ -14,6 +14,9 @@
 
 extern "C" {
 lua_State* luaL_newstate();
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 void lua_close(lua_State*);
 void luaL_openlibs(lua_State*);
 int luaL_loadstring(lua_State*, const char*);
@@ -223,7 +226,7 @@ void exercise() {
     formation.members.insert(formation.members.begin(), 31337);
     unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(3), 11);
     const auto key = UnitLifetime::GetComponentID(unit);
-    GameCore::Player::ComponentID parent{0, 2, 12}, child{0, 1, 14};
+    ComponentID parent{PlayerTypes(0), 12, ComponentID::CITY}, child{PlayerTypes(0), 14, ComponentID::UNIT};
     check(manager.pairings.AddChild(parent, key) && manager.pairings.AddChild(key, child), "pairing");
     run(L, R"(
         assert(u:IsGreatPerson() and u:GetName() == 'LOC_PERSON')
@@ -337,7 +340,7 @@ void exercise() {
         assert(u:GetMovesRemaining() == 0)
     )");
     const auto& residents = f.grants.occupants.GetUnits({2, 1}, unit.layer);
-    check(std::ranges::find(residents, GameCore::Player::ComponentID{0, 1, unit.id}) != residents.end(), "live occupancy");
+    check(std::ranges::find(residents, ComponentID{PlayerTypes(0), unit.id, ComponentID::UNIT}) != residents.end(), "live occupancy");
     std::vector<Hash> formations;
     live.formation_report = [&](Hash event, const auto&) { formations.push_back(event); };
     std::vector<bool> abilities;
@@ -390,7 +393,7 @@ void exercise() {
           player.units.size() == 3 && unit.health.delayed_death, "adjacent search and delayed kill");
     const auto id = unit.id;
     run(L, "UnitManager.Kill(u, false)");
-    check(!manager.EditUnit({0, 1, id}) && player.units.size() == 2, "immediate kill");
+    check(!manager.EditUnit({PlayerTypes(0), id, ComponentID::UNIT}) && player.units.size() == 2, "immediate kill");
 }
 } // namespace
 

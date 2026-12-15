@@ -323,7 +323,7 @@ void Military::InitArchive() {
     */
     if (m_player->IsParticipant()) {
         Player::ComponentID component;
-        component.Set(m_player->GetID(), 0, 0x37);
+        component.Set(PlayerTypes(m_player->GetID()), 0, Player::ComponentID::AI_MILITARY);
         m_syncArchive.SetID(component.GetBits());
     } else {
         m_syncArchive.SetID(UINT32_MAX);

@@ -22,6 +22,9 @@
 #include <sstream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 namespace init = Initialization;
@@ -166,7 +169,7 @@ struct Fixture : init::Effects, Simulation::Religion::Effects, Simulation::Relig
 void archive_city() {
     using GameCore::City::Manager;
     constexpr Hash id = 0x90003;
-    constexpr GameCore::Player::ComponentID target{0, 2, id};
+    const ComponentID target{PlayerTypes(0), id, ComponentID::CITY};
     FAutoArchiveHeader header{target.GetBits(), "City", 2};
     Fixture source;
     auto& city = source.add(id);
@@ -181,7 +184,7 @@ void archive_city() {
     // and a stale inner archive ID that PostAutoArchiveCreate must replace.
     std::ostringstream out;
     const auto put = [&](auto... values) { (MessageStream::Write(out, values), ...); };
-    put(GameCore::Player::ComponentID{0, 2, 7}, std::uint8_t{2});
+    put(ComponentID{PlayerTypes(0), 7, ComponentID::CITY}, std::uint8_t{2});
     codec.Write(out, std::string("City"));
     put(id, city.GetLocation(), 0, 4);
     MessageStream::WriteAttributes(out, city.attributes, city.attribute_arrays);
@@ -211,7 +214,7 @@ void archive_city() {
 
     Fixture f;
     std::istringstream in(out.str() + "!");
-    FAutoArchiveHeader wrong{GameCore::Player::ComponentID{1, 2, id}.GetBits(), "City", 2};
+    FAutoArchiveHeader wrong{ComponentID{PlayerTypes(1), id, ComponentID::CITY}.GetBits(), "City", 2};
     check(!Manager::CreateCity(f.codec, wrong, in) && !f.roster.Size() && in.tellg() == 0,
           "another player's archive is not consumed");
     std::istringstream short_body(out.str().substr(0, 55));
@@ -237,7 +240,7 @@ void archive_city() {
     check(effect.change == 4 && live->per_unit[2] == 6 && effect.from_faith_percent == 9 &&
           effect.project_q8 == 13 && live->plot_state.per_flood[2] == 22 && effect.powered_row_bonus == 39 &&
           live->population_unit_created == Ids{-2} && live->prevent_melee == 2, "archive yield order and tail");
-    FAutoArchiveHeader stale{GameCore::Player::ComponentID{0, 2, 0x80003}.GetBits(), "City", 2};
+    FAutoArchiveHeader stale{ComponentID{PlayerTypes(0), 0x80003, ComponentID::CITY}.GetBits(), "City", 2};
     std::istringstream again(out.str());
     check(!Manager::CreateCity(f.codec, stale, again) && again.tellg() == 0 &&
           Manager::CreateCity(f.codec, header, again) == archive && f.roster.Size() == 1 &&
@@ -270,7 +273,7 @@ void archive_city() {
     std::istringstream restore(bytes);
     check(Manager::CreateCity(f.codec, header, restore) == archive && live->HasCityBuildAI() &&
           &live->EditCityBuildAI() == ai && ai->GetCity() == live && ai->yields == &*live->yields &&
-          ai->GetComponentID() == GameCore::Player::ComponentID{0, 0x43, aiID} &&
+          ai->GetComponentID() == ComponentID{PlayerTypes(0), aiID, ComponentID::AI_CITYBUILD} &&
           &manager.state(id) == ai && !ai->DefensiveBuildsOnly(), "attach without resetting the AI");
     auto& aiArchive = ai->GetAutoArchive();
     check(aiArchive.GetID() == ai->GetComponentID().GetBits() && aiArchive.getHeader().m_priority == 6 &&

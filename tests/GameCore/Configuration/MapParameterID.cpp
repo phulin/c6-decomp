@@ -1,3 +1,9 @@
 #include "GameCore/Configuration/MapParameterID.hpp"
 
-// XP2 test 0x2d5dcb0 MapParameterID::MapParameterID
+#include <stdexcept>
+
+void map_parameter_ids() {
+    using GameCore::Configuration::MapParameterID;
+    if (MapParameterID(0xff112233u).GetBits() != 0xff112233004bffffULL)
+        throw std::runtime_error("map parameter component identity");
+}

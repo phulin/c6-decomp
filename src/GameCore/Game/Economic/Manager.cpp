@@ -120,7 +120,7 @@ void Manager::RegisterComponent(Simulation::Components::Game& game, const char* 
 std::unique_ptr<Manager> Manager::CreateComponent() { return std::make_unique<Manager>(); }
 
 // Linux XP2 RVA 0x2646590
-Manager::Manager() : archive_id(GameCore::Player::ComponentID{-1, 0x56, 0}.GetBits()) {}
+Manager::Manager() : archive_id(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_ECONOMIC}.GetBits()) {}
 
 // Linux XP2 RVA 0x26468d0
 // Linux XP2 RVA 0x2646990

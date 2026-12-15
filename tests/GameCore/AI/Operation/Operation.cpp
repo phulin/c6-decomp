@@ -39,6 +39,9 @@
 #include "GameCore/City/Districts.hpp"
 #include <source_location>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace GameCore::AI {
 struct GrandStrategicTest {
     static bool Promote(GrandStrategic& strategy, unsigned id) { return strategy.AddPrimaryRegion(id); }
@@ -118,15 +121,15 @@ void Teams(GameCore::Player::Instance& player, Unit& unit) {
     pair.SecondUnit = 9;
     pair.Location = {1, 2};
     auto& target = team.m_teamTargets.emplace_back();
-    check(int(target.TargetType) == -1 && !target.Location.IsValid() && target.TargetId.id == UINT32_MAX);
+    check(int(target.TargetType) == -1 && !target.Location.IsValid() && target.TargetId.GetID() == UINT32_MAX);
     check(!target.TargetRange && !target.TargetPriority && !target.RefreshLocation &&
           !target.RefreshPriority && target.IsCurrentlyVisible);
-    target.TargetId.id = 8;
+    target.TargetId.SetID(8);
     target.Location = {5, 6};
     target.RefreshPriority = true;
     const auto movedTarget = std::move(target);
     const auto movedPair = std::move(pair);
-    check(movedTarget.TargetId.id == 8 && movedTarget.Location == target.Location);
+    check(movedTarget.TargetId.GetID() == 8 && movedTarget.Location == target.Location);
     check(movedPair.SecondUnit == 9 && movedPair.Location == pair.Location);
     OperationTeam copy(team);
     team.AssignToTeam(&recycled);
@@ -138,7 +141,7 @@ void Teams(GameCore::Player::Instance& player, Unit& unit) {
     check(copy.size() == 2 && copy.GetNewUnits().size() == 2 && team.size() == 3);
     check(copy.m_memberStorage.front().front() == unit.GetID() && copy.m_perRequirement.front() == 3);
     check(copy.m_memberStorageLocation == team.m_memberStorageLocation && copy.m_opPositions == team.m_opPositions);
-    check(copy.m_endangeredMembers.front() == 9 && copy.m_teamTargets.front().TargetId.id == 8);
+    check(copy.m_endangeredMembers.front() == 9 && copy.m_teamTargets.front().TargetId.GetID() == 8);
     check(copy.m_teamTargets.front().RefreshPriority && copy.m_teamTargets.front().Location == Simulation::PlotCoord{5, 6});
     const auto& saved = copy.m_formationPairs.front();
     check(saved.FirstUnit == unit.GetID() && saved.SecondUnit == 9 && saved.Location == Simulation::PlotCoord{1, 2});
@@ -162,7 +165,7 @@ void Assignment(GameCore::Player::Instance& player, Unit& unit) {
         check(!variables[i].dirty && bool(variables[i].onDeltaDesync) == (i == 2));
     check(int(op.m_target.Enemy) == -1 && int(op.m_target.TargetType) == -1);
     check(!op.m_target.Location.IsValid() && !op.m_backupTarget.Rally.IsValid() &&
-          op.m_target.TargetId.id == UINT32_MAX);
+          op.m_target.TargetId.GetID() == UINT32_MAX);
     auto& def = op.m_opDefinition;
     op.m_opStrength = 17;
     check(&op.GetTargetPoint() == &op.m_target.Location && &op.GetOpDef() == &def &&
@@ -287,7 +290,7 @@ void Startup(Simulation::Test::ConstructionFixture& world, Player& player, GameC
     check(op.GetOwner() == &player && op.GetControlId() == 0x12340007 && op.m_blockedTurns == 0);
     check(op.GetAutoArchive().GetID() == 0x1234000700380000ULL);
     check(op.GetTargetPoint() == first && op.GetTargetType() == def.TargetType && op.GetEnemyPlayer() == Enemy{1});
-    check(op.m_target.TargetId == district.GetDistrict() && op.m_target.TargetId.id == 123);
+    check(op.m_target.TargetId == district.GetDistrict() && op.m_target.TargetId.GetID() == 123);
     check(!op.m_target.Rally.IsValid() && op.m_rallyPoint == rally && op.GetTreeManagerId() == UINT32_MAX);
     check(!op.GetCombatStrength() && !op.GetTargetStrength() && !op.m_currentCombatStrength);
     check(op.GetOpDef().MustHaveMinUnits == 5 && op.GetOpDef().MustBeAtWar);
@@ -566,7 +569,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         moving.owner = 1;
         moving.type = type;
         moving.combat = unit.health.combat = combat;
-        grants.occupants.AddUnit({1, 1, id}, target, layer, world.map);
+        grants.occupants.AddUnit({PlayerTypes(1), id, ComponentID::UNIT}, target, layer, world.map);
         return unit;
     };
     add(0x10001, 8, 0, 0);
@@ -574,7 +577,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     auto& first = add(0x10003, 3, 12, 0);
     auto& second = add(0x10004, 4, 12, 0);
     auto& strongest = add(0x10005, 5, 14, 0);
-    grants.occupants.AddUnit({1, 1, 0x20005}, target, 0, world.map);
+    grants.occupants.AddUnit({PlayerTypes(1), 0x20005, ComponentID::UNIT}, target, 0, world.map);
     Camp observed(camp);
     check(observed.GetLocation() == target && CampTest::Guard(observed) == -1);
     observed.UpdateCamp(camp);
@@ -848,9 +851,9 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         tile.water = true;
         check(!settle.IsTargetValid(false));
         tile.water = false;
-        grants.occupants.AddUnit({29, 1, 7}, target, 0, world.map);
+        grants.occupants.AddUnit({PlayerTypes(29), 7, ComponentID::UNIT}, target, 0, world.map);
         check(settle.IsTargetValid(true) && !grants.players.contains(29));
-        check(grants.occupants.RemoveUnit({29, 1, 7}, target, 0) == 0);
+        check(grants.occupants.RemoveUnit({PlayerTypes(29), 7, ComponentID::UNIT}, target, 0) == 0);
         relations.war_types[2] = -1;
         settle.m_blockedTurns = 2;
         check(settle.IsTargetValid(false) && !settle.IsTargetValid(true));
@@ -940,7 +943,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     using TargetChecks = GameCore::AI::TargetsTest;
     check(targets.GetReleaseTurn() == 1 && collected.size() == 2 && collected.end() == collected.begin() + 2);
     check(collected.begin()[0].TargetType == Target{2} && collected.begin()[0].Location == target &&
-          collected.begin()[0].TargetId == GameCore::Player::ComponentID{1, 1, 0x10006} &&
+          collected.begin()[0].TargetId == ComponentID{PlayerTypes(1), 0x10006, ComponentID::UNIT} &&
           collected.begin()[0].TargetPriority == 28 && collected.begin()[0].TargetRange == 3 &&
           collected.begin()[0].RefreshLocation && collected.begin()[0].RefreshPriority &&
           collected.begin()[0].IsCurrentlyVisible);
@@ -1070,7 +1073,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     check(unseen.size() == 1 && unseen.front().Num == absent.GetID() && unseen.front().Location == absent.GetLocation());
     targets.CollectTargets();
     check(collected.size() == 3 && collected.begin()[2].Location == absent.GetLocation() &&
-          collected.begin()[2].TargetId == GameCore::Player::ComponentID{1, 1, absent.GetID()} &&
+          collected.begin()[2].TargetId == ComponentID{PlayerTypes(1), absent.GetID(), ComponentID::UNIT} &&
           collected.begin()[2].TargetType == Target{2} && !collected.begin()[2].TargetPriority &&
           !collected.begin()[2].RefreshLocation && !collected.begin()[2].RefreshPriority &&
           !collected.begin()[2].IsCurrentlyVisible);
@@ -1106,14 +1109,14 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         civilian.type = 1;
         const auto saved = grants.types[1];
         grants.types[1] = {.formation_class = 0xc2510aa7};
-        const GameCore::Player::ComponentID old{1, 1, 0x1000b};
+        const ComponentID old{PlayerTypes(1), 0x1000b, ComponentID::UNIT};
         grants.occupants.AddUnit(old, east, 0, world.map);
         auto& missionary = enemyUnits.units.try_emplace(0x1000c, 1, 1, 0x1000c).first->second;
         missionary.operations.location = east;
         auto& religious = enemyUnits.movement.units[missionary.GetID()];
         religious.owner = 1;
         religious.religion = 2;
-        const GameCore::Player::ComponentID priest{1, 1, missionary.GetID()};
+        const ComponentID priest{PlayerTypes(1), missionary.GetID(), ComponentID::UNIT};
         grants.occupants.AddUnit(priest, east, 3, world.map);
         targets.CollectTargets();
         check(collected.size() == 3 && collected.begin()[1].TargetType == Target{6} &&
@@ -1373,7 +1376,7 @@ void OpeningKnowledge() {
         const auto index = world.map.GetPlotIndex(location);
         world.builder.tiles.at(index).area = 3;
         view.SetGroupVisibilityCount(Simulation::Visibility::combined, index, 1);
-        world.grants.occupants.AddUnit({owner, 1, id}, location, layer, world.map);
+        world.grants.occupants.AddUnit({PlayerTypes(owner), id, ComponentID::UNIT}, location, layer, world.map);
         return unit;
     };
     // Reverse roster order to distinguish the map scan from enumeration of owned units.
@@ -1401,8 +1404,8 @@ void OpeningKnowledge() {
     check(army.Units(1, rows) == 2 && rows[0].Location == west && !rows[0].KnownDamage && rows[0].AreaId == 3);
     // A recycled grid key resolves through the live roster. The hidden unit
     // becomes observable on deactivation after forfeiting hidden visibility.
-    world.grants.occupants.RemoveUnit({1, 1, hidden.GetID()}, west, 0);
-    world.grants.occupants.AddUnit({1, 1, 0x10002}, west, 0);
+    world.grants.occupants.RemoveUnit({PlayerTypes(1), hidden.GetID(), ComponentID::UNIT}, west, 0);
+    world.grants.occupants.AddUnit({PlayerTypes(1), 0x10002, ComponentID::UNIT}, west, 0);
     hidden.hidden_visibility_forfeited = true;
     signals.turn_deactivate.Emit(-1);
     game.processor.turn = 2;
@@ -1630,12 +1633,12 @@ void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
     check(!military.HasOperationAgainst(Enemy{1}, true, 5, GameCore::AI::Operation::OPERATION_POINTS{1}));
     live->m_backupTarget = op->m_target;
     live->m_backupTarget.Rally = tribe.camp;
-    live->m_backupTarget.TargetId.id = 23;
+    live->m_backupTarget.TargetId.SetID(23);
     live->GetAutoArchive().variables[6].dirty = false;
     live->ClearBackupTarget();
     check(!live->m_backupTarget.Location.IsValid() && !live->m_backupTarget.Rally.IsValid() &&
           int(live->m_backupTarget.Enemy) == -1 && int(live->m_backupTarget.TargetType) == -1 &&
-          live->m_backupTarget.TargetId.id == 23 && live->GetAutoArchive().variables[6].dirty);
+          live->m_backupTarget.TargetId.GetID() == 23 && live->GetAutoArchive().variables[6].dirty);
     check(!military.HasActiveOperationAgainst(Enemy{1}, false, tribe.camp, 0) &&
           !military.HasActiveOperationAgainst(Enemy{0}, false, Coord::Default(), 5));
     check(tribe.raiding_tree == UINT32_MAX && tribe.attack_tree == UINT32_MAX);

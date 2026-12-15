@@ -102,7 +102,7 @@ Bonuses* Bonuses::Edit(Simulation::Components::PlayerManager& manager, GameCore:
 void Bonuses::Initialize(Instance& owner) {
     m_pPlayer = &owner;
     m_syncArchive.SetID(owner.IsScratch() ? UINT32_MAX
-        : ComponentID{static_cast<std::int16_t>(owner.GetID()), 0x13, 0}.GetBits());
+        : ComponentID{GameCore::PlayerTypes(owner.GetID()), 0, ComponentID::PLAYER_BONUSES}.GetBits());
     Reset();
 }
 

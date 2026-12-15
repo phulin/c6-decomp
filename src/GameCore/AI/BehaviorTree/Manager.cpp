@@ -220,7 +220,7 @@ void Manager::InitializeLists() {
 
 // Linux XP2 RVA 0x26e4860
 void Manager::InitializeArchive() {
-    const Player::ComponentID id{static_cast<std::int16_t>(m_player->id), 0x3e, 0};
+    const Player::ComponentID id{GameCore::PlayerTypes(m_player->id), 0, Player::ComponentID::AI_BEHAVIORTREE_MANAGER};
     m_syncArchive.SetID(id.GetBits());
     m_syncArchive.getHeader().SetPriority(3);
 }

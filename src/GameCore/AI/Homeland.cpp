@@ -442,7 +442,7 @@ bool Homeland::Initialize(GameCore::Player::Instance * pPlayer) {
 // Linux XP2 RVA 0x21351c0
 void Homeland::InitArchive() {
     if (m_pPlayer->IsParticipant()) {
-        const Player::ComponentID id{static_cast<std::int16_t>(m_pPlayer->GetID()), 0x36, 0};
+        const Player::ComponentID id{GameCore::PlayerTypes(m_pPlayer->GetID()), 0, Player::ComponentID::AI_HOMELAND};
         m_syncArchive.SetID(id.GetBits());
     } else {
         m_syncArchive.SetID(UINT32_MAX);

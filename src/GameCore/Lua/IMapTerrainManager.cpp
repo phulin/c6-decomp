@@ -78,7 +78,7 @@ int32_t IMapTerrainManager::lClearCoastalFlooding(lua_State* L) {
     if (!city.IsValid()) return 0;
     auto* terrain = ScriptMapBindings::Get(L).map.world.terrain_manager;
     if (!terrain) return luaL_error(L, "No terrain manager bound to this map.");
-    terrain->ClearCoastalFlooding({city.GetPlayer(), city.GetID()});
+    terrain->ClearCoastalFlooding({int(city.GetPlayer()), city.GetID()});
     return 0;
 }
 

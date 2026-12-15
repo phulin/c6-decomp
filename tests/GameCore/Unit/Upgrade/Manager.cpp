@@ -765,7 +765,7 @@ void registered_managers() {
     check(pairs && pairs == GameCore::ObjectPairing::Manager::Get(game) && commands && commands == Commands::Get(game) &&
           operations && operations == Operations::Get(game) && upgrades && upgrades == GameCore::Unit::Upgrade::Manager::Get(game),
           "read and write access share the four registered components");
-    check(pairs->archive_id == 0x11ffff && !pairs->parent && !upgrades->parent && !pairs->GetNumChildren({0, 1, 1}) &&
+    check(pairs->archive_id == 0x11ffff && !pairs->parent && !upgrades->parent && !pairs->GetNumChildren({GameCore::PlayerTypes(0), 1, GameCore::Player::ComponentID::UNIT}) &&
           !commands->GetHandler(0) && !operations->SlotCount() &&
           operations->GetHandlerIDFromHash(ops::skip_hash) == -1, "fresh managers before initialization");
     f.game.components = &game;
@@ -1187,7 +1187,7 @@ void archived_command() {
           !unit.operations.location.IsValid() && next->operations.location == center &&
           next->health.damage == 25 && next->processed_turn, "delayed kill and replacement");
     const auto& stack = f.grants.occupants.GetUnits(center);
-    check(stack.size() == 1 && stack[0].id == new_id && f.player.movement.units.at(new_id).remaining_q8 == 0,
+    check(stack.size() == 1 && stack[0].GetID() == new_id && f.player.movement.units.at(new_id).remaining_q8 == 0,
           "map placement and exhaustion");
     check(f.resources.Stock()[0].amounts[0] == 80 && f.climate.consumed.empty() &&
           f.player.max_melee == 35, "iron payment and strength");
@@ -1331,7 +1331,7 @@ void promotion_draws() {
     f.cities.find_promotion = [&](Id) { return &notice; };
     f.experience.erase(old_id);
     check(f.lifetime.DoDelayedDeath(f.old()) && !f.player.units.contains(old_id) &&
-          notice.units.size() == 1 && notice.units[0].id == new_id, "later promotion cleanup");
+          notice.units.size() == 1 && notice.units[0].GetID() == new_id, "later promotion cleanup");
 }
 
 void failed_creation() {

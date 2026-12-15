@@ -22,7 +22,7 @@ template<> const char* Get<const char*>(lua_State* L, int index) {
 
 // Linux XP2 RVA 0x2ce7760
 template<> GameCore::Player::ComponentID Get<GameCore::Player::ComponentID>(lua_State* L, int index) {
-    GameCore::Player::ComponentID key{-1, 0, UINT32_MAX}; // Native default at 0x1fe21f0.
+    GameCore::Player::ComponentID key{}; // Native default at 0x1fe21f0.
     Get(L, &key, index);
     return key;
 }
@@ -53,9 +53,9 @@ bool Get(lua_State* L, GameCore::Player::ComponentID* out, int index) {
     const int player = field("player");
     const int type = field("type");
     const int id = field("id");
-    out->SetPlayer(player);
+    out->SetPlayer(GameCore::PlayerTypes(player));
     out->SetID(unsigned(id));
-    out->SetType(type);
+    out->SetType(GameCore::Player::ComponentID::Type(type));
     return true;
 }
 

@@ -248,6 +248,14 @@ if(C6_CHECKS)
     c6_check(identity GameCore/City/CulturalIdentity)
     c6_check(identity_effects GameEffects/Effects/CulturalIdentity)
     c6_check(improvement_capture GameCore/ObjectPairing/Manager)
+    target_sources(check_improvement_capture PRIVATE
+        tests/GameCore/Player/ComponentID.cpp
+        tests/GameCore/Player/GovernorID.cpp
+        tests/GameCore/NationalParkID.cpp
+        tests/GameCore/DroughtID.cpp
+        tests/GameCore/OneOffID.cpp
+        tests/GameCore/Configuration/MapParameterID.cpp)
+    target_sources(check_blocking PRIVATE tests/GameCore/Player/NotificationID.cpp)
     c6_check(improvement_entry GameCore/Map/Improvement/Entry)
     c6_check(influence GameCore/Player/Influence)
     c6_check(initialization GameCore/Game/Initialization)

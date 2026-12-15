@@ -357,7 +357,7 @@ void transitions() {
     Fixture f;
     auto& m = f.manager;
     auto& v = m.EditVisibility(7);
-    const GameCore::Player::ComponentID source{7, 4, 123};
+    const GameCore::Player::ComponentID source{GameCore::PlayerTypes(7), 123, GameCore::Player::ComponentID::GAME};
     const auto stealth = m.GetHiddenVisibilityLayerID(0);
     std::string order;
     Id last_origin = -3, last_range = 0, view_origin = -3;

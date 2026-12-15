@@ -31,10 +31,10 @@ struct Manager : public GameCore::Game::Component::IInstance {
     static std::unique_ptr<Manager> CreateComponent();
     Manager();
     ~Manager() override;
-    const std::uint64_t archive_id = Key{-1, 17, 0}.GetBits();
+    const std::uint64_t archive_id = Key{GameCore::PlayerTypes(-1), 0, Key::OBJECTPAIRING_MANAGER}.GetBits();
 
     using Key = GameCore::Player::ComponentID;
-    static constexpr Key invalid{-1, 0, UINT32_MAX};
+    inline static const Key invalid{};
     enum Event : std::uint32_t { added = 0x9442ce92, removed = 0x67872549 };
     std::function<void(Event subtype, Key parent, Key child)> report{};
     void Initialize(GameCore::Game::IInstance*) override;

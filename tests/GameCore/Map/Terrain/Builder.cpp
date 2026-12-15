@@ -817,7 +817,7 @@ void discovery() {
     f.grants.types = {{.hash = 0x3000}};
     f.grants.State(0);
     auto& scout = *f.grants.Create(0, 0x3000);
-    const GameCore::Player::ComponentID source{0, 1, scout.id};
+    const GameCore::Player::ComponentID source{GameCore::PlayerTypes(0), scout.id, GameCore::Player::ComponentID::UNIT};
     GameCore::Map::Terrain::Manager m{&f.map};
     m.Initialize(&f.map);
     m.thresholds = LabelThresholds{1, 1, 1, 1, 1};
@@ -869,7 +869,7 @@ void discovery() {
           !f.map_rng.calls, "ordered discoveries");
     listener.DiscoverVolcano(f.p.index, 2);
     f.defs.features[0].hash = GameCore::Utilities::MakeHash("FEATURE_GEOTHERMAL_FISSURE");
-    listener.OnPlotVisibilityChanged(f.p, 0, {0, 0, scout.id}, 0, true);
+    listener.OnPlotVisibilityChanged(f.p, 0, {GameCore::PlayerTypes(0), scout.id, GameCore::Player::ComponentID::UNDEFINED}, 0, true);
     check(volcano.discovering_civ == 1 && order.size() == 5 && order.back() == 0x8bed8ec4 &&
           f.gameplay.calls == 3 && m.MountainRanges().size() == 1, "repeat reports without renaming");
     f.b.AddVolcano(6);

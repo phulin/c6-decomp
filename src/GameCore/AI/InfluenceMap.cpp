@@ -58,7 +58,7 @@ void InfluenceMap::Uninitialize() {
 // Linux XP2 RVA 0x21410c0
 void InfluenceMap::Initialize(GameCore::Player::Instance * player) {
     Uninitialize();
-    m_syncArchive.SetID(Player::ComponentID{static_cast<short>(player->GetID()), 0x41, 0}.GetBits());
+    m_syncArchive.SetID(Player::ComponentID{GameCore::PlayerTypes(player->GetID()), 0, Player::ComponentID::AI_INFLUENCEMAP}.GetBits());
     m_player = player;
     // Linux XP2 callback 0x21425b0. The destroyed unit need not belong to this player.
     m_unitDiedHandle = player->game->GetSignals().unit_destroyed.SubscribeHandle([this](const Unit::Instance*) {

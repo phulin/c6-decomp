@@ -55,6 +55,9 @@ int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), voi
 int sqlite3_close(sqlite3*);
 }
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace GameCore::AI {
 bool GovernorJobUpdated(Player::Instance&);
 void TestGovernorScheduler(Player::Instance&, GlobalAi&);
@@ -364,16 +367,16 @@ void free_events(Test::ConstructionFixture& world) {
     world.yields.cities.push_back({{1,9}, world.map.GetPlotIndex(center)});
     auto* city = &world.yields.cities.back();
     auto& occupants = world.grants.occupants;
-    occupants.AddUnit({2, 1, 110}, tile->location, 1, world.map);
+    occupants.AddUnit({PlayerTypes(2), 110, ComponentID::UNIT}, tile->location, 1, world.map);
     m.RetaliateForCityAt({1, 1}, 2);
     m.OnImprovementPillaged(*tile);
     m.OnDistrictPillaged(tile);
     m.OnBuildingPillaged(city, true);
     check(!ops.size(), "absent layer zero or unmatched city");
-    occupants.AddUnit({0, 1, 111}, tile->location, 0, world.map);
-    occupants.AddUnit({2, 1, 112}, tile->location, 0, world.map);
-    occupants.AddUnit({2, 1, 113}, center, 0, world.map);
-    occupants.AddUnit({0, 1, 114}, center, 0, world.map);
+    occupants.AddUnit({PlayerTypes(0), 111, ComponentID::UNIT}, tile->location, 0, world.map);
+    occupants.AddUnit({PlayerTypes(2), 112, ComponentID::UNIT}, tile->location, 0, world.map);
+    occupants.AddUnit({PlayerTypes(2), 113, ComponentID::UNIT}, center, 0, world.map);
+    occupants.AddUnit({PlayerTypes(0), 114, ComponentID::UNIT}, center, 0, world.map);
     const PlotCoord other{3, 3};
     world.city.identity.location = other;
     world.yields.plots.at(world.map.GetPlotIndex(other)).owner = 0;
@@ -448,7 +451,7 @@ void free_events(Test::ConstructionFixture& world) {
     m.OnDistrictPillaged(tile);
     m.OnImprovementPillaged(*tile);
     plot.owner = city->key.owner = 1;
-    occupants.AddUnit({-1, 1, 115}, tile->location, 0, world.map);
+    occupants.AddUnit({PlayerTypes(-1), 115, ComponentID::UNIT}, tile->location, 0, world.map);
     m.OnImprovementPillaged(*tile);
     m.OnDistrictPillaged(tile);
     check(!ops.size() && !world.gameplay.GetCallCount(), "foreign, repaired, missing and invalid owner cases");

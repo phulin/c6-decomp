@@ -37,10 +37,10 @@ bool HeroNavalGoldRaid::PlotHasValidTarget(const Actor& actor, const HeroPlot& p
     if (!visible(actor, plot)) return false;
     const auto& hero = actor.unit;
     for (auto id : grid.GetUnits(plot.location, hero.GetLocationLayer(grid))) {
-        if (!state.relations.IsAtWar(hero.owner, id.owner)) continue;
+        if (!state.relations.IsAtWar(hero.owner, int(id.GetOwner()))) continue;
         const auto* unit = find(id);
         if (!unit) continue;
-        const auto& moving = movement(*unit).units.at(id.id);
+        const auto& moving = movement(*unit).units.at(id.GetID());
         if (Simulation::Fortify::IsCombat(moving) && moving.domain == 0) return true;
     }
     const auto& cities = state.manager.world->cities;
@@ -59,7 +59,7 @@ void HeroNavalGoldRaid::Start(Actor& actor, const Command& command) {
     HeroUnit* ship = nullptr;
     for (auto id : grid.GetUnits(at, hero.GetLocationLayer(grid))) {
         auto* other = find(id);
-        if (other && movement(*other).units.at(id.id).domain == 0) {
+        if (other && movement(*other).units.at(id.GetID()).domain == 0) {
             ship = other;
             break;
         }

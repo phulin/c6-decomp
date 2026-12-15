@@ -29,13 +29,13 @@ void count(std::ostream& out, std::size_t n) {
 }
 
 void write_city(std::ostream& out, WorkerCityID key) {
-    Write(out, GameCore::Player::ComponentID{std::int16_t(key.owner), 2, key.id});
+    Write(out, GameCore::Player::ComponentID{GameCore::PlayerTypes(key.owner), key.id, GameCore::Player::ComponentID::CITY});
 }
 
 WorkerCityID read_city(std::istream& in) {
     const auto key = take<GameCore::Player::ComponentID>(in);
-    if (key.type != 2) throw std::invalid_argument("expected governor city ID");
-    return {key.owner, key.id};
+    if (key.GetType() != GameCore::Player::ComponentID::CITY) throw std::invalid_argument("expected governor city ID");
+    return {int(key.GetOwner()), key.GetID()};
 }
 
 void check_promotions(const GameCore::Player::Governors& state, const GameCore::Governor::Instance& g) {

@@ -63,7 +63,7 @@ Game::Game(Context& context, Resolve resolver, GameCore::Configuration::Game::In
     GameCore::Rules::Manager::Create(*this);
     state->processor.auto_player_game = true;
     Initialization::EditGameplay(state->game).SetSynchronous(true);
-    state->archive.SetID(GameCore::Player::ComponentID{-1, 4, 0}.GetBits());
+    state->archive.SetID(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME}.GetBits());
 }
 
 }

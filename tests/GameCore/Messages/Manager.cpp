@@ -127,7 +127,7 @@ void registration() {
           manager.Registered() == 1, "duplicate check uses prototype, insertion uses created hash");
 
     auto city = GameCore::Messages::CityCommand::CreateMessage();
-    check(city->type == 0x346b0a13 && city->target.owner == -1 && city->target.id == UINT32_MAX,
+    check(city->type == 0x346b0a13 && city->target.IsInvalid(),
           "city command factory creates a fresh target");
 
     manager.RegisterMessage(Prototype{UINT32_MAX - 1}, calls, released);

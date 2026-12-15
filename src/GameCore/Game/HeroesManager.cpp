@@ -579,11 +579,11 @@ namespace GameCore::Unit {
 // Linux XP2 RVA 0x2c1bc30
 void Hero::Reset() {
     if (value) {
-        *value = {-1, {-1, 2, UINT32_MAX}};
+        *value = {-1, {GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY}};
         return;
     }
     unit->hero_class = -1;
-    unit->hero_origin = {-1, 2, UINT32_MAX};
+    unit->hero_origin = {GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY};
     unit->health.hero = false;
 }
 
@@ -713,8 +713,8 @@ namespace GameCore::Player {
 Simulation::Heroes::Int Heroes::GetHeroTotalLifespanMod(Simulation::Heroes::Int hero) const {
     Simulation::Heroes::Int amount = Simulation::Heroes::property(grants.player.properties, 0x625f6199);
     const auto origin = manager.GetHeroOriginCityID(hero);
-    if (origin.IsValid() && origin.owner == id)
-        if (const auto* city = manager.FindCity(id, origin.id))
+    if (origin.IsValid() && int(origin.GetOwner()) == id)
+        if (const auto* city = manager.FindCity(id, origin.GetID()))
             amount = Simulation::add_strength(amount, Simulation::Heroes::property(city->properties, 0xabe36d13));
     return amount;
 }
@@ -868,7 +868,7 @@ namespace GameCore::Game {
 // Linux XP2 RVA 0x26594f0
 bool HeroesManager::TryPlaceHeroEpic(const GameCore::Unit::Hero& hero, Simulation::Heroes::Int work) {
     const auto* unit = hero.GetUnit();
-    return unit && Simulation::Heroes::place_work(*this, unit, work, hero.GetOriginCityID().id, UINT32_MAX);
+    return unit && Simulation::Heroes::place_work(*this, unit, work, hero.GetOriginCityID().GetID(), UINT32_MAX);
 }
 
 // Linux XP2 RVA 0x2659750
@@ -974,7 +974,7 @@ void HeroesManager::OnUnitDestroyed(Simulation::Heroes::Unit* unit) {
     }
     const auto origin = snapshot.GetOriginCityID();
     if (!origin.IsValid()) return;
-    auto* city = FindCity(origin.owner, origin.id);
+    auto* city = FindCity(int(origin.GetOwner()), origin.GetID());
     if (city && !city->gold.IsUnitFaithPurchaseEnabled(type))
         city->gold.SetUnitFaithPurchaseEnabled(type, true);
 }
@@ -1049,7 +1049,7 @@ void HeroesManager::Initialize(GameCore::Game::IInstance* owner) {
         throw std::logic_error("another hero manager owns the roster");
     parent = owner;
     roster.hero_manager = this;
-    archive_id = GameCore::Player::ComponentID{-1, 0x5a, 0}.GetBits();
+    archive_id = GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_HEROESMANAGER}.GetBits();
     Reset(threshold);
     SubscribeToSignals();
 }
@@ -1131,7 +1131,7 @@ void Heroes::Initialize(Instance& parent) {
     m_pkParent = &parent;
     parent.m_pkHeroes = this;
     archive_id = parent.IsParticipant()
-        ? ComponentID{static_cast<std::int16_t>(id), 0x5b, 0}.GetBits() : UINT32_MAX;
+        ? ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_HEROES}.GetBits() : UINT32_MAX;
     Reset();
     if (!IsAllowedToUse()) return;
     SubscribeToSignals();

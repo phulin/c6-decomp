@@ -590,7 +590,7 @@ FAutoArchive* DistrictStream::LoadArchive(GameCore::Player::Districts& roster, G
     const auto location = take<PlotCoord>(in);
     const auto* plot = rules.map.GetPlot(location);
     if (type != "District::Instance" || (id & 0xffff) != (key.GetID() & 0xffff) || !plot ||
-        rules.plots.at(plot->index).owner != key.GetPlayer() || roster.GetPlayer().GetID() != key.GetPlayer())
+        rules.plots.at(plot->index).owner != int(key.GetPlayer()) || roster.GetPlayer().GetID() != int(key.GetPlayer()))
         throw std::invalid_argument("district archive differs from requested owner, slot or plot");
 
     // AddAt reuses an occupied low-16-bit slot, even across generations.

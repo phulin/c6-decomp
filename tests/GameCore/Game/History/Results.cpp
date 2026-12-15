@@ -15,6 +15,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using namespace Simulation::History;
@@ -168,21 +171,21 @@ void results() {
     Fixture f;
     auto& r = f.r;
     const auto run = [&] { f.dispatch.OnSignal(r); };
-    r.defense.SetID({-1, 1, 10});
+    r.defense.SetID({PlayerTypes(-1), 10, ComponentID::UNIT});
     run();
-    r.defense.SetID({65, 1, 10});
+    r.defense.SetID({PlayerTypes(65), 10, ComponentID::UNIT});
     run();
-    r.defense.SetID({1, 1, 10});
+    r.defense.SetID({PlayerTypes(1), 10, ComponentID::UNIT});
     f.game.player_to_index[1] = -1;
     run();
     f.game.player_to_index[1] = 1;
     f.processor.players[1].valid = false;
     run();
     f.processor.players[1].valid = true;
-    r.attack.SetID({-1, 1, 10});
+    r.attack.SetID({PlayerTypes(-1), 10, ComponentID::UNIT});
     run();
     check(f.list.empty(), "invalid player IDs, unmapped defender and missing live player");
-    r.attack.SetID({0, 3, 12});
+    r.attack.SetID({PlayerTypes(0), 12, ComponentID::DISTRICT});
     r.attacker = nullptr;
     f.game.player_to_index[0] = -1;
     f.processor.players[1].alive = false;

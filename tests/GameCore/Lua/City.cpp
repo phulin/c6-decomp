@@ -83,7 +83,7 @@ void exercise() {
     f.processor.turn = 37;
     std::vector<Hash> reports;
     f.cities.city_report = [&](Hash event, GameCore::Player::ComponentID target) {
-        check(target.id == city.GetID(), "report target");
+        check(target.GetID() == city.GetID(), "report target");
         reports.push_back(event);
     };
 

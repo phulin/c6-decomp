@@ -21,7 +21,7 @@ Simulation::Initialization::Initializer& naming_game(const NameManager& names) {
 
 // Linux XP2 RVA 0x29ff9a0
 NameManager::NameManager(GameCore::City::Placement& owner, const Simulation::Components::NameCatalog& rows)
-    : archive_id(GameCore::Player::ComponentID{-1, 0x47, 0}.GetBits()), world(owner), catalog(rows) {}
+    : archive_id(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_NAMEMANAGER}.GetBits()), world(owner), catalog(rows) {}
 
 } // namespace GameCore::Game
 

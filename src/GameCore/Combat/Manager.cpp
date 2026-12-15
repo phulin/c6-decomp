@@ -194,13 +194,13 @@ void visit_neighbors(const MeleeContext& context, Center center, Visit visit)
         const auto* plot = world.map.GetAdjacentPlot(origin, direction);
         if (!plot) continue;
         for (int layer = 0; layer < world.occupants.GetLayerCount(); ++layer) {
-            for (const auto key : world.occupants.GetUnitsByIndex(plot->location, layer)) {
-                const GameCore::Player::ComponentID id{static_cast<std::int16_t>(key.owner), 0, key.id};
+            for (const auto& key : world.occupants.GetUnitsByIndex(plot->location, layer)) {
+                const GameCore::Player::ComponentID id{key.GetOwner(), key.GetID(), GameCore::Player::ComponentID::UNDEFINED};
                 if (!id.IsValid()) continue;
-                const auto player = world.grants.players.find(id.owner);
+                const auto player = world.grants.players.find(int(id.GetOwner()));
                 if (player == world.grants.players.end()) continue;
                 const auto* unit = RecycledIDContainer<const GameCore::Unit::Instance>::Find(
-                    player->second.units, id.id);
+                    player->second.units, id.GetID());
                 if (!unit) continue;
                 const auto& mover = player->second.movement.units.at(unit->id);
                 visit(AdjacentUnit{unit->owner, unit->id, Fortify::IsCombat(mover),
@@ -400,7 +400,7 @@ namespace Simulation::Combat {
 
 namespace {
 GameCore::Player::ComponentID participant(const MeleeUnit* u) {
-    return u ? GameCore::Player::ComponentID{static_cast<std::int16_t>(u->owner), 1, u->id}
+    return u ? GameCore::Player::ComponentID{GameCore::PlayerTypes(u->owner), u->id, GameCore::Player::ComponentID::UNIT}
              : GameCore::Player::ComponentID{};
 }
 

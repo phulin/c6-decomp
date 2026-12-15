@@ -29,7 +29,7 @@ bool can_return(const TurnUnit& unit, PlotCoord destination) {
 
 // Linux XP2 RVA 0x20e82e0
 GameCore::Player::ComponentID RebaseMember::GetComponentID() const noexcept {
-    return {static_cast<std::int16_t>(unit.health.owner), 1, unit.health.id};
+    return {GameCore::PlayerTypes(unit.health.owner), unit.health.id, GameCore::Player::ComponentID::UNIT};
 }
 
 // Linux XP2 RVA 0x2c291b0
@@ -45,7 +45,7 @@ RebaseMember* Rebase::Find(GameCore::Player::ComponentID key) {
 }
 
 RebaseMember& Rebase::Member(const GameCore::Unit::Operations::Manager& manager) {
-    auto* member = Find({static_cast<std::int16_t>(manager.context.owner), 1, manager.context.unit_id});
+    auto* member = Find({GameCore::PlayerTypes(manager.context.owner), manager.context.unit_id, GameCore::Player::ComponentID::UNIT});
     if (!member || member->manager != &manager) {
         throw std::invalid_argument("missing rebase unit in owner roster");
     }
@@ -68,7 +68,7 @@ void Rebase::BindChildren(SkipTurn::MoveServices& world) {
     world.children = [this](const GameCore::Unit::Operations::Manager& parent) {
         std::vector<SkipTurn::Child> children;
         for (auto key : owner.pairing.GetChildren(Member(parent).GetComponentID())) {
-            children.push_back({static_cast<std::uint32_t>(key.GetType()), key.id});
+            children.push_back({static_cast<std::uint32_t>(key.GetType()), key.GetID()});
         }
         return children;
     };
@@ -182,12 +182,12 @@ bool Rebase::Pair(RebaseMember& member, const GameCore::Map::IInstance::Plot& pl
         return true;
     };
     const auto district = std::ranges::find(owner.districts, plot.index, &CaptureDistrict::plot);
-    if (district != owner.districts.end() && district->key.owner == player &&
+    if (district != owner.districts.end() && int(district->key.GetOwner()) == player &&
         district->complete && !district->pillaged && district->GetAirSlots() > 0 &&
         accept(district->key, district->GetAirSlots())) return true;
 
-    for (const auto unit : occupants.GetUnits(plot.location)) {
-        if (unit.owner != player) continue;
+    for (const auto& unit : occupants.GetUnits(plot.location)) {
+        if (int(unit.GetOwner()) != player) continue;
         auto* carrier = Find(unit);
         if (carrier && accept(carrier->GetComponentID(), carrier->GetAirSlots())) return true;
     }

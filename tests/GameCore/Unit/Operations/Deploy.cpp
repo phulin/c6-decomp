@@ -7,6 +7,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using namespace Simulation::DeployOperations;
@@ -70,7 +73,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
         return id == plane.id ? &actor : nullptr;
     }};
     GameCore::Unit::Operations::Manager actor{unit, plane.operations, &cache, ctx, *this, &group, &moves};
-    const GameCore::Player::ComponentID child{0,1,plane.id}, district{0,3,0x30009};
+    const ComponentID child{PlayerTypes(0), plane.id, ComponentID::UNIT}, district{PlayerTypes(0), 0x30009, ComponentID::DISTRICT};
 
     Fixture() {
         owner.player = 0;
@@ -115,7 +118,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
             const auto to = manager.operations.location;
             check(player.movement.formations.at(*unit.formation).GetLocation() == to && plane.layer == unit.layer &&
                   group.location == to && live.location == to && live.plot->index == map.GetPlotIndex(to)
-                  && grants.occupants.IsUnitAt({0, 1, plane.id}, to.x, to.y, 1), "placement before report");
+                  && grants.occupants.IsUnitAt({PlayerTypes(0), plane.id, ComponentID::UNIT}, to.x, to.y, 1), "placement before report");
             trace.push_back("move");
         };
         moves.ordinary.update_sight = [&](auto&, auto) { trace.push_back("sight"); };
@@ -218,31 +221,31 @@ void parents_and_stacking() {
           "district lookup by low word");
     f.pairs.RemoveChild(f.district, f.child);
     check(!f.allowed(near), "missing parent");
-    f.pairs.AddChild({0,3,10}, f.child);
+    f.pairs.AddChild({PlayerTypes(0), 10, ComponentID::DISTRICT}, f.child);
     check(!f.allowed(near), "missing district");
-    f.pairs.MoveChild({0,3,9}, f.child);
+    f.pairs.MoveChild({PlayerTypes(0), 9, ComponentID::DISTRICT}, f.child);
     f.capture.districts[0].pillaged = true;
     check(f.allowed(far) && !f.allowed(beyond), "base range with no district damage gate");
-    f.pairs.MoveChild({0,1,37}, f.child);
+    f.pairs.MoveChild({PlayerTypes(0), 37, ComponentID::UNIT}, f.child);
     check(!f.allowed(near), "missing carrier");
     auto& carrier = *f.grants.InitUnit(0, 1, beyond);
-    f.pairs.MoveChild({0,1,carrier.id}, f.child);
+    f.pairs.MoveChild({PlayerTypes(0), carrier.id, ComponentID::UNIT}, f.child);
     check(f.allowed(near) && !f.allowed(home), "carrier location");
-    f.pairs.MoveChild({0,0x46,999}, f.child);
+    f.pairs.MoveChild({PlayerTypes(0), 999, ComponentID::IMPROVEMENT}, f.child);
     check(!f.allowed(near), "off-map improvement");
-    f.pairs.MoveChild({0,0x46,Hash(f.map.GetPlotIndex(near))}, f.child);
+    f.pairs.MoveChild({PlayerTypes(0), Hash(f.map.GetPlotIndex(near)), ComponentID::IMPROVEMENT}, f.child);
     check(f.allowed(beyond) && !f.actor.CanStart(f.request(beyond), near),
           "base range and current range independently enforced");
-    check(f.state.GetUnit({0, 1, carrier.id ^ 0x10000}) == &carrier && !f.state.GetUnit({-1, 1, carrier.id}) &&
-          !f.state.GetUnit({99, 1, carrier.id}) && !f.state.GetUnit({0, 1, UINT32_MAX}), "live roster lookup");
-    f.grants.occupants.AddUnit({0, 1, carrier.id}, beyond, 1, f.map);
+    check(f.state.GetUnit({PlayerTypes(0), carrier.id ^ 0x10000, ComponentID::UNIT}) == &carrier && !f.state.GetUnit({PlayerTypes(-1), carrier.id, ComponentID::UNIT}) &&
+          !f.state.GetUnit({PlayerTypes(99), carrier.id, ComponentID::UNIT}) && !f.state.GetUnit({PlayerTypes(0), UINT32_MAX, ComponentID::UNIT}), "live roster lookup");
+    f.grants.occupants.AddUnit({PlayerTypes(0), carrier.id, ComponentID::UNIT}, beyond, 1, f.map);
     check(f.allowed(beyond), "different class in same layer");
     f.grants.types[1].formation_class = f.grants.types[0].formation_class;
     check(!f.allowed(beyond), "matching class blocks");
     f.grants.types[1].formation_class = 0x9ad485f8;
     auto& foreign = *f.grants.InitUnit(1, 1, beyond);
     check(f.allowed(beyond), "other layers ignored");
-    f.grants.occupants.AddUnit({1, 1, foreign.id}, beyond, 1, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(1), foreign.id, ComponentID::UNIT}, beyond, 1, f.map);
     check(!f.allowed(beyond), "foreign occupant blocks regardless of class");
 }
 
@@ -348,8 +351,8 @@ void queue_and_return() {
     std::vector<const Simulation::Movement::Unit*> stack;
     rules.occupants = [&](PlotCoord loc, Id layer) -> Simulation::Movement::Occupants {
         stack.clear();
-        for (const auto key : f.grants.occupants.GetUnits(loc, layer))
-            stack.push_back(&f.roster.units.at(key.id));
+        for (const auto& key : f.grants.occupants.GetUnits(loc, layer))
+            stack.push_back(&f.roster.units.at(key.GetID()));
         return stack;
     };
     rules.delayed_death = [&](const auto&) { return f.live.IsDelayedDeath(); };

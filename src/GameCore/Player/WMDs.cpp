@@ -42,7 +42,7 @@ WMDs::~WMDs() = default;
 void WMDs::Initialize(GameCore::Player::Instance * pkPlayer) {
     m_pkParent = pkPlayer;
     m_syncArchive.SetID(pkPlayer->IsParticipant() ?
-        ComponentID{static_cast<std::int16_t>(pkPlayer->GetID()), 0x29, 0}.GetBits() : UINT32_MAX);
+        ComponentID{GameCore::PlayerTypes(pkPlayer->GetID()), 0, ComponentID::PLAYER_WMDS}.GetBits() : UINT32_MAX);
     Reset();
 }
 

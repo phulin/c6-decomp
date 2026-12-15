@@ -166,7 +166,7 @@ ImprovementReference::ImprovementReference(const GameCore::City::Placement& game
     : type(type), owner(owner) {
     if (!location) return;
     plot = location->index;
-    if (const auto key = game.plots.at(plot).purchased) city.Set(key->owner, key->id);
+    if (const auto key = game.plots.at(plot).purchased) city.Set(GameCore::PlayerTypes(key->owner), key->id);
 }
 
 // Linux XP2 RVA 0x23de050
@@ -187,10 +187,10 @@ const Player* Objects::FindPlayer(Id id) const {
 }
 
 City* Objects::FindCity(Component key) const {
-    const auto player = world.players.find(key.owner);
+    const auto player = world.players.find(int(key.GetOwner()));
     if (player == world.players.end()) return nullptr;
     auto& cities = player->second.cities;
-    const auto it = cities.find(key.id);
+    const auto it = cities.find(key.GetID());
     return it == cities.end() ? nullptr : &it->second;
 }
 
@@ -230,7 +230,8 @@ namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23e8d70
 City::City(Simulation::Modifiers::Events::Objects& objects, const Simulation::Modifiers::Events::City* value, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Events::Hash hash)
-    : ModifierObject(0), objects(objects), key(value ? value->GetComponentID() : Simulation::Modifiers::Events::Component{-1, 2, UINT32_MAX}),
+    : ModifierObject(0), objects(objects),
+      key(value ? value->GetComponentID() : Simulation::Modifiers::Events::Component{GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY}),
       subtype(value ? subtype : 0), hash(value ? hash : 0) {}
 
 // Linux XP2 RVA 0x23e8ee0
@@ -261,7 +262,8 @@ namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23f0b90
 Unit::Unit(Simulation::Modifiers::Events::Objects& objects, const Simulation::Modifiers::Events::Unit* value, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Events::Hash hash)
-    : ModifierObject(0), objects(objects), key(value ? Simulation::UnitLifetime::GetComponentID(*value) : Simulation::Modifiers::Events::Component{-1, 1, UINT32_MAX}),
+    : ModifierObject(0), objects(objects),
+      key(value ? Simulation::UnitLifetime::GetComponentID(*value) : Simulation::Modifiers::Events::Component{GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::UNIT}),
       subtype(value ? subtype : 0), hash(value ? hash : 0) {}
 
 // Linux XP2 RVA 0x23f0d00
@@ -291,7 +293,8 @@ namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23e9e40
 District::District(Simulation::Modifiers::Events::Objects& objects, const Simulation::Modifiers::Events::District* value, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Events::Hash hash)
-    : ModifierObject(0), objects(objects), key(value ? value->GetComponentID(objects.plots) : Simulation::Modifiers::Events::Component{-1, 3, UINT32_MAX}),
+    : ModifierObject(0), objects(objects),
+      key(value ? value->GetComponentID(objects.plots) : Simulation::Modifiers::Events::Component{GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::DISTRICT}),
       subtype(value ? subtype : 0), hash(value ? hash : 0) {}
 
 // Linux XP2 RVA 0x23e9fc0
@@ -404,12 +407,12 @@ GameCore::PlayerTypes Player::GetPlayerId() const { return GameCore::PlayerTypes
 const Simulation::Modifiers::Events::Unit* Unit::GetUnit() const {
     if (!key.IsValid() || !GetPlayer()) return nullptr;
     auto& players = objects.world.grants.players;
-    const auto it = players.find(key.owner);
-    return it == players.end() ? nullptr : it->second.FindByID(key.id);
+    const auto it = players.find(int(key.GetOwner()));
+    return it == players.end() ? nullptr : it->second.FindByID(key.GetID());
 }
 
 // Linux XP2 RVA 0x23f13d0
-GameCore::PlayerTypes Unit::GetPlayerId() const { return GameCore::PlayerTypes(key.GetOwner()); }
+GameCore::PlayerTypes Unit::GetPlayerId() const { return key.GetOwner(); }
 
 // Linux XP2 RVA 0x23e8f00
 const Simulation::Modifiers::Events::City* City::GetCity() const {
@@ -426,7 +429,7 @@ const Simulation::Modifiers::Events::District* District::GetDistrict() const {
 // Linux XP2 RVA 0x23ea6f0
 const Simulation::Modifiers::Events::City* District::GetCity() const {
     const auto* row = GetDistrict();
-    return row ? objects.FindCity({key.owner, 2, row->GetCityID()}) : nullptr;
+    return row ? objects.FindCity({key.GetOwner(), row->GetCityID(), GameCore::Player::ComponentID::CITY}) : nullptr;
 }
 
 // Linux XP2 RVA 0x23f1310
@@ -441,7 +444,7 @@ Simulation::Modifiers::Events::Component Improvement::GetCityComponentId() const
 // Linux XP2 RVA 0x23ea720
 Simulation::Modifiers::Events::Component District::GetCityComponentId() const {
     const auto* city = GetCity();
-    return city ? city->GetComponentID() : Simulation::Modifiers::Events::Component{-1, 2, UINT32_MAX};
+    return city ? city->GetComponentID() : Simulation::Modifiers::Events::Component{GameCore::PlayerTypes(-1), UINT32_MAX, GameCore::Player::ComponentID::CITY};
 }
 
 // Linux XP2 RVA 0x23efc40
@@ -508,7 +511,7 @@ namespace GameEffects {
 // Linux XP2 RVA 0x23ddf40
 ImprovementReference::ImprovementReference(const GameCore::City::Placement& game, Simulation::Modifiers::Events::Component key, const GameCore::Map::IInstance::Plot* location, Simulation::Modifiers::Id type)
     : city(key), plot(location ? location->index : -1), type(type),
-      owner(location ? game.plots.at(plot).GetImprovementOwner() : key.GetOwner()) {}
+      owner(location ? game.plots.at(plot).GetImprovementOwner() : int(key.GetOwner())) {}
 
 } // namespace GameEffects
 
@@ -576,7 +579,7 @@ Simulation::Modifiers::Events::Player* City::EditPlayer() { return GetInitialize
 const Simulation::Modifiers::Events::Player* City::GetPlayer() const { return Simulation::Modifiers::Events::valid_player(*GetInitializer(), int(GetPlayerId())); }
 
 // Linux XP2 RVA 0x23e95c0
-GameCore::PlayerTypes City::GetPlayerId() const { return GameCore::PlayerTypes(key.GetOwner()); }
+GameCore::PlayerTypes City::GetPlayerId() const { return key.GetOwner(); }
 
 // Linux XP2 RVA 0x23e95e0
 GameEffects::PlotReference City::GetPlot() const {
@@ -620,7 +623,7 @@ Simulation::Modifiers::Events::District* District::EditDistrict() {
 // Linux XP2 RVA 0x23ea6c0
 Simulation::Modifiers::Events::City* District::EditCity() {
     const auto* row = EditDistrict();
-    return row ? objects.FindCity({key.owner, 2, row->GetCityID()}) : nullptr;
+    return row ? objects.FindCity({key.GetOwner(), row->GetCityID(), GameCore::Player::ComponentID::CITY}) : nullptr;
 }
 
 // Linux XP2 RVA 0x23ea940
@@ -650,7 +653,7 @@ Simulation::Modifiers::Events::Player* District::EditPlayer() { return GetInitia
 const Simulation::Modifiers::Events::Player* District::GetPlayer() const { return Simulation::Modifiers::Events::valid_player(*GetInitializer(), int(GetPlayerId())); }
 
 // Linux XP2 RVA 0x23ea7e0
-GameCore::PlayerTypes District::GetPlayerId() const { return GameCore::PlayerTypes(key.GetOwner()); }
+GameCore::PlayerTypes District::GetPlayerId() const { return key.GetOwner(); }
 
 // Linux XP2 RVA 0x23ea800
 GameEffects::PlotReference District::GetPlot() const {
@@ -726,8 +729,8 @@ Simulation::PlotCoord Unit::GetPlotLocation() const {
 Simulation::Modifiers::Events::Unit* Unit::EditUnit() {
     if (!key.IsValid() || !EditPlayer()) return nullptr;
     auto& players = objects.world.grants.players;
-    const auto it = players.find(key.owner);
-    return it == players.end() ? nullptr : it->second.FindByID(key.id);
+    const auto it = players.find(int(key.GetOwner()));
+    return it == players.end() ? nullptr : it->second.FindByID(key.GetID());
 }
 
 // Linux XP2 RVA 0x23e8620
@@ -762,7 +765,7 @@ Simulation::Modifiers::Events::City* Improvement::EditCity() {
     auto key = GetCityComponentId();
     const auto* value = GetPlayer();
     if (!value) return nullptr;
-    key.SetOwner(value->GetID());
+    key.SetOwner(GameCore::PlayerTypes(value->GetID()));
     return objects.FindCity(key);
 }
 
@@ -771,7 +774,7 @@ const Simulation::Modifiers::Events::City* Improvement::GetCity() const {
     auto key = GetCityComponentId();
     const auto* value = GetPlayer();
     if (!value) return nullptr;
-    key.SetOwner(value->GetID());
+    key.SetOwner(GameCore::PlayerTypes(value->GetID()));
     return objects.FindCity(key);
 }
 

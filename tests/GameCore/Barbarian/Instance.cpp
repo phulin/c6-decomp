@@ -18,6 +18,9 @@
 #include <fstream>
 #include <iostream>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using Health = Combat::MeleeUnit;
@@ -278,7 +281,7 @@ void live_camps() {
     const auto* view = f.npc.units.at(0);
     auto* record = view->record;
     check(record && record->GetLocation() == f.p->location && record->GetBarbarianTribeIndex() == 0 &&
-          f.lifetime.EditUnit({2, 1, record->id}) == record && f.npc.occupied(key) &&
+          f.lifetime.EditUnit({PlayerTypes(2), record->id, ComponentID::UNIT}) == record && f.npc.occupied(key) &&
           !m.CreateTribeUnits(0, "spawn", 1, key, 0) && f.npc.units.size() == 1,
           "live roster and occupancy prevent second spawn");
     GameCore::FreeCities::Instance free;
@@ -297,9 +300,9 @@ void live_camps() {
           "failed live placement requests delayed destruction without a draw");
     const auto failed = f.npc.units.back()->record->GetID();
     roster.manager.UnitsDoEndTurn(1, end, nullptr);
-    check(!f.lifetime.EditUnit({2, 1, failed}) && !end.views.contains(failed) &&
+    check(!f.lifetime.EditUnit({PlayerTypes(2), failed, ComponentID::UNIT}) && !end.views.contains(failed) &&
           f.npc.units.size() == 2 && roster.grants.units.size() == 2 &&
-          f.lifetime.EditUnit({2, 1, record->id}) == record && f.npc.occupied(key),
+          f.lifetime.EditUnit({PlayerTypes(2), record->id, ComponentID::UNIT}) == record && f.npc.occupied(key),
           "deferred failure releases only its own slot and NPC view");
     f.npc.remove_tree = [](unsigned) {};
     m.Reset();
@@ -394,7 +397,7 @@ void destruction() {
     m.tribes.push_back(m.tribes.front());
     m.tribes.back().index = 1;
     m.tribes.back().SetAlive(true);
-    f.grants.occupants.AddUnit({1, 1, 0xffee}, f.p->location, 0, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(1), 0xffee, ComponentID::UNIT}, f.p->location, 0, f.map);
     auto& defender = f.place(2, 0, f.p->location);
     defender.barbarian_tribe = 0;
     f.place(0, 0, f.p->location);
@@ -491,7 +494,7 @@ void expel_camp() {
     };
     f.reports.notify = [&](ClanNotice notice) {
         if (notice.type == 0x3f11d594) {
-            const GameCore::Player::ComponentID key{std::int16_t(notice.player), 1, notice.player == 1 ? second : third};
+            const ComponentID key{PlayerTypes(notice.player), notice.player == 1 ? second : third, ComponentID::UNIT};
             check(f.lifetime.EditUnit(key), "notice before immediate death");
         } else {
             check(!f.grants.State(0).movement.units.at(first.id).remaining_q8, "moves finished before notice");
@@ -502,7 +505,7 @@ void expel_camp() {
     check(own.operations.location == t.camp && other.operations.location == another &&
           !f.grants.State(2).movement.units.at(other.id).remaining_q8 && first.operations.location == to,
           "same tribe protected, other tribe and foreign units moved");
-    check(!f.lifetime.EditUnit({1, 1, second}) && !f.lifetime.EditUnit({0, 1, third}) &&
+    check(!f.lifetime.EditUnit({PlayerTypes(1), second, ComponentID::UNIT}) && !f.lifetime.EditUnit({PlayerTypes(0), third, ComponentID::UNIT}) &&
           f.grants.occupants.GetUnitCount(t.camp, 0) == 1 && !f.grants.occupants.GetUnitCount(t.camp, 7),
           "failure removes live units across layers");
     check(f.notices == std::vector<ClanNotice>{
@@ -585,7 +588,7 @@ void bribe() {
     command.Start();
     check(f.trace == "VVVPN" && t.last_bribe == 1 && !gold.GetGoldBalance() && !f.gameplay.calls &&
           moving.activity == op::awake && unit.operations.queue.empty() && moving.remaining_q8 > 0 &&
-          unit.operations.location == to && f.grants.occupants.IsUnitAt({2, 1, unit.id}, to.x, to.y, 0),
+          unit.operations.location == to && f.grants.occupants.IsUnitAt({PlayerTypes(2), unit.id, ComponentID::UNIT}, to.x, to.y, 0),
           "bribe moves formation, clears and wakes without exhausting movement");
     check(effects.events.size() >= 2 && effects.events.back() == op::EventType::activity &&
           effects.events[effects.events.size()-2] == op::EventType::emptied, "clear before awake");
@@ -638,7 +641,7 @@ void archived(const std::string& directory) {
     ai.SetBarbarianTribeIndex(0);
     f.npc.units = {&ai};
     m.OnCombatOccurred(&attacker, &scout);
-    f.grants.occupants.AddUnit({0, 1, attacker.id}, t.camp, 0, grid);
+    f.grants.occupants.AddUnit({PlayerTypes(0), attacker.id, ComponentID::UNIT}, t.camp, 0, grid);
     m.OnImprovementDestroyed(f.lifetime, *grid.GetPlot(t.camp), 63, 0, false);
     check(read("after") == std::array{int(m.num_camps), int(m.total_camps_placed), t.camp.x, t.camp.y,
           int(t.alive), t.rampage_target, t.boldness, t.scouts, t.turns_since_scout_death, t.military},

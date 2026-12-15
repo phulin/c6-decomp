@@ -212,6 +212,9 @@ int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), voi
 int sqlite3_close(sqlite3*);
 }
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 void check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
@@ -762,7 +765,7 @@ void cityBuildArchive() {
           fields.size() == std::size(names), "city build owns its initially inactive archive");
     for (unsigned i = 0; i < fields.size(); ++i)
         check(fields[i].name == names[i] && fields[i].value && !fields[i].dirty, "city variable declaration order");
-    check(!fresh.GetCity() && !fresh.GetCityPlanner() && fresh.GetComponentID() == GameCore::Player::ComponentID{-1, 0x43, none} &&
+    check(!fresh.GetCity() && !fresh.GetCityPlanner() && fresh.GetComponentID() == ComponentID{PlayerTypes(-1), none, ComponentID::AI_CITYBUILD} &&
           *static_cast<const unsigned*>(fields[0].value) == none && !fresh.IsUnderThreat() && !fresh.underAttack() &&
           !fresh.DefendersNeeded() && fresh.priority() == 2 && !fresh.doneOffTurn() &&
           !fresh.bestPlotToClear().IsValid() && !fresh.GetBestPlotToBuy().IsValid() &&
@@ -3020,9 +3023,9 @@ void minorCombatValues() {
     evaluate();
     check(ai.GetBestUnit(best, true, true) == 3 && best == 17 * (384 + 30 * 256) * 3,
           "first aircraft earns thirty before air normalization");
-    check(pairs.AddChild(base.key, {0, 2, 65538}) && oneTurn(3) == (384 + 5 * 256) * 3,
+    check(pairs.AddChild(base.key, {PlayerTypes(0), 65538, ComponentID::CITY}) && oneTurn(3) == (384 + 5 * 256) * 3,
           "occupied base adds five per remaining slot");
-    check(pairs.AddChild(base.key, {0, 2, 65539}), "occupy final slot");
+    check(pairs.AddChild(base.key, {PlayerTypes(0), 65539, ComponentID::CITY}), "occupy final slot");
     evaluate();
     check(ai.UnitValue(3) == 17 * 384 * 3 && ai.GetBestUnit(best, true, true) == -1 &&
           !f.gameplay.calls, "full base keeps the forecast but blocks immediate production without gameplay rolls");
@@ -5242,7 +5245,7 @@ void cityTreeActions(bool district) {
     f.grants.InitializeUnit(unit);
     f.grants.CreateFormation(unit);
     unit.operations.location = site->location;
-    f.grants.occupants.AddUnit({0, 1, id}, site->location, 0, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(0), id, ComponentID::UNIT}, site->location, 0, f.map);
     f.grants.layer_zero_counts[site->index] = 1;
     GameCore::AI::InfluenceMap influence;
     player.influence_map = &influence;
@@ -6766,7 +6769,7 @@ void buildRequests(bool naval) {
           request->GetPresentValue().raw == 2304 && request->GetProgress() == Progress::accepted &&
           *d.ContractId.Get() == static_cast<int>(id) && request->GetTimeLimit() == -1 &&
           f.control.FindContract(id) == request && std::as_const(tree).GetContract(id) == request &&
-          handle->GetAutoArchive().GetID() == GameCore::Player::ComponentID{0, 0x42, id}.GetBits(),
+          handle->GetAutoArchive().GetID() == ComponentID{PlayerTypes(0), id, ComponentID::AI_CONTRACT}.GetBits(),
           "replacement, signed priority boost, Q8 and shared ID");
     GameCore::Tag::Repository tags;
     f.unit_defs[1].hash = type.hash;
@@ -7359,7 +7362,7 @@ void requestPrototype(bool shutdown) {
     f.game.uninitializing = shutdown;
     check(GameCore::Context::Globals::IsShuttingDown() == shutdown, "active game lifecycle");
     using GameCore::AI::CityManager;
-    FAutoArchiveHeader foreign{GameCore::Player::ComponentID{1, 0x43, f.record.city_build_ai_id}.GetBits(), "AI::CityBuild"};
+    FAutoArchiveHeader foreign{ComponentID{PlayerTypes(1), f.record.city_build_ai_id, ComponentID::AI_CITYBUILD}.GetBits(), "AI::CityBuild"};
     check(!CityManager::DestroyCityBuildAi(foreign) && f.record.HasCityBuildAI(), "archive owner selects the pool");
     check(CityManager::DestroyCityBuildAi(header) && !CityManager::DestroyCityBuildAi(header) &&
           !f.record.HasCityBuildAI() && !signal.GetSubscriptionCount() && !manager.FindById(id) &&
@@ -10626,9 +10629,9 @@ void economicTribes() {
     auto& raid = trees.install(0x10001, "Raid", 0, priority);
     auto& attack = trees.install(0x20002, "Attack", 0, priority);
     GameCore::AI::GameModifierAnalysis trigger;
-    trigger.CityId.SetOwner(0);
+    trigger.CityId.SetOwner(GameCore::PlayerTypes(0));
     raid.AssignTrigger(trigger);
-    trigger.CityId.SetOwner(1);
+    trigger.CityId.SetOwner(GameCore::PlayerTypes(1));
     trigger.City = &f.record;
     attack.AssignTrigger(trigger);
 
@@ -10901,7 +10904,7 @@ void freeCityTargets() {
     moving.base_moves = 2;
     moving.domain = 2;
     moving.combat = unit.health.combat = 20;
-    f.grants.occupants.AddUnit({1, 1, id}, at, 0, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(1), id, ComponentID::UNIT}, at, 0, f.map);
     auto& view = city.visibility.EditVisibility(0);
     view.SetGroupVisibilityCount(Visibility::combined, f.map.GetPlotIndex(at), 1);
     const int repair = f.map.GetPlotIndex(f.workers[2].location);
@@ -10962,7 +10965,7 @@ void freeCityTargets() {
     check(rebel.NearbyTarget(owner, *threat), "live unit at five is inside the repair exclusion");
     unit.operations.location = {18, 8};
     check(!rebel.NearbyTarget(owner, *threat), "distance six uses the current position instead of the target snapshot");
-    f.grants.occupants.RemoveUnit({1, 1, id}, at, 0);
+    f.grants.occupants.RemoveUnit({PlayerTypes(1), id, ComponentID::UNIT}, at, 0);
     enemy.units.erase(id);
     check(!rebel.NearbyTarget(owner, *threat), "a removed unit no longer blocks repairs");
     auto& replacement = enemy.units.try_emplace(0x20001, 1, 0, 0x20001).first->second;
@@ -11158,7 +11161,7 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
         f.game.GetSignals().combat_occurred.Emit(result);
         const int lost = attacked - int((std::int64_t(value) * 76) >> 8);
         check(score.CurrentWarScore().raw == lost, "maximum garrison damage counts as a lost city");
-        result.defense.SetID({2, 3, district.id});
+        result.defense.SetID({PlayerTypes(2), district.id, ComponentID::DISTRICT});
         f.game.GetSignals().combat_occurred.Emit(result);
         check(score.CurrentWarScore().raw == lost, "ignore foreign combat without an observer");
         live.Uninitialize();
@@ -11185,7 +11188,7 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
     auto& knowledge = targets.EditKnowledgeBase();
     knowledge.m_owner = GameCore::PlayerTypes{0};
     scan();
-    knowledge.UpdateCity({0, 3, 0x10008}, sites, strength);
+    knowledge.UpdateCity({GameCore::PlayerTypes(0), 0x10008, GameCore::Player::ComponentID::DISTRICT}, sites, strength);
     check(!knowledge.NumKnownCities() && targets.GetOperationStartPoints() == std::vector{center},
           "unrevealed or missing districts create no observation, own city remains an operation origin");
     view.SetGroupRevealed(Simulation::Visibility::combined, improved, true);

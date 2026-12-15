@@ -283,9 +283,9 @@ Unit* Manager::GetBestDefender(PlotCoord plot, Int owner, const District* attack
     const auto* visibility = player == -1 ? nullptr : &sight.visibility.GetVisibility(player);
     Unit* best = nullptr;
     for (auto id : grants.occupants.GetUnits(plot)) {
-        auto it = grants.players.find(id.owner);
+        auto it = grants.players.find(int(id.GetOwner()));
         if (it == grants.players.end()) continue;
-        auto* unit = it->second.FindByID(id.id);
+        auto* unit = it->second.FindByID(id.GetID());
         if (!unit || unit->health.delayed_death || (owner != -1 && owner != unit->owner)
             || unit->owner == player) continue;
         if ((flags & 1) && player != -1 && !IsEnemy(unit->owner, player)) continue;

@@ -223,7 +223,7 @@ void last_charge() {
               f.manager.unit.remaining_q8 == before && !f.fallout.HasFallout(f.index), "hidden last charge");
         check(f.unit.health.delayed_death == !combat && f.unit.operations.delayed_death == !combat &&
               f.unit.operations.location.IsValid() == combat &&
-              f.grants.occupants.IsUnitAt({0, 1, f.unit.id}, center.x, center.y, 0) == combat,
+              f.grants.occupants.IsUnitAt({GameCore::PlayerTypes(0), f.unit.id, GameCore::Player::ComponentID::UNIT}, center.x, center.y, 0) == combat,
               "last charge only removes noncombatant from map");
         f.unchanged_rng();
     }
@@ -300,7 +300,7 @@ void requirement() {
             ++tests;
             return game;
         };
-        leaf.unit = [&](const req::Object&) { return GameCore::Player::ComponentID{0, 1, f.unit.id}; };
+        leaf.unit = [&](const req::Object&) { return GameCore::Player::ComponentID{GameCore::PlayerTypes(0), f.unit.id, GameCore::Player::ComponentID::UNIT}; };
         leaf.subscribe_changed = [&](GameEffects::Requirements::PlotHasFallout::Changed callback) {
             subscriptions += "+c";
             f.fallout.signal = callback;

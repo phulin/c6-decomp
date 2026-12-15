@@ -38,10 +38,10 @@ bool HeroRestoreUnitMoves::PlotHasValidTarget(const Actor& actor, const HeroPlot
     if (!grid.GetUnitCount(plot.location)) return false;
     const auto& hero = actor.unit;
     for (auto id : grid.GetUnits(plot.location, hero.GetLocationLayer(grid))) {
-        if (id.owner != hero.owner || id.id == hero.id) continue;
+        if (int(id.GetOwner()) != hero.owner || id.GetID() == hero.id) continue;
         const auto* unit = find(id);
         if (!unit) continue;
-        const auto& moving = movement(*unit).units.at(id.id);
+        const auto& moving = movement(*unit).units.at(id.GetID());
         if (moving.HasMoved()) return true;
     }
     return false;
@@ -54,7 +54,7 @@ void HeroRestoreUnitMoves::Start(Actor& actor, const Command& command) {
     auto& hero = actor.unit;
     auto& grid = units().occupants;
     for (auto id : grid.GetUnits(at)) {
-        if (id.owner != hero.owner) continue;
+        if (int(id.GetOwner()) != hero.owner) continue;
         auto* other = find(id);
         if (!other) continue;
         restore(*other);

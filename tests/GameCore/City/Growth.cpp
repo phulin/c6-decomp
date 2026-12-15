@@ -278,7 +278,7 @@ void CheckPopulationBroadcast() {
     other.population_report = record.population_report;
     g.Initialize(other);
     g.BroadcastPopulationChange();
-    Check(sequence == "R" && count == 9 && reported == GameCore::Player::ComponentID{2, 2, 0x88880042},
+    Check(sequence == "R" && count == 9 && reported == GameCore::Player::ComponentID{GameCore::PlayerTypes(2), 0x88880042, GameCore::Player::ComponentID::CITY},
           "rebinding selects the new owner's full component ID and population");
     other.population_report = {};
     g.BroadcastPopulationChange();

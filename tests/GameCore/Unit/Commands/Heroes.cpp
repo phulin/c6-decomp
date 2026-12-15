@@ -309,7 +309,7 @@ void allies() {
     check(f.order(transform, target, true), "questing knight transformation");
     const auto ids = f.grants.occupants.GetUnits(target->location);
     check(ids.size() == 1, "replaced unit on the same plot");
-    const auto& knight = f.grants.players.at(0).units.at(ids.front().id);
+    const auto& knight = f.grants.players.at(0).units.at(ids.front().GetID());
     check(knight.type == 1 && knight.health.damage == 25 && knight.lifespan == 12 &&
           f.hero->action_charges == 1, "damage and definition lifespan");
 }

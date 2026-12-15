@@ -2220,7 +2220,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
     if (info.ProjectPresentValue)
         std::fill_n(info.ProjectPresentValue, Definitions::GetProjectDefinitions().GetCount(), invalid);
     auto& game = world->grants.game;
-    const auto player = m_cityId.GetPlayer();
+    const auto player = int(m_cityId.GetPlayer());
     if (!info.Revealed) {
         if (!game.visibility || !game.visibility->GetVisibility(player).IsRevealed(m_plot)) {
             Publish();

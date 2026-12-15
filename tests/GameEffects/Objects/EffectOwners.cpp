@@ -314,7 +314,7 @@ void live_owners() {
           Simulation::Test::UsesCurrentGame(belief) && belief.GetInitializer() == &f.game, "belief copies religion key");
 
     auto foreign = f.city.GetComponentID();
-    foreign.SetOwner(8);
+    foreign.SetOwner(GameCore::PlayerTypes(8));
     GameEffects::ImprovementReference snapshot(f.cities, foreign, &f.p, 4);
     check(snapshot.city == foreign && snapshot.owner == 3 && snapshot.plot == f.p.index &&
           snapshot.type == 4, "explicit city and plot owner");
@@ -532,7 +532,7 @@ void interface_queries() {
     check(unit.GetUnitSubType() == 3, "Unit GetUnitSubType");
     check(unit.GetUnitSubValue() == -2, "Unit GetUnitSubValue");
     check(unit.IsFixedLocation() == false, "Unit IsFixedLocation");
-    improvement.reference.city.id = UINT32_MAX;
+    improvement.reference.city.SetID(UINT32_MAX);
     check(!improvement.QueryInterface(city_id, true) && reports.empty(), "missing city is a supported null view");
     shared(player);
     shared(district);

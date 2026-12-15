@@ -34,6 +34,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 void CheckEspionageAI(Simulation::Initialization::Initializer&, GameCore::City::Instance&,
                       GameCore::Rules::Espionage::Shared::Instance&, const std::function<void()>&, bool);
 
@@ -52,7 +55,7 @@ constexpr Hash scandal = 0x96b7df5a, unrest = 0xa5d4e1a9, neutralize = 0xc08a9ad
 constexpr Hash travel = 0xb2cca377, breach = 0xf4921fdc;
 constexpr PlotCoord away{5, 6};
 constexpr PlotCoord here{6, 6}, invalid{-9999, -9999};
-constexpr GameCore::Player::ComponentID target{1, 1, unit_id};
+const ComponentID target{PlayerTypes(1), unit_id, ComponentID::UNIT};
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
@@ -123,7 +126,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
         ctx.map = &map;
         ctx.spy = true;
         ctx.visible_to_any_human = [](auto) { return false; };
-        grants.occupants.AddUnit({1, 1, unit_id}, here, 0, map);
+        grants.occupants.AddUnit({PlayerTypes(1), unit_id, ComponentID::UNIT}, here, 0, map);
         grants.layer_zero_counts[p->index] = 1;
         plot.district = &center;
         city.identity.location = here;
@@ -592,7 +595,7 @@ void abort_mission() {
     f.city.identity.location = {5,6};
     w.JumpToCityCenter(f.actor, gain);
     check(f.operations.location == PlotCoord{5,6} && f.group.location == PlotCoord{5,6} &&
-          f.grants.occupants.IsUnitAt({1, 1, unit_id}, 5, 6, 0), "return uses live map placement");
+          f.grants.occupants.IsUnitAt({PlayerTypes(1), unit_id, ComponentID::UNIT}, 5, 6, 0), "return uses live map placement");
     auto& next = f.yields.plots.at(f.map.GetPlotIndex({5,6}));
     next.owner = 0;
     next.city_id = 42;
@@ -1951,7 +1954,7 @@ void displace_spies() {
     displace();
     displace();
     check(f.notices.size() == 1 && f.spies.history.empty() && f.spies.off_map.empty() &&
-          f.grants.occupants.IsUnitAt({1, 1, unit_id}, 4, 6, 0) && f.kills.empty() &&
+          f.grants.occupants.IsUnitAt({PlayerTypes(1), unit_id, ComponentID::UNIT}, 4, 6, 0) && f.kills.empty() &&
           f.gameplay.GetSeed() == 42 && !f.gameplay.GetCallCount(),
           "deployed district spy relocated once with no mission resolution or random draws");
 }
@@ -2081,10 +2084,10 @@ void emergency_spy() {
     store.entries.push_back({1,4,12});
     check(effect.Apply(f.missions, groups, f.city) && f.prisoners.spies.empty(), "skip ordinary unit layer");
     auto& occupants = f.grants.occupants;
-    occupants.AddUnit({1, 1, 27}, here, 2, f.map);
+    occupants.AddUnit({PlayerTypes(1), 27, ComponentID::UNIT}, here, 2, f.map);
     f.grants.State(0).units.try_emplace(5u, 0, 0, 5u);
-    occupants.AddUnit({0, 1, 5}, here, 2, f.map);
-    occupants.AddUnit({1, 1, unit_id}, here, 2, f.map);
+    occupants.AddUnit({PlayerTypes(0), 5, ComponentID::UNIT}, here, 2, f.map);
+    occupants.AddUnit({PlayerTypes(1), unit_id, ComponentID::UNIT}, here, 2, f.map);
     f.missions.manager = [&](Id owner, Hash id) -> GameCore::Unit::Operations::Manager& {
         check(owner == 1 && id == unit_id, "only target unit on spy layer");
         return f.actor;
@@ -2870,7 +2873,7 @@ struct Assignment : Fixture {
     PlotYield::Plot& site = yields.plots.at(site_index);
     std::vector<GameCore::Player::ComponentID> keys = std::vector<GameCore::Player::ComponentID>(map.GetPlotCount(),
                                                                          GameCore::ObjectPairing::Manager::invalid);
-    CaptureDistrict instances[2]{{{1, 3, 9}, center_index, 0}, {{1, 3, 10}, site_index, 0}};
+    CaptureDistrict instances[2]{{{PlayerTypes(1), 9, ComponentID::DISTRICT}, center_index, 0}, {{PlayerTypes(1), 10, ComponentID::DISTRICT}, site_index, 0}};
     std::vector<Hash> targets;
 
     Assignment() {

@@ -15,6 +15,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using namespace Simulation::UnitLifetime;
@@ -170,7 +173,7 @@ void test_formations() {
     auto& groups = player.movement.formations;
     auto& group = groups.at(first);
     check(group.GetOwner() == 0 && group.GetID() == first && group.GetLocation() == center &&
-          group.GetComponentID() == Component{0, 44, first} &&
+          group.GetComponentID() == Component{PlayerTypes(0), first, ComponentID::FORMATION} &&
           group.GetAutoArchive() == group.GetComponentID().GetBits() &&
           &group.GetUnits() == &group.members && group.GetUnits() == std::vector{first},
           "creation attaches the archive ID after adding the member");
@@ -270,9 +273,9 @@ void test_archive_links() {
     auto& moving = roster.movement.units.at(second);
     moving.formation = first;
     unit->PostAutoArchiveCreate(f.grants);
-    check(unit->GetAutoArchive() == Component{0, 1, second}.GetBits() && !moving.formation,
+    check(unit->GetAutoArchive() == Component{PlayerTypes(0), second, ComponentID::UNIT}.GetBits() && !moving.formation,
           "missing group invalidates imported link");
-    auto* group = manager.CreateFormation({0, 44, first}, [](GameCore::Formation::Instance& loaded) {
+    auto* group = manager.CreateFormation({PlayerTypes(0), first, ComponentID::FORMATION}, [](GameCore::Formation::Instance& loaded) {
         loaded.id = first;
         loaded.owner = 0;
         loaded.location = center;
@@ -280,12 +283,12 @@ void test_archive_links() {
         loaded.remaining_q8 = 317;
     });
     check(group && moving.formation == first && group->remaining_q8 == 317 &&
-          group->GetAutoArchive() == Component{0, 44, first}.GetBits(),
+          group->GetAutoArchive() == Component{PlayerTypes(0), first, ComponentID::FORMATION}.GetBits(),
           "group restoration skips missing member without recomputing movement");
     moving.formation.reset();
     group->PostAutoArchiveCreate(f.grants);
     check(moving.formation == first, "group repair reaches an existing member");
-    auto* added = manager.CreateUnit({0, 1, third}, [](GameCore::Unit::Instance& restored, Simulation::Movement::Unit& state) {
+    auto* added = manager.CreateUnit({PlayerTypes(0), third, ComponentID::UNIT}, [](GameCore::Unit::Instance& restored, Simulation::Movement::Unit& state) {
         check(restored.archive.priority == 1 && !restored.archive_id &&
               restored.archive.formation_changed && !state.attacks_remaining &&
               restored.operations.automation == 0, "archive path constructs before loading fields");
@@ -293,7 +296,7 @@ void test_archive_links() {
         state.formation = 0x550000;
         state.remaining_q8 = 258;
     });
-    check(added && added->GetAutoArchive() == Component{0, 1, third}.GetBits() &&
+    check(added && added->GetAutoArchive() == Component{PlayerTypes(0), third, ComponentID::UNIT}.GetBits() &&
           roster.movement.units.at(third).formation == first && !roster.peak_units && f.events.empty(),
           "unit restoration repairs a stale generation without normal initialization");
     int disconnected = 0;
@@ -302,11 +305,11 @@ void test_archive_links() {
               "manager releases while both views exist");
         ++disconnected;
     };
-    check(!manager.DestroyUnit(Component{0, 1, 77}) && !disconnected && manager.DestroyUnit(Component{0, 1, third}) &&
+    check(!manager.DestroyUnit(Component{PlayerTypes(0), 77, ComponentID::UNIT}) && !disconnected && manager.DestroyUnit(Component{PlayerTypes(0), third, ComponentID::UNIT}) &&
           disconnected == 1 && !roster.FindByID(third) && group->GetUnits() == std::vector{second},
           "archive destruction uses the immediate kill path");
     moving.formation.reset();
-    check(manager.DestroyFormation({0, 44, 0}) && !manager.DestroyFormation({0, 44, first}) &&
+    check(manager.DestroyFormation({PlayerTypes(0), 0, ComponentID::FORMATION}) && !manager.DestroyFormation({PlayerTypes(0), first, ComponentID::FORMATION}) &&
           roster.movement.formations.empty() && !f.gameplay.calls, "group destruction by slot");
 }
 
@@ -345,7 +348,7 @@ void test_path_projection() {
     }};
     check(!f.manager.GetMoveToPath(key, UINT32_MAX, nodes, crossings, inputs) && crossings.empty() &&
           nodes.size() == 1 && !observed, "invalid plot clears only obstacles");
-    check(!f.manager.GetMoveToPath({0, 1, second}, dest, nodes, crossings, inputs) && nodes.empty() &&
+    check(!f.manager.GetMoveToPath({PlayerTypes(0), second, ComponentID::UNIT}, dest, nodes, crossings, inputs) && nodes.empty() &&
           !observed, "missing unit clears nodes without testing movement");
     moving.can_attack = true;
     moving.attacks_remaining = 1;
@@ -448,7 +451,7 @@ void test_create_at_plot() {
 
 void test_pairings() {
     Pairings pairs;
-    const Component a{0, 1, first}, b{1, 1, first}, c{0, 2, first};
+    const Component a{PlayerTypes(0), first, ComponentID::UNIT}, b{PlayerTypes(1), first, ComponentID::UNIT}, c{PlayerTypes(0), first, ComponentID::CITY};
     std::vector<Pairings::Event> events;
     pairs.report = [&](auto event, auto parent, auto child) {
         events.push_back(event);
@@ -477,10 +480,10 @@ void test_pairings() {
 }
 
 void test_promotions() {
-    const Component a{0, 1, first}, b{0, 1, second}, c{1, 1, first};
+    const Component a{PlayerTypes(0), first, ComponentID::UNIT}, b{PlayerTypes(0), second, ComponentID::UNIT}, c{PlayerTypes(1), first, ComponentID::UNIT};
     GameCore::Reporting::Notification::PromoteUnit notice{a, {a, a, b, c}};
     RemovePromotableUnit(notice, empty);
-    RemovePromotableUnit(notice, {0, 2, first});
+    RemovePromotableUnit(notice, {PlayerTypes(0), first, ComponentID::CITY});
     check(notice.units.size() == 4, "missing targets");
     RemovePromotableUnit(notice, a);
     check(notice.units == std::vector{b, c} && notice.target == b, "erase matches and retarget");
@@ -542,7 +545,7 @@ void test_registered_positions() {
     grid.Initialize(f.map.GetGridWidth(), f.map.GetGridHeight());
     auto& replacement = f.add(0);
     check(grid.GetLayerCount() == 1 && grid.GetUnits(center).size() == 1 &&
-          grid.GetUnits(center).front() == GetComponentID(replacement) && replacement.id != left.id &&
+          grid.GetUnits(center).front() == GetComponentID(replacement) && replacement.id != left.GetID() &&
           !grid.IsUnitAt(left, center.x, center.y, UINT32_MAX) && !f.gameplay.calls && !f.map_random.calls,
           "reinitialization registers only the recycled serial without consuming RNG");
 }
@@ -554,8 +557,8 @@ void test_lifetime() {
     auto& survivor = f.add(0, {11, 10});
     auto& p = f.grants.players.at(0);
     check(!m.DestroyUnit(nullptr, true) && !m.Kill(nullptr, false, 3) && !m.DoDelayedDeath(u) &&
-          !m.EditUnit({-1, 1, first}) && !m.EditUnit({0, 1, UINT32_MAX}) && !m.EditUnit({1, 1, first}) &&
-          !m.EditUnit({0, 1, third}) && m.EditUnit({0, 1, first}) == &u && f.grants.players.size() == 1,
+          !m.EditUnit({PlayerTypes(-1), first, ComponentID::UNIT}) && !m.EditUnit({PlayerTypes(0), UINT32_MAX, ComponentID::UNIT}) && !m.EditUnit({PlayerTypes(1), first, ComponentID::UNIT}) &&
+          !m.EditUnit({PlayerTypes(0), third, ComponentID::UNIT}) && m.EditUnit({PlayerTypes(0), first, ComponentID::UNIT}) == &u && f.grants.players.size() == 1,
           "null, invalid player, missing unit and live component");
     check(u.health.id == first && u.health.owner == 0 && u.health.combat == 20, "health binding");
     Combat::ChangeDamage(u.health, 99, 7, f);
@@ -566,7 +569,7 @@ void test_lifetime() {
           f.grants.layer_zero_counts.at(f.map.GetPlotIndex(center)) == 0 &&
           p.movement.formations.contains(first) && p.movement.formations.at(first).GetLocation() == center &&
           p.units.size() == 2 && f.damage_events == 2, "lethal manager damage detaches only");
-    const Component parent{0, 2, third};
+    const Component parent{PlayerTypes(0), third, ComponentID::CITY};
     m.pairings.AddChild(parent, GetComponentID(u));
     check(m.Kill(&u, true, 8) && m.pairings.GetNumChildren(parent) == 0 &&
           f.deaths == std::vector{first}, "repeat delayed kill still removes pairing");
@@ -598,7 +601,7 @@ void test_children() {
     const auto root = GetComponentID(dying);
     const auto key_a = GetComponentID(a);
     const auto key_b = GetComponentID(b);
-    const Component ancestor{0, 2, first}, missing{0, 1, 81};
+    const Component ancestor{PlayerTypes(0), first, ComponentID::CITY}, missing{PlayerTypes(0), 81, ComponentID::UNIT};
     auto& pairs = m.pairings;
     pairs.AddChild(ancestor, root);
     pairs.AddChild(root, key_a);
@@ -629,7 +632,7 @@ void test_neighbors() {
     auto& victim = f.add(0);
     const auto near = f.map.GetAdjacentPlot(center, 0)->location;
     const auto far = f.map.GetAdjacentPlot(center, 5)->location;
-    f.grants.occupants.AddUnit({1, 1, 42}, near, 0, f.map);
+    f.grants.occupants.AddUnit({PlayerTypes(1), 42, ComponentID::UNIT}, near, 0, f.map);
     f.add(1, near);
     f.add(1, near, 1);
     f.add(1, far);
@@ -651,7 +654,7 @@ void test_neighbors() {
     tile.city = true;
     m.districts.emplace(f.map.GetPlotIndex(near), District{{1, 44}, district});
     const auto key = GetComponentID(victim);
-    m.pairings.AddChild({0, 2, first}, key);
+    m.pairings.AddChild({PlayerTypes(0), first, ComponentID::CITY}, key);
     m.best_defender = [&](Id, PlotCoord) {
         check(m.pairings.GetParent(key) == empty && !victim.health.delayed_death &&
               checked == std::vector{first, third}, "siege after formation and pairing checks");

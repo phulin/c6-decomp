@@ -431,7 +431,7 @@ void Techs::Initialize(const GameCore::Game::Techs& game, Instance& player) {
     parent_ = &player;
     Reset(game);
     archive_id = player.IsParticipant()
-        ? ComponentID{static_cast<std::int16_t>(GetPlayer().GetID()), 0x22, 0}.GetBits()
+        ? ComponentID{GameCore::PlayerTypes(GetPlayer().GetID()), 0, ComponentID::PLAYER_TECHS}.GetBits()
         : UINT32_MAX;
 }
 

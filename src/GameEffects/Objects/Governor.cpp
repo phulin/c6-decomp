@@ -133,7 +133,7 @@ GameCore::Player::ComponentID Governor::GetCityComponentId() const {
 
 // Linux XP2 RVA 0x23ec470
 GameCore::Player::ComponentID Governor::GetGovernorComponentId() const {
-    return {static_cast<std::int16_t>(component_.owner), 0x4d, component_.id};
+    return {GameCore::PlayerTypes(component_.owner), component_.id, GameCore::Player::ComponentID::GOVERNOR};
 }
 
 // Linux XP2 RVA 0x23ec4b0

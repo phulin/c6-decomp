@@ -685,7 +685,7 @@ void remove_governors(World& world, GameCore::City::Instance& city) {
 GameCore::Player::ComponentID district_id(const World& world, const GameCore::City::Districts& work, const DistrictWork& district) {
     if (district.GetID() != Initialization::none) return district.GetComponentID(work.world);
     const auto owner = world.cities.plots.at(district.plot).owner;
-    return {static_cast<std::int16_t>(owner), 3, district.combat ? district.combat->id : Initialization::none};
+    return {GameCore::PlayerTypes(owner), district.combat ? district.combat->id : Initialization::none, GameCore::Player::ComponentID::DISTRICT};
 }
 
 } // namespace
@@ -787,10 +787,10 @@ void World::Destroy(GameCore::City::Instance* city, bool transferring) {
     // Placement or delayed death can mutate the layer while iterating.
     const auto& occupants = grants.occupants.GetUnits(location);
     const std::vector<GameCore::Player::ComponentID> units(occupants.begin(), occupants.end());
-    for (const auto id : units) {
-        const auto owner = grants.players.find(id.owner);
+    for (const auto& id : units) {
+        const auto owner = grants.players.find(int(id.GetOwner()));
         if (owner == grants.players.end()) continue;
-        auto* unit = owner->second.FindByID(id.id);
+        auto* unit = owner->second.FindByID(id.GetID());
         if (!unit || unit->operations.IsDelayedDeath() || grants.types.at(unit->type).domain != 0) continue;
         auto destination = Initialization::invalid;
         game.map->IterateRing(location.x, location.y, 1, [&](const GameCore::Map::IInstance::Plot* p) {
@@ -854,14 +854,14 @@ bool dominant_unit(const World& world, PlotCoord location) {
         if (!plot) continue;
         for (int layer = 0; layer < grants.occupants.GetLayerCount(); ++layer) {
             for (const auto& unit : grants.occupants.GetUnitsByIndex(plot->location, layer)) {
-                if (unit.owner == -1 || unit.id == Initialization::none) continue;
+                if (int(unit.GetOwner()) == -1 || unit.GetID() == Initialization::none) continue;
                 if (world.effects.dominant) {
                     if (world.effects.dominant(unit)) return true;
                     continue;
                 }
-                const auto player = grants.players.find(unit.owner);
+                const auto player = grants.players.find(int(unit.GetOwner()));
                 if (player == grants.players.end()) continue;
-                const auto* live = player->second.FindByID(unit.id);
+                const auto* live = player->second.FindByID(unit.GetID());
                 if (live && live->IsDominantOnConquer()) return true;
             }
         }
@@ -1022,7 +1022,7 @@ void TransferCityProperties(const PlotYield::PropertyMap& saved, GameCore::City:
 }
 
 // Linux XP2 RVA 0x28bc8e0
-DistrictEntry::DistrictEntry() : location(PlotCoord::Default()), id{-1, 0, UINT32_MAX} {}
+DistrictEntry::DistrictEntry() : location(PlotCoord::Default()), id{} {}
 
 // Linux XP2 RVA 0x28bc8a0
 DistrictEntry::DistrictEntry(DistrictEntry&& source) noexcept
@@ -1030,7 +1030,7 @@ DistrictEntry::DistrictEntry(DistrictEntry&& source) noexcept
       pillaged(source.pillaged), garrison(source.garrison), outer(source.outer), cost(source.cost), id(source.id) {}
 
 // Linux XP2 RVA 0x28bc950
-ImprovementEntry::ImprovementEntry() : location(PlotCoord::Default()), id{-1, 0, UINT32_MAX} {}
+ImprovementEntry::ImprovementEntry() : location(PlotCoord::Default()), id{} {}
 
 // Linux XP2 RVA 0x28bca70
 ImprovementEntry::ImprovementEntry(ImprovementEntry&& source) noexcept
@@ -1606,7 +1606,7 @@ void CityRules::Initialize(GameCore::Player::Instance& player, FoundCity::Player
                            const std::function<Disconnect(LockHandler)>& subscribe) {
     manager.owner = &player;
     archive_id = player.IsParticipant()
-        ? GameCore::Player::ComponentID{static_cast<std::int16_t>(manager.GetPlayer().GetID()), 0x15, 0}.GetBits()
+        ? GameCore::Player::ComponentID{GameCore::PlayerTypes(manager.GetPlayer().GetID()), 0, GameCore::Player::ComponentID::PLAYER_CITIES}.GetBits()
         : Initialization::none;
     Reset(manager, definitions, traits);
     auto next = subscribe([&manager](bool locked) { OnGameStateLocked(manager, locked); });

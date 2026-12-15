@@ -129,8 +129,8 @@ void city_events() {
     Dispatcher::EnableUpdates(true);
     auto* city = cities.Find(cityID);
     using Lookup = GameCore::Cache::City::Manager;
-    check(Lookup::GetCity({2, 2, cityID}, players) == city &&
-          !Lookup::GetCity({1, 2, cityID}, players) && !Lookup::GetCity({64, 2, cityID}, players) &&
+    check(Lookup::GetCity({GameCore::PlayerTypes(2), cityID, GameCore::Player::ComponentID::CITY}, players) == city &&
+          !Lookup::GetCity({GameCore::PlayerTypes(1), cityID, GameCore::Player::ComponentID::CITY}, players) && !Lookup::GetCity({GameCore::PlayerTypes(64), cityID, GameCore::Player::ComponentID::CITY}, players) &&
           !Lookup::GetCity({}, players), "cache city lookup rejects absent players and invalid IDs");
     const auto& attributes = map.GetPlot(1, 2)->GetCityAttributes();
     check(city && city->GetPopulation() == 5 && city->GetDistricts().GetNumZonedDistrictsRequiringPopulation() == 5 &&

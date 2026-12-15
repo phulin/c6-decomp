@@ -158,7 +158,7 @@ void PlotHasFallout::OnFalloutChanged(Simulation::PlotCoord location, Simulation
 
 // Linux XP2 RVA 0x238d930
 void PlotHasFallout::OnUnitMoved(const GameCore::Unit::Instance& moved, Simulation::PlotCoord, Simulation::PlotCoord) {
-    const GameCore::Player::ComponentID id{std::int16_t(moved.owner), 1, moved.id};
+    const GameCore::Player::ComponentID id{GameCore::PlayerTypes(moved.owner), moved.id, GameCore::Player::ComponentID::UNIT};
     if (unit(GetContext()) == id) Invalidate();
     if (unit(GetSubject()) == id) Invalidate();
 }

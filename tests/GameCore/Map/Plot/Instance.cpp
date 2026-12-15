@@ -18,6 +18,9 @@
 #include <stdexcept>
 #include <utility>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using GameCore::DistrictTypes;
@@ -121,12 +124,12 @@ void attributes() {
     a.SetDistrict(0x80000009);
     check(a.GetPlayer() == -128 && a.IsValid() && a.purchased == WorkerCityID{-128, 0xffff0001} &&
           a.working == WorkerCityID{-128, 0x80000006} &&
-          a.GetDistrict() == GameCore::Player::ComponentID{-128, 3, 0x80000009}, "packed player, full IDs");
+          a.GetDistrict() == ComponentID{PlayerTypes(-128), 0x80000009, ComponentID::DISTRICT}, "packed player, full IDs");
     a.SetWorkingCity(WorkerCityID{11, 88});
     a.SetPlayer(257);
     check(a.working == WorkerCityID{1, 88} && a.purchased->owner == 1 &&
           a.GetDistrict() == DistrictID(1, 0x80000009), "one player for all components");
-    check(DistrictID(0x10002, 8) == GameCore::Player::ComponentID{2, 3, 8}, "component owner width");
+    check(DistrictID(0x10002, 8) == ComponentID{PlayerTypes(2), 8, ComponentID::DISTRICT}, "component owner width");
     a.SetDomainTypeValid(2, true);
     a.SetDomainTypeValid(4, true);
     a.SetDomainTypeValid(-1, true);
@@ -136,7 +139,7 @@ void attributes() {
     check(!a.AreAllDomainsValid(20) && a.valid_domains == 12, "clear domain");
     a.Update({4, 5, 6, INT16_MIN, 0xdeadbeef, 7, -1234}, f.live);
     check(a.working == WorkerCityID{7, 4} && a.purchased == WorkerCityID{7, 5} &&
-          a.GetDistrict() == GameCore::Player::ComponentID{7, 3, 6} && a.AreAllDomainsValid(0x10000) &&
+          a.GetDistrict() == ComponentID{PlayerTypes(7), 6, ComponentID::DISTRICT} && a.AreAllDomainsValid(0x10000) &&
           a.GetPlotYieldEffect() == 0xdeadbeef && f.live.GetOwner() == 7 && f.live.city_id == 5 &&
           f.live.GetWonderType() == -1234 && f.live.IsOwned(), "reflection, signed short mask");
     a.Initialize(f.live);
@@ -192,18 +195,18 @@ void workers() {
     a.SetWorkingCity(UINT32_MAX);
     check(!a.working && !world.GetWorkerCount(f.p), "invalid working ID");
 
-    const CaptureDistrict district{{0, 3, 45}, f.p.index, 0};
+    const CaptureDistrict district{{PlayerTypes(0), 45, ComponentID::DISTRICT}, f.p.index, 0};
     TrainingDistricts districts{f.map, {}};
     districts.players[0] = {&district, 1};
     TeleportOperations::World manager{f.land, districts};
-    const GameCore::Player::ComponentID key{0, 2, 3};
+    const ComponentID key{PlayerTypes(0), 3, ComponentID::CITY};
     check(!FindCity(manager, key) && !FindDistrict(manager, district.key), "unmapped player");
     py::Player viewer;
     f.yields.players.slots[0] = {0, &viewer};
     check(FindCity(manager, key) == &city && GetCity(manager, key) == &city &&
-          !FindCity(manager, {}) && !GetCity(manager, {0, 2, UINT32_MAX}), "city manager dispatch");
+          !FindCity(manager, {}) && !GetCity(manager, {PlayerTypes(0), UINT32_MAX, ComponentID::CITY}), "city manager dispatch");
     check(FindDistrict(manager, district.key) == &district && GetDistrict(manager, district.key) == &district &&
-          !FindDistrict(manager, {}) && !GetDistrict(manager, {0, 3, 43}), "district manager dispatch");
+          !FindDistrict(manager, {}) && !GetDistrict(manager, {PlayerTypes(0), 43, ComponentID::DISTRICT}), "district manager dispatch");
 }
 
 void terrain_flags() {

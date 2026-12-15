@@ -23,7 +23,7 @@ bool Instance::HasBeenActivated() const { return activated; }
 bool Instance::IsLocked() const { return locks > 0; }
 
 // Linux XP2 RVA 0x2722e10
-GameCore::Player::ComponentID Instance::GetID() const { return {owner, component_type, id}; }
+GameCore::Player::ComponentID Instance::GetID() const { return {GameCore::PlayerTypes(owner), id, GameCore::Player::ComponentID::Type(component_type)}; }
 
 // XP2 pending 0x2722dc0
 GameCore::Notifications::Types Instance::GetType() const {

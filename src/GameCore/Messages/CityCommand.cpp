@@ -482,8 +482,8 @@ bool Manager::MakeParameters(Id type, Simulation::CityCommandRequests::Request& 
 namespace Simulation::CityCommandRequests {
 
 std::optional<CityCommandContext> World::Resolve(Target target) const {
-    if (Hash(target.owner) > 63) return {};
-    WorkerCityID key{target.owner, target.id};
+    if (Hash(int(target.GetOwner())) > 63) return {};
+    WorkerCityID key{int(target.GetOwner()), target.GetID()};
     std::optional<WorkerCityID> district;
     if (target.GetType() == 3) {
         if (!district_city) return {};
@@ -512,7 +512,7 @@ namespace GameCore::Messages {
 std::unique_ptr<CityCommand> CityCommand::CreateMessage() { return std::make_unique<CityCommand>(); }
 
 // Linux XP2 RVA 0x2d21010
-CityCommand::CityCommand() : target{-1, 0, UINT32_MAX} {}
+CityCommand::CityCommand() : target{} {}
 
 // Linux XP2 RVA 0x2d21070
 CityCommand::CityCommand(Simulation::CityCommandRequests::Target actor, const Simulation::CityCommandRequests::Request& command) : CityCommand() {
@@ -539,7 +539,7 @@ void CityCommand::SetFromBufferBody(std::istream& input, const GameCore::City::C
 
 // Linux XP2 RVA 0x2d21110
 void CityCommand::Execute(const Simulation::CityCommandRequests::World& world) const {
-    const Simulation::CityCommandRequests::Id owner = target.owner;
+    const Simulation::CityCommandRequests::Id owner = int(target.GetOwner());
     const auto ctx = world.Resolve(target);
     if (!ctx) return;
     const auto manager = world.Manager(*ctx);
@@ -568,7 +568,7 @@ bool Validate(const Cache& cache, Target target, Hash hash, const Arguments& arg
 }
 
 void Broadcast(const Cache& cache, Target target, Hash hash, const Arguments& args) {
-    if (Hash(target.owner) > 63 || !cache.turn_active(target.owner)) return;
+    if (Hash(int(target.GetOwner())) > 63 || !cache.turn_active(int(target.GetOwner()))) return;
     Request request;
     if (!cache.world.handlers.MakeRequest(hash, {args, cache.definitions}, request)) return;
     GameCore::Messages::CityCommand message;

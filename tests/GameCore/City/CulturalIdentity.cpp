@@ -77,7 +77,7 @@ void TestPressureRecords() {
     GovernorIdentityPressure governor;
     GreatWorkIdentityPressure work;
     WonderIdentityPressure wonder;
-    const auto empty = [](const auto& row) { return row.kCityID.IsInvalid() && row.kCityID.type == 2; };
+    const auto empty = [](const auto& row) { return row.kCityID.IsInvalid() && row.kCityID.GetType() == 2; };
     check(!presence.xIdentityTotal.raw && !total.xIdentityPressure.raw &&
           empty(city) && !city.GetIdentityPressureTotal().raw &&
           empty(governor) && !governor.xIdentityPressureFromGovernor.raw &&
@@ -386,7 +386,7 @@ void TestPressure() {
     check(home == 0 && away == 512 && rows.size() == 1 &&
           rows.front().GetIdentityPressureTotal().raw == 512, "foreign details");
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(&rows) == 1280 &&
-          rows.size() == 3 && rows[1].kCityID.GetOwner() == 0 && rows[2].kCityID.GetOwner() == 1, "append and ratio");
+          rows.size() == 3 && int(rows[1].kCityID.GetOwner()) == 0 && int(rows[2].kCityID.GetOwner()) == 1, "append and ratio");
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(nullptr, true) == 256, "raw difference");
     f.local.population = 1;
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == -2560, "foreign majority");
@@ -458,7 +458,7 @@ void TestPressure() {
     q.assume_owner = true;
     rows.clear();
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(&rows, true) == 768 &&
-          rows.size() == 1 && rows.front().kCityID.GetOwner() == 1,
+          rows.size() == 1 && int(rows.front().kCityID.GetOwner()) == 1,
           "hypothetical owner affects pressure side and preserves component owner");
     q.owner = -1;
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio() == 0, "absent player");
@@ -571,7 +571,7 @@ void TestNearby() {
     std::vector<GameCore::City::GreatWorkIdentityPressure> works;
     std::vector<GameCore::City::WonderIdentityPressure> wonders;
     check(a.GetIdentityPerTurnFromNearbyGreatWorks(w, -1, &works) == 384 &&
-          works.size() == 1 && works.front().kCityID.GetOwner() == b.owner &&
+          works.size() == 1 && int(works.front().kCityID.GetOwner()) == b.owner &&
           works.front().xIdentityPressureFromGreatWork.raw == 384, "work record");
     check(a.GetIdentityPerTurnFromNearbyWonders(w, 1, &wonders) == 200 &&
           wonders.size() == 1 && wonders.front().eWonderOwner == GameCore::PlayerTypes(1) &&
@@ -709,7 +709,7 @@ void TestRecipients() {
         (void)query.GetLoyaltyPerTurnFromIdentityPressureRatio(&snapshot);
         source.b.owner = 2;
     }
-    check(snapshot.size() == 2 && snapshot.back().kCityID.GetOwner() == 1 &&
+    check(snapshot.size() == 2 && int(snapshot.back().kCityID.GetOwner()) == 1 &&
           snapshot.back().GetIdentityPressureTotal().raw == 512,
           "pressure details retain the contributing owner and amount after city teardown");
 }

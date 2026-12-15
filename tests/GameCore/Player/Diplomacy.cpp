@@ -180,7 +180,7 @@ void lifecycle() {
     for (int i = 0; i < 64; ++i)
         check(p.blackboard.GetFirstImpression(i) == reference.Get(100), "second pass retained");
     check(f.gameplay.calls == 128 && f.gameplay.seed == reference.seed && reports == 1 &&
-          p.archive_id == GameCore::Player::ComponentID{0, 0x18, 0}.GetBits(), "startup RNG and archive ID");
+          p.archive_id == GameCore::Player::ComponentID{GameCore::PlayerTypes(0), 0, GameCore::Player::ComponentID::PLAYER_DIPLOMACY}.GetBits(), "startup RNG and archive ID");
     check(p.m_pPlayer.get() == &f.game.players[0] && &GetPlayer(p) == &f.game.players[0] && &EditPlayer(p) == &f.game.players[0] &&
           f.game.players[0].EditDiplomacy() == &p, "parent and live lookup");
     p.SetWarmongerScalingMultiplier(91);

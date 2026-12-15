@@ -57,7 +57,7 @@ void TradeKnowledge::CalculateBestTradeRouteValue(const Simulation::Initializati
             auto& rules = active->trade->manager;
             if (unsigned(rules.yield_count) != count) throw std::logic_error("trade yield definition mismatch");
             const auto id = known.GetId();
-            const Simulation::Trade::CityID to{id.GetOwner(), id.GetID()};
+            const Simulation::Trade::CityID to{int(id.GetOwner()), id.GetID()};
             const auto origin = rules.CalculateTradeRouteOriginYields(city.key, to, -1, true);
             Simulation::Trade::Amounts destination;
             if (domestic) destination = rules.CalculateTradeRouteDestinationYields(city.key, to, -1, true);

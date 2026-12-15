@@ -78,6 +78,9 @@
 #include <string_view>
 #include <vector>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 
 using Simulation::PlayerTurn;
@@ -2138,7 +2141,7 @@ void test_live_unit_orders() {
     turns.DoTurnActivate(0, host);
     const auto type = static_cast<unsigned>(DecisionType::PromoteUnit);
     auto* promotion = notices.FindType(type, 0);
-    check(promotion && promotion->promotion->units == std::vector<GameCore::Player::ComponentID>{{0,1,a.id},{0,1,b.id}} &&
+    check(promotion && promotion->promotion->units == std::vector<ComponentID>{{PlayerTypes(0), a.id, ComponentID::UNIT},{PlayerTypes(0), b.id, ComponentID::UNIT}} &&
           !a.processed_turn && !b.processed_turn && !b.operations.timer && !f.xp(b).notify_needed &&
           !live.actors.at(a.id).can_promote && f.xp(a).can_promote && host.notices == 1 &&
           f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u && !f.map_rng.calls,
@@ -2178,7 +2181,7 @@ void test_live_unit_orders() {
     messages.ProcessMessages();
     check(f.xp(b).HasPromotion(0) && f.xp(b).GetLevel() == 2 && !f.xp(b).can_promote &&
           !second.record.movement.CanMove() && f.xp(a).can_promote &&
-          promotion->promotion->units == std::vector<GameCore::Player::ComponentID>{{0,1,a.id}} &&
+          promotion->promotion->units == std::vector<ComponentID>{{PlayerTypes(0), a.id, ComponentID::UNIT}} &&
           f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u && !f.map_rng.calls,
           "selected unit removed from live group, duplicate rejected without RNG");
     turns.UpdateEndTurnBlockingState(0, host);
@@ -2244,7 +2247,7 @@ void test_unit_and_trade_upkeep() {
     start.find_promotion = [](Id) -> GameCore::Reporting::Notification::PromoteUnit* { return nullptr; };
     start.create_promotion = [&](Id) { return &notice; };
     start.send_promotion = [&](Id id, auto& record) {
-        check(id == 4 && record.GetTarget().id == 3 && unit.operations.timer == 0 &&
+        check(id == 4 && record.GetTarget().GetID() == 3 && unit.operations.timer == 0 &&
               unit.movement.remaining_q8 == 512 && host.processed.at(3),
               "promotion follows restoration and operation checks before clearing processed");
         host.visits.emplace_back("promotion");

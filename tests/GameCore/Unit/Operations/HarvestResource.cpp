@@ -25,6 +25,9 @@
 #include <iostream>
 #include <stdexcept>
 
+using GameCore::Player::ComponentID;
+using GameCore::PlayerTypes;
+
 namespace {
 using namespace Simulation;
 using namespace Simulation::Harvest;
@@ -103,7 +106,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         unit().operations.location = site;
         unit().layer = 0;
         state.movement.formations.at(*moving().formation).location = site;
-        grants.occupants.AddUnit({0, 1, actor}, site, 0, map);
+        grants.occupants.AddUnit({PlayerTypes(0), actor, ComponentID::UNIT}, site, 0, map);
         grants.layer_zero_counts[p.index] = 1;
         cities.plots.resize(map.GetPlotCount());
         add_city(capital, {18, 11});
@@ -498,8 +501,8 @@ void submerge_units() {
     };
     moves.placement = [&](GameCore::Unit::Operations::Manager& m, PlotCoord to, Hash options, Hash validate) {
         check(&m == &movement && options == 1 && validate == 0 && to == alternate, "alternate placement");
-        occupants.RemoveUnit({0, 1, actor}, site, 0);
-        occupants.AddUnit({0, 1, actor}, to, 0, f.map);
+        occupants.RemoveUnit({PlayerTypes(0), actor, ComponentID::UNIT}, site, 0);
+        occupants.AddUnit({PlayerTypes(0), actor, ComponentID::UNIT}, to, 0, f.map);
         m.operations.location = to;
         log += 'M';
         return 1;
@@ -511,7 +514,7 @@ void submerge_units() {
     const auto add = [&](Hash id, Id type, Id layer) -> GameCore::Unit::Instance& {
         auto& u = roster.units.emplace(id, GameCore::Unit::Instance{0, type, id, layer}).first->second;
         u.operations.location = site;
-        occupants.AddUnit({0, 1, id}, site, layer, f.map);
+        occupants.AddUnit({PlayerTypes(0), id, ComponentID::UNIT}, site, layer, f.map);
         return u;
     };
     auto& spy = add(actor + 1, 1, 1);
@@ -521,7 +524,7 @@ void submerge_units() {
     spy_context.unit_id = spy.id;
     GameCore::Unit::Operations::Manager spy_manager{roster.movement.units[spy.id], spy.operations, nullptr, spy_context, f};
     add(actor + 2, 1, 1); // An idle spy is left alone.
-    occupants.AddUnit({0, 1, actor + 99}, site, 1, f.map);
+    occupants.AddUnit({PlayerTypes(0), actor + 99, ComponentID::UNIT}, site, 1, f.map);
     climate.effects.operations = [&](GameCore::Unit::Instance& unit) -> GameCore::Unit::Operations::Manager& {
         if (&unit == &spy) return spy_manager;
         check(&unit == &f.unit(), "only ordinary unit and active spy use operations");
@@ -564,10 +567,10 @@ void submerge_units() {
           f.gameplay.calls == 601, "submerged layer order, builders and no direct RNG");
 
     moves.validate = [](const auto&, auto, auto, auto*, auto, auto) { return 1; };
-    occupants.RemoveUnit({0, 1, actor}, alternate, 0);
-    occupants.AddUnit({0, 1, actor}, site, 0, f.map);
+    occupants.RemoveUnit({PlayerTypes(0), actor, ComponentID::UNIT}, alternate, 0);
+    occupants.AddUnit({PlayerTypes(0), actor, ComponentID::UNIT}, site, 0, f.map);
     movement.operations.location = site;
-    for (auto key : {actor + 1, actor + 3, actor + 4}) occupants.RemoveUnit({0, 1, key}, site, -1);
+    for (auto key : {actor + 1, actor + 3, actor + 4}) occupants.RemoveUnit({PlayerTypes(0), key, ComponentID::UNIT}, site, -1);
     f.build.definitions.resize(1);
     f.plot.improvement = 0;
     f.plot.district = &state;
@@ -710,11 +713,11 @@ void impassable_units() {
         auto& u = units.emplace(id, GameCore::Unit::Instance{0, 0, id, layer}).first->second;
         f.roster().movement.units.try_emplace(id);
         u.operations.location = site;
-        occupants.AddUnit({0, 1, id}, site, layer, f.map);
+        occupants.AddUnit({PlayerTypes(0), id, ComponentID::UNIT}, site, layer, f.map);
     }
     ++f.grants.layer_zero_counts[index];
     units.at(actor + 3).operations.delayed_death = true;
-    occupants.AddUnit({0, 1, actor + 99}, site, 1, f.map);
+    occupants.AddUnit({PlayerTypes(0), actor + 99, ComponentID::UNIT}, site, 1, f.map);
     f.game.visibility_disabled = true;
     w.terrain_report = [](Hash, PlotCoord, Id) { throw std::runtime_error("disabled terrain report"); };
     w.OnTerrainOrFeatureChanged(f.p);

@@ -241,7 +241,7 @@ void test_instance_events() {
     Fixture f;
     auto& w = f.w;
     auto& city = *w.Create(0, {});
-    check(city.GetComponentID() == GameCore::Player::ComponentID{0, 2, first} &&
+    check(city.GetComponentID() == GameCore::Player::ComponentID{GameCore::PlayerTypes(0), first, GameCore::Player::ComponentID::CITY} &&
           city.archive_id == city.GetComponentID().GetBits(), "creation assigns archive bits");
     check(city.IsHuman(f.game) && !city.IsAI(f.game) && !city.IsCityState(f.game),
           "city reads its player's configuration");
@@ -304,11 +304,11 @@ void test_component_construction() {
           !resources.extra && !resources.diversity_bonus && !resources.harvest_bonus,
           "uninitialized resource lists and modifiers");
     GameCore::Rules::Placement::ExpelOptions options;
-    const GameCore::Player::ComponentID target{2, 4, 0x80000005u};
+    const GameCore::Player::ComponentID target{GameCore::PlayerTypes(2), 0x80000005u, GameCore::Player::ComponentID::GAME};
     options.SetExpeller(target);
     options.SetFailureAction(1);
     check(options.expeller == target && options.mode == 1 && options.filter == -1 &&
-          !options.reason && options.expelled.id == UINT32_MAX, "independent expulsion options");
+          !options.reason && options.expelled.GetID() == UINT32_MAX, "independent expulsion options");
 }
 
 void test_city_archive() {
@@ -1856,7 +1856,7 @@ void test_yield_collections() {
     {
         GameEffects::Collections::CityPlotYields observer(w);
         struct CitySubject final : GameEffects::Objects::ModifierObject, Modifiers::Events::CityInterface {
-            GameCore::Player::ComponentID component{-1, 0, UINT32_MAX};
+            GameCore::Player::ComponentID component{};
             GameEffects::IModifierObjectInterface* QueryInterface(const Modifiers::ObjectTypeId& type, bool) override {
                 return type == GameEffects::ICityInterface::GetInterfaceTypeId() ? static_cast<GameEffects::ICityInterface*>(this) : nullptr;
             }
@@ -1866,7 +1866,7 @@ void test_yield_collections() {
         };
         auto subject = std::make_shared<CitySubject>();
         check(observer.ObjectRelevant(subject), "initial component has an invalid owner and ID with type zero");
-        subject->component.SetType(2);
+        subject->component.SetType(GameCore::Player::ComponentID::CITY);
         check(!observer.ObjectRelevant(subject), "component identity includes type");
         Modifiers::Objects untouched{owner};
         check(!observer.GetOwner() && observer.GetItems(untouched) && untouched == Modifiers::Objects{owner} &&
@@ -2311,7 +2311,7 @@ void test_split_reports() {
     const auto a = UnitLifetime::GetComponentID(f.unit());
     const auto b = UnitLifetime::GetComponentID(player.units.at(next));
     const auto c = UnitLifetime::GetComponentID(*third);
-    constexpr auto none = FormationCommands::no_unit;
+    const auto none = FormationCommands::no_unit;
     constexpr Hash split = 0x45b4e4f8, refresh = 0xcc1b6864;
     std::vector<Report> reports;
     manager.report = [&](Hash type, Component unit, Component partner) {

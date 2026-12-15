@@ -151,10 +151,10 @@ bool Stream::ReadAttributes(std::istream& in, GameCore::Map::Plot::CityAttribute
         live.district = nullptr;
     };
     city.SetDistrict(read<Hash>(in));
-    if (prior.id != city.district_id) invalidate_district();
+    if (prior.GetID() != city.district_id) invalidate_district();
     wire::Read(in, live.owner);
     city.SetPlayer(live.owner);
-    if (prior.owner != live.owner) invalidate_district();
+    if (int(prior.GetOwner()) != live.owner) invalidate_district();
     live.wonder = std::int16_t(buildings.Read(in));
     return true;
 }

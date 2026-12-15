@@ -105,19 +105,19 @@ bool can_plunder(World& world, const Actor& actor, bool preview, Values* out, bo
     auto& grants = world.units.grants;
     const auto& list = grants.occupants.GetUnits(plot->location, 1);
     const Int owner = actor.unit.owner;
-    if (std::ranges::none_of(list, [owner](GameCore::Player::ComponentID key) { return key.owner != owner; })) return false;
+    if (std::ranges::none_of(list, [owner](GameCore::Player::ComponentID key) { return int(key.GetOwner()) != owner; })) return false;
     if (preview) return true;
 
     const Int domain = world.units.plots.at(plot->index).water ? 0 : 2;
     bool accepted = false, requires_war = false, immune = false;
-    for (const auto key : list) {
-        auto* target = grants.players.at(key.owner).FindByID(key.id);
+    for (const auto& key : list) {
+        auto* target = grants.players.at(int(key.GetOwner())).FindByID(key.GetID());
         if (!target || target->owner == owner) continue;
-        if (xp2 && world.trade.players.at(key.owner).IsAnyonePlunder()) {
+        if (xp2 && world.trade.players.at(int(key.GetOwner())).IsAnyonePlunder()) {
             accepted = true;
             continue;
         }
-        const bool war = world.trade.players.at(owner).war.contains(key.owner);
+        const bool war = world.trade.players.at(owner).war.contains(int(key.GetOwner()));
         const auto& trader = component(world, {target->owner, target->id});
         const bool protected_here = trader.IsImmuneToPlunder(domain);
         if (war && !protected_here) accepted = true;
@@ -142,12 +142,12 @@ bool plunder(World& world, Actor& actor, bool xp2) {
     // DelayedDestroy removes the target from the live layer immediately.
     const std::vector<GameCore::Player::ComponentID> list(occupants.begin(), occupants.end());
     const Int owner = actor.unit.owner;
-    for (const auto key : list) {
-        auto* target = grants.players.at(key.owner).FindByID(key.id);
+    for (const auto& key : list) {
+        auto* target = grants.players.at(int(key.GetOwner())).FindByID(key.GetID());
         if (!target || target->owner == owner) continue;
-        const auto& player = world.trade.players.at(key.owner);
+        const auto& player = world.trade.players.at(int(key.GetOwner()));
         const bool anyone = xp2 && player.IsAnyonePlunder();
-        if (!anyone && !world.trade.players.at(owner).war.contains(key.owner)) continue;
+        if (!anyone && !world.trade.players.at(owner).war.contains(int(key.GetOwner()))) continue;
         auto& trader = component(world, {target->owner, target->id});
         if (!anyone && trader.IsImmuneToPlunder(domain)) continue;
         trader.plot = index(world.trade.map, target->operations.location);

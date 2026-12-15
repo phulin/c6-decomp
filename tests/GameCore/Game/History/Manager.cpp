@@ -1043,7 +1043,7 @@ void camps() {
     check(result.IsInvalid(), "only own city qualifies");
     h.VisitCampNeighbor(owned, 0, result);
     h.VisitCampNeighbor(farther, 0, result);
-    check(result == GameCore::Player::ComponentID{0, 2, 42}, "first qualifying city retained");
+    check(result == GameCore::Player::ComponentID{GameCore::PlayerTypes(0), 42, GameCore::Player::ComponentID::CITY}, "first qualifying city retained");
     auto remove = h.SubscribeImprovementDestroyedByUnit();
     f.signals.improvement_destroyed_by_unit.Emit(0, &unit);
     check(f.list.size() == 1 && f.list[0].type == 0xcc33031a &&

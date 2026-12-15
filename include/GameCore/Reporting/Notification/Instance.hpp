@@ -36,7 +36,7 @@ struct Instance {
     std::uint32_t type = 0;
     std::uint32_t severity = 0;
     Simulation::PlotCoord location = Simulation::PlotCoord::Default();
-    GameCore::Player::ComponentID target{-1, 0, UINT32_MAX};
+    GameCore::Player::ComponentID target{};
     bool allow_duplicates = false;
     std::optional<std::int32_t> duplicate_key{};
     std::int32_t blocking = 0;

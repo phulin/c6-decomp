@@ -108,7 +108,7 @@ GameCore::Player::ComponentID Manager::Send(Simulation::DecisionType type, std::
                                              const Simulation::PlayerDecisions& player, const Simulation::NotificationUpdate& update,
                                              Simulation::NotificationEffects& effects) {
     const auto definition = std::ranges::find(definitions, type, &Simulation::AutoDecision::kind);
-    if (definition == definitions.end() || !AcceptsNotifications(update)) return {-1, 0, UINT32_MAX};
+    if (definition == definitions.end() || !AcceptsNotifications(update)) return {};
     const Simulation::PlayerDecisions detached{};
     auto record = update.create ? update.create(*definition, detached)
                                 : Create(*definition, detached, update, {.automatic = false});
@@ -165,8 +165,8 @@ void Instance::Initialize(std::uint32_t hash, const Simulation::PlayerDecisions&
     const auto previous_id = GetID();
     auto previous_target = promotion ? promotion->GetTarget() : target;
     previous_target.Reset();
-    *this = Instance{.type = hash, .id = previous_id.id, .owner = previous_id.owner,
-                         .component_type = previous_id.type, .automatic = is_automatic};
+    *this = Instance{.type = hash, .id = previous_id.GetID(), .owner = static_cast<std::int16_t>(previous_id.GetOwner()),
+                         .component_type = static_cast<std::int16_t>(previous_id.GetType()), .automatic = is_automatic};
     target = previous_target;
     if (const auto* pair = std::get_if<Simulation::NotificationParameters::Coordinates>(&parameters.location)) {
         const Simulation::PlotCoord plot{pair->x.value_or(-9999), pair->y.value_or(-9999)};
@@ -262,7 +262,7 @@ void DiplomacySession::Initialize(Instance& record) const {
     record.can_user_dismiss = record.check_expiry_on_add = false;
     record.expire_delta = record.blocking = 0;
     const auto other = Simulation::Diplomacy::NoticeOtherPlayer(fields, record.owner);
-    record.target = {static_cast<std::int16_t>(other), 0x12, 0};
+    record.target = {GameCore::PlayerTypes(other), 0, GameCore::Player::ComponentID::PLAYER};
     record.diplomacy = this;
     notice.expired = false;
 }
@@ -271,7 +271,8 @@ void DiplomacySession::Initialize(Instance& record) const {
 void DiplomacySession::RemoveOlderPendingNotificationsForAction(
     std::uint32_t action, std::int32_t from, std::int32_t to, GameCore::Player::ComponentID except) const {
     const auto excluded = [except](std::int32_t player) -> std::optional<std::uint32_t> {
-        if (except.owner == player && except.type == 0x26) return except.id;
+        if (except.GetOwner() == GameCore::PlayerTypes(player) &&
+            except.GetType() == GameCore::Player::ComponentID::PLAYER_NOTIFICATION) return except.GetID();
         return {};
     };
     game.RemoveDirectionalNotification(action, from, to, excluded(from));
@@ -691,7 +692,7 @@ bool Instance::IsExpired(const Simulation::PlayerDecisions& player) const {
             return city.just_conquered_from != -1;
         });
     case Simulation::DecisionType::ChooseCityProduction: {
-        const auto city = std::ranges::find(player.cities, target.id, &Simulation::CityDecision::id);
+        const auto city = std::ranges::find(player.cities, target.GetID(), &Simulation::CityDecision::id);
         return city == player.cities.end() || city->delayed_death || !city->queue_empty;
     }
     case Simulation::DecisionType::ChooseCivic:
@@ -911,7 +912,7 @@ GameCore::Player::ComponentID PlayerNotifications::Add(Instance record, const Si
     auto& attached = records.emplace_back(std::move(record));
     attached.OnAdd();
     const auto component = attached.GetID();
-    effects.Added(component.owner, attached);
+    effects.Added(int(component.GetOwner()), attached);
     ExpireAllSupersededBy(attached);
     return component;
 }
@@ -976,7 +977,7 @@ namespace Simulation {
 namespace {
 
 bool IsNotification(GameCore::Player::ComponentID target) {
-    return target.IsValid() && target.type == 0x26;
+    return target.IsValid() && target.GetType() == GameCore::Player::ComponentID::PLAYER_NOTIFICATION;
 }
 
 } // namespace
@@ -1001,7 +1002,7 @@ std::int32_t Instance::GetAddedTurn() const { return added_turn; }
 std::int32_t Instance::GetCount() const { return count; }
 
 // Linux XP2 RVA 0x2cd0560
-std::int32_t Instance::GetPlayerID() const { return GetID().GetPlayer(); }
+std::int32_t Instance::GetPlayerID() const { return int(GetID().GetPlayer()); }
 
 // Linux XP2 RVA 0x2d2e1e0
 const GameCore::Player::Instance* Instance::GetPlayer(const Simulation::Initialization::Initializer& game) const {
@@ -1139,31 +1140,31 @@ std::optional<Instance> Manager::Create(const Simulation::AutoDecision& definiti
 GameCore::Player::ComponentID Manager::Send(std::optional<Instance> record, bool has_definition,
                                              const Simulation::PlayerDecisions& player, const Simulation::NotificationUpdate& update,
                                              Simulation::NotificationEffects& effects) {
-    if (!record) return {-1, 0, UINT32_MAX};
+    if (!record) return {};
     if (AcceptsNotifications(update) && has_definition) {
         auto& owner = EditPlayerNotifications(player.player);
         record->SetPlayerID(player.player);
         if (!owner.IsRedundant(*record, player)) return owner.Add(std::move(*record), player, effects);
     }
     record->Release();
-    return {-1, 0, UINT32_MAX};
+    return {};
 }
 
 // Linux XP2 RVA 0x2d2f3d0
 const Instance* Manager::Find(GameCore::Player::ComponentID target) const {
-    return Simulation::IsNotification(target) ? GetPlayerNotifications(target.owner).Find(target.id) : nullptr;
+    return Simulation::IsNotification(target) ? GetPlayerNotifications(int(target.GetOwner())).Find(target.GetID()) : nullptr;
 }
 
 // Linux XP2 RVA 0x2d2f270
 bool Manager::Activate(GameCore::Player::ComponentID target, Simulation::NotificationEffects& effects) {
     return Simulation::IsNotification(target) &&
-           EditPlayerNotifications(target.owner).Activate(target.owner, target.id, false, effects);
+           EditPlayerNotifications(int(target.GetOwner())).Activate(int(target.GetOwner()), target.GetID(), false, effects);
 }
 
 // Linux XP2 RVA 0x2d2f2d0
 bool Manager::Dismiss(GameCore::Player::ComponentID target, Simulation::NotificationEffects& effects) {
     return Simulation::IsNotification(target) &&
-           EditPlayerNotifications(target.owner).Dismiss(target.owner, target.id, effects);
+           EditPlayerNotifications(int(target.GetOwner())).Dismiss(int(target.GetOwner()), target.GetID(), effects);
 }
 
 // Linux XP2 RVA 0x2d2f480

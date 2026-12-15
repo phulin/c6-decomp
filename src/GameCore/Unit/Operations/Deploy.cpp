@@ -47,7 +47,7 @@ const CaptureDistrict* FindSlot(std::span<const CaptureDistrict> districts, Hash
     using Slots = RecycledIDContainer<CaptureDistrict>;
     const auto slot = Slots::Slot(id);
     for (const auto& district : districts) {
-        if (Slots::Slot(district.key.id) == slot) return &district;
+        if (Slots::Slot(district.key.GetID()) == slot) return &district;
     }
     return nullptr;
 }
@@ -59,10 +59,10 @@ const CaptureDistrict* FindDistrict(const ImprovementCapture& owner, Hash id) {
 
 // Linux XP2 RVA 0x2c15810
 const GameCore::Unit::Instance* World::GetUnit(GameCore::Player::ComponentID key) const {
-    if (key.owner == -1 || key.id == UINT32_MAX) return nullptr;
+    if (int(key.GetOwner()) == -1 || key.GetID() == UINT32_MAX) return nullptr;
     auto& players = transport.terrain.builder.game.grants.players;
-    const auto it = players.find(key.owner);
-    return it == players.end() ? nullptr : it->second.FindByID(key.id);
+    const auto it = players.find(int(key.GetOwner()));
+    return it == players.end() ? nullptr : it->second.FindByID(key.GetID());
 }
 
 }
@@ -146,18 +146,18 @@ bool Deploy::CanDeployInPlot(const Manager& actor, const GameCore::Map::IInstanc
     const auto parent = bases.pairing.GetParent(Simulation::UnitLifetime::GetComponentID(unit));
     Simulation::PlotCoord base = Simulation::Initialization::invalid;
     if (parent.GetType() == 3) {
-        const auto* district = Simulation::DeployOperations::FindDistrict(bases, parent.id);
+        const auto* district = Simulation::DeployOperations::FindDistrict(bases, parent.GetID());
         if (district) base = terrain.map.GetPlotXY(district->plot);
     } else if (parent.GetType() == 1) {
-        const auto* carrier = player.FindByID(parent.id);
+        const auto* carrier = player.FindByID(parent.GetID());
         if (carrier) base = carrier->operations.location;
     } else if (parent.GetType() == 0x46) {
-        if (const auto* improvement = terrain.map.GetPlot(Simulation::DeployOperations::Id(parent.id))) base = improvement->location;
+        if (const auto* improvement = terrain.map.GetPlot(Simulation::DeployOperations::Id(parent.GetID()))) base = improvement->location;
     }
     if (!base.IsValid() || terrain.map.GetPlotDistance(terrain.map.GetPlotIndex(base),
                                                        plot->index) > range) return false;
 
-    for (const auto key : grants.occupants.GetUnits(plot->location, actor.unit.layer)) {
+    for (const auto& key : grants.occupants.GetUnits(plot->location, actor.unit.layer)) {
         const auto* other = world.GetUnit(key);
         if (!other || other->owner != owner) return false;
         if (other != &unit &&

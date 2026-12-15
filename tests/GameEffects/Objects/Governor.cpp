@@ -67,7 +67,7 @@ void identity() {
           "governor exposes six distinct interfaces even before assignment");
     check(!obj.QueryInterface(obj.GetTypeId(), false) && !misses &&
           !obj.QueryInterface(obj.GetTypeId(), true) && misses == 1, "optional unsupported interface report");
-    check(obj.GetGovernorComponentId() == GameCore::Player::ComponentID{0, 0x4d, g.id} && int(obj.GetPlayerId()) == 0 &&
+    check(obj.GetGovernorComponentId() == GameCore::Player::ComponentID{GameCore::PlayerTypes(0), g.id, GameCore::Player::ComponentID::GOVERNOR} && int(obj.GetPlayerId()) == 0 &&
           obj.GetGovernorSubType() == 1 && obj.GetGovernorSubValue() == -2 &&
           int(obj.GetGovernorType()) == 0 && !obj.IsFixedLocation() && !obj.IsTemporary(), "owner properties");
     check(obj.Equal(same) && !obj.Less(same) && !obj.Equal(variant) &&

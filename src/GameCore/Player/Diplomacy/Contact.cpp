@@ -184,7 +184,7 @@ void FirstMeeting::SetHospitalityCityLocation(GameCore::Diplomacy::Statement::In
 
 // Linux XP2 RVA 0x2c43960
 void Manager::CompleteMovement(GameCore::Player::ComponentID source) const {
-    if (source.owner == -1 || source.id == UINT32_MAX || source.GetType() != 1) return;
+    if (!source.IsValid() || source.GetType() != GameCore::Player::ComponentID::UNIT) return;
     if (!edit_unit) return;
     if (auto* unit = edit_unit(source)) unit->CompleteMovement();
 }
