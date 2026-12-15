@@ -1,17 +1,22 @@
 #pragma once
 
-#include "Simulation/Components/Context.hpp"
+#include "Serialization/GameStream.hpp"
+#include "Simulation/Components/Game.hpp"
 
 namespace GameCore::XP2::Context {
 
-struct Instance : Simulation::Components::Context {
+struct Instance : GameCore::Context::Instance {
+    Instance() = default;
+    using GameCore::Context::Instance::Instance;
+    Simulation::Components::Resolve resolve;
+    std::function<GameCore::Game::CreateComponentFunc(std::string_view)> resolve_game;
+    std::function<Simulation::Components::MapFactory(std::string_view)> resolve_map;
     void RegisterComponents(Simulation::Components::Hash) override;
 
 public:
     // XP2 declaration 0x2d769b0
     static void Construct();
-    // XP2 declaration 0x2d769d0
-    GameCore::Game::Instance * CreateGame();
+    GameCore::Game::Instance * CreateGame() override;
     // XP2 declaration 0x2d76a50
     GameCore::Cache::Context::Instance * CreateCacheContext();
     // XP2 declaration 0x2d76ad0

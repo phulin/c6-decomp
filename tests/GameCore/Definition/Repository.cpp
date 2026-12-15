@@ -2,6 +2,8 @@
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
@@ -162,7 +164,17 @@ struct RepositoryTest {
             check(Globals::GetConfigurationDatabase() == config_db && Globals::GetGameplayDatabase() == game_db &&
                   !GameCore::Game::Capabilities::Manager::HasInstance() && !Globals::GetTags(), "game not started");
             context.indices.SetNoVersion();
+            check(!context.GetGame(), "no game before startup");
             context.StartupGame();
+            auto* game = context.GetGame();
+            const auto& current = context;
+            check(game && current.GetGame() == game && Globals::GetGame() == game &&
+                  Globals::EditGame() == game && Globals::GetParameters() == &game->GetParameters() &&
+                  &game->components->GetParent() == &context && game->components->rules &&
+                  game->components->ActiveManager() && game->components->map &&
+                  &context.GetStream().game == &game->components->state->game &&
+                  context.GetStream().game.capability_manager == context.GetCapabilities(),
+                  "base game owns registered services and publishes the parameter object");
             check(config_db->queries.empty() && game_db->queries.size() == 9 + 1499 &&
                   game_db->queries[0] == "SELECT Count(*) FROM GameCapabilities" &&
                   game_db->queries[8] == "SELECT Type, Tag from TypeTags", "gameplay database and query order");
@@ -186,19 +198,17 @@ struct RepositoryTest {
                   context.indices.yield_types.gold == -1 && !Globals::GetTags()->HasTag(44u, "Z") &&
                   !fixture.game.capability_manager->HasCapability(0xfffffffbU), "startup replaces all three catalogs");
             context.m_pkDefinitions->m_YieldDefinitions.push_back(std::make_unique<CatalogProbe>(shutdown, false));
-            GameCore::Game::Instance game;
-            Globals::ms_pkCurrentGame = &game;
-            Globals::ms_pkParameters = &game.parameters;
-            check(Globals::GetGame() == &game && Globals::EditGame() == &game &&
-                  Globals::GetParameters() == &game.parameters, "game globals");
+            check(context.GetGame() == game && context.GetStream().game.capability_manager == context.GetCapabilities(),
+                  "repeat startup refreshes capabilities on the original game");
             context.ShutdownGame();
-            check(shutdown && !Globals::GetGame() && !Globals::GetParameters() && !Globals::GetDefinitions() &&
+            check(shutdown && !context.GetGame() && &context.GetStream() == &fixture.stream && !Globals::GetGame() && !Globals::GetParameters() && !Globals::GetDefinitions() &&
                   !GameCore::Game::Capabilities::Manager::HasInstance() && !Globals::GetTags() && fixture.game.capability_manager == &previous &&
                   context.IsInitialized() && released.empty(), "ordered game shutdown keeps databases open");
             context.StartupGame();
             context.Uninitialize();
             context.Uninitialize();
-            check(!context.IsInitialized() && !Globals::GetGameplayDatabase() && !Globals::GetConfigurationDatabase() &&
+            check(!context.IsInitialized() && !context.GetGame() && !Globals::GetGame() && !Globals::GetParameters() &&
+                  !Globals::GetGameplayDatabase() && !Globals::GetConfigurationDatabase() &&
                   released == std::vector{2, 1} && Globals::GetDefinitions() && GameCore::Game::Capabilities::Manager::HasInstance(),
                   "uninitialize releases databases independently of catalogs");
         }

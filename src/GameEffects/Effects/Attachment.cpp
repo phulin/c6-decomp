@@ -40,7 +40,7 @@ Initialization::Initializer* ActiveGame() {
     auto* registry = game ? game->components : nullptr;
     if (registry && registry->state) return &registry->state->game;
     auto* context = GameCore::Context::Globals::GetContext();
-    return context ? &context->stream.game : nullptr;
+    return context ? &context->GetStream().game : nullptr;
 }
 
 GameCore::Game::DiplomaticRelations* Relations(Initialization::Initializer& game) {

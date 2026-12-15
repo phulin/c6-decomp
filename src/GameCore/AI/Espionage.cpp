@@ -383,7 +383,7 @@ GameCore::UnitOperationTypes Espionage::GetUnitOperationOperationType(GameCore::
     const auto index = static_cast<unsigned>(act);
     if (index >= lookup.size()) return UnitOperationTypes{-1};
     const auto* context = Context::Globals::GetContext();
-    const auto* registry = context ? context->stream.game.operations : nullptr;
+    const auto* registry = context ? context->GetStream().game.operations : nullptr;
     return registry ? UnitOperationTypes{lookup[index](*registry)} : UnitOperationTypes{-1};
 }
 

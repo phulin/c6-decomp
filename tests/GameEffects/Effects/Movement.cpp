@@ -318,7 +318,7 @@ void stock(const char* path) {
     auto catalog = std::make_unique<Test::DefinitionContext>(f.game);
     auto& context = catalog->context;
     context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
-    context.StartupGame();
+    context.LoadCatalogs();
     {
         f.grants.terrain_count = GameCore::Definitions::GetTerrainDefinitions().size();
         f.grants.feature_count = GameCore::Definitions::GetFeatureDefinitions().size();

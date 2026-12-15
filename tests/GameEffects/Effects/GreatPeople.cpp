@@ -192,7 +192,7 @@ void stock(const char* path) {
     Test::PlayerAmountFixture f;
     auto& context = f.catalog.context;
     context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
-    context.StartupGame();
+    context.LoadCatalogs();
     {
         const auto& classes = GameCore::Definitions::GetGreatPersonClassDefinitions();
         const int artist = classes.FindIndex("GREAT_PERSON_CLASS_ARTIST");

@@ -9813,7 +9813,7 @@ void stockModifierCatalog(const char* path) {
     auto fixture = std::make_unique<Test::DefinitionContext>();
     auto& context = fixture->context;
     context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
-    context.StartupGame();
+    context.LoadCatalogs();
     GameCore::Game::Instance active;
     auto& global = fixture->global_ai;
     active.global_ai = &global;
@@ -13147,7 +13147,7 @@ struct StrategicLifetimeTest {
         UnitDefinitions::Restore restore;
         auto fixture = std::make_unique<Simulation::Test::DefinitionContext>();
         fixture->context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
-        fixture->context.StartupGame();
+        fixture->context.LoadCatalogs();
         Game::Instance active;
         active.global_ai = &fixture->global_ai;
         Context::Globals::ms_pkCurrentGame = &active;

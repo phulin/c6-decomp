@@ -1074,7 +1074,7 @@ void Initializer::InitializeGameInstance() {
     effects.Run(Step::analysis);
     if (GameCore::Context::Globals::GetConfiguration() == &config ? GameCore::AI::IsActive() : effects.AIActive()) {
         const auto* context = GameCore::Context::Globals::GetContext();
-        if (context && &context->stream.game == this && context->GetDefinitions() &&
+        if (context && &context->GetStream().game == this && context->GetDefinitions() &&
             GameCore::AI::GlobalAi::IsInstanced())
             GameCore::Context::Globals::GetGame()->GetGlobalAi().InitializeAnalyzers();
         effects.Run(Step::ai_analyzers);
@@ -1339,7 +1339,7 @@ void Initializer::InitializeAISystems() {
     effects.Run(Step::global_ai_systems);
     if (auto* active = GameCore::Context::Globals::GetGame();
         active && active->HasGlobalAi() && active->GetGlobalAi().IsInitialized() &&
-        GameCore::Context::Globals::GetContext() && &GameCore::Context::Globals::GetContext()->stream.game == this)
+        GameCore::Context::Globals::GetContext() && &GameCore::Context::Globals::GetContext()->GetStream().game == this)
         active->GetGlobalAi().InitializeAiSystems();
     for (Id id : lists.alive) {
         auto& actor = players.at(id);

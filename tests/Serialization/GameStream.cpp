@@ -1888,6 +1888,131 @@ void world_reload() {
     stream.Uninitialize();
 }
 
+struct EmptyGameplayDatabase final : Database::IDatabaseConnection1 {
+    void Destroy() override {
+        std::destroy_at(this);
+        ::operator delete(this);
+    }
+    Database::IDatabaseQuery1* Query(const char*, int) override { return nullptr; }
+};
+
+void context_lifetime() {
+    using GameCore::Context::Globals;
+    InstanceHost f;
+    GameCore::XP2::Context::Instance context{f.stream};
+    context.Initialize({}, std::make_unique<EmptyGameplayDatabase>());
+    context.resolve = world_factory;
+    context.resolve_map = Test::MapFactory;
+    context.resolve_game = [&](std::string_view name) {
+        check(context.GetGame() && context.GetGame() == Globals::GetGame() && !Globals::GetParameters() &&
+              context.GetStream().game.components == context.GetGame()->components &&
+              context.GetGame()->components->rules, "publish game and rules before XP2 registrations");
+        return Test::GameFactory(name);
+    };
+    f.config.sync_seed = 813;
+    f.config.EditMapConfiguration().SetSeedInput(517);
+    f.config.start_era = 0x10000;
+    f.config.eras = {{0x10000, 0}};
+    f.config.start_eras = {{0x10000, -4000}};
+    f.config.slots[4].status = 2;
+    f.config.slots[0].position = {3, 0};
+    f.config.slots[1].position = {7, 0};
+    const auto host_rng = rng(f.gameplay);
+    const auto map_rng = rng(f.map_rng);
+    const auto factories = context.resolve_game;
+    struct Rejected {};
+    context.resolve_game = [](std::string_view) -> GameCore::Game::CreateComponentFunc { throw Rejected{}; };
+    try {
+        context.StartupGame();
+        throw std::runtime_error("expected component registration failure");
+    } catch (Rejected) {}
+    check(!Globals::GetGame() && !Globals::GetParameters() && !context.GetGame() && &context.GetStream() == &f.stream,
+          "failed registration releases the incomplete game before retry");
+    context.resolve_game = factories;
+    context.StartupGame();
+    auto* owner = dynamic_cast<GameCore::XP2::Game::Instance*>(context.GetGame());
+    check(owner && owner->GetComponentCount() == 34 && owner->rules->entries.size() == 20 &&
+          owner->map->GetComponentCount() == 6 && owner->players.HasInstance() &&
+          Globals::GetParameters() == &owner->GetParameters(), "XP2 game and map factories");
+    auto& state = *owner->state;
+    f.Attach(state);
+    auto& game = context.GetStream().game;
+    check(&game == &state.game && &game.processor == &state.processor && &game.gameplay == &owner->gameplay &&
+          &context.GetStream().pause == &state.pause && &owner->GetParent() == &context &&
+          game.capability_manager == context.GetCapabilities() && !game.IsInitialized() &&
+          rng(game.gameplay) == std::tuple{0u, 0u, 1u, 1u, 0u} && rng(f.map_rng) == map_rng,
+          "creation publishes the archive without starting turns or drawing");
+    check(context.InitializeNewGame(nullptr, nullptr) && game.IsInitialized() && owner->ActiveManager()->allocated == 2 &&
+          game.GetAlive() == std::vector<Id>{0, 1} && game.GetPlayer(0)->game == &game,
+          "new game uses the owned player roster");
+    check(f.steps == std::vector{S::startup_scripts, S::startup_achievements}, "new-game service order");
+    check(rng(game.gameplay) == std::tuple{813u, 0u, 2u, 1u, 0u} &&
+          rng(f.map_rng) == std::tuple{517u, 0u, 2u, 0u, 0u} && rng(f.gameplay) == host_rng,
+          "new game seeds the owned gameplay RNG and supplied map RNG without a draw");
+    game.GetRandNum(7);
+    const auto drawn = rng(game.gameplay);
+    auto previous = game.signals;
+    context.StartupGame();
+    check(context.GetGame() == owner && game.signals == previous && rng(game.gameplay) == drawn &&
+          game.capability_manager == context.GetCapabilities(), "catalog replacement keeps the live game");
+    struct MapBoundary {};
+    std::stringstream bytes;
+    auto& bound = context.GetStream();
+    bound.write = [&](R record, std::ostream&) {
+        check(record == R::map, "owned context writes keyed parameters before the map");
+        throw MapBoundary{};
+    };
+    bound.read = [&](R record, std::istream&) {
+        check(record == R::map, "owned context reads keyed parameters before the map");
+        throw MapBoundary{};
+    };
+    state.keyed_parameters.scalars[77].Set(95);
+    try {
+        context.Write(bytes);
+        throw std::runtime_error("missed context map write boundary");
+    } catch (MapBoundary) {}
+    state.keyed_parameters.clear();
+    try {
+        context.Read(bytes);
+        throw std::runtime_error("missed context map read boundary");
+    } catch (MapBoundary) {}
+    check(context.IsLoading() && bytes.peek() == EOF && state.keyed_parameters.scalars.at(77).AsInt() == 95,
+          "context reload restores the same registered archive");
+    context.SetLoadingState(false);
+    check(!previous->map_initialized.count && game.signals != previous && game.manager_initialized &&
+          rng(game.gameplay) == drawn && !owner->ActiveManager()->allocated, "reload resets one live owner");
+    previous = game.signals;
+    bool observed = false;
+    auto& stream = context.GetStream();
+    const auto callback = stream.run;
+    stream.run = [&](S step) {
+        if (step == S::unsubscribe_lua)
+            observed = Globals::GetGame() == owner && Globals::GetParameters() == &owner->GetParameters() &&
+                       context.GetDefinitions() && owner->rules && game.IsUninitializing() && rng(game.gameplay) == drawn;
+        callback(step);
+    };
+    context.ShutdownGame();
+    check(observed && !previous->map_initialized.count && !context.GetGame() && !Globals::GetGame() &&
+          !Globals::GetParameters() && !context.GetDefinitions() && !f.deal_context.registered &&
+          &context.GetStream() == &f.stream && !f.game.initialized && rng(f.gameplay) == host_rng,
+          "game teardown runs before rules and globals are released");
+    context.ShutdownGame();
+    context.StartupGame();
+    auto& fresh = context.GetStream().game;
+    f.Attach(*OwnedState(fresh));
+    check(!fresh.IsInitialized() && !fresh.signals && rng(fresh.gameplay) == std::tuple{0u, 0u, 1u, 1u, 0u},
+          "restart constructs fresh synchronous gameplay state");
+    Data::TypedVariantMap options;
+    options[42].Set(12);
+    context.SetConfiguration(options);
+    check(f.config.GetRootValues().values.at(42).AsInt() == 12, "context assigns the source configuration");
+    fresh.InitializeGame();
+    previous = fresh.signals;
+    context.Uninitialize();
+    check(!previous->map_initialized.count && !context.GetGame() && !Globals::GetGame() &&
+          !context.GetGameplayDatabase() && context.GetDefinitions(), "full context release also uninitializes a live game");
+}
+
 void instance_lifetime() {
     InstanceHost f;
     GameCore::XP2::Context::Instance parent;
@@ -2009,56 +2134,73 @@ void instance_lifetime() {
 }
 
 struct MapHost : InstanceHost {
-    GameCore::XP2::Context::Instance parent;
-    GameCore::XP2::Game::Instance owner{parent, world_factory, config, map_rng, *this};
-    Initializer& live = owner.state->game;
-    StartingGrants starting{live, techs, culture, policies, faith, *this, *this};
-    std::unique_ptr<GameCore::Game::Religion> pending_religion;
-    GameCore::City::Placement placement{starting, pending_religion ? *pending_religion : religions};
-    GameCore::Map::Improvement::Builder improvements{placement, yields};
-    Wonders::World land{improvements};
-    healing_tests::Log health;
-    ResourceClimate climate;
-    UnitPillage::World pillage{improvements, health};
-    GameCore::Map::Route::Builder routes{pillage, climate};
-    std::optional<GameCore::Map::Instance> tiles;
-    CityTransfer::World cities_world{placement};
-    PlayerHost live_slots{cities_world, improvements, players};
-    GameStream body{live, *this, owner.state->pause, deals};
-    GameCore::Context::Instance session{body};
+    struct MapServices {
+        InstanceHost& f;
+        Initializer& live;
+        Relics::Rules relic_rules;
+        Relics::Culture works{live.gameplay, relic_rules};
+        StartingGrants starting{live, f.techs, f.culture, f.policies, f.faith, f, f};
+        std::unique_ptr<GameCore::Game::Religion> pending_religion;
+        GameCore::City::Placement placement{starting, pending_religion ? *pending_religion : f.religions};
+        GameCore::Map::Improvement::Builder improvements{placement, f.yields};
+        Wonders::World land{improvements};
+        healing_tests::Log health;
+        ResourceClimate climate;
+        UnitPillage::World pillage{improvements, health};
+        GameCore::Map::Route::Builder routes{pillage, climate};
+        CityTransfer::World cities_world{placement};
+        PlayerHost live_slots{cities_world, improvements, f.players};
 
-    Relics::Rules relic_rules;
-    Relics::Culture works{live.gameplay, relic_rules};
+        MapServices(InstanceHost& fixture, Initializer& game, bool religion)
+            : f(fixture), live(game),
+              pending_religion(religion ? GameCore::Game::Religion::CreateComponent(f.map, f, f.faith) : nullptr) {
+            live.grants = &starting;
+            auto& tiles = live.components->BindMap(f.map, land);
+            tiles.GetTerrainBuilder().world.routes = &routes;
+            placement.BindPlotYields(f.yields);
+        }
+    };
+    std::optional<MapServices> services;
+    struct Session : GameCore::XP2::Context::Instance {
+        MapHost& fixture;
+        bool religion;
+        Session(MapHost& f, bool plot_records, bool bind_religion)
+            : Instance(f.stream), fixture(f), religion(bind_religion) {
+            resolve = world_factory;
+            resolve_game = [&f, plot_records, bind_religion](std::string_view name) -> GameCore::Game::CreateComponentFunc {
+                if (bind_religion && name == "GameReligion")
+                    return [&f] { return f.services->pending_religion.release(); };
+                if (plot_records) {
+                    if (name == "FalloutManager" || name == "GameNationalParks") return {};
+                    if (name == "GameArchaeology") return [&f] {
+                        auto& sites = *f.services;
+                        auto& harvest = sites.live.map_instance->GetTerrainBuilder().world;
+                        return GameCore::Game::Archaeology::CreateComponent(harvest, sites.works, 7).release();
+                    };
+                }
+                return Test::GameFactory(name);
+            };
+            Initialize({}, std::make_unique<EmptyGameplayDatabase>());
+        }
+        GameCore::Game::Instance* CreateGame() override {
+            std::unique_ptr<GameCore::Game::Instance> game(GameCore::XP2::Context::Instance::CreateGame());
+            auto& state = *game->components->state;
+            fixture.Attach(state);
+            fixture.services.emplace(fixture, state.game, religion);
+            return game.release();
+        }
+    } session;
+    GameStream& body;
+    Initializer& live;
+    Components::Game& owner;
+    GameCore::Map::Instance* tiles;
 
     explicit MapHost(bool plot_records = false, bool religion = false)
-        : pending_religion(religion ? GameCore::Game::Religion::CreateComponent(map, *this, faith) : nullptr) {
-        Attach(*owner.state);
-        live.map = &map;
-        live.grants = &starting;
-        live.map_instance = &tiles.emplace(map, land);
-        tiles->GetTerrainBuilder().world.routes = &routes;
-        if (plot_records) {
-            GameCore::Game::Fallout::Manager::RegisterComponent(owner, "FalloutManager", [this] {
-                return GameCore::Game::Fallout::Manager::CreateComponent(map, live).release();
-            });
-            GameCore::Game::NationalParks::RegisterComponent(owner, "GameNationalParks", [this] {
-                return GameCore::Game::NationalParks::CreateComponent(improvements).release();
-            });
-            GameCore::Game::Archaeology::RegisterComponent(owner, "GameArchaeology", [this] {
-                return GameCore::Game::Archaeology::CreateComponent(tiles->GetTerrainBuilder().world, works, 7).release();
-            });
-        }
-        placement.BindPlotYields(yields);
-        if (religion)
-            GameCore::Game::Religion::RegisterComponent(owner, "GameReligion", [this] {
-                return pending_religion.release();
-            });
-        owner.CreateComponents();
-        body.run = stream.run;
-        body.write = stream.write;
-        body.read = stream.read;
-        body.leader_type = stream.leader_type;
-        body.players = &live_slots.manager;
+        : session(*this, plot_records, religion), body((session.StartupGame(), session.GetStream())),
+          live(body.game), owner(*live.components), tiles(live.map_instance) {
+        check(tiles && tiles->GetGame() == &owner && GameCore::Context::Globals::GetMap() == tiles &&
+              owner.map->World() == tiles && owner.m_pkMap.get() == tiles, "registered map shares game and roster");
+        body.players = &services->live_slots.manager;
     }
 };
 
@@ -2066,7 +2208,7 @@ void plot_records() {
     MapHost f{true};
     auto& game = f.live;
     auto& map = *f.tiles;
-    auto repo = stream_definitions(f);
+    auto repo = GameCore::Definition::RepositoryTest{*f.session.m_pkDefinitions};
     auto add_era = [&](Hash hash) {
         add_definition(repo.eras, &GameCore::Definition::Era::m_EraTypeHash, hash);
     };
@@ -2084,8 +2226,8 @@ void plot_records() {
     area->Initialize(area->GetID(), false);
     auto* land = map.EditLandmasses().Add();
     for (int i = 0; i < 12; ++i) {
-        f.improvements.tiles.at(i).area = area->GetID();
-        f.placement.plots.at(i).landmass = land->GetID();
+        f.services->improvements.tiles.at(i).area = area->GetID();
+        f.services->placement.plots.at(i).landmass = land->GetID();
         f.yields.plots.at(i).terrain = 0;
     }
     auto& parks = *GameCore::Game::NationalParks::Edit(f.owner);
@@ -2130,12 +2272,12 @@ void plot_records() {
               f.state->world.fallout == &fallout, "plot owners survive reload without replay");
         previous->map_initialized.Dispatch(&map);
         check(parks.GetCount() == 1 && parks.GetNationalParkName(location) == "Peaks" &&
-              parks.GetAtLocation(location)->turn == 37 && f.improvements.tiles[5].national_park,
+              parks.GetAtLocation(location)->turn == 37 && f.services->improvements.tiles[5].national_park,
               "park lookup and builder flags agree");
         check(sites.GetObjectAtPlot(5) == 0 && sites.GetArchaeologyList().size() == 1 &&
               sites.records[0].first_era == 0 && sites.records[0].second_era == 1 &&
               sites.land_generated && !sites.sea_generated, "both archaeology eras follow changed definitions");
-        check(f.improvements.HasFallout(5) && fallout.HasFallout(location) && !fallout.GetFalloutPreventsWork(5) &&
+        check(f.services->improvements.HasFallout(5) && fallout.HasFallout(location) && !fallout.GetFalloutPreventsWork(5) &&
               fallout.GetFalloutTurnsRemaining(5) == 3 && fallout.GetFalloutDamage() == 29 &&
               fallout.GetReactorCount() == 1 && fallout.GetReactorAge(7) == 1 &&
               fallout.GetReactorByIndex(0)->owner == GameCore::PlayerTypes{4} &&
@@ -2150,7 +2292,7 @@ void plot_records() {
         parks.RemovePark(5);
         sites.WriteRecord(1, location, 1, 1);
         f.state->world.FalloutDoTurn();
-        check(!parks.IsNationalPark(location) && !f.improvements.tiles[5].national_park &&
+        check(!parks.IsNationalPark(location) && !f.services->improvements.tiles[5].national_park &&
               fallout.GetFalloutTurnsRemaining(5) == 2 && fallout.GetReactorAge(7) == 2 &&
               rng(game.gameplay) == before && rng(f.map_rng) == generator &&
               game.GetRandNum(51) == next && rng(game.gameplay) == after, "live mutations resume with the saved RNG");
@@ -2174,11 +2316,11 @@ void plot_records() {
     };
     auto& restored = parks.parks.emplace_back();
     restored.plots = {5};
-    f.improvements.tiles[5].national_park = true;
+    f.services->improvements.tiles[5].national_park = true;
     auto invalid = encode(parks);
     invalid[24] = char(99);
     reject(parks, invalid);
-    check(parks.IsNationalPark(location) && f.improvements.tiles[5].national_park, "invalid plot preserves live park");
+    check(parks.IsNationalPark(location) && f.services->improvements.tiles[5].national_park, "invalid plot preserves live park");
     invalid = encode(sites);
     invalid[8] = 1;
     reject(sites, invalid);
@@ -2188,7 +2330,7 @@ void plot_records() {
     check(sites.records.size() == 2 && fallout.GetReactorAge(7) == 2 && rng(game.gameplay) == after,
           "failed child and truncated manager leave active records intact");
     f.body.Uninitialize();
-    check(!parks.GetCount() && !f.improvements.tiles[5].national_park && sites.records.empty() &&
+    check(!parks.GetCount() && !f.services->improvements.tiles[5].national_park && sites.records.empty() &&
           fallout.plots.empty(), "plot owners release map data on teardown");
 }
 
@@ -2203,6 +2345,9 @@ void map_reload() {
     game.InitializeGame();
     for (Id id : {1, 0}) game.ManagerInitializePlayer(id, -1);
     game.InitializeLocalPlayer();
+    f.owner.global_ai = &f.global_ai;
+    const auto ai_player = GameCore::PlayerTypes{1};
+    f.global_ai.GetEspionageManager().OnPlayerIntroduced(ai_player);
     game.SetCurrentGameTurn(53);
     f.state->keyed_parameters.scalars[12].Set(101);
     map.Initialize({2, 1, 60, -70, true, false, 0});
@@ -2210,8 +2355,8 @@ void map_reload() {
     area->Initialize(area->GetID(), false);
     auto* land = map.EditLandmasses().Add();
     for (int i : {0, 1}) {
-        f.improvements.tiles.at(i).area = area->GetID();
-        f.placement.plots.at(i).landmass = land->GetID();
+        f.services->improvements.tiles.at(i).area = area->GetID();
+        f.services->placement.plots.at(i).landmass = land->GetID();
         f.yields.plots.at(i).terrain = 0;
     }
     f.yields.plots.at(1).continent = 0;
@@ -2221,7 +2366,7 @@ void map_reload() {
     using ID = GameCore::Player::ComponentID;
     const ID unit{GameCore::PlayerTypes{1}, 123, ID::UNIT};
     map.EditUnits().AddUnit(unit, 1, 0, 0u);
-    f.starting.layer_zero_counts[1] = 1;
+    f.services->starting.layer_zero_counts[1] = 1;
     auto& sight = map.EditPlayerVisibility().EditVisibility(1);
     sight.SetGroupRevealed(Visibility::own, 1, true);
     sight.SetGroupVisibilityCount(Visibility::own, 1, 4);
@@ -2242,14 +2387,22 @@ void map_reload() {
                   f.state->keyed_parameters.scalars.at(12).AsInt() == 101 &&
                   map.GetUnits().IsUnitAt(unit, 1, 0, 0u) && map.GetPlayerVisibility().GetPlayerCount() == 2,
                   "map and keyed parameters precede the player allocation");
-        if (record == R::global_ai)
-            check(map.GetPlayerVisibility(0).GetVisibilityCount(1) == 4, "shared sight precedes global AI");
+        if (record == R::barbarians)
+            check(map.GetPlayerVisibility(0).GetVisibilityCount(1) == 4 &&
+                  game.GetPlayer(1)->GetEspionageAI().GetOwner() == ai_player,
+                  "shared sight and GlobalAi owner links precede barbarians");
     };
     for (int pass = 0; pass < 2; ++pass) {
         f.records.clear();
         std::istringstream input(archive.str() + "!");
         check(!f.session.Read(input) && input.get() == '!' && !f.session.IsLoading() &&
               std::ranges::find(f.records, R::map) == f.records.end(), "context reload continuation");
+        check(std::ranges::find(f.records, R::global_ai) == f.records.end() &&
+              std::ranges::find(f.steps, S::global_ai) == f.steps.end() &&
+              game.GetPlayer(1)->game == &game && game.GetPlayer(1)->EditCities() &&
+              &game.GetPlayer(1)->roster->player.world == &f.services->cities_world &&
+              &map.GetImprovementBuilder().game == &f.services->placement,
+              "post-load AI, city and map lookups reach the context-owned game");
         check(game.GetMap() == &map && map.GetMapSize() == 0 && f.yields.plots.at(1).continent == 0 &&
               map.View(1).IsUnit() && map.GetUnits().IsUnitAt(unit, 1, 0, 0u) &&
               water.GetNumRivers() == 1 && water.EditRiverByID(17) && water.EditRiverByID(17)->type == 0 && water.next_id == 20,
@@ -2261,14 +2414,16 @@ void map_reload() {
         map.EditUnits().RemoveUnit(unit, 1, 0, 0u);
         water.AddRiver(32);
     }
-    f.body.Uninitialize();
+    f.session.ShutdownGame();
+    check(f.global_ai.GetEspionageManager().empty() && !f.session.GetGame() && !GameCore::Context::Globals::GetMap() &&
+          !f.session.GetStream().map_stream, "map binding released with game");
 }
 
 void player_prefix() {
     namespace def = GameCore::Definition;
     MapHost f(false, true);
     auto& game = f.live;
-    auto& slots = f.live_slots;
+    auto& slots = f.services->live_slots;
     Test::MapStreamCatalog map;
     auto catalog = map.Read(std::cin, *f.tiles, f.defs);
     f.body.map_stream = &catalog;
@@ -2291,8 +2446,6 @@ void player_prefix() {
                civs = keys(), abilities = keys(), promotions = keys(), technologies = keys(), civics = keys(),
                governments = keys(), policies = keys(), tiers = keys(), unit_promotions = keys(), operations = keys();
     check(roster.size() == 43 && roster.front() == 0, "expected traced player order");
-    f.session.m_pkDefinitions = std::make_unique<def::Repository>();
-    GameCore::Context::Globals::ms_pkCurrentContext = &f.session;
     def::RepositoryTest repo{*f.session.m_pkDefinitions};
     for (auto hash : units) add_definition(repo.units, &def::Unit::m_UnitTypeHash, hash);
     for (auto hash : buildings) add_definition(repo.buildings, &def::Building::m_BuildingTypeHash, hash);
@@ -2320,13 +2473,13 @@ void player_prefix() {
     slots.manager.minor_bonuses = minors;
     slots.manager.resolutions = resolutions;
 
-    auto& grant = f.starting.State(0);
-    GameCore::Player::NameManager names{f.starting, 0};
+    auto& grant = f.services->starting.State(0);
+    GameCore::Player::NameManager names{f.services->starting, 0};
     PlayerBuildingProduction production;
-    f.cities_world.city_rules[0].buildings = &production;
+    f.services->cities_world.city_rules[0].buildings = &production;
     std::vector<BuildingDefinition> rows(buildings.size());
-    CityTransfer::BuildingOverrides overrides{f.cities_world, 0, rows, {.leader = std::span<const Id>{}}};
-    Tourism::Rules tourism{f.placement};
+    CityTransfer::BuildingOverrides overrides{f.services->cities_world, 0, rows, {.leader = std::span<const Id>{}}};
+    Tourism::Rules tourism{f.services->placement};
     CityStream city{{f.map, {buildings}, {units}, {districts}, {projects}, features}, yields, terrains, resources,
                     improvements, religions, eras, classes, happiness, loyalty};
     PlayerCitiesStream cities{city, overrides, continents, &tourism};
@@ -2334,7 +2487,7 @@ void player_prefix() {
     install(zones, districts);
     DistrictManager zoning;
     zoning.definitions = zones;
-    DistrictConstruction::World sites{f.land, zones};
+    DistrictConstruction::World sites{f.services->land, zones};
     DistrictStream district{zoning, sites, {districts}, yields, classes, features,
                             improvements, abilities, promotions, technologies, civics};
 
@@ -2343,7 +2496,7 @@ void player_prefix() {
     Contact::Manager contacts{game, slots.relations, sessions, 5};
     Deals::Treaties terms{slots.relations};
     f.deal_context.treaties = &terms;
-    terms.transfers = &f.cities_world;
+    terms.transfers = &f.services->cities_world;
     Diplomacy::WarContext wars{f.deal_context};
     for (std::size_t i = 0; i < actions.size(); ++i) wars.rules[actions[i]].index = i;
     Diplomacy::ProposalEffects proposals{wars};
@@ -2355,7 +2508,7 @@ void player_prefix() {
     Tourism::Player visitor{0};
     state.city_weariness[0] = &distribution.losses;
     state.tourism[0] = &visitor;
-    PlayerDiplomacyStream diplomacy{contact, f.cities_world.diplomacy[0], distribution.losses, visitor,
+    PlayerDiplomacyStream diplomacy{contact, f.services->cities_world.diplomacy[0], distribution.losses, visitor,
                                     yields, units, actions, sources, civics, technologies, civs};
     Research::Stream::CultureCatalog culture{f.culture, f.policies, tiers, buildings, districts, improvements, features};
     GameCore::XP2::Unit::Commands::Manager command_manager;
@@ -2373,9 +2526,9 @@ void player_prefix() {
     ResourcesStream goods{stock, f.defs};
     TreasuryStream gold{grant.treasury, improvements};
     const auto domains = keys();
-    install(f.starting.types, units);
+    install(f.services->starting.types, units);
     check(domains.size() == units.size(), "unit domains");
-    for (std::size_t i = 0; i < units.size(); ++i) f.starting.types[i].domain = domains[i];
+    for (std::size_t i = 0; i < units.size(); ++i) f.services->starting.types[i].domain = domains[i];
     for (auto era : eras) f.config.eras.push_back({era, 0});
     GameCore::Trade::Manager routes{f.map};
     auto& trade = routes.players[0];
@@ -2384,7 +2537,7 @@ void player_prefix() {
     account.trade.emplace(routes, 0);
     PlayerTradeStream trade_stream{game.players[0], trade, yields, improvements, terrains};
     GameCore::Congress::Manager congress_world;
-    TradeOperations::World route_orders{routes, f.placement, congress_world, f.defs};
+    TradeOperations::World route_orders{routes, f.services->placement, congress_world, f.defs};
     UnitOperations::Registry registry{definitions};
     for (auto hash : operations) {
         if (hash == SkipTurn::move_to_hash) GameCore::Unit::Operations::MoveTo::Register(registry);
@@ -2394,11 +2547,11 @@ void player_prefix() {
     }
     UnitStreamTypes types{abilities, terrains, features, classes, promotions, unit_promotions,
                           individuals, religions, buildings, {}, {}, yields, districts, improvements, technologies};
-    f.starting.operation_definitions = &definitions;
-    f.starting.terrain_count = terrains.size();
-    f.starting.feature_count = features.size();
-    f.starting.person_class_count = classes.size();
-    f.starting.abilities.resize(abilities.size());
+    f.services->starting.operation_definitions = &definitions;
+    f.services->starting.terrain_count = terrains.size();
+    f.services->starting.feature_count = features.size();
+    f.services->starting.person_class_count = classes.size();
+    f.services->starting.abilities.resize(abilities.size());
     std::vector<PromotionUnitType> unit_classes(units.size());
     std::vector<PromotionType> promotion_types(unit_promotions.size());
     PlayerPromotions promotion_pool{game.gameplay, 5, unit_classes, promotion_types};
@@ -2412,10 +2565,10 @@ void player_prefix() {
             : experience{unit, unit.health, pool, ready, notify}, espionage(spy, types) {}
     };
     std::map<const GameCore::Unit::Instance*, Components> children;
-    f.starting.experience = [&](auto& unit) -> auto& {
+    f.services->starting.experience = [&](auto& unit) -> auto& {
         return children.try_emplace(&unit, unit, promotion_pool, missions).first->second.experience;
     };
-    UnitStream unit{f.starting, registry, types};
+    UnitStream unit{f.services->starting, registry, types};
     unit.experience = [&](const auto& value) -> const auto& { return children.at(&value).experience; };
     unit.espionage = [&](const auto& value) -> auto& { return children.at(&value).espionage; };
     PlayerUnitProduction unit_production;
@@ -2471,8 +2624,8 @@ void player_prefix() {
     };
     game.player_lifecycle.uninitialize = [&](PlayerManagerKind kind, Id id) {
         if (kind == PlayerManagerKind::cities) {
-            f.placement.players.at(id).Destroy();
-            f.cities_world.states.at(id).clear();
+            f.services->placement.players.at(id).Destroy();
+            f.services->cities_world.states.at(id).clear();
         }
         if (kind == PlayerManagerKind::districts) {
             DistrictStream::DestroyContainer(zoning);
@@ -2509,9 +2662,9 @@ void player_prefix() {
         records.quests_stream = &quest_stream;
     };
     struct Shutdown {
-        GameStream& stream;
-        ~Shutdown() { stream.Uninitialize(); }
-    } shutdown{f.body};
+        GameCore::Context::Instance& session;
+        ~Shutdown() { session.ShutdownGame(); }
+    } shutdown{f.session};
     struct AfterQuests {};
     auto stop = [](PlayerPart part, auto&, const auto&) -> bool {
         check(part == PlayerPart::excluded_component, "unexpected player component boundary");
@@ -2595,7 +2748,9 @@ void map_prefix() {
         f.session.Write(std::cout);
         throw std::runtime_error("missing religion boundary");
     } catch (EndMap) {}
-    f.body.Uninitialize();
+    f.session.ShutdownGame();
+    check(!f.session.GetGame() && !GameCore::Context::Globals::GetMap() &&
+          !f.session.GetStream().map_stream, "map binding released with game");
 }
 
 void owned_parameters() {
@@ -3882,6 +4037,7 @@ int main(int argc, char** argv) try {
     heroes_societies();
     people_religion();
     world_reload();
+    context_lifetime();
     instance_lifetime();
     plot_records();
     map_reload();
@@ -3907,21 +4063,16 @@ int main(int argc, char** argv) try {
     return 1;
 }
 
-// XP2 test 0x27226b0 Instance::GetGame
-// XP2 test 0x2906890 Instance::GetGame
 // XP2 test 0x290c000 Instance::Instance
 // XP2 test 0x290c200 Instance::~Instance
 // XP2 test 0x290c310 Instance::~Instance
 // XP2 test 0x290c5d0 Instance::UnRegisterAutoArchiveTypes
 // XP2 test 0x290c940 Instance::InitializeDatabase
 // XP2 test 0x290c980 Instance::ValidateDatabase
-// XP2 test 0x290c9f0 Instance::SetConfiguration
-// XP2 test 0x290ca30 Instance::InitializeNewGame
 // XP2 test 0x290cd10 Instance::GetWorldBuilder
 // XP2 test 0x290cd40 Instance::RestoreVisualState
 // XP2 test 0x290cd60 Instance::InitializeVisualState
 // XP2 test 0x290cfc0 Instance::RegisterAutoArchiveTypes
-// XP2 test 0x290d510 Instance::CreateGame
 // XP2 test 0x290d590 Instance::CreateTutorial
 // XP2 test 0x290d610 Instance::CreateScriptingManager
 // XP2 test 0x290d680 Instance::CreateWorldBuilderManager

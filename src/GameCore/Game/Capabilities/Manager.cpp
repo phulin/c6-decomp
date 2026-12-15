@@ -73,14 +73,14 @@ namespace GameCore::Game::Capabilities {
 
 // Linux XP2 RVA 0x29657c0
 const Manager& Manager::Get(const Simulation::Components::Context* context) {
-    if (context) return context->capabilities;
+    if (context && context->m_pkCapabilities) return *context->m_pkCapabilities;
     static const Manager fallback;
     return fallback;
 }
 
 // Linux XP2 RVA 0x2965850
 Manager& Manager::Edit(Simulation::Components::Context* context) {
-    if (context) return context->capabilities;
+    if (context && context->m_pkCapabilities) return *context->m_pkCapabilities;
     static Manager fallback;
     return fallback;
 }

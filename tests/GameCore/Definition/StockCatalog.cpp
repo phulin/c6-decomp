@@ -228,7 +228,7 @@ std::unique_ptr<Repository> stock_catalog(const char* path, GameCore::Game::Tech
     auto connection = std::make_unique<Database::SQLiteConnection>(db.get());
     auto& gameplay = *connection;
     context.Initialize(nullptr, std::move(connection));
-    context.StartupGame();
+    context.LoadCatalogs();
     check(context.indices.yield_count == 6 && context.indices.yield_types.food == 0 &&
           context.indices.yield_types.faith == 5, "stock yield indices");
     check(context.GetCapabilities()->HasCapability("CAPABILITY_CIVICS") &&

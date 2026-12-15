@@ -597,7 +597,7 @@ GameCore::Game::Signals& CurrentGameSignals() {
         if (game.signals) return game.GetSignals();
     } else if (auto* context = Globals::GetContext(); components && context) {
         // Standalone initializers borrow a registry instead of owning its GameState.
-        auto& game = context->stream.game;
+        auto& game = context->GetStream().game;
         if (game.components == components && game.signals) return game.GetSignals();
     }
     throw std::logic_error("game effects require active game signals");

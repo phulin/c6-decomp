@@ -9,19 +9,25 @@ rva	implementation	test	status	limits	assembly
 0x24264d0	GameCore::Context::Instance::GetConfiguration	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x263d820	GameCore::Context::Globals::EditConfiguration	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x263d890	GameCore::Context::Instance::EditConfiguration	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
+0x27226b0	GameCore::Context::Instance::GetGame const	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
+0x2906890	GameCore::Context::Instance::GetGame	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290b8c0	GameCore::Context::Globals::GetLogFile	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290b8e0	GameCore::Context::Globals::GetConfigurationDatabase	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290b8f0	GameCore::Context::Globals::GetGameplayDatabase	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290b910	GameCore::Context::Globals::GetTags	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290c320	GameCore::Context::Instance::Initialize	tests/GameCore/Definition/Repository.cpp lifecycle	partial	Host transfers owned database interfaces. Host logging configures GameCore.log. Engine database filenames, database loggers and scripting creation omitted.	inline
-0x290c460	GameCore::Context::Instance::Uninitialize	tests/GameCore/Definition/Repository.cpp lifecycle	partial	Database release and global game slots only. Game, cache, scripts, tuner, rules, archive and engine teardown omitted.	inline
+0x290c460	GameCore::Context::Instance::Uninitialize	tests/GameCore/Definition/Repository.cpp lifecycle, tests/Serialization/GameStream.cpp context_lifetime	partial	Rules, live game, globals and databases. Cache, scripts, tuner, archive and engine teardown omitted.	inline
 0x290c910	GameCore::Context::Instance::IsInitialized	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290c920	GameCore::Context::Instance::GetConfigurationDatabase	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290c930	GameCore::Context::Instance::GetGameplayDatabase	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290c9c0	GameCore::Context::Instance::GetCapabilities	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290c9d0	GameCore::Context::Instance::EditCapabilities	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290c9e0	GameCore::Context::Instance::GetTags	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
-0x290cda0	GameCore::Context::Instance::StartupGame	tests/GameCore/Definition/Repository.cpp lifecycle	partial	Through index initialization using the attached initializer. Game creation, rules, world builder, archives, tutorial, cache and tuner startup omitted.	inline
-0x290d380	GameCore::Context::Instance::ShutdownGame	tests/GameCore/Definition/Repository.cpp lifecycle	partial	Global game slots and ordered catalog resets. Game, scripts, cache, tutorial, tuner, rules, achievements, world builder and archive teardown omitted.	inline
+0x290c9f0	GameCore::Context::Instance::SetConfiguration	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-
+0x290ca30	GameCore::Context::Instance::InitializeNewGame	tests/Serialization/GameStream.cpp context_lifetime	partial	Errors use the initializer host. Scripts and achievements use existing host bindings. World builder omitted.	inline
+0x290cda0	GameCore::Context::Instance::StartupGame	tests/GameCore/Definition/Repository.cpp lifecycle, tests/Serialization/GameStream.cpp context_lifetime, map_reload	partial	Catalogs and indices, conditional game creation, rules, component registration and creation, parameter publication. External worlds and missing managers require host bindings. World builder, archive type registry, tutorial, cache and tuner omitted.	inline
+0x290d380	GameCore::Context::Instance::ShutdownGame	tests/GameCore/Definition/Repository.cpp lifecycle, tests/Serialization/GameStream.cpp context_lifetime, map_reload	partial	Live GameStream uninitialization, rules release, game destruction, globals and ordered catalog resets. Scripts, cache, tutorial, tuner, achievements and world builder omitted.	inline
+0x290d510	GameCore::Context::Instance::CreateGame	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x29658e0	GameCore::Game::Capabilities::Manager::GetInstance	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x29658f0	GameCore::Game::Capabilities::Manager::HasInstance	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
+0x2d769d0	GameCore::XP2::Context::Instance::CreateGame	tests/Serialization/GameStream.cpp context_lifetime	implemented	-	-

@@ -4048,7 +4048,7 @@ void Diplomatic::Initialize(GameCore::Player::Instance * pPlayer) {
     m_partnerActionWorth.edit().clear();
     m_partnerActionWorth.edit().resize(64);
     const auto* context = Context::Globals::GetContext();
-    if (!pPlayer->game || !context || &context->stream.game != pPlayer->game) return;
+    if (!pPlayer->game || !context || &context->GetStream().game != pPlayer->game) return;
     for (int i = 0; i < 64; ++i) {
         states[i].Initialize(GetPlayerId(), PlayerTypes{i}, true);
         if (Context::Globals::GetDefinitions()) {

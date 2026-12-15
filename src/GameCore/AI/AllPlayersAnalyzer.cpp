@@ -23,7 +23,7 @@ bool AllPlayersAnalyzer::GetNext(GameModifierAnalysis& analysis) const {
     while (index.IteratorIndex < 64) {
         const int id = index.IteratorIndex++;
         if (analysis.Opponent != PlayerTypes{-1} && analysis.Player && analysis.Player->GetID() != id) continue;
-        const auto& game = Context::Globals::GetContext()->stream.game;
+        const auto& game = Context::Globals::GetContext()->GetStream().game;
         const auto* player = game.GetPlayer(id);
         if (!player || !game.turn_state(id).IsAlive()) continue;
         analysis.Player = player;

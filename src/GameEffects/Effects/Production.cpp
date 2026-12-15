@@ -139,7 +139,7 @@ void ChangePromotion(GameCore::City::BuildQueue& queue, const std::string& tag, 
         const auto type = GameCore::UnitTypes(row->GetCollectionIndex());
         const auto* name = row->GetPromotionClass();
         if (!name || tag != name) continue;
-        const auto& game = Bound(GameCore::Context::Globals::GetContext()).stream.game;
+        const auto& game = Bound(GameCore::Context::Globals::GetContext()).GetStream().game;
         const auto& manager = Bound(GameCore::Unit::Manager::Get(Bound(game.components)));
         if (manager.GetEra(row.get()) == era || era == GameCore::EraTypes(-1))
             queue.ChangeProductionModifier(type, amount);

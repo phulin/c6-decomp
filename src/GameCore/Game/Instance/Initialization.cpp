@@ -5,6 +5,7 @@
 
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
 #include <algorithm>
@@ -83,11 +84,25 @@ Instance::Instance(Simulation::Components::Context& context, Simulation::Compone
 
 namespace Simulation::Components {
 
+GameCore::Map::Instance& Game::BindMap(GameCore::Map::IInstance& grid, const Wonders::World& land) {
+    if (!state || state->game.map_instance || map)
+        throw std::logic_error("bind the game map before creating map components");
+    auto& game = state->game;
+    game.map = &grid;
+    auto live = std::make_unique<GameCore::Map::Instance>(grid, land, parent.sync);
+    if (live->GetGame() != this)
+        throw std::invalid_argument("map placement belongs to another game");
+    m_pkMap = std::move(live);
+    game.map_instance = m_pkMap.get();
+    return *m_pkMap;
+}
+
 // Linux XP2 RVA 0x2660a70
 Game::~Game() {
     analysis.reset();
     players.SetInstance(nullptr);
     base_player_manager.reset();
+    m_pkMap.reset();
     map.reset();
     global_ai_service.reset();
     victory.reset();

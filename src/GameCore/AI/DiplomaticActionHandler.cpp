@@ -271,7 +271,7 @@ void DiplomaticActionHandler::Uninitialize() {
 // Linux XP2 RVA 0x2085ad0
 void DiplomaticActionHandler::Execute(const uint32_t nThreadID) {
     if (!IsInitialized()) return;
-    const auto& game = Context::Globals::GetContext()->stream.game;
+    const auto& game = Context::Globals::GetContext()->GetStream().game;
     const auto& owner = game.players.at(int(m_owner));
     const auto discount = [&] {
         return owner.grand_strategic_ai ? owner.GetGrandStrategicAI().GetPlayerDiscount()
@@ -316,7 +316,7 @@ GameCore::FixedPoint DiplomaticActionHandler::Desirability(GameCore::AI::Diploma
     if (!IsInitialized()) return {};
     if (!m_evaluators->MustReevaluate(action) && action != DiplomaticActions{-1})
         return m_desirability[unsigned(action)];
-    const auto& game = Context::Globals::GetContext()->stream.game;
+    const auto& game = Context::Globals::GetContext()->GetStream().game;
     const auto& owner = game.players.at(int(m_owner));
     const auto& opponent = game.players.at(int(m_opponent));
     int extra = -1;
@@ -330,7 +330,7 @@ GameCore::FixedPoint DiplomaticActionHandler::Cost(GameCore::AI::DiplomaticActio
     if (!IsInitialized()) return {};
     if (!m_evaluators->MustReevaluate(action) && action != DiplomaticActions{-1})
         return m_cost[unsigned(action)];
-    const auto& game = Context::Globals::GetContext()->stream.game;
+    const auto& game = Context::Globals::GetContext()->GetStream().game;
     const auto& owner = game.players.at(int(m_owner));
     const auto& opponent = game.players.at(int(m_opponent));
     int extra = -1;
@@ -476,7 +476,7 @@ void DiplomaticActionHandler::DesirabilityEvaluator::Initialize(GameCore::AI::Di
 
 // Linux XP2 RVA 0x2085c00
 void DiplomaticActionHandler::DesirabilityEvaluator::Evaluate() {
-    const auto& game = Context::Globals::GetContext()->stream.game;
+    const auto& game = Context::Globals::GetContext()->GetStream().game;
     const auto& owner = game.players.at(int(m_parent->m_owner));
     const auto& opponent = game.players.at(int(m_parent->m_opponent));
     const auto& ai = owner.GetDiplomaticAI();

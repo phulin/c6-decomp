@@ -16223,8 +16223,8 @@ GameCore::FixedPoint ValueManager::WarCost(GameCore::FixedPoint discountRate, in
     cost += FixedPoint{multiply(difference, strength > enemy ? 1 : 2)};
 
     const auto* context = Context::Globals::GetContext();
-    if (context && &context->stream.game == player.game) {
-        for (const auto* deal : context->stream.deals.GetPlayerDeals(player.GetID())) {
+    if (context && &context->GetStream().game == player.game) {
+        for (const auto* deal : context->GetStream().deals.GetPlayerDeals(player.GetID())) {
             if (!deal || deal->GetOtherPlayer(player.GetID()) != int(opponent)) continue;
             for (const auto& item : deal->GetItems()) {
                 if (!item || item->IsExpired()) continue;

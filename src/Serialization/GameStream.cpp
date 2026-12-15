@@ -82,7 +82,8 @@ void GameStream::Uninitialize() {
     auto* state = OwnedState(game);
     if (state) state->map_initialized.Unsubscribe();
     else run(unsubscribe_map);
-    game.effects.Run(Step::uninitialize_global_ai);
+    if (game.components && game.components->HasGlobalAi()) game.components->GetGlobalAi().Uninitialize();
+    else game.effects.Run(Step::uninitialize_global_ai);
     if (game.victory) game.victory->Uninitialize();
     else run(uninitialize_victory);
     if (game.components && game.components->analysis) game.components->EditAnalysisManager().Uninitialize();
@@ -106,8 +107,8 @@ void GameStream::Uninitialize() {
     game.UninitializePlayerManager();
     if (game.map_instance) game.map_instance->Uninitialize();
     else run(uninitialize_map);
-    if (game.components) game.components->rules->Uninitialize();
-    else run(uninitialize_rules);
+    if (!game.components) run(uninitialize_rules);
+    else if (game.components->rules) game.components->rules->Uninitialize();
     game.signals.reset();
     if (state) state->keyed_parameters.clear();
     else run(clear_keyed_parameters);
@@ -193,7 +194,7 @@ namespace {
 GameCore::AI::GlobalAi* activeGlobalAi(const GameStream& stream) {
     auto* context = GameCore::Context::Globals::GetContext();
     auto* active = GameCore::Context::Globals::GetGame();
-    if (!context || &context->stream.game != &stream.game || !active || !active->HasGlobalAi())
+    if (!context || &context->GetStream().game != &stream.game || !active || !active->HasGlobalAi())
         return nullptr;
     return &active->GetGlobalAi();
 }
@@ -663,15 +664,27 @@ using GameCore::Context::Globals;
 
 namespace GameCore::Context {
 
-// The simulator borrows the initializer and its configuration. Never leave a
-// borrowed manager or a current-context pointer referring to a destroyed owner.
+Instance::Instance() = default;
+
+Instance::Instance(Simulation::Initialization::GameStream& source) : host(&source) {
+    m_pkCapabilities.reset();
+}
+
+Simulation::Initialization::GameStream& Instance::GetStream() const {
+    if (game_stream) return *game_stream;
+    if (!host) throw std::logic_error("context has no game bindings");
+    return *host;
+}
+
 void Instance::DetachCapabilities() {
-    auto& bound = stream.game.capability_manager;
+    if (!host) return;
+    auto& bound = host->game.capability_manager;
     if (m_pkCapabilities && bound == m_pkCapabilities.get()) bound = previous_capabilities;
     previous_capabilities = nullptr;
 }
 
 Instance::~Instance() {
+    if (m_pkGame) ReleaseGame(true);
     DetachCapabilities();
     if (Globals::ms_pkCurrentContext == this) {
         Globals::ms_pkCurrentContext = nullptr;
@@ -687,6 +700,7 @@ void Instance::SetLoadingState(bool value) { loading = value; }
 
 // Linux XP2 RVA 0x290caa0
 void Instance::InitializeExistingGame() {
+    auto& stream = GetStream();
     if (scripting) {
         stream.run(Simulation::Initialization::RestoreStep::startup_scripts);
         stream.game.effects.Run(Simulation::Initialization::Step::load_gameplay_scripts);
@@ -886,7 +900,7 @@ Simulation::Initialization::Id Instance::Write(std::ostream& out) const {
     Simulation::MessageStream::Write(out, Simulation::Initialization::Id{5});
     Simulation::Initialization::write_metadata(out, MakeMetaData());
     indices.SaveVersion(out);
-    out << stream;
+    out << GetStream();
     trailers.WriteTutorial(out);
     trailers.WriteAchievements(out);
     return 0;
@@ -904,8 +918,8 @@ Simulation::Initialization::Id Instance::Read(std::istream& in) {
         if (!result) {
             if (version >= 4) indices.LoadVersion(in);
             else indices.SetNoVersion();
-            if (version <= 1) stream.read(Simulation::Initialization::GameRecord::legacy_configuration, in);
-            in >> stream;
+            if (version <= 1) GetStream().read(Simulation::Initialization::GameRecord::legacy_configuration, in);
+            in >> GetStream();
             trailers.ReadTutorial(in);
             if (version >= 3) trailers.ReadAchievements(in);
             InitializeExistingGame();
@@ -918,30 +932,22 @@ Simulation::Initialization::Id Instance::Read(std::istream& in) {
 
 // Linux XP2 RVA 0x24264d0
 const GameCore::Configuration::Game::Instance & Instance::GetConfiguration() {
-    return stream.game.config;
+    return GetStream().game.config;
 }
 
 // Linux XP2 RVA 0x263d890
 GameCore::Configuration::Game::Instance & Instance::EditConfiguration() {
-    return stream.game.config;
+    return GetStream().game.config;
 }
 
-// XP2 pending 0x27226b0
+// Linux XP2 RVA 0x27226b0
 const GameCore::Game::Instance * Instance::GetGame() const {
-    /* XP2 assembly
-    0x27226b0: mov    rax,QWORD PTR [rdi+0x28]
-    0x27226b4: ret
-    */
-    ::xp2::unimplemented(0x27226b0);
+    return m_pkGame.get();
 }
 
-// XP2 pending 0x2906890
+// Linux XP2 RVA 0x2906890
 GameCore::Game::Instance * Instance::GetGame() {
-    /* XP2 assembly
-    0x2906890: mov    rax,QWORD PTR [rdi+0x28]
-    0x2906894: ret
-    */
-    ::xp2::unimplemented(0x2906890);
+    return m_pkGame.get();
 }
 
 // XP2 pending 0x290c000
@@ -1348,8 +1354,7 @@ void Instance::Uninitialize() {
     */
     if (!m_Initialized) return;
     m_Initialized = false;
-    Globals::ms_pkCurrentGame = nullptr;
-    Globals::ms_pkParameters = nullptr;
+    ReleaseGame(true);
     m_pGameplayDatabase.reset();
     m_pConfigurationDatabase.reset();
 }
@@ -1632,33 +1637,14 @@ const GameCore::Tag::Repository * Instance::GetTags() const {
     return m_pkTags.get();
 }
 
-// XP2 pending 0x290c9f0
+// Linux XP2 RVA 0x290c9f0
 void Instance::SetConfiguration(const ::Data::TypedVariantMap & kSourceConfig) {
-    /* XP2 assembly
-    0x290c9f0: push   rbp
-    0x290c9f1: push   rbx
-    0x290c9f2: push   rax
-    0x290c9f3: mov    rbx,rdi
-    0x290c9f6: add    rbx,0xd40
-    0x290c9fd: mov    rdi,rbx
-    0x290ca00: call   1f6fab0 <GameCore::Configuration::Game::Instance::operator=(Data::TypedVariantMap const&)@plt>
-    0x290ca05: xor    ebp,ebp
-    0x290ca07: nop    WORD PTR [rax+rax*1+0x0]
-    0x290ca10: mov    rdi,rbx
-    0x290ca13: mov    esi,ebp
-    0x290ca15: call   1f72ff0 <GameCore::Configuration::Game::Instance::GetPlayerConfiguration(unsigned int) const@plt>
-    0x290ca1a: add    ebp,0x1
-    0x290ca1d: cmp    ebp,0x40
-    0x290ca20: jne    290ca10
-    0x290ca22: add    rsp,0x8
-    0x290ca26: pop    rbx
-    0x290ca27: pop    rbp
-    0x290ca28: ret
-    */
-    ::xp2::unimplemented(0x290c9f0);
+    auto& config = EditConfiguration();
+    config = kSourceConfig;
+    for (unsigned i = 0; i < 64; ++i) (void)config.GetPlayerConfiguration(i);
 }
 
-// XP2 pending 0x290ca30
+// Linux XP2 RVA 0x290ca30
 bool Instance::InitializeNewGame(const ::Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults) {
     /* XP2 assembly
     0x290ca30: push   rbp
@@ -1695,7 +1681,15 @@ bool Instance::InitializeNewGame(const ::Data::TypedVariantMap * pkSourceConfig,
     0x290ca96: pop    rbp
     0x290ca97: ret
     */
-    ::xp2::unimplemented(0x290ca30);
+    (void)pkResults; // The initializer reports errors through the host.
+    if (!m_pkGame) return false;
+    if (pkSourceConfig) SetConfiguration(*pkSourceConfig);
+    auto& stream = GetStream();
+    using Simulation::Initialization::RestoreStep;
+    if (scripting && stream.run) stream.run(RestoreStep::startup_scripts);
+    if (!stream.game.InitializeNewGame()) return false;
+    if (achievements && stream.run) stream.run(RestoreStep::startup_achievements);
+    return true;
 }
 
 // XP2 pending 0x290cd10
@@ -1951,14 +1945,43 @@ void Instance::StartupGame() {
     0x290cfb8: mov    rdi,rbx
     0x290cfbb: call   1f76d40 <_Unwind_Resume@plt>
     */
+    LoadCatalogs();
+    if (m_pkGame) return;
+
+    m_pkGame.reset(CreateGame());
+    Globals::ms_pkCurrentGame = m_pkGame.get();
+    try {
+        auto& owner = *m_pkGame->components;
+        auto& state = *owner.state;
+        auto& game = state.game;
+        if (!game.map) game.map = host->game.map;
+        if (!game.messages) game.messages = host->game.messages;
+        // Copy the host's stream services, never its roster, RNG or map owner.
+        // Bind a live map catalog to GetStream() after each new map is created.
+        game_stream.emplace(game, host->turns, state.pause, host->deals,
+                            host->players, host->write, host->read,
+                            host->run, host->leader_type);
+        GameCore::Rules::Manager::Create(owner);
+        owner.RegisterComponents();
+        owner.CreateComponents();
+        Globals::ms_pkParameters = &owner.GetParameters();
+    } catch (...) {
+        ReleaseGame(false);
+        throw;
+    }
+}
+
+void Instance::LoadCatalogs() {
     auto* db = m_pGameplayDatabase.get();
+    if (!db) throw std::logic_error("game catalogs require a gameplay database");
     m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     auto rules = Simulation::Initialization::ReadCapabilities(*db);
     auto manager = std::make_unique<GameCore::Game::Capabilities::Manager>(&rules);
-    auto& bound = stream.game.capability_manager;
+    auto& bound = host->game.capability_manager;
     if (!m_pkCapabilities) previous_capabilities = bound;
     if (bound) manager->engine = bound->engine;
     bound = manager.get();
+    if (game_stream) game_stream->game.capability_manager = manager.get();
     m_pkCapabilities = std::move(manager);
     m_pkTags = std::make_unique<GameCore::Tag::Repository>(Simulation::Initialization::ReadTags(*db));
     m_pkDefinitions->Initialize(db);
@@ -2189,6 +2212,19 @@ void Instance::RegisterAutoArchiveTypes() {
     ::xp2::unimplemented(0x290cfc0);
 }
 
+void Instance::ReleaseGame(bool release_rules_first) {
+    if (m_pkGame) {
+        auto& owner = *m_pkGame->components;
+        if (release_rules_first) GameCore::Rules::Manager::Set(owner, nullptr);
+        if (game_stream) game_stream->Uninitialize();
+        if (!release_rules_first) GameCore::Rules::Manager::Set(owner, nullptr);
+        m_pkGame.reset();
+        game_stream.reset();
+    }
+    Globals::ms_pkCurrentGame = nullptr;
+    Globals::ms_pkParameters = nullptr;
+}
+
 // Linux XP2 RVA 0x290d380
 void Instance::ShutdownGame() {
     /* XP2 assembly
@@ -2285,51 +2321,17 @@ void Instance::ShutdownGame() {
     0x290d4ff: pop    r14
     0x290d501: jmp    1f09300 <FAutoArchive_ShutdownClassNameMap()@plt>
     */
-    Globals::ms_pkCurrentGame = nullptr;
-    Globals::ms_pkParameters = nullptr;
+    ReleaseGame(false);
     m_pkDefinitions.reset();
     DetachCapabilities();
     m_pkCapabilities.reset();
     m_pkTags.reset();
 }
 
-// XP2 pending 0x290d510
+// Linux XP2 RVA 0x290d510
 GameCore::Game::Instance * Instance::CreateGame() {
-    /* XP2 assembly
-    0x290d510: push   rbp
-    0x290d511: push   r14
-    0x290d513: push   rbx
-    0x290d514: mov    rbp,rdi
-    0x290d517: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x290d51c: mov    r14d,eax
-    0x290d51f: lea    rdx,[rip+0x621c15]        # 2f2f13b <typeinfo name for GameCore::Context::Instance+0x7b>
-    0x290d526: mov    edi,0x2b0
-    0x290d52b: mov    ecx,0x26b
-    0x290d530: mov    r8d,0x33
-    0x290d536: xor    r9d,r9d
-    0x290d539: mov    esi,r14d
-    0x290d53c: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x290d541: mov    rbx,rax
-    0x290d544: mov    rdi,rbx
-    0x290d547: mov    rsi,rbp
-    0x290d54a: call   1e6ef00 <GameCore::Game::Instance::Instance(GameCore::Context::Instance*)@plt>
-    0x290d54f: mov    rax,rbx
-    0x290d552: pop    rbx
-    0x290d553: pop    r14
-    0x290d555: pop    rbp
-    0x290d556: ret
-    0x290d557: mov    rbp,rax
-    0x290d55a: lea    rdx,[rip+0x621bda]        # 2f2f13b <typeinfo name for GameCore::Context::Instance+0x7b>
-    0x290d561: mov    ecx,0x26b
-    0x290d566: mov    r8d,0x33
-    0x290d56c: xor    r9d,r9d
-    0x290d56f: mov    rdi,rbx
-    0x290d572: mov    esi,r14d
-    0x290d575: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x290d57a: mov    rdi,rbp
-    0x290d57d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x290d510);
+    auto& source = GetStream().game;
+    return new Simulation::Components::Game(*this, {}, source.config, source.map_random, source.effects);
 }
 
 // XP2 pending 0x290d590

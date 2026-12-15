@@ -538,7 +538,11 @@ Id Map::RegisterComponent(const char* name, MapFactory create) {
 namespace {
 MapFactory ResolveRoute(Game& game) {
     if (game.resolve_map) return game.resolve_map("Route");
-    if (!game.state || !game.state->game.map_instance) return {};
+    if (!game.state || !game.state->game.map_instance) {
+        return [](GameCore::Map::IInstance* registry) {
+            return std::make_unique<GameCore::Map::Route::Manager>(*registry, Simulation::Routes::Layers{});
+        };
+    }
     return [&game](GameCore::Map::IInstance*) {
         return GameCore::Map::Route::Manager::CreateComponent(game.state->game.map_instance);
     };
@@ -878,7 +882,7 @@ void Instance::RegisterComponents() {
         "APPEAL", "BUILDINGS", "CITIES", "CIVICS", "CIVILIZATIONS", "COMBAT", "DIPLOMACY",
         "DISTRICTS", "ECONOMIC", "ERA", "ESPIONAGE", "GOVERNMENTS", "IMPROVEMENT", "MOVEMENT",
         "PLACEMENT", "PLAYERS", "RELIGIONS", "TECHS", "UNITS", "YIELDS"})
-        rules->Register(name, resolve(Simulation::Components::Group::rule, name));
+        rules->Register(name, resolve ? resolve(Simulation::Components::Group::rule, name) : Simulation::Components::Factory{});
 }
 
 } // namespace GameCore::XP2::Game
@@ -932,7 +936,11 @@ namespace Simulation::Components {
 
 // Linux XP2 RVA 0x2660c10
 void Game::CreateComponents() {
-    parameters_service = resolve(Group::service, "GlobalParameters")();
+    auto service = [this](std::string_view name) {
+        auto create = resolve ? resolve(Group::service, name) : Factory{};
+        return create ? create() : nullptr;
+    };
+    parameters_service = service("GlobalParameters");
     for (const auto& entry : m_kComponentRegistry) {
         auto* instance = entry.m_kCreator();
         AddComponent(instance, entry.m_szID.c_str());
@@ -950,10 +958,10 @@ void Game::CreateComponents() {
     map = CreateMap();
     map->RegisterComponents();
     map->CreateComponents();
-    global_ai_service = resolve(Group::service, "GlobalAi")();
-    victory = resolve(Group::service, "VictoryManager")();
-    analysis = resolve(Group::service, "Analysis")();
-    summary = resolve(Group::service, "GameSummary")();
+    global_ai_service = service("GlobalAi");
+    victory = service("VictoryManager");
+    analysis = service("Analysis");
+    summary = service("GameSummary");
     manager.CreateComponents();
 }
 
@@ -1023,7 +1031,7 @@ namespace Simulation::Components {
 namespace {
 const PlayerManager* emergency_players() {
     const auto* context = GameCore::Context::Globals::GetContext();
-    const auto* game = context ? context->stream.game.components : nullptr;
+    const auto* game = context ? context->GetStream().game.components : nullptr;
     return game && game->players.HasInstance() ? game->players.Get() : nullptr;
 }
 

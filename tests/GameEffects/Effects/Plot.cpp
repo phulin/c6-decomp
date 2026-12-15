@@ -489,7 +489,7 @@ void stock(const char* path) {
     auto& context = f.catalog.context;
     context.m_pkDefinitions.reset();
     context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
-    context.StartupGame();
+    context.LoadCatalogs();
     {
         Collections::City city{f.objects.MakeObject(&f.city), f.city.key};
         Collections::Player player{f.objects.MakeObject(&f.game.players[0]), 0};

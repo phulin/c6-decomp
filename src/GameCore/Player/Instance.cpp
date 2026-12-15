@@ -361,7 +361,7 @@ void Instance::InitializePostLoad() {
                 grants.game.IsBarbarian(GetID()) || grants.game.IsFreeCities(GetID())))
                 grand_strategic_ai->InitializePostLoad();
             else if (step == religious && active && active->HasGlobalAi() && context &&
-                     &context->stream.game == &grants.game && !active->GetGlobalAi().GetReligiousManager().empty() &&
+                     &context->GetStream().game == &grants.game && !active->GetGlobalAi().GetReligiousManager().empty() &&
                      GetReligiousAI().GetOwner() == PlayerTypes{GetID()})
                 GetReligiousAI().InitializePostLoad();
             else if (step == control && ai_control && ai_control->owner == this && ai_control->IsInitialized())
@@ -1242,7 +1242,7 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
             break;
         case Kind::wmds: {
             const auto* context = GameCore::Context::Globals::GetContext();
-            if (player.m_pkWMDs && context && &context->stream.game == this && context->GetDefinitions())
+            if (player.m_pkWMDs && context && &context->GetStream().game == this && context->GetDefinitions())
                 player.EditWMDs().Initialize(&player);
             break;
         }

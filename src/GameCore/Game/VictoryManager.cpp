@@ -653,7 +653,7 @@ bool GameVictoryEnabled::OnInitialize(const RequirementParameters& p) {
     if (!Globals::GetContext() || !Globals::GetDefinitions()) return false;
     const auto hash = ArgumentProcessor(p).GetDefinitionHash(
         "VictoryType", GameCore::Definitions::GetVictoryDefinitions(), 0);
-    const auto& game = Globals::GetContext()->stream.game;
+    const auto& game = Globals::GetContext()->GetStream().game;
     SetState(Simulation::Victory::Enabled(hash ? game.GetVictoryManager() : nullptr, hash));
     return true;
 }

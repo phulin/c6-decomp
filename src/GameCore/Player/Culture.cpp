@@ -2505,7 +2505,7 @@ bool Culture::HasCivicsFor(GameCore::BuildingTypes type) const {
     const auto hash = GameCore::Utilities::MakeHash(row->GetPrereqCivic());
     for (const auto& civic : civics) {
         if (Simulation::Civics::BuildingCivicMatches(*civic, hash)) {
-            const auto& game = GameCore::Context::Globals::GetContext()->stream.game;
+            const auto& game = GameCore::Context::Globals::GetContext()->GetStream().game;
             return HasCivic(*GameCore::Game::Culture::Get(*game.components), Simulation::Civics::CivicId(civic->GetCollectionIndex()));
         }
     }
@@ -2534,7 +2534,7 @@ bool Culture::HasCivicsFor(GameCore::DistrictTypes type) const {
     const auto hash = GameCore::Utilities::MakeHash(row->GetPrereqCivic());
     for (const auto& civic : civics) {
         if (Simulation::Civics::DistrictCivicMatches(*civic, hash)) {
-            const auto& game = GameCore::Context::Globals::GetContext()->stream.game;
+            const auto& game = GameCore::Context::Globals::GetContext()->GetStream().game;
             return HasCivic(*GameCore::Game::Culture::Get(*game.components), Simulation::Civics::CivicId(civic->GetCollectionIndex()));
         }
     }

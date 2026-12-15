@@ -135,8 +135,8 @@ GameCore::Diplomacy::Deal::Manager& ProposalManager(const GameCore::Player::Inst
     const auto* state = owner.game->player_lifecycle.diplomacy;
     if (state && state->contacts.sessions.deal_manager) return *state->contacts.sessions.deal_manager;
     auto* context = GameCore::Context::Globals::GetContext();
-    if (!context || &context->stream.game != owner.game) throw std::logic_error("missing proposal manager");
-    return context->stream.deals;
+    if (!context || &context->GetStream().game != owner.game) throw std::logic_error("missing proposal manager");
+    return context->GetStream().deals;
 }
 
 void OfferDeal(GameCore::Player::Instance& owner, const GameCore::Player::Instance& opponent,

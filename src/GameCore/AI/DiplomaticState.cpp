@@ -82,7 +82,7 @@ void DiplomaticState::ChangeState(int stateIndex, bool fromLoad) {
         m_transitions.back().Initialize(transition->GetCollectionIndex(), m_allowedActions);
     }
 
-    auto& game = Context::Globals::GetContext()->stream.game;
+    auto& game = Context::Globals::GetContext()->GetStream().game;
     const auto level = [&](PlayerTypes id) {
         return game.config.GetPlayerConfiguration(static_cast<unsigned>(id)).GetCivilizationLevelTypeID();
     };
@@ -369,7 +369,7 @@ void DiplomaticState::Initialize(GameCore::PlayerTypes owner, GameCore::PlayerTy
 
     const auto* context = Context::Globals::GetContext();
     if (!context || !Context::Globals::GetDefinitions()) return;
-    const auto& game = context->stream.game;
+    const auto& game = context->GetStream().game;
     const auto id = static_cast<unsigned>(owner);
     if (id >= game.players.size()) return;
     const auto* level = Definitions::GetCivilizationLevelDefinitions().Find(game.players[id].GetLevel(game.config));

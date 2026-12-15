@@ -87,7 +87,7 @@ GameCore::AI::EspionageManager & EspionageManager::operator=(GameCore::AI::Espio
 
 // Linux XP2 RVA 0x20b9500
 void EspionageManager::Initialize() {
-    auto& players = Context::Globals::GetContext()->stream.game.GetPlayerManager();
+    auto& players = Context::Globals::GetContext()->GetStream().game.GetPlayerManager();
     m_aPlayerEspionage.reserve(players.GetWasEverAliveCount());
     for (const auto* group : {&players.GetAliveMajors(), &players.GetAliveMinors(),
                               &players.GetAliveFreeCities(), &players.GetAliveBarbarians()}) {
@@ -122,7 +122,7 @@ const GameCore::AI::Espionage & EspionageManager::GetEspionageAi(GameCore::Playe
 
 // Linux XP2 RVA 0x20b99e0
 GameCore::AI::Espionage & EspionageManager::AddEspionageAi(GameCore::PlayerTypes player) {
-    auto& players = Context::Globals::GetContext()->stream.game.GetPlayerManager();
+    auto& players = Context::Globals::GetContext()->GetStream().game.GetPlayerManager();
     const int id = static_cast<int>(player);
     if (static_cast<unsigned>(id) > players.scratch_id || !players.GetPlayer(id)) {
         if (empty()) throw std::logic_error("espionage AI roster is empty");

@@ -3491,7 +3491,7 @@ bool CityManager::DestroyCityBuildAi(FAutoArchiveHeader& destroyArchive) {
     auto* context = Context::Globals::GetContext();
     if (!context || int(key.GetPlayer()) < 0 || int(key.GetPlayer()) > Simulation::Initialization::Initializer::scratch_id)
         return false;
-    auto* player = context->stream.game.GameGetPlayer(int(key.GetPlayer()));
+    auto* player = context->GetStream().game.GameGetPlayer(int(key.GetPlayer()));
     auto* manager = player ? player->GetCityManager() : nullptr;
     auto* build = manager ? manager->Find(key.GetID()) : nullptr;
     if (!build) return false;

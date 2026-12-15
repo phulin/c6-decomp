@@ -1433,7 +1433,7 @@ bool StartingGrants::InitializeUnit(GameCore::Unit::Instance& unit, bool starts_
     const auto* definition = unit.GetDefinition(*this);
     // Detached rosters and scratch games must not read another session's role cache.
     const auto* context = GameCore::Context::Globals::GetContext();
-    if (definition && context && &context->stream.game == &game)
+    if (definition && context && &context->GetStream().game == &game)
         unit.ai_type = int(GameCore::AI::UnitProduction::DefaultUnitAi(GameCore::UnitTypes(unit.GetType())));
     unit.military_formation = definition && definition->combat > 0 ? 0 : -1;
     unit.health = {.owner = unit.owner, .id = unit.id};

@@ -79,7 +79,7 @@ void DiplomaticTransition::EvaluateTransition() {
     else if (m_hasRequiredMin) m_mustTransition = score <= m_requiredMin;
     else m_mustTransition = m_condition != nullptr;
     if (m_condition) {
-        auto& game = Context::Globals::GetContext()->stream.game;
+        auto& game = Context::Globals::GetContext()->GetStream().game;
         const auto& owner = game.players.at(static_cast<unsigned>(m_playerDiplomacy->GetPlayerId()));
         const auto& other = game.players.at(static_cast<unsigned>(m_opponentPlayer));
         if (!(*m_condition)(owner, other)) {
@@ -108,7 +108,7 @@ void DiplomaticTransition::EvaluateTransition() {
 // Linux XP2 RVA 0x2095bc0
 bool DiplomaticTransition::RunTransitionScript() {
     if (!m_playerDiplomacy) return false;
-    auto& game = Context::Globals::GetContext()->stream.game;
+    auto& game = Context::Globals::GetContext()->GetStream().game;
     auto& owner = game.players.at(static_cast<unsigned>(m_playerDiplomacy->GetPlayerId()));
     const auto& opponent = game.players.at(static_cast<unsigned>(m_opponentPlayer));
     if (!m_transition) return true;

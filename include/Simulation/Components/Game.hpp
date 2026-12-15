@@ -10,6 +10,8 @@
 #include <vector>
 
 namespace GameCore { class Random; }
+namespace GameCore::Map { struct Instance; }
+namespace Simulation::Wonders { struct World; }
 namespace GameCore::Configuration::Game { struct Instance; }
 namespace Simulation::Initialization { struct Effects; struct GameState; }
 namespace GameCore::Rules { struct Manager; }
@@ -70,6 +72,9 @@ struct Game : GameCore::Game::Instance {
     PlayerSlot players;
     std::unique_ptr<PlayerManager> base_player_manager;
     std::unique_ptr<Map> map;
+    // The registry and the live map both belong to this game.
+    std::unique_ptr<GameCore::Map::Instance> m_pkMap;
+    GameCore::Map::Instance& BindMap(GameCore::Map::IInstance&, const Wonders::World&);
     std::unique_ptr<Component> parameters_service, global_ai_service, victory, analysis, summary;
 
     Hash name_manager_index = UINT32_MAX, name_manager_hash = 0;

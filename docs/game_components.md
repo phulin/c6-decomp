@@ -2,6 +2,32 @@
 
 [Function records](functions/game_components.tsv) · [Game registry](../include/GameCore/Game/Instance.hpp) · [Rules](../include/GameCore/Rules/Manager.hpp) · [Tests](../tests/GameCore/Game/Components.cpp)
 
+## Context ownership
+
+The [context](functions/context_catalog.tsv) owns the game returned by its
+virtual factory. The Linux XP2 context uses slot `0xa0` for `CreateGame`.
+Startup publishes that game, creates the rules manager, calls
+`RegisterComponents` and `CreateComponents` through game slots `0x20` and
+`0x28`, then publishes the fixed parameters. A second startup replaces the
+catalogs and refreshes the indices without constructing another game.
+Catalog-only probes call `LoadCatalogs` directly.
+
+Supply the configuration, map random stream, turn services, deal manager
+and record handlers through the host stream. The XP2 factory also accepts
+the component resolvers described below. For a concrete map, use
+`Game::BindMap` with the new game's placement and grid before map components
+are created. The game owns the resulting map. The placement, grid and
+other borrowed services must remain alive until shutdown. Bind the map
+catalog and other world-specific resources on `context.GetStream()` for
+each new game. A previous game's map catalog cannot be reused.
+
+`InitializeNewGame` and `Read` use the same game-owned roster, processor,
+archive and synchronous RNG. `ShutdownGame` uninitializes gameplay before
+releasing rules and destroying the game. The broader `Uninitialize` path
+releases rules first, then the game and finally both database handles.
+After either path, discard references into the old game and its stream.
+The host stream remains available to standalone consumers.
+
 ## Construct and release a game
 
 The five-argument constructor binds the component registry to one

@@ -3,6 +3,7 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "Simulation/Initialization/Types.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "Database/Interfaces.hpp"
 #include "GameCore/Definition/Repository.hpp"
 
@@ -124,8 +125,9 @@ struct ContextTrailers {
 
 namespace GameCore::Context {
 
-struct Instance {
-    Simulation::Initialization::GameStream& stream;
+struct Instance : Simulation::Components::Context {
+    explicit Instance(Simulation::Initialization::GameStream&);
+    [[nodiscard]] Simulation::Initialization::GameStream& GetStream() const;
     Simulation::Initialization::IndexSerializer indices{};
     bool scripting = true, achievements = true;
     bool loading = false;
@@ -134,10 +136,9 @@ struct Instance {
     bool m_Initialized = false;
     Connection m_pConfigurationDatabase{}, m_pGameplayDatabase{};
     std::unique_ptr<GameCore::Definition::Repository> m_pkDefinitions{};
-    std::unique_ptr<GameCore::Game::Capabilities::Manager> m_pkCapabilities{};
     std::unique_ptr<GameCore::Tag::Repository> m_pkTags{};
     GameCore::Game::Capabilities::Manager* previous_capabilities = nullptr;
-    ~Instance();
+    ~Instance() override;
     [[nodiscard]] bool IsLoading() const;
     void SetLoadingState(bool);
     void InitializeExistingGame();
@@ -149,9 +150,7 @@ struct Instance {
 public:
     const GameCore::Configuration::Game::Instance & GetConfiguration();
     GameCore::Configuration::Game::Instance & EditConfiguration();
-    // XP2 declaration 0x27226b0
     const GameCore::Game::Instance * GetGame() const;
-    // XP2 declaration 0x2906890
     GameCore::Game::Instance * GetGame();
     // XP2 declaration 0x290c000
     static void Construct();
@@ -173,24 +172,20 @@ public:
     const GameCore::Game::Capabilities::Manager * GetCapabilities() const;
     GameCore::Game::Capabilities::Manager * EditCapabilities();
     const GameCore::Tag::Repository * GetTags() const;
-    // XP2 declaration 0x290c9f0
-    // DWARF: void SetConfiguration(const Data::TypedVariantMap & kSourceConfig);
     void SetConfiguration(const ::Data::TypedVariantMap & kSourceConfig);
-    // XP2 declaration 0x290ca30
-    // DWARF: virtual bool InitializeNewGame(const Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults);
-    bool InitializeNewGame(const ::Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults);
+    virtual bool InitializeNewGame(const ::Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults);
     // XP2 declaration 0x290cd10
     GameCore::WorldBuilder::Manager & GetWorldBuilder();
     // XP2 declaration 0x290cd40
     bool RestoreVisualState();
     // XP2 declaration 0x290cd60
     bool InitializeVisualState();
-    void StartupGame();
+    void LoadCatalogs();
+    virtual void StartupGame();
     // XP2 declaration 0x290cfc0
     void RegisterAutoArchiveTypes();
-    void ShutdownGame();
-    // XP2 declaration 0x290d510
-    GameCore::Game::Instance * CreateGame();
+    virtual void ShutdownGame();
+    virtual GameCore::Game::Instance * CreateGame();
     // XP2 declaration 0x290d590
     GameCore::Tutorial::Instance * CreateTutorial();
     // XP2 declaration 0x290d610
@@ -208,7 +203,14 @@ public:
     // XP2 declaration 0x2da4dd0
     GameCore::Tutorial::Instance * GetTutorial();
 
+protected:
+    Instance();
+
 private:
+    Simulation::Initialization::GameStream* host = nullptr;
+    std::unique_ptr<GameCore::Game::Instance> m_pkGame;
+    mutable std::optional<Simulation::Initialization::GameStream> game_stream;
+    void ReleaseGame(bool release_rules_first);
     void DetachCapabilities();
 };
 

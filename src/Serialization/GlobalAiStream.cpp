@@ -278,7 +278,7 @@ void Espionage::readFields(Serialization::IStream& in) {
     version(in.bytes, 4);
     int owner;
     Simulation::Initialization::ReadPlayerID(in.bytes, owner);
-    m_player = Globals::GetContext()->stream.game.GetPlayerManager().GetPlayer(owner);
+    m_player = Globals::GetContext()->GetStream().game.GetPlayerManager().GetPlayer(owner);
     if (!m_player) throw std::invalid_argument("unresolved espionage AI owner");
     in >> m_priority.edit();
     readRows(in.bytes, m_analyses.edit(), [&](auto& row) { in >> row; });
@@ -324,7 +324,7 @@ void Religious::readFields(Serialization::IStream& in) {
     Serialization::ReadIndexHashArray(in.bytes, m_beliefAnalyzers.edit().data(), defs::GetBeliefDefinitions(),
         [&](std::istream&, auto& row) { in >> row; });
     InitializeBeliefAnalyzers();
-    auto& game = Globals::GetContext()->stream.game;
+    auto& game = Globals::GetContext()->GetStream().game;
     auto& handles = m_managedContracts.edit();
     handles.clear();
     const auto size = count(in.bytes);

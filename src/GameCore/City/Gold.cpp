@@ -320,7 +320,7 @@ void Gold::ChangeGoldFromCitizens(Simulation::Int delta) {
 // Linux XP2 RVA 0x2888100
 void Gold::SetUnitFaithPurchaseByTag(std::string& tag, bool enable) {
     const auto& units = Definitions::GetUnitDefinitions();
-    const auto* grants = Context::Globals::GetContext()->stream.game.grants;
+    const auto* grants = Context::Globals::GetContext()->GetStream().game.grants;
     const auto* heroes = Simulation::Heroes::ForTraining(grants);
     for (const auto& unit : units) {
         if (heroes && heroes->IsActive() && heroes->GetUnitHeroClassType(unit->GetCollectionIndex()) != -1)

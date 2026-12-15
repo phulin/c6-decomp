@@ -1,3 +1,4 @@
+#include "GameCore/XP2/Game/Instance.hpp"
 #include "GameCore/XP2/Context/Instance.hpp"
 #include "XP2/Types.hpp"
 
@@ -18,43 +19,14 @@ void Instance::Construct() {
     ::xp2::unimplemented(0x2d769b0);
 }
 
-// XP2 pending 0x2d769d0
+// Linux XP2 RVA 0x2d769d0
 GameCore::Game::Instance * Instance::CreateGame() {
-    /* XP2 assembly
-    0x2d769d0: push   rbp
-    0x2d769d1: push   r14
-    0x2d769d3: push   rbx
-    0x2d769d4: mov    rbp,rdi
-    0x2d769d7: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2d769dc: mov    r14d,eax
-    0x2d769df: lea    rdx,[rip+0x2175dc]        # 2f8dfc2 <typeinfo name for GameCore::Cache::Map::Feature::Manager* (GameCore::Map::IInstance*)+0x42>
-    0x2d769e6: mov    edi,0x2b0
-    0x2d769eb: mov    ecx,0x2b
-    0x2d769f0: mov    r8d,0x33
-    0x2d769f6: xor    r9d,r9d
-    0x2d769f9: mov    esi,r14d
-    0x2d769fc: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2d76a01: mov    rbx,rax
-    0x2d76a04: mov    rdi,rbx
-    0x2d76a07: mov    rsi,rbp
-    0x2d76a0a: call   1f02d70 <GameCore::XP2::Game::Instance::Instance(GameCore::Context::Instance*)@plt>
-    0x2d76a0f: mov    rax,rbx
-    0x2d76a12: pop    rbx
-    0x2d76a13: pop    r14
-    0x2d76a15: pop    rbp
-    0x2d76a16: ret
-    0x2d76a17: mov    rbp,rax
-    0x2d76a1a: lea    rdx,[rip+0x2175a1]        # 2f8dfc2 <typeinfo name for GameCore::Cache::Map::Feature::Manager* (GameCore::Map::IInstance*)+0x42>
-    0x2d76a21: mov    ecx,0x2b
-    0x2d76a26: mov    r8d,0x33
-    0x2d76a2c: xor    r9d,r9d
-    0x2d76a2f: mov    rdi,rbx
-    0x2d76a32: mov    esi,r14d
-    0x2d76a35: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2d76a3a: mov    rdi,rbp
-    0x2d76a3d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2d769d0);
+    auto& source = GetStream().game;
+    auto game = std::make_unique<GameCore::XP2::Game::Instance>(
+        *this, resolve, source.config, source.map_random, source.effects);
+    game->resolve_game = resolve_game;
+    game->resolve_map = resolve_map;
+    return game.release();
 }
 
 // XP2 pending 0x2d76a50

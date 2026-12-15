@@ -64,7 +64,7 @@ GameCore::Context::Instance * Globals::EditContext() {
 const GameCore::Map::Instance * Globals::GetMap() {
     const auto* context = GetContext();
     if (!context) return nullptr;
-    const auto& game = context->stream.game;
+    const auto& game = context->GetStream().game;
     return game.GetMap();
 }
 
@@ -74,7 +74,7 @@ GameCore::Map::Instance* Globals::EditMap() {
     if (game && game->components && game->components->state)
         return game->components->state->game.EditMap();
     auto* context = GetContext();
-    return context ? context->stream.game.EditMap() : nullptr;
+    return context ? context->GetStream().game.EditMap() : nullptr;
 }
 
 // Linux XP2 RVA 0x290b8c0
@@ -119,7 +119,7 @@ GameCore::Player::Instance& CurrentPlayer(PlayerTypes id) {
     auto* registry = game ? game->components : nullptr;
     auto* context = Globals::GetContext();
     auto* current = registry && registry->state ? &registry->state->game :
-                    context ? &context->stream.game : nullptr;
+                    context ? &context->GetStream().game : nullptr;
     if (!current) throw std::logic_error("no active player context");
     auto* player = current->GameGetPlayer(int(id));
     if (!player) throw std::logic_error("unallocated player slot");
@@ -298,7 +298,7 @@ bool Globals::IsShuttingDown() {
     if (!GetGame()) return true;
     // The active context owns the simulator's game lifecycle state.
     const auto* context = GetContext();
-    return context && context->stream.game.IsUninitializing();
+    return context && context->GetStream().game.IsUninitializing();
 }
 
 } // namespace GameCore::Context

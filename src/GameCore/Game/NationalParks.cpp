@@ -58,7 +58,7 @@ ParkData::ParkData() : founder{-1}, turn(-1) {}
 // Linux XP2 RVA 0x2a04a80
 ParkData::ParkData(PlayerTypes player, PlotCoord) : founder(player) {
     // XP2 ignores the coordinate. Only designation populates the diamond.
-    turn = Context::Globals::GetContext()->stream.game.GetCurrentGameTurn();
+    turn = Context::Globals::GetContext()->GetStream().game.GetCurrentGameTurn();
 }
 
 // Linux XP2 RVA 0x2a04b60

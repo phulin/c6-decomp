@@ -9,7 +9,7 @@ namespace Simulation::Modifiers {
 
 const GameCore::Player::Instance& CityEffectOwner(int owner) {
     const auto* context = GameCore::Context::Globals::GetContext();
-    const auto* player = context ? context->stream.game.GameGetPlayer(owner) : nullptr;
+    const auto* player = context ? context->GetStream().game.GameGetPlayer(owner) : nullptr;
     if (!player) throw std::logic_error("missing city effect owner");
     return *player;
 }

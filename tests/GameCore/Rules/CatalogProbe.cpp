@@ -87,7 +87,7 @@ void compare_catalog(const char* path) {
     Simulation::Test::DefinitionContext fixture;
     auto& context = fixture.context;
     context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(db.get()));
-    context.StartupGame();
+    context.LoadCatalogs();
     const auto& repo = *context.GetDefinitions();
 #define COLLECTION(Type, Names, Fields) \
     collection(#Type, Names, repo.Get##Type##Definitions(), []([[maybe_unused]] const auto& row) { Fields });

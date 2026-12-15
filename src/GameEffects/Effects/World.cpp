@@ -68,8 +68,8 @@ Initialization::Initializer* GameSession(GameEffects::GameReference game) {
     if (!game) return nullptr;
     if (game->components && game->components->state) return &game->components->state->game;
     auto* context = GameCore::Context::Globals::GetContext();
-    if (!context || context->stream.game.components != game->components) return nullptr;
-    return &context->stream.game;
+    if (!context || context->GetStream().game.components != game->components) return nullptr;
+    return &context->GetStream().game;
 }
 
 namespace {

@@ -369,7 +369,7 @@ void ConditionalTeams(Simulation::Test::ConstructionFixture& world, Player& play
     auto* prior = std::exchange(Globals::ms_pkCurrentGame, &active);
     auto& game = world.game;
     GameCore::Map::Instance map{world.map, world.world};
-    auto& context = Globals::GetContext()->stream.game;
+    auto& context = Globals::GetContext()->GetStream().game;
     auto* priorMap = std::exchange(context.map_instance, &map);
     const auto draws = world.gameplay.GetCallCount();
     const auto coastal = GameCore::Utilities::MakeHash("IsCoastalTarget");
@@ -506,7 +506,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     auto& sight = map.EditPlayerVisibility();
     auto& terrain = map.GetTerrainBuilder();
     game.map_instance = &map;
-    auto& contextGame = Globals::GetContext()->stream.game;
+    auto& contextGame = Globals::GetContext()->GetStream().game;
     contextGame.map_instance = &map;
     check(Globals::GetMap() == &map);
     auto& rows = const_cast<GameCore::Definition::UnitCollection&>(Globals::GetDefinitions()->GetUnitDefinitions());
@@ -1381,7 +1381,7 @@ void OpeningKnowledge() {
     sight.InitializePlayer(0);
     game.visibility = &sight;
     auto& view = sight.EditVisibility(0);
-    auto& contextGame = GameCore::Context::Globals::GetContext()->stream.game;
+    auto& contextGame = GameCore::Context::Globals::GetContext()->GetStream().game;
     contextGame.map_instance = game.map_instance = &map;
     Simulation::DistrictConstruction::World sites{world.world, {}};
     GameCore::Formation::Instance formation;

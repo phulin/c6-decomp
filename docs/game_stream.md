@@ -1,6 +1,6 @@
 # Linux XP2 game stream
 
-`Simulation::Initialization::GameStream` binds the [initializer](initialization.md), [turn processor](turn.md), pause state and [deals](deals.md) to the same gameplay state. Its stream operators cover the Game v22 record. `ContextStream` supplies the outer Context v5 record, metadata, index version and startup sequence. These are inner GameCore streams. The complete save container and the CLI snapshot format have separate owners.
+`Simulation::Initialization::GameStream` binds the [initializer](initialization.md), [turn processor](turn.md), pause state and [deals](deals.md) to the same gameplay state. Its stream operators cover the Game v22 record. `GameCore::Context::Instance` supplies the outer Context v5 record, metadata, index version and startup sequence. These are inner GameCore streams. The complete save container and the CLI snapshot format have separate owners.
 
 ## Bindings
 
