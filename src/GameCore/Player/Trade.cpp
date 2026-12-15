@@ -1,5 +1,6 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "../Trade/PlayerState.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
@@ -1875,23 +1876,24 @@ bool Manager::IsRouteAllowed(Simulation::Trade::CityID from, Simulation::Trade::
     const auto* a = FindCityTrade(from);
     const auto* b = FindCityTrade(to);
     if (!a || !b) return false;
-    const auto& source = players.at(from.owner);
-    const auto& target = players.at(to.owner);
+    const Simulation::Trade::PlayerState source{*this, from.owner};
+    const bool major = source.major();
     if (from.owner == to.owner) {
-        if (source.IsDomesticTradeDisabled()) return false;
+        if (source.trade.IsDomesticTradeDisabled()) return false;
     } else {
-        if (!source.met.contains(to.owner) || source.war.contains(to.owner)) return false;
-        if ((source.major || target.major) &&
-            (source.IsInternationalMajorsTradeDisabled() || target.IsInternationalMajorsTradeDisabled()))
+        if (!source.met(to.owner) || source.atWar(to.owner)) return false;
+        const Simulation::Trade::PlayerState target{*this, to.owner};
+        const bool other_major = target.major();
+        if ((major || other_major) &&
+            (source.trade.IsInternationalMajorsTradeDisabled() || target.trade.IsInternationalMajorsTradeDisabled()))
             return false;
-        if ((!source.major || !target.major) &&
-            (source.IsInternationalMinorsTradeDisabled() || target.IsInternationalMinorsTradeDisabled()))
+        if ((!major || !other_major) &&
+            (source.trade.IsInternationalMinorsTradeDisabled() || target.trade.IsInternationalMinorsTradeDisabled()))
             return false;
     }
-    if (!source.revealed.contains(a->plot) || (source.major && !source.revealed.contains(b->plot)))
-        return false;
+    if (!source.revealed(*a) || (major && !source.revealed(*b))) return false;
     if (HasOutgoingRoute(from, to)) return false;
-    return ignore_capacity || CountOutgoingRoutes(from.owner) < source.capacity;
+    return ignore_capacity || CountOutgoingRoutes(from.owner) < source.trade.GetOutgoingRouteCapacity();
 }
 
 // Linux XP2 RVA 0x2c08110

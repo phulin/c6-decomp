@@ -1,4 +1,6 @@
 #include "GameCore/Trade/Movement.hpp"
+#include "PlayerState.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -249,7 +251,11 @@ Simulation::Trade::Plot Manager::PathPlot(Simulation::PlotCoord location) const 
         result.domains = attributes.HasCityAttributes()
             ? std::optional<unsigned>{static_cast<unsigned>(attributes.valid_domains)} : std::nullopt;
         result.multiple_domains = attributes.HasCityAttributes() && attributes.AreAllDomainsValid(5);
-        if (attributes.purchased && live.district) result.district_city = *attributes.purchased;
+    }
+    result.district_city = Simulation::Trade::no_city;
+    if (live.district && live.district->instance) {
+        const auto& district = *live.district->instance;
+        result.district_city = {district.GetOwner(yields), district.GetCityID()};
     }
     if (world && GameCore::Context::Globals::GetMap() == world && GameCore::Context::Globals::GetDefinitions()) {
         if (live.improvement != -1) {
@@ -326,25 +332,20 @@ bool Movement::IsHardDomainTransition(const Simulation::Trade::Plot* from, const
 void MovementPathFinder::PathInitialize() {
     cache = {};
     cache.owner = owner;
-    const auto& player = game->players.at(cache.GetOwner());
+    const Simulation::Trade::PlayerState state{*game, cache.GetOwner()};
+    const auto& player = state.trade;
     cache.revealed = &player.revealed;
-    if (game->city_roster) {
-        const auto& state = game->city_roster->grants.game;
-        if (const auto* world = state.GetMap())
-            cache.visibility = &world->GetPlayerVisibility(owner);
-        else if (state.visibility && state.visibility->IsValid(owner))
-            cache.visibility = &state.visibility->GetVisibility(owner);
-    }
-    cache.human = player.human;
+    cache.visibility = state.visibility();
+    cache.human = state.human();
     cache.water = game->IsWaterRouteAllowed(owner);
     cache.land = game->IsLandRouteAllowed(owner, search.path.destination);
-    cache.major = player.major;
+    cache.major = state.major();
     cache.range = cache.land ? player.GetRouteRange(game->base_range) : 3;
     cache.land_refuel = cache.land ? player.GetLandRangeRefuel(game->land_refuel) : 3;
     cache.water_refuel = player.GetWaterRangeRefuel(game->water_refuel);
     cache.best_road = game->BestRoad();
     for (Simulation::Trade::Int other = 0; other < 64; ++other)
-        cache.war[other] = other != owner && player.war.contains(other);
+        cache.war[other] = state.atWar(other);
 }
 
 // Linux XP2 RVA 0x2c100d0

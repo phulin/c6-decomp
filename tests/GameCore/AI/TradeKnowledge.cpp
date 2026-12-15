@@ -7,6 +7,9 @@
 #include "GameCore/AI/Trade/TradeAiRecruiter.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
+#include "GameCore/Trade/Movement.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Formation/Instance.hpp"
@@ -320,10 +323,10 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     rules.yield_count = 3;
     rules.base_range = 6;
     for (int id : {0, 1}) rules.players[id].Initialize(id, true, {3, 2, 1});
-    rules.players[0].major = false;
-    // CanStartRoute validates the origin and subsequent domestic departures.
-    rules.players[0].revealed.insert(world.map.GetPlotIndex(world.city.GetLocation()));
-    rules.players[0].revealed.insert(world.map.GetPlotIndex({6, 6}));
+    auto& config = world.config.slots[0];
+    const auto level = std::exchange(config.level, Religion::minor_level);
+    const auto origin = world.map.GetPlotIndex(world.city.GetLocation());
+    sight.SetGroupRevealed(Visibility::combined, origin, true);
     // A live route needs terrain along its path, including unexplored plots.
     world.defs.terrains[0].movement_cost = 1;
     for (auto& plot : world.yields.plots)
@@ -366,6 +369,63 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     const auto foreign = observe(1, 43, {5, 7});
     const auto hidden = observe(1, 44, {6, 7});
     sight.SetGroupRevealed(Visibility::combined, world.map.GetPlotIndex({6, 7}), false);
+    {
+        auto& other = game.turn_state(1);
+        const auto allocated = std::exchange(other.valid, true);
+        const auto alive = std::exchange(other.alive, true);
+        GameCore::Player::Diplomacy diplomacy;
+        diplomacy.player = 0;
+        upkeep.diplomacy = &diplomacy;
+        const auto allowed = [&] { return rules.IsRouteAllowed(world.city.key, {1, 44}, true); };
+        rules.players[0].met.insert(1);
+        if (allowed()) throw std::runtime_error("live contact required");
+        diplomacy.met[1] = true;
+        if (!allowed()) throw std::runtime_error("minor may trade with unrevealed destination");
+        rules.players[0].revealed = {origin, world.map.GetPlotIndex({6, 7})};
+        sight.SetGroupRevealed(Visibility::combined, origin, false);
+        if (allowed()) throw std::runtime_error("live origin visibility required");
+        sight.SetGroupRevealed(Visibility::combined, origin, true);
+        config.level = Initialization::major;
+        if (allowed()) throw std::runtime_error("major requires revealed destination");
+        config.level = Religion::minor_level;
+        diplomacy.at_war[1] = true;
+        if (allowed()) throw std::runtime_error("live war blocks route");
+        GameCore::Game::DiplomaticRelations relations{2};
+        GameCore::Player::Diplomacy participants[2];
+        for (int id : {0, 1}) {
+            participants[id].player = id;
+            relations.players[id] = &participants[id];
+        }
+        GameCore::Diplomacy::Manager sessions;
+        Contact::Manager contacts{game, relations, sessions, 0};
+        Deals::Context context;
+        Diplomacy::WarContext wars{context};
+        Diplomacy::ProposalEffects proposals{wars};
+        Diplomacy::DiplomacyState lifecycle{contacts, proposals};
+        auto* previousDiplomacy = std::exchange(game.player_lifecycle.diplomacy, &lifecycle);
+        diplomacy.at_war[1] = false;
+        if (allowed()) throw std::runtime_error("relation table overrides stale contact");
+        participants[0].met[1] = true;
+        if (!allowed()) throw std::runtime_error("live contact permits route");
+        relations.war_types[0] = 0;
+        if (allowed()) throw std::runtime_error("relation table overrides stale peace");
+        auto& movement = rules.PathFinders();
+        const auto status = std::exchange(config.status, 3);
+        movement.TestPath(rules, 0, world.city.GetLocation(), {5, 7}, 0, nullptr);
+        const auto& cache = movement.finders.front()->cache;
+        if (!cache.war[1] || cache.war[0] || cache.major || !cache.human || cache.visibility != &sight)
+            throw std::runtime_error("path reads live diplomacy, level, control and visibility");
+        other.alive = false;
+        movement.TestPath(rules, 0, world.city.GetLocation(), {5, 7}, 0, nullptr);
+        if (cache.war[1]) throw std::runtime_error("dead opponent retained in trade war cache");
+        config.status = status;
+        other.valid = allocated;
+        other.alive = alive;
+        game.player_lifecycle.diplomacy = previousDiplomacy;
+        upkeep.diplomacy = nullptr;
+        rules.players[0].met.clear();
+        rules.players[0].revealed.clear();
+    }
     rules.EditCityTrade({0, 43})->districts[1] = 1;
     rules.EditCityTrade({0, 43})->hexspace = {{{0, 43}, -1, 1}};
     rules.EditCityTrade({1, 43})->districts[2] = 1;
@@ -437,6 +497,7 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     for (const auto& key : {domestic, foreign, hidden, blocked, reachable, deferred}) world.cities.players.at(key.GetOwner()).cities.erase(key.GetID());
     player.grand_strategic_ai = nullptr;
     player.roster->manager.upkeep = saved;
+    config.level = level;
     valid = previous;
 }
 } // namespace Simulation::Test

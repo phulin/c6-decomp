@@ -1,5 +1,6 @@
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
@@ -685,6 +686,15 @@ void trade_movement() {
     trade.CountTransportationFeaturesAlongPath({f.target.index}, 0, counts, true);
     check(counts.water == 1 && counts.domains == 1 && finder.PathCost(a, b) == 100 * 256 &&
           f.gameplay.GetCallCount() == 5, "water and both domains use current plot state without RNG");
+    py::DistrictState state{1};
+    DistrictWork district{state, f.target.index};
+    district.SetCityID(45);
+    state.instance = &district;
+    f.adjacent.district = &state;
+    attributes.purchased = WorkerCityID{1, 44};
+    check(trade.PathPlot(next).district_city == WorkerCityID{1, 45}, "refuel uses the district city");
+    state.instance = nullptr;
+    check(trade.PathPlot(next).district_city == Trade::no_city, "missing district cannot refuel from purchase");
 }
 
 void route_placement() {

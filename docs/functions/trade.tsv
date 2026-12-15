@@ -48,7 +48,7 @@ rva	implementation	test	status	limits
 0x2c07800	GameCore::Trade::Manager::RelocateTrader	tests/GameCore/Player/Trade.cpp movement	implemented	Single unit placement, operations reset subscriber and resolved movement flag.
 0x2c07d30	GameCore::Trade::Manager::UpdatePathsForIdleTrader	tests/GameCore/Player/Trade.cpp activation	implemented	Resolved unit flags and live game.
 0x2c07e00	GameCore::Trade::Manager::CanStartRoute	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
-0x2c07e90	GameCore::Trade::Manager::IsRouteAllowed	tests/GameCore/Player/Trade.cpp eligibility	implemented	Resolved player visibility, diplomacy and capacity. Reads signed trade restriction counts.
+0x2c07e90	GameCore::Trade::Manager::IsRouteAllowed	tests/GameCore/Player/Trade.cpp eligibility and tests/GameCore/AI/TradeKnowledge.cpp CheckLiveTrade	implemented	Bound city locations, player visibility, level and diplomacy. Standalone managers use resolved player fields. Reads signed trade restriction counts and capacity.
 0x2c08110	GameCore::Trade::Manager::HasAnyPath	tests/GameCore/Player/Trade.cpp eligibility	implemented	Initialized trade search inputs or explicit override.
 0x2c08190	GameCore::Trade::Manager::CountOutgoingRoutes	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
 0x2c085c0	GameCore::Trade::Manager::CalculateOriginYieldFromPotentialRoute	tests/GameCore/Player/Trade.cpp path_yields	implemented	Resolved district counts and definition rows.
