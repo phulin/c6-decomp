@@ -914,6 +914,26 @@ void test_unit_startup() {
     expect(u.health.religious_healing == GameCore::Unit::HealthReligionModifiers{}, "religious healing reset");
 }
 
+void test_immobility() {
+    Fixture f;
+    auto& player = f.grants.State(0);
+    auto& unit = *f.grants.Create(0, 1);
+    auto& moving = player.movement.units.at(unit.id);
+    const auto moves = moving.remaining_q8;
+    const auto calls = f.gameplay.calls;
+    auto& fields = unit.BindArchiveFields().variables;
+    unit.SetImmobile(true);
+    expect(moving.immobile && fields.back().name == "m_bImmobile" &&
+           fields.back().value == &moving.immobile && fields.back().dirty, "live movement flag and archive edit");
+    const auto count = fields.size();
+    fields.back().dirty = false;
+    unit.SetImmobile(true);
+    expect(fields.size() == count && fields.back().dirty, "same-value assignment edits the existing field");
+    unit.SetImmobile(false);
+    expect(!moving.immobile && moving.remaining_q8 == moves && moving.domain == 2 &&
+           unit.operations.queue.empty() && f.gameplay.calls == calls, "toggle leaves movement and orders alone");
+}
+
 void test_initial_abilities() {
     Fixture f;
     auto& g = f.grants;
@@ -1621,6 +1641,7 @@ int main() {
         test_unit_clear();
         test_base_promotions();
         test_unit_startup();
+        test_immobility();
         test_initial_abilities();
         test_unit_rules();
         test_unit_creation();
@@ -1650,5 +1671,4 @@ int main() {
 // XP2 test 0x2c26a70 Instance::~Instance
 // XP2 test 0x2c26a90 Instance::IsKindOf
 // XP2 test 0x2c26aa0 Instance::IsFinalKindOf
-// XP2 test 0x2c27370 Instance::SetImmobile
 // XP2 test 0x2c29880 Instance::RestoreVisualState

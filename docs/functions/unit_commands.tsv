@@ -11,6 +11,8 @@ rva	implementation	test	status	limits
 0x2d7e730	GameCore::Unit::Commands::BaseHandler::Start	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
 0x2d7e7a0	GameCore::Unit::Commands::BaseHandler::MakeRequest	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	Decoded scalar inputs and handler-specific reader.
 0x2d7e870	GameCore::Unit::Commands::BaseHandler::MakeParameters	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
+0x2d7ef70	GameCore::Unit::Commands::Cancel::Register	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Explicit manager binding for the Edit lookup. Omits the unused stack manager.
+0x2d7eff0	GameCore::Unit::Commands::Cancel::Create	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Owned C++ allocation, without platform allocation tags.
 0x2d7f030	GameCore::Unit::Commands::Cancel::Cancel	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
 0x2d7f050	GameCore::Unit::Commands::Cancel::CanStart	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
 0x2d7f080	GameCore::Unit::Commands::Cancel::Start	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
@@ -43,6 +45,8 @@ rva	implementation	test	status	limits
 0x2d8f120	GameCore::Unit::Commands::PriorityTarget::MakeParameters	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	Shared location payload.
 0x2d8f2a0	GameCore::Unit::Commands::PriorityTarget::VisitNeighbor	tests/GameCore/Combat/Ranged.cpp priority_targets	implemented	CanStart callback. Supplied map and visibility.
 0x2d8f3d0	GameCore::Unit::Commands::PriorityTarget::GetParameters	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	Assumes the registered location type.
+0x2d8f910	GameCore::Unit::Commands::Promote::Register	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Explicit manager binding for the Edit lookup. Omits the unused stack manager.
+0x2d8f990	GameCore::Unit::Commands::Promote::Create	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Owned C++ allocation, without platform allocation tags.
 0x2d8fa50	GameCore::Unit::Commands::Promote::ClassParameters::Read	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
 0x2d8fa80	GameCore::Unit::Commands::Promote::GetCommandType	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
 0x2d8faa0	GameCore::Unit::Commands::Promote::Promote	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
@@ -53,8 +57,10 @@ rva	implementation	test	status	limits
 0x2d8ff70	GameCore::Unit::Commands::Promote::MakeParameters	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
 0x2d90160	Simulation::UnitCommands::Promotions::GetPromoteNoFinishMoves	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions, battlecry	implemented	-
 0x2d90180	GameCore::Unit::Commands::Promote::ClassParameters::ClassParameters	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	Zero-filled allocation modeled with explicit initialization.
+0x2d92060	GameCore::Unit::Commands::Wake::Register	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Explicit manager binding for the Edit lookup. Omits the unused stack manager.
+0x2d920e0	GameCore::Unit::Commands::Wake::Create	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Owned C++ allocation, without platform allocation tags.
 0x2d92120	GameCore::Unit::Commands::Wake::Wake	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
-0x2d92140	GameCore::Unit::Commands::Wake::CanStart	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	Escaping-spy flag supplied.
+0x2d92140	GameCore::Unit::Commands::Wake::CanStart	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands, tests/GameCore/Unit/Espionage.cpp escape_wake	implemented	Active mission resolves the shared espionage state. A detached actor can supply its escape flag.
 0x2d92190	GameCore::Unit::Commands::Wake::Start	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
 0x2d94120	GameCore::XP2::Unit::Commands::Manager::RegisterXP2Upgrade	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Later XP2 registration with supplied Upgrade handler.
 0x2d917b0	GameCore::XP2::Unit::Commands::Manager::RegisterUpgrade	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.

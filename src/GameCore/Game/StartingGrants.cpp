@@ -1809,18 +1809,17 @@ bool Instance::IsFinalKindOf(unsigned int uiType) const {
     ::xp2::unimplemented(0x2c26aa0);
 }
 
-// XP2 pending 0x2c27370
-void Instance::SetImmobile(bool bValue) {
-    /* XP2 assembly
-    0x2c27370: push   rax
-    0x2c27371: mov    BYTE PTR [rsp+0x7],sil
-    0x2c27376: add    rdi,0x2c8
-    0x2c2737d: lea    rsi,[rsp+0x7]
-    0x2c27382: call   1f2a340 <void CopyAssignment<bool, FAutoVariable<bool, GameCore::Unit::CInstance> >(FAutoVariable<bool, GameCore::Unit::CInstance>&, bool const&)@plt>
-    0x2c27387: pop    rax
-    0x2c27388: ret
-    */
-    ::xp2::unimplemented(0x2c27370);
+// Linux XP2 RVA 0x2c27370
+void Instance::SetImmobile(bool value) {
+    if (!roster) throw std::logic_error("SetImmobile requires the unit's movement roster");
+    auto& player = roster->players.at(owner);
+    if (&player.units.at(id) != this) throw std::logic_error("SetImmobile requires a live unit slot");
+    auto& flag = player.movement.units.at(id).immobile;
+    auto& fields = BindArchiveFields();
+    if (std::ranges::find(fields.variables, &flag, &FAutoArchive::Variable::value) == fields.variables.end())
+        fields.Register("m_bImmobile", &flag);
+    MarkEdited(&flag);
+    flag = value;
 }
 
 // Linux XP2 RVA 0x2c28c90

@@ -545,6 +545,9 @@ void move_to_unit() {
     check(actor.CanStart(order, {}, true, &results) && !actor.CanStart(order, away, false, &results) &&
           results == saved, "live target coordinates are independent of plot assignment and output");
     f.b.context.has_plot = true;
+    target.unit.immobile = true;
+    check(!actor.CanStart(order) && !actor.CanStart(order, {}, true), "live immobile target blocks dispatch");
+    target.unit.immobile = false;
     target.unit.domain = 3;
     check(IsImmobile(target) && !handler.CanStart(actor, order, home, true) &&
           !handler.CanStart(actor, order, {}, false), "immobile domain precedes plot access");

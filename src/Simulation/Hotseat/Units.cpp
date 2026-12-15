@@ -112,7 +112,6 @@ HotseatUnits::Actor::Actor(HotseatUnits& w, Unit& record, CityTransfer::Roster& 
       maintenance{unit.owner, w.climate} {
     w.handlers.Bind(context);
     context.map = &w.map;
-    context.disabled_operations = &*unit.disabled_operations;
     context.visible_to_owner = [](const auto&) { return true; };
     context.visible_to_any_human = [](PlotCoord) { return true; };
     context.adjacent_cost = [this](const auto& plot) -> std::optional<Id> {

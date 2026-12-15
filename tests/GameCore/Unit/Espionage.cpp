@@ -12,6 +12,7 @@
 #include "GameCore/Game/Gossip/Manager.hpp"
 #include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Game/Eras.hpp"
@@ -176,6 +177,28 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
         return request;
     }
 };
+
+void escape_wake() {
+    Fixture f;
+    GameCore::XP2::Unit::Commands::Manager commands;
+    commands.Initialize();
+    UnitCommands::Actor actor{f.actor, f.record};
+    GameCore::Unit::Commands::Request wake;
+    check(commands.MakeRequest(UnitCommands::wake, {}, wake), "registered Wake");
+    f.state.SetOperation(siphon);
+    f.state.SetIsEscaping(true);
+    f.mover.activity = ops::sleep;
+    const auto draws = f.gameplay.GetCallCount();
+    check(!commands.CanStart(actor, wake, true) && !commands.CanStart(actor, wake),
+          "mission escape vetoes preview and full Wake");
+    commands.Execute(actor, wake);
+    check(f.mover.activity == ops::sleep && f.events.empty() && f.operations.queue.empty() &&
+          f.state.IsEscapingSpy(), "Wake cannot interrupt an escape after mission removal");
+    f.state.SetIsEscaping(false);
+    commands.Execute(actor, wake);
+    check(f.mover.activity == ops::awake && f.events.back().subtype == UnitCommands::wake &&
+          f.gameplay.GetCallCount() == draws, "Wake reads the changed mission flag without a draw");
+}
 
 void rule_component() {
     GameCore::Rules::Manager rules;
@@ -3182,6 +3205,7 @@ void queued_counterspy() {
 int main() {
     try {
         rule_component();
+        escape_wake();
         registration();
         archived_registry();
         ::unit_state();

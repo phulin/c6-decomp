@@ -87,7 +87,7 @@ rva	implementation	test	status	limits
 0x29475d0	GameCore::Formation::Movement::Initialize(options)	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	Host resolves the local unsigned option.
 0x2947610	GameCore::Formation::Movement::SetMaxPathFinders	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
 0x2947670	GameCore::Formation::Movement::GetMaxPathFinders	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
-0x2947680	Simulation::SkipTurn::MoveExecution::MoveTo	tests/GameCore/Unit/Operations/SkipTurn.cpp StepExecution, SplitFormation, EntryCaptures	implemented	Supplied combat, placement effects, split and spatial queries. See skip_turn.md.
+0x2947680	Simulation::SkipTurn::MoveExecution::MoveTo	tests/GameCore/Unit/Operations/SkipTurn.cpp StepExecution, SplitFormation, EntryCaptures	implemented	Uses the occupant definition to exclude spies before capture. Supplied combat, placement effects, split and spatial queries. See skip_turn.md.
 0x29482c0	Simulation::SkipTurn::MoveExecution::TestMoveTo	tests/GameCore/Unit/Operations/SkipTurn.cpp SearchCache, LegalRoutes	implemented	Mutable formation overload. Optional bound placement rules.
 0x2948430	GameCore::Rules::Movement::Instance::MovementCostNoZOC	tests/GameCore/Unit/Movement.cpp CheckRoutesAndRivers	implemented	Resolved step and movement budget.
 0x29484e0	GameCore::Rules::Movement::Instance::MovementCost	tests/GameCore/Unit/Movement.cpp CheckZoneOfControl	implemented	Boolean overload with supplied spatial ZOC result.
@@ -329,7 +329,7 @@ rva	implementation	test	status	limits
 0x2da1a20	GameCore::Unit::Operations::Manager::Add	tests/GameCore/Unit/Operations/SkipTurn.cpp AddModes	implemented	Resolved numeric registrations and shared typed parameters. Logging and archive tracking omitted.
 0x2da1cc0	GameCore::Unit::Operations::Manager::PopFront	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueEdits	implemented	-
 0x2da1d70	GameCore::Unit::Operations::Manager::Continue	tests/GameCore/Unit/Operations/SkipTurn.cpp Continuation	implemented	Supplied visibility and optional additional handlers. The stock ShouldShowMoves result excludes observer reporting.
-0x2da20f0	GameCore::Unit::Operations::Manager::CanStart	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	Supplied game, phase, player, plot, disabled and script queries. The two built-in handlers ignore optional results.
+0x2da20f0	GameCore::Unit::Operations::Manager::CanStart	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler, tests/Simulation/Hotseat/Units.cpp movement_restrictions	implemented	Reads live disabled operations before the script. Supplied game, phase, player, plot, script and detached disabled queries. The two built-in handlers ignore optional results.
 0x2da2340	GameCore::Unit::Operations::Manager::Start	tests/GameCore/Unit/Operations/SkipTurn.cpp OtherHandlers	implemented	Supplied action visibility at the original location.
 0x2da24d0	GameCore::Unit::Operations::Manager::ShouldShowMoves	tests/GameCore/Unit/Operations/SkipTurn.cpp Timers	implemented	Constant false. The unused configuration read is omitted.
 0x2da24f0	GameCore::Unit::Operations::Manager::CalculateTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp Timers	implemented	-
@@ -353,7 +353,7 @@ rva	implementation	test	status	limits
 0x2da4950	GameCore::Unit::Operations::MoveTo::TimerComplete	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
 0x2da4970	GameCore::Unit::Operations::MoveTo::GetTargetPlot	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
 0x2da49d0	GameCore::Unit::Operations::MoveTo::CalculateTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
-0x2da4a50	GameCore::Unit::Operations::MoveTo::CanStart	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	Resolved immobility, spy and trade-route definition flags.
+0x2da4a50	GameCore::Unit::Operations::MoveTo::CanStart	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler, QueuedMovement, tests/Simulation/Hotseat/Units.cpp movement_restrictions	implemented	Calls IsImmobile at 0x2da4a75, then checks spy and trade-route flags on the live definition. Standalone managers supply context flags.
 0x2da4b40	GameCore::Unit::Operations::MoveTo::Deactivate	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
 0x2da4b70	GameCore::Unit::Operations::MoveTo::MakeRequest	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	Supplied registration ID. Negative denotes absence.
 0x2da4dc0	GameCore::Unit::Operations::MoveTo::GetOperationHash	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-

@@ -15,8 +15,11 @@ location in `Operations`. Use the numeric runtime IDs for queue entries and
 script calls. The event hashes are separate. The two handlers use the
 registered IDs from `Context`, with extra handlers supplied through
 `Context::handlers`. Supply distinct IDs, stable registrations and live
-member references. The disabled inputs cover Move To and the other requested
-operation separately. Skip Turn queries the formation at the unit's
+member references. Roster units use the live disabled-operation list before
+the script check. Move To then checks the movement flag and domain and reads
+the current unit definition for spy and trade-route restrictions. Entry capture
+also skips spies using their current definitions. Standalone managers can
+supply these flags through the context. Skip Turn queries the formation at the unit's
 layered location with the boolean argument false. The count is the
 maximum across eligible members. Without a bound query it uses the count
 supplied in `Context`. The comparison with the plot limit is unsigned.

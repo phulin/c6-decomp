@@ -280,7 +280,6 @@ public:
     bool IsKindOf(unsigned int uiType) const;
     // XP2 declaration 0x2c26aa0
     bool IsFinalKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2c27370
     void SetImmobile(bool bValue);
     void ChangeDisasterCharges(int change, Simulation::SkipTurn::Effects* reports = nullptr);
     const char * GetName() const;

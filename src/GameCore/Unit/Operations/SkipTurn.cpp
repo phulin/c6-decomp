@@ -3,6 +3,8 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Unit/Operations/Movement.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "Simulation/UnitPlacement.hpp"
 
 #include <algorithm>
@@ -263,16 +265,39 @@ const GameCore::Map::IInstance::Plot* MoveTo::GetTargetPlot(const Manager& manag
     return manager.context.map->GetPlot(node.parameters->target);
 }
 
+namespace {
+
+// Detached operation fixtures supply resolved flags. A roster-backed manager
+// reads the unit slot again at each query, including after script callbacks.
+const GameCore::Unit::Instance* roster_unit(const Manager& actor) {
+    const auto* player = actor.unit.movement_owner;
+    if (!player) return nullptr;
+    const auto it = player->units.find(actor.context.unit_id);
+    if (it == player->units.end() || &it->second.operations != &actor.operations) return nullptr;
+    return &it->second;
+}
+
+bool is_spy(const Manager& actor) {
+    const auto* unit = roster_unit(actor);
+    if (!unit || !unit->roster) return actor.context.spy;
+    const auto* type = unit->GetDefinition(*unit->roster);
+    return type && Simulation::TeleportOperations::IsSpy(*type);
+}
+
+} // namespace
+
 // Linux XP2 RVA 0x2da4a50
 bool MoveTo::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation& request,
                       std::optional<Simulation::PlotCoord> plot, bool visible_only) const {
-    const auto& context = manager.context;
-    if (!plot || (context.immobile && manager.unit.domain != 1)) {
+    if (!plot || (Simulation::MovementOperations::IsImmobile(manager) && manager.unit.GetDomain() != 1))
+        return false;
+    if (const auto* unit = roster_unit(manager); unit && unit->roster) {
+        const auto* type = unit->roster->At(unit->GetType());
+        if (type && (Simulation::TeleportOperations::IsSpy(*type) || type->IsMakeTradeRoute())) return false;
+    } else if (manager.context.spy || manager.context.makes_trade_routes) {
         return false;
     }
-    if (context.spy || context.makes_trade_routes || manager.unit.domain == 1) {
-        return false;
-    }
+    if (manager.unit.GetDomain() == 1) return false;
     return visible_only || *plot != (request.parameters ? request.parameters->target
                                                         : Simulation::PlotCoord{-9999, -9999});
 }
@@ -713,7 +738,7 @@ void MoveExecution::ResolveCaptures(PlotCoord entered, PlotCoord target) {
     for (auto i = occupants.size(); i > 0; --i) {
         auto* other = occupants.at(i - 1);
         if (!other || other->operations.IsDelayedDeath() || Fortify::IsCombat(other->unit) ||
-            other->context.spy || !combat.at_war(context.owner, other->context.owner)) {
+            GameCore::Unit::Operations::is_spy(*other) || !combat.at_war(context.owner, other->context.owner)) {
             continue;
         }
         auto* attacker = group.EditCombatUnit();
@@ -1044,8 +1069,11 @@ bool Manager::CanStart(const Simulation::SkipTurn::Operation& request, std::opti
     if (!operations.queue.empty() && !CanCurrentOperationBeInterrupted(request.runtime_id)) {
         return false;
     }
-    if (context.disabled_operations
-            ? context.disabled_operations->IsOperationDisabled(request.runtime_id)
+    const auto* record = roster_unit(*this);
+    const auto* disabled = record && record->disabled_operations
+        ? &*record->disabled_operations : context.disabled_operations;
+    if (disabled
+            ? disabled->IsOperationDisabled(request.runtime_id)
             : (request.runtime_id == context.move_to_id ? context.move_disabled : context.disabled)) {
         return false;
     }

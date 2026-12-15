@@ -19,6 +19,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Espionage.hpp"
 
 #include <stdexcept>
 #include <string>
@@ -233,8 +234,8 @@ void Manager::RegisterExternal(Simulation::UnitCommands::Hash hash, bool expansi
 
 // Linux XP2 RVA 0x2d7bed0
 void Manager::RegisterCommands() {
-    Register(std::make_unique<GameCore::Unit::Commands::Wake>());
-    Register(std::make_unique<GameCore::Unit::Commands::Cancel>());
+    GameCore::Unit::Commands::Wake::Register(*this);
+    GameCore::Unit::Commands::Cancel::Register(*this);
     RegisterExternal(0x73cd1698); // Delete
     RegisterExternal(0xc9903c80); // EnterFormation
     RegisterExternal(0xfcfe4c4d); // ExitFormation
@@ -246,7 +247,7 @@ void Manager::RegisterCommands() {
     RegisterExternal(0xad2ecad4); // NameUnit
     RegisterExternal(0x666d2d87); // WonderProduction
     RegisterExternal(0x0f423544); // HarvestWonder
-    Register(std::make_unique<GameCore::Unit::Commands::Promote>());
+    GameCore::Unit::Commands::Promote::Register(*this);
     RegisterExternal(0x2a50a9d8); // Airlift
     RegisterUpgrade();
     RegisterExternal(0x9ff82652); // Jump
@@ -711,14 +712,28 @@ void DisperseClan::Start(Simulation::UnitCommands::Actor& actor, const Command& 
     if (clans.Start(&actor.unit) && !clans.base_start) BaseHandler::Start(actor, cmd);
 }
 
+// Linux XP2 RVA 0x2d92060
+void Wake::Register(GameCore::XP2::Unit::Commands::Manager& manager) {
+    manager.Register(Create());
+}
+
+// Linux XP2 RVA 0x2d920e0
+std::unique_ptr<Wake> Wake::Create() {
+    return std::make_unique<Wake>();
+}
+
 // Linux XP2 RVA 0x2d92120
 Wake::Wake() : BaseHandler(Simulation::UnitCommands::wake) {}
 
 // Linux XP2 RVA 0x2d92140
 bool Wake::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&, bool, Simulation::UnitCommands::Values*) {
     const auto& manager = actor.operations;
-    return manager.unit.activity != Simulation::SkipTurn::intercept && !actor.escaping_spy &&
-        !manager.operations.IsAutomated() && Simulation::Fortify::IsWaiting(manager.unit);
+    if (manager.unit.activity == Simulation::SkipTurn::intercept) return false;
+    // Escaping spies keep their mission ID even after the order leaves the queue.
+    const auto mission = actor.unit.GetEspionage().espionage_operation;
+    const auto* handler = dynamic_cast<const Operations::SpyBaseHandler*>(manager.FindHandler(mission));
+    if (handler ? handler->world.unit(manager).IsEscapingSpy() : actor.escaping_spy) return false;
+    return !manager.operations.IsAutomated() && Simulation::Fortify::IsWaiting(manager.unit);
 }
 
 // Linux XP2 RVA 0x2d92190
@@ -727,6 +742,16 @@ void Wake::Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) {
     if (manager.operations.HasPendingOperations()) manager.Clear();
     manager.SetActivityType(Simulation::SkipTurn::awake);
     BaseHandler::Start(actor, cmd);
+}
+
+// Linux XP2 RVA 0x2d7ef70
+void Cancel::Register(GameCore::XP2::Unit::Commands::Manager& manager) {
+    manager.Register(Create());
+}
+
+// Linux XP2 RVA 0x2d7eff0
+std::unique_ptr<Cancel> Cancel::Create() {
+    return std::make_unique<Cancel>();
 }
 
 // Linux XP2 RVA 0x2d7f030
@@ -757,6 +782,16 @@ Promote::Promote() : BaseHandler(Simulation::UnitCommands::promote) {}
 // Storage is zero-filled by MakeParameters before construction.
 // Linux XP2 RVA 0x2d90180
 Promote::ClassParameters::ClassParameters() : promotion(0) {}
+
+// Linux XP2 RVA 0x2d8f910
+void Promote::Register(GameCore::XP2::Unit::Commands::Manager& manager) {
+    manager.Register(Create());
+}
+
+// Linux XP2 RVA 0x2d8f990
+std::unique_ptr<Promote> Promote::Create() {
+    return std::make_unique<Promote>();
+}
 
 // Linux XP2 RVA 0x2d8fa50
 bool Promote::ClassParameters::Read(const Simulation::UnitCommands::Values& values) {
@@ -2897,67 +2932,6 @@ Localization::String BaseHandler::GetCommandHelpText(GameCore::PlayerTypes ePlay
     ::xp2::unimplemented(0x2d7e880);
 }
 
-// XP2 pending 0x2d7ef70
-void Cancel::Register() {
-    /* XP2 assembly
-    0x2d7ef70: push   r14
-    0x2d7ef72: push   rbx
-    0x2d7ef73: sub    rsp,0x68
-    0x2d7ef77: xorps  xmm0,xmm0
-    0x2d7ef7a: movaps XMMWORD PTR [rsp+0x50],xmm0
-    0x2d7ef7f: movaps XMMWORD PTR [rsp+0x40],xmm0
-    0x2d7ef84: movaps XMMWORD PTR [rsp+0x30],xmm0
-    0x2d7ef89: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x2d7ef8e: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x2d7ef93: movaps XMMWORD PTR [rsp],xmm0
-    0x2d7ef97: mov    QWORD PTR [rsp+0x60],0x0
-    0x2d7efa0: mov    rdi,rsp
-    0x2d7efa3: call   1edd700 <GameCore::Unit::Commands::Manager::Manager()@plt>
-    0x2d7efa8: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x2d7efad: mov    rbx,rax
-    0x2d7efb0: mov    rax,QWORD PTR [rbx]
-    0x2d7efb3: mov    r14,QWORD PTR [rax+0xc0]
-    0x2d7efba: call   1ec9210 <GameCore::Unit::Commands::Cancel::Create()@plt>
-    0x2d7efbf: mov    rdi,rbx
-    0x2d7efc2: mov    rsi,rax
-    0x2d7efc5: call   r14
-    0x2d7efc8: mov    rdi,rsp
-    0x2d7efcb: call   1f432d0 <GameCore::Unit::Commands::Manager::~Manager()@plt>
-    0x2d7efd0: add    rsp,0x68
-    0x2d7efd4: pop    rbx
-    0x2d7efd5: pop    r14
-    0x2d7efd7: ret
-    0x2d7efd8: mov    rbx,rax
-    0x2d7efdb: mov    rdi,rsp
-    0x2d7efde: call   1f432d0 <GameCore::Unit::Commands::Manager::~Manager()@plt>
-    0x2d7efe3: mov    rdi,rbx
-    0x2d7efe6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2d7ef70);
-}
-
-// XP2 pending 0x2d7eff0
-GameCore::Unit::Commands::Cancel * Cancel::Create() {
-    /* XP2 assembly
-    0x2d7eff0: push   rbx
-    0x2d7eff1: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2d7eff6: lea    rdx,[rip+0x212801]        # 2f917fe <typeinfo name for GameCore::Unit::Commands::BuildingProduction+0x2e>
-    0x2d7effd: mov    edi,0x10
-    0x2d7f002: mov    ecx,0x10
-    0x2d7f007: mov    r8d,0x33
-    0x2d7f00d: xor    r9d,r9d
-    0x2d7f010: mov    esi,eax
-    0x2d7f012: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2d7f017: mov    rbx,rax
-    0x2d7f01a: mov    rdi,rbx
-    0x2d7f01d: call   1f314d0 <GameCore::Unit::Commands::Cancel::Cancel()@plt>
-    0x2d7f022: mov    rax,rbx
-    0x2d7f025: pop    rbx
-    0x2d7f026: ret
-    */
-    ::xp2::unimplemented(0x2d7eff0);
-}
-
 // Linux XP2 RVA 0x2d7f110
 Cancel::~Cancel() = default;
 
@@ -3038,67 +3012,6 @@ DisperseClan::~DisperseClan() = default;
 
 // Linux XP2 RVA 0x2d8f3e0
 PriorityTarget::~PriorityTarget() = default;
-
-// XP2 pending 0x2d8f910
-void Promote::Register() {
-    /* XP2 assembly
-    0x2d8f910: push   r14
-    0x2d8f912: push   rbx
-    0x2d8f913: sub    rsp,0x68
-    0x2d8f917: xorps  xmm0,xmm0
-    0x2d8f91a: movaps XMMWORD PTR [rsp+0x50],xmm0
-    0x2d8f91f: movaps XMMWORD PTR [rsp+0x40],xmm0
-    0x2d8f924: movaps XMMWORD PTR [rsp+0x30],xmm0
-    0x2d8f929: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x2d8f92e: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x2d8f933: movaps XMMWORD PTR [rsp],xmm0
-    0x2d8f937: mov    QWORD PTR [rsp+0x60],0x0
-    0x2d8f940: mov    rdi,rsp
-    0x2d8f943: call   1edd700 <GameCore::Unit::Commands::Manager::Manager()@plt>
-    0x2d8f948: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x2d8f94d: mov    rbx,rax
-    0x2d8f950: mov    rax,QWORD PTR [rbx]
-    0x2d8f953: mov    r14,QWORD PTR [rax+0xc0]
-    0x2d8f95a: call   1f45c90 <GameCore::Unit::Commands::Promote::Create()@plt>
-    0x2d8f95f: mov    rdi,rbx
-    0x2d8f962: mov    rsi,rax
-    0x2d8f965: call   r14
-    0x2d8f968: mov    rdi,rsp
-    0x2d8f96b: call   1f432d0 <GameCore::Unit::Commands::Manager::~Manager()@plt>
-    0x2d8f970: add    rsp,0x68
-    0x2d8f974: pop    rbx
-    0x2d8f975: pop    r14
-    0x2d8f977: ret
-    0x2d8f978: mov    rbx,rax
-    0x2d8f97b: mov    rdi,rsp
-    0x2d8f97e: call   1f432d0 <GameCore::Unit::Commands::Manager::~Manager()@plt>
-    0x2d8f983: mov    rdi,rbx
-    0x2d8f986: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2d8f910);
-}
-
-// XP2 pending 0x2d8f990
-GameCore::Unit::Commands::Promote * Promote::Create() {
-    /* XP2 assembly
-    0x2d8f990: push   rbx
-    0x2d8f991: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2d8f996: lea    rdx,[rip+0x204560]        # 2f93efd <typeinfo name for GameCore::Unit::Commands::ProjectProduction+0x2d>
-    0x2d8f99d: mov    edi,0x10
-    0x2d8f9a2: mov    ecx,0x18
-    0x2d8f9a7: mov    r8d,0x33
-    0x2d8f9ad: xor    r9d,r9d
-    0x2d8f9b0: mov    esi,eax
-    0x2d8f9b2: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2d8f9b7: mov    rbx,rax
-    0x2d8f9ba: mov    rdi,rbx
-    0x2d8f9bd: call   1f16b70 <GameCore::Unit::Commands::Promote::Promote()@plt>
-    0x2d8f9c2: mov    rax,rbx
-    0x2d8f9c5: pop    rbx
-    0x2d8f9c6: ret
-    */
-    ::xp2::unimplemented(0x2d8f990);
-}
 
 // Linux XP2 RVA 0x2d90230
 Promote::~Promote() = default;
@@ -3258,67 +3171,6 @@ void Request::Construct(const GameCore::Unit::Commands::Request &) {
 
 // Linux XP2 RVA 0x2d92040
 Upgrade::~Upgrade() = default;
-
-// XP2 pending 0x2d92060
-void Wake::Register() {
-    /* XP2 assembly
-    0x2d92060: push   r14
-    0x2d92062: push   rbx
-    0x2d92063: sub    rsp,0x68
-    0x2d92067: xorps  xmm0,xmm0
-    0x2d9206a: movaps XMMWORD PTR [rsp+0x50],xmm0
-    0x2d9206f: movaps XMMWORD PTR [rsp+0x40],xmm0
-    0x2d92074: movaps XMMWORD PTR [rsp+0x30],xmm0
-    0x2d92079: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x2d9207e: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x2d92083: movaps XMMWORD PTR [rsp],xmm0
-    0x2d92087: mov    QWORD PTR [rsp+0x60],0x0
-    0x2d92090: mov    rdi,rsp
-    0x2d92093: call   1edd700 <GameCore::Unit::Commands::Manager::Manager()@plt>
-    0x2d92098: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x2d9209d: mov    rbx,rax
-    0x2d920a0: mov    rax,QWORD PTR [rbx]
-    0x2d920a3: mov    r14,QWORD PTR [rax+0xc0]
-    0x2d920aa: call   1e2e3b0 <GameCore::Unit::Commands::Wake::Create()@plt>
-    0x2d920af: mov    rdi,rbx
-    0x2d920b2: mov    rsi,rax
-    0x2d920b5: call   r14
-    0x2d920b8: mov    rdi,rsp
-    0x2d920bb: call   1f432d0 <GameCore::Unit::Commands::Manager::~Manager()@plt>
-    0x2d920c0: add    rsp,0x68
-    0x2d920c4: pop    rbx
-    0x2d920c5: pop    r14
-    0x2d920c7: ret
-    0x2d920c8: mov    rbx,rax
-    0x2d920cb: mov    rdi,rsp
-    0x2d920ce: call   1f432d0 <GameCore::Unit::Commands::Manager::~Manager()@plt>
-    0x2d920d3: mov    rdi,rbx
-    0x2d920d6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2d92060);
-}
-
-// XP2 pending 0x2d920e0
-GameCore::Unit::Commands::Wake * Wake::Create() {
-    /* XP2 assembly
-    0x2d920e0: push   rbx
-    0x2d920e1: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2d920e6: lea    rdx,[rip+0x202395]        # 2f94482 <typeinfo name for GameCore::Unit::Commands::Upgrade+0x22>
-    0x2d920ed: mov    edi,0x10
-    0x2d920f2: mov    ecx,0x11
-    0x2d920f7: mov    r8d,0x33
-    0x2d920fd: xor    r9d,r9d
-    0x2d92100: mov    esi,eax
-    0x2d92102: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2d92107: mov    rbx,rax
-    0x2d9210a: mov    rdi,rbx
-    0x2d9210d: call   1e2a250 <GameCore::Unit::Commands::Wake::Wake()@plt>
-    0x2d92112: mov    rax,rbx
-    0x2d92115: pop    rbx
-    0x2d92116: ret
-    */
-    ::xp2::unimplemented(0x2d920e0);
-}
 
 // Linux XP2 RVA 0x2d921f0
 Wake::~Wake() = default;

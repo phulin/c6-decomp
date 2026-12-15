@@ -189,6 +189,28 @@ void admission() {
     check(s.session.units().occupants.GetLayers().empty(), "default scenario stays unitless");
 }
 
+void movement_restrictions() {
+    Scenario s;
+    for (auto line : {"builders", "step", "step"}) s.run(line);
+    auto& player = s.session.units().game.players.at(0).roster->grants;
+    auto& builder = player.units.at(builder_id);
+    auto& type = builder.roster->types.at(builder.GetType());
+    const auto move = "move 0 65536 503";
+    builder.SetImmobile(true);
+    s.reject(move);
+    builder.SetImmobile(false);
+    type.spy = true;
+    s.reject(move);
+    type.spy = false;
+    type.trader = true;
+    s.reject(move);
+    type.trader = false;
+    builder.disabled_operations->SetOperationDisabled(SkipTurn::move_to_hash, true);
+    s.reject(move);
+    builder.disabled_operations->SetOperationDisabled(SkipTurn::move_to_hash, false);
+    s.move(0, 503, 256);
+}
+
 void costs_and_wrap() {
     Scenario s;
     for (auto line : {"builders", "step", "step"}) s.run(line);
@@ -324,7 +346,7 @@ void walking() {
 } // namespace
 
 int main() {
-    try { definitions(); freeCityPlacement(); admission(); costs_and_wrap(); walking(); improvements(); }
+    try { definitions(); freeCityPlacement(); admission(); movement_restrictions(); costs_and_wrap(); walking(); improvements(); }
     catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

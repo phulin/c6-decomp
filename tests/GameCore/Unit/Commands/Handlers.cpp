@@ -79,6 +79,19 @@ void registration() {
     m.UnregisterCommands();
     check(removals == std::vector{1, 3, 2} && !m.GetHandler(0) &&
         !m.GetHandlerFromHash(42), "ordered release and both indexes cleared");
+    using GameCore::Unit::Commands::Wake;
+    using GameCore::Unit::Commands::Cancel;
+    using GameCore::Unit::Commands::Promote;
+    check(Wake::Create()->GetHash() == wake && Cancel::Create()->GetHash() == cancel &&
+          Promote::Create()->GetHash() == promote, "command factory hashes");
+    Promote::Register(m);
+    Cancel::Register(m);
+    Wake::Register(m);
+    Cancel::Register(m);
+    check(dynamic_cast<Promote*>(m.GetHandler(0)) && dynamic_cast<Cancel*>(m.GetHandler(1)) &&
+          dynamic_cast<Wake*>(m.GetHandler(2)) && !m.GetHandler(3) &&
+          Cancel::MakeRequest(m).runtime_id == 1, "standalone registration and stable replacement");
+    m.UnregisterCommands();
     std::vector<Hash> expansion;
     m.factory = [&](Hash h, bool xp2) -> std::unique_ptr<GameCore::Unit::Commands::BaseHandler> {
         if (xp2) {
@@ -826,8 +839,6 @@ int main() {
 // XP2 test 0x2d7d0c0 BaseHandler::BaseHandler
 // XP2 test 0x2d7e880 BaseHandler::GetCommandHelpText
 
-// XP2 test 0x2d7ef70 Cancel::Register
-// XP2 test 0x2d7eff0 Cancel::Create
 
 // XP2 test 0x20216d0 Command::~Command
 // XP2 test 0x2140350 Command::Command
@@ -835,8 +846,6 @@ int main() {
 
 // XP2 test 0x2d80040 DisperseClan::GetCommandHelpText
 
-// XP2 test 0x2d8f910 Promote::Register
-// XP2 test 0x2d8f990 Promote::Create
 // XP2 test 0x2d90210 ClassParameters::~ClassParameters
 
 // XP2 test 0x2d90b00 RaidClan::GetCommandHelpText
@@ -844,8 +853,6 @@ int main() {
 // XP2 test 0x2140310 Request::Request
 // XP2 test 0x21403b0 Request::Request
 
-// XP2 test 0x2d92060 Wake::Register
-// XP2 test 0x2d920e0 Wake::Create
 
 // XP2 test 0x2d7be40 Manager::CreateComponent
 // XP2 test 0x2d7beb0 Manager::Manager

@@ -344,10 +344,8 @@ struct Wake final : BaseHandler {
     void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d92060
-    static void Register();
-    // XP2 declaration 0x2d920e0
-    static GameCore::Unit::Commands::Wake * Create();
+    static void Register(GameCore::XP2::Unit::Commands::Manager&);
+    static std::unique_ptr<Wake> Create();
     ~Wake() override;
 };
 
@@ -359,10 +357,8 @@ struct Cancel final : BaseHandler {
     using BaseHandler::MakeRequest;
 
 public:
-    // XP2 declaration 0x2d7ef70
-    static void Register();
-    // XP2 declaration 0x2d7eff0
-    static GameCore::Unit::Commands::Cancel * Create();
+    static void Register(GameCore::XP2::Unit::Commands::Manager&);
+    static std::unique_ptr<Cancel> Create();
     ~Cancel() override;
 };
 
@@ -390,10 +386,8 @@ struct Promote final : BaseHandler {
     void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d8f910
-    static void Register();
-    // XP2 declaration 0x2d8f990
-    static GameCore::Unit::Commands::Promote * Create();
+    static void Register(GameCore::XP2::Unit::Commands::Manager&);
+    static std::unique_ptr<Promote> Create();
     ~Promote() override;
 };
 

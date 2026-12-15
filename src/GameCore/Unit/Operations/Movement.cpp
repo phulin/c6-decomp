@@ -229,7 +229,8 @@ namespace Simulation::MovementOperations {
 
 // Linux XP2 RVA 0x2c12c50
 bool IsImmobile(const GameCore::Unit::Operations::Manager& actor) {
-    return actor.unit.domain == 3 || actor.unit.immobile || actor.context.immobile;
+    return actor.unit.GetDomain() == 3 || actor.unit.immobile ||
+           (!actor.unit.movement_owner && actor.context.immobile);
 }
 
 // Local adapters for the shared command-side SingleUnit reader and codec.

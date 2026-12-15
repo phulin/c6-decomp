@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
+#include "ConstructionFixture.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -512,7 +513,12 @@ void MoveHandler() {
     f.ctx.immobile = false;
     f.unit.domain = 1;
     Check(!move.CanStart(m, request, here, true), "air domain");
+    f.unit.domain = 3;
+    Check(!move.CanStart(m, request, here, false), "immobile domain");
     f.unit.domain = 2;
+    f.unit.immobile = true;
+    Check(!move.CanStart(m, request, here, true), "stored immobility in preview");
+    f.unit.immobile = false;
     f.ctx.spy = true;
     Check(!move.CanStart(m, request, here, true), "spy");
     f.ctx.spy = false;
@@ -1186,11 +1192,20 @@ void EntryCaptures() {
     w.formation.can_capture = true;
     Check(w.group.GetCombatUnit() == &w.manager && w.group.EditCombatUnit() == &w.manager,
           "combat member lookup");
-    spy.ctx.spy = true;
+    auto live = std::make_unique<Simulation::Test::ConstructionFixture>();
+    live->grants.types = {{.spy = true}};
+    auto& owner = live->grants.State(7);
+    auto& record = *owner.AddUnitSlot();
+    record.type = 0;
+    record.operations.location = w.middle;
+    spy.ctx.owner = 7;
+    spy.ctx.unit_id = record.id;
+    GameCore::Unit::Operations::Manager agent{owner.movement.units.at(record.id), record.operations,
+                                              nullptr, spy.ctx, spy};
     dead.ops.delayed_death = true;
     saved.ctx.owner = doomed.ctx.owner = 7;
     saved.ops.location = doomed.ops.location = w.middle;
-    const std::vector<GameCore::Unit::Operations::Manager*> occupants{&doomed.manager, &dead.manager, &spy.manager,
+    const std::vector<GameCore::Unit::Operations::Manager*> occupants{&doomed.manager, &dead.manager, &agent,
                                          &saved.manager, &w.manager, nullptr};
     auto& c = w.world.captures;
     c.occupants = [&](auto p) -> const auto& {
@@ -1599,6 +1614,21 @@ void AlternativeRoutes() {
 }
 
 void QueuedMovement() {
+    Walk blocked;
+    blocked.unit.immobile = true;
+    Check(blocked.manager.Execute(blocked.move) == Result::rejected_removed &&
+          blocked.ops.queue.empty() && blocked.searches.empty() && blocked.ops.location == blocked.origin &&
+          blocked.unit.remaining_q8 == 512 && blocked.aftermath == 2,
+          "immobility rejects before pathfinding and still processes message aftermath");
+    Walk partial;
+    partial.unit.immobile = true;
+    partial.unit.remaining_q8 = partial.formation.remaining_q8 = 256;
+    Check(partial.manager.Add(partial.move) == Result::rejected_retained &&
+          partial.ops.queue.size() == 1 && partial.searches.empty(), "moved unit retains the blocked order");
+    partial.unit.immobile = false;
+    Check(partial.manager.Activate() == Result::continued && partial.ops.location == partial.middle &&
+          partial.ops.queue.size() == 1 && !partial.unit.remaining_q8, "activation rechecks live mobility");
+
     Walk w;
     Check(w.manager.Execute(w.move) == Result::continued && w.ops.location == w.goal &&
           w.group.location == w.goal && !w.unit.remaining_q8 && !w.formation.remaining_q8 &&

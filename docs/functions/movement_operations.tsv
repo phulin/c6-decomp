@@ -4,7 +4,7 @@ rva	implementation	test	status	limits
 0x2704a40	Simulation::SkipTurn::NodeQueue::IsEmpty	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	-
 0x2705c50	GameCore::SharedParameters::SingleLocation::AsLocation	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
 0x2af4a10	Simulation::SkipTurn::NodeQueue::Front	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	Const overload.
-0x2c12c50	Simulation::MovementOperations::IsImmobile	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	Uses live domain and supplied immobility flag.
+0x2c12c50	Simulation::MovementOperations::IsImmobile	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	Domain 3 or stored immobility, with a context flag for standalone units. Move To checks the actor, Move To Unit checks the target.
 0x2c28e30	Simulation::MovementOperations::HasMovedIntoZOC	tests/GameCore/Unit/Operations/Movement.cpp swap_candidates	implemented	-
 0x2d95da0	GameCore::Unit::Operations::AutomateExplore::Register	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
 0x2d95dd0	GameCore::Unit::Operations::AutomateExplore::Create	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
