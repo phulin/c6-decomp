@@ -231,79 +231,14 @@ void ResolutionDistrictTarget::GetChosenTargetNames(std::array<std::string, 64> 
     xp2::unimplemented(0x2c5a4a0);
 }
 
-// XP2 pending 0x2c5a5c0
+// Linux XP2 RVA 0x2c5a5c0
 Serialization::OStream & ResolutionDistrictTarget::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x2c5a5c0: push   rbp
-    0x2c5a5c1: push   r14
-    0x2c5a5c3: push   rbx
-    0x2c5a5c4: sub    rsp,0x10
-    0x2c5a5c8: mov    rbx,rsi
-    0x2c5a5cb: mov    r14,rdi
-    0x2c5a5ce: mov    DWORD PTR [rsp+0xc],0x3
-    0x2c5a5d6: lea    rsi,[rsp+0xc]
-    0x2c5a5db: mov    rdi,rbx
-    0x2c5a5de: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2c5a5e3: mov    ebp,DWORD PTR [r14+0x8]
-    0x2c5a5e7: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x2c5a5ec: mov    rdi,rbx
-    0x2c5a5ef: mov    esi,ebp
-    0x2c5a5f1: mov    rdx,rax
-    0x2c5a5f4: call   1f009f0 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> const&)@plt>
-    0x2c5a5f9: lea    rsi,[r14+0x110]
-    0x2c5a600: mov    rdi,rbx
-    0x2c5a603: call   1f70e80 <Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&)@plt>
-    0x2c5a608: lea    rsi,[r14+0xc]
-    0x2c5a60c: mov    rdi,rbx
-    0x2c5a60f: call   1e3ec80 <Serialization::OStream& Serialization::operator<< <GameCore::DistrictTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::DistrictTypes, 64ul> const&)@plt>
-    0x2c5a614: mov    rax,rbx
-    0x2c5a617: add    rsp,0x10
-    0x2c5a61b: pop    rbx
-    0x2c5a61c: pop    r14
-    0x2c5a61e: pop    rbp
-    0x2c5a61f: ret
-    */
-    xp2::unimplemented(0x2c5a5c0);
+    return WriteTarget(saveTo);
 }
 
-// XP2 pending 0x2c5a620
+// Linux XP2 RVA 0x2c5a620
 Serialization::IStream & ResolutionDistrictTarget::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x2c5a620: push   r14
-    0x2c5a622: push   rbx
-    0x2c5a623: sub    rsp,0x18
-    0x2c5a627: mov    r14,rsi
-    0x2c5a62a: mov    rbx,rdi
-    0x2c5a62d: lea    rsi,[rsp+0xc]
-    0x2c5a632: mov    rdi,r14
-    0x2c5a635: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2c5a63a: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x2c5a63f: mov    rdi,r14
-    0x2c5a642: mov    rsi,rax
-    0x2c5a645: call   1f84e50 <int Serialization::ReadHashToIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> const&)@plt>
-    0x2c5a64a: mov    DWORD PTR [rbx+0x8],eax
-    0x2c5a64d: lea    rsi,[rbx+0x110]
-    0x2c5a654: mov    edx,DWORD PTR [rsp+0xc]
-    0x2c5a658: mov    DWORD PTR [rsp+0x14],0x2
-    0x2c5a660: lea    rcx,[rsp+0x14]
-    0x2c5a665: mov    rdi,r14
-    0x2c5a668: mov    r8,rsi
-    0x2c5a66b: call   1edd810 <Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&)@plt>
-    0x2c5a670: add    rbx,0xc
-    0x2c5a674: mov    edx,DWORD PTR [rsp+0xc]
-    0x2c5a678: mov    DWORD PTR [rsp+0x10],0x3
-    0x2c5a680: lea    rcx,[rsp+0x10]
-    0x2c5a685: mov    rdi,r14
-    0x2c5a688: mov    rsi,rbx
-    0x2c5a68b: mov    r8,rbx
-    0x2c5a68e: call   1e79b60 <Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::DistrictTypes, 64ul>, Types::StaticArray<GameCore::DistrictTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::DistrictTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::DistrictTypes, 64ul>&)@plt>
-    0x2c5a693: mov    rax,r14
-    0x2c5a696: add    rsp,0x18
-    0x2c5a69a: pop    rbx
-    0x2c5a69b: pop    r14
-    0x2c5a69d: ret
-    */
-    xp2::unimplemented(0x2c5a620);
+    return ReadTarget(loadFrom);
 }
 
 // Linux XP2 RVA 0x2c59fb0

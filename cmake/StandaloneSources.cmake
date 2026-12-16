@@ -387,6 +387,7 @@ set_source_files_properties(
     src/Serialization/GamePeopleReligionStream.cpp
     src/Serialization/GamePlotStream.cpp
     src/Serialization/GameStatsErasStream.cpp
+    src/Serialization/CongressStream.cpp
     src/Serialization/GameStream.cpp
     src/Serialization/GlobalAiStream.cpp
     src/Serialization/KnowledgeStream.cpp

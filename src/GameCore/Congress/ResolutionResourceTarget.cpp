@@ -231,68 +231,14 @@ void ResolutionResourceTarget::GetChosenTargetNames(std::array<std::string, 64> 
     xp2::unimplemented(0x2c596e0);
 }
 
-// XP2 pending 0x2c59800
+// Linux XP2 RVA 0x2c59800
 Serialization::OStream & ResolutionResourceTarget::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x2c59800: push   r14
-    0x2c59802: push   rbx
-    0x2c59803: push   rax
-    0x2c59804: mov    rbx,rsi
-    0x2c59807: mov    r14,rdi
-    0x2c5980a: mov    DWORD PTR [rsp+0x4],0x2
-    0x2c59812: lea    rsi,[rsp+0x4]
-    0x2c59817: mov    rdi,rbx
-    0x2c5981a: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2c5981f: lea    rsi,[r14+0x8]
-    0x2c59823: mov    rdi,rbx
-    0x2c59826: call   1fa0880 <Serialization::operator<<(Serialization::OStream&, GameCore::ResourceTypes const&)@plt>
-    0x2c5982b: lea    rsi,[r14+0x110]
-    0x2c59832: mov    rdi,rbx
-    0x2c59835: call   1f43ba0 <Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&)@plt>
-    0x2c5983a: lea    rsi,[r14+0xc]
-    0x2c5983e: mov    rdi,rbx
-    0x2c59841: call   1ed87d0 <Serialization::OStream& Serialization::operator<< <GameCore::ResourceTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::ResourceTypes, 64ul> const&)@plt>
-    0x2c59846: mov    rax,rbx
-    0x2c59849: add    rsp,0x8
-    0x2c5984d: pop    rbx
-    0x2c5984e: pop    r14
-    0x2c59850: ret
-    */
-    xp2::unimplemented(0x2c59800);
+    return WriteTarget(saveTo);
 }
 
-// XP2 pending 0x2c59860
+// Linux XP2 RVA 0x2c59860
 Serialization::IStream & ResolutionResourceTarget::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x2c59860: push   r14
-    0x2c59862: push   rbx
-    0x2c59863: push   rax
-    0x2c59864: mov    r14,rsi
-    0x2c59867: mov    rbx,rdi
-    0x2c5986a: lea    rsi,[rsp+0x4]
-    0x2c5986f: mov    rdi,r14
-    0x2c59872: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2c59877: lea    rsi,[rbx+0x8]
-    0x2c5987b: mov    rdi,r14
-    0x2c5987e: call   1f57f90 <Serialization::operator>>(Serialization::IStream&, GameCore::ResourceTypes&)@plt>
-    0x2c59883: lea    rsi,[rbx+0x110]
-    0x2c5988a: mov    rdi,r14
-    0x2c5988d: call   1e43f40 <Serialization::IStream& Serialization::operator>><Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&)@plt>
-    0x2c59892: add    rbx,0xc
-    0x2c59896: mov    edx,DWORD PTR [rsp+0x4]
-    0x2c5989a: mov    DWORD PTR [rsp],0x2
-    0x2c598a1: mov    rcx,rsp
-    0x2c598a4: mov    rdi,r14
-    0x2c598a7: mov    rsi,rbx
-    0x2c598aa: mov    r8,rbx
-    0x2c598ad: call   1f09040 <Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::ResourceTypes, 64ul>, Types::StaticArray<GameCore::ResourceTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::ResourceTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::ResourceTypes, 64ul>&)@plt>
-    0x2c598b2: mov    rax,r14
-    0x2c598b5: add    rsp,0x8
-    0x2c598b9: pop    rbx
-    0x2c598ba: pop    r14
-    0x2c598bc: ret
-    */
-    xp2::unimplemented(0x2c59860);
+    return ReadTarget(loadFrom);
 }
 
 // Linux XP2 RVA 0x2c591f0

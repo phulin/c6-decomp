@@ -19,6 +19,10 @@ class TypedResolutionTarget : public GameCore::Congress::ResolutionTarget {
     std::array<T, 64> m_chosenTargets;
     std::array<Options<T>, 64> m_possibleTargets;
 
+protected:
+    Serialization::OStream& WriteTarget(Serialization::OStream&) const;
+    Serialization::IStream& ReadTarget(Serialization::IStream&);
+
 public:
     using Value = T;
     using ResolutionTarget::GetPossibleResolutionTargetsFor;

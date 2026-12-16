@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/CongressStream.hpp"
+
 #include "GameCore/Definition/References.hpp"
 #include "AutoVariableString.hpp"
 #include "FAutoArchive.hpp"
@@ -332,6 +334,9 @@ namespace Simulation::Congress {
 namespace GameCore::Congress {
 
 struct ResolutionTarget {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const ResolutionTarget&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, ResolutionTarget&);
+
     template<class T>
     using Options = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
     using Indices = std::array<std::uint32_t, 64>;

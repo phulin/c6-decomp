@@ -1,4 +1,4 @@
-"""Verify the consecutive Economy, Culture and Techs records in both XP2 saves."""
+"""Verify Congress and the consecutive Economy, Culture and Techs records in both XP2 saves."""
 
 from hashlib import sha256
 import json
@@ -17,7 +17,12 @@ def compare(root, fixture, name, executable, catalog):
                     f"trace-{name}-1.jsonl.gz", fixture["trace_sha256"])
     owners = ["GameCore::Game::" + key for key in ("HeroesManager", "Economic::Manager", "Culture", "Techs")]
     ranges = []
+    congress = []
     for line in trace.splitlines():
+        if b'"owner":"GameCore::Congress::Manager"' in line:
+            row = json.loads(line)
+            if row["save"] == 1 and row["event"] == "owner":
+                congress.append((row["start"], row["end"]))
         if b'"owner":"GameCore::Game::' not in line:
             continue
         row = json.loads(line)
@@ -26,6 +31,10 @@ def compare(root, fixture, name, executable, catalog):
     offsets = [73282907, 73282919, 73297131, 73312277, 73314260]
     if ranges != list(zip(owners, offsets, offsets[1:])):
         raise ValueError("unexpected manager boundaries")
+    if congress != [(73203799, 73219919)]:
+        raise ValueError("unexpected Congress manager boundaries")
+    subprocess.run([executable, "--congress", catalog], input=data[73203799:73219919], check=True, timeout=300)
+    print(f"{name} matched 16120 Congress bytes")
     chain = data[offsets[1]:offsets[-1]]
     subprocess.run([executable, "--economy-graphs", catalog], input=chain, check=True, timeout=300)
     print(f"{name} matched {len(chain)} bytes through Techs including 228 Great Works")

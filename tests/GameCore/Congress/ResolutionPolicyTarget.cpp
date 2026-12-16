@@ -4,5 +4,3 @@
 // XP2 test 0x2c5a860 ResolutionPolicyTarget::GetPossibleResolutionTargetStrings
 // XP2 test 0x2c5a920 ResolutionPolicyTarget::GetPossibleResolutionTargetStringsForUI
 // XP2 test 0x2c5ab90 ResolutionPolicyTarget::GetChosenTargetNames
-// XP2 test 0x2c5acb0 ResolutionPolicyTarget::Write
-// XP2 test 0x2c5ad10 ResolutionPolicyTarget::Read

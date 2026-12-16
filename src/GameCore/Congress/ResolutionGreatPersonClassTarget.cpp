@@ -231,79 +231,14 @@ void ResolutionGreatPersonClassTarget::GetChosenTargetNames(std::array<std::stri
     xp2::unimplemented(0x2c5c750);
 }
 
-// XP2 pending 0x2c5c870
+// Linux XP2 RVA 0x2c5c870
 Serialization::OStream & ResolutionGreatPersonClassTarget::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x2c5c870: push   rbp
-    0x2c5c871: push   r14
-    0x2c5c873: push   rbx
-    0x2c5c874: sub    rsp,0x10
-    0x2c5c878: mov    rbx,rsi
-    0x2c5c87b: mov    r14,rdi
-    0x2c5c87e: mov    DWORD PTR [rsp+0xc],0x3
-    0x2c5c886: lea    rsi,[rsp+0xc]
-    0x2c5c88b: mov    rdi,rbx
-    0x2c5c88e: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2c5c893: mov    ebp,DWORD PTR [r14+0x8]
-    0x2c5c897: call   1f8abd0 <GameCore::Definitions::GetGreatPersonClassDefinitions()@plt>
-    0x2c5c89c: mov    rdi,rbx
-    0x2c5c89f: mov    esi,ebp
-    0x2c5c8a1: mov    rdx,rax
-    0x2c5c8a4: call   1f4ff40 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass> const&)@plt>
-    0x2c5c8a9: lea    rsi,[r14+0x110]
-    0x2c5c8b0: mov    rdi,rbx
-    0x2c5c8b3: call   1f5bbe0 <Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&)@plt>
-    0x2c5c8b8: lea    rsi,[r14+0xc]
-    0x2c5c8bc: mov    rdi,rbx
-    0x2c5c8bf: call   1eeb930 <Serialization::OStream& Serialization::operator<< <GameCore::GreatPersonClassTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul> const&)@plt>
-    0x2c5c8c4: mov    rax,rbx
-    0x2c5c8c7: add    rsp,0x10
-    0x2c5c8cb: pop    rbx
-    0x2c5c8cc: pop    r14
-    0x2c5c8ce: pop    rbp
-    0x2c5c8cf: ret
-    */
-    xp2::unimplemented(0x2c5c870);
+    return WriteTarget(saveTo);
 }
 
-// XP2 pending 0x2c5c8d0
+// Linux XP2 RVA 0x2c5c8d0
 Serialization::IStream & ResolutionGreatPersonClassTarget::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x2c5c8d0: push   r14
-    0x2c5c8d2: push   rbx
-    0x2c5c8d3: sub    rsp,0x18
-    0x2c5c8d7: mov    r14,rsi
-    0x2c5c8da: mov    rbx,rdi
-    0x2c5c8dd: lea    rsi,[rsp+0xc]
-    0x2c5c8e2: mov    rdi,r14
-    0x2c5c8e5: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2c5c8ea: call   1f8abd0 <GameCore::Definitions::GetGreatPersonClassDefinitions()@plt>
-    0x2c5c8ef: mov    rdi,r14
-    0x2c5c8f2: mov    rsi,rax
-    0x2c5c8f5: call   1f551e0 <int Serialization::ReadHashToIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass> const&)@plt>
-    0x2c5c8fa: mov    DWORD PTR [rbx+0x8],eax
-    0x2c5c8fd: lea    rsi,[rbx+0x110]
-    0x2c5c904: mov    edx,DWORD PTR [rsp+0xc]
-    0x2c5c908: mov    DWORD PTR [rsp+0x14],0x2
-    0x2c5c910: lea    rcx,[rsp+0x14]
-    0x2c5c915: mov    rdi,r14
-    0x2c5c918: mov    r8,rsi
-    0x2c5c91b: call   1e0de60 <Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&)@plt>
-    0x2c5c920: add    rbx,0xc
-    0x2c5c924: mov    edx,DWORD PTR [rsp+0xc]
-    0x2c5c928: mov    DWORD PTR [rsp+0x10],0x3
-    0x2c5c930: lea    rcx,[rsp+0x10]
-    0x2c5c935: mov    rdi,r14
-    0x2c5c938: mov    rsi,rbx
-    0x2c5c93b: mov    r8,rbx
-    0x2c5c93e: call   1ec6ed0 <Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul>, Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::GreatPersonClassTypes, 64ul>&)@plt>
-    0x2c5c943: mov    rax,r14
-    0x2c5c946: add    rsp,0x18
-    0x2c5c94a: pop    rbx
-    0x2c5c94b: pop    r14
-    0x2c5c94d: ret
-    */
-    xp2::unimplemented(0x2c5c8d0);
+    return ReadTarget(loadFrom);
 }
 
 // Linux XP2 RVA 0x2c5c260

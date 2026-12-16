@@ -231,79 +231,14 @@ void ResolutionGovernorTarget::GetChosenTargetNames(std::array<std::string, 64> 
     xp2::unimplemented(0x2c5d530);
 }
 
-// XP2 pending 0x2c5d650
+// Linux XP2 RVA 0x2c5d650
 Serialization::OStream & ResolutionGovernorTarget::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x2c5d650: push   rbp
-    0x2c5d651: push   r14
-    0x2c5d653: push   rbx
-    0x2c5d654: sub    rsp,0x10
-    0x2c5d658: mov    rbx,rsi
-    0x2c5d65b: mov    r14,rdi
-    0x2c5d65e: mov    DWORD PTR [rsp+0xc],0x3
-    0x2c5d666: lea    rsi,[rsp+0xc]
-    0x2c5d66b: mov    rdi,rbx
-    0x2c5d66e: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2c5d673: mov    ebp,DWORD PTR [r14+0x8]
-    0x2c5d677: call   1f56560 <GameCore::Definitions::GetGovernorDefinitions()@plt>
-    0x2c5d67c: mov    rdi,rbx
-    0x2c5d67f: mov    esi,ebp
-    0x2c5d681: mov    rdx,rax
-    0x2c5d684: call   1eec370 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor> const&)@plt>
-    0x2c5d689: lea    rsi,[r14+0x110]
-    0x2c5d690: mov    rdi,rbx
-    0x2c5d693: call   1ec2fd0 <Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&)@plt>
-    0x2c5d698: lea    rsi,[r14+0xc]
-    0x2c5d69c: mov    rdi,rbx
-    0x2c5d69f: call   1f5c890 <Serialization::OStream& Serialization::operator<< <GameCore::GovernorTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::GovernorTypes, 64ul> const&)@plt>
-    0x2c5d6a4: mov    rax,rbx
-    0x2c5d6a7: add    rsp,0x10
-    0x2c5d6ab: pop    rbx
-    0x2c5d6ac: pop    r14
-    0x2c5d6ae: pop    rbp
-    0x2c5d6af: ret
-    */
-    xp2::unimplemented(0x2c5d650);
+    return WriteTarget(saveTo);
 }
 
-// XP2 pending 0x2c5d6b0
+// Linux XP2 RVA 0x2c5d6b0
 Serialization::IStream & ResolutionGovernorTarget::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x2c5d6b0: push   r14
-    0x2c5d6b2: push   rbx
-    0x2c5d6b3: sub    rsp,0x18
-    0x2c5d6b7: mov    r14,rsi
-    0x2c5d6ba: mov    rbx,rdi
-    0x2c5d6bd: lea    rsi,[rsp+0xc]
-    0x2c5d6c2: mov    rdi,r14
-    0x2c5d6c5: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2c5d6ca: call   1f56560 <GameCore::Definitions::GetGovernorDefinitions()@plt>
-    0x2c5d6cf: mov    rdi,r14
-    0x2c5d6d2: mov    rsi,rax
-    0x2c5d6d5: call   1f65ce0 <int Serialization::ReadHashToIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor> const&)@plt>
-    0x2c5d6da: mov    DWORD PTR [rbx+0x8],eax
-    0x2c5d6dd: lea    rsi,[rbx+0x110]
-    0x2c5d6e4: mov    edx,DWORD PTR [rsp+0xc]
-    0x2c5d6e8: mov    DWORD PTR [rsp+0x14],0x2
-    0x2c5d6f0: lea    rcx,[rsp+0x14]
-    0x2c5d6f5: mov    rdi,r14
-    0x2c5d6f8: mov    r8,rsi
-    0x2c5d6fb: call   1f916c0 <Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::GovernorTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&)@plt>
-    0x2c5d700: add    rbx,0xc
-    0x2c5d704: mov    edx,DWORD PTR [rsp+0xc]
-    0x2c5d708: mov    DWORD PTR [rsp+0x10],0x3
-    0x2c5d710: lea    rcx,[rsp+0x10]
-    0x2c5d715: mov    rdi,r14
-    0x2c5d718: mov    rsi,rbx
-    0x2c5d71b: mov    r8,rbx
-    0x2c5d71e: call   1f25040 <Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::GovernorTypes, 64ul>, Types::StaticArray<GameCore::GovernorTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::GovernorTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::GovernorTypes, 64ul>&)@plt>
-    0x2c5d723: mov    rax,r14
-    0x2c5d726: add    rsp,0x18
-    0x2c5d72a: pop    rbx
-    0x2c5d72b: pop    r14
-    0x2c5d72d: ret
-    */
-    xp2::unimplemented(0x2c5d6b0);
+    return ReadTarget(loadFrom);
 }
 
 // Linux XP2 RVA 0x2c5d040

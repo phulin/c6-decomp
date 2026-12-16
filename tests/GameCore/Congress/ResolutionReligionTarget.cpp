@@ -4,5 +4,3 @@
 // XP2 test 0x2c58ca0 ResolutionReligionTarget::GetPossibleResolutionTargetStrings
 // XP2 test 0x2c58d60 ResolutionReligionTarget::GetPossibleResolutionTargetStringsForUI
 // XP2 test 0x2c58fd0 ResolutionReligionTarget::GetChosenTargetNames
-// XP2 test 0x2c59130 ResolutionReligionTarget::Write
-// XP2 test 0x2c59190 ResolutionReligionTarget::Read

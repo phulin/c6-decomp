@@ -30,9 +30,7 @@ public:
     // DWARF: virtual void GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const;
     void GetChosenTargetNames(std::array<std::string, 64> & output) const override;
 protected:
-    // XP2 declaration 0x2c5a5c0
     Serialization::OStream & Write(Serialization::OStream & saveTo) const override;
-    // XP2 declaration 0x2c5a620
     Serialization::IStream & Read(Serialization::IStream & loadFrom) override;
 };
 

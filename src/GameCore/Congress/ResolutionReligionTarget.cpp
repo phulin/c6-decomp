@@ -239,68 +239,14 @@ void ResolutionReligionTarget::GetChosenTargetNames(std::array<std::string, 64> 
     xp2::unimplemented(0x2c58fd0);
 }
 
-// XP2 pending 0x2c59130
+// Linux XP2 RVA 0x2c59130
 Serialization::OStream & ResolutionReligionTarget::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x2c59130: push   r14
-    0x2c59132: push   rbx
-    0x2c59133: push   rax
-    0x2c59134: mov    rbx,rsi
-    0x2c59137: mov    r14,rdi
-    0x2c5913a: mov    DWORD PTR [rsp+0x4],0x2
-    0x2c59142: lea    rsi,[rsp+0x4]
-    0x2c59147: mov    rdi,rbx
-    0x2c5914a: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2c5914f: lea    rsi,[r14+0x8]
-    0x2c59153: mov    rdi,rbx
-    0x2c59156: call   1eabb60 <Serialization::operator<<(Serialization::OStream&, GameCore::ReligionTypes const&)@plt>
-    0x2c5915b: lea    rsi,[r14+0x110]
-    0x2c59162: mov    rdi,rbx
-    0x2c59165: call   1e04430 <Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&)@plt>
-    0x2c5916a: lea    rsi,[r14+0xc]
-    0x2c5916e: mov    rdi,rbx
-    0x2c59171: call   1f0baf0 <Serialization::OStream& Serialization::operator<< <GameCore::ReligionTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::ReligionTypes, 64ul> const&)@plt>
-    0x2c59176: mov    rax,rbx
-    0x2c59179: add    rsp,0x8
-    0x2c5917d: pop    rbx
-    0x2c5917e: pop    r14
-    0x2c59180: ret
-    */
-    xp2::unimplemented(0x2c59130);
+    return WriteTarget(saveTo);
 }
 
-// XP2 pending 0x2c59190
+// Linux XP2 RVA 0x2c59190
 Serialization::IStream & ResolutionReligionTarget::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x2c59190: push   r14
-    0x2c59192: push   rbx
-    0x2c59193: push   rax
-    0x2c59194: mov    r14,rsi
-    0x2c59197: mov    rbx,rdi
-    0x2c5919a: lea    rsi,[rsp+0x4]
-    0x2c5919f: mov    rdi,r14
-    0x2c591a2: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2c591a7: lea    rsi,[rbx+0x8]
-    0x2c591ab: mov    rdi,r14
-    0x2c591ae: call   1eabd10 <Serialization::operator>>(Serialization::IStream&, GameCore::ReligionTypes&)@plt>
-    0x2c591b3: lea    rsi,[rbx+0x110]
-    0x2c591ba: mov    rdi,r14
-    0x2c591bd: call   1f1c6f0 <Serialization::IStream& Serialization::operator>><Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&)@plt>
-    0x2c591c2: add    rbx,0xc
-    0x2c591c6: mov    edx,DWORD PTR [rsp+0x4]
-    0x2c591ca: mov    DWORD PTR [rsp],0x2
-    0x2c591d1: mov    rcx,rsp
-    0x2c591d4: mov    rdi,r14
-    0x2c591d7: mov    rsi,rbx
-    0x2c591da: mov    r8,rbx
-    0x2c591dd: call   1e25310 <Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::ReligionTypes, 64ul>, Types::StaticArray<GameCore::ReligionTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::ReligionTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::ReligionTypes, 64ul>&)@plt>
-    0x2c591e2: mov    rax,r14
-    0x2c591e5: add    rsp,0x8
-    0x2c591e9: pop    rbx
-    0x2c591ea: pop    r14
-    0x2c591ec: ret
-    */
-    xp2::unimplemented(0x2c59190);
+    return ReadTarget(loadFrom);
 }
 
 // Linux XP2 RVA 0x2c58b20

@@ -4,6 +4,10 @@
 #include "GameCore/Trade/Manager.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 #include "GameCore/AI/CultureAi.hpp"
+#include "Serialization/CongressStream.hpp"
+#include "GameCore/Definition/ResolutionCollectionBuilder.hpp"
+#include "GameCore/Definition/DiscussionCollectionBuilder.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "Serialization/CityBuildStream.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Project.hpp"
@@ -105,6 +109,10 @@
 #include "GameEffects/Effects/PlayerGrants.hpp"
 #include "Serialization/GlobalAiStream.hpp"
 #include "Serialization/TradeGraphStream.hpp"
+#include "Serialization/CongressStream.hpp"
+#include "GameCore/Definition/ResolutionCollectionBuilder.hpp"
+#include "GameCore/Definition/DiscussionCollectionBuilder.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Espionage.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -215,6 +223,8 @@ struct RepositoryTest {
     ImprovementCollection& improvements;
     ResourceCollection& resources;
     FeatureCollection& features;
+    ResolutionCollection& resolutions;
+    DiscussionCollection& discussions;
     CivilizationLevelCollection& levels;
 
     explicit RepositoryTest(Repository& repo)
@@ -231,6 +241,7 @@ struct RepositoryTest {
           yields(repo.m_YieldDefinitions), pseudo_yields(repo.m_PseudoYieldDefinitions),
           projects(repo.m_ProjectDefinitions), improvements(repo.m_ImprovementDefinitions),
           resources(repo.m_ResourceDefinitions), features(repo.m_FeatureDefinitions),
+          resolutions(repo.m_ResolutionDefinitions), discussions(repo.m_DiscussionDefinitions),
           levels(repo.m_CivilizationLevelDefinitions) {}
 };
 } // namespace GameCore::Definition
@@ -1799,6 +1810,84 @@ void linked_records() {
         throw std::logic_error("accepted malformed linked record");
     };
 
+    namespace def = GameCore::Definition;
+    using Kind = Simulation::Congress::TargetKind;
+    using Ballot = GameCore::Congress::Resolution;
+    GameCore::Congress::Manager session;
+    session.accumulate_start_votes = 7;
+    session.established_turns = 11;
+    session.last_regular = 10;
+    session.last_special = 6;
+    session.alive_majors = {0, 63};
+    add_definition(repo.discussions, &def::Discussion::m_DiscussionTypeHash, 3001);
+    add_definition(repo.discussions, &def::Discussion::m_DiscussionTypeHash, 3002);
+    add_definition(repo.yields, &def::Yield::m_YieldTypeHash, 4001);
+    add_definition(repo.yields, &def::Yield::m_YieldTypeHash, 4002);
+    add_definition(repo.units, &def::Unit::m_UnitTypeHash, 5001);
+    for (Kind kind : {Kind::player, Kind::religion, Kind::resource, Kind::promotion_class, Kind::district,
+                      Kind::policy, Kind::government, Kind::project, Kind::great_work_object,
+                      Kind::great_person_class, Kind::minor_civ_bonus, Kind::governor, Kind::yield,
+                      Kind::building, Kind::feature, Kind::unit_operation}) {
+        auto row = std::make_unique<def::Resolution>();
+        row->id = repo.resolutions.GetCount();
+        row->hash = 2001 + row->id;
+        row->kind = kind;
+        Ballot ballot(row->id, kind);
+        repo.resolutions.push_back(std::move(row));
+        ballot.target->SetFinalTarget(kind == Kind::yield ? 1 : 0);
+        if (kind == Kind::yield) {
+            session.target_definitions[kind] = {{4001, "A"}, {4002, "B"}};
+            ballot.target->FindResolutionOptions(session);
+            ballot.target->SubmitTarget(session, GameCore::PlayerTypes(63), GameCore::YieldTypes(1));
+            ballot.votes[63] = 19;
+            ballot.options[63] = 2;
+            ballot.winner = 63;
+            session.history.emplace(ballot.type, ballot);
+            const auto data = encode(ballot);
+            check(data.substr(536, 4) == std::string("\xa2\x0f\0\0", 4) &&
+                  data.substr(548, 4) == std::string("\1\0\0\0", 4), "final yield hash and raw yield options");
+        }
+        if (kind == Kind::unit_operation)
+            check(encode(ballot).substr(536, 4) == std::string("\x89\x13\0\0", 4), "operation final uses Unit hash");
+        session.resolutions_for_injection.push_back(ballot);
+    }
+    session.discussions.emplace_back(44, 2, 0, std::vector<int>{1, 0, 1}, 6, 1);
+    session.discussions.back().votes[62] = 9;
+    session.resolutions.emplace_back(0);
+    session.resolutions.back().target->FindResolutionOptions(session);
+    const auto congress_data = encode(session);
+    session.resolutions.clear();
+    session.history.clear();
+    for (int pass = 0; pass < 2; ++pass) {
+        decode(session, congress_data);
+        check(session.accumulate_start_votes == 7 && session.established_turns == 11 &&
+              session.last_regular == 10 && session.last_special == 6 && session.resolutions.size() == 1 &&
+              session.resolutions_for_injection.size() == 16 && session.history.size() == 16 &&
+              !session.history.at(0).target && session.discussions.size() == 1 &&
+              session.discussions[0].votes[62] == 9 && session.discussions[0].choices == std::vector<int>{1, 0, 1} &&
+              session.discussions[0].applied_turn == 6 && session.discussions[0].passed == 1,
+              "Congress replaces ordinary, injected, discussion and history ballots");
+        const auto& saved = session.history.at(12);
+        GameCore::Congress::ResolutionTarget::Indices indices{};
+        saved.target->GetChosenTargetIndices(indices);
+        check(saved.winner == 63 && saved.votes[63] == 19 && saved.options[63] == 2 &&
+              saved.target->GetFinalTargetIndex() == 1 && indices[63] == 1 && indices[0] == UINT32_MAX &&
+              saved.target->GetPossibleResolutionTargetsFor(GameCore::PlayerTypes(63), GameCore::YieldTypes(0)).size() == 2 &&
+              encode(session) == congress_data && rng(f.gameplay) == before, "restored history ballot and typed target");
+    }
+    reject(session, congress_data.substr(0, congress_data.size() - 1));
+
+    // Change catalog order but keep the original hashes and target kinds.
+    auto& definitions = repo.resolutions.m_Definitions;
+    std::swap(definitions[0], definitions[12]);
+    definitions[0]->SetCollectionIndex(0);
+    definitions[12]->SetCollectionIndex(12);
+    decode(session, congress_data);
+    check(session.resolutions.front().type == 12 && session.history.at(0).type == 0 &&
+          session.history.at(0).target->GetFinalTargetIndex() == 1 && !session.history.at(12).target,
+          "resolution and history slot hashes remap independently of their saved indices");
+    repo.units.clear();
+
     using Key = GameCore::Player::ComponentID;
     const Key a{GameCore::PlayerTypes(5), 40, Key::CITY};
     const Key b{GameCore::PlayerTypes(1), 17, Key::DISTRICT};
@@ -1912,6 +2001,50 @@ void archived_linked_records(std::istream& in, Fixture& f, bool full_catalog) {
     compare(names, 73197381, 73203799);
     check(names.used.size() == 251 && names.CityNameWasUsed("LOC_CITY_NAME_TYRE"), "archived city naming");
     std::cout << "Matched 3220 pairing, " << (full_catalog ? 508653 : 44640) << " Gossip and 6418 name bytes.\n";
+}
+
+void archived_congress(const char* catalog) {
+    namespace def = GameCore::Definition;
+    Fixture f;
+    auto repo = stream_definitions(f);
+    Rules::Catalog db{catalog};
+    Rules::Query resolutions(db, def::ResolutionCollectionBuilder::GetBuilderSql());
+    while (resolutions.Next()) {
+        std::unique_ptr<def::Resolution> row{def::ResolutionCollectionBuilder::BuildDefinition(&resolutions)};
+        row->SetCollectionIndex(repo.resolutions.GetCount());
+        repo.resolutions.push_back(std::move(row));
+    }
+    Rules::Query discussions(db, def::DiscussionCollectionBuilder::GetBuilderSql());
+    while (discussions.Next()) {
+        std::unique_ptr<def::Discussion> row{def::DiscussionCollectionBuilder::BuildDefinition(&discussions)};
+        row->SetCollectionIndex(repo.discussions.GetCount());
+        repo.discussions.push_back(std::move(row));
+    }
+
+    const auto before = rng(f.gameplay);
+    const std::string raw{std::istreambuf_iterator<char>(std::cin), {}};
+    GameCore::Congress::Manager session;
+    for (int pass = 0; pass < 2; ++pass) {
+        std::istringstream bytes(raw);
+        Serialization::IStream load{bytes, f.defs, {}};
+        load >> session;
+        check(bytes.peek() == EOF && session.accumulate_start_votes == 224 && session.last_regular == -1 &&
+              session.last_special == -1 && session.established_turns == 0 && session.resolutions.size() == 2 &&
+              session.resolutions_for_injection.empty() && session.discussions.size() == 8 &&
+              session.history.size() == 19 && !session.history.at(14).target, "archived Congress sessions");
+        const auto& first = session.resolutions.front();
+        const auto& last = session.discussions.back();
+        check(first.type == 14 && first.winner == 3 && session.resolutions.back().winner == 5 &&
+              first.target->GetFinalTargetIndex() == 3 &&
+              first.target->GetPossibleResolutionTargetsFor(GameCore::PlayerTypes(0), GameCore::PlayerTypes(0)).size() == 14 &&
+              last.target == 7 && last.proposer == 16 && last.passed == 1 && last.applied_turn == -1 &&
+              last.choices == std::vector<int>{last.type}, "archived Congress winners, options and proposals");
+        std::ostringstream encoded;
+        Serialization::OStream save{encoded, f.defs, {}};
+        save << session;
+        check(raw.size() == 16120 && encoded.view() == raw && rng(f.gameplay) == before,
+              "archived Congress byte alignment and unchanged RNG");
+    }
 }
 
 // Calls 201393, 201446 and 201736 of the checkpoint-203 owner trace.
@@ -2185,7 +2318,7 @@ void world_reload() {
         check(record != R::relations && record != R::heroes && record != R::societies && record != R::religion &&
               record != R::great_people, "live manager writers");
         if (record == R::emergencies) Write(out, session.emergencies.entries.front().type);
-        if (record == R::congress) Write(out, session.last_special);
+        check(record != R::congress, "live Congress record");
         check(record != R::trade, "live trade writer");
         if (record == R::quests) Write(out, quests.assigned);
         check(record != R::stats && record != R::history && record != R::eras, "live component writer");
@@ -2201,7 +2334,7 @@ void world_reload() {
             MessageStream::Read(in, type);
             emergencies.add(1, type).members = {0};
         }
-        if (record == R::congress) MessageStream::Read(in, session.last_special);
+        check(record != R::congress, "live Congress record");
         if (record == R::properties)
             check(heroes.GetHeroClaimPlayer(0) == 2 && !heroes.IsHeroClassValid(0) && societies.IsAware(1, 0),
                   "both manager records load before validity is rebuilt");
@@ -4728,6 +4861,10 @@ int main(int argc, char** argv) try {
     }
     if (argc == 2 && std::string_view(argv[1]) == "--map-prefix") {
         map_prefix();
+        return 0;
+    }
+    if (argc == 3 && std::string_view(argv[1]) == "--congress") {
+        archived_congress(argv[2]);
         return 0;
     }
     if (argc == 3 && std::string_view(argv[1]) == "--economy-graphs") {

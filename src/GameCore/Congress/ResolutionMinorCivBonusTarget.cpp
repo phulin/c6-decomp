@@ -231,79 +231,14 @@ void ResolutionMinorCivBonusTarget::GetChosenTargetNames(std::array<std::string,
     xp2::unimplemented(0x2c5ce40);
 }
 
-// XP2 pending 0x2c5cf60
+// Linux XP2 RVA 0x2c5cf60
 Serialization::OStream & ResolutionMinorCivBonusTarget::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x2c5cf60: push   rbp
-    0x2c5cf61: push   r14
-    0x2c5cf63: push   rbx
-    0x2c5cf64: sub    rsp,0x10
-    0x2c5cf68: mov    rbx,rsi
-    0x2c5cf6b: mov    r14,rdi
-    0x2c5cf6e: mov    DWORD PTR [rsp+0xc],0x3
-    0x2c5cf76: lea    rsi,[rsp+0xc]
-    0x2c5cf7b: mov    rdi,rbx
-    0x2c5cf7e: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2c5cf83: mov    ebp,DWORD PTR [r14+0x8]
-    0x2c5cf87: call   1e21ee0 <GameCore::Definitions::GetMinorCivBonusDefinitions()@plt>
-    0x2c5cf8c: mov    rdi,rbx
-    0x2c5cf8f: mov    esi,ebp
-    0x2c5cf91: mov    rdx,rax
-    0x2c5cf94: call   1f0b6e0 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MinorCivBonus> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MinorCivBonus> const&)@plt>
-    0x2c5cf99: lea    rsi,[r14+0x110]
-    0x2c5cfa0: mov    rdi,rbx
-    0x2c5cfa3: call   1fb2980 <Serialization::OStream& Serialization::operator<< <Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>(Serialization::OStream&, Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul> const&)@plt>
-    0x2c5cfa8: lea    rsi,[r14+0xc]
-    0x2c5cfac: mov    rdi,rbx
-    0x2c5cfaf: call   1ea8b20 <Serialization::OStream& Serialization::operator<< <GameCore::MinorCivBonusTypes, 64ul>(Serialization::OStream&, Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul> const&)@plt>
-    0x2c5cfb4: mov    rax,rbx
-    0x2c5cfb7: add    rsp,0x10
-    0x2c5cfbb: pop    rbx
-    0x2c5cfbc: pop    r14
-    0x2c5cfbe: pop    rbp
-    0x2c5cfbf: ret
-    */
-    xp2::unimplemented(0x2c5cf60);
+    return WriteTarget(saveTo);
 }
 
-// XP2 pending 0x2c5cfc0
+// Linux XP2 RVA 0x2c5cfc0
 Serialization::IStream & ResolutionMinorCivBonusTarget::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x2c5cfc0: push   r14
-    0x2c5cfc2: push   rbx
-    0x2c5cfc3: sub    rsp,0x18
-    0x2c5cfc7: mov    r14,rsi
-    0x2c5cfca: mov    rbx,rdi
-    0x2c5cfcd: lea    rsi,[rsp+0xc]
-    0x2c5cfd2: mov    rdi,r14
-    0x2c5cfd5: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2c5cfda: call   1e21ee0 <GameCore::Definitions::GetMinorCivBonusDefinitions()@plt>
-    0x2c5cfdf: mov    rdi,r14
-    0x2c5cfe2: mov    rsi,rax
-    0x2c5cfe5: call   1fa9550 <int Serialization::ReadHashToIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MinorCivBonus> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::MinorCivBonus> const&)@plt>
-    0x2c5cfea: mov    DWORD PTR [rbx+0x8],eax
-    0x2c5cfed: lea    rsi,[rbx+0x110]
-    0x2c5cff4: mov    edx,DWORD PTR [rsp+0xc]
-    0x2c5cff8: mov    DWORD PTR [rsp+0x14],0x2
-    0x2c5d000: lea    rcx,[rsp+0x14]
-    0x2c5d005: mov    rdi,r14
-    0x2c5d008: mov    r8,rsi
-    0x2c5d00b: call   1f988f0 <Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>, Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&>(Serialization::IStream&, Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&, int, int&&, Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>&)@plt>
-    0x2c5d010: add    rbx,0xc
-    0x2c5d014: mov    edx,DWORD PTR [rsp+0xc]
-    0x2c5d018: mov    DWORD PTR [rsp+0x10],0x3
-    0x2c5d020: lea    rcx,[rsp+0x10]
-    0x2c5d025: mov    rdi,r14
-    0x2c5d028: mov    rsi,rbx
-    0x2c5d02b: mov    r8,rbx
-    0x2c5d02e: call   1f8aa50 <Serialization::IStream& Serialization::ReadVersioned<Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul>, Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul>&>(Serialization::IStream&, Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul>&, int, int&&, Types::StaticArray<GameCore::MinorCivBonusTypes, 64ul>&)@plt>
-    0x2c5d033: mov    rax,r14
-    0x2c5d036: add    rsp,0x18
-    0x2c5d03a: pop    rbx
-    0x2c5d03b: pop    r14
-    0x2c5d03d: ret
-    */
-    xp2::unimplemented(0x2c5cfc0);
+    return ReadTarget(loadFrom);
 }
 
 // Linux XP2 RVA 0x2c5c950

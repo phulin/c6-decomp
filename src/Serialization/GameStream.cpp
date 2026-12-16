@@ -1,3 +1,5 @@
+#include "GameCore/Congress/Manager.hpp"
+#include "Serialization/CongressStream.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 #include "Serialization/GameEconomyResearchStream.hpp"
@@ -275,6 +277,13 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
         }
         if (record == names && game.components) {
             if (auto* live = GameCore::Game::NameManager::Get(*game.components)) {
+                Serialization::OStream bytes{out, {}, {}};
+                bytes << *live;
+                return;
+            }
+        }
+        if (record == congress && game.components) {
+            if (auto* live = GameCore::Congress::Manager::Get(*game.components)) {
                 Serialization::OStream bytes{out, {}, {}};
                 bytes << *live;
                 return;
@@ -583,6 +592,13 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
         }
         if (record == names && game.components) {
             if (auto* live = GameCore::Game::NameManager::Edit(*game.components)) {
+                Serialization::IStream bytes{in, {}, {}};
+                bytes >> *live;
+                return;
+            }
+        }
+        if (record == congress && game.components) {
+            if (auto* live = GameCore::Congress::Manager::Edit(*game.components)) {
                 Serialization::IStream bytes{in, {}, {}};
                 bytes >> *live;
                 return;
