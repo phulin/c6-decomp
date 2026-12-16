@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Serialization/Stream.hpp"
-
 namespace GameCore::Congress {
 struct Manager;
 struct Discussion;
@@ -10,6 +8,8 @@ struct ResolutionTarget;
 }
 
 namespace Serialization {
+class IStream;
+class OStream;
 
 OStream& operator<<(OStream&, const GameCore::Congress::Manager&);
 IStream& operator>>(IStream&, GameCore::Congress::Manager&);

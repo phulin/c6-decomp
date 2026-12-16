@@ -1,4 +1,5 @@
 #include "Serialization/GameLinkedStream.hpp"
+#include "Serialization/Stream.hpp"
 
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Strategy.hpp"

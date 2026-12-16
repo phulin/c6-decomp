@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Serialization/Stream.hpp"
-
 namespace GameCore::AI {
 struct Diplomatic;
 class TradeItem;
@@ -14,6 +12,8 @@ class ActionEvalVector;
 }
 
 namespace Serialization {
+class IStream;
+class OStream;
 
 OStream& operator<<(OStream&, const GameCore::AI::TradeItem&);
 IStream& operator>>(IStream&, GameCore::AI::TradeItem&);

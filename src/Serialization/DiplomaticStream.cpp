@@ -1,4 +1,5 @@
 #include "Serialization/DiplomaticStream.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Research.hpp"

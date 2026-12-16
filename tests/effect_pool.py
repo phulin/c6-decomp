@@ -27,7 +27,7 @@ ROWS = {
 }
 
 
-def replay(executable, data):
+def replay(executable, data, requirements=False):
     start, end = 73314265, 73741108
     assert struct.unpack_from("<I12sBI", data, start) == (12, b"GAME_EFFECTS", 4, 10211)
     counts = collections.Counter()
@@ -56,6 +56,22 @@ def replay(executable, data):
     assert counts == {name: count for name, _, _, count in ROWS.values()}
     assert pos == end and struct.unpack_from("<BI", data, end) == (3, 28304)
     manifest = "".join(" ".join(map(str, row)) + "\n" for row in sorted(bindings))
+    if requirements:
+        names = set()
+        pos += 5
+        for _ in range(28304):
+            length, = struct.unpack_from("<I", data, pos)
+            pos += 4
+            names.add(data[pos:pos + length])
+            pos += length + 9
+        assert len(names) == 157 and pos == 74930233 and data[pos] == 5
+        result = subprocess.run([executable, "--requirements"], check=True, stdout=subprocess.PIPE,
+                                input=manifest.encode() + b"END\n" + b"\n".join(sorted(names)) + b"\n" +
+                                data[start:pos + 1])
+        if result.stdout != data[end:pos]:
+            raise ValueError("captured requirement stream differs")
+        print(f"28304 requirements, {pos - end} bytes, 157 definition IDs")
+        return
     result = subprocess.run([executable, "--pool"], check=True, stdout=subprocess.PIPE,
                             input=manifest.encode() + b"END\n" + data[start:end + 5])
     if result.stdout != data[start:end]:
@@ -69,6 +85,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("executable", type=Path)
     parser.add_argument("research", type=Path)
+    parser.add_argument("--requirements", action="store_true")
     args = parser.parse_args()
     for digest in ("ff31f4c543e073e13080f456eb9698467c06a13509570558fb3ba5b31e89d884",
                    "85d858efc7f3bd405a3f2349c596d3cab8d36fbd04e8efbf1cdfe9cce40e87a8"):
@@ -76,4 +93,4 @@ if __name__ == "__main__":
         data = gzip.decompress(path.read_bytes())
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"unexpected canonical stream {path}")
-        replay(args.executable, data)
+        replay(args.executable, data, args.requirements)

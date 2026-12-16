@@ -19,6 +19,7 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
 #include "Serialization/GameLinkedStream.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 
 #include <sstream>

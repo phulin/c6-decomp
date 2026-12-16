@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Serialization/Stream.hpp"
-
 namespace GameCore::ObjectPairing { struct Manager; }
 namespace GameCore::Game {
 struct NameManager;
@@ -9,6 +7,8 @@ namespace Gossip { struct Manager; class TurnVisibility; }
 }
 
 namespace Serialization {
+class IStream;
+class OStream;
 
 OStream& operator<<(OStream&, const GameCore::ObjectPairing::Manager&);
 IStream& operator>>(IStream&, GameCore::ObjectPairing::Manager&);

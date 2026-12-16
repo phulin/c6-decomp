@@ -155,6 +155,7 @@ cpp_checks!(game_effect_events);
 cpp_checks!(effect_owners, game_effects_instance);
 cpp_checks!(gameplay_events);
 cpp_checks!(modifier_arguments);
+cpp_checks!(requirement_stream);
 cpp_checks!(requirement_system);
 cpp_checks!(collection_requirements);
 cpp_checks!(relations);

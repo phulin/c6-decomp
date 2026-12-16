@@ -1,4 +1,5 @@
 #include "Serialization/CultureAIStream.hpp"
+#include "Serialization/Stream.hpp"
 
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/Control/Manager.hpp"

@@ -1,4 +1,5 @@
 #include "Serialization/CongressStream.hpp"
+#include "Serialization/Stream.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"

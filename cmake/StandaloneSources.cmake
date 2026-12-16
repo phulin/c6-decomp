@@ -416,6 +416,7 @@ set_source_files_properties(
     src/Serialization/PlayerStream.cpp
     src/Serialization/PlayerTradeStream.cpp
     src/Serialization/PropertyStream.cpp
+    src/Serialization/RequirementStream.cpp
     src/Serialization/ResearchStream.cpp
     src/Serialization/TurnStream.cpp
     src/Serialization/UnitOperationStream.cpp
