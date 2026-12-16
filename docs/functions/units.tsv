@@ -301,7 +301,7 @@ rva	implementation	test	status	limits
 0x2c43a70	Simulation::SkipTurn::Operations::GetNeedsMovementCompletion	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
 0x2d232b0	GameCore::Messages::GameTurnComplete::Execute	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Game update uses the current scheduler.
 0x2d24090	GameCore::Phase::Processor::HandleSendTurnUnready	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	Message property and delivery delegate supplied by caller.
-0x2d27b50	GameCore::Messages::PlayerTurnComplete::Execute	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	In-range player objects must be available. Uses the current scheduler.
+0x2d27b50	GameCore::Messages::PlayerTurnComplete::Execute	tests/GameCore/Player/Processor.cpp test_completion_delivery, tests/Serialization/GameStream.cpp owned_command_handoff	implemented	In-range player objects must be available. Uses the current scheduler. Synthetic owned game checks paused rejection and default completion through sequential handoff before the next major activates. No full archived continuation or major orders.
 0x2d28140	GameCore::Messages::PlayerTurnUnready::PlayerTurnUnready	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
 0x2d28170	GameCore::Messages::PlayerTurnUnready::PlayerTurnUnready	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
 0x2d281b0	GameCore::Messages::PlayerTurnUnready::Init	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-

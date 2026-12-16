@@ -59,7 +59,7 @@ rva	implementation	test	status	limits
 0x2d23d60	Simulation::Messages::Manager::RegisterMessage	tests/GameCore/Messages/Manager.cpp registration, delivery	implemented	Virtual factory on the supplied prototype. The simulator owns the result and binds the gameplay services separately.
 0x2d243c0	Simulation::Messages::Manager::ReceiveMessage	tests/GameCore/Messages/Manager.cpp delivery	implemented	No debug output. Registered types require bindings. Unknown type returns before execution.
 0x2d246a0	Simulation::Messages::Manager::QueueMessage	tests/GameCore/Messages/Manager.cpp delivery	implemented	In-memory packet. Record chunk callback represents event delivery.
-0x2d248a0	Simulation::Messages::Manager::ProcessMessages	tests/GameCore/Messages/Manager.cpp delivery, tests/GameCore/Player/Processor.cpp test_completion_delivery, tests/GameCore/Unit/Operations/Manager.cpp archived_skip	implemented	-
+0x2d248a0	Simulation::Messages::Manager::ProcessMessages	tests/GameCore/Messages/Manager.cpp delivery, tests/GameCore/Player/Processor.cpp test_completion_delivery, tests/GameCore/Unit/Operations/Manager.cpp archived_skip, tests/Serialization/GameStream.cpp owned_command_handoff	implemented	-
 0x2d24980	Simulation::Messages::Manager::HasPendingMessages	tests/GameCore/Messages/Manager.cpp delivery	implemented	-
 0x2d249c0	Simulation::Messages::Manager::IsExecutingMessage	tests/GameCore/Messages/Manager.cpp delivery	implemented	-
 0x2d249d0	Simulation::Messages::Manager::IsRecording	tests/GameCore/Messages/Manager.cpp records	implemented	-
@@ -75,8 +75,8 @@ rva	implementation	test	status	limits
 0x2d24c60	Simulation::Messages::Manager::ReadRecordQueue	tests/GameCore/Messages/Manager.cpp records	implemented	Truncation throws before appending an incomplete entry.
 0x2d24e40	Simulation::Messages::Manager::OnSaveComplete	tests/GameCore/Messages/Manager.cpp records	implemented	-
 0x2c7d310	GameCore::Exports::Context::ReceiveMessage	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
-0x2c7d320	GameCore::Exports::Context::QueueMessage	tests/GameCore/Player/Processor.cpp test_message_context, test_handoffs, trace_handoffs	implemented	-
-0x2c7d330	GameCore::Exports::Context::ProcessMessages	tests/GameCore/Player/Processor.cpp test_message_context, test_handoffs, trace_handoffs	implemented	-
+0x2c7d320	GameCore::Exports::Context::QueueMessage	tests/GameCore/Player/Processor.cpp test_message_context, test_handoffs, trace_handoffs, tests/Serialization/GameStream.cpp owned_command_handoff	implemented	-
+0x2c7d330	GameCore::Exports::Context::ProcessMessages	tests/GameCore/Player/Processor.cpp test_message_context, test_handoffs, trace_handoffs, tests/Serialization/GameStream.cpp owned_command_handoff	implemented	-
 0x2c7d340	GameCore::Exports::Context::HasPendingMessages	tests/GameCore/Player/Processor.cpp test_message_context, test_handoffs, trace_handoffs	implemented	-
 0x2c7d350	GameCore::Exports::Context::SetMessageRecording	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
 0x2c7d370	GameCore::Exports::Context::IsMessageRecording	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
@@ -110,7 +110,7 @@ rva	implementation	test	status	limits
 0x2d26bc0	GameCore::Messages::PlayerConnectionChange::CreateMessage	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
 0x2d26c00	GameCore::Messages::PlayerConnectionChange::GetUnreadiesTurn	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
 0x2d57dc0	Simulation::Messages::GetNumberOrHash	tests/GameCore/Player/Processor.cpp test_request_action, tests/GameCore/Messages/Manager.cpp action_requests	implemented	32-bit scalars, strings and arrays. Byte arrays are bounded at their supplied length.
-0x2c7d490	GameCore::Exports::Context::RequestAction(Hash,Id)	tests/GameCore/Player/Processor.cpp test_request_action, captured_turn	implemented	Empty map forwards to parameterized dispatch.
+0x2c7d490	GameCore::Exports::Context::RequestAction(Hash,Id)	tests/GameCore/Player/Processor.cpp test_request_action, captured_turn, tests/Serialization/GameStream.cpp owned_command_handoff	implemented	Empty map forwards to parameterized dispatch.
 0x2c7d4f0	GameCore::Exports::Context::RequestAction(Hash,Id,Parameters)	tests/GameCore/Player/Processor.cpp test_request_action, test_unready_message, tests/GameCore/Messages/Manager.cpp action_requests	implemented	Ten packet branches and five local notices. Host supplies notification delivery and localization. Uses the existing 32-bit variant model.
 0x2d26580	GameCore::Messages::PlayerConnectionChange::Execute	tests/GameCore/Player/Processor.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
 0x2d26ac0	GameCore::Messages::PlayerConnectionChange::TriggerAIUpdate	tests/GameCore/Player/Processor.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.

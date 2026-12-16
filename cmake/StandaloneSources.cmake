@@ -425,6 +425,7 @@ set_source_files_properties(
     src/Simulation/Hotseat.cpp
     src/Simulation/Hotseat/Scouts.cpp
     src/Simulation/Hotseat/Units.cpp
+    src/Simulation/LocalCommands.cpp
     src/Simulation/Religion.cpp
     PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 

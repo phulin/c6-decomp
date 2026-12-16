@@ -1,4 +1,5 @@
 #include "GameCore/Analysis/Manager.hpp"
+#include "Simulation/LocalCommands.hpp"
 #include "Simulation/NotificationUpdate.hpp"
 #include "Simulation/PlayerDecisions.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -349,7 +350,7 @@ struct PlayerHost {
 struct Fixture : Test::ConstructionFixture, TurnEffects {
     using Test::ConstructionFixture::world;
     Messages::Manager messages;
-    GameCore::Exports::Context queue_context{messages, processor, *this};
+    std::optional<GameCore::Exports::Context> queue_context;
     Messages::PauseState pause;
     Deals::Context deal_context{};
     GameCore::Diplomacy::Deal::Manager deals{deal_context};
@@ -367,9 +368,6 @@ struct Fixture : Test::ConstructionFixture, TurnEffects {
     Fixture() {
         game.messages = &messages;
         for (auto id : {0, 1, 4}) config.slots[id] = GameCore::Configuration::Player::Instance{3, 123, 345, Initialization::major};
-        queue_context.broadcast = [&](std::string_view bytes) {
-            queue_context.QueueMessage(processor.local_player, bytes);
-        };
         stream.players = &slots.manager;
         stream.write = [&](R record, std::ostream& out) {
             records.push_back(record);
@@ -400,8 +398,13 @@ struct Fixture : Test::ConstructionFixture, TurnEffects {
         if (step == Step::global_defeats) order.push_back(-21);
         if (step == Step::player_victory) order.push_back(10 + id);
         if (step == Step::load_gameplay_scripts) order.push_back(-50);
-        if (step == Step::register_xp2_commands)
+        if (step == Step::register_xp2_commands) {
+            queue_context.emplace(messages, processor, *this);
+            queue_context->broadcast = [&](std::string_view bytes) {
+                queue_context->QueueMessage(processor.local_player, bytes);
+            };
             messages.BindTurns(processor, *this, [&] { return pause.IsPaused(); });
+        }
     }
     std::function<void()> on_wait;
     void WaitForJobs() override {
@@ -431,7 +434,9 @@ struct Fixture : Test::ConstructionFixture, TurnEffects {
     void StartEndTurnTimer() override {}
     double EndTurnSeconds() const override { return 0; }
     void ReportRound(RoundReport) override {}
-    void BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete) override {}
+    void BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete message) override {
+        queue_context.value().BroadcastMessage(message);
+    }
     void EndWorldTurn(Id) override {}
     bool TestAutoPlayEndTurn() override { return false; }
     void ProcessPendingDiplomacy() override {}
@@ -447,7 +452,7 @@ struct Fixture : Test::ConstructionFixture, TurnEffects {
         game.InitializeLocalPlayer();
         processor.Update(*this);
         processor.Update(*this);
-        check(queue_context.PlayerDecisionReady(0), "source ready");
+        check(queue_context->PlayerDecisionReady(0), "source ready");
         processor.turn = 333;
         game.max_turns = 600;
         gameplay.Initialize(112233);
@@ -460,9 +465,9 @@ struct Fixture : Test::ConstructionFixture, TurnEffects {
     }
 
     void complete() {
-        check(!queue_context.RequestEndTurnIfReady(1) && queue_context.RequestEndTurnIfReady(0),
+        check(!queue_context->RequestEndTurnIfReady(1) && queue_context->RequestEndTurnIfReady(0),
               "only the active player can queue an order");
-        queue_context.ProcessMessages();
+        queue_context->ProcessMessages();
     }
 };
 
@@ -488,7 +493,7 @@ struct InstanceHost : Fixture {
 
     void Run(Step step, Id id, Id arg) override {
         if (step == Step::register_xp2_commands)
-            messages.BindTurns(state->processor, *this, [this] { return state->pause.IsPaused(); });
+            queue_context.emplace(BindLocalCommands(*state, *this));
         else Fixture::Run(step, id, arg);
     }
     void Attach(GameState& owned) {
@@ -4164,6 +4169,169 @@ void map_prefix() {
           !f.session.GetStream().map_stream, "map binding released with game");
 }
 
+void owned_command_handoff() {
+    struct Host final : InstanceHost, NotificationEffects {
+        Id local = 3;
+        Id EngineLocalPlayer() const override { return local; }
+        std::vector<TurnReport> reports;
+        void ReportTurn(TurnReport r) override {
+            check(messages.IsExecutingMessage() && messages.HasPendingMessages(), "turn report before queue pop");
+            reports.push_back(r);
+        }
+        void WaitForJobs() override {
+            TurnEffects::WaitForJobs();
+            Fixture::WaitForJobs();
+        }
+        void DoTurn(Id) override { throw std::runtime_error("unbound player turn manager"); }
+        void DoInactiveAITurn(Id) override { throw std::runtime_error("inactive major needs external input"); }
+        void DoSetTurnComplete(Id, Hash) override { throw std::runtime_error("missing completion roster"); }
+        Id EndTurnBlockingState(Id, bool) override { throw std::runtime_error("missing notification manager"); }
+        bool DoAutomation(Id) override { throw std::runtime_error("missing automation roster"); }
+        void DoTurnDeactivate(Id) override { throw std::runtime_error("missing deactivation manager"); }
+        void ProcessPendingDiplomacy() override { throw std::runtime_error("missing diplomacy manager"); }
+        void Added(Id, const GameCore::Reporting::Notification::Instance&) override {}
+        void Activated(Id, const GameCore::Reporting::Notification::Instance&, bool) override {}
+        void Dismissed(Id, const GameCore::Reporting::Notification::Instance&) override {}
+        void LocalBlockingChanged(Id, Id) override {}
+    } f;
+    const Id local = f.EngineLocalPlayer(), next = 7;
+    f.config.slots[local] = {3, 123, 345, Initialization::major};
+    f.config.slots[next] = {1, 456, 678, Initialization::major};
+    GameCore::Diplomacy::Manager sessions;
+    Diplomacy::MessageRegistry registry;
+    Diplomacy::SessionSetup setup{sessions, registry, f};
+    GameCore::XP2::Context::Instance parent;
+    GameCore::XP2::Game::Instance owner(parent, world_factory, f.config, f.map_rng, f);
+    owner.resolve_game = [](std::string_view name) -> GameCore::Game::CreateComponentFunc {
+        if (name == "Notifications") return {};
+        return Test::GameFactory(name);
+    };
+    auto& state = *owner.state;
+    auto& game = state.game;
+    auto& turns = state.processor;
+    f.Attach(state);
+    state.BindWorldTurn(f);
+    game.diplomacy_setup = &setup;
+    game.map = &f.map;
+    owner.RegisterComponents();
+    owner.resolve_map = Test::MapFactory;
+    owner.CreateComponents();
+    StartingGrants grants{game, f.techs, f.culture, f.policies, f.faith, f, f};
+    GameCore::City::Placement placement{grants, f.religions};
+    GameCore::Map::Improvement::Builder improvements{placement, f.yields};
+    CityTransfer::World cities{placement};
+    PlayerHost players{cities, improvements, f.players};
+    // The player manager calls back into players during teardown, including
+    // when an assertion interrupts the round trip.
+    struct ReleasePlayers {
+        Initializer& game;
+        ~ReleasePlayers() { game.UninitializePlayerManager(); }
+    } release{game};
+    GameStream stream{game, f, state.pause, f.deals};
+    stream.players = &players.manager;
+    stream.write = f.stream.write;
+    stream.read = f.stream.read;
+    stream.run = f.stream.run;
+    stream.leader_type = f.stream.leader_type;
+    GameCore::Context::Instance context{stream};
+
+    game.InitializeGame();
+    for (Id id : {next, local}) game.ManagerInitializePlayer(id, -1);
+    game.InitializeLists();
+    game.InitializeLocalPlayer();
+    turns.phase = 0;
+    turns.new_game = false;
+    turns.turn = turns.last_ai_turn = 592;
+    turns.players[local].active = turns.human_first_activated = true;
+    turns.players[local].needs_activation = false;
+    turns.players[local].needs_activation_event = false;
+    turns.players[local].first_activation = false;
+    turns.players[local].phase_updates = turns.players[local].turn_updates = 5;
+    check(turns.players[next].needs_activation, "next major has not started");
+    turns.active_count = 1;
+    state.pause.paused = true;
+    std::stringstream bytes;
+    const auto gameplay = rng(game.gameplay), map = rng(f.map_rng);
+    check(!context.Write(bytes), "save active decision");
+    const auto records = std::exchange(f.records, {});
+    state.pause.paused = false;
+    turns.players[local].active = false;
+    check(!context.Read(bytes) && !context.IsLoading() && bytes.peek() == EOF && records == f.records,
+          "read whole synthetic context before issuing orders");
+    game.PostInitialize(true, f.autoplay_effects);
+    auto& commands = f.queue_context.value();
+    auto& sender = turns.players[local];
+    auto& receiver = turns.players[next];
+    check(&commands.turns == &turns && &commands.manager == game.messages && &commands.effects == &f &&
+          f.diplomacy == &sessions && f.TurnEffects::world == &state.world &&
+          turns.ActivePlayer() == local && sender.phase_updates == 5 && sender.turn_updates == 5 &&
+          !sender.ai_updates && f.reports.empty() && f.activated.empty() && !commands.HasPendingMessages() &&
+          state.pause.IsPaused() && rng(game.gameplay) == gameplay, "restore active human without activation");
+
+    auto& roster = players.rosters.at(local);
+    auto* manager = game.GetPlayer(local)->EditTurnManager();
+    check(manager == &roster.manager && roster.CityOrder().empty() && roster.UnitOrder().empty(),
+          "empty live city and unit rosters");
+    PlayerCities completion{sender, {}};
+    manager->completion_cities = &completion;
+    f.managers[local] = manager;
+    std::vector<GameCore::Unit::Operations::Manager*> operations;
+    f.automation[local] = &operations;
+    TurnNotifications notices{*GameCore::Reporting::Notification::Manager::Edit(owner), f};
+    notices.update.configured_human = true;
+    f.notifications[local] = &notices;
+    std::vector<ActivationStep> steps;
+    roster.run = [&](ActivationStep step) { steps.push_back(step); };
+    const auto unrelated = f.processor;
+    using T = TurnReport::Type;
+    commands.RequestAction(Messages::Action::end_turn, -1);
+    check(commands.HasPendingMessages() && f.reports.empty(), "submission only queues");
+    commands.ProcessMessages();
+    check(f.reports == std::vector<TurnReport>{{T::paused_completion, local}} && !sender.turn_complete &&
+          sender.phase_updates == 5 && !commands.HasPendingMessages(), "owned pause rejects during execution");
+    commands.RequestAction(Messages::Action::pause, -1);
+    commands.ProcessMessages();
+    check(!state.pause.IsPaused(), "queued unpause reaches owned game");
+    f.global_ai.ProcessAi();
+    check(!commands.RequestEndTurnIfReady(local), "pending jobs block driver");
+    f.global_ai.EndAiProcessing();
+    auto& prompt = notices.manager.EditPlayerNotifications(local).records.emplace_back();
+    prompt.SetID(local, 1);
+    prompt.blocking = 7;
+    turns.UpdateEndTurnBlockingState(local, f);
+    check(sender.blocking_state == 7, "live notification blocks normal completion");
+    check(notices.manager.Dismiss(prompt.GetID(), f), "external dismissal");
+    turns.UpdateEndTurnBlockingState(local, f);
+    check(!sender.blocking_state && commands.PlayerDecisionReady(local) &&
+          !commands.RequestEndTurnIfReady(next), "local decision is externally supplied");
+    f.reports.clear();
+    unsigned delivered = 0;
+    f.messages.signal = [&](Hash type) {
+        check(type == 0x9ea4c222 && !commands.HasPendingMessages() && !f.messages.IsExecutingMessage() &&
+              turns.ActivePlayer() == next, "queue pop and signal follow handoff");
+        ++delivered;
+    };
+    check(commands.RequestEndTurnIfReady(local) && commands.HasPendingMessages() &&
+          !commands.RequestEndTurnIfReady(local) && !sender.turn_complete && sender.phase_updates == 5,
+          "pending request suppresses duplicates without updating player");
+    commands.ProcessMessages();
+    auto& packet = f.messages.GetMessage<GameCore::Messages::PlayerTurnComplete>(
+        GameCore::Messages::PlayerTurnComplete::type);
+    check(packet.player == local && packet.reason == 0xb6fa1284u && delivered == 1 &&
+          f.reports == std::vector<TurnReport>{{T::local_inactive, local}, {T::deactivated, local},
+                                               {T::other_active, next}} &&
+          sender.turn_complete && !sender.game_turn_complete && !sender.active &&
+          sender.phase_updates == 6 && sender.turn_updates == 6 && !sender.ai_updates &&
+          sender.automation_processed && !steps.empty(), "completion, one update and deactivation in order");
+    check(receiver.active && receiver.major && !receiver.human && receiver.needs_activation_event &&
+          !receiver.turn_updates && !receiver.ai_updates && !commands.PlayerDecisionReady(next) &&
+          turns.turn == 592 && !turns.NeedsTurnAdvance() && f.activated.empty() &&
+          f.processor == unrelated && rng(game.gameplay) == gameplay && rng(f.map_rng) == map,
+          "stop at the next major for external orders before running any further update");
+    f.messages.signal = {};
+    stream.Uninitialize();
+}
+
 void owned_parameters() {
     InstanceHost f;
     Components::Context parent;
@@ -4603,10 +4771,10 @@ void handoff() {
     for (auto* fixture : {&source, &loaded}) {
         fixture->pause.paused = false;
         fixture->complete();
-        check(fixture->processor.ActivePlayer() == 1 && !fixture->queue_context.PlayerDecisionReady(1),
+        check(fixture->processor.ActivePlayer() == 1 && !fixture->queue_context->PlayerDecisionReady(1),
               "end turn hands off before activation");
         fixture->processor.Update(*fixture);
-        check(fixture->queue_context.PlayerDecisionReady(1) && fixture->activated == std::vector<Id>{1},
+        check(fixture->queue_context->PlayerDecisionReady(1) && fixture->activated == std::vector<Id>{1},
               "next activation exactly once");
     }
     check(loaded.processor == source.processor && rng(loaded.gameplay) == snapshot &&
@@ -4737,7 +4905,7 @@ void context() {
         std::istringstream in(broken);
         check(target.context.Read(in) == 2 && !target.context.IsLoading() && target.steps.empty() &&
               target.game.signals == prior && rng(target.gameplay) == state &&
-              target.queue_context.PlayerDecisionReady(0) && in.tellg() == (offset ? 101 : 4),
+              target.queue_context->PlayerDecisionReady(0) && in.tellg() == (offset ? 101 : 4),
               "reject context before index, reset, players or RNG");
     }
     PlotYield::PropertyMap fields;
@@ -5159,7 +5327,7 @@ void game_version_rejection() {
             throw std::logic_error("accepted invalid Game header");
         } catch (const std::runtime_error&) {
             check(f.game.signals == signals && f.processor.turn == 333 && f.game.max_turns == 600 &&
-                  f.stream.rules.placement_version == 1 && f.queue_context.PlayerDecisionReady(0) &&
+                  f.stream.rules.placement_version == 1 && f.queue_context->PlayerDecisionReady(0) &&
                   f.steps.empty() && f.records.empty() && rng(f.gameplay) == saved,
                   "invalid Game header leaves the active game untouched");
         }
@@ -5663,6 +5831,7 @@ int main(int argc, char** argv) try {
     instance_lifetime();
     plot_records();
     map_reload();
+    owned_command_handoff();
     owned_parameters();
     instance_destruction();
     lifecycle();
