@@ -5,6 +5,7 @@
 
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Game/Initialization.hpp"

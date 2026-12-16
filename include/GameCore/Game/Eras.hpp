@@ -8,10 +8,9 @@
 
 #include <EASTL/vector.h>
 
-#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
-#include "GameEffects/Requirements/SimpleRequirement.hpp"
+#include "Simulation/Requirements/Signal.hpp"
 
 #include <array>
 #include <cstdint>

@@ -26,6 +26,7 @@
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/District/Pillage.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"

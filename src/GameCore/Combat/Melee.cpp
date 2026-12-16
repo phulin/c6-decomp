@@ -13,6 +13,7 @@
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Combat/UnitProposal.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"

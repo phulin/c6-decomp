@@ -1,4 +1,5 @@
 #include "GameComponentFixture.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
 #include "Simulation/Components/Context.hpp"

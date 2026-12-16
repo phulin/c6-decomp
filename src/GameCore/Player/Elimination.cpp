@@ -1,5 +1,6 @@
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Elimination.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Rules/Manager.hpp"

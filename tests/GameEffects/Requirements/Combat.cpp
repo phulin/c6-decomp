@@ -1,4 +1,5 @@
 #include "Simulation/Religion/Types.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameEffects/Collections/Combat.hpp"
 #include "GameEffects/Effects/Combat.hpp"

@@ -5,6 +5,7 @@
 #include "ConstructionFixture.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/Requirements/CityEvent.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Congress/Manager.hpp"
 

@@ -12,6 +12,7 @@
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
 #include "UnitOwnerFixture.hpp"
 #include "GameCore/Player/EventManager.hpp"

@@ -10,6 +10,7 @@
 #include "GameEffects/Requirements/Game.hpp"
 
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"

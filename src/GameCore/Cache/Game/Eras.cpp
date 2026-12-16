@@ -2,6 +2,7 @@
 
 #include "GameCore/Cache/GameEras/EventStream/Entry.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 
 namespace GameCore::Cache::Game {
 namespace {

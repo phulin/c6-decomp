@@ -1,4 +1,5 @@
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "Simulation/Components/PlayerManager.hpp"

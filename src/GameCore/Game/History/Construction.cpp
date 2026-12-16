@@ -4,6 +4,7 @@
 #include "GameCore/Game/History/Construction.hpp"
 
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Player/Stats.hpp"

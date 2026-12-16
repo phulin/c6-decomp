@@ -6,6 +6,7 @@
 
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Requirements/Relation.hpp"

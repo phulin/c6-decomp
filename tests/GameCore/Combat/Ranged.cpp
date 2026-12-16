@@ -35,6 +35,7 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/Game/Stats.hpp"

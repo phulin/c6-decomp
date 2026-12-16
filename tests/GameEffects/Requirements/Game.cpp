@@ -7,6 +7,7 @@
 #include "GameEffects/Requirements/Game.hpp"
 
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "ConstructionFixture.hpp"
 #include "DefinitionContext.hpp"

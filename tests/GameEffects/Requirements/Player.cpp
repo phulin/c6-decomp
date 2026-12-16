@@ -21,6 +21,7 @@
 #include "GameEffects/Requirements/Player.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"

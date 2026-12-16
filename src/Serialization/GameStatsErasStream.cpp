@@ -7,6 +7,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/History/Stream.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/Stats.hpp"

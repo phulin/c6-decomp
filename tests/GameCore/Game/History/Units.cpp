@@ -1,4 +1,5 @@
 #include "Simulation/Components/Game.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Game/History/Units.hpp"

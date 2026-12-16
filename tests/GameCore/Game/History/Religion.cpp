@@ -3,6 +3,7 @@
 #include "GameCore/Unit/Operations/Apostle.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Requirements/Relation.hpp"

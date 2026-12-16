@@ -1,4 +1,5 @@
 #include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Citizens.hpp"

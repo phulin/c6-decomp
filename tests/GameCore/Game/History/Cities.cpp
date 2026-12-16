@@ -6,6 +6,7 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameEffects/Requirements/Relation.hpp"

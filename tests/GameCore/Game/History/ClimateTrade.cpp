@@ -8,6 +8,7 @@
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/Power.hpp"
 #include "GameCore/Game/RandomEvents.hpp"

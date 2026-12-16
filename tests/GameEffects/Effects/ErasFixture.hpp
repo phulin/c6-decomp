@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Culture.hpp"

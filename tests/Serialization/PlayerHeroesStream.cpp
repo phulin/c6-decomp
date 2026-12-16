@@ -1,6 +1,7 @@
 #include "Serialization/PlayerHeroesStream.hpp"
 
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"

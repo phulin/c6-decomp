@@ -28,6 +28,7 @@
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/Effects/Combat.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameEffects/Effects/UnitHealing.hpp"
 #include "GameEffects/Factories/EffectFactory.hpp"

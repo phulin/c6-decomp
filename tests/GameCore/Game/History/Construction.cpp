@@ -8,6 +8,7 @@
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Definition/Project.hpp"

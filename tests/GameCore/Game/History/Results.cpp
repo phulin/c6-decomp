@@ -3,6 +3,7 @@
 
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Player/EventManager.hpp"

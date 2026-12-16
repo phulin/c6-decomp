@@ -5,6 +5,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Emergency.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
