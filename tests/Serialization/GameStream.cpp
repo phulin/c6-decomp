@@ -106,6 +106,7 @@
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Definition/Victory.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "Serialization/Stream.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Emergency/Manager.hpp"
@@ -303,7 +304,8 @@ struct PlayerHost {
     Movement::Relations borders;
     healing_tests::Log health;
     ImprovementEntry::Rules entry;
-    GameCore::Game::DiplomaticRelations relations{64};
+    std::unique_ptr<GameCore::Game::DiplomaticRelations> pending_relations;
+    GameCore::Game::DiplomaticRelations& relations;
     Influence::EnvoyOrders envoys{relations};
     std::map<Id, GameCore::Player::Influence> influence;
     std::map<Id, DismissalCommands::Player> levies;
@@ -313,8 +315,12 @@ struct PlayerHost {
     std::map<Id, CityTransfer::Roster> rosters;
     PlayerManagerStream manager;
 
-    PlayerHost(CityTransfer::World& world, GameCore::Map::Improvement::Builder& build, PlayerStream& codec)
-        : cities(world), entry{build, borders, health}, manager{codec} {
+    PlayerHost(CityTransfer::World& world, GameCore::Map::Improvement::Builder& build, PlayerStream& codec,
+               bool registered = false)
+        : cities(world), entry{build, borders, health},
+          pending_relations(registered ? GameCore::Game::DiplomaticRelations::CreateComponent()
+                                       : std::make_unique<GameCore::Game::DiplomaticRelations>(64)),
+          relations(*pending_relations), manager{codec} {
         cities.cities.grants.entry = &entry;
         manager.standalone_bonuses = [&](auto& player) -> auto& { return standalone.at(player.id); };
         // Unrelated components get distinct tokens in synthetic full-game checks.
@@ -3098,7 +3104,11 @@ struct MapHost : InstanceHost {
         Initializer& live;
         Relics::Rules relic_rules;
         Relics::Culture works{live.gameplay, relic_rules};
-        StartingGrants starting{live, f.techs, f.culture, f.policies, f.faith, f, f};
+        // StartingGrants borrows these managers before the registry takes ownership.
+        std::unique_ptr<GameCore::Game::Techs> pending_techs;
+        std::unique_ptr<GameCore::Game::Culture> pending_culture;
+        StartingGrants starting{live, pending_techs ? *pending_techs : f.techs,
+                                pending_culture ? *pending_culture : f.culture, f.policies, f.faith, f, f};
         std::unique_ptr<GameCore::Game::Religion> pending_religion;
         GameCore::City::Placement placement{starting, pending_religion ? *pending_religion : f.religions};
         GameCore::Map::Improvement::Builder improvements{placement, f.yields};
@@ -3108,11 +3118,42 @@ struct MapHost : InstanceHost {
         UnitPillage::World pillage{improvements, health};
         GameCore::Map::Route::Builder routes{pillage, climate};
         CityTransfer::World cities_world{placement};
-        PlayerHost live_slots{cities_world, improvements, f.players};
+        PlayerHost live_slots;
+        Test::DistrictEffects defenses;
+        GameCore::Diplomacy::Manager sessions;
+        Diplomacy::MessageRegistry messages;
+        Diplomacy::SessionSetup setup{sessions, messages, f};
+        Emergency::Events emergency_events;
+        TeleportOperations::World lookup{land, f.districts};
+        Requirements::RelationQueries queries{live_slots.relations, live.processor.turn, {}, [](Id) { return true; }};
 
         MapServices(InstanceHost& fixture, Initializer& game, bool religion)
             : f(fixture), live(game),
-              pending_religion(religion ? GameCore::Game::Religion::CreateComponent(f.map, f, f.faith) : nullptr) {
+              pending_techs(religion ? GameCore::Game::Techs::CreateComponent() : nullptr),
+              pending_culture(religion ? GameCore::Game::Culture::CreateComponent() : nullptr),
+              pending_religion(religion ? GameCore::Game::Religion::CreateComponent(f.map, f, f.faith) : nullptr),
+              live_slots(cities_world, improvements, f.players, religion) {
+            if (religion) {
+                auto& state = *live.components->state;
+                state.quest_envoys = &live_slots.envoys;
+                live.diplomacy_setup = &setup;
+                state.emergency_events = &emergency_events;
+                state.great_works = &works;
+                state.fuel = &climate;
+                state.health = &health;
+                state.defenses = &defenses;
+                state.names = &f.names;
+                state.transfers = &cities_world;
+                state.history_cities = &lookup;
+                state.history_relations = &queries;
+                pending_culture->works = &works;
+                pending_culture->slot_index = [](Hash hash) {
+                    return int(GameCore::Types::GetIndex(GameCore::GreatWorkSlotTypes(hash)));
+                };
+                pending_culture->object_index = [](Hash hash) {
+                    return int(GameCore::Types::GetIndex(GameCore::GreatWorkObjectTypes(hash)));
+                };
+            }
             live.grants = &starting;
             auto& tiles = live.components->BindMap(f.map, land);
             tiles.GetTerrainBuilder().world.routes = &routes;
@@ -3127,9 +3168,19 @@ struct MapHost : InstanceHost {
             resolve = world_factory;
             resolve_game = [&f, plot_records, bind_religion](std::string_view name) -> GameCore::Game::CreateComponentFunc {
                 if (name == "TradeManager") return {};
-                if (bind_religion && name == "BehaviorTreeFactory") return {};
-                if (bind_religion && (name == "GreatPeople" ||
-                                      name == "BarbarianManager" || name == "FreeCitiesManager")) return {};
+                if (bind_religion) {
+                    if (name == "Culture") return [&f] { return f.services->pending_culture.release(); };
+                    if (name == "Techs") return [&f] { return f.services->pending_techs.release(); };
+                    if (name == "DiplomaticRelations")
+                        return [&f] { return f.services->live_slots.pending_relations.release(); };
+                    for (auto component : {"BehaviorTreeFactory", "GreatPeople", "BarbarianManager",
+                                           "FreeCitiesManager", "GameQuests", "EmergencyManager", "GameClimate",
+                                           "RandomEvents", "GameNationalParks", "GameStats", "HistoryManager",
+                                           "GameEras", "GameArchaeology", "ObjectPairing", "GossipManager",
+                                           "NameManager", "WorldCongress", "FalloutManager", "SecretSocietyManager",
+                                           "HeroesManager", "GameEconomic"})
+                        if (name == component) return {};
+                }
                 if (bind_religion && name == "UnitManager")
                     return [&f] { return GameCore::Unit::Manager::CreateComponent(f.services->placement).release(); };
                 if (bind_religion && name == "GameReligion")
@@ -3629,8 +3680,12 @@ void player_prefix(const char* path) {
         rows.resize(values.size());
         for (std::size_t i = 0; i < values.size(); ++i) rows[i].hash = values[i];
     };
-    install(f.techs.definitions, technologies);
-    install(f.culture.definitions, civics);
+    auto& graphs = *game.graphs;
+    Research::LoadResearchCatalog(path, graphs.techs, graphs.culture);
+    check(graphs.techs.eras.size() == eras.size(), "stock research eras");
+    f.config.eras.clear();
+    for (std::size_t i = 0; i < eras.size(); ++i)
+        f.config.eras.push_back({eras[i], graphs.techs.eras[i].chronology});
     install(f.policies.governments, governments);
     install(f.policies.policies, policies);
     f.policies.governments_by_tier.resize(tiers.size());
@@ -3653,7 +3708,7 @@ void player_prefix(const char* path) {
     std::vector<ZoningDefinition> zones;
     install(zones, districts);
     DistrictConstruction::World sites{f.services->land, zones};
-    GameCore::Diplomacy::Manager sessions;
+    auto& sessions = f.services->sessions;
     Contact::Manager contacts{game, slots.relations, sessions, 5};
     Deals::Treaties terms{slots.relations};
     f.deal_context.treaties = &terms;
@@ -3664,7 +3719,7 @@ void player_prefix(const char* path) {
     Diplomacy::DiplomacyState state{contacts, proposals};
     state.unit_count = units.size();
     state.yield_count = yields.size();
-    Research::Stream::CultureCatalog culture{f.culture, f.policies, tiers, buildings, districts, improvements, features};
+    Research::Stream::CultureCatalog culture{graphs.culture, f.policies, tiers, buildings, districts, improvements, features};
     GameCore::XP2::Unit::Commands::Manager command_manager;
     UnitCommands::Codec commands{command_manager, unit_promotions};
     std::vector<def::UnitOperation> operation_rows;
@@ -3697,7 +3752,7 @@ void player_prefix(const char* path) {
         if (owner->live != game.GetPlayer(id)) throw std::logic_error("detached NPC roster");
         return owner;
     };
-    GameCore::Congress::Manager congress_world;
+    auto& congress_world = *GameCore::Congress::Manager::Edit(f.owner);
     TradeOperations::World route_orders{routes, f.services->placement, congress_world, f.defs};
     UnitOperations::Registry registry{definitions};
     for (auto hash : operations) {
@@ -3734,18 +3789,12 @@ void player_prefix(const char* path) {
     people.classes.resize(classes.size());
     people.yield_count = yields.size();
     std::vector<Stats::UnitDefinition> kinds(units.size());
-    GameCore::ObjectPairing::Manager pairing;
+    auto& pairing = *GameCore::ObjectPairing::Manager::Edit(f.owner);
     Governors::Rules governor_rules;
     install(governor_rules.governors, governors);
     install(governor_rules.promotions, governor_promotions);
-    Score::Eras era_scores;
-    GameCore::Game::Eras ages{game, people, f.techs, f.culture, era_scores};
-    TeleportOperations::World lookup{f.services->land, f.districts};
-    Requirements::RelationQueries queries{slots.relations, game.processor.turn, {}, [](Id) { return true; }};
-    GameCore::Game::History::Manager history{ages, lookup, queries};
-    GameCore::Game::HeroesManager heroes{f.services->cities_world.pressure};
-    heroes.world = &f.services->cities_world;
-    f.services->starting.hero_manager = &heroes;
+    auto& history = *GameCore::Game::History::Manager::Edit(f.owner);
+    auto& heroes = *GameCore::Game::HeroesManager::Edit(f.owner);
     f.owner.global_ai = &f.global_ai;
     GameCore::AI::BehaviorTree::InitializeBehaviorTreeNodeIndices();
     struct Participant {
@@ -3770,7 +3819,7 @@ void player_prefix(const char* path) {
         Tourism::Player visitor{id};
         GameCore::Player::Espionage espionage{id};
         Elimination::Captivity captivity{};
-        PlayerUpkeep account{host.techs, grant.techs, grant.treasury, host.culture, grant.culture,
+        PlayerUpkeep account{host.live.graphs->techs, grant.techs, grant.treasury, host.live.graphs->culture, grant.culture,
                              host.services->live_slots.influence[id], stock};
         GameCore::Player::Trade& trade = routes.players[id];
         PlayerUnitProduction unit_production{};
@@ -3898,7 +3947,7 @@ void player_prefix(const char* path) {
                  yields, units, actions, sources, civics, technologies, civs},
                 {p.zoning, sites, {districts}, yields, classes, features, improvements, abilities, promotions, technologies, civics},
                 {p.espionage, p.captivity, commands, definitions},
-                {p.grant.religion, f.faith, f.techs, {districts}, beliefs, individuals, promotions},
+                {p.grant.religion, f.faith, graphs.techs, {districts}, beliefs, individuals, promotions},
                 {p.stock, f.defs}, {p.grant.treasury, improvements},
                 {unit, p.unit_manager, p.traits, civics, technologies, resources, [&](auto& value) { children.erase(&value); }},
                 {player, p.trade, yields, improvements, terrains},
@@ -3953,7 +4002,7 @@ void player_prefix(const char* path) {
         records.religion_stream = &c.religion;
         records.resources_stream = &c.goods;
         records.stats_stream = &c.statistics;
-        records.tech_rules = &f.techs;
+        records.tech_rules = &graphs.techs;
         records.treasury_stream = &c.gold;
         records.unit_stream = &c.units;
         records.trade_stream = &c.trade;
@@ -3993,19 +4042,27 @@ void player_prefix(const char* path) {
         }
         return pool;
     };
+    // Owned GameEffects follows pause directly. Stop on the first access
+    // beyond the archived prefix, without supplying a substitute record.
     struct Boundary {};
-    f.body.read = [](R record, std::istream&) {
-        check(record == R::quests, "next record after Great People");
-        throw Boundary{};
+    struct PrefixInput final : std::stringbuf {
+        explicit PrefixInput(const std::string& frame) : std::stringbuf(frame, std::ios::in) {}
+        int_type underflow() override {
+            const auto byte = std::stringbuf::underflow();
+            if (byte == traits_type::eof()) throw Boundary{};
+            return byte;
+        }
     };
-    f.body.write = [](R record, std::ostream&) {
-        check(record == R::quests, "write through Great People");
-        throw Boundary{};
+    struct PrefixOutput final : std::streambuf {
+        explicit PrefixOutput(std::string& frame) { setp(frame.data(), frame.data() + frame.size()); }
+        int_type overflow(int_type) override { throw Boundary{}; }
     };
+    f.body.read = [](R, std::istream&) { throw std::logic_error("missing registered game reader"); };
+    f.body.write = [](R, std::ostream&) { throw std::logic_error("missing registered game writer"); };
     std::string context_frame, canonical;
     MessageStream::ReadString(std::cin, context_frame);
     constexpr std::size_t trade_start = 71027796, people_start = 71497442;
-    check(context_frame.size() == 71502203, "Context fixture boundary");
+    check(context_frame.size() == 73314265, "Context fixture boundary");
     const auto generator = rng(f.map_rng);
     const auto gameplay = std::tuple{872261551u, 922992u, 0u, std::uint8_t{1}, 0u};
     // The outer and inner hash tables can reorder on reload. Check each
@@ -4021,13 +4078,28 @@ void player_prefix(const char* path) {
         return records;
     };
     std::map<int, std::string> saved_edges;
+    auto write_prefix = [&](std::size_t size) {
+        std::string storage(size, '\0');
+        PrefixOutput buffer(storage);
+        std::ostream output(&buffer);
+        output.exceptions(std::ios::badbit);
+        try {
+            f.session.Write(output);
+            throw std::runtime_error("missing pause writer boundary");
+        } catch (const Boundary&) {}
+        return storage;
+    };
     auto& first = *participants.at(0);
     for (int pass = 0; pass < 2; ++pass) {
-        std::istringstream input(context_frame);
+        const auto waits = f.waits;
+        PrefixInput frame(context_frame);
+        std::istream input(&frame);
+        input.exceptions(std::ios::badbit);
         try {
             f.session.Read(input);
-            throw std::runtime_error("missing Great People boundary");
+            throw std::runtime_error("missing pause boundary");
         } catch (const Boundary&) {}
+        input.clear();
         check(input.tellg() == std::streamoff(context_frame.size()) && f.session.IsLoading() &&
               game.PlayerCount() == roster.size() && std::ranges::equal(roster, game.allocation) &&
               std::ranges::equal(roster, game.lists.ever_alive) && game.lists.alive.size() == 35 &&
@@ -4094,17 +4166,59 @@ void player_prefix(const char* path) {
         for (const auto& op : first.military.GetAllOperations())
             check(op.GetOwner() == &player && first.military.GetOperationForTree(op.GetTreeControlId()) == &op &&
                   first.trees.FindById(op.GetTreeManagerId()), "operation, controller and behavior tree identities");
-        // Isolate the participant fixups from the later world post-load.
-        // The archive ends before Quests and the remaining world managers.
-        for (Id id : roster) {
-            auto& actor = *game.GetPlayer(id);
-            for (auto& build : actor.GetCityManager()->m_cityAis)
+        check(f.waits > waits && !f.body.pause.IsPaused() && game.GetDynamicProperties().empty(),
+              "game properties, pause and job barrier before GameEffects");
+        const auto& quests = *GameCore::Quests::Manager::Get(f.owner);
+        const auto& emergency = *GameCore::Emergency::Manager::Get(f.owner);
+        check(quests.techs == &graphs.techs && quests.culture == &graphs.culture &&
+              &quests.envoys == &slots.envoys && quests.assigned == 650 && quests.current.size() == 105 &&
+              quests.completed.size() == 197 && quests.current.front().m_iID == 27 &&
+              quests.logic.size() == GameCore::Definitions::GetQuestDefinitions().GetCount(),
+              "registered quests use live envoy and research services");
+        check(emergency.congress == &congress_world && congress_world.emergencies.entries.size() == 44 &&
+              congress_world.resolutions.size() == 2 && congress_world.discussions.size() == 8 &&
+              congress_world.history.size() == 19, "Congress retains the earlier Emergency records");
+        const auto& invitees = *std::next(congress_world.emergencies.entries.begin(), 39);
+        check(invitees.target == 7 && invitees.start == 584 && invitees.examined.size() == 14,
+              "emergency invitees");
+        for (int i = 0; i < 14; ++i)
+            check(invitees.examined[i] == (context_frame[71528281 + i] != 0), "nonzero invitee flag");
+        const auto& events = *GameCore::Game::RandomEvents::Get(f.owner);
+        check(&events.events.climate == GameCore::Game::Climate::Manager::Get(f.owner) &&
+              events.events.history.size() == 329 && f.services->climate.consumed.size() == 20 &&
+              events.events.climate.GetValues().storms.size() == 95 &&
+              GameCore::Game::NationalParks::Get(f.owner)->GetCount() == 7 &&
+              f.services->improvements.tiles.at(1910).national_park &&
+              GameCore::Game::Archaeology::Get(f.owner)->records.size() == 136 &&
+              GameCore::Game::Fallout::Manager::Get(f.owner)->plots.size() == 6996,
+              "restored climate, event and map managers");
+        const auto& moments = history.GetMomentList();
+        check(moments.size() == 10439 && moments.back().id == 10438 && moments.back().turn == 592 &&
+              moments.back().era == 8 && GameCore::Game::Eras::Get(f.owner)->live_history == &history &&
+              GameCore::Game::Eras::Get(f.owner)->start_turn == 418 &&
+              GameCore::Game::Stats::Get(f.owner)->buildings.GetNumBuildingsBuilt(0) == 243,
+              "history and game counts");
+        check(&slots.relations == GameCore::Game::DiplomaticRelations::Get(f.owner) &&
+              slots.relations.players[0] == &first.contact && slots.relations.HasMet(63, 0) &&
+              slots.relations.GetGrievanceScore(2, 63) == 140 &&
+              GameCore::Game::Gossip::Manager::Get(f.owner)->items.size() == 17451 &&
+              GameCore::Game::NameManager::Get(f.owner)->CityNameWasUsed("LOC_CITY_NAME_TYRE"),
+              "registered diplomatic relations, gossip and names");
+        const auto& analysis = f.owner.GetAnalysisManager();
+        check(analysis.GetTechnology().Graph().empty() && analysis.GetCivic().Graph().empty(),
+              "research restored before post-load builds the analysis graphs");
+        const auto& works = f.services->works.works;
+        check(GameCore::Game::SecretSocietyManager::Get(f.owner)->societies.empty() &&
+              heroes.claimants.empty() && f.services->starting.hero_manager == &heroes &&
+              GameCore::Game::Economic::Manager::Get(f.owner)->trade == &routes &&
+              graphs.culture.works == &f.services->works && works.size() == 228 &&
+              works.front().player == 8 && works.back().turn == 590 &&
+              graphs.culture.nodes.size() == 61 && graphs.techs.nodes.size() == 75 &&
+              &f.services->starting.techs == &graphs.techs && &f.services->starting.civics == &graphs.culture,
+              "shared heroes, economy, Great Works, civics and technologies");
+        for (Id id : roster)
+            for (auto& build : game.GetPlayer(id)->GetCityManager()->m_cityAis)
                 check(!std::as_const(build.workingContract()).get(), "deferred city contract");
-            InitializePlayerAIPostLoad(actor);
-        }
-        auto& economy = player.GetEconomicAI();
-        check(economy.contracts().size() == 5 && economy.contracts()[0].get() == first.control.FindContract(0xdf1c) &&
-              economy.contracts()[0].get(), "economic requests share restored control contracts");
         check(participants.at(2)->captivity.GetNumSpiesCaptured() == 4 &&
               participants.at(10)->captivity.GetNumSpiesCaptured() == 5 && !game.processor.players[1].alive && game.GetPlayer(1)->GetCities()->Size() == 0 &&
               game.GetPlayer(1)->GetUnits()->GetCount() == 1 && game.GetPlayer(17)->GetLocation() == PlotCoord{0, 48} &&
@@ -4141,12 +4255,6 @@ void player_prefix(const char* path) {
             builds += pool->m_cityAis.size();
             if (game.IsMinor(id)) {
                 for (auto& build : pool->m_cityAis) {
-                    if (id == 21) {
-                        auto* request = requests.FindContract(55710);
-                        check(request && std::as_const(build.workingContract()).get() == request &&
-                              build.contracts().size() == 1 && std::as_const(build.contracts()[0]).get() == request,
-                              "city-state working and queued requests share an allocation");
-                    }
                     if (id == 19 || id == 21) {
                         // Computed probes with a fixed seed, independent of the
                         // saved gameplay stream. Only player 19 has a tied score.
@@ -4167,18 +4275,11 @@ void player_prefix(const char* path) {
               game.GetPlayer(63)->GetEspionageAI().GetOwner() == GameCore::PlayerTypes{63} &&
               game.GetPlayer(62)->GetReligiousAI().GetOwner() == GameCore::PlayerTypes{62},
               "city pools, control requests and global AI roster");
-        participant_objects(f, sites, pool_frame);
         check(std::ranges::equal(roster, map.players) &&
               f.tiles->GetPlayerVisibility().GetPlayerCount() == roster.size(), "full visibility roster");
-        std::ostringstream output;
-        try {
-            f.session.Write(output);
-            throw std::runtime_error("missing Great People writer boundary");
-        } catch (const Boundary&) {}
-        const auto encoded = output.view();
-        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through Great People");
-        check(encoded.size() == context_frame.size(),
-              "Context through Great People retains its extent");
+        const auto storage = write_prefix(context_frame.size());
+        const auto encoded = std::string_view(storage);
+        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through pause");
         check(camps.player == &tribes && tribes.live == game.GetPlayer(63) && camps.current_turn == game.GetCurrentGameTurn() &&
               camps.tribes.size() == 197 && camps.num_camps == 3 && !camps.regions.empty() &&
               std::ranges::count_if(camps.tribes, [](const auto& tribe) { return tribe.IsAlive(); }) == 3 &&
@@ -4190,7 +4291,8 @@ void player_prefix(const char* path) {
         for (auto* npc : {&tribes, &free}) {
             auto& control = npc->live->GetAiControlManager();
             auto& roster = npc->live->EditUnits()->units;
-            check(control.turn_cache && npc->units.size() == roster.size() && npc->units == control.units, "shared NPC unit views");
+            check(!control.turn_cache && npc->units.size() == roster.size() && npc->units == control.units,
+                  "shared NPC unit views before post-load builds the turn cache");
             for (const auto* unit : npc->units)
                 check(&roster.at(unit->record->GetID()) == unit->record &&
                       unit->controller == unit->record->GetAiController(), "live NPC unit and controller");
@@ -4223,9 +4325,38 @@ void player_prefix(const char* path) {
                   decoded.graph.next_id == routes.graph.next_id && saved_edges == edge_records(decoded.graph),
                   "second graph write retains all edges");
         }
+        if (pass) {
+            // Separate participant fixup check after both archived round trips.
+            // The prefix does not reach the game's full post-load sequence.
+            for (Id id : roster) InitializePlayerAIPostLoad(*game.GetPlayer(id));
+            for (auto* npc : {&tribes, &free}) {
+                auto& control = npc->live->GetAiControlManager();
+                check(control.turn_cache && npc->units == control.units, "post-load NPC turn cache shares the restored units");
+            }
+            auto& economy = game.GetPlayer(0)->GetEconomicAI();
+            check(economy.contracts().size() == 5 && economy.contracts()[0].get() == first.control.FindContract(0xdf1c) &&
+                  economy.contracts()[0].get(), "economic requests share restored control contracts");
+            auto* request = participants.at(21)->control.FindContract(55710);
+            for (auto& build : game.GetPlayer(21)->GetCityManager()->m_cityAis)
+                check(request && std::as_const(build.workingContract()).get() == request &&
+                      build.contracts().size() == 1 && std::as_const(build.contracts()[0]).get() == request,
+                      "city-state working and queued requests share an allocation");
+            const auto restored = write_prefix(context_frame.size());
+            check(std::string_view(restored).substr(trade_start) == encoded.substr(trade_start) &&
+                  rng(game.gameplay) == gameplay && rng(f.map_rng) == generator,
+                  "isolated player fixups preserve game managers and both RNGs");
+            std::cout << std::string_view(restored).substr(0, trade_start);
+        }
+        // The isolated pool probe can allocate new primary objects.
+        participant_objects(f, sites, pool_frame);
         check(edge->AdvancePathToNextPlot() == 5670 && game.GetRandNum(1000) == 548 &&
               game.gameplay.seed == 2356275132u && game.gameplay.calls == 922993 && rng(f.map_rng) == generator,
               "computed next trader step and synchronized draw");
+        if (pass) break;
+        f.body.pause.paused = true;
+        game.EditDynamicProperties()[7].Set(-1);
+        f.services->works.works.clear();
+        graphs.techs.iteration.clear();
         camps.num_camps = 0;
         rebels.cities[21].retaliation_target = -1;
         people.past.timeline.clear();

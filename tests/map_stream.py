@@ -68,6 +68,71 @@ def participant_pool(data):
     return pool
 
 
+def before_strategy_fixups(catalog, players, roster, expected):
+    """Undo only the Q8 list additions that VictoryStrategy replays on post-load."""
+    import sqlite3
+    import zlib
+
+    with sqlite3.connect(f"file:{catalog}?immutable=1", uri=True) as db:
+        def hashes(table):
+            return {name: zlib.crc32(name.encode()) ^ 0xffffffff
+                    for name, *_ in db.execute(f"SELECT * FROM {table} ORDER BY rowid")}
+
+        strategies = hashes("Strategies")
+        yields = hashes("Yields")
+        pseudo = hashes("PseudoYields")
+        bonuses = list(db.execute("""
+            SELECT StrategyType, Item, Value, i.MinDifficulty, i.MaxDifficulty
+            FROM Strategy_Priorities JOIN AiLists USING(ListType)
+            JOIN AiFavoredItems i USING(ListType) WHERE System='PseudoYields'
+        """))
+    if any(lo or hi for _, _, _, lo, hi in bonuses):
+        raise ValueError("unexpected difficulty-dependent priority")
+
+    changed = {}
+    for player, owner in zip(players, roster, strict=True):
+        # VictoryStrategy v4 precedes GrandStrategic's two pseudo-yield
+        # tables. Locate it by owner and confirm every indexed key in order.
+        header = struct.pack("<4I", 4, owner, len(strategies), next(iter(strategies.values())))
+        start, end = player["start"], player["end"]
+        pos = expected.index(header, start, end)
+        if expected.count(header, start, end) != 1:
+            raise ValueError("ambiguous strategy record")
+        pos += 8
+
+        def indexed(keys, width):
+            nonlocal pos
+            if struct.unpack_from("<I", expected, pos)[0] != len(keys):
+                raise ValueError("unexpected indexed strategy count")
+            pos += 4
+            values = {}
+            for name, key in keys.items():
+                if struct.unpack_from("<I", expected, pos)[0] != key:
+                    raise ValueError("unexpected strategy key")
+                values[name] = pos + 4
+                pos += 4 + width
+            return values
+
+        active = indexed(strategies, 1)
+        for width in (1, 1, 1, 4):
+            indexed(strategies, width)
+        indexed(yields, 4)
+        indexed(yields, 4)
+        boosts = indexed(pseudo, 4)
+        indexed(pseudo, 4)
+        if pos > end:
+            raise ValueError("strategic tables outside player")
+        for strategy, item, percentage, _, _ in bonuses:
+            if expected[active[strategy]]:
+                at = boosts[item]
+                value, = struct.unpack_from("<i", expected, at)
+                # XP2 truncates each list contribution before addition.
+                struct.pack_into("<i", expected, at, value - int(percentage * 256 / 100))
+                changed.setdefault(owner, set()).add(item)
+    if set(changed) != set(range(17)):
+        raise ValueError("unexpected players with strategy priorities")
+
+
 def player_prefix(root, game_check, metadata, data):
     import gzip
     import sqlite3
@@ -147,7 +212,12 @@ def player_prefix(root, game_check, metadata, data):
     end = global_ai[0]["end"]
     if global_ai[0]["start"] != players[-1]["end"] or end != 70934595:
         raise ValueError("unexpected GlobalAi span")
-    chain = ("Barbarian::Manager", "FreeCities::Manager", "Random", "Trade::Manager", "Game::GreatPeople")
+    chain = ("Barbarian::Manager", "FreeCities::Manager", "Random", "Trade::Manager", "Game::GreatPeople",
+             "Quests::Manager", "Emergency::Manager", "Game::Climate::Manager", "Game::RandomEvents",
+             "Game::NationalParks", "Game::Stats", "Game::History::Manager", "Game::Eras", "Game::Archaeology",
+             "ObjectPairing::Manager", "Game::DiplomaticRelations", "Game::Gossip::Manager", "Game::NameManager",
+             "Congress::Manager", "Game::Fallout::Manager", "Game::SecretSocietyManager", "Game::HeroesManager",
+             "Game::Economic::Manager", "Game::Culture", "Game::Techs")
     direct = {}
     for line in trace.splitlines():
         if b'"parent":1,' in line:
@@ -159,8 +229,9 @@ def player_prefix(root, game_check, metadata, data):
         if record["start"] != end:
             raise ValueError(f"unexpected {name} boundary")
         end = record["end"]
-    if end != 71502203 or direct["GameCore::Quests::Manager"]["start"] != end:
-        raise ValueError("unexpected Quests boundary")
+    if end != 73314260 or struct.unpack_from("<IB", data, end) != (0, 0):
+        raise ValueError("unexpected game properties or pause state")
+    end += struct.calcsize("<IB")
     prefix = data[:end]
     if hashlib.sha256(data).hexdigest() != fixture["stream_sha256"]:
         raise ValueError("placement archive differs from owner trace")
@@ -219,6 +290,12 @@ def player_prefix(root, game_check, metadata, data):
     # XP2 leaves these bytes untouched on some paths. Only noncanonical
     # values may change, and they must become exactly 1 in the C++ output.
     expected = bytearray(prefix)
+    # Emergency 40 stores 14 m_InviteesLooked bytes. XP2 tests nonzero.
+    flags = range(71528281, 71528295)
+    if [i for i, pos in enumerate(flags) if data[pos] > 1] != [0, 1, 2, 3, 4, 8, 9, 10, 11, 12]:
+        raise ValueError("unexpected invitee flags")
+    for pos in flags:
+        expected[pos] = int(data[pos] != 0)
     district_flags = wonder_flags = first_flags = 0
     for plan, culture in zip(planners, cultures):
         start, stop = plan["end"], culture["start"]
@@ -249,11 +326,15 @@ def player_prefix(root, game_check, metadata, data):
     # stock capture is the native reload. The C++ check reads both captures
     # through Context and compares every edge by ID.
     expected[trade_start:trade_stop] = captured[trade_start:trade_stop]
+    if output[end:] != expected[:trade_start]:
+        raise ValueError("player AI fixup output differs from the stock reload")
+    output = output[:end]
+    before_strategy_fixups(catalog, players, roster, expected)
     if output != expected:
         pos = next((i for i, (a, b) in enumerate(zip(output, expected)) if a != b), min(len(output), len(expected)))
         raise ValueError(f"Context differs at {pos}, wrote {len(output)} of {len(expected)}")
-    print(f"Checked {end} bytes through Great People with {district_flags} normalized "
-          f"district flags and {wonder_flags} normalized wonder flags")
+    print(f"Checked {end} bytes through pause with {district_flags} normalized "
+          f"district flags and {wonder_flags} normalized wonder flags and 10 normalized emergency flags")
 
 
 def compare(check, reader, data, label, game_check=None, root=None):
@@ -362,7 +443,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("research", type=Path)
     parser.add_argument("--check", type=Path, default=Path("target/cpp/check_map_stream"))
-    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through Great People")
+    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through pause")
     args = parser.parse_args()
     root = args.research
     reader = runpy.run_path(str(root / "tools/linux/map_state_audit.py"))["Reader"]

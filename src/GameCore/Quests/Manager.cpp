@@ -4,6 +4,10 @@
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/IndexList.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Quest.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Quests/Logic/ClearBarbarianCamp.hpp"
@@ -237,10 +241,22 @@ void Manager::Initialize(GameCore::Game::IInstance* owner) {
             eras = live->eras;
         }
     }
+    // The parameter runs in the save use the same indices as the active
+    // definition collection. Detached managers supply their own collection.
+    const bool catalog = owner && Context::Globals::GetGame() == owner &&
+                         Context::Globals::GetContext() && Context::Globals::GetDefinitions();
+    if (catalog) {
+        const auto& rows = Definitions::GetQuestDefinitions();
+        definitions.resize(rows.GetCount());
+        for (unsigned i = 0; i < rows.GetCount(); ++i)
+            definitions[i] = rows.At(i)->GetTypeHash();
+    }
     Reset();
     std::array<Simulation::Quests::Id, Simulation::Quests::names.size()> types;
-    for (std::size_t i = 0; i < types.size(); ++i)
-        types[i] = GetIndex(GameCore::Utilities::MakeHash(Simulation::Quests::names[i]));
+    for (std::size_t i = 0; i < types.size(); ++i) {
+        const auto hash = GameCore::Utilities::MakeHash(Simulation::Quests::names[i]);
+        types[i] = catalog ? int(Types::GetIndex(QuestTypes(hash))) : GetIndex(hash);
+    }
     AllocateAndRegisterQuest<Logic::ConvertCapitalToReligion>(QuestTypes(types[0]));
     AllocateAndRegisterQuest<Logic::SendTradeRoute>(QuestTypes(types[1]));
     AllocateAndRegisterQuest<Logic::ClearBarbarianCamp>(QuestTypes(types[2]));
