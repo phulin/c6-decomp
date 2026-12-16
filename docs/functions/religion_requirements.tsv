@@ -1,9 +1,9 @@
 rva	implementation	test	status	limits
-0x2374b60	GameEffects::Requirements::CityFollowsPantheon::OnInitialize	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	Bound signal
-0x2374c90	GameEffects::Requirements::CityFollowsPantheon::Test	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	Live modifier interfaces supplied
-0x2374d10	GameEffects::Requirements::CityFollowsPantheon::OnCityChangedPantheon	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	-
-0x2374d90	GameEffects::Requirements::CityFollowsReligion::OnInitialize	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	Bound signal
-0x2374ec0	GameEffects::Requirements::CityFollowsReligion::Test	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	Live modifier interfaces supplied
+0x2374b60	GameEffects::Requirements::CityFollowsPantheon::OnInitialize	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	Game signal handle with retained adapter endpoint. Reinitialization disconnects the old handle.
+0x2374c90	GameEffects::Requirements::CityFollowsPantheon::Test	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	Live city and belief interfaces. Pantheon uses city placement grants. tests/city_faith.py recomputes all 3185 checkpoint-203 saved states per archive from owner records.
+0x2374d10	GameEffects::Requirements::CityFollowsPantheon::OnCityChangedPantheon	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	-
+0x2374d90	GameEffects::Requirements::CityFollowsReligion::OnInitialize	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	Game signal handle with retained adapter endpoint. Reinitialization disconnects the old handle.
+0x2374ec0	GameEffects::Requirements::CityFollowsReligion::Test	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	Live religion or player context. Owner comes from the city religion view. Player fallback uses the placement grant roster. tests/city_faith.py matches 1467/1470 cached values in each checkpoint-203 archive. Belief 2861 (Divine Inspiration, Orthodoxy) matches owner 62 cities 59737, 61193, 70600 at 0x2374f45 before owner benefits, but all three saved NotMet. Writer 0x23f56d4 reads cached GetState, loader 0x23f7f08 calls ForceState. Cause of divergence unknown. No live engine comparison.
 0x2374fd0	GameEffects::Requirements::CityFollowsReligion::OnCityChangedReligion	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	-
 0x2379c30	GameEffects::Requirements::FoundedNoReligion::OnInitialize	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Bound signal
 0x2379d60	GameEffects::Requirements::FoundedNoReligion::Test	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Live modifier interfaces supplied
@@ -30,7 +30,7 @@ rva	implementation	test	status	limits
 0x23baf10	GameEffects::Requirements::PlayerFoundedNoReligion::OnInitialize	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Bound signal
 0x23bb040	GameEffects::Requirements::PlayerFoundedNoReligion::Test	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Live modifier interfaces supplied
 0x23bb090	GameEffects::Requirements::PlayerFoundedNoReligion::OnReligionFounded	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
-0x23fd840	GameEffects::Requirements::CityFollowsPantheon::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	-
+0x23fd840	GameEffects::Requirements::CityFollowsPantheon::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	-
 0x23fd920	GameEffects::Requirements::CityFollowsReligion::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	-
 0x23ff910	GameEffects::Requirements::FoundedNoReligion::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
 0x2400cf0	GameEffects::Requirements::PlayerFoundedOurReligion::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	-

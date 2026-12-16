@@ -1,3 +1,5 @@
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/Instance.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -12,7 +14,9 @@
 namespace Simulation::Requirements {
 
 void RegisterReligionRequirements(GameEffects::RequirementLibrary& library) {
-    NativeRequirements<GameEffects::Requirements::PlayerIsReligionFounder>::Register(library);
+    NativeRequirements<GameEffects::Requirements::CityFollowsPantheon,
+                       GameEffects::Requirements::CityFollowsReligion,
+                       GameEffects::Requirements::PlayerIsReligionFounder>::Register(library);
 }
 
 ReligionRequirement::ReligionRequirement(ReligionQueries& queries) : queries_(queries) {}
@@ -56,12 +60,10 @@ PlayerHasPantheon::PlayerHasPantheon(Simulation::Requirements::ReligionQueries& 
     : Simulation::Requirements::ReligionRequirement(queries) {}
 
 // Linux XP2 RVA 0x24fe310
-CityFollowsPantheon::CityFollowsPantheon(Simulation::Requirements::ReligionQueries& queries)
-    : Simulation::Requirements::ReligionRequirement(queries) {}
+CityFollowsPantheon::CityFollowsPantheon() = default;
 
 // Linux XP2 RVA 0x24fed20
-CityFollowsReligion::CityFollowsReligion(Simulation::Requirements::ReligionQueries& queries)
-    : Simulation::Requirements::ReligionRequirement(queries) {}
+CityFollowsReligion::CityFollowsReligion() = default;
 
 // Linux XP2 RVA 0x250dbb0
 FoundedNoReligion::FoundedNoReligion(Simulation::Requirements::ReligionQueries& queries)
@@ -116,60 +118,100 @@ void PlayerHasPantheon::OnCityChangedPantheon(const Simulation::Requirements::Re
     if (Simulation::Requirements::owns(city, queries_.player_id(GetSubject()))) Invalidate();
 }
 
+namespace {
+const GameCore::City::Instance* FaithSubject(const IRequirement::Object& subject) {
+    auto object = std::const_pointer_cast<IModifierObject>(subject);
+    const auto* view = object ? object->QueryInterface<ICityInterface>() : nullptr;
+    return view ? view->GetCity() : nullptr;
+}
+}
+
 // Linux XP2 RVA 0x2374b60
-bool CityFollowsPantheon::OnInitialize(const Simulation::Requirements::Parameters&) {
-    Listen(queries_.signals.pantheon.Subscribe(
+bool CityFollowsPantheon::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityChangesPantheonEventHandle.Unsubscribe();
+    m_OnCityChangesPantheonEventHandle = signals.city_changes_pantheon.SubscribeHandle(
         // Linux XP2 RVA 0x23fd840
-        [this](const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id previous, Simulation::Religion::Id current) {
-            OnCityChangedPantheon(city, previous, current);
-        }));
+        [this](CityReference city, int before, int after) {
+            OnCityChangedPantheon(city, GameCore::BeliefTypes(before), GameCore::BeliefTypes(after));
+        }, &endpoint_);
     return true;
+}
+
+// Linux XP2 RVA 0x2374c10
+// Linux XP2 RVA 0x2374c70
+CityFollowsPantheon::~CityFollowsPantheon() {
+    m_OnCityChangesPantheonEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x2374c90
-GameEffects::RequirementState CityFollowsPantheon::Test() {
-    const auto belief = queries_.belief(GetContext());
-    const auto* city = queries_.city(GetSubject());
-    return belief && city && city->faith && city->faith->GetActivePantheon(queries_.world) == *belief
-        ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+RequirementState CityFollowsPantheon::Test() {
+    auto context = std::const_pointer_cast<IModifierObject>(GetContext());
+    const auto* view = context ? context->QueryInterface<IBeliefInterface>() : nullptr;
+    const auto* city = FaithSubject(GetSubject());
+    if (!view || !city || !city->districts.world) return RequirementState::NotMet;
+    const auto belief = std::get<0>(view->GetBelief());
+    return city->GetReligion().GetActivePantheon(city->districts.world->grants.faith) == int(belief)
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2374d10
-void CityFollowsPantheon::OnCityChangedPantheon(const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id, Simulation::Religion::Id) {
-    const auto* subject = queries_.city(GetSubject());
-    if (subject && subject->faith && city && subject->id == city->id) Invalidate();
+void CityFollowsPantheon::OnCityChangedPantheon(
+        const CityReference& city, const GameCore::BeliefTypes&, const GameCore::BeliefTypes&) {
+    const auto* subject = FaithSubject(GetSubject());
+    if (subject && city && subject->GetID() == city->GetID()) Invalidate();
 }
 
 // Linux XP2 RVA 0x2374d90
-bool CityFollowsReligion::OnInitialize(const Simulation::Requirements::Parameters&) {
-    Listen(queries_.signals.conversion.Subscribe(
+bool CityFollowsReligion::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityChangesReligionEventHandle.Unsubscribe();
+    m_OnCityChangesReligionEventHandle = signals.city_changes_religion.SubscribeHandle(
         // Linux XP2 RVA 0x23fd920
-        [this](const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id previous, Simulation::Religion::Id current) {
-            OnCityChangedReligion(city, previous, current);
-        }));
+        [this](CityReference city, int before, int after) {
+            OnCityChangedReligion(city, GameCore::ReligionTypes(before), GameCore::ReligionTypes(after));
+        }, &endpoint_);
     return true;
 }
 
+// Linux XP2 RVA 0x2374e40
+// Linux XP2 RVA 0x2374ea0
+CityFollowsReligion::~CityFollowsReligion() {
+    m_OnCityChangesReligionEventHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x2374ec0
-GameEffects::RequirementState CityFollowsReligion::Test() {
-    const auto* city = queries_.city(GetSubject());
-    if (!city || !city->faith) return GameEffects::RequirementState::NotMet;
-    const auto& faith = *city->faith;
-    if (const auto key = queries_.religion(GetContext())) {
-        if (faith.GetMajorityReligion() == key->type) return GameEffects::RequirementState::Met;
-        return faith.parent->owner.GainsAllFollowerBeliefs() && faith.GetNumFollowers(key->type) > 0
-            ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+RequirementState CityFollowsReligion::Test() {
+    const auto* city = FaithSubject(GetSubject());
+    if (!city) return RequirementState::NotMet;
+    auto context = std::const_pointer_cast<IModifierObject>(GetContext());
+    if (!context) return RequirementState::NotMet;
+    if (const auto* view = context->TryQueryInterface<IReligionInterface>()) {
+        const auto type = int(std::get<1>(view->GetReligion()));
+        if (city->GetReligion().GetMajorityReligion() == type) return RequirementState::Met;
+        const auto& owner = city->GetReligion().GetPlayer();
+        return owner.GainsAllFollowerBeliefs() && city->GetReligion().GetNumFollowers(type) > 0
+            ? RequirementState::Met : RequirementState::NotMet;
     }
-    const auto* player = Player(GetContext());
-    if (!player || !queries_.game) return GameEffects::RequirementState::NotMet;
-    const auto* row = queries_.game->GetReligionCreatedByPlayer(player->id);
-    return row && faith.GetMajorityReligion() == row->type ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+    const auto* view = context->QueryInterface<IPlayerInterface>();
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    const auto* world = city->districts.world;
+    if (!player || !world) return RequirementState::NotMet;
+    const auto* religion = player->GetReligion();
+    if (!religion) {
+        const auto it = world->grants.players.find(player->GetID());
+        if (it == world->grants.players.end()) return RequirementState::NotMet;
+        religion = &it->second.religion;
+    }
+    const auto* row = religion->GetReligionCreated(world->religions);
+    return row && city->GetReligion().GetMajorityReligion() == row->type ? RequirementState::Met : RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2374fd0
-void CityFollowsReligion::OnCityChangedReligion(const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id, Simulation::Religion::Id) {
-    const auto* subject = queries_.city(GetSubject());
-    if (subject && subject->faith && city && subject->id == city->id) Invalidate();
+void CityFollowsReligion::OnCityChangedReligion(
+        const CityReference& city, const GameCore::ReligionTypes&, const GameCore::ReligionTypes&) {
+    const auto* subject = FaithSubject(GetSubject());
+    if (subject && city && subject->GetID() == city->GetID()) Invalidate();
 }
 
 // Linux XP2 RVA 0x2379c30

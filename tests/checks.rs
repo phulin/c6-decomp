@@ -94,6 +94,16 @@ cpp_checks!(religion);
 cpp_checks!(religion_effects);
 cpp_checks!(player_faith_stream);
 cpp_checks!(religion_requirements);
+
+#[test]
+#[ignore = "Requires checkpoint 203 and the Linux gameplay catalog"]
+fn captured_city_faith() {
+    run(Command::new("python3")
+        .arg("-B")
+        .arg("tests/city_faith.py")
+        .arg(build().join("check_religion_requirements")));
+}
+
 cpp_checks!(religious_units);
 cpp_checks!(apostle_operations);
 cpp_checks!(religious_actions);

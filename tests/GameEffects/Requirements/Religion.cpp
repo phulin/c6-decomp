@@ -1,3 +1,9 @@
+#include "Database/Sqlite.hpp"
+#include "DefinitionContext.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "Simulation/Religion/Types.hpp"
@@ -14,6 +20,11 @@
 #include <array>
 #include <iostream>
 #include <stdexcept>
+
+extern "C" {
+int sqlite3_open_v2(const char*, sqlite3**, int, const char*);
+int sqlite3_close(sqlite3*);
+}
 
 namespace {
 using namespace Simulation;
@@ -101,41 +112,185 @@ void pantheons() {
     }
 
     GameEffects::Requirements::PlayerHasPantheon player{f.queries};
-    GameEffects::Requirements::CityFollowsPantheon city{f.queries};
-    check(player.Initialize(f.params(f.belief, f.receiver)) &&
-          city.Initialize(f.params(f.belief, f.town)) && city.Test() == GameEffects::RequirementState::Met, "active pantheon");
+    check(player.Initialize(f.params(f.belief, f.receiver)), "pantheon owner");
     f.a.SetPantheon(7, f.world);
     f.signals.pantheon.Emit(&f.other, 9, 10);
-    check(player.IsMet() && !city.IsMet(), "city ID alone matches despite foreign owner");
+    check(player.IsMet(), "foreign city ignored");
     f.signals.pantheon.Emit(&f.two, 9, 10);
-    check(!player.IsMet() && !city.IsMet(), "player uses owner and ignores both belief parameters");
+    check(!player.IsMet(), "player uses owner and ignores both belief parameters");
     f.a.SetPantheon(15, f.world);
     player.OnCityChangedPantheon(&f.one, 7, 15);
-    city.OnCityChangedPantheon(&f.one, 7, 15);
-    check(player.IsMet() && city.IsMet(), "direct pantheon invalidation");
-    check(player.Initialize(f.params(f.belief, object(9))) && player.Test() == GameEffects::RequirementState::NotMet &&
-          city.Initialize(f.params({}, f.town)) && city.Test() == GameEffects::RequirementState::NotMet, "missing interfaces");
+    check(player.IsMet(), "direct pantheon invalidation");
+    check(player.Initialize(f.params(f.belief, object(9))) && player.Test() == GameEffects::NotMet,
+          "missing player");
 }
 
-void city_religion() {
-    Fixture f;
-    f.add_religion();
-    GameEffects::Requirements::CityFollowsReligion by_type{f.queries}, by_founder{f.queries};
-    check(by_type.Initialize(f.params(f.religion_key, f.town)) &&
-          by_founder.Initialize(f.params(f.founder, f.town)), "city conditions");
-    f.a.SetGainsAllFollowerBeliefs(true);
-    f.first.entries.push_back({GameCore::ReligionTypes(3), 1, 50, false});
-    f.signals.conversion.Emit(&f.two, -1, 3);
-    check(!by_type.IsMet(), "different city ID");
-    f.signals.conversion.Emit(&f.other, -1, 3);
-    check(by_type.IsMet() && !by_founder.IsMet(), "minority followers apply only to religion interface");
-    f.a.SetGainsAllFollowerBeliefs(false);
-    check(by_type.Test() == GameEffects::RequirementState::NotMet, "without modifier require majority");
-    f.first.majority = 3;
-    by_founder.OnCityChangedReligion(&f.one, -1, 3);
-    check(by_founder.IsMet() && by_type.Test() == GameEffects::RequirementState::Met, "player and religion match");
-    f.one.faith = nullptr;
-    check(by_founder.Test() == GameEffects::RequirementState::NotMet && by_type.Test() == GameEffects::RequirementState::NotMet, "missing city");
+struct PantheonEvents : Simulation::Religion::PantheonEffects {
+    bool CanTrain(unsigned, Id) override { return false; }
+    bool CanConstruct(unsigned, Id) override { return false; }
+    Id PurchaseCost(unsigned, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
+    void PurchaseSignal(Id, Id, Id) override {}
+    void BalanceSignal(Id, Id) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
+    void BeliefAdded(Id, Id, Id) override {}
+    void CityPantheonChanged(GameCore::City::Religion&, Id, Id) override {}
+    void ReportPantheon(Id, Id) override {}
+    void PantheonFounded(Id, Id) override {}
+};
+
+// tests/city_faith.py passes owner data and references only. Compute fresh states
+// with the stock requirement definitions and retain each leaf for the whole run.
+void captured_faith(Test::ConstructionFixture& f, Modifiers::Events::Objects& objects,
+                    GameEffects::RequirementSystem& system) {
+    Modifiers::Objects held;
+    for (int i = 0; i < 264; ++i) {
+        int key;
+        std::string kind;
+        check(bool(std::cin >> key >> kind), "faith object");
+        objects.pool.SetNextInstanceId(key);
+        if (kind == "Belief") {
+            int belief, founder, type;
+            check(bool(std::cin >> belief >> founder >> type), "belief reference");
+            held.push_back(objects.MakeObject(belief, founder, type));
+        } else {
+            unsigned id;
+            int owner, pantheon, majority, size;
+            bool all;
+            check(kind == "City" && bool(std::cin >> owner >> id >> pantheon >> all >> majority >> size),
+                  "city religion");
+            f.processor.players.at(owner).valid = true;
+            f.game.player_to_index[owner] = f.game.player_to_id[owner] = f.game.players[owner].id = owner;
+            auto& player = f.grants.State(owner).religion;
+            player.SetPantheon(pantheon, f.faith);
+            player.SetGainsAllFollowerBeliefs(all);
+            auto& city = f.cities.players[owner].cities.try_emplace(id, WorkerCityID{owner, id}, player).first->second;
+            city.districts.world = &f.cities;
+            city.faith.majority = majority;
+            for (int j = 0; j < size; ++j) {
+                int type, count;
+                check(bool(std::cin >> type >> count), "city followers");
+                city.faith.entries.push_back({GameCore::ReligionTypes(type), count, 0, false});
+            }
+            held.push_back(objects.MakeObject(&city));
+        }
+        check(held.back() && held.back()->GetInstanceId() == key, "object identity");
+    }
+    std::vector<Leaf> leaves;
+    for (int i = 0; i < 4655; ++i) {
+        std::string name;
+        int context, subject;
+        check(bool(std::cin >> name >> context >> subject), "city requirement");
+        auto leaf = system.GetRequirement(objects.pool.FindObject(context), objects.pool.FindObject(subject), name);
+        check(leaf && leaf->IsActive(), "stock city requirement");
+        std::cout.put(char(leaf->GetState()));
+        leaves.push_back(leaf);
+    }
+    check(system.GetAllRequirements().size() == leaves.size(), "distinct city requirements");
+}
+
+void city_religion(const char* database = nullptr) {
+    using GameCore::Context::Globals;
+    using GameEffects::Requirements::CityFollowsPantheon;
+    using GameEffects::Requirements::CityFollowsReligion;
+    struct Restore {
+        GameCore::Context::Instance* context = Globals::GetContext();
+        GameCore::Game::Instance* game = Globals::GetGame();
+        ~Restore() {
+            Globals::ms_pkCurrentContext = context;
+            Globals::ms_pkCurrentGame = game;
+        }
+    } restore;
+    Components::Context parent;
+    Components::Game components{parent, {}};
+    GameCore::Game::Instance active;
+    auto fixture = std::make_unique<Test::ConstructionFixture>();
+    auto& f = *fixture;
+    sqlite3* raw = nullptr;
+    if (database) check(!sqlite3_open_v2(database, &raw, 1, nullptr), "open gameplay database");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    auto catalog = std::make_unique<Test::DefinitionContext>(f.game);
+    if (database) catalog->context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    active.components = f.game.components = &components;
+    Globals::ms_pkCurrentGame = &active;
+    Modifiers::Events::Objects objects{f.cities, f.yields, {}};
+    Modifiers::EffectBindings bindings;
+    bindings.objects = &objects;
+    GameEffects::Instance effects{objects.pool, std::move(bindings)};
+    active.effects = &effects;
+    auto& system = effects.GetRequirementSystem();
+    if (database) return captured_faith(f, objects, system);
+    for (int id : {0, 1}) {
+        f.game.player_to_index[id] = f.game.players[id].id = id;
+        f.processor.players[id].valid = true;
+        f.grants.State(id);
+    }
+    f.city.districts.world = &f.cities;
+    f.city.city.population = 3;
+    GameCore::City::Religion* rows[]{&f.city.faith};
+    f.religions.ever_alive_cities = rows;
+    f.religions.religions.Edit().push_back({3, 1, {2, 3}, false, 8});
+    check(system.library.GetRequirementFactoryByType(GameCore::Utilities::MakeHash(CityFollowsPantheon::GetTypeName())) &&
+          system.library.GetRequirementFactoryByType(GameCore::Utilities::MakeHash(CityFollowsReligion::GetTypeName())),
+          "native city faith factories");
+    auto& signals = effects.GetSignals();
+    const auto city = objects.MakeObject(&f.city);
+    const auto pantheon = objects.MakeObject(15, 0, 0);
+    const auto belief = objects.MakeObject(7, 1, 3);
+    const auto player = objects.MakeObject(&f.game.players[1]);
+    const auto p = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "REQUIRES_CITY_FOLLOWS_PANTHEON", GameCore::Utilities::MakeHash(CityFollowsPantheon::GetTypeName()));
+    const auto r = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "REQUIRES_CITY_FOLLOWS_RELIGION", GameCore::Utilities::MakeHash(CityFollowsReligion::GetTypeName()));
+    system.AddRequirementDefinition(p);
+    system.AddRequirementDefinition(r);
+    auto local = std::dynamic_pointer_cast<CityFollowsPantheon>(system.GetRequirement(pantheon, city, p->id));
+    auto by_type = std::dynamic_pointer_cast<CityFollowsReligion>(system.GetRequirement(belief, city, r->id));
+    auto by_founder = std::dynamic_pointer_cast<CityFollowsReligion>(system.GetRequirement(player, city, r->id));
+    check(local && by_type && by_founder && local->IsActive() && !local->IsMet() &&
+          by_type->IsActive() && !by_type->IsMet() && !by_founder->IsMet() && by_type != by_founder,
+          "registered city requirements activate with distinct contexts");
+
+    auto& owner = f.grants.State(0).religion;
+    std::uint32_t hashes[16]{};
+    f.religions.beliefs.hashes = hashes;
+    PantheonEvents events;
+    f.religions.FoundPantheon(owner, 15, f.faith, events);
+    check(local->IsMet() && local->Test() == GameEffects::Met, "founding dispatches pantheon");
+    GameCore::City::Instance other{{1, 43}, f.grants.State(1).religion};
+    owner.SetPantheon(7, f.faith);
+    signals.city_changes_pantheon.Emit(&other, 15, 7);
+    check(local->IsMet(), "different city ignored");
+    GameCore::City::Instance same{{1, 42}, f.grants.State(1).religion};
+    signals.city_changes_pantheon.Emit(&same, 9, 10);
+    check(!local->IsMet(), "city ID alone matches and event values are ignored");
+
+    owner.SetGainsAllFollowerBeliefs(true);
+    f.city.faith.entries.push_back({GameCore::ReligionTypes(3), 1, 50, false});
+    signals.city_changes_religion.Emit(&other, -1, 3);
+    check(!by_type->IsMet(), "different city ID");
+    signals.city_changes_religion.Emit(&same, -1, 3);
+    check(by_type->IsMet() && !by_founder->IsMet(), "minority applies only to religion interface");
+    owner.SetGainsAllFollowerBeliefs(false);
+    signals.city_changes_religion.Emit(&f.city, -1, -1);
+    check(!by_type->IsMet(), "ordinary followers require majority");
+    f.city.faith.AddReligiousPressure(3, 25600, 1, f.religions);
+    check(by_type->IsMet() && by_founder->IsMet(), "pressure updates both requirements");
+    by_type->ForceState(GameEffects::NotMet);
+    check(!by_type->IsMet() && by_type->Test() == GameEffects::Met, "restored cache and fresh evaluation can differ");
+    signals.city_changes_religion.Emit(&f.city, 3, 3);
+    check(by_type->IsMet(), "same majority event refreshes cached state");
+    f.city.faith.AddReligiousPressure(2, 256000, 1, f.religions);
+    check(!by_type->IsMet() && !by_founder->IsMet(), "conversion away invalidates both");
+    check(local->Initialize({effects, p, {}, city}) && local->Test() == GameEffects::NotMet &&
+          by_type->Initialize({effects, r, belief, {}}) && by_type->Test() == GameEffects::NotMet,
+          "missing interfaces");
+    local.reset();
+    by_type.reset();
+    by_founder.reset();
+    check(signals.city_changes_pantheon.Empty() && signals.city_changes_religion.Empty(),
+          "reinitialization and final release disconnect city signals");
 }
 
 void founders() {
@@ -260,8 +415,8 @@ void reception() {
 void test_constructors() {
     Fixture f;
     using Simulation::Test::CheckFreshRequirement;
-    CheckFreshRequirement(GameEffects::Requirements::CityFollowsPantheon(f.queries));
-    CheckFreshRequirement(GameEffects::Requirements::CityFollowsReligion(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::CityFollowsPantheon{});
+    CheckFreshRequirement(GameEffects::Requirements::CityFollowsReligion{});
     CheckFreshRequirement(GameEffects::Requirements::FoundedNoReligion(f.queries));
     CheckFreshRequirement(GameEffects::Requirements::PlayerFoundedOurReligion(f.queries));
     CheckFreshRequirement(GameEffects::Requirements::PlayerFoundedReligionWithBelief(f.queries));
@@ -274,8 +429,12 @@ void test_constructors() {
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
     try {
+        if (argc == 3 && std::string_view(argv[1]) == "--archive") {
+            city_religion(argv[2]);
+            return 0;
+        }
         test_constructors();
         pantheons();
         city_religion();

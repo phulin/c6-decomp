@@ -79,7 +79,7 @@ rva	implementation	test	status	limits
 0x2a15fa0	GameCore::Game::Religion::Initialize	tests/GameCore/Player/Religion.cpp game_lifecycle, tests/Serialization/GameStream.cpp world_registry	implemented	Shared world pantheon selector, CSV logging omitted
 0x2a15ff0	GameCore::Game::Religion::Reset	tests/GameCore/Player/Religion.cpp game_lifecycle	implemented	Requires bound world and supported economic speed
 0x2a16060	GameCore::Game::Religion::Uninitialize	tests/GameCore/Player/Religion.cpp game_lifecycle, tests/Serialization/GameStream.cpp world_registry	implemented	Retains world binding
-0x2a16230	GameCore::Game::Religion::FoundPantheon	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Shared world state, ordered external signal and report consumers, diagnostic logging omitted
+0x2a16230	GameCore::Game::Religion::FoundPantheon	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Live cities dispatch game signal +0x420 before the host city callback. Detached views retain host dispatch only. Logging omitted.
 0x2a16480	GameCore::Game::Religion::IsInSomePantheon	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Supplied ever-alive player order, including players without cities
 0x2a164f0	GameCore::Game::Religion::UpdatePlayerCities	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Sends religion report with zero to each owned city, diagnostic logging omitted
 0x2a16cc0	GameCore::Game::Religion::AddBuilding	tests/GameEffects/Effects/Religion.cpp worship	implemented	-

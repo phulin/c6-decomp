@@ -202,7 +202,12 @@ void Religion::FoundPantheon(GameCore::Player::Religion& player, std::uint32_t i
     handlers.BeliefAdded(id, 0, belief);
     player.ChangeFaithBalance(Simulation::Religion::whole(Simulation::Religion::subtract(0, GetMinimumFaithNextPantheon())), world, handlers);
     for (auto* city : ever_alive_cities) {
-        if (city->parent->owner.id == id) handlers.CityPantheonChanged(*city, Simulation::Religion::none, belief);
+        if (city->parent->owner.id != id) continue;
+        // XP2 +0x420. Detached religion views have no live city to dispatch.
+        if (auto* live = city->parent->city.growth.parent; live && &live->faith == city && live->districts.world)
+            live->districts.world->grants.game.GetSignals().city_changes_pantheon.Emit(
+                live, Simulation::Religion::none, belief);
+        handlers.CityPantheonChanged(*city, Simulation::Religion::none, belief);
     }
     handlers.ReportPantheon(id, belief);
     pantheon_founded.Emit(id, belief);

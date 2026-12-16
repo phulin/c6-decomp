@@ -69,32 +69,32 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-// Linux XP2 RVA 0x2374c10
-// Linux XP2 RVA 0x2374c70
-class CityFollowsPantheon final : public Simulation::Requirements::ReligionRequirement {
+class CityFollowsPantheon final : public SimpleRequirement {
 public:
-    explicit CityFollowsPantheon(Simulation::Requirements::ReligionQueries& queries);
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    GameEffects::RequirementState Test() override;
-    void OnCityChangedPantheon(const Simulation::Requirements::ReligionCity*, std::int32_t, std::int32_t);
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    CityFollowsPantheon();
+    ~CityFollowsPantheon() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool OnInitialize(const RequirementParameters&) override;
+    RequirementState Test() override;
+    void OnCityChangedPantheon(const CityReference&, const GameCore::BeliefTypes&, const GameCore::BeliefTypes&);
+private:
+    std::shared_ptr<GameCore::Message::ISignal> endpoint_;
+    GameCore::Message::Handle m_OnCityChangesPantheonEventHandle;
 };
 
-// Linux XP2 RVA 0x2374e40
-// Linux XP2 RVA 0x2374ea0
-class CityFollowsReligion final : public Simulation::Requirements::ReligionRequirement {
+class CityFollowsReligion final : public SimpleRequirement {
 public:
-    explicit CityFollowsReligion(Simulation::Requirements::ReligionQueries& queries);
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    GameEffects::RequirementState Test() override;
-    void OnCityChangedReligion(const Simulation::Requirements::ReligionCity*, std::int32_t, std::int32_t);
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    CityFollowsReligion();
+    ~CityFollowsReligion() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool OnInitialize(const RequirementParameters&) override;
+    RequirementState Test() override;
+    void OnCityChangedReligion(const CityReference&, const GameCore::ReligionTypes&, const GameCore::ReligionTypes&);
+private:
+    std::shared_ptr<GameCore::Message::ISignal> endpoint_;
+    GameCore::Message::Handle m_OnCityChangesReligionEventHandle;
 };
 
 // Linux XP2 RVA 0x2379ce0
