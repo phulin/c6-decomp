@@ -590,8 +590,8 @@ void check_bindings(const GameCore::Player::Instance& player, const PlayerRecord
         const auto* cities = records.cities ? &records.cities->overrides.world :
                              player.roster ? &player.roster->player.world : nullptr;
         const auto* city_governors = cities ? cities->city_rules.at(player.id).governors : nullptr;
-        if (manager.player.id != player.id || (manager.player.parent && manager.player.parent != &player) ||
-            (identity && identity != &manager.player) || (city_governors && city_governors != &manager) ||
+        if (manager.identity().id != player.id || (manager.identity().parent && manager.identity().parent != &player) ||
+            (identity && identity != &manager.identity()) || (city_governors && city_governors != &manager) ||
             (upkeep && upkeep->governors && upkeep->governors != &manager))
             throw std::invalid_argument("governors or cultural identity differ from player");
     }

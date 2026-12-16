@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "Serialization/UnitStream.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -459,7 +460,12 @@ void UnitStream::ReadArchaeology(std::istream& in, Unit& u) const {
     versioned(in, version, 2, a.work, Id{-1});
     get(in, a.can_extract_sea);
     versioned(in, version, 3, a.choosing);
-    if (a.home_city != none) subscribe_home(u);
+    if (a.home_city == none) return;
+    if (subscribe_home) return subscribe_home(u);
+    auto* manager = grants.game.components ? GameCore::Unit::Manager::Edit(*grants.game.components) : nullptr;
+    if (!manager || &manager->world.grants != &grants)
+        throw std::invalid_argument("missing archaeology home city manager");
+    a.SubscribeHome(*manager, u);
 }
 
 namespace {

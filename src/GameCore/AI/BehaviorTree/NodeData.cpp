@@ -1,6 +1,7 @@
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
+#include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -37,6 +38,62 @@ void nodeFields(Stream& stream, NODE_TYPE node, Payload& payload) {
     };
     using enum NODE_TYPE;
     switch (node) {
+    case NT_SETTLE_ACTION: {
+        auto& d = nodeArm<SettleActionData>(payload);
+        return fields(d.SettlerUnit, d.ChosenSettler);
+    }
+    case NT_OPERATION_LAUNCH_NUKES: {
+        auto& d = nodeArm<LaunchNukesData>(payload);
+        return fields(d.TargetUnits);
+    }
+    case NT_USE_GREAT_PERSON: {
+        auto& d = nodeArm<UseGreatPersonData>(payload);
+        return fields(d.GreatPersonClass);
+    }
+    case NT_HAS_GREAT_PERSON: {
+        auto& d = nodeArm<HasGreatPersonData>(payload);
+        return fields(d.GreatPerson, d.GreatPersonClass);
+    }
+    case NT_BUILDMILITARYIMPROVEMENT: {
+        auto& d = nodeArm<BuildMilitaryImprovementData>(payload);
+        fields(d.DefensiveBuilding, d.ImprovementName, d.SpecificWorker);
+        return hash(d.SpecificImprovement, Definitions::GetImprovementDefinitions());
+    }
+    case NT_CHOOSE_CITY: {
+        auto& d = nodeArm<ChooseCityData>(payload);
+        return fields(d.BuildingList, d.ChosenCityId, d.NeededDistrict, d.DistrictLocation, d.WonderLocation,
+                      d.NoTech);
+    }
+    case NT_DIPLOMACY: {
+        auto& d = nodeArm<DiplomacyData>(payload);
+        return fields(d.DesiresDenouncement, d.HasDenounced, d.DesiresWarDeclaration, d.IsAtWar, d.PresentValue,
+                      d.Contract);
+    }
+    case NT_OPERATION_NAVAL_ESCORT: {
+        auto& d = nodeArm<OperationNavalEscortData>(payload);
+        return fields(d.MovePosition, d.EscortsNeeded, d.EscortsRecruited);
+    }
+    case NT_OPERATION_AIR_ATTACK: {
+        auto& d = nodeArm<OperationAirAssaultData>(payload);
+        return fields(d.CombatDistrictPriority, d.ImprovementPriority, d.PassiveDistrictPriority,
+                      d.AirBomberUnitType, d.PresentValue, d.ContractId);
+    }
+    case NT_CITY_BUILD_RAILROAD: {
+        auto& d = nodeArm<CityBuildRailroadData>(payload);
+        return fields(d.NextPlot, d.OriginCity, d.DestinationCity);
+    }
+    case NT_ARCHAEOLOGIST_DONATE: {
+        auto& d = nodeArm<ArcheologistDonateData>(payload);
+        return fields(d.ChosenUnit);
+    }
+    case NT_ARCHAEOLOGIST_DIG: {
+        auto& d = nodeArm<ArcheologistDigData>(payload);
+        return fields(d.GoalPlot, d.ChosenUnit);
+    }
+    case NT_WILL_USE_NUKES:
+    case NT_HAS_VALID_TARGET:
+        if constexpr (reading) payload.template emplace<std::monostate>();
+        return;
     case NT_SPY_CHOOSE_MISSION: {
         auto& d = nodeArm<SpyChooseMissionData>(payload);
         return fields(d.SpyOperation, d.MinimumOdds);
@@ -3419,6 +3476,51 @@ void NodeData::SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore
     using enum NODE_TYPE;
     auto rebind = [&](auto&... fields) { (fields.Reinit(blackboard), ...); };
     switch (node) {
+    case NT_ARCHAEOLOGIST_DIG: {
+        auto& d = get<ArcheologistDigData>();
+        return rebind(d.GoalPlot);
+    }
+    case NT_ARCHAEOLOGIST_DONATE: return;
+    case NT_CITY_BUILD_RAILROAD: {
+        auto& d = get<CityBuildRailroadData>();
+        return rebind(d.NextPlot);
+    }
+    case NT_OPERATION_AIR_ATTACK: {
+        auto& d = get<OperationAirAssaultData>();
+        return rebind(d.CombatDistrictPriority, d.ImprovementPriority, d.PassiveDistrictPriority,
+                      d.AirBomberUnitType, d.PresentValue);
+    }
+    case NT_OPERATION_NAVAL_ESCORT: {
+        auto& d = get<OperationNavalEscortData>();
+        return rebind(d.MovePosition);
+    }
+    case NT_DIPLOMACY: {
+        auto& d = get<DiplomacyData>();
+        return rebind(d.DesiresDenouncement, d.HasDenounced, d.DesiresWarDeclaration, d.IsAtWar, d.PresentValue,
+                      d.Contract);
+    }
+    case NT_CHOOSE_CITY: {
+        auto& d = get<ChooseCityData>();
+        return rebind(d.BuildingList, d.ChosenCityId, d.NeededDistrict, d.DistrictLocation, d.WonderLocation);
+    }
+    case NT_BUILDMILITARYIMPROVEMENT: {
+        auto& d = get<BuildMilitaryImprovementData>();
+        return rebind(d.DefensiveBuilding, d.ImprovementName);
+    }
+    case NT_HAS_GREAT_PERSON: {
+        auto& d = get<HasGreatPersonData>();
+        return rebind(d.GreatPerson);
+    }
+    case NT_USE_GREAT_PERSON: return;
+    case NT_OPERATION_LAUNCH_NUKES: {
+        auto& d = get<LaunchNukesData>();
+        return rebind(d.TargetUnits);
+    }
+    case NT_SETTLE_ACTION: {
+        auto& d = get<SettleActionData>();
+        return rebind(d.SettlerUnit);
+    }
+    case NT_WILL_USE_NUKES: case NT_HAS_VALID_TARGET: return;
     case NT_SPY_CHOOSE_MISSION: {
         auto& d = get<SpyChooseMissionData>();
         return rebind(d.SpyOperation, d.MinimumOdds);
@@ -4151,6 +4253,73 @@ void NodeData::UninitializeData(NODE_TYPE node) {
     */
     using enum NODE_TYPE;
     switch (node) {
+    case NT_ARCHAEOLOGIST_DIG: {
+        auto& d = get<ArcheologistDigData>();
+        d.GoalPlot.Release();
+        break;
+    }
+    case NT_ARCHAEOLOGIST_DONATE: return;
+    case NT_CITY_BUILD_RAILROAD: {
+        auto& d = get<CityBuildRailroadData>();
+        d.NextPlot.Release();
+        break;
+    }
+    case NT_OPERATION_AIR_ATTACK: {
+        auto& d = get<OperationAirAssaultData>();
+        d.CombatDistrictPriority.Release();
+        d.ImprovementPriority.Release();
+        d.PassiveDistrictPriority.Release();
+        d.AirBomberUnitType.Release();
+        d.PresentValue.Release();
+        break;
+    }
+    case NT_OPERATION_NAVAL_ESCORT: {
+        auto& d = get<OperationNavalEscortData>();
+        d.MovePosition.Release();
+        break;
+    }
+    case NT_DIPLOMACY: {
+        auto& d = get<DiplomacyData>();
+        d.DesiresDenouncement.Release();
+        d.HasDenounced.Release();
+        d.DesiresWarDeclaration.Release();
+        d.IsAtWar.Release();
+        d.PresentValue.Release();
+        d.Contract.Release();
+        break;
+    }
+    case NT_CHOOSE_CITY: {
+        auto& d = get<ChooseCityData>();
+        d.BuildingList.Release();
+        d.ChosenCityId.Release();
+        d.NeededDistrict.Release();
+        d.DistrictLocation.Release();
+        d.WonderLocation.Release();
+        break;
+    }
+    case NT_BUILDMILITARYIMPROVEMENT: {
+        auto& d = get<BuildMilitaryImprovementData>();
+        d.DefensiveBuilding.Release();
+        d.ImprovementName.Release();
+        break;
+    }
+    case NT_HAS_GREAT_PERSON: {
+        auto& d = get<HasGreatPersonData>();
+        d.GreatPerson.Release();
+        break;
+    }
+    case NT_USE_GREAT_PERSON: return;
+    case NT_OPERATION_LAUNCH_NUKES: {
+        auto& d = get<LaunchNukesData>();
+        d.TargetUnits.Release();
+        break;
+    }
+    case NT_SETTLE_ACTION: {
+        auto& d = get<SettleActionData>();
+        d.SettlerUnit.Release();
+        break;
+    }
+    case NT_WILL_USE_NUKES: case NT_HAS_VALID_TARGET: return;
     case NT_SPY_CHOOSE_MISSION: {
         auto& d = get<SpyChooseMissionData>();
         d.SpyOperation.Release();

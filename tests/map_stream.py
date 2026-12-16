@@ -9,6 +9,45 @@ import struct
 import subprocess
 
 
+def benchmark_slots(root, roster):
+    import re
+    import zlib
+    # XP2 stores the player configuration separately from the Game v22 body.
+    # Read only the keyed scalar values from this pinned stock save. The
+    # player ID differs from the team for the Free Cities and barbarians.
+    path = root.parent / "c6-assets-linux/Base/assets/benchmark/saves/xp2benchmark.civ6save"
+    save = path.read_bytes()
+    if hashlib.sha256(save).hexdigest() != "a328d643201cb11ba226eee46c782f85b0df36b2a7a4e1a32372da8abe9cddb8":
+        raise ValueError("unexpected benchmark configuration")
+
+    def key(name):
+        return struct.pack("<I", zlib.crc32(name.encode()) ^ 0xffffffff)
+
+    entries = [m.start() for m in re.finditer(re.escape(key("PLAYER_ID")), save)]
+    slots = {}
+    # The first configuration map contains all 64 slots. Each configured
+    # player starts with TEAM directly before PLAYER_ID.
+    for start, stop in zip(entries[:64], entries[1:65]):
+        row = save[start:stop]
+        player, = struct.unpack_from("<I", row, 16)
+        if player not in roster:
+            continue
+        if player in slots or save[start-20:start-16] != key("TEAM"):
+            raise ValueError("unexpected configuration player")
+        team, = struct.unpack_from("<I", save, start-4)
+
+        def integer(name):
+            pos = row.index(key(name))
+            return struct.unpack_from("<I", row, pos + 16)[0]
+
+        leader = integer("LEADER_TYPE_ID") if key("LEADER_TYPE_ID") in row else 0
+        slots[player] = (integer("SLOT_STATUS"), integer("CIVILIZATION_TYPE_ID"), leader,
+                         integer("CIVILIZATION_LEVEL_TYPE_ID"), team, integer("HANDICAP_TYPE_ID"))
+    if slots.keys() != set(roster):
+        raise ValueError("incomplete configuration")
+    return [value for player in roster for value in slots[player]]
+
+
 def player_prefix(root, game_check, metadata, data):
     import gzip
     import sqlite3
@@ -19,7 +58,7 @@ def player_prefix(root, game_check, metadata, data):
     trace = gzip.decompress(owners.read_bytes())
     if hashlib.sha256(trace).hexdigest() != fixture["trace_sha256"]:
         raise ValueError("unexpected player trace")
-    players, controls, planners, cultures, cities = [], [], [], [], []
+    players, controls, planners, cultures, cities, units = [], [], [], [], [], []
     evaluations = {}
     for line in trace.splitlines():
         if (b'"owner":"GameCore::Player::Instance"' not in line and
@@ -27,6 +66,7 @@ def player_prefix(root, game_check, metadata, data):
                 b'"owner":"GameCore::AI::Planning::Manager"' not in line and
                 b'"owner":"GameCore::AI::CultureAi"' not in line and
                 b'"owner":"GameCore::AI::CityPlotEvaluation"' not in line and
+                b'"owner":"GameCore::Player::Units"' not in line and
                 b'"owner":"GameCore::Player::Cities"' not in line):
             continue
         row = json.loads(line)
@@ -41,6 +81,8 @@ def player_prefix(root, game_check, metadata, data):
                 evaluations.setdefault(row["parent"], []).append(row)
             elif row["owner"].endswith("Cities"):
                 cities.append(row)
+            elif row["owner"].endswith("Units"):
+                units.append(row)
             else:
                 planners.append(row)
     if len(players) != 43 or not controls or controls[0]["parent"] != players[0]["call"]:
@@ -74,6 +116,17 @@ def player_prefix(root, game_check, metadata, data):
     if (end != 7249502 or players[1]["start"] != end + 4 or
             struct.unpack_from("<III", data, end) != (1, 47, 1)):
         raise ValueError("unexpected end of player zero or player one header")
+    for index, row in enumerate(players):
+        pos = row["start"]
+        if (index and pos != players[index-1]["end"] + 4 or
+                struct.unpack_from("<II", data, pos - 4) != (struct.unpack_from("<I", data, pos + 4)[0], 47)):
+            raise ValueError("noncontiguous player record")
+    if players[-1]["end"] != 70566134:
+        raise ValueError("unexpected player manager boundary")
+    global_ai = [json.loads(line) for line in trace.splitlines() if b'"owner":"GameCore::AI::GlobalAi"' in line]
+    end = global_ai[0]["end"]
+    if global_ai[0]["start"] != players[-1]["end"] or end != 70934595:
+        raise ValueError("unexpected GlobalAi span")
     prefix = data[:end]
     if hashlib.sha256(data).hexdigest() != fixture["stream_sha256"]:
         raise ValueError("placement archive differs from owner trace")
@@ -98,33 +151,33 @@ def player_prefix(root, game_check, metadata, data):
                       "GovernorPromotions", "HeroClasses", "Agendas", "RandomEvents"):
             rows([zlib.crc32(row[0].encode()) ^ 0xffffffff
                   for row in db.execute(f"SELECT * FROM {table} ORDER BY rowid")])
+        rows(benchmark_slots(root, roster))
         domains = {"DOMAIN_SEA": 0, "DOMAIN_AIR": 1, "DOMAIN_LAND": 2}
         rows([domains[d] for d, in db.execute("SELECT Domain FROM Units ORDER BY rowid")])
-    # After the combined prefix, independently pair the other city pools with
-    # their actual city and control records. No child lengths go to the reader.
-    # This length frames only the repeatable test input.
-    context_frame = prefix
-    payload.extend(struct.pack("<I", len(context_frame)) + context_frame)
-    pools = bytearray()
-    for city, control, plan, culture in zip(cities[1:], controls[1:], planners[1:], cultures[1:]):
-        payload.extend(data[city["start"]:city["end"]])
-        payload.extend(data[control["start"]:control["end"]])
-        pool = data[plan["end"]:culture["start"]]
-        payload.extend(pool)
-        pools.extend(pool)
-    if len(pools) != 18026547:
-        raise ValueError("unexpected isolated city pool span")
+    payload.extend(struct.pack("<I", len(prefix)) + prefix)
     output = subprocess.check_output([game_check, "--player-prefix", catalog], input=payload)
+
+    # Check all live manager views against archived counts. These are
+    # observations from the reader and are never supplied to the game.
+    observed = bytearray()
+    for player, city, unit in zip(players, cities, units, strict=True):
+        if unit["parent"] != player["call"]:
+            raise ValueError("mismatched unit owner")
+        observed.extend(data[player["start"]+4:player["start"]+8])
+        observed.extend(data[player["start"]+76:player["start"]+78])
+        for row in (city, unit):
+            observed.extend(data[row["start"]+16:row["start"]+20])
+    if not output.startswith(observed):
+        raise ValueError("player ID, alive flags or city/unit counts differ")
+    output = output[len(observed):]
 
     # Independently locate the two bool fields in each traced v1 evaluator.
     # XP2 leaves these bytes untouched on some paths. Only noncanonical
     # values may change, and they must become exactly 1 in the C++ output.
-    expected = bytearray(prefix) + pools
+    expected = bytearray(prefix)
     district_flags = wonder_flags = first_flags = 0
-    cursor = end
     for plan, culture in zip(planners, cultures):
         start, stop = plan["end"], culture["start"]
-        destination = start if plan is planning else cursor
         plot_rows = evaluations.get(plan["parent"], [])
         count, = struct.unpack_from("<I", data, start + 20)
         if len(plot_rows) != count * 37:
@@ -134,7 +187,7 @@ def player_prefix(root, game_check, metadata, data):
             version, index = struct.unpack_from("<Ii", data, pos)
             if not (start <= pos < row["end"] <= stop and row["end"] - pos == 69 and version == 1):
                 raise ValueError("unexpected city evaluator layout")
-            base = destination + pos - start
+            base = pos
             # Version, index and PlotCoord precede m_evaluateWonders.
             if data[pos + 16] > 1:
                 if index != -1:
@@ -146,15 +199,12 @@ def player_prefix(root, game_check, metadata, data):
                 expected[base + 58] = 1
                 district_flags += 1
                 first_flags += int(plan is planning)
-        if plan is not planning:
-            cursor += stop - start
-    if (first_flags, district_flags, wonder_flags) != (52, 1067, 60) or cursor != len(expected):
+    if (first_flags, district_flags, wonder_flags) != (52, 1067, 60):
         raise ValueError("unexpected city flag counts or pool span")
     if output != expected:
         pos = next((i for i, (a, b) in enumerate(zip(output, expected)) if a != b), min(len(output), len(expected)))
-        raise ValueError(f"Context and city pools differ at {pos}, wrote {len(output)} of {len(expected)}")
-    print(f"Checked {end} bytes through player zero with {first_flags} normalized district flags")
-    print(f"Checked {len(pools)} bytes across 42 isolated pools with {district_flags-first_flags} normalized "
+        raise ValueError(f"Context differs at {pos}, wrote {len(output)} of {len(expected)}")
+    print(f"Checked {end} bytes through GlobalAi with {district_flags} normalized "
           f"district flags and {wonder_flags} normalized wonder flags")
 
 
@@ -264,7 +314,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("research", type=Path)
     parser.add_argument("--check", type=Path, default=Path("target/cpp/check_map_stream"))
-    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through player zero")
+    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through GlobalAi")
     args = parser.parse_args()
     root = args.research
     reader = runpy.run_path(str(root / "tools/linux/map_state_audit.py"))["Reader"]

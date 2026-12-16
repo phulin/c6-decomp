@@ -1966,6 +1966,34 @@ void TreeRestore(World& w) {
     w.config.slots[0].level = Simulation::Religion::minor_level;
     w.control.Initialize(&w.player);
 
+    {
+        // XP2 visits the second handle before the first in this payload.
+        NodeData source{OperationAirAssaultData{}};
+        auto& priorities = source.get<OperationAirAssaultData>();
+        w.bind(priorities.ImprovementPriority, INT_DATA, 13);
+        w.bind(priorities.CombatDistrictPriority, INT_DATA, 47);
+        priorities.ContractId = 918;
+        std::stringstream record;
+        Serialization::OStream out{record, w.defs, {}};
+        source.WriteNodeData(out, NT_OPERATION_AIR_ATTACK);
+        int version, type;
+        unsigned index;
+        Simulation::MessageStream::Read(record, version);
+        Simulation::MessageStream::Read(record, type);
+        Simulation::MessageStream::Read(record, index);
+        check(version == 33 && type == int(INT_DATA) && index == priorities.CombatDistrictPriority.Index());
+        record.seekg(0);
+        NodeData loaded;
+        Serialization::IStream in{record, w.defs, {}};
+        loaded.ReadNodeData(in, NT_OPERATION_AIR_ATTACK);
+        auto& copy = loaded.get<OperationAirAssaultData>();
+        check(!copy.ImprovementPriority.Get() && record.peek() == EOF);
+        loaded.SyncNodeData(NT_OPERATION_AIR_ATTACK, w.trees.EditBlackboard());
+        check(*copy.ImprovementPriority.Get() == 13 && *copy.CombatDistrictPriority.Get() == 47 &&
+              !copy.PassiveDistrictPriority.Get() && copy.ContractId == 918);
+        loaded.UninitializeData(NT_OPERATION_AIR_ATTACK);
+    }
+
     // The three v33 spy payloads share board handles with runtime fields
     // interleaved between consecutive node records.
     NodeDefinition choose{NS_LEAF, NT_SPY_CHOOSE_MISSION, {SpyChooseMissionData{}}, 2};

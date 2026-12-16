@@ -53,7 +53,7 @@ void visit_slot(std::vector<bool>& used, Hash slot) {
 
 // Linux XP2 RVA 0x2a6b4b0
 std::ostream& PlayerGovernorStream::WriteIdentity(std::ostream& out) const {
-    const auto& p = state.player;
+    const auto& p = state.identity();
     Write(out, Id{10});
     for (Id value : {p.extra_capital_radius, p.domestic_route_q8, p.martial_law_modifier,
             p.combat_foreign, p.combat_local, p.combat_golden, p.pillage_foreign, p.pillage_local,
@@ -65,7 +65,7 @@ std::ostream& PlayerGovernorStream::WriteIdentity(std::ostream& out) const {
 
 // Linux XP2 RVA 0x2a6b5b0
 std::istream& PlayerGovernorStream::ReadIdentity(std::istream& in) const {
-    auto& p = state.player;
+    auto& p = state.identity();
     const Id version = take<Id>(in);
     const auto field = [&](Id since) { return version >= since ? take<Id>(in) : 0; };
     Read(in, p.extra_capital_radius);

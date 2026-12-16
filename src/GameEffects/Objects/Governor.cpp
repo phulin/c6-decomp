@@ -92,12 +92,12 @@ bool Governor::Equal(const ModifierObject& other) const {
 
 // Linux XP2 RVA 0x23ec200
 const GameCore::Governor::Instance* Governor::GetGovernor() const {
-    return manager.player.id == component_.owner ? manager.GetGovernorByID(component_.id) : nullptr;
+    return manager.identity().id == component_.owner ? manager.GetGovernorByID(component_.id) : nullptr;
 }
 
 // Linux XP2 RVA 0x23ec300
 GameCore::Governor::Instance* Governor::EditGovernor() {
-    return manager.player.id == component_.owner ? manager.EditGovernorByID(component_.id) : nullptr;
+    return manager.identity().id == component_.owner ? manager.EditGovernorByID(component_.id) : nullptr;
 }
 
 // Linux XP2 RVA 0x23ebce0

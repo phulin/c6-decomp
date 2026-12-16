@@ -36,7 +36,7 @@ namespace GameCore::Player {
 Simulation::Initialization::Initializer* Governors::game() const {
     if (societies && societies->EditParent()) return societies->EditParent();
     if (game_eras) return &game_eras->game;
-    return player.parent ? player.parent->game : nullptr;
+    return identity().parent ? identity().parent->game : nullptr;
 }
 
 // Linux XP2 RVA 0x2b09560
@@ -46,6 +46,27 @@ Governors* Governors::Create() { return new Governors; }
 Governors::Governors()
     : m_syncArchive(*this, "Player::Governors"), standalone(std::make_unique<Bindings>()),
       player(standalone->player), world(standalone->world), rules(standalone->rules) {}
+
+Governors::Governors(const Simulation::Identity::Context& context,
+                     const Simulation::Governors::Rules& definitions)
+    : m_iMaxGovernorTitles(static_cast<int>(definitions.promotions.size())),
+      m_syncArchive(*this, "Player::Governors"), standalone(std::make_unique<Bindings>()),
+      player(standalone->player), world(context), rules(definitions) {}
+
+// RefreshViews rebuilds the alive and inactive arrays as the manager
+// introduces each participant. Resolve the player's current identity on
+// access. The component owns its initial state before a roster exists.
+CulturalIdentity& Governors::identity() {
+    if (!m_pPlayer.IsNULL())
+        if (auto* current = m_pPlayer->EditCulturalIdentity()) return *current;
+    return player;
+}
+
+const CulturalIdentity& Governors::identity() const {
+    if (!m_pPlayer.IsNULL())
+        if (const auto* current = m_pPlayer->GetCulturalIdentity()) return *current;
+    return player;
+}
 
 Governors::Governors(CulturalIdentity& identity, const Simulation::Identity::Context& context,
                      const Simulation::Governors::Rules& definitions,
@@ -120,11 +141,11 @@ GameCore::Game::Signals* game_signals(const GameCore::Player::Governors& roster)
 }
 
 void report(const GameCore::Player::Governors& m, Hash event, Int type, CityID city = unassigned, Int promotion = -1) {
-    if (m.events.report) m.events.report(event, m.player.id, type, promotion, city);
+    if (m.events.report) m.events.report(event, m.identity().id, type, promotion, city);
 }
 
 void notify(const GameCore::Player::Governors& m, Hash message, CityID city = unassigned) {
-    if (m.events.notify) m.events.notify(message, m.player.id, city);
+    if (m.events.notify) m.events.notify(message, m.identity().id, city);
 }
 
 void change(GameCore::Player::Governors& m, const GameCore::Governor::Instance& g, Int& field, Int delta) {
@@ -141,7 +162,7 @@ void grant_favor(GameCore::Player::Governors& m, const GameCore::Governor::Insta
 
 Int owned_cities(const GameCore::Player::Governors& m) {
     return static_cast<Int>(std::ranges::count_if(m.cities, [&](const Site& s) {
-        return s.identity.owner == m.player.id;
+        return s.identity.owner == m.identity().id;
     }));
 }
 
@@ -166,15 +187,15 @@ Simulation::Governors::Site* Governors::find(Simulation::Governors::CityID key) 
 // Materialize the views that identity and yields otherwise accept from callers.
 // Only the city's own manager supplies its direct pressure and title count.
 void Governors::sync() {
-    player.governors.clear();
+    identity().governors.clear();
     for (const auto& g : instances) {
         const Simulation::Governors::Site* s = g.GetAssignedCity(*this);
-        player.governors.push_back({s ? &s->identity : nullptr, g.GetIgnoreIdentityPressure(),
+        identity().governors.push_back({s ? &s->identity : nullptr, g.GetIgnoreIdentityPressure(),
             g.GetIdentityPressureDomestic(), g.GetIdentityPressureForeign(),
             g.GetIdentityPressureDomesticOncePerCity(), g.GetIdentityPressureForeignOncePerCity()});
     }
     for (auto& site : cities) {
-        if (site.identity.owner != player.id) continue;
+        if (site.identity.owner != identity().id) continue;
         auto* g = GetAssignedGovernor(site);
         site.identity.assigned_governor_pressure = g ? std::optional{g->GetIdentityPressure()} : std::nullopt;
         if (site.yields)
@@ -223,12 +244,12 @@ Simulation::Governors::Int Governors::GetDiplomaticFavor() const { return favor;
 
 // Linux XP2 RVA 0x2b0a7c0
 bool Governors::IsAwareOfSecretSociety(Simulation::Governors::Int type) const {
-    return societies ? societies->IsAware(player.id, type) : Simulation::Governors::contains(aware, type);
+    return societies ? societies->IsAware(identity().id, type) : Simulation::Governors::contains(aware, type);
 }
 
 // Linux XP2 RVA 0x2b0a800
 Simulation::Governors::Int Governors::GetSecretSociety() const {
-    return societies ? societies->GetSocietyMembership(player.id) : society;
+    return societies ? societies->GetSocietyMembership(identity().id) : society;
 }
 
 // Linux XP2 RVA 0x2b099f0
@@ -599,7 +620,7 @@ Simulation::Governors::Int Governors::GetGovernorPointsSpent() const {
 
 // Linux XP2 RVA 0x2b0c6e0
 void Governors::ChangeGovernorPoints(Simulation::Governors::Int delta) {
-    if (!player.major) return;
+    if (!identity().major) return;
     if (delta > 0) {
         m_iGovernorPoints.edit() = std::min(maximum, Simulation::Governors::add(points, delta));
         HandleGovernorTitleMessaging();
@@ -673,7 +694,7 @@ bool Governors::AppointGovernor(Simulation::Governors::Int type) {
     const auto& def = rules.governors[type];
     GameCore::Governor::Instance* g = Add();
     if (!g) throw std::overflow_error("governor slots exhausted");
-    g->SetOwner(player.id);
+    g->SetOwner(identity().id);
     g->SetType(type);
     g->SetName(def.name);
     g->EditIdentityPressure(*this, def.GetIdentityPressure());
@@ -764,15 +785,15 @@ bool prevents_assignment(const GameCore::Definition::GovernorCannotAssign& rule,
 }
 
 bool met(const GameCore::Player::Governors& m, Int other) {
-    if (!m.envoys) return contains(m.player.met, other);
+    if (!m.envoys) return contains(m.identity().met, other);
     const auto& relations = m.envoys->relations;
-    return relations.player(m.player.id).HasMet(other, relations);
+    return relations.player(m.identity().id).HasMet(other, relations);
 }
 
 bool can_give_tokens(const GameCore::Player::Governors& m, const Site& city) {
     if (!m.envoys) return city.can_give_tokens;
     const auto owner = city.identity.owner;
-    const auto from = m.player.id;
+    const auto from = m.identity().id;
     return Influence::CanGiveTokensToPlayer(m.envoys->Target(from, owner).player,
                                             m.envoys->Target(owner, from));
 }
@@ -808,18 +829,18 @@ bool Governors::CanAssignGovernor(const GameCore::Governor::Instance* g, const S
     if (g->GetAssignedCityID() == city->key()) return false;
     const Simulation::Governors::Int owner = city->identity.owner;
     auto at_war = [&] {
-        return envoys ? envoys->relations.IsAtWar(player.id, owner) : city->at_war;
+        return envoys ? envoys->relations.IsAtWar(identity().id, owner) : city->at_war;
     };
     if (g->IsGovernCityState() && city->identity.city_state && Simulation::Governors::met(*this, owner) &&
         Simulation::Governors::can_give_tokens(*this, *city)) {
         if (!at_war()) return true;
         if (reasons) (*reasons)[0x87150719] = "LOC_DIPLOMACY_AT_WAR_WITH_CS";
     }
-    if (g->CanAssignToMajorCiv() && !city->identity.city_state && owner != player.id && owner != -1) {
+    if (g->CanAssignToMajorCiv() && !city->identity.city_state && owner != identity().id && owner != -1) {
         if (!at_war()) return true;
         if (reasons) (*reasons)[0x87150719] = "LOC_DIPLOMACY_AT_WAR_WITH_CIVILIZATION";
     }
-    return owner == player.id;
+    return owner == identity().id;
 }
 
 // Linux XP2 RVA 0x2b0b810
@@ -886,7 +907,7 @@ bool Governors::HaveIdleGovernors() const {
     bool idle = false;
     for (const auto& g : instances) {
         if (const auto* site = g.GetAssignedCity(*this)) {
-            if (site->identity.owner == player.id) ++assigned_here;
+            if (site->identity.owner == identity().id) ++assigned_here;
         } else if (g.GetNeutralizedTurns(*this) <= 0) {
             idle = true;
             if (g.city_state) envoy = g.type;
@@ -899,7 +920,7 @@ bool Governors::HaveIdleGovernors() const {
         for (const auto& city : cities) {
             if (city.identity.owner != minor.id) continue;
             const bool receives = envoys
-                ? Simulation::Influence::CanReceiveInfluence(envoys->Target(minor.id, player.id).player)
+                ? Simulation::Influence::CanReceiveInfluence(envoys->Target(minor.id, identity().id).player)
                 : city.can_receive_influence;
             if (receives && CanAssignGovernor(envoy, city.key())) return true;
         }

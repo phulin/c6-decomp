@@ -336,6 +336,9 @@ namespace GameCore::Player {
 struct Governors : Component::IInstance {
     static Governors* Create();
     Governors();
+    Governors(const Simulation::Identity::Context&, const Simulation::Governors::Rules&);
+    CulturalIdentity& identity();
+    const CulturalIdentity& identity() const;
     Governors(CulturalIdentity&, const Simulation::Identity::Context&, const Simulation::Governors::Rules&,
               std::span<Simulation::Governors::Site> = {}, Simulation::ArchiveSync* = nullptr);
     ~Governors() override;

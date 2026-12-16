@@ -13,6 +13,44 @@ void visitHandles(Data& node, F visit) {
         if constexpr (std::is_same_v<T, ConcurrentNodeData>) {
             visit(d.MaxFailures);
             visit(d.ExitOnSuccess);
+        } else if constexpr (std::is_same_v<T, ArcheologistDigData>) {
+            visit(d.GoalPlot);
+        } else if constexpr (std::is_same_v<T, ArcheologistDonateData>) {
+            // Scalar payload only.
+        } else if constexpr (std::is_same_v<T, CityBuildRailroadData>) {
+            visit(d.NextPlot);
+        } else if constexpr (std::is_same_v<T, OperationAirAssaultData>) {
+            visit(d.ImprovementPriority);
+            visit(d.CombatDistrictPriority);
+            visit(d.PassiveDistrictPriority);
+            visit(d.AirBomberUnitType);
+            visit(d.PresentValue);
+        } else if constexpr (std::is_same_v<T, OperationNavalEscortData>) {
+            visit(d.MovePosition);
+        } else if constexpr (std::is_same_v<T, DiplomacyData>) {
+            visit(d.DesiresDenouncement);
+            visit(d.HasDenounced);
+            visit(d.DesiresWarDeclaration);
+            visit(d.IsAtWar);
+            visit(d.PresentValue);
+            visit(d.Contract);
+        } else if constexpr (std::is_same_v<T, ChooseCityData>) {
+            visit(d.BuildingList);
+            visit(d.ChosenCityId);
+            visit(d.NeededDistrict);
+            visit(d.DistrictLocation);
+            visit(d.WonderLocation);
+        } else if constexpr (std::is_same_v<T, BuildMilitaryImprovementData>) {
+            visit(d.DefensiveBuilding);
+            visit(d.ImprovementName);
+        } else if constexpr (std::is_same_v<T, HasGreatPersonData>) {
+            visit(d.GreatPerson);
+        } else if constexpr (std::is_same_v<T, UseGreatPersonData>) {
+            // Scalar payload only.
+        } else if constexpr (std::is_same_v<T, LaunchNukesData>) {
+            visit(d.TargetUnits);
+        } else if constexpr (std::is_same_v<T, SettleActionData>) {
+            visit(d.SettlerUnit);
         } else if constexpr (std::is_same_v<T, SpyChooseMissionData>) {
             visit(d.SpyOperation);
             visit(d.MinimumOdds);

@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
-0x2c11e30	Simulation::Initialization::UnitStream::WriteArchaeology	tests/Serialization/UnitStream.cpp ownership	implemented	Supply building hashes and the home-city subscription on read.
-0x2c11ea0	Simulation::Initialization::UnitStream::ReadArchaeology	tests/Serialization/UnitStream.cpp ownership	implemented	Supply building hashes and the home-city subscription on read.
+0x2c11e30	Simulation::Initialization::UnitStream::WriteArchaeology	tests/Serialization/UnitStream.cpp ownership, tests/Serialization/GameStream.cpp player_prefix	implemented	Supply building hashes. Valid home cities use the supplied subscription callback or the registered game UnitManager through SubscribeHome on read.
+0x2c11ea0	Simulation::Initialization::UnitStream::ReadArchaeology	tests/Serialization/UnitStream.cpp ownership, tests/Serialization/GameStream.cpp player_prefix	implemented	Supply building hashes. Valid home cities use the supplied subscription callback or the registered game UnitManager through SubscribeHome on read.
 0x2c12d00	Simulation::Initialization::UnitStream::InitializePostLoad	tests/Serialization/UnitStream.cpp ownership	implemented	Calls the interface definition resolver before domain initialization.
 0x2c15aa0	Simulation::Initialization::UnitStream::WriteEspionageBonus	tests/Serialization/UnitStream.cpp espionage_stream	implemented	Version 7, operation hash, offensive byte, signed amount.
 0x2c15af0	Simulation::Initialization::UnitStream::ReadEspionageBonus	tests/Serialization/UnitStream.cpp espionage_stream	implemented	Consumes version, resolves operation with live definitions.

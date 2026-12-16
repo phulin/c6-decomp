@@ -25,9 +25,74 @@ enum class NODE_TYPE : int {
     NT_PLAYER_ABILITY_DECORATOR, NT_ADDGOALTECH, NT_BUILDIMPROVEMENT, NT_BUILDPRODUCTION,
     NT_CHECK_PLOT, NT_CLEAR_PLOT, NT_CITY_ATTACK_UNITS,
     NT_CITY_CAN_ALPHA, NT_OPERATION_GARRISON_CITY,
-    NT_SPY_CHOOSE_MISSION, NT_SPY_DO_OPERATION, NT_SPY_MOVE_TO_CITY, Count
+    NT_SPY_CHOOSE_MISSION, NT_SPY_DO_OPERATION, NT_SPY_MOVE_TO_CITY,
+    NT_ARCHAEOLOGIST_DIG, NT_ARCHAEOLOGIST_DONATE, NT_CITY_BUILD_RAILROAD, NT_OPERATION_AIR_ATTACK,
+    NT_OPERATION_NAVAL_ESCORT, NT_DIPLOMACY, NT_CHOOSE_CITY, NT_BUILDMILITARYIMPROVEMENT, NT_HAS_GREAT_PERSON,
+    NT_USE_GREAT_PERSON, NT_WILL_USE_NUKES, NT_OPERATION_LAUNCH_NUKES, NT_SETTLE_ACTION, NT_HAS_VALID_TARGET,
+    Count
 };
 
+struct ArcheologistDigData {
+    SharedData<const PlotCoord> GoalPlot;
+    IDType ChosenUnit{};
+};
+struct ArcheologistDonateData {
+    IDType ChosenUnit{};
+};
+struct CityBuildRailroadData {
+    SharedData<PlotCoord> NextPlot;
+    IDType OriginCity{};
+    IDType DestinationCity{};
+};
+struct OperationAirAssaultData {
+    SharedData<const int> ImprovementPriority;
+    SharedData<const int> CombatDistrictPriority;
+    SharedData<const int> PassiveDistrictPriority;
+    SharedData<const String::Basic> AirBomberUnitType;
+    SharedData<const int> PresentValue;
+    int ContractId{};
+};
+struct OperationNavalEscortData {
+    SharedData<const int> MovePosition;
+    int EscortsNeeded{};
+    int EscortsRecruited{};
+};
+struct DiplomacyData {
+    SharedData<const bool> DesiresDenouncement;
+    SharedData<const bool> HasDenounced;
+    SharedData<const bool> DesiresWarDeclaration;
+    SharedData<const bool> IsAtWar;
+    SharedData<const int> PresentValue;
+    SharedData<int> Contract;
+};
+struct ChooseCityData {
+    SharedData<const PriorityList<BuildingTypes>> BuildingList;
+    SharedData<int> ChosenCityId;
+    SharedData<PriorityList<DistrictTypes>> NeededDistrict;
+    SharedData<PlotCoord> DistrictLocation;
+    SharedData<PlotCoord> WonderLocation;
+    bool NoTech{};
+};
+struct BuildMilitaryImprovementData {
+    SharedData<const bool> DefensiveBuilding;
+    SharedData<const String::Basic> ImprovementName;
+    unsigned SpecificWorker{};
+    ImprovementTypes SpecificImprovement{};
+};
+struct HasGreatPersonData {
+    SharedData<const String::Basic> GreatPerson;
+    GreatPersonClassTypes GreatPersonClass{};
+};
+struct UseGreatPersonData {
+    GreatPersonClassTypes GreatPersonClass{};
+};
+struct LaunchNukesData {
+    SharedData<const bool> TargetUnits;
+};
+struct SettleActionData {
+    SharedData<const PriorityList<unsigned int>> SettlerUnit;
+    IDType ChosenSettler{};
+};
 struct SpyChooseMissionData {
     SharedData<int> SpyOperation;
     SharedData<const int> MinimumOdds;
@@ -298,7 +363,10 @@ public:
                  NavalChooseTargetData, SharedData<const String::Basic>, LockUnitsData, ReservePlotData, IsAtWarData,
                  PurchasePlotData, CancelContractData, HasPlayerAbilityData, AddGoalTechData,
                  BuildImprovementData, BuildProductionData, CheckPlotData, ClearPlotData, CityAttackUnitsData,
-                 SpyChooseMissionData, SpyDoOperationData, SpyMoveToCityData> value;
+                 SpyChooseMissionData, SpyDoOperationData, SpyMoveToCityData,
+                 ArcheologistDigData, ArcheologistDonateData, CityBuildRailroadData, OperationAirAssaultData,
+                 OperationNavalEscortData, DiplomacyData, ChooseCityData, BuildMilitaryImprovementData,
+                 HasGreatPersonData, UseGreatPersonData, LaunchNukesData, SettleActionData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 
