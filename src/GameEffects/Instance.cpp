@@ -5,6 +5,7 @@
 #include "GameEffects/Requirements/Plot.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameEffects/Collections/Combat.hpp"
+#include "GameEffects/Collections/Roster.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/Requirements/Collection.hpp"
 #include "Simulation/Requirements/Factory.hpp"
@@ -31,6 +32,30 @@ namespace Simulation::Modifiers {
 Validation::Validation(GameEffects::Instance& instance) : owner(instance) {}
 
 namespace {
+void RegisterRosterCollections(ModifierRegistry& registry, Events::Objects& objects) {
+    auto roster = std::make_shared<Collections::Roster>();
+    roster->team_objects = &objects;
+    const auto bind = [&]<class Collection>() {
+        const auto type = GameCore::Utilities::MakeHash(Collection::GetTypeName().data());
+        if (std::ranges::any_of(registry.collections, [type](const auto& row) { return row && row->type == type; }))
+            return;
+        auto factory = std::make_shared<CollectionFactory>();
+        factory->type = type;
+        factory->create = [roster](const Object& owner) {
+            // The product borrows its roster even when the caller releases the factory.
+            std::shared_ptr<Collection> collection(new Collection(*roster), [roster](Collection* item) { delete item; });
+            return collection->Initialize(owner) ? collection : nullptr;
+        };
+        registry.collections.push_back(std::move(factory));
+    };
+    bind.operator()<GameEffects::Collections::AllPlayers>();
+    bind.operator()<GameEffects::Collections::MajorPlayers>();
+    bind.operator()<GameEffects::Collections::PlayerUnits>();
+    bind.operator()<GameEffects::Collections::PlayerCities>();
+    bind.operator()<GameEffects::Collections::CityTrainedUnits>();
+    bind.operator()<GameEffects::Collections::OwnerCity>();
+}
+
 using Query = std::unique_ptr<Database::IDatabaseQuery1>;
 
 Database::IDatabaseConnection1* GameplayDatabase() {
@@ -186,6 +211,8 @@ Instance::Instance(ObjectPool& pool, Simulation::Modifiers::EffectBindings bindi
     } else {
         plots_ = std::make_shared<PlotYields>(&modifiers_);
     }
+    if (bindings_.objects)
+        Simulation::Modifiers::RegisterRosterCollections(bindings_.modifiers, *bindings_.objects);
     combat_.objects = bindings_.objects;
     if (!bindings_.unit_grants && bindings_.objects) bindings_.unit_grants = &bindings_.objects->world.grants;
     Simulation::Modifiers::Collections::RegisterCombatCollections(bindings_.modifiers, GetCombatProposals());

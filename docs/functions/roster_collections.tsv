@@ -1,24 +1,24 @@
 rva	implementation	test	status	limits
 0x233e7f0	GameEffects::Collections::AllPlayers::GetTypeName	tests/GameEffects/Collections/Roster.cpp factories	implemented	-
-0x233e810	GameEffects::Collections::AllPlayers::GetItems	tests/GameEffects/Collections/Roster.cpp players	implemented	Caller supplies views, wrapper objects and signals.
-0x233e9e0	GameEffects::Collections::AllPlayers::OnInitialize	tests/GameEffects/Collections/Roster.cpp players	implemented	Caller supplies views, wrapper objects and signals.
+0x233e810	GameEffects::Collections::AllPlayers::GetItems	tests/GameEffects/Collections/Roster.cpp players, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	Uses GetAlive and rechecks life. Simulator destruction dispatches the player ID. Initial player-added emission remains host dependent.
+0x233e9e0	GameEffects::Collections::AllPlayers::OnInitialize	tests/GameEffects/Collections/Roster.cpp players, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	Uses GetAlive and rechecks life. Simulator destruction dispatches the player ID. Initial player-added emission remains host dependent.
 0x233f3d0	GameEffects::Collections::AllUnits::GetTypeName	tests/GameEffects/Collections/Roster.cpp factories	implemented	-
 0x233f3f0	GameEffects::Collections::AllUnits::GetItems	tests/GameEffects/Collections/Roster.cpp units	implemented	Caller supplies views, wrapper objects and signals.
 0x233f670	GameEffects::Collections::AllUnits::OnInitialize	tests/GameEffects/Collections/Roster.cpp units	implemented	Caller supplies views, wrapper objects and signals.
 0x2340580	GameEffects::Collections::MajorPlayers::GetTypeName	tests/GameEffects/Collections/Roster.cpp factories	implemented	-
-0x23405a0	GameEffects::Collections::MajorPlayers::GetItems	tests/GameEffects/Collections/Roster.cpp players	implemented	Caller supplies views, wrapper objects and signals.
-0x2340690	GameEffects::Collections::MajorPlayers::OnInitialize	tests/GameEffects/Collections/Roster.cpp players	implemented	Caller supplies views, wrapper objects and signals.
+0x23405a0	GameEffects::Collections::MajorPlayers::GetItems	tests/GameEffects/Collections/Roster.cpp players, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	Uses GetAliveMajors and rechecks life. Destruction dispatches the player ID. Initial player-added emission remains host dependent.
+0x2340690	GameEffects::Collections::MajorPlayers::OnInitialize	tests/GameEffects/Collections/Roster.cpp players, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	Uses GetAliveMajors and rechecks life. Destruction dispatches the player ID. Initial player-added emission remains host dependent.
 0x2340c00	GameEffects::Collections::OwnerCity::GetTypeName	tests/GameEffects/Collections/Roster.cpp factories	implemented	-
-0x2340c30	GameEffects::Collections::OwnerCity::GetItems	tests/GameEffects/Collections/Roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
-0x2340c90	GameEffects::Collections::OwnerCity::OnInitialize	tests/GameEffects/Collections/Roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
+0x2340c30	GameEffects::Collections::OwnerCity::GetItems	tests/GameEffects/Collections/Roster.cpp cities, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	Caches the primary city through ICityInterface, including improvements. Missing city can reject initialization.
+0x2340c90	GameEffects::Collections::OwnerCity::OnInitialize	tests/GameEffects/Collections/Roster.cpp cities, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	Caches the primary city through ICityInterface, including improvements. Missing city can reject initialization.
 0x2340ff0	GameEffects::Collections::PlayerCapitalCity::GetTypeName	tests/GameEffects/Collections/Roster.cpp factories	implemented	-
 0x2341010	GameEffects::Collections::PlayerCapitalCity::GetItems	tests/GameEffects/Collections/Roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
 0x2341150	GameEffects::Collections::PlayerCapitalCity::OnInitialize	tests/GameEffects/Collections/Roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
 0x2341290	GameEffects::Collections::PlayerCapitalCity::OnPlayerCapitalCityChanged	tests/GameEffects/Collections/Roster.cpp cities	implemented	-
 0x23412e0	GameEffects::Collections::PlayerCapitalCity::OnCityDestroyed	tests/GameEffects/Collections/Roster.cpp cities	implemented	-
 0x2342050	GameEffects::Collections::PlayerUnits::GetTypeName	tests/GameEffects/Collections/Roster.cpp factories	implemented	-
-0x2342070	GameEffects::Collections::PlayerUnits::GetItems	tests/GameEffects/Collections/Roster.cpp units	implemented	Caller supplies views, wrapper objects and signals.
-0x23421b0	GameEffects::Collections::PlayerUnits::OnInitialize	tests/GameEffects/Collections/Roster.cpp units	implemented	Caller supplies views, wrapper objects and signals.
+0x2342070	GameEffects::Collections::PlayerUnits::GetItems	tests/GameEffects/Collections/Roster.cpp units, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	Queries live player and unit manager for snapshots. Creation and destruction filter by owner ID. Requires a producer for each lifecycle event.
+0x23421b0	GameEffects::Collections::PlayerUnits::OnInitialize	tests/GameEffects/Collections/Roster.cpp units, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	Queries live player and unit manager for snapshots. Creation and destruction filter by owner ID. Requires a producer for each lifecycle event.
 0x2398bf0	GameEffects::Collections::AllCities::GetTypeName	tests/GameEffects/Collections/Roster.cpp factories	implemented	-
 0x2398c10	GameEffects::Collections::AllCities::GetItems	tests/GameEffects/Collections/Roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
 0x2398d60	GameEffects::Collections::AllCities::OnInitialize	tests/GameEffects/Collections/Roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
@@ -30,16 +30,16 @@ rva	implementation	test	status	limits
 0x239b4a0	GameEffects::Collections::CityDistricts::OnInitialize	tests/GameEffects/Collections/Roster.cpp districts	implemented	Caller supplies views, wrapper objects and signals.
 0x239b770	GameEffects::Collections::CityTrainedUnits::GetTypeName	tests/GameEffects/Collections/Roster.cpp factories	implemented	-
 0x239b790	GameEffects::Collections::CityTrainedUnits::IsStreamingCollection	tests/GameEffects/Collections/Roster.cpp streams	implemented	-
-0x239b7a0	GameEffects::Collections::CityTrainedUnits::GetItems	tests/GameEffects/Collections/Roster.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
-0x239b7b0	GameEffects::Collections::CityTrainedUnits::OnInitialize	tests/GameEffects/Collections/Roster.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
+0x239b7a0	GameEffects::Collections::CityTrainedUnits::GetItems	tests/GameEffects/Collections/Roster.cpp streams, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	Checks current city pointer for district building and governor owners. Synthetic training test uses archived XP effect and amount without unit-class predicates. No full archive replay.
+0x239b7b0	GameEffects::Collections::CityTrainedUnits::OnInitialize	tests/GameEffects/Collections/Roster.cpp streams, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	Checks current city pointer for district building and governor owners. Synthetic training test uses archived XP effect and amount without unit-class predicates. No full archive replay.
 0x239e550	GameEffects::Collections::PlayerBuiltCities::GetTypeName	tests/GameEffects/Collections/Roster.cpp factories	implemented	-
 0x239e570	GameEffects::Collections::PlayerBuiltCities::IsStreamingCollection	tests/GameEffects/Collections/Roster.cpp streams	implemented	-
 0x239e580	GameEffects::Collections::PlayerBuiltCities::GetItems	tests/GameEffects/Collections/Roster.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
 0x239e590	GameEffects::Collections::PlayerBuiltCities::OnInitialize	tests/GameEffects/Collections/Roster.cpp streams	implemented	Caller supplies views, wrapper objects and signals.
 0x239e670	GameEffects::Collections::PlayerBuiltCities::OnCityCreated	tests/GameEffects/Collections/Roster.cpp streams	implemented	-
 0x239eb80	GameEffects::Collections::PlayerCities::GetTypeName	tests/GameEffects/Collections/Roster.cpp factories	implemented	-
-0x239eba0	GameEffects::Collections::PlayerCities::GetItems	tests/GameEffects/Collections/Roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
-0x239ece0	GameEffects::Collections::PlayerCities::OnInitialize	tests/GameEffects/Collections/Roster.cpp cities	implemented	Caller supplies views, wrapper objects and signals.
+0x239eba0	GameEffects::Collections::PlayerCities::GetItems	tests/GameEffects/Collections/Roster.cpp cities, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	Queries live player and city manager for snapshots. Build events include transfers but skip delayed death. Removal checks owner only.
+0x239ece0	GameEffects::Collections::PlayerCities::OnInitialize	tests/GameEffects/Collections/Roster.cpp cities, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	Queries live player and city manager for snapshots. Build events include transfers but skip delayed death. Removal checks owner only.
 0x239ef50	GameEffects::Collections::PlayerCityStateUnits::GetTypeName	tests/GameEffects/Collections/Roster.cpp factories	implemented	-
 0x239ef70	GameEffects::Collections::PlayerCityStateUnits::GetItems	tests/GameEffects/Collections/Roster.cpp units	implemented	Caller supplies views, wrapper objects and signals.
 0x239f120	GameEffects::Collections::PlayerCityStateUnits::OnInitialize	tests/GameEffects/Collections/Roster.cpp units	implemented	Caller supplies views, wrapper objects and signals.
@@ -56,25 +56,25 @@ rva	implementation	test	status	limits
 0x23a0640	GameEffects::Collections::UnitNearestOwnerCity::GetTypeName	tests/GameCore/Player/Goody_Hut.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
 0x23a0850	GameEffects::Collections::UnitNearestOwnerCity::OnInitialize	tests/GameCore/Player/Goody_Hut.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
 0x23a09a0	GameEffects::Collections::UnitNearestOwnerCity::OnCityBuiltOrDestroyed	tests/GameCore/Player/Goody_Hut.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
-0x23fa150	GameEffects::Collections::AllPlayers::OnInitialize lambda player_destroyed	tests/GameEffects/Collections/Roster.cpp players	implemented	-
-0x23fa270	GameEffects::Collections::AllPlayers::OnInitialize lambda player_initialized/revived	tests/GameEffects/Collections/Roster.cpp players	implemented	-
+0x23fa150	GameEffects::Collections::AllPlayers::OnInitialize lambda player_destroyed	tests/GameEffects/Collections/Roster.cpp players, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	-
+0x23fa270	GameEffects::Collections::AllPlayers::OnInitialize lambda player_initialized/revived	tests/GameEffects/Collections/Roster.cpp players, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	-
 0x23fa8b0	GameEffects::Collections::AllUnits::OnInitialize lambda unit_created	tests/GameEffects/Collections/Roster.cpp units	implemented	-
 0x23fa9d0	GameEffects::Collections::AllUnits::OnInitialize lambda unit_destroyed	tests/GameEffects/Collections/Roster.cpp units	implemented	-
-0x23fb210	GameEffects::Collections::MajorPlayers::OnInitialize lambda player_destroyed	tests/GameEffects/Collections/Roster.cpp players	implemented	-
-0x23fb340	GameEffects::Collections::MajorPlayers::OnInitialize lambda player_initialized/revived	tests/GameEffects/Collections/Roster.cpp players	implemented	-
+0x23fb210	GameEffects::Collections::MajorPlayers::OnInitialize lambda player_destroyed	tests/GameEffects/Collections/Roster.cpp players, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	-
+0x23fb340	GameEffects::Collections::MajorPlayers::OnInitialize lambda player_initialized/revived	tests/GameEffects/Collections/Roster.cpp players, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	-
 0x23fb6f0	GameEffects::Collections::PlayerCapitalCity::OnInitialize lambda capital_changed	tests/GameEffects/Collections/Roster.cpp cities	implemented	-
 0x23fb7d0	GameEffects::Collections::PlayerCapitalCity::OnInitialize lambda city_destroyed	tests/GameEffects/Collections/Roster.cpp cities	implemented	-
-0x23fc1c0	GameEffects::Collections::PlayerUnits::OnInitialize lambda unit_created	tests/GameEffects/Collections/Roster.cpp units	implemented	-
-0x23fc2f0	GameEffects::Collections::PlayerUnits::OnInitialize lambda unit_destroyed	tests/GameEffects/Collections/Roster.cpp units	implemented	-
+0x23fc1c0	GameEffects::Collections::PlayerUnits::OnInitialize lambda unit_created	tests/GameEffects/Collections/Roster.cpp units, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	-
+0x23fc2f0	GameEffects::Collections::PlayerUnits::OnInitialize lambda unit_destroyed	tests/GameEffects/Collections/Roster.cpp units, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	-
 0x240ab80	GameEffects::Collections::AllCities::OnInitialize lambda built	tests/GameEffects/Collections/Roster.cpp cities	implemented	-
 0x240aca0	GameEffects::Collections::AllCities::OnInitialize lambda city_destroyed	tests/GameEffects/Collections/Roster.cpp cities	implemented	-
 0x240adc0	GameEffects::Collections::AllDistricts::OnInitialize lambda constructed	tests/GameEffects/Collections/Roster.cpp districts	implemented	-
 0x240af00	GameEffects::Collections::AllDistricts::OnInitialize lambda district_destroyed	tests/GameEffects/Collections/Roster.cpp districts	implemented	-
 0x240c080	GameEffects::Collections::CityDistricts::OnInitialize lambda constructed	tests/GameEffects/Collections/Roster.cpp districts	implemented	-
 0x240c220	GameEffects::Collections::CityDistricts::OnInitialize lambda district_destroyed	tests/GameEffects/Collections/Roster.cpp districts	implemented	-
-0x240c370	GameEffects::Collections::CityTrainedUnits::OnInitialize lambda unit_initialized	tests/GameEffects/Collections/Roster.cpp streams	implemented	-
-0x240d970	GameEffects::Collections::PlayerCities::OnInitialize lambda built	tests/GameEffects/Collections/Roster.cpp cities	implemented	-
-0x240dab0	GameEffects::Collections::PlayerCities::OnInitialize lambda city_destroyed	tests/GameEffects/Collections/Roster.cpp cities	implemented	-
+0x240c370	GameEffects::Collections::CityTrainedUnits::OnInitialize lambda unit_initialized	tests/GameEffects/Collections/Roster.cpp streams, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	-
+0x240d970	GameEffects::Collections::PlayerCities::OnInitialize lambda built	tests/GameEffects/Collections/Roster.cpp cities, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	-
+0x240dab0	GameEffects::Collections::PlayerCities::OnInitialize lambda city_destroyed	tests/GameEffects/Collections/Roster.cpp cities, tests/GameEffects/ExternalTypes.cpp default_collections	implemented	-
 0x240dbe0	GameEffects::Collections::PlayerCityStateUnits::OnInitialize lambda unit_created	tests/GameEffects/Collections/Roster.cpp units	implemented	-
 0x240dd40	GameEffects::Collections::PlayerCityStateUnits::OnInitialize lambda unit_destroyed	tests/GameEffects/Collections/Roster.cpp units	implemented	-
 0x240dea0	GameEffects::Collections::PlayerCityStateUnits::OnInitialize lambda token	tests/GameEffects/Collections/Roster.cpp units	implemented	-

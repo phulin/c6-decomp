@@ -14,6 +14,11 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/ExternalTypes.hpp"
 
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Player/EventManager.hpp"
+
 #include <algorithm>
 
 namespace Simulation::Modifiers::Collections {
@@ -71,6 +76,14 @@ std::string_view AllPlayers::GetTypeName() { return "COLLECTION_ALL_PLAYERS"; }
 
 // Linux XP2 RVA 0x233e810
 bool AllPlayers::GetItems(Simulation::Modifiers::Objects& out) {
+    if (auto* objects = data_.team_objects) {
+        auto& game = objects->world.grants.game;
+        const auto& players = game.GetAlive();
+        out.reserve(players.size());
+        for (const auto id : players)
+            if (game.turn_state(id).IsAlive()) out.push_back(objects->MakeObject(&game.players.at(id)));
+        return true;
+    }
     out.reserve(data_.alive.size());
     for (const auto* player : data_.alive)
         if (player->alive) out.push_back(player->object);
@@ -80,12 +93,26 @@ bool AllPlayers::GetItems(Simulation::Modifiers::Objects& out) {
 // Linux XP2 RVA 0x233e9e0
 bool AllPlayers::OnInitialize() {
     Disconnect();
+    if (auto* objects = data_.team_objects) {
+        auto& game = objects->world.grants.game;
+        auto& signals = game.GetSignals();
+        handles_[0] = signals.player_destroyed.Subscribe(
+            // Linux XP2 RVA 0x23fa150
+            [this, objects, &game](int id) {
+                RemoveItem(objects->MakeObject(&game.players.at(id)));
+            });
+        // Linux XP2 RVA 0x23fa270
+        auto add = [this, objects](const GameCore::Player::Instance* player) {
+            AddItem(objects->MakeObject(player));
+        };
+        handles_[1] = signals.player_initialized.Subscribe(add);
+        handles_[2] = signals.player_revived.Subscribe(add);
+        return true;
+    }
     handles_[0] = data_.player_destroyed.Subscribe(
-        // Linux XP2 RVA 0x23fa150
         [this](const Simulation::Modifiers::Collections::Player& player) {
             RemoveItem(player.object);
         });
-    // Linux XP2 RVA 0x23fa270
     auto add = [this](const Simulation::Modifiers::Collections::Player& player) { AddItem(player.object); };
     handles_[1] = data_.player_initialized.Subscribe(add);
     handles_[2] = data_.revived.Subscribe(add);
@@ -128,6 +155,14 @@ std::string_view MajorPlayers::GetTypeName() { return "COLLECTION_MAJOR_PLAYERS"
 
 // Linux XP2 RVA 0x23405a0
 bool MajorPlayers::GetItems(Simulation::Modifiers::Objects& out) {
+    if (auto* objects = data_.team_objects) {
+        auto& game = objects->world.grants.game;
+        const auto& players = game.GetAliveMajors();
+        out.reserve(players.size());
+        for (const auto id : players)
+            if (game.turn_state(id).IsAlive()) out.push_back(objects->MakeObject(&game.players.at(id)));
+        return true;
+    }
     out.reserve(data_.majors.size());
     for (const auto* player : data_.majors)
         if (player->alive) out.push_back(player->object);
@@ -137,12 +172,26 @@ bool MajorPlayers::GetItems(Simulation::Modifiers::Objects& out) {
 // Linux XP2 RVA 0x2340690
 bool MajorPlayers::OnInitialize() {
     Disconnect();
+    if (auto* objects = data_.team_objects) {
+        auto& game = objects->world.grants.game;
+        auto& signals = game.GetSignals();
+        m_OnPlayerRemovedFromGameEventHandle = signals.player_destroyed.SubscribeHandle(
+            // Linux XP2 RVA 0x23fb210
+            [this, objects, &game](int id) {
+                if (game.IsMajor(id)) RemoveItem(objects->MakeObject(&game.players.at(id)));
+            });
+        // Linux XP2 RVA 0x23fb340
+        auto add = [this, objects, &game](const GameCore::Player::Instance* player) {
+            if (game.IsMajor(player->GetID())) AddItem(objects->MakeObject(player));
+        };
+        m_OnPlayerAddedToGameEventHandle = signals.player_initialized.SubscribeHandle(add);
+        m_OnPlayerRevivedEventHandle = signals.player_revived.SubscribeHandle(add);
+        return true;
+    }
     m_OnPlayerRemovedFromGameEventHandle = data_.player_destroyed.SubscribeHandle(
-        // Linux XP2 RVA 0x23fb210
         [this](const Simulation::Modifiers::Collections::Player& player) {
             if (player.major) RemoveItem(player.object);
         });
-    // Linux XP2 RVA 0x23fb340
     auto add = [this](const Simulation::Modifiers::Collections::Player& player) { if (player.major) AddItem(player.object); };
     m_OnPlayerAddedToGameEventHandle = data_.player_initialized.SubscribeHandle(add);
     m_OnPlayerRevivedEventHandle = data_.revived.SubscribeHandle(add);
@@ -255,6 +304,13 @@ bool OwnerCity::GetItems(Simulation::Modifiers::Objects& out) {
 // Linux XP2 RVA 0x2340c90
 bool OwnerCity::OnInitialize() {
     Disconnect();
+    if (auto* objects = data_.team_objects) {
+        IModifierObject* object = GetOwner().get();
+        const auto* owner = object ? object->QueryInterface<ICityInterface>() : nullptr;
+        if (!owner) return false;
+        cached_ = objects->MakeObject(owner->GetCity());
+        return bool(cached_);
+    }
     const auto* city = LiveCity();
     if (!city) return false;
     cached_ = city->object;
@@ -301,6 +357,18 @@ std::string_view PlayerUnits::GetTypeName() { return "COLLECTION_PLAYER_UNITS"; 
 
 // Linux XP2 RVA 0x2342070
 bool PlayerUnits::GetItems(Simulation::Modifiers::Objects& out) {
+    if (auto* objects = data_.team_objects) {
+        IModifierObject* object = GetOwner().get();
+        const auto* owner = object ? object->QueryInterface<IPlayerInterface>() : nullptr;
+        const auto* player = owner ? owner->GetPlayer() : nullptr;
+        const auto* manager = player ? player->GetUnits() : nullptr;
+        if (!manager) return true;
+        for (auto it = manager->Begin(); it != manager->End(); ++it) {
+            const auto& value = it->second;
+            if (!value.operations.IsDelayedDeath()) out.push_back(objects->MakeObject(&value));
+        }
+        return true;
+    }
     if (const auto* player = data_.OwnerPlayer(GetOwner())) {
         for (const auto* row : player->units)
             if (!row->delayed_death) out.push_back(row->object);
@@ -311,15 +379,31 @@ bool PlayerUnits::GetItems(Simulation::Modifiers::Objects& out) {
 // Linux XP2 RVA 0x23421b0
 bool PlayerUnits::OnInitialize() {
     Disconnect();
+    if (auto* objects = data_.team_objects) {
+        IModifierObject* object = GetOwner().get();
+        const auto* owner = object ? object->QueryInterface<IPlayerInterface>() : nullptr;
+        if (!owner) return false;
+        const auto id = int(owner->GetPlayerId());
+        auto& signals = objects->world.grants.game.GetSignals();
+        m_OnUnitCreatedEventHandle = signals.unit_created.SubscribeHandle(
+            // Linux XP2 RVA 0x23fc1c0
+            [this, objects, id](const auto* unit, const auto*) {
+                if (unit->GetOwner() == id) AddItem(objects->MakeObject(unit));
+            });
+        m_OnUnitDestroyedEventHandle = signals.unit_destroyed.SubscribeHandle(
+            // Linux XP2 RVA 0x23fc2f0
+            [this, objects, id](const auto* unit) {
+                if (unit->GetOwner() == id) RemoveItem(objects->MakeObject(unit));
+            });
+        return true;
+    }
     const auto id = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner());
     if (!id) return false;
     m_OnUnitCreatedEventHandle = data_.unit_created.SubscribeHandle(
-        // Linux XP2 RVA 0x23fc1c0
         [this, owner = *id](const Simulation::Modifiers::Collections::Unit& row, const Simulation::Modifiers::Collections::City*) {
             if (row.owner == owner) AddItem(row.object);
         });
     m_OnUnitDestroyedEventHandle = data_.unit_destroyed.SubscribeHandle(
-        // Linux XP2 RVA 0x23fc2f0
         [this, owner = *id](const Simulation::Modifiers::Collections::Unit& row) {
             if (row.owner == owner) RemoveItem(row.object);
         });
@@ -424,9 +508,20 @@ bool CityTrainedUnits::GetItems(Simulation::Modifiers::Objects&) { return false;
 // Linux XP2 RVA 0x239b7b0
 bool CityTrainedUnits::OnInitialize() {
     m_OnUnitInitializedEventHandle.Unsubscribe();
+    if (auto* objects = data_.team_objects) {
+        IModifierObject* object = GetOwner().get();
+        const auto* owner = object ? object->QueryInterface<ICityInterface>() : nullptr;
+        if (!owner || !owner->GetCity()) return false;
+        auto& signals = objects->world.grants.game.GetSignals();
+        m_OnUnitInitializedEventHandle = signals.unit_initialized.SubscribeHandle(
+            // Linux XP2 RVA 0x240c370
+            [this, objects, owner](const auto* unit, const auto* city) {
+                if (city && owner->GetCity() == city) AddItem(objects->MakeObject(unit));
+            });
+        return true;
+    }
     if (!data_.LiveCity(GetOwner())) return false;
     m_OnUnitInitializedEventHandle = data_.unit_initialized.SubscribeHandle(
-        // Linux XP2 RVA 0x240c370
         [this](const Simulation::Modifiers::Collections::Unit& unit, const Simulation::Modifiers::Collections::City* city) {
             if (city && data_.LiveCity(GetOwner()) == city) AddItem(unit.object);
         });
@@ -459,6 +554,18 @@ std::string_view PlayerCities::GetTypeName() { return "COLLECTION_PLAYER_CITIES"
 
 // Linux XP2 RVA 0x239eba0
 bool PlayerCities::GetItems(Simulation::Modifiers::Objects& out) {
+    if (auto* objects = data_.team_objects) {
+        IModifierObject* object = GetOwner().get();
+        const auto* owner = object ? object->QueryInterface<IPlayerInterface>() : nullptr;
+        const auto* player = owner ? owner->GetPlayer() : nullptr;
+        const auto* manager = player ? player->GetCities() : nullptr;
+        if (!manager) return true;
+        for (auto it = manager->Begin(); it != manager->End(); ++it) {
+            const auto& value = it->second;
+            if (!value.IsDelayedDeath()) out.push_back(objects->MakeObject(&value));
+        }
+        return true;
+    }
     if (const auto* player = data_.OwnerPlayer(GetOwner())) {
         for (const auto* row : player->cities)
             if (!row->delayed_death) out.push_back(row->object);
@@ -469,15 +576,31 @@ bool PlayerCities::GetItems(Simulation::Modifiers::Objects& out) {
 // Linux XP2 RVA 0x239ece0
 bool PlayerCities::OnInitialize() {
     Disconnect();
+    if (auto* objects = data_.team_objects) {
+        IModifierObject* object = GetOwner().get();
+        const auto* owner = object ? object->QueryInterface<IPlayerInterface>() : nullptr;
+        if (!owner) return false;
+        const auto id = int(owner->GetPlayerId());
+        auto& signals = objects->world.grants.game.GetSignals();
+        m_OnCityBuiltEventHandle = signals.city_built.SubscribeHandle(
+            // Linux XP2 RVA 0x240d970
+            [this, objects, id](const auto* city, bool) {
+                if (city->GetOwner() == id && !city->IsDelayedDeath()) AddItem(objects->MakeObject(city));
+            });
+        m_OnCityDestroyedEventHandle = signals.city_destroyed.SubscribeHandle(
+            // Linux XP2 RVA 0x240dab0
+            [this, objects, id](const auto* city) {
+                if (city->GetOwner() == id) RemoveItem(objects->MakeObject(city));
+            });
+        return true;
+    }
     const auto id = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner());
     if (!id) return false;
     m_OnCityBuiltEventHandle = data_.built.SubscribeHandle(
-        // Linux XP2 RVA 0x240d970
         [this, owner = *id](const Simulation::Modifiers::Collections::City& row, bool) {
             if (row.key.owner == owner && !row.delayed_death) AddItem(row.object);
         });
     m_OnCityDestroyedEventHandle = data_.city_destroyed.SubscribeHandle(
-        // Linux XP2 RVA 0x240dab0
         [this, owner = *id](const Simulation::Modifiers::Collections::City& row) {
             if (row.key.owner == owner) RemoveItem(row.object);
         });

@@ -5,6 +5,7 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Espionage.hpp"
 #include "GameEffects/ExternalTypes.hpp"
 #include "GameEffects/Requirements/Collection.hpp"
 #include "GameEffects/Collections/Roster.hpp"
@@ -95,6 +96,179 @@ void inferred_owners() {
           !unit->GetItems(out) && out == Modifiers::Objects{primary}, "stale unit clears cache on lookup");
     f.processor.players[0].valid = false;
     check(!player->Initialize(subtype) && !player->GetItems(out), "stale player lookup");
+}
+
+void reset_collections(OwnerFixture& f) {
+    using GameCore::Utilities::MakeHash;
+    auto prior = f.game.signals;
+    {
+        col::Roster supplied_roster;
+        Modifiers::EffectBindings custom;
+        custom.objects = &f.objects;
+        const auto type = MakeHash("COLLECTION_MAJOR_PLAYERS");
+        auto supplied = std::make_shared<Modifiers::CollectionFactory>(
+            supplied_roster.Factory(type, "COLLECTION_MAJOR_PLAYERS").value());
+        custom.modifiers.collections.push_back(supplied);
+        GameEffects::Instance first{f.objects.pool, std::move(custom)};
+        auto& factories = first.collectionFactories();
+        check(factories.front() == supplied &&
+              std::ranges::count_if(factories, [type](auto& row) { return row->type == type; }) == 1,
+              "explicit collection takes precedence");
+        auto it = std::ranges::find_if(factories, [](const auto& row) {
+            return row->type == MakeHash("COLLECTION_ALL_PLAYERS");
+        });
+        check(it != factories.end(), "default factory alongside explicit collection");
+        auto all = (*it)->create({});
+        check(all && !prior->player_revived.Empty(), "first effects instance subscribed");
+    }
+    check(prior->player_revived.Empty(), "release old game subscriptions");
+    f.game.signals = init::make_signals();
+}
+
+void default_collections() {
+    using GameCore::Utilities::MakeHash;
+    OwnerFixture f;
+    CityTransfer::World world{f.cities};
+    CityTransfer::Player player{world, 0};
+    CityTransfer::Roster roster{player};
+    f.game.lists.alive = {2, 1, 0};
+    f.game.lists.majors = {1, 0};
+    for (int id : f.game.lists.alive) {
+        f.game.players[id].id = id;
+        f.game.player_to_index[id] = id;
+        f.processor.players[id].valid = true;
+        f.processor.players[id].alive = id != 1;
+        f.config.slots[id].level = id == 2 ? init::free_cities : init::major;
+    }
+    PlayerPromotions promotions{f.gameplay, 5, {}, {}};
+    bool ready = false, notify = false;
+    GameCore::Unit::Experience xp{f.unit, f.unit.health, promotions, ready, notify};
+    f.unit.roster = &f.grants;
+    f.grants.experience = [&](auto& subject) -> GameCore::Unit::Experience& {
+        check(&subject == &f.unit, "experience belongs to trained unit");
+        return xp;
+    };
+    f.game.players[0].game = &f.game;
+    GameCore::Player::CulturalIdentity identity{};
+    identity.id = 0;
+    identity.parent = &f.game.players[0];
+    Identity::Context context{.map = &f.map};
+    Governors::Rules rules;
+    Governors::Site site{f.key.id, f.city.identity};
+    site.city = &f.city;
+    GameCore::Player::Governors governors{identity, context, rules, {&site, 1}};
+    auto* governor = governors.Add();
+    governor->owner = 0;
+    reset_collections(f);
+    Modifiers::EffectBindings bindings;
+    bindings.objects = &f.objects;
+    const auto training = MakeHash("MODIFIER_CITY_TRAINED_UNITS_ADJUST_XP_BONUS");
+    bindings.modifiers.rows.push_back({MakeHash("COLLECTION_CITY_TRAINED_UNITS"),
+                                        MakeHash("EFFECT_ADJUST_UNIT_EXPERIENCE_MODIFIER"), training});
+    GameEffects::Instance effects{f.objects.pool, std::move(bindings)};
+    auto make = [&](const char* name, const Modifiers::Object& owner) {
+        const auto& factories = effects.collectionFactories();
+        const auto match = [&](const auto& item) { return item && item->type == MakeHash(name); };
+        check(std::ranges::count_if(factories, match) == 1, "one default roster factory");
+        return (*std::ranges::find_if(factories, match))->create(owner);
+    };
+    auto& signals = f.game.GetSignals();
+    const auto calls = f.gameplay.GetCallCount();
+    {
+        const auto primary = f.objects.MakeObject(&f.game.players[0]);
+        check(effects.pool().FindObject(primary->GetInstanceId()) == primary, "current pool owns primary identity");
+        const auto minor = f.objects.MakeObject(&f.game.players[2]);
+        const auto unit = f.objects.MakeObject(&f.unit);
+        const auto city = f.objects.MakeObject(&f.city);
+        f.objects.rules[{ev::Source::building, 1}] = {MakeHash("BUILDING_BARRACKS"), {}};
+        const auto district = f.objects.MakeBuilding(f.district.native, 1);
+        const auto improvement = ev::MakeObject(f.objects, GameEffects::ImprovementReference(f.cities, &f.p, 3, 0));
+        const auto official = ev::MakeObject(f.objects, governors, governor, 1, 0);
+        check(!make("COLLECTION_CITY_TRAINED_UNITS", official), "unassigned governor has no city");
+        governor->assigned = site.key();
+        auto appointed = make("COLLECTION_CITY_TRAINED_UNITS", official);
+        check(bool(appointed), "resolve governor's assigned city");
+        auto all = make("COLLECTION_ALL_PLAYERS", primary);
+        auto major = make("COLLECTION_MAJOR_PLAYERS", primary);
+        auto cities = make("COLLECTION_PLAYER_CITIES", district);
+        auto units = make("COLLECTION_PLAYER_UNITS", unit);
+        auto owner = make("COLLECTION_OWNER_CITY", improvement);
+        auto trained = make("COLLECTION_CITY_TRAINED_UNITS", district);
+        check(all && major && cities && units && owner && trained &&
+              !make("COLLECTION_PLAYER_CITIES", {}) &&
+              !make("COLLECTION_CITY_TRAINED_UNITS", primary), "resolve live owner interfaces");
+        Modifiers::Objects out;
+        check(all->Items(out) && out == Modifiers::Objects{minor, primary} &&
+              major->Items(out) && out == Modifiers::Objects{primary}, "manager order and alive filter");
+        check(cities->Items(out) && out == Modifiers::Objects{city} &&
+              owner->Items(out) && out == Modifiers::Objects{city} &&
+              units->Items(out) && out == Modifiers::Objects{unit}, "primary subjects from indirect owners");
+        f.city.queue.effects.delayed_death = true;
+        f.unit.operations.delayed_death = true;
+        check(cities->Items(out) && out.empty() && units->Items(out) && out.empty() &&
+              trained->IsStreamingCollection() && !trained->GetItems(out), "live death filters and stream");
+        std::string log;
+        auto watch = [&](auto& collection, char tag, Modifiers::Object expected) {
+            collection->GetOnItemsAddedOrRemoved().Subscribe([&, tag, expected](const auto& item, bool add) {
+                check(item == expected, "event uses the primary object");
+                log += tag;
+                log += add ? '+' : '-';
+            });
+        };
+        check(cities->OnInitialize() && units->OnInitialize() && trained->OnInitialize() &&
+              all->OnInitialize() && major->OnInitialize(), "refresh existing subscriptions");
+        Modifiers::Objects player_events;
+        all->GetOnItemsAddedOrRemoved().Subscribe([&](const auto& item, bool) { player_events.push_back(item); });
+        watch(cities, 'c', city);
+        watch(units, 'u', unit);
+        watch(trained, 't', unit);
+        watch(major, 'm', primary);
+        watch(appointed, 'g', unit);
+        // Exercise the archived training effect without the separate unit-class requirements.
+        auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        definition->type = training;
+        definition->id = "TRAINING_TEST";
+        definition->arguments.emplace_back("Amount", "25");
+        auto& system = effects.GetModifierSystem();
+        auto effect = system.AttachModifier(district, definition, true);
+        check(!effect.code && effect.modifier && effect.modifier->GetSubjects().empty(),
+              "building attaches a stream without applying to existing units");
+        signals.city_built.Emit(&f.city, false);
+        signals.city_destroyed.Emit(&f.city);
+        f.city.queue.effects.delayed_death = false;
+        f.unit.operations.delayed_death = false;
+        signals.city_built.Emit(&f.city, true);
+        signals.unit_created.Emit(&f.unit, &f.city);
+        signals.unit_initialized.Emit(&f.unit, nullptr);
+        auto& other = f.cities.players[2].cities.try_emplace(f.key.id, WorkerCityID{2, f.key.id}, f.religion).first->second;
+        signals.city_built.Emit(&other, false);
+        signals.unit_initialized.Emit(&f.unit, &other);
+        governor->assigned = {-1, 0};
+        auto district_lookup = std::move(f.objects.district);
+        f.objects.district = {};
+        signals.unit_initialized.Emit(&f.unit, &f.city);
+        check(effect.modifier->GetSubjects().empty() && xp.general_q8 == 256,
+              "unrelated origin or missing district cannot grant experience");
+        f.objects.district = std::move(district_lookup);
+        signals.unit_initialized.Emit(&f.unit, &f.city);
+        check(effect.modifier->GetSubjects() == Modifiers::Objects{unit} && xp.general_q8 == 320,
+              "native experience effect applied through the building owner");
+        system.ClearModifier(effect.modifier);
+        effect.modifier.reset();
+        check(xp.general_q8 == 256, "removing the reversible training modifier restores experience");
+        governor->assigned = site.key();
+        signals.unit_initialized.Emit(&f.unit, &f.city);
+        signals.unit_destroyed.Emit(&f.unit);
+        signals.player_initialized.Emit(&f.game.players[2]);
+        signals.player_destroyed.Emit(0);
+        signals.player_revived.Emit(&f.game.players[0]);
+        check(player_events == Modifiers::Objects{minor, primary, primary}, "all players includes non-major events");
+        check(log == "c-c+u+t+g+t+u-m-m+", "transfer, training origin and major filters");
+    }
+    check(signals.city_built.Empty() && signals.city_destroyed.Empty() &&
+          signals.unit_created.Empty() && signals.unit_initialized.Empty() && signals.unit_destroyed.Empty() &&
+          signals.player_initialized.Empty() && signals.player_revived.Empty() && signals.player_destroyed.Empty() &&
+          calls == f.gameplay.GetCallCount(), "roster disconnect without gameplay RNG");
 }
 
 void live_subjects() {
@@ -499,14 +673,12 @@ void resolution_prices() {
     GameCore::Player::Treasury treasury{0};
     Simulation::Religion::FaithInputs inputs{.world = f.faith, .cities = {}};
     CityPurchase purchase{queue, 0, treasury, f.roster.grants.religion, inputs, f};
-    col::Player major{f.objects.MakeObject(f.game.GetPlayer(0)), 0};
-    col::Roster roster;
-    roster.majors = {&major};
+    f.game.lists.majors = {0};
+    f.processor.players[0].alive = true;
     const auto collection = MakeHash("COLLECTION_MAJOR_PLAYERS");
     const auto type = MakeHash("MODIFIER_PLAYERS_ADJUST_UNIT_BUFF_PRODUCTION_YIELD");
     EffectBindings bindings;
-    bindings.modifiers.collections.push_back(std::make_shared<CollectionFactory>(
-        roster.Factory(collection, "COLLECTION_MAJOR_PLAYERS").value()));
+    bindings.objects = &f.objects;
     bindings.modifiers.rows.push_back({collection, MakeHash("EFFECT_ADJUST_PLAYER_BUFF_UNIT_PRODUCTION_YIELD"), type});
     GameEffects::Instance effects{f.objects.pool, std::move(bindings)};
     auto& system = effects.GetModifierSystem();
@@ -532,7 +704,7 @@ void resolution_prices() {
     manager.ApplyResolution(r);
     {
         const auto modifiers = system.GetModifiersOwnedBy(owner);
-        check(modifiers.size() == 1 && modifiers.front()->GetSubjects() == Modifiers::Objects{major.object},
+        check(modifiers.size() == 1 && modifiers.front()->GetSubjects() == Modifiers::Objects{f.objects.MakeObject(f.game.GetPlayer(0))},
               "Congress applies the resolution to the live major player");
         const auto& args = modifiers.front()->GetDefinition()->GetArguments();
         check(args.size() == 2 && args[0].name == "Amount" && args[1].name == "YieldType",
@@ -556,6 +728,7 @@ void resolution_prices() {
 
 int main() {
     inferred_owners();
+    default_collections();
     live_subjects();
     live_teams();
     capture_streams();
