@@ -270,6 +270,8 @@ void Instance::Initialize() {
     Simulation::Requirements::NativeRequirements<Requirements::RequirementSetIsMet,
         Requirements::PlayerHasAtLeastNumMilitaryUnits,
         Requirements::PlayerHasGivenInfluenceTokens, Requirements::PlayerIsAtPeace,
+        Requirements::PlayerDeclaredWar, Requirements::PlayerHasMet,
+        Requirements::PlayerIsAtPeaceWithAllMajors, Requirements::PlayerIsAtWar,
         Requirements::PlayerIsSuzerain, Requirements::PlayerIsSuzerainBonusEnabled>::Register(requirements_.library);
     const auto all = GameCore::Utilities::MakeHash(RequirementSets::TestAll::GetTypeName());
     if (!requirements_.GetRequirementSetFactoryByType(all))

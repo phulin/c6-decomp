@@ -79,18 +79,17 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-// Linux XP2 RVA 0x2383650
-// Linux XP2 RVA 0x23836b0
-class PlayerHasMet final : public Simulation::Requirements::RelationRequirement {
+class PlayerHasMet final : public SimpleRequirement {
 public:
-    PlayerHasMet(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations);
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    GameEffects::RequirementState Test() override;
-    void OnPlayersMet(View, View);
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    PlayerHasMet();
+    ~PlayerHasMet() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool OnInitialize(const RequirementParameters&) override;
+    RequirementState Test() override;
+    void OnPlayersMet(PlayerReference a, PlayerReference b);
+private:
+    GameCore::Message::Handle m_OnHasMetEventHandle;
 };
 
 // Linux XP2 RVA 0x2387c60
@@ -146,35 +145,35 @@ private:
     GameCore::Message::Handle m_OnPlayerTurnStartedHandle;
 };
 
-// Linux XP2 RVA 0x23bee00
-// Linux XP2 RVA 0x23beeb0
-class PlayerIsAtPeaceWithAllMajors final : public Simulation::Requirements::RelationRequirement {
+class PlayerIsAtPeaceWithAllMajors final : public SimpleRequirement {
 public:
-    PlayerIsAtPeaceWithAllMajors(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations);
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    GameEffects::RequirementState Test() override;
-    void OnWarDeclared(View, View, Int);
-    void OnPeaceDeclared(View, View);
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    PlayerIsAtPeaceWithAllMajors();
+    ~PlayerIsAtPeaceWithAllMajors() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool OnInitialize(const RequirementParameters&) override;
+    RequirementState Test() override;
+    void OnWarDeclared(const PlayerReference& a, const PlayerReference& b, GameCore::WarTypes);
+    void OnPeaceDeclared(const PlayerReference& a, const PlayerReference& b);
+private:
+    GameCore::Message::Handle m_OnWarDeclaredHandle;
+    GameCore::Message::Handle m_OnPeaceDeclaredHandle;
+    GameCore::Message::Handle m_OnPlayerMetHandle;
 };
 
-// Linux XP2 RVA 0x23bf1a0
-// Linux XP2 RVA 0x23bf220
-class PlayerIsAtWar final : public Simulation::Requirements::RelationRequirement {
+class PlayerIsAtWar final : public SimpleRequirement {
 public:
-    PlayerIsAtWar(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations);
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    GameEffects::RequirementState Test() override;
-    void OnWar(View, View);
+    PlayerIsAtWar();
+    ~PlayerIsAtWar() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool OnInitialize(const RequirementParameters&) override;
+    RequirementState Test() override;
+    void OnWar(const PlayerReference& a, const PlayerReference& b);
 private:
-    Int owner_ = -1;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    GameCore::Message::Handle m_OnWarDeclaredHandle;
+    GameCore::Message::Handle m_OnPeaceDeclaredHandle;
+    GameCore::PlayerTypes m_Player = GameCore::PlayerTypes(-1);
 };
 
 // Linux XP2 RVA 0x23bbbb0
@@ -237,7 +236,7 @@ struct WarQueries {
     const Diplomacy::WarContext& wars;
     const Congress::EmergencyStore& emergencies;
     [[nodiscard]] Int IsFightingJointWarAgainst(Int actor, Int target) const;
-    [[nodiscard]] bool IsFightingAnyJointWarWith(Int actor, Int other) const;
+    [[nodiscard]] static bool IsFightingAnyJointWarWith(const GameCore::Game::DiplomaticRelations&, Int actor, Int other);
 };
 
 }
@@ -278,35 +277,25 @@ public:
 
 } // namespace GameEffects::Requirements
 
-namespace Simulation::Requirements {
-
-struct DeclarationOptions {
-    bool while_met = false;
-    bool exclude_emergencies = false;
-    std::string war_type{};
-};
-
-}
-
 namespace GameEffects::Requirements {
 
-// Linux XP2 RVA 0x23b9730
-// Linux XP2 RVA 0x23b97b0
-class PlayerDeclaredWar final : public Simulation::Requirements::RelationRequirement {
+class PlayerDeclaredWar final : public SimpleRequirement {
 public:
-    PlayerDeclaredWar(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::WarQueries& data, Simulation::Requirements::DeclarationOptions options = {});
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    GameEffects::RequirementState Test() override;
-    void OnWarDeclared(View, View, Int);
-    void OnPeaceDeclared(View, View);
+    PlayerDeclaredWar();
+    ~PlayerDeclaredWar() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool OnInitialize(const RequirementParameters&) override;
+    RequirementState Test() override;
+    void OnWarDeclared(const PlayerReference& a, const PlayerReference& b, GameCore::WarTypes warType);
+    void OnPeaceDeclared(const PlayerReference& a, const PlayerReference& b);
 private:
-    Simulation::Requirements::WarQueries& data_;
-    Simulation::Requirements::DeclarationOptions options_;
-    Int opponent_ = -1, type_ = -1;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    GameCore::Message::Handle m_OnWarDeclaredHandle;
+    GameCore::Message::Handle m_OnPeaceDeclaredHandle;
+    GameCore::PlayerTypes m_localPlayerWatch = GameCore::PlayerTypes(-1);
+    GameCore::WarTypes m_neededWarType = GameCore::WarTypes(-1);
+    bool m_mustHaveMet = false;
+    bool m_excludeJointEmergencies = false;
 };
 
 // Linux XP2 RVA 0x237d1a0

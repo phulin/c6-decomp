@@ -8,7 +8,7 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
@@ -81,15 +81,41 @@ bool RelationRequirement::SubjectInPair(View a, View b) const {
 
 namespace GameEffects::Requirements {
 
+namespace {
+using Simulation::Requirements::RelationGame;
+using Simulation::Requirements::RelationPlayer;
+using Simulation::Requirements::RelationPlayerInterface;
+using Simulation::Requirements::SignalPlayer;
+
+const GameCore::Game::DiplomaticRelations* RelationsFor(Simulation::Initialization::Initializer* game) {
+    if (!game) return nullptr;
+    if (auto* state = game->player_lifecycle.diplomacy) return &state->contacts.relations;
+    if (auto* orders = game->GetSignals().envoys) return &orders->relations;
+    return game->components ? GameCore::Game::DiplomaticRelations::Get(*game->components) : nullptr;
+}
+
+bool HasMajorWar(Simulation::Initialization::Initializer& game, const GameCore::Game::DiplomaticRelations& relations,
+                 int player) {
+    const auto& alive = game.GetAliveIDs();
+    const Simulation::Requirements::RelationQueries world{relations, game.processor.turn, game.GetAliveMajorIDs(),
+        [&](int id) { return std::ranges::find(alive, id) != alive.end(); }};
+    return world.IsAtWarWithAnyMajorCiv(player);
+}
+}
+
 // Linux XP2 RVA 0x25088a0
 CultureBombed::CultureBombed(
     Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
     : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
 
 // Linux XP2 RVA 0x25265a0
-PlayerHasMet::PlayerHasMet(
-    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
-    : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+PlayerHasMet::PlayerHasMet() = default;
+
+// Linux XP2 RVA 0x2383650
+// Linux XP2 RVA 0x23836b0
+PlayerHasMet::~PlayerHasMet() {
+    m_OnHasMetEventHandle.Unsubscribe();
+}
 
 // Linux XP2 RVA 0x2533f40
 PlayerMetXTurnsAgo::PlayerMetXTurnsAgo(
@@ -102,14 +128,25 @@ PlayerAtWarAndHaveMet::PlayerAtWarAndHaveMet(
     : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
 
 // Linux XP2 RVA 0x25c8560
-PlayerIsAtPeaceWithAllMajors::PlayerIsAtPeaceWithAllMajors(
-    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
-    : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+PlayerIsAtPeaceWithAllMajors::PlayerIsAtPeaceWithAllMajors() = default;
+
+// Linux XP2 RVA 0x23bee00
+// Linux XP2 RVA 0x23beeb0
+PlayerIsAtPeaceWithAllMajors::~PlayerIsAtPeaceWithAllMajors() {
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPeaceDeclaredHandle.Unsubscribe();
+    m_OnPlayerMetHandle.Unsubscribe();
+}
 
 // Linux XP2 RVA 0x25c8db0
-PlayerIsAtWar::PlayerIsAtWar(
-    Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
-    : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+PlayerIsAtWar::PlayerIsAtWar() = default;
+
+// Linux XP2 RVA 0x23bf1a0
+// Linux XP2 RVA 0x23bf220
+PlayerIsAtWar::~PlayerIsAtWar() {
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPeaceDeclaredHandle.Unsubscribe();
+}
 
 // Linux XP2 RVA 0x25c0ec0
 PlayerHasActiveAllianceOfAtLeastLevel::PlayerHasActiveAllianceOfAtLeastLevel(
@@ -140,11 +177,14 @@ PlayerAtWarWithNeighbor::PlayerAtWarWithNeighbor(
     : Simulation::Requirements::RelationRequirement(std::move(queries), data.world), data_(data) {}
 
 // Linux XP2 RVA 0x25bdcc0
-PlayerDeclaredWar::PlayerDeclaredWar(
-    Simulation::Requirements::PlayerQueries queries,
-    Simulation::Requirements::WarQueries& data,
-    Simulation::Requirements::DeclarationOptions options)
-    : Simulation::Requirements::RelationRequirement(std::move(queries), data.world), data_(data), options_(std::move(options)) {}
+PlayerDeclaredWar::PlayerDeclaredWar() = default;
+
+// Linux XP2 RVA 0x23b9730
+// Linux XP2 RVA 0x23b97b0
+PlayerDeclaredWar::~PlayerDeclaredWar() {
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPeaceDeclaredHandle.Unsubscribe();
+}
 
 // Linux XP2 RVA 0x2519570
 PlayerDealEnacted::PlayerDealEnacted(
@@ -189,30 +229,30 @@ void CultureBombed::OnCultureBombed(Int owner, Int previous) {
 }
 
 // Linux XP2 RVA 0x23835a0
-bool PlayerHasMet::OnInitialize(const Simulation::Requirements::Parameters&) {
-    Disconnect();
-    handles_[0] = world_.met.Subscribe(
+bool PlayerHasMet::OnInitialize(const RequirementParameters& parameters) {
+    auto* game = RelationGame(GetContext());
+    m_OnHasMetEventHandle.Unsubscribe();
+    m_OnHasMetEventHandle = parameters.GameEffects.GetSignals().players_met.SubscribeHandle(
         // Linux XP2 RVA 0x2403330
-        [this](View a, View b) { OnPlayersMet(a, b); });
+        [this, game](int a, int b) { OnPlayersMet(SignalPlayer(game, a), SignalPlayer(game, b)); });
     return true;
 }
 
 // Linux XP2 RVA 0x23836d0
-GameEffects::RequirementState PlayerHasMet::Test() {
-    auto* context = ResolvePlayer(GetContext());
-    auto other = queries_.interface_id(GetSubject());
-    const auto& game = world_.relations;
-    return context && other && game.player(context->player.id).HasMet(*other, game)
-        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
+RequirementState PlayerHasMet::Test() {
+    const auto* context = RelationPlayer(GetContext());
+    const auto* subject = RelationPlayerInterface(GetSubject());
+    const auto* relations = RelationsFor(RelationGame(GetContext()));
+    if (!context || !subject || !relations || !relations->valid(context->GetID())) return RequirementState::NotMet;
+    return relations->player(context->GetID()).HasMet(int(subject->GetPlayerId()), *relations)
+        ? RequirementState::AlwaysMet : RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2383750
-void PlayerHasMet::OnPlayersMet(View a, View b) {
-    const auto* context = ResolvePlayer(GetContext());
-    const auto* subject = ResolvePlayer(GetSubject());
-    if (context && subject && ((&context->player == &a.player && &subject->player == &b.player) ||
-                              (&context->player == &b.player && &subject->player == &a.player)))
-        Invalidate();
+void PlayerHasMet::OnPlayersMet(PlayerReference a, PlayerReference b) {
+    const auto* context = RelationPlayer(GetContext());
+    const auto* subject = RelationPlayer(GetSubject());
+    if (context && subject && ((context == a && subject == b) || (context == b && subject == a))) Invalidate();
 }
 
 // Linux XP2 RVA 0x2387a90
@@ -384,58 +424,73 @@ void PlayerIsAtPeace::OnTurnStarted(const PlayerReference& player) {
 }
 
 // Linux XP2 RVA 0x23bec60
-bool PlayerIsAtPeaceWithAllMajors::OnInitialize(const Simulation::Requirements::Parameters&) {
-    Disconnect();
-    handles_[0] = world_.war.Subscribe(
+bool PlayerIsAtPeaceWithAllMajors::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    auto* game = RelationGame(GetContext());
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPeaceDeclaredHandle.Unsubscribe();
+    m_OnPlayerMetHandle.Unsubscribe();
+    m_OnWarDeclaredHandle = signals.war_declared.SubscribeHandle(
         // Linux XP2 RVA 0x2414be0
-        [this](View a, View b, Int type, bool) { OnWarDeclared(a, b, type); });
+        [this, game](int a, int b, std::uint32_t type, bool) {
+            OnWarDeclared(SignalPlayer(game, a), SignalPlayer(game, b), GameCore::WarTypes(type));
+        });
     // Linux XP2 RVA 0x2414cc0
-    auto peace = [this](View a, View b) { OnPeaceDeclared(a, b); };
-    handles_[1] = world_.peace.Subscribe(peace);
-    handles_[2] = world_.met.Subscribe(peace);
+    auto peace = [this, game](int a, int b) { OnPeaceDeclared(SignalPlayer(game, a), SignalPlayer(game, b)); };
+    m_OnPeaceDeclaredHandle = signals.peace_declared.SubscribeHandle(peace);
+    m_OnPlayerMetHandle = signals.players_met.SubscribeHandle(peace);
     return true;
 }
 
 // Linux XP2 RVA 0x23beed0
-GameEffects::RequirementState PlayerIsAtPeaceWithAllMajors::Test() {
-    const auto* context = ResolvePlayer(GetContext());
-    if (!context) return GameEffects::RequirementState::NotMet;
-    for (Int id : world_.majors)
-        if (id != context->player.id && world_.IsAtWarWith(context->player.id, id)) return GameEffects::RequirementState::NotMet;
-    return GameEffects::RequirementState::Met;
+RequirementState PlayerIsAtPeaceWithAllMajors::Test() {
+    const auto* context = RelationPlayer(GetContext());
+    auto* game = RelationGame(GetContext());
+    const auto* relations = RelationsFor(game);
+    if (!context || !relations || !relations->valid(context->GetID())) return RequirementState::NotMet;
+    return HasMajorWar(*game, *relations, context->GetID()) ? RequirementState::NotMet : RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x23bef60
-void PlayerIsAtPeaceWithAllMajors::OnWarDeclared(View a, View b, Int) {
-    if (ContextInPair(a, b)) Invalidate();
+void PlayerIsAtPeaceWithAllMajors::OnWarDeclared(const PlayerReference& a, const PlayerReference& b, GameCore::WarTypes) {
+    const auto* context = RelationPlayer(GetContext());
+    if (context && (context == a || context == b)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23befb0
-void PlayerIsAtPeaceWithAllMajors::OnPeaceDeclared(View a, View b) {
-    if (ContextInPair(a, b)) Invalidate();
+void PlayerIsAtPeaceWithAllMajors::OnPeaceDeclared(const PlayerReference& a, const PlayerReference& b) {
+    const auto* context = RelationPlayer(GetContext());
+    if (context && (context == a || context == b)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23bf020
-bool PlayerIsAtWar::OnInitialize(const Simulation::Requirements::Parameters&) {
-    Disconnect();
-    owner_ = queries_.interface_id(GetSubject()).value_or(-1);
-    handles_[0] = world_.war.Subscribe(
+bool PlayerIsAtWar::OnInitialize(const RequirementParameters& parameters) {
+    const auto* subject = RelationPlayerInterface(GetSubject());
+    m_Player = subject ? subject->GetPlayerId() : GameCore::PlayerTypes(-1);
+    auto& signals = parameters.GameEffects.GetSignals();
+    auto* game = RelationGame(GetSubject());
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPeaceDeclaredHandle.Unsubscribe();
+    m_OnWarDeclaredHandle = signals.war_declared.SubscribeHandle(
         // Linux XP2 RVA 0x2414da0
-        [this](View a, View b, Int, bool) { OnWar(a, b); });
-    handles_[1] = world_.peace.Subscribe(
+        [this, game](int a, int b, std::uint32_t, bool) { OnWar(SignalPlayer(game, a), SignalPlayer(game, b)); });
+    m_OnPeaceDeclaredHandle = signals.peace_declared.SubscribeHandle(
         // Linux XP2 RVA 0x2414e80
-        [this](View a, View b) { OnWar(a, b); });
+        [this, game](int a, int b) { OnWar(SignalPlayer(game, a), SignalPlayer(game, b)); });
     return true;
 }
 
 // Linux XP2 RVA 0x23bf240
-GameEffects::RequirementState PlayerIsAtWar::Test() {
-    return world_.relations.valid(owner_) && world_.IsAtWarWithAnyMajorCiv(owner_) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+RequirementState PlayerIsAtWar::Test() {
+    auto* game = RelationGame(GetSubject());
+    const auto* relations = RelationsFor(game);
+    return relations && relations->valid(int(m_Player)) && HasMajorWar(*game, *relations, int(m_Player))
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bf270
-void PlayerIsAtWar::OnWar(View a, View b) {
-    if (a.player.id == owner_ || b.player.id == owner_) Invalidate();
+void PlayerIsAtWar::OnWar(const PlayerReference& a, const PlayerReference& b) {
+    if ((a && a->GetID() == int(m_Player)) || (b && b->GetID() == int(m_Player))) Invalidate();
 }
 
 // Linux XP2 RVA 0x23bbca0
@@ -538,8 +593,8 @@ std::int32_t WarQueries::IsFightingJointWarAgainst(Int actor, Int target) const 
 }
 
 // Linux XP2 RVA 0x2aabb80
-bool WarQueries::IsFightingAnyJointWarWith(Int actor, Int other) const {
-    return world.relations.GetJointWarTarget(actor, other) != -1;
+bool WarQueries::IsFightingAnyJointWarWith(const GameCore::Game::DiplomaticRelations& relations, Int actor, Int other) {
+    return relations.GetJointWarTarget(actor, other) != -1;
 }
 
 }
@@ -604,63 +659,79 @@ void PlayerAtWarWithNeighbor::OnWarStateChanged(View a, View b) {
 }
 
 // Linux XP2 RVA 0x23b9440
-bool PlayerDeclaredWar::OnInitialize(const Simulation::Requirements::Parameters&) {
-    Disconnect();
-    type_ = -1;
-    if (options_.war_type == "SURPRISE_WAR") type_ = Simulation::Diplomacy::War::surprise;
-    else if (options_.war_type == "JOINT_WAR") type_ = Simulation::Diplomacy::War::joint;
-    opponent_ = -1;
-    handles_[0] = world_.war.Subscribe(
+bool PlayerDeclaredWar::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_mustHaveMet = args.GetBooleanValue("WhileMet", false);
+    m_excludeJointEmergencies = args.GetBooleanValue("ExcludeEmergencies", false);
+    m_neededWarType = GameCore::WarTypes(-1);
+    const auto war = args.GetStringValue("WarType", "");
+    if (war == "SURPRISE_WAR") m_neededWarType = GameCore::WarTypes(Simulation::Diplomacy::War::surprise);
+    else if (war == "JOINT_WAR") m_neededWarType = GameCore::WarTypes(Simulation::Diplomacy::War::joint);
+    m_localPlayerWatch = GameCore::PlayerTypes(-1);
+    auto& signals = parameters.GameEffects.GetSignals();
+    auto* game = RelationGame(GetContext());
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPeaceDeclaredHandle.Unsubscribe();
+    m_OnWarDeclaredHandle = signals.war_declared.SubscribeHandle(
         // Linux XP2 RVA 0x24125d0
-        [this](View a, View b, Int type, bool) { OnWarDeclared(a, b, type); });
-    handles_[1] = world_.peace.Subscribe(
+        [this, game](int a, int b, std::uint32_t type, bool) {
+            OnWarDeclared(SignalPlayer(game, a), SignalPlayer(game, b), GameCore::WarTypes(type));
+        });
+    m_OnPeaceDeclaredHandle = signals.peace_declared.SubscribeHandle(
         // Linux XP2 RVA 0x24126b0
-        [this](View a, View b) { OnPeaceDeclared(a, b); });
+        [this, game](int a, int b) { OnPeaceDeclared(SignalPlayer(game, a), SignalPlayer(game, b)); });
     return true;
 }
 
 // Linux XP2 RVA 0x23b97d0
-GameEffects::RequirementState PlayerDeclaredWar::Test() {
-    const auto* context = ResolvePlayer(GetContext());
-    const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return GameEffects::RequirementState::NotMet;
-    const Int observer = context->player.id, player = subject->player.id;
-    if (observer == player) return GameEffects::RequirementState::NeverMet;
-    const Int filter = std::exchange(opponent_, -1);
-    const auto& game = world_.relations;
-    if (options_.while_met && !game.player(observer).HasMet(player, game)) return GameEffects::RequirementState::NotMet;
-    for (Int other : data_.wars.treaties().alive) {
+RequirementState PlayerDeclaredWar::Test() {
+    const auto* context = RelationPlayer(GetContext());
+    const auto* subject = RelationPlayer(GetSubject());
+    auto* game = RelationGame(GetContext());
+    const auto* relations = RelationsFor(game);
+    if (!context || !subject || !relations) return RequirementState::NotMet;
+    const int observer = context->GetID(), player = subject->GetID();
+    if (observer == player) return RequirementState::NeverMet;
+    const int filter = int(std::exchange(m_localPlayerWatch, GameCore::PlayerTypes(-1)));
+    if (!relations->valid(observer) || !relations->valid(player)) return RequirementState::NotMet;
+    if (m_mustHaveMet && !relations->player(observer).HasMet(player, *relations)) return RequirementState::NotMet;
+    const int type = int(m_neededWarType);
+    for (int other : game->GetAliveIDs()) {
         if (other == player || (filter != -1 && filter != other)) continue;
-        if (type_ != -1 && game.GetWarType(player, other) != type_) continue;
-        if (type_ == Simulation::Diplomacy::War::joint) {
-            if (other != observer && data_.IsFightingAnyJointWarWith(observer, player)) return GameEffects::RequirementState::Met;
-        } else if (game.StartedWarWith(player, other)) {
-            return GameEffects::RequirementState::Met;
+        if (type != -1 && relations->GetWarType(player, other) != type) continue;
+        if (type == Simulation::Diplomacy::War::joint) {
+            if (other != observer && Simulation::Requirements::WarQueries::IsFightingAnyJointWarWith(
+                    *relations, observer, player)) return RequirementState::Met;
+        } else if (relations->StartedWarWith(player, other) &&
+                   (type == -1 || relations->GetWarType(player, other) == type)) {
+            return RequirementState::Met;
         }
     }
-    return GameEffects::RequirementState::NotMet;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b9990
-void PlayerDeclaredWar::OnWarDeclared(View actor, View target, Int type) {
-    const auto* subject = ResolvePlayer(GetSubject());
-    if ((type_ != -1 && type != type_) || !subject || &subject->player != &actor.player) return;
-    opponent_ = target.player.id;
-    if (options_.exclude_emergencies) {
-        const auto* e = data_.emergencies.GetEmergency(opponent_, -1);
-        const auto* context = ResolvePlayer(GetContext());
-        if (e && e->ContainsPlayerID(actor.player.id) && context && e->ContainsPlayerID(context->player.id))
+void PlayerDeclaredWar::OnWarDeclared(const PlayerReference& actor, const PlayerReference& target, GameCore::WarTypes type) {
+    if ((int(m_neededWarType) != -1 && type != m_neededWarType) ||
+        !actor || !target || RelationPlayer(GetSubject()) != actor) return;
+    m_localPlayerWatch = GameCore::PlayerTypes(target->GetID());
+    if (m_excludeJointEmergencies) {
+        auto* game = RelationGame(GetContext());
+        const auto* manager = game && game->components ? GameCore::Emergency::Manager::Get(*game->components) : nullptr;
+        const auto* event = manager ? manager->Session().emergencies.GetEmergency(target->GetID(), -1) : nullptr;
+        const auto* context = RelationPlayer(GetContext());
+        if (event && event->ContainsPlayerID(actor->GetID()) && context && event->ContainsPlayerID(context->GetID()))
             return;
     }
     Invalidate();
 }
 
 // Linux XP2 RVA 0x23b9a80
-void PlayerDeclaredWar::OnPeaceDeclared(View a, View b) {
-    const auto* subject = ResolvePlayer(GetSubject());
-    if (!subject) return;
-    if (&subject->player == &a.player) opponent_ = b.player.id;
-    else if (&subject->player == &b.player) opponent_ = a.player.id;
+void PlayerDeclaredWar::OnPeaceDeclared(const PlayerReference& a, const PlayerReference& b) {
+    const auto* subject = RelationPlayer(GetSubject());
+    if (!subject || !a || !b) return;
+    if (subject == a) m_localPlayerWatch = GameCore::PlayerTypes(b->GetID());
+    else if (subject == b) m_localPlayerWatch = GameCore::PlayerTypes(a->GetID());
     else return;
     Invalidate();
 }

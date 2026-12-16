@@ -82,7 +82,7 @@ rva	implementation	test	status	limits	assembly
 0x2381640	GameEffects::Requirements::PlayerHasDesiredLuxury::~PlayerHasDesiredLuxury	tools/requirement_cleanup.py	implemented	8 native unsubscribe calls. Host uses scoped signal closures. Native member storage and unwind code differ.	-
 0x23817b0	GameEffects::Requirements::PlayerHasDesiredLuxury::~PlayerHasDesiredLuxury	tools/requirement_cleanup.py	implemented	Complete slot cleanup then unsized delete. Complete body tracked separately.	-
 0x23834f0	GameEffects::Requirements::PlayerHasImprovement::~PlayerHasImprovement	tools/requirement_cleanup.py	implemented	Complete slot cleanup then unsized delete. Complete body tracked separately.	-
-0x2383650	GameEffects::Requirements::PlayerHasMet::~PlayerHasMet	tools/requirement_cleanup.py	implemented	1 native unsubscribe call. Host uses scoped signal closures. Native member storage and unwind code differ.	-
+0x2383650	GameEffects::Requirements::PlayerHasMet::~PlayerHasMet	tools/requirement_cleanup.py	implemented	Explicit game signal handle unsubscribe before base destruction.	-
 0x23836b0	GameEffects::Requirements::PlayerHasMet::~PlayerHasMet	tools/requirement_cleanup.py	implemented	Complete slot cleanup then unsized delete. Complete body tracked separately.	-
 0x23849e0	GameEffects::Requirements::PlayerHasMostWMDCityHits::~PlayerHasMostWMDCityHits	tools/requirement_cleanup.py	implemented	Explicit unsubscribe in native order, then automatic reverse handle destruction and base cleanup.	-
 0x2384a60	GameEffects::Requirements::PlayerHasMostWMDCityHits::~PlayerHasMostWMDCityHits	tools/requirement_cleanup.py	implemented	Complete slot cleanup then unsized delete. Complete body tracked separately.	-
@@ -251,7 +251,7 @@ rva	implementation	test	status	limits	assembly
 0x23b8dd0	GameEffects::Requirements::PlayerCompetingMinors::~PlayerCompetingMinors	tools/requirement_cleanup.py	implemented	Complete slot cleanup then unsized delete. Complete body tracked separately.	-
 0x23b9150	GameEffects::Requirements::PlayerConqueringAllyingMinors::~PlayerConqueringAllyingMinors	tools/requirement_cleanup.py	implemented	3 native unsubscribe calls. Host uses scoped signal closures. Native member storage and unwind code differ.	-
 0x23b9200	GameEffects::Requirements::PlayerConqueringAllyingMinors::~PlayerConqueringAllyingMinors	tools/requirement_cleanup.py	implemented	Complete slot cleanup then unsized delete. Complete body tracked separately.	-
-0x23b9730	GameEffects::Requirements::PlayerDeclaredWar::~PlayerDeclaredWar	tools/requirement_cleanup.py	implemented	2 native unsubscribe calls. Host uses scoped signal closures. Native member storage and unwind code differ.	-
+0x23b9730	GameEffects::Requirements::PlayerDeclaredWar::~PlayerDeclaredWar	tools/requirement_cleanup.py	implemented	Explicit game signal handle unsubscribe before base destruction.	-
 0x23b97b0	GameEffects::Requirements::PlayerDeclaredWar::~PlayerDeclaredWar	tools/requirement_cleanup.py	implemented	Complete slot cleanup then unsized delete. Complete body tracked separately.	-
 0x23ba390	GameEffects::Requirements::PlayerDistrictThreshold::~PlayerDistrictThreshold	tools/requirement_cleanup.py	implemented	4 native unsubscribe calls. Host uses scoped signal closures. Native member storage and unwind code differ.	-
 0x23ba460	GameEffects::Requirements::PlayerDistrictThreshold::~PlayerDistrictThreshold	tools/requirement_cleanup.py	implemented	Complete slot cleanup then unsized delete. Complete body tracked separately.	-
@@ -287,9 +287,9 @@ rva	implementation	test	status	limits	assembly
 0x23be590	GameEffects::Requirements::PlayerHasResourceOwned::~PlayerHasResourceOwned	tools/requirement_cleanup.py	implemented	Complete slot cleanup then unsized delete. Complete body tracked separately.	-
 0x23be940	GameEffects::Requirements::PlayerIsAtPeace::~PlayerIsAtPeace	tools/requirement_cleanup.py	implemented	Unsubscribe live game handles. Signal source must outlive this requirement.	-
 0x23bea10	GameEffects::Requirements::PlayerIsAtPeace::~PlayerIsAtPeace	tools/requirement_cleanup.py	implemented	Complete slot cleanup then unsized delete. Complete body tracked separately.	-
-0x23bee00	GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors::~PlayerIsAtPeaceWithAllMajors	tools/requirement_cleanup.py	implemented	3 native unsubscribe calls. Host uses scoped signal closures. Native member storage and unwind code differ.	-
+0x23bee00	GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors::~PlayerIsAtPeaceWithAllMajors	tools/requirement_cleanup.py	implemented	Explicit game signal handle unsubscribe before base destruction.	-
 0x23beeb0	GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors::~PlayerIsAtPeaceWithAllMajors	tools/requirement_cleanup.py	implemented	Complete slot cleanup then unsized delete. Complete body tracked separately.	-
-0x23bf1a0	GameEffects::Requirements::PlayerIsAtWar::~PlayerIsAtWar	tools/requirement_cleanup.py	implemented	2 native unsubscribe calls. Host uses scoped signal closures. Native member storage and unwind code differ.	-
+0x23bf1a0	GameEffects::Requirements::PlayerIsAtWar::~PlayerIsAtWar	tools/requirement_cleanup.py	implemented	Explicit game signal handle unsubscribe before base destruction.	-
 0x23bf220	GameEffects::Requirements::PlayerIsAtWar::~PlayerIsAtWar	tools/requirement_cleanup.py	implemented	Complete slot cleanup then unsized delete. Complete body tracked separately.	-
 0x23bf460	GameEffects::Requirements::PlayerIsDifferentSecretSociety::~PlayerIsDifferentSecretSociety	tools/requirement_cleanup.py	implemented	Explicit unsubscribe in native order, then automatic reverse handle destruction and base cleanup.	-
 0x23bf510	GameEffects::Requirements::PlayerIsDifferentSecretSociety::~PlayerIsDifferentSecretSociety	tools/requirement_cleanup.py	implemented	Complete slot cleanup then unsized delete. Complete body tracked separately.	-

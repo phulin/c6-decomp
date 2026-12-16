@@ -3581,6 +3581,29 @@ void map_reload() {
           !f.session.GetStream().map_stream, "map binding released with game");
 }
 
+// Check fresh evaluations separately from the state bytes in RequirementSystem.
+// The projected pool has no Alliance objects. PlayerIsAtWar only reads the city
+// subject's player ID, so use a second player as its independent context here.
+void archived_war_requirements(GameEffects::Instance& effects) {
+    using State = GameEffects::RequirementState;
+    namespace req = GameEffects::Requirements;
+    auto& system = effects.GetRequirementSystem();
+    auto resolve = [&]<class T>(const char* name, int context, int subject, State expected) {
+        auto owner = effects.pool().FindObject(context);
+        auto target = effects.pool().FindObject(subject);
+        auto leaf = std::dynamic_pointer_cast<T>(system.GetRequirement(owner, target, name));
+        check(leaf && leaf->GetDefinition() == system.GetRequirementDefinition(name) &&
+              leaf->GetState() == expected && leaf->Test() == expected, name);
+        check(system.GetRequirement(owner, target, name) == leaf, "stock relationship cache");
+    };
+    resolve.operator()<req::PlayerDeclaredWar>("REQUIRES_PLAYER_DECLARED_JOINT_WAR", 337, 339, State::NotMet);
+    resolve.operator()<req::PlayerHasMet>("REQUIRES_PLAYERS_HAVE_MET", 337, 337, State::NotMet);
+    resolve.operator()<req::PlayerHasMet>("REQUIRES_PLAYERS_HAVE_MET", 337, 339, State::AlwaysMet);
+    resolve.operator()<req::PlayerIsAtPeaceWithAllMajors>("REQUIRES_PLAYER_AT_PEACE_WITH_ALL_MAJORS", 347, 3184, State::Met);
+    resolve.operator()<req::PlayerIsAtWar>("REQUIRES_PLAYER_IS_AT_WAR", 337, 862, State::NotMet);
+    resolve.operator()<req::PlayerIsAtWar>("REQUIRES_PLAYER_IS_AT_WAR", 337, 682, State::Met);
+}
+
 // Read the captured participant rows against the map and managers restored
 // by the same Context. The input contains no separate list of actor IDs.
 void participant_objects(MapHost& f, DistrictConstruction::World& sites, const std::string& pool_frame) {
@@ -3657,6 +3680,7 @@ void participant_objects(MapHost& f, DistrictConstruction::World& sites, const s
           owner_unit == Modifiers::Objects{unit->GetModifierObject()} &&
           !collect("COLLECTION_TEAM_CITIES", 337).empty() &&
           !collect("COLLECTION_TEAM_UNITS", 337).empty(), "live player, city and unit collections");
+    archived_war_requirements(*state.effects);
 }
 
 // Use the already resolved XP2 repository. The plot and production views

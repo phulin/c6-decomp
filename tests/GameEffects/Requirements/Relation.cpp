@@ -3,7 +3,7 @@
 #include "EnvoyRequirementFixture.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
 
-#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
@@ -157,47 +157,88 @@ void neighbors() {
 void declarations() {
     WarFixture f;
     namespace war = Diplomacy::War;
-    GameEffects::Requirements::PlayerDeclaredWar any(f.q, f.data, {false, false, "FORMAL_WAR"});
-    GameEffects::Requirements::PlayerDeclaredWar surprise(f.q, f.data, {true, true, "SURPRISE_WAR"});
-    GameEffects::Requirements::PlayerDeclaredWar joint(f.q, f.data, {false, false, "JOINT_WAR"});
-    check(any.Initialize(f.params) && surprise.Initialize(f.params) && joint.Initialize(f.params) &&
-          !any.IsMet() && !surprise.IsMet() && !joint.IsMet(), "no declarations");
+    GameCore::Congress::Manager session;
+    GameCore::Diplomacy::Manager diplomacy;
+    Influence::EnvoyOrders orders(f.game);
+    orders.alive = {1, 3, 0, 2};
+    auto live = std::make_unique<Test::EnvoyRequirementFixture>(orders);
+    live->active.components.emergency_index = live->active.components.GetComponentCount();
+    live->active.components.AddComponent(std::make_unique<GameCore::Emergency::Manager>(session, diplomacy), "Emergencies");
+    live->game.lists.alive = orders.alive;
+    live->game.lists.majors = {0, 1, 2};
+    live->game.lists.alive = orders.alive;
+    auto params = live->parameters(0, 1);
+    auto& system = live->effects.GetRequirementSystem();
+    auto registered = [&]<class T>(const char* name) {
+        auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>(name,
+            GameCore::Utilities::MakeHash(T::GetTypeName()));
+        if constexpr (std::is_same_v<T, GameEffects::Requirements::PlayerDeclaredWar>)
+            def->arguments.emplace_back("WarType", "JOINT_WAR");
+        system.AddRequirementDefinition(def);
+        auto context = live->player(0), subject = live->player(1);
+        auto leaf = std::dynamic_pointer_cast<T>(system.GetRequirement(context, subject, name));
+        check(leaf && system.GetRequirement(context, subject, name) == leaf, "registered and cached relation leaf");
+        return leaf;
+    };
+    auto joint = registered.operator()<GameEffects::Requirements::PlayerDeclaredWar>("REQUIRES_PLAYER_DECLARED_JOINT_WAR");
+    auto met = registered.operator()<GameEffects::Requirements::PlayerHasMet>("REQUIRES_PLAYERS_HAVE_MET");
+    auto all = registered.operator()<GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors>("REQUIRES_PLAYER_AT_PEACE_WITH_ALL_MAJORS");
+    auto warLeaf = registered.operator()<GameEffects::Requirements::PlayerIsAtWar>("REQUIRES_PLAYER_IS_AT_WAR");
+    GameEffects::Requirements::PlayerDeclaredWar any, surprise;
+    params.Definition->EditArguments().emplace_back("WarType", "FORMAL_WAR");
+    check(any.Initialize(params), "unknown type");
+    auto constrained = live->parameters(0, 1);
+    auto& args = constrained.Definition->EditArguments();
+    args.emplace_back("WarType", "SURPRISE_WAR");
+    args.emplace_back("WhileMet", "1");
+    args.emplace_back("ExcludeEmergencies", "1");
+    check(surprise.Initialize(constrained) && !any.IsMet() && !surprise.IsMet() && !joint->IsMet() &&
+          !met->IsMet() && all->IsMet() && !warLeaf->IsMet(), "no declarations");
+    auto player = [&](int id) { return live->game.GetPlayer(id); };
     f.declare(2, 1, war::surprise);
-    f.r.war.Emit(f.c, f.b, war::surprise, false);
+    live->signals.war_declared.Emit(2, 1, war::surprise, false);
     check(!any.IsMet() && any.Test() == GameEffects::RequirementState::NotMet, "defender did not declare");
     f.declare(1, 2, war::surprise);
-    f.r.war.Emit(f.b, f.c, war::surprise, false);
-    check(any.IsMet() && !surprise.IsMet() && !joint.IsMet(), "unknown type is any and contact required");
+    live->signals.war_declared.Emit(1, 2, war::surprise, false);
+    check(any.IsMet() && !surprise.IsMet() && !joint->IsMet(), "unknown type is any and contact required");
     f.game.SetHasMet(0, 1, f.turn);
-    auto& e = f.emergencies.entries.emplace_back();
+    live->signals.players_met.Emit(1, 0);
+    check(met->IsMet() && warLeaf->IsMet() && all->IsMet(), "registered events");
+    auto& e = session.emergencies.entries.emplace_back();
     e.target = 2;
     e.members = {0, 1};
-    surprise.OnWarDeclared(f.b, f.c, war::surprise);
+    surprise.OnWarDeclared(player(1), player(2), GameCore::WarTypes(war::surprise));
     check(!surprise.IsMet() && surprise.Test() == GameEffects::RequirementState::Met, "common emergency suppresses event only");
     e.members = {1};
-    surprise.OnWarDeclared(f.b, f.c, war::formal);
+    surprise.OnWarDeclared(player(1), player(2), GameCore::WarTypes(war::formal));
     check(!surprise.IsMet(), "ignore mismatched event type");
-    f.r.war.Emit(f.b, f.c, war::surprise, false);
+    live->signals.war_declared.Emit(1, 2, war::surprise, false);
     check(surprise.IsMet(), "only one member");
     f.declare(1, 3, war::formal);
     f.declare(1, 2, -1);
-    f.r.peace.Emit(f.c, f.a);
+    live->signals.peace_declared.Emit(2, 0);
     check(surprise.IsMet(), "peace between others");
-    f.r.peace.Emit(f.c, f.b);
+    live->signals.peace_declared.Emit(2, 1);
     check(!surprise.IsMet() && !any.IsMet() && any.Test() == GameEffects::RequirementState::Met, "one test restricted to peace opponent");
-    any.OnPeaceDeclared(f.b, f.minor);
+    any.OnPeaceDeclared(player(1), player(3));
     check(any.IsMet(), "peace with subject first");
     f.declare(1, 3, -1);
     f.declare(2, 1, war::joint);
-    check(!f.data.IsFightingAnyJointWarWith(0, 1) && joint.Test() == GameEffects::RequirementState::NotMet, "joint partner missing");
+    check(!WarQueries::IsFightingAnyJointWarWith(f.game, 0, 1) && joint->Test() == GameEffects::RequirementState::NotMet, "joint partner missing");
     f.game.SetJointWarTarget(0, 1, 3, f.turn);
-    check(f.data.IsFightingAnyJointWarWith(0, 1) && joint.Test() == GameEffects::RequirementState::Met,
+    check(WarQueries::IsFightingAnyJointWarWith(f.game, 0, 1) && joint->Test() == GameEffects::RequirementState::Met,
           "joint target need not match, subject need not start");
+    f.declare(1, 2, war::joint);
+    live->signals.war_declared.Emit(1, 2, war::joint, true);
+    check(joint->IsMet(), "active joint declaration");
+    f.declare(1, 2, -1);
+    live->signals.peace_declared.Emit(2, 1);
+    check(!joint->IsMet(), "joint declaration removed");
     f.declare(2, 1, -1);
     f.declare(1, 0, war::joint);
-    check(joint.Test() == GameEffects::RequirementState::NotMet, "observer cannot be the joint target under test");
-    f.params.context = f.params.subject;
-    check(any.Initialize(f.params) && any.Test() == GameEffects::RequirementState::NeverMet, "self is permanently excluded");
+    check(joint->Test() == GameEffects::RequirementState::NotMet, "observer cannot be the joint target under test");
+    params.Context = params.Subject;
+    check(any.Initialize(params) && any.Test() == GameEffects::RequirementState::NeverMet, "self is permanently excluded");
 }
 
 void deal_events() {
@@ -278,20 +319,27 @@ void deal_events() {
 
 void contact_checks() {
     Fixture f;
-    GameEffects::Requirements::PlayerHasMet met(f.q, f.r);
+    Influence::EnvoyOrders orders(f.game);
+    orders.alive = {0, 1, 2, 3};
+    auto live = std::make_unique<Test::EnvoyRequirementFixture>(orders);
+    auto params = live->parameters(0, 1);
+    GameEffects::Requirements::PlayerHasMet met;
     GameEffects::Requirements::PlayerMetXTurnsAgo old(f.q, f.r), immediate(f.q, f.r, 255);
-    check(met.Initialize(f.params) && old.Initialize(f.params) && immediate.Initialize(f.params) &&
+    check(met.Initialize(params) && old.Initialize(f.params) && immediate.Initialize(f.params) &&
           met.Test() == GameEffects::RequirementState::NotMet && old.Test() == GameEffects::RequirementState::NotMet, "unmet");
     f.r.started.Emit(&f.a);
     f.game.SetHasMet(0, 1, 10);
     f.r.met.Emit(f.a, f.c);
+    live->signals.players_met.Emit(0, 2);
     check(!met.IsMet() && !immediate.IsMet(), "both players required");
     GameCore::Player::Instance twin;
     twin.id = 1;
+    met.OnPlayersMet(live->game.GetPlayer(0), &twin);
     PlayerView copy{twin};
     f.r.met.Emit(f.a, copy);
     check(!met.IsMet(), "meeting checks identity");
     f.r.met.Emit(f.b, f.a);
+    live->signals.players_met.Emit(1, 0);
     check(met.GetState() == GameEffects::RequirementState::AlwaysMet && immediate.GetState() == GameEffects::RequirementState::AlwaysMet &&
           old.GetState() == GameEffects::RequirementState::NotMet, "reverse order and whole turns");
     ++f.turn;
@@ -300,7 +348,8 @@ void contact_checks() {
     f.r.started.Emit(&f.a);
     check(old.GetState() == GameEffects::RequirementState::AlwaysMet, "default ten turns inclusive");
     f.params.subject.reset();
-    check(met.Initialize(f.params) && old.Initialize(f.params) && !met.IsMet() && !old.IsMet(),
+    params.Subject.reset();
+    check(met.Initialize(params) && old.Initialize(f.params) && !met.IsMet() && !old.IsMet(),
           "missing subject interface");
 }
 
@@ -337,33 +386,33 @@ void peace() {
     Influence::EnvoyOrders orders(f.game);
     orders.alive = {0, 1, 2, 3};
     auto live = std::make_unique<Test::EnvoyRequirementFixture>(orders);
+    live->game.lists.majors = {0, 1, 2};
+    live->game.lists.alive = orders.alive;
     auto params = live->parameters(0, 1);
     live->processor.turn = f.turn;
     GameEffects::Requirements::PlayerIsAtPeace peace, delayed;
     check(peace.Initialize(params), "default peace requirement");
     params.Definition->EditArguments().emplace_back("Min Turns", "3.99609375");
-    GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors all(f.q, f.r);
-    GameEffects::Requirements::PlayerIsAtWar war(f.q, f.r);
-    check(delayed.Initialize(params) && all.Initialize(f.params) &&
-          war.Initialize(f.params) && !peace.IsMet() && all.IsMet() && !war.IsMet(), "initial peace");
+    GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors all;
+    GameEffects::Requirements::PlayerIsAtWar war;
+    check(delayed.Initialize(params) && all.Initialize(params) &&
+          war.Initialize(params) && !peace.IsMet() && all.IsMet() && !war.IsMet(), "initial peace");
     f.game.SetHasMet(0, 1, 19);
-    f.r.met.Emit(f.a, f.b);
     live->signals.players_met.Emit(0, 1);
     check(peace.IsMet() && delayed.IsMet(), "initial date uses last war change");
     f.war(0, 1, 0);
     check(f.r.IsAtWarWith(0, 1) && !f.r.IsAtWarWith(0, -1) &&
           f.r.IsAtWarWithAnyMajorCiv(1), "war index zero");
+    live->game.lists.alive = {0, 2, 3};
     f.living[1] = false;
     check(!f.r.IsAtWarWith(0, 1) && all.Test() == GameEffects::RequirementState::Met, "defeated target");
+    live->game.lists.alive = orders.alive;
     f.living[1] = true;
-    f.r.war.Emit(f.c, f.minor, 2, false);
     live->signals.war_declared.Emit(2, 3, 2, false);
     check(all.IsMet() && peace.IsMet() && !war.IsMet(), "unrelated war");
-    f.r.war.Emit(f.b, f.a, 0, true);
     live->signals.war_declared.Emit(1, 0, 0, true);
     check(!all.IsMet() && !peace.IsMet() && war.IsMet() && !delayed.IsMet(), "war signal");
     f.war(0, 1, -1);
-    f.r.peace.Emit(f.a, f.b);
     live->signals.peace_declared.Emit(0, 1);
     check(all.IsMet() && peace.IsMet() && !delayed.IsMet() && !war.IsMet(), "peace signal");
     f.turn += 2;
@@ -377,13 +426,12 @@ void peace() {
     live->signals.player_turn_start.Emit(0);
     check(delayed.IsMet(), "minimum turns inclusive");
     f.war(0, 2, 1);
-    f.r.war.Emit(f.c, f.a, 1, false);
     live->signals.war_declared.Emit(2, 0, 1, false);
     check(!all.IsMet() && peace.IsMet() && !war.IsMet(), "distinct context and subject wars");
     f.war(1, 3, 0);
     check(war.Test() == GameEffects::RequirementState::NotMet, "minor opponent");
     f.war(0, 2, -1);
-    f.r.met.Emit(f.c, f.a);
+    live->signals.players_met.Emit(2, 0);
     check(all.IsMet(), "contact can refresh all-major peace");
     f.war(0, 1, 1);
     live->signals.player_turn_start.Emit(0);
@@ -447,7 +495,7 @@ void test_constructors() {
     using Simulation::Test::CheckFreshRequirement;
     CheckFreshRequirement(GameEffects::Requirements::CultureBombed(f.q, f.r));
     CheckFreshRequirement(GameEffects::Requirements::PlayerDealEnacted(f.q, f.r));
-    CheckFreshRequirement(GameEffects::Requirements::PlayerHasMet(f.q, f.r));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasMet());
     CheckFreshRequirement(GameEffects::Requirements::PlayerIsNeighbor(f.q, f.data));
     CheckFreshRequirement(GameEffects::Requirements::PlayerMetXTurnsAgo(f.q, f.r));
     CheckFreshRequirement(GameEffects::Requirements::PlayerTurnStarted(f.q, f.r));
@@ -455,12 +503,12 @@ void test_constructors() {
     CheckFreshRequirement(GameEffects::Requirements::PlayerAllianceLevelWithPlayer(f.q, f.r));
     CheckFreshRequirement(GameEffects::Requirements::PlayerAtWarAndHaveMet(f.q, f.r));
     CheckFreshRequirement(GameEffects::Requirements::PlayerAtWarWithNeighbor(f.q, f.data));
-    CheckFreshRequirement(GameEffects::Requirements::PlayerDeclaredWar(f.q, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerDeclaredWar());
     CheckFreshRequirement(GameEffects::Requirements::PlayerHasActiveAllianceOfAtLeastLevel(f.q, f.r));
     CheckFreshRequirement(GameEffects::Requirements::PlayerHasManyAlliances(f.q, f.r));
     CheckFreshRequirement(GameEffects::Requirements::PlayerIsAtPeace());
-    CheckFreshRequirement(GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors(f.q, f.r));
-    CheckFreshRequirement(GameEffects::Requirements::PlayerIsAtWar(f.q, f.r));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors());
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIsAtWar());
 }
 
 } // namespace
