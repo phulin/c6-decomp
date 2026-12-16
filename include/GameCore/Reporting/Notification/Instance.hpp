@@ -1,5 +1,8 @@
 #pragma once
 
+#include "Data/TypedVariant.hpp"
+#include "Serialization/SavedText.hpp"
+
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "Simulation/DecisionType.hpp"
 #include "Simulation/NotificationRequest.hpp"
@@ -10,7 +13,9 @@
 #include <optional>
 #include <string>
 
-namespace Data { class TypedVariantKeyedContainer; }
+namespace Data {
+bool operator==(const TypedVariantVectorMap&, const TypedVariantVectorMap&);
+}
 namespace GameCore::Notifications { enum class Types : int; }
 namespace GameCore::Notifications::Group { enum class Types : int; }
 namespace GameCore::Player { struct Instance; }
@@ -67,6 +72,8 @@ struct Instance {
 
     std::string message{}, summary{};
     std::map<std::uint32_t, std::int32_t> integers{};
+    std::vector<Simulation::SavedText::Argument> message_arguments{}, summary_arguments{};
+    Data::TypedVariantVectorMap parameters{};
     using DuplicateCheck = bool (*)(const Instance&, const Instance&);
     DuplicateCheck duplicate_check = nullptr;
     [[nodiscard]] std::int32_t Integer(std::uint32_t key) const;
@@ -114,7 +121,6 @@ struct Instance {
     bool operator==(const Instance&) const = default;
 
 public:
-    // XP2 declaration 0x2722dc0
     GameCore::Notifications::Types GetType() const;
     // XP2 declaration 0x2cd0310
     // DWARF: Localization::String & GetMessageA() const;
@@ -133,9 +139,7 @@ public:
     // XP2 declaration 0x2d2d780
     // XP2 declaration 0x2d2d7c0
     void Destruct();
-    // XP2 declaration 0x2d2df60
     bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x2d2e0b0
     bool Write(Serialization::OStream & writeTo) const;
     // XP2 declaration 0x2d2e430
     void SetAddedTurn(int iTurn);

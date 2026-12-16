@@ -84,9 +84,7 @@ public:
     bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence) override;
     // XP2 declaration 0x2d2f690
     void RestoreVisualState(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2d2f820
     bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x2d2f890
     bool Write(Serialization::OStream & writeTo);
     virtual void RegisterParameters();
 };

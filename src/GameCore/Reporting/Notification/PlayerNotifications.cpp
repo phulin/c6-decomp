@@ -1,3 +1,11 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Notification.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "Serialization/Stream.hpp"
+#include "Serialization/MessageStream.hpp"
+#include "Simulation/NotificationUpdate.hpp"
+#include "Simulation/PlayerDecisions.hpp"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "XP2/Types.hpp"
 
@@ -91,3 +99,52 @@ void PlayerNotifications::RestoreVisualState() {
 }
 
 } // namespace GameCore::Reporting::Notification
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2d305c0
+OStream& operator<<(OStream& out, const GameCore::Reporting::Notification::PlayerNotifications& player) {
+    using Simulation::MessageStream::Write;
+    Write(out.bytes, 1);
+    Write(out.bytes, GameCore::PlayerTypes(player.owner));
+    Write(out.bytes, player.next_id);
+    Write(out.bytes, static_cast<int>(player.records.size()));
+    for (const auto& notice : player.records) {
+        Write(out.bytes, static_cast<unsigned>(notice.GetType()));
+        notice.Write(out);
+    }
+    return out;
+}
+
+// Linux XP2 RVA 0x2d306c0
+IStream& operator>>(IStream& in, GameCore::Reporting::Notification::PlayerNotifications& player) {
+    using Simulation::MessageStream::Read;
+    player.Uninitialize();
+    int version;
+    Read(in.bytes, version);
+    if (version != 1) throw std::runtime_error("unsupported player notifications version");
+    Read(in.bytes, player.owner);
+    Read(in.bytes, player.next_id);
+    unsigned count;
+    Read(in.bytes, count);
+    while (count--) {
+        unsigned type;
+        Read(in.bytes, type);
+        // The enclosing manager supplies the per-game equivalent of Manager::Edit().
+        if (!in.notifications) throw std::logic_error("missing notification factory");
+        Simulation::AutoDecision definition{Simulation::DecisionType(type), 0, false};
+        if (GameCore::Context::Globals::GetContext()) {
+            if (const auto* repo = GameCore::Context::Globals::GetDefinitions()) {
+                if (const auto* row = repo->GetNotificationDefinitions().Find(type))
+                    definition.group = row->GetGroupTypeHash();
+            }
+        }
+        auto notice = in.notifications->Create(definition, {}, {}, {.automatic = false});
+        if (!notice) throw std::logic_error("notification creation failed");
+        notice->Read(in);
+        player.records.push_back(std::move(*notice));
+    }
+    return in;
+}
+
+} // namespace Serialization

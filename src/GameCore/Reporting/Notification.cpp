@@ -122,6 +122,11 @@ GameCore::Player::ComponentID deliver(const Recipient& to, Type type, Overrides 
     auto record = to.update.create ? to.update.create(definition, to.player)
                                    : to.manager.Create(definition, to.player, to.update, request);
     if (!record) return {};
+    for (const auto& item : values) {
+        const auto key = item.GetKey();
+        if (request.parameters.integers.contains(key))
+            record->parameters.CreateVariant(key) = item.GetValue();
+    }
     if (fields.target) {
         record->target = *fields.target;
         if (record->promotion) record->promotion->SetTarget(*fields.target);

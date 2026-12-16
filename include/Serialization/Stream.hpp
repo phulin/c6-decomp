@@ -4,6 +4,7 @@
 #include <iosfwd>
 #include <span>
 
+namespace GameCore::Reporting::Notification { struct Manager; }
 namespace GameCore::AI { struct ValueManager; }
 namespace Simulation::CityTransfer { struct World; }
 namespace Simulation::Map { struct Stream; }
@@ -18,6 +19,7 @@ public:
     std::span<const std::uint32_t> yields;
     const Simulation::CityTransfer::World* cities = nullptr;
     const Simulation::Map::Stream* map = nullptr;
+    GameCore::Reporting::Notification::Manager* notifications = nullptr;
 };
 
 class OStream {

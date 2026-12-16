@@ -1,3 +1,5 @@
+#include "Simulation/NotificationUpdate.hpp"
+#include "Simulation/PlayerDecisions.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
 #include "GameCore/Definition/Quest.hpp"
 #include "GameCore/Player/Culture.hpp"
@@ -2326,6 +2328,85 @@ void archived_quests(std::istream& in, Fixture& f) {
     std::cout << "Matched 11496 Quests and 16330 Emergency bytes after normalizing ten invitee flags.\n";
 }
 
+void archived_notifications() {
+    const std::string raw(std::istreambuf_iterator<char>(std::cin), {});
+    check(raw.size() == 4709, "notifications up to the GameSummary boundary");
+    std::istringstream in(raw);
+    GameCore::XP2::Reporting::Notification::Manager notices;
+    notices.Initialize(nullptr);
+    Serialization::IStream input{in, {}, {}};
+    check(notices.Read(input) && in.peek() == EOF, "captured notification manager extent");
+    const auto& first = notices.GetPlayerNotifications(0);
+    const auto* flood = first.Find(17);
+    const auto* housing = first.Find(18);
+    const auto* storm = first.Find(23);
+    const auto* moment = first.Find(47);
+    check(first.owner == 0 && first.next_id == 49 && first.records.size() == 12 &&
+          first.records.back().id == 48 && notices.GetPlayerNotifications(63).records.empty(),
+          "captured player list, ID gaps and last slot");
+    check(flood && flood->location == PlotCoord{32, 45} && flood->added_turn == 592 &&
+          flood->message == "Record-Setting River Flooding" && housing && housing->target.GetID() == 0x50004 &&
+          storm && storm->dismissed && storm->activated, "captured targets, turn and status");
+    check(moment && moment->auto_activate && moment->Integer(0x68081e66) == 10438 &&
+          moment->parameters.GetVariant(0xa63970dd).AsUnsigned() == 0xd2b63f0d && moment->duplicate_check,
+          "signed and unsigned named parameters and registered historic moment behavior");
+    std::ostringstream out;
+    Serialization::OStream output{out, {}, {}};
+    check(notices.Write(output) && out.str() == raw, "captured notification record bytes");
+    notices.Uninitialize();
+}
+
+void notification_stream() {
+    GameCore::XP2::Reporting::Notification::Manager notices;
+    notices.Initialize(nullptr);
+    auto& last = notices.EditPlayerNotifications(63);
+    auto& current = last.records.emplace_back();
+    current.SetID(63, 42);
+    last.next_id = 61;
+    current.type = static_cast<unsigned>(DecisionType::ChooseTech);
+    current.severity = 3;
+    current.message = "LOC_CHOOSE_TECH";
+    current.message_arguments.push_back({-5, "turn"});
+    current.parameters.SetVariant(0xfedcba98, "era");
+    current.integers.emplace(0x55c7a3f8, -13);
+    current.automatic = current.blocks_turn_advancement = true;
+    current.count = 12;
+    current.locks = 2;
+    current.blocking = 7;
+    std::stringstream data;
+    Serialization::OStream output{data, {}, {}};
+    notices.Write(output);
+    data.put('!');
+    last.records.emplace_back();
+    Serialization::IStream input{data, {}, {}};
+    notices.Read(input);
+    const auto* restored = last.Find(42);
+    check(data.get() == '!' && last.records.size() == 1 && last.next_id == 61 && restored &&
+          restored->GetPlayerID() == 63 && restored->automatic && restored->blocks_turn_advancement &&
+          restored->count == 12 && !restored->locks && restored->duplicate_key == -13 &&
+          restored->parameters.GetVariant(0xfedcba98).AsString() && !restored->message_arguments.empty() &&
+          std::string_view(restored->parameters.GetVariant(0xfedcba98).AsString()) == "era" &&
+          restored->message_arguments.front().name == "turn" &&
+          std::get<int>(restored->message_arguments.front().value) == -5, "restored typed prompt and transient locks");
+    const CityDecision cities[] = {{1, false, false}};
+    PlayerDecisions player{.player = 63, .human = true, .strategic_commands = true,
+                           .cities = cities, .more_to_research = true};
+    check(static_cast<unsigned>(notices.GetEndTurnBlocking(player)) == 0xeef11bf9u,
+          "factory restores the research blocker without choosing research");
+    player.researching_tech = 5;
+    player.can_research_current = true;
+    check(!notices.GetEndTurnBlocking(player), "external research choice resolves the restored blocker");
+    std::istringstream truncated(data.str().substr(0, data.str().size() - 2));
+    Serialization::IStream short_input{truncated, {}, {}};
+    try {
+        notices.Read(short_input);
+        throw std::logic_error("truncated notification accepted");
+    } catch (const std::runtime_error&) {
+        check(truncated.fail() && last.records.empty(), "only complete notification bodies are linked");
+    }
+    notices.Uninitialize();
+}
+
 void world_reload() {
     InstanceHost f;
     Envoys envoys;
@@ -2337,6 +2418,7 @@ void world_reload() {
     GameCore::XP2::Context::Instance parent;
     GameCore::XP2::Game::Instance owner(parent, world_factory, f.config, f.map_rng, f);
     owner.resolve_game = [&](std::string_view name) -> GameCore::Game::CreateComponentFunc {
+        if (name == "Notifications") return {};
         if (name == "ObjectPairing" || name == "GossipManager" || name == "Culture" || name == "Techs") return {};
         if (name == "GameEconomic") return [&] {
             auto manager = GameCore::Game::Economic::Manager::CreateComponent();
@@ -2491,6 +2573,11 @@ void world_reload() {
     quests.current.emplace_back(1, 1, 0, 0, 2, 12, -1, 0, -1);
     stats.IncrementNumUnitsConstructed(0);
     eras.ChangePlayerEraScorePerTechBoost(0, 5);
+    auto& inbox = GameCore::Reporting::Notification::Manager::Edit(owner)->EditPlayerNotifications(1);
+    inbox.next_id = 107;
+    auto& pending = inbox.records.emplace_back();
+    pending.SetID(1, 106);
+    pending.type = static_cast<unsigned>(DecisionType::ChooseTech);
     // Supply scalar bodies at the component record boundaries.
     GameStream stream{game, f, state.pause, f.deals};
     stream.run = [](S step) {
@@ -2504,6 +2591,7 @@ void world_reload() {
         check(record != R::congress, "live Congress record");
         check(record != R::emergencies && record != R::quests, "live emergency and quest writers");
         check(record != R::summary, "live game summary record");
+        check(record != R::notifications, "registered notification manager");
         check(record != R::trade, "live trade writer");
         check(record != R::properties, "owned property writer");
         check(record != R::stats && record != R::history && record != R::eras, "live component writer");
@@ -2520,6 +2608,7 @@ void world_reload() {
         if (record == R::game_effects)
             check(heroes.GetHeroClaimPlayer(0) == 2 && !heroes.IsHeroClassValid(0) && societies.IsAware(1, 0),
                   "both manager records load before validity is rebuilt");
+        check(record != R::notifications, "registered notification manager");
         check(record != R::trade, "live trade reader");
         if (record == R::free_cities) {
             check(trade.graph.edges.empty() && !trade.next_id && !quests.assigned && !stats.GetNumUnitsConstructed(0) &&
@@ -2574,6 +2663,9 @@ void world_reload() {
           summary_repo.GetObjects().back().Name.matches("Scout") && summary_repo.GetObjects().back().Icon.empty() &&
           std::string_view(summary.GetOldRepository().GetDataSetName(summary.GetDataSetCulture())) == "REPLAYDATASET_CULTURE",
           "summary reader appends to the game repository and rebinds datasets");
+    const auto& loaded = GameCore::Reporting::Notification::Manager::Get(owner)->GetPlayerNotifications(1);
+    check(loaded.next_id == 107 && loaded.Find(106) && loaded.Find(106)->blocking,
+          "Game restores pending prompts through the registered manager");
     check(old_item.expired(), "reset releases saved Gossip occurrences");
     const auto& restored_properties = game.GetDynamicProperties();
     check(restored_properties.size() == 2 && restored_properties.at(property).AsInt() == -9 &&
@@ -5255,6 +5347,11 @@ int main(int argc, char** argv) try {
         archive(argv[2], false);
         return 0;
     }
+    if (argc == 2 && std::string_view(argv[1]) == "--notifications") {
+        archived_notifications();
+        return 0;
+    }
+    notification_stream();
     npc_service_registry();
     world_registry();
     diplomatic_relations();

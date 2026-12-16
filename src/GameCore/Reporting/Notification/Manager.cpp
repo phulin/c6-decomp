@@ -1,3 +1,5 @@
+#include "Serialization/Stream.hpp"
+#include "Serialization/MessageStream.hpp"
 #include "GameCore/Utilities.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -78,11 +80,13 @@ bool Manager::IsInitialized() const { return !players.empty(); }
 // Linux XP2 RVA 0x2cd1450
 void Instance::SetMessage(const std::string& value) {
     message = value;
+    message_arguments.clear();
 }
 
 // Linux XP2 RVA 0x2cd1460
 void Instance::SetSummary(const std::string& value) {
     summary = value;
+    summary_arguments.clear();
 }
 
 // Linux XP2 RVA 0x2d28fe0
@@ -1017,7 +1021,9 @@ Instance& Instance::Assign(const Instance& other) {
     type = other.type;
     severity = other.severity;
     message = other.message;
+    message_arguments = other.message_arguments;
     summary = other.summary;
+    summary_arguments = other.summary_arguments;
     location = other.location;
     target = other.target;
     added_turn = other.added_turn;
@@ -1354,81 +1360,24 @@ void Manager::RestoreVisualState(GameCore::PlayerTypes ePlayer) {
     ::xp2::unimplemented(0x2d2f690);
 }
 
-// XP2 pending 0x2d2f820
+// Linux XP2 RVA 0x2d2f820
 bool Manager::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x2d2f820: push   rbp
-    0x2d2f821: push   r14
-    0x2d2f823: push   rbx
-    0x2d2f824: sub    rsp,0x10
-    0x2d2f828: mov    rbx,rsi
-    0x2d2f82b: mov    r14,rdi
-    0x2d2f82e: lea    rsi,[rsp+0xc]
-    0x2d2f833: mov    rdi,rbx
-    0x2d2f836: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2d2f83b: lea    rsi,[rsp+0x8]
-    0x2d2f840: mov    rdi,rbx
-    0x2d2f843: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2d2f848: cmp    DWORD PTR [rsp+0x8],0x0
-    0x2d2f84d: jle    2d2f883
-    0x2d2f84f: xor    ebp,ebp
-    0x2d2f851: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2d2f860: mov    rdi,r14
-    0x2d2f863: mov    esi,ebp
-    0x2d2f865: call   1e6ecd0 <GameCore::Reporting::Notification::Manager::EditPlayerNotifications(GameCore::PlayerTypes)@plt>
-    0x2d2f86a: mov    rdi,rbx
-    0x2d2f86d: mov    rsi,rax
-    0x2d2f870: call   1f531d0 <Serialization::operator>>(Serialization::IStream&, GameCore::Reporting::Notification::PlayerNotifications&)@plt>
-    0x2d2f875: add    ebp,0x1
-    0x2d2f878: cmp    ebp,0x3f
-    0x2d2f87b: ja     2d2f883
-    0x2d2f87d: cmp    ebp,DWORD PTR [rsp+0x8]
-    0x2d2f881: jl     2d2f860
-    0x2d2f883: mov    al,0x1
-    0x2d2f885: add    rsp,0x10
-    0x2d2f889: pop    rbx
-    0x2d2f88a: pop    r14
-    0x2d2f88c: pop    rbp
-    0x2d2f88d: ret
-    */
-    ::xp2::unimplemented(0x2d2f820);
+    int version, count;
+    Simulation::MessageStream::Read(loadFrom.bytes, version);
+    Simulation::MessageStream::Read(loadFrom.bytes, count);
+    if (version != 1) throw std::runtime_error("unsupported notification manager version");
+    auto input = loadFrom;
+    input.notifications = this;
+    for (int i = 0; i < count && i < 64; ++i) input >> EditPlayerNotifications(i);
+    return true;
 }
 
-// XP2 pending 0x2d2f890
+// Linux XP2 RVA 0x2d2f890
 bool Manager::Write(Serialization::OStream & writeTo) {
-    /* XP2 assembly
-    0x2d2f890: push   rbp
-    0x2d2f891: push   r14
-    0x2d2f893: push   rbx
-    0x2d2f894: sub    rsp,0x10
-    0x2d2f898: mov    rbx,rsi
-    0x2d2f89b: mov    r14,rdi
-    0x2d2f89e: lea    rsi,[rip+0x25769b]        # 2f86f40 <GameCore::Reporting::Notification::CurrentVersion>
-    0x2d2f8a5: mov    rdi,rbx
-    0x2d2f8a8: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2d2f8ad: mov    DWORD PTR [rsp+0xc],0x40
-    0x2d2f8b5: lea    rsi,[rsp+0xc]
-    0x2d2f8ba: mov    rdi,rbx
-    0x2d2f8bd: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2d2f8c2: xor    ebp,ebp
-    0x2d2f8c4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2d2f8d0: mov    rdi,r14
-    0x2d2f8d3: mov    esi,ebp
-    0x2d2f8d5: call   1e6ecd0 <GameCore::Reporting::Notification::Manager::EditPlayerNotifications(GameCore::PlayerTypes)@plt>
-    0x2d2f8da: mov    rdi,rbx
-    0x2d2f8dd: mov    rsi,rax
-    0x2d2f8e0: call   1e571f0 <Serialization::operator<<(Serialization::OStream&, GameCore::Reporting::Notification::PlayerNotifications const&)@plt>
-    0x2d2f8e5: add    ebp,0x1
-    0x2d2f8e8: cmp    ebp,0x40
-    0x2d2f8eb: jne    2d2f8d0
-    0x2d2f8ed: mov    al,0x1
-    0x2d2f8ef: add    rsp,0x10
-    0x2d2f8f3: pop    rbx
-    0x2d2f8f4: pop    r14
-    0x2d2f8f6: pop    rbp
-    0x2d2f8f7: ret
-    */
-    ::xp2::unimplemented(0x2d2f890);
+    Simulation::MessageStream::Write(writeTo.bytes, 1);
+    Simulation::MessageStream::Write(writeTo.bytes, 64);
+    for (int i = 0; i < 64; ++i) writeTo << EditPlayerNotifications(i);
+    return true;
 }
 
 // Linux XP2 RVA 0x2d2f900

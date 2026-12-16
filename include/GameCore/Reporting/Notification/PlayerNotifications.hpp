@@ -56,3 +56,8 @@ public:
 };
 
 } // namespace GameCore::Reporting::Notification
+
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::Reporting::Notification::PlayerNotifications&);
+IStream& operator>>(IStream&, GameCore::Reporting::Notification::PlayerNotifications&);
+} // namespace Serialization

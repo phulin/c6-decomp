@@ -1,4 +1,4 @@
-"""Verify Congress and the consecutive Game records from Economy through pause in both XP2 saves."""
+"""Verify notifications, Congress and the consecutive Game records from Economy through pause in both XP2 saves."""
 
 from hashlib import sha256
 import json
@@ -17,12 +17,17 @@ def compare(root, fixture, name, executable, catalog):
                     f"trace-{name}-1.jsonl.gz", fixture["trace_sha256"])
     owners = ["GameCore::Game::" + key for key in ("HeroesManager", "Economic::Manager", "Culture", "Techs")]
     ranges = []
+    notices = []
     congress = []
     for line in trace.splitlines():
         if b'"owner":"GameCore::Congress::Manager"' in line:
             row = json.loads(line)
             if row["save"] == 1 and row["event"] == "owner":
                 congress.append((row["start"], row["end"]))
+        if b'"owner":"GameCore::Reporting::Notification::PlayerNotifications"' in line:
+            row = json.loads(line)
+            if row["save"] == 1 and row["event"] == "owner":
+                notices.append((row["start"], row["end"]))
         if b'"owner":"GameCore::Game::' not in line:
             continue
         row = json.loads(line)
@@ -39,6 +44,10 @@ def compare(root, fixture, name, executable, catalog):
     if data[end:end + 17] != b"\x0c\0\0\0GAME_EFFECTS\x04":
         raise ValueError("unexpected GameEffects v4 boundary")
     chain = data[offsets[1]:end]
+    if notices != [(76400879, 76404572)] + [(i, i + 16) for i in range(76404572, 76405580, 16)]:
+        raise ValueError("unexpected PlayerNotifications boundaries")
+    subprocess.run([executable, "--notifications"], input=data[76400871:76405580], check=True, timeout=300)
+    print(f"{name} matched 4709 notification bytes including 12 entries")
     subprocess.run([executable, "--economy-graphs", catalog], input=chain, check=True, timeout=300)
     print(f"{name} matched {len(chain)} bytes through pause including 228 Great Works")
 

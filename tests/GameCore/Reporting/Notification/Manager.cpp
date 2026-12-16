@@ -1117,5 +1117,3 @@ int main(int argc, char** argv) {
 
 // XP2 test 0x2d2f650 Manager::RestoreVisualState
 // XP2 test 0x2d2f690 Manager::RestoreVisualState
-// XP2 test 0x2d2f820 Manager::Read
-// XP2 test 0x2d2f890 Manager::Write

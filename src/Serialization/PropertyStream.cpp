@@ -56,8 +56,10 @@ void check_scalar(const PlotYield::Property& value) {
         throw std::invalid_argument("unsupported property");
 }
 
-void write_properties(std::ostream&, const Properties&, PropertyKeys, const PropertyNames&, unsigned);
-void read_properties(std::istream&, Properties&, const PropertyNames&, unsigned);
+template<class Table>
+void write_properties(std::ostream&, const Table&, PropertyKeys, const PropertyNames&, unsigned);
+template<class Table>
+void read_properties(std::istream&, Table&, const PropertyNames&, unsigned);
 
 // Both tables use ArrayVariant. Only typed entries carry the type and
 // modifier prefix, so untyped buffers have no declared element type.
@@ -136,13 +138,14 @@ void read_value(std::istream& in, PlotYield::Property& value, const PropertyName
     }
 }
 
-void write_properties(std::ostream& out, const Properties& entries, PropertyKeys keys,
+template<class Table>
+void write_properties(std::ostream& out, const Table& entries, PropertyKeys keys,
                       const PropertyNames& names, unsigned depth) {
     if (depth > 64) throw std::invalid_argument("property nesting");
-    if (entries.size() >= 0x80000000) throw std::invalid_argument("too many properties");
+    if (entries.GetSize() >= 0x80000000) throw std::invalid_argument("too many properties");
     const bool named = keys != PropertyKeys::hashes;
-    if (named && !entries.empty()) Write(out, 0x80000001u);
-    Write(out, Hash(entries.size()));
+    if (named && entries.GetSize() != 0) Write(out, 0x80000001u);
+    Write(out, Hash(entries.GetSize()));
     for (const auto& [hash, value] : entries) {
         Write(out, hash);
         if (named) {
@@ -157,9 +160,11 @@ void write_properties(std::ostream& out, const Properties& entries, PropertyKeys
     }
 }
 
-void read_properties(std::istream& in, Properties& entries, const PropertyNames& names, unsigned depth) {
+template<class Table>
+void read_properties(std::istream& in, Table& entries, const PropertyNames& names, unsigned depth) {
     if (depth > 64) throw std::runtime_error("property nesting");
-    entries.clear();
+    if constexpr (std::is_same_v<Table, Properties>) entries.clear();
+    else entries = {};
     const auto header = read<Hash>(in);
     const auto count = header >> 31 ? read<Hash>(in) : header;
     for (Hash i = 0; i < count; ++i) {
@@ -171,7 +176,7 @@ void read_properties(std::istream& in, Properties& entries, const PropertyNames&
                 if (names.register_key) names.register_key(name.c_str());
             }
         }
-        auto& value = entries[hash];
+        auto& value = entries.CreateVariant(hash);
         value.Clear();
         Read(in, value.type);
         Read(in, value.modifiers);
@@ -197,6 +202,15 @@ void WriteProperties(std::ostream& out, const Properties& entries, PropertyKeys 
 }
 
 void ReadProperties(std::istream& in, Properties& entries, const PropertyNames& names) {
+    read_properties(in, entries, names, 0);
+}
+
+void WriteProperties(std::ostream& out, const Data::TypedVariantVectorMap& entries, PropertyKeys keys,
+                     const PropertyNames& names) {
+    write_properties(out, entries, keys, names, 0);
+}
+
+void ReadProperties(std::istream& in, Data::TypedVariantVectorMap& entries, const PropertyNames& names) {
     read_properties(in, entries, names, 0);
 }
 

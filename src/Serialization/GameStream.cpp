@@ -1,3 +1,4 @@
+#include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "Serialization/CongressStream.hpp"
 #include "GameCore/Trade/Manager.hpp"
@@ -446,7 +447,11 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     MessageStream::Write(out, stream.pause.paused);
     save(game_effects);
     stream.deals.Write(out);
-    save(notifications);
+    auto* notices = game.components ? GameCore::Reporting::Notification::Manager::Edit(*game.components) : nullptr;
+    if (notices) {
+        Serialization::OStream bytes{out, {}, {}};
+        notices->Write(bytes);
+    } else save(notifications);
     if (game.components && game.components->HasGameSummary()) {
         Serialization::OStream bytes{out, {}, {}};
         bytes << game.components->GetGameSummary();
@@ -797,7 +802,11 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     stream.turns.WaitForJobs();
     load(game_effects);
     if (version >= 5) stream.deals.Read(in);
-    load(notifications);
+    auto* notices = game.components ? GameCore::Reporting::Notification::Manager::Edit(*game.components) : nullptr;
+    if (notices) {
+        Serialization::IStream bytes{in, {}, {}};
+        notices->Read(bytes);
+    } else load(notifications);
     if (version >= 10) {
         if (game.components && game.components->HasGameSummary()) {
             Serialization::IStream bytes{in, {}, {}};

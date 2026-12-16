@@ -17,6 +17,8 @@ enum class PropertyKeys { hashes, empty_names, names };
 
 void WriteProperties(std::ostream&, const PlotYield::PropertyMap&, PropertyKeys, const PropertyNames& = {});
 void ReadProperties(std::istream&, PlotYield::PropertyMap&, const PropertyNames& = {});
+void WriteProperties(std::ostream&, const Data::TypedVariantVectorMap&, PropertyKeys, const PropertyNames&);
+void ReadProperties(std::istream&, Data::TypedVariantVectorMap&, const PropertyNames&);
 void WriteAttributes(std::ostream&, const PlotYield::PropertyMap&, const PlotYield::PropertyMap& arrays);
 void ReadAttributes(std::istream&, PlotYield::PropertyMap&, PlotYield::PropertyMap& arrays);
 
