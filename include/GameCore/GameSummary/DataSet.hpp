@@ -10,19 +10,12 @@ namespace GameCore::GameSummary {
 
 class DataSet {
 public:
-    // XP2 declaration 0x2a266a0
     ~DataSet();
-    // XP2 declaration 0x2a2ad80
     DataSet(const GameCore::GameSummary::DataSet &);
-    // XP2 declaration 0x2d354d0
     void SetValue(int x, int y);
-    // XP2 declaration 0x2d35650
     bool GetValue(int x, int & y) const;
-    // XP2 declaration 0x2d356f0
     int AdjustValue(int x, int y_delta);
-    // XP2 declaration 0x2d373d0
     DataSet();
-    // XP2 declaration 0x2d38c40
     GameCore::GameSummary::DataSet & operator=(GameCore::GameSummary::DataSet &&);
 
     InternedString Id;  // 0x0

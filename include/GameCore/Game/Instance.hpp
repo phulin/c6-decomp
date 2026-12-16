@@ -44,6 +44,7 @@ struct Instance : IInstance {
     bool initialized = false;
     bool gameplay_changed = false;
 protected:
+    GameCore::GameSummary::Instance* m_pkGameSummary = nullptr; // 0x270
     bool* gameplay_dirty = &gameplay_changed; // Rebound to the archive when the game owns one.
 public:
 
@@ -89,16 +90,14 @@ public:
     uint32_t CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers);
     // XP2 declaration 0x2661de0
     uint32_t GetBasePhaseTimeLimit();
-    // XP2 declaration 0x2667800
     GameCore::GameSummary::Instance & EditGameSummary();
+    bool HasGameSummary() const;
     bool IsKindOf(unsigned int uiType) const override;
     bool IsFinalKindOf(unsigned int uiType) const override;
     // XP2 declaration 0x27a1060
     const GameCore::Analysis::Manager & GetAnalysisManager() const;
-    // XP2 declaration 0x290d950
     GameCore::GameSummary::Instance & GetGameSummary();
     [[nodiscard]] static GameCore::Game::GameID GetComponentID();
-    // XP2 declaration 0x2d7b500
     const GameCore::GameSummary::Instance & GetGameSummary() const;
 };
 

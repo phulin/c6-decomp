@@ -8,11 +8,8 @@ namespace GameCore::GameSummary {
 
 class Object {
 public:
-    // XP2 declaration 0x2a280d0
     Object(const GameCore::GameSummary::Object &);
-    // XP2 declaration 0x2d37280
     Object();
-    // XP2 declaration 0x2d384c0
     Object(GameCore::GameSummary::Object &&);
 
     static const int InvalidId = 0;

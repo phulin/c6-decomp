@@ -559,13 +559,11 @@ uint32_t Instance::GetBasePhaseTimeLimit() {
     ::xp2::unimplemented(0x2661de0);
 }
 
-// XP2 pending 0x2667800
+bool Instance::HasGameSummary() const { return m_pkGameSummary != nullptr; }
+
+// Linux XP2 RVA 0x2667800
 GameCore::GameSummary::Instance & Instance::EditGameSummary() {
-    /* XP2 assembly
-    0x2667800: mov    rax,QWORD PTR [rdi+0x270]
-    0x2667807: ret
-    */
-    ::xp2::unimplemented(0x2667800);
+    return *m_pkGameSummary;
 }
 
 // Linux XP2 RVA 0x2667a40
@@ -583,13 +581,9 @@ const GameCore::Analysis::Manager & Instance::GetAnalysisManager() const {
     ::xp2::unimplemented(0x27a1060);
 }
 
-// XP2 pending 0x290d950
+// Linux XP2 RVA 0x290d950
 GameCore::GameSummary::Instance & Instance::GetGameSummary() {
-    /* XP2 assembly
-    0x290d950: mov    rax,QWORD PTR [rdi+0x270]
-    0x290d957: ret
-    */
-    ::xp2::unimplemented(0x290d950);
+    return *m_pkGameSummary;
 }
 
 // Linux XP2 RVA 0x2cb3d90
@@ -597,13 +591,9 @@ GameCore::Game::GameID Instance::GetComponentID() {
     return {GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME};
 }
 
-// XP2 pending 0x2d7b500
+// Linux XP2 RVA 0x2d7b500
 const GameCore::GameSummary::Instance & Instance::GetGameSummary() const {
-    /* XP2 assembly
-    0x2d7b500: mov    rax,QWORD PTR [rdi+0x270]
-    0x2d7b507: ret
-    */
-    ::xp2::unimplemented(0x2d7b500);
+    return *m_pkGameSummary;
 }
 
 // Linux XP2 RVA 0x2662420

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/GameSummaryStream.hpp"
+
 #include "Localization/String.hpp"
 #include "FixedPointT.hpp"
 
@@ -30,35 +32,23 @@ public:
     };
     class Moment;
     class PlotState;
-    // XP2 declaration 0x2a25a20
     GameSummaryRepository();
-    // XP2 declaration 0x2a25ef0
-    // XP2 declaration 0x2a25f30
     virtual ~GameSummaryRepository();
-    // XP2 declaration 0x2d3b5c0
-    // DWARF: uint AddDataSet(const char * szName, const char * szLocName, const char * szLocDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType);
     unsigned int AddDataSet(const char * szName, const char * szLocName, const char * szLocDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType);
-    // XP2 declaration 0x2d3b780
-    // DWARF: uint AddDataSet(std::__1::string name, std::__1::string locName, std::__1::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType);
     unsigned int AddDataSet(std::string name, std::string locName, std::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType);
     // XP2 declaration 0x2d3b920
     // DWARF: bool UpdateDataSetDisplayInfo(uint index, std::__1::string locName);
     bool UpdateDataSetDisplayInfo(unsigned int index, std::string locName);
-    // XP2 declaration 0x2d3ba40
-    // DWARF: bool UpdateDataSetDisplayInfo(uint index, std::__1::string locName, std::__1::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType);
     bool UpdateDataSetDisplayInfo(unsigned int index, std::string locName, std::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType);
     // XP2 declaration 0x2d3bb20
     // DWARF: bool UpdateDataSetDisplayInfo(uint index, std::__1::string locName, std::__1::string locDescription);
     bool UpdateDataSetDisplayInfo(unsigned int index, std::string locName, std::string locDescription);
     // XP2 declaration 0x2d3bc20
     bool DeleteDataSet(unsigned int index);
-    // XP2 declaration 0x2d3be80
     unsigned int GetDataSetCount() const;
     // XP2 declaration 0x2d3bea0
     bool ResetDataSet(unsigned int index);
-    // XP2 declaration 0x2d3bf00
     bool ClearDataSets();
-    // XP2 declaration 0x2d3bf30
     const char * GetDataSetName(unsigned int index) const;
     // XP2 declaration 0x2d3bf70
     const char * GetDataSetDisplayName(unsigned int index) const;
@@ -66,28 +56,21 @@ public:
     const char * GetDataSetDisplayDescription(unsigned int index) const;
     // XP2 declaration 0x2d3c010
     bool GetDataSetVisible(unsigned int index) const;
-    // XP2 declaration 0x2d3c050
-    // DWARF: GameCore::Shared::GameSummaryRepository::DataSet GetDataSetValues(uint index) const;
     GameCore::Shared::GameSummaryRepository::DataSet GetDataSetValues(unsigned int index) const;
-    // XP2 declaration 0x2d3c0b0
     bool HasDataSetValues(unsigned int index) const;
     // XP2 declaration 0x2d3c0f0
     // DWARF: GameCore::Shared::GameSummaryRepository::DataSet CoalesceDataSet(uint index, uint initialTurn, uint finalTurn) const;
     GameCore::Shared::GameSummaryRepository::DataSet CoalesceDataSet(unsigned int index, unsigned int initialTurn, unsigned int finalTurn) const;
-    // XP2 declaration 0x2d3c490
     bool GetDataSetValue(unsigned int index, unsigned int player, unsigned int turn, GameCore::FixedPoint & value) const;
-    // XP2 declaration 0x2d3c550
     bool SetDataSetValue(unsigned int index, unsigned int player, unsigned int turn, GameCore::FixedPoint value);
     // XP2 declaration 0x2d3c5e0
     bool AddValueToDataSet(unsigned int index, unsigned int player, unsigned int turn, GameCore::FixedPoint value);
-    // XP2 declaration 0x2d3c6a0
     GameCore::FixedPoint SumTurnDataForPlayer(unsigned int index, unsigned int player, unsigned int turn) const;
     // XP2 declaration 0x2d3c740
     // DWARF: bool AddMoment(GameCore::Shared::GameSummaryRepository::Moment kMoment);
     bool AddMoment(GameCore::Shared::GameSummaryRepository::Moment kMoment);
     // XP2 declaration 0x2d3c770
     bool ClearMoments();
-    // XP2 declaration 0x2d3c7d0
     unsigned int GetMomentCount() const;
     // XP2 declaration 0x2d3c7f0
     // DWARF: bool GetMoment(uint index, GameCore::Shared::GameSummaryRepository::Moment & message) const;
@@ -99,6 +82,8 @@ public:
     // DWARF: bool SetPlotState(uint turn, uint plotIndex, GameCore::Shared::GameSummaryRepository::PlotState state);
     bool SetPlotState(unsigned int turn, unsigned int plotIndex, GameCore::Shared::GameSummaryRepository::PlotState state);
 private:
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const GameSummaryRepository&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, GameSummaryRepository&);
     static const unsigned int InvalidDataSet = 4294967295U;
     static const unsigned short NoPlayer = 65535;
     static const unsigned int NoPlot = 4294967295U;
@@ -111,9 +96,7 @@ private:
 
 class GameSummaryRepository::Moment {
 public:
-    // XP2 declaration 0x2a26050
     ~Moment();
-    // XP2 declaration 0x2d3b3f0
     Moment();
     // XP2 declaration 0x2d3b420
     bool operator==(const GameSummaryRepository::Moment & rhs) const;
@@ -122,11 +105,11 @@ public:
     bool operator<(const GameSummaryRepository::Moment & rhs) const;
     // XP2 declaration 0x2d3d130
     GameSummaryRepository::Moment & operator=(const GameSummaryRepository::Moment &);
-    // XP2 declaration 0x2d3da40
     Moment(const GameSummaryRepository::Moment &);
-    // XP2 declaration 0x2d3db60
     Moment(GameSummaryRepository::Moment &&);
 private:
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const GameSummaryRepository&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, GameSummaryRepository&);
     unsigned int Turn;  // 0x0
     MomentType Type;  // 0x4
     Localization::String Text;  // 0x8
@@ -139,7 +122,6 @@ private:
 
 class GameSummaryRepository::PlotState {
 public:
-    // XP2 declaration 0x2d3b500
     PlotState();
     // XP2 declaration 0x2d3b520
     bool operator==(const GameSummaryRepository::PlotState & rhs) const;
@@ -147,6 +129,8 @@ public:
     // DWARF: bool operator<(const GameCore::Shared::GameSummaryRepository::PlotState & rhs) const;
     bool operator<(const GameSummaryRepository::PlotState & rhs) const;
 private:
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const GameSummaryRepository&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, GameSummaryRepository&);
     unsigned int TerrainType;  // 0x0
     unsigned int FeatureType;  // 0x4
     unsigned int ResourceType;  // 0x8

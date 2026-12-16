@@ -4,76 +4,16 @@
 
 namespace GameCore::GameSummary {
 
-// XP2 pending 0x2a2bfe0
-// XP2 pending 0x2a2c040
-Repository::~Repository() {
-    /* XP2 assembly
-    0x2a2bfe0: push   rbx
-    0x2a2bfe1: mov    rbx,rdi
-    0x2a2bfe4: mov    rax,QWORD PTR [rip+0x10e1765]        # 3b0d750 <vtable for GameCore::GameSummary::Repository+0x39028>
-    0x2a2bfeb: add    rax,0x10
-    0x2a2bfef: mov    QWORD PTR [rbx],rax
-    0x2a2bff2: lea    rdi,[rbx+0xd0]
-    0x2a2bff9: call   1edefb0 <std::__1::set<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::less<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > > >::~set()@plt>
-    0x2a2bffe: lea    rdi,[rbx+0xa0]
-    0x2a2c005: call   1e1ac30 <std::__1::__deque_base<GameCore::Optional<GameCore::GameSummary::DataSet>, std::__1::allocator<GameCore::Optional<GameCore::GameSummary::DataSet> > >::~__deque_base()@plt>
-    0x2a2c00a: lea    rdi,[rbx+0x70]
-    0x2a2c00e: call   1f1a2a0 <std::__1::__deque_base<GameCore::Optional<GameCore::GameSummary::DataPoint>, std::__1::allocator<GameCore::Optional<GameCore::GameSummary::DataPoint> > >::~__deque_base()@plt>
-    0x2a2c013: lea    rdi,[rbx+0x40]
-    0x2a2c017: call   1e388c0 <std::__1::__deque_base<GameCore::GameSummary::Object, std::__1::allocator<GameCore::GameSummary::Object> >::~__deque_base()@plt>
-    0x2a2c01c: add    rbx,0x10
-    0x2a2c020: mov    rdi,rbx
-    0x2a2c023: pop    rbx
-    0x2a2c024: jmp    1f741d0 <std::__1::__deque_base<GameCore::GameSummary::RulesetType, std::__1::allocator<GameCore::GameSummary::RulesetType> >::~__deque_base()@plt>
-    */
-    /* XP2 assembly
-    0x2a2c040: push   rbx
-    0x2a2c041: mov    rbx,rdi
-    0x2a2c044: call   1ee6460 <GameCore::GameSummary::Repository::~Repository()@plt>
-    0x2a2c049: mov    rdi,rbx
-    0x2a2c04c: pop    rbx
-    0x2a2c04d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2a2bfe0);
-}
+// Linux XP2 RVA 0x2a2bfe0
+// Linux XP2 RVA 0x2a2c040
+Repository::~Repository() = default;
 
-// XP2 pending 0x2d357a0
-Repository::Repository() {
-    /* XP2 assembly
-    0x2d357a0: push   rax
-    0x2d357a1: mov    rax,QWORD PTR [rip+0xdd7fa8]        # 3b0d750 <vtable for GameCore::GameSummary::Repository+0x39028>
-    0x2d357a8: add    rax,0x10
-    0x2d357ac: mov    QWORD PTR [rdi],rax
-    0x2d357af: mov    DWORD PTR [rdi+0x8],0x0
-    0x2d357b6: xorps  xmm0,xmm0
-    0x2d357b9: movups XMMWORD PTR [rdi+0xc0],xmm0
-    0x2d357c0: movups XMMWORD PTR [rdi+0xb0],xmm0
-    0x2d357c7: movups XMMWORD PTR [rdi+0xa0],xmm0
-    0x2d357ce: movups XMMWORD PTR [rdi+0x90],xmm0
-    0x2d357d5: movups XMMWORD PTR [rdi+0x80],xmm0
-    0x2d357dc: movups XMMWORD PTR [rdi+0x70],xmm0
-    0x2d357e0: movups XMMWORD PTR [rdi+0x60],xmm0
-    0x2d357e4: movups XMMWORD PTR [rdi+0x50],xmm0
-    0x2d357e8: movups XMMWORD PTR [rdi+0x40],xmm0
-    0x2d357ec: movups XMMWORD PTR [rdi+0x30],xmm0
-    0x2d357f0: movups XMMWORD PTR [rdi+0x20],xmm0
-    0x2d357f4: movups XMMWORD PTR [rdi+0x10],xmm0
-    0x2d357f8: lea    rdi,[rdi+0xd0]
-    0x2d357ff: mov    rsi,rsp
-    0x2d35802: call   1f5a970 <std::__1::__tree<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::less<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > > >::__tree(std::__1::less<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > > const&)@plt>
-    0x2d35807: pop    rax
-    0x2d35808: ret
-    */
-    xp2::unimplemented(0x2d357a0);
-}
+// Linux XP2 RVA 0x2d357a0
+Repository::Repository() : m_LastObjectId(0) {}
 
-// XP2 pending 0x2d35810
+// Linux XP2 RVA 0x2d35810
 const std::deque<GameCore::GameSummary::RulesetType> & Repository::GetRulesetTypes() const {
-    /* XP2 assembly
-    0x2d35810: lea    rax,[rdi+0x10]
-    0x2d35814: ret
-    */
-    xp2::unimplemented(0x2d35810);
+    return m_RulesetTypes;
 }
 
 // XP2 pending 0x2d35820
@@ -170,101 +110,31 @@ void Repository::AddRulesetType(const char * szType, const char * szKind, const 
     xp2::unimplemented(0x2d35820);
 }
 
-// XP2 pending 0x2d35970
+// Linux XP2 RVA 0x2d35970
 GameCore::GameSummary::InternedString Repository::PoolString(const char * szString) {
-    /* XP2 assembly
-    0x2d35970: sub    rsp,0x18
-    0x2d35974: mov    QWORD PTR [rsp+0x8],rsi
-    0x2d35979: test   rsi,rsi
-    0x2d3597c: je     2d359a7
-    0x2d3597e: cmp    BYTE PTR [rsi],0x0
-    0x2d35981: je     2d359a7
-    0x2d35983: add    rdi,0xd0
-    0x2d3598a: lea    rsi,[rsp+0x8]
-    0x2d3598f: call   1eec970 <std::__1::pair<std::__1::__tree_iterator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::__tree_node<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, void*>*, long>, bool> std::__1::__tree<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::less<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > > >::__emplace_unique_impl<char const*&>(char const*&)@plt>
-    0x2d35994: mov    rsi,rax
-    0x2d35997: test   BYTE PTR [rsi+0x20],0x1
-    0x2d3599b: jne    2d359ab
-    0x2d3599d: add    rsi,0x20
-    0x2d359a1: add    rsi,0x1
-    0x2d359a5: jmp    2d359af
-    0x2d359a7: xor    esi,esi
-    0x2d359a9: jmp    2d359af
-    0x2d359ab: mov    rsi,QWORD PTR [rsi+0x30]
-    0x2d359af: lea    rdi,[rsp+0x10]
-    0x2d359b4: call   1f8bce0 <GameCore::GameSummary::InternedString::InternedString(char const*)@plt>
-    0x2d359b9: mov    rax,QWORD PTR [rsp+0x10]
-    0x2d359be: add    rsp,0x18
-    0x2d359c2: ret
-    */
-    xp2::unimplemented(0x2d35970);
+    if (!szString || !*szString) return {};
+    return InternedString(m_InternalStrings.emplace(szString).first->c_str());
 }
 
-// XP2 pending 0x2d359d0
+// Linux XP2 RVA 0x2d359d0
 const std::deque<GameCore::GameSummary::Object> & Repository::GetObjects() const {
-    /* XP2 assembly
-    0x2d359d0: lea    rax,[rdi+0x40]
-    0x2d359d4: ret
-    */
-    xp2::unimplemented(0x2d359d0);
+    return m_Objects;
 }
 
-// XP2 pending 0x2d359e0
+// Linux XP2 RVA 0x2d359e0
 int Repository::CreateObject(const char * szType, GameCore::PlayerTypes eOwnerPlayer, const char * szName, GameCore::Player::ComponentID componentId, int plotIndex, const char * szExtraData, const char * szIcon) {
-    /* XP2 assembly
-    0x2d359e0: push   rbp
-    0x2d359e1: push   r15
-    0x2d359e3: push   r14
-    0x2d359e5: push   r13
-    0x2d359e7: push   r12
-    0x2d359e9: push   rbx
-    0x2d359ea: sub    rsp,0x38
-    0x2d359ee: mov    r12d,r9d
-    0x2d359f1: mov    r13,r8
-    0x2d359f4: mov    rbp,rcx
-    0x2d359f7: mov    r15d,edx
-    0x2d359fa: mov    r14,rsi
-    0x2d359fd: mov    rbx,rdi
-    0x2d35a00: add    DWORD PTR [rbx+0x8],0x1
-    0x2d35a04: mov    rdi,rsp
-    0x2d35a07: call   1e5ddb0 <GameCore::GameSummary::Object::Object()@plt>
-    0x2d35a0c: mov    eax,DWORD PTR [rbx+0x8]
-    0x2d35a0f: mov    DWORD PTR [rsp],eax
-    0x2d35a12: mov    DWORD PTR [rsp+0x4],r15d
-    0x2d35a17: mov    rdi,rbx
-    0x2d35a1a: mov    rsi,r14
-    0x2d35a1d: call   1f94fb0 <GameCore::GameSummary::Repository::PoolString(char const*)@plt>
-    0x2d35a22: mov    QWORD PTR [rsp+0x8],rax
-    0x2d35a27: mov    rdi,rbx
-    0x2d35a2a: mov    rsi,rbp
-    0x2d35a2d: call   1f94fb0 <GameCore::GameSummary::Repository::PoolString(char const*)@plt>
-    0x2d35a32: mov    QWORD PTR [rsp+0x10],rax
-    0x2d35a37: lea    rdi,[rsp+0x30]
-    0x2d35a3c: mov    rsi,r13
-    0x2d35a3f: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x2d35a44: mov    DWORD PTR [rsp+0x18],r12d
-    0x2d35a49: mov    rdi,rbx
-    0x2d35a4c: mov    rsi,QWORD PTR [rsp+0x70]
-    0x2d35a51: call   1f94fb0 <GameCore::GameSummary::Repository::PoolString(char const*)@plt>
-    0x2d35a56: mov    QWORD PTR [rsp+0x20],rax
-    0x2d35a5b: mov    rdi,rbx
-    0x2d35a5e: mov    rsi,QWORD PTR [rsp+0x78]
-    0x2d35a63: call   1f94fb0 <GameCore::GameSummary::Repository::PoolString(char const*)@plt>
-    0x2d35a68: mov    QWORD PTR [rsp+0x28],rax
-    0x2d35a6d: lea    rdi,[rbx+0x40]
-    0x2d35a71: mov    rsi,rsp
-    0x2d35a74: call   1e5e330 <std::__1::deque<GameCore::GameSummary::Object, std::__1::allocator<GameCore::GameSummary::Object> >::push_back(GameCore::GameSummary::Object&&)@plt>
-    0x2d35a79: mov    eax,DWORD PTR [rbx+0x8]
-    0x2d35a7c: add    rsp,0x38
-    0x2d35a80: pop    rbx
-    0x2d35a81: pop    r12
-    0x2d35a83: pop    r13
-    0x2d35a85: pop    r14
-    0x2d35a87: pop    r15
-    0x2d35a89: pop    rbp
-    0x2d35a8a: ret
-    */
-    xp2::unimplemented(0x2d359e0);
+    ++m_LastObjectId;
+    Object object;
+    object.Id = int(m_LastObjectId);
+    object.OwnerPlayer = eOwnerPlayer;
+    object.Type = PoolString(szType);
+    object.Name = PoolString(szName);
+    object.ComponentId = componentId;
+    object.PlotIndex = plotIndex;
+    object.ExtraData = PoolString(szExtraData);
+    object.Icon = PoolString(szIcon);
+    m_Objects.push_back(std::move(object));
+    return int(m_LastObjectId);
 }
 
 // XP2 pending 0x2d35a90
@@ -467,109 +337,23 @@ int Repository::FindFirstObjectId(const char * szType, GameCore::PlayerTypes eOw
     xp2::unimplemented(0x2d35c30);
 }
 
-// XP2 pending 0x2d35cf0
+// Linux XP2 RVA 0x2d35cf0
 GameCore::GameSummary::Object * Repository::FindObject(int objectId) {
-    /* XP2 assembly
-    0x2d35cf0: push   r15
-    0x2d35cf2: push   r14
-    0x2d35cf4: push   r13
-    0x2d35cf6: push   r12
-    0x2d35cf8: push   rbx
-    0x2d35cf9: sub    rsp,0x10
-    0x2d35cfd: mov    r14,rdi
-    0x2d35d00: mov    DWORD PTR [rsp+0x4],esi
-    0x2d35d04: add    r14,0x40
-    0x2d35d08: mov    rdi,r14
-    0x2d35d0b: call   1fb0620 <std::__1::__deque_base<GameCore::GameSummary::Object, std::__1::allocator<GameCore::GameSummary::Object> >::begin()@plt>
-    0x2d35d10: mov    r15,rax
-    0x2d35d13: mov    rbx,rdx
-    0x2d35d16: mov    rdi,r14
-    0x2d35d19: call   1ea6d20 <std::__1::__deque_base<GameCore::GameSummary::Object, std::__1::allocator<GameCore::GameSummary::Object> >::end()@plt>
-    0x2d35d1e: mov    r12,rdx
-    0x2d35d21: lea    rax,[rsp+0x4]
-    0x2d35d26: mov    QWORD PTR [rsp+0x8],rax
-    0x2d35d2b: cmp    rbx,r12
-    0x2d35d2e: je     2d35d6e
-    0x2d35d30: lea    r13,[rsp+0x8]
-    0x2d35d35: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2d35d40: mov    rdi,r13
-    0x2d35d43: mov    rsi,rbx
-    0x2d35d46: call   2d370b0 <GameCore::GameSummary::Repository::FindObject(int)::$_9::operator()(GameCore::GameSummary::Object const&) const>
-    0x2d35d4b: test   al,al
-    0x2d35d4d: jne    2d35d6e
-    0x2d35d4f: add    rbx,0x38
-    0x2d35d53: mov    rax,rbx
-    0x2d35d56: sub    rax,QWORD PTR [r15]
-    0x2d35d59: cmp    rax,0xff8
-    0x2d35d5f: jne    2d35d69
-    0x2d35d61: mov    rbx,QWORD PTR [r15+0x8]
-    0x2d35d65: add    r15,0x8
-    0x2d35d69: cmp    r12,rbx
-    0x2d35d6c: jne    2d35d40
-    0x2d35d6e: mov    rdi,r14
-    0x2d35d71: call   1ea6d20 <std::__1::__deque_base<GameCore::GameSummary::Object, std::__1::allocator<GameCore::GameSummary::Object> >::end()@plt>
-    0x2d35d76: xor    eax,eax
-    0x2d35d78: cmp    rbx,rdx
-    0x2d35d7b: cmovne rax,rbx
-    0x2d35d7f: add    rsp,0x10
-    0x2d35d83: pop    rbx
-    0x2d35d84: pop    r12
-    0x2d35d86: pop    r13
-    0x2d35d88: pop    r14
-    0x2d35d8a: pop    r15
-    0x2d35d8c: ret
-    */
-    xp2::unimplemented(0x2d35cf0);
+    for (auto& object : m_Objects)
+        if (object.Id == objectId) return &object;
+    return nullptr;
 }
 
-// XP2 pending 0x2d35d90
+// Linux XP2 RVA 0x2d35d90
 const std::deque<GameCore::Optional<GameCore::GameSummary::DataPoint>> & Repository::GetDataPoints() const {
-    /* XP2 assembly
-    0x2d35d90: lea    rax,[rdi+0x70]
-    0x2d35d94: ret
-    */
-    xp2::unimplemented(0x2d35d90);
+    return m_DataPoints;
 }
 
-// XP2 pending 0x2d35da0
+// Linux XP2 RVA 0x2d35da0
 GameCore::GameSummary::DataPoint * Repository::GetDataPoint(int lookupId) {
-    /* XP2 assembly
-    0x2d35da0: push   rbx
-    0x2d35da1: test   esi,esi
-    0x2d35da3: js     2d35df9
-    0x2d35da5: movsxd rcx,esi
-    0x2d35da8: cmp    QWORD PTR [rdi+0x98],rcx
-    0x2d35daf: jbe    2d35dfd
-    0x2d35db1: add    rcx,QWORD PTR [rdi+0x90]
-    0x2d35db8: movabs rdx,0xc0c0c0c0c0c0c0c1
-    0x2d35dc2: mov    rax,rcx
-    0x2d35dc5: mul    rdx
-    0x2d35dc8: mov    rax,QWORD PTR [rdi+0x78]
-    0x2d35dcc: shr    rdx,0x6
-    0x2d35dd0: imul   rsi,rdx,0x55
-    0x2d35dd4: sub    rcx,rsi
-    0x2d35dd7: lea    rbx,[rcx+rcx*2]
-    0x2d35ddb: shl    rbx,0x4
-    0x2d35ddf: add    rbx,QWORD PTR [rax+rdx*8]
-    0x2d35de3: mov    rdi,rbx
-    0x2d35de6: call   1f53b00 <GameCore::Optional<GameCore::GameSummary::DataPoint>::IsValid() const@plt>
-    0x2d35deb: test   al,al
-    0x2d35ded: je     2d35e01
-    0x2d35def: mov    rdi,rbx
-    0x2d35df2: call   1e10060 <GameCore::Optional<GameCore::GameSummary::DataPoint>::Get()@plt>
-    0x2d35df7: pop    rbx
-    0x2d35df8: ret
-    0x2d35df9: xor    eax,eax
-    0x2d35dfb: pop    rbx
-    0x2d35dfc: ret
-    0x2d35dfd: xor    eax,eax
-    0x2d35dff: pop    rbx
-    0x2d35e00: ret
-    0x2d35e01: xor    eax,eax
-    0x2d35e03: pop    rbx
-    0x2d35e04: ret
-    */
-    xp2::unimplemented(0x2d35da0);
+    if (lookupId < 0 || unsigned(lookupId) >= m_DataPoints.size()) return nullptr;
+    auto& slot = m_DataPoints[lookupId];
+    return slot ? &slot.Get() : nullptr;
 }
 
 // XP2 pending 0x2d35e10
@@ -1095,54 +879,16 @@ void Repository::SetDataPoint(const char * szDataPoint, const char * szValue) {
     xp2::unimplemented(0x2d36400);
 }
 
-// XP2 pending 0x2d36430
+// Linux XP2 RVA 0x2d36430
 const std::deque<GameCore::Optional<GameCore::GameSummary::DataSet>> & Repository::GetDataSets() const {
-    /* XP2 assembly
-    0x2d36430: lea    rax,[rdi+0xa0]
-    0x2d36437: ret
-    */
-    xp2::unimplemented(0x2d36430);
+    return m_DataSets;
 }
 
-// XP2 pending 0x2d36440
+// Linux XP2 RVA 0x2d36440
 GameCore::GameSummary::DataSet * Repository::GetDataSet(int lookupId) {
-    /* XP2 assembly
-    0x2d36440: push   rbx
-    0x2d36441: test   esi,esi
-    0x2d36443: js     2d3649c
-    0x2d36445: movsxd rcx,esi
-    0x2d36448: cmp    QWORD PTR [rdi+0xc8],rcx
-    0x2d3644f: jbe    2d364a0
-    0x2d36451: add    rcx,QWORD PTR [rdi+0xc0]
-    0x2d36458: movabs rdx,0xa0a0a0a0a0a0a0a1
-    0x2d36462: mov    rax,rcx
-    0x2d36465: mul    rdx
-    0x2d36468: mov    rax,QWORD PTR [rdi+0xa8]
-    0x2d3646f: shr    rdx,0x5
-    0x2d36473: imul   rsi,rdx,0x33
-    0x2d36477: sub    rcx,rsi
-    0x2d3647a: lea    rbx,[rcx+rcx*4]
-    0x2d3647e: shl    rbx,0x4
-    0x2d36482: add    rbx,QWORD PTR [rax+rdx*8]
-    0x2d36486: mov    rdi,rbx
-    0x2d36489: call   1ebab70 <GameCore::Optional<GameCore::GameSummary::DataSet>::IsValid() const@plt>
-    0x2d3648e: test   al,al
-    0x2d36490: je     2d364a4
-    0x2d36492: mov    rdi,rbx
-    0x2d36495: call   1e36ff0 <GameCore::Optional<GameCore::GameSummary::DataSet>::Get()@plt>
-    0x2d3649a: pop    rbx
-    0x2d3649b: ret
-    0x2d3649c: xor    eax,eax
-    0x2d3649e: pop    rbx
-    0x2d3649f: ret
-    0x2d364a0: xor    eax,eax
-    0x2d364a2: pop    rbx
-    0x2d364a3: ret
-    0x2d364a4: xor    eax,eax
-    0x2d364a6: pop    rbx
-    0x2d364a7: ret
-    */
-    xp2::unimplemented(0x2d36440);
+    if (lookupId < 0 || unsigned(lookupId) >= m_DataSets.size()) return nullptr;
+    auto& slot = m_DataSets[lookupId];
+    return slot ? &slot.Get() : nullptr;
 }
 
 // XP2 pending 0x2d364b0
@@ -1337,111 +1083,34 @@ std::pair<int, GameCore::GameSummary::DataSet *> Repository::GetOrCreateDataSet(
     xp2::unimplemented(0x2d36600);
 }
 
-// XP2 pending 0x2d36740
+// Linux XP2 RVA 0x2d36740
 bool Repository::GetDataSetValue(int lookupId, int x, int & y) {
-    /* XP2 assembly
-    0x2d36740: push   rbp
-    0x2d36741: push   rbx
-    0x2d36742: push   rax
-    0x2d36743: mov    rbx,rcx
-    0x2d36746: mov    ebp,edx
-    0x2d36748: call   1fa2070 <GameCore::GameSummary::Repository::GetDataSet(int)@plt>
-    0x2d3674d: test   rax,rax
-    0x2d36750: je     2d36765
-    0x2d36752: mov    rdi,rax
-    0x2d36755: mov    esi,ebp
-    0x2d36757: mov    rdx,rbx
-    0x2d3675a: add    rsp,0x8
-    0x2d3675e: pop    rbx
-    0x2d3675f: pop    rbp
-    0x2d36760: jmp    1f072c0 <GameCore::GameSummary::DataSet::GetValue(int, int&) const@plt>
-    0x2d36765: xor    eax,eax
-    0x2d36767: add    rsp,0x8
-    0x2d3676b: pop    rbx
-    0x2d3676c: pop    rbp
-    0x2d3676d: ret
-    */
-    xp2::unimplemented(0x2d36740);
+    auto* set = GetDataSet(lookupId);
+    return set && set->GetValue(x, y);
 }
 
-// XP2 pending 0x2d36770
+// Linux XP2 RVA 0x2d36770
 bool Repository::SetDataSetValue(int lookupId, int x, int y) {
-    /* XP2 assembly
-    0x2d36770: push   rbp
-    0x2d36771: push   rbx
-    0x2d36772: push   rax
-    0x2d36773: mov    ebx,ecx
-    0x2d36775: mov    ebp,edx
-    0x2d36777: call   1fa2070 <GameCore::GameSummary::Repository::GetDataSet(int)@plt>
-    0x2d3677c: test   rax,rax
-    0x2d3677f: je     2d36791
-    0x2d36781: mov    rdi,rax
-    0x2d36784: mov    esi,ebp
-    0x2d36786: mov    edx,ebx
-    0x2d36788: call   1f770b0 <GameCore::GameSummary::DataSet::SetValue(int, int)@plt>
-    0x2d3678d: mov    al,0x1
-    0x2d3678f: jmp    2d36793
-    0x2d36791: xor    eax,eax
-    0x2d36793: add    rsp,0x8
-    0x2d36797: pop    rbx
-    0x2d36798: pop    rbp
-    0x2d36799: ret
-    */
-    xp2::unimplemented(0x2d36770);
+    auto* set = GetDataSet(lookupId);
+    if (!set) return false;
+    set->SetValue(x, y);
+    return true;
 }
 
-// XP2 pending 0x2d367a0
+// Linux XP2 RVA 0x2d367a0
 bool Repository::AdjustDataSetValue(int lookupId, int x, int y_delta) {
-    /* XP2 assembly
-    0x2d367a0: push   rbp
-    0x2d367a1: push   rbx
-    0x2d367a2: push   rax
-    0x2d367a3: mov    ebx,ecx
-    0x2d367a5: mov    ebp,edx
-    0x2d367a7: call   1fa2070 <GameCore::GameSummary::Repository::GetDataSet(int)@plt>
-    0x2d367ac: test   rax,rax
-    0x2d367af: je     2d367c1
-    0x2d367b1: mov    rdi,rax
-    0x2d367b4: mov    esi,ebp
-    0x2d367b6: mov    edx,ebx
-    0x2d367b8: call   1e9eb90 <GameCore::GameSummary::DataSet::AdjustValue(int, int)@plt>
-    0x2d367bd: mov    al,0x1
-    0x2d367bf: jmp    2d367c3
-    0x2d367c1: xor    eax,eax
-    0x2d367c3: add    rsp,0x8
-    0x2d367c7: pop    rbx
-    0x2d367c8: pop    rbp
-    0x2d367c9: ret
-    */
-    xp2::unimplemented(0x2d367a0);
+    auto* set = GetDataSet(lookupId);
+    if (!set) return false;
+    set->AdjustValue(x, y_delta);
+    return true;
 }
 
-// XP2 pending 0x2d367d0
+// Linux XP2 RVA 0x2d367d0
 bool Repository::AdjustDataSetValue(int lookupId, int x, int y_delta, int & y) {
-    /* XP2 assembly
-    0x2d367d0: push   rbp
-    0x2d367d1: push   r14
-    0x2d367d3: push   rbx
-    0x2d367d4: mov    r14,r8
-    0x2d367d7: mov    ebp,ecx
-    0x2d367d9: mov    ebx,edx
-    0x2d367db: call   1fa2070 <GameCore::GameSummary::Repository::GetDataSet(int)@plt>
-    0x2d367e0: test   rax,rax
-    0x2d367e3: je     2d367f8
-    0x2d367e5: mov    rdi,rax
-    0x2d367e8: mov    esi,ebx
-    0x2d367ea: mov    edx,ebp
-    0x2d367ec: call   1e9eb90 <GameCore::GameSummary::DataSet::AdjustValue(int, int)@plt>
-    0x2d367f1: mov    DWORD PTR [r14],eax
-    0x2d367f4: mov    al,0x1
-    0x2d367f6: jmp    2d367fa
-    0x2d367f8: xor    eax,eax
-    0x2d367fa: pop    rbx
-    0x2d367fb: pop    r14
-    0x2d367fd: pop    rbp
-    0x2d367fe: ret
-    */
-    xp2::unimplemented(0x2d367d0);
+    auto* set = GetDataSet(lookupId);
+    if (!set) return false;
+    y = set->AdjustValue(x, y_delta);
+    return true;
 }
 
 // XP2 pending 0x2d36800

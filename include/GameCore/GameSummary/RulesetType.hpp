@@ -7,7 +7,6 @@ namespace GameCore::GameSummary {
 
 class RulesetType {
 public:
-    // XP2 declaration 0x2d371f0
     RulesetType();
 
     InternedString Type;  // 0x0

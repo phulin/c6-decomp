@@ -2,278 +2,26 @@
 
 namespace GameCore::Shared {
 
-// XP2 pending 0x2a25a20
-GameSummaryRepository::GameSummaryRepository() {
-    /* XP2 assembly
-    0x2a25a20: mov    rax,QWORD PTR [rip+0x10f1661]        # 3b17088 <vtable for GameCore::Shared::GameSummaryRepository+0x43220>
-    0x2a25a27: add    rax,0x10
-    0x2a25a2b: mov    QWORD PTR [rdi],rax
-    0x2a25a2e: xorps  xmm0,xmm0
-    0x2a25a31: movups XMMWORD PTR [rdi+0x38],xmm0
-    0x2a25a35: movups XMMWORD PTR [rdi+0x28],xmm0
-    0x2a25a39: movups XMMWORD PTR [rdi+0x18],xmm0
-    0x2a25a3d: movups XMMWORD PTR [rdi+0x8],xmm0
-    0x2a25a41: mov    QWORD PTR [rdi+0x48],0x0
-    0x2a25a49: ret
-    */
-    xp2::unimplemented(0x2a25a20);
-}
+// Linux XP2 RVA 0x2a25a20
+GameSummaryRepository::GameSummaryRepository() = default;
 
-// XP2 pending 0x2a25ef0
-// XP2 pending 0x2a25f30
-GameSummaryRepository::~GameSummaryRepository() {
-    /* XP2 assembly
-    0x2a25ef0: push   rbx
-    0x2a25ef1: mov    rbx,rdi
-    0x2a25ef4: mov    rax,QWORD PTR [rip+0x10f118d]        # 3b17088 <vtable for GameCore::Shared::GameSummaryRepository+0x43220>
-    0x2a25efb: add    rax,0x10
-    0x2a25eff: mov    QWORD PTR [rbx],rax
-    0x2a25f02: lea    rdi,[rbx+0x38]
-    0x2a25f06: call   1f50140 <std::__1::__vector_base<std::__1::tuple<unsigned int, unsigned int, GameCore::Shared::GameSummaryRepository::PlotState>, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, GameCore::Shared::GameSummaryRepository::PlotState> > >::~__vector_base()@plt>
-    0x2a25f0b: lea    rdi,[rbx+0x20]
-    0x2a25f0f: call   1f72a50 <std::__1::__vector_base<GameCore::Shared::GameSummaryRepository::Moment, std::__1::allocator<GameCore::Shared::GameSummaryRepository::Moment> >::~__vector_base()@plt>
-    0x2a25f14: add    rbx,0x8
-    0x2a25f18: mov    rdi,rbx
-    0x2a25f1b: pop    rbx
-    0x2a25f1c: jmp    1e07550 <std::__1::__vector_base<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > > >, std::__1::allocator<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > > > > >::~__vector_base()@plt>
-    */
-    /* XP2 assembly
-    0x2a25f30: push   rbx
-    0x2a25f31: mov    rbx,rdi
-    0x2a25f34: call   1e09740 <GameCore::Shared::GameSummaryRepository::~GameSummaryRepository()@plt>
-    0x2a25f39: mov    rdi,rbx
-    0x2a25f3c: pop    rbx
-    0x2a25f3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2a25ef0);
-}
+// Linux XP2 RVA 0x2a25ef0
+// Linux XP2 RVA 0x2a25f30
+GameSummaryRepository::~GameSummaryRepository() = default;
 
-// XP2 pending 0x2d3b5c0
+// Linux XP2 RVA 0x2d3b5c0
 unsigned int GameSummaryRepository::AddDataSet(const char * szName, const char * szLocName, const char * szLocDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType) {
-    /* XP2 assembly
-    0x2d3b5c0: push   rbp
-    0x2d3b5c1: push   r15
-    0x2d3b5c3: push   r14
-    0x2d3b5c5: push   r13
-    0x2d3b5c7: push   r12
-    0x2d3b5c9: push   rbx
-    0x2d3b5ca: sub    rsp,0xa8
-    0x2d3b5d1: mov    r12d,r8d
-    0x2d3b5d4: mov    r13,rcx
-    0x2d3b5d7: mov    rbx,rdx
-    0x2d3b5da: mov    r14,rsi
-    0x2d3b5dd: mov    r15,rdi
-    0x2d3b5e0: xor    ebp,ebp
-    0x2d3b5e2: test   r14,r14
-    0x2d3b5e5: je     2d3b6fe
-    0x2d3b5eb: cmp    BYTE PTR [r14],0x0
-    0x2d3b5ef: je     2d3b6fe
-    0x2d3b5f5: mov    ebp,r9d
-    0x2d3b5f8: xorps  xmm0,xmm0
-    0x2d3b5fb: movaps XMMWORD PTR [rsp+0x40],xmm0
-    0x2d3b600: mov    QWORD PTR [rsp+0x50],0x0
-    0x2d3b609: mov    rdi,r14
-    0x2d3b60c: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2d3b611: lea    rdi,[rsp+0x40]
-    0x2d3b616: mov    rsi,r14
-    0x2d3b619: mov    rdx,rax
-    0x2d3b61c: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2d3b621: xorps  xmm0,xmm0
-    0x2d3b624: movaps XMMWORD PTR [rsp+0x20],xmm0
-    0x2d3b629: mov    QWORD PTR [rsp+0x30],0x0
-    0x2d3b632: mov    rdi,rbx
-    0x2d3b635: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2d3b63a: lea    rdi,[rsp+0x20]
-    0x2d3b63f: mov    rsi,rbx
-    0x2d3b642: mov    rdx,rax
-    0x2d3b645: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2d3b64a: xorps  xmm0,xmm0
-    0x2d3b64d: movaps XMMWORD PTR [rsp],xmm0
-    0x2d3b651: mov    QWORD PTR [rsp+0x10],0x0
-    0x2d3b65a: mov    rdi,r13
-    0x2d3b65d: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2d3b662: mov    rdi,rsp
-    0x2d3b665: mov    rsi,r13
-    0x2d3b668: mov    rdx,rax
-    0x2d3b66b: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2d3b670: lea    rdi,[rsp+0x90]
-    0x2d3b678: lea    rsi,[rsp+0x40]
-    0x2d3b67d: call   1e17bf0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2d3b682: lea    rdi,[rsp+0x78]
-    0x2d3b687: lea    rsi,[rsp+0x20]
-    0x2d3b68c: call   1e17bf0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2d3b691: lea    rdi,[rsp+0x60]
-    0x2d3b696: mov    rsi,rsp
-    0x2d3b699: call   1e17bf0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2d3b69e: movzx  r8d,r12b
-    0x2d3b6a2: lea    rsi,[rsp+0x90]
-    0x2d3b6aa: lea    rdx,[rsp+0x78]
-    0x2d3b6af: lea    rcx,[rsp+0x60]
-    0x2d3b6b4: mov    rdi,r15
-    0x2d3b6b7: mov    r9d,ebp
-    0x2d3b6ba: call   1e427a0 <GameCore::Shared::GameSummaryRepository::AddDataSet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType)@plt>
-    0x2d3b6bf: mov    ebp,eax
-    0x2d3b6c1: lea    rdi,[rsp+0x60]
-    0x2d3b6c6: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2d3b6cb: lea    rdi,[rsp+0x78]
-    0x2d3b6d0: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2d3b6d5: lea    rdi,[rsp+0x90]
-    0x2d3b6dd: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2d3b6e2: mov    rdi,rsp
-    0x2d3b6e5: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2d3b6ea: lea    rdi,[rsp+0x20]
-    0x2d3b6ef: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2d3b6f4: lea    rdi,[rsp+0x40]
-    0x2d3b6f9: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2d3b6fe: mov    eax,ebp
-    0x2d3b700: add    rsp,0xa8
-    0x2d3b707: pop    rbx
-    0x2d3b708: pop    r12
-    0x2d3b70a: pop    r13
-    0x2d3b70c: pop    r14
-    0x2d3b70e: pop    r15
-    0x2d3b710: pop    rbp
-    0x2d3b711: ret
-    0x2d3b712: mov    rbx,rax
-    0x2d3b715: lea    rdi,[rsp+0x60]
-    0x2d3b71a: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2d3b71f: jmp    2d3b724
-    0x2d3b721: mov    rbx,rax
-    0x2d3b724: lea    rdi,[rsp+0x78]
-    0x2d3b729: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2d3b72e: jmp    2d3b733
-    0x2d3b730: mov    rbx,rax
-    0x2d3b733: lea    rdi,[rsp+0x90]
-    0x2d3b73b: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2d3b740: jmp    2d3b745
-    0x2d3b742: mov    rbx,rax
-    0x2d3b745: mov    rdi,rsp
-    0x2d3b748: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2d3b74d: jmp    2d3b752
-    0x2d3b74f: mov    rbx,rax
-    0x2d3b752: lea    rdi,[rsp+0x20]
-    0x2d3b757: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2d3b75c: lea    rdi,[rsp+0x40]
-    0x2d3b761: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2d3b766: mov    rdi,rbx
-    0x2d3b769: call   1f76d40 <_Unwind_Resume@plt>
-    0x2d3b76e: mov    rbx,rax
-    0x2d3b771: jmp    2d3b75c
-    */
-    xp2::unimplemented(0x2d3b5c0);
+    if (!szName || !*szName) return 0;
+    return AddDataSet(std::string(szName), szLocName, szLocDescription, visible, dataCollectionType);
 }
 
-// XP2 pending 0x2d3b780
+// Linux XP2 RVA 0x2d3b780
 unsigned int GameSummaryRepository::AddDataSet(std::string name, std::string locName, std::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType) {
-    /* XP2 assembly
-    0x2d3b780: push   rbp
-    0x2d3b781: push   r15
-    0x2d3b783: push   r14
-    0x2d3b785: push   r13
-    0x2d3b787: push   r12
-    0x2d3b789: push   rbx
-    0x2d3b78a: sub    rsp,0x78
-    0x2d3b78e: mov    DWORD PTR [rsp+0xc],r9d
-    0x2d3b793: mov    DWORD PTR [rsp+0x8],r8d
-    0x2d3b798: mov    QWORD PTR [rsp+0x38],rcx
-    0x2d3b79d: mov    QWORD PTR [rsp+0x30],rdx
-    0x2d3b7a2: mov    r14,rsi
-    0x2d3b7a5: mov    r13,rdi
-    0x2d3b7a8: mov    r15,QWORD PTR [r13+0x8]
-    0x2d3b7ac: mov    rbx,QWORD PTR [r13+0x10]
-    0x2d3b7b0: mov    QWORD PTR [rsp+0x40],r14
-    0x2d3b7b5: cmp    r15,rbx
-    0x2d3b7b8: je     2d3b7d8
-    0x2d3b7ba: lea    rbp,[rsp+0x40]
-    0x2d3b7bf: nop
-    0x2d3b7c0: mov    rdi,rbp
-    0x2d3b7c3: mov    rsi,r15
-    0x2d3b7c6: call   2d3c950 <GameCore::Shared::GameSummaryRepository::AddDataSet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType)::$_0::operator()(std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > > >&) const>
-    0x2d3b7cb: test   al,al
-    0x2d3b7cd: jne    2d3b7d8
-    0x2d3b7cf: add    r15,0x68
-    0x2d3b7d3: cmp    rbx,r15
-    0x2d3b7d6: jne    2d3b7c0
-    0x2d3b7d8: lea    r12,[r13+0x8]
-    0x2d3b7dc: cmp    r15,QWORD PTR [r13+0x10]
-    0x2d3b7e0: je     2d3b7f6
-    0x2d3b7e2: sub    r15,QWORD PTR [r12]
-    0x2d3b7e6: shr    r15,0x3
-    0x2d3b7ea: imul   ebx,r15d,0xc4ec4ec5
-    0x2d3b7f1: jmp    2d3b8d9
-    0x2d3b7f6: lea    rdi,[rsp+0x40]
-    0x2d3b7fb: mov    rsi,QWORD PTR [rsp+0x30]
-    0x2d3b800: call   1e17bf0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2d3b805: lea    rdi,[rsp+0x58]
-    0x2d3b80a: mov    rsi,QWORD PTR [rsp+0x38]
-    0x2d3b80f: call   1e17bf0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2d3b814: mov    eax,DWORD PTR [rsp+0x8]
-    0x2d3b818: mov    BYTE PTR [rsp+0x70],al
-    0x2d3b81c: mov    eax,DWORD PTR [rsp+0xc]
-    0x2d3b820: mov    DWORD PTR [rsp+0x74],eax
-    0x2d3b824: xorps  xmm1,xmm1
-    0x2d3b827: movaps XMMWORD PTR [rsp+0x10],xmm1
-    0x2d3b82c: mov    QWORD PTR [rsp+0x20],0x0
-    0x2d3b835: mov    rbx,QWORD PTR [r13+0x10]
-    0x2d3b839: cmp    rbx,QWORD PTR [r13+0x18]
-    0x2d3b83d: jae    2d3b89b
-    0x2d3b83f: mov    rax,QWORD PTR [r14+0x10]
-    0x2d3b843: mov    QWORD PTR [rbx+0x10],rax
-    0x2d3b847: movups xmm0,XMMWORD PTR [r14]
-    0x2d3b84b: movups XMMWORD PTR [rbx],xmm0
-    0x2d3b84e: movups XMMWORD PTR [r14],xmm1
-    0x2d3b852: mov    QWORD PTR [r14+0x10],0x0
-    0x2d3b85a: lea    rdi,[rbx+0x18]
-    0x2d3b85e: lea    rsi,[rsp+0x40]
-    0x2d3b863: call   1f920f0 <std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>::tuple(std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>&&)@plt>
-    0x2d3b868: mov    rax,QWORD PTR [rsp+0x10]
-    0x2d3b86d: mov    QWORD PTR [rbx+0x50],rax
-    0x2d3b871: mov    rax,QWORD PTR [rsp+0x18]
-    0x2d3b876: mov    QWORD PTR [rbx+0x58],rax
-    0x2d3b87a: mov    rax,QWORD PTR [rsp+0x20]
-    0x2d3b87f: mov    QWORD PTR [rbx+0x60],rax
-    0x2d3b883: xorps  xmm0,xmm0
-    0x2d3b886: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x2d3b88b: mov    QWORD PTR [rsp+0x20],0x0
-    0x2d3b894: add    QWORD PTR [r13+0x10],0x68
-    0x2d3b899: jmp    2d3b8b0
-    0x2d3b89b: lea    rdx,[rsp+0x40]
-    0x2d3b8a0: lea    rcx,[rsp+0x10]
-    0x2d3b8a5: mov    rdi,r12
-    0x2d3b8a8: mov    rsi,r14
-    0x2d3b8ab: call   1f1bee0 <void std::__1::vector<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > > >, std::__1::allocator<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > > > > >::__emplace_back_slow_path<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > > >(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >&&, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>&&, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > >&&)@plt>
-    0x2d3b8b0: lea    rdi,[rsp+0x10]
-    0x2d3b8b5: call   1f49730 <std::__1::__vector_base<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > >::~__vector_base()@plt>
-    0x2d3b8ba: mov    rax,QWORD PTR [r13+0x10]
-    0x2d3b8be: sub    rax,QWORD PTR [r13+0x8]
-    0x2d3b8c2: shr    rax,0x3
-    0x2d3b8c6: imul   ebx,eax,0xc4ec4ec5
-    0x2d3b8cc: add    ebx,0xffffffff
-    0x2d3b8cf: lea    rdi,[rsp+0x40]
-    0x2d3b8d4: call   1e8b530 <std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>::~tuple()@plt>
-    0x2d3b8d9: mov    eax,ebx
-    0x2d3b8db: add    rsp,0x78
-    0x2d3b8df: pop    rbx
-    0x2d3b8e0: pop    r12
-    0x2d3b8e2: pop    r13
-    0x2d3b8e4: pop    r14
-    0x2d3b8e6: pop    r15
-    0x2d3b8e8: pop    rbp
-    0x2d3b8e9: ret
-    0x2d3b8ea: mov    rbx,rax
-    0x2d3b8ed: lea    rdi,[rsp+0x10]
-    0x2d3b8f2: call   1f49730 <std::__1::__vector_base<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > >::~__vector_base()@plt>
-    0x2d3b8f7: lea    rdi,[rsp+0x40]
-    0x2d3b8fc: call   1e8b530 <std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>::~tuple()@plt>
-    0x2d3b901: mov    rdi,rbx
-    0x2d3b904: call   1f76d40 <_Unwind_Resume@plt>
-    0x2d3b909: mov    rbx,rax
-    0x2d3b90c: lea    rdi,[rsp+0x40]
-    0x2d3b911: call   1e64330 <std::__1::__tuple_leaf<0ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2d3b916: mov    rdi,rbx
-    0x2d3b919: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d3b780);
+    for (unsigned i = 0; i < m_DataSets.size(); ++i)
+        if (std::get<0>(m_DataSets[i]) == name) return i;
+    m_DataSets.emplace_back(std::move(name),
+        DisplayInfo{std::move(locName), std::move(locDescription), visible, dataCollectionType}, DataSet{});
+    return unsigned(m_DataSets.size() - 1);
 }
 
 // XP2 pending 0x2d3b920
@@ -360,76 +108,11 @@ bool GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int index, std::st
     xp2::unimplemented(0x2d3b920);
 }
 
-// XP2 pending 0x2d3ba40
+// Linux XP2 RVA 0x2d3ba40
 bool GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int index, std::string locName, std::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType) {
-    /* XP2 assembly
-    0x2d3ba40: push   rbp
-    0x2d3ba41: push   r15
-    0x2d3ba43: push   r14
-    0x2d3ba45: push   r13
-    0x2d3ba47: push   r12
-    0x2d3ba49: push   rbx
-    0x2d3ba4a: sub    rsp,0x38
-    0x2d3ba4e: mov    r14d,r9d
-    0x2d3ba51: mov    r12d,r8d
-    0x2d3ba54: mov    r13,rcx
-    0x2d3ba57: mov    rbx,rdi
-    0x2d3ba5a: mov    ebp,esi
-    0x2d3ba5c: mov    rax,QWORD PTR [rbx+0x10]
-    0x2d3ba60: sub    rax,QWORD PTR [rbx+0x8]
-    0x2d3ba64: sar    rax,0x3
-    0x2d3ba68: movabs rcx,0x4ec4ec4ec4ec4ec5
-    0x2d3ba72: imul   rcx,rax
-    0x2d3ba76: cmp    rcx,rbp
-    0x2d3ba79: jbe    2d3bae4
-    0x2d3ba7b: mov    rdi,rsp
-    0x2d3ba7e: mov    rsi,rdx
-    0x2d3ba81: call   1e17bf0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2d3ba86: lea    r15,[rsp+0x18]
-    0x2d3ba8b: mov    rdi,r15
-    0x2d3ba8e: mov    rsi,r13
-    0x2d3ba91: call   1e17bf0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2d3ba96: mov    BYTE PTR [rsp+0x30],r12b
-    0x2d3ba9b: mov    DWORD PTR [rsp+0x34],r14d
-    0x2d3baa0: mov    rbx,QWORD PTR [rbx+0x8]
-    0x2d3baa4: imul   rbp,rbp,0x68
-    0x2d3baa8: lea    rdi,[rbx+rbp*1]
-    0x2d3baac: add    rdi,0x18
-    0x2d3bab0: mov    rsi,rsp
-    0x2d3bab3: call   1f368f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::operator=(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2d3bab8: lea    rdi,[rbx+rbp*1]
-    0x2d3babc: add    rdi,0x30
-    0x2d3bac0: mov    rsi,r15
-    0x2d3bac3: call   1f368f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::operator=(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2d3bac8: mov    al,BYTE PTR [rsp+0x30]
-    0x2d3bacc: mov    BYTE PTR [rbx+rbp*1+0x48],al
-    0x2d3bad0: mov    eax,DWORD PTR [rsp+0x34]
-    0x2d3bad4: mov    DWORD PTR [rbx+rbp*1+0x4c],eax
-    0x2d3bad8: mov    rdi,rsp
-    0x2d3badb: call   1e8b530 <std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>::~tuple()@plt>
-    0x2d3bae0: mov    al,0x1
-    0x2d3bae2: jmp    2d3bae6
-    0x2d3bae4: xor    eax,eax
-    0x2d3bae6: add    rsp,0x38
-    0x2d3baea: pop    rbx
-    0x2d3baeb: pop    r12
-    0x2d3baed: pop    r13
-    0x2d3baef: pop    r14
-    0x2d3baf1: pop    r15
-    0x2d3baf3: pop    rbp
-    0x2d3baf4: ret
-    0x2d3baf5: mov    rbx,rax
-    0x2d3baf8: mov    rdi,rsp
-    0x2d3bafb: call   1e64330 <std::__1::__tuple_leaf<0ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2d3bb00: mov    rdi,rbx
-    0x2d3bb03: call   1f76d40 <_Unwind_Resume@plt>
-    0x2d3bb08: mov    rbx,rax
-    0x2d3bb0b: mov    rdi,rsp
-    0x2d3bb0e: call   1e8b530 <std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>::~tuple()@plt>
-    0x2d3bb13: mov    rdi,rbx
-    0x2d3bb16: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d3ba40);
+    if (index >= m_DataSets.size()) return false;
+    std::get<1>(m_DataSets[index]) = {std::move(locName), std::move(locDescription), visible, dataCollectionType};
+    return true;
 }
 
 // XP2 pending 0x2d3bb20
@@ -658,16 +341,9 @@ bool GameSummaryRepository::DeleteDataSet(unsigned int index) {
     xp2::unimplemented(0x2d3bc20);
 }
 
-// XP2 pending 0x2d3be80
+// Linux XP2 RVA 0x2d3be80
 unsigned int GameSummaryRepository::GetDataSetCount() const {
-    /* XP2 assembly
-    0x2d3be80: mov    rax,QWORD PTR [rdi+0x10]
-    0x2d3be84: sub    rax,QWORD PTR [rdi+0x8]
-    0x2d3be88: shr    rax,0x3
-    0x2d3be8c: imul   eax,eax,0xc4ec4ec5
-    0x2d3be92: ret
-    */
-    xp2::unimplemented(0x2d3be80);
+    return unsigned(m_DataSets.size());
 }
 
 // XP2 pending 0x2d3bea0
@@ -704,48 +380,15 @@ bool GameSummaryRepository::ResetDataSet(unsigned int index) {
     xp2::unimplemented(0x2d3bea0);
 }
 
-// XP2 pending 0x2d3bf00
+// Linux XP2 RVA 0x2d3bf00
 bool GameSummaryRepository::ClearDataSets() {
-    /* XP2 assembly
-    0x2d3bf00: push   rbx
-    0x2d3bf01: mov    rbx,rdi
-    0x2d3bf04: lea    rdi,[rbx+0x8]
-    0x2d3bf08: mov    rsi,QWORD PTR [rbx+0x8]
-    0x2d3bf0c: mov    rdx,QWORD PTR [rbx+0x10]
-    0x2d3bf10: call   1f7eb00 <std::__1::vector<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > > >, std::__1::allocator<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > > > > >::erase(std::__1::__wrap_iter<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > > > const*>, std::__1::__wrap_iter<std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::tuple<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > > > const*>)@plt>
-    0x2d3bf15: mov    rax,QWORD PTR [rbx+0x10]
-    0x2d3bf19: cmp    rax,QWORD PTR [rbx+0x8]
-    0x2d3bf1d: sete   al
-    0x2d3bf20: pop    rbx
-    0x2d3bf21: ret
-    */
-    xp2::unimplemented(0x2d3bf00);
+    m_DataSets.clear();
+    return m_DataSets.empty();
 }
 
-// XP2 pending 0x2d3bf30
+// Linux XP2 RVA 0x2d3bf30
 const char * GameSummaryRepository::GetDataSetName(unsigned int index) const {
-    /* XP2 assembly
-    0x2d3bf30: mov    ecx,esi
-    0x2d3bf32: mov    rax,QWORD PTR [rdi+0x10]
-    0x2d3bf36: sub    rax,QWORD PTR [rdi+0x8]
-    0x2d3bf3a: sar    rax,0x3
-    0x2d3bf3e: movabs rdx,0x4ec4ec4ec4ec4ec5
-    0x2d3bf48: imul   rdx,rax
-    0x2d3bf4c: cmp    rdx,rcx
-    0x2d3bf4f: jbe    2d3bf67
-    0x2d3bf51: mov    rax,QWORD PTR [rdi+0x8]
-    0x2d3bf55: imul   rcx,rcx,0x68
-    0x2d3bf59: test   BYTE PTR [rax+rcx*1],0x1
-    0x2d3bf5d: jne    2d3bf6a
-    0x2d3bf5f: add    rax,rcx
-    0x2d3bf62: add    rax,0x1
-    0x2d3bf66: ret
-    0x2d3bf67: xor    eax,eax
-    0x2d3bf69: ret
-    0x2d3bf6a: mov    rax,QWORD PTR [rax+rcx*1+0x10]
-    0x2d3bf6f: ret
-    */
-    xp2::unimplemented(0x2d3bf30);
+    return index < m_DataSets.size() ? std::get<0>(m_DataSets[index]).c_str() : nullptr;
 }
 
 // XP2 pending 0x2d3bf70
@@ -824,57 +467,14 @@ bool GameSummaryRepository::GetDataSetVisible(unsigned int index) const {
     xp2::unimplemented(0x2d3c010);
 }
 
-// XP2 pending 0x2d3c050
+// Linux XP2 RVA 0x2d3c050
 GameCore::Shared::GameSummaryRepository::DataSet GameSummaryRepository::GetDataSetValues(unsigned int index) const {
-    /* XP2 assembly
-    0x2d3c050: push   rbx
-    0x2d3c051: mov    rbx,rdi
-    0x2d3c054: mov    eax,edx
-    0x2d3c056: mov    rcx,QWORD PTR [rsi+0x10]
-    0x2d3c05a: sub    rcx,QWORD PTR [rsi+0x8]
-    0x2d3c05e: sar    rcx,0x3
-    0x2d3c062: movabs rdx,0x4ec4ec4ec4ec4ec5
-    0x2d3c06c: imul   rdx,rcx
-    0x2d3c070: cmp    rdx,rax
-    0x2d3c073: jbe    2d3c08f
-    0x2d3c075: mov    rcx,QWORD PTR [rsi+0x8]
-    0x2d3c079: imul   rax,rax,0x68
-    0x2d3c07d: lea    rsi,[rcx+rax*1]
-    0x2d3c081: add    rsi,0x50
-    0x2d3c085: mov    rdi,rbx
-    0x2d3c088: call   1ec2c80 <std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > >::vector(std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > > const&)@plt>
-    0x2d3c08d: jmp    2d3c09d
-    0x2d3c08f: xorps  xmm0,xmm0
-    0x2d3c092: movups XMMWORD PTR [rbx],xmm0
-    0x2d3c095: mov    QWORD PTR [rbx+0x10],0x0
-    0x2d3c09d: mov    rax,rbx
-    0x2d3c0a0: pop    rbx
-    0x2d3c0a1: ret
-    */
-    xp2::unimplemented(0x2d3c050);
+    return index < m_DataSets.size() ? std::get<2>(m_DataSets[index]) : DataSet{};
 }
 
-// XP2 pending 0x2d3c0b0
+// Linux XP2 RVA 0x2d3c0b0
 bool GameSummaryRepository::HasDataSetValues(unsigned int index) const {
-    /* XP2 assembly
-    0x2d3c0b0: mov    eax,esi
-    0x2d3c0b2: mov    rcx,QWORD PTR [rdi+0x10]
-    0x2d3c0b6: sub    rcx,QWORD PTR [rdi+0x8]
-    0x2d3c0ba: sar    rcx,0x3
-    0x2d3c0be: movabs rdx,0x4ec4ec4ec4ec4ec5
-    0x2d3c0c8: imul   rdx,rcx
-    0x2d3c0cc: cmp    rdx,rax
-    0x2d3c0cf: jbe    2d3c0e7
-    0x2d3c0d1: mov    rcx,QWORD PTR [rdi+0x8]
-    0x2d3c0d5: imul   rax,rax,0x68
-    0x2d3c0d9: mov    rdx,QWORD PTR [rcx+rax*1+0x58]
-    0x2d3c0de: cmp    rdx,QWORD PTR [rcx+rax*1+0x50]
-    0x2d3c0e3: setne  al
-    0x2d3c0e6: ret
-    0x2d3c0e7: xor    eax,eax
-    0x2d3c0e9: ret
-    */
-    xp2::unimplemented(0x2d3c0b0);
+    return index < m_DataSets.size() && !std::get<2>(m_DataSets[index]).empty();
 }
 
 // XP2 pending 0x2d3c0f0
@@ -1115,123 +715,31 @@ GameCore::Shared::GameSummaryRepository::DataSet GameSummaryRepository::Coalesce
     xp2::unimplemented(0x2d3c0f0);
 }
 
-// XP2 pending 0x2d3c490
+// Linux XP2 RVA 0x2d3c490
 bool GameSummaryRepository::GetDataSetValue(unsigned int index, unsigned int player, unsigned int turn, GameCore::FixedPoint & value) const {
-    /* XP2 assembly
-    0x2d3c490: push   rbp
-    0x2d3c491: push   r15
-    0x2d3c493: push   r14
-    0x2d3c495: push   r13
-    0x2d3c497: push   r12
-    0x2d3c499: push   rbx
-    0x2d3c49a: push   rax
-    0x2d3c49b: mov    r14,r8
-    0x2d3c49e: mov    r15d,ecx
-    0x2d3c4a1: mov    r12d,edx
-    0x2d3c4a4: mov    eax,esi
-    0x2d3c4a6: mov    rcx,QWORD PTR [rdi+0x10]
-    0x2d3c4aa: sub    rcx,QWORD PTR [rdi+0x8]
-    0x2d3c4ae: sar    rcx,0x3
-    0x2d3c4b2: movabs rdx,0x4ec4ec4ec4ec4ec5
-    0x2d3c4bc: imul   rdx,rcx
-    0x2d3c4c0: cmp    rdx,rax
-    0x2d3c4c3: jbe    2d3c529
-    0x2d3c4c5: mov    rdx,QWORD PTR [rdi+0x8]
-    0x2d3c4c9: imul   rax,rax,0x68
-    0x2d3c4cd: mov    rbp,QWORD PTR [rdx+rax*1+0x58]
-    0x2d3c4d2: xor    ecx,ecx
-    0x2d3c4d4: cmp    rbp,QWORD PTR [rdx+rax*1+0x50]
-    0x2d3c4d9: je     2d3c52d
-    0x2d3c4db: lea    r13,[rdx+rax*1]
-    0x2d3c4df: add    r13,0x50
-    0x2d3c4e3: add    rbp,0xfffffffffffffffc
-    0x2d3c4e7: xor    eax,eax
-    0x2d3c4e9: nop    DWORD PTR [rax+0x0]
-    0x2d3c4f0: cmp    DWORD PTR [rbp-0x8],r12d
-    0x2d3c4f4: jne    2d3c516
-    0x2d3c4f6: mov    ebx,DWORD PTR [rbp-0x4]
-    0x2d3c4f9: cmp    ebx,r15d
-    0x2d3c4fc: je     2d3c540
-    0x2d3c4fe: cmp    ebx,ecx
-    0x2d3c500: jbe    2d3c516
-    0x2d3c502: cmp    ebx,r15d
-    0x2d3c505: jae    2d3c516
-    0x2d3c507: mov    rdi,r14
-    0x2d3c50a: mov    rsi,rbp
-    0x2d3c50d: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2d3c512: mov    al,0x1
-    0x2d3c514: mov    ecx,ebx
-    0x2d3c516: lea    rdx,[rbp-0xc]
-    0x2d3c51a: add    rbp,0xfffffffffffffff8
-    0x2d3c51e: cmp    rbp,QWORD PTR [r13+0x0]
-    0x2d3c522: mov    rbp,rdx
-    0x2d3c525: jne    2d3c4f0
-    0x2d3c527: jmp    2d3c52f
-    0x2d3c529: xor    eax,eax
-    0x2d3c52b: jmp    2d3c531
-    0x2d3c52d: xor    eax,eax
-    0x2d3c52f: and    al,0x1
-    0x2d3c531: add    rsp,0x8
-    0x2d3c535: pop    rbx
-    0x2d3c536: pop    r12
-    0x2d3c538: pop    r13
-    0x2d3c53a: pop    r14
-    0x2d3c53c: pop    r15
-    0x2d3c53e: pop    rbp
-    0x2d3c53f: ret
-    0x2d3c540: mov    rdi,r14
-    0x2d3c543: mov    rsi,rbp
-    0x2d3c546: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2d3c54b: mov    al,0x1
-    0x2d3c54d: jmp    2d3c531
-    */
-    xp2::unimplemented(0x2d3c490);
+    if (index >= m_DataSets.size()) return false;
+    const auto& values = std::get<2>(m_DataSets[index]);
+    unsigned previous = 0;
+    for (auto it = values.rbegin(); it != values.rend(); ++it) {
+        const auto& [owner, time, sample] = *it;
+        if (owner != player) continue;
+        if (time == turn) {
+            value = sample;
+            return true;
+        }
+        if (time > previous && time < turn) {
+            previous = time;
+            value = sample;
+        }
+    }
+    return previous != 0;
 }
 
-// XP2 pending 0x2d3c550
+// Linux XP2 RVA 0x2d3c550
 bool GameSummaryRepository::SetDataSetValue(unsigned int index, unsigned int player, unsigned int turn, GameCore::FixedPoint value) {
-    /* XP2 assembly
-    0x2d3c550: push   rbx
-    0x2d3c551: sub    rsp,0x10
-    0x2d3c555: mov    DWORD PTR [rsp+0xc],edx
-    0x2d3c559: mov    DWORD PTR [rsp+0x8],ecx
-    0x2d3c55d: mov    eax,esi
-    0x2d3c55f: mov    rcx,QWORD PTR [rdi+0x10]
-    0x2d3c563: sub    rcx,QWORD PTR [rdi+0x8]
-    0x2d3c567: sar    rcx,0x3
-    0x2d3c56b: movabs rsi,0x4ec4ec4ec4ec4ec5
-    0x2d3c575: imul   rsi,rcx
-    0x2d3c579: cmp    rsi,rax
-    0x2d3c57c: jbe    2d3c5b5
-    0x2d3c57e: mov    rcx,QWORD PTR [rdi+0x8]
-    0x2d3c582: imul   rax,rax,0x68
-    0x2d3c586: mov    rdi,QWORD PTR [rcx+rax*1+0x58]
-    0x2d3c58b: cmp    rdi,QWORD PTR [rcx+rax*1+0x60]
-    0x2d3c590: jae    2d3c5b9
-    0x2d3c592: lea    rbx,[rcx+rax*1]
-    0x2d3c596: add    rbx,0x58
-    0x2d3c59a: mov    DWORD PTR [rdi],edx
-    0x2d3c59c: mov    eax,DWORD PTR [rsp+0x8]
-    0x2d3c5a0: mov    DWORD PTR [rdi+0x4],eax
-    0x2d3c5a3: add    rdi,0x8
-    0x2d3c5a7: mov    rsi,r8
-    0x2d3c5aa: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2d3c5af: add    QWORD PTR [rbx],0xc
-    0x2d3c5b3: jmp    2d3c5d3
-    0x2d3c5b5: xor    eax,eax
-    0x2d3c5b7: jmp    2d3c5d5
-    0x2d3c5b9: lea    rdi,[rcx+rax*1]
-    0x2d3c5bd: add    rdi,0x50
-    0x2d3c5c1: lea    rsi,[rsp+0xc]
-    0x2d3c5c6: lea    rdx,[rsp+0x8]
-    0x2d3c5cb: mov    rcx,r8
-    0x2d3c5ce: call   1e7bdd0 <void std::__1::vector<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> >, std::__1::allocator<std::__1::tuple<unsigned int, unsigned int, FixedPointT<8u> > > >::__emplace_back_slow_path<unsigned int&, unsigned int&, FixedPointT<8u>&>(unsigned int&, unsigned int&, FixedPointT<8u>&)@plt>
-    0x2d3c5d3: mov    al,0x1
-    0x2d3c5d5: add    rsp,0x10
-    0x2d3c5d9: pop    rbx
-    0x2d3c5da: ret
-    */
-    xp2::unimplemented(0x2d3c550);
+    if (index >= m_DataSets.size()) return false;
+    std::get<2>(m_DataSets[index]).emplace_back(player, turn, value);
+    return true;
 }
 
 // XP2 pending 0x2d3c5e0
@@ -1296,60 +804,14 @@ bool GameSummaryRepository::AddValueToDataSet(unsigned int index, unsigned int p
     xp2::unimplemented(0x2d3c5e0);
 }
 
-// XP2 pending 0x2d3c6a0
+// Linux XP2 RVA 0x2d3c6a0
 GameCore::FixedPoint GameSummaryRepository::SumTurnDataForPlayer(unsigned int index, unsigned int player, unsigned int turn) const {
-    /* XP2 assembly
-    0x2d3c6a0: push   rbp
-    0x2d3c6a1: push   r15
-    0x2d3c6a3: push   r14
-    0x2d3c6a5: push   r13
-    0x2d3c6a7: push   r12
-    0x2d3c6a9: push   rbx
-    0x2d3c6aa: push   rax
-    0x2d3c6ab: mov    r13d,r8d
-    0x2d3c6ae: mov    r12d,ecx
-    0x2d3c6b1: mov    ebx,edx
-    0x2d3c6b3: mov    r15,rsi
-    0x2d3c6b6: mov    r14,rdi
-    0x2d3c6b9: xor    esi,esi
-    0x2d3c6bb: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2d3c6c0: mov    eax,ebx
-    0x2d3c6c2: mov    rcx,QWORD PTR [r15+0x10]
-    0x2d3c6c6: sub    rcx,QWORD PTR [r15+0x8]
-    0x2d3c6ca: sar    rcx,0x3
-    0x2d3c6ce: movabs rdx,0x4ec4ec4ec4ec4ec5
-    0x2d3c6d8: imul   rdx,rcx
-    0x2d3c6dc: cmp    rdx,rax
-    0x2d3c6df: jbe    2d3c721
-    0x2d3c6e1: mov    rcx,QWORD PTR [r15+0x8]
-    0x2d3c6e5: imul   rax,rax,0x68
-    0x2d3c6e9: mov    rbx,QWORD PTR [rcx+rax*1+0x50]
-    0x2d3c6ee: cmp    rbx,QWORD PTR [rcx+rax*1+0x58]
-    0x2d3c6f3: je     2d3c721
-    0x2d3c6f5: lea    rbp,[rcx+rax*1]
-    0x2d3c6f9: add    rbp,0x58
-    0x2d3c6fd: nop    DWORD PTR [rax]
-    0x2d3c700: cmp    DWORD PTR [rbx],r12d
-    0x2d3c703: jne    2d3c717
-    0x2d3c705: cmp    DWORD PTR [rbx+0x4],r13d
-    0x2d3c709: ja     2d3c717
-    0x2d3c70b: lea    rsi,[rbx+0x8]
-    0x2d3c70f: mov    rdi,r14
-    0x2d3c712: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x2d3c717: add    rbx,0xc
-    0x2d3c71b: cmp    rbx,QWORD PTR [rbp+0x0]
-    0x2d3c71f: jne    2d3c700
-    0x2d3c721: mov    rax,r14
-    0x2d3c724: add    rsp,0x8
-    0x2d3c728: pop    rbx
-    0x2d3c729: pop    r12
-    0x2d3c72b: pop    r13
-    0x2d3c72d: pop    r14
-    0x2d3c72f: pop    r15
-    0x2d3c731: pop    rbp
-    0x2d3c732: ret
-    */
-    xp2::unimplemented(0x2d3c6a0);
+    FixedPoint sum(0);
+    if (index < m_DataSets.size()) {
+        for (const auto& [owner, time, sample] : std::get<2>(m_DataSets[index]))
+            if (owner == player && time <= turn) sum += sample;
+    }
+    return sum;
 }
 
 // XP2 pending 0x2d3c740
@@ -1407,16 +869,9 @@ bool GameSummaryRepository::ClearMoments() {
     xp2::unimplemented(0x2d3c770);
 }
 
-// XP2 pending 0x2d3c7d0
+// Linux XP2 RVA 0x2d3c7d0
 unsigned int GameSummaryRepository::GetMomentCount() const {
-    /* XP2 assembly
-    0x2d3c7d0: mov    rax,QWORD PTR [rdi+0x28]
-    0x2d3c7d4: sub    rax,QWORD PTR [rdi+0x20]
-    0x2d3c7d8: shr    rax,0x3
-    0x2d3c7dc: imul   eax,eax,0x286bca1b
-    0x2d3c7e2: ret
-    */
-    xp2::unimplemented(0x2d3c7d0);
+    return unsigned(m_Moments.size());
 }
 
 // XP2 pending 0x2d3c7f0
@@ -1544,30 +999,12 @@ bool GameSummaryRepository::SetPlotState(unsigned int turn, unsigned int plotInd
     xp2::unimplemented(0x2d3c8b0);
 }
 
-// XP2 pending 0x2a26050
-GameSummaryRepository::Moment::~Moment() {
-    /* XP2 assembly
-    0x2a26050: add    rdi,0x8
-    0x2a26054: jmp    1e2f960 <Localization::String::~String()@plt>
-    */
-    xp2::unimplemented(0x2a26050);
-}
+// Linux XP2 RVA 0x2a26050
+GameSummaryRepository::Moment::~Moment() = default;
 
-// XP2 pending 0x2d3b3f0
-GameSummaryRepository::Moment::Moment() {
-    /* XP2 assembly
-    0x2d3b3f0: push   rbx
-    0x2d3b3f1: mov    rbx,rdi
-    0x2d3b3f4: mov    QWORD PTR [rbx],0x0
-    0x2d3b3fb: lea    rdi,[rbx+0x8]
-    0x2d3b3ff: call   1eeb740 <Localization::String::String()@plt>
-    0x2d3b404: pcmpeqd xmm0,xmm0
-    0x2d3b408: movdqu XMMWORD PTR [rbx+0x88],xmm0
-    0x2d3b410: pop    rbx
-    0x2d3b411: ret
-    */
-    xp2::unimplemented(0x2d3b3f0);
-}
+// Linux XP2 RVA 0x2d3b3f0
+GameSummaryRepository::Moment::Moment() : Turn(0), Type(MomentType::None), Player1(NoPlayer), Player2(NoPlayer),
+      PlotIndex(NoPlot), Data1(-1), Data2(-1) {}
 
 // XP2 pending 0x2d3b420
 bool GameSummaryRepository::Moment::operator==(const GameSummaryRepository::Moment & rhs) const {
@@ -1675,63 +1112,15 @@ GameSummaryRepository::Moment & GameSummaryRepository::Moment::operator=(const G
     xp2::unimplemented(0x2d3d130);
 }
 
-// XP2 pending 0x2d3da40
-GameSummaryRepository::Moment::Moment(const GameSummaryRepository::Moment &) {
-    /* XP2 assembly
-    0x2d3da40: push   r14
-    0x2d3da42: push   rbx
-    0x2d3da43: push   rax
-    0x2d3da44: mov    rbx,rsi
-    0x2d3da47: mov    r14,rdi
-    0x2d3da4a: mov    rax,QWORD PTR [rbx]
-    0x2d3da4d: mov    QWORD PTR [r14],rax
-    0x2d3da50: lea    rdi,[r14+0x8]
-    0x2d3da54: lea    rsi,[rbx+0x8]
-    0x2d3da58: call   1e69ca0 <Localization::String::String(Localization::String const&)@plt>
-    0x2d3da5d: movups xmm0,XMMWORD PTR [rbx+0x88]
-    0x2d3da64: movups XMMWORD PTR [r14+0x88],xmm0
-    0x2d3da6c: add    rsp,0x8
-    0x2d3da70: pop    rbx
-    0x2d3da71: pop    r14
-    0x2d3da73: ret
-    */
-    xp2::unimplemented(0x2d3da40);
-}
+// Linux XP2 RVA 0x2d3da40
+GameSummaryRepository::Moment::Moment(const GameSummaryRepository::Moment &) = default;
 
-// XP2 pending 0x2d3db60
-GameSummaryRepository::Moment::Moment(GameSummaryRepository::Moment &&) {
-    /* XP2 assembly
-    0x2d3db60: push   r14
-    0x2d3db62: push   rbx
-    0x2d3db63: push   rax
-    0x2d3db64: mov    rbx,rsi
-    0x2d3db67: mov    r14,rdi
-    0x2d3db6a: mov    rax,QWORD PTR [rbx]
-    0x2d3db6d: mov    QWORD PTR [r14],rax
-    0x2d3db70: lea    rdi,[r14+0x8]
-    0x2d3db74: lea    rsi,[rbx+0x8]
-    0x2d3db78: call   1f16c20 <Localization::String::String(Localization::String&&)@plt>
-    0x2d3db7d: movups xmm0,XMMWORD PTR [rbx+0x88]
-    0x2d3db84: movups XMMWORD PTR [r14+0x88],xmm0
-    0x2d3db8c: add    rsp,0x8
-    0x2d3db90: pop    rbx
-    0x2d3db91: pop    r14
-    0x2d3db93: ret
-    */
-    xp2::unimplemented(0x2d3db60);
-}
+// Linux XP2 RVA 0x2d3db60
+GameSummaryRepository::Moment::Moment(GameSummaryRepository::Moment &&) = default;
 
-// XP2 pending 0x2d3b500
-GameSummaryRepository::PlotState::PlotState() {
-    /* XP2 assembly
-    0x2d3b500: xorps  xmm0,xmm0
-    0x2d3b503: movups XMMWORD PTR [rdi],xmm0
-    0x2d3b506: mov    WORD PTR [rdi+0x10],0xffff
-    0x2d3b50c: mov    BYTE PTR [rdi+0x12],0x0
-    0x2d3b510: ret
-    */
-    xp2::unimplemented(0x2d3b500);
-}
+// Linux XP2 RVA 0x2d3b500
+GameSummaryRepository::PlotState::PlotState() : TerrainType(NoType), FeatureType(NoType), ResourceType(NoType),
+      ConstructionType(NoType), OwnerId(NoPlayer), Pillaged(false) {}
 
 // XP2 pending 0x2d3b520
 bool GameSummaryRepository::PlotState::operator==(const GameSummaryRepository::PlotState & rhs) const {

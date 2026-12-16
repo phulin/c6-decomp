@@ -17,6 +17,8 @@
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "Serialization/GameStream.hpp"
+#include "GameCore/GameSummary/Instance.hpp"
+#include "Serialization/GameSummaryStream.hpp"
 #include "GameCore/Scripting/Manager.hpp"
 #include "Serialization/GameLinkedStream.hpp"
 #include "GameCore/Game/Gossip/Manager.hpp"
@@ -106,6 +108,7 @@ void GameStream::Uninitialize() {
     game.game_effects = nullptr;
     if (state) state->effects.reset();
     else run(destroy_effects);
+    if (game.components && game.components->HasGameSummary()) game.components->EditGameSummary().Uninitialize();
     if (game.components && game.components->summary) game.components->summary->Uninitialize();
     else run(uninitialize_summary);
     deals.Uninitialize();
@@ -440,7 +443,10 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     save(game_effects);
     stream.deals.Write(out);
     save(notifications);
-    save(summary);
+    if (game.components && game.components->HasGameSummary()) {
+        Serialization::OStream bytes{out, {}, {}};
+        bytes << game.components->GetGameSummary();
+    } else save(summary);
     if (game.victory) {
         Serialization::OStream bytes{out, {}, {}};
         bytes << *game.victory;
@@ -785,7 +791,12 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     load(game_effects);
     if (version >= 5) stream.deals.Read(in);
     load(notifications);
-    if (version >= 10) load(summary);
+    if (version >= 10) {
+        if (game.components && game.components->HasGameSummary()) {
+            Serialization::IStream bytes{in, {}, {}};
+            bytes >> game.components->EditGameSummary();
+        } else load(summary);
+    }
     if (version >= 11) {
         if (game.victory) {
             Serialization::IStream bytes{in, {}, {}};

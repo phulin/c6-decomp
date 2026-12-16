@@ -1,19 +1,9 @@
 #include "GameCore/GameSummary/Repository.hpp"
 
-// XP2 test 0x2a2bfe0 Repository::~Repository
-// XP2 test 0x2a2c040 Repository::~Repository
-// XP2 test 0x2d357a0 Repository::Repository
-// XP2 test 0x2d35810 Repository::GetRulesetTypes
 // XP2 test 0x2d35820 Repository::AddRulesetType
-// XP2 test 0x2d35970 Repository::PoolString
-// XP2 test 0x2d359d0 Repository::GetObjects
-// XP2 test 0x2d359e0 Repository::CreateObject
 // XP2 test 0x2d35a90 Repository::FindObjectId
 // XP2 test 0x2d35b60 Repository::FindFirstObjectId
 // XP2 test 0x2d35c30 Repository::FindFirstObjectId
-// XP2 test 0x2d35cf0 Repository::FindObject
-// XP2 test 0x2d35d90 Repository::GetDataPoints
-// XP2 test 0x2d35da0 Repository::GetDataPoint
 // XP2 test 0x2d35e10 Repository::FindDataPoint
 // XP2 test 0x2d35f50 Repository::FindDataPoint
 // XP2 test 0x2d360e0 Repository::GetOrCreateDataPoint
@@ -26,14 +16,8 @@
 // XP2 test 0x2d363a0 Repository::SetDataPoint
 // XP2 test 0x2d363d0 Repository::SetDataPoint
 // XP2 test 0x2d36400 Repository::SetDataPoint
-// XP2 test 0x2d36430 Repository::GetDataSets
-// XP2 test 0x2d36440 Repository::GetDataSet
 // XP2 test 0x2d364b0 Repository::FindDataSet
 // XP2 test 0x2d36600 Repository::GetOrCreateDataSet
-// XP2 test 0x2d36740 Repository::GetDataSetValue
-// XP2 test 0x2d36770 Repository::SetDataSetValue
-// XP2 test 0x2d367a0 Repository::AdjustDataSetValue
-// XP2 test 0x2d367d0 Repository::AdjustDataSetValue
 // XP2 test 0x2d36800 Repository::SetDataSetValue
 // XP2 test 0x2d36830 Repository::AdjustDataSetValue
 // XP2 test 0x2d36860 Repository::AdjustDataSetValue

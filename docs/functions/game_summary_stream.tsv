@@ -1,0 +1,89 @@
+rva	implementation	test	status	limits	assembly
+0x2645830	GameCore::GameSummary::Instance::EditRepository	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2667800	GameCore::Game::Instance::EditGameSummary	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x290d950	GameCore::Game::Instance::GetGameSummary	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a1f610	Serialization::operator<< (GameCore::GameSummary::Instance)	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	Checkpoint-203 benchmark and captured summaries [76405580,80653714). Current v4 with shared v3 and repository v0 only. Strict marker and version checks. Synthetic nonempty moments and plots.	-
+0x2a1f660	Serialization::operator>> (GameCore::GameSummary::Instance)	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	Checkpoint-203 benchmark and captured summaries [76405580,80653714). Current v4 with shared v3 and repository v0 only. Strict marker and version checks. Synthetic nonempty moments and plots.	-
+0x2a1f6b0	GameCore::GameSummary::Instance::InternalUpdateDataSetReferences	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	Rebind 24 slots by MSVC2012 hash. Missing rows added in hash order. Existing metadata refreshed without composing text.	-
+0x2a21ee0	GameCore::GameSummary::Instance::Instance	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a21f40	GameCore::GameSummary::Instance::Initialize	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	partial	Dataset lifecycle only. Provider startup, event subscriptions and provider shutdown pending.	inline
+0x2a23a70	GameCore::GameSummary::Instance::Uninitialize	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	partial	Dataset lifecycle only. Provider startup, event subscriptions and provider shutdown pending.	inline
+0x2a23e70	GameCore::GameSummary::Instance::SumTurnDataForPlayer	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a25a20	GameCore::Shared::GameSummaryRepository::GameSummaryRepository	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a25e90	GameCore::GameSummary::Instance::~Instance	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a25ed0	GameCore::GameSummary::Instance::~Instance	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a25ef0	GameCore::Shared::GameSummaryRepository::~GameSummaryRepository	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a25f30	GameCore::Shared::GameSummaryRepository::~GameSummaryRepository	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a26050	GameCore::Shared::GameSummaryRepository::Moment::~Moment	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a266a0	GameCore::GameSummary::DataSet::~DataSet	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a280d0	GameCore::GameSummary::Object::Object	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a29eb0	GameCore::GameSummary::DataPoint::DataPoint	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a2ad80	GameCore::GameSummary::DataSet::DataSet	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a2bfe0	GameCore::GameSummary::Repository::~Repository	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2a2c040	GameCore::GameSummary::Repository::~Repository	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c891f0	GameCore::GameSummary::Instance::GetDataSetCulture	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c89200	GameCore::GameSummary::Instance::GetDataSetTotalGold	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c89210	GameCore::GameSummary::Instance::GetDataSetTotalCitiesBuilt	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c89220	GameCore::GameSummary::Instance::GetDataSetTotalDistrictsBuilt	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c89230	GameCore::GameSummary::Instance::GetDataSetTotalWondersBuilt	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c89240	GameCore::GameSummary::Instance::GetDataSetTotalBuildingsBuilt	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c89250	GameCore::GameSummary::Instance::GetDataSetTotalCitiesCaptured	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c89260	GameCore::GameSummary::Instance::GetDataSetTotalCitiesLost	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c89270	GameCore::GameSummary::Instance::GetDataSetTotalCitiesDestroyed	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c89280	GameCore::GameSummary::Instance::GetDataSetTotalWarsDeclared	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c89290	GameCore::GameSummary::Instance::GetDataSetTotalWarsAgainstPlayer	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c892a0	GameCore::GameSummary::Instance::GetDataSetTotalWarsWon	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c892b0	GameCore::GameSummary::Instance::GetDataSetTotalCombats	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c892c0	GameCore::GameSummary::Instance::GetDataSetTotalUnitsDestroyed	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c892d0	GameCore::GameSummary::Instance::GetDataSetTotalPlayerUnitsDestroyed	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c892e0	GameCore::GameSummary::Instance::GetDataSetTotalReligionsFounded	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c892f0	GameCore::GameSummary::Instance::GetDataSetTotalPantheonsFounded	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2c89300	GameCore::GameSummary::Instance::GetDataSetGreatPeopleEarned	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2cc0300	GameCore::GameSummary::Instance::GetOldRepository	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2cc3220	GameCore::GameSummary::Instance::GetRepository	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d34940	Serialization::operator<< (GameCore::GameSummary::Repository)	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	Checkpoint-203 benchmark and captured summaries [76405580,80653714). Current v4 with shared v3 and repository v0 only. Strict marker and version checks. Synthetic nonempty moments and plots.	-
+0x2d34ee0	Serialization::operator>> (GameCore::GameSummary::Repository)	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	Checkpoint-203 benchmark and captured summaries [76405580,80653714). Current v4 with shared v3 and repository v0 only. Strict marker and version checks. Synthetic nonempty moments and plots. Appends typed rows to the existing deques. No cross-load deduplication.	-
+0x2d354d0	GameCore::GameSummary::DataSet::SetValue	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d355f0	GameCore::GameSummary::DataPoint::AdjustValue	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d35650	GameCore::GameSummary::DataSet::GetValue	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d356f0	GameCore::GameSummary::DataSet::AdjustValue	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d357a0	GameCore::GameSummary::Repository::Repository	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d35810	GameCore::GameSummary::Repository::GetRulesetTypes	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d35970	GameCore::GameSummary::Repository::PoolString	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d359d0	GameCore::GameSummary::Repository::GetObjects	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d359e0	GameCore::GameSummary::Repository::CreateObject	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d35cf0	GameCore::GameSummary::Repository::FindObject	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d35d90	GameCore::GameSummary::Repository::GetDataPoints	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d35da0	GameCore::GameSummary::Repository::GetDataPoint	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d36430	GameCore::GameSummary::Repository::GetDataSets	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d36440	GameCore::GameSummary::Repository::GetDataSet	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d36740	GameCore::GameSummary::Repository::GetDataSetValue	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d36770	GameCore::GameSummary::Repository::SetDataSetValue	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d367a0	GameCore::GameSummary::Repository::AdjustDataSetValue	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d367d0	GameCore::GameSummary::Repository::AdjustDataSetValue	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d371f0	GameCore::GameSummary::RulesetType::RulesetType	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d37280	GameCore::GameSummary::Object::Object	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d37320	GameCore::GameSummary::DataPoint::DataPoint	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d373d0	GameCore::GameSummary::DataSet::DataSet	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d384c0	GameCore::GameSummary::Object::Object	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d38830	GameCore::GameSummary::DataPoint::operator=	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d38c40	GameCore::GameSummary::DataSet::operator=	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3a900	Serialization::operator<< (GameCore::Shared::GameSummaryRepository)	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	Checkpoint-203 benchmark and captured summaries [76405580,80653714). Current v4 with shared v3 and repository v0 only. Strict marker and version checks. Synthetic nonempty moments and plots.	-
+0x2d3ac30	Serialization::operator>> (GameCore::Shared::GameSummaryRepository)	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	Checkpoint-203 benchmark and captured summaries [76405580,80653714). Current v4 with shared v3 and repository v0 only. Strict marker and version checks. Synthetic nonempty moments and plots.	-
+0x2d3b3f0	GameCore::Shared::GameSummaryRepository::Moment::Moment	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3b500	GameCore::Shared::GameSummaryRepository::PlotState::PlotState	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3b5c0	GameCore::Shared::GameSummaryRepository::AddDataSet	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3b780	GameCore::Shared::GameSummaryRepository::AddDataSet	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3ba40	GameCore::Shared::GameSummaryRepository::UpdateDataSetDisplayInfo	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3be80	GameCore::Shared::GameSummaryRepository::GetDataSetCount	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3bf00	GameCore::Shared::GameSummaryRepository::ClearDataSets	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3bf30	GameCore::Shared::GameSummaryRepository::GetDataSetName	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3c050	GameCore::Shared::GameSummaryRepository::GetDataSetValues	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3c0b0	GameCore::Shared::GameSummaryRepository::HasDataSetValues	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3c490	GameCore::Shared::GameSummaryRepository::GetDataSetValue	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3c550	GameCore::Shared::GameSummaryRepository::SetDataSetValue	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3c6a0	GameCore::Shared::GameSummaryRepository::SumTurnDataForPlayer	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3c7d0	GameCore::Shared::GameSummaryRepository::GetMomentCount	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3da40	GameCore::Shared::GameSummaryRepository::Moment::Moment	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d3db60	GameCore::Shared::GameSummaryRepository::Moment::Moment	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-
+0x2d7b500	GameCore::Game::Instance::GetGameSummary	tests/Serialization/GameStream.cpp world_reload, summary_records, archived_summary	implemented	-	-

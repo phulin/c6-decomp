@@ -1,3 +1,4 @@
+#include "GameCore/GameSummary/Instance.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
@@ -108,6 +109,8 @@ Game::~Game() {
     victory.reset();
     parameters_service.reset();
     summary.reset();
+    delete m_pkGameSummary;
+    m_pkGameSummary = nullptr;
     if (state) {
         state->map_initialized.Unsubscribe();
         state->game.signals.reset();

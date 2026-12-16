@@ -106,6 +106,8 @@
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "Serialization/GameStream.hpp"
+#include "Serialization/GameSummaryStream.hpp"
+#include "GameCore/GameSummary/Instance.hpp"
 #include "Serialization/GameHeroesSocietiesStream.hpp"
 #include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Definition/SecretSociety.hpp"
@@ -2445,6 +2447,11 @@ void world_reload() {
     people.guarantees.emplace_back(0, 1, 0);
     for (Hash key : {501, 502, 503, 504})
         add_definition(definitions.emergency_types, &GameCore::Definition::EmergencyAlliance::m_EmergencyTypeHash, key);
+    auto& summary = owner.EditGameSummary();
+    check(&owner.GetGameSummary() == &summary && &std::as_const(owner).GetGameSummary() == &summary &&
+          summary.GetOldRepository().GetDataSetCount() == 24, "game-owned summary");
+    auto& summary_repo = summary.EditRepository();
+    summary_repo.CreateObject("Unit", GameCore::PlayerTypes(0), "Scout", child, 33, "", "");
     session.last_special = 7;
     emergencies.add(1, 3).members = {0};
     auto old = game.signals;
@@ -2485,6 +2492,7 @@ void world_reload() {
               record != R::great_people, "live manager writers");
         check(record != R::congress, "live Congress record");
         check(record != R::emergencies && record != R::quests, "live emergency and quest writers");
+        check(record != R::summary, "live game summary record");
         check(record != R::trade, "live trade writer");
         check(record != R::stats && record != R::history && record != R::eras, "live component writer");
     };
@@ -2495,6 +2503,7 @@ void world_reload() {
               record != R::great_people, "live manager readers");
         check(record != R::congress, "live Congress record");
         check(record != R::emergencies && record != R::quests, "live emergency and quest readers");
+        check(record != R::summary, "live game summary record");
         if (record == R::properties)
             check(heroes.GetHeroClaimPlayer(0) == 2 && !heroes.IsHeroClassValid(0) && societies.IsAware(1, 0),
                   "both manager records load before validity is rebuilt");
@@ -2539,6 +2548,10 @@ void world_reload() {
     pairs.AddChild(host, stale);
     names.MarkCityNamedAsUsed("stale");
     bytes >> stream;
+    check(&summary_repo == &summary.GetRepository() && summary_repo.GetObjects().size() == 2 &&
+          summary_repo.GetObjects().back().Name.matches("Scout") && summary_repo.GetObjects().back().Icon.empty() &&
+          std::string_view(summary.GetOldRepository().GetDataSetName(summary.GetDataSetCulture())) == "REPLAYDATASET_CULTURE",
+          "summary reader appends to the game repository and rebinds datasets");
     check(old_item.expired(), "reset releases saved Gossip occurrences");
     check(economy.industries.size() == 1 && economy.industries.front().deactivated &&
           economy.HasIndustryOf(2, 1) && economy.GetCorporationName(1, 0) == "Original Co" &&
@@ -4942,6 +4955,168 @@ void archive_trailers(std::istream& in) {
     std::cout << "Matched " << raw.size() << " tutorial and achievement bytes.\n";
 }
 
+void summary_records() {
+    Fixture f;
+    using Shared = GameCore::Shared::GameSummaryRepository;
+    using Fixed = GameCore::FixedPoint;
+    using enum Shared::CollectionType;
+    Shared shared;
+    check(shared.AddDataSet(nullptr, "", "", false, DATA_TOTAL) == 0 && !shared.GetDataSetCount(),
+          "missing dataset name");
+    auto id = shared.AddDataSet("custom", "key", "", false, DATA_DELTA);
+    check(!id && !shared.AddDataSet("custom", "other", "", true, DATA_TOTAL) &&
+          shared.GetDataSetCount() == 1 && !shared.GetDataSetName(1) && !shared.HasDataSetValues(id),
+          "duplicate and missing datasets");
+    for (auto [player, turn, sample] : Shared::DataSet{{0, 0, 1}, {0, 2, 2}, {0, 2, -3}, {1, 1, 4}})
+        check(shared.SetDataSetValue(id, player, turn, sample), "append shared sample");
+    Fixed value(9);
+    check(!shared.GetDataSetValue(id, 0, 1, value) && value.AsInt() == 9 &&
+          shared.GetDataSetValue(id, 0, 0, value) && value.AsInt() == 1 &&
+          shared.GetDataSetValue(id, 0, 3, value) && value.AsInt() == -3 &&
+          shared.GetDataSetValue(id, 0, 2, value) && value.AsInt() == -3 &&
+          !shared.SetDataSetValue(1, 0, 2, value) && !shared.GetDataSetValue(1, 0, 2, value) &&
+          shared.SumTurnDataForPlayer(id, 0, 2).GetRaw() == 0, "reverse lookup, duplicate turns and player sum");
+
+    // Populate nonempty fields absent from the checkpoint pair.
+    std::stringstream bytes;
+    auto text = [&](const char* name) { MessageStream::WriteString(bytes, name); };
+    text("GAME_SUMMARY");
+    Write(bytes, 3u);
+    Write(bytes, 0u);
+    Write(bytes, 1u);
+    Write(bytes, 32u);
+    Write(bytes, Shared::MomentType::CityFounded);
+    Serialization::Write(bytes, Localization::Lookup("LOC_CITY"));
+    Write(bytes, std::uint16_t(4));
+    Write(bytes, std::uint16_t(9));
+    Write(bytes, 71u);
+    Write(bytes, -3);
+    Write(bytes, 2);
+    Write(bytes, 1u);
+    for (auto field : {32u, 71u, 11u, 12u, 13u, 14u}) Write(bytes, field);
+    Write(bytes, std::uint16_t(4));
+    Write(bytes, true);
+    text("GAME_SUMMARY");
+    text("GAME_SUMMARY");
+    Write(bytes, 0u);
+    Write(bytes, 5u);
+    Write(bytes, 1u);
+    for (auto field : {"City", "Kind", "Name", "Icon"}) text(field);
+    Write(bytes, 0u);
+    Write(bytes, 1u);
+    text("Type");
+    Write(bytes, 7);
+    Write(bytes, 5);
+    Write(bytes, false);
+    Write(bytes, 0);
+    text("Value");
+    text("City");
+    Write(bytes, 1u);
+    text("Score");
+    Write(bytes, 5);
+    text("City");
+    Write(bytes, 1u);
+    Write(bytes, 17);
+    Write(bytes, -5);
+    text("GAME_SUMMARY");
+    GameCore::GameSummary::Repository repo;
+    Serialization::IStream input{bytes, f.defs, {}};
+    input >> shared >> repo;
+    auto* point = repo.GetDataPoint(0);
+    Shared copied_shared(shared);
+    check(copied_shared.GetMomentCount() == 1, "copy includes typed moments");
+    check(bytes.peek() == EOF && !shared.GetDataSetCount() && shared.GetMomentCount() == 1 &&
+          point && !point->ValueNumeric && point->ValueString.matches("Value") &&
+          point->ValueType.c_str() == repo.GetRulesetTypes().front().Type.c_str() &&
+          repo.GetDataSet(0)->Type.c_str() == point->ValueType.c_str(), "summary replacement and string pool");
+    std::ostringstream result;
+    Serialization::OStream output{result, f.defs, {}};
+    output << shared << repo;
+    check(result.view() == bytes.view(), "nonempty summary moment, plot, rule, point and set");
+    int y = 33;
+    check(point->AdjustValue(-4) == -4 && point->AdjustValue(9) == 5 &&
+          !repo.GetDataPoint(-1) && !repo.GetDataPoint(1) && !repo.GetDataSet(-1) &&
+          !repo.GetDataSetValue(0, 8, y) && y == 33 && !repo.AdjustDataSetValue(2, 8, 3, y) && y == 33 &&
+          repo.SetDataSetValue(0, 17, 2) && repo.AdjustDataSetValue(0, 6, 3) &&
+          repo.AdjustDataSetValue(0, 17, -6, y) && y == -4 && repo.GetDataSet(0)->Values.front().first == 6 &&
+          repo.GetDataSetValue(0, 6, y) && y == 3 && !repo.SetDataSetValue(-1, 0, 0),
+          "numeric edits and sorted dataset insert, adjust and overwrite");
+    check(repo.CreateObject("City", GameCore::PlayerTypes(1), "Name", {}, 7, nullptr, "") == 6 &&
+          repo.FindObject(6)->Name.matches("Name") && !repo.FindObject(7), "continued object numbering");
+    GameCore::GameSummary::Object copy(*repo.FindObject(6));
+    GameCore::GameSummary::DataSet moved;
+    GameCore::GameSummary::DataPoint assigned;
+    moved = GameCore::GameSummary::DataSet(*repo.GetDataSet(0));
+    assigned = GameCore::GameSummary::DataPoint(*point);
+    check(copy.Id == 6 && moved.Values.size() == 2 && assigned.ValueNumeric.Get() == 5, "repository value copies");
+    for (auto offset : {4u, 16u}) {
+        auto corrupt = result.str();
+        corrupt[offset] ^= 1;
+        std::istringstream invalid(corrupt);
+        Serialization::IStream bad{invalid, f.defs, {}};
+        try {
+            bad >> shared;
+            throw std::logic_error("unsupported summary accepted");
+        } catch (const std::runtime_error&) {
+            check(shared.GetMomentCount() == 1, "summary header rejection precedes mutation");
+        }
+    }
+    std::istringstream short_input(result.str().substr(0, result.view().size() - 1));
+    Serialization::IStream truncated{short_input, f.defs, {}};
+    try {
+        truncated >> shared >> repo;
+        throw std::logic_error("short summary accepted");
+    } catch (const std::runtime_error&) {
+        check(short_input.fail() && repo.GetDataSets().size() == 2, "summary appends before short trailer");
+    }
+}
+
+void archived_summary(std::istream& in, Fixture& f) {
+    constexpr std::streamoff begin = 76405580, split = 78130565, end = 80653714;
+    in.clear();
+    in.seekg(begin);
+    GameCore::GameSummary::Instance summary(nullptr);
+    Serialization::IStream input{in, f.defs, {}};
+    input >> summary;
+    const auto& shared = summary.GetOldRepository();
+    const std::array<unsigned, 18> references{
+        summary.GetDataSetCulture(), summary.GetDataSetTotalGold(), summary.GetDataSetTotalCitiesBuilt(),
+        summary.GetDataSetTotalDistrictsBuilt(), summary.GetDataSetTotalWondersBuilt(),
+        summary.GetDataSetTotalBuildingsBuilt(), summary.GetDataSetTotalCitiesCaptured(),
+        summary.GetDataSetTotalCitiesLost(), summary.GetDataSetTotalCitiesDestroyed(),
+        summary.GetDataSetTotalWarsDeclared(), summary.GetDataSetTotalWarsAgainstPlayer(),
+        summary.GetDataSetTotalWarsWon(), summary.GetDataSetTotalCombats(), summary.GetDataSetTotalUnitsDestroyed(),
+        summary.GetDataSetTotalPlayerUnitsDestroyed(), summary.GetDataSetTotalReligionsFounded(),
+        summary.GetDataSetTotalPantheonsFounded(), summary.GetDataSetGreatPeopleEarned()};
+    check(references == std::array<unsigned, 18>{3, 16, 4, 12, 17, 5, 22, 20, 2, 6, 9, 23, 7, 19, 13, 18, 21, 11},
+          "checkpoint-203 dataset indices rebound by name");
+    auto& repo = summary.GetRepository();
+    check(in.tellg() == end && shared.GetDataSetCount() == 24 && !shared.GetMomentCount() &&
+          shared.HasDataSetValues(3) && shared.GetDataSetValues(3).size() == 21703 &&
+          summary.SumTurnDataForPlayer(GameCore::PlayerTypes(0), 592, summary.GetDataSetCulture()).GetRaw() == 11492409,
+          "checkpoint-203 shared summary through turn 592");
+    int gold = 0;
+    check(repo.GetObjects().size() == 379 && repo.GetDataPoints().size() == 399 && repo.GetDataSets().size() == 1003 &&
+          repo.FindObject(379)->Name.matches("LOC_RELIGION_HINDUISM") && repo.GetDataPoint(0)->ValueNumeric.Get() == 31 &&
+          repo.GetDataSet(0)->Id.matches("PlayerGoldPerTurn") && repo.GetDataSetValue(0, 592, gold) && gold == 5468,
+          "checkpoint-203 object, point and per-turn lookup");
+    std::string raw(end - begin, 0);
+    in.seekg(begin);
+    in.read(raw.data(), raw.size());
+    std::ostringstream out;
+    Serialization::OStream output{out, f.defs, {}};
+    output << summary;
+    if (out.view() != raw) {
+        auto diff = std::ranges::mismatch(out.view(), raw);
+        throw std::runtime_error("summary mismatch at " + std::to_string(begin + (diff.in1 - out.view().begin())) +
+                                 " length " + std::to_string(out.view().size()));
+    }
+    out.str("");
+    output << shared;
+    check(out.view() == std::string_view(raw).substr(4, split - begin - 4), "shared summary boundary");
+    std::cout << "Matched " << raw.size() << " GameSummary bytes at " << begin << ".\n";
+}
+
 void archived_victory(std::istream& in, Fixture& f, std::streamoff offset) {
     stream_definitions(f);
     Elimination::World host{f.transfers, f};
@@ -4997,6 +5172,7 @@ void archive(const char* path, bool current, const char* catalog = nullptr, cons
     in.read(prefix.data(), size);
     if (current) {
         check(out.str() == prefix, "current context and game prefix round trip");
+        archived_summary(in, f);
         archived_heroes_societies(in, f);
         archived_people_religion(in, f);
         archived_quests(in, f);
@@ -5034,6 +5210,12 @@ int main(int argc, char** argv) try {
         map_prefix();
         return 0;
     }
+    if (argc == 3 && std::string_view(argv[1]) == "--summary") {
+        Fixture f;
+        std::ifstream in(argv[2], std::ios::binary);
+        archived_summary(in, f);
+        return 0;
+    }
     if (argc == 3 && std::string_view(argv[1]) == "--congress") {
         archived_congress(argv[2]);
         return 0;
@@ -5065,6 +5247,7 @@ int main(int argc, char** argv) try {
     instance_destruction();
     lifecycle();
     rules();
+    summary_records();
     victory_manager();
     player_bindings();
     handoff();

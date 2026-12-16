@@ -390,6 +390,7 @@ set_source_files_properties(
     src/Serialization/GameStatsErasStream.cpp
     src/Serialization/CongressStream.cpp
     src/Serialization/GameStream.cpp
+    src/Serialization/GameSummaryStream.cpp
     src/Serialization/GlobalAiStream.cpp
     src/Serialization/KnowledgeStream.cpp
     src/Serialization/CivKnowledgeStream.cpp

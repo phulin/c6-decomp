@@ -1,3 +1,4 @@
+#include "GameCore/GameSummary/Instance.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
@@ -964,6 +965,7 @@ void Game::CreateComponents() {
     victory = service("VictoryManager");
     analysis = service("Analysis");
     summary = service("GameSummary");
+    if (!m_pkGameSummary) m_pkGameSummary = new GameCore::GameSummary::Instance(this);
     manager.CreateComponents();
 }
 

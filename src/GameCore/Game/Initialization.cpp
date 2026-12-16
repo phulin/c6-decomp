@@ -23,6 +23,7 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/GameSummary/Instance.hpp"
 #include "GameCore/District/Pillage.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/GameStream.hpp"
@@ -1046,6 +1047,7 @@ bool Initializer::InitializeGame() {
     effects.Run(Step::combat);
     if (victory) victory->Initialize();
     else effects.Run(Step::victory_manager);
+    if (components && components->HasGameSummary()) components->EditGameSummary().Initialize();
     effects.Run(Step::game_summary);
     effects.Run(Step::subscribe_lua);
     InitializeComponents();

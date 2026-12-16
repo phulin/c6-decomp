@@ -1,2015 +1,106 @@
+#include <map>
+#include <string_view>
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/GameSummary/Instance.hpp"
 #include "GameCore/Map/Signal.hpp"
 
 namespace GameCore::GameSummary {
 
-// XP2 pending 0x2645830
+// Linux XP2 RVA 0x2645830
 GameCore::GameSummary::Repository & Instance::EditRepository() {
-    /* XP2 assembly
-    0x2645830: lea    rax,[rdi+0x90]
-    0x2645837: ret
-    */
-    xp2::unimplemented(0x2645830);
+    return m_Repository;
 }
 
-// XP2 pending 0x2a1f6b0
+// Linux XP2 RVA 0x2a1f6b0
 void Instance::InternalUpdateDataSetReferences(bool bFullCreate) {
-    /* XP2 assembly
-    0x2a1f6b0: push   rbp
-    0x2a1f6b1: push   r15
-    0x2a1f6b3: push   r14
-    0x2a1f6b5: push   r13
-    0x2a1f6b7: push   r12
-    0x2a1f6b9: push   rbx
-    0x2a1f6ba: sub    rsp,0xca8
-    0x2a1f6c1: mov    r14d,esi
-    0x2a1f6c4: mov    r13,rdi
-    0x2a1f6c7: pcmpeqd xmm0,xmm0
-    0x2a1f6cb: movdqu XMMWORD PTR [r13+0x60],xmm0
-    0x2a1f6d1: movdqu XMMWORD PTR [r13+0x50],xmm0
-    0x2a1f6d7: movdqu XMMWORD PTR [r13+0x40],xmm0
-    0x2a1f6dd: movdqu XMMWORD PTR [r13+0x30],xmm0
-    0x2a1f6e3: movdqu XMMWORD PTR [r13+0x20],xmm0
-    0x2a1f6e9: movdqu XMMWORD PTR [r13+0x10],xmm0
-    0x2a1f6ef: pxor   xmm0,xmm0
-    0x2a1f6f3: movdqa XMMWORD PTR [rsp+0x10],xmm0
-    0x2a1f6f9: mov    QWORD PTR [rsp+0x20],0x0
-    0x2a1f702: lea    rbx,[rip+0x534c26]        # 2f5432f <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x6f>
-    0x2a1f709: mov    rdi,rbx
-    0x2a1f70c: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1f711: lea    rdi,[rsp+0x10]
-    0x2a1f716: mov    rsi,rbx
-    0x2a1f719: mov    rdx,rax
-    0x2a1f71c: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1f721: lea    rbx,[r13+0x10]
-    0x2a1f725: mov    rdi,rsp
-    0x2a1f728: lea    rsi,[rsp+0x10]
-    0x2a1f72d: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a1f732: mov    QWORD PTR [rsp+0x340],rax
-    0x2a1f73a: mov    QWORD PTR [rsp+0x348],rbx
-    0x2a1f742: lea    r15,[rsp+0x350]
-    0x2a1f74a: pxor   xmm0,xmm0
-    0x2a1f74e: movdqu XMMWORD PTR [rsp+0x350],xmm0
-    0x2a1f757: mov    QWORD PTR [rsp+0x360],0x0
-    0x2a1f763: lea    rbx,[rip+0x534bc5]        # 2f5432f <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x6f>
-    0x2a1f76a: mov    rdi,rbx
-    0x2a1f76d: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1f772: mov    rdi,r15
-    0x2a1f775: mov    rsi,rbx
-    0x2a1f778: mov    rdx,rax
-    0x2a1f77b: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1f780: lea    r12,[rsp+0x368]
-    0x2a1f788: pxor   xmm0,xmm0
-    0x2a1f78c: movdqu XMMWORD PTR [rsp+0x368],xmm0
-    0x2a1f795: mov    QWORD PTR [rsp+0x378],0x0
-    0x2a1f7a1: lea    rbp,[rip+0x534b9d]        # 2f54345 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x85>
-    0x2a1f7a8: mov    rdi,rbp
-    0x2a1f7ab: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1f7b0: mov    rdi,r12
-    0x2a1f7b3: mov    rsi,rbp
-    0x2a1f7b6: mov    rdx,rax
-    0x2a1f7b9: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1f7be: lea    rbp,[rsp+0x380]
-    0x2a1f7c6: pxor   xmm0,xmm0
-    0x2a1f7ca: movdqu XMMWORD PTR [rsp+0x380],xmm0
-    0x2a1f7d3: mov    QWORD PTR [rsp+0x390],0x0
-    0x2a1f7df: lea    rbx,[rip+0x3dd56c]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a1f7e6: mov    rdi,rbx
-    0x2a1f7e9: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1f7ee: mov    rdi,rbp
-    0x2a1f7f1: mov    rsi,rbx
-    0x2a1f7f4: mov    rdx,rax
-    0x2a1f7f7: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1f7fc: mov    BYTE PTR [rsp+0x398],0x1
-    0x2a1f804: mov    DWORD PTR [rsp+0x39c],0x1
-    0x2a1f80f: pxor   xmm0,xmm0
-    0x2a1f813: movdqa XMMWORD PTR [rsp+0x310],xmm0
-    0x2a1f81c: mov    QWORD PTR [rsp+0x320],0x0
-    0x2a1f828: lea    rbx,[rip+0x534b33]        # 2f54362 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0xa2>
-    0x2a1f82f: mov    rdi,rbx
-    0x2a1f832: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1f837: lea    rdi,[rsp+0x310]
-    0x2a1f83f: mov    rsi,rbx
-    0x2a1f842: mov    rdx,rax
-    0x2a1f845: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1f84a: lea    rbx,[r13+0x14]
-    0x2a1f84e: mov    rdi,rsp
-    0x2a1f851: lea    rsi,[rsp+0x310]
-    0x2a1f859: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a1f85e: mov    QWORD PTR [rsp+0x3a0],rax
-    0x2a1f866: mov    QWORD PTR [rsp+0x3a8],rbx
-    0x2a1f86e: lea    r15,[rsp+0x3b0]
-    0x2a1f876: pxor   xmm0,xmm0
-    0x2a1f87a: movdqu XMMWORD PTR [rsp+0x3b0],xmm0
-    0x2a1f883: mov    QWORD PTR [rsp+0x3c0],0x0
-    0x2a1f88f: lea    rbx,[rip+0x534acc]        # 2f54362 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0xa2>
-    0x2a1f896: mov    rdi,rbx
-    0x2a1f899: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1f89e: mov    rdi,r15
-    0x2a1f8a1: mov    rsi,rbx
-    0x2a1f8a4: mov    rdx,rax
-    0x2a1f8a7: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1f8ac: lea    r12,[rsp+0x3c8]
-    0x2a1f8b4: pxor   xmm0,xmm0
-    0x2a1f8b8: movdqu XMMWORD PTR [rsp+0x3c8],xmm0
-    0x2a1f8c1: mov    QWORD PTR [rsp+0x3d8],0x0
-    0x2a1f8cd: lea    rbp,[rip+0x534aa6]        # 2f5437a <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0xba>
-    0x2a1f8d4: mov    rdi,rbp
-    0x2a1f8d7: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1f8dc: mov    rdi,r12
-    0x2a1f8df: mov    rsi,rbp
-    0x2a1f8e2: mov    rdx,rax
-    0x2a1f8e5: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1f8ea: lea    rbp,[rsp+0x3e0]
-    0x2a1f8f2: pxor   xmm0,xmm0
-    0x2a1f8f6: movdqu XMMWORD PTR [rsp+0x3e0],xmm0
-    0x2a1f8ff: mov    QWORD PTR [rsp+0x3f0],0x0
-    0x2a1f90b: lea    rbx,[rip+0x3dd440]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a1f912: mov    rdi,rbx
-    0x2a1f915: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1f91a: mov    rdi,rbp
-    0x2a1f91d: mov    rsi,rbx
-    0x2a1f920: mov    rdx,rax
-    0x2a1f923: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1f928: mov    BYTE PTR [rsp+0x3f8],0x1
-    0x2a1f930: mov    DWORD PTR [rsp+0x3fc],0x1
-    0x2a1f93b: pxor   xmm0,xmm0
-    0x2a1f93f: movdqa XMMWORD PTR [rsp+0x2f0],xmm0
-    0x2a1f948: mov    QWORD PTR [rsp+0x300],0x0
-    0x2a1f954: lea    rbx,[rip+0x534a39]        # 2f54394 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0xd4>
-    0x2a1f95b: mov    rdi,rbx
-    0x2a1f95e: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1f963: lea    rdi,[rsp+0x2f0]
-    0x2a1f96b: mov    rsi,rbx
-    0x2a1f96e: mov    rdx,rax
-    0x2a1f971: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1f976: lea    rbx,[r13+0x18]
-    0x2a1f97a: mov    rdi,rsp
-    0x2a1f97d: lea    rsi,[rsp+0x2f0]
-    0x2a1f985: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a1f98a: mov    QWORD PTR [rsp+0x400],rax
-    0x2a1f992: mov    QWORD PTR [rsp+0x408],rbx
-    0x2a1f99a: lea    r15,[rsp+0x410]
-    0x2a1f9a2: pxor   xmm0,xmm0
-    0x2a1f9a6: movdqu XMMWORD PTR [rsp+0x410],xmm0
-    0x2a1f9af: mov    QWORD PTR [rsp+0x420],0x0
-    0x2a1f9bb: lea    rbx,[rip+0x5349d2]        # 2f54394 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0xd4>
-    0x2a1f9c2: mov    rdi,rbx
-    0x2a1f9c5: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1f9ca: mov    rdi,r15
-    0x2a1f9cd: mov    rsi,rbx
-    0x2a1f9d0: mov    rdx,rax
-    0x2a1f9d3: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1f9d8: lea    r12,[rsp+0x428]
-    0x2a1f9e0: pxor   xmm0,xmm0
-    0x2a1f9e4: movdqu XMMWORD PTR [rsp+0x428],xmm0
-    0x2a1f9ed: mov    QWORD PTR [rsp+0x438],0x0
-    0x2a1f9f9: lea    rbp,[rip+0x5349b3]        # 2f543b3 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0xf3>
-    0x2a1fa00: mov    rdi,rbp
-    0x2a1fa03: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fa08: mov    rdi,r12
-    0x2a1fa0b: mov    rsi,rbp
-    0x2a1fa0e: mov    rdx,rax
-    0x2a1fa11: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fa16: lea    rbp,[rsp+0x440]
-    0x2a1fa1e: pxor   xmm0,xmm0
-    0x2a1fa22: movdqu XMMWORD PTR [rsp+0x440],xmm0
-    0x2a1fa2b: mov    QWORD PTR [rsp+0x450],0x0
-    0x2a1fa37: lea    rbx,[rip+0x3dd314]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a1fa3e: mov    rdi,rbx
-    0x2a1fa41: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fa46: mov    rdi,rbp
-    0x2a1fa49: mov    rsi,rbx
-    0x2a1fa4c: mov    rdx,rax
-    0x2a1fa4f: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fa54: mov    BYTE PTR [rsp+0x458],0x1
-    0x2a1fa5c: mov    DWORD PTR [rsp+0x45c],0x2
-    0x2a1fa67: pxor   xmm0,xmm0
-    0x2a1fa6b: movdqa XMMWORD PTR [rsp+0x2d0],xmm0
-    0x2a1fa74: mov    QWORD PTR [rsp+0x2e0],0x0
-    0x2a1fa80: lea    rbx,[rip+0x534950]        # 2f543d7 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x117>
-    0x2a1fa87: mov    rdi,rbx
-    0x2a1fa8a: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fa8f: lea    rdi,[rsp+0x2d0]
-    0x2a1fa97: mov    rsi,rbx
-    0x2a1fa9a: mov    rdx,rax
-    0x2a1fa9d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1faa2: lea    rbx,[r13+0x1c]
-    0x2a1faa6: mov    rdi,rsp
-    0x2a1faa9: lea    rsi,[rsp+0x2d0]
-    0x2a1fab1: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a1fab6: mov    QWORD PTR [rsp+0x460],rax
-    0x2a1fabe: mov    QWORD PTR [rsp+0x468],rbx
-    0x2a1fac6: lea    r15,[rsp+0x470]
-    0x2a1face: pxor   xmm0,xmm0
-    0x2a1fad2: movdqu XMMWORD PTR [rsp+0x470],xmm0
-    0x2a1fadb: mov    QWORD PTR [rsp+0x480],0x0
-    0x2a1fae7: lea    rbx,[rip+0x5348e9]        # 2f543d7 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x117>
-    0x2a1faee: mov    rdi,rbx
-    0x2a1faf1: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1faf6: mov    rdi,r15
-    0x2a1faf9: mov    rsi,rbx
-    0x2a1fafc: mov    rdx,rax
-    0x2a1faff: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fb04: lea    r12,[rsp+0x488]
-    0x2a1fb0c: pxor   xmm0,xmm0
-    0x2a1fb10: movdqu XMMWORD PTR [rsp+0x488],xmm0
-    0x2a1fb19: mov    QWORD PTR [rsp+0x498],0x0
-    0x2a1fb25: lea    rbp,[rip+0x5348cd]        # 2f543f9 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x139>
-    0x2a1fb2c: mov    rdi,rbp
-    0x2a1fb2f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fb34: mov    rdi,r12
-    0x2a1fb37: mov    rsi,rbp
-    0x2a1fb3a: mov    rdx,rax
-    0x2a1fb3d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fb42: lea    rbp,[rsp+0x4a0]
-    0x2a1fb4a: pxor   xmm0,xmm0
-    0x2a1fb4e: movdqu XMMWORD PTR [rsp+0x4a0],xmm0
-    0x2a1fb57: mov    QWORD PTR [rsp+0x4b0],0x0
-    0x2a1fb63: lea    rbx,[rip+0x3dd1e8]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a1fb6a: mov    rdi,rbx
-    0x2a1fb6d: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fb72: mov    rdi,rbp
-    0x2a1fb75: mov    rsi,rbx
-    0x2a1fb78: mov    rdx,rax
-    0x2a1fb7b: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fb80: mov    BYTE PTR [rsp+0x4b8],0x1
-    0x2a1fb88: mov    DWORD PTR [rsp+0x4bc],0x2
-    0x2a1fb93: pxor   xmm0,xmm0
-    0x2a1fb97: movdqa XMMWORD PTR [rsp+0x2b0],xmm0
-    0x2a1fba0: mov    QWORD PTR [rsp+0x2c0],0x0
-    0x2a1fbac: lea    rbx,[rip+0x534865]        # 2f54418 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x158>
-    0x2a1fbb3: mov    rdi,rbx
-    0x2a1fbb6: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fbbb: lea    rdi,[rsp+0x2b0]
-    0x2a1fbc3: mov    rsi,rbx
-    0x2a1fbc6: mov    rdx,rax
-    0x2a1fbc9: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fbce: lea    rbx,[r13+0x20]
-    0x2a1fbd2: mov    rdi,rsp
-    0x2a1fbd5: lea    rsi,[rsp+0x2b0]
-    0x2a1fbdd: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a1fbe2: mov    QWORD PTR [rsp+0x4c0],rax
-    0x2a1fbea: mov    QWORD PTR [rsp+0x4c8],rbx
-    0x2a1fbf2: lea    r15,[rsp+0x4d0]
-    0x2a1fbfa: pxor   xmm0,xmm0
-    0x2a1fbfe: movdqu XMMWORD PTR [rsp+0x4d0],xmm0
-    0x2a1fc07: mov    QWORD PTR [rsp+0x4e0],0x0
-    0x2a1fc13: lea    rbx,[rip+0x5347fe]        # 2f54418 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x158>
-    0x2a1fc1a: mov    rdi,rbx
-    0x2a1fc1d: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fc22: mov    rdi,r15
-    0x2a1fc25: mov    rsi,rbx
-    0x2a1fc28: mov    rdx,rax
-    0x2a1fc2b: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fc30: lea    r12,[rsp+0x4e8]
-    0x2a1fc38: pxor   xmm0,xmm0
-    0x2a1fc3c: movdqu XMMWORD PTR [rsp+0x4e8],xmm0
-    0x2a1fc45: mov    QWORD PTR [rsp+0x4f8],0x0
-    0x2a1fc51: lea    rbp,[rip+0x5347e0]        # 2f54438 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x178>
-    0x2a1fc58: mov    rdi,rbp
-    0x2a1fc5b: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fc60: mov    rdi,r12
-    0x2a1fc63: mov    rsi,rbp
-    0x2a1fc66: mov    rdx,rax
-    0x2a1fc69: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fc6e: lea    rbp,[rsp+0x500]
-    0x2a1fc76: pxor   xmm0,xmm0
-    0x2a1fc7a: movdqu XMMWORD PTR [rsp+0x500],xmm0
-    0x2a1fc83: mov    QWORD PTR [rsp+0x510],0x0
-    0x2a1fc8f: lea    rbx,[rip+0x3dd0bc]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a1fc96: mov    rdi,rbx
-    0x2a1fc99: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fc9e: mov    rdi,rbp
-    0x2a1fca1: mov    rsi,rbx
-    0x2a1fca4: mov    rdx,rax
-    0x2a1fca7: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fcac: mov    BYTE PTR [rsp+0x518],0x1
-    0x2a1fcb4: mov    DWORD PTR [rsp+0x51c],0x2
-    0x2a1fcbf: pxor   xmm0,xmm0
-    0x2a1fcc3: movdqa XMMWORD PTR [rsp+0x290],xmm0
-    0x2a1fccc: mov    QWORD PTR [rsp+0x2a0],0x0
-    0x2a1fcd8: lea    rbx,[rip+0x534776]        # 2f54455 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x195>
-    0x2a1fcdf: mov    rdi,rbx
-    0x2a1fce2: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fce7: lea    rdi,[rsp+0x290]
-    0x2a1fcef: mov    rsi,rbx
-    0x2a1fcf2: mov    rdx,rax
-    0x2a1fcf5: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fcfa: lea    rbx,[r13+0x24]
-    0x2a1fcfe: mov    rdi,rsp
-    0x2a1fd01: lea    rsi,[rsp+0x290]
-    0x2a1fd09: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a1fd0e: mov    QWORD PTR [rsp+0x520],rax
-    0x2a1fd16: mov    QWORD PTR [rsp+0x528],rbx
-    0x2a1fd1e: lea    r15,[rsp+0x530]
-    0x2a1fd26: pxor   xmm0,xmm0
-    0x2a1fd2a: movdqu XMMWORD PTR [rsp+0x530],xmm0
-    0x2a1fd33: mov    QWORD PTR [rsp+0x540],0x0
-    0x2a1fd3f: lea    rbx,[rip+0x53470f]        # 2f54455 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x195>
-    0x2a1fd46: mov    rdi,rbx
-    0x2a1fd49: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fd4e: mov    rdi,r15
-    0x2a1fd51: mov    rsi,rbx
-    0x2a1fd54: mov    rdx,rax
-    0x2a1fd57: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fd5c: lea    r12,[rsp+0x548]
-    0x2a1fd64: pxor   xmm0,xmm0
-    0x2a1fd68: movdqu XMMWORD PTR [rsp+0x548],xmm0
-    0x2a1fd71: mov    QWORD PTR [rsp+0x558],0x0
-    0x2a1fd7d: lea    rbp,[rip+0x5346f3]        # 2f54477 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x1b7>
-    0x2a1fd84: mov    rdi,rbp
-    0x2a1fd87: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fd8c: mov    rdi,r12
-    0x2a1fd8f: mov    rsi,rbp
-    0x2a1fd92: mov    rdx,rax
-    0x2a1fd95: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fd9a: lea    rbp,[rsp+0x560]
-    0x2a1fda2: pxor   xmm0,xmm0
-    0x2a1fda6: movdqu XMMWORD PTR [rsp+0x560],xmm0
-    0x2a1fdaf: mov    QWORD PTR [rsp+0x570],0x0
-    0x2a1fdbb: lea    rbx,[rip+0x3dcf90]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a1fdc2: mov    rdi,rbx
-    0x2a1fdc5: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fdca: mov    rdi,rbp
-    0x2a1fdcd: mov    rsi,rbx
-    0x2a1fdd0: mov    rdx,rax
-    0x2a1fdd3: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fdd8: mov    BYTE PTR [rsp+0x578],0x1
-    0x2a1fde0: mov    DWORD PTR [rsp+0x57c],0x2
-    0x2a1fdeb: pxor   xmm0,xmm0
-    0x2a1fdef: movdqa XMMWORD PTR [rsp+0x270],xmm0
-    0x2a1fdf8: mov    QWORD PTR [rsp+0x280],0x0
-    0x2a1fe04: lea    rbx,[rip+0x53468b]        # 2f54496 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x1d6>
-    0x2a1fe0b: mov    rdi,rbx
-    0x2a1fe0e: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fe13: lea    rdi,[rsp+0x270]
-    0x2a1fe1b: mov    rsi,rbx
-    0x2a1fe1e: mov    rdx,rax
-    0x2a1fe21: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fe26: lea    rbx,[r13+0x28]
-    0x2a1fe2a: mov    rdi,rsp
-    0x2a1fe2d: lea    rsi,[rsp+0x270]
-    0x2a1fe35: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a1fe3a: mov    QWORD PTR [rsp+0x580],rax
-    0x2a1fe42: mov    QWORD PTR [rsp+0x588],rbx
-    0x2a1fe4a: lea    r15,[rsp+0x590]
-    0x2a1fe52: pxor   xmm0,xmm0
-    0x2a1fe56: movdqu XMMWORD PTR [rsp+0x590],xmm0
-    0x2a1fe5f: mov    QWORD PTR [rsp+0x5a0],0x0
-    0x2a1fe6b: lea    rbx,[rip+0x534624]        # 2f54496 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x1d6>
-    0x2a1fe72: mov    rdi,rbx
-    0x2a1fe75: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fe7a: mov    rdi,r15
-    0x2a1fe7d: mov    rsi,rbx
-    0x2a1fe80: mov    rdx,rax
-    0x2a1fe83: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fe88: lea    r12,[rsp+0x5a8]
-    0x2a1fe90: pxor   xmm0,xmm0
-    0x2a1fe94: movdqu XMMWORD PTR [rsp+0x5a8],xmm0
-    0x2a1fe9d: mov    QWORD PTR [rsp+0x5b8],0x0
-    0x2a1fea9: lea    rbp,[rip+0x534608]        # 2f544b8 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x1f8>
-    0x2a1feb0: mov    rdi,rbp
-    0x2a1feb3: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1feb8: mov    rdi,r12
-    0x2a1febb: mov    rsi,rbp
-    0x2a1febe: mov    rdx,rax
-    0x2a1fec1: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fec6: lea    rbp,[rsp+0x5c0]
-    0x2a1fece: pxor   xmm0,xmm0
-    0x2a1fed2: movdqu XMMWORD PTR [rsp+0x5c0],xmm0
-    0x2a1fedb: mov    QWORD PTR [rsp+0x5d0],0x0
-    0x2a1fee7: lea    rbx,[rip+0x3dce64]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a1feee: mov    rdi,rbx
-    0x2a1fef1: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1fef6: mov    rdi,rbp
-    0x2a1fef9: mov    rsi,rbx
-    0x2a1fefc: mov    rdx,rax
-    0x2a1feff: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1ff04: mov    BYTE PTR [rsp+0x5d8],0x1
-    0x2a1ff0c: mov    DWORD PTR [rsp+0x5dc],0x2
-    0x2a1ff17: pxor   xmm0,xmm0
-    0x2a1ff1b: movdqa XMMWORD PTR [rsp+0x250],xmm0
-    0x2a1ff24: mov    QWORD PTR [rsp+0x260],0x0
-    0x2a1ff30: lea    rbx,[rip+0x5345a6]        # 2f544dd <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x21d>
-    0x2a1ff37: mov    rdi,rbx
-    0x2a1ff3a: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1ff3f: lea    rdi,[rsp+0x250]
-    0x2a1ff47: mov    rsi,rbx
-    0x2a1ff4a: mov    rdx,rax
-    0x2a1ff4d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1ff52: lea    rbx,[r13+0x2c]
-    0x2a1ff56: mov    rdi,rsp
-    0x2a1ff59: lea    rsi,[rsp+0x250]
-    0x2a1ff61: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a1ff66: mov    QWORD PTR [rsp+0x5e0],rax
-    0x2a1ff6e: mov    QWORD PTR [rsp+0x5e8],rbx
-    0x2a1ff76: lea    r15,[rsp+0x5f0]
-    0x2a1ff7e: pxor   xmm0,xmm0
-    0x2a1ff82: movdqu XMMWORD PTR [rsp+0x5f0],xmm0
-    0x2a1ff8b: mov    QWORD PTR [rsp+0x600],0x0
-    0x2a1ff97: lea    rbx,[rip+0x53453f]        # 2f544dd <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x21d>
-    0x2a1ff9e: mov    rdi,rbx
-    0x2a1ffa1: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1ffa6: mov    rdi,r15
-    0x2a1ffa9: mov    rsi,rbx
-    0x2a1ffac: mov    rdx,rax
-    0x2a1ffaf: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1ffb4: lea    r12,[rsp+0x608]
-    0x2a1ffbc: pxor   xmm0,xmm0
-    0x2a1ffc0: movdqu XMMWORD PTR [rsp+0x608],xmm0
-    0x2a1ffc9: mov    QWORD PTR [rsp+0x618],0x0
-    0x2a1ffd5: lea    rbp,[rip+0x53451f]        # 2f544fb <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x23b>
-    0x2a1ffdc: mov    rdi,rbp
-    0x2a1ffdf: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a1ffe4: mov    rdi,r12
-    0x2a1ffe7: mov    rsi,rbp
-    0x2a1ffea: mov    rdx,rax
-    0x2a1ffed: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a1fff2: lea    rbp,[rsp+0x620]
-    0x2a1fffa: pxor   xmm0,xmm0
-    0x2a1fffe: movdqu XMMWORD PTR [rsp+0x620],xmm0
-    0x2a20007: mov    QWORD PTR [rsp+0x630],0x0
-    0x2a20013: lea    rbx,[rip+0x3dcd38]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a2001a: mov    rdi,rbx
-    0x2a2001d: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20022: mov    rdi,rbp
-    0x2a20025: mov    rsi,rbx
-    0x2a20028: mov    rdx,rax
-    0x2a2002b: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20030: mov    BYTE PTR [rsp+0x638],0x1
-    0x2a20038: mov    DWORD PTR [rsp+0x63c],0x2
-    0x2a20043: pxor   xmm0,xmm0
-    0x2a20047: movdqa XMMWORD PTR [rsp+0x230],xmm0
-    0x2a20050: mov    QWORD PTR [rsp+0x240],0x0
-    0x2a2005c: lea    rbx,[rip+0x5344b9]        # 2f5451c <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x25c>
-    0x2a20063: mov    rdi,rbx
-    0x2a20066: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a2006b: lea    rdi,[rsp+0x230]
-    0x2a20073: mov    rsi,rbx
-    0x2a20076: mov    rdx,rax
-    0x2a20079: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2007e: lea    rbx,[r13+0x30]
-    0x2a20082: mov    rdi,rsp
-    0x2a20085: lea    rsi,[rsp+0x230]
-    0x2a2008d: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a20092: mov    QWORD PTR [rsp+0x640],rax
-    0x2a2009a: mov    QWORD PTR [rsp+0x648],rbx
-    0x2a200a2: lea    r15,[rsp+0x650]
-    0x2a200aa: pxor   xmm0,xmm0
-    0x2a200ae: movdqu XMMWORD PTR [rsp+0x650],xmm0
-    0x2a200b7: mov    QWORD PTR [rsp+0x660],0x0
-    0x2a200c3: lea    rbx,[rip+0x534452]        # 2f5451c <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x25c>
-    0x2a200ca: mov    rdi,rbx
-    0x2a200cd: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a200d2: mov    rdi,r15
-    0x2a200d5: mov    rsi,rbx
-    0x2a200d8: mov    rdx,rax
-    0x2a200db: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a200e0: lea    r12,[rsp+0x668]
-    0x2a200e8: pxor   xmm0,xmm0
-    0x2a200ec: movdqu XMMWORD PTR [rsp+0x668],xmm0
-    0x2a200f5: mov    QWORD PTR [rsp+0x678],0x0
-    0x2a20101: lea    rbp,[rip+0x534437]        # 2f5453f <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x27f>
-    0x2a20108: mov    rdi,rbp
-    0x2a2010b: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20110: mov    rdi,r12
-    0x2a20113: mov    rsi,rbp
-    0x2a20116: mov    rdx,rax
-    0x2a20119: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2011e: lea    rbp,[rsp+0x680]
-    0x2a20126: pxor   xmm0,xmm0
-    0x2a2012a: movdqu XMMWORD PTR [rsp+0x680],xmm0
-    0x2a20133: mov    QWORD PTR [rsp+0x690],0x0
-    0x2a2013f: lea    rbx,[rip+0x3dcc0c]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a20146: mov    rdi,rbx
-    0x2a20149: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a2014e: mov    rdi,rbp
-    0x2a20151: mov    rsi,rbx
-    0x2a20154: mov    rdx,rax
-    0x2a20157: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2015c: mov    BYTE PTR [rsp+0x698],0x1
-    0x2a20164: mov    DWORD PTR [rsp+0x69c],0x2
-    0x2a2016f: pxor   xmm0,xmm0
-    0x2a20173: movdqa XMMWORD PTR [rsp+0x210],xmm0
-    0x2a2017c: mov    QWORD PTR [rsp+0x220],0x0
-    0x2a20188: lea    rbx,[rip+0x5343dc]        # 2f5456b <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x2ab>
-    0x2a2018f: mov    rdi,rbx
-    0x2a20192: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20197: lea    rdi,[rsp+0x210]
-    0x2a2019f: mov    rsi,rbx
-    0x2a201a2: mov    rdx,rax
-    0x2a201a5: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a201aa: lea    rbx,[r13+0x34]
-    0x2a201ae: mov    rdi,rsp
-    0x2a201b1: lea    rsi,[rsp+0x210]
-    0x2a201b9: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a201be: mov    QWORD PTR [rsp+0x6a0],rax
-    0x2a201c6: mov    QWORD PTR [rsp+0x6a8],rbx
-    0x2a201ce: lea    r15,[rsp+0x6b0]
-    0x2a201d6: pxor   xmm0,xmm0
-    0x2a201da: movdqu XMMWORD PTR [rsp+0x6b0],xmm0
-    0x2a201e3: mov    QWORD PTR [rsp+0x6c0],0x0
-    0x2a201ef: lea    rbx,[rip+0x534375]        # 2f5456b <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x2ab>
-    0x2a201f6: mov    rdi,rbx
-    0x2a201f9: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a201fe: mov    rdi,r15
-    0x2a20201: mov    rsi,rbx
-    0x2a20204: mov    rdx,rax
-    0x2a20207: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2020c: lea    r12,[rsp+0x6c8]
-    0x2a20214: pxor   xmm0,xmm0
-    0x2a20218: movdqu XMMWORD PTR [rsp+0x6c8],xmm0
-    0x2a20221: mov    QWORD PTR [rsp+0x6d8],0x0
-    0x2a2022d: lea    rbp,[rip+0x534357]        # 2f5458b <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x2cb>
-    0x2a20234: mov    rdi,rbp
-    0x2a20237: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a2023c: mov    rdi,r12
-    0x2a2023f: mov    rsi,rbp
-    0x2a20242: mov    rdx,rax
-    0x2a20245: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2024a: lea    rbp,[rsp+0x6e0]
-    0x2a20252: pxor   xmm0,xmm0
-    0x2a20256: movdqu XMMWORD PTR [rsp+0x6e0],xmm0
-    0x2a2025f: mov    QWORD PTR [rsp+0x6f0],0x0
-    0x2a2026b: lea    rbx,[rip+0x3dcae0]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a20272: mov    rdi,rbx
-    0x2a20275: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a2027a: mov    rdi,rbp
-    0x2a2027d: mov    rsi,rbx
-    0x2a20280: mov    rdx,rax
-    0x2a20283: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20288: mov    BYTE PTR [rsp+0x6f8],0x1
-    0x2a20290: mov    DWORD PTR [rsp+0x6fc],0x2
-    0x2a2029b: pxor   xmm0,xmm0
-    0x2a2029f: movdqa XMMWORD PTR [rsp+0x1f0],xmm0
-    0x2a202a8: mov    QWORD PTR [rsp+0x200],0x0
-    0x2a202b4: lea    rbx,[rip+0x5342f3]        # 2f545ae <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x2ee>
-    0x2a202bb: mov    rdi,rbx
-    0x2a202be: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a202c3: lea    rdi,[rsp+0x1f0]
-    0x2a202cb: mov    rsi,rbx
-    0x2a202ce: mov    rdx,rax
-    0x2a202d1: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a202d6: lea    rbx,[r13+0x38]
-    0x2a202da: mov    rdi,rsp
-    0x2a202dd: lea    rsi,[rsp+0x1f0]
-    0x2a202e5: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a202ea: mov    QWORD PTR [rsp+0x700],rax
-    0x2a202f2: mov    QWORD PTR [rsp+0x708],rbx
-    0x2a202fa: lea    r15,[rsp+0x710]
-    0x2a20302: pxor   xmm0,xmm0
-    0x2a20306: movdqu XMMWORD PTR [rsp+0x710],xmm0
-    0x2a2030f: mov    QWORD PTR [rsp+0x720],0x0
-    0x2a2031b: lea    rbx,[rip+0x53428c]        # 2f545ae <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x2ee>
-    0x2a20322: mov    rdi,rbx
-    0x2a20325: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a2032a: mov    rdi,r15
-    0x2a2032d: mov    rsi,rbx
-    0x2a20330: mov    rdx,rax
-    0x2a20333: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20338: lea    r12,[rsp+0x728]
-    0x2a20340: pxor   xmm0,xmm0
-    0x2a20344: movdqu XMMWORD PTR [rsp+0x728],xmm0
-    0x2a2034d: mov    QWORD PTR [rsp+0x738],0x0
-    0x2a20359: lea    rbp,[rip+0x534273]        # 2f545d3 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x313>
-    0x2a20360: mov    rdi,rbp
-    0x2a20363: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20368: mov    rdi,r12
-    0x2a2036b: mov    rsi,rbp
-    0x2a2036e: mov    rdx,rax
-    0x2a20371: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20376: lea    rbp,[rsp+0x740]
-    0x2a2037e: pxor   xmm0,xmm0
-    0x2a20382: movdqu XMMWORD PTR [rsp+0x740],xmm0
-    0x2a2038b: mov    QWORD PTR [rsp+0x750],0x0
-    0x2a20397: lea    rbx,[rip+0x3dc9b4]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a2039e: mov    rdi,rbx
-    0x2a203a1: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a203a6: mov    rdi,rbp
-    0x2a203a9: mov    rsi,rbx
-    0x2a203ac: mov    rdx,rax
-    0x2a203af: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a203b4: mov    BYTE PTR [rsp+0x758],0x1
-    0x2a203bc: mov    DWORD PTR [rsp+0x75c],0x2
-    0x2a203c7: pxor   xmm0,xmm0
-    0x2a203cb: movdqa XMMWORD PTR [rsp+0x1d0],xmm0
-    0x2a203d4: mov    QWORD PTR [rsp+0x1e0],0x0
-    0x2a203e0: lea    rbx,[rip+0x53420f]        # 2f545f6 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x336>
-    0x2a203e7: mov    rdi,rbx
-    0x2a203ea: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a203ef: lea    rdi,[rsp+0x1d0]
-    0x2a203f7: mov    rsi,rbx
-    0x2a203fa: mov    rdx,rax
-    0x2a203fd: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20402: lea    rbx,[r13+0x3c]
-    0x2a20406: mov    rdi,rsp
-    0x2a20409: lea    rsi,[rsp+0x1d0]
-    0x2a20411: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a20416: mov    QWORD PTR [rsp+0x760],rax
-    0x2a2041e: mov    QWORD PTR [rsp+0x768],rbx
-    0x2a20426: lea    r15,[rsp+0x770]
-    0x2a2042e: pxor   xmm0,xmm0
-    0x2a20432: movdqu XMMWORD PTR [rsp+0x770],xmm0
-    0x2a2043b: mov    QWORD PTR [rsp+0x780],0x0
-    0x2a20447: lea    rbx,[rip+0x5341a8]        # 2f545f6 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x336>
-    0x2a2044e: mov    rdi,rbx
-    0x2a20451: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20456: mov    rdi,r15
-    0x2a20459: mov    rsi,rbx
-    0x2a2045c: mov    rdx,rax
-    0x2a2045f: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20464: lea    r12,[rsp+0x788]
-    0x2a2046c: pxor   xmm0,xmm0
-    0x2a20470: movdqu XMMWORD PTR [rsp+0x788],xmm0
-    0x2a20479: mov    QWORD PTR [rsp+0x798],0x0
-    0x2a20485: lea    rbp,[rip+0x534185]        # 2f54611 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x351>
-    0x2a2048c: mov    rdi,rbp
-    0x2a2048f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20494: mov    rdi,r12
-    0x2a20497: mov    rsi,rbp
-    0x2a2049a: mov    rdx,rax
-    0x2a2049d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a204a2: lea    rbp,[rsp+0x7a0]
-    0x2a204aa: pxor   xmm0,xmm0
-    0x2a204ae: movdqu XMMWORD PTR [rsp+0x7a0],xmm0
-    0x2a204b7: mov    QWORD PTR [rsp+0x7b0],0x0
-    0x2a204c3: lea    rbx,[rip+0x3dc888]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a204ca: mov    rdi,rbx
-    0x2a204cd: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a204d2: mov    rdi,rbp
-    0x2a204d5: mov    rsi,rbx
-    0x2a204d8: mov    rdx,rax
-    0x2a204db: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a204e0: mov    BYTE PTR [rsp+0x7b8],0x0
-    0x2a204e8: mov    DWORD PTR [rsp+0x7bc],0x2
-    0x2a204f3: pxor   xmm0,xmm0
-    0x2a204f7: movdqa XMMWORD PTR [rsp+0x1b0],xmm0
-    0x2a20500: mov    QWORD PTR [rsp+0x1c0],0x0
-    0x2a2050c: lea    rbx,[rip+0x534122]        # 2f54635 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x375>
-    0x2a20513: mov    rdi,rbx
-    0x2a20516: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a2051b: lea    rdi,[rsp+0x1b0]
-    0x2a20523: mov    rsi,rbx
-    0x2a20526: mov    rdx,rax
-    0x2a20529: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2052e: lea    rbx,[r13+0x40]
-    0x2a20532: mov    rdi,rsp
-    0x2a20535: lea    rsi,[rsp+0x1b0]
-    0x2a2053d: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a20542: mov    QWORD PTR [rsp+0x7c0],rax
-    0x2a2054a: mov    QWORD PTR [rsp+0x7c8],rbx
-    0x2a20552: lea    r15,[rsp+0x7d0]
-    0x2a2055a: pxor   xmm0,xmm0
-    0x2a2055e: movdqu XMMWORD PTR [rsp+0x7d0],xmm0
-    0x2a20567: mov    QWORD PTR [rsp+0x7e0],0x0
-    0x2a20573: lea    rbx,[rip+0x5340bb]        # 2f54635 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x375>
-    0x2a2057a: mov    rdi,rbx
-    0x2a2057d: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20582: mov    rdi,r15
-    0x2a20585: mov    rsi,rbx
-    0x2a20588: mov    rdx,rax
-    0x2a2058b: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20590: lea    r12,[rsp+0x7e8]
-    0x2a20598: pxor   xmm0,xmm0
-    0x2a2059c: movdqu XMMWORD PTR [rsp+0x7e8],xmm0
-    0x2a205a5: mov    QWORD PTR [rsp+0x7f8],0x0
-    0x2a205b1: lea    rbp,[rip+0x534098]        # 2f54650 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x390>
-    0x2a205b8: mov    rdi,rbp
-    0x2a205bb: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a205c0: mov    rdi,r12
-    0x2a205c3: mov    rsi,rbp
-    0x2a205c6: mov    rdx,rax
-    0x2a205c9: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a205ce: lea    rbp,[rsp+0x800]
-    0x2a205d6: pxor   xmm0,xmm0
-    0x2a205da: movdqu XMMWORD PTR [rsp+0x800],xmm0
-    0x2a205e3: mov    QWORD PTR [rsp+0x810],0x0
-    0x2a205ef: lea    rbx,[rip+0x3dc75c]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a205f6: mov    rdi,rbx
-    0x2a205f9: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a205fe: mov    rdi,rbp
-    0x2a20601: mov    rsi,rbx
-    0x2a20604: mov    rdx,rax
-    0x2a20607: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2060c: mov    BYTE PTR [rsp+0x818],0x1
-    0x2a20614: mov    DWORD PTR [rsp+0x81c],0x2
-    0x2a2061f: pxor   xmm0,xmm0
-    0x2a20623: movdqa XMMWORD PTR [rsp+0x190],xmm0
-    0x2a2062c: mov    QWORD PTR [rsp+0x1a0],0x0
-    0x2a20638: lea    rbx,[rip+0x53402e]        # 2f5466d <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x3ad>
-    0x2a2063f: mov    rdi,rbx
-    0x2a20642: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20647: lea    rdi,[rsp+0x190]
-    0x2a2064f: mov    rsi,rbx
-    0x2a20652: mov    rdx,rax
-    0x2a20655: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2065a: lea    rbx,[r13+0x44]
-    0x2a2065e: mov    rdi,rsp
-    0x2a20661: lea    rsi,[rsp+0x190]
-    0x2a20669: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a2066e: mov    QWORD PTR [rsp+0x820],rax
-    0x2a20676: mov    QWORD PTR [rsp+0x828],rbx
-    0x2a2067e: lea    r15,[rsp+0x830]
-    0x2a20686: pxor   xmm0,xmm0
-    0x2a2068a: movdqu XMMWORD PTR [rsp+0x830],xmm0
-    0x2a20693: mov    QWORD PTR [rsp+0x840],0x0
-    0x2a2069f: lea    rbx,[rip+0x533fc7]        # 2f5466d <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x3ad>
-    0x2a206a6: mov    rdi,rbx
-    0x2a206a9: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a206ae: mov    rdi,r15
-    0x2a206b1: mov    rsi,rbx
-    0x2a206b4: mov    rdx,rax
-    0x2a206b7: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a206bc: lea    r12,[rsp+0x848]
-    0x2a206c4: pxor   xmm0,xmm0
-    0x2a206c8: movdqu XMMWORD PTR [rsp+0x848],xmm0
-    0x2a206d1: mov    QWORD PTR [rsp+0x858],0x0
-    0x2a206dd: lea    rbp,[rip+0x533fab]        # 2f5468f <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x3cf>
-    0x2a206e4: mov    rdi,rbp
-    0x2a206e7: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a206ec: mov    rdi,r12
-    0x2a206ef: mov    rsi,rbp
-    0x2a206f2: mov    rdx,rax
-    0x2a206f5: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a206fa: lea    rbp,[rsp+0x860]
-    0x2a20702: pxor   xmm0,xmm0
-    0x2a20706: movdqu XMMWORD PTR [rsp+0x860],xmm0
-    0x2a2070f: mov    QWORD PTR [rsp+0x870],0x0
-    0x2a2071b: lea    rbx,[rip+0x3dc630]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a20722: mov    rdi,rbx
-    0x2a20725: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a2072a: mov    rdi,rbp
-    0x2a2072d: mov    rsi,rbx
-    0x2a20730: mov    rdx,rax
-    0x2a20733: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20738: mov    BYTE PTR [rsp+0x878],0x1
-    0x2a20740: mov    DWORD PTR [rsp+0x87c],0x2
-    0x2a2074b: pxor   xmm0,xmm0
-    0x2a2074f: movdqa XMMWORD PTR [rsp+0x170],xmm0
-    0x2a20758: mov    QWORD PTR [rsp+0x180],0x0
-    0x2a20764: lea    rbx,[rip+0x533f46]        # 2f546b1 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x3f1>
-    0x2a2076b: mov    rdi,rbx
-    0x2a2076e: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20773: lea    rdi,[rsp+0x170]
-    0x2a2077b: mov    rsi,rbx
-    0x2a2077e: mov    rdx,rax
-    0x2a20781: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20786: lea    rbx,[r13+0x48]
-    0x2a2078a: mov    rdi,rsp
-    0x2a2078d: lea    rsi,[rsp+0x170]
-    0x2a20795: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a2079a: mov    QWORD PTR [rsp+0x880],rax
-    0x2a207a2: mov    QWORD PTR [rsp+0x888],rbx
-    0x2a207aa: lea    r15,[rsp+0x890]
-    0x2a207b2: pxor   xmm0,xmm0
-    0x2a207b6: movdqu XMMWORD PTR [rsp+0x890],xmm0
-    0x2a207bf: mov    QWORD PTR [rsp+0x8a0],0x0
-    0x2a207cb: lea    rbx,[rip+0x533edf]        # 2f546b1 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x3f1>
-    0x2a207d2: mov    rdi,rbx
-    0x2a207d5: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a207da: mov    rdi,r15
-    0x2a207dd: mov    rsi,rbx
-    0x2a207e0: mov    rdx,rax
-    0x2a207e3: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a207e8: lea    r12,[rsp+0x8a8]
-    0x2a207f0: pxor   xmm0,xmm0
-    0x2a207f4: movdqu XMMWORD PTR [rsp+0x8a8],xmm0
-    0x2a207fd: mov    QWORD PTR [rsp+0x8b8],0x0
-    0x2a20809: lea    rbp,[rip+0x533ec9]        # 2f546d9 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x419>
-    0x2a20810: mov    rdi,rbp
-    0x2a20813: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20818: mov    rdi,r12
-    0x2a2081b: mov    rsi,rbp
-    0x2a2081e: mov    rdx,rax
-    0x2a20821: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20826: lea    rbp,[rsp+0x8c0]
-    0x2a2082e: pxor   xmm0,xmm0
-    0x2a20832: movdqu XMMWORD PTR [rsp+0x8c0],xmm0
-    0x2a2083b: mov    QWORD PTR [rsp+0x8d0],0x0
-    0x2a20847: lea    rbx,[rip+0x3dc504]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a2084e: mov    rdi,rbx
-    0x2a20851: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20856: mov    rdi,rbp
-    0x2a20859: mov    rsi,rbx
-    0x2a2085c: mov    rdx,rax
-    0x2a2085f: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20864: mov    BYTE PTR [rsp+0x8d8],0x1
-    0x2a2086c: mov    DWORD PTR [rsp+0x8dc],0x2
-    0x2a20877: pxor   xmm0,xmm0
-    0x2a2087b: movdqa XMMWORD PTR [rsp+0x150],xmm0
-    0x2a20884: mov    QWORD PTR [rsp+0x160],0x0
-    0x2a20890: lea    rbx,[rip+0x533e62]        # 2f546f9 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x439>
-    0x2a20897: mov    rdi,rbx
-    0x2a2089a: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a2089f: lea    rdi,[rsp+0x150]
-    0x2a208a7: mov    rsi,rbx
-    0x2a208aa: mov    rdx,rax
-    0x2a208ad: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a208b2: lea    rbx,[r13+0x4c]
-    0x2a208b6: mov    rdi,rsp
-    0x2a208b9: lea    rsi,[rsp+0x150]
-    0x2a208c1: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a208c6: mov    QWORD PTR [rsp+0x8e0],rax
-    0x2a208ce: mov    QWORD PTR [rsp+0x8e8],rbx
-    0x2a208d6: lea    r15,[rsp+0x8f0]
-    0x2a208de: pxor   xmm0,xmm0
-    0x2a208e2: movdqu XMMWORD PTR [rsp+0x8f0],xmm0
-    0x2a208eb: mov    QWORD PTR [rsp+0x900],0x0
-    0x2a208f7: lea    rbx,[rip+0x533dfb]        # 2f546f9 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x439>
-    0x2a208fe: mov    rdi,rbx
-    0x2a20901: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20906: mov    rdi,r15
-    0x2a20909: mov    rsi,rbx
-    0x2a2090c: mov    rdx,rax
-    0x2a2090f: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20914: lea    r12,[rsp+0x908]
-    0x2a2091c: pxor   xmm0,xmm0
-    0x2a20920: movdqu XMMWORD PTR [rsp+0x908],xmm0
-    0x2a20929: mov    QWORD PTR [rsp+0x918],0x0
-    0x2a20935: lea    rbp,[rip+0x533de1]        # 2f5471d <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x45d>
-    0x2a2093c: mov    rdi,rbp
-    0x2a2093f: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20944: mov    rdi,r12
-    0x2a20947: mov    rsi,rbp
-    0x2a2094a: mov    rdx,rax
-    0x2a2094d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20952: lea    rbp,[rsp+0x920]
-    0x2a2095a: pxor   xmm0,xmm0
-    0x2a2095e: movdqu XMMWORD PTR [rsp+0x920],xmm0
-    0x2a20967: mov    QWORD PTR [rsp+0x930],0x0
-    0x2a20973: lea    rbx,[rip+0x3dc3d8]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a2097a: mov    rdi,rbx
-    0x2a2097d: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20982: mov    rdi,rbp
-    0x2a20985: mov    rsi,rbx
-    0x2a20988: mov    rdx,rax
-    0x2a2098b: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20990: mov    BYTE PTR [rsp+0x938],0x1
-    0x2a20998: mov    DWORD PTR [rsp+0x93c],0x2
-    0x2a209a3: pxor   xmm0,xmm0
-    0x2a209a7: movdqa XMMWORD PTR [rsp+0x130],xmm0
-    0x2a209b0: mov    QWORD PTR [rsp+0x140],0x0
-    0x2a209bc: lea    rbx,[rip+0x533d87]        # 2f5474a <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x48a>
-    0x2a209c3: mov    rdi,rbx
-    0x2a209c6: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a209cb: lea    rdi,[rsp+0x130]
-    0x2a209d3: mov    rsi,rbx
-    0x2a209d6: mov    rdx,rax
-    0x2a209d9: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a209de: lea    rbx,[r13+0x50]
-    0x2a209e2: mov    rdi,rsp
-    0x2a209e5: lea    rsi,[rsp+0x130]
-    0x2a209ed: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a209f2: mov    QWORD PTR [rsp+0x940],rax
-    0x2a209fa: mov    QWORD PTR [rsp+0x948],rbx
-    0x2a20a02: lea    r15,[rsp+0x950]
-    0x2a20a0a: pxor   xmm0,xmm0
-    0x2a20a0e: movdqu XMMWORD PTR [rsp+0x950],xmm0
-    0x2a20a17: mov    QWORD PTR [rsp+0x960],0x0
-    0x2a20a23: lea    rbx,[rip+0x533d20]        # 2f5474a <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x48a>
-    0x2a20a2a: mov    rdi,rbx
-    0x2a20a2d: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20a32: mov    rdi,r15
-    0x2a20a35: mov    rsi,rbx
-    0x2a20a38: mov    rdx,rax
-    0x2a20a3b: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20a40: lea    r12,[rsp+0x968]
-    0x2a20a48: pxor   xmm0,xmm0
-    0x2a20a4c: movdqu XMMWORD PTR [rsp+0x968],xmm0
-    0x2a20a55: mov    QWORD PTR [rsp+0x978],0x0
-    0x2a20a61: lea    rbp,[rip+0x533d06]        # 2f5476e <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x4ae>
-    0x2a20a68: mov    rdi,rbp
-    0x2a20a6b: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20a70: mov    rdi,r12
-    0x2a20a73: mov    rsi,rbp
-    0x2a20a76: mov    rdx,rax
-    0x2a20a79: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20a7e: lea    rbp,[rsp+0x980]
-    0x2a20a86: pxor   xmm0,xmm0
-    0x2a20a8a: movdqu XMMWORD PTR [rsp+0x980],xmm0
-    0x2a20a93: mov    QWORD PTR [rsp+0x990],0x0
-    0x2a20a9f: lea    rbx,[rip+0x3dc2ac]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a20aa6: mov    rdi,rbx
-    0x2a20aa9: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20aae: mov    rdi,rbp
-    0x2a20ab1: mov    rsi,rbx
-    0x2a20ab4: mov    rdx,rax
-    0x2a20ab7: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20abc: mov    BYTE PTR [rsp+0x998],0x0
-    0x2a20ac4: mov    DWORD PTR [rsp+0x99c],0x2
-    0x2a20acf: pxor   xmm0,xmm0
-    0x2a20ad3: movdqa XMMWORD PTR [rsp+0x110],xmm0
-    0x2a20adc: mov    QWORD PTR [rsp+0x120],0x0
-    0x2a20ae8: lea    rbx,[rip+0x533cac]        # 2f5479b <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x4db>
-    0x2a20aef: mov    rdi,rbx
-    0x2a20af2: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20af7: lea    rdi,[rsp+0x110]
-    0x2a20aff: mov    rsi,rbx
-    0x2a20b02: mov    rdx,rax
-    0x2a20b05: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20b0a: lea    rbx,[r13+0x54]
-    0x2a20b0e: mov    rdi,rsp
-    0x2a20b11: lea    rsi,[rsp+0x110]
-    0x2a20b19: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a20b1e: mov    QWORD PTR [rsp+0x9a0],rax
-    0x2a20b26: mov    QWORD PTR [rsp+0x9a8],rbx
-    0x2a20b2e: lea    r15,[rsp+0x9b0]
-    0x2a20b36: pxor   xmm0,xmm0
-    0x2a20b3a: movdqu XMMWORD PTR [rsp+0x9b0],xmm0
-    0x2a20b43: mov    QWORD PTR [rsp+0x9c0],0x0
-    0x2a20b4f: lea    rbx,[rip+0x533c45]        # 2f5479b <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x4db>
-    0x2a20b56: mov    rdi,rbx
-    0x2a20b59: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20b5e: mov    rdi,r15
-    0x2a20b61: mov    rsi,rbx
-    0x2a20b64: mov    rdx,rax
-    0x2a20b67: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20b6c: lea    r12,[rsp+0x9c8]
-    0x2a20b74: pxor   xmm0,xmm0
-    0x2a20b78: movdqu XMMWORD PTR [rsp+0x9c8],xmm0
-    0x2a20b81: mov    QWORD PTR [rsp+0x9d8],0x0
-    0x2a20b8d: lea    rbp,[rip+0x533c27]        # 2f547bb <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x4fb>
-    0x2a20b94: mov    rdi,rbp
-    0x2a20b97: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20b9c: mov    rdi,r12
-    0x2a20b9f: mov    rsi,rbp
-    0x2a20ba2: mov    rdx,rax
-    0x2a20ba5: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20baa: lea    rbp,[rsp+0x9e0]
-    0x2a20bb2: pxor   xmm0,xmm0
-    0x2a20bb6: movdqu XMMWORD PTR [rsp+0x9e0],xmm0
-    0x2a20bbf: mov    QWORD PTR [rsp+0x9f0],0x0
-    0x2a20bcb: lea    rbx,[rip+0x3dc180]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a20bd2: mov    rdi,rbx
-    0x2a20bd5: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20bda: mov    rdi,rbp
-    0x2a20bdd: mov    rsi,rbx
-    0x2a20be0: mov    rdx,rax
-    0x2a20be3: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20be8: mov    BYTE PTR [rsp+0x9f8],0x1
-    0x2a20bf0: mov    DWORD PTR [rsp+0x9fc],0x2
-    0x2a20bfb: pxor   xmm0,xmm0
-    0x2a20bff: movdqa XMMWORD PTR [rsp+0xf0],xmm0
-    0x2a20c08: mov    QWORD PTR [rsp+0x100],0x0
-    0x2a20c14: lea    rbx,[rip+0x533bc2]        # 2f547dd <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x51d>
-    0x2a20c1b: mov    rdi,rbx
-    0x2a20c1e: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20c23: lea    rdi,[rsp+0xf0]
-    0x2a20c2b: mov    rsi,rbx
-    0x2a20c2e: mov    rdx,rax
-    0x2a20c31: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20c36: lea    rbx,[r13+0x58]
-    0x2a20c3a: mov    rdi,rsp
-    0x2a20c3d: lea    rsi,[rsp+0xf0]
-    0x2a20c45: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a20c4a: mov    QWORD PTR [rsp+0xa00],rax
-    0x2a20c52: mov    QWORD PTR [rsp+0xa08],rbx
-    0x2a20c5a: lea    r15,[rsp+0xa10]
-    0x2a20c62: pxor   xmm0,xmm0
-    0x2a20c66: movdqu XMMWORD PTR [rsp+0xa10],xmm0
-    0x2a20c6f: mov    QWORD PTR [rsp+0xa20],0x0
-    0x2a20c7b: lea    rbx,[rip+0x533b5b]        # 2f547dd <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x51d>
-    0x2a20c82: mov    rdi,rbx
-    0x2a20c85: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20c8a: mov    rdi,r15
-    0x2a20c8d: mov    rsi,rbx
-    0x2a20c90: mov    rdx,rax
-    0x2a20c93: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20c98: lea    r12,[rsp+0xa28]
-    0x2a20ca0: pxor   xmm0,xmm0
-    0x2a20ca4: movdqu XMMWORD PTR [rsp+0xa28],xmm0
-    0x2a20cad: mov    QWORD PTR [rsp+0xa38],0x0
-    0x2a20cb9: lea    rbp,[rip+0x533b38]        # 2f547f8 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x538>
-    0x2a20cc0: mov    rdi,rbp
-    0x2a20cc3: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20cc8: mov    rdi,r12
-    0x2a20ccb: mov    rsi,rbp
-    0x2a20cce: mov    rdx,rax
-    0x2a20cd1: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20cd6: lea    rbp,[rsp+0xa40]
-    0x2a20cde: pxor   xmm0,xmm0
-    0x2a20ce2: movdqu XMMWORD PTR [rsp+0xa40],xmm0
-    0x2a20ceb: mov    QWORD PTR [rsp+0xa50],0x0
-    0x2a20cf7: lea    rbx,[rip+0x3dc054]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a20cfe: mov    rdi,rbx
-    0x2a20d01: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20d06: mov    rdi,rbp
-    0x2a20d09: mov    rsi,rbx
-    0x2a20d0c: mov    rdx,rax
-    0x2a20d0f: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20d14: mov    BYTE PTR [rsp+0xa58],0x1
-    0x2a20d1c: mov    DWORD PTR [rsp+0xa5c],0x1
-    0x2a20d27: pxor   xmm0,xmm0
-    0x2a20d2b: movdqa XMMWORD PTR [rsp+0xd0],xmm0
-    0x2a20d34: mov    QWORD PTR [rsp+0xe0],0x0
-    0x2a20d40: lea    rbx,[rip+0x533acc]        # 2f54813 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x553>
-    0x2a20d47: mov    rdi,rbx
-    0x2a20d4a: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20d4f: lea    rdi,[rsp+0xd0]
-    0x2a20d57: mov    rsi,rbx
-    0x2a20d5a: mov    rdx,rax
-    0x2a20d5d: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20d62: lea    rbx,[r13+0x5c]
-    0x2a20d66: mov    rdi,rsp
-    0x2a20d69: lea    rsi,[rsp+0xd0]
-    0x2a20d71: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a20d76: mov    QWORD PTR [rsp+0xa60],rax
-    0x2a20d7e: mov    QWORD PTR [rsp+0xa68],rbx
-    0x2a20d86: lea    r15,[rsp+0xa70]
-    0x2a20d8e: pxor   xmm0,xmm0
-    0x2a20d92: movdqu XMMWORD PTR [rsp+0xa70],xmm0
-    0x2a20d9b: mov    QWORD PTR [rsp+0xa80],0x0
-    0x2a20da7: lea    rbx,[rip+0x533a65]        # 2f54813 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x553>
-    0x2a20dae: mov    rdi,rbx
-    0x2a20db1: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20db6: mov    rdi,r15
-    0x2a20db9: mov    rsi,rbx
-    0x2a20dbc: mov    rdx,rax
-    0x2a20dbf: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20dc4: lea    r12,[rsp+0xa88]
-    0x2a20dcc: pxor   xmm0,xmm0
-    0x2a20dd0: movdqu XMMWORD PTR [rsp+0xa88],xmm0
-    0x2a20dd9: mov    QWORD PTR [rsp+0xa98],0x0
-    0x2a20de5: lea    rbp,[rip+0x533a44]        # 2f54830 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x570>
-    0x2a20dec: mov    rdi,rbp
-    0x2a20def: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20df4: mov    rdi,r12
-    0x2a20df7: mov    rsi,rbp
-    0x2a20dfa: mov    rdx,rax
-    0x2a20dfd: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20e02: lea    rbp,[rsp+0xaa0]
-    0x2a20e0a: pxor   xmm0,xmm0
-    0x2a20e0e: movdqu XMMWORD PTR [rsp+0xaa0],xmm0
-    0x2a20e17: mov    QWORD PTR [rsp+0xab0],0x0
-    0x2a20e23: lea    rbx,[rip+0x3dbf28]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a20e2a: mov    rdi,rbx
-    0x2a20e2d: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20e32: mov    rdi,rbp
-    0x2a20e35: mov    rsi,rbx
-    0x2a20e38: mov    rdx,rax
-    0x2a20e3b: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20e40: mov    BYTE PTR [rsp+0xab8],0x1
-    0x2a20e48: mov    DWORD PTR [rsp+0xabc],0x1
-    0x2a20e53: pxor   xmm0,xmm0
-    0x2a20e57: movdqa XMMWORD PTR [rsp+0xb0],xmm0
-    0x2a20e60: mov    QWORD PTR [rsp+0xc0],0x0
-    0x2a20e6c: lea    rbx,[rip+0x5339da]        # 2f5484d <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x58d>
-    0x2a20e73: mov    rdi,rbx
-    0x2a20e76: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20e7b: lea    rdi,[rsp+0xb0]
-    0x2a20e83: mov    rsi,rbx
-    0x2a20e86: mov    rdx,rax
-    0x2a20e89: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20e8e: lea    rbx,[r13+0x60]
-    0x2a20e92: mov    rdi,rsp
-    0x2a20e95: lea    rsi,[rsp+0xb0]
-    0x2a20e9d: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a20ea2: mov    QWORD PTR [rsp+0xac0],rax
-    0x2a20eaa: mov    QWORD PTR [rsp+0xac8],rbx
-    0x2a20eb2: lea    r15,[rsp+0xad0]
-    0x2a20eba: pxor   xmm0,xmm0
-    0x2a20ebe: movdqu XMMWORD PTR [rsp+0xad0],xmm0
-    0x2a20ec7: mov    QWORD PTR [rsp+0xae0],0x0
-    0x2a20ed3: lea    rbx,[rip+0x533973]        # 2f5484d <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x58d>
-    0x2a20eda: mov    rdi,rbx
-    0x2a20edd: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20ee2: mov    rdi,r15
-    0x2a20ee5: mov    rsi,rbx
-    0x2a20ee8: mov    rdx,rax
-    0x2a20eeb: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20ef0: lea    r12,[rsp+0xae8]
-    0x2a20ef8: pxor   xmm0,xmm0
-    0x2a20efc: movdqu XMMWORD PTR [rsp+0xae8],xmm0
-    0x2a20f05: mov    QWORD PTR [rsp+0xaf8],0x0
-    0x2a20f11: lea    rbp,[rip+0x533950]        # 2f54868 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x5a8>
-    0x2a20f18: mov    rdi,rbp
-    0x2a20f1b: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20f20: mov    rdi,r12
-    0x2a20f23: mov    rsi,rbp
-    0x2a20f26: mov    rdx,rax
-    0x2a20f29: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20f2e: lea    rbp,[rsp+0xb00]
-    0x2a20f36: pxor   xmm0,xmm0
-    0x2a20f3a: movdqu XMMWORD PTR [rsp+0xb00],xmm0
-    0x2a20f43: mov    QWORD PTR [rsp+0xb10],0x0
-    0x2a20f4f: lea    rbx,[rip+0x3dbdfc]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a20f56: mov    rdi,rbx
-    0x2a20f59: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20f5e: mov    rdi,rbp
-    0x2a20f61: mov    rsi,rbx
-    0x2a20f64: mov    rdx,rax
-    0x2a20f67: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20f6c: mov    BYTE PTR [rsp+0xb18],0x1
-    0x2a20f74: mov    DWORD PTR [rsp+0xb1c],0x1
-    0x2a20f7f: pxor   xmm0,xmm0
-    0x2a20f83: movdqa XMMWORD PTR [rsp+0x90],xmm0
-    0x2a20f8c: mov    QWORD PTR [rsp+0xa0],0x0
-    0x2a20f98: lea    rbx,[rip+0x5338e4]        # 2f54883 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x5c3>
-    0x2a20f9f: mov    rdi,rbx
-    0x2a20fa2: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a20fa7: lea    rdi,[rsp+0x90]
-    0x2a20faf: mov    rsi,rbx
-    0x2a20fb2: mov    rdx,rax
-    0x2a20fb5: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a20fba: lea    rbx,[r13+0x64]
-    0x2a20fbe: mov    rdi,rsp
-    0x2a20fc1: lea    rsi,[rsp+0x90]
-    0x2a20fc9: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a20fce: mov    QWORD PTR [rsp+0xb20],rax
-    0x2a20fd6: mov    QWORD PTR [rsp+0xb28],rbx
-    0x2a20fde: lea    r15,[rsp+0xb30]
-    0x2a20fe6: pxor   xmm0,xmm0
-    0x2a20fea: movdqu XMMWORD PTR [rsp+0xb30],xmm0
-    0x2a20ff3: mov    QWORD PTR [rsp+0xb40],0x0
-    0x2a20fff: lea    rbx,[rip+0x53387d]        # 2f54883 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x5c3>
-    0x2a21006: mov    rdi,rbx
-    0x2a21009: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a2100e: mov    rdi,r15
-    0x2a21011: mov    rsi,rbx
-    0x2a21014: mov    rdx,rax
-    0x2a21017: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2101c: lea    r12,[rsp+0xb48]
-    0x2a21024: pxor   xmm0,xmm0
-    0x2a21028: movdqu XMMWORD PTR [rsp+0xb48],xmm0
-    0x2a21031: mov    QWORD PTR [rsp+0xb58],0x0
-    0x2a2103d: lea    rbp,[rip+0x533856]        # 2f5489a <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x5da>
-    0x2a21044: mov    rdi,rbp
-    0x2a21047: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a2104c: mov    rdi,r12
-    0x2a2104f: mov    rsi,rbp
-    0x2a21052: mov    rdx,rax
-    0x2a21055: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2105a: lea    rbp,[rsp+0xb60]
-    0x2a21062: pxor   xmm0,xmm0
-    0x2a21066: movdqu XMMWORD PTR [rsp+0xb60],xmm0
-    0x2a2106f: mov    QWORD PTR [rsp+0xb70],0x0
-    0x2a2107b: lea    rbx,[rip+0x3dbcd0]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a21082: mov    rdi,rbx
-    0x2a21085: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a2108a: mov    rdi,rbp
-    0x2a2108d: mov    rsi,rbx
-    0x2a21090: mov    rdx,rax
-    0x2a21093: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a21098: mov    BYTE PTR [rsp+0xb78],0x1
-    0x2a210a0: mov    DWORD PTR [rsp+0xb7c],0x1
-    0x2a210ab: pxor   xmm0,xmm0
-    0x2a210af: movdqa XMMWORD PTR [rsp+0x70],xmm0
-    0x2a210b5: mov    QWORD PTR [rsp+0x80],0x0
-    0x2a210c1: lea    rbx,[rip+0x5337f0]        # 2f548b8 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x5f8>
-    0x2a210c8: mov    rdi,rbx
-    0x2a210cb: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a210d0: lea    rdi,[rsp+0x70]
-    0x2a210d5: mov    rsi,rbx
-    0x2a210d8: mov    rdx,rax
-    0x2a210db: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a210e0: lea    rbx,[r13+0x68]
-    0x2a210e4: mov    rdi,rsp
-    0x2a210e7: lea    rsi,[rsp+0x70]
-    0x2a210ec: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a210f1: mov    QWORD PTR [rsp+0xb80],rax
-    0x2a210f9: mov    QWORD PTR [rsp+0xb88],rbx
-    0x2a21101: lea    r15,[rsp+0xb90]
-    0x2a21109: pxor   xmm0,xmm0
-    0x2a2110d: movdqu XMMWORD PTR [rsp+0xb90],xmm0
-    0x2a21116: mov    QWORD PTR [rsp+0xba0],0x0
-    0x2a21122: lea    rbx,[rip+0x53378f]        # 2f548b8 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x5f8>
-    0x2a21129: mov    rdi,rbx
-    0x2a2112c: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a21131: mov    rdi,r15
-    0x2a21134: mov    rsi,rbx
-    0x2a21137: mov    rdx,rax
-    0x2a2113a: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2113f: lea    r12,[rsp+0xba8]
-    0x2a21147: pxor   xmm0,xmm0
-    0x2a2114b: movdqu XMMWORD PTR [rsp+0xba8],xmm0
-    0x2a21154: mov    QWORD PTR [rsp+0xbb8],0x0
-    0x2a21160: lea    rbp,[rip+0x533769]        # 2f548d0 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x610>
-    0x2a21167: mov    rdi,rbp
-    0x2a2116a: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a2116f: mov    rdi,r12
-    0x2a21172: mov    rsi,rbp
-    0x2a21175: mov    rdx,rax
-    0x2a21178: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2117d: lea    rbp,[rsp+0xbc0]
-    0x2a21185: pxor   xmm0,xmm0
-    0x2a21189: movdqu XMMWORD PTR [rsp+0xbc0],xmm0
-    0x2a21192: mov    QWORD PTR [rsp+0xbd0],0x0
-    0x2a2119e: lea    rbx,[rip+0x3dbbad]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a211a5: mov    rdi,rbx
-    0x2a211a8: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a211ad: mov    rdi,rbp
-    0x2a211b0: mov    rsi,rbx
-    0x2a211b3: mov    rdx,rax
-    0x2a211b6: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a211bb: mov    BYTE PTR [rsp+0xbd8],0x1
-    0x2a211c3: mov    DWORD PTR [rsp+0xbdc],0x2
-    0x2a211ce: pxor   xmm0,xmm0
-    0x2a211d2: movdqa XMMWORD PTR [rsp+0x50],xmm0
-    0x2a211d8: mov    QWORD PTR [rsp+0x60],0x0
-    0x2a211e1: lea    rbx,[rip+0x533709]        # 2f548f1 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x631>
-    0x2a211e8: mov    rdi,rbx
-    0x2a211eb: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a211f0: lea    rdi,[rsp+0x50]
-    0x2a211f5: mov    rsi,rbx
-    0x2a211f8: mov    rdx,rax
-    0x2a211fb: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a21200: lea    rbx,[r13+0x6c]
-    0x2a21204: mov    rdi,rsp
-    0x2a21207: lea    rsi,[rsp+0x50]
-    0x2a2120c: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a21211: mov    QWORD PTR [rsp+0xbe0],rax
-    0x2a21219: mov    QWORD PTR [rsp+0xbe8],rbx
-    0x2a21221: lea    r15,[rsp+0xbf0]
-    0x2a21229: pxor   xmm0,xmm0
-    0x2a2122d: movdqu XMMWORD PTR [rsp+0xbf0],xmm0
-    0x2a21236: mov    QWORD PTR [rsp+0xc00],0x0
-    0x2a21242: lea    rbx,[rip+0x5336a8]        # 2f548f1 <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x631>
-    0x2a21249: mov    rdi,rbx
-    0x2a2124c: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a21251: mov    rdi,r15
-    0x2a21254: mov    rsi,rbx
-    0x2a21257: mov    rdx,rax
-    0x2a2125a: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2125f: lea    r12,[rsp+0xc08]
-    0x2a21267: pxor   xmm0,xmm0
-    0x2a2126b: movdqu XMMWORD PTR [rsp+0xc08],xmm0
-    0x2a21274: mov    QWORD PTR [rsp+0xc18],0x0
-    0x2a21280: lea    rbp,[rip+0x533687]        # 2f5490e <typeinfo name for GameCore::GameSummary::Instance::Initialize()::$_16+0x64e>
-    0x2a21287: mov    rdi,rbp
-    0x2a2128a: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a2128f: mov    rdi,r12
-    0x2a21292: mov    rsi,rbp
-    0x2a21295: mov    rdx,rax
-    0x2a21298: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2129d: lea    rbp,[rsp+0xc20]
-    0x2a212a5: pxor   xmm0,xmm0
-    0x2a212a9: movdqu XMMWORD PTR [rsp+0xc20],xmm0
-    0x2a212b2: mov    QWORD PTR [rsp+0xc30],0x0
-    0x2a212be: lea    rbx,[rip+0x3dba8d]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2a212c5: mov    rdi,rbx
-    0x2a212c8: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a212cd: mov    rdi,rbp
-    0x2a212d0: mov    rsi,rbx
-    0x2a212d3: mov    rdx,rax
-    0x2a212d6: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a212db: lea    rbx,[rsp+0x340]
-    0x2a212e3: mov    BYTE PTR [rsp+0xc38],0x1
-    0x2a212eb: mov    DWORD PTR [rsp+0xc3c],0x2
-    0x2a212f6: lea    r15,[rsp+0x38]
-    0x2a212fb: lea    rsi,[rsp+0x8]
-    0x2a21300: mov    rdi,r15
-    0x2a21303: call   1e48dd0 <std::__1::__tree<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, std::__1::__map_value_compare<unsigned long, std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, std::__1::less<unsigned long>, true>, std::__1::allocator<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> > > >::__tree(std::__1::__map_value_compare<unsigned long, std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, std::__1::less<unsigned long>, true> const&)@plt>
-    0x2a21308: lea    r12,[rsp+0x40]
-    0x2a2130d: mov    ebp,0x900
-    0x2a21312: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2a21320: mov    rdi,r15
-    0x2a21323: mov    rsi,r12
-    0x2a21326: mov    rdx,rbx
-    0x2a21329: mov    rcx,rbx
-    0x2a2132c: call   1ef4d10 <std::__1::__tree_iterator<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, std::__1::__tree_node<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, void*>*, long> std::__1::__tree<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, std::__1::__map_value_compare<unsigned long, std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, std::__1::less<unsigned long>, true>, std::__1::allocator<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> > > >::__emplace_hint_unique_key_args<unsigned long, std::__1::pair<unsigned long const, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> > const&>(std::__1::__tree_const_iterator<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, std::__1::__tree_node<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, void*>*, long>, unsigned long const&, std::__1::pair<unsigned long const, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> > const&)@plt>
-    0x2a21331: add    rbx,0x60
-    0x2a21335: add    rbp,0xffffffffffffffa0
-    0x2a21339: jne    2a21320
-    0x2a2133b: lea    rbx,[rsp+0xbe0]
-    0x2a21343: mov    rbp,0xfffffffffffff700
-    0x2a2134a: nop    WORD PTR [rax+rax*1+0x0]
-    0x2a21350: mov    rdi,rbx
-    0x2a21353: call   1f97890 <std::__1::pair<unsigned long const, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >::~pair()@plt>
-    0x2a21358: add    rbx,0xffffffffffffffa0
-    0x2a2135c: add    rbp,0x60
-    0x2a21360: jne    2a21350
-    0x2a21362: lea    rdi,[rsp+0x50]
-    0x2a21367: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a2136c: lea    rdi,[rsp+0x70]
-    0x2a21371: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21376: lea    rdi,[rsp+0x90]
-    0x2a2137e: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21383: lea    rdi,[rsp+0xb0]
-    0x2a2138b: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21390: lea    rdi,[rsp+0xd0]
-    0x2a21398: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a2139d: lea    rdi,[rsp+0xf0]
-    0x2a213a5: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a213aa: lea    rdi,[rsp+0x110]
-    0x2a213b2: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a213b7: lea    rdi,[rsp+0x130]
-    0x2a213bf: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a213c4: lea    rdi,[rsp+0x150]
-    0x2a213cc: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a213d1: lea    rdi,[rsp+0x170]
-    0x2a213d9: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a213de: lea    rdi,[rsp+0x190]
-    0x2a213e6: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a213eb: lea    rdi,[rsp+0x1b0]
-    0x2a213f3: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a213f8: lea    rdi,[rsp+0x1d0]
-    0x2a21400: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21405: lea    rdi,[rsp+0x1f0]
-    0x2a2140d: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21412: lea    rdi,[rsp+0x210]
-    0x2a2141a: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a2141f: lea    rdi,[rsp+0x230]
-    0x2a21427: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a2142c: lea    rdi,[rsp+0x250]
-    0x2a21434: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21439: lea    rdi,[rsp+0x270]
-    0x2a21441: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21446: lea    rdi,[rsp+0x290]
-    0x2a2144e: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21453: lea    rdi,[rsp+0x2b0]
-    0x2a2145b: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21460: lea    rdi,[rsp+0x2d0]
-    0x2a21468: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a2146d: lea    rdi,[rsp+0x2f0]
-    0x2a21475: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a2147a: lea    rdi,[rsp+0x310]
-    0x2a21482: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21487: lea    rdi,[rsp+0x10]
-    0x2a2148c: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21491: test   r14b,r14b
-    0x2a21494: jne    2a215cf
-    0x2a2149a: lea    rdi,[r13+0x178]
-    0x2a214a1: mov    QWORD PTR [rsp+0x30],rdi
-    0x2a214a6: call   1e3b830 <GameCore::Shared::GameSummaryRepository::GetDataSetCount() const@plt>
-    0x2a214ab: mov    r15d,eax
-    0x2a214ae: test   r15d,r15d
-    0x2a214b1: je     2a215cf
-    0x2a214b7: xor    r14d,r14d
-    0x2a214ba: lea    rbx,[rsp+0x340]
-    0x2a214c2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2a214d0: mov    rdi,QWORD PTR [rsp+0x30]
-    0x2a214d5: mov    esi,r14d
-    0x2a214d8: call   1f393a0 <GameCore::Shared::GameSummaryRepository::GetDataSetName(unsigned int) const@plt>
-    0x2a214dd: mov    rbp,rax
-    0x2a214e0: pxor   xmm0,xmm0
-    0x2a214e4: movdqa XMMWORD PTR [rsp+0x340],xmm0
-    0x2a214ed: mov    QWORD PTR [rsp+0x350],0x0
-    0x2a214f9: mov    rdi,rbp
-    0x2a214fc: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2a21501: mov    rdi,rbx
-    0x2a21504: mov    rsi,rbp
-    0x2a21507: mov    rdx,rax
-    0x2a2150a: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2a2150f: mov    rbp,r13
-    0x2a21512: mov    r13d,r15d
-    0x2a21515: mov    rdi,rsp
-    0x2a21518: mov    rsi,rbx
-    0x2a2151b: call   1f2bab0 <std::MSVC2012::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > >::operator()(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const@plt>
-    0x2a21520: mov    QWORD PTR [rsp+0x10],rax
-    0x2a21525: lea    rdi,[rsp+0x38]
-    0x2a2152a: lea    rsi,[rsp+0x10]
-    0x2a2152f: call   1ed2340 <std::__1::__tree_iterator<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, std::__1::__tree_node<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, void*>*, long> std::__1::__tree<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, std::__1::__map_value_compare<unsigned long, std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, std::__1::less<unsigned long>, true>, std::__1::allocator<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> > > >::find<unsigned long>(unsigned long const&)@plt>
-    0x2a21534: mov    r15,rax
-    0x2a21537: mov    rdi,rbx
-    0x2a2153a: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a2153f: cmp    r15,r12
-    0x2a21542: je     2a215b4
-    0x2a21544: lea    rsi,[r15+0x48]
-    0x2a21548: lea    rbx,[rsp+0xc48]
-    0x2a21550: mov    rdi,rbx
-    0x2a21553: call   1e17bf0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2a21558: lea    rsi,[r15+0x60]
-    0x2a2155c: lea    rax,[rsp+0x328]
-    0x2a21564: mov    rdi,rax
-    0x2a21567: call   1e17bf0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2a2156c: mov    r9d,DWORD PTR [r15+0x7c]
-    0x2a21570: movzx  r8d,BYTE PTR [r15+0x78]
-    0x2a21575: mov    rdi,QWORD PTR [rsp+0x30]
-    0x2a2157a: mov    esi,r14d
-    0x2a2157d: mov    rdx,rbx
-    0x2a21580: lea    rcx,[rsp+0x328]
-    0x2a21588: call   1fa5630 <GameCore::Shared::GameSummaryRepository::UpdateDataSetDisplayInfo(unsigned int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType)@plt>
-    0x2a2158d: mov    ebx,eax
-    0x2a2158f: lea    rdi,[rsp+0x328]
-    0x2a21597: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a2159c: lea    rdi,[rsp+0xc48]
-    0x2a215a4: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a215a9: test   bl,bl
-    0x2a215ab: je     2a215b4
-    0x2a215ad: mov    rax,QWORD PTR [r15+0x28]
-    0x2a215b1: mov    DWORD PTR [rax],r14d
-    0x2a215b4: add    r14d,0x1
-    0x2a215b8: mov    r15d,r13d
-    0x2a215bb: cmp    r14d,r15d
-    0x2a215be: mov    r13,rbp
-    0x2a215c1: lea    rbx,[rsp+0x340]
-    0x2a215c9: jb     2a214d0
-    0x2a215cf: mov    QWORD PTR [rsp+0x28],r13
-    0x2a215d4: mov    r14,QWORD PTR [rsp+0x38]
-    0x2a215d9: cmp    r14,r12
-    0x2a215dc: je     2a2170c
-    0x2a215e2: add    QWORD PTR [rsp+0x28],0x178
-    0x2a215eb: lea    rbx,[rsp+0x340]
-    0x2a215f3: lea    r15,[rsp+0xc90]
-    0x2a215fb: lea    r13,[rsp+0xc78]
-    0x2a21603: lea    rbp,[rsp+0xc60]
-    0x2a2160b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2a21610: lea    rsi,[r14+0x20]
-    0x2a21614: mov    rdi,rbx
-    0x2a21617: call   1ef45d0 <std::__1::pair<unsigned long const, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >::pair(std::__1::pair<unsigned long const, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> > const&)@plt>
-    0x2a2161c: mov    rax,QWORD PTR [rsp+0x348]
-    0x2a21624: cmp    DWORD PTR [rax],0xffffffff
-    0x2a21627: jne    2a216b7
-    0x2a2162d: mov    rdi,r15
-    0x2a21630: lea    rsi,[rsp+0x350]
-    0x2a21638: call   1e17bf0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2a2163d: mov    rdi,r13
-    0x2a21640: lea    rsi,[rsp+0x368]
-    0x2a21648: call   1e17bf0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2a2164d: mov    r12,rbx
-    0x2a21650: mov    rbx,r15
-    0x2a21653: mov    r15,rbp
-    0x2a21656: mov    rdi,r15
-    0x2a21659: lea    rsi,[rsp+0x380]
-    0x2a21661: call   1e17bf0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::basic_string(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)@plt>
-    0x2a21666: mov    r9d,DWORD PTR [rsp+0x39c]
-    0x2a2166e: movzx  r8d,BYTE PTR [rsp+0x398]
-    0x2a21677: mov    rdi,QWORD PTR [rsp+0x28]
-    0x2a2167c: mov    rsi,rbx
-    0x2a2167f: mov    rdx,r13
-    0x2a21682: mov    rcx,r15
-    0x2a21685: call   1e427a0 <GameCore::Shared::GameSummaryRepository::AddDataSet(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType)@plt>
-    0x2a2168a: mov    rcx,QWORD PTR [rsp+0x348]
-    0x2a21692: mov    DWORD PTR [rcx],eax
-    0x2a21694: mov    rdi,r15
-    0x2a21697: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a2169c: mov    rdi,r13
-    0x2a2169f: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a216a4: mov    rdi,rbx
-    0x2a216a7: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a216ac: mov    r15,rbx
-    0x2a216af: mov    rbx,r12
-    0x2a216b2: lea    r12,[rsp+0x40]
-    0x2a216b7: mov    rdi,rbx
-    0x2a216ba: call   1f97890 <std::__1::pair<unsigned long const, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >::~pair()@plt>
-    0x2a216bf: mov    rcx,QWORD PTR [r14+0x8]
-    0x2a216c3: test   rcx,rcx
-    0x2a216c6: je     2a216e0
-    0x2a216c8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2a216d0: mov    rax,rcx
-    0x2a216d3: mov    rcx,QWORD PTR [rax]
-    0x2a216d6: test   rcx,rcx
-    0x2a216d9: jne    2a216d0
-    0x2a216db: jmp    2a21700
-    0x2a216dd: nop    DWORD PTR [rax]
-    0x2a216e0: mov    rax,QWORD PTR [r14+0x10]
-    0x2a216e4: cmp    QWORD PTR [rax],r14
-    0x2a216e7: je     2a21700
-    0x2a216e9: add    r14,0x10
-    0x2a216ed: nop    DWORD PTR [rax]
-    0x2a216f0: mov    rcx,QWORD PTR [r14]
-    0x2a216f3: mov    rax,QWORD PTR [rcx+0x10]
-    0x2a216f7: cmp    QWORD PTR [rax],rcx
-    0x2a216fa: lea    r14,[rcx+0x10]
-    0x2a216fe: jne    2a216f0
-    0x2a21700: mov    r14,rax
-    0x2a21703: cmp    rax,r12
-    0x2a21706: jne    2a21610
-    0x2a2170c: lea    rdi,[rsp+0x38]
-    0x2a21711: call   1e48bd0 <std::__1::map<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::less<unsigned long>, std::__1::allocator<std::__1::pair<unsigned long const, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> > > >::~map()@plt>
-    0x2a21716: add    rsp,0xca8
-    0x2a2171d: pop    rbx
-    0x2a2171e: pop    r12
-    0x2a21720: pop    r13
-    0x2a21722: pop    r14
-    0x2a21724: pop    r15
-    0x2a21726: pop    rbp
-    0x2a21727: ret
-    0x2a21728: jmp    2a21d1d
-    0x2a2172d: mov    r14,rax
-    0x2a21730: mov    rdi,r12
-    0x2a21733: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21738: jmp    2a2173d
-    0x2a2173a: mov    r14,rax
-    0x2a2173d: mov    rdi,r15
-    0x2a21740: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21745: mov    bpl,0x1
-    0x2a21748: jmp    2a21d64
-    0x2a2174d: mov    r14,rax
-    0x2a21750: mov    bpl,0x1
-    0x2a21753: jmp    2a21d64
-    0x2a21758: mov    r14,rax
-    0x2a2175b: mov    bpl,0x1
-    0x2a2175e: jmp    2a21d6e
-    0x2a21763: mov    r14,rax
-    0x2a21766: mov    rdi,r12
-    0x2a21769: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a2176e: jmp    2a21773
-    0x2a21770: mov    r14,rax
-    0x2a21773: mov    rdi,r15
-    0x2a21776: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a2177b: jmp    2a21780
-    0x2a2177d: mov    r14,rax
-    0x2a21780: mov    bpl,0x1
-    0x2a21783: mov    ebx,0x16
-    0x2a21788: jmp    2a21d73
-    0x2a2178d: mov    r14,rax
-    0x2a21790: mov    bpl,0x1
-    0x2a21793: mov    ebx,0x16
-    0x2a21798: jmp    2a21d7d
-    0x2a2179d: mov    r14,rax
-    0x2a217a0: mov    rdi,r12
-    0x2a217a3: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a217a8: jmp    2a217ad
-    0x2a217aa: mov    r14,rax
-    0x2a217ad: mov    rdi,r15
-    0x2a217b0: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a217b5: jmp    2a217ba
-    0x2a217b7: mov    r14,rax
-    0x2a217ba: mov    bpl,0x1
-    0x2a217bd: mov    ebx,0x15
-    0x2a217c2: jmp    2a21d7d
-    0x2a217c7: mov    r14,rax
-    0x2a217ca: mov    bpl,0x1
-    0x2a217cd: mov    ebx,0x15
-    0x2a217d2: jmp    2a21d8a
-    0x2a217d7: mov    r14,rax
-    0x2a217da: mov    rdi,r12
-    0x2a217dd: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a217e2: jmp    2a217e7
-    0x2a217e4: mov    r14,rax
-    0x2a217e7: mov    rdi,r15
-    0x2a217ea: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a217ef: jmp    2a217f4
-    0x2a217f1: mov    r14,rax
-    0x2a217f4: mov    bpl,0x1
-    0x2a217f7: mov    ebx,0x14
-    0x2a217fc: jmp    2a21d8a
-    0x2a21801: mov    r14,rax
-    0x2a21804: mov    bpl,0x1
-    0x2a21807: mov    ebx,0x14
-    0x2a2180c: jmp    2a21d97
-    0x2a21811: mov    r14,rax
-    0x2a21814: mov    rdi,r12
-    0x2a21817: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a2181c: jmp    2a21821
-    0x2a2181e: mov    r14,rax
-    0x2a21821: mov    rdi,r15
-    0x2a21824: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21829: jmp    2a2182e
-    0x2a2182b: mov    r14,rax
-    0x2a2182e: mov    bpl,0x1
-    0x2a21831: mov    ebx,0x13
-    0x2a21836: jmp    2a21d97
-    0x2a2183b: mov    r14,rax
-    0x2a2183e: mov    bpl,0x1
-    0x2a21841: mov    ebx,0x13
-    0x2a21846: jmp    2a21da4
-    0x2a2184b: mov    r14,rax
-    0x2a2184e: mov    rdi,r12
-    0x2a21851: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21856: jmp    2a2185b
-    0x2a21858: mov    r14,rax
-    0x2a2185b: mov    rdi,r15
-    0x2a2185e: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21863: jmp    2a21868
-    0x2a21865: mov    r14,rax
-    0x2a21868: mov    bpl,0x1
-    0x2a2186b: mov    ebx,0x12
-    0x2a21870: jmp    2a21da4
-    0x2a21875: mov    r14,rax
-    0x2a21878: mov    bpl,0x1
-    0x2a2187b: mov    ebx,0x12
-    0x2a21880: jmp    2a21db1
-    0x2a21885: mov    r14,rax
-    0x2a21888: mov    rdi,r12
-    0x2a2188b: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21890: jmp    2a21895
-    0x2a21892: mov    r14,rax
-    0x2a21895: mov    rdi,r15
-    0x2a21898: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a2189d: jmp    2a218a2
-    0x2a2189f: mov    r14,rax
-    0x2a218a2: mov    bpl,0x1
-    0x2a218a5: mov    ebx,0x11
-    0x2a218aa: jmp    2a21db1
-    0x2a218af: mov    r14,rax
-    0x2a218b2: mov    bpl,0x1
-    0x2a218b5: mov    ebx,0x11
-    0x2a218ba: jmp    2a21dbe
-    0x2a218bf: mov    r14,rax
-    0x2a218c2: mov    rdi,r12
-    0x2a218c5: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a218ca: jmp    2a218cf
-    0x2a218cc: mov    r14,rax
-    0x2a218cf: mov    rdi,r15
-    0x2a218d2: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a218d7: jmp    2a218dc
-    0x2a218d9: mov    r14,rax
-    0x2a218dc: mov    bpl,0x1
-    0x2a218df: mov    ebx,0x10
-    0x2a218e4: jmp    2a21dbe
-    0x2a218e9: mov    r14,rax
-    0x2a218ec: mov    bpl,0x1
-    0x2a218ef: mov    ebx,0x10
-    0x2a218f4: jmp    2a21dcb
-    0x2a218f9: mov    r14,rax
-    0x2a218fc: mov    rdi,r12
-    0x2a218ff: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21904: jmp    2a21909
-    0x2a21906: mov    r14,rax
-    0x2a21909: mov    rdi,r15
-    0x2a2190c: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21911: jmp    2a21916
-    0x2a21913: mov    r14,rax
-    0x2a21916: mov    bpl,0x1
-    0x2a21919: mov    ebx,0xf
-    0x2a2191e: jmp    2a21dcb
-    0x2a21923: mov    r14,rax
-    0x2a21926: mov    bpl,0x1
-    0x2a21929: mov    ebx,0xf
-    0x2a2192e: jmp    2a21dd8
-    0x2a21933: mov    r14,rax
-    0x2a21936: mov    rdi,r12
-    0x2a21939: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a2193e: jmp    2a21943
-    0x2a21940: mov    r14,rax
-    0x2a21943: mov    rdi,r15
-    0x2a21946: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a2194b: jmp    2a21950
-    0x2a2194d: mov    r14,rax
-    0x2a21950: mov    bpl,0x1
-    0x2a21953: mov    ebx,0xe
-    0x2a21958: jmp    2a21dd8
-    0x2a2195d: mov    r14,rax
-    0x2a21960: mov    bpl,0x1
-    0x2a21963: mov    ebx,0xe
-    0x2a21968: jmp    2a21de5
-    0x2a2196d: mov    r14,rax
-    0x2a21970: mov    rdi,r12
-    0x2a21973: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21978: jmp    2a2197d
-    0x2a2197a: mov    r14,rax
-    0x2a2197d: mov    rdi,r15
-    0x2a21980: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21985: jmp    2a2198a
-    0x2a21987: mov    r14,rax
-    0x2a2198a: mov    bpl,0x1
-    0x2a2198d: mov    ebx,0xd
-    0x2a21992: jmp    2a21de5
-    0x2a21997: mov    r14,rax
-    0x2a2199a: mov    bpl,0x1
-    0x2a2199d: mov    ebx,0xd
-    0x2a219a2: jmp    2a21df2
-    0x2a219a7: mov    r14,rax
-    0x2a219aa: mov    rdi,r12
-    0x2a219ad: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a219b2: jmp    2a219b7
-    0x2a219b4: mov    r14,rax
-    0x2a219b7: mov    rdi,r15
-    0x2a219ba: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a219bf: jmp    2a219c4
-    0x2a219c1: mov    r14,rax
-    0x2a219c4: mov    bpl,0x1
-    0x2a219c7: mov    ebx,0xc
-    0x2a219cc: jmp    2a21df2
-    0x2a219d1: mov    r14,rax
-    0x2a219d4: mov    bpl,0x1
-    0x2a219d7: mov    ebx,0xc
-    0x2a219dc: jmp    2a21dff
-    0x2a219e1: mov    r14,rax
-    0x2a219e4: mov    rdi,r12
-    0x2a219e7: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a219ec: jmp    2a219f1
-    0x2a219ee: mov    r14,rax
-    0x2a219f1: mov    rdi,r15
-    0x2a219f4: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a219f9: jmp    2a219fe
-    0x2a219fb: mov    r14,rax
-    0x2a219fe: mov    bpl,0x1
-    0x2a21a01: mov    ebx,0xb
-    0x2a21a06: jmp    2a21dff
-    0x2a21a0b: mov    r14,rax
-    0x2a21a0e: mov    bpl,0x1
-    0x2a21a11: mov    ebx,0xb
-    0x2a21a16: jmp    2a21e0c
-    0x2a21a1b: mov    r14,rax
-    0x2a21a1e: mov    rdi,r12
-    0x2a21a21: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21a26: jmp    2a21a2b
-    0x2a21a28: mov    r14,rax
-    0x2a21a2b: mov    rdi,r15
-    0x2a21a2e: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21a33: jmp    2a21a38
-    0x2a21a35: mov    r14,rax
-    0x2a21a38: mov    bpl,0x1
-    0x2a21a3b: mov    ebx,0xa
-    0x2a21a40: jmp    2a21e0c
-    0x2a21a45: mov    r14,rax
-    0x2a21a48: mov    bpl,0x1
-    0x2a21a4b: mov    ebx,0xa
-    0x2a21a50: jmp    2a21e19
-    0x2a21a55: mov    r14,rax
-    0x2a21a58: mov    rdi,r12
-    0x2a21a5b: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21a60: jmp    2a21a65
-    0x2a21a62: mov    r14,rax
-    0x2a21a65: mov    rdi,r15
-    0x2a21a68: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21a6d: jmp    2a21a72
-    0x2a21a6f: mov    r14,rax
-    0x2a21a72: mov    bpl,0x1
-    0x2a21a75: mov    ebx,0x9
-    0x2a21a7a: jmp    2a21e19
-    0x2a21a7f: mov    r14,rax
-    0x2a21a82: mov    bpl,0x1
-    0x2a21a85: mov    ebx,0x9
-    0x2a21a8a: jmp    2a21e26
-    0x2a21a8f: mov    r14,rax
-    0x2a21a92: mov    rdi,r12
-    0x2a21a95: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21a9a: jmp    2a21a9f
-    0x2a21a9c: mov    r14,rax
-    0x2a21a9f: mov    rdi,r15
-    0x2a21aa2: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21aa7: jmp    2a21aac
-    0x2a21aa9: mov    r14,rax
-    0x2a21aac: mov    bpl,0x1
-    0x2a21aaf: mov    ebx,0x8
-    0x2a21ab4: jmp    2a21e26
-    0x2a21ab9: mov    r14,rax
-    0x2a21abc: mov    bpl,0x1
-    0x2a21abf: mov    ebx,0x8
-    0x2a21ac4: jmp    2a21e33
-    0x2a21ac9: mov    r14,rax
-    0x2a21acc: mov    rdi,r12
-    0x2a21acf: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21ad4: jmp    2a21ad9
-    0x2a21ad6: mov    r14,rax
-    0x2a21ad9: mov    rdi,r15
-    0x2a21adc: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21ae1: jmp    2a21ae6
-    0x2a21ae3: mov    r14,rax
-    0x2a21ae6: mov    bpl,0x1
-    0x2a21ae9: mov    ebx,0x7
-    0x2a21aee: jmp    2a21e33
-    0x2a21af3: mov    r14,rax
-    0x2a21af6: mov    bpl,0x1
-    0x2a21af9: mov    ebx,0x7
-    0x2a21afe: jmp    2a21e40
-    0x2a21b03: mov    r14,rax
-    0x2a21b06: mov    rdi,r12
-    0x2a21b09: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21b0e: jmp    2a21b13
-    0x2a21b10: mov    r14,rax
-    0x2a21b13: mov    rdi,r15
-    0x2a21b16: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21b1b: jmp    2a21b20
-    0x2a21b1d: mov    r14,rax
-    0x2a21b20: mov    bpl,0x1
-    0x2a21b23: mov    ebx,0x6
-    0x2a21b28: jmp    2a21e40
-    0x2a21b2d: mov    r14,rax
-    0x2a21b30: mov    bpl,0x1
-    0x2a21b33: mov    ebx,0x6
-    0x2a21b38: jmp    2a21e4d
-    0x2a21b3d: mov    r14,rax
-    0x2a21b40: mov    rdi,r12
-    0x2a21b43: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21b48: jmp    2a21b4d
-    0x2a21b4a: mov    r14,rax
-    0x2a21b4d: mov    rdi,r15
-    0x2a21b50: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21b55: jmp    2a21b5a
-    0x2a21b57: mov    r14,rax
-    0x2a21b5a: mov    bpl,0x1
-    0x2a21b5d: mov    ebx,0x5
-    0x2a21b62: jmp    2a21e4d
-    0x2a21b67: mov    r14,rax
-    0x2a21b6a: mov    bpl,0x1
-    0x2a21b6d: mov    ebx,0x5
-    0x2a21b72: jmp    2a21e5a
-    0x2a21b77: mov    r14,rax
-    0x2a21b7a: mov    rdi,r12
-    0x2a21b7d: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21b82: jmp    2a21b87
-    0x2a21b84: mov    r14,rax
-    0x2a21b87: mov    rdi,r15
-    0x2a21b8a: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21b8f: jmp    2a21b94
-    0x2a21b91: mov    r14,rax
-    0x2a21b94: mov    bpl,0x1
-    0x2a21b97: mov    ebx,0x4
-    0x2a21b9c: jmp    2a21e5a
-    0x2a21ba1: mov    r14,rax
-    0x2a21ba4: mov    bpl,0x1
-    0x2a21ba7: mov    ebx,0x4
-    0x2a21bac: jmp    2a21e67
-    0x2a21bb1: mov    r14,rax
-    0x2a21bb4: mov    rdi,r12
-    0x2a21bb7: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21bbc: jmp    2a21bc1
-    0x2a21bbe: mov    r14,rax
-    0x2a21bc1: mov    rdi,r15
-    0x2a21bc4: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21bc9: jmp    2a21bce
-    0x2a21bcb: mov    r14,rax
-    0x2a21bce: mov    bpl,0x1
-    0x2a21bd1: mov    ebx,0x3
-    0x2a21bd6: jmp    2a21e67
-    0x2a21bdb: mov    r14,rax
-    0x2a21bde: mov    bpl,0x1
-    0x2a21be1: mov    ebx,0x3
-    0x2a21be6: jmp    2a21e74
-    0x2a21beb: mov    r14,rax
-    0x2a21bee: mov    rdi,r12
-    0x2a21bf1: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21bf6: jmp    2a21bfb
-    0x2a21bf8: mov    r14,rax
-    0x2a21bfb: mov    rdi,r15
-    0x2a21bfe: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21c03: jmp    2a21c08
-    0x2a21c05: mov    r14,rax
-    0x2a21c08: mov    bpl,0x1
-    0x2a21c0b: mov    ebx,0x2
-    0x2a21c10: jmp    2a21e74
-    0x2a21c15: mov    r14,rax
-    0x2a21c18: mov    bpl,0x1
-    0x2a21c1b: mov    ebx,0x2
-    0x2a21c20: jmp    2a21e81
-    0x2a21c25: mov    r14,rax
-    0x2a21c28: mov    rdi,r12
-    0x2a21c2b: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21c30: jmp    2a21c35
-    0x2a21c32: mov    r14,rax
-    0x2a21c35: mov    rdi,r15
-    0x2a21c38: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21c3d: jmp    2a21c42
-    0x2a21c3f: mov    r14,rax
-    0x2a21c42: mov    bpl,0x1
-    0x2a21c45: mov    ebx,0x1
-    0x2a21c4a: jmp    2a21e81
-    0x2a21c4f: mov    r14,rax
-    0x2a21c52: mov    bpl,0x1
-    0x2a21c55: mov    ebx,0x1
-    0x2a21c5a: jmp    2a21e8e
-    0x2a21c5f: mov    r14,rax
-    0x2a21c62: mov    rdi,r12
-    0x2a21c65: call   1effa30 <std::__1::__tuple_leaf<2ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21c6a: jmp    2a21c6f
-    0x2a21c6c: mov    r14,rax
-    0x2a21c6f: mov    rdi,r15
-    0x2a21c72: call   1f6c010 <std::__1::__tuple_leaf<1ul, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, false>::~__tuple_leaf()@plt>
-    0x2a21c77: jmp    2a21c7c
-    0x2a21c79: mov    r14,rax
-    0x2a21c7c: lea    rdi,[rsp+0x10]
-    0x2a21c81: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21c86: mov    rdi,r14
-    0x2a21c89: call   1f76d40 <_Unwind_Resume@plt>
-    0x2a21c8e: mov    r14,rax
-    0x2a21c91: mov    rdi,r14
-    0x2a21c94: call   1f76d40 <_Unwind_Resume@plt>
-    0x2a21c99: mov    r14,rax
-    0x2a21c9c: lea    rdi,[rsp+0x328]
-    0x2a21ca4: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21ca9: jmp    2a21cae
-    0x2a21cab: mov    r14,rax
-    0x2a21cae: lea    rdi,[rsp+0xc48]
-    0x2a21cb6: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21cbb: jmp    2a21d20
-    0x2a21cbd: jmp    2a21d1d
-    0x2a21cbf: mov    r14,rax
-    0x2a21cc2: lea    rdi,[rsp+0xc60]
-    0x2a21cca: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21ccf: jmp    2a21cd4
-    0x2a21cd1: mov    r14,rax
-    0x2a21cd4: lea    rdi,[rsp+0xc78]
-    0x2a21cdc: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21ce1: jmp    2a21ce6
-    0x2a21ce3: mov    r14,rax
-    0x2a21ce6: lea    rdi,[rsp+0xc90]
-    0x2a21cee: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21cf3: jmp    2a21cf8
-    0x2a21cf5: mov    r14,rax
-    0x2a21cf8: lea    rdi,[rsp+0x340]
-    0x2a21d00: call   1f97890 <std::__1::pair<unsigned long const, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >::~pair()@plt>
-    0x2a21d05: jmp    2a21d20
-    0x2a21d07: mov    r14,rax
-    0x2a21d0a: lea    rdi,[rsp+0x340]
-    0x2a21d12: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21d17: jmp    2a21d20
-    0x2a21d19: jmp    2a21d1d
-    0x2a21d1b: jmp    2a21d1d
-    0x2a21d1d: mov    r14,rax
-    0x2a21d20: lea    rdi,[rsp+0x38]
-    0x2a21d25: call   1e48bd0 <std::__1::map<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType>, std::__1::less<unsigned long>, std::__1::allocator<std::__1::pair<unsigned long const, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> > > >::~map()@plt>
-    0x2a21d2a: mov    rdi,r14
-    0x2a21d2d: call   1f76d40 <_Unwind_Resume@plt>
-    0x2a21d32: mov    r14,rax
-    0x2a21d35: lea    rdi,[rsp+0x38]
-    0x2a21d3a: call   1e94300 <std::__1::__tree<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, std::__1::__map_value_compare<unsigned long, std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >, std::__1::less<unsigned long>, true>, std::__1::allocator<std::__1::__value_type<unsigned long, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> > > >::~__tree()@plt>
-    0x2a21d3f: lea    rbx,[rsp+0xbe0]
-    0x2a21d47: mov    rbp,0xfffffffffffff700
-    0x2a21d4e: xchg   ax,ax
-    0x2a21d50: mov    rdi,rbx
-    0x2a21d53: call   1f97890 <std::__1::pair<unsigned long const, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >::~pair()@plt>
-    0x2a21d58: add    rbx,0xffffffffffffffa0
-    0x2a21d5c: add    rbp,0x60
-    0x2a21d60: jne    2a21d50
-    0x2a21d62: xor    ebp,ebp
-    0x2a21d64: lea    rdi,[rsp+0x50]
-    0x2a21d69: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21d6e: mov    ebx,0x17
-    0x2a21d73: lea    rdi,[rsp+0x70]
-    0x2a21d78: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21d7d: lea    rdi,[rsp+0x90]
-    0x2a21d85: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21d8a: lea    rdi,[rsp+0xb0]
-    0x2a21d92: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21d97: lea    rdi,[rsp+0xd0]
-    0x2a21d9f: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21da4: lea    rdi,[rsp+0xf0]
-    0x2a21dac: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21db1: lea    rdi,[rsp+0x110]
-    0x2a21db9: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21dbe: lea    rdi,[rsp+0x130]
-    0x2a21dc6: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21dcb: lea    rdi,[rsp+0x150]
-    0x2a21dd3: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21dd8: lea    rdi,[rsp+0x170]
-    0x2a21de0: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21de5: lea    rdi,[rsp+0x190]
-    0x2a21ded: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21df2: lea    rdi,[rsp+0x1b0]
-    0x2a21dfa: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21dff: lea    rdi,[rsp+0x1d0]
-    0x2a21e07: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21e0c: lea    rdi,[rsp+0x1f0]
-    0x2a21e14: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21e19: lea    rdi,[rsp+0x210]
-    0x2a21e21: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21e26: lea    rdi,[rsp+0x230]
-    0x2a21e2e: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21e33: lea    rdi,[rsp+0x250]
-    0x2a21e3b: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21e40: lea    rdi,[rsp+0x270]
-    0x2a21e48: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21e4d: lea    rdi,[rsp+0x290]
-    0x2a21e55: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21e5a: lea    rdi,[rsp+0x2b0]
-    0x2a21e62: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21e67: lea    rdi,[rsp+0x2d0]
-    0x2a21e6f: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21e74: lea    rdi,[rsp+0x2f0]
-    0x2a21e7c: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21e81: lea    rdi,[rsp+0x310]
-    0x2a21e89: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21e8e: lea    rdi,[rsp+0x10]
-    0x2a21e93: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2a21e98: test   bpl,bpl
-    0x2a21e9b: je     2a21ed2
-    0x2a21e9d: imul   rbp,rbx,0xffffffffffffffa0
-    0x2a21ea1: lea    rax,[rbx+rbx*2]
-    0x2a21ea5: shl    rax,0x5
-    0x2a21ea9: lea    rbx,[rsp+rax*1]
-    0x2a21ead: add    rbx,0x2e0
-    0x2a21eb4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2a21ec0: mov    rdi,rbx
-    0x2a21ec3: call   1f97890 <std::__1::pair<unsigned long const, std::__1::tuple<unsigned int*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, bool, GameCore::Shared::GameSummaryRepository::CollectionType> >::~pair()@plt>
-    0x2a21ec8: add    rbx,0xffffffffffffffa0
-    0x2a21ecc: add    rbp,0x60
-    0x2a21ed0: jne    2a21ec0
-    0x2a21ed2: mov    rdi,r14
-    0x2a21ed5: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2a1f6b0);
+    using Collection = Shared::GameSummaryRepository::CollectionType;
+    using enum Shared::GameSummaryRepository::CollectionType;
+    struct Binding {
+        DataSetType& index;
+        const char* name;
+        const char* label;
+        bool visible;
+        Collection collection;
+    };
+    // MSVC2012 string hash uses 32-bit FNV-1a (0x20ead40 via 0x20ea2f0).
+    auto hash = [](std::string_view name) {
+        unsigned result = 0x811c9dc5u;
+        for (unsigned char byte : name) result = (result ^ byte) * 0x1000193u;
+        return result;
+    };
+    std::map<unsigned, Binding> bindings;
+    auto bind = [&](DataSetType& index, const char* name, const char* label, bool visible, Collection collection) {
+        index = UINT32_MAX;
+        bindings.emplace(hash(name), Binding{index, name, label, visible, collection});
+    };
+    bind(m_CultureDataSet, "REPLAYDATASET_CULTURE",
+         "LOC_HOF_GRAPH_PLAYER_CULTURE", true, DATA_TOTAL);
+    bind(m_TotalGoldDataSet, "REPLAYDATASET_TOTALGOLD",
+         "LOC_HOF_GRAPH_PLAYER_GOLD", true, DATA_TOTAL);
+    bind(m_TotalCitiesBuiltDataSet, "REPLAYDATASET_TOTALCITIESBUILT",
+         "LOC_HOF_GRAPH_PLAYER_CITIES_FOUNDED", true, DATA_DELTA);
+    bind(m_TotalDistrictsBuiltDataSet, "REPLAYDATASET_TOTALDISTRICTSBUILT",
+         "LOC_HOF_GRAPH_PLAYER_DISTRICTS", true, DATA_DELTA);
+    bind(m_TotalWondersBuiltDataSet, "REPLAYDATASET_TOTALWONDERSBUILT",
+         "LOC_HOF_GRAPH_PLAYER_WONDERS", true, DATA_DELTA);
+    bind(m_TotalBuildingsBuiltDataSet, "REPLAYDATASET_TOTALBUILDINGSBUILT",
+         "LOC_HOF_GRAPH_PLAYER_BUILDINGS", true, DATA_DELTA);
+    bind(m_TotalCitiesCapturedDataSet, "REPLAYDATASET_TOTALCITIESCAPTURED",
+         "LOC_HOF_GRAPH_PLAYER_CITIES_CAPTURED", true, DATA_DELTA);
+    bind(m_TotalCitiesLostDataSet, "REPLAYDATASET_TOTALCITIESLOST",
+         "LOC_HOF_GRAPH_PLAYER_CITIES_LOST", true, DATA_DELTA);
+    bind(m_TotalCitiesDestroyedDataSet, "REPLAYDATASET_TOTALCITIESDESTROYED",
+         "LOC_REPLAYDATASET_TOTALCITIESDESTROYED_NAME", true, DATA_DELTA);
+    bind(m_TotalWarsDeclaredDataSet, "REPLAYDATASET_TOTALWARSDECLARED",
+         "LOC_HOF_GRAPH_PLAYER_WARS_DECLARED", true, DATA_DELTA);
+    bind(m_TotalWarsAgainstPlayerDataSet, "REPLAYDATASET_TOTALWARSAGAINSTPLAYER",
+         "LOC_HOF_GRAPH_PLAYER_WARS_RECEIVED", true, DATA_DELTA);
+    bind(m_TotalWarsWonDataSet, "REPLAYDATASET_TOTALWARSWON",
+         "LOC_REPLAYDATASET_TOTALWARSWON_NAME", false, DATA_DELTA);
+    bind(m_TotalCombatsDataSet, "REPLAYDATASET_TOTALCOMBATS",
+         "LOC_HOF_GRAPH_PLAYER_COMBATS", true, DATA_DELTA);
+    bind(m_TotalUnitsDestroyedDataSet, "REPLAYDATASET_TOTALUNITSDESTROYED",
+         "LOC_HOF_GRAPH_PLAYER_UNITS_KILLED", true, DATA_DELTA);
+    bind(m_TotalPlayerUnitsDestroyedDataSet, "REPLAYDATASET_TOTALPLAYERUNITSDESTROYED",
+         "LOC_HOF_GRAPH_PLAYER_UNITS_LOST", true, DATA_DELTA);
+    bind(m_TotalReligionsFoundedDataSet, "REPLAYDATASET_TOTALRELIGIONSFOUNDED",
+         "LOC_REPLAYDATASET_TOTALRELIGIONSFOUNDED_NAME", true, DATA_DELTA);
+    bind(m_TotalPantheonsFoundedDataSet, "REPLAYDATASET_TOTALPANTHEONSFOUNDED",
+         "LOC_REPLAYDATASET_TOTALPANTHEONSFOUNDED_NAME", false, DATA_DELTA);
+    bind(m_GreatPeopleEarnedDataSet, "REPLAYDATASET_GREATPEOPLEEARNED",
+         "LOC_HOF_GRAPH_PLAYER_GREAT_PEOPLE", true, DATA_DELTA);
+    bind(m_ScorePerTurnDataSet, "REPLAYDATASET_SCOREPERTURN",
+         "LOC_HOF_GRAPH_PLAYER_SCORE", true, DATA_TOTAL);
+    bind(m_SciencePerTurnDataSet, "REPLAYDATASET_SCIENCEPERTURN",
+         "LOC_HOF_GRAPH_PLAYER_SCIENCE", true, DATA_TOTAL);
+    bind(m_FaithPerTurnDataSet, "REPLAYDATASET_FAITHPERTURN",
+         "LOC_HOF_GRAPH_PLAYER_FAITH", true, DATA_TOTAL);
+    bind(m_EraScorePerTurnDataSet, "REPLAYDATASET_ERASCORE",
+         "LOC_HOF_GRAPH_PLAYER_ERASCORE", true, DATA_TOTAL);
+    bind(m_TotalGovernorsDataSet, "REPLAYDATASET_GOVERNORS",
+         "LOC_REPLAYDATASET_GOVERNORS_NAME", true, DATA_DELTA);
+    bind(m_TotalGovernorTitlesDataSet, "REPLAYDATASET_GOVERNORTITLES",
+         "LOC_REPLAYDATASET_GOVERNORTITLES_NAME", true, DATA_DELTA);
+    if (!bFullCreate) {
+        const unsigned count = m_OldRepository.GetDataSetCount();
+        for (unsigned i = 0; i < count; ++i) {
+            auto it = bindings.find(hash(m_OldRepository.GetDataSetName(i)));
+            if (it == bindings.end()) continue;
+            auto& row = it->second;
+            if (m_OldRepository.UpdateDataSetDisplayInfo(i, row.label, "", row.visible, row.collection))
+                row.index = i;
+        }
+    }
+    for (auto& [key, row] : bindings) {
+        if (row.index == UINT32_MAX)
+            row.index = m_OldRepository.AddDataSet(std::string(row.name), row.label, "", row.visible, row.collection);
+    }
 }
 
-// XP2 pending 0x2a21ee0
-Instance::Instance(GameCore::Game::Instance * pkParent) {
-    /* XP2 assembly
-    0x2a21ee0: push   r14
-    0x2a21ee2: push   rbx
-    0x2a21ee3: push   rax
-    0x2a21ee4: mov    rbx,rdi
-    0x2a21ee7: mov    rax,QWORD PTR [rip+0x10f5cda]        # 3b17bc8 <vtable for GameCore::GameSummary::Instance+0x43d90>
-    0x2a21eee: add    rax,0x10
-    0x2a21ef2: mov    QWORD PTR [rbx],rax
-    0x2a21ef5: mov    QWORD PTR [rbx+0x8],rsi
-    0x2a21ef9: lea    r14,[rbx+0x70]
-    0x2a21efd: lea    rdi,[rbx+0x90]
-    0x2a21f04: xorps  xmm0,xmm0
-    0x2a21f07: movups XMMWORD PTR [rbx+0x79],xmm0
-    0x2a21f0b: movups XMMWORD PTR [rbx+0x70],xmm0
-    0x2a21f0f: call   1e406b0 <GameCore::GameSummary::Repository::Repository()@plt>
-    0x2a21f14: add    rbx,0x178
-    0x2a21f1b: mov    rdi,rbx
-    0x2a21f1e: add    rsp,0x8
-    0x2a21f22: pop    rbx
-    0x2a21f23: pop    r14
-    0x2a21f25: jmp    1fae470 <GameCore::Shared::GameSummaryRepository::GameSummaryRepository()@plt>
-    0x2a21f2a: mov    rbx,rax
-    0x2a21f2d: mov    rdi,r14
-    0x2a21f30: call   1f986f0 <std::__1::__vector_base<GameCore::Message::Handle, std::__1::allocator<GameCore::Message::Handle> >::~__vector_base()@plt>
-    0x2a21f35: mov    rdi,rbx
-    0x2a21f38: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2a21ee0);
-}
+// Linux XP2 RVA 0x2a21ee0
+Instance::Instance(GameCore::Game::Instance * pkParent) : m_pkParent(pkParent), m_bTransferredData(false) {}
 
-// XP2 pending 0x2a21f40
+// Linux XP2 RVA 0x2a21f40
 void Instance::Initialize() {
     /* XP2 assembly
     0x2a21f40: push   r15
@@ -2503,7 +594,9 @@ void Instance::Initialize() {
     0x2a2287c: mov    rdi,rbx
     0x2a2287f: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2a21f40);
+    if (!m_pkParent) return;
+    m_bTransferredData = false;
+    InternalUpdateDataSetReferences(true);
 }
 
 // XP2 pending 0x2a22890
@@ -3509,7 +1602,7 @@ void Instance::TransferDataToHallofFame() {
     xp2::unimplemented(0x2a22b70);
 }
 
-// XP2 pending 0x2a23a70
+// Linux XP2 RVA 0x2a23a70
 void Instance::Uninitialize() {
     /* XP2 assembly
     0x2a23a70: push   r15
@@ -3545,7 +1638,8 @@ void Instance::Uninitialize() {
     0x2a23ace: pop    r15
     0x2a23ad0: jmp    1eb9860 <GameCore::Shared::GameSummaryRepository::ClearDataSets()@plt>
     */
-    xp2::unimplemented(0x2a23a70);
+    for (auto& handle : m_SignalHandles) handle.Unsubscribe();
+    m_OldRepository.ClearDataSets();
 }
 
 // XP2 pending 0x2a23ae0
@@ -3814,22 +1908,9 @@ void Instance::ResolveObjectName(const GameCore::GameSummary::Object & object, s
     xp2::unimplemented(0x2a23da0);
 }
 
-// XP2 pending 0x2a23e70
+// Linux XP2 RVA 0x2a23e70
 GameCore::FixedPoint Instance::SumTurnDataForPlayer(GameCore::PlayerTypes player, unsigned int turn, GameCore::GameSummary::DataSetType dataSet) const {
-    /* XP2 assembly
-    0x2a23e70: push   rbx
-    0x2a23e71: mov    eax,ecx
-    0x2a23e73: mov    ecx,edx
-    0x2a23e75: mov    rbx,rdi
-    0x2a23e78: add    rsi,0x178
-    0x2a23e7f: mov    edx,r8d
-    0x2a23e82: mov    r8d,eax
-    0x2a23e85: call   1f9c3b0 <GameCore::Shared::GameSummaryRepository::SumTurnDataForPlayer(unsigned int, unsigned int, unsigned int) const@plt>
-    0x2a23e8a: mov    rax,rbx
-    0x2a23e8d: pop    rbx
-    0x2a23e8e: ret
-    */
-    xp2::unimplemented(0x2a23e70);
+    return m_OldRepository.SumTurnDataForPlayer(dataSet, unsigned(player), turn);
 }
 
 // XP2 pending 0x2a23e90
@@ -4828,213 +2909,108 @@ void Instance::OnGovernorPromoted(const GameCore::Governor::Instance * governor,
     xp2::unimplemented(0x2a249c0);
 }
 
-// XP2 pending 0x2a25e90
-// XP2 pending 0x2a25ed0
-Instance::~Instance() {
-    /* XP2 assembly
-    0x2a25e90: push   rbx
-    0x2a25e91: mov    rbx,rdi
-    0x2a25e94: mov    rax,QWORD PTR [rip+0x10f1d2d]        # 3b17bc8 <vtable for GameCore::GameSummary::Instance+0x43d90>
-    0x2a25e9b: add    rax,0x10
-    0x2a25e9f: mov    QWORD PTR [rbx],rax
-    0x2a25ea2: lea    rdi,[rbx+0x178]
-    0x2a25ea9: call   1e09740 <GameCore::Shared::GameSummaryRepository::~GameSummaryRepository()@plt>
-    0x2a25eae: lea    rdi,[rbx+0x90]
-    0x2a25eb5: call   1ee6460 <GameCore::GameSummary::Repository::~Repository()@plt>
-    0x2a25eba: add    rbx,0x70
-    0x2a25ebe: mov    rdi,rbx
-    0x2a25ec1: pop    rbx
-    0x2a25ec2: jmp    1f986f0 <std::__1::__vector_base<GameCore::Message::Handle, std::__1::allocator<GameCore::Message::Handle> >::~__vector_base()@plt>
-    */
-    /* XP2 assembly
-    0x2a25ed0: push   rbx
-    0x2a25ed1: mov    rbx,rdi
-    0x2a25ed4: call   1e99e50 <GameCore::GameSummary::Instance::~Instance()@plt>
-    0x2a25ed9: mov    rdi,rbx
-    0x2a25edc: pop    rbx
-    0x2a25edd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2a25e90);
-}
+// Linux XP2 RVA 0x2a25e90
+// Linux XP2 RVA 0x2a25ed0
+Instance::~Instance() = default;
 
-// XP2 pending 0x2c891f0
+// Linux XP2 RVA 0x2c891f0
 GameCore::GameSummary::DataSetType Instance::GetDataSetCulture() const {
-    /* XP2 assembly
-    0x2c891f0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2c891f3: ret
-    */
-    xp2::unimplemented(0x2c891f0);
+    return m_CultureDataSet;
 }
 
-// XP2 pending 0x2c89200
+// Linux XP2 RVA 0x2c89200
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalGold() const {
-    /* XP2 assembly
-    0x2c89200: mov    eax,DWORD PTR [rdi+0x14]
-    0x2c89203: ret
-    */
-    xp2::unimplemented(0x2c89200);
+    return m_TotalGoldDataSet;
 }
 
-// XP2 pending 0x2c89210
+// Linux XP2 RVA 0x2c89210
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalCitiesBuilt() const {
-    /* XP2 assembly
-    0x2c89210: mov    eax,DWORD PTR [rdi+0x18]
-    0x2c89213: ret
-    */
-    xp2::unimplemented(0x2c89210);
+    return m_TotalCitiesBuiltDataSet;
 }
 
-// XP2 pending 0x2c89220
+// Linux XP2 RVA 0x2c89220
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalDistrictsBuilt() const {
-    /* XP2 assembly
-    0x2c89220: mov    eax,DWORD PTR [rdi+0x1c]
-    0x2c89223: ret
-    */
-    xp2::unimplemented(0x2c89220);
+    return m_TotalDistrictsBuiltDataSet;
 }
 
-// XP2 pending 0x2c89230
+// Linux XP2 RVA 0x2c89230
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalWondersBuilt() const {
-    /* XP2 assembly
-    0x2c89230: mov    eax,DWORD PTR [rdi+0x20]
-    0x2c89233: ret
-    */
-    xp2::unimplemented(0x2c89230);
+    return m_TotalWondersBuiltDataSet;
 }
 
-// XP2 pending 0x2c89240
+// Linux XP2 RVA 0x2c89240
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalBuildingsBuilt() const {
-    /* XP2 assembly
-    0x2c89240: mov    eax,DWORD PTR [rdi+0x24]
-    0x2c89243: ret
-    */
-    xp2::unimplemented(0x2c89240);
+    return m_TotalBuildingsBuiltDataSet;
 }
 
-// XP2 pending 0x2c89250
+// Linux XP2 RVA 0x2c89250
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalCitiesCaptured() const {
-    /* XP2 assembly
-    0x2c89250: mov    eax,DWORD PTR [rdi+0x28]
-    0x2c89253: ret
-    */
-    xp2::unimplemented(0x2c89250);
+    return m_TotalCitiesCapturedDataSet;
 }
 
-// XP2 pending 0x2c89260
+// Linux XP2 RVA 0x2c89260
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalCitiesLost() const {
-    /* XP2 assembly
-    0x2c89260: mov    eax,DWORD PTR [rdi+0x2c]
-    0x2c89263: ret
-    */
-    xp2::unimplemented(0x2c89260);
+    return m_TotalCitiesLostDataSet;
 }
 
-// XP2 pending 0x2c89270
+// Linux XP2 RVA 0x2c89270
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalCitiesDestroyed() const {
-    /* XP2 assembly
-    0x2c89270: mov    eax,DWORD PTR [rdi+0x30]
-    0x2c89273: ret
-    */
-    xp2::unimplemented(0x2c89270);
+    return m_TotalCitiesDestroyedDataSet;
 }
 
-// XP2 pending 0x2c89280
+// Linux XP2 RVA 0x2c89280
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalWarsDeclared() const {
-    /* XP2 assembly
-    0x2c89280: mov    eax,DWORD PTR [rdi+0x34]
-    0x2c89283: ret
-    */
-    xp2::unimplemented(0x2c89280);
+    return m_TotalWarsDeclaredDataSet;
 }
 
-// XP2 pending 0x2c89290
+// Linux XP2 RVA 0x2c89290
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalWarsAgainstPlayer() const {
-    /* XP2 assembly
-    0x2c89290: mov    eax,DWORD PTR [rdi+0x38]
-    0x2c89293: ret
-    */
-    xp2::unimplemented(0x2c89290);
+    return m_TotalWarsAgainstPlayerDataSet;
 }
 
-// XP2 pending 0x2c892a0
+// Linux XP2 RVA 0x2c892a0
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalWarsWon() const {
-    /* XP2 assembly
-    0x2c892a0: mov    eax,DWORD PTR [rdi+0x3c]
-    0x2c892a3: ret
-    */
-    xp2::unimplemented(0x2c892a0);
+    return m_TotalWarsWonDataSet;
 }
 
-// XP2 pending 0x2c892b0
+// Linux XP2 RVA 0x2c892b0
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalCombats() const {
-    /* XP2 assembly
-    0x2c892b0: mov    eax,DWORD PTR [rdi+0x40]
-    0x2c892b3: ret
-    */
-    xp2::unimplemented(0x2c892b0);
+    return m_TotalCombatsDataSet;
 }
 
-// XP2 pending 0x2c892c0
+// Linux XP2 RVA 0x2c892c0
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalUnitsDestroyed() const {
-    /* XP2 assembly
-    0x2c892c0: mov    eax,DWORD PTR [rdi+0x44]
-    0x2c892c3: ret
-    */
-    xp2::unimplemented(0x2c892c0);
+    return m_TotalUnitsDestroyedDataSet;
 }
 
-// XP2 pending 0x2c892d0
+// Linux XP2 RVA 0x2c892d0
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalPlayerUnitsDestroyed() const {
-    /* XP2 assembly
-    0x2c892d0: mov    eax,DWORD PTR [rdi+0x48]
-    0x2c892d3: ret
-    */
-    xp2::unimplemented(0x2c892d0);
+    return m_TotalPlayerUnitsDestroyedDataSet;
 }
 
-// XP2 pending 0x2c892e0
+// Linux XP2 RVA 0x2c892e0
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalReligionsFounded() const {
-    /* XP2 assembly
-    0x2c892e0: mov    eax,DWORD PTR [rdi+0x4c]
-    0x2c892e3: ret
-    */
-    xp2::unimplemented(0x2c892e0);
+    return m_TotalReligionsFoundedDataSet;
 }
 
-// XP2 pending 0x2c892f0
+// Linux XP2 RVA 0x2c892f0
 GameCore::GameSummary::DataSetType Instance::GetDataSetTotalPantheonsFounded() const {
-    /* XP2 assembly
-    0x2c892f0: mov    eax,DWORD PTR [rdi+0x50]
-    0x2c892f3: ret
-    */
-    xp2::unimplemented(0x2c892f0);
+    return m_TotalPantheonsFoundedDataSet;
 }
 
-// XP2 pending 0x2c89300
+// Linux XP2 RVA 0x2c89300
 GameCore::GameSummary::DataSetType Instance::GetDataSetGreatPeopleEarned() const {
-    /* XP2 assembly
-    0x2c89300: mov    eax,DWORD PTR [rdi+0x54]
-    0x2c89303: ret
-    */
-    xp2::unimplemented(0x2c89300);
+    return m_GreatPeopleEarnedDataSet;
 }
 
-// XP2 pending 0x2cc0300
+// Linux XP2 RVA 0x2cc0300
 const GameCore::Shared::GameSummaryRepository & Instance::GetOldRepository() const {
-    /* XP2 assembly
-    0x2cc0300: lea    rax,[rdi+0x178]
-    0x2cc0307: ret
-    */
-    xp2::unimplemented(0x2cc0300);
+    return m_OldRepository;
 }
 
-// XP2 pending 0x2cc3220
+// Linux XP2 RVA 0x2cc3220
 GameCore::GameSummary::Repository & Instance::GetRepository() {
-    /* XP2 assembly
-    0x2cc3220: lea    rax,[rdi+0x90]
-    0x2cc3227: ret
-    */
-    xp2::unimplemented(0x2cc3220);
+    return m_Repository;
 }
 
 } // namespace GameCore::GameSummary
