@@ -1,28 +1,19 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class GrantCombatAdjacencyEffect : public GameCore::AI::GameEffectAnalysis {
+class GrantCombatAdjacencyEffect : public GameEffectAnalysis {
 public:
-    class GrantAdjacencyData;
-    // XP2 declaration 0x20d4e50
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20d4f20
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct GrantAdjacencyData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class GrantCombatAdjacencyEffect::GrantAdjacencyData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20e0010
+struct GrantCombatAdjacencyEffect::GrantAdjacencyData : public GameEffectAnalysis::AnalysisData {
     GrantAdjacencyData();
-    // XP2 declaration 0x20e20e0
-    virtual ~GrantAdjacencyData();
-private:
+    ~GrantAdjacencyData() override;
     bool m_enable;  // 0x8
 };
 

@@ -1,28 +1,19 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustCityTourismEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustCityTourismEffect : public GameEffectAnalysis {
 public:
-    class CityTourismData;
-    // XP2 declaration 0x20c28a0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c2a80
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct CityTourismData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityTourismEffect::CityTourismData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20ddf20
+struct AdjustCityTourismEffect::CityTourismData : public GameEffectAnalysis::AnalysisData {
     CityTourismData();
-    // XP2 declaration 0x20e11b0
-    virtual ~CityTourismData();
-private:
+    ~CityTourismData() override;
     GameCore::FixedPoint m_multiplier;  // 0x8
     GameCore::ImprovementTypes m_improvement;  // 0xc
     GameCore::GreatWorkObjectTypes m_greatWorkType;  // 0x10

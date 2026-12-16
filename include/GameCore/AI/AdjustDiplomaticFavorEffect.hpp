@@ -1,28 +1,19 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustDiplomaticFavorEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustDiplomaticFavorEffect : public GameEffectAnalysis {
 public:
-    class PlayerFavorData;
-    // XP2 declaration 0x20c74b0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c75a0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct PlayerFavorData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustDiplomaticFavorEffect::PlayerFavorData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20de8f0
+struct AdjustDiplomaticFavorEffect::PlayerFavorData : public GameEffectAnalysis::AnalysisData {
     PlayerFavorData();
-    // XP2 declaration 0x20e1590
-    virtual ~PlayerFavorData();
-private:
+    ~PlayerFavorData() override;
     int m_amount;  // 0x8
 };
 

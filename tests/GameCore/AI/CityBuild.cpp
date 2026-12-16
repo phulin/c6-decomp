@@ -1,3 +1,4 @@
+#include "GameCore/City/Culture.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/Discussion.hpp"
 #include "GameCore/Definition/SavingType.hpp"
@@ -8612,6 +8613,113 @@ void policyBuildingYields() {
     }
 }
 
+void treeGrantValues() {
+    using namespace GameCore::AI;
+    constexpr auto spyType = "MODIFIER_PLAYER_GRANT_SPY";
+    constexpr auto favorType = "MODIFIER_PLAYER_ADD_FAVOR";
+    constexpr auto combatType = "MODIFIER_PLAYER_GRANT_COMBAT_ADJACENCY";
+    constexpr auto tourismType = "MODIFIER_PLAYER_ADJUST_TOURISM";
+    constexpr auto workType = "MODIFIER_PLAYER_CITIES_ADJUST_TOURISM";
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_GRANT_SPY", spyType},
+        {"COLLECTION_OWNER", "EFFECT_ADD_PLAYER_FAVOR", favorType},
+        {"COLLECTION_OWNER", "EFFECT_GRANT_COMBAT_ADJACENCY", combatType},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_TOURISM", tourismType},
+        {"COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_CITY_TOURISM", workType}});
+    rules.defs.addWeight("PSEUDOYIELD_UNIT_SPY", 3);
+    rules.defs.addWeight("PSEUDOYIELD_DIPLOMATIC_FAVOR", 0.5f);
+    rules.defs.addWeight("PSEUDOYIELD_TOURISM", 2);
+    rules.defs.append(GameCore::Definitions::GetGreatWorkObjectTypeDefinitions(), [](auto& row) {
+        row.SetGreatWorkObjectType("GREATWORKOBJECT_WRITING");
+    });
+    ValueManager::ModList computers;
+    computers.reserve(2);
+    auto& tourism = computers.emplace_back();
+    auto& spy = computers.emplace_back();
+    ModifierAnalyzer favor, empty, combat, printing, disabled;
+    check(rules.initialize(spy, "TECH_GRANT_SPY", spyType, "1", "", "", nullptr) &&
+          rules.initialize(favor, "CIVIC_GRANT_FAVOR", favorType, "50", "", "", nullptr) &&
+          rules.initialize(empty, "EMPTY", favorType, "0.5", "", "", nullptr) &&
+          rules.initialize(combat, "CIVIC_GRANT_COMBAT_ADJACENCY_BONUS", combatType, "0", "1", "", "Enable") &&
+          !rules.initialize(disabled, "OFF", combatType, "1", "0", "", "Enable") &&
+          rules.initialize(tourism, "COMPUTERS_BOOST_ALL_TOURISM", tourismType, "25", "", "", nullptr),
+          "stock technology and civic owner registrations");
+    check(!rules.initialize(printing, "PRINTING_BOOST_WRITING_TOURISM", workType, "1", "GREATWORKOBJECT_WRITING",
+                            "", "GreatWorkObjectType"), "Printing needs ScalingFactor, ignores Amount");
+    GameEffects::ArgumentList args;
+    args.emplace_back("ScalingFactor", "200", "ARGTYPE_IDENTITY", "", "");
+    args.emplace_back("GreatWorkObjectType", "GREATWORKOBJECT_WRITING", "ARGTYPE_IDENTITY", "", "");
+    printing.EffectAnalyzerData = printing.EffectAnalyzer->InitializeData(args);
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    analysis.ExpectedBonusValue = 7;
+    for (auto* row : {&spy, &favor, &empty, &combat, &tourism, &printing}) {
+        const auto* effect = row->EffectAnalyzer;
+        check(row->EffectAnalyzerData && !effect->Analyze(analysis, nullptr, changes) &&
+              effect->Analyze(analysis, row->EffectAnalyzerData, changes) && analysis.ExpectedBonusValue == 7,
+              "absent data fails, absent target preserves running score");
+    }
+    GameEffects::ArgumentList fractional;
+    fractional.emplace_back("Amount", "0.5", "ARGTYPE_IDENTITY", "", "");
+    check(!spy.EffectAnalyzer->InitializeData(fractional) && !tourism.EffectAnalyzer->InitializeData(fractional),
+          "spy and tourism reject zero after whole-unit conversion");
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{f.roster.grants.treasury, congress};
+    f.roster.grants.statistics = &stats;
+    stats.history.military = 41;
+    stats.history.gold_strength = 11;
+    analysis.Player = &owner;
+    analysis.StartTurn = 1;
+    analysis.TimeHorizon = 3;
+    const auto score = [&](const ModifierAnalyzer& row) {
+        analysis.ExpectedBonusValue = 7;
+        check(row.EffectAnalyzer->Analyze(analysis, row.EffectAnalyzerData, changes), "live minor grant");
+        return analysis.ExpectedBonusValue;
+    };
+    check(score(spy) == 13 && score(favor) == 57 && score(empty) == 7 && score(combat) == 67,
+          "two turns of normalized spies, favor and non-gold strength");
+    analysis.TimeHorizon = 1;
+    check(score(spy) == 10 && score(favor) == 32, "equal endpoints keep one discounted payment");
+
+    check(ValueManager::ModifierValue(analysis, computers, changes).raw == invalid_value,
+          "Computers cannot be scored without live tourism");
+    f.roster.grants.statistics = nullptr;
+    check(!GameEffectAnalyzer::AnalyzeModifier(analysis, combat, changes),
+          "missing military stats invalidate the combat forecast");
+    f.roster.grants.statistics = &stats;
+    f.record.EditCulture().Initialize(f.record);
+    Relics::Rules works;
+    works.definitions = {{0}, {1}};
+    works.buildings = {{{{0, 3}}}};
+    Relics::Culture game{f.gameplay, works};
+    for (int type : {0, 1, 0}) game.works.emplace_back(type, 0, "", 1);
+    Relics::Buildings slots{f.record.identity, f.record.buildings, {{0, {{0, 0}, {0, 1}, {0, 2}}}}};
+    Tourism::Rules inputs{f.cities};
+    inputs.writing = 0;
+    inputs.music = 1;
+    inputs.works = {{4}, {5}};
+    inputs.great_works = &game;
+    inputs.buildings.resize(1);
+    Tourism::City source{f.record, inputs, &slots};
+    f.record.yields.emplace(f.rates).great_work_source = &source;
+    analysis.City = &f.record;
+    check(source.GetTourism() == 13 && score(tourism) == 13 && score(printing) == 31,
+          "Computers scales the total, Printing divides all work tourism by writing count before scaling");
+    analysis.City = nullptr;
+    check(ValueManager::ModifierValue(analysis, computers, changes).raw == 9 * 256 &&
+          GameEffectAnalyzer::AnalyzeModifier(analysis, printing, changes) &&
+          analysis.ExpectedBonusValue == 24 && !analysis.City,
+          "Computers combines both owner rows, Printing visits the live city and ignores padding");
+    analysis.City = &f.record;
+    slots.works[0].slots[0].work = slots.works[0].slots[2].work = -1;
+    check(score(printing) == 7 && score(tourism) == 9 && !changes.size() && !f.gameplay.calls,
+          "a city with only music receives no writing bonus and consumes no RNG");
+}
+
 void tradeInfluenceValues() {
     using namespace GameCore::AI;
     using GameCore::FixedPoint;
@@ -10258,6 +10366,23 @@ void stockModifierCatalog(const char* path) {
             const auto row = system.GetModifierDefinition(id);
             unsigned collection{}, effect{};
             check(row && system.GetDynamicModifierDetails(row->GetTypeId(), collection, effect), id);
+        }
+        TreeModifierLists grants;
+        grants.reserve(4);
+        for (const auto* civic : {"CIVIC_MILITARY_TRADITION", "CIVIC_DIPLOMATIC_SERVICE", "CIVIC_ENVIRONMENTALISM"})
+            Simulation::AICities::AppendTreeModifiers(grants, GameEffects::DatabaseUtility::GetCivicModifiersSql(), civic);
+        Simulation::AICities::AppendTreeModifiers(grants, GameEffects::DatabaseUtility::GetTechModifiersSql(), "TECH_COMPUTERS");
+        check(grants.size() == 4 && grants[0].size() == 1 && grants[1].size() == 1 &&
+              grants[2].size() == 1 && grants[3].size() == 2, "stock civic and technology modifier counts");
+        for (const auto& list : grants)
+            for (const auto& grant : list)
+                check(grant.CollectionAnalyzer && grant.EffectAnalyzer && grant.EffectAnalyzerData,
+                      "stock technology and civic grants own their parsed arguments");
+        for (const char* id : {"PRINTING_BOOST_WRITING_TOURISM", "CIVIC_GRANT_FAVOR"}) {
+            auto definition = system.GetModifierDefinition(id);
+            ModifierAnalyzer row;
+            check(definition && global.GetEffectAnalyzer().InitializeModifierAnalysis(
+                      std::make_shared<Modifiers::DefinitionRef>(definition), row), id);
         }
         const auto count = [&](const TreeModifierLists& lists, unsigned size, unsigned expected) {
             unsigned links = 0, paired = 0, missing = 0, pending = 0;
@@ -14786,6 +14911,7 @@ int main(int argc, char** argv) {
     policyGrowthValues();
     policyBuildingProduction();
     policyBuildingYields();
+    treeGrantValues();
     tradeInfluenceValues();
     minorTraitEffects();
     minorMilitaryProduction();

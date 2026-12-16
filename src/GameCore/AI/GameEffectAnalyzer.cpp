@@ -106,6 +106,11 @@
 #include "GameCore/AI/AdjustTradeRouteYieldEffect.hpp"
 #include "GameCore/AI/AdjustPlayerTradeRouteDomesticEffect.hpp"
 #include "GameCore/AI/AdjustPlayerTradeRouteForeignEffect.hpp"
+#include "GameCore/AI/AdjustCityTourismEffect.hpp"
+#include "GameCore/AI/AdjustDiplomaticFavorEffect.hpp"
+#include "GameCore/AI/PlayerTourismEffect.hpp"
+#include "GameCore/AI/GrantCombatAdjacencyEffect.hpp"
+#include "GameCore/AI/GrantSpyEffect.hpp"
 #include "GameCore/AI/AdjustInfluencePointsPerTurnEffect.hpp"
 #include "GameCore/AI/AdjustDuplicateFirstInfluenceTokenEffect.hpp"
 #include "GameCore/AI/AdjustDuplicateInfluenceTokenRivalEffect.hpp"
@@ -3130,7 +3135,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_RELIGION_PRESSURE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_SIEGE_PROTECTION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_SPY_BONUS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TOURISM"), nullptr);
+    static AdjustCityTourismEffect cityTourism;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TOURISM"), &cityTourism);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_IMPROVEMENT_TOURISM"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TOURISM_LATE_ERAS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TOURISM_PER_FEATURE"), nullptr);
@@ -3200,7 +3206,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BUILDING_FAVOR"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_DISTRICT_CREATE_YIELD"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_DIPLOMATIC_VICTORY_POINTS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_PLAYER_FAVOR"), nullptr);
+    static AdjustDiplomaticFavorEffect favorGrant;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_PLAYER_FAVOR"), &favorGrant);
     static AdjustDiplomaticFavorPerTurnEffect favorPerTurn;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_EXTRA_FAVOR_PER_TURN"), &favorPerTurn);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_FAITH_FROM_DISPERSAL"), nullptr);
@@ -3225,7 +3232,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TRADE_ROUTE_TOURISM_MODIFIER"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TRADE_ROUTE_DESTINATION_YIELD_FOR_ALLY_ROUTE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TRADE_ROUTE_ORIGIN_YIELD_FOR_ALLY_ROUTE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TOURISM"), nullptr);
+    static PlayerTourismEffect playerTourism;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TOURISM"), &playerTourism);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_CHANGE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_GREAT_PERSON_CLASS_ON_RESOURCE"), nullptr);
     static AdjustPlayerYieldPerTributaryEffect tributaryYield;
@@ -3340,7 +3348,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_BUILDING_IN_CITY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_CITY_OWNER_INFLUENCE_TOKEN_WONDER"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_CITY_YIELD_PERCENT_UNIT_CREATED_COST"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_COMBAT_ADJACENCY"), nullptr);
+    static GrantCombatAdjacencyEffect combatAdjacency;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_COMBAT_ADJACENCY"), &combatAdjacency);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_GREAT_PERSON_CLASS_IN_CITY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_FREE_RESOURCE_EXTRACTED"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_FREE_RESOURCE_VISIBILITY"), nullptr);
@@ -3350,7 +3359,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_PLAYER_FAITH_FROM_REMOVE_FEATURE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_RANDOM_TECHNOLOGY_BOOST_BY_ERA"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_RANDOM_CIVIC_BOOST_BY_ERA"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_SPY"), nullptr);
+    static GrantSpyEffect grantSpy;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_SPY"), &grantSpy);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_UNIT_IN_CITY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_YIELD"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_YIELD_BASED_ON_CURRENT_YIELD_RATE"), nullptr);
@@ -3958,6 +3968,11 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
         const bool analyzed = analyzer.EffectAnalyzer->Analyze(analysis, analyzer.EffectAnalyzerData, changes);
         // XP2 counts a visit independently of Analyze's return. Preserve the
         // simulator's invalid-value path for missing city or player inputs.
+        if (!analyzed && analyzer.EffectAnalyzerData &&
+            (dynamic_cast<const GrantCombatAdjacencyEffect*>(analyzer.EffectAnalyzer) ||
+             dynamic_cast<const PlayerTourismEffect*>(analyzer.EffectAnalyzer) ||
+             dynamic_cast<const AdjustCityTourismEffect*>(analyzer.EffectAnalyzer)))
+            available = false;
         if (!analyzed && analysis.Player && analysis.City) {
             const bool needsInputs = IsCityGrowthEffect(analyzer) || IsStrategicBuildingEffect(analyzer) ||
                                      IsOwnerBuildingEffect(analyzer) || IsOwnerDistrictEffect(analyzer);
