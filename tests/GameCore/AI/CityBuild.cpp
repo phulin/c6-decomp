@@ -20,6 +20,9 @@
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/AI/AdjustGreatPersonBonusEffect.hpp"
+#include "GameCore/AI/CityHasGovernorRequirement.hpp"
+#include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
@@ -8730,6 +8733,61 @@ void treeGrantValues() {
           "a city with only music receives no writing bonus and consumes no RNG");
 }
 
+void governmentModifiers() {
+    using namespace GameCore::AI;
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_FLAT_BONUS", "FLAT"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_DESTINATION_YIELD_FOR_ALLY_ROUTE", "TO"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_ORIGIN_YIELD_FOR_ALLY_ROUTE", "FROM"},
+        {"COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_CITY_EXTRA_ACCUMULATION", "LOCAL"}});
+    ModifierAnalyzer bonus, incoming, outgoing, local, empty, zero, missing;
+    check(rules.initialize(bonus, "DISTRICTS", "FLAT", "-15", "GOVERNMENTBONUS_DISTRICT_PRODUCTION", "", "BonusType") &&
+          rules.initialize(incoming, "INCOMING", "TO", "4", "YIELD_FOOD") &&
+          rules.initialize(outgoing, "OUTGOING", "FROM", "-2", "YIELD_PRODUCTION") &&
+          rules.initialize(local, "EXTRA", "LOCAL", "1", "", "", nullptr) &&
+          !rules.initialize(empty, "EMPTY", "FLAT", "10", "", "", "BonusType") &&
+          !rules.initialize(zero, "ZERO", "LOCAL", "0.5", "", "", nullptr) &&
+          !rules.initialize(missing, "INVALID", "FROM", "2", "UNKNOWN"),
+          "government analyzer registrations and argument rejection");
+    const auto* data = dynamic_cast<const AdjustGreatPersonBonusEffect::GpBonusData*>(bonus.EffectAnalyzerData);
+    check(data && unsigned(data->m_bonusType) == 0x0112d393u &&
+          data->m_percentageBonus == GameCore::FixedPoint{-15.0f * 0.01f}, "signed percentage and bonus hash");
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    analysis.ExpectedBonusValue = 17;
+    for (const auto* row : {&bonus, &incoming, &outgoing, &local}) {
+        check(!row->EffectAnalyzer->Analyze(analysis, nullptr, changes) &&
+              row->EffectAnalyzer->Analyze(analysis, row->EffectAnalyzerData, changes) == (row != &local),
+              "missing data and missing player");
+    }
+    CityHasGovernorRequirement requirement;
+    analysis.Governor = GameCore::GovernorTypes{0};
+    check(!requirement.InitializeData({}, {}) && !requirement.MeetsRequirement(analysis, nullptr, changes),
+          "hypothetical governor still requires a city");
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    auto& units = f.roster.grants;
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    GameCore::Player::Governors titles;
+    upkeep.governors = &titles;
+    f.roster.manager.upkeep = &upkeep;
+    analysis.Player = &owner;
+    analysis.City = &f.record;
+    check(requirement.MeetsRequirement(analysis, nullptr, changes), "hypothetical governor overrides missing assignment");
+    analysis.Governor = GameCore::GovernorTypes{-1};
+    check(!requirement.MeetsRequirement(analysis, nullptr, changes), "empty assignment");
+    titles.Add()->assigned = f.record.key;
+    check(requirement.MeetsRequirement(analysis, nullptr, changes), "assignment before establishment");
+    analysis.Yield = GameCore::YieldTypes{2};
+    for (const auto* row : {&bonus, &incoming, &outgoing, &local})
+        check(row->EffectAnalyzer->Analyze(analysis, row->EffectAnalyzerData, changes) &&
+              analysis.ExpectedBonusValue == 17, "unhandled district bonus hash, other yield and empty resource list");
+}
+
 void tradeInfluenceValues() {
     using namespace GameCore::AI;
     using GameCore::FixedPoint;
@@ -10464,6 +10522,24 @@ void stockModifierCatalog(const char* path) {
         count(districts, 28, 15);
         count(improvements, 42, 38);
         count(global.GetProjectModifierAnalyzers(), 34, 15);
+        TreeModifierLists governments;
+        governments.reserve(GetGovernmentDefinitions().GetCount());
+        const auto* query = GameEffects::DatabaseUtility::GetGovernmentModifiersSql();
+        for (const auto& government : GetGovernmentDefinitions())
+            Simulation::AICities::AppendTreeModifiers(governments, query, government->GetGovernmentType());
+        count(governments, 13, 45);
+        unsigned governmentPairs = 0, governmentBonuses = 0;
+        for (const auto& list : governments) {
+            for (const auto& row : list) {
+                const auto definition = system.GetModifierDefinition(row.ModifierId);
+                check(definition && !global.GetEffectAnalyzer().HasPendingRegistration(*definition),
+                      "stock government has no pending handler");
+                if (row.CollectionAnalyzer && row.EffectAnalyzer) ++governmentPairs;
+                if (dynamic_cast<const AdjustGreatPersonBonusEffect::GpBonusData*>(row.EffectAnalyzerData))
+                    ++governmentBonuses;
+            }
+        }
+        check(governmentPairs == 35 && governmentBonuses == 8, "stock government pairs and flat bonus payloads");
         const auto index = [](const auto& definitions, const char* type) {
             const auto* row = definitions.Find(type);
             check(row != nullptr, type);
@@ -14963,6 +15039,7 @@ int main(int argc, char** argv) {
     policyBuildingProduction();
     policyBuildingYields();
     treeGrantValues();
+    governmentModifiers();
     tradeInfluenceValues();
     minorTraitEffects();
     minorMilitaryProduction();

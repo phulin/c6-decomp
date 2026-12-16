@@ -1,28 +1,19 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustGreatPersonBonusEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustGreatPersonBonusEffect : public GameEffectAnalysis {
 public:
-    class GpBonusData;
-    // XP2 declaration 0x20c86e0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c8880
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct GpBonusData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustGreatPersonBonusEffect::GpBonusData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20dea70
+struct AdjustGreatPersonBonusEffect::GpBonusData : public GameEffectAnalysis::AnalysisData {
     GpBonusData();
-    // XP2 declaration 0x20e1670
-    virtual ~GpBonusData();
-private:
+    ~GpBonusData() override;
     GameCore::FixedPoint m_percentageBonus;  // 0x8
     GameCore::GovernmentBonusTypes m_bonusType;  // 0xc
 };

@@ -1,28 +1,19 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustCityExtraAccumulationEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustCityExtraAccumulationEffect : public GameEffectAnalysis {
 public:
-    class CityAccumulationData;
-    // XP2 declaration 0x20c0830
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c0920
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct CityAccumulationData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityExtraAccumulationEffect::CityAccumulationData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20ddc40
+struct AdjustCityExtraAccumulationEffect::CityAccumulationData : public GameEffectAnalysis::AnalysisData {
     CityAccumulationData();
-    // XP2 declaration 0x20e0f10
-    virtual ~CityAccumulationData();
-private:
+    ~CityAccumulationData() override;
     int m_amount;  // 0x8
 };
 

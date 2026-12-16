@@ -13,6 +13,11 @@
 #include "GameCore/AI/AdjustPolicyHousingEffect.hpp"
 #include "GameCore/AI/AdjustBuildingProductionEffect.hpp"
 #include "GameCore/AI/AdjustBuildingYieldForDistrictEffect.hpp"
+#include "GameCore/AI/AdjustGreatPersonBonusEffect.hpp"
+#include "GameCore/AI/AdjustTradeRouteDestinationAllyEffect.hpp"
+#include "GameCore/AI/AdjustTradeRouteOriginAllyEffect.hpp"
+#include "GameCore/AI/AdjustCityExtraAccumulationEffect.hpp"
+#include "GameCore/AI/CityHasGovernorRequirement.hpp"
 #include "GameCore/AI/CityHasGarrisonRequirement.hpp"
 #include "GameCore/AI/AdjustImprovementHousingEffect.hpp"
 #include "GameCore/AI/AdjustCityProductionBuilding.hpp"
@@ -3109,7 +3114,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_CULTURE_BORDER_EXPANSION"), nullptr);
     static AdjustCityEntertainmentEffect cityEntertainment;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_ENTERTAINMENT"), &cityEntertainment);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_EXTRA_ACCUMULATION"), nullptr);
+    static AdjustCityExtraAccumulationEffect cityAccumulation;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_EXTRA_ACCUMULATION"), &cityAccumulation);
     static AdjustCityExtraAmenityForLuxuryDiversityEffect cityExtraAmenityForLuxuryDiversity;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_EXTRA_AMENITY_FOR_LUXURY_DIVERSITY"), &cityExtraAmenityForLuxuryDiversity);
     static AdjustCityFreePowerEffect freePower;
@@ -3185,7 +3191,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_RESOURCE_STOCKPILE_CAP"), &resourceStockpile);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_VALID_BUILDING"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_EXTRA_UNIT_COPY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_FLAT_BONUS"), nullptr);
+    static AdjustGreatPersonBonusEffect flatBonus;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_FLAT_BONUS"), &flatBonus);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_FULL_ACCESS_ONE_STRATEGIC"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GAME_PROPERTY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GREAT_PERSON_POINTS"), nullptr);
@@ -3234,8 +3241,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_SUZERAIN_FAVOR_MULTIPLIER"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TOKEN_ON_TRADE_ROUTE_STARTED"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TRADE_ROUTE_TOURISM_MODIFIER"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TRADE_ROUTE_DESTINATION_YIELD_FOR_ALLY_ROUTE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TRADE_ROUTE_ORIGIN_YIELD_FOR_ALLY_ROUTE"), nullptr);
+    static AdjustTradeRouteDestinationAllyEffect allyDestination;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TRADE_ROUTE_DESTINATION_YIELD_FOR_ALLY_ROUTE"), &allyDestination);
+    static AdjustTradeRouteOriginAllyEffect allyOrigin;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TRADE_ROUTE_ORIGIN_YIELD_FOR_ALLY_ROUTE"), &allyOrigin);
     static PlayerTourismEffect playerTourism;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TOURISM"), &playerTourism);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_CHANGE"), nullptr);
@@ -3426,7 +3435,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_X_SPECIALTY_DISTRICTS"), &hasDistricts);
     static CityHasGarrisonRequirement hasGarrison;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_GARRISON_UNIT"), &hasGarrison);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_GOVERNOR"), nullptr);
+    static CityHasGovernorRequirement cityGovernor;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_GOVERNOR"), &cityGovernor);
     static CityHasGoodDistrictRequirement hasGoodDistrict;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_CITY_HAS_HIGH_ADJACENCY_DISTRICT"), &hasGoodDistrict);
     static CityHasPopulationRequirement population;

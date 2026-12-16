@@ -1,28 +1,19 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustTradeRouteDestinationAllyEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustTradeRouteDestinationAllyEffect : public GameEffectAnalysis {
 public:
-    class TradeData;
-    // XP2 declaration 0x20d9920
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20d9a50
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct TradeData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustTradeRouteDestinationAllyEffect::TradeData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20e07a0
+struct AdjustTradeRouteDestinationAllyEffect::TradeData : public GameEffectAnalysis::AnalysisData {
     TradeData();
-    // XP2 declaration 0x20e2950
-    virtual ~TradeData();
-private:
+    ~TradeData() override;
     int m_amount;  // 0x8
     GameCore::YieldTypes m_Yield;  // 0xc
 };
