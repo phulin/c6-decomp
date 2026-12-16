@@ -2378,8 +2378,8 @@ void test_removal() {
     Fixture group;
     auto& movement = group.roster().movement;
     movement.formations.at(first).members.push_back(next);
-    movement.units.at(next).formation = first;
     group.w.DestroyFormation(0, next);
+    movement.units.at(next).formation = first;
     constexpr Hash split = 0x30001;
     group.w.DelayedDestroy(&group.unit());
     check(movement.formations.at(first).members == std::vector<Hash>{next} &&

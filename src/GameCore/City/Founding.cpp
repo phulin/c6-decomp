@@ -1885,12 +1885,11 @@ void Placement::RemoveUnit(Simulation::FoundCity::Id owner, Simulation::Movement
     }
 }
 
-// Linux XP2 RVA 0x2b04ee0
 void Placement::DestroyFormation(Simulation::FoundCity::Id owner, std::optional<Simulation::Movement::Id> formation) {
     if (!formation) return;
     auto& player = grants.players.at(owner);
     auto& groups = player.movement.formations;
-    if (groups.erase(*formation)) groups.slots.released.push_back(static_cast<std::uint16_t>(*formation));
+    if (groups.contains(*formation)) groups.Destroy(groups.Find(*formation));
 }
 
 // The caller supplies the destruction boundary and promotion lookup.

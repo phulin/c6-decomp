@@ -173,6 +173,8 @@ void test_component() {
 }
 
 void test_formations() {
+    static_assert(!std::is_move_constructible_v<init::GrantPlayer>);
+    static_assert(!std::is_copy_constructible_v<init::GrantPlayer>);
     Fixture f;
     f.processor.players[0].valid = true;
     f.grants.types[0].formation_class = 0x9ad485f8;
@@ -185,7 +187,7 @@ void test_formations() {
     auto& group = groups.at(first);
     check(group.GetOwner() == 0 && group.GetID() == first && group.GetLocation() == center &&
           group.GetComponentID() == Component{PlayerTypes(0), first, ComponentID::FORMATION} &&
-          group.GetAutoArchive() == group.GetComponentID().GetBits() &&
+          group.GetAutoArchive().GetID() == group.GetComponentID().GetBits() &&
           &group.GetUnits() == &group.members && group.GetUnits() == std::vector{first},
           "creation attaches the archive ID after adding the member");
     check(&two.GetTrade() == &two.trade && two.GetTrade().key == Trade::UnitID{0, second} &&
@@ -217,7 +219,7 @@ void test_formations() {
     check(list.owner == 3 && list.Begin() == list.End(), "new empty collection");
     auto* high = list.CreateAt(0x10006);
     check(high && high->GetID() == UINT32_MAX && high->GetOwner() == 0 && high->GetDomain() == 0 &&
-          high->GetUnits().empty() && !high->GetLocation().IsValid() && !high->GetAutoArchive(),
+          high->GetUnits().empty() && !high->GetLocation().IsValid() && !high->GetAutoArchive().GetID(),
           "sparse slot constructs defaults before archive data");
     high->id = 0x10006;
     high->domain = 2;
@@ -236,18 +238,67 @@ void test_formations() {
           "initialize clears only the six flags written by XP2");
     list.Initialize(5);
     auto* low = list.CreateAt(0x30000);
-    check(list.owner == 5 && list.size() == 2 && &list.Begin()->second == low &&
-          &std::prev(list.End())->second == high && list.Find(6) == high &&
+    check(list.owner == 5 && list.size() == 2 && &*list.Begin() == low &&
+          &*++list.Begin() == high && list.Find(6) == high &&
           list.CreateAt(0xabcd0006) == high && !list.Find(4) && !list.Find(UINT32_MAX),
           "rebinding retains entries, low-word lookup and slot traversal");
-    check(list.slots.Allocate(list.size()) == 0x10001, "sparse gaps kept ahead of fresh slots");
+    check(list.EditList().NextID() == 0x10001, "sparse gaps kept ahead of fresh slots");
     list.Reset();
-    check(list.owner == 5 && list.empty() && !list.slots.serial && list.Capacity() == 8 &&
-          list.slots.released.size() == 8 && list.slots.released.back() == 0,
+    check(list.owner == 5 && list.empty() && !list.GetList().Generation() && list.GetList().Capacity() == 8 &&
+          list.GetList().FreeIndices().size() == 8 && list.GetList().FirstFree() == 0,
           "reset clears slots while retaining parent");
     list.CreateAt(1);
     list.Uninitialize();
     check(list.owner == 5 && list.Begin() == list.End(), "uninitialize delegates to reset");
+}
+
+void test_formation_lifetime() {
+    struct Trace final : ArchiveSync {
+        const void* fields[17]{};
+        unsigned registered = 0, released = 0;
+        bool detached = false, valid = true;
+        const Simulation::Movement::Unit* moving = nullptr;
+        const GameCore::Unit::Instance* member = nullptr;
+
+        void Register(FAutoArchive&, const FAutoArchive::Variable& field) override {
+            if (registered < 17) fields[registered] = field.value;
+            ++registered;
+        }
+        void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+            if (!released) {
+                valid &= field.name == "m_kUnitIDList" && field.dirty;
+                if (moving) valid &= !moving->formation && !member->unresolved_formation;
+            }
+            valid &= released < 17 && fields[16 - released] == field.value;
+            ++released;
+        }
+        void Detach(FAutoArchive& archive) noexcept override {
+            detached = archive.variables.empty() && released == 17;
+        }
+    } trace;
+    {
+        GameCore::Formation::Instance group(&trace);
+        check(trace.registered == 17 && trace.fields[0] == &group.id &&
+              trace.fields[14] == &group.cache && trace.fields[15] == &group.cache.location &&
+              trace.fields[16] == &group.members && !group.GetAutoArchive().getHeader().m_priority,
+              "formation archive registers live fields in order");
+    }
+    check(trace.valid && trace.detached, "formation releases fields in reverse order before archive detach");
+
+    Trace live;
+    {
+        Fixture f;
+        auto& unit = f.add(0);
+        auto& roster = f.grants.State(0);
+        auto& group = roster.movement.formations.at(first);
+        auto& archive = group.GetAutoArchive();
+        for (const auto& field : archive.variables) live.Register(archive, field);
+        live.moving = &roster.movement.units.at(first);
+        live.member = &unit;
+        unit.unresolved_formation = first + 0x30000;
+        archive.sync = &live;
+    }
+    check(live.valid && live.detached, "player destruction clears both unit links before archive release");
 }
 
 void test_formation_delta() {
@@ -294,7 +345,7 @@ void test_archive_links() {
         loaded.remaining_q8 = 317;
     });
     check(group && moving.formation == first && group->remaining_q8 == 317 &&
-          group->GetAutoArchive() == Component{PlayerTypes(0), first, ComponentID::FORMATION}.GetBits(),
+          group->GetAutoArchive().GetID() == Component{PlayerTypes(0), first, ComponentID::FORMATION}.GetBits(),
           "group restoration skips missing member without recomputing movement");
     moving.formation.reset();
     group->PostAutoArchiveCreate(f.grants);
@@ -319,9 +370,16 @@ void test_archive_links() {
     check(!manager.DestroyUnit(Component{PlayerTypes(0), 77, ComponentID::UNIT}) && !disconnected && manager.DestroyUnit(Component{PlayerTypes(0), third, ComponentID::UNIT}) &&
           disconnected == 1 && !roster.FindByID(third) && group->GetUnits() == std::vector{second},
           "archive destruction uses the immediate kill path");
-    moving.formation.reset();
+    group->members = {77, second + 0x40000};
+    unit->unresolved_formation = first + 0x50000;
+    {
+        const auto snapshot = roster.movement;
+        check(snapshot.formations.Find(first) != group, "movement copy owns its formation slots");
+    }
+    check(moving.formation == first && unit->unresolved_formation, "snapshot teardown leaves live links alone");
     check(manager.DestroyFormation({PlayerTypes(0), 0, ComponentID::FORMATION}) && !manager.DestroyFormation({PlayerTypes(0), first, ComponentID::FORMATION}) &&
-          roster.movement.formations.empty() && !f.gameplay.calls, "group destruction by slot");
+          roster.movement.formations.empty() && !moving.formation && !unit->unresolved_formation &&
+          !f.gameplay.calls, "group destruction finds the current unit generation and clears both links");
 }
 
 void test_path_projection() {
@@ -759,6 +817,7 @@ int main() {
     try {
         test_component();
         test_formations();
+        test_formation_lifetime();
         test_formation_delta();
         test_archive_links();
         test_path_projection();

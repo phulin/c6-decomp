@@ -1,21 +1,27 @@
 #pragma once
 
+#include "FAutoArchive.hpp"
 #include "GameCore/Pathfinder/PathCache.hpp"
 #include "Simulation/Movement/Placement.hpp"
 
 #include <cstdint>
-#include <optional>
 #include <vector>
 
 namespace GameCore::Player { struct ComponentID; }
-namespace Simulation::Initialization { struct StartingGrants; }
+namespace Simulation::Initialization { struct GrantPlayer; struct StartingGrants; }
 namespace Simulation::Movement { struct Ignores; }
+
+namespace GameCore::Player { class Formations; }
 
 namespace GameCore::Formation {
 
 struct Instance {
-    Instance();
+    Instance(Simulation::ArchiveSync* sync = nullptr);
     explicit Instance(std::vector<Simulation::Movement::Id> initial);
+    Instance(const Instance&);
+    Instance& operator=(const Instance&);
+    ~Instance();
+
     std::vector<Simulation::Movement::Id> members;
     std::int32_t remaining_q8 = 0;
     bool has_moved = false;
@@ -33,13 +39,12 @@ struct Instance {
     Simulation::Movement::Id id = UINT32_MAX;
     std::int32_t owner = 0;
     Simulation::PlotCoord location = Simulation::PlotCoord::Default();
-    std::optional<std::uint64_t> archive_id{};
 
     void Initialize(std::int32_t player);
     [[nodiscard]] Simulation::Movement::Id GetID() const;
     [[nodiscard]] std::int32_t GetOwner() const;
     [[nodiscard]] GameCore::Player::ComponentID GetComponentID() const;
-    [[nodiscard]] std::optional<std::uint64_t>& GetAutoArchive();
+    [[nodiscard]] FAutoArchive& GetAutoArchive();
     void PostAutoArchiveCreate(Simulation::Initialization::StartingGrants&);
     [[nodiscard]] const Simulation::PlotCoord& GetLocation() const;
     [[nodiscard]] const std::vector<Simulation::Movement::Id>& GetUnits() const;
@@ -73,9 +78,11 @@ struct Instance {
         const Simulation::Movement::UnitPlacement& validate) const;
     void SetHasMoved(Simulation::Movement::Units&, bool value);
 
-public:
-    // XP2 declaration 0x293bdf0
-    void Destruct();
+private:
+    friend class GameCore::Player::Formations;
+    Simulation::Initialization::GrantPlayer* roster = nullptr;
+    // Release the registered addresses before destroying the values above.
+    FAutoArchiveClassContainer<Instance> m_syncArchive;
 };
 
 } // namespace GameCore::Formation

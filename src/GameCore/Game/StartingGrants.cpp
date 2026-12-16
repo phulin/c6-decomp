@@ -127,8 +127,7 @@ GameCore::Formation::Instance* Instance::EditFormation(Simulation::Initializatio
     auto& roster = grants.players.at(owner).movement;
     const auto link = roster.units.at(id).formation;
     if (!link) return nullptr;
-    const auto it = roster.formations.find(*link);
-    return it == roster.formations.end() ? nullptr : &it->second;
+    return roster.formations.contains(*link) ? roster.formations.Find(*link) : nullptr;
 }
 
 // Linux XP2 RVA 0x24229e0
@@ -141,39 +140,6 @@ GreatPerson& Instance::EditGreatPerson() {
 } // namespace GameCore::Unit
 
 namespace Simulation::Initialization {
-
-// Local slot selection shared by units and formations. The maps own the objects.
-Simulation::Movement::Id ComponentSlots::Allocate(std::size_t count) {
-    if (count > 0xffff) throw std::length_error("component slots exhausted");
-    const auto slot = released.empty() ? static_cast<Hash>(count) : released.back();
-    if (!released.empty()) released.pop_back();
-    serial += 0x10000u;
-    return serial | slot;
-}
-
-// Materialize the implicit fresh suffix and append new blocks behind it.
-// The head of the free list is at the back of the vector.
-void ComponentSlots::Extend(std::size_t count, Hash capacity) {
-    const auto extent = count + released.size();
-    if (capacity <= extent) return;
-    released.insert(released.begin(), capacity - extent, 0);
-    for (std::size_t i = 0; i < capacity - extent; ++i)
-        released[i] = static_cast<std::uint16_t>(capacity - i - 1);
-}
-
-// Requested slots are unlinked from the free list without advancing the
-// generation. Keep unallocated gaps behind the most recently released slots.
-void ComponentSlots::ReserveSlot(std::size_t count, Hash id) {
-    const auto slot = static_cast<std::uint16_t>(id);
-    const auto end = count + released.size();
-    if (slot < end) {
-        const auto it = std::ranges::find(released, slot);
-        if (it == released.end()) throw std::logic_error("occupied component slot");
-        released.erase(it);
-    } else {
-        Extend(count, slot);
-    }
-}
 
 std::optional<Research::BoostPlayer> StartingGrants::FindBoostPlayer(Id owner) {
     const auto it = players.find(owner);
@@ -192,9 +158,9 @@ GrantPlayer& StartingGrants::State(Id owner) {
     if (auto it = players.find(owner); it != players.end()) return it->second;
     const auto& slot = game.GetConfiguration(owner);
     auto* parent = static_cast<Hash>(owner) < game.players.size() ? &game.players[owner] : nullptr;
-    GrantPlayer state{GameCore::Player::Treasury{owner}, GameCore::Player::Religion{owner, slot.level, slot.IsMajor()},
+    auto& state = players.try_emplace(owner, GameCore::Player::Treasury{owner}, GameCore::Player::Religion{owner, slot.level, slot.IsMajor()},
         GameCore::Player::Techs{parent}, GameCore::Player::Culture{civics, parent}, Policies::PlayerPolicies{policies},
-        Research::ResearchEffects{}};
+        Research::ResearchEffects{}).first->second;
     state.research_effects.player = owner;
     state.research_effects.team = slot.team;
     state.research_effects.boost_manager = boost_manager;
@@ -210,7 +176,7 @@ GrantPlayer& StartingGrants::State(Id owner) {
     state.culture.owner = owner;
     state.build_units.resize(GetCount());
     std::iota(state.build_units.begin(), state.build_units.end(), 0);
-    return players.emplace(owner, std::move(state)).first->second;
+    return state;
 }
 
 const UnitType* StartingGrants::Definition(Id index) const {
@@ -1500,29 +1466,8 @@ bool StartingGrants::InitializeUnit(GameCore::Unit::Instance& unit, bool starts_
     return true;
 }
 
-// Linux XP2 RVA 0x2b04e20
 void StartingGrants::CreateFormation(GameCore::Unit::Instance& unit) {
-    auto& state = State(unit.owner);
-    auto& roster = state.movement;
-    auto& member = roster.units.at(unit.id);
-    if (member.formation && !formations)
-        throw std::logic_error("reattaching a unit requires the formation manager");
-    if (roster.formations.size() >= 0x10000) return;
-    const auto id = roster.formations.slots.Allocate(roster.formations.size());
-    auto [entry, inserted] = roster.formations.try_emplace(id);
-    if (!inserted) throw std::logic_error("formation slot already in use");
-    auto& group = entry->second;
-    group.Initialize(roster.formations.owner);
-    group.id = id;
-    if (formations) {
-        formations->AddUnit(unit.owner, id, unit.id);
-    } else {
-        // A newly allocated empty formation always accepts its first live unit.
-        group.members.push_back(unit.id);
-        AssignFormation(unit, member, id);
-        roster.UpdateAttributes(id, reports);
-    }
-    group.GetAutoArchive() = group.GetComponentID().GetBits();
+    State(unit.owner).movement.formations.Create(unit.id);
 }
 
 // Linux XP2 RVA 0x2ba4f30

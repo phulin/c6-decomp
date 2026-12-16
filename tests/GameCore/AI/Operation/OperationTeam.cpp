@@ -1284,7 +1284,7 @@ void BattleLines(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     movement.formations.at(24).members.push_back(5);
     check(scan() == 15 && danger == GameCore::IdList{unit.GetID()});
     grants.layer_zero_counts.erase(world.map.GetPlotIndex(support.GetLocation()));
-    movement.formations.erase(24);
+    movement.formations.Destroy(movement.formations.Find(24));
     movement.units.at(4).formation.reset();
     support.health.combat = 16;
     team.m_teamMembers.pop_back();

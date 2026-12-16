@@ -1,3 +1,4 @@
+#include "GameCore/Configuration/Player/SlotOrder.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/BuildQueue.hpp"

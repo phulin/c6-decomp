@@ -8,6 +8,7 @@
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -687,6 +688,10 @@ void impassable_units() {
         return GameCore::Unit::Manager::CreateComponent(f.cities).release();
     });
     game.AddComponent(game.m_kComponentRegistry.front().m_kCreator(), "UnitManager");
+    using Pairings = GameCore::ObjectPairing::Manager;
+    Pairings::RegisterComponent(game, "ObjectPairing", [] { return Pairings::CreateComponent().release(); });
+    game.AddComponent(game.m_kComponentRegistry[game.pairing_index].m_kCreator(), "ObjectPairing");
+    Pairings::GetInstance(game).Initialize(&game);
     GameCore::Unit::Manager::Edit(game)->Initialize(&game);
     f.game.components = &game;
     w.lifetime = nullptr;

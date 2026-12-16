@@ -44,9 +44,11 @@ struct GrantPlayer {
     Policies::PlayerPolicies policies;
     Research::ResearchEffects research_effects{};
     Policies::Observer policy_observer{};
-    Simulation::Movement::Player movement{};
     using List = PlayerRoster<GameCore::Unit::Instance, GameCore::Player::Units>;
     List units{};
+    // Formations borrow both unit stores. Keep their owner at a stable address.
+    Simulation::Movement::Player movement{.units = {}, .formations = GameCore::Player::Formations(*this)};
+    ~GrantPlayer() = default; // Suppress implicit move construction of this aggregate.
     std::vector<Id> build_units{};
     std::vector<BasePromotion> base_promotions{};
     std::vector<CitizenName> names{};

@@ -180,7 +180,7 @@ std::istream& PlayerStream::ReadFormation(std::istream& in, GameCore::Formation:
     Read(in, group.cache.location);
     read_vector(in, group.members, read<Hash>);
     group.evaluating = false;
-    group.GetAutoArchive() = group.GetComponentID().GetBits();
+    group.GetAutoArchive().SetID(group.GetComponentID().GetBits());
     return in;
 }
 
@@ -194,55 +194,39 @@ void check_slot(std::vector<bool>& used, Hash index) {
     used[index] = true;
 }
 
-std::ostream& write_slots(std::ostream& out, const ComponentSlots& slots, const auto& entries,
-                          Hash capacity, auto write_entry) {
-    // Entries are allocated in blocks of eight. ComponentSlots omits trailing
-    // fresh slots and stores the head at the back of the released vector.
-    const auto extent = entries.size() + slots.released.size();
-    if (extent > max_slots) throw std::length_error("too many component slots");
+std::ostream& write_slots(std::ostream& out, const auto& slots, auto write_entry) {
     Write(out, container_version);
     Write(out, Hash{16});
-    Write(out, capacity);
-    write_count(out, entries.size());
-    std::vector<bool> used(capacity);
-    for (const auto& [key, entry] : entries) {
-        const auto slot = key & 0xffff;
-        check_slot(used, slot);
-        if ((entry.id & 0xffff) != slot) throw std::invalid_argument("component ID differs from slot");
+    Write(out, slots.Capacity());
+    write_count(out, slots.size());
+    for (Hash slot = 0; slot < slots.Capacity(); ++slot) {
+        const auto* entry = slots.GetAtIndex(slot);
+        if (!entry) continue;
+        if ((entry->id & 0xffff) != slot) throw std::invalid_argument("component ID differs from slot");
         Write(out, slot);
-        write_entry(entry);
+        write_entry(*entry);
     }
-    Write(out, slots.serial);
-    const Hash available = capacity - entries.size();
-    Write(out, available);
-    const Hash first = slots.released.empty() ? Hash(extent) : slots.released.back();
-    const Hash last = extent < capacity ? capacity - 1 : (available ? slots.released.front() : none);
-    Write(out, available ? first : none);
-    Write(out, last);
-    for (auto it = slots.released.rbegin(); it != slots.released.rend(); ++it) {
-        check_slot(used, *it);
-        Write(out, Hash(*it));
-    }
-    for (Hash slot = extent; slot < capacity; ++slot) {
-        check_slot(used, slot);
-        Write(out, slot);
-    }
+    Write(out, slots.Generation());
+    const auto free = slots.FreeIndices();
+    write_count(out, free.size());
+    Write(out, slots.FirstFree());
+    Write(out, free.empty() ? none : free.back());
+    for (auto slot : free) Write(out, slot);
     return out;
 }
 
 // The container never removes unmentioned slots on a capacity match. A
 // current-format free chain covering one would overwrite a live linkage.
-std::istream& read_slots(std::istream& in, ComponentSlots& slots, const auto& entries,
-                         Hash current, auto replace, auto read_entry) {
+std::istream& read_slots(std::istream& in, auto& slots, auto replace, auto read_entry) {
     if (read<Hash>(in) != container_version)
         throw std::invalid_argument("unsupported component container version");
     if (read<Hash>(in) != 16) throw std::invalid_argument("unsupported component slot width");
     const auto capacity = read<Hash>(in);
     if (capacity > max_slots || capacity % 8 != 0)
         throw std::invalid_argument("invalid component capacity");
-    if (current != capacity) replace(capacity);
+    if (slots.Capacity() != capacity) replace(capacity);
     const auto count = read<Hash>(in);
-    if (count > capacity || count < entries.size())
+    if (count > capacity || count < slots.size())
         throw std::invalid_argument("invalid component count");
     std::vector<bool> used(capacity);
     for (Hash i = 0; i < count; ++i) {
@@ -250,9 +234,9 @@ std::istream& read_slots(std::istream& in, ComponentSlots& slots, const auto& en
         check_slot(used, slot);
         read_entry(slot);
     }
-    slots.serial = RecycledStream::generation(in);
-    const auto free = RecycledStream::links(in, used, count, entries.size());
-    slots.released.assign(free.rbegin(), free.rend());
+    const auto generation = RecycledStream::generation(in);
+    slots.RestoreFreeIndices(RecycledStream::links(in, used, count, slots.size()));
+    slots.Generation() = generation;
     return in;
 }
 
@@ -260,19 +244,19 @@ std::istream& read_slots(std::istream& in, ComponentSlots& slots, const auto& en
 
 // Linux XP2 RVA 0x2b04f20
 std::ostream& PlayerStream::WriteContainer(std::ostream& out, const GameCore::Player::Instance::Formations& groups) {
-    return write_slots(out, groups.slots, groups, groups.Capacity(),
+    return write_slots(out, groups.GetList(),
                        [&](const auto& group) { WriteFormation(out, group); });
 }
 
 // Linux XP2 RVA 0x2b050a0
 std::istream& PlayerStream::ReadContainer(std::istream& in, GameCore::Player::Instance::Formations& groups) {
-    return read_slots(in, groups.slots, groups, groups.Capacity(), [&](Hash capacity) {
-        groups.Destroy();
-        groups.Reserve(capacity);
+    return read_slots(in, groups.EditList(), [&](Hash capacity) {
+        groups.EditList().Destroy();
+        groups.EditList().Reserve(capacity);
     }, [&](Hash slot) {
-        auto& group = *groups.AddAt(slot);
+        auto& group = *groups.CreateAt(slot);
         ReadFormation(in, group);
-        groups.SetSlotID(slot, group.id);
+        if ((group.id & 0xffff) != slot) throw std::invalid_argument("formation ID differs from slot");
     });
 }
 
@@ -283,9 +267,7 @@ std::ostream& PlayerUnitStream::WriteContainer(std::ostream& out) const {
     if (&unit.grants.players.at(id) != &owner || owner.units.size() != owner.movement.units.size())
         throw std::invalid_argument("unit roster binding mismatch");
     const auto& slots = owner.units.Slots();
-    const auto free = slots.FreeIndices();
-    const ComponentSlots wireSlots{slots.Generation(), {free.rbegin(), free.rend()}};
-    return write_slots(out, wireSlots, owner.units, owner.UnitCapacity(), [&](const auto& u) {
+    return write_slots(out, slots, [&](const auto& u) {
         if (u.owner != id || !owner.units.contains(u.id))
             throw std::invalid_argument("unit identity differs from roster");
         unit.Write(out, u, owner.movement.units.at(u.id));
@@ -316,15 +298,10 @@ std::istream& PlayerUnitStream::ReadContainer(std::istream& in) const {
     for (const auto& [id, u] : owner.units)
         if (u.id != id || u.owner != player || !owner.movement.units.contains(id))
             throw std::invalid_argument("unit and movement slots differ");
-    ComponentSlots wireSlots;
-    read_slots(in, wireSlots, owner.units, owner.UnitCapacity(), [&](Hash capacity) {
+    return read_slots(in, owner.units.Slots(), [&](Hash capacity) {
         DestroyContainer();
         Reserve(capacity);
     }, [&](Hash slot) { unit.ReadSlot(in, owner, slot, rekey); });
-    auto& slots = owner.units.Slots();
-    slots.Generation() = wireSlots.serial;
-    slots.RestoreFreeIndices(std::vector<Hash>(wireSlots.released.rbegin(), wireSlots.released.rend()));
-    return in;
 }
 
 // Linux XP2 RVA 0x2b04d70

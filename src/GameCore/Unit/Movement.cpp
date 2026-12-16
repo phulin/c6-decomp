@@ -2990,8 +2990,7 @@ namespace Simulation::Movement {
 const GameCore::Formation::Instance* Player::GetFormation(Id id) const {
     const auto link = units.at(id).formation;
     if (!link) return nullptr;
-    const auto it = formations.find(*link);
-    return it == formations.end() ? nullptr : &it->second;
+    return formations.contains(*link) ? formations.Find(*link) : nullptr;
 }
 
 // Linux XP2 RVA 0x2c277a0
@@ -3346,7 +3345,6 @@ bool PathCallbacks::PathNodeGetExtraChildren(const GameCore::Pathfinder::Working
 
 namespace GameCore::Formation {
 
-Instance::Instance(std::vector<Simulation::Movement::Id> initial) : members(std::move(initial)) {}
 
 // Linux XP2 RVA 0x2945f10
 Movement::Movement(GameCore::Pathfinder::TwoLayer::Execution execution) : execution(execution) {}

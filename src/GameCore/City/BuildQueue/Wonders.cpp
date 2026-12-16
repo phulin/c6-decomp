@@ -1,3 +1,4 @@
+#include "GameCore/Configuration/Player/SlotOrder.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/UnitTraining.hpp"

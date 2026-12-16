@@ -1485,8 +1485,7 @@ void Roster::ReportProcessedTurn(Id key) { if (processed) processed(key); }
 
 std::span<const Hash> Roster::FormationOrder() const {
     formations.clear();
-    for (const auto& [id, group] : grants.movement.formations) formations.push_back(id);
-    std::ranges::sort(formations, Initialization::SlotOrder{});
+    for (const auto& group : grants.movement.formations.GetList()) formations.push_back(group.GetID());
     return formations;
 }
 

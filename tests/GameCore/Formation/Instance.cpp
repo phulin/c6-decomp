@@ -6405,9 +6405,9 @@ void membership() {
     auto& moving = support.operations.unit;
     moving.domain = 1;
     check(!s.CanAddUnit(0, group, id), "air candidate");
-    f.roster.formations[77] = {};
+    f.roster.formations[77].id = 77;
     check(s.CanAddUnit(0, 77, &support.unit), "empty formation accepts first");
-    f.roster.formations.erase(77);
+    f.roster.formations.Destroy(f.roster.formations.Find(77));
     moving.domain = 2;
     support.unit.health.damage = 100;
     check(!s.CanAddUnit(0, group, id), "dead candidate");

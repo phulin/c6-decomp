@@ -1,127 +1,75 @@
 #include "GameCore/Formation/State.hpp"
 
+#include "GameEffects/Validation.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
+
 namespace GameCore::Formation {
 
-// XP2 pending 0x293bdf0
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x293bdf0: push   r15
-    0x293bdf2: push   r14
-    0x293bdf4: push   r12
-    0x293bdf6: push   rbx
-    0x293bdf7: push   rax
-    0x293bdf8: mov    r12,rdi
-    0x293bdfb: lea    r15,[r12+0x230]
-    0x293be03: mov    rdi,r15
-    0x293be06: call   1fad490 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >, GameCore::Formation::Instance>::edit()@plt>
-    0x293be0b: mov    rdi,rax
-    0x293be0e: call   1ec16f0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >::begin()@plt>
-    0x293be13: mov    rbx,rax
-    0x293be16: mov    rdi,r15
-    0x293be19: call   1fad490 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >, GameCore::Formation::Instance>::edit()@plt>
-    0x293be1e: mov    rdi,rax
-    0x293be21: call   1e4fc40 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >::end()@plt>
-    0x293be26: mov    r14,rax
-    0x293be29: cmp    rbx,r14
-    0x293be2c: je     293be5f
-    0x293be2e: xchg   ax,ax
-    0x293be30: mov    rdi,QWORD PTR [r12+0x98]
-    0x293be38: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x293be3d: mov    esi,DWORD PTR [rbx]
-    0x293be3f: mov    rdi,rax
-    0x293be42: call   1f331b0 <GameCore::Player::Units::Find(unsigned int) const@plt>
-    0x293be47: test   rax,rax
-    0x293be4a: je     293be56
-    0x293be4c: xor    esi,esi
-    0x293be4e: mov    rdi,rax
-    0x293be51: call   1f362e0 <GameCore::Unit::Instance::SetFormation(GameCore::Formation::Instance*)@plt>
-    0x293be56: add    rbx,0x4
-    0x293be5a: cmp    r14,rbx
-    0x293be5d: jne    293be30
-    0x293be5f: mov    rdi,r15
-    0x293be62: call   1fa5c30 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293be67: lea    rdi,[r12+0x218]
-    0x293be6f: call   1f8c5c0 <FAutoVariable<GameCore::PlotCoord, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293be74: lea    rdi,[r12+0x1f0]
-    0x293be7c: call   1f1b020 <FAutoVariable<GameCore::Pathfinder::ResultNodeArray, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293be81: lea    rdi,[r12+0x1d8]
-    0x293be89: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293be8e: lea    rdi,[r12+0x1c0]
-    0x293be96: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293be9b: lea    rdi,[r12+0x1a8]
-    0x293bea3: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bea8: lea    rdi,[r12+0x190]
-    0x293beb0: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293beb5: lea    rdi,[r12+0x178]
-    0x293bebd: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bec2: lea    rdi,[r12+0x160]
-    0x293beca: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293becf: lea    rdi,[r12+0x148]
-    0x293bed7: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bedc: lea    rdi,[r12+0x130]
-    0x293bee4: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bee9: lea    rdi,[r12+0x118]
-    0x293bef1: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bef6: lea    rdi,[r12+0x100]
-    0x293befe: call   1f18a30 <FAutoVariable<GameCore::DomainTypes, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bf03: lea    rdi,[r12+0xe8]
-    0x293bf0b: call   1eb5310 <FAutoVariable<FixedPointT<8u>, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bf10: lea    rdi,[r12+0xd0]
-    0x293bf18: call   1f38e90 <FAutoVariable<GameCore::PlayerTypes, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bf1d: lea    rdi,[r12+0xb8]
-    0x293bf25: call   1f8c5c0 <FAutoVariable<GameCore::PlotCoord, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bf2a: lea    rdi,[r12+0xa0]
-    0x293bf32: call   1ecee70 <FAutoVariable<unsigned int, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bf37: mov    rdi,r12
-    0x293bf3a: add    rsp,0x8
-    0x293bf3e: pop    rbx
-    0x293bf3f: pop    r12
-    0x293bf41: pop    r14
-    0x293bf43: pop    r15
-    0x293bf45: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x293bf4a: jmp    293bf4e
-    0x293bf4c: jmp    293bf4e
-    0x293bf4e: mov    r14,rax
-    0x293bf51: mov    rdi,r15
-    0x293bf54: call   1fa5c30 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bf59: lea    rdi,[r12+0x218]
-    0x293bf61: call   1f8c5c0 <FAutoVariable<GameCore::PlotCoord, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bf66: lea    rdi,[r12+0x1f0]
-    0x293bf6e: call   1f1b020 <FAutoVariable<GameCore::Pathfinder::ResultNodeArray, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bf73: lea    rdi,[r12+0x1d8]
-    0x293bf7b: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bf80: lea    rdi,[r12+0x1c0]
-    0x293bf88: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bf8d: lea    rdi,[r12+0x1a8]
-    0x293bf95: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bf9a: lea    rdi,[r12+0x190]
-    0x293bfa2: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bfa7: lea    rdi,[r12+0x178]
-    0x293bfaf: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bfb4: lea    rdi,[r12+0x160]
-    0x293bfbc: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bfc1: lea    rdi,[r12+0x148]
-    0x293bfc9: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bfce: lea    rdi,[r12+0x130]
-    0x293bfd6: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bfdb: lea    rdi,[r12+0x118]
-    0x293bfe3: call   1e096a0 <FAutoVariable<bool, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bfe8: lea    rdi,[r12+0x100]
-    0x293bff0: call   1f18a30 <FAutoVariable<GameCore::DomainTypes, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293bff5: lea    rdi,[r12+0xe8]
-    0x293bffd: call   1eb5310 <FAutoVariable<FixedPointT<8u>, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293c002: lea    rdi,[r12+0xd0]
-    0x293c00a: call   1f38e90 <FAutoVariable<GameCore::PlayerTypes, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293c00f: lea    rdi,[r12+0xb8]
-    0x293c017: call   1f8c5c0 <FAutoVariable<GameCore::PlotCoord, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293c01c: lea    rdi,[r12+0xa0]
-    0x293c024: call   1ecee70 <FAutoVariable<unsigned int, GameCore::Formation::Instance>::~FAutoVariable()@plt>
-    0x293c029: mov    rdi,r12
-    0x293c02c: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x293c031: mov    rdi,r14
-    0x293c034: call   1fcd1f0 <__clang_call_terminate>
-    */
-    ::xp2::unimplemented(0x293bdf0);
+// Linux XP2 RVA 0x293b6f0
+Instance::Instance(Simulation::ArchiveSync* sync) : m_syncArchive(*this, "Formation", sync) {
+    m_syncArchive.Register("m_id", &id);
+    m_syncArchive.Register("m_kLocation", &location);
+    m_syncArchive.Register("m_eOwner", &owner);
+    m_syncArchive.Register("m_xMovesRemaining", &remaining_q8);
+    m_syncArchive.Register("m_eDomain", &domain);
+    m_syncArchive.Register("m_bIsEmbarked", &embarked);
+    m_syncArchive.Register("m_bCanEmbark", &can_embark);
+    m_syncArchive.Register("m_bCanAttack", &can_attack);
+    m_syncArchive.Register("m_bIsRangedCombat", &includes_ranged);
+    m_syncArchive.Register("m_bCanCapture", &can_capture);
+    m_syncArchive.Register("m_bHasMoved", &has_moved);
+    m_syncArchive.Register("m_bHasMovedIntoZOC", &moved_into_zoc);
+    m_syncArchive.Register("m_bIgnoresZOC", &ignores_zoc);
+    m_syncArchive.Register("m_bEvaluatingOperation", &evaluating);
+    m_syncArchive.Register("m_kLastPath", &cache);
+    m_syncArchive.Register("m_kLastPathCacheLocation", &cache.location);
+    m_syncArchive.Register("m_kUnitIDList", &members);
+    m_syncArchive.getHeader().SetPriority(0);
+}
+
+Instance::Instance(std::vector<Simulation::Movement::Id> initial) : Instance() {
+    members = std::move(initial);
+}
+
+Instance::Instance(const Instance& other) : Instance() {
+    *this = other;
+}
+
+Instance& Instance::operator=(const Instance& other) {
+    if (this != &other) {
+        // A value copy never transfers the owning roster or borrows archive fields.
+        members = other.members;
+        remaining_q8 = other.remaining_q8;
+        has_moved = other.has_moved;
+        moved_into_zoc = other.moved_into_zoc;
+        domain = other.domain;
+        embarked = other.embarked;
+        can_embark = other.can_embark;
+        can_attack = other.can_attack;
+        ignores_zoc = other.ignores_zoc;
+        includes_ranged = other.includes_ranged;
+        can_capture = other.can_capture;
+        cache = other.cache;
+        evaluating = other.evaluating;
+        id = other.id;
+        owner = other.owner;
+        location = other.location;
+        m_syncArchive.SetID(other.m_syncArchive.GetID());
+    }
+    return *this;
+}
+
+// Linux XP2 RVA 0x293bdf0
+Instance::~Instance() {
+    if (!m_syncArchive.variables.empty()) m_syncArchive.variables.back().dirty = true;
+    if (!roster) return;
+    for (auto member : members) {
+        auto* unit = roster->units.Native().Find(member);
+        if (!unit) continue;
+        auto& moving = roster->movement.units;
+        if (auto it = moving.find(unit->GetID()); it != moving.end())
+            Simulation::Initialization::AssignFormation(*unit, it->second, std::nullopt);
+    }
 }
 
 } // namespace GameCore::Formation

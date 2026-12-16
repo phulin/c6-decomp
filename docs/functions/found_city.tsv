@@ -116,7 +116,7 @@ rva	implementation	test	status	limits
 0x2a5cb90	Simulation::FoundCity::Player::Remove	tests/GameCore/City/Founding.cpp test_city_slots	implemented	Calls ReleaseCity before erasing the slot. Callers maintain the initializer order.
 0x2a5d560	Simulation::FoundCity::Player::AddBlock	tests/GameCore/City/Founding.cpp test_city_slots	implemented	Eight slots per block. Host memory exhaustion not simulated.
 0x2ae17a0	GameCore::City::Placement::RecomputeAllCosts	tests/GameCore/City/Founding.cpp test_placement_effects	implemented	Initialized player district production.
-0x2b04ee0	GameCore::City::Placement::DestroyFormation	tests/GameCore/City/Founding.cpp test_removal	implemented	Removes both records and releases the slot.
+0x2b04ee0	GameCore::Player::Formations::Destroy	tests/GameCore/City/Founding.cpp test_removal	implemented	Remove by the formation ID, releasing members before returning the slot to the free chain.
 0x2b2bcd0	GameCore::City::Placement::GetStartingCapitalPopulation	tests/GameCore/City/Founding.cpp test_rules	implemented	-
 0x2b2bd10	GameCore::City::Placement::GetStartingOtherPopulation	tests/GameCore/City/Founding.cpp test_rules	implemented	-
 0x2b2bd50	GameCore::City::Placement::GetStartingCapitalHousing	tests/GameCore/City/Founding.cpp test_rules	implemented	-

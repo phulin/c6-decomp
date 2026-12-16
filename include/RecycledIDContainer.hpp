@@ -93,6 +93,7 @@ public:
     const_iterator end() const { return const_iterator(nullptr); }
     unsigned size() const { return m_uiCount; }
     bool empty() const { return !m_uiCount; }
+    // Linux XP2 template RecycledIDContainer.Capacity
     unsigned Capacity() const { return m_kBlocks.size() * BlockSize; }
     unsigned& Generation() { return m_uiCurrentIDBits; }
     unsigned Generation() const { return m_uiCurrentIDBits; }

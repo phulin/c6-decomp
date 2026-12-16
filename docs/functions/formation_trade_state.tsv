@@ -25,14 +25,15 @@ rva	implementation	test	status	limits
 0x26b0bf0	GameCore::Unit::CManager::CManager	tests/Serialization/GameStream.cpp npc_service_registry	implemented	Abstract base construction during UnitManager creation.
 0x26b0cb0	GameCore::Formation::Instance::GetOwner	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
 0x26b0d10	GameCore::Unit::Instance::GetAutoArchive	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Logical archive identity only.
-0x26b0d30	GameCore::Formation::Instance::GetAutoArchive	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Logical archive identity only.
+0x26b0d30	GameCore::Formation::Instance::GetAutoArchive	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Returns the bound archive.
 0x26b11f0	GameCore::Unit::IManager::IManager	tests/Serialization/GameStream.cpp npc_service_registry	implemented	Abstract base construction during UnitManager creation.
 0x26b1210	GameCore::Unit::CManager::~CManager	tests/Serialization/GameStream.cpp npc_service_registry	implemented	XP2 deleting destructor is an unreachable ud2. The C++ abstract base uses default subobject cleanup.
 0x26b1220	GameCore::Unit::IManager::~IManager	tests/Serialization/GameStream.cpp npc_service_registry	implemented	XP2 deleting destructor is an unreachable ud2. The C++ abstract base uses default subobject cleanup.
 0x26b1660	GameCore::Unit::MovementNode::MovementNode	tests/GameCore/Unit/Manager.cpp test_path_projection	implemented	-
 0x2809ce0	GameCore::Unit::Trade::GetLastOriginTradeCity	tests/GameCore/Player/Trade.cpp trader_state	implemented	-
 0x28e1300	GameCore::Formation::Instance::GetLocation	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x293b6f0	GameCore::Formation::Instance::Instance	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Logical fields only.
+0x293b6f0	GameCore::Formation::Instance::Instance	tests/GameCore/Unit/Manager.cpp test_formations, test_formation_lifetime	implemented	Register the 17 live values in constructor order and set priority zero. The simulator uses logical archive bindings, raw Q8 values and a standard member vector.
+0x293bdf0	GameCore::Formation::Instance::~Instance	tests/GameCore/Unit/Manager.cpp test_formation_lifetime, test_archive_links	implemented	At 0x293be30..0x293be5d resolve each member by slot and clear the current unit link and wire ID, skipping vacant slots. The stable GrantPlayer supplies the unit store directly. Archive release follows in reverse field order. Detached movement copies have no live roster.
 0x293c040	GameCore::Formation::Instance::Initialize	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
 0x293ce00	GameCore::Formation::Instance::IncludesUnitOfClass	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Requires live members.
 0x293ce70	GameCore::Formation::Instance::IncludesRangedCombatUnits	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
@@ -45,6 +46,7 @@ rva	implementation	test	status	limits
 0x293de70	GameCore::Formation::Instance::GetComponentID	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
 0x2a54680	GameCore::Formation::Instance::GetID	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
 0x2b04dd0	GameCore::Player::Formations::Formations	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x2b04de0	GameCore::Player::Formations::~Formations	tests/GameCore/Unit/Manager.cpp test_formation_lifetime	implemented	Tail jump at 0x2b04de4 destroys the recycled container. Declaring both unit stores before formations preserves their lifetime during slot destruction.
 0x2b04df0	GameCore::Player::Formations::Reset	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
 0x2b04e00	GameCore::Player::Formations::Initialize	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
 0x2b04e10	GameCore::Player::Formations::Uninitialize	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-

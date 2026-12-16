@@ -1,3 +1,4 @@
+#include "GameCore/Configuration/Player/SlotOrder.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"

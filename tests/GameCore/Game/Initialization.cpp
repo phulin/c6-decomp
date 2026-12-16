@@ -1709,24 +1709,24 @@ void test_formation_stream() {
            formation.str().substr(28, 8) == std::string("\0\0\1\0\1\0\1\0", 8) &&
            copy.id == group.id && copy.owner == 3 && copy.location == group.location &&
            copy.remaining_q8 == 321 && copy.domain == 2 && copy.can_attack && copy.can_capture &&
-           copy.moved_into_zoc && !copy.evaluating && copy.archive_id == copy.GetComponentID().GetBits() &&
+           copy.moved_into_zoc && !copy.evaluating && copy.GetAutoArchive().GetID() == copy.GetComponentID().GetBits() &&
            copy.cache.path.size() == 2 && copy.cache.location == PlotCoord{20, 21} &&
            copy.members == group.members, "live formation, path cache and archive identity");
 
     GameCore::Player::Instance::Formations groups(3), loaded(3);
-    groups.try_emplace(group.id, group);
+    *groups.CreateAt(group.id) = group;
     group.id = 0x20001;
     group.cache.ClearPathCache();
     group.members.resize(1);
-    groups.try_emplace(group.id, group);
-    groups.slots.serial = 0x50000;
-    groups.slots.released = {3, 2, 4};
+    *groups.CreateAt(group.id) = group;
+    groups.EditList().Generation() = 0x50000;
+    groups.EditList().RestoreFreeIndices(std::vector<Hash>{4, 2, 3, 5, 6, 7});
     std::stringstream slots;
     S::WriteContainer(slots, groups);
     S::ReadContainer(slots, loaded);
     expect(slots.str().substr(0, 16) == std::string("\1\0\1\0\20\0\0\0\10\0\0\0\2\0\0\0", 16) &&
-           loaded.begin()->first == 0x50000 && loaded.at(0x20001).cache.path.empty() &&
-           loaded.slots.Allocate(2) == 0x60004 && loaded.slots.Allocate(3) == 0x70002,
+           (*loaded.Begin()).GetID() == 0x50000 && loaded.at(0x20001).cache.path.empty() &&
+           loaded.EditList().NextID() == 0x60004 && loaded.GetList().NextFree(4) == 2,
            "slot order is independent of generation, restored free list reuses released slots first");
     std::stringstream manager;
     S::WriteFormations(manager, groups);
@@ -1743,10 +1743,10 @@ void test_formation_stream() {
         try { S::ReadContainer(input, loaded); }
         catch (const std::runtime_error&) { rejected = true; }
         catch (const std::invalid_argument&) { rejected = true; }
-        expect(rejected && loaded.slots.serial == 0x50000, "short or corrupt free list rejected");
+        expect(rejected && loaded.EditList().Generation() == 0x50000, "short or corrupt free list rejected");
     }
     const auto* retained = loaded.Find(0);
-    const auto released = loaded.slots.released;
+    const auto released = loaded.GetList().FreeIndices();
     for (Hash tag : {0u, 1u, 0x10000u, 0x10001u, 0x10002u}) {
         std::stringstream input;
         MessageStream::Write(input, tag);
@@ -1755,8 +1755,8 @@ void test_formation_stream() {
         try { S::ReadContainer(input, loaded); }
         catch (const std::invalid_argument&) { rejected = true; }
         expect(rejected && input.tellg() == (tag == 0x10001 ? 8 : 4) &&
-               loaded.Find(0) == retained && loaded.size() == 2 && loaded.slots.serial == 0x50000 &&
-               loaded.slots.released == released, "unsupported slot tag or width leaves roster intact");
+               loaded.Find(0) == retained && loaded.size() == 2 && loaded.EditList().Generation() == 0x50000 &&
+               loaded.GetList().FreeIndices() == released, "unsupported slot tag or width leaves roster intact");
     }
 }
 
@@ -1765,35 +1765,35 @@ void test_formation_reload() {
     f.gameplay.Initialize(71);
     f.map_random.Initialize(82);
     GameCore::Player::Instance::Formations groups(4), saved(4);
-    groups.Reserve(10);
-    groups.Reserve(5);
-    auto* existing = groups.AddAt(0x10002);
+    groups.EditList().Reserve(10);
+    groups.EditList().Reserve(5);
+    auto* existing = groups.CreateAt(0x10002);
     existing->id = 0x10002;
     existing->members = {111, 222};
-    groups.slots.serial = 0x10000;
-    expect(groups.Capacity() == 16 && groups.AddAt(0x30002) == existing &&
-           groups.slots.released.back() == 0 && groups.slots.released.front() == 15,
+    groups.EditList().Generation() = 0x10000;
+    expect(groups.GetList().Capacity() == 16 && groups.CreateAt(0x30002) == existing &&
+           groups.GetList().FirstFree() == 0 && groups.GetList().FreeIndices().back() == 15,
            "formation reserve and occupied AddAt");
     bool rejected = false;
-    try { groups.Reserve(65537); } catch (const std::length_error&) { rejected = true; }
-    expect(rejected && groups.Capacity() == 16, "invalid formation capacity rejected");
-    auto* group = saved.AddAt(0x50002);
+    try { groups.EditList().Reserve(65537); } catch (const std::length_error&) { rejected = true; }
+    expect(rejected && groups.GetList().Capacity() == 16, "invalid formation capacity rejected");
+    auto* group = saved.CreateAt(0x50002);
     group->id = 0x50002;
     group->owner = 4;
     group->members = {333};
-    saved.AddAt(0x40009)->id = 0x40009;
-    saved.slots.serial = 0x50000;
+    saved.CreateAt(0x40009)->id = 0x40009;
+    saved.EditList().Generation() = 0x50000;
     std::stringstream wire;
     PlayerStream::WriteContainer(wire, saved);
     PlayerStream::ReadContainer(wire, groups);
     expect(&groups.at(group->id) == existing && !groups.contains(0x10002) &&
            existing->members == group->members && groups.size() == 2 &&
-           groups.slots.released == saved.slots.released && groups.slots.serial == saved.slots.serial,
+           groups.GetList().FreeIndices() == saved.GetList().FreeIndices() && groups.EditList().Generation() == saved.EditList().Generation(),
            "same capacity rekeys a live formation and fills an empty slot");
 
-    saved.Clear();
-    expect(saved.empty() && saved.Capacity() == 16 && !saved.slots.serial &&
-           saved.slots.released.size() == 16 && !saved.slots.released.back(), "Clear retains blocks");
+    saved.Reset();
+    expect(saved.empty() && saved.GetList().Capacity() == 16 && !saved.EditList().Generation() &&
+           saved.GetList().FreeIndices().size() == 16 && !saved.GetList().FirstFree(), "Clear retains blocks");
     std::stringstream overlap;
     PlayerStream::WriteContainer(overlap, saved);
     rejected = false;
@@ -1801,28 +1801,28 @@ void test_formation_reload() {
     catch (const std::invalid_argument&) { rejected = true; }
     expect(rejected && groups.Find(2) == existing, "saved free slots overlap live formations");
 
-    saved.Destroy();
-    expect(!saved.Capacity() && saved.empty() && saved.owner == 4, "Destroy releases blocks");
-    saved.AddAt(0x60001)->id = 0x60001;
+    saved.EditList().Destroy();
+    expect(!saved.GetList().Capacity() && saved.empty() && saved.owner == 4, "Destroy releases blocks");
+    saved.CreateAt(0x60001)->id = 0x60001;
     std::stringstream replacement;
     PlayerStream::WriteFormations(replacement, saved);
     PlayerStream::ReadFormations(replacement, groups);
-    expect(groups.Capacity() == 8 && groups.size() == 1 && !groups.Find(2) &&
+    expect(groups.GetList().Capacity() == 8 && groups.size() == 1 && !groups.Find(2) &&
            groups.Find(1)->id == 0x60001 && groups.owner == 4, "changed capacity replaces roster");
-    saved.Destroy();
+    saved.EditList().Destroy();
     for (Hash slot = 0; slot < 8; ++slot) {
-        auto& g = *saved.AddAt(slot);
+        auto& g = *saved.CreateAt(slot);
         g.id = 0x70000 | slot;
         g.owner = saved.owner;
     }
-    saved.slots.serial = 0xffff0000;
+    saved.EditList().Generation() = 0xffff0000;
     std::stringstream full;
     PlayerStream::WriteContainer(full, saved);
     full.put('!');
     auto* retained = groups.Find(1);
     PlayerStream::ReadContainer(full, groups);
     expect(full.get() == '!' && groups.size() == 8 && groups.Find(1) == retained &&
-           groups.slots.released.empty() && groups.slots.serial == 0xffff0000,
+           groups.GetList().FreeIndices().empty() && groups.EditList().Generation() == 0xffff0000,
            "full retained block has sentinel endpoints and no next links");
     for (std::size_t offset : {17u, 9u, 5u}) {
         auto bad = full.str();
@@ -1831,14 +1831,14 @@ void test_formation_reload() {
         rejected = false;
         try { PlayerStream::ReadContainer(input, groups); }
         catch (const std::invalid_argument&) { rejected = true; }
-        expect(rejected && groups.Find(1) == retained && groups.slots.released.empty(),
+        expect(rejected && groups.Find(1) == retained && groups.GetList().FreeIndices().empty(),
                "reject invalid generation or non-sentinel head and tail on a full block");
     }
-    saved.Destroy();
+    saved.EditList().Destroy();
     std::stringstream empty;
     PlayerStream::WriteContainer(empty, saved);
     PlayerStream::ReadContainer(empty, groups);
-    expect(!groups.Capacity() && groups.empty() && !groups.slots.serial, "empty container releases all blocks");
+    expect(!groups.GetList().Capacity() && groups.empty() && !groups.EditList().Generation(), "empty container releases all blocks");
     expect(f.gameplay.seed == 71 && !f.gameplay.calls && f.map_random.seed == 82 && !f.map_random.calls,
            "formation reload draws no RNG");
 }
@@ -2131,7 +2131,7 @@ void test_player_body() {
         formation->id = 0x30002;
         formation->owner = 5;
         formation->members = {0x60007};
-        groups.slots.serial = 0x30000;
+        groups.EditList().Generation() = 0x30000;
         goodies.clear();
         goodies.push_back(8);
         goodies.push_back(9);

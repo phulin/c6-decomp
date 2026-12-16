@@ -1749,7 +1749,7 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
         c.unit.SetAiPlanner(nullptr);
         // The live controller recruits the entire roster once the defender probe ends.
         for (const auto id : {first, last}) {
-            a.player.formations.erase(id);
+            a.player.formations.Destroy(a.player.formations.Find(id));
             a.player.units.erase(id);
             f.grants.State(0).units.erase(id);
         }

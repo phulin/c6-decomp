@@ -755,7 +755,7 @@ void test_unit_clear() {
     UnitManager::Clear(state);
     expect(state.units.Slots().FirstFree() == none && !state.units.Slots().Generation(), "empty unit container");
     for (int i = 0; i < 9; ++i) expect(state.AddUnitSlot(), "live unit before clear");
-    state.movement.formations.CreateAt(first);
+    state.movement.formations.CreateAt(first)->id = first;
     state.peak_units = 11;
     UnitManager::Clear(state);
     expect(state.units.empty() && state.movement.units.empty() && state.movement.formations.contains(first) &&
@@ -1067,8 +1067,8 @@ void test_unit_creation() {
     s.base_promotions.push_back({1, 8, 1});
     g.AssignBasePromotions(unit);
     expect(unit->promotions == std::set<Id>{4, 8} && f.events.size() == 6, "promotion gating");
-    GameCore::Unit::Instance direct{0, 0, second};
-    s.movement.units.try_emplace(second);
+    auto& direct = *s.CreateAt(second);
+    direct.type = 0;
     expect(g.InitializeUnit(direct) && direct.military_formation == -1 &&
         s.movement.units.at(second).remaining_q8 == 512, "direct initialization");
     g.CreateFormation(direct);

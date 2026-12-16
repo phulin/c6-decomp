@@ -535,9 +535,6 @@ void ExitFormation::Start(Simulation::UnitCommands::Actor& actor, const Command&
 
 namespace GameCore::Formation {
 
-// Linux XP2 RVA 0x293b6f0
-Instance::Instance() = default;
-
 // Linux XP2 RVA 0x293c040
 void Instance::Initialize(std::int32_t player) {
     location.SetInvalid();
@@ -563,13 +560,12 @@ GameCore::Player::ComponentID Instance::GetComponentID() const {
     return {GameCore::PlayerTypes(owner), id, GameCore::Player::ComponentID::FORMATION};
 }
 
-// Only the logical component identity is retained.
 // Linux XP2 RVA 0x26b0d30
-std::optional<std::uint64_t>& Instance::GetAutoArchive() { return archive_id; }
+FAutoArchive& Instance::GetAutoArchive() { return m_syncArchive; }
 
 // Linux XP2 RVA 0x293da40
 void Instance::PostAutoArchiveCreate(Simulation::Initialization::StartingGrants& grants) {
-    archive_id = GetComponentID().GetBits();
+    m_syncArchive.SetID(GetComponentID().GetBits());
     auto& player = grants.players.at(GetOwner());
     for (const auto member : members) {
         if (auto* unit = player.FindByID(member))
@@ -624,83 +620,29 @@ bool Instance::IncludesReligiousCombatUnits(Simulation::Initialization::Starting
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b04dd0
-Formations::Formations(std::int32_t player) : owner(player) {}
-
-// Linux XP2 RVA 0x2b04e00
-void Formations::Initialize(std::int32_t player) { owner = player; }
-
-// Linux XP2 RVA 0x2b04df0
-void Formations::Reset() { Clear(); }
-
-// Linux XP2 RVA 0x2b05890
-Simulation::Movement::Id Formations::Capacity() const {
-    return RecycledIDContainer<GameCore::Formation::Instance>::Capacity(size() + slots.released.size(),
-        "too many formation slots");
+// Linux XP2 RVA 0x2b04e20
+GameCore::Formation::Instance* Formations::Create(unsigned unit) {
+    if (!roster || !roster->grants) throw std::logic_error("formation creation requires a live roster");
+    auto& grants = *roster->grants;
+    auto& member = roster->movement.units.at(unit);
+    if (member.formation && !grants.formations)
+        throw std::logic_error("reattaching a unit requires the formation manager");
+    GameCore::Formation::Instance* group = nullptr;
+    const auto id = m_kFormations.Add(&group);
+    if (!group) return nullptr;
+    group->roster = roster;
+    group->Initialize(owner);
+    group->id = id;
+    if (grants.formations) {
+        grants.formations->AddUnit(owner, id, unit);
+    } else {
+        group->members.push_back(unit);
+        Simulation::Initialization::AssignFormation(roster->units.at(unit), member, id);
+        roster->movement.UpdateAttributes(id, grants.reports);
+    }
+    group->GetAutoArchive().SetID(group->GetComponentID().GetBits());
+    return group;
 }
-
-// Linux XP2 RVA 0x2b05290
-void Formations::Clear() {
-    const auto capacity = Capacity();
-    while (!empty()) erase(begin());
-    slots = {};
-    slots.Extend(0, capacity);
-}
-
-// Linux XP2 RVA 0x2b059f0
-void Formations::Destroy() {
-    Clear();
-    slots.released.clear();
-}
-
-// Linux XP2 RVA 0x2b05a50
-void Formations::Reserve(Simulation::Movement::Id count) {
-    if (count > 0x10000) throw std::length_error("formation capacity exceeds 16 bits");
-    if (count > Capacity()) slots.Extend(size(), RecycledIDContainer<GameCore::Formation::Instance>::Capacity(count, "slot capacity exceeds 16 bits"));
-}
-
-// Linux XP2 RVA 0x2b04e10
-void Formations::Uninitialize() { Reset(); }
-
-// Linux XP2 RVA 0x2b04ed0
-GameCore::Formation::Instance* Formations::CreateAt(Simulation::Movement::Id key) { return AddAt(key); }
-
-// Linux XP2 RVA 0x2b05500
-GameCore::Formation::Instance* Formations::AddAt(Simulation::Movement::Id key) {
-    // AddAt returns the occupied slot unchanged. A new instance receives its
-    // identity from the subsequent archive load, not from the slot selector.
-    const auto slot = key & 0xffff;
-    Reserve(slot + 1);
-    auto existing = lower_bound(slot);
-    if (existing != end() && (existing->first & 0xffff) == slot) return &existing->second;
-    slots.ReserveSlot(size(), key);
-    return &try_emplace(key).first->second;
-}
-
-// Local map keys carry the generation as well as the native slot number.
-void Formations::SetSlotID(Simulation::Movement::Id slot, Simulation::Movement::Id id) {
-    auto it = lower_bound(slot);
-    if (it == end() || (it->first & 0xffff) != slot || (id & 0xffff) != slot)
-        throw std::invalid_argument("formation ID differs from slot");
-    if (it->first == id) return;
-    auto node = extract(it);
-    node.key() = id;
-    insert(std::move(node));
-}
-
-// Linux XP2 RVA 0x2b04f10
-const GameCore::Formation::Instance* Formations::Find(Simulation::Movement::Id key) const {
-    if (key == UINT32_MAX) return nullptr;
-    const auto slot = key & 0xffff;
-    const auto it = lower_bound(slot);
-    return it != end() && (it->first & 0xffff) == slot ? &it->second : nullptr;
-}
-
-// Linux XP2 RVA 0x2ba1850
-Formations::List::iterator Formations::Begin() { return begin(); }
-
-// Linux XP2 RVA 0x2ba1840
-Formations::List::iterator Formations::End() { return end(); }
 
 } // namespace GameCore::Player
 
