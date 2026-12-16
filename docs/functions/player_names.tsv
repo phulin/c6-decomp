@@ -1,9 +1,9 @@
 rva	implementation	test	status	limits
-0x2b54eb0	Simulation::Initialization::operator<< NameManager	tests/GameCore/Player/NameManager.cpp versions, player_body, archived	implemented	Version 2. Writes both counts and signed usage values.
-0x2b54f20	Simulation::Initialization::operator>> NameManager	tests/GameCore/Player/NameManager.cpp versions, player_body, archived	implemented	Discards the first v1 array. Rejects negative outer counts locally.
+0x2b54eb0	GameCore::Player::operator<< NameManager	tests/GameCore/Player/NameManager.cpp versions, player_body, archived	implemented	Version 2. Writes both counts and signed usage values.
+0x2b54f20	GameCore::Player::operator>> NameManager	tests/GameCore/Player/NameManager.cpp versions, player_body, archived	implemented	Discards the first v1 array. Rejects negative outer counts locally.
 0x2b55040	GameCore::Player::NameManager::PadNameUsageCount	tests/GameCore/Player/NameManager.cpp lifecycle	implemented	Resolved citizen name rows on GrantPlayer. An absent definition has no rows.
-0x2b550f0	GameCore::Player::NameManager::NameManager	tests/GameCore/Player/NameManager.cpp lifecycle	implemented	Player binding and empty usage. Synchronization metadata excluded.
-0x2b551b0	GameCore::Player::NameManager::Initialize	tests/GameCore/Player/NameManager.cpp lifecycle	implemented	Archive ID and live grant counters.
+0x2b550f0	GameCore::Player::NameManager::NameManager	tests/GameCore/Player/NameManager.cpp lifecycle	implemented	Player binding and empty archived usage. Host supplies sync and definitions.
+0x2b551b0	GameCore::Player::NameManager::Initialize	tests/GameCore/Player/NameManager.cpp lifecycle	implemented	Archive ID and live owner counters.
 0x2b55210	GameCore::Player::NameManager::Uninitialize	tests/GameCore/Player/NameManager.cpp lifecycle	implemented	Resets the archive ID only.
 0x2b55510	GameCore::Player::NameManager::GetNextCitizenName	tests/GameCore/Player/NameManager.cpp lookup	implemented	Uses the existing gameplay selector and supplied civilization keys.
 0x2b55540	GameCore::Player::NameManager::GetCitizenNameFromIndex	tests/GameCore/Player/NameManager.cpp lookup	implemented	Civilization keys in definition order.

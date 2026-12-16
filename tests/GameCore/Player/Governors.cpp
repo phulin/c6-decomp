@@ -99,7 +99,7 @@ struct Fixture {
     Simulation::City capital{1, 0}, town{1, 0}, rival{1, 0}, state{1, 0};
     GameCore::City::CulturalIdentity a{capital, 0, {20, 12}}, b{town, 0, {21, 12}},
         c{rival, 1, {22, 12}}, d{state, 2, {23, 12}};
-    GameCore::Player::CulturalIdentity players[3]{{.id=0, .met={1, 2}}, {.id=1}, {.id=2, .major=false, .minor=true}};
+    GameCore::Player::CulturalIdentity players[3]{{0}, {1}, {2}};
     const GameCore::City::CulturalIdentity* cities[4]{&a, &b, &c, &d};
     identity::Context w{.map=&map, .alive=players, .cities=cities};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
@@ -117,6 +117,9 @@ struct Fixture {
     std::vector<Int> payload;
 
     Fixture() {
+        players[0].met = {1, 2};
+        players[2].major = false;
+        players[2].minor = true;
         d.city_state = true;
         plots.players.slots[0] = {0, &owner};
         defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};

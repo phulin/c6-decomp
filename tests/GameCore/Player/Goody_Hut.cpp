@@ -936,7 +936,7 @@ void notifications() {
     expect(actor.can_promote && !actor.notify_needed && notification.units.size() == 1 &&
            notification.units.front().GetID() == f.unit.id, "non-recon notification after signal");
 
-    GameCore::Player::CulturalIdentity player{.id = 0};
+    GameCore::Player::CulturalIdentity player{0};
     Identity::Context world{.map = &f.map};
     Governors::Rules rules;
     rules.promotions.resize(2);

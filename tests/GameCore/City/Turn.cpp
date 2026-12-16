@@ -713,7 +713,9 @@ void test_granary() {
         return result;
     };
     GameCore::City::CulturalIdentity loyalty{city, 0, map.GetPlotXY(center), 0};
-    GameCore::Player::CulturalIdentity players[]{{.id = 0}, {.id = 2, .major = false, .free_cities = true}};
+    GameCore::Player::CulturalIdentity players[]{{0}, {2}};
+    players[1].major = false;
+    players[1].free_cities = true;
     const GameCore::City::CulturalIdentity* sources[]{&loyalty};
     Identity::Context context{.map = &map, .alive = players, .cities = sources};
     Requirements::CitySignals signals;
@@ -991,7 +993,7 @@ void test_activation_guards() {
     reject();
     inputs.yields = nullptr;
     GameCore::City::CulturalIdentity local_identity{city, 0, map.GetPlotXY(0)};
-    const GameCore::Player::CulturalIdentity players[]{{.id = 0}};
+    const GameCore::Player::CulturalIdentity players[]{{0}};
     const Identity::Context world{.map = &map, .alive = players};
     ActivationCity wrong{1, -1};
     inputs.identity.emplace(local_identity, world, wrong);

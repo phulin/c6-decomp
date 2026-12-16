@@ -648,7 +648,8 @@ void activate(Fixture& city, Id granary, bool first, GameCore::Random& rng) {
     pop.faith = &r.faith;
     pop.religions = &faith;
     inputs.population = &pop;
-    GameCore::Player::CulturalIdentity owner{.id = 0, .capital = &r.identity};
+    GameCore::Player::CulturalIdentity owner{0};
+    owner.capital = &r.identity;
     const GameCore::City::CulturalIdentity* sources[]{&r.identity};
     Identity::Context context{.map = &map, .alive = {&owner, 1}, .cities = sources};
     inputs.identity.emplace(r.identity, context, city.transfer.activation);

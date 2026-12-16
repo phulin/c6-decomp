@@ -595,7 +595,7 @@ void works_and_artifacts() {
 
 void appointments() {
     Fixture f;
-    GameCore::Player::CulturalIdentity player{.id = 0};
+    GameCore::Player::CulturalIdentity player{0};
     Simulation::Identity::Context world{};
     Simulation::Governors::Rules rules;
     rules.governors.resize(1);

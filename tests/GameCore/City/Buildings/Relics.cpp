@@ -209,7 +209,7 @@ void selection() {
     check(ChooseAtRandom(ids, rng) == 24 && rng.calls == 1 && rng.seed == 0xc5531b80, "draw");
     check(ChooseAtRandom({ids, 1}, rng) == 8 && rng.calls == 2 && rng.seed == 0x1bc3e5b9,
           "single candidate consumes draw");
-    GameCore::Player::CulturalIdentity owner{.id = 6};
+    GameCore::Player::CulturalIdentity owner{6};
     Identity::Context world;
     Governors::Rules rules;
     GameCore::Player::Governors governors{owner, world, rules};

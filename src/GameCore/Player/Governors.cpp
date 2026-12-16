@@ -36,7 +36,7 @@ namespace GameCore::Player {
 Simulation::Initialization::Initializer* Governors::game() const {
     if (societies && societies->EditParent()) return societies->EditParent();
     if (game_eras) return &game_eras->game;
-    return identity().parent ? identity().parent->game : nullptr;
+    return identity().m_pkPlayer.IsNULL() ? nullptr : identity().m_pkPlayer->game;
 }
 
 // Linux XP2 RVA 0x2b09560
@@ -207,7 +207,7 @@ void Governors::sync() {
 // Linux XP2 RVA 0x2b09920
 void Governors::Initialize(Instance& owner) {
     m_pPlayer = &owner;
-    if (standalone) player.Initialize(owner);
+    if (standalone) player.Initialize(&owner);
     Reset();
 }
 

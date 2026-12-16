@@ -38,7 +38,7 @@ def verify(native):
         require(not classes[owner]["bases"] and name == classes[owner]["short_name"], owner)
         [destructor] = [m for m in classes[owner]["members"] if m["name"] == "~" + name]
         require(not destructor["virtual"] and destructor["rvas"] == [int(address, 16)], address)
-        variants = ["D2"] if name == "Quests" else ["D1", "D2"]
+        variants = ["D2"] if name in ("CulturalIdentity", "NameManager", "Quests") else ["D1", "D2"]
         require(sorted(s for s, _ in native.raw[address]) == [symbol(owner, v) for v in variants], address)
         [child] = [field for field in fields(PLAYER) if field["type"] == owner + " *"]
         [i] = [n for n, insn in enumerate(body) if f"<{owner}::~{name}()@plt>" in insn]
@@ -57,7 +57,7 @@ def verify(native):
         else:
             expected = []
             cursor = header.index(f"struct {name} {{")
-            labels = ["PlayerGoodyHut" if name == "Goody_Hut" else "Player::" + name]
+            labels = [{"Goody_Hut": "PlayerGoodyHut", "NameManager": "PlayerNameManager"}.get(name, "Player::" + name)]
             for field in fields(owner):
                 kind, key = field["type"], field["name"]
                 cursor = header.index(" " + key, cursor)
@@ -66,7 +66,7 @@ def verify(native):
                 elif kind == PARENT:
                     target = PARENT + "::~ParentPtr()"
                 elif kind.startswith("FAutoVariable<"):
-                    target = kind.replace("1, 0", "1u, 0u") + "::~FAutoVariable()"
+                    target = kind.replace("1, 0", "1u, 0u").replace("<8>", "<8u>") + "::~FAutoVariable()"
                     labels.append(key)
                     require(header.startswith(f' {key}{{"{key}", m_syncArchive}};', cursor), key)
                 else:

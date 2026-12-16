@@ -227,7 +227,7 @@ void city_and_governors() {
     f.tile.pillaged = true;
     check(reward->apply(f.subject, 1) && f.roster.treasury.GetGoldBalance() == 6 * 256, "live pillage state");
 
-    GameCore::Player::CulturalIdentity owner{.id=0};
+    GameCore::Player::CulturalIdentity owner{0};
     Identity::Context context{.map=&f.map};
     Governors::Rules rules;
     GameCore::Player::Governors governors{owner, context, rules};

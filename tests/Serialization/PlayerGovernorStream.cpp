@@ -42,7 +42,7 @@ std::string fields(auto... values) {
 
 constexpr Hash governor = 0xf0020103u, title = 0x80101112u;
 struct Fixture {
-    GameCore::Player::CulturalIdentity player{{}, 0};
+    GameCore::Player::CulturalIdentity player{0};
     Identity::Context world{};
     Governors::Rules rules{};
     GameCore::Player::Governors state{player, world, rules};
@@ -71,21 +71,21 @@ struct Fixture {
 void identity_versions() {
     Fixture f;
     auto& p = f.player;
-    p.extra_capital_radius = -1;
-    p.domestic_route_q8 = -257;
-    p.martial_law_modifier = 3;
-    p.combat_foreign = 4;
-    p.combat_local = -5;
-    p.combat_golden = 6;
-    p.pillage_foreign = -7;
-    p.pillage_local = 8;
-    p.skip_free_city = 9;
-    p.foreign_work_q8 = INT32_MIN;
-    p.domestic_work_q8 = INT32_MAX;
-    p.foreign_wonder_q8 = 513;
-    p.domestic_wonder_q8 = -511;
-    p.loyal_coast = 14;
-    p.archive_id = 29;
+    p.ChangeExtraCapitalPressureRadius(-1);
+    p.ChangeIdentityPerTurnForTradeRouteOrigin(GameCore::FixedPoint::FromRaw(-257));
+    p.ChangeMartialLawModifier(3);
+    p.ChangePostCombatForeignLoyalty(4);
+    p.ChangePostCombatLocalLoyalty(-5);
+    p.ChangeAdditionalGoldenAgePostCombatLoyalty(6);
+    p.ChangePostPillageForeignLoyalty(-7);
+    p.ChangePostPillageLocalLoyalty(8);
+    p.ChangeGetSkipFreeCityStep(9);
+    p.ChangeForeignIdentityPerTurnFromNearbyGreatWorks(GameCore::FixedPoint::FromRaw(INT32_MIN));
+    p.ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(GameCore::FixedPoint::FromRaw(INT32_MAX));
+    p.ChangeForeignIdentityPerTurnFromNearbyWonders(GameCore::FixedPoint::FromRaw(513));
+    p.ChangeDomesticIdentityPerTurnFromNearbyWonders(GameCore::FixedPoint::FromRaw(-511));
+    p.ChangeAlwaysLoyalCoastalHomeContinentCount(14);
+    p.m_syncArchive.SetID(29);
     std::ostringstream out;
     f.codec.WriteIdentity(out);
     check(out.str() == fields(10, -1, -257, 3, 4, -5, 6, -7, 8, 9, INT32_MIN, INT32_MAX, 513, -511, 14),
@@ -103,14 +103,14 @@ void identity_versions() {
         if (v >= 8) bytes += fields(14);
         std::istringstream in(bytes + "!");
         f.codec.ReadIdentity(in);
-        check(in.get() == '!' && p.archive_id == 29 && p.extra_capital_radius == -1 &&
-              p.GetIdentityPerTurnForDomesticTradeRouteOrigin() == (v >= 2 ? -257 : 0) &&
-              p.GetMartialLawModifier() == (v >= 3 ? 3 : 0) && p.combat_foreign == (v >= 4 ? 4 : 0) &&
-              p.combat_local == (v >= 4 ? -5 : 0) && p.combat_golden == (v >= 10 ? 6 : 0) &&
-              p.pillage_foreign == (v >= 5 ? -7 : 0) && p.pillage_local == (v >= 5 ? 8 : 0) &&
-              p.skip_free_city == (v >= 6 ? 9 : 0) && p.foreign_work_q8 == (v >= 7 ? INT32_MIN : 0) &&
-              p.domestic_work_q8 == (v >= 7 ? INT32_MAX : 0) && p.foreign_wonder_q8 == (v >= 9 ? 513 : 0) &&
-              p.domestic_wonder_q8 == (v >= 9 ? -511 : 0) && p.loyal_coast == (v >= 8 ? 14 : 0),
+        check(in.get() == '!' && p.m_syncArchive.GetID() == 29 && p.ExtraCapitalPressureRadius() == -1 &&
+              p.GetIdentityPerTurnForDomesticTradeRouteOrigin().raw == (v >= 2 ? -257 : 0) &&
+              p.GetMartialLawModifier() == (v >= 3 ? 3 : 0) && p.GetPostCombatForeignLoyalty() == (v >= 4 ? 4 : 0) &&
+              p.GetPostCombatLocalLoyalty() == (v >= 4 ? -5 : 0) && p.GetAdditionalGoldenAgePostCombatLoyalty() == (v >= 10 ? 6 : 0) &&
+              p.GetPostPillageForeignLoyalty() == (v >= 5 ? -7 : 0) && p.GetPostPillageLocalLoyalty() == (v >= 5 ? 8 : 0) &&
+              p.SkipFreeCityCount() == (v >= 6 ? 9 : 0) && p.GetForeignIdentityPerTurnFromNearbyGreatWorks().raw == (v >= 7 ? INT32_MIN : 0) &&
+              p.GetDomesticIdentityPerTurnFromNearbyGreatWorks().raw == (v >= 7 ? INT32_MAX : 0) && p.GetForeignIdentityPerTurnFromNearbyWonders().raw == (v >= 9 ? 513 : 0) &&
+              p.GetDomesticIdentityPerTurnFromNearbyWonders().raw == (v >= 9 ? -511 : 0) && p.AlwaysLoyalCoastalHomeContinentCount() == (v >= 8 ? 14 : 0),
               "identity thresholds, defaults or framing");
     }
     for (std::size_t i = 0; i < out.str().size(); ++i) {
@@ -425,7 +425,7 @@ void player_body() {
     GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{game.techs, owner.techs, owner.treasury, game.culture, owner.culture, influence, resources};
     Fixture f;
-    f.player.Initialize(p);
+    f.player.Initialize(&p);
     Governors::Site site{42, game.city.identity};
     f.state.cities = {&site, 1};
     upkeep.governors = &f.state;
@@ -451,8 +451,8 @@ void player_body() {
     std::istringstream data(container_bytes());
     f.codec.ReadContainer(data);
     f.state.points = 18;
-    f.player.foreign_wonder_q8 = -513;
-    f.player.domestic_route_q8 = 257;
+    f.player.ChangeForeignIdentityPerTurnFromNearbyWonders(GameCore::FixedPoint::FromRaw(-513));
+    f.player.ChangeIdentityPerTurnForTradeRouteOrigin(GameCore::FixedPoint::FromRaw(257));
     std::stringstream wire;
     stream.WritePlayer(wire, p, records, writer);
     f.state.Reset();
@@ -462,16 +462,16 @@ void player_body() {
         Part marker;
         Read(in, marker);
         if (part == Part::improvements)
-            check(f.state.instances.empty() && !f.player.foreign_wonder_q8, "loaded too early");
+            check(f.state.instances.empty() && !f.player.GetForeignIdentityPerTurnFromNearbyWonders().raw, "loaded too early");
         if (part == Part::heroes)
             check(player.active_upkeep()->governors->GetGovernorPoints() == 18 &&
-                  player.GetCulturalIdentity()->GetForeignIdentityPerTurnFromNearbyWonders() == -513 &&
+                  player.GetCulturalIdentity()->GetForeignIdentityPerTurnFromNearbyWonders().raw == -513 &&
                   game.city.identity.GetIdentityPerTurnFromTradeRoutes(transfer.pressure) == 514 &&
                   game.city.identity.GetIdentityPerTurnFromGovernor() == 15 * 256 &&
                   f.player.governors.front().assigned == &game.city.identity, "loaded too late or stale views");
         return marker == part && part != Part::governors && part != Part::cultural_identity;
     });
-    check(wire.peek() == EOF && f.player.parent == &p && game.gameplay.seed == 181 &&
+    check(wire.peek() == EOF && f.player.m_pkPlayer.get() == &p && game.gameplay.seed == 181 &&
           !game.gameplay.calls && !game.gameplay.resets, "player framing, owner and RNG");
     Fixture other;
     upkeep.governors = &other.state;
@@ -509,7 +509,7 @@ void archived() {
     Identity::Context world{};
     Id owner = 0;
     while (std::cin.peek() != EOF) {
-        GameCore::Player::CulturalIdentity player{{}, owner++};
+        GameCore::Player::CulturalIdentity player{owner++};
         GameCore::Player::Governors state{player, world, rules};
         PlayerGovernorStream stream{state};
         stream.ReadGovernors(std::cin);

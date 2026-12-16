@@ -545,7 +545,7 @@ void check_bindings(const GameCore::Player::Instance& player, const PlayerRecord
         (player.GetTrade() && player.GetTrade() != &records.trade_stream->state)))
         throw std::invalid_argument("trade manager belongs to another player");
     if (records.name_manager && (records.name_manager->owner != player.id ||
-        &records.name_manager->grants.game.players.at(player.id) != &player))
+        records.name_manager->m_pPlayer != &player))
         throw std::invalid_argument("name manager belongs to another player");
     if (records.cities) {
         const auto& bindings = records.cities->overrides;
@@ -590,7 +590,7 @@ void check_bindings(const GameCore::Player::Instance& player, const PlayerRecord
         const auto* cities = records.cities ? &records.cities->overrides.world :
                              player.roster ? &player.roster->player.world : nullptr;
         const auto* city_governors = cities ? cities->city_rules.at(player.id).governors : nullptr;
-        if (manager.identity().id != player.id || (manager.identity().parent && manager.identity().parent != &player) ||
+        if (manager.identity().id != player.id || (!manager.identity().m_pkPlayer.IsNULL() && manager.identity().m_pkPlayer.get() != &player) ||
             (identity && identity != &manager.identity()) || (city_governors && city_governors != &manager) ||
             (upkeep && upkeep->governors && upkeep->governors != &manager))
             throw std::invalid_argument("governors or cultural identity differ from player");

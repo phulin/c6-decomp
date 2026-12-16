@@ -201,6 +201,8 @@ GrantPlayer& StartingGrants::State(Id owner) {
     if (parent) state.techs.Initialize(techs, *parent);
     else state.techs.Reset(techs);
     state.grants = this;
+    state.name_manager = std::make_unique<GameCore::Player::NameManager>(
+        *this, owner, owner == Initializer::scratch_id ? &game.scratch_player : parent);
     state.units.Native().SetParent(parent);
     state.movement.civilization_level = slot.level;
     state.movement.formations.Initialize(owner);
@@ -1026,33 +1028,6 @@ Id StartingGrants::ChooseByWeight(std::span<const WeightedChoice> choices) {
     return GameCore::Utilities::WeightedVector<Id, 50>::Select(choices, roll, &WeightedChoice::index);
 }
 
-// Linux XP2 RVA 0x2b55220
-Id StartingGrants::GetNextCitizenNameIndex(Id owner, Id source) {
-    auto& state = State(owner);
-    if (state.names.empty()) return -1;
-    const auto count = std::min(state.names.size(), state.name_counts.size());
-    std::vector<WeightedChoice> pool;
-    Id minimum = INT32_MAX;
-    // Equivalent to trying successive use counts from zero, preserving row order.
-    for (std::size_t i = 0; i < count; ++i) {
-        const auto [female, modern] = state.names[i];
-        const bool eligible = source == 0 || (source == 1 && female) || (source == 2 && !female) ||
-            (source == 3 && female && !modern) || (source == 4 && !female && !modern) ||
-            (source == 5 && female && modern) || (source == 6 && !female && modern);
-        const Id uses = state.name_counts[i];
-        if (!eligible || uses < 0 || uses > minimum) continue;
-        if (uses < minimum) {
-            pool.clear();
-            minimum = uses;
-        }
-        pool.push_back({static_cast<Id>(i), 1});
-    }
-    if (pool.empty()) throw std::invalid_argument("no eligible citizen names");
-    const Id index = ChooseByWeight(pool);
-    state.name_counts[index] = static_cast<std::int16_t>(state.name_counts[index] + 1);
-    return index;
-}
-
 UnitManager& UnitManager::ForPlayer(const StartingGrants& grants, Id owner) {
     const auto& state = grants.players.at(owner);
     auto* manager = state.unit_manager;
@@ -1577,7 +1552,7 @@ GameCore::Unit::Instance* StartingGrants::Create(Id owner, Hash hash, Hash city,
             if (!moving.formation) CreateFormation(*unit);
             if (moving.formation) roster.RestoreMovement(*moving.formation, reports);
             if (!params.do_not_name && (def->spy || def->archaeologist) && !player.IsScratch()) {
-                const Id name = GetNextCitizenNameIndex(owner, 0);
+                const Id name = state.name_manager->GetNextCitizenNameIndex(0);
                 if (experience) GetExperience(*unit).SetVeteranName(name);
                 else unit->citizen_name = name;
             }

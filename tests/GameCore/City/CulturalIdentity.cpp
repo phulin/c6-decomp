@@ -22,7 +22,7 @@ struct Fixture {
     GameCore::City::CulturalIdentity a{local, 0, {20, 12}, 0};
     GameCore::City::CulturalIdentity b{other, 1, {25, 12}, 1};
     GameCore::City::CulturalIdentity c{third, 2, {15, 12}, 2};
-    GameCore::Player::CulturalIdentity players[5]{{{}, 0}, {{}, 1}, {{}, 2}, {{}, 60}, {{}, 62}};
+    GameCore::Player::CulturalIdentity players[5]{{0}, {1}, {2}, {60}, {62}};
     Fixture() {
         players[0].met = {1, 2, 62};
         players[1].met = {0, 2, 62};
@@ -36,12 +36,37 @@ struct Fixture {
 };
 
 void TestConstructors() {
-    PlayerCulturalIdentity base;
-    check(!base.parent && base.archive_id == UINT32_MAX && !base.extra_capital_radius &&
-          !base.domestic_route_q8 && !base.martial_law_modifier && !base.combat_foreign &&
-          !base.combat_local && !base.combat_golden && !base.pillage_foreign && !base.pillage_local &&
-          !base.skip_free_city && !base.foreign_work_q8 && !base.domestic_work_q8 &&
-          !base.foreign_wonder_q8 && !base.domestic_wonder_q8 && !base.loyal_coast,
+    struct Observer : Simulation::ArchiveSync {
+        std::vector<std::string_view> names;
+        bool detached = false;
+        void Register(FAutoArchive&, const FAutoArchive::Variable& field) override { names.push_back(field.name); }
+        void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+            if (!names.empty() && names.back() == field.name && field.dirty) names.pop_back();
+        }
+        void Detach(FAutoArchive& archive) noexcept override {
+            detached = names.empty() && archive.variables.empty() && archive.GetID() == 0x2b0004;
+        }
+    } observer;
+    GameCore::Player::Instance parent;
+    parent.id = 4;
+    {
+        GameCore::Player::CulturalIdentity live(4, &observer);
+        live.Initialize(&parent);
+        live.ChangeIdentityPerTurnForTradeRouteOrigin(GameCore::FixedPoint::FromRaw(-17));
+        auto copy = live;
+        live.Reset();
+        check(observer.names.size() == 14 && copy.m_syncArchive.owner == &copy && !copy.m_syncArchive.sync &&
+              copy.m_syncArchive.variables[1].value != live.m_syncArchive.variables[1].value &&
+              copy.GetIdentityPerTurnForDomesticTradeRouteOrigin().raw == -17 && &copy.GetPlayer() == &parent,
+              "independent player identity snapshot");
+    }
+    check(observer.detached, "release fourteen player fields in reverse order before archive detach");
+    GameCore::Player::CulturalIdentity base;
+    check(base.m_pkPlayer.IsNULL() && base.m_syncArchive.variables.size() == 14 && !base.ExtraCapitalPressureRadius() &&
+          !base.GetIdentityPerTurnForDomesticTradeRouteOrigin().raw && !base.GetMartialLawModifier() && !base.GetPostCombatForeignLoyalty() &&
+          !base.GetPostCombatLocalLoyalty() && !base.GetAdditionalGoldenAgePostCombatLoyalty() && !base.GetPostPillageForeignLoyalty() && !base.GetPostPillageLocalLoyalty() &&
+          !base.SkipFreeCityCount() && !base.GetForeignIdentityPerTurnFromNearbyGreatWorks().raw && !base.GetDomesticIdentityPerTurnFromNearbyGreatWorks().raw &&
+          !base.GetForeignIdentityPerTurnFromNearbyWonders().raw && !base.GetDomesticIdentityPerTurnFromNearbyWonders().raw && !base.AlwaysLoyalCoastalHomeContinentCount(),
           "player loyalty fields are detached and zeroed");
     Simulation::City city{3, 0};
     GameCore::City::CulturalIdentity local{city, 7, {2, 3}, 1, 4, 6, 63};
@@ -195,8 +220,8 @@ void TestForecast() {
     f.a.liberator = 1;
     check(forecast() == 1280 && identity(0, 0) == 0 && !identity(0, -1) && !identity(0, 4),
           "forecast omits city modifiers, assigned pressure, liberator and inactive sources");
-    f.players[1].foreign_work_q8 = 31;
-    f.players[1].foreign_wonder_q8 = 9;
+    f.players[1].ChangeForeignIdentityPerTurnFromNearbyGreatWorks(GameCore::FixedPoint::FromRaw(31));
+    f.players[1].ChangeForeignIdentityPerTurnFromNearbyWonders(GameCore::FixedPoint::FromRaw(9));
     f.players[1].governors = {{&f.b, false, 0, 2}};
     f.b.great_works = 2;
     f.b.wonders = 1;
@@ -217,7 +242,7 @@ void TestForecast() {
     other.w.starting_capital_population = 3;
     check(GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(other.w, 0, at, false) == 1280,
           "vacant plot uses starting population");
-    other.players[0].loyal_coast = 1;
+    other.players[0].ChangeAlwaysLoyalCoastalHomeContinentCount(1);
     other.players[0].home_continent = 4;
     other.w.rules.maximum = 91;
     other.w.coastal_land = [at](Simulation::PlotCoord p) { return p == at; };
@@ -232,10 +257,10 @@ void TestPlayer() {
     GameCore::Player::CulturalIdentity p;
     p.met = {1, 3};
     p.excess_score = 9;
-    p.ChangeIdentityPerTurnForTradeRouteOrigin(123);
-    p.Initialize(owner);
-    check(&p.GetPlayer() == &owner && p.id == 17 && p.archive_id == 0x002b0011 &&
-          p.GetIdentityPerTurnForDomesticTradeRouteOrigin() == 0, "bind owner, component ID and reset");
+    p.ChangeIdentityPerTurnForTradeRouteOrigin(GameCore::FixedPoint::FromRaw(123));
+    p.Initialize(&owner);
+    check(&p.GetPlayer() == &owner && p.id == 17 && p.m_syncArchive.GetID() == 0x002b0011 &&
+          p.GetIdentityPerTurnForDomesticTradeRouteOrigin().raw == 0, "bind owner, component ID and reset");
 
     Rules rules;
     rules.excess_score_multiplier = 0.5f;
@@ -248,8 +273,8 @@ void TestPlayer() {
 
     p.ChangeExtraCapitalPressureRadius(-12);
     p.ChangeExtraCapitalPressureRadius(1);
-    p.ChangeIdentityPerTurnForTradeRouteOrigin(128);
-    p.ChangeIdentityPerTurnForTradeRouteOrigin(-17);
+    p.ChangeIdentityPerTurnForTradeRouteOrigin(GameCore::FixedPoint::FromRaw(128));
+    p.ChangeIdentityPerTurnForTradeRouteOrigin(GameCore::FixedPoint::FromRaw(-17));
     p.ChangeMartialLawModifier(-2);
     p.ChangePostCombatLocalLoyalty(3);
     p.ChangePostCombatForeignLoyalty(-4);
@@ -258,12 +283,12 @@ void TestPlayer() {
     p.ChangePostPillageForeignLoyalty(-7);
     p.ChangeGetSkipFreeCityStep(-1);
     p.ChangeAlwaysLoyalCoastalHomeContinentCount(-2);
-    p.ChangeForeignIdentityPerTurnFromNearbyGreatWorks(11);
-    p.ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(-12);
-    p.ChangeForeignIdentityPerTurnFromNearbyWonders(-13);
-    p.ChangeDomesticIdentityPerTurnFromNearbyWonders(14);
-    check(p.extra_capital_radius == -11 && p.GetCapitalPressureRadius({}) == 0 &&
-          p.GetIdentityPerTurnForDomesticTradeRouteOrigin() == 111 && p.GetMartialLawModifier() == -2,
+    p.ChangeForeignIdentityPerTurnFromNearbyGreatWorks(GameCore::FixedPoint::FromRaw(11));
+    p.ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(GameCore::FixedPoint::FromRaw(-12));
+    p.ChangeForeignIdentityPerTurnFromNearbyWonders(GameCore::FixedPoint::FromRaw(-13));
+    p.ChangeDomesticIdentityPerTurnFromNearbyWonders(GameCore::FixedPoint::FromRaw(14));
+    check(p.ExtraCapitalPressureRadius() == -11 && p.GetCapitalPressureRadius({}) == 0 &&
+          p.GetIdentityPerTurnForDomesticTradeRouteOrigin().raw == 111 && p.GetMartialLawModifier() == -2,
           "raw signed player adjustments, radius clamped at read");
     check(p.GetPostCombatLocalLoyalty() == 3 && p.GetPostCombatForeignLoyalty() == -4 &&
           p.GetAdditionalGoldenAgePostCombatLoyalty() == 5 && p.GetPostPillageLocalLoyalty() == 6 &&
@@ -272,21 +297,21 @@ void TestPlayer() {
     p.ChangeGetSkipFreeCityStep(2);
     p.ChangeAlwaysLoyalCoastalHomeContinentCount(3);
     check(p.GetSkipFreeCityStep() && p.IsAlwaysLoyalCoastalHomeContinent(), "positive counts enabled");
-    check(p.GetForeignIdentityPerTurnFromNearbyGreatWorks() == 11 &&
-          p.GetDomesticIdentityPerTurnFromNearbyGreatWorks() == -12 &&
-          p.GetForeignIdentityPerTurnFromNearbyWonders() == -13 &&
-          p.GetDomesticIdentityPerTurnFromNearbyWonders() == 14, "separate signed Q8 collection rates");
+    check(p.GetForeignIdentityPerTurnFromNearbyGreatWorks().raw == 11 &&
+          p.GetDomesticIdentityPerTurnFromNearbyGreatWorks().raw == -12 &&
+          p.GetForeignIdentityPerTurnFromNearbyWonders().raw == -13 &&
+          p.GetDomesticIdentityPerTurnFromNearbyWonders().raw == 14, "separate signed Q8 collection rates");
     p.Reset();
-    check(!p.extra_capital_radius && !p.domestic_route_q8 && !p.martial_law_modifier &&
-          !p.combat_foreign && !p.combat_local && !p.combat_golden && !p.pillage_foreign &&
-          !p.pillage_local && !p.skip_free_city && !p.foreign_work_q8 && !p.domestic_work_q8 &&
-          !p.foreign_wonder_q8 && !p.domestic_wonder_q8 && !p.loyal_coast &&
-          p.excess_score == 9 && p.met.size() == 2 && p.archive_id == 0x002b0011,
+    check(!p.ExtraCapitalPressureRadius() && !p.GetIdentityPerTurnForDomesticTradeRouteOrigin().raw && !p.GetMartialLawModifier() &&
+          !p.GetPostCombatForeignLoyalty() && !p.GetPostCombatLocalLoyalty() && !p.GetAdditionalGoldenAgePostCombatLoyalty() && !p.GetPostPillageForeignLoyalty() &&
+          !p.GetPostPillageLocalLoyalty() && !p.SkipFreeCityCount() && !p.GetForeignIdentityPerTurnFromNearbyGreatWorks().raw && !p.GetDomesticIdentityPerTurnFromNearbyGreatWorks().raw &&
+          !p.GetForeignIdentityPerTurnFromNearbyWonders().raw && !p.GetDomesticIdentityPerTurnFromNearbyWonders().raw && !p.AlwaysLoyalCoastalHomeContinentCount() &&
+          p.excess_score == 9 && p.met.size() == 2 && p.m_syncArchive.GetID() == 0x002b0011,
           "only the fourteen player identity variables reset");
     p.ChangeMartialLawModifier(INT32_MAX);
     p.ChangeMartialLawModifier(1);
     p.Uninitialize();
-    check(p.archive_id == UINT32_MAX && &p.GetPlayer() == &owner && p.GetMartialLawModifier() == INT32_MIN,
+    check(p.m_syncArchive.GetID() == UINT32_MAX && &p.GetPlayer() == &owner && p.GetMartialLawModifier() == INT32_MIN,
           "wrapped modifier and parent survive uninitialization");
 }
 
@@ -297,7 +322,7 @@ void TestLiveRoutes() {
     f.w.routes = &routes;
     f.a.trade_city = &city;
     f.a.outgoing_destinations = {0, 0, 0};
-    f.players[0].ChangeIdentityPerTurnForTradeRouteOrigin(-75);
+    f.players[0].ChangeIdentityPerTurnForTradeRouteOrigin(GameCore::FixedPoint::FromRaw(-75));
     GameCore::Trade::Route home, away, incoming;
     home.origin = away.origin = incoming.destination = city.key;
     home.destination = incoming.origin = {0, 42};
@@ -477,7 +502,7 @@ void TestLocal() {
     check(a.GetIdentityPerTurnFromOwnership(w) == 256, "owner city");
     w.rules = {};
     a.districts = {{false, true}, {true, false}, {true, true}, {true, true}};
-    p.martial_law_modifier = 1;
+    p.ChangeMartialLawModifier(1);
     check(a.GetIdentityPerTurnFromMartialLaw(w) == 0, "peace");
     a.occupied = true;
     check(a.GetIdentityPerTurnFromMartialLaw(w) == 2304, "one defensible garrison");
@@ -494,7 +519,7 @@ void TestLocal() {
     w.food_yield_q8 = [](const auto&) { return 6 * 256 - 1; };
     check(a.GetIdentityPerTurnFromStarvation(w) == -1024, "starvation");
     a.outgoing_destinations = {0, 1, 0};
-    p.domestic_route_q8 = 77;
+    p.ChangeIdentityPerTurnForTradeRouteOrigin(GameCore::FixedPoint::FromRaw(77));
     check(a.GetIdentityPerTurnFromTradeRoutes(w) == 154, "domestic outgoing routes");
     check(a.GetIdentityPerTurnFromGovernor() == 0, "no governor");
     a.assigned_governor_pressure = 8;
@@ -545,15 +570,15 @@ void TestNearby() {
     auto& b = f.b;
     auto& p = f.players[1];
     p.capital = &b;
-    p.extra_capital_radius = -11;
+    p.ChangeExtraCapitalPressureRadius(-11);
     w.rules.capital_max = 10;
     w.rules.capital_min = 2;
     check(p.GetCapitalPressureRadius(w.rules) == 0 &&
           a.GetIdentityPerTurnFromCapitalRadius(w, 1) == 0, "radius clamped");
-    p.extra_capital_radius = 0;
+    p.ChangeExtraCapitalPressureRadius(-p.ExtraCapitalPressureRadius());
     check(a.GetIdentityPerTurnFromCapitalRadius(w, 1) == 1280 &&
           b.GetIdentityPerTurnFromCapitalRadius(w, 1) == 2560, "capital falloff and inner radius");
-    p.extra_capital_radius = -5;
+    p.ChangeExtraCapitalPressureRadius(-5);
     check(a.GetIdentityPerTurnFromCapitalRadius(w, 1) == 512, "minimum at radius");
     w.rules = {};
     std::vector<GameCore::City::GovernorIdentityPressure> records;
@@ -562,8 +587,8 @@ void TestNearby() {
           records[1].xIdentityPressureFromGovernor.raw == 1536, "first nonzero once modifier");
     check(b.GetIdentityPerTurnFromNearbyGovernors(w, -1, &records) == 1536 &&
           records.size() == 3, "domestic governors at own plot and output cleared");
-    p.foreign_work_q8 = 128;
-    p.foreign_wonder_q8 = 100;
+    p.ChangeForeignIdentityPerTurnFromNearbyGreatWorks(GameCore::FixedPoint::FromRaw(128));
+    p.ChangeForeignIdentityPerTurnFromNearbyWonders(GameCore::FixedPoint::FromRaw(100));
     b.great_works = 3;
     b.wonders = 2;
     check(a.GreatWorkPressure(w, p, nullptr) == 384 && a.WonderPressure(w, p, nullptr) == 200,
@@ -603,25 +628,25 @@ void TestTransfer() {
     f.cities[2] = &f.c;
     a.ChangeAccumulatedIdentity(w, 1, 34);
     check(a.accumulated.empty() && a.GetPotentialTransferPlayer(w) == 62, "ordinary free city step");
-    f.players[2].skip_free_city = true;
+    f.players[2].ChangeGetSkipFreeCityStep(1);
     check(a.GetPotentialTransferPlayer(w) == 62, "first leader controls skip");
-    f.players[1].skip_free_city = true;
+    f.players[1].ChangeGetSkipFreeCityStep(1);
     check(a.GetPotentialTransferPlayer(w) == 1, "first tied major");
-    f.players[1].foreign_work_q8 = INT32_MAX;
+    f.players[1].ChangeForeignIdentityPerTurnFromNearbyGreatWorks(GameCore::FixedPoint::FromRaw(INT32_MAX));
     f.b.great_works = 1;
     check(a.GetPotentialTransferPlayer(w) == 2, "city and work pressure wrap before ranking players");
-    f.players[1].foreign_work_q8 = 0;
+    f.players[1].ChangeForeignIdentityPerTurnFromNearbyGreatWorks(-f.players[1].GetForeignIdentityPerTurnFromNearbyGreatWorks());
     f.b.great_works = 0;
-    f.players[2].foreign_work_q8 = 1;
+    f.players[2].ChangeForeignIdentityPerTurnFromNearbyGreatWorks(GameCore::FixedPoint::FromRaw(1));
     f.c.great_works = 1;
     check(a.GetPotentialTransferPlayer(w) == 2, "great work breaks tie");
-    f.players[1].foreign_wonder_q8 = 2;
+    f.players[1].ChangeForeignIdentityPerTurnFromNearbyWonders(GameCore::FixedPoint::FromRaw(2));
     f.b.wonders = 1;
     check(a.GetPotentialTransferPlayer(w) == 1, "wonder breaks tie");
     f.players[2].governors = {{&f.c, false, 0, 1}};
     check(a.GetPotentialTransferPlayer(w) == 2, "governor breaks tie");
     w.alive = w.alive.first(4);
-    f.players[2].skip_free_city = false;
+    f.players[2].ChangeGetSkipFreeCityStep(-f.players[2].SkipFreeCityCount());
     check(a.GetPotentialTransferPlayer(w) == -1, "no free city player");
     w.alive = f.players;
 
@@ -734,7 +759,7 @@ void TestTrends() {
     a.assigned_governor_pressure = 8;
     a.DoGovernorChanged(w);
     check(a.trend == Trend::rising && a.turns == 11, "governor change");
-    f.players[0].loyal_coast = true;
+    f.players[0].ChangeAlwaysLoyalCoastalHomeContinentCount(1);
     f.players[0].home_continent = 3;
     a.coastal = true;
     a.continent = 3;
@@ -818,4 +843,3 @@ int main() {
 // XP2 test 0x2877f70 CulturalIdentity::toString
 
 // XP2 test 0x2a6c060 CulturalIdentity::toString
-// XP2 test 0x2b341e0 CulturalIdentity::~CulturalIdentity

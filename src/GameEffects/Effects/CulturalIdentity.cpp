@@ -50,13 +50,13 @@ bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Initialize(const Ef
 
 // Linux XP2 RVA 0x23a7850
 bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Apply(PlayerReference player) {
-    player->EditCulturalIdentity()->ChangeIdentityPerTurnForTradeRouteOrigin(m_Amount.GetRaw());
+    player->EditCulturalIdentity()->ChangeIdentityPerTurnForTradeRouteOrigin(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7890
 bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Remove(PlayerReference player) {
-    player->EditCulturalIdentity()->ChangeIdentityPerTurnForTradeRouteOrigin((-m_Amount).GetRaw());
+    player->EditCulturalIdentity()->ChangeIdentityPerTurnForTradeRouteOrigin(-m_Amount);
     return true;
 }
 
@@ -173,15 +173,15 @@ bool AdjustIdentityPerTurnFromNearbyGreatWorks::Initialize(const EffectParameter
 
 // Linux XP2 RVA 0x23d17f0
 bool AdjustIdentityPerTurnFromNearbyGreatWorks::Apply(PlayerReference player) {
-    if (m_DomesticCities) player->EditCulturalIdentity()->ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(m_Amount.GetRaw());
-    if (m_ForeignCities) player->EditCulturalIdentity()->ChangeForeignIdentityPerTurnFromNearbyGreatWorks(m_Amount.GetRaw());
+    if (m_DomesticCities) player->EditCulturalIdentity()->ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(m_Amount);
+    if (m_ForeignCities) player->EditCulturalIdentity()->ChangeForeignIdentityPerTurnFromNearbyGreatWorks(m_Amount);
     return false;
 }
 
 // Linux XP2 RVA 0x23d1870
 bool AdjustIdentityPerTurnFromNearbyGreatWorks::Remove(PlayerReference player) {
-    if (m_DomesticCities) player->EditCulturalIdentity()->ChangeDomesticIdentityPerTurnFromNearbyGreatWorks((-m_Amount).GetRaw());
-    if (m_ForeignCities) player->EditCulturalIdentity()->ChangeForeignIdentityPerTurnFromNearbyGreatWorks((-m_Amount).GetRaw());
+    if (m_DomesticCities) player->EditCulturalIdentity()->ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(-m_Amount);
+    if (m_ForeignCities) player->EditCulturalIdentity()->ChangeForeignIdentityPerTurnFromNearbyGreatWorks(-m_Amount);
     return false;
 }
 
@@ -196,15 +196,15 @@ bool AdjustIdentityPerTurnFromNearbyWonders::Initialize(const EffectParameters& 
 
 // Linux XP2 RVA 0x23d19f0
 bool AdjustIdentityPerTurnFromNearbyWonders::Apply(PlayerReference player) {
-    if (m_DomesticCities) player->EditCulturalIdentity()->ChangeDomesticIdentityPerTurnFromNearbyWonders(m_Amount.GetRaw());
-    if (m_ForeignCities) player->EditCulturalIdentity()->ChangeForeignIdentityPerTurnFromNearbyWonders(m_Amount.GetRaw());
+    if (m_DomesticCities) player->EditCulturalIdentity()->ChangeDomesticIdentityPerTurnFromNearbyWonders(m_Amount);
+    if (m_ForeignCities) player->EditCulturalIdentity()->ChangeForeignIdentityPerTurnFromNearbyWonders(m_Amount);
     return false;
 }
 
 // Linux XP2 RVA 0x23d1a70
 bool AdjustIdentityPerTurnFromNearbyWonders::Remove(PlayerReference player) {
-    if (m_DomesticCities) player->EditCulturalIdentity()->ChangeDomesticIdentityPerTurnFromNearbyWonders((-m_Amount).GetRaw());
-    if (m_ForeignCities) player->EditCulturalIdentity()->ChangeForeignIdentityPerTurnFromNearbyWonders((-m_Amount).GetRaw());
+    if (m_DomesticCities) player->EditCulturalIdentity()->ChangeDomesticIdentityPerTurnFromNearbyWonders(-m_Amount);
+    if (m_ForeignCities) player->EditCulturalIdentity()->ChangeForeignIdentityPerTurnFromNearbyWonders(-m_Amount);
     return false;
 }
 

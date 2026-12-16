@@ -1129,7 +1129,7 @@ void test_creation_parameters() {
     g.hero_types = {0, def.hash, def.hash};
     g.feature_count = 3;
     s.names = {{true, true}};
-    s.name_counts = {0};
+    s.name_manager->EditUsageCounts().assign(1, 0);
     s.base_promotions = {{1, 4, 1}};
     std::vector<UnitComponent> initialized;
     g.component = [&](UnitComponent c, GameCore::Unit::Instance& u) {
@@ -1156,7 +1156,7 @@ void test_creation_parameters() {
     f.game.scratch_player.scratch = true;
     auto& scratch = g.State(Initializer::scratch_id);
     scratch.names = s.names;
-    scratch.name_counts = {0};
+    scratch.name_manager->EditUsageCounts().assign(1, 0);
     scratch.base_promotions = s.base_promotions;
     auto* probe = g.Create(Initializer::scratch_id, 1);
     expect(probe && !probe->levied && probe->citizen_name == -1 && !f.gameplay.calls &&
@@ -1625,14 +1625,16 @@ void test_names() {
     Fixture f;
     auto& g = f.grants;
     auto& s = g.State(0);
-    expect(g.GetNextCitizenNameIndex(0, 0) == -1 && f.gameplay.calls == 0, "empty collection");
+    expect(s.name_manager->GetNextCitizenNameIndex(0) == -1 && f.gameplay.calls == 0, "empty collection");
     const std::array<WeightedChoice, 3> choices{{{3, 2}, {6, 1}, {9, 1}}};
     expect(g.GetTotalWeight(choices) == 4 && g.ChooseByWeight(choices) == 6 &&
         f.gameplay.seed == 2931538842u && f.gameplay.calls == 1, "weighted gameplay draw");
     s.names = {{false, false}, {true, false}, {false, true}, {true, true}};
-    s.name_counts = {0, 2, 0, 1};
-    expect(g.GetNextCitizenNameIndex(0, 0) == 2 && g.GetNextCitizenNameIndex(0, 3) == 1 &&
-        s.name_counts == std::vector<std::int16_t>{0, 3, 1, 1} && f.gameplay.calls == 3,
+    s.name_manager->EditUsageCounts().assign(4, 0);
+    s.name_manager->EditUsageCounts()[1] = 2;
+    s.name_manager->EditUsageCounts()[3] = 1;
+    expect(s.name_manager->GetNextCitizenNameIndex(0) == 2 && s.name_manager->GetNextCitizenNameIndex(3) == 1 &&
+        std::ranges::equal(s.name_manager->UsageCounts(), std::vector<std::int16_t>{0, 3, 1, 1}) && f.gameplay.calls == 3,
         "least-used pool, single candidate still draws");
     g.types[1].archaeologist = true;
     Id observed = -1;
@@ -1643,7 +1645,7 @@ void test_names() {
         f.gameplay.calls == 4 && f.gameplay.seed == 2847335361u && f.map_random.calls == 0,
         "citizen draw before creation signals");
     for (Id source = 1; source <= 6; ++source) {
-        const auto name = s.names.at(g.GetNextCitizenNameIndex(0, source));
+        const auto name = s.names.at(s.name_manager->GetNextCitizenNameIndex(source));
         expect(name.female == (source % 2 == 1) && (source <= 2 || name.modern == (source >= 5)),
             "source-specific name eligibility");
     }

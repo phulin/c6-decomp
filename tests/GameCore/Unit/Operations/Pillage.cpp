@@ -871,7 +871,7 @@ void post_effects() {
     check(f.city().identity.loyalty_q8 == 96 * 256 && unit.health.damage == 0 &&
           f.heals == std::vector<std::pair<Id, Id>>{{20, 15}}, "post-pillage loyalty and clamped heal signal");
     Test::GrantAmountFixture live{f};
-    live.transfers.loyalty = {{{}, 0}};
+    live.transfers.loyalty = {{0}};
     identity.alive = live.transfers.loyalty;
     auto loyalty = Test::CreateGrowthProduct<GameEffects::Effects::AdjustPlayerPostPillageLoyalty>(
         live, {{"Amount", "-5"}, {"AffectLocal", "false"}});

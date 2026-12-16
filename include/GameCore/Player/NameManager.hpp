@@ -1,5 +1,7 @@
 #pragma once
 
+#include "FAutoArchive.hpp"
+#include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 
 #include "Simulation/Initialization/Types.hpp"
@@ -11,25 +13,29 @@
 namespace Simulation::Initialization { struct StartingGrants; }
 namespace GameCore::Player {
 
-// The player grant state owns the counters and selection flags. Supply the
-// corresponding definition keys in the same civilization collection order.
 struct NameManager {
+    using Counts = ::Types::Vector<short, ::Types::LinearAlloc::Default<1, 0>>;
+    FAutoArchiveClassContainer<NameManager> m_syncArchive;
+    Instance* m_pPlayer;
+    FAutoVariable<Counts, NameManager> m_aiCitizenNameUsageCount{"m_aiCitizenNameUsageCount", m_syncArchive};
+
+    // Civilization definitions and gameplay RNG come from the starting grants.
     Simulation::Initialization::StartingGrants& grants;
     Simulation::Initialization::Id owner;
-    std::span<const std::string> keys;
-    std::uint64_t archive_id = Simulation::Initialization::none;
+    std::span<const std::string> keys{};
 
-    NameManager(Simulation::Initialization::StartingGrants&, Simulation::Initialization::Id, std::span<const std::string> keys = {});
+    NameManager(Simulation::Initialization::StartingGrants&, Simulation::Initialization::Id,
+                Instance*, Simulation::ArchiveSync* sync = nullptr);
+    ~NameManager();
+    [[nodiscard]] const Counts& UsageCounts() const;
+    Counts& EditUsageCounts();
+    Simulation::Initialization::Id GetNextCitizenNameIndex(Simulation::Initialization::Id source);
     void Initialize();
     void Uninitialize();
     void PadNameUsageCount();
     [[nodiscard]] const char* GetNextCitizenName(Simulation::Initialization::Id source);
     [[nodiscard]] const char* GetCitizenNameFromIndex(Simulation::Initialization::Id index) const;
     [[nodiscard]] Simulation::Initialization::Id GetIndexFromCitizenName(const char*) const;
-
-public:
-    // XP2 declaration 0x2b33f50
-    void Destruct();
 };
 
 std::ostream& operator<<(std::ostream&, const NameManager&);

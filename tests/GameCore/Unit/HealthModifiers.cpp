@@ -89,7 +89,7 @@ void prohibitions() {
 
 void city_healing() {
     Test::CityProductionFixture f;
-    GameCore::Player::CulturalIdentity player{.id = 0};
+    GameCore::Player::CulturalIdentity player{0};
     Identity::Context identities{.map = &f.map};
     Governors::Rules rules;
     rules.governors.resize(1);

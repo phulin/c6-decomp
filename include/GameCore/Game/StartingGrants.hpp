@@ -191,7 +191,6 @@ struct StartingGrants {
     Id Set(GameCore::Unit::Instance&, Id x, Id y, Hash options, Hash validation);
     static Id GetTotalWeight(std::span<const WeightedChoice> choices);
     Id ChooseByWeight(std::span<const WeightedChoice> choices);
-    Id GetNextCitizenNameIndex(Id owner, Id source);
     [[nodiscard]] std::vector<Id> GetUnitBasePromotions(Id owner, Id type);
     void AssignBasePromotionsToUnits(Id owner);
     void AssignBasePromotions(GameCore::Unit::Instance*);

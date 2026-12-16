@@ -55,10 +55,10 @@ void visit_slot(std::vector<bool>& used, Hash slot) {
 std::ostream& PlayerGovernorStream::WriteIdentity(std::ostream& out) const {
     const auto& p = state.identity();
     Write(out, Id{10});
-    for (Id value : {p.extra_capital_radius, p.domestic_route_q8, p.martial_law_modifier,
-            p.combat_foreign, p.combat_local, p.combat_golden, p.pillage_foreign, p.pillage_local,
-            p.skip_free_city, p.foreign_work_q8, p.domestic_work_q8, p.foreign_wonder_q8,
-            p.domestic_wonder_q8, p.loyal_coast})
+    for (Id value : {p.ExtraCapitalPressureRadius(), p.GetIdentityPerTurnForDomesticTradeRouteOrigin().raw, p.GetMartialLawModifier(),
+            p.GetPostCombatForeignLoyalty(), p.GetPostCombatLocalLoyalty(), p.GetAdditionalGoldenAgePostCombatLoyalty(), p.GetPostPillageForeignLoyalty(), p.GetPostPillageLocalLoyalty(),
+            p.SkipFreeCityCount(), p.GetForeignIdentityPerTurnFromNearbyGreatWorks().raw, p.GetDomesticIdentityPerTurnFromNearbyGreatWorks().raw, p.GetForeignIdentityPerTurnFromNearbyWonders().raw,
+            p.GetDomesticIdentityPerTurnFromNearbyWonders().raw, p.AlwaysLoyalCoastalHomeContinentCount()})
         Write(out, value);
     return out;
 }
@@ -67,21 +67,7 @@ std::ostream& PlayerGovernorStream::WriteIdentity(std::ostream& out) const {
 std::istream& PlayerGovernorStream::ReadIdentity(std::istream& in) const {
     auto& p = state.identity();
     const Id version = take<Id>(in);
-    const auto field = [&](Id since) { return version >= since ? take<Id>(in) : 0; };
-    Read(in, p.extra_capital_radius);
-    p.domestic_route_q8 = field(2);
-    p.martial_law_modifier = field(3);
-    p.combat_foreign = field(4);
-    p.combat_local = field(4);
-    p.combat_golden = field(10);
-    p.pillage_foreign = field(5);
-    p.pillage_local = field(5);
-    p.skip_free_city = field(6);
-    p.foreign_work_q8 = field(7);
-    p.domestic_work_q8 = field(7);
-    p.foreign_wonder_q8 = field(9);
-    p.domestic_wonder_q8 = field(9);
-    p.loyal_coast = field(8);
+    p.ReadFields(in, version);
     return in;
 }
 

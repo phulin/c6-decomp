@@ -19,7 +19,7 @@ struct Fixture {
     GameCore::Map::IInstance map{44, 26, true, false};
     Simulation::City home{3, 0}, away{4, 0};
     GameCore::City::CulturalIdentity a{home, 0, {20, 12}, 0}, b{away, 1, {25, 12}, 1};
-    GameCore::Player::CulturalIdentity players[3]{{{}, 0}, {{}, 1}, {{}, 62}};
+    GameCore::Player::CulturalIdentity players[3]{{0}, {1}, {62}};
     Fixture() {
         players[0].met = {1};
         players[1].met = {0};
@@ -38,7 +38,7 @@ void TestOrigin() {
     auto& p = live.transfers.loyalty.front();
     auto radius = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital>(live, "-1.00390625");
     check(radius->Apply(live.recipient, 0) && p.GetCapitalPressureRadius(f.w.rules) == 8 &&
-          radius->Remove(live.recipient, 0) && p.extra_capital_radius == 0, "signed whole capital radius");
+          radius->Remove(live.recipient, 0) && p.ExtraCapitalPressureRadius() == 0, "signed whole capital radius");
     auto trade = CreateGrowthProduct<AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin>(live, {{"Amount", "-0.50390625"}});
     f.a.outgoing_destinations = {0, 1, 0};
     check(trade->Apply(live.recipient, 0) && trade->Apply(live.recipient, 0) &&
@@ -56,25 +56,25 @@ void TestOrigin() {
 
 void TestRewards() {
     Simulation::Test::PlayerAmountFixture live;
-    live.transfers.loyalty = {{{}, 0}};
+    live.transfers.loyalty = {{0}};
     auto& p = live.transfers.loyalty.front();
     auto local = CreateGrowthProduct<AdjustPlayerPostCombatLoyalty>(live, {{"Amount", "1.99609375"}});
     auto foreign = CreateGrowthProduct<AdjustPlayerPostCombatLoyalty>(
         live, {{"Amount", "-1.00390625"}, {"AffectLocal", "false"}, {"AdditionalGoldenAge", "3.00390625"}});
     check(local->Apply(live.recipient, 0) && foreign->Apply(live.recipient, 0) &&
-          p.combat_local == 1 && p.combat_foreign == -2 && p.combat_golden == 3,
+          p.GetPostCombatLocalLoyalty() == 1 && p.GetPostCombatForeignLoyalty() == -2 && p.GetAdditionalGoldenAgePostCombatLoyalty() == 3,
           "default local, independent foreign, shared golden bonus");
     live.definition->arguments = {{"AdditionalGoldenAge", "-0.00390625"}};
-    check(local->Initialize(live.params) && local->Apply(live.recipient, 0) && p.combat_golden == 2 &&
-          foreign->Remove(live.recipient, 0) && p.combat_foreign == 0 && p.combat_golden == -1 &&
-          local->Remove(live.recipient, 0) && p.combat_golden == 0 && p.combat_local == 1,
+    check(local->Initialize(live.params) && local->Apply(live.recipient, 0) && p.GetAdditionalGoldenAgePostCombatLoyalty() == 2 &&
+          foreign->Remove(live.recipient, 0) && p.GetPostCombatForeignLoyalty() == 0 && p.GetAdditionalGoldenAgePostCombatLoyalty() == -1 &&
+          local->Remove(live.recipient, 0) && p.GetAdditionalGoldenAgePostCombatLoyalty() == 0 && p.GetPostCombatLocalLoyalty() == 1,
           "golden amount also changes with zero base");
     auto pillage = CreateGrowthProduct<AdjustPlayerPostPillageLoyalty>(live, {{"Amount", "1.99609375"}});
     live.definition->arguments = {{"Amount", "-0.00390625"}, {"AffectLocal", "false"}};
-    check(pillage->Apply(live.recipient, 0) && p.pillage_local == 1 &&
-          pillage->Remove(live.recipient, 0) && p.pillage_local == 0 && pillage->Initialize(live.params) &&
-          pillage->Apply(live.recipient, 0) && p.pillage_foreign == -1 && pillage->Remove(live.recipient, 0) &&
-          p.pillage_foreign == 0 && p.combat_local == 1, "pillage local and foreign deltas");
+    check(pillage->Apply(live.recipient, 0) && p.GetPostPillageLocalLoyalty() == 1 &&
+          pillage->Remove(live.recipient, 0) && p.GetPostPillageLocalLoyalty() == 0 && pillage->Initialize(live.params) &&
+          pillage->Apply(live.recipient, 0) && p.GetPostPillageForeignLoyalty() == -1 && pillage->Remove(live.recipient, 0) &&
+          p.GetPostPillageForeignLoyalty() == 0 && p.GetPostCombatLocalLoyalty() == 1, "pillage local and foreign deltas");
 }
 
 void TestTransferFlags() {
@@ -86,13 +86,13 @@ void TestTransferFlags() {
     using Skip = GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier;
     auto disable = Simulation::Test::CreateAmount<Skip>(live, nullptr);
     auto enable = Simulation::Test::CreateAmount<Skip>(live, "true", "Skip");
-    check(disable->Apply(live.recipient, 0) && p.skip_free_city == -1 &&
+    check(disable->Apply(live.recipient, 0) && p.SkipFreeCityCount() == -1 &&
           f.b.GetPotentialTransferPlayer(f.w) == 62, "missing Skip subtracts one");
     check(enable->Apply(live.recipient, 0) && !p.GetSkipFreeCityStep() &&
           enable->Apply(live.recipient, 1) && f.b.GetPotentialTransferPlayer(f.w) == 0 &&
           enable->Remove(live.recipient, 1) && f.b.GetPotentialTransferPlayer(f.w) == 62 &&
           enable->Remove(live.recipient, 0) && disable->Remove(live.recipient, 0) &&
-          !p.skip_free_city, "counter must be strictly positive");
+          !p.SkipFreeCityCount(), "counter must be strictly positive");
     auto coast = CreateGrowthProduct<AdjustPlayerAlwaysLoyalCoastalHomeContinent>(live, {});
     p.home_continent = f.a.continent = 3;
     f.a.coastal = true;
@@ -117,26 +117,26 @@ void TestCollections() {
     f.b.great_works = 3;
     f.b.wonders = 2;
     auto works = CreateGrowthProduct<AdjustIdentityPerTurnFromNearbyGreatWorks>(live, {{"Amount", "0.14453125"}});
-    check(!works->Apply(other, 0) && !p.foreign_work_q8 && !p.domestic_work_q8,
+    check(!works->Apply(other, 0) && !p.GetForeignIdentityPerTurnFromNearbyGreatWorks().raw && !p.GetDomesticIdentityPerTurnFromNearbyGreatWorks().raw,
           "neither work destination enabled by default");
     live.definition->arguments = {{"Amount", "0.14453125"}, {"DomesticCities", "true"}, {"ForeignCities", "true"}};
-    check(works->Initialize(live.params) && !works->Apply(other, 0) && p.domestic_work_q8 == 37 &&
+    check(works->Initialize(live.params) && !works->Apply(other, 0) && p.GetDomesticIdentityPerTurnFromNearbyGreatWorks().raw == 37 &&
           f.a.GetIdentityPerTurnFromNearbyGreatWorks(f.w, 1) == 111 &&
-          !works->Remove(other, 0) && !p.foreign_work_q8 && !p.domestic_work_q8,
+          !works->Remove(other, 0) && !p.GetForeignIdentityPerTurnFromNearbyGreatWorks().raw && !p.GetDomesticIdentityPerTurnFromNearbyGreatWorks().raw,
           "work apply and inverse both mutate and return false");
     live.definition->arguments = {{"Amount", "-0.5"}, {"ForeignCities", "true"}};
     check(works->Initialize(live.params) && !works->Apply(other, 0) &&
-          p.foreign_work_q8 == -128 && !p.domestic_work_q8, "foreign works only");
+          p.GetForeignIdentityPerTurnFromNearbyGreatWorks().raw == -128 && !p.GetDomesticIdentityPerTurnFromNearbyGreatWorks().raw, "foreign works only");
     auto wonders = CreateGrowthProduct<AdjustIdentityPerTurnFromNearbyWonders>(
         live, {{"Amount", "0.50390625"}, {"DomesticCities", "true"}});
-    check(!wonders->Apply(other, 0) && !p.foreign_wonder_q8 &&
-          p.domestic_wonder_q8 == 129 && !wonders->Remove(other, 0) && !p.domestic_wonder_q8,
+    check(!wonders->Apply(other, 0) && !p.GetForeignIdentityPerTurnFromNearbyWonders().raw &&
+          p.GetDomesticIdentityPerTurnFromNearbyWonders().raw == 129 && !wonders->Remove(other, 0) && !p.GetDomesticIdentityPerTurnFromNearbyWonders().raw,
           "domestic wonders only");
     live.definition->arguments.push_back({"ForeignCities", "true"});
     check(wonders->Initialize(live.params) && !wonders->Apply(other, 0) &&
           f.a.GetIdentityPerTurnFromNearbyWonders(f.w, 1) == 258 &&
           f.a.CalculateLoyaltyPerTurn(f.w) == 1280 + 384 - 258 && !wonders->Remove(other, 0) &&
-          !p.domestic_wonder_q8 && !p.foreign_wonder_q8, "wonder and work rates remain independent");
+          !p.GetDomesticIdentityPerTurnFromNearbyWonders().raw && !p.GetForeignIdentityPerTurnFromNearbyWonders().raw, "wonder and work rates remain independent");
     live.city.city.population = 4;
     auto& identity = live.city.identity;
     identity.great_works = 3;

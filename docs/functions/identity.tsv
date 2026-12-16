@@ -122,14 +122,14 @@ rva	implementation	test	status	limits
 0x28e11e0	GameCore::Player::CulturalIdentity::GetPostCombatForeignLoyalty	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	Also tested in tests/GameCore/Combat/Melee.cpp victory_loyalty
 0x28e11f0	GameCore::Player::CulturalIdentity::GetAdditionalGoldenAgePostCombatLoyalty	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	Also tested in tests/GameCore/Combat/Melee.cpp victory_loyalty
 0x29077b0	GameCore::City::CulturalIdentity::GetTransferPlayer	tests/GameCore/City/CulturalIdentity.cpp TestTransfer	implemented	Pending player only
-0x2a6b840	Simulation::Identity::PlayerCulturalIdentity::PlayerCulturalIdentity	tests/GameCore/City/CulturalIdentity.cpp TestConstructors	implemented	Detached loyalty fields of the player view. Archive tracking omitted.
-0x2a6be70	GameCore::Player::CulturalIdentity::Initialize	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	Borrowed initialization player. Archive ID only
-0x2a6bee0	GameCore::Player::CulturalIdentity::Reset	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	Archive change tracking excluded
-0x2a6c050	GameCore::Player::CulturalIdentity::Uninitialize	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	Archive change tracking excluded
+0x2a6b840	GameCore::Player::CulturalIdentity::CulturalIdentity	tests/GameCore/City/CulturalIdentity.cpp TestConstructors	implemented	Fourteen owned fields. Host supplies sync. Pressure snapshots copy values into independent archives.
+0x2a6be70	GameCore::Player::CulturalIdentity::Initialize	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	Borrowed player and component ID.
+0x2a6bee0	GameCore::Player::CulturalIdentity::Reset	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	Own archive tracks live fields.
+0x2a6c050	GameCore::Player::CulturalIdentity::Uninitialize	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	Own archive tracks live fields.
 0x2a6c1b0	GameCore::Player::CulturalIdentity::GetCapitalPressureRadius	tests/GameCore/City/CulturalIdentity.cpp TestNearby	implemented	Parameter and player bonus supplied
 0x2a6c1d0	GameCore::Player::CulturalIdentity::ChangeExtraCapitalPressureRadius	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	-
 0x2a6c1f0	GameCore::Player::CulturalIdentity::GetIdentityPerTurnForDomesticTradeRouteOrigin	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	-
 0x2a6c210	GameCore::Player::CulturalIdentity::ChangeIdentityPerTurnForTradeRouteOrigin	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	-
 0x2a6c250	GameCore::Player::CulturalIdentity::GetCivWideLoyaltyPerCivilian	tests/GameCore/City/CulturalIdentity.cpp TestPopulation, TestPlayer	implemented	Capital view and parent property 0xdee04aee or supplied excess score
-0x2a6c640	GameCore::Player::CulturalIdentity::GetPlayer	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	Borrowed initialization player. Archive ID only
+0x2a6c640	GameCore::Player::CulturalIdentity::GetPlayer	tests/GameCore/City/CulturalIdentity.cpp TestPlayer	implemented	Borrowed player and component ID.
 0x2be3680	Simulation::Identity::Rules::GetHappinessIdentityPerTurnChange	tests/GameCore/City/CulturalIdentity.cpp TestLocal	implemented	Happiness definitions prejoined by type

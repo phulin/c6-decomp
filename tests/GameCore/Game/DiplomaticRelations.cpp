@@ -881,7 +881,7 @@ void TestOccupation() {
     g.ChangeGrievanceScore(0, 1, 1, 2);
     check(g.ComputeGrievanceChangePerTurn(0, 1, 2) == 3 && g.ComputeGrievanceChangePerTurn(1, 0, 2) == 3,
           "occupation signs and capital precedence");
-    GameCore::Player::CulturalIdentity player{.id=1};
+    GameCore::Player::CulturalIdentity player{1};
     Simulation::Identity::Context world{};
     Simulation::Governors::Rules rules;
     Simulation::City capital{1, 0};

@@ -116,12 +116,12 @@ void live_fills() {
     source.city.population = 4;
     source.identity.location = source.view.location = {7, 6};
     r.view.location = r.identity.location;
-    GameCore::Player::CulturalIdentity players[2]{{{}, 0}, {{}, 1}};
+    GameCore::Player::CulturalIdentity players[2]{{0}, {1}};
     players[0].met = {1};
     players[1].met = {0};
     players[0].governors.push_back({&r.identity, false, 2});
     players[1].governors.push_back({&source.identity, false, 0, -3});
-    players[1].foreign_work_q8 = -33;
+    players[1].ChangeForeignIdentityPerTurnFromNearbyGreatWorks(GameCore::FixedPoint::FromRaw(-33));
     source.identity.great_works = 2;
     const GameCore::City::CulturalIdentity* locals[]{&r.identity, &source.identity};
     const Simulation::Identity::Context context{&f.map, players, locals};

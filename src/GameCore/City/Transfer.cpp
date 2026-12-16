@@ -158,9 +158,9 @@ void World::RefreshViews() {
             const auto* existing = pressure.find(id);
             const auto it = std::ranges::find(pressure.inactive, id, &GameCore::Player::CulturalIdentity::id);
             GameCore::Player::CulturalIdentity p = existing ? *existing :
-                it != pressure.inactive.end() ? *it : GameCore::Player::CulturalIdentity{{}, id};
-            const auto& owner = game.players.at(id);
-            if (!existing && it == pressure.inactive.end() && owner.GetID() == id) p.Initialize(owner);
+                it != pressure.inactive.end() ? *it : GameCore::Player::CulturalIdentity{id};
+            auto& owner = game.players.at(id);
+            if (!existing && it == pressure.inactive.end() && owner.GetID() == id) p.Initialize(&owner);
             p.capital = nullptr;
             p.major = game.processor.players.at(id).major;
             const auto level = game.config.slots.at(id).level;

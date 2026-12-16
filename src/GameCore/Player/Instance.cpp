@@ -1285,7 +1285,7 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
                 view->improvements->Initialize(&player);
             break;
         case Kind::cultural_identity:
-            if (auto* identity = player.EditCulturalIdentity()) identity->Initialize(player);
+            if (auto* identity = player.EditCulturalIdentity()) identity->Initialize(&player);
             break;
         default: break;
         }

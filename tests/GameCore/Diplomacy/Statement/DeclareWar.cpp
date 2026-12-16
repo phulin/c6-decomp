@@ -687,7 +687,7 @@ void BoundManagers() {
     w.envoys = &envoys;
     g.context.players.at(1).major = false;
     w.minor_action_index = 1;
-    GameCore::Player::CulturalIdentity owners[]{{.id=0}, {.id=1}};
+    GameCore::Player::CulturalIdentity owners[]{{0}, {1}};
     Simulation::Identity::Context context{.map=&f.map, .alive=owners};
     Simulation::Governors::Rules rules;
     Simulation::City city{1, 0};

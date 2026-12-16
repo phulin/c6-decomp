@@ -1047,7 +1047,7 @@ void CheckSpecialUnits() {
     Check(pairing.GetNumChildren(airport.key) == 1, "require air slots and complete district");
 
     f.player.names = {{true, false}};
-    f.player.name_counts = {0};
+    f.player.name_manager->EditUsageCounts().assign(1, 0);
     const Id buildings[]{-1, 7, 8};
     f.grants.types[2].archaeologist = true;
     f.defs[2].prerequisite_buildings = buildings;
@@ -1076,7 +1076,7 @@ void CheckSpecialUnits() {
     Check(f.training.GetNumUnitsFromCity(2, 65536) == 1 && !f.training.GetNumUnitsFromCity(1, 65536) &&
           !f.queue.CanTrain(2, 0, false), "support limit follows same type in this city");
     Check(dig->archaeology.home_city == 65536 && dig->archaeology.home_building == 7 && dig->citizen_name == 0 &&
-          f.gameplay.calls == 602 && f.player.name_counts.front() == 1, "first resolved building, name draw");
+          f.gameplay.calls == 602 && f.player.name_manager->UsageCounts()[0] == 1, "first resolved building, name draw");
     CityTraining::SetHomeCityID(*dig, 37);
     Check(f.training.GetNumUnitsFromCity(2, 37) == 1 && f.queue.CanTrain(2, 0, false),
           "support released when home city changes");

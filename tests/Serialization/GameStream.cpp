@@ -3653,7 +3653,7 @@ void player_prefix(const char* path) {
         PlayerPromotions promotion_pool;
         GameCore::Player::Resources stock;
 
-        GameCore::Player::NameManager names{host.services->starting, id};
+        GameCore::Player::NameManager& names = *grant.name_manager;
         PlayerBuildingProduction production{};
         CityTransfer::BuildingOverrides overrides{host.services->cities_world, id, buildings,
                                                  {.leader = std::span<const Id>{}}};
@@ -3935,7 +3935,7 @@ void player_prefix(const char* path) {
               GameCore::Player::Bonuses::Get(*f.owner.ActiveManager(), 0)->FlatBonuses().at(7) == 50 &&
               GameCore::Player::Congress::Get(*f.owner.ActiveManager(), 0)->favor == 104 &&
               GameCore::Game::Religion::Get(f.owner)->GetReligions().size() == 7 &&
-              first.contact.wars_declared == 3 && first.grant.name_counts.size() == 40 &&
+              first.contact.wars_declared == 3 && first.grant.name_manager->UsageCounts().size() == 40 &&
               first.grant.GetCount() == 36 && first.quests.influence == &first.quest_owner && &first.quests.GetPlayer() == &player &&
               player.GetInfluence()->points_earned_q8 == 27008, "live player views");
         const auto inventory = player.GetWMDs().GetWMDs();
@@ -3946,8 +3946,8 @@ void player_prefix(const char* path) {
         const auto& manager = *GameCore::Player::Governors::Get(*f.owner.ActiveManager(), 0);
         check(&manager == first.account.governors && manager.GetNumGovernors() == 7 && manager.points == 15 &&
               manager.GetGovernorByID(65536) && manager.GetGovernorByID(65536)->GetTurnsOnSite({19, 65536}) == 5 &&
-              &manager.identity() == player.GetCulturalIdentity() && manager.identity().parent == &player &&
-              !manager.identity().loyal_coast, "registered governors and identity");
+              &manager.identity() == player.GetCulturalIdentity() && manager.identity().m_pkPlayer.get() == &player &&
+              !manager.identity().AlwaysLoyalCoastalHomeContinentCount(), "registered governors and identity");
         const auto& restored = player.GetHeroes();
         check(&restored == &heroes.players.at(0) && restored.influence_chance.size() == 64 &&
               restored.suzerain_count.size() == 64 && restored.discovered.empty() && restored.claims.empty(),
@@ -4028,7 +4028,7 @@ void player_prefix(const char* path) {
                   actor.GetQuests() == &slot.quests && slot.quests.influence == &slot.quest_owner &&
                   actor.GetStats() == &*slot.stats && actor.GetTrade() == &slot.trade &&
                   actor.GetCulturalIdentity() == &slot.account.governors->identity() &&
-                  actor.GetCulturalIdentity()->parent == &actor && slot.planning.boundTo(actor) &&
+                  actor.GetCulturalIdentity()->m_pkPlayer.get() == &actor && slot.planning.boundTo(actor) &&
                   requests.owner == &actor && slot.danger.boundTo(actor), "live participant services");
             auto* pool = check_pool(actor);
             builds += pool->m_cityAis.size();

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Game/Gossip/Manager.hpp"
@@ -174,7 +175,7 @@ void visibility_names() {
     auto& names = f.grants.State(0);
     check(manager.ChooseNewSource(0, 0) == -1 && !f.gameplay.calls, "empty name manager");
     names.names = {{false, false}, {true, false}, {false, true}, {true, true}};
-    names.name_counts = {0, 0, 0, 0};
+    names.name_manager->EditUsageCounts().assign(4, 0);
     check(manager.ChooseNewSource(0, 4) == 0 && f.gameplay.seed == 2931538842u &&
           f.gameplay.calls == 1, "select by diplomatic source on gameplay stream");
     owner.AddDynamicVisibility(1, 7, 5);
@@ -202,7 +203,7 @@ void visibility_names() {
     row.SetVisibility(0);
     manager.AddTurnVisibility(row);
     check(manager.history.size() == 4 && manager.history.back().GetSourceNameIndex() == 20 &&
-          names.name_counts == std::vector<std::int16_t>{2, 1, 1, 1} && f.gameplay.calls == 5 &&
+          std::ranges::equal(names.name_manager->UsageCounts(), std::vector<std::int16_t>{2, 1, 1, 1}) && f.gameplay.calls == 5 &&
           f.gameplay.seed == 613021542u && !f.map_rng.calls, "zero visibility still consumes a name");
     row.SetSource(-1);
     row.SetSourceNameIndex(-1);

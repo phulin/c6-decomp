@@ -1155,7 +1155,7 @@ void test_visibility_deactivation() {
     f.gameplay.Initialize(591941);
     auto& owner = f.grants.State(0);
     owner.names = {{false, false}, {true, false}};
-    owner.name_counts = {0, 0};
+    owner.name_manager->EditUsageCounts().assign(2, 0);
     owner.movement.civilization_level = Initialization::major;
     auto& a = players[0];
     a.alive_majors = {1, 0, 2, 3, 4}; // The manager's ordered list is authoritative.

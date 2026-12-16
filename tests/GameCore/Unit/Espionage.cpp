@@ -1023,7 +1023,7 @@ void zombify_spawn() {
 }
 
 struct CityMissionFixture : DistrictFixture {
-    GameCore::Player::CulturalIdentity people[5]{{{}, 0}, {{}, 1}, {{}, 2}, {{}, 3}, {{}, 4}};
+    GameCore::Player::CulturalIdentity people[5]{{0}, {1}, {2}, {3}, {4}};
     const GameCore::City::CulturalIdentity* identities[1]{&city.identity};
     Identity::Context context{&map, people, identities};
     Governors::Rules rules;

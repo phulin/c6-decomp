@@ -19,7 +19,7 @@ struct Fixture {
     GameCore::Map::IInstance map{12,9,true,false};
     Simulation::City base{1,0};
     GameCore::City::CulturalIdentity city{base,0,{4,5}};
-    GameCore::Player::CulturalIdentity player{.id=0};
+    GameCore::Player::CulturalIdentity player{0};
     Simulation::Identity::Context world{.map=&map};
     Site site{65536,city}, other{131072,city};
     Rules rules;

@@ -70,7 +70,7 @@ void city_stack() {
     GameCore::Map::IInstance map{44,26,true,false};
     Simulation::City city{1,0};
     GameCore::City::CulturalIdentity identity{city,0,{20,12}};
-    GameCore::Player::CulturalIdentity player{.id=0};
+    GameCore::Player::CulturalIdentity player{0};
     Simulation::Identity::Context world{.map=&map};
     GameCore::AI::ValueManager defs{{0,1,2,3,4,5}};
     GameCore::Map::Improvement::Yields plots{map,defs};

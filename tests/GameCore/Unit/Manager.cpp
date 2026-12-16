@@ -452,10 +452,10 @@ void test_create_at_plot() {
 
     f.gameplay.Initialize(591941);
     player.names = {{true, false}};
-    player.name_counts = {0};
+    player.name_manager->EditUsageCounts().assign(1, 0);
     f.grants.types[1].spy = true;
     check(!f.manager.Create(0, 1, 8, 7) && player.units.size() == 1 && player.peak_units == 2 &&
-          player.name_counts[0] == 1 && f.gameplay.calls == 1 && f.gameplay.seed == 2931538842u &&
+          player.name_manager->UsageCounts()[0] == 1 && f.gameplay.calls == 1 && f.gameplay.seed == 2931538842u &&
           !f.map_random.calls && f.deaths == std::vector<Hash>{first, 0x30001},
           "rejection on a non-district leaves the spy's citizen name draw consumed");
 }

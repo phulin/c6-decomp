@@ -2,6 +2,7 @@
 
 #include "Simulation/Movement/Player.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
+#include "GameCore/Player/NameManager.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -11,6 +12,7 @@
 
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -48,7 +50,7 @@ struct GrantPlayer {
     std::vector<Id> build_units{};
     std::vector<BasePromotion> base_promotions{};
     std::vector<CitizenName> names{};
-    std::vector<std::int16_t> name_counts{};
+    std::unique_ptr<GameCore::Player::NameManager> name_manager{};
     std::map<Hash, std::map<Hash, Hash>> on_district{};
     Id max_melee = 0, max_ranged = 0;
     std::uint32_t peak_units = 0;

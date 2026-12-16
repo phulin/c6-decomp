@@ -260,7 +260,7 @@ int main() {
     routes.graph.RemoveRouteByCityPair(start, end, removed);
     check(!dispatch_route.Apply(link, 1) && !dispatch_route.Remove(link, 1), "expired route subject");
 
-    GameCore::Player::CulturalIdentity player{.id = 0};
+    GameCore::Player::CulturalIdentity player{0};
     Identity::Context world{.map = &f.map};
     Governors::Rules rules;
     GameCore::Player::Governors manager{player, world, rules, {}};

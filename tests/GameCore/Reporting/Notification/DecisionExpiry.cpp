@@ -247,7 +247,7 @@ void city_and_artifact() {
 
 void governors_and_claims() {
     Fixture f;
-    GameCore::Player::CulturalIdentity owner{.id = 0};
+    GameCore::Player::CulturalIdentity owner{0};
     Identity::Context context;
     Governors::Rules rules;
     City city{1, 0};

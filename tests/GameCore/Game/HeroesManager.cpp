@@ -60,7 +60,7 @@ void test_hero() {
     City local{3, 0}, foreign{3, 0}, capital{3, 0};
     GameCore::City::CulturalIdentity a{local, 0, {2, 12}, 0}, b{foreign, 1, {43, 12}, 1},
                                c{capital, 1, {1, 12}, 1};
-    GameCore::Player::CulturalIdentity owners[]{{.id=1}, {.id=0}};
+    GameCore::Player::CulturalIdentity owners[]{{1}, {0}};
     const GameCore::City::CulturalIdentity* cities[]{&a, &b, &c};
     Identity::Context ctx{.map=&map, .alive=owners, .cities=cities};
     GameCore::Game::HeroesManager m{ctx};

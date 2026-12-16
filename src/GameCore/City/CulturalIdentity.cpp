@@ -1,5 +1,6 @@
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "Serialization/MessageStream.hpp"
 
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Culture.hpp"
@@ -76,12 +77,83 @@ const Simulation::City& CulturalIdentity::GetCity() const { return city; }
 
 } // namespace GameCore::City
 
-namespace Simulation::Identity {
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a6b840
-PlayerCulturalIdentity::PlayerCulturalIdentity() = default;
+CulturalIdentity::CulturalIdentity(int player, Simulation::ArchiveSync* sync)
+    : m_syncArchive(*this, "Player::CulturalIdentity", sync), id(player) {}
 
+// Linux XP2 RVA 0x2b341e0
+CulturalIdentity::~CulturalIdentity() = default;
+
+// Pressure snapshots own their field addresses and do not join the source's sync manager.
+CulturalIdentity::CulturalIdentity(const CulturalIdentity& source) : CulturalIdentity() {
+    *this = source;
 }
+
+CulturalIdentity& CulturalIdentity::operator=(const CulturalIdentity& source) {
+    if (this == &source) return *this;
+    m_iExtraCapitalPressureRadius.m_value = source.m_iExtraCapitalPressureRadius.m_value;
+    m_xIdentityPerTurnForDomesticTradeRouteOrigin.m_value = source.m_xIdentityPerTurnForDomesticTradeRouteOrigin.m_value;
+    m_iMartialLawModifier.m_value = source.m_iMartialLawModifier.m_value;
+    m_iPostCombatForeignLoyalty.m_value = source.m_iPostCombatForeignLoyalty.m_value;
+    m_iPostCombatLocalLoyalty.m_value = source.m_iPostCombatLocalLoyalty.m_value;
+    m_iAdditionalGoldenAgePostCombatLoyalty.m_value = source.m_iAdditionalGoldenAgePostCombatLoyalty.m_value;
+    m_iPostPillageForeignLoyalty.m_value = source.m_iPostPillageForeignLoyalty.m_value;
+    m_iPostPillageLocalLoyalty.m_value = source.m_iPostPillageLocalLoyalty.m_value;
+    m_iGetSkipFreeCityStep.m_value = source.m_iGetSkipFreeCityStep.m_value;
+    m_xForeignIdentityPerTurnFromNearbyGreatWorks.m_value = source.m_xForeignIdentityPerTurnFromNearbyGreatWorks.m_value;
+    m_xDomesticIdentityPerTurnFromNearbyGreatWorks.m_value = source.m_xDomesticIdentityPerTurnFromNearbyGreatWorks.m_value;
+    m_xForeignIdentityPerTurnFromNearbyWonders.m_value = source.m_xForeignIdentityPerTurnFromNearbyWonders.m_value;
+    m_xDomesticIdentityPerTurnFromNearbyWonders.m_value = source.m_xDomesticIdentityPerTurnFromNearbyWonders.m_value;
+    m_iAlwaysLoyalCoastalHomeContinentCount.m_value = source.m_iAlwaysLoyalCoastalHomeContinentCount.m_value;
+    m_pkPlayer = source.m_pkPlayer;
+    id = source.id;
+    major = source.major;
+    minor = source.minor;
+    free_cities = source.free_cities;
+    home_continent = source.home_continent;
+    cultural_ally = source.cultural_ally;
+    met = source.met;
+    teammates = source.teammates;
+    culture = source.culture;
+    governors = source.governors;
+    capital = source.capital;
+    excess_score = source.excess_score;
+    founded_religion = source.founded_religion;
+    most_tokens = source.most_tokens;
+    free_city_factor = source.free_city_factor;
+    extra_starting_population_off_continent = source.extra_starting_population_off_continent;
+    m_syncArchive.SetID(source.m_syncArchive.GetID());
+    return *this;
+}
+
+int CulturalIdentity::ExtraCapitalPressureRadius() const { return m_iExtraCapitalPressureRadius.m_value; }
+int CulturalIdentity::SkipFreeCityCount() const { return m_iGetSkipFreeCityStep.m_value; }
+int CulturalIdentity::AlwaysLoyalCoastalHomeContinentCount() const { return m_iAlwaysLoyalCoastalHomeContinentCount.m_value; }
+
+void CulturalIdentity::ReadFields(std::istream& in, int version) {
+    const auto field = [&](int& value, int since) {
+        if (version >= since) Simulation::MessageStream::Read(in, value);
+        else value = 0;
+    };
+    Simulation::MessageStream::Read(in, m_iExtraCapitalPressureRadius.edit());
+    field(m_xIdentityPerTurnForDomesticTradeRouteOrigin.edit().raw, 2);
+    field(m_iMartialLawModifier.edit(), 3);
+    field(m_iPostCombatForeignLoyalty.edit(), 4);
+    field(m_iPostCombatLocalLoyalty.edit(), 4);
+    field(m_iAdditionalGoldenAgePostCombatLoyalty.edit(), 10);
+    field(m_iPostPillageForeignLoyalty.edit(), 5);
+    field(m_iPostPillageLocalLoyalty.edit(), 5);
+    field(m_iGetSkipFreeCityStep.edit(), 6);
+    field(m_xForeignIdentityPerTurnFromNearbyGreatWorks.edit().raw, 7);
+    field(m_xDomesticIdentityPerTurnFromNearbyGreatWorks.edit().raw, 7);
+    field(m_xForeignIdentityPerTurnFromNearbyWonders.edit().raw, 9);
+    field(m_xDomesticIdentityPerTurnFromNearbyWonders.edit().raw, 9);
+    field(m_iAlwaysLoyalCoastalHomeContinentCount.edit(), 8);
+}
+
+} // namespace GameCore::Player
 
 namespace GameCore::City {
 
@@ -245,174 +317,174 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a6c640
 const Instance& CulturalIdentity::GetPlayer() const {
-    if (!parent) throw std::logic_error("Missing cultural identity parent");
-    return *parent;
+    if (m_pkPlayer.IsNULL()) throw std::logic_error("Missing cultural identity parent");
+    return *m_pkPlayer;
 }
 
 // Linux XP2 RVA 0x2a6be70
-void CulturalIdentity::Initialize(const Instance& owner) {
-    parent = &owner;
+void CulturalIdentity::Initialize(Instance* owner) {
+    m_pkPlayer = owner;
     id = GetPlayer().GetID();
-    archive_id = ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_CULTURALIDENTITY}.GetBits();
+    m_syncArchive.SetID(ComponentID{GameCore::PlayerTypes(id), 0, ComponentID::PLAYER_CULTURALIDENTITY}.GetBits());
     Reset();
 }
 
 // Linux XP2 RVA 0x2a6bee0
 void CulturalIdentity::Reset() {
-    extra_capital_radius = 0;
-    domestic_route_q8 = 0;
-    martial_law_modifier = 0;
-    combat_foreign = 0;
-    combat_local = 0;
-    combat_golden = 0;
-    pillage_foreign = 0;
-    pillage_local = 0;
-    skip_free_city = 0;
-    foreign_work_q8 = 0;
-    domestic_work_q8 = 0;
-    foreign_wonder_q8 = 0;
-    domestic_wonder_q8 = 0;
-    loyal_coast = 0;
+    m_iExtraCapitalPressureRadius.edit() = 0;
+    m_xIdentityPerTurnForDomesticTradeRouteOrigin.edit() = 0;
+    m_iMartialLawModifier.edit() = 0;
+    m_iPostCombatForeignLoyalty.edit() = 0;
+    m_iPostCombatLocalLoyalty.edit() = 0;
+    m_iAdditionalGoldenAgePostCombatLoyalty.edit() = 0;
+    m_iPostPillageForeignLoyalty.edit() = 0;
+    m_iPostPillageLocalLoyalty.edit() = 0;
+    m_iGetSkipFreeCityStep.edit() = 0;
+    m_xForeignIdentityPerTurnFromNearbyGreatWorks.edit() = 0;
+    m_xDomesticIdentityPerTurnFromNearbyGreatWorks.edit() = 0;
+    m_xForeignIdentityPerTurnFromNearbyWonders.edit() = 0;
+    m_xDomesticIdentityPerTurnFromNearbyWonders.edit() = 0;
+    m_iAlwaysLoyalCoastalHomeContinentCount.edit() = 0;
 }
 
 // Linux XP2 RVA 0x2a6c050
 void CulturalIdentity::Uninitialize() {
-    archive_id = UINT32_MAX;
+    m_syncArchive.SetID(UINT32_MAX);
 }
 
 // Linux XP2 RVA 0x2a6c1d0
 void CulturalIdentity::ChangeExtraCapitalPressureRadius(Simulation::Identity::Int delta) {
-    extra_capital_radius = Simulation::Identity::add(extra_capital_radius, delta);
+    m_iExtraCapitalPressureRadius.edit() = Simulation::Identity::add(m_iExtraCapitalPressureRadius.m_value, delta);
 }
 
 // Linux XP2 RVA 0x2a6c1f0
-Simulation::Identity::Int CulturalIdentity::GetIdentityPerTurnForDomesticTradeRouteOrigin() const {
-    return domestic_route_q8;
+FixedPoint CulturalIdentity::GetIdentityPerTurnForDomesticTradeRouteOrigin() const {
+    return m_xIdentityPerTurnForDomesticTradeRouteOrigin.m_value;
 }
 
 // Linux XP2 RVA 0x2a6c210
-void CulturalIdentity::ChangeIdentityPerTurnForTradeRouteOrigin(Simulation::Identity::Int delta_q8) {
-    domestic_route_q8 = Simulation::Identity::add(domestic_route_q8, delta_q8);
+void CulturalIdentity::ChangeIdentityPerTurnForTradeRouteOrigin(FixedPoint delta) {
+    m_xIdentityPerTurnForDomesticTradeRouteOrigin.edit() += delta;
 }
 
 // Linux XP2 RVA 0x2879010
 Simulation::Identity::Int CulturalIdentity::GetMartialLawModifier() const {
-    return martial_law_modifier;
+    return m_iMartialLawModifier.m_value;
 }
 
 // Linux XP2 RVA 0x2428cb0
 void CulturalIdentity::ChangeMartialLawModifier(Simulation::Identity::Int delta) {
-    martial_law_modifier = Simulation::Identity::add(martial_law_modifier, delta);
+    m_iMartialLawModifier.edit() = Simulation::Identity::add(m_iMartialLawModifier.m_value, delta);
 }
 
 // Linux XP2 RVA 0x28e11d0
 Simulation::Identity::Int CulturalIdentity::GetPostCombatLocalLoyalty() const {
-    return combat_local;
+    return m_iPostCombatLocalLoyalty.m_value;
 }
 
 // Linux XP2 RVA 0x2428ce0
 void CulturalIdentity::ChangePostCombatLocalLoyalty(Simulation::Identity::Int delta) {
-    combat_local = Simulation::Identity::add(combat_local, delta);
+    m_iPostCombatLocalLoyalty.edit() = Simulation::Identity::add(m_iPostCombatLocalLoyalty.m_value, delta);
 }
 
 // Linux XP2 RVA 0x28e11e0
 Simulation::Identity::Int CulturalIdentity::GetPostCombatForeignLoyalty() const {
-    return combat_foreign;
+    return m_iPostCombatForeignLoyalty.m_value;
 }
 
 // Linux XP2 RVA 0x2428d00
 void CulturalIdentity::ChangePostCombatForeignLoyalty(Simulation::Identity::Int delta) {
-    combat_foreign = Simulation::Identity::add(combat_foreign, delta);
+    m_iPostCombatForeignLoyalty.edit() = Simulation::Identity::add(m_iPostCombatForeignLoyalty.m_value, delta);
 }
 
 // Linux XP2 RVA 0x28e11f0
 Simulation::Identity::Int CulturalIdentity::GetAdditionalGoldenAgePostCombatLoyalty() const {
-    return combat_golden;
+    return m_iAdditionalGoldenAgePostCombatLoyalty.m_value;
 }
 
 // Linux XP2 RVA 0x2428d20
 void CulturalIdentity::ChangeAdditionalGoldenAgePostCombatLoyalty(Simulation::Identity::Int delta) {
-    combat_golden = Simulation::Identity::add(combat_golden, delta);
+    m_iAdditionalGoldenAgePostCombatLoyalty.edit() = Simulation::Identity::add(m_iAdditionalGoldenAgePostCombatLoyalty.m_value, delta);
 }
 
 // Linux XP2 RVA 0x28e0b80
 Simulation::Identity::Int CulturalIdentity::GetPostPillageLocalLoyalty() const {
-    return pillage_local;
+    return m_iPostPillageLocalLoyalty.m_value;
 }
 
 // Linux XP2 RVA 0x2428d50
 void CulturalIdentity::ChangePostPillageLocalLoyalty(Simulation::Identity::Int delta) {
-    pillage_local = Simulation::Identity::add(pillage_local, delta);
+    m_iPostPillageLocalLoyalty.edit() = Simulation::Identity::add(m_iPostPillageLocalLoyalty.m_value, delta);
 }
 
 // Linux XP2 RVA 0x28e0b90
 Simulation::Identity::Int CulturalIdentity::GetPostPillageForeignLoyalty() const {
-    return pillage_foreign;
+    return m_iPostPillageForeignLoyalty.m_value;
 }
 
 // Linux XP2 RVA 0x2428d70
 void CulturalIdentity::ChangePostPillageForeignLoyalty(Simulation::Identity::Int delta) {
-    pillage_foreign = Simulation::Identity::add(pillage_foreign, delta);
+    m_iPostPillageForeignLoyalty.edit() = Simulation::Identity::add(m_iPostPillageForeignLoyalty.m_value, delta);
 }
 
 // Linux XP2 RVA 0x2879300
 bool CulturalIdentity::GetSkipFreeCityStep() const {
-    return skip_free_city > 0;
+    return m_iGetSkipFreeCityStep.m_value > 0;
 }
 
 // Linux XP2 RVA 0x242c8b0
 void CulturalIdentity::ChangeGetSkipFreeCityStep(Simulation::Identity::Int delta) {
-    skip_free_city = Simulation::Identity::add(skip_free_city, delta);
+    m_iGetSkipFreeCityStep.edit() = Simulation::Identity::add(m_iGetSkipFreeCityStep.m_value, delta);
 }
 
 // Linux XP2 RVA 0x2879930
-Simulation::Identity::Int CulturalIdentity::GetDomesticIdentityPerTurnFromNearbyGreatWorks() const {
-    return domestic_work_q8;
+FixedPoint CulturalIdentity::GetDomesticIdentityPerTurnFromNearbyGreatWorks() const {
+    return m_xDomesticIdentityPerTurnFromNearbyGreatWorks.m_value;
 }
 
 // Linux XP2 RVA 0x242bde0
-void CulturalIdentity::ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(Simulation::Identity::Int delta_q8) {
-    domestic_work_q8 = Simulation::Identity::add(domestic_work_q8, delta_q8);
+void CulturalIdentity::ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(FixedPoint delta) {
+    m_xDomesticIdentityPerTurnFromNearbyGreatWorks.edit() += delta;
 }
 
 // Linux XP2 RVA 0x2879950
-Simulation::Identity::Int CulturalIdentity::GetForeignIdentityPerTurnFromNearbyGreatWorks() const {
-    return foreign_work_q8;
+FixedPoint CulturalIdentity::GetForeignIdentityPerTurnFromNearbyGreatWorks() const {
+    return m_xForeignIdentityPerTurnFromNearbyGreatWorks.m_value;
 }
 
 // Linux XP2 RVA 0x242be20
-void CulturalIdentity::ChangeForeignIdentityPerTurnFromNearbyGreatWorks(Simulation::Identity::Int delta_q8) {
-    foreign_work_q8 = Simulation::Identity::add(foreign_work_q8, delta_q8);
+void CulturalIdentity::ChangeForeignIdentityPerTurnFromNearbyGreatWorks(FixedPoint delta) {
+    m_xForeignIdentityPerTurnFromNearbyGreatWorks.edit() += delta;
 }
 
 // Linux XP2 RVA 0x2879e20
-Simulation::Identity::Int CulturalIdentity::GetDomesticIdentityPerTurnFromNearbyWonders() const {
-    return domestic_wonder_q8;
+FixedPoint CulturalIdentity::GetDomesticIdentityPerTurnFromNearbyWonders() const {
+    return m_xDomesticIdentityPerTurnFromNearbyWonders.m_value;
 }
 
 // Linux XP2 RVA 0x242be70
-void CulturalIdentity::ChangeDomesticIdentityPerTurnFromNearbyWonders(Simulation::Identity::Int delta_q8) {
-    domestic_wonder_q8 = Simulation::Identity::add(domestic_wonder_q8, delta_q8);
+void CulturalIdentity::ChangeDomesticIdentityPerTurnFromNearbyWonders(FixedPoint delta) {
+    m_xDomesticIdentityPerTurnFromNearbyWonders.edit() += delta;
 }
 
 // Linux XP2 RVA 0x2879e40
-Simulation::Identity::Int CulturalIdentity::GetForeignIdentityPerTurnFromNearbyWonders() const {
-    return foreign_wonder_q8;
+FixedPoint CulturalIdentity::GetForeignIdentityPerTurnFromNearbyWonders() const {
+    return m_xForeignIdentityPerTurnFromNearbyWonders.m_value;
 }
 
 // Linux XP2 RVA 0x242beb0
-void CulturalIdentity::ChangeForeignIdentityPerTurnFromNearbyWonders(Simulation::Identity::Int delta_q8) {
-    foreign_wonder_q8 = Simulation::Identity::add(foreign_wonder_q8, delta_q8);
+void CulturalIdentity::ChangeForeignIdentityPerTurnFromNearbyWonders(FixedPoint delta) {
+    m_xForeignIdentityPerTurnFromNearbyWonders.edit() += delta;
 }
 
 // Linux XP2 RVA 0x28793b0
 bool CulturalIdentity::IsAlwaysLoyalCoastalHomeContinent() const {
-    return loyal_coast > 0;
+    return m_iAlwaysLoyalCoastalHomeContinentCount.m_value > 0;
 }
 
 // Linux XP2 RVA 0x242c040
 void CulturalIdentity::ChangeAlwaysLoyalCoastalHomeContinentCount(Simulation::Identity::Int delta) {
-    loyal_coast = Simulation::Identity::add(loyal_coast, delta);
+    m_iAlwaysLoyalCoastalHomeContinentCount.edit() = Simulation::Identity::add(m_iAlwaysLoyalCoastalHomeContinentCount.m_value, delta);
 }
 
 } // namespace GameCore::Player
@@ -430,7 +502,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a6c1b0
 Simulation::Identity::Int CulturalIdentity::GetCapitalPressureRadius(const Simulation::Identity::Rules& r) const {
-    return std::max(0, Simulation::Identity::add(r.capital_radius, extra_capital_radius));
+    return std::max(0, Simulation::Identity::add(r.capital_radius, m_iExtraCapitalPressureRadius.m_value));
 }
 
 // Linux XP2 RVA 0x2a6c250
@@ -439,7 +511,7 @@ Simulation::Identity::Int CulturalIdentity::GetCivWideLoyaltyPerCivilian(const S
     if (!has_parent) return result;
     if (capital) result += capital->GetExtraIdentityPerTurnPerCitizen();
     Simulation::Identity::Int excess = excess_score;
-    if (parent) {
+    if (!m_pkPlayer.IsNULL()) {
         const auto& properties = GetPlayer().GetDynamicProperties();
         const auto it = properties.find(0xdee04aee);
         excess = it == properties.end() ? 0 : it->second.AsInt();
@@ -631,7 +703,7 @@ void CulturalIdentity::VisitOutgoingRoute(const GameCore::Trade::Route& route, S
 
 // Linux XP2 RVA 0x2875b90
 Simulation::Identity::Int CulturalIdentity::GetIdentityPerTurnFromTradeRoutes(const Simulation::Identity::Context& w) const {
-    const Simulation::Identity::Int per_route = w.player(owner).GetIdentityPerTurnForDomesticTradeRouteOrigin();
+    const Simulation::Identity::Int per_route = w.player(owner).GetIdentityPerTurnForDomesticTradeRouteOrigin().raw;
     if (!per_route) return 0;
     Simulation::Identity::Int result = 0;
     if (w.routes && trade_city) {
@@ -817,8 +889,8 @@ Simulation::Identity::Int CulturalIdentity::GreatWorkPressure(
     std::vector<GreatWorkIdentityPressure>* details) const {
     if (Simulation::Identity::query(w, *this).CanIgnoreIdentityPressureFromPlayer(p.id) || p.id == liberator) return 0;
     if (p.id != owner && !Simulation::Identity::contains(p.met, owner)) return 0;
-    const Simulation::Identity::Int domestic = p.GetDomesticIdentityPerTurnFromNearbyGreatWorks();
-    const Simulation::Identity::Int foreign = p.GetForeignIdentityPerTurnFromNearbyGreatWorks();
+    const Simulation::Identity::Int domestic = p.GetDomesticIdentityPerTurnFromNearbyGreatWorks().raw;
+    const Simulation::Identity::Int foreign = p.GetForeignIdentityPerTurnFromNearbyGreatWorks().raw;
     if (!domestic && !foreign) return 0;
     const Simulation::Identity::Int rate = p.id == owner ? domestic : foreign;
     return Simulation::Identity::collection_pressure(w, *this, p, &CulturalIdentity::great_works,
@@ -839,8 +911,8 @@ Simulation::Identity::Int CulturalIdentity::WonderPressure(
     std::vector<WonderIdentityPressure>* details) const {
     if (Simulation::Identity::query(w, *this).CanIgnoreIdentityPressureFromPlayer(p.id) || p.id == liberator) return 0;
     if (!p.major || (p.id != owner && !Simulation::Identity::contains(p.met, owner))) return 0;
-    const Simulation::Identity::Int rate = p.id == owner ? p.GetDomesticIdentityPerTurnFromNearbyWonders()
-                                   : p.GetForeignIdentityPerTurnFromNearbyWonders();
+    const Simulation::Identity::Int rate = p.id == owner ? p.GetDomesticIdentityPerTurnFromNearbyWonders().raw
+                                   : p.GetForeignIdentityPerTurnFromNearbyWonders().raw;
     if (!rate) return 0;
     return Simulation::Identity::collection_pressure(w, *this, p, &CulturalIdentity::wonders,
                                w.rules.wonder_radius, rate, details);
@@ -1469,48 +1541,6 @@ AutoVariableString CulturalIdentity::toString() const {
     0x2a6c1a8: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2a6c060);
-}
-
-// XP2 pending 0x2b341e0
-void CulturalIdentity::Destruct() {
-    /* XP2 assembly
-    0x2b341e0: push   rbx
-    0x2b341e1: mov    rbx,rdi
-    0x2b341e4: lea    rdi,[rbx+0x1e8]
-    0x2b341eb: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2b341f0: lea    rdi,[rbx+0x1d0]
-    0x2b341f7: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b341fc: lea    rdi,[rbx+0x1b8]
-    0x2b34203: call   1e0f300 <FAutoVariable<FixedPointT<8u>, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b34208: lea    rdi,[rbx+0x1a0]
-    0x2b3420f: call   1e0f300 <FAutoVariable<FixedPointT<8u>, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b34214: lea    rdi,[rbx+0x188]
-    0x2b3421b: call   1e0f300 <FAutoVariable<FixedPointT<8u>, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b34220: lea    rdi,[rbx+0x170]
-    0x2b34227: call   1e0f300 <FAutoVariable<FixedPointT<8u>, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b3422c: lea    rdi,[rbx+0x158]
-    0x2b34233: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b34238: lea    rdi,[rbx+0x140]
-    0x2b3423f: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b34244: lea    rdi,[rbx+0x128]
-    0x2b3424b: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b34250: lea    rdi,[rbx+0x110]
-    0x2b34257: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b3425c: lea    rdi,[rbx+0xf8]
-    0x2b34263: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b34268: lea    rdi,[rbx+0xe0]
-    0x2b3426f: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b34274: lea    rdi,[rbx+0xc8]
-    0x2b3427b: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b34280: lea    rdi,[rbx+0xb0]
-    0x2b34287: call   1e0f300 <FAutoVariable<FixedPointT<8u>, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b3428c: lea    rdi,[rbx+0x98]
-    0x2b34293: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
-    0x2b34298: mov    rdi,rbx
-    0x2b3429b: pop    rbx
-    0x2b3429c: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2b341e0);
 }
 
 } // namespace GameCore::Player

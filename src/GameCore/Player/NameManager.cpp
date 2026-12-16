@@ -4,39 +4,74 @@
 
 #include "Serialization/ArrayStream.hpp"
 
+#include <algorithm>
 #include <cstring>
 #include <stdexcept>
 
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b550f0
-NameManager::NameManager(Simulation::Initialization::StartingGrants& grants, Simulation::Initialization::Id owner, std::span<const std::string> keys)
-    : grants(grants), owner(owner), keys(keys) {
-    grants.State(owner).name_counts.clear();
-}
+NameManager::NameManager(Simulation::Initialization::StartingGrants& source, Simulation::Initialization::Id player,
+                         Instance* parent, Simulation::ArchiveSync* sync)
+    : m_syncArchive(*this, "PlayerNameManager", sync), m_pPlayer(parent), grants(source), owner(player) {}
+
+// Linux XP2 RVA 0x2b33f50
+NameManager::~NameManager() = default;
+
+const NameManager::Counts& NameManager::UsageCounts() const { return m_aiCitizenNameUsageCount.m_value; }
+NameManager::Counts& NameManager::EditUsageCounts() { return m_aiCitizenNameUsageCount.edit(); }
 
 // Linux XP2 RVA 0x2b551b0
 void NameManager::Initialize() {
-    archive_id = ComponentID{GameCore::PlayerTypes(owner), 0, ComponentID::PLAYER_CITYNAMEMANAGER}.GetBits();
-    grants.State(owner).name_counts.clear();
+    m_syncArchive.SetID(ComponentID{GameCore::PlayerTypes(m_pPlayer->GetID()), 0, ComponentID::PLAYER_CITYNAMEMANAGER}.GetBits());
+    EditUsageCounts().clear();
     PadNameUsageCount();
 }
 
 // Linux XP2 RVA 0x2b55210
-void NameManager::Uninitialize() { archive_id = Simulation::Initialization::none; }
+void NameManager::Uninitialize() { m_syncArchive.SetID(Simulation::Initialization::none); }
 
 // Linux XP2 RVA 0x2b55040
 void NameManager::PadNameUsageCount() {
     const auto& config = grants.game.GetConfiguration(owner);
     if (config.civilization == Simulation::Initialization::none || !config.IsMajor()) return;
     auto& state = grants.State(owner);
-    if (state.name_counts.size() < state.names.size())
-        state.name_counts.resize(state.names.size());
+    if (UsageCounts().size() < state.names.size())
+        EditUsageCounts().resize(state.names.size());
+}
+
+// Linux XP2 RVA 0x2b55220
+Simulation::Initialization::Id NameManager::GetNextCitizenNameIndex(Simulation::Initialization::Id source) {
+    using Simulation::Initialization::Id;
+    using Simulation::Initialization::WeightedChoice;
+    const auto& state = grants.State(owner);
+    if (state.names.empty()) return -1;
+    const auto count = std::min<std::size_t>(state.names.size(), UsageCounts().size());
+    std::vector<WeightedChoice> pool;
+    Id minimum = INT32_MAX;
+    // Equivalent to trying successive use counts from zero, preserving row order.
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto [female, modern] = state.names[i];
+        const bool eligible = source == 0 || (source == 1 && female) || (source == 2 && !female) ||
+            (source == 3 && female && !modern) || (source == 4 && !female && !modern) ||
+            (source == 5 && female && modern) || (source == 6 && !female && modern);
+        const Id uses = UsageCounts()[i];
+        if (!eligible || uses < 0 || uses > minimum) continue;
+        if (uses < minimum) {
+            pool.clear();
+            minimum = uses;
+        }
+        pool.push_back({static_cast<Id>(i), 1});
+    }
+    if (pool.empty()) throw std::invalid_argument("no eligible citizen names");
+    const Id index = grants.ChooseByWeight(pool);
+    EditUsageCounts()[index] = static_cast<std::int16_t>(UsageCounts()[index] + 1);
+    return index;
 }
 
 // Linux XP2 RVA 0x2b55510
 const char* NameManager::GetNextCitizenName(Simulation::Initialization::Id source) {
-    const auto index = grants.GetNextCitizenNameIndex(owner, source);
+    const auto index = GetNextCitizenNameIndex(source);
     return index < 0 ? "" : GetCitizenNameFromIndex(index);
 }
 
@@ -55,7 +90,7 @@ Simulation::Initialization::Id NameManager::GetIndexFromCitizenName(const char* 
 
 // Linux XP2 RVA 0x2b54eb0
 std::ostream& operator<<(std::ostream& out, const NameManager& names) {
-    const auto& values = names.grants.State(names.owner).name_counts;
+    const auto& values = names.UsageCounts();
     if (values.size() > INT32_MAX) throw std::length_error("too many citizen name counters");
     Simulation::MessageStream::Write(out, Simulation::Initialization::Id{2});
     Simulation::MessageStream::Write(out, Simulation::Initialization::Hash(values.size()));
@@ -65,7 +100,7 @@ std::ostream& operator<<(std::ostream& out, const NameManager& names) {
 
 // Linux XP2 RVA 0x2b54f20
 std::istream& operator>>(std::istream& in, NameManager& names) {
-    auto& values = names.grants.State(names.owner).name_counts;
+    auto& values = names.EditUsageCounts();
     values.clear();
     Simulation::Initialization::Id version;
     Simulation::MessageStream::Read(in, version);
@@ -82,20 +117,6 @@ std::istream& operator>>(std::istream& in, NameManager& names) {
     Simulation::MessageStream::ReadArray(in, values);
     names.PadNameUsageCount();
     return in;
-}
-
-// XP2 pending 0x2b33f50
-void NameManager::Destruct() {
-    /* XP2 assembly
-    0x2b33f50: push   rbx
-    0x2b33f51: mov    rbx,rdi
-    0x2b33f54: lea    rdi,[rbx+0xa0]
-    0x2b33f5b: call   1f12ec0 <FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::NameManager>::~FAutoVariable()@plt>
-    0x2b33f60: mov    rdi,rbx
-    0x2b33f63: pop    rbx
-    0x2b33f64: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2b33f50);
 }
 
 } // namespace GameCore::Player

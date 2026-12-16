@@ -424,7 +424,7 @@ void changed_demand() {
 
 void governor() {
     Grid grid;
-    GameCore::Player::CulturalIdentity player{.id = 0};
+    GameCore::Player::CulturalIdentity player{0};
     Identity::Context world;
     Governors::Rules rules;
     GameCore::Player::Governors manager{player, world, rules};

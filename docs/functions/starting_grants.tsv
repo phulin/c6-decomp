@@ -17,7 +17,7 @@ rva	implementation	test	status	limits
 0x2b2b000	Simulation::Initialization::StartingGrants::InitializeStartingState	tests/GameCore/Game/StartingGrants.cpp test_tracked_grants, test_upgrade, test_minor, test_boosts_and_balances, test_recorded_start	implemented	Live stats binding for tracked diplomatic victory points, otherwise the grants observer receives the delta. Era rows and initial positions supplied.
 0x2b2bae0	Simulation::Initialization::StartingGrants::BoostCivics	tests/GameCore/Game/StartingGrants.cpp test_boosts_and_balances	implemented	Uses the existing civic boost callee, which omits source reports.
 0x2b2bb90	Simulation::Initialization::StartingGrants::BoostTechs	tests/GameCore/Game/StartingGrants.cpp test_boosts_and_balances	implemented	Technology boost effects bound per player.
-0x2b55220	Simulation::Initialization::StartingGrants::GetNextCitizenNameIndex	tests/GameCore/Game/StartingGrants.cpp test_names	implemented	An impossible nonempty candidate pool raises instead of searching indefinitely.
+0x2b55220	GameCore::Player::NameManager::GetNextCitizenNameIndex	tests/GameCore/Game/StartingGrants.cpp test_names	implemented	An impossible nonempty candidate pool raises instead of searching indefinitely.
 0x2b55830	Simulation::Initialization::StartingGrants::ChooseByWeight	tests/GameCore/Game/StartingGrants.cpp test_names	implemented	-
 0x2b55f40	Simulation::Initialization::StartingGrants::GetTotalWeight	tests/GameCore/Game/StartingGrants.cpp test_names	implemented	-
 0x2b81bf0	Simulation::Initialization::GrantPlayer::UpdateMaxMeleeStrengthTrained	tests/GameCore/Game/StartingGrants.cpp test_boosts_and_balances	implemented	-

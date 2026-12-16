@@ -24,7 +24,7 @@ struct Fixture {
     GameCore::Map::IInstance map{12,9,true,false};
     Simulation::City base{1,0};
     GameCore::City::CulturalIdentity city{base,0,{4,5}};
-    GameCore::Player::CulturalIdentity player{.id=0};
+    GameCore::Player::CulturalIdentity player{0};
     Simulation::Identity::Context world{.map=&map};
     Site site{65536,city};
     Rules rules;
@@ -120,7 +120,7 @@ void live_owner() {
     live.config.slots[0].team = 8;
     auto& members = game.EditTeamPlayers(GameCore::TeamTypes(8));
     members = {&game.players[1], &game.players[0]};
-    f.player.parent = &player;
+    f.player.m_pkPlayer = &player;
     f.world.map = &live.map;
     f.site.city = &live.city;
     f.site.id = live.city.GetComponentID().GetID();

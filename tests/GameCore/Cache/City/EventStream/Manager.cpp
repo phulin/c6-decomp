@@ -194,7 +194,7 @@ void city_events() {
     live.yields.emplace(Simulation::CityYields{live.city, live.citizens, live.queue, f.yields, live.plot_state});
     live.EditDynamicProperties().SetVariant(17, 99);
     f.faith.players[2].pantheon = 3;
-    GameCore::Player::CulturalIdentity identityPlayers[] = {{{}, 2}};
+    GameCore::Player::CulturalIdentity identityPlayers[] = {{2}};
     const GameCore::City::CulturalIdentity* identities[] = {&live.identity};
     transfers.pressure.map = &f.map;
     transfers.pressure.alive = identityPlayers;

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "GameCore/Player/NameManager.hpp"
 #include "Serialization/ArrayStream.hpp"
 #include "GameCore/Player/Bonuses.hpp"
@@ -31,9 +32,10 @@ void reject(auto action) {
 
 struct Fixture : Test::ConstructionFixture {
     const std::vector<std::string> keys{"One", "Two", "One"};
-    GameCore::Player::NameManager names{grants, 0, keys};
     init::GrantPlayer& state = grants.State(0);
+    GameCore::Player::NameManager& names = *state.name_manager;
     Fixture() {
+        names.keys = keys;
         config.slots[0] = GameCore::Configuration::Player::Instance{3, 20, 30, init::major};
         game.players[0].id = 0;
         state.names = {{true, false}, {false, false}, {false, true}};
@@ -46,21 +48,43 @@ struct Fixture : Test::ConstructionFixture {
     }
 };
 
+void set_counts(GameCore::Player::NameManager::Counts& counts, const Counts& values) {
+    counts.resize(values.size());
+    std::ranges::copy(values, counts.begin());
+}
+
 void lifecycle() {
     Fixture f;
+    struct Observer final : ArchiveSync {
+        bool released = false, detached = false;
+        void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+            const auto& usage = *static_cast<const GameCore::Player::NameManager::Counts*>(field.value);
+            released = field.name == "m_aiCitizenNameUsageCount" && field.dirty &&
+                       usage.size() == 3 && usage[1] == -7;
+        }
+        void Detach(FAutoArchive& archive) noexcept override {
+            detached = released && archive.variables.empty() && archive.GetID() == 0x160000;
+        }
+    } observer;
+    {
+        GameCore::Player::NameManager owned(f.grants, 0, &f.game.players[0], &observer);
+        owned.Initialize();
+        owned.EditUsageCounts()[1] = -7;
+    }
+    check(observer.detached && f.names.UsageCounts().empty(), "release live usage before archive detach");
     auto& names = f.names;
-    auto& counts = f.state.name_counts;
+    auto& counts = f.names.EditUsageCounts();
     check(names.owner == 0 && &names.grants == &f.grants && counts.empty(), "bound name manager");
-    counts = {3, 1, 9, 5};
+    set_counts(counts, {3, 1, 9, 5});
     names.Initialize();
-    check(names.archive_id == 0x160000 && counts == Counts(3), "clear usage before padding");
-    counts = {-1, 2};
+    check(names.m_syncArchive.GetID() == 0x160000 && std::ranges::equal(counts, Counts(3)), "clear usage before padding");
+    set_counts(counts, {-1, 2});
     names.PadNameUsageCount();
-    check(counts == Counts{-1, 2, 0}, "extend existing signed counts");
+    check(std::ranges::equal(counts, Counts{-1, 2, 0}), "extend existing signed counts");
     counts.push_back(11);
     names.PadNameUsageCount();
     names.Uninitialize();
-    check(names.archive_id == init::none && counts == Counts{-1, 2, 0, 11}, "preserve extra entries");
+    check(names.m_syncArchive.GetID() == init::none && std::ranges::equal(counts, Counts{-1, 2, 0, 11}), "preserve extra entries");
     f.config.slots[0].level = init::free_cities;
     names.Initialize();
     check(counts.empty(), "non-major initialization");
@@ -81,7 +105,7 @@ void lookup() {
           names.GetIndexFromCitizenName("one") == -1, "first case-sensitive match");
     reject<std::invalid_argument>([&] { (void)names.GetIndexFromCitizenName(nullptr); });
     f.no_draws();
-    check(std::string_view(names.GetNextCitizenName(3)) == "One" && f.state.name_counts == Counts{1, 0, 0} &&
+    check(std::string_view(names.GetNextCitizenName(3)) == "One" && std::ranges::equal(f.names.UsageCounts(), Counts{1, 0, 0}) &&
           f.gameplay.calls == 1 && f.gameplay.seed == 2931538842u, "single filtered name still draws");
     f.state.names.clear();
     check(!*names.GetNextCitizenName(0) && f.gameplay.calls == 1 && !f.map_rng.calls, "empty pool");
@@ -89,13 +113,13 @@ void lookup() {
 
 void versions() {
     Fixture f;
-    auto& values = f.state.name_counts;
-    values = {-1, 256, -32768};
+    auto& values = f.names.EditUsageCounts();
+    set_counts(values, {-1, 256, -32768});
     std::stringstream wire;
     check(&(wire << f.names) == &wire && wire.str() == std::string(
         "\x02\0\0\0\x03\0\0\0\x03\0\0\0\xff\xff\0\x01\0\x80", 18), "version 2 field widths");
     values.clear();
-    check(&(wire >> f.names) == &wire && values == Counts{-1, 256, -32768}, "restore signed usage");
+    check(&(wire >> f.names) == &wire && std::ranges::equal(values, Counts{-1, 256, -32768}), "restore signed usage");
     std::stringstream legacy;
     Write(legacy, 1);
     Write(legacy, 2);
@@ -104,13 +128,13 @@ void versions() {
     MessageStream::WriteArray(legacy, Counts{17, 12});
     legacy.put('!');
     legacy >> f.names;
-    check(values == Counts{17, 0, 0} && legacy.get() == '!', "legacy vector and excess data consumed");
+    check(std::ranges::equal(values, Counts{17, 0, 0}) && legacy.get() == '!', "legacy vector and excess data consumed");
     std::stringstream short_array;
     Write(short_array, 3);
     Write(short_array, 4);
     MessageStream::WriteArray(short_array, Counts{1, 2});
     short_array >> f.names;
-    check(values == Counts{1, 2, 0, 0}, "short inner count and larger saved catalog");
+    check(std::ranges::equal(values, Counts{1, 2, 0, 0}), "short inner count and larger saved catalog");
     std::stringstream invalid;
     Write(invalid, 2);
     Write(invalid, -1);
@@ -131,7 +155,7 @@ void player_body() {
     init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.name_manager = &f.names;
-    f.state.name_counts = {2, 7, 4};
+    set_counts(f.names.EditUsageCounts(), {2, 7, 4});
     using Part = init::PlayerPart;
     std::stringstream wire;
     auto write = [](Part part, auto& out, const auto&) {
@@ -140,14 +164,14 @@ void player_body() {
         return true;
     };
     stream.WritePlayer(wire, owner, records, write);
-    f.state.name_counts.clear();
+    f.names.EditUsageCounts().clear();
     stream.ReadPlayer(wire, owner, records, [](Part part, auto& in, auto&) {
         Part actual;
         MessageStream::Read(in, actual);
         return part == actual && part != Part::names;
     });
-    check(f.state.name_counts == Counts{2, 7, 4} && wire.peek() == EOF, "bound player names");
-    GameCore::Player::NameManager other(f.grants, 1);
+    check(std::ranges::equal(f.names.UsageCounts(), Counts{2, 7, 4}) && wire.peek() == EOF, "bound player names");
+    auto& other = *f.grants.State(1).name_manager;
     records.name_manager = &other;
     reject<std::invalid_argument>([&] { stream.WritePlayer(wire, owner, records, write); });
     f.no_draws();
@@ -205,5 +229,3 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
-
-// XP2 test 0x2b33f50 NameManager::~NameManager

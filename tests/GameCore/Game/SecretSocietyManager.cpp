@@ -64,7 +64,7 @@ struct Fixture : Test::ConstructionFixture {
     DismissalCommands::Player levy[4];
     Influence::EnvoyOrders orders{relations};
     Governors::Rules rules = governor_rules();
-    GameCore::Player::CulturalIdentity ids[3]{{.id = 0}, {.id = 1}, {.id = 2}};
+    GameCore::Player::CulturalIdentity ids[3]{{0}, {1}, {2}};
     Identity::Context context{};
     GameCore::Player::Governors titles[3]{{ids[0], context, rules}, {ids[1], context, rules},
                                    {ids[2], context, rules}};

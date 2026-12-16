@@ -798,7 +798,7 @@ void TestAges() {
     w.thresholds[0].vThresholdShifts[9] = 1;
     f.scores.ChangeEraScore(0, 33, 0);
     f.scores.ChangeEraScore(1, 13, 2);
-    GameCore::Player::CulturalIdentity owner{.id = 0};
+    GameCore::Player::CulturalIdentity owner{0};
     w.players[0].loyalty = &owner;
     w.DoGoldenAgesAndDarkAges(1, 0);
     check(signals == Ids{20, 1, -20, 2, -1, 10}, "per-player clear and reassign order");
@@ -860,7 +860,7 @@ void TestCityLoss() {
     GameCore::City::CulturalIdentity a{capital, 0, {1, 10}}, b{weak, 0, {14, 10}},
                                c{strong, 0, {27, 10}}, d{middle, 0, {40, 10}};
     a.capital = true;
-    GameCore::Player::CulturalIdentity owner{.id = 0};
+    GameCore::Player::CulturalIdentity owner{0};
     const GameCore::City::CulturalIdentity* cities[]{&a, &b, &c, &d};
     Identity::Context pressure{.map = &map, .alive = {&owner, 1}, .cities = cities};
     w.pressure = &pressure;

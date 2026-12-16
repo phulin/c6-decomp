@@ -248,7 +248,7 @@ void city_changes_religion() {
 }
 
 struct GovernorFixture : Fixture {
-    GameCore::Player::CulturalIdentity owner{.id = 0};
+    GameCore::Player::CulturalIdentity owner{0};
     Identity::Context context{.map = &map};
     Governors::Rules rules;
     GameCore::Player::Governors roster{owner, context, rules};

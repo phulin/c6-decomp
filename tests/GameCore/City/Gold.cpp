@@ -872,7 +872,7 @@ void CheckPrerequisitePlots() {
 void CheckGovernorPermissions() {
     using namespace Governors;
     Fixture f;
-    GameCore::Player::CulturalIdentity player{.id = 0};
+    GameCore::Player::CulturalIdentity player{0};
     Identity::Context context{};
     GameCore::City::CulturalIdentity identity{f.city, 0, {7, 0}};
     Test::CityProductionFixture live;
@@ -933,7 +933,7 @@ void CheckDistricts() {
     Check(p.CanStart(gold_district) && p.Start(gold_district) && f.state.complete &&
           f.signals.events == "SDE", "gold district delegates to XP1");
     Fixture g;
-    GameCore::Player::CulturalIdentity player{.id = 0};
+    GameCore::Player::CulturalIdentity player{0};
     Identity::Context context{};
     Governors::Rules rules;
     GameCore::Player::Governors managers{player, context, rules};

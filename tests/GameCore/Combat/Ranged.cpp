@@ -3497,7 +3497,7 @@ void attacker_interception_loss() {
     ReligiousActions::Rules actions{lifetime, f, commands};
     MeleeOperations::ReligiousCombat religious{actions};
     w.religious = &religious;
-    GameCore::Player::CulturalIdentity owner{{}, 0};
+    GameCore::Player::CulturalIdentity owner{0};
     Identity::Context context;
     Governors::Rules rules;
     GameCore::Player::Governors governors{owner, context, rules};

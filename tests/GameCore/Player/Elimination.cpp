@@ -379,7 +379,7 @@ void test_liberation_command() {
         return inputs;
     };
     w.RefreshViews();
-    w.loyalty.front().martial_law_modifier = 4;
+    w.loyalty.front().ChangeMartialLawModifier(4);
     const Id previous = w.loyalty.front().id;
     auto* city = f.cities.Create(0, {previous, false, false, CityTransfer::combat}, {14, 8}, false);
     check(city && previous != 0, "capture for liberation");
@@ -390,7 +390,7 @@ void test_liberation_command() {
     w.effects.signal = [&](CityTransfer::Step step, GameCore::City::Instance& result, Id actor) {
         if (step != CityTransfer::Step::liberated) return;
         check(actor == 0 && !f.host.IsAlive(previous) && !w.pressure.find(previous) &&
-              w.pressure.player(previous).martial_law_modifier == 4 && result.key.owner == previous &&
+              w.pressure.player(previous).GetMartialLawModifier() == 4 && result.key.owner == previous &&
               CityTransfer::GetLiberator(result) == actor, "liberated owner exists before revival");
         f.host.OnCityLiberated(previous, actor, &result);
         revived = true;
@@ -404,7 +404,7 @@ void test_liberation_command() {
     const auto* capital = f.host.GetCapitalCity(previous);
     check(revived && f.host.IsAlive(previous) && capital && capital->buildings.HasBuilding(0) &&
           w.pressure.find(previous) && w.pressure.inactive.empty() &&
-          w.pressure.player(previous).martial_law_modifier == 4 && w.pressure.at({14, 8}) == &capital->identity,
+          w.pressure.player(previous).GetMartialLawModifier() == 4 && w.pressure.at({14, 8}) == &capital->identity,
           "liberation signal revives player before final report");
 }
 

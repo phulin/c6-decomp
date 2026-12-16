@@ -41,7 +41,7 @@ struct Fixture : Test::ConstructionFixture {
     GameCore::Map::Terrain::Builder terrain{harvest, world};
     Builder::Planting planting{terrain};
     GameCore::Rules::Appeal::Instance rules{planting};
-    GameCore::Player::CulturalIdentity player{.id = 0};
+    GameCore::Player::CulturalIdentity player{0};
     Identity::Context context{.map = &map};
     Governors::Rules governor_defs;
     GameCore::Player::Governors governors{player, context, governor_defs};

@@ -3,6 +3,9 @@
 #include "XP2/Types.hpp"
 
 #include "FAutoArchive.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include <iosfwd>
 #include "GameCore/Map/IInstance.hpp"
 #include "Simulation/Economic.hpp"
 #include "GameCore/City/PlayerIdentityPresence.hpp"
@@ -66,23 +69,38 @@ struct Governor {
     Int domestic = 0, foreign = 0, domestic_once = 0, foreign_once = 0;
 };
 
-// The player view supplies roster and map queries around the owned loyalty fields.
-struct PlayerCulturalIdentity {
-    PlayerCulturalIdentity();
-    Int extra_capital_radius = 0, domestic_route_q8 = 0, martial_law_modifier = 0;
-    Int combat_foreign = 0, combat_local = 0, combat_golden = 0;
-    Int pillage_foreign = 0, pillage_local = 0, skip_free_city = 0;
-    Int foreign_work_q8 = 0, domestic_work_q8 = 0;
-    Int foreign_wonder_q8 = 0, domestic_wonder_q8 = 0, loyal_coast = 0;
-    const GameCore::Player::Instance* parent = nullptr;
-    std::uint64_t archive_id = UINT32_MAX;
-};
-
-}
+} // namespace Simulation::Identity
 
 namespace GameCore::Player {
 
-struct CulturalIdentity : Simulation::Identity::PlayerCulturalIdentity {
+struct CulturalIdentity {
+    FAutoArchiveClassContainer<CulturalIdentity> m_syncArchive;
+    FAutoVariable<int, CulturalIdentity> m_iExtraCapitalPressureRadius{"m_iExtraCapitalPressureRadius", m_syncArchive};
+    FAutoVariable<FixedPoint, CulturalIdentity> m_xIdentityPerTurnForDomesticTradeRouteOrigin{"m_xIdentityPerTurnForDomesticTradeRouteOrigin", m_syncArchive};
+    FAutoVariable<int, CulturalIdentity> m_iMartialLawModifier{"m_iMartialLawModifier", m_syncArchive};
+    FAutoVariable<int, CulturalIdentity> m_iPostCombatForeignLoyalty{"m_iPostCombatForeignLoyalty", m_syncArchive};
+    FAutoVariable<int, CulturalIdentity> m_iPostCombatLocalLoyalty{"m_iPostCombatLocalLoyalty", m_syncArchive};
+    FAutoVariable<int, CulturalIdentity> m_iAdditionalGoldenAgePostCombatLoyalty{"m_iAdditionalGoldenAgePostCombatLoyalty", m_syncArchive};
+    FAutoVariable<int, CulturalIdentity> m_iPostPillageForeignLoyalty{"m_iPostPillageForeignLoyalty", m_syncArchive};
+    FAutoVariable<int, CulturalIdentity> m_iPostPillageLocalLoyalty{"m_iPostPillageLocalLoyalty", m_syncArchive};
+    FAutoVariable<int, CulturalIdentity> m_iGetSkipFreeCityStep{"m_iGetSkipFreeCityStep", m_syncArchive};
+    FAutoVariable<FixedPoint, CulturalIdentity> m_xForeignIdentityPerTurnFromNearbyGreatWorks{"m_xForeignIdentityPerTurnFromNearbyGreatWorks", m_syncArchive};
+    FAutoVariable<FixedPoint, CulturalIdentity> m_xDomesticIdentityPerTurnFromNearbyGreatWorks{"m_xDomesticIdentityPerTurnFromNearbyGreatWorks", m_syncArchive};
+    FAutoVariable<FixedPoint, CulturalIdentity> m_xForeignIdentityPerTurnFromNearbyWonders{"m_xForeignIdentityPerTurnFromNearbyWonders", m_syncArchive};
+    FAutoVariable<FixedPoint, CulturalIdentity> m_xDomesticIdentityPerTurnFromNearbyWonders{"m_xDomesticIdentityPerTurnFromNearbyWonders", m_syncArchive};
+    FAutoVariable<int, CulturalIdentity> m_iAlwaysLoyalCoastalHomeContinentCount{"m_iAlwaysLoyalCoastalHomeContinentCount", m_syncArchive};
+    ParentPtr<Instance> m_pkPlayer;
+
+    CulturalIdentity(int player = -1, Simulation::ArchiveSync* sync = nullptr);
+    ~CulturalIdentity();
+    CulturalIdentity(const CulturalIdentity&);
+    CulturalIdentity& operator=(const CulturalIdentity&);
+    [[nodiscard]] int ExtraCapitalPressureRadius() const;
+    [[nodiscard]] int SkipFreeCityCount() const;
+    [[nodiscard]] int AlwaysLoyalCoastalHomeContinentCount() const;
+    void ReadFields(std::istream&, int version);
+
+    // Resolved roster and map queries for the pressure calculation.
     Simulation::Identity::Int id = -1;
     bool major = true, minor = false, free_cities = false;
     Simulation::Identity::Int home_continent = -1, cultural_ally = -1;
@@ -95,13 +113,13 @@ struct CulturalIdentity : Simulation::Identity::PlayerCulturalIdentity {
     std::optional<float> free_city_factor{};  // Difficulty property 0xdaee0b65.
     Simulation::Identity::Int extra_starting_population_off_continent = 0;
 
-    void Initialize(const Instance&);
+    void Initialize(Instance*);
     void Reset();
     void Uninitialize();
     [[nodiscard]] const Instance& GetPlayer() const;
     void ChangeExtraCapitalPressureRadius(Simulation::Identity::Int delta);
-    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnForDomesticTradeRouteOrigin() const;
-    void ChangeIdentityPerTurnForTradeRouteOrigin(Simulation::Identity::Int delta_q8);
+    [[nodiscard]] FixedPoint GetIdentityPerTurnForDomesticTradeRouteOrigin() const;
+    void ChangeIdentityPerTurnForTradeRouteOrigin(FixedPoint delta);
     [[nodiscard]] Simulation::Identity::Int GetMartialLawModifier() const;
     void ChangeMartialLawModifier(Simulation::Identity::Int delta);
     [[nodiscard]] Simulation::Identity::Int GetPostCombatLocalLoyalty() const;
@@ -116,14 +134,14 @@ struct CulturalIdentity : Simulation::Identity::PlayerCulturalIdentity {
     void ChangePostPillageForeignLoyalty(Simulation::Identity::Int delta);
     [[nodiscard]] bool GetSkipFreeCityStep() const;
     void ChangeGetSkipFreeCityStep(Simulation::Identity::Int delta);
-    [[nodiscard]] Simulation::Identity::Int GetDomesticIdentityPerTurnFromNearbyGreatWorks() const;
-    void ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(Simulation::Identity::Int delta_q8);
-    [[nodiscard]] Simulation::Identity::Int GetForeignIdentityPerTurnFromNearbyGreatWorks() const;
-    void ChangeForeignIdentityPerTurnFromNearbyGreatWorks(Simulation::Identity::Int delta_q8);
-    [[nodiscard]] Simulation::Identity::Int GetDomesticIdentityPerTurnFromNearbyWonders() const;
-    void ChangeDomesticIdentityPerTurnFromNearbyWonders(Simulation::Identity::Int delta_q8);
-    [[nodiscard]] Simulation::Identity::Int GetForeignIdentityPerTurnFromNearbyWonders() const;
-    void ChangeForeignIdentityPerTurnFromNearbyWonders(Simulation::Identity::Int delta_q8);
+    [[nodiscard]] FixedPoint GetDomesticIdentityPerTurnFromNearbyGreatWorks() const;
+    void ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(FixedPoint delta);
+    [[nodiscard]] FixedPoint GetForeignIdentityPerTurnFromNearbyGreatWorks() const;
+    void ChangeForeignIdentityPerTurnFromNearbyGreatWorks(FixedPoint delta);
+    [[nodiscard]] FixedPoint GetDomesticIdentityPerTurnFromNearbyWonders() const;
+    void ChangeDomesticIdentityPerTurnFromNearbyWonders(FixedPoint delta);
+    [[nodiscard]] FixedPoint GetForeignIdentityPerTurnFromNearbyWonders() const;
+    void ChangeForeignIdentityPerTurnFromNearbyWonders(FixedPoint delta);
     [[nodiscard]] bool IsAlwaysLoyalCoastalHomeContinent() const;
     void ChangeAlwaysLoyalCoastalHomeContinentCount(Simulation::Identity::Int delta);
     [[nodiscard]] Simulation::Identity::Int GetCapitalPressureRadius(const Simulation::Identity::Rules&) const;
@@ -133,8 +151,6 @@ public:
     // XP2 declaration 0x2a6c060
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2b341e0
-    void Destruct();
 };
 
 } // namespace GameCore::Player

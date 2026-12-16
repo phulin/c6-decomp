@@ -150,8 +150,7 @@ void default_collections() {
     };
     f.game.players[0].game = &f.game;
     GameCore::Player::CulturalIdentity identity{};
-    identity.id = 0;
-    identity.parent = &f.game.players[0];
+    identity.Initialize(&f.game.players[0]);
     Identity::Context context{.map = &f.map};
     Governors::Rules rules;
     Governors::Site site{f.key.id, f.city.identity};
@@ -754,7 +753,7 @@ int main() {
     ++key.owner;
     check(improvement != ev::MakeObject(objects, key), "snapshot distinguishes previous owner");
 
-    GameCore::Player::CulturalIdentity player{.id = 0};
+    GameCore::Player::CulturalIdentity player{0};
     Identity::Context context{.map = &f.map};
     Governors::Rules governor_rules;
     GameCore::Player::Governors governors{player, context, governor_rules};
