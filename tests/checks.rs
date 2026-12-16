@@ -428,6 +428,14 @@ fn captured_economic_ai_stream() {
 
 #[test]
 #[ignore = "Requires the Linux international trade completion player record"]
+fn captured_culture_ai_stream() {
+    run(Command::new("python3")
+        .arg("tests/culture_ai_stream.py")
+        .arg(build().join("check_ai_cities")));
+}
+
+#[test]
+#[ignore = "Requires the Linux international trade completion player record"]
 fn captured_strategic_stream() {
     run(Command::new("python3")
         .arg("tests/strategic_stream.py")

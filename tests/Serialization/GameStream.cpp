@@ -3,6 +3,7 @@
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "Serialization/TradeGraphStream.hpp"
+#include "GameCore/AI/CultureAi.hpp"
 #include "Serialization/CityBuildStream.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Project.hpp"
@@ -2625,7 +2626,7 @@ struct MapHost : InstanceHost {
     struct Session : GameCore::XP2::Context::Instance {
         MapHost& fixture;
         bool religion;
-        Session(MapHost& f, bool plot_records, bool bind_religion)
+        Session(MapHost& f, bool plot_records, bool bind_religion, sqlite3* database)
             : Instance(f.stream), fixture(f), religion(bind_religion) {
             resolve = world_factory;
             resolve_game = [&f, plot_records, bind_religion](std::string_view name) -> GameCore::Game::CreateComponentFunc {
@@ -2641,7 +2642,8 @@ struct MapHost : InstanceHost {
                 }
                 return Test::GameFactory(name);
             };
-            Initialize({}, std::make_unique<EmptyGameplayDatabase>());
+            if (database) Initialize({}, std::make_unique<Database::SQLiteConnection>(database));
+            else Initialize({}, std::make_unique<EmptyGameplayDatabase>());
         }
         GameCore::Game::Instance* CreateGame() override {
             std::unique_ptr<GameCore::Game::Instance> game(GameCore::XP2::Context::Instance::CreateGame());
@@ -2656,8 +2658,8 @@ struct MapHost : InstanceHost {
     Components::Game& owner;
     GameCore::Map::Instance* tiles;
 
-    explicit MapHost(bool plot_records = false, bool religion = false)
-        : session(*this, plot_records, religion), body((session.StartupGame(), session.GetStream())),
+    explicit MapHost(bool plot_records = false, bool religion = false, sqlite3* database = nullptr)
+        : session(*this, plot_records, religion, database), body((session.StartupGame(), session.GetStream())),
           live(body.game), owner(*live.components), tiles(live.map_instance) {
         check(tiles && tiles->GetGame() == &owner && GameCore::Context::Globals::GetMap() == tiles &&
               owner.map->World() == tiles && owner.m_pkMap.get() == tiles, "registered map shares game and roster");
@@ -2880,9 +2882,13 @@ void map_reload() {
           !f.session.GetStream().map_stream, "map binding released with game");
 }
 
-void player_prefix() {
+void player_prefix(const char* path) {
+    sqlite3* raw{};
+    const int status = sqlite3_open_v2(path, &raw, 1, nullptr);
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> database(raw, sqlite3_close);
+    check(!status, "open the archived player gameplay database read-only");
     namespace def = GameCore::Definition;
-    MapHost f(false, true);
+    MapHost f(false, true, raw);
     auto& game = f.live;
     auto& slots = f.services->live_slots;
     Test::MapStreamCatalog map;
@@ -2908,34 +2914,6 @@ void player_prefix() {
                governments = keys(), policies = keys(), tiers = keys(), unit_promotions = keys(), operations = keys();
     const auto governors = keys(), governor_promotions = keys(), hero_classes = keys();
     check(roster.size() == 43 && roster.front() == 0, "expected traced player order");
-    def::RepositoryTest repo{*f.session.m_pkDefinitions};
-    for (auto hash : districts) add_definition(repo.districts, &def::District::m_DistrictTypeHash, hash);
-    const auto pseudo_yields = keys(), levels = keys(), wonders = keys();
-    for (auto hash : yields) add_definition(repo.yields, &def::Yield::m_YieldTypeHash, hash);
-    for (auto hash : pseudo_yields) add_definition(repo.pseudo_yields, &def::PseudoYield::m_PseudoYieldTypeHash, hash);
-    for (auto hash : projects) add_definition(repo.projects, &def::Project::hash, hash);
-    for (auto hash : improvements) add_definition(repo.improvements, &def::Improvement::m_ImprovementTypeHash, hash);
-    for (auto hash : features) add_definition(repo.features, &def::Feature::hash, hash);
-    for (auto hash : resources) add_definition(repo.resources, &def::Resource::hash, hash);
-    for (auto hash : levels) {
-        auto row = std::make_unique<def::CivilizationLevel>();
-        row->SetCollectionIndex(repo.levels.GetCount());
-        row->m_CivilizationLevelTypeHash = hash;
-        row->SetIsCanBuildWonders(wonders.at(row->GetCollectionIndex()));
-        repo.levels.push_back(std::move(row));
-    }
-    Hash inventory_count;
-    MessageStream::Read(std::cin, inventory_count);
-    for (Hash i = 0; i < inventory_count; ++i) {
-        std::string name;
-        MessageStream::ReadString(std::cin, name);
-        add_inventory_type(repo.inventory, name.c_str());
-    }
-    for (auto hash : units) add_definition(repo.units, &def::Unit::m_UnitTypeHash, hash);
-    for (auto hash : buildings) add_definition(repo.buildings, &def::Building::m_BuildingTypeHash, hash);
-    for (auto hash : religions) add_definition(repo.religions, &def::Religion::m_ReligionTypeHash, hash);
-    for (auto hash : beliefs) add_definition(repo.beliefs, &def::Belief::m_BeliefTypeHash, hash);
-    for (auto hash : bonuses) add_definition(repo.bonuses, &def::GovernmentBonusName::m_GovernmentBonusTypeHash, hash);
     for (auto hash : difficulties) f.config.difficulties.emplace(hash, f.config.difficulties.size());
     auto install = [](auto& rows, const auto& values) {
         rows.resize(values.size());
@@ -3112,6 +3090,7 @@ void player_prefix() {
     GameCore::AI::InfluenceMap danger;
     GameCore::AI::Planning::Manager planning;
     f.owner.global_ai = &f.global_ai;
+    GameCore::AI::CultureAi culture_ai;
     int planning_shutdowns = 0;
     game.player_lifecycle.initialize = [&](PlayerManagerKind kind, const PlayerParameters& params) {
         check(params.serialization && params.id == 0, "only the first archive player is initialized");
@@ -3128,6 +3107,8 @@ void player_prefix() {
             auto& live = stats.emplace(grant.treasury, congress, std::span<const Stats::Unit>{},
                                       std::span<const CityYields* const>{}, kinds, yields.size(), projects.size());
             live.score = &score;
+            f.global_ai.Initialize();
+            player.culture_ai = &culture_ai;
             player.ai_control = &control;
             player.influence_map = &danger;
             player.unit_planning = &planning;
@@ -3208,6 +3189,7 @@ void player_prefix() {
         records.improvements_stream = &*improved;
         records.governor_stream = &*titles;
         records.heroes_stream = &*hero_stream;
+        records.culture_ai_definitions = &f.defs;
         records.control_definitions = records.planning_definitions = records.city_ai_definitions = &f.defs;
     };
     struct Shutdown {
@@ -3217,10 +3199,10 @@ void player_prefix() {
             host.services->starting.hero_manager = nullptr;
         }
     } shutdown{f};
-    struct AfterCityManager {};
+    struct AfterCultureAi {};
     auto stop = [](PlayerPart part, auto&, const auto&) -> bool {
-        check(part == PlayerPart::culture_ai, "unexpected player component boundary");
-        throw AfterCityManager{};
+        check(part == PlayerPart::diplomatic, "unexpected player component boundary");
+        throw AfterCultureAi{};
     };
     slots.manager.read = stop;
     slots.manager.write = stop;
@@ -3243,17 +3225,17 @@ void player_prefix() {
         return pool;
     };
     // The fixture frames the Context prefix for replay. The native reader
-    // must independently reach the CultureAi boundary before the sentinel.
+    // must independently reach the Diplomatic boundary before the sentinel.
     std::string context_frame;
     MessageStream::ReadString(std::cin, context_frame);
-    check(context_frame.size() == 6089422 + 1 && context_frame.back() == '!', "Context fixture boundary");
+    check(context_frame.size() == 6191673 + 1 && context_frame.back() == '!', "Context fixture boundary");
     const auto gameplay = rng(game.gameplay), generator = rng(f.map_rng);
     for (int pass = 0; pass < 2; ++pass) {
         std::istringstream input(context_frame);
         try {
             f.session.Read(input);
             throw std::runtime_error("missing player component boundary");
-        } catch (AfterCityManager) {}
+        } catch (AfterCultureAi) {}
         check(input.get() == '!' && input.get() == EOF && f.session.IsLoading() &&
               game.PlayerCount() == 1 && game.allocation == std::vector<Id>{0}, "partial restore cursor and allocation");
         auto& player = *game.GetPlayer(0);
@@ -3296,8 +3278,18 @@ void player_prefix() {
         auto* pool = check_pool(player);
         check(pool->m_cityAis.Generation() == 0xe0000 && pool->m_cityAis.FirstFree() == 11,
               "player zero city pool generation and free list");
+        const auto& destinations = culture_ai.GetRockBandDestinations();
+        check(culture_ai.boundTo(player) && &player.GetCultureAI() == &culture_ai &&
+              culture_ai.GetCivicAnalyzers().size() == civics.size() &&
+              culture_ai.GetPolicyAnalyzers().size() == policies.size() &&
+              culture_ai.BestPolicyValue(GameCore::GovernmentSlotTypes{0}).raw == 0x199300 &&
+              destinations.size() == 3165 && destinations[0].Location() == PlotCoord{5, 0} &&
+              destinations[3164].Location() == PlotCoord{87, 65} &&
+              culture_ai.GetGreatWorkValue(GameCore::GreatWorkListIndex{0}, true).raw == 0x21d05 &&
+              culture_ai.greatWorkManager().workingGreatWorkValues().size() == 228,
+              "restored culture AI analysis, rock band destinations and Great Works");
         // The traced allocation list supplies the writer's remaining slots.
-        // No body beyond the first player's CityManager has been read.
+        // No body beyond the first player's CultureAi has been read.
         for (auto id : roster) if (id) {
             check(!game.GetPlayer(id), "unexpected restored player");
             check(!game.AllocateInstance(id)->IsInitialized(), "reserve only");
@@ -3315,9 +3307,9 @@ void player_prefix() {
         try {
             f.session.Write(output);
             throw std::runtime_error("missing player writer boundary");
-        } catch (AfterCityManager) {}
+        } catch (AfterCultureAi) {}
         for (auto id : roster) if (id) check(!game.GetPlayer(id)->IsInitialized(), "untouched continuation");
-        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through CityManager");
+        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through CultureAi");
         if (!pass) {
             check(output.view().size() + 1 == context_frame.size(), "Context writer boundary");
             std::cout << output.view();
@@ -3332,6 +3324,7 @@ void player_prefix() {
         account.governors->points = 0;
         player.EditHeroes().influence_chance.clear();
         player.encountered_units.clear();
+        culture_ai.greatWorkManager().workingGreatWorkValues().clear();
         control.priority = -1;
         pool->Find(65536)->defaultBuildValue().raw ^= 1;
         danger.bindMap(f.map).at(971) = -1;
@@ -4729,8 +4722,8 @@ int main(int argc, char** argv) try {
         archived_trade(argv[2], argv[3]);
         return 0;
     }
-    if (argc == 2 && std::string_view(argv[1]) == "--player-prefix") {
-        player_prefix();
+    if (argc == 3 && std::string_view(argv[1]) == "--player-prefix") {
+        player_prefix(argv[2]);
         return 0;
     }
     if (argc == 2 && std::string_view(argv[1]) == "--map-prefix") {

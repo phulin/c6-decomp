@@ -2,6 +2,7 @@
 
 #include "AutoVariableString.hpp"
 #include "Platform/Job.hpp"
+#include "Serialization/CultureAIStream.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/ParentPtr.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
@@ -11,6 +12,8 @@
 namespace GameCore::AI {
 
 class CultureAi_GreatWorks : public Platform::Job {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const CultureAi_GreatWorks&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, CultureAi_GreatWorks&);
     friend struct CultureLifetimeTest;
 public:
     // XP2 declaration 0x203de40

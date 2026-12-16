@@ -5,14 +5,10 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x202b690
 RockBandAnalyzer::RockBandAnalyzer() : m_analyzers(nullptr), m_isUpdated(false) {}
 
-// XP2 pending 0x202b6c0
-void RockBandAnalyzer::Initialize(std::vector<GameCore::AI::RockBandAnalysis> & analyzers, GameCore::PlayerTypes owner) {
-    /* XP2 assembly
-    0x202b6c0: mov    QWORD PTR [rdi+0x28],rsi
-    0x202b6c4: mov    DWORD PTR [rdi+0x30],edx
-    0x202b6c7: ret
-    */
-    xp2::unimplemented(0x202b6c0);
+// Linux XP2 RVA 0x202b6c0
+void RockBandAnalyzer::Initialize(RockBandAnalysis::Rows & analyzers, GameCore::PlayerTypes owner) {
+    m_analyzers = &analyzers;
+    m_owner = owner;
 }
 
 // XP2 pending 0x202b6d0

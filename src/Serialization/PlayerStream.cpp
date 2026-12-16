@@ -44,6 +44,7 @@
 
 #include "Serialization/RecycledStream.hpp"
 #include "Serialization/TradeGraphStream.hpp"
+#include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "Serialization/DiplomaticStream.hpp"
@@ -676,6 +677,12 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
             Serialization::OStream stream{out, *records.city_ai_definitions, {}};
             stream << *manager;
         }
+        else if (part == PlayerPart::culture_ai && records.culture_ai_definitions) {
+            if (!player.culture_ai || !player.culture_ai->boundTo(player))
+                throw std::invalid_argument("missing culture AI binding");
+            Serialization::OStream stream{out, *records.culture_ai_definitions, {}};
+            stream << *player.culture_ai;
+        }
         else if (part == PlayerPart::diplomatic && records.diplomatic_definitions) {
             if (!player.m_pkDiplomaticAi || player.m_pkDiplomaticAi->GetPlayer() != &player)
                 throw std::invalid_argument("diplomatic AI differs from player");
@@ -847,6 +854,12 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
                 throw std::invalid_argument("city AI manager differs from player");
             Serialization::IStream stream{in, *records.city_ai_definitions, {}};
             stream >> *manager;
+        }
+        else if (part == PlayerPart::culture_ai && records.culture_ai_definitions) {
+            if (!player.culture_ai || &GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes{player.GetID()}) != &player)
+                throw std::invalid_argument("missing culture AI binding");
+            Serialization::IStream stream{in, *records.culture_ai_definitions, {}};
+            stream >> *player.culture_ai;
         }
         else if (part == PlayerPart::diplomatic && records.diplomatic_definitions) {
             if (!player.m_pkDiplomaticAi || &GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes{player.GetID()}) != &player)

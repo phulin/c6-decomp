@@ -5,13 +5,9 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x202b600
 ResolutionAnalyzer::ResolutionAnalyzer() : m_analyzers(nullptr), m_isUpdated(false) {}
 
-// XP2 pending 0x202b630
-void ResolutionAnalyzer::Initialize(std::vector<GameCore::AI::ResolutionAnalysis> & analyzers) {
-    /* XP2 assembly
-    0x202b630: mov    QWORD PTR [rdi+0x28],rsi
-    0x202b634: ret
-    */
-    xp2::unimplemented(0x202b630);
+// Linux XP2 RVA 0x202b630
+void ResolutionAnalyzer::Initialize(ResolutionAnalysis::Rows & analyzers) {
+    m_analyzers = &analyzers;
 }
 
 // XP2 pending 0x202b640

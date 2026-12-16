@@ -50,24 +50,10 @@ AutoVariableString RockBandAnalysis::toString() const {
     xp2::unimplemented(0x202a750);
 }
 
-// XP2 pending 0x202b410
-RockBandAnalysis::RockBandAnalysis() {
-    /* XP2 assembly
-    0x202b410: push   rbx
-    0x202b411: mov    rbx,rdi
-    0x202b414: mov    DWORD PTR [rbx],0xffffffff
-    0x202b41a: lea    rdi,[rbx+0x4]
-    0x202b41e: xor    esi,esi
-    0x202b420: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x202b425: mov    QWORD PTR [rbx+0x8],0xffffffffffffffff
-    0x202b42d: mov    BYTE PTR [rbx+0x10],0x0
-    0x202b431: add    rbx,0x14
-    0x202b435: mov    rdi,rbx
-    0x202b438: pop    rbx
-    0x202b439: jmp    1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    */
-    xp2::unimplemented(0x202b410);
-}
+// Linux XP2 RVA 0x202b410
+RockBandAnalysis::RockBandAnalysis()
+    : m_player{-1}, m_baseValue{}, m_district{-1}, m_improvement{-1}, m_nationalPark(false),
+      m_location(PlotCoord::Default()), m_bestUnit(UINT32_MAX) {}
 
 // XP2 pending 0x202b440
 void RockBandAnalysis::Initialize(GameCore::PlayerTypes player, const GameCore::PlotCoord & plot, GameCore::FixedPoint baseValue, GameCore::DistrictTypes district, GameCore::ImprovementTypes improvement, bool isPark) {
@@ -101,79 +87,14 @@ void RockBandAnalysis::Initialize(GameCore::PlayerTypes player, const GameCore::
     xp2::unimplemented(0x202b440);
 }
 
-// XP2 pending 0x203dc10
-RockBandAnalysis::RockBandAnalysis(const GameCore::AI::RockBandAnalysis &) {
-    /* XP2 assembly
-    0x203dc10: push   r14
-    0x203dc12: push   rbx
-    0x203dc13: push   rax
-    0x203dc14: mov    rbx,rsi
-    0x203dc17: mov    r14,rdi
-    0x203dc1a: mov    eax,DWORD PTR [rbx]
-    0x203dc1c: mov    DWORD PTR [r14],eax
-    0x203dc1f: lea    rdi,[r14+0x4]
-    0x203dc23: lea    rsi,[rbx+0x4]
-    0x203dc27: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x203dc2c: mov    al,BYTE PTR [rbx+0x10]
-    0x203dc2f: mov    BYTE PTR [r14+0x10],al
-    0x203dc33: mov    rax,QWORD PTR [rbx+0x8]
-    0x203dc37: mov    QWORD PTR [r14+0x8],rax
-    0x203dc3b: lea    rdi,[r14+0x14]
-    0x203dc3f: lea    rsi,[rbx+0x14]
-    0x203dc43: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x203dc48: mov    eax,DWORD PTR [rbx+0x1c]
-    0x203dc4b: mov    DWORD PTR [r14+0x1c],eax
-    0x203dc4f: add    rsp,0x8
-    0x203dc53: pop    rbx
-    0x203dc54: pop    r14
-    0x203dc56: ret
-    */
-    xp2::unimplemented(0x203dc10);
-}
+// Linux XP2 RVA 0x203dc10
+RockBandAnalysis::RockBandAnalysis(const GameCore::AI::RockBandAnalysis &) = default;
 
-// XP2 pending 0x203dce0
-RockBandAnalysis::RockBandAnalysis(GameCore::AI::RockBandAnalysis &&) {
-    /* XP2 assembly
-    0x203dce0: push   r14
-    0x203dce2: push   rbx
-    0x203dce3: push   rax
-    0x203dce4: mov    rbx,rsi
-    0x203dce7: mov    r14,rdi
-    0x203dcea: mov    eax,DWORD PTR [rbx]
-    0x203dcec: mov    DWORD PTR [r14],eax
-    0x203dcef: lea    rdi,[r14+0x4]
-    0x203dcf3: lea    rsi,[rbx+0x4]
-    0x203dcf7: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x203dcfc: mov    al,BYTE PTR [rbx+0x10]
-    0x203dcff: mov    BYTE PTR [r14+0x10],al
-    0x203dd03: mov    rax,QWORD PTR [rbx+0x8]
-    0x203dd07: mov    QWORD PTR [r14+0x8],rax
-    0x203dd0b: lea    rdi,[r14+0x14]
-    0x203dd0f: lea    rsi,[rbx+0x14]
-    0x203dd13: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x203dd18: mov    eax,DWORD PTR [rbx+0x1c]
-    0x203dd1b: mov    DWORD PTR [r14+0x1c],eax
-    0x203dd1f: add    rsp,0x8
-    0x203dd23: pop    rbx
-    0x203dd24: pop    r14
-    0x203dd26: ret
-    */
-    xp2::unimplemented(0x203dce0);
-}
+// Linux XP2 RVA 0x203dce0
+RockBandAnalysis::RockBandAnalysis(GameCore::AI::RockBandAnalysis &&) = default;
 
-// XP2 pending 0x203ef70
-GameCore::PlotCoord RockBandAnalysis::Location() const {
-    /* XP2 assembly
-    0x203ef70: push   rbx
-    0x203ef71: mov    rbx,rdi
-    0x203ef74: add    rsi,0x14
-    0x203ef78: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x203ef7d: mov    rax,rbx
-    0x203ef80: pop    rbx
-    0x203ef81: ret
-    */
-    xp2::unimplemented(0x203ef70);
-}
+// Linux XP2 RVA 0x203ef70
+GameCore::PlotCoord RockBandAnalysis::Location() const { return m_location; }
 
 // XP2 pending 0x203ef90
 GameCore::FixedPoint RockBandAnalysis::BaseValue() const {

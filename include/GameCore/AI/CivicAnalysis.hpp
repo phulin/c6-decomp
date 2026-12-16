@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "Serialization/CultureAIStream.hpp"
 #include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
 
@@ -9,6 +10,8 @@ namespace GameCore::AI {
 const Game::Culture& civicRules(const Player::Instance& player);
 
 class CivicAnalysis {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const CivicAnalysis&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, CivicAnalysis&);
     friend struct ImprovementTimingTest;
 public:
     using Rows = ::Types::Vector<CivicAnalysis, ::Types::LinearAlloc::Default<1, 0>>;

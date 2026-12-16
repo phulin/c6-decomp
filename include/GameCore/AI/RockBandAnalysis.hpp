@@ -1,24 +1,25 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "Serialization/CultureAIStream.hpp"
+#include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 
 namespace GameCore::AI {
 
 class RockBandAnalysis {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const RockBandAnalysis&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, RockBandAnalysis&);
 public:
+    using Rows = ::Types::Vector<RockBandAnalysis, ::Types::LinearAlloc::Default<1, 0>>;
     // XP2 declaration 0x202a750
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x202b410
     RockBandAnalysis();
     // XP2 declaration 0x202b440
     void Initialize(GameCore::PlayerTypes player, const GameCore::PlotCoord & plot, GameCore::FixedPoint baseValue, GameCore::DistrictTypes district, GameCore::ImprovementTypes improvement, bool isPark);
-    // XP2 declaration 0x203dc10
     RockBandAnalysis(const GameCore::AI::RockBandAnalysis &);
-    // XP2 declaration 0x203dce0
     RockBandAnalysis(GameCore::AI::RockBandAnalysis &&);
-    // XP2 declaration 0x203ef70
     GameCore::PlotCoord Location() const;
     // XP2 declaration 0x203ef90
     GameCore::FixedPoint BaseValue() const;

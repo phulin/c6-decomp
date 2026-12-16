@@ -364,6 +364,8 @@ void Instance::InitializePostLoad() {
                           religious, research, control}) {
             if (step == behavior_trees && this->behavior_trees && this->behavior_trees->GetOwner() == this)
                 this->behavior_trees->InitializePostLoad();
+            else if (step == culture && culture_ai && culture_ai->boundTo(*this))
+                culture_ai->InitializePostLoad();
             else if (step == diplomatic && m_pkDiplomaticAi && GetDiplomaticAI().GetPlayer() == this)
                 GetDiplomaticAI().InitializePostLoad();
             else if (step == economic && GetCityManager() && GetEconomicAI().IsInitialized() && GetEconomicAI().m_player == this)

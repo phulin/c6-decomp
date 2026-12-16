@@ -378,6 +378,7 @@ set_source_files_properties(
     src/Serialization/BuildQueueStream.cpp
     src/Serialization/CityStream.cpp
     src/Serialization/ClimateStream.cpp
+    src/Serialization/CultureAIStream.cpp
     src/Serialization/DistrictStream.cpp
     src/Serialization/EconomicStream.cpp
     src/Serialization/GameHeroesSocietiesStream.cpp

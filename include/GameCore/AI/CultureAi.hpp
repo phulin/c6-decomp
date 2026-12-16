@@ -5,6 +5,7 @@
 #include "FAutoArchive.hpp"
 #include "FAutoVariable.hpp"
 #include "GameCore/Message/Handle.hpp"
+#include "Serialization/CultureAIStream.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/AI/BoostManager.hpp"
 #include "GameCore/AI/CivicAnalyzer.hpp"
@@ -24,6 +25,8 @@
 namespace GameCore::AI {
 
 class CultureAi {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const CultureAi&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, CultureAi&);
     friend struct ImprovementTimingTest;
     friend struct CultureLifetimeTest;
     friend class Control::CivicResearchContract;
@@ -33,6 +36,8 @@ public:
     // Policy stage for hosts that have already completed the civic and tech analyses.
     void SubmitPolicyAnalysis(GlobalAi& ai);
 private:
+    void writeState(Serialization::OStream&) const;
+    void readState(Serialization::IStream&);
     void InitArchive();
     void InitializeLists();
 public:
@@ -53,7 +58,6 @@ public:
     // Park analysis stage of DoTurnActivate, also usable with a borrowed park manager.
     void RefreshParkSpots(const Game::NationalParks& parks);
     int GetBestParkSpot() const;
-    // XP2 declaration 0x202d180
     int GetBestParkTourism() const;
     FixedPointT<8> GetGreatWorkValue(GameCore::GreatWorkListIndex gw, bool fromMe) const;
     // XP2 declaration 0x202d250
@@ -76,7 +80,6 @@ private:
     // XP2 declaration 0x2030f50
     void OnEmergencyEnds(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergency, int startingTurn);
 public:
-    // XP2 declaration 0x20310b0
     void InitializePostLoad();
     // XP2 declaration 0x2031100
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
@@ -103,12 +106,9 @@ public:
     // XP2 declaration 0x210e4c0
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredDiscussions();
     std::vector<int> & EditFavoredDiscussions();
-    // XP2 declaration 0x213d030
-    // DWARF: const Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1, 0> > & GetRockBandDestinations() const;
-    const std::vector<GameCore::AI::RockBandAnalysis> & GetRockBandDestinations() const;
+    const RockBandAnalysis::Rows & GetRockBandDestinations() const;
     GameCore::FixedPoint GetValueOfGovt(GameCore::GovernmentTypes govt) const;
     GameCore::FixedPoint BestPolicyValue(GameCore::GovernmentSlotTypes slotType) const;
-    // XP2 declaration 0x21d65a0
     bool HasNaturalist() const;
 private:
     static const int AI_GOVERNMENT_POLICIES = -1141586331;
@@ -133,8 +133,8 @@ private:
     FAutoVariable<std::vector<int>, GameCore::AI::CultureAi> m_favoredDiscussions;  // 0x1f8
     FAutoVariable<::Types::Vector<Control::Handle, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_managedContracts;  // 0x220
     FAutoVariable<BoostManager, CultureAi> m_boostManager;  // 0x248
-    FAutoVariable<std::vector<FixedPointT<8>>, GameCore::AI::CultureAi> m_congressPseudoYieldPreferences;  // 0x298
-    FAutoVariable<std::vector<FixedPointT<8>>, GameCore::AI::CultureAi> m_pseudoYieldPreferences;  // 0x2c0
+    FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_congressPseudoYieldPreferences;  // 0x298
+    FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_pseudoYieldPreferences;  // 0x2c0
     FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_bestSlotPolicyValues;  // 0x2e8
     ::FAutoVariable<eastl::vector<int>, GameCore::AI::CultureAi> m_nationalParkSpots;  // 0x310
     ::FAutoVariable<int, GameCore::AI::CultureAi> m_numNaturalists;  // 0x340
@@ -147,8 +147,8 @@ private:
     bool m_changingGovernment;  // 0x4e0
     FAutoVariable<CivicAnalysis::Rows, GameCore::AI::CultureAi> m_civicAnalyzers;  // 0x4e8
     FAutoVariable<PolicyAnalysis::Rows, GameCore::AI::CultureAi> m_policyAnalyzers;  // 0x510
-    FAutoVariable<std::vector<GameCore::AI::ResolutionAnalysis>, GameCore::AI::CultureAi> m_resolutionAnalyzers;  // 0x538
-    FAutoVariable<std::vector<GameCore::AI::RockBandAnalysis>, GameCore::AI::CultureAi> m_rockbandAnalyzers;  // 0x560
+    FAutoVariable<ResolutionAnalysis::Rows, GameCore::AI::CultureAi> m_resolutionAnalyzers;  // 0x538
+    FAutoVariable<RockBandAnalysis::Rows, GameCore::AI::CultureAi> m_rockbandAnalyzers;  // 0x560
     FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_govtValues;  // 0x588
     TreeModifierLists m_civicModifiers;  // 0x5b0
     TreeModifierLists m_governmentModifiers;  // 0x5c8

@@ -1821,6 +1821,132 @@ void militaryPolicies() {
     defs.active.effects = nullptr;
 }
 
+void cultureRecords() {
+    using namespace GameCore::Definitions;
+    using Simulation::MessageStream::Write;
+    Fixture f;
+    UnitDefinitions defs(f.game);
+    f.config.slots[0].level = init::barbarian;
+    f.config.slots[0].SetAsAI();
+    f.turns.players[0].valid = true;
+    f.game.player_to_index[0] = 0;
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.ever_alive = true;
+    player.ai_control = &f.control;
+    GameCore::AI::CultureAi culture;
+    player.culture_ai = &culture;
+    const auto resolution = defs.append(GetResolutionDefinitions(), [](auto& row) {
+        row.SetResolutionType("RESOLUTION_TEST");
+    }).GetTypeHash();
+    GameCore::AI::ResolutionAnalysis initial;
+    GameCore::AI::ResolutionAnalysis copy(initial), moved(std::move(copy));
+    moved.Initialize(GameCore::ResolutionTypes{0}, &player);
+    std::ostringstream record;
+    auto emit = [&](auto... fields) { (Write(record, fields), ...); };
+    emit(15u, 0, 0u, 1, 0, 3u, 1u, 0x10004u, -83, true);
+    emit(0u, 0u, 0u, 0u, 0u);
+    emit(1u, resolution, 2u, 0, resolution);
+    const auto scores = std::size_t(record.tellp());
+    emit(0, 0, 0, -1);
+    emit(0u, 2u);
+    const auto band = std::size_t(record.tellp());
+    for (int i : {1, 2}) emit(1u, i, -765, PlotCoord{i, 4}, -1, -1, true);
+    const auto works = std::size_t(record.tellp());
+    emit(3, 0, 2u, -39, 567, 1u, 99);
+    emit(2u, 14, 26, 1, true);
+    const auto saved = record.str();
+    auto decode = [&](const std::string& data) {
+        std::istringstream bytes(data);
+        Serialization::IStream in{bytes, f.defs, {}};
+        in >> culture;
+        check(bytes.peek() == EOF, "culture consumes exactly the nested records");
+    };
+    auto reject = [&](const std::string& data) {
+        bool failed = false;
+        try { decode(data); } catch (const std::runtime_error&) { failed = true; }
+        check(failed && !culture.boundTo(player) && (!player.player_signals ||
+              (player.GetSignals().turn_activate.Empty() && !player.GetSignals().off_turn_processing.count &&
+               !player.GetSignals().received_new_contract.GetSubscriptionCount())),
+              "malformed culture records leave no subscriptions");
+    };
+    for (std::size_t i = 0; i < saved.size(); ++i) reject(saved.substr(0, i));
+    for (std::size_t offset : {std::size_t{0}, std::size_t{4}, scores - 12, band, works, works + 4}) {
+        auto corrupt = saved;
+        corrupt[offset] = 99;
+        reject(corrupt);
+    }
+    for (int i = 0; i < 2; ++i) {
+        auto input = saved;
+        input[scores] = 21;
+        input[scores + 4] = 22;
+        decode(input);
+        const auto& bands = culture.GetRockBandDestinations();
+        check(bands.size() == 2, "both rock band rows restored");
+        const auto firstBand = bands[0];
+        check(firstBand.Location() == PlotCoord{1, 4} &&
+              bands[1].Location() == PlotCoord{2, 4} && culture.GetBestParkSpot() == 14 && culture.HasNaturalist() &&
+              culture.GetGreatWorkValue(GameCore::GreatWorkListIndex{0}, true).raw == -39 &&
+              culture.greatWorkManager().workingGreatWorkValues()[0].raw == 99 &&
+              player.GetSignals().off_turn_processing.GetSubscriptionCount() == 1 &&
+              !f.gameplay.calls && !f.map_random.calls, "restored culture binds one live barbarian receiver");
+        std::ostringstream bytes;
+        Serialization::OStream out{bytes, f.defs, {}};
+        out << culture;
+        check(bytes.str() == saved, "resolution initialization clears scores and preserves surrounding lists");
+    }
+    culture.Uninitialize();
+    player.culture_ai = nullptr;
+    player.ai_control = nullptr;
+}
+
+void capturedCulture(const char* path) {
+    sqlite3* raw{};
+    check(!sqlite3_open_v2(path, &raw, 1, nullptr), "open culture gameplay catalog read-only");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    UnitDefinitions::Restore restore;
+    auto fixture = std::make_unique<Test::DefinitionContext>();
+    fixture->context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
+    fixture->context.LoadCatalogs();
+    GameCore::Game::Instance active;
+    active.global_ai = &fixture->global_ai;
+    GameCore::Context::Globals::ms_pkCurrentGame = &active;
+    fixture->global_ai.Initialize();
+    auto& game = fixture->game;
+    game.config.slots[63].civilization = GameCore::Utilities::MakeHash("CIVILIZATION_BARBARIAN");
+    game.config.slots[63].level = init::barbarian;
+    game.turn_state(63).valid = true;
+    auto& player = game.players[63];
+    player.game = &game;
+    player.id = 63;
+    player.ever_alive = true;
+    GameCore::AI::Control::Manager control;
+    player.ai_control = &control;
+    GameCore::AI::CultureAi ai;
+    player.culture_ai = &ai;
+    GameCore::AI::ValueManager values{};
+    Serialization::IStream in{std::cin, values, {}};
+    Serialization::OStream out{std::cout, values, {}};
+    for (int i = 0; i < 4; ++i) {
+        in >> ai;
+        ai.InitializePostLoad();
+        check(ai.boundTo(player) && !ai.HasAnalyzedCivicTree() && !ai.HasAnalyzedPolicyTree() &&
+              ai.GetCivicAnalyzers().size() == 61 && ai.GetPolicyAnalyzers().size() == 140 &&
+              ai.GetGovernmentAnalyzers().size() == 13 &&
+              ai.BestPolicyValue(GameCore::GovernmentSlotTypes{0}).raw == (i % 2 ? -256 : 0) &&
+              ai.GetValueOfGovt(GameCore::GovernmentTypes{0}).raw == (i % 2 ? -50 : 0) &&
+              player.GetSignals().off_turn_processing.GetSubscriptionCount() == 1 &&
+              player.GetSignals().received_new_contract.GetSubscriptionCount() == 1 &&
+              !fixture->gameplay.calls && !fixture->map.calls, "barbarian culture caches and subscriptions");
+        out << ai;
+    }
+    check(std::cin.peek() == EOF, "culture stops before Diplomatic");
+    ai.Uninitialize();
+    check(player.GetSignals().turn_activate.Empty() && !player.GetSignals().off_turn_processing.count,
+          "loaded culture listeners disconnect");
+}
+
 void cultureTurns() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -1829,7 +1955,8 @@ void cultureTurns() {
     using GameCore::GovernmentTypes;
     using GameCore::PolicyTypes;
     using GameCore::FixedPoint;
-    UnitDefinitions definitions;
+    Fixture f;
+    UnitDefinitions definitions(f.game);
     auto& global = definitions.catalog.global_ai;
     global.m_defaultAiDiscount = 0;
     global.m_eState = InitializationState::INITIALIZED;
@@ -1842,7 +1969,6 @@ void cultureTurns() {
     warrior.SetUnitType("UNIT_WARRIOR");
     warrior.SetIsCanTrain(true);
     warrior.SetCombat(20);
-    Fixture f;
     MinorCityCenter city(f);
     for (int cost : {4, 2}) {
         auto& row = definitions.append(GetTechnologyDefinitions());
@@ -1853,28 +1979,34 @@ void cultureTurns() {
         f.techs.nodes.emplace_back(GameCore::TechTypes{static_cast<int>(row.GetCollectionIndex())}, true, -1);
     }
     for (int cost : {4, 6, 2, 5}) {
-        auto& row = definitions.append(GetCivicDefinitions());
+        auto& row = definitions.append(GetCivicDefinitions(), [cost](auto& entry) {
+            entry.SetCivicType(("CIVIC_TEST_" + std::to_string(cost)).c_str());
+        });
         row.SetCost(cost);
         row.SetEraReference(1);
         f.culture.definitions.push_back(row);
         f.culture.nodes.emplace_back(GameCore::CivicTypes{static_cast<int>(row.GetCollectionIndex())}, true, -1);
     }
     f.culture.nodes[3].m_vPrereqs = {GameCore::CivicTypes{1}};
-    definitions.append(GetGovernmentSlotDefinitions());
-    auto& wildcard = definitions.append(GetGovernmentSlotDefinitions());
+    auto addSlot = [&](const char* name) -> auto& {
+        return definitions.append(GetGovernmentSlotDefinitions(), [name](auto& row) { row.SetGovernmentSlotType(name); });
+    };
+    addSlot("SLOT_TEST");
+    auto& wildcard = addSlot("SLOT_ANY");
     wildcard.SetIsAllowsAnyPolicy(true);
-    definitions.append(GetGovernmentSlotDefinitions()); // No matching card.
+    addSlot("SLOT_UNUSED");
     GameCore::Definition::Government_SlotCount wildSlots;
     wildSlots.SetNumSlots(3);
     wildSlots.SetSlotReference(&wildcard);
-    auto& government = definitions.append(GetGovernmentDefinitions());
+    auto& government = definitions.append(GetGovernmentDefinitions(), [](auto& row) {
+        row.SetGovernmentType("GOVERNMENT_TEST");
+    });
     government.slots.push_back(&wildSlots);
     f.policies.governments.resize(1);
     f.policies.allows_any = {false, true, false};
     for (int chronology : {0, 3, 5, 7}) definitions.append(GetEraDefinitions()).SetChronologyIndex(chronology);
     auto addCard = [&](const char* name, int slot, int civic) {
-        auto& card = definitions.append(GetPolicyDefinitions());
-        card.SetPolicyType(name);
+        auto& card = definitions.append(GetPolicyDefinitions(), [name](auto& row) { row.SetPolicyType(name); });
         card.SetSlotReference(GetGovernmentSlotDefinitions().At(slot));
         if (civic >= 0) card.SetPrereqCivicReference(GetCivicDefinitions().At(civic));
         f.policies.policies.push_back({slot, civic});
@@ -2008,6 +2140,28 @@ void cultureTurns() {
     auto handle = request->Initialize(CivicTypes{2}, 3, 2000, GameCore::PlayerTypes{0});
     scheduler.SubmitContract(handle);
     check(handle->GetProgress() == Progress::CP_ACCEPTED, "culture accepts an unowned goal");
+    culture.greatWorkManager().workingGreatWorkValues().push_back(FixedPoint::FromRaw(-117));
+    const auto saveCulture = [&] {
+        std::ostringstream bytes;
+        Serialization::OStream out{bytes, f.defs, {}};
+        out << culture;
+        return bytes.str();
+    };
+    const auto savedCulture = saveCulture();
+    const int handles = request->m_numHandles;
+    for (int pass = 0; pass < 2; ++pass) {
+        std::istringstream bytes(savedCulture);
+        Serialization::IStream in{bytes, f.defs, {}};
+        in >> culture;
+        check(bytes.peek() == EOF && saveCulture() == savedCulture && request->m_numHandles == handles - 1 &&
+              !culture.HasAnalyzedCivicTree() && !culture.HasAnalyzedPolicyTree() &&
+              culture.GetValueOfPolicy(PolicyTypes{2}) == FixedPoint{250} &&
+              signals.off_turn_processing.GetSubscriptionCount() == 4 && !f.gameplay.calls,
+              "culture reload restores scores and pending contracts, and resets both analysis jobs");
+        culture.InitializePostLoad();
+        culture.InitializePostLoad();
+        check(request->m_numHandles == handles, "culture post-load subscribes exactly once to the live contract");
+    }
     std::vector<int> order;
     auto observer = signals.turn_activate.SubscribeHandle([&](int priority, bool firstActivation) {
         if (firstActivation) order.push_back(civics.GetProgressingCivic());
@@ -2019,6 +2173,8 @@ void cultureTurns() {
     });
     scheduler.DoTurnActivate(true, f.gameplay);
     observer.Unsubscribe();
+    check(culture.GetGreatWorkValue(GameCore::GreatWorkListIndex{0}, true).raw == -117,
+          "first city-state activation publishes the restored working Great Work value");
     check(culture.GetValueOfGovt(GovernmentTypes{0}) == FixedPoint{} &&
           culture.BestPolicyValue(GovernmentSlotTypes{0}) == FixedPoint{} &&
           culture.BestPolicyValue(GovernmentSlotTypes{1}) == FixedPoint{250} &&
@@ -2110,6 +2266,9 @@ void cultureTurns() {
 
     slot.level = init::free_cities;
     player.InitializeAiSystems();
+    std::istringstream freeCityBytes(saveCulture());
+    Serialization::IStream freeCityInput{freeCityBytes, f.defs, {}};
+    freeCityInput >> culture;
     scheduler.BeginTurn();
     scheduler.DoTurnActivate(true, f.gameplay);
     check(civics.queue == std::vector<int>{1} && f.gameplay.calls == 1 && f.gameplay.seed == 12345,
@@ -7464,11 +7623,21 @@ void cityBuildStream() {
     init::PlayerRecords::Goodies goodies;
     init::PlayerRecords records{*player.EditFormations(), goodies, bonuses};
     records.control_definitions = records.city_ai_definitions = &f.defs;
+    GameCore::AI::CultureAi culture;
+    player.culture_ai = &culture;
+    culture.Initialize(&player);
+    culture.greatWorkManager().workingGreatWorkValues().push_back(FixedPointT<8>::FromRaw(813));
+    culture.greatWorkManager().DoTurnActivate();
+    records.culture_ai_definitions = &f.defs;
     std::stringstream wire;
     auto external = [](init::PlayerPart part, auto&, auto&) {
-        return part != init::PlayerPart::control && part != init::PlayerPart::city_manager;
+        return part != init::PlayerPart::control && part != init::PlayerPart::city_manager &&
+               part != init::PlayerPart::culture_ai;
     };
     stream.WritePlayer(wire, player, records, external);
+    culture.Uninitialize();
+    culture.greatWorkManager().workingGreatWorkValues().clear();
+    culture.greatWorkManager().DoTurnActivate();
     stream.ReadPlayer(wire, player, records, external);
     restored = manager.Find(1);
     auto* loaded = f.control.FindContract(1);
@@ -7485,6 +7654,11 @@ void cityBuildStream() {
     f.game.player_lifecycle.post_load = {};
     check(linked && std::as_const(restored->contracts()[0]).get() == loaded &&
           !std::as_const(restored->contracts()[1]).get(), "strategic load reattaches city requests before religious AI");
+    check(culture.boundTo(player) && culture.GetGreatWorkValue(GameCore::GreatWorkListIndex{0}, true).raw == 813 &&
+          player.GetSignals().received_new_contract.GetSubscriptionCount() == 2,
+          "player v47 restores culture after the city manager, one contract listener each");
+    culture.Uninitialize();
+    player.culture_ai = nullptr;
     auto* next = manager.Create();
     check(next->GetComponentID().GetID() == 0x40002, "next city uses saved generation and free-list head");
     manager.Destroy(next);
@@ -12703,7 +12877,8 @@ void cityDefense() {
             GameCore::Context::Globals::ms_pkCurrentGame = game;
         }
     } restore;
-    Test::DefinitionContext definitions;
+    Fixture f;
+    Test::DefinitionContext definitions(f.game);
     definitions.context.m_pkDefinitions = std::make_unique<Repository>();
     auto& repository = *definitions.context.m_pkDefinitions;
     auto& weights = const_cast<PseudoYieldCollection&>(repository.GetPseudoYieldDefinitions());
@@ -12723,7 +12898,6 @@ void cityDefense() {
     auto info = std::make_unique<UnitAiInfo>();
     info->SetUnitAiTypeReference(&role);
     infos.push_back(std::move(info));
-    Fixture f;
     for (int combat : {25, 5}) {
         auto row = std::make_unique<GameCore::Definition::Unit>();
         row->SetCollectionIndex(types.size());
@@ -12928,10 +13102,10 @@ void cityDefense() {
           "default roles use resolved AI tags");
     GameCore::AI::CultureAi culture;
     player.culture_ai = &culture;
-    culture.BindAnalysis(player, {});
+    culture.Initialize(&player);
     GameCore::Game::NationalParks parks{builder};
     tied.park_charges = 1;
-    check(culture.GetBestParkSpot() == -1, "no reserved national park");
+    check(culture.GetBestParkSpot() == -1 && !culture.GetBestParkTourism() && !culture.HasNaturalist(), "no reserved national park");
     strong.SetAiController(123);
     a.CalculateDefendersNeeded();
     check(!a.DefendersNeeded() && tied.ai_type == 4 && weak.ai_type == 4 &&
@@ -12956,6 +13130,23 @@ void cityDefense() {
     culture.RefreshParkSpots(parks);
     check(culture.GetBestParkSpot() == f.map.GetPlotIndex(4, 2),
           "ascending tourism order reverses the two park candidates returned in descending appeal order");
+    std::stringstream parkRecord;
+    Serialization::OStream parkOutput{parkRecord, f.defs, {}};
+    parkOutput << culture;
+    culture.Uninitialize();
+    check(culture.GetBestParkSpot() == -1, "teardown cleared the prior park plan");
+    Serialization::IStream parkInput{parkRecord, f.defs, {}};
+    parkInput >> culture;
+    {
+        Components::Context context;
+        Components::Game registry{context, {}};
+        registry.national_parks_index = 0;
+        registry.AddComponent(GameCore::Game::NationalParks::CreateComponent(builder), "GameNationalParks");
+        f.game.components = &registry;
+        check(culture.GetBestParkSpot() == f.map.GetPlotIndex(4, 2) && culture.GetBestParkTourism() == 8,
+              "NPC defense reads the restored park plan and live tourism");
+        f.game.components = nullptr;
+    }
     tied.SetAiController(111);
     weak.park_charges = 1;
     a.CalculateDefendersNeeded();
@@ -12982,6 +13173,7 @@ void cityDefense() {
     targets.Uninitialize();
     f.game.map_instance = nullptr;
     f.game.visibility = nullptr;
+    culture.Uninitialize();
     player.culture_ai = nullptr;
     player.external_targets = nullptr;
     player.ai_control = nullptr;
@@ -14364,6 +14556,10 @@ int main(int argc, char** argv) {
         GameCore::AI::StrategicLifetimeTest::capturedEconomicAI(argv[2]);
         return 0;
     }
+    if (argc == 3 && std::string_view(argv[1]) == "--captured-culture") {
+        capturedCulture(argv[2]);
+        return 0;
+    }
     if (argc == 3 && std::string_view(argv[1]) == "--captured-strategy") {
         GameCore::AI::StrategicLifetimeTest::capturedStrategy(argv[2]);
         return 0;
@@ -14391,6 +14587,7 @@ int main(int argc, char** argv) {
     treeJobs();
     militaryPolicies();
     strategicUnitPolicies();
+    cultureRecords();
     cultureTurns();
     harvestValues();
     luxuryValues();

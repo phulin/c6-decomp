@@ -1077,7 +1077,7 @@ void CultureAi::InitializeLists() {
     auto* player = m_player.edit();
     const auto& slot = player->game->config.GetPlayerConfiguration(player->GetID());
     const bool barbarian = slot.level == Simulation::Initialization::barbarian;
-    if (player->culture_ai == this && (slot.IsMinor() || barbarian || player->IsFreeCities(player->game->config))) {
+    if (player->culture_ai == this && !slot.IsHuman() && (slot.IsMinor() || barbarian || player->IsFreeCities(player->game->config))) {
         if (auto* control = player->ai_control) {
             control->owner = player;
             control->players = player->game->player_view.storage;
@@ -1115,6 +1115,9 @@ void CultureAi::InitializeLists() {
         }
     }
     m_boostManager.m_value.Initialize(player, 3);
+    const auto pseudoYields = Definitions::GetPseudoYieldDefinitions().GetCount();
+    m_congressPseudoYieldPreferences.m_value.assign(pseudoYields, FixedPoint{0});
+    m_pseudoYieldPreferences.m_value.assign(pseudoYields, FixedPoint{0});
     const auto& civics = Definitions::GetCivicDefinitions();
     m_favoredCivics.m_value.assign(civics.GetCount(), false);
     if (GlobalAi::HasAiPersonality(player)) {
@@ -1132,6 +1135,9 @@ void CultureAi::InitializeLists() {
     const auto& policies = Definitions::GetPolicyDefinitions();
     auto& policyRows = m_policyAnalyzers.m_value;
     policyRows.assign(policies.GetCount(), PolicyAnalysis{});
+    const auto& resolutions = Definitions::GetResolutionDefinitions();
+    auto& resolutionRows = m_resolutionAnalyzers.m_value;
+    resolutionRows.assign(resolutions.GetCount(), ResolutionAnalysis{});
     const auto& governments = Definitions::GetGovernmentDefinitions();
     m_govtValues.m_value.assign(governments.GetCount(), FixedPoint{0});
     for (unsigned i = 0; i < civics.GetCount(); ++i)
@@ -1139,6 +1145,9 @@ void CultureAi::InitializeLists() {
 
     for (unsigned i = 0; i < policies.GetCount(); ++i)
         policyRows[i].Initialize(PolicyTypes{static_cast<int>(i)}, player);
+
+    for (unsigned i = 0; i < resolutions.GetCount(); ++i)
+        resolutionRows[i].Initialize(ResolutionTypes{static_cast<int>(i)}, player);
 
     using GameEffects::DatabaseUtility;
     m_governmentModifiers.reserve(governments.GetCount());
@@ -1155,6 +1164,8 @@ void CultureAi::InitializeLists() {
         Simulation::AICities::AppendTreeModifiers(m_civicModifiers, civicQuery, civic->GetCivicType());
     m_threadedCivicAnalyzer.Initialize(rows);
     m_threadedPolicyAnalyzer.Initialize(m_policyAnalyzers.m_value);
+    m_threadedResolutionAnalyzer.Initialize(resolutionRows);
+    m_threadedRockbandAnalyzer.Initialize(m_rockbandAnalyzers.m_value, PlayerTypes{player->GetID()});
 }
 
 // Linux XP2 RVA 0x202b230
@@ -2135,36 +2146,14 @@ int CultureAi::GetBestParkSpot() const {
     return spots.empty() ? -1 : spots.at(0);
 }
 
-// XP2 pending 0x202d180
+// Linux XP2 RVA 0x202d180
 int CultureAi::GetBestParkTourism() const {
-    /* XP2 assembly
-    0x202d180: push   r14
-    0x202d182: push   rbx
-    0x202d183: push   rax
-    0x202d184: mov    rbx,rdi
-    0x202d187: add    rbx,0x320
-    0x202d18e: mov    rdi,rbx
-    0x202d191: call   1ed8bc0 <eastl::vector<int, eastl::allocator>::size() const@plt>
-    0x202d196: test   eax,eax
-    0x202d198: je     202d1bd
-    0x202d19a: call   1f04e80 <GameCore::Game::NationalParks::Get()@plt>
-    0x202d19f: mov    r14,rax
-    0x202d1a2: xor    esi,esi
-    0x202d1a4: mov    rdi,rbx
-    0x202d1a7: call   1ee5c40 <eastl::vector<int, eastl::allocator>::at(unsigned int) const@plt>
-    0x202d1ac: mov    esi,DWORD PTR [rax]
-    0x202d1ae: mov    rdi,r14
-    0x202d1b1: add    rsp,0x8
-    0x202d1b5: pop    rbx
-    0x202d1b6: pop    r14
-    0x202d1b8: jmp    1fb1af0 <GameCore::Game::NationalParks::GetTourismFromParkAt(int) const@plt>
-    0x202d1bd: xor    eax,eax
-    0x202d1bf: add    rsp,0x8
-    0x202d1c3: pop    rbx
-    0x202d1c4: pop    r14
-    0x202d1c6: ret
-    */
-    xp2::unimplemented(0x202d180);
+    const auto& spots = m_nationalParkSpots.m_value;
+    if (spots.empty()) return 0;
+    const auto* game = m_player->game;
+    const auto* parks = game && game->components ? Game::NationalParks::Get(*game->components) : nullptr;
+    if (!parks) throw std::logic_error("park tourism requires NationalParks");
+    return parks->GetTourismFromParkAt(spots.at(0));
 }
 
 // Linux XP2 RVA 0x202d1d0
@@ -6209,35 +6198,9 @@ void CultureAi::OnEmergencyEnds(GameCore::PlayerTypes target, GameCore::Emergenc
     xp2::unimplemented(0x2030f50);
 }
 
-// XP2 pending 0x20310b0
+// Linux XP2 RVA 0x20310b0
 void CultureAi::InitializePostLoad() {
-    /* XP2 assembly
-    0x20310b0: push   r14
-    0x20310b2: push   rbx
-    0x20310b3: push   rax
-    0x20310b4: add    rdi,0x220
-    0x20310bb: call   1f5f3a0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x20310c0: mov    r14,rax
-    0x20310c3: mov    rdi,r14
-    0x20310c6: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x20310cb: mov    rbx,rax
-    0x20310ce: mov    rdi,r14
-    0x20310d1: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x20310d6: mov    r14,rax
-    0x20310d9: cmp    rbx,r14
-    0x20310dc: je     20310f1
-    0x20310de: xchg   ax,ax
-    0x20310e0: mov    rdi,rbx
-    0x20310e3: call   1e08150 <GameCore::AI::Control::Handle::InitializePostLoad()@plt>
-    0x20310e8: add    rbx,0x10
-    0x20310ec: cmp    r14,rbx
-    0x20310ef: jne    20310e0
-    0x20310f1: add    rsp,0x8
-    0x20310f5: pop    rbx
-    0x20310f6: pop    r14
-    0x20310f8: ret
-    */
-    xp2::unimplemented(0x20310b0);
+    for (auto& handle : m_managedContracts.edit()) handle.InitializePostLoad();
 }
 
 // XP2 pending 0x2031100
@@ -6644,14 +6607,8 @@ std::vector<int> & CultureAi::EditFavoredDiscussions() {
     xp2::unimplemented(0x210e4c0);
 }
 
-// XP2 pending 0x213d030
-const std::vector<GameCore::AI::RockBandAnalysis> & CultureAi::GetRockBandDestinations() const {
-    /* XP2 assembly
-    0x213d030: lea    rax,[rdi+0x570]
-    0x213d037: ret
-    */
-    xp2::unimplemented(0x213d030);
-}
+// Linux XP2 RVA 0x213d030
+const RockBandAnalysis::Rows & CultureAi::GetRockBandDestinations() const { return m_rockbandAnalyzers.m_value; }
 
 // Linux XP2 RVA 0x21d5580
 GameCore::FixedPoint CultureAi::GetValueOfGovt(GameCore::GovernmentTypes govt) const {
@@ -6665,14 +6622,9 @@ GameCore::FixedPoint CultureAi::BestPolicyValue(GameCore::GovernmentSlotTypes sl
     return m_bestSlotPolicyValues.m_value[index];
 }
 
-// XP2 pending 0x21d65a0
+// Linux XP2 RVA 0x21d65a0
 bool CultureAi::HasNaturalist() const {
-    /* XP2 assembly
-    0x21d65a0: cmp    DWORD PTR [rdi+0x350],0x0
-    0x21d65a7: setg   al
-    0x21d65aa: ret
-    */
-    xp2::unimplemented(0x21d65a0);
+    return m_numNaturalists.m_value > 0;
 }
 
 CultureAi_GreatWorks& CultureAi::greatWorkManager() { return m_greatWorkManager.m_value; }

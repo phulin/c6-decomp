@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "Serialization/CultureAIStream.hpp"
 #include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
 #include "Platform/Job.hpp"
@@ -8,6 +9,8 @@
 namespace GameCore::AI {
 
 class PolicyAnalysis : public Platform::Job {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const PolicyAnalysis&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, PolicyAnalysis&);
 public:
     using Rows = ::Types::Vector<PolicyAnalysis, ::Types::LinearAlloc::Default<1, 0>>;
 

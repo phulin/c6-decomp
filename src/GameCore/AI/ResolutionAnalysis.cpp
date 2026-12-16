@@ -1,40 +1,20 @@
 #include "GameCore/AI/ResolutionAnalysis.hpp"
 
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x2028af0
+// Linux XP2 RVA 0x2028af0
 void ResolutionAnalysis::Initialize(GameCore::ResolutionTypes resolution, const GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x2028af0: push   rbp
-    0x2028af1: push   r14
-    0x2028af3: push   rbx
-    0x2028af4: mov    r14,rdx
-    0x2028af7: mov    ebp,esi
-    0x2028af9: mov    rbx,rdi
-    0x2028afc: cmp    ebp,0xffffffff
-    0x2028aff: je     2028b10
-    0x2028b01: call   1e62050 <GameCore::Definitions::GetResolutionDefinitions()@plt>
-    0x2028b06: mov    rdi,rax
-    0x2028b09: mov    esi,ebp
-    0x2028b0b: call   1ef09f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resolution>::At(unsigned int) const@plt>
-    0x2028b10: mov    DWORD PTR [rbx],ebp
-    0x2028b12: mov    QWORD PTR [rbx+0x8],r14
-    0x2028b16: lea    rdi,[rbx+0x10]
-    0x2028b1a: xor    esi,esi
-    0x2028b1c: call   1f3afa0 <FixedPointT<8u>::operator=(int)@plt>
-    0x2028b21: mov    DWORD PTR [rbx+0x14],0xffffffff
-    0x2028b28: lea    rdi,[rbx+0x18]
-    0x2028b2c: xor    esi,esi
-    0x2028b2e: call   1f3afa0 <FixedPointT<8u>::operator=(int)@plt>
-    0x2028b33: add    rbx,0x1c
-    0x2028b37: xor    esi,esi
-    0x2028b39: mov    rdi,rbx
-    0x2028b3c: pop    rbx
-    0x2028b3d: pop    r14
-    0x2028b3f: pop    rbp
-    0x2028b40: jmp    1f3afa0 <FixedPointT<8u>::operator=(int)@plt>
-    */
-    xp2::unimplemented(0x2028af0);
+    if (resolution != ResolutionTypes{-1})
+        (void)Definitions::GetResolutionDefinitions().At(unsigned(resolution));
+    m_resolution = resolution;
+    m_player = player;
+    m_value = 0;
+    m_bestOption = -1;
+    m_optionOneValue = 0;
+    m_optionTwoValue = 0;
 }
 
 // XP2 pending 0x202a6a0
@@ -73,28 +53,10 @@ AutoVariableString ResolutionAnalysis::toString() const {
     xp2::unimplemented(0x202a6a0);
 }
 
-// XP2 pending 0x202b270
-ResolutionAnalysis::ResolutionAnalysis() {
-    /* XP2 assembly
-    0x202b270: push   rbx
-    0x202b271: mov    rbx,rdi
-    0x202b274: mov    DWORD PTR [rbx],0xffffffff
-    0x202b27a: mov    QWORD PTR [rbx+0x8],0x0
-    0x202b282: lea    rdi,[rbx+0x10]
-    0x202b286: mov    esi,0xffffffff
-    0x202b28b: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x202b290: mov    DWORD PTR [rbx+0x14],0xffffffff
-    0x202b297: lea    rdi,[rbx+0x18]
-    0x202b29b: xor    esi,esi
-    0x202b29d: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x202b2a2: add    rbx,0x1c
-    0x202b2a6: xor    esi,esi
-    0x202b2a8: mov    rdi,rbx
-    0x202b2ab: pop    rbx
-    0x202b2ac: jmp    1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    */
-    xp2::unimplemented(0x202b270);
-}
+// Linux XP2 RVA 0x202b270
+ResolutionAnalysis::ResolutionAnalysis()
+    : m_resolution{-1}, m_player(nullptr), m_value(-1), m_bestOption(-1),
+      m_optionOneValue{}, m_optionTwoValue{} {}
 
 // XP2 pending 0x202b2c0
 void ResolutionAnalysis::Execute() {
@@ -254,64 +216,10 @@ GameCore::AI::ResolutionAnalysis & ResolutionAnalysis::operator=(const GameCore:
     xp2::unimplemented(0x203d650);
 }
 
-// XP2 pending 0x204a100
-ResolutionAnalysis::ResolutionAnalysis(GameCore::AI::ResolutionAnalysis &&) {
-    /* XP2 assembly
-    0x204a100: push   r14
-    0x204a102: push   rbx
-    0x204a103: push   rax
-    0x204a104: mov    r14,rsi
-    0x204a107: mov    rbx,rdi
-    0x204a10a: movups xmm0,XMMWORD PTR [r14]
-    0x204a10e: movups XMMWORD PTR [rbx],xmm0
-    0x204a111: lea    rdi,[rbx+0x10]
-    0x204a115: lea    rsi,[r14+0x10]
-    0x204a119: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x204a11e: mov    eax,DWORD PTR [r14+0x14]
-    0x204a122: mov    DWORD PTR [rbx+0x14],eax
-    0x204a125: lea    rdi,[rbx+0x18]
-    0x204a129: lea    rsi,[r14+0x18]
-    0x204a12d: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x204a132: add    rbx,0x1c
-    0x204a136: add    r14,0x1c
-    0x204a13a: mov    rdi,rbx
-    0x204a13d: mov    rsi,r14
-    0x204a140: add    rsp,0x8
-    0x204a144: pop    rbx
-    0x204a145: pop    r14
-    0x204a147: jmp    1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x204a100);
-}
+// Linux XP2 RVA 0x204a100
+ResolutionAnalysis::ResolutionAnalysis(GameCore::AI::ResolutionAnalysis &&) = default;
 
-// XP2 pending 0x20526b0
-ResolutionAnalysis::ResolutionAnalysis(const GameCore::AI::ResolutionAnalysis &) {
-    /* XP2 assembly
-    0x20526b0: push   r14
-    0x20526b2: push   rbx
-    0x20526b3: push   rax
-    0x20526b4: mov    r14,rsi
-    0x20526b7: mov    rbx,rdi
-    0x20526ba: movups xmm0,XMMWORD PTR [r14]
-    0x20526be: movups XMMWORD PTR [rbx],xmm0
-    0x20526c1: lea    rdi,[rbx+0x10]
-    0x20526c5: lea    rsi,[r14+0x10]
-    0x20526c9: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20526ce: mov    eax,DWORD PTR [r14+0x14]
-    0x20526d2: mov    DWORD PTR [rbx+0x14],eax
-    0x20526d5: lea    rdi,[rbx+0x18]
-    0x20526d9: lea    rsi,[r14+0x18]
-    0x20526dd: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20526e2: add    rbx,0x1c
-    0x20526e6: add    r14,0x1c
-    0x20526ea: mov    rdi,rbx
-    0x20526ed: mov    rsi,r14
-    0x20526f0: add    rsp,0x8
-    0x20526f4: pop    rbx
-    0x20526f5: pop    r14
-    0x20526f7: jmp    1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x20526b0);
-}
+// Linux XP2 RVA 0x20526b0
+ResolutionAnalysis::ResolutionAnalysis(const GameCore::AI::ResolutionAnalysis &) = default;
 
 } // namespace GameCore::AI

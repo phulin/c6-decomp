@@ -1,18 +1,21 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "Serialization/CultureAIStream.hpp"
+#include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 
 namespace GameCore::AI {
 
 class ResolutionAnalysis {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const ResolutionAnalysis&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, ResolutionAnalysis&);
 public:
-    // XP2 declaration 0x2028af0
+    using Rows = ::Types::Vector<ResolutionAnalysis, ::Types::LinearAlloc::Default<1, 0>>;
     void Initialize(GameCore::ResolutionTypes resolution, const GameCore::Player::Instance * player);
     // XP2 declaration 0x202a6a0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x202b270
     ResolutionAnalysis();
     // XP2 declaration 0x202b2c0
     void Execute();
@@ -22,9 +25,7 @@ public:
     int BestOption() const;
     // XP2 declaration 0x203d650
     GameCore::AI::ResolutionAnalysis & operator=(const GameCore::AI::ResolutionAnalysis &);
-    // XP2 declaration 0x204a100
     ResolutionAnalysis(GameCore::AI::ResolutionAnalysis &&);
-    // XP2 declaration 0x20526b0
     ResolutionAnalysis(const GameCore::AI::ResolutionAnalysis &);
 private:
     GameCore::ResolutionTypes m_resolution;  // 0x0
