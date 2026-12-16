@@ -35,7 +35,7 @@ enum class RestoreStep {
     uninitialize_analysis, destroy_effects, uninitialize_summary, uninitialize_diplomacy,
     uninitialize_messages, uninitialize_operations, uninitialize_combat,
     uninitialize_trade_movement, uninitialize_formation_movement, uninitialize_map,
-    uninitialize_rules, clear_keyed_parameters, outgoing_visibility, resolve_free_cities,
+    uninitialize_rules, clear_keyed_parameters, outgoing_visibility,
     plot_yields, valid_domains, district_domains, yield_monitor, techs, culture,
     heroes, analysis, rules, barbarians, global_ai, startup_scripts,
     startup_achievements, startup_summary

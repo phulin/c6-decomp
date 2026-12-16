@@ -172,18 +172,13 @@ const Map::Stream* live_map(const GameStream& stream, const GameCore::Map::Insta
     return stream.map_stream;
 }
 
-// Migrations only change the presence of these records. Earlier games
-// additionally store Religion after Quests instead of before the players.
-struct Section { GameRecord record; Id since = INT32_MIN; };
+constexpr Id game_version = 22;
 using R = GameRecord;
-constexpr Section after_random[] = {
-    {R::trade}, {R::great_people}, {R::quests}, {R::emergencies, 13}
-};
-constexpr Section before_pause[] = {
-    {R::climate, 18}, {R::random_events, 18}, {R::national_parks, 8}, {R::stats, 3}, {R::history, 3},
-    {R::eras, 12}, {R::archaeology, 4}, {R::pairings}, {R::relations}, {R::gossip}, {R::names, 6},
-    {R::congress, 19}, {R::fallout, 7}, {R::societies, 20}, {R::heroes, 21}, {R::economy, 22},
-    {R::culture, 2}, {R::techs, 19}
+constexpr GameRecord after_random[] = {
+    R::trade, R::great_people, R::quests, R::emergencies, R::climate, R::random_events,
+    R::national_parks, R::stats, R::history, R::eras, R::archaeology, R::pairings,
+    R::relations, R::gossip, R::names, R::congress, R::fallout, R::societies,
+    R::heroes, R::economy, R::culture, R::techs
 };
 
 } // namespace
@@ -415,7 +410,7 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
         }
         stream.write(record, out);
     };
-    MessageStream::Write(out, Id{22});
+    MessageStream::Write(out, game_version);
     stream.rules.Write(out);
     game.processor.Write(out, stream.turns.world);
     MessageStream::Write(out, game.GetCurrentGameTurn());
@@ -439,8 +434,7 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     save(barbarians);
     save(free_cities);
     out << game.gameplay;
-    for (auto section : after_random) save(section.record);
-    for (auto section : before_pause) save(section.record);
+    for (auto record : after_random) save(record);
     if (OwnedState(stream.game))
         MessageStream::WriteProperties(out, game.GetDynamicProperties(), MessageStream::PropertyKeys::names,
                                        MessageStream::DefaultPropertyNames());
@@ -465,26 +459,6 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
 }
 
 namespace {
-void restore_free_cities(GameStream& stream) {
-    auto& game = stream.game;
-    // The native ID and pointer lists share a single membership vector here.
-    const auto& living = game.GetAliveFreeCities();
-    if (!living.empty()) {
-        const auto& ids = game.GetAliveFreeCityIDs();
-        game.effects.Run(Step::free_cities_player, ids.empty() ? living.front() : ids.front());
-        return;
-    }
-    stream.run(RestoreStep::resolve_free_cities);
-    for (Id id = 0; id < 64; ++id) {
-        auto& slot = game.config.slots[id];
-        if (slot.level != Initialization::free_cities) continue;
-        game.InitializePlayer(id);
-        slot.alive = true;
-        break;
-    }
-    game.InitializeLists();
-}
-
 void restore_plots(GameStream& stream) {
     auto* map = stream.game.EditMap();
     auto* land = stream.plots;
@@ -756,10 +730,11 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
         }
         stream.read(record, in);
     };
-    stream.Reset();
     Id version, local;
     MessageStream::Read(in, version);
-    if (version >= 14) stream.rules.Read(in, game.components);
+    if (version != game_version) throw std::runtime_error("expected XP2 game version 22");
+    stream.Reset();
+    stream.rules.Read(in, game.components);
     game.processor.Read(in, game.config, stream.turns.world);
     MessageStream::Read(in, game.processor.turn);
     MessageStream::Read(in, game.max_turns);
@@ -771,7 +746,7 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     } else load(keyed_parameters);
     if (const auto* world = live_map(stream, game.EditMap())) in >> *world;
     else load(map);
-    if (version >= 9) load(religion);
+    load(religion);
     if (stream.players) stream.players->Read(in, game);
     else game.ReadPlayerManager(in, [](auto&, auto&) {
         throw std::logic_error("missing player stream");
@@ -784,42 +759,29 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
         bytes >> *ai;
     } else load(global_ai);
     load(barbarians);
-    if (version >= 15) load(free_cities);
-    else restore_free_cities(stream);
+    load(free_cities);
     in >> EditGameplay(game);
-    for (auto section : after_random)
-        if (version >= section.since) load(section.record);
-    if (version <= 8) load(religion);
-    for (auto section : before_pause)
-        if (version >= section.since) load(section.record);
+    for (auto record : after_random) load(record);
     if (OwnedState(game))
         MessageStream::ReadProperties(in, game.EditDynamicProperties(), MessageStream::DefaultPropertyNames());
     else load(properties);
-    if (version <= 16) {
-        Id obsolete;
-        MessageStream::Read(in, obsolete);
-    }
-    if (version >= 16) MessageStream::Read(in, stream.pause.paused);
+    MessageStream::Read(in, stream.pause.paused);
     stream.turns.WaitForJobs();
     load(game_effects);
-    if (version >= 5) stream.deals.Read(in);
+    stream.deals.Read(in);
     auto* notices = game.components ? GameCore::Reporting::Notification::Manager::Edit(*game.components) : nullptr;
     if (notices) {
         Serialization::IStream bytes{in, {}, {}};
         notices->Read(bytes);
     } else load(notifications);
-    if (version >= 10) {
-        if (game.components && game.components->HasGameSummary()) {
-            Serialization::IStream bytes{in, {}, {}};
-            bytes >> game.components->EditGameSummary();
-        } else load(summary);
-    }
-    if (version >= 11) {
-        if (game.victory) {
-            Serialization::IStream bytes{in, {}, {}};
-            bytes >> *game.victory;
-        } else load(victory);
-    }
+    if (game.components && game.components->HasGameSummary()) {
+        Serialization::IStream bytes{in, {}, {}};
+        bytes >> game.components->EditGameSummary();
+    } else load(summary);
+    if (game.victory) {
+        Serialization::IStream bytes{in, {}, {}};
+        bytes >> *game.victory;
+    } else load(victory);
     post_load(stream);
     return in;
 }

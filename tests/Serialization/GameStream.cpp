@@ -396,9 +396,6 @@ struct Fixture : Test::ConstructionFixture, TurnEffects {
         if (step == Step::global_defeats) order.push_back(-21);
         if (step == Step::player_victory) order.push_back(10 + id);
         if (step == Step::load_gameplay_scripts) order.push_back(-50);
-        if (step == Step::free_cities_player) {
-            order.push_back(200 + id);
-        }
         if (step == Step::register_xp2_commands)
             messages.BindTurns(processor, *this, [&] { return pause.IsPaused(); });
     }
@@ -4575,17 +4572,6 @@ void context() {
               old.context.trailers.newton == (version >= 3),
               "historical context alignment");
     }
-
-    // Truncation is a local scalar-stream exception. The game reader resets
-    // before the first word and does not roll back already performed work.
-    std::istringstream short_input;
-    try {
-        short_input >> target.stream;
-        throw std::logic_error("truncated game accepted");
-    } catch (const std::runtime_error&) {
-        check(target.game.initialized && target.game.GetAlive().empty() && target.processor.turn == 1 &&
-              rng(target.gameplay) == state, "reset precedes failed version read");
-    }
 }
 
 struct ClimateFixture : Fixture {
@@ -4931,98 +4917,101 @@ void npc_managers() {
           "live history resumes at restored counter");
 }
 
-void version_history() {
-    for (Id version = 1; version <= 23; ++version) {
-        Fixture f;
-        f.game.InitializeGame();
-        f.gameplay.Initialize(933);
-        f.gameplay.Get(4);
-        f.pause.paused = false;
+void game_version_rejection() {
+    Fixture f;
+    f.start();
+    f.stream.rules.placement_version = 1;
+    const auto signals = f.game.signals;
+    const auto saved = rng(f.gameplay);
+    auto reject = [&](std::istream& in) {
+        try {
+            in >> f.stream;
+            throw std::logic_error("accepted invalid Game header");
+        } catch (const std::runtime_error&) {
+            check(f.game.signals == signals && f.processor.turn == 333 && f.game.max_turns == 600 &&
+                  f.stream.rules.placement_version == 1 && f.queue_context.PlayerDecisionReady(0) &&
+                  f.steps.empty() && f.records.empty() && rng(f.gameplay) == saved,
+                  "invalid Game header leaves the active game untouched");
+        }
+    };
+    for (Id version : {-1, 0, 19, 21, 23}) {
         std::stringstream in;
-        auto record = [&](R r) { in.put(static_cast<char>(r)); };
         Write(in, version);
-        if (version >= 14) f.stream.rules.Write(in);
-        f.processor.Write(in);
-        Write(in, 5);
-        Write(in, 899);
-        WritePlayerID(in, 17);
-        record(R::keyed_parameters);
-        record(R::map);
-        if (version >= 9) record(R::religion);
-        if (version == 14) {
-            f.config.slots[3] = GameCore::Configuration::Player::Instance{1, 10, 20, Initialization::free_cities};
-            f.game.ManagerInitializePlayer(3, -1);
-        }
-        f.slots.manager.Write(in, f.game);
-        record(R::global_ai);
-        record(R::barbarians);
-        if (version >= 15) record(R::free_cities);
-        const auto saved = rng(f.gameplay);
-        in << f.gameplay;
-        record(R::trade);
-        record(R::great_people);
-        record(R::quests);
-        if (version >= 13) record(R::emergencies);
-        if (version <= 8) record(R::religion);
-        if (version >= 18) {
-            record(R::climate);
-            record(R::random_events);
-        }
-        if (version >= 8) record(R::national_parks);
-        if (version >= 3) {
-            record(R::stats);
-            record(R::history);
-        }
-        if (version >= 12) record(R::eras);
-        if (version >= 4) record(R::archaeology);
-        record(R::pairings);
-        record(R::relations);
-        record(R::gossip);
-        if (version >= 6) record(R::names);
-        if (version >= 19) record(R::congress);
-        if (version >= 7) record(R::fallout);
-        if (version >= 20) record(R::societies);
-        if (version >= 21) record(R::heroes);
-        if (version >= 22) record(R::economy);
-        if (version >= 2) record(R::culture);
-        if (version >= 19) record(R::techs);
-        record(R::properties);
-        if (version <= 16) Write(in, -35);
-        if (version >= 16) Write(in, true);
-        record(R::game_effects);
-        if (version >= 5) f.deals.Write(in);
-        record(R::notifications);
-        if (version >= 10) record(R::summary);
-        if (version >= 11) record(R::victory);
-
-        if (version == 13) {
-            const auto run = f.stream.run;
-            f.stream.run = [&, run](S step) {
-                run(step);
-                if (step == S::resolve_free_cities)
-                    f.config.slots[3] = GameCore::Configuration::Player::Instance{1, 10, 20, Initialization::free_cities};
-            };
-        }
-        f.gameplay.Initialize(100);
-        const auto load = f.stream.read;
-        f.stream.read = [&](R r, std::istream& in) {
-            if (r == R::keyed_parameters) check(f.game.GetLocalPlayer() == 17 && f.game.GetLocalObserver() == 17,
-                                        "saved local ID precedes map and allocated roster");
-            if (r == R::barbarians) check(f.gameplay.seed == 100, "RNG not restored too early");
-            if (r == R::trade) check(rng(f.gameplay) == saved, "RNG restored before trade");
-            load(r, in);
-        };
-        in >> f.stream;
-        check(in.peek() == EOF && f.game.GetCurrentGameTurn() == 5 && f.game.max_turns == 899 &&
-              f.game.GetLocalPlayer() == 1000 && f.pause.paused == (version >= 16) &&
-              f.stream.rules.placement_version == Hash(version >= 14) && rng(f.gameplay) == saved,
-              "historical game alignment, local player reevaluation and pause gate");
-        check(std::ranges::count(f.steps, S::resolve_free_cities) == (version < 14) &&
-              std::ranges::count(f.order, 203) == (version == 13 || version == 14), "pre-v15 Free Cities fallback");
-        if (version == 13)
-            check(f.config.slots[3].alive && f.game.GetAliveFreeCities() == std::vector<Id>{3},
-                  "legacy configuration resolves the missing Free Cities player");
+        f.stream.rules.Write(in);
+        reject(in);
+        check(in.tellg() == 4, "reject unsupported Game version before Rules");
     }
+    std::istringstream truncated;
+    reject(truncated);
+}
+
+void game_v22() {
+    Fixture f;
+    f.game.InitializeGame();
+    f.gameplay.Initialize(933);
+    f.gameplay.Get(4);
+    f.pause.paused = false;
+    std::stringstream in;
+    auto record = [&](R r) { in.put(static_cast<char>(r)); };
+    Write(in, 22);
+    f.stream.rules.Write(in);
+    f.processor.Write(in);
+    Write(in, 5);
+    Write(in, 899);
+    WritePlayerID(in, 17);
+    record(R::keyed_parameters);
+    record(R::map);
+    record(R::religion);
+    f.slots.manager.Write(in, f.game);
+    record(R::global_ai);
+    record(R::barbarians);
+    record(R::free_cities);
+    const auto saved = rng(f.gameplay);
+    in << f.gameplay;
+    record(R::trade);
+    record(R::great_people);
+    record(R::quests);
+    record(R::emergencies);
+    record(R::climate);
+    record(R::random_events);
+    record(R::national_parks);
+    record(R::stats);
+    record(R::history);
+    record(R::eras);
+    record(R::archaeology);
+    record(R::pairings);
+    record(R::relations);
+    record(R::gossip);
+    record(R::names);
+    record(R::congress);
+    record(R::fallout);
+    record(R::societies);
+    record(R::heroes);
+    record(R::economy);
+    record(R::culture);
+    record(R::techs);
+    record(R::properties);
+    Write(in, true);
+    record(R::game_effects);
+    f.deals.Write(in);
+    record(R::notifications);
+    record(R::summary);
+    record(R::victory);
+
+    f.gameplay.Initialize(100);
+    const auto load = f.stream.read;
+    f.stream.read = [&](R r, std::istream& in) {
+        if (r == R::keyed_parameters) check(f.game.GetLocalPlayer() == 17 && f.game.GetLocalObserver() == 17,
+                                    "saved local ID precedes map and allocated roster");
+        if (r == R::barbarians) check(f.gameplay.seed == 100, "RNG not restored too early");
+        if (r == R::trade) check(rng(f.gameplay) == saved, "RNG restored before trade");
+        load(r, in);
+    };
+    in >> f.stream;
+    check(in.peek() == EOF && f.game.GetCurrentGameTurn() == 5 && f.game.max_turns == 899 &&
+          f.game.GetLocalPlayer() == 1000 && f.pause.paused &&
+          f.stream.rules.placement_version == 1 && rng(f.gameplay) == saved,
+          "Game v22 record order, local player reevaluation and pause");
 }
 
 void post_load() {
@@ -5336,6 +5325,11 @@ void archive(const char* path, bool current, const char* catalog = nullptr, cons
     std::ifstream in(path, std::ios::binary);
     check(bool(in), "missing archive");
     Fixture f;
+    if (!current) {
+        // Check VictoryManager v3 in isolation from the unsupported Game v19 envelope.
+        archived_victory(in, f, 76554507);
+        return;
+    }
     auto& segments = f.processor.segments;
     for (Hash hash : {0x4c376b13u, 0x7bcc921du, 0x8ac162adu, 0xb52a667bu, 0x2c2337c1u, 0xd74f83e5u})
         segments.indices.emplace(hash, segments.indices.size());
@@ -5353,7 +5347,7 @@ void archive(const char* path, bool current, const char* catalog = nullptr, cons
         f.context.Read(in);
         throw std::runtime_error("archive stopped before keyed_parameters");
     } catch (EndPrefix) {}
-    const auto size = current ? 1876 : 1779;
+    constexpr auto size = 1876;
     check(in.tellg() == size && f.stream.rules.placement_version == 1 &&
           f.context.indices.GetVersion() == 1 && f.processor.turn == 592 && !f.game.max_turns &&
           f.processor.phase == 0 && f.processor.phase_time_limit == 345 && !f.game.GetLocalPlayer() &&
@@ -5365,24 +5359,20 @@ void archive(const char* path, bool current, const char* catalog = nullptr, cons
     in.seekg(0);
     std::string prefix(size, 0);
     in.read(prefix.data(), size);
-    if (current) {
-        check(out.str() == prefix, "current context and game prefix round trip");
-        archived_summary(in, f);
-        archived_heroes_societies(in, f);
-        archived_people_religion(in, f);
-        archived_quests(in, f);
-        archive_trailers(in);
-        in.clear();
-        archive_climate(in);
-        archived_plot_records(in, f);
-        archived_stats_eras(in, f);
-        archived_global_ai(in, f);
-        archived_relations(in, catalog, war_capture);
-    }
-    else check(out.str().substr(109) == prefix.substr(12), "legacy rules through local player");
-    archived_victory(in, f, current ? 80653714 : 76554507);
-    std::cout << "Read " << size << " archive bytes and matched " << (current ? size : size - 12)
-              << " re-encoded bytes.\n";
+    check(out.str() == prefix, "current context and game prefix round trip");
+    archived_summary(in, f);
+    archived_heroes_societies(in, f);
+    archived_people_religion(in, f);
+    archived_quests(in, f);
+    archive_trailers(in);
+    in.clear();
+    archive_climate(in);
+    archived_plot_records(in, f);
+    archived_stats_eras(in, f);
+    archived_global_ai(in, f);
+    archived_relations(in, catalog, war_capture);
+    archived_victory(in, f, 80653714);
+    std::cout << "Matched " << size << " re-encoded archive prefix bytes.\n";
 }
 } // namespace
 
@@ -5455,7 +5445,8 @@ int main(int argc, char** argv) try {
     index_initialization();
     metadata();
     context();
-    version_history();
+    game_version_rejection();
+    game_v22();
     npc_managers();
     climate_events();
     terrain_climate_roundtrip();
