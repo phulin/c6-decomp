@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Agenda.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "DefinitionContext.hpp"
@@ -167,6 +169,18 @@ void captured(Simulation::Test::DefinitionContext& fixture, sqlite3* db) {
               !barb.GetNumMajorsMet(), "checkpoint 203 live state and evaluator cache");
         // Isolate the restored trigger from the subsequent action valuation,
         // which needs the rest of the world and an initialized military AI.
+        // Stock City State Ally and Iron Crown oppose one another on
+        // declaring war on a minor. Query after writing the archived state.
+        auto& preferences = minor.EditDiplomaticPreferences();
+        const auto war_on_minor = Definitions::GetDiplomaticActionDefinitions().FindIndex("DIPLOACTION_DECLARE_WAR_MINOR_CIV");
+        check(war_on_minor >= 0 && unsigned(war_on_minor) < preferences.size(), "stock diplomatic preference");
+        const auto previous = preferences[war_on_minor];
+        minor.AddPlayerAgenda(AgendaTypes{-1});
+        check(preferences[war_on_minor] == previous, "null agenda leaves actions unchanged");
+        city.InitializeAgenda(Definitions::GetAgendaDefinitions().FindIndex("AGENDA_CITY_STATE_ALLY"));
+        check(preferences[war_on_minor] == previous - 1, "agenda dispatch applies the action preference");
+        minor.AddPlayerAgenda(AgendaTypes{Definitions::GetAgendaDefinitions().FindIndex("AGENDA_IRON_CROWN")});
+        check(preferences[war_on_minor] == previous, "opposite preference restores the original score");
         major.Uninitialize();
         minor.EditDiploActionEvaluators()[0].Uninitialize();
         game.GetSignals().war_declared.Emit(17, 0, 0u, false);
@@ -222,7 +236,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x20637c0 Diplomatic::ClearExcludedItem
 // XP2 test 0x2063960 Diplomatic::DisposeOfCapturedCity
 // XP2 test 0x2063bc0 Diplomatic::PostAutoArchiveCreate
-// XP2 test 0x2063c90 Diplomatic::AddPlayerAgenda
 // XP2 test 0x2063d50 Diplomatic::ConvertDealActionToDiplomaticAction
 // XP2 test 0x2063e00 Diplomatic::GetBestAction
 // XP2 test 0x2063f10 Diplomatic::EvaluateDeal

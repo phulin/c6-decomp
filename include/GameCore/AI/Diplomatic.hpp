@@ -220,7 +220,6 @@ public:
     // XP2 declaration 0x2063bc0
     void PostAutoArchiveCreate(GameCore::Player::Instance * owner);
     void InitializePostLoad();
-    // XP2 declaration 0x2063c90
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x2063d50
     static GameCore::AI::DiplomaticActions ConvertDealActionToDiplomaticAction(GameCore::Diplomacy::Deal::Item::ActionTypes action);

@@ -304,10 +304,7 @@ void Diplomatic::Read(Serialization::IStream& stream) {
     readScores(in, m_playerMajorThreats.edit());
     readScores(in, m_playerTrusts.edit());
     auto& contracts = Research::contracts(m_managedContracts);
-    contracts.clear();
-    unsigned count;
-    get(in, count);
-    for (unsigned i = 0; i < count; ++i) stream >> contracts.emplace_back(*player.game);
+    CityAI::readContracts(stream, contracts, *player.game);
     get(in, m_bestPotentialFriend.edit());
     readPartners(in, m_partnerActionPreference.edit());
     readPartners(in, m_partnerActionWorth.edit());

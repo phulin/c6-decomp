@@ -45,12 +45,6 @@ void readAnalyses(IStream& stream, auto& rows, const auto& definitions, const Pl
     });
 }
 
-void readContracts(IStream& stream, auto& rows, Player::Instance& player) {
-    unsigned count;
-    get(stream.bytes, count);
-    rows.clear();
-    for (unsigned i = 0; i < count; ++i) stream >> rows.emplace_back(*player.game);
-}
 } // namespace
 
 // Linux XP2 RVA 0x21b4770
@@ -269,7 +263,7 @@ void Economic::Read(Serialization::IStream& stream) {
         const auto& yields = Definitions::GetYieldDefinitions();
         m_yieldPriorityBoost.edit().assign(yields.GetCount(), FixedPoint{});
         readIndexed(in, m_yieldPriorityBoost.edit(), yields);
-        Serialization::readContracts(stream, m_managedContracts.edit(), *player);
+        Serialization::CityAI::readContracts(stream, m_managedContracts.edit(), *player->game);
         stream >> m_tradeManager.edit();
         if (tradeManager().m_player != player) throw std::runtime_error("foreign economic trade AI");
         goldYield = YieldTypes{yields.FindIndex("YIELD_GOLD")};
@@ -359,7 +353,7 @@ void Research::Read(Serialization::IStream& stream) {
             [](const auto& row) { return row.m_player; });
         m_treeAnalyzer.SetUpdated();
         get(in, m_doneOffTurn.edit());
-        Serialization::readContracts(stream, m_managedContracts.edit(), *player);
+        Serialization::CityAI::readContracts(stream, m_managedContracts.edit(), *player->game);
         stream >> m_boostManager.edit();
         get(in, m_turnsRemainingOnCurrentResearch.edit());
         InitArchive();

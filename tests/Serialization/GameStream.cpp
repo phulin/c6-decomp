@@ -1,5 +1,17 @@
 #include "Simulation/NotificationUpdate.hpp"
 #include "Simulation/PlayerDecisions.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/Functions.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/Governors.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Homeland.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Research.hpp"
+#include "GameCore/AI/Tactical.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
 #include "GameCore/Definition/Quest.hpp"
 #include "GameCore/Player/Culture.hpp"
@@ -3058,6 +3070,7 @@ struct MapHost : InstanceHost {
             : Instance(f.stream), fixture(f), religion(bind_religion) {
             resolve = world_factory;
             resolve_game = [&f, plot_records, bind_religion](std::string_view name) -> GameCore::Game::CreateComponentFunc {
+                if (bind_religion && name == "BehaviorTreeFactory") return {};
                 if (bind_religion && name == "GameReligion")
                     return [&f] { return f.services->pending_religion.release(); };
                 if (plot_records) {
@@ -3342,6 +3355,14 @@ void player_prefix(const char* path) {
                governments = keys(), policies = keys(), tiers = keys(), unit_promotions = keys(), operations = keys();
     const auto governors = keys(), governor_promotions = keys(), hero_classes = keys();
     check(roster.size() == 43 && roster.front() == 0, "expected traced player order");
+    const auto agendas = keys(), random_events = keys();
+    f.players.agendas = agendas;
+    f.players.random_events = random_events;
+    // The stock HistoricalAgendas and CivilizationLeaders rows identify
+    // the leader and civilization from the first (public) agenda.
+    f.config.slots[0].leader = MakeHash("LEADER_DIDO");
+    f.config.slots[0].civilization = MakeHash("CIVILIZATION_PHOENICIA");
+    f.config.slots[0].SetAsHuman();
     for (auto hash : difficulties) f.config.difficulties.emplace(hash, f.config.difficulties.size());
     auto install = [](auto& rows, const auto& values) {
         rows.resize(values.size());
@@ -3519,6 +3540,17 @@ void player_prefix(const char* path) {
     GameCore::AI::Planning::Manager planning;
     f.owner.global_ai = &f.global_ai;
     GameCore::AI::CultureAi culture_ai;
+    GameCore::AI::BehaviorTree::InitializeBehaviorTreeNodeIndices();
+    GameCore::Formation::Instance formation;
+    GameCore::Rules::Players::Shared::Instance placement{f.map, formation, grant.movement.units, 0, 0};
+    CityRangeAttack::DistrictStrength strength{f.services->starting, placement};
+    GameCore::AI::GrandStrategic strategy;
+    GameCore::AI::Homeland homeland;
+    GameCore::AI::Military military;
+    GameCore::AI::Research research;
+    GameCore::AI::Tactical tactical;
+    GameCore::AI::Targets targets;
+    GameCore::AI::BehaviorTree::Manager trees;
     int planning_shutdowns = 0;
     game.player_lifecycle.initialize = [&](PlayerManagerKind kind, const PlayerParameters& params) {
         check(params.serialization && params.id == 0, "only the first archive player is initialized");
@@ -3537,6 +3569,16 @@ void player_prefix(const char* path) {
             live.score = &score;
             f.global_ai.Initialize();
             player.culture_ai = &culture_ai;
+            player.m_pkDiplomaticAi = &world.diplomacy.at(player.id);
+            player.grand_strategic_ai = &strategy;
+            player.m_pkHomelandAI = &homeland;
+            player.military_ai = &military;
+            player.research_ai = &research;
+            player.m_pkTacticalAI = &tactical;
+            player.external_targets = &targets;
+            targets.bindServices(sites, strength);
+            targets.relations = &slots.borders;
+            player.behavior_trees = &trees;
             player.ai_control = &control;
             player.influence_map = &danger;
             player.unit_planning = &planning;
@@ -3617,8 +3659,6 @@ void player_prefix(const char* path) {
         records.improvements_stream = &*improved;
         records.governor_stream = &*titles;
         records.heroes_stream = &*hero_stream;
-        records.culture_ai_definitions = &f.defs;
-        records.control_definitions = records.planning_definitions = records.city_ai_definitions = &f.defs;
     };
     struct Shutdown {
         MapHost& host;
@@ -3627,13 +3667,9 @@ void player_prefix(const char* path) {
             host.services->starting.hero_manager = nullptr;
         }
     } shutdown{f};
-    struct AfterCultureAi {};
-    auto stop = [](PlayerPart part, auto&, const auto&) -> bool {
-        check(part == PlayerPart::diplomatic, "unexpected player component boundary");
-        throw AfterCultureAi{};
-    };
-    slots.manager.read = stop;
-    slots.manager.write = stop;
+    slots.manager.participant_definitions = &f.defs;
+    slots.manager.read = {};
+    slots.manager.write = {};
     auto check_pool = [](GameCore::Player::Instance& player) {
         auto* pool = player.GetCityManager();
         check(pool && pool == player.owned_city_ai.get() && pool == player.roster->city_manager &&
@@ -3653,18 +3689,20 @@ void player_prefix(const char* path) {
         return pool;
     };
     // The fixture frames the Context prefix for replay. The native reader
-    // must independently reach the Diplomatic boundary before the sentinel.
+    // must finish player zero before requesting the next manager slot.
     std::string context_frame;
     MessageStream::ReadString(std::cin, context_frame);
-    check(context_frame.size() == 6191673 + 1 && context_frame.back() == '!', "Context fixture boundary");
+    check(context_frame.size() == 7249502, "Context fixture boundary");
     const auto gameplay = rng(game.gameplay), generator = rng(f.map_rng);
     for (int pass = 0; pass < 2; ++pass) {
-        std::istringstream input(context_frame);
+        std::istringstream input(context_frame + std::string(4, char(0xff)));
         try {
             f.session.Read(input);
             throw std::runtime_error("missing player component boundary");
-        } catch (AfterCultureAi) {}
-        check(input.get() == '!' && input.get() == EOF && f.session.IsLoading() &&
+        } catch (const std::out_of_range& e) {
+            check(std::string_view(e.what()) == "invalid saved player ID", "manager read boundary");
+        }
+        check(input.get() == EOF && f.session.IsLoading() &&
               game.PlayerCount() == 1 && game.allocation == std::vector<Id>{0}, "partial restore cursor and allocation");
         auto& player = *game.GetPlayer(0);
         check(player.GetTreasury() == &grant.treasury && player.GetReligion() == &grant.religion &&
@@ -3716,8 +3754,26 @@ void player_prefix(const char* path) {
               culture_ai.GetGreatWorkValue(GameCore::GreatWorkListIndex{0}, true).raw == 0x21d05 &&
               culture_ai.greatWorkManager().workingGreatWorkValues().size() == 228,
               "restored culture AI analysis, rock band destinations and Great Works");
+        auto* governors_ai = GameCore::AI::Governors::Find(player);
+        check(player.GetDiplomaticAI().GetPlayer() == &player && player.GetEconomicAI().IsInitialized() &&
+              governors_ai && governors_ai->boundTo(player) && strategy.boundTo(player) && homeland.boundTo(player) &&
+              military.boundTo(player) && research.GetTechModifierAnalyzers().size() == technologies.size() &&
+              tactical.boundTo(player) && targets.boundTo(player) && trees.GetOwner() == &player &&
+              targets.GetKnowledgeBase().game == &game, "participant receivers share the restored slot");
+        check(player.agendas == std::vector<Id>{66, 21, 14} && player.agenda_visibility == std::vector<Id>{0, 2, 3} &&
+              player.hut_replacements.size() == improvements.size(), "agendas and player tail");
+        check(military.GetAllOperations().size() == 1, "one active naval operation");
+        for (const auto& op : military.GetAllOperations())
+            check(op.GetOwner() == &player && military.GetOperationForTree(op.GetTreeControlId()) == &op &&
+                  trees.FindById(op.GetTreeManagerId()), "operation, controller and behavior tree identities");
+        // Isolate the participant fixups from the later world post-load.
+        // The other players, global religion AI and turn RNG are still absent.
+        InitializePlayerAIPostLoad(player);
+        auto& economy = player.GetEconomicAI();
+        check(economy.contracts().size() == 5 && economy.contracts()[0].get() == control.FindContract(0xdf1c) &&
+              economy.contracts()[0].get(), "economic requests share restored control contracts");
         // The traced allocation list supplies the writer's remaining slots.
-        // No body beyond the first player's CultureAi has been read.
+        // The next slot is reserved without initializing any of its records.
         for (auto id : roster) if (id) {
             check(!game.GetPlayer(id), "unexpected restored player");
             check(!game.AllocateInstance(id)->IsInitialized(), "reserve only");
@@ -3735,17 +3791,24 @@ void player_prefix(const char* path) {
         try {
             f.session.Write(output);
             throw std::runtime_error("missing player writer boundary");
-        } catch (AfterCultureAi) {}
-        for (auto id : roster) if (id) check(!game.GetPlayer(id)->IsInitialized(), "untouched continuation");
-        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through CultureAi");
-        if (!pass) {
-            check(output.view().size() + 1 == context_frame.size(), "Context writer boundary");
-            std::cout << output.view();
-            context_frame = output.str() + '!';
-        } else {
-            check(output.view() == std::string_view(context_frame).substr(0, context_frame.size() - 1),
-                  "canonical player prefix roundtrip");
+        } catch (const std::invalid_argument& e) {
+            check(std::string_view(e.what()) == "player stream requires an initialized manager slot",
+                  "manager write stops on the reserved slot");
         }
+        check(output.view().size() == context_frame.size() + 4 &&
+              output.view().ends_with(std::string_view("\1\0\0\0", 4)), "player one ID after the first body");
+        const auto encoded = output.view().substr(0, context_frame.size());
+        for (auto id : roster) if (id) check(!game.GetPlayer(id)->IsInitialized(), "untouched continuation");
+        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through player zero");
+        if (!pass) {
+            std::cout << encoded;
+            context_frame.assign(encoded);
+        } else {
+            check(encoded == context_frame, "canonical player prefix roundtrip");
+        }
+        player.agendas.clear();
+        player.hut_replacements.clear();
+        player.GetDiplomaticAI().TrackTradedFavor(42);
         game.lists.ever_alive = initialized_players;
         player.EditGoodyHut()->EditPlayerGoodies()[0] = 99;
         capture.improvements->EditPlots().clear();

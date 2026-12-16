@@ -37,6 +37,18 @@ void nodeFields(Stream& stream, NODE_TYPE node, Payload& payload) {
     };
     using enum NODE_TYPE;
     switch (node) {
+    case NT_SPY_CHOOSE_MISSION: {
+        auto& d = nodeArm<SpyChooseMissionData>(payload);
+        return fields(d.SpyOperation, d.MinimumOdds);
+    }
+    case NT_SPY_DO_OPERATION: {
+        auto& d = nodeArm<SpyDoOperationData>(payload);
+        return fields(d.SpyOperation, d.AllowGainSources, d.MinimumOdds, d.HasStartedOp, d.GainingSources);
+    }
+    case NT_SPY_MOVE_TO_CITY: {
+        auto& d = nodeArm<SpyMoveToCityData>(payload);
+        return fields(d.CityLocation, d.GoHome, d.ReturnTurn);
+    }
     case NT_PRIORITY: case NT_NOT: case NT_CITY_CAN_ALPHA: case NT_OPERATION_GARRISON_CITY:
     case NT_CITY_THREATENED: case NT_NAVAL_PATROL: case NT_OPERATION_IS_READY:
     case NT_OPERATION_CITY_ATTACK: case NT_OPERATION_SIEGE_CITY: case NT_NAVAL_PILLAGE:
@@ -3407,6 +3419,18 @@ void NodeData::SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore
     using enum NODE_TYPE;
     auto rebind = [&](auto&... fields) { (fields.Reinit(blackboard), ...); };
     switch (node) {
+    case NT_SPY_CHOOSE_MISSION: {
+        auto& d = get<SpyChooseMissionData>();
+        return rebind(d.SpyOperation, d.MinimumOdds);
+    }
+    case NT_SPY_DO_OPERATION: {
+        auto& d = get<SpyDoOperationData>();
+        return rebind(d.SpyOperation, d.AllowGainSources, d.MinimumOdds);
+    }
+    case NT_SPY_MOVE_TO_CITY: {
+        auto& d = get<SpyMoveToCityData>();
+        return rebind(d.CityLocation, d.GoHome);
+    }
     case NT_PRIORITY: case NT_NOT: case NT_CITY_CAN_ALPHA: case NT_OPERATION_GARRISON_CITY: case NT_CITY_THREATENED: case NT_NAVAL_PATROL:
     case NT_NAVAL_PILLAGE: case NT_OPERATION_IS_READY: case NT_OPERATION_CITY_ATTACK:
     case NT_OPERATION_SIEGE_CITY:
@@ -4127,6 +4151,25 @@ void NodeData::UninitializeData(NODE_TYPE node) {
     */
     using enum NODE_TYPE;
     switch (node) {
+    case NT_SPY_CHOOSE_MISSION: {
+        auto& d = get<SpyChooseMissionData>();
+        d.SpyOperation.Release();
+        d.MinimumOdds.Release();
+        break;
+    }
+    case NT_SPY_DO_OPERATION: {
+        auto& d = get<SpyDoOperationData>();
+        d.SpyOperation.Release();
+        d.AllowGainSources.Release();
+        d.MinimumOdds.Release();
+        break;
+    }
+    case NT_SPY_MOVE_TO_CITY: {
+        auto& d = get<SpyMoveToCityData>();
+        d.CityLocation.Release();
+        d.GoHome.Release();
+        break;
+    }
     case NT_CITY_CAN_ALPHA: case NT_OPERATION_GARRISON_CITY: case NT_CITY_THREATENED: case NT_NAVAL_PATROL: case NT_NAVAL_PILLAGE: return;
     case NT_NAVAL_CHOOSE_TARGET:
         get<NavalChooseTargetData>().DomainString.Release();

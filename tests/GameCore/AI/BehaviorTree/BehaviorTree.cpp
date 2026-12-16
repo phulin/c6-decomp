@@ -1953,7 +1953,7 @@ void TreeRestore(World& w) {
     auto& repo = *context->context.m_pkDefinitions;
     BehaviorTreeGame active;
     auto& nodes = const_cast<GameCore::Definition::NodeDefinitionCollection&>(repo.GetNodeDefinitionDefinitions());
-    for (const auto* name : {"Notify Owner", "Turn Limiter"}) {
+    for (const auto* name : {"Notify Owner", "Turn Limiter", "SPY: Choose Mission", "SPY: Do Operation", "SPY: Travel"}) {
         auto row = std::make_unique<GameCore::Definition::NodeDefinition>();
         row->SetNodeType(name);
         row->SetCollectionIndex(nodes.size());
@@ -1965,6 +1965,32 @@ void TreeRestore(World& w) {
     w.config.slots[0].status = 1;
     w.config.slots[0].level = Simulation::Religion::minor_level;
     w.control.Initialize(&w.player);
+
+    // The three v33 spy payloads share board handles with runtime fields
+    // interleaved between consecutive node records.
+    NodeDefinition choose{NS_LEAF, NT_SPY_CHOOSE_MISSION, {SpyChooseMissionData{}}, 2};
+    NodeDefinition operation{NS_LEAF, NT_SPY_DO_OPERATION, {SpyDoOperationData{}}, 3};
+    NodeDefinition travel{NS_LEAF, NT_SPY_MOVE_TO_CITY, {SpyMoveToCityData{}}, 2};
+    w.bind(choose.Data.get<SpyChooseMissionData>().SpyOperation, INT_DATA, 7);
+    auto& mission = operation.Data.get<SpyDoOperationData>();
+    w.bind(mission.MinimumOdds, INT_DATA, 77);
+    mission.GainingSources = true;
+    auto& trip = travel.Data.get<SpyMoveToCityData>();
+    w.bind(trip.GoHome, BOOL_DATA, true);
+    trip.ReturnTurn = 123;
+    std::stringstream buffer;
+    Serialization::OStream writer{buffer, w.defs, {}};
+    writer << choose << operation << travel;
+    Serialization::IStream reader{buffer, w.defs, {}};
+    NodeDefinition a, b, c;
+    reader >> a >> b >> c;
+    check(buffer.peek() == EOF);
+    for (auto* node : {&a, &b, &c}) node->Data.SyncNodeData(node->NodeType, w.trees.EditBlackboard());
+    check(*a.Data.get<SpyChooseMissionData>().SpyOperation.Get() == 7);
+    const auto& restored = b.Data.get<SpyDoOperationData>();
+    check(*restored.MinimumOdds.Get() == 77 && !restored.HasStartedOp && restored.GainingSources);
+    check(*c.Data.get<SpyMoveToCityData>().GoHome.Get() && c.Data.get<SpyMoveToCityData>().ReturnTurn == 123);
+    for (auto* node : {&a, &b, &c}) node->Data.UninitializeData(node->NodeType);
 
     auto& tree = w.trees.install(0x30005, "Reload", 2, normal);
     const auto id = tree.GetControlId();

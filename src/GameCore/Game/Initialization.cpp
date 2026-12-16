@@ -6,6 +6,7 @@
 #include "GameCore/Rules/Manager.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/AI/Governors.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Functions.hpp"
@@ -1380,7 +1381,7 @@ void Instance::InitializeAgenda(Simulation::Initialization::Id agenda) {
     const bool cultureAI = this->culture_ai && GetCultureAI().readyForAgendas(*this);
     const bool researchAI = research_ai && GetResearchAI().readyForAgendas(*this);
     const bool native = (military_ai || grand_strategic_ai || behavior_trees || cityAI ||
-                         cultureAI || economicAI || researchAI || m_pkHomelandAI || m_pkTacticalAI) &&
+                         cultureAI || m_pkDiplomaticAi || economicAI || researchAI || m_pkHomelandAI || m_pkTacticalAI) &&
                         AI::GlobalAi::IsInstanced() && AI::GlobalAi::Get().IsInitialized();
     if (!external && !native) return;
     using enum Simulation::Initialization::PlayerPart;
@@ -1390,6 +1391,8 @@ void Instance::InitializeAgenda(Simulation::Initialization::Id agenda) {
             cityManager->AddPlayerAgenda(AgendaTypes{agenda});
         else if (native && part == culture_ai && cultureAI)
             GetCultureAI().AddPlayerAgenda(AgendaTypes{agenda});
+        else if (native && part == diplomatic && m_pkDiplomaticAi && GetDiplomaticAI().GetPlayer() == this)
+            GetDiplomaticAI().AddPlayerAgenda(AgendaTypes{agenda});
         else if (native && part == economic && economicAI)
             GetEconomicAI().AddPlayerAgenda(AgendaTypes{agenda});
         else if (native && part == grand_strategic && grand_strategic_ai && grand_strategic_ai->boundTo(*this))

@@ -176,7 +176,7 @@ template void Handler<String::Basic>::ExecuteLeaderQuery(LIST&, const char*, Civ
 template void Handler<bool>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
 template void Handler<int>::ExecuteLeaderQuery(LIST&, const char*, CivilizationTypes, HandicapTypes);
 
-// Linux XP2 RVA 0x2127350 0x1fcc660 0x203b170 0x2126830 0x1fe4530 0x203b2e0 0x26e5fe0
+// Linux XP2 RVA 0x2127350 0x1fcc660 0x203b170 0x2126830 0x1fe4530 0x203b2e0 0x26e5fe0 0x206ee80
 template<class T>
 void Handler<T>::ExecuteAgendaQuery(LIST& list, AgendaTypes agenda, HandicapTypes handicap) {
     if (agenda == AgendaTypes{-1} || !m_agendaQuery) return;
@@ -204,116 +204,7 @@ template void Handler<bool>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapType
 template void Handler<BoostSupport>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
 template void Handler<int>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
 template void Handler<TriggeredTreeInfo>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
-
-// XP2 pending 0x206ee80
-template<> void Handler<GameCore::AI::DiplomaticPreference>::ExecuteAgendaQuery(LIST& list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap) {
-    /* XP2 assembly
-    0x206ee80: push   rbp
-    0x206ee81: push   r15
-    0x206ee83: push   r14
-    0x206ee85: push   r13
-    0x206ee87: push   r12
-    0x206ee89: push   rbx
-    0x206ee8a: push   rax
-    0x206ee8b: mov    r13d,ecx
-    0x206ee8e: mov    ebp,edx
-    0x206ee90: mov    r14,rsi
-    0x206ee93: mov    rbx,rdi
-    0x206ee96: cmp    ebp,0xffffffff
-    0x206ee99: je     206efd6
-    0x206ee9f: mov    rax,QWORD PTR [rbx+0x10]
-    0x206eea3: test   rax,rax
-    0x206eea6: je     206efd6
-    0x206eeac: call   1ef1980 <GameCore::Definitions::GetAgendaDefinitions()@plt>
-    0x206eeb1: mov    rdi,rax
-    0x206eeb4: mov    esi,ebp
-    0x206eeb6: call   1eeb8a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Agenda>::At(unsigned int) const@plt>
-    0x206eebb: mov    rdi,rax
-    0x206eebe: call   1f2f490 <GameCore::Definition::Agenda::GetAgendaType() const@plt>
-    0x206eec3: mov    rbp,rax
-    0x206eec6: mov    rdi,QWORD PTR [rbx+0x10]
-    0x206eeca: mov    rax,QWORD PTR [rdi]
-    0x206eecd: call   QWORD PTR [rax+0x38]
-    0x206eed0: mov    rdi,QWORD PTR [rbx+0x10]
-    0x206eed4: mov    rax,QWORD PTR [rdi]
-    0x206eed7: mov    esi,0x1
-    0x206eedc: mov    ecx,0xffffffff
-    0x206eee1: mov    rdx,rbp
-    0x206eee4: call   QWORD PTR [rax+0x90]
-    0x206eeea: mov    rdi,QWORD PTR [rbx+0x10]
-    0x206eeee: mov    rax,QWORD PTR [rdi]
-    0x206eef1: call   QWORD PTR [rax+0x20]
-    0x206eef4: mov    rdi,QWORD PTR [rbx+0x10]
-    0x206eef8: test   al,al
-    0x206eefa: je     206efd0
-    0x206ef00: lea    r15,[rbx+0x50]
-    0x206ef04: lea    r12,[rbx+0xe0]
-    0x206ef0b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x206ef10: mov    rax,QWORD PTR [rdi]
-    0x206ef13: mov    esi,0x6
-    0x206ef18: call   QWORD PTR [rax+0xd0]
-    0x206ef1e: cmp    eax,0x5
-    0x206ef21: je     206ef41
-    0x206ef23: mov    rdi,QWORD PTR [rbx+0x10]
-    0x206ef27: mov    rax,QWORD PTR [rdi]
-    0x206ef2a: mov    esi,0x6
-    0x206ef2f: call   QWORD PTR [rax+0xf8]
-    0x206ef35: add    eax,0xffffffff
-    0x206ef38: cmp    eax,r13d
-    0x206ef3b: jg     206efd6
-    0x206ef41: mov    rdi,QWORD PTR [rbx+0x10]
-    0x206ef45: mov    rax,QWORD PTR [rdi]
-    0x206ef48: mov    esi,0x7
-    0x206ef4d: call   QWORD PTR [rax+0xd0]
-    0x206ef53: cmp    eax,0x5
-    0x206ef56: je     206ef6f
-    0x206ef58: mov    rdi,QWORD PTR [rbx+0x10]
-    0x206ef5c: mov    rax,QWORD PTR [rdi]
-    0x206ef5f: mov    esi,0x7
-    0x206ef64: call   QWORD PTR [rax+0xf8]
-    0x206ef6a: cmp    eax,r13d
-    0x206ef6d: jle    206efd6
-    0x206ef6f: mov    rdi,QWORD PTR [rbx+0x10]
-    0x206ef73: mov    rax,QWORD PTR [rdi]
-    0x206ef76: xor    esi,esi
-    0x206ef78: call   QWORD PTR [rax+0xf8]
-    0x206ef7e: test   eax,eax
-    0x206ef80: jle    206efba
-    0x206ef82: mov    rdi,QWORD PTR [rbx+0x10]
-    0x206ef86: mov    rax,QWORD PTR [rdi]
-    0x206ef89: xor    esi,esi
-    0x206ef8b: call   QWORD PTR [rax+0xf8]
-    0x206ef91: mov    rdi,r15
-    0x206ef94: mov    esi,eax
-    0x206ef96: call   1ebfdb0 <std::__1::function<int (int)>::operator()(int) const@plt>
-    0x206ef9b: mov    rbp,QWORD PTR [rbx+0x10]
-    0x206ef9f: movsxd rsi,eax
-    0x206efa2: mov    rdi,r14
-    0x206efa5: call   1eb94b0 <Types::Vector<GameCore::AI::DiplomaticPreference, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x206efaa: xor    ecx,ecx
-    0x206efac: mov    rdi,r12
-    0x206efaf: mov    rsi,rbp
-    0x206efb2: mov    rdx,rax
-    0x206efb5: call   1e6c410 <std::__1::function<void (Database::IDatabaseQuery1*, GameCore::AI::DiplomaticPreference&, bool)>::operator()(Database::IDatabaseQuery1*, GameCore::AI::DiplomaticPreference&, bool) const@plt>
-    0x206efba: mov    rdi,QWORD PTR [rbx+0x10]
-    0x206efbe: mov    rax,QWORD PTR [rdi]
-    0x206efc1: call   QWORD PTR [rax+0x20]
-    0x206efc4: mov    rdi,QWORD PTR [rbx+0x10]
-    0x206efc8: test   al,al
-    0x206efca: jne    206ef10
-    0x206efd0: mov    rax,QWORD PTR [rdi]
-    0x206efd3: call   QWORD PTR [rax+0x38]
-    0x206efd6: add    rsp,0x8
-    0x206efda: pop    rbx
-    0x206efdb: pop    r12
-    0x206efdd: pop    r13
-    0x206efdf: pop    r14
-    0x206efe1: pop    r15
-    0x206efe3: pop    rbp
-    0x206efe4: ret
-    */
-    xp2::unimplemented(0x206ee80);
-}
+template void Handler<DiplomaticPreference>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
 
 // XP2 pending 0x21ddae0
 template<> void Handler<GameCore::AI::TriggeredTreeInfo>::AddListDirectly(const char * listName, GameCore::Player::Instance & player, GameCore::HandicapTypes handicap, bool removeValue) {

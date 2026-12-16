@@ -22,6 +22,7 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Homeland.hpp"
+#include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -55,7 +56,7 @@
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/GameStream.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "Serialization/PlayerStream.hpp"
+#include "Serialization/PlayerManagerStream.hpp"
 #include "Serialization/PlayerPropertyStream.hpp"
 
 #include "GameCore/AI/Religious.hpp"
@@ -331,6 +332,46 @@ std::string_view Instance::GetCivilizationAdjective() const { return civilizatio
 
 } // namespace GameCore::Configuration::Player
 
+namespace Simulation::Initialization {
+
+void InitializePlayerAIPostLoad(GameCore::Player::Instance& player) {
+    using enum PlayerPostLoad;
+    auto& game = player.roster->player.world.cities.grants.game;
+    const auto& post_load = game.player_lifecycle.post_load;
+    auto* active = GameCore::Context::Globals::GetGame();
+    auto* context = GameCore::Context::Globals::GetContext();
+    const GameCore::PlayerTypes owner{player.GetID()};
+    for (auto step : {targets, behavior_trees, culture, diplomatic, economic, grand_strategic,
+                      religious, research, control}) {
+        if (step == targets && player.EditTargets() && player.EditTargets()->boundTo(player))
+            player.EditTargets()->InitializePostLoad();
+        else if (step == behavior_trees && player.behavior_trees && player.behavior_trees->GetOwner() == &player)
+            player.behavior_trees->InitializePostLoad();
+        else if (step == culture && player.culture_ai && player.culture_ai->boundTo(player))
+            player.culture_ai->InitializePostLoad();
+        else if (step == diplomatic && player.m_pkDiplomaticAi && player.GetDiplomaticAI().GetPlayer() == &player)
+            player.GetDiplomaticAI().InitializePostLoad();
+        else if (step == economic && player.GetCityManager() && player.GetEconomicAI().IsInitialized() &&
+                 player.GetEconomicAI().m_player == &player)
+            player.GetEconomicAI().InitializePostLoad();
+        else if (step == grand_strategic && player.grand_strategic_ai && player.grand_strategic_ai->boundTo(player))
+            player.grand_strategic_ai->InitializePostLoad();
+        else if (step == religious && active && active->HasGlobalAi() && context &&
+                 &context->GetStream().game == &game && !active->GetGlobalAi().GetReligiousManager().empty() &&
+                 player.GetReligiousAI().GetOwner() == owner)
+            player.GetReligiousAI().InitializePostLoad();
+        else if (step == research && player.research_ai && player.research_ai->IsInitialized() &&
+                 player.research_ai->GetOwner() == owner)
+            player.research_ai->InitializePostLoad();
+        else if (step == control && player.ai_control && player.ai_control->owner == &player && player.ai_control->IsInitialized())
+            player.ai_control->InitializePostLoad();
+        else if (post_load)
+            post_load(step, player.GetID());
+    }
+}
+
+} // namespace Simulation::Initialization
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b31ad0
@@ -355,37 +396,7 @@ void Instance::InitializePostLoad() {
     if (!roster) throw std::logic_error("player post-load requires a live roster");
     auto& world = roster->player.world;
     auto& grants = world.cities.grants;
-    const auto& post_load = grants.game.player_lifecycle.post_load;
-    {
-        using enum Simulation::Initialization::PlayerPostLoad;
-        auto* active = Context::Globals::GetGame();
-        auto* context = Context::Globals::GetContext();
-        for (auto step : {targets, behavior_trees, culture, diplomatic, economic, grand_strategic,
-                          religious, research, control}) {
-            if (step == behavior_trees && this->behavior_trees && this->behavior_trees->GetOwner() == this)
-                this->behavior_trees->InitializePostLoad();
-            else if (step == culture && culture_ai && culture_ai->boundTo(*this))
-                culture_ai->InitializePostLoad();
-            else if (step == diplomatic && m_pkDiplomaticAi && GetDiplomaticAI().GetPlayer() == this)
-                GetDiplomaticAI().InitializePostLoad();
-            else if (step == economic && GetCityManager() && GetEconomicAI().IsInitialized() && GetEconomicAI().m_player == this)
-                GetEconomicAI().InitializePostLoad();
-            else if (step == grand_strategic && grand_strategic_ai && grand_strategic_ai->boundTo(*this) &&
-                !grants.game.IsHuman(GetID()) && (grants.game.IsMinor(GetID()) ||
-                grants.game.IsBarbarian(GetID()) || grants.game.IsFreeCities(GetID())))
-                grand_strategic_ai->InitializePostLoad();
-            else if (step == religious && active && active->HasGlobalAi() && context &&
-                     &context->GetStream().game == &grants.game && !active->GetGlobalAi().GetReligiousManager().empty() &&
-                     GetReligiousAI().GetOwner() == PlayerTypes{GetID()})
-                GetReligiousAI().InitializePostLoad();
-            else if (step == research && research_ai && research_ai->IsInitialized() && research_ai->GetOwner() == PlayerTypes{GetID()})
-                research_ai->InitializePostLoad();
-            else if (step == control && ai_control && ai_control->owner == this && ai_control->IsInitialized())
-                ai_control->InitializePostLoad();
-            else if (post_load)
-                post_load(step, GetID());
-        }
-    }
+    Simulation::Initialization::InitializePlayerAIPostLoad(*this);
     auto& units = *EditUnits();
     for (auto& unit : units.units.Native()) {
         if (unit.health.IsDead() || !unit.GetLocation().IsValid() || !unit.GetSightPlots().empty()) continue;
@@ -1400,6 +1411,8 @@ void Initializer::UninitializePlayerInstance(Id id) {
     };
     if (!player_lifecycle.uninitialize) effects.Run(Step::uninitialize_player, id);
     // Disconnect AI listeners before clearing the unit roster and player signals.
+    if (player.behavior_trees && player.behavior_trees->GetOwner() == &player)
+        player.behavior_trees->Uninitialize();
     if (player.culture_ai && player.culture_ai->boundTo(player)) player.GetCultureAI().Uninitialize();
     if (player.m_pkDiplomaticAi) player.GetDiplomaticAI().Uninitialize();
     if (player.GetCityManager()) player.GetEconomicAI().Uninitialize();
@@ -1410,6 +1423,7 @@ void Initializer::UninitializePlayerInstance(Id id) {
     else uninitialize(Kind::ai_governors);
     if (player.grand_strategic_ai && player.grand_strategic_ai->boundTo(player)) player.GetGrandStrategicAI().Uninitialize();
     if (player.m_pkHomelandAI && player.m_pkHomelandAI->boundTo(player)) player.GetHomelandAI().Uninitialize();
+    if (player.military_ai && player.military_ai->boundTo(player)) player.GetMilitaryAI().Uninitialize();
     if (player.research_ai) player.GetResearchAI().Uninitialize();
     if (player.m_pkTacticalAI && player.m_pkTacticalAI->boundTo(player)) player.GetTacticalAI().Uninitialize();
     if (player.external_targets && player.external_targets->boundTo(player)) player.EditTargets()->Uninitialize();

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Context/Globals.hpp"
+#include <deque>
 #include "Serialization/Array.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 
@@ -32,6 +33,18 @@ inline void version(std::istream& in, unsigned expected) {
     unsigned value;
     get(in, value);
     if (value != expected) throw std::runtime_error("unsupported city AI stream version");
+}
+
+// Copying a Control::Handle subscribes to a live contract, discarding
+// unresolved IDs. Stage decoded handles without relocating them on growth.
+void readContracts(IStream& stream, auto& rows, auto& game) {
+    unsigned count;
+    get(stream.bytes, count);
+    rows.clear();
+    std::deque<std::remove_reference_t<decltype(rows[0])>> pending;
+    for (unsigned i = 0; i < count; ++i) stream >> pending.emplace_back(game);
+    rows.reserve(pending.size());
+    for (auto& handle : pending) rows.emplace_back(std::move(handle));
 }
 
 void writeValues(std::ostream& out, const auto& rows) {

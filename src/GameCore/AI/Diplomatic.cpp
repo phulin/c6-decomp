@@ -6067,60 +6067,13 @@ void Diplomatic::InitializePostLoad() {
     for (auto& handle : Research::contracts(m_managedContracts)) handle.InitializePostLoad();
 }
 
-// XP2 pending 0x2063c90
+// Linux XP2 RVA 0x2063c90
 void Diplomatic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    /* XP2 assembly
-    0x2063c90: push   rbp
-    0x2063c91: push   r15
-    0x2063c93: push   r14
-    0x2063c95: push   r12
-    0x2063c97: push   rbx
-    0x2063c98: mov    r15d,esi
-    0x2063c9b: mov    rbx,rdi
-    0x2063c9e: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2063ca3: mov    rdi,rax
-    0x2063ca6: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2063cab: mov    rdi,rax
-    0x2063cae: call   1f46b90 <GameCore::AI::GlobalAi::GetAllianceHandler()@plt>
-    0x2063cb3: mov    r12,rax
-    0x2063cb6: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2063cbb: mov    rdi,rax
-    0x2063cbe: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2063cc3: mov    rdi,rax
-    0x2063cc6: call   1eb74a0 <GameCore::AI::GlobalAi::GetDiploActionHandler()@plt>
-    0x2063ccb: mov    r14,rax
-    0x2063cce: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2063cd3: mov    rdi,rax
-    0x2063cd6: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2063cdb: mov    rdi,rax
-    0x2063cde: call   1e82b50 <GameCore::AI::GlobalAi::GetPoliciesHandler()@plt>
-    0x2063ce3: lea    rdi,[rbx+0x6048]
-    0x2063cea: call   1ec5e40 <GameCore::IndexList<GameCore::AI::DiplomaticPreference, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>, &GameCore::Definitions::GetAllianceDefinitions, void>::edit()@plt>
-    0x2063cef: mov    rbp,rax
-    0x2063cf2: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2063cf9: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x2063cfe: mov    rdi,r12
-    0x2063d01: mov    rsi,rbp
-    0x2063d04: mov    edx,r15d
-    0x2063d07: mov    ecx,eax
-    0x2063d09: call   1e5ffc0 <GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference>::ExecuteAgendaQuery(Types::Vector<GameCore::AI::DiplomaticPreference, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x2063d0e: lea    rdi,[rbx+0x5fa8]
-    0x2063d15: call   1dff5e0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Diplomatic>::edit()@plt>
-    0x2063d1a: mov    rbp,rax
-    0x2063d1d: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2063d24: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x2063d29: mov    rdi,r14
-    0x2063d2c: mov    rsi,rbp
-    0x2063d2f: mov    edx,r15d
-    0x2063d32: mov    ecx,eax
-    0x2063d34: pop    rbx
-    0x2063d35: pop    r12
-    0x2063d37: pop    r14
-    0x2063d39: pop    r15
-    0x2063d3b: pop    rbp
-    0x2063d3c: jmp    1ee0eb0 <GameCore::AI::Lists::Handler<int>::ExecuteAgendaQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    */
-    ::xp2::unimplemented(0x2063c90);
+    auto& alliances = Context::Globals::GetGame()->GetGlobalAi().GetAllianceHandler();
+    auto& actions = Context::Globals::GetGame()->GetGlobalAi().GetDiploActionHandler();
+    Context::Globals::GetGame()->GetGlobalAi().GetPoliciesHandler();
+    alliances.ExecuteAgendaQuery(m_favoredAlliances.edit(), agenda, HandicapTypes{m_pPlayer->difficulty});
+    actions.ExecuteAgendaQuery(m_actionPreference.edit(), agenda, HandicapTypes{m_pPlayer->difficulty});
 }
 
 // XP2 pending 0x2063d50

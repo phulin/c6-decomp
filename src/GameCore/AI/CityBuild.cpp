@@ -63,7 +63,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <deque>
 #include <stdexcept>
 #include <utility>
 #include <tuple>
@@ -1482,16 +1481,7 @@ void CityBuild::readContracts(Serialization::IStream& stream) {
     auto& working = m_managedWorkingContract.m_value;
     working = GameCore::AI::Control::Handle(game);
     stream >> working;
-    // Types::Vector growth copies handles, discarding unresolved player and request IDs.
-    // Stage only decoded records so a short stream cannot force a large allocation.
-    std::deque<Control::Handle> pending;
-    unsigned count;
-    Serialization::CityAI::get(stream.bytes, count);
-    for (unsigned i = 0; i < count; ++i) stream >> pending.emplace_back(game);
-    auto& requests = m_managedContracts.m_value;
-    requests.clear();
-    requests.reserve(pending.size());
-    for (auto& handle : pending) requests.emplace_back(std::move(handle));
+    Serialization::CityAI::readContracts(stream, m_managedContracts.m_value, game);
 }
 
 void CityBuild::readYields(std::istream& in) {

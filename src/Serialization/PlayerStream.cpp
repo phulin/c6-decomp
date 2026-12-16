@@ -1067,6 +1067,14 @@ void visit_player(const PlayerManagerStream& stream, const Initializer& game,
         congress.emplace(*council, orders->players.at(slot.id), stream.minor_bonuses, stream.resolutions);
         records.congress_stream = &*congress;
     }
+    PlayerPropertyStream properties{player};
+    if (const auto* defs = stream.participant_definitions) {
+        records.control_definitions = records.planning_definitions = records.city_ai_definitions = defs;
+        records.culture_ai_definitions = records.diplomatic_definitions = records.economic_definitions = defs;
+        records.strategic_definitions = records.movement_definitions = records.military_definitions = defs;
+        records.target_definitions = records.tree_definitions = defs;
+        records.property_stream = &properties;
+    }
     if (stream.bind) stream.bind(slot, records);
     if (congress && records.congress_stream != &*congress)
         throw std::invalid_argument("player stream cannot replace registered Congress");

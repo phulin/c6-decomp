@@ -56,7 +56,6 @@ public:
         m_agendaQuery.reset();
     }
 
-    // XP2 declaration 0x206ee80
     void ExecuteAgendaQuery(LIST& list, AgendaTypes agenda, HandicapTypes handicap);
     void ExecuteLeaderQuery(LIST& list, const char* leaderName, CivilizationTypes civ, HandicapTypes handicap);
     // XP2 declaration 0x21ddae0

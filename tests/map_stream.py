@@ -70,6 +70,10 @@ def player_prefix(root, game_check, metadata, data):
     if (end != 6191673 or struct.unpack_from("<II", data, cultures[0]["start"]) != (15, 0) or
             struct.unpack_from("<II", data, end) != (18, 0)):
         raise ValueError("unexpected first culture AI boundaries")
+    end = players[0]["end"]
+    if (end != 7249502 or players[1]["start"] != end + 4 or
+            struct.unpack_from("<III", data, end) != (1, 47, 1)):
+        raise ValueError("unexpected end of player zero or player one header")
     prefix = data[:end]
     if hashlib.sha256(data).hexdigest() != fixture["stream_sha256"]:
         raise ValueError("placement archive differs from owner trace")
@@ -91,15 +95,15 @@ def player_prefix(root, game_check, metadata, data):
                       "DiplomaticActions", "DiplomaticVisibilitySources", "Civilizations", "UnitAbilities",
                       "UnitPromotionClasses", "Technologies", "Civics", "Governments", "Policies",
                       "GovernmentTiers", "UnitPromotions", "UnitOperations", "Governors",
-                      "GovernorPromotions", "HeroClasses"):
+                      "GovernorPromotions", "HeroClasses", "Agendas", "RandomEvents"):
             rows([zlib.crc32(row[0].encode()) ^ 0xffffffff
                   for row in db.execute(f"SELECT * FROM {table} ORDER BY rowid")])
         domains = {"DOMAIN_SEA": 0, "DOMAIN_AIR": 1, "DOMAIN_LAND": 2}
         rows([domains[d] for d, in db.execute("SELECT Domain FROM Units ORDER BY rowid")])
     # After the combined prefix, independently pair the other city pools with
     # their actual city and control records. No child lengths go to the reader.
-    # This length and sentinel frame only the repeatable test input.
-    context_frame = prefix + b"!"
+    # This length frames only the repeatable test input.
+    context_frame = prefix
     payload.extend(struct.pack("<I", len(context_frame)) + context_frame)
     pools = bytearray()
     for city, control, plan, culture in zip(cities[1:], controls[1:], planners[1:], cultures[1:]):
@@ -149,7 +153,7 @@ def player_prefix(root, game_check, metadata, data):
     if output != expected:
         pos = next((i for i, (a, b) in enumerate(zip(output, expected)) if a != b), min(len(output), len(expected)))
         raise ValueError(f"Context and city pools differ at {pos}, wrote {len(output)} of {len(expected)}")
-    print(f"Checked {end} bytes through player zero CultureAi with {first_flags} normalized district flags")
+    print(f"Checked {end} bytes through player zero with {first_flags} normalized district flags")
     print(f"Checked {len(pools)} bytes across 42 isolated pools with {district_flags-first_flags} normalized "
           f"district flags and {wonder_flags} normalized wonder flags")
 
@@ -260,7 +264,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("research", type=Path)
     parser.add_argument("--check", type=Path, default=Path("target/cpp/check_map_stream"))
-    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through player zero CultureAi")
+    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through player zero")
     args = parser.parse_args()
     root = args.research
     reader = runpy.run_path(str(root / "tools/linux/map_state_audit.py"))["Reader"]

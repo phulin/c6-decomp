@@ -13,6 +13,16 @@ void visitHandles(Data& node, F visit) {
         if constexpr (std::is_same_v<T, ConcurrentNodeData>) {
             visit(d.MaxFailures);
             visit(d.ExitOnSuccess);
+        } else if constexpr (std::is_same_v<T, SpyChooseMissionData>) {
+            visit(d.SpyOperation);
+            visit(d.MinimumOdds);
+        } else if constexpr (std::is_same_v<T, SpyDoOperationData>) {
+            visit(d.SpyOperation);
+            visit(d.AllowGainSources);
+            visit(d.MinimumOdds);
+        } else if constexpr (std::is_same_v<T, SpyMoveToCityData>) {
+            visit(d.CityLocation);
+            visit(d.GoHome);
         } else if constexpr (std::is_same_v<T, ContractData>) {
             visit(d.Contract);
             visit(d.MultiContracts);

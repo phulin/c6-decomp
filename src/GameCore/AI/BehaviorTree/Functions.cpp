@@ -492,6 +492,9 @@ void InitializeBehaviorTreeNodeIndices() {
     bind(NT_CITY_ATTACK_UNITS, "City Attack");
     bind(NT_CLEAR_PLOT, "Clear Plot");
     bind(NT_RESERVE_PLOT, "Reserve Plot");
+    bind(NT_SPY_CHOOSE_MISSION, "SPY: Choose Mission");
+    bind(NT_SPY_DO_OPERATION, "SPY: Do Operation");
+    bind(NT_SPY_MOVE_TO_CITY, "SPY: Travel");
     bind(NT_IS_AT_WAR, "Is At War");
     bind(NT_MAKE_FORMATION, "Make Formation");
     bind(NT_FINDUNIT, "Find Available Unit");

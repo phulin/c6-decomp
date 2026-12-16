@@ -24,9 +24,25 @@ enum class NODE_TYPE : int {
     NT_LOCK_UNITS, NT_IS_AT_WAR, NT_RESERVE_PLOT, NT_PURCHASE_PLOT, NT_CANCEL_CONTRACT,
     NT_PLAYER_ABILITY_DECORATOR, NT_ADDGOALTECH, NT_BUILDIMPROVEMENT, NT_BUILDPRODUCTION,
     NT_CHECK_PLOT, NT_CLEAR_PLOT, NT_CITY_ATTACK_UNITS,
-    NT_CITY_CAN_ALPHA, NT_OPERATION_GARRISON_CITY, Count
+    NT_CITY_CAN_ALPHA, NT_OPERATION_GARRISON_CITY,
+    NT_SPY_CHOOSE_MISSION, NT_SPY_DO_OPERATION, NT_SPY_MOVE_TO_CITY, Count
 };
 
+struct SpyChooseMissionData {
+    SharedData<int> SpyOperation;
+    SharedData<const int> MinimumOdds;
+};
+struct SpyDoOperationData {
+    SharedData<const int> SpyOperation;
+    SharedData<const bool> AllowGainSources;
+    SharedData<const int> MinimumOdds;
+    bool HasStartedOp{}, GainingSources{};
+};
+struct SpyMoveToCityData {
+    SharedData<const PlotCoord> CityLocation;
+    SharedData<const bool> GoHome;
+    int ReturnTurn{};
+};
 struct AddGoalTechData {
     SharedData<const PriorityList<UnitTypes>> GoalUnits;
     SharedData<const PriorityList<BuildingTypes>> GoalBuildings;
@@ -281,7 +297,8 @@ public:
                  OperationProtectUnitsData, OperationPillageData, RecruitUnitsData, ContractData,
                  NavalChooseTargetData, SharedData<const String::Basic>, LockUnitsData, ReservePlotData, IsAtWarData,
                  PurchasePlotData, CancelContractData, HasPlayerAbilityData, AddGoalTechData,
-                 BuildImprovementData, BuildProductionData, CheckPlotData, ClearPlotData, CityAttackUnitsData> value;
+                 BuildImprovementData, BuildProductionData, CheckPlotData, ClearPlotData, CityAttackUnitsData,
+                 SpyChooseMissionData, SpyDoOperationData, SpyMoveToCityData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 
