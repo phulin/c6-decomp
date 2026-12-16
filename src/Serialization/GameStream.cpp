@@ -570,7 +570,7 @@ void post_load(GameStream& stream) {
     else stream.run(RestoreStep::heroes);
     if (game.components && game.components->analysis && tech && culture) {
         auto& analysis = game.components->EditAnalysisManager();
-        analysis.Bind(*tech, *culture);
+        analysis.Bind(*tech, *culture, &game);
         analysis.InitializePostLoad();
     } else stream.run(RestoreStep::analysis);
     for (auto id : game.GetWasEverAlive()) game.GetPlayer(id)->InitializePostLoad();

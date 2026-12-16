@@ -503,6 +503,8 @@ struct InstanceHost : Fixture {
     }
 
     void Run(Step step, Id id, Id arg) override {
+        if (step == Step::analysis && state && state->game.graphs)
+            throw std::runtime_error("registered research must initialize owned Analysis");
         if (step == Step::register_xp2_commands)
             queue_context.emplace(BindLocalCommands(*state, *this));
         else Fixture::Run(step, id, arg);
@@ -799,10 +801,17 @@ void world_registry() {
     people.classes.resize(1);
     people.individuals = {{0, 0}, {0, 0}};
     people.start_era = 0;
+    graphs.techs.definitions = {{11}};
+    graphs.culture.definitions = {{17}};
     game.InitializeGameInstance();
+    const auto& research = owner.GetAnalysisManager().GetTechnology().Graph();
+    const auto& civics = owner.GetAnalysisManager().GetCivic().Graph();
+    check(research.size() == 1 && research.front().distanceCost == 11 &&
+          civics.size() == 1 && civics.front().distanceCost == 17,
+          "fresh Analysis consumes the registered components after both finish");
     for (auto* component : gameplay)
         check(component->parent == &owner, "initialization supplies the XP2 parent to every gameplay component");
-    check(!sites.land_generated && graphs.techs.iteration.empty() && event_state.manager == events &&
+    check(!sites.land_generated && graphs.techs.iteration.size() == 1 && event_state.manager == events &&
           events->damage_manager == &disasters && game.boosts == &boosts && boosts.world &&
           &boosts.world->techs == &graphs.techs && &boosts.world->culture == &graphs.culture &&
           boosts.world->game_signals == &game.GetSignals() && works.slots && works.objects,
@@ -1018,7 +1027,13 @@ void world_registry() {
           state.gameplay.seed == 0x1bc3e5b9 && rng(f.map_rng) == map_before,
           "roll 542 selects the no-event entry after the drought weight of ten");
     GameStream stream{game, f, state.pause, f.deals};
-    stream.run = [](S) {};
+    bool analysis_live = false, analysis_released = false;
+    stream.run = [&](S step) {
+        if (step == S::unsubscribe_lua)
+            analysis_live = !game.GetSignals().player_turn_start.Empty();
+        if (step == S::uninitialize_operations)
+            analysis_released = game.GetSignals().player_turn_start.Empty();
+    };
     check(cleared == 2, "only nonempty trade previews signal at turn start");
     detach();
     auto signals = game.signals;
@@ -1026,6 +1041,8 @@ void world_registry() {
     fallout.plots.resize(1);
     graphs.techs.iteration.push_back(GameCore::TechTypes{0});
     stream.Uninitialize();
+    check(analysis_live && analysis_released && signals->player_turn_start.Empty(),
+          "Analysis survives component shutdown and detaches before operations and signal release");
     check(!tiles.GetTerrainBuilder().volcanoes && !tiles.GetTerrainBuilder().IsVolcano(6),
           "shutdown releases borrowed event sites and plot links");
     check(!sites.land_generated && fallout.plots.empty() && graphs.techs.iteration.empty() &&
@@ -4676,6 +4693,40 @@ void instance_destruction() {
           "interrupted creation releases only completed objects");
 }
 
+void analysis_lifecycle() {
+    Fixture f;
+    auto& game = f.game;
+    auto previous = game.signals;
+    check(previous->player_turn_start.Empty(), "no analysis before game setup");
+    {
+        GameCore::Analysis::Manager manager;
+        manager.Bind(f.techs, f.culture, &game);
+        manager.Initialize();
+        const auto* economy = &manager.GetEconomy();
+        manager.Initialize();
+        check(!previous->player_turn_start.Empty() && &manager.GetEconomy() == economy,
+              "fresh initialization installs the player watcher and keeps the owned economy");
+        previous->player_turn_start.Emit(0);
+        game.signals = make_signals();
+        manager.Initialize();
+        check(previous->player_turn_start.Empty() && !game.GetSignals().player_turn_start.Empty(),
+              "signal replacement removes every watcher on the old game");
+        manager.Uninitialize();
+        manager.Uninitialize();
+        check(game.GetSignals().player_turn_start.Empty(), "repeat teardown releases the only watcher");
+        manager.Bind(f.techs, f.culture, &game);
+        manager.InitializePostLoad();
+        check(game.GetSignals().player_turn_start.Empty(), "postload has no new-game subscription");
+        manager.Initialize();
+        std::weak_ptr<GameCore::Game::Signals> retired = game.signals;
+        game.signals = make_signals();
+        check(retired.expired(), "manager does not retain game signals");
+        manager.Initialize();
+        check(!game.GetSignals().player_turn_start.Empty(), "fresh subscription after signal destruction");
+    }
+    check(game.GetSignals().player_turn_start.Empty(), "manager destructor releases the final watcher");
+}
+
 void lifecycle() {
     Fixture f;
     auto& game = f.game;
@@ -6036,6 +6087,7 @@ int main(int argc, char** argv) try {
     district_domains(true);
     owned_parameters();
     instance_destruction();
+    analysis_lifecycle();
     lifecycle();
     rules();
     summary_records();

@@ -1,3 +1,4 @@
+#include "GameCore/Analysis/Manager.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
@@ -1080,7 +1081,15 @@ void Initializer::InitializeGameInstance() {
         else if (components) components->EditComponentByIndex(i)->InitializeNewGame();
         else effects.Run(Step::game_component, static_cast<Id>(i));
     }
-    effects.Run(Step::analysis);
+    auto* techs = components ? GameCore::Game::Techs::Edit(*components) : nullptr;
+    auto* culture = components ? GameCore::Game::Culture::Edit(*components) : nullptr;
+    if (!techs && graphs) techs = &graphs->techs;
+    if (!culture && graphs) culture = &graphs->culture;
+    if (components && components->analysis && techs && culture) {
+        auto& analysis = components->EditAnalysisManager();
+        analysis.Bind(*techs, *culture, this);
+        analysis.Initialize();
+    } else effects.Run(Step::analysis);
     if (GameCore::Context::Globals::GetConfiguration() == &config ? GameCore::AI::IsActive() : effects.AIActive()) {
         const auto* context = GameCore::Context::Globals::GetContext();
         if (context && &context->GetStream().game == this && context->GetDefinitions() &&

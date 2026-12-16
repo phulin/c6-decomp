@@ -1,8 +1,16 @@
 #include "GameCore/Analysis/Manager.hpp"
 
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Interfaces/Functions.hpp"
+#include "GameCore/Player/EventManager.hpp"
+
 namespace GameCore::Analysis {
 
-void Manager::Bind(const Game::Techs& techs, const Game::Culture& culture) {
+void Manager::Bind(const Game::Techs& techs, const Game::Culture& culture,
+                   Simulation::Initialization::Initializer* owner) {
+    UnsubscribeFromSignals();
+    game = owner;
     m_Technology.source = &techs;
     m_Civic.source = &culture;
 }
@@ -10,24 +18,15 @@ void Manager::Bind(const Game::Techs& techs, const Game::Culture& culture) {
 // Linux XP2 RVA 0x21e18a0
 Manager::Manager() = default;
 
-// XP2 pending 0x21e1900
+// Linux XP2 RVA 0x21e1900
 void Manager::Initialize() {
-    /* XP2 assembly
-    0x21e1900: push   rbx
-    0x21e1901: mov    rbx,rdi
-    0x21e1904: call   1f0aa50 <GameCore::Analysis::Manager::InitializeLogging()@plt>
-    0x21e1909: mov    rdi,rbx
-    0x21e190c: call   1eb5780 <GameCore::Analysis::Technology::Initialize()@plt>
-    0x21e1911: lea    rdi,[rbx+0x20]
-    0x21e1915: call   1e60710 <GameCore::Analysis::Civic::Initialize()@plt>
-    0x21e191a: mov    rdi,rbx
-    0x21e191d: pop    rbx
-    0x21e191e: jmp    1f68b20 <GameCore::Analysis::Manager::SubscribeToSignals()@plt>
-    */
-    xp2::unimplemented(0x21e1900);
+    InitializeLogging();
+    m_Technology.Initialize();
+    m_Civic.Initialize();
+    SubscribeToSignals();
 }
 
-// XP2 pending 0x21e1930
+// Linux XP2 RVA 0x21e1930
 void Manager::InitializeLogging() {
     /* XP2 assembly
     0x21e1930: push   r15
@@ -69,67 +68,19 @@ void Manager::InitializeLogging() {
     0x21e19b4: mov    rdi,rbx
     0x21e19b7: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x21e1930);
+    if (auto* logging = Context::Globals::GetLogging())
+        logging->SetLogFileName(ANALYSIS_MANAGER_LOGGING, L"Analysis_Manager.csv", 0, "Game Analysis");
+    // The host logging adapter does not expose the enable operation at +0x28.
 }
 
-// XP2 pending 0x21e19c0
+// Linux XP2 RVA 0x21e19c0
 void Manager::SubscribeToSignals() {
-    /* XP2 assembly
-    0x21e19c0: push   r15
-    0x21e19c2: push   r14
-    0x21e19c4: push   rbx
-    0x21e19c5: sub    rsp,0x70
-    0x21e19c9: mov    r14,rdi
-    0x21e19cc: call   1e3c9f0 <GameCore::Context::Globals::EditGame()@plt>
-    0x21e19d1: test   rax,rax
-    0x21e19d4: je     21e1a49
-    0x21e19d6: mov    rdi,rax
-    0x21e19d9: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x21e19de: mov    rbx,rax
-    0x21e19e1: mov    rdx,QWORD PTR [rip+0x1935818]        # 3b17200 <GameCore::Analysis::Manager::OnPlayerTurnStarted(GameCore::Player::Instance const*)+0x1933f70>
-    0x21e19e8: lea    r15,[rsp+0x40]
-    0x21e19ed: xor    ecx,ecx
-    0x21e19ef: mov    rdi,r15
-    0x21e19f2: mov    rsi,r14
-    0x21e19f5: call   1e85600 <std::__1::function<void (GameCore::Player::Instance const*)> GameCore::Message::Slot<GameCore::Analysis::Manager, void, GameCore::Player::Instance const*>(GameCore::Analysis::Manager*, void (GameCore::Analysis::Manager::*)(GameCore::Player::Instance const*))@plt>
-    0x21e19fa: lea    rdi,[rsp+0x10]
-    0x21e19ff: mov    rsi,r15
-    0x21e1a02: call   1e8ae20 <std::__1::function<void (GameCore::Player::Instance*)>::function<std::__1::function<void (GameCore::Player::Instance const*)>, void>(std::__1::function<void (GameCore::Player::Instance const*)>)@plt>
-    0x21e1a07: add    rbx,0x990
-    0x21e1a0e: mov    rdi,rsp
-    0x21e1a11: lea    rdx,[rsp+0x10]
-    0x21e1a16: mov    rsi,rbx
-    0x21e1a19: call   1f5dc00 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Player::Instance*), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Player::Instance*)>)@plt>
-    0x21e1a1e: add    r14,0x48
-    0x21e1a22: mov    rsi,rsp
-    0x21e1a25: mov    rdi,r14
-    0x21e1a28: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x21e1a2d: mov    rdi,rsp
-    0x21e1a30: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21e1a35: lea    rdi,[rsp+0x10]
-    0x21e1a3a: call   1e855e0 <std::__1::function<void (GameCore::Player::Instance*)>::~function()@plt>
-    0x21e1a3f: lea    rdi,[rsp+0x40]
-    0x21e1a44: call   1e43e30 <std::__1::function<void (GameCore::Player::Instance const*)>::~function()@plt>
-    0x21e1a49: add    rsp,0x70
-    0x21e1a4d: pop    rbx
-    0x21e1a4e: pop    r14
-    0x21e1a50: pop    r15
-    0x21e1a52: ret
-    0x21e1a53: mov    rbx,rax
-    0x21e1a56: mov    rdi,rsp
-    0x21e1a59: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21e1a5e: jmp    21e1a63
-    0x21e1a60: mov    rbx,rax
-    0x21e1a63: lea    rdi,[rsp+0x10]
-    0x21e1a68: call   1e855e0 <std::__1::function<void (GameCore::Player::Instance*)>::~function()@plt>
-    0x21e1a6d: jmp    21e1a72
-    0x21e1a6f: mov    rbx,rax
-    0x21e1a72: lea    rdi,[rsp+0x40]
-    0x21e1a77: call   1e43e30 <std::__1::function<void (GameCore::Player::Instance const*)>::~function()@plt>
-    0x21e1a7c: mov    rdi,rbx
-    0x21e1a7f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21e19c0);
+    // Handle move assignment overwrites the previous pair without removing it.
+    UnsubscribeFromSignals();
+    if (!game || !game->signals) return;
+    m_onPlayerTurnStarted = game->GetSignals().player_turn_start.SubscribeHandle([this](int id) {
+        OnPlayerTurnStarted(game->GameGetPlayer(id));
+    }, &turn_start_endpoint);
 }
 
 // Linux XP2 RVA 0x21e1a90
@@ -139,26 +90,17 @@ void Manager::InitializePostLoad() {
 }
 
 // Linux XP2 RVA 0x21e1ab0
-void Manager::Uninitialize() { UnsubscribeFromSignals(); }
+void Manager::Uninitialize() {
+    UnsubscribeFromSignals();
+    game = nullptr;
+    m_Technology.source = nullptr;
+    m_Civic.source = nullptr;
+}
 
 // Linux XP2 RVA 0x21e1ac0
 void Manager::UnsubscribeFromSignals() {
-    /* XP2 assembly
-    0x21e1ac0: push   rbx
-    0x21e1ac1: mov    rbx,rdi
-    0x21e1ac4: call   1e3c9f0 <GameCore::Context::Globals::EditGame()@plt>
-    0x21e1ac9: test   rax,rax
-    0x21e1acc: je     21e1ae9
-    0x21e1ace: mov    rdi,rax
-    0x21e1ad1: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x21e1ad6: lea    rdi,[rax+0x990]
-    0x21e1add: add    rbx,0x48
-    0x21e1ae1: mov    rsi,rbx
-    0x21e1ae4: call   1f0cb50 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Player::Instance*), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x21e1ae9: pop    rbx
-    0x21e1aea: ret
-    */
     m_onPlayerTurnStarted.Unsubscribe();
+    turn_start_endpoint.reset();
 }
 
 // XP2 pending 0x21e1af0
@@ -1289,7 +1231,7 @@ void Manager::RunMapAnalysis() {
     xp2::unimplemented(0x21e2440);
 }
 
-// XP2 pending 0x21e2e10
+// Linux XP2 RVA 0x21e2e10
 void Manager::RunPlayerEconomyAnalysis(const GameCore::Player::Instance * player) {
     /* XP2 assembly
     0x21e2e10: push   rbp
@@ -1583,15 +1525,17 @@ void Manager::RunPlayerEconomyAnalysis(const GameCore::Player::Instance * player
     0x21e327b: call   1f75ba0 <Telemetry::PublishEvent(Telemetry::TagData&)@plt>
     0x21e3280: jmp    21e2eb7
     */
-    xp2::unimplemented(0x21e2e10);
+    if (!player || !game) return;
+    const auto id = player->GetID();
+    if (!game->turn_state(id).IsAlive() || !game->IsMajor(id)) return;
+    const auto local = game->GetLocalPlayer();
+    if (local == -1 || local != id) return;
+    // Remaining era and speed filters only gate external telemetry.
 }
 
-// XP2 pending 0x21e3290
+// Linux XP2 RVA 0x21e3290
 void Manager::OnPlayerTurnStarted(const GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x21e3290: jmp    1ec0e40 <GameCore::Analysis::Manager::RunPlayerEconomyAnalysis(GameCore::Player::Instance const*)@plt>
-    */
-    xp2::unimplemented(0x21e3290);
+    RunPlayerEconomyAnalysis(player);
 }
 
 // Linux XP2 RVA 0x21e39e0
@@ -1600,13 +1544,9 @@ const GameCore::Analysis::Technology & Manager::GetTechnology() const { return m
 // Linux XP2 RVA 0x21e3a40
 const GameCore::Analysis::Civic & Manager::GetCivic() const { return m_Civic; }
 
-// XP2 pending 0x21e3a70
+// Linux XP2 RVA 0x21e3a70
 const GameCore::Analysis::Economy & Manager::GetEconomy() const {
-    /* XP2 assembly
-    0x21e3a70: lea    rax,[rdi+0x40]
-    0x21e3a74: ret
-    */
-    xp2::unimplemented(0x21e3a70);
+    return m_Economy;
 }
 
 // Linux XP2 RVA 0x26622c0

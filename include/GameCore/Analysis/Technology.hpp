@@ -19,11 +19,7 @@ public:
 private:
     void BuildTechGraph();
 public:
-    // XP2 declaration 0x21e5520
-    // DWARF: void FindFullResearchPath(GameCore::TechTypes target, GameCore::Analysis::Technology::TechPath & techPath) const;
     void FindFullResearchPath(GameCore::TechTypes target, TechPath & techPath) const;
-    // XP2 declaration 0x21e56b0
-    // DWARF: int ComputeScienceCost(const GameCore::Analysis::Technology::TechPath & techPath) const;
     int ComputeScienceCost(const TechPath & techPath) const;
 private:
     TechGraph m_vTechGraph;  // 0x0

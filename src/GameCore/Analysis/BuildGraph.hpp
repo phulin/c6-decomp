@@ -1,5 +1,9 @@
 #pragma once
 
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/Queue.hpp"
+
 #include <EASTL/sort.h>
 #include <EASTL/vector.h>
 
@@ -41,6 +45,36 @@ void BuildGraph(eastl::vector<Node>& graph, const Source& source, Prerequisites 
             }
         }
     }
+}
+
+template<class Node, class Id, class Source, class Find>
+void FindFullPath(const eastl::vector<Node>& graph, Id target, eastl::vector<Id>& path,
+                  const Source& source, Find find) {
+    Utilities::Queue<Id, 4> queue;
+    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions()) {
+        target = Types::GetIndex(target);
+    } else if (static_cast<unsigned>(target) >= source.definitions.size()) {
+        // In detached games the component owns the definition slots.
+        const auto key = static_cast<unsigned>(target);
+        const auto* row = Simulation::IsHash(key) ? (source.*find)(key) : nullptr;
+        target = row ? static_cast<Id>(row->GetCollectionIndex()) : Id{-1};
+    }
+    path.clear();
+    queue.PushBack(target);
+    while (!queue.IsEmpty()) {
+        const auto current = *queue.Front();
+        const auto index = static_cast<unsigned>(current);
+        if (index >= graph.size()) break;
+        for (auto required : graph[index].preReqs)
+            if (required != Id{-1}) queue.PushBack(required);
+        queue.PopFront();
+        // A repeated prerequisite is expanded again and moved to its last
+        // visit position before XP2 reverses the entire sequence.
+        for (unsigned i = 0; i < path.size(); ++i)
+            if (path[i] == current) path.erase(path.begin() + i);
+        path.push_back(current);
+    }
+    eastl::reverse(path.begin(), path.end());
 }
 
 } // namespace GameCore::Analysis

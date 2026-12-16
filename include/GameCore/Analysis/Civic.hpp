@@ -18,11 +18,7 @@ public:
 private:
     void BuildCivicGraph();
 public:
-    // XP2 declaration 0x21df550
-    // DWARF: void FindFullCulturePath(GameCore::CivicTypes target, GameCore::Analysis::Civic::CivicPath & civicPath) const;
     void FindFullCulturePath(GameCore::CivicTypes target, CivicPath & civicPath) const;
-    // XP2 declaration 0x21df6e0
-    // DWARF: int ComputeCultureCost(const GameCore::Analysis::Civic::CivicPath & civicPath) const;
     int ComputeCultureCost(const CivicPath & civicPath) const;
     ~Civic();
 private:

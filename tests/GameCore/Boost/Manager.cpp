@@ -98,6 +98,28 @@ void analysis_graphs() {
            "civic base costs independent of speed");
     expect(techs.nodes[2].GetPrereqs().front() == Tech{0} &&
            techs.nodes[2].GetPrereqs().size() == 3, "analysis leaves source order intact");
+    // The queue addresses vector slots directly, so restore canonical order
+    // before following the shared and repeated edges.
+    techs.iteration = {Tech{0}, Tech{1}, Tech{2}, Tech{3}};
+    techs.definitions[3].hash = 0x123456;
+    techs.definitions[3].SetCollectionIndex(3);
+    analysis.Initialize();
+    GameCore::Analysis::Technology::TechPath research{Tech{99}};
+    GameCore::Analysis::Civic::CivicPath culture_path{Civic{99}};
+    analysis.GetTechnology().FindFullResearchPath(Tech{0x123456}, research);
+    analysis.GetCivic().FindFullCulturePath(Civic{1}, culture_path);
+    expect(research == GameCore::Game::TechList{Tech{0}, Tech{1}, Tech{2}, Tech{3}} &&
+           analysis.GetTechnology().ComputeScienceCost(research) == 21,
+           "last prerequisite visit wins before reversal, saved base cost");
+    expect(culture_path == GameCore::Game::CivicList{Civic{0}, Civic{2}, Civic{1}} &&
+           analysis.GetCivic().ComputeCultureCost(culture_path) == 28,
+           "civic path reverses the queue and excludes game speed");
+    analysis.GetTechnology().FindFullResearchPath(Tech{4}, research);
+    analysis.GetCivic().FindFullCulturePath(Civic{-1}, culture_path);
+    expect(research.empty() && culture_path.empty() &&
+           analysis.GetTechnology().ComputeScienceCost(research) == 0 &&
+           analysis.GetCivic().ComputeCultureCost({Civic{0}, Civic{0}, Civic{99}}) == 19,
+           "invalid graph indices clear paths, explicit costs retain repeats and missing rows");
     techs.iteration.clear();
     culture.iteration = {Civic{1}};
     analysis.InitializePostLoad();

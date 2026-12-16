@@ -6,19 +6,20 @@
 #include "GameCore/Analysis/Economy.hpp"
 #include "GameCore/Analysis/Technology.hpp"
 
+#include <memory>
+
+namespace Simulation::Initialization { struct Initializer; }
+
 namespace GameCore::Analysis {
 
 class Manager {
 public:
     Manager();
     // Borrow the active game's research components in place of Context globals.
-    void Bind(const Game::Techs&, const Game::Culture&);
-    // XP2 declaration 0x21e1900
+    void Bind(const Game::Techs&, const Game::Culture&, Simulation::Initialization::Initializer* = nullptr);
     void Initialize();
 private:
-    // XP2 declaration 0x21e1930
     void InitializeLogging();
-    // XP2 declaration 0x21e19c0
     void SubscribeToSignals();
 public:
     void InitializePostLoad();
@@ -39,14 +40,11 @@ private:
     GameCore::FixedPoint CalculateUnitMilitaryValue(GameCore::UnitTypes unit) const;
     // XP2 declaration 0x21e2440
     void RunMapAnalysis();
-    // XP2 declaration 0x21e2e10
     void RunPlayerEconomyAnalysis(const GameCore::Player::Instance * player);
-    // XP2 declaration 0x21e3290
     void OnPlayerTurnStarted(const GameCore::Player::Instance * player);
 public:
     const GameCore::Analysis::Technology & GetTechnology() const;
     const GameCore::Analysis::Civic & GetCivic() const;
-    // XP2 declaration 0x21e3a70
     const GameCore::Analysis::Economy & GetEconomy() const;
     ~Manager();
 private:
@@ -54,6 +52,10 @@ private:
     Technology m_Technology;  // 0x0
     Civic m_Civic;  // 0x20
     Economy m_Economy;  // 0x40
+    Simulation::Initialization::Initializer* game = nullptr;
+    // The signal may be replaced before manager destruction. Keep the slot
+    // alive until the native handle releases it, without retaining the game.
+    std::shared_ptr<Message::ISignal> turn_start_endpoint;
     GameCore::Message::Handle m_onPlayerTurnStarted;  // 0x48
 };
 
