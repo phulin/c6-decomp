@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Terms.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -27,12 +28,15 @@ struct Game {
     GameCore::Player::Resources stock1{Simulation::Economic{100}, rules};
     GameCore::Player::Treasury treasury0{0}, treasury1{1};
     Simulation::TreasuryInputs gold0, gold1;
+    GameCore::AI::ValueManager definitions{};
     Context context;
     GameCore::Game::DiplomaticRelations relations{2};
     Treaties treaties{relations};
     GameCore::Diplomacy::Deal::Manager manager{context};
 
     Game() {
+        definitions.resources.resize(3);
+        context.definitions = &definitions;
         context.consumption = rules;
         context.treaties = &treaties;
         context.players.emplace(0, Player{treasury0, gold0, stock0});
@@ -55,16 +59,16 @@ void TestCandidateAmounts() {
     const Simulation::UnitUpkeep units[]{{2, 1, 0, 0}};
     g.gold0.units = units;
     GameCore::Diplomacy::Deal::Item::Gold::CreatePossible(m, nullptr, 0, 1, 7, out);
-    Check(out.size() == 1 && !out[0]->amount && !out[0]->duration && !out[0]->id && !out[0]->deal,
+    Check(out.size() == 1 && !out[0]->GetAmount() && !out[0]->duration && !out[0]->id && !out[0]->deal,
           "zero balance still has a detached cash candidate");
     c.gold_duration = true;
     g.treasury0.SetGoldBalance(3 * q + 1);
     m.GetPossibleDealItems(nullptr, 0, 1, GameCore::Diplomacy::Deal::Item::Gold::type, out);
-    Check(out.size() == 3 && out[1]->amount == 3 && out[2]->duration == 30 && out[2]->amount == 4,
+    Check(out.size() == 3 && out[1]->GetAmount() == 3 && out[2]->duration == 30 && out[2]->GetAmount() == 4,
           "append cash and positive net income after expenses");
     g.gold0.beliefs_q8 = 3 * q - 1;
     m.CreatePossibleDealItems(nullptr, 0, 1, GameCore::Diplomacy::Deal::Item::Gold::type, 42, out);
-    Check(out.size() == 4 && out[3]->amount == 3, "fractional net income suppressed");
+    Check(out.size() == 4 && out[3]->GetAmount() == 3, "fractional net income suppressed");
     PossibleTable table;
     std::vector<std::string_view> fields;
     table.set_field = [&](std::string_view key, PossibleTable::Field value) {
@@ -116,13 +120,13 @@ void TestCandidateAmounts() {
     g.stock0.ChangeResourceAmount(2, Kind::Owned, 3);
     g.stock1.ChangeResourceAmount(1, Kind::Owned, 10);
     GameCore::Diplomacy::Deal::Instance offer{c, 0, 1};
-    offer.Append<GameCore::Diplomacy::Deal::Item::Resources>(0, 1, 30, 2, 0);
+    DealTermSetup::AppendResource(offer, 0, 1, 30, 2, 0);
     GameCore::Diplomacy::Deal::Item::Resources::CreatePossible(m, &offer, 0, 1, 0, out);
     Check(out.empty(), "resource enumeration requires duration trading even for stockpiles");
     c.resource_duration = true;
     m.GetPossibleDealItems(&offer, 0, 1, GameCore::Diplomacy::Deal::Item::Resources::type, 81, out);
-    Check(out.size() == 2 && out[0]->amount == 4 && out[0]->duration == 30 &&
-          !out[0]->IsValid(&offer) && out[1]->amount == 10 && !out[1]->duration,
+    Check(out.size() == 2 && out[0]->GetAmount() == 4 && out[0]->duration == 30 &&
+          !out[0]->IsValid(&offer) && out[1]->GetAmount() == 10 && !out[1]->duration,
           "ordered tradable resources ignore proposal and receiver when listing");
     auto& resource = static_cast<GameCore::Diplomacy::Deal::Item::Resources&>(*out[0]);
     resource.SetResource(Int(0x81234567));
@@ -141,7 +145,8 @@ void TestCandidateAmounts() {
           "resource writes follow common fields");
     Check(stock.for_type == 1 && stock.max_amount == 10 && !stock.valid && !stock.validation_result &&
           !stock.reason && !stock.desirability, "full receiver invalid without output reason");
-    GameCore::Diplomacy::Deal::Item::Resources unresolved{c, 0, 1, 0, 0, -1};
+    GameCore::Diplomacy::Deal::Item::Resources unresolved{c};
+    DealTermSetup::ConfigureResource(unresolved, 0, 1, 0, 0, -1);
     unresolved.parent_id = 7; // Bypass validation of stock positions.
     unresolved.SetPossibleTableItems(stock);
     Check(stock.for_type == UINT32_MAX && !stock.for_type_name, "missing resource clears name");
@@ -172,15 +177,20 @@ void TestCandidateFields() {
     check(GameCore::Diplomacy::Deal::Item::GreatWork{c}, false, false, true);
     check(GameCore::Diplomacy::Deal::Item::Cities{c}, true, false, false);
     check(GameCore::Diplomacy::Deal::Item::Captive{c}, true, false, false);
-    for (Id kind : {GameCore::Diplomacy::Deal::Item::Agreements::research, GameCore::Diplomacy::Deal::Item::Agreements::joint_war, GameCore::Diplomacy::Deal::Item::Agreements::third_party_war, GameCore::Diplomacy::Deal::Item::Agreements::alliance})
-        check(GameCore::Diplomacy::Deal::Item::Agreements{c, 0, 1, 3, kind}, true, false, false);
-    check(GameCore::Diplomacy::Deal::Item::Agreements{c, 0, 1, 3, GameCore::Diplomacy::Deal::Item::Agreements::open_borders}, false, false, false);
+    for (Id kind : {GameCore::Diplomacy::Deal::Item::Agreements::research, GameCore::Diplomacy::Deal::Item::Agreements::joint_war, GameCore::Diplomacy::Deal::Item::Agreements::third_party_war, GameCore::Diplomacy::Deal::Item::Agreements::alliance}) {
+        GameCore::Diplomacy::Deal::Item::Agreements item{c};
+        DealTermSetup::ConfigureAgreement(item, 0, 1, 3, kind);
+        check(item, true, false, false);
+    }
+    GameCore::Diplomacy::Deal::Item::Agreements borders{c};
+    DealTermSetup::ConfigureAgreement(borders, 0, 1, 3, GameCore::Diplomacy::Deal::Item::Agreements::open_borders);
+    check(borders, false, false, false);
 }
 
 struct LifetimeProbe : GameCore::Diplomacy::Deal::Item::Instance {
     std::vector<Int>& destroyed;
     LifetimeProbe(Context& c, std::vector<Int>& log, Int player)
-        : GameCore::Diplomacy::Deal::Item::Instance(c, player, 0, 0, 0), destroyed(log) {}
+        : GameCore::Diplomacy::Deal::Item::Instance(c), destroyed(log) { SetPlayers(player, 0); }
     void DoTurn(Id) override {}
     ~LifetimeProbe() override { destroyed.push_back(from); }
 };
@@ -203,7 +213,7 @@ void TestDealRegistration() {
           GameCore::Diplomacy::Deal::Item::Gold::TranslateValueType(1, 15) == 15 && GameCore::Diplomacy::Deal::Item::Favor::TranslateValueType(2, 18) == 18,
           "identity translations");
     auto& deal = *m.GetWorkingDeal(outgoing, 0, 1);
-    deal.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 1);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(deal, 0, 1, 0, 1);
     Int reports = 0;
     c.report_session = [&](Id type, Int a, Int b, Int action) {
         Check(type == 0x34ef1bb7 && !a && b == 1 && action == 4, "rejected session report");
@@ -302,7 +312,7 @@ void TestProposalEditing() {
     Check(cash->unacceptable && !offer.RemoveItemIndex(UINT32_MAX) &&
           offer.RemoveItemIndex(0) && offer.items.empty(), "ID flag and recursive index removal");
 
-    auto& a = offer.Append<GameCore::Diplomacy::Deal::Item::Agreements>(1, 0, 4, GameCore::Diplomacy::Deal::Item::Agreements::peace);
+    auto& a = DealTermSetup::AppendAgreement(offer, 1, 0, 4, GameCore::Diplomacy::Deal::Item::Agreements::peace);
     a.EditParameters()[GameCore::Diplomacy::Deal::Item::Instance::value_key] = {3, 32};
     Check(a.GetParameters().at(GameCore::Diplomacy::Deal::Item::Instance::value_key) == Parameter{3, 32} &&
           offer.EditItemByValue(0, 1, GameCore::Diplomacy::Deal::Item::Agreements::type, 0, 32) == &a &&
@@ -316,10 +326,10 @@ void TestProposalEditing() {
     Check(!offer.FindEnactedItemByValue(0, 1, GameCore::Diplomacy::Deal::Item::Agreements::type, 0, 32), "expired value excluded");
     offer.ClearItemsByValue(0, 1, GameCore::Diplomacy::Deal::Instance::any_type, 0, 32);
     Check(offer.items.empty(), "wildcard clearing");
-    offer.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 1);
-    auto& keep = offer.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 2);
-    offer.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 3);
-    offer.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 30, 4);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(offer, 0, 1, 0, 1);
+    auto& keep = DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(offer, 0, 1, 0, 2);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(offer, 0, 1, 0, 3);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(offer, 0, 1, 30, 4);
     Check(offer.RemoveMutuallyExclusiveItems(keep) && offer.items.size() == 2 &&
           offer.items.front().get() == &keep && !offer.RemoveMutuallyExclusiveItems(keep),
           "exclude self and retain timed gold");
@@ -327,9 +337,9 @@ void TestProposalEditing() {
     Check(offer.RemoveInvalidItems(exclude) && offer.items.size() == 1 &&
           !offer.RemoveInvalidItems(exclude) && offer.Validate() == 0, "standalone invalid retained");
     Check(offer.RemoveInvalidItems() && offer.items.empty(), "unprotected invalid removed");
-    auto& treaty = offer.Append<GameCore::Diplomacy::Deal::Item::Agreements>(0, 1, 6, GameCore::Diplomacy::Deal::Item::Agreements::peace);
+    auto& treaty = DealTermSetup::AppendAgreement(offer, 0, 1, 6, GameCore::Diplomacy::Deal::Item::Agreements::peace);
     treaty.locked = true;
-    offer.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 19);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(offer, 0, 1, 0, 19);
     Check(offer.Validate() == 1 && offer.items.size() == 2 && offer.items.back()->from == 1 &&
           offer.items.back()->locked, "generate counterpart, discard invalid and restart");
     treaty.duration = 18;
@@ -339,13 +349,16 @@ void TestProposalEditing() {
 void TestProposalTerms() {
     Game g;
     auto& c = g.context;
+    GameCore::AI::ValueManager definitions{};
+    definitions.resources.resize(3);
+    c.definitions = &definitions;
     struct Custom : GameCore::Diplomacy::Deal::Item::Instance {
         explicit Custom(Context& context) : GameCore::Diplomacy::Deal::Item::Instance(context) {}
         void DoTurn(Id) override {}
         bool IsBidirectional() const override { return true; }
     };
     Custom custom{c};
-    Check(custom.from == -1 && custom.to == -1 && !custom.duration && !custom.amount &&
+    Check(custom.from == -1 && custom.to == -1 && !custom.duration && !custom.GetAmount() &&
           custom.enacted_turn == -1 && !custom.deal, "base item defaults");
     GameCore::Diplomacy::Deal::Instance both{c, 0, 1};
     auto term = std::make_unique<Custom>(c);
@@ -359,13 +372,14 @@ void TestProposalTerms() {
     Check(!gold.id && !gold.parent_id && !gold.deal && !gold.stored_type && !gold.subtype &&
           gold.enacted_turn == -1 && !gold.duration && gold.from == -1 && gold.to == -1 &&
           !gold.locked && !gold.unacceptable && !gold.from_renewed && !gold.to_renewed &&
-          !gold.amount && gold.parameters.empty() && gold.GetType() == 0x05eb0df7 &&
-          resource.GetType() == 0xc03f9783 && resource.resource == -1 && !resource.amount,
+          !gold.GetAmount() && gold.parameters.empty() && gold.GetType() == 0x05eb0df7 &&
+          resource.GetType() == 0xc03f9783 && resource.resource == -1 && !resource.GetAmount(),
           "default terms, class hash distinct from stored type");
     GameCore::Diplomacy::Deal::Instance owner{c};
     Check(owner.first == -1 && owner.second == -1 && !owner.enacted && !owner.demand &&
           !owner.gift && !owner.id && owner.items.empty(), "detached proposal defaults");
-    GameCore::Diplomacy::Deal::Item::Gold other{c, 0, 1, 2, 6};
+    GameCore::Diplomacy::Deal::Item::Gold other{c};
+    DealTermSetup::ConfigureAmount(other, 0, 1, 2, 6);
     other.id = 40;
     other.parent_id = 10;
     other.stored_type = 11;
@@ -374,13 +388,13 @@ void TestProposalTerms() {
     other.parameters[4] = {3, 99};
     gold.deal = &owner;
     Check(&gold.Instance::Assign(other) == &gold && gold.Instance::IsEquivalent(other) &&
-          !gold.IsEquivalent(other) && !gold.amount && gold.deal == &owner &&
+          !gold.IsEquivalent(other) && !gold.GetAmount() && gold.deal == &owner &&
           gold.id == 40 && gold.parent_id == 10 && gold.from_renewed && gold.to_renewed &&
           gold.locked && gold.unacceptable && gold.parameters == other.parameters,
           "base assignment preserves owner, skips derived amount");
     Check(!gold.IsBidirectional() && gold.GetOtherPlayer(0) == 1 && gold.GetOtherPlayer(4) == 0,
           "one-way term and other party fallback");
-    Check(&gold.Assign(resource) == &gold && gold.id == 40 && !gold.amount &&
+    Check(&gold.Assign(resource) == &gold && gold.id == 40 && !gold.GetAmount() &&
           &gold.Assign(other) == &gold && gold.IsEquivalent(other), "gold class dispatch");
     other.parent_id = 55;
     other.locked = false;
@@ -389,15 +403,16 @@ void TestProposalTerms() {
           "equivalence ignores flags and parameters");
     other.subtype = 44;
     Check(!gold.Instance::IsEquivalent(other) && !resource.IsEquivalent(other), "subtype and class mismatch");
-    GameCore::Diplomacy::Deal::Item::Resources ore{c, 1, 0, 3, 1, 2};
+    GameCore::Diplomacy::Deal::Item::Resources ore{c};
+    DealTermSetup::ConfigureResource(ore, 1, 0, 3, 1, 2);
     ore.id = 10;
     Check(gold.IsAssociatedWith(ore) && ore.IsAssociatedWith(gold) &&
           !ore.IsAssociatedWith(other), "either parent direction");
     resource.Assign(ore);
     resource.Assign(gold);
-    Check(resource.amount == 1 && resource.resource == 2 && resource.IsEquivalent(ore),
+    Check(resource.GetAmount() == 1 && resource.resource == 2 && resource.IsEquivalent(ore),
           "cross-type resource assignment ignored");
-    ore.amount = 7;
+    ore.SetAmount(7);
     ore.parent_id = 5;
     Check(resource.IsEquivalent(ore), "timed resource ignores parent and amount");
     resource.duration = ore.duration = 0;
@@ -418,14 +433,18 @@ void TestProposalOwnership() {
     Check(dynamic_cast<GameCore::Diplomacy::Deal::Item::Gold*>(gold.get()) && dynamic_cast<GameCore::Diplomacy::Deal::Item::Resources*>(ore.get()) &&
           !unknown && !source.AddItem(unknown) && !source.AddItem(std::move(unknown)),
           "creator lookup and null terms");
-    gold->Assign(GameCore::Diplomacy::Deal::Item::Gold{c, 0, 1, 0, 4});
+    GameCore::Diplomacy::Deal::Item::Gold gold_source{c};
+    DealTermSetup::ConfigureAmount(gold_source, 0, 1, 0, 4);
+    gold->Assign(gold_source);
     auto* first = source.AddItem(gold);
     Check(!gold && first->deal == &source && first->id == 2, "transferred ownership and new id");
-    ore->Assign(GameCore::Diplomacy::Deal::Item::Resources{c, 1, 0, 3, 1, 2});
+    GameCore::Diplomacy::Deal::Item::Resources resource_source{c};
+    DealTermSetup::ConfigureResource(resource_source, 1, 0, 3, 1, 2);
+    ore->Assign(resource_source);
     ore->id = 12;
     ore->parent_id = first->id;
     auto* second = source.AddItem(std::move(ore));
-    auto& child = source.Append<GameCore::Diplomacy::Deal::Item::Gold>(1, 0, 2, 9);
+    auto& child = DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(source, 1, 0, 2, 9);
     child.parent_id = second->id;
     const GameCore::Diplomacy::Deal::Item::Instance* excluded[]{first};
     Check(!ore && second->id == 12 && child.id == 13 && source.FindEquivalent(*first) == first &&
@@ -452,7 +471,8 @@ void TestProposalOwnership() {
           source.RemoveItemByPointer(source.items[1].get()) && source.items.empty(),
           "pointer identity and removal of parent and child");
     source.Assign(copied);
-    auto replacement = std::make_unique<GameCore::Diplomacy::Deal::Item::Gold>(c, 0, 1, 0, 4);
+    auto replacement = std::make_unique<GameCore::Diplomacy::Deal::Item::Gold>(c);
+    DealTermSetup::ConfigureAmount(*replacement, 0, 1, 0, 4);
     replacement->id = 27;
     Check(source.AddItem(std::move(replacement))->id == 27 && source.items.size() == 1 &&
           !source.FindAssociatedItems(*source.items.front(), linked) && linked.empty(),
@@ -460,7 +480,7 @@ void TestProposalOwnership() {
     source.enacted = true;
     source.items.front()->enacted_turn = 4;
     GameCore::Diplomacy::Deal::Instance active{c};
-    active.Append<GameCore::Diplomacy::Deal::Item::Gold>(1, 0, 2, 6);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(active, 1, 0, 2, 6);
     Check(&active.Assign(source) == &active && active.enacted && active.items.size() == 1 &&
           active.items.front()->enacted_turn == 4 && active.items.front()->deal == &active &&
           active.items.front().get() != source.items.front().get() && active.IsEquivalent(source),
@@ -480,14 +500,14 @@ void TestProposalOwnership() {
     std::swap(out->items[0], out->items[1]);
     Check(!m.AreWorkingDealsEqual(-1, 0) && m.AreWorkingDealsEqual(1, 0) &&
           in->IsEquivalent(*in) && in->IsEquivalent(*out), "distinct unordered matches");
-    out->items[0]->amount += 1;
+    out->items[0]->SetAmount(out->items[0]->GetAmount() + 1);
     Check(in->IsEquivalent(*out), "amount ignored for equivalent resources");
-    out->items[1]->amount += 1;
+    out->items[1]->SetAmount(out->items[1]->GetAmount() + 1);
     Check(!m.AreWorkingDealsEqual(1, 0), "gold amount differs");
     GameCore::Diplomacy::Deal::Instance pair{c}, others{c};
     Check(!pair.AddItem(0u) && pair.AddItem(GameCore::Diplomacy::Deal::Item::Gold::type)->id == 2 &&
           !pair.IsEquivalent(others), "type factory and unequal count");
-    pair.Append<GameCore::Diplomacy::Deal::Item::Gold>(-1, -1, 0, 0);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(pair, -1, -1, 0, 0);
     others.AddItem(GameCore::Diplomacy::Deal::Item::Gold::type);
     others.AddItem(GameCore::Diplomacy::Deal::Item::Resources::type);
     Check(!pair.IsEquivalent(others), "cannot reuse a single matching term");
@@ -496,7 +516,8 @@ void TestProposalOwnership() {
 void TestItem() {
     Game g;
     auto& c = g.context;
-    GameCore::Diplomacy::Deal::Item::Gold item{c, 0, 1, 3, 4};
+    GameCore::Diplomacy::Deal::Item::Gold item{c};
+    DealTermSetup::ConfigureAmount(item, 0, 1, 3, 4);
     GameCore::Diplomacy::Deal::Instance deal{c, 0, 1};
     Check(!item.IsEnacted() && item.GetEndTurn() == 2, "initial enacted turn -1");
     Check(item.Instance::IsValid(nullptr) == 1, "living pair");
@@ -529,7 +550,8 @@ void TestGold() {
     auto& c = g.context;
     std::vector<Reason> reasons;
     c.reject = [&](Reason r) { reasons.push_back(r); };
-    GameCore::Diplomacy::Deal::Item::Gold gold{c, 0, 1, 0, 5};
+    GameCore::Diplomacy::Deal::Item::Gold gold{c};
+    DealTermSetup::ConfigureAmount(gold, 0, 1, 0, 5);
     auto& a = g.treasury0;
     auto& b = g.treasury1;
     a.SetGoldBalance(5 * q - 1);
@@ -556,7 +578,8 @@ void TestGold() {
     const Simulation::UnitUpkeep units[]{{2, 1, 0, 0}};
     g.gold0.units = units;
     g.gold0.beliefs_q8 = 7 * q - 1;
-    GameCore::Diplomacy::Deal::Item::Gold timed{c, 0, 1, 2, 5};
+    GameCore::Diplomacy::Deal::Item::Gold timed{c};
+    DealTermSetup::ConfigureAmount(timed, 0, 1, 2, 5);
     timed.id = 42;
     Check(timed.GetMaxAmount() == 4 && !timed.IsValid(nullptr) &&
           reasons.back() == Reason::gold_per_turn, "net yield, not balance");
@@ -621,16 +644,17 @@ void TestResourceQuotes() {
     g.stock0.ChangeResourceAmount(1, Kind::Owned, 20);
     g.stock1.ChangeResourceAmount(1, Kind::Owned, 8);
     GameCore::Diplomacy::Deal::Instance proposal{c, 0, 1};
-    auto& item = proposal.Append<GameCore::Diplomacy::Deal::Item::Resources>(0, 1, 3, 2, 0);
-    proposal.Append<GameCore::Diplomacy::Deal::Item::Resources>(1, 0, 2, 8, 0);
-    proposal.Append<GameCore::Diplomacy::Deal::Item::Resources>(0, 1, 5, 1, 0);
-    proposal.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 3, 100);
+    auto& item = DealTermSetup::AppendResource(proposal, 0, 1, 3, 2, 0);
+    DealTermSetup::AppendResource(proposal, 1, 0, 2, 8, 0);
+    DealTermSetup::AppendResource(proposal, 0, 1, 5, 1, 0);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(proposal, 0, 1, 3, 100);
     Check(GameCore::Diplomacy::Deal::Item::Resources::GetRemainingResourceAmount(c, 0, 0, &proposal) == 1 &&
           GameCore::Diplomacy::Deal::Item::Resources::GetRemainingResourceAmount(c, 0, 1, &proposal) == 10 &&
           GameCore::Diplomacy::Deal::Item::Resources::GetRemainingResourceAmount(c, 4, 0, nullptr) == 0,
           "owned net of reservations, capped before matching proposals");
     Check(item.GetMaxAmount() == 3 && item.IsValid(&proposal), "own term added back");
-    GameCore::Diplomacy::Deal::Item::Resources extra{c, 0, 1, 4, 2, 0};
+    GameCore::Diplomacy::Deal::Item::Resources extra{c};
+    DealTermSetup::ConfigureResource(extra, 0, 1, 4, 2, 0);
     Check(extra.IsValid(nullptr) && !extra.IsValid(&proposal), "another offer uses remaining stock");
     extra.parent_id = 4;
     Check(extra.IsValid(&proposal), "child bypass");
@@ -639,7 +663,8 @@ void TestResourceQuotes() {
     Check(extra.IsValid(&proposal), "enacted bypass");
     extra.to = 0;
     Check(!extra.IsValid(&proposal), "base failure takes precedence");
-    GameCore::Diplomacy::Deal::Item::Resources instant{c, 0, 1, 0, 7, 1};
+    GameCore::Diplomacy::Deal::Item::Resources instant{c};
+    DealTermSetup::ConfigureResource(instant, 0, 1, 0, 7, 1);
     Check(instant.GetMaxAmount() == 2 && instant.IsValid(nullptr),
           "instant validation checks only positive recipient space");
     g.stock1.ChangeResourceAmount(1, Kind::Owned, 2);
@@ -654,19 +679,22 @@ void TestResources() {
     g.stock0.ChangeResourceAmount(0, Kind::Owned, 3);
     g.stock0.ChangeResourceAmount(1, Kind::Owned, 2);
     {
-        GameCore::Diplomacy::Deal::Item::Resources item{c, 0, 1, 0, 5, 1};
+        GameCore::Diplomacy::Deal::Item::Resources item{c};
+        DealTermSetup::ConfigureResource(item, 0, 1, 0, 5, 1);
         item.Enact(123);
         Check(g.stock0.GetAvailableResourceAmount(1) == 0 && g.stock1.GetAvailableResourceAmount(1) == 5,
               "stockpile delta is not limited to sender balance");
         item.Revoke();
         Check(!item.IsEnacted() && g.stock1.GetAvailableResourceAmount(1) == 5, "instant grant permanent");
-        GameCore::Diplomacy::Deal::Item::Resources other{c, 0, 1, 0, 2, 2};
+        GameCore::Diplomacy::Deal::Item::Resources other{c};
+        DealTermSetup::ConfigureResource(other, 0, 1, 0, 2, 2);
         other.Enact(123);
         Check(g.stock0.GetAvailableResourceAmount(2) == 0 && g.stock1.GetAvailableResourceAmount(2) == 0,
               "non-accumulating instant ignored");
     }
     {
-        GameCore::Diplomacy::Deal::Item::Resources item{c, 0, 1, 2, 1, 0};
+        GameCore::Diplomacy::Deal::Item::Resources item{c};
+        DealTermSetup::ConfigureResource(item, 0, 1, 2, 1, 0);
         item.Enact(5);
         item.DoTurn(5);
         Check(item.enacted_turn == 7 && g.stock1.GetAvailableResourceAmount(0) == 1, "live import");
@@ -683,19 +711,25 @@ void TestResources() {
     }
     c.players.at(1).alive = true;
     {
-        GameCore::Diplomacy::Deal::Item::Resources item{c, 0, 1, 2, 2, 0};
-        item.Enact(5);
+        std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance> item =
+            GameCore::Diplomacy::Deal::Item::Resources::Create(c);
+        DealTermSetup::ConfigureResource(static_cast<GameCore::Diplomacy::Deal::Item::Resources&>(*item),
+                                         0, 1, 2, 2, 0);
+        Check(item->GetAmount() == 2, "polymorphic resource amount belongs to concrete term");
+        item->Enact(5);
         Check(g.stock0.GetAvailableResourceAmount(0) == 1, "export applied");
     }
     Check(g.stock0.GetAvailableResourceAmount(0) == 3 && g.stock1.GetAvailableResourceAmount(0) == 0,
           "resource destruction revokes live term");
-    GameCore::Diplomacy::Deal::Item::Resources invalid{c, 0, 1, 2, 2, -1};
+    GameCore::Diplomacy::Deal::Item::Resources invalid{c};
+    DealTermSetup::ConfigureResource(invalid, 0, 1, 2, 2, -1);
     invalid.Enact(8);
     invalid.Revoke();
     Check(!invalid.IsEnacted(), "invalid resource clears stamp");
     c.players.at(1).alive = false;
     c.players.at(1).valid = false;
-    GameCore::Diplomacy::Deal::Item::Resources skipped{c, 0, 1, 2, 2, 0};
+    GameCore::Diplomacy::Deal::Item::Resources skipped{c};
+    DealTermSetup::ConfigureResource(skipped, 0, 1, 2, 2, 0);
     skipped.Enact(8);
     Check(skipped.IsEnacted() && g.stock0.GetAvailableResourceAmount(0) == 3, "stamp before alive gate");
     skipped.Revoke();
@@ -708,7 +742,10 @@ struct Probe final : GameCore::Diplomacy::Deal::Item::Instance {
     Int code;
     Int status = 1;
     Probe(Context& c, Int sender, Int duration, std::vector<Int>& events, Int code)
-        : GameCore::Diplomacy::Deal::Item::Instance(c, sender, 1 - sender, duration, 0), events(events), code(code) {}
+        : GameCore::Diplomacy::Deal::Item::Instance(c), events(events), code(code) {
+        SetPlayers(sender, 1 - sender);
+        SetDuration(duration);
+    }
     Int IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap*) const override {
         Check(proposal == deal, "owner passed to validation");
         events.push_back(code);
@@ -738,7 +775,7 @@ void TestBaseItemIDs() {
     struct Term : GameCore::Diplomacy::Deal::Item::Instance {
         using GameCore::Diplomacy::Deal::Item::Instance::Instance;
         void DoTurn(Id) override {}
-    } item(context, 0, 1, 4, 9);
+    } item(context);
     item.SetSubType(0xff000007);
     item.SetValueType({3, 44});
     auto check_empty_id = [&item](auto method) {
@@ -772,7 +809,9 @@ void TestDealFields() {
         using GameCore::Diplomacy::Deal::Item::Instance::Instance;
         void DoTurn(Id) override {}
         bool IsBidirectional() const override { return true; }
-    } item(c, 0, 1, 4, 9);
+    } item(c);
+    item.SetPlayers(0, 1);
+    item.SetDuration(4);
     item.SetDeal(&deal);
     item.SetID(6);
     item.SetParentID(5);
@@ -813,8 +852,10 @@ void TestDealFields() {
     std::vector<Int> events;
     auto& one = deal.Append<Probe>(0, 2, events, 1);
     auto& two = deal.Append<Probe>(0, 3, events, 2);
-    auto& three = deal.Append<Term>(0, 1, 4, 0);
-    auto& four = deal.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 4);
+    auto& three = deal.Append<Term>();
+    three.SetPlayers(0, 1);
+    three.SetDuration(4);
+    auto& four = DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(deal, 0, 1, 0, 4);
     one.SetSubType(7);
     two.SetSubType(7);
     three.SetSubType(8);
@@ -837,9 +878,15 @@ void TestDealFields() {
 void TestSpecificTerms() {
     Game g;
     auto& c = g.context;
-    GameCore::Diplomacy::Deal::Item::Gold gold{c, 0, 1, 0, 5}, other{c, 0, 1, 0, 1};
-    GameCore::Diplomacy::Deal::Item::Resources ore{c, 0, 1, 0, 3, 1}, luxury{c, 0, 1, 12, 3, 2};
-    GameCore::Diplomacy::Deal::Item::Favor favor{c, 0, 1, 0, 4}, reverse{c, 1, 0, 0, 5};
+    GameCore::Diplomacy::Deal::Item::Gold gold{c}, other{c};
+    DealTermSetup::ConfigureAmount(gold, 0, 1, 0, 5);
+    DealTermSetup::ConfigureAmount(other, 0, 1, 0, 1);
+    GameCore::Diplomacy::Deal::Item::Resources ore{c}, luxury{c};
+    DealTermSetup::ConfigureResource(ore, 0, 1, 0, 3, 1);
+    DealTermSetup::ConfigureResource(luxury, 0, 1, 12, 3, 2);
+    GameCore::Diplomacy::Deal::Item::Favor favor{c}, reverse{c};
+    DealTermSetup::ConfigureAmount(favor, 0, 1, 0, 4);
+    DealTermSetup::ConfigureAmount(reverse, 1, 0, 0, 5);
     GameCore::Diplomacy::Deal::Item::Instance* amounts[]{&gold, &ore, &favor};
     for (GameCore::Diplomacy::Deal::Item::Instance* entry : amounts) {
         entry->SetAmount(-3);
@@ -892,7 +939,8 @@ void TestSpecificTerms() {
     same.SetFromPlayer(0);
     city.SetSubType(0);
     same.SetSubType(0);
-    GameCore::Diplomacy::Deal::Item::Agreements research(c, 0, 1, 1, GameCore::Diplomacy::Deal::Item::Agreements::research);
+    GameCore::Diplomacy::Deal::Item::Agreements research(c);
+    DealTermSetup::ConfigureAgreement(research, 0, 1, 1, GameCore::Diplomacy::Deal::Item::Agreements::research);
     Check(research.GetValueCategory() == 0x58ff9801u, "research agreements");
     research.SetAgreementType(GameCore::Diplomacy::Deal::Item::Agreements::peace);
     Check(!research.GetValueCategory(), "peace has no value category");
@@ -921,8 +969,8 @@ void TestInstance() {
     Check(deal.IsValid(&results) == 1 && results.empty(), "success has no diagnostics");
     {
         GameCore::Diplomacy::Deal::Instance offer{c, 0, 1};
-        auto& payment = offer.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 1);
-        offer.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 30, 1);
+        auto& payment = DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(offer, 0, 1, 0, 1);
+        DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(offer, 0, 1, 30, 1);
         c.validation_text.emplace("LOC_DEAL_GOLD_NOT_ENOUGH_YIELD", "Insufficient income");
         results.SetVariant(4, true);
         Check(!offer.IsValid(&results) && results.GetSize() == 2 && bool(results.at(4)),
@@ -981,7 +1029,7 @@ void TestInstance() {
     deal.DoTurn(1);
     Check(events == std::vector<Int>{33, 41}, "only active sender ticks, all terms swept");
     Check(deal.RemoveItem(0) == 0 && events.back() == 43 && deal.IsExpired(), "explicit remove");
-    deal.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 1, 1);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(deal, 0, 1, 1, 1);
     deal.ClearItems();
     Check(deal.items.empty() && !deal.enacted && !deal.gift && !deal.demand && !deal.id &&
           deal.first == 0 && deal.second == 1, "clear preserves participants");
@@ -999,11 +1047,11 @@ void TestWar() {
         Check(a == 1 && b == 0 && &item == deal.items.front().get(), "initiator first, item still linked");
         ++reports;
     };
-    deal.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 30, 1);
-    deal.Append<GameCore::Diplomacy::Deal::Item::Gold>(1, 0, 30, 1);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(deal, 0, 1, 30, 1);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(deal, 1, 0, 30, 1);
     deal.RemoveExpiredItems();
     Check(reports == 1 && deal.items.empty(), "live war state expires both terms with one initiator report");
-    deal.Append<GameCore::Diplomacy::Deal::Item::Gold>(1, 0, 30, 1);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(deal, 1, 0, 30, 1);
     deal.RemoveExpiredItems();
     Check(reports == 2, "sender initiated second cancellation");
 }
@@ -1018,7 +1066,7 @@ void TestRegistry() {
     Check(deal->first == 0 && deal->second == 1 && !deal->id && !deal->enacted, "new deal");
     deal->id = 81;
     auto* entry = deal.get();
-    auto& term = deal->Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 20, 4);
+    auto& term = DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*deal, 0, 1, 20, 4);
     m.AddDeal(nullptr);
     m.AddDeal(std::move(deal));
     Check(!deal && m.GetDealByID(81) == entry && !m.GetDealByID(80), "manager ownership");
@@ -1043,7 +1091,7 @@ void TestCancellation() {
     g.stock0.ChangeResourceAmount(0, Kind::Owned, 4);
     auto& manager = g.manager;
     auto* deal = manager.GetWorkingDeal(outgoing, 0, 1);
-    deal->Append<GameCore::Diplomacy::Deal::Item::Resources>(0, 1, 4, 2, 0);
+    DealTermSetup::AppendResource(*deal, 0, 1, 4, 2, 0);
     Check(manager.EnactWorkingDeal(0, 1) == 1 && g.stock1.GetAvailableResourceAmount(0) == 2,
           "active resource contract");
     bool expired = false;
@@ -1070,12 +1118,12 @@ void TestWorking() {
     Check(offer == m.GetWorkingDeal(outgoing, 0, 1) && offer != opposite, "directional slots");
     auto saved = m.RemoveWorkingDeal(incoming, 0, 1);
     Check(saved.get() == opposite && !pair->incoming && pair->outgoing.get() == offer, "ownership transfer");
-    offer->Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 5);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*offer, 0, 1, 0, 5);
     m.ClearWorkingDeal(outgoing, 0, 1);
     Check(offer->items.empty(), "clear retains working slot");
     m.ClearWorkingDeal(outgoing, 0, -1);
-    auto& term = offer->Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 5);
-    m.GetWorkingDeal(incoming, 1, 0)->Append<GameCore::Diplomacy::Deal::Item::Gold>(1, 0, 0, 1);
+    auto& term = DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*offer, 0, 1, 0, 5);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*m.GetWorkingDeal(incoming, 1, 0), 1, 0, 0, 1);
     Check(!m.EnactWorkingDeal(0, 9) && !m.EnactWorkingDeal(0, 1) && m.next_id == 1000 &&
           !m.GetDealByID(1000) && m.EditPlayerWorkingDeals(1, 0)->incoming &&
           &term == offer->items.front().get(), "failed validation preserves both proposals");
@@ -1107,7 +1155,7 @@ void TestModifiers() {
     auto& c = g.context;
     GameCore::Diplomacy::Deal::Instance d{c, 0, 1};
     std::vector<Int> events;
-    d.Append<GameCore::Diplomacy::Deal::Item::Agreements>(0, 1, 0, GameCore::Diplomacy::Deal::Item::Agreements::peace);
+    DealTermSetup::AppendAgreement(d, 0, 1, 0, GameCore::Diplomacy::Deal::Item::Agreements::peace);
     c.evaluate_q8 = [&](Int player, const GameCore::Diplomacy::Deal::Instance&) {
         events.push_back(player);
         return player == 0 ? 11 * q : 11 * q - 1;
@@ -1135,8 +1183,8 @@ void TestUpkeep() {
         g.stock0.ChangeResourceAmount(0, Kind::Owned, 2);
         g.gold0.beliefs_q8 = 6 * q;
         auto* d = m.GetWorkingDeal(outgoing, 0, 1);
-        d->Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 2, 4);
-        d->Append<GameCore::Diplomacy::Deal::Item::Resources>(0, 1, 2, 1, 0);
+        DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*d, 0, 1, 2, 4);
+        DealTermSetup::AppendResource(*d, 0, 1, 2, 1, 0);
         Check(m.EnactWorkingDeal(0, 1) == 1 && g.stock1.GetAvailableResourceAmount(0) == 1 &&
               m.PlayersHaveDeal(1, 0), "live mixed deal");
         c.turn = 8;
@@ -1201,13 +1249,8 @@ int main() {
 // XP2 test 0x2c70bf0 Gold::GetValueTypeID
 // XP2 test 0x2c70c20 Gold::GetValueTypeNameID
 // XP2 test 0x2c70e10 Gold::ItemDescription
-// XP2 test 0x2c70ec0 Gold::~Gold
-
-// XP2 test 0x2c71d80 Instance::~Instance
-// XP2 test 0x2c71da0 Instance::~Instance
 // XP2 test 0x2c726a0 Instance::MakeLoggingDescription
 
-// XP2 test 0x2c72d70 Resources::~Resources
 // XP2 test 0x2c72f50 Resources::ItemDescription
 // XP2 test 0x2c73780 Resources::GetValueTypeID
 // XP2 test 0x2c737c0 Resources::GetValueTypeNameID

@@ -287,9 +287,6 @@ namespace GameCore::Diplomacy::Deal::Item {
 // Linux XP2 RVA 0x2c6b0a0
 Agreements::Agreements(Simulation::Deals::Context& context) : Instance(context) { subtype = UINT32_MAX; }
 
-Agreements::Agreements(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Int duration, Simulation::Deals::Id action)
-    : Instance(context, from, to, duration, 0) { SetAgreementType(action); }
-
 // Linux XP2 RVA 0x2c6bf60
 std::unique_ptr<Agreements> Agreements::Create(Simulation::Deals::Context& context) {
     return std::make_unique<Agreements>(context);
@@ -575,6 +572,7 @@ void Agreements::DoTurn(Simulation::Deals::Id) {
 }
 
 // Linux XP2 RVA 0x2c6b0c0
+// Linux XP2 RVA 0x2c6b260
 Agreements::~Agreements() { Revoke(); }
 
 // Linux XP2 RVA 0x2c6c0f0
@@ -609,7 +607,9 @@ void Agreements::CreatePossible(const GameCore::Diplomacy::Deal::Manager& manage
             if (!actions.action_valid(from, rule.index, to, human, false, false, nullptr, true)) continue;
             if (kind == alliance) continue;
             if (kind == research || kind == joint_war || kind == third_party_war) {
-                Agreements trial{c, from, to, 0, kind};
+                Agreements trial{c};
+                trial.SetPlayers(from, to);
+                trial.SetAgreementType(kind);
                 bool found = false;
                 if (kind == research) {
                     for (Simulation::Deals::Id index = 0; index < treaties.technologies.size(); ++index) {
@@ -630,7 +630,9 @@ void Agreements::CreatePossible(const GameCore::Diplomacy::Deal::Manager& manage
         return;
     }
 
-    Agreements trial{c, from, to, 0, subtype};
+    Agreements trial{c};
+    trial.SetPlayers(from, to);
+    trial.SetAgreementType(subtype);
     if (subtype == alliance || subtype == research) {
         const auto hashes = subtype == alliance ? treaties.alliances : treaties.technologies;
         for (Simulation::Deals::Id index = 0; index < hashes.size(); ++index) {
@@ -676,19 +678,6 @@ void Agreements::SetPossibleTableItems(Simulation::Deals::PossibleTable& row, Si
     const auto& values = GetParameters();
     row.parameters.Copy(values);
     row.Write("Parameters", Simulation::Deals::PossibleTable::ParameterTable{values, true});
-}
-
-// XP2 pending 0x2c6b260
-void Agreements::Destruct() {
-    /* XP2 assembly
-    0x2c6b260: push   rbx
-    0x2c6b261: mov    rbx,rdi
-    0x2c6b264: call   1e593f0 <GameCore::Diplomacy::Deal::Item::Agreements::~Agreements()@plt>
-    0x2c6b269: mov    rdi,rbx
-    0x2c6b26c: pop    rbx
-    0x2c6b26d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2c6b260);
 }
 
 // XP2 pending 0x2c6b6e0

@@ -22,10 +22,11 @@ struct Favor final : Instance {
     [[nodiscard]] Simulation::Deals::Id GetValueCategory() const override;
     [[nodiscard]] bool IsMutuallyExclusiveWith(const Instance& other) const override;
 
-    using Instance::Instance;
     static constexpr Simulation::Deals::Id type = 0x89431d84;
     explicit Favor(Simulation::Deals::Context&);
     static std::unique_ptr<Favor> Create(Simulation::Deals::Context&);
+    // Linux XP2 RVA 0x2c70450
+    ~Favor() override = default;
     [[nodiscard]] Simulation::Deals::Id GetType() const override;
     Favor& Assign(const Instance&) override;
     [[nodiscard]] bool IsEquivalent(const Instance&) const override;
@@ -44,8 +45,8 @@ public:
     const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);
     // XP2 declaration 0x2c70400
     const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
-    // XP2 declaration 0x2c70450
-    void Destruct();
+private:
+    Simulation::Deals::Int amount = 0;
 };
 
 } // namespace GameCore::Diplomacy::Deal::Item
@@ -72,6 +73,9 @@ struct Captive final : Instance {
     static constexpr Simulation::Deals::Id type = 0x9cadb110;
     explicit Captive(Simulation::Deals::Context&);
     static std::unique_ptr<Captive> Create(Simulation::Deals::Context&);
+    // Linux XP2 RVA 0x2c6dc50
+    // Linux XP2 RVA 0x2c6dc60
+    ~Captive() override = default;
     [[nodiscard]] Simulation::Deals::Id GetType() const override;
     [[nodiscard]] Simulation::Deals::Int GetCapturedSpyIndex() const;
     void SetCapturedSpyIndex(Simulation::Deals::Int name);
@@ -84,9 +88,6 @@ struct Captive final : Instance {
     void Write(std::ostream&) const override;
 
 public:
-    // XP2 declaration 0x2c6dc50
-    // XP2 declaration 0x2c6dc60
-    void Destruct();
     // XP2 declaration 0x2c6e390
     const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);
     // XP2 declaration 0x2c6e450
@@ -120,9 +121,15 @@ struct GreatWork final : Instance {
     [[nodiscard]] bool IsMutuallyExclusiveWith(const Instance& other) const override;
 
     static constexpr Simulation::Deals::Id type = 0x7b595c2d;
-    Simulation::Deals::Int retry = -1;
+private:
+    GameCore::GreatWorkListIndex held_work = static_cast<GameCore::GreatWorkListIndex>(-1);
+
+public:
     explicit GreatWork(Simulation::Deals::Context&);
     static std::unique_ptr<GreatWork> Create(Simulation::Deals::Context&);
+    // Linux XP2 RVA 0x2c71110
+    // Linux XP2 RVA 0x2c71120
+    ~GreatWork() override = default;
     [[nodiscard]] Simulation::Deals::Id GetType() const override;
     [[nodiscard]] Simulation::Deals::Int GetGreatWorkIndex() const;
     void SetGreatWorkIndex(Simulation::Deals::Int work);
@@ -136,9 +143,6 @@ struct GreatWork final : Instance {
     void Write(std::ostream&) const override;
 
 public:
-    // XP2 declaration 0x2c71110
-    // XP2 declaration 0x2c71120
-    void Destruct();
     // XP2 declaration 0x2c71b40
     const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);
     // XP2 declaration 0x2c71bc0
@@ -182,6 +186,9 @@ struct Cities final : Instance {
     static constexpr Simulation::Deals::Id cede = 1;
     explicit Cities(Simulation::Deals::Context&);
     static std::unique_ptr<Cities> Create(Simulation::Deals::Context&);
+    // Linux XP2 RVA 0x2c6e5c0
+    // Linux XP2 RVA 0x2c6e5d0
+    ~Cities() override = default;
     [[nodiscard]] Simulation::Deals::Id GetType() const override;
     [[nodiscard]] Simulation::Deals::Id GetCityID() const;
     void SetCityID(Simulation::Deals::Id city);
@@ -201,9 +208,6 @@ struct Cities final : Instance {
     void Write(std::ostream&) const override;
 
 public:
-    // XP2 declaration 0x2c6e5c0
-    // XP2 declaration 0x2c6e5d0
-    void Destruct();
     // XP2 declaration 0x2c6e970
     const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
     // XP2 declaration 0x2c6f800

@@ -1,4 +1,5 @@
 #include "GameCore/City/Growth.hpp"
+#include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
@@ -84,11 +85,12 @@ void TestFavor() {
     c.players.at(1).congress = &b;
     Items options;
     GameCore::Diplomacy::Deal::Item::Favor::CreatePossible(game.manager, nullptr, 0, 1, 0, options);
-    Check(options.size() == 1 && options.front()->amount == 9 && !options.front()->duration,
+    Check(options.size() == 1 && options.front()->GetAmount() == 9 && !options.front()->duration,
           "offer all favor");
     auto term = GameCore::Diplomacy::Deal::Item::Favor::Create(c);
-    Check(term->GetType() == 0x89431d84 && !term->amount && !term->GetMaxAmount(), "favor defaults");
-    GameCore::Diplomacy::Deal::Item::Favor other{c, 0, 1, 0, 10};
+    Check(term->GetType() == 0x89431d84 && !term->GetAmount() && !term->GetMaxAmount(), "favor defaults");
+    GameCore::Diplomacy::Deal::Item::Favor other{c};
+    DealTermSetup::ConfigureAmount(other, 0, 1, 0, 10);
     term->Assign(other);
     term->Assign(GameCore::Diplomacy::Deal::Item::Gold{c});
     Check(term->IsEquivalent(other) && term->GetMaxAmount() == 9 && term->IsValid(nullptr) == 0 &&
@@ -110,7 +112,7 @@ void TestFavor() {
     Check(term->enacted_turn == 12 && a.favor == 0 && b.favor == 13 && b.favor_earned == 9 &&
           c.players.at(0).traded_favor == 9 && order == std::vector<Int>({0,-9,1,9}),
           "bounded payment, signal order and no repeat");
-    other.amount = 0;
+    other.SetAmount(0);
     Check(!term->IsEquivalent(other) && other.IsValid(nullptr) == 1, "amount comparison");
 }
 
@@ -240,7 +242,7 @@ void TestWorks() {
           "greedy placement in city order");
     y.works[0].slots.pop_back();
     auto term = GameCore::Diplomacy::Deal::Item::GreatWork::Create(c);
-    Check(term->GetType() == 0x7b595c2d && term->GetGreatWorkIndex() == -1 && term->retry == -1,
+    Check(term->GetType() == 0x7b595c2d && term->GetGreatWorkIndex() == -1,
           "work defaults");
     GameCore::Diplomacy::Deal::Instance offer{c,0,1};
     auto& send = offer.Append<GameCore::Diplomacy::Deal::Item::GreatWork>();
@@ -264,9 +266,11 @@ void TestWorks() {
     receive.SetGreatWorkIndex(1);
     Check(offer.IsValid() == 1, "two-way exchange frees both slots");
     send.Enact(2);
-    Check(send.retry == 0 && send.GetGreatWorkIndex() == -1 && !IsInCity(x,0), "removal before retry");
+    Check(send.GetGreatWorkIndex() == -1 && !IsInCity(x,0), "removal before retry");
     term->Assign(send);
-    Check(term->retry == -1, "transient retry excluded from assignment");
+    y.works[0].slots.push_back({8, -1});
+    term->PostEnact(2);
+    Check(!IsInCity(y, 0), "copy omits transient held work");
     receive.Enact(2);
     send.PostEnact(2);
     receive.PostEnact(2);
@@ -364,7 +368,7 @@ void TestCityCandidates() {
     GameCore::City::Districts districts{player, f.yields, {&town, nullptr, &fort}};
     city.queue.effects.districts = &districts;
     GameCore::Diplomacy::Deal::Instance proposal{c, 0, 1};
-    auto& peace = proposal.Append<GameCore::Diplomacy::Deal::Item::Agreements>(1, 0, 10, GameCore::Diplomacy::Deal::Item::Agreements::peace);
+    auto& peace = DealTermSetup::AppendAgreement(proposal, 1, 0, 10, GameCore::Diplomacy::Deal::Item::Agreements::peace);
     Items terms;
     auto list = [&] {
         terms.clear();
@@ -511,7 +515,7 @@ void TestCities() {
     reverse.MakeAssociated(children);
     Check(children.empty(), "cession has no children");
     term->MakeAssociated(children);
-    Check(children.size() == 3 && children[0]->amount == 5 && children[1]->amount == 2 &&
+    Check(children.size() == 3 && children[0]->GetAmount() == 5 && children[1]->GetAmount() == 2 &&
           children[2]->GetType() == GameCore::Diplomacy::Deal::Item::GreatWork::type && children[2]->GetValueType().bits == 7 &&
           children[2]->locked && children[2]->parent_id == 6, "resources followed by works");
     children[0]->locked = false;
@@ -583,7 +587,8 @@ void TestTradeStream() {
     Simulation::Elimination::Captivity prison;
     prison.spies = {SpyRecords::Captive(1, 10, 5, 2)};
     c.players.at(0).captivity = &prison;
-    GameCore::Diplomacy::Deal::Item::Favor favor{c,0,1,0,6}, coins{c};
+    GameCore::Diplomacy::Deal::Item::Favor favor{c}, coins{c};
+    DealTermSetup::ConfigureAmount(favor, 0, 1, 0, 6);
     GameCore::Diplomacy::Deal::Item::Cities city{c}, place{c};
     GameCore::Diplomacy::Deal::Item::Captive spy{c}, returned{c};
     GameCore::Diplomacy::Deal::Item::GreatWork work{c}, art{c};
@@ -600,7 +605,7 @@ void TestTradeStream() {
     place.Read(stream);
     returned.Read(stream);
     art.Read(stream);
-    Check(coins.amount == 6 && place.GetCityID() == 0x90000001 && place.GetValueType().type == 3 &&
+    Check(coins.GetAmount() == 6 && place.GetCityID() == 0x90000001 && place.GetValueType().type == 3 &&
           returned.GetCapturedSpyIndex() == 0 && art.GetGreatWorkIndex() == 3 &&
           stream.peek() == std::char_traits<char>::eof(), "class tails and value parameter kinds");
     std::ostringstream out;
@@ -617,10 +622,10 @@ void TestActiveLookup() {
     Game game;
     auto& manager = game.manager;
     auto d = manager.CreateDeal(0,1);
-    d->Append<GameCore::Diplomacy::Deal::Item::Gold>(0,1,3,1);
-    auto& expired = d->Append<GameCore::Diplomacy::Deal::Item::Gold>(0,1,1,3);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*d, 0, 1, 3, 1);
+    auto& expired = DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*d, 0, 1, 1, 3);
     expired.enacted_turn = 10;
-    auto& live = d->Append<GameCore::Diplomacy::Deal::Item::Gold>(0,1,3,2);
+    auto& live = DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*d, 0, 1, 3, 2);
     live.enacted_turn = 11;
     live.subtype = 2;
     Check(d->FindEnactedItemByType(0,1,GameCore::Diplomacy::Deal::Item::Gold::type) == &live &&
@@ -663,14 +668,10 @@ int main() {
     }
 }
 
-// XP2 test 0x2c6dc50 Captive::~Captive
-// XP2 test 0x2c6dc60 Captive::~Captive
 // XP2 test 0x2c6e390 Captive::GetValueTypeID
 // XP2 test 0x2c6e450 Captive::GetValueTypeNameID
 // XP2 test 0x2c6e460 Captive::ItemDescription
 
-// XP2 test 0x2c6e5c0 Cities::~Cities
-// XP2 test 0x2c6e5d0 Cities::~Cities
 // XP2 test 0x2c6e970 Cities::ItemDescription
 // XP2 test 0x2c6f800 Cities::GetValueTypeID
 // XP2 test 0x2c6f830 Cities::GetValueTypeNameID
@@ -678,10 +679,6 @@ int main() {
 // XP2 test 0x2c702b0 Favor::GetValueTypeID
 // XP2 test 0x2c702e0 Favor::GetValueTypeNameID
 // XP2 test 0x2c70400 Favor::ItemDescription
-// XP2 test 0x2c70450 Favor::~Favor
-
-// XP2 test 0x2c71110 GreatWork::~GreatWork
-// XP2 test 0x2c71120 GreatWork::~GreatWork
 // XP2 test 0x2c71b40 GreatWork::GetValueTypeID
 // XP2 test 0x2c71bc0 GreatWork::GetValueTypeNameID
 // XP2 test 0x2c71c30 GreatWork::ItemDescription

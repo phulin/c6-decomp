@@ -1,4 +1,5 @@
 #include "RequirementFixture.hpp"
+#include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "EnvoyRequirementFixture.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
 
@@ -249,12 +250,12 @@ void deal_events() {
         check(observer == 0 && player == 1 && promise == 0xc704ab6bu, "incursion key");
         incursions.push_back(turn);
     };
-    terms.Append<GameCore::Diplomacy::Deal::Item::Agreements>(1, 0, 5, GameCore::Diplomacy::Deal::Item::Agreements::peace);
-    terms.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 50);
+    DealTermSetup::AppendAgreement(terms, 1, 0, 5, GameCore::Diplomacy::Deal::Item::Agreements::peace);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(terms, 0, 1, 0, 50);
     game.enacted(1, 0, terms);
     check(incursions.empty(), "peace itself does not contribute value");
-    terms.Append<GameCore::Diplomacy::Deal::Item::Gold>(1, 0, 0, 0);
-    terms.Append<GameCore::Diplomacy::Deal::Item::Gold>(1, 0, 1, 900);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(terms, 1, 0, 0, 0);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(terms, 1, 0, 1, 900);
     game.enacted(0, 2, terms);
     check(incursions.empty(), "subject not a participant");
     game.enacted(2, 1, terms);
@@ -267,7 +268,7 @@ void deal_events() {
     game.enacted(1, 0, terms);
     check(incursions.size() == 2, "no peace");
     terms.ClearItems();
-    terms.Append<GameCore::Diplomacy::Deal::Item::Agreements>(0, 1, 5, GameCore::Diplomacy::Deal::Item::Agreements::peace);
+    DealTermSetup::AppendAgreement(terms, 0, 1, 5, GameCore::Diplomacy::Deal::Item::Agreements::peace);
     GameEffects::Requirements::PlayerWithShieldOrOnIt negative(f.q, f.r, -1);
     f.params.context = std::make_shared<ModifierObject>(0);
     check(negative.Initialize(f.params), "negative limit");

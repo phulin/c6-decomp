@@ -9,6 +9,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 
 #include <iostream>
@@ -420,8 +421,12 @@ void test_score_events() {
 
     Simulation::Deals::Context ctx;
     GameCore::Diplomacy::Deal::Instance deal(ctx, 0, 2);
-    deal.items.emplace_back(std::make_unique<GameCore::Diplomacy::Deal::Item::Gold>(ctx, 0, 2, 0, 3));
-    deal.items.emplace_back(std::make_unique<GameCore::Diplomacy::Deal::Item::Gold>(ctx, 0, 2, 5, 4));
+    auto immediate = std::make_unique<GameCore::Diplomacy::Deal::Item::Gold>(ctx);
+    DealTermSetup::ConfigureAmount(*immediate, 0, 2, 0, 3);
+    deal.items.emplace_back(std::move(immediate));
+    auto recurring = std::make_unique<GameCore::Diplomacy::Deal::Item::Gold>(ctx);
+    DealTermSetup::ConfigureAmount(*recurring, 0, 2, 5, 4);
+    deal.items.emplace_back(std::move(recurring));
     m.ScoreOnGoldPerTurn(0, 2, deal, s);
     m.ScoreOnGoldFromDeal(0, 2, deal, s);
     check(e.scores[0] == 36, "nongift ignored");

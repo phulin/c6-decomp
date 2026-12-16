@@ -1,4 +1,5 @@
 #include "ResearchFixture.hpp"
+#include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 
 #include "GameCore/City/Transfer.hpp"
@@ -255,8 +256,10 @@ void Proposal() {
           term->from == -1 && !term->stored_type && !term->IsEnacted(), "agreement constructor");
     term->SetAgreementType(A::open_borders);
     Check(term->GetAgreementType() == A::open_borders && !term->IsBidirectional(), "one-way access");
-    A a{c, 0, 1, 30, A::open_borders};
-    A b{c, 1, 0, 30, A::open_borders};
+    A a{c};
+    DealTermSetup::ConfigureAgreement(a, 0, 1, 30, A::open_borders);
+    A b{c};
+    DealTermSetup::ConfigureAgreement(b, 1, 0, 30, A::open_borders);
     a.id = 9;
     a.locked = true;
     a.parameters[43] = {3, 8};
@@ -284,7 +287,7 @@ void Proposal() {
     term->MakeAssociated(linked);
     Check(linked.size() == 1 && a.IsAssociatedWith(*linked.front()), "only bilateral generated");
     GameCore::Diplomacy::Deal::Instance offer{c, 0, 1};
-    auto& forward = offer.Append<A>(0, 1, 30, A::peace);
+    auto& forward = DealTermSetup::AppendAgreement(offer, 0, 1, 30, A::peace);
     offer.AddItem(linked.front());
     Check(offer.items.size() == 2 && offer.FindItemByType(1, 0, A::type) == &forward &&
           offer.FindItemByType(0, 1, A::type, A::peace) == &forward &&
@@ -304,7 +307,8 @@ void Wire() {
     Check(g.rules.TechHash(1) == tech_hash && g.rules.TechHash(tech_hash) == tech_hash &&
           g.rules.TechHash(44) == UINT32_MAX && g.rules.TechIndex(tech_hash) == 1 &&
           g.rules.TechIndex(1) == 1 && g.rules.TechIndex(0xdeadcafe) == -1, "index/hash rules");
-    A term{c, 0, 1, 10, A::research}, decoded{c};
+    A term{c}, decoded{c};
+    DealTermSetup::ConfigureAgreement(term, 0, 1, 10, A::research);
     term.parameters[A::value_key] = {3, 1};
     std::stringstream params;
     term.WriteParameters(params);
@@ -327,9 +331,9 @@ void Wire() {
     decoded.Read(legacy);
     Check(decoded.subtype == A::open_borders, "legacy subtype read after base parameters");
     GameCore::Diplomacy::Deal::Instance offer{c, 0, 1};
-    offer.Append<A>(0, 1, 3, A::open_borders);
-    offer.Append<A>(1, 0, 3, A::alliance).parameters[A::value_key] = {3, alliance_hash};
-    offer.Append<A>(0, 1, 3, A::research).parameters[A::value_key] = {2, 1};
+    DealTermSetup::AppendAgreement(offer, 0, 1, 3, A::open_borders);
+    DealTermSetup::AppendAgreement(offer, 1, 0, 3, A::alliance).parameters[A::value_key] = {3, alliance_hash};
+    DealTermSetup::AppendAgreement(offer, 0, 1, 3, A::research).parameters[A::value_key] = {2, 1};
     namespace msg = Simulation::DealMessages;
     GameCore::Messages::DiplomacyDeal order{msg::Action::accepted, 1, 0, offer}, copy{c};
     std::stringstream stream;
@@ -347,7 +351,7 @@ void Borders() {
         auto& c = g.context;
         auto& recipient = g.players[1];
         auto* deal = g.manager.GetWorkingDeal(Direction::outgoing, 0, 1);
-        auto& term = deal->Append<A>(0, 1, 3, A::open_borders);
+        auto& term = DealTermSetup::AppendAgreement(*deal, 0, 1, 3, A::open_borders);
         g.relations.effects.signal = [&](RelationSignal event, Int a, Int b, Int value) {
             Check(event == RelationSignal::borders && a == 1 && b == 0, "receiver gets access");
             if (value) Check(!term.IsEnacted(), "access before enactment stamp");
@@ -372,7 +376,8 @@ void Borders() {
     auto& c = g.context;
     auto& count = g.players[1].open_borders_from[0];
     count = 1;
-    A term{c, 0, 1, 30, A::open_borders};
+    A term{c};
+    DealTermSetup::ConfigureAgreement(term, 0, 1, 30, A::open_borders);
     term.Enact(1);
     c.initialized = false;
     term.Revoke();
@@ -382,11 +387,13 @@ void Borders() {
     term.Revoke();
     Check(!term.IsEnacted() && count == 1, "leave another access source intact");
     {
-        A temporary{c, 0, 1, 30, A::open_borders};
+        A temporary{c};
+        DealTermSetup::ConfigureAgreement(temporary, 0, 1, 30, A::open_borders);
         temporary.Enact(1);
     }
     Check(count == 1, "destructor revokes active access");
-    A pact{c, 0, 1, 30, A::defensive_pact};
+    A pact{c};
+    DealTermSetup::ConfigureAgreement(pact, 0, 1, 30, A::defensive_pact);
     pact.Enact(2);
     Check(g.relations.IsInDefensivePact(0, 1), "pact established");
     g.rules.SetAtWar(c, 0, 1, 22);
@@ -397,7 +404,8 @@ void Borders() {
 void Alliances() {
     Game g;
     auto& c = g.context;
-    A term{c, 0, 1, 1, A::alliance};
+    A term{c};
+    DealTermSetup::ConfigureAgreement(term, 0, 1, 1, A::alliance);
     for (Id kind : {0x8b40aa67u, 0x955d33b6u, 0x0c2ac2e9u, 0x19af6f33u, 0x55d1522du, A::alliance})
         Check(IsActionTypeAlliance(kind), "all six action ids");
     Check(!IsActionTypeAlliance(A::research) && term.IsValid(nullptr) == 2 &&
@@ -450,7 +458,7 @@ void Research() {
         Check(r.GetResearchAgreementTech(0, 1) == 0 && r.GetResearchAgreementTech(0, 0) == -1,
               "symmetric research");
         auto* deal = g.manager.GetWorkingDeal(Direction::outgoing, 0, 1);
-        auto& term = deal->Append<A>(0, 1, 1, A::research);
+        auto& term = DealTermSetup::AppendAgreement(*deal, 0, 1, 1, A::research);
         Check(g.manager.EnactWorkingDeal(0, 1) == 2 && g.manager.next_id == 1000,
               "missing technology preserves proposal");
         term.parameters[A::value_key] = {2, tech_hash};
@@ -467,7 +475,8 @@ void Research() {
                   "sender upkeep triggers both boosts in order");
         } else {
             Check(boosts.empty() && !left.boost_triggered[1], "destruction alone grants no boost");
-            A early{c, 0, 1, 30, A::research};
+            A early{c};
+            DealTermSetup::ConfigureAgreement(early, 0, 1, 30, A::research);
             early.parameters[A::value_key] = {2, 1};
             early.Enact(99);
             right.acquired[1] = true;
@@ -482,7 +491,8 @@ void WarTerms() {
     Game g;
     auto& c = g.context;
     auto& r = g.relations;
-    A term{c, 0, 1, 15, A::joint_war};
+    A term{c};
+    DealTermSetup::ConfigureAgreement(term, 0, 1, 15, A::joint_war);
     Simulation::Diplomacy::WarContext actions{c};
     actions.peace_minimum = 0;
     std::vector<Int> action_actors;
@@ -580,7 +590,8 @@ void Occupation() {
     auto& reverse = add(1, 8, 0, true);
     CityTrade trade{transfers};
     g.context.city_trade = &trade;
-    A peace{g.context, 0, 1, 10, A::peace};
+    A peace{g.context};
+    DealTermSetup::ConfigureAgreement(peace, 0, 1, 10, A::peace);
     std::vector<std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance>> linked;
     peace.MakeAssociated(linked);
     Check(linked.size() == 4 && linked.front()->GetType() == A::type &&
@@ -675,7 +686,8 @@ void Peace() {
         Check(event == 0x41d2c9c0, "peace report");
         events.push_back(900);
     };
-    A peace{c, 0, 1, 10, A::peace};
+    A peace{c};
+    DealTermSetup::ConfigureAgreement(peace, 0, 1, 10, A::peace);
     peace.Enact(5);
     Check(!r.IsAtWar(0, 1) && !g.players[0].at_war[1] && !r.StartedWarWith(0, 1) &&
           r.GetWarChangedTurn(0, 1) == 22 && events == std::vector<Int>{
@@ -710,7 +722,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2c6b260 Agreements::~Agreements
 // XP2 test 0x2c6b6e0 Agreements::ItemDescription
 // XP2 test 0x2c6d1b0 Agreements::GetSubTypeID
 // XP2 test 0x2c6d1f0 Agreements::GetSubTypeNameID

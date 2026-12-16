@@ -50,14 +50,14 @@ Simulation::Deals::Id Favor::GetType() const { return type; }
 Favor& Favor::Assign(const Instance& source) {
     if (this != &source && GetType() == source.GetType()) {
         Instance::Assign(source);
-        amount = source.amount;
+        amount = source.GetAmount();
     }
     return *this;
 }
 
 // Linux XP2 RVA 0x2c70320
 bool Favor::IsEquivalent(const Instance& other) const {
-    return Instance::IsEquivalent(other) && amount == other.amount;
+    return Instance::IsEquivalent(other) && amount == other.GetAmount();
 }
 
 // Linux XP2 RVA 0x2c703c0
@@ -318,7 +318,8 @@ void GreatWork::Enact(Simulation::Deals::Id deal_id) {
     for (auto& city : sender.cities) {
         if (!Simulation::Deals::IsInCity(city, work)) continue;
         Simulation::SpyOperations::RemoveGreatWork(city, work, sender.culture);
-        if (!Simulation::Deals::ReceiveGreatWork(Simulation::Deals::Require(context.players.at(to).culture), work)) retry = work;
+        if (!Simulation::Deals::ReceiveGreatWork(Simulation::Deals::Require(context.players.at(to).culture), work))
+            held_work = static_cast<GameCore::GreatWorkListIndex>(work);
         break;
     }
     SetGreatWorkIndex(-1);
@@ -327,8 +328,8 @@ void GreatWork::Enact(Simulation::Deals::Id deal_id) {
 // Linux XP2 RVA 0x2c71300
 void GreatWork::PostEnact(Simulation::Deals::Id deal_id) {
     Instance::PostEnact(deal_id);
-    if (GetParentType() != Cities::type && retry != -1)
-        Simulation::Deals::ReceiveGreatWork(Simulation::Deals::Require(context.players.at(to).culture), retry);
+    if (GetParentType() != Cities::type && held_work != static_cast<GameCore::GreatWorkListIndex>(-1))
+        Simulation::Deals::ReceiveGreatWork(Simulation::Deals::Require(context.players.at(to).culture), static_cast<Simulation::Deals::Int>(held_work));
 }
 
 // Linux XP2 RVA 0x2c71140
@@ -498,7 +499,7 @@ void Cities::MakeAssociated(std::vector<std::unique_ptr<Instance>>& result) cons
         term->locked = true;
         term->parent_id = id;
         static_cast<Resources&>(*term).resource = resource;
-        term->amount = amount;
+        term->SetAmount(amount);
         ValidateAssociated(*term);
         result.push_back(std::move(term));
     }
@@ -533,7 +534,7 @@ void Favor::CreatePossible(const GameCore::Diplomacy::Deal::Manager& manager, co
     if (!c.Alive(from) || !c.Alive(to)) return;
     auto term = Create(c);
     term->SetPlayers(from, to);
-    term->amount = Simulation::Deals::Require(c.players.at(from).congress).favor;
+    term->SetAmount(Simulation::Deals::Require(c.players.at(from).congress).favor);
     out.push_back(std::move(term));
 }
 
@@ -692,23 +693,6 @@ void Cities::SetPossibleTableItems(Simulation::Deals::PossibleTable& row, Simula
     row.WriteText("ForTypeNameToolTip", row.tooltip);
 }
 
-// XP2 pending 0x2c6dc50
-// XP2 pending 0x2c6dc60
-void Captive::Destruct() {
-    /* XP2 assembly
-    0x2c6dc50: jmp    1faca80 <GameCore::Diplomacy::Deal::Item::Instance::~Instance()@plt>
-    */
-    /* XP2 assembly
-    0x2c6dc60: push   rbx
-    0x2c6dc61: mov    rbx,rdi
-    0x2c6dc64: call   1ebc2b0 <GameCore::Diplomacy::Deal::Item::Captive::~Captive()@plt>
-    0x2c6dc69: mov    rdi,rbx
-    0x2c6dc6c: pop    rbx
-    0x2c6dc6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2c6dc50);
-}
-
 // XP2 pending 0x2c6e390
 const char * Captive::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
     /* XP2 assembly
@@ -800,23 +784,6 @@ const char * Captive::ItemDescription(char * pszBuffer, size_t uiBufferSize) con
     0x2c6e485: ret
     */
     ::xp2::unimplemented(0x2c6e460);
-}
-
-// XP2 pending 0x2c6e5c0
-// XP2 pending 0x2c6e5d0
-void Cities::Destruct() {
-    /* XP2 assembly
-    0x2c6e5c0: jmp    1faca80 <GameCore::Diplomacy::Deal::Item::Instance::~Instance()@plt>
-    */
-    /* XP2 assembly
-    0x2c6e5d0: push   rbx
-    0x2c6e5d1: mov    rbx,rdi
-    0x2c6e5d4: call   1f6bf40 <GameCore::Diplomacy::Deal::Item::Cities::~Cities()@plt>
-    0x2c6e5d9: mov    rdi,rbx
-    0x2c6e5dc: pop    rbx
-    0x2c6e5dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2c6e5c0);
 }
 
 // XP2 pending 0x2c6e970
@@ -1079,36 +1046,6 @@ const char * Favor::ItemDescription(char * pszBuffer, size_t uiBufferSize) const
     0x2c70425: ret
     */
     ::xp2::unimplemented(0x2c70400);
-}
-
-// XP2 pending 0x2c70450
-void Favor::Destruct() {
-    /* XP2 assembly
-    0x2c70450: push   rbx
-    0x2c70451: mov    rbx,rdi
-    0x2c70454: call   1faca80 <GameCore::Diplomacy::Deal::Item::Instance::~Instance()@plt>
-    0x2c70459: mov    rdi,rbx
-    0x2c7045c: pop    rbx
-    0x2c7045d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2c70450);
-}
-
-// XP2 pending 0x2c71110
-// XP2 pending 0x2c71120
-void GreatWork::Destruct() {
-    /* XP2 assembly
-    0x2c71110: jmp    1faca80 <GameCore::Diplomacy::Deal::Item::Instance::~Instance()@plt>
-    */
-    /* XP2 assembly
-    0x2c71120: push   rbx
-    0x2c71121: mov    rbx,rdi
-    0x2c71124: call   1f37910 <GameCore::Diplomacy::Deal::Item::GreatWork::~GreatWork()@plt>
-    0x2c71129: mov    rdi,rbx
-    0x2c7112c: pop    rbx
-    0x2c7112d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2c71110);
 }
 
 // XP2 pending 0x2c71b40

@@ -1,5 +1,6 @@
 #include "GameCore/Messages/Factory.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
+#include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "Simulation/TurnEffects.hpp"
@@ -41,7 +42,8 @@ void TestTermStream() {
     rows.resources = {{0x12345678, 0, ""}, {iron, 0, ""}};
     Check(GetResourceTypeHash(rows, 1) == iron && GetResourceTypeHash(rows, iron) == iron &&
           GetResourceTypeHash(rows, 200) == UINT32_MAX, "resource hash or index");
-    GameCore::Diplomacy::Deal::Item::Gold gold{context, 0, 1, 0, 6};
+    GameCore::Diplomacy::Deal::Item::Gold gold{context};
+    DealTermSetup::ConfigureAmount(gold, 0, 1, 0, 6);
     gold.id = 19;
     gold.parent_id = 2;
     gold.stored_type = 0x98abcdef;
@@ -69,12 +71,14 @@ void TestTermStream() {
     Check(loaded.parameters == gold.parameters, "base parameter reader");
     loaded.Instance::Read(item_in);
     Check(loaded.id == 19 && loaded.parent_id == 2 && loaded.from_renewed && !loaded.to_renewed &&
-          loaded.locked && !loaded.unacceptable && loaded.Instance::IsEquivalent(gold) && !loaded.amount,
+          loaded.locked && !loaded.unacceptable && loaded.Instance::IsEquivalent(gold) && !loaded.GetAmount(),
           "base item reader stops before amount");
     loaded.Read(term_in);
     Check(loaded.IsEquivalent(gold), "gold reader");
 
-    GameCore::Diplomacy::Deal::Item::Resources ore{context, 1, 0, 2, 5, 1};
+    GameCore::Diplomacy::Deal::Item::Resources ore{context};
+    DealTermSetup::ConfigureAmount(ore, 1, 0, 2, 5);
+    ore.resource = 1;
     std::ostringstream ore_params, ore_term;
     Reject([&] { ore.WriteParameters(ore_params); }, "resource definitions required");
     context.definitions = &rows;
@@ -90,7 +94,7 @@ void TestTermStream() {
     decoded.ReadParameters(resource_params);
     Check(decoded.resource == 0 && decoded.parameters.empty(), "definition order changed");
     decoded.Read(resource_in);
-    Check(decoded.resource == 0 && decoded.amount == 5 && decoded.duration == 2,
+    Check(decoded.resource == 0 && decoded.GetAmount() == 5 && decoded.duration == 2,
           "resource reader restores index and amount");
     const auto legacy = Words({1,3,5,UINT32_MAX,12,0,1}) + std::string("\1\0", 2) +
                         Words({1,20,0x12345678});
@@ -98,7 +102,7 @@ void TestTermStream() {
     decoded.parent_id = 42;
     decoded.locked = decoded.unacceptable = true;
     decoded.Read(old);
-    Check(decoded.resource == 1 && decoded.id == 3 && decoded.amount == 20 && !decoded.parent_id &&
+    Check(decoded.resource == 1 && decoded.id == 3 && decoded.GetAmount() == 20 && !decoded.parent_id &&
           decoded.locked && !decoded.unacceptable && decoded.from_renewed, "legacy item gates");
     GameCore::Diplomacy::Deal::Item::Gold extended{context};
     extended.parameters.SetVariant(1, true);
@@ -127,7 +131,7 @@ void TestMessageStream() {
     GameCore::Diplomacy::Deal::Instance offer{context, 3, 4};
     offer.id = 0x12345678;
     offer.demand = true;
-    auto& term = offer.Append<GameCore::Diplomacy::Deal::Item::Gold>(3, 4, 0, 17);
+    auto& term = DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(offer, 3, 4, 0, 17);
     term.to_renewed = term.unacceptable = true;
     const auto body = Words({5,0x12345678,3,4}) + std::string("\0\1\0", 3) +
         Words({1,0x05eb0df7,5,2,0,0,0,UINT32_MAX,0,3,4,0x01000100,1,0,1,17});
@@ -156,7 +160,7 @@ void TestMessageStream() {
     message->SetFromBufferBody(decoded);
     Check(message->from == 4 && message->to == 3 && message->action == accepted &&
           message->proposal.first == 3 && message->proposal.demand &&
-          message->proposal.items.at(0)->amount == 17, "sender and recipient precede deal");
+          message->proposal.items.at(0)->GetAmount() == 17, "sender and recipient precede deal");
     for (Id v : {1u,2u,3u,4u,5u}) {
         const auto fields = Words({v}) + (v == 2 || v == 3 ? Words({99}) : "") +
             Words({7,3,4}) + char(0) + (v >= 3 ? "\1" : "") + (v >= 5 ? "\1" : "") + Words({0});
@@ -265,13 +269,13 @@ void TestActiveStream() {
     auto deal = g.deals.CreateDeal(0, 1);
     deal->id = g.deals.next_id++;
     deal->enacted = true;
-    auto& payment = deal->Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 5, 3);
+    auto& payment = DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*deal, 0, 1, 5, 3);
     payment.enacted_turn = 4;
-    auto& shipment = deal->Append<GameCore::Diplomacy::Deal::Item::Resources>(0, 1, 5, 2, 0);
+    auto& shipment = DealTermSetup::AppendResource(*deal, 0, 1, 5, 2, 0);
     shipment.enacted_turn = 4;
     g.context.initialized = false;
     g.deals.AddDeal(std::move(deal));
-    g.deals.GetWorkingDeal(outgoing, 1, 0)->Append<GameCore::Diplomacy::Deal::Item::Gold>(1, 0, 0, 10);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*g.deals.GetWorkingDeal(outgoing, 1, 0), 1, 0, 0, 10);
     std::stringstream stream;
     Check(g.deals.Write(stream) && stream.str().substr(0,12) == Words({2,1001,1}),
           "only active deals are serialized");
@@ -345,7 +349,7 @@ void TestOfferFields() {
     GameCore::Diplomacy::Deal::Instance proposal{g.context, 0, 1};
     proposal.id = 77;
     proposal.demand = true;
-    proposal.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 3);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(proposal, 0, 1, 0, 3);
     Simulation::Diplomacy::DealFields terms;
     ToVariants(proposal, terms);
     std::ostringstream body;
@@ -361,7 +365,7 @@ void TestOfferFields() {
     terms[4].second = false;
     FromVariants(restored, terms);
     Check(restored.id == 77 && restored.first == 0 && restored.demand &&
-          restored.items.front()->amount == 3, "binary terms override summary");
+          restored.items.front()->GetAmount() == 3, "binary terms override summary");
     game.pending_deals = {{0, 1}, {1, 0}};
     PrepareDealFromStatement(game, g.deals, 0, 1, terms);
     auto* out = g.cache.GetWorkingDeal(outgoing, 0, 1);
@@ -433,7 +437,7 @@ void TestOfferDelivery() {
     g.requests.statements = {};
     Simulation::Messages::BindDiplomacy(g.queue, game, g.turns, g.effects);
     auto* terms = g.cache.GetWorkingDeal(outgoing, 0, 1);
-    terms->Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 3);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*terms, 0, 1, 0, 3);
     std::vector<GameCore::Diplomacy::Statement::Instance> reports;
     game.deal_report = [&](Id type, const auto& fields) {
         Check(type == 0xfc731e25, "deal report id");
@@ -441,11 +445,11 @@ void TestOfferDelivery() {
     };
     Check(g.requests.SendWorkingDeal(proposed, 0, 1) == 1 && g.queue.HasPendingMessages() &&
           reports.empty(), "send human proposal through diplomacy queue");
-    terms->items.front()->amount = 7;
+    terms->items.front()->SetAmount(7);
     g.queue.ProcessMessages();
     auto* received = g.cache.GetWorkingDeal(incoming, 1, 0);
     Check(game.pending_deals.empty() && reports.size() == 1 && reports.front().type == deal_type &&
-          received->gift && received->items.front()->amount == 3 && terms->items.front()->amount == 3 &&
+          received->gift && received->items.front()->GetAmount() == 3 && terms->items.front()->GetAmount() == 3 &&
           !g.second.GetGoldBalance(), "statement restores original proposal without enacting");
     auto* session = game.FindOpenSession(0, 1);
     Check(session && session->history.size() == 1, "proposal entered shared session");
@@ -465,7 +469,7 @@ void TestOfferDelivery() {
     host.broadcast_command = [&](Id, Id command, Int) { actions.push_back(command); };
     host.deal_report = [&](Id type, const auto&) { actions.push_back(type); };
     GameCore::Diplomacy::Deal::Instance amount{another.context, 0, 1};
-    amount.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 1);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(amount, 0, 1, 0, 1);
     auto s = CreateDeal(0, 1, amount, adjusted, proposed);
     s.session = owner.id;
     Process(s, &owner, host, another.deals);
@@ -506,7 +510,7 @@ void TestTreatyDelivery() {
     g.requests.statements = {};
     Simulation::Messages::BindDiplomacy(g.queue, g.sessions, g.turns, g.effects);
     auto* offer = g.cache.GetWorkingDeal(outgoing, 0, 1);
-    offer->Append<GameCore::Diplomacy::Deal::Item::Agreements>(0, 1, 3, GameCore::Diplomacy::Deal::Item::Agreements::open_borders);
+    DealTermSetup::AppendAgreement(*offer, 0, 1, 3, GameCore::Diplomacy::Deal::Item::Agreements::open_borders);
     Check(g.requests.SendWorkingDeal(proposed, 0, 1) == 1, "propose open borders");
     g.queue.ProcessMessages();
     Check(!players[1].open_borders_from[0], "proposal alone grants no access");
@@ -526,7 +530,7 @@ void TestDispatch() {
     Game g;
     auto& time = g.effects.events;
     GameCore::Diplomacy::Deal::Instance offer{g.context, 0, 1};
-    offer.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 11);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(offer, 0, 1, 0, 11);
     g.sessions.pending_deals.emplace_back(0, 1);
     g.context.reject = [&](Reason reason) {
         Check(reason == Reason::gold && g.sessions.pending_deals.empty(), "validation after removal");
@@ -541,7 +545,7 @@ void TestDispatch() {
     time.clear();
     g.sessions.players[1].ai = true;
     g.sessions.ai_process_deal = [&](Int action, const GameCore::Diplomacy::Deal::Instance& deal, bool flag) {
-        Check(action == 2 && !flag && deal.items[0]->amount == 11, "message passes false");
+        Check(action == 2 && !flag && deal.items[0]->GetAmount() == 11, "message passes false");
         time += 'a';
         return 31;
     };
@@ -550,8 +554,8 @@ void TestDispatch() {
     g.sessions.players[1].ai = false;
     time.clear();
     auto* outgoing_deal = g.cache.GetWorkingDeal(outgoing, 0, 1);
-    outgoing_deal->items.at(0)->amount = 4;
-    outgoing_deal->Append<GameCore::Diplomacy::Deal::Item::Resources>(0, 1, 2, 2, 0);
+    outgoing_deal->items.at(0)->SetAmount(4);
+    DealTermSetup::AppendResource(*outgoing_deal, 0, 1, 2, 2, 0);
     g.sender.ChangeResourceAmount(0, Simulation::ResourceOwnership::Owned, 3, {});
     g.context.enacted = [&](Int from, Int to, const GameCore::Diplomacy::Deal::Instance& live) {
         Check(from == 0 && to == 1 && live.id == 1000 && g.queue.IsExecutingMessage() &&
@@ -628,17 +632,17 @@ void TestRequests() {
     sessions.deals_enabled = true;
     Check(!requests.SendWorkingDeal(closed, 0, 99), "no working deal");
     auto* offer = g.cache.GetWorkingDeal(outgoing, 0, 1);
-    auto& payment = offer->Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 12);
+    auto& payment = DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*offer, 0, 1, 0, 12);
     Check(!requests.SendWorkingDeal(demanded, 0, 1) && !offer->demand &&
           events.empty() && pending_pairs.empty(), "invalid request precedes flag changes");
     Check(requests.SendWorkingDeal(closed, 0, 1) == 1 && events == "bc" &&
           sessions.open.size() == 1 && pending_pairs.size() == 1, "close skips validation");
-    payment.amount = 3;
+    payment.SetAmount(3);
     events.clear();
     Check(requests.SendWorkingDeal(proposed, 0, 1) == 1 && offer->gift && !offer->demand &&
           events == "cr" && pending_pairs.size() == 2 && sessions.open.front().pending.size() == 2,
           "one-sided sender gift, duplicate pending pair, create and set response");
-    offer->Append<GameCore::Diplomacy::Deal::Item::Gold>(1, 0, 0, 0);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*offer, 1, 0, 0, 0);
     Check(requests.SendWorkingDeal(inspect, 0, 1) == 1 && !offer->gift && !offer->demand,
           "two-sided inspection");
     Check(requests.SendWorkingDeal(demanded, 0, 1) == 1 && !offer->gift && offer->demand &&
@@ -685,7 +689,7 @@ void TestExternalChoices() {
     auto& events = g.effects.events;
     sessions.players[1].ai = true;
     auto* offer = g.cache.GetWorkingDeal(outgoing, 0, 1);
-    offer->Append<GameCore::Diplomacy::Deal::Item::Gold>(0,1,0,2);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*offer, 0, 1, 0, 2);
     bool direct = true;
     sessions.ai_process_deal = [&](Int action, const GameCore::Diplomacy::Deal::Instance& proposal, bool flag) {
         Check(&proposal == offer && flag == direct && action == Int(proposed), "external request");

@@ -214,11 +214,12 @@ struct Instance {
     bool from_renewed = false, to_renewed = false, locked = false, unacceptable = false;
     Simulation::Deals::Parameters parameters{};
     static constexpr Simulation::Deals::Id value_key = 0x234988cf;
-    Simulation::Deals::Int from, to, duration, amount;
+    Simulation::Deals::Int from, to, duration;
 
     explicit Instance(Simulation::Deals::Context& context);
-    Instance(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Int duration, Simulation::Deals::Int amount);
     Instance(const Instance&) = delete;
+    // Linux XP2 RVA 0x2c71d80
+    // Linux XP2 RVA 0x2c71da0
     virtual ~Instance() = default;
 
     [[nodiscard]] virtual Simulation::Deals::Id GetType() const; // Local custom items.
@@ -244,9 +245,6 @@ struct Instance {
     virtual void DoTurn(Simulation::Deals::Id deal_id) = 0;
 
 public:
-    // XP2 declaration 0x2c71d80
-    // XP2 declaration 0x2c71da0
-    void Destruct();
     const char * GetSubTypeID(char * pszBuffer, size_t uiBufferSize) const;
     const char * GetSubTypeNameID(char * pszBuffer, size_t uiBufferSize) const;
     const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);
@@ -266,7 +264,6 @@ struct Gold final : Instance {
     [[nodiscard]] Simulation::Deals::Id GetValueCategory() const override;
     [[nodiscard]] bool IsMutuallyExclusiveWith(const Instance& other) const override;
 
-    using Instance::Instance;
     static constexpr Simulation::Deals::Id type = 0x05eb0df7;
     explicit Gold(Simulation::Deals::Context&);
     static std::unique_ptr<Gold> Create(Simulation::Deals::Context&);
@@ -285,6 +282,7 @@ struct Gold final : Instance {
 private:
     friend class GameCore::Diplomacy::Deal::Manager;
     void BindLookup(Simulation::Deals::Id deal_id);
+    Simulation::Deals::Int amount = 0;
     // Mirrors the manager lookup in each participant's TreasuryInputs.
     std::optional<Simulation::GoldDealKey> lookup_;
 
@@ -295,8 +293,6 @@ public:
     const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);
     // XP2 declaration 0x2c70e10
     const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
-    // XP2 declaration 0x2c70ec0
-    void Destruct();
 };
 
 struct Resources final : Instance {
@@ -326,7 +322,6 @@ struct Resources final : Instance {
     void Write(std::ostream&) const override;
     void ReadParameters(std::istream&) override;
     void WriteParameters(std::ostream&) const override;
-    Resources(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Int duration, Simulation::Deals::Int amount, Simulation::Deals::Int resource);
     ~Resources() override;
     [[nodiscard]] static Simulation::Deals::Int GetRemainingResourceAmount(const Simulation::Deals::Context& context, Simulation::Deals::Int player,
                                                         Simulation::Deals::Int resource, const GameCore::Diplomacy::Deal::Instance* proposal);
@@ -336,9 +331,10 @@ struct Resources final : Instance {
     void DoTurn(Simulation::Deals::Id deal_id) override;
     void Revoke();
 
+private:
+    Simulation::Deals::Int amount = 0;
+
 public:
-    // XP2 declaration 0x2c72d70
-    void Destruct();
     // XP2 declaration 0x2c72f50
     const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
     // XP2 declaration 0x2c73780

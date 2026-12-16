@@ -96,8 +96,6 @@ private:
     [[nodiscard]] Simulation::Deals::Treaties& State() const;
 
 public:
-    // XP2 declaration 0x2c6b260
-    void Destruct();
     // XP2 declaration 0x2c6b6e0
     const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
     // XP2 declaration 0x2c6d1b0

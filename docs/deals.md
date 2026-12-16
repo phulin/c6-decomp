@@ -8,6 +8,15 @@ each enacted deal once. Both parties refer to the same object in insertion
 order. Working deals live in separate outgoing and incoming slots for each
 ordered pair.
 
+Item lifetime and payload ownership are recorded in
+[deal item lifetimes](functions/deal_item_lifetimes.tsv), with an automated
+DWARF, destructor ABI and vtable check in `tools/deal_item_lifetimes.py`.
+Amounts belong to Gold, Favor and Resources; the abstract item base reports
+the default zero amount. Great Work keeps its deferred receipt index in the
+native held-work field. Agreement and resource destruction still revokes
+active effects, while ordinary virtual C++ destruction replaces the old
+ABI-wrapper `Destruct()` members.
+
 ## Calling the manager
 
 Keep one `Simulation::Deals::Context` and one `GameCore::Diplomacy::Deal::Manager` per game. Bind each player

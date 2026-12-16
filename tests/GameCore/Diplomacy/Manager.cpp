@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "Simulation/NotificationUpdate.hpp"
@@ -420,15 +421,18 @@ void TestDeals() {
     GameCore::Player::Treasury first{0}, second{1};
     Simulation::TreasuryInputs g0, g1;
     GameCore::Player::Resources r0{Simulation::Economic{100}, {}}, r1{Simulation::Economic{100}, {}};
+    GameCore::AI::ValueManager definitions{};
+    definitions.resources.resize(3);
     Context ctx;
+    ctx.definitions = &definitions;
     ctx.players.emplace(0, Player{first, g0, r0});
     ctx.players.emplace(1, Player{second, g1, r1});
     GameCore::Diplomacy::Deal::Manager deals{ctx};
     GameCore::Diplomacy::Deal::Instance proposal{ctx, 0, 1};
     proposal.gift = true;
-    auto& gold = proposal.Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 0, 4);
+    auto& gold = DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(proposal, 0, 1, 0, 4);
     gold.parameters[99] = {3, 0xdeadbeef};
-    proposal.Append<GameCore::Diplomacy::Deal::Item::Resources>(1, 0, 3, 1, 2).parent_id = gold.id;
+    DealTermSetup::AppendResource(proposal, 1, 0, 3, 1, 2).parent_id = gold.id;
     GameCore::Diplomacy::Deal::Instance copied{ctx, 1, 0};
     AssignDeal(copied, proposal);
     Check(&AssignDeal(copied, copied) == &copied && copied.first == 0 && copied.second == 1 &&
@@ -455,7 +459,7 @@ void TestDeals() {
           outgoing_deal->items.size() == 2, "withdrawal clears pending and leaves working slots");
     m.ai_process_deal = [&](Int action, const GameCore::Diplomacy::Deal::Instance& d, bool flag) {
         Check(action == 2 && flag && &d == &proposal && outgoing_deal->items.size() == 1 &&
-              deals.GetWorkingDeal(Direction::incoming, 1, 0)->items.front()->amount == 4,
+              deals.GetWorkingDeal(Direction::incoming, 1, 0)->items.front()->GetAmount() == 4,
               "both slots updated before AI");
         return 17;
     };

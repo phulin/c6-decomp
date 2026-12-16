@@ -1,4 +1,5 @@
 #include "GameComponentFixture.hpp"
+#include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/Player/SpyRecords.hpp"
 #include "MapComponentFixture.hpp"
@@ -2537,7 +2538,7 @@ void test_managed_upkeep() {
     GameCore::Diplomacy::Deal::Manager manager{context};
     auto deal = manager.CreateDeal(0, 1);
     deal->id = 17;
-    deal->Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 1, 1);
+    DealTermSetup::AppendAmount<GameCore::Diplomacy::Deal::Item::Gold>(*deal, 0, 1, 1, 1);
     deal->Enact();
     manager.AddDeal(std::move(deal));
     context.turn = 1;

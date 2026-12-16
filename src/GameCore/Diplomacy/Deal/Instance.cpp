@@ -587,6 +587,7 @@ void Instance::OnRemoveFromDeal(GameCore::Diplomacy::Deal::Instance&) {}
 
 // Local adapter for the lifetime of GetDealItemByID results. Destruction alone
 // does not unregister a treasury key or refresh its cached income.
+// Linux XP2 RVA 0x2c70ec0
 Gold::~Gold() {
     if (lookup_) {
         context.players.at(from).gold.deal_items.erase(*lookup_);
@@ -668,7 +669,7 @@ Simulation::Deals::Int Resources::GetRemainingResourceAmount(const Simulation::D
         for (const auto& term : proposal->items) {
             const auto* item = dynamic_cast<const Resources*>(term.get());
             if (item && item->from == player && item->resource == resource)
-                remaining = Simulation::Deals::Add(remaining, Simulation::Deals::Negate(item->amount));
+                remaining = Simulation::Deals::Add(remaining, Simulation::Deals::Negate(item->GetAmount()));
         }
     }
     return remaining;
@@ -733,12 +734,13 @@ void Resources::DoTurn(Simulation::Deals::Id) {
 }
 
 // Linux XP2 RVA 0x2c72c40
+// Linux XP2 RVA 0x2c72d70
 Resources::~Resources() {
     Revoke();
 }
 
 // Linux XP2 RVA 0x2c71d10
-Instance::Instance(Simulation::Deals::Context& context) : Instance(context, -1, -1, 0, 0) {}
+Instance::Instance(Simulation::Deals::Context& context) : context(context), from(-1), to(-1), duration(0) {}
 
 // Linux XP2 RVA 0x2c704a0
 Gold::Gold(Simulation::Deals::Context& context) : Instance(context) {}
@@ -767,7 +769,7 @@ bool Instance::IsEquivalent(const Instance& other) const {
 
 // Linux XP2 RVA 0x2c70c70
 bool Gold::IsEquivalent(const Instance& other) const {
-    return Instance::IsEquivalent(other) && amount == other.amount;
+    return Instance::IsEquivalent(other) && amount == other.GetAmount();
 }
 
 // Linux XP2 RVA 0x2c73800
@@ -804,7 +806,7 @@ Instance& Instance::Assign(const Instance& source) {
 Gold& Gold::Assign(const Instance& source) {
     if (this != &source && GetType() == source.GetType()) {
         Instance::Assign(source);
-        amount = source.amount;
+        amount = source.GetAmount();
     }
     return *this;
 }
@@ -814,7 +816,7 @@ Resources& Resources::Assign(const Instance& source) {
     if (this != &source && GetType() == source.GetType()) {
         Instance::Assign(source);
         resource = dynamic_cast<const Resources&>(source).resource;
-        amount = source.amount;
+        amount = source.GetAmount();
     }
     return *this;
 }
@@ -1704,35 +1706,6 @@ const char * Gold::ItemDescription(char * pszBuffer, size_t uiBufferSize) const 
     ::xp2::unimplemented(0x2c70e10);
 }
 
-// XP2 pending 0x2c70ec0
-void Gold::Destruct() {
-    /* XP2 assembly
-    0x2c70ec0: push   rbx
-    0x2c70ec1: mov    rbx,rdi
-    0x2c70ec4: call   1faca80 <GameCore::Diplomacy::Deal::Item::Instance::~Instance()@plt>
-    0x2c70ec9: mov    rdi,rbx
-    0x2c70ecc: pop    rbx
-    0x2c70ecd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2c70ec0);
-}
-
-// XP2 pending 0x2c71d80
-// XP2 pending 0x2c71da0
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2c71d80: mov    rax,QWORD PTR [rip+0xeacad9]        # 3b1e860 <vtable for GameCore::Diplomacy::Deal::Item::Instance+0x34018>
-    0x2c71d87: add    rax,0x10
-    0x2c71d8b: mov    QWORD PTR [rdi],rax
-    0x2c71d8e: add    rdi,0x30
-    0x2c71d92: jmp    1fb8bf0 <Data::TypedVariantMap::~TypedVariantMap()@plt>
-    */
-    /* XP2 assembly
-    0x2c71da0: ud2
-    */
-    ::xp2::unimplemented(0x2c71d80);
-}
-
 // Linux XP2 RVA 0x2c72520
 const char * Instance::GetSubTypeID(char * pszBuffer, size_t) const {
     if (pszBuffer) pszBuffer[0] = '\0';
@@ -1938,19 +1911,6 @@ void Instance::MakeLoggingDescription(char * pszBuffer, unsigned int uiBufferSiz
     0x2c72970: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2c726a0);
-}
-
-// XP2 pending 0x2c72d70
-void Resources::Destruct() {
-    /* XP2 assembly
-    0x2c72d70: push   rbx
-    0x2c72d71: mov    rbx,rdi
-    0x2c72d74: call   1e8f270 <GameCore::Diplomacy::Deal::Item::Resources::~Resources()@plt>
-    0x2c72d79: mov    rdi,rbx
-    0x2c72d7c: pop    rbx
-    0x2c72d7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2c72d70);
 }
 
 // XP2 pending 0x2c72f50
@@ -2172,15 +2132,7 @@ bool Instance::HasPossibleDurations() const { return false; }
 
 bool Instance::HasPossibleAmounts() const { return false; }
 
-Instance::Instance(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to,
-        Simulation::Deals::Int duration, Simulation::Deals::Int amount)
-    : context(context), from(from), to(to), duration(duration), amount(amount) {}
-
 Simulation::Deals::Id Instance::GetType() const { return 0; }
-
-Resources::Resources(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to,
-        Simulation::Deals::Int duration, Simulation::Deals::Int amount, Simulation::Deals::Int resource)
-    : Instance(context, from, to, duration, amount), resource(resource) {}
 
 } // namespace GameCore::Diplomacy::Deal::Item
 
