@@ -658,8 +658,14 @@ void Experience::ChangeAttackingExperienceModifier(Simulation::Int amount) {
     attacking_q8 = static_cast<Simulation::Int>(static_cast<Simulation::UInt>(attacking_q8) + (static_cast<Simulation::UInt>(amount) << 8));
 }
 
+// Linux XP2 RVA 0x2c181c0
+bool Experience::CanPromote() const {
+    return can_promote;
+}
+
 // Linux XP2 RVA 0x2c181d0
-bool Experience::CanEarnPromotion(Simulation::Int promotion, bool ignore_choices) const {
+bool Experience::CanEarnPromotion(UnitPromotionTypes type, bool ignore_choices) const {
+    const auto promotion = int(type);
     if (static_cast<Simulation::UInt>(promotion) >= player.definitions.size() || HasPromotion(promotion)) return false;
     if (!ignore_choices && player.types[unit.type].random_choices > 0 &&
         !player.IsProposedPromotion(unit.id, promotion)) return false;
@@ -689,7 +695,7 @@ void Experience::SetPromotion(Simulation::Int promotion) {
 
 // Linux XP2 RVA 0x2c18460
 void Experience::GrantPromotion(Simulation::Int promotion, bool ignore_choices) {
-    if (!CanEarnPromotion(promotion, ignore_choices)) return;
+    if (!CanEarnPromotion(UnitPromotionTypes(promotion), ignore_choices)) return;
     player.SetPromotionSelected(unit.id, promotion, false);
     SetPromotion(promotion);
 }

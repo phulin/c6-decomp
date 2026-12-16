@@ -10,6 +10,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
@@ -27,13 +28,13 @@ GameCore::UnitPromotionTypes ChooseUnitPromotion(GameCore::Player::Instance& pla
         throw std::logic_error("promotion planning needs the active AI and gameplay catalog");
     auto& database = game->effects->GetDatabaseUtility();
     const auto* sql = GameEffects::DatabaseUtility::GetUnitPromotionModifiersSql();
-    const auto& xp = player.game->grants->GetExperience(unit);
+    const auto& xp = unit.GetExperience();
     FixedPoint best{0};
     UnitPromotionTypes choice{-1};
     const auto discount = player.GetGrandStrategicAI().GetPlayerDiscount();
     for (const auto& row : Definitions::GetUnitPromotionDefinitions()) {
         const auto type = UnitPromotionTypes(row->GetCollectionIndex());
-        if (!xp.CanEarnPromotion(int(type), false)) continue;
+        if (!xp.CanEarnPromotion(type, false)) continue;
         const auto definitions = database.GetModifierDefinitions(sql, row->GetUnitPromotionType());
         ValueManager::ModList mods;
         mods.reserve(definitions.size());
@@ -44,7 +45,7 @@ GameCore::UnitPromotionTypes ChooseUnitPromotion(GameCore::Player::Instance& pla
         }
         const auto horizon = teamHorizon ? *teamHorizon : game->GetGlobalAi().GetHorizon(ValueHorizon::SHORT);
         const auto value = ValueManager::Value(type, discount, 0, horizon, unit, &mods);
-        if (value.raw > best.raw) {
+        if (value > best) {
             best = value;
             choice = type;
         }

@@ -64,6 +64,7 @@ struct Instance {
     void ChangeTerritoryHealing(TerritoryTypes territory, int delta);
     [[nodiscard]] MovementModifiers& EditMovementModifiers();
     [[nodiscard]] Religion& EditReligion();
+    [[nodiscard]] const Experience& GetExperience() const;
     [[nodiscard]] Experience& EditExperience();
     [[nodiscard]] RockBand& EditRockBand();
     [[nodiscard]] const RockBand& GetRockBand() const;

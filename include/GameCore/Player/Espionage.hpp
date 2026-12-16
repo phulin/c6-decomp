@@ -153,7 +153,8 @@ struct Experience {
     void ChangeGeneralExperienceModifier(std::int32_t amount);
     void ChangeAttackingExperienceModifier(std::int32_t amount);
     [[nodiscard]] std::int32_t GetExperienceForLevel(std::int32_t requested_level) const;
-    [[nodiscard]] bool CanEarnPromotion(std::int32_t promotion, bool ignore_choices) const;
+    [[nodiscard]] bool CanPromote() const;
+    [[nodiscard]] bool CanEarnPromotion(UnitPromotionTypes promotion, bool ignore_choices) const;
     [[nodiscard]] bool HasPromotion(std::int32_t promotion) const;
     [[nodiscard]] ::Types::Vector<UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0>> GetPromotions() const;
     void SetPromotion(std::int32_t promotion);

@@ -38,7 +38,7 @@ void promotions() {
     for (int i = 4; i < 32; ++i) choices += ",PROMO_0";
     choices += ",PROMO_3";
     auto effect = Test::CreateAmount<GameEffects::Effects::GrantPromotion>(live, choices.c_str(), "PromotionType");
-    check(!xp.CanEarnPromotion(0, false), "bounded argument list with no proposal");
+    check(!xp.CanEarnPromotion(GameCore::UnitPromotionTypes{0}, false), "bounded argument list with no proposal");
     check(effect->Apply(live.subject, 1) && order == std::vector<Id>{0, 1} && f.pool.selections[0].count == 2 &&
           f.pool.selections[1].count == 5 && f.pool.selections[2].count == 3,
           "ignore proposals while enforcing class, order, prerequisites and duplicates");

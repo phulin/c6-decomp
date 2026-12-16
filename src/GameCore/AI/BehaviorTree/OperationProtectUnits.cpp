@@ -43,8 +43,7 @@ int protectionBombard(const Unit::Instance& unit, const Simulation::Initializati
 }
 
 void promoteInOperation(Player::Instance& player, Unit::Instance& unit, std::optional<int> horizon) {
-    auto& xp = player.game->grants->GetExperience(unit);
-    if (!xp.can_promote) return;
+    if (!unit.GetExperience().CanPromote()) return;
     const auto choice = Simulation::ChooseUnitPromotion(player, unit, horizon);
     if (choice == UnitPromotionTypes{-1}) return;
 
@@ -54,7 +53,7 @@ void promoteInOperation(Player::Instance& player, Unit::Instance& unit, std::opt
     auto& state = *commands.worlds.formation;
     Simulation::UnitCommands::Actor actor{state.operations(unit), unit};
     actor.operations.Clear();
-    Simulation::UnitCommands::Promotions promotions{xp, state.military(player.id).health,
+    Simulation::UnitCommands::Promotions promotions{unit.EditExperience(), state.military(player.id).health,
         Context::Globals::GetParameters()->EXPERIENCE_PROMOTE_HEALED()};
     promotions.signals = player.game->signals.get();
     actor.promotions = &promotions;
@@ -177,7 +176,7 @@ void OperationProtectUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data,
         for (auto id : team.GetEndangeredMembers()) {
             auto* unit = roster.units.Slots().Find(id);
             if (!unit || !outside(*unit) || protectionBombard(*unit, grants) > 0) continue;
-            const bool reserve = grants.GetExperience(*unit).can_promote && needsHealing(*unit, fraction);
+            const bool reserve = unit->GetExperience().CanPromote() && needsHealing(*unit, fraction);
             const bool founder = cities.founders.contains(unit->GetType());
             if ((founder && unit->GetLocation() == operation->GetTargetPoint()) ||
                 unit->operations.IsDelayedDeath() || roster.movement.units.at(unit->GetID()).GetMovesRemaining() <= 0) continue;

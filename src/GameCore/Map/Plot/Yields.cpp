@@ -15428,28 +15428,25 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitPromotionTypes promotion,
     */
     const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
     if (startTurn > endTurn) return invalid;
+    if (!unit.GetExperience().CanEarnPromotion(promotion, false)) return {};
     const auto* map = Context::Globals::GetMap();
     auto* owner = map ? map->game.GetPlayer(unit.GetOwner()) : nullptr;
-    if (!owner || !owner->game->grants) throw std::logic_error("promotion value needs the live unit roster");
-    auto& grants = *owner->game->grants;
-    auto* live = grants.players.at(unit.GetOwner()).FindByID(unit.GetID());
-    if (live != &unit) throw std::logic_error("promotion value unit belongs to another roster");
-    if (!grants.GetExperience(*live).CanEarnPromotion(int(promotion), false)) return {};
+    if (!owner || owner->game->grants != unit.roster)
+        throw std::logic_error("promotion value needs the active unit roster");
     const auto& production = std::as_const(*owner).GetGrandStrategicAI().GetUnitProduction();
     const auto efficiency = production.GetUnitEfficiency(UnitTypes(unit.GetType()));
     const auto* params = Context::Globals::GetParameters();
     if (!params || unit.health.max_damage <= 0) throw std::logic_error("missing promotion health rules");
     const auto healed = std::min(unit.health.damage, params->EXPERIENCE_PROMOTE_HEALED());
-    const auto amount = Simulation::PlotYield::multiply_q8(efficiency.raw, FixedPoint{healed}.raw);
-    const auto income = FixedPoint::FromRaw(int(std::int64_t(amount) * 256 / FixedPoint{unit.health.max_damage}.raw));
+    const auto income = efficiency * FixedPoint{healed} / FixedPoint{unit.health.max_damage};
     const auto end = DiscountIncomeStream(income, discountRate, endTurn);
     const auto start = DiscountIncomeStream(income, discountRate, startTurn);
-    auto value = FixedPoint::FromRaw(int(unsigned(end.raw) - unsigned(start.raw)));
+    auto value = end - start;
 
     GameModifierAnalysis analysis;
     analysis.StartTurn = startTurn;
     analysis.TimeHorizon = endTurn;
-    analysis.DiscountRate = float(discountRate.raw) / 256.0f;
+    analysis.DiscountRate = discountRate.AsFloat();
     analysis.Player = owner;
     analysis.Unit = &unit;
     if (mods) {
@@ -15458,8 +15455,8 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitPromotionTypes promotion,
         if (bonus == invalid) return invalid;
         const int level = Definitions::GetUnitPromotionDefinitions().At(unsigned(promotion))->GetLevel();
         const FixedPoint floor{int(5u * unsigned(level))};
-        const auto chosen = bonus.raw > floor.raw ? ModifierValue(analysis, *mods, changes) : floor;
-        value.raw = Simulation::PlotYield::add(value.raw, chosen.raw);
+        // 0x21d23c8 evaluates a winning modifier again with the same change list.
+        value += bonus > floor ? ModifierValue(analysis, *mods, changes) : floor;
     }
     return value;
 }

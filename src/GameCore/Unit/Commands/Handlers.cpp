@@ -753,12 +753,12 @@ bool choices(const GameCore::Unit::Experience& xp, const GameCore::Unit::Command
     if (!results) {
         if (!cmd.parameters) return false;
         const auto id = GameCore::Unit::Commands::Promote::GetParameters(cmd.parameters)->promotion;
-        return id != -1 && xp.CanEarnPromotion(id, false);
+        return id != -1 && xp.CanEarnPromotion(GameCore::UnitPromotionTypes(id), false);
     }
     std::vector<Int> available;
     for (std::size_t i = 0; i < xp.player.definitions.size(); ++i) {
         const auto id = static_cast<Int>(i);
-        if (xp.CanEarnPromotion(id, false)) available.push_back(id);
+        if (xp.CanEarnPromotion(GameCore::UnitPromotionTypes(id), false)) available.push_back(id);
     }
     const bool found = !available.empty();
     results->arrays[0x315247e7] = std::move(available);
@@ -773,7 +773,7 @@ namespace GameCore::Unit::Commands {
 // Linux XP2 RVA 0x2d8fac0
 bool Promote::CanStart(const Simulation::UnitCommands::Actor& actor, const Command& cmd, bool, Simulation::UnitCommands::Values* results) {
     const auto& xp = Simulation::UnitCommands::promotions(actor).xp;
-    return actor.operations.unit.CanMove() && xp.can_promote &&
+    return actor.operations.unit.CanMove() && xp.CanPromote() &&
         !actor.operations.operations.HasPendingOperations() && Simulation::UnitCommands::choices(xp, cmd, results);
 }
 
@@ -792,9 +792,9 @@ bool Promotions::GetPromoteNoFinishMoves() const { return xp.no_finish_moves > 0
 
 // Linux XP2 RVA 0x2c184c0
 void Promotions::Promote(const Actor& actor, Int promotion) {
-    if (!xp.can_promote) return;
+    if (!xp.CanPromote()) return;
     auto& unit = xp.unit;
-    if (promotion != -1 && xp.CanEarnPromotion(promotion, false)) {
+    if (promotion != -1 && xp.CanEarnPromotion(GameCore::UnitPromotionTypes(promotion), false)) {
         xp.SetPromotion(promotion);
         if (Fortify::IsCombat(actor.operations.unit))
             unit.health.ChangeDamage(static_cast<Int>(0u - static_cast<Hash>(heal_amount)), health_effects);

@@ -2189,8 +2189,7 @@ void Homeland::PlotPromotionMoves() {
     for (const auto id : m_CurrentTurnUnits) {
         auto* unit = m_pPlayer->roster->grants.FindByID(id);
         if (!unit || unit->operations.IsDelayedDeath()) continue;
-        auto& grants = *m_pPlayer->game->grants;
-        if (!grants.GetExperience(*unit).can_promote) continue;
+        if (!unit->GetExperience().CanPromote()) continue;
 
         const auto choice = Simulation::ChooseUnitPromotion(*m_pPlayer, *unit);
         if (choice == UnitPromotionTypes{-1}) continue;
@@ -4093,7 +4092,7 @@ void Homeland::ExecuteCurrentMoves() {
         std::optional<Simulation::UnitCommands::Promotions> promotions;
         if (command.runtime_id == Unit::Commands::Promote::GetCommandType(commands)) {
             auto& military = commands.worlds.formation->military(unit->GetOwner());
-            auto& xp = m_pPlayer->game->grants->GetExperience(*unit);
+            auto& xp = unit->EditExperience();
             promotions.emplace(xp, military.health, Context::Globals::GetParameters()->EXPERIENCE_PROMOTE_HEALED());
             promotions->signals = m_pPlayer->game->signals.get();
             actor.promotions = &*promotions;

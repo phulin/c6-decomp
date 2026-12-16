@@ -1222,7 +1222,7 @@ void Tactical::PlotPromotionMoves() {
     m_UnitsForMove.clear();
     for (const auto id : m_CurrentTurnUnits) {
         auto* unit = m_pPlayer->EditUnits()->FindByID(id);
-        if (!unit || unit->operations.IsDelayedDeath() || !m_pPlayer->game->grants->GetExperience(*unit).can_promote)
+        if (!unit || unit->operations.IsDelayedDeath() || !unit->GetExperience().CanPromote())
             continue;
         TacticalUnit candidate;
         candidate.SetID(int(unit->GetID()));
@@ -4197,7 +4197,7 @@ void Tactical::ExecutePromotions() {
         actor.operations.Clear();
         Unit::Commands::Request command;
         Unit::Commands::Promote::MakeRequests(commands, int(choice), command);
-        auto& xp = m_pPlayer->game->grants->GetExperience(*unit);
+        auto& xp = unit->EditExperience();
         Simulation::UnitCommands::Promotions promotions{xp, state.military(m_pPlayer->id).health,
             Context::Globals::GetParameters()->EXPERIENCE_PROMOTE_HEALED()};
         promotions.signals = m_pPlayer->game->signals.get();

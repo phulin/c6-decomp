@@ -227,7 +227,7 @@ Instance PromoteUnit::Create(const std::shared_ptr<PoolType>& pool,
     auto& roster = *player.unit_start->roster;
     for (auto it = roster.Begin(); it != roster.End(); ++it) {
         auto& unit = it->second;
-        if (roster.grants->GetExperience(unit).can_promote)
+        if (roster.grants->GetExperience(unit).CanPromote())
             record.promotion->AddPromotableUnit(Simulation::UnitLifetime::GetComponentID(unit));
     }
     return record;
@@ -311,17 +311,12 @@ void UnitStart::GetUnitCounts(bool human, UnitCounts& counts) const {
     }
 }
 
-// Linux XP2 RVA 0x2c181c0
-bool UnitStartActor::CanPromote() const noexcept {
-    return can_promote;
-}
-
 // Linux XP2 RVA 0x2c18a40
 void UnitStart::CheckPromoteNotification(Simulation::Movement::Id id) {
     if (roster) {
         auto& unit = roster->units.at(id);
         auto& xp = roster->grants->GetExperience(unit);
-        if (!xp.can_promote || !xp.notify_needed) return;
+        if (!xp.CanPromote() || !xp.notify_needed) return;
         xp.notify_needed = false;
         const auto& processor = roster->grants->game.processor;
         if (!unit.IsHuman(roster->grants->game)) return;
@@ -352,7 +347,7 @@ void UnitStart::CheckPromoteNotification(Simulation::Movement::Id id) {
     }
 
     auto& actor = actors.at(id);
-    if (!actor.CanPromote() || !actor.notify_needed) return;
+    if (!actor.can_promote || !actor.notify_needed) return;
     actor.notify_needed = false;
     if (!actor.unit.human) return;
     auto& unit = actor.unit.health;

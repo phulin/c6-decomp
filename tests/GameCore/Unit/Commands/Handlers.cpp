@@ -664,7 +664,7 @@ void battlecry() {
     auto& xp = f.xp;
     check(GameCore::Unit::Commands::Promote::MakeRequests(f.manager, 7, r) && f.manager.CanStart(f.actor, r) &&
           xp.GetLevel() == 1 && xp.GetExperiencePoints() == 15 && xp.GetExperienceForNextLevel() == 15 &&
-          f.start.CanPromote() && f.start.notify_needed && xp.at_threshold && !xp.HasPromotion(7) &&
+          xp.CanPromote() && f.start.notify_needed && xp.at_threshold && !xp.HasPromotion(7) &&
           f.unit.health.damage == 25 && f.mover.CanMove(), "before Battlecry");
 
     // Additional synthetic subscriber and notification checks.
@@ -704,7 +704,7 @@ void battlecry() {
     delivery.ProcessMessages();
     check(f.blocking_updates == 1, "decoded promotion dispatched once");
     check(!f.manager.CanStart(f.actor, r) && xp.GetLevel() == 2 && xp.GetExperiencePoints() == 15 &&
-          xp.GetExperienceForNextLevel() == 45 && !f.start.CanPromote() && !f.start.notify_needed &&
+          xp.GetExperienceForNextLevel() == 45 && !xp.CanPromote() && !f.start.notify_needed &&
           !xp.at_threshold && xp.HasPromotion(7) && !f.unit.health.damage && !f.mover.CanMove(),
           "after Battlecry and duplicate probe");
     const auto order = f.order;

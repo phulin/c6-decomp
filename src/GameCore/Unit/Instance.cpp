@@ -7,6 +7,8 @@
 #include "GameCore/Unit/Rebase.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
+#include <stdexcept>
+
 namespace GameCore::Unit {
 
 Instance::Archive::Fields::Fields(const Fields&) {}
@@ -112,11 +114,19 @@ void Instance::InitializePostLoad(const Simulation::Initialization::StartingGran
     InitializeDefinition(grants, static_cast<Simulation::Initialization::Hash>(type));
 }
 
+// Linux XP2 RVA 0x20037e0
+const Experience& Instance::GetExperience() const {
+    // XP2 embeds the component at +0x978. The simulator stores it with the live roster.
+    if (!roster || !roster->experience) throw std::logic_error("missing unit experience store");
+    auto* live = roster->players.at(GetOwner()).FindByID(GetID());
+    if (live != this) throw std::logic_error("unit experience belongs to another roster entry");
+    return roster->experience(*live);
+}
+
 } // namespace GameCore::Unit
 
 namespace Simulation::Initialization {
 
-// Linux XP2 RVA 0x20037e0
 GameCore::Unit::Experience& StartingGrants::GetExperience(GameCore::Unit::Instance& unit) const {
     return experience(unit);
 }

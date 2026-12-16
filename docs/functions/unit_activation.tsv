@@ -11,7 +11,7 @@ rva	implementation	test	status	limits
 0x2bab290	Simulation::UnitMaintenance::GetIgnoreResourceMaintenance	tests/GameCore/Unit/Activation.cpp maintenance	implemented	-
 0x2bab2f0	Simulation::UnitMaintenance::SetFuelStrengthReductionModifier	tests/GameCore/Unit/Activation.cpp maintenance	implemented	-
 0x2be2270	Simulation::UnitMaintenance::GetFuelStrengthReductionModifier	tests/GameCore/Unit/Activation.cpp maintenance	implemented	-
-0x2c181c0	Simulation::UnitStartActor::CanPromote	tests/GameCore/Unit/Activation.cpp promotions	implemented	-
+0x2c181c0	GameCore::Unit::Experience::CanPromote	tests/GameCore/Unit/Instance.cpp unit_identity, tests/GameCore/Formation/Instance.cpp promotionMoves	implemented	Read readiness alone at +8, independent of notification and current movement.
 0x2c18a40	Simulation::UnitStart::CheckPromoteNotification	tests/GameCore/Unit/Activation.cpp promotions, tests/GameCore/Player/Processor.cpp test_live_unit_orders	implemented	Live XP, owner configuration and grouped manager delivery. Definition and subscribers supplied.
 0x2cd0300	GameCore::Reporting::Notification::PromoteUnit::GetTarget	tests/GameCore/Unit/Activation.cpp promotions	implemented	-
 0x2d28ff0	GameCore::Reporting::Notification::PromoteUnit::SetTarget	tests/GameCore/Unit/Activation.cpp promotions	implemented	Stock PromoteUnit vtable binding.

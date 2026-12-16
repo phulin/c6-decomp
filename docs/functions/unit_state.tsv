@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x20037c0	GameCore::Unit::Instance::GetDefinition	tests/GameCore/Unit/Instance.cpp unit_identity	implemented	Definition link stored as a collection index. Supply the original collection.
-0x20037e0	Simulation::Initialization::StartingGrants::GetExperience	tests/GameCore/Unit/Instance.cpp unit_identity	implemented	Bind the existing experience store for this unit.
+0x20037e0	GameCore::Unit::Instance::GetExperience	tests/GameCore/Unit/Instance.cpp unit_identity	implemented	Const view of the live XP store, shared with EditExperience. Validate roster identity in place of the embedded native component at +0x978.
 0x2004620	GameCore::Unit::Instance::GetLocation	tests/GameCore/Unit/Instance.cpp coordinates	implemented	Borrows the operations coordinate.
 0x2004670	GameCore::Unit::Instance::GetOwner	tests/GameCore/Unit/Instance.cpp unit_identity	implemented	-
 0x2021490	GameCore::Unit::Instance::GetID	tests/GameCore/Unit/Instance.cpp unit_identity	implemented	-

@@ -5764,6 +5764,13 @@ void promotionMoves(Test::DefinitionContext& definitions) {
     check(value(0, 0, 3, nullptr) == Q8{8} && value(0, 0, 3, &empty) == Q8{13} &&
           value(0, 3, 3, &empty) == Q8{5} && value(0, 4, 3, &empty).raw == AICities::invalid_value &&
           value(2, 0, 3, &empty) == Q8{}, "healing cap, discounted interval, optional level floor and legality");
+    auto* activeContext = std::exchange(Globals::ms_pkCurrentContext, nullptr);
+    check(value(2, 0, 3, &empty) == Q8{}, "missing prerequisite rejects before owner or map lookup");
+    Globals::ms_pkCurrentContext = activeContext;
+
+    unit.health.damage = 33;
+    check(value(0, 0, 3, &empty).raw == 2630, "healing truncates 8 times 33 percent to 675 Q8 before discount");
+    unit.health.damage = 60;
 
     auto& moves = const_cast<GameCore::Definition::AllowedMoveCollection&>(
         GameCore::Definitions::GetAllowedMoveDefinitions());
@@ -5777,6 +5784,16 @@ void promotionMoves(Test::DefinitionContext& definitions) {
     const auto run = [&] { return homeland.DoTurn(AI::Control::ControlPriority{0}); };
     check(run() && !unit.HasProcessedTurn() && unit.promotions.empty(), "readiness guard");
     xp.can_promote = xp.notify_needed = true;
+    a.operations.unit.remaining_q8 = 256;
+    unit.health.damage = 0;
+    rows.begin()[0]->SetLevel(0);
+    rows.begin()[1]->SetLevel(0);
+    check(run() && unit.GetExperience().CanPromote() && !unit.HasProcessedTurn() && unit.promotions.empty() &&
+          homeland.remainingUnits() == GameCore::IdList{id} && a.operations.unit.remaining_q8 == 256 &&
+          !f.gameplay.calls && f.gameplay.seed == 123, "zero scores leave a ready unit available");
+    rows.begin()[0]->SetLevel(1);
+    rows.begin()[1]->SetLevel(1);
+    unit.health.damage = 60;
     a.operations.unit.remaining_q8 = 0;
     check(run() && xp.can_promote && !unit.HasProcessedTurn() && homeland.remainingUnits() == GameCore::IdList{id} &&
           unit.promotions.empty(), "command rejection retains unprocessed unit");

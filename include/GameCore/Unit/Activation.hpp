@@ -96,7 +96,6 @@ struct UnitStartActor {
     bool can_promote = false, notify_needed = false;
     std::vector<std::int32_t> sight_plots{};
 
-    [[nodiscard]] bool CanPromote() const noexcept;
     [[nodiscard]] bool BaseTurnStartCheck() const noexcept;
     [[nodiscard]] bool HealCannotHealThisTerritory() const;
     [[nodiscard]] bool RestRepairCannotHealThisTerritory() const;

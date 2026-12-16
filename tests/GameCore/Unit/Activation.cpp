@@ -378,10 +378,10 @@ void promotions() {
     check(record.units.empty(), "invalid component");
     actor.notify_needed = true;
     f.start.CheckPromoteNotification(6);
-    check(!actor.CanPromote() && actor.notify_needed, "unavailable promotion retains request");
+    check(!actor.can_promote && actor.notify_needed, "unavailable promotion retains request");
     actor.can_promote = true;
     f.start.CheckPromoteNotification(6);
-    check(actor.CanPromote() && !actor.notify_needed, "nonhuman clears request");
+    check(actor.can_promote && !actor.notify_needed, "nonhuman clears request");
     actor.unit.human = true;
     f.start.CheckPromoteNotification(6);
     bool exists = false;

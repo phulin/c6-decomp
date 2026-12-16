@@ -27,9 +27,13 @@ void unit_identity() {
     u.processed_turn = true;
     check(u.HasProcessedTurn() && u.GetOwner() == 1, "live turn flag");
 
-    auto& xp = grants.GetExperience(u);
+    auto& xp = u.EditExperience();
+    const auto& view = u.GetExperience();
     xp.points = 8;
-    check(&xp == &f.xp(u) && xp.GetExperiencePoints() == 8, "experience storage");
+    check(&view == &f.xp(u) && view.GetExperiencePoints() == 8 && !view.CanPromote(), "experience storage");
+    xp.can_promote = true;
+    check(view.CanPromote() && !view.notify_needed, "promotion readiness is independent of notification state");
+    xp.can_promote = false;
     const auto& queue = u.GetOperationQueue();
     u.operations.queue.emplace_back(5, 3, ops::awake, -1);
     check(&queue == &u.operations.queue && queue.size() == 1 && queue.front().runtime_id == 5,

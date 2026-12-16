@@ -238,7 +238,7 @@ void promotion_predicates() {
     check(effect->Apply(live.recipient, 1) && effect->Apply(live.recipient, 1), "grant unlimited options");
     f.xp.ChangeExperience(15);
     check(effect->Remove(live.recipient, 1) && !p.UnitTypeReceievesUnlimitedPromotionChoices(0) &&
-          f.rng.calls == 0 && p.proposed.size() == 4 && f.xp.CanEarnPromotion(3, false),
+          f.rng.calls == 0 && p.proposed.size() == 4 && f.xp.CanEarnPromotion(GameCore::UnitPromotionTypes{3}, false),
           "one remove drops duplicate grants and preserves already generated choices");
 }
 
@@ -308,15 +308,15 @@ void experience() {
           f.rng.calls == 4 && f.player.IsProposedPromotion(f.unit.id, 1), "cap and generate once");
     xp.SetLevelAndExperience(1, -2);
     check(!f.ready && !f.notify && !xp.at_threshold && !xp.points && events.size() == 3, "reset flags");
-    check(!xp.CanEarnPromotion(1, false) && !xp.CanEarnPromotion(1, true) &&
-          !xp.CanEarnPromotion(0, false) && xp.CanEarnPromotion(0, true) &&
-          !xp.CanEarnPromotion(-1, true) && !xp.CanEarnPromotion(4, true), "prerequisite, class, choices");
+    check(!xp.CanEarnPromotion(GameCore::UnitPromotionTypes{1}, false) && !xp.CanEarnPromotion(GameCore::UnitPromotionTypes{1}, true) &&
+          !xp.CanEarnPromotion(GameCore::UnitPromotionTypes{0}, false) && xp.CanEarnPromotion(GameCore::UnitPromotionTypes{0}, true) &&
+          !xp.CanEarnPromotion(GameCore::UnitPromotionTypes{-1}, true) && !xp.CanEarnPromotion(GameCore::UnitPromotionTypes{4}, true), "prerequisite, class, choices");
     xp.promoted = [&](int p) {
         check(xp.HasPromotion(p), "state before promotion signal");
         events.push_back(10 + p);
     };
     xp.SetPromotion(0);
-    check(xp.CanEarnPromotion(1, false), "one matching prerequisite suffices");
+    check(xp.CanEarnPromotion(GameCore::UnitPromotionTypes{1}, false), "one matching prerequisite suffices");
     xp.GrantPromotion(1, false);
     xp.GrantPromotion(1, true);
     xp.GrantPromotion(3, false);
