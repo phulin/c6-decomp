@@ -1,4 +1,4 @@
-"""Verify Congress and the consecutive Economy, Culture and Techs records in both XP2 saves."""
+"""Verify Congress and the consecutive Game records from Economy through pause in both XP2 saves."""
 
 from hashlib import sha256
 import json
@@ -35,9 +35,12 @@ def compare(root, fixture, name, executable, catalog):
         raise ValueError("unexpected Congress manager boundaries")
     subprocess.run([executable, "--congress", catalog], input=data[73203799:73219919], check=True, timeout=300)
     print(f"{name} matched 16120 Congress bytes")
-    chain = data[offsets[1]:offsets[-1]]
+    end = offsets[-1] + 5
+    if data[end:end + 17] != b"\x0c\0\0\0GAME_EFFECTS\x04":
+        raise ValueError("unexpected GameEffects v4 boundary")
+    chain = data[offsets[1]:end]
     subprocess.run([executable, "--economy-graphs", catalog], input=chain, check=True, timeout=300)
-    print(f"{name} matched {len(chain)} bytes through Techs including 228 Great Works")
+    print(f"{name} matched {len(chain)} bytes through pause including 228 Great Works")
 
 
 if __name__ == "__main__":

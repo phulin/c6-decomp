@@ -20,7 +20,10 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "ConstructionFixture.hpp"
 
+#include "Serialization/PropertyStream.hpp"
+
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 
 namespace {
@@ -218,7 +221,12 @@ void player_strength() {
     f.subject->MarkAsAffected("irrelevant", 4);
     f.a.EditDynamicProperties()[key].Set(-3);
     f.player.EditDynamicProperties()[key].Set(22);
+    namespace wire = Simulation::MessageStream;
+    std::stringstream saved;
     f.game.EditDynamicProperties()[key].Set(7);
+    wire::WriteProperties(saved, f.game.GetDynamicProperties(), wire::PropertyKeys::names, wire::DefaultPropertyNames());
+    f.game.EditDynamicProperties()[key].Set(-10);
+    wire::ReadProperties(saved, f.game.EditDynamicProperties(), wire::DefaultPropertyNames());
     check(std::string_view(effect.GetTypeName()) == "EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER" &&
           effect.Initialize(f.parameters(def)) && effect.SupportsRemove(), "strength parameters");
     effect.AttachModifier(10);
@@ -228,7 +236,7 @@ void player_strength() {
     f.a.EditDynamicProperties()[key].Set(0);
     check(effect.Apply(f.subject, 4) && f.info.attack == 6, "zero falls through to a capped player property");
     f.player.EditDynamicProperties().clear();
-    check(effect.Apply(f.subject, 4) && f.info.attack == 11, "game property fallback");
+    check(effect.Apply(f.subject, 4) && f.info.attack == 11, "restored game property fallback");
     effect.AfterUpdate(10);
     effect.DetachModifier(10);
     f.game.EditDynamicProperties().clear();

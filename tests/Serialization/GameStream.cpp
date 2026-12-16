@@ -18,6 +18,7 @@
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
 #include "Serialization/GameEconomyResearchStream.hpp"
+#include "Data/TypedVariantManager.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definition/GreatWorkCollectionBuilder.hpp"
 #include "GameCore/Definition/ResearchCatalog.hpp"
@@ -2085,7 +2086,7 @@ void archived_economy_graphs(const char* catalog) {
     economy.Reset();
     const auto before = rng(f.gameplay);
     const std::string raw{std::istreambuf_iterator<char>(std::cin), {}};
-    check(raw.size() == 31341, "unexpected archived economy and research chain");
+    check(raw.size() == 31346, "unexpected archived economy and research chain");
     for (int pass = 0; pass != 2; ++pass) {
         std::istringstream bytes(raw);
         Serialization::IStream in{bytes, f.defs, {}};
@@ -2100,6 +2101,13 @@ void archived_economy_graphs(const char* catalog) {
               works.works.back().player == 24 && works.works.back().turn == 590,
               "captured Great Work types, owners, turns and names");
         in >> f.techs;
+        check(bytes.tellg() == 31341, "captured Techs boundary");
+        f.game.EditDynamicProperties()[7].Set(-1);
+        MessageStream::ReadProperties(bytes, f.game.EditDynamicProperties(), MessageStream::DefaultPropertyNames());
+        check(bytes.tellg() == 31345 && f.game.GetDynamicProperties().empty(), "empty Game properties replace stale keys");
+        f.pause.paused = true;
+        MessageStream::Read(bytes, f.pause.paused);
+        check(!f.pause.IsPaused(), "captured unpaused game");
         f.techs.InitializePostLoad();
         f.culture.InitializePostLoad();
         check(bytes.peek() == EOF && f.culture.nodes.size() == 61 && f.techs.nodes.size() == 75 &&
@@ -2110,6 +2118,9 @@ void archived_economy_graphs(const char* catalog) {
         std::ostringstream encoded;
         Serialization::OStream out{encoded, f.defs, {}};
         out << economy << f.culture << f.techs;
+        MessageStream::WriteProperties(encoded, f.game.GetDynamicProperties(), MessageStream::PropertyKeys::names,
+                                       MessageStream::DefaultPropertyNames());
+        MessageStream::Write(encoded, f.pause.paused);
         check(encoded.str() == raw, "captured manager chain re-encodes byte for byte");
         economy.industries.emplace_back(1, 1);
         works.works.emplace_back(0, 7, "stale", 3);
@@ -2494,6 +2505,7 @@ void world_reload() {
         check(record != R::emergencies && record != R::quests, "live emergency and quest writers");
         check(record != R::summary, "live game summary record");
         check(record != R::trade, "live trade writer");
+        check(record != R::properties, "owned property writer");
         check(record != R::stats && record != R::history && record != R::eras, "live component writer");
     };
     stream.read = [&](R record, std::istream&) {
@@ -2504,7 +2516,8 @@ void world_reload() {
         check(record != R::congress, "live Congress record");
         check(record != R::emergencies && record != R::quests, "live emergency and quest readers");
         check(record != R::summary, "live game summary record");
-        if (record == R::properties)
+        check(record != R::properties, "owned property reader");
+        if (record == R::game_effects)
             check(heroes.GetHeroClaimPlayer(0) == 2 && !heroes.IsHeroClassValid(0) && societies.IsAware(1, 0),
                   "both manager records load before validity is rebuilt");
         check(record != R::trade, "live trade reader");
@@ -2518,9 +2531,18 @@ void world_reload() {
     old->route_ended.Emit(from, to, true);
     check(eras.scores.GetPlayerCurrentScore(0) == 4, "completed routes award the origin player");
     const auto before = rng(state.gameplay);
+    auto& registry = *Data::TypedVariantManager::GetDefault();
+    const auto property = registry.RegisterKey("ScenarioCounter");
+    game.EditDynamicProperties()[property].Set(-9);
+    game.EditDynamicProperties()[42].Set("saved");
+    state.pause.paused = true;
     std::stringstream bytes;
     bytes << stream;
     bytes.put('!');
+    registry.names.erase(property);
+    game.EditDynamicProperties().clear();
+    game.EditDynamicProperties()[13].Set(true);
+    state.pause.paused = false;
     std::ostringstream section;
     const Hash yields[] = {101, 102, 103, 104, 105, 106};
     Serialization::OStream trade_bytes{section, f.defs, yields};
@@ -2553,6 +2575,10 @@ void world_reload() {
           std::string_view(summary.GetOldRepository().GetDataSetName(summary.GetDataSetCulture())) == "REPLAYDATASET_CULTURE",
           "summary reader appends to the game repository and rebinds datasets");
     check(old_item.expired(), "reset releases saved Gossip occurrences");
+    const auto& restored_properties = game.GetDynamicProperties();
+    check(restored_properties.size() == 2 && restored_properties.at(property).AsInt() == -9 &&
+          std::string_view(restored_properties.at(42).AsString()) == "saved" && registry.names.at(property) == "ScenarioCounter" &&
+          state.pause.IsPaused(), "named and numeric game properties replace stale state before pause");
     check(economy.industries.size() == 1 && economy.industries.front().deactivated &&
           economy.HasIndustryOf(2, 1) && economy.GetCorporationName(1, 0) == "Original Co" &&
           economy.corporations.front().location == PlotCoord{2, 3} && works.works.size() == 1 &&

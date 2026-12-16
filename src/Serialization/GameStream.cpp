@@ -181,7 +181,7 @@ constexpr Section before_pause[] = {
     {R::climate, 18}, {R::random_events, 18}, {R::national_parks, 8}, {R::stats, 3}, {R::history, 3},
     {R::eras, 12}, {R::archaeology, 4}, {R::pairings}, {R::relations}, {R::gossip}, {R::names, 6},
     {R::congress, 19}, {R::fallout, 7}, {R::societies, 20}, {R::heroes, 21}, {R::economy, 22},
-    {R::culture, 2}, {R::techs, 19}, {R::properties}
+    {R::culture, 2}, {R::techs, 19}
 };
 
 } // namespace
@@ -439,6 +439,10 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     out << game.gameplay;
     for (auto section : after_random) save(section.record);
     for (auto section : before_pause) save(section.record);
+    if (OwnedState(stream.game))
+        MessageStream::WriteProperties(out, game.GetDynamicProperties(), MessageStream::PropertyKeys::names,
+                                       MessageStream::DefaultPropertyNames());
+    else save(properties);
     MessageStream::Write(out, stream.pause.paused);
     save(game_effects);
     stream.deals.Write(out);
@@ -782,6 +786,9 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     if (version <= 8) load(religion);
     for (auto section : before_pause)
         if (version >= section.since) load(section.record);
+    if (OwnedState(game))
+        MessageStream::ReadProperties(in, game.EditDynamicProperties(), MessageStream::DefaultPropertyNames());
+    else load(properties);
     if (version <= 16) {
         Id obsolete;
         MessageStream::Read(in, obsolete);

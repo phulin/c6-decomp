@@ -1,6 +1,8 @@
 #include "Serialization/PropertyStream.hpp"
 #include "Serialization/MessageStream.hpp"
 
+#include "Data/TypedVariantManager.hpp"
+
 #include <cstring>
 
 namespace Simulation::MessageStream {
@@ -178,6 +180,17 @@ void read_properties(std::istream& in, Properties& entries, const PropertyNames&
 }
 
 } // namespace
+
+PropertyNames DefaultPropertyNames() {
+    auto* manager = Data::TypedVariantManager::GetDefault();
+    return {
+        [manager](Hash key) {
+            const auto it = manager->names.find(key);
+            return it == manager->names.end() ? std::string{} : it->second;
+        },
+        [manager](const char* name) { manager->RegisterKey(name); }
+    };
+}
 
 void WriteProperties(std::ostream& out, const Properties& entries, PropertyKeys keys, const PropertyNames& names) {
     write_properties(out, entries, keys, names, 0);

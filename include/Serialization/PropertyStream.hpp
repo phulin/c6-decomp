@@ -12,6 +12,7 @@ struct PropertyNames {
     std::function<std::string(std::uint32_t)> find{};
     std::function<void(const char*)> register_key{};
 };
+PropertyNames DefaultPropertyNames();
 enum class PropertyKeys { hashes, empty_names, names };
 
 void WriteProperties(std::ostream&, const PlotYield::PropertyMap&, PropertyKeys, const PropertyNames& = {});

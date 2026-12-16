@@ -22,7 +22,10 @@
 #include "GameCore/Player/CleanupOrders.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 
+#include "Serialization/PropertyStream.hpp"
+
 #include <limits>
+#include <sstream>
 
 extern "C" {
 lua_State* luaL_newstate();
@@ -484,6 +487,18 @@ void exercise() {
         assert(count(m.GetProperty(0,"other")) == 0 and count(m.GetDefaultProperty("default")) == 0)
     )");
     disconnect();
+    namespace wire = Simulation::MessageStream;
+    std::stringstream saved;
+    wire::WriteProperties(saved, f.game.GetDynamicProperties(), wire::PropertyKeys::names, wire::DefaultPropertyNames());
+    f.game.EditDynamicProperties().clear();
+    for (const auto* spelling : {"flags", "7", "nested", "n"})
+        host.propertyNames.names.erase(GameCore::Utilities::MakeHash(spelling));
+    wire::ReadProperties(saved, f.game.EditDynamicProperties(), wire::DefaultPropertyNames());
+    run(L, R"(
+        local t = Game.GetProperties().flags
+        assert(t["7"] == "42" and t[9] == false and t.nested.n == -12.5)
+        assert(Game:GetProperty("flags").nested.n == -12.5)
+    )");
     auto key = GameCore::Utilities::MakeHash("test");
     check(changes == decltype(changes){{key, 3}, {key, 3}, {21, 3}, {21, 4}},
           "plot sends repeated updates, successful deletion and no rejected writes");
