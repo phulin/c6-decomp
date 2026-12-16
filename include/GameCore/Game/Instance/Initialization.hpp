@@ -9,6 +9,8 @@
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "Data/VariantKeys.hpp"
 
+namespace GameEffects { class ObjectPool; class Instance; }
+namespace Simulation::Modifiers::Events { struct Objects; }
 namespace Simulation { struct NpcGame; }
 namespace Simulation::Components { struct NameCatalog; }
 namespace Simulation::CityTransfer { struct World; }
@@ -58,6 +60,7 @@ struct KeyedParameters {
 // stable for the lifetime of a game, including during GameStream::Reset.
 struct GameState {
     GameState(Components::Game&, GameCore::Configuration::Game::Instance&, GameCore::Random& map_random, Effects&);
+    ~GameState();
     GameState(const GameState&) = delete;
     GameState& operator=(const GameState&) = delete;
 
@@ -70,7 +73,10 @@ struct GameState {
     FAutoArchive archive;
     std::uint64_t& archive_id = archive.getHeader().m_id;
     bool& gameplay_changed;
-    std::unique_ptr<GameEffects::ModifierSystem> effects;
+    // Optional factories and their pool outlive the active effects instance.
+    Modifiers::Events::Objects* effect_objects = nullptr;
+    std::unique_ptr<GameEffects::ObjectPool> effect_pool;
+    std::unique_ptr<GameEffects::Instance> effects;
     MessageHandle map_initialized;
 
     NpcGame* npc = nullptr;

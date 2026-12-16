@@ -12,6 +12,8 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
 #include "GameCore/Definition/Quest.hpp"
 #include "GameCore/Player/Culture.hpp"
@@ -2977,6 +2979,10 @@ void instance_lifetime() {
     check(&owner.EditAnalysisManager() == owner.analysis.get(), "owned analysis service");
     state.gameplay_changed = false;
     game.map = &f.map;
+    StartingGrants starting{game, f.techs, f.culture, f.policies, f.faith, f, f};
+    GameCore::City::Placement placement{starting, f.religions};
+    Modifiers::Events::Objects objects{placement, f.yields, {}};
+    state.effect_objects = &objects;
     f.config.EditMapConfiguration().SetSeedInput(517);
     f.config.start_era = 0x10000;
     f.config.eras = {{0x10000, 0}};
@@ -2990,10 +2996,14 @@ void instance_lifetime() {
           "owned new game allocates human slots and resets only the supplied map stream");
     const auto generated = rng(f.map_rng);
     check(owner.GetComponentCount() == 34 && owner.players.HasInstance() && game.IsInitialized() &&
-          game.manager_initialized && state.effects && game.GetGameEffects() == state.effects.get() &&
+          game.manager_initialized && state.effects && game.GetGameEffects() == &state.effects->GetModifierSystem() &&
           game.GetSignals().map_initialized.count == 1 && state.map_initialized.get() &&
           state.gameplay_changed && rng(game.gameplay) == std::tuple{813u, 0u, 2u, 1u, 0u},
           "registered game starts with the owned RNG, signal and modifier system");
+    auto player_owner = objects.MakeObject(game.GetPlayer(0), 0, 0);
+    check(&state.effects->pool() == &objects.pool &&
+          state.effects->pool().FindObject(player_owner->GetInstanceId()) == player_owner,
+          "game owns effects using the live player factory pool");
     auto previous = game.signals;
     state.gameplay_changed = false;
     check(game.InitializeGame() && game.signals == previous && previous->map_initialized.count == 1 &&
@@ -3015,6 +3025,8 @@ void instance_lifetime() {
     state.keyed_parameters.scalars[77].Set(-9);
     game.SetCurrentGameTurn(85);
     stream.Uninitialize();
+    check(objects.pool.GetObjects().empty(), "shutdown clears pooled player identities");
+    player_owner.reset();
     check(!game.signals && !previous->map_initialized.count && !state.map_initialized.get() &&
           !game.GetGameEffects() && !state.effects && !game.IsInitialized() && !game.manager_initialized &&
           game.GetCurrentGameTurn() == 1 && game.processor.auto_player_game && stream.pause.IsPaused() &&
@@ -3031,8 +3043,10 @@ void instance_lifetime() {
           "repeat shutdown does nothing");
     stream.Reset();
     check(game.signals != previous && game.GetSignals().map_initialized.count == 1 &&
-          state.effects && rng(game.gameplay) == before, "restart installs fresh service objects");
+          state.effects && &state.effects->pool() == &objects.pool && rng(game.gameplay) == before,
+          "restart installs fresh service objects");
     stream.Uninitialize();
+    state.effect_objects = nullptr;
 }
 
 struct MapHost : InstanceHost {

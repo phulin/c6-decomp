@@ -1,5 +1,8 @@
 #pragma once
 
+#include "GameEffects/Memory/Allocator.hpp"
+namespace GameEffects { class Instance; }
+
 #include "GameEffects/ExternalTypes.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 #include "Serialization/MapResources.hpp"
@@ -37,6 +40,18 @@ struct ObjectStream {
     using Beliefs = Catalog<GameCore::Definition::Belief>;
     using Religions = Catalog<GameCore::Definition::Religion>;
 
+    const Alliances* alliances = nullptr;
+    const Emergencies* emergencies = nullptr;
+    const Beliefs* beliefs = nullptr;
+    const Religions* religions = nullptr;
+    const UnitOperations::Improvements* improvements = nullptr;
+    const Congress::EmergencyStore* emergency_store = nullptr;
+    const GameCore::City::CManager* cities = nullptr;
+    const Collections::TradeRoster* routes = nullptr;
+    std::function<GameCore::Player::Governors*(Id)> governors{};
+    Units units{};
+    Districts districts{};
+
     std::ostream& Write(std::ostream&, const std::shared_ptr<GameEffects::Objects::Alliance>&, const Alliances&) const;
     std::istream& Read(std::istream&, std::shared_ptr<GameEffects::Objects::Alliance>&, const Alliances&) const;
     std::ostream& Write(std::ostream&, const std::shared_ptr<GameEffects::Objects::Belief>&, const Beliefs&, const Religions&) const;
@@ -68,3 +83,12 @@ struct ObjectStream {
     std::istream& Read(std::istream&, std::shared_ptr<GameEffects::Objects::ArtifactExtraction>&) const;
 };
 } // namespace Simulation::Modifiers::Events
+
+namespace Serialization {
+OStream& operator<<(OStream&, const GameEffects::ModifierObjectReference&);
+IStream& operator>>(IStream&, GameEffects::ModifierObjectReference&);
+
+// Hold these temporary references through both nested system operators.
+GameEffects::ModifierObjectReferenceList WriteObjectPool(OStream&, GameEffects::Instance&);
+GameEffects::ModifierObjectReferenceList ReadObjectPool(IStream&, GameEffects::Instance&);
+} // namespace Serialization

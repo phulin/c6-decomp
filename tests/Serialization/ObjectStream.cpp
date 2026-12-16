@@ -1,3 +1,5 @@
+#include "GameEffects/Instance.hpp"
+#include "Serialization/Stream.hpp"
 #include "Serialization/ObjectStream.hpp"
 #include "GameCore/Player/Trade.hpp"
 
@@ -16,7 +18,9 @@
 #include "GameEffects/Objects/PotentialTradeRoute.hpp"
 #include "GameEffects/Objects/UnitDeath.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
-#include "EffectOwnerFixture.hpp"
+#include "EffectPoolFixture.hpp"
+#include "Serialization/MessageStream.hpp"
+#include "GameEffects/Serialization/Functions.hpp"
 
 #include <sstream>
 
@@ -46,6 +50,75 @@ struct Streams : OwnerFixture {
         check(&codec.Read(in, object, args...) == &in && in.get() == '!', "object read boundary");
     }
 };
+
+void object_pool() {
+    Streams f;
+    f.game.player_to_index[0] = 0;
+    GameEffects::Instance effects{f.objects.pool};
+    const auto bytes = words({12}) + "GAME_EFFECTS" + char(4) + words({2, 337}) +
+        std::string("\1\1\x36\xbc\x60\x6b\xae\x26\x3a\x42\xbc\x40\x22\x8a\x8c\x7b\x0d\x4d", 18) +
+        words({2,0,0,0,676}) +
+        std::string("\1\1\x84\x97\x76\x8f\xd1\x3a\x5f\x4d\xa5\x56\xc7\x21\xef\x97\x17\x60", 18) +
+        words({2,0,65536,0,0});
+    std::istringstream in(bytes + "!");
+    Serialization::IStream reader{.bytes=in, .definitions=f.defs, .yields={}, .objects=&f.codec};
+    auto refs = Serialization::ReadObjectPool(reader, effects);
+    check(refs.size() == 2 && refs[0] == effects.pool().FindObject(337) &&
+          refs[1] == effects.pool().FindObject(676) && refs[1] == f.objects.MakeObject(&f.city, 0, 0) &&
+          effects.pool().GetNextInstanceId() == 677 && in.get() == '!', "sparse effect IDs and owner reuse");
+    std::ostringstream out;
+    Serialization::OStream writer{.bytes=out, .definitions=f.defs, .yields={}, .objects=&f.codec};
+    auto retained = Serialization::WriteObjectPool(writer, effects);
+    refs.clear();
+    check(retained.size() == 2 && retained[0] == effects.pool().FindObject(337) &&
+          out.str() == bytes, "retained and ordered GameEffects pool");
+    retained.clear();
+    effects.pool().Trim();
+    check(effects.pool().GetObjects().empty(), "release pool references");
+}
+
+
+void captured_pool() {
+    auto f = std::make_unique<EffectPoolFixture>();
+    f->bind(std::cin);
+    Serialization::IStream reader{.bytes=std::cin, .definitions=f->defs, .yields={}, .objects=&f->codec};
+    const auto refs = Serialization::ReadObjectPool(reader, f->effects);
+    auto& pool = f->effects.pool();
+    check(refs.size() == 10211 && pool.GetObjects().size() == refs.size(), "captured pool cardinality");
+    for (const auto& ref : refs)
+        check(ref == pool.FindObject(ref->GetInstanceId()), "reference must resolve to its pooled owner");
+    check(std::cin.get() == 3, "requirement version");
+    unsigned count;
+    MessageStream::Read(std::cin, count);
+    check(count == 28304, "requirement count");
+    Serialization::OStream writer{.bytes=std::cout, .definitions=f->defs, .yields={}, .objects=&f->codec};
+    check(Serialization::WriteObjectPool(writer, f->effects) == refs, "object order");
+}
+
+void governor_object() {
+    Streams f;
+    f.game.player_to_index[0] = 0;
+    GameCore::Player::Governors manager;
+    manager.player.id = 0;
+    auto* governor = manager.instances.AddAt(65536);
+    governor->id = 65536;
+    governor->owner = 0;
+    governor->assigned = {0, 65536};
+    f.codec.governors = [&](int owner) { return owner == 0 ? &manager : nullptr; };
+    std::istringstream in(words({1,0,65536,4,5, 1,0,65537,4,5, 2,0,65536,1,9}));
+    Serialization::IStream reader{.bytes=in, .definitions=f.defs, .yields={}, .objects=&f.codec};
+    namespace tags = GameEffects::Serialization;
+    GameEffects::ModifierObjectReference ref;
+    check(tags::Load(reader, ref, tags::GovernorObject_t{}) &&
+          ref == ev::MakeObject(f.objects, manager, governor, 4, 5), "governor component and subtype");
+    std::ostringstream out;
+    Serialization::OStream writer{.bytes=out, .definitions=f.defs, .yields={}, .objects=&f.codec};
+    check(tags::Save(writer, ref, tags::GovernorObject_t{}) && out.str() == words({1,0,65536,4,5}),
+          "governor component bytes");
+    check(!tags::Load(reader, ref, tags::GovernorObject_t{}) && !ref, "missing governor clears reference");
+    check(tags::Load(reader, ref, tags::CityObject_t{}) &&
+          ref == ev::MakeObject(f.objects, manager, governor, 0, 0), "assigned governor via city subtype");
+}
 
 void component_streams() {
     Streams f;
@@ -227,7 +300,13 @@ void route_streams() {
 }
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--pool") {
+        captured_pool();
+        return 0;
+    }
+    governor_object();
+    object_pool();
     component_streams();
     catalogs();
     snapshots();

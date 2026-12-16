@@ -1,4 +1,5 @@
 #include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "Serialization/CongressStream.hpp"
 #include "GameCore/Trade/Manager.hpp"

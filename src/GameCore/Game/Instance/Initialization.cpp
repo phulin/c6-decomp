@@ -1,5 +1,6 @@
 #include "GameCore/GameSummary/Instance.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
@@ -39,6 +40,8 @@ GameState::GameState(Components::Game& owner, GameCore::Configuration::Game::Ins
            .components = &owner, .signals = {}},
       archive(&owner, "Game::Instance", owner.EditParent().sync),
       gameplay_changed(RegisterGameFields(*this)) {}
+
+GameState::~GameState() = default;
 
 GameState* OwnedState(Initializer& game) {
     auto* state = Components::Game::IsInstanced(game) ? Components::Game::Edit(game).state.get() : nullptr;
