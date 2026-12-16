@@ -274,10 +274,8 @@ private:
     Simulation::Economic economic_;
 
 public:
-    // XP2 declaration 0x21dffe0
     // DWARF: eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator begin() const;
     eastl::vector<GameCore::CivicTypes>::const_iterator begin() const;
-    // XP2 declaration 0x21dfff0
     // DWARF: eastl::vector<GameCore::CivicTypes, eastl::allocator>::const_iterator end() const;
     eastl::vector<GameCore::CivicTypes>::const_iterator end() const;
     const GameCore::Game::CivicList & GetActiveCivics() const;

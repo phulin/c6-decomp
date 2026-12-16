@@ -10,8 +10,9 @@ namespace GameCore::Analysis {
 
 class Manager {
 public:
-    // XP2 declaration 0x21e18a0
     Manager();
+    // Borrow the active game's research components in place of Context globals.
+    void Bind(const Game::Techs&, const Game::Culture&);
     // XP2 declaration 0x21e1900
     void Initialize();
 private:
@@ -20,12 +21,9 @@ private:
     // XP2 declaration 0x21e19c0
     void SubscribeToSignals();
 public:
-    // XP2 declaration 0x21e1a90
     void InitializePostLoad();
-    // XP2 declaration 0x21e1ab0
     void Uninitialize();
 private:
-    // XP2 declaration 0x21e1ac0
     void UnsubscribeFromSignals();
     // XP2 declaration 0x21e1af0
     void RunTechnologyAnalysis();
@@ -46,13 +44,10 @@ private:
     // XP2 declaration 0x21e3290
     void OnPlayerTurnStarted(const GameCore::Player::Instance * player);
 public:
-    // XP2 declaration 0x21e39e0
     const GameCore::Analysis::Technology & GetTechnology() const;
-    // XP2 declaration 0x21e3a40
     const GameCore::Analysis::Civic & GetCivic() const;
     // XP2 declaration 0x21e3a70
     const GameCore::Analysis::Economy & GetEconomy() const;
-    // XP2 declaration 0x26622c0
     ~Manager();
 private:
     static const int ANALYSIS_MANAGER_LOGGING = -104062858;

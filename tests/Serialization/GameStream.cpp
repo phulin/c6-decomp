@@ -1,3 +1,4 @@
+#include "GameCore/Analysis/Manager.hpp"
 #include "Simulation/NotificationUpdate.hpp"
 #include "Simulation/PlayerDecisions.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -2596,7 +2597,7 @@ void world_reload() {
     // Supply scalar bodies at the component record boundaries.
     GameStream stream{game, f, state.pause, f.deals};
     stream.run = [](S step) {
-        check(step != S::heroes && step != S::culture && step != S::techs, "live managers handle post-load");
+        check(step != S::analysis && step != S::heroes && step != S::culture && step != S::techs, "live managers handle post-load");
     };
     stream.write = [&](R record, std::ostream&) {
         check(record != R::economy && record != R::culture && record != R::techs, "registered economy and graphs");
@@ -2704,6 +2705,15 @@ void world_reload() {
           graphs.techs.GetTechCost(1) == 35 && graphs.culture.GetCivicCost(1) == 25 &&
           graphs.techs.nodes.back().GetPrereqs().size() == 1 && graphs.culture.nodes.back().GetPrereqs().size() == 1,
           "loaded economy, Great Works and graph queries use remapped types and saved costs");
+    const auto& analysis = owner.GetAnalysisManager();
+    const auto& tech_path = analysis.GetTechnology().Graph();
+    const auto& civic_path = analysis.GetCivic().Graph();
+    check(&analysis == &owner.EditAnalysisManager() &&
+          tech_path.size() == 2 && tech_path[1].distanceCost == 46 &&
+          tech_path[1].previousNodeID == GameCore::TechTypes{0} &&
+          civic_path.size() == 2 && civic_path[1].distanceCost == 37 &&
+          civic_path[1].previousNodeID == GameCore::CivicTypes{0},
+          "postload derives both analysis graphs from restored costs and edges");
     economy.SetCorporationName(1, 0, "Renamed");
     check(economy.GetCorporationName(1, 0) == "Renamed" && works.FindOrAddGreatWork(0) == 1 &&
           rng(state.gameplay) == before, "continued use of restored managers without gameplay draws");
@@ -4053,7 +4063,7 @@ void instance_destruction() {
               rng(game.gameplay) == std::tuple{0u, 0u, 1u, 1u, 0u}, "direct destruction with services live");
     }
     check(!signals->map_initialized.count && rng(f.map_rng) == before &&
-          log == Log{"Analysis", "player", "Route", "GlobalAi", "VictoryManager", "GlobalParameters",
+          log == Log{"player", "Route", "GlobalAi", "VictoryManager", "GlobalParameters",
                      "GameSummary", "factory two", "factory one", "properties", "two", "one"},
           "manager order, unsubscribe, reversed factories, archive and reversed live components");
     log.clear();

@@ -94,8 +94,8 @@ public:
     bool HasGameSummary() const;
     bool IsKindOf(unsigned int uiType) const override;
     bool IsFinalKindOf(unsigned int uiType) const override;
-    // XP2 declaration 0x27a1060
     const GameCore::Analysis::Manager & GetAnalysisManager() const;
+    [[nodiscard]] GameCore::Analysis::Manager& EditAnalysisManager();
     GameCore::GameSummary::Instance & GetGameSummary();
     [[nodiscard]] static GameCore::Game::GameID GetComponentID();
     const GameCore::GameSummary::Instance & GetGameSummary() const;

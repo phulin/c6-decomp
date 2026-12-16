@@ -1,3 +1,4 @@
+#include "GameCore/Analysis/Manager.hpp"
 #include "GameCore/GameSummary/Instance.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameEffects/Instance.hpp"

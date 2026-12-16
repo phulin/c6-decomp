@@ -2031,23 +2031,11 @@ AutoVariableString CivicNode::toString() const {
     ::xp2::unimplemented(0x2977500);
 }
 
-// XP2 pending 0x21dffe0
-eastl::vector<GameCore::CivicTypes>::const_iterator Culture::begin() const {
-    /* XP2 assembly
-    0x21dffe0: add    rdi,0xf0
-    0x21dffe7: jmp    1e6c440 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::begin() const@plt>
-    */
-    ::xp2::unimplemented(0x21dffe0);
-}
+// Linux XP2 RVA 0x21dffe0
+eastl::vector<GameCore::CivicTypes>::const_iterator Culture::begin() const { return iteration.begin(); }
 
-// XP2 pending 0x21dfff0
-eastl::vector<GameCore::CivicTypes>::const_iterator Culture::end() const {
-    /* XP2 assembly
-    0x21dfff0: add    rdi,0xf0
-    0x21dfff7: jmp    1f493c0 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::end() const@plt>
-    */
-    ::xp2::unimplemented(0x21dfff0);
-}
+// Linux XP2 RVA 0x21dfff0
+eastl::vector<GameCore::CivicTypes>::const_iterator Culture::end() const { return iteration.end(); }
 
 // Linux XP2 RVA 0x27467b0
 const GameCore::Game::CivicList & Culture::GetActiveCivics() const {

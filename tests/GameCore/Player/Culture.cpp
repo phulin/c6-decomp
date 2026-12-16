@@ -1470,8 +1470,6 @@ int main() {
 
 // XP2 test 0x2977500 CivicNode::toString
 
-// XP2 test 0x21dffe0 Culture::begin
-// XP2 test 0x21dfff0 Culture::end
 
 // XP2 test 0x2a71590 Culture::~Culture
 // XP2 test 0x2a718a0 Culture::operator=

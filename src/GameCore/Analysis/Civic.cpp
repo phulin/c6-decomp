@@ -1,218 +1,25 @@
 #include "GameCore/Analysis/Civic.hpp"
 
+#include "GameCore/Player/Culture.hpp"
+#include "BuildGraph.hpp"
+
+#include <climits>
+#include <stdexcept>
+
 namespace GameCore::Analysis {
 
-// XP2 pending 0x21df270
-Civic::Civic() {
-    /* XP2 assembly
-    0x21df270: jmp    1ef90b0 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode, eastl::allocator>::vector()@plt>
-    */
-    xp2::unimplemented(0x21df270);
-}
+const Civic::CivicGraph& Civic::Graph() const { return m_vCivicGraph; }
 
-// XP2 pending 0x21df280
-void Civic::Initialize() {
-    /* XP2 assembly
-    0x21df280: jmp    1edfe20 <GameCore::Analysis::Civic::BuildCivicGraph()@plt>
-    */
-    xp2::unimplemented(0x21df280);
-}
+// Linux XP2 RVA 0x21df270
+Civic::Civic() = default;
 
-// XP2 pending 0x21df290
+// Linux XP2 RVA 0x21df280
+void Civic::Initialize() { BuildCivicGraph(); }
+
+// Linux XP2 RVA 0x21df290
 void Civic::BuildCivicGraph() {
-    /* XP2 assembly
-    0x21df290: push   rbp
-    0x21df291: push   r15
-    0x21df293: push   r14
-    0x21df295: push   r13
-    0x21df297: push   r12
-    0x21df299: push   rbx
-    0x21df29a: sub    rsp,0x58
-    0x21df29e: mov    r13,rdi
-    0x21df2a1: call   1f532a0 <GameCore::Game::Culture::Get()@plt>
-    0x21df2a6: mov    r14,rax
-    0x21df2a9: mov    rdi,r13
-    0x21df2ac: call   1e22020 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode, eastl::allocator>::clear()@plt>
-    0x21df2b1: mov    rdi,r14
-    0x21df2b4: call   1f53e60 <GameCore::Game::Culture::begin() const@plt>
-    0x21df2b9: mov    rbp,rax
-    0x21df2bc: mov    rdi,r14
-    0x21df2bf: call   1f7b160 <GameCore::Game::Culture::end() const@plt>
-    0x21df2c4: mov    r15,rax
-    0x21df2c7: cmp    rbp,r15
-    0x21df2ca: je     21df332
-    0x21df2cc: lea    r12,[rsp+0x28]
-    0x21df2d1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21df2e0: mov    ebx,DWORD PTR [rbp+0x0]
-    0x21df2e3: mov    rdi,r12
-    0x21df2e6: mov    esi,ebx
-    0x21df2e8: call   1ef6670 <GameCore::Analysis::Civic::GraphSearchNode::GraphSearchNode(GameCore::CivicTypes)@plt>
-    0x21df2ed: mov    rdi,r14
-    0x21df2f0: mov    esi,ebx
-    0x21df2f2: call   1e60970 <GameCore::Game::Culture::GetCivicPrerequisites(GameCore::CivicTypes) const@plt>
-    0x21df2f7: mov    rdi,rax
-    0x21df2fa: call   1e2cc10 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::empty() const@plt>
-    0x21df2ff: test   al,al
-    0x21df301: je     21df316
-    0x21df303: mov    edx,0x1
-    0x21df308: mov    rdi,r14
-    0x21df30b: mov    esi,ebx
-    0x21df30d: call   1ed4bd0 <GameCore::Game::Culture::GetCivicCost(GameCore::CivicTypes, bool) const@plt>
-    0x21df312: mov    DWORD PTR [rsp+0x30],eax
-    0x21df316: mov    rdi,r13
-    0x21df319: mov    rsi,r12
-    0x21df31c: call   1e44dc0 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode, eastl::allocator>::push_back(GameCore::Analysis::Civic::GraphSearchNode const&)@plt>
-    0x21df321: mov    rdi,r12
-    0x21df324: call   1e1de40 <GameCore::Analysis::Civic::GraphSearchNode::~GraphSearchNode()@plt>
-    0x21df329: add    rbp,0x4
-    0x21df32d: cmp    r15,rbp
-    0x21df330: jne    21df2e0
-    0x21df332: lea    rdi,[rsp+0x28]
-    0x21df337: call   1f29fe0 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode const*, eastl::allocator>::vector()@plt>
-    0x21df33c: mov    rdi,r13
-    0x21df33f: call   1e68dd0 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode, eastl::allocator>::begin()@plt>
-    0x21df344: mov    rbx,rax
-    0x21df347: mov    rdi,r13
-    0x21df34a: call   1f406e0 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode, eastl::allocator>::end()@plt>
-    0x21df34f: mov    rbp,rax
-    0x21df352: cmp    rbx,rbp
-    0x21df355: je     21df378
-    0x21df357: lea    r15,[rsp+0x28]
-    0x21df35c: mov    r12,rsp
-    0x21df35f: nop
-    0x21df360: mov    QWORD PTR [rsp],rbx
-    0x21df364: mov    rdi,r15
-    0x21df367: mov    rsi,r12
-    0x21df36a: call   1f89580 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode const*, eastl::allocator>::push_back(GameCore::Analysis::Civic::GraphSearchNode const*&&)@plt>
-    0x21df36f: add    rbx,0x30
-    0x21df373: cmp    rbp,rbx
-    0x21df376: jne    21df360
-    0x21df378: lea    rdi,[rsp+0x28]
-    0x21df37d: call   1ef5e60 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode const*, eastl::allocator>::empty() const@plt>
-    0x21df382: test   al,al
-    0x21df384: je     21df39f
-    0x21df386: lea    rdi,[rsp+0x28]
-    0x21df38b: call   1f67d70 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode const*, eastl::allocator>::~vector()@plt>
-    0x21df390: add    rsp,0x58
-    0x21df394: pop    rbx
-    0x21df395: pop    r12
-    0x21df397: pop    r13
-    0x21df399: pop    r14
-    0x21df39b: pop    r15
-    0x21df39d: pop    rbp
-    0x21df39e: ret
-    0x21df39f: lea    rbp,[rsp+0x28]
-    0x21df3a4: mov    QWORD PTR [rsp+0x8],r14
-    0x21df3a9: mov    rdi,rbp
-    0x21df3ac: call   1e35ff0 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode const*, eastl::allocator>::begin()@plt>
-    0x21df3b1: mov    rbx,rax
-    0x21df3b4: mov    rdi,rbp
-    0x21df3b7: call   1e1b5b0 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode const*, eastl::allocator>::end()@plt>
-    0x21df3bc: mov    rdi,rbx
-    0x21df3bf: mov    rsi,rax
-    0x21df3c2: call   21df780 <void eastl::sort<GameCore::Analysis::Civic::GraphSearchNode const**, GameCore::Analysis::Civic::BuildCivicGraph()::$_0>(GameCore::Analysis::Civic::GraphSearchNode const**, GameCore::Analysis::Civic::GraphSearchNode const**, GameCore::Analysis::Civic::BuildCivicGraph()::$_0)>
-    0x21df3c7: mov    rdi,rbp
-    0x21df3ca: call   1e8d100 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode const*, eastl::allocator>::back()@plt>
-    0x21df3cf: mov    rbx,QWORD PTR [rax]
-    0x21df3d2: mov    rdi,rbp
-    0x21df3d5: call   1e6f010 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode const*, eastl::allocator>::pop_back()@plt>
-    0x21df3da: test   rbx,rbx
-    0x21df3dd: je     21df4fe
-    0x21df3e3: mov    eax,DWORD PTR [rbx]
-    0x21df3e5: mov    DWORD PTR [rsp],eax
-    0x21df3e8: mov    rdi,r14
-    0x21df3eb: call   1f53e60 <GameCore::Game::Culture::begin() const@plt>
-    0x21df3f0: mov    rbp,rax
-    0x21df3f3: mov    rdi,r14
-    0x21df3f6: call   1f7b160 <GameCore::Game::Culture::end() const@plt>
-    0x21df3fb: mov    r15,rax
-    0x21df3fe: mov    QWORD PTR [rsp+0x20],rbx
-    0x21df403: cmp    rbp,r15
-    0x21df406: mov    QWORD PTR [rsp+0x10],r15
-    0x21df40b: je     21df4f9
-    0x21df411: mov    r12d,DWORD PTR [rbp+0x0]
-    0x21df415: mov    rdi,r14
-    0x21df418: mov    esi,r12d
-    0x21df41b: call   1e60970 <GameCore::Game::Culture::GetCivicPrerequisites(GameCore::CivicTypes) const@plt>
-    0x21df420: mov    rbx,rax
-    0x21df423: mov    QWORD PTR [rsp+0x18],rbp
-    0x21df428: mov    rdi,rbx
-    0x21df42b: call   1e6c440 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::begin() const@plt>
-    0x21df430: mov    r15,rax
-    0x21df433: mov    rdi,rbx
-    0x21df436: call   1f493c0 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::end() const@plt>
-    0x21df43b: mov    rbp,rax
-    0x21df43e: cmp    r15,rbp
-    0x21df441: je     21df4dd
-    0x21df447: nop    WORD PTR [rax+rax*1+0x0]
-    0x21df450: mov    eax,DWORD PTR [rsp]
-    0x21df453: cmp    eax,DWORD PTR [r15]
-    0x21df456: jne    21df4d0
-    0x21df458: mov    rdi,r13
-    0x21df45b: call   1e68dd0 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode, eastl::allocator>::begin()@plt>
-    0x21df460: mov    rbx,rax
-    0x21df463: mov    rdi,r13
-    0x21df466: call   1f406e0 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode, eastl::allocator>::end()@plt>
-    0x21df46b: mov    rdi,rbx
-    0x21df46e: mov    rsi,rax
-    0x21df471: mov    edx,r12d
-    0x21df474: call   21df790 <GameCore::Analysis::Civic::GraphSearchNode* eastl::find_if<GameCore::Analysis::Civic::GraphSearchNode*, GameCore::Analysis::Civic::BuildCivicGraph()::$_1>(GameCore::Analysis::Civic::GraphSearchNode*, GameCore::Analysis::Civic::GraphSearchNode*, GameCore::Analysis::Civic::BuildCivicGraph()::$_1)>
-    0x21df479: mov    rbx,rax
-    0x21df47c: test   rbx,rbx
-    0x21df47f: je     21df4d0
-    0x21df481: mov    rdi,r13
-    0x21df484: call   1f406e0 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode, eastl::allocator>::end()@plt>
-    0x21df489: cmp    rbx,rax
-    0x21df48c: je     21df4d0
-    0x21df48e: mov    rax,QWORD PTR [rsp+0x20]
-    0x21df493: mov    r14d,DWORD PTR [rax+0x8]
-    0x21df497: mov    edx,0x1
-    0x21df49c: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21df4a1: mov    esi,r12d
-    0x21df4a4: call   1ed4bd0 <GameCore::Game::Culture::GetCivicCost(GameCore::CivicTypes, bool) const@plt>
-    0x21df4a9: add    eax,r14d
-    0x21df4ac: cmp    eax,DWORD PTR [rbx+0x8]
-    0x21df4af: jg     21df4ba
-    0x21df4b1: mov    DWORD PTR [rbx+0x8],eax
-    0x21df4b4: mov    eax,DWORD PTR [rsp]
-    0x21df4b7: mov    DWORD PTR [rbx+0x4],eax
-    0x21df4ba: add    rbx,0x10
-    0x21df4be: mov    rdi,rbx
-    0x21df4c1: mov    rsi,rsp
-    0x21df4c4: call   1fad650 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::push_back(GameCore::CivicTypes const&)@plt>
-    0x21df4c9: nop    DWORD PTR [rax+0x0]
-    0x21df4d0: add    r15,0x4
-    0x21df4d4: cmp    rbp,r15
-    0x21df4d7: jne    21df450
-    0x21df4dd: mov    rbp,QWORD PTR [rsp+0x18]
-    0x21df4e2: add    rbp,0x4
-    0x21df4e6: mov    r15,QWORD PTR [rsp+0x10]
-    0x21df4eb: cmp    rbp,r15
-    0x21df4ee: mov    r14,QWORD PTR [rsp+0x8]
-    0x21df4f3: jne    21df411
-    0x21df4f9: lea    rbp,[rsp+0x28]
-    0x21df4fe: mov    rdi,rbp
-    0x21df501: call   1ef5e60 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode const*, eastl::allocator>::empty() const@plt>
-    0x21df506: test   al,al
-    0x21df508: je     21df3a9
-    0x21df50e: jmp    21df386
-    0x21df513: jmp    21df51d
-    0x21df515: jmp    21df51d
-    0x21df517: jmp    21df51d
-    0x21df519: jmp    21df51d
-    0x21df51b: jmp    21df51d
-    0x21df51d: mov    rbx,rax
-    0x21df520: lea    rdi,[rsp+0x28]
-    0x21df525: call   1f67d70 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode const*, eastl::allocator>::~vector()@plt>
-    0x21df52a: mov    rdi,rbx
-    0x21df52d: call   1f76d40 <_Unwind_Resume@plt>
-    0x21df532: mov    rbx,rax
-    0x21df535: lea    rdi,[rsp+0x28]
-    0x21df53a: call   1e1de40 <GameCore::Analysis::Civic::GraphSearchNode::~GraphSearchNode()@plt>
-    0x21df53f: mov    rdi,rbx
-    0x21df542: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21df290);
+    if (!source) throw std::logic_error("analysis needs game Culture");
+    BuildGraph(m_vCivicGraph, *source, &Game::Culture::GetCivicPrerequisites, &Game::Culture::GetCivicCost);
 }
 
 // XP2 pending 0x21df550
@@ -378,110 +185,30 @@ int Civic::ComputeCultureCost(const CivicPath & civicPath) const {
     xp2::unimplemented(0x21df6e0);
 }
 
-// XP2 pending 0x21e39b0
-Civic::~Civic() {
-    /* XP2 assembly
-    0x21e39b0: jmp    1e8b3b0 <eastl::vector<GameCore::Analysis::Civic::GraphSearchNode, eastl::allocator>::~vector()@plt>
-    */
-    xp2::unimplemented(0x21e39b0);
-}
+// Linux XP2 RVA 0x21e39b0
+Civic::~Civic() = default;
 
-// XP2 pending 0x21df740
-Civic::GraphSearchNode::GraphSearchNode() {
-    /* XP2 assembly
-    0x21df740: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x21df747: mov    DWORD PTR [rdi+0x8],0x7fffffff
-    0x21df74e: add    rdi,0x10
-    0x21df752: jmp    1f3afd0 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::vector()@plt>
-    */
-    xp2::unimplemented(0x21df740);
-}
+// Linux XP2 RVA 0x21df740
+Civic::GraphSearchNode::GraphSearchNode()
+    : nodeID{-1}, previousNodeID{-1}, distanceCost(INT_MAX) {}
 
-// XP2 pending 0x21df760
-Civic::GraphSearchNode::GraphSearchNode(GameCore::CivicTypes id) {
-    /* XP2 assembly
-    0x21df760: mov    DWORD PTR [rdi],esi
-    0x21df762: movabs rax,0x7fffffffffffffff
-    0x21df76c: mov    QWORD PTR [rdi+0x4],rax
-    0x21df770: add    rdi,0x10
-    0x21df774: jmp    1f3afd0 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::vector()@plt>
-    */
-    xp2::unimplemented(0x21df760);
-}
+// Linux XP2 RVA 0x21df760
+Civic::GraphSearchNode::GraphSearchNode(GameCore::CivicTypes id)
+    : nodeID{id}, previousNodeID{-1}, distanceCost(INT_MAX) {}
 
-// XP2 pending 0x21e0040
-Civic::GraphSearchNode::~GraphSearchNode() {
-    /* XP2 assembly
-    0x21e0040: add    rdi,0x10
-    0x21e0044: jmp    1f954c0 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::~vector()@plt>
-    */
-    xp2::unimplemented(0x21e0040);
-}
+// Linux XP2 RVA 0x21e0040
+Civic::GraphSearchNode::~GraphSearchNode() = default;
 
-// XP2 pending 0x21e0720
-Civic::GraphSearchNode::GraphSearchNode(const Civic::GraphSearchNode &) {
-    /* XP2 assembly
-    0x21e0720: mov    eax,DWORD PTR [rsi+0x8]
-    0x21e0723: mov    DWORD PTR [rdi+0x8],eax
-    0x21e0726: mov    rax,QWORD PTR [rsi]
-    0x21e0729: mov    QWORD PTR [rdi],rax
-    0x21e072c: add    rdi,0x10
-    0x21e0730: add    rsi,0x10
-    0x21e0734: jmp    1e3a570 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::vector(eastl::vector<GameCore::CivicTypes, eastl::allocator> const&)@plt>
-    */
-    xp2::unimplemented(0x21e0720);
-}
+// Linux XP2 RVA 0x21e0720
+Civic::GraphSearchNode::GraphSearchNode(const Civic::GraphSearchNode &) = default;
 
-// XP2 pending 0x21e0a30
-Civic::GraphSearchNode::GraphSearchNode(Civic::GraphSearchNode &&) {
-    /* XP2 assembly
-    0x21e0a30: mov    eax,DWORD PTR [rsi+0x8]
-    0x21e0a33: mov    DWORD PTR [rdi+0x8],eax
-    0x21e0a36: mov    rax,QWORD PTR [rsi]
-    0x21e0a39: mov    QWORD PTR [rdi],rax
-    0x21e0a3c: add    rdi,0x10
-    0x21e0a40: add    rsi,0x10
-    0x21e0a44: jmp    1f490b0 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::vector(eastl::vector<GameCore::CivicTypes, eastl::allocator>&&)@plt>
-    */
-    xp2::unimplemented(0x21e0a30);
-}
+// Linux XP2 RVA 0x21e0a30
+Civic::GraphSearchNode::GraphSearchNode(Civic::GraphSearchNode &&) = default;
 
-// XP2 pending 0x21e0a60
-Civic::GraphSearchNode & Civic::GraphSearchNode::operator=(const Civic::GraphSearchNode &) {
-    /* XP2 assembly
-    0x21e0a60: push   rbx
-    0x21e0a61: mov    rbx,rdi
-    0x21e0a64: mov    eax,DWORD PTR [rsi+0x8]
-    0x21e0a67: mov    DWORD PTR [rbx+0x8],eax
-    0x21e0a6a: mov    rax,QWORD PTR [rsi]
-    0x21e0a6d: mov    QWORD PTR [rbx],rax
-    0x21e0a70: lea    rdi,[rbx+0x10]
-    0x21e0a74: add    rsi,0x10
-    0x21e0a78: call   1f31f80 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::operator=(eastl::vector<GameCore::CivicTypes, eastl::allocator> const&)@plt>
-    0x21e0a7d: mov    rax,rbx
-    0x21e0a80: pop    rbx
-    0x21e0a81: ret
-    */
-    xp2::unimplemented(0x21e0a60);
-}
+// Linux XP2 RVA 0x21e0a60
+Civic::GraphSearchNode & Civic::GraphSearchNode::operator=(const Civic::GraphSearchNode &) = default;
 
-// XP2 pending 0x21e0dc0
-Civic::GraphSearchNode & Civic::GraphSearchNode::operator=(Civic::GraphSearchNode &&) {
-    /* XP2 assembly
-    0x21e0dc0: push   rbx
-    0x21e0dc1: mov    rbx,rdi
-    0x21e0dc4: mov    eax,DWORD PTR [rsi+0x8]
-    0x21e0dc7: mov    DWORD PTR [rbx+0x8],eax
-    0x21e0dca: mov    rax,QWORD PTR [rsi]
-    0x21e0dcd: mov    QWORD PTR [rbx],rax
-    0x21e0dd0: lea    rdi,[rbx+0x10]
-    0x21e0dd4: add    rsi,0x10
-    0x21e0dd8: call   1f40740 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::operator=(eastl::vector<GameCore::CivicTypes, eastl::allocator>&&)@plt>
-    0x21e0ddd: mov    rax,rbx
-    0x21e0de0: pop    rbx
-    0x21e0de1: ret
-    */
-    xp2::unimplemented(0x21e0dc0);
-}
+// Linux XP2 RVA 0x21e0dc0
+Civic::GraphSearchNode & Civic::GraphSearchNode::operator=(Civic::GraphSearchNode &&) = default;
 
 } // namespace GameCore::Analysis

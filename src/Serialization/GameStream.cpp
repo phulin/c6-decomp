@@ -1,3 +1,4 @@
+#include "GameCore/Analysis/Manager.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
@@ -538,8 +539,11 @@ void post_load(GameStream& stream) {
     auto* heroes = game.components ? GameCore::Game::HeroesManager::Edit(*game.components) : nullptr;
     if (heroes) heroes->InitializePostLoad();
     else stream.run(RestoreStep::heroes);
-    if (game.components && game.components->analysis) game.components->EditAnalysisManager().InitializePostLoad();
-    else stream.run(RestoreStep::analysis);
+    if (game.components && game.components->analysis && tech && culture) {
+        auto& analysis = game.components->EditAnalysisManager();
+        analysis.Bind(*tech, *culture);
+        analysis.InitializePostLoad();
+    } else stream.run(RestoreStep::analysis);
     for (auto id : game.GetWasEverAlive()) game.GetPlayer(id)->InitializePostLoad();
     if (game.components) game.components->rules->InitializePostLoad();
     else stream.run(RestoreStep::rules);

@@ -1300,4 +1300,3 @@ int main() {
 // XP2 test 0x2661dc0 Instance::GetPhaseTimeLimitForPlayer
 // XP2 test 0x2661dd0 Instance::CountSeqHumanTurnsUntilPlayerTurn
 // XP2 test 0x2661de0 Instance::GetBasePhaseTimeLimit
-// XP2 test 0x27a1060 Instance::GetAnalysisManager

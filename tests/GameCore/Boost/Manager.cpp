@@ -8,6 +8,8 @@
 #include "GameCore/XP2/Game/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "ResearchFixture.hpp"
+#include "GameCore/Analysis/Manager.hpp"
+#include <climits>
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Definition/ResearchCatalog.hpp"
@@ -43,6 +45,77 @@ void expect(bool result, const char* message) {
 }
 
 using IDs = std::vector<std::int32_t>;
+
+template<class Node, class Id>
+void analysis_lifetime() {
+    Node empty;
+    expect(empty.nodeID == Id{-1} && empty.previousNodeID == Id{-1} &&
+           empty.distanceCost == INT_MAX && empty.preReqs.empty(), "analysis node sentinels");
+    Node original{Id{5}};
+    original.distanceCost = 9;
+    original.previousNodeID = Id{1};
+    original.preReqs = {Id{2}, Id{1}};
+    Node copy{original};
+    empty = original;
+    original.preReqs.clear();
+    Node moved{std::move(copy)};
+    original = std::move(empty);
+    for (const auto* node : {&original, &moved})
+        expect(node->nodeID == Id{5} && node->previousNodeID == Id{1} && node->distanceCost == 9 &&
+               node->preReqs.size() == 2 && node->preReqs.front() == Id{2}, "analysis node lifetime");
+}
+
+void analysis_graphs() {
+    analysis_lifetime<GameCore::Analysis::Technology::GraphSearchNode, Tech>();
+    analysis_lifetime<GameCore::Analysis::Civic::GraphSearchNode, Civic>();
+    GameCore::Game::Techs techs{300};
+    GameCore::Game::Culture culture{150};
+    GameCore::Analysis::Manager analysis;
+    analysis.Bind(techs, culture);
+    analysis.InitializePostLoad();
+    const auto& science = analysis.GetTechnology().Graph();
+    const auto& civics = analysis.GetCivic().Graph();
+    expect(science.empty() && civics.empty(), "analysis accepts empty active lists");
+
+    techs.definitions = {{4}, {4}, {7}, {8}, {3}};
+    Test::SetResearchNodes(techs, {{0}, {1}, {2, true, 5 * 256 + 1, {0, 1, 1}},
+                                   {3, true, -256, {2, 0}}, {4}});
+    techs.iteration = {Tech{3}, Tech{2}, Tech{0}, Tech{1}};
+    culture.definitions = {{10}, {15}, {3}};
+    Test::SetResearchNodes(culture, {{0}, {1, true, -256, {2, 0}}, {2}});
+    culture.iteration = {Civic{0}, Civic{1}, Civic{2}};
+    analysis.InitializePostLoad();
+    expect(science.size() == 4 && science[0].nodeID == Tech{3} &&
+           science[0].previousNodeID == Tech{0} && science[0].distanceCost == 12 &&
+           science[0].preReqs == GameCore::Game::TechList{Tech{0}, Tech{2}},
+           "active order and non-improving incoming edge");
+    expect(science[1].distanceCost == 9 && science[1].previousNodeID == Tech{0} &&
+           science[1].preReqs == GameCore::Game::TechList{Tech{1}, Tech{1}, Tech{0}},
+           "last equal distance wins, duplicate edges survive, saved base cost floors");
+    expect(civics.size() == 3 && civics[1].distanceCost == 18 &&
+           civics[1].previousNodeID == Civic{2} &&
+           civics[1].preReqs == GameCore::Game::CivicList{Civic{2}, Civic{0}},
+           "civic base costs independent of speed");
+    expect(techs.nodes[2].GetPrereqs().front() == Tech{0} &&
+           techs.nodes[2].GetPrereqs().size() == 3, "analysis leaves source order intact");
+    techs.iteration.clear();
+    culture.iteration = {Civic{1}};
+    analysis.InitializePostLoad();
+    expect(science.empty() && civics.size() == 1 && civics[0].previousNodeID == Civic{-1} &&
+           civics[0].distanceCost == INT_MAX && civics[0].preReqs.empty(),
+           "reinitialize drops stale nodes and edges, unreachable node keeps sentinels");
+    analysis.Uninitialize();
+}
+
+template<class Graph>
+void dump_analysis(const Graph& graph) {
+    for (const auto& node : graph) {
+        std::cout << static_cast<int>(node.nodeID) << ' ' << static_cast<int>(node.previousNodeID)
+                  << ' ' << node.distanceCost;
+        for (auto id : node.preReqs) std::cout << ' ' << static_cast<int>(id);
+        std::cout << '\n';
+    }
+}
 
 void graph_stream() {
     using namespace Research::Stream;
@@ -1795,10 +1868,19 @@ int main(int argc, char** argv) {
                 LoadResearchCatalog(argv[2], techs, culture);
             archived(culture, random);
             archived(techs, random);
+            GameCore::Analysis::Manager analysis;
+            analysis.Bind(techs, culture);
+            const auto calls = random.calls;
+            const auto seed = random.seed;
+            analysis.InitializePostLoad();
+            expect(calls == random.calls && seed == random.seed, "analysis preserves gameplay RNG");
+            dump_analysis(analysis.GetTechnology().Graph());
+            dump_analysis(analysis.GetCivic().Graph());
             stock_progression(techs, culture);
             return 0;
         }
         expect(argc == 1, "unexpected arguments");
+        analysis_graphs();
         graph_stream();
         tech_component();
         validate_techs();

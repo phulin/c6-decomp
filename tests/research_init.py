@@ -77,6 +77,15 @@ def compare(lines, definitions, hashes, stream, version, expected_rng):
         raise ValueError("iteration order mismatch")
 
 
+def compare_analysis(lines, kind, count, digest):
+    # Linux XP2 stock Wet Duel fixture, sync seed 591941, at the initial ready marker.
+    # Called Manager::InitializePostLoad directly on the live manager (0x21e1a90).
+    # Each line is nodeID, previousNodeID, distanceCost, then preReqs in traversal order.
+    actual = "".join(" ".join(map(str, next(lines))) + "\n" for _ in range(count))
+    if sha256(actual.encode("ascii")).hexdigest() != digest:
+        raise ValueError(f"{kind} analysis graph differs from the XP2 snapshot")
+
+
 def main(executable):
     verified("rules/gameplay.sqlite", "c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e")
     with sqlite3.connect(f"file:{CAPTURE}/rules/gameplay.sqlite?immutable=1", uri=True) as db:
@@ -96,6 +105,11 @@ def main(executable):
     original = verified("action/before-game-techs.bin",
                         "620ac17f96188b1391156717a64fb993b47a087bc85ae09b277e516705cce367")
     compare(lines, techs, tech_hashes, original, 3, [75, 2369312128])
+    compare_analysis(lines, "Technology", len(techs),
+                     "76df69ac3f9a3005448d9fccdc113c98b4a0bbdff905a1dedb8318e208d9a58c")
+    compare_analysis(lines, "Civic", len(civics),
+                     "c7b82cde2bfaaeeb5a1a129a8fb4fdd745644514259010071bc80db868c690d9")
+    print("Matched XP2 analysis nodes, predecessors, distances and ordered prerequisites for both graphs")
     result = subprocess.run([executable, "--tech-stream", path], input=original,
                             check=True, stdout=subprocess.PIPE, timeout=300)
     if result.stdout != original:

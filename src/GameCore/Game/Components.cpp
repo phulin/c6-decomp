@@ -1,3 +1,4 @@
+#include "GameCore/Analysis/Manager.hpp"
 #include "GameCore/GameSummary/Instance.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "GameCore/Game/Religion.hpp"
@@ -621,9 +622,6 @@ Game& Game::Edit(Initialization::Initializer& context) { return *context.compone
 // Linux XP2 RVA 0x2660660
 bool Game::IsInstanced(const Initialization::Initializer& context) { return context.components != nullptr; }
 
-// Linux XP2 RVA 0x2667830
-Component& Game::EditAnalysisManager() { return *analysis; }
-
 // Linux XP2 RVA 0x2660e70
 Context& Game::EditParent() { return parent; }
 
@@ -963,7 +961,7 @@ void Game::CreateComponents() {
     map->CreateComponents();
     global_ai_service = service("GlobalAi");
     victory = service("VictoryManager");
-    analysis = service("Analysis");
+    analysis = std::make_unique<GameCore::Analysis::Manager>();
     summary = service("GameSummary");
     if (!m_pkGameSummary) m_pkGameSummary = new GameCore::GameSummary::Instance(this);
     manager.CreateComponents();

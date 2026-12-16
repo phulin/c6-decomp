@@ -12,14 +12,11 @@ public:
     using TechGraph = eastl::vector<GraphSearchNode>;
     using TechPath = eastl::vector<GameCore::TechTypes>;
 
-    // XP2 declaration 0x21e39c0
     ~Technology();
-    // XP2 declaration 0x21e5240
     Technology();
-    // XP2 declaration 0x21e5250
     void Initialize();
+    [[nodiscard]] const TechGraph& Graph() const;
 private:
-    // XP2 declaration 0x21e5260
     void BuildTechGraph();
 public:
     // XP2 declaration 0x21e5520
@@ -30,25 +27,19 @@ public:
     int ComputeScienceCost(const TechPath & techPath) const;
 private:
     TechGraph m_vTechGraph;  // 0x0
+    friend class Manager;
+    const Game::Techs* source = nullptr;
 };
 
 class Technology::GraphSearchNode {
 public:
-    // XP2 declaration 0x21e4060
     ~GraphSearchNode();
-    // XP2 declaration 0x21e5710
     GraphSearchNode();
-    // XP2 declaration 0x21e5730
     GraphSearchNode(GameCore::TechTypes id);
-    // XP2 declaration 0x21e6870
     GraphSearchNode(const Technology::GraphSearchNode &);
-    // XP2 declaration 0x21e6b80
     GraphSearchNode(Technology::GraphSearchNode &&);
-    // XP2 declaration 0x21e6bb0
     Technology::GraphSearchNode & operator=(const Technology::GraphSearchNode &);
-    // XP2 declaration 0x21e6f10
     Technology::GraphSearchNode & operator=(Technology::GraphSearchNode &&);
-private:
     GameCore::TechTypes nodeID;  // 0x0
     GameCore::TechTypes previousNodeID;  // 0x4
     int distanceCost;  // 0x8

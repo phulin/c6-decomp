@@ -1030,7 +1030,7 @@ void base() {
     f.log.clear();
     game.CreateComponents();
     check(f.log == Log{"+GlobalParameters","+x","+y","+Route","+GlobalAi","+VictoryManager",
-                       "+Analysis","+GameSummary"}, "startup order");
+                       "+GameSummary"}, "startup order");
     check(game.GetComponentCount() == 2 && game.EditComponentByIndex(0) == game.live.front().instance.get() &&
           !game.EditComponentByIndex(2) && !game.EditComponentByIndex(UINT32_MAX), "live bounds");
     f.log.clear();

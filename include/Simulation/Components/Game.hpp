@@ -75,14 +75,14 @@ struct Game : GameCore::Game::Instance {
     // The registry and the live map both belong to this game.
     std::unique_ptr<GameCore::Map::Instance> m_pkMap;
     GameCore::Map::Instance& BindMap(GameCore::Map::IInstance&, const Wonders::World&);
-    std::unique_ptr<Component> parameters_service, global_ai_service, victory, analysis, summary;
+    std::unique_ptr<Component> parameters_service, global_ai_service, victory, summary;
+    std::unique_ptr<GameCore::Analysis::Manager> analysis;
 
     Hash name_manager_index = UINT32_MAX, name_manager_hash = 0;
 
     static bool IsInstanced(const Initialization::Initializer&);
     static const Game& Get(const Initialization::Initializer&);
     static Game& Edit(Initialization::Initializer&);
-    [[nodiscard]] Component& EditAnalysisManager();
     [[nodiscard]] Context& EditParent();
     [[nodiscard]] const Context& GetParent() const;
     virtual void RegisterComponents();

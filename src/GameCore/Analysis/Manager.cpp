@@ -2,37 +2,13 @@
 
 namespace GameCore::Analysis {
 
-// XP2 pending 0x21e18a0
-Manager::Manager() {
-    /* XP2 assembly
-    0x21e18a0: push   r15
-    0x21e18a2: push   r14
-    0x21e18a4: push   rbx
-    0x21e18a5: mov    rbx,rdi
-    0x21e18a8: call   1f901d0 <GameCore::Analysis::Technology::Technology()@plt>
-    0x21e18ad: lea    r14,[rbx+0x20]
-    0x21e18b1: mov    rdi,r14
-    0x21e18b4: call   1f004b0 <GameCore::Analysis::Civic::Civic()@plt>
-    0x21e18b9: lea    rdi,[rbx+0x40]
-    0x21e18bd: call   1ed2220 <GameCore::Analysis::Economy::Economy()@plt>
-    0x21e18c2: lea    rdi,[rbx+0x48]
-    0x21e18c6: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x21e18cb: pop    rbx
-    0x21e18cc: pop    r14
-    0x21e18ce: pop    r15
-    0x21e18d0: ret
-    0x21e18d1: mov    r15,rax
-    0x21e18d4: jmp    21e18e1
-    0x21e18d6: mov    r15,rax
-    0x21e18d9: mov    rdi,r14
-    0x21e18dc: call   1e2bb60 <GameCore::Analysis::Civic::~Civic()@plt>
-    0x21e18e1: mov    rdi,rbx
-    0x21e18e4: call   1e0d650 <GameCore::Analysis::Technology::~Technology()@plt>
-    0x21e18e9: mov    rdi,r15
-    0x21e18ec: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21e18a0);
+void Manager::Bind(const Game::Techs& techs, const Game::Culture& culture) {
+    m_Technology.source = &techs;
+    m_Civic.source = &culture;
 }
+
+// Linux XP2 RVA 0x21e18a0
+Manager::Manager() = default;
 
 // XP2 pending 0x21e1900
 void Manager::Initialize() {
@@ -156,29 +132,16 @@ void Manager::SubscribeToSignals() {
     xp2::unimplemented(0x21e19c0);
 }
 
-// XP2 pending 0x21e1a90
+// Linux XP2 RVA 0x21e1a90
 void Manager::InitializePostLoad() {
-    /* XP2 assembly
-    0x21e1a90: push   rbx
-    0x21e1a91: mov    rbx,rdi
-    0x21e1a94: call   1eb5780 <GameCore::Analysis::Technology::Initialize()@plt>
-    0x21e1a99: add    rbx,0x20
-    0x21e1a9d: mov    rdi,rbx
-    0x21e1aa0: pop    rbx
-    0x21e1aa1: jmp    1e60710 <GameCore::Analysis::Civic::Initialize()@plt>
-    */
-    xp2::unimplemented(0x21e1a90);
+    m_Technology.Initialize();
+    m_Civic.Initialize();
 }
 
-// XP2 pending 0x21e1ab0
-void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x21e1ab0: jmp    1f5fa50 <GameCore::Analysis::Manager::UnsubscribeFromSignals()@plt>
-    */
-    xp2::unimplemented(0x21e1ab0);
-}
+// Linux XP2 RVA 0x21e1ab0
+void Manager::Uninitialize() { UnsubscribeFromSignals(); }
 
-// XP2 pending 0x21e1ac0
+// Linux XP2 RVA 0x21e1ac0
 void Manager::UnsubscribeFromSignals() {
     /* XP2 assembly
     0x21e1ac0: push   rbx
@@ -195,7 +158,7 @@ void Manager::UnsubscribeFromSignals() {
     0x21e1ae9: pop    rbx
     0x21e1aea: ret
     */
-    xp2::unimplemented(0x21e1ac0);
+    m_onPlayerTurnStarted.Unsubscribe();
 }
 
 // XP2 pending 0x21e1af0
@@ -1631,23 +1594,11 @@ void Manager::OnPlayerTurnStarted(const GameCore::Player::Instance * player) {
     xp2::unimplemented(0x21e3290);
 }
 
-// XP2 pending 0x21e39e0
-const GameCore::Analysis::Technology & Manager::GetTechnology() const {
-    /* XP2 assembly
-    0x21e39e0: mov    rax,rdi
-    0x21e39e3: ret
-    */
-    xp2::unimplemented(0x21e39e0);
-}
+// Linux XP2 RVA 0x21e39e0
+const GameCore::Analysis::Technology & Manager::GetTechnology() const { return m_Technology; }
 
-// XP2 pending 0x21e3a40
-const GameCore::Analysis::Civic & Manager::GetCivic() const {
-    /* XP2 assembly
-    0x21e3a40: lea    rax,[rdi+0x20]
-    0x21e3a44: ret
-    */
-    xp2::unimplemented(0x21e3a40);
-}
+// Linux XP2 RVA 0x21e3a40
+const GameCore::Analysis::Civic & Manager::GetCivic() const { return m_Civic; }
 
 // XP2 pending 0x21e3a70
 const GameCore::Analysis::Economy & Manager::GetEconomy() const {
@@ -1658,20 +1609,7 @@ const GameCore::Analysis::Economy & Manager::GetEconomy() const {
     xp2::unimplemented(0x21e3a70);
 }
 
-// XP2 pending 0x26622c0
-Manager::~Manager() {
-    /* XP2 assembly
-    0x26622c0: push   rbx
-    0x26622c1: mov    rbx,rdi
-    0x26622c4: lea    rdi,[rbx+0x48]
-    0x26622c8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x26622cd: lea    rdi,[rbx+0x20]
-    0x26622d1: call   1e2bb60 <GameCore::Analysis::Civic::~Civic()@plt>
-    0x26622d6: mov    rdi,rbx
-    0x26622d9: pop    rbx
-    0x26622da: jmp    1e0d650 <GameCore::Analysis::Technology::~Technology()@plt>
-    */
-    xp2::unimplemented(0x26622c0);
-}
+// Linux XP2 RVA 0x26622c0
+Manager::~Manager() = default;
 
 } // namespace GameCore::Analysis

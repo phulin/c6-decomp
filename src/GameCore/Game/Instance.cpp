@@ -1,3 +1,4 @@
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariable.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -572,13 +573,12 @@ bool Instance::IsKindOf(unsigned int uiType) const { return uiType == 0; }
 // Linux XP2 RVA 0x2667a50
 bool Instance::IsFinalKindOf(unsigned int uiType) const { return uiType == 0; }
 
-// XP2 pending 0x27a1060
+// Linux XP2 RVA 0x2667830
+GameCore::Analysis::Manager& Instance::EditAnalysisManager() { return *components->analysis; }
+
+// Linux XP2 RVA 0x27a1060
 const GameCore::Analysis::Manager & Instance::GetAnalysisManager() const {
-    /* XP2 assembly
-    0x27a1060: mov    rax,QWORD PTR [rdi+0x290]
-    0x27a1067: ret
-    */
-    ::xp2::unimplemented(0x27a1060);
+    return *components->analysis;
 }
 
 // Linux XP2 RVA 0x290d950
