@@ -1,6 +1,8 @@
 #include "GameCore/AI/GovernorAnalysis.hpp"
 #include "GameCore/Player/CityID.hpp"
 
+#include <algorithm>
+
 namespace GameCore::AI {
 
 // XP2 pending 0x2116130
@@ -382,61 +384,10 @@ void GovernorAnalysis::Evaluate() {
     xp2::unimplemented(0x21162e0);
 }
 
-// XP2 pending 0x21167b0
+// Linux XP2 RVA 0x21167b0
 GameCore::FixedPoint GovernorAnalysis::Value() const {
-    /* XP2 assembly
-    0x21167b0: push   r15
-    0x21167b2: push   r14
-    0x21167b4: push   r12
-    0x21167b6: push   rbx
-    0x21167b7: push   rax
-    0x21167b8: mov    r12,rsi
-    0x21167bb: mov    r14,rdi
-    0x21167be: add    r12,0x28
-    0x21167c2: mov    rdi,r12
-    0x21167c5: call   1e8d860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x21167ca: mov    rbx,rax
-    0x21167cd: mov    r15,rbx
-    0x21167d0: mov    rdi,r12
-    0x21167d3: call   1e5c480 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21167d8: mov    r12,rax
-    0x21167db: cmp    rbx,r12
-    0x21167de: je     2116820
-    0x21167e0: add    rbx,0x4
-    0x21167e4: cmp    rbx,r12
-    0x21167e7: je     2116820
-    0x21167e9: nop    DWORD PTR [rax+0x0]
-    0x21167f0: mov    rdi,r15
-    0x21167f3: mov    rsi,rbx
-    0x21167f6: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x21167fb: mov    rsi,rbx
-    0x21167fe: test   al,al
-    0x2116800: jne    2116805
-    0x2116802: mov    rsi,r15
-    0x2116805: add    rbx,0x4
-    0x2116809: mov    r15,rsi
-    0x211680c: cmp    r12,rbx
-    0x211680f: jne    21167f0
-    0x2116811: test   rsi,rsi
-    0x2116814: je     2116828
-    0x2116816: mov    rdi,r14
-    0x2116819: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x211681e: jmp    2116835
-    0x2116820: mov    rsi,r15
-    0x2116823: test   rsi,rsi
-    0x2116826: jne    2116816
-    0x2116828: mov    esi,0xffffffff
-    0x211682d: mov    rdi,r14
-    0x2116830: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2116835: mov    rax,r14
-    0x2116838: add    rsp,0x8
-    0x211683c: pop    rbx
-    0x211683d: pop    r12
-    0x211683f: pop    r14
-    0x2116841: pop    r15
-    0x2116843: ret
-    */
-    xp2::unimplemented(0x21167b0);
+    if (m_values.empty()) return FixedPoint{-1};
+    return *std::max_element(m_values.begin(), m_values.end());
 }
 
 // XP2 pending 0x2116850

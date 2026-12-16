@@ -3,6 +3,8 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Player/Governors.hpp"
 
+#include <algorithm>
+
 namespace GameCore::AI {
 
 // XP2 pending 0x2116210
@@ -127,51 +129,14 @@ void GovernorPromotionAnalysis::Evaluate() {
     xp2::unimplemented(0x21169f0);
 }
 
-// XP2 pending 0x2118030
+// Linux XP2 RVA 0x2118030
 bool GovernorPromotionAnalysis::HasGovernor(GameCore::GovernorTypes eGovernor) const {
-    /* XP2 assembly
-    0x2118030: push   rbp
-    0x2118031: push   r14
-    0x2118033: push   rbx
-    0x2118034: mov    ebp,esi
-    0x2118036: mov    r14,rdi
-    0x2118039: add    r14,0x10
-    0x211803d: mov    rdi,r14
-    0x2118040: call   1e9a930 <eastl::vector<GameCore::GovernorTypes, eastl::allocator>::begin() const@plt>
-    0x2118045: mov    rbx,rax
-    0x2118048: mov    rdi,r14
-    0x211804b: call   1e8f0c0 <eastl::vector<GameCore::GovernorTypes, eastl::allocator>::end() const@plt>
-    0x2118050: cmp    rbx,rax
-    0x2118053: je     211806d
-    0x2118055: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2118060: cmp    DWORD PTR [rbx],ebp
-    0x2118062: je     2118071
-    0x2118064: add    rbx,0x4
-    0x2118068: cmp    rax,rbx
-    0x211806b: jne    2118060
-    0x211806d: xor    eax,eax
-    0x211806f: jmp    2118073
-    0x2118071: mov    al,0x1
-    0x2118073: pop    rbx
-    0x2118074: pop    r14
-    0x2118076: pop    rbp
-    0x2118077: ret
-    */
-    xp2::unimplemented(0x2118030);
+    return std::find(m_forGovernors.begin(), m_forGovernors.end(), eGovernor) != m_forGovernors.end();
 }
 
-// XP2 pending 0x2119370
+// Linux XP2 RVA 0x2119370
 GameCore::FixedPoint GovernorPromotionAnalysis::Value() const {
-    /* XP2 assembly
-    0x2119370: push   rbx
-    0x2119371: mov    rbx,rdi
-    0x2119374: add    rsi,0x30
-    0x2119378: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x211937d: mov    rax,rbx
-    0x2119380: pop    rbx
-    0x2119381: ret
-    */
-    xp2::unimplemented(0x2119370);
+    return m_value;
 }
 
 // Linux XP2 RVA 0x211a090

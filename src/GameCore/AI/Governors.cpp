@@ -13,6 +13,8 @@
 #include "GameCore/Message/Functions.hpp"
 #include "GameCore/Player/Governors.hpp"
 
+#include <stdexcept>
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2115d40
@@ -1086,112 +1088,22 @@ void Governors::DoKnapsackAssignments() {
     xp2::unimplemented(0x21178e0);
 }
 
-// XP2 pending 0x2117eb0
+// Linux XP2 RVA 0x2117eb0
 GameCore::FixedPoint Governors::BestGovernorValue() const {
-    /* XP2 assembly
-    0x2117eb0: push   rbp
-    0x2117eb1: push   r15
-    0x2117eb3: push   r14
-    0x2117eb5: push   r13
-    0x2117eb7: push   r12
-    0x2117eb9: push   rbx
-    0x2117eba: sub    rsp,0x38
-    0x2117ebe: mov    rbx,rdi
-    0x2117ec1: mov    r14,rsi
-    0x2117ec4: lea    rdi,[rsi+0xa0]
-    0x2117ecb: call   1f00a90 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->() const@plt>
-    0x2117ed0: mov    rdi,rax
-    0x2117ed3: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2117ed8: mov    edi,eax
-    0x2117eda: call   1fa9db0 <GameCore::Player::Governors::Get(GameCore::PlayerTypes)@plt>
-    0x2117edf: mov    QWORD PTR [rsp+0x18],rax
-    0x2117ee4: xor    ebp,ebp
-    0x2117ee6: xor    esi,esi
-    0x2117ee8: mov    rdi,rbx
-    0x2117eeb: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2117ef0: call   1f56560 <GameCore::Definitions::GetGovernorDefinitions()@plt>
-    0x2117ef5: mov    rdi,rax
-    0x2117ef8: call   1e7a190 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::GetCount() const@plt>
-    0x2117efd: test   eax,eax
-    0x2117eff: je     2118010
-    0x2117f05: lea    rax,[r14+0x1a8]
-    0x2117f0c: mov    QWORD PTR [rsp+0x8],rax
-    0x2117f11: add    r14,0x140
-    0x2117f18: mov    QWORD PTR [rsp+0x10],r14
-    0x2117f1d: lea    r13,[rsp+0x30]
-    0x2117f22: lea    r14,[rsp+0x28]
-    0x2117f27: nop    WORD PTR [rax+rax*1+0x0]
-    0x2117f30: mov    rdi,QWORD PTR [rsp+0x18]
-    0x2117f35: mov    esi,ebp
-    0x2117f37: call   1efa200 <GameCore::Player::Governors::HasGovernor(GameCore::GovernorTypes) const@plt>
-    0x2117f3c: test   al,al
-    0x2117f3e: je     2117fc0
-    0x2117f44: mov    r12,QWORD PTR [rsp+0x8]
-    0x2117f49: mov    rdi,r12
-    0x2117f4c: call   1f7a000 <GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>::begin() const@plt>
-    0x2117f51: mov    r15,rax
-    0x2117f54: mov    rdi,r12
-    0x2117f57: call   1efdc90 <GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>::end() const@plt>
-    0x2117f5c: mov    r12,rax
-    0x2117f5f: cmp    r15,r12
-    0x2117f62: je     2117ff8
-    0x2117f68: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2117f70: mov    rdi,r15
-    0x2117f73: mov    esi,ebp
-    0x2117f75: call   1e86b50 <GameCore::AI::GovernorPromotionAnalysis::HasGovernor(GameCore::GovernorTypes) const@plt>
-    0x2117f7a: test   al,al
-    0x2117f7c: je     2117fae
-    0x2117f7e: mov    rdi,r13
-    0x2117f81: mov    rsi,r15
-    0x2117f84: call   1ea4760 <GameCore::AI::GovernorPromotionAnalysis::Value() const@plt>
-    0x2117f89: mov    rdi,r13
-    0x2117f8c: mov    rsi,rbx
-    0x2117f8f: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x2117f94: test   al,al
-    0x2117f96: je     2117fae
-    0x2117f98: mov    rdi,r14
-    0x2117f9b: mov    rsi,r15
-    0x2117f9e: call   1ea4760 <GameCore::AI::GovernorPromotionAnalysis::Value() const@plt>
-    0x2117fa3: mov    rdi,rbx
-    0x2117fa6: mov    rsi,r14
-    0x2117fa9: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2117fae: add    r15,0x38
-    0x2117fb2: cmp    r12,r15
-    0x2117fb5: jne    2117f70
-    0x2117fb7: jmp    2117ff8
-    0x2117fb9: nop    DWORD PTR [rax+0x0]
-    0x2117fc0: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2117fc5: mov    esi,ebp
-    0x2117fc7: call   1f4cd70 <GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>::operator[](int) const@plt>
-    0x2117fcc: lea    r15,[rsp+0x20]
-    0x2117fd1: mov    rdi,r15
-    0x2117fd4: mov    rsi,rax
-    0x2117fd7: call   1e6bee0 <GameCore::AI::GovernorAnalysis::Value() const@plt>
-    0x2117fdc: mov    rdi,rbx
-    0x2117fdf: mov    rsi,r15
-    0x2117fe2: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x2117fe7: test   al,al
-    0x2117fe9: mov    rsi,rbx
-    0x2117fec: cmovne rsi,r15
-    0x2117ff0: mov    rdi,rbx
-    0x2117ff3: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2117ff8: add    ebp,0x1
-    0x2117ffb: call   1f56560 <GameCore::Definitions::GetGovernorDefinitions()@plt>
-    0x2118000: mov    rdi,rax
-    0x2118003: call   1e7a190 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::GetCount() const@plt>
-    0x2118008: cmp    ebp,eax
-    0x211800a: jb     2117f30
-    0x2118010: mov    rax,rbx
-    0x2118013: add    rsp,0x38
-    0x2118017: pop    rbx
-    0x2118018: pop    r12
-    0x211801a: pop    r13
-    0x211801c: pop    r14
-    0x211801e: pop    r15
-    0x2118020: pop    rbp
-    0x2118021: ret
-    */
-    xp2::unimplemented(0x2117eb0);
+    const auto* titles = Titles(*m_player.get());
+    FixedPoint best{0};
+    for (int i = 0; i < int(Definitions::GetGovernorDefinitions().GetCount()); ++i) {
+        if (!titles) throw std::logic_error("governor values require player titles");
+        if (titles->HasGovernor(i)) {
+            for (const auto& promotion : m_governorPromotionAnalyzers.m_value)
+                if (promotion.HasGovernor(GovernorTypes{i}) && promotion.Value() > best)
+                    best = promotion.Value();
+        } else {
+            const auto value = m_governorAnalyzers.m_value[i].Value();
+            if (best < value) best = value;
+        }
+    }
+    return best;
 }
 
 // Linux XP2 RVA 0x2118080

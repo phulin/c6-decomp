@@ -108,6 +108,8 @@
 #include "GameCore/AI/AdjustPlayerTradeRouteForeignEffect.hpp"
 #include "GameCore/AI/AdjustCityTourismEffect.hpp"
 #include "GameCore/AI/AdjustDiplomaticFavorEffect.hpp"
+#include "GameCore/AI/AdjustDiplomaticPointsEffect.hpp"
+#include "GameCore/AI/AdjustGovernorPointsEffect.hpp"
 #include "GameCore/AI/PlayerTourismEffect.hpp"
 #include "GameCore/AI/GrantCombatAdjacencyEffect.hpp"
 #include "GameCore/AI/GrantSpyEffect.hpp"
@@ -3205,14 +3207,16 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BLOCK_UNIT_ENTRY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BUILDING_FAVOR"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_DISTRICT_CREATE_YIELD"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_DIPLOMATIC_VICTORY_POINTS"), nullptr);
+    static AdjustDiplomaticPointsEffect diplomaticPoints;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_DIPLOMATIC_VICTORY_POINTS"), &diplomaticPoints);
     static AdjustDiplomaticFavorEffect favorGrant;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_PLAYER_FAVOR"), &favorGrant);
     static AdjustDiplomaticFavorPerTurnEffect favorPerTurn;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_EXTRA_FAVOR_PER_TURN"), &favorPerTurn);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_FAITH_FROM_DISPERSAL"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GOVERNMENT_SLOT_TYPE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GOVERNOR_POINTS"), nullptr);
+    static AdjustGovernorPointsEffect governorPoints;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GOVERNOR_POINTS"), &governorPoints);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GRIEVANCE_GENERATION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_HAPPINESS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_HEALING_FROM_DISPERSAL"), nullptr);

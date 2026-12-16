@@ -49,7 +49,6 @@ private:
     // XP2 declaration 0x21178e0
     void DoKnapsackAssignments();
 public:
-    // XP2 declaration 0x2117eb0
     GameCore::FixedPoint BestGovernorValue() const;
 private:
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);

@@ -20,9 +20,7 @@ public:
     void Initialize(GameCore::GovernorPromotionTypes promotion, const GameCore::Player::Instance * player);
     // XP2 declaration 0x21169f0
     void Evaluate();
-    // XP2 declaration 0x2118030
     bool HasGovernor(GameCore::GovernorTypes eGovernor) const;
-    // XP2 declaration 0x2119370
     GameCore::FixedPoint Value() const;
     GameCore::AI::GovernorPromotionAnalysis & operator=(GameCore::AI::GovernorPromotionAnalysis &&);
     ~GovernorPromotionAnalysis();

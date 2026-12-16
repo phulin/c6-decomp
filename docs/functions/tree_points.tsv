@@ -1,0 +1,13 @@
+rva	implementation	test	status	limits	assembly
+0x20c8130	GameCore::AI::AdjustGovernorPointsEffect::InitializeData	tests/GameCore/AI/CityBuild.cpp treeGrantValues and stockModifierCatalog	implemented	Reject zero Delta after whole-unit conversion.	-
+0x20c8220	GameCore::AI::AdjustGovernorPointsEffect::Analyze	tests/GameCore/AI/Governors.cpp GovernorsTest::Run, tests/GameCore/AI/CityBuild.cpp treeGrantValues	implemented	Find the bound player component for either host storage. Weight the best governor value times signed Delta as a single discounted payment.	-
+0x20dea30	GameCore::AI::AdjustGovernorPointsEffect::GovernorData::GovernorData	tests/GameCore/AI/CityBuild.cpp treeGrantValues and stockModifierCatalog	implemented	Base construction only.	-
+0x20e1630	GameCore::AI::AdjustGovernorPointsEffect::GovernorData::~GovernorData	tests/GameCore/AI/CityBuild.cpp treeGrantValues and stockModifierCatalog	implemented	Delete through AnalysisData.	-
+0x20c7870	GameCore::AI::AdjustDiplomaticPointsEffect::InitializeData	tests/GameCore/AI/CityBuild.cpp treeGrantValues and stockModifierCatalog	implemented	Allocate before reading Amount, keeping zero.	-
+0x20c7960	GameCore::AI::AdjustDiplomaticPointsEffect::Analyze	tests/GameCore/AI/CityBuild.cpp treeGrantValues	partial	Tree path only. Null data fails. Missing player or Opponent -1 succeeds unchanged. Explicit target scoring with victory stats and emergencies remains pending.	inline
+0x20de930	GameCore::AI::AdjustDiplomaticPointsEffect::DiploPointsData::DiploPointsData	tests/GameCore/AI/CityBuild.cpp treeGrantValues and stockModifierCatalog	implemented	Base construction only.	-
+0x20e15d0	GameCore::AI::AdjustDiplomaticPointsEffect::DiploPointsData::~DiploPointsData	tests/GameCore/AI/CityBuild.cpp treeGrantValues and stockModifierCatalog	implemented	Delete through AnalysisData.	-
+0x21167b0	GameCore::AI::GovernorAnalysis::Value	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Maximum cached city value. Empty values use -1, matching a null native begin pointer.	-
+0x2118030	GameCore::AI::GovernorPromotionAnalysis::HasGovernor	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Linear search of initialized eligibility.	-
+0x2119370	GameCore::AI::GovernorPromotionAnalysis::Value	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Copy cached Q8 value.	-
+0x2117eb0	GameCore::AI::Governors::BestGovernorValue	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Compare unowned governor city values and owned governor promotion values against zero. Requires player titles for populated definitions.	-

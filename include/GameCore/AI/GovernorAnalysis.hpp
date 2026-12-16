@@ -21,7 +21,6 @@ public:
     void Initialize(GameCore::GovernorTypes governor, const GameCore::Player::Instance * player);
     // XP2 declaration 0x21162e0
     void Evaluate();
-    // XP2 declaration 0x21167b0
     GameCore::FixedPoint Value() const;
     // XP2 declaration 0x2116850
     GameCore::FixedPoint Value(GameCore::Player::CityID cityId) const;

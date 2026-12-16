@@ -2586,7 +2586,7 @@ void military_lists() {
             ('PSEUDOYIELD_UNIT_NAVAL_COMBAT'),('PSEUDOYIELD_UNIT_COMBAT'),
             ('PSEUDOYIELD_NUCLEAR_WEAPON');
         INSERT INTO PseudoYields VALUES ('PSEUDOYIELD_STANDING_ARMY_NUMBER',0.5),
-            ('PSEUDOYIELD_STANDING_ARMY_VALUE',0.5);
+            ('PSEUDOYIELD_STANDING_ARMY_VALUE',0.5),('PSEUDOYIELD_GOVERNOR',2);
         CREATE TABLE AiScoutUses(ScoutUseType);
         INSERT INTO AiScoutUses VALUES ('DEFAULT_LAND_SCOUTS');
         CREATE TABLE UnitPromotionClasses(PromotionClassType, Name);

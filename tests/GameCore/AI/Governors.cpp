@@ -1,3 +1,6 @@
+#include "GameCore/AI/AdjustGovernorPointsEffect.hpp"
+#include "GameCore/AI/AiMapChange.hpp"
+#include "Simulation/YieldAnalysis.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
@@ -13,7 +16,6 @@
 
 // XP2 test 0x2117660 Governors::LogGovernorAnalysis
 // XP2 test 0x21178e0 Governors::DoKnapsackAssignments
-// XP2 test 0x2117eb0 Governors::BestGovernorValue
 
 namespace GameCore::AI {
 
@@ -89,6 +91,21 @@ struct GovernorsTest {
               movedPromotion.m_player == &owner && movedPromotion.m_forGovernors == promotion.m_forGovernors,
               "copy and move retain the player binding, index and eligible governors");
         promotion.m_value = FixedPoint{17};
+        check(row.Value() == FixedPoint{-1} && governors.BestGovernorValue() == FixedPoint{0} &&
+              promotion.Value() == FixedPoint{17} && promotion.HasGovernor(GovernorTypes{1}) &&
+              !promotion.HasGovernor(GovernorTypes{0}), "empty cities and unowned promotion");
+        row.m_values = {FixedPoint{-3}, FixedPoint{5}, FixedPoint{2}};
+        check(row.Value() == FixedPoint{5} && governors.BestGovernorValue() == FixedPoint{5},
+              "unowned governor takes the best cached city");
+        AdjustGovernorPointsEffect points;
+        std::unique_ptr<GameEffectAnalysis::AnalysisData> data(points.InitializeData({{"Delta", "-2"}}));
+        GameModifierAnalysis analysis;
+        analysis.Player = &owner;
+        analysis.ExpectedBonusValue = 40;
+        analysis.TimeHorizon = 9;
+        AiMapChanges changes;
+        check(points.Analyze(analysis, data.get(), changes) && analysis.ExpectedBonusValue == 20,
+              "signed title change is a single weighted payment");
         Control::Handle contract;
         check(!signals.received_new_contract.Dispatch(contract), "governors decline contracts");
 
@@ -126,6 +143,10 @@ struct GovernorsTest {
         governors.DoTurnActivate(Priority{2}, false);
         check(titles.GetNumGovernors() == 0 && titles.GetGovernorPointsSpent() == 0 &&
               titles.GetGovernorPoints() == 1, "minor activation leaves titles and appointments untouched");
+        titles.Add()->type = 1;
+        check(governors.BestGovernorValue() == FixedPoint{17}, "owned governor uses eligible promotions");
+        promotion.m_value = FixedPoint{-1};
+        check(governors.BestGovernorValue() == FixedPoint{0}, "owned governor no longer contributes city value");
         governors.Uninitialize();
         check(!governors.boundTo(owner) && governors.m_syncArchive.GetID() == UINT32_MAX &&
               !signals.start_new_turn.GetSubscriptionCount() && !signals.off_turn_processing.GetSubscriptionCount() &&

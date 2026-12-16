@@ -8615,12 +8615,16 @@ void policyBuildingYields() {
 
 void treeGrantValues() {
     using namespace GameCore::AI;
+    constexpr auto governorType = "MODIFIER_PLAYER_ADJUST_GOVERNOR_POINTS";
+    constexpr auto pointsType = "MODIFIER_PLAYER_ADJUST_DIPLOMATIC_VICTORY_POINTS";
     constexpr auto spyType = "MODIFIER_PLAYER_GRANT_SPY";
     constexpr auto favorType = "MODIFIER_PLAYER_ADD_FAVOR";
     constexpr auto combatType = "MODIFIER_PLAYER_GRANT_COMBAT_ADJACENCY";
     constexpr auto tourismType = "MODIFIER_PLAYER_ADJUST_TOURISM";
     constexpr auto workType = "MODIFIER_PLAYER_CITIES_ADJUST_TOURISM";
     YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_GOVERNOR_POINTS", governorType},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_DIPLOMATIC_VICTORY_POINTS", pointsType},
         {"COLLECTION_OWNER", "EFFECT_GRANT_SPY", spyType},
         {"COLLECTION_OWNER", "EFFECT_ADD_PLAYER_FAVOR", favorType},
         {"COLLECTION_OWNER", "EFFECT_GRANT_COMBAT_ADJACENCY", combatType},
@@ -8636,6 +8640,11 @@ void treeGrantValues() {
     computers.reserve(2);
     auto& tourism = computers.emplace_back();
     auto& spy = computers.emplace_back();
+    ModifierAnalyzer governor, points, zero;
+    check(rules.initialize(governor, "CIVIC_GRANT_PLAYER_GOVERNOR_POINTS", governorType, "0", "1", "", "Delta") &&
+          !rules.initialize(zero, "ZERO_DELTA", governorType, "2", "0.5", "", "Delta") &&
+          rules.initialize(points, "TECH_SEASTEADS_DIPLOVP", pointsType, "0", "", "", nullptr),
+          "governor titles reject fractional Delta and diplomatic points retain zero Amount");
     ModifierAnalyzer favor, empty, combat, printing, disabled;
     check(rules.initialize(spy, "TECH_GRANT_SPY", spyType, "1", "", "", nullptr) &&
           rules.initialize(favor, "CIVIC_GRANT_FAVOR", favorType, "50", "", "", nullptr) &&
@@ -8653,7 +8662,7 @@ void treeGrantValues() {
     GameModifierAnalysis analysis;
     AiMapChanges changes;
     analysis.ExpectedBonusValue = 7;
-    for (auto* row : {&spy, &favor, &empty, &combat, &tourism, &printing}) {
+    for (auto* row : {&spy, &favor, &empty, &combat, &tourism, &printing, &governor, &points}) {
         const auto* effect = row->EffectAnalyzer;
         check(row->EffectAnalyzerData && !effect->Analyze(analysis, nullptr, changes) &&
               effect->Analyze(analysis, row->EffectAnalyzerData, changes) && analysis.ExpectedBonusValue == 7,
@@ -8680,6 +8689,7 @@ void treeGrantValues() {
         check(row.EffectAnalyzer->Analyze(analysis, row.EffectAnalyzerData, changes), "live minor grant");
         return analysis.ExpectedBonusValue;
     };
+    check(score(points) == 7, "tree analysis has no diplomatic target");
     check(score(spy) == 13 && score(favor) == 57 && score(empty) == 7 && score(combat) == 67,
           "two turns of normalized spies, favor and non-gold strength");
     analysis.TimeHorizon = 1;
@@ -10406,6 +10416,47 @@ void stockModifierCatalog(const char* path) {
             std::cout << size << " definitions, " << links << " links, " << paired << " AI pairs, "
                       << missing << " missing dynamic factories, " << pending << " pending registrations\n";
         };
+        for (const auto level : {Religion::minor_level, init::free_cities}) {
+            auto f = std::make_unique<Fixture>();
+            f->config.slots[0].level = level;
+            f->game.grants = &f->grants;
+            auto& player = f->game.players[0];
+            player.game = &f->game;
+            player.id = 0;
+            GameCore::AI::Research research;
+            player.research_ai = &research;
+            check(research.Initialize(&player) && player.GetSignals().off_turn_processing.GetSubscriptionCount() == 1,
+                  "stock NPC research registers its off-turn listener");
+            const auto& technologies = research.GetTechModifierAnalyzers();
+            count(technologies, 77, 17);
+            const auto& seasteads = technologies.at(GetTechnologyDefinitions().FindIndex("TECH_SEASTEADS"));
+            check(seasteads.size() == 1 && seasteads[0].ModifierId == "TECH_SEASTEADS_DIPLOVP" &&
+                  seasteads[0].EffectAnalyzerData && !f->gameplay.calls && !f->map_random.calls,
+                  "Seasteads grant is parsed without consuming RNG");
+            research.Uninitialize();
+            player.research_ai = nullptr;
+        }
+
+        // The government and policy loops precede this loop in CultureAi.
+        TreeModifierLists civics;
+        civics.reserve(GetCivicDefinitions().GetCount());
+        for (const auto& civic : GetCivicDefinitions())
+            Simulation::AICities::AppendTreeModifiers(civics, GameEffects::DatabaseUtility::GetCivicModifiersSql(),
+                                                       civic->GetCivicType());
+        count(civics, 61, 45);
+        const auto& future = civics.at(GetCivicDefinitions().FindIndex("CIVIC_FUTURE_CIVIC"));
+        check(future.size() == 2 && future[0].ModifierId == "CIVIC_GRANT_FAVOR" && future[0].EffectAnalyzerData &&
+              future[1].ModifierId == "CIVIC_GRANT_PLAYER_GOVERNOR_POINTS" && future[1].EffectAnalyzerData,
+              "Future Civic grants favor then a governor title");
+        unsigned titles = 0, points = 0;
+        for (const auto& list : civics) {
+            for (const auto& row : list) {
+                if (!row.EffectAnalyzerData) continue;
+                titles += row.ModifierId == "CIVIC_GRANT_PLAYER_GOVERNOR_POINTS";
+                points += row.ModifierId == "CIVIC_MITIGATION_GRANT_DIPLOVP";
+            }
+        }
+        check(titles == 14 && points == 1, "stock civic governor and diplomatic point grants");
         const auto& buildings = global.GetBuildingModifierAnalyzers();
         const auto& districts = global.GetDistrictModifierAnalyzers();
         const auto& improvements = global.GetImprovementModifierAnalyzers();

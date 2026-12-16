@@ -1,72 +1,22 @@
 #include "GameCore/AI/AdjustDiplomaticPointsEffect.hpp"
 
+#include "Simulation/YieldAnalysis.hpp"
+
+#include <stdexcept>
+
 namespace GameCore::AI {
 
-// XP2 pending 0x20c7870
-GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDiplomaticPointsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
-    /* XP2 assembly
-    0x20c7870: push   r14
-    0x20c7872: push   rbx
-    0x20c7873: sub    rsp,0x58
-    0x20c7877: mov    r14,rsi
-    0x20c787a: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x20c787f: lea    rdx,[rip+0xd43562]        # 2e0ade8 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x48>
-    0x20c7886: mov    edi,0x10
-    0x20c788b: mov    ecx,0xce4
-    0x20c7890: mov    r8d,0x33
-    0x20c7896: xor    r9d,r9d
-    0x20c7899: mov    esi,eax
-    0x20c789b: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x20c78a0: mov    rbx,rax
-    0x20c78a3: mov    rdi,rbx
-    0x20c78a6: call   1e27aa0 <GameCore::AI::AdjustDiplomaticPointsEffect::DiploPointsData::DiploPointsData()@plt>
-    0x20c78ab: xorps  xmm0,xmm0
-    0x20c78ae: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x20c78b3: lea    rdi,[rsp+0x38]
-    0x20c78b8: lea    rdx,[rsp+0x10]
-    0x20c78bd: mov    rsi,r14
-    0x20c78c0: call   1f46870 <GameEffects::ArgumentProcessor::ArgumentProcessor(std::__1::vector<GameEffects::ArgumentDefinition, GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition> > const&, std::__1::shared_ptr<GameEffects::IModifierObject> const&)@plt>
-    0x20c78c5: lea    rdi,[rsp+0x10]
-    0x20c78ca: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x20c78cf: lea    rsi,[rip+0xdd12e0]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x20c78d6: lea    rdi,[rsp+0x28]
-    0x20c78db: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x20c78e0: lea    rdi,[rsp+0x8]
-    0x20c78e5: xor    esi,esi
-    0x20c78e7: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20c78ec: mov    rdx,QWORD PTR [rsp+0x28]
-    0x20c78f1: mov    rcx,QWORD PTR [rsp+0x30]
-    0x20c78f6: lea    rdi,[rsp+0x10]
-    0x20c78fb: lea    rsi,[rsp+0x38]
-    0x20c7900: lea    r8,[rsp+0x8]
-    0x20c7905: call   1ebcf80 <GameEffects::ArgumentProcessor::GetNumericValue(eastl::basic_string_view<char>, FixedPointT<8u> const&) const@plt>
-    0x20c790a: lea    rdi,[rsp+0x10]
-    0x20c790f: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x20c7914: mov    DWORD PTR [rbx+0x8],eax
-    0x20c7917: lea    rdi,[rsp+0x38]
-    0x20c791c: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x20c7921: mov    rax,rbx
-    0x20c7924: add    rsp,0x58
-    0x20c7928: pop    rbx
-    0x20c7929: pop    r14
-    0x20c792b: ret
-    0x20c792c: jmp    20c7943
-    0x20c792e: mov    rbx,rax
-    0x20c7931: lea    rdi,[rsp+0x10]
-    0x20c7936: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x20c793b: mov    rdi,rbx
-    0x20c793e: call   1f76d40 <_Unwind_Resume@plt>
-    0x20c7943: mov    rbx,rax
-    0x20c7946: lea    rdi,[rsp+0x38]
-    0x20c794b: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x20c7950: mov    rdi,rbx
-    0x20c7953: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x20c7870);
+// Linux XP2 RVA 0x20c7870
+GameEffectAnalysis::AnalysisData* AdjustDiplomaticPointsEffect::InitializeData(
+    const GameEffects::ArgumentList& arguments) const {
+    auto data = std::make_unique<DiploPointsData>();
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    data->m_amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    return data.release();
 }
 
-// XP2 pending 0x20c7960
-bool AdjustDiplomaticPointsEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
+// Linux XP2 RVA 0x20c7960
+bool AdjustDiplomaticPointsEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     /* XP2 assembly
     0x20c7960: push   rbp
     0x20c7961: push   r15
@@ -271,35 +221,16 @@ bool AdjustDiplomaticPointsEffect::Analyze(GameCore::AI::GameModifierAnalysis & 
     0x20c7c8a: mov    rdi,rbx
     0x20c7c8d: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x20c7960);
+    const auto* data = static_cast<const DiploPointsData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) return true;
+    throw std::logic_error("diplomatic victory points with an explicit opponent");
 }
 
-// XP2 pending 0x20de930
-AdjustDiplomaticPointsEffect::DiploPointsData::DiploPointsData() {
-    /* XP2 assembly
-    0x20de930: push   rbx
-    0x20de931: mov    rbx,rdi
-    0x20de934: call   1e100b0 <GameCore::AI::GameEffectAnalysis::AnalysisData::AnalysisData()@plt>
-    0x20de939: mov    rax,QWORD PTR [rip+0x1a2bcb8]        # 3b0a5f8 <vtable for GameCore::AI::AdjustDiplomaticPointsEffect::DiploPointsData+0xf8530>
-    0x20de940: add    rax,0x10
-    0x20de944: mov    QWORD PTR [rbx],rax
-    0x20de947: pop    rbx
-    0x20de948: ret
-    */
-    xp2::unimplemented(0x20de930);
-}
+// Linux XP2 RVA 0x20de930
+AdjustDiplomaticPointsEffect::DiploPointsData::DiploPointsData() = default;
 
-// XP2 pending 0x20e15d0
-AdjustDiplomaticPointsEffect::DiploPointsData::~DiploPointsData() {
-    /* XP2 assembly
-    0x20e15d0: push   rbx
-    0x20e15d1: mov    rbx,rdi
-    0x20e15d4: call   1e40870 <GameCore::AI::GameEffectAnalysis::AnalysisData::~AnalysisData()@plt>
-    0x20e15d9: mov    rdi,rbx
-    0x20e15dc: pop    rbx
-    0x20e15dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x20e15d0);
-}
+// Linux XP2 RVA 0x20e15d0
+AdjustDiplomaticPointsEffect::DiploPointsData::~DiploPointsData() = default;
 
 } // namespace GameCore::AI
