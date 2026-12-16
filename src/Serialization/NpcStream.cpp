@@ -8,7 +8,10 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
 #include "Serialization/Hash.hpp"
 #include "Serialization/PropertyStream.hpp"
 #include "Serialization/StringStream.hpp"
@@ -57,6 +60,18 @@ Simulation::NpcPlayer* readPlayer(std::istream& in, Simulation::NpcPlayer* bound
     if (id == -1) return nullptr;
     auto* player = game && game->resolve_player ? game->resolve_player(id) : bound;
     if (!player || player->id != id) throw std::invalid_argument("unresolved NPC player");
+    // The game loads both managers after the player roster. The simulator
+    // adapters borrow the same units and trees as the restored AI control.
+    if (game && player->live) {
+        auto& actor = *player->live;
+        if (actor.GetID() != id) throw std::invalid_argument("wrong live NPC player");
+        if (actor.behavior_trees) player->BindTrees(actor.GetBehaviorTreeManager());
+        if (auto* roster = actor.EditUnits(); roster && actor.ai_control) {
+            player->units.clear();
+            for (auto& unit : roster->units.Native())
+                player->units.push_back(&actor.GetAiControlManager().trackUpgrade(unit));
+        }
+    }
     return player;
 }
 
@@ -317,9 +332,21 @@ IStream& operator>>(IStream& stream, camps::Manager& manager) {
     if (manager.player) {
         manager.InitializeSignals();
         std::vector<int> order;
-        if (const auto* map = Globals::GetMap())
+        if (const auto* map = Globals::GetMap()) {
+            // Region evaluators are derived state. Rebuild their plot and
+            // area membership from the same map that supplied the roster.
+            if (manager.player->live && manager.player->live->game == &map->game) {
+                manager.plots.resize(map->grid.GetPlotCount());
+                for (int i = 0; i < std::ssize(manager.plots); ++i) {
+                    const auto* region = map->View(i).GetRegion();
+                    const auto* area = region ? map->GetAreas().Get(region->GetArea()) : nullptr;
+                    manager.plots[i].region = region ? region->GetID() : -1;
+                    manager.plots[i].area_size = area ? area->GetPlotCount() : -1;
+                }
+            }
             for (const auto& region : map->GetRegions().instances.entries)
                 if (region) order.push_back(region->GetID());
+        }
         manager.InitializeCampEvaluators(order);
     }
     return stream;

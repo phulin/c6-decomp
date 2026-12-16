@@ -127,6 +127,20 @@ def player_prefix(root, game_check, metadata, data):
     end = global_ai[0]["end"]
     if global_ai[0]["start"] != players[-1]["end"] or end != 70934595:
         raise ValueError("unexpected GlobalAi span")
+    chain = ("Barbarian::Manager", "FreeCities::Manager", "Random", "Trade::Manager", "Game::GreatPeople")
+    direct = {}
+    for line in trace.splitlines():
+        if b'"parent":1,' in line:
+            row = json.loads(line)
+            if row["event"] == "owner" and row["save"] == 1:
+                direct[row["owner"]] = row
+    for name in chain:
+        record = direct["GameCore::" + name]
+        if record["start"] != end:
+            raise ValueError(f"unexpected {name} boundary")
+        end = record["end"]
+    if end != 71502203 or direct["GameCore::Quests::Manager"]["start"] != end:
+        raise ValueError("unexpected Quests boundary")
     prefix = data[:end]
     if hashlib.sha256(data).hexdigest() != fixture["stream_sha256"]:
         raise ValueError("placement archive differs from owner trace")
@@ -155,6 +169,14 @@ def player_prefix(root, game_check, metadata, data):
         domains = {"DOMAIN_SEA": 0, "DOMAIN_AIR": 1, "DOMAIN_LAND": 2}
         rows([domains[d] for d, in db.execute("SELECT Domain FROM Units ORDER BY rowid")])
     payload.extend(struct.pack("<I", len(prefix)) + prefix)
+    digest = json.loads((root / "evidence/linux/city-wire.json").read_text())["fixtures"][1]["stream_sha256"]
+    captured = gzip.decompress((root / f"artifacts/linux-game-load/canonical/{digest}.bin.gz").read_bytes())
+    trade = direct["GameCore::Trade::Manager"]
+    trade_start, trade_stop = trade["start"], trade["end"]
+    if (hashlib.sha256(captured).hexdigest() != digest or data[:trade_start] != captured[:trade_start] or
+            data[trade_stop:end] != captured[trade_stop:end]):
+        raise ValueError("unexpected stock differences outside Trade")
+    payload.extend(struct.pack("<I", end) + captured[:end])
     output = subprocess.check_output([game_check, "--player-prefix", catalog], input=payload)
 
     # Check all live manager views against archived counts. These are
@@ -201,10 +223,14 @@ def player_prefix(root, game_check, metadata, data):
                 first_flags += int(plan is planning)
     if (first_flags, district_flags, wonder_flags) != (52, 1067, 60):
         raise ValueError("unexpected city flag counts or pool span")
+    # Rebuilding the Trade hash tables changes iteration order. The second
+    # stock capture is the native reload. The C++ check reads both captures
+    # through Context and compares every edge by ID.
+    expected[trade_start:trade_stop] = captured[trade_start:trade_stop]
     if output != expected:
         pos = next((i for i, (a, b) in enumerate(zip(output, expected)) if a != b), min(len(output), len(expected)))
         raise ValueError(f"Context differs at {pos}, wrote {len(output)} of {len(expected)}")
-    print(f"Checked {end} bytes through GlobalAi with {district_flags} normalized "
+    print(f"Checked {end} bytes through Great People with {district_flags} normalized "
           f"district flags and {wonder_flags} normalized wonder flags")
 
 
@@ -314,7 +340,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("research", type=Path)
     parser.add_argument("--check", type=Path, default=Path("target/cpp/check_map_stream"))
-    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through GlobalAi")
+    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through Great People")
     args = parser.parse_args()
     root = args.research
     reader = runpy.run_path(str(root / "tools/linux/map_state_audit.py"))["Reader"]

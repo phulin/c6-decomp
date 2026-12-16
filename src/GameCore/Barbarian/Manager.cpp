@@ -2092,6 +2092,9 @@ Manager::~Manager() {
 void Manager::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
     if (turn_cache) clearTurns();
+    // Restored control views borrow slots that are about to be released.
+    for (auto& [id, view] : upgradeViews) std::erase(units, &view);
+    upgradeViews.clear();
     // Teardown drains the live list directly. Initialize resets the free list and generation.
     while (!controllers.empty()) controllers.Remove((*controllers.begin()).GetID());
     m_unitCreatedHandle.Unsubscribe();

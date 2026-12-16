@@ -3107,7 +3107,8 @@ struct MapHost : InstanceHost {
             resolve = world_factory;
             resolve_game = [&f, plot_records, bind_religion](std::string_view name) -> GameCore::Game::CreateComponentFunc {
                 if (bind_religion && name == "BehaviorTreeFactory") return {};
-                if (bind_religion && name == "GreatPeople") return {};
+                if (bind_religion && (name == "GreatPeople" || name == "TradeManager" ||
+                                      name == "BarbarianManager" || name == "FreeCitiesManager")) return {};
                 if (bind_religion && name == "UnitManager")
                     return [&f] { return GameCore::Unit::Manager::CreateComponent(f.services->placement).release(); };
                 if (bind_religion && name == "GameReligion")
@@ -3455,8 +3456,28 @@ void player_prefix(const char* path) {
     check(domains.size() == units.size(), "unit domains");
     for (std::size_t i = 0; i < units.size(); ++i) f.services->starting.types[i].domain = domains[i];
     for (auto era : eras) f.config.eras.push_back({era, 0});
-    GameCore::Trade::Manager routes{f.map};
-    routes.gameplay = &game.gameplay;
+    auto& routes = *GameCore::Trade::Manager::Edit(f.owner);
+    auto& camps = *GameCore::Barbarian::Manager::Edit(f.owner);
+    auto& rebels = *GameCore::FreeCities::Manager::Edit(f.owner);
+    std::vector<NpcUnitDefinition> types_for_npcs;
+    const auto& catalog_units = f.session.m_pkDefinitions->GetUnitDefinitions();
+    for (unsigned i = 0; i < catalog_units.GetCount(); ++i) {
+        const auto& row = *catalog_units.At(i);
+        types_for_npcs.push_back({row.GetTypeName(), {}, row.GetCombat(), Id(domains.at(i))});
+    }
+    NpcPlayer tribes{63, f.yields, types_for_npcs}, free{62, f.yields, types_for_npcs};
+    NpcGame npc;
+    npc.occupants = &f.tiles->GetUnits();
+    std::map<Hash, NpcUnit> barbarian_views, free_views;
+    auto& lifetime = *GameCore::Unit::Manager::Edit(f.owner);
+    f.owner.state->npc = &npc;
+    npc.resolve_player = [&](int id) -> NpcPlayer* {
+        auto* owner = game.IsBarbarian(id) ? &tribes : game.IsFreeCities(id) ? &free : nullptr;
+        if (!owner || !game.GetPlayer(id)) return nullptr;
+        owner->BindUnits(lifetime, owner == &tribes ? barbarian_views : free_views);
+        if (owner->live != game.GetPlayer(id)) throw std::logic_error("detached NPC roster");
+        return owner;
+    };
     GameCore::Congress::Manager congress_world;
     TradeOperations::World route_orders{routes, f.services->placement, congress_world, f.defs};
     UnitOperations::Registry registry{definitions};
@@ -3490,6 +3511,7 @@ void player_prefix(const char* path) {
     unit.espionage = [&](const auto& value) -> auto& { return children.at(&value).espionage; };
     std::vector<TrainingDefinition> training_definitions(units.size());
     auto& people = *GameCore::Game::GreatPeople::Edit(f.owner);
+    people.LoadIndividuals(f.session.m_pkDefinitions->GetGreatPersonIndividualDefinitions());
     people.classes.resize(classes.size());
     people.yield_count = yields.size();
     std::vector<Stats::UnitDefinition> kinds(units.size());
@@ -3754,23 +3776,38 @@ void player_prefix(const char* path) {
     };
     struct Boundary {};
     f.body.read = [](R record, std::istream&) {
-        check(record == R::barbarians, "next record after GlobalAi");
+        check(record == R::quests, "next record after Great People");
         throw Boundary{};
     };
     f.body.write = [](R record, std::ostream&) {
-        check(record == R::barbarians, "write through GlobalAi");
+        check(record == R::quests, "write through Great People");
         throw Boundary{};
     };
-    std::string context_frame;
+    std::string context_frame, canonical;
     MessageStream::ReadString(std::cin, context_frame);
-    check(context_frame.size() == 70934595 && std::cin.peek() == EOF, "Context fixture boundary");
-    const auto gameplay = rng(game.gameplay), generator = rng(f.map_rng);
+    constexpr std::size_t trade_start = 71027796, people_start = 71497442;
+    check(context_frame.size() == 71502203, "Context fixture boundary");
+    const auto generator = rng(f.map_rng);
+    const auto gameplay = std::tuple{872261551u, 922992u, 0u, std::uint8_t{1}, 0u};
+    // The outer and inner hash tables can reorder on reload. Check each
+    // serialized edge independently of iteration order on the second pass.
+    auto edge_records = [&](const auto& graph) {
+        std::map<int, std::string> records;
+        for (const auto& edge : graph.edges) {
+            std::ostringstream bytes;
+            Serialization::OStream out{bytes, f.defs, yields};
+            edge.Write(out);
+            check(records.emplace(edge.id, bytes.str()).second, "duplicate trade edge");
+        }
+        return records;
+    };
+    std::map<int, std::string> saved_edges;
     auto& first = *participants.at(0);
     for (int pass = 0; pass < 2; ++pass) {
         std::istringstream input(context_frame);
         try {
             f.session.Read(input);
-            throw std::runtime_error("missing GlobalAi boundary");
+            throw std::runtime_error("missing Great People boundary");
         } catch (const Boundary&) {}
         check(input.tellg() == std::streamoff(context_frame.size()) && f.session.IsLoading() &&
               game.PlayerCount() == roster.size() && std::ranges::equal(roster, game.allocation) &&
@@ -3839,7 +3876,7 @@ void player_prefix(const char* path) {
             check(op.GetOwner() == &player && first.military.GetOperationForTree(op.GetTreeControlId()) == &op &&
                   first.trees.FindById(op.GetTreeManagerId()), "operation, controller and behavior tree identities");
         // Isolate the participant fixups from the later world post-load.
-        // The archive ends before the game RNG and the remaining world managers.
+        // The archive ends before Quests and the remaining world managers.
         for (Id id : roster) {
             auto& actor = *game.GetPlayer(id);
             for (auto& build : actor.GetCityManager()->m_cityAis)
@@ -3916,16 +3953,62 @@ void player_prefix(const char* path) {
         std::ostringstream output;
         try {
             f.session.Write(output);
-            throw std::runtime_error("missing GlobalAi writer boundary");
+            throw std::runtime_error("missing Great People writer boundary");
         } catch (const Boundary&) {}
         const auto encoded = output.view();
-        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through GlobalAi");
+        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through Great People");
+        check(encoded.size() == context_frame.size(),
+              "Context through Great People retains its extent");
+        check(camps.player == &tribes && tribes.live == game.GetPlayer(63) && camps.current_turn == game.GetCurrentGameTurn() &&
+              camps.tribes.size() == 197 && camps.num_camps == 3 && !camps.regions.empty() &&
+              std::ranges::count_if(camps.tribes, [](const auto& tribe) { return tribe.IsAlive(); }) == 3 &&
+              !tribes.live->GetSignals().turn_activate.Empty(), "restored camps, region evaluators and activation");
+        check(rebels.player == &free && free.live == game.GetPlayer(62) && rebels.cities.size() == 55 &&
+              std::ranges::count(rebels.cities, true, &GameCore::FreeCities::Instance::alive) == 15 &&
+              rebels.cities[21].retaliation_tree == 4259874 && rebels.cities[21].retaliation_target == 2 &&
+              free.tree_exists(rebels.cities[21].retaliation_tree), "restored Free Cities retaliation tree");
+        for (auto* npc : {&tribes, &free}) {
+            auto& control = npc->live->GetAiControlManager();
+            auto& roster = npc->live->EditUnits()->units;
+            check(control.turn_cache && npc->units.size() == roster.size() && npc->units == control.units, "shared NPC unit views");
+            for (const auto* unit : npc->units)
+                check(&roster.at(unit->record->GetID()) == unit->record &&
+                      unit->controller == unit->record->GetAiController(), "live NPC unit and controller");
+        }
+        auto* edge = routes.graph.EditEdge(1515);
+        const auto& trader = participants.at(10)->grant.units.at(8716323);
+        check(routes.gameplay == &game.gameplay && game.GetSignals().trade == &routes &&
+              routes.next_id == 1925 && routes.graph.Validate() && routes.graph.edges.size() == 1571 &&
+              edge && edge->route.id == 1859 && edge->cursor == 16 && trader.GetTrade().IsOnActiveRoute(&routes),
+              "restored trade graph resolves player ten's active trader");
+        check(people.gameplay == &game.gameplay && people.timeline_initialized && people.past.timeline.size() == 159 &&
+              people.GetPersonBeenRecruitedBy(people.past.timeline.front().individual) == 10 &&
+              people.past.timeline.back().turn == 440 && people.GetNumActiveClaims(-1) == 9,
+              "registered recruitment timeline and claims");
         if (!pass) {
             std::cout << encoded;
-            context_frame.assign(encoded);
+            canonical.assign(encoded);
+            MessageStream::ReadString(std::cin, context_frame);
+            check(context_frame.size() == canonical.size() && std::cin.peek() == EOF, "captured Context boundary");
+            saved_edges = edge_records(routes.graph);
         } else {
-            check(encoded == context_frame, "canonical player prefix roundtrip");
+            check(encoded.substr(0, trade_start) == std::string_view(canonical).substr(0, trade_start) &&
+                  encoded.substr(people_start) == std::string_view(canonical).substr(people_start) &&
+                  saved_edges == edge_records(routes.graph), "canonical roster, NPCs, RNG, routes and timeline");
+            std::istringstream bytes(std::string(encoded.substr(trade_start, people_start - trade_start)));
+            Serialization::IStream input{bytes, f.defs, yields};
+            GameCore::Trade::Manager decoded{f.map};
+            input >> decoded;
+            check(bytes.peek() == EOF && decoded.graph.Validate() && decoded.next_id == routes.next_id &&
+                  decoded.graph.next_id == routes.graph.next_id && saved_edges == edge_records(decoded.graph),
+                  "second graph write retains all edges");
         }
+        check(edge->AdvancePathToNextPlot() == 5670 && game.GetRandNum(1000) == 548 &&
+              game.gameplay.seed == 2356275132u && game.gameplay.calls == 922993 && rng(f.map_rng) == generator,
+              "computed next trader step and synchronized draw");
+        camps.num_camps = 0;
+        rebels.cities[21].retaliation_target = -1;
+        people.past.timeline.clear();
         player.agendas.clear();
         player.hut_replacements.clear();
         player.GetDiplomaticAI().TrackTradedFavor(42);
