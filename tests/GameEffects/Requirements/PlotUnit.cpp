@@ -1,3 +1,9 @@
+#include "Database/Sqlite.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/PlotUnit.hpp"
@@ -15,6 +21,11 @@
 
 #include <iostream>
 #include <stdexcept>
+
+extern "C" {
+int sqlite3_open_v2(const char*, sqlite3**, int, const char*);
+int sqlite3_close(sqlite3*);
+}
 
 using GameCore::Player::ComponentID;
 using GameCore::PlayerTypes;
@@ -110,6 +121,110 @@ void registration() {
     f.factory<GameEffects::Requirements::PlotUnitFlanked>(s, "REQUIREMENT_PLOT_UNIT_FLANKED");
     check(f.data.unit_moved.Empty() && f.a_moves.Empty() && f.b_moves.Empty() &&
           f.relations.war.Empty() && f.relations.peace.Empty(), "released handlers");
+}
+
+void native_adjacency(Simulation::Test::DefinitionContext& catalog) {
+    Fixture f;
+    GameCore::Map::Instance live{f.map, f.world};
+    catalog.game.map_instance = &live;
+    f.game.map_instance = &live;
+    f.processor.players[0].valid = true;
+    f.game.player_to_index[0] = f.game.player_to_id[0] = f.game.players[0].id = 0;
+    auto& units = f.grants.State(0);
+    auto& a = *units.AddUnitSlot();
+    auto& b = *units.AddUnitSlot();
+    a.operations.location = b.operations.location = {0, 6};
+    Simulation::Modifiers::Events::Objects objects{f.cities, f.yields, {}};
+    Simulation::Modifiers::EffectBindings bindings;
+    bindings.objects = &objects;
+    GameEffects::Instance effects{objects.pool, std::move(bindings)};
+    auto& system = effects.GetRequirementSystem();
+    const auto context = objects.MakeObject(&a), subject = objects.MakeObject(&b);
+    using Adjacent = GameEffects::Requirements::PlotAdjacentToOwner;
+    const auto type = GameCore::Utilities::MakeHash(Adjacent::GetTypeName());
+    check(system.library.GetRequirementFactoryByType(type) && !system.GetRequirementFactoryByType(type),
+          "default native adjacency factory without plot services");
+    auto make = [&](const char* id, bool extended) {
+        auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>(id, type);
+        def->arguments.emplace_back("MinDistance", "0");
+        if (extended) def->arguments.emplace_back("MaxDistance", "2");
+        system.AddRequirementDefinition(def);
+        return std::dynamic_pointer_cast<Adjacent>(system.GetRequirement(context, subject, id));
+    };
+    auto adjacent = make("ADJACENT_UNIT_REQUIREMENT", false);
+    auto aura = make("AOE_REQUIRES_OWNER_ADJACENCY", true);
+    check(adjacent && aura && adjacent != aura && adjacent->IsMet() && aura->IsMet() &&
+          system.GetRequirement(context, subject, "ADJACENT_UNIT_REQUIREMENT") == adjacent,
+          "distinct stock definitions and shared same-tile requirement");
+    auto move = [&](PlotUnit& unit, PlotCoord to) {
+        const auto from = std::exchange(unit.operations.location, to);
+        f.game.GetSignals().unit_moved.Emit(&unit, from, to);
+    };
+    move(b, {15, 6});
+    check(adjacent->IsMet() && aura->IsMet(), "wrapped map distance one");
+    move(a, {1, 6});
+    check(!adjacent->IsMet() && aura->IsMet(), "context moves to distance two");
+    move(b, {14, 6});
+    check(!adjacent->IsMet() && !aura->IsMet(), "subject moves beyond both limits");
+    move(a, {15, 6});
+    check(adjacent->IsMet() && aura->IsMet(), "both limits restored");
+    auto invalid = system.GetRequirement(context, objects.MakeObject(&f.game.players[0]), "ADJACENT_UNIT_REQUIREMENT");
+    check(invalid && invalid->GetState() == GameEffects::NeverMet, "missing plot interface");
+    invalid.reset();
+    adjacent.reset();
+    aura.reset();
+    move(b, {8, 6});
+    check(system.GetAllRequirements().empty(), "movement listeners release both units");
+    catalog.game.map_instance = nullptr;
+}
+
+// tests/plot_adjacency.py supplies unit components, positions and references.
+// The expected states stay with the caller.
+void captured_adjacency(const char* database) {
+    sqlite3* raw = nullptr;
+    const auto status = sqlite3_open_v2(database, &raw, 1, nullptr);
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    check(!status, "open XP2 gameplay database");
+    Simulation::Test::ConstructionFixture f;
+    GameCore::Map::IInstance grid{106, 66, true, false};
+    f.game.map = &grid;
+    GameCore::Map::Improvement::Yields plots{grid, f.defs};
+    GameCore::Map::Improvement::Builder builder{f.cities, plots};
+    Simulation::Wonders::World land{builder};
+    GameCore::Map::Instance map{grid, land};
+    f.game.map_instance = &map;
+    auto catalog = std::make_unique<Simulation::Test::DefinitionContext>(f.game);
+    catalog->context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    Simulation::Modifiers::Events::Objects objects{f.cities, plots, {}};
+    Simulation::Modifiers::EffectBindings bindings;
+    bindings.objects = &objects;
+    GameEffects::Instance effects{objects.pool, std::move(bindings)};
+    auto& system = effects.GetRequirementSystem();
+    Simulation::Modifiers::Objects held;
+    for (int i = 0; i < 1199; ++i) {
+        int key, owner, subtype, x, y;
+        unsigned id, value;
+        check(bool(std::cin >> key >> owner >> id >> subtype >> value >> x >> y), "unit manifest");
+        f.processor.players[owner].valid = true;
+        f.game.player_to_index[owner] = f.game.player_to_id[owner] = f.game.players[owner].id = owner;
+        auto& unit = f.grants.State(owner).units.try_emplace(id, owner, 0, id).first->second;
+        unit.operations.location = {x, y};
+        objects.pool.SetNextInstanceId(key);
+        auto object = objects.MakeObject(&unit, subtype, value);
+        check(object->GetInstanceId() == key && objects.pool.FindObject(key) == object, "archive object identity");
+        held.push_back(object);
+    }
+    std::vector<Leaf> leaves;
+    for (int i = 0; i < 4806; ++i) {
+        std::string name;
+        int context, subject;
+        check(bool(std::cin >> name >> context >> subject), "requirement manifest");
+        auto leaf = system.GetRequirement(objects.pool.FindObject(context), objects.pool.FindObject(subject), name);
+        check(dynamic_cast<GameEffects::Requirements::PlotAdjacentToOwner*>(leaf.get()), "stock adjacency factory");
+        std::cout.put(char(leaf->GetState()));
+        leaves.push_back(leaf);
+    }
+    check(system.GetAllRequirements().size() == leaves.size(), "distinct archived requirements");
 }
 
 void distance() {
@@ -451,7 +566,11 @@ void test_constructors() {
 
 } // namespace
 
-int main() try {
+int main(int argc, char** argv) try {
+    if (argc == 2) {
+        captured_adjacency(argv[1]);
+        return 0;
+    }
     auto catalog = std::make_unique<Simulation::Test::DefinitionContext>();
     catalog->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     auto district = std::make_unique<GameCore::Definition::District>();
@@ -461,6 +580,7 @@ int main() try {
         .push_back(std::move(district));
     test_constructors();
     registration();
+    native_adjacency(*catalog);
     distance();
     war_distance();
     territory();

@@ -35,7 +35,8 @@
 
 namespace Simulation::Requirements {
 
-using PhysicalRequirements = NativeRequirements<GameEffects::Requirements::PlotIsLake,
+using PhysicalRequirements = NativeRequirements<GameEffects::Requirements::PlotAdjacentToOwner,
+    GameEffects::Requirements::PlotIsLake,
     GameEffects::Requirements::PlotIsCoastalLand, GameEffects::Requirements::PlotDistrictIsDefended>;
 
 void RegisterPhysicalRequirements(GameEffects::RequirementLibrary& library) {
@@ -110,7 +111,7 @@ void PlotConditions::RegisterPlotYieldRequirements(GameEffects::RequirementSyste
     for (const auto name : {
         PlotAdjacentBuildingTypeMatches::GetTypeName(), PlotAdjacentDistrictTypeMatches::GetTypeName(),
         PlotAdjacentFeatureTypeMatches::GetTypeName(), PlotAdjacentImprovementTypeMatches::GetTypeName(),
-        PlotAdjacentToCoast::GetTypeName(), PlotAdjacentToOwner::GetTypeName(), PlotAdjacentToRiver::GetTypeName(),
+        PlotAdjacentToCoast::GetTypeName(), PlotAdjacentToRiver::GetTypeName(),
         PlotAdjacentToWonder::GetTypeName(), PlotFeatureTagMatches::GetTypeName(), PlotFeatureTypeMatches::GetTypeName(),
         PlotHasAnyFeature::GetTypeName(), PlotHasAnyImprovement::GetTypeName(), PlotHasAnyResource::GetTypeName(),
         PlotImprovementTypeMatches::GetTypeName(), PlotImprovedResourceClassTypeMatches::GetTypeName(),

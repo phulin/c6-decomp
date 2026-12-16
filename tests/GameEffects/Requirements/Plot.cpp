@@ -532,7 +532,8 @@ void stock_plot_yields() {
         auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>(id, MakeHash(type));
         def->arguments = std::move(args);
         def->inverse = inverse;
-        check(requirements.GetRequirementFactoryByType(def->type), "registered stock plot requirement");
+        check(requirements.GetRequirementFactoryByType(def->type) ||
+              requirements.library.GetRequirementFactoryByType(def->type), "registered stock plot requirement");
         requirements.AddRequirementDefinition(def);
     };
     auto set = [&](const char* id, std::vector<std::string> members) {

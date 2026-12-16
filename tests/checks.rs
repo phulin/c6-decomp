@@ -320,6 +320,16 @@ cpp_checks!(plot_requirements);
 cpp_checks!(requirement_types);
 cpp_checks!(scenario_requirements);
 cpp_checks!(plot_unit_requirements);
+
+#[test]
+#[ignore = "Requires checkpoint 203 and the Linux gameplay catalog"]
+fn captured_plot_adjacency() {
+    run(Command::new("python3")
+        .arg("-B")
+        .arg("tests/plot_adjacency.py")
+        .arg(build().join("check_plot_unit_requirements")));
+}
+
 cpp_checks!(unit_requirements);
 cpp_checks!(continent_requirements);
 cpp_checks!(standing_requirements);

@@ -1,3 +1,8 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -64,8 +69,16 @@ bool PlotPairRequirement::BothFixed() const {
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x253f490
-PlotAdjacentToOwner::PlotAdjacentToOwner(Simulation::Requirements::PlotConditions& data)
-    : Simulation::Requirements::PlotPairRequirement(data) {}
+PlotAdjacentToOwner::PlotAdjacentToOwner() = default;
+
+// Linux XP2 RVA 0x238c130
+// Linux XP2 RVA 0x238c1b0
+PlotAdjacentToOwner::~PlotAdjacentToOwner() {
+    m_OnContextMovedEventHandle.Unsubscribe();
+    m_OnSubjectMovedEventHandle.Unsubscribe();
+}
+
+PlotAdjacentToOwner::PlotAdjacentToOwner(Simulation::Requirements::PlotConditions& data) : data_(&data) {}
 
 // Linux XP2 RVA 0x25d4310
 PlotAdjacentToOwnerAtWar::PlotAdjacentToOwnerAtWar(Simulation::Requirements::PlotConditions& data)
@@ -112,31 +125,92 @@ PlotNearbyFriendlyUnitTagMatches::PlotNearbyFriendlyUnitTagMatches(Simulation::R
 PlotUnitFlanked::PlotUnitFlanked(Simulation::Requirements::PlotConditions& data)
     : Simulation::Requirements::PlotLeaf(data) {}
 
-// Linux XP2 RVA 0x238bdf0
 bool PlotAdjacentToOwner::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    if (!data_) return false;
     ArgumentProcessor args(p.definition->GetArguments(), std::const_pointer_cast<IModifierObject>(p.context));
-    maximum_ = GameCore::FixedPoint::AsInt(args.GetNumericValue("MaxDistance", 256));
-    minimum_ = GameCore::FixedPoint::AsInt(args.GetNumericValue("MinDistance", 256));
+    m_MaxDistance = GameCore::FixedPoint::AsInt(args.GetNumericValue("MaxDistance", 256));
+    m_MinDistance = GameCore::FixedPoint::AsInt(args.GetNumericValue("MinDistance", 256));
     events_.Clear();
-    if (data_.HasPlot(GetContext()) && data_.HasPlot(GetSubject()) && data_.unit && data_.subject.unit_moves) {
+    if (data_->HasPlot(GetContext()) && data_->HasPlot(GetSubject()) && data_->unit && data_->subject.unit_moves) {
         for (const auto& object : {GetContext(), GetSubject()}) {
-            if (!data_.unit(object)) continue;
-            if (auto* moved = data_.subject.unit_moves(object))
+            if (!data_->unit(object)) continue;
+            if (auto* moved = data_->subject.unit_moves(object))
                 events_.handles.push_back(moved->Subscribe(
-                    // Linux XP2 RVA 0x2405e60
                     [this] { Invalidate(); }));
         }
     }
     return true;
 }
 
+namespace {
+// WhenUnitMoves returns a weak disconnector in the simulator. Keep its
+// endpoint alive for the native handle, even if the game shuts down first.
+struct UnitMovementSubscription final : GameCore::Message::ISignal {
+    Simulation::Requirements::Unsubscribe disconnect;
+    bool Unsubscribe(GameCore::Message::Handle& handle) override {
+        if (!handle.clear()) return false;
+        disconnect();
+        return true;
+    }
+};
+} // namespace
+
+// Linux XP2 RVA 0x238bdf0
+bool PlotAdjacentToOwner::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_MaxDistance = GameCore::FixedPoint::AsInt(args.GetNumericValue("MaxDistance", 256));
+    m_MinDistance = GameCore::FixedPoint::AsInt(args.GetNumericValue("MinDistance", 256));
+    const auto* context = parameters.Context->QueryInterface<IPlotInterface>();
+    const auto* subject = parameters.Subject->QueryInterface<IPlotInterface>();
+    if (!context || !subject) return true;
+    const auto* first = parameters.Context->TryQueryInterface<IUnitInterface>();
+    const auto* second = parameters.Subject->TryQueryInterface<IUnitInterface>();
+    // Linux XP2 RVA 0x2405e60
+    auto moved = [this](const GameCore::Unit::Instance&, Simulation::PlotCoord, Simulation::PlotCoord) {
+        Invalidate();
+    };
+    const auto listen = [&](const IUnitInterface* unit, std::shared_ptr<GameCore::Message::ISignal>& endpoint,
+                            GameCore::Message::Handle& handle) {
+        if (!unit || !unit->GetUnit()) return;
+        auto subscription = std::make_shared<UnitMovementSubscription>();
+        subscription->disconnect = parameters.GameEffects.GetGameEventHandler().WhenUnitMoves(
+            unit->GetUnitComponentId(), moved);
+        handle.Unsubscribe();
+        endpoint = subscription;
+        handle = GameCore::Message::Handle(reinterpret_cast<std::uintptr_t>(endpoint.get()), endpoint.get());
+    };
+    listen(first, context_signal_, m_OnContextMovedEventHandle);
+    listen(second, subject_signal_, m_OnSubjectMovedEventHandle);
+    return true;
+}
+
 // Linux XP2 RVA 0x238c1d0
 GameEffects::RequirementState PlotAdjacentToOwner::Test() {
-    if (!data_.HasPlot(GetContext()) || !data_.HasPlot(GetSubject())) return GameEffects::RequirementState::NeverMet;
-    const auto a = data_.Location(GetContext()), b = data_.Location(GetSubject());
-    const bool match = a.IsValid() && b.IsValid() && InRange(a, b);
-    if (BothFixed()) return match ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
-    return match ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+    bool match = false;
+    bool fixed;
+    if (data_) {
+        if (!data_->HasPlot(GetContext()) || !data_->HasPlot(GetSubject())) return RequirementState::NeverMet;
+        const auto a = data_->Location(GetContext()), b = data_->Location(GetSubject());
+        if (a.IsValid() && b.IsValid()) {
+            const auto distance = data_->terrain.world.build.yields.map.GetPlotDistance(a, b);
+            match = m_MinDistance <= distance && distance <= m_MaxDistance;
+        }
+        fixed = data_->Fixed(GetContext()) && data_->Fixed(GetSubject());
+    } else {
+        const auto* context = std::const_pointer_cast<IModifierObject>(GetContext())->QueryInterface<IPlotInterface>();
+        const auto* subject = std::const_pointer_cast<IModifierObject>(GetSubject())->QueryInterface<IPlotInterface>();
+        if (!context || !subject) return RequirementState::NeverMet;
+        const auto a = context->GetPlotLocation(), b = subject->GetPlotLocation();
+        if (a.IsValid() && b.IsValid()) {
+            if (const auto* map = GameCore::Context::Globals::GetMap()) {
+                const auto distance = map->GetPlotDistance(a, b);
+                match = m_MinDistance <= distance && distance <= m_MaxDistance;
+            }
+        }
+        fixed = context->IsFixedLocation() && subject->IsFixedLocation();
+    }
+    if (fixed) return match ? RequirementState::AlwaysMet : RequirementState::NeverMet;
+    return match ? RequirementState::Met : RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c4fa0
@@ -656,7 +730,7 @@ void PlotUnitFlanked::OnUnitMoved() {
 }
 
 // Linux XP2 RVA 0x238bdd0
-std::string_view PlotAdjacentToOwner::GetTypeName() { return "REQUIREMENT_PLOT_ADJACENT_TO_OWNER"; }
+const char* PlotAdjacentToOwner::GetTypeName() { return "REQUIREMENT_PLOT_ADJACENT_TO_OWNER"; }
 
 // Linux XP2 RVA 0x23c4ae0
 std::string_view PlotAdjacentFriendlyTerritory::GetTypeName() { return "REQUIREMENT_PLOT_ADJACENT_FRIENDLY_TERRITORY"; }

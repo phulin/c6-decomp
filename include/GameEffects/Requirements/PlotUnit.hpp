@@ -29,16 +29,24 @@ protected:
 
 namespace GameEffects::Requirements {
 
-// Linux XP2 RVA 0x238c130
-// Linux XP2 RVA 0x238c1b0
-struct PlotAdjacentToOwner final : Simulation::Requirements::PlotPairRequirement {
-    explicit PlotAdjacentToOwner(Simulation::Requirements::PlotConditions& data);
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+struct PlotAdjacentToOwner final : SimpleRequirement {
+    PlotAdjacentToOwner();
+    ~PlotAdjacentToOwner() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool OnInitialize(const RequirementParameters&) override;
     GameEffects::RequirementState Test() override;
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    explicit PlotAdjacentToOwner(Simulation::Requirements::PlotConditions&);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+
+private:
+    int m_MinDistance = 1, m_MaxDistance = 1;
+    // Retain the simulator signal endpoints if the instance dies before its leaves.
+    std::shared_ptr<GameCore::Message::ISignal> context_signal_, subject_signal_;
+    GameCore::Message::Handle m_OnContextMovedEventHandle, m_OnSubjectMovedEventHandle;
+    Simulation::Requirements::PlotConditions* data_ = nullptr;
+    Simulation::Requirements::PlotSubscriptions events_;
 };
 
 // Linux XP2 RVA 0x23c52d0

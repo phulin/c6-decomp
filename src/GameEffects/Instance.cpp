@@ -165,6 +165,17 @@ Instance::Instance(ObjectPool& pool, Simulation::Modifiers::EffectBindings bindi
                          const Simulation::PlotCoord& to) {
                 if (unit) conditions->unit_moved.Emit(*unit, from, to);
             }));
+    } else if (bindings_.objects) {
+        auto& game = bindings_.objects->world.grants.game;
+        if (game.signals) {
+            auto movement = std::make_shared<Simulation::Modifiers::GameEventHandler::Movement>();
+            events_.BindMovement(*movement);
+            events_.Listen(game.GetSignals().unit_moved.Subscribe(
+                [movement](GameCore::Unit::Instance* unit, const Simulation::PlotCoord& from,
+                           const Simulation::PlotCoord& to) {
+                    if (unit) movement->Emit(*unit, from, to);
+                }));
+        }
     }
     if (auto* cities = bindings_.cities) {
         if (!cities->plot_modifiers) cities->plot_modifiers = std::make_shared<PlotYields>(nullptr);
