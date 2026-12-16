@@ -130,7 +130,7 @@ void live_tourism() {
         cities.grants.State(1).religion).first->second;
     Tourism::City city{record, rules};
     record.EditCulture().ChangeTourismFromGreenEnergyModifier(100);
-    record.turn.power.free_q8 = 100 * 256;
+    record.turn.power.m_xFreePower.raw = 100 * 256;
     Tourism::Player home{0}, away{1, {&city, 1}};
     f.data.tourism = {&home, &away};
     GameEffects::Requirements::PlayerTourismLead lead(f.players, f.data);

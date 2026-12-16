@@ -28,7 +28,9 @@ void check(bool ok, const char* message) {
 }
 
 GameCore::City::Power demand(Int amount) {
-    return {.required_q8 = amount, .required_from_modifiers_q8 = amount};
+    GameCore::City::Power power;
+    power.m_xRequiredPowerTotal.raw = power.m_xRequiredPowerFromModifiers.raw = amount;
+    return power;
 }
 
 struct Grid {
@@ -77,32 +79,32 @@ void sources() {
     const GameCore::Player::Religion owner{0};
     GameCore::City::Instance city{home, owner};
     auto& power = city.EditPower();
-    power.required_from_modifiers_q8 = 2 * unit;
+    power.m_xRequiredPowerFromModifiers.raw = 2 * unit;
     int signals = 0;
     city.turn.power_rules.signal = [&](bool) { ++signals; };
     power.ChangeFreePower(GameCore::FixedPoint::FromRaw(0), GameCore::FreePowerSourceTypes(3), site);
     power.ChangeFreePower(GameCore::FixedPoint::FromRaw(-2), GameCore::FreePowerSourceTypes(3), site);
-    check(power.free_sources == std::vector<GameCore::City::FreePowerSource>{{0, 3, 1, site}}, "new negative entry has count one");
+    check(power.free_sources == eastl::vector<GameCore::City::FreePowerSource>{{0, 3, 1, site}}, "new negative entry has count one");
     power.ChangeFreePower(GameCore::FixedPoint::FromRaw(7), GameCore::FreePowerSourceTypes(3), site);
     power.ChangeFreePower(GameCore::FixedPoint::FromRaw(5), GameCore::FreePowerSourceTypes(3), other);
     power.ChangeFreePower(GameCore::FixedPoint::FromRaw(-8), GameCore::FreePowerSourceTypes(3), site);
-    check(power.free_q8 == 4 && power.free_sources == std::vector<GameCore::City::FreePowerSource>{{0, 3, 1, site}, {5, 3, 1, other}},
+    check(power.m_xFreePower.raw == 4 && power.free_sources == eastl::vector<GameCore::City::FreePowerSource>{{0, 3, 1, site}, {5, 3, 1, other}},
           "independent free power floors");
     power.ChangeFreePower(GameCore::FixedPoint::FromRaw(-1), GameCore::FreePowerSourceTypes(3), site);
     power.ChangeFreePower(GameCore::FixedPoint::FromRaw(-1), GameCore::FreePowerSourceTypes(3), site);
     check(power.free_sources.front().count == 0 && signals == 6, "count floor, one recalculation per change");
 
-    power.temporary_q8 = 19;
+    power.m_xTemporaryPower.raw = 19;
     power.temporary_sources.push_back(temporary);
     power.generated_sources.push_back(generated);
     power.ResetTemporaryPower();
-    check(!power.temporary_q8 && power.temporary_sources == std::vector<GameCore::City::TemporaryPowerSource>{{0, 2, home}}
-          && power.generated_sources == std::vector<GameCore::City::GeneratedPowerSource>{{0, 1, 0, nearby, other}}
-          && power.free_q8 == 2 && power.required_q8 == 512 && signals == 6, "reset retains source keys");
+    check(!power.m_xTemporaryPower.raw && power.temporary_sources == eastl::vector<GameCore::City::TemporaryPowerSource>{{0, 2, home}}
+          && power.generated_sources == eastl::vector<GameCore::City::GeneratedPowerSource>{{0, 1, 0, nearby, other}}
+          && power.m_xFreePower.raw == 2 && power.m_xRequiredPowerTotal.raw == 512 && signals == 6, "reset retains source keys");
     power.InitializeLists();
     check(power.free_sources.empty() && power.free_sources.capacity() >= 5 && power.temporary_sources.empty()
-          && power.generated_sources.empty() && power.sources.empty() && power.required_q8 == 512
-          && power.free_q8 == 2, "initialization clears only lists");
+          && power.generated_sources.empty() && power.sources.empty() && power.m_xRequiredPowerTotal.raw == 512
+          && power.m_xFreePower.raw == 2, "initialization clears only lists");
 }
 
 template<class T, class Matches>
@@ -136,7 +138,7 @@ void power_snapshot() {
     const GameCore::Player::Religion owner{0};
     GameCore::City::Instance city{home, owner};
     auto& power = city.EditPower();
-    power.required_from_modifiers_q8 = 2 * unit;
+    power.m_xRequiredPowerFromModifiers.raw = 2 * unit;
     const PowerCity target{home, 2, power, {city.buildings, city.queue, city.turn.power_rules}};
     const PowerNetwork network{0, climate, {&target, 1}};
     const auto& context = target.context;
@@ -228,14 +230,14 @@ void generation() {
     power.ChangeGeneratedPower(1, 2, unit, {1, UINT32_MAX}, site);
     check(power.generated_sources.empty(), "generation rejects zero and invalid components");
     power.ChangeGeneratedPower(-3, 2, -5, home, invalid);
-    check(power.generated_sources == std::vector<GameCore::City::GeneratedPowerSource>{{0, 2, -5, home, invalid}},
+    check(power.generated_sources == eastl::vector<GameCore::City::GeneratedPowerSource>{{0, 2, -5, home, invalid}},
           "only temporary power checks coordinates, new fuel is signed");
     power.ChangeGeneratedPower(31, 2, 1, home, invalid);
     power.ChangeGeneratedPower(-1, 2, 3, home, invalid);
     power.ChangeGeneratedPower(1, 2, 4, home, site);
     power.ChangeGeneratedPower(2, 2, 6, nearby, site);
     power.ChangeGeneratedPower(3, 1, 9, nearby, site);
-    check(power.generated_sources == std::vector<GameCore::City::GeneratedPowerSource>{
+    check(power.generated_sources == eastl::vector<GameCore::City::GeneratedPowerSource>{
               {30, 2, 3, home, invalid}, {1, 2, 4, home, site}, {2, 2, 6, nearby, site}, {3, 1, 9, nearby, site}},
           "generated power groups by resource, recipient and plant");
     power.ChangeGeneratedPower(std::numeric_limits<Int>::max(), 2, -5, home, site);
@@ -249,7 +251,7 @@ void temporary() {
     std::string order;
     grid.rules.signal = [&](bool first) {
         if (order.empty()) {
-            check(first && grid.local.generated_sources == std::vector<GameCore::City::GeneratedPowerSource>{{3, 0, unit, nearby, site}},
+            check(first && grid.local.generated_sources == eastl::vector<GameCore::City::GeneratedPowerSource>{{3, 0, unit, nearby, site}},
                   "generator updated before recalculation");
         }
         order += 'R';
@@ -265,16 +267,16 @@ void temporary() {
     change(1, {-1, 0}, site);
     change(1, {0, UINT32_MAX}, site);
     change(0, home, site);
-    check(!power.temporary_q8 && order.empty() && power.temporary_sources.empty(), "temporary guards");
+    check(!power.m_xTemporaryPower.raw && order.empty() && power.temporary_sources.empty(), "temporary guards");
     change(3, home, site);
     change(7, home, other);
     change(-8, home, site);
     change(5, {0, 88}, site);
     change(-10, {0, 89}, site);
-    check(order == "RSRSRSRSRS" && !power.temporary_q8 && power.temporary_sources ==
-          std::vector<GameCore::City::TemporaryPowerSource>{{2, 0, home}, {5, 0, {0, 88}}, {0, 0, {0, 89}}},
+    check(order == "RSRSRSRSRS" && !power.m_xTemporaryPower.raw && power.temporary_sources ==
+          eastl::vector<GameCore::City::TemporaryPowerSource>{{2, 0, home}, {5, 0, {0, 88}}, {0, 0, {0, 89}}},
           "temporary totals ignore plant plot and survive a missing generator");
-    check(grid.local.generated_sources == std::vector<GameCore::City::GeneratedPowerSource>{
+    check(grid.local.generated_sources == eastl::vector<GameCore::City::GeneratedPowerSource>{
               {0, 0, 512, nearby, site}, {7, 0, 256, nearby, other}}, "generation records keep separate plants");
 }
 
@@ -282,8 +284,8 @@ void notifications() {
     Grid grid;
     auto& target = grid.cities[1];
     auto& power = target.power;
-    power.free_q8 = 129;
-    power.temporary_q8 = 127;
+    power.m_xFreePower.raw = 129;
+    power.m_xTemporaryPower.raw = 127;
     int sends = 0;
     grid.network.notify = [&](WorkerCityID id, Int required, Int supplied) {
         check(id == home && required == 2 && supplied == 1 &&
@@ -296,7 +298,7 @@ void notifications() {
         power.CheckNotifications(target, grid.network);
     }
     grid.network.turn = 30;
-    power.temporary_q8 = 512;
+    power.m_xTemporaryPower.raw = 512;
     power.CheckNotifications(target, grid.network);
     check(sends == 2 && power.last_notification_turn == 20, "ten-turn interval, missing game, powered city");
 }
@@ -337,16 +339,16 @@ void conversion() {
     grid.effects.amount_changed = [](Int, auto, Int) { throw std::runtime_error("unexpected resource change"); };
     for (Int id : {-1, 2, 3, 4, 5}) {
         const auto r = convert(id, 14);
-        check(!r.consumed && !r.generated_q8 && r.surplus_q8 == 14 && !power.temporary_q8,
+        check(!r.consumed && !r.generated_q8 && r.surplus_q8 == 14 && !power.m_xTemporaryPower.raw,
               "bad resource, missing consumption, no output or no climate join");
     }
     const ProjectPower projects[]{{1, 0, true}};
     grid.rules.projects = projects;
     grid.neighbor_queue.entries.push_back({{ProductionKind::project, 1}});
-    check(convert(0, 20).surplus_q8 == 20 && !power.temporary_q8, "powered project skips even free surplus");
+    check(convert(0, 20).surplus_q8 == 20 && !power.m_xTemporaryPower.raw, "powered project skips even free surplus");
     grid.neighbor_queue.entries.clear();
     auto r = convert(0, 267);
-    check(!r.consumed && !r.generated_q8 && r.surplus_q8 == 11 && power.temporary_q8 == unit
+    check(!r.consumed && !r.generated_q8 && r.surplus_q8 == 11 && power.m_xTemporaryPower.raw == unit
           && grid.local.generated_sources[0].fuel_q8 == 0, "carry alone supplies city");
     check(convert(0, 40).surplus_q8 == 40, "fully powered city preserves carry");
 
@@ -390,7 +392,7 @@ void conversion() {
           "negative carry discarded and truncated quotient leaves a fractional deficit");
     power = demand(4);
     r = convert(0, 0);
-    check(r.consumed == 1 && r.surplus_q8 == 1020 && power.temporary_q8 == 4, "Q8 ceiling boundary");
+    check(r.consumed == 1 && r.surplus_q8 == 1020 && power.m_xTemporaryPower.raw == 4, "Q8 ceiling boundary");
 }
 
 void changed_demand() {
@@ -402,21 +404,21 @@ void changed_demand() {
                                                                grid.network, grid.effects);
     };
     grid.network.signal = [&](WorkerCityID, Int) {
-        if (grid.neighbor.temporary_q8 == 128) grid.neighbor.required_q8 = 4 * unit + 128;
+        if (grid.neighbor.m_xTemporaryPower.raw == 128) grid.neighbor.m_xRequiredPowerTotal.raw = 4 * unit + 128;
     };
     grid.effects.amount_changed = [&](Int, auto, Int delta) {
         check(delta == -1, "demand sampled again after carry is applied");
-        grid.neighbor.required_q8 = unit;
+        grid.neighbor.m_xRequiredPowerTotal.raw = unit;
     };
     auto result = convert(128);
     check(result.consumed == 1 && result.generated_q8 == 4 * unit && result.surplus_q8 == 896
-          && grid.neighbor.temporary_q8 == unit, "delivery rechecks shortage after stock callbacks");
+          && grid.neighbor.m_xTemporaryPower.raw == unit, "delivery rechecks shortage after stock callbacks");
     grid.neighbor = demand(unit);
     grid.stock.ChangeReservedResourceAmount(0, 5);
     grid.effects.amount_changed = {};
     result = convert(0);
     check(result.consumed == -1 && result.generated_q8 == -4 * unit && !result.surplus_q8
-          && grid.stock.GetResourceAmount(0, owned, false) == 5 && !grid.neighbor.temporary_q8
+          && grid.stock.GetResourceAmount(0, owned, false) == 5 && !grid.neighbor.m_xTemporaryPower.raw
           && grid.climate.consumed[0].amount_q8 == unit, "direct conversion preserves signed over-reservation");
 }
 
@@ -509,9 +511,9 @@ void regional() {
     };
     grid.stock.SupplementCityPowerWithResources(network, grid.effects);
     check(trace == "[DHNEDER]F!", "generator first, carry, new debit, report, notification");
-    check(grid.local.generated_sources == std::vector<GameCore::City::GeneratedPowerSource>{
+    check(grid.local.generated_sources == eastl::vector<GameCore::City::GeneratedPowerSource>{
               {512, 0, 256, home, site}, {256, 0, 0, nearby, site}, {768, 0, 256, edge, site}}
-          && !grid.last.temporary_q8, "wrapped distance from plant includes extended boundary");
+          && !grid.last.m_xTemporaryPower.raw, "wrapped distance from plant includes extended boundary");
     trace.clear();
     network.visible = [](PlotCoord) { return false; };
     grid.stock.SupplementCityPowerWithResources(network, grid.effects);
@@ -532,45 +534,45 @@ void filters() {
         grid.stock.SupplementCityPowerWithResources(network, grid.effects);
     };
     for (auto& city : grid.cities) {
-        city.power.temporary_q8 = 90;
-        city.power.free_q8 = city.power.required_q8;
+        city.power.m_xTemporaryPower.raw = 90;
+        city.power.m_xFreePower.raw = city.power.m_xRequiredPowerTotal.raw;
     }
     pass();
-    check(events.empty() && !grid.local.temporary_q8 && !grid.last.temporary_q8, "all powered early return after reset");
-    grid.last.free_q8 = 0;
+    check(events.empty() && !grid.local.m_xTemporaryPower.raw && !grid.last.m_xTemporaryPower.raw, "all powered early return after reset");
+    grid.last.m_xFreePower.raw = 0;
     grid.stock.ChangeReservedResourceAmount(0, 5);
     grid.stock.Stock()[0].amounts[1] = 3;
     for (int id : {2, 3, 4}) grid.stock.Stock()[id].amounts[0] = 3;
     pass();
     check(events == "[]", "no valid owned fuel still opens the change block");
     grid.stock.ChangeReservedResourceAmount(0, -5);
-    grid.local.free_q8 = 0;
+    grid.local.m_xFreePower.raw = 0;
     grid.plant.entries[0].pillaged = true;
     pass();
-    check(events == "[]0" && !grid.local.temporary_q8, "eligible fuel is reported even without a usable building");
+    check(events == "[]0" && !grid.local.m_xTemporaryPower.raw, "eligible fuel is reported even without a usable building");
     grid.plant.entries[0].pillaged = false;
     network.map = nullptr;
     pass();
-    check(!grid.local.temporary_q8, "missing map");
+    check(!grid.local.m_xTemporaryPower.raw, "missing map");
     network.map = &grid.map;
     grid.plant.SetBuildingLocation(0, 77);
     pass();
-    check(!grid.local.temporary_q8, "missing plot");
+    check(!grid.local.m_xTemporaryPower.raw, "missing plot");
     grid.plant.SetBuildingLocation(0, 0);
     network.district = [](Int) { return nullptr; };
     pass();
-    check(!grid.local.temporary_q8, "missing district");
+    check(!grid.local.m_xTemporaryPower.raw, "missing district");
     grid.district.range = 10;
     network.district = [&](Int) { return &grid.district; };
     grid.plants[0].regional_range = 0;
     pass();
-    check(grid.local.temporary_q8 == 512 && !grid.last.temporary_q8, "zero base range excludes regional conversion");
+    check(grid.local.m_xTemporaryPower.raw == 512 && !grid.last.m_xTemporaryPower.raw, "zero base range excludes regional conversion");
     grid.plants[0].regional_range = 1;
     grid.climate.definitions[1].power = 6;
     grid.last = demand(6 * unit);
     grid.stock.Stock()[1].amounts[0] = 1;
     pass();
-    check(events == "[]1" && grid.last.temporary_q8 == 6 * unit && grid.local.temporary_sources.back().resource == 1
+    check(events == "[]1" && grid.last.m_xTemporaryPower.raw == 6 * unit && grid.local.temporary_sources.back().resource == 1
           && grid.stock.GetResourceAmount(0, owned) == 3 && !grid.stock.GetResourceAmount(1, owned),
           "higher output precedes building order, then fall back to second fuel after depletion");
 }
@@ -598,7 +600,7 @@ void maintenance() {
     grid.effects.consume_for_building = [&](Int, Int amount) { overridden += amount; };
     stock.DoTurnResourceMaintenance(costs, grid.effects, &grid.network);
     check(overridden == 2 && !stock.GetPowerResourceDemandPerTurn(0) && grid.climate.co2_by_usage[0] == 36
-          && !grid.local.temporary_q8 && grid.local.generated_sources[0].fuel_q8 == 0,
+          && !grid.local.m_xTemporaryPower.raw && grid.local.generated_sources[0].fuel_q8 == 0,
           "explicit building consumption hook takes precedence, no stale generation");
     stock.ChangePowerResourceDemandPerTurn(0, 1);
     stock.DoTurnResourceMaintenance({});

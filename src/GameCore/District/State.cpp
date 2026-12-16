@@ -228,7 +228,7 @@ int Instance::GetWithinOneHexEspionageDefenseBonus() const { return m_iWithinOne
 const ::Data::TypedVariantMap& Instance::GetDynamicProperties() const { return m_kProperties.m_value; }
 
 // Linux XP2 RVA 0x291cb30
-void Combat::Initialize(Simulation::DistrictWork* district) {
+void Combat::Initialize(Instance* district) {
     parent = district;
 }
 
@@ -277,7 +277,7 @@ void DistrictWork::Initialize(std::size_t yield_count, std::size_t person_classe
         combat->city_center = false;
     }
     SetPillaged(false);
-    if (defenses) defenses->Initialize(this);
+    if (defenses) defenses->Initialize(native);
 }
 
 // Linux XP2 RVA 0x21a36c0

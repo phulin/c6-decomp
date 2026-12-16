@@ -292,9 +292,9 @@ Instance::Instance(Simulation::WorkerCityID key, const GameCore::Player::Religio
                                  rules ? rules->defs.districts.size() : sizes.districts,
                                  rules ? rules->defs.terrains.size() : 0});
     EditGrowth().Initialize(*this);
-    turn_manager.Initialize(*this);
+    turn_manager.Initialize(this);
     if (signals) events.Initialize(*this, *signals);
-    EditCombat().Initialize(*this);
+    EditCombat().Initialize(this);
     EditTrade().Initialize(this, Simulation::FoundCity::Id(context.yield_count));
     EditCitizens().Initialize(this, context.yield_count);
     EditCulture().Initialize(*this);
@@ -305,7 +305,7 @@ Instance::Instance(Simulation::WorkerCityID key, const GameCore::Player::Religio
     EditBuildings().Initialize(*this, sizes.buildings, context.prerequisites);
     EditReligion().Initialize(view);
     EditCulturalIdentity().Initialize(context.loyalty);
-    EditPower().Initialize(*this);
+    EditPower().Initialize(this);
     SubscribeToSignals(signals);
     archive.getHeader().SetPriority(2);
     archive.debug_full_payload_delta_union = true;

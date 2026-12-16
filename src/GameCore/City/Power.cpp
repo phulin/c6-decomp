@@ -80,7 +80,7 @@ void Power::InitializeLists() {
 
 // Linux XP2 RVA 0x28bf570
 void Power::ResetTemporaryPower() {
-    temporary_q8 = 0;
+    m_xTemporaryPower.raw = 0;
     for (auto& row : temporary_sources) row.amount_q8 = 0;
     for (auto& row : generated_sources) {
         row.amount_q8 = 0;
@@ -93,7 +93,7 @@ void Power::ChangeFreePower(FixedPoint amount, FreePowerSourceTypes sourceType, 
     const auto delta = amount.GetRaw();
     const auto type = static_cast<int>(sourceType);
     if (!delta) return;
-    free_q8 = std::max(0, Simulation::add(free_q8, delta));
+    m_xFreePower.raw = std::max(0, Simulation::add(m_xFreePower.raw, delta));
     const auto row = std::ranges::find_if(free_sources, [&](const auto& source) {
         return source.Matches(type, plot);
     });
@@ -124,7 +124,7 @@ void Power::ChangeGeneratedPower(Simulation::Int delta, Simulation::Int resource
 void Power::ChangeTemporaryPower(Simulation::Int delta, Simulation::Int resource, Simulation::Int fuel, Simulation::WorkerCityID generator,
                                      Simulation::PlotCoord plot, const Simulation::PowerCity& target, const Simulation::PowerNetwork& network) {
     if (!Simulation::PowerCity::IsValidID(generator) || !plot.IsValid() || !delta) return;
-    temporary_q8 = std::max(0, Simulation::add(temporary_q8, delta));
+    m_xTemporaryPower.raw = std::max(0, Simulation::add(m_xTemporaryPower.raw, delta));
     const auto row = std::ranges::find_if(temporary_sources, [&](const auto& source) {
         return source.Matches(resource, generator);
     });
@@ -138,7 +138,7 @@ void Power::ChangeTemporaryPower(Simulation::Int delta, Simulation::Int resource
         city->power.ChangeGeneratedPower(delta, resource, fuel, target.key, plot);
     RecalculatePower(target.context);
     if (const auto* roster = network.climate.roster; roster && roster->game_attached)
-        roster->signals->city_power_generated_from_resource.Emit(parent, resource);
+        roster->signals->city_power_generated_from_resource.Emit(parent.get(), resource);
     if (network.signal) network.signal(target.key, resource);
 }
 

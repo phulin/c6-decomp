@@ -426,7 +426,7 @@ void test_city_construction() {
               !city.EditDistrict(), "editors share city state before center creation");
         check(city.districts.parent == &city && city.districts.world == &f.w &&
               city.gold.record == &city && city.city.growth.parent == &city &&
-              city.turn_manager.state == &city.turn && city.events.parent == &city &&
+              city.turn_manager.m_pCity == &city && city.events.parent == &city &&
               city.turn.combat.parent == &city && &city.GetTrade().GetCity() == &city &&
               city.citizens.parent == &city && city.turn.culture.parent == &city &&
               city.resources.parent == &city && city.queue.parent == &city &&
@@ -886,7 +886,7 @@ void test_opening() {
     inputs.growth.buildings = buildings;
     inputs.growth.food.plot_food = food;
     inputs.growth.housing.fresh_water = true;
-    GameCore::City::TurnManager{&c.turn}.DoTurnActivate(inputs);
+    c.turn_manager.DoTurnActivate(inputs);
     check(c.city.growth.food_q8 == 512, "turn activation uses the founded city");
 }
 

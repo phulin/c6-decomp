@@ -36,7 +36,7 @@ rva	implementation	test	status	limits
 0x28bdee0	GameCore::City::Instance::EditTurnManager	tests/GameCore/City/Instance.cpp startup	implemented	-
 0x28be6a0	GameCore::City::Power::Initialize	tests/GameCore/City/Instance.cpp startup	implemented	-
 0x28c0130	GameCore::City::Power::GetCity	tests/GameCore/City/Instance.cpp startup	implemented	Requires bound parent.
-0x28c8f30	GameCore::City::TurnManager::Initialize	tests/GameCore/City/Instance.cpp startup	implemented	Borrows the record's turn state.
+0x28c8f30	GameCore::City::TurnManager::Initialize	tests/GameCore/City/Instance.cpp startup	implemented	Borrows the city instance.
 0x28c8f40	GameCore::City::TurnManager::DoFoundCity	tests/GameCore/City/Instance.cpp startup	implemented	Empty return.
 0x28eb270	GameCore::Configuration::Player::Instance::GetCivilizationAdjective	tests/GameCore/City/Founding.cpp test_district_owner	implemented	Supplied configuration string, empty when absent.
 0x2b31ad0	GameCore::Player::Instance::GetCivilizationAdjective	tests/GameCore/City/Founding.cpp test_district_owner	implemented	Live slot by player ID.

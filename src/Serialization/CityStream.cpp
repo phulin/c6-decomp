@@ -87,8 +87,8 @@ void write_list(Out& out, const Rows& rows, Write write) {
     for (const auto& row : rows) write(row);
 }
 
-template<class T, class Read>
-void read_list(In& in, std::vector<T>& rows, Read read) {
+template<class Rows, class Read>
+void read_list(In& in, Rows& rows, Read read) {
     auto n = take<Hash>(in);
     rows.clear();
     for (; n; --n) rows.push_back(read());
@@ -98,10 +98,10 @@ void write_rows(Out& out, const CityStream& codec, const auto& rows) {
     write_list(out, rows, [&](const auto& row) { codec.Write(out, row); });
 }
 
-template<class T, class... Args>
-void read_rows(In& in, const CityStream& codec, std::vector<T>& rows, Args... args) {
+template<class Rows, class... Args>
+void read_rows(In& in, const CityStream& codec, Rows& rows, Args... args) {
     read_list(in, rows, [&] {
-        T row{args...};
+        typename Rows::value_type row{args...};
         codec.Read(in, row);
         return row;
     });
@@ -953,7 +953,7 @@ In& CityStream::Read(In& in, GameCore::City::GeneratedPowerSource& r) const {
 
 // Linux XP2 RVA 0x28be2d0
 Out& CityStream::Write(Out& out, const GameCore::City::Power& p) const {
-    put(out, 10, p.free_q8, p.temporary_q8, p.required_q8, p.required_from_modifiers_q8,
+    put(out, 10, p.m_xFreePower.raw, p.m_xTemporaryPower.raw, p.m_xRequiredPowerTotal.raw, p.m_xRequiredPowerFromModifiers.raw,
         p.ever_powered, p.last_notification_turn);
     write_rows(out, *this, p.free_sources);
     write_rows(out, *this, p.temporary_sources);
@@ -966,9 +966,9 @@ Out& CityStream::Write(Out& out, const GameCore::City::Power& p) const {
 In& CityStream::Read(In& in, GameCore::City::Power& p) const {
     p.InitializeLists();
     Version v(in);
-    get(in, p.free_q8, p.temporary_q8);
-    v.since(2, p.required_q8);
-    v.since(3, p.required_from_modifiers_q8);
+    get(in, p.m_xFreePower.raw, p.m_xTemporaryPower.raw);
+    v.since(2, p.m_xRequiredPowerTotal.raw);
+    v.since(3, p.m_xRequiredPowerFromModifiers.raw);
     v.since(4, p.ever_powered);
     v.since(5, p.last_notification_turn);
     if (v.number >= 6) {

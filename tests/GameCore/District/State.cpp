@@ -132,7 +132,7 @@ void district_identity() {
     dp::Placed blank{f.yields, *f.p, 3};
     auto& work = blank.work;
     check(blank.state.instance == &work && work.yields == &blank.yields && work.combat == &blank.damage &&
-          work.GetCombat() == &blank.defenses && blank.defenses.parent == &work && !work.marked_for_delete &&
+          work.GetCombat() == &blank.defenses && blank.defenses.parent.get() == work.native && !work.marked_for_delete &&
           work.GetID() == UINT32_MAX && work.GetCityID() == UINT32_MAX && work.GetLastTurnDamaged() == -100 &&
           !work.GetLocation(f.map).IsValid() && blank.instance.PointChanges() == eastl::vector<GameCore::FixedPoint>(3) &&
           blank.yields.YieldCount() == 6 && blank.yields.changes.values.empty(), "constructed district owns initialized state");
@@ -341,11 +341,11 @@ void reset() {
     Fixture f;
     auto& d = f.make();
     GameCore::District::Combat detached{123, 10, 4, 2};
-    detached.Initialize(&d);
-    check(detached.parent == &d && detached.hit_points == 123 && detached.damage == 10 &&
+    detached.Initialize(d.native);
+    check(detached.parent.get() == d.native && detached.hit_points == 123 && detached.damage == 10 &&
           detached.outer_damage == 4 && detached.attacks_remaining == 2, "binding only changes parent");
     detached.Initialize(nullptr);
-    check(!detached.parent && d.GetCombat()->parent == &d, "independent parent links");
+    check(detached.parent.IsNULL() && d.GetCombat()->parent.get() == d.native, "independent parent links");
     d.GetCombat()->Initialize(nullptr);
     d.native->ChangeAirSlotsModifier(-3);
     d.native->ChangeWithinOneHexEspionageDefenseBonus(9);
@@ -374,7 +374,7 @@ void reset() {
     d.Initialize(4, 2);
     check(d.GetID() == UINT32_MAX && d.GetCityID() == UINT32_MAX && d.GetType() == -1 &&
           d.GetLocation(f.map) == PlotCoord::Default() && !d.GetPlot(f.map) && !d.GetCost(), "reset identity");
-    check(d.GetCombat()->parent == &d && !d.IsComplete() && !d.IsPillaged() &&
+    check(d.GetCombat()->parent.get() == d.native && !d.IsComplete() && !d.IsPillaged() &&
           !d.combat->besieged && !d.combat->pillaged &&
           d.GetLastTurnDamaged() == -100 && !d.GetCombat()->attacks_remaining &&
           !d.GetCombat()->damage && !d.GetCombat()->outer_damage, "reset combat");

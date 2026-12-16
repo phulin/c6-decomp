@@ -311,9 +311,9 @@ void test_power_construction() {
     check(&(assigned = original) == &assigned && assigned == original, "generated source copy assignment");
     check(&(transferred = std::move(assigned)) == &transferred && transferred == original &&
           assigned == original, "generated source move assignment retains source values");
-    const auto power = GameCore::City::Power::Construct();
-    check(!power.parent && !power.free_q8 && !power.temporary_q8 && !power.required_q8 &&
-          !power.required_from_modifiers_q8 && !power.ever_powered && !power.free_percent &&
+    const GameCore::City::Power power;
+    check(power.parent.IsNULL() && !power.m_xFreePower.raw && !power.m_xTemporaryPower.raw && !power.m_xRequiredPowerTotal.raw &&
+          !power.m_xRequiredPowerFromModifiers.raw && !power.ever_powered && !power.free_percent &&
           !power.last_notification_turn && power.free_sources.empty() && power.temporary_sources.empty() &&
           power.generated_sources.empty() && power.sources.empty(), "power defaults before initialization");
 }
@@ -330,15 +330,15 @@ void test_power_sources() {
     power.ChangeRequiredPower(150, -1, 3);
     power.ChangeRequiredPower(-300, 3, -1);
     power.ChangeRequiredPower(-1, -1, -1);
-    check(power.sources == std::vector<GameCore::City::RequiredPowerSource>{{0, 3, -1}, {150, -1, 3}, {0, -1, -1}} &&
+    check(power.sources == eastl::vector<GameCore::City::RequiredPowerSource>{{0, 3, -1}, {150, -1, 3}, {0, -1, -1}} &&
           power.GetRequiredPower() == 99, "independent demand and source clamps");
     power.ChangeRequiredPower(-200, -1, 3);
     check(!power.GetRequiredPower() && power.sources.size() == 3, "retain zero source");
     power.ChangeRequiredPower(std::numeric_limits<std::int32_t>::max(), 3, -1);
     power.ChangeRequiredPower(1, 3, -1);
     check(!power.GetRequiredPower() && !power.sources[0].amount_q8, "wrap before clamp");
-    power.free_q8 = 257;
-    power.temporary_q8 = 3;
+    power.m_xFreePower.raw = 257;
+    power.m_xTemporaryPower.raw = 3;
     power.free_percent = -10;
     check(power.GetFreePower() == 257 && power.GetModifiedFreePower() == -10, "negative ignored");
     power.free_percent = 25;
@@ -364,9 +364,9 @@ void test_power_activation() {
     rules.projects = projects;
     PowerContext context{buildings, queue, rules};
     auto& power = city.EditPower();
-    power.free_q8 = 256;
-    power.required_q8 = 900;
-    power.required_from_modifiers_q8 = 1;
+    power.m_xFreePower.raw = 256;
+    power.m_xRequiredPowerTotal.raw = 900;
+    power.m_xRequiredPowerFromModifiers.raw = 1;
     check(!power.IsFullyPoweredByActiveProject(context) && !power.IsFullyPowered(context),
           "missing override");
     projects[0].fully_powered = false;
@@ -391,7 +391,7 @@ void test_power_activation() {
         ++reports;
     };
     power.DoTurnActivate(context);
-    check(power.sources == std::vector<GameCore::City::RequiredPowerSource>{
+    check(power.sources == eastl::vector<GameCore::City::RequiredPowerSource>{
               {1024, 3, -1}, {512, 0, -1}, {512, -1, 3}, {1, -1, -1}},
           "definition order, duplicates, project and modifiers");
     power.RecalculatePower(context);
@@ -400,7 +400,7 @@ void test_power_activation() {
 
     rules.signal = [&](bool first) {
         check(!first, "repeated first power");
-        power.temporary_q8 = 1793;
+        power.m_xTemporaryPower.raw = 1793;
     };
     power.RecalculatePower(context);
     check(power.GetMissingPower() == 0 && reports == 2, "shortage resampled after signal");
@@ -419,7 +419,7 @@ void test_power_activation() {
     power.ChangeRequiredPowerFromModifiers(GameCore::FixedPoint::FromRaw(0));
     check(count == 0, "zero demand modifier");
     power.ChangeRequiredPowerFromModifiers(GameCore::FixedPoint::FromRaw(-4));
-    check(count == 1 && !power.required_from_modifiers_q8 && power.GetRequiredPower() == 2048,
+    check(count == 1 && !power.m_xRequiredPowerFromModifiers.raw && power.GetRequiredPower() == 2048,
           "demand modifier clamp and rebuild");
     power.ChangeModifiedFreePower(0, context);
     power.ChangeModifiedFreePower(50, context);
@@ -429,9 +429,9 @@ void test_power_activation() {
 // One live city in the player manager's activation loop. The test binds
 // PlayerUpkeep and supplies the remaining external manager calls.
 struct Owner final : ActivationEffects {
-    Owner(CityTurnState& state, const CityTurnInputs& inputs) : manager{&state}, inputs(inputs) {}
+    Owner(GameCore::City::TurnManager& turn, const CityTurnInputs& inputs) : manager(turn), inputs(inputs) {}
 
-    GameCore::City::TurnManager manager;
+    GameCore::City::TurnManager& manager;
     const CityTurnInputs& inputs;
     ActivationCity record{0, -1};
     const Id id = 9;
@@ -549,10 +549,13 @@ void test_granary() {
     GameCore::Random rng;
     rng.Initialize(1);
     BorderExpansion border{map, rng, true, true, true, 10, 3, 1.5f};
-    City city{1, 3839};
-    GameCore::City::BuildQueue queue;
-    GameCore::City::Citizens citizens;
-    GameCore::City::Buildings buildings;
+    const GameCore::Player::Religion city_owner{0};
+    GameCore::City::Instance instance{{0, 9}, city_owner};
+    auto& city = instance.city;
+    city.population = 1;
+    city.growth.food_q8 = 3839;
+    auto& queue = instance.queue;
+    auto& buildings = instance.buildings;
     buildings.entries.resize(4);
     buildings.SetBuildingLocation(palace, center);
     buildings.SetEraCreatedToGameEra(palace, 0);
@@ -580,10 +583,12 @@ void test_granary() {
     rows[granary] = {.housing = 2};
     inputs.growth.buildings = rows;
     inputs.growth.housing.fresh_water = true;
+    auto& citizens = instance.citizens;
+    citizens.parent = nullptr;  // This fixture supplies its own three-plot index order.
     citizens.plots.resize(3);
 
-    CityTurnState state{city, queue, citizens};
-    Owner owner{state, inputs};
+    auto& state = instance.turn;
+    Owner owner{instance.turn_manager, inputs};
     Simulation::Movement::Player player;
     GameCore::Game::Techs technology;
     GameCore::Player::Techs techs{technology};
@@ -898,13 +903,16 @@ void test_growth_activation() {
     GameCore::Map::IInstance map(8, 6, false, false);
     GameCore::Random rng;
     BorderExpansion border{map, rng};
-    City city{1, 0};
-    GameCore::City::Citizens citizens;
-    GameCore::City::BuildQueue queue;
-    GameCore::City::Buildings buildings;
+    const GameCore::Player::Religion city_owner{0};
+    GameCore::City::Instance instance{{0, 9}, city_owner};
+    auto& city = instance.city;
+    city.population = 1;
+    city.growth.food_q8 = 0;
+    auto& queue = instance.queue;
+    auto& buildings = instance.buildings;
     BuildingCompletion completion{buildings, 0};
-    CityTurnState state{city, queue, citizens};
-    GameCore::City::TurnManager manager{&state};
+    auto& state = instance.turn;
+    auto& manager = instance.turn_manager;
     GameCore::Configuration::Game::Instance config;
     config.eras = {{0x3000, 0}};
     config.start_eras = {{0x3000, -4000}};
@@ -937,13 +945,16 @@ void test_activation_guards() {
     GameCore::Map::IInstance map(8, 6, false, false);
     GameCore::Random rng;
     BorderExpansion border{map, rng};
-    City city{1, 15};
-    GameCore::City::Citizens citizens;
-    GameCore::City::BuildQueue queue;
+    const GameCore::Player::Religion city_owner{0};
+    GameCore::City::Instance instance{{0, 9}, city_owner};
+    auto& city = instance.city;
+    city.population = 1;
+    city.growth.food_q8 = 15;
+    auto& queue = instance.queue;
     queue.salvage_q8 = 17;
     queue.entries.push_back({{ProductionKind::building, 0}});
     queue.buildings_q8.resize(1);
-    GameCore::City::Buildings buildings;
+    auto& buildings = instance.buildings;
     buildings.entries.resize(1);
     BuildingCompletion completion{buildings, 3};
     CityTurnInputs inputs{completion, border, {}, {}};
@@ -951,8 +962,8 @@ void test_activation_guards() {
     manager.DoTurnActivate(inputs);
     manager.DoTurn();
     manager.DoTurnDeactivate();
-    CityTurnState state{city, queue, citizens};
-    manager.state = &state;
+    auto& state = instance.turn;
+    manager.Initialize(&instance);
     const auto reject = [&] {
         try {
             manager.DoTurnActivate(inputs);
@@ -997,7 +1008,7 @@ void test_activation_guards() {
     auto growth = state.ResolveGrowth(inputs);
     check(growth.food_yield_q8 == 1024 && growth.loyalty_q8 == 10 && growth.city_modifier_q8 == 11 &&
           growth.start_era_growth_percent == 12, "era, powered rows and growth modifiers");
-    state.power.required_q8 = 1;
+    state.power.m_xRequiredPowerTotal.raw = 1;
     check(state.ResolveGrowth(inputs).food_yield_q8 == 512, "stored power before recalculation");
     buildings.entries[0].pillaged = true;
     check(state.ResolveGrowth(inputs).food_yield_q8 == 0, "pillaged food");
@@ -1037,9 +1048,6 @@ int main() {
 }
 
 // XP2 test 0x2872030 Combat::toString
-// XP2 test 0x28adcb0 Combat::Combat
-// XP2 test 0x28ae750 Combat::~Combat
-// XP2 test 0x28ae770 Combat::operator=
 
 // XP2 test 0x2882430 Culture::toString
 
@@ -1047,16 +1055,8 @@ int main() {
 
 // XP2 test 0x28c0660 GeneratedPowerSource::toString
 
-// XP2 test 0x28b68f0 Power::operator=
-// XP2 test 0x28be660 Power::~Power
 // XP2 test 0x28bf750 Power::toString
 
 // XP2 test 0x28c0600 RequiredPowerSource::toString
 
 // XP2 test 0x28c0570 TemporaryPowerSource::toString
-
-// XP2 test 0x28c8f10 TurnManager::TurnManager
-// XP2 test 0x28c8f20 TurnManager::~TurnManager
-
-// XP2 test 0x2921270 Combat::Combat
-// XP2 test 0x2921280 Combat::~Combat

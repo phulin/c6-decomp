@@ -597,7 +597,7 @@ void power() {
           copy.ever_powered && copy.free_percent == 41, "all power lists");
     load(words({1, 5, 7}), copy);
     check(copy.sources.empty() && copy.free_sources.empty() && !copy.ever_powered &&
-          copy.free_q8 == 5 && copy.temporary_q8 == 7, "reset before old power");
+          copy.m_xFreePower.raw == 5 && copy.m_xTemporaryPower.raw == 7, "reset before old power");
 }
 
 struct Events final : Simulation::Religion::Effects {
@@ -719,7 +719,7 @@ void instance() {
     check(dst.archive_id == dst.GetComponentID().GetBits() && !dst.yields->cache[0] &&
           dst.key == dst.plot_state.key && dst.view.location == dst.identity.location &&
           dst.GetTrade().plot == 502 && dst.GetTrade().key == dst.key && dst.queue.parent == &dst &&
-          dst.turn_manager.state == &dst.turn && &dst.turn.queue == &dst.queue &&
+          dst.turn_manager.m_pCity == &dst && &dst.turn.queue == &dst.queue &&
           dst.identity.capital && dst.original_capital && dst.name == "Delta" &&
           dst.population_unit_created[0] == -1 && dst.plot_state.allowed_improvements[0] == 0 &&
           b.transfer.activation.just_conquered_from == 5 && b.transfer.activation.just_rebelled_from == 3 &&

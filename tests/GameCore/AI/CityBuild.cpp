@@ -4590,12 +4590,12 @@ void buildingValues() {
     check(!powerValue(0) && powerValue(1) == invalid_value && powerValue(-2) == invalid_value &&
           buildingValue() == invalid_value, "missing scientist weight or active fuel accounts rejects the affected bid");
     addWeight("PSEUDOYIELD_GPP_SCIENTIST").SetDefaultValue(1.5f);
-    power.free_q8 = 256;
+    power.m_xFreePower.raw = 256;
     power.free_percent = 100;
     check(powerValue(1) == 10 * 384 && !powerValue(-2) && buildingValue() == base * 2,
           "modified free power covers exact demand and ordinary regional buildings include a dying neighbor");
-    power.required_q8 = 513;
-    power.temporary_q8 = 1;
+    power.m_xRequiredPowerTotal.raw = 513;
+    power.m_xTemporaryPower.raw = 1;
     check(f.rates.GetYield(1) == 1280 && powerValue(1) == 6400 && powerValue(2) == 7680,
           "temporary supply cannot hide a free-power deficit, larger discounted scientist value wins");
     f.rates.locked = true;
@@ -4639,10 +4639,10 @@ void buildingValues() {
     check(buildingValue() == -6400, "unavailable fuel clears regional income before applying added demand");
     extra.SetRequiredPower(0);
     coalStock.reserved = 3;
-    second.turn.power.required_q8 = 1;
-    distant.turn.power.required_q8 = 256;
+    second.turn.power.m_xRequiredPowerTotal.raw = 1;
+    distant.turn.power.m_xRequiredPowerTotal.raw = 256;
     check(buildingValue() == 2 * base, "plant includes its own powered city and the deficient city at range");
-    second.turn.power.temporary_q8 = 1;
+    second.turn.power.m_xTemporaryPower.raw = 1;
     evaluator.Execute(0);
     check(buildingValue() == base && ai.BuildingValue(0, nullptr) == base && !f.gameplay.calls &&
           f.queue.IsEmpty() && coalStock.amounts[0] == 4 && coalStock.reserved == 3 && changes.size() == 1,
@@ -13196,8 +13196,8 @@ void activation() {
     a.eventTrees()[0] = 12;
     a.eventTrees()[3] = 13;
     m.tree_exists = [](Id tree) { return tree == 13; };
-    f.record.turn.power.free_q8 = 255;
-    f.record.turn.power.required_q8 = 512;
+    f.record.turn.power.m_xFreePower.raw = 255;
+    f.record.turn.power.m_xRequiredPowerTotal.raw = 512;
     scores(a.unitValues(), {100, 0, 0, 0, 0});
     m.DoTurnActivate(2, false, f.gameplay);
     m.DoTurnActivate(3, true, f.gameplay);

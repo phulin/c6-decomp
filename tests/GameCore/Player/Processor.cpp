@@ -2457,7 +2457,8 @@ void test_power_upkeep() {
     PlayerUpkeep upkeep{science, techs, treasury, civic_rules, culture, influence, stock};
     ResourceClimate climate;
     climate.definitions[0] = {4, 3};
-    GameCore::City::Power city{.required_q8=256, .required_from_modifiers_q8=256};
+    GameCore::City::Power city;
+    city.m_xRequiredPowerTotal.raw = city.m_xRequiredPowerFromModifiers.raw = 256;
     GameCore::City::Buildings buildings{{{0}}};
     GameCore::City::BuildQueue queue;
     PowerRules rules;

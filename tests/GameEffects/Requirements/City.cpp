@@ -665,20 +665,20 @@ void powered() {
     rules.signal = [&](bool first) { f.signals.power_changed.Emit(f.view, first); };
     GameEffects::Requirements::CityIsPowered condition(f.queries);
     check(condition.Initialize(f.params) && condition.IsMet(), "zero power demand qualifies");
-    source.power.required_q8 = 256;
+    source.power.m_xRequiredPowerTotal.raw = 256;
     condition.OnCityPowerChanged(f.other, false);
     f.signals.power_changed.Emit(f.second, true);
     check(condition.IsMet() && condition.Test() == GameEffects::RequirementState::NotMet, "power event matches full city key");
     condition.OnCityPowerChanged(f.view, true);
     check(!condition.IsMet(), "event flag cannot satisfy demand");
-    source.power.required_from_modifiers_q8 = 256;
+    source.power.m_xRequiredPowerFromModifiers.raw = 256;
     source.power.ChangeFreePower(GameCore::FixedPoint(1), GameCore::FreePowerSourceTypes(1), f.city.identity.location);
     check(condition.IsMet() && source.power.ever_powered, "live first power signal");
     source.power.ChangeFreePower(GameCore::FixedPoint(-1), GameCore::FreePowerSourceTypes(1), f.city.identity.location);
     check(!condition.IsMet(), "lost power signal");
     f.params.context = f.subject;
     f.params.subject.reset();
-    source.power.free_q8 = 256;
+    source.power.m_xFreePower.raw = 256;
     check(condition.Initialize(f.params) && !condition.IsMet(), "power ignores context");
 }
 

@@ -26,7 +26,7 @@ rva	implementation	test	status	limits
 0x2898730	GameCore::City::Instance::EditDistrict	tests/GameCore/City/Founding.cpp test_city_construction, test_placement_effects	implemented	Look up the current city location in its district roster. Standalone records without a roster return null.
 0x28b7850	GameCore::City::GeneratedPowerSource::operator=(const&)	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
 0x28b7990	GameCore::City::GeneratedPowerSource::GeneratedPowerSource(const&)	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
-0x28be590	GameCore::City::Power::Construct	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Empty source lists and zero counters before binding the parent.
+0x28be590	GameCore::City::Power::Power	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Empty source lists and zero counters before binding the parent.
 0x28c0a60	GameCore::City::FreePowerSource::FreePowerSource()	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Invalid plot and type.
 0x28c10d0	GameCore::City::TemporaryPowerSource::TemporaryPowerSource()	tests/GameCore/City/Turn.cpp test_power_construction	implemented	WorkerCityID implies the city component type.
 0x28c1ad0	GameCore::City::GeneratedPowerSource::GeneratedPowerSource(&&)	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.

@@ -80,31 +80,40 @@ void startup() {
     auto& turn = city.EditTurnManager();
     auto& power = city.turn.power;
     check(&growth == &city.GetGrowth() && &growth.GetCity() == &city &&
-          turn.state == &city.turn && &power.GetCity() == &city, "new city component parents");
+          turn.m_pCity == &city && &power.GetCity() == &city, "new city component parents");
     growth.food_q8 = -31;
     growth.last_starving = 22;
     city.turn.SetProjectProduction(true);
     growth.DoFoundCity();
     turn.DoFoundCity();
-    check(growth.GetFood() == -31 && growth.last_starving == 22 && turn.state == &city.turn &&
-          turn.state->GetProjectProduction(), "founding hooks leave existing state alone");
+    check(growth.GetFood() == -31 && growth.last_starving == 22 && turn.m_pCity == &city &&
+          turn.m_pCity->turn.GetProjectProduction(), "founding hooks leave existing state alone");
 
     GameCore::City::Instance next{{3, 0x20004}, f.owner};
     growth.Initialize(next);
-    turn.Initialize(next);
+    turn.Initialize(&next);
     check(&growth.GetCity() == &next && growth.GetFood() == -31 && growth.last_starving == 22 &&
-          turn.state == &next.turn && &turn.state->queue == &next.queue, "rebind growth and turn");
-    power.free_q8 = 19;
-    power.required_q8 = 76;
+          turn.m_pCity == &next && &turn.m_pCity->turn.queue == &next.queue, "rebind growth and turn");
+    power.m_xFreePower.raw = 19;
+    power.m_xRequiredPowerTotal.raw = 76;
     power.ever_powered = true;
     power.free_sources.emplace_back(19, 2, 1, PlotCoord{2, 4});
     power.generated_sources.emplace_back(1, 2, 3, city.key, PlotCoord{1, 1});
     power.temporary_sources.emplace_back(1, 2, city.key);
     power.sources.emplace_back(76, 0, -1);
-    power.Initialize(next);
+    GameCore::City::Power snapshot;
+    check(&(snapshot = power) == &snapshot && &snapshot.GetCity() == &city &&
+          snapshot.GetRequiredPower() == 76 && snapshot.ever_powered &&
+          snapshot.free_sources == power.free_sources && snapshot.generated_sources == power.generated_sources &&
+          snapshot.temporary_sources == power.temporary_sources && snapshot.sources == power.sources,
+          "copy assigns balances, parent and all four lists");
+    power.Initialize(&next);
+    check(&snapshot.GetCity() == &city && snapshot.free_sources.front().amount_q8 == 19 &&
+          snapshot.generated_sources.front().fuel_q8 == 3 && snapshot.temporary_sources.front().amount_q8 == 1 &&
+          snapshot.sources.front().amount_q8 == 76, "reinitializing the original preserves the owned copy");
     check(&power.GetCity() == &next && power.free_sources.empty() && power.generated_sources.empty() &&
           power.temporary_sources.empty() && power.sources.empty() && power.free_sources.capacity() >= 5 &&
-          power.free_q8 == 19 && power.required_q8 == 76 && power.ever_powered,
+          power.m_xFreePower.raw == 19 && power.m_xRequiredPowerTotal.raw == 76 && power.ever_powered,
           "power reinitialization clears lists but preserves scalar balances");
     const BuildingPower buildings[] = {{0, 2}};
     const ProjectPower projects[] = {{1, 3, true}};

@@ -36,7 +36,12 @@ void state() {
           c.GetAntiAirDefenseBonus() == -4 && c.GetCityCombatBonus() == 5 &&
           c.GetCityFriendlyCombatBonus() == -6 && c.GetAttackRangeModifier() == 8 &&
           c.HasSiegeProtection(), "independent wrapping strength, range and protection state");
-    c.Initialize(f.city);
+    GameCore::City::Combat assigned;
+    check(assigned.parent.IsNULL() && &(assigned = std::move(c)) == &assigned &&
+          &assigned.GetCity() == &f.city && &c.GetCity() == &f.city &&
+          assigned.GetInnerDefenseStrengthModifier() == -7 && assigned.GetAttackRangeModifier() == 8 &&
+          assigned.HasSiegeProtection() && assigned.GetAttacksPerTurn() == 1 && c.GetAttacksPerTurn() == 5, "move copies modifiers and keeps both parent links");
+    c.Initialize(&f.city);
     check(!c.GetOuterDefenseStrengthModifier() && !c.GetInnerDefenseStrengthModifier() &&
           !c.GetAntiAirDefenseBonus() && !c.GetCityCombatBonus() && !c.GetCityFriendlyCombatBonus() &&
           !c.GetAttackRangeModifier() && !c.HasSiegeProtection() && !c.GetRangedStrikeStrengthModifier() &&

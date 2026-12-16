@@ -1,0 +1,10 @@
+rva	implementation	test	status	limits
+0x28adcb0	GameCore::City::Combat::Combat	tests/GameCore/City/Combat.cpp state	implemented	C2 tail calls ParentPtr. FAutoVariable reset zeroes the temporary before 0x28ae501. Scalar defaults model this value initialization.
+0x28ae750	GameCore::City::Combat::~Combat	tests/GameCore/City/Combat.cpp state	implemented	D2 tail calls the borrowed city ParentPtr destructor. FAutoVariable calls it on its value at +16 at 0x289b57a and on the reset temporary at 0x28ae518.
+0x28ae770	GameCore::City::Combat::operator=	tests/GameCore/City/Combat.cpp state	implemented	Reset at 0x28ae510 copies the parent then bytes 8 through 43. The city archives its attack allowance separately.
+0x28b68f0	GameCore::City::Power::operator=	tests/GameCore/City/Instance.cpp startup	implemented	Reset at 0x28b6684 assigns by const reference. Parent, fixed point balances, four EASTL vectors and trailing flags follow declaration order.
+0x28be660	GameCore::City::Power::~Power	tests/GameCore/City/Instance.cpp startup	implemented	D1/D2 at 0x289b00a and reset temporary at 0x28b668e. Destroy generated, required, temporary and free vectors then the borrowed city link.
+0x28c8f10	GameCore::City::TurnManager::TurnManager	tests/GameCore/City/Turn.cpp test_activation_guards	implemented	C1/C2 return immediately at the call from 0x2892daf. Null default protects detached simulator calls before Initialize.
+0x28c8f20	GameCore::City::TurnManager::~TurnManager	tests/GameCore/City/Instance.cpp startup	implemented	D1/D2 return immediately. City destructor call at 0x2893be3 and construction unwind at 0x2893649.
+0x2921270	GameCore::District::Combat::Combat	tests/GameCore/District/State.cpp reset	implemented	District constructor calls C2 at 0x291db20. Tail calls ParentPtr. Damage and attack state are separate district fields represented alongside the link.
+0x2921280	GameCore::District::Combat::~Combat	tests/GameCore/District/State.cpp reset	implemented	D2 tail calls district ParentPtr destruction. District destructor calls it at 0x291e33e on the member at +0x468 and constructor unwind at 0x291db47.

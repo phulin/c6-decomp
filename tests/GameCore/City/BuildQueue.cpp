@@ -1411,11 +1411,12 @@ void CheckBuildingDefense() {
     q.buildings_q8 = {1281, 0};
     q.construction_plots = {503, -1};
     q.entries = {{building}};
-    GameCore::District::Combat attacks{.hit_points = 100};
+    GameCore::District::Combat attacks{100};
     Simulation::TurnDistrict live{42, attacks.damage, attacks.outer_damage};
     f.instance.combat = &live;
     const std::optional<int> hp[]{100, 100};
-    GameCore::City::Combat combat{.attacks_per_turn = 2};
+    GameCore::City::Combat combat;
+    combat.attacks_per_turn = 2;
     Simulation::CityDefenses defense{.max_ranged_strength_trained = 15, .building_hit_points = hp};
     defense.find_district = [&](std::uint32_t id) { return id == 42 ? &attacks : nullptr; };
     catalog.defenses = &defense;

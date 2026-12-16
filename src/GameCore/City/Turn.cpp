@@ -30,7 +30,7 @@ GeneratedPowerSource::GeneratedPowerSource()
     : GeneratedPowerSource(0, -1, 0, {-1, UINT32_MAX}, Simulation::PlotCoord::Default()) {}
 
 // Linux XP2 RVA 0x28be590
-Power Power::Construct() noexcept { return {}; }
+Power::Power() = default;
 
 } // namespace GameCore::City
 
@@ -92,7 +92,7 @@ struct InfluenceTiles {
 };
 
 const ProjectPower* ActiveProject(const GameCore::City::Power& power, const PowerContext& context) {
-    const auto& queue = power.parent ? power.GetCity().GetBuildQueue() : context.queue;
+    const auto& queue = !power.parent.IsNULL() ? power.GetCity().GetBuildQueue() : context.queue;
     const auto project = queue.GetCurrentProduction(ProductionKind::project);
     if (project == -1) {
         return nullptr;
@@ -428,7 +428,7 @@ std::int32_t Combat::GetOuterDefenseHitPoints(
     auto hp = defenses.urban_defenses;
     if (defenses.free_cities) {
         hp = defenses.free_city_defenses.value_or(0);
-    } else if (const auto* production = parent ? GetCity().GetBuildQueue().effects.buildings : nullptr;
+    } else if (const auto* production = !parent.IsNULL() ? GetCity().GetBuildQueue().effects.buildings : nullptr;
                production && production->player) {
         hp = production->player->GetCityUrbanDefenses();
     }
@@ -523,20 +523,20 @@ std::int32_t Power::GetModifiedFreePower() const noexcept {
 // Linux XP2 RVA 0x28bec90
 std::int32_t Power::GetFreePower() const noexcept {
     if (GetModifiedFreePower() <= 0) {
-        return free_q8;
+        return m_xFreePower.raw;
     }
     const auto percentage = Simulation::FromWhole(Simulation::Add(100, GetModifiedFreePower()));
-    return static_cast<std::int32_t>(std::int64_t{free_q8} * percentage / (100 * 256));
+    return static_cast<std::int32_t>(std::int64_t{m_xFreePower.raw} * percentage / (100 * 256));
 }
 
 // Linux XP2 RVA 0x21d6920
 std::int32_t Power::GetTemporaryPower() const noexcept {
-    return temporary_q8;
+    return m_xTemporaryPower.raw;
 }
 
 // Linux XP2 RVA 0x28bec70
 std::int32_t Power::GetRequiredPower() const noexcept {
-    return required_q8;
+    return m_xRequiredPowerTotal.raw;
 }
 
 // Linux XP2 RVA 0x21d5390
@@ -558,7 +558,7 @@ bool Power::IsFullyPowered(const Simulation::PowerContext& context) const {
 
 // Linux XP2 RVA 0x28bf870
 void Power::ResetRequiredPower() noexcept {
-    required_q8 = 0;
+    m_xRequiredPowerTotal.raw = 0;
     sources.clear();
 }
 
@@ -567,7 +567,7 @@ void Power::ChangeRequiredPower(std::int32_t delta_q8, std::int32_t building, st
     if ((building != -1 && project != -1) || delta_q8 == 0) {
         return;
     }
-    required_q8 = std::max(0, Simulation::Add(required_q8, delta_q8));
+    m_xRequiredPowerTotal.raw = std::max(0, Simulation::Add(m_xRequiredPowerTotal.raw, delta_q8));
     for (auto& source : sources) {
         if (source.Matches(building, project)) {
             source.amount_q8 = std::max(0, Simulation::Add(source.amount_q8, delta_q8));
@@ -580,7 +580,7 @@ void Power::ChangeRequiredPower(std::int32_t delta_q8, std::int32_t building, st
 // Linux XP2 RVA 0x28bf620
 void Power::ChangeRequiredPowerFromModifiers(FixedPoint delta) {
     if (!delta.GetRaw()) return;
-    required_from_modifiers_q8 = std::max(0, Simulation::Add(required_from_modifiers_q8, delta.GetRaw()));
+    m_xRequiredPowerFromModifiers.raw = std::max(0, Simulation::Add(m_xRequiredPowerFromModifiers.raw, delta.GetRaw()));
     const auto& city = GetCity();
     RecalculatePower({city.buildings, city.queue, city.turn.power_rules});
 }
@@ -598,7 +598,7 @@ void Power::RecalculatePower(const Simulation::PowerContext& context) {
     const bool missing_before = GetMissingPower() > 0;
     const auto& rules = context.rules;
     if (rules.major) {
-        const auto& buildings = parent ? GetCity().GetBuildings() : context.buildings;
+        const auto& buildings = !parent.IsNULL() ? GetCity().GetBuildings() : context.buildings;
         for (const auto& [building, required] : rules.buildings) {
             const auto amount = Simulation::FromWhole(required);
             if (amount > 0 && building != -1 && buildings.HasBuilding(building)
@@ -609,8 +609,8 @@ void Power::RecalculatePower(const Simulation::PowerContext& context) {
         if (const auto* project = Simulation::ActiveProject(*this, context); project && project->required != 0) {
             ChangeRequiredPower(Simulation::FromWhole(project->required), -1, project->project);
         }
-        if (required_from_modifiers_q8 != 0) {
-            ChangeRequiredPower(required_from_modifiers_q8, -1, -1);
+        if (m_xRequiredPowerFromModifiers.raw != 0) {
+            ChangeRequiredPower(m_xRequiredPowerFromModifiers.raw, -1, -1);
         }
     }
 
@@ -720,28 +720,27 @@ void CityTurnState::SetProjectProduction(bool value) noexcept {
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x28be6a0
-void Power::Initialize(const Instance& city) {
-    parent = &city;
+void Power::Initialize(Instance* city) {
+    parent = city;
     InitializeLists();
 }
 
 // Linux XP2 RVA 0x28c0130
 const Instance& Power::GetCity() const {
-    if (!parent) throw std::logic_error("City power requires a parent city");
+    if (parent.IsNULL()) throw std::logic_error("City power requires a parent city");
     return *parent;
 }
 
 // Linux XP2 RVA 0x28c8f30
-void TurnManager::Initialize(Instance& city) { state = &city.turn; }
+void TurnManager::Initialize(Instance* city) { m_pCity = city; }
 
 // Linux XP2 RVA 0x28c8f40
 void TurnManager::DoFoundCity() {}
 
 // Linux XP2 RVA 0x28c8f50
 void TurnManager::DoTurnActivate(const Simulation::CityTurnInputs& inputs) const {
-    if (!state) {
-        return;
-    }
+    if (!m_pCity) return;
+    auto* state = &m_pCity->turn;
     const auto& completion = inputs.completion;
     if (inputs.growth.buildings.size() != completion.buildings.entries.size()) {
         throw std::invalid_argument("growth and production require the same building catalog");
@@ -811,8 +810,8 @@ void TurnManager::DoTurn() {}
 
 // Linux XP2 RVA 0x28c8ff0
 void TurnManager::DoTurnDeactivate() {
-    if (state) {
-        Simulation::BuildQueue::DoTurnDeactivate(state->queue);
+    if (m_pCity) {
+        Simulation::BuildQueue::DoTurnDeactivate(m_pCity->queue);
     }
 }
 
@@ -850,44 +849,26 @@ AutoVariableString Combat::toString() const {
     ::xp2::unimplemented(0x2872030);
 }
 
-// XP2 pending 0x28adcb0
-void Combat::Construct() {
-    /* XP2 assembly
-    0x28adcb0: jmp    1ee2da0 <GameCore::ParentPtr<GameCore::City::Instance>::ParentPtr()@plt>
-    */
-    ::xp2::unimplemented(0x28adcb0);
-}
+// Linux XP2 RVA 0x28adcb0
+Combat::Combat() = default;
 
-// XP2 pending 0x28ae750
-void Combat::Destruct() {
-    /* XP2 assembly
-    0x28ae750: jmp    1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
-    */
-    ::xp2::unimplemented(0x28ae750);
-}
+// Linux XP2 RVA 0x28ae750
+Combat::~Combat() = default;
 
-// XP2 pending 0x28ae770
-GameCore::City::Combat & Combat::Assign(GameCore::City::Combat &&) {
-    /* XP2 assembly
-    0x28ae770: push   r14
-    0x28ae772: push   rbx
-    0x28ae773: push   rax
-    0x28ae774: mov    r14,rsi
-    0x28ae777: mov    rbx,rdi
-    0x28ae77a: call   1fb69a0 <GameCore::ParentPtr<GameCore::City::Instance>::operator=(GameCore::ParentPtr<GameCore::City::Instance> const&)@plt>
-    0x28ae77f: movups xmm0,XMMWORD PTR [r14+0x8]
-    0x28ae784: movups xmm1,XMMWORD PTR [r14+0x18]
-    0x28ae789: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x28ae78d: movups XMMWORD PTR [rbx+0x18],xmm1
-    0x28ae791: mov    eax,DWORD PTR [r14+0x28]
-    0x28ae795: mov    DWORD PTR [rbx+0x28],eax
-    0x28ae798: mov    rax,rbx
-    0x28ae79b: add    rsp,0x8
-    0x28ae79f: pop    rbx
-    0x28ae7a0: pop    r14
-    0x28ae7a2: ret
-    */
-    ::xp2::unimplemented(0x28ae770);
+// Linux XP2 RVA 0x28ae770
+Combat& Combat::operator=(Combat&& other) {
+    // The city archives its attack allowance independently of the combat modifiers.
+    parent = other.parent;
+    outer_strength = other.outer_strength;
+    inner_strength = other.inner_strength;
+    ranged_modifier = other.ranged_modifier;
+    hit_points_modifier = other.hit_points_modifier;
+    siege_protection = other.siege_protection;
+    anti_air = other.anti_air;
+    city_bonus = other.city_bonus;
+    friendly_bonus = other.friendly_bonus;
+    attack_range_modifier = other.attack_range_modifier;
+    return *this;
 }
 
 // XP2 pending 0x2882430
@@ -1026,92 +1007,30 @@ AutoVariableString GeneratedPowerSource::toString() const {
 }
 
 // Linux XP2 RVA 0x271d3a0
-const std::vector<FreePowerSource>& Power::GetFreePowerSources() const {
+const eastl::vector<FreePowerSource>& Power::GetFreePowerSources() const {
     return free_sources;
 }
 
 // Linux XP2 RVA 0x271d440
-const std::vector<TemporaryPowerSource>& Power::GetTemporaryPowerSources() const {
+const eastl::vector<TemporaryPowerSource>& Power::GetTemporaryPowerSources() const {
     return temporary_sources;
 }
 
 // Linux XP2 RVA 0x271d4e0
-const std::vector<RequiredPowerSource>& Power::GetRequiredPowerSources() const {
+const eastl::vector<RequiredPowerSource>& Power::GetRequiredPowerSources() const {
     return sources;
 }
 
 // Linux XP2 RVA 0x271d570
-const std::vector<GeneratedPowerSource>& Power::GetGeneratedPowerSources() const {
+const eastl::vector<GeneratedPowerSource>& Power::GetGeneratedPowerSources() const {
     return generated_sources;
 }
 
-// XP2 pending 0x28b68f0
-GameCore::City::Power & Power::Assign(const GameCore::City::Power &) {
-    /* XP2 assembly
-    0x28b68f0: push   r14
-    0x28b68f2: push   rbx
-    0x28b68f3: push   rax
-    0x28b68f4: mov    r14,rsi
-    0x28b68f7: mov    rbx,rdi
-    0x28b68fa: call   1fb69a0 <GameCore::ParentPtr<GameCore::City::Instance>::operator=(GameCore::ParentPtr<GameCore::City::Instance> const&)@plt>
-    0x28b68ff: lea    rdi,[rbx+0x8]
-    0x28b6903: lea    rsi,[r14+0x8]
-    0x28b6907: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x28b690c: lea    rdi,[rbx+0x10]
-    0x28b6910: lea    rsi,[r14+0x10]
-    0x28b6914: call   1f1c230 <eastl::vector<GameCore::City::FreePowerSource, eastl::allocator>::operator=(eastl::vector<GameCore::City::FreePowerSource, eastl::allocator> const&)@plt>
-    0x28b6919: lea    rdi,[rbx+0x30]
-    0x28b691d: lea    rsi,[r14+0x30]
-    0x28b6921: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x28b6926: lea    rdi,[rbx+0x38]
-    0x28b692a: lea    rsi,[r14+0x38]
-    0x28b692e: call   1ee7540 <eastl::vector<GameCore::City::TemporaryPowerSource, eastl::allocator>::operator=(eastl::vector<GameCore::City::TemporaryPowerSource, eastl::allocator> const&)@plt>
-    0x28b6933: lea    rdi,[rbx+0x58]
-    0x28b6937: lea    rsi,[r14+0x58]
-    0x28b693b: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x28b6940: lea    rdi,[rbx+0x5c]
-    0x28b6944: lea    rsi,[r14+0x5c]
-    0x28b6948: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x28b694d: lea    rdi,[rbx+0x60]
-    0x28b6951: lea    rsi,[r14+0x60]
-    0x28b6955: call   1eb5950 <eastl::vector<GameCore::City::RequiredPowerSource, eastl::allocator>::operator=(eastl::vector<GameCore::City::RequiredPowerSource, eastl::allocator> const&)@plt>
-    0x28b695a: mov    rdi,rbx
-    0x28b695d: sub    rdi,0xffffffffffffff80
-    0x28b6961: mov    rsi,r14
-    0x28b6964: sub    rsi,0xffffffffffffff80
-    0x28b6968: call   1e94840 <eastl::vector<GameCore::City::GeneratedPowerSource, eastl::allocator>::operator=(eastl::vector<GameCore::City::GeneratedPowerSource, eastl::allocator> const&)@plt>
-    0x28b696d: mov    rax,QWORD PTR [r14+0xa0]
-    0x28b6974: mov    QWORD PTR [rbx+0xa0],rax
-    0x28b697b: mov    eax,DWORD PTR [r14+0xa8]
-    0x28b6982: mov    DWORD PTR [rbx+0xa8],eax
-    0x28b6988: mov    rax,rbx
-    0x28b698b: add    rsp,0x8
-    0x28b698f: pop    rbx
-    0x28b6990: pop    r14
-    0x28b6992: ret
-    */
-    ::xp2::unimplemented(0x28b68f0);
-}
+// Linux XP2 RVA 0x28b68f0
+Power& Power::operator=(const Power&) = default;
 
-// XP2 pending 0x28be660
-void Power::Destruct() {
-    /* XP2 assembly
-    0x28be660: push   rbx
-    0x28be661: mov    rbx,rdi
-    0x28be664: sub    rdi,0xffffffffffffff80
-    0x28be668: call   1e79100 <eastl::vector<GameCore::City::GeneratedPowerSource, eastl::allocator>::~vector()@plt>
-    0x28be66d: lea    rdi,[rbx+0x60]
-    0x28be671: call   1ede6d0 <eastl::vector<GameCore::City::RequiredPowerSource, eastl::allocator>::~vector()@plt>
-    0x28be676: lea    rdi,[rbx+0x38]
-    0x28be67a: call   1e8ef70 <eastl::vector<GameCore::City::TemporaryPowerSource, eastl::allocator>::~vector()@plt>
-    0x28be67f: lea    rdi,[rbx+0x10]
-    0x28be683: call   1e99aa0 <eastl::vector<GameCore::City::FreePowerSource, eastl::allocator>::~vector()@plt>
-    0x28be688: mov    rdi,rbx
-    0x28be68b: pop    rbx
-    0x28be68c: jmp    1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
-    */
-    ::xp2::unimplemented(0x28be660);
-}
+// Linux XP2 RVA 0x28be660
+Power::~Power() = default;
 
 // Linux XP2 RVA 0x28bed00
 std::int32_t Power::GetFreePowerAtPlot(Simulation::PlotCoord location) const noexcept {
@@ -1285,40 +1204,27 @@ AutoVariableString TemporaryPowerSource::toString() const {
     ::xp2::unimplemented(0x28c0570);
 }
 
-// XP2 pending 0x28c8f10
-void TurnManager::Construct() {
-    /* XP2 assembly
-    0x28c8f10: ret
-    */
-    ::xp2::unimplemented(0x28c8f10);
-}
+// Linux XP2 RVA 0x28c8f10
+TurnManager::TurnManager() = default;
 
-// XP2 pending 0x28c8f20
-void TurnManager::Destruct() {
-    /* XP2 assembly
-    0x28c8f20: ret
-    */
-    ::xp2::unimplemented(0x28c8f20);
-}
+// Linux XP2 RVA 0x28c8f20
+TurnManager::~TurnManager() = default;
 
 } // namespace GameCore::City
 
 namespace GameCore::District {
 
-// XP2 pending 0x2921270
-void Combat::Construct() {
-    /* XP2 assembly
-    0x2921270: jmp    1e2a1f0 <GameCore::ParentPtr<GameCore::District::Instance>::ParentPtr()@plt>
-    */
-    ::xp2::unimplemented(0x2921270);
-}
+// Linux XP2 RVA 0x2921270
+Combat::Combat() = default;
 
-// XP2 pending 0x2921280
-void Combat::Destruct() {
-    /* XP2 assembly
-    0x2921280: jmp    1ebb4b0 <GameCore::ParentPtr<GameCore::District::Instance>::~ParentPtr()@plt>
-    */
-    ::xp2::unimplemented(0x2921280);
+// Linux XP2 RVA 0x2921280
+Combat::~Combat() = default;
+
+Combat::Combat(std::optional<std::int32_t> hp, int damage, int outer, int remaining) : Combat() {
+    hit_points = hp;
+    this->damage = damage;
+    outer_damage = outer;
+    attacks_remaining = remaining;
 }
 
 } // namespace GameCore::District

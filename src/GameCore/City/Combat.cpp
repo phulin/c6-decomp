@@ -26,8 +26,8 @@ const GameCore::City::Instance* resolve(const GameCore::City::Placement& world, 
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x2871b60
-void Combat::Initialize(Instance& city) {
-    parent = &city;
+void Combat::Initialize(Instance* city) {
+    parent = city;
     // The attack allowance belongs to the city instance and is reset separately.
     outer_strength = inner_strength = ranged_modifier = hit_points_modifier = 0;
     siege_protection = false;
@@ -36,13 +36,13 @@ void Combat::Initialize(Instance& city) {
 
 // Linux XP2 RVA 0x28720e0
 Instance& Combat::EditCity() {
-    if (!parent) throw std::logic_error("City combat requires a parent city");
+    if (parent.IsNULL()) throw std::logic_error("City combat requires a parent city");
     return *parent;
 }
 
 // Linux XP2 RVA 0x28720f0
 const Instance& Combat::GetCity() const {
-    if (!parent) throw std::logic_error("City combat requires a parent city");
+    if (parent.IsNULL()) throw std::logic_error("City combat requires a parent city");
     return *parent;
 }
 

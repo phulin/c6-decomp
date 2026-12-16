@@ -1,6 +1,8 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include <EASTL/vector.h>
 #include "XP2/Types.hpp"
 
 #include "GameCore/Map/IInstance.hpp"
@@ -151,7 +153,7 @@ public:
 
 } // namespace GameCore::City
 
-namespace GameCore::District { struct Combat; }
+namespace GameCore::District { class Instance; struct Combat; }
 
 namespace Simulation {
 
@@ -170,15 +172,21 @@ struct CityDefenses {
 namespace GameCore::City {
 
 struct Combat {
-    std::int32_t attacks_per_turn = 1;
+    Combat();
+    ~Combat();
+    Combat(const Combat&) = default;
+    Combat& operator=(const Combat&) = default;
+    Combat& operator=(Combat&&);
+
+    ParentPtr<Instance> parent;
+    std::int32_t outer_strength = 0, inner_strength = 0;
     std::int32_t ranged_modifier = 0;
     std::int32_t hit_points_modifier = 0;
-    std::int32_t outer_strength = 0, inner_strength = 0;
     bool siege_protection = false;
     std::int32_t anti_air = 0, city_bonus = 0, friendly_bonus = 0, attack_range_modifier = 0;
-    Instance* parent = nullptr;
+    std::int32_t attacks_per_turn = 1;  // Separate city archive field in XP2.
 
-    void Initialize(Instance&);
+    void Initialize(Instance*);
     [[nodiscard]] Instance& EditCity();
     [[nodiscard]] const Instance& GetCity() const;
     void ChangeAttackRangeModifier(std::int32_t delta) noexcept;
@@ -210,12 +218,6 @@ public:
     // XP2 declaration 0x2872030
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x28adcb0
-    static void Construct();
-    // XP2 declaration 0x28ae750
-    void Destruct();
-    // XP2 declaration 0x28ae770
-    GameCore::City::Combat & Assign(GameCore::City::Combat &&);
 };
 
 } // namespace GameCore::City
@@ -229,14 +231,19 @@ enum class Defense : std::uint32_t { garrison = 0x5e97d629, outer = 0x6da56a3d }
 namespace GameCore::District {
 
 struct Combat {
+    Combat();
+    ~Combat();
+    ParentPtr<Instance> parent;
+
+    // Standalone district state used by simulation fixtures.
+    Combat(std::optional<std::int32_t> hp, int damage = 0, int outer = 0, int remaining = 0);
     std::optional<std::int32_t> hit_points{};  // Absent definition or no hit points.
     std::int32_t damage = 0;
     std::int32_t outer_damage = 0;
     std::int32_t attacks_remaining = 0;
     bool has_city = true;  // Result of the city lookup after CanAttack.
 
-    Simulation::DistrictWork* parent = nullptr;
-    void Initialize(Simulation::DistrictWork*);
+    void Initialize(Instance*);
     [[nodiscard]] std::int32_t GetDamage(Simulation::Defense type) const noexcept;
     [[nodiscard]] std::int32_t GetMaxDamage(Simulation::Defense type, std::int32_t outer_hp) const noexcept;
     [[nodiscard]] bool HasWalls(std::int32_t outer_hp) const noexcept;
@@ -245,12 +252,6 @@ struct Combat {
     [[nodiscard]] bool CanAttack(std::int32_t outer_hp, std::int32_t max_ranged,
         const GameCore::City::Combat& city) const noexcept;
     void Restore(std::int32_t outer_hp, std::int32_t max_ranged, const GameCore::City::Combat& city) noexcept;
-
-public:
-    // XP2 declaration 0x2921270
-    static void Construct();
-    // XP2 declaration 0x2921280
-    void Destruct();
 };
 
 } // namespace GameCore::District
@@ -384,22 +385,25 @@ public:
 };
 
 struct Power {
-    [[nodiscard]] static Power Construct() noexcept;
-    std::int32_t free_q8 = 0;
-    std::int32_t temporary_q8 = 0;
-    std::int32_t required_q8 = 0;
-    std::int32_t required_from_modifiers_q8 = 0;
-    std::vector<RequiredPowerSource> sources{};
+    Power();
+    ~Power();
+    Power(const Power&) = default;
+    Power& operator=(const Power&);
+
+    ParentPtr<Instance> parent;
+    FixedPoint m_xFreePower{0};
+    eastl::vector<FreePowerSource> free_sources;
+    FixedPoint m_xTemporaryPower{0};
+    eastl::vector<TemporaryPowerSource> temporary_sources;
+    FixedPoint m_xRequiredPowerTotal{0};
+    FixedPoint m_xRequiredPowerFromModifiers{0};
+    eastl::vector<RequiredPowerSource> sources;
+    eastl::vector<GeneratedPowerSource> generated_sources;
     bool ever_powered = false;
-    std::int32_t free_percent = 0;
     std::int32_t last_notification_turn = 0;
-    std::vector<FreePowerSource> free_sources{};
-    std::vector<TemporaryPowerSource> temporary_sources{};
-    std::vector<GeneratedPowerSource> generated_sources{};
+    std::int32_t free_percent = 0;
 
-    const Instance* parent = nullptr;
-
-    void Initialize(const Instance&);
+    void Initialize(Instance*);
     [[nodiscard]] const Instance& GetCity() const;
     void InitializeLists();
     void ResetTemporaryPower();
@@ -425,14 +429,10 @@ struct Power {
     void DoTurnActivate(const Simulation::PowerContext& context);
 
 public:
-    [[nodiscard]] const std::vector<FreePowerSource>& GetFreePowerSources() const;
-    [[nodiscard]] const std::vector<TemporaryPowerSource>& GetTemporaryPowerSources() const;
-    [[nodiscard]] const std::vector<RequiredPowerSource>& GetRequiredPowerSources() const;
-    [[nodiscard]] const std::vector<GeneratedPowerSource>& GetGeneratedPowerSources() const;
-    // XP2 declaration 0x28b68f0
-    GameCore::City::Power & Assign(const GameCore::City::Power &);
-    // XP2 declaration 0x28be660
-    void Destruct();
+    [[nodiscard]] const eastl::vector<FreePowerSource>& GetFreePowerSources() const;
+    [[nodiscard]] const eastl::vector<TemporaryPowerSource>& GetTemporaryPowerSources() const;
+    [[nodiscard]] const eastl::vector<RequiredPowerSource>& GetRequiredPowerSources() const;
+    [[nodiscard]] const eastl::vector<GeneratedPowerSource>& GetGeneratedPowerSources() const;
     [[nodiscard]] std::int32_t GetFreePowerAtPlot(Simulation::PlotCoord location) const noexcept;
     // XP2 declaration 0x28bf750
     // DWARF: AutoVariableString toString() const;
@@ -491,7 +491,7 @@ struct CityTurnState {
     GameCore::City::Citizens& citizens;
     GameCore::City::Culture culture = GameCore::City::Culture::Construct();
     GameCore::City::Combat combat{};
-    GameCore::City::Power power = GameCore::City::Power::Construct();
+    GameCore::City::Power power{};
     PowerRules power_rules{};
     bool project_production = false;
 
@@ -505,18 +505,14 @@ struct CityTurnState {
 namespace GameCore::City {
 
 struct TurnManager {
-    Simulation::CityTurnState* state = nullptr;
-    void Initialize(Instance&);
+    TurnManager();
+    ~TurnManager();
+    Instance* m_pCity = nullptr;
+    void Initialize(Instance*);
     void DoFoundCity();
     void DoTurnActivate(const Simulation::CityTurnInputs& inputs) const;
     void DoTurn();
     void DoTurnDeactivate();
-
-public:
-    // XP2 declaration 0x28c8f10
-    static void Construct();
-    // XP2 declaration 0x28c8f20
-    void Destruct();
 };
 
 } // namespace GameCore::City
