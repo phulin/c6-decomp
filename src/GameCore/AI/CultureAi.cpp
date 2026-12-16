@@ -1120,13 +1120,20 @@ void CultureAi::InitializeLists() {
     m_pseudoYieldPreferences.m_value.assign(pseudoYields, FixedPoint{0});
     const auto& civics = Definitions::GetCivicDefinitions();
     m_favoredCivics.m_value.assign(civics.GetCount(), false);
+    m_favoredPolicies.m_value.assign(Definitions::GetPolicyDefinitions().GetCount(), false);
+    m_favoredResolutions.m_value.assign(Definitions::GetResolutionDefinitions().GetCount(), 0);
+    m_favoredDiscussions.m_value.assign(Definitions::GetDiscussionDefinitions().GetCount(), 0);
     if (GlobalAi::HasAiPersonality(player)) {
         const auto leader = GlobalAi::GetLeaderType(player);
         if (leader != LeaderTypes{-1}) {
             const auto* name = Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader))->GetLeaderType();
-            auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetCivicsHandler();
-            handler.ExecuteLeaderQuery(m_favoredCivics.m_value, name,
-                CivilizationTypes{player->GetCivilizationType(player->game->config)}, HandicapTypes{player->difficulty});
+            auto& global = Context::Globals::GetGame()->GetGlobalAi();
+            const CivilizationTypes civ{player->GetCivilizationType(player->game->config)};
+            const HandicapTypes handicap{player->difficulty};
+            global.GetCivicsHandler().ExecuteLeaderQuery(m_favoredCivics.edit(), name, civ, handicap);
+            global.GetPoliciesHandler().ExecuteLeaderQuery(m_favoredPolicies.edit(), name, civ, handicap);
+            global.GetResolutionHandler().ExecuteLeaderQuery(m_favoredResolutions.edit(), name, civ, handicap);
+            global.GetDiscussionHandler().ExecuteLeaderQuery(m_favoredDiscussions.edit(), name, civ, handicap);
         }
     }
     m_bestSlotPolicyValues.m_value.assign(Definitions::GetGovernmentSlotDefinitions().GetCount(), FixedPoint{0});
@@ -2064,6 +2071,9 @@ void CultureAi::Uninitialize() {
     m_bestSlotPolicyValues.m_value.clear();
     m_nationalParkSpots.m_value.clear();
     m_favoredCivics.m_value.clear();
+    m_favoredPolicies.m_value.clear();
+    m_favoredResolutions.m_value.clear();
+    m_favoredDiscussions.m_value.clear();
     m_civicModifiers.clear();
     m_policyModifiers.clear();
     m_governmentModifiers.clear();
@@ -6203,106 +6213,18 @@ void CultureAi::InitializePostLoad() {
     for (auto& handle : m_managedContracts.edit()) handle.InitializePostLoad();
 }
 
-// XP2 pending 0x2031100
+// Linux XP2 RVA 0x2031100
 void CultureAi::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    /* XP2 assembly
-    0x2031100: push   rbp
-    0x2031101: push   r15
-    0x2031103: push   r14
-    0x2031105: push   r13
-    0x2031107: push   r12
-    0x2031109: push   rbx
-    0x203110a: sub    rsp,0x18
-    0x203110e: mov    r12d,esi
-    0x2031111: mov    r13,rdi
-    0x2031114: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2031119: mov    rdi,rax
-    0x203111c: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2031121: mov    rdi,rax
-    0x2031124: call   1f66540 <GameCore::AI::GlobalAi::GetCivicsHandler()@plt>
-    0x2031129: mov    r14,rax
-    0x203112c: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2031131: mov    rdi,rax
-    0x2031134: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2031139: mov    rdi,rax
-    0x203113c: call   1e82b50 <GameCore::AI::GlobalAi::GetPoliciesHandler()@plt>
-    0x2031141: mov    QWORD PTR [rsp],rax
-    0x2031145: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x203114a: mov    rdi,rax
-    0x203114d: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2031152: mov    rdi,rax
-    0x2031155: call   1f8ab00 <GameCore::AI::GlobalAi::GetResolutionHandler()@plt>
-    0x203115a: mov    QWORD PTR [rsp+0x8],rax
-    0x203115f: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2031164: mov    rdi,rax
-    0x2031167: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x203116c: mov    rdi,rax
-    0x203116f: call   1edcff0 <GameCore::AI::GlobalAi::GetDiscussionHandler()@plt>
-    0x2031174: mov    QWORD PTR [rsp+0x10],rax
-    0x2031179: lea    rdi,[r13+0x180]
-    0x2031180: call   1f10750 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x2031185: mov    r15,rax
-    0x2031188: lea    rbp,[r13+0x98]
-    0x203118f: mov    rdi,rbp
-    0x2031192: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2031197: mov    rdi,rax
-    0x203119a: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x203119f: mov    rdi,r14
-    0x20311a2: mov    rsi,r15
-    0x20311a5: mov    edx,r12d
-    0x20311a8: mov    ecx,eax
-    0x20311aa: call   1ea06f0 <GameCore::AI::Lists::Handler<bool>::ExecuteAgendaQuery(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x20311af: lea    rdi,[r13+0x1a8]
-    0x20311b6: call   1f10750 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x20311bb: mov    rbx,rax
-    0x20311be: mov    rdi,rbp
-    0x20311c1: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x20311c6: mov    rdi,rax
-    0x20311c9: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x20311ce: mov    rdi,QWORD PTR [rsp]
-    0x20311d2: mov    rsi,rbx
-    0x20311d5: mov    edx,r12d
-    0x20311d8: mov    ecx,eax
-    0x20311da: call   1ea06f0 <GameCore::AI::Lists::Handler<bool>::ExecuteAgendaQuery(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x20311df: lea    rdi,[r13+0x1d0]
-    0x20311e6: call   1fad140 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x20311eb: mov    rbx,rax
-    0x20311ee: mov    rdi,rbp
-    0x20311f1: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x20311f6: mov    rdi,rax
-    0x20311f9: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x20311fe: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2031203: mov    rsi,rbx
-    0x2031206: mov    edx,r12d
-    0x2031209: mov    ecx,eax
-    0x203120b: call   1ee0eb0 <GameCore::AI::Lists::Handler<int>::ExecuteAgendaQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x2031210: lea    rdi,[r13+0x1f8]
-    0x2031217: call   1fad140 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x203121c: mov    rbx,rax
-    0x203121f: mov    rdi,rbp
-    0x2031222: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2031227: mov    rdi,rax
-    0x203122a: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x203122f: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2031234: mov    rsi,rbx
-    0x2031237: mov    edx,r12d
-    0x203123a: mov    ecx,eax
-    0x203123c: call   1ee0eb0 <GameCore::AI::Lists::Handler<int>::ExecuteAgendaQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x2031241: add    r13,0x248
-    0x2031248: mov    rdi,r13
-    0x203124b: call   1ecab30 <FAutoVariable<GameCore::AI::BoostManager, GameCore::AI::CultureAi>::edit()@plt>
-    0x2031250: mov    rdi,rax
-    0x2031253: mov    esi,r12d
-    0x2031256: add    rsp,0x18
-    0x203125a: pop    rbx
-    0x203125b: pop    r12
-    0x203125d: pop    r13
-    0x203125f: pop    r14
-    0x2031261: pop    r15
-    0x2031263: pop    rbp
-    0x2031264: jmp    1f53310 <GameCore::AI::BoostManager::AddPlayerAgenda(GameCore::AgendaTypes)@plt>
-    */
-    xp2::unimplemented(0x2031100);
+    auto& global = Context::Globals::GetGame()->GetGlobalAi();
+    auto& civics = global.GetCivicsHandler();
+    auto& policies = global.GetPoliciesHandler();
+    auto& resolutions = global.GetResolutionHandler();
+    auto& discussions = global.GetDiscussionHandler();
+    civics.ExecuteAgendaQuery(m_favoredCivics.edit(), agenda, HandicapTypes{m_player->difficulty});
+    policies.ExecuteAgendaQuery(m_favoredPolicies.edit(), agenda, HandicapTypes{m_player->difficulty});
+    resolutions.ExecuteAgendaQuery(m_favoredResolutions.edit(), agenda, HandicapTypes{m_player->difficulty});
+    discussions.ExecuteAgendaQuery(m_favoredDiscussions.edit(), agenda, HandicapTypes{m_player->difficulty});
+    m_boostManager.edit().AddPlayerAgenda(agenda);
 }
 
 // XP2 pending 0x2031270
@@ -6524,64 +6446,24 @@ const TreeModifierLists& CultureAi::GetCivicAnalyzers() const {
     return m_civicModifiers;
 }
 
-// XP2 pending 0x2036970
+// Linux XP2 RVA 0x2036970
 bool CultureAi::IsResolutionFavored(GameCore::ResolutionTypes res) const {
-    /* XP2 assembly
-    0x2036970: push   rax
-    0x2036971: add    rdi,0x1e0
-    0x2036978: movsxd rsi,esi
-    0x203697b: call   1f83530 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x2036980: cmp    DWORD PTR [rax],0x0
-    0x2036983: setg   al
-    0x2036986: pop    rcx
-    0x2036987: ret
-    */
-    xp2::unimplemented(0x2036970);
+    return m_favoredResolutions.m_value.at(static_cast<int>(res)) > 0;
 }
 
-// XP2 pending 0x2036990
+// Linux XP2 RVA 0x2036990
 bool CultureAi::IsResolutionDisfavored(GameCore::ResolutionTypes res) const {
-    /* XP2 assembly
-    0x2036990: push   rax
-    0x2036991: add    rdi,0x1e0
-    0x2036998: movsxd rsi,esi
-    0x203699b: call   1f83530 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x20369a0: mov    eax,DWORD PTR [rax]
-    0x20369a2: shr    eax,0x1f
-    0x20369a5: pop    rcx
-    0x20369a6: ret
-    */
-    xp2::unimplemented(0x2036990);
+    return m_favoredResolutions.m_value.at(static_cast<int>(res)) < 0;
 }
 
-// XP2 pending 0x2038e10
+// Linux XP2 RVA 0x2038e10
 bool CultureAi::IsDiscussionFavored(GameCore::DiscussionTypes res) const {
-    /* XP2 assembly
-    0x2038e10: push   rax
-    0x2038e11: add    rdi,0x208
-    0x2038e18: movsxd rsi,esi
-    0x2038e1b: call   1f83530 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x2038e20: cmp    DWORD PTR [rax],0x0
-    0x2038e23: setg   al
-    0x2038e26: pop    rcx
-    0x2038e27: ret
-    */
-    xp2::unimplemented(0x2038e10);
+    return m_favoredDiscussions.m_value.at(static_cast<int>(res)) > 0;
 }
 
-// XP2 pending 0x2038e30
+// Linux XP2 RVA 0x2038e30
 bool CultureAi::IsDiscussionDisfavored(GameCore::DiscussionTypes res) const {
-    /* XP2 assembly
-    0x2038e30: push   rax
-    0x2038e31: add    rdi,0x208
-    0x2038e38: movsxd rsi,esi
-    0x2038e3b: call   1f83530 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x2038e40: mov    eax,DWORD PTR [rax]
-    0x2038e42: shr    eax,0x1f
-    0x2038e45: pop    rcx
-    0x2038e46: ret
-    */
-    xp2::unimplemented(0x2038e30);
+    return m_favoredDiscussions.m_value.at(static_cast<int>(res)) < 0;
 }
 
 // Linux XP2 RVA 0x203b850
@@ -6589,22 +6471,14 @@ bool CultureAi::HasAnalyzedCivicTree() const {
     return m_threadedCivicAnalyzer.IsUpdated();
 }
 
-// XP2 pending 0x210e430
-std::vector<int> & CultureAi::EditFavoredResolutions() {
-    /* XP2 assembly
-    0x210e430: add    rdi,0x1d0
-    0x210e437: jmp    1fad140 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    */
-    xp2::unimplemented(0x210e430);
+// Linux XP2 RVA 0x210e430
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& CultureAi::EditFavoredResolutions() {
+    return m_favoredResolutions.edit();
 }
 
-// XP2 pending 0x210e4c0
-std::vector<int> & CultureAi::EditFavoredDiscussions() {
-    /* XP2 assembly
-    0x210e4c0: add    rdi,0x1f8
-    0x210e4c7: jmp    1fad140 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    */
-    xp2::unimplemented(0x210e4c0);
+// Linux XP2 RVA 0x210e4c0
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& CultureAi::EditFavoredDiscussions() {
+    return m_favoredDiscussions.edit();
 }
 
 // Linux XP2 RVA 0x213d030
@@ -6628,6 +6502,18 @@ bool CultureAi::HasNaturalist() const {
 }
 
 CultureAi_GreatWorks& CultureAi::greatWorkManager() { return m_greatWorkManager.m_value; }
+
+const ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& CultureAi::favoredCivics() const {
+    return m_favoredCivics.m_value;
+}
+
+const ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& CultureAi::favoredPolicies() const {
+    return m_favoredPolicies.m_value;
+}
+
+bool CultureAi::readyForAgendas(const Player::Instance& player) const {
+    return boundTo(player) && m_boostManager.m_value.boundTo(player);
+}
 
 bool CultureAi::boundTo(const Player::Instance& player) const { return m_player.get() == &player; }
 

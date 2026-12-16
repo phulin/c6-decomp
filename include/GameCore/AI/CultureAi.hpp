@@ -47,6 +47,9 @@ public:
     ~CultureAi();
     void Uninitialize();
     void Initialize(GameCore::Player::Instance * player);
+    const ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& favoredCivics() const;
+    const ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& favoredPolicies() const;
+    bool readyForAgendas(const Player::Instance& player) const;
     bool boundTo(const Player::Instance& player) const;
     GameCore::Player::Culture & GetCulture();
     const GameCore::Player::Culture & GetCulture() const;
@@ -81,7 +84,6 @@ private:
     void OnEmergencyEnds(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergency, int startingTurn);
 public:
     void InitializePostLoad();
-    // XP2 declaration 0x2031100
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
 private:
     // XP2 declaration 0x2031270
@@ -91,21 +93,13 @@ public:
     const TreeModifierLists & GetPolicyAnalyzers() const;
     const TreeModifierLists & GetGovernmentAnalyzers() const;
     const TreeModifierLists & GetCivicAnalyzers() const;
-    // XP2 declaration 0x2036970
     bool IsResolutionFavored(GameCore::ResolutionTypes res) const;
-    // XP2 declaration 0x2036990
     bool IsResolutionDisfavored(GameCore::ResolutionTypes res) const;
-    // XP2 declaration 0x2038e10
     bool IsDiscussionFavored(GameCore::DiscussionTypes res) const;
-    // XP2 declaration 0x2038e30
     bool IsDiscussionDisfavored(GameCore::DiscussionTypes res) const;
     bool HasAnalyzedCivicTree() const;
-    // XP2 declaration 0x210e430
-    // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredResolutions();
-    std::vector<int> & EditFavoredResolutions();
-    // XP2 declaration 0x210e4c0
-    // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredDiscussions();
-    std::vector<int> & EditFavoredDiscussions();
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& EditFavoredResolutions();
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& EditFavoredDiscussions();
     const RockBandAnalysis::Rows & GetRockBandDestinations() const;
     GameCore::FixedPoint GetValueOfGovt(GameCore::GovernmentTypes govt) const;
     GameCore::FixedPoint BestPolicyValue(GameCore::GovernmentSlotTypes slotType) const;
@@ -128,9 +122,9 @@ private:
     ::FAutoVariable<bool, GameCore::AI::CultureAi> m_doneOffTurn;  // 0x150
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CultureAi> m_priority;  // 0x168
     FAutoVariable<::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_favoredCivics;  // 0x180
-    FAutoVariable<eastl::vector<bool>, GameCore::AI::CultureAi> m_favoredPolicies;  // 0x1a8
-    FAutoVariable<std::vector<int>, GameCore::AI::CultureAi> m_favoredResolutions;  // 0x1d0
-    FAutoVariable<std::vector<int>, GameCore::AI::CultureAi> m_favoredDiscussions;  // 0x1f8
+    FAutoVariable<::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_favoredPolicies;  // 0x1a8
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_favoredResolutions;  // 0x1d0
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_favoredDiscussions;  // 0x1f8
     FAutoVariable<::Types::Vector<Control::Handle, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_managedContracts;  // 0x220
     FAutoVariable<BoostManager, CultureAi> m_boostManager;  // 0x248
     FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_congressPseudoYieldPreferences;  // 0x298

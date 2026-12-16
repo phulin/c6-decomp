@@ -18,6 +18,7 @@ public:
 
 private:
     friend struct Lists::HandlerTest;
+    friend struct ImprovementTimingTest;
     friend struct GlobalAi;
     friend class BoostManager;
     friend class BoostSupportFunctions;

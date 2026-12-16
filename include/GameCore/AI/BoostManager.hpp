@@ -24,7 +24,6 @@ public:
     BoostManager();
     bool boundTo(const Player::Instance& player) const;
     void Uninitialize();
-    // XP2 declaration 0x1fc9970
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     void ManageBoosts(const ::Types::Vector<CivicTypes, ::Types::LinearAlloc::Default<1, 0>>& desiredCivics,
                       const char* systemName);

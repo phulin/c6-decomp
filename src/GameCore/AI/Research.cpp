@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -968,6 +969,10 @@ void Research::InitializeLists(const GameCore::Player::Instance * player) {
 
 // Linux XP2 RVA 0x2185920
 bool Research::IsInitialized() const { return m_Initialized; }
+
+bool Research::readyForAgendas(const Player::Instance& player) const {
+    return IsInitialized() && m_pPlayer == &player && m_boostManager.m_value.boundTo(player);
+}
 
 // Linux XP2 RVA 0x2185930
 void Research::Uninitialize() {
@@ -2116,47 +2121,11 @@ void Research::AddFavoredTech(GameCore::TechTypes tech, bool favored) {
     if (IsFavoredTech(tech) != favored) m_favoredTechs.m_value[static_cast<int>(tech)] = favored;
 }
 
-// XP2 pending 0x2187200
+// Linux XP2 RVA 0x2187200
 void Research::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    /* XP2 assembly
-    0x2187200: push   rbp
-    0x2187201: push   r15
-    0x2187203: push   r14
-    0x2187205: push   rbx
-    0x2187206: push   rax
-    0x2187207: mov    r14d,esi
-    0x218720a: mov    rbx,rdi
-    0x218720d: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2187212: mov    rdi,rax
-    0x2187215: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x218721a: mov    rdi,rax
-    0x218721d: call   1e43dd0 <GameCore::AI::GlobalAi::GetTechsHandler()@plt>
-    0x2187222: mov    r15,rax
-    0x2187225: lea    rdi,[rbx+0x260]
-    0x218722c: call   1e22b10 <FAutoVariable<GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>, &GameCore::Definitions::GetTechnologyDefinitions, void>, GameCore::AI::Research>::edit()@plt>
-    0x2187231: mov    rdi,rax
-    0x2187234: call   1f76a40 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>, &GameCore::Definitions::GetTechnologyDefinitions, void>::edit()@plt>
-    0x2187239: mov    rbp,rax
-    0x218723c: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2187243: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x2187248: mov    rdi,r15
-    0x218724b: mov    rsi,rbp
-    0x218724e: mov    edx,r14d
-    0x2187251: mov    ecx,eax
-    0x2187253: call   1ea06f0 <GameCore::AI::Lists::Handler<bool>::ExecuteAgendaQuery(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x2187258: add    rbx,0x1a8
-    0x218725f: mov    rdi,rbx
-    0x2187262: call   1fa30e0 <FAutoVariable<GameCore::AI::BoostManager, GameCore::AI::Research>::edit()@plt>
-    0x2187267: mov    rdi,rax
-    0x218726a: mov    esi,r14d
-    0x218726d: add    rsp,0x8
-    0x2187271: pop    rbx
-    0x2187272: pop    r14
-    0x2187274: pop    r15
-    0x2187276: pop    rbp
-    0x2187277: jmp    1f53310 <GameCore::AI::BoostManager::AddPlayerAgenda(GameCore::AgendaTypes)@plt>
-    */
-    xp2::unimplemented(0x2187200);
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetTechsHandler();
+    handler.ExecuteAgendaQuery(m_favoredTechs.edit().edit(), agenda, HandicapTypes{m_pPlayer->difficulty});
+    m_boostManager.edit().AddPlayerAgenda(agenda);
 }
 
 // Linux XP2 RVA 0x2189660

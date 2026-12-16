@@ -1,3 +1,6 @@
+#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definition/SavingType.hpp"
 #include "Serialization/CityBuildStream.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "Simulation/Religion/City.hpp"
@@ -283,6 +286,14 @@ struct ImprovementTimingTest {
         stock.ManageBoosts(goals, "Seek Tech Boost");
         check(stock.m_supportFunctions.size() == 13 && stock.m_managedBoosts.empty() &&
               !trees.FindById(0x10000) && !gameplay.calls, "stock minor has no eligible boost handler");
+        stock.AddPlayerAgenda(AgendaTypes{-1});
+        check(stock.m_supportFunctions[12].BehaviorTreeName.empty(), "invalid agenda leaves support empty");
+        stock.AddPlayerAgenda(AgendaTypes{0});
+        const auto& support = stock.m_supportFunctions[12];
+        check(support.BehaviorTreeName == "seek" && support.UniquenessHash ==
+              Definitions::GetBoostHandlerDefinitions().At(0)->GetUniquenessTagHash() &&
+              stock.m_managedBoosts.empty() && !gameplay.calls,
+              "boost agenda uses the referenced boost slot without requesting a tree");
         stock.Uninitialize();
 
         // Only this synthetic leader grants the test minor support functions.
@@ -13359,6 +13370,49 @@ struct StrategicLifetimeTest {
         defs.catalog.game.map_instance = nullptr;
     }
 
+    static void agendaReplay(Player::Instance& player, GlobalAi& global, Random& gameplay) {
+        Game::GreatPeople people;
+        auto& budget = player.GetEconomicAI();
+        budget.bindSavings({10, 2, 3, 4}, YieldTypes{2}, people);
+        check(budget.Initialize(&player), "agenda savings fixture");
+        Research research;
+        CultureAi culture;
+        player.research_ai = &research;
+        player.culture_ai = &culture;
+        research.Initialize(&player);
+        culture.Initialize(&player);
+        const ResolutionTypes res{0};
+        const DiscussionTypes disc{0};
+        check(!culture.favoredCivics()[0] && culture.favoredPolicies()[0] &&
+              !culture.IsResolutionFavored(res) && !culture.IsResolutionDisfavored(res) &&
+              !culture.IsDiscussionFavored(disc) && !culture.IsDiscussionDisfavored(disc),
+              "leader policy and neutral congress before replay");
+        player.difficulty = 1;
+        research.AddPlayerAgenda(AgendaTypes{0});
+        budget.AddPlayerAgenda(AgendaTypes{0});
+        culture.AddPlayerAgenda(AgendaTypes{0});
+        check(!research.IsFavoredTech(TechTypes{1}) && culture.favoredCivics()[0] &&
+              !culture.favoredPolicies()[0] && budget.savingWeights()[0] == 7 && budget.totalSavingWeight() == 16,
+              "direct replay applies both Boolean overrides and signed savings below the tech threshold");
+        player.difficulty = 2;
+        player.InitializeAgenda(0);
+        check(research.IsFavoredTech(TechTypes{1}) && !research.IsFavoredTech(TechTypes{0}) &&
+              budget.savingWeights()[0] == 4 && budget.savingWeights()[1] == 2 && budget.totalSavingWeight() == 13 &&
+              culture.IsResolutionFavored(res) && !culture.IsResolutionDisfavored(res) &&
+              !culture.IsDiscussionFavored(disc) && culture.IsDiscussionDisfavored(disc) &&
+              culture.EditFavoredResolutions()[0] == 2 && culture.EditFavoredDiscussions()[0] == -2,
+              "player replay applies the tech threshold, recomputes the full sum and accumulates congress signs");
+        global.GetResolutionHandler().AddListDirectly("RA", player, HandicapTypes{2}, true);
+        global.GetDiscussionHandler().AddListDirectly("DA", player, HandicapTypes{2}, true);
+        check(culture.EditFavoredResolutions()[0] == 1 && culture.EditFavoredDiscussions()[0] == -1 &&
+              !gameplay.calls, "direct list removal uses the same congress vectors without RNG");
+        culture.Uninitialize();
+        research.Uninitialize();
+        budget.Uninitialize();
+        player.culture_ai = nullptr;
+        player.research_ai = nullptr;
+    }
+
     static void boostLists(UnitDefinitions& defs, Fixture& f) {
         namespace bt = BehaviorTree;
         using namespace Definitions;
@@ -13396,6 +13450,7 @@ struct StrategicLifetimeTest {
         }
         for (int i = 0; i < 5; ++i) {
             auto& tech = defs.append(GetTechnologyDefinitions());
+            tech.SetDatabaseRowId(i == 1 ? 1 : i + 2);
             tech.SetTechnologyType(i == 1 ? "TECH_FAST" : "TECH_OTHER");
             tech.SetCost(i == 1 ? 1 : 5);
             tech.SetEraReference(0);
@@ -13409,6 +13464,7 @@ struct StrategicLifetimeTest {
             f.techs.nodes.emplace_back(GameCore::TechTypes{i}, true, -1);
         }
         auto& civic = defs.append(GetCivicDefinitions());
+        civic.SetDatabaseRowId(1);
         civic.SetCivicType("CIVIC_TEST");
         civic.SetBoostCollectionRef({4, 0});
         defs.append(GetCivicDefinitions()).SetBoostCollectionRef({});
@@ -13445,6 +13501,13 @@ struct StrategicLifetimeTest {
         leader->SetLeaderType("TEST_BOOST_LEADER");
         const auto syntheticLeader = leader->GetTypeHash();
         const_cast<Definition::LeaderCollection&>(GetLeaderDefinitions()).push_back(std::move(leader));
+        defs.append(GetSavingTypeDefinitions()).SetDatabaseRowId(1);
+        auto& policy = defs.append(GetPolicyDefinitions());
+        policy.SetDatabaseRowId(1);
+        policy.SetSlotReference(&defs.append(GetGovernmentSlotDefinitions()));
+        defs.append(GetResolutionDefinitions()).SetDatabaseRowId(1);
+        defs.append(GetDiscussionDefinitions()).SetDatabaseRowId(1);
+        agendaReplay(player, global, f.gameplay);
         ImprovementTimingTest::boostTurns(player, trees, f.gameplay, syntheticLeader);
         trees.Uninitialize();
         player.behavior_trees = nullptr;
@@ -14336,6 +14399,18 @@ struct StrategicLifetimeTest {
             CREATE TABLE AgendaTraits(AgendaType, TraitType);
             CREATE TABLE Difficulties(DifficultyType);
             CREATE TABLE AllowedMoves(AllowedMoveType);
+            CREATE TABLE SavingTypes(SavingType);
+            CREATE TABLE Technologies(TechnologyType);
+            CREATE TABLE Policies(PolicyType);
+            CREATE TABLE Civics(CivicType);
+            CREATE TABLE Resolutions(ResolutionType);
+            CREATE TABLE Discussions(DiscussionType);
+            INSERT INTO SavingTypes VALUES ('RESERVE');
+            INSERT INTO Technologies VALUES ('TECH_FAST');
+            INSERT INTO Policies VALUES ('CARD');
+            INSERT INTO Civics VALUES ('CIVIC_TEST');
+            INSERT INTO Resolutions VALUES ('RES');
+            INSERT INTO Discussions VALUES ('DISC');
             CREATE TABLE BoostHandlers(HandlerId);
             INSERT INTO BoostHandlers VALUES ('BUILD'),('TECH'),('CAMP');
             CREATE TABLE CityEvents(EventType);
@@ -14359,6 +14434,14 @@ struct StrategicLifetimeTest {
             INSERT INTO AiLists VALUES
                 ('DefaultTechBoostSupportList','TRAIT_LEADER_MAJOR_CIV','TechBoosts','DIFFICULTY_WARLORD',NULL,NULL),
                 ('B','BOOST_TRAIT','TechBoosts',NULL,NULL,NULL),
+                ('BA',NULL,'TechBoosts','DIFFICULTY_WARLORD',NULL,'AGENDA_TRAIT'),
+                ('SA',NULL,'SavingTypes',NULL,NULL,'AGENDA_TRAIT'),
+                ('TA',NULL,'Technologies','DIFFICULTY_WARLORD',NULL,'AGENDA_TRAIT'),
+                ('CA',NULL,'Civics',NULL,NULL,'AGENDA_TRAIT'),
+                ('PO','LEADER_TRAIT','Policies',NULL,NULL,NULL),
+                ('POA',NULL,'Policies',NULL,NULL,'AGENDA_TRAIT'),
+                ('RA',NULL,'Resolutions',NULL,NULL,'AGENDA_TRAIT'),
+                ('DA',NULL,'Discussions',NULL,NULL,'AGENDA_TRAIT'),
                 ('L','LEADER_TRAIT','CityEvents',NULL,NULL,NULL),
                 ('C','CIV_TRAIT','CityEvents',NULL,NULL,NULL),
                 ('A',NULL,'CityEvents','SECOND','SECOND','AGENDA_TRAIT'),
@@ -14369,6 +14452,10 @@ struct StrategicLifetimeTest {
                 ('PA',NULL,'PlotEvaluations',NULL,NULL,'AGENDA_TRAIT');
             INSERT INTO AiFavoredItems VALUES
                 ('DefaultTechBoostSupportList','BUILD',1,0,NULL,NULL),
+                ('BA','BUILD',1,0,NULL,NULL), ('SA','RESERVE',0,-3,NULL,NULL),
+                ('TA','TECH_FAST',1,0,NULL,NULL), ('CA','CIVIC_TEST',1,0,NULL,NULL),
+                ('PO','CARD',1,0,NULL,NULL), ('POA','CARD',0,0,NULL,NULL),
+                ('RA','RES',1,-8,NULL,NULL), ('DA','DISC',0,13,NULL,NULL),
                 ('B','BUILD',1,0,NULL,NULL), ('B','TECH',1,0,NULL,NULL), ('B','CAMP',1,0,NULL,NULL),
                 ('L','FOUND',1,1,'base',NULL), ('L','BUILD',1,1,'leader',NULL),
                 ('C','BUILD',1,1,'civilization',NULL), ('A','BUILD',0,99,'agenda',NULL),
@@ -14468,10 +14555,12 @@ struct StrategicLifetimeTest {
               site.YieldValues.at(0) == 1 && site.TooltipString == "tip", "condition subtype and retained tooltip");
         foundingTree(defs, f, center, build);
         boostLists(defs, f);
+        check(planner.m_defaultCitySpecializationOffsets[0] == 39,
+              "player replay also forwards the agenda through GrandStrategic to the planner");
         slot.leader = UINT32_MAX;
         planner.Initialize(&player);
         check(!planner.GetSettlePreferences().size() && !planner.m_wonderPreferences[0] &&
-              !planner.m_districtPreferences[0] && planner.m_defaultCitySpecializationOffsets[0] == 26 &&
+              !planner.m_districtPreferences[0] && planner.m_defaultCitySpecializationOffsets[0] == 39 &&
               !planner.GetExpansionScore() && !planner.GetTurnsSinceLastCityFounding(), "leaderless reinitialization");
         player.ever_alive = false;
         events[1] = "keep";
@@ -14662,5 +14751,3 @@ int main(int argc, char** argv) {
 // XP2 test 0x1fe0a80 CityBuild::Init
 
 // XP2 test 0x2018bd0 Contract::GetStatusString
-
-// XP2 test 0x20a42d0 Economic::AddPlayerAgenda

@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/AI/BoostManager.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
@@ -92,33 +93,10 @@ void BoostManager::Uninitialize() {
     m_player = nullptr;
 }
 
-// XP2 pending 0x1fc9970
+// Linux XP2 RVA 0x1fc9970
 void BoostManager::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    /* XP2 assembly
-    0x1fc9970: push   rbp
-    0x1fc9971: push   r14
-    0x1fc9973: push   rbx
-    0x1fc9974: mov    r14d,esi
-    0x1fc9977: mov    rbx,rdi
-    0x1fc997a: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x1fc997f: mov    rdi,rax
-    0x1fc9982: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x1fc9987: mov    rdi,rax
-    0x1fc998a: call   1e20b40 <GameCore::AI::GlobalAi::GetTechBoostHandler()@plt>
-    0x1fc998f: mov    rbp,rax
-    0x1fc9992: mov    rdi,QWORD PTR [rbx]
-    0x1fc9995: lea    rbx,[rbx+0x20]
-    0x1fc9999: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x1fc999e: mov    rdi,rbp
-    0x1fc99a1: mov    rsi,rbx
-    0x1fc99a4: mov    edx,r14d
-    0x1fc99a7: mov    ecx,eax
-    0x1fc99a9: pop    rbx
-    0x1fc99aa: pop    r14
-    0x1fc99ac: pop    rbp
-    0x1fc99ad: jmp    1ea6c60 <GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::ExecuteAgendaQuery(Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    */
-    xp2::unimplemented(0x1fc9970);
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetTechBoostHandler();
+    handler.ExecuteAgendaQuery(m_supportFunctions, agenda, HandicapTypes{m_player->difficulty});
 }
 
 namespace {

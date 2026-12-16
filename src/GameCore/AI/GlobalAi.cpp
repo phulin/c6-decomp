@@ -1,3 +1,6 @@
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "GameCore/Definition/CommemorationType.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Definition/Project.hpp"
@@ -2084,6 +2087,8 @@ void GlobalAi::Initialize() {
             m_favoredAgendaQuery.Initialize("Agendas", "AgendaType", 0, Definitions::GetAgendaDefinitions(),
                 // Linux XP2 RVA 0x20fb3e0
                 [](Player::Instance& player) -> auto& { return player.GetGrandStrategicAI().EditFavoredAgendas(); });
+            m_favoredCivicQuery.Initialize("Civics", "CivicType", false, Definitions::GetCivicDefinitions(), {});
+            m_favoredPolicyQuery.Initialize("Policies", "PolicyType", false, Definitions::GetPolicyDefinitions(), {});
             m_favoredTechQuery.Initialize("Technologies", "TechnologyType", false,
                 Definitions::GetTechnologyDefinitions(),
                 // Linux XP2 RVA 0x20fb4a0
@@ -2096,12 +2101,12 @@ void GlobalAi::Initialize() {
             auto preferences = [](Preferences& handler, const auto& rows, const char* table, const char* column,
                                   Preferences::LISTFUNC retrieve, const char* system = nullptr) {
                 handler.Initialize(table, column, system ? system : table, 0,
-                    // Linux XP2 RVA 0x20fd760 0x20fdbf0 0x20fec00 0x20fb680 0x20fe150
+                    // Linux XP2 RVA 0x20fd760 0x20fdbf0 0x20fec00 0x20fb680 0x20fbbd0 0x20fc120 0x20fe150
                     [&rows] { return rows.GetCount(); },
-                    // Linux XP2 RVA 0x20fd860 0x20fdcf0 0x20fed00 0x20fb780 0x20fe250
+                    // Linux XP2 RVA 0x20fd860 0x20fdcf0 0x20fed00 0x20fb780 0x20fbcd0 0x20fc220 0x20fe250
                     [&rows](int row) { return rows.AtRow(row)->GetCollectionIndex(); },
                     [](Preferences::LIST&) {},
-                    // Linux XP2 RVA 0x20fd9f0 0x20fde80 0x20fee90 0x20fb910 0x20fe3e0
+                    // Linux XP2 RVA 0x20fd9f0 0x20fde80 0x20fee90 0x20fb910 0x20fbe60 0x20fc3b0 0x20fe3e0
                     [](Database::IDatabaseQuery1* query, int& value, bool remove) {
                         value = static_cast<int>(static_cast<unsigned>(value) +
                             (Lists::GetQueryVal<bool>(query) != remove ? 1u : -1u));
@@ -2110,6 +2115,12 @@ void GlobalAi::Initialize() {
             preferences(m_favoredProjectQuery, Definitions::GetProjectDefinitions(), "Projects", "ProjectType",
                 // Linux XP2 RVA 0x20fb9f0
                 [](Player::Instance& player) -> auto& { return player.GetGrandStrategicAI().EditFavoredProjects(); });
+            preferences(m_favoredResolutionQuery, Definitions::GetResolutionDefinitions(), "Resolutions", "ResolutionType",
+                // Linux XP2 RVA 0x20fbf40
+                [](Player::Instance& player) -> auto& { return player.GetCultureAI().EditFavoredResolutions(); });
+            preferences(m_favoredDiscussionQuery, Definitions::GetDiscussionDefinitions(), "Discussions", "DiscussionType",
+                // Linux XP2 RVA 0x20fc490
+                [](Player::Instance& player) -> auto& { return player.GetCultureAI().EditFavoredDiscussions(); });
             m_playerPseudoYieldBonusQuery.Initialize("PseudoYields", "PseudoYieldType", FixedPointT<8>{},
                 Definitions::GetPseudoYieldDefinitions(),
                 // Linux XP2 RVA 0x20fc550
@@ -2294,6 +2305,10 @@ void GlobalAi::Initialize() {
         m_playerYieldBonusQuery = {};
         m_playerYieldSensitivityQuery = {};
         m_unitPriorityQuery = {};
+        m_favoredCivicQuery = {};
+        m_favoredPolicyQuery = {};
+        m_favoredResolutionQuery = {};
+        m_favoredDiscussionQuery = {};
         m_favoredTechQuery = {};
         m_savingsQuery = {};
         m_playerPseudoYieldBonusQuery = {};

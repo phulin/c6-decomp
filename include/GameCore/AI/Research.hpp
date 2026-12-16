@@ -48,6 +48,7 @@ private:
     void InitializeLists(const GameCore::Player::Instance * player);
 public:
     bool IsInitialized() const;
+    bool readyForAgendas(const Player::Instance& player) const;
     void Uninitialize();
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
 private:
@@ -85,7 +86,6 @@ public:
     void IncreasePriority(GameCore::TechTypes tech, GameCore::FixedPoint amount);
     void AddFavoredTech(GameCore::TechTypes tech, bool favored);
     void InitializePostLoad();
-    // XP2 declaration 0x2187200
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     const TreeModifierLists & GetTechModifierAnalyzers() const;
     bool IsFavoredTech(GameCore::TechTypes tech) const;

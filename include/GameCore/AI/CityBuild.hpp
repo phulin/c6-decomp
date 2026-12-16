@@ -514,6 +514,8 @@ struct Economic {
     // Standalone bindings for the resolved leader list and game definitions.
     const GameCore::Game::GreatPeople* people = nullptr;
     YieldTypes goldYield{-1};
+    const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& savingWeights() const;
+    int totalSavingWeight() const;
     void bindSavings(std::array<int, 4> weights, YieldTypes gold, const GameCore::Game::GreatPeople& timeline);
     const ::Types::Vector<Control::Handle, ::Types::LinearAlloc::Default<1, 0>>& contracts() const;
     ::Types::InlineVector<FixedPoint, 4>& savings();
@@ -534,7 +536,6 @@ public:
     void InitArchive();
     void InitializeSignals();
     void InitializePostLoad();
-    // XP2 declaration 0x20a42d0
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     bool IsInitialized() const;
     void Uninitialize();

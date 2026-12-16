@@ -4270,6 +4270,9 @@ Economic::~Economic() {
     */
 }
 
+const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& Economic::savingWeights() const { return m_savingWeights.m_value; }
+int Economic::totalSavingWeight() const { return m_totalSavingWeight.m_value; }
+
 void Economic::bindSavings(std::array<int, 4> weights, YieldTypes gold, const GameCore::Game::GreatPeople& timeline) {
     if (IsInitialized()) throw std::logic_error("economic list already initialized");
     auto& list = m_savingWeights.m_value;
@@ -4538,59 +4541,13 @@ void Economic::InitializeSignals() {
     });
 }
 
-// XP2 pending 0x20a42d0
+// Linux XP2 RVA 0x20a42d0
 void Economic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    /* XP2 assembly
-    0x20a42d0: push   rbp
-    0x20a42d1: push   r15
-    0x20a42d3: push   r14
-    0x20a42d5: push   rbx
-    0x20a42d6: push   rax
-    0x20a42d7: mov    r15d,esi
-    0x20a42da: mov    r14,rdi
-    0x20a42dd: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x20a42e2: mov    rdi,rax
-    0x20a42e5: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x20a42ea: mov    rdi,rax
-    0x20a42ed: call   1e58740 <GameCore::AI::GlobalAi::GetSavingsHandler()@plt>
-    0x20a42f2: mov    rbx,rax
-    0x20a42f5: lea    rdi,[r14+0x1d8]
-    0x20a42fc: call   1dff5b0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a4301: mov    rbp,rax
-    0x20a4304: mov    rdi,QWORD PTR [r14+0xa0]
-    0x20a430b: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x20a4310: mov    rdi,rbx
-    0x20a4313: mov    rsi,rbp
-    0x20a4316: mov    edx,r15d
-    0x20a4319: mov    ecx,eax
-    0x20a431b: call   1ee0eb0 <GameCore::AI::Lists::Handler<int>::ExecuteAgendaQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x20a4320: lea    rbp,[r14+0x1e8]
-    0x20a4327: mov    rdi,rbp
-    0x20a432a: call   1e8cec0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x20a432f: mov    rbx,rax
-    0x20a4332: mov    rdi,rbp
-    0x20a4335: call   1f69b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x20a433a: xor    ecx,ecx
-    0x20a433c: cmp    rbx,rax
-    0x20a433f: je     20a435b
-    0x20a4341: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x20a4350: add    ecx,DWORD PTR [rbx]
-    0x20a4352: add    rbx,0x4
-    0x20a4356: cmp    rax,rbx
-    0x20a4359: jne    20a4350
-    0x20a435b: mov    DWORD PTR [rsp+0x4],ecx
-    0x20a435f: add    r14,0x1c0
-    0x20a4366: lea    rsi,[rsp+0x4]
-    0x20a436b: mov    rdi,r14
-    0x20a436e: call   1f15f10 <FAutoVariable<int, GameCore::AI::Economic>::operator=(int&&)@plt>
-    0x20a4373: add    rsp,0x8
-    0x20a4377: pop    rbx
-    0x20a4378: pop    r14
-    0x20a437a: pop    r15
-    0x20a437c: pop    rbp
-    0x20a437d: ret
-    */
-    ::xp2::unimplemented(0x20a42d0);
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetSavingsHandler();
+    handler.ExecuteAgendaQuery(m_savingWeights.edit(), agenda, HandicapTypes{m_player->difficulty});
+    unsigned total = 0;
+    for (int weight : m_savingWeights.m_value) total += static_cast<unsigned>(weight);
+    m_totalSavingWeight.edit() = static_cast<int>(total);
 }
 
 // Linux XP2 RVA 0x20a4380

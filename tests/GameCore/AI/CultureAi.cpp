@@ -7,11 +7,4 @@
 // XP2 test 0x20300c0 CultureAi::PurchaseAndSlotPolicies
 // XP2 test 0x2030df0 CultureAi::OnEmergencyStarts
 // XP2 test 0x2030f50 CultureAi::OnEmergencyEnds
-// XP2 test 0x2031100 CultureAi::AddPlayerAgenda
 // XP2 test 0x2031270 CultureAi::LogPolicyScores
-// XP2 test 0x2036970 CultureAi::IsResolutionFavored
-// XP2 test 0x2036990 CultureAi::IsResolutionDisfavored
-// XP2 test 0x2038e10 CultureAi::IsDiscussionFavored
-// XP2 test 0x2038e30 CultureAi::IsDiscussionDisfavored
-// XP2 test 0x210e430 CultureAi::EditFavoredResolutions
-// XP2 test 0x210e4c0 CultureAi::EditFavoredDiscussions
