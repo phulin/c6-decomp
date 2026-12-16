@@ -399,7 +399,11 @@ struct Fixture : Test::ConstructionFixture, TurnEffects {
         if (step == Step::register_xp2_commands)
             messages.BindTurns(processor, *this, [&] { return pause.IsPaused(); });
     }
-    void WaitForJobs() override { ++waits; }
+    std::function<void()> on_wait;
+    void WaitForJobs() override {
+        ++waits;
+        if (on_wait) on_wait();
+    }
     void ReportLastTurnPhaseType(Hash, GameCore::Configuration::Game::Instance&) override {
         order.push_back(-40);
         phase_report = true;
@@ -2605,6 +2609,7 @@ void world_reload() {
         check(record != R::notifications, "registered notification manager");
         check(record != R::trade, "live trade writer");
         check(record != R::properties, "owned property writer");
+        check(record != R::game_effects, "owned GameEffects writer");
         check(record != R::stats && record != R::history && record != R::eras, "live component writer");
     };
     stream.read = [&](R record, std::istream&) {
@@ -2616,9 +2621,7 @@ void world_reload() {
         check(record != R::emergencies && record != R::quests, "live emergency and quest readers");
         check(record != R::summary, "live game summary record");
         check(record != R::properties, "owned property reader");
-        if (record == R::game_effects)
-            check(heroes.GetHeroClaimPlayer(0) == 2 && !heroes.IsHeroClassValid(0) && societies.IsAware(1, 0),
-                  "both manager records load before validity is rebuilt");
+        check(record != R::game_effects, "owned GameEffects reader");
         check(record != R::notifications, "registered notification manager");
         check(record != R::trade, "live trade reader");
         if (record == R::free_cities) {
@@ -2636,6 +2639,7 @@ void world_reload() {
     game.EditDynamicProperties()[property].Set(-9);
     game.EditDynamicProperties()[42].Set("saved");
     state.pause.paused = true;
+    state.effects->GetModifierSystem().SetNextModifierId(66789);
     std::stringstream bytes;
     bytes << stream;
     bytes.put('!');
@@ -2669,7 +2673,18 @@ void world_reload() {
     trade.graph.AddPath(to, from, {3, 1});
     pairs.AddChild(host, stale);
     names.MarkCityNamedAsUsed("stale");
+    bool waited = false;
+    f.on_wait = [&] {
+        check(heroes.GetHeroClaimPlayer(0) == 2 && !heroes.IsHeroClassValid(0) && societies.IsAware(1, 0),
+              "both manager records load before validity is rebuilt");
+        check(state.pause.IsPaused() && state.effects->GetModifierSystem().GetNextModifierId() != 66789,
+              "wait after pause and before GameEffects");
+        waited = true;
+    };
     bytes >> stream;
+    f.on_wait = {};
+    check(waited && state.effects->GetModifierSystem().GetNextModifierId() == 66789,
+          "Game v22 restores owned GameEffects after waiting");
     check(&summary_repo == &summary.GetRepository() && summary_repo.GetObjects().size() == 2 &&
           summary_repo.GetObjects().back().Name.matches("Scout") && summary_repo.GetObjects().back().Icon.empty() &&
           std::string_view(summary.GetOldRepository().GetDataSetName(summary.GetDataSetCulture())) == "REPLAYDATASET_CULTURE",

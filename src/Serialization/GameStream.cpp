@@ -19,6 +19,7 @@
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "Serialization/GameStream.hpp"
+#include "Serialization/ObjectStream.hpp"
 #include "GameCore/GameSummary/Instance.hpp"
 #include "Serialization/GameSummaryStream.hpp"
 #include "GameCore/Scripting/Manager.hpp"
@@ -144,6 +145,11 @@ void GameStream::Reset() {
     if (game.map_instance && game.components)
         if (auto* rivers = GameCore::Map::River::Manager::Edit(*game.components)) rivers->Reset();
     rules.placement_version = 0;
+    if (auto* state = OwnedState(game); state && object_stream) {
+        if (state->effect_objects && state->effect_objects != &object_stream->objects)
+            throw std::logic_error("object stream must bind the active game owners");
+        state->effect_objects = &object_stream->objects;
+    }
     game.InitializeGame();
 }
 
@@ -163,6 +169,15 @@ std::vector<Hash> trade_yields(const GameCore::AI::ValueManager& definitions) {
     std::vector<Hash> keys;
     for (const auto& yield : definitions.yields) keys.push_back(yield.hash);
     return keys;
+}
+
+GameEffects::Instance* live_effects(const GameStream& stream) {
+    if (auto* state = OwnedState(stream.game)) return state->effects.get();
+    auto* system = stream.game.GetGameEffects();
+    auto* effects = system ? system->GetLibrary().m_GameEffects : nullptr;
+    if (!effects && stream.object_stream)
+        throw std::logic_error("missing GameEffects instance");
+    return effects;
 }
 
 const Map::Stream* live_map(const GameStream& stream, const GameCore::Map::Instance* world) {
@@ -440,7 +455,10 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
                                        MessageStream::DefaultPropertyNames());
     else save(properties);
     MessageStream::Write(out, stream.pause.paused);
-    save(game_effects);
+    if (const auto* effects = live_effects(stream)) {
+        Serialization::OStream bytes{.bytes=out, .definitions={}, .yields={}, .objects=stream.object_stream};
+        bytes << *effects;
+    } else save(game_effects);
     stream.deals.Write(out);
     auto* notices = game.components ? GameCore::Reporting::Notification::Manager::Edit(*game.components) : nullptr;
     if (notices) {
@@ -767,7 +785,10 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     else load(properties);
     MessageStream::Read(in, stream.pause.paused);
     stream.turns.WaitForJobs();
-    load(game_effects);
+    if (auto* effects = live_effects(stream)) {
+        Serialization::IStream bytes{.bytes=in, .definitions={}, .yields={}, .objects=stream.object_stream};
+        bytes >> *effects;
+    } else load(game_effects);
     stream.deals.Read(in);
     auto* notices = game.components ? GameCore::Reporting::Notification::Manager::Edit(*game.components) : nullptr;
     if (notices) {

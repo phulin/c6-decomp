@@ -27,7 +27,7 @@ ROWS = {
 }
 
 
-def replay(executable, data, requirements=False):
+def replay(executable, data, requirements=False, effects=False):
     start, end = 73314265, 73741108
     assert struct.unpack_from("<I12sBI", data, start) == (12, b"GAME_EFFECTS", 4, 10211)
     counts = collections.Counter()
@@ -56,7 +56,7 @@ def replay(executable, data, requirements=False):
     assert counts == {name: count for name, _, _, count in ROWS.values()}
     assert pos == end and struct.unpack_from("<BI", data, end) == (3, 28304)
     manifest = "".join(" ".join(map(str, row)) + "\n" for row in sorted(bindings))
-    if requirements:
+    if requirements or effects:
         names = set()
         pos += 5
         for _ in range(28304):
@@ -65,6 +65,36 @@ def replay(executable, data, requirements=False):
             names.add(data[pos:pos + length])
             pos += length + 9
         assert len(names) == 157 and pos == 74930233 and data[pos] == 5
+        if effects:
+            # Of the 13608 rows only the Maori harvest effect has its
+            # gameplay factory and resource manager bound in this check.
+            assert struct.unpack_from("<BiI", data, pos) == (5, 66789, 2637)
+            assert struct.unpack_from("<I", data, 75591611) == (13608,)
+            assert data[76388427:76388443] == struct.pack("<I12s", 12, b"GAME_EFFECTS")
+            owner = data[73314704:73314742]
+            assert struct.unpack_from("<i", owner) == (348,)
+            definition = data[74972597:74972701]
+            assert b"TRAIT_MAORI_PREVENT_HARVEST" in definition
+            modifier = data[75687217:75687251]
+            assert struct.unpack_from("<iI", modifier) == (348, 173)
+            assert struct.unpack_from("<i", modifier, 18) == (1152,)
+            # Only the live player survives. Renumber definition 173 to 0.
+            one = struct.pack("<I", 1)
+            projected = (data[start:start + 17] + one + owner + struct.pack("<BI", 3, 0) +
+                         data[pos:pos + 5] + one + definition + one + modifier[:4] + bytes(4) +
+                         modifier[8:] + data[76388427:76388443])
+            header = manifest.encode() + b"END\n" + b"\n".join(sorted(names)) + b"\n"
+            for mode, record, expected in (
+                ("--effects", data[start:76388443], data[start:pos] + projected),
+                ("--harvest", projected, projected),
+            ):
+                result = subprocess.run([executable, mode], check=True, stdout=subprocess.PIPE,
+                                        input=header + record + b"!", timeout=300)
+                if result.stdout != expected:
+                    raise ValueError(f"{mode} output differs")
+            print(f"Read {76388443 - start} bytes, matched {pos - start} bytes before attachment, "
+                  f"round-tripped {len(projected)} bytes for the restored harvest ban")
+            return
         result = subprocess.run([executable, "--requirements"], check=True, stdout=subprocess.PIPE,
                                 input=manifest.encode() + b"END\n" + b"\n".join(sorted(names)) + b"\n" +
                                 data[start:pos + 1])
@@ -86,6 +116,7 @@ if __name__ == "__main__":
     parser.add_argument("executable", type=Path)
     parser.add_argument("research", type=Path)
     parser.add_argument("--requirements", action="store_true")
+    parser.add_argument("--effects", action="store_true")
     args = parser.parse_args()
     for digest in ("ff31f4c543e073e13080f456eb9698467c06a13509570558fb3ba5b31e89d884",
                    "85d858efc7f3bd405a3f2349c596d3cab8d36fbd04e8efbf1cdfe9cce40e87a8"):
@@ -93,4 +124,4 @@ if __name__ == "__main__":
         data = gzip.decompress(path.read_bytes())
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"unexpected canonical stream {path}")
-        replay(args.executable, data, args.requirements)
+        replay(args.executable, data, args.requirements, args.effects)

@@ -88,7 +88,10 @@ namespace Serialization {
 OStream& operator<<(OStream&, const GameEffects::ModifierObjectReference&);
 IStream& operator>>(IStream&, GameEffects::ModifierObjectReference&);
 
+OStream& operator<<(OStream&, const GameEffects::Instance&);
+IStream& operator>>(IStream&, GameEffects::Instance&);
+
 // Hold these temporary references through both nested system operators.
-GameEffects::ModifierObjectReferenceList WriteObjectPool(OStream&, GameEffects::Instance&);
+GameEffects::ModifierObjectReferenceList WriteObjectPool(OStream&, const GameEffects::Instance&);
 GameEffects::ModifierObjectReferenceList ReadObjectPool(IStream&, GameEffects::Instance&);
 } // namespace Serialization

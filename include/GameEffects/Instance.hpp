@@ -187,7 +187,7 @@ public:
     Instance& operator=(const Instance&) = delete;
     void Initialize();
     Simulation::Modifiers::UnitServices* units() const;
-    ObjectPool& pool();
+    ObjectPool& pool() const;
     const std::vector<std::shared_ptr<Simulation::Modifiers::CollectionFactory>>& collectionFactories() const;
     const std::vector<Simulation::Modifiers::DynamicModifierType>& dynamicModifierTypes() const;
     Simulation::Diplomacy::DiplomacyEffectContext* diplomacy() const;

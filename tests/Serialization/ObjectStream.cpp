@@ -19,6 +19,10 @@
 #include "GameEffects/Objects/UnitDeath.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "EffectPoolFixture.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "Serialization/RequirementStream.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameEffects/Serialization/Functions.hpp"
 
@@ -118,6 +122,160 @@ void governor_object() {
     check(!tags::Load(reader, ref, tags::GovernorObject_t{}) && !ref, "missing governor clears reference");
     check(tags::Load(reader, ref, tags::CityObject_t{}) &&
           ref == ev::MakeObject(f.objects, manager, governor, 0, 0), "assigned governor via city subtype");
+}
+
+void register_leaf(GameEffects::RequirementSystem& system, const std::string& name) {
+    system.leaf_types[4].create = [] { return std::make_shared<GameEffects::Requirements::ConstRequirement>(); };
+    system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(name, 4));
+}
+
+void effects_envelope() {
+    Streams f;
+    f.game.player_to_index[0] = 0;
+    GameEffects::Instance effects{f.objects.pool};
+    auto& requirements = effects.GetRequirementSystem();
+    auto& modifiers = effects.GetModifierSystem();
+    register_leaf(requirements, "gate");
+    auto set = std::make_shared<GameEffects::SimpleRequirementSetDefinition>();
+    set->id = "owner";
+    set->type = 5;
+    set->members = {"gate"};
+    requirements.set_types[5] = [] { return std::make_shared<GameEffects::RequirementSets::TestAll>(); };
+    requirements.AddRequirementSetDefinition(set);
+    auto factory = std::make_shared<Modifiers::EffectFactory>();
+    factory->type = 23;
+    bool created = false;
+    factory->create = [&](const auto&, const auto& owner) {
+        const auto leaf = requirements.GetRequirement(1);
+        check(leaf && leaf->GetState() == GameEffects::RequirementState::Met &&
+              leaf->GetContext() == owner && leaf->GetSubject() == owner &&
+              owner == effects.pool().FindObject(337), "restore leaf before attachment");
+        created = true;
+        Modifiers::Effect effect;
+        effect.remove = [](const auto&, int) { return true; };
+        effect.apply = [](const auto&, int) -> bool { throw std::runtime_error("unexpected effect replay"); };
+        return effect;
+    };
+    modifiers.Initialize({requirements.Resolver(), {}, {factory}, {{modifiers.GetLibrary().owner_type, 23, 42}}});
+    const auto marker = words({12}) + "GAME_EFFECTS";
+    const auto player = words({337}) +
+        std::string("\1\1\x36\xbc\x60\x6b\xae\x26\x3a\x42\xbc\x40\x22\x8a\x8c\x7b\x0d\x4d", 18) +
+        words({2,0,0,0});
+    const auto bytes = marker + char(4) + words({1}) + player +
+        char(3) + words({1,4}) + "gate" + words({337,337}) + char(0) +
+        char(5) + words({66789,1}) + char(3) + words({5}) + "bonus" + words({42}) +
+        std::string(2,0) + words({5}) + "owner" + words({0,0}) + std::string(6,0) +
+        words({1,337,0,1,337}) + std::string(2,1) + words({309,1,337,0}) + marker;
+    std::istringstream in(bytes + "!");
+    GameEffects::ObjectPool foreign;
+    GameEffects::Instance unrelated{foreign};
+    Serialization::IStream reader{.bytes=in, .definitions=f.defs, .yields={}, .objects=&f.codec};
+    try {
+        reader >> unrelated;
+        throw std::runtime_error("accepted a different object pool");
+    } catch (const std::logic_error&) {
+        check(in.tellg() == 0, "reject unrelated object pool before reading");
+    }
+    check(&(reader >> effects) == &reader && in.get() == '!' && created, "effects read boundary");
+    {
+        auto modifier = modifiers.GetModifier(309);
+        check(modifier && modifier->GetOwnerRequirementSet() &&
+              modifier->GetOwnerRequirementSet()->GetRequirements().at(0) == requirements.GetRequirement(1) &&
+              modifier->GetOwner() == effects.pool().FindObject(337), "shared requirement and owner");
+        std::ostringstream out;
+        Serialization::OStream writer{.bytes=out, .definitions=f.defs, .yields={}, .objects=&f.codec};
+        check(&(writer << effects) == &writer && out.str() == bytes, "effects round trip");
+    }
+    modifiers.ClearModifier(309);
+    f.game.players[0].SetModifierObject({});
+    check(!requirements.GetRequirement(1) && !effects.pool().FindObject(337), "temporary references released");
+    // XP2 consumes both strings without comparing them.
+    const auto unowned = words({1}) + "a" + char(4) + words({1}) + player +
+        char(3) + words({1,4}) + "gate" + words({337,337}) + char(1) +
+        char(5) + words({99,0,0,1}) + "b";
+    in.str(unowned + "!");
+    reader >> effects;
+    check(in.get() == '!' && requirements.GetAllRequirements().empty() &&
+          effects.pool().GetObjects().empty() && modifiers.GetNextModifierId() == 99,
+          "release unclaimed requirements before pool trim");
+}
+
+// Use the real harvest effect and a constant requirement factory for the
+// captured leaf IDs. The fixture supplies component identities and hashes.
+void captured_effects(bool complete) {
+    auto f = std::make_unique<EffectPoolFixture>();
+    f->bind(std::cin);
+    auto& effects = f->effects;
+    auto& pool = effects.pool();
+    auto& requirements = effects.GetRequirementSystem();
+    auto& modifiers = effects.GetModifierSystem();
+    for (int i = 0; i < 157; ++i) {
+        std::string name;
+        check(bool(std::getline(std::cin, name)), "missing captured requirement name");
+        register_leaf(requirements, name);
+    }
+
+    // Native pool ID 348 denotes player 11 in both saves.
+    auto* player = f->game.GetPlayer(11);
+    auto& grants = f->grants.State(11);
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
+    PlayerUpkeep upkeep{f->techs, grants.techs, grants.treasury, f->culture, grants.culture, influence, resources};
+    check(player && !player->GetModifierObject(), "fresh archived player");
+    player->upkeep = &upkeep;
+    resources.ChangePreventHarvestResource(1);
+
+    Modifiers::ModifierRegistry registry;
+    registry.resolve = requirements.Resolver();
+    const auto type = GameCore::Utilities::MakeHash("MODIFIER_PLAYER_ADJUST_PREVENT_HARVEST_RESOURCE");
+    registry.rows.push_back({modifiers.GetLibrary().owner_type,
+        GameCore::Utilities::MakeHash("EFFECT_ADJUST_PLAYER_PREVENT_HARVEST_RESOURCE"), type});
+    Modifiers::RegisterEffects(registry, effects);
+    modifiers.Initialize(registry);
+    auto factory = modifiers.GetLibrary().GetModifierFactoryByType(type);
+    check(factory && factory->m_GameEffects == &effects, "live harvest factory");
+    Serialization::OStream writer{.bytes=std::cout, .definitions=f->defs, .yields={}, .objects=&f->codec};
+    bool attaching = false;
+    factory->extend_arguments = [&](const auto& definition) {
+        check(!attaching && definition->GetId() == "TRAIT_MAORI_PREVENT_HARVEST", "archived harvest definition");
+        attaching = true;
+        check(pool.GetObjects().size() == (complete ? 10211u : 1u) &&
+              requirements.GetAllRequirements().size() == (complete ? 28304u : 0u),
+              "objects and requirements held through attachment");
+        // Serialize the live prefix while temporaries are still valid.
+        // No test references to the graph escape this callback.
+        if (complete) {
+            const auto leaf = requirements.GetRequirement(1);
+            check(leaf && leaf->GetContext() == pool.FindObject(337) && leaf->GetSubject() == pool.FindObject(339),
+                  "first archived requirement uses pooled players");
+            Serialization::WriteObjectPool(writer, effects);
+            writer << requirements;
+        }
+    };
+    Serialization::IStream reader{.bytes=std::cin, .definitions=f->defs, .yields={}, .objects=&f->codec};
+    reader >> effects;
+    factory->extend_arguments = {};
+    check(std::cin.get() == '!' && attaching && modifiers.GetNextModifierId() == 66789 &&
+          modifiers.GetAllModifiers().size() == 1, "captured envelope end and single supported attachment");
+    check(requirements.GetAllRequirements().empty() && pool.GetObjects().size() == 1 &&
+          !pool.FindObject(337), "release unclaimed objects and requirements before trimming");
+    {
+        auto owner = pool.FindObject(348);
+        auto modifier = modifiers.GetModifier(1152);
+        check(owner && owner == player->GetModifierObject() && modifier && modifier->GetOwner() == owner &&
+              modifier->GetSubjects() == Modifiers::Objects{owner} &&
+              modifier->GetTrackedObjects() == Modifiers::Objects{owner} && modifier->GetIgnoredObjects().empty() &&
+              modifier->IsActivated() && modifier->WasActivated() && resources.IsPreventHarvestResource(),
+              "restored harvest ban uses the cached primary player");
+    }
+    writer << effects;
+    modifiers.ClearModifier(1152);
+    check(!resources.IsPreventHarvestResource() && player->GetModifierObject()->GetOwnedModifiers().empty(),
+          "releasing the modifier removes the ban exactly once");
+    player->SetModifierObject({});
+    pool.Trim();
+    check(pool.GetObjects().empty(), "no retained stream ownership after releasing player cache");
+    player->upkeep = nullptr;
 }
 
 void component_streams() {
@@ -305,8 +463,13 @@ int main(int argc, char** argv) {
         captured_pool();
         return 0;
     }
+    if (argc == 2 && (std::string_view(argv[1]) == "--effects" || std::string_view(argv[1]) == "--harvest")) {
+        captured_effects(std::string_view(argv[1]) == "--effects");
+        return 0;
+    }
     governor_object();
     object_pool();
+    effects_envelope();
     component_streams();
     catalogs();
     snapshots();

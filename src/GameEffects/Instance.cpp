@@ -80,7 +80,7 @@ DatabaseUtility::DatabaseUtility(ModifierSystem& m, RequirementSystem& r) : modi
 
 Simulation::Modifiers::UnitServices* Instance::units() const { return units_.get(); }
 
-ObjectPool& Instance::pool() { return pool_; }
+ObjectPool& Instance::pool() const { return pool_; }
 
 const std::vector<Simulation::Modifiers::DynamicModifierType>& Instance::dynamicModifierTypes() const { return bindings_.modifiers.rows; }
 
