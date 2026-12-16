@@ -111,7 +111,13 @@
 #include "Simulation/Components/Context.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
+#include "GameEffects/Collections/Trade.hpp"
+#include "GameEffects/Objects/Alliance.hpp"
+#include "GameEffects/Objects/Congress.hpp"
+#include "GameEffects/Objects/Emergency.hpp"
+#include "GameEffects/Objects/Game.hpp"
 #include "GameEffects/Objects/Governor.hpp"
+#include "GameEffects/Objects/TradeRoute.hpp"
 #include "Serialization/ObjectStream.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "ConstructionFixture.hpp"
@@ -3582,8 +3588,7 @@ void map_reload() {
 }
 
 // Check fresh evaluations separately from the state bytes in RequirementSystem.
-// The projected pool has no Alliance objects. PlayerIsAtWar only reads the city
-// subject's player ID, so use a second player as its independent context here.
+// PlayerIsAtWar reads the city subject's player ID. These probes use a player as the independent context.
 void archived_war_requirements(GameEffects::Instance& effects) {
     using State = GameEffects::RequirementState;
     namespace req = GameEffects::Requirements;
@@ -3604,9 +3609,8 @@ void archived_war_requirements(GameEffects::Instance& effects) {
     resolve.operator()<req::PlayerIsAtWar>("REQUIRES_PLAYER_IS_AT_WAR", 337, 682, State::Met);
 }
 
-// Read the captured participant rows against the map and managers restored
-// by the same Context. The input contains no separate list of actor IDs.
-void participant_objects(MapHost& f, DistrictConstruction::World& sites, const std::string& pool_frame) {
+void participant_objects(MapHost& f, DistrictConstruction::World& sites,
+                         const GameEffects::ModifierObjectReferenceList& refs) {
     auto& game = f.live;
     auto& state = *f.owner.state;
     auto* codec = state.ObjectStream(f.body.players);
@@ -3621,10 +3625,7 @@ void participant_objects(MapHost& f, DistrictConstruction::World& sites, const s
           state.effects->units()->objects == state.effect_objects &&
           &state.effects->GetPlotYields() == f.services->placement.plot_modifiers.get(),
           "map effects share the active placement, pool and unit services");
-    std::istringstream input(pool_frame);
-    Serialization::IStream reader{.bytes=input, .definitions=f.defs, .yields={}, .objects=codec};
-    auto refs = Serialization::ReadObjectPool(reader, *state.effects);
-    check(input.peek() == EOF && refs.size() == 8815, "restored participant pool");
+    check(refs.size() == 10211, "complete game-owned object pool");
     auto& pool = state.effects->pool();
     namespace owners = GameEffects::Objects;
     auto* player = game.GetPlayer(0);
@@ -3644,10 +3645,54 @@ void participant_objects(MapHost& f, DistrictConstruction::World& sites, const s
           require.operator()<owners::Governor>(1952)->GetGovernor() == governors->GetGovernorByID(65536) &&
           require.operator()<owners::Unit>(2111)->GetUnit() == unit,
           "native object IDs resolve to restored owners");
-    std::ostringstream output;
-    Serialization::OStream writer{.bytes=output, .definitions=f.defs, .yields={}, .objects=codec};
-    Serialization::WriteObjectPool(writer, *state.effects);
-    check(output.view() == pool_frame, "archived component keys, subtypes and IDs");
+    const auto* relations = GameCore::Game::DiplomaticRelations::Get(f.owner);
+    const auto* trade = GameCore::Trade::Manager::Get(f.owner);
+    const auto* congress = GameCore::Congress::Manager::Get(f.owner);
+    check(codec->alliances == &GameCore::Definitions::GetAllianceDefinitions() &&
+          codec->beliefs == &GameCore::Definitions::GetBeliefDefinitions() &&
+          codec->religions == &GameCore::Definitions::GetReligionDefinitions() &&
+          codec->emergencies == &GameCore::Definitions::GetEmergencyAllianceDefinitions() &&
+          codec->improvements && &codec->improvements->world == &f.services->improvements &&
+          congress && codec->emergency_store == &congress->emergencies &&
+          codec->routes && &codec->routes->game == trade && &codec->routes->groups.relations == relations,
+          "object stream shares the game catalogs, map, Congress, Trade and diplomacy");
+    const auto mound = require.operator()<owners::Improvement>(2637);
+    const auto belief = require.operator()<owners::Belief>(1086);
+    check(require.operator()<owners::Game>(675)->GetInitializer() == &game &&
+          require.operator()<owners::Congress>(83878)->GetInitializer() == &game &&
+          belief->GetInitializer() == &game && belief->belief >= 0 && belief->religion >= 0 &&
+          require.operator()<owners::Belief>(1125)->belief == -1 &&
+          mound->GeometryPlot() == global->grid.GetPlot(3912) && mound->GetPlayer() == game.GetPlayer(39) &&
+          mound->GetCity() == game.GetPlayer(39)->EditCities()->cities.Slots().Find(65536),
+          "game, Congress, pantheon and improvement identities");
+    int teams = 0, beliefs = 0, routes = 0, improvements = 0, emergencies = 0, alliances = 0;
+    for (const auto& object : refs) {
+        if (auto* route = dynamic_cast<owners::TradeRoute*>(object.get())) {
+            const auto* live = route->GetRoute();
+            check(live && live == trade->GetRoute(live->origin, live->destination) &&
+                  route->GetPlayer() == game.GetPlayer(live->origin.owner), "live active trade route");
+            ++routes;
+        } else if (auto* plot = dynamic_cast<owners::Improvement*>(object.get())) {
+            check(plot->GeometryPlot() == global->grid.GetPlot(plot->GetPlotIndex()) &&
+                  plot->GetImprovement() >= 0, "map plot and improvement catalog");
+            ++improvements;
+        } else if (auto* event = dynamic_cast<owners::Emergency*>(object.get())) {
+            const auto [target, type, start] = event->GetEmergency();
+            check(&event->emergencies() == codec->emergency_store &&
+                  congress->emergencies.GetEmergency(int(target), int(type), start), "saved emergency history");
+            ++emergencies;
+        } else if (auto* pact = dynamic_cast<owners::Alliance*>(object.get())) {
+            const auto [first, second, type] = pact->GetAlliance();
+            check(relations->GetAllianceType(int(first), int(second)) == int(type), "live alliance partners");
+            ++alliances;
+        } else if (auto* team = dynamic_cast<owners::Team*>(object.get())) {
+            check(team->GetTeamPlayers() == game.GetTeamPlayers(team->GetTeam()) &&
+                  team->GetTeamPlayers(), "live team roster");
+            ++teams;
+        } else if (dynamic_cast<owners::Belief*>(object.get())) ++beliefs;
+    }
+    check(routes == 159 && improvements == 1151 && emergencies == 4 && alliances == 26 &&
+          teams == 14 && beliefs == 40, "all remaining archived object classes");
     const auto& factories = state.effects->collectionFactories();
     auto collect = [&](const char* name, int owner) {
         auto it = std::ranges::find_if(factories, [&](auto& factory) {
@@ -3828,9 +3873,6 @@ void player_prefix(const char* path) {
         for (auto& row : rows) MessageStream::Read(std::cin, row);
         return rows;
     };
-    std::string pool_frame;
-    MessageStream::ReadString(std::cin, pool_frame);
-    check(pool_frame.size() == 364079, "captured participant object records");
     const auto roster = keys(), difficulties = keys(), goodies = keys(), bonuses = keys(), minors = keys(),
                resolutions = keys(), units = keys(), buildings = keys(), districts = keys(), projects = keys(),
                features = keys(), terrains = keys(), resources = keys(), yields = keys(), improvements = keys(),
@@ -4240,15 +4282,23 @@ void player_prefix(const char* path) {
         }
         return pool;
     };
-    // Owned GameEffects follows pause directly. Stop on the first access
-    // beyond the archived prefix, without supplying a substitute record.
+    // End at the first RequirementSystem byte. Hold the actual references
+    // while the reader unwinds, before its local object list is destroyed.
     struct Boundary {};
     struct PrefixInput final : std::stringbuf {
-        explicit PrefixInput(const std::string& frame) : std::stringbuf(frame, std::ios::in) {}
+        MapHost& host;
+        GameEffects::ModifierObjectReferenceList refs;
+        PrefixInput(MapHost& host, const std::string& frame) : std::stringbuf(frame, std::ios::in), host(host) {}
         int_type underflow() override {
             const auto byte = std::stringbuf::underflow();
-            if (byte == traits_type::eof()) throw Boundary{};
-            return byte;
+            if (byte != traits_type::eof()) return byte;
+            auto& pool = host.owner.state->effects->pool();
+            for (const auto& [id, weak] : pool.GetObjects()) {
+                auto object = weak.lock();
+                check(object && object->GetInstanceId() == id, "live owner at archived instance ID");
+                refs.push_back(std::move(object));
+            }
+            throw Boundary{};
         }
     };
     struct PrefixOutput final : std::streambuf {
@@ -4260,7 +4310,7 @@ void player_prefix(const char* path) {
     std::string context_frame, canonical;
     MessageStream::ReadString(std::cin, context_frame);
     constexpr std::size_t trade_start = 71027796, people_start = 71497442;
-    check(context_frame.size() == 73314265, "Context fixture boundary");
+    check(context_frame.size() == 73741108, "Context fixture boundary");
     const auto generator = rng(f.map_rng);
     const auto gameplay = std::tuple{872261551u, 922992u, 0u, std::uint8_t{1}, 0u};
     // The outer and inner hash tables can reorder on reload. Check each
@@ -4283,19 +4333,19 @@ void player_prefix(const char* path) {
         output.exceptions(std::ios::badbit);
         try {
             f.session.Write(output);
-            throw std::runtime_error("missing pause writer boundary");
+            throw std::runtime_error("missing requirement writer boundary");
         } catch (const Boundary&) {}
         return storage;
     };
     auto& first = *participants.at(0);
     for (int pass = 0; pass < 2; ++pass) {
         const auto waits = f.waits;
-        PrefixInput frame(context_frame);
+        PrefixInput frame(f, context_frame);
         std::istream input(&frame);
         input.exceptions(std::ios::badbit);
         try {
             f.session.Read(input);
-            throw std::runtime_error("missing pause boundary");
+            throw std::runtime_error("missing requirement reader boundary");
         } catch (const Boundary&) {}
         input.clear();
         check(input.tellg() == std::streamoff(context_frame.size()) && f.session.IsLoading() &&
@@ -4482,7 +4532,11 @@ void player_prefix(const char* path) {
               f.tiles->GetPlayerVisibility().GetPlayerCount() == roster.size(), "full visibility roster");
         const auto storage = write_prefix(context_frame.size());
         const auto encoded = std::string_view(storage);
-        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through pause");
+        // Team IDs differ on the native reload. Compare each pool to its own capture.
+        constexpr std::size_t pool_start = 73314265;
+        check(encoded.substr(pool_start) == std::string_view(context_frame).substr(pool_start),
+              "archived object IDs, versions, types, component keys, subtypes and payloads");
+        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through the object pool");
         check(camps.player == &tribes && tribes.live == game.GetPlayer(63) && camps.current_turn == game.GetCurrentGameTurn() &&
               camps.tribes.size() == 197 && camps.num_camps == 3 && !camps.regions.empty() &&
               std::ranges::count_if(camps.tribes, [](const auto& tribe) { return tribe.IsAlive(); }) == 3 &&
@@ -4518,7 +4572,8 @@ void player_prefix(const char* path) {
             saved_edges = edge_records(routes.graph);
         } else {
             check(encoded.substr(0, trade_start) == std::string_view(canonical).substr(0, trade_start) &&
-                  encoded.substr(people_start) == std::string_view(canonical).substr(people_start) &&
+                  encoded.substr(people_start, pool_start - people_start) ==
+                      std::string_view(canonical).substr(people_start, pool_start - people_start) &&
                   saved_edges == edge_records(routes.graph), "canonical roster, NPCs, RNG, routes and timeline");
             std::istringstream bytes(std::string(encoded.substr(trade_start, people_start - trade_start)));
             Serialization::IStream input{bytes, f.defs, yields};
@@ -4565,8 +4620,8 @@ void player_prefix(const char* path) {
                   "isolated player fixups preserve game managers and both RNGs");
             std::cout << std::string_view(restored).substr(0, trade_start);
         }
-        // The isolated pool probe can allocate new primary objects.
-        participant_objects(f, sites, pool_frame);
+        // The collection probe can allocate new primary objects.
+        participant_objects(f, sites, frame.refs);
         check(edge->AdvancePathToNextPlot() == 5670 && game.GetRandNum(1000) == 548 &&
               game.gameplay.seed == 2356275132u && game.gameplay.calls == 922993 && rng(f.map_rng) == generator,
               "computed next trader step and synchronized draw");

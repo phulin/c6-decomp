@@ -48,26 +48,6 @@ def benchmark_slots(root, roster):
     return [value for player in roster for value in slots[player]]
 
 
-def participant_pool(data):
-    # Preserve the original row bytes and pooled IDs. Trade and world
-    # records beyond this participant boundary are checked independently.
-    rows_by_guid = runpy.run_path(str(Path(__file__).with_name("effect_pool.py")))["ROWS"]
-    start = 73314265
-    assert struct.unpack_from("<I12sBI", data, start) == (12, b"GAME_EFFECTS", 4, 10211)
-    pos = start + 21
-    selected = []
-    for _ in range(10211):
-        guid = data[pos+6:pos+22]
-        name, _, layout, _ = rows_by_guid[guid.hex()]
-        stop = pos + 26 + struct.calcsize("<" + layout)
-        if name in ("Player", "Unit", "City", "District", "Governor"):
-            selected.append(data[pos:stop])
-        pos = stop
-    assert pos == 73741108 and len(selected) == 8815
-    pool = data[start:start+17] + struct.pack("<I", len(selected)) + b"".join(selected)
-    return pool
-
-
 def before_strategy_fixups(catalog, players, roster, expected):
     """Undo only the Q8 list additions that VictoryStrategy replays on post-load."""
     import sqlite3
@@ -232,6 +212,10 @@ def player_prefix(root, game_check, metadata, data):
     if end != 73314260 or struct.unpack_from("<IB", data, end) != (0, 0):
         raise ValueError("unexpected game properties or pause state")
     end += struct.calcsize("<IB")
+    pool_start, end = end, 73741108
+    if (struct.unpack_from("<I12sBI", data, pool_start) != (12, b"GAME_EFFECTS", 4, 10211) or
+            struct.unpack_from("<BI", data, end) != (3, 28304)):
+        raise ValueError("unexpected GameEffects object or requirement boundary")
     prefix = data[:end]
     if hashlib.sha256(data).hexdigest() != fixture["stream_sha256"]:
         raise ValueError("placement archive differs from owner trace")
@@ -241,8 +225,6 @@ def player_prefix(root, game_check, metadata, data):
     def rows(keys):
         payload.extend(struct.pack(f"<I{len(keys)}I", len(keys), *keys))
 
-    pool = participant_pool(data)
-    payload.extend(struct.pack("<I", len(pool)) + pool)
     rows(roster)
     catalog = root / "artifacts/linux-international-trade-completion/native-1/rules/gameplay.sqlite"
     if hashlib.sha256(catalog.read_bytes()).hexdigest() != "c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e":
@@ -267,8 +249,10 @@ def player_prefix(root, game_check, metadata, data):
     trade = direct["GameCore::Trade::Manager"]
     trade_start, trade_stop = trade["start"], trade["end"]
     if (hashlib.sha256(captured).hexdigest() != digest or data[:trade_start] != captured[:trade_start] or
-            data[trade_stop:end] != captured[trade_stop:end]):
-        raise ValueError("unexpected stock differences outside Trade")
+            data[trade_stop:pool_start] != captured[trade_stop:pool_start] or
+            struct.unpack_from("<I12sBI", captured, pool_start) != (12, b"GAME_EFFECTS", 4, 10211) or
+            struct.unpack_from("<BI", captured, end) != (3, 28304)):
+        raise ValueError("unexpected manager or effect pool boundaries")
     payload.extend(struct.pack("<I", end) + captured[:end])
     output = subprocess.check_output([game_check, "--player-prefix", catalog], input=payload)
 
@@ -333,7 +317,7 @@ def player_prefix(root, game_check, metadata, data):
     if output != expected:
         pos = next((i for i, (a, b) in enumerate(zip(output, expected)) if a != b), min(len(output), len(expected)))
         raise ValueError(f"Context differs at {pos}, wrote {len(output)} of {len(expected)}")
-    print(f"Checked {end} bytes through pause with {district_flags} normalized "
+    print(f"Checked {end} bytes through all 10211 effect objects with {district_flags} normalized "
           f"district flags and {wonder_flags} normalized wonder flags and 10 normalized emergency flags")
 
 
@@ -443,7 +427,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("research", type=Path)
     parser.add_argument("--check", type=Path, default=Path("target/cpp/check_map_stream"))
-    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through pause")
+    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through all 10211 effect objects")
     args = parser.parse_args()
     root = args.research
     reader = runpy.run_path(str(root / "tools/linux/map_state_audit.py"))["Reader"]
