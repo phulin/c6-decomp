@@ -1,3 +1,4 @@
+#include "GameCore/Game/Religion.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "Simulation/Movement/Unit.hpp"

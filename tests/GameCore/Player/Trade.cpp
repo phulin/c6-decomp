@@ -11,6 +11,7 @@
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "Simulation/Religion/Statistics.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 
