@@ -10,7 +10,7 @@
 #include "Data/VariantKeys.hpp"
 
 namespace GameEffects { class ObjectPool; class Instance; }
-namespace Simulation::Modifiers::Events { struct Objects; }
+namespace Simulation::Modifiers::Events { struct Objects; struct ObjectStream; }
 namespace Simulation { struct NpcGame; }
 namespace Simulation::Components { struct NameCatalog; }
 namespace Simulation::CityTransfer { struct World; }
@@ -56,6 +56,9 @@ struct KeyedParameters {
     void clear();
 };
 
+struct EffectWorld;
+struct PlayerManagerStream;
+
 // The ordinary simulator bindings borrow their receiver. Keep those references
 // stable for the lifetime of a game, including during GameStream::Reset.
 struct GameState {
@@ -73,7 +76,12 @@ struct GameState {
     FAutoArchive archive;
     std::uint64_t& archive_id = archive.getHeader().m_id;
     bool& gameplay_changed;
-    // Optional factories and their pool outlive the active effects instance.
+    // Object identities borrow the live map and outlive the active effects instance.
+    void CreateEffects();
+    void DestroyEffects();
+    void ReleaseEffectWorld(const GameCore::Map::Instance*);
+    const Modifiers::Events::ObjectStream* ObjectStream(const PlayerManagerStream*) const;
+    std::unique_ptr<EffectWorld> effect_world;
     Modifiers::Events::Objects* effect_objects = nullptr;
     std::unique_ptr<GameEffects::ObjectPool> effect_pool;
     std::unique_ptr<GameEffects::Instance> effects;

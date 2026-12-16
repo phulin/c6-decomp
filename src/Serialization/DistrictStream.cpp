@@ -547,6 +547,8 @@ void link_roster(DistrictConstruction::World& world, GameCore::Player::Districts
         }
     }
 
+    // Restored districts and newly placed ones use the same two-way lookup.
+    manager.sites = &world;
     world.players[owner] = &manager;
     for (auto& [id, work] : next.districts) {
         rules.plots.at(work->plot).district = &work->state;

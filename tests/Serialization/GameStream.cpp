@@ -95,6 +95,9 @@
 #include "GameCore/XP2/Map/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
+#include "GameEffects/Objects/Governor.hpp"
+#include "Serialization/ObjectStream.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Game/Stats.hpp"
@@ -676,10 +679,18 @@ void world_registry() {
     check(!empty.GetComponentCount() && !empty.EditComponentByIndex(0), "map factory is not a live slot");
     empty.CreateComponents();
     check(empty.GetComponentCount() == 1 && !empty.EditComponentByIndex(0), "null map slot retains its index");
-    GameCore::Map::Instance tiles{f.map, f.world};
     game.map = &f.map;
+    StartingGrants grants{game, f.techs, f.culture, f.policies, world.religion, f, f};
+    game.grants = &grants;
+    GameCore::City::Placement placement{grants, f.religions};
+    GameCore::Map::Improvement::Builder builder{placement, f.yields};
+    Wonders::World land{builder};
+    CityTransfer::World transfers{placement};
+    TeleportOperations::World lookup{land, f.districts};
+    state.transfers = &transfers;
+    state.history_cities = &lookup;
+    GameCore::Map::Instance tiles{f.map, land};
     game.map_instance = &tiles;
-    f.game.components = &owner;
     owner.CreateComponents();
     auto& features = GameCore::Map::Feature::Manager::Edit(*owner.map);
     auto& rivers = GameCore::Map::River::Manager::Edit(*owner.map);
@@ -706,7 +717,7 @@ void world_registry() {
         check(gameplay[i] && owner.EditComponentByIndex(indices[i]) == gameplay[i] && !gameplay[i]->parent,
               "default XP2 gameplay components start detached in their native slots");
     check(graphs.culture.works == &works && &sites.culture == &works && &sites.harvest == &game.map_instance->GetTerrainBuilder().world &&
-          &parks->world == &f.builder && economic->world == &f.builder && graphs.techs.culture == &graphs.culture &&
+          &parks->world == &builder && economic->world == &builder && graphs.techs.culture == &graphs.culture &&
           &disasters.lifetime == GameCore::Unit::Manager::Edit(owner) && owner.national_parks_index == 11 &&
           owner.national_parks_hash == MakeHash("GameNationalParks"), "managers share the same game services");
     sites.land_generated = true;
@@ -780,14 +791,14 @@ void world_registry() {
           &boosts.world->techs == &graphs.techs && &boosts.world->culture == &graphs.culture &&
           boosts.world->game_signals == &game.GetSignals() && works.slots && works.objects,
           "research, climate events and Great Works initialize from registered managers");
-    check(names.parent == &owner && names.unit_parts.size() == 1 && &names.world == &f.cities &&
+    check(names.parent == &owner && names.unit_parts.size() == 1 && &names.world == &placement &&
           people.parent == &owner && people.session == &game && people.gameplay == &state.gameplay &&
           people.listeners.game_era && !people.listeners.player_era && history.parent == &owner &&
           eras.live_history == &history && &history.diplomacy == state.history_relations &&
           societies.parent == &owner && societies.GetParent() == &game &&
           societies.relations == GameCore::Game::DiplomaticRelations::Get(owner) &&
           !game.GetSignals().diplomatic_visibility_changed.Empty() && heroes.GetParent() == &owner &&
-          f.grants.hero_manager == &heroes && heroes.handles.size() == 18,
+          grants.hero_manager == &heroes && heroes.handles.size() == 18,
           "all five game services bind the live parent, rules, signals and roster");
     check(routes.parent == &owner && quests.EditParent() == &owner && eras.EditParent() == &owner &&
           stats.EditParent() == &owner && &routes.map == game.map && routes.gameplay == &state.gameplay &&
@@ -1004,7 +1015,7 @@ void world_registry() {
     check(!sites.land_generated && fallout.plots.empty() && graphs.techs.iteration.empty() &&
           boosts.handles.empty() && boosts.requirements.empty() && signals->building_constructed.Empty(),
           "reverse shutdown clears gameplay managers");
-    check(!f.grants.hero_manager && !eras.live_history && names.unit_parts.empty() &&
+    check(!grants.hero_manager && !eras.live_history && names.unit_parts.empty() &&
           next_heroes.handles.empty() && next_heroes.archive_id == UINT32_MAX &&
           signals->great_person_points.Empty() && signals->diplomatic_visibility_changed.Empty(),
           "shutdown removes manager subscriptions, live pointers and loaded name parts");
@@ -3319,6 +3330,9 @@ void map_reload() {
     game.GetRandNum(19);
     const auto before = rng(f.owner.GetSyncRandom()), generator = rng(f.map_rng);
     std::ostringstream archive;
+    auto previous = game.signals;
+    auto prior_primary = f.state->effect_objects->MakeObject(game.GetPlayer(1));
+    check(prior_primary && !previous->unit_moved.Empty(), "nonempty owned object pool before save");
     check(!f.session.Write(archive) && f.records.front() == R::religion &&
           std::ranges::find(f.records, R::map) == f.records.end(), "owned map precedes delegated religion");
     const auto expected = game.GetRandNum(57);
@@ -3341,6 +3355,18 @@ void map_reload() {
         std::istringstream input(archive.str() + "!");
         check(!f.session.Read(input) && input.get() == '!' && !f.session.IsLoading() &&
               std::ranges::find(f.records, R::map) == f.records.end(), "context reload continuation");
+        check(game.signals != previous && previous->unit_moved.Empty() &&
+              !game.GetSignals().unit_moved.Empty() && &f.state->effects->GetSignals() == &game.GetSignals(),
+              "plot movement subscriptions follow the reinitialized game");
+        auto* current = game.GetPlayer(1);
+        auto& pool = f.state->effects->pool();
+        check(!current->GetModifierObject() && pool.GetObjects().empty(),
+              "a saved unreferenced primary is released after the effects record");
+        auto primary = f.state->effect_objects->MakeObject(current);
+        check(primary && primary != prior_primary && primary == current->GetModifierObject() &&
+              pool.FindObject(primary->GetInstanceId()) == primary, "new primary is indexed in the live pool");
+        prior_primary = std::move(primary);
+        previous = game.signals;
         check(std::ranges::find(f.records, R::global_ai) == f.records.end() &&
               std::ranges::find(f.steps, S::global_ai) == f.steps.end() &&
               game.GetPlayer(1)->game == &game && game.GetPlayer(1)->EditCities() &&
@@ -3361,6 +3387,84 @@ void map_reload() {
     f.session.ShutdownGame();
     check(f.global_ai.GetEspionageManager().empty() && !f.session.GetGame() && !GameCore::Context::Globals::GetMap() &&
           !f.session.GetStream().map_stream, "map binding released with game");
+}
+
+// Read the captured participant rows against the map and managers restored
+// by the same Context. The input contains no separate list of actor IDs.
+void participant_objects(MapHost& f, DistrictConstruction::World& sites, const std::string& pool_frame) {
+    auto& game = f.live;
+    auto& state = *f.owner.state;
+    auto* codec = state.ObjectStream(f.body.players);
+    const auto* global = GameCore::Context::Globals::GetMap();
+    check(global && global == game.map_instance && codec && &global->grid == &codec->objects.plots.map &&
+          &state.effects->GetSignals() == &game.GetSignals() &&
+          state.effects->units() && state.effects->units()->lifetime &&
+          state.effects->units()->lifetime == GameCore::Unit::Manager::Edit(f.owner) &&
+          state.effects->units()->yields == &f.defs && &codec->objects == state.effect_objects &&
+          &codec->objects.world == &f.services->placement && &codec->objects.plots == &f.yields &&
+          &codec->objects.pool == &state.effects->pool() &&
+          state.effects->units()->objects == state.effect_objects &&
+          &state.effects->GetPlotYields() == f.services->placement.plot_modifiers.get(),
+          "map effects share the active placement, pool and unit services");
+    std::istringstream input(pool_frame);
+    Serialization::IStream reader{.bytes=input, .definitions=f.defs, .yields={}, .objects=codec};
+    auto refs = Serialization::ReadObjectPool(reader, *state.effects);
+    check(input.peek() == EOF && refs.size() == 8815, "restored participant pool");
+    auto& pool = state.effects->pool();
+    namespace owners = GameEffects::Objects;
+    auto* player = game.GetPlayer(0);
+    auto* city = player->EditCities()->cities.Slots().Find(65536);
+    auto* unit = game.GetPlayer(8)->EditUnits()->FindByID(393219);
+    auto* district = sites.EditDistrict(0, 65536);
+    auto* governors = GameCore::Player::Governors::Edit(*f.owner.ActiveManager(), 15);
+    auto require = [&]<class T>(int id) {
+        auto object = std::dynamic_pointer_cast<T>(pool.FindObject(id));
+        check(bool(object), "expected archived owner class");
+        return object;
+    };
+    check(player && city && district && unit && governors && unit->unit_services.lock().get() == state.effects->units() &&
+          require.operator()<owners::Player>(337)->GetPlayer() == player &&
+          require.operator()<owners::City>(676)->GetCity() == city &&
+          require.operator()<owners::District>(677)->GetDistrict() == district->native &&
+          require.operator()<owners::Governor>(1952)->GetGovernor() == governors->GetGovernorByID(65536) &&
+          require.operator()<owners::Unit>(2111)->GetUnit() == unit,
+          "native object IDs resolve to restored owners");
+    std::ostringstream output;
+    Serialization::OStream writer{.bytes=output, .definitions=f.defs, .yields={}, .objects=codec};
+    Serialization::WriteObjectPool(writer, *state.effects);
+    check(output.view() == pool_frame, "archived component keys, subtypes and IDs");
+    const auto& factories = state.effects->collectionFactories();
+    auto collect = [&](const char* name, int owner) {
+        auto it = std::ranges::find_if(factories, [&](auto& factory) {
+            return factory->type == GameCore::Utilities::MakeHash(name);
+        });
+        check(it != factories.end(), "registered live collection");
+        auto collection = (*it)->create(pool.FindObject(owner));
+        Modifiers::Objects items;
+        check(collection && collection->GetItems(items), "enumerated restored owners");
+        return items;
+    };
+    auto verify_cache = [&](const auto* actor) {
+        auto primary = codec->objects.MakeObject(actor);
+        check(primary && primary == actor->GetModifierObject() &&
+              pool.FindObject(primary->GetInstanceId()) == primary, "primary in the restored pool");
+    };
+    verify_cache(player);
+    verify_cache(city);
+    verify_cache(unit);
+    int moves = 0;
+    auto off = state.effects->GetGameEventHandler().WhenUnitMoves(
+        UnitLifetime::GetComponentID(*unit), [&](const auto& moved, PlotCoord, PlotCoord) {
+            if (&moved == unit) ++moves;
+        });
+    game.GetSignals().unit_moved.Emit(unit, PlotCoord{1, 1}, PlotCoord{1, 2});
+    off();
+    check(moves == 1, "one movement callback through the live effects instance");
+    const auto owner_unit = collect("COLLECTION_OWNER_UNIT", 2111);
+    check(collect("COLLECTION_OWNER_PLAYER", 676) == Modifiers::Objects{pool.FindObject(337)} &&
+          owner_unit == Modifiers::Objects{unit->GetModifierObject()} &&
+          !collect("COLLECTION_TEAM_CITIES", 337).empty() &&
+          !collect("COLLECTION_TEAM_UNITS", 337).empty(), "live player, city and unit collections");
 }
 
 void player_prefix(const char* path) {
@@ -3386,6 +3490,9 @@ void player_prefix(const char* path) {
         for (auto& row : rows) MessageStream::Read(std::cin, row);
         return rows;
     };
+    std::string pool_frame;
+    MessageStream::ReadString(std::cin, pool_frame);
+    check(pool_frame.size() == 364079, "captured participant object records");
     const auto roster = keys(), difficulties = keys(), goodies = keys(), bonuses = keys(), minors = keys(),
                resolutions = keys(), units = keys(), buildings = keys(), districts = keys(), projects = keys(),
                features = keys(), terrains = keys(), resources = keys(), yields = keys(), improvements = keys(),
@@ -3948,6 +4055,7 @@ void player_prefix(const char* path) {
               game.GetPlayer(63)->GetEspionageAI().GetOwner() == GameCore::PlayerTypes{63} &&
               game.GetPlayer(62)->GetReligiousAI().GetOwner() == GameCore::PlayerTypes{62},
               "city pools, control requests and global AI roster");
+        participant_objects(f, sites, pool_frame);
         check(std::ranges::equal(roster, map.players) &&
               f.tiles->GetPlayerVisibility().GetPlayerCount() == roster.size(), "full visibility roster");
         std::ostringstream output;

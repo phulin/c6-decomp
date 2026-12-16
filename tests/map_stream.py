@@ -48,6 +48,26 @@ def benchmark_slots(root, roster):
     return [value for player in roster for value in slots[player]]
 
 
+def participant_pool(data):
+    # Preserve the original row bytes and pooled IDs. Trade and world
+    # records beyond this participant boundary are checked independently.
+    rows_by_guid = runpy.run_path(str(Path(__file__).with_name("effect_pool.py")))["ROWS"]
+    start = 73314265
+    assert struct.unpack_from("<I12sBI", data, start) == (12, b"GAME_EFFECTS", 4, 10211)
+    pos = start + 21
+    selected = []
+    for _ in range(10211):
+        guid = data[pos+6:pos+22]
+        name, _, layout, _ = rows_by_guid[guid.hex()]
+        stop = pos + 26 + struct.calcsize("<" + layout)
+        if name in ("Player", "Unit", "City", "District", "Governor"):
+            selected.append(data[pos:stop])
+        pos = stop
+    assert pos == 73741108 and len(selected) == 8815
+    pool = data[start:start+17] + struct.pack("<I", len(selected)) + b"".join(selected)
+    return pool
+
+
 def player_prefix(root, game_check, metadata, data):
     import gzip
     import sqlite3
@@ -150,6 +170,8 @@ def player_prefix(root, game_check, metadata, data):
     def rows(keys):
         payload.extend(struct.pack(f"<I{len(keys)}I", len(keys), *keys))
 
+    pool = participant_pool(data)
+    payload.extend(struct.pack("<I", len(pool)) + pool)
     rows(roster)
     catalog = root / "artifacts/linux-international-trade-completion/native-1/rules/gameplay.sqlite"
     if hashlib.sha256(catalog.read_bytes()).hexdigest() != "c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e":

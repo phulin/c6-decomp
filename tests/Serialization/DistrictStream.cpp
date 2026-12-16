@@ -299,7 +299,7 @@ void instance() {
     const auto& work = f.stream.ReadInstance(wire, loaded);
     check(work.id == 0x10000 && work.city_id == 42 && work.GetType() == 1 && work.cost == 78 &&
           work.native->GetAutoArchive().GetID() == ComponentID{PlayerTypes(0), 0x10000, ComponentID::DISTRICT}.GetBits() &&
-          work.combat->id == work.id && work.defenses->parent == &work &&
+          work.combat->id == work.id && work.defenses->parent == work.native &&
           work.defenses->damage == 17 && work.defenses->outer_damage == 23 &&
           work.defenses->attacks_remaining == 4 && work.combat->last_turn_damaged == -12 &&
           work.combat->besieged && work.combat->pillaged && work.IsPillaged() && !work.IsComplete(),
@@ -450,7 +450,9 @@ void districts() {
         check(m.districts.empty() && dest.sites.placed.empty() && !dest.plot.district &&
               m.costs == Ids{31, 49}, "failed load published a partial district");
     }
+    m.sites = nullptr;
     dest.stream.ReadDistricts(wire);
+    check(m.sites == &dest.sites, "district queries use the restored placement");
     auto* center = dest.sites.EditDistrict(0, 1);
     auto* district = dest.sites.EditDistrictAt(dest.p->location);
     check(center && district && center->IsComplete() && center->combat->city_center &&

@@ -109,9 +109,11 @@ void GameStream::Uninitialize() {
     else run(uninitialize_victory);
     if (game.components && game.components->analysis) game.components->EditAnalysisManager().Uninitialize();
     else run(uninitialize_analysis);
-    game.game_effects = nullptr;
-    if (state) state->effects.reset();
-    else run(destroy_effects);
+    if (state) state->DestroyEffects();
+    else {
+        game.game_effects = nullptr;
+        run(destroy_effects);
+    }
     if (game.components && game.components->HasGameSummary()) game.components->EditGameSummary().Uninitialize();
     if (game.components && game.components->summary) game.components->summary->Uninitialize();
     else run(uninitialize_summary);
@@ -170,6 +172,12 @@ std::vector<Hash> trade_yields(const GameCore::AI::ValueManager& definitions) {
     std::vector<Hash> keys;
     for (const auto& yield : definitions.yields) keys.push_back(yield.hash);
     return keys;
+}
+
+const Modifiers::Events::ObjectStream* live_objects(const GameStream& stream) {
+    if (auto* state = OwnedState(stream.game))
+        if (auto* objects = state->ObjectStream(stream.players)) return objects;
+    return stream.object_stream;
 }
 
 GameEffects::Instance* live_effects(const GameStream& stream) {
@@ -457,7 +465,7 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     else save(properties);
     MessageStream::Write(out, stream.pause.paused);
     if (const auto* effects = live_effects(stream)) {
-        Serialization::OStream bytes{.bytes=out, .definitions={}, .yields={}, .objects=stream.object_stream};
+        Serialization::OStream bytes{.bytes=out, .definitions={}, .yields={}, .objects=live_objects(stream)};
         bytes << *effects;
     } else save(game_effects);
     stream.deals.Write(out);
@@ -790,7 +798,7 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     MessageStream::Read(in, stream.pause.paused);
     stream.turns.WaitForJobs();
     if (auto* effects = live_effects(stream)) {
-        Serialization::IStream bytes{.bytes=in, .definitions={}, .yields={}, .objects=stream.object_stream};
+        Serialization::IStream bytes{.bytes=in, .definitions={}, .yields={}, .objects=live_objects(stream)};
         bytes >> *effects;
     } else load(game_effects);
     stream.deals.Read(in);

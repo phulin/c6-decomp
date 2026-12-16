@@ -1005,19 +1005,14 @@ bool Initializer::InitializeGame() {
     // Standalone initializers have no preceding game constructor.
     if (!state) processor.auto_player_game = true;
     // A host exception can leave the subscription from an interrupted pass.
-    if (state) state->map_initialized.Unsubscribe();
+    if (state) {
+        state->map_initialized.Unsubscribe();
+        state->DestroyEffects();
+    }
     if (state || !signals) signals = make_signals();
     effects.Run(Step::create_signals);
-    if (state) {
-        state->effects.reset();
-        auto* objects = state->effect_objects;
-        if (!objects && !state->effect_pool) state->effect_pool = std::make_unique<GameEffects::ObjectPool>();
-        Modifiers::EffectBindings bindings;
-        bindings.objects = objects;
-        state->effects = std::make_unique<GameEffects::Instance>(
-            objects ? objects->pool : *state->effect_pool, std::move(bindings));
-        game_effects = &state->effects->GetModifierSystem();
-    } else effects.Run(Step::create_game_effects);
+    if (state) state->CreateEffects();
+    else effects.Run(Step::create_game_effects);
     effects.Run(Step::global_parameters);
     if (capability_manager) capability_manager->Initialize(config);
     else effects.Run(Step::capabilities);

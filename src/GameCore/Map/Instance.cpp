@@ -5,6 +5,7 @@
 #include "Simulation/AutoplayEffects.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
@@ -385,6 +386,8 @@ Instance::Instance(IInstance& grid, const Simulation::Wonders::World& land, Simu
 // Linux XP2 RVA 0x2a47950
 // Linux XP2 RVA 0x2a47b20
 Instance::~Instance() {
+    if (game.map_instance == this)
+        if (auto* state = Simulation::Initialization::OwnedState(game)) state->ReleaseEffectWorld(this);
     Uninitialize();
     if (game.map_instance == this) game.map_instance = nullptr;
     if (build.game.terrain_builder == &GetTerrainBuilder()) build.game.terrain_builder = nullptr;
