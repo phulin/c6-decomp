@@ -25,9 +25,12 @@ struct DefinitionRef : GameEffects::IModifierDefinition {
     std::uint16_t GetOwnerStackLimit() const override;
     std::uint16_t GetSubjectStackLimit() const override;
     const GameEffects::ArgumentList& GetArguments() const override;
+    GameEffects::ArgumentList& EditArguments() override;
     const GameEffects::RequirementSetId& GetOwnerRequirementSetId() const override;
     const GameEffects::RequirementSetId& GetSubjectRequirementSetId() const override;
     Definition definition;
+private:
+    std::shared_ptr<GameEffects::SimpleModifierDefinition> edited_;
 };
 
 struct LexicalConversion {

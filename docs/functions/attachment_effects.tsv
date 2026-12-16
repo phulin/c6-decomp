@@ -39,8 +39,8 @@ rva	implementation	test	status	limits
 0x2327db0	GameEffects::Effects::DoNothing::SupportsRemove	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
 0x232f720	GameEffects::ModifierSystem::AttachModifier (name, arguments)	tests/GameEffects/Effects/Attachment.cpp overrides	implemented	-
 0x232f810	GameEffects::ModifierSystem::AttachModifier (definition, arguments)	tests/GameEffects/Effects/Attachment.cpp overrides	implemented	-
-0x233b150	Simulation::Modifiers::ModifierFlags::ModifierFlags	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
-0x233b160	GameEffects::SimpleModifierDefinition::Create	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
+0x233b150	GameEffects::ModifierFlags::ModifierFlags	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
+0x233b160	GameEffects::SimpleModifierDefinition::SimpleModifierDefinition	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
 0x233b240	GameEffects::SimpleModifierDefinition::WithArguments	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
 0x233b580	GameEffects::SimpleModifierDefinition::GetArguments	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
 0x233b590	GameEffects::SimpleModifierDefinition::EditArguments	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-

@@ -2,6 +2,7 @@
 
 #include "FAutoArchive.hpp"
 #include "GameEffects/IModifier.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/IModifierFactory.hpp"
 #include "FAutoVariable.hpp"
 #include "XP2/Types.hpp"
@@ -21,17 +22,25 @@ using Id = std::int32_t;
 using Set = std::shared_ptr<GameEffects::RequirementSets::SimpleRequirementSet>;
 using Unsubscribe = Requirements::Unsubscribe;
 
-struct ModifierFlags {
-    bool permanent, run_once, new_only, repeatable;
-    ModifierFlags();
+using ModifierFlags = GameEffects::ModifierFlags;
 
-};
-
-}
+} // namespace Simulation::Modifiers
 
 namespace GameEffects {
 
-struct SimpleModifierDefinition {
+struct ModifierFlags {
+    bool permanent : 1;
+    bool run_once : 1;
+    bool new_only : 1;
+    bool repeatable : 1;
+    ModifierFlags();
+};
+
+struct SimpleModifierDefinition : public IModifierDefinition {
+    SimpleModifierDefinition() = default;
+    SimpleModifierDefinition(ModifierId&& id, ModifierTypeId type, const ModifierFlags& flags,
+        ArgumentList&& arguments, RequirementSetId&& owner, RequirementSetId&& subject,
+        std::uint16_t owner_limit, std::uint16_t subject_limit);
     std::string id;
     bool permanent = false, run_once = false, new_only = false, repeatable = false;
     std::uint16_t owner_limit = 0, subject_limit = 0;
@@ -44,18 +53,18 @@ struct SimpleModifierDefinition {
         Simulation::Modifiers::ModifierArguments, std::string owner_set, std::string subject_set,
         std::uint16_t owner_limit, std::uint16_t subject_limit);
     static SimpleModifierDefinition WithArguments(const SimpleModifierDefinition&, Simulation::Modifiers::ModifierArguments);
-    const Simulation::Modifiers::ModifierArguments& GetArguments() const;
-    Simulation::Modifiers::ModifierArguments& EditArguments();
-    const std::string& GetId() const;
-    std::uint32_t GetTypeId() const;
-    bool IsPermanent() const;
-    bool IsRunOnce() const;
-    bool IsNewOnly() const;
-    bool IsRepeatable() const;
-    std::uint16_t GetOwnerStackLimit() const;
-    std::uint16_t GetSubjectStackLimit() const;
-    const std::string& GetOwnerRequirementSetId() const;
-    const std::string& GetSubjectRequirementSetId() const;
+    const Simulation::Modifiers::ModifierArguments& GetArguments() const override;
+    Simulation::Modifiers::ModifierArguments& EditArguments() override;
+    const std::string& GetId() const override;
+    std::uint32_t GetTypeId() const override;
+    bool IsPermanent() const override;
+    bool IsRunOnce() const override;
+    bool IsNewOnly() const override;
+    bool IsRepeatable() const override;
+    std::uint16_t GetOwnerStackLimit() const override;
+    std::uint16_t GetSubjectStackLimit() const override;
+    const std::string& GetOwnerRequirementSetId() const override;
+    const std::string& GetSubjectRequirementSetId() const override;
 
 public:
     // XP2 declaration 0x2430c20

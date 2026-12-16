@@ -25,21 +25,24 @@ bool ArgumentDefinition::operator==(const ArgumentDefinition&) const = default;
 
 } // namespace GameEffects
 
-namespace Simulation::Modifiers {
+namespace GameEffects {
 
 // Linux XP2 RVA 0x233b150
 ModifierFlags::ModifierFlags() : permanent(false), run_once(false), new_only(false), repeatable(false) {}
 
-}
-
-namespace GameEffects {
-
 // Linux XP2 RVA 0x233b160
+SimpleModifierDefinition::SimpleModifierDefinition(ModifierId&& name, ModifierTypeId kind,
+        const ModifierFlags& flags, ArgumentList&& args, RequirementSetId&& owner, RequirementSetId&& subject,
+        std::uint16_t owner_count, std::uint16_t subject_count)
+    : id(std::move(name)), permanent(flags.permanent), run_once(flags.run_once), new_only(flags.new_only),
+      repeatable(flags.repeatable), owner_limit(owner_count), subject_limit(subject_count),
+      owner_set(std::move(owner)), subject_set(std::move(subject)), type(kind), arguments(std::move(args)) {}
+
 SimpleModifierDefinition SimpleModifierDefinition::Create(std::string name, std::uint32_t kind,
         const Simulation::Modifiers::ModifierFlags& flags, Simulation::Modifiers::ModifierArguments args, std::string owner, std::string subject,
         std::uint16_t owner_count, std::uint16_t subject_count) {
-    return {std::move(name), flags.permanent, flags.run_once, flags.new_only, flags.repeatable,
-            owner_count, subject_count, std::move(owner), std::move(subject), kind, std::move(args)};
+    return {std::move(name), kind, flags, std::move(args), std::move(owner), std::move(subject),
+            owner_count, subject_count};
 }
 
 // Linux XP2 RVA 0x233b240

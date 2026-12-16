@@ -1,0 +1,8 @@
+rva	implementation	test	status	limits
+0x23f5750	Serialization::operator<<(ModifierSystem)	tests/GameEffects/Instance.cpp stockOwnerEffects	implemented	First-use pointer table. Uses the simulator's concrete dynamic modifier accessors and read-only handles.
+0x23f7030	Serialization::operator>>(ModifierSystem)	tests/GameEffects/Instance.cpp stockOwnerEffects, archivedModifiers	implemented	v5 only. Both checkpoint-203 slices consumed. A single pooled player and stock effect are bound for archived restore. Other live attachments depend on owner, requirement and factory coverage.
+0x23f7fe0	Serialization::operator<<(ModifierDefinitionReference)	tests/GameEffects/Instance.cpp archivedModifiers, stockOwnerEffects	implemented	Both checkpoint-203 definition tables checked byte for byte.
+0x23f81d0	Serialization::operator>>(ModifierDefinitionReference)	tests/GameEffects/Instance.cpp archivedModifiers, stockOwnerEffects	implemented	v3 only. Preserves shared identity independently of the definition library.
+0x23f8720	Serialization::operator<<(ArgumentDefinition)	tests/GameEffects/Instance.cpp archivedModifiers, stockOwnerEffects	implemented	Five strings following the a marker.
+0x23f87e0	Serialization::operator>>(ArgumentDefinition)	tests/GameEffects/Instance.cpp archivedModifiers, stockOwnerEffects	implemented	Current a marker only.
+0x241af20	Serialization::ModifierObjectId	tests/GameEffects/Instance.cpp stockOwnerEffects	implemented	Uses the simulator temporary object flag.

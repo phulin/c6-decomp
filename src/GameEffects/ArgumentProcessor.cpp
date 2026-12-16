@@ -30,6 +30,14 @@ std::uint16_t DefinitionRef::GetSubjectStackLimit() const { return definition->G
 
 const GameEffects::ArgumentList& DefinitionRef::GetArguments() const { return definition->GetArguments(); }
 
+GameEffects::ArgumentList& DefinitionRef::EditArguments() {
+    if (edited_ != definition) {
+        edited_ = std::make_shared<GameEffects::SimpleModifierDefinition>(*definition);
+        definition = edited_;
+    }
+    return edited_->EditArguments();
+}
+
 const GameEffects::RequirementSetId& DefinitionRef::GetOwnerRequirementSetId() const { return definition->GetOwnerRequirementSetId(); }
 
 const GameEffects::RequirementSetId& DefinitionRef::GetSubjectRequirementSetId() const { return definition->GetSubjectRequirementSetId(); }

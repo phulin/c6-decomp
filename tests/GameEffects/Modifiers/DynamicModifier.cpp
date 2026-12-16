@@ -33,7 +33,9 @@ Set make_set(const Object& owner, const Object& subject) {
 }
 
 void records() {
-    GameEffects::SimpleModifierDefinition d{"A", true, false, true, false, 65535, 2, "O", "S"};
+    GameEffects::ModifierFlags flags;
+    flags.permanent = flags.new_only = true;
+    GameEffects::SimpleModifierDefinition d{"A", 0, flags, {}, "O", "S", 65535, 2};
     check(d.GetId() == "A" && d.IsPermanent() && !d.IsRunOnce() && d.IsNewOnly() &&
           !d.IsRepeatable() && d.GetOwnerStackLimit() == 65535 && d.GetSubjectStackLimit() == 2 &&
           d.GetOwnerRequirementSetId() == "O" && d.GetSubjectRequirementSetId() == "S", "definition");

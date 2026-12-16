@@ -560,3 +560,12 @@ fn captured_city_names() {
         .arg("tests/game_name_manager.py")
         .arg(build().join("check_game_name_manager")));
 }
+
+#[test]
+#[ignore = "Requires archived Linux XP2 GameEffects streams"]
+fn captured_modifier_stream() {
+    run(Command::new("python3")
+        .arg("-B")
+        .arg("tests/modifier_stream.py")
+        .arg(build().join("check_game_effects_instance")));
+}

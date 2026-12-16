@@ -119,6 +119,11 @@ void definitions() {
     auto d = GameEffects::SimpleModifierDefinition::Create("A", 17, flags, {row, {"N", "2"}, {"n", "3"}},
                                                "owner", "subject", 4, 5);
     d.EditArguments().emplace_back("Z", "7");
+    DefinitionRef view(std::make_shared<const GameEffects::SimpleModifierDefinition>(d));
+    auto& arguments = view.EditArguments();
+    arguments.clear();
+    check(&view.EditArguments() == &arguments && view.GetArguments().empty() && d.GetArguments().size() == 4,
+          "editing a read-only definition detaches the factory view once");
     auto override = GameEffects::SimpleModifierDefinition::WithArguments(d, {{"N", "X"}, {"N", "Y"}, {"A", "B"}});
     check(d.GetArguments().size() == 4 && d.GetArguments()[0] == row && d.IsRepeatable(), "base preserved");
     check(override.GetId() == "A" && override.GetTypeId() == 17 && override.IsRunOnce() &&

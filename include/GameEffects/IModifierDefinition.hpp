@@ -17,6 +17,7 @@ public:
     virtual std::uint16_t GetOwnerStackLimit() const = 0;
     virtual std::uint16_t GetSubjectStackLimit() const = 0;
     virtual const GameEffects::ArgumentList& GetArguments() const = 0;
+    virtual GameEffects::ArgumentList& EditArguments() = 0;
     virtual const RequirementSetId& GetOwnerRequirementSetId() const = 0;
     virtual const RequirementSetId& GetSubjectRequirementSetId() const = 0;
 };

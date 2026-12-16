@@ -22,6 +22,12 @@
 #include "PlayerAmountEffectFixture.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"
 
+#include "Serialization/MessageStream.hpp"
+#include "Serialization/ModifierStream.hpp"
+#include "Serialization/StringStream.hpp"
+
+#include <iostream>
+#include <sstream>
 #include <stdexcept>
 #include <string_view>
 #include <utility>
@@ -63,7 +69,45 @@ void signals() {
           "standalone initializer supplies both effects signal accessors");
 }
 
-void stockOwnerEffects(sqlite3* db) {
+void archivedModifiers(Simulation::Test::PlayerAmountFixture& fixture) {
+    GameCore::AI::ValueManager values{};
+    Serialization::IStream in{std::cin, values, {}};
+    Serialization::OStream out{std::cout, values, {}};
+    // Replay the full definition table independently of available gameplay factories.
+    std::size_t arguments = 0;
+    for (int i = 0; i < 2637; ++i) {
+        GameEffects::ModifierDefinitionReference definition;
+        in >> definition;
+        arguments += definition->GetArguments().size();
+        out << definition;
+    }
+    check(arguments == 6696, "archive argument count");
+
+    // Project the Maori player onto the one live roster in this fixture.
+    auto& game = fixture.effects;
+    auto& system = game.GetModifierSystem();
+    game.pool().SetNextInstanceId(348);
+    auto player = fixture.objects.MakeObject(&fixture.game.players[0]);
+    check(game.pool().FindObject(348) == player, "archive player pool identity");
+    fixture.resources.ChangePreventHarvestResource(1);
+    in >> system;
+    std::string closing;
+    Simulation::MessageStream::ReadString(in.bytes, closing);
+    check(closing == "GAME_EFFECTS" && in.bytes.peek() == std::char_traits<char>::eof() &&
+          system.GetNextModifierId() == 66789, "archive modifier boundary and next ID");
+    {
+        auto modifier = system.GetModifier(1152);
+        check(system.GetAllModifiers().size() == 1 && modifier && modifier->GetOwner() == player &&
+              modifier->GetDefinition()->GetId() == "TRAIT_MAORI_PREVENT_HARVEST" &&
+              modifier->GetSubjects() == Objects{player} && modifier->GetTrackedObjects() == Objects{player} &&
+              modifier->GetIgnoredObjects().empty() && modifier->IsActivated() && modifier->WasActivated() &&
+              fixture.resources.IsPreventHarvestResource(), "archive player modifier and affected objects");
+    }
+    system.ClearModifier(1152);
+    check(!fixture.resources.IsPreventHarvestResource(), "restored harvest ban was not applied twice");
+}
+
+void stockOwnerEffects(sqlite3* db, bool replay) {
     // XP2 gameplay.sqlite owner collection rows.
     check(!sqlite3_exec(db, R"(
         INSERT INTO Types VALUES ('MODIFIER_SINGLE_CITY_ADJUST_BUILDING_HOUSING', -2056241268),
@@ -180,6 +224,7 @@ void stockOwnerEffects(sqlite3* db) {
     game.Initialize();
     check(system.GetLibrary().GetModifierFactoryByType(definition->type) == factory,
           "repeated startup keeps the original dynamic factory");
+    if (replay) return archivedModifiers(*fixture);
     auto city = fixture->objects.MakeObject(&fixture->city);
     auto& housing = fixture->city.growth.housing.building_adjustment;
     housing = 3;
@@ -190,6 +235,71 @@ void stockOwnerEffects(sqlite3* db) {
     check(housing == 5, "retained modifier still owns its product");
     result.modifier.reset();
     check(housing == 3 && city->GetOwnedModifiers().empty(), "last release reverses shrine housing");
+
+    {
+        using Simulation::MessageStream::Write;
+        using Simulation::MessageStream::WriteString;
+        GameCore::AI::ValueManager values{};
+        std::stringstream data;
+        Serialization::IStream in{data, values, {}};
+        std::ostringstream written;
+        Serialization::OStream out{written, values, {}};
+        const int owner = city->GetInstanceId();
+        check(game.pool().FindObject(owner) == city, "city is pooled");
+        const auto next = system.GetNextModifierId();
+        Write(data, std::uint8_t{5});
+        Write(data, 66789);
+        Write(data, 2u);
+        for (int i = 0; i < 2; ++i) {
+            Write(data, std::uint8_t{3});
+            WriteString(data, definition->GetId());
+            Write(data, definition->GetTypeId());
+            Write(data, false);
+            Write(data, false);
+            WriteString(data, "");
+            WriteString(data, "");
+            Write(data, 1u);
+            WriteString(data, "a");
+            WriteString(data, "Amount");
+            WriteString(data, "2");
+            WriteString(data, "ARGTYPE_IDENTITY");
+            WriteString(data, "");
+            WriteString(data, "");
+            Write(data, false);
+            Write(data, std::uint16_t{0});
+            Write(data, std::uint16_t{0});
+            Write(data, false);
+        }
+        Write(data, 3u);
+        for (int id = 309; id <= 311; ++id) {
+            Write(data, owner);
+            Write(data, id == 310 ? 1u : 0u);
+            Write(data, 1u);
+            Write(data, owner);
+            Write(data, true);
+            Write(data, true);
+            Write(data, id);
+            Write(data, 1u);
+            Write(data, owner);
+            Write(data, 0u);
+        }
+        const auto expected = data.str();
+        data.put('!');
+        housing = 9;
+        check(&(in >> system) == &in && data.get() == '!' && system.GetNextModifierId() == 66789 &&
+              housing == 9, "load active modifiers without replay");
+        {
+            auto a = system.GetModifier(309), b = system.GetModifier(310), c = system.GetModifier(311);
+            check(a && b && c && a->GetDefinition() == c->GetDefinition() &&
+                  a->GetDefinition() != b->GetDefinition() && a->GetDefinition() != definition &&
+                  a->GetOwner() == city && a->GetSubjects() == Objects{city} &&
+                  a->GetTrackedObjects() == Objects{city}, "definition pointer identity and pooled objects");
+            check(&(out << system) == &out && written.str() == expected, "modifier wire order");
+        }
+        for (int id = 309; id <= 311; ++id) system.ClearModifier(id);
+        check(housing == 3 && city->GetOwnedModifiers().empty(), "restored effects removed exactly once");
+        system.SetNextModifierId(next);
+    }
 
     auto naval = std::make_unique<GameCore::Definition::Unit>();
     naval->SetDomain("DOMAIN_SEA");
@@ -470,7 +580,7 @@ void stockCombatEffects(sqlite3* db, GameCore::Context::Instance& context) {
           "shutdown forgets outstanding combat and releases the unit service");
 }
 
-void catalog() {
+void catalog(bool replay) {
     sqlite3* raw = nullptr;
     check(!sqlite3_open(":memory:", &raw), "open catalog");
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
@@ -612,13 +722,17 @@ void catalog() {
     for (const auto& [sql, clause] : queries)
         check(sql.find(clause) != std::string_view::npos, "modifier query filter");
     stockCombatEffects(raw, fixture.context);
-    stockOwnerEffects(raw);
+    stockOwnerEffects(raw, replay);
 }
 }
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--modifiers") {
+        catalog(true);
+        return 0;
+    }
     signals();
-    catalog();
+    catalog(false);
     using GameCore::Utilities::MakeHash;
     GameEffects::ObjectPool pool;
     auto object = std::make_shared<GameEffects::Objects::ModifierObject>(1);
