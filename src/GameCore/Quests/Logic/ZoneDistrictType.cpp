@@ -1,3 +1,8 @@
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Serialization/Hash.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/Quests/Logic/ZoneDistrictType.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Quests/Manager.hpp"
@@ -10,56 +15,17 @@ ZoneDistrictType::~ZoneDistrictType() {
     m_OnDistrictConstructed.Unsubscribe();
 }
 
-// XP2 pending 0x2c99fd0
-void ZoneDistrictType::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c99fd0: push   rbp
-    0x2c99fd1: push   r14
-    0x2c99fd3: push   rbx
-    0x2c99fd4: sub    rsp,0x10
-    0x2c99fd8: mov    r14,rdx
-    0x2c99fdb: mov    rbx,rsi
-    0x2c99fde: mov    DWORD PTR [rsp+0xc],0x1
-    0x2c99fe6: lea    rsi,[rsp+0xc]
-    0x2c99feb: mov    rdi,rbx
-    0x2c99fee: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2c99ff3: mov    ebp,DWORD PTR [r14+0x1c]
-    0x2c99ff7: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x2c99ffc: mov    rdi,rbx
-    0x2c99fff: mov    esi,ebp
-    0x2c9a001: mov    rdx,rax
-    0x2c9a004: call   1f009f0 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> const&)@plt>
-    0x2c9a009: add    rsp,0x10
-    0x2c9a00d: pop    rbx
-    0x2c9a00e: pop    r14
-    0x2c9a010: pop    rbp
-    0x2c9a011: ret
-    */
-    xp2::unimplemented(0x2c99fd0);
+// Linux XP2 RVA 0x2c99fd0
+void ZoneDistrictType::WriteParameterData(Serialization::OStream& out, const QuestData& data) {
+    Simulation::MessageStream::Write(out.bytes, 1);
+    Serialization::WriteIndexToHash(out.bytes, data.m_iPrimaryParameter, Definitions::GetDistrictDefinitions());
 }
 
-// XP2 pending 0x2c9a020
-void ZoneDistrictType::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c9a020: push   r14
-    0x2c9a022: push   rbx
-    0x2c9a023: push   rax
-    0x2c9a024: mov    r14,rdx
-    0x2c9a027: mov    rbx,rsi
-    0x2c9a02a: lea    rsi,[rsp+0x4]
-    0x2c9a02f: mov    rdi,rbx
-    0x2c9a032: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2c9a037: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x2c9a03c: mov    rdi,rbx
-    0x2c9a03f: mov    rsi,rax
-    0x2c9a042: call   1f84e50 <int Serialization::ReadHashToIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> const&)@plt>
-    0x2c9a047: mov    DWORD PTR [r14+0x1c],eax
-    0x2c9a04b: add    rsp,0x8
-    0x2c9a04f: pop    rbx
-    0x2c9a050: pop    r14
-    0x2c9a052: ret
-    */
-    xp2::unimplemented(0x2c9a020);
+// Linux XP2 RVA 0x2c9a020
+void ZoneDistrictType::ReadParameterData(Serialization::IStream& in, QuestData& data) {
+    int version;
+    Simulation::MessageStream::Read(in.bytes, version);
+    data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in.bytes, Definitions::GetDistrictDefinitions());
 }
 
 // XP2 pending 0x2c9a060

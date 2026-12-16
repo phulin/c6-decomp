@@ -10,9 +10,7 @@ namespace GameCore::Quests::Logic {
 class ConvertCapitalToReligion : public GameCore::Quests::Logic::BaseQuest {
 public:
     ~ConvertCapitalToReligion() override;
-    // XP2 declaration 0x2c96520
     void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) override;
-    // XP2 declaration 0x2c96560
     void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) override;
 private:
     friend struct QuestLifetimeTest;

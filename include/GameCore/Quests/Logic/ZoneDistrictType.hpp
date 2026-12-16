@@ -10,9 +10,7 @@ namespace GameCore::Quests::Logic {
 class ZoneDistrictType : public GameCore::Quests::Logic::BaseQuest {
 public:
     ~ZoneDistrictType() override;
-    // XP2 declaration 0x2c99fd0
     void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) override;
-    // XP2 declaration 0x2c9a020
     void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) override;
     // XP2 declaration 0x2c9a060
     void GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const override;

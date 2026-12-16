@@ -5,6 +5,9 @@
 #include "Serialization/GameEconomyResearchStream.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "Serialization/ClimateStream.hpp"
+#include "Serialization/GameQuestStream.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -258,6 +261,20 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
         if (record == great_people && game.components) {
             if (auto* live = GameCore::Game::GreatPeople::Get(*game.components)) {
                 out << *live;
+                return;
+            }
+        }
+        if (record == quests && game.components) {
+            if (auto* live = GameCore::Quests::Manager::Get(*game.components)) {
+                Serialization::OStream bytes{out, {}, {}};
+                bytes << *live;
+                return;
+            }
+        }
+        if (record == emergencies && game.components) {
+            if (auto* live = GameCore::Emergency::Manager::Get(*game.components)) {
+                Serialization::OStream bytes{out, {}, {}};
+                bytes << *live;
                 return;
             }
         }
@@ -573,6 +590,20 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
         if (record == great_people && game.components) {
             if (auto* live = GameCore::Game::GreatPeople::Edit(*game.components)) {
                 in >> *live;
+                return;
+            }
+        }
+        if (record == quests && game.components) {
+            if (auto* live = GameCore::Quests::Manager::Edit(*game.components)) {
+                Serialization::IStream bytes{in, {}, {}};
+                bytes >> *live;
+                return;
+            }
+        }
+        if (record == emergencies && game.components) {
+            if (auto* live = GameCore::Emergency::Manager::Edit(*game.components)) {
+                Serialization::IStream bytes{in, {}, {}};
+                bytes >> *live;
                 return;
             }
         }

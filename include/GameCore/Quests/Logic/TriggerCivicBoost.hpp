@@ -10,9 +10,7 @@ namespace GameCore::Quests::Logic {
 class TriggerCivicBoost : public GameCore::Quests::Logic::BaseQuest {
 public:
     ~TriggerCivicBoost() override;
-    // XP2 declaration 0x2c98d50
     void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) override;
-    // XP2 declaration 0x2c98da0
     void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) override;
     // XP2 declaration 0x2c98de0
     void GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const override;

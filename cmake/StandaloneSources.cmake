@@ -2,6 +2,7 @@
 set_source_files_properties(
     src/Serialization/DiplomaticStream.cpp
     src/Serialization/EconomicAIStream.cpp
+    src/Serialization/GameQuestStream.cpp
     src/Data/TypedVariant.cpp
     src/GameCore/AI/CityBuild.cpp
     src/GameCore/AI/Control/Instance.cpp

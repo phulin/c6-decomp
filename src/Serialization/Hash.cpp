@@ -6,6 +6,7 @@
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Definition/EmergencyAlliance.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/CoastalLowland.hpp"
 #include "GameCore/Definition/CommemorationType.hpp"
@@ -55,6 +56,16 @@ IStream& ReadDefinition(IStream& in, Enum& value, Getter definitions) {
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x2bf6c40
+OStream& operator<<(OStream& out, const GameCore::EmergencyTypes& value) {
+    return WriteDefinition(out, value, GameCore::Definitions::GetEmergencyAllianceDefinitions);
+}
+
+// Linux XP2 RVA 0x2bf6c70
+IStream& operator>>(IStream& in, GameCore::EmergencyTypes& value) {
+    return ReadDefinition(in, value, GameCore::Definitions::GetEmergencyAllianceDefinitions);
+}
 
 // Linux XP2 RVA 0x2bf6e40
 OStream& operator<<(OStream& out, const GameCore::CommemorationTypes& value) {

@@ -31,20 +31,10 @@ const char * SendTradeRoute::GetTypeName() const {
     return "QUEST_SEND_TRADE_ROUTE";
 }
 
-// XP2 pending 0x2c97af0
-void SendTradeRoute::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c97af0: ret
-    */
-    xp2::unimplemented(0x2c97af0);
-}
+// Linux XP2 RVA 0x2c97af0
+void SendTradeRoute::WriteParameterData(Serialization::OStream&, const QuestData&) {}
 
-// XP2 pending 0x2c97b00
-void SendTradeRoute::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c97b00: ret
-    */
-    xp2::unimplemented(0x2c97b00);
-}
+// Linux XP2 RVA 0x2c97b00
+void SendTradeRoute::ReadParameterData(Serialization::IStream&, QuestData&) {}
 
 } // namespace GameCore::Quests::Logic

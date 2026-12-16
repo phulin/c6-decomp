@@ -10,9 +10,7 @@ namespace GameCore::Quests::Logic {
 class TriggerTechBoost : public GameCore::Quests::Logic::BaseQuest {
 public:
     ~TriggerTechBoost() override;
-    // XP2 declaration 0x2c99680
     void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) override;
-    // XP2 declaration 0x2c996d0
     void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) override;
     // XP2 declaration 0x2c99710
     void GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const override;

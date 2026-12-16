@@ -466,8 +466,12 @@ Manager::~Manager() {
 
 Simulation::Emergency::Instance& Manager::add(Simulation::Emergency::Int target, Simulation::Emergency::Int type) {
     auto& e = Session().emergencies[{target, type}];
-    if (const auto* d = Simulation::Emergency::definition(*this, &e)) Simulation::Emergency::configure(e, *d, speed);
+    ConfigureInstance(e);
     return e;
+}
+
+void Manager::ConfigureInstance(Instance& e) const {
+    if (const auto* d = Simulation::Emergency::definition(*this, &e)) Simulation::Emergency::configure(e, *d, speed);
 }
 
 // Linux XP2 RVA 0x292f5c0

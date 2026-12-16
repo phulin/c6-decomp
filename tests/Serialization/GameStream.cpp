@@ -1,3 +1,7 @@
+#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Definition/Quest.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "Serialization/GameQuestStream.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/Game/Religion.hpp"
@@ -226,6 +230,9 @@ struct RepositoryTest {
     ResolutionCollection& resolutions;
     DiscussionCollection& discussions;
     CivilizationLevelCollection& levels;
+    QuestCollection& quest_types;
+    EmergencyAllianceCollection& emergency_types;
+    CivicCollection& civics;
 
     explicit RepositoryTest(Repository& repo)
         : visibility(repo.m_DiplomaticVisibilitySourceDefinitions),
@@ -242,7 +249,8 @@ struct RepositoryTest {
           projects(repo.m_ProjectDefinitions), improvements(repo.m_ImprovementDefinitions),
           resources(repo.m_ResourceDefinitions), features(repo.m_FeatureDefinitions),
           resolutions(repo.m_ResolutionDefinitions), discussions(repo.m_DiscussionDefinitions),
-          levels(repo.m_CivilizationLevelDefinitions) {}
+          levels(repo.m_CivilizationLevelDefinitions), quest_types(repo.m_QuestDefinitions),
+          emergency_types(repo.m_EmergencyAllianceDefinitions), civics(repo.m_CivicDefinitions) {}
 };
 } // namespace GameCore::Definition
 
@@ -2152,6 +2160,159 @@ void archived_trade(const char* benchmark, const char* captured) {
     std::cout << "Matched 469646 Trade bytes and resumed route 1859.\n";
 }
 
+void quest_catalog(GameCore::Definition::RepositoryTest& repo, GameCore::Quests::Manager& quests) {
+    using enum Quests::Kind;
+    quests.Initialize({conversion, trade_route, clear_camp, train_unit, district, tech_boost, civic_boost, great_person});
+    for (auto hash : quests.definitions)
+        add_definition(repo.quest_types, &GameCore::Definition::Quest::m_QuestTypeHash, hash);
+}
+
+void quest_records() {
+    Fixture f;
+    auto repo = stream_definitions(f);
+    namespace def = GameCore::Definition;
+    Envoys envoys;
+    GameCore::Quests::Manager quests(f.gameplay, envoys);
+    quest_catalog(repo, quests);
+    add_definition(repo.units, &def::Unit::m_UnitTypeHash, 301);
+    add_definition(repo.districts, &def::District::m_DistrictTypeHash, 302);
+    add_definition(repo.technologies, &def::Technology::hash, 303);
+    add_definition(repo.civics, &def::Civic::hash, 304);
+    add_definition(repo.classes, &def::GreatPersonClass::m_GreatPersonClassTypeHash, 305);
+    add_definition(repo.emergency_types, &def::EmergencyAlliance::m_EmergencyTypeHash, 306);
+    quests.assigned = 18;
+    for (int type = 0; type != 8; ++type) {
+        auto& rows = type < 4 ? quests.current : quests.completed;
+        rows.emplace_back(type < 4 ? 1 : 2, 20, 3, type, type + 1, 42, type < 4 ? -1 : 48,
+                          type == 0 ? 11 : type < 3 ? -1 : 0, -1);
+    }
+    quests.completed.emplace_back();
+    auto current = quests.current, completed = quests.completed;
+    std::stringstream bytes;
+    Serialization::OStream out{bytes, f.defs, {}};
+    out << quests;
+    check(bytes.view().size() == 16 + 9 * 32 + 6 * 8, "quest fixed records and parameter runs");
+    std::istringstream parameters(bytes.str().substr(16 + 9 * 32));
+    for (int expected : {11, 301, 302, 303, 304, 305}) {
+        int version, value;
+        MessageStream::Read(parameters, version);
+        MessageStream::Read(parameters, value);
+        check(version == 1 && value == expected, "quest parameter type and order");
+    }
+    repo.units.clear();
+    add_definition(repo.units, &def::Unit::m_UnitTypeHash, 310);
+    add_definition(repo.units, &def::Unit::m_UnitTypeHash, 301);
+    current.back().m_iPrimaryParameter = 1;
+    quests.assigned = 0;
+    quests.current.clear();
+    Serialization::IStream in{bytes, f.defs, {}};
+    in >> quests;
+    check(quests.assigned == 18 && quests.current == current && quests.completed == completed,
+          "quest definitions remap and parameterless quests consume no bytes");
+
+    GameCore::Diplomacy::Manager diplomacy;
+    GameCore::Congress::Manager session;
+    GameCore::Emergency::Manager emergencies(session, diplomacy);
+    auto& e = emergencies.add(7, 0);
+    e.start = 34;
+    e.failed = true;
+    e.scores[63] = -8;
+    e.strings = {"", "name"};
+    emergencies.signals.emplace_back(3, e, Emergency::target_end);
+    emergencies.signals.emplace_back(4, e, Emergency::start_event);
+    out << emergencies;
+    session.emergencies.entries.clear();
+    in >> emergencies;
+    const auto& restored = session.emergencies.entries.front();
+    const auto& signal = emergencies.signals.front();
+    check(bytes.peek() == EOF && restored.scores[63] == -8 && restored.failed &&
+          restored.strings == std::vector<std::string>{"", "name"} && emergencies.signals.size() == 2 &&
+          signal.player == 3 && signal.type == 0 && signal.target == 7 && signal.start == 34 &&
+          signal.event == Emergency::target_end && emergencies.signals.back().player == 4,
+          "ordered pending emergency notifications, flags, strings and scores");
+    std::istringstream short_bytes(bytes.str().substr(0, bytes.str().size() - 1));
+    Serialization::IStream truncated{short_bytes, f.defs, {}};
+    truncated >> quests;
+    try {
+        truncated >> emergencies;
+        throw std::logic_error("accepted short emergency signal");
+    } catch (const std::runtime_error&) {}
+}
+
+void archived_quests(std::istream& in, Fixture& f) {
+    namespace def = GameCore::Definition;
+    auto repo = stream_definitions(f);
+    Envoys envoys;
+    GameCore::Quests::Manager quests(f.gameplay, envoys);
+    quest_catalog(repo, quests);
+    // Observed keys with synthetic indices from both checkpoint-203 streams.
+    auto install = [&](auto& rows, auto field, std::initializer_list<Hash> keys) {
+        for (auto key : keys) add_definition(rows, field, key);
+    };
+    install(repo.units, &def::Unit::m_UnitTypeHash, {
+        0xc188ff4, 0x1aa6ef1d, 0x2bccbf89, 0x2e57ead3, 0x3463e533, 0x3a8b634d, 0x3fa6e833,
+        0x5b289877, 0x5bfd41af, 0x62675468, 0x66b8fe4e, 0x6ab62dff, 0x6f4233bf, 0x74833954,
+        0x76b4132a, 0x95a6fac9, 0x995de680, 0xa37dea23, 0xab3f20c8, 0xb217e58f, 0xb92d66f5,
+        0xbc46841a, 0xc2ee6a29, 0xd536734b, 0xe11aef71, 0xedf4841b, 0xf95f82a4});
+    install(repo.districts, &def::District::m_DistrictTypeHash, {
+        0x22e60fde, 0x32b15d10, 0x5ef18d30, 0x66db35b9, 0x71d9cd60, 0x762430e5, 0x885fdf1e,
+        0x98117336, 0x9ac880cb, 0xbe8c19bb, 0xcbecc739, 0xd28784a8, 0xddbde5ca, 0xe317d371});
+    install(repo.technologies, &def::Technology::hash, {
+        0x802394, 0x2b81b90, 0x9ff51dd, 0xc5e45f1, 0x166ecf01, 0x24793884, 0x2fafc921,
+        0x31c59cff, 0x4e7655f1, 0x558cd07b, 0x5a4a7357, 0x70cdec42, 0x722df1cd, 0x828ea81c,
+        0x8a1b1084, 0x8e2b0d4f, 0x9b6ac79e, 0xbda3136e, 0xdb491a81, 0xdf460ffd, 0xe3ecf839,
+        0xf13db16d});
+    install(repo.civics, &def::Civic::hash, {
+        0x98b1eb2, 0xe9f1674, 0x1c3efcd9, 0x27a096db, 0x548bf44b, 0x641f05a3, 0x8c66e1c8,
+        0x92f4a3e1, 0xad59ccbb, 0xb2385bb3, 0xb9627b15, 0xc123f7ca, 0xc531df23, 0xd7b9aa57,
+        0xfd48ca5f});
+    install(repo.classes, &def::GreatPersonClass::m_GreatPersonClassTypeHash, {
+        0xe6ca616, 0x35a7f88e, 0x9895e813, 0xa0426fed, 0xd51bb7b6});
+    install(repo.emergency_types, &def::EmergencyAlliance::m_EmergencyTypeHash, {
+        0x498eecd0, 0xa2fd7694, 0xe6106c98, 0xf25ab6ee, 0xf70b2f54});
+    GameCore::Diplomacy::Manager diplomacy;
+    GameCore::Congress::Manager session;
+    GameCore::Emergency::Manager emergencies(session, diplomacy);
+    constexpr std::streamoff start = 71502203, middle = 71513699, end = 71530029;
+    in.seekg(start);
+    Serialization::IStream input{in, f.defs, {}};
+    input >> quests;
+    check(in.tellg() == middle && quests.assigned == 650 && quests.current.size() == 105 &&
+          quests.completed.size() == 197 && quests.current.front().m_iID == 27, "captured quest lists");
+    input >> emergencies;
+    const auto& first = session.emergencies.entries.front();
+    check(in.tellg() == end && session.emergencies.entries.size() == 44 && emergencies.signals.empty() &&
+          first.target == 3 && first.start == 142 && first.end == 172 && first.complete && first.expired &&
+          first.members == std::vector<Id>{1, 4, 15, 16}, "captured emergency list");
+    std::ostringstream bytes;
+    Serialization::OStream output{bytes, f.defs, {}};
+    output << quests << emergencies;
+    std::string original(end - start, 0);
+    in.seekg(start);
+    in.read(original.data(), original.size());
+    // Emergency 40 contains ten noncanonical bool bytes in its 14
+    // m_InviteesLooked slots. Native HasPlayerExamined tests nonzero.
+    constexpr auto offset = 71528281 - start;
+    const auto& invitees = *std::next(session.emergencies.entries.begin(), 39);
+    check(invitees.target == 7 && invitees.start == 584 && invitees.examined.size() == 14,
+          "captured invitee list");
+    for (int i = 0; i < 14; ++i) {
+        const auto raw = static_cast<unsigned char>(original[offset + i]);
+        const bool changed = i < 5 || (i >= 8 && i < 13);
+        check((raw > 1) == changed && invitees.examined[i] == (raw != 0), "nonzero invitee flag");
+        original[offset + i] = char(raw != 0);
+    }
+    check(bytes.view() == original, "captured quest and emergency bytes after ten invitee conversions");
+    std::istringstream again(bytes.str());
+    Serialization::IStream reload{again, f.defs, {}};
+    reload >> quests >> emergencies;
+    std::ostringstream repeated;
+    Serialization::OStream save{repeated, f.defs, {}};
+    save << quests << emergencies;
+    check(again.peek() == EOF && repeated.view() == bytes.view(), "stable second quest and emergency round trip");
+    std::cout << "Matched 11496 Quests and 16330 Emergency bytes after normalizing ten invitee flags.\n";
+}
+
 void world_reload() {
     InstanceHost f;
     Envoys envoys;
@@ -2206,6 +2367,8 @@ void world_reload() {
     heroes.classes[0] = {};
     auto& relations = *GameRelations::Edit(owner);
     auto definitions = stream_definitions(f);
+    quests.definitions = {MakeHash("QUEST_TRAIN_UNIT_TYPE")};
+    add_definition(definitions.quest_types, &GameCore::Definition::Quest::m_QuestTypeHash, quests.definitions.front());
     add_hero(definitions.heroes, "HERO_A");
     add_society(definitions.societies, "SOCIETY_A");
     add_definition(definitions.units, &GameCore::Definition::Unit::m_UnitTypeHash, 123);
@@ -2280,6 +2443,8 @@ void world_reload() {
     people.present.at(0) = {0, 0, 1, 0, 80};
     people.rejections.emplace_back(1, 1);
     people.guarantees.emplace_back(0, 1, 0);
+    for (Hash key : {501, 502, 503, 504})
+        add_definition(definitions.emergency_types, &GameCore::Definition::EmergencyAlliance::m_EmergencyTypeHash, key);
     session.last_special = 7;
     emergencies.add(1, 3).members = {0};
     auto old = game.signals;
@@ -2305,6 +2470,7 @@ void world_reload() {
     trade.graph.AddRoute(from, to, route);
     f.defs.yields = {{101}, {102}, {103}, {104}, {105}, {106}};
     quests.assigned = 3;
+    quests.current.emplace_back(1, 1, 0, 0, 2, 12, -1, 0, -1);
     stats.IncrementNumUnitsConstructed(0);
     eras.ChangePlayerEraScorePerTechBoost(0, 5);
     // Supply scalar bodies at the component record boundaries.
@@ -2312,29 +2478,23 @@ void world_reload() {
     stream.run = [](S step) {
         check(step != S::heroes && step != S::culture && step != S::techs, "live managers handle post-load");
     };
-    stream.write = [&](R record, std::ostream& out) {
+    stream.write = [&](R record, std::ostream&) {
         check(record != R::economy && record != R::culture && record != R::techs, "registered economy and graphs");
         check(record != R::pairings && record != R::gossip && record != R::names, "linked records use game owners");
         check(record != R::relations && record != R::heroes && record != R::societies && record != R::religion &&
               record != R::great_people, "live manager writers");
-        if (record == R::emergencies) Write(out, session.emergencies.entries.front().type);
         check(record != R::congress, "live Congress record");
+        check(record != R::emergencies && record != R::quests, "live emergency and quest writers");
         check(record != R::trade, "live trade writer");
-        if (record == R::quests) Write(out, quests.assigned);
         check(record != R::stats && record != R::history && record != R::eras, "live component writer");
     };
-    stream.read = [&](R record, std::istream& in) {
+    stream.read = [&](R record, std::istream&) {
         check(record != R::economy && record != R::culture && record != R::techs, "registered economy and graphs");
         check(record != R::pairings && record != R::gossip && record != R::names, "linked records use game owners");
         check(record != R::relations && record != R::heroes && record != R::societies && record != R::religion &&
               record != R::great_people, "live manager readers");
-        if (record == R::emergencies) {
-            check(session.emergencies.entries.empty(), "emergency initialization cleared the Congress records");
-            Id type;
-            MessageStream::Read(in, type);
-            emergencies.add(1, type).members = {0};
-        }
         check(record != R::congress, "live Congress record");
+        check(record != R::emergencies && record != R::quests, "live emergency and quest readers");
         if (record == R::properties)
             check(heroes.GetHeroClaimPlayer(0) == 2 && !heroes.IsHeroClassValid(0) && societies.IsAware(1, 0),
                   "both manager records load before validity is rebuilt");
@@ -2343,7 +2503,6 @@ void world_reload() {
             check(trade.graph.edges.empty() && !trade.next_id && !quests.assigned && !stats.GetNumUnitsConstructed(0) &&
                   !eras.GetPlayerEraScorePerTechBoost(0), "reset precedes the first world record");
         }
-        if (record == R::quests) MessageStream::Read(in, quests.assigned);
         check(record != R::stats && record != R::history && record != R::eras, "live component reader");
     };
     check(!eras.scores.GetPlayerCurrentScore(0), "a cancelled trade route awards no era points");
@@ -2407,6 +2566,7 @@ void world_reload() {
           "Game v22 restored the live diplomatic component");
     check(bytes.get() == '!' && GameCore::Trade::Manager::Get(owner) == &trade && trade.next_id == 9 &&
           GameCore::Quests::Manager::Get(owner) == &quests && quests.assigned == 3 &&
+          quests.current.size() == 1 && quests.current.front().m_iID == 2 && quests.current.front().m_iPrimaryParameter == 0 &&
           GameCore::Game::Stats::Get(owner) == &stats && stats.GetNumUnitsConstructed(0) == 1 &&
           GameCore::Game::Eras::Get(owner) == &eras && eras.GetPlayerEraScorePerTechBoost(0) == 5 &&
           eras.technologies == &graphs.techs && eras.civics == &graphs.culture && rng(state.gameplay) == before,
@@ -2432,7 +2592,11 @@ void world_reload() {
           restored_edge->route.resource == 0 && restored_edge->route.GetOriginYieldBonus(2) == -129 &&
           trader.IsOnActiveRoute(&trade) && trade.players.at(0).CountOutgoingRoutes(&trade) == 1 &&
           !quests.IsTradeRouteValid(1, 0), "restored route shared by trader, player and city-state quests");
+    auto* previous_game = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &owner);
     game.GetSignals().war_declared.Emit(0, 1, 0, false);
+    GameCore::Context::Globals::ms_pkCurrentGame = previous_game;
+    check(quests.current.front().m_eState == GameCore::Quests::QuestStates::CANCELLED,
+          "war cancels the restored training quest");
     check(!trader.IsOnActiveRoute(&trade) && quests.IsTradeRouteValid(1, 0) &&
           restored_edge->ends == 2 && rng(state.gameplay) == before, "war interrupts restored route without a draw");
     check(eras.scores.GetPlayerCurrentScore(0) == 4, "route points survive load without replay");
@@ -4835,6 +4999,7 @@ void archive(const char* path, bool current, const char* catalog = nullptr, cons
         check(out.str() == prefix, "current context and game prefix round trip");
         archived_heroes_societies(in, f);
         archived_people_religion(in, f);
+        archived_quests(in, f);
         archive_trailers(in);
         in.clear();
         archive_climate(in);
@@ -4851,6 +5016,12 @@ void archive(const char* path, bool current, const char* catalog = nullptr, cons
 } // namespace
 
 int main(int argc, char** argv) try {
+    if (argc == 3 && std::string_view(argv[1]) == "--quest-archive") {
+        Fixture f;
+        std::ifstream in(argv[2], std::ios::binary);
+        archived_quests(in, f);
+        return 0;
+    }
     if (argc == 4 && std::string_view(argv[1]) == "--trade-archive") {
         archived_trade(argv[2], argv[3]);
         return 0;
@@ -4883,6 +5054,7 @@ int main(int argc, char** argv) try {
     stats_eras();
     heroes_societies();
     people_religion();
+    quest_records();
     linked_records();
     world_reload();
     context_lifetime();

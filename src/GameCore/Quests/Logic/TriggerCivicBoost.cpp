@@ -1,3 +1,8 @@
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Serialization/Hash.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/Quests/Logic/TriggerCivicBoost.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Quests/Manager.hpp"
@@ -11,56 +16,17 @@ TriggerCivicBoost::~TriggerCivicBoost() {
     m_OnCivicBoosted.Unsubscribe();
 }
 
-// XP2 pending 0x2c98d50
-void TriggerCivicBoost::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c98d50: push   rbp
-    0x2c98d51: push   r14
-    0x2c98d53: push   rbx
-    0x2c98d54: sub    rsp,0x10
-    0x2c98d58: mov    r14,rdx
-    0x2c98d5b: mov    rbx,rsi
-    0x2c98d5e: mov    DWORD PTR [rsp+0xc],0x1
-    0x2c98d66: lea    rsi,[rsp+0xc]
-    0x2c98d6b: mov    rdi,rbx
-    0x2c98d6e: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2c98d73: mov    ebp,DWORD PTR [r14+0x1c]
-    0x2c98d77: call   1f22c90 <GameCore::Definitions::GetCivicDefinitions()@plt>
-    0x2c98d7c: mov    rdi,rbx
-    0x2c98d7f: mov    esi,ebp
-    0x2c98d81: mov    rdx,rax
-    0x2c98d84: call   1eff2d0 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> const&)@plt>
-    0x2c98d89: add    rsp,0x10
-    0x2c98d8d: pop    rbx
-    0x2c98d8e: pop    r14
-    0x2c98d90: pop    rbp
-    0x2c98d91: ret
-    */
-    xp2::unimplemented(0x2c98d50);
+// Linux XP2 RVA 0x2c98d50
+void TriggerCivicBoost::WriteParameterData(Serialization::OStream& out, const QuestData& data) {
+    Simulation::MessageStream::Write(out.bytes, 1);
+    Serialization::WriteIndexToHash(out.bytes, data.m_iPrimaryParameter, Definitions::GetCivicDefinitions());
 }
 
-// XP2 pending 0x2c98da0
-void TriggerCivicBoost::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c98da0: push   r14
-    0x2c98da2: push   rbx
-    0x2c98da3: push   rax
-    0x2c98da4: mov    r14,rdx
-    0x2c98da7: mov    rbx,rsi
-    0x2c98daa: lea    rsi,[rsp+0x4]
-    0x2c98daf: mov    rdi,rbx
-    0x2c98db2: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2c98db7: call   1f22c90 <GameCore::Definitions::GetCivicDefinitions()@plt>
-    0x2c98dbc: mov    rdi,rbx
-    0x2c98dbf: mov    rsi,rax
-    0x2c98dc2: call   1eff870 <int Serialization::ReadHashToIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> const&)@plt>
-    0x2c98dc7: mov    DWORD PTR [r14+0x1c],eax
-    0x2c98dcb: add    rsp,0x8
-    0x2c98dcf: pop    rbx
-    0x2c98dd0: pop    r14
-    0x2c98dd2: ret
-    */
-    xp2::unimplemented(0x2c98da0);
+// Linux XP2 RVA 0x2c98da0
+void TriggerCivicBoost::ReadParameterData(Serialization::IStream& in, QuestData& data) {
+    int version;
+    Simulation::MessageStream::Read(in.bytes, version);
+    data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in.bytes, Definitions::GetCivicDefinitions());
 }
 
 // XP2 pending 0x2c98de0

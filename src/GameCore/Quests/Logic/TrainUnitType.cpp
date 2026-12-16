@@ -1,3 +1,8 @@
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Serialization/Hash.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/Quests/Logic/TrainUnitType.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Quests/Manager.hpp"
@@ -12,56 +17,17 @@ TrainUnitType::~TrainUnitType() {
     m_OnCivicCulturevated.Unsubscribe();
 }
 
-// XP2 pending 0x2c97cf0
-void TrainUnitType::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c97cf0: push   rbp
-    0x2c97cf1: push   r14
-    0x2c97cf3: push   rbx
-    0x2c97cf4: sub    rsp,0x10
-    0x2c97cf8: mov    r14,rdx
-    0x2c97cfb: mov    rbx,rsi
-    0x2c97cfe: mov    DWORD PTR [rsp+0xc],0x1
-    0x2c97d06: lea    rsi,[rsp+0xc]
-    0x2c97d0b: mov    rdi,rbx
-    0x2c97d0e: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2c97d13: mov    ebp,DWORD PTR [r14+0x1c]
-    0x2c97d17: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x2c97d1c: mov    rdi,rbx
-    0x2c97d1f: mov    esi,ebp
-    0x2c97d21: mov    rdx,rax
-    0x2c97d24: call   1f21600 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> const&)@plt>
-    0x2c97d29: add    rsp,0x10
-    0x2c97d2d: pop    rbx
-    0x2c97d2e: pop    r14
-    0x2c97d30: pop    rbp
-    0x2c97d31: ret
-    */
-    xp2::unimplemented(0x2c97cf0);
+// Linux XP2 RVA 0x2c97cf0
+void TrainUnitType::WriteParameterData(Serialization::OStream& out, const QuestData& data) {
+    Simulation::MessageStream::Write(out.bytes, 1);
+    Serialization::WriteIndexToHash(out.bytes, data.m_iPrimaryParameter, Definitions::GetUnitDefinitions());
 }
 
-// XP2 pending 0x2c97d40
-void TrainUnitType::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c97d40: push   r14
-    0x2c97d42: push   rbx
-    0x2c97d43: push   rax
-    0x2c97d44: mov    r14,rdx
-    0x2c97d47: mov    rbx,rsi
-    0x2c97d4a: lea    rsi,[rsp+0x4]
-    0x2c97d4f: mov    rdi,rbx
-    0x2c97d52: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2c97d57: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x2c97d5c: mov    rdi,rbx
-    0x2c97d5f: mov    rsi,rax
-    0x2c97d62: call   1f816b0 <int Serialization::ReadHashToIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> const&)@plt>
-    0x2c97d67: mov    DWORD PTR [r14+0x1c],eax
-    0x2c97d6b: add    rsp,0x8
-    0x2c97d6f: pop    rbx
-    0x2c97d70: pop    r14
-    0x2c97d72: ret
-    */
-    xp2::unimplemented(0x2c97d40);
+// Linux XP2 RVA 0x2c97d40
+void TrainUnitType::ReadParameterData(Serialization::IStream& in, QuestData& data) {
+    int version;
+    Simulation::MessageStream::Read(in.bytes, version);
+    data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in.bytes, Definitions::GetUnitDefinitions());
 }
 
 // XP2 pending 0x2c97d80

@@ -1,3 +1,5 @@
+#include "Serialization/MessageStream.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/Quests/Logic/ConvertCapitalToReligion.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Quests/Manager.hpp"
@@ -10,49 +12,17 @@ ConvertCapitalToReligion::~ConvertCapitalToReligion() {
     m_OnCityChangesReligionHandle.Unsubscribe();
 }
 
-// XP2 pending 0x2c96520
-void ConvertCapitalToReligion::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c96520: push   r14
-    0x2c96522: push   rbx
-    0x2c96523: push   rax
-    0x2c96524: mov    r14,rdx
-    0x2c96527: mov    rbx,rsi
-    0x2c9652a: mov    DWORD PTR [rsp+0x4],0x1
-    0x2c96532: lea    rsi,[rsp+0x4]
-    0x2c96537: mov    rdi,rbx
-    0x2c9653a: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2c9653f: lea    rsi,[r14+0x1c]
-    0x2c96543: mov    rdi,rbx
-    0x2c96546: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2c9654b: add    rsp,0x8
-    0x2c9654f: pop    rbx
-    0x2c96550: pop    r14
-    0x2c96552: ret
-    */
-    xp2::unimplemented(0x2c96520);
+// Linux XP2 RVA 0x2c96520
+void ConvertCapitalToReligion::WriteParameterData(Serialization::OStream& out, const QuestData& data) {
+    Simulation::MessageStream::Write(out.bytes, 1);
+    Simulation::MessageStream::Write(out.bytes, data.m_iPrimaryParameter);
 }
 
-// XP2 pending 0x2c96560
-void ConvertCapitalToReligion::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c96560: push   r14
-    0x2c96562: push   rbx
-    0x2c96563: push   rax
-    0x2c96564: mov    r14,rdx
-    0x2c96567: mov    rbx,rsi
-    0x2c9656a: lea    rsi,[rsp+0x4]
-    0x2c9656f: mov    rdi,rbx
-    0x2c96572: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2c96577: lea    rsi,[r14+0x1c]
-    0x2c9657b: mov    rdi,rbx
-    0x2c9657e: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2c96583: add    rsp,0x8
-    0x2c96587: pop    rbx
-    0x2c96588: pop    r14
-    0x2c9658a: ret
-    */
-    xp2::unimplemented(0x2c96560);
+// Linux XP2 RVA 0x2c96560
+void ConvertCapitalToReligion::ReadParameterData(Serialization::IStream& in, QuestData& data) {
+    int version;
+    Simulation::MessageStream::Read(in.bytes, version);
+    Simulation::MessageStream::Read(in.bytes, data.m_iPrimaryParameter);
 }
 
 // Linux XP2 RVA 0x2c966f0

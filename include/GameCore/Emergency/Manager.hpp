@@ -190,6 +190,7 @@ struct Manager final : GameCore::Game::Component::IInstance {
     [[nodiscard]] Simulation::Emergency::Hash size() const;
     [[nodiscard]] Simulation::Emergency::Hash GetCount() const;
     [[nodiscard]] Simulation::Emergency::Int FindEmergencyIndex(Simulation::Emergency::Hash value) const;
+    void ConfigureInstance(Instance&) const;
     Simulation::Emergency::Instance& add(Simulation::Emergency::Int target, Simulation::Emergency::Int type);
     void StartEmergency(Simulation::Emergency::Int target, Simulation::Emergency::Int type, Simulation::Emergency::Int turn, const std::function<void(Simulation::Emergency::Instance&)>& setup);
     void ExpandEmergencyInvitees(Simulation::Emergency::Instance*);

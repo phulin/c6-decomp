@@ -47,13 +47,11 @@ In& read_alliance(In& in, Id& type, const ObjectStream::Alliances& rows) {
     return in;
 }
 
-// Linux XP2 RVA 0x2bf6c40
 Out& write_emergency(Out& out, Id type, const ObjectStream::Emergencies& rows) {
     Serialization::WriteIndexToHash(out, type, rows);
     return out;
 }
 
-// Linux XP2 RVA 0x2bf6c70
 In& read_emergency(In& in, Id& type, const ObjectStream::Emergencies& rows) {
     type = Serialization::ReadHashToIndex(in, rows);
     return in;

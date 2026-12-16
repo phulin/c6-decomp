@@ -31,20 +31,10 @@ const char * ClearBarbarianCamp::GetTypeName() const {
     return "QUEST_CLEAR_BARBARIAN_CAMP";
 }
 
-// XP2 pending 0x2c96360
-void ClearBarbarianCamp::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c96360: ret
-    */
-    xp2::unimplemented(0x2c96360);
-}
+// Linux XP2 RVA 0x2c96360
+void ClearBarbarianCamp::WriteParameterData(Serialization::OStream&, const QuestData&) {}
 
-// XP2 pending 0x2c96370
-void ClearBarbarianCamp::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c96370: ret
-    */
-    xp2::unimplemented(0x2c96370);
-}
+// Linux XP2 RVA 0x2c96370
+void ClearBarbarianCamp::ReadParameterData(Serialization::IStream&, QuestData&) {}
 
 } // namespace GameCore::Quests::Logic

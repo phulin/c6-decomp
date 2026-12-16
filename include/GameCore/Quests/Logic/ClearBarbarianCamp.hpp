@@ -18,9 +18,7 @@ private:
     void CancelQuest_Impl(QuestData&) override;
 public:
     const char* GetTypeName() const override;
-    // XP2 declaration 0x2c96360
     void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) override;
-    // XP2 declaration 0x2c96370
     void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) override;
 private:
     void SubscribeToSignals_Impl(Manager&) override;

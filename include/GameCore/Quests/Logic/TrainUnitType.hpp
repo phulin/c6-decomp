@@ -10,9 +10,7 @@ namespace GameCore::Quests::Logic {
 class TrainUnitType : public GameCore::Quests::Logic::BaseQuest {
 public:
     ~TrainUnitType() override;
-    // XP2 declaration 0x2c97cf0
     void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) override;
-    // XP2 declaration 0x2c97d40
     void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) override;
     // XP2 declaration 0x2c97d80
     void GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const override;

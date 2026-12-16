@@ -1,3 +1,8 @@
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Serialization/Hash.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/Quests/Logic/TriggerTechBoost.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Quests/Manager.hpp"
@@ -11,56 +16,17 @@ TriggerTechBoost::~TriggerTechBoost() {
     m_OnTechnologyBoosted.Unsubscribe();
 }
 
-// XP2 pending 0x2c99680
-void TriggerTechBoost::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c99680: push   rbp
-    0x2c99681: push   r14
-    0x2c99683: push   rbx
-    0x2c99684: sub    rsp,0x10
-    0x2c99688: mov    r14,rdx
-    0x2c9968b: mov    rbx,rsi
-    0x2c9968e: mov    DWORD PTR [rsp+0xc],0x1
-    0x2c99696: lea    rsi,[rsp+0xc]
-    0x2c9969b: mov    rdi,rbx
-    0x2c9969e: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2c996a3: mov    ebp,DWORD PTR [r14+0x1c]
-    0x2c996a7: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x2c996ac: mov    rdi,rbx
-    0x2c996af: mov    esi,ebp
-    0x2c996b1: mov    rdx,rax
-    0x2c996b4: call   1e4f5c0 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> const&)@plt>
-    0x2c996b9: add    rsp,0x10
-    0x2c996bd: pop    rbx
-    0x2c996be: pop    r14
-    0x2c996c0: pop    rbp
-    0x2c996c1: ret
-    */
-    xp2::unimplemented(0x2c99680);
+// Linux XP2 RVA 0x2c99680
+void TriggerTechBoost::WriteParameterData(Serialization::OStream& out, const QuestData& data) {
+    Simulation::MessageStream::Write(out.bytes, 1);
+    Serialization::WriteIndexToHash(out.bytes, data.m_iPrimaryParameter, Definitions::GetTechnologyDefinitions());
 }
 
-// XP2 pending 0x2c996d0
-void TriggerTechBoost::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c996d0: push   r14
-    0x2c996d2: push   rbx
-    0x2c996d3: push   rax
-    0x2c996d4: mov    r14,rdx
-    0x2c996d7: mov    rbx,rsi
-    0x2c996da: lea    rsi,[rsp+0x4]
-    0x2c996df: mov    rdi,rbx
-    0x2c996e2: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2c996e7: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x2c996ec: mov    rdi,rbx
-    0x2c996ef: mov    rsi,rax
-    0x2c996f2: call   1f874b0 <int Serialization::ReadHashToIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> const&)@plt>
-    0x2c996f7: mov    DWORD PTR [r14+0x1c],eax
-    0x2c996fb: add    rsp,0x8
-    0x2c996ff: pop    rbx
-    0x2c99700: pop    r14
-    0x2c99702: ret
-    */
-    xp2::unimplemented(0x2c996d0);
+// Linux XP2 RVA 0x2c996d0
+void TriggerTechBoost::ReadParameterData(Serialization::IStream& in, QuestData& data) {
+    int version;
+    Simulation::MessageStream::Read(in.bytes, version);
+    data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in.bytes, Definitions::GetTechnologyDefinitions());
 }
 
 // XP2 pending 0x2c99710

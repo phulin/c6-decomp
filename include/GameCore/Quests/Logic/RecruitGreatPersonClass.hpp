@@ -10,9 +10,7 @@ namespace GameCore::Quests::Logic {
 class RecruitGreatPersonClass : public GameCore::Quests::Logic::BaseQuest {
 public:
     ~RecruitGreatPersonClass() override;
-    // XP2 declaration 0x2c969c0
     void WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) override;
-    // XP2 declaration 0x2c96a10
     void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) override;
     // XP2 declaration 0x2c96a50
     void GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const override;

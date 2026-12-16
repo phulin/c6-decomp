@@ -30,8 +30,8 @@ rva	implementation	test	status	limits
 0x23f1620	Simulation::Modifiers::Events::ObjectStream::Read(UnitObject)	tests/Serialization/ObjectStream.cpp component_streams	implemented	Missing live unit writes two all-ones words. Missing player or unit clears destination.
 0x2bf6bd0	Simulation::Modifiers::Events::write_alliance	tests/Serialization/ObjectStream.cpp catalogs	implemented	Real definition collections with synthetic hash rows. Unknown definition maps to -1.
 0x2bf6c00	Simulation::Modifiers::Events::read_alliance	tests/Serialization/ObjectStream.cpp catalogs	implemented	Real definition collections with synthetic hash rows. Unknown definition maps to -1.
-0x2bf6c40	Simulation::Modifiers::Events::write_emergency	tests/Serialization/ObjectStream.cpp catalogs	implemented	Real definition collections with synthetic hash rows. Unknown definition maps to -1.
-0x2bf6c70	Simulation::Modifiers::Events::read_emergency	tests/Serialization/ObjectStream.cpp catalogs	implemented	Real definition collections with synthetic hash rows. Unknown definition maps to -1.
+0x2bf6c40	Serialization::operator<< EmergencyTypes	tests/Serialization/GameStream.cpp quest_records, archived_quests	implemented	Real definition collections with synthetic hash rows. Unknown definition maps to -1.
+0x2bf6c70	Serialization::operator>> EmergencyTypes	tests/Serialization/GameStream.cpp quest_records, archived_quests	implemented	Real definition collections with synthetic hash rows. Unknown definition maps to -1.
 0x2c9ad10	Simulation::Modifiers::Events::write_city	tests/Serialization/ObjectStream.cpp route_streams	implemented	XP2 writes signed 16-bit owner and type, then unsigned 32-bit id. Simulator route endpoints assume city type 2.
 0x2c9ad70	Simulation::Modifiers::Events::read_city	tests/Serialization/ObjectStream.cpp route_streams	implemented	XP2 writes signed 16-bit owner and type, then unsigned 32-bit id. Simulator route endpoints assume city type 2.
 0x2d4f730	Simulation::Modifiers::Events::write_religion	tests/Serialization/ObjectStream.cpp catalogs	implemented	Real definition collections with synthetic hash rows. Unknown definition maps to -1.

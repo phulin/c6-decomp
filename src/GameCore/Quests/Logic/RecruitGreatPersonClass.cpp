@@ -1,3 +1,8 @@
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Serialization/Hash.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/Quests/Logic/RecruitGreatPersonClass.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Quests/Manager.hpp"
@@ -10,56 +15,17 @@ RecruitGreatPersonClass::~RecruitGreatPersonClass() {
     m_OnGreatPersonCreated.Unsubscribe();
 }
 
-// XP2 pending 0x2c969c0
-void RecruitGreatPersonClass::WriteParameterData(Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c969c0: push   rbp
-    0x2c969c1: push   r14
-    0x2c969c3: push   rbx
-    0x2c969c4: sub    rsp,0x10
-    0x2c969c8: mov    r14,rdx
-    0x2c969cb: mov    rbx,rsi
-    0x2c969ce: mov    DWORD PTR [rsp+0xc],0x1
-    0x2c969d6: lea    rsi,[rsp+0xc]
-    0x2c969db: mov    rdi,rbx
-    0x2c969de: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2c969e3: mov    ebp,DWORD PTR [r14+0x1c]
-    0x2c969e7: call   1f8abd0 <GameCore::Definitions::GetGreatPersonClassDefinitions()@plt>
-    0x2c969ec: mov    rdi,rbx
-    0x2c969ef: mov    esi,ebp
-    0x2c969f1: mov    rdx,rax
-    0x2c969f4: call   1f4ff40 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass> const&)@plt>
-    0x2c969f9: add    rsp,0x10
-    0x2c969fd: pop    rbx
-    0x2c969fe: pop    r14
-    0x2c96a00: pop    rbp
-    0x2c96a01: ret
-    */
-    xp2::unimplemented(0x2c969c0);
+// Linux XP2 RVA 0x2c969c0
+void RecruitGreatPersonClass::WriteParameterData(Serialization::OStream& out, const QuestData& data) {
+    Simulation::MessageStream::Write(out.bytes, 1);
+    Serialization::WriteIndexToHash(out.bytes, data.m_iPrimaryParameter, Definitions::GetGreatPersonClassDefinitions());
 }
 
-// XP2 pending 0x2c96a10
-void RecruitGreatPersonClass::ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) {
-    /* XP2 assembly
-    0x2c96a10: push   r14
-    0x2c96a12: push   rbx
-    0x2c96a13: push   rax
-    0x2c96a14: mov    r14,rdx
-    0x2c96a17: mov    rbx,rsi
-    0x2c96a1a: lea    rsi,[rsp+0x4]
-    0x2c96a1f: mov    rdi,rbx
-    0x2c96a22: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2c96a27: call   1f8abd0 <GameCore::Definitions::GetGreatPersonClassDefinitions()@plt>
-    0x2c96a2c: mov    rdi,rbx
-    0x2c96a2f: mov    rsi,rax
-    0x2c96a32: call   1f551e0 <int Serialization::ReadHashToIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass> const&)@plt>
-    0x2c96a37: mov    DWORD PTR [r14+0x1c],eax
-    0x2c96a3b: add    rsp,0x8
-    0x2c96a3f: pop    rbx
-    0x2c96a40: pop    r14
-    0x2c96a42: ret
-    */
-    xp2::unimplemented(0x2c96a10);
+// Linux XP2 RVA 0x2c96a10
+void RecruitGreatPersonClass::ReadParameterData(Serialization::IStream& in, QuestData& data) {
+    int version;
+    Simulation::MessageStream::Read(in.bytes, version);
+    data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in.bytes, Definitions::GetGreatPersonClassDefinitions());
 }
 
 // XP2 pending 0x2c96a50

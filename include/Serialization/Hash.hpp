@@ -48,6 +48,8 @@ template<class Collection>
 }
 
 // Typed definition fields resolve the current GameCore repository.
+OStream& operator<<(OStream&, const GameCore::EmergencyTypes&);
+IStream& operator>>(IStream&, GameCore::EmergencyTypes&);
 OStream& operator<<(OStream&, const GameCore::CommemorationTypes&);
 IStream& operator>>(IStream&, GameCore::CommemorationTypes&);
 OStream& operator<<(OStream&, const GameCore::LoyaltyLevels&);
