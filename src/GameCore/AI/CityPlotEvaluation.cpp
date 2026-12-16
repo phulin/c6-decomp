@@ -303,19 +303,16 @@ void evaluateBuildings(CityPlotInfo& info, const City::Instance& city, const Cit
         game->global_ai->GetBuildingModifierAnalyzers().empty() || game->global_ai->m_valueHorizons.size() < 2) return;
     const auto discount = owner.GetGrandStrategicAI().GetPlayerDiscount();
     const int horizon = game->global_ai->GetHorizon(ValueHorizon::STANDARD);
-    const auto available = [&](const Definition::Building& row) {
+    const auto researchTurns = [&](const Definition::Building& row) -> std::optional<int> {
         const auto i = row.GetCollectionIndex();
         if (i >= work->definitions.size() || i >= queue.buildings_q8.size() ||
-            (!queue.building_multipliers_q8.empty() && i >= queue.building_multipliers_q8.size())) return false;
+            (!queue.building_multipliers_q8.empty() && i >= queue.building_multipliers_q8.size())) return std::nullopt;
         const auto& def = work->definitions[i];
         const int tech = row.GetPrereqTechReference() ?
             static_cast<int>(row.GetPrereqTechReference()->GetCollectionIndex()) : def.technology;
         const int civic = row.GetPrereqCivicReference() ?
             static_cast<int>(row.GetPrereqCivicReference()->GetCollectionIndex()) : def.civic;
-        return (tech == -1 || (owner.GetTechs() && world.grants.techs.GetTechNode(tech) &&
-                               owner.GetTechs()->HasTech(world.grants.techs, tech))) &&
-               (civic == -1 || (owner.GetCulture() && world.grants.civics.GetCivicNode(civic) &&
-                                owner.GetCulture()->HasCivic(world.grants.civics, civic)));
+        return prerequisiteTurns(owner, world.grants, tech, civic);
     };
     const auto duration = [&](int type) {
         return queue.GetTurnsLeft({Simulation::ProductionKind::building, type}, work->definitions[type].rules,
@@ -325,14 +322,17 @@ void evaluateBuildings(CityPlotInfo& info, const City::Instance& city, const Cit
         const int type = row->GetCollectionIndex();
         if (row->IsIsWonder() && !evaluateWonders) continue;
         if (row->IsRequiresPlacement() || !work->player->CanEverConstruct(type) ||
-            !available(*row) || !Simulation::AICities::HasBuildingInputs(city, *row)) continue;
+            !Simulation::AICities::HasBuildingInputs(city, *row)) continue;
         const auto& def = work->definitions[type];
         // XP2 reads FullFailure (+1). Shortage and occupation can leave a
         // forecast even though GetBestBuilding will reject an immediate order.
         Simulation::ConstructionResults requirements;
         (void)queue.CanConstruct(type, requirements);
         if (requirements.blocked) continue;
-        int turns = 0;
+        const auto research = researchTurns(*row);
+        if (!research) continue;
+        // XP2 adds in 32 bits and tests the sign only after the last prerequisite.
+        unsigned turns = *research;
         const int district = row->GetPrereqDistrictReference() ?
             static_cast<int>(row->GetPrereqDistrictReference()->GetCollectionIndex()) : def.rules.prerequisite_district;
         if (district != -1) {
@@ -342,23 +342,28 @@ void evaluateBuildings(CityPlotInfo& info, const City::Instance& city, const Cit
                 const auto i = static_cast<unsigned>(district);
                 if (i >= queue.districts_q8.size() || i >= queue.district_multipliers_q8.size() ||
                     i >= zoning->player.costs.size()) continue;
-                turns = queue.GetTurnsLeft({Simulation::ProductionKind::district, district}, {},
-                                           yields.GetProductionYield(0x080d3734u));
+                turns += queue.GetTurnsLeft({Simulation::ProductionKind::district, district}, {},
+                                            yields.GetProductionYield(0x080d3734u));
                 if (queue.GetCurrentProduction(Simulation::ProductionKind::district) != district) turns += 10;
             }
         }
         turns += duration(type);
         if (!queue.IsEmpty() && queue.GetCurrentProductionBuilding() != type) turns += 10;
+        // Unlike CanConstruct, count every absent alternative in reference order.
+        bool resolved = true;
         for (const auto* required : row->GetPrereqBuildingCollection()) {
             if (!required || city.buildings.HasBuilding(required->GetCollectionIndex())) continue;
-            if (!available(*required)) {
-                turns = -1;
+            const auto delay = researchTurns(*required);
+            if (!delay) {
+                resolved = false;
                 break;
             }
+            turns += *delay;
             turns += duration(required->GetCollectionIndex());
         }
-        if (turns < 0) continue;
-        info.BuildingAdjacencyBonuses[type] = ValueManager::NetValue(BuildingTypes{type}, discount, turns,
+        const int start = static_cast<int>(turns);
+        if (!resolved || start < 0) continue;
+        info.BuildingAdjacencyBonuses[type] = ValueManager::NetValue(BuildingTypes{type}, discount, start,
                                                                     horizon, owner, city, PlotCoord::Default());
     }
 }

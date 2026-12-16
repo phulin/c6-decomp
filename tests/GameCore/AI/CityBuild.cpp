@@ -8950,6 +8950,84 @@ void minorTraitEffects() {
           "after the ending era without consuming gameplay RNG");
 }
 
+void buildingResearchTurns() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    UnitDefinitions defs;
+    auto& global = defs.catalog.global_ai;
+    global.m_valueHorizons = {5, 100, 150};
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    PlayerBuildingProduction production;
+    production.build_buildings = {0, 1, 2};
+    f.buildings.player = &production;
+    // Stock costs and alternative prerequisites. Use one synthetic technology
+    // for all three, a completed district and one income per turn.
+    GameCore::Definition::Technology technology;
+    technology.SetCollectionIndex(0);
+    GameCore::Definition::Building_YieldChange change;
+    change.SetYieldReference(GetYieldDefinitions().At(0));
+    change.SetYieldChange(1);
+    const auto add = [&](const char* name, int cost) -> GameCore::Definition::Building& {
+        auto& row = defs.append(GetBuildingDefinitions(), [&](auto& item) { item.SetBuildingType(name); });
+        row.SetPrereqTechReference(&technology);
+        row.SetPrereqDistrictReference(GetDistrictDefinitions().At(0));
+        row.m_YieldChanges.push_back(&change);
+        auto& def = f.building_defs[row.GetCollectionIndex()];
+        def.technology = 0;
+        def.rules.type_hash = row.GetBuildingTypeHash();
+        def.rules.cost = cost;
+        def.rules.prerequisite_district = 0;
+        global.m_buildingModifiers.emplace_back();
+        return row;
+    };
+    auto& armory = add("BUILDING_ARMORY", 195);
+    armory.m_PrereqBuildingCollection.push_back(&add("BUILDING_BARRACKS", 90));
+    armory.m_PrereqBuildingCollection.push_back(&add("BUILDING_STABLE", 120));
+    const int alternatives[]{1, 2};
+    f.building_defs[0].prerequisites = alternatives;
+    auto& ai = f.ai();
+    ai.InitializePlotAnalyzers();
+    auto& evaluator = ai.evaluators.front();
+    const auto calls = f.gameplay.calls;
+    GameCore::AI::Research science;
+    CultureAi culture;
+    auto& grants = f.roster.grants;
+    grants.techs.queue = grants.culture.queue = {1};
+    ImprovementTimingTest::Bind(science, culture, owner);
+    owner.research_ai = &science;
+    owner.culture_ai = &culture;
+    evaluator.Execute(0);
+    int best = 0;
+    // Production takes 39 + 18 + 24 turns, research takes 3 + 3 + 3.
+    // The first prerequisite increases gross income by a factor of three.
+    check(ai.BuildingValue(0, nullptr) == 10 * 3 * 256 && ai.BuildingValue(1, nullptr) == 79 * 256 &&
+          ai.GetBestBuilding(best, true, false) == -1 && ai.GetBestBuilding(best, false, false) == 1 &&
+          best == 79 * 256, "research delays the forecast without permitting immediate construction");
+    GameCore::Definition::Civic civic;
+    civic.SetCollectionIndex(0);
+    armory.SetPrereqCivicReference(&civic);
+    f.building_defs[0].civic = 0;
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == 8 * 3 * 256, "five civic turns replace three technology turns");
+    f.queue.entries.push_back({unit});
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == invalid_value, "switch delay pushes the Armory past the horizon");
+    f.record.buildings.entries[1].location = f.local.center;
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == 19 * 3 * 256,
+          "owning Barracks skips its research and production but still counts Stable");
+    grants.techs.queue = {3};
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == 9 * 3 * 256, "off-path research extends both remaining delays");
+    owner.culture_ai = nullptr;
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == invalid_value && ai.BuildingValue(2, nullptr) == 57 * 256 &&
+          f.gameplay.calls == calls, "missing civic analysis clears only the affected forecast without a draw");
+    owner.research_ai = nullptr;
+}
+
 void defensiveBuildingValues() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -14711,6 +14789,7 @@ int main(int argc, char** argv) {
     tradeInfluenceValues();
     minorTraitEffects();
     minorMilitaryProduction();
+    buildingResearchTurns();
     defensiveBuildingValues();
     palaceValues();
     placedBuildingValues();
