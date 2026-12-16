@@ -74,26 +74,26 @@ void report_eruption(const GameCore::Map::Feature::Manager& manager, const GameC
     }
 }
 
-bool is_erupting(const std::vector<World::Eruption>& eruptions, Id turn,
+bool is_erupting(const eastl::vector<World::Eruption>& eruptions, Id turn,
                  Id* severity, Id* remaining) {
     if (eruptions.empty()) return false;
     const auto& last = eruptions.back();
-    const auto end = end_turn(last.start, last.duration);
+    const auto end = end_turn(last.m_iTurn, last.m_iDuration);
     if (end <= turn) return false;
-    if (severity) *severity = last.severity;
+    if (severity) *severity = int(last.m_eSeverity);
     if (remaining) *remaining = static_cast<Id>(static_cast<std::uint32_t>(end) - turn);
     return true;
 }
 
-bool ends_now(const std::vector<World::Eruption>& eruptions, Id turn) {
+bool ends_now(const eastl::vector<World::Eruption>& eruptions, Id turn) {
     if (eruptions.empty()) return false;
     const auto& last = eruptions.back();
-    return end_turn(last.start, last.duration) == turn;
+    return end_turn(last.m_iTurn, last.m_iDuration) == turn;
 }
 
-Id count_eruptions(const std::vector<World::Eruption>& eruptions, Id severity) {
+Id count_eruptions(const eastl::vector<World::Eruption>& eruptions, Id severity) {
     return static_cast<Id>(std::ranges::count_if(eruptions, [severity](const World::Eruption& e) {
-        return severity < 0 || severity == e.severity;
+        return severity < 0 || severity == int(e.m_eSeverity);
     }));
 }
 
@@ -141,7 +141,7 @@ void StoreVolcanoPlot::operator()(const GameCore::Map::IInstance::Plot* plot) co
 
 // Linux XP2 RVA 0x2dd86d0
 bool NamedVolcano::operator()(const GameCore::Map::Feature::Volcano& row) const {
-    return row.type == type;
+    return int(row.type) == type;
 }
 
 } // namespace MapTurn
@@ -157,7 +157,7 @@ bool Volcano::IsNaturalWonder() const { return false; }
 bool NaturalWonderVolcano::IsNaturalWonder() const { return true; }
 
 // Linux XP2 RVA 0x2dd9610
-const std::vector<Simulation::World::Id>& Volcano::GetEruptionPeriods() const { return periods_q8; }
+const eastl::vector<FixedPointT<8>>& Volcano::GetEruptionPeriods() const { return periods_q8; }
 
 // Linux XP2 RVA 0x2dd1e90
 void Volcano::StoreVolcanoData(const GameCore::Map::IInstance& map, const Simulation::World::RandomEvents& game,
@@ -172,7 +172,7 @@ void Volcano::StoreVolcanoData(const GameCore::Map::IInstance& map, const Simula
         if (row.effect_operator != Simulation::RandomEvents::volcano) continue;
         const Simulation::World::Id severity = row.severity;
         while (severity >= std::ssize(periods_q8)) {
-            periods_q8.push_back(-256);
+            periods_q8.push_back(-1);
             chances_q8.push_back(0);
         }
         const float frequency = events.GetFrequency(setting, row.type);
@@ -180,8 +180,8 @@ void Volcano::StoreVolcanoData(const GameCore::Map::IInstance& map, const Simula
         const float whole = std::floor(frequency);
         if (whole >= 0x1p31f) throw std::domain_error("invalid eruption frequency");
         const auto raw = Simulation::World::Id((std::uint32_t(whole) << 8) | std::uint32_t((frequency - whole) * 256));
-        periods_q8.at(severity) = Simulation::divide_q8(turns, raw);
-        chances_q8.at(severity) = Simulation::divide_q8(100 * 256, periods_q8[severity]);
+        periods_q8.at(severity).SetRaw(Simulation::divide_q8(turns, raw));
+        chances_q8.at(severity).SetRaw(Simulation::divide_q8(100 * 256, periods_q8[severity].GetRaw()));
     }
 }
 
@@ -199,7 +199,7 @@ const GameCore::Map::Feature::Volcano* Volcanoes::GetVolcano(Id type) const {
 
 // Linux XP2 RVA 0x2dd5e00
 Id Volcanoes::GetVolcanoTypeAtIndex(std::uint32_t index) const {
-    return index < normal.size() ? normal[index].type : -1;
+    return index < normal.size() ? int(normal[index].type) : -1;
 }
 
 // Linux XP2 RVA 0x2dd5f60
@@ -207,7 +207,7 @@ std::vector<Id> Volcanoes::GetVolcanosEffecting(Id plot) const {
     std::vector<Id> result;
     for (const auto& volcano : normal) {
         const auto& plots = volcano.GetAffectedPlots();
-        if (std::ranges::find(plots, plot) != plots.end()) result.push_back(volcano.type);
+        if (std::ranges::find(plots, plot) != plots.end()) result.push_back(int(volcano.type));
     }
     return result;
 }
@@ -220,7 +220,7 @@ Id Volcanoes::GetVolcanicPeriod(Id plot, Id minimum_severity) const {
         // Even unnamed sites repeat the first matching type's period vector.
         const auto& periods = GetVolcano(type)->GetEruptionPeriods();
         for (Id i = minimum_severity; i < std::ssize(periods); ++i)
-            chance = Id(std::uint32_t(chance) + divide_q8(100 * 256, periods[i]));
+            chance = Id(std::uint32_t(chance) + divide_q8(100 * 256, periods[i].GetRaw()));
     }
     return chance > 0 ? divide_q8(100 * 256, chance) : -256;
 }
@@ -293,7 +293,7 @@ Id VolcanoManager::GetVolcanoType(Id plot) const {
     const auto site = terrain.GetVolcanoAt(plot);
     if (at_volcano(site, [](const auto& v) { return v.IsNaturalWonder(); })) return -1;
     const auto* normal = std::get_if<const GameCore::Map::Feature::Volcano*>(&site);
-    return normal ? (*normal)->type : -1;
+    return normal ? int((*normal)->type) : -1;
 }
 
 // Linux XP2 RVA 0x2dd6680
@@ -335,7 +335,7 @@ bool VolcanoManager::IsTileEruptionSusceptible(Id plot) const {
 namespace GameCore::Map::Feature {
 
 // Linux XP2 RVA 0x2a13670
-const std::vector<Simulation::World::Id>& Volcano::GetAffectedPlots() const {
+const PlotIndexVector& Volcano::GetAffectedPlots() const {
     return affected_plots;
 }
 
@@ -395,7 +395,7 @@ namespace World {
 // Linux XP2 RVA 0x2dd5c30
 void Volcanoes::MarkErupted(Id type, Id severity, Id turn, const GameCore::Map::Feature::Manager& manager) {
     for (auto& volcano : normal) {
-        if (volcano.type == type) {
+        if (int(volcano.type) == type) {
             volcano.SetErupting({turn, GetDefaultEruptionDuration(severity), severity}, manager);
         }
     }
@@ -404,7 +404,7 @@ void Volcanoes::MarkErupted(Id type, Id severity, Id turn, const GameCore::Map::
 // Linux XP2 RVA 0x2dd6300
 PlotCoord Volcanoes::GetVolcanoLocation(Id type, const GameCore::Map::IInstance& map) const {
     for (const auto& volcano : normal) {
-        if (volcano.type == type) return map.GetPlotXY(volcano.plot);
+        if (int(volcano.type) == type) return map.GetPlotXY(volcano.plot);
     }
     return invalid_plot;
 }
@@ -423,11 +423,11 @@ Id Volcanoes::GetDefaultEruptionDuration(Id severity) {
 }
 
 // Linux XP2 RVA 0x2dd7f90
-const std::vector<Id>& Volcanoes::GetNaturalWonderVolcanoLocation(Id feature) const {
+const GameCore::Map::Feature::PlotIndexVector& Volcanoes::GetNaturalWonderVolcanoLocation(Id feature) const {
     for (const auto& volcano : wonders) {
-        if (volcano.feature == feature && !volcano.plots.empty()) return volcano.plots;
+        if (int(volcano.feature) == feature && !volcano.plots.empty()) return volcano.plots;
     }
-    static const std::vector<Id> empty;
+    static const GameCore::Map::Feature::PlotIndexVector empty;
     return empty;
 }
 
@@ -435,7 +435,7 @@ const std::vector<Id>& Volcanoes::GetNaturalWonderVolcanoLocation(Id feature) co
 void Volcanoes::MarkEruptedNaturalWonder(Id feature, Id severity, Id turn,
                                          const GameCore::Map::Feature::Manager& manager) {
     for (auto& volcano : wonders) {
-        if (volcano.feature == feature) {
+        if (int(volcano.feature) == feature) {
             volcano.SetErupting({turn, GetDefaultEruptionDuration(severity), severity}, manager);
         }
     }
@@ -515,7 +515,7 @@ void Manager::CalculateSusceptibleTiles(const Simulation::World::Volcanoes& volc
     }
     for (const auto& volcano : volcanoes.wonders) {
         if (!volcano.IsActive()) continue;
-        const auto plots = GetAffectedNaturalWonderPlots(volcano.feature, volcanoes);
+        const auto plots = GetAffectedNaturalWonderPlots(int(volcano.feature), volcanoes);
         susceptible.insert(susceptible.end(), plots.begin(), plots.end());
     }
 }
@@ -567,7 +567,7 @@ namespace GameCore::Map::River {
 Simulation::PlotYield::Index Instance::GetID() const { return id; }
 
 // Linux XP2 RVA 0x2d66ff0
-Simulation::PlotYield::Index Instance::GetType() const { return type; }
+Simulation::PlotYield::Index Instance::GetType() const { return int(type); }
 
 // Linux XP2 RVA 0x2de4290
 void Instance::SetFlooded(const Simulation::PlotYield::Flood& flood, const Manager& manager) {
@@ -605,7 +605,7 @@ bool Instance::IsPlotInFloodplain(Simulation::PlotYield::Index plot) const {
 
 // Linux XP2 RVA 0x2de9d00
 bool Instance::IsFloodable() const {
-    return type != -1 && !floodplains.empty();
+    return GetType() != -1 && !floodplains.empty();
 }
 
 // Linux XP2 RVA 0x2de9d20
@@ -616,7 +616,7 @@ Simulation::PlotYield::Index Instance::GetNumFloods() const {
 // Linux XP2 RVA 0x2de4f50
 const Instance* RiverDataModel::GetRiver(Simulation::MapTurn::Id type) const {
     for (const auto* river : rivers) {
-        if (river->type == type) return river;
+        if (river->GetType() == type) return river;
     }
     return nullptr;
 }
@@ -643,7 +643,7 @@ std::vector<Simulation::MapTurn::Id> RiverDataModel::GetRiverTypes(Simulation::M
 // Linux XP2 RVA 0x2de5930
 Simulation::PlotCoord RiverDataModel::GetFloodplainLocation(Simulation::MapTurn::Id type, const GameCore::Map::IInstance& map) const {
     for (const auto* river : rivers) {
-        if (river->type == type && !river->floodplains.empty()) {
+        if (river->GetType() == type && !river->floodplains.empty()) {
             return map.GetPlot(river->floodplains.front())->location;
         }
     }
@@ -710,7 +710,7 @@ void Manager::UpdateFloods(Simulation::MapTurn::Id turn) {
 // Linux XP2 RVA 0x2de92a0
 void Manager::MarkFlooded(Simulation::MapTurn::Id type, Simulation::MapTurn::Id severity, Simulation::MapTurn::Id turn, bool prevented) {
     for (auto* river : rivers) {
-        if (river->type == type) river->SetFlooded({turn, 1, severity, prevented}, *this);
+        if (river->GetType() == type) river->SetFlooded({turn, 1, severity, prevented}, *this);
     }
 }
 

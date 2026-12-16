@@ -5,7 +5,7 @@
 namespace Simulation::MapTurn {
 
 struct StoreVolcanoPlot {
-    std::vector<Id>& plots;
+    GameCore::Map::Feature::PlotIndexVector& plots;
     void operator()(const GameCore::Map::IInstance::Plot*) const;
 };
 

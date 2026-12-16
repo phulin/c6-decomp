@@ -484,9 +484,9 @@ void eruption_risk() {
     events.definitions.front().frequencies = {{2, 5}};
     f.terrain.AddVolcano(first);
     auto& site = sites.normal.front();
-    check(site.periods_q8.at(1) == 100 * 256 && site.affected_plots.size() == 7 &&
+    check(site.periods_q8.at(1).GetRaw() == 100 * 256 && site.affected_plots.size() == 7 &&
           site.affected_plots.front() == first, "terrain placement stores live event data");
-    site.type = 4;
+    site.type = GameCore::NamedVolcanoTypes{4};
     check(!manager.CanSufferEruption(-1) && manager.CanSufferEruption(center) &&
           !manager.IsTileEruptionSusceptible(center) && !manager.IsActive(first) &&
           !manager.IsActive(center), "inactive adjacent volcano still permits eruption risk");

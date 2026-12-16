@@ -118,3 +118,4 @@ rva	implementation	test	status	limits
 0x2815760	GameCore::Map::River::IRiverDataModel::~IRiverDataModel	tests/GameCore/Map/River/Manager.cpp model	implemented	The abstract deleting entry is ud2. A pure virtual destructor prevents direct instantiation.
 0x2de4d20	GameCore::Map::River::RiverDataModel::~RiverDataModel	tests/GameCore/Map/River/Manager.cpp model	implemented	ClearRivers drops owned rows and borrowed views before table release. Host sparse tables are vectors.
 0x2de4dd0	GameCore::Map::River::RiverDataModel::~RiverDataModel	tests/GameCore/Map/River/Manager.cpp model	implemented	Virtual deletion through IRiverDataModel.
+0x2de9b90	GameCore::Map::River::Instance::~Instance()	tests/GameCore/Map/River/Manager.cpp model	implemented	Reverse destruction of both risk vectors, floods, edges, name and both plot lists. Model owns added rivers only.

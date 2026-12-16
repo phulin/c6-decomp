@@ -241,7 +241,7 @@ Id Manager::PopulateRiverEvents(Id type, float frequency, EventChoices& out, Id&
     for (const auto* river : rivers->rivers) {
         if (!river->IsFloodable()) continue;
         const auto previous = river->GetFloods(row->severity);
-        out.events.push_back({type, row->severity, river->type});
+        out.events.push_back({type, row->severity, river->GetType()});
         total = add(total, local_weight(*this, *row, frequency, previous, out, increase));
     }
     return total;
@@ -254,9 +254,9 @@ Id Manager::PopulateVolcanoEvents(const World::Volcanoes& sites, Id type, float 
     if (!row || row->effect_operator != volcano || !(frequency > 0)) return 0;
     Id total = 0;
     for (const auto& site : sites.normal) {
-        if (!site.IsActive() || site.type == -1) continue;
+        if (!site.IsActive() || int(site.type) == -1) continue;
         const auto previous = site.GetEruptions(row->severity);
-        out.events.push_back({type, row->severity, -1, site.type});
+        out.events.push_back({type, row->severity, -1, int(site.type)});
         total = add(total, local_weight(*this, *row, frequency, previous, out, increase));
     }
     return total;
@@ -269,7 +269,7 @@ Id Manager::PopulatePossibleEventsNaturalWonders(const World::Volcanoes& sites, 
     if (!row) throw std::invalid_argument("missing natural wonder event definition");
     Id total = 0;
     for (const auto& site : sites.wonders) {
-        if (site.feature != wonder) continue;
+        if (int(site.feature) != wonder) continue;
         const auto previous = site.GetEruptions(row->severity);
         out.events.push_back({type, row->severity, -1, -1, wonder});
         total = add(total, local_weight(*this, *row, frequency, previous, out, increase));
@@ -898,7 +898,7 @@ std::vector<WorkerCityID> Manager::GetCurrentAffectedCities(Id turn, const World
     case floodplain:
         if (!rivers) throw std::logic_error("missing river manager");
         if (const auto* river = rivers->GetRiverInstanceForFloodplain(event->current_plot))
-            plots = river->GetFloodplains();
+            plots.assign(river->GetFloodplains().begin(), river->GetFloodplains().end());
         break;
     case feature:
         if (row->natural_wonder) plots = wonder_plots();
@@ -907,7 +907,7 @@ std::vector<WorkerCityID> Manager::GetCurrentAffectedCities(Id turn, const World
         if (!climate.effects.terrain) throw std::logic_error("missing volcano plot lookup");
         const auto site = climate.effects.terrain->GetVolcanoAt(event->current_plot);
         if (const auto* normal = std::get_if<const GameCore::Map::Feature::Volcano*>(&site))
-            plots = (*normal)->GetAffectedPlots();
+            plots.assign((*normal)->GetAffectedPlots().begin(), (*normal)->GetAffectedPlots().end());
         else if (std::holds_alternative<const GameCore::Map::Feature::NaturalWonderVolcano*>(site))
             plots = wonder_plots();
         break;

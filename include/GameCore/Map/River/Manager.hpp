@@ -8,6 +8,8 @@
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/River/IRiverDataModel.hpp"
 #include "FixedPointT.hpp"
+#include "String/Basic.hpp"
+#include <EASTL/vector.h>
 #include "Simulation/Components/MapFactory.hpp"
 #include "Simulation/MapTurn/Reports.hpp"
 #include "GameCore/Map/Component/IInstance.hpp"
@@ -68,16 +70,16 @@ struct Instance {
     Instance();
     Instance(Simulation::PlotYield::Index type, std::vector<Simulation::PlotYield::Index> plains = {}, std::vector<Simulation::PlotYield::Flood> floods = {},
           std::vector<Simulation::PlotCoord> edges = {});
-    Simulation::PlotYield::Index type = -1;
-    std::vector<Simulation::PlotYield::Index> floodplains{};
-    std::vector<Simulation::PlotYield::Flood> floods{};
-    std::vector<Simulation::PlotCoord> edges{}; // Pair of plot indices for each river edge.
+    ~Instance();
 
-    Simulation::PlotYield::Index id = -1;
-    std::vector<Simulation::PlotYield::Index> plots{};
-    std::uint32_t discovering_civ = 0;
-    std::string custom_name{};
-    std::vector<Simulation::PlotYield::Index> periods_q8{}, chances_q8{};
+    NamedRiverTypes type{-1};
+    int id = -1;
+    PlotIndexVector plots, floodplains;
+    unsigned discovering_civ = 0;
+    String::Basic custom_name;
+    PlotIndexPairVector edges;
+    eastl::vector<Flood> floods;
+    eastl::vector<FixedPointT<8>> periods_q8, chances_q8;
 
     [[nodiscard]] Simulation::PlotYield::Index GetID() const;
     [[nodiscard]] Simulation::PlotYield::Index GetType() const;
@@ -90,15 +92,15 @@ struct Instance {
     void DoTurn(Simulation::PlotYield::Index turn, const Manager& manager);
 
     [[nodiscard]] std::uint32_t GetDiscoveringCiv() const;
-    [[nodiscard]] const std::string& GetCustomName() const;
+    [[nodiscard]] const String::Basic& GetCustomName() const;
     void SetType(Simulation::PlotYield::Index);
     void SetDiscoveringCiv(std::uint32_t);
-    void SetCustomName(const std::string&);
+    void SetCustomName(const String::Basic&);
 
-    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetPlots() const;
-    [[nodiscard]] const std::vector<Simulation::PlotCoord>& GetEdges() const;
-    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetFloodplains() const;
-    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetFloodPeriods() const;
+    [[nodiscard]] const PlotIndexVector& GetPlots() const;
+    [[nodiscard]] const PlotIndexPairVector& GetEdges() const;
+    [[nodiscard]] const PlotIndexVector& GetFloodplains() const;
+    [[nodiscard]] const eastl::vector<FixedPointT<8>>& GetFloodPeriods() const;
     [[nodiscard]] bool IsPlotFloodable(Simulation::PlotYield::Index) const;
     void StoreRiverFloodingData(const Simulation::MapTurn::FloodSettings&);
 
@@ -119,13 +121,11 @@ struct Instance {
     void RebuildPlotList();
 
 public:
-    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetRiverFloodplains() const;
+    [[nodiscard]] const PlotIndexVector& GetRiverFloodplains() const;
     [[nodiscard]] Simulation::PlotYield::Index GetEdgeCount() const;
-    [[nodiscard]] std::vector<Simulation::PlotYield::Index>& EditPlots();
+    [[nodiscard]] PlotIndexVector& EditPlots();
     void Write(Serialization::OStream & kSaveTo) const;
     void Read(Serialization::IStream & kLoadFrom);
-    // XP2 declaration 0x2de9b90
-    void Destruct();
     // XP2 declaration 0x2dea3e0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
@@ -199,11 +199,11 @@ struct RiverDataModel : IRiverDataModel {
     [[nodiscard]] Simulation::MapTurn::Id GetRiverIDAtEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection, const Manager&) const;
     [[nodiscard]] const Instance* GetRiverAtEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection, const Manager&) const;
     [[nodiscard]] Instance* EditRiverAtEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection, const Manager&);
-    [[nodiscard]] const std::vector<Simulation::PlotCoord>* GetRiverEdges(Simulation::MapTurn::Id type) const;
-    [[nodiscard]] const std::vector<Simulation::PlotCoord>* GetRiverEdgesAtIndex(std::uint32_t) const;
-    [[nodiscard]] const std::vector<Simulation::MapTurn::Id>* GetRiverPlotsAtIndex(std::uint32_t) const;
-    [[nodiscard]] const std::vector<Simulation::MapTurn::Id>* GetFloodplainPlots(Simulation::MapTurn::Id type) const;
-    [[nodiscard]] const std::vector<Simulation::MapTurn::Id>* GetFloodplainPlotsAtIndex(std::uint32_t) const;
+    [[nodiscard]] const PlotIndexPairVector* GetRiverEdges(Simulation::MapTurn::Id type) const;
+    [[nodiscard]] const PlotIndexPairVector* GetRiverEdgesAtIndex(std::uint32_t) const;
+    [[nodiscard]] const PlotIndexVector* GetRiverPlotsAtIndex(std::uint32_t) const;
+    [[nodiscard]] const PlotIndexVector* GetFloodplainPlots(Simulation::MapTurn::Id type) const;
+    [[nodiscard]] const PlotIndexVector* GetFloodplainPlotsAtIndex(std::uint32_t) const;
     [[nodiscard]] bool IsRiverInGame(Simulation::MapTurn::Id type) const;
     [[nodiscard]] std::string GetRiverName(Simulation::MapTurn::Id type, const Simulation::MapTurn::RiverNames&) const;
     [[nodiscard]] std::string GetRiverNameString(Simulation::MapTurn::Id plot, const Simulation::MapTurn::RiverNames&,
@@ -288,7 +288,7 @@ public:
     void GenerateFloodplains(bool reverse, Simulation::MapTurn::Id minimum, Simulation::MapTurn::Id maximum, std::vector<Simulation::MapTurn::Id>* output,
         GameCore::Map::Terrain::Builder&, const Simulation::MapTurn::FloodSettings&);
     [[nodiscard]] Simulation::MapTurn::Id HasFloodplainFeature(Simulation::MapTurn::Id plot) const;
-    bool FindFloodplain(const Instance&, std::vector<Simulation::MapTurn::Id>& output) const;
+    bool FindFloodplain(const Instance&, PlotIndexVector& output) const;
     void RestoreFloodplains(const Simulation::MapTurn::FloodSettings&);
     void OnPostWorldBuilderMapLoad(const Simulation::MapTurn::FloodSettings&);
     [[nodiscard]] Simulation::MapTurn::Id GetFloodPreventionDistrict() const;

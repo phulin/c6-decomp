@@ -1671,7 +1671,7 @@ bool Builder::IsVolcano(Simulation::Terrain::Id plot) const {
 // Linux XP2 RVA 0x2dd6c30
 bool Builder::IsVolcanoInGame(Simulation::Terrain::Id type) const {
     if (!volcanoes) return false;
-    return std::ranges::find(volcanoes->normal, type, &GameCore::Map::Feature::Volcano::type) != volcanoes->normal.end();
+    return std::ranges::find(volcanoes->normal, NamedVolcanoTypes{type}, &GameCore::Map::Feature::Volcano::type) != volcanoes->normal.end();
 }
 
 } // namespace GameCore::Map::Terrain
@@ -1692,7 +1692,7 @@ void Discovery::DiscoverVolcano(Id plot, Hash civ) {
         if (site.plot != plot) continue;
         if (site.discovering_civ) break;
         site.discovering_civ = civ;
-        site.type = ChooseVolcanoName(civ);
+        site.type = GameCore::NamedVolcanoTypes{ChooseVolcanoName(civ)};
     }
 }
 
@@ -1754,8 +1754,8 @@ void Builder::AddVolcano(Simulation::Terrain::Id plot) {
 void Builder::AddNaturalWonderVolcano(const std::vector<Simulation::Terrain::Id>& plots, Simulation::Terrain::Id feature) {
     if (!volcanoes) throw std::logic_error("volcano placement requires the map volcano manager");
     GameCore::Map::Feature::NaturalWonderVolcano site;
-    site.plots = plots;
-    site.feature = feature;
+    site.plots.assign(plots.data(), plots.data() + plots.size());
+    site.feature = FeatureTypes{feature};
     auto& list = volcanoes->wonders;
     list.push_back(site);
     for (Simulation::Terrain::Id plot : plots) volcano_by_plot[plot] = {true, Simulation::Terrain::Hash(list.size() - 1)};

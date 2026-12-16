@@ -12,6 +12,8 @@
 
 #include <iostream>
 #include <limits>
+#include <memory>
+#include <type_traits>
 #include <stdexcept>
 
 namespace {
@@ -101,36 +103,62 @@ void feature_slot() {
 }
 
 void volcano_records() {
+    using GameCore::Map::Feature::IVolcano;
+    static_assert(std::is_abstract_v<IVolcano> && std::has_virtual_destructor_v<IVolcano>);
     GameCore::Map::Feature::Volcano empty;
-    check(empty.custom_name.empty() && empty.affected_plots.empty() && empty.eruptions.empty() &&
+    check(empty.custom_name.IsEmpty() && empty.affected_plots.empty() && empty.eruptions.empty() &&
           empty.periods_q8.empty() && empty.chances_q8.empty(), "normal volcano containers");
     GameCore::Map::Feature::Volcano source{4, 3, 7, {2, 2, 8}, {{3, 4, 5}}, 0xf0000001u, {-256, 2}, {0, 3}};
     source.custom_name = "An unusually long custom volcano name";
     GameCore::Map::Feature::Volcano copy{source};
     copy.affected_plots[0] = 9;
-    copy.eruptions[0].start = 8;
-    copy.periods_q8[0] = -12;
-    copy.chances_q8[1] = 4;
-    copy.custom_name[0] = 'B';
-    check(source.affected_plots[0] == 2 && source.eruptions[0].start == 3 &&
-          source.periods_q8[0] == -256 && source.chances_q8[1] == 3 && source.custom_name[0] == 'A',
+    copy.eruptions[0].m_iTurn = 8;
+    copy.periods_q8[0].SetRaw(-12);
+    copy.chances_q8[1].SetRaw(4);
+    copy.custom_name = "Bn unusually long custom volcano name";
+    check(source.affected_plots[0] == 2 && source.eruptions[0].m_iTurn == 3 &&
+          source.periods_q8[0].GetRaw() == -256 && source.chances_q8[1].GetRaw() == 3 && source.custom_name.c_str()[0] == 'A',
           "volcano copy owns independent vectors and name");
     GameCore::Map::Feature::Volcano moved{std::move(copy)};
-    check(moved.type == 4 && moved.plot == 3 && moved.active_since == 7 &&
-          moved.discovering_civ == 0xf0000001u && moved.affected_plots == std::vector<int>{9, 2, 8} &&
-          moved.eruptions == std::vector<Eruption>{{8, 4, 5}} && moved.periods_q8[0] == -12 &&
-          moved.chances_q8[1] == 4 && moved.custom_name == "Bn unusually long custom volcano name",
+    check(int(moved.type) == 4 && moved.plot == 3 && moved.active_since == 7 &&
+          moved.discovering_civ == 0xf0000001u && moved.affected_plots == eastl::vector<int>{9, 2, 8} &&
+          moved.eruptions == eastl::vector<Eruption>{{8, 4, 5}} && moved.periods_q8[0].GetRaw() == -12 &&
+          moved.chances_q8[1].GetRaw() == 4 && moved.custom_name == "Bn unusually long custom volcano name",
           "volcano move retains site, discovery and risk");
+    empty.custom_name = "Previous";
+    check(&(empty = moved) == &empty && empty.custom_name == moved.custom_name &&
+          empty.custom_name.c_str() != moved.custom_name.c_str() &&
+          empty.eruptions.data() != moved.eruptions.data() && empty.affected_plots == moved.affected_plots &&
+          empty.periods_q8 == moved.periods_q8 && empty.chances_q8 == moved.chances_q8,
+          "copy assignment replaces owned volcano data");
+    auto destination = std::make_unique<GameCore::Map::Feature::Volcano>();
+    destination->custom_name = "Old";
+    const auto* history = empty.eruptions.data();
+    check(&(*destination = std::move(empty)) == destination.get() && destination->eruptions.data() == history &&
+          empty.custom_name == "Old", "move assignment transfers history and exchanges names");
+    std::unique_ptr<IVolcano> normal = std::move(destination);
+    check(!normal->IsNaturalWonder() && normal->IsActive() && normal->GetEruptions(5) == 1,
+          "assigned volcano dispatches through its interface");
     GameCore::Map::Feature::NaturalWonderVolcano wonder;
     check(wonder.plots.empty() && wonder.eruptions.empty(), "empty natural wonder volcano");
     wonder = {6, {3, 4}, {{5, 2, 1}}};
     GameCore::Map::Feature::NaturalWonderVolcano second{wonder};
     second.plots[0] = 5;
-    second.eruptions[0].duration = 3;
-    check(wonder.plots[0] == 3 && wonder.eruptions[0].duration == 2, "independent wonder copy");
+    second.eruptions[0].m_iDuration = 3;
+    check(wonder.plots[0] == 3 && wonder.eruptions[0].m_iDuration == 2, "independent wonder copy");
     GameCore::Map::Feature::NaturalWonderVolcano last{std::move(second)};
-    check(last.feature == 6 && last.plots == std::vector<int>{5, 4} &&
-          last.eruptions == std::vector<Eruption>{{5, 3, 1}}, "wonder move retains footprint and history");
+    check(int(last.feature) == 6 && last.plots == eastl::vector<int>{5, 4} &&
+          last.eruptions == eastl::vector<Eruption>{{5, 3, 1}}, "wonder move retains footprint and history");
+    check(&(second = last) == &second && second.eruptions.data() != last.eruptions.data() &&
+          second.plots.data() != last.plots.data(), "wonder assignment independently owns both lists");
+    auto target = std::make_unique<GameCore::Map::Feature::NaturalWonderVolcano>();
+    const auto* footprint = second.plots.data();
+    check(&(*target = std::move(second)) == target.get() && target->plots.data() == footprint,
+          "wonder move assignment transfers the footprint");
+    std::unique_ptr<IVolcano> natural = std::move(target);
+    check(&(*normal = *natural) == normal.get() && !normal->IsNaturalWonder() &&
+          natural->IsNaturalWonder() && natural->IsErupting(6, nullptr, nullptr),
+          "empty base assignment preserves concrete dispatch and history");
 }
 
 void volcano() {
@@ -220,22 +248,22 @@ void volcano_data() {
     check(site.GetAffectedPlots().empty() && site.GetEruptionPeriods().empty(), "unset volcano");
     site.plot = 8;
     const auto* center = f.grid.GetPlot(site.plot);
-    std::vector<int> order;
+    eastl::vector<int> order;
     const MapTurn::StoreVolcanoPlot visit{order};
     visit(center);
-    check(order == std::vector<int>{8}, "visitor appends plot index");
+    check(order == eastl::vector<int>{8}, "visitor appends plot index");
     for (int d : {0, 4, 2, 3, 1, 5})
         order.push_back(f.grid.GetAdjacentPlot(center->location, d)->index);
     site.StoreVolcanoData(f.grid, game, events);
     check(site.affected_plots == order && &site.GetEruptionPeriods() == &site.periods_q8 &&
-          site.periods_q8 == std::vector<int>{80 * 256, -256, 50 * 256} &&
-          site.chances_q8 == std::vector<int>{320, 0, 512},
+          site.periods_q8 == eastl::vector<FixedPointT<8>>{80, -1, 50} &&
+          site.chances_q8 == eastl::vector<FixedPointT<8>>{FixedPointT<8>::FromRaw(320), 0, 2},
           "configured realism, frequency truncation, severity gaps and expected turns");
     events.definitions[0].frequencies.clear();
     site.StoreVolcanoData(f.grid, game, events);
     const auto copy = order;
     order.insert(order.end(), copy.begin(), copy.end());
-    check(site.affected_plots == order && site.periods_q8[0] == 80 * 256,
+    check(site.affected_plots == order && site.periods_q8[0].GetRaw() == 80 * 256,
           "repeat appends neighbors and retains periods for disabled rows");
     auto& v = game.volcanoes;
     v.normal = {site, {5, 7}, {-1, 6, 1, {8}}, {8, 1}};
@@ -253,7 +281,7 @@ void volcano_data() {
           "one type per normal site regardless of repeated plot hits");
     check(v.GetVolcanicPeriod(8, 2) == 25 * 256 && v.GetVolcanicPeriod(8, 3) == -256 &&
           v.GetVolcanicPeriod(8, 0) == -256, "repeated first unnamed site and negative gap periods");
-    v.normal.front().periods_q8 = {50 * 256, 100 * 256};
+    v.normal.front().periods_q8 = {50, 100};
     check(v.GetVolcanicPeriod(8, 0) == 4266 && v.GetVolcanicPeriod(-1, 0) == -256,
           "sum Q8 chances then truncate reciprocal");
 }
@@ -275,9 +303,9 @@ void volcano_history() {
     check(v.GetNumEruptions() == 0 && f.reports.empty(), "unknown type is a no-op");
     v.MarkErupted(2, 1, 8, f.features);
     v.MarkEruptedNaturalWonder(4, 2, 7, f.features);
-    check(v.normal[0].eruptions == std::vector<Eruption>{{8, 2, 1}} &&
+    check(v.normal[0].eruptions == eastl::vector<Eruption>{{8, 2, 1}} &&
           v.normal[1].eruptions.empty() && v.normal[2].eruptions == v.normal[0].eruptions &&
-          v.wonders[0].eruptions == std::vector<Eruption>{{7, 3, 2}} &&
+          v.wonders[0].eruptions == eastl::vector<Eruption>{{7, 3, 2}} &&
           v.wonders[1].eruptions.empty() && v.GetNumNaturalWondersEruptions() == 3 &&
           v.GetNumEruptions() == 5, "mark every matching entry, including empty wonders");
     f.reports.clear();
@@ -341,7 +369,7 @@ void river() {
     GameCore::Map::River::Instance r{-1, {6, 15, 6}};
     check(!r.IsFloodable() && r.IsPlotInFloodplain(15) && !r.IsPlotInFloodplain(9),
           "floodplain membership is independent of the river name");
-    r.type = 2;
+    r.SetType(2);
     check(r.IsFloodable() && !GameCore::Map::River::Instance{2}.IsFloodable(), "name and footprint required");
     Flood out{99, 1, 4};
     r.DoTurn(5, m);

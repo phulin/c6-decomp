@@ -866,7 +866,7 @@ void discovery() {
     check(!volcano.discovering_civ && !f.gameplay.calls && order.empty(), "missing player and non-major");
     listener.OnPlotVisibilityChanged(f.p, 0, source, -1, false);
     check(order == std::vector<Hash>{1, 0x7d35ca0c, 0xee846031} &&
-          volcano.discovering_civ == 1 && river->discovering_civ == 1 && river->type == 3 &&
+          volcano.discovering_civ == 1 && river->discovering_civ == 1 && river->GetType() == 3 &&
           site.GetName() == "Range" && f.gameplay.calls == 3 && f.gameplay.seed == 0xa70427df &&
           !f.map_rng.calls, "ordered discoveries");
     listener.DiscoverVolcano(f.p.index, 2);
@@ -879,7 +879,7 @@ void discovery() {
     listener.DiscoverVolcano(6, 1);
     listener.volcano_names.definitions = {{4, "New"}};
     listener.DiscoverVolcano(6, 2);
-    check(volcanoes.normal.back().discovering_civ == 1 && volcanoes.normal.back().type == -1 &&
+    check(volcanoes.normal.back().discovering_civ == 1 && int(volcanoes.normal.back().type) == -1 &&
           !f.b.IsVolcanoInGame(4) && f.gameplay.calls == 3, "unnamed volcano is still discovered");
 }
 
@@ -1514,7 +1514,7 @@ void layouts() {
               std::uint16_t(p.index), std::uint16_t(east)} &&
           w.natural_wonders == 1 && w.area_wonders[7] == 1 && !w.area_wonders.contains(8) &&
           w.feature_plots[east].direction == 1 && volcanoes.wonders.size() == 1 &&
-          volcanoes.wonders[0].plots == both, "multi-tile insertion and one volcano");
+          std::ranges::equal(volcanoes.wonders[0].plots, both), "multi-tile insertion and one volcano");
     check(w.ClearFeature(*f.map.GetPlot(east)) && f.tile.feature == -1 && !w.layouts.GetAtIndex(8) &&
           !w.natural_wonders && !w.area_wonders[7] && volcanoes.wonders.size() == 1,
           "clear through second member");
@@ -1564,14 +1564,14 @@ void volcano_sites() {
     World::Volcanoes sites;
     b.volcanoes = &sites;
     b.store_volcano_data = [&](auto& site) {
-        check(site.type == -1 && site.active_since == -1 && site.discovering_civ == 0 &&
-              site.custom_name.empty() && b.volcano_by_plot.contains(site.plot),
+        check(int(site.type) == -1 && site.active_since == -1 && site.discovering_civ == 0 &&
+              site.custom_name.IsEmpty() && b.volcano_by_plot.contains(site.plot),
               "index before storage");
         site.affected_plots = {site.plot, 42};
     };
     b.AddVolcano(4);
     b.AddNaturalWonderVolcano({7, 8}, 1);
-    check(sites.normal.front().affected_plots == std::vector<Id>{4, 42} &&
+    check(sites.normal.front().affected_plots == eastl::vector<Id>{4, 42} &&
           b.volcano_by_plot.at(4) == std::pair{false, 0u} &&
           b.volcano_by_plot.at(8) == std::pair{true, 0u}, "volcano index spaces");
     b.features[0].volcano = b.features[1].volcano = b.features[2].volcano = true;
@@ -1583,7 +1583,7 @@ void volcano_sites() {
     b.OnFeatureChanged(std::vector<Id>{12, 13}, 2, -1);
     b.OnFeatureChanged(std::vector<Id>{14, 15}, 0, -1);
     check(sites.normal.size() == 2 && sites.wonders.size() == 3 &&
-          sites.wonders[1].plots == std::vector<Id>{11} &&
+          sites.wonders[1].plots == eastl::vector<Id>{11} &&
           b.volcano_by_plot.at(13) == std::pair{true, 2u}, "only complete volcanic sites register");
 }
 

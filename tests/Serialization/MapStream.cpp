@@ -601,7 +601,10 @@ void components() {
     auto& terrain = GameCore::Map::Terrain::Manager::Edit(f.world);
     auto& features = GameCore::Map::Feature::Manager::Edit(*registry.owner.map);
     auto* river = rivers.AddRiver(7);
-    river->type = 1;
+    river->SetType(1);
+    river->custom_name = "East";
+    river->periods_q8 = {2.5f};
+    river->chances_q8 = {40};
     river->plots = {1, 0};
     river->floodplains = {0};
     river->edges = {{1, 0}};
@@ -613,6 +616,11 @@ void components() {
     rivers.next_id = 0;
     f.yields.features.changes[1] = {-13, 17};
     f.b.volcanoes->normal.emplace_back(1, 0, 5, std::vector<int>{1});
+    auto& volcano = f.b.volcanoes->normal.back();
+    volcano.custom_name = "West";
+    volcano.eruptions = {{6, 3, 2}};
+    volcano.periods_q8 = {5.5f};
+    volcano.chances_q8 = {FixedPointT<8>::FromRaw(4654)};
     auto& desert = terrain.EditDeserts().emplace_back();
     desert.m_eDesert = GameCore::NamedDesertTypes{1};
     desert.m_szCustomName = "Sand";
@@ -637,6 +645,12 @@ void components() {
     check(f.yields.features.GetPlotYield(1, 0) == -13 && f.b.IsVolcano(0) &&
           features.susceptible == std::vector<int>{1} && f.b.volcanoes->GetVolcano(1)->plot == 0,
           "restored extra yields and live volcano lookup");
+    const auto* restored = f.b.volcanoes->GetVolcano(1);
+    const auto* water = rivers.EditRiverByID(7);
+    check(restored->custom_name == "West" && restored->GetEruptions(2) == 1 &&
+          restored->periods_q8.at(0).GetRaw() == 1408 && restored->chances_q8.at(0).GetRaw() == 4654 &&
+          water->GetCustomName() == "East" && water->periods_q8.at(0).GetRaw() == 640 &&
+          water->chances_q8.at(0).GetRaw() == 10240, "restored history, names and fixed-point risk");
     check(terrain.IsDesertInGame(1) && std::string_view(terrain.Deserts()[0].m_szCustomName.c_str()) == "Sand" &&
           sites.GetAtPlot(0) && sites.GetAtPlot(0)->id == id, "named desert and territory links");
     check(sites.Add()->id == 0x20001, "restored free list and generation");

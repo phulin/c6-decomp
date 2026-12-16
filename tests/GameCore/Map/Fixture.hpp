@@ -5,6 +5,7 @@
 #include "GameCore/Fractal/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"

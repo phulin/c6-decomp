@@ -20,7 +20,7 @@ bool matches(PlotCoord edge, Id a, Id b) {
     return (edge.x == a && edge.y == b) || (edge.x == b && edge.y == a);
 }
 
-bool erase_first(std::vector<Id>& values, Id value) {
+bool erase_first(auto& values, Id value) {
     const auto it = std::ranges::find(values, value);
     if (it == values.end()) return false;
     values.erase(it);
@@ -41,36 +41,40 @@ namespace GameCore::Map::River {
 // Linux XP2 RVA 0x2de9de0
 Instance::Instance() = default;
 
+// Linux XP2 RVA 0x2de9b90
+Instance::~Instance() = default;
+
 Instance::Instance(Simulation::PlotYield::Index type, std::vector<Simulation::PlotYield::Index> plains, std::vector<Simulation::PlotYield::Flood> floods,
              std::vector<Simulation::PlotCoord> edges)
-    : type(type), floodplains(std::move(plains)), floods(std::move(floods)), edges(std::move(edges)) {}
+    : type{type}, floodplains(plains.data(), plains.data() + plains.size()), edges(edges.data(), edges.data() + edges.size()),
+      floods(floods.data(), floods.data() + floods.size()) {}
 
 // Linux XP2 RVA 0x2a13660
-const std::vector<Simulation::PlotYield::Index>& Instance::GetFloodplains() const { return floodplains; }
+const PlotIndexVector& Instance::GetFloodplains() const { return floodplains; }
 
 // Linux XP2 RVA 0x2d724f0
-const std::vector<Simulation::PlotYield::Index>& Instance::GetPlots() const { return plots; }
+const PlotIndexVector& Instance::GetPlots() const { return plots; }
 
 // Linux XP2 RVA 0x2de9cf0
-const std::vector<Simulation::PlotCoord>& Instance::GetEdges() const { return edges; }
+const PlotIndexPairVector& Instance::GetEdges() const { return edges; }
 
 // Linux XP2 RVA 0x2d67000
 Simulation::PlotYield::Hash Instance::GetDiscoveringCiv() const { return discovering_civ; }
 
 // Linux XP2 RVA 0x2d67010
-const std::string& Instance::GetCustomName() const { return custom_name; }
+const String::Basic& Instance::GetCustomName() const { return custom_name; }
 
 // Linux XP2 RVA 0x2d67020
-void Instance::SetType(Simulation::PlotYield::Index value) { type = value; }
+void Instance::SetType(Simulation::PlotYield::Index value) { type = NamedRiverTypes{value}; }
 
 // Linux XP2 RVA 0x2d67030
 void Instance::SetDiscoveringCiv(Simulation::PlotYield::Hash value) { discovering_civ = value; }
 
 // Linux XP2 RVA 0x2d67040
-void Instance::SetCustomName(const std::string& value) { custom_name = value; }
+void Instance::SetCustomName(const String::Basic& value) { custom_name = value; }
 
 // Linux XP2 RVA 0x2de9d90
-const std::vector<Simulation::PlotYield::Index>& Instance::GetFloodPeriods() const { return periods_q8; }
+const eastl::vector<FixedPointT<8>>& Instance::GetFloodPeriods() const { return periods_q8; }
 
 // Linux XP2 RVA 0x2de9d30
 bool Instance::IsPlotFloodable(Simulation::PlotYield::Index plot) const {
@@ -84,7 +88,7 @@ void Instance::StoreRiverFloodingData(const Simulation::MapTurn::FloodSettings& 
         if (row.effect_operator != Simulation::RandomEvents::floodplain) continue;
         const Simulation::PlotYield::Index severity = row.severity;
         while (severity >= std::ssize(periods_q8)) {
-            periods_q8.push_back(-256);
+            periods_q8.push_back(-1);
             chances_q8.push_back(0);
         }
         const float frequency = settings.events.GetFrequency(settings.realism, row.type);
@@ -93,8 +97,8 @@ void Instance::StoreRiverFloodingData(const Simulation::MapTurn::FloodSettings& 
         const float whole = std::floor(frequency);
         if (whole >= 0x1p31f) throw std::domain_error("invalid flood frequency");
         const Simulation::PlotYield::Index raw = Simulation::PlotYield::Index((Simulation::PlotYield::Hash(whole) << 8) | Simulation::PlotYield::Hash((frequency - whole) * 256));
-        periods_q8.at(severity) = Simulation::divide_q8(turns, raw);
-        chances_q8.at(severity) = Simulation::divide_q8(100 * 256, periods_q8[severity]);
+        periods_q8.at(severity).SetRaw(Simulation::divide_q8(turns, raw));
+        chances_q8.at(severity).SetRaw(Simulation::divide_q8(100 * 256, periods_q8[severity].GetRaw()));
     }
 }
 
@@ -277,31 +281,31 @@ Instance* RiverDataModel::EditRiverAtEdge(Simulation::MapTurn::Id plot, Simulati
 }
 
 // Linux XP2 RVA 0x2de5830
-const std::vector<Simulation::PlotCoord>* RiverDataModel::GetRiverEdges(Simulation::MapTurn::Id type) const {
+const PlotIndexPairVector* RiverDataModel::GetRiverEdges(Simulation::MapTurn::Id type) const {
     for (const auto* river : rivers)
         if (river->GetType() == type && !river->GetEdges().empty()) return &river->GetEdges();
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2de58b0
-const std::vector<Simulation::PlotCoord>* RiverDataModel::GetRiverEdgesAtIndex(std::uint32_t i) const {
+const PlotIndexPairVector* RiverDataModel::GetRiverEdgesAtIndex(std::uint32_t i) const {
     return i < rivers.size() ? &rivers[i]->GetEdges() : nullptr;
 }
 
 // Linux XP2 RVA 0x2de58f0
-const std::vector<Simulation::MapTurn::Id>* RiverDataModel::GetRiverPlotsAtIndex(std::uint32_t i) const {
+const PlotIndexVector* RiverDataModel::GetRiverPlotsAtIndex(std::uint32_t i) const {
     return i < rivers.size() ? &rivers[i]->GetPlots() : nullptr;
 }
 
 // Linux XP2 RVA 0x2de59f0
-const std::vector<Simulation::MapTurn::Id>* RiverDataModel::GetFloodplainPlots(Simulation::MapTurn::Id type) const {
+const PlotIndexVector* RiverDataModel::GetFloodplainPlots(Simulation::MapTurn::Id type) const {
     for (const auto* river : rivers)
         if (river->GetType() == type && !river->GetFloodplains().empty()) return &river->GetFloodplains();
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2de5a70
-const std::vector<Simulation::MapTurn::Id>* RiverDataModel::GetFloodplainPlotsAtIndex(std::uint32_t i) const {
+const PlotIndexVector* RiverDataModel::GetFloodplainPlotsAtIndex(std::uint32_t i) const {
     return i < rivers.size() ? &rivers[i]->GetFloodplains() : nullptr;
 }
 
@@ -320,7 +324,7 @@ Simulation::MapTurn::Id RiverDataModel::GetFloodPeriod(Simulation::MapTurn::Id p
             if (!river || !river->IsPlotFloodable(plot)) continue;
             const auto& periods = river->GetFloodPeriods();
             for (Simulation::MapTurn::Id i = minimum_severity; i < std::ssize(periods); ++i) {
-                chance = Simulation::MapTurn::Id(std::uint32_t(chance) + Simulation::divide_q8(100 * 256, periods.at(i)));
+                chance = Simulation::MapTurn::Id(std::uint32_t(chance) + Simulation::divide_q8(100 * 256, periods.at(i).GetRaw()));
             }
         }
     }
@@ -600,7 +604,7 @@ void Manager::DiscoverRiver(Simulation::MapTurn::Id plot, std::uint32_t civ, Gam
         auto* river = EditRiverByID(id);
         if (river && (!river->GetDiscoveringCiv() || river->GetType() == -1)) {
             river->discovering_civ = civ;
-            river->type = ChooseRiverName(civ, gameplay);
+            river->SetType(ChooseRiverName(civ, gameplay));
         }
     }
 }
@@ -625,7 +629,7 @@ std::string RiverDataModel::GetRiverName(Simulation::MapTurn::Id type, const Sim
     std::string name;
     for (const auto* river : rivers) {
         if (river->GetType() != type) continue;
-        if (!river->GetCustomName().empty()) name = river->GetCustomName();
+        if (!river->GetCustomName().IsEmpty()) name = river->GetCustomName().c_str();
         else if (const auto* row = Simulation::MapTurn::definition(type, names)) name = row->name;
     }
     return name;
@@ -650,7 +654,7 @@ std::string RiverDataModel::GetRiverNameString(Simulation::MapTurn::Id plot, con
     for (Simulation::MapTurn::Id id : plot_river_ids[plot]) {
         const auto* river = GetRiverByID(id);
         if (!river || river->GetType() == -1) continue;
-        auto name = river->GetCustomName();
+        std::string name = river->GetCustomName().c_str();
         if (name.empty()) {
             if (const auto* row = Simulation::MapTurn::definition(river->GetType(), names)) name = row->name;
         }
@@ -732,7 +736,7 @@ Simulation::MapTurn::Id Manager::HasFloodplainFeature(Simulation::MapTurn::Id pl
 }
 
 // Linux XP2 RVA 0x2de7b70
-bool Manager::FindFloodplain(const Instance& river, std::vector<Simulation::MapTurn::Id>& output) const {
+bool Manager::FindFloodplain(const Instance& river, PlotIndexVector& output) const {
     output.clear();
     Simulation::MapTurn::Id gaps = 0;
     for (auto it = river.plots.rbegin(); it != river.plots.rend(); ++it) {
@@ -812,7 +816,7 @@ bool Manager::AvoidsRandomEvent(Simulation::MapTurn::Id plot, Simulation::MapTur
 }
 
 // Linux XP2 RVA 0x21d5a00
-const std::vector<Simulation::PlotYield::Index>& Instance::GetRiverFloodplains() const {
+const PlotIndexVector& Instance::GetRiverFloodplains() const {
     return floodplains;
 }
 
@@ -822,33 +826,8 @@ Simulation::PlotYield::Index Instance::GetEdgeCount() const {
 }
 
 // Linux XP2 RVA 0x2d72510
-std::vector<Simulation::PlotYield::Index>& Instance::EditPlots() {
+PlotIndexVector& Instance::EditPlots() {
     return plots;
-}
-
-// XP2 pending 0x2de9b90
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2de9b90: push   rbx
-    0x2de9b91: mov    rbx,rdi
-    0x2de9b94: lea    rdi,[rbx+0xb8]
-    0x2de9b9b: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
-    0x2de9ba0: lea    rdi,[rbx+0x98]
-    0x2de9ba7: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
-    0x2de9bac: lea    rdi,[rbx+0x78]
-    0x2de9bb0: call   1f9b4d0 <eastl::vector<GameCore::Map::River::Flood, eastl::allocator>::~vector()@plt>
-    0x2de9bb5: lea    rdi,[rbx+0x58]
-    0x2de9bb9: call   1ec3d20 <eastl::vector<GameCore::PlotCoord, eastl::allocator>::~vector()@plt>
-    0x2de9bbe: lea    rdi,[rbx+0x50]
-    0x2de9bc2: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2de9bc7: lea    rdi,[rbx+0x28]
-    0x2de9bcb: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2de9bd0: add    rbx,0x8
-    0x2de9bd4: mov    rdi,rbx
-    0x2de9bd7: pop    rbx
-    0x2de9bd8: jmp    1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2de9b90);
 }
 
 // XP2 pending 0x2dea3e0

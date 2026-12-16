@@ -1,20 +1,18 @@
 #pragma once
 
-#include "XP2/Types.hpp"
-
 namespace GameCore::Map::Feature {
 
 class IVolcano {
 public:
-    // XP2 declaration 0x2dd9be0
     IVolcano();
-    // XP2 declaration 0x2dd9c20
-    // XP2 declaration 0x2dd9c30
+    IVolcano(const IVolcano&);
+    IVolcano& operator=(const IVolcano&);
     virtual ~IVolcano();
-    // XP2 declaration 0x2ddce30
-    IVolcano(const GameCore::Map::Feature::IVolcano &);
-    // XP2 declaration 0x2ddd2b0
-    GameCore::Map::Feature::IVolcano & operator=(const GameCore::Map::Feature::IVolcano &);
+
+    [[nodiscard]] virtual bool IsNaturalWonder() const = 0;
+    [[nodiscard]] virtual bool IsActive() const = 0;
+    [[nodiscard]] virtual bool IsErupting(int turn, int* severity, int* remaining) const = 0;
+    [[nodiscard]] virtual int GetEruptions(int severity) const = 0;
 };
 
 } // namespace GameCore::Map::Feature

@@ -595,7 +595,7 @@ void builders() {
     check(climate.ice.size() == 2 && climate.ice[0].plot == 8 && climate.ice[0].event == -1 &&
           climate.GetIceLossEvent(9) == 23 && climate.volatile_features == std::set<int>{9},
           "permanent and volatile ice");
-    check(river->floodplains == std::vector<int>{4, 3} && river->periods_q8 == std::vector<int>{5120} &&
+    check(river->floodplains == eastl::vector<int>{4, 3} && river->periods_q8 == eastl::vector<FixedPointT<8>>{20} &&
           f.yields.plots[4].feature == 1 && f.yields.plots[3].feature == 1 &&
           rivers.floodplain_river_ids[3] == std::vector<int>{4}, "reverse generation, limit and flood periods");
     run(L, R"(

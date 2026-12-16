@@ -1,4 +1,5 @@
 #include "Serialization/MapStream.hpp"
+#include "Serialization/Array.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/StringStream.hpp"
 
@@ -45,6 +46,8 @@ void write_rows(OStream& out, const auto& rows) {
     wire::Write(out.bytes, Hash(rows.size()));
     for (const auto& row : rows) {
         if constexpr (requires { wire::Write(out.bytes, row); }) wire::Write(out.bytes, row);
+        else if constexpr (std::is_same_v<std::decay_t<decltype(row)>, FixedPointT<8>>)
+            Serialization::Write(out.bytes, row);
         else out << row;
     }
 }
@@ -55,6 +58,8 @@ void read_rows(IStream& in, auto& rows) {
         rows.emplace_back();
         auto& row = rows.back();
         if constexpr (requires { wire::Read(in.bytes, row); }) wire::Read(in.bytes, row);
+        else if constexpr (std::is_same_v<std::decay_t<decltype(row)>, FixedPointT<8>>)
+            Serialization::Read(in.bytes, row);
         else in >> row;
     }
 }
@@ -213,37 +218,15 @@ IStream& operator>>(IStream& in, GameCore::Map::Feature::Eruption& row) {
     return in;
 }
 
-namespace {
-void write_eruptions(OStream& out, const std::vector<Simulation::World::Eruption>& history) {
-    wire::Write(out.bytes, Hash(history.size()));
-    for (auto event : history) {
-        GameCore::Map::Feature::Eruption row;
-        row.m_iTurn = event.start;
-        row.m_iDuration = event.duration;
-        row.m_eSeverity = GameCore::RandomEventSeverityTypes{event.severity};
-        out << row;
-    }
-}
-
-void read_eruptions(IStream& in, std::vector<Simulation::World::Eruption>& history) {
-    history.clear();
-    for (auto count = take<Hash>(in); count; --count) {
-        GameCore::Map::Feature::Eruption row;
-        in >> row;
-        history.push_back({row.m_iTurn, row.m_iDuration, int(row.m_eSeverity)});
-    }
-}
-} // namespace
-
 // Linux XP2 RVA 0x2dd1d20
 OStream& operator<<(OStream& out, const GameCore::Map::Feature::Volcano& site) {
     wire::Write(out.bytes, 5);
-    write_type(out, out.map->volcanoes, site.type);
+    write_type(out, out.map->volcanoes, int(site.type));
     wire::Write(out.bytes, site.plot);
     wire::Write(out.bytes, site.discovering_civ);
     wire::Write(out.bytes, site.active_since);
-    wire::WriteString(out.bytes, site.custom_name);
-    write_eruptions(out, site.eruptions);
+    wire::WriteString(out.bytes, std::string(site.custom_name.c_str(), site.custom_name.GetLength()));
+    write_rows(out, site.eruptions);
     write_rows(out, site.affected_plots);
     write_rows(out, site.periods_q8);
     write_rows(out, site.chances_q8);
@@ -253,12 +236,14 @@ OStream& operator<<(OStream& out, const GameCore::Map::Feature::Volcano& site) {
 // Linux XP2 RVA 0x2dd1dc0
 IStream& operator>>(IStream& in, GameCore::Map::Feature::Volcano& site) {
     version(in, 5);
-    site.type = read_type(in, in.map->volcanoes);
+    site.type = GameCore::NamedVolcanoTypes{read_type(in, in.map->volcanoes)};
     wire::Read(in.bytes, site.plot);
     wire::Read(in.bytes, site.discovering_civ);
     wire::Read(in.bytes, site.active_since);
-    wire::ReadString(in.bytes, site.custom_name);
-    read_eruptions(in, site.eruptions);
+    std::string name;
+    wire::ReadString(in.bytes, name);
+    site.custom_name.Assign(name.data(), name.size());
+    read_rows(in, site.eruptions);
     read_rows(in, site.affected_plots);
     read_rows(in, site.periods_q8);
     read_rows(in, site.chances_q8);
@@ -268,18 +253,18 @@ IStream& operator>>(IStream& in, GameCore::Map::Feature::Volcano& site) {
 // Linux XP2 RVA 0x2dd20b0
 OStream& operator<<(OStream& out, const GameCore::Map::Feature::NaturalWonderVolcano& site) {
     wire::Write(out.bytes, 5);
-    out.map->WriteFeature(out.bytes, site.feature);
+    out.map->WriteFeature(out.bytes, int(site.feature));
     write_rows(out, site.plots);
-    write_eruptions(out, site.eruptions);
+    write_rows(out, site.eruptions);
     return out;
 }
 
 // Linux XP2 RVA 0x2dd2100
 IStream& operator>>(IStream& in, GameCore::Map::Feature::NaturalWonderVolcano& site) {
     version(in, 5);
-    site.feature = in.map->ReadFeature(in.bytes);
+    site.feature = GameCore::FeatureTypes{in.map->ReadFeature(in.bytes)};
     read_rows(in, site.plots);
-    read_eruptions(in, site.eruptions);
+    read_rows(in, site.eruptions);
     return in;
 }
 
@@ -321,12 +306,12 @@ namespace GameCore::Map::River {
 // Linux XP2 RVA 0x2de3ee0
 void Instance::Write(Serialization::OStream& out) const {
     wire::Write(out.bytes, 4);
-    write_type(out, out.map->rivers, type);
+    write_type(out, out.map->rivers, int(type));
     wire::Write(out.bytes, id);
     write_rows(out, plots);
     write_rows(out, floodplains);
     wire::Write(out.bytes, discovering_civ);
-    wire::WriteString(out.bytes, custom_name);
+    wire::WriteString(out.bytes, std::string(custom_name.c_str(), custom_name.GetLength()));
     write_rows(out, floods);
     write_rows(out, edges);
     write_rows(out, periods_q8);
@@ -336,12 +321,14 @@ void Instance::Write(Serialization::OStream& out) const {
 // Linux XP2 RVA 0x2de3fa0
 void Instance::Read(Serialization::IStream& in) {
     version(in, 4);
-    type = read_type(in, in.map->rivers);
+    type = NamedRiverTypes{read_type(in, in.map->rivers)};
     wire::Read(in.bytes, id);
     read_rows(in, plots);
     read_rows(in, floodplains);
     wire::Read(in.bytes, discovering_civ);
-    wire::ReadString(in.bytes, custom_name);
+    std::string name;
+    wire::ReadString(in.bytes, name);
+    custom_name.Assign(name.data(), name.size());
     read_rows(in, floods);
     read_rows(in, edges);
     read_rows(in, periods_q8);

@@ -16,7 +16,7 @@ namespace {
 using namespace Simulation;
 using D = MapTurn::RiverDirection;
 using Ids = std::vector<int>;
-using Edges = std::vector<PlotCoord>;
+using Edges = eastl::vector<PlotCoord>;
 namespace re = Simulation::RandomEvents;
 
 void check(bool ok, const char* why) {
@@ -80,10 +80,10 @@ void river_slot() {
 void model() {
     GameCore::Map::River::Instance blank;
     check(blank.GetPlots().empty() && blank.GetEdges().empty() && blank.GetFloodplains().empty() &&
-          blank.GetCustomName().empty() && blank.floods.empty() && blank.periods_q8.empty() &&
+          blank.GetCustomName().IsEmpty() && blank.floods.empty() && blank.periods_q8.empty() &&
           blank.chances_q8.empty(), "constructed river containers");
     blank.EditPlots().push_back(19);
-    check(&blank.EditPlots() == &blank.GetPlots() && blank.GetPlots() == Ids{19} &&
+    check(&blank.EditPlots() == &blank.GetPlots() && blank.GetPlots() == eastl::vector<int>{19} &&
           blank.GetRiverFloodplains().empty(), "editing river plots leaves floodplain plots alone");
     using Interface = GameCore::Map::River::IRiverDataModel;
     static_assert(std::is_abstract_v<Interface>);
@@ -93,7 +93,7 @@ void model() {
     owned->rivers.push_back(owned->owned.back().get());
     std::unique_ptr<Interface> erased = std::move(owned);
     erased.reset();
-    check(blank.GetPlots() == Ids{19}, "virtual model deletion preserves borrowed river rows");
+    check(blank.GetPlots() == eastl::vector<int>{19}, "virtual model deletion preserves borrowed river rows");
     GameCore::Map::River::RiverDataModel fresh;
     check(!fresh.next_id && !fresh.GetNumRivers() && fresh.owned.empty() &&
           fresh.plot_river_ids.empty() && fresh.floodplain_river_ids.empty(), "fresh river model");
@@ -116,18 +116,18 @@ void model() {
     m.InitializeModel();
     check(m.GetRiverIDs(2) == Ids{8}, "initialization is lazy");
     auto* first = m.AppendRiver();
-    check(first->id == 1 && first->type == -1 && !first->discovering_civ && first->custom_name.empty(),
+    check(first->id == 1 && first->GetType() == -1 && !first->discovering_civ && first->custom_name.IsEmpty(),
           "reset starts IDs at one and creates unnamed rows");
     first->SetType(12);
     first->SetDiscoveringCiv(0xdeadbeef);
     std::string name = "Water";
-    first->SetCustomName(name);
+    first->SetCustomName(name.c_str());
     name.clear();
     check(first->GetType() == 12 && first->GetDiscoveringCiv() == 0xdeadbeef &&
           &first->GetCustomName() == &first->custom_name && first->GetCustomName() == "Water",
           "identity fields and copied custom name");
     auto* middle = m.AddRiver(8);
-    middle->type = 12;
+    middle->SetType(12);
     middle->edges = {{2,3}};
     middle->plots = {2,3};
     middle->floodplains = {3};
@@ -165,6 +165,9 @@ void model() {
     model.Initialize();
     check(m.next_id == 1 && model.floodplain_river_ids.empty() && model.plot_river_ids.empty(),
           "initialize clears both tables");
+    auto* reused = m.AddRiver(8);
+    check(reused->GetType() == -1 && reused->GetCustomName().IsEmpty() && reused->plots.empty() &&
+          reused->edges.empty() && reused->floodplains.empty(), "reused ID starts with fresh storage");
     m.AddRiver(55);
     m.Reset();
     check(m.rivers.empty() && m.next_id == 1 && m.GetParent() == &other, "reset preserves parent");
@@ -177,7 +180,7 @@ void instance_edges() {
     check(r.AddPlot(5) && !r.AddPlot(5) && r.RemovePlot(5) && !r.RemovePlot(5), "unique plot list");
     r.edges = {{0,1}, {2,1}, {2,2}};
     r.RebuildPlotList();
-    check(r.plots == Ids{0,1,2} && r.ValidatePlotInRiver(1) && !r.ValidatePlotInRiver(3) &&
+    check(r.plots == eastl::vector<int>{0,1,2} && r.ValidatePlotInRiver(1) && !r.ValidatePlotInRiver(3) &&
           !r.IsPlotInRiver(1,m), "rebuild deduplicates in edge order without touching the global table");
     m.plot_river_ids[1] = {31};
     check(r.IsPlotInRiver(1,m) && !r.IsEdgeInRiver(1,2,m) && r.GetRiverEdgeIndex(2,1,m) == -1,
@@ -187,10 +190,10 @@ void instance_edges() {
           r.GetRiverEdgeIndex(1,2,m) == 1 && r.GetRiverEdgeIndex(2,D::west,m) == 1 &&
           !r.InsertEdge(1,2,0,m), "order-independent edge and duplicate rejection");
     check(r.InsertEdge(3,D::east,1,m) && r.InsertEdge(6,7,20,m) &&
-          r.edges == Edges{{0,1},{3,4},{2,1},{2,2},{6,7}} && r.plots == Ids{0,1,3,4,2,6,7},
+          r.edges == Edges{{0,1},{3,4},{2,1},{2,2},{6,7}} && r.plots == eastl::vector<int>{0,1,3,4,2,6,7},
           "insert before edge and append beyond end");
     check(!r.RemoveEdge(4,5) && r.RemoveEdge(4,3) && r.RemoveEdge(7,D::west,f.map) &&
-          r.plots == Ids{0,1,2}, "remove in reverse order even without global membership");
+          r.plots == eastl::vector<int>{0,1,2}, "remove in reverse order even without global membership");
 }
 
 void manager_edges() {
@@ -260,22 +263,22 @@ void discovery() {
           "duplicate links retain weight and collection order");
     m.plot_river_ids[3] = {44,21,7};
     m.DiscoverRiver(3,5,rng);
-    check(a->type == 20 && b->type == 30 && a->discovering_civ == 5 && b->discovering_civ == 5 &&
+    check(a->GetType() == 20 && b->GetType() == 30 && a->discovering_civ == 5 && b->discovering_civ == 5 &&
           rng.calls == 2 && rng.seed == 0x1bc3e5b9 && m.IsRiverInGame(20) &&
           m.GetRiverModel().IsRiverInGame(30) && !m.IsRiverInGame(60), "plot order and immediate reservation");
     m.DiscoverRiver(3,9,rng);
-    check(a->type == 20 && b->type == 30 && rng.calls == 2, "already discovered rivers consume nothing");
+    check(a->GetType() == 20 && b->GetType() == 30 && rng.calls == 2, "already discovered rivers consume nothing");
     check(m.ChooseRiverName(5,rng) == 60 && rng.seed == 0x287d5dfe, "fallback skips other major names");
     a->discovering_civ = 0;
-    b->type = -1;
+    b->SetType(-1);
     m.DiscoverRiver(3,5,rng);
-    check(b->type == 30 && a->type == 70 && rng.calls == 5 && rng.seed == 0xd08e6fac,
+    check(b->GetType() == 30 && a->GetType() == 70 && rng.calls == 5 && rng.seed == 0xd08e6fac,
           "unnamed or unknown discoverer permits a fresh choice with the old type reserved");
     m.names = {};
     check(m.ChooseRiverName(77,rng) == -1 && rng.calls == 5, "no names, no draw");
-    a->type = -1;
+    a->SetType(-1);
     m.DiscoverRiver(3,77,rng);
-    check(a->discovering_civ == 77 && a->type == -1 && rng.calls == 5,
+    check(a->discovering_civ == 77 && a->GetType() == -1 && rng.calls == 5,
           "failed assignment still updates discoverer");
 }
 
@@ -287,9 +290,9 @@ void names() {
     auto* b = m.AddRiver(2);
     auto* c = m.AddRiver(3);
     m.AddRiver(4);
-    a->type = 8;
-    b->type = 9;
-    c->type = 8;
+    a->SetType(8);
+    b->SetType(9);
+    c->SetType(8);
     a->custom_name = "New";
     m.names.definitions = {{8,{},"One"}, {9,{},"Two"}};
     check(model.GetRiverName(8,m.names) == "One" && m.GetRiverName(9) == "Two" &&
@@ -317,32 +320,32 @@ void periods() {
         {.type=6, .effect_operator=re::floodplain, .severity=3, .frequencies={{2,-1}}}
     };
     a->StoreRiverFloodingData(f.settings);
-    check(&a->GetFloodPeriods() == &a->periods_q8 && a->periods_q8 == Ids{12800,-256,7602,-256} &&
-          a->chances_q8 == Ids{512,0,862,0}, "Q8 fractions, holes, last positive setting, non-flood skip");
+    check(&a->GetFloodPeriods() == &a->periods_q8 && a->periods_q8 == eastl::vector<FixedPointT<8>>{50, -1, FixedPointT<8>::FromRaw(7602), -1} &&
+          a->chances_q8 == eastl::vector<FixedPointT<8>>{2, 0, FixedPointT<8>::FromRaw(862), 0}, "Q8 fractions, holes, last positive setting, non-flood skip");
     f.settings.realism = 3;
     a->StoreRiverFloodingData(f.settings);
-    check(a->periods_q8 == Ids{12800,-256,7602,-256} && a->chances_q8[2] == 862,
+    check(a->periods_q8 == eastl::vector<FixedPointT<8>>{50, -1, FixedPointT<8>::FromRaw(7602), -1} && a->chances_q8[2].GetRaw() == 862,
           "a subsequent missing frequency preserves the prior period and chance");
-    a->type = 1;
-    b->type = 2;
+    a->SetType(1);
+    b->SetType(2);
     a->floodplains = b->floodplains = {8};
     a->periods_q8.resize(3);
-    b->periods_q8 = {12800,5120};
-    b->chances_q8 = {512,1280};
+    b->periods_q8 = {50,20};
+    b->chances_q8 = {2,5};
     model.floodplain_river_ids[8] = {99,11,12};
     check(model.IsPlotFloodable(8) && !model.IsPlotFloodable(-1) && !model.IsPlotFloodable(48) &&
           !model.IsPlotFloodable(2) && model.GetFloodPeriod(-1,0) == -256 &&
           model.GetFloodPeriod(8,0) == -256 && model.GetFloodPeriod(8,2) == 7602 &&
           model.GetFloodPeriod(8,3) == -256, "aggregate recalculates even negative periods");
     const auto& manager = f.manager;
-    check(&a->GetRiverFloodplains() == &a->GetFloodplains() && a->GetRiverFloodplains() == Ids{8} &&
+    check(&a->GetRiverFloodplains() == &a->GetFloodplains() && a->GetRiverFloodplains() == eastl::vector<int>{8} &&
           manager.IsPlotFloodable(8) && manager.CanBeFlooded(8) && !manager.IsPlotFloodable(48) &&
           !manager.CanBeFlooded(2) && manager.GetFloodPeriod(-1,0).GetRaw() == -256 &&
           manager.GetFloodPeriod(8,2).GetRaw() == 7602, "manager preserves severity and signed raw period");
     model.floodplain_river_ids[3] = {99};
     check(manager.IsPlotFloodable(3) && !manager.CanBeFlooded(3) &&
           manager.GetFloodPeriod(3,0).GetRaw() == -256, "stale index has no named river or period");
-    a->periods_q8[1] = 5120;
+    a->periods_q8[1] = 20;
     b->floodplains.clear();
     check(model.GetFloodPeriod(8,1) == 3059, "combine severities at or above cutoff, skipping stale claims");
     f.settings.realism = 2;
@@ -367,7 +370,7 @@ void generation() {
     auto* a = m.AddRiver(4);
     auto* b = m.AddRiver(5);
     a->plots = {1,2,3,4,5,6,7,8};
-    a->type = 8;
+    a->SetType(8);
     b->plots = {2,6};
     for (auto& tile : f.yields.plots) tile.terrain = 0;
     f.yields.plots[2].feature = f.yields.plots[6].feature = 1;
@@ -385,13 +388,13 @@ void generation() {
     Ids changes;
     harvest.feature_changed = [&](const auto& p, int) { changes.push_back(p.index); };
     m.GenerateFloodplains(false,2,6,&output,builder,settings.settings);
-    check(output == Ids{3,4,5} && a->floodplains == output && b->floodplains.empty() &&
+    check(output == Ids{3,4,5} && std::ranges::equal(a->floodplains, output) && b->floodplains.empty() &&
           m.floodplain_river_ids[4] == Ids{4} && m.GetRiverForFloodplain(4) == 8 &&
           f.yields.plots[3].feature == 0 && f.yields.plots[4].feature == 2 && changes == Ids{3,5} &&
-          b->periods_q8 == Ids{5120} && a->periods_q8 == b->periods_q8,
+          b->periods_q8 == eastl::vector<FixedPointT<8>>{20} && a->periods_q8 == b->periods_q8,
           "apply terrain in order, clear output, store periods on empty rivers too");
     m.GenerateFloodplains(false,2,6,nullptr,builder,settings.settings);
-    check(a->floodplains == Ids{3,4,5,3,4,5} && m.floodplain_river_ids[4] == Ids{4,4},
+    check(a->floodplains == eastl::vector<int>{3,4,5,3,4,5} && m.floodplain_river_ids[4] == Ids{4,4},
           "repeat generation appends claims and accepts null output");
 }
 
@@ -406,10 +409,10 @@ void restoration() {
     f.rules.plots[5].feature = 1;
     check(m.HasFloodplainFeature(0) == 0 && m.HasFloodplainFeature(5) == -1 &&
           m.HasFloodplainFeature(2) == -1 && m.HasFloodplainFeature(99) == -1, "feature hash membership");
-    Ids out{55};
-    check(m.FindFloodplain(*river,out) && out == Ids{7,6,4}, "discard short run, span one gap, stop at two");
+    eastl::vector<int> out{55};
+    check(m.FindFloodplain(*river,out) && out == eastl::vector<int>{7,6,4}, "discard short run, span one gap, stop at two");
     river->plots = {0,1,2,3};
-    check(m.FindFloodplain(*river,out) && out == Ids{1,0}, "short final run survives");
+    check(m.FindFloodplain(*river,out) && out == eastl::vector<int>{1,0}, "short final run survives");
     auto* empty = m.AddRiver(5);
     empty->floodplains = {1};
     check(!m.FindFloodplain(*empty,out) && out.empty(), "empty search clears old output");
@@ -421,7 +424,7 @@ void restoration() {
     m.RestoreFloodplains(f.settings);
     check(river->floodplains.size() == 32 && river->floodplains.front() == 38 &&
           river->floodplains.back() == 7 && m.floodplain_river_ids[6].empty() &&
-          m.floodplain_river_ids[8] == Ids{4} && empty->floodplains.empty() && empty->periods_q8 == Ids{5120},
+          m.floodplain_river_ids[8] == Ids{4} && empty->floodplains.empty() && empty->periods_q8 == eastl::vector<FixedPointT<8>>{20},
           "cap restored lists and initialize all periods");
     m.OnPostWorldBuilderMapLoad(f.settings);
     check(river->floodplains.size() == 32 && m.floodplain_river_ids[8] == Ids{4,4},
@@ -438,7 +441,7 @@ void prevention() {
     check(m.GetFloodPreventionDistrict() == 2 && m.GetFloodPreventionBuilding() == 0,
           "first valid prevention join in each definition collection");
     auto* river = m.AddRiver(4);
-    river->type = 6;
+    river->SetType(6);
     river->custom_name = "East";
     int owner = -9;
     check(!model.HasWonderOnFloodplain(f.rules,0,99,false,-1,owner) &&
@@ -511,7 +514,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2de9b90 Instance::~Instance
 // XP2 test 0x2dea3e0 Instance::toString
 
 // XP2 test 0x2de8600 Manager::SendNotification

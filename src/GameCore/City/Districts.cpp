@@ -323,7 +323,7 @@ namespace GameCore::Map::River {
 // Linux XP2 RVA 0x2de56e0
 Simulation::MapTurn::Id RiverDataModel::GetRiverForFloodplain(Simulation::MapTurn::Id plot) const {
     const auto* river = GetRiverInstanceForFloodplain(plot);
-    return river ? river->type : -1;
+    return river ? river->GetType() : -1;
 }
 
 // Linux XP2 RVA 0x2de5c40

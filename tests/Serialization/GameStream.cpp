@@ -3121,7 +3121,7 @@ void map_reload() {
     }
     f.yields.plots.at(1).continent = 0;
     auto& water = *GameCore::Map::River::Manager::Edit(f.owner);
-    water.AddRiver(17)->type = 0;
+    water.AddRiver(17)->SetType(0);
     water.next_id = 20;
     using ID = GameCore::Player::ComponentID;
     const ID unit{GameCore::PlayerTypes{1}, 123, ID::UNIT};
@@ -3165,7 +3165,7 @@ void map_reload() {
               "post-load AI, city and map lookups reach the context-owned game");
         check(game.GetMap() == &map && map.GetMapSize() == 0 && f.yields.plots.at(1).continent == 0 &&
               map.View(1).IsUnit() && map.GetUnits().IsUnitAt(unit, 1, 0, 0u) &&
-              water.GetNumRivers() == 1 && water.EditRiverByID(17) && water.EditRiverByID(17)->type == 0 && water.next_id == 20,
+              water.GetNumRivers() == 1 && water.EditRiverByID(17) && water.EditRiverByID(17)->GetType() == 0 && water.next_id == 20,
               "one restored river, shared geography and live occupant");
         check(map.GetPlayerVisibility(1).IsRevealed(1) && map.GetPlayerVisibility(0).GetVisibilityCount(1) == 4 &&
               map.GetPlayerVisibility(1).GetVisibilityCount(1) == 4, "visibility indexed by restored player order");

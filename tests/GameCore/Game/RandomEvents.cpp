@@ -51,7 +51,7 @@ struct Fixture {
         events.rivers = &rivers;
         events.features = &features;
         events.fallout = &fallout;
-        river.type = 4;
+        river.SetType(4);
         river.floodplains = {8, 12, 13};
         rivers.rivers = {&river};
         events.alive_players = {1, 5};
@@ -174,12 +174,12 @@ void weights() {
     check(m.PopulateClimateEvents(1, 2.19f, out, increase) == 11 && increase == 5 &&
           out.events.back() == PossibleEvent{1, 3}, "scale after truncating tenths, then heat");
     GameCore::Map::River::Instance prior{}, empty{}, unnamed{};
-    prior.type = 9;
+    prior.SetType(9);
     prior.floodplains = {1};
     prior.floods = {{1, 1, 1, true}};
     f.river.floods = {{4, 1, 2, false}};
-    empty.type = 7;
-    unnamed.type = -1;
+    empty.SetType(7);
+    unnamed.SetType(-1);
     unnamed.floodplains = {4};
     f.rivers.rivers = {&empty, &prior, &unnamed, &f.river};
     check(m.PopulateRiverEvents(2, 1.09f, out, increase) == 26 && increase == 8 &&

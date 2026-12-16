@@ -953,7 +953,7 @@ namespace World {
 // Linux XP2 RVA 0x2dd6550
 std::int32_t Volcanoes::GetNumNormalVolcanoes(bool named_only) const noexcept {
     return std::ranges::count_if(normal, [named_only](const auto& v) {
-        return !named_only || v.type != -1;
+        return !named_only || int(v.type) != -1;
     });
 }
 
@@ -993,7 +993,7 @@ void Volcanoes::SetVolcanoActive(bool named_only, std::int32_t turn, GameCore::R
     }
     auto index = gameplay.Get(static_cast<std::uint16_t>(available));
     for (auto& v : normal) {
-        if (!v.IsActive() && (!named_only || v.type != -1)) {
+        if (!v.IsActive() && (!named_only || int(v.type) != -1)) {
             if (index == 0) {
                 v.active_since = turn;
                 report_volcano(effects, v.plot, 0x83a55269u);
@@ -1013,7 +1013,7 @@ void Volcanoes::SetVolcanoInactive(bool named_only, GameCore::Random& gameplay, 
     }
     auto index = gameplay.Get(static_cast<std::uint16_t>(active));
     for (auto& v : normal) {
-        if ((!named_only || v.type != -1) && v.IsActive()) {
+        if ((!named_only || int(v.type) != -1) && v.IsActive()) {
             if (index == 0) {
                 v.active_since = -1;
                 report_volcano(effects, v.plot, 0xd387ec4du);

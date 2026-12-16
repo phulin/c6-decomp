@@ -1250,9 +1250,9 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
 
         World::Volcanoes volcanoes;
         auto& volcano = volcanoes.normal.emplace_back();
-        volcano.type = 2;
+        volcano.type = GameCore::NamedVolcanoTypes{2};
         volcano.affected_plots = {site.index};
-        volcano.periods_q8 = {9 * 256 + 128};
+        volcano.periods_q8 = {9.5f};
         terrain.volcanoes = &volcanoes;
         evaluator.Execute(0);
         check(ai.ImprovementValue(0, &site) == 5 * 256 &&
@@ -1263,7 +1263,7 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
         f.zoning.sites = &sites;
         GameCore::Map::River::Instance river{7, {site.index}};
         river.id = 3;
-        river.periods_q8 = {256, 8 * 256};
+        river.periods_q8 = {1, 8};
         GameCore::Map::River::Manager rivers{f.rules, {&river}};
         rivers.plot_river_ids.resize(f.map.GetPlotCount());
         rivers.floodplain_river_ids.resize(f.map.GetPlotCount());
@@ -1272,7 +1272,7 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
         check(ValueManager::Value(type, {}, 2, 21, &plot, f.record, blocked).raw == 9 * 256 &&
               blocked.size() == 1, "severity one flood precedes and caps a later eruption");
         blocked.clear();
-        volcano.periods_q8 = {2 * 256 + 128};
+        volcano.periods_q8 = {2.5f};
         check(!ValueManager::Value(type, {}, 2, 21, &plot, f.record, blocked).raw && blocked.empty() &&
               ValueManager::NetValue(type, {}, 2, 21, &plot, f.record) ==
                   -ValueManager::DiscountFixedAmount(GameCore::FixedPoint{7}, {}, 2),
@@ -10525,7 +10525,7 @@ void districtIncome() {
     const auto protectedPlot = f.map.GetPlotIndex(16, 8);
     GameCore::Map::River::Instance river{7, {site->index, protectedPlot}};
     river.id = 3;
-    river.periods_q8 = {256, 8 * 256};
+    river.periods_q8 = {1, 8};
     GameCore::Map::River::Manager rivers{f.rules, {&river}};
     rivers.plot_river_ids.resize(f.map.GetPlotCount());
     rivers.floodplain_river_ids.resize(f.map.GetPlotCount());
@@ -10534,12 +10534,12 @@ void districtIncome() {
     check(bid() == 12 * 256, "flood period excludes severity zero and shortens the income horizon");
     World::Volcanoes volcanoes;
     auto& volcano = volcanoes.normal.emplace_back();
-    volcano.type = 2;
+    volcano.type = GameCore::NamedVolcanoTypes{2};
     volcano.affected_plots = {site->index};
-    volcano.periods_q8 = {5 * 256 + 128};
+    volcano.periods_q8 = {5.5f};
     terrain.volcanoes = &volcanoes;
     check(bid() == 6 * 256, "affected site uses truncated volcanic period after flood timing");
-    volcano.periods_q8 = {2 * 256};
+    volcano.periods_q8 = {2};
     AiMapChanges changes;
     check(ValueManager::Value(GameCore::DistrictTypes{1}, {}, 2, 12, &plot, f.record, changes).raw == 0 &&
           changes.empty(), "hazard at completion returns zero before proposing the district");
