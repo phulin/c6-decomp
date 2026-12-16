@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x2c660d0	GameCore::YieldMonitor::Instance::Initialize	tests/GameCore/YieldMonitor/Instance.cpp setup, tests/Serialization/GameStream.cpp post_load	implemented	Initialized map, definitions and trade manager with matching yield counts. Synthetic fixtures only.
+0x2c660d0	GameCore::YieldMonitor::Instance::Initialize	tests/GameCore/YieldMonitor/Instance.cpp setup, tests/Serialization/GameStream.cpp district_domains, map_reload	implemented	Initialized map, definitions and trade manager with matching yield counts. Synthetic fixtures only.
 0x2c660f0	GameCore::YieldMonitor::Instance::InitializePlotYields	tests/GameCore/YieldMonitor/Instance.cpp plots	implemented	Uses the live turn processor's local observer and plot yield rules.
 0x2c661f0	GameCore::YieldMonitor::Instance::InitializeTradeYields	tests/GameCore/YieldMonitor/Instance.cpp routes	implemented	Active trade graph in manager iteration order.
 0x2c662b0	GameCore::YieldMonitor::Instance::RegisterEvents	tests/GameCore/YieldMonitor/Instance.cpp events	implemented	Per-game delivery table with empty cache callback at 0x2c66950. Host supplies events outside hotseat messages and route hooks.

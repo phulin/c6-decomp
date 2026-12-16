@@ -624,7 +624,7 @@ ProductionRules next_order(const GameCore::City::BuildQueue& queue) {
 } // namespace
 
 // Linux XP2 RVA 0x2bd6560
-void World::MarkAdjacentCitiesNavigable(const Plot& site) {
+void World::MarkAdjacentCitiesNavigable(const Plot& site) const {
     const auto& rules = builder.yields;
     for (Id d = 0; d < 6; ++d) {
         const auto* p = rules.map.GetAdjacentPlot(site.location, d);

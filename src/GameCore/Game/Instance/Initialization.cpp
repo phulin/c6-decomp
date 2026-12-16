@@ -1,6 +1,7 @@
 #include "GameCore/Analysis/Manager.hpp"
 #include "GameCore/GameSummary/Instance.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/YieldMonitor/Instance.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
@@ -265,6 +266,7 @@ GameCore::Map::Instance& Game::BindMap(GameCore::Map::IInstance& grid, const Won
     auto live = std::make_unique<GameCore::Map::Instance>(grid, land, parent.sync);
     if (live->GetGame() != this)
         throw std::invalid_argument("map placement belongs to another game");
+    live->build.game.BindPlotYields(live->build.yields);
     m_pkMap = std::move(live);
     game.map_instance = m_pkMap.get();
     return *m_pkMap;

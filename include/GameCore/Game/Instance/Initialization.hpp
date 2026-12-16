@@ -12,6 +12,7 @@
 namespace GameEffects { class ObjectPool; class Instance; }
 namespace Simulation::Modifiers::Events { struct Objects; struct ObjectStream; }
 namespace Simulation { struct NpcGame; }
+namespace Simulation::YieldMonitor { struct Context; }
 namespace Simulation::Components { struct NameCatalog; }
 namespace Simulation::CityTransfer { struct World; }
 namespace Simulation::TeleportOperations { struct World; }
@@ -86,6 +87,7 @@ struct GameState {
     std::unique_ptr<GameEffects::ObjectPool> effect_pool;
     std::unique_ptr<GameEffects::Instance> effects;
     MessageHandle map_initialized;
+    std::unique_ptr<YieldMonitor::Context> yield_monitor;
 
     NpcGame* npc = nullptr;
     Influence::EnvoyEffects* quest_envoys = nullptr;

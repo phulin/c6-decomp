@@ -50,6 +50,8 @@
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/WMD.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "Serialization/UnitStream.hpp"
@@ -233,6 +235,8 @@ struct RepositoryTest {
     AllianceCollection& alliances;
     GovernmentBonusNameCollection& bonuses;
     DistrictCollection& districts;
+    District_XP2Collection& district_xp2;
+    Building_XP2Collection& building_xp2;
     WMDCollection& inventory;
     UnitCollection& units;
     BuildingCollection& buildings;
@@ -262,7 +266,8 @@ struct RepositoryTest {
         : visibility(repo.m_DiplomaticVisibilitySourceDefinitions),
           wars(repo.m_WarDefinitions), technologies(repo.m_TechnologyDefinitions),
           alliances(repo.m_AllianceDefinitions), bonuses(repo.m_GovernmentBonusNameDefinitions),
-          districts(repo.m_DistrictDefinitions),
+          districts(repo.m_DistrictDefinitions), district_xp2(repo.m_District_XP2Definitions),
+          building_xp2(repo.m_Building_XP2Definitions),
           inventory(repo.m_WMDDefinitions), units(repo.m_UnitDefinitions), buildings(repo.m_BuildingDefinitions),
           options(repo.m_CommemorationTypeDefinitions), classes(repo.m_GreatPersonClassDefinitions),
           individuals(repo.m_GreatPersonIndividualDefinitions), eras(repo.m_EraDefinitions),
@@ -3111,7 +3116,6 @@ struct MapHost : InstanceHost {
             live.grants = &starting;
             auto& tiles = live.components->BindMap(f.map, land);
             tiles.GetTerrainBuilder().world.routes = &routes;
-            placement.BindPlotYields(f.yields);
         }
     };
     std::optional<MapServices> services;
@@ -3122,8 +3126,9 @@ struct MapHost : InstanceHost {
             : Instance(f.stream), fixture(f), religion(bind_religion) {
             resolve = world_factory;
             resolve_game = [&f, plot_records, bind_religion](std::string_view name) -> GameCore::Game::CreateComponentFunc {
+                if (name == "TradeManager") return {};
                 if (bind_religion && name == "BehaviorTreeFactory") return {};
-                if (bind_religion && (name == "GreatPeople" || name == "TradeManager" ||
+                if (bind_religion && (name == "GreatPeople" ||
                                       name == "BarbarianManager" || name == "FreeCitiesManager")) return {};
                 if (bind_religion && name == "UnitManager")
                     return [&f] { return GameCore::Unit::Manager::CreateComponent(f.services->placement).release(); };
@@ -3294,6 +3299,106 @@ void plot_records() {
           fallout.plots.empty(), "plot owners release map data on teardown");
 }
 
+void district_domains(bool bridge_complete) {
+    namespace def = GameCore::Definition;
+    MapHost f;
+    auto& game = f.live;
+    auto& map = *f.tiles;
+    auto& services = *f.services;
+    auto& placement = services.placement;
+    const Hash sizes[]{0xbadcafe};
+    const Hash buildings[]{MakeHash("BUILDING_GOLDEN_GATE_BRIDGE"), MakeHash("BUILDING_PANAMA_CANAL")};
+    const Hash districts[]{PlotYield::city_center, MakeHash("DISTRICT_CANAL"), MakeHash("DISTRICT_WONDER")};
+    auto repo = def::RepositoryTest{*f.session.m_pkDefinitions};
+    for (Hash key : districts) add_definition(repo.districts, &def::District::m_DistrictTypeHash, key);
+    repo.districts.m_Definitions[2]->SetIsInternalOnly(true);
+    add_definition(repo.district_xp2, &def::District_XP2::m_DistrictTypeHash, districts[1]);
+    repo.district_xp2.m_Definitions[0]->SetIsCanal(true);
+    for (Hash key : buildings) add_definition(repo.buildings, &def::Building::m_BuildingTypeHash, key);
+    for (Hash key : {buildings[1], buildings[0]})
+        add_definition(repo.building_xp2, &def::Building_XP2::building_type_hash, key);
+    repo.building_xp2.m_Definitions[0]->SetIsCanalWonder(true);
+    repo.building_xp2.m_Definitions[1]->SetIsBridge(true);
+
+    Map::Stream catalog{map, sizes, {}, {buildings}};
+    f.body.map_stream = &catalog;
+    f.defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
+                     {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
+    f.defs.terrain_changes = {{100, {PlotYield::food, 1}}};
+    f.defs.districts = {{districts[0]}, {districts[1]}, {districts[2]}};
+    game.InitializeGame();
+    game.ManagerInitializePlayer(0, -1);
+    game.InitializeLocalPlayer();
+    map.Initialize({8, 4, 60, -70, true, false, 0});
+    auto* area = map.EditAreas().Add();
+    area->Initialize(area->GetID(), false);
+    auto* land = map.EditLandmasses().Add();
+    for (int i = 0; i < 32; ++i) {
+        services.improvements.tiles.at(i).area = area->GetID();
+        placement.plots.at(i).landmass = land->GetID();
+        f.yields.plots.at(i).terrain = i == 24 ? 1 : 0;
+    }
+    const WorkerCityID key{0, 42};
+    for (int i : {9, 10, 12, 14, 24}) {
+        auto& tile = placement.EditCityAttributes(*f.map.GetPlot(i));
+        tile.SetOwningCity(key);
+        if (i == 9) tile.working = key;
+        if (i == 14) f.yields.plots.at(i).wonder = 1;
+        if (i == 24) f.yields.plots.at(i).wonder = 0;
+    }
+    std::stringstream wire;
+    const auto before = rng(game.gameplay);
+    wire << f.body;
+    const ZoningDefinition zones[]{{.hash = districts[0]}, {.hash = districts[1]}, {.hash = districts[2]}};
+    DistrictManager manager;
+    manager.definitions = zones;
+    DistrictConstruction::World sites{services.land, zones};
+    GameCore::City::Districts production{manager, f.yields, {}, 10};
+    std::optional<DistrictConstruction::Construction> build;
+    auto& slots = services.live_slots.manager;
+    const auto read = slots.read;
+    slots.read = [&](PlayerPart part, std::istream& in, auto& player) {
+        if (!read(part, in, player)) return false;
+        if (part == PlayerPart::cities) {
+            auto& city = placement.players[0].cities.try_emplace(key.id, key, services.starting.State(0).religion).first->second;
+            city.identity.location = f.map.GetPlot(10)->location;
+            city.buildings.entries.resize(2);
+            if (bridge_complete) city.buildings.entries[0].location = 24;
+            f.yields.cities = {{key, 10, &city.buildings}};
+            build.emplace(sites, city);
+        }
+        if (part == PlayerPart::districts) {
+            manager.Initialize(player, {}, f.defs.features.size());
+            build->Bind(production);
+            for (int i : {9, 10, 12, 14, 24}) {
+                auto* work = build->Create(f.map.GetPlot(i)->location, i == 10 ? 0 : i < 14 ? 1 : 2, false, false);
+                check(work && work->native, "district placement belongs to the restored player");
+                work->state.complete = i != 12;
+            }
+        }
+        return true;
+    };
+    wire >> f.body;
+    auto valid = [&](Id i, Id mask) { return placement.plots.at(i).AreAllDomainsValid(mask); };
+    check(valid(9, 1) && valid(10, 1) && !valid(12, 1) && valid(14, 1) && valid(24, 4) == bridge_complete,
+          "district canal, adjacent center, unfinished district, canal wonder and bridge completion");
+    auto& effects = f.state->effects->GetPlotYields();
+    check(&effects == &placement.PlotModifiers() && effects.GetCollection().size() == 1 &&
+          f.yields.plots[9].effects && f.yields.plots[9].effects == effects.GetPlotYields(placement.plots[9].GetPlotYieldEffect()) &&
+          f.yields.plots[9].district == &sites.placed.at(9).state, "restored working plot and district owners");
+    check(f.state->yield_monitor && rng(game.gameplay) == before, "plot restoration preserves gameplay RNG");
+    const auto& observer = f.state->yield_monitor->monitor;
+    check(&observer.terrain == &f.yields && &observer.turns == &f.state->processor &&
+          &observer.trade == GameCore::Trade::Manager::Get(f.owner) &&
+          observer.plot_yields.size() == 32 && observer.plot_yields[10][0] == f.defs.city_food &&
+          observer.plot_yields[0][0] == 1 && observer.bindings.size() == 4,
+          "monitor reads the restored world with the owned processor and trade manager");
+    for (auto step : {S::plot_yields, S::valid_domains, S::district_domains, S::yield_monitor})
+        check(std::ranges::find(f.steps, step) == f.steps.end(), "no delegated plot fixups");
+    f.body.Uninitialize();
+    check(!f.state->yield_monitor, "monitor released on teardown");
+}
+
 void map_reload() {
     MapHost f;
     auto& game = f.live;
@@ -3378,6 +3483,8 @@ void map_reload() {
               &game.GetPlayer(1)->roster->player.world == &f.services->cities_world &&
               &map.GetImprovementBuilder().game == &f.services->placement,
               "post-load AI, city and map lookups reach the context-owned game");
+        check(f.state->yield_monitor && f.state->yield_monitor->monitor.bindings.size() == 4 &&
+              f.state->yield_monitor->monitor.plot_yields.size() == 2, "one monitor subscription set per reload");
         check(game.GetMap() == &map && map.GetMapSize() == 0 && f.yields.plots.at(1).continent == 0 &&
               map.View(1).IsUnit() && map.GetUnits().IsUnitAt(unit, 1, 0, 0u) &&
               water.GetNumRivers() == 1 && water.EditRiverByID(17) && water.EditRiverByID(17)->GetType() == 0 && water.next_id == 20,
@@ -5417,37 +5524,6 @@ void post_load() {
     source.start();
     std::stringstream in;
     in << source.stream;
-    f.stream.plots = &f.world;
-    GameCore::Trade::Manager routes{f.map};
-    YieldMonitor::Context observer{{f.yields, routes, f.processor}};
-    f.stream.monitor = &observer;
-    f.defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
-                     {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
-    f.cities.BindPlotYields(f.yields);
-    f.defs.districts[2].internal_only = true;
-    const ZoningDefinition zone{.hash = 301, .canal = true};
-    f.stream.districts = {&zone, 1};
-    f.world.definitions[0].bridge = true;
-    f.world.definitions[1].canal = true;
-    f.city.buildings.entries[0].location = 60;
-    const PlotYield::DistrictState canal{1, true}, work{1, false}, internal{2, true}, center{0, true};
-    auto place = [&](Id i, const PlotYield::DistrictState& district, Id wonder = -1) {
-        auto& tile = f.cities.EditCityAttributes(*f.map.GetPlot(i));
-        tile.owner = 0;
-        tile.valid_domains = 0;
-        auto& view = f.yields.plots.at(i);
-        view.district = &district;
-        view.wonder = wonder;
-        view.owner = 0;
-        view.city_id = 42;
-    };
-    place(20, canal);
-    place(21, center);
-    place(25, work);
-    place(30, internal, 1);
-    place(60, internal, 0);
-    f.cities.plots[60].water = true;
-    f.cities.plots[20].working = f.city.key;
     auto& owner = f.cities.players[1];
     for (Hash id : {3, 2}) owner.cities.try_emplace(id, WorkerCityID{1, id}, f.grants.State(1).religion);
     std::vector<Hash> removed;
@@ -5462,13 +5538,6 @@ void post_load() {
     f.stream.elimination = &deaths;
     f.stream.leader_type = [](const GameCore::Player::Instance& player) { return player.id == 1 ? -1 : 4; };
     in >> f.stream;
-    auto valid = [&](Id i, Id mask) { return f.cities.plots[i].AreAllDomainsValid(mask); };
-    check(valid(20, 1) && valid(21, 1) && !valid(25, 1) && valid(30, 1) && valid(60, 4) &&
-          f.yields.plots[20].effects && f.cities.PlotModifiers().GetCollection().size() == 1,
-          "working plot effect, canals, adjacent city, incomplete district and completed bridge");
-    check(observer.monitor.plot_yields.size() == f.map.GetPlotCount() &&
-          observer.monitor.plot_yields[21][0] == f.defs.city_food && observer.monitor.bindings.size() == 4 &&
-          std::ranges::find(f.steps, S::yield_monitor) == f.steps.end(), "monitor sees restored city center");
     check(removed == std::vector<Hash>{2, 3} && owner.cities.empty(), "destroy in recycled city order");
     check(f.game.GetAlive() == std::vector<Id>{0} && !f.processor.players[1].alive &&
           f.game.GetWasEverAlive() == std::vector<Id>{4, 0, 1} && rng(f.gameplay) == rng(source.gameplay),
@@ -5832,6 +5901,8 @@ int main(int argc, char** argv) try {
     plot_records();
     map_reload();
     owned_command_handoff();
+    district_domains(false);
+    district_domains(true);
     owned_parameters();
     instance_destruction();
     lifecycle();

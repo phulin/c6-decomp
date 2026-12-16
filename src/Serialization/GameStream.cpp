@@ -71,6 +71,10 @@
 
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -101,8 +105,10 @@ void GameStream::Uninitialize() {
     else run(uninitialize_components);
     run(unsubscribe_lua);
     auto* state = OwnedState(game);
-    if (state) state->map_initialized.Unsubscribe();
-    else run(unsubscribe_map);
+    if (state) {
+        state->map_initialized.Unsubscribe();
+        state->yield_monitor.reset();
+    } else run(unsubscribe_map);
     if (game.components && game.components->HasGlobalAi()) game.components->GetGlobalAi().Uninitialize();
     else game.effects.Run(Step::uninitialize_global_ai);
     if (game.victory) game.victory->Uninitialize();
@@ -160,7 +166,6 @@ namespace {
 
 const GameCore::AI::ValueManager& trade_definitions(const GameStream& stream) {
     if (stream.map_stream) return stream.map_stream->map.build.yields.defs;
-    if (stream.plots) return stream.plots->builder.yields.defs;
     if (const auto* economy = GameCore::Game::Economic::Manager::Get(*stream.game.components); economy && economy->world)
         return economy->world->yields.defs;
     // A detached game may still have a registered, empty trade graph.
@@ -487,55 +492,71 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
 
 namespace {
 void restore_plots(GameStream& stream) {
-    auto* map = stream.game.EditMap();
-    auto* land = stream.plots;
-    if (!land && !map) {
+    auto& game = stream.game;
+    auto* map = game.EditMap();
+    if (!map) {
+        // Detached serializers delegate the complete map record to their host.
         stream.run(RestoreStep::plot_yields);
         stream.run(RestoreStep::valid_domains);
         stream.run(RestoreStep::district_domains);
+        stream.run(RestoreStep::yield_monitor);
         return;
     }
-    auto& cities = map ? map->GetImprovementBuilder().game : land->builder.game;
-    if (map) map->GetCityPlots().RestorePlotYieldData();
-    else GameCore::Map::CityPlots{cities}.RestorePlotYieldData();
+
+    const auto& land = map->GetTerrainBuilder().land;
+    auto& cities = land.builder.game;
+    auto& rules = land.builder.yields;
+    map->GetCityPlots().RestorePlotYieldData();
     cities.RestoreValidDomainData();
-    if (!land) {
-        stream.run(RestoreStep::district_domains);
-        return;
-    }
-    auto& rules = land->builder.yields;
-    const auto count = rules.map.GetPlotCount();
+
+    const auto& districts = GameCore::Definitions::GetDistrictDefinitions();
+    const auto& extensions = GameCore::Definitions::GetDistrict_XP2Definitions();
+    const auto building_extension = [](Id wonder) {
+        const auto* base = GameCore::Definitions::GetBuildingDefinitions().Find(Hash(wonder));
+        if (!base) throw std::logic_error("missing restored wonder definition");
+        return GameCore::Definitions::GetBuilding_XP2Definitions().Find(base->GetBuildingTypeHash());
+    };
+    const auto count = map->GetPlotCount();
     for (Hash i = 0; i < count; ++i) {
-        const auto* plot = rules.map.GetPlot(i);
+        const auto* plot = map->EditPlot(i);
         if (!plot) continue;
         const auto& state = rules.plots.at(i);
         const auto type = state.GetDistrictType();
         if (type == -1 || !state.IsDistrictComplete()) continue;
-        const auto& district = rules.defs.districts.at(type);
-        const auto row = std::ranges::find(stream.districts, district.hash, &ZoningDefinition::hash);
+        const auto* district = districts.At(type);
+        if (!district) throw std::logic_error("missing restored district definition");
+        const auto* extension = extensions.Find(district->GetDistrictTypeHash());
         auto navigable = [&] {
             cities.EditCityAttributes(*plot).SetDomainValid(1, true);
-            land->MarkAdjacentCitiesNavigable(*plot);
+            land.MarkAdjacentCitiesNavigable(*plot);
         };
-        if (row != stream.districts.end() && row->canal && cities.plots.at(i).HasCityAttributes())
+        auto& tile = cities.plots.at(i);
+        if (extension && extension->IsCanal() && tile.HasCityAttributes() && state.IsDistrictComplete())
             navigable();
+
         const auto wonder = state.GetWonderType();
-        if (!district.internal_only || wonder == -1) continue;
-        const auto building = land->definitions.find(wonder);
-        if (building == land->definitions.end()) continue;
-        // The canal wonder does not require a completed building. A bridge does.
-        if (building->second.canal) navigable();
-        if (rules.IsWonderComplete(state) && building->second.bridge && cities.plots.at(i).HasCityAttributes())
-            cities.plots.at(i).SetDomainValid(4, true);
+        if (district->IsInternalOnly() && wonder != -1) {
+            const auto* row = building_extension(wonder);
+            if (row && row->IsCanalWonder()) navigable();
+        }
+        if (district->IsInternalOnly() && rules.IsWonderComplete(state)) {
+            const auto* row = building_extension(state.GetWonderType());
+            if (row && row->IsBridge() && tile.HasCityAttributes()) tile.SetDomainValid(4, true);
+        }
     }
+
+    auto* state = OwnedState(game);
+    auto* trade = game.components ? GameCore::Trade::Manager::Edit(*game.components) : nullptr;
+    if (!state || !trade) throw std::logic_error("yield monitor requires game and trade owners");
+    state->yield_monitor = std::make_unique<YieldMonitor::Context>(
+        GameCore::YieldMonitor::Instance{rules, *trade, state->processor});
+    YieldMonitor::EditInstance(*state->yield_monitor).Initialize();
 }
 
 void post_load(GameStream& stream) {
     auto& game = stream.game;
     game.InitializeLocalPlayer();
     restore_plots(stream);
-    if (stream.monitor) YieldMonitor::EditInstance(*stream.monitor).Initialize();
-    else stream.run(RestoreStep::yield_monitor);
     auto* tech = game.components ? GameCore::Game::Techs::Edit(*game.components) : nullptr;
     if (!tech && game.graphs) tech = &game.graphs->techs;
     if (tech) tech->InitializePostLoad();

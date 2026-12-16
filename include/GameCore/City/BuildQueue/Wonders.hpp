@@ -60,7 +60,7 @@ struct World {
     std::function<bool(Id recipient, Id owner)> has_met{};
     std::function<void(WonderNotice, Id recipient, WorkerCityID city, Id building, Id plot, Id amount)> notify{};
     std::function<bool(const Plot&, const Plot& connection, bool)> can_connect_canal{};
-    void MarkAdjacentCitiesNavigable(const Plot& site);
+    void MarkAdjacentCitiesNavigable(const Plot& site) const;
     void RemoveWonderFromCities(Id building, WorkerCityID winner);
     void VisitCanalConnections(GameCore::City::BuildQueue&, const Plot& site,
         const std::function<void(GameCore::City::Districts&, Id, const Plot&)>& visit) const;
