@@ -490,8 +490,7 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     return out;
 }
 
-namespace {
-void restore_plots(GameStream& stream) {
+void RestorePlots(GameStream& stream) {
     auto& game = stream.game;
     auto* map = game.EditMap();
     if (!map) {
@@ -553,10 +552,11 @@ void restore_plots(GameStream& stream) {
     YieldMonitor::EditInstance(*state->yield_monitor).Initialize();
 }
 
+namespace {
 void post_load(GameStream& stream) {
     auto& game = stream.game;
     game.InitializeLocalPlayer();
-    restore_plots(stream);
+    RestorePlots(stream);
     auto* tech = game.components ? GameCore::Game::Techs::Edit(*game.components) : nullptr;
     if (!tech && game.graphs) tech = &game.graphs->techs;
     if (tech) tech->InitializePostLoad();

@@ -49,6 +49,18 @@
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
+#include "GameCore/Definition/Adjacency_YieldChange.hpp"
+#include "GameCore/Definition/Adjacent_AppealYieldChange.hpp"
+#include "GameCore/Definition/Building_CitizenYieldChange.hpp"
+#include "GameCore/Definition/District_Adjacency.hpp"
+#include "GameCore/Definition/District_CitizenYieldChange.hpp"
+#include "GameCore/Definition/DistrictReplace.hpp"
+#include "GameCore/Definition/Feature_YieldChange.hpp"
+#include "GameCore/Definition/Improvement_Adjacency.hpp"
+#include "GameCore/Definition/Improvement_BonusYieldChange.hpp"
+#include "GameCore/Definition/Improvement_YieldChange.hpp"
+#include "GameCore/Definition/Resource_Condition.hpp"
+#include "GameCore/Definition/Terrain_YieldChange.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
@@ -3647,6 +3659,128 @@ void participant_objects(MapHost& f, DistrictConstruction::World& sites, const s
           !collect("COLLECTION_TEAM_UNITS", 337).empty(), "live player, city and unit collections");
 }
 
+// Use the already resolved XP2 repository. The plot and production views
+// retain its collection indices, including definitions absent from the map.
+void stock_plot_rules(const GameCore::Definition::Repository& repo, GameCore::AI::ValueManager& defs,
+                      std::vector<BuildingDefinition>& buildings, std::vector<ZoningDefinition>& zones) {
+    const auto index = [](const auto* row) { return row ? Id(row->GetCollectionIndex()) : -1; };
+    const auto copy = [](auto& view, const auto& rows) {
+        view.clear();
+        view.reserve(rows.GetCount());
+        for (const auto& row : rows) view.emplace_back(*row);
+    };
+    defs = GameCore::AI::ValueManager{};
+    for (const auto& row : repo.GetGreatPersonClassDefinitions())
+        defs.great_person_classes.push_back(Id(row->GetCollectionIndex()));
+    copy(defs.terrains, repo.GetTerrainDefinitions());
+    copy(defs.features, repo.GetFeatureDefinitions());
+    copy(defs.resources, repo.GetResourceDefinitions());
+    copy(defs.terrain_changes, repo.GetTerrain_YieldChangeDefinitions());
+    copy(defs.feature_changes, repo.GetFeature_YieldChangeDefinitions());
+    defs.terrain_class_count = repo.GetTerrainClassDefinitions().GetCount();
+    for (const auto& row : repo.GetYieldDefinitions())
+        defs.yields.push_back({row->GetTypeHash(), row->GetDefaultValue()});
+    for (const auto& row : repo.GetResource_ConditionDefinitions())
+        defs.conditions.emplace_back(PlotYield::Condition{row->GetResourceTypeHash(), row->IsUnlocksFromEffect()});
+    for (const auto& row : repo.GetDistrict_XP2Definitions())
+        defs.district_xp2.push_back({row->GetDistrictTypeHash(), row->IsPreventsDrought()});
+    for (const auto& row : repo.GetImprovement_XP2Definitions())
+        defs.improvement_xp2.push_back({row->GetImprovementTypeHash(), row->IsPreventsDrought()});
+
+    for (const auto& row : repo.GetAdjacency_YieldChangeDefinitions()) {
+        auto& rule = defs.adjacency.emplace_back();
+        rule.id = row->GetID();
+        rule.change = {index(row->GetYieldTypeReference()), row->GetYieldChange()};
+        rule.tiles_required = row->GetTilesRequired();
+        rule.civic = index(row->GetPrereqCivicReference());
+        rule.obsolete_civic = index(row->GetObsoleteCivicReference());
+        rule.tech = index(row->GetPrereqTechReference());
+        rule.obsolete_tech = index(row->GetObsoleteTechReference());
+        rule.self = row->IsSelf();
+        rule.river = row->IsAdjacentRiver();
+        rule.sea_resource = row->IsAdjacentSeaResource();
+        rule.resource = row->IsAdjacentResource();
+        rule.resource_class = row->GetAdjacentResourceClass();
+        rule.wonder = row->IsAdjacentWonder();
+        rule.other_district = row->IsOtherDistrictAdjacent();
+        rule.natural_wonder = row->IsAdjacentNaturalWonder();
+        rule.feature = index(row->GetFeatureReference());
+        rule.improvement = index(row->GetImprovementReference());
+        rule.terrain = index(row->GetTerrainReference());
+        rule.district = index(row->GetDistrictReference());
+    }
+    for (const auto& row : repo.GetImprovementDefinitions()) {
+        auto& view = defs.improvements.emplace_back();
+        view.hash = row->GetTypeHash();
+        view.appeal = row->m_Appeal;
+        view.appeal_yield = row->GetYieldFromAppealHash();
+        view.appeal_percent = row->GetYieldFromAppealPercent();
+        view.goody = row->m_Goody;
+        view.goody_notify = row->IsGoodyNotify();
+        for (const auto* change : row->GetYieldChanges())
+            view.changes.push_back({index(change->GetYieldReference()), change->GetYieldChange()});
+        for (const auto* bonus : row->GetBonusYieldChanges())
+            view.bonuses.emplace_back(PlotYield::Bonus{{index(bonus->GetYieldReference()), bonus->GetBonusYieldChange()},
+                index(bonus->GetPrereqTechReference()), index(bonus->GetPrereqCivicReference())});
+        for (const auto* link : row->GetAdjacencyYieldChanges()) {
+            const auto* rule = link->GetYieldChangeReference();
+            view.adjacency.push_back({rule ? Id(rule->m_CollectionIndex) : -1, MakeHash(link->GetYieldChangeId())});
+        }
+    }
+    const auto citizens = [](auto& view, const auto& row) {
+        for (const auto* change : row.GetCitizenYieldChangesReference())
+            view.citizens.emplace_back(PlotYield::NamedChange{change->GetYieldTypeHash(), change->GetYieldChange()});
+    };
+    for (const auto& row : repo.GetDistrictDefinitions()) {
+        auto& view = defs.districts.emplace_back();
+        auto& zone = zones.emplace_back();
+        zone.hash = view.hash = row->GetTypeHash();
+        zone.internal = view.internal_only = row->IsInternalOnly();
+        view.appeal = row->m_Appeal;
+        citizens(view, *row);
+        for (const auto* link : row->GetAdjacencyYieldChanges()) {
+            const auto* rule = link->GetYieldChangeReference();
+            view.adjacency.push_back(rule ? Id(rule->m_CollectionIndex) : -1);
+        }
+        for (const auto* change : row->GetAdjacencyAppealYieldChanges())
+            view.adjacent.push_back({{index(change->GetYieldReference()), change->GetYieldChange()},
+                change->GetMinimumValue(), change->GetMaximumValue(), change->GetBuildingTypeHash(), change->IsUnimproved()});
+        for (const auto* link : row->GetReplacedByCollection())
+            view.replaced_by.push_back(index(link->GetReplacementDistrictReference()));
+        zone.type = row->GetDistrictType();
+        zone.cost = row->GetCost();
+        zone.requires_placement = row->IsRequiresPlacement();
+        zone.requires_population = row->IsRequiresPopulation();
+        zone.one_per_city = row->IsOnePerCity();
+        zone.city_center = row->IsCityCenter();
+        zone.military_domain = row->GetMilitaryDomain();
+        zone.hit_points = row->GetHitPoints();
+        zone.technology = index(row->GetPrereqTechReference());
+        zone.civic = index(row->GetPrereqCivicReference());
+        if (const auto* xp2 = repo.GetDistrict_XP2Definitions().Find(zone.hash)) {
+            zone.canal = xp2->IsCanal();
+            zone.one_per_river = xp2->IsOnePerRiver();
+        }
+    }
+    for (const auto& row : repo.GetBuildingDefinitions()) {
+        auto& view = defs.buildings.emplace_back();
+        auto& building = buildings.emplace_back();
+        building.rules.type_hash = view.hash = row->GetTypeHash();
+        citizens(view, *row);
+        building.rules.cost = row->GetCost();
+        building.rules.wonder = row->IsIsWonder();
+        building.rules.prerequisite_district = index(row->GetPrereqDistrictReference());
+        building.internal = row->IsInternalOnly();
+        building.capital = row->IsCapital();
+        building.requires_placement = row->IsRequiresPlacement();
+        building.technology = index(row->GetPrereqTechReference());
+        building.civic = index(row->GetPrereqCivicReference());
+        building.outer_defense_hp = row->GetOuterDefenseHitPoints().value_or(0);
+        building.outer_defense_strength = row->GetOuterDefenseStrength();
+        if (const auto* xp2 = repo.GetBuilding_XP2Definitions().Find(view.hash)) building.BindXP2(*xp2);
+    }
+}
+
 void player_prefix(const char* path) {
     sqlite3* raw{};
     const int status = sqlite3_open_v2(path, &raw, 1, nullptr);
@@ -3718,12 +3852,33 @@ void player_prefix(const char* path) {
     slots.manager.resolutions = resolutions;
 
     auto& world = f.services->cities_world;
-    std::vector<BuildingDefinition> rows(buildings.size());
+    std::vector<BuildingDefinition> rows;
+    std::vector<ZoningDefinition> zones;
+    const auto& repo = *f.session.m_pkDefinitions;
+    stock_plot_rules(repo, f.defs, rows, zones);
+    f.session.indices.Initialize(f.defs);
+    f.yields.cities.clear();
+    f.yields.techs = &graphs.techs;
+    f.yields.culture = &graphs.culture;
+    catalog.continents = continents;
+    catalog.buildings = {buildings};
+    const auto ordered = [](const auto& view, const auto& keys) {
+        return std::ranges::equal(view, keys, {}, [](const auto& row) { return row.hash; });
+    };
+    check(ordered(f.defs.terrains, terrains) && ordered(f.defs.features, features) &&
+          ordered(f.defs.resources, resources) && ordered(f.defs.improvements, improvements) &&
+          ordered(f.defs.yields, yields) && ordered(f.defs.buildings, buildings) &&
+          ordered(f.defs.districts, districts) && ordered(zones, districts),
+          "plot, zoning and production definitions match SQLite row order");
+    check(f.defs.terrain_changes.size() == 15 && f.defs.feature_changes.size() == 28 &&
+          f.defs.adjacency.size() == 95 && zones.at(24).canal && zones.at(13).internal &&
+          rows.at(107).rules.wonder && rows.at(108).rules.wonder &&
+          repo.GetBuilding_XP2Definitions().Find(buildings.at(107))->IsCanalWonder() &&
+          repo.GetBuilding_XP2Definitions().Find(buildings.at(108))->IsBridge(),
+          "stock XP2 yield changes, canal and bridge definitions");
     Tourism::Rules tourism{f.services->placement};
     CityStream city{{f.map, {buildings}, {units}, {districts}, {projects}, features}, yields, terrains, resources,
                     improvements, religions, eras, classes, happiness, loyalty};
-    std::vector<ZoningDefinition> zones;
-    install(zones, districts);
     DistrictConstruction::World sites{f.services->land, zones};
     auto& sessions = f.services->sessions;
     Contact::Manager contacts{game, slots.relations, sessions, 5};
@@ -3802,7 +3957,8 @@ void player_prefix(const char* path) {
     unit.espionage = [&](const auto& value) -> auto& { return children.at(&value).espionage; };
     std::vector<TrainingDefinition> training_definitions(units.size());
     auto& people = *GameCore::Game::GreatPeople::Edit(f.owner);
-    people.LoadIndividuals(f.session.m_pkDefinitions->GetGreatPersonIndividualDefinitions());
+    people.LoadIndividuals(repo.GetGreatPersonIndividualDefinitions());
+    f.yields.great_people = &people.past;
     people.classes.resize(classes.size());
     people.yield_count = yields.size();
     std::vector<Stats::UnitDefinition> kinds(units.size());
@@ -3933,6 +4089,7 @@ void player_prefix(const char* path) {
                           game.IsBarbarian(id) ? Influence::Kind::barbarian : Influence::Kind::free_cities;
             orders.yield_per_given_token.resize(yields.size());
             p.stock.Initialize(player, p.viewer);
+            p.viewer.terrain_work_source = &player.terrain_work_impassable;
             auto& congress = *GameCore::Player::Congress::Edit(*f.owner.ActiveManager(), id);
             auto& live = p.stats.emplace(p.grant.treasury, congress, std::span<const Stats::Unit>{},
                                         std::span<const CityYields* const>{}, kinds, yields.size(), projects.size());
@@ -4121,6 +4278,11 @@ void player_prefix(const char* path) {
               game.PlayerCount() == roster.size() && std::ranges::equal(roster, game.allocation) &&
               std::ranges::equal(roster, game.lists.ever_alive) && game.lists.alive.size() == 35 &&
               game.IsFreeCities(62) && game.IsBarbarian(63), "partial restore cursor, allocation and levels");
+        const auto& canal = f.yields.plots.at(4491);
+        check(canal.owner == 10 && canal.city_id == 2097157 && canal.wonder == 107 &&
+              canal.terrain == 4 && canal.GetDistrictType() == 13 &&
+              buildings.at(canal.wonder) == MakeHash("BUILDING_PANAMA_CANAL") &&
+              f.yields.cities.size() == 245, "stock Panama Canal plot, district and city owners");
         auto& player = *game.GetPlayer(0);
         check(player.GetTreasury() == &first.grant.treasury && player.GetReligion() == &first.grant.religion &&
               player.GetDiplomacy() == &first.contact && player.GetStats() == &*first.stats &&
@@ -4343,6 +4505,21 @@ void player_prefix(const char* path) {
                   "second graph write retains all edges");
         }
         if (pass) {
+            // Exercise the plot portion of Game::Read separately after both writes.
+            game.InitializeLocalPlayer();
+            RestorePlots(f.body);
+            const auto& monitor = f.state->yield_monitor->monitor;
+            check(&monitor.terrain == &f.yields && &monitor.turns == &f.state->processor &&
+                  &monitor.trade == &routes && monitor.bindings.size() == 4 &&
+                  monitor.plot_yields.size() == 6996 &&
+                  monitor.plot_yields.at(4027) == std::vector<Id>{2,0,0,0,0,0} &&
+                  monitor.plot_yields.at(5087) == std::vector<Id>{1,2,0,0,0,0} &&
+                  monitor.plot_yields.at(2283) == std::vector<Id>{1,0,1,0,0,0} &&
+                  monitor.plot_yields.at(2287) == std::vector<Id>{1,0,0,0,0,0} &&
+                  monitor.plot_yields.at(4491) == std::vector<Id>(6) &&
+                  f.services->placement.plots.at(4491).AreAllDomainsValid(1),
+                  "stock grass, plains hills, coast, ocean and Panama Canal post-load");
+
             // Separate participant fixup check after both archived round trips.
             // The prefix does not reach the game's full post-load sequence.
             for (Id id : roster) InitializePlayerAIPostLoad(*game.GetPlayer(id));

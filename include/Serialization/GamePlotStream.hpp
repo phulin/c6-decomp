@@ -14,6 +14,11 @@ struct NuclearReactors;
 }
 }
 
+namespace Simulation::Initialization {
+struct GameStream;
+void RestorePlots(GameStream&);
+}
+
 namespace Serialization {
 
 OStream& operator<<(OStream&, const GameCore::Game::ParkData&);
