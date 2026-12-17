@@ -156,6 +156,7 @@ cpp_checks!(game_effects_objects_combat_results);
 cpp_checks!(game_effects_objects_unit_death);
 cpp_checks!(combat_collections);
 cpp_checks!(combat_results);
+cpp_checks!(path_cache, map_analysis, great_work_combo_info, deal_item_eval);
 cpp_checks!(combat_requirements);
 cpp_checks!(modifier_object_queries);
 cpp_checks!(modifier_system);

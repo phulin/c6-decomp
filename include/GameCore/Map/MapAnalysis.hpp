@@ -41,6 +41,8 @@ struct RegionCell {
     RegionCell& operator=(const RegionCell&) = default;
     RegionCell(RegionCell&&) noexcept;
     RegionCell& operator=(RegionCell&&) noexcept;
+    // Linux XP2 RVA 0x2cf4d90
+    ~RegionCell() = default;
     void Set(Simulation::Regions::Center, Simulation::Regions::Int radius, Simulation::Regions::Id face);
     void AddFace(Simulation::Regions::Id);
     void LinkTo(Simulation::Regions::Id);
@@ -59,8 +61,6 @@ struct RegionCell {
     [[nodiscard]] bool HasBeenPruned() const;
 
 public:
-    // XP2 declaration 0x2cf4d90
-    void Destruct();
     // XP2 declaration 0x2cf4ec0
     void Log(GameCore::Interfaces::ILogFile1 * log);
 };
@@ -119,6 +119,8 @@ struct MergeRegion {
     MergeRegion& operator=(const MergeRegion&) = default;
     MergeRegion(MergeRegion&&) noexcept;
     MergeRegion& operator=(MergeRegion&&) noexcept;
+    // Linux XP2 RVA 0x2cfc370
+    ~MergeRegion() = default;
     MergeRegion(Verts, MergeRegion& left, MergeRegion& right);
     bool MakeTriangle(Verts, MergeRegion& left, MergeRegion& right);
     void PruneUnitFaces(Verts);
@@ -129,8 +131,6 @@ struct MergeRegion {
 public:
     // XP2 declaration 0x2cf3c50
     void LogRegion();
-    // XP2 declaration 0x2cfc370
-    void Destruct();
 };
 
 struct MapAnalysis {
@@ -140,23 +140,21 @@ struct MapAnalysis {
         Simulation::Regions::Int chain = -1;
         bool marked = false;
         Line() = default;
+        // Linux XP2 RVA 0x2d006d0
+        Line(const Line&) = default;
+        // Linux XP2 RVA 0x2d00840
+        Line(Line&&) noexcept = default;
+        Line& operator=(const Line&) = default;
+        Line& operator=(Line&&) noexcept = default;
         Line(Simulation::PlotCoord a, Simulation::PlotCoord b);
         Line(const GameCore::Map::Region::Builder&, const IInstance::Plot&, const IInstance::Plot&, Simulation::Regions::Id, Simulation::Regions::Id);
         bool operator==(const Line&) const;
-
-    public:
-        // XP2 declaration 0x2d006d0
-        static void Construct(const MapAnalysis::Line &);
-        // XP2 declaration 0x2d00840
-        static void Construct(MapAnalysis::Line &&);
     };
     struct Chain {
         std::vector<std::vector<const Line*>> branches{};
+        // Linux XP2 RVA 0x2cfebe0
+        ~Chain() = default;
         bool InChain(const Line*) const;
-
-    public:
-        // XP2 declaration 0x2cfebe0
-        void Destruct();
     };
 
     bool initialized = false;
@@ -171,6 +169,12 @@ struct MapAnalysis {
     bool graph_log_available = false;
 
     MapAnalysis();
+    MapAnalysis(const MapAnalysis&) = default;
+    MapAnalysis(MapAnalysis&&) noexcept = default;
+    MapAnalysis& operator=(const MapAnalysis&) = default;
+    MapAnalysis& operator=(MapAnalysis&&) noexcept = default;
+    // Linux XP2 RVA 0x2cf5560
+    ~MapAnalysis() = default;
     void Initialize();
     void Uninitialize();
     [[nodiscard]] const std::vector<Simulation::PlotCoord>& GetChokePoints() const;
@@ -199,8 +203,6 @@ struct MapAnalysis {
     void MarkMapCells(const GameCore::Map::Region::Builder&, Simulation::PlotCoord a, Simulation::PlotCoord b);
 
 public:
-    // XP2 declaration 0x2cf5560
-    void Destruct();
     // XP2 declaration 0x2cf7a30
     void LogRegions();
 };

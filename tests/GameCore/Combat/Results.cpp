@@ -221,6 +221,84 @@ void outcome() {
           !r.anti_air.hit.GetDamageTo() && r.interceptor.hit.GetEra() == -1 && !r.damage_member_count &&
           r.damage_members[0].GetDamageTo() == 99, "clear disables retaliation and preserves inactive damage slots");
 }
+
+void lifetimes() {
+    GameCore::Combat::Member member;
+    const ComponentID unit_id{PlayerTypes(1), 42, ComponentID::UNIT};
+    const PlotCoord loc{12, -3};
+    member.SetID(&unit_id);
+    member.SetID(static_cast<const ComponentID*>(nullptr));
+    member.SetLocation(&loc);
+    member.SetLocation(static_cast<const PlotCoord*>(nullptr));
+    check(member.GetID() == unit_id && member.GetLocation() == loc,
+          "pointer SetID and SetLocation copy non-null inputs and ignore null");
+
+    GameCore::Combat::Member::PreviewText preview(GameCore::Combat::Member::TERRAIN);
+    preview.aTextStrings.push_back(Localization::Lookup("LOC_TEST_TERRAIN"));
+    GameCore::Combat::Member::PreviewText preview_copy(preview);
+    check(preview_copy.eType == GameCore::Combat::Member::TERRAIN &&
+          preview_copy.aTextStrings.size() == 1,
+          "PreviewText copy constructor duplicates type and strings");
+    GameCore::Combat::Member::PreviewText preview_assigned(GameCore::Combat::Member::MODIFIER);
+    preview_assigned = preview_copy;
+    check(preview_assigned.eType == GameCore::Combat::Member::TERRAIN &&
+          preview_assigned.aTextStrings.size() == 1,
+          "PreviewText copy assignment copies type and strings");
+    preview_copy.aTextStrings.clear();
+    check(preview_assigned.aTextStrings.size() == 1,
+          "PreviewText owns independent string vector");
+
+    member.preview_text.push_back(preview_assigned);
+    member.SetDamageTo(15);
+    GameCore::Combat::Member member_assigned;
+    member_assigned = member;
+    check(member_assigned.GetID() == unit_id && member_assigned.GetLocation() == loc &&
+          member_assigned.GetDamageTo() == 15 && member_assigned.preview_text.size() == 1 &&
+          member_assigned.preview_text.front().eType == GameCore::Combat::Member::TERRAIN &&
+          member_assigned.preview_text.front().aTextStrings.size() == 1,
+          "Member copy assignment copies scalars and preview text list");
+    member.preview_text.clear();
+    check(member_assigned.preview_text.size() == 1,
+          "Member owns independent preview text list");
+
+    GameCore::Combat::Results src;
+    src.SetLocation(PlotCoord{3, 4});
+    src.SetAltSourceLocation(PlotCoord{1, 2});
+    src.SetType(Type::ranged);
+    src.SetDefenseType(0x11223344);
+    src.SetAttackerAdvances(true);
+    src.SetDefenderRetaliates(false);
+    src.SetDefenderCaptured(true);
+    src.SetLocationIsPillaged(true);
+    src.wmd = 0x55667788;
+    src.wmd_strike_range = 2;
+    src.wmd_status = WMDStatus::deployed;
+    src.visualize = true;
+    src.attacker_advanced_vis = true;
+    src.attack = member_assigned;
+    src.damage_members[0].SetDamageTo(25);
+    src.damage_members[1].SetDamageTo(35);
+    src.damage_members[2].SetDamageTo(99);
+    src.SetDamageMemberCount(2);
+
+    GameCore::Combat::Results dst;
+    dst.damage_members[2].SetDamageTo(77);
+    dst = src;
+    check(dst.GetLocation() == PlotCoord{3, 4} && dst.GetAltSourceLocation() == PlotCoord{1, 2} &&
+          dst.GetType() == Type::ranged && dst.GetDefenseType() == 0x11223344 &&
+          dst.GetAttackerAdvances() && !dst.GetDefenderRetaliates() && dst.captured &&
+          dst.GetLocationIsPillaged() && dst.wmd == 0x55667788 && dst.wmd_strike_range == 2 &&
+          dst.wmd_status == WMDStatus::deployed && dst.visualize && dst.attacker_advanced_vis &&
+          dst.attack.GetID() == unit_id && dst.attack.preview_text.size() == 1 &&
+          dst.damage_member_count == 2 && dst.damage_members[0].GetDamageTo() == 25 &&
+          dst.damage_members[1].GetDamageTo() == 35 && dst.damage_members[2].GetDamageTo() == 77,
+          "Results operator= copies active damage members and preserves inactive slots");
+
+    GameCore::Combat::Results moved(std::move(dst));
+    check(moved.attack.GetID() == unit_id && moved.damage_member_count == 2 &&
+          moved.damage_members[1].GetDamageTo() == 35,
+          "Results move construction transfers state");
+}
 } // namespace
 
 int main() {
@@ -230,26 +308,18 @@ int main() {
         slots();
         outcome();
         member_names();
+        lifetimes();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
     }
 }
 
-// XP2 test 0x2168350 Member::~Member
 // XP2 test 0x26acd50 Member::AddPreviewText
 // XP2 test 0x26acdf0 Member::FindPreviewText
 // XP2 test 0x28e27e0 Member::Write
 // XP2 test 0x28e2cd0 Member::Read
-// XP2 test 0x28e3d10 Member::SetID
-// XP2 test 0x28e3d20 Member::SetLocation
-// XP2 test 0x28e3da0 Member::operator=
-// XP2 test 0x21683e0 PreviewText::~PreviewText
-// XP2 test 0x26aceb0 PreviewText::PreviewText
-// XP2 test 0x26ad350 PreviewText::PreviewText
-// XP2 test 0x28e40a0 PreviewText::operator=
 
-// XP2 test 0x21678e0 Results::~Results
 // XP2 test 0x26acd10 Results::AddPreviewText
 // XP2 test 0x28e0480 Results::SetWMDType
 // XP2 test 0x28e0510 Results::GetWMDType
@@ -257,7 +327,6 @@ int main() {
 // XP2 test 0x28e07f0 Results::SetAttackerAdvancedVisualization
 // XP2 test 0x28e09c0 Results::GetAttackerAdvancedVisualization
 // XP2 test 0x28e0a30 Results::GetWMDStatus
-// XP2 test 0x28e3000 Results::operator=
 // XP2 test 0x28e3350 Results::Write
 // XP2 test 0x28e3660 Results::Read
 // XP2 test 0x28e3e20 Results::SetWMDStrikeRange

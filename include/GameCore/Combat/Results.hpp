@@ -7,6 +7,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Combat/Manager.hpp"
 
+#include <EASTL/list.h>
 #include <EASTL/vector.h>
 #include <array>
 
@@ -40,6 +41,13 @@ namespace GameCore::Combat {
 // accessors store whole points and expose the signed low word of each statistic.
 struct Member : Simulation::Combat::MemberDamage {
     Member();
+    Member(const Member&) = default;
+    Member(Member&&) noexcept = default;
+    // Linux XP2 RVA 0x28e3da0
+    Member& operator=(const Member&) = default;
+    Member& operator=(Member&&) noexcept = default;
+    // Linux XP2 RVA 0x2168350
+    ~Member() = default;
     void Clear();
 
     [[nodiscard]] bool IsValid() const;
@@ -50,7 +58,9 @@ struct Member : Simulation::Combat::MemberDamage {
     [[nodiscard]] GameCore::Player::ComponentID GetUnitID() const;
     [[nodiscard]] GameCore::Player::ComponentID GetDistrictID() const;
     void SetID(const GameCore::Player::ComponentID&);
+    void SetID(const GameCore::Player::ComponentID* pid);
     void SetLocation(const Simulation::PlotCoord&);
+    void SetLocation(const GameCore::PlotCoord* pkLocation);
     [[nodiscard]] const Simulation::PlotCoord& GetLocation() const;
     [[nodiscard]] Simulation::RangedOperations::Hash GetCombatSubType() const;
     void SetCombatSubType(Simulation::RangedOperations::Hash);
@@ -96,9 +106,28 @@ public:
         TERRAIN, MODIFIER, PROMOTION, OPPONENT, ASSIST,
         HEALTH, DEFENSES, INTERCEPTOR, ANTI_AIR, RESOURCES
     };
-    class PreviewText;
-    // XP2 declaration 0x2168350
-    void Destruct();
+    class PreviewText {
+    public:
+        using StringArray = eastl::vector<Localization::String>;
+
+        PreviewText() = default;
+        // Linux XP2 RVA 0x26aceb0
+        PreviewText(PreviewTextType eTypeIn) : eType(eTypeIn) {}
+        // Linux XP2 RVA 0x26ad350
+        PreviewText(const PreviewText&) = default;
+        PreviewText(PreviewText&&) noexcept = default;
+        // Linux XP2 RVA 0x28e40a0
+        PreviewText& operator=(const PreviewText&) = default;
+        PreviewText& operator=(PreviewText&&) noexcept = default;
+        // Linux XP2 RVA 0x21683e0
+        ~PreviewText() = default;
+
+        PreviewTextType eType = TERRAIN;  // 0x0
+        StringArray aTextStrings{};  // 0x8
+    };
+    using PreviewTextList = eastl::list<PreviewText>;
+    PreviewTextList preview_text{};
+
     // XP2 declaration 0x26acd50
     // DWARF: void AddPreviewText(GameCore::Combat::Member::PreviewTextType eType, const Localization::String & str);
     void AddPreviewText(Member::PreviewTextType eType, const Localization::String & str);
@@ -111,12 +140,6 @@ public:
     // XP2 declaration 0x28e2cd0
     // DWARF: bool Read(const Data::TypedVariantMap & kFrom);
     bool Read(const ::Data::TypedVariantMap & kFrom);
-    // XP2 declaration 0x28e3d10
-    void SetID(const GameCore::Player::ComponentID * pid);
-    // XP2 declaration 0x28e3d20
-    void SetLocation(const GameCore::PlotCoord * pkLocation);
-    // XP2 declaration 0x28e3da0
-    GameCore::Combat::Member & Assign(const GameCore::Combat::Member &);
 };
 
 } // namespace GameCore::Combat
@@ -135,6 +158,12 @@ namespace GameCore::Combat {
 
 struct Results {
     Results();
+    Results(const Results&) = default;
+    Results(Results&&) noexcept = default;
+    Results& operator=(const Results& rhs);
+    Results& operator=(Results&&) noexcept = default;
+    // Linux XP2 RVA 0x21678e0
+    ~Results() = default;
     Results(Simulation::RangedOperations::Actor* source, Simulation::RangedOperations::Actor* target, Simulation::RangedOperations::District* site = nullptr,
             Simulation::PlotCoord plot = Simulation::PlotCoord::Default(), Simulation::RangedOperations::Type kind = Simulation::RangedOperations::Type::none);
 
@@ -149,7 +178,9 @@ struct Results {
     bool individual_placement = false;
     bool district_major = false;
     Simulation::RangedOperations::Hash wmd = UINT32_MAX;
+    Simulation::RangedOperations::Id wmd_strike_range = 0;
     Simulation::RangedOperations::WMDStatus wmd_status = Simulation::RangedOperations::WMDStatus::none;
+    bool visualize = false, attacker_advanced_vis = false;
     bool execution = true;
 
     Member attack{}, defense{};
@@ -217,8 +248,6 @@ struct Results {
     const char* GetMemberTypeName(Simulation::RangedOperations::Slot slot, const Simulation::DistrictConstruction::World& sites) const;
 
 public:
-    // XP2 declaration 0x21678e0
-    void Destruct();
     // XP2 declaration 0x26acd10
     // DWARF: void AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, GameCore::Combat::Member::PreviewTextType eType, const Localization::String & str);
     void AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, Member::PreviewTextType eType, const Localization::String & str);
@@ -234,8 +263,6 @@ public:
     bool GetAttackerAdvancedVisualization() const;
     // XP2 declaration 0x28e0a30
     GameCore::WMDStatus GetWMDStatus() const;
-    // XP2 declaration 0x28e3000
-    GameCore::Combat::Results & Assign(const GameCore::Combat::Results & rhs);
     // XP2 declaration 0x28e3350
     // DWARF: void Write(Data::TypedVariantMap & kTo);
     void Write(::Data::TypedVariantMap & kTo);
@@ -246,24 +273,6 @@ public:
     void SetWMDStrikeRange(int iRange);
     // XP2 declaration 0x28e3e30
     void SetWMDStatus(GameCore::WMDStatus eWMDStatus);
-};
-
-class Member::PreviewText {
-public:
-    using StringArray = eastl::vector<Localization::String>;
-
-    // XP2 declaration 0x21683e0
-    ~PreviewText();
-    // XP2 declaration 0x26aceb0
-    // DWARF: PreviewText(GameCore::Combat::Member::PreviewTextType eTypeIn);
-    PreviewText(PreviewTextType eTypeIn);
-    // XP2 declaration 0x26ad350
-    PreviewText(const Member::PreviewText &);
-    // XP2 declaration 0x28e40a0
-    Member::PreviewText & Assign(const Member::PreviewText &);
-private:
-    PreviewTextType eType;  // 0x0
-    StringArray aTextStrings;  // 0x8
 };
 
 } // namespace GameCore::Combat

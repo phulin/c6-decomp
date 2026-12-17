@@ -903,29 +903,6 @@ void MapAnalysis::IdentifyChokePoints(const GameCore::Map::Region::Builder& b) {
     }
 }
 
-// XP2 pending 0x2cf5560
-void MapAnalysis::Destruct() {
-    /* XP2 assembly
-    0x2cf5560: push   rbx
-    0x2cf5561: mov    rbx,rdi
-    0x2cf5564: lea    rdi,[rbx+0xa8]
-    0x2cf556b: call   1f36040 <eastl::vector<GameCore::Map::RegionCell, eastl::allocator>::~vector()@plt>
-    0x2cf5570: lea    rdi,[rbx+0x88]
-    0x2cf5577: call   1e27400 <eastl::vector<GameCore::Map::MapAnalysis::ChokePointChain, eastl::allocator>::~vector()@plt>
-    0x2cf557c: lea    rdi,[rbx+0x68]
-    0x2cf5580: call   1e5aa70 <eastl::vector<GameCore::Map::MapAnalysis::ChokePointLine, eastl::allocator>::~vector()@plt>
-    0x2cf5585: lea    rdi,[rbx+0x48]
-    0x2cf5589: call   1ec3d20 <eastl::vector<GameCore::PlotCoord, eastl::allocator>::~vector()@plt>
-    0x2cf558e: lea    rdi,[rbx+0x28]
-    0x2cf5592: call   1ee1530 <eastl::vector<GameCore::Map::MergeRegion, eastl::allocator>::~vector()@plt>
-    0x2cf5597: add    rbx,0x8
-    0x2cf559b: mov    rdi,rbx
-    0x2cf559e: pop    rbx
-    0x2cf559f: jmp    1ec3d20 <eastl::vector<GameCore::PlotCoord, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2cf5560);
-}
-
 // XP2 pending 0x2cf7a30
 void MapAnalysis::LogRegions() {
     /* XP2 assembly
@@ -995,63 +972,6 @@ void MapAnalysis::LogRegions() {
     0x2cf7afb: ret
     */
     ::xp2::unimplemented(0x2cf7a30);
-}
-
-// XP2 pending 0x2cfebe0
-void MapAnalysis::Chain::Destruct() {
-    /* XP2 assembly
-    0x2cfebe0: add    rdi,0x8
-    0x2cfebe4: jmp    1f09080 <eastl::vector<eastl::vector<GameCore::Map::MapAnalysis::ChokePointLine const*, eastl::allocator>, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2cfebe0);
-}
-
-// XP2 pending 0x2d006d0
-void MapAnalysis::Line::Construct(const MapAnalysis::Line &) {
-    /* XP2 assembly
-    0x2d006d0: push   r14
-    0x2d006d2: push   rbx
-    0x2d006d3: push   rax
-    0x2d006d4: mov    rbx,rsi
-    0x2d006d7: mov    r14,rdi
-    0x2d006da: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2d006df: lea    rdi,[r14+0x8]
-    0x2d006e3: lea    rsi,[rbx+0x8]
-    0x2d006e7: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2d006ec: mov    rax,QWORD PTR [rbx+0x1d]
-    0x2d006f0: mov    QWORD PTR [r14+0x1d],rax
-    0x2d006f4: movups xmm0,XMMWORD PTR [rbx+0x10]
-    0x2d006f8: movups XMMWORD PTR [r14+0x10],xmm0
-    0x2d006fd: add    rsp,0x8
-    0x2d00701: pop    rbx
-    0x2d00702: pop    r14
-    0x2d00704: ret
-    */
-    ::xp2::unimplemented(0x2d006d0);
-}
-
-// XP2 pending 0x2d00840
-void MapAnalysis::Line::Construct(MapAnalysis::Line &&) {
-    /* XP2 assembly
-    0x2d00840: push   r14
-    0x2d00842: push   rbx
-    0x2d00843: push   rax
-    0x2d00844: mov    rbx,rsi
-    0x2d00847: mov    r14,rdi
-    0x2d0084a: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2d0084f: lea    rdi,[r14+0x8]
-    0x2d00853: lea    rsi,[rbx+0x8]
-    0x2d00857: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2d0085c: mov    rax,QWORD PTR [rbx+0x1d]
-    0x2d00860: mov    QWORD PTR [r14+0x1d],rax
-    0x2d00864: movups xmm0,XMMWORD PTR [rbx+0x10]
-    0x2d00868: movups XMMWORD PTR [r14+0x10],xmm0
-    0x2d0086d: add    rsp,0x8
-    0x2d00871: pop    rbx
-    0x2d00872: pop    r14
-    0x2d00874: ret
-    */
-    ::xp2::unimplemented(0x2d00840);
 }
 
 // XP2 pending 0x2cf3c50
@@ -1207,44 +1127,6 @@ void MergeRegion::LogRegion() {
     0x2cf3e65: ret
     */
     ::xp2::unimplemented(0x2cf3c50);
-}
-
-// XP2 pending 0x2cfc370
-void MergeRegion::Destruct() {
-    /* XP2 assembly
-    0x2cfc370: push   rbx
-    0x2cfc371: mov    rbx,rdi
-    0x2cfc374: lea    rdi,[rbx+0x88]
-    0x2cfc37b: call   1e5bbb0 <eastl::vector<GameCore::Map::MergeRegion::TempTri, eastl::allocator>::~vector()@plt>
-    0x2cfc380: lea    rdi,[rbx+0x68]
-    0x2cfc384: call   1ebc550 <eastl::vector<GameCore::Map::MergeRegion::Edge, eastl::allocator>::~vector()@plt>
-    0x2cfc389: lea    rdi,[rbx+0x48]
-    0x2cfc38d: call   1f17710 <eastl::vector<GameCore::Map::MergeRegion::Tri, eastl::allocator>::~vector()@plt>
-    0x2cfc392: lea    rdi,[rbx+0x28]
-    0x2cfc396: call   1ebc550 <eastl::vector<GameCore::Map::MergeRegion::Edge, eastl::allocator>::~vector()@plt>
-    0x2cfc39b: add    rbx,0x8
-    0x2cfc39f: mov    rdi,rbx
-    0x2cfc3a2: pop    rbx
-    0x2cfc3a3: jmp    1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2cfc370);
-}
-
-// XP2 pending 0x2cf4d90
-void RegionCell::Destruct() {
-    /* XP2 assembly
-    0x2cf4d90: push   rbx
-    0x2cf4d91: mov    rbx,rdi
-    0x2cf4d94: lea    rdi,[rbx+0x50]
-    0x2cf4d98: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2cf4d9d: lea    rdi,[rbx+0x30]
-    0x2cf4da1: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2cf4da6: add    rbx,0x10
-    0x2cf4daa: mov    rdi,rbx
-    0x2cf4dad: pop    rbx
-    0x2cf4dae: jmp    1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2cf4d90);
 }
 
 // XP2 pending 0x2cf4ec0

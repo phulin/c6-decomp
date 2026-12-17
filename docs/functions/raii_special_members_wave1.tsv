@@ -1,0 +1,35 @@
+rva	implementation	test	status	limits
+0x20542d0	GameCore::AI::GreatWorkComboInfo::GreatWorkComboInfo()	tests/GameCore/AI/GreatWorkComboInfo.cpp combo_lifetimes	implemented	Default member initializers match native scalar defaults (-1 indices/buildings, true theme flags, zero duplicate counts and scores) and empty Types::Vector storage.
+0x2059390	GameCore::AI::GreatWorkComboInfo::GreatWorkComboInfo(const GreatWorkComboInfo&)	tests/GameCore/AI/GreatWorkComboInfo.cpp combo_lifetimes	implemented	Memberwise copy of scalar fields and owned Types::Vector buffers.
+0x2059630	GameCore::AI::GreatWorkComboInfo::~GreatWorkComboInfo()	tests/GameCore/AI/GreatWorkComboInfo.cpp combo_lifetimes	implemented	Automatic reverse teardown of all five owned Types::Vector fields.
+0x205a5f0	GameCore::AI::GreatWorkComboInfo::GreatWorkComboInfo(GreatWorkComboInfo&&)	tests/GameCore/AI/GreatWorkComboInfo.cpp combo_lifetimes	implemented	Memberwise move of owned Types::Vector storage and scalar fields.
+0x205af70	GameCore::AI::GreatWorkComboInfo::operator=(const GreatWorkComboInfo&)	tests/GameCore/AI/GreatWorkComboInfo.cpp combo_lifetimes	implemented	Memberwise copy assignment of owned Types::Vector buffers and scalar fields.
+0x205b170	GameCore::AI::GreatWorkComboInfo::operator=(GreatWorkComboInfo&&)	tests/GameCore/AI/GreatWorkComboInfo.cpp combo_lifetimes	implemented	Memberwise move assignment of owned Types::Vector storage and scalar fields.
+0x206f3b0	GameCore::AI::DealItemEval::DealItemEval()	tests/GameCore/AI/DealItemEval.cpp deal_item_eval_lifetimes	implemented	Zero-initializes DealItemIndex, FixedPoint DealItemValue, and NumItems.
+0x206f570	GameCore::AI::DealItemEval::DealItemEval(int, GameCore::FixedPoint)	tests/GameCore/AI/DealItemEval.cpp deal_item_eval_lifetimes	implemented	Sets DealItemIndex, DealItemValue, and NumItems to 1.
+0x20835e0	GameCore::AI::DealItemEval::DealItemEval(DealItemEval&&)	tests/GameCore/AI/DealItemEval.cpp deal_item_eval_lifetimes	implemented	Memberwise move of all three scalar/FixedPoint fields.
+0x2083620	GameCore::AI::DealItemEval::operator=(const DealItemEval&)	tests/GameCore/AI/DealItemEval.cpp deal_item_eval_lifetimes	implemented	Memberwise copy assignment of all three fields.
+0x2083780	GameCore::AI::DealItemEval::DealItemEval(const DealItemEval&)	tests/GameCore/AI/DealItemEval.cpp deal_item_eval_lifetimes	implemented	Memberwise copy of all three fields.
+0x20837b0	GameCore::AI::DealItemEval::operator=(DealItemEval&&)	tests/GameCore/AI/DealItemEval.cpp deal_item_eval_lifetimes	implemented	Memberwise move assignment of all three fields.
+0x21678e0	GameCore::Combat::Results::~Results()	tests/GameCore/Combat/Results.cpp lifetimes	implemented	Automatic reverse teardown of damage_members[49..0] and the four combat slots.
+0x2168350	GameCore::Combat::Member::~Member()	tests/GameCore/Combat/Results.cpp lifetimes	implemented	Automatic teardown of owned preview_text EASTL list.
+0x21683e0	GameCore::Combat::Member::PreviewText::~PreviewText()	tests/GameCore/Combat/Results.cpp lifetimes	implemented	Automatic teardown of owned aTextStrings EASTL vector.
+0x26aceb0	GameCore::Combat::Member::PreviewText::PreviewText(PreviewTextType)	tests/GameCore/Combat/Results.cpp lifetimes	implemented	Initializes eType and default-constructs empty aTextStrings vector.
+0x26ad350	GameCore::Combat::Member::PreviewText::PreviewText(const PreviewText&)	tests/GameCore/Combat/Results.cpp lifetimes	implemented	Memberwise copy of eType and aTextStrings vector.
+0x26b0b90	GameCore::Pathfinder::ResultNode::operator=(const ResultNode&)	tests/GameCore/Pathfinder/PathCache.cpp result_node_lifetimes	implemented	Memberwise copy assignment of fixed-point/Q8 data, turn, flags, and coordinates.
+0x26b0da0	GameCore::Pathfinder::ResultNodeArray::ResultNodeArray()	tests/GameCore/Pathfinder/PathCache.cpp result_node_array_lifetimes	implemented	Default-constructs empty path storage and invalid cached location.
+0x26b17a0	GameCore::Pathfinder::ResultNode::ResultNode(ResultNode&&)	tests/GameCore/Pathfinder/PathCache.cpp result_node_lifetimes	implemented	Memberwise move construction of all ResultNode fields.
+0x28e3000	GameCore::Combat::Results::operator=(const Results&)	tests/GameCore/Combat/Results.cpp lifetimes	implemented	Copies result metadata, four combat slots, damage_member_count, and only active damage_members[0..count-1], preserving inactive slots.
+0x28e3d10	GameCore::Combat::Member::SetID(const GameCore::Player::ComponentID*)	tests/GameCore/Combat/Results.cpp lifetimes	implemented	Copies component ID when pointer is non-null; ignores nullptr.
+0x28e3d20	GameCore::Combat::Member::SetLocation(const GameCore::PlotCoord*)	tests/GameCore/Combat/Results.cpp lifetimes	implemented	Copies plot coordinates when pointer is non-null; ignores nullptr.
+0x28e3da0	GameCore::Combat::Member::operator=(const Member&)	tests/GameCore/Combat/Results.cpp lifetimes	implemented	Memberwise copy assignment of ComponentID, scalar combat fields, and owned preview_text list.
+0x28e40a0	GameCore::Combat::Member::PreviewText::operator=(const PreviewText&)	tests/GameCore/Combat/Results.cpp lifetimes	implemented	Memberwise copy assignment of eType and owned aTextStrings vector.
+0x29436d0	GameCore::Pathfinder::ResultNodeArray::operator=(ResultNodeArray&&)	tests/GameCore/Pathfinder/PathCache.cpp result_node_array_lifetimes	implemented	Memberwise move assignment of path storage and cached location.
+0x2c04f80	GameCore::Pathfinder::ResultNodeArray::ResultNodeArray(const ResultNodeArray&)	tests/GameCore/Pathfinder/PathCache.cpp result_node_array_lifetimes	implemented	Memberwise copy construction of path storage and cached location.
+0x2c05060	GameCore::Pathfinder::ResultNode::ResultNode(const ResultNode&)	tests/GameCore/Pathfinder/PathCache.cpp result_node_lifetimes	implemented	Memberwise copy construction of all ResultNode fields.
+0x2cf4d90	GameCore::Map::RegionCell::~RegionCell()	tests/GameCore/Map/MapAnalysis.cpp region_cell_and_merge_region_lifetimes	implemented	Automatic reverse teardown of pairs, links, and faces vectors.
+0x2cf5560	GameCore::Map::MapAnalysis::~MapAnalysis()	tests/GameCore/Map/MapAnalysis.cpp map_analysis_lifetimes	implemented	Automatic reverse teardown of graph, chains, lines, points, regions, and verts vectors.
+0x2cfc370	GameCore::Map::MergeRegion::~MergeRegion()	tests/GameCore/Map/MapAnalysis.cpp region_cell_and_merge_region_lifetimes	implemented	Automatic reverse teardown of joining, bridges, triangles, edges, and indices vectors.
+0x2cfebe0	GameCore::Map::MapAnalysis::Chain::~Chain()	tests/GameCore/Map/MapAnalysis.cpp map_analysis_lifetimes	implemented	Automatic teardown of owned branches vector while keeping aggregate initialization.
+0x2d006d0	GameCore::Map::MapAnalysis::Line::Line(const Line&)	tests/GameCore/Map/MapAnalysis.cpp map_analysis_lifetimes	implemented	Memberwise copy construction of endpoints, area/landmass IDs, chain index, and marked flag.
+0x2d00840	GameCore::Map::MapAnalysis::Line::Line(Line&&)	tests/GameCore/Map/MapAnalysis.cpp map_analysis_lifetimes	implemented	Memberwise move construction of all Line fields.

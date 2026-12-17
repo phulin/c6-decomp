@@ -1,10 +1,57 @@
 #include "GameCore/AI/DealItemEval.hpp"
 
+#include <iostream>
+#include <stdexcept>
+#include <utility>
+
+namespace {
+
+void check(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+void deal_item_eval_lifetimes() {
+    GameCore::AI::DealItemEval empty;
+    check(empty.DealItemIndex == 0 && empty.DealItemValue == GameCore::FixedPoint{0} &&
+          empty.NumItems == 0,
+          "default DealItemEval initializes all fields to zero");
+
+    const auto val = GameCore::FixedPoint::FromRaw(0x0380);
+    GameCore::AI::DealItemEval item(5, val);
+    check(item.DealItemIndex == 5 && item.DealItemValue == val && item.NumItems == 1,
+          "value constructor sets index, fixed-point value, and item count 1");
+
+    GameCore::AI::DealItemEval copied(item);
+    check(copied.DealItemIndex == 5 && copied.DealItemValue == val && copied.NumItems == 1,
+          "copy constructor preserves all fields");
+
+    GameCore::AI::DealItemEval moved(std::move(copied));
+    check(moved.DealItemIndex == 5 && moved.DealItemValue == val && moved.NumItems == 1,
+          "move constructor preserves all fields");
+
+    GameCore::AI::DealItemEval copy_assigned;
+    copy_assigned = moved;
+    check(copy_assigned.DealItemIndex == 5 && copy_assigned.DealItemValue == val &&
+          copy_assigned.NumItems == 1,
+          "copy assignment preserves all fields");
+
+    GameCore::AI::DealItemEval move_assigned;
+    move_assigned = std::move(copy_assigned);
+    check(move_assigned.DealItemIndex == 5 && move_assigned.DealItemValue == val &&
+          move_assigned.NumItems == 1,
+          "move assignment preserves all fields");
+}
+
+} // namespace
+
+int main() {
+    try {
+        deal_item_eval_lifetimes();
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}
+
 // XP2 test 0x2065540 DealItemEval::operator+
 // XP2 test 0x2065600 DealItemEval::operator>
-// XP2 test 0x206f3b0 DealItemEval::DealItemEval
-// XP2 test 0x206f570 DealItemEval::DealItemEval
-// XP2 test 0x20835e0 DealItemEval::DealItemEval
-// XP2 test 0x2083620 DealItemEval::operator=
-// XP2 test 0x2083780 DealItemEval::DealItemEval
-// XP2 test 0x20837b0 DealItemEval::operator=
