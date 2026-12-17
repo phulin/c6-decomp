@@ -1,3 +1,4 @@
+#include "Data/TypedVariant.hpp"
 #include "Database/Interfaces.hpp"
 #include "GameCore/AI/Operation/OperationDef.hpp"
 #include "GameCore/AI/Operation/OperationsListReader.hpp"
@@ -5,6 +6,11 @@
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Utilities.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+
+#include <algorithm>
+#include <cstdint>
+#include <limits>
+#include <string>
 
 namespace GameCore::Utilities {
 
@@ -36,6 +42,12 @@ int readOperationList(OperationList& list, const char* listName, int (*readBase)
     }
     return static_cast<int>(list.size());
 }
+template<class Char>
+unsigned int hash_wide_string(const Char* text) {
+    if (!text) return UINT32_MAX;
+    const auto length = std::char_traits<Char>::length(text);
+    return GetLazyHasher().Calc(text, static_cast<std::int32_t>(length * sizeof(Char)), UINT32_MAX);
+}
 } // namespace
 
 // Linux XP2 RVA 0x2165f30
@@ -53,85 +65,30 @@ Hash MakeHash(const char* name) {
     return GetLazyHasher().CalcString(name, UINT32_MAX);
 }
 
-// XP2 pending 0x2d577e0
+// Linux XP2 RVA 0x2d577e0
 unsigned int MakeHash(const char16_t* pszString) {
-    /* XP2 assembly
-    0x2d577e0: push   rbx
-    0x2d577e1: mov    rbx,rdi
-    0x2d577e4: call   1ee7dc0 <GameCore::Utilities::GetLazyHasher()@plt>
-    0x2d577e9: mov    edx,0xffffffff
-    0x2d577ee: mov    rdi,rax
-    0x2d577f1: mov    rsi,rbx
-    0x2d577f4: pop    rbx
-    0x2d577f5: jmp    1e10960 <Crypto::CRC::CalcString(unsigned short const*, unsigned int) const@plt>
-    */
-    xp2::unimplemented(0x2d577e0);
+    return hash_wide_string(pszString);
 }
 
-// XP2 pending 0x2d57800
-unsigned int MakeHash(const wchar_t * pszString) {
-    /* XP2 assembly
-    0x2d57800: push   rbx
-    0x2d57801: mov    rbx,rdi
-    0x2d57804: call   1ee7dc0 <GameCore::Utilities::GetLazyHasher()@plt>
-    0x2d57809: mov    edx,0xffffffff
-    0x2d5780e: mov    rdi,rax
-    0x2d57811: mov    rsi,rbx
-    0x2d57814: pop    rbx
-    0x2d57815: jmp    1ebcc70 <Crypto::CRC::CalcString(unsigned int const*, unsigned int) const@plt>
-    */
-    xp2::unimplemented(0x2d57800);
+// Linux XP2 RVA 0x2d57800
+unsigned int MakeHash(const wchar_t* pszString) {
+    return hash_wide_string(pszString);
 }
 
-// XP2 pending 0x2d57860
-unsigned int MakeChecksum(const void * pvData, unsigned int uiSize) {
-    /* XP2 assembly
-    0x2d57860: push   rbp
-    0x2d57861: push   rbx
-    0x2d57862: push   rax
-    0x2d57863: mov    ebp,esi
-    0x2d57865: mov    rbx,rdi
-    0x2d57868: call   1ee7dc0 <GameCore::Utilities::GetLazyHasher()@plt>
-    0x2d5786d: mov    ecx,0xffffffff
-    0x2d57872: mov    rdi,rax
-    0x2d57875: mov    rsi,rbx
-    0x2d57878: mov    edx,ebp
-    0x2d5787a: add    rsp,0x8
-    0x2d5787e: pop    rbx
-    0x2d5787f: pop    rbp
-    0x2d57880: jmp    1f5a170 <Crypto::CRC::Calc(void const*, int, unsigned int) const@plt>
-    */
-    xp2::unimplemented(0x2d57860);
+// Linux XP2 RVA 0x2d57860
+unsigned int MakeChecksum(const void* pvData, unsigned int uiSize) {
+    return MakeChecksum(pvData, uiSize, GetChecksumSeed());
 }
 
-// XP2 pending 0x2d578d0
+// Linux XP2 RVA 0x2d578d0
 float Range(float fNum, float fLow, float fHigh) {
-    /* XP2 assembly
-    0x2d578d0: minss  xmm2,xmm0
-    0x2d578d4: cmpltss xmm0,xmm1
-    0x2d578d9: movaps xmm3,xmm0
-    0x2d578dc: andnps xmm3,xmm2
-    0x2d578df: andps  xmm0,xmm1
-    0x2d578e2: orps   xmm0,xmm3
-    0x2d578e5: ret
-    */
-    xp2::unimplemented(0x2d578d0);
+    if (fNum < fLow) return fLow;
+    return fNum > fHigh ? fHigh : fNum;
 }
 
-// XP2 pending 0x2d57910
+// Linux XP2 RVA 0x2d57910
 int ClampToPositveInt(int64_t iNum) {
-    /* XP2 assembly
-    0x2d57910: cmp    rdi,0x7fffffff
-    0x2d57917: jle    2d5791f
-    0x2d57919: mov    eax,0x7fffffff
-    0x2d5791e: ret
-    0x2d5791f: xor    eax,eax
-    0x2d57921: test   rdi,rdi
-    0x2d57924: cmovle edi,eax
-    0x2d57927: mov    eax,edi
-    0x2d57929: ret
-    */
-    xp2::unimplemented(0x2d57910);
+    return static_cast<int>(std::clamp<std::int64_t>(iNum, 0, std::numeric_limits<int>::max()));
 }
 
 // Linux XP2 RVA 0x2d57970
@@ -140,77 +97,24 @@ int ScaleByPercentageInvertedClamped(int iNum, int iDivisor) {
     return Simulation::Eras::ClampToInt(iDivisor ? value * 100 / iDivisor : value);
 }
 
-// XP2 pending 0x2d57b40
-const ::Data::TypedVariant * FindVariant(const ::Data::TypedVariantKeyedContainer & kParameters, unsigned int uiParamType, unsigned int uiParamTypeAlias) {
-    /* XP2 assembly
-    0x2d57b40: push   rbp
-    0x2d57b41: push   rbx
-    0x2d57b42: push   rax
-    0x2d57b43: mov    ebp,edx
-    0x2d57b45: mov    rbx,rdi
-    0x2d57b48: mov    rax,QWORD PTR [rbx]
-    0x2d57b4b: call   QWORD PTR [rax+0x60]
-    0x2d57b4e: test   rax,rax
-    0x2d57b51: je     2d57b5a
-    0x2d57b53: add    rsp,0x8
-    0x2d57b57: pop    rbx
-    0x2d57b58: pop    rbp
-    0x2d57b59: ret
-    0x2d57b5a: mov    rax,QWORD PTR [rbx]
-    0x2d57b5d: mov    rax,QWORD PTR [rax+0x60]
-    0x2d57b61: mov    rdi,rbx
-    0x2d57b64: mov    esi,ebp
-    0x2d57b66: add    rsp,0x8
-    0x2d57b6a: pop    rbx
-    0x2d57b6b: pop    rbp
-    0x2d57b6c: jmp    rax
-    */
-    xp2::unimplemented(0x2d57b40);
+// Linux XP2 RVA 0x2d57b40
+const ::Data::TypedVariant* FindVariant(const ::Data::TypedVariantKeyedContainer& kParameters,
+                                        unsigned int uiParamType,
+                                        unsigned int uiParamTypeAlias) {
+    if (const auto* variant = kParameters.FindVariant(uiParamType)) return variant;
+    return kParameters.FindVariant(uiParamTypeAlias);
 }
 
-// XP2 pending 0x2d57d30
+// Linux XP2 RVA 0x2d57d30
 unsigned int GetAlias(unsigned int uiParamType) {
-    /* XP2 assembly
-    0x2d57d30: push   r15
-    0x2d57d32: push   r14
-    0x2d57d34: push   rbx
-    0x2d57d35: sub    rsp,0x30
-    0x2d57d39: mov    DWORD PTR [rsp+0xc],edi
-    0x2d57d3d: mov    r15,QWORD PTR [rip+0xdc94e4]        # 3b21228 <GameCore::Utilities::ms_KeyAliasMap-0xe6740>
-    0x2d57d44: lea    r14,[rsp+0x10]
-    0x2d57d49: lea    rdx,[rsp+0xc]
-    0x2d57d4e: mov    rdi,r14
-    0x2d57d51: mov    rsi,r15
-    0x2d57d54: call   1f9ba40 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::find(unsigned int const&)@plt>
-    0x2d57d59: lea    rbx,[rsp+0x20]
-    0x2d57d5e: mov    rdi,rbx
-    0x2d57d61: mov    rsi,r15
-    0x2d57d64: call   1f6f450 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::end()@plt>
-    0x2d57d69: mov    rdi,r14
-    0x2d57d6c: mov    rsi,rbx
-    0x2d57d6f: call   1f0da80 <bool eastl::operator!=<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, false>(eastl::hashtable_iterator_base<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, false> const&, eastl::hashtable_iterator_base<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, false> const&)@plt>
-    0x2d57d74: xor    ebx,ebx
-    0x2d57d76: test   al,al
-    0x2d57d78: je     2d57da6
-    0x2d57d7a: lea    rdi,[rsp+0x10]
-    0x2d57d7f: call   1e44660 <eastl::hashtable_iterator<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, false, false>::operator*() const@plt>
-    0x2d57d84: lea    rdi,[rax+0x8]
-    0x2d57d88: call   1ee34e0 <eastl::vector<unsigned int, eastl::allocator>::size() const@plt>
-    0x2d57d8d: test   eax,eax
-    0x2d57d8f: je     2d57da6
-    0x2d57d91: lea    rdi,[rsp+0x10]
-    0x2d57d96: call   1e44660 <eastl::hashtable_iterator<eastl::pair<unsigned int const, eastl::vector<unsigned int, eastl::allocator> >, false, false>::operator*() const@plt>
-    0x2d57d9b: lea    rdi,[rax+0x8]
-    0x2d57d9f: call   1e8c920 <eastl::vector<unsigned int, eastl::allocator>::front()@plt>
-    0x2d57da4: mov    ebx,DWORD PTR [rax]
-    0x2d57da6: mov    eax,ebx
-    0x2d57da8: add    rsp,0x30
-    0x2d57dac: pop    rbx
-    0x2d57dad: pop    r14
-    0x2d57daf: pop    r15
-    0x2d57db1: ret
-    */
-    xp2::unimplemented(0x2d57d30);
+    const auto& aliases = GetAliasArray(uiParamType);
+    return aliases.empty() ? 0 : aliases.front();
 }
 
+template<class Char>
+unsigned int hash_wide_string(const Char* text) {
+    if (!text) return UINT32_MAX;
+    const auto length = std::char_traits<Char>::length(text);
+    return GetLazyHasher().Calc(text, static_cast<std::int32_t>(length * sizeof(Char)), UINT32_MAX);
+}
 } // namespace GameCore::Utilities

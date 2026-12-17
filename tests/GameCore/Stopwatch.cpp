@@ -43,6 +43,38 @@ void timer() {
     check(last.nesting == 0);
 }
 
+void native_constructors_and_peek() {
+    const double t0 = GameCore::Stopwatch::PeekTimer();
+    check(t0 >= 0.0 && GameCore::Stopwatch::PeekTimer() >= t0 &&
+          GameCore::Stopwatch::GetTimerDelta(t0 - 1.5) >= 1.5 &&
+          GameCore::Stopwatch::GetTimerDelta(t0 + 1.5) <= -1.4);
+
+    GameCore::Stopwatch::SetGlobalEnabled(true);
+    {
+        GameCore::Stopwatch a(0.25, "thresh-path", 9, L"perf.log", 3, false, true);
+        check(a.nesting == 0 && a.threshold == 0.25 && std::string_view(a.message) == "thresh-path" &&
+              a.id == 9 && std::wstring_view(a.path) == L"perf.log" && !a.log_file &&
+              a.flags == 3 && !a.disabled && a.show_nesting && a.send_event && a.started &&
+              a.start_time >= t0);
+
+        auto* fake_log = reinterpret_cast<GameCore::Interfaces::ILogFile1*>(0x1234);
+        GameCore::Stopwatch b(fake_log, "log-only", 0, false, false);
+        check(b.nesting == 1 && b.threshold == -1.0 && std::string_view(b.message) == "log-only" &&
+              b.id == 0 && !b.path && b.log_file == fake_log && b.flags == 0 &&
+              !b.disabled && !b.show_nesting && !b.send_event && b.started);
+
+        GameCore::Stopwatch c(0.5, fake_log, "thresh-log", 4, true, true);
+        check(c.nesting == 2 && c.threshold == 0.5 && std::string_view(c.message) == "thresh-log" &&
+              c.id == 4 && !c.path && c.log_file == fake_log && c.flags == 0 &&
+              c.disabled && c.show_nesting && c.send_event && !c.started);
+
+        b.End();
+        check(b.GetDeltaInSeconds() >= 0.0);
+    }
+    GameCore::Stopwatch reset_check(0.0, nullptr, 0, nullptr, 0, true, false);
+    check(reset_check.nesting == 0);
+}
+
 void database() {
     int order = 0;
     GameCore::DatabaseLogger::Logging logging{
@@ -73,6 +105,7 @@ void database() {
 
 int main() {
     timer();
+    native_constructors_and_peek();
     database();
     GameCore::SharedParameters::Instance params;
     params.SetModifiers(0xffffffff);
@@ -80,10 +113,5 @@ int main() {
 }
 
 // XP2 test 0x2a0d780 Stopwatch::SetDisabled
-// XP2 test 0x2d52180 Stopwatch::Stopwatch
-// XP2 test 0x2d521d0 Stopwatch::Stopwatch
-// XP2 test 0x2d52230 Stopwatch::Stopwatch
 // XP2 test 0x2d522f0 Stopwatch::Log
 // XP2 test 0x2d525d0 Stopwatch::SetLoggingDepth
-// XP2 test 0x2d52600 Stopwatch::PeekTimer
-// XP2 test 0x2d52610 Stopwatch::GetTimerDelta

@@ -358,70 +358,25 @@ void Random::Uninitialize() {
     ::xp2::unimplemented(0x2d48cc0);
 }
 
-// XP2 pending 0x2d48d50
-void Random::RecordCallStack() {
-    /* XP2 assembly
-    0x2d48d50: ret
-    */
-    ::xp2::unimplemented(0x2d48d50);
+// Linux XP2 RVA 0x2d48d50
+void Random::RecordCallStack() {}
+
+// Linux XP2 RVA 0x2d48ec0
+const Random::SeedHistory& Random::GetSeedHistory() const {
+    static const SeedHistory empty{};
+    return empty;
 }
 
-// XP2 pending 0x2d48ec0
-const Random::SeedHistory & Random::GetSeedHistory() const {
-    /* XP2 assembly
-    0x2d48ec0: push   rbx
-    0x2d48ec1: mov    al,BYTE PTR [rip+0xebea61]        # 3c07928 <guard variable for GameCore::Random::GetSeedHistory() const::empty>
-    0x2d48ec7: test   al,al
-    0x2d48ec9: je     2d48ed4
-    0x2d48ecb: lea    rax,[rip+0xebea3e]        # 3c07910 <GameCore::Random::GetSeedHistory() const::empty>
-    0x2d48ed2: pop    rbx
-    0x2d48ed3: ret
-    0x2d48ed4: lea    rdi,[rip+0xebea4d]        # 3c07928 <guard variable for GameCore::Random::GetSeedHistory() const::empty>
-    0x2d48edb: call   1e7ece0 <__cxa_guard_acquire@plt>
-    0x2d48ee0: test   eax,eax
-    0x2d48ee2: je     2d48ecb
-    0x2d48ee4: lea    rdi,[rip+0xebea25]        # 3c07910 <GameCore::Random::GetSeedHistory() const::empty>
-    0x2d48eeb: call   1f9a5f0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2d48ef0: mov    rdi,QWORD PTR [rip+0xdbce71]        # 3b05d68 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()+0x1b38358>
-    0x2d48ef7: lea    rsi,[rip+0xebea12]        # 3c07910 <GameCore::Random::GetSeedHistory() const::empty>
-    0x2d48efe: lea    rdx,[rip+0xeb63bb]        # 3bff2c0 <__dso_handle>
-    0x2d48f05: call   1f47140 <__cxa_atexit@plt>
-    0x2d48f0a: lea    rdi,[rip+0xebea17]        # 3c07928 <guard variable for GameCore::Random::GetSeedHistory() const::empty>
-    0x2d48f11: call   1fb1160 <__cxa_guard_release@plt>
-    0x2d48f16: jmp    2d48ecb
-    0x2d48f18: mov    rbx,rax
-    0x2d48f1b: lea    rdi,[rip+0xebea06]        # 3c07928 <guard variable for GameCore::Random::GetSeedHistory() const::empty>
-    0x2d48f22: call   1ee9f90 <__cxa_guard_abort@plt>
-    0x2d48f27: mov    rdi,rbx
-    0x2d48f2a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2d48ec0);
-}
-
-// XP2 pending 0x2d48f30
+// Linux XP2 RVA 0x2d48f30
 bool Random::GetCallStackDebuggingEnabled() const {
-    /* XP2 assembly
-    0x2d48f30: xor    eax,eax
-    0x2d48f32: ret
-    */
-    ::xp2::unimplemented(0x2d48f30);
+    return false;
 }
 
-// XP2 pending 0x2d48f40
-void Random::SetCallStackDebuggingEnabled(bool enabled) {
-    /* XP2 assembly
-    0x2d48f40: ret
-    */
-    ::xp2::unimplemented(0x2d48f40);
-}
+// Linux XP2 RVA 0x2d48f40
+void Random::SetCallStackDebuggingEnabled(bool) {}
 
-// XP2 pending 0x2d48f50
-void Random::ClearCallstacks() {
-    /* XP2 assembly
-    0x2d48f50: ret
-    */
-    ::xp2::unimplemented(0x2d48f50);
-}
+// Linux XP2 RVA 0x2d48f50
+void Random::ClearCallstacks() {}
 
 // Linux XP2 RVA 0x2d48c10
 Random::Random() noexcept : resets(0) { Reset(0); }

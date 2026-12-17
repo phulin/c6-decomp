@@ -230,6 +230,25 @@ void protocol() {
     }
 }
 
+void callstack_and_history_stubs() {
+    GameCore::Random a(false);
+    a.Initialize(12345);
+    GameCore::Random b(true);
+    b.Initialize(67890);
+
+    expect(!a.GetCallStackDebuggingEnabled(), "callstack debugging disabled by default");
+    a.SetCallStackDebuggingEnabled(true);
+    expect(!a.GetCallStackDebuggingEnabled(), "SetCallStackDebuggingEnabled is a release no-op");
+    a.RecordCallStack();
+    a.ClearCallstacks();
+    expect_state(a, 12345, 0, 0, 0, 0);
+
+    const auto& history_a = a.GetSeedHistory();
+    const auto& history_b = b.GetSeedHistory();
+    expect(history_a.empty() && history_a.size() == 0 && &history_a == &history_b,
+           "GetSeedHistory returns a shared empty static vector");
+}
+
 } // namespace
 
 int main() {
@@ -238,6 +257,7 @@ int main() {
         random_values();
         serialization();
         protocol();
+        callstack_and_history_stubs();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
@@ -248,8 +268,3 @@ int main() {
 // XP2 test 0x2d48cb0 Random::~Random
 // XP2 test 0x2d48cd0 Random::~Random
 // XP2 test 0x2d48cc0 Random::Uninitialize
-// XP2 test 0x2d48d50 Random::RecordCallStack
-// XP2 test 0x2d48ec0 Random::GetSeedHistory
-// XP2 test 0x2d48f30 Random::GetCallStackDebuggingEnabled
-// XP2 test 0x2d48f40 Random::SetCallStackDebuggingEnabled
-// XP2 test 0x2d48f50 Random::ClearCallstacks

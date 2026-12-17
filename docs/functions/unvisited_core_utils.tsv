@@ -1,0 +1,22 @@
+rva	implementation	test	status	limits
+0x233d430	GameEffects::LexicalConversion::Convert	tests/GameEffects/LexicalConversion/Functions.cpp main	implemented	-
+0x233d4d0	GameEffects::LexicalConversion::Convert	tests/GameEffects/LexicalConversion/Functions.cpp main	implemented	-
+0x2965930	GameCore::Game::Capabilities::HasInstance	tests/GameCore/Game/Capabilities/Functions.cpp main	implemented	-
+0x2bf5810	GameCore::Rules::Add	tests/GameCore/Rules/Functions.cpp main	implemented	FixedPointBufferVector wraps caller-owned FixedPoint storage; rejects resize beyond capacity.
+0x2d48d50	GameCore::Random::RecordCallStack	tests/GameCore/Random.cpp callstack_and_history_stubs	implemented	Release XP2 no-op.
+0x2d48ec0	GameCore::Random::GetSeedHistory	tests/GameCore/Random.cpp callstack_and_history_stubs	implemented	Release XP2 returns a shared empty SeedHistory vector.
+0x2d48f30	GameCore::Random::GetCallStackDebuggingEnabled	tests/GameCore/Random.cpp callstack_and_history_stubs	implemented	Release XP2 always returns false.
+0x2d48f40	GameCore::Random::SetCallStackDebuggingEnabled	tests/GameCore/Random.cpp callstack_and_history_stubs	implemented	Release XP2 no-op.
+0x2d48f50	GameCore::Random::ClearCallstacks	tests/GameCore/Random.cpp callstack_and_history_stubs	implemented	Release XP2 no-op.
+0x2d52180	GameCore::Stopwatch::Stopwatch	tests/GameCore/Stopwatch.cpp native_constructors_and_peek	implemented	Uses internal steady_clock DefaultTimer() when no caller Timer sink is supplied.
+0x2d521d0	GameCore::Stopwatch::Stopwatch	tests/GameCore/Stopwatch.cpp native_constructors_and_peek	implemented	Stores ILogFile1 pointer and uses internal steady_clock DefaultTimer(); Log() formatting remains pending.
+0x2d52230	GameCore::Stopwatch::Stopwatch	tests/GameCore/Stopwatch.cpp native_constructors_and_peek	implemented	Stores threshold and ILogFile1 pointer and uses internal steady_clock DefaultTimer(); Log() formatting remains pending.
+0x2d52600	GameCore::Stopwatch::PeekTimer	tests/GameCore/Stopwatch.cpp native_constructors_and_peek	implemented	Backed by monotonic std::chrono::steady_clock seconds since first use.
+0x2d52610	GameCore::Stopwatch::GetTimerDelta	tests/GameCore/Stopwatch.cpp native_constructors_and_peek	implemented	Computes PeekTimer() - dFrom.
+0x2d577e0	GameCore::Utilities::MakeHash	tests/GameCore/Utilities/Functions.cpp hashing	implemented	Little-endian byte CRC32 over UTF-16 code units without final XOR; null returns UINT32_MAX.
+0x2d57800	GameCore::Utilities::MakeHash	tests/GameCore/Utilities/Functions.cpp hashing	implemented	Little-endian byte CRC32 over 32-bit wchar_t code units without final XOR; null returns UINT32_MAX.
+0x2d57860	GameCore::Utilities::MakeChecksum	tests/GameCore/Utilities/Functions.cpp hashing	implemented	Reflected CRC32 with UINT32_MAX seed and no final XOR.
+0x2d578d0	GameCore::Utilities::Range	tests/GameCore/Utilities/Functions.cpp clamping	implemented	Matches SSE minss/cmpltss semantics including NaN, signed zero, and crossed bounds.
+0x2d57910	GameCore::Utilities::ClampToPositveInt	tests/GameCore/Utilities/Functions.cpp clamping	implemented	Clamps int64_t to [0, INT32_MAX].
+0x2d57b40	GameCore::Utilities::FindVariant	tests/GameCore/Utilities/Functions.cpp variants_and_aliases	implemented	Checks primary key then single explicit alias key via FindVariant.
+0x2d57d30	GameCore::Utilities::GetAlias	tests/GameCore/Utilities/Functions.cpp variants_and_aliases	implemented	Returns first registered alias for key via GetAliasArray, or 0 if absent or empty.

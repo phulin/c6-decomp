@@ -19,19 +19,12 @@ template<> int LoadSortedList<OperationList, GameCore::AI::Operation::Operations
 
 template<> int ModifySortedList<OperationList, GameCore::AI::Operation::OperationsListReader>(OperationList& list, const char* listName);
 
-// XP2 declaration 0x2d577e0
 unsigned int MakeHash(const char16_t* pszString);
-// XP2 declaration 0x2d57800
 unsigned int MakeHash(const wchar_t * pszString);
-// XP2 declaration 0x2d57860
 unsigned int MakeChecksum(const void * pvData, unsigned int uiSize);
-// XP2 declaration 0x2d578d0
 float Range(float fNum, float fLow, float fHigh);
-// XP2 declaration 0x2d57910
 int ClampToPositveInt(int64_t iNum);
 int ScaleByPercentageInvertedClamped(int iNum, int iDivisor);
-// XP2 declaration 0x2d57b40
 const ::Data::TypedVariant * FindVariant(const ::Data::TypedVariantKeyedContainer & kParameters, unsigned int uiParamType, unsigned int uiParamTypeAlias);
-// XP2 declaration 0x2d57d30
 unsigned int GetAlias(unsigned int uiParamType);
 } // namespace GameCore::Utilities

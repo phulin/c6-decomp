@@ -52,16 +52,11 @@ public:
     void Destruct();
     // XP2 declaration 0x2d48cc0
     void Uninitialize();
-    // XP2 declaration 0x2d48d50
     void RecordCallStack();
-    // XP2 declaration 0x2d48ec0
     // DWARF: const GameCore::Random::SeedHistory & GetSeedHistory() const;
     const SeedHistory & GetSeedHistory() const;
-    // XP2 declaration 0x2d48f30
     bool GetCallStackDebuggingEnabled() const;
-    // XP2 declaration 0x2d48f40
     void SetCallStackDebuggingEnabled(bool enabled);
-    // XP2 declaration 0x2d48f50
     void ClearCallstacks();
 };
 

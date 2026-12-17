@@ -15,6 +15,12 @@ struct Stopwatch {
         std::function<void(const Stopwatch&, const char*, double)> log;
     };
     Stopwatch(Timer&, const char*, std::uint32_t, const wchar_t*, std::uint32_t, bool, bool);
+    Stopwatch(double dtsecondsThreshold, const char* szMessage, unsigned int nID,
+              const wchar_t* szLogFile, unsigned int logFlags, bool bDisable, bool bShowNesting);
+    Stopwatch(GameCore::Interfaces::ILogFile1* pkLogFile, const char* szMessage, unsigned int nID,
+              bool bDisable, bool bShowNesting);
+    Stopwatch(double dtsecondsThreshold, GameCore::Interfaces::ILogFile1* pkLogFile,
+              const char* szMessage, unsigned int nID, bool bDisable, bool bShowNesting);
     Stopwatch(const Stopwatch&) = delete;
     Stopwatch& operator=(const Stopwatch&) = delete;
     ~Stopwatch();
@@ -32,33 +38,27 @@ struct Stopwatch {
     const char* message;
     std::uint32_t id;
     const wchar_t* path;
+    GameCore::Interfaces::ILogFile1* log_file = nullptr;
     double seconds = 0, threshold = -1;
     std::uint32_t flags;
     std::int32_t nesting, data0 = 0, data1 = 0;
     bool started = false, disabled, show_nesting, send_event;
     double start_time = 0;
 private:
+    Stopwatch(Timer&, double, GameCore::Interfaces::ILogFile1*, const char*, std::uint32_t,
+              const wchar_t*, std::uint32_t, bool, bool);
+    static Timer& DefaultTimer();
     static inline bool global_disabled = false;
     static inline std::int32_t depth = 0;
 
 public:
     // XP2 declaration 0x2a0d780
     void SetDisabled(bool bState);
-    // XP2 declaration 0x2d52180
-    static void Construct(double dtsecondsThreshold, const char * szMessage, const unsigned int nID, const ::Types::IOPath * szLogFile, unsigned int logFlags, bool bDisable, bool bShowNesting);
-    // XP2 declaration 0x2d521d0
-    static void Construct(GameCore::Interfaces::ILogFile1 * pkLogFile, const char * szMessage, const unsigned int nID, bool bDisable, bool bShowNesting);
-    // XP2 declaration 0x2d52230
-    static void Construct(double dtsecondsThreshold, GameCore::Interfaces::ILogFile1 * pkLogFile, const char * szMessage, const unsigned int nID, bool bDisable, bool bShowNesting);
     // XP2 declaration 0x2d522f0
     void Log(const char * szMessage, double dtSeconds);
     // XP2 declaration 0x2d525d0
     static void SetLoggingDepth(int iDepth);
-    // XP2 declaration 0x2d52600
-    // DWARF: static GameCore::Stopwatch::TimerValueType PeekTimer();
     static TimerValueType PeekTimer();
-    // XP2 declaration 0x2d52610
-    // DWARF: static GameCore::Stopwatch::TimerValueType GetTimerDelta(double dFrom);
     static TimerValueType GetTimerDelta(double dFrom);
 };
 

@@ -1,14 +1,44 @@
 #include "GameCore/Stopwatch.hpp"
 
+#include <chrono>
+
 namespace GameCore {
+
+Stopwatch::Stopwatch(Timer& clock, double threshold_seconds, GameCore::Interfaces::ILogFile1* file_log,
+                     const char* text, std::uint32_t tag, const wchar_t* file,
+                     std::uint32_t options, bool disable, bool show)
+    : timer(clock), message(text), id(tag), path(file), log_file(file_log),
+      threshold(threshold_seconds), flags(options), nesting(depth++),
+      disabled(disable), show_nesting(show), send_event(tag != 0) {
+    Start();
+}
+
+Stopwatch::Timer& Stopwatch::DefaultTimer() {
+    static Timer timer{&Stopwatch::PeekTimer, {}};
+    return timer;
+}
 
 // Linux XP2 RVA 0x2d520f0
 Stopwatch::Stopwatch(Timer& clock, const char* text, std::uint32_t tag, const wchar_t* file,
                      std::uint32_t options, bool disable, bool show)
-    : timer(clock), message(text), id(tag), path(file), flags(options), nesting(depth++),
-      disabled(disable), show_nesting(show), send_event(tag != 0) {
-    Start();
-}
+    : Stopwatch(clock, -1.0, nullptr, text, tag, file, options, disable, show) {}
+
+// Linux XP2 RVA 0x2d52180
+Stopwatch::Stopwatch(double dtsecondsThreshold, const char* szMessage, unsigned int nID,
+                     const wchar_t* szLogFile, unsigned int logFlags, bool bDisable, bool bShowNesting)
+    : Stopwatch(DefaultTimer(), dtsecondsThreshold, nullptr, szMessage, nID, szLogFile, logFlags,
+                bDisable, bShowNesting) {}
+
+// Linux XP2 RVA 0x2d521d0
+Stopwatch::Stopwatch(GameCore::Interfaces::ILogFile1* pkLogFile, const char* szMessage, unsigned int nID,
+                     bool bDisable, bool bShowNesting)
+    : Stopwatch(DefaultTimer(), -1.0, pkLogFile, szMessage, nID, nullptr, 0, bDisable, bShowNesting) {}
+
+// Linux XP2 RVA 0x2d52230
+Stopwatch::Stopwatch(double dtsecondsThreshold, GameCore::Interfaces::ILogFile1* pkLogFile,
+                     const char* szMessage, unsigned int nID, bool bDisable, bool bShowNesting)
+    : Stopwatch(DefaultTimer(), dtsecondsThreshold, pkLogFile, szMessage, nID, nullptr, 0,
+                bDisable, bShowNesting) {}
 
 // Linux XP2 RVA 0x2d52290
 Stopwatch::~Stopwatch() {
@@ -58,80 +88,6 @@ void Stopwatch::SetDisabled(bool bState) {
     0x2a0d784: ret
     */
     ::xp2::unimplemented(0x2a0d780);
-}
-
-// XP2 pending 0x2d52180
-void Stopwatch::Construct(double dtsecondsThreshold, const char * szMessage, const unsigned int nID, const ::Types::IOPath * szLogFile, unsigned int logFlags, bool bDisable, bool bShowNesting) {
-    /* XP2 assembly
-    0x2d52180: mov    al,BYTE PTR [rsp+0x8]
-    0x2d52184: mov    QWORD PTR [rdi],rsi
-    0x2d52187: mov    DWORD PTR [rdi+0x8],edx
-    0x2d5218a: mov    QWORD PTR [rdi+0x10],rcx
-    0x2d5218e: xorps  xmm1,xmm1
-    0x2d52191: movups XMMWORD PTR [rdi+0x18],xmm1
-    0x2d52195: movsd  QWORD PTR [rdi+0x28],xmm0
-    0x2d5219a: mov    DWORD PTR [rdi+0x30],r8d
-    0x2d5219e: mov    QWORD PTR [rdi+0x38],0x0
-    0x2d521a6: mov    BYTE PTR [rdi+0x41],r9b
-    0x2d521aa: mov    BYTE PTR [rdi+0x42],al
-    0x2d521ad: mov    eax,DWORD PTR [rip+0xeb57a5]        # 3c07958 <GameCore::ms_nesting>
-    0x2d521b3: mov    DWORD PTR [rdi+0x34],eax
-    0x2d521b6: add    eax,0x1
-    0x2d521b9: mov    DWORD PTR [rip+0xeb5799],eax        # 3c07958 <GameCore::ms_nesting>
-    0x2d521bf: test   edx,edx
-    0x2d521c1: setne  BYTE PTR [rdi+0x43]
-    0x2d521c5: jmp    1ef6c40 <GameCore::Stopwatch::Start()@plt>
-    */
-    ::xp2::unimplemented(0x2d52180);
-}
-
-// XP2 pending 0x2d521d0
-void Stopwatch::Construct(GameCore::Interfaces::ILogFile1 * pkLogFile, const char * szMessage, const unsigned int nID, bool bDisable, bool bShowNesting) {
-    /* XP2 assembly
-    0x2d521d0: mov    QWORD PTR [rdi],rdx
-    0x2d521d3: mov    DWORD PTR [rdi+0x8],ecx
-    0x2d521d6: mov    QWORD PTR [rdi+0x10],0x0
-    0x2d521de: mov    QWORD PTR [rdi+0x18],rsi
-    0x2d521e2: mov    QWORD PTR [rdi+0x20],0x0
-    0x2d521ea: movabs rax,0xbff0000000000000
-    0x2d521f4: mov    QWORD PTR [rdi+0x28],rax
-    0x2d521f8: mov    DWORD PTR [rdi+0x30],0x0
-    0x2d521ff: mov    QWORD PTR [rdi+0x38],0x0
-    0x2d52207: mov    BYTE PTR [rdi+0x41],r8b
-    0x2d5220b: mov    BYTE PTR [rdi+0x42],r9b
-    0x2d5220f: mov    eax,DWORD PTR [rip+0xeb5743]        # 3c07958 <GameCore::ms_nesting>
-    0x2d52215: mov    DWORD PTR [rdi+0x34],eax
-    0x2d52218: add    eax,0x1
-    0x2d5221b: mov    DWORD PTR [rip+0xeb5737],eax        # 3c07958 <GameCore::ms_nesting>
-    0x2d52221: test   ecx,ecx
-    0x2d52223: setne  BYTE PTR [rdi+0x43]
-    0x2d52227: jmp    1ef6c40 <GameCore::Stopwatch::Start()@plt>
-    */
-    ::xp2::unimplemented(0x2d521d0);
-}
-
-// XP2 pending 0x2d52230
-void Stopwatch::Construct(double dtsecondsThreshold, GameCore::Interfaces::ILogFile1 * pkLogFile, const char * szMessage, const unsigned int nID, bool bDisable, bool bShowNesting) {
-    /* XP2 assembly
-    0x2d52230: mov    QWORD PTR [rdi],rdx
-    0x2d52233: mov    DWORD PTR [rdi+0x8],ecx
-    0x2d52236: mov    QWORD PTR [rdi+0x10],0x0
-    0x2d5223e: mov    QWORD PTR [rdi+0x18],rsi
-    0x2d52242: mov    QWORD PTR [rdi+0x20],0x0
-    0x2d5224a: movsd  QWORD PTR [rdi+0x28],xmm0
-    0x2d5224f: mov    DWORD PTR [rdi+0x30],0x0
-    0x2d52256: mov    QWORD PTR [rdi+0x38],0x0
-    0x2d5225e: mov    BYTE PTR [rdi+0x41],r8b
-    0x2d52262: mov    BYTE PTR [rdi+0x42],r9b
-    0x2d52266: mov    eax,DWORD PTR [rip+0xeb56ec]        # 3c07958 <GameCore::ms_nesting>
-    0x2d5226c: mov    DWORD PTR [rdi+0x34],eax
-    0x2d5226f: add    eax,0x1
-    0x2d52272: mov    DWORD PTR [rip+0xeb56e0],eax        # 3c07958 <GameCore::ms_nesting>
-    0x2d52278: test   ecx,ecx
-    0x2d5227a: setne  BYTE PTR [rdi+0x43]
-    0x2d5227e: jmp    1ef6c40 <GameCore::Stopwatch::Start()@plt>
-    */
-    ::xp2::unimplemented(0x2d52230);
 }
 
 // XP2 pending 0x2d522f0
@@ -308,27 +264,15 @@ void Stopwatch::SetLoggingDepth(int iDepth) {
     ::xp2::unimplemented(0x2d525d0);
 }
 
-// XP2 pending 0x2d52600
+// Linux XP2 RVA 0x2d52600
 Stopwatch::TimerValueType Stopwatch::PeekTimer() {
-    /* XP2 assembly
-    0x2d52600: lea    rdi,[rip+0xeb5349]        # 3c07950 <GameCore::ms_kTimer>
-    0x2d52607: jmp    1e858a0 <Platform::SimpleTimer::Peek() const@plt>
-    */
-    ::xp2::unimplemented(0x2d52600);
+    static const auto start = std::chrono::steady_clock::now();
+    return std::chrono::duration<TimerValueType>(std::chrono::steady_clock::now() - start).count();
 }
 
-// XP2 pending 0x2d52610
+// Linux XP2 RVA 0x2d52610
 Stopwatch::TimerValueType Stopwatch::GetTimerDelta(double dFrom) {
-    /* XP2 assembly
-    0x2d52610: push   rax
-    0x2d52611: movsd  QWORD PTR [rsp],xmm0
-    0x2d52616: lea    rdi,[rip+0xeb5333]        # 3c07950 <GameCore::ms_kTimer>
-    0x2d5261d: call   1e858a0 <Platform::SimpleTimer::Peek() const@plt>
-    0x2d52622: subsd  xmm0,QWORD PTR [rsp]
-    0x2d52627: pop    rax
-    0x2d52628: ret
-    */
-    ::xp2::unimplemented(0x2d52610);
+    return PeekTimer() - dFrom;
 }
 
 } // namespace GameCore
