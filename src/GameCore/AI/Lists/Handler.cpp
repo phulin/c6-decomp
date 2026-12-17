@@ -100,7 +100,7 @@ template void Handler<int>::Initialize(const char*, const char*, const int&&,
 template void Handler<int>::Initialize(const char*, const char*, const int&&,
                                       const Definition::SavingTypeCollection&, LISTFUNC&&);
 
-// Linux XP2 RVA 0x21dd620 0x21dd7b0 0x21dd940 0x21ddc70
+// Linux XP2 RVA 0x21dd620 0x21dd7b0 0x21dd940 0x21ddc70 0x21ddae0
 template<class T>
 void Handler<T>::AddListDirectly(const char* name, Player::Instance& player, HandicapTypes handicap, bool remove) {
     if (!m_listRetrievalFcn || !name || !m_listQuery) return;
@@ -124,6 +124,7 @@ template void Handler<FixedPointT<8>>::AddListDirectly(const char*, Player::Inst
 template void Handler<CitySiteEvaluation>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
 template void Handler<bool>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
 template void Handler<int>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
+template void Handler<TriggeredTreeInfo>::AddListDirectly(const char*, Player::Instance&, HandicapTypes, bool);
 
 // Linux XP2 RVA 0x21274d0 0x1fcc350 0x2126580 0x206e330 0x26e5c30 0x1fe4280 0x203a940 0x203ac30
 template<class T>
@@ -205,121 +206,6 @@ template void Handler<BoostSupport>::ExecuteAgendaQuery(LIST&, AgendaTypes, Hand
 template void Handler<int>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
 template void Handler<TriggeredTreeInfo>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
 template void Handler<DiplomaticPreference>::ExecuteAgendaQuery(LIST&, AgendaTypes, HandicapTypes);
-
-// XP2 pending 0x21ddae0
-template<> void Handler<GameCore::AI::TriggeredTreeInfo>::AddListDirectly(const char * listName, GameCore::Player::Instance & player, GameCore::HandicapTypes handicap, bool removeValue) {
-    /* XP2 assembly
-    0x21ddae0: push   rbp
-    0x21ddae1: push   r15
-    0x21ddae3: push   r14
-    0x21ddae5: push   r13
-    0x21ddae7: push   r12
-    0x21ddae9: push   rbx
-    0x21ddaea: push   rax
-    0x21ddaeb: mov    r13d,r8d
-    0x21ddaee: mov    r15d,ecx
-    0x21ddaf1: mov    rbp,rsi
-    0x21ddaf4: mov    rbx,rdi
-    0x21ddaf7: cmp    QWORD PTR [rbx+0x130],0x0
-    0x21ddaff: je     21ddc54
-    0x21ddb05: test   rbp,rbp
-    0x21ddb08: je     21ddc54
-    0x21ddb0e: mov    rax,QWORD PTR [rbx+0x18]
-    0x21ddb12: test   rax,rax
-    0x21ddb15: je     21ddc54
-    0x21ddb1b: lea    rdi,[rbx+0x110]
-    0x21ddb22: mov    rsi,rdx
-    0x21ddb25: call   1dffd80 <std::__1::function<Types::Vector<GameCore::AI::TriggeredTreeInfo, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>::operator()(GameCore::Player::Instance&) const@plt>
-    0x21ddb2a: mov    r14,rax
-    0x21ddb2d: mov    rdi,r14
-    0x21ddb30: call   1ebcfe0 <Types::Vector<GameCore::AI::TriggeredTreeInfo, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21ddb35: test   eax,eax
-    0x21ddb37: je     21ddc54
-    0x21ddb3d: mov    rdi,QWORD PTR [rbx+0x18]
-    0x21ddb41: mov    rax,QWORD PTR [rdi]
-    0x21ddb44: call   QWORD PTR [rax+0x38]
-    0x21ddb47: mov    rdi,QWORD PTR [rbx+0x18]
-    0x21ddb4b: mov    rax,QWORD PTR [rdi]
-    0x21ddb4e: mov    esi,0x1
-    0x21ddb53: mov    ecx,0xffffffff
-    0x21ddb58: mov    rdx,rbp
-    0x21ddb5b: call   QWORD PTR [rax+0x90]
-    0x21ddb61: mov    rdi,QWORD PTR [rbx+0x18]
-    0x21ddb65: mov    rax,QWORD PTR [rdi]
-    0x21ddb68: call   QWORD PTR [rax+0x20]
-    0x21ddb6b: mov    rdi,QWORD PTR [rbx+0x18]
-    0x21ddb6f: test   al,al
-    0x21ddb71: je     21ddc4e
-    0x21ddb77: lea    rax,[rbx+0x50]
-    0x21ddb7b: mov    QWORD PTR [rsp],rax
-    0x21ddb7f: lea    r12,[rbx+0xe0]
-    0x21ddb86: movzx  r13d,r13b
-    0x21ddb8a: nop    WORD PTR [rax+rax*1+0x0]
-    0x21ddb90: mov    rax,QWORD PTR [rdi]
-    0x21ddb93: mov    esi,0x6
-    0x21ddb98: call   QWORD PTR [rax+0xd0]
-    0x21ddb9e: cmp    eax,0x5
-    0x21ddba1: je     21ddbbd
-    0x21ddba3: mov    rdi,QWORD PTR [rbx+0x18]
-    0x21ddba7: mov    rax,QWORD PTR [rdi]
-    0x21ddbaa: mov    esi,0x6
-    0x21ddbaf: call   QWORD PTR [rax+0xf8]
-    0x21ddbb5: add    eax,0xffffffff
-    0x21ddbb8: cmp    eax,r15d
-    0x21ddbbb: jg     21ddc38
-    0x21ddbbd: mov    rdi,QWORD PTR [rbx+0x18]
-    0x21ddbc1: mov    rax,QWORD PTR [rdi]
-    0x21ddbc4: mov    esi,0x7
-    0x21ddbc9: call   QWORD PTR [rax+0xd0]
-    0x21ddbcf: cmp    eax,0x5
-    0x21ddbd2: je     21ddbeb
-    0x21ddbd4: mov    rdi,QWORD PTR [rbx+0x18]
-    0x21ddbd8: mov    rax,QWORD PTR [rdi]
-    0x21ddbdb: mov    esi,0x7
-    0x21ddbe0: call   QWORD PTR [rax+0xf8]
-    0x21ddbe6: cmp    eax,r15d
-    0x21ddbe9: jle    21ddc38
-    0x21ddbeb: mov    rdi,QWORD PTR [rbx+0x18]
-    0x21ddbef: mov    rax,QWORD PTR [rdi]
-    0x21ddbf2: xor    esi,esi
-    0x21ddbf4: call   QWORD PTR [rax+0xf8]
-    0x21ddbfa: test   eax,eax
-    0x21ddbfc: jle    21ddc38
-    0x21ddbfe: mov    rdi,QWORD PTR [rbx+0x18]
-    0x21ddc02: mov    rax,QWORD PTR [rdi]
-    0x21ddc05: xor    esi,esi
-    0x21ddc07: call   QWORD PTR [rax+0xf8]
-    0x21ddc0d: mov    rdi,QWORD PTR [rsp]
-    0x21ddc11: mov    esi,eax
-    0x21ddc13: call   1ebfdb0 <std::__1::function<int (int)>::operator()(int) const@plt>
-    0x21ddc18: mov    rbp,QWORD PTR [rbx+0x18]
-    0x21ddc1c: movsxd rsi,eax
-    0x21ddc1f: mov    rdi,r14
-    0x21ddc22: call   1f60240 <Types::Vector<GameCore::AI::TriggeredTreeInfo, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21ddc27: mov    rdi,r12
-    0x21ddc2a: mov    rsi,rbp
-    0x21ddc2d: mov    rdx,rax
-    0x21ddc30: mov    ecx,r13d
-    0x21ddc33: call   1e284f0 <std::__1::function<void (Database::IDatabaseQuery1*, GameCore::AI::TriggeredTreeInfo&, bool)>::operator()(Database::IDatabaseQuery1*, GameCore::AI::TriggeredTreeInfo&, bool) const@plt>
-    0x21ddc38: mov    rdi,QWORD PTR [rbx+0x18]
-    0x21ddc3c: mov    rax,QWORD PTR [rdi]
-    0x21ddc3f: call   QWORD PTR [rax+0x20]
-    0x21ddc42: mov    rdi,QWORD PTR [rbx+0x18]
-    0x21ddc46: test   al,al
-    0x21ddc48: jne    21ddb90
-    0x21ddc4e: mov    rax,QWORD PTR [rdi]
-    0x21ddc51: call   QWORD PTR [rax+0x38]
-    0x21ddc54: add    rsp,0x8
-    0x21ddc58: pop    rbx
-    0x21ddc59: pop    r12
-    0x21ddc5b: pop    r13
-    0x21ddc5d: pop    r14
-    0x21ddc5f: pop    r15
-    0x21ddc61: pop    rbp
-    0x21ddc62: ret
-    */
-    xp2::unimplemented(0x21ddae0);
-}
 
 // Linux XP2 RVA 0x2102850
 template<> template<>

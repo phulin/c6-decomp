@@ -8,6 +8,8 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Requirements/Plot.hpp"
 
+void test_game_effects_functions();
+
 namespace {
 using namespace Simulation::Modifiers;
 using ev::Source;
@@ -255,4 +257,5 @@ int main() {
     births();
     buildings();
     city_events();
+    test_game_effects_functions();
 }

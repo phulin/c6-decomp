@@ -25,6 +25,8 @@
 #include <bit>
 #include <stdexcept>
 
+void test_handler_add_list_directly_triggered_trees();
+
 extern "C" {
 int sqlite3_open(const char*, sqlite3**);
 int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
@@ -583,4 +585,5 @@ int main() {
     nodes();
     GameCore::AI::Lists::HandlerTest::run();
     GameCore::AI::Lists::HandlerTest::moveQueries();
+    test_handler_add_list_directly_triggered_trees();
 }

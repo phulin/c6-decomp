@@ -58,7 +58,6 @@ public:
 
     void ExecuteAgendaQuery(LIST& list, AgendaTypes agenda, HandicapTypes handicap);
     void ExecuteLeaderQuery(LIST& list, const char* leaderName, CivilizationTypes civ, HandicapTypes handicap);
-    // XP2 declaration 0x21ddae0
     void AddListDirectly(const char* listName, Player::Instance& player, HandicapTypes handicap, bool removeValue);
 
 private:

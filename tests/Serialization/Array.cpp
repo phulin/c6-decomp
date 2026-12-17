@@ -7,6 +7,8 @@
 #include <sstream>
 #include <string_view>
 
+void test_yield_index_serializer();
+
 namespace {
 using namespace Serialization;
 using namespace std::literals;
@@ -146,4 +148,5 @@ int main() {
     versioned();
     fixed_point();
     slots();
+    test_yield_index_serializer();
 }

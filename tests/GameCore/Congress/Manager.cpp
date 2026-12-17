@@ -33,6 +33,8 @@
 #include <limits>
 #include <stdexcept>
 
+void test_ai_congress_choices();
+
 namespace {
 using namespace Simulation::Congress;
 using Simulation::World::Congress;
@@ -1513,6 +1515,7 @@ int main() {
         test_sessions();
         test_regular();
         test_injections();
+        test_ai_congress_choices();
     } catch (const std::exception& e) {
         std::cerr << "congress: " << e.what() << '\n';
         return 1;
