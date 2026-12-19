@@ -26,6 +26,75 @@ covered by an existing equivalent, a callback or a shared template.
 An excluded endpoint can still invoke required work. Preserve state, order,
 RNG, action legality and blockers wherever they occur.
 
+## Settled decisions
+
+`tools/pending_settle.py` gives every pending address a final `in` or `out`
+decision. It keeps the `in` and `out` decisions above and settles the likely
+and open tiers from whole-image reachability. On the ledger with SHA-256
+`e2ec236ff39ec088ea4dabc481c35901e1606f7af9b5929843d266cc6ea1c027` (10,419
+pending), **2,620** addresses are in and **7,799** are out.
+
+| Decision | Rule | Addresses |
+| --- | --- | ---: |
+| in | reachable from gameplay | 963 |
+| in | reached from NPC roots by call, virtual or vtable edge | 665 |
+| in | sampled or checked execution (`likely-in` with runtime evidence) | 495 |
+| in | AI effect analyzer whose type the XP2 rules use | 295 |
+| in | presentation or host boundary called from gameplay | 135 |
+| in | `in` above | 39 |
+| in | AI helper called directly by game code | 17 |
+| in | AI archive routine or save-load factory | 11 |
+| out | reached only from UI, scripts or the host | 4,973 |
+| out | `out` above | 1,723 |
+| out | unreachable from gameplay, NPC roots and their static objects | 520 |
+| out | major-civilization AI, or registered without an NPC call path | 359 |
+| out | logging or debug output | 161 |
+| out | AI effect analyzer whose type the XP2 rules do not use | 63 |
+
+The edges are direct calls and jumps, `std::function` callbacks, live virtual
+targets (selection `active`, `configured`, `command` or `registered`), taken
+function addresses, vtables referenced from code, and static objects that code
+loads through the GOT or RIP-relative addresses, together with the vtables and
+function pointers stored in them. Type-compatible virtual candidates are not
+followed. The static-object edges matter: AI analyzers, for example, are
+prototype objects in `.data`, which `GameEffectAnalyzer::GameEffectAnalyzer()`
+(`0x20e4650`) registers by type hash, and no code ever references their
+vtables.
+
+Two closures decide the result. The core closure starts at implemented
+functions outside UI and AI families. It records the AI and UI functions it
+reaches without expanding them. The NPC closure starts at the roots in
+`target/graph/npc_roots.tsv`. For AI code it follows only calls, virtual
+targets, vtables and lambdas subscribed as callbacks. A named evaluator stored
+by address or as a `std::function` during registration (for example
+`DiplomaticActionEvaluators::Initialize` or `CongressSupport::Initialize`) does
+not count as execution. Major-civilization decisions stay external, so AI code
+reached only that way is out. The rules fixture (`gameplay.sqlite` in
+`c6-re/artifacts/linux-rules/mod-activation-xp2-constructor-final-1`) uses 274
+of the 302 analyzer types. The rest are scenario property effects, Heroes and
+three requirement types.
+
+The `path` column shows up to six hops back toward a root.
+
+Known limits:
+
+* A static path does not prove that a runtime branch executes. Actor guards
+  inside reached functions are not modeled. For example,
+  `VictoryStrategy::StartStrategy` is reached from
+  `GrandStrategic::DoTurnActivate`, which NPCs run.
+* UI functions called directly from gameplay are kept as call boundaries. Many
+  of them can be no-op stubs.
+* Lua bindings are out because gameplay scripts will be translated to C++. The
+  natives those scripts call are already implemented.
+* Analyzer use follows the stock rules fixture. Game modes and scenarios that
+  add effect types change the result.
+
+~~~sh
+python3 -B tools/pending_scope.py
+python3 -B tools/pending_settle.py
+awk -F '\t' 'NR==1 || $2=="in"' target/graph/pending_settled.tsv
+~~~
+
 ## Reproduce
 
 Use the main research checkout with the complete [graph](graph.md),
