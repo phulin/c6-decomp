@@ -1053,7 +1053,7 @@ Out& CityStream::Write(Out& out, const State& state) const {
     return out;
 }
 
-// FAutoArchive::load (Civ6 0x3c45a9a) reads the header and walks registered
+// FAutoArchive::load (Civ6 VA 0x3c45a9a) reads the header and walks registered
 // variables. This order differs from the versioned city save stream. Cultural
 // identity has its own archive, separate from these 73 variables.
 void CityStream::LoadArchive(In& in, State& state) const {

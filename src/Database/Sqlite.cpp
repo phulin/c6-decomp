@@ -21,7 +21,7 @@ int sqlite3_finalize(sqlite3_stmt*);
 
 namespace Database {
 
-// Linux Civ6 Query vtable at 0x53b3440. Only the definition loader's slots.
+// Civ6 VA 0x53b3440 is the Database::Query vtable address point. Only the definition loader's slots.
 class SQLiteQuery final : public IDatabaseQuery1 {
     sqlite3_stmt* stmt;
 
@@ -41,7 +41,7 @@ public:
         return sqlite3_bind_text(stmt, index, value, -1, destroy) == 0;
     }
     bool Bind(int index, int value) override { return sqlite3_bind_int(stmt, index, value) == 0; }
-    // Civ6 0x395d778
+    // Linux Civ6 VA 0x395d778
     int ColumnType(int column) override {
         const int type = sqlite3_column_type(stmt, column);
         if (type == 1) {
@@ -53,7 +53,7 @@ public:
     const char* GetText(int column) override {
         return reinterpret_cast<const char*>(sqlite3_column_text(stmt, column));
     }
-    // Civ6 0x395d870
+    // Linux Civ6 VA 0x395d870
     bool GetBool(int column) override {
         switch (ColumnType(column)) {
         case 1: case 6: return GetInt(column) != 0;

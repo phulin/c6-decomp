@@ -20,7 +20,8 @@ class Job {
 public:
     Job();
 
-    // Linux Civ6 0x3c3c9cc. The host destructor only restores the base vptr.
+    // Linux Civ6 VA 0x3c3c9cc
+    // The host destructor only restores the base vptr.
     virtual ~Job() = default;
     virtual void Execute(std::uint32_t nThreadID) = 0;
 

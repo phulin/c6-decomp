@@ -69,7 +69,9 @@ captures separately check scheduler handoffs and selected state.
    omitted branches and uncertainty in `docs/functions/`.
 4. Put the original address immediately above every reconstructed definition,
    including inline definitions and overloads, as
-   `// Linux XP2 RVA 0x...`. Keep local helpers untagged. Remove the pending
+   `// Linux XP2 RVA 0x...`. Keep local helpers untagged. Code reconstructed
+   from the Civ6 executable uses `// Linux Civ6 VA 0x...` instead; see
+   [host code](docs/stitching.md#host-code). Remove the pending
    assembly and markers when complete; describe partial behavior and missing
    branches in its record.
 5. Follow the focused build and audit steps in the
@@ -91,6 +93,8 @@ The supplied research checkout is `/home/phulin/c6-re` at
 `cd6565e7e76cabbff0ec59181887d14b00794e95`. The pinned library is
 `../c6-assets-linux/libGameCore_XP2.so`, SHA-256
 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`.
+The host executable it imports from is `../c6-assets-linux/Civ6`, SHA-256
+`106d4986567cf60aad787dfac990d089e41775e04b5f40e073f59a3a8ffe74f4`.
 The annotated Ghidra project is `../c6-ghidra/projects/c6-linux.gpr`;
 its identity record is `../c6-ghidra/DB-IDENTITIES.json`. Use isolated
 temporary copies for concurrent investigations and leave the shared project
@@ -108,8 +112,9 @@ control.
 ## Build and verification
 
 CMake builds the C++ library, CLI and standalone check executables. EASTL and
-EABase are pinned in `cmake/EASTL.cmake`; SQLite 3 is required by the research
-catalog loader. `Cargo.toml` and `tests/checks.rs` only launch C++ checks.
+EABase are pinned in `cmake/EASTL.cmake`. `cmake/SQLite.cmake` pins SQLite
+3.18.0, the version statically linked into Civ6. Query planners differ between
+releases, so do not substitute the system library. `Cargo.toml` and `tests/checks.rs` only launch C++ checks.
 
 Keep one persistent Ninja build in `target/cpp` per checkout. Configure it
 in place on first use or when settings need to change. Reuse it without
@@ -140,6 +145,7 @@ cmake --build target/cpp -j 8
 cargo nextest run --locked
 python3 -B tools/stitch_audit.py
 python3 -B tools/inline_assembly.py
+python3 -B tools/host_audit.py
 ~~~
 
 Keep tools that require optimized code generation separate from routine

@@ -29,6 +29,8 @@ Focused records live in [docs/functions](functions/README.md).
    Put `// Linux XP2 RVA 0x...` immediately above every reconstructed
    definition, including overloads and definitions that remain in headers.
    Do not invent addresses for local helpers.
+   Code reconstructed from the Linux Civ6 executable, which XP2 imports from,
+   uses `// Linux Civ6 VA 0x...` instead (see [host code](#host-code)).
 4. Remove the pending listing and markers when the function is complete. For
    partial work, retain pending status and document the missing branches and
    limits in its function record. Keep original-engine comparisons,
@@ -69,7 +71,35 @@ assembly audits.
 ~~~sh
 python3 -B tools/stitch_audit.py
 python3 -B tools/inline_assembly.py
+python3 -B tools/host_audit.py
 ~~~
+
+## Host code
+
+libGameCore_XP2.so imports about 420 functions from the Linux Civ6
+executable (`../c6-assets-linux/Civ6`, SHA-256
+`106d4986567cf60aad787dfac990d089e41775e04b5f40e073f59a3a8ffe74f4`). Among them
+are typed variants, CRC, jobs, strings and the Lua VM. The executable is
+`ET_EXEC` at base `0x400000`, so its addresses are virtual addresses, not
+RVAs. When a definition reconstructs a host function:
+
+- Put `// Linux Civ6 VA 0x...` immediately above it. The tag line holds only
+  addresses, separated by `and`, commas or `->` for tail calls. Put any
+  description on the lines below it.
+- Tag only function entries that have a dynamic symbol in the executable. The
+  executable is stripped, so cite local functions and mid-function addresses
+  in prose as `Civ6 VA 0x...`.
+- Do not use the XP2 tag, pending markers or function records for host code.
+  The stitch audit classifies only the XP2 image.
+
+`python3 -B tools/host_audit.py` checks the executable's hash, resolves each
+tagged address to its symbol and writes `target/graph/host.tsv`. It also
+rejects older spellings such as `// Civ6 0x...` and `Linux Civ6 host 0x...`.
+
+The executable also statically links SQLite 3.18.0, and `cmake/SQLite.cmake`
+builds that same amalgamation with the executable's compile options.
+Queries without `ORDER BY` return rows in an order chosen by the query planner,
+so never link a different SQLite.
 
 The stitch audit checks source locations, markers, provenance and import
 decisions. Run `python3 -B tools/stitch_audit.py --all-problems` to see

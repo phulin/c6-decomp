@@ -86,14 +86,14 @@ using ::Lua::Details::Push;
 
 namespace {
 
-// Civ6 hksi_lua_tointeger 0x2f85d50 truncates to signed 32 bits. LuaJIT
+// Civ6 hksi_lua_tointeger (VA 0x2f85d50) truncates to signed 32 bits. LuaJIT
 // uses a wider lua_Integer. Match cvttsd2si on overflow and unordered input.
 int propertyInteger(lua_State* L, int index) {
     return ::Lua::Details::truncate32(lua_tonumber(L, index));
 }
 
-// Civ6 Lua::Details::ToVariantValue 0x3bf41c0 and TableToTypedVariantMap
-// 0x3bf4380. Inside tables the switch uses the exact Lua tag, so a string
+// Linux Civ6 VA 0x3bf41c0 and 0x3bf4380
+// Lua::Details::ToVariantValue and TableToTypedVariantMap. Inside tables the switch uses the exact Lua tag, so a string
 // of digits remains a string. At the outer level isnumber runs first.
 void readProperty(lua_State* L, int idx, Data::TypedVariant& value, Definition::PropertyManager* manager, int depth) {
     const int type = lua_type(L, idx);
@@ -101,7 +101,7 @@ void readProperty(lua_State* L, int idx, Data::TypedVariant& value, Definition::
         if (depth >= 256 || !lua_checkstack(L, 6)) luaL_error(L, "Property table too deep.");
         value.Clear();
         value.type = 10;
-        value.flags = 0x05000000; // Civ6 0x395e680, owned TypedVariantMap.
+        value.flags = 0x05000000; // Civ6 VA 0x395e680, owned TypedVariantMap.
         value.entries = std::make_shared<Data::TypedVariantMap>();
         if (!manager) manager = &ScriptMapBindings::Get(L).propertyNames;
         lua_pushnil(L);
@@ -132,7 +132,7 @@ void readProperty(lua_State* L, int idx, Data::TypedVariant& value, Definition::
     }
 }
 
-// Civ6 0x3bf38ea through 0x3bf3d16. Coordinates use a single record
+// Civ6 VA 0x3bf38ea through 0x3bf3d16. Coordinates use a single record
 // for one element, otherwise the ordinary one-based array representation.
 void pushArray(lua_State* L, const Data::TypedVariant& value) {
     using enum Data::VariantValueType;
@@ -178,7 +178,8 @@ void ToVariantValue(lua_State* L, int index, Data::TypedVariant& value, Definiti
     if (lua_gettop(L) >= index) readProperty(L, index, value, manager, 0);
 }
 
-// Civ6 Lua::Details::PushDataVariantValue 0x3bf3870, scalar, map and vector subset.
+// Linux Civ6 VA 0x3bf3870
+// Lua::Details::PushDataVariantValue, scalar, map and vector subset.
 static int pushValue(lua_State* L, const Data::TypedVariant* value, bool resolveNames,
                      const Definition::PropertyManager* manager) {
     if (!value) return 0;
@@ -193,7 +194,7 @@ static int pushValue(lua_State* L, const Data::TypedVariant* value, bool resolve
     case dvt_UInt32: Push(L, static_cast<std::int32_t>(value->bits)); break;
     case dvt_Float: Push(L, float(*value)); break;
     case dvt_TypedVariantVector:
-        // Civ6 0x3bf40b2 and 0x3bf3d50. Vector positions bypass key lookup.
+        // Civ6 VA 0x3bf40b2 and 0x3bf3d50. Vector positions bypass key lookup.
         if (!value->entries) {
             lua_pushnil(L);
         } else {
@@ -215,7 +216,8 @@ static int pushValue(lua_State* L, const Data::TypedVariant* value, bool resolve
     return 1;
 }
 
-// Civ6 Lua::Details::PushDataVariantMap 0x3bf3df0 and entry writer 0x3bf3fd0.
+// Linux Civ6 VA 0x3bf3df0
+// Lua::Details::PushDataVariantMap and its local entry writer (Civ6 VA 0x3bf3fd0).
 void PushDataVariantMap(lua_State* L, const Data::TypedVariantMap& properties, bool resolveNames,
                         const Definition::PropertyManager* manager) {
     if (!lua_checkstack(L, 6)) luaL_error(L, "Property table too deep.");

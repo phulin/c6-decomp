@@ -18,24 +18,24 @@ Section& state(std::uint64_t address) {
 
 } // namespace
 
-// Linux Civ6 0x3c402ac -> 0x2ce0c12
+// Linux Civ6 VA 0x3c402ac -> 0x2ce0c12
 CriticalSection::CriticalSection() : m_Data{} {
     m_Data[3] = reinterpret_cast<std::uint64_t>(new Section);
     m_Data[4] = 150;
 }
 
-// Linux Civ6 0x3c402b2 -> 0x2ce0cc3
+// Linux Civ6 VA 0x3c402b2 -> 0x2ce0cc3
 CriticalSection::~CriticalSection() {
     delete &state(m_Data[3]);
 }
 
-// Linux Civ6 0x3c402c2
+// Linux Civ6 VA 0x3c402c2
 int CriticalSection::GetLockCount() const { return state(m_Data[3]).locks.load(); }
 
-// Linux Civ6 0x3c402c6
+// Linux Civ6 VA 0x3c402c6
 int CriticalSection::GetRecursionCount() const { return state(m_Data[3]).recursion.load(); }
 
-// Linux Civ6 0x3c402ca -> 0x2ce0d7a
+// Linux Civ6 VA 0x3c402ca -> 0x2ce0d7a
 bool CriticalSection::Try() {
     auto& section = state(m_Data[3]);
     ++section.locks;
@@ -47,7 +47,7 @@ bool CriticalSection::Try() {
     return true;
 }
 
-// Linux Civ6 0x3c402d8 -> 0x2ce0cfd
+// Linux Civ6 VA 0x3c402d8 -> 0x2ce0cfd
 void CriticalSection::Enter() {
     auto& section = state(m_Data[3]);
     ++section.locks;
@@ -66,7 +66,7 @@ void CriticalSection::Enter() {
     ++section.recursion;
 }
 
-// Linux Civ6 0x3c402de -> 0x2ce0d56
+// Linux Civ6 VA 0x3c402de -> 0x2ce0d56
 void CriticalSection::Leave() {
     auto& section = state(m_Data[3]);
     --section.recursion;

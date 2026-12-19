@@ -109,7 +109,7 @@ public:
     virtual const TypedVariant* FindVariant(VariantKey) const = 0;
     virtual TypedVariant* FindVariant(VariantKey) = 0;
     const TypedVariant& GetVariant(VariantKey) const;
-    // Civ6 0x3960e90, dvt_None and no modifiers. Existing values survive
+    // Civ6 VA 0x3960e90, dvt_None and no modifiers. Existing values survive
     // until the converter recognizes a replacement. No change signal here.
     TypedVariant& CreateVariant(VariantKey key);
     virtual TypedVariant* SetVariant(VariantKey, bool);

@@ -246,7 +246,8 @@ bool TypedVariant::operator==(const TypedVariant& other) const {
            (entries == other.entries || (entries && other.entries && *entries == *other.entries));
 }
 
-// Civ6 0x395ddd0. Nested maps and buffers belong to the destination.
+// Linux Civ6 VA 0x395ddd0
+// Nested maps and buffers belong to the destination.
 static TypedVariant copy_variant(const TypedVariant& value) {
     TypedVariant copy;
     if (value.flags & 0x54000000u) {
@@ -268,7 +269,8 @@ static TypedVariant copy_variant(const TypedVariant& value) {
     return copy;
 }
 
-// Civ6 0x3960980. Copy before replacing a possibly aliased source.
+// Linux Civ6 VA 0x3960980
+// Copy before replacing a possibly aliased source.
 TypedVariant* TypedVariantMap::SetVariant(VariantKey key, const TypedVariant& value) {
     auto copy = copy_variant(value);
     auto& slot = values[key];
@@ -277,7 +279,8 @@ TypedVariant* TypedVariantMap::SetVariant(VariantKey key, const TypedVariant& va
     return &slot;
 }
 
-// Civ6 executable 0x39612d0, null key filter and append=false.
+// Linux Civ6 VA 0x39612d0
+// Null key filter and append=false.
 void TypedVariantMap::Copy(const TypedVariantMap& source) {
     values.clear();
     for (const auto& [key, value] : source) values[key] = copy_variant(value);
@@ -302,7 +305,7 @@ TypedVariantMap::Tree::const_iterator TypedVariantMap::end() const { return valu
 Hash TypedVariantVectorMap::GetSize() const { return Hash(entries.size()); }
 
 // The remaining lookup and write calls are in the Linux Civ6 host.
-// Civ6 0x395f3b0 and 0x395f410
+// Linux Civ6 VA 0x395f3b0 and 0x395f410
 const TypedVariant* TypedVariantMap::FindVariant(VariantKey key) const {
     const auto it = values.find(key);
     return it == values.end() ? nullptr : &it->second;
@@ -312,7 +315,7 @@ TypedVariant* TypedVariantMap::FindVariant(VariantKey key) {
     return const_cast<TypedVariant*>(std::as_const(*this).FindVariant(key));
 }
 
-// Civ6 0x3964da0 and 0x3964e10
+// Linux Civ6 VA 0x3964da0 and 0x3964e10
 const TypedVariant* TypedVariantVectorMap::FindVariant(VariantKey key) const {
     for (const auto& entry : entries)
         if (entry.m_key == key) return &entry.m_kVariant;
@@ -323,14 +326,14 @@ TypedVariant* TypedVariantVectorMap::FindVariant(VariantKey key) {
     return const_cast<TypedVariant*>(std::as_const(*this).FindVariant(key));
 }
 
-// Civ6 0x395f480 and 0x3964e80
+// Linux Civ6 VA 0x395f480 and 0x3964e80
 const TypedVariant& TypedVariantKeyedContainer::GetVariant(VariantKey key) const {
     static const TypedVariant empty;
     const auto* value = FindVariant(key);
     return value ? *value : empty;
 }
 
-// Civ6 0x395f690..0x395fe0e and 0x3964f60..0x39654c5.
+// Civ6 VA 0x395f690..0x395fe0e and 0x3964f60..0x39654c5.
 // Same-type writes always replace the payload, but only changes signal.
 template<class T>
 TypedVariant* TypedVariantKeyedContainer::set_scalar(VariantKey key, T value, VariantValueType type) {
@@ -363,12 +366,14 @@ TypedVariant* TypedVariantKeyedContainer::SetVariant(VariantKey key, float value
     return set_scalar(key, value, VariantValueType::dvt_Float);
 }
 
-// Civ6 0x39673c0. Nested keyed values use the simulator's ordered map storage.
+// Linux Civ6 VA 0x39673c0
+// Nested keyed values use the simulator's ordered map storage.
 TypedVariant::operator const TypedVariantKeyedContainer*() const {
     return type == 10 || type == 22 ? entries.get() : nullptr;
 }
 
-// Civ6 0x39606b0 and 0x3965a70, owned arrays only. If the old buffer
+// Linux Civ6 VA 0x39606b0 and 0x3965a70
+// Owned arrays only. If the old buffer
 // already fits, the host copies the prefix without changing its dimensions.
 TypedVariant* TypedVariantKeyedContainer::SetOwnedBuffer(VariantKey key, VariantValueType type,
                                                          const void* data, Hash width, Hash count) {
@@ -387,14 +392,14 @@ TypedVariant* TypedVariantKeyedContainer::SetOwnedBuffer(VariantKey key, Variant
     return slot;
 }
 
-// Civ6 0x3960590 and 0x3965950
+// Linux Civ6 VA 0x3960590 and 0x3965950
 TypedVariant* TypedVariantKeyedContainer::SetVariant(VariantKey key, const char* value) {
     const auto count = value && *value ? std::strlen(value) + 1 : 0;
     if (count > 0xffffff) throw std::invalid_argument("property string too long");
     return SetOwnedBuffer(key, VariantValueType::dvt_char8, value, 1, Hash(count));
 }
 
-// Civ6 0x3960cc0
+// Linux Civ6 VA 0x3960cc0
 bool TypedVariantMap::RemoveVariant(VariantKey key) {
     const auto it = values.find(key);
     if (it == values.end()) return false;
@@ -404,7 +409,7 @@ bool TypedVariantMap::RemoveVariant(VariantKey key) {
     return true;
 }
 
-// Civ6 0x3965e70
+// Linux Civ6 VA 0x3965e70
 bool TypedVariantVectorMap::RemoveVariant(VariantKey key) {
     for (auto it = entries.begin(); it != entries.end(); ++it) {
         if (it->m_key != key) continue;
@@ -418,6 +423,7 @@ bool TypedVariantVectorMap::RemoveVariant(VariantKey key) {
 
 void VariantContainer::SignalKeyValueChanged(VariantKey, const TypedVariant*) {}
 
+// Linux Civ6 VA 0x3960e90
 TypedVariant& TypedVariantKeyedContainer::CreateVariant(VariantKey key) {
     if (auto* current = FindVariant(key)) return *current;
     return insert(key);

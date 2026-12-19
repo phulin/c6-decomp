@@ -19,8 +19,10 @@ Major civilizations receive external choices and orders.
 
 ## Build and run
 
-The [research catalog loader](docs/research_init.md) uses the system SQLite 3
-library. On Linux, the runtime package with `libsqlite3.so.0` is sufficient.
+The [research catalog loader](docs/research_init.md) uses SQLite 3.18.0, the
+version statically linked into the Civ6 executable. CMake downloads and
+hash-checks the amalgamation; for offline builds set
+`FETCHCONTENT_SOURCE_DIR_SQLITE3` to an unpacked `sqlite-amalgamation-3180000`.
 
 Keep one persistent Ninja build in `target/cpp` per checkout. Configure it
 in place on first use or when settings need to change. Reuse it without
