@@ -1,4 +1,5 @@
 #include "GameCore/Game/Gossip/OccurrenceInstance.hpp"
+#include "AutoVariableString.hpp"
 
 // XP2 test 0x29b6f40 OccurrenceInstance::GetDescription
 // XP2 test 0x29b7280 OccurrenceInstance::GetDescription

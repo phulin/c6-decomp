@@ -387,7 +387,7 @@ void power() {
           Test::ApplyAmount(f, zero, "m_kPower") && Test::RemoveAmount(f, zero, "m_kPower") &&
           state.free_sources.empty() && signals.empty(), "missing interface, missing city and zero amount");
     check(Test::ApplyAmount(f, supply, "m_kPower") && state.GetFreePower() == 512 &&
-          state.free_sources == std::vector{GameCore::City::FreePowerSource{512, 3, 1, city.identity.location}},
+          state.free_sources == eastl::vector<GameCore::City::FreePowerSource>{GameCore::City::FreePowerSource{512, 3, 1, city.identity.location}},
           "free power source carries target plot");
     auto demand = Test::CreateAmount<Demand>(f, "3.00390625");
     check(Test::ApplyAmount(f, demand, "m_kPower") &&
