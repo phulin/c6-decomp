@@ -9,6 +9,16 @@ from graph_scope import RUNTIME
 from stitch_audit import collect
 
 OUTPUT = ROOT / "docs/runtime_worklist.tsv"
+SETTLED = ROOT / "target/graph/pending_settled.tsv"
+# pending_settle.py rules, by the queue tier they join. Earlier rules carry
+# stronger evidence of execution.
+SETTLED_TIERS = (
+    ("settled-sampled", ("sampled or checked execution",)),
+    ("settled-npc", ("reached from NPC roots", "archive routine of an AI class", "AI helper called directly")),
+    ("settled-gameplay", ("reachable from gameplay", "save-load factory", "pending_scope")),
+    ("settled-analyzer", ("AI analyzer",)),
+    ("settled-boundary", ("presentation or host boundary",)),
+)
 FAMILIES = ("GameEffects::Requirements::", "GameEffects::Collections::", "GameEffects::Effects::")
 # Files can be shared between different rulesets. Prefer the least restrictive
 # evidence when a method is referenced by more than one data file.
@@ -184,7 +194,22 @@ RESOLUTION_CALLERS = {
 NPC = ("direct", "virtual", "callback", "stack")
 LUA = ("current", "selected", "non-ui", "registered", "all")
 ORDER = ("stock", "class-stock-path", "sample", "npc-direct", "npc-virtual", "npc-callback", "npc-stack",
-         *TIERS[1:], "lua", "class-conditional", "class-review", "unvisited", "listeners", "lua-review")
+         *TIERS[1:], "lua", "class-conditional", "class-review", "unvisited", "listeners", "lua-review",
+         *(name for name, _ in SETTLED_TIERS))
+
+
+def settled_tier(rule):
+    for name, prefixes in SETTLED_TIERS:
+        if rule.startswith(prefixes):
+            return name
+    raise AssertionError(f"unknown settled rule: {rule}")
+
+
+def settled_decisions():
+    """Final in/out decisions from tools/pending_settle.py, keyed by RVA."""
+    require(SETTLED.is_file(), f"missing {SETTLED.relative_to(ROOT)}; run python3 -B tools/pending_settle.py")
+    with SETTLED.open(newline="") as f:
+        return {r["rva"]: r for r in csv.DictReader(f, delimiter="\t")}
 
 
 def earliest(rows, key, levels):
@@ -714,6 +739,19 @@ def main():
     details = expand(work, scope, done, cache_constructors(scope, callers, hits),
                      resolution_strings(scope, callers, hits), external_accessors(scope, callers, outgoing, hits),
                      visibility_reports(scope, callers, hits))
+    # Settled scope is final. Drop leads that it excludes and queue every
+    # included address that the evidence above did not reach.
+    settled = settled_decisions()
+    dropped = []
+    for a in sorted(work):
+        if a in settled and settled[a]["scope"] == "out":
+            dropped.append((a, "settled-out", 0, 0, sum(hits[a].values()), scope[a]["symbol"]))
+            del work[a]
+    for a, r in settled.items():
+        if r["scope"] == "in" and a not in work and a not in done:
+            owner, method = split_method(r["symbol"])
+            work[a] = (settled_tier(r["rule"]), r["family"], owner, method, "settled", "",
+                       r["rule"].partition(":")[0], r["path"])
     paths = homes(work, partials)
     rows = []
     for a, (group, batch, owner, method, evidence, token, key, path) in work.items():
@@ -734,9 +772,10 @@ def main():
         elif a in dlc and r["group"] != "excluded":
             reason = "review-xml"
         review.append((a, reason, int(a in dlc), int(a in seeds), sum(hits[a].values()), r["symbol"]))
+    review.extend(dropped)
     table("runtime_review", "rva reason xml sibling probes symbol", review)
     require(work.keys().isdisjoint(done), "completed work in queue")
-    require(stock <= work.keys(), "unhandled stock method, see runtime_review.tsv")
+    require(stock - {r[0] for r in dropped} <= work.keys(), "unhandled stock method, see runtime_review.tsv")
     with OUTPUT.open("w", newline="") as f:
         writer = csv.writer(f, delimiter="\t", lineterminator="\n")
         writer.writerow(COLUMNS)
