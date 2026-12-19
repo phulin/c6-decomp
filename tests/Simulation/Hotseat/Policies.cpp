@@ -1,6 +1,7 @@
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "Simulation/Hotseat.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Quests/Upkeep.hpp"

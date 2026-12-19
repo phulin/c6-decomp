@@ -1700,7 +1700,8 @@ void test_formation_stream() {
     group.domain = 2;
     group.remaining_q8 = 321;
     group.can_attack = group.can_capture = group.moved_into_zoc = true;
-    group.cache = {path, {20, 21}};
+    group.cache.path = path;
+    group.cache.location = {20, 21};
     std::stringstream formation;
     S::WriteFormation(formation, group);
     copy.evaluating = true;
