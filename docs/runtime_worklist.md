@@ -13,6 +13,22 @@ located each candidate.
 * `missing` means the generator found neither kind of source home. Search the
   function records and source tree before adding a definition.
 
+The queue follows the [settled scope](pending_scope.md#settled-decisions).
+The generator reads `target/graph/pending_settled.tsv`, so run
+`python3 -B tools/pending_settle.py` first. Leads that the settled scope
+excludes go to `target/graph/runtime_review.tsv` as `settled-out`. Every
+included address the evidence tiers did not reach is queued with `settled`
+evidence. Its `example` column holds the settling rule and its `origin` column
+the reach path. The settled tiers come last, ordered by strength of evidence:
+
+| Tier | Settling rule |
+| --- | --- |
+| `settled-sampled` | Sampled or checked execution |
+| `settled-npc` | Reached from NPC roots, including AI archive routines and AI helpers called by game code |
+| `settled-gameplay` | Reachable from implemented gameplay, save-load factories and the `in` list |
+| `settled-analyzer` | AI effect analyzers for types that the XP2 rules use |
+| `settled-boundary` | UI or host functions that gameplay calls; keep the call, which may be a stub |
+
 A row is a lead to inspect. Check the
 live caller, actor type, mode, registration and existing implementation before
 extending the simulator.
@@ -320,6 +336,7 @@ python3 -B tools/unvisited.py
 python3 -B tools/lua_scope.py
 python3 -B tools/npc_scope.py
 python3 -B tools/sampling.py
+python3 -B tools/pending_settle.py
 python3 -B tools/runtime_worklist.py
 python3 -B tools/test_runtime_worklist.py
 ~~~
