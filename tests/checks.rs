@@ -39,6 +39,7 @@ cpp_checks!(eastl);
 cpp_checks!(core_auto_register, core_optional, core_parent_ptr, core_static_registry);
 cpp_checks!(calendar, random, geometry, hex_grid, map_turn, terrain, rivers, visibility, contact, growth, combat, game);
 cpp_checks!(export_lifetimes);
+cpp_checks!(reflection_lifetimes);
 cpp_checks!(definition_exports, definition_links, definition_repository, definition_row_lifetimes);
 cpp_checks!(definition_accessors);
 cpp_checks!(definition_scalars, definition_properties, definition_values);
