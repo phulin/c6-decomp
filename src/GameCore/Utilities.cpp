@@ -11,6 +11,9 @@ eastl::hash_map<Hash, AliasArray> ms_KeyAliasMap;
 const AliasArray ms_kEmptyAliasArray;
 } // namespace
 
+// Linux Civ6 VA 0x3950850 -> 0x395085c
+// Crypto::CRC::InitTable. The host also stores the polynomial at +0x400 and
+// a derived word at +0x404; no simulator caller reads either.
 CRC::CRC(Hash polynomial) {
     for (Hash i = 0; i < table.size(); ++i) {
         auto crc = i;
@@ -20,6 +23,7 @@ CRC::CRC(Hash polynomial) {
     }
 }
 
+// Linux Civ6 VA 0x39508ca
 Hash CRC::Calc(const void* data, std::int32_t length, Hash seed) const {
     const auto* bytes = static_cast<const unsigned char*>(data);
     for (std::int32_t i = 0; i < length; ++i)
@@ -27,6 +31,7 @@ Hash CRC::Calc(const void* data, std::int32_t length, Hash seed) const {
     return seed;
 }
 
+// Linux Civ6 VA 0x39508ee
 Hash CRC::CalcString(const char* text, Hash seed) const {
     while (*text)
         seed = (seed >> 8) ^ table[(seed ^ static_cast<unsigned char>(*text++)) & 255];

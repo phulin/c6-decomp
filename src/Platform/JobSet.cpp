@@ -6,7 +6,7 @@
 
 namespace Platform {
 
-// Civ6 0x3c3f67b binds a borrowed job to a stable task address. At
+// Civ6 VA 0x3c3f67b binds a borrowed job to a stable task address. At
 // 0x3c3ff04 both links are cleared *before* entering the virtual call.
 class JobTask {
 public:
@@ -81,14 +81,16 @@ void JobManager::FreeJobList(JobListHandle handle) {
     delete reinterpret_cast<Simulation::JobList*>(handle);
 }
 
-// Civ6 0x3c3f1bb. A list and its jobs belong to one GlobalAi.
+// Linux Civ6 VA 0x3c3f1bb
+// A list and its jobs belong to one GlobalAi.
 void JobManager::PushJobOntoList(JobListHandle handle, Job* job, JobSet* set, JobID id) {
     if (!set->arena) set->arena = std::make_unique<Simulation::JobArena>();
     auto& tasks = reinterpret_cast<Simulation::JobList*>(handle)->tasks;
     tasks.push_back(std::make_unique<JobTask>(job, set, id));
 }
 
-// Civ6 0x3c3f226 hands the ready list to TBB. The standalone host uses
+// Linux Civ6 VA 0x3c3f226
+// The host hands the ready list to TBB. The standalone host uses
 // asynchronous workers with IDs local to this set's outstanding work.
 void JobManager::SpawnList(JobListHandle handle) {
     auto tasks = std::exchange(reinterpret_cast<Simulation::JobList*>(handle)->tasks, {});
@@ -105,7 +107,8 @@ void JobManager::SpawnList(JobListHandle handle) {
     }
 }
 
-// Civ6 0x3c3f0ee waits only for spawned work. Join all batches before
+// Linux Civ6 VA 0x3c3f0ee
+// The host waits only for spawned work. Join all batches before
 // propagating a worker failure, so callers can safely destroy borrowed jobs.
 void JobManager::Wait(JobSet* set, JobID) {
     if (!set->active) return;

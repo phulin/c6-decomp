@@ -149,7 +149,7 @@ int32_t IDeal::lIsValid(lua_State* L) {
     lua_pushboolean(L, result == 1);
     lua_pushinteger(L, result);
     if (!details) return 2;
-    // ScriptSystem +0xb0 passes false for name lookup (Civ6 0x32464a0).
+    // ScriptSystem +0xb0 passes false for name lookup (Civ6 VA 0x32464a0).
     Utility::PushDataVariantMap(L, *results, false);
     return 3;
 }

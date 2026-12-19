@@ -763,7 +763,7 @@ const PropertyMap& Plot::GetDynamicProperties() const {
 const PropertyMap& Plot::GetDynamicProperties(Hash key) const {
     const auto& root = GetDynamicProperties();
     if (key == root_properties) return root;
-    // The host keyed-container conversion (Civ6 0x39673c0) also accepts tag 22.
+    // The host keyed-container conversion (Civ6 VA 0x39673c0) also accepts tag 22.
     const auto* value = find_property(root, key);
     if (value && (value->type == 10 || value->type == 22) && value->entries) {
         return *value->entries;

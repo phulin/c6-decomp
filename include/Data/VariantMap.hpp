@@ -51,7 +51,7 @@ protected:
 
 static_assert(sizeof(Variant) == 4 && sizeof(ArrayVariant) == 16);
 
-// Civ6 0x3968610 and 0x39687c0 construct and destroy two separate maps.
+// Civ6 VA 0x3968610 and 0x39687c0 construct and destroy two separate maps.
 // Keep the native container bindings local to this map while the simulator's
 // VariantContainer delegates signals to the host. No default manager is bound.
 class VariantMap : public VariantContainer {
@@ -62,7 +62,6 @@ class VariantMap : public VariantContainer {
     eastl::map<VariantKey, ArrayVariant> arrays;         // 0x58
 
 public:
-    // Civ6 0x396b570
     std::uint32_t GetType() const override;
 };
 

@@ -982,7 +982,8 @@ Metadata read_metadata(std::istream& in) {
     return data;
 }
 
-// Linux Civ6 host 0x3c3c68f and 0x3c3c3fb. Parse each field separately.
+// Linux Civ6 VA 0x3c3c68f and 0x3c3c3fb
+// Platform::StringToGUID. Parse each field separately.
 // A bad field clears the entire GUID. The last byte can end after one digit.
 using GuidFields = std::array<Hash, 11>;
 GuidFields parse_guid(std::string_view text) {

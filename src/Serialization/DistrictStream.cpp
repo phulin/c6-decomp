@@ -582,7 +582,7 @@ void link_roster(DistrictConstruction::World& world, GameCore::Player::Districts
 }
 } // namespace
 
-// Civ6 0x3c45a9a reads the inner archive header before the registered
+// Civ6 VA 0x3c45a9a reads the inner archive header before the registered
 // variables. The simulator needs the first two fields to bind a fresh
 // placement because district yields borrow a specific plot by reference.
 FAutoArchive* DistrictStream::LoadArchive(GameCore::Player::Districts& roster, GameCore::Player::ComponentID key,
