@@ -2,8 +2,13 @@
 
 #include "XP2/Types.hpp"
 
+#include <cstdint>
+
+namespace Simulation::DealMessages { struct Requests; }
+
 namespace GameCore::Diplomacy::Deal {
 
-// XP2 declaration 0x2c75a60
-void Test();
+class Manager;
+
+void Test(Manager&, const Simulation::DealMessages::Requests&, std::int32_t local_player);
 } // namespace GameCore::Diplomacy::Deal

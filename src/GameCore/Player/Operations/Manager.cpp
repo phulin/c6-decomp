@@ -1052,18 +1052,10 @@ const char * Manager::GetKeyNameOrNumber(unsigned int uiKey, char * pszBuffer, u
     ::xp2::unimplemented(0x2b567e0);
 }
 
-// XP2 pending 0x2b56970
-const char * Manager::GetSafeKeyName(unsigned int uiKey) {
-    /* XP2 assembly
-    0x2b56970: push   rax
-    0x2b56971: call   1e0b210 <GameCore::Player::Operations::Manager::GetKeyName(unsigned int)@plt>
-    0x2b56976: test   rax,rax
-    0x2b56979: lea    rcx,[rip+0x2a75f1]        # 2dfdf71 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x441>
-    0x2b56980: cmove  rax,rcx
-    0x2b56984: pop    rcx
-    0x2b56985: ret
-    */
-    ::xp2::unimplemented(0x2b56970);
+// Linux XP2 RVA 0x2b56970
+const char * Manager::GetSafeKeyName(Simulation::PlayerOperations::Hash key) const {
+    const char* name = GetKeyName(key);
+    return name ? name : "Unknown";
 }
 
 // Linux XP2 RVA 0x2b56d50

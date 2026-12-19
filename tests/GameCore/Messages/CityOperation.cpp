@@ -236,11 +236,14 @@ void dispatch() {
 }
 } // namespace
 
+void city_operation_base_handler_tests();
+
 int main() {
     try {
         ::messages();
         streams();
         dispatch();
+        city_operation_base_handler_tests();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

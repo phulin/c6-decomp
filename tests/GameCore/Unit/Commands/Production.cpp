@@ -135,8 +135,11 @@ void factories() {
 void registration() {
     Fixture f;
     GameCore::XP2::Unit::Commands::Manager empty;
-    check(GameCore::Unit::Commands::DistrictProduction::MakeRequest(empty).runtime_id == -1, "absent command");
-    check(GameCore::Unit::Commands::DistrictProduction::MakeRequest(f.manager).runtime_id == 6 &&
+    check(GameCore::Unit::Commands::DistrictProduction::MakeRequest(empty).runtime_id == -1 &&
+          static_cast<std::int32_t>(GameCore::Unit::Commands::BuildingProduction::GetCommandType(empty)) == -1,
+          "absent command");
+    check(static_cast<std::int32_t>(GameCore::Unit::Commands::BuildingProduction::GetCommandType(f.manager)) == 18 &&
+          GameCore::Unit::Commands::DistrictProduction::MakeRequest(f.manager).runtime_id == 6 &&
           GameCore::Unit::Commands::WonderProduction::MakeRequest(f.manager).runtime_id == 11 &&
           GameCore::Unit::Commands::HarvestWonder::MakeRequest(f.manager).runtime_id == 12 &&
           GameCore::Unit::Commands::ProjectProduction::MakeRequest(f.manager).runtime_id == 35, "request IDs");
@@ -450,5 +453,3 @@ int main() {
     wonder_production();
     check_harvest();
 }
-
-// XP2 test 0x2d7ea10 BuildingProduction::GetCommandType

@@ -197,8 +197,7 @@ public:
     static AutoVariableString toString(const GameCore::Player::Operations::Request & kRequest);
     // XP2 declaration 0x2b567e0
     static const char * GetKeyNameOrNumber(unsigned int uiKey, char * pszBuffer, unsigned int uiBufferSize);
-    // XP2 declaration 0x2b56970
-    static const char * GetSafeKeyName(unsigned int uiKey);
+    [[nodiscard]] const char * GetSafeKeyName(Simulation::PlayerOperations::Hash) const;
     static void Uninitialize();
 };
 

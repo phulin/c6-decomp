@@ -13,6 +13,7 @@
 #include <span>
 
 namespace GameCore::Game::Component { enum class VisualStateSequence : int; }
+namespace GameCore::Configuration::Game { struct Instance; }
 namespace Simulation { struct NotificationUpdate; }
 
 namespace GameCore::Reporting::Notification {
@@ -82,8 +83,9 @@ public:
     virtual void Reset();
     // XP2 declaration 0x2d2f650
     bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence) override;
-    // XP2 declaration 0x2d2f690
-    void RestoreVisualState(GameCore::PlayerTypes ePlayer);
+    void RestoreVisualState(std::int32_t player, const GameCore::Configuration::Game::Instance&,
+                            const Simulation::NotificationUpdate&, Simulation::NotificationEffects&,
+                            const std::function<void(PlayerNotifications&)>& restore_visual = {});
     bool Read(Serialization::IStream & loadFrom);
     bool Write(Serialization::OStream & writeTo);
     virtual void RegisterParameters();

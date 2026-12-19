@@ -1041,18 +1041,10 @@ void Instance::Destruct() {
 
 namespace GameCore::Diplomacy {
 
-// XP2 pending 0x2911220
-const char * Manager::GetSafeKeyName(unsigned int uiKey) {
-    /* XP2 assembly
-    0x2911220: push   rax
-    0x2911221: call   1f0d8a0 <GameCore::Diplomacy::Manager::GetKeyName(unsigned int)@plt>
-    0x2911226: test   rax,rax
-    0x2911229: lea    rcx,[rip+0x4ecd41]        # 2dfdf71 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x441>
-    0x2911230: cmove  rax,rcx
-    0x2911234: pop    rcx
-    0x2911235: ret
-    */
-    ::xp2::unimplemented(0x2911220);
+// Linux XP2 RVA 0x2911220
+const char * Manager::GetSafeKeyName(const Simulation::Diplomacy::MessageRegistry& registry, unsigned int uiKey) {
+    const char* name = registry.GetKeyName(uiKey);
+    return name ? name : "Unknown";
 }
 
 // XP2 pending 0x2911240

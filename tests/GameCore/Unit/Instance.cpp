@@ -193,6 +193,8 @@ void readiness() {
 }
 } // namespace
 
+void unit_iinstance_tests();
+
 int main() {
     try {
         unit_identity();
@@ -200,6 +202,7 @@ int main() {
         flags_and_charges();
         formation();
         readiness();
+        unit_iinstance_tests();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

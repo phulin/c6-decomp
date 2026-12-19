@@ -121,6 +121,7 @@ struct Instance {
     // The mission index is stored on the unit's live operations component.
     [[nodiscard]] const Simulation::SkipTurn::Operations& GetEspionage() const;
     [[nodiscard]] bool IsHuman(const Simulation::Initialization::Initializer&) const;
+    [[nodiscard]] bool IsAI(const Simulation::Initialization::Initializer&) const;
     [[nodiscard]] bool IsBarbarian(const Simulation::Initialization::Initializer&) const;
     [[nodiscard]] Simulation::Initialization::Id GetBarbarianTribeIndex() const;
     [[nodiscard]] Simulation::Initialization::Id GetSightRange() const;

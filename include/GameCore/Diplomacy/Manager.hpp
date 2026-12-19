@@ -427,8 +427,7 @@ private:
     std::optional<Simulation::Diplomacy::Id> active_;
 
 public:
-    // XP2 declaration 0x2911220
-    static const char * GetSafeKeyName(unsigned int uiKey);
+    static const char * GetSafeKeyName(const Simulation::Diplomacy::MessageRegistry&, unsigned int uiKey);
     // XP2 declaration 0x2911240
     static const char * GetKeyNameOrNumber(unsigned int uiKey, char * pszBuffer, unsigned int uiBufferSize);
     // XP2 declaration 0x2912270

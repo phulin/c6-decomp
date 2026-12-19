@@ -24,16 +24,12 @@ struct MetaDataProvider {
     Instance& owner;
 
 public:
-    // XP2 declaration 0x232eac0
     // DWARF: bool GetValue(GameEffects::ModifierReference & modifier, const std::__1::string & fieldName, GameCore::FixedPoint & value);
     bool GetValue(GameEffects::ModifierReference & modifier, const std::string & fieldName, GameCore::FixedPoint & value);
-    // XP2 declaration 0x232eb10
     // DWARF: bool GetValue(GameEffects::ModifierReference & modifier, const std::__1::string & fieldName, std::__1::string & value);
     bool GetValue(GameEffects::ModifierReference & modifier, const std::string & fieldName, std::string & value);
-    // XP2 declaration 0x232eb60
     // DWARF: bool GetValue(GameEffects::ModifierReference & modifier, const std::__1::string & fieldName, const GameEffects::ModifierObjectReference & subject, GameCore::FixedPoint & value);
     bool GetValue(GameEffects::ModifierReference & modifier, const std::string & fieldName, const GameEffects::ModifierObjectReference & subject, GameCore::FixedPoint & value);
-    // XP2 declaration 0x232ebd0
     // DWARF: bool GetValue(GameEffects::ModifierReference & modifier, const std::__1::string & fieldName, const GameEffects::ModifierObjectReference & subject, std::__1::string & value);
     bool GetValue(GameEffects::ModifierReference & modifier, const std::string & fieldName, const GameEffects::ModifierObjectReference & subject, std::string & value);
 };

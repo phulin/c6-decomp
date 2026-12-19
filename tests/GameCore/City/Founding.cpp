@@ -16,6 +16,10 @@
 #include "GameEffects/Validation.hpp"
 #include "GameEffects/EventInterfaces.hpp"
 #include "GameCore/Game/NameManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/Interfaces/Functions.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Formation/Instance.hpp"
@@ -2387,6 +2391,59 @@ void test_removal() {
           movement.units.at(first).formation == split, "group split reuses the freed slot");
 }
 
+void test_localized_name() {
+    struct LocalEngine final : GameCore::Interfaces::IEngineUtility1, private GameCore::Context::Globals {
+        IEngineUtility1* prev_engine = ms_pkEngineUtility;
+        GameCore::Game::Instance* prev_game = ms_pkCurrentGame;
+        std::vector<unsigned int> events;
+        explicit LocalEngine(GameCore::Game::Instance* game) {
+            ms_pkEngineUtility = this;
+            ms_pkCurrentGame = game;
+        }
+        ~LocalEngine() {
+            ms_pkEngineUtility = prev_engine;
+            ms_pkCurrentGame = prev_game;
+        }
+        int SendEvent(unsigned int event, const Data::TypedVariantMap&) override {
+            events.push_back(event);
+            return 0;
+        }
+        bool HasGameCoreLock() override { return true; }
+        void ReleaseGameCoreLock() override {}
+        void GetGameCoreLock() override {}
+        void SendCacheEvent(unsigned, GameCore::Events::CacheEventStreamID) override {}
+        void BeginEventBlock(unsigned) override {}
+        void EndEventBlock(unsigned) override {}
+    };
+
+    Simulation::Test::ConstructionFixture fixture;
+    Simulation::Components::Context context;
+    GameCore::XP2::Game::Instance game{context, {}, fixture.config, fixture.map_rng, fixture};
+    game.state->game.signals = Simulation::Initialization::make_signals();
+    LocalEngine engine(&game);
+    std::vector<std::string> renamed;
+    const auto sub = game.state->game.GetSignals().city_renamed.Subscribe([&](const GameCore::City::Instance& city) {
+        renamed.push_back(city.name);
+    });
+
+    GameCore::Player::Religion religion;
+    GameCore::City::Instance city({0, 1}, religion);
+    city.SetComponentID(0, 1);
+    city.SetLocalizedName(GameCore::LocalizationString("Alpha"));
+    check(city.name == "Alpha" && renamed.empty() && engine.events.empty(),
+          "unplaced first localized name emits neither signal nor report");
+
+    city.identity.location = center;
+    city.SetLocalizedName(GameCore::LocalizationString("Alpha"));
+    check(renamed.empty() && engine.events == std::vector<unsigned int>{0xd4820ab3u},
+          "placed same localized name sends report without rename signal");
+
+    city.SetLocalizedName(GameCore::LocalizationString("Beta"));
+    check(city.name == "Beta" && renamed == std::vector<std::string>{"Beta"} &&
+          engine.events == std::vector<unsigned int>{0xd4820ab3u, 0xd4820ab3u},
+          "placed changed localized name emits signal and sends report");
+}
+
 } // namespace
 
 int main() {
@@ -2431,6 +2488,7 @@ int main() {
         test_recorded_plot_purchase();
         test_split_reports();
         test_removal();
+        test_localized_name();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
@@ -2442,7 +2500,6 @@ int main() {
 // XP2 test 0x2894350 Instance::~Instance
 // XP2 test 0x2894b30 Instance::GetName
 // XP2 test 0x2894b40 Instance::GetLocalizedName
-// XP2 test 0x2894c30 Instance::SetLocalizedName
 // XP2 test 0x2898500 Instance::RestoreVisualState
 // XP2 test 0x2898630 Instance::RestoreVisibility
 

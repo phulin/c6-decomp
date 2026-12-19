@@ -1,46 +1,38 @@
 #include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "Serialization/GameStream.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "XP2/Types.hpp"
 
 namespace GameCore::City::Operations {
 
-// XP2 pending 0x28215f0
-void BaseHandler::Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request & kRequest) {
-    /* XP2 assembly
-    0x28215f0: push   rbp
-    0x28215f1: push   r14
-    0x28215f3: push   rbx
-    0x28215f4: sub    rsp,0x10
-    0x28215f8: mov    rbx,rsi
-    0x28215fb: mov    r14,rdi
-    0x28215fe: mov    rdi,rbx
-    0x2821601: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x2821606: mov    ebp,eax
-    0x2821608: call   1e2cd20 <GameCore::Context::Globals::GetLocalPlayer()@plt>
-    0x282160d: cmp    ebp,eax
-    0x282160f: jne    2821647
-    0x2821611: mov    rdi,rsp
-    0x2821614: mov    esi,0xee1daddc
-    0x2821619: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x282161e: lea    rbp,[rsp+0x8]
-    0x2821623: mov    rdi,rbp
-    0x2821626: mov    rsi,rbx
-    0x2821629: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x282162e: mov    rax,QWORD PTR [r14]
-    0x2821631: mov    rdi,r14
-    0x2821634: call   QWORD PTR [rax+0x18]
-    0x2821637: mov    rdi,QWORD PTR [rsp]
-    0x282163b: xor    ecx,ecx
-    0x282163d: mov    rsi,rbp
-    0x2821640: mov    edx,eax
-    0x2821642: call   1eea180 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&, int, int)@plt>
-    0x2821647: add    rsp,0x10
-    0x282164b: pop    rbx
-    0x282164c: pop    r14
-    0x282164e: pop    rbp
-    0x282164f: ret
-    */
-    ::xp2::unimplemented(0x28215f0);
+namespace detail {
+
+void StartBaseHandler(const BaseHandler& handler, GameCore::City::Instance* pkCity) {
+    if (!pkCity) return;
+    std::int32_t local_player = -1;
+    if (const auto* active = GameCore::Context::Globals::GetGame()) {
+        if (active->components && active->components->state) {
+            local_player = active->components->state->game.GetLocalPlayer();
+        } else if (const auto* context = GameCore::Context::Globals::GetContext()) {
+            if (context->GetStream().game.components == active->components) {
+                local_player = context->GetStream().game.GetLocalPlayer();
+            }
+        }
+    } else if (const auto* context = GameCore::Context::Globals::GetContext()) {
+        local_player = context->GetStream().game.GetLocalPlayer();
+    }
+    if (pkCity->GetOwner() == local_player) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xee1daddc), pkCity->GetComponentID(),
+            static_cast<int>(handler.GetHash()), 0);
+    }
 }
+
+} // namespace detail
 
 // XP2 pending 0x28216a0
 void BaseHandler::DeleteAbstract() {

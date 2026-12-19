@@ -15,8 +15,6 @@ public:
     // XP2 declaration 0x2c1c590
     // XP2 declaration 0x2c1c630
     virtual ~IInstance();
-    // XP2 declaration 0x2c1c760
-    bool IsAI() const;
 private:
     ::FAutoArchiveClassContainer<GameCore::Unit::IInstance> m_syncArchive{*this, "Unit"};  // 0x8
     GameCore::Definition::UnitReference m_kDefinitionRef;  // 0xa0

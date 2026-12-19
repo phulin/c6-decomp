@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
@@ -633,6 +634,16 @@ void TestTurn() {
     Check(!p.HasDenounced(0), "reset valid player");
 }
 
+void TestSafeKeyName() {
+    Simulation::Diplomacy::MessageRegistry registry;
+    registry.RegisterName("OPEN_BORDERS");
+    Check(std::string_view(GameCore::Diplomacy::Manager::GetSafeKeyName(
+              registry, GameCore::Utilities::MakeHash("OPEN_BORDERS"))) == "OPEN_BORDERS",
+          "registered diplomacy key name");
+    Check(std::string_view(GameCore::Diplomacy::Manager::GetSafeKeyName(registry, 0xdeadbeefu)) == "Unknown",
+          "missing diplomacy key falls back to Unknown");
+}
+
 } // namespace
 
 int main() {
@@ -649,6 +660,7 @@ int main() {
         TestPeaceExclusion();
         TestMessages();
         TestTurn();
+        TestSafeKeyName();
     } catch (const std::exception& ex) {
         std::cerr << ex.what() << '\n';
         return 1;
@@ -658,7 +670,6 @@ int main() {
 // XP2 test 0x290e1b0 Instance::~Instance
 // XP2 test 0x290e1c0 Instance::~Instance
 
-// XP2 test 0x2911220 Manager::GetSafeKeyName
 // XP2 test 0x2911240 Manager::GetKeyNameOrNumber
 // XP2 test 0x2912270 Manager::Log
 // XP2 test 0x2912990 Manager::Log

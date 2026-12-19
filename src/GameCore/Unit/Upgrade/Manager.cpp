@@ -594,13 +594,9 @@ const GameCore::Game::Instance & Manager::GetParent() const {
     ::xp2::unimplemented(0x2c48b60);
 }
 
-// XP2 pending 0x2c48b70
+// Linux XP2 RVA 0x2c48b70
 GameCore::Game::Instance & Manager::EditParent() {
-    /* XP2 assembly
-    0x2c48b70: mov    rax,QWORD PTR [rdi+0x8]
-    0x2c48b74: ret
-    */
-    ::xp2::unimplemented(0x2c48b70);
+    return *static_cast<GameCore::Game::Instance*>(parent);
 }
 
 bool Manager::CanHaveAbility(const Simulation::UnitUpgrade::Unit& unit, Simulation::UnitUpgrade::Id index) const {

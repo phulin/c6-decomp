@@ -6,6 +6,9 @@
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "Simulation/Hotseat.hpp"
@@ -1268,6 +1271,57 @@ void test_one_line() {
     check(output.str() == "ok\n0\n" && game.map.calls == 1, "next command could not resume");
 }
 
+void test_phase_time_limits() {
+    GameCore::Game::Instance unbound;
+    check(unbound.GetBasePhaseTimeLimit() == 0 &&
+          unbound.GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes(0), false) == 0 &&
+          unbound.CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes(0), false) == 0,
+          "unbound game returns zero phase time limits");
+
+    struct MinimalInitEffects final : Simulation::Initialization::Effects {
+        void Run(Simulation::Initialization::Step, Simulation::Initialization::Id,
+                 Simulation::Initialization::Id) override {}
+        bool AIActive() const override { return false; }
+        std::uint32_t ComponentCount() const override { return 0; }
+        Simulation::Initialization::Id EngineLocalPlayer() const override { return 0; }
+        Simulation::Initialization::Id HistoricalAgenda(Simulation::Initialization::Id) const override { return -1; }
+        void SelectRandomAgendas(const Simulation::Initialization::RandomAgenda&,
+                                 Simulation::Initialization::Id) override {}
+        Simulation::Initialization::Script ResolveScriptPath() override {
+            return Simulation::Initialization::Script::lua;
+        }
+        bool GenerateRandomMap() override { return true; }
+        bool AssignStartingPositions() override { return false; }
+        void ReportError(Simulation::Initialization::Error, Simulation::Initialization::Hash) override {}
+    };
+    Simulation::Components::Context context;
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Random map_rng;
+    MinimalInitEffects init_effects;
+    GameCore::XP2::Game::Instance bound{context, {}, config, map_rng, init_effects};
+    auto& processor = bound.state->processor;
+    processor.phase = 0;
+    processor.phase_time_limit = 45;
+    processor.turn_order = {0, 1, 2};
+    processor.alive_order = {2, 1, 0};
+    for (int id : {0, 1, 2}) {
+        processor.players[id].valid = true;
+        processor.players[id].alive = true;
+        processor.players[id].human = true;
+        processor.players[id].needs_activation = true;
+        processor.players[id].simultaneous = false;
+    }
+    processor.players[1].needs_activation = false;
+
+    check(bound.GetBasePhaseTimeLimit() == 45, "GetBasePhaseTimeLimit delegates to processor");
+    check(bound.CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes(2), false) == 2 &&
+          bound.CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes(2), true) == 1,
+          "CountSeqHumanTurnsUntilPlayerTurn delegates to processor");
+    check(bound.GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes(2), false) == 45 &&
+          bound.GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes(2), true) == 90,
+          "GetPhaseTimeLimitForPlayer delegates to processor");
+}
+
 }  // namespace
 
 int main() {
@@ -1287,6 +1341,7 @@ int main() {
         if (const auto* path = std::getenv("C6_XP2_RESEARCH_DB")) test_hotseat_rules(path);
         test_hotseat_purchases();
         test_one_line();
+        test_phase_time_limits();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
@@ -1297,6 +1352,3 @@ int main() {
 // XP2 test 0x2660bf0 Instance::~Instance
 // XP2 test 0x2661690 Instance::RestoreVisualState
 // XP2 test 0x26617c0 Instance::InitializeVisualState
-// XP2 test 0x2661dc0 Instance::GetPhaseTimeLimitForPlayer
-// XP2 test 0x2661dd0 Instance::CountSeqHumanTurnsUntilPlayerTurn
-// XP2 test 0x2661de0 Instance::GetBasePhaseTimeLimit

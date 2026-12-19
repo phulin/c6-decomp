@@ -723,6 +723,8 @@ void TestExternalChoices() {
 
 } // namespace
 
+void diplomacy_deal_functions_tests();
+
 int main() {
     try {
         TestTermStream();
@@ -735,6 +737,7 @@ int main() {
         TestDispatch();
         TestRequests();
         TestExternalChoices();
+        diplomacy_deal_functions_tests();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

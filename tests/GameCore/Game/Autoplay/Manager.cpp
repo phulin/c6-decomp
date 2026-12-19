@@ -120,11 +120,14 @@ void post_initialize() {
 }
 }
 
+void player_manager_observer_tests();
+
 int main() {
     try {
         control();
         transitions();
         post_initialize();
+        player_manager_observer_tests();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

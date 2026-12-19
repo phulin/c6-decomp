@@ -50,8 +50,7 @@ struct BuildingProduction final : BaseHandler {
     void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d7ea10
-    static GameCore::UnitCommandTypes GetCommandType();
+    static GameCore::UnitCommandTypes GetCommandType(const GameCore::XP2::Unit::Commands::Manager&);
     ~BuildingProduction() override;
 };
 

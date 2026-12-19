@@ -1392,9 +1392,14 @@ int main() {
     operation();
     promotion_draws();
     failed_creation();
+    {
+        Fixture f;
+        GameCore::Game::Instance game;
+        f.manager.Initialize(&game);
+        check(&f.manager.EditParent() == &game, "EditParent returns initialized parent game");
+    }
 }
 
 // XP2 test 0x2db9390 Upgrade::~Upgrade
 
 // XP2 test 0x2c48b60 Manager::GetParent
-// XP2 test 0x2c48b70 Manager::EditParent

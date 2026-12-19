@@ -790,12 +790,65 @@ int main(int argc, char** argv) {
           game.GetDatabaseUtility().GetDynamicModifiers().empty() &&
           game.GetModifierSystem().GetLibrary().owner_type == MakeHash("COLLECTION_OWNER"),
           "no active gameplay database");
-}
 
-// XP2 test 0x232eac0 MetaDataProvider::GetValue
-// XP2 test 0x232eb10 MetaDataProvider::GetValue
-// XP2 test 0x232eb60 MetaDataProvider::GetValue
-// XP2 test 0x232ebd0 MetaDataProvider::GetValue
+    struct TestMetaModifier final : GameEffects::IModifier {
+        int id = 1;
+        bool active = false, was_active = false;
+        FAutoArchive archive{this, "TestMetaModifier"};
+        std::string last_field;
+        GameEffects::ModifierObjectReference last_subject;
+        int GetInstanceId() const override { return id; }
+        void SetInstanceId(int value) override { id = value; }
+        void Activate() override { active = was_active = true; }
+        void Deactivate() override { active = false; }
+        bool IsActivated() const override { return active; }
+        bool WasActivated() const override { return was_active; }
+        void Disable() override { active = false; }
+        FAutoArchive& GetAutoArchive() override { return archive; }
+        bool GetMetaDataValue(const std::string& field, GameEffects::ModifierObjectReference subject,
+                              GameCore::FixedPoint& value) const override {
+            auto* self = const_cast<TestMetaModifier*>(this);
+            self->last_field = field;
+            self->last_subject = subject;
+            if (field == "Amount") {
+                value = subject ? GameCore::FixedPoint::FromRaw(768) : GameCore::FixedPoint::FromRaw(256);
+                return true;
+            }
+            return false;
+        }
+        bool GetMetaDataValue(const std::string& field, GameEffects::ModifierObjectReference subject,
+                              std::string& value) const override {
+            auto* self = const_cast<TestMetaModifier*>(this);
+            self->last_field = field;
+            self->last_subject = subject;
+            if (field == "Text") {
+                value = subject ? "subject-text" : "base-text";
+                return true;
+            }
+            return false;
+        }
+    };
+
+    auto meta_mod = std::make_shared<TestMetaModifier>();
+    GameEffects::ModifierReference mod_ref = meta_mod;
+    GameCore::FixedPoint fp;
+    std::string str;
+    check(game.GetMetaDataProvider().GetValue(mod_ref, "Amount", fp) && fp.raw == 256 &&
+          meta_mod->last_field == "Amount" && !meta_mod->last_subject,
+          "MetaDataProvider numeric overload without subject");
+    check(game.GetMetaDataProvider().GetValue(mod_ref, "Text", str) && str == "base-text" &&
+          meta_mod->last_field == "Text" && !meta_mod->last_subject,
+          "MetaDataProvider string overload without subject");
+    check(game.GetMetaDataProvider().GetValue(mod_ref, "Amount", object, fp) && fp.raw == 768 &&
+          meta_mod->last_subject == object,
+          "MetaDataProvider numeric overload with subject");
+    check(game.GetMetaDataProvider().GetValue(mod_ref, "Text", object, str) && str == "subject-text" &&
+          meta_mod->last_subject == object,
+          "MetaDataProvider string overload with subject");
+    check(!game.GetMetaDataProvider().GetValue(mod_ref, "Missing", fp) &&
+          !game.GetMetaDataProvider().GetValue(mod_ref, "Missing", object, str),
+          "MetaDataProvider forwards false on missing metadata");
+}
 
 // XP2 test 0x233b950 TextProvider::GetDescription
 // XP2 test 0x233bbb0 TextProvider::GetText

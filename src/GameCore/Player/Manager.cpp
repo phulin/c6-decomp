@@ -1,6 +1,19 @@
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "Simulation/AutoplayEffects.hpp"
+
+#include <iterator>
 
 namespace GameCore::Player {
+
+Manager::Manager() = default;
+
+Manager::Manager(GameCore::PlayerTypes local_observer) : m_eLocalObserver(local_observer) {}
+
+Manager::~Manager() = default;
 
 // XP2 pending 0x2667930
 GameCore::PlayerTypes Manager::GetLocalObserver() const {
@@ -11,73 +24,30 @@ GameCore::PlayerTypes Manager::GetLocalObserver() const {
     xp2::unimplemented(0x2667930);
 }
 
-// XP2 pending 0x2667940
+// Linux XP2 RVA 0x2667940
 bool Manager::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x2667940: mov    eax,DWORD PTR [rdi+0x1c6c]
-    0x2667946: cmp    eax,esi
-    0x2667948: sete   cl
-    0x266794b: cmp    eax,0x3e8
-    0x2667950: sete   al
-    0x2667953: or     al,cl
-    0x2667955: ret
-    */
-    xp2::unimplemented(0x2667940);
+    return m_eLocalObserver == ePlayer || static_cast<int>(m_eLocalObserver) == 1000;
 }
 
-// XP2 pending 0x2b52b80
-void Manager::SetAsObserver(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x2b52b80: push   rbp
-    0x2b52b81: push   rbx
-    0x2b52b82: push   rax
-    0x2b52b83: mov    ebp,esi
-    0x2b52b85: mov    rbx,rdi
-    0x2b52b88: call   1e89020 <GameCore::Player::Manager::IsAlive(GameCore::PlayerTypes) const@plt>
-    0x2b52b8d: test   al,al
-    0x2b52b8f: jne    2b52c1d
-    0x2b52b95: mov    rdi,rbx
-    0x2b52b98: mov    esi,ebp
-    0x2b52b9a: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2b52b9f: mov    rdi,rax
-    0x2b52ba2: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x2b52ba7: test   al,al
-    0x2b52ba9: je     2b52c1d
-    0x2b52bab: call   1f4b360 <GameCore::Context::Globals::EditConfiguration()@plt>
-    0x2b52bb0: mov    rdi,rax
-    0x2b52bb3: mov    esi,ebp
-    0x2b52bb5: call   1f4ed70 <GameCore::Configuration::Game::Instance::EditPlayerConfiguration(unsigned int)@plt>
-    0x2b52bba: mov    esi,0x4
-    0x2b52bbf: mov    rdi,rax
-    0x2b52bc2: call   1fb29c0 <GameCore::Configuration::Player::Instance::SetSlotStatus(GameCore::SlotStatus)@plt>
-    0x2b52bc7: mov    rax,QWORD PTR [rip+0xfcc7f2]        # 3b1f3c0 <GameCore::Configuration::Player::Key_SlotStatus-0xe5a50>
-    0x2b52bce: mov    edx,DWORD PTR [rax]
-    0x2b52bd0: mov    rdi,rsp
-    0x2b52bd3: mov    esi,0x6d134254
-    0x2b52bd8: call   1f082f0 <GameCore::Reporting::ConfigurationEvent::Type::Type(unsigned int, unsigned int)@plt>
-    0x2b52bdd: call   1dfedc0 <GameCore::Context::Globals::EditContext()@plt>
-    0x2b52be2: mov    rdi,rax
-    0x2b52be5: call   1f000b0 <GameCore::Context::Instance::EditConfiguration()@plt>
-    0x2b52bea: mov    rdi,rax
-    0x2b52bed: call   1e64430 <GameCore::Configuration::Game::Instance::EditRootValues()@plt>
-    0x2b52bf2: mov    rdi,QWORD PTR [rsp]
-    0x2b52bf6: mov    esi,ebp
-    0x2b52bf8: mov    rdx,rax
-    0x2b52bfb: call   1f336a0 <GameCore::Reporting::ConfigurationEvent::Send(GameCore::Reporting::ConfigurationEvent::Type, GameCore::PlayerTypes, Data::TypedVariantMap&)@plt>
-    0x2b52c00: mov    edi,ebp
-    0x2b52c02: call   1e8ac60 <GameCore::Player::Processor::PlayerTypeChanged(GameCore::PlayerTypes)@plt>
-    0x2b52c07: call   1e2cd20 <GameCore::Context::Globals::GetLocalPlayer()@plt>
-    0x2b52c0c: cmp    eax,ebp
-    0x2b52c0e: jne    2b52c1d
-    0x2b52c10: mov    esi,0x3e8
-    0x2b52c15: mov    rdi,rbx
-    0x2b52c18: call   1e93490 <GameCore::Player::Manager::SetLocalObserverTo(GameCore::PlayerTypes)@plt>
-    0x2b52c1d: add    rsp,0x8
-    0x2b52c21: pop    rbx
-    0x2b52c22: pop    rbp
-    0x2b52c23: ret
-    */
-    xp2::unimplemented(0x2b52b80);
+// Linux XP2 RVA 0x2b52b80
+void Manager::SetAsObserver(GameCore::PlayerTypes ePlayer, GameCore::Phase::Processor& processor,
+                            const Simulation::AutoplayEffects& hooks) {
+    const auto id = static_cast<std::int32_t>(ePlayer);
+    if (id < 0 || id >= std::ssize(processor.players) || !processor.players[id].valid) return;
+    if (processor.players[id].alive || !processor.players[id].human) return;
+    if (hooks.config && static_cast<std::size_t>(id) < hooks.config->slots.size()) {
+        hooks.config->EditPlayerConfiguration(static_cast<Simulation::Initialization::Hash>(id))
+            .SetSlotStatus(4, hooks.config);
+    }
+    processor.slot_status[id] = 4;
+    processor.players[id].human = false;
+    if (hooks.control_changed) hooks.control_changed(id);
+    processor.PlayerTypeChanged(id);
+    if (processor.local_player == id) {
+        constexpr std::int32_t observer_all = 1000;
+        processor.SetLocalObserverTo(observer_all, hooks);
+        m_eLocalObserver = static_cast<GameCore::PlayerTypes>(observer_all);
+    }
 }
 
 // XP2 pending 0x2b52d80

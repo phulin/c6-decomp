@@ -590,6 +590,8 @@ void healing_queue() {
 
 }  // namespace
 
+void xp2_rest_repair_tests();
+
 int main() {
     try {
         registration();
@@ -602,6 +604,7 @@ int main() {
         fortification();
         registered_repair();
         healing_queue();
+        xp2_rest_repair_tests();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

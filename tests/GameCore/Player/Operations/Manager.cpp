@@ -70,6 +70,9 @@ void registration() {
           r.handlers.at(bribe_clan).name == "BRIBE_CLAN", "replacement retains original entry name");
     check(r.names.size() == 31 && r.handlers.size() == 7 && !r.GetKeyName(Hash(submit_turn)) &&
           r.GetKeyName(Hash(name_corporation)) && !r.CreateHandler(research), "stock registrations");
+    check(std::string_view(r.GetSafeKeyName(Hash(name_corporation))) == "NAME_CORPORATION" &&
+          std::string_view(r.GetSafeKeyName(0xdeadbeefu)) == "Unknown",
+          "GetSafeKeyName returns registered name or Unknown");
     for (auto type : {execute_script, start_observer_mode, hire_clan, bribe_clan, ransom_clan, incite_clan}) {
         auto handler = r.CreateHandler(type);
         check(handler && handler->type == type && handler->player == -1, "stock factory binding");
@@ -659,7 +662,6 @@ int main() {
 
 // XP2 test 0x2b562f0 Manager::toString
 // XP2 test 0x2b567e0 Manager::GetKeyNameOrNumber
-// XP2 test 0x2b56970 Manager::GetSafeKeyName
 
 // XP2 test 0x2b5a570 StartObserverMode::Write
 // XP2 test 0x2b5a580 StartObserverMode::Read

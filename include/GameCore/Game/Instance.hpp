@@ -84,11 +84,8 @@ public:
     bool InitializeVisualState();
     [[nodiscard]] static const char* GetCurrentTurnPhaseName(const GameCore::Phase::Processor&);
     [[nodiscard]] static const char* GetCurrentTurnSegmentName(const GameCore::Phase::Processor&);
-    // XP2 declaration 0x2661dc0
     uint32_t GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn);
-    // XP2 declaration 0x2661dd0
     uint32_t CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers);
-    // XP2 declaration 0x2661de0
     uint32_t GetBasePhaseTimeLimit();
     GameCore::GameSummary::Instance & EditGameSummary();
     bool HasGameSummary() const;

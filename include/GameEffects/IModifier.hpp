@@ -2,6 +2,8 @@
 
 #include "XP2/Types.hpp"
 
+#include <string>
+
 struct FAutoArchive;
 
 namespace GameEffects {
@@ -16,6 +18,8 @@ public:
     virtual void Deactivate() = 0;
     virtual bool IsActivated() const = 0;
     virtual bool WasActivated() const = 0;
+    virtual bool GetMetaDataValue(const std::string&, ModifierObjectReference, GameCore::FixedPoint&) const;
+    virtual bool GetMetaDataValue(const std::string&, ModifierObjectReference, std::string&) const;
     virtual void Disable() = 0;
     virtual FAutoArchive& GetAutoArchive() = 0;
 };

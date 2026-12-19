@@ -1017,6 +1017,45 @@ void test_auto_activate() {
            !owner.FindAutoActivate(0, true), "signed threshold and override");
 }
 
+void test_restore_visual_state_player() {
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
+    GameCore::Configuration::Game::Instance config;
+    Events events;
+    int visual_calls = 0;
+    const auto restore_visual = [&](GameCore::Reporting::Notification::PlayerNotifications&) { ++visual_calls; };
+
+    auto& owner = manager.EditPlayerNotifications(0);
+    GameCore::Reporting::Notification::Instance notice;
+    notice.id = 0;
+    notice.type = 9001;
+    notice.auto_activate = true;
+    notice.activated = false;
+    owner.records.push_back(notice);
+
+    NotificationUpdate update{.configured_human = true, .turn_active = true, .local_player = 0};
+    manager.RestoreVisualState(-1, config, update, events, restore_visual);
+    expect(visual_calls == 0 && events.trace.empty(), "invalid player skipped in RestoreVisualState");
+
+    manager.RestoreVisualState(0, config, update, events, restore_visual);
+    expect(visual_calls == 1 && events.trace.empty(), "non-PlayByCloud skips ProcessAutoActivate");
+
+    config.game_mode = 0x10ff95a6u;
+    manager.RestoreVisualState(0, config, update, events, restore_visual);
+    expect(visual_calls == 2 && events.trace.empty(), "PlayByCloud without parent skips ProcessAutoActivate");
+
+    GameCore::Game::Instance dummy_game;
+    manager.parent = &dummy_game;
+    update.local_player = 1;
+    manager.RestoreVisualState(0, config, update, events, restore_visual);
+    expect(visual_calls == 3 && events.trace.empty(), "PlayByCloud non-local player skips ProcessAutoActivate");
+
+    update.local_player = 0;
+    manager.RestoreVisualState(0, config, update, events, restore_visual);
+    expect(visual_calls == 4 && events.trace == std::vector<std::string>{"activate(false) 0/0"},
+           "local PlayByCloud player triggers ProcessAutoActivate");
+}
+
 void captured() {
     GameCore::XP2::Reporting::Notification::Manager manager;
     manager.Initialize(nullptr);
@@ -1109,6 +1148,7 @@ int main(int argc, char** argv) {
         test_supersession();
         test_deal_notice();
         test_auto_activate();
+        test_restore_visual_state_player();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
@@ -1116,4 +1156,3 @@ int main(int argc, char** argv) {
 }
 
 // XP2 test 0x2d2f650 Manager::RestoreVisualState
-// XP2 test 0x2d2f690 Manager::RestoreVisualState

@@ -1,4 +1,6 @@
 #include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 namespace GameCore::Unit {
 
@@ -43,22 +45,9 @@ IInstance::~IInstance() {
     xp2::unimplemented(0x2c1c590);
 }
 
-// XP2 pending 0x2c1c760
-bool IInstance::IsAI() const {
-    /* XP2 assembly
-    0x2c1c760: push   rbx
-    0x2c1c761: mov    rbx,rdi
-    0x2c1c764: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2c1c769: mov    esi,DWORD PTR [rbx+0x130]
-    0x2c1c76f: mov    rdi,rax
-    0x2c1c772: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2c1c777: mov    rdi,rax
-    0x2c1c77a: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x2c1c77f: xor    al,0x1
-    0x2c1c781: pop    rbx
-    0x2c1c782: ret
-    */
-    xp2::unimplemented(0x2c1c760);
+// Linux XP2 RVA 0x2c1c760
+bool Instance::IsAI(const Simulation::Initialization::Initializer& game) const {
+    return !IsHuman(game);
 }
 
 } // namespace GameCore::Unit

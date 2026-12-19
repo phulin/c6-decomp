@@ -1,4 +1,5 @@
 #include "Simulation/Components/Game.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariable.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -532,32 +533,24 @@ const char* Instance::GetCurrentTurnSegmentName(const GameCore::Phase::Processor
     return processor.GetCurrentTurnSegmentName();
 }
 
-// XP2 pending 0x2661dc0
+// Linux XP2 RVA 0x2661dc0
 uint32_t Instance::GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn) {
-    /* XP2 assembly
-    0x2661dc0: mov    edi,esi
-    0x2661dc2: mov    esi,edx
-    0x2661dc4: jmp    1e19ed0 <GameCore::Player::Processor::GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes, bool)@plt>
-    */
-    ::xp2::unimplemented(0x2661dc0);
+    if (!components || !components->state) return 0;
+    return static_cast<uint32_t>(
+        components->state->processor.GetPhaseTimeLimitForPlayer(static_cast<std::int32_t>(playerID), scaleOffTurn));
 }
 
-// XP2 pending 0x2661dd0
+// Linux XP2 RVA 0x2661dd0
 uint32_t Instance::CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers) {
-    /* XP2 assembly
-    0x2661dd0: mov    edi,esi
-    0x2661dd2: mov    esi,edx
-    0x2661dd4: jmp    1f61920 <GameCore::Player::Processor::CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes, bool)@plt>
-    */
-    ::xp2::unimplemented(0x2661dd0);
+    if (!components || !components->state) return 0;
+    return static_cast<uint32_t>(components->state->processor.CountSeqHumanTurnsUntilPlayerTurn(
+        static_cast<std::int32_t>(playerID), onlyCountFinishedPlayers));
 }
 
-// XP2 pending 0x2661de0
+// Linux XP2 RVA 0x2661de0
 uint32_t Instance::GetBasePhaseTimeLimit() {
-    /* XP2 assembly
-    0x2661de0: jmp    1e45aa0 <GameCore::Phase::Processor::GetPhaseTimeLimit()@plt>
-    */
-    ::xp2::unimplemented(0x2661de0);
+    if (!components || !components->state) return 0;
+    return static_cast<uint32_t>(components->state->processor.GetPhaseTimeLimit());
 }
 
 bool Instance::HasGameSummary() const { return m_pkGameSummary != nullptr; }

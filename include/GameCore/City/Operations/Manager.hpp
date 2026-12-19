@@ -19,6 +19,8 @@ namespace GameCore::Phase { class Processor; }
 
 namespace GameCore::City::Operations {
 
+namespace detail { void StartBaseHandler(const BaseHandler&, GameCore::City::Instance*); }
+
 struct BaseHandler {
     std::int32_t type = -1;
     std::uint32_t hash;
@@ -31,15 +33,17 @@ struct BaseHandler {
     [[nodiscard]] std::int32_t GetType() const;
     [[nodiscard]] std::uint32_t GetHash() const;
     bool MakeRequest(const Data::TypedVariantMap&, Simulation::BuildRequest&) const;
-
-public:
-    // XP2 declaration 0x28215f0
     void Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request & kRequest);
     // XP2 declaration 0x28216a0
     void DeleteAbstract();
     GameCore::SharedParameters::Instance * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
     const GameCore::SharedParameters::Instance * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
 };
+
+// Linux XP2 RVA 0x28215f0
+inline void BaseHandler::Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request &) {
+    detail::StartBaseHandler(*this, pkCity);
+}
 
 } // namespace GameCore::City::Operations
 

@@ -1318,46 +1318,17 @@ bool Manager::RestoreVisualState(GameCore::Game::Component::VisualStateSequence 
     ::xp2::unimplemented(0x2d2f650);
 }
 
-// XP2 pending 0x2d2f690
-void Manager::RestoreVisualState(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x2d2f690: push   r14
-    0x2d2f692: push   rbx
-    0x2d2f693: push   rax
-    0x2d2f694: mov    ebx,esi
-    0x2d2f696: mov    r14,rdi
-    0x2d2f699: cmp    ebx,0xffffffff
-    0x2d2f69c: je     2d2f6eb
-    0x2d2f69e: mov    rdi,r14
-    0x2d2f6a1: mov    esi,ebx
-    0x2d2f6a3: call   1e6ecd0 <GameCore::Reporting::Notification::Manager::EditPlayerNotifications(GameCore::PlayerTypes)@plt>
-    0x2d2f6a8: mov    rdi,rax
-    0x2d2f6ab: call   1efdaa0 <GameCore::Reporting::Notification::PlayerNotifications::RestoreVisualState()@plt>
-    0x2d2f6b0: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
-    0x2d2f6b5: mov    rdi,rax
-    0x2d2f6b8: call   1e0f3d0 <GameCore::Configuration::Game::Instance::IsPlayByCloud() const@plt>
-    0x2d2f6bd: test   al,al
-    0x2d2f6bf: je     2d2f6eb
-    0x2d2f6c1: mov    rdi,QWORD PTR [r14+0x8]
-    0x2d2f6c5: test   rdi,rdi
-    0x2d2f6c8: je     2d2f6eb
-    0x2d2f6ca: call   1fb93a0 <GameCore::Game::Instance::GetLocalPlayer() const@plt>
-    0x2d2f6cf: cmp    eax,ebx
-    0x2d2f6d1: jne    2d2f6eb
-    0x2d2f6d3: mov    rax,QWORD PTR [r14]
-    0x2d2f6d6: mov    rax,QWORD PTR [rax+0x118]
-    0x2d2f6dd: mov    rdi,r14
-    0x2d2f6e0: mov    esi,ebx
-    0x2d2f6e2: add    rsp,0x8
-    0x2d2f6e6: pop    rbx
-    0x2d2f6e7: pop    r14
-    0x2d2f6e9: jmp    rax
-    0x2d2f6eb: add    rsp,0x8
-    0x2d2f6ef: pop    rbx
-    0x2d2f6f0: pop    r14
-    0x2d2f6f2: ret
-    */
-    ::xp2::unimplemented(0x2d2f690);
+// Linux XP2 RVA 0x2d2f690
+void Manager::RestoreVisualState(std::int32_t player, const GameCore::Configuration::Game::Instance& config,
+                                 const Simulation::NotificationUpdate& update,
+                                 Simulation::NotificationEffects& effects,
+                                 const std::function<void(PlayerNotifications&)>& restore_visual) {
+    if (player == -1) return;
+    auto& owner = EditPlayerNotifications(player);
+    if (restore_visual) restore_visual(owner);
+    if (config.IsPlayByCloud() && parent && update.local_player == player) {
+        ProcessAutoActivate(player, update, effects);
+    }
 }
 
 // Linux XP2 RVA 0x2d2f820

@@ -27,6 +27,7 @@ struct HealingResource {
     bool ignores_requirement = false;
     std::int32_t owned = 0;
     std::int32_t imported = 0;
+    std::string_view name = {};
 };
 
 struct PlayerHealing {

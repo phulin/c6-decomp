@@ -8,18 +8,22 @@
 #include <memory>
 #include <vector>
 
+namespace GameCore::Phase { class Processor; }
+namespace Simulation { struct AutoplayEffects; }
+
 namespace GameCore::Player {
 
 class Manager {
 public:
     struct AIPlayerComponentEntry;
     struct PlayerComponentEntry;
+    Manager();
+    explicit Manager(GameCore::PlayerTypes local_observer);
+    ~Manager();
     // XP2 declaration 0x2667930
     GameCore::PlayerTypes GetLocalObserver() const;
-    // XP2 declaration 0x2667940
     bool ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x2b52b80
-    void SetAsObserver(GameCore::PlayerTypes ePlayer);
+    void SetAsObserver(GameCore::PlayerTypes ePlayer, GameCore::Phase::Processor& processor, const Simulation::AutoplayEffects& hooks);
     // XP2 declaration 0x2b52d80
     void InitializeLocalObserver(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x2b52e00
@@ -53,8 +57,8 @@ private:
     GameCore::Player::TeamMap m_aTeamPlayersMap;  // 0x19e0
     GameCore::Player::IndexList m_aIDToIndex;  // 0x1a08
     GameCore::Player::IDList m_aIDToID;  // 0x1b38
-    GameCore::PlayerTypes m_eLocalPlayer;  // 0x1c68
-    GameCore::PlayerTypes m_eLocalObserver;  // 0x1c6c
+    GameCore::PlayerTypes m_eLocalPlayer{static_cast<GameCore::PlayerTypes>(-1)};  // 0x1c68
+    GameCore::PlayerTypes m_eLocalObserver{static_cast<GameCore::PlayerTypes>(-1)};  // 0x1c6c
     PlayerComponentRegistry m_kPlayerComponentRegistry;  // 0x1c70
     AIPlayerComponentRegistry m_kAIPlayerComponentRegistry;  // 0x1c88
     ::Data::TypedVariantMap m_kDefaultProperties;  // 0x1ca0

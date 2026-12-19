@@ -479,7 +479,6 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x2894b40
     const GameCore::LocalizationString & GetLocalizedName() const;
-    // XP2 declaration 0x2894c30
     void SetLocalizedName(const GameCore::LocalizationString & szName);
     // XP2 declaration 0x2898500
     bool RestoreVisualState();

@@ -2,10 +2,14 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/NameManager.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
+#include "Serialization/GameStream.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Religion.hpp"
@@ -2087,65 +2091,28 @@ const GameCore::LocalizationString & Instance::GetLocalizedName() const {
     ::xp2::unimplemented(0x2894b40);
 }
 
-// XP2 pending 0x2894c30
+// Linux XP2 RVA 0x2894c30
 void Instance::SetLocalizedName(const GameCore::LocalizationString & szName) {
-    /* XP2 assembly
-    0x2894c30: push   r15
-    0x2894c32: push   r14
-    0x2894c34: push   r12
-    0x2894c36: push   rbx
-    0x2894c37: sub    rsp,0x18
-    0x2894c3b: mov    r12,rsi
-    0x2894c3e: mov    r14,rdi
-    0x2894c41: lea    r15,[r14+0x898]
-    0x2894c48: lea    rbx,[r14+0x8a8]
-    0x2894c4f: mov    rdi,rbx
-    0x2894c52: call   1e33590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::GetLength() const@plt>
-    0x2894c57: test   rax,rax
-    0x2894c5a: je     2894c96
-    0x2894c5c: mov    rdi,rbx
-    0x2894c5f: mov    rsi,r12
-    0x2894c62: call   1e30400 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator!=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&) const@plt>
-    0x2894c67: mov    ebx,eax
-    0x2894c69: mov    rdi,r15
-    0x2894c6c: mov    rsi,r12
-    0x2894c6f: call   1e59e00 <void CopyAssignment<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, FAutoVariable<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::City::Instance> >(FAutoVariable<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::City::Instance>&, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2894c74: test   bl,bl
-    0x2894c76: je     2894ca1
-    0x2894c78: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2894c7d: mov    rdi,rax
-    0x2894c80: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x2894c85: lea    rdi,[rax+0x1908]
-    0x2894c8c: mov    rsi,r14
-    0x2894c8f: call   1eb9540 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::City::Instance const&), GameCore::Message::SignalBase::CollectorDefault<void> >::Dispatch(GameCore::City::Instance const&)@plt>
-    0x2894c94: jmp    2894ca1
-    0x2894c96: mov    rdi,r15
-    0x2894c99: mov    rsi,r12
-    0x2894c9c: call   1e59e00 <void CopyAssignment<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, FAutoVariable<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::City::Instance> >(FAutoVariable<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::City::Instance>&, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2894ca1: mov    rdi,r14
-    0x2894ca4: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
-    0x2894ca9: mov    rdi,rax
-    0x2894cac: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x2894cb1: test   al,al
-    0x2894cb3: je     2894ce1
-    0x2894cb5: lea    rdi,[rsp+0x8]
-    0x2894cba: mov    esi,0xd4820ab3
-    0x2894cbf: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2894cc4: lea    rbx,[rsp+0x10]
-    0x2894cc9: mov    rdi,rbx
-    0x2894ccc: mov    rsi,r14
-    0x2894ccf: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x2894cd4: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2894cd9: mov    rsi,rbx
-    0x2894cdc: call   1eaf290 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Player::ComponentID const&)@plt>
-    0x2894ce1: add    rsp,0x18
-    0x2894ce5: pop    rbx
-    0x2894ce6: pop    r12
-    0x2894ce8: pop    r14
-    0x2894cea: pop    r15
-    0x2894cec: ret
-    */
-    ::xp2::unimplemented(0x2894c30);
+    const char* value = szName.c_str();
+    const bool renamed = !name.empty() && name != value;
+    MarkEdited(&name);
+    name = value;
+    if (renamed) {
+        if (auto* active = GameCore::Context::Globals::GetGame()) {
+            if (active->components && active->components->state) {
+                auto& game = active->components->state->game;
+                if (game.signals) game.GetSignals().city_renamed.Emit(*this);
+            } else if (auto* context = GameCore::Context::Globals::GetContext()) {
+                auto& game = context->GetStream().game;
+                if (game.components == active->components && game.signals)
+                    game.GetSignals().city_renamed.Emit(*this);
+            }
+        }
+    }
+    if (GetLocation().IsValid()) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xd4820ab3), GetComponentID());
+    }
 }
 
 // XP2 pending 0x2898500

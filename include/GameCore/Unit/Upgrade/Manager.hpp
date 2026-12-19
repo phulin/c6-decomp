@@ -126,7 +126,6 @@ private:
 public:
     // XP2 declaration 0x2c48b60
     const GameCore::Game::Instance & GetParent() const;
-    // XP2 declaration 0x2c48b70
     GameCore::Game::Instance & EditParent();
 };
 

@@ -429,19 +429,9 @@ void World::Register(GameCore::XP2::Unit::Commands::Manager& manager) {
 
 namespace GameCore::Unit::Commands {
 
-// XP2 pending 0x2d7ea10
-GameCore::UnitCommandTypes BuildingProduction::GetCommandType() {
-    /* XP2 assembly
-    0x2d7ea10: push   rax
-    0x2d7ea11: call   1f0af00 <GameCore::Unit::Commands::Manager::Get()@plt>
-    0x2d7ea16: mov    rcx,QWORD PTR [rax]
-    0x2d7ea19: mov    rcx,QWORD PTR [rcx+0x90]
-    0x2d7ea20: mov    esi,0xfd1bd244
-    0x2d7ea25: mov    rdi,rax
-    0x2d7ea28: pop    rax
-    0x2d7ea29: jmp    rcx
-    */
-    ::xp2::unimplemented(0x2d7ea10);
+// Linux XP2 RVA 0x2d7ea10
+GameCore::UnitCommandTypes BuildingProduction::GetCommandType(const GameCore::XP2::Unit::Commands::Manager& manager) {
+    return static_cast<GameCore::UnitCommandTypes>(manager.GetHandlerIDFromHash(Simulation::ProductionCommands::building));
 }
 
 // Linux XP2 RVA 0x2d7ef50
