@@ -24,14 +24,12 @@ private:
     template<class Evaluator> void AssociateWithAllianceType(GameCore::AI::DiplomaticActions ACTION, GameCore::AllianceTypes allianceType, bool reevaluateForDeals);
 public:
     bool MustReevaluate(GameCore::AI::DiplomaticActions action) const;
-    // XP2 declaration 0x208e670
     bool IsReady(GameCore::AI::DiplomaticActions action, const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, bool isPrep) const;
-    // XP2 declaration 0x208e6f0
     void PrepareForAction(GameCore::AI::DiplomaticActions action, GameCore::Player::Instance & a, const GameCore::Player::Instance & b);
-    // XP2 declaration 0x208e750
     void TakeAction(GameCore::AI::DiplomaticActions action, GameCore::Player::Instance & a, const GameCore::Player::Instance & b);
 private:
     friend struct DiplomaticContactTest;
+    friend struct DiplomaticActionEvaluatorsTest;
     bool m_isInitialized;  // 0x0
     eastl::vector<std::function<FixedPointT<8>(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *)>> m_costs;  // 0x8
     eastl::vector<std::function<FixedPointT<8>(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *)>> m_desirabilities;  // 0x28

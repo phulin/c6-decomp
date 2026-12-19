@@ -213,122 +213,25 @@ bool DiplomaticActionEvaluators::MustReevaluate(GameCore::AI::DiplomaticActions 
     return i != -1 && i < static_cast<int>(m_reevaluateForDeals.size()) && m_reevaluateForDeals[i];
 }
 
-// XP2 pending 0x208e670
+// Linux XP2 RVA 0x208e670
 bool DiplomaticActionEvaluators::IsReady(GameCore::AI::DiplomaticActions action, const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, bool isPrep) const {
-    /* XP2 assembly
-    0x208e670: push   rbp
-    0x208e671: push   r14
-    0x208e673: push   rbx
-    0x208e674: sub    rsp,0x30
-    0x208e678: mov    ebp,r8d
-    0x208e67b: mov    r14,rcx
-    0x208e67e: mov    rbx,rdx
-    0x208e681: cmp    esi,0xffffffff
-    0x208e684: je     208e6b8
-    0x208e686: add    rdi,0x48
-    0x208e68a: call   1fac1b0 <eastl::vector<std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&, bool)>, eastl::allocator>::operator[](unsigned int) const@plt>
-    0x208e68f: mov    rdi,rsp
-    0x208e692: mov    rsi,rax
-    0x208e695: call   1e2be50 <std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&, bool)>::function(std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&, bool)> const&)@plt>
-    0x208e69a: cmp    QWORD PTR [rsp+0x20],0x0
-    0x208e6a0: je     208e6bc
-    0x208e6a2: movzx  ecx,bpl
-    0x208e6a6: mov    rdi,rsp
-    0x208e6a9: mov    rsi,rbx
-    0x208e6ac: mov    rdx,r14
-    0x208e6af: call   1eedfa0 <std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&, bool)>::operator()(GameCore::Player::Instance const&, GameCore::Player::Instance const&, bool) const@plt>
-    0x208e6b4: mov    ebx,eax
-    0x208e6b6: jmp    208e6be
-    0x208e6b8: xor    ebx,ebx
-    0x208e6ba: jmp    208e6c6
-    0x208e6bc: xor    ebx,ebx
-    0x208e6be: mov    rdi,rsp
-    0x208e6c1: call   1eebe90 <std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&, bool)>::~function()@plt>
-    0x208e6c6: mov    eax,ebx
-    0x208e6c8: add    rsp,0x30
-    0x208e6cc: pop    rbx
-    0x208e6cd: pop    r14
-    0x208e6cf: pop    rbp
-    0x208e6d0: ret
-    0x208e6d1: mov    rbx,rax
-    0x208e6d4: mov    rdi,rsp
-    0x208e6d7: call   1eebe90 <std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&, bool)>::~function()@plt>
-    0x208e6dc: mov    rdi,rbx
-    0x208e6df: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x208e670);
+    if (action == DiplomaticActions{-1} || static_cast<unsigned>(action) >= m_isReadies.size()) return false;
+    const auto ready = m_isReadies[static_cast<unsigned>(action)];
+    return ready ? ready(a, b, isPrep) : false;
 }
 
-// XP2 pending 0x208e6f0
+// Linux XP2 RVA 0x208e6f0
 void DiplomaticActionEvaluators::PrepareForAction(GameCore::AI::DiplomaticActions action, GameCore::Player::Instance & a, const GameCore::Player::Instance & b) {
-    /* XP2 assembly
-    0x208e6f0: push   r14
-    0x208e6f2: push   rbx
-    0x208e6f3: sub    rsp,0x38
-    0x208e6f7: mov    r14,rcx
-    0x208e6fa: mov    rbx,rdx
-    0x208e6fd: cmp    esi,0xffffffff
-    0x208e700: je     208e734
-    0x208e702: add    rdi,0x68
-    0x208e706: call   1f4ec50 <eastl::vector<std::__1::function<void (GameCore::Player::Instance&, GameCore::Player::Instance const&)>, eastl::allocator>::operator[](unsigned int)@plt>
-    0x208e70b: mov    rdi,rsp
-    0x208e70e: mov    rsi,rax
-    0x208e711: call   1f0a160 <std::__1::function<void (GameCore::Player::Instance&, GameCore::Player::Instance const&)>::function(std::__1::function<void (GameCore::Player::Instance&, GameCore::Player::Instance const&)> const&)@plt>
-    0x208e716: cmp    QWORD PTR [rsp+0x20],0x0
-    0x208e71c: je     208e72c
-    0x208e71e: mov    rdi,rsp
-    0x208e721: mov    rsi,rbx
-    0x208e724: mov    rdx,r14
-    0x208e727: call   1e3b3b0 <std::__1::function<void (GameCore::Player::Instance&, GameCore::Player::Instance const&)>::operator()(GameCore::Player::Instance&, GameCore::Player::Instance const&) const@plt>
-    0x208e72c: mov    rdi,rsp
-    0x208e72f: call   1e2a880 <std::__1::function<void (GameCore::Player::Instance&, GameCore::Player::Instance const&)>::~function()@plt>
-    0x208e734: add    rsp,0x38
-    0x208e738: pop    rbx
-    0x208e739: pop    r14
-    0x208e73b: ret
-    0x208e73c: mov    rbx,rax
-    0x208e73f: mov    rdi,rsp
-    0x208e742: call   1e2a880 <std::__1::function<void (GameCore::Player::Instance&, GameCore::Player::Instance const&)>::~function()@plt>
-    0x208e747: mov    rdi,rbx
-    0x208e74a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x208e6f0);
+    if (action == DiplomaticActions{-1} || static_cast<unsigned>(action) >= m_prepareActions.size()) return;
+    const auto prepare = m_prepareActions[static_cast<unsigned>(action)];
+    if (prepare) prepare(a, b);
 }
 
-// XP2 pending 0x208e750
+// Linux XP2 RVA 0x208e750
 void DiplomaticActionEvaluators::TakeAction(GameCore::AI::DiplomaticActions action, GameCore::Player::Instance & a, const GameCore::Player::Instance & b) {
-    /* XP2 assembly
-    0x208e750: push   r14
-    0x208e752: push   rbx
-    0x208e753: sub    rsp,0x38
-    0x208e757: mov    r14,rcx
-    0x208e75a: mov    rbx,rdx
-    0x208e75d: cmp    esi,0xffffffff
-    0x208e760: je     208e797
-    0x208e762: add    rdi,0x88
-    0x208e769: call   1f4ec50 <eastl::vector<std::__1::function<void (GameCore::Player::Instance&, GameCore::Player::Instance const&)>, eastl::allocator>::operator[](unsigned int)@plt>
-    0x208e76e: mov    rdi,rsp
-    0x208e771: mov    rsi,rax
-    0x208e774: call   1f0a160 <std::__1::function<void (GameCore::Player::Instance&, GameCore::Player::Instance const&)>::function(std::__1::function<void (GameCore::Player::Instance&, GameCore::Player::Instance const&)> const&)@plt>
-    0x208e779: cmp    QWORD PTR [rsp+0x20],0x0
-    0x208e77f: je     208e78f
-    0x208e781: mov    rdi,rsp
-    0x208e784: mov    rsi,rbx
-    0x208e787: mov    rdx,r14
-    0x208e78a: call   1e3b3b0 <std::__1::function<void (GameCore::Player::Instance&, GameCore::Player::Instance const&)>::operator()(GameCore::Player::Instance&, GameCore::Player::Instance const&) const@plt>
-    0x208e78f: mov    rdi,rsp
-    0x208e792: call   1e2a880 <std::__1::function<void (GameCore::Player::Instance&, GameCore::Player::Instance const&)>::~function()@plt>
-    0x208e797: add    rsp,0x38
-    0x208e79b: pop    rbx
-    0x208e79c: pop    r14
-    0x208e79e: ret
-    0x208e79f: mov    rbx,rax
-    0x208e7a2: mov    rdi,rsp
-    0x208e7a5: call   1e2a880 <std::__1::function<void (GameCore::Player::Instance&, GameCore::Player::Instance const&)>::~function()@plt>
-    0x208e7aa: mov    rdi,rbx
-    0x208e7ad: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x208e750);
+    if (action == DiplomaticActions{-1} || static_cast<unsigned>(action) >= m_takeActions.size()) return;
+    const auto take = m_takeActions[static_cast<unsigned>(action)];
+    if (take) take(a, b);
 }
 
 } // namespace GameCore::AI

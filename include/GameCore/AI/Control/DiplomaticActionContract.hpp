@@ -9,13 +9,9 @@ namespace GameCore::AI::Control {
 class DiplomaticActionContract : public GameCore::AI::Control::Contract {
 public:
     DiplomaticActionContract();
-    // XP2 declaration 0x200d030
     GameCore::AI::Control::Handle Initialize(GameCore::PlayerTypes player, GameCore::PlayerTypes enemy, GameCore::AI::DiplomaticActions action, GameCore::IDType owner, int priority);
-    // XP2 declaration 0x200d0a0
     bool Execute(GameCore::AI::Diplomatic & controller) override;
-    // XP2 declaration 0x200d0f0
     bool Update(const GameCore::AI::Diplomatic & controller) override;
-    // XP2 declaration 0x200d250
     bool Validate(const GameCore::AI::Diplomatic & controller) const override;
 protected:
     void Read(Serialization::IStream & stream) override;

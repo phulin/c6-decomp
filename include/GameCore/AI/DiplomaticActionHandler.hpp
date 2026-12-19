@@ -23,9 +23,7 @@ public:
     AutoVariableString toString() const;
     DiplomaticActionHandler();
     ~DiplomaticActionHandler();
-    // XP2 declaration 0x20858e0
     DiplomaticActionHandler(GameCore::AI::DiplomaticActionHandler && rhs);
-    // XP2 declaration 0x2085990
     GameCore::AI::DiplomaticActionHandler & operator=(GameCore::AI::DiplomaticActionHandler && rhs);
     void Uninitialize();
     void Execute(const uint32_t nThreadID);
@@ -33,11 +31,8 @@ public:
     void ChangeCost(GameCore::AI::DiplomaticActions action, GameCore::FixedPoint value);
     GameCore::FixedPoint Desirability(GameCore::AI::DiplomaticActions action, int * dealInfo, unsigned int * secondParam, GameCore::AI::DealDirection direction) const;
     GameCore::FixedPoint Cost(GameCore::AI::DiplomaticActions action, int * dealInfo, unsigned int * secondParam, GameCore::AI::DealDirection direction) const;
-    // XP2 declaration 0x2086280
     bool IsReady(GameCore::AI::DiplomaticActions action, bool isPrepped) const;
-    // XP2 declaration 0x20862f0
     void PrepareForAction(GameCore::AI::DiplomaticActions action);
-    // XP2 declaration 0x2086330
     void TakeAction(GameCore::AI::DiplomaticActions action);
     GameCore::FixedPoint GetWarValue() const;
     GameCore::FixedPoint GetWarCost() const;
@@ -45,6 +40,7 @@ public:
 private:
     friend struct Diplomatic;
     friend struct DiplomaticContactTest;
+    friend struct DiplomaticActionHandlerTest;
     bool m_isInitialized;  // 0x0
     GameCore::AI::DiplomaticActionEvaluators * m_evaluators;  // 0x8
     GameCore::PlayerTypes m_owner;  // 0x10

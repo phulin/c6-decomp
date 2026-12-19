@@ -2,10 +2,6 @@
 #include "GameCore/AI/DiplomaticActionEvaluators.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 
-// XP2 test 0x208e670 DiplomaticActionEvaluators::IsReady
-// XP2 test 0x208e6f0 DiplomaticActionEvaluators::PrepareForAction
-// XP2 test 0x208e750 DiplomaticActionEvaluators::TakeAction
-
 #include "BehaviorTreeGame.hpp"
 #include "Database/Sqlite.hpp"
 #include "DefinitionContext.hpp"
@@ -15,9 +11,28 @@
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticStartState.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"
+#include "GameCore/Definition/DiplomaticStateAction.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Player/Processor.hpp"
 
 #include <stdexcept>
+#include <utility>
+
+namespace GameCore::AI {
+
+struct DiplomaticActionEvaluatorsTest {
+    static void bind(DiplomaticActionEvaluators& e, unsigned index,
+                     std::function<bool(const Player::Instance&, const Player::Instance&, bool)> ready,
+                     std::function<void(Player::Instance&, const Player::Instance&)> prepare,
+                     std::function<void(Player::Instance&, const Player::Instance&)> take) {
+        e.m_isReadies[index] = std::move(ready);
+        e.m_prepareActions[index] = std::move(prepare);
+        e.m_takeActions[index] = std::move(take);
+    }
+};
+
+} // namespace GameCore::AI
 
 extern "C" {
 int sqlite3_open(const char*, sqlite3**);
@@ -165,6 +180,148 @@ void TestDiplomaticActionEvaluators() {
                                                      GameCore::HandicapTypes{0});
     check(list.size() == actions.size() && list[1] == -1 && list[7] == 1 && !list[2],
           "leader preference query translates row IDs and uses Favored instead of Value");
+
+    // Direct tests for DiplomaticActionEvaluators::IsReady, PrepareForAction, TakeAction.
+    {
+        int readyCalls = 0, prepareCalls = 0, takeCalls = 0;
+        bool lastPrep = false, returnReady = true;
+        const GameCore::Player::Instance* seenA = nullptr;
+        const GameCore::Player::Instance* seenB = nullptr;
+        DiplomaticActionEvaluatorsTest::bind(
+            registry, 1,
+            [&](const GameCore::Player::Instance& a, const GameCore::Player::Instance& b, bool isPrep) {
+                ++readyCalls;
+                seenA = &a;
+                seenB = &b;
+                lastPrep = isPrep;
+                return returnReady;
+            },
+            [&](GameCore::Player::Instance& a, const GameCore::Player::Instance& b) {
+                ++prepareCalls;
+                seenA = &a;
+                seenB = &b;
+            },
+            [&](GameCore::Player::Instance& a, const GameCore::Player::Instance& b) {
+                ++takeCalls;
+                seenA = &a;
+                seenB = &b;
+            });
+        // Sentinel, out-of-range, and unbound slots return false / no-op.
+        for (int i : {-1, 0, 11}) {
+            const DiplomaticActions a{i};
+            check(!registry.IsReady(a, owner, other, true), "sentinel/out-of-range/unbound IsReady returns false");
+            registry.PrepareForAction(a, owner, other);
+            registry.TakeAction(a, owner, other);
+        }
+        check(readyCalls == 0 && prepareCalls == 0 && takeCalls == 0,
+              "sentinel/out-of-range/unbound dispatch never invokes callbacks");
+        check(registry.IsReady(denounce, owner, other, true) && readyCalls == 1 && lastPrep &&
+              seenA == &owner && seenB == &other,
+              "IsReady forwards arguments and returns true");
+        returnReady = false;
+        check(!registry.IsReady(denounce, owner, other, false) && readyCalls == 2 && !lastPrep,
+              "IsReady forwards false isPrep and returns false");
+        seenA = nullptr;
+        seenB = nullptr;
+        registry.PrepareForAction(denounce, owner, other);
+        check(prepareCalls == 1 && seenA == &owner && seenB == &other,
+              "PrepareForAction invokes bound callback with owner and opponent");
+        seenA = nullptr;
+        seenB = nullptr;
+        registry.TakeAction(denounce, owner, other);
+        check(takeCalls == 1 && seenA == &owner && seenB == &other,
+              "TakeAction invokes bound callback with owner and opponent");
+    }
+
+    // Direct tests for DiploActions::GetActionCost and GetActionWorth on matching state actions
+    // (including economic gold cost scaling, PURCHASE_DIVISOR rounding, YIELD_GOLD normalization,
+    // preference clamping, and partner action worth accumulation).
+    {
+        auto goldYield = std::make_unique<def::Yield>();
+        goldYield->SetCollectionIndex(0);
+        goldYield->SetYieldType("YIELD_GOLD");
+        goldYield->SetDefaultValue(0.5f);
+        const_cast<def::YieldCollection&>(repo.GetYieldDefinitions()).push_back(std::move(goldYield));
+
+        auto speedRow = std::make_unique<def::GameSpeed>();
+        speedRow->collection_index = 0;
+        speedRow->hash = context.config.speed;
+        speedRow->cost_multiplier = 150;
+        const_cast<def::GameSpeedCollection&>(repo.GetGameSpeedDefinitions()).push_back(std::move(speedRow));
+
+        GameCore::Game::GlobalParameters params(nullptr);
+        const auto* prevParams = GameCore::Context::Globals::ms_pkParameters;
+        GameCore::Context::Globals::ms_pkParameters = &params;
+
+        auto* denounceAction = const_cast<def::DiplomaticAction*>(actions.At(1));
+        denounceAction->SetCost(29); // 29 * 150% = 43.5 -> 43 -> rounded down mod 5 = 40; * 0.5 gold = 20
+
+        auto* awareState = const_cast<def::DiplomaticState*>(repo.GetDiplomaticStateDefinitions().At(0));
+        def::DiplomaticStateAction nullRefRow;
+        def::DiplomaticStateAction otherRow;
+        otherRow.SetDiplomaticActionReference(actions.At(2));
+        otherRow.SetCost(999);
+        otherRow.SetWorth(999);
+        def::DiplomaticStateAction matchingRow;
+        matchingRow.SetDiplomaticActionReference(denounceAction);
+        matchingRow.SetCost(30);
+        matchingRow.SetWorth(35);
+        awareState->m_ValidActions.push_back(nullptr);
+        awareState->m_ValidActions.push_back(&nullRefRow);
+        awareState->m_ValidActions.push_back(&otherRow);
+        awareState->m_ValidActions.push_back(&matchingRow);
+
+        // Negative state returns 10000 for both Cost and Worth.
+        GameCore::Player::Instance unmet{};
+        unmet.id = 2;
+        check(DiploActions::GetActionCost(owner, unmet, &diplo, denounce) == FixedPoint{10000} &&
+              DiploActions::GetActionWorth(owner, unmet, &diplo, denounce) == FixedPoint{10000},
+              "negative diplomatic state returns 10000 for cost and worth");
+
+        // Positive cost (30), positive worth (35), positive normalized gold (20), partner worth (+5).
+        diplo.ChangePartnerActionWorth(opponent, denounce, FixedPoint{5});
+        list[1] = 0;
+        check(DiploActions::GetActionCost(owner, other, &diplo, denounce) == FixedPoint{10} &&
+              DiploActions::GetActionWorth(owner, other, &diplo, denounce) == FixedPoint{20},
+              "neutral cost and worth deduct normalized game-speed-adjusted gold and add partner worth");
+        list[1] = 1;
+        check(DiploActions::GetActionCost(owner, other, &diplo, denounce) == FixedPoint{0} &&
+              DiploActions::GetActionWorth(owner, other, &diplo, denounce) == FixedPoint{40},
+              "favored suppresses positive cost and positive gold deduction while keeping positive worth");
+        list[1] = -1;
+        check(DiploActions::GetActionCost(owner, other, &diplo, denounce) == FixedPoint{10} &&
+              DiploActions::GetActionWorth(owner, other, &diplo, denounce) == FixedPoint{-15},
+              "disfavored keeps positive cost and gold deduction while suppressing positive worth");
+
+        // Negative state cost (-12) and negative state worth (-15), same normalized gold (+20), partner worth (+5).
+        matchingRow.SetCost(-12);
+        matchingRow.SetWorth(-15);
+        list[1] = 0;
+        check(DiploActions::GetActionCost(owner, other, &diplo, denounce) == FixedPoint{-32} &&
+              DiploActions::GetActionWorth(owner, other, &diplo, denounce) == FixedPoint{-30},
+              "neutral negative cost and worth");
+        list[1] = 1;
+        check(DiploActions::GetActionCost(owner, other, &diplo, denounce) == FixedPoint{-12} &&
+              DiploActions::GetActionWorth(owner, other, &diplo, denounce) == FixedPoint{5},
+              "favored retains negative cost and suppresses negative worth and positive gold");
+        list[1] = -1;
+        check(DiploActions::GetActionCost(owner, other, &diplo, denounce) == FixedPoint{-20} &&
+              DiploActions::GetActionWorth(owner, other, &diplo, denounce) == FixedPoint{-30},
+              "disfavored suppresses negative cost and retains negative worth and gold deduction");
+
+        // Fractional normalized gold: cost 25 at 150% -> 37 -> rounded mod 5 = 35 -> * 0.5 = 17.5.
+        denounceAction->SetCost(25);
+        matchingRow.SetCost(30);
+        matchingRow.SetWorth(30);
+        list[1] = 0;
+        check(DiploActions::GetActionCost(owner, other, &diplo, denounce) == FixedPoint{12.5f} &&
+              DiploActions::GetActionWorth(owner, other, &diplo, denounce) == FixedPoint{17.5f},
+              "PURCHASE_DIVISOR rounds scaled gold cost before fractional yield normalization");
+
+        awareState->SetValidActions({});
+        GameCore::Context::Globals::ms_pkParameters = prevParams;
+    }
+
     diplo.Uninitialize();
     registry.Uninitialize();
     check(!registry.MustReevaluate(DiplomaticActions{2}), "deal flags cleared on evaluator shutdown");

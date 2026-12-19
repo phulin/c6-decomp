@@ -136,7 +136,9 @@ int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), voi
 int sqlite3_close(sqlite3*);
 }
 
+void TestDiplomaticActionContract();
 void TestDiplomaticActionEvaluators();
+void TestDiplomaticActionHandler();
 void TestDiplomaticAllianceEvaluators();
 void TestDiplomaticAccessEvaluators();
 void checkProposeDealEvaluator();
@@ -4476,7 +4478,9 @@ void dark_age() {
 
 int main() {
     try {
+        TestDiplomaticActionContract();
         TestDiplomaticActionEvaluators();
+        TestDiplomaticActionHandler();
         TestDiplomaticAllianceEvaluators();
         TestDiplomaticAccessEvaluators();
         checkProposeDealEvaluator();

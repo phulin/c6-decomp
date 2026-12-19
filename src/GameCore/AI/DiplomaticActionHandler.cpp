@@ -1,5 +1,6 @@
 #include "GameCore/AI/DiplomaticActionHandler.hpp"
 #include "GameCore/AI/DiplomaticActionEvaluators.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
@@ -10,6 +11,7 @@
 #include "Serialization/GameStream.hpp"
 
 #include <array>
+#include <utility>
 
 namespace GameCore::AI {
 
@@ -118,146 +120,31 @@ DiplomaticActionHandler::DiplomaticActionHandler() {
 // Linux XP2 RVA 0x20858b0
 DiplomaticActionHandler::~DiplomaticActionHandler() = default;
 
-// XP2 pending 0x20858e0
-DiplomaticActionHandler::DiplomaticActionHandler(GameCore::AI::DiplomaticActionHandler && rhs) {
-    /* XP2 assembly
-    0x20858e0: push   r15
-    0x20858e2: push   r14
-    0x20858e4: push   r13
-    0x20858e6: push   r12
-    0x20858e8: push   rbx
-    0x20858e9: mov    rbx,rdi
-    0x20858ec: mov    BYTE PTR [rbx],0x0
-    0x20858ef: mov    r15,rsi
-    0x20858f2: mov    QWORD PTR [rbx+0x8],0x0
-    0x20858fa: mov    QWORD PTR [rbx+0x10],0xffffffffffffffff
-    0x2085902: lea    rdi,[rbx+0x18]
-    0x2085906: xor    esi,esi
-    0x2085908: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x208590d: lea    rdi,[rbx+0x1c]
-    0x2085911: xor    esi,esi
-    0x2085913: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2085918: lea    rdi,[rbx+0x20]
-    0x208591c: xor    esi,esi
-    0x208591e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2085923: lea    r14,[rbx+0x28]
-    0x2085927: mov    rdi,r14
-    0x208592a: call   1f4b340 <eastl::vector<GameCore::AI::DiplomaticActionHandler::DesirabilityEvaluator, eastl::allocator>::vector()@plt>
-    0x208592f: lea    r12,[rbx+0x48]
-    0x2085933: mov    rdi,r12
-    0x2085936: call   1fa7c10 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector()@plt>
-    0x208593b: lea    r13,[rbx+0x68]
-    0x208593f: mov    rdi,r13
-    0x2085942: call   1fa7c10 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector()@plt>
-    0x2085947: mov    rdi,rbx
-    0x208594a: mov    rsi,r15
-    0x208594d: call   1e36dc0 <GameCore::AI::DiplomaticActionHandler::operator=(GameCore::AI::DiplomaticActionHandler&&)@plt>
-    0x2085952: pop    rbx
-    0x2085953: pop    r12
-    0x2085955: pop    r13
-    0x2085957: pop    r14
-    0x2085959: pop    r15
-    0x208595b: ret
-    0x208595c: mov    rbx,rax
-    0x208595f: mov    rdi,r13
-    0x2085962: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
-    0x2085967: jmp    208596c
-    0x2085969: mov    rbx,rax
-    0x208596c: mov    rdi,r12
-    0x208596f: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
-    0x2085974: jmp    2085979
-    0x2085976: mov    rbx,rax
-    0x2085979: mov    rdi,r14
-    0x208597c: call   1f95940 <eastl::vector<GameCore::AI::DiplomaticActionHandler::DesirabilityEvaluator, eastl::allocator>::~vector()@plt>
-    0x2085981: mov    rdi,rbx
-    0x2085984: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x20858e0);
+// Linux XP2 RVA 0x20858e0
+DiplomaticActionHandler::DiplomaticActionHandler(GameCore::AI::DiplomaticActionHandler && rhs)
+    : m_isInitialized(false),
+      m_evaluators(nullptr),
+      m_owner(PlayerTypes{-1}),
+      m_opponent(PlayerTypes{-1}),
+      m_allianceValue(0),
+      m_warValue(0),
+      m_warValuePenalties(0) {
+    *this = std::move(rhs);
 }
 
-// XP2 pending 0x2085990
+// Linux XP2 RVA 0x2085990
 GameCore::AI::DiplomaticActionHandler & DiplomaticActionHandler::operator=(GameCore::AI::DiplomaticActionHandler && rhs) {
-    /* XP2 assembly
-    0x2085990: push   r15
-    0x2085992: push   r14
-    0x2085994: push   r13
-    0x2085996: push   r12
-    0x2085998: push   rbx
-    0x2085999: sub    rsp,0x20
-    0x208599d: mov    rbx,rsi
-    0x20859a0: mov    r14,rdi
-    0x20859a3: mov    al,BYTE PTR [r14]
-    0x20859a6: mov    cl,BYTE PTR [rbx]
-    0x20859a8: mov    BYTE PTR [r14],cl
-    0x20859ab: mov    BYTE PTR [rbx],al
-    0x20859ad: mov    rax,QWORD PTR [r14+0x8]
-    0x20859b1: mov    rcx,QWORD PTR [rbx+0x8]
-    0x20859b5: mov    QWORD PTR [r14+0x8],rcx
-    0x20859b9: mov    QWORD PTR [rbx+0x8],rax
-    0x20859bd: mov    eax,DWORD PTR [r14+0x10]
-    0x20859c1: mov    ecx,DWORD PTR [rbx+0x10]
-    0x20859c4: mov    DWORD PTR [r14+0x10],ecx
-    0x20859c8: mov    DWORD PTR [rbx+0x10],eax
-    0x20859cb: mov    eax,DWORD PTR [r14+0x14]
-    0x20859cf: mov    ecx,DWORD PTR [rbx+0x14]
-    0x20859d2: mov    DWORD PTR [r14+0x14],ecx
-    0x20859d6: mov    DWORD PTR [rbx+0x14],eax
-    0x20859d9: lea    r15,[r14+0x18]
-    0x20859dd: lea    r12,[rbx+0x18]
-    0x20859e1: lea    r13,[rsp+0x10]
-    0x20859e6: mov    rdi,r13
-    0x20859e9: mov    rsi,r15
-    0x20859ec: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20859f1: mov    rdi,r15
-    0x20859f4: mov    rsi,r12
-    0x20859f7: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x20859fc: mov    rdi,r12
-    0x20859ff: mov    rsi,r13
-    0x2085a02: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2085a07: lea    r15,[r14+0x1c]
-    0x2085a0b: lea    r12,[rbx+0x1c]
-    0x2085a0f: lea    r13,[rsp+0x18]
-    0x2085a14: mov    rdi,r13
-    0x2085a17: mov    rsi,r15
-    0x2085a1a: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2085a1f: mov    rdi,r15
-    0x2085a22: mov    rsi,r12
-    0x2085a25: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2085a2a: mov    rdi,r12
-    0x2085a2d: mov    rsi,r13
-    0x2085a30: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2085a35: lea    r15,[r14+0x20]
-    0x2085a39: lea    r12,[rbx+0x20]
-    0x2085a3d: lea    r13,[rsp+0x8]
-    0x2085a42: mov    rdi,r13
-    0x2085a45: mov    rsi,r15
-    0x2085a48: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2085a4d: mov    rdi,r15
-    0x2085a50: mov    rsi,r12
-    0x2085a53: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2085a58: mov    rdi,r12
-    0x2085a5b: mov    rsi,r13
-    0x2085a5e: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2085a63: lea    rdi,[r14+0x28]
-    0x2085a67: lea    rsi,[rbx+0x28]
-    0x2085a6b: call   1e86c50 <void eastl::swap<GameCore::AI::DiplomaticActionHandler::DesirabilityEvaluator, eastl::allocator>(eastl::vector<GameCore::AI::DiplomaticActionHandler::DesirabilityEvaluator, eastl::allocator>&, eastl::vector<GameCore::AI::DiplomaticActionHandler::DesirabilityEvaluator, eastl::allocator>&)@plt>
-    0x2085a70: lea    rdi,[r14+0x48]
-    0x2085a74: lea    rsi,[rbx+0x48]
-    0x2085a78: call   1fb7e60 <void eastl::swap<FixedPointT<8u>, eastl::allocator>(eastl::vector<FixedPointT<8u>, eastl::allocator>&, eastl::vector<FixedPointT<8u>, eastl::allocator>&)@plt>
-    0x2085a7d: lea    rdi,[r14+0x68]
-    0x2085a81: add    rbx,0x68
-    0x2085a85: mov    rsi,rbx
-    0x2085a88: call   1fb7e60 <void eastl::swap<FixedPointT<8u>, eastl::allocator>(eastl::vector<FixedPointT<8u>, eastl::allocator>&, eastl::vector<FixedPointT<8u>, eastl::allocator>&)@plt>
-    0x2085a8d: mov    rax,r14
-    0x2085a90: add    rsp,0x20
-    0x2085a94: pop    rbx
-    0x2085a95: pop    r12
-    0x2085a97: pop    r13
-    0x2085a99: pop    r14
-    0x2085a9b: pop    r15
-    0x2085a9d: ret
-    */
-    xp2::unimplemented(0x2085990);
+    std::swap(m_isInitialized, rhs.m_isInitialized);
+    std::swap(m_evaluators, rhs.m_evaluators);
+    std::swap(m_owner, rhs.m_owner);
+    std::swap(m_opponent, rhs.m_opponent);
+    std::swap(m_allianceValue, rhs.m_allianceValue);
+    std::swap(m_warValue, rhs.m_warValue);
+    std::swap(m_warValuePenalties, rhs.m_warValuePenalties);
+    eastl::swap(m_desirabilityEvaluators, rhs.m_desirabilityEvaluators);
+    eastl::swap(m_desirability, rhs.m_desirability);
+    eastl::swap(m_cost, rhs.m_cost);
+    return *this;
 }
 
 // Linux XP2 RVA 0x2085ab0
@@ -339,118 +226,29 @@ GameCore::FixedPoint DiplomaticActionHandler::Cost(GameCore::AI::DiplomaticActio
                                       secondParam ? *secondParam : second, direction);
 }
 
-// XP2 pending 0x2086280
+// Linux XP2 RVA 0x2086280
 bool DiplomaticActionHandler::IsReady(GameCore::AI::DiplomaticActions action, bool isPrepped) const {
-    /* XP2 assembly
-    0x2086280: push   rbp
-    0x2086281: push   r15
-    0x2086283: push   r14
-    0x2086285: push   r12
-    0x2086287: push   rbx
-    0x2086288: mov    r14d,edx
-    0x208628b: mov    ebx,esi
-    0x208628d: mov    rbp,rdi
-    0x2086290: call   1f38210 <GameCore::AI::DiplomaticActionHandler::IsInitialized() const@plt>
-    0x2086295: test   al,al
-    0x2086297: je     20862c8
-    0x2086299: mov    edi,DWORD PTR [rbp+0x10]
-    0x208629c: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x20862a1: mov    r15,rax
-    0x20862a4: mov    edi,DWORD PTR [rbp+0x14]
-    0x20862a7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x20862ac: mov    r12,rax
-    0x20862af: mov    rdi,r15
-    0x20862b2: call   1e486c0 <GameCore::Player::Instance::GetDiplomaticAI() const@plt>
-    0x20862b7: mov    esi,DWORD PTR [rbp+0x14]
-    0x20862ba: mov    rdi,rax
-    0x20862bd: mov    edx,ebx
-    0x20862bf: call   1e20400 <GameCore::AI::Diplomatic::GetPartnerActionClosed(GameCore::PlayerTypes, GameCore::AI::DiplomaticActions) const@plt>
-    0x20862c4: test   al,al
-    0x20862c6: je     20862d3
-    0x20862c8: xor    eax,eax
-    0x20862ca: pop    rbx
-    0x20862cb: pop    r12
-    0x20862cd: pop    r14
-    0x20862cf: pop    r15
-    0x20862d1: pop    rbp
-    0x20862d2: ret
-    0x20862d3: mov    rdi,QWORD PTR [rbp+0x8]
-    0x20862d7: movzx  r8d,r14b
-    0x20862db: mov    esi,ebx
-    0x20862dd: mov    rdx,r15
-    0x20862e0: mov    rcx,r12
-    0x20862e3: pop    rbx
-    0x20862e4: pop    r12
-    0x20862e6: pop    r14
-    0x20862e8: pop    r15
-    0x20862ea: pop    rbp
-    0x20862eb: jmp    1f24100 <GameCore::AI::DiplomaticActionEvaluators::IsReady(GameCore::AI::DiplomaticActions, GameCore::Player::Instance const&, GameCore::Player::Instance const&, bool) const@plt>
-    */
-    xp2::unimplemented(0x2086280);
+    if (!IsInitialized()) return false;
+    const auto& owner = Context::Globals::GetPlayer(m_owner);
+    const auto& opponent = Context::Globals::GetPlayer(m_opponent);
+    if (owner.GetDiplomaticAI().GetPartnerActionClosed(m_opponent, action)) return false;
+    return m_evaluators->IsReady(action, owner, opponent, isPrepped);
 }
 
-// XP2 pending 0x20862f0
+// Linux XP2 RVA 0x20862f0
 void DiplomaticActionHandler::PrepareForAction(GameCore::AI::DiplomaticActions action) {
-    /* XP2 assembly
-    0x20862f0: push   rbp
-    0x20862f1: push   r14
-    0x20862f3: push   rbx
-    0x20862f4: mov    ebp,esi
-    0x20862f6: mov    rbx,rdi
-    0x20862f9: call   1f38210 <GameCore::AI::DiplomaticActionHandler::IsInitialized() const@plt>
-    0x20862fe: test   al,al
-    0x2086300: je     208632a
-    0x2086302: mov    edi,DWORD PTR [rbx+0x10]
-    0x2086305: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x208630a: mov    r14,rax
-    0x208630d: mov    edi,DWORD PTR [rbx+0x14]
-    0x2086310: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2086315: mov    rdi,QWORD PTR [rbx+0x8]
-    0x2086319: mov    esi,ebp
-    0x208631b: mov    rdx,r14
-    0x208631e: mov    rcx,rax
-    0x2086321: pop    rbx
-    0x2086322: pop    r14
-    0x2086324: pop    rbp
-    0x2086325: jmp    1e74b60 <GameCore::AI::DiplomaticActionEvaluators::PrepareForAction(GameCore::AI::DiplomaticActions, GameCore::Player::Instance&, GameCore::Player::Instance const&)@plt>
-    0x208632a: pop    rbx
-    0x208632b: pop    r14
-    0x208632d: pop    rbp
-    0x208632e: ret
-    */
-    xp2::unimplemented(0x20862f0);
+    if (!IsInitialized()) return;
+    auto& owner = Context::Globals::GetPlayer(m_owner);
+    const auto& opponent = Context::Globals::GetPlayer(m_opponent);
+    m_evaluators->PrepareForAction(action, owner, opponent);
 }
 
-// XP2 pending 0x2086330
+// Linux XP2 RVA 0x2086330
 void DiplomaticActionHandler::TakeAction(GameCore::AI::DiplomaticActions action) {
-    /* XP2 assembly
-    0x2086330: push   rbp
-    0x2086331: push   r14
-    0x2086333: push   rbx
-    0x2086334: mov    ebp,esi
-    0x2086336: mov    rbx,rdi
-    0x2086339: call   1f38210 <GameCore::AI::DiplomaticActionHandler::IsInitialized() const@plt>
-    0x208633e: test   al,al
-    0x2086340: je     208636a
-    0x2086342: mov    edi,DWORD PTR [rbx+0x10]
-    0x2086345: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x208634a: mov    r14,rax
-    0x208634d: mov    edi,DWORD PTR [rbx+0x14]
-    0x2086350: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2086355: mov    rdi,QWORD PTR [rbx+0x8]
-    0x2086359: mov    esi,ebp
-    0x208635b: mov    rdx,r14
-    0x208635e: mov    rcx,rax
-    0x2086361: pop    rbx
-    0x2086362: pop    r14
-    0x2086364: pop    rbp
-    0x2086365: jmp    1e5cc20 <GameCore::AI::DiplomaticActionEvaluators::TakeAction(GameCore::AI::DiplomaticActions, GameCore::Player::Instance&, GameCore::Player::Instance const&)@plt>
-    0x208636a: pop    rbx
-    0x208636b: pop    r14
-    0x208636d: pop    rbp
-    0x208636e: ret
-    */
-    xp2::unimplemented(0x2086330);
+    if (!IsInitialized()) return;
+    auto& owner = Context::Globals::GetPlayer(m_owner);
+    const auto& opponent = Context::Globals::GetPlayer(m_opponent);
+    m_evaluators->TakeAction(action, owner, opponent);
 }
 
 // Linux XP2 RVA 0x208e8f0
