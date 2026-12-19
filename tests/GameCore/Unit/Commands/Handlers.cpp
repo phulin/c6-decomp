@@ -807,6 +807,50 @@ void HandlerLifetimes() {
     std::unique_ptr<BaseHandler> owned = std::make_unique<Cancel>();
     owned = std::make_unique<Wake>();
     check(owned->GetHash() == wake, "replace through deleting slot");
+
+    struct DefaultProbe final : BaseHandler {
+        DefaultProbe() = default;
+        bool CanStart(const Actor&, const GameCore::Unit::Commands::Command&, bool, Values*) override { return false; }
+    };
+    DefaultProbe default_probe;
+    check(default_probe.GetHash() == 0 && default_probe.runtime_id == -1, "default BaseHandler");
+
+    auto params = std::make_shared<GameCore::Unit::Commands::Promote::ClassParameters>();
+    params->promotion = 5;
+    {
+        GameCore::Unit::Commands::Command cmd;
+        cmd.runtime_id = 3;
+        cmd.parameters = params;
+        cmd.flags = 9;
+        GameCore::Unit::Commands::Command cmd_copy(cmd);
+        GameCore::Unit::Commands::Command cmd_moved(std::move(cmd_copy));
+        GameCore::Unit::Commands::Command cmd_assigned;
+        cmd_assigned = cmd_moved;
+        check(params.use_count() == 4 && cmd_moved.runtime_id == 3 && cmd_moved.flags == 9
+              && cmd_assigned.runtime_id == 3 && !cmd_copy.parameters, "Command copy/move constructors");
+
+        GameCore::Unit::Commands::Request req;
+        req.runtime_id = 4;
+        req.parameters = params;
+        req.flags = 7;
+        req.from_user = true;
+        GameCore::Unit::Commands::Request req_copy(req);
+        GameCore::Unit::Commands::Request req_moved(std::move(req_copy));
+        GameCore::Unit::Commands::Request req_assigned;
+        req_assigned = std::move(req_moved);
+        check(params.use_count() == 6 && req_assigned.runtime_id == 4 && req_assigned.flags == 7
+              && req_assigned.from_user && !req_copy.parameters && !req_moved.parameters,
+              "Request copy/move constructors");
+    }
+    check(params.use_count() == 1, "Command/Request RAII destruction releases parameters");
+
+    std::unique_ptr<Simulation::UnitCommands::Parameters> base_params =
+        std::make_unique<GameCore::Unit::Commands::Promote::ClassParameters>();
+    base_params.reset();
+    GameCore::XP2::Unit::Commands::Manager registry;
+    GameCore::Cache::Unit::Manager cache{registry, nullptr, nullptr, nullptr, nullptr};
+    GameCore::Exports::UnitCommands exports_api{cache};
+    (void)exports_api;
 }
 
 } // namespace
@@ -848,7 +892,6 @@ int main() {
 // XP2 test 0x2c93de0 UnitCommands::operator delete
 // XP2 test 0x2c93df0 UnitCommands::operator new
 // XP2 test 0x2c93e00 UnitCommands::UnitCommands
-// XP2 test 0x2c93e20 UnitCommands::~UnitCommands
 // XP2 test 0x2c93e30 UnitCommands::QueryInterface
 // XP2 test 0x2c93e90 UnitCommands::Destroy
 // XP2 test 0x2c93f10 UnitCommands::IncrementReference
@@ -856,18 +899,8 @@ int main() {
 
 // XP2 test 0x2d28770 UnitCommand::DebugPrintBody
 
-// XP2 test 0x2d7d0c0 BaseHandler::BaseHandler
 // XP2 test 0x2d7e880 BaseHandler::GetCommandHelpText
-
-// XP2 test 0x20216d0 Command::~Command
-// XP2 test 0x2140350 Command::Command
-// XP2 test 0x21403f0 Command::Command
 
 // XP2 test 0x2d80040 DisperseClan::GetCommandHelpText
 
-// XP2 test 0x2d90210 ClassParameters::~ClassParameters
-
 // XP2 test 0x2d90b00 RaidClan::GetCommandHelpText
-
-// XP2 test 0x2140310 Request::Request
-// XP2 test 0x21403b0 Request::Request

@@ -82,37 +82,29 @@ struct Command {
     std::shared_ptr<Simulation::UnitCommands::Parameters> parameters;
     Simulation::UnitCommands::Int flags;
     Command();
+    // Linux XP2 RVA 0x20216d0
+    ~Command() = default;
+    // Linux XP2 RVA 0x21403f0
     Command(const Command&) = default;
+    // Linux XP2 RVA 0x2140350
     Command(Command&&) noexcept = default;
     // Linux XP2 RVA 0x213d710
     Command& operator=(const Command&) = default;
     // Linux XP2 RVA 0x263e0c0
     Command& operator=(Command&&) noexcept = default;
-
-public:
-    // XP2 declaration 0x20216d0
-    void Destruct();
-    // XP2 declaration 0x2140350
-    static void Construct(GameCore::Unit::Commands::Command &&);
-    // XP2 declaration 0x21403f0
-    static void Construct(const GameCore::Unit::Commands::Command &);
 };
 
 struct Request : Command {
     bool from_user;
     Request();
+    // Linux XP2 RVA 0x21403b0
     Request(const Request&) = default;
+    // Linux XP2 RVA 0x2140310
     Request(Request&&) noexcept = default;
     // Linux XP2 RVA 0x213d6e0
     Request& operator=(const Request&) = default;
     // Linux XP2 RVA 0x263d1a0
     Request& operator=(Request&&) noexcept = default;
-
-public:
-    // XP2 declaration 0x2140310
-    static void Construct(GameCore::Unit::Commands::Request &&);
-    // XP2 declaration 0x21403b0
-    static void Construct(const GameCore::Unit::Commands::Request &);
 };
 
 } // namespace GameCore::Unit::Commands
@@ -157,9 +149,10 @@ struct Actor {
 namespace GameCore::Unit::Commands {
 
 struct BaseHandler {
+    BaseHandler();
     explicit BaseHandler(Simulation::UnitCommands::Hash type);
     virtual ~BaseHandler();
-    const Simulation::UnitCommands::Hash hash;
+    const Simulation::UnitCommands::Hash hash = 0;
     Simulation::UnitCommands::Int runtime_id = -1;
     Simulation::UnitCommands::Hash GetHash() const;
     void Register(Simulation::UnitCommands::Int id);
@@ -170,8 +163,6 @@ struct BaseHandler {
     virtual std::shared_ptr<Simulation::UnitCommands::Parameters> MakeParameters() const;
 
 public:
-    // XP2 declaration 0x2d7d0c0
-    static void Construct();
     // XP2 declaration 0x2d7e880
     // DWARF: virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
     Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
@@ -342,13 +333,11 @@ struct Promote final : BaseHandler {
     struct ClassParameters final : Simulation::UnitCommands::Parameters {
         Simulation::UnitCommands::Int promotion;
         ClassParameters();
+        // Linux XP2 RVA 0x2d90210
+        ~ClassParameters() override = default;
         bool Read(const Simulation::UnitCommands::Values&) override;
         void WritePayload(std::ostream&, const Simulation::UnitCommands::Codec&) const override;
         void ReadPayload(std::istream&, const Simulation::UnitCommands::Codec&) override;
-
-    public:
-        // XP2 declaration 0x2d90210
-        void Destruct();
     };
     Promote();
     std::shared_ptr<Simulation::UnitCommands::Parameters> MakeParameters() const override;
@@ -458,10 +447,10 @@ public:
     static void Deallocate(void * p);
     // XP2 declaration 0x2c93df0
     static void* Allocate(size_t bytes);
-    // XP2 declaration 0x2c93e00
+    // XP2 declaration 0x2c93e00 (pending: simulator UnitCommands is an aggregate wrapping Cache::Unit::Manager& without COM IUnitCommands1/m_uiRefCount)
     static void Construct();
-    // XP2 declaration 0x2c93e20
-    void Destruct();
+    // Linux XP2 RVA 0x2c93e20
+    ~UnitCommands() = default;
     // XP2 declaration 0x2c93e30
     void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c93e90

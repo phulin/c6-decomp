@@ -9,6 +9,7 @@
 
 namespace GameCore::Definition {
 
+// Linux XP2 RVA 0x2273130 (implicit default constructor)
 struct TurnSegment {
     static constexpr std::uint32_t single_player = 0xf980657b;
     std::uint32_t hash = single_player;
@@ -34,8 +35,9 @@ public:
     void SetName(const char* value);
     void SetSound(const char* value);
     void SetTurnSegmentType(const char * turnSegmentType);
-    // XP2 declaration 0x2273130
-    static void Construct();
+    // Linux XP2 RVA 0x2281080
+    // Linux XP2 RVA 0x22810c0
+    ~TurnSegment() = default;
     void SetDatabaseRowId(std::int32_t value);
     void SetIsAllowStrategicCommands(bool value);
     void SetIsAllowTacticalCommands(bool value);
@@ -43,9 +45,6 @@ public:
     void SetTimeLimit_Base(std::int32_t value);
     void SetTimeLimit_PerCity(std::int32_t value);
     void SetTimeLimit_PerUnit(std::int32_t value);
-    // XP2 declaration 0x2281080
-    // XP2 declaration 0x22810c0
-    void Destruct();
     void SetCollectionIndex(std::uint32_t value);
     std::string m_TurnSegmentType{};
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
@@ -58,6 +57,7 @@ public:
     std::optional<std::string> sound{};
 };
 
+// Linux XP2 RVA 0x2272e60 (implicit default constructor)
 struct TurnPhase {
     static constexpr std::uint32_t sequential = 0x5681fb60, simultaneous = 0xfd4af2d1,
                                    dynamic = 0xbe9088c4;
@@ -79,14 +79,12 @@ public:
     void SetInactiveSegmentType(const char* value);
     void SetTurnMode(const char* value);
     void SetTurnPhaseType(const char* value);
-    // XP2 declaration 0x2272e60
-    static void Construct();
+    // Linux XP2 RVA 0x2281020
+    // Linux XP2 RVA 0x2281060
+    ~TurnPhase() = default;
     void SetDatabaseRowId(std::int32_t value);
     void SetID(const std::optional<int>& value);
     void SetPhaseOrder(std::int32_t value);
-    // XP2 declaration 0x2281020
-    // XP2 declaration 0x2281060
-    void Destruct();
     void SetCollectionIndex(std::uint32_t value);
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     std::int32_t GetDatabaseRowId() const;

@@ -71,21 +71,21 @@ struct GreatWork {
     std::string name;
     GreatWork();
     GreatWork(Simulation::Relics::Int type, Simulation::Relics::Int player, std::string name, Simulation::Relics::Int current_turn);
+    // Linux XP2 RVA 0x29074c0
+    GreatWork(const GreatWork&) = default;
+    // Linux XP2 RVA 0x297e890
+    GreatWork(GreatWork&&) noexcept = default;
+    // Linux XP2 RVA 0x29074e0
+    ~GreatWork() = default;
+    // Linux XP2 RVA 0x297f030
+    GreatWork& operator=(const GreatWork&) = default;
+    // Linux XP2 RVA 0x297e9f0
+    GreatWork& operator=(GreatWork&&) noexcept = default;
 
 public:
-    // XP2 declaration 0x29074c0
-    static void Construct(const GameCore::Game::GreatWork &);
-    // XP2 declaration 0x29074e0
-    void Destruct();
     // XP2 declaration 0x2977600
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x297e890
-    static void Construct(GameCore::Game::GreatWork &&);
-    // XP2 declaration 0x297e9f0
-    GameCore::Game::GreatWork & Assign(GameCore::Game::GreatWork &&);
-    // XP2 declaration 0x297f030
-    GameCore::Game::GreatWork & Assign(const GameCore::Game::GreatWork &);
 };
 
 } // namespace GameCore::Game
@@ -102,20 +102,17 @@ struct Slot {
 namespace GameCore::City {
 
 struct GreatWorkBuilding {
+    // Linux XP2 RVA 0x28634f0
+    GreatWorkBuilding() = default;
     GreatWorkBuilding(Simulation::Relics::Int building, std::vector<Simulation::Relics::Slot> slots = {});
     GreatWorkBuilding(const GreatWorkBuilding&);
+    // Linux XP2 RVA 0x2863560
     GreatWorkBuilding& operator=(const GreatWorkBuilding&) = default;
+    // Linux XP2 RVA 0x2868c30
+    ~GreatWorkBuilding() = default;
 
-    Simulation::Relics::Int building;
+    Simulation::Relics::Int building = -1;
     std::vector<Simulation::Relics::Slot> slots{};
-
-public:
-    // XP2 declaration 0x28634f0
-    static void Construct();
-    // XP2 declaration 0x2863560
-    GameCore::City::GreatWorkBuilding & Assign(const GameCore::City::GreatWorkBuilding & rhs);
-    // XP2 declaration 0x2868c30
-    void Destruct();
 };
 
 } // namespace GameCore::City

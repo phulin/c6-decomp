@@ -1591,27 +1591,12 @@ void UnitOperation::DebugPrintBody(char * szAddendum, size_t lenAddendum) const 
 
 namespace GameCore::Unit::Operations {
 
-// XP2 pending 0x2d95600
-void BaseHandler::Construct() {
-    /* XP2 assembly
-    0x2d95600: mov    rax,QWORD PTR [rip+0xd81bd9]        # 3b171e0 <vtable for GameCore::Unit::Operations::BaseHandler+0x19398>
-    0x2d95607: add    rax,0x10
-    0x2d9560b: mov    QWORD PTR [rdi],rax
-    0x2d9560e: ret
-    */
-    ::xp2::unimplemented(0x2d95600);
-}
+// Linux XP2 RVA 0x2d95600
+BaseHandler::BaseHandler() = default;
 
 // Linux XP2 RVA 0x2d95620
+// Linux XP2 RVA 0x2d96880
 BaseHandler::~BaseHandler() = default;
-
-// XP2 pending 0x2d96880
-void BaseHandler::Destruct() {
-    /* XP2 assembly
-    0x2d96880: ud2
-    */
-    ::xp2::unimplemented(0x2d96880);
-}
 
 // XP2 pending 0x2d96840
 Localization::String BaseHandler::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
@@ -1737,70 +1722,6 @@ Localization::String Manager::GetOperationDetailText(GameCore::UnitOperationType
 // Linux XP2 RVA 0x2da4df0
 MoveTo::~MoveTo() = default;
 
-// XP2 pending 0x2bea5d0
-GameCore::Unit::Operations::Node & Node::Assign(GameCore::Unit::Operations::Node &&) {
-    /* XP2 assembly
-    0x2bea5d0: push   r14
-    0x2bea5d2: push   rbx
-    0x2bea5d3: push   rax
-    0x2bea5d4: mov    r14,rsi
-    0x2bea5d7: mov    rbx,rdi
-    0x2bea5da: call   1e5a040 <GameCore::Unit::Operations::Operation::operator=(GameCore::Unit::Operations::Operation&&)@plt>
-    0x2bea5df: mov    rax,QWORD PTR [r14+0x1c]
-    0x2bea5e3: mov    QWORD PTR [rbx+0x1c],rax
-    0x2bea5e7: mov    eax,DWORD PTR [r14+0x24]
-    0x2bea5eb: mov    DWORD PTR [rbx+0x24],eax
-    0x2bea5ee: mov    rax,rbx
-    0x2bea5f1: add    rsp,0x8
-    0x2bea5f5: pop    rbx
-    0x2bea5f6: pop    r14
-    0x2bea5f8: ret
-    */
-    ::xp2::unimplemented(0x2bea5d0);
-}
-
-// XP2 pending 0x2c3eef0
-void Node::Construct(GameCore::Unit::Operations::Node &&) {
-    /* XP2 assembly
-    0x2c3eef0: push   r14
-    0x2c3eef2: push   rbx
-    0x2c3eef3: push   rax
-    0x2c3eef4: mov    rbx,rsi
-    0x2c3eef7: mov    r14,rdi
-    0x2c3eefa: call   1e5a990 <GameCore::Unit::Operations::Operation::Operation(GameCore::Unit::Operations::Operation&&)@plt>
-    0x2c3eeff: mov    eax,DWORD PTR [rbx+0x24]
-    0x2c3ef02: mov    DWORD PTR [r14+0x24],eax
-    0x2c3ef06: mov    rax,QWORD PTR [rbx+0x1c]
-    0x2c3ef0a: mov    QWORD PTR [r14+0x1c],rax
-    0x2c3ef0e: add    rsp,0x8
-    0x2c3ef12: pop    rbx
-    0x2c3ef13: pop    r14
-    0x2c3ef15: ret
-    */
-    ::xp2::unimplemented(0x2c3eef0);
-}
-
-// XP2 pending 0x2da4200
-void Node::Construct(const GameCore::Unit::Operations::Node &) {
-    /* XP2 assembly
-    0x2da4200: push   r14
-    0x2da4202: push   rbx
-    0x2da4203: push   rax
-    0x2da4204: mov    rbx,rsi
-    0x2da4207: mov    r14,rdi
-    0x2da420a: call   1eb11e0 <GameCore::Unit::Operations::Operation::Operation(GameCore::Unit::Operations::Operation const&)@plt>
-    0x2da420f: mov    eax,DWORD PTR [rbx+0x24]
-    0x2da4212: mov    DWORD PTR [r14+0x24],eax
-    0x2da4216: mov    rax,QWORD PTR [rbx+0x1c]
-    0x2da421a: mov    QWORD PTR [r14+0x1c],rax
-    0x2da421e: add    rsp,0x8
-    0x2da4222: pop    rbx
-    0x2da4223: pop    r14
-    0x2da4225: ret
-    */
-    ::xp2::unimplemented(0x2da4200);
-}
-
 // XP2 pending 0x2da6a40
 AutoVariableString Node::toString() const {
     /* XP2 assembly
@@ -1843,28 +1764,6 @@ AutoVariableString Node::toString() const {
     0x2da6ac2: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2da6a40);
-}
-
-// XP2 pending 0x2dba540
-GameCore::Unit::Operations::Node & Node::Assign(const GameCore::Unit::Operations::Node &) {
-    /* XP2 assembly
-    0x2dba540: push   r14
-    0x2dba542: push   rbx
-    0x2dba543: push   rax
-    0x2dba544: mov    r14,rsi
-    0x2dba547: mov    rbx,rdi
-    0x2dba54a: call   1f153d0 <GameCore::Unit::Operations::Operation::operator=(GameCore::Unit::Operations::Operation const&)@plt>
-    0x2dba54f: mov    rax,QWORD PTR [r14+0x1c]
-    0x2dba553: mov    QWORD PTR [rbx+0x1c],rax
-    0x2dba557: mov    eax,DWORD PTR [r14+0x24]
-    0x2dba55b: mov    DWORD PTR [rbx+0x24],eax
-    0x2dba55e: mov    rax,rbx
-    0x2dba561: add    rsp,0x8
-    0x2dba565: pop    rbx
-    0x2dba566: pop    r14
-    0x2dba568: ret
-    */
-    ::xp2::unimplemented(0x2dba540);
 }
 
 // Linux XP2 RVA 0x2daca60

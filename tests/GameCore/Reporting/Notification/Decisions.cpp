@@ -1,16 +1,8 @@
-// XP2 test 0x2d2a4b0 CityRangeAttack::CityRangeAttack
 // XP2 test 0x2d2a580 CityRangeAttack::Create
 // XP2 test 0x2d2a5a0 CityRangeAttack::Register
-// XP2 test 0x2d2a660 CityRangeAttack::~CityRangeAttack
-// XP2 test 0x2d2b520 ConsiderGovernmentChange::ConsiderGovernmentChange
 // XP2 test 0x2d2b610 ConsiderGovernmentChange::Create
 // XP2 test 0x2d2b630 ConsiderGovernmentChange::Register
-// XP2 test 0x2d2b6f0 ConsiderGovernmentChange::~ConsiderGovernmentChange
-// XP2 test 0x2d2c8f0 FillCivicSlot::FillCivicSlot
 // XP2 test 0x2d2ca00 FillCivicSlot::Create
 // XP2 test 0x2d2ca20 FillCivicSlot::Register
-// XP2 test 0x2d2cb00 FillCivicSlot::~FillCivicSlot
-// XP2 test 0x2d2cb20 ForeignCityBecameFreeCity::ForeignCityBecameFreeCity
 // XP2 test 0x2d2cbd0 ForeignCityBecameFreeCity::Register
 // XP2 test 0x2d2cc00 ForeignCityBecameFreeCity::Create
-// XP2 test 0x2d2ccb0 ForeignCityBecameFreeCity::~ForeignCityBecameFreeCity

@@ -1712,6 +1712,30 @@ void HandlerLifetimes() {
     std::unique_ptr<BaseHandler> owned = std::make_unique<MoveTo>();
     owned = std::make_unique<SkipTurn>();
     Check(owned->GetHash() == SkipTurn::GetOperationHash(), "replace through deleting slot");
+
+    BaseHandler default_handler;
+    Check(default_handler.GetHash() == 0 && default_handler.GetType() == -1, "default BaseHandler");
+
+    using GameCore::Unit::Operations::Node;
+    struct TestParams final : Parameters {
+        bool Read(const Simulation::UnitOperations::Arguments&) override { return true; }
+    };
+    auto params = std::make_shared<TestParams>();
+    Node node({4, 7, params, 0x12}, 9, awake, 3);
+    Check(params.use_count() == 2, "Node holds shared parameters");
+    {
+        Node copied(node);
+        Check(params.use_count() == 3 && copied == node, "Node copy construction");
+        Node assigned;
+        assigned = copied;
+        Check(params.use_count() == 4 && assigned == node, "Node copy assignment");
+        Node moved(std::move(copied));
+        Check(params.use_count() == 4 && moved == node && !copied.parameters, "Node move construction");
+        Node move_assigned;
+        move_assigned = std::move(assigned);
+        Check(params.use_count() == 4 && move_assigned == node && !assigned.parameters, "Node move assignment");
+    }
+    Check(params.use_count() == 2, "Node RAII teardown releases shared parameters");
 }
 
 }  // namespace
@@ -1760,8 +1784,6 @@ int main() {
 
 // XP2 test 0x2d28b30 UnitOperation::DebugPrintBody
 
-// XP2 test 0x2d95600 BaseHandler::BaseHandler
-// XP2 test 0x2d96880 BaseHandler::~BaseHandler
 // XP2 test 0x2d96840 BaseHandler::GetOperationConfirmationText
 // XP2 test 0x2d96860 BaseHandler::GetOperationDetailText
 
@@ -1769,8 +1791,4 @@ int main() {
 // XP2 test 0x2da2d40 Manager::GetOperationConfirmationText
 // XP2 test 0x2da2da0 Manager::GetOperationDetailText
 
-// XP2 test 0x2bea5d0 Node::operator=
-// XP2 test 0x2c3eef0 Node::Node
-// XP2 test 0x2da4200 Node::Node
 // XP2 test 0x2da6a40 Node::toString
-// XP2 test 0x2dba540 Node::operator=

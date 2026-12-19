@@ -272,6 +272,33 @@ void creation() {
           "no candidate or no slot leaves state untouched");
 }
 
+void lifetimes() {
+    using GameCore::City::GreatWorkBuilding;
+    using GameCore::Game::GreatWork;
+    GreatWorkBuilding empty;
+    check(empty.building == -1 && empty.slots.empty(), "default GreatWorkBuilding");
+    GreatWorkBuilding filled(4, {{1, 2}, {3, -1}});
+    GreatWorkBuilding copied(filled);
+    GreatWorkBuilding assigned;
+    assigned = filled;
+    filled.slots[0].work = 99;
+    check(copied.building == 4 && copied.slots == std::vector<Slot>{{1, 2}, {3, -1}}
+          && assigned.building == 4 && assigned.slots == std::vector<Slot>{{1, 2}, {3, -1}},
+          "GreatWorkBuilding copy and copy assignment preserve value ownership");
+
+    GreatWork work(3, 1, "Artist", 14);
+    GreatWork work_copy(work);
+    GreatWork work_assigned;
+    work_assigned = work_copy;
+    GreatWork work_moved(std::move(work_copy));
+    GreatWork work_move_assigned;
+    work_move_assigned = std::move(work_assigned);
+    check(work_moved.type == 3 && work_moved.player == 1 && work_moved.turn == 14 && work_moved.name == "Artist"
+          && work_move_assigned.type == 3 && work_move_assigned.player == 1
+          && work_move_assigned.turn == 14 && work_move_assigned.name == "Artist",
+          "GreatWork copy/move construction and assignment");
+}
+
 } // namespace
 
 int main() {
@@ -283,19 +310,11 @@ int main() {
         nearest();
         selection();
         creation();
+        lifetimes();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
     }
 }
 
-// XP2 test 0x28634f0 GreatWorkBuilding::GreatWorkBuilding
-// XP2 test 0x2863560 GreatWorkBuilding::operator=
-// XP2 test 0x2868c30 GreatWorkBuilding::~GreatWorkBuilding
-
-// XP2 test 0x29074c0 GreatWork::GreatWork
-// XP2 test 0x29074e0 GreatWork::~GreatWork
 // XP2 test 0x2977600 GreatWork::toString
-// XP2 test 0x297e890 GreatWork::GreatWork
-// XP2 test 0x297e9f0 GreatWork::operator=
-// XP2 test 0x297f030 GreatWork::operator=

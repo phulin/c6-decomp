@@ -899,4 +899,33 @@ int main() {
     std::unique_ptr<IProperties> base = std::move(row);
     base.reset();
     if (released != 2) throw std::runtime_error("heap property disposal");
+
+    {
+        using GameCore::Definition::TurnPhase;
+        using GameCore::Definition::TurnSegment;
+        static_assert(std::is_aggregate_v<TurnSegment> && std::is_aggregate_v<TurnPhase>);
+        TurnSegment seg{};
+        check(seg.hash == TurnSegment::single_player && seg.m_TurnSegmentType.empty()
+              && !seg.name.has_value() && !seg.sound.has_value());
+        seg.SetTurnSegmentType("TURNSEG_TEST");
+        seg.SetName("Segment");
+        seg.SetSound("Sound");
+        TurnSegment seg_copy(seg);
+        TurnSegment seg_moved(std::move(seg_copy));
+        TurnSegment seg_assigned{};
+        seg_assigned = seg_moved;
+        check(seg_assigned == seg);
+
+        TurnPhase phase{};
+        phase.SetTurnPhaseType("PHASE_TEST");
+        phase.SetActiveSegment(&seg);
+        TurnPhase phase_copy(phase);
+        TurnPhase phase_moved(std::move(phase_copy));
+        TurnPhase phase_assigned{};
+        phase_assigned = phase_moved;
+        check(phase_assigned == phase);
+        auto heap_phase = std::make_unique<TurnPhase>(phase);
+        auto heap_seg = std::make_unique<TurnSegment>(seg);
+        check(*heap_phase == phase && *heap_seg == seg);
+    }
 }

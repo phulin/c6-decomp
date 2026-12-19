@@ -12,6 +12,7 @@
 #include "GameCore/Reporting/Notification/PrideMomentRecorded.hpp"
 #include "GameCore/Reporting/Notification/ReciprocalPlayer.hpp"
 #include "GameCore/Reporting/Notification/TechDiscovered.hpp"
+#include "GameCore/Reporting/Notification/Decisions.hpp"
 #include "GameCore/Reporting/Notification.hpp"
 #include "GameCore/Player/Techs.hpp"
 
@@ -221,6 +222,27 @@ void gameplay() {
           "defeat location, player and session parameters");
 }
 
+void decision_lifetimes() {
+    using namespace GameCore::Reporting::Notification;
+    auto verify = [](auto sample, std::uint32_t expected_type) {
+        using T = decltype(sample);
+        static_assert(std::is_base_of_v<Instance, T> && sizeof(T) == sizeof(Instance));
+        sample.SetMessage("note");
+        check(sample.type == expected_type && sample.count == -1, "decision notification type and count");
+        T copied(sample);
+        T assigned;
+        assigned = copied;
+        T moved(std::move(copied));
+        T move_assigned;
+        move_assigned = std::move(assigned);
+        check(moved == sample && move_assigned == sample, "decision notification copy/move lifetimes");
+    };
+    verify(CityRangeAttack{}, 0xb9985c59u);
+    verify(ConsiderGovernmentChange{}, 0xb6bfb191u);
+    verify(FillCivicSlot{}, 0x6331a2b6u);
+    verify(ForeignCityBecameFreeCity{}, 0x01084acdu);
+}
+
 } // namespace
 
 int main() {
@@ -242,6 +264,7 @@ int main() {
         sends();
         duplicates();
         gameplay();
+        decision_lifetimes();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

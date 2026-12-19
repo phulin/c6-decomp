@@ -92,6 +92,14 @@ struct Node : Simulation::SkipTurn::Operation {
     std::uint32_t previous_activity = UINT32_MAX;
     std::int32_t previous_automation = -1;
     Node();
+    // Linux XP2 RVA 0x2da4200
+    Node(const Node&) = default;
+    // Linux XP2 RVA 0x2c3eef0
+    Node(Node&&) noexcept = default;
+    // Linux XP2 RVA 0x2dba540
+    Node& operator=(const Node&) = default;
+    // Linux XP2 RVA 0x2bea5d0
+    Node& operator=(Node&&) noexcept = default;
     // Local constructors for supplying existing state.
     Node(const Simulation::SkipTurn::Operation& value, std::int32_t turn = 0, std::uint32_t activity = UINT32_MAX,
          std::int32_t automation = -1);
@@ -99,17 +107,9 @@ struct Node : Simulation::SkipTurn::Operation {
     bool operator==(const Node&) const = default;
 
 public:
-    // XP2 declaration 0x2bea5d0
-    GameCore::Unit::Operations::Node & Assign(GameCore::Unit::Operations::Node &&);
-    // XP2 declaration 0x2c3eef0
-    static void Construct(GameCore::Unit::Operations::Node &&);
-    // XP2 declaration 0x2da4200
-    static void Construct(const GameCore::Unit::Operations::Node &);
     // XP2 declaration 0x2da6a40
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2dba540
-    GameCore::Unit::Operations::Node & Assign(const GameCore::Unit::Operations::Node &);
 };
 
 } // namespace GameCore::Unit::Operations
@@ -249,12 +249,13 @@ namespace GameCore::Unit::Operations {
 struct BaseHandler {
     static Simulation::SkipTurn::Parameters* EditParameters(Simulation::SkipTurn::Parameters*);
     static const Simulation::SkipTurn::Parameters* GetParameters(const Simulation::SkipTurn::Parameters*);
+    BaseHandler();
     // Local registration helper for built-in and supplied handlers.
     explicit BaseHandler(std::uint32_t operation_hash);
     virtual ~BaseHandler();
     bool Write(std::ostream&, const Node&) const;
     bool Read(std::istream&, Node&) const;
-    const std::uint32_t hash;
+    const std::uint32_t hash = 0;
     [[nodiscard]] std::uint32_t GetHash() const;
 
     [[nodiscard]] std::int32_t GetType() const;
@@ -282,10 +283,6 @@ private:
     std::int32_t runtime_id = -1;
 
 public:
-    // XP2 declaration 0x2d95600
-    static void Construct();
-    // XP2 declaration 0x2d96880
-    void Destruct();
     // XP2 declaration 0x2d96840
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;

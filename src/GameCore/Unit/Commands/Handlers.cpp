@@ -2635,6 +2635,8 @@ void* UnitCommands::Allocate(size_t bytes) {
     ::xp2::unimplemented(0x2c93df0);
 }
 
+// Left pending: simulator UnitCommands is a non-COM aggregate holding const Cache::Unit::Manager&
+// without IUnitCommands1 or m_uiRefCount.
 // XP2 pending 0x2c93e00
 void UnitCommands::Construct() {
     /* XP2 assembly
@@ -2649,14 +2651,6 @@ void UnitCommands::Construct() {
     0x2c93e1f: ret
     */
     ::xp2::unimplemented(0x2c93e00);
-}
-
-// XP2 pending 0x2c93e20
-void UnitCommands::Destruct() {
-    /* XP2 assembly
-    0x2c93e20: ret
-    */
-    ::xp2::unimplemented(0x2c93e20);
 }
 
 // XP2 pending 0x2c93e30
@@ -2760,16 +2754,8 @@ void UnitCommand::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
 
 namespace GameCore::Unit::Commands {
 
-// XP2 pending 0x2d7d0c0
-void BaseHandler::Construct() {
-    /* XP2 assembly
-    0x2d7d0c0: mov    rax,QWORD PTR [rip+0xd8c679]        # 3b09740 <vtable for GameCore::Unit::Commands::BaseHandler+0xdbc8>
-    0x2d7d0c7: add    rax,0x10
-    0x2d7d0cb: mov    QWORD PTR [rdi],rax
-    0x2d7d0ce: ret
-    */
-    ::xp2::unimplemented(0x2d7d0c0);
-}
+// Linux XP2 RVA 0x2d7d0c0
+BaseHandler::BaseHandler() = default;
 
 // Linux XP2 RVA 0x2d7d1c0
 // Linux XP2 RVA 0x2d7e940
@@ -2824,52 +2810,6 @@ Localization::String BaseHandler::GetCommandHelpText(GameCore::PlayerTypes ePlay
 // Linux XP2 RVA 0x2d7f110
 Cancel::~Cancel() = default;
 
-// XP2 pending 0x20216d0
-void Command::Destruct() {
-    /* XP2 assembly
-    0x20216d0: add    rdi,0x8
-    0x20216d4: jmp    1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
-    */
-    ::xp2::unimplemented(0x20216d0);
-}
-
-// XP2 pending 0x2140350
-void Command::Construct(GameCore::Unit::Commands::Command &&) {
-    /* XP2 assembly
-    0x2140350: mov    eax,DWORD PTR [rsi]
-    0x2140352: mov    DWORD PTR [rdi],eax
-    0x2140354: mov    rax,QWORD PTR [rsi+0x8]
-    0x2140358: mov    QWORD PTR [rdi+0x8],rax
-    0x214035c: mov    rax,QWORD PTR [rsi+0x10]
-    0x2140360: mov    QWORD PTR [rdi+0x10],rax
-    0x2140364: xorps  xmm0,xmm0
-    0x2140367: movups XMMWORD PTR [rsi+0x8],xmm0
-    0x214036b: mov    eax,DWORD PTR [rsi+0x18]
-    0x214036e: mov    DWORD PTR [rdi+0x18],eax
-    0x2140371: ret
-    */
-    ::xp2::unimplemented(0x2140350);
-}
-
-// XP2 pending 0x21403f0
-void Command::Construct(const GameCore::Unit::Commands::Command &) {
-    /* XP2 assembly
-    0x21403f0: mov    eax,DWORD PTR [rsi]
-    0x21403f2: mov    DWORD PTR [rdi],eax
-    0x21403f4: mov    rax,QWORD PTR [rsi+0x8]
-    0x21403f8: mov    QWORD PTR [rdi+0x8],rax
-    0x21403fc: mov    rax,QWORD PTR [rsi+0x10]
-    0x2140400: mov    QWORD PTR [rdi+0x10],rax
-    0x2140404: test   rax,rax
-    0x2140407: je     2140412
-    0x2140409: lock add QWORD PTR [rax+0x8],0x1
-    0x2140412: mov    eax,DWORD PTR [rsi+0x18]
-    0x2140415: mov    DWORD PTR [rdi+0x18],eax
-    0x2140418: ret
-    */
-    ::xp2::unimplemented(0x21403f0);
-}
-
 // XP2 pending 0x2d80040
 Localization::String DisperseClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
@@ -2904,19 +2844,6 @@ PriorityTarget::~PriorityTarget() = default;
 
 // Linux XP2 RVA 0x2d90230
 Promote::~Promote() = default;
-
-// XP2 pending 0x2d90210
-void Promote::ClassParameters::Destruct() {
-    /* XP2 assembly
-    0x2d90210: push   rbx
-    0x2d90211: mov    rbx,rdi
-    0x2d90214: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
-    0x2d90219: mov    rdi,rbx
-    0x2d9021c: pop    rbx
-    0x2d9021d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d90210);
-}
 
 // XP2 pending 0x2d90b00
 Localization::String RaidClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
@@ -3019,44 +2946,6 @@ Localization::String RaidClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer,
 
 // Linux XP2 RVA 0x2d90c90
 RaidClan::~RaidClan() = default;
-
-// XP2 pending 0x2140310
-void Request::Construct(GameCore::Unit::Commands::Request &&) {
-    /* XP2 assembly
-    0x2140310: push   r14
-    0x2140312: push   rbx
-    0x2140313: push   rax
-    0x2140314: mov    rbx,rsi
-    0x2140317: mov    r14,rdi
-    0x214031a: call   1e36400 <GameCore::Unit::Commands::Command::Command(GameCore::Unit::Commands::Command&&)@plt>
-    0x214031f: mov    al,BYTE PTR [rbx+0x1c]
-    0x2140322: mov    BYTE PTR [r14+0x1c],al
-    0x2140326: add    rsp,0x8
-    0x214032a: pop    rbx
-    0x214032b: pop    r14
-    0x214032d: ret
-    */
-    ::xp2::unimplemented(0x2140310);
-}
-
-// XP2 pending 0x21403b0
-void Request::Construct(const GameCore::Unit::Commands::Request &) {
-    /* XP2 assembly
-    0x21403b0: push   r14
-    0x21403b2: push   rbx
-    0x21403b3: push   rax
-    0x21403b4: mov    rbx,rsi
-    0x21403b7: mov    r14,rdi
-    0x21403ba: call   1f22510 <GameCore::Unit::Commands::Command::Command(GameCore::Unit::Commands::Command const&)@plt>
-    0x21403bf: mov    al,BYTE PTR [rbx+0x1c]
-    0x21403c2: mov    BYTE PTR [r14+0x1c],al
-    0x21403c6: add    rsp,0x8
-    0x21403ca: pop    rbx
-    0x21403cb: pop    r14
-    0x21403cd: ret
-    */
-    ::xp2::unimplemented(0x21403b0);
-}
 
 // Linux XP2 RVA 0x2d92040
 Upgrade::~Upgrade() = default;
