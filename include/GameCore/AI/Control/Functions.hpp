@@ -2,8 +2,10 @@
 
 #include "XP2/Types.hpp"
 
+#include <chrono>
+
 namespace GameCore::AI::Control {
 
-// XP2 declaration 0x1fc94a0
 void SetStartTurnTime();
+[[nodiscard]] std::chrono::steady_clock::time_point GetStartTurnTime() noexcept;
 } // namespace GameCore::AI::Control

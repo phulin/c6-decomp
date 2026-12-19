@@ -2,13 +2,17 @@
 
 namespace GameCore::AI::Control {
 
-// XP2 pending 0x1fc94a0
+namespace {
+std::chrono::steady_clock::time_point g_TurnTimer{};
+}
+
+// Linux XP2 RVA 0x1fc94a0
 void SetStartTurnTime() {
-    /* XP2 assembly
-    0x1fc94a0: lea    rdi,[rip+0x1c37449]        # 3c008f0 <GameCore::AI::Control::g_TurnTimer>
-    0x1fc94a7: jmp    1eac480 <Platform::SimpleTimer::Reset()@plt>
-    */
-    xp2::unimplemented(0x1fc94a0);
+    g_TurnTimer = std::chrono::steady_clock::now();
+}
+
+std::chrono::steady_clock::time_point GetStartTurnTime() noexcept {
+    return g_TurnTimer;
 }
 
 } // namespace GameCore::AI::Control

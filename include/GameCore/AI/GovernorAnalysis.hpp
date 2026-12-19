@@ -22,7 +22,6 @@ public:
     // XP2 declaration 0x21162e0
     void Evaluate();
     GameCore::FixedPoint Value() const;
-    // XP2 declaration 0x2116850
     GameCore::FixedPoint Value(GameCore::Player::CityID cityId) const;
     ~GovernorAnalysis();
     GameCore::AI::GovernorAnalysis & operator=(GameCore::AI::GovernorAnalysis &&);

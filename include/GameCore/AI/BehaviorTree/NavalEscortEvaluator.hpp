@@ -8,11 +8,9 @@ namespace GameCore::AI::BehaviorTree {
 
 class NavalEscortEvaluator : public GameCore::AI::Control::UnitEvaluator {
 public:
-    // XP2 declaration 0x2702db0
     NavalEscortEvaluator(unsigned int numNeeded, const GameCore::PlotCoord & center, int range);
-    // XP2 declaration 0x2702f30
     // DWARF: virtual bool ChooseUnitsFrom(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & availableUnits);
-    virtual bool ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits);
+    bool ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits) override;
 private:
     unsigned int m_escortsNeeded;  // 0x8
     GameCore::PlotCoord m_opCenter;  // 0xc

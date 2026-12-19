@@ -132,7 +132,6 @@ public:
     bool IsOnIsland() const;
     // DWARF: const Types::Vector<Types::pair<String::BasicT<String::BasicStringAlloc, ASCII>, String::BasicT<String::BasicStringAlloc, ASCII> >, Types::LinearAlloc::Default<1, 0> > & GetScriptedUnitCommands() const;
     const std::vector<std::pair<std::string, std::string>> & GetScriptedUnitCommands() const;
-    // XP2 declaration 0x29fbcc0
     int GetAgendaPreference(GameCore::AgendaTypes agenda) const;
 private:
     ::FAutoArchiveClassContainer<GameCore::AI::GrandStrategic> m_syncArchive{*this, "AI::GrandStrategic"};  // 0x0

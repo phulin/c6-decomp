@@ -23,6 +23,8 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindUnitsEvaluator.hpp"
+#include "GameCore/AI/BehaviorTree/NavalEscortEvaluator.hpp"
+#include "GameCore/AI/BehaviorTree/SpyAtCityEvaluator.hpp"
 #include "GameCore/AI/BehaviorTree/FindTargetsNode.hpp"
 #include "GameCore/AI/BehaviorTree/NearestCityJob.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -1842,6 +1844,87 @@ void AvailableUnits(World& w) {
     w.game.components = nullptr;
 }
 
+void NavalEscortAndSpyEvaluators(World& w) {
+    using Unit = GameCore::Unit::Instance;
+    w.grants.types.resize(4);
+    // 0: sea + naval formation class (0xfeeb5b2f -> 3)
+    w.grants.types[0].domain = 0;
+    w.grants.types[0].formation_class = 0xfeeb5b2f;
+    // 1: land + naval formation class (rejected by domain != 0)
+    w.grants.types[1].domain = 2;
+    w.grants.types[1].formation_class = 0xfeeb5b2f;
+    // 2: sea + civilian/support formation class (0xf1c32241 -> 1, rejected by formation class != 3)
+    w.grants.types[2].domain = 0;
+    w.grants.types[2].formation_class = 0xf1c32241;
+    // 3: spy unit
+    w.grants.types[3].domain = 2;
+    w.grants.types[3].formation_class = 0xf1c32241;
+    w.grants.types[3].spy = true;
+
+    auto& roster = w.grants.State(0);
+    auto makeUnit = [&](unsigned id, int type, int domain, Simulation::PlotCoord pos, bool solo = true) -> Unit& {
+        auto& u = roster.units.try_emplace(id, 0, type, id).first->second;
+        u.roster = &w.grants;
+        u.operations.location = pos;
+        auto& mv = roster.movement.units[id];
+        mv.domain = domain;
+        mv.formation = id;
+        roster.movement.formations[id].members = solo ? std::vector<unsigned>{id} : std::vector<unsigned>{id, id + 100};
+        return u;
+    };
+
+    const Simulation::PlotCoord center{6, 6};
+    auto& landUnit = makeUnit(101, 1, 2, {6, 6});
+    auto& nonSolo = makeUnit(102, 0, 0, {6, 6}, false);
+    auto& wrongClass = makeUnit(103, 2, 0, {6, 6});
+    auto& dist5 = makeUnit(104, 0, 0, {11, 6}); // distance 5 (equal to range 5 -> rejected!)
+    auto& dist4 = makeUnit(105, 0, 0, {10, 6}); // distance 4
+    auto& dist2 = makeUnit(106, 0, 0, {8, 6});  // distance 2 (< furthest 4 -> also chosen!)
+    auto& dist4Tie = makeUnit(107, 0, 0, {2, 6}); // distance 4 (not < furthest 4, and size >= 1 -> rejected!)
+    auto& dist3 = makeUnit(108, 0, 0, {9, 6});  // distance 3 (< furthest 4 -> chosen!)
+
+    // Empty input returns false.
+    std::vector<Unit*> pool;
+    NavalEscortEvaluator emptyEval(2, center, 5);
+    check(!emptyEval.ChooseUnitsFrom(pool) && pool.empty());
+
+    // Zero escorts needed selects nothing and empties availableUnits.
+    pool = {&dist2, &dist4};
+    NavalEscortEvaluator zeroNeeded(0, center, 5);
+    check(!zeroNeeded.ChooseUnitsFrom(pool) && pool.empty());
+
+    // Positive range is strict (dist < m_range); furthest-distance rule keeps closer units even after reaching m_escortsNeeded.
+    pool = {&landUnit, &nonSolo, &wrongClass, &dist5, &dist4, &dist2, &dist4Tie, &dist3};
+    NavalEscortEvaluator ranged(1, center, 5);
+    check(ranged.ChooseUnitsFrom(pool) && pool == std::vector<Unit*>{&dist4, &dist2, &dist3});
+
+    // Negative range disables the range check so dist5 is eligible.
+    pool = {&dist5, &dist4};
+    NavalEscortEvaluator unlimited(1, center, -1);
+    check(unlimited.ChooseUnitsFrom(pool) && pool == std::vector<Unit*>{&dist5, &dist4});
+
+    // SpyAtCityEvaluator: exact plot, uncontrolled (UINT32_MAX), IsSpy(), breaks after first match.
+    const Simulation::PlotCoord spyCity{4, 4};
+    auto& wrongPlotSpy = makeUnit(201, 3, 2, {5, 4});
+    auto& controlledSpy = makeUnit(202, 3, 2, spyCity);
+    controlledSpy.SetAiController(7);
+    auto& nonSpyAtCity = makeUnit(203, 1, 2, spyCity);
+    auto& firstSpy = makeUnit(204, 3, 2, spyCity);
+    auto& secondSpy = makeUnit(205, 3, 2, spyCity);
+
+    SpyAtCityEvaluator spyEval(spyCity);
+    pool = {&wrongPlotSpy, &controlledSpy, &nonSpyAtCity};
+    check(!spyEval.ChooseUnitsFrom(pool) && pool.empty());
+
+    pool = {&wrongPlotSpy, &controlledSpy, &nonSpyAtCity, &firstSpy, &secondSpy};
+    check(spyEval.ChooseUnitsFrom(pool) && pool == std::vector<Unit*>{&firstSpy});
+
+    // Also verify base UnitEvaluator virtual dispatch.
+    GameCore::AI::Control::UnitEvaluator& baseSpy = spyEval;
+    pool = {&secondSpy};
+    check(baseSpy.ChooseUnitsFrom(pool) && pool == std::vector<Unit*>{&secondSpy});
+}
+
 void capturedTree(const char* path) {
     sqlite3* raw{};
     check(sqlite3_open_v2(path, &raw, 1, nullptr) == 0);
@@ -2199,6 +2282,7 @@ int main(int argc, char** argv) {
     TreeRestore(*std::make_unique<World>());
     Creation(*std::make_unique<World>());
     AvailableUnits(*std::make_unique<World>());
+    NavalEscortAndSpyEvaluators(*std::make_unique<World>());
     Trigger();
     MilitaryLifecycle(*std::make_unique<World>());
     Operations(*std::make_unique<World>());

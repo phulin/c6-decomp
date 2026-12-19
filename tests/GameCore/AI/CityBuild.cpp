@@ -35,6 +35,9 @@
 #include "GameCore/AI/AdjustCityYieldPerTerrainClassEffect.hpp"
 #include "GameCore/Definition/Improvement_Tourism.hpp"
 #include "GameCore/AI/Control/Callbacks.hpp"
+#include "GameCore/AI/Control/Functions.hpp"
+#include "GameCore/AI/EspionageCityAnalysis.hpp"
+#include "Serialization/GlobalAiStream.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "CombatParticipants.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -14970,6 +14973,55 @@ struct StrategicLifetimeTest {
 
 } // namespace GameCore::AI
 
+namespace {
+void aiHelperAccessors() {
+    // GrandStrategic::GetAgendaPreference (0x29fbcc0)
+    GameCore::AI::GrandStrategic strategic;
+    auto& agendas = strategic.EditFavoredAgendas();
+    agendas.clear();
+    agendas.push_back(5);
+    agendas.push_back(0);
+    agendas.push_back(-3);
+    check(strategic.GetAgendaPreference(GameCore::AgendaTypes{0}) == 5 &&
+          strategic.GetAgendaPreference(GameCore::AgendaTypes{1}) == 0 &&
+          strategic.GetAgendaPreference(GameCore::AgendaTypes{2}) == -3,
+          "GrandStrategic::GetAgendaPreference reads indexed preference");
+    bool threw = false;
+    try { (void)strategic.GetAgendaPreference(GameCore::AgendaTypes{3}); }
+    catch (const std::out_of_range&) { threw = true; }
+    check(threw, "GrandStrategic::GetAgendaPreference rejects out-of-range agenda");
+
+    // EspionageCityAnalysis::GetCity (0x20b3da0) & GetBaseScoreFor (0x20b42a0)
+    std::stringstream wire;
+    using Simulation::MessageStream::Write;
+    Write(wire, 3);
+    const GameCore::Player::CityID expectedCity{GameCore::PlayerTypes{4}, 77u};
+    Write(wire, expectedCity);
+    Write(wire, 11u);
+    for (int i = 0; i < 11; ++i) Write(wire, GameCore::FixedPoint{i * 3 - 5}.raw);
+    Write(wire, 2);
+    GameCore::AI::ValueManager values;
+    Serialization::IStream in{wire, values, {}};
+    GameCore::AI::EspionageCityAnalysis espionage;
+    in >> espionage;
+    check(espionage.GetCity() == expectedCity, "EspionageCityAnalysis::GetCity returns cached target CityID");
+    check(espionage.GetBaseScoreFor(GameCore::AI::EspionageAct{0}) == GameCore::FixedPoint{-5} &&
+          espionage.GetBaseScoreFor(GameCore::AI::EspionageAct{5}) == GameCore::FixedPoint{10} &&
+          espionage.GetBaseScoreFor(GameCore::AI::EspionageAct{10}) == GameCore::FixedPoint{25},
+          "EspionageCityAnalysis::GetBaseScoreFor indexes action scores");
+
+    // Control::SetStartTurnTime (0x1fc94a0)
+    const auto before1 = std::chrono::steady_clock::now();
+    GameCore::AI::Control::SetStartTurnTime();
+    const auto after1 = std::chrono::steady_clock::now();
+    const auto t1 = GameCore::AI::Control::GetStartTurnTime();
+    check(t1 >= before1 && t1 <= after1, "SetStartTurnTime records steady clock timestamp");
+    GameCore::AI::Control::SetStartTurnTime();
+    const auto t2 = GameCore::AI::Control::GetStartTurnTime();
+    check(t2 >= t1, "repeated SetStartTurnTime resets monotonically");
+}
+} // namespace
+
 int main(int argc, char** argv) {
     if (argc == 3 && std::string_view(argv[1]) == "--captured-economic-ai") {
         GameCore::AI::StrategicLifetimeTest::capturedEconomicAI(argv[2]);
@@ -15069,6 +15121,7 @@ int main(int argc, char** argv) {
     cityDefense();
     freeCityTargets();
     activation();
+    aiHelperAccessors();
     GameCore::AI::StrategicLifetimeTest::run();
     std::cout << "AI city checks passed\n";
 }

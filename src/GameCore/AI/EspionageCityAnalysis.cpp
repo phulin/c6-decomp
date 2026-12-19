@@ -96,29 +96,14 @@ void EspionageCityAnalysis::Initialize(GameCore::Player::CityID cityId, int numC
     xp2::unimplemented(0x20b00e0);
 }
 
-// XP2 pending 0x20b3da0
+// Linux XP2 RVA 0x20b3da0
 const GameCore::Player::CityID & EspionageCityAnalysis::GetCity() const {
-    /* XP2 assembly
-    0x20b3da0: mov    rax,rdi
-    0x20b3da3: ret
-    */
-    xp2::unimplemented(0x20b3da0);
+    return m_cityId;
 }
 
-// XP2 pending 0x20b42a0
+// Linux XP2 RVA 0x20b42a0
 GameCore::FixedPoint EspionageCityAnalysis::GetBaseScoreFor(GameCore::AI::EspionageAct action) const {
-    /* XP2 assembly
-    0x20b42a0: push   rbx
-    0x20b42a1: mov    rbx,rdi
-    0x20b42a4: movsxd rax,edx
-    0x20b42a7: lea    rsi,[rsi+rax*4]
-    0x20b42ab: add    rsi,0x8
-    0x20b42af: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20b42b4: mov    rax,rbx
-    0x20b42b7: pop    rbx
-    0x20b42b8: ret
-    */
-    xp2::unimplemented(0x20b42a0);
+    return m_actionValues[static_cast<int>(action)];
 }
 
 // XP2 pending 0x20b42d0

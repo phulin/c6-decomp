@@ -21,9 +21,7 @@ public:
     EspionageCityAnalysis();
     // XP2 declaration 0x20b00e0
     void Initialize(GameCore::Player::CityID cityId, int numCaptures);
-    // XP2 declaration 0x20b3da0
     const GameCore::Player::CityID & GetCity() const;
-    // XP2 declaration 0x20b42a0
     GameCore::FixedPoint GetBaseScoreFor(GameCore::AI::EspionageAct action) const;
     // XP2 declaration 0x20b42d0
     // DWARF: GameCore::AI::EspionageCityAnalysis::const_iterator begin() const;

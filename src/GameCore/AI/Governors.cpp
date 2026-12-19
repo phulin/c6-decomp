@@ -5,14 +5,21 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"
+#include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Message/Functions.hpp"
+#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Messages/PlayerOperation.hpp"
+#include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Operations/Manager.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 
 namespace GameCore::AI {
@@ -244,330 +251,75 @@ void Governors::Uninitialize() {
 
 // Linux XP2 RVA 0x2117120
 void Governors::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
-    /* XP2 assembly
-    0x2117120: push   rbp
-    0x2117121: push   r15
-    0x2117123: push   r14
-    0x2117125: push   r13
-    0x2117127: push   r12
-    0x2117129: push   rbx
-    0x211712a: sub    rsp,0x168
-    0x2117131: mov    r15,rdi
-    0x2117134: cmp    esi,0x2
-    0x2117137: jne    21175fe
-    0x211713d: mov    rdi,r15
-    0x2117140: call   1ee66c0 <GameCore::AI::Governors::LogGovernorAnalysis() const@plt>
-    0x2117145: lea    r14,[r15+0xa0]
-    0x211714c: mov    rdi,r14
-    0x211714f: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2117154: mov    rdi,rax
-    0x2117157: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x211715c: test   al,al
-    0x211715e: jne    21175fe
-    0x2117164: mov    rdi,r14
-    0x2117167: call   1e3da60 <GameCore::ParentPtr<GameCore::Player::Instance>::get() const@plt>
-    0x211716c: mov    rdi,rax
-    0x211716f: call   1e0edc0 <GameCore::Player::Governors::Get(GameCore::Player::IInstance const*)@plt>
-    0x2117174: mov    r13,rax
-    0x2117177: lea    rdi,[rsp+0x8]
-    0x211717c: xor    esi,esi
-    0x211717e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2117183: mov    rdi,r13
-    0x2117186: call   1e67980 <GameCore::Player::Governors::CanAppoint() const@plt>
-    0x211718b: test   al,al
-    0x211718d: jne    211719f
-    0x211718f: mov    rdi,r13
-    0x2117192: call   1f31c60 <GameCore::Player::Governors::CanPromote() const@plt>
-    0x2117197: test   al,al
-    0x2117199: je     21175f6
-    0x211719f: call   1f56560 <GameCore::Definitions::GetGovernorDefinitions()@plt>
-    0x21171a4: mov    rbx,rax
-    0x21171a7: call   1e47910 <GameCore::Definitions::GetGovernorPromotionDefinitions()@plt>
-    0x21171ac: mov    rdi,rbx
-    0x21171af: call   1e22e40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::begin() const@plt>
-    0x21171b4: mov    rbp,rax
-    0x21171b7: mov    QWORD PTR [rsp+0x38],rbx
-    0x21171bc: mov    rdi,rbx
-    0x21171bf: call   1e50360 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::end() const@plt>
-    0x21171c4: mov    rcx,rbp
-    0x21171c7: cmp    rbp,rax
-    0x21171ca: je     21175f6
-    0x21171d0: mov    QWORD PTR [rsp+0x28],r14
-    0x21171d5: lea    rax,[r15+0x140]
-    0x21171dc: mov    QWORD PTR [rsp+0x20],rax
-    0x21171e1: mov    QWORD PTR [rsp+0x30],r15
-    0x21171e6: lea    rbx,[r15+0x1a8]
-    0x21171ed: mov    DWORD PTR [rsp+0x14],0xffffffff
-    0x21171f5: mov    DWORD PTR [rsp+0x10],0xffffffff
-    0x21171fd: mov    rbp,rcx
-    0x2117200: mov    QWORD PTR [rsp+0x18],rbx
-    0x2117205: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2117210: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2117214: call   1f3e4f0 <GameCore::Definition::Governor::GetCollectionIndex() const@plt>
-    0x2117219: mov    r12d,eax
-    0x211721c: mov    rdi,r13
-    0x211721f: mov    esi,r12d
-    0x2117222: call   1efa200 <GameCore::Player::Governors::HasGovernor(GameCore::GovernorTypes) const@plt>
-    0x2117227: test   al,al
-    0x2117229: mov    QWORD PTR [rsp+0x40],rbp
-    0x211722e: je     21173c0
-    0x2117234: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2117238: call   1f18320 <GameCore::Definition::Governor::GetPromotionCollection() const@plt>
-    0x211723d: mov    rbx,rax
-    0x2117240: mov    rdi,rbx
-    0x2117243: call   1e992a0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GovernorPromotion>::begin() const@plt>
-    0x2117248: mov    rbp,rax
-    0x211724b: mov    rdi,rbx
-    0x211724e: call   1efe5c0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GovernorPromotion>::end() const@plt>
-    0x2117253: mov    r15,rax
-    0x2117256: cmp    rbp,r15
-    0x2117259: je     2117428
-    0x211725f: mov    rbx,QWORD PTR [rsp+0x18]
-    0x2117264: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2117270: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2117274: test   rdi,rdi
-    0x2117277: je     21173b0
-    0x211727d: mov    r14,r13
-    0x2117280: call   1f9a420 <GameCore::Definition::GovernorPromotion::GetCollectionIndex() const@plt>
-    0x2117285: mov    rdi,rbx
-    0x2117288: mov    esi,eax
-    0x211728a: call   1f924e0 <GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>::operator[](int) const@plt>
-    0x211728f: lea    r13,[rsp+0x50]
-    0x2117294: mov    rdi,r13
-    0x2117297: mov    rsi,rax
-    0x211729a: call   1ea4760 <GameCore::AI::GovernorPromotionAnalysis::Value() const@plt>
-    0x211729f: mov    rdi,r13
-    0x21172a2: lea    rsi,[rsp+0x8]
-    0x21172a7: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x21172ac: mov    r13,r14
-    0x21172af: test   al,al
-    0x21172b1: je     21173b0
-    0x21172b7: mov    rdi,r13
-    0x21172ba: mov    esi,r12d
-    0x21172bd: call   1f0fde0 <GameCore::Player::Governors::GetGovernor(GameCore::GovernorTypes) const@plt>
-    0x21172c2: test   rax,rax
-    0x21172c5: je     21173b0
-    0x21172cb: mov    rdi,r13
-    0x21172ce: mov    esi,r12d
-    0x21172d1: call   1f0fde0 <GameCore::Player::Governors::GetGovernor(GameCore::GovernorTypes) const@plt>
-    0x21172d6: mov    rbx,rax
-    0x21172d9: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21172dd: call   1f9a420 <GameCore::Definition::GovernorPromotion::GetCollectionIndex() const@plt>
-    0x21172e2: mov    rdi,rbx
-    0x21172e5: mov    esi,eax
-    0x21172e7: call   1e76ef0 <GameCore::Governor::Instance::HasPromotion(GameCore::GovernorPromotionTypes) const@plt>
-    0x21172ec: test   al,al
-    0x21172ee: jne    21173a0
-    0x21172f4: mov    rdi,r13
-    0x21172f7: mov    esi,r12d
-    0x21172fa: call   1f0fde0 <GameCore::Player::Governors::GetGovernor(GameCore::GovernorTypes) const@plt>
-    0x21172ff: mov    rbx,rax
-    0x2117302: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2117306: call   1f9a420 <GameCore::Definition::GovernorPromotion::GetCollectionIndex() const@plt>
-    0x211730b: mov    rdi,r13
-    0x211730e: mov    rsi,rbx
-    0x2117311: mov    edx,eax
-    0x2117313: call   1f1a850 <GameCore::Player::Governors::CanEarnPromotion(GameCore::Governor::Instance const*, GameCore::GovernorPromotionTypes) const@plt>
-    0x2117318: test   al,al
-    0x211731a: je     21173a0
-    0x2117320: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2117324: call   1f9a420 <GameCore::Definition::GovernorPromotion::GetCollectionIndex() const@plt>
-    0x2117329: mov    rbx,QWORD PTR [rsp+0x18]
-    0x211732e: mov    rdi,rbx
-    0x2117331: mov    esi,eax
-    0x2117333: call   1f924e0 <GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>::operator[](int) const@plt>
-    0x2117338: lea    r14,[rsp+0x48]
-    0x211733d: mov    rdi,r14
-    0x2117340: mov    rsi,rax
-    0x2117343: call   1ea4760 <GameCore::AI::GovernorPromotionAnalysis::Value() const@plt>
-    0x2117348: mov    rdi,r14
-    0x211734b: lea    rsi,[rsp+0x8]
-    0x2117350: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x2117355: test   al,al
-    0x2117357: je     21173b0
-    0x2117359: mov    rdi,QWORD PTR [rbp+0x0]
-    0x211735d: call   1f9a420 <GameCore::Definition::GovernorPromotion::GetCollectionIndex() const@plt>
-    0x2117362: mov    rdi,rbx
-    0x2117365: mov    esi,eax
-    0x2117367: call   1f924e0 <GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>::operator[](int) const@plt>
-    0x211736c: lea    r14,[rsp+0xf8]
-    0x2117374: mov    rdi,r14
-    0x2117377: mov    rsi,rax
-    0x211737a: call   1ea4760 <GameCore::AI::GovernorPromotionAnalysis::Value() const@plt>
-    0x211737f: lea    rdi,[rsp+0x8]
-    0x2117384: mov    rsi,r14
-    0x2117387: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x211738c: mov    rdi,QWORD PTR [rbp+0x0]
-    0x2117390: call   1f9a420 <GameCore::Definition::GovernorPromotion::GetCollectionIndex() const@plt>
-    0x2117395: mov    DWORD PTR [rsp+0x10],eax
-    0x2117399: mov    DWORD PTR [rsp+0x14],r12d
-    0x211739e: jmp    21173b0
-    0x21173a0: mov    rbx,QWORD PTR [rsp+0x18]
-    0x21173a5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21173b0: add    rbp,0x8
-    0x21173b4: cmp    r15,rbp
-    0x21173b7: jne    2117270
-    0x21173bd: jmp    2117428
-    0x21173bf: nop
-    0x21173c0: mov    rdi,QWORD PTR [rsp+0x20]
-    0x21173c5: mov    esi,r12d
-    0x21173c8: call   1f4cd70 <GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>::operator[](int) const@plt>
-    0x21173cd: lea    rbp,[rsp+0x58]
-    0x21173d2: mov    rdi,rbp
-    0x21173d5: mov    rsi,rax
-    0x21173d8: call   1e6bee0 <GameCore::AI::GovernorAnalysis::Value() const@plt>
-    0x21173dd: mov    rdi,rbp
-    0x21173e0: lea    rsi,[rsp+0x8]
-    0x21173e5: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x21173ea: test   al,al
-    0x21173ec: je     2117428
-    0x21173ee: mov    rdi,QWORD PTR [rsp+0x20]
-    0x21173f3: mov    esi,r12d
-    0x21173f6: call   1f4cd70 <GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>::operator[](int) const@plt>
-    0x21173fb: lea    rbp,[rsp+0xf8]
-    0x2117403: mov    rdi,rbp
-    0x2117406: mov    rsi,rax
-    0x2117409: call   1e6bee0 <GameCore::AI::GovernorAnalysis::Value() const@plt>
-    0x211740e: lea    rdi,[rsp+0x8]
-    0x2117413: mov    rsi,rbp
-    0x2117416: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x211741b: mov    DWORD PTR [rsp+0x10],0xffffffff
-    0x2117423: mov    DWORD PTR [rsp+0x14],r12d
-    0x2117428: mov    rbp,QWORD PTR [rsp+0x40]
-    0x211742d: add    rbp,0x8
-    0x2117431: mov    rdi,QWORD PTR [rsp+0x38]
-    0x2117436: call   1e50360 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::end() const@plt>
-    0x211743b: cmp    rbp,rax
-    0x211743e: jne    2117210
-    0x2117444: mov    ebx,DWORD PTR [rsp+0x14]
-    0x2117448: cmp    ebx,0xffffffff
-    0x211744b: mov    r15,QWORD PTR [rsp+0x30]
-    0x2117450: mov    r14,QWORD PTR [rsp+0x28]
-    0x2117455: je     21175f6
-    0x211745b: mov    ebp,DWORD PTR [rsp+0x10]
-    0x211745f: lea    rdi,[rsp+0xa8]
-    0x2117467: cmp    ebp,0xffffffff
-    0x211746a: je     211752e
-    0x2117470: call   1fa2790 <GameCore::Player::Operations::Request::Request()@plt>
-    0x2117475: lea    rdi,[rsp+0x60]
-    0x211747a: call   1f600a0 <Data::TypedVariantVectorMap::TypedVariantVectorMap()@plt>
-    0x211747f: lea    rdi,[rsp+0x60]
-    0x2117484: mov    esi,0xaf5e1625
-    0x2117489: mov    edx,ebx
-    0x211748b: call   1ed1320 <Data::TypedVariantVectorMap::SetVariant(unsigned int, int)@plt>
-    0x2117490: lea    rdi,[rsp+0x60]
-    0x2117495: mov    esi,0x6d4bd4ea
-    0x211749a: mov    edx,ebp
-    0x211749c: call   1ed1320 <Data::TypedVariantVectorMap::SetVariant(unsigned int, int)@plt>
-    0x21174a1: mov    rdi,r14
-    0x21174a4: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x21174a9: mov    rdi,rax
-    0x21174ac: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21174b1: lea    rdx,[rsp+0x60]
-    0x21174b6: lea    rcx,[rsp+0xa8]
-    0x21174be: mov    esi,0x7d3da99d
-    0x21174c3: mov    edi,eax
-    0x21174c5: call   1f8f820 <GameCore::Player::Operations::Manager::MakeRequest(GameCore::PlayerTypes, GameCore::Player::Operations::Types::TypeHash, Data::TypedVariantVectorMap const&, GameCore::Player::Operations::Request*)@plt>
-    0x21174ca: mov    rdi,r14
-    0x21174cd: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x21174d2: mov    rdi,rax
-    0x21174d5: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21174da: lea    rsi,[rsp+0xa8]
-    0x21174e2: xor    edx,edx
-    0x21174e4: xor    ecx,ecx
-    0x21174e6: mov    edi,eax
-    0x21174e8: call   1ed2590 <GameCore::Player::Operations::Manager::CanStart(GameCore::PlayerTypes, GameCore::Player::Operations::Request const&, bool, Data::TypedVariantMap*)@plt>
-    0x21174ed: test   al,al
-    0x21174ef: je     21175df
-    0x21174f5: mov    rdi,r14
-    0x21174f8: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x21174fd: mov    rdi,rax
-    0x2117500: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2117505: lea    rdi,[rsp+0xf8]
-    0x211750d: lea    rdx,[rsp+0xa8]
-    0x2117515: mov    esi,eax
-    0x2117517: call   1eb60f0 <GameCore::Messages::PlayerOperation::PlayerOperation(GameCore::PlayerTypes, GameCore::Player::Operations::Request const&)@plt>
-    0x211751c: lea    rdi,[rsp+0xf8]
-    0x2117524: call   1e56fe0 <GameCore::Messages::PlayerOperation::Execute() const@plt>
-    0x2117529: jmp    21175d2
-    0x211752e: call   1fa2790 <GameCore::Player::Operations::Request::Request()@plt>
-    0x2117533: lea    rdi,[rsp+0x60]
-    0x2117538: call   1f600a0 <Data::TypedVariantVectorMap::TypedVariantVectorMap()@plt>
-    0x211753d: lea    rdi,[rsp+0x60]
-    0x2117542: mov    esi,0xaf5e1625
-    0x2117547: mov    edx,ebx
-    0x2117549: call   1ed1320 <Data::TypedVariantVectorMap::SetVariant(unsigned int, int)@plt>
-    0x211754e: mov    rdi,r14
-    0x2117551: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2117556: mov    rdi,rax
-    0x2117559: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x211755e: lea    rdx,[rsp+0x60]
-    0x2117563: lea    rcx,[rsp+0xa8]
-    0x211756b: mov    esi,0xa68659ab
-    0x2117570: mov    edi,eax
-    0x2117572: call   1f8f820 <GameCore::Player::Operations::Manager::MakeRequest(GameCore::PlayerTypes, GameCore::Player::Operations::Types::TypeHash, Data::TypedVariantVectorMap const&, GameCore::Player::Operations::Request*)@plt>
-    0x2117577: mov    rdi,r14
-    0x211757a: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x211757f: mov    rdi,rax
-    0x2117582: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2117587: lea    rsi,[rsp+0xa8]
-    0x211758f: xor    edx,edx
-    0x2117591: xor    ecx,ecx
-    0x2117593: mov    edi,eax
-    0x2117595: call   1ed2590 <GameCore::Player::Operations::Manager::CanStart(GameCore::PlayerTypes, GameCore::Player::Operations::Request const&, bool, Data::TypedVariantMap*)@plt>
-    0x211759a: test   al,al
-    0x211759c: je     21175df
-    0x211759e: mov    rdi,r14
-    0x21175a1: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x21175a6: mov    rdi,rax
-    0x21175a9: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21175ae: lea    rdi,[rsp+0xf8]
-    0x21175b6: lea    rdx,[rsp+0xa8]
-    0x21175be: mov    esi,eax
-    0x21175c0: call   1eb60f0 <GameCore::Messages::PlayerOperation::PlayerOperation(GameCore::PlayerTypes, GameCore::Player::Operations::Request const&)@plt>
-    0x21175c5: lea    rdi,[rsp+0xf8]
-    0x21175cd: call   1e56fe0 <GameCore::Messages::PlayerOperation::Execute() const@plt>
-    0x21175d2: lea    rdi,[rsp+0xf8]
-    0x21175da: call   1ef1460 <GameCore::Messages::PlayerOperation::~PlayerOperation()@plt>
-    0x21175df: lea    rdi,[rsp+0x60]
-    0x21175e4: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x21175e9: lea    rdi,[rsp+0xa8]
-    0x21175f1: call   1f561a0 <GameCore::Player::Operations::Request::~Request()@plt>
-    0x21175f6: mov    rdi,r15
-    0x21175f9: call   1e552c0 <GameCore::AI::Governors::DoKnapsackAssignments()@plt>
-    0x21175fe: add    rsp,0x168
-    0x2117605: pop    rbx
-    0x2117606: pop    r12
-    0x2117608: pop    r13
-    0x211760a: pop    r14
-    0x211760c: pop    r15
-    0x211760e: pop    rbp
-    0x211760f: ret
-    0x2117610: jmp    2117612
-    0x2117612: mov    rbx,rax
-    0x2117615: lea    rdi,[rsp+0xf8]
-    0x211761d: call   1ef1460 <GameCore::Messages::PlayerOperation::~PlayerOperation()@plt>
-    0x2117622: jmp    2117637
-    0x2117624: jmp    2117634
-    0x2117626: mov    rbx,rax
-    0x2117629: jmp    2117641
-    0x211762b: jmp    2117634
-    0x211762d: mov    rbx,rax
-    0x2117630: jmp    2117641
-    0x2117632: jmp    2117634
-    0x2117634: mov    rbx,rax
-    0x2117637: lea    rdi,[rsp+0x60]
-    0x211763c: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2117641: lea    rdi,[rsp+0xa8]
-    0x2117649: call   1f561a0 <GameCore::Player::Operations::Request::~Request()@plt>
-    0x211764e: mov    rdi,rbx
-    0x2117651: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    if (priority != Control::ControlPriority{2} || m_player->game->config.GetPlayerConfiguration(m_player->GetID()).IsHuman()) return;
+    (void)firstActivation;
+    if (priority != Control::ControlPriority{2}) return;
+    // Diagnostic LogGovernorAnalysis() (0x2117660) is omitted.
+    if (m_player->game->config.GetPlayerConfiguration(m_player->GetID()).IsHuman()) return;
     const auto* titles = Titles(*m_player);
-    if (!titles || (!titles->CanAppoint() && !titles->CanPromote())) return;
-    // Only the priority and eligibility checks are modeled. Appointment,
-    // promotion and the final knapsack assignment pass remain external.
+    if (!titles) return;
+
+    FixedPoint bestValue{0};
+    if (titles->CanAppoint() || titles->CanPromote()) {
+        const auto& definitions = Definitions::GetGovernorDefinitions();
+        GovernorTypes bestGovernor{-1};
+        GovernorPromotionTypes bestPromotion{-1};
+        for (const auto& definition : definitions) {
+            const int govIndex = static_cast<int>(definition->GetCollectionIndex());
+            if (titles->HasGovernor(govIndex)) {
+                for (const int promoIndex : definition->GetPromotionCollection()) {
+                    if (promoIndex < 0 || static_cast<std::size_t>(promoIndex) >= m_governorPromotionAnalyzers.m_value.get().size())
+                        continue;
+                    const auto promoValue = m_governorPromotionAnalyzers.m_value[promoIndex].Value();
+                    if (promoValue > bestValue) {
+                        const auto* gov = titles->GetGovernor(govIndex);
+                        if (gov && !gov->HasPromotion(promoIndex) && titles->CanEarnPromotion(gov, promoIndex)) {
+                            bestValue = promoValue;
+                            bestPromotion = GovernorPromotionTypes{promoIndex};
+                            bestGovernor = GovernorTypes{govIndex};
+                        }
+                    }
+                }
+            } else if (govIndex >= 0 && static_cast<std::size_t>(govIndex) < m_governorAnalyzers.m_value.get().size()) {
+                const auto govValue = m_governorAnalyzers.m_value[govIndex].Value();
+                if (govValue > bestValue) {
+                    bestValue = govValue;
+                    bestPromotion = GovernorPromotionTypes{-1};
+                    bestGovernor = GovernorTypes{govIndex};
+                }
+            }
+        }
+
+        if (bestGovernor != GovernorTypes{-1}) {
+            const int owner = m_player->GetID();
+            const auto* operations = m_player->game->messages
+                ? m_player->game->messages->FindPlayerOperations(owner)
+                : nullptr;
+            if (operations && operations->player == owner) {
+                namespace ops = Simulation::PlayerOperations;
+                Player::Operations::Request request;
+                if (bestPromotion != GovernorPromotionTypes{-1}) {
+                    const ops::Parameters params{
+                        {ops::Key::governor, ops::Hash(bestGovernor), {}, true},
+                        {ops::Key::promotion, ops::Hash(bestPromotion), {}, true},
+                    };
+                    if (operations->MakeRequest(ops::Operation::promote_governor, params, request) &&
+                        operations->CanStart(request, false)) {
+                        Messages::PlayerOperation{owner, request}.Execute(*operations);
+                    }
+                } else {
+                    const ops::Parameters params{
+                        {ops::Key::governor, ops::Hash(bestGovernor), {}, true},
+                    };
+                    if (operations->MakeRequest(ops::Operation::appoint_governor, params, request) &&
+                        operations->CanStart(request, false)) {
+                        Messages::PlayerOperation{owner, request}.Execute(*operations);
+                    }
+                }
+            }
+        }
+    }
+
+    DoKnapsackAssignments();
 }
 
 // XP2 pending 0x2117660
@@ -742,350 +494,127 @@ void Governors::LogGovernorAnalysis() const {
     xp2::unimplemented(0x2117660);
 }
 
-// XP2 pending 0x21178e0
+// Linux XP2 RVA 0x21178e0
 void Governors::DoKnapsackAssignments() {
-    /* XP2 assembly
-    0x21178e0: push   rbp
-    0x21178e1: push   r15
-    0x21178e3: push   r14
-    0x21178e5: push   r13
-    0x21178e7: push   r12
-    0x21178e9: push   rbx
-    0x21178ea: sub    rsp,0x2e8
-    0x21178f1: mov    r12,rdi
-    0x21178f4: lea    rdi,[rsp+0x38]
-    0x21178f9: call   1e0b7e0 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21178fe: lea    rdi,[r12+0xa0]
-    0x2117906: mov    QWORD PTR [rsp+0x30],rdi
-    0x211790b: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2117910: mov    rdi,rax
-    0x2117913: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x2117918: mov    rbx,rax
-    0x211791b: mov    rdi,rbx
-    0x211791e: call   1eed140 <GameCore::Player::Cities::GetCount() const@plt>
-    0x2117923: mov    r14d,eax
-    0x2117926: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x211792b: mov    rdi,rax
-    0x211792e: call   1fb8b70 <GameCore::Player::Manager::GetAliveMinorsCount() const@plt>
-    0x2117933: mov    ebp,eax
-    0x2117935: lea    rdi,[rsp+0xc0]
-    0x211793d: mov    esi,0xffffffff
-    0x2117942: mov    edx,0xffffffff
-    0x2117947: call   1e09430 <GameCore::Player::CityID::CityID(GameCore::PlayerTypes, unsigned int)@plt>
-    0x211794c: lea    esi,[r14+rbp*1]
-    0x2117950: add    esi,0x1
-    0x2117953: lea    rdi,[rsp+0x38]
-    0x2117958: lea    rdx,[rsp+0xc0]
-    0x2117960: call   1ea21d0 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, GameCore::Player::CityID const&)@plt>
-    0x2117965: mov    rdi,rbx
-    0x2117968: call   1f00c70 <GameCore::Player::Cities::begin() const@plt>
-    0x211796d: mov    QWORD PTR [rsp+0xc0],rax
-    0x2117975: mov    rdi,rbx
-    0x2117978: call   1f27f60 <GameCore::Player::Cities::end() const@plt>
-    0x211797d: mov    QWORD PTR [rsp+0x250],rax
-    0x2117985: lea    rdi,[rsp+0xc0]
-    0x211798d: lea    rsi,[rsp+0x250]
-    0x2117995: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x211799a: mov    ebp,0x1
-    0x211799f: test   al,al
-    0x21179a1: je     2117a04
-    0x21179a3: lea    rbx,[rsp+0xc0]
-    0x21179ab: lea    r14,[rsp+0x2a0]
-    0x21179b3: lea    r15,[rsp+0x38]
-    0x21179b8: lea    r13,[rsp+0x250]
-    0x21179c0: mov    rdi,rbx
-    0x21179c3: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x21179c8: mov    rdi,r14
-    0x21179cb: mov    rsi,rax
-    0x21179ce: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x21179d3: mov    rdi,r15
-    0x21179d6: mov    rsi,rbp
-    0x21179d9: call   1f3c550 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21179de: mov    rdi,rax
-    0x21179e1: mov    rsi,r14
-    0x21179e4: call   1fb0d70 <GameCore::Player::CityID::operator=(GameCore::Player::CityID&&)@plt>
-    0x21179e9: add    rbp,0x1
-    0x21179ed: mov    rdi,rbx
-    0x21179f0: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x21179f5: mov    rdi,rbx
-    0x21179f8: mov    rsi,r13
-    0x21179fb: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x2117a00: test   al,al
-    0x2117a02: jne    21179c0
-    0x2117a04: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2117a09: mov    rdi,rax
-    0x2117a0c: call   1f089d0 <GameCore::Player::Manager::GetAliveMinors() const@plt>
-    0x2117a11: mov    r14,rax
-    0x2117a14: mov    rdi,r14
-    0x2117a17: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x2117a1c: mov    rbx,rax
-    0x2117a1f: mov    rdi,r14
-    0x2117a22: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x2117a27: mov    r15,rax
-    0x2117a2a: cmp    rbx,r15
-    0x2117a2d: je     2117a83
-    0x2117a2f: mov    ebp,ebp
-    0x2117a31: lea    r13,[rsp+0xc0]
-    0x2117a39: lea    r14,[rsp+0x38]
-    0x2117a3e: xchg   ax,ax
-    0x2117a40: mov    rdi,QWORD PTR [rbx]
-    0x2117a43: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x2117a48: mov    rdi,rax
-    0x2117a4b: call   1f14b80 <GameCore::Player::Cities::GetCapitalCity() const@plt>
-    0x2117a50: test   rax,rax
-    0x2117a53: je     2117a76
-    0x2117a55: mov    rdi,r13
-    0x2117a58: mov    rsi,rax
-    0x2117a5b: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x2117a60: mov    rdi,r14
-    0x2117a63: mov    rsi,rbp
-    0x2117a66: call   1f3c550 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2117a6b: mov    rdi,rax
-    0x2117a6e: mov    rsi,r13
-    0x2117a71: call   1fb0d70 <GameCore::Player::CityID::operator=(GameCore::Player::CityID&&)@plt>
-    0x2117a76: add    rbp,0x1
-    0x2117a7a: add    rbx,0x8
-    0x2117a7e: cmp    r15,rbx
-    0x2117a81: jne    2117a40
-    0x2117a83: lea    rdi,[rsp+0x80]
-    0x2117a8b: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2117a90: lea    rbp,[rsp+0x38]
-    0x2117a95: mov    rdi,rbp
-    0x2117a98: call   1e740c0 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2117a9d: mov    DWORD PTR [rsp+0xc0],0xffffffff
-    0x2117aa8: lea    r14,[rsp+0x80]
-    0x2117ab0: lea    rdx,[rsp+0xc0]
-    0x2117ab8: mov    rdi,r14
-    0x2117abb: mov    esi,eax
-    0x2117abd: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x2117ac2: mov    rdi,QWORD PTR [rsp+0x30]
-    0x2117ac7: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2117acc: mov    rdi,rax
-    0x2117acf: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2117ad4: mov    edi,eax
-    0x2117ad6: call   1fa9db0 <GameCore::Player::Governors::Get(GameCore::PlayerTypes)@plt>
-    0x2117adb: mov    r15,rax
-    0x2117ade: mov    rbx,r12
-    0x2117ae1: call   1f56560 <GameCore::Definitions::GetGovernorDefinitions()@plt>
-    0x2117ae6: mov    rdi,rax
-    0x2117ae9: call   1e7a190 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::GetCount() const@plt>
-    0x2117aee: mov    DWORD PTR [rsp+0x2c],eax
-    0x2117af2: mov    rdi,rbp
-    0x2117af5: call   1e740c0 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2117afa: mov    r12d,eax
-    0x2117afd: mov    QWORD PTR [rsp+0x68],r15
-    0x2117b02: mov    QWORD PTR [rsp+0x70],rbp
-    0x2117b07: mov    QWORD PTR [rsp+0x78],r14
-    0x2117b0c: mov    rax,QWORD PTR [rsp+0x78]
-    0x2117b11: mov    QWORD PTR [rsp+0x10],rax
-    0x2117b16: movups xmm0,XMMWORD PTR [rsp+0x68]
-    0x2117b1b: movups XMMWORD PTR [rsp],xmm0
-    0x2117b1f: lea    rdi,[rsp+0x130]
-    0x2117b27: call   21181a0 <std::__1::function<void (eastl::vector<int, eastl::allocator>&)>::function<GameCore::AI::Governors::DoKnapsackAssignments()::$_1, void>(GameCore::AI::Governors::DoKnapsackAssignments()::$_1)>
-    0x2117b2c: mov    QWORD PTR [rsp+0x50],rbx
-    0x2117b31: mov    QWORD PTR [rsp+0x58],r15
-    0x2117b36: mov    QWORD PTR [rsp+0x60],rbp
-    0x2117b3b: mov    rax,QWORD PTR [rsp+0x60]
-    0x2117b40: mov    QWORD PTR [rsp+0x10],rax
-    0x2117b45: movups xmm0,XMMWORD PTR [rsp+0x50]
-    0x2117b4a: movups XMMWORD PTR [rsp],xmm0
-    0x2117b4e: lea    r15,[rsp+0x220]
-    0x2117b56: mov    rdi,r15
-    0x2117b59: call   21181d0 <std::__1::function<unsigned int (unsigned int, unsigned int, int)>::function<GameCore::AI::Governors::DoKnapsackAssignments()::$_2, void>(GameCore::AI::Governors::DoKnapsackAssignments()::$_2)>
-    0x2117b5e: lea    rbx,[rsp+0x1f0]
-    0x2117b66: mov    rdi,rbx
-    0x2117b69: call   2118200 <std::__1::function<unsigned int (unsigned int, unsigned int)>::function<GameCore::AI::Governors::DoKnapsackAssignments()::$_3, void>(GameCore::AI::Governors::DoKnapsackAssignments()::$_3)>
-    0x2117b6e: lea    rbp,[rsp+0x1c0]
-    0x2117b76: mov    rdi,rbp
-    0x2117b79: call   2118210 <std::__1::function<unsigned int (unsigned int)>::function<GameCore::AI::Governors::DoKnapsackAssignments()::$_4, void>(GameCore::AI::Governors::DoKnapsackAssignments()::$_4)>
-    0x2117b7e: lea    r13,[rsp+0x190]
-    0x2117b86: mov    rdi,r13
-    0x2117b89: mov    rsi,r14
-    0x2117b8c: call   2118220 <std::__1::function<int (unsigned int, int, int, int)>::function<GameCore::AI::Governors::DoKnapsackAssignments()::$_5, void>(GameCore::AI::Governors::DoKnapsackAssignments()::$_5)>
-    0x2117b91: lea    r14,[rsp+0x160]
-    0x2117b99: mov    rdi,r14
-    0x2117b9c: call   2118240 <std::__1::function<eastl::vector<int, eastl::allocator> (eastl::vector<int, eastl::allocator>, eastl::vector<int, eastl::allocator>, unsigned int)>::function<GameCore::AI::Governors::DoKnapsackAssignments()::$_6, void>(GameCore::AI::Governors::DoKnapsackAssignments()::$_6)>
-    0x2117ba1: mov    QWORD PTR [rsp+0x10],r14
-    0x2117ba6: mov    QWORD PTR [rsp+0x8],r13
-    0x2117bab: mov    QWORD PTR [rsp],rbp
-    0x2117baf: mov    DWORD PTR [rsp+0x18],0x1
-    0x2117bb7: lea    rdi,[rsp+0x98]
-    0x2117bbf: mov    esi,DWORD PTR [rsp+0x2c]
-    0x2117bc3: mov    edx,r12d
-    0x2117bc6: lea    rcx,[rsp+0x130]
-    0x2117bce: mov    r8,r15
-    0x2117bd1: mov    r9,rbx
-    0x2117bd4: call   1e75030 <GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::generalized_assignment(unsigned int, unsigned int, std::__1::function<void (eastl::vector<int, eastl::allocator>&)>, std::__1::function<unsigned int (unsigned int, unsigned int, int)>, std::__1::function<unsigned int (unsigned int, unsigned int)>, std::__1::function<unsigned int (unsigned int)>, std::__1::function<int (unsigned int, int, int, int)>, std::__1::function<eastl::vector<int, eastl::allocator> (eastl::vector<int, eastl::allocator>, eastl::vector<int, eastl::allocator>, unsigned int)>, unsigned int)@plt>
-    0x2117bd9: lea    rdi,[rsp+0x160]
-    0x2117be1: call   1e26890 <std::__1::function<eastl::vector<int, eastl::allocator> (eastl::vector<int, eastl::allocator>, eastl::vector<int, eastl::allocator>, unsigned int)>::~function()@plt>
-    0x2117be6: lea    rdi,[rsp+0x190]
-    0x2117bee: call   1edd2d0 <std::__1::function<int (unsigned int, int, int, int)>::~function()@plt>
-    0x2117bf3: lea    rdi,[rsp+0x1c0]
-    0x2117bfb: call   1ebd1e0 <std::__1::function<unsigned int (unsigned int)>::~function()@plt>
-    0x2117c00: lea    rdi,[rsp+0x1f0]
-    0x2117c08: call   1ea8130 <std::__1::function<unsigned int (unsigned int, unsigned int)>::~function()@plt>
-    0x2117c0d: lea    rdi,[rsp+0x220]
-    0x2117c15: call   1eebaf0 <std::__1::function<unsigned int (unsigned int, unsigned int, int)>::~function()@plt>
-    0x2117c1a: lea    rdi,[rsp+0x130]
-    0x2117c22: call   1f9f950 <std::__1::function<void (eastl::vector<int, eastl::allocator>&)>::~function()@plt>
-    0x2117c27: lea    rdi,[rsp+0x98]
-    0x2117c2f: call   1ed8bc0 <eastl::vector<int, eastl::allocator>::size() const@plt>
-    0x2117c34: test   eax,eax
-    0x2117c36: mov    r12,QWORD PTR [rsp+0x30]
-    0x2117c3b: je     2117d8f
-    0x2117c41: xor    ebx,ebx
-    0x2117c43: lea    r14,[rsp+0x98]
-    0x2117c4b: lea    r13,[rsp+0xb8]
-    0x2117c53: lea    r15,[rsp+0x250]
-    0x2117c5b: lea    rbp,[rsp+0x2a0]
-    0x2117c63: mov    rdi,r14
-    0x2117c66: mov    esi,ebx
-    0x2117c68: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x2117c6d: cmp    DWORD PTR [rax],0x0
-    0x2117c70: js     2117d7c
-    0x2117c76: mov    rdi,r14
-    0x2117c79: mov    esi,ebx
-    0x2117c7b: call   1eca4c0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int)@plt>
-    0x2117c80: movsxd rsi,DWORD PTR [rax]
-    0x2117c83: lea    rdi,[rsp+0x38]
-    0x2117c88: call   1f3c550 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2117c8d: mov    rdi,r13
-    0x2117c90: mov    rsi,rax
-    0x2117c93: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x2117c98: mov    rdi,r15
-    0x2117c9b: call   1fa2790 <GameCore::Player::Operations::Request::Request()@plt>
-    0x2117ca0: mov    rdi,rbp
-    0x2117ca3: call   1f600a0 <Data::TypedVariantVectorMap::TypedVariantVectorMap()@plt>
-    0x2117ca8: mov    rdi,r13
-    0x2117cab: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
-    0x2117cb0: mov    esi,0x483191c
-    0x2117cb5: mov    rdi,rbp
-    0x2117cb8: mov    edx,eax
-    0x2117cba: call   1ed1320 <Data::TypedVariantVectorMap::SetVariant(unsigned int, int)@plt>
-    0x2117cbf: mov    esi,0xaf5e1625
-    0x2117cc4: mov    rdi,rbp
-    0x2117cc7: mov    edx,ebx
-    0x2117cc9: call   1ed1320 <Data::TypedVariantVectorMap::SetVariant(unsigned int, int)@plt>
-    0x2117cce: mov    rdi,r13
-    0x2117cd1: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x2117cd6: mov    esi,0xe5f2cf9b
-    0x2117cdb: mov    rdi,rbp
-    0x2117cde: mov    edx,eax
-    0x2117ce0: call   1e01df0 <Data::TypedVariantVectorMap::SetVariant(unsigned int, unsigned int)@plt>
-    0x2117ce5: mov    rdi,r12
-    0x2117ce8: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2117ced: mov    rdi,rax
-    0x2117cf0: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2117cf5: mov    esi,0xf97c278b
-    0x2117cfa: mov    edi,eax
-    0x2117cfc: mov    rdx,rbp
-    0x2117cff: mov    rcx,r15
-    0x2117d02: call   1f8f820 <GameCore::Player::Operations::Manager::MakeRequest(GameCore::PlayerTypes, GameCore::Player::Operations::Types::TypeHash, Data::TypedVariantVectorMap const&, GameCore::Player::Operations::Request*)@plt>
-    0x2117d07: mov    rdi,r12
-    0x2117d0a: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2117d0f: mov    rdi,rax
-    0x2117d12: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2117d17: xor    edx,edx
-    0x2117d19: xor    ecx,ecx
-    0x2117d1b: mov    edi,eax
-    0x2117d1d: mov    rsi,r15
-    0x2117d20: call   1ed2590 <GameCore::Player::Operations::Manager::CanStart(GameCore::PlayerTypes, GameCore::Player::Operations::Request const&, bool, Data::TypedVariantMap*)@plt>
-    0x2117d25: test   al,al
-    0x2117d27: je     2117d6c
-    0x2117d29: mov    rdi,r12
-    0x2117d2c: mov    rbp,r13
-    0x2117d2f: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2117d34: mov    rdi,rax
-    0x2117d37: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2117d3c: lea    r13,[rsp+0xc0]
-    0x2117d44: mov    rdi,r13
-    0x2117d47: mov    esi,eax
-    0x2117d49: mov    rdx,r15
-    0x2117d4c: call   1eb60f0 <GameCore::Messages::PlayerOperation::PlayerOperation(GameCore::PlayerTypes, GameCore::Player::Operations::Request const&)@plt>
-    0x2117d51: mov    rdi,r13
-    0x2117d54: call   1e56fe0 <GameCore::Messages::PlayerOperation::Execute() const@plt>
-    0x2117d59: mov    rdi,r13
-    0x2117d5c: call   1ef1460 <GameCore::Messages::PlayerOperation::~PlayerOperation()@plt>
-    0x2117d61: mov    r13,rbp
-    0x2117d64: lea    rbp,[rsp+0x2a0]
-    0x2117d6c: mov    rdi,rbp
-    0x2117d6f: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2117d74: mov    rdi,r15
-    0x2117d77: call   1f561a0 <GameCore::Player::Operations::Request::~Request()@plt>
-    0x2117d7c: add    ebx,0x1
-    0x2117d7f: mov    rdi,r14
-    0x2117d82: call   1ed8bc0 <eastl::vector<int, eastl::allocator>::size() const@plt>
-    0x2117d87: cmp    ebx,eax
-    0x2117d89: jb     2117c63
-    0x2117d8f: lea    rdi,[rsp+0x98]
-    0x2117d97: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2117d9c: lea    rdi,[rsp+0x80]
-    0x2117da4: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2117da9: lea    rdi,[rsp+0x38]
-    0x2117dae: call   1f6ae50 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2117db3: add    rsp,0x2e8
-    0x2117dba: pop    rbx
-    0x2117dbb: pop    r12
-    0x2117dbd: pop    r13
-    0x2117dbf: pop    r14
-    0x2117dc1: pop    r15
-    0x2117dc3: pop    rbp
-    0x2117dc4: ret
-    0x2117dc5: mov    rbx,rax
-    0x2117dc8: lea    rdi,[rsp+0x160]
-    0x2117dd0: call   1e26890 <std::__1::function<eastl::vector<int, eastl::allocator> (eastl::vector<int, eastl::allocator>, eastl::vector<int, eastl::allocator>, unsigned int)>::~function()@plt>
-    0x2117dd5: lea    rdi,[rsp+0x190]
-    0x2117ddd: call   1edd2d0 <std::__1::function<int (unsigned int, int, int, int)>::~function()@plt>
-    0x2117de2: lea    rdi,[rsp+0x1c0]
-    0x2117dea: call   1ebd1e0 <std::__1::function<unsigned int (unsigned int)>::~function()@plt>
-    0x2117def: lea    rdi,[rsp+0x1f0]
-    0x2117df7: call   1ea8130 <std::__1::function<unsigned int (unsigned int, unsigned int)>::~function()@plt>
-    0x2117dfc: lea    rdi,[rsp+0x220]
-    0x2117e04: call   1eebaf0 <std::__1::function<unsigned int (unsigned int, unsigned int, int)>::~function()@plt>
-    0x2117e09: lea    rdi,[rsp+0x130]
-    0x2117e11: call   1f9f950 <std::__1::function<void (eastl::vector<int, eastl::allocator>&)>::~function()@plt>
-    0x2117e16: jmp    2117e7c
-    0x2117e18: jmp    2117e20
-    0x2117e1a: jmp    2117e8f
-    0x2117e1c: jmp    2117e8f
-    0x2117e1e: jmp    2117e20
-    0x2117e20: mov    rbx,rax
-    0x2117e23: jmp    2117e7c
-    0x2117e25: jmp    2117e8f
-    0x2117e27: jmp    2117e8f
-    0x2117e29: jmp    2117e8f
-    0x2117e2b: jmp    2117e8f
-    0x2117e2d: jmp    2117e8f
-    0x2117e2f: mov    rbx,rax
-    0x2117e32: lea    rdi,[rsp+0xc0]
-    0x2117e3a: call   1ef1460 <GameCore::Messages::PlayerOperation::~PlayerOperation()@plt>
-    0x2117e3f: jmp    2117e55
-    0x2117e41: jmp    2117e52
-    0x2117e43: mov    rbx,rax
-    0x2117e46: jmp    2117e62
-    0x2117e48: mov    rbx,rax
-    0x2117e4b: jmp    2117e6f
-    0x2117e4d: mov    rbx,rax
-    0x2117e50: jmp    2117e6f
-    0x2117e52: mov    rbx,rax
-    0x2117e55: lea    rdi,[rsp+0x2a0]
-    0x2117e5d: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2117e62: lea    rdi,[rsp+0x250]
-    0x2117e6a: call   1f561a0 <GameCore::Player::Operations::Request::~Request()@plt>
-    0x2117e6f: lea    rdi,[rsp+0x98]
-    0x2117e77: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x2117e7c: lea    rdi,[rsp+0x80]
-    0x2117e84: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2117e89: jmp    2117e92
-    0x2117e8b: jmp    2117e8f
-    0x2117e8d: jmp    2117e8f
-    0x2117e8f: mov    rbx,rax
-    0x2117e92: lea    rdi,[rsp+0x38]
-    0x2117e97: call   1f6ae50 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2117e9c: mov    rdi,rbx
-    0x2117e9f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21178e0);
+    const auto* ownCities = m_player->GetCities();
+    const unsigned ownCount = ownCities ? ownCities->Size() : 0u;
+    const auto& aliveMinors = m_player->game->GetAliveMinors();
+
+    std::vector<Player::CityID> cities;
+    cities.assign(ownCount + aliveMinors.size() + 1u, Player::CityID{PlayerTypes{-1}, UINT32_MAX});
+
+    std::size_t index = 1;
+    if (ownCities) {
+        for (auto it = ownCities->Begin(); it != ownCities->End(); ++it) {
+            const auto id = it->second.GetComponentID();
+            cities[index++] = Player::CityID{id.GetOwner(), id.GetID()};
+        }
+    }
+    for (const int minorId : aliveMinors) {
+        const auto* minorPlayer = m_player->game->GameGetPlayer(minorId);
+        const auto* minorCities = minorPlayer ? minorPlayer->GetCities() : nullptr;
+        const City::Instance* capital = nullptr;
+        if (minorCities) {
+            for (auto it = minorCities->Begin(); it != minorCities->End(); ++it) {
+                if (it->second.IsCapital()) {
+                    capital = &it->second;
+                    break;
+                }
+            }
+        }
+        if (capital) {
+            const auto id = capital->GetComponentID();
+            cities[index] = Player::CityID{id.GetOwner(), id.GetID()};
+        }
+        ++index;
+    }
+
+    std::vector<int> cityAssignments(cities.size(), -1);
+    const auto* governors = Titles(*m_player);
+    if (!governors) return;
+
+    const unsigned numGovernors = Definitions::GetGovernorDefinitions().GetCount();
+    const unsigned numCities = static_cast<unsigned>(cities.size());
+
+    // Linux XP2 RVA 0x2118430
+    auto setup = [governors, &cities, &cityAssignments](GENERALIZEDASSIGNMENT_ALGORITHM::IntVector& assignments) {
+        for (const auto& gov : *governors) {
+            Simulation::Governors::CityID assigned = gov.GetAssignedCityID();
+            if (!governors->cities.empty()) {
+                const auto* site = gov.GetAssignedCity(*governors);
+                if (!site) continue;
+                assigned = site->key();
+            } else if (assigned.owner == -1) {
+                continue;
+            }
+            const Player::CityID target{PlayerTypes{assigned.owner}, assigned.id};
+            const auto it = std::find(cities.begin(), cities.end(), target);
+            const auto cityIndex = static_cast<std::size_t>(it - cities.begin());
+            if (it != cities.end() && static_cast<int>(assignments.size()) > static_cast<int>(cityIndex)) {
+                const int govType = gov.GetType();
+                if (govType >= 0 && static_cast<std::size_t>(govType) < assignments.size()) {
+                    assignments[static_cast<unsigned>(govType)] = static_cast<int>(cityIndex);
+                    cityAssignments[cityIndex] = govType;
+                }
+            }
+        }
+    };
+
+    // Linux XP2 RVA 0x2118660
+    auto profit = [this, governors, &cities](unsigned govIndex, unsigned cityIndex, int) -> unsigned {
+        if (!governors->HasGovernor(static_cast<int>(govIndex))) return UINT32_MAX;
+        return static_cast<unsigned>(m_governorAnalyzers.m_value[static_cast<int>(govIndex)].Value(cities[cityIndex]).AsInt());
+    };
+
+    auto weight = [](unsigned, unsigned) -> unsigned { return 1u; };
+    auto capacity = [](unsigned) -> unsigned { return 1u; };
+
+    // Linux XP2 RVA 0x2118900
+    auto assign = [&cityAssignments](unsigned govIndex, int cityIndex, int, int) -> int {
+        const int displaced = cityAssignments[static_cast<std::size_t>(cityIndex)];
+        cityAssignments[static_cast<std::size_t>(cityIndex)] = static_cast<int>(govIndex);
+        return displaced;
+    };
+
+    // Linux XP2 RVA 0x2118a70
+    auto singleKnapsack = [](GENERALIZEDASSIGNMENT_ALGORITHM::IntVector weights,
+                             GENERALIZEDASSIGNMENT_ALGORITHM::IntVector profits,
+                             unsigned cap) -> GENERALIZEDASSIGNMENT_ALGORITHM::IntVector {
+        GENERALIZEDASSIGNMENT_ALGORITHM::IntVector selected;
+        selected.assign(weights.size(), 0);
+        if (cap == 0u) return selected;
+        const auto best = std::max_element(profits.begin(), profits.end());
+        if (best != profits.end() && *best > 0) {
+            selected[static_cast<unsigned>(best - profits.begin())] = 1;
+        }
+        return selected;
+    };
+
+    const auto assignments = GENERALIZEDASSIGNMENT_ALGORITHM::generalized_assignment(
+        numGovernors, numCities, setup, profit, weight, capacity, assign, singleKnapsack, 1u);
+
+    const int owner = m_player->GetID();
+    const auto* operations = m_player->game->messages
+        ? m_player->game->messages->FindPlayerOperations(owner)
+        : nullptr;
+    if (!operations || operations->player != owner) return;
+
+    namespace ops = Simulation::PlayerOperations;
+    for (unsigned govIndex = 0; govIndex < assignments.size(); ++govIndex) {
+        const int cityIndex = assignments[govIndex];
+        if (cityIndex < 0) continue;
+        const Player::CityID cityId = cities[static_cast<std::size_t>(cityIndex)];
+        Player::Operations::Request request;
+        const ops::Parameters params{
+            {ops::Key::player_one, ops::Hash(cityId.GetOwner()), {}, true},
+            {ops::Key::governor, ops::Hash(govIndex), {}, true},
+            {ops::Key::city_dest, ops::Hash(cityId.GetID()), {}, false},
+        };
+        if (operations->MakeRequest(ops::Operation::assign_governor, params, request) &&
+            operations->CanStart(request, false)) {
+            Messages::PlayerOperation{owner, request}.Execute(*operations);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2117eb0

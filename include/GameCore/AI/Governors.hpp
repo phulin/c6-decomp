@@ -46,7 +46,6 @@ public:
 private:
     // XP2 declaration 0x2117660
     void LogGovernorAnalysis() const;
-    // XP2 declaration 0x21178e0
     void DoKnapsackAssignments();
 public:
     GameCore::FixedPoint BestGovernorValue() const;

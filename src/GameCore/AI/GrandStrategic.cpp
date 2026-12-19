@@ -2689,18 +2689,9 @@ const std::vector<std::pair<std::string, std::string>> & GrandStrategic::GetScri
     return m_scenarioSpecificCommands;
 }
 
-// XP2 pending 0x29fbcc0
+// Linux XP2 RVA 0x29fbcc0
 int GrandStrategic::GetAgendaPreference(GameCore::AgendaTypes agenda) const {
-    /* XP2 assembly
-    0x29fbcc0: push   rax
-    0x29fbcc1: add    rdi,0x3b8
-    0x29fbcc8: movsxd rsi,esi
-    0x29fbccb: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x29fbcd0: mov    eax,DWORD PTR [rax]
-    0x29fbcd2: pop    rcx
-    0x29fbcd3: ret
-    */
-    xp2::unimplemented(0x29fbcc0);
+    return m_favoredAgendas.at(static_cast<unsigned>(agenda));
 }
 
 } // namespace GameCore::AI

@@ -390,65 +390,13 @@ GameCore::FixedPoint GovernorAnalysis::Value() const {
     return *std::max_element(m_values.begin(), m_values.end());
 }
 
-// XP2 pending 0x2116850
+// Linux XP2 RVA 0x2116850
 GameCore::FixedPoint GovernorAnalysis::Value(GameCore::Player::CityID cityId) const {
-    /* XP2 assembly
-    0x2116850: push   r15
-    0x2116852: push   r14
-    0x2116854: push   r13
-    0x2116856: push   r12
-    0x2116858: push   rbx
-    0x2116859: mov    r12,rdx
-    0x211685c: mov    r15,rsi
-    0x211685f: mov    r14,rdi
-    0x2116862: lea    r13,[r15+0x10]
-    0x2116866: mov    rdi,r13
-    0x2116869: call   1e740c0 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x211686e: mov    ebx,eax
-    0x2116870: add    r15,0x28
-    0x2116874: mov    rdi,r15
-    0x2116877: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x211687c: cmp    ebx,eax
-    0x211687e: jne    21168bd
-    0x2116880: mov    rdi,r13
-    0x2116883: call   1e740c0 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2116888: test   eax,eax
-    0x211688a: je     21168bd
-    0x211688c: xor    ebx,ebx
-    0x211688e: xchg   ax,ax
-    0x2116890: mov    rdi,r13
-    0x2116893: mov    rsi,rbx
-    0x2116896: call   1e0f130 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x211689b: mov    rdi,rax
-    0x211689e: mov    rsi,r12
-    0x21168a1: call   1f814a0 <GameCore::Player::ComponentID::operator==(GameCore::Player::ComponentID const&) const@plt>
-    0x21168a6: test   al,al
-    0x21168a8: jne    21168d7
-    0x21168aa: add    rbx,0x1
-    0x21168ae: mov    rdi,r13
-    0x21168b1: call   1e740c0 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21168b6: mov    eax,eax
-    0x21168b8: cmp    rbx,rax
-    0x21168bb: jb     2116890
-    0x21168bd: mov    esi,0xffffffff
-    0x21168c2: mov    rdi,r14
-    0x21168c5: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21168ca: mov    rax,r14
-    0x21168cd: pop    rbx
-    0x21168ce: pop    r12
-    0x21168d0: pop    r13
-    0x21168d2: pop    r14
-    0x21168d4: pop    r15
-    0x21168d6: ret
-    0x21168d7: mov    rdi,r15
-    0x21168da: mov    rsi,rbx
-    0x21168dd: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x21168e2: mov    rdi,r14
-    0x21168e5: mov    rsi,rax
-    0x21168e8: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21168ed: jmp    21168ca
-    */
-    xp2::unimplemented(0x2116850);
+    if (m_cityIds.size() != m_values.size() || m_cityIds.empty()) return FixedPoint{-1};
+    for (std::size_t i = 0; i < m_cityIds.size(); ++i) {
+        if (m_cityIds[i] == cityId) return m_values[i];
+    }
+    return FixedPoint{-1};
 }
 
 // Linux XP2 RVA 0x211c280
