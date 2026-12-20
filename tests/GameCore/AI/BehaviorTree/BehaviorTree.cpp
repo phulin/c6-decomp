@@ -1378,6 +1378,16 @@ void JobDispatch() {
         check(ai.AreJobsRunning() && !engine.held);
     };
     ai.SubmitJob(first, name);
+    {
+        Job copy(first), assigned;
+        Platform::Job& base = assigned;
+        check(&base.operator=(copy) == &base);
+        check(JobDispatchTest::queued(copy, ai.m_aiJobs, name) &&
+              JobDispatchTest::queued(assigned, ai.m_aiJobs, name));
+        base = second;
+        check(!JobDispatchTest::queued(assigned, ai.m_aiJobs, name) &&
+              JobDispatchTest::queued(first, ai.m_aiJobs, name));
+    }
     // A later submission can fail before it appends a task. Unwind both
     // borrowed jobs, preserving the earlier caller's queued work.
     Job third;

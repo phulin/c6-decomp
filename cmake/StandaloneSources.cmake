@@ -1,5 +1,7 @@
 # These translation units rely on file-local declarations.
 set_source_files_properties(
+    src/Math/Scalar.cpp
+    src/Platform/SimpleTimer.cpp
     src/Lua/Table.cpp
     src/Serialization/DiplomaticStream.cpp
     src/Serialization/EconomicAIStream.cpp

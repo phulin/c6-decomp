@@ -1,3 +1,4 @@
+#include "GameEffects/ObjectPoolComparer.hpp"
 #include "GameEffects/GameEvents.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/Requirements/City.hpp"
@@ -35,6 +36,10 @@ struct Token : GameEffects::Objects::ModifierObject {
 };
 
 void pool() {
+    const std::tuple<int, std::weak_ptr<GameEffects::IModifierObject>> entry{-2, {}};
+    const ObjectPoolComparer less;
+    check(less(entry, 0) && less(-3, entry) && !less(entry, -2) && !less(-2, entry) &&
+          !less(entry, -3) && !less(0, entry), "signed pool key independent of ownership");
     GameEffects::ObjectPool pool;
     check(pool.GetNextInstanceId() == 1 && pool.GetObjects().empty(), "empty pool");
     auto first = pool.Share(std::make_shared<Token>(1));

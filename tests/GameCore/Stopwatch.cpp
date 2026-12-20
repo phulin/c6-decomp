@@ -1,3 +1,4 @@
+#include "Platform/SimpleTimer.hpp"
 #include "GameCore/Stopwatch.hpp"
 #include "GameCore/SharedParameters.hpp"
 #include "GameCore/DatabaseLogger.hpp"
@@ -13,6 +14,16 @@ void check(bool ok) {
 }
 
 void timer() {
+    Platform::SimpleTimer counter;
+    const auto previous = counter.start();
+    const double peek = counter.Peek();
+    check(peek >= 0 && previous == counter.start());
+    const double marked = counter.Mark();
+    check(marked >= peek && marked == std::chrono::duration<double>(counter.start() - previous).count());
+    const auto before = std::chrono::steady_clock::now();
+    counter.Reset();
+    check(counter.start() >= before && counter.start() <= std::chrono::steady_clock::now());
+
     std::vector<double> log;
     double now = 3.0;
     GameCore::Stopwatch::Timer clock{[&] { return now; },

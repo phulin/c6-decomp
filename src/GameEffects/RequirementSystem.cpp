@@ -1,3 +1,4 @@
+#include "GameEffects/TrimWeakList.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -31,14 +32,8 @@ namespace Simulation::Modifiers {
 namespace {
 
 template<class T>
-void TrimWeakList(std::vector<std::weak_ptr<T>>& list, bool force) {
-    if (force || list.size() == list.capacity())
-        std::erase_if(list, [](const auto& item) { return item.expired(); });
-}
-
-template<class T>
 void Remember(std::vector<std::weak_ptr<T>>& list, const std::shared_ptr<T>& instance) {
-    TrimWeakList(list, false);
+    RequirementSystem_TrimWeakList(list, false);
     list.push_back(instance);
 }
 
@@ -98,8 +93,8 @@ RequirementSystem::RequirementSystem(Instance& game) : game_effects_(&game) {}
 
 // Linux XP2 RVA 0x2337dd0
 RequirementSystem::~RequirementSystem() {
-    Simulation::Modifiers::TrimWeakList(sets_, true);
-    Simulation::Modifiers::TrimWeakList(leaves_, true);
+    RequirementSystem_TrimWeakList(sets_, true);
+    RequirementSystem_TrimWeakList(leaves_, true);
 }
 
 RequirementSystem::RequirementSystem(Registry registered) {

@@ -1,3 +1,4 @@
+#include "GameEffects/ObjectPoolComparer.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/City/Districts/Production.hpp"
@@ -111,8 +112,8 @@ Simulation::Modifiers::Object ObjectPool::FindObject(Simulation::Modifiers::Id i
     if (id == 0) return {};
     const auto& entries = (id < 0 ? temporary_ : live_).entries;
     const auto key = id < 0 ? Simulation::Modifiers::Id(0u - std::uint32_t(id)) : id;
-    const auto it = std::ranges::lower_bound(entries, key, {}, &Entries::value_type::first);
-    return it == entries.end() || it->first != key ? Simulation::Modifiers::Object{} : it->second.lock();
+    const auto [it, end] = std::equal_range(entries.begin(), entries.end(), key, ObjectPoolComparer{});
+    return it == end ? Simulation::Modifiers::Object{} : it->second.lock();
 }
 
 // Linux XP2 RVA 0x23357e0

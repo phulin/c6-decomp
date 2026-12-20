@@ -1,3 +1,5 @@
+#include "GameEffects/TrimWeakList.hpp"
+#include "GameEffects/IRequirementSet.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 
 #include <iostream>
@@ -18,6 +20,27 @@ struct Probe final : GameEffects::Requirements::SimpleRequirement {
     bool OnInitialize(const req::Parameters&) override { return valid; }
     GameEffects::RequirementState Test() override { return GameEffects::RequirementState::NotMet; }
 };
+
+struct SetProbe : GameEffects::IRequirementSet {
+    bool Initialize(const GameEffects::RequirementSetParameters&) override { return true; }
+};
+
+template<class Interface, class Concrete>
+void trim() {
+    std::vector<std::weak_ptr<Interface>> items;
+    items.reserve(6);
+    auto a = std::make_shared<Concrete>(), b = std::make_shared<Concrete>();
+    items = {a, {}, b, std::make_shared<Concrete>()};
+    RequirementSystem_TrimWeakList(items, false);
+    check(items.size() == 4 && items.back().expired(), "spare capacity delays cleanup");
+    items.resize(items.capacity());
+    RequirementSystem_TrimWeakList(items, false);
+    check(items.size() == 2 && items.front().lock() == a && items.back().lock() == b,
+          "full cleanup preserves order");
+    a.reset();
+    RequirementSystem_TrimWeakList(items, true);
+    check(items.size() == 1 && b.use_count() == 1 && items.front().lock() == b, "forced weak cleanup");
+}
 
 struct Fixture {
     Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(11);
@@ -209,6 +232,8 @@ void activation() {
 
 int main() {
     try {
+        trim<GameEffects::IRequirement, Probe>();
+        trim<GameEffects::IRequirementSet, SetProbe>();
         definitions();
         lookup();
         lifetime();

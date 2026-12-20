@@ -1,0 +1,17 @@
+rva	implementation	test	status	limits
+0x1fc9530	Platform::SimpleTimer::SimpleTimer	tests/GameCore/Stopwatch.cpp timer	implemented	Platform_Time.h line 64. Use the simulator steady clock for the platform counter.
+0x1fc9540	Platform::SimpleTimer::Reset	tests/GameCore/Stopwatch.cpp timer, tests/GameCore/AI/CityBuild.cpp aiHelperAccessors	implemented	Delegates to Mark, ignoring elapsed seconds. Used by SetStartTurnTime.
+0x1fc9550	Platform::SimpleTimer::Mark	tests/GameCore/Stopwatch.cpp timer	implemented	One steady clock sample replaces the stored time and supplies the end of the double seconds interval.
+0x203d010	Platform::Job::operator=	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp JobDispatch	implemented	Default assignment of both borrowed links and JobID. No registration or task creation.
+0x2048fb0	Platform::Job::Job(const Job&)	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp JobDispatch	implemented	Platform_TBBJobManager.h line 30, default base copy preserves the 32 bytes of member state.
+0x2167b40	Math::float_to_int	tests/Hex/Functions.cpp check_grid_helpers	implemented	Truncate binary32 toward zero, returning INT_MIN for masked invalid conversions. Floating exception flags not modeled.
+0x241dd20	RequirementSystem_TrimWeakList<std::weak_ptr<GameEffects::IRequirementSet>>	tests/GameEffects/RequirementSystem.cpp trim, lifetime	implemented	Forced or full vector erase after stable removal. Also instantiated on simulator SimpleRequirementSet storage.
+0x241dd50	RequirementSystem_TrimWeakList<std::weak_ptr<GameEffects::IRequirement>>	tests/GameEffects/RequirementSystem.cpp trim, lifetime	implemented	Skip when unforced with spare capacity. Used before insertion and at teardown.
+0x2449040	ObjectPoolComparer::operator()(entry, int)	tests/GameEffects/GameEvents.cpp pool	implemented	Signed key comparison, tuple element zero. Same template serves the simulator pair of id and weak ModifierObject.
+0x2449050	ObjectPoolComparer::operator()(int, entry)	tests/GameEffects/GameEvents.cpp pool	implemented	Reverse signed comparison, equal_range in ObjectPool::FindObject. No ownership change.
+0x244e1f0	RequirementSystem_TrimWeakList set predicate	tests/GameEffects/RequirementSystem.cpp trim	implemented	GameEffects_RequirementSystem.cpp line 29, inlined weak_ptr<IRequirementSet>::expired().
+0x244e370	RequirementSystem_TrimWeakList requirement predicate	tests/GameEffects/RequirementSystem.cpp trim	implemented	GameEffects_RequirementSystem.cpp line 29, inlined weak_ptr<IRequirement>::expired().
+0x2b5caf0	Platform::SimpleTimer::Peek	tests/GameCore/Stopwatch.cpp timer, native_constructors_and_peek	implemented	Elapsed double seconds on the simulator steady clock without replacing the sample.
+0x2bfed20	VertexToIndex::Hash	tests/GameCore/Player/Trade.cpp vertices, graph_indexes, graph_archives	implemented	Trade_Graph.h line 186, pass Vertex::GetHash to uint64ToIndex before range mapping.
+0x2bfefb0	Types::Indexing::uint64ToIndex::Hash	tests/GameCore/Player/Trade.cpp vertices	implemented	Types_HashTable.h line 1701, XOR the low and high 32-bit halves.
+0x2d08500	Math::count_bits_set	tests/GameCore/Map/Region/RegionSplitter.cpp records	implemented	Math_Scalar.h line 172, unsigned byte population count across all 32 bits. Region padding tests a six-direction mask.

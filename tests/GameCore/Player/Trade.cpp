@@ -1,3 +1,4 @@
+#include "GameCore/Trade/VertexToIndex.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -27,6 +28,7 @@ namespace Simulation::Test { void city_rates(); void trade_manager_stream(); }
 
 namespace {
 using namespace Simulation::Trade;
+using Simulation::Trade::Path;
 using Simulation::PlotCoord;
 constexpr CityID home{0, 7}, local{0, 9}, foreign{1, 7}, abroad{1, 9};
 constexpr UnitID trader{0, 262147};
@@ -139,6 +141,8 @@ void trader_state() {
 }
 
 void vertices() {
+    check(Types::Indexing::uint64ToIndex::Hash(0x1234567887654321ULL) == 0x95511559u &&
+          Types::Indexing::uint64ToIndex::Hash(~0ULL) == 0, "fold both hash words");
     Fixture f;
     auto& game = f.game;
     const GameCore::Trade::Vertex missing, empty(GameCore::Trade::Vertex::Kind::city), a(home), b(UnitID{0, 7}), tile(PlotCoord{3, 5});
@@ -150,7 +154,8 @@ void vertices() {
     check(tile.AsPlotCoord() == PlotCoord{3, 5} && tile == GameCore::Trade::Vertex(GameCore::Trade::Vertex::Kind::plot, 3, 5) &&
           GameCore::Trade::Vertex(GameCore::Trade::Vertex::Kind::unit, 0x10002, -2).AsCityID() == CityID{2, UINT32_MAX - 1},
           "coordinate and component word widths");
-    check(a.GetHash() == 0x83bd5402 && b.GetHash() == 0xa9bfce6b && tile.GetHash() == 0x6d7a5e21 &&
+    check(a.GetHash() == 0x83bd5402 && VertexToIndex::Hash(a) == 0x83bd5402 &&
+          b.GetHash() == 0xa9bfce6b && tile.GetHash() == 0x6d7a5e21 &&
           GameCore::Trade::Vertex(UnitID{5, 0x80000001}).GetHash() == 0x2ad47c60 &&
           GameCore::Trade::Vertex(UnitID{9, 0x80000001}).GetHash() == 0x2ad47c60,
           "FNV byte order and sign extension consume high bits of both other fields");

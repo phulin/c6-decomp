@@ -1,3 +1,4 @@
+#include "GameCore/Trade/VertexToIndex.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -28,6 +29,16 @@
 #include <cmath>
 #include <limits>
 #include <stdexcept>
+
+// Linux XP2 RVA 0x2bfefb0
+std::uint32_t Types::Indexing::uint64ToIndex::Hash(std::uint64_t value) {
+    return static_cast<std::uint32_t>(value ^ (value >> 32));
+}
+
+// Linux XP2 RVA 0x2bfed20
+std::uint32_t VertexToIndex::Hash(const GameCore::Trade::Vertex& vertex) {
+    return Types::Indexing::uint64ToIndex::Hash(vertex.GetHash());
+}
 
 namespace GameCore::Trade {
 
@@ -1162,9 +1173,8 @@ std::size_t Graph::VertexHash::operator()(const Vertex& vertex) const { return v
 // Types::HashMap uses open addressing within a single origin or destination.
 // Slot order is observable when serializing the graph (0x2bf8070–0x2bf8111).
 std::size_t Graph::InnerMap::home(Vertex vertex) const {
-    // VertexToIndex::Hash (0x2bfed20) folds the zero-extended 32-bit hash.
     // MapToRange32 (0x28e91c0) takes the high word after the first product wraps.
-    const auto hash = static_cast<std::uint32_t>(vertex.GetHash()) * 0x7f4a7c15u;
+    const auto hash = VertexToIndex::Hash(vertex) * 0x7f4a7c15u;
     return (std::uint64_t(hash) * slots.size()) >> 32;
 }
 
