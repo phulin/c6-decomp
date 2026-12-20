@@ -8,6 +8,7 @@
 #include "GameCore/Definition/WMD.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "Simulation/Combat/MeleeUnit.hpp"
+#include "GameCore/AI/SettleScoreInformation.hpp"
 #include "GameCore/AI/AdjustBlockUnitEntryEffect.hpp"
 #include "GameCore/AI/AdjustExtraUnitEffect.hpp"
 #include "GameCore/AI/AdjustHealingFromDispersalEffect.hpp"
@@ -1232,6 +1233,18 @@ void repairProjectValues(Fixture& f, DistrictWork& centerDistrict, GameCore::AI:
     check(cache.GetBuildRecommendations().size() == 1 && cache.GetBuildRecommendations()[0] == row.GetTypeHash() &&
           cache.GetBuildRecommendationScores()[0] == (600 * 248 >> 8),
           "computed repair bid reaches queue publication with fractional bits discarded");
+    auto& repairRow = const_cast<GameCore::Definition::Project&>(row);
+    repairRow.SetIsUnlocksFromEffect(true);
+    owner.allowed_projects.assign(1, 0);
+    evaluator.Execute(0);
+    check(city.ProjectValue(0) == invalid_value, "effect-only project needs a player grant");
+    owner.AddSpecialAllowedProject(type);
+    evaluator.Execute(0);
+    check(city.ProjectValue(0) == 600 * 248, "live player grant enables repair forecast");
+    owner.RemoveSpecialAllowedProject(type);
+    evaluator.Execute(0);
+    check(city.ProjectValue(0) == invalid_value && !f.gameplay.calls, "revocation clears the bid without RNG");
+    repairRow.SetIsUnlocksFromEffect(false);
     f.queue.entries.push_back({project});
     f.queue.projects_q8[0] = 4 * 256;
     f.queue.overflow_q8 = 256;
@@ -12748,6 +12761,34 @@ void placedBuildingValues() {
     f.rules.plots.at(f.map.GetPlot(11, 8)->index).owner = 1;
     f.roster.grants.culture.AddBuildingCultureBombTrigger(1, false);
     check(bid(1, PlotCoord::Default()) == -128, "ordinary building culture bomb uses city center and two foreign quotes");
+    // Exercise a permitted level synthetically, keeping the stock minor restriction first.
+    tile.wonder = -1;
+    owner.roster = &f.roster;
+    f.building_defs[0].rules.cost = 10;
+    f.rates.locked = true;
+    f.rates.cache.at(1) = 5 * 256;
+    global.m_valueHorizons = {1, 2, 12};
+    city.visibility.EditVisibility(0).SetGroupRevealed(Visibility::combined, neighbor->index, true);
+    auto& build = f.ai();
+    const auto evaluate = [&]() -> const CityPlotInfo& {
+        auto found = std::ranges::find_if(build.evaluators, [&](const auto& job) {
+            return job.GetEvaluation().Location == neighbor->GetLocation();
+        });
+        check(found != build.evaluators.end(), "neighbor has a plot evaluator");
+        found->Execute(0);
+        return found->GetEvaluation();
+    };
+    build.InitializePlotAnalyzers();
+    check(!evaluate().CanPlaceBuilding, "minor level excludes wonders");
+    auto& level = const_cast<GameCore::Definition::CivilizationLevel&>(*GetCivilizationLevelDefinitions().At(0));
+    level.SetIsCanBuildWonders(true);
+    build.InitializePlotAnalyzers();
+    const auto& placed = evaluate();
+    check(placed.CanPlaceBuilding && placed.BuildingAdjacencyBonuses[0].raw == 40 * 256,
+          "potential wonder uses ten turns of income under the long horizon");
+    land.definitions[0].river = true;
+    check(!evaluate().CanPlaceBuilding && placed.BuildingAdjacencyBonuses[0].raw == invalid_value &&
+          tile.wonder == -1 && !f.gameplay.calls, "lost placement clears the bid without changing the plot");
     f.roster.manager.player_eras = nullptr;
     f.game.components = nullptr;
     map.terrain_manager = nullptr;
@@ -18955,8 +18996,22 @@ struct StrategicLifetimeTest {
               ai.GetSettleScoreFor({30, 18}) == FixedPoint{0},
               "off-turn joins empty strategy and region jobs with revealed yields, fresh water and influence");
         PlotEvaluation copy(scratch);
+        SettleScoreInformation detail{};
+        copy.Danger = -3;
+        check(planner.ScorePlot(copy, &detail).Value() == FixedPoint{35} &&
+              detail.PlotIndex == f.map.GetPlotIndex(copy.Location) && detail.Score == FixedPoint{35},
+              "negative danger adds to the weighted site and publishes the same score");
+        copy.IsValid = false;
+        check(!planner.ScorePlot(copy, &detail).Value().raw && !detail.Score.raw,
+              "invalid site ignores preferences and signed danger");
+        copy.IsValid = true;
+        copy.Danger = 3;
         copy.CulturalPressure = -6;
         check(!planner.ScorePlot(copy, nullptr).Value().raw, "pressure at threshold rejects positive AI site");
+        slot.SetAsHuman();
+        check(planner.ScorePlot(copy, nullptr).Value() == FixedPoint{29},
+              "human site skips the rejected condition but retains yields and danger");
+        slot.SetAsAI();
         PlotEvaluation moved(std::move(copy));
         copy = std::move(moved);
         copy.PlotScore = FixedPoint{7};

@@ -262,6 +262,22 @@ void InitialAbilities(Definitions& defs, GameCore::Game::Instance& game) {
     // The warrior attacks at parity. With both actors owned by 64, the
     // opponent of that player during the counter is the warrior itself.
     check(score() == 213 && matrix.GetEfficiency(second, first).raw == 307);
+    // The owner requirement runs on the ability bearer, separately from
+    // the combat proposal's opponent requirement.
+    auto bearer = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "BEARER_IS_MELEE", MakeHash("REQUIREMENT_UNIT_PROMOTION_CLASS_MATCHES"));
+    bearer->arguments.emplace_back("UnitPromotionClass", "PROMOTION_CLASS_MELEE");
+    bonus->owner_set = "MELEE_OWNER";
+    effects.GetRequirementSystem().AddRequirementDefinition(bearer);
+    effects.GetRequirementSystem().AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        std::vector<std::string>{bearer->id}, bonus->owner_set, MakeHash("REQUIREMENTSET_TEST_ALL")));
+    matrix.Execute(0);
+    check(score() == 213);
+    warrior.SetPromotionClass("PROMOTION_CLASS_RECON");
+    matrix.Execute(0);
+    check(score() == 177);
+    warrior.SetPromotionClass("PROMOTION_CLASS_MELEE");
+    bonus->owner_set.clear();
     abilities.m_Definitions[0]->SetIsInactive(true);
     matrix.Execute(0);
     check(score() == 177);
