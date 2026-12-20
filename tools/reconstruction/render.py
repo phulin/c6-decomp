@@ -279,6 +279,11 @@ def _render(record, records, problems, parents, anonymous):
     if "pack" in record:
         lines.append(f'#pragma pack(push, {record["pack"]})')
     lines.append(head + " {")
+    if owner in ("GameCore::City::Commands::BaseHandler", "GameCore::Unit::Commands::BaseHandler"):
+        # The managers call the protected registration slot on a BaseHandler*.
+        witness = "0x281b462" if "::City::" in owner else "0x2d8bcb2"
+        problems.append(dict(name=owner, reason="inferred Manager friendship", witness=witness))
+        lines.append("    friend class Manager;")
     access = "private" if record["kind"] == "class" else "public"
 
     def emit(member, text):
@@ -386,6 +391,14 @@ def _render(record, records, problems, parents, anonymous):
     for (visibility, decl), addresses in methods.items():
         markers = "".join(f"// XP2 declaration {address:#x}\n" for address in sorted(addresses))
         decl = re.sub(r"typename (\w+::\*)", r"\1", decl)
+        if owner == "GameAttribute" and 0x2126a00 in addresses:
+            # DWARF omits default arguments. The implicit constructors of
+            # PlayerReligion::EventStream::Entry and PlayerStats::Reflection::Variants1
+            # pass true and two integer zeroes.
+            problems.append(dict(name=owner, reason="inferred default arguments",
+                                 witness="0x27e6ae0, 0x27ea810"))
+            decl = decl.replace("bool includeSteps,", "bool includeSteps = true,")
+            decl = decl.replace("baseValue,", "baseValue = 0,").replace("modifier);", "modifier = 0);")
         emit({"access": visibility}, markers + decl)
     lines.append("};")
     if "pack" in record:
