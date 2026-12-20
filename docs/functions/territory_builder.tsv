@@ -17,7 +17,7 @@ rva	implementation	test	status	limits
 0x2d1a900	GameCore::Map::Territory::Builder::Reset	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
 0x2d1a910	GameCore::Map::Territory::Builder::Recalculate	tests/GameCore/Map/Territory/Builder.cpp water	implemented	Initialized terrain class table and landmasses.
 0x2d1a940	GameCore::Map::Territory::Builder::Calculate	tests/GameCore/Map/Territory/Builder.cpp water	implemented	Initialized terrain class table and landmasses.
-0x2d1abc0	GameCore::Map::Territory::Builder::BuildBodiesOfWater	tests/GameCore/Map/Territory/Builder.cpp water and water_order	implemented	Resolved landmasses and water class. Uses live OceanSplitter. Library heap fallback tie order unverified.
+0x2d1abc0	GameCore::Map::Territory::Builder::BuildBodiesOfWater	tests/GameCore/Map/Territory/Builder.cpp water and water_order	implemented	Resolved landmasses and water class. Uses live OceanSplitter. GNU 0x2d1af2b sorts by signed plot count with EASTL. Library heap fallback tie order unverified.
 0x2d1b300	GameCore::Map::Territory::Builder::AddPlotToTerritory	tests/GameCore/Map/Territory/Builder.cpp plots	implemented	Initialized terrain, feature, coast and river views.
 0x2d1bf00	GameCore::Map::Territory::Builder::GetParent	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
 0x2d1bf30	GameCore::Map::Territory::Builder::EditParent	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
@@ -65,5 +65,4 @@ rva	implementation	test	status	limits
 0x2d1e300	GameCore::Map::Territory::Container::CreateComponent	tests/GameCore/Map/Terrain/Builder.cpp register_terrain	implemented	Allocates the typed component with the supplied map parent. Ordinary C++ allocation and constructor unwind replace platform heap diagnostics. An installed registry can also take ownership of a preexisting standalone container.
 0x2d1e3e0	GameCore::Map::Territory::Container::~Container	tests/GameCore/Map/Terrain/Builder.cpp register_terrain	implemented	Automatic release of plot IDs and recycled territory storage.
 0x2d1e410	GameCore::Map::Territory::Container::~Container	tests/GameCore/Map/Terrain/Builder.cpp register_terrain	implemented	Virtual deletion through the owning map entry.
-0x2d1bbc0	Simulation::MapGeneration::median_row	tests/GameCore/Map/Territory/Builder.cpp water_order	implemented	Pinned EASTL median for water regions by signed plot count. Equal keys select the middle argument.
 0x2d1f0a0	GameCore::Map::Territory::Container::GetSizeNthSmallest comparator	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Strict signed greater-than.

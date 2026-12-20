@@ -29,10 +29,9 @@ rva	implementation	test	status	limits
 0x2a051f0	GameCore::Game::NationalParks::RestoreVisualState	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	Reports only. No rendering.
 0x2a05350	GameCore::Game::NationalParks::RemoveParks	tests/GameCore/Unit/RockBand.cpp park_removal	implemented	Registered manager runs before placement cleanup during non-transfer destruction.
 0x2a057e0	GameCore::Game::NationalParks::RemovePark	tests/GameCore/Unit/RockBand.cpp park_removal	implemented	Terrain cleanup can resolve the registered manager. Requires valid stored park plots.
-0x2a05c20	GameCore::Game::NationalParks::GetPossibleParks	tests/GameCore/Unit/RockBand.cpp park_tiles	implemented	Uses live appeal and builder mountain flags.
+0x2a05c20	GameCore::Game::NationalParks::GetPossibleParks	tests/GameCore/Unit/RockBand.cpp park_tiles, park_ties	implemented	Uses live appeal and builder mountain flags. GNU 0x2a05e5c and 0x2a05ea1 append two-word candidates and sort with EASTL using 0x2a07c00.
 0x2a06030	GameCore::Game::NationalParks::IsValidParkTile	tests/GameCore/Unit/RockBand.cpp park_tiles	implemented	-
 0x2a060d0	GameCore::Game::NationalParks::HasPassableTile	tests/GameCore/Unit/RockBand.cpp park_tiles	implemented	-
-0x2a061c0	Simulation::CultureOperations::ParkCandidates::PushBack	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	-
 0x2a06230	GameCore::Game::NationalParks::GetPossibleParkTiles	tests/GameCore/Unit/RockBand.cpp park_tiles	implemented	-
 0x2a06410	GameCore::Game::NationalParks::IsNationalPark	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	-
 0x2a06440	GameCore::Game::NationalParks::GetAssociatedBaseTile	tests/GameCore/Unit/RockBand.cpp park_tiles	implemented	-
@@ -49,15 +48,6 @@ rva	implementation	test	status	limits
 0x2a06cc0	GameCore::Game::NationalParks::ApplyNationalParkAmenityToNearbyCities	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	Initialized city records in recycled slot order. Shares ranking with 0x2a07260 and applies +1 through EditGrowth as each city resolves.
 0x2a06e60	GameCore::Game::NationalParks::RestoreVisibility	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	Reports observer state through the supplied sink.
 0x2a07090	GameCore::Game::NationalParks::GetTourismFromParkAt	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	Valid base plot and appeal inputs. Rebuilds diamond, applies city percent then current owner Q8 factor before truncation.
-0x2a074e0	Simulation::CultureOperations::ParkCandidates::DoInsertValue	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	RAII storage. Interior insertion or growth, with alias handling.
-0x2a075d0	Simulation::CultureOperations::ParkCandidates::MoveBackward	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Park-specific dispatch. XP2 caller consumes only the writes.
-0x2a075e0	Simulation::CultureOperations::ParkCandidates::GetNewCapacity	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	-
-0x2a07620	Simulation::CultureOperations::ParkCandidates::UninitializedMove	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
-0x2a076b0	Simulation::CultureOperations::ParkCandidates::MoveBackwardGeneric	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Park-specific generic iterator dispatch.
-0x2a076c0	Simulation::CultureOperations::ParkCandidates::MoveBackwardChooser	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Park-specific random access dispatch.
-0x2a076d0	Simulation::CultureOperations::ParkCandidates::MoveBackwardImpl	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Two-word entry assignment in reverse order.
-0x2a07700	Simulation::CultureOperations::ParkCandidates::UninitializedMoveStart	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
-0x2a07730	Simulation::CultureOperations::ParkCandidates::UninitializedMoveImpl	tests/GameCore/Unit/RockBand.cpp candidate_storage	implemented	Pointer ranges represent iterator wrappers.
 0x2a79a80	GameCore::Player::Culture::GetTourismNationalParksModifier	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	-
 0x2bf2450	Simulation::CultureOperations::Tourism::CanEverTourismBomb	tests/GameCore/Unit/RockBand.cpp admission	implemented	Supply resolved XP2 unit extensions.
 0x2bf24c0	Simulation::CultureOperations::Tourism::CanTourismBomb	tests/GameCore/Unit/RockBand.cpp admission	implemented	Placement uses StartingGrants. Supply resolved veteran name or assigned name ID.
@@ -90,7 +80,7 @@ rva	implementation	test	status	limits
 0x2c44fe0	GameCore::Unit::RockBand::RockBand	tests/GameCore/Unit/RockBand.cpp band_modifiers	implemented	Sparse zeroed arrays as in Reset.
 0x2c45230	GameCore::Unit::RockBand::GetAlbumSales	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
 0x2c45280	GameCore::Unit::RockBand::AddConcertPlot	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
-0x2c452a0	GameCore::Unit::RockBand::GetRockBandPlayedAtPlot	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	-
+0x2c452a0	GameCore::Unit::RockBand::GetRockBandPlayedAtPlot	tests/GameCore/Unit/RockBand.cpp additional_effects	implemented	Searches a copy as at GNU 0x2c452b9. Concerts use std::vector in place of Types::Vector.
 0x2c45310	Simulation::CultureOperations::Tourism::GetActivationPlots	tests/GameCore/Unit/RockBand.cpp activation_plots	implemented	Requires owner visibility and a placed unit for neighborhood searches.
 0x2c45410	Simulation::CultureOperations::Tourism::VisitActivationPlot	tests/GameCore/Unit/RockBand.cpp activation_plots	implemented	RockBand activation visitor. Uses ordinary concert admission.
 0x2d9c480	GameCore::Unit::Operations::DesignatePark::Register	tests/GameCore/Unit/RockBand.cpp registration	implemented	-

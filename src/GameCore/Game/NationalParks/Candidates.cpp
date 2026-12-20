@@ -2,6 +2,11 @@
 
 namespace Simulation::CultureOperations {
 
-std::span<ParkCandidates::Entry> ParkCandidates::Values() { return {entries.get(), size}; }
+std::array<const Plot*, 4> diamond(const GameCore::Map::IInstance& map, const Plot* base) {
+    if (!base) return {};
+    const auto* nw = map.GetAdjacentPlot(base->location, 5);
+    return {base, nw, map.GetAdjacentPlot(base->location, 0),
+            nw ? map.GetAdjacentPlot(nw->location, 0) : nullptr};
+}
 
 } // namespace Simulation::CultureOperations

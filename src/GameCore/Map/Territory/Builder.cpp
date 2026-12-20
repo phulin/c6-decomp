@@ -6,8 +6,8 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
-#include "GameCore/Map/Generator/Sort.hpp"
 
+#include <EASTL/sort.h>
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
@@ -203,7 +203,7 @@ void Builder::BuildBodiesOfWater() {
         if (map.GetTerrainBuilder().land.LandmassIsLake(true, mass->GetPlotCount())) build(mass->GetID(), true);
         else seas.push_back({mass->GetID(), mass->GetPlotCount()});
     }
-    Simulation::MapGeneration::sort_map_rows(seas, [](const WaterRegion& a, const WaterRegion& b) {
+    eastl::sort(seas.begin(), seas.end(), [](const WaterRegion& a, const WaterRegion& b) {
         return a.plots > b.plots;
     });
     Simulation::Map::OceanSplitter splitter(*this);

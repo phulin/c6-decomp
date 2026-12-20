@@ -154,45 +154,6 @@ void Eligibility() {
     Check(reports == 3, "class, age and chronology independently dispatch");
 }
 
-void FillStorage() {
-    using namespace Simulation::Policies::Detail;
-    constexpr Fill a{0, false, 1, 2}, b{5, true, 3, 7}, c{2, false, 2, 0}, d{3, true, 0, 0};
-    for (auto move : {MoveBackwardImpl, MoveBackwardChooser, MoveBackwardGeneric, MoveBackward}) {
-        std::array entries{a, b, c, d};
-        auto* start = entries.data();
-        move(start, start, start + 4);
-        Check(entries == std::array{a, b, c, d}, "empty backward range");
-        move(start, start + 3, start + 4);
-        Check(entries == std::array{a, a, b, c}, "right shift preserves overlapping input");
-    }
-    for (auto move : {UninitializedMoveImpl, UninitializedMoveStart, UninitializedMovePtr}) {
-        std::array entries{a, b, c};
-        std::array destination{d, d, d, d};
-        auto* start = entries.data();
-        auto* out = destination.data() + 1;
-        Check(move(start, start, out) == out && destination[1] == d, "empty forward range");
-        Check(move(start, start + 3, out) == out + 3 && destination == std::array{d, a, b, c}
-            && entries == std::array{a, b, c}, "forward move returns destination end");
-    }
-    SlotFillBuffer pools;
-    Check(pools.GetNewCapacity(0) == 1 && pools.GetNewCapacity(6) == 12
-        && pools.GetNewCapacity(0x80000000u) == 0, "unsigned capacity growth");
-    auto* local = pools.begin();
-    Check(local == pools.end(), "empty inline storage");
-    for (auto entry : {a, b, c}) pools.PushBack(entry);
-    pools.DoInsertValue(local + 1, local[2]);
-    pools.DoInsertValue(local + 3, local[0]);
-    pools.PushBack(d);
-    Check(local == pools.begin() && std::ranges::equal(pools, std::array{a, c, b, a, c, d}),
-        "inline insertion rebases only shifted sources");
-    pools.DoInsertValue(local + 2, local[5]);
-    Check(local != pools.begin() && std::ranges::equal(pools, std::array{a, c, d, b, a, c, d}),
-        "growing insertion retains prefix, aliased value and suffix");
-    for (int i = 0; i < 6; ++i) pools.PushBack(pools.begin()[2]);
-    Check(pools.end() - pools.begin() == 13 && pools.begin()[12] == d && pools.begin()[3] == b,
-        "second growth appends from existing storage");
-}
-
 void SlotTypes() {
     Fixture f;
     f.rules.allows_any = std::vector<bool>(13);
@@ -669,7 +630,6 @@ int main() {
     try {
         ArchivedChoices();
         Eligibility();
-        FillStorage();
         SlotTypes();
         Assignments();
         HistoryOrdering();

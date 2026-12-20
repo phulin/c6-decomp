@@ -36,7 +36,7 @@ rva	implementation	test	status	limits
 0x2d0d900	GameCore::Map::StartPositioner::ComputeNumMinorDivisionsNeeded	tests/GameCore/Map/StartPositioner.cpp planning	implemented	Heap fallback tie order unverified.
 0x2d0d980	GameCore::Map::StartPositioner::DivideMinorRegions	tests/GameCore/Map/StartPositioner.cpp chopping	implemented	-
 0x2d0da20	GameCore::Map::StartPositioner::MarkMajorRegionUsed	tests/GameCore/Map/StartPositioner.cpp lifetime	implemented	Valid region index.
-0x2d0da40	GameCore::Map::StartPositioner::PlaceOceanStartCivs	tests/GameCore/Map/StartPositioner.cpp ocean	implemented	Host supplies land starts. Heap fallback tie order unverified.
+0x2d0da40	GameCore::Map::StartPositioner::PlaceOceanStartCivs	tests/GameCore/Map/StartPositioner.cpp ocean	implemented	Host supplies land starts. GNU 0x2d0dd62 and 0x2d0dddc rank EASTL vector entries by signed distance. Heap fallback tie order unverified.
 0x2d0def0	GameCore::Map::StartPositioner::FindNearestCiv	tests/GameCore/Map/StartPositioner.cpp ocean	implemented	-
 0x2d0e020	GameCore::Map::StartPositioner::GetTotalOceanStartCandidates	tests/GameCore/Map/StartPositioner.cpp ocean	implemented	-
 0x2d0e110	GameCore::Map::StartPositioner::GetTotalMapFertility	tests/GameCore/Map/StartPositioner.cpp areas	implemented	-
@@ -56,11 +56,6 @@ rva	implementation	test	status	limits
 0x2d0f820	GameCore::Map::StartPositions::Info	tests/GameCore/Map/Generator.cpp test_typed_starts	implemented	Civilization type. Supply dense unique definition mapping.
 0x2d0fd80	GameCore::Map::StartPositioner::MoreFertileMajor	tests/GameCore/Map/StartPositioner.cpp planning	implemented	-
 0x2d10660	GameCore::Map::StartPositioner::MoreFertileMinor	tests/GameCore/Map/StartPositioner.cpp planning	implemented	-
-0x2d10b40	GameCore::Map::StartPositioner::OceanCandidate::MoveBackward	tests/GameCore/Map/StartPositioner.cpp ocean_moves	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2d10b90	GameCore::Map::StartPositioner::OceanCandidate::UninitializedMove	tests/GameCore/Map/StartPositioner.cpp ocean_moves	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2d10c20	GameCore::Map::StartPositioner::OceanCandidate::MoveBackwardGeneric	tests/GameCore/Map/StartPositioner.cpp ocean_moves	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2d10c30	GameCore::Map::StartPositioner::OceanCandidate::MoveBackwardChooser	tests/GameCore/Map/StartPositioner.cpp ocean_moves	implemented	Typed range operation. Gameplay vectors use standard library storage.
-0x2d10c40	GameCore::Map::StartPositioner::OceanCandidate::MoveBackwardImpl	tests/GameCore/Map/StartPositioner.cpp ocean_moves	implemented	Typed range operation. Gameplay vectors use standard library storage.
 0x2d11170	GameCore::Map::StartPositioner::MoreDistant	tests/GameCore/Map/StartPositioner.cpp ocean	implemented	-
 0x2d113b0	GameCore::Map::StartPositioner::MatchesContinent	tests/GameCore/Map/StartPositioner.cpp areas	implemented	-
 0x2d11850	GameCore::Map::StartPositioner::MoreFertileArea	tests/GameCore/Map/StartPositioner.cpp areas	implemented	-
@@ -86,4 +81,3 @@ rva	implementation	test	status	limits
 0x2d03de0	GameCore::Map::StartRegion::Instance::~Instance	tests/GameCore/Map/StartPositioner.cpp lifetime	implemented	No side effects.
 0x2d0cf00	GameCore::Map::StartPositioner::~StartPositioner	tests/GameCore/Map/StartPositioner.cpp lifetime	implemented	RAII for ocean, minor and major regions, then areas. The simulator keeps the start tree on the initializer and releases it there.
 0x2d14250	GameCore::Map::StartPosInfo::StartPosInfo	tests/GameCore/Map/Generator.cpp test_typed_starts	implemented	Empty start type and invalid player in the shared ID field.
-0x2d11070	Simulation::MapGeneration::median_row	tests/GameCore/Map/StartPositioner.cpp ocean	implemented	Pinned EASTL median for ocean candidates by signed distance. Equal keys select the middle argument.

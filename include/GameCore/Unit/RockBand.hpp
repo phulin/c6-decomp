@@ -12,6 +12,7 @@
 #include "GameCore/Unit/Movement/PlotEntry.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include <EASTL/vector.h>
 #include <map>
 #include <vector>
 
@@ -94,8 +95,8 @@ struct NationalParks final : GameCore::Game::Component::IInstance {
     [[nodiscard]] bool IsNationalPark(Simulation::PlotCoord) const;
     [[nodiscard]] bool IsValidParkTile(const Simulation::CultureOperations::Plot*, Simulation::CultureOperations::Id player) const;
     [[nodiscard]] bool HasPassableTile(Simulation::CultureOperations::Id base) const;
-    [[nodiscard]] std::vector<Simulation::CultureOperations::Id> GetPossibleParks(Simulation::CultureOperations::Id player) const;
-    [[nodiscard]] std::vector<Simulation::CultureOperations::Id> GetPossibleParkTiles(Simulation::CultureOperations::Id player) const;
+    [[nodiscard]] eastl::vector<int> GetPossibleParks(Simulation::CultureOperations::Id player) const;
+    [[nodiscard]] eastl::vector<int> GetPossibleParkTiles(Simulation::CultureOperations::Id player) const;
     [[nodiscard]] const Simulation::CultureOperations::Plot* GetAssociatedBaseTile(const Simulation::CultureOperations::Plot&, Simulation::CultureOperations::Id player) const;
     void DesignatePark(Simulation::CultureOperations::Id player, Simulation::PlotCoord base);
     void ChangeTourismNationalParksModifier(Simulation::CultureOperations::Id player, Simulation::CultureOperations::Id change);

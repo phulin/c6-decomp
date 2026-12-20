@@ -35,11 +35,9 @@ rva	implementation	test	status	limits
 0x2d04ce0	GameCore::Map::Region::Builder::Uninitialize	tests/GameCore/Map/Region/RegionSplitter.cpp path	implemented	-
 0x2d04d20	GameCore::Map::Region::Builder::Recalculate	tests/GameCore/Map/Region/RegionSplitter.cpp calculate	implemented	Rebuilds the pools. Analysis retains prior lines.
 0x2d04d80	GameCore::Map::Region::Builder::Calculate	tests/GameCore/Map/Region/RegionSplitter.cpp calculate, archive	implemented	Uses AnalyzeWholeMap by default. Archived ownership and links matched with inferred prior state. See docs/regions.md.
-0x2d050b0	GameCore::Map::Region::Builder::BuildContinents	tests/GameCore/Map/Region/RegionSplitter.cpp continents	implemented	Ordered area rows, shuffled types and terrain setter supplied. Heap fallback tie order unverified.
+0x2d050b0	GameCore::Map::Region::Builder::BuildContinents	tests/GameCore/Map/Region/RegionSplitter.cpp continents	implemented	Ordered area rows, shuffled types and terrain setter supplied. GNU 0x2d0524a sorts by area weight with EASTL. Heap fallback tie order unverified.
 0x2d059a0	Simulation::Regions::AreaSplits::AreaSplits	tests/GameCore/Map/Region/RegionSplitter.cpp continents	implemented	-
 0x2d05a20	Simulation::Regions::AreaSplits::operator<	tests/GameCore/Map/Region/RegionSplitter.cpp continents	implemented	-
-0x2d05ee0	Simulation::Regions::Partition	tests/GameCore/Map/Region/RegionSplitter.cpp continents	implemented	Nonempty range with pivot drawn from it.
-0x2d05f70	Simulation::Regions::Median	tests/GameCore/Map/Region/RegionSplitter.cpp continents	implemented	-
 0x2d063a0	GameCore::Map::MapAnalysis::GetChokePointLines	tests/GameCore/Map/Region/RegionSplitter.cpp path	implemented	-
 0x2d063d0	GameCore::Map::Region::Chokepoint::GetID	tests/GameCore/Map/Region/RegionSplitter.cpp lines	implemented	-
 0x2d06410	GameCore::Map::Region::Container::GetChokepoints	tests/GameCore/Map/Region/RegionSplitter.cpp records	implemented	-
