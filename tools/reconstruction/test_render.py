@@ -2,9 +2,9 @@
 import unittest
 
 if __package__:
-    from .render import render
+    from .render import infer_access, render
 else:
-    from render import render
+    from render import infer_access, render
 
 
 def member(kind, name, decl, access="public", **kwargs):
@@ -90,6 +90,81 @@ public:
         root = record("A", member("method", "A<int>", "void A<int>(const Box<int> & other);"))
         self.assertIn("A(const Box<MethodT0> & other);", self.draw(root))
         self.assertIn("ambiguous", self.problems[0]["reason"])
+
+    def test_inferred_access_requires_external_witness(self):
+        root = record("A", member("typedef", "Index", "using Index = int;", "private"),
+                      member("enum", "E", "enum E { V };", "private"),
+                      member("field", "e", "A::E e;"))
+        other = record("B", member("field", "i", "A<Box<int> >::Index i;"))
+        infer_access([root, other], self.problems)
+        self.assertEqual(root["members"][0]["access"], "public")
+        self.assertEqual(root["members"][1]["access"], "private")
+        self.assertEqual(self.problems[0]["original_access"], "private")
+        self.assertEqual(self.problems[0]["witness"], "B")
+
+    def test_inline_union_and_enum_order(self):
+        key = "A::(anonymous union in Header.h:12)"
+        root = record("A", member("field", "e", "A::E e;"),
+                      member("enum", "E", "enum class E : bool { On = -1, };"),
+                      member("field", "v", "A::union v;", type_name=key),
+                      member("nested", "", "union (anonymous);", qualified=key))
+        child = record(key, member("field", "i", "int i;"), kind="union")
+        result = self.draw(root, child)
+        self.assertIn("static_cast<bool>(-1)", result)
+        self.assertLess(result.index("enum class E"), result.index("A::E e;"))
+        self.assertEqual(result.count("union"), 1)
+        self.assertIn("} v;", result)
+
+    def test_operator_and_alias_templates(self):
+        root = record("A",
+                      member("method", "operator()<E>", "std::underlying_type<E>::type operator()<E>(E e);"),
+                      member("method", "operator[]<int>", "B operator[]<int>(int x);"),
+                      member("method", "operator=<int>", "A & operator=<int>(int x);"),
+                      member("typedef", "Items<int>", "using Items<int> = Box<int>;"))
+        result = self.draw(root)
+        self.assertIn("typename std::underlying_type<MethodT0>::type operator()(MethodT0 e);", result)
+        self.assertIn("A & operator=(MethodT0 x);", result)
+        self.assertIn("B operator[](MethodT0 x);", result)
+        self.assertIn("using Items = Box<MethodT0>;", result)
+
+    def test_nested_family_and_partial_specialization(self):
+        root = record("A", member("nested", "B<int>", "struct B<int>;", qualified="A::B<int>"))
+        nested = record("A::B", kind="struct", template_decl="template<class R>",
+                        template_forward="template<class> struct B;", template_suffix="<R()>")
+        result = self.draw(root, nested)
+        self.assertEqual(result.count("template<class> struct B;"), 1)
+        self.assertIn("struct B<R()> {", result)
+        self.assertFalse(self.problems)
+
+    def test_handler_specialization_merges_rvas(self):
+        root = record("GameCore::AI::Lists::Handler",
+                      member("method", "Initialize<int>",
+                             "void Initialize<int>(const GameCore::FixedPoint && defaultVal, int x);",
+                             line=150, rva=1),
+                      member("method", "Initialize<bool>",
+                             "void Initialize<bool>(const T && defaultVal, bool x);", line=53, rva=2),
+                      template_decl="template<class T>")
+        result = self.draw(root)
+        self.assertEqual(result.count("void Initialize("), 1)
+        self.assertEqual(result.count("XP2 declaration"), 2)
+
+    def test_parameter_pack(self):
+        root = record("TrackedValue", member("method", "AddStep<int, float>",
+                      "void AddStep<int, float>(const char * szDescription, int && args, float && args);",
+                      params=[{"name": "szDescription"}, {"name": "args"}, {"name": "args"}]))
+        result = self.draw(root)
+        self.assertIn("template<class... MethodArgs>", result)
+        self.assertIn("void AddStep(const char * szDescription, MethodArgs &&... args);", result)
+
+    def test_get_as_and_integral_spellings(self):
+        root = record("A", member("method", "GetAs<const char>", "const char * GetAs<const char>() const;"),
+                      member("method", "GetAs<int>", "const int * GetAs<int>() const;"),
+                      member("method", "Add<long>", "void Add<long>(long int value);"),
+                      member("method", "Add<int>", "void Add<int>(int value);"))
+        result = self.draw(root)
+        self.assertIn("const MethodT0 * GetAs() const;", result)
+        self.assertIn("void Add(MethodT0 value);", result)
+        self.assertFalse(self.problems)
 
     def test_unresolved_templates_retain_evidence(self):
         root = record("A",
