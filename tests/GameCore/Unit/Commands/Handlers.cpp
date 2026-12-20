@@ -1,3 +1,10 @@
+#include "Data/TypedVariant.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Commands/XP2/NameUnit.hpp"
+#include "GameCore/Unit/Commands/PetTheDog.hpp"
+#include "GameCore/Unit/Commands/UnitRules.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Messages/Factory.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
@@ -535,6 +542,144 @@ std::string words(std::initializer_list<Hash> values) {
     return out;
 }
 
+struct UnitRulesFixture : PromotionFixture {
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> units;
+    GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitCommand> commands;
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Game::Signals signals;
+    UnitRules rules{units, commands, parameters, signals};
+
+    UnitRulesFixture() {
+        unit.type = 0;
+        manager.worlds.unit_rules = &rules;
+        manager.Initialize();
+    }
+
+    GameCore::Definition::Unit& add_scout() {
+        auto scout = std::make_unique<GameCore::Definition::Unit>();
+        scout->SetUnitType("UNIT_SCOUT");
+        scout->SetCollectionIndex(0);
+        auto& row = *scout;
+        units.push_back(std::move(scout));
+        return row;
+    }
+};
+
+void naming_commands() {
+    namespace cmd = GameCore::Unit::Commands;
+    UnitRulesFixture f;
+    auto& manager = f.manager;
+    auto& row = f.add_scout();
+    Values args;
+    args.strings[name_key] = {"Élan"};
+    args.scalars[0x97b20a17] = -2;
+    cmd::Request order;
+    check(dynamic_cast<cmd::XP2::NameUnit*>(manager.GetHandler(10)) &&
+          manager.MakeRequest(name_unit, args, order) && order.runtime_id == 10, "XP2 name replacement");
+    auto& payload = dynamic_cast<cmd::NameUnit::ClassParameters&>(*order.parameters);
+    check(payload.Read(::Data::TypedVariantMap{}) && payload.sName == "Élan", "absent key leaves name intact");
+    Codec codec{manager};
+    std::stringstream bytes;
+    codec.WriteRequest(bytes, order);
+    check(bytes.str() == words({10, 0, 1, 0xfffffffe, 5}) + "Élan", "name header and UTF8 byte count");
+    cmd::Request decoded;
+    codec.ReadRequest(bytes, decoded);
+    check(decoded.parameters != order.parameters && decoded.parameters->modifiers == -2 &&
+          dynamic_cast<cmd::NameUnit::ClassParameters&>(*decoded.parameters).sName == "Élan", "fresh name payload");
+    std::istringstream empty(words({42, 7, 0}));
+    check(payload.Read(empty) && payload.modifiers == 7 && payload.sName == "Élan", "stream version and empty read");
+    f.xp.level = f.parameters.UNIT_EXPERIENCE_LEVEL_FOR_CUSTOM_NAME();
+    row.SetIsImmediatelyName(true);
+    check(!manager.CanStart(f.actor, decoded), "missing command definition");
+    auto command = std::make_unique<GameCore::Definition::UnitCommand>();
+    command->m_CommandTypeHash = name_unit;
+    f.commands.push_back(std::move(command));
+    row.SetPromotionClass("PROMOTION_CLASS_SPY");
+    check(manager.CanStart(f.actor, decoded), "XP2 immediate before class");
+    cmd::NameUnit::Register(manager);
+    check(!manager.CanStart(f.actor, decoded), "base class before immediate");
+    row.SetPromotionClass("PROMOTION_CLASS_MONK");
+    f.unit.citizen_name = 0;
+    check(manager.CanStart(f.actor, decoded), "base immediate before existing name");
+    cmd::XP2::NameUnit::Register(manager);
+    check(!manager.CanStart(f.actor, decoded), "XP2 existing table name before immediate");
+    f.unit.citizen_name = -1;
+    row.SetIsImmediatelyName(false);
+    check(!manager.CanStart(f.actor, decoded, true), "level must exceed threshold even in preview");
+    ++f.xp.level;
+    check(manager.CanStart(f.actor, decoded), "monk above threshold");
+    row.SetPromotionClass("PROMOTION_CLASS_SPY");
+    manager.Execute(f.actor, decoded);
+    check(f.unit.veteran_name.empty() && f.events.empty(), "rejected class has no effects");
+    row.SetPromotionClass(nullptr);
+    check(manager.CanStart(f.actor, decoded), "missing class passes");
+    f.xp.report = [&](Hash type, int index) {
+        check(f.unit.veteran_name == "Élan" && index == -1, "text stored before veteran report");
+        f.order.push_back(type);
+    };
+    auto listener = f.signals.unit_named.SubscribeHandle([&](auto* unit) {
+        check(unit == &f.unit && unit->veteran_name == "Élan", "signal uses live unit");
+        f.order.push_back(1);
+    });
+    manager.Execute(f.actor, decoded);
+    manager.Execute(f.actor, decoded);
+    check(f.order == std::vector<Hash>{0xa479f83f, 1, Hash(command_started)} &&
+          f.events.front().subtype == name_unit, "report, signal, base start once");
+}
+
+void scout_command() {
+    namespace cmd = GameCore::Unit::Commands;
+    UnitRulesFixture f;
+    auto& manager = f.manager;
+    cmd::Request order;
+    check(dynamic_cast<cmd::PetTheDog*>(manager.GetHandler(34)) &&
+          manager.MakeRequest(pet_the_dog, {}, order) && order.runtime_id == 34 && !order.parameters,
+          "parameter-free pet command");
+    check(!manager.CanStart(f.actor, order), "no scout definition");
+    f.add_scout();
+    f.unit.type = 1;
+    check(!manager.CanStart(f.actor, order), "different unit type");
+    f.unit.type = 0;
+    f.operations.formation = nullptr;
+    check(!manager.CanStart(f.actor, order, true), "missing formation");
+    f.operations.formation = &f.group;
+    f.context.has_plot = false;
+    check(!manager.CanStart(f.actor, order), "missing plot");
+    f.context.has_plot = true;
+    f.mover.remaining_q8 = 0;
+    check(!manager.CanStart(f.actor, order), "no moves");
+    f.mover.remaining_q8 = 512;
+    f.context.friendly_count = 2;
+    check(!manager.CanStart(f.actor, order, true), "overstacked even in preview");
+    f.context.friendly_count = 1;
+    check(manager.CanStart(f.actor, order), "limit equality and missing configuration");
+    const std::string_view mods[]{"other", "0c0c1169-cc34-44a6-9db9-52ca4499a2cf"};
+    f.rules.enabled_mods = std::span(mods);
+    Values results;
+    check(manager.CanStart(f.actor, order, true, &results) && results.strings.empty(), "preview skips cat check");
+    check(!manager.CanStart(f.actor, order, false, &results) &&
+          results.strings.at(0x87150719) == std::vector<std::string_view>{"LOC_UNITCOMMAND_PET_THE_CAT_DESCRIPTION"},
+          "cat description and rejection");
+    f.rules.enabled_mods = std::span(mods).first(1);
+    manager.Execute(f.actor, order);
+    check(f.events.empty(), "cat result cached without output");
+    manager.Initialize();
+    GameCore::Map::Player::Visibility::Instance sight;
+    sight.Initialize(nullptr, 0, 4, 4, false, false);
+    sight.SetGroupVisibilityCount(Visibility::combined, 9, 1);
+    f.rules.local_visibility = &sight;
+    f.rules.local_observer = 1000;
+    manager.Execute(f.actor, order);
+    check(f.events == std::vector<ops::Event>{{ops::EventType(0xb6b48d9c), 0, 1, 2},
+          {ops::EventType(0x981a9186), 0xe8cb814e, 1}, {command_started, pet_the_dog}} &&
+          f.mover.remaining_q8 == 512, "observer, visibility, local command and no movement cost");
+    f.events.clear();
+    f.rules.local_observer = 1;
+    sight.SetGroupVisibilityCount(Visibility::combined, 9, 0);
+    manager.Execute(f.actor, order);
+    check(f.events == std::vector<ops::Event>{{command_started, pet_the_dog}}, "hidden scout");
+}
+
 void parameter_dispatch() {
     struct Payload final : Parameters {
         Hash value = 0;
@@ -864,6 +1009,8 @@ int main() {
     cycling();
     queue_commands();
     requests();
+    naming_commands();
+    scout_command();
     promotion_queries();
     parameter_dispatch();
     streams();

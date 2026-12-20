@@ -3,25 +3,23 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 
+namespace Simulation::UnitCommands { inline constexpr Hash pet_the_dog = 0xba044881; }
+
 namespace GameCore::Unit::Commands {
 
 class PetTheDog : public GameCore::Unit::Commands::BaseHandler {
 public:
-    // XP2 declaration 0x2d8de90
-    static void Register();
-    // XP2 declaration 0x2d8df10
-    static GameCore::Unit::Commands::PetTheDog * Create();
-    // XP2 declaration 0x2d8df50
-    static void Construct();
-    // XP2 declaration 0x2d8df80
-    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::Unit::Commands::ResultsType * pkResults);
-    // XP2 declaration 0x2d8e190
-    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kCommand);
+    static void Register(GameCore::XP2::Unit::Commands::Manager&);
+    static std::unique_ptr<PetTheDog> Create();
+    PetTheDog();
+    ~PetTheDog() override;
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
+    using BaseHandler::MakeRequest;
     // XP2 declaration 0x2d8e2f0
     static GameCore::Unit::Commands::Request MakeRequest();
-    // XP2 declaration 0x2d8e340
-    virtual ~PetTheDog();
 private:
+    const Simulation::UnitCommands::UnitRules* rules = nullptr;
     GameCore::UnitTypes m_eValidUnit;  // 0x10
     bool m_bCheckedForCat;  // 0x14
     bool m_bCatEnabled;  // 0x15

@@ -6,6 +6,8 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
+#include "GameCore/Unit/Commands/PetTheDog.hpp"
+#include "GameCore/Unit/Commands/XP2/NameUnit.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Unit/GreatPerson/Activation.hpp"
 #include "GameCore/Unit/Commands/Production.hpp"
@@ -96,6 +98,15 @@ bool RegisterHeroCommand(GameCore::XP2::Unit::Commands::Manager&, HeroCommands&,
 namespace GameCore::XP2::Unit::Commands {
 
 bool Manager::RegisterBound(Simulation::UnitCommands::Hash hash, bool expansion) {
+    if (hash == Simulation::UnitCommands::name_unit) {
+        if (expansion) GameCore::Unit::Commands::XP2::NameUnit::Register(*this);
+        else GameCore::Unit::Commands::NameUnit::Register(*this);
+        return true;
+    }
+    if (hash == Simulation::UnitCommands::pet_the_dog) {
+        GameCore::Unit::Commands::PetTheDog::Register(*this);
+        return true;
+    }
     if (worlds.heroes && Simulation::UnitCommands::RegisterHeroCommand(*this, *worlds.heroes, hash)) return true;
     if (auto* state = worlds.dismissal) {
         switch (hash) {
