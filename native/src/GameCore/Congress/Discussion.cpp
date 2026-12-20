@@ -1,3 +1,5 @@
+#include "GameCore/Phase/Processor.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Congress/Discussion.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Congress/ResolutionBuildingTarget.hpp"
@@ -34,7 +36,9 @@
 namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c4e3c0
-Discussion::Discussion() = default;
+Discussion::Discussion() : eProposingPlayer(PlayerTypes::NO_PLAYER), eDiscussionPoint(DiscussionTypes::NO_DISCUSSION) {
+    vPossibleDiscussions.clear();
+}
 
 } // namespace GameCore::Congress
 
@@ -43,3 +47,31 @@ GameCore::PlayerTypes GameCore::Congress::Discussion::GetRequestingPlayer() cons
 
 // Linux XP2 RVA 0x2038dc0
 GameCore::DiscussionTypes GameCore::Congress::Discussion::GetDiscussionType() const { return eDiscussionPoint; }
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x2c4e410
+Discussion::Discussion(PlayerTypes target, PlayerTypes proposer)
+    : eProposingPlayer(proposer), eDiscussionPoint(DiscussionTypes::NO_DISCUSSION) {
+    iActivatedTurn = -1;
+    eTargetItem = static_cast<int>(target);
+    vPossibleDiscussions.clear();
+}
+
+// Linux XP2 RVA 0x2c4e480
+bool Discussion::IsDiscussionAvailable(DiscussionTypes type) const {
+    for (auto choice : vPossibleDiscussions)
+        if (choice == type) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2c4e570
+bool Discussion::IsVotingAllowed() const {
+    return Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1) ||
+           Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2);
+}
+
+// Linux XP2 RVA 0x2c4fed0
+CongressPolicyTypes Discussion::GetPolicyType() const { return CongressPolicyTypes::DISCUSSION; }
+
+} // namespace GameCore::Congress

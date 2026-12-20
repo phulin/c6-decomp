@@ -30,6 +30,11 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "Types/StaticArray.inl"
+#include "Types/Vector.inl"
 
 namespace GameCore::Congress {
 
@@ -45,3 +50,235 @@ GameCore::ResolutionTypes GameCore::Congress::Resolution::GetResolutionType() co
 
 // Linux XP2 RVA 0x280cdf0
 GameCore::PlayerTypes GameCore::Congress::Resolution::GetWinningPlayer() const { return eWinningPlayer; }
+
+namespace GameCore::Congress {
+
+template<class T>
+using TargetVector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
+
+// Linux XP2 RVA 0x2c56520
+Resolution::Resolution() : eResolution(ResolutionTypes::NO_RESOLUTION), eWinningPlayer(PlayerTypes::NO_PLAYER) {
+    for (int& option : iSelectedOption) option = -1;
+    for (int& votes : iPlayerVotes) votes = 0;
+}
+
+// Linux XP2 RVA 0x2c565d0
+Resolution::Resolution(ResolutionTypes resolution) : Resolution() {
+    eResolution = resolution;
+    InitializeTarget(resolution == ResolutionTypes::NO_RESOLUTION ? UINT32_MAX
+        : Definitions::GetResolutionDefinitions().At(static_cast<uint>(resolution))->GetTargetKindHash());
+}
+
+// Linux XP2 RVA 0x2c55c90
+void Resolution::InitializeTarget(uint hash) {
+    if (hash == UINT32_MAX) {
+        if (eResolution == ResolutionTypes::NO_RESOLUTION) return;
+        hash = Definitions::GetResolutionDefinitions().At(static_cast<uint>(eResolution))->GetTargetKindHash();
+    }
+    switch (hash) {
+    case 0x971e421c: m_target.reset(new ResolutionPlayerTarget()); break;
+    case 0x2999974a: m_target.reset(new ResolutionReligionTarget()); break;
+    case 0x855d97a5: m_target.reset(new ResolutionResourceTarget()); break;
+    case 0x3fb57bdb: m_target.reset(new ResolutionUnitPromotionTarget()); break;
+    case 0x080d3734: m_target.reset(new ResolutionDistrictTarget()); break;
+    case 0xff7a3d6f: m_target.reset(new ResolutionPolicyTarget()); break;
+    case 0x5f149060: m_target.reset(new ResolutionGovernmentTarget()); break;
+    case 0xef09d10b: m_target.reset(new ResolutionProjectTarget()); break;
+    case 0x9ecbb9d8: m_target.reset(new ResolutionGreatWorkObjectTarget()); break;
+    case 0xa0ac91ec: m_target.reset(new ResolutionGreatPersonClassTarget()); break;
+    case 0x12739664: m_target.reset(new ResolutionMinorCivBonusTarget()); break;
+    case 0xa886d6d0: m_target.reset(new ResolutionGovernorTarget()); break;
+    case 0xb1ee7844: m_target.reset(new ResolutionYieldTarget()); break;
+    case 0xd8a30267: m_target.reset(new ResolutionBuildingTarget()); break;
+    case 0xdf6d7483: m_target.reset(new ResolutionFeatureTarget()); break;
+    case 0x9bccf485: m_target.reset(new ResolutionUnitOperationTarget()); break;
+    }
+}
+
+// Linux XP2 RVA 0x2c58360
+void Resolution::Reset(bool forBidding) {
+    for (int& votes : iPlayerVotes) votes = forBidding ? -1 : 0;
+}
+
+// Linux XP2 RVA 0x2c56cf0
+int Resolution::GetPlayerVotes(PlayerTypes voter) const {
+    const auto index = static_cast<uint>(voter);
+    return index < 64 ? iPlayerVotes[index] : 0;
+}
+
+// Linux XP2 RVA 0x2c56d10
+bool Resolution::SetPlayerVotes(PlayerTypes voter, int votes) {
+    const auto index = static_cast<uint>(voter);
+    if (index >= 64) return false;
+    iPlayerVotes[index] = votes < 0 ? 0 : votes;
+    return true;
+}
+
+// Linux XP2 RVA 0x2c56d40
+int Resolution::GetTotalVotes() const {
+    unsigned total = 0;
+    for (int votes : iPlayerVotes) total += static_cast<unsigned>(votes);
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x280cd40
+int Resolution::GetSelectedOption() const {
+    return GetSelectedOption(eWinningPlayer);
+}
+
+// Linux XP2 RVA 0x280d040
+int Resolution::GetSelectedOption(PlayerTypes player) const {
+    const auto index = static_cast<uint>(player);
+    return index < 64 ? iSelectedOption[index] : -1;
+}
+
+// Linux XP2 RVA 0x2c583c0
+bool Resolution::DidPlayerChooseWinningTarget(PlayerTypes player) const {
+    const auto index = static_cast<uint>(player);
+    if (index >= 64 || !m_target) return false;
+    ::Types::StaticArray<uint, 64> choices;
+    m_target->GetChosenTargetIndices(choices);
+    return m_target->GetFinalTargetIndex() == choices[index];
+}
+
+// Linux XP2 RVA 0x2907860
+const char* Resolution::GetResolutionTypeString() const {
+    return m_target ? m_target->GetResolutionTypeString() : nullptr;
+}
+
+// Linux XP2 RVA 0x2c4f950
+String::Basic Resolution::GetTargetTypeString() const {
+    return m_target ? m_target->GetTargetTypeString() : String::Basic();
+}
+
+// Linux XP2 RVA 0x2c58340
+bool Resolution::IsVotingAllowed() const {
+    return Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1);
+}
+
+// Linux XP2 RVA 0x2c58350
+bool Resolution::IsBiddingAllowed() const {
+    return Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2);
+}
+
+// Linux XP2 RVA 0x2c58440
+void Resolution::GetResolutionTargetsForUI(PlayerTypes player, TargetVector<String::Basic>& output) const {
+    if (static_cast<uint>(player) < 64 && m_target)
+        m_target->GetPossibleResolutionTargetStringsForUI(player, output);
+}
+
+template<class T>
+void Resolution::GetResolutionTargets(PlayerTypes player, PossibleResolutionVector<T>& output) const {
+    if (static_cast<uint>(player) >= 64 || !m_target) return;
+    if constexpr (std::is_same<T, String::Basic>::value)
+        m_target->GetPossibleResolutionTargetStrings(player, output);
+    else
+        output = m_target->GetPossibleResolutionTargetsFor(player, T{});
+}
+
+template<class T>
+void Resolution::SubmitTargetAndOption(PlayerTypes player, const T& target, int option) {
+    if (static_cast<uint>(player) < 64) iSelectedOption[static_cast<uint>(player)] = option;
+    if (m_target) m_target->SubmitTarget(player, target);
+}
+
+// Linux XP2 RVA 0x204bb00
+template void Resolution::GetResolutionTargets<DistrictTypes>(PlayerTypes, TargetVector<DistrictTypes>&) const;
+
+// Linux XP2 RVA 0x204c170
+template void Resolution::GetResolutionTargets<FeatureTypes>(PlayerTypes, TargetVector<FeatureTypes>&) const;
+
+// Linux XP2 RVA 0x204c660
+template void Resolution::GetResolutionTargets<GovernmentTypes>(PlayerTypes, TargetVector<GovernmentTypes>&) const;
+
+// Linux XP2 RVA 0x204c9b0
+template void Resolution::GetResolutionTargets<GreatPersonClassTypes>(PlayerTypes, TargetVector<GreatPersonClassTypes>&) const;
+
+// Linux XP2 RVA 0x204cf70
+template void Resolution::GetResolutionTargets<GreatWorkObjectTypes>(PlayerTypes, TargetVector<GreatWorkObjectTypes>&) const;
+
+// Linux XP2 RVA 0x204d530
+template void Resolution::GetResolutionTargets<MinorCivBonusTypes>(PlayerTypes, TargetVector<MinorCivBonusTypes>&) const;
+
+// Linux XP2 RVA 0x204da20
+template void Resolution::GetResolutionTargets<PlayerTypes>(PlayerTypes, TargetVector<PlayerTypes>&) const;
+
+// Linux XP2 RVA 0x204df70
+template void Resolution::GetResolutionTargets<PolicyTypes>(PlayerTypes, TargetVector<PolicyTypes>&) const;
+
+// Linux XP2 RVA 0x204e2c0
+template void Resolution::GetResolutionTargets<ProjectTypes>(PlayerTypes, TargetVector<ProjectTypes>&) const;
+
+// Linux XP2 RVA 0x204e880
+template void Resolution::GetResolutionTargets<ReligionTypes>(PlayerTypes, TargetVector<ReligionTypes>&) const;
+
+// Linux XP2 RVA 0x204ee40
+template void Resolution::GetResolutionTargets<ResourceTypes>(PlayerTypes, TargetVector<ResourceTypes>&) const;
+
+// Linux XP2 RVA 0x204f400
+template void Resolution::GetResolutionTargets<YieldTypes>(PlayerTypes, TargetVector<YieldTypes>&) const;
+
+// Linux XP2 RVA 0x204f9b0
+template void Resolution::GetResolutionTargets<UnitPromotionClassTypes>(PlayerTypes, TargetVector<UnitPromotionClassTypes>&) const;
+
+// Linux XP2 RVA 0x204ffe0
+template void Resolution::GetResolutionTargets<BuildingTypes>(PlayerTypes, TargetVector<BuildingTypes>&) const;
+
+// Linux XP2 RVA 0x2050560
+template void Resolution::GetResolutionTargets<GovernorTypes>(PlayerTypes, TargetVector<GovernorTypes>&) const;
+
+// Linux XP2 RVA 0x2050c90
+template void Resolution::GetResolutionTargets<UnitOperationTypes>(PlayerTypes, TargetVector<UnitOperationTypes>&) const;
+
+// Linux XP2 RVA 0x204be50
+template void Resolution::SubmitTargetAndOption<DistrictTypes>(PlayerTypes, const DistrictTypes&, int);
+
+// Linux XP2 RVA 0x204c430
+template void Resolution::SubmitTargetAndOption<FeatureTypes>(PlayerTypes, const FeatureTypes&, int);
+
+// Linux XP2 RVA 0x204c6b0
+template void Resolution::SubmitTargetAndOption<GovernmentTypes>(PlayerTypes, const GovernmentTypes&, int);
+
+// Linux XP2 RVA 0x204cc70
+template void Resolution::SubmitTargetAndOption<GreatPersonClassTypes>(PlayerTypes, const GreatPersonClassTypes&, int);
+
+// Linux XP2 RVA 0x204d230
+template void Resolution::SubmitTargetAndOption<GreatWorkObjectTypes>(PlayerTypes, const GreatWorkObjectTypes&, int);
+
+// Linux XP2 RVA 0x204d7f0
+template void Resolution::SubmitTargetAndOption<MinorCivBonusTypes>(PlayerTypes, const MinorCivBonusTypes&, int);
+
+// Linux XP2 RVA 0x204dd40
+template void Resolution::SubmitTargetAndOption<PlayerTypes>(PlayerTypes, const PlayerTypes&, int);
+
+// Linux XP2 RVA 0x204dfc0
+template void Resolution::SubmitTargetAndOption<PolicyTypes>(PlayerTypes, const PolicyTypes&, int);
+
+// Linux XP2 RVA 0x204e580
+template void Resolution::SubmitTargetAndOption<ProjectTypes>(PlayerTypes, const ProjectTypes&, int);
+
+// Linux XP2 RVA 0x204eb40
+template void Resolution::SubmitTargetAndOption<ReligionTypes>(PlayerTypes, const ReligionTypes&, int);
+
+// Linux XP2 RVA 0x204f100
+template void Resolution::SubmitTargetAndOption<ResourceTypes>(PlayerTypes, const ResourceTypes&, int);
+
+// Linux XP2 RVA 0x204f6c0
+template void Resolution::SubmitTargetAndOption<YieldTypes>(PlayerTypes, const YieldTypes&, int);
+
+// Linux XP2 RVA 0x204fc70
+template void Resolution::SubmitTargetAndOption<UnitPromotionClassTypes>(PlayerTypes, const UnitPromotionClassTypes&, int);
+
+// Linux XP2 RVA 0x2050260
+template void Resolution::SubmitTargetAndOption<BuildingTypes>(PlayerTypes, const BuildingTypes&, int);
+
+// Linux XP2 RVA 0x2050820
+template void Resolution::SubmitTargetAndOption<GovernorTypes>(PlayerTypes, const GovernorTypes&, int);
+
+// Linux XP2 RVA 0x2050f50
+template void Resolution::SubmitTargetAndOption<UnitOperationTypes>(PlayerTypes, const UnitOperationTypes&, int);
+
+// Linux XP2 RVA 0x2c58420
+template void Resolution::GetResolutionTargets<String::Basic>(PlayerTypes, TargetVector<String::Basic>&) const;
+
+} // namespace GameCore::Congress
