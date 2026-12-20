@@ -165,9 +165,11 @@ void TribeConversion::ConvertTribeToMinorCiv(GameCore::Barbarian::Instance* trib
     game.players.at(owner).InitializeListeners(game.effects);
     game.SetStartingEra(owner, GetCurrentEra());
     game.effects.Run(Step::player_ai, owner);
+    game.players.at(owner).InitializeAiSystems();
     game.players.at(owner).InitializeCivilization();
     PopulatePlayerStatsFromTribe(owner, tribe);
     game.effects.Run(Step::player_signal, owner);
+    game.GetSignals().player_initialized.Emit(&game.players.at(owner));
     auto* rules = game.components && game.components->rules
         ? GameCore::Rules::Players::Instance::Get(*game.components->rules) : nullptr;
     (rules ? *rules : players.rules).PlayerIntroduced(game, owner, 0xc6b5c993);

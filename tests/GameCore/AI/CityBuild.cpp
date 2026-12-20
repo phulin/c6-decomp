@@ -1819,6 +1819,7 @@ struct UnitDefinitions {
         GameCore::Context::Globals::ms_pkCurrentGame = &active;
         active.global_ai = &catalog.global_ai;
         catalog.global_ai.m_valueHorizons = {5, 21, 50, 100};
+        catalog.global_ai.m_defaultAiDiscount = 0; // Unit fixtures use undiscounted streams unless specified.
         modifiers.emplace_back();
         append(GetCivilizationLevelDefinitions()).m_CivilizationLevelTypeHash = Religion::minor_level;
         auto& district = append(GetDistrictDefinitions());
@@ -6334,6 +6335,7 @@ void buildingValues() {
     GameCore::Context::Globals::ms_pkCurrentGame = &active;
     auto& global = catalog.global_ai;
     active.global_ai = &global;
+    global.m_defaultAiDiscount = 0;
     global.m_valueHorizons = {5, 12, 50};
     auto& modifiers = global.m_buildingModifiers;
     modifiers.emplace_back();

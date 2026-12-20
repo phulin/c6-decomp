@@ -35,8 +35,10 @@ void Instance::PlayerIntroduced(Simulation::Initialization::Initializer& game, S
     if (player == -1) return;
     if (report) report(0xa4b6c9d5, reason, 0xf06a2af2, player);
     if (static_cast<Simulation::Elimination::Hash>(player) >= game.player_to_index.size() || game.player_to_index[player] == -1) return;
-    if (auto* instance = game.GetPlayer(player); instance && introduced)
-        introduced(*instance, reason);
+    if (auto* instance = game.GetPlayer(player)) {
+        game.GetSignals().player_introduced.Emit(instance, static_cast<int>(reason));
+        if (introduced) introduced(*instance, reason);
+    }
 }
 
 } // namespace GameCore::Rules::Players

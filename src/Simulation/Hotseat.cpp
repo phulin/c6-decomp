@@ -348,10 +348,12 @@ struct GameSession::Hotseat final : Services, orders::Effects {
             pending.update.configured_human = completion.owner.human;
             pending.update.automatic = decisions;
             pending.update.create = [this](const AutoDecision& definition, const PlayerDecisions& owner) {
-                NotificationRequest request;
-                if (definition.kind == DecisionType::ChooseCityProduction)
-                    request.parameters.target = target;
-                return pending.manager.Create(definition, owner, pending.update, request);
+                auto record = pending.manager.Create(definition, owner, pending.update);
+                // As in Send(type, component), set the target after the production
+                // creator and before the manager checks expiry or duplicates.
+                if (record && definition.kind == DecisionType::ChooseCityProduction)
+                    record->target = target;
+                return record;
             };
             h.managers[id] = &roster.manager;
             roster.manager.upkeep = &upkeep;

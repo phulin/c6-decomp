@@ -1308,6 +1308,40 @@ void test_game_setup() {
            {game_component, 1}, {analysis}, {ai_analyzers}}, "live component count");
 }
 
+void test_global_startup() {
+    using GameCore::Context::Globals;
+    auto* oldGame = Globals::GetGame();
+    auto* oldContext = Globals::GetContext();
+    for (bool enabled : {false, true}) {
+        Fixture f;
+        f.ai = enabled;
+        f.slot(1);
+        Test::DefinitionContext catalog(f.game);
+        catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+        GameCore::Game::Instance active;
+        Globals::ms_pkCurrentGame = &active;
+        active.global_ai = &catalog.global_ai;
+        catalog.global_ai.Initialize();
+        expect(catalog.global_ai.IsInitialized(), "prior service active");
+        f.observe = [&](Step step) {
+            if (step == initialize_map_manager)
+                expect(catalog.global_ai.IsInitialized() == enabled, "AI gate before map startup");
+        };
+        f.game.InitializeGame();
+        expect(!f.saw(uninitialize_global_ai) && !f.saw(initialize_global_ai) &&
+               f.game.GetSignals().combat_occurred.Empty() == !enabled, "bound AI replaces lifecycle hooks");
+        bool initialized = false;
+        f.game.GetSignals().player_initialized.Subscribe([&](auto* player) {
+            initialized = player == &f.game.players[1] && player->initialized;
+        });
+        f.game.InitializePlayers();
+        expect(initialized && !f.saw(wait_ai_jobs) && !f.gameplay.GetCallCount(), "participant after AI wait");
+        catalog.global_ai.Uninitialize();
+        Globals::ms_pkCurrentGame = oldGame;
+        Globals::ms_pkCurrentContext = oldContext;
+    }
+}
+
 void test_bound_game_components() {
     Fixture f;
     f.slot(1);
@@ -3538,6 +3572,7 @@ int main(int argc, char** argv) {
         test_player_reset();
         test_player_parameters();
         test_game_setup();
+        test_global_startup();
         test_operation_registration();
         test_bound_game_components();
         test_roster_queries();

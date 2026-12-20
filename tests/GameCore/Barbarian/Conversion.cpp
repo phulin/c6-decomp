@@ -1,3 +1,7 @@
+#include "DefinitionContext.hpp"
+#include "GameCore/AI/Espionage.hpp"
+#include "GameCore/AI/Governors.hpp"
+#include "GameCore/AI/Religious.hpp"
 #include "Simulation/Religion/Types.hpp"
 #include "PlotRows.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -724,6 +728,45 @@ void convert() {
     f.unchanged_rng();
 }
 
+void convertedPlayerAi() {
+    using GameCore::Context::Globals;
+    auto* oldContext = Globals::GetContext();
+    auto* oldGame = Globals::GetGame();
+    Fixture f;
+    Test::DefinitionContext context(f.game);
+    context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    GameCore::Game::Instance active;
+    Globals::ms_pkCurrentGame = &active;
+    auto& ai = context.global_ai;
+    active.global_ai = &ai;
+    ai.Initialize();
+    auto& actor = f.game.players[minor];
+    auto& tribe = f.manager.tribes.front();
+    std::string order;
+    f.game.GetSignals().player_initialized.Subscribe([&](auto* player) {
+        const auto* governors = GameCore::AI::Governors::Find(actor);
+        check(player == &actor && governors && governors->boundTo(actor) && f.minor_stats &&
+              ai.GetEspionageManager().empty() && ai.GetReligiousManager().empty(),
+              "AI startup and stats precede player initialization signal");
+        order += 'S';
+    });
+    f.game.GetSignals().player_introduced.Subscribe([&](const auto* player, int reason) {
+        const GameCore::PlayerTypes owner{minor};
+        check(player == &actor && unsigned(reason) == 0xc6b5c993 && tribe.alive &&
+              ai.GetEspionageManager().GetEspionageAi(owner).GetOwner() == owner &&
+              ai.GetReligiousManager().GetReligiousAi(owner).GetOwner() == owner,
+              "introduction binds both AI managers before clan removal");
+        order += 'I';
+    });
+    f.conversion.ConvertTribeToMinorCiv(&tribe);
+    check(order == "SI" && !tribe.alive, "converted player lifecycle");
+    ai.Uninitialize();
+    check(ai.GetEspionageManager().empty() && ai.GetReligiousManager().empty(), "converted AI releases");
+    f.unchanged_rng();
+    Globals::ms_pkCurrentGame = oldGame;
+    Globals::ms_pkCurrentContext = oldContext;
+}
+
 void failed_founding() {
     Fixture f;
     f.cities.center_district = -1;
@@ -840,6 +883,7 @@ int main() {
     claims();
     rejections();
     convert();
+    convertedPlayerAi();
     failed_founding();
     activation();
     turn_binding();
