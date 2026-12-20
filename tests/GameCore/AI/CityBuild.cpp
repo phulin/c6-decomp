@@ -196,6 +196,20 @@
 #include "GameCore/Definition/AppealHousingChange.hpp"
 #include "HealingFixture.hpp"
 #include "GameCore/AI/PlotImprovementTypeRequirement.hpp"
+#include "GameCore/AI/AlwaysMetRequirement.hpp"
+#include "GameCore/AI/CityHasPantheonRequirement.hpp"
+#include "GameCore/AI/CityHasReligionRequirement.hpp"
+#include "GameCore/AI/CityIsOwnerCapitalContinentRequirement.hpp"
+#include "GameCore/AI/DeclaredFriendRequirement.hpp"
+#include "GameCore/AI/HadFriendlyMeetingRequirement.hpp"
+#include "GameCore/AI/HasDelegationRequirement.hpp"
+#include "GameCore/AI/HasDenouncedRequirement.hpp"
+#include "GameCore/AI/NeverMetRequirement.hpp"
+#include "GameCore/AI/OpponentIsBarbarianRequirement.hpp"
+#include "GameCore/AI/PlayerHasPantheonRequirement.hpp"
+#include "GameCore/AI/PlayerInGoldenAgeRequirement.hpp"
+#include "GameCore/AI/PlayerIsMinorCivRequirement.hpp"
+#include "GameCore/AI/PlayerIsReligionFounderRequirement.hpp"
 #include "GameCore/AI/PlotDistrictTypeRequirement.hpp"
 #include "GameCore/AI/NearCultureBorderRequirement.hpp"
 #include "GameCore/AI/PlotAdjacentToResourceRequirement.hpp"
@@ -1119,7 +1133,7 @@ void populationRequirements(GameEffects::RequirementSystem& system, GameCore::AI
     add("ZERO", 0, false);
     system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>("UNKNOWN", 17));
     system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
-        "DELEGATION", MakeHash("REQUIREMENT_DELEGATION")));
+        "MET", MakeHash("REQUIREMENT_MET")));
     auto make = [&](const char* mode, std::vector<std::string> ids) {
         GameEffects::RequirementSetDefinitionReference definition =
             std::make_shared<GameEffects::SimpleRequirementSetDefinition>(std::move(ids), "SET", MakeHash(mode));
@@ -1290,7 +1304,7 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
         initialize("ABOVE_SET", "ABOVE", modifiers[0].emplace_back());
         ModifierAnalyzer unsupported;
         bool guarded = false;
-        try { initialize("UNSUPPORTED_SET", "DELEGATION", unsupported); }
+        try { initialize("UNSUPPORTED_SET", "MET", unsupported); }
         catch (const std::logic_error&) { guarded = true; }
         check(guarded && !GameEffectAnalyzer::SupportsImprovementModifier(unsupported),
               "unrecovered analyzers cannot silently pass subject preflight");
@@ -12186,6 +12200,183 @@ void resourceAndBorderRequirements() {
     rules.defs.catalog.game.map_instance = f.game.map_instance = nullptr;
 }
 
+void settledRequirements() {
+    using namespace GameCore::AI;
+    using GameCore::PlayerTypes;
+    using GameCore::ReligionTypes;
+    using GameCore::Utilities::MakeHash;
+    constexpr auto type = "MODIFIER_PLAYER_DISTRICT_ADJUST_BASE_YIELD_CHANGE";
+    YieldModifierRules rules({{"COLLECTION_OWNER", "EFFECT_ADJUST_DISTRICT_BASE_YIELD_CHANGE", type}});
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    owner.roster = &f.roster;
+    f.game.turn_state(0).valid = true;
+    auto& global = rules.defs.catalog.game;
+    global.map_instance = &city.map;
+    for (int id : {0, 1}) {
+        global.turn_state(id).valid = true;
+        global.players[id].game = &global;
+        global.players[id].id = id;
+    }
+    global.players[0].roster = &f.roster;
+    global.players[0].city_order = owner.city_order;
+
+    GameModifierAnalysis analysis;
+    analysis.Plot = city.map.BorrowPlot(f.map.GetPlotIndex(13, 8));
+    AiMapChanges changes;
+    auto& system = rules.effects->GetRequirementSystem();
+    const auto exercise = [&](const GameRequirementAnalysis& test, const char* name, auto cases) {
+        check(!test.InitializeData({}, {}) && !test.clone(nullptr), name);
+        system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(name, MakeHash(name)));
+        const auto set = std::string(name) + "_SET";
+        system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+            std::vector<std::string>{name}, set, MakeHash("REQUIREMENTSET_TEST_ALL")));
+        ModifierAnalyzer row;
+        check(!rules.initialize(row, name, type, "0", "YIELD_GOLD", set.c_str()) && !row.EffectAnalyzerData,
+              "zero effect rejected independently of stateless requirement");
+        check(rules.initialize(row, name, type, "4", "YIELD_GOLD", set.c_str()) &&
+              row.SubjectRequirementHash == MakeHash(set.c_str()), name);
+        cases([&](bool expected) {
+            analysis.ExpectedBonusValue = 17;
+            analysis.ExpectedTurnsToMeet = 3;
+            check(test.MeetsRequirement(analysis, nullptr, changes) == expected &&
+                  analysis.ExpectedBonusValue == 17 && analysis.ExpectedTurnsToMeet == 3, name);
+            check(GameEffectAnalyzer::AnalyzeModifier(analysis, row, changes) &&
+                  analysis.ExpectedBonusValue == (expected ? 4 : 0) && !analysis.ExpectedTurnsToMeet, name);
+        });
+    };
+    exercise(AlwaysMetRequirement{}, "REQUIREMENT_ALWAYS_MET", [](auto expect) { expect(true); });
+    exercise(NeverMetRequirement{}, "REQUIREMENT_NEVER_MET", [](auto expect) { expect(false); });
+    exercise(CityHasReligionRequirement{}, "REQUIREMENT_CITY_FOLLOWS_RELIGION", [&](auto expect) {
+        expect(false);
+        analysis.City = &f.record;
+        expect(true);
+        analysis.Religion = ReligionTypes{2};
+        expect(false);
+        f.record.faith.SetMajorityReligion(2);
+        expect(true);
+    });
+    exercise(CityHasPantheonRequirement{}, "REQUIREMENT_CITY_FOLLOWS_PANTHEON", [&](auto expect) {
+        expect(false);
+        analysis.Player = &global.players[1];
+        expect(false);
+        analysis.Player = &owner;
+        expect(true);
+    });
+    analysis.Player = nullptr;
+    exercise(CityIsOwnerCapitalContinentRequirement{}, "REQUIREMENT_CITY_IS_OWNER_CAPITAL_CONTINENT", [&](auto expect) {
+        f.cities.players[0].SetHomeContinent(4);
+        auto& tile = f.rules.plots.at(f.local.center);
+        tile.continent = 3;
+        expect(true);
+        f.record.identity.capital = true;
+        expect(false);
+        tile.continent = 4;
+        expect(true);
+        analysis.City = nullptr;
+        expect(false);
+    });
+    exercise(OpponentIsBarbarianRequirement{}, "REQUIREMENT_OPPONENT_IS_BARBARIAN", [&](auto expect) {
+        expect(true);
+        analysis.Opponent = PlayerTypes{1};
+        rules.defs.catalog.config.slots[1].level = init::major;
+        expect(false);
+        rules.defs.catalog.config.slots[1].level = init::barbarian;
+        expect(true);
+    });
+    exercise(PlayerHasPantheonRequirement{}, "REQUIREMENT_PLAYER_HAS_PANTHEON", [&](auto expect) {
+        expect(false);
+        analysis.Player = &owner;
+        expect(false);
+        analysis.Opponent = PlayerTypes{0};
+        expect(true);
+    });
+    exercise(PlayerIsMinorCivRequirement{}, "REQUIREMENT_PLAYER_IS_MINOR", [&](auto expect) {
+        expect(true);
+        for (auto level : {init::major, init::barbarian, init::free_cities}) {
+            f.config.slots[0].level = level;
+            expect(level == init::free_cities);
+        }
+        f.config.slots[0].level = Religion::minor_level;
+    });
+
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    Components::Context context;
+    Components::Game registry{context, {}};
+    registry.AddComponent(std::make_unique<GameCore::Game::Eras>(f.game, people, f.techs, f.culture, scores), "GameEras");
+    registry.eras_index = 0;
+    registry.AddComponent(std::make_unique<GameCore::Game::Religion>(f.map, f), "GameReligion");
+    registry.religion_index = 1;
+    rules.defs.active.components = f.game.components = &registry;
+    exercise(PlayerInGoldenAgeRequirement{}, "REQUIREMENT_PLAYER_HAS_GOLDEN_AGE", [&](auto expect) {
+        auto& eras = *GameCore::Game::Eras::Edit(registry);
+        eras.golden.assign(1, false);
+        expect(false);
+        eras.golden.at(0) = true;
+        expect(true);
+    });
+    exercise(PlayerIsReligionFounderRequirement{}, "REQUIREMENT_PLAYER_IS_RELIGION_FOUNDER", [&](auto expect) {
+        analysis.Player = nullptr;
+        analysis.Religion = ReligionTypes{-1};
+        expect(true);
+        analysis.Religion = ReligionTypes{2};
+        expect(false);
+        analysis.Player = &owner;
+        auto& rows = GameCore::Game::Religion::Edit(registry)->religions.Edit();
+        rows.push_back({.type = 2, .founder = 1});
+        expect(false);
+        rows.push_back({.type = 3, .founder = 0});
+        expect(false);
+        analysis.Religion = ReligionTypes{3};
+        expect(true);
+    });
+
+    GameCore::Game::DiplomaticRelations relations{2};
+    GameCore::Player::Diplomacy participants[2];
+    for (int id : {0, 1}) {
+        participants[id].player = id;
+        relations.players[id] = &participants[id];
+    }
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{f.game, relations, sessions, 0};
+    Deals::Context deals;
+    Diplomacy::WarContext wars{deals};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState diplomacy{contacts, proposals};
+    f.game.player_lifecycle.diplomacy = &diplomacy;
+    const auto bilateral = [&](const GameRequirementAnalysis& test, const char* name, auto change) {
+        exercise(test, name, [&](auto expect) {
+            analysis.Opponent = PlayerTypes{-1};
+            expect(false);
+            analysis.Opponent = PlayerTypes{1};
+            expect(false);
+            change(true);
+            expect(true);
+            analysis.Player = nullptr;
+            expect(false);
+            analysis.Player = &owner;
+            change(false);
+            expect(false);
+        });
+    };
+    bilateral(DeclaredFriendRequirement{}, "REQUIREMENT_DECLARED_FRIEND",
+              [&](bool value) { relations.SetHasDeclaredFriendship(0, 1, value, 1); });
+    bilateral(HadFriendlyMeetingRequirement{}, "REQUIREMENT_HAD_FRIENDLY_MEETING",
+              [&](bool value) { participants[0].SetHadFriendlyMeeting(1, value); });
+    bilateral(HasDelegationRequirement{}, "REQUIREMENT_DELEGATION",
+              [&](bool value) { participants[0].delegation[1] = value; });
+    bilateral(HasDenouncedRequirement{}, "REQUIREMENT_DENOUNCED",
+              [&](bool value) { participants[0].denounced_turn[1] = value ? 0 : -1; });
+    check(changes.empty() && !f.gameplay.calls, "requirements preserve map proposals and gameplay RNG");
+    f.game.player_lifecycle.diplomacy = nullptr;
+    rules.defs.active.components = f.game.components = nullptr;
+    global.map_instance = nullptr;
+    global.players[0].roster = nullptr;
+}
+
 void plotYieldRequirements() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -12900,15 +13091,22 @@ void districtScoreModifiers() {
         row->id = id;
         row->type = MakeHash(type);
         row->subject_set = subject;
-        row->arguments.emplace_back("Amount", "1");
+        if (std::string_view(id) == "ROYAL_NAVY_DOCKYARD_GOLD_FROM_FOREIGN_CONTINENT") {
+            row->arguments.emplace_back("Amount", "2");
+            row->arguments.emplace_back("YieldType", "YIELD_GOLD");
+        } else {
+            row->arguments.emplace_back("Amount", "1");
+        }
         rules.effects->GetModifierSystem().AddModifierDefinition(row);
     };
     add("HARBOR_AMENITY", amenityType, "DISTRICT_IS_HARBOR");
     add("GOVERNMENT_IDENTITY_PER_TURN_MODIFIER", "MODIFIER_SINGLE_CITY_ADJUST_IDENTITY_PER_TURN");
     defs.append(GetBuildingDefinitions()).SetBuildingType("BUILDING_MACHU_PICCHU");
     add("MACHUPICCHU_THEATER_PLAINSMOUNTAIN_CULTURE", "MODIFIER_PLAYER_CITIES_TERRAIN_ADJACENCY");
-    system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
-        "REQUIRES_CITY_IS_NOT_OWNER_CAPITAL_CONTINENT", MakeHash("REQUIREMENT_CITY_IS_OWNER_CAPITAL_CONTINENT")));
+    auto foreign = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "REQUIRES_CITY_IS_NOT_OWNER_CAPITAL_CONTINENT", MakeHash("REQUIREMENT_CITY_IS_OWNER_CAPITAL_CONTINENT"));
+    foreign->inverse = true;
+    system.AddRequirementDefinition(foreign);
     system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
         std::vector<std::string>{"REQUIRES_CITY_IS_NOT_OWNER_CAPITAL_CONTINENT"},
         "DOCKYARD_FOREIGN_CONTINENT_REQUIREMENTS", MakeHash("REQUIREMENTSET_TEST_ALL")));
@@ -12953,8 +13151,32 @@ void districtScoreModifiers() {
           "pending Machu Picchu terrain effect cannot score as a missing native handler");
     const int noAlternatives[]{0, -1};
     f.zone_player.build_districts = noAlternatives;
-    check(ValueManager::Value(GameCore::DistrictTypes{2}, {}, 2, 12, &plot, f.record, changes).raw == invalid_value &&
-          changes.empty(), "pending Dockyard requirement rejects just this bid before placement");
+    auto& game = defs.catalog.game;
+    game.map_instance = &city.map;
+    game.turn_state(0).valid = true;
+    game.players[0].roster = &f.roster;
+    game.players[0].city_order = f.game.players[0].city_order;
+    f.record.identity.capital = true;
+    f.cities.players[0].SetHomeContinent(1);
+    auto& centerTile = f.rules.plots.at(f.local.center);
+    centerTile.continent = 1;
+    const auto dockyard = [&] {
+        changes.clear();
+        return ValueManager::Value(GameCore::DistrictTypes{2}, {}, 2, 12, &plot, f.record, changes).raw;
+    };
+    GameModifierAnalysis placement;
+    placement.City = &f.record;
+    placement.Plot = &plot;
+    check(dockyard() == 20 * 256 && changes.size() == 1 &&
+          !ValueManager::ModifierValue(placement, districts[2], changes).raw, "home Dockyard earns no foreign gold");
+    centerTile.continent = 2;
+    check(dockyard() == 20 * 256 && changes.size() == 1 &&
+          ValueManager::ModifierValue(placement, districts[2], changes).raw == 256,
+          "foreign Dockyard earns two gold only with a plot, district bids supply just the type");
+    changes.clear();
+    f.record.identity.capital = false;
+    game.players[0].roster = nullptr;
+    game.map_instance = nullptr;
     check(ValueManager::Value(GameCore::DistrictTypes{3}, {}, 2, 12, &plot, f.record, changes).raw == 20 * 256 &&
           changes.size() == 1, "absent Government Plaza identity analyzer contributes nothing");
     check(ValueManager::Value(GameCore::ImprovementTypes{0}, {}, 2, 12, &plot, f.record, changes).raw == 25 * 256 &&
@@ -17004,6 +17226,7 @@ int main(int argc, char** argv) {
     defensiveImprovementBids();
     adjacentImprovementBids();
     powerPlotValuation();
+    settledRequirements();
     plotYieldRequirements();
     resourceAndBorderRequirements();
     districtIncome();

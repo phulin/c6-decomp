@@ -1,36 +1,22 @@
 #include "GameCore/AI/HadFriendlyMeetingRequirement.hpp"
 
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x20ef300
-GameCore::AI::GameRequirementAnalysis::DataPtr HadFriendlyMeetingRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
-    /* XP2 assembly
-    0x20ef300: xor    eax,eax
-    0x20ef302: ret
-    */
-    xp2::unimplemented(0x20ef300);
+// Linux XP2 RVA 0x20ef300
+GameRequirementAnalysis::DataPtr HadFriendlyMeetingRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
 }
 
-// XP2 pending 0x20ef310
-bool HadFriendlyMeetingRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
-    /* XP2 assembly
-    0x20ef310: push   rbx
-    0x20ef311: mov    rbx,rsi
-    0x20ef314: mov    rdi,QWORD PTR [rbx+0x80]
-    0x20ef31b: test   rdi,rdi
-    0x20ef31e: je     20ef337
-    0x20ef320: cmp    DWORD PTR [rbx+0x40],0xffffffff
-    0x20ef324: je     20ef337
-    0x20ef326: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x20ef32b: mov    esi,DWORD PTR [rbx+0x40]
-    0x20ef32e: mov    rdi,rax
-    0x20ef331: pop    rbx
-    0x20ef332: jmp    1ef8140 <GameCore::Player::Diplomacy::HadFriendlyMeeting(GameCore::PlayerTypes) const@plt>
-    0x20ef337: xor    eax,eax
-    0x20ef339: pop    rbx
-    0x20ef33a: ret
-    */
-    xp2::unimplemented(0x20ef310);
+// Linux XP2 RVA 0x20ef310
+bool HadFriendlyMeetingRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) return false;
+    const auto* diplomacy = analysis.Player->GetDiplomacy();
+    return diplomacy && diplomacy->HadFriendlyMeeting(int(analysis.Opponent));
 }
 
 } // namespace GameCore::AI

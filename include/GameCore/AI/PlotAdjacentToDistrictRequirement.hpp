@@ -6,8 +6,8 @@
 namespace GameCore::AI {
 
 class PlotAdjacentToDistrictRequirement : public GameCore::AI::GameRequirementAnalysis {
+    struct AdjacentDistrictData;
 public:
-    class AdjacentDistrictData;
     // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
     DataPtr InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList& newArguments) const override;
     // DWARF: virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
@@ -16,8 +16,7 @@ public:
     DataPtr clone(DataPtr data) const override;
 };
 
-class PlotAdjacentToDistrictRequirement::AdjacentDistrictData : public GameCore::AI::GameRequirementAnalysis::AnalysisData {
-public:
+struct PlotAdjacentToDistrictRequirement::AdjacentDistrictData : public GameCore::AI::GameRequirementAnalysis::AnalysisData {
     AdjacentDistrictData();
     ~AdjacentDistrictData() override;
     GameCore::DistrictTypes m_district;  // 0x8

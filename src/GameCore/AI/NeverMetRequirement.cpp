@@ -2,22 +2,15 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x20f3870
-GameCore::AI::GameRequirementAnalysis::DataPtr NeverMetRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
-    /* XP2 assembly
-    0x20f3870: xor    eax,eax
-    0x20f3872: ret
-    */
-    xp2::unimplemented(0x20f3870);
+// Linux XP2 RVA 0x20f3870
+GameRequirementAnalysis::DataPtr NeverMetRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
 }
 
-// XP2 pending 0x20f3880
-bool NeverMetRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
-    /* XP2 assembly
-    0x20f3880: xor    eax,eax
-    0x20f3882: ret
-    */
-    xp2::unimplemented(0x20f3880);
+// Linux XP2 RVA 0x20f3880
+bool NeverMetRequirement::MeetsRequirement(GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
+    return false;
 }
 
 } // namespace GameCore::AI
