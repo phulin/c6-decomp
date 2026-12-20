@@ -1,0 +1,71 @@
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "AutoVariableString.hpp"
+#include "FAutoArchive.hpp"
+#include "FAutoVariableBase.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Operation/OperationEvaluator.hpp"
+#include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/AI/Operation/OperationsListReader.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/TargetType.hpp"
+#include "GameCore/Definition/UnitAiType.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "RecycledIDContainer.hpp"
+#include "String/Basic.hpp"
+
+namespace GameCore::AI::Operation {
+
+// Linux XP2 RVA 0x214ee60
+void Operation::SetIsEmergency(bool emergency) {
+    m_isEmergency.edit() = emergency;
+}
+
+// Linux XP2 RVA 0x214f3a0
+void Operation::SetEnemyPlayer(GameCore::PlayerTypes player) {
+    m_target.edit().Enemy = player;
+}
+
+// Linux XP2 RVA 0x214f3c0
+void Operation::ForceReadiness() {
+    m_forceReady.edit() = true;
+}
+
+// Linux XP2 RVA 0x214f610
+FAutoArchive & Operation::GetAutoArchive() {
+    return m_syncArchive;
+}
+
+// Linux XP2 RVA 0x2162060
+Operation::~Operation() {
+    Uninitialize();
+}
+
+// Linux XP2 RVA 0x26e6170
+void Operation::ForceTargetSwitch() {
+    m_forceTargetSwitch.edit() = true;
+}
+
+// Linux XP2 RVA 0x2702ea0
+const GameCore::Player::Instance * Operation::GetOwner() const {
+    return m_player;
+}
+
+// Linux XP2 RVA 0x2702eb0
+void Operation::SetWarReady(bool ready) {
+    m_warReady.edit() = ready;
+}
+
+} // namespace GameCore::AI::Operation

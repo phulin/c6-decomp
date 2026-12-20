@@ -1,0 +1,56 @@
+#include "GameCore/Definition/NamedVolcano.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x2240d00
+void GameCore::Definition::NamedVolcano::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x229a580
+int32 GameCore::Definition::NamedVolcano::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22ed170
+void GameCore::Definition::NamedVolcano::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x22ed6a0
+uint32 GameCore::Definition::NamedVolcano::GetTypeHash() const {
+    return m_NamedVolcanoTypeHash;
+}
+
+// Linux XP2 RVA 0x2907600
+uint32 GameCore::Definition::NamedVolcano::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2204520
+void NamedVolcano::SetName(const char * name) {
+    m_Name = name ? name : "";
+}
+
+// Linux XP2 RVA 0x2204540
+void NamedVolcano::SetNamedVolcanoType(const char * namedVolcanoType) {
+    m_NamedVolcanoType = namedVolcanoType ? namedVolcanoType : "";
+    m_NamedVolcanoTypeHash = namedVolcanoType ? GameCore::Utilities::MakeHash(namedVolcanoType) : 0;
+}
+
+// Linux XP2 RVA 0x231d2d0
+void NamedVolcano::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231d300
+const char * NamedVolcano::GetTypeName() const {
+    return m_NamedVolcanoType.c_str();
+}
+
+// Linux XP2 RVA 0x295dee0
+const char * NamedVolcano::GetName() const { return m_Name.c_str(); }
+
+} // namespace GameCore::Definition

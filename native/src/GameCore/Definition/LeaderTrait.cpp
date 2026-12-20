@@ -1,0 +1,29 @@
+#include "GameCore/Definition/LeaderTrait.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+
+// Linux XP2 RVA 0x223e0a0
+void GameCore::Definition::LeaderTrait::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22e32a0
+void GameCore::Definition::LeaderTrait::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22016b0
+void LeaderTrait::SetLeaderType(const char * leaderType) {
+    m_LeaderType = leaderType ? leaderType : "";
+}
+
+// Linux XP2 RVA 0x22016d0
+void LeaderTrait::SetTraitType(const char * traitType) {
+    m_TraitType = traitType ? traitType : "";
+}
+
+// Linux XP2 RVA 0x231cd50
+void LeaderTrait::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

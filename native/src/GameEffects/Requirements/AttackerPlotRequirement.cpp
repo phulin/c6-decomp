@@ -1,0 +1,33 @@
+#include "GameEffects/Requirements/AttackerPlotRequirement.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Modifiers/DynamicModifier.hpp"
+#include "GameEffects/ProposedCombat.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x2374b10
+GameEffects::RequirementState AttackerPlotRequirement::Test() {
+    const auto* plot = GetPlot();
+    return plot ? TestPlot(plot) : GameEffects::RequirementState::NotMet;
+}
+
+} // namespace GameEffects::Requirements

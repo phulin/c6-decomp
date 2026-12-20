@@ -1,0 +1,21 @@
+#include "GameEffects/Effects/AlliancePlayerCultureSharingWithAlly.hpp"
+#include "GameCore/City/Culture.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23aa1d0
+const char * AlliancePlayerCultureSharingWithAlly::GetTypeName() { return "EFFECT_ALLIANCE_CULTURE_SHARING"; }
+
+// Linux XP2 RVA 0x23aa1e0
+void AlliancePlayerCultureSharingWithAlly::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

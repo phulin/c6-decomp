@@ -1,0 +1,27 @@
+#include "GameEffects/Requirements/PlayerFavorLead.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Culture.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x23f2af0
+const char * PlayerFavorLead::GetTypeName() { return "REQUIREMENT_PLAYER_FAVOR_LEAD"; }
+
+// Linux XP2 RVA 0x23f2b00
+void PlayerFavorLead::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Requirements

@@ -1,0 +1,34 @@
+#include "GameCore/Definition/PolicyModifier.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+
+// Linux XP2 RVA 0x2241c10
+void GameCore::Definition::PolicyModifier::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x229a7e0
+int32 GameCore::Definition::PolicyModifier::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22f0b30
+void GameCore::Definition::PolicyModifier::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2205730
+void PolicyModifier::SetModifierId(const char * modifierId) {
+    m_ModifierId = modifierId ? modifierId : "";
+}
+
+// Linux XP2 RVA 0x2205750
+void PolicyModifier::SetPolicyType(const char * policyType) {
+    m_PolicyType = policyType ? policyType : "";
+}
+
+// Linux XP2 RVA 0x231d520
+void PolicyModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

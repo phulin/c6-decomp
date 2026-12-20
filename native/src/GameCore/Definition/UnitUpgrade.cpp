@@ -1,0 +1,49 @@
+#include "GameCore/Definition/UnitUpgrade.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x2276da0
+void GameCore::Definition::UnitUpgrade::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x2316d60
+void GameCore::Definition::UnitUpgrade::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x2323c80
+int32 GameCore::Definition::UnitUpgrade::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21d5610
+const GameCore::Definition::Unit * UnitUpgrade::GetUnitReference() const { return m_UnitReference; }
+
+// Linux XP2 RVA 0x221e250
+void UnitUpgrade::SetUnit(const char * unit) {
+    m_Unit = unit ? unit : "";
+    m_UnitHash = unit ? GameCore::Utilities::MakeHash(unit) : 0;
+}
+
+// Linux XP2 RVA 0x221e290
+void UnitUpgrade::SetUpgradeUnit(const char * upgradeUnit) {
+    m_UpgradeUnit = upgradeUnit ? upgradeUnit : "";
+}
+
+// Linux XP2 RVA 0x231f230
+void UnitUpgrade::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2325720
+void UnitUpgrade::SetUnitReference(const GameCore::Definition::Unit * unitReference) { m_UnitReference = unitReference; }
+
+// Linux XP2 RVA 0x2325750
+void UnitUpgrade::SetUpgradeUnitReference(const GameCore::Definition::Unit * upgradeUnitReference) { m_UpgradeUnitReference = upgradeUnitReference; }
+
+// Linux XP2 RVA 0x285fa30
+const GameCore::Definition::Unit * UnitUpgrade::GetUpgradeUnitReference() const { return m_UpgradeUnitReference; }
+
+} // namespace GameCore::Definition

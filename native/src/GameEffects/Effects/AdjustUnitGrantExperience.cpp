@@ -1,0 +1,29 @@
+#include "GameEffects/Effects/AdjustUnitGrantExperience.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Player/Goody_Hut.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x2357ce0
+bool GameEffects::Effects::AdjustUnitGrantExperience::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2357bb0
+const char * AdjustUnitGrantExperience::GetTypeName() { return "EFFECT_ADJUST_UNIT_GRANT_EXPERIENCE"; }
+
+// Linux XP2 RVA 0x2357bc0
+void AdjustUnitGrantExperience::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

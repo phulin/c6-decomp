@@ -1,0 +1,31 @@
+#include "GameCore/Definition/District_XP2CollectionBuilder.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f5c20
+GameCore::Definition::District_XP2 * District_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
+    auto row = std::make_unique<District_XP2>();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetAttackRange(query->GetInt(1));
+    row->SetIsCanal(query->GetBool(2));
+    row->SetDistrictType(query->GetText(3));
+    row->SetIsOnePerRiver(query->GetBool(4));
+    row->SetIsPreventsDrought(query->GetBool(5));
+    row->SetIsPreventsFloods(query->GetBool(6));
+    return row.release();
+}
+
+// Linux XP2 RVA 0x21f5d30
+const char * District_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Districts_XP2";
+}
+
+// Linux XP2 RVA 0x21f5d40
+const char * District_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AttackRange, Canal, DistrictType, OnePerRiver, PreventsDrought, PreventsFloods FROM "
+           "Districts_XP2 ORDER BY rowid";
+}
+
+} // namespace GameCore::Definition

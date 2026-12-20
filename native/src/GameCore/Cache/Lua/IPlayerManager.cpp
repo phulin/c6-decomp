@@ -1,0 +1,35 @@
+#include "GameCore/Cache/Lua/IPlayerManager.hpp"
+#include "GameCore/Cache/Player/Manager.hpp"
+#include "lua_State.hpp"
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a59c0
+void IPlayerManager::RegisterMembers(lua_State * L) {
+    RegisterMethod(L, lGetWasEverAliveCount, "GetWasEverAliveCount");
+    RegisterMethod(L, lGetAliveMajorsCount, "GetAliveMajorsCount");
+    RegisterMethod(L, lGetWasEverAliveMajorsCount, "GetWasEverAliveMajorsCount");
+    RegisterMethod(L, lGetAliveMinorsCount, "GetAliveMinorsCount");
+    RegisterMethod(L, lGetAliveBarbariansCount, "GetAliveBarbariansCount");
+    RegisterMethod(L, lIsAlive, "IsAlive");
+    RegisterMethod(L, lIsValid, "IsValid");
+    RegisterMethod(L, lIsMajor, "IsMajor");
+    RegisterMethod(L, lIsBarbarian, "IsBarbarian");
+    RegisterMethod(L, lGetAlive, "GetAlive");
+    RegisterMethod(L, lGetAliveIDs, "GetAliveIDs");
+    RegisterMethod(L, lGetWasEverAlive, "GetWasEverAlive");
+    RegisterMethod(L, lGetWasEverAliveIDs, "GetWasEverAliveIDs");
+    RegisterMethod(L, lGetAliveMajors, "GetAliveMajors");
+    RegisterMethod(L, lGetAliveMajorIDs, "GetAliveMajorIDs");
+    RegisterMethod(L, lGetWasEverAliveMajors, "GetWasEverAliveMajors");
+    RegisterMethod(L, lGetWasEverAliveMajorIDs, "GetWasEverAliveMajorIDs");
+    RegisterMethod(L, lGetAliveMinors, "GetAliveMinors");
+    RegisterMethod(L, lGetAliveMinorIDs, "GetAliveMinorIDs");
+    RegisterMethod(L, lGetAliveBarbarians, "GetAliveBarbarians");
+    RegisterMethod(L, lGetAliveBarbarianIDs, "GetAliveBarbarianIDs");
+}
+
+// Linux XP2 RVA 0x27a66b0
+const char * IPlayerManager::GetInstanceName() { return "PlayerManager"; }
+
+} // namespace GameCore::Cache::Lua

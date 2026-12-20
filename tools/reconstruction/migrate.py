@@ -1,0 +1,266 @@
+"""Transfer audited XP2 definitions and record Clang 6 diagnostics for rejected bodies."""
+import argparse
+from bisect import bisect_right
+from collections import Counter, defaultdict
+from functools import lru_cache
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from check import ROOT, update
+from generate import IDENT, Spellings
+from port import rows
+
+BASE = ROOT / "target/reconstruction"
+TAG = re.compile(r"// Linux XP2 RVA (0x[0-9a-f]+)")
+DIAGNOSTIC = re.compile(r"^(.*\.cpp):(\d+):\d+: (?:(?:fatal )?error: |warning: |note: in instantiation of )(.*)$")
+INCLUDE = re.compile(r'^#include "([^"]+\.hpp)"', re.M)
+
+
+@lru_cache(maxsize=512)
+def contents(path):
+    return path.read_bytes()
+
+
+def reserved(root):
+    return {rva for f in root.rglob("*") if f.suffix in (".inl", ".cpp", ".hpp")
+            for rva in TAG.findall(f.read_text())}
+
+
+def definition(row, spell, header):
+    """Use the native signature and source parameter names referenced in the body."""
+    a, = row["ast"]
+    m = row["native"]
+    name, owner, rva = m["name"], row["owner"], row["rva"]
+    if a["operation"] or a["simulation"] or a["body_simulation"]:
+        return None
+    if a["variadic"] or a["ref"] or a["volatile"] or a["kind"] not in ("method", "ctor", "dtor"):
+        return None
+    if not IDENT.fullmatch(owner) or not re.fullmatch(r"~?\w+", name):
+        return None
+    if not m.get("linkage") or m.get("artificial") or not a["body_start_byte"]:
+        return None
+    if a["file"].split("/")[0] not in {"src", "include"} or a["rva"] != int(rva, 16):
+        return None
+    source = contents(ROOT / a["file"])
+    begin, start, end = a["start_byte"], a["body_start_byte"], a["body_end_byte"]
+    if not (0 <= begin < start < end == a["end_byte"] <= len(source)):
+        return None
+    if rva not in TAG.findall(source[max(0, begin-320):begin].decode(errors="replace")):
+        return None
+    body = source[start:end].decode()
+    if not body.startswith("{") or not body.endswith("}") or re.search(r"#|\bSimulation\b|std::destroying_delete_t", body):
+        return None
+    if a["kind"] == "ctor":
+        prefix = source[begin:start].decode()
+        initializer = re.search(r"(?<!:):(?!:)", prefix)
+        if initializer:
+            body = "\n    " + prefix[initializer.start():].strip() + " " + body
+    if any(re.search(r"\[|\(\*", p["type"]) for p in m["params"]):
+        return None
+    args = ", ".join((spell(p["type"]) + " " + q["name"]).strip()
+                     for p, q in zip(m["params"], a["params"], strict=True))
+    result = spell(m["type"]) + " " if m["type"] else ""
+    ns = header.rpartition("/")[0].replace("/", "::")
+    relative = owner.removeprefix(ns + "::")
+    sig = f"{result}{relative}::{name}({args})" + (" const" if m["const"] else "")
+    declaration = contents(BASE / "generated/include" / header).decode()
+    for field in re.findall(r"GameCore::Optional<[^;]+> (m_\w+);", declaration):
+        body = body.replace(field + ".reset()", field + ".Clear()")
+        body = body.replace(field + "->c_str()", field + ".Get().c_str()")
+    body = body.replace("Database::Null", "Database::ColumnTypes::COLTYPE_NULL")
+    return sig + ("" if body.startswith("\n") else " ") + body
+
+
+def collect(audit, tree, ports):
+    manual = reserved(ROOT / "native/src")
+    headers = {r["header"] for r in rows(tree / "declarations.jsonl")}
+    homes = {r["name"]: r["header"] for r in rows(tree / "coverage.jsonl") if r["header"]}
+    spell = Spellings(list(rows(BASE / "aliases.jsonl")))
+    candidates = {}
+    for r in rows(ports / "ports.jsonl"):
+        if r["status"] != "staged" or r["rva"] in manual:
+            continue
+        path = ports / r["output"]
+        body = contents(path).decode().split("// Linux XP2 RVA " + r["rva"] + "\n", 1)[1].split("\n// Linux XP2 RVA ", 1)[0]
+        candidates[r["rva"]] = dict(r, body=body.strip(), evidence="instructions",
+                                    header=Path(r["output"]).relative_to("src").with_suffix(".hpp").as_posix())
+    for row in rows(audit / "methods.jsonl"):
+        rva = row["rva"]
+        if not rva or rva in manual or rva in candidates or row["status"] != "implemented":
+            continue
+        if row["signature"] not in ("exact", "mechanical") or len(row["ast"]) != 1:
+            continue
+        if len(row["records"]) != 1 or row["records"][0]["status"] != "implemented":
+            continue
+        header = homes.get(row["owner"])
+        if header not in headers or f"// XP2 declaration {rva}\n" not in contents(tree / "include" / header).decode():
+            continue
+        body = definition(row, spell, header)
+        if body:
+            path = "src/" + header[:-4] + ".cpp"
+            candidates[rva] = dict(rva=rva, owner=row["owner"], method=row["method"], header=header,
+                                   linkage=row["native"]["linkage"], evidence="source",
+                                   source=row["ast"][0]["file"], output=path, body=body, status="staged")
+    duplicates = Counter(r["linkage"] for r in candidates.values())
+    for r in candidates.values():
+        if duplicates[r["linkage"]] > 1:
+            r.update(status="rejected", reason="shared native symbol")
+    return candidates, headers
+
+
+def emit(out, candidates, headers):
+    complete = {}
+    for row in rows(BASE / "generated/declarations.jsonl"):
+        complete[row["header"]] = {f.replace("::", "/") + ".hpp" for f in row["forward"]
+                                   if f.replace("::", "/") + ".hpp" in headers}
+    files = defaultdict(list)
+    for row in candidates.values():
+        if row["status"] == "staged":
+            files[row["output"]].append(row)
+    locations = {}
+    for path, group in sorted(files.items()):
+        group.sort(key=lambda r: (r["evidence"], int(r["rva"], 16)))
+        header = group[0]["header"]
+        ns = header.rpartition("/")[0].replace("/", "::")
+        deps = set()
+        for row in group:
+            if row["evidence"] == "source":
+                deps.update(INCLUDE.findall(contents(ROOT / row["source"]).decode()))
+        deps.intersection_update(headers)
+        text = "\n".join(r["body"] for r in group)
+        if "MakeHash(" in text:
+            deps.add("GameCore/Utilities/MakeHash.hpp")
+        # Destructors and library templates can require complete objects.
+        deps.update(complete.get(header, ()))
+        if header.startswith("GameCore/WorldBuilder/"):
+            deps.add("GameCore/WorldBuilder/ChangedObjectEntry.hpp")
+            deps.add("GameCore/WorldBuilder/ValueChangedEntry.hpp")
+        for cls in ("IDatabaseQuery1", "IDatabaseConnection1"):
+            if cls in text:
+                deps.add(f"Database/{cls}.hpp")
+        if "GUID" in text:
+            deps.add("Types/guid_t.hpp")
+        if "GameEffects/TypeInfo.hpp" in deps:
+            deps.add("GameEffects/TypeInfoArgument.hpp")
+        deps.discard(header)
+        lines = [f'#include "{header}"'] + [f'#include "{d}"' for d in sorted(deps)]
+        refs = {}
+        opened = False
+        for r in group:
+            if ns and r["evidence"] == "source" and not opened:
+                lines.extend(["", f"namespace {ns} {{"])
+                opened = True
+            lines.append("")
+            refs[len(lines)+1] = r["rva"]
+            lines.append("// Linux XP2 RVA " + r["rva"])
+            lines.extend(r["body"].splitlines())
+        if opened:
+            lines.extend(["", f"}} // namespace {ns}"])
+        file = out / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        update(file, "\n".join(lines) + "\n")
+        locations[str(file.resolve())] = refs
+    update(out / "ports.jsonl", "".join(json.dumps({k:v for k,v in r.items() if k != "body"}, sort_keys=True)
+                                          + "\n" for r in candidates.values()))
+    return locations
+
+
+def rejected(log, locations):
+    failures = {}
+    for line in log.splitlines():
+        match = DIAGNOSTIC.match(line)
+        if match and match[1] in locations:
+            refs = locations[match[1]]
+            index = bisect_right(list(refs), int(match[2])) - 1
+            if index >= 0:
+                failures.setdefault(list(refs.values())[index], match[3])
+    return failures
+
+
+
+def publish(out, dest):
+    """Install only verified, currently listed definitions and preserve existing edits."""
+    import csv
+    by_path = defaultdict(list)
+    table = dest / "ports.tsv"
+    previous = []
+    if table.exists():
+        with table.open() as stream:
+            previous = list(csv.DictReader(stream, delimiter="\t"))
+    for r in rows(out / "ports.jsonl"):
+        if r["status"] == "staged":
+            by_path[r["output"]].append(r)
+    files = {}
+    fields = ("rva", "output", "evidence", "linkage")
+    seen = reserved(dest / "src")
+    for file, records in by_path.items():
+        target = dest / file
+        if not target.resolve().is_relative_to((dest / "src").resolve()) or target.suffix != ".cpp":
+            raise ValueError(f"invalid destination {file}")
+        text = (out / file).read_text()
+        addresses = {r["rva"] for r in records}
+        if addresses & seen or Counter(TAG.findall(chr(10).join(line for line in text.splitlines() if line.startswith("//")))) != Counter(addresses):
+            raise ValueError(f"unexpected or duplicate addresses in {file}")
+        seen.update(addresses)
+        previous.extend({key:r[key] for key in fields} for r in records)
+        if target.exists():
+            original = target.read_text()
+            prelude, body = text.split("\n\n", 1)
+            extra = [line for line in prelude.splitlines() if line not in original.splitlines()]
+            text = "\n".join(extra + [original.rstrip(), "", body])
+        files[target] = text
+    if not files:
+        raise ValueError("nothing to install")
+    for target, text in files.items():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        update(target, text)
+    with table.open("w") as stream:
+        writer = csv.DictWriter(stream, fields, delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(sorted(previous, key=lambda r: int(r["rva"], 16)))
+
+def migrate(jobs, reuse=False, install=False):
+    tree = BASE / "generated"
+    out = BASE / "migration"
+    candidates, headers = collect(BASE / "audit", tree, BASE / "ports")
+    if reuse:
+        for old in rows(out / "ports.jsonl"):
+            r = candidates.get(old["rva"])
+            if r and old["status"] == "rejected" and r["evidence"] == "source":
+                r.update(status="rejected", reason=old["reason"])
+    print(f"Checking {len(candidates)} definitions", flush=True)
+    for attempt in range(1, 10):
+        locations = emit(out, candidates, headers)
+        log = out / f"check-{attempt}.log"
+        with log.open("w") as stream:
+            result = subprocess.run([sys.executable, "-B", Path(__file__).with_name("check.py"),
+                                     "--ports", out, "-j", str(jobs)], cwd=ROOT,
+                                    stdout=stream, stderr=subprocess.STDOUT)
+        if result.returncode == 0:
+            if install:
+                publish(out, ROOT / "native")
+            print(Counter(r["evidence"] if r["status"] == "staged" else r["status"]
+                          for r in candidates.values()))
+            return
+        failures = rejected(log.read_text(), locations)
+        if not failures:
+            raise SystemExit(f"Cannot attribute compiler errors. See {log}")
+        for rva, reason in failures.items():
+            if candidates[rva]["evidence"] == "instructions":
+                raise SystemExit(f"Verified leaf {rva} failed. See {log}")
+            candidates[rva].update(status="rejected", reason=reason)
+        print(f"Set aside {len(failures)} definitions for manual porting, see {log}", flush=True)
+    raise SystemExit("Multiple rounds of dependent failures. Inspect migration logs.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("-j", type=int, default=3)
+    parser.add_argument("--reuse-rejections", action="store_true",
+                        help="do not retry previously rejected addresses")
+    parser.add_argument("--install", action="store_true", help="write accepted definitions to native/src")
+    args = parser.parse_args()
+    migrate(args.j, args.reuse_rejections, args.install)

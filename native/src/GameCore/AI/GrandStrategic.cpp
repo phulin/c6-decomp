@@ -1,0 +1,142 @@
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/CitySettleSiteEvaluation.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/AI/Religious.hpp"
+#include "GameCore/AI/SettleScoreInformation.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/CommemorationType.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/SettlementPreference.hpp"
+#include "GameCore/Definition/Strategy.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameEffects/Modifiers/DynamicModifier.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fe2950
+bool GrandStrategic::IsProjectFavored(GameCore::ProjectTypes project) const {
+    const auto index = static_cast<unsigned>(project);
+    return index < m_favoredProjects.size() && m_favoredProjects[index] > 0;
+}
+
+// Linux XP2 RVA 0x1fe3fc0
+GameCore::AI::CityPlanner & GrandStrategic::GetCityPlanner() {
+    return m_cityPlanner.edit();
+}
+
+// Linux XP2 RVA 0x1fe4760
+GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() {
+    return m_unitProduction;
+}
+
+// Linux XP2 RVA 0x200dc10
+int GrandStrategic::GetUnitPriorityBoost(GameCore::UnitTypes unit) const {
+    return m_unitPriorityBoost.at(static_cast<unsigned>(unit));
+}
+
+// Linux XP2 RVA 0x20def80
+const GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() const {
+    return m_unitProduction;
+}
+
+// Linux XP2 RVA 0x210a6c0
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::EditSettlementValues() {
+    return m_settlementValues;
+}
+
+// Linux XP2 RVA 0x210b410
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::EditFavoredAgendas() {
+    return m_favoredAgendas;
+}
+
+// Linux XP2 RVA 0x210e3c0
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::EditFavoredProjects() {
+    return m_favoredProjects;
+}
+
+// Linux XP2 RVA 0x210f2a0
+::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::GetPseudoyieldPriorityBoosts() {
+    return m_pseudoYieldPriorityBoost.edit();
+}
+
+// Linux XP2 RVA 0x2110130
+::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::GetYieldPriorityBoosts() {
+    return m_yieldPriorityBoost;
+}
+
+// Linux XP2 RVA 0x2110eb0
+::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::GetYieldSensitivities() {
+    return m_yieldSensitivity.edit();
+}
+
+// Linux XP2 RVA 0x2112870
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::EditFavoredCommemorations() {
+    return m_favoredCommemorations;
+}
+
+// Linux XP2 RVA 0x2121570
+void GrandStrategic::Uninitialize() {
+    m_syncArchive.SetID(UINT32_MAX);
+    GetCityPlanner().Uninitialize();
+    if (m_pPlayer) {
+        m_turnActivatedSignal.Unsubscribe();
+        m_startTurnSignal.Unsubscribe();
+        m_offTurnSignal.Unsubscribe();
+        m_playerYieldBonus.Unsubscribe();
+        m_cityConverted.Unsubscribe();
+        m_populationChangedHandle.Unsubscribe();
+        m_eraChanged.Unsubscribe();
+    }
+    m_pPlayer = nullptr;
+    m_settleCities.edit().clear();
+    m_unitProduction.Uninitialize();
+    m_victoryManager.edit().Uninitialize();
+    m_scenarioSpecificCommands.clear();
+    m_primaryRegions.edit().clear();
+    m_expansionRegions.edit().clear();
+    m_tertiaryRegions.edit().clear();
+}
+
+// Linux XP2 RVA 0x2121710
+bool GrandStrategic::BeginTurn(GameCore::AI::Control::ControlPriority priority) {
+    (void)priority;
+    m_unitProduction.Reset();
+    m_victoryManager.edit().BeginTurn();
+    for (auto& region : m_settleCities.edit()) region.Reset();
+    return true;
+}
+
+// Linux XP2 RVA 0x29fbcc0
+int GrandStrategic::GetAgendaPreference(GameCore::AgendaTypes agenda) const {
+    return m_favoredAgendas.at(static_cast<unsigned>(agenda));
+}
+
+} // namespace GameCore::AI

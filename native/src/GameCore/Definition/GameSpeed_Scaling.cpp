@@ -1,0 +1,69 @@
+#include "GameCore/Definition/GameSpeed_Scaling.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x22354e0
+void GameCore::Definition::GameSpeed_Scaling::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22354f0
+void GameCore::Definition::GameSpeed_Scaling::SetDefaultCostMultiplier(int32 defaultCostMultiplier) {
+    this->m_DefaultCostMultiplier = defaultCostMultiplier;
+}
+
+// Linux XP2 RVA 0x2293b20
+int32 GameCore::Definition::GameSpeed_Scaling::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22ce8e0
+void GameCore::Definition::GameSpeed_Scaling::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x22cee10
+uint32 GameCore::Definition::GameSpeed_Scaling::GetTypeHash() const {
+    return m_GameSpeedScalingTypeHash;
+}
+
+// Linux XP2 RVA 0x2be59c0
+uint32 GameCore::Definition::GameSpeed_Scaling::GetScalingTypeHash() const {
+    return m_ScalingTypeHash;
+}
+
+// Linux XP2 RVA 0x2be5a20
+int32 GameCore::Definition::GameSpeed_Scaling::GetDefaultCostMultiplier() const {
+    return m_DefaultCostMultiplier;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f9e20
+void GameSpeed_Scaling::SetGameSpeedScalingType(const char * gameSpeedScalingType) {
+    m_GameSpeedScalingType = gameSpeedScalingType ? gameSpeedScalingType : "";
+    m_GameSpeedScalingTypeHash = gameSpeedScalingType ? GameCore::Utilities::MakeHash(gameSpeedScalingType) : 0;
+}
+
+// Linux XP2 RVA 0x21f9e60
+void GameSpeed_Scaling::SetGameSpeedType(const char * gameSpeedType) {
+    m_GameSpeedType = gameSpeedType ? gameSpeedType : "";
+}
+
+// Linux XP2 RVA 0x21f9e80
+void GameSpeed_Scaling::SetScalingType(const char * scalingType) {
+    m_ScalingType = scalingType ? scalingType : "";
+    m_ScalingTypeHash = scalingType ? GameCore::Utilities::MakeHash(scalingType) : 0;
+}
+
+// Linux XP2 RVA 0x231c150
+void GameSpeed_Scaling::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231c180
+const char * GameSpeed_Scaling::GetTypeName() const {
+    return m_GameSpeedScalingType.c_str();
+}
+
+} // namespace GameCore::Definition

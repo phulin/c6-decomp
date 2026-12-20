@@ -1,0 +1,38 @@
+#include "GameCore/Definition/MomentDataType.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x223f370
+void GameCore::Definition::MomentDataType::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22e6cc0
+void GameCore::Definition::MomentDataType::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x22e71f0
+uint32 GameCore::Definition::MomentDataType::GetTypeHash() const {
+    return m_MomentDataTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2203030
+void MomentDataType::SetMomentDataType(const char * momentDataType) {
+    m_MomentDataType = momentDataType ? momentDataType : "";
+    m_MomentDataTypeHash = momentDataType ? GameCore::Utilities::MakeHash(momentDataType) : 0;
+}
+
+// Linux XP2 RVA 0x231cfa0
+void MomentDataType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231cfd0
+const char * MomentDataType::GetTypeName() const {
+    return m_MomentDataType.c_str();
+}
+
+} // namespace GameCore::Definition

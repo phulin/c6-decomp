@@ -1,0 +1,25 @@
+#include "GameEffects/Effects/AdjustPlayerGreatPersonFavorModifier.hpp"
+#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x23d3c50
+bool GameEffects::Effects::AdjustPlayerGreatPersonFavorModifier::SupportsRemove() const {
+    return true;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d3b50
+const char * AdjustPlayerGreatPersonFavorModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_GREATPERSON_FAVOR_MODIFIER"; }
+
+// Linux XP2 RVA 0x23d3b60
+void AdjustPlayerGreatPersonFavorModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

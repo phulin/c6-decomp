@@ -1,0 +1,27 @@
+#include "GameEffects/Effects/AdjustPlayerBanUnitProductionYield.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x23d2cf0
+bool GameEffects::Effects::AdjustPlayerBanUnitProductionYield::SupportsRemove() const {
+    return true;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23d2bd0
+const char * AdjustPlayerBanUnitProductionYield::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BAN_UNIT_PRODUCTION_YIELD"; }
+
+// Linux XP2 RVA 0x23d2be0
+void AdjustPlayerBanUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo & info) {
+    info.CommonName("AdjustPlayerBanUnitProductionYield");
+    info.Description("Game Effect for banning a specified unit production yield type (Production, Gold, or Faith)");
+    info.Argument("YieldType")
+        .Description("A text value indicating the YieldType to be banned from player use.")
+        .ArgumentType("text")
+        .DefaultValue("NO_YIELD");
+}
+
+} // namespace GameEffects::Effects

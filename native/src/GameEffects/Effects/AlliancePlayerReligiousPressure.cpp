@@ -1,0 +1,21 @@
+#include "GameEffects/Effects/AlliancePlayerReligiousPressure.hpp"
+#include "GameCore/City/Culture.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23aa4b0
+const char * AlliancePlayerReligiousPressure::GetTypeName() { return "EFFECT_ALLIANCE_PRESSURE_FROM_NO_ALLY_RELIGION"; }
+
+// Linux XP2 RVA 0x23aa4c0
+void AlliancePlayerReligiousPressure::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

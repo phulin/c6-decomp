@@ -1,0 +1,27 @@
+#include "GameEffects/Effects/AdjustCitySiegeProtection.hpp"
+#include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23a3b40
+const char * AdjustCitySiegeProtection::GetTypeName() { return "EFFECT_ADJUST_CITY_SIEGE_PROTECTION"; }
+
+// Linux XP2 RVA 0x23a3b50
+void AdjustCitySiegeProtection::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a3b60
+bool AdjustCitySiegeProtection::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    b_Protected = args.GetBooleanValue("Protected", false);
+    return true;
+}
+
+} // namespace GameEffects::Effects

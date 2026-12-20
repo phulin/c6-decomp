@@ -1,0 +1,48 @@
+#include "GameCore/Definition/SavingType.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x210d550
+uint32 GameCore::Definition::SavingType::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x210d560
+int32 GameCore::Definition::SavingType::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x226dc00
+void GameCore::Definition::SavingType::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x23020d0
+void GameCore::Definition::SavingType::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x23025f0
+uint32 GameCore::Definition::SavingType::GetTypeHash() const {
+    return m_SavingTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2216ec0
+void SavingType::SetSavingType(const char * savingType) {
+    m_SavingType = savingType ? savingType : "";
+    m_SavingTypeHash = savingType ? GameCore::Utilities::MakeHash(savingType) : 0;
+}
+
+// Linux XP2 RVA 0x231e1c0
+void SavingType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231e1f0
+const char * SavingType::GetTypeName() const {
+    return m_SavingType.c_str();
+}
+
+} // namespace GameCore::Definition

@@ -1,0 +1,80 @@
+#include "GameCore/Rules/Yields/Instance.hpp"
+#include "GameCore/AI/BehaviorTree/Factory.hpp"
+#include "GameCore/AI/Governors.hpp"
+#include "GameCore/Analysis/Manager.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Boost/Manager.hpp"
+#include "GameCore/City/Commands/Manager.hpp"
+#include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Game/Archaeology.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Economic/Manager.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Gossip/Manager.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/History/Manager.hpp"
+#include "GameCore/Game/NameManager.hpp"
+#include "GameCore/Game/RandomEvents.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Game/SecretSocietyManager.hpp"
+#include "GameCore/Game/Stats.hpp"
+#include "GameCore/GameSummary/Instance.hpp"
+#include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/River/Manager.hpp"
+#include "GameCore/Map/Route/Manager.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/Component/IInstance.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Rules/Districts/Instance.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Improvements/Instance.hpp"
+#include "GameCore/Rules/Manager.hpp"
+#include "GameCore/Rules/Placement/Instance.hpp"
+#include "GameCore/Rules/Units/Instance.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "GameCore/XP2/Context/Instance.hpp"
+#include "GameCore/XP2/Game/Instance.hpp"
+#include "GameCore/XP2/Map/Instance.hpp"
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
+#include "GameEffects/ProposedCombat.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+
+// Linux XP2 RVA 0x2bf5a90
+void GameCore::Rules::Yields::Instance::InitializePostLoad() {
+}
+
+namespace GameCore::Rules::Yields {
+
+// Linux XP2 RVA 0x2bf5a00
+bool Instance::IsKindOf(uint type) const { return !type || type == GetID(); }
+
+// Linux XP2 RVA 0x2bf5a20
+bool Instance::IsFinalKindOf(uint type) const { return type == GetID(); }
+
+// Linux XP2 RVA 0x2bf6bc0
+uint Instance::GetID() const { return 0x83626bbf; }
+
+} // namespace GameCore::Rules::Yields

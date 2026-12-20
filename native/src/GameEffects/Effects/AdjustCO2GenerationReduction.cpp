@@ -1,0 +1,30 @@
+#include "GameEffects/Effects/AdjustCO2GenerationReduction.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definition/Terrain.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23ce2f0
+const char * AdjustCO2GenerationReduction::GetTypeName() { return "EFFECT_ADJUST_CO2_GENERATION_REDUCTION"; }
+
+// Linux XP2 RVA 0x23ce300
+void AdjustCO2GenerationReduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

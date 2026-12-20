@@ -1,0 +1,109 @@
+#include "GameCore/Definition/RandomEvent_Damage.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x2245b80
+void GameCore::Definition::RandomEvent_Damage::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x2245ba0
+void GameCore::Definition::RandomEvent_Damage::SetExtraRangePercentage(int32 extraRangePercentage) {
+    this->m_ExtraRangePercentage = extraRangePercentage;
+}
+
+// Linux XP2 RVA 0x2245bb0
+void GameCore::Definition::RandomEvent_Damage::SetFalloutDuration(int32 falloutDuration) {
+    this->m_FalloutDuration = falloutDuration;
+}
+
+// Linux XP2 RVA 0x2245bc0
+void GameCore::Definition::RandomEvent_Damage::SetMaxHP(int32 maxHP) {
+    this->m_MaxHP = maxHP;
+}
+
+// Linux XP2 RVA 0x2245be0
+void GameCore::Definition::RandomEvent_Damage::SetMinHP(int32 minHP) {
+    this->m_MinHP = minHP;
+}
+
+// Linux XP2 RVA 0x2245c00
+void GameCore::Definition::RandomEvent_Damage::SetPercentage(int32 percentage) {
+    this->m_Percentage = percentage;
+}
+
+// Linux XP2 RVA 0x229c890
+int32 GameCore::Definition::RandomEvent_Damage::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22f9040
+void GameCore::Definition::RandomEvent_Damage::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x2974a70
+int32 GameCore::Definition::RandomEvent_Damage::GetPercentage() const {
+    return m_Percentage;
+}
+
+// Linux XP2 RVA 0x2974aa0
+uint32 GameCore::Definition::RandomEvent_Damage::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x2a133e0
+uint32 GameCore::Definition::RandomEvent_Damage::GetDamageTypeHash() const {
+    return m_DamageTypeHash;
+}
+
+// Linux XP2 RVA 0x2a13410
+uint32 GameCore::Definition::RandomEvent_Damage::GetRandomEventTypeHash() const {
+    return m_RandomEventTypeHash;
+}
+
+// Linux XP2 RVA 0x2a13420
+int32 GameCore::Definition::RandomEvent_Damage::GetMinHP() const {
+    return m_MinHP;
+}
+
+// Linux XP2 RVA 0x2a13430
+int32 GameCore::Definition::RandomEvent_Damage::GetMaxHP() const {
+    return m_MaxHP;
+}
+
+// Linux XP2 RVA 0x2a134a0
+int32 GameCore::Definition::RandomEvent_Damage::GetFalloutDuration() const {
+    return m_FalloutDuration;
+}
+
+// Linux XP2 RVA 0x2dd94d0
+int32 GameCore::Definition::RandomEvent_Damage::GetExtraRangePercentage() const {
+    return m_ExtraRangePercentage;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2208ca0
+void RandomEvent_Damage::SetDamageType(const char * damageType) {
+    m_DamageType = damageType ? damageType : "";
+    m_DamageTypeHash = damageType ? GameCore::Utilities::MakeHash(damageType) : 0;
+}
+
+// Linux XP2 RVA 0x2208ce0
+void RandomEvent_Damage::SetRandomEventType(const char * randomEventType) {
+    m_RandomEventType = randomEventType ? randomEventType : "";
+    m_RandomEventTypeHash = randomEventType ? GameCore::Utilities::MakeHash(randomEventType) : 0;
+}
+
+// Linux XP2 RVA 0x229da30
+void RandomEvent_Damage::SetRandomEventReference(const GameCore::Definition::RandomEvent * randomEventReference) { m_RandomEventReference = randomEventReference; }
+
+// Linux XP2 RVA 0x231da20
+void RandomEvent_Damage::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x2a13490
+const GameCore::Definition::RandomEvent * RandomEvent_Damage::GetRandomEventReference() const { return m_RandomEventReference; }
+
+} // namespace GameCore::Definition

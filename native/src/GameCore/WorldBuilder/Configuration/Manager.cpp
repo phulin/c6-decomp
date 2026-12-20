@@ -1,0 +1,16 @@
+#include "GameCore/WorldBuilder/Configuration/Manager.hpp"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
+#include "GameCore/WorldBuilder/ValueChangeHandler.hpp"
+#include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
+#include "GameCore/WorldBuilder/ValueEntry.hpp"
+
+namespace GameCore::WorldBuilder::Configuration {
+
+// Linux XP2 RVA 0x2d5da80
+void Manager::Uninitialize() {
+    ClearValueHandlers();
+    m_kChangedObjects.Clear();
+}
+
+} // namespace GameCore::WorldBuilder::Configuration

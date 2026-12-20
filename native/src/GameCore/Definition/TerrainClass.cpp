@@ -1,0 +1,62 @@
+#include "GameCore/Definition/TerrainClass.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x22726a0
+void GameCore::Definition::TerrainClass::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x230bfc0
+void GameCore::Definition::TerrainClass::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x230c4f0
+uint32 GameCore::Definition::TerrainClass::GetTypeHash() const {
+    return m_TerrainClassTypeHash;
+}
+
+// Linux XP2 RVA 0x2322c90
+int32 GameCore::Definition::TerrainClass::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x24272a0
+uint32 GameCore::Definition::TerrainClass::GetTerrainClassTypeHash() const {
+    return m_TerrainClassTypeHash;
+}
+
+// Linux XP2 RVA 0x295bb20
+uint32 GameCore::Definition::TerrainClass::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2219e90
+void TerrainClass::SetName(const char * name) {
+    m_Name = name ? name : "";
+    m_NameHash = name ? GameCore::Utilities::MakeHash(name) : 0;
+}
+
+// Linux XP2 RVA 0x2219ed0
+void TerrainClass::SetTerrainClassType(const char * terrainClassType) {
+    m_TerrainClassType = terrainClassType ? terrainClassType : "";
+    m_TerrainClassTypeHash = terrainClassType ? GameCore::Utilities::MakeHash(terrainClassType) : 0;
+}
+
+// Linux XP2 RVA 0x231ea00
+void TerrainClass::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231ea30
+const char * TerrainClass::GetTypeName() const { return m_TerrainClassType.c_str(); }
+
+// Linux XP2 RVA 0x295bc90
+const char * TerrainClass::GetName() const {
+    return m_Name.c_str();
+}
+
+} // namespace GameCore::Definition

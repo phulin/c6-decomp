@@ -1,0 +1,29 @@
+#include "GameCore/Definition/GreatWorkModifier.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+
+// Linux XP2 RVA 0x2238f80
+void GameCore::Definition::GreatWorkModifier::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22da6b0
+void GameCore::Definition::GreatWorkModifier::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fd960
+void GreatWorkModifier::SetGreatWorkType(const char * greatWorkType) {
+    m_GreatWorkType = greatWorkType ? greatWorkType : "";
+}
+
+// Linux XP2 RVA 0x21fd980
+void GreatWorkModifier::SetModifierID(const char * modifierID) {
+    m_ModifierID = modifierID ? modifierID : "";
+}
+
+// Linux XP2 RVA 0x231c880
+void GreatWorkModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

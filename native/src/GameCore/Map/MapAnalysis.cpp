@@ -1,0 +1,7 @@
+#include "GameCore/Map/MapAnalysis.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+
+// Linux XP2 RVA 0x2cf55b0
+void GameCore::Map::MapAnalysis::Initialize() {
+    this->m_isInitialized = true;
+}

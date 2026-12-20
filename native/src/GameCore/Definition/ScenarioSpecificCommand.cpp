@@ -1,0 +1,37 @@
+#include "GameCore/Definition/ScenarioSpecificCommand.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x226dc90
+void GameCore::Definition::ScenarioSpecificCommand::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x23028d0
+void GameCore::Definition::ScenarioSpecificCommand::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2216fa0
+void ScenarioSpecificCommand::SetCommandName(const char * commandName) {
+    m_CommandName = commandName ? commandName : "";
+}
+
+// Linux XP2 RVA 0x2216fc0
+void ScenarioSpecificCommand::SetTargetHeuristic(const char * targetHeuristic) {
+    if (targetHeuristic) m_TargetHeuristic = targetHeuristic;
+    else m_TargetHeuristic.Clear();
+    m_TargetHeuristicHash = targetHeuristic ? GameCore::Utilities::MakeHash(targetHeuristic) : 0;
+}
+
+// Linux XP2 RVA 0x2217040
+void ScenarioSpecificCommand::SetTraitName(const char * traitName) {
+    m_TraitName = traitName ? traitName : "";
+}
+
+// Linux XP2 RVA 0x231e220
+void ScenarioSpecificCommand::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

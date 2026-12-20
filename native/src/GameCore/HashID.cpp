@@ -12,3 +12,13 @@ HashID::HashID(int id) : ID(static_cast<uint>(id)) {}
 HashID::operator uint() const { return ID; }
 
 } // namespace GameCore
+
+namespace GameCore {
+
+// Linux XP2 RVA 0x2817890
+void HashID::SetInvalid() { ID = UINT32_MAX; }
+
+// Linux XP2 RVA 0x2d98960
+bool HashID::IsValid() const { return ID != UINT32_MAX; }
+
+} // namespace GameCore

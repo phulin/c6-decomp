@@ -1,3 +1,9 @@
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/Cache/Entry.hpp"
+#include "GameCore/Cache/System/EventStream/IComponentManager.hpp"
+#include "GameCore/Events/CacheEventData.hpp"
+#include "GameCore/Events/EventData1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 
 namespace GameCore::Cache {
@@ -17,6 +23,15 @@ void Dispatcher::SetMaxIdleReserveBytes(unsigned int bytes) {
 unsigned int Dispatcher::GetMaxIdleReserveEntries(unsigned int entrySize) {
     const unsigned bytes = GetMaxIdleReserveBytes();
     return entrySize && bytes ? bytes / entrySize : 0;
+}
+
+} // namespace GameCore::Cache
+
+namespace GameCore::Cache {
+
+// Linux XP2 RVA 0x27232f0
+void Dispatcher::RegisterEntryType(const char * pszName) {
+    if (pszName && *pszName) RegisterEntryType(GameCore::Utilities::MakeHash(pszName), pszName);
 }
 
 } // namespace GameCore::Cache

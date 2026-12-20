@@ -1,0 +1,29 @@
+#include "GameEffects/Effects/GrantCityRoadToCapital.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Terrain.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Unit/Operations/Pillage.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x2369d50
+bool GameEffects::Effects::GrantCityRoadToCapital::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2369cb0
+const char * GrantCityRoadToCapital::GetTypeName() { return "EFFECT_GRANT_CITY_ROAD_TO_CAPITAL"; }
+
+// Linux XP2 RVA 0x2369cc0
+void GrantCityRoadToCapital::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

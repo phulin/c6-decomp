@@ -1,0 +1,34 @@
+#include "GameCore/Definition/CommemorationModifiers.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+
+// Linux XP2 RVA 0x222a980
+void GameCore::Definition::CommemorationModifiers::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x228b420
+int32 GameCore::Definition::CommemorationModifiers::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22b9650
+void GameCore::Definition::CommemorationModifiers::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f0490
+void CommemorationModifiers::SetCommemorationType(const char * commemorationType) {
+    m_CommemorationType = commemorationType ? commemorationType : "";
+}
+
+// Linux XP2 RVA 0x21f04b0
+void CommemorationModifiers::SetModifierId(const char * modifierId) {
+    m_ModifierId = modifierId ? modifierId : "";
+}
+
+// Linux XP2 RVA 0x231b4c0
+void CommemorationModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

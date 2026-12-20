@@ -1,0 +1,44 @@
+#include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Building.hpp"
+
+// Linux XP2 RVA 0x223f550
+void GameCore::Definition::MutuallyExclusiveBuilding::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22854d0
+int32 GameCore::Definition::MutuallyExclusiveBuilding::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22e8830
+void GameCore::Definition::MutuallyExclusiveBuilding::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x1fe5320
+const GameCore::Definition::Building * MutuallyExclusiveBuilding::GetMutuallyExclusiveBuildingReference() const { return m_MutuallyExclusiveBuildingReference; }
+
+// Linux XP2 RVA 0x2203500
+void MutuallyExclusiveBuilding::SetBuilding(const char * building) {
+    m_Building = building ? building : "";
+}
+
+// Linux XP2 RVA 0x2203520
+void MutuallyExclusiveBuilding::SetMutuallyExclusiveBuilding(const char * mutuallyExclusiveBuilding) {
+    m_MutuallyExclusiveBuilding = mutuallyExclusiveBuilding ? mutuallyExclusiveBuilding : "";
+}
+
+// Linux XP2 RVA 0x2299e30
+void MutuallyExclusiveBuilding::SetBuildingReference(const GameCore::Definition::Building * buildingReference) { m_BuildingReference = buildingReference; }
+
+// Linux XP2 RVA 0x2299e60
+void MutuallyExclusiveBuilding::SetMutuallyExclusiveBuildingReference(const GameCore::Definition::Building * mutuallyExclusiveBuildingReference) { m_MutuallyExclusiveBuildingReference = mutuallyExclusiveBuildingReference; }
+
+// Linux XP2 RVA 0x231d0d0
+void MutuallyExclusiveBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

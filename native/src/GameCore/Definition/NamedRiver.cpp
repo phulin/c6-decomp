@@ -1,0 +1,56 @@
+#include "GameCore/Definition/NamedRiver.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x22406c0
+void GameCore::Definition::NamedRiver::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x229a360
+int32 GameCore::Definition::NamedRiver::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22ebb10
+void GameCore::Definition::NamedRiver::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x22ec040
+uint32 GameCore::Definition::NamedRiver::GetTypeHash() const {
+    return m_NamedRiverTypeHash;
+}
+
+// Linux XP2 RVA 0x295dd30
+uint32 GameCore::Definition::NamedRiver::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x2204080
+void NamedRiver::SetName(const char * name) {
+    m_Name = name ? name : "";
+}
+
+// Linux XP2 RVA 0x22040a0
+void NamedRiver::SetNamedRiverType(const char * namedRiverType) {
+    m_NamedRiverType = namedRiverType ? namedRiverType : "";
+    m_NamedRiverTypeHash = namedRiverType ? GameCore::Utilities::MakeHash(namedRiverType) : 0;
+}
+
+// Linux XP2 RVA 0x231d230
+void NamedRiver::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231d260
+const char * NamedRiver::GetTypeName() const {
+    return m_NamedRiverType.c_str();
+}
+
+// Linux XP2 RVA 0x295dea0
+const char * NamedRiver::GetName() const { return m_Name.c_str(); }
+
+} // namespace GameCore::Definition

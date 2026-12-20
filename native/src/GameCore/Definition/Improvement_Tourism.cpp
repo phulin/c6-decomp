@@ -1,0 +1,97 @@
+#include "GameCore/Definition/Improvement_Tourism.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x21d5e60
+uint32 GameCore::Definition::Improvement_Tourism::GetTourismSourceHash() const {
+    return m_TourismSourceHash;
+}
+
+// Linux XP2 RVA 0x21d5e70
+int32 GameCore::Definition::Improvement_Tourism::GetScalingFactor() const {
+    return m_ScalingFactor;
+}
+
+// Linux XP2 RVA 0x223c150
+void GameCore::Definition::Improvement_Tourism::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x223c160
+void GameCore::Definition::Improvement_Tourism::SetScalingFactor(int32 scalingFactor) {
+    this->m_ScalingFactor = scalingFactor;
+}
+
+// Linux XP2 RVA 0x2288860
+int32 GameCore::Definition::Improvement_Tourism::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22df1e0
+void GameCore::Definition::Improvement_Tourism::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x22df710
+uint32 GameCore::Definition::Improvement_Tourism::GetTypeHash() const {
+    return m_ImprovementTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21d6290
+const GameCore::Definition::Improvement * Improvement_Tourism::GetImprovementReference() const { return m_ImprovementReference; }
+
+// Linux XP2 RVA 0x2200270
+void Improvement_Tourism::SetImprovementType(const char * improvementType) {
+    m_ImprovementType = improvementType ? improvementType : "";
+    m_ImprovementTypeHash = improvementType ? GameCore::Utilities::MakeHash(improvementType) : 0;
+}
+
+// Linux XP2 RVA 0x22002b0
+void Improvement_Tourism::SetPrereqCivic(const char * prereqCivic) {
+    if (prereqCivic) m_PrereqCivic = prereqCivic;
+    else m_PrereqCivic.Clear();
+}
+
+// Linux XP2 RVA 0x2200310
+void Improvement_Tourism::SetPrereqTech(const char * prereqTech) {
+    if (prereqTech) m_PrereqTech = prereqTech;
+    else m_PrereqTech.Clear();
+}
+
+// Linux XP2 RVA 0x2200370
+void Improvement_Tourism::SetTourismSource(const char * tourismSource) {
+    m_TourismSource = tourismSource ? tourismSource : "";
+    m_TourismSourceHash = tourismSource ? GameCore::Utilities::MakeHash(tourismSource) : 0;
+}
+
+// Linux XP2 RVA 0x2298bd0
+void Improvement_Tourism::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) { m_ImprovementReference = improvementReference; }
+
+// Linux XP2 RVA 0x2298c00
+void Improvement_Tourism::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
+
+// Linux XP2 RVA 0x2298c30
+void Improvement_Tourism::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+
+// Linux XP2 RVA 0x231caf0
+void Improvement_Tourism::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231cb20
+const char * Improvement_Tourism::GetTypeName() const {
+    return m_ImprovementType.c_str();
+}
+
+// Linux XP2 RVA 0x28831d0
+const GameCore::Definition::Civic * Improvement_Tourism::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
+
+// Linux XP2 RVA 0x28831e0
+const GameCore::Definition::Technology * Improvement_Tourism::GetPrereqTechReference() const { return m_PrereqTechReference; }
+
+} // namespace GameCore::Definition

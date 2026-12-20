@@ -1,0 +1,85 @@
+#include "GameCore/Definition/Yield.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x1fe51e0
+uint32 GameCore::Definition::Yield::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x1ff73b0
+uint32 GameCore::Definition::Yield::GetTypeHash() const {
+    return m_YieldTypeHash;
+}
+
+// Linux XP2 RVA 0x206f3a0
+float GameCore::Definition::Yield::GetDefaultValue() const {
+    return m_DefaultValue;
+}
+
+// Linux XP2 RVA 0x2110120
+int32 GameCore::Definition::Yield::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x2277b20
+void GameCore::Definition::Yield::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x2277b30
+void GameCore::Definition::Yield::SetDefaultValue(float defaultValue) {
+    this->m_DefaultValue = defaultValue;
+}
+
+// Linux XP2 RVA 0x2277b40
+void GameCore::Definition::Yield::SetOccupiedCityChange(float occupiedCityChange) {
+    this->m_OccupiedCityChange = occupiedCityChange;
+}
+
+// Linux XP2 RVA 0x231a190
+void GameCore::Definition::Yield::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x24295a0
+uint32 GameCore::Definition::Yield::GetYieldTypeHash() const {
+    return m_YieldTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x1fe47c0
+const char * Yield::GetYieldType() const { return m_YieldType.c_str(); }
+
+// Linux XP2 RVA 0x20e2bf0
+const char * Yield::GetTypeName() const { return m_YieldType.c_str(); }
+
+// Linux XP2 RVA 0x21e3ab0
+const char * Yield::GetName() const { return m_Name.c_str(); }
+
+// Linux XP2 RVA 0x221f7d0
+void Yield::SetIconString(const char * iconString) {
+    m_IconString = iconString ? iconString : "";
+}
+
+// Linux XP2 RVA 0x221f7f0
+void Yield::SetName(const char * name) {
+    m_Name = name ? name : "";
+}
+
+// Linux XP2 RVA 0x221f810
+void Yield::SetYieldType(const char * yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
+    m_YieldTypeHash = yieldType ? GameCore::Utilities::MakeHash(yieldType) : 0;
+}
+
+// Linux XP2 RVA 0x231f490
+void Yield::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x2bcd380
+const char * Yield::GetIconString() const { return m_IconString.c_str(); }
+
+} // namespace GameCore::Definition

@@ -1,0 +1,104 @@
+#include "GameCore/Definition/UnitPromotion.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x20b44c0
+uint32 GameCore::Definition::UnitPromotion::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
+// Linux XP2 RVA 0x21d6360
+int32 GameCore::Definition::UnitPromotion::GetLevel() const {
+    return m_Level;
+}
+
+// Linux XP2 RVA 0x2276280
+void GameCore::Definition::UnitPromotion::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x2276290
+void GameCore::Definition::UnitPromotion::SetColumn(int32 column) {
+    this->m_Column = column;
+}
+
+// Linux XP2 RVA 0x22762a0
+void GameCore::Definition::UnitPromotion::SetLevel(int32 level) {
+    this->m_Level = level;
+}
+
+// Linux XP2 RVA 0x2314f10
+void GameCore::Definition::UnitPromotion::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x2315440
+uint32 GameCore::Definition::UnitPromotion::GetTypeHash() const {
+    return m_UnitPromotionTypeHash;
+}
+
+// Linux XP2 RVA 0x2324ef0
+int32 GameCore::Definition::UnitPromotion::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x2bab250
+uint32 GameCore::Definition::UnitPromotion::GetPromotionClassHash() const {
+    return m_PromotionClassHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x20b44d0
+const char * UnitPromotion::GetUnitPromotionType() const { return m_UnitPromotionType.c_str(); }
+
+// Linux XP2 RVA 0x221d940
+void UnitPromotion::SetDescription(const char * description) {
+    m_Description = description ? description : "";
+}
+
+// Linux XP2 RVA 0x221d960
+void UnitPromotion::SetName(const char * name) {
+    m_Name = name ? name : "";
+}
+
+// Linux XP2 RVA 0x221d980
+void UnitPromotion::SetPromotionClass(const char * promotionClass) {
+    if (promotionClass) m_PromotionClass = promotionClass;
+    else m_PromotionClass.Clear();
+    m_PromotionClassHash = promotionClass ? GameCore::Utilities::MakeHash(promotionClass) : 0;
+}
+
+// Linux XP2 RVA 0x221da00
+void UnitPromotion::SetSpecialization(const char * specialization) {
+    if (specialization) m_Specialization = specialization;
+    else m_Specialization.Clear();
+}
+
+// Linux XP2 RVA 0x221da60
+void UnitPromotion::SetUnitPromotionType(const char * unitPromotionType) {
+    m_UnitPromotionType = unitPromotionType ? unitPromotionType : "";
+    m_UnitPromotionTypeHash = unitPromotionType ? GameCore::Utilities::MakeHash(unitPromotionType) : 0;
+}
+
+// Linux XP2 RVA 0x231f0c0
+void UnitPromotion::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231f0f0
+const char * UnitPromotion::GetTypeName() const { return m_UnitPromotionType.c_str(); }
+
+// Linux XP2 RVA 0x2325290
+void UnitPromotion::SetPromotionClassReference(const GameCore::Definition::UnitPromotionClass * promotionClassReference) { m_PromotionClassReference = promotionClassReference; }
+
+// Linux XP2 RVA 0x295bde0
+const char * UnitPromotion::GetName() const {
+    return m_Name.c_str();
+}
+
+// Linux XP2 RVA 0x2baa490
+const char * UnitPromotion::GetPromotionClass() const { return m_PromotionClass ? m_PromotionClass.Get().c_str() : nullptr; }
+
+} // namespace GameCore::Definition

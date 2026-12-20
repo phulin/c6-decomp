@@ -1,0 +1,7 @@
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
+#include "AutoVariableString.hpp"
+
+// Linux XP2 RVA 0x2adccc0
+bool GameCore::Player::DiplomaticModifierTracker::IsActive() const {
+    return m_isActive;
+}

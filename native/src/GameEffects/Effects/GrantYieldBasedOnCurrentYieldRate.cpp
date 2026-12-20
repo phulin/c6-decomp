@@ -1,0 +1,29 @@
+#include "GameEffects/Effects/GrantYieldBasedOnCurrentYieldRate.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Player/Goody_Hut.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x236ef00
+bool GameEffects::Effects::GrantYieldBasedOnCurrentYieldRate::SupportsRemove() const {
+    return false;
+}
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236ed60
+const char * GrantYieldBasedOnCurrentYieldRate::GetTypeName() { return "EFFECT_GRANT_YIELD_BASED_ON_CURRENT_YIELD_RATE"; }
+
+// Linux XP2 RVA 0x236ed70
+void GrantYieldBasedOnCurrentYieldRate::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+} // namespace GameEffects::Effects

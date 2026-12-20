@@ -1,0 +1,99 @@
+#include "GameCore/AI/CityKnowledge.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/AI/DistrictDefenses.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+
+// Linux XP2 RVA 0x206f300
+bool GameCore::AI::CityKnowledge::IsOccupied() const {
+    return m_isOccupied;
+}
+
+// Linux XP2 RVA 0x20def20
+int GameCore::AI::CityKnowledge::TimeSinceSeen() const {
+    return m_turnsSinceObservation;
+}
+
+// Linux XP2 RVA 0x21b6ec0
+int GameCore::AI::CityKnowledge::GetPopulation() const {
+    return m_population;
+}
+
+// Linux XP2 RVA 0x21d6670
+bool GameCore::AI::CityKnowledge::IsOriginalCapitalCity() const {
+    return m_isOriginalCapital;
+}
+
+// Linux XP2 RVA 0x21d6680
+bool GameCore::AI::CityKnowledge::IsCapitalCity() const {
+    return m_isCapital;
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1ffe270
+void CityKnowledge::IncrementTurn() {
+    m_turnsSinceObservation = int(unsigned(m_turnsSinceObservation) + 1);
+}
+
+// Linux XP2 RVA 0x1ffe870
+int CityKnowledge::GetNumDistricts() const {
+    return int(std::count(m_cityDistricts.begin(), m_cityDistricts.end(), 1));
+}
+
+// Linux XP2 RVA 0x2002e00
+int CityKnowledge::GetNumDefensiveDistricts() const {
+    return int(m_cityDefenses.size());
+}
+
+// Linux XP2 RVA 0x2003a00
+GameCore::Player::CityID CityKnowledge::GetId() const {
+    return m_id;
+}
+
+// Linux XP2 RVA 0x2003a10
+GameCore::PlayerTypes CityKnowledge::GetOwner() const {
+    return PlayerTypes(m_id.GetOwner());
+}
+
+// Linux XP2 RVA 0x2004110
+bool CityKnowledge::OwnedBy(GameCore::PlayerTypes player) const {
+    return m_id.GetPlayer() == player;
+}
+
+// Linux XP2 RVA 0x20b3e40
+GameCore::FixedPoint CityKnowledge::GetLoyaltyChange() const {
+    return m_loyaltyChangePerTurn;
+}
+
+// Linux XP2 RVA 0x20b3e60
+GameCore::PlayerTypes CityKnowledge::GetNextHighestIdentity() const {
+    return m_nextCivIdentity;
+}
+
+// Linux XP2 RVA 0x20b3e70
+GameCore::FixedPoint CityKnowledge::GetLoyalty() const {
+    return m_currentLoyalty;
+}
+
+// Linux XP2 RVA 0x20def30
+GameCore::ReligionTypes CityKnowledge::GetReligion() const {
+    return m_cityReligion;
+}
+
+// Linux XP2 RVA 0x21d6690
+int CityKnowledge::GetExpectedYield(GameCore::YieldTypes yieldType) const {
+    return m_expectedYield.at(int(yieldType));
+}
+
+} // namespace GameCore::AI

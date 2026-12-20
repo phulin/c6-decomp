@@ -1,0 +1,85 @@
+#include "GameCore/AI/Military.hpp"
+#include "FAutoArchive.hpp"
+#include "FAutoArchiveHeader.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/MilitaryDefense.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Operation/OperationDef.hpp"
+#include "GameCore/AI/Operation/OperationEvaluator.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/NameManager.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "Serialization/IStream.hpp"
+
+// Linux XP2 RVA 0x206da10
+bool GameCore::AI::Military::HasAnalyzedForces() const {
+    return m_doneOffTurn;
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fe2650
+bool Military::CanConstructUnits() const {
+    return m_allowUnitConstruction;
+}
+
+// Linux XP2 RVA 0x1fe4a80
+bool Military::IsOnWarFooting() const {
+    return m_onWarFooting;
+}
+
+// Linux XP2 RVA 0x2148990
+bool Military::NeedsMoreMilitary() const {
+    if (!m_player) return false;
+    const unsigned own = m_regionalCombatStrength;
+    return int(own + 20u) < m_regionalEnemyStrength || int(own + 60u) < m_regionalOtherStrength;
+}
+
+// Linux XP2 RVA 0x21490f0
+void Military::WarUpdateOps() {
+    for (auto& operation : m_activeOperations) {
+        if (!operation.IsActive()) continue;
+        operation.UpdateEnemyInfo();
+        operation.UpdateUnits(false, true);
+    }
+}
+
+// Linux XP2 RVA 0x214c670
+GameCore::AI::Operation::Operation * Military::GetOperationForTree(GameCore::IDType treeId) {
+    if (treeId != UINT32_MAX)
+        for (auto& operation : m_activeOperations)
+            if (operation.GetTreeControlId() == treeId) return &operation;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x21d6320
+GameCore::TechTypes Military::GetDesiredTech() const {
+    return m_mostDesiredTech;
+}
+
+} // namespace GameCore::AI

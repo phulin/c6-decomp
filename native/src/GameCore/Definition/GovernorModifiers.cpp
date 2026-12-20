@@ -1,0 +1,29 @@
+#include "GameCore/Definition/GovernorModifiers.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+
+// Linux XP2 RVA 0x2236cc0
+void GameCore::Definition::GovernorModifiers::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x22d58b0
+void GameCore::Definition::GovernorModifiers::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fb840
+void GovernorModifiers::SetGovernorType(const char * governorType) {
+    m_GovernorType = governorType ? governorType : "";
+}
+
+// Linux XP2 RVA 0x21fb860
+void GovernorModifiers::SetModifierId(const char * modifierId) {
+    m_ModifierId = modifierId ? modifierId : "";
+}
+
+// Linux XP2 RVA 0x231c5c0
+void GovernorModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+} // namespace GameCore::Definition

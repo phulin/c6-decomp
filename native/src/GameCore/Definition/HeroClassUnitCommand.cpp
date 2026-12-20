@@ -1,0 +1,53 @@
+#include "GameCore/Definition/HeroClassUnitCommand.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/HeroClass.hpp"
+#include "GameCore/Definition/UnitCommand.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+// Linux XP2 RVA 0x2239e80
+void GameCore::Definition::HeroClassUnitCommand::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+
+// Linux XP2 RVA 0x2296bb0
+int32 GameCore::Definition::HeroClassUnitCommand::GetDatabaseRowId() const {
+    return m_DatabaseRowId;
+}
+
+// Linux XP2 RVA 0x22dd580
+void GameCore::Definition::HeroClassUnitCommand::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+
+// Linux XP2 RVA 0x265b330
+uint32 GameCore::Definition::HeroClassUnitCommand::GetUnitCommandTypeHash() const {
+    return m_UnitCommandTypeHash;
+}
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21fee90
+void HeroClassUnitCommand::SetHeroClassType(const char * heroClassType) {
+    m_HeroClassType = heroClassType ? heroClassType : "";
+    m_HeroClassTypeHash = heroClassType ? GameCore::Utilities::MakeHash(heroClassType) : 0;
+}
+
+// Linux XP2 RVA 0x21feed0
+void HeroClassUnitCommand::SetUnitCommandType(const char * unitCommandType) {
+    m_UnitCommandType = unitCommandType ? unitCommandType : "";
+    m_UnitCommandTypeHash = unitCommandType ? GameCore::Utilities::MakeHash(unitCommandType) : 0;
+}
+
+// Linux XP2 RVA 0x2296bd0
+void HeroClassUnitCommand::SetHeroClassReference(const GameCore::Definition::HeroClass * heroClassReference) { m_HeroClassReference = heroClassReference; }
+
+// Linux XP2 RVA 0x2296c60
+void HeroClassUnitCommand::SetUnitCommandReference(const GameCore::Definition::UnitCommand * unitCommandReference) { m_UnitCommandReference = unitCommandReference; }
+
+// Linux XP2 RVA 0x231ca20
+void HeroClassUnitCommand::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+
+// Linux XP2 RVA 0x265b340
+const GameCore::Definition::HeroClass * HeroClassUnitCommand::GetHeroClassReference() const { return m_HeroClassReference; }
+
+} // namespace GameCore::Definition
