@@ -11,18 +11,14 @@ public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
-    // XP2 declaration 0x2364e60
     virtual bool DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters);
 protected:
-    // XP2 declaration 0x2364fd0
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 private:
     // XP2 declaration 0x2365000
     int CalculateScore(GameCore::PlayerTypes otherPlayer) const;
 public:
-    // XP2 declaration 0x2365010
     virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);
-    // XP2 declaration 0x23650d0
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
     bool SupportsRemove() const override;
     // XP2 declaration 0x23650f0

@@ -1,4 +1,7 @@
 #include "ConstructionFixture.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
@@ -102,6 +105,16 @@ struct Game {
         bindings.modifiers.collections.push_back(collection);
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash("EFFECT_DIPLOMACY_SIMPLE_EFFECT"), 91});
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaBushido::GetTypeName()), 92});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaAmbiorixArmy::GetTypeName()), 110});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaCanadianExpeditionary::GetTypeName()), 111});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaHorseLord::GetTypeName()), 112});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaLastVikingKing::GetTypeName()), 113});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaOpportunist::GetTypeName()), 114});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaPerpetuallyOnGuard::GetTypeName()), 115});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaRavenBanner::GetTypeName()), 116});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaShortLifeGlory::GetTypeName()), 117});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaTrieuDefender::GetTypeName()), 118});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaTurtler::GetTypeName()), 119});
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaExploitative::GetTypeName()), 93});
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt::GetTypeName()), 94});
         return bindings;
@@ -185,6 +198,193 @@ struct AgendaPlayer {
     }
 };
 
+void MilitaryAgendas(Game& f, AgendaPlayer& owner, AgendaPlayer& subject,
+                     Simulation::CityTransfer::World& transfers, GameCore::City::Instance& city) {
+    using namespace GameEffects::Effects;
+    auto& w = f.world;
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    Simulation::Test::DefinitionContext catalog(w.game);
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& classes = const_cast<GameCore::Definition::UnitPromotionClassCollection&>(
+        GameCore::Definitions::GetUnitPromotionClassDefinitions());
+    for (const char* name : {"PROMOTION_CLASS_HEAVY_CAVALRY", "PROMOTION_CLASS_LIGHT_CAVALRY"}) {
+        auto row = std::make_unique<GameCore::Definition::UnitPromotionClass>();
+        row->SetPromotionClassType(name);
+        row->SetCollectionIndex(classes.GetCount());
+        classes.push_back(std::move(row));
+    }
+    Simulation::CityTransfer::Player source{transfers, 0}, target{transfers, 1};
+    Simulation::CityTransfer::Roster first{source}, second{target};
+    first.manager.upkeep = &owner.upkeep;
+    second.manager.upkeep = &subject.upkeep;
+    const auto score = [&](DiplomacyBaseEffect& effect, int id, int expected) {
+        effect.BeforeUpdate(id);
+        Check(effect.Apply(f.subject, id) && effect.GetCurrentValue(other_player) == expected,
+              effect.GetEffectNameTextKey(other_player));
+    };
+    const auto label = [](DiplomacyBaseEffect& effect, std::string_view suffix) {
+        Check(std::string_view(effect.GetEffectNameTextKey(other_player)).ends_with(suffix), "agenda score key");
+    };
+    const auto keep = [&](DiplomacyBaseEffect& effect, int id) {
+        Check(effect.Remove(f.subject, id) && f.board.trackers[1][id].IsActive(), "retain agenda score");
+    };
+    DiplomacyAgendaTurtler turtle;
+    Check(turtle.Initialize(f.Parameters()), "Turtler");
+    city.identity.original_owner = 2;
+    score(turtle, 61, 4);
+    city.original_capital = true;
+    score(turtle, 61, -6);
+    keep(turtle, 61);
+
+    DiplomacyAgendaPerpetuallyOnGuard guard;
+    Check(guard.Initialize(f.Parameters({{"PenaltyPerOccupiedCity", "-2.5"}})), "On Guard");
+    city.identity.occupied = true;
+    city.identity.owner_before_occupation = 2;
+    score(guard, 62, -2);
+    keep(guard, 62);
+    f.p[2].denounced_turn[0] = 2;
+    score(guard, 62, 0);
+    f.p[2].denounced_turn[0] = -1;
+    f.p[0].denounced_turn[2] = 4;
+    score(guard, 62, 0);
+    f.p[0].denounced_turn[2] = -1;
+    const auto war = [&](int a, int b, bool active) {
+        f.relations.war_types[f.relations.index(a, b)] = active ? 1 : -1;
+    };
+    war(0, 2, true);
+    score(guard, 62, 0);
+    war(0, 2, false);
+
+    DiplomacyAgendaOpportunist opportunist;
+    Check(opportunist.Initialize(f.Parameters()), "Opportunist");
+    score(opportunist, 63, -6);
+    label(opportunist, "_NOT_AT_WAR");
+    f.p[1].surprise_wars = 2;
+    constexpr int initiated = 2, received = 3, surprise = 4;
+    f.p[1].source_turn[surprise] = 3;
+    score(opportunist, 63, 15);
+    label(opportunist, "_USED_SURPRISE_WAR");
+    f.game.turn = 60;
+    score(opportunist, 63, 2);
+    keep(opportunist, 63);
+
+    DiplomacyAgendaShortLifeGlory glory;
+    Check(glory.Initialize(f.Parameters({{"EachWarDeclaredBonus", "9"}})), "Short Life");
+    f.p[1].source_turn[received] = 21;
+    f.p[1].source_turn[initiated] = 10;
+    score(glory, 64, -4);
+    label(glory, "_NOT_AT_WAR");
+    war(1, 0, true);
+    f.p[1].wars_declared = 2;
+    score(glory, 64, 7);
+    label(glory, "_GLORY_AT_WAR");
+    f.p[1].wars_declared = 8;
+    score(glory, 64, 10);
+    keep(glory, 64);
+    war(1, 0, false);
+
+    DiplomacyAgendaTrieuDefender trieu;
+    Check(trieu.Initialize(f.Parameters()), "Trieu");
+    score(trieu, 65, 1);
+    label(trieu, "_POSITIVE");
+    Check(trieu.GetMaxValue() == 8 && trieu.increment_turns == 10 && trieu.increment_value == 1, "peace growth");
+    war(0, 1, true);
+    score(trieu, 65, 1);
+    for (int i = 0; i < 5; ++i) f.board.Update();
+    Check(trieu.GetCurrentValue(other_player) == 0, "first war interval reaches neutral");
+    for (int i = 0; i < 5; ++i) f.board.Update();
+    Check(trieu.GetCurrentValue(other_player) == -1, "second war interval turns negative");
+    label(trieu, "_NEGATIVE");
+    Check(trieu.GetMaxValue() == -12 && trieu.increment_turns == 5 && trieu.increment_value == -1 &&
+          trieu.Remove(f.other, 65) && !f.board.trackers[1][65].IsActive(), "war growth and deactivation");
+    war(0, 1, false);
+
+    DiplomacyAgendaCanadianExpeditionary canada;
+    DiplomacyAgendaRavenBanner raven;
+    Check(canada.Initialize(f.Parameters()) && raven.Initialize(f.Parameters()), "ranking arguments");
+    owner.stats.history.emergencies = 2;
+    owner.stats.history.levy_gold = 200;
+    score(canada, 66, -8);
+    score(raven, 67, -8);
+    subject.stats.history.emergencies = 1;
+    subject.stats.history.levy_gold = 100;
+    score(canada, 66, 8);
+    score(raven, 67, -8);
+    subject.stats.history.levy_gold = 200;
+    score(raven, 67, 8);
+    w.game.lists.majors = {1};
+    score(canada, 66, 0);
+    score(raven, 67, 0);
+    w.game.lists.majors = {1, 0};
+
+    DiplomacyAgendaLastVikingKing viking;
+    subject.congress.id = 1;
+    w.plot.owner = 1;
+    Check(viking.Initialize(f.Parameters({{"TopMilitaryPercentage", "50"}})), "naval arguments");
+    score(viking, 68, 0);
+    auto& ocean = w.cities.plots.at(w.neighbor(0)->index);
+    ocean.water = true;
+    ocean.landmass = 2;
+    w.cities.landmass_sizes[2] = 10;
+    Check(!viking.Apply(f.other, 68), "coastal subject requires owner navy");
+    owner.stats.history.strength[0] = 100;
+    score(viking, 68, -13);
+    subject.stats.history.strength[0] = 120;
+    score(viking, 68, 8);
+    subject.stats.history.strength[0] = 121;
+    score(viking, 68, 13);
+
+    Simulation::Combat::MeleeUnit heavy{}, light{}, reserve{};
+    heavy.combat = light.combat = reserve.combat = 10;
+    Simulation::Stats::UnitDefinition defs[]{{2, 0}, {2, 1}};
+    Simulation::Stats::Unit units[]{{heavy, 0, 2}, {light, 1, 2}, {reserve, 1, 2}};
+    owner.stats.definitions = subject.stats.definitions = defs;
+    DiplomacyAgendaHorseLord horse;
+    Check(horse.Initialize(f.Parameters()) && !horse.Apply(f.other, 69), "missing first class");
+    // Expansion1_Agendas_Major.xml reverses the built-in signs.
+    GameEffects::ArgumentList cavalry{{"PromotionClass1", "PROMOTION_CLASS_HEAVY_CAVALRY"},
+        {"PromotionClass2", "PROMOTION_CLASS_LIGHT_CAVALRY"}, {"TopRankingDiploMod", "-6"},
+        {"BottomRankingDiploMod", "7"}, {"TopPercentage", "70"}, {"BottomPercentage", "30"}};
+    Check(horse.Initialize(f.Parameters(cavalry)) && !horse.Apply(f.other, 69), "no owner cavalry");
+    owner.stats.units = std::span(units).first(1);
+    score(horse, 69, 7);
+    subject.stats.units = std::span(units).subspan(1);
+    score(horse, 69, -6);
+    keep(horse, 69);
+    DiplomacyAgendaAmbiorixArmy army;
+    Check(army.Initialize(f.Parameters({{"MinUnitsNeeded", "2"}, {"DeltaUnits", "0"}})), "army arguments");
+    score(army, 70, 4);
+    label(army, "_ARMY_POSITIVE");
+    reserve.delayed_death = true;
+    score(army, 70, 0);
+    label(army, "_ARMY");
+    reserve.delayed_death = false;
+    std::swap(owner.stats.units, subject.stats.units);
+    score(army, 70, -4);
+    keep(army, 70);
+    label(army, "_ARMY_NEGATIVE");
+    w.config.slots[1].level = Simulation::Initialization::barbarian;
+    score(army, 70, -4);
+    score(horse, 69, 0);
+    score(turtle, 61, 0);
+    score(opportunist, 63, 0);
+    w.config.slots[1].level = Simulation::Initialization::major;
+
+    auto& system = f.effects.GetModifierSystem();
+    const int scores[]{0, 8, -6, 5, 2, -2, 8, -4, 1, -6};
+    for (int i = 0; i < 10; ++i) {
+        auto def = f.Definition(i == 2 ? cavalry : GameEffects::ArgumentList{});
+        def->type = 110 + i;
+        const auto id = system.GetNextModifierId();
+        const auto attached = system.AttachModifier(f.owner, def, true);
+        if (!attached.modifier || f.board.GetDiplomaticModifierFrom(1, -1, id) != scores[i] * 256)
+            throw std::runtime_error("military agenda registration " + std::to_string(def->type));
+        attached.modifier->Deactivate();
+        Check(system.ClearModifier(id), "release military agenda");
+    }
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
+}
+
 void AgendaValues() {
     using namespace GameEffects::Effects;
     Game f;
@@ -263,6 +463,7 @@ void AgendaValues() {
         Check(f.board.trackers[1][id].IsActive() == (type == 92), "registered agenda removal");
         Check(system.ClearModifier(id), "release agenda modifier");
     }
+    MilitaryAgendas(f, owner, subject, transfers, city);
     Check(!f.gameplay.calls, "agenda values consume no gameplay RNG");
 }
 
