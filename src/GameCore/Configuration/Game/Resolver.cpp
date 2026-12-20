@@ -94,9 +94,13 @@ namespace GameCore::Configuration::Player {
 
 // Linux XP2 RVA 0x28eafc0
 void Instance::SetSlotStatus(Simulation::Initialization::Id value, GameCore::Configuration::Game::Instance* owner) {
+    variants.SetVariant(GameCore::Utilities::MakeHash("SLOT_STATUS"), value);
     status = value;
     if (!owner) return;
-    if (owner->IsPlayByCloud() && value != 3) human_required = value == 0;
+    if (owner->IsPlayByCloud() && value != 3 && IsHumanRequired() != (value == 0)) {
+        variants.SetVariant(GameCore::Utilities::MakeHash("HUMAN_REQUIRED"), value == 0);
+        SetHumanRequired(value == 0);
+    }
     owner->UpdatePlayerLists();
 }
 

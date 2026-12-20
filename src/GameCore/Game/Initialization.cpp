@@ -128,7 +128,10 @@ Instance::Instance(Simulation::Initialization::Id status, Simulation::Initializa
     this->position = position;
 }
 
-// Replacing a slot's decoded values keeps the destination's player key.
+// A standalone copy has no owner. Game configuration copies bind their own slots.
+Instance::Instance(const Instance& other) : SlotValues(other), id_(other.id_) {}
+
+// Assignment preserves the destination's player key and owner.
 Instance& Instance::operator=(const Instance& other) {
     EditValues() = other.GetValues();
     return *this;
@@ -142,6 +145,7 @@ Instance& Instance::Initialize(GameCore::Configuration::Game::Instance& parent, 
     const Simulation::Initialization::Hash key = static_cast<Simulation::Initialization::Hash>(id);
     Instance& slot = key < players.size() ? players[key] : parent.fallback;
     slot.id_ = id;
+    slot.m_pkParentManager = &parent;
     return slot;
 }
 
@@ -459,6 +463,12 @@ std::istream& operator>>(std::istream& in, Instance& config) {
     return in;
 }
 
+static void bind_players(Instance& config) {
+    for (Simulation::Initialization::Id id = 0; id < static_cast<Simulation::Initialization::Id>(config.slots.size()); ++id)
+        GameCore::Configuration::Player::Instance::Initialize(config, id);
+    GameCore::Configuration::Player::Instance::Initialize(config, -1);
+}
+
 // Bind the views to this copy without refreshing the cached participants.
 void Instance::bind_participants() {
     participant_slots_.clear();
@@ -470,6 +480,7 @@ Instance::Instance(const Instance& other) : Simulation::Initialization::Configur
     root_->values = Simulation::Initialization::copy_properties(other.root_->values);
     root_->map.Initialize(root_->values);
     InitializeGameVariants();
+    bind_players(*this);
     bind_participants();
 }
 
@@ -496,8 +507,7 @@ void Instance::InitializeGameVariants() {
 // Linux XP2 RVA 0x28e4540
 void Instance::Initialize() {
     AllocateMap();
-    for (Simulation::Initialization::Id id = 0; id < static_cast<Simulation::Initialization::Id>(slots.size()); ++id) GameCore::Configuration::Player::Instance::Initialize(*this, id);
-    GameCore::Configuration::Player::Instance::Initialize(*this, -1);
+    bind_players(*this);
     root_->map.Initialize(root_->values);
     UpdatePlayerLists();
     InitializeGameVariants();
