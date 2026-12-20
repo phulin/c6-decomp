@@ -1,3 +1,16 @@
+#include "GameCore/AI/AdjustCivicBoostEffect.hpp"
+#include "GameCore/AI/AdjustEraScoreCivicBoostEffect.hpp"
+#include "GameCore/AI/AdjustEraScoreTechBoostEffect.hpp"
+#include "GameCore/AI/AdjustGovernmentSlotsAllPlayersEffect.hpp"
+#include "GameCore/AI/AdjustGovernmentSlotsEffect.hpp"
+#include "GameCore/AI/AdjustNumberStolenTechsEffect.hpp"
+#include "GameCore/AI/AdjustProjectProductionEffect.hpp"
+#include "GameCore/AI/AdjustScienceVictoryPointsEffect.hpp"
+#include "GameCore/AI/AdjustSpaceRaceProductionEffect.hpp"
+#include "GameCore/AI/AdjustTechBoostEffect.hpp"
+#include "GameCore/AI/GrantAllTechBoostByEra.hpp"
+#include "GameCore/AI/GrantRandomCivicBoostEffect.hpp"
+#include "GameCore/AI/GrantRandomTechBoostEffect.hpp"
 #include "GameCore/AI/NearCultureBorderRequirement.hpp"
 #include "GameCore/AI/PlotAppealBetween.hpp"
 #include "GameCore/AI/PlotResourceTagRequirement.hpp"
@@ -3203,6 +3216,19 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PRODUCTION_UNIT"), &productionUnit);
     static AdjustCityPropertyEffect cityProperty;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PROPERTY"), &cityProperty);
+    static AdjustCivicBoostEffect adjustCivicBoostEffect;
+    static AdjustEraScoreCivicBoostEffect adjustEraScoreCivicBoostEffect;
+    static AdjustEraScoreTechBoostEffect adjustEraScoreTechBoostEffect;
+    static AdjustGovernmentSlotsAllPlayersEffect adjustGovernmentSlotsAllPlayersEffect;
+    static AdjustGovernmentSlotsEffect adjustGovernmentSlotsEffect;
+    static AdjustNumberStolenTechsEffect adjustNumberStolenTechsEffect;
+    static AdjustProjectProductionEffect adjustProjectProductionEffect;
+    static AdjustScienceVictoryPointsEffect adjustScienceVictoryPointsEffect;
+    static AdjustSpaceRaceProductionEffect adjustSpaceRaceProductionEffect;
+    static AdjustTechBoostEffect adjustTechBoostEffect;
+    static GrantAllTechBoostByEra grantAllTechBoostByEra;
+    static GrantRandomCivicBoostEffect grantRandomCivicBoostEffect;
+    static GrantRandomTechBoostEffect grantRandomTechBoostEffect;
     static AdjustCityRangeStrikeEffect cityRangeStrikeEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_RANGED_STRIKE"), &cityRangeStrikeEffect);
     static AdjustCityReligiousPressureEffect cityReligiousPressure;
@@ -3233,8 +3259,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_PER_POPULATION"), &cityPopulationYield);
     static AdjustCityYieldPerTerrainClassEffect adjustCityYieldPerTerrainClass;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_PER_TERRAIN_CLASS_CITIES_IMPROVEMENT"), &adjustCityYieldPerTerrainClass);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CIVIC_BOOST"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TECHNOLOGY_BOOST"), nullptr);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CIVIC_BOOST"), &adjustCivicBoostEffect);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TECHNOLOGY_BOOST"), &adjustTechBoostEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DIPLOMATIC_SCORE"), nullptr);
     static AdjustDistrictAmenityEffect districtAmenity;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_AMENITY"), &districtAmenity);
@@ -3258,8 +3284,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_RIVAL_GOVERNMENT"), &duplicateRivalToken);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GREAT_PERSON_PATRONAGE_DISCOUNT_PERCENT"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BUFF_UNIT_PRODUCTION_YIELD"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CIVIC_BOOST"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_TECH_BOOST"), nullptr);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CIVIC_BOOST"), &adjustEraScoreCivicBoostEffect);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_TECH_BOOST"), &adjustEraScoreTechBoostEffect);
     static AdjustPlayerResourceStockpileCapEffect resourceStockpile;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_RESOURCE_STOCKPILE_CAP"), &resourceStockpile);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_VALID_BUILDING"), nullptr);
@@ -3270,7 +3296,7 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GAME_PROPERTY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GREAT_PERSON_POINTS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GREAT_PERSON_POINTS_PERCENT"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GOVERNMENT_SLOTS"), nullptr);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GOVERNMENT_SLOTS"), &adjustGovernmentSlotsAllPlayersEffect);
     static AdjustImprovementAmenityEffect amenity;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_IMPROVEMENT_AMENITY"), &amenity);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_IMPROVEMENT_PROPERTY"), nullptr);
@@ -3296,7 +3322,7 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static AdjustDiplomaticFavorPerTurnEffect favorPerTurn;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_EXTRA_FAVOR_PER_TURN"), &favorPerTurn);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_FAITH_FROM_DISPERSAL"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GOVERNMENT_SLOT_TYPE"), nullptr);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GOVERNMENT_SLOT_TYPE"), &adjustGovernmentSlotsEffect);
     static AdjustGovernorPointsEffect governorPoints;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GOVERNOR_POINTS"), &governorPoints);
     static AdjustGrievanceGenerationEffect adjustGrievanceGeneration;
@@ -3309,9 +3335,9 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_PROPERTY"), nullptr);
     static AdjustResourceAccumulationEffect resourceAccumulation;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_RESOURCE_ACCUMULATION_MODIFIER"), &resourceAccumulation);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_SCIENCE_VICTORY_POINTS_PER_TURN"), nullptr);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_SCIENCE_VICTORY_POINTS_PER_TURN"), &adjustScienceVictoryPointsEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_SPY_BONUS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_STEAL_TECH_BOOSTS"), nullptr);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_STEAL_TECH_BOOSTS"), &adjustNumberStolenTechsEffect);
     static PlayerUnitStrengthEffect unitCombatStrength;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER"), &unitCombatStrength);
     static AdjustCitySpyYieldEffect citySpyYield;
@@ -3339,7 +3365,7 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLOT_PURCHASE_COST"), nullptr);
     static AdjustPlotYieldEffect plotYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLOT_YIELD"), &plotYield);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PROJECT_PRODUCTION"), nullptr);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PROJECT_PRODUCTION"), &adjustProjectProductionEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RESOURCE_POWER_PROVIDED_GOVERNOR"), nullptr);
     static AdjustPlayerDistrictPilliageModEffect playerDistrictPilliageModEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PILLAGE_DISTRICT_MODIFIER"), &playerDistrictPilliageModEffect);
@@ -3350,7 +3376,7 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_POLICY_HOUSING"), &policyHousing);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RIVER_DISTRICT_PRODUCTION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RIVER_WONDER_PRODUCTION"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION"), nullptr);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION"), &adjustSpaceRaceProductionEffect);
     static AdjustTradeRouteCapacityEffect tradeCapacity;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_CAPACITY"), &tradeCapacity);
     static AdjustTradeRouteImmunityEffect routeImmunity;
@@ -3452,7 +3478,7 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GOVERNOR_ADJUST_CITY_TOKENS_GRANTED_MODIFIER"), nullptr);
     static GrantAbilityEffect grantAbility;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_ABILITY"), &grantAbility);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_ALL_TECHNOLOGY_BOOST_BY_ERA"), nullptr);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_ALL_TECHNOLOGY_BOOST_BY_ERA"), &grantAllTechBoostByEra);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_BUILDING_IN_CITY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_CITY_OWNER_INFLUENCE_TOKEN_WONDER"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_CITY_YIELD_PERCENT_UNIT_CREATED_COST"), nullptr);
@@ -3465,8 +3491,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_INFLUENCE_TOKEN"), &grantInfluenceToken);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_PLAYER_FAITH_FROM_HARVEST"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_PLAYER_FAITH_FROM_REMOVE_FEATURE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_RANDOM_TECHNOLOGY_BOOST_BY_ERA"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_RANDOM_CIVIC_BOOST_BY_ERA"), nullptr);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_RANDOM_TECHNOLOGY_BOOST_BY_ERA"), &grantRandomTechBoostEffect);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_RANDOM_CIVIC_BOOST_BY_ERA"), &grantRandomCivicBoostEffect);
     static GrantSpyEffect grantSpy;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_SPY"), &grantSpy);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_UNIT_IN_CITY"), nullptr);

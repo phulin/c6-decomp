@@ -5,24 +5,22 @@
 
 namespace GameCore::AI {
 
-class AdjustScienceVictoryPointsEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustScienceVictoryPointsEffect : public GameEffectAnalysis {
+    struct ScienceVictoryData;
 public:
-    class ScienceVictoryData;
     // XP2 declaration 0x20d6f70
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // XP2 declaration 0x20d7060
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustScienceVictoryPointsEffect::ScienceVictoryData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
+struct AdjustScienceVictoryPointsEffect::ScienceVictoryData : GameEffectAnalysis::AnalysisData {
     // XP2 declaration 0x20e02a0
     ScienceVictoryData();
     // XP2 declaration 0x20e22c0
-    virtual ~ScienceVictoryData();
-private:
+    ~ScienceVictoryData() override;
     int m_amount;  // 0x8
 };
 
