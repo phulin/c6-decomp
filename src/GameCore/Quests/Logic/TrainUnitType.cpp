@@ -1,3 +1,4 @@
+#include "Simulation/QuestInstanceText.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -30,142 +31,22 @@ void TrainUnitType::ReadParameterData(Serialization::IStream& in, QuestData& dat
     data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in.bytes, Definitions::GetUnitDefinitions());
 }
 
-// XP2 pending 0x2c97d80
-void TrainUnitType::GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
-    /* XP2 assembly
-    0x2c97d80: push   r15
-    0x2c97d82: push   r14
-    0x2c97d84: push   r12
-    0x2c97d86: push   rbx
-    0x2c97d87: sub    rsp,0x88
-    0x2c97d8e: mov    r14,rdx
-    0x2c97d91: mov    r15,rsi
-    0x2c97d94: mov    rbx,rdi
-    0x2c97d97: lea    rsi,[rip+0x164fb4]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2c97d9e: mov    rdi,r14
-    0x2c97da1: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2c97da6: call   1f86cd0 <GameCore::Definitions::GetQuestDefinitions()@plt>
-    0x2c97dab: mov    r12,rax
-    0x2c97dae: mov    rdi,rbx
-    0x2c97db1: call   1f55f40 <GameCore::Quests::Logic::TrainUnitType::GetTypeName() const@plt>
-    0x2c97db6: mov    rdi,rax
-    0x2c97db9: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2c97dbe: mov    rdi,r12
-    0x2c97dc1: mov    esi,eax
-    0x2c97dc3: call   1fac810 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>::Find(unsigned int) const@plt>
-    0x2c97dc8: mov    rbx,rax
-    0x2c97dcb: test   rbx,rbx
-    0x2c97dce: je     2c97e3f
-    0x2c97dd0: mov    rdi,rbx
-    0x2c97dd3: call   1f803a0 <GameCore::Definition::Quest::GetInstanceName() const@plt>
-    0x2c97dd8: test   rax,rax
-    0x2c97ddb: je     2c97e3f
-    0x2c97ddd: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x2c97de2: mov    esi,DWORD PTR [r15+0x1c]
-    0x2c97de6: mov    rdi,rax
-    0x2c97de9: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x2c97dee: mov    r15,rax
-    0x2c97df1: test   r15,r15
-    0x2c97df4: je     2c97e3f
-    0x2c97df6: mov    rdi,rbx
-    0x2c97df9: call   1f803a0 <GameCore::Definition::Quest::GetInstanceName() const@plt>
-    0x2c97dfe: lea    rdi,[rsp+0x8]
-    0x2c97e03: mov    rsi,rax
-    0x2c97e06: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2c97e0b: mov    rdi,r15
-    0x2c97e0e: call   1ea4a90 <GameCore::Definition::Unit::GetName() const@plt>
-    0x2c97e13: lea    rdi,[rsp+0x8]
-    0x2c97e18: mov    rsi,rax
-    0x2c97e1b: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2c97e20: lea    rdi,[rsp+0x8]
-    0x2c97e25: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x2c97e2a: mov    rdi,r14
-    0x2c97e2d: mov    rsi,rax
-    0x2c97e30: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2c97e35: lea    rdi,[rsp+0x8]
-    0x2c97e3a: call   1e2f960 <Localization::String::~String()@plt>
-    0x2c97e3f: add    rsp,0x88
-    0x2c97e46: pop    rbx
-    0x2c97e47: pop    r12
-    0x2c97e49: pop    r14
-    0x2c97e4b: pop    r15
-    0x2c97e4d: ret
-    0x2c97e4e: mov    rbx,rax
-    0x2c97e51: lea    rdi,[rsp+0x8]
-    0x2c97e56: call   1e2f960 <Localization::String::~String()@plt>
-    0x2c97e5b: mov    rdi,rbx
-    0x2c97e5e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2c97d80);
+// Linux XP2 RVA 0x2c97d80
+void TrainUnitType::GetName(const QuestData& data, String::Basic& output) const {
+    Simulation::Quests::InstanceText(*this, data, output,
+        &Definition::Quest::GetInstanceName, Definitions::GetUnitDefinitions,
+        [](Localization::String& label, const Definition::Unit& target) {
+            label << target.GetName();
+        });
 }
 
-// XP2 pending 0x2c97e70
-void TrainUnitType::GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
-    /* XP2 assembly
-    0x2c97e70: push   r15
-    0x2c97e72: push   r14
-    0x2c97e74: push   r12
-    0x2c97e76: push   rbx
-    0x2c97e77: sub    rsp,0x88
-    0x2c97e7e: mov    r14,rdx
-    0x2c97e81: mov    r15,rsi
-    0x2c97e84: mov    rbx,rdi
-    0x2c97e87: lea    rsi,[rip+0x164ec4]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2c97e8e: mov    rdi,r14
-    0x2c97e91: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2c97e96: call   1f86cd0 <GameCore::Definitions::GetQuestDefinitions()@plt>
-    0x2c97e9b: mov    r12,rax
-    0x2c97e9e: mov    rdi,rbx
-    0x2c97ea1: call   1f55f40 <GameCore::Quests::Logic::TrainUnitType::GetTypeName() const@plt>
-    0x2c97ea6: mov    rdi,rax
-    0x2c97ea9: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2c97eae: mov    rdi,r12
-    0x2c97eb1: mov    esi,eax
-    0x2c97eb3: call   1fac810 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>::Find(unsigned int) const@plt>
-    0x2c97eb8: mov    rbx,rax
-    0x2c97ebb: test   rbx,rbx
-    0x2c97ebe: je     2c97f2f
-    0x2c97ec0: mov    rdi,rbx
-    0x2c97ec3: call   1ed93f0 <GameCore::Definition::Quest::GetInstanceDescription() const@plt>
-    0x2c97ec8: test   rax,rax
-    0x2c97ecb: je     2c97f2f
-    0x2c97ecd: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x2c97ed2: mov    esi,DWORD PTR [r15+0x1c]
-    0x2c97ed6: mov    rdi,rax
-    0x2c97ed9: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x2c97ede: mov    r15,rax
-    0x2c97ee1: test   r15,r15
-    0x2c97ee4: je     2c97f2f
-    0x2c97ee6: mov    rdi,rbx
-    0x2c97ee9: call   1ed93f0 <GameCore::Definition::Quest::GetInstanceDescription() const@plt>
-    0x2c97eee: lea    rdi,[rsp+0x8]
-    0x2c97ef3: mov    rsi,rax
-    0x2c97ef6: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2c97efb: mov    rdi,r15
-    0x2c97efe: call   1ea4a90 <GameCore::Definition::Unit::GetName() const@plt>
-    0x2c97f03: lea    rdi,[rsp+0x8]
-    0x2c97f08: mov    rsi,rax
-    0x2c97f0b: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2c97f10: lea    rdi,[rsp+0x8]
-    0x2c97f15: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x2c97f1a: mov    rdi,r14
-    0x2c97f1d: mov    rsi,rax
-    0x2c97f20: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2c97f25: lea    rdi,[rsp+0x8]
-    0x2c97f2a: call   1e2f960 <Localization::String::~String()@plt>
-    0x2c97f2f: add    rsp,0x88
-    0x2c97f36: pop    rbx
-    0x2c97f37: pop    r12
-    0x2c97f39: pop    r14
-    0x2c97f3b: pop    r15
-    0x2c97f3d: ret
-    0x2c97f3e: mov    rbx,rax
-    0x2c97f41: lea    rdi,[rsp+0x8]
-    0x2c97f46: call   1e2f960 <Localization::String::~String()@plt>
-    0x2c97f4b: mov    rdi,rbx
-    0x2c97f4e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2c97e70);
+// Linux XP2 RVA 0x2c97e70
+void TrainUnitType::GetDescription(const QuestData& data, String::Basic& output) const {
+    Simulation::Quests::InstanceText(*this, data, output,
+        &Definition::Quest::GetInstanceDescription, Definitions::GetUnitDefinitions,
+        [](Localization::String& label, const Definition::Unit& target) {
+            label << target.GetName();
+        });
 }
 
 // Linux XP2 RVA 0x2c982e0

@@ -1,3 +1,4 @@
+#include "Simulation/QuestInstanceText.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -28,142 +29,22 @@ void ZoneDistrictType::ReadParameterData(Serialization::IStream& in, QuestData& 
     data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in.bytes, Definitions::GetDistrictDefinitions());
 }
 
-// XP2 pending 0x2c9a060
-void ZoneDistrictType::GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
-    /* XP2 assembly
-    0x2c9a060: push   r15
-    0x2c9a062: push   r14
-    0x2c9a064: push   r12
-    0x2c9a066: push   rbx
-    0x2c9a067: sub    rsp,0x88
-    0x2c9a06e: mov    r14,rdx
-    0x2c9a071: mov    r15,rsi
-    0x2c9a074: mov    rbx,rdi
-    0x2c9a077: lea    rsi,[rip+0x162cd4]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2c9a07e: mov    rdi,r14
-    0x2c9a081: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2c9a086: call   1f86cd0 <GameCore::Definitions::GetQuestDefinitions()@plt>
-    0x2c9a08b: mov    r12,rax
-    0x2c9a08e: mov    rdi,rbx
-    0x2c9a091: call   1e47ea0 <GameCore::Quests::Logic::ZoneDistrictType::GetTypeName() const@plt>
-    0x2c9a096: mov    rdi,rax
-    0x2c9a099: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2c9a09e: mov    rdi,r12
-    0x2c9a0a1: mov    esi,eax
-    0x2c9a0a3: call   1fac810 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>::Find(unsigned int) const@plt>
-    0x2c9a0a8: mov    rbx,rax
-    0x2c9a0ab: test   rbx,rbx
-    0x2c9a0ae: je     2c9a11f
-    0x2c9a0b0: mov    rdi,rbx
-    0x2c9a0b3: call   1f803a0 <GameCore::Definition::Quest::GetInstanceName() const@plt>
-    0x2c9a0b8: test   rax,rax
-    0x2c9a0bb: je     2c9a11f
-    0x2c9a0bd: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x2c9a0c2: mov    esi,DWORD PTR [r15+0x1c]
-    0x2c9a0c6: mov    rdi,rax
-    0x2c9a0c9: call   1ecc450 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::At(unsigned int) const@plt>
-    0x2c9a0ce: mov    r15,rax
-    0x2c9a0d1: test   r15,r15
-    0x2c9a0d4: je     2c9a11f
-    0x2c9a0d6: mov    rdi,rbx
-    0x2c9a0d9: call   1f803a0 <GameCore::Definition::Quest::GetInstanceName() const@plt>
-    0x2c9a0de: lea    rdi,[rsp+0x8]
-    0x2c9a0e3: mov    rsi,rax
-    0x2c9a0e6: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2c9a0eb: mov    rdi,r15
-    0x2c9a0ee: call   1f635d0 <GameCore::Definition::District::GetName() const@plt>
-    0x2c9a0f3: lea    rdi,[rsp+0x8]
-    0x2c9a0f8: mov    rsi,rax
-    0x2c9a0fb: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2c9a100: lea    rdi,[rsp+0x8]
-    0x2c9a105: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x2c9a10a: mov    rdi,r14
-    0x2c9a10d: mov    rsi,rax
-    0x2c9a110: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2c9a115: lea    rdi,[rsp+0x8]
-    0x2c9a11a: call   1e2f960 <Localization::String::~String()@plt>
-    0x2c9a11f: add    rsp,0x88
-    0x2c9a126: pop    rbx
-    0x2c9a127: pop    r12
-    0x2c9a129: pop    r14
-    0x2c9a12b: pop    r15
-    0x2c9a12d: ret
-    0x2c9a12e: mov    rbx,rax
-    0x2c9a131: lea    rdi,[rsp+0x8]
-    0x2c9a136: call   1e2f960 <Localization::String::~String()@plt>
-    0x2c9a13b: mov    rdi,rbx
-    0x2c9a13e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2c9a060);
+// Linux XP2 RVA 0x2c9a060
+void ZoneDistrictType::GetName(const QuestData& data, String::Basic& output) const {
+    Simulation::Quests::InstanceText(*this, data, output,
+        &Definition::Quest::GetInstanceName, Definitions::GetDistrictDefinitions,
+        [](Localization::String& label, const Definition::District& target) {
+            label << target.GetName();
+        });
 }
 
-// XP2 pending 0x2c9a150
-void ZoneDistrictType::GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
-    /* XP2 assembly
-    0x2c9a150: push   r15
-    0x2c9a152: push   r14
-    0x2c9a154: push   r12
-    0x2c9a156: push   rbx
-    0x2c9a157: sub    rsp,0x88
-    0x2c9a15e: mov    r14,rdx
-    0x2c9a161: mov    r15,rsi
-    0x2c9a164: mov    rbx,rdi
-    0x2c9a167: lea    rsi,[rip+0x162be4]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2c9a16e: mov    rdi,r14
-    0x2c9a171: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2c9a176: call   1f86cd0 <GameCore::Definitions::GetQuestDefinitions()@plt>
-    0x2c9a17b: mov    r12,rax
-    0x2c9a17e: mov    rdi,rbx
-    0x2c9a181: call   1e47ea0 <GameCore::Quests::Logic::ZoneDistrictType::GetTypeName() const@plt>
-    0x2c9a186: mov    rdi,rax
-    0x2c9a189: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2c9a18e: mov    rdi,r12
-    0x2c9a191: mov    esi,eax
-    0x2c9a193: call   1fac810 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>::Find(unsigned int) const@plt>
-    0x2c9a198: mov    rbx,rax
-    0x2c9a19b: test   rbx,rbx
-    0x2c9a19e: je     2c9a20f
-    0x2c9a1a0: mov    rdi,rbx
-    0x2c9a1a3: call   1ed93f0 <GameCore::Definition::Quest::GetInstanceDescription() const@plt>
-    0x2c9a1a8: test   rax,rax
-    0x2c9a1ab: je     2c9a20f
-    0x2c9a1ad: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x2c9a1b2: mov    esi,DWORD PTR [r15+0x1c]
-    0x2c9a1b6: mov    rdi,rax
-    0x2c9a1b9: call   1ecc450 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::At(unsigned int) const@plt>
-    0x2c9a1be: mov    r15,rax
-    0x2c9a1c1: test   r15,r15
-    0x2c9a1c4: je     2c9a20f
-    0x2c9a1c6: mov    rdi,rbx
-    0x2c9a1c9: call   1ed93f0 <GameCore::Definition::Quest::GetInstanceDescription() const@plt>
-    0x2c9a1ce: lea    rdi,[rsp+0x8]
-    0x2c9a1d3: mov    rsi,rax
-    0x2c9a1d6: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2c9a1db: mov    rdi,r15
-    0x2c9a1de: call   1f635d0 <GameCore::Definition::District::GetName() const@plt>
-    0x2c9a1e3: lea    rdi,[rsp+0x8]
-    0x2c9a1e8: mov    rsi,rax
-    0x2c9a1eb: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2c9a1f0: lea    rdi,[rsp+0x8]
-    0x2c9a1f5: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x2c9a1fa: mov    rdi,r14
-    0x2c9a1fd: mov    rsi,rax
-    0x2c9a200: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2c9a205: lea    rdi,[rsp+0x8]
-    0x2c9a20a: call   1e2f960 <Localization::String::~String()@plt>
-    0x2c9a20f: add    rsp,0x88
-    0x2c9a216: pop    rbx
-    0x2c9a217: pop    r12
-    0x2c9a219: pop    r14
-    0x2c9a21b: pop    r15
-    0x2c9a21d: ret
-    0x2c9a21e: mov    rbx,rax
-    0x2c9a221: lea    rdi,[rsp+0x8]
-    0x2c9a226: call   1e2f960 <Localization::String::~String()@plt>
-    0x2c9a22b: mov    rdi,rbx
-    0x2c9a22e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2c9a150);
+// Linux XP2 RVA 0x2c9a150
+void ZoneDistrictType::GetDescription(const QuestData& data, String::Basic& output) const {
+    Simulation::Quests::InstanceText(*this, data, output,
+        &Definition::Quest::GetInstanceDescription, Definitions::GetDistrictDefinitions,
+        [](Localization::String& label, const Definition::District& target) {
+            label << target.GetName();
+        });
 }
 
 // Linux XP2 RVA 0x2c9a380

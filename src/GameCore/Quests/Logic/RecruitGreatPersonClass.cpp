@@ -1,3 +1,4 @@
+#include "Simulation/QuestInstanceText.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -28,147 +29,23 @@ void RecruitGreatPersonClass::ReadParameterData(Serialization::IStream& in, Ques
     data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in.bytes, Definitions::GetGreatPersonClassDefinitions());
 }
 
-// XP2 pending 0x2c96a50
-void RecruitGreatPersonClass::GetName(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
-    /* XP2 assembly
-    0x2c96a50: push   r15
-    0x2c96a52: push   r14
-    0x2c96a54: push   r12
-    0x2c96a56: push   rbx
-    0x2c96a57: sub    rsp,0x88
-    0x2c96a5e: mov    r14,rdx
-    0x2c96a61: mov    r15,rsi
-    0x2c96a64: mov    rbx,rdi
-    0x2c96a67: lea    rsi,[rip+0x1662e4]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2c96a6e: mov    rdi,r14
-    0x2c96a71: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2c96a76: call   1f86cd0 <GameCore::Definitions::GetQuestDefinitions()@plt>
-    0x2c96a7b: mov    r12,rax
-    0x2c96a7e: mov    rdi,rbx
-    0x2c96a81: call   1f60810 <GameCore::Quests::Logic::RecruitGreatPersonClass::GetTypeName() const@plt>
-    0x2c96a86: mov    rdi,rax
-    0x2c96a89: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2c96a8e: mov    rdi,r12
-    0x2c96a91: mov    esi,eax
-    0x2c96a93: call   1fac810 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>::Find(unsigned int) const@plt>
-    0x2c96a98: mov    rbx,rax
-    0x2c96a9b: test   rbx,rbx
-    0x2c96a9e: je     2c96b0f
-    0x2c96aa0: mov    rdi,rbx
-    0x2c96aa3: call   1f803a0 <GameCore::Definition::Quest::GetInstanceName() const@plt>
-    0x2c96aa8: test   rax,rax
-    0x2c96aab: je     2c96b0f
-    0x2c96aad: call   1f8abd0 <GameCore::Definitions::GetGreatPersonClassDefinitions()@plt>
-    0x2c96ab2: mov    esi,DWORD PTR [r15+0x1c]
-    0x2c96ab6: mov    rdi,rax
-    0x2c96ab9: call   1f58250 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::At(unsigned int) const@plt>
-    0x2c96abe: mov    r15,rax
-    0x2c96ac1: test   r15,r15
-    0x2c96ac4: je     2c96b0f
-    0x2c96ac6: mov    rdi,rbx
-    0x2c96ac9: call   1f803a0 <GameCore::Definition::Quest::GetInstanceName() const@plt>
-    0x2c96ace: lea    rdi,[rsp+0x8]
-    0x2c96ad3: mov    rsi,rax
-    0x2c96ad6: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2c96adb: mov    rdi,r15
-    0x2c96ade: call   1e88200 <GameCore::Definition::GreatPersonClass::GetName() const@plt>
-    0x2c96ae3: lea    rdi,[rsp+0x8]
-    0x2c96ae8: mov    rsi,rax
-    0x2c96aeb: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2c96af0: lea    rdi,[rsp+0x8]
-    0x2c96af5: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x2c96afa: mov    rdi,r14
-    0x2c96afd: mov    rsi,rax
-    0x2c96b00: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2c96b05: lea    rdi,[rsp+0x8]
-    0x2c96b0a: call   1e2f960 <Localization::String::~String()@plt>
-    0x2c96b0f: add    rsp,0x88
-    0x2c96b16: pop    rbx
-    0x2c96b17: pop    r12
-    0x2c96b19: pop    r14
-    0x2c96b1b: pop    r15
-    0x2c96b1d: ret
-    0x2c96b1e: mov    rbx,rax
-    0x2c96b21: lea    rdi,[rsp+0x8]
-    0x2c96b26: call   1e2f960 <Localization::String::~String()@plt>
-    0x2c96b2b: mov    rdi,rbx
-    0x2c96b2e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2c96a50);
+// Linux XP2 RVA 0x2c96a50
+void RecruitGreatPersonClass::GetName(const QuestData& data, String::Basic& output) const {
+    Simulation::Quests::InstanceText(*this, data, output,
+        &Definition::Quest::GetInstanceName, Definitions::GetGreatPersonClassDefinitions,
+        [](Localization::String& label, const Definition::GreatPersonClass& target) {
+            label << target.GetName();
+        });
 }
 
-// XP2 pending 0x2c96b40
-void RecruitGreatPersonClass::GetDescription(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const {
-    /* XP2 assembly
-    0x2c96b40: push   r15
-    0x2c96b42: push   r14
-    0x2c96b44: push   r12
-    0x2c96b46: push   rbx
-    0x2c96b47: sub    rsp,0x88
-    0x2c96b4e: mov    r14,rdx
-    0x2c96b51: mov    r15,rsi
-    0x2c96b54: mov    rbx,rdi
-    0x2c96b57: lea    rsi,[rip+0x1661f4]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2c96b5e: mov    rdi,r14
-    0x2c96b61: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2c96b66: call   1f86cd0 <GameCore::Definitions::GetQuestDefinitions()@plt>
-    0x2c96b6b: mov    r12,rax
-    0x2c96b6e: mov    rdi,rbx
-    0x2c96b71: call   1f60810 <GameCore::Quests::Logic::RecruitGreatPersonClass::GetTypeName() const@plt>
-    0x2c96b76: mov    rdi,rax
-    0x2c96b79: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2c96b7e: mov    rdi,r12
-    0x2c96b81: mov    esi,eax
-    0x2c96b83: call   1fac810 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Quest>::Find(unsigned int) const@plt>
-    0x2c96b88: mov    rbx,rax
-    0x2c96b8b: test   rbx,rbx
-    0x2c96b8e: je     2c96c18
-    0x2c96b94: mov    rdi,rbx
-    0x2c96b97: call   1ed93f0 <GameCore::Definition::Quest::GetInstanceDescription() const@plt>
-    0x2c96b9c: test   rax,rax
-    0x2c96b9f: je     2c96c18
-    0x2c96ba1: call   1f8abd0 <GameCore::Definitions::GetGreatPersonClassDefinitions()@plt>
-    0x2c96ba6: mov    esi,DWORD PTR [r15+0x1c]
-    0x2c96baa: mov    rdi,rax
-    0x2c96bad: call   1f58250 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonClass>::At(unsigned int) const@plt>
-    0x2c96bb2: mov    r15,rax
-    0x2c96bb5: test   r15,r15
-    0x2c96bb8: je     2c96c18
-    0x2c96bba: mov    rdi,rbx
-    0x2c96bbd: call   1ed93f0 <GameCore::Definition::Quest::GetInstanceDescription() const@plt>
-    0x2c96bc2: lea    rdi,[rsp+0x8]
-    0x2c96bc7: mov    rsi,rax
-    0x2c96bca: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x2c96bcf: mov    rdi,r15
-    0x2c96bd2: call   1fa6cf0 <GameCore::Definition::GreatPersonClass::GetIconString() const@plt>
-    0x2c96bd7: lea    rdi,[rsp+0x8]
-    0x2c96bdc: mov    rsi,rax
-    0x2c96bdf: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2c96be4: mov    rdi,r15
-    0x2c96be7: call   1e88200 <GameCore::Definition::GreatPersonClass::GetName() const@plt>
-    0x2c96bec: lea    rdi,[rsp+0x8]
-    0x2c96bf1: mov    rsi,rax
-    0x2c96bf4: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
-    0x2c96bf9: lea    rdi,[rsp+0x8]
-    0x2c96bfe: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x2c96c03: mov    rdi,r14
-    0x2c96c06: mov    rsi,rax
-    0x2c96c09: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2c96c0e: lea    rdi,[rsp+0x8]
-    0x2c96c13: call   1e2f960 <Localization::String::~String()@plt>
-    0x2c96c18: add    rsp,0x88
-    0x2c96c1f: pop    rbx
-    0x2c96c20: pop    r12
-    0x2c96c22: pop    r14
-    0x2c96c24: pop    r15
-    0x2c96c26: ret
-    0x2c96c27: mov    rbx,rax
-    0x2c96c2a: lea    rdi,[rsp+0x8]
-    0x2c96c2f: call   1e2f960 <Localization::String::~String()@plt>
-    0x2c96c34: mov    rdi,rbx
-    0x2c96c37: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2c96b40);
+// Linux XP2 RVA 0x2c96b40
+void RecruitGreatPersonClass::GetDescription(const QuestData& data, String::Basic& output) const {
+    Simulation::Quests::InstanceText(*this, data, output,
+        &Definition::Quest::GetInstanceDescription, Definitions::GetGreatPersonClassDefinitions,
+        [](Localization::String& label, const Definition::GreatPersonClass& target) {
+            label << target.GetIconString();
+            label << target.GetName();
+        });
 }
 
 // Linux XP2 RVA 0x2c96dc0

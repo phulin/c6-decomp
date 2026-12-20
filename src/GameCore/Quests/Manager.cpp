@@ -1,3 +1,4 @@
+#include "Simulation/QuestText.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
@@ -1006,16 +1007,15 @@ void PlayerAlwaysAllowedCommemorationQuest::OnCommemorationBegun(std::int32_t, s
 namespace GameCore::Quests {
 
 namespace {
+template<class Predicate>
 std::pair<const QuestData*, const Logic::BaseQuest*> FindActiveQuest(
-    const Manager& manager, GameCore::PlayerTypes actor, GameCore::PlayerTypes from, GameCore::QuestTypes type) {
+    const Manager& manager, GameCore::PlayerTypes actor, GameCore::PlayerTypes from, GameCore::QuestTypes type, Predicate matches) {
     const auto q = std::ranges::find_if(manager.current, [&](const QuestData& item) {
         return item.m_eState == QuestStates::ACTIVE && item.m_eActor == actor &&
                item.m_eClient == from && item.m_eType == type;
     });
     if (q == manager.current.end()) return {nullptr, nullptr};
-    const auto logic = std::ranges::find_if(manager.logic, [&](const auto& quest) {
-        return manager.MatchesType(static_cast<Simulation::Quests::Id>(type), quest);
-    });
+    const auto logic = std::ranges::find_if(manager.logic, matches);
     if (logic == manager.logic.end() || !*logic) return {nullptr, nullptr};
     return {&*q, logic->get()};
 }
@@ -1023,8 +1023,12 @@ std::pair<const QuestData*, const Logic::BaseQuest*> FindActiveQuest(
 
 // Linux XP2 RVA 0x26a78c0
 void Manager::GetActiveQuestName(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic& sText) const {
-    sText = "";
-    if (const auto [data, quest] = FindActiveQuest(*this, eActor, eFromPlayer, eQuest); data && quest)
+    Simulation::Quests::questText.Clear(sText);
+    // Linux XP2 RVA 0x26a8150
+    const auto matches = [eQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
+        return quest && quest->GetType() == eQuest;
+    };
+    if (const auto [data, quest] = FindActiveQuest(*this, eActor, eFromPlayer, eQuest, matches); data && quest)
         quest->GetName(*data, sText);
 }
 
@@ -1117,8 +1121,12 @@ void Manager::GetActiveQuestDescription(GameCore::PlayerTypes eActor, GameCore::
 
 // Linux XP2 RVA 0x26a7b60
 void Manager::GetActiveQuestReward(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest, String::Basic& sText) const {
-    sText = "";
-    if (const auto [data, quest] = FindActiveQuest(*this, eActor, eFromPlayer, eQuest); data && quest)
+    Simulation::Quests::questText.Clear(sText);
+    // Linux XP2 RVA 0x26a8190
+    const auto matches = [eQuest](const std::unique_ptr<Logic::BaseQuest>& quest) {
+        return quest && quest->GetType() == eQuest;
+    };
+    if (const auto [data, quest] = FindActiveQuest(*this, eActor, eFromPlayer, eQuest, matches); data && quest)
         quest->GetReward(*data, sText);
 }
 

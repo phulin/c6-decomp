@@ -1,3 +1,10 @@
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definition/Quest.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "Simulation/QuestText.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/Instance.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
@@ -41,6 +48,45 @@
 #include <stdexcept>
 #include <string>
 #include <type_traits>
+
+namespace GameCore::Definition {
+
+struct RepositoryTest {
+    template<class T>
+    static T& Target(DefinitionCollectionWithTypeIndex<T>& rows, const char* name) {
+        rows.push_back(std::make_unique<T>());
+        auto target = std::make_unique<T>();
+        target->SetName(name);
+        target->SetCollectionIndex(1);
+        rows.push_back(std::move(target));
+        return *rows.m_Definitions.back();
+    }
+
+    static QuestCollection& Populate(Repository& repo) {
+        Target(repo.m_GreatPersonClassDefinitions, "person").SetIconString("[ICON]");
+        Target(repo.m_CivicDefinitions, "civic");
+        Target(repo.m_TechnologyDefinitions, "tech");
+        Target(repo.m_DistrictDefinitions, "district");
+        Target(repo.m_UnitDefinitions, "unit");
+        auto& rows = repo.m_QuestDefinitions;
+        for (auto type : {"QUEST_UNKNOWN", "QUEST_SEND_TRADE_ROUTE", "QUEST_RECRUIT_GREAT_PERSON_CLASS",
+                          "QUEST_TRIGGER_CIVIC_BOOST", "QUEST_TRIGGER_TECH_BOOST",
+                          "QUEST_ZONE_DISTRICT_TYPE", "QUEST_TRAIN_UNIT_TYPE"}) {
+            auto row = std::make_unique<Quest>();
+            row->SetQuestType(type);
+            row->SetCollectionIndex(rows.GetCount());
+            row->SetName("base name");
+            row->SetDescription("base description");
+            row->SetReward("base reward");
+            row->SetInstanceName("name");
+            row->SetInstanceDescription("description");
+            rows.push_back(std::move(row));
+        }
+        return rows;
+    }
+};
+
+} // namespace GameCore::Definition
 
 namespace GameCore::Quests::Logic {
 
@@ -389,6 +435,97 @@ void TestLiveTargets() {
     g.m.Uninitialize();
     Check(live.city_changes_religion.Empty() && live.technology_boost_triggered.Empty() &&
           live.civic_boost_triggered.Empty(), "live target subscriptions released");
+}
+
+void TestQuestText() {
+    Game g;
+    auto& m = g.m;
+    using GameCore::Context::Globals;
+    auto* previous = Globals::ms_pkCurrentContext;
+    Simulation::Test::DefinitionContext fixture(g.registry.state->game);
+    fixture.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& rows = GameCore::Definition::RepositoryTest::Populate(*fixture.context.m_pkDefinitions);
+    m.Initialize(&g.registry);
+    Check(!m.logic[0] && m.logic.size() == 7, "catalog includes unregistered slot");
+    QuestData data{1,1,0,0,1,0,-1,1,0};
+    String::Basic output("stale");
+    auto& route = *m.logic[1];
+    route.GetName(data, output);
+    Check(output == "base name" && questText.message->arguments.empty(), "base name by logic hash");
+    route.GetDescription(data, output);
+    Check(output == "base description" && questText.message->arguments.empty(), "base description");
+    route.GetReward(data, output);
+    Check(output == "base reward" && questText.message->arguments.empty(), "reward without instance");
+    ClearBarbarianCamp missing;
+    Check(missing.GetType() == QuestTypes(-1), "quest absent from live catalog");
+    for (auto method : {&BaseQuest::GetName, &BaseQuest::GetDescription, &BaseQuest::GetReward}) {
+        output = "stale";
+        (missing.*method)(data, output);
+        Check(output == "" && !questText.message, "missing definition clears output");
+    }
+
+    const char* targets[] = {"person", "civic", "tech", "district", "unit"};
+    for (unsigned i = 2; i < rows.GetCount(); ++i) {
+        auto& logic = *m.logic[i];
+        auto& row = *rows.m_Definitions[i];
+        auto checkTarget = [&](const char* key, bool icon) {
+            Check(output == key && questText.message.has_value(), "instance key");
+            const auto& args = questText.message->arguments;
+            Check(args.size() == (icon ? 2u : 1u), "argument count");
+            auto text = [](const Localization::ParameterArgument& arg) {
+                Check(arg.kind == 5 && arg.text && arg.text->base.buffer, "nested string argument");
+                return std::string_view(arg.text->base.buffer.get());
+            };
+            if (icon) Check(text(args.front()) == "[ICON]", "icon precedes class name");
+            Check(text(args.back()) == targets[i-2], "primary target from correct catalog");
+        };
+        logic.GetName(data, output);
+        checkTarget("name", false);
+        logic.GetDescription(data, output);
+        checkTarget("description", i == 2);
+        auto invalid = data;
+        invalid.m_iPrimaryParameter = -1;
+        for (auto method : {&BaseQuest::GetName, &BaseQuest::GetDescription}) {
+            output = "stale";
+            (logic.*method)(invalid, output);
+            Check(output == "" && !questText.message, "invalid unsigned target");
+        }
+        row.SetInstanceName(nullptr);
+        logic.GetName(data, output);
+        Check(output == "" && !questText.message, "no generic name fallback");
+        row.SetInstanceName("name");
+        row.SetInstanceDescription(nullptr);
+        logic.GetDescription(data, output);
+        Check(output == "" && !questText.message, "no generic description fallback");
+    }
+
+    m.current = {{2,1,0,6,1,0,-1,0,-1}, {1,1,0,6,2,0,-1,1,-1}, {1,1,0,6,3,0,-1,0,-1}};
+    rows.m_Definitions[6]->SetInstanceReward("reward");
+    questText.render = [&](const Localization::String& message) {
+        Check(output == "", "clear before host conversion");
+        const std::string_view key(message.base.buffer.get());
+        Check(message.arguments.size() == 1, "host gets one argument");
+        const auto& arg = message.arguments.front();
+        if (key == "name") {
+            Check(arg.kind == 5 && std::string_view(arg.text->base.buffer.get()) == "unit", "first active target");
+            return "unit name";
+        }
+        Check(key == "reward" && arg.kind == 1 && arg.integer == 1, "one integer reward");
+        return "one envoy";
+    };
+    m.GetActiveQuestName(PlayerTypes(0), PlayerTypes(1), QuestTypes(6), output);
+    Check(output == "unit name", "manager dispatches concrete name across sparse slots");
+    m.GetActiveQuestReward(PlayerTypes(0), PlayerTypes(1), QuestTypes(6), output);
+    Check(output == "one envoy", "manager dispatches inherited reward");
+    questText.render = {};
+    rows.m_Definitions[6]->SetInstanceReward("");
+    m.logic[6]->GetReward(data, output);
+    Check(output == "" && questText.message && questText.message->arguments.size() == 1,
+          "present empty instance reward still takes argument");
+    rows.clear();
+    m.GetActiveQuestName(PlayerTypes(0), PlayerTypes(1), QuestTypes(6), output);
+    Check(output == "" && !questText.message, "live catalog takes precedence over cached hashes");
+    Globals::ms_pkCurrentContext = previous;
 }
 
 void TestRegistration() {
@@ -1245,6 +1382,7 @@ int main() {
         TestCommemorationRequirement();
         TestCommemorationEffects();
         TestRegistration();
+        TestQuestText();
         TestCallbacks();
         TestQuestListeners();
         TestSelection();

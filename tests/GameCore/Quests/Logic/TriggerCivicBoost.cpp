@@ -1,4 +1,4 @@
 #include "GameCore/Quests/Logic/TriggerCivicBoost.hpp"
 
-// XP2 test 0x2c98de0 TriggerCivicBoost::GetName
-// XP2 test 0x2c98ed0 TriggerCivicBoost::GetDescription
+// TriggerCivicBoost::GetName is exercised in Manager.cpp by TestQuestText.
+// TriggerCivicBoost::GetDescription is exercised in Manager.cpp by TestQuestText.
