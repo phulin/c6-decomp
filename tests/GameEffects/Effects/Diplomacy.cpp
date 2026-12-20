@@ -1,3 +1,8 @@
+#include "GameCore/Definition/Happiness.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Player/Stats/Score.hpp"
+#include "GameCore/Player/Espionage.hpp"
 #include "ConstructionFixture.hpp"
 #include "DefinitionContext.hpp"
 #include "GameComponentFixture.hpp"
@@ -178,6 +183,16 @@ struct Game {
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaOptimusPrinceps::GetTypeName()), 129});
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaPatronArts::GetTypeName()), 130});
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaQueenNile::GetTypeName()), 131});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaZealot::GetTypeName()), 149});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaSimonBolivar::GetTypeName()), 148});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaParanoid::GetTypeName()), 147});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaLawgiver::GetTypeName()), 146});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaKublaiPax::GetTypeName()), 145});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaHornChestLoins::GetTypeName()), 144});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaEndToSuffering::GetTypeName()), 143});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaBlackQueen::GetTypeName()), 142});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaAyyubidDynasty::GetTypeName()), 141});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaAngevinEmpire::GetTypeName()), 140});
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaExploitative::GetTypeName()), 93});
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt::GetTypeName()), 94});
         return bindings;
@@ -530,6 +545,174 @@ void AgendaValues() {
     Check(!f.gameplay.calls, "agenda values consume no gameplay RNG");
 }
 
+void PoliticalAgendas(Game& f, AgendaPlayer& owner, AgendaPlayer& subject, GameCore::City::Instance& city,
+                      const auto& score, const auto& registered) {
+    using namespace GameEffects::Effects;
+    namespace def = GameCore::Definition;
+    namespace rows = GameCore::Definitions;
+    auto& w = f.world;
+    auto& home = w.city;
+    auto& second = w.cities.players[0].cities.try_emplace(44, Simulation::WorkerCityID{0, 44},
+        w.grants.State(0).religion).first->second;
+    second.identity.location = {4, 5};
+    home.city.population = second.city.population = 5;
+    city.city.population = 3;
+    Simulation::Score::Player ours, theirs;
+    Simulation::Score::CityView homes[]{{home.city, home.buildings}, {second.city, second.buildings}};
+    Simulation::Score::CityView away[]{{city.city, city.buildings}};
+    ours.cities = homes;
+    theirs.cities = away;
+    owner.stats.score = &ours;
+    subject.stats.score = &theirs;
+    GameCore::Game::GlobalParameters parameters;
+    auto* previous = std::exchange(GameCore::Context::Globals::ms_pkParameters, &parameters);
+    DiplomacyAgendaAngevinEmpire angevin;
+    Check(angevin.Initialize(f.Parameters()), "Angevin");
+    score(angevin, 140, -8, "_ANGEVIN_EMPIRE");
+    city.city.population = 6;
+    score(angevin, 140, 8, "_ANGEVIN_EMPIRE");
+    registered(angevin, 140, 8);
+    GameCore::Context::Globals::ms_pkParameters = previous;
+
+    DiplomacyAgendaEndToSuffering suffering;
+    Check(suffering.Initialize(f.Parameters()), "Suffering");
+    score(suffering, 143, 0, "_END_TO_SUFFERING");
+    auto holy = std::make_unique<def::District>();
+    holy->SetDistrictType("DISTRICT_HOLY_SITE");
+    auto& districts = const_cast<def::DistrictCollection&>(rows::GetDistrictDefinitions());
+    const int index = districts.GetCount();
+    holy->SetCollectionIndex(index);
+    districts.push_back(std::move(holy));
+    city.city.population = 5;
+    score(suffering, 143, -8, "_END_TO_SUFFERING");
+    city.city.population = 6;
+    score(suffering, 143, 0, "_END_TO_SUFFERING");
+    Simulation::Score::District sites[]{{index, true, true}};
+    theirs.districts = sites;
+    score(suffering, 143, 8, "_END_TO_SUFFERING");
+    registered(suffering, 143, 8);
+
+    DiplomacyAgendaZealot zealot;
+    DiplomacyAgendaAyyubidDynasty dynasty;
+    Check(zealot.Initialize(f.Parameters()) && dynasty.Initialize(f.Parameters()), "religion agendas");
+    score(zealot, 149, 0, "_ZEALOT");
+    auto& faiths = w.religions.religions.Edit();
+    faiths.push_back(GameCore::Game::ReligionData::Founded(1, 0, false, 1));
+    faiths.back().enabled_buildings.push_back(0);
+    GameCore::City::Religion* cities[]{&home.faith, &city.faith};
+    w.religions.ever_alive_cities = cities;
+    home.faith.SetMajorityReligion(1);
+    score(zealot, 149, -6, "_ZEALOT");
+    city.faith.SetMajorityReligion(1);
+    score(zealot, 149, 6, "_ZEALOT");
+    registered(zealot, 149, 6);
+    score(dynasty, 141, 0, "_AYYUBID_DYNASTY");
+    city.buildings.entries.resize(1);
+    city.buildings.entries[0].location = 5;
+    score(dynasty, 141, 8, "_AYYUBID_DYNASTY");
+    faiths.push_back(GameCore::Game::ReligionData::Founded(2, 1, false, 1));
+    score(dynasty, 141, -4, "_AYYUBID_DYNASTY");
+    f.relations.war_types[f.relations.index(1, 0)] = 1;
+    score(dynasty, 141, -12, "_AYYUBID_DYNASTY");
+    registered(dynasty, 141, -12);
+
+    DiplomacyAgendaLawgiver law;
+    auto& moods = const_cast<def::HappinessCollection&>(rows::GetHappinessDefinitions());
+    for (int i = 0; i < 7; ++i) {
+        auto row = std::make_unique<def::Happiness>();
+        row->SetCollectionIndex(i);
+        if (i == int(Simulation::Happiness::Happy)) row->SetNonFoodYieldModifier(10.5f);
+        moods.push_back(std::move(row));
+    }
+    for (auto* c : {&home, &second, &city}) {
+        c->yields.emplace(Simulation::CityYields{c->city, c->citizens, c->queue, w.yields, c->plot_state});
+        c->identity.original_owner = c->GetOwner();
+        c->identity.loyalty_q8 = 100 * 256;
+    }
+    Check(law.Initialize(f.Parameters()), "Lawgiver");
+    city.identity.loyalty_q8 = 40 * 256;
+    score(law, 146, -8, "_LAWGIVER");
+    city.identity.original_owner = 0;
+    city.yields->happiness = Simulation::Happiness::Happy;
+    score(law, 146, 8, "_LAWGIVER");
+    registered(law, 146, 8);
+
+    DiplomacyAgendaParanoid paranoid;
+    Check(paranoid.Initialize(f.Parameters()), "Paranoid");
+    owner.stats.history.military = 100;
+    subject.stats.history.gold_strength = 0;
+    subject.stats.history.military = 151;
+    score(paranoid, 147, -6, "_PARANOID");
+    subject.stats.history.military = 150;
+    score(paranoid, 147, 8, "_PARANOID");
+    subject.stats.history.military = 60;
+    score(paranoid, 147, -6, "_PARANOID");
+    registered(paranoid, 147, -6);
+
+    DiplomacyAgendaKublaiPax pax;
+    GameEffects::ArgumentList paxArgs{{"MaxPenalty", "-7"}};
+    Check(pax.Initialize(f.Parameters(paxArgs)), "Kublai");
+    owner.upkeep.gold.beliefs_q8 = 8 * 256;
+    subject.upkeep.gold.beliefs_q8 = 6 * 256;
+    score(pax, 145, -7, "_KUBLAI_PAX_NEGATIVE");
+    subject.upkeep.gold.beliefs_q8 = 5 * 256;
+    score(pax, 145, -12, "_KUBLAI_PAX_NEGATIVE");
+    subject.stats.history.military = 100;
+    subject.upkeep.gold.beliefs_q8 = 11 * 256;
+    score(pax, 145, 15, "_KUBLAI_PAX_POSITIVE");
+    registered(pax, 145, 15, paxArgs, true);
+
+    DiplomacyAgendaHornChestLoins horn;
+    owner.stats.player = subject.stats.player = nullptr;
+    Check(horn.Initialize(f.Parameters()) && !horn.Apply(f.other, 144), "no owner formations");
+    Simulation::Combat::MeleeUnit corps{}, army{};
+    corps.combat = army.combat = 10;
+    corps.formation = Simulation::Combat::MilitaryFormation::corps;
+    army.formation = Simulation::Combat::MilitaryFormation::army;
+    Simulation::Stats::Unit units[]{{corps, 0, 2}, {army, 0, 2}};
+    owner.stats.units = std::span(units).first(1);
+    score(horn, 144, -7, "_HORN_CHEST_LOINS");
+    subject.stats.units = std::span(units).last(1);
+    score(horn, 144, 6, "_HORN_CHEST_LOINS");
+    registered(horn, 144, 6);
+
+    auto spy = std::make_unique<def::Unit>();
+    spy->SetUnitType("UNIT_SPY");
+    spy->SetCollectionIndex(0);
+    const_cast<def::UnitCollection&>(rows::GetUnitDefinitions()).push_back(std::move(spy));
+    DiplomacyAgendaBlackQueen queen;
+    GameEffects::ArgumentList spyArgs{{"TopEspionagePercentage", "50"}};
+    Check(queen.Initialize(f.Parameters(spyArgs)), "Black Queen");
+    f.p[0].visibility[1] = 2;
+    score(queen, 142, -8, "_BLACK_QUEEN");
+    Simulation::PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    bool ready = false, notify = false;
+    std::map<GameCore::Unit::Instance*, GameCore::Unit::Experience> experience;
+    w.grants.experience = [&](auto& unit) -> auto& { return experience.at(&unit); };
+    const auto unit = [&](int player, int id, int type) -> auto& {
+        auto& u = w.grants.State(player).units.emplace(id, GameCore::Unit::Instance{player, type, unsigned(id)}).first->second;
+        u.roster = &w.grants;
+        return experience.emplace(&u, GameCore::Unit::Experience{u, u.health, promotions, ready, notify}).first->second;
+    };
+    auto& other = unit(1, 0x10001, 0);
+    score(queen, 142, 8, "_BLACK_QUEEN");
+    registered(queen, 142, 8, spyArgs);
+    DiplomacyAgendaSimonBolivar bolivar;
+    GameEffects::ArgumentList steps{{"MinPromotedUnits", "1"}, {"PercentageDifferencePerStep", "50"}};
+    Check(bolivar.Initialize(f.Parameters(steps)), "Bolivar");
+    auto& first = unit(0, 0x10001, 1);
+    score(bolivar, 148, 0, "_SIMON_BOLIVAR");
+    first.level = 2;
+    score(bolivar, 148, -3, "_SIMON_BOLIVAR");
+    other.level = unit(1, 0x10002, 1).level = 2;
+    score(bolivar, 148, 3, "_SIMON_BOLIVAR");
+    registered(bolivar, 148, 3, steps);
+    w.grants.experience = {};
+    w.religions.ever_alive_cities = {};
+    owner.stats.score = subject.stats.score = nullptr;
+    owner.stats.units = subject.stats.units = {};
+}
+
 void LandAgendas() {
     using namespace GameEffects::Effects;
     namespace def = GameCore::Definition;
@@ -767,6 +950,7 @@ void LandAgendas() {
     subject.stats.history.gold_strength = 42;
     score(queen, 131, -13, "_QUEEN_NILE");
     registered(queen, 131, -13);
+    PoliticalAgendas(f, owner, subject, city, score, registered);
     w.config.slots[1].level = Simulation::Initialization::barbarian;
     score(queen, 131, 0, "_QUEEN_NILE");
     Check(!f.gameplay.calls, "land agendas consume no gameplay RNG");
