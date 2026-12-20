@@ -1,3 +1,4 @@
+#include "Simulation/PlotYield/ReferenceIndices.hpp"
 #include "Simulation/Requirements/Factory.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
@@ -657,7 +658,7 @@ GameEffects::RequirementState PlotTerrainClassMatches::TestPlot(const Plot* plot
     const auto type = Hash(Tile(*plot).GetTerrainType());
     const auto& rows = Definitions().terrains;
     if (type >= rows.size()) return GameEffects::RequirementState::NeverMet;
-    for (auto index : rows[type].classes) {
+    for (auto index : Simulation::PlotYield::indices(rows[type].GetTerrainClasses(), rows[type].classes)) {
         if (Hash(index) < data_.terrain_classes.size() && data_.terrain_classes[index] == hash_)
             return GameEffects::RequirementState::AlwaysMet;
     }

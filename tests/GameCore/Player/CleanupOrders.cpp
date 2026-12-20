@@ -1,4 +1,5 @@
 #include "GameCore/City/Citizens.hpp"
+#include "PlotRows.hpp"
 #include "RequirementFixture.hpp"
 #include "GameCore/Player/CleanupOrders.hpp"
 
@@ -54,7 +55,7 @@ struct Game : Fixture {
         context.visible_to_any_human = [](PlotCoord) { return false; };
         yields.players.slots[0] = {0, &player};
         defs.yields = {{PlotYield::food}};
-        defs.terrains = {{100}};
+        defs.terrains = PlotRows::terrains({{100}});
         defs.terrain_changes = {{100, {PlotYield::food, 1}}};
         for (auto& plot : yields.plots) plot.terrain = 0;
         unit.build_charges = 2;

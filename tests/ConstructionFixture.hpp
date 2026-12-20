@@ -1,5 +1,6 @@
 #pragma once
 #include "Simulation/Religion/City.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/Faith.hpp"
 
 #include "GameCore/City/Founding.hpp"
@@ -75,10 +76,10 @@ struct ConstructionFixture : init::Effects, Simulation::Religion::Effects, Simul
         cities.plots.resize(map.GetPlotCount());
         city.identity.location = {5, 6};
         city.buildings.entries.resize(1);
-        defs.terrains = {{100}, {101, true}, {102, true}};
-        defs.features = {{200}, {201, true}, {202}};
+        defs.terrains = PlotRows::terrains({{100}, {101, true}, {102, true}});
+        defs.features = PlotRows::features({{200}, {201, true}, {202}});
         defs.districts = {{py::city_center}, {301}, {302}, {0x62f1b509}};
-        defs.resources = {{400, 500, "bonus"}, {401, 501, "strategic"}};
+        defs.resources = PlotRows::resources({{400, 500, "bonus"}, {401, 501, "strategic"}});
         viewer.unlocked = std::vector<bool>(2);
         yields.players.slots[0] = {0, &viewer};
         yields.cities.push_back({city.key, map.GetPlotIndex(city.identity.location), &city.buildings});

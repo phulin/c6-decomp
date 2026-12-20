@@ -1,4 +1,5 @@
 #include "GameCore/YieldMonitor/Instance.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -31,7 +32,7 @@ struct Fixture {
 
     Fixture() {
         defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
-        defs.terrains = {{123}};
+        defs.terrains = PlotRows::terrains({{123}});
         defs.terrain_changes = {{123, {py::food, 2}}, {123, {py::production, 3}}};
         terrain.plots[2].terrain = 0;
         for (int id : {0, 1}) routes.players[id].Initialize(id, true, {6, 0, 0});
@@ -111,7 +112,7 @@ void plots() {
     py::Player player;
     player.unlocked = {false};
     f.terrain.players.slots[0] = {0, &player};
-    f.defs.resources = {{456, 789, "bonus"}};
+    f.defs.resources = PlotRows::resources({{456, 789, "bonus"}});
     f.defs.conditions = {py::Condition{456, true}};
     f.defs.resources[0].changes = {py::Change{1, 5}};
     f.terrain.plots[2].resource = 0;

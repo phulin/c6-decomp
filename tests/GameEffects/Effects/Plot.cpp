@@ -1,4 +1,5 @@
 #include "GameCore/Map/Instance.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "PlayerAmountEffectFixture.hpp"
@@ -43,7 +44,7 @@ struct Fixture {
 
     Fixture() {
         defs.yields = {{food}, {production}, {gold}};
-        defs.terrains = {{101, false, {0, 1}}};
+        defs.terrains = PlotRows::terrains({{101, false, {0, 1}}});
         defs.terrain_class_count = 2;
         defs.improvements = {{201}, {202}};
         rules.players.slots[0] = {0, &player};
@@ -322,7 +323,7 @@ void city_yields() {
 
 void person_resource() {
     Fixture f;
-    f.defs.resources = {{301, 401, "bonus"}};
+    f.defs.resources = PlotRows::resources({{301, 401, "bonus"}});
     f.defs.great_person_classes = {1};
     f.plot.resource = 0;
     f.player.unlocked = {true};

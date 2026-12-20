@@ -15,10 +15,11 @@ rva	implementation	test	status	limits
 0x2143420	GameCore::Definition::Feature::GetDangerValue	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
 0x2194af0	GameCore::Definition::Feature::IsNaturalWonder	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
 0x2194c70	GameCore::Definition::Resource::GetImprovementCollection	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Borrowed validity rows
+0x2194cd0	GameCore::Definition::Terrain::GetImprovementCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	DWARF and GNU lea return the Improvement_ValidTerrain reference collection at +0x68.
 0x21d5560	GameCore::Definition::Resource::GetHarvests	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Borrowed harvest rows
 0x21d6720	GameCore::Definition::Feature::GetYieldChanges	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Borrowed feature-specific rows, separate from global base yield list
 0x21d6780	GameCore::Definition::Feature::GetFeatureRemoveCollection	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Borrows ordered Feature_Remove rows
-0x21d6820	GameCore::Definition::Resource::GetYieldChangeCollection	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Ordered optional borrowed rows or resolved yield values
+0x21d6820	GameCore::Definition::Resource::GetYieldChangeCollection	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Typed reference collection in catalog order. Synthetic values are separate.
 0x21f8a80	GameCore::Definition::Feature::SetFeatureType	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Uses simulator MakeHash and string storage
 0x2215180	GameCore::Definition::Resource::SetPeakEra	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
 0x22151a0	GameCore::Definition::Resource::SetPrereqCivic	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
@@ -38,13 +39,16 @@ rva	implementation	test	status	limits
 0x23ee2e0	GameEffects::PlotYieldData::GetPlot	tests/GameCore/Map/Instance.cpp storage	implemented	Map-owned Plot::Instance.
 0x23ee420	GameEffects::PlotYieldData::GetPlotLocation	tests/GameCore/Map/Instance.cpp storage	implemented	Map-owned Plot::Instance.
 0x23f1ce0	GameEffects::PlotYieldData::GetPlotYields	tests/GameCore/Map/Plot/Yields.cpp CheckPlotYieldData	implemented	Copy of ordered YieldTypes and int tuples.
-0x2427270	GameCore::Definition::Terrain::GetTerrainClasses	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	Definition references represented by ordered indices
+0x2427270	GameCore::Definition::Terrain::GetTerrainClasses	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	Typed reference collection in catalog order. Synthetic values are separate.
 0x242bf60	GameCore::Definition::Resource::GetPrereqTech	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
 0x242bf90	GameCore::Definition::Resource::GetPrereqTechReference	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
 0x26d1570	GameCore::Definition::Feature::GetRemoveTechReference	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Caller supplies resolved technology pointer
 0x28bdf10	GameCore::Definition::Feature::IsSettlement	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
 0x2961070	GameCore::Definition::Terrain::GetAntiquityPriority	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	-
 0x2961080	GameCore::Definition::Feature::GetAntiquityPriority	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
+0x2a412e0	GameCore::Map::Improvement::Yields::YieldContributions::YieldContributions	tests/GameCore/Map/Plot/Yields.cpp CheckYieldContributions	implemented	GNU writes only the empty plot vector at +8. The unsigned change type is uninitialized until assigned.
+0x2a412f0	GameCore::Map::Improvement::Yields::YieldContributions::~YieldContributions	tests/GameCore/Map/Plot/Yields.cpp CheckYieldContributions	implemented	Teardown releases only the plot vector at +8.
+0x2a41530	GameCore::Map::Improvement::Yields::YieldContributions::YieldContributions	tests/GameCore/Map/Plot/Yields.cpp CheckYieldContributions	implemented	Copies the unsigned type and transfers plot pointer, end and capacity. Source vector becomes empty.
 0x2b74860	GameCore::Definition::Resource::GetPrereqCivicReference	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
 0x2b74d70	GameCore::Definition::Resource::GetPrereqCivic	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
 0x2bcad70	GameCore::Definition::Feature::GetMovementChange	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
@@ -56,8 +60,8 @@ rva	implementation	test	status	limits
 0x2be57d0	GameCore::Definition::Resource::GetPeakEra	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
 0x2bf69d0	GameCore::Definition::Terrain::GetTerrainTypeHash	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	-
 0x2bf6a00	GameCore::Definition::Feature::IsDoubleAdjacentTerrainYield	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
-0x2bf6a90	GameCore::Definition::Feature::GetAdjacentYields	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Resolved yield changes in collection order
-0x2d0cc80	GameCore::Definition::Resource::GetValidTerrains	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Ordered terrain indices
+0x2bf6a90	GameCore::Definition::Feature::GetAdjacentYields	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Typed reference collection in catalog order. Synthetic values are separate.
+0x2d0cc80	GameCore::Definition::Resource::GetValidTerrains	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Typed reference collection in catalog order. Synthetic values are separate.
 0x2d19910	GameCore::Definition::Feature::GetTiles	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
 0x2d19920	GameCore::Definition::Feature::IsLake	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
 0x2d19bc0	GameCore::Definition::Feature::IsFollowRulesInWB	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
@@ -68,11 +72,11 @@ rva	implementation	test	status	limits
 0x2d19c10	GameCore::Definition::Feature::IsNoAdjacentFeatures	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
 0x2d19c20	GameCore::Definition::Feature::GetMaxDistanceLand	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
 0x2d19c30	GameCore::Definition::Feature::GetMinDistanceLand	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
-0x2d19c40	GameCore::Definition::Feature::GetAdjacentTerrains	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
-0x2d19c70	GameCore::Definition::Feature::GetAdjacentFeatures	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
-0x2d19c80	GameCore::Definition::Feature::GetNotAdjacentTerrains	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
-0x2d19ca0	GameCore::Definition::Feature::GetNotNearFeatures	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
-0x2d19cb0	GameCore::Definition::Feature::GetValidTerrains	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Definition references represented by ordered indices
+0x2d19c40	GameCore::Definition::Feature::GetAdjacentTerrains	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Typed reference collection in catalog order. Synthetic values are separate.
+0x2d19c70	GameCore::Definition::Feature::GetAdjacentFeatures	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Typed reference collection in catalog order. Synthetic values are separate.
+0x2d19c80	GameCore::Definition::Feature::GetNotAdjacentTerrains	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Typed reference collection in catalog order. Synthetic values are separate.
+0x2d19ca0	GameCore::Definition::Feature::GetNotNearFeatures	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Typed reference collection in catalog order. Synthetic values are separate.
+0x2d19cb0	GameCore::Definition::Feature::GetValidTerrains	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	Typed reference collection in catalog order. Synthetic values are separate.
 0x2d19cc0	GameCore::Definition::Feature::GetMinDistanceNW	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
 0x2d19cf0	GameCore::Definition::Feature::GetCustomPlacement	tests/GameCore/Map/Plot/Yields.cpp CheckFeatureDefinition	implemented	-
 0x2d19d50	GameCore::Definition::Terrain::IsImpassable	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	-

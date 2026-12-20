@@ -1,5 +1,6 @@
 #pragma once
 #include "GameCore/Game/Religion.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
 
@@ -54,7 +55,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         defs.terrains.resize(17);
         defs.terrains[1].hash = 0x83e7c630;
         defs.terrains[15].water = defs.terrains[16].water = true;
-        defs.features = {{5000}, {5001, true}, {5002, true}, {5003}};
+        defs.features = PlotRows::features({{5000}, {5001, true}, {5002, true}, {5003}});
         defs.districts = {{py::city_center}};
         b.features.resize(defs.features.size());
         for (auto& def : b.features) def.valid_terrains = {0};

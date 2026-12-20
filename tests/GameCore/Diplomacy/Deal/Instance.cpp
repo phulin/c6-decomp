@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Terms.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
@@ -112,7 +113,7 @@ void TestCandidateAmounts() {
     c.players.at(1).alive = true;
     out.clear();
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
-    defs.resources = {{0x12345678, 0xa9f06a65, ""}, {0x81234567, 0xc163880a, ""}, {12, 17, ""}};
+    defs.resources = PlotRows::resources({{0x12345678, 0xa9f06a65, ""}, {0x81234567, 0xc163880a, ""}, {12, 17, ""}});
     c.definitions = &defs;
     g.stock0.ChangeResourceAmount(0, Kind::Owned, 6);
     g.stock0.ChangeReservedResourceAmount(0, 2);
@@ -911,7 +912,7 @@ void TestSpecificTerms() {
     luxury.SetFromPlayer(1);
     Check(!ore.IsMutuallyExclusiveWith(luxury), "different resource sender");
     GameCore::AI::ValueManager defs{};
-    defs.resources = {{0x81456789u, 0, "ore"}, {0x82345678u, 0, "salt"}};
+    defs.resources = PlotRows::resources({{0x81456789u, 0, "ore"}, {0x82345678u, 0, "salt"}});
     c.definitions = &defs;
     ore.SetValueType({3, 0x82345678u});
     Check(ore.resource == 1 && ore.GetValueType() == Parameter{2, 1} &&

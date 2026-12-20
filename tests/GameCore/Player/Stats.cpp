@@ -1,4 +1,5 @@
 #include "GameCore/Congress/Manager.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -241,7 +242,7 @@ void TestYields() {
     auto& s = f.stats;
     const CityYields* cities[]{&a.yields, &b.yields};
     s.cities = cities;
-    a.defs.terrains = {{111}};
+    a.defs.terrains = PlotRows::terrains({{111}});
     a.defs.terrain_changes = {{111, {PlotYield::food, 2}}};
     a.state.plots = {0};
     a.rules.plots[0].terrain = 0;
@@ -274,7 +275,7 @@ void TestPlots() {
     Town town;
     auto& map = town.rules;
     auto& plots = map.plots;
-    town.defs.features = {{42, true}};
+    town.defs.features = PlotRows::features({{42, true}});
     PlotYield::DistrictState district{1};
     for (Int i = 0; i < 8; ++i) plots[i].owner = 1;
     plots[0].district = &district;

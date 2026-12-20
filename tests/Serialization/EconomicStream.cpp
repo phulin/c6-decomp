@@ -1,4 +1,5 @@
 #include "Serialization/EconomicStream.hpp"
+#include "PlotRows.hpp"
 #include "Serialization/StringStream.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 
@@ -146,7 +147,7 @@ void captured(const Archive& archive) {
 int main(int argc, char** argv) {
     try {
         GameCore::AI::ValueManager definitions{{0, 1, 2, 3, 4, 5}};
-        definitions.resources = {{first, 0, "A"}, {second, 0, "B"}};
+        definitions.resources = PlotRows::resources({{first, 0, "A"}, {second, 0, "B"}});
         const Simulation::TradeOperations::Resources table{definitions};
         const Simulation::Monopolies::Archive archive{table};
         if (argc == 2 && std::string_view(argv[1]) == "--captured") {

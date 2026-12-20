@@ -1,4 +1,5 @@
 #include "GameCore/Game/Religion.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -54,7 +55,7 @@ struct Fixture {
     Fixture() {
         defs.yields = {{0x24f057ec}, {0xbb19ce0a}, {0xb761634a},
                        {0x3a81f8ab}, {0xeb3f55e8}, {0x7f0f8e76}};
-        defs.terrains = {{0x81234567}};
+        defs.terrains = PlotRows::terrains({{0x81234567}});
         defs.terrain_changes = {{0x81234567, {PlotYield::food, 2}}};
         for (auto& plot : rules.plots) plot.terrain = 0;
         transfer.activation.owner = 0;

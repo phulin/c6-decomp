@@ -683,7 +683,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
         row->SetCollectionIndex(yield_rows.GetCount());
         yield_rows.push_back(std::move(row));
     }
-    defs.terrains = {{111}, {112}, {113}};
+    for (auto hash : {111u, 112u, 113u}) defs.terrains.emplace_back().hash = hash;
     defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}},
                             {113, {py::food, 2}}, {113, {py::production, 1}}};
     cities.center_district = 0;

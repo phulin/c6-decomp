@@ -131,7 +131,8 @@ void stock(Test::ConstructionFixture& f) {
     f.defs.districts.resize(cothon + 1);
     f.defs.districts[cothon].hash = MakeHash("DISTRICT_COTHON");
     f.defs.features.resize(sea + 1);
-    f.defs.features[sea] = {MakeHash("FEATURE_DEAD_SEA"), true};
+    f.defs.features[sea].hash = MakeHash("FEATURE_DEAD_SEA");
+    f.defs.features[sea].natural_wonder = true;
     f.game.player_to_index[0] = f.game.player_to_id[0] = f.game.players[0].id = 0;
     f.grants.types.resize(2);
     f.grants.types[0].domain = 0;

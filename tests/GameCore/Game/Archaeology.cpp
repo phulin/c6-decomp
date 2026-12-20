@@ -1,4 +1,5 @@
 #include "GameCore/Congress/Manager.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
@@ -110,10 +111,10 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         grants.occupants.AddUnit({GameCore::PlayerTypes(0), actor, GameCore::Player::ComponentID::UNIT}, site, 0, map);
         grants.layer_zero_counts[p.index] = 1;
         cities.plots.resize(map.GetPlotCount());
-        defs.terrains = {{100}};
-        defs.resources = {{GameCore::Utilities::MakeHash("RESOURCE_SHIPWRECK"), py::artifact_class, "artifact"},
+        defs.terrains = PlotRows::terrains({{100}});
+        defs.resources = PlotRows::resources({{GameCore::Utilities::MakeHash("RESOURCE_SHIPWRECK"), py::artifact_class, "artifact"},
                           {GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE"), py::artifact_class, "artifact"},
-                          {123, py::artifact_class, "artifact"}};
+                          {123, py::artifact_class, "artifact"}});
         viewer.unlocked = std::vector<bool>(3);
         yields.players.slots[0] = {0, &viewer};
         tile.terrain = 0;
@@ -608,7 +609,7 @@ void site_rules() {
     tile.impassable = true;
     check(!w.CanHaveAntiquitySite(44, false, false), "blocked");
     tile.impassable = false;
-    f.defs.features = {{123, true}};
+    f.defs.features = PlotRows::features({{123, true}});
     tile.feature = 0;
     check(!w.CanHaveAntiquitySite(44, true, false), "natural wonder");
     f.defs.features[0].natural_wonder = false;
@@ -728,7 +729,9 @@ void generate_sites() {
         tile.terrain = 0;
         tile.impassable = false;
     }
-    f.defs.terrains.push_back({102, true});
+    auto& water = f.defs.terrains.emplace_back();
+    water.hash = 102;
+    water.water = true;
     f.yields.plots[78].terrain = 1;
     Wonders::World lakes{f.build};
     w.landmasses = &lakes;

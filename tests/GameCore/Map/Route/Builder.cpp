@@ -1,4 +1,5 @@
 #include "Simulation/Religion/City.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/Trade/MovementPathFinder.hpp"
@@ -136,14 +137,14 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         grants.occupants.AddUnit({GameCore::PlayerTypes(0), actor, GameCore::Player::ComponentID::UNIT}, home, 0, map);
         grants.layer_zero_counts[source.index] = 1;
         cities.plots.resize(map.GetPlotCount());
-        defs.terrains = {{0x3000}, {0x3001, true}};
-        defs.features = {{0x1000}, {GameCore::Utilities::MakeHash("FEATURE_FOREST")}};
+        defs.terrains = PlotRows::terrains({{0x3000}, {0x3001, true}});
+        defs.features = PlotRows::features({{0x1000}, {GameCore::Utilities::MakeHash("FEATURE_FOREST")}});
         terrain.features.resize(2);
         terrain.features[1].valid_terrains = {0};
         defs.districts = {{py::city_center}, {0x7000}};
         defs.yields = {{py::food}, {py::production}};
         defs.improvements = {{0x2010, {{1, 2}}}, {0x2011}};
-        defs.resources = {{0x4400, 0x5500, "strategic", 0}, {0x4401, 0x5501, "bonus"}};
+        defs.resources = PlotRows::resources({{0x4400, 0x5500, "strategic", 0}, {0x4401, 0x5501, "bonus"}});
         viewer.techs = &state.techs;
         viewer.culture = &state.culture;
         viewer.unlocked.resize(2);

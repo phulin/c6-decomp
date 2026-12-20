@@ -1,4 +1,5 @@
 #include "GameCore/Player/Instance.hpp"
+#include "PlotRows.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Resource.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -44,7 +45,7 @@ struct Fixture {
         constexpr std::uint32_t luxury = 0xa9f06a65;
         a.id = 0;
         b.id = 1;
-        defs.resources = {{101, 0, "bonus"}, {102, luxury, "luxury"}, {103, luxury, "luxury"}};
+        defs.resources = PlotRows::resources({{101, 0, "bonus"}, {102, luxury, "luxury"}, {103, luxury, "luxury"}});
         defs.conditions = {PlotYield::Condition{102, true}};
         owner.unlocked = {true, false, true};
         rules.players.slots[0] = {0, &owner};

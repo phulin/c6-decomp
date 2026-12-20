@@ -1,4 +1,5 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/DroughtID.hpp"
 #include "GameCore/Exports/GameClimateManager.hpp"
@@ -42,7 +43,7 @@ struct Fixture {
     Fixture() {
         atmosphere.BindTerrain(coast);
         defs.yields = {{1}, {2}, {3}};
-        defs.features = {{1}, {2}};
+        defs.features = PlotRows::features({{1}, {2}});
         for (auto& tile : map.plots) tile.terrain = 0;
         events.weather = &w;
         events.alive_players = {2, 4};

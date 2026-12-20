@@ -1,4 +1,5 @@
 #include "Simulation/Religion/Types.hpp"
+#include "PlotRows.hpp"
 #include "Serialization/PlayerFaithStream.hpp"
 
 #include "GameCore/Game/GreatPeople/Grants.hpp"
@@ -64,7 +65,7 @@ struct Fixture {
         people.gameplay = &gameplay;
         people.classes.resize(2);
         people.yield_count = 2;
-        definitions.resources = {{resource, 0, "resource"}};
+        definitions.resources = PlotRows::resources({{resource, 0, "resource"}});
         owner.plot_player = &plots;
         points.Initialize(owner);
     }

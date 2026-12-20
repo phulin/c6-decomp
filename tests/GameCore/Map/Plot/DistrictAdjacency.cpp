@@ -1,4 +1,5 @@
 #include "GameCore/City/Yields.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/City/Founding.hpp"
 
 #include <algorithm>
@@ -113,7 +114,7 @@ void CheckResources() {
     f.row(industrial, production, 1, 2).improvement = mine;
     f.row(industrial, production, 1).improvement = quarry;
     f.row(industrial, production, 1).resource_class = "RESOURCECLASS_STRATEGIC";
-    f.defs.resources = {{1, 123, "RESOURCECLASS_STRATEGIC"}, {2, py::artifact_class, "artifact"}};
+    f.defs.resources = PlotRows::resources({{1, 123, "RESOURCECLASS_STRATEGIC"}, {2, py::artifact_class, "artifact"}});
     py::DistrictState water{aqueduct, true};
     f.neighbor(0).district = &water;
     f.neighbor(1).improvement = f.neighbor(2).improvement = mine;

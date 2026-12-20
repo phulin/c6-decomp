@@ -1,4 +1,5 @@
 #include "GameCore/Messages/Factory.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -39,7 +40,7 @@ std::string Words(std::initializer_list<Id> fields) {
 void TestTermStream() {
     Context context;
     GameCore::AI::ValueManager rows{{0,1,2,3,4,5}};
-    rows.resources = {{0x12345678, 0, ""}, {iron, 0, ""}};
+    rows.resources = PlotRows::resources({{0x12345678, 0, ""}, {iron, 0, ""}});
     Check(GetResourceTypeHash(rows, 1) == iron && GetResourceTypeHash(rows, iron) == iron &&
           GetResourceTypeHash(rows, 200) == UINT32_MAX, "resource hash or index");
     GameCore::Diplomacy::Deal::Item::Gold gold{context};
@@ -227,7 +228,7 @@ struct Game {
         context.players.emplace(1, Player{second, b, recipient});
         context.definitions = &rows;
         context.turn = 7;
-        rows.resources = {{iron,0,""}};
+        rows.resources = PlotRows::resources({{iron,0,""}});
         first.SetGoldBalance(10 * 256);
         sessions.players[0].active = true;
         sessions.players[1].active = false;

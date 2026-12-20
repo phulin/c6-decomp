@@ -1,4 +1,5 @@
 #include "GameCore/Game/Religion.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "Simulation/Religion/Types.hpp"
@@ -85,8 +86,8 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         map_rng.Initialize(56);
         cities.plots.resize(map.GetPlotCount());
         constexpr Hash luxury = 0xa9f06a65;
-        defs.resources = {{100, luxury, "A"}, {101, luxury, "B"},
-                          {102, 0x5001, "C"}, {103, luxury, "D"}};
+        defs.resources = PlotRows::resources({{100, luxury, "A"}, {101, luxury, "B"},
+                          {102, 0x5001, "C"}, {103, luxury, "D"}});
         world.definitions.resize(1);
         world.definitions[0].resources = {{0}, {1}, {2}, {3}};
         manager.world = &world;

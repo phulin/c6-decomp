@@ -1,4 +1,5 @@
 #include "GameCore/Map/Instance.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Growth.hpp"
@@ -63,8 +64,8 @@ GameEffects::ModifierEffectReference product(Test::PlayerAmountFixture& f, const
 
 struct Fixture : Test::PlayerAmountFixture {
     Fixture() {
-        defs.resources = {{400, bonus, "bonus"}, {401, strategic, "strategic"}, {402, luxury, "luxury"},
-                          {403, py::artifact_class, "artifact"}, {404, 99, "other"}};
+        defs.resources = PlotRows::resources({{400, bonus, "bonus"}, {401, strategic, "strategic"}, {402, luxury, "luxury"},
+                          {403, py::artifact_class, "artifact"}, {404, 99, "other"}});
         viewer.unlocked.assign(5, true);
         defs.conditions.push_back(py::Condition{401, true});
         cities.BindPlotYields(yields);
@@ -229,7 +230,7 @@ void extraction() {
           specific->Apply(f.subject, 0) &&
           terrain && terrain->Apply(f.subject, 0),
           "install general, diversity, specific and terrain amounts");
-    const GameCore::Definition::Resource defs[]{{}, {}, {}, {.present = false}, {}};
+    const GameCore::Definition::Resource defs[]{{}, {}, {}, PlotRows::resource({.present = false}), {}};
     auto& player = f.resources;
     player = GameCore::Player::Resources{Economic{100}, {std::nullopt, mine, Rule{false, 0, 2, 5}, mine, mine}, defs};
     using Policy = GameEffects::Effects::AdjustPlayerResourceAccumulationModifier;
@@ -261,7 +262,7 @@ void extraction() {
 }
 
 void caps() {
-    const GameCore::Definition::Resource defs[]{{}, {}, {}, {.present = false}, {}};
+    const GameCore::Definition::Resource defs[]{{}, {}, {}, PlotRows::resource({.present = false}), {}};
     GameCore::Player::Resources player{Economic{67}, {mine, GameCore::Definition::Resource_Consumption{false, 0, 0, 10},
         GameCore::Definition::Resource_Consumption{true, 0, 0, 0}, mine, std::nullopt}, defs};
     Test::PlayerAmountFixture f{nullptr, &player};
@@ -329,7 +330,7 @@ void imports() {
 }
 
 void amenities() {
-    const GameCore::Definition::Resource defs[]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 2}, {.class_name = "RESOURCECLASS_BONUS"}};
+    const GameCore::Definition::Resource defs[]{PlotRows::resource({.class_name = "RESOURCECLASS_LUXURY", .happiness = 2}), PlotRows::resource({.class_name = "RESOURCECLASS_BONUS"})};
     GameCore::Player::Resources player{defs};
     player.ChangeResourceAmount(0, ResourceOwnership::Owned, 1);
     Simulation::Test::PlayerAmountFixture live{nullptr, &player};

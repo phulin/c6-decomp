@@ -1,4 +1,5 @@
 #include "GameCore/AI/BoostSupportFunctions.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -112,8 +113,8 @@ void checkBoostSupport(Player::Instance& player, BoostPredicate (*lookup)(BoostS
     boost.requires_resource = true;
     site.Resource = ResourceTypes{0};
     ValueManager values{{0, 1, 2, 3, 4, 5}};
-    values.terrains = {{111}};
-    values.resources = {{400, 500, "RESOURCECLASS_BONUS"}};
+    values.terrains = PlotRows::terrains({{111}});
+    values.resources = PlotRows::resources({{400, 500, "RESOURCECLASS_BONUS"}});
     values.conditions.push_back(Simulation::PlotYield::Condition{400, true});
     Map::Improvement::Yields yields{map, values};
     Simulation::PlotYield::Player viewer;

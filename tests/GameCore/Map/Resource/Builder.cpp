@@ -1,4 +1,6 @@
+#include "GameCore/Definition/ResourceValidTerrainsPropertyBuilder.hpp"
 #include "GameCore/Game/Religion.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/BuildQueue.hpp"
@@ -61,12 +63,12 @@ struct Fixture : init::Effects, Simulation::Religion::Effects, Simulation::Relig
         processor.players[0].valid = processor.players[0].alive = true;
         sight.Initialize(44, 26, true, false);
         cities.plots.resize(map.GetPlotCount());
-        defs.terrains = {{GameCore::Utilities::MakeHash("TERRAIN_PLAINS")}, {GameCore::Utilities::MakeHash("TERRAIN_GRASS_HILLS")},
-                         {3, true}};
-        defs.features = {{GameCore::Utilities::MakeHash("FEATURE_WOODS")}, {4}};
+        defs.terrains = PlotRows::terrains({{GameCore::Utilities::MakeHash("TERRAIN_PLAINS")}, {GameCore::Utilities::MakeHash("TERRAIN_GRASS_HILLS")},
+                         {3, true}});
+        defs.features = PlotRows::features({{GameCore::Utilities::MakeHash("FEATURE_WOODS")}, {4}});
         defs.districts = {{py::city_center}, {5}};
         defs.resources.resize(44);
-        defs.resources[0] = {123, 0xa9f06a65, "luxury"};
+        defs.resources[0] = PlotRows::resource({123, 0xa9f06a65, "luxury"});
         defs.resources[0].name = "RESOURCE_A";
         defs.resources[0].valid_terrains = {0};
         techs.definitions.resize(10);
@@ -228,10 +230,16 @@ void placement() {
     tile.terrain = 2;
     f.cities.plots[p->index].landmass = 1;
     f.cities.landmass_sizes[1] = 9;
-    resource.valid_terrains = {2};
+    GameCore::Definition::TerrainReferenceCollection links;
+    links.push_back(&f.defs.terrains[2]);
+    GameCore::Definition::ResourceValidTerrainsPropertyBuilder::AssignProperty(&resource, std::move(links));
+    f.defs.terrains[2].SetCollectionIndex(2);
     check(!resource.IsLakeEligible() && !allowed(), "small water landmass");
     resource.lake_eligible = true;
     check(resource.IsLakeEligible() && !resource.IsAdjacentToLand() && allowed(), "lake allowed");
+    f.defs.terrains[2].SetCollectionIndex(0);
+    check(!allowed(), "resource placement follows the current linked terrain");
+    f.defs.terrains[2].SetCollectionIndex(2);
     resource.adjacent_land = true;
     for (Id d = 0; d < 6; ++d) {
         if (const auto* q = f.map.GetAdjacentPlot(p->location, d)) f.rules.plots[q->index].terrain = 2;
@@ -457,9 +465,9 @@ void acquisition() {
     defs.resources[0].SetPrereqCivic("CIVIC_TEST");
     defs.resources[0].SetPrereqTechReference(&f.techs.definitions[1]);
     defs.resources[0].SetPrereqCivicReference(&f.culture.definitions[1]);
-    defs.resources[1] = {456, 2, "bonus", 1};
-    defs.resources[2] = {789, 2, "bonus", 1, 0};
-    defs.resources[3] = {876, 2, "bonus", -1, 1};
+    defs.resources[1] = PlotRows::resource({456, 2, "bonus", 1});
+    defs.resources[2] = PlotRows::resource({789, 2, "bonus", 1, 0});
+    defs.resources[3] = PlotRows::resource({876, 2, "bonus", -1, 1});
     defs.conditions.push_back(py::Condition{456, true});
     f.rules.plots[12].resource = 1;
     f.discover(12);
@@ -516,7 +524,7 @@ void previous_era() {
     f.culture.iteration = {GameCore::CivicTypes{1}};
     f.techs.definitions[1].era = f.culture.definitions[1].era = 0;
     f.defs.resources[0].tech = 1;
-    f.defs.resources[1] = {456, 2, "bonus", 1, 1};
+    f.defs.resources[1] = PlotRows::resource({456, 2, "bonus", 1, 1});
     f.rules.plots[4].resource = 0;
     f.rules.plots[5].resource = 1;
     f.discover(4);

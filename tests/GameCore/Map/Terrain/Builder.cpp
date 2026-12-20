@@ -1,4 +1,6 @@
+#include "GameCore/Definition/FeatureValidTerrainsPropertyBuilder.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
+#include "PlotRows.hpp"
 #include "TerrainFixture.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
@@ -472,7 +474,7 @@ void territory_stream() {
     GameCore::Map::IInstance map(4, 4, false, false);
     const CityStream text{{map}, {}, {}, {}};
     GameCore::AI::ValueManager defs{};
-    defs.features = {{0xabcdu}, {0xdeadbeefu}};
+    defs.features = PlotRows::features({{0xabcdu}, {0xdeadbeefu}});
     const std::array<Hash, 4> classes{100, 200, 300, 0x74d79f02};
     const TerritoryStream stream{defs, classes, text};
     check(stream.ClassHashToIndex(2) == 2 && stream.ClassHashToIndex(200) == 1 &&
@@ -493,11 +495,11 @@ void territory_stream() {
     const std::array<Id, 2> counts{7, -8};
     std::stringstream rows;
     check(stream.WriteFeatureCounts(rows, counts), "write feature rows");
-    defs.features = {{0xdeadbeefu}, {0x1234u}};
+    defs.features = PlotRows::features({{0xdeadbeefu}, {0x1234u}});
     std::array<Id, 2> values{12, 14};
     check(stream.ReadFeatureCounts(rows, values) && values[0] == -8 && values[1] == 14 &&
           rows.peek() == EOF, "consume unknown feature and update only matched rows");
-    defs.features = {{0xabcdu}, {0xdeadbeefu}};
+    defs.features = PlotRows::features({{0xabcdu}, {0xdeadbeefu}});
 
     Territory source;
     source.Initialize(42, TerrainClass::water, defs);
@@ -534,7 +536,7 @@ void territory_stream() {
     expected.append(2, char(0));
     check(bytes.str() == expected, "XP2 version 2 field order, feature hashes and localized name");
 
-    defs.features = {{0xdeadbeefu}, {0x1234u}, {0xabcdu}};
+    defs.features = PlotRows::features({{0xdeadbeefu}, {0x1234u}, {0xabcdu}});
     Territory loaded;
     loaded.SetIsSea(true);
     bytes.put('!');
@@ -1075,6 +1077,15 @@ void placement() {
     const FeatureParam ordinary(0), directed(0, 4);
     check(ordinary.direction == -1 && directed.direction == 4 && directed.type == 0, "parameters");
     check(b.CanHaveFeature(p, 0) && !b.CanHaveFeature(p, 5000), "query takes indices only");
+    GameCore::Definition::TerrainReferenceCollection links;
+    links.push_back(&f.defs.terrains[0]);
+    auto& row = f.defs.features[0];
+    GameCore::Definition::FeatureValidTerrainsPropertyBuilder::AssignProperty(&row, std::move(links));
+    f.defs.terrains[0].SetCollectionIndex(1);
+    check(!b.CanHaveFeature(p, 0), "catalog link overrides synthetic terrain list");
+    f.defs.terrains[0].SetCollectionIndex(0);
+    check(b.CanHaveFeature(p, 0), "late terrain index is live");
+    row.SetValidTerrains({});
     f.tile.feature = 1;
     check(!b.CanHaveFeature(p, 0) && b.CanHaveFeature(p, directed, {true, true}), "existing feature");
     py::DistrictState district{0};
@@ -1275,7 +1286,7 @@ void terrain_changes() {
         check(f.cities.plots[plot.index].impassable && f.tile.impassable, "blocking state before cleanup");
         order.push_back(2);
     };
-    f.defs.resources = {{100, 101, "bonus"}};
+    f.defs.resources = PlotRows::resources({{100, 101, "bonus"}});
     f.defs.resources[0].valid_terrains = {0};
     f.tile.resource = 0;
     f.build.tiles[p.index].resource_count = 4;

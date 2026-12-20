@@ -1,4 +1,5 @@
 #include "GameCore/Congress/Manager.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "Simulation/TurnUnit.hpp"
@@ -918,7 +919,7 @@ void test_rewards() {
     f.game.allocation = {0};
     f.game.lists.alive = {0};
     sight.Initialize(16, 12, true, false);
-    f.defs.resources = {{GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE"), PlotYield::artifact_class, "artifact"}};
+    f.defs.resources = PlotRows::resources({{GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE"), PlotYield::artifact_class, "artifact"}});
     harvest.resource_count = harvest.land_resource_count = {0};
     for (auto& tile : f.yields.plots) tile.impassable = true;
     World::EventChoices choices;

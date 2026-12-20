@@ -1,4 +1,5 @@
 #include "Serialization/MessageStream.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "Serialization/PlayerEconomyStream.hpp"
 #include "Serialization/PlayerStream.hpp"
@@ -348,7 +349,7 @@ void archived(const std::filesystem::path& root) {
     };
     const auto catalogs = keys(46971 + 44, 42, 4);
     GameCore::AI::ValueManager defs{};
-    for (Hash key : keys(36317 + 4, 52, 1)) defs.resources.push_back({key, 0, {}});
+    for (Hash key : keys(36317 + 4, 52, 1)) defs.resources.push_back(PlotRows::resource({key, 0, {}}));
     GameCore::Player::Instance player;
     PlotYield::Player viewer;
     GameCore::Player::Treasury t{0};

@@ -387,6 +387,18 @@ void check_owned(T& row, Query* query, void (T::*set)(const char*)) {
     check(row.GetProperty(test_key).AsInt() == 42);
 }
 
+template<class T>
+void check_plot_row(Query* query, void (T::*set)(const char*)) {
+    T row;
+    (row.*set)("ROW");
+    check_owned(row, query, set);
+    const auto* property = row.FindProperty(test_key);
+    T moved(std::move(row));
+    check(!row.FindProperty(test_key) && moved.FindProperty(test_key) == property);
+    row = std::move(moved);
+    check(!moved.FindProperty(test_key) && row.FindProperty(test_key) == property);
+}
+
 void check_rows(Query* query) {
     Adjacency_YieldChange{}.ResolveProperties(nullptr);
     Adjacent_AppealYieldChange{}.ResolveProperties(nullptr);
@@ -504,11 +516,7 @@ void check_rows(Query* query) {
     ExcludedGreatPersonClass{}.ResolveProperties(nullptr);
     ExclusiveAgenda{}.ResolveProperties(nullptr);
     FavoredReligion{}.ResolveProperties(nullptr);
-    {
-        Feature row{};
-        row.name = "ROW";
-        check_view(row, query);
-    }
+    check_plot_row(query, &Feature::SetFeatureType);
     Feature_AdjacentYield{}.ResolveProperties(nullptr);
     check_row(query, &Feature_Floodplain::SetFeatureType);
     Feature_Remove{}.ResolveProperties(nullptr);
@@ -683,11 +691,7 @@ void check_rows(Query* query) {
         check_view(row, query);
     }
     ResolutionEffect{}.ResolveProperties(nullptr);
-    {
-        Resource row{};
-        row.name = "ROW";
-        check_view(row, query);
-    }
+    check_plot_row(query, &Resource::SetResourceType);
     check_row(query, &Resource_Condition::SetResourceType);
     {
         Resource_Consumption row{};
@@ -763,11 +767,7 @@ void check_rows(Query* query) {
     check_row(query, &Technology_XP2::SetTechnologyType);
     TechnologyPrereq{}.ResolveProperties(nullptr);
     TechnologyRandomCost{}.ResolveProperties(nullptr);
-    {
-        Terrain row{};
-        row.name = "ROW";
-        check_view(row, query);
-    }
+    check_plot_row(query, &Terrain::SetTerrainType);
     Terrain_YieldChange{}.ResolveProperties(nullptr);
     check_row(query, &TerrainClass::SetTerrainClassType);
     check_row(query, &Trait::SetTraitType);

@@ -1,3 +1,6 @@
+#include "GameCore/Definition/TerrainTerrainClassesPropertyBuilder.hpp"
+#include "GameCore/Definition/TerrainClass.hpp"
+#include "PlotRows.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -310,12 +313,12 @@ struct Fixture {
 
     Fixture() {
         defs.yields = {{food}, {production}, {gold, 0.5f}, {science}, {Simulation::PlotYield::culture}, {faith}};
-        defs.terrains = {{111}, {112, true}};
-        defs.features = {{222}, {223, true}, {224, false, true}};
+        defs.terrains = PlotRows::terrains({{111}, {112, true}});
+        defs.features = PlotRows::features({{222}, {223, true}, {224, false, true}});
         defs.districts = {{city_center}, {0x1001}, {0x1002}};
         defs.improvements = {{0x2001}, {0x2002}};
         defs.buildings = {{0x3001}, {0x3002}, {0x3003}};
-        defs.resources = {{0x4001, 0x5001, "bonus"}, {0x4002, artifact_class, "artifact"}};
+        defs.resources = PlotRows::resources({{0x4001, 0x5001, "bonus"}, {0x4002, artifact_class, "artifact"}});
         techs.definitions.resize(2);
         Simulation::Test::SetResearchNodes(techs, {{0}, {1}});
         culture.definitions.resize(2);
@@ -340,13 +343,13 @@ struct Fixture {
 };
 
 void CheckResourceIndex() {
-    GameCore::Definition::Resource resource{123, 456, "bonus"};
+    auto resource = PlotRows::resource({123, 456, "bonus"});
     resource.collection_index = 0x80000007u;
     Check(resource.GetCollectionIndex() == 0x80000007u, "resource index preserves high bit");
 }
 
 void CheckResourceDefinition() {
-    GameCore::Definition::Resource resource{0x81234567u, 456, "bonus"};
+    auto resource = PlotRows::resource({0x81234567u, 456, "bonus"});
     Check(resource.GetTypeHash() == 0x81234567u && resource.GetResourceTypeHash() == 0x81234567u,
           "shared unsigned resource hash");
     resource.SetResourceType("RESOURCE_TEST");
@@ -402,14 +405,14 @@ void CheckResourceDefinition() {
     GameCore::Definition::Improvement_ValidResource improvement;
     const auto& harvests = resource.GetHarvests();
     const auto& valid = resource.GetImprovementCollection();
-    resource.harvests = {nullptr, &harvest, &harvest};
-    resource.improvements = {&improvement, nullptr};
+    resource.harvests.m_Items = {nullptr, &harvest, &harvest};
+    resource.improvements.m_Items = {&improvement, nullptr};
     resource.valid_terrains = {2, 1, 2};
     resource.changes = {std::nullopt, Change{1, 5}};
-    Check(&harvests == &resource.harvests && harvests[2] == &harvest
-        && &valid == &resource.improvements && valid[0] == &improvement
-        && &resource.GetValidTerrains() == &resource.valid_terrains
-        && &resource.GetYieldChangeCollection() == &resource.changes, "ordered reference collections");
+    Check(&harvests == &resource.harvests && harvests.At(2) == &harvest
+        && &valid == &resource.improvements && valid.At(0) == &improvement
+        && &resource.GetValidTerrains() == &resource.valid_terrain_refs
+        && &resource.GetYieldChangeCollection() == &resource.yield_change_collection, "ordered reference collections");
 }
 
 void CheckPlotYieldData() {
@@ -426,6 +429,27 @@ void CheckPlotYieldData() {
     data.ChangePlotYield(type, 1);
     Check(data.GetPlotYield(type) == low + 1 && std::get<1>(data.GetPlotYields().back()) == limit,
           "first match changes independently of copied rows");
+}
+
+void CheckYieldContributions() {
+    using Contribution = GameCore::Map::Improvement::Yields::YieldContributions;
+    Contribution source;
+    Check(source.kPlots.empty() && source.kPlots.capacity() == 0, "empty contribution plot storage");
+    source.uiAdjacencyYieldChangeType = 0xf0000001u;
+    source.kPlots.reserve(16);
+    source.kPlots = {3, -1, 3, 7};
+    const auto* data = source.kPlots.data();
+    const auto capacity = source.kPlots.capacity();
+    {
+        Contribution target(std::move(source));
+        Check(target.uiAdjacencyYieldChangeType == 0xf0000001u &&
+              target.kPlots == std::vector<int>{3, -1, 3, 7} && target.kPlots.data() == data &&
+              target.kPlots.capacity() == capacity, "move preserves type, order, allocation and spare capacity");
+        Check(source.uiAdjacencyYieldChangeType == target.uiAdjacencyYieldChangeType &&
+              source.kPlots.empty() && source.kPlots.capacity() == 0, "only plot storage transferred");
+    }
+    source.kPlots.push_back(8);
+    Check(source.kPlots.front() == 8, "moved source remains usable after target destruction");
 }
 
 void CheckBoundDefinitions() {
@@ -446,8 +470,14 @@ void CheckBoundDefinitions() {
     f.defs.terrain_changes = {terrain, {111, {production, 50}}};
     f.defs.feature_changes = {feature};
     auto& type = f.defs.resources[0];
-    type.changes = {std::nullopt, ResourceYield{resource}};
-    f.defs.features[2].adjacent = {adjacent, adjacent};
+    GameCore::Definition::Resource_YieldChangeReferenceCollection changes;
+    changes.push_back(nullptr);
+    changes.push_back(&resource);
+    type.SetYieldChangeCollection(std::move(changes));
+    GameCore::Definition::Feature_AdjacentYieldReferenceCollection nearby;
+    nearby.push_back(&adjacent);
+    nearby.push_back(&adjacent);
+    f.defs.features[2].SetAdjacentYields(std::move(nearby));
     f.plot.terrain = f.plot.feature = f.plot.resource = 0;
     f.neighbor(0).feature = 2;
     const auto result = [&] { return f.rules.GetPlotYield(f.center, 1, 0, false); };
@@ -473,7 +503,8 @@ void CheckBoundDefinitions() {
 }
 
 void CheckTerrainDefinition() {
-    GameCore::Definition::Terrain terrain{0xf1234567u};
+    GameCore::Definition::Terrain terrain;
+    terrain.hash = 0xf1234567u;
     terrain.collection_index = 0x80000002u;
     terrain.name = "TERRAIN_TEST";
     Check(terrain.GetCollectionIndex() == 0x80000002u && terrain.GetTypeHash() == 0xf1234567u
@@ -504,12 +535,17 @@ void CheckTerrainDefinition() {
             && terrain.IsWater() == terrain.water, "independent terrain flags");
     }
     const auto& classes = terrain.GetTerrainClasses();
-    terrain.classes = {4, 2, 4};
-    Check(&classes == &terrain.classes && classes[1] == 2, "terrain class collection identity");
+    GameCore::Definition::TerrainClass target;
+    target.SetCollectionIndex(2);
+    GameCore::Definition::TerrainClassReferenceCollection refs;
+    refs.push_back(&target);
+    terrain.SetTerrainClasses(std::move(refs));
+    Check(&classes == &terrain.terrain_classes && classes.At(0) == &target, "terrain class collection identity");
 }
 
 void CheckFeatureDefinition() {
-    GameCore::Definition::Feature feature{0x80000003u};
+    GameCore::Definition::Feature feature;
+    feature.hash = 0x80000003u;
     feature.collection_index = 0xffffffffu;
     feature.name = "FEATURE_TEST";
     Check(feature.GetCollectionIndex() == 0xffffffffu && feature.GetTypeHash() == 0x80000003u
@@ -528,8 +564,8 @@ void CheckFeatureDefinition() {
     feature.SetIsDoubleAdjacentTerrainYield(false);
     Check(!feature.IsNaturalWonder() && !feature.IsDoubleAdjacentTerrainYield(), "clear both flags");
     GameCore::Definition::Feature_YieldChange row;
-    feature.yield_changes = {nullptr, &row};
-    Check(&feature.GetYieldChanges() == &feature.yield_changes && feature.GetYieldChanges()[1] == &row,
+    feature.yield_changes.m_Items = {nullptr, &row};
+    Check(&feature.GetYieldChanges() == &feature.yield_changes && feature.GetYieldChanges().At(1) == &row,
           "feature-specific yield rows");
     Check(feature.GetCustomPlacement() == nullptr, "absent placement");
     feature.custom_placement = "";
@@ -568,16 +604,16 @@ void CheckFeatureDefinition() {
         *flag = false;
     }
 
-    Check(&feature.GetAdjacentFeatures() == &feature.adjacent_features
-        && &feature.GetAdjacentTerrains() == &feature.adjacent_terrains
-        && &feature.GetNotAdjacentTerrains() == &feature.not_adjacent_terrains
-        && &feature.GetNotNearFeatures() == &feature.not_near_features
-        && &feature.GetValidTerrains() == &feature.valid_terrains, "feature placement collections");
+    Check(&feature.GetAdjacentFeatures() == &feature.adjacent_feature_refs
+        && &feature.GetAdjacentTerrains() == &feature.adjacent_terrain_refs
+        && &feature.GetNotAdjacentTerrains() == &feature.not_adjacent_terrain_refs
+        && &feature.GetNotNearFeatures() == &feature.not_near_feature_refs
+        && &feature.GetValidTerrains() == &feature.valid_terrain_refs, "feature placement collections");
     feature.adjacent = {{-1, 0}, {3, -4}};
     GameCore::Definition::Feature_Remove removal;
     removal.SetYield(19);
     feature.removal_yields.push_back(&removal);
-    Check(&feature.GetAdjacentYields() == &feature.adjacent
+    Check(&feature.GetAdjacentYields() == &feature.adjacent_yields
         && &feature.GetFeatureRemoveCollection() == &feature.removal_yields,
           "feature yield collections");
     Check(!feature.GetRemoveTechReference(), "absent removal technology");
@@ -911,12 +947,22 @@ void CheckLateBonuses() {
     f.neighbor(2).pillaged = true;
     f.neighbor(1).improvement = 1;
     f.defs.terrain_class_count = 4;
-    f.defs.terrains[0].classes = {0, 0, 2};
+    GameCore::Definition::TerrainClass first, shared;
+    GameCore::Definition::TerrainClassReferenceCollection links;
+    links.push_back(&first);
+    links.push_back(&first);
+    links.push_back(&shared);
+    GameCore::Definition::TerrainTerrainClassesPropertyBuilder::AssignProperty(&f.defs.terrains[0], std::move(links));
+    first.SetCollectionIndex(0);
+    shared.SetCollectionIndex(2);
     f.defs.terrains[1].classes = {1, 2};
     r.cities.push_back({{0, 8}, f.index(2)});
     r.cities.push_back({{0, 9}, -1});
     Check(r.GetNumDifferentTerrainTypesForCities(0) == 3
         && r.GetNumDifferentTerrainTypesForCities(1) == 0, "distinct terrain classes across centers");
+    shared.SetCollectionIndex(3);
+    Check(r.GetNumDifferentTerrainTypesForCities(0) == 4, "late class index is visible through both terrain catalogs");
+    shared.SetCollectionIndex(2);
     auto& city = r.cities[0];
     city.per_flood = {0, 0, 0, 2};
     city.terrain_modifiers = {{0, 1, {3, 1}}, {0, 1, {3, -4}}, {0, 0, {3, 17}}, {0, 1, {2, 9}}};
@@ -1125,7 +1171,7 @@ void CheckAdjacency() {
 void CheckGranary() {
     const GameCore::Map::IInstance map{44, 26, true, false};
     GameCore::AI::ValueManager defs{types};
-    defs.terrains = {{111}, {112}};
+    defs.terrains = PlotRows::terrains({{111}, {112}});
     defs.terrain_changes = {{111, {food, 1}}, {112, {food, 2}}, {112, {production, 1}}};
     defs.districts = {{city_center}};
     GameCore::Map::Improvement::Yields rules{map, defs};
@@ -1244,6 +1290,7 @@ int main() {
         CheckResourceIndex();
         CheckResourceDefinition();
         CheckPlotYieldData();
+        CheckYieldContributions();
         CheckBoundDefinitions();
         CheckTerrainDefinition();
         CheckFeatureDefinition();
@@ -1284,20 +1331,7 @@ int main() {
 // XP2 test 0x27f8bd0 Instance::GetMap
 // XP2 test 0x27f8be0 Instance::EditMap
 
-// XP2 test 0x2233700 Feature::Feature
-// XP2 test 0x227bce0 Feature::~Feature
-// XP2 test 0x227bdd0 Feature::~Feature
 
-// XP2 test 0x226b500 Resource::Resource
-// XP2 test 0x227fb50 Resource::~Resource
-// XP2 test 0x227fc10 Resource::~Resource
 
-// XP2 test 0x2194cd0 Terrain::GetImprovementCollection
-// XP2 test 0x2271ee0 Terrain::Terrain
-// XP2 test 0x2280d00 Terrain::~Terrain
-// XP2 test 0x2280d70 Terrain::~Terrain
 
 // XP2 test 0x2a409a0 Yields::GetAdjacencyBonusTooltip
-// XP2 test 0x2a412e0 YieldContributions::YieldContributions
-// XP2 test 0x2a412f0 YieldContributions::~YieldContributions
-// XP2 test 0x2a41530 YieldContributions::YieldContributions

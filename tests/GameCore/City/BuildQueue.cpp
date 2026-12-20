@@ -1,4 +1,5 @@
 #include "GameCore/City/BuildingProduction.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
@@ -2360,7 +2361,7 @@ void CheckProjectReferences() {
     def.prereq_district = &district;
     Check(!f.q.CanAdvance(0), "referenced district unavailable");
     def.prereq_district = nullptr;
-    GameCore::Definition::Resource resource{13, 12, "bonus"};
+    auto resource = PlotRows::resource({13, 12, "bonus"});
     resource.collection_index = 5;
     def.prereq_resource = &resource;
     Check(!f.q.CanAdvance(0, false) && f.q.CanAdvance(0), "resource is required when starting a project");

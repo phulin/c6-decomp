@@ -1,4 +1,5 @@
 #include "GameCore/City/BuildQueue.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Growth.hpp"
@@ -71,7 +72,7 @@ void CheckTerrainRows() {
 
 void CheckTiles() {
     Fixture f;
-    f.defs.terrains = {{111}};
+    f.defs.terrains = PlotRows::terrains({{111}});
     f.defs.terrain_changes = {{111, {py::production, 2}}};
     f.defs.improvements = {{0x1001}, {0x1002}};
     f.state.plots = {502, -1, 501, 500, 499};
@@ -470,7 +471,7 @@ void CheckGranary() {
     Fixture f;
     auto& y = f.yields;
     f.city = {1, 3839};
-    f.defs.terrains = {{111}, {112}};
+    f.defs.terrains = PlotRows::terrains({{111}, {112}});
     f.defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}}};
     f.defs.districts = {{py::city_center}};
     py::DistrictState center{0, true};

@@ -1,4 +1,5 @@
 #include "GameCore/Game/ReligionData.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "Simulation/Religion/Types.hpp"
@@ -92,7 +93,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         grants.eras[0].major_units = {{0}, {21, 1, true}};
         worker_defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
                               {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
-        worker_defs.terrains = {{100}, {101}, {102}};
+        worker_defs.terrains = PlotRows::terrains({{100}, {101}, {102}});
         worker_defs.terrain_changes = {{100, {PlotYield::food, 1}},
             {101, {PlotYield::food, 4}}, {102, {PlotYield::food, 8}}};
         for (auto& plot : worker_rules.plots) plot.terrain = 0;
@@ -1124,9 +1125,9 @@ void test_live_buyable() {
     auto& world = f.w;
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.yields.resize(6);
-    defs.terrains = {{101, true}};
-    defs.features = {{102, true}};
-    defs.resources = {{103, 104, "strategic"}};
+    defs.terrains = PlotRows::terrains({{101, true}});
+    defs.features = PlotRows::features({{102, true}});
+    defs.resources = PlotRows::resources({{103, 104, "strategic"}});
     defs.conditions = {PlotYield::Condition{103, true}};
     defs.improvements = {{105}};
     GameCore::Map::Improvement::Yields rules{f.map, defs};

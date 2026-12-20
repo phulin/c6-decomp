@@ -1,4 +1,5 @@
 #include "GameComponentFixture.hpp"
+#include "PlotRows.hpp"
 #include "ConstructionFixture.hpp"
 #include "CombatParticipants.hpp"
 #include "HealingFixture.hpp"
@@ -634,14 +635,14 @@ void eruptions() {
                       .damage={{1, 100, 100}, {2, 100, 100}}},
                      {.type=2, .effect_operator=feature, .severity=1, .natural_wonder=6,
                       .damage={{3, 0, 100}}}};
-    f.defs.resources = {{10, 0xa3fcd07b, "bonus"}, {11, 2, "other"}};
+    f.defs.resources = PlotRows::resources({{10, 0xa3fcd07b, "bonus"}, {11, 2, "other"}});
     f.map.plots[0].resource = 0;
     f.map.plots[1].resource = 1;
     m.RemoveBonusResource(0);
     m.RemoveBonusResource(0);
     m.RemoveBonusResource(1);
     check(f.map.plots[0].resource == -1 && f.map.plots[1].resource == 1, "only bonus removed");
-    f.defs.features = {{10}, {11}, {12}};
+    f.defs.features = PlotRows::features({{10}, {11}, {12}});
     f.map.plots[17].feature = 0;
     f.map.plots[13].feature = 1;
     f.map.plots[7].feature = 2;
@@ -714,7 +715,7 @@ void fertility() {
     auto& m = f.events;
     auto& data = f.map.features;
     f.defs.yields = {{1}, {2}};
-    f.defs.features = {{10}, {11}, {12}};
+    f.defs.features = PlotRows::features({{10}, {11}, {12}});
     data.fallback = {3, 2};
     m.effects.visible = [](Id plot) { return plot == 4; };
     int reports = 0;

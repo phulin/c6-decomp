@@ -1,4 +1,5 @@
 #include "GameCore/Game/Religion.hpp"
+#include "PlotRows.hpp"
 #include "Simulation/Religion/City.hpp"
 #include "Simulation/Religion/Faith.hpp"
 #include "GameCore/City/BuildQueue.hpp"
@@ -624,7 +625,7 @@ void test_granary() {
     namespace py = PlotYield;
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
-    defs.terrains = {{111}, {112}};
+    defs.terrains = PlotRows::terrains({{111}, {112}});
     defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}}};
     defs.districts = {{py::city_center}};
     GameCore::Map::Improvement::Yields rules{map, defs};

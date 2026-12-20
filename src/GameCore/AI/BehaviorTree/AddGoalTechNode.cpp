@@ -115,7 +115,7 @@ ACTION_STATE AddGoalTechNode::Update(NodeData& data, const Player::Instance& own
                 break;
             }
             if (harvest) {
-                if (resource->GetHarvests().empty()) return BT_FAILURE;
+                if (resource->GetHarvests().GetCount() == 0) return BT_FAILURE;
                 for (const auto* yield : resource->GetHarvests())
                     if (yield && requireTech(yield->GetPrereqTechReference(), item.NumTurns, item.Priority)) missing = true;
             }

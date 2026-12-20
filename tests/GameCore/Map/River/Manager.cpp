@@ -1,4 +1,5 @@
 #include "GameCore/City/Buildings.hpp"
+#include "PlotRows.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
@@ -401,7 +402,7 @@ void generation() {
 void restoration() {
     Fixture f;
     auto& m = f.manager;
-    f.defs.features = {{220},{221}};
+    f.defs.features = PlotRows::features({{220},{221}});
     m.floodplain_features = {220};
     auto* river = m.AddRiver(4);
     river->plots = {0,1,2,3,4,5,6,7,8,9,10,11};
