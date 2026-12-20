@@ -495,7 +495,18 @@ struct ImprovementTimingTest {
         check(tree && tree->ownerName() == "Civic CIVIC_TEST" && tree->GetTrigger().ExpectedBonusValue == 9 &&
               civic.m_managedBoosts.size() == 1 && !gameplay.calls,
               "civic score truncates before the final shift and consumes no random draw");
+        BoostManager moved;
+        moved.Initialize(&player, 4);
+        check(&(moved = std::move(civic)) == &moved && moved.boundTo(player) &&
+              moved.m_allowedActiveBoosts == 1 && moved.m_managedBoosts.size() == 1 &&
+              moved.m_managedBoosts[0].BehaviorTreeControlId == tree->GetControlId() &&
+              moved.m_supportFunctions.size() == 13 && civic.m_managedBoosts.empty() &&
+              civic.m_supportFunctions.empty() && civic.m_allowedActiveBoosts == 1 && civic.boundTo(player),
+              "assignment transfers the active boost and support lists and copies the scalar fields");
+        moved.ManageBoosts(desired, "Civic");
+        check(moved.m_managedBoosts.size() == 1 && !gameplay.calls, "moved manager retains the active limit");
         trees.DestroyTree(tree->GetTreeId(), UINT32_MAX);
+        moved.Uninitialize();
         civic.Uninitialize();
         culture.Uninitialize();
         player.culture_ai = nullptr;
@@ -9639,10 +9650,15 @@ void cityBuildPlacement() {
           origin.UnitPresentValue[0].raw == 257 && origin.Reservation == build.reservations().data() &&
           origin.Reservation->Tag == 35, "placement rebinds live archive rows without visibility or resetting bids");
     const WorkerCityID stale{0, first ^ 0x10000u};
+    fields[18].dirty = false;
     signals.route_started.Emit(stale, f.record.key);
-    check(!build.GetTrade().currentRoutes(), "wrong generation cannot start a route");
+    check(fields[18].dirty && !build.GetTrade().currentRoutes(), "wrong generation cannot start a route");
     signals.route_started.Emit(f.record.key, stale);
     check(build.GetTrade().currentRoutes() == 1, "repeated attachment retains one start callback");
+    fields[18].dirty = false;
+    signals.route_ended.Emit(stale, f.record.key, true);
+    check(fields[18].dirty && build.GetTrade().currentRoutes() == 1,
+          "end callback edits the archive but rejects a stale origin even with a matching destination");
     signals.route_ended.Emit(f.record.key, stale, false);
     check(!build.GetTrade().currentRoutes(), "one end callback balances the start");
     f.manager.Uninitialize();

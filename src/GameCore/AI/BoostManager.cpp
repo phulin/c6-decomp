@@ -122,14 +122,17 @@ void BoostManager::ManageBoosts(const ::Types::Vector<CivicTypes, ::Types::Linea
         if (const auto* boost = GetBoostPtr(goal)) boosts.push_back(boost);
     const auto* eras = m_player->GetEras();
     const auto era = boostEraValue(*m_player, eras ? eras->world.GetPlayerEraScorePerCivicBoost(m_player->GetID()) : 0);
-    ManageBoosts(boosts,
-        // Linux XP2 RVA 0x1fcb340
-        [this, era](int id) {
-            auto value = m_player->GetCultureAI().CivicValue(CivicTypes{id});
-            value *= FixedPoint{0.25f};
-            value += era;
-            return value;
-        },
+    // The generated move and copy constructors both retain this and copy the Q8 value.
+    // Linux XP2 RVA 0x1fcb2f0
+    // Linux XP2 RVA 0x1fcb310
+    // Linux XP2 RVA 0x1fcb340
+    auto valueFor = [this, era](int id) {
+        auto value = m_player->GetCultureAI().CivicValue(CivicTypes{id});
+        value *= FixedPoint{0.25f};
+        value += era;
+        return value;
+    };
+    ManageBoosts(boosts, std::move(valueFor),
         // Linux XP2 RVA 0x1fcb4a0
         [systemName](int id) {
             const auto* type = Definitions::GetCivicDefinitions().At(id)->GetCivicType();
@@ -151,14 +154,17 @@ void BoostManager::ManageBoosts(const ::Types::Vector<TechTypes, ::Types::Linear
         if (const auto* boost = GetBoostPtr(goal)) boosts.push_back(boost);
     const auto* eras = m_player->GetEras();
     const auto era = boostEraValue(*m_player, eras ? eras->world.GetPlayerEraScorePerTechBoost(m_player->GetID()) : 0);
-    ManageBoosts(boosts,
-        // Linux XP2 RVA 0x1fcb650
-        [this, era](int id) {
-            auto value = m_player->GetResearchAI().TechValue(TechTypes{id});
-            value *= FixedPoint{0.25f};
-            value += era;
-            return value;
-        },
+    // The generated move and copy constructors both retain this and copy the Q8 value.
+    // Linux XP2 RVA 0x1fcb600
+    // Linux XP2 RVA 0x1fcb620
+    // Linux XP2 RVA 0x1fcb650
+    auto valueFor = [this, era](int id) {
+        auto value = m_player->GetResearchAI().TechValue(TechTypes{id});
+        value *= FixedPoint{0.25f};
+        value += era;
+        return value;
+    };
+    ManageBoosts(boosts, std::move(valueFor),
         // Linux XP2 RVA 0x1fcb7b0
         [systemName](int id) {
             const auto* type = Definitions::GetTechnologyDefinitions().At(id)->GetTechnologyType();
@@ -233,31 +239,7 @@ void BoostManager::ManageBoosts(
 // Linux XP2 RVA 0x2043a50
 BoostManager::~BoostManager() = default;
 
-// XP2 pending 0x2043ab0
-GameCore::AI::BoostManager & BoostManager::operator=(GameCore::AI::BoostManager &&) {
-    /* XP2 assembly
-    0x2043ab0: push   r14
-    0x2043ab2: push   rbx
-    0x2043ab3: push   rax
-    0x2043ab4: mov    r14,rsi
-    0x2043ab7: mov    rbx,rdi
-    0x2043aba: mov    rax,QWORD PTR [r14]
-    0x2043abd: mov    QWORD PTR [rbx],rax
-    0x2043ac0: lea    rdi,[rbx+0x8]
-    0x2043ac4: lea    rsi,[r14+0x8]
-    0x2043ac8: call   1f38190 <Types::Vector<GameCore::AI::BoostManager::BoostManagement, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::BoostManager::BoostManagement, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2043acd: lea    rdi,[rbx+0x20]
-    0x2043ad1: lea    rsi,[r14+0x20]
-    0x2043ad5: call   1f97ce0 <Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2043ada: mov    eax,DWORD PTR [r14+0x38]
-    0x2043ade: mov    DWORD PTR [rbx+0x38],eax
-    0x2043ae1: mov    rax,rbx
-    0x2043ae4: add    rsp,0x8
-    0x2043ae8: pop    rbx
-    0x2043ae9: pop    r14
-    0x2043aeb: ret
-    */
-    xp2::unimplemented(0x2043ab0);
-}
+// Linux XP2 RVA 0x2043ab0
+BoostManager& BoostManager::operator=(BoostManager&&) = default;
 
 } // namespace GameCore::AI

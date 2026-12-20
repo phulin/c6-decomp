@@ -29,13 +29,15 @@
 
 namespace GameCore::AI {
 namespace {
-std::vector<UnitAITypes> resolveTags(const std::vector<unsigned>& hashes) {
+template<class Predicate>
+std::vector<UnitAITypes> resolveTags(const std::vector<unsigned>& hashes, Predicate makePredicate) {
     std::vector<UnitAITypes> result;
     if (hashes.empty()) return result;
     const auto& types = Definitions::GetUnitAiTypeDefinitions();
     for (unsigned hash : hashes) {
+        const auto matches = makePredicate(hash);
         for (const auto& type : types) {
-            if (type->GetAiTypeHash() != hash) continue;
+            if (!type || !matches(type.get())) continue;
             result.push_back(static_cast<UnitAITypes>(type->GetCollectionIndex()));
             break;
         }
@@ -266,9 +268,13 @@ void UnitProduction::CalculateBestUnits() {
             row.RawEfficiency = FixedPoint(everyone) / all;
             all = FixedPoint(everyone) / all;
             if (enemies > 0 && enemy.raw > 0) enemy = FixedPoint(enemies) / enemy;
+            // Linux XP2 RVA 0x21c0140
+            const auto perPlayer = [](const int& count, const FixedPoint& sum) {
+                return FixedPoint(count) / std::max(sum, FixedPoint(1));
+            };
             for (unsigned p = 0; p < totals.size(); ++p) {
                 auto& value = row.EfficiencyAgainstPlayer[p];
-                value = FixedPoint(totals[p]) / std::max(FixedPoint(1), value);
+                value = perPlayer(totals[p], value);
             }
         }
         if (row.CivUnique) {
@@ -321,14 +327,22 @@ bool UnitProduction::IsReady() const {
 GameCore::UnitTypes UnitProduction::GetBestUnitWith(std::vector<unsigned int> desiredUnitTagHash, std::vector<unsigned int> forbiddenUnitTagHash, GameCore::PlayerTypes enemy) const {
     GameCore::Utilities::WeightedVector<UnitTypes, 1> choices;
     choices.reserve(unsigned(m_offenseUnits.size()));
-    const auto desired = resolveTags(desiredUnitTagHash);
-    const auto forbidden = resolveTags(forbiddenUnitTagHash);
+    const auto desired = resolveTags(desiredUnitTagHash, [](unsigned hash) {
+        // Linux XP2 RVA 0x21c01a0
+        return [hash](const Definition::UnitAiType* const& type) { return type->GetAiTypeHash() == hash; };
+    });
+    const auto forbidden = resolveTags(forbiddenUnitTagHash, [](unsigned hash) {
+        // Linux XP2 RVA 0x21c01c0
+        return [hash](const Definition::UnitAiType* const& type) { return type->GetAiTypeHash() == hash; };
+    });
     auto sorted = m_offenseUnits;
     // Unlike CalculateBestUnits, 0x21bf470 partitions above 32 rows.
     // A tie cannot replace the first winner during the strict comparisons.
-    Simulation::Detail::AslSort(std::span{sorted}, sorted.size(), [enemy](const auto& a, const auto& b) {
-        return OffenseSortAgainst(a, b, enemy);
-    });
+    Simulation::Detail::AslSort(std::span{sorted}, sorted.size(),
+        // Linux XP2 RVA 0x21c0920
+        [enemy](const UnitEfficiencyInfo& a, const UnitEfficiencyInfo& b) {
+            return OffenseSortAgainst(a, b, enemy);
+        });
     FixedPoint bestOverall(-1), bestEnemies(-1);
     bool priority = false;
     UnitTypes best{-1};
@@ -567,17 +581,18 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(GameCore::UnitAITypes unitTy
 
 // Linux XP2 RVA 0x21bf7b0
 bool UnitProduction::IsUnitOfConcern(GameCore::UnitTypes unit, bool ignoreObsoleteUnits) const {
-    for (const auto& efficiency : m_offenseUnits) {
-        if (efficiency.UnitType == unit) return !ignoreObsoleteUnits || !efficiency.IsObsolete;
-    }
-    return false;
+    const auto* row = std::find_if(begin(), end(),
+        // Linux XP2 RVA 0x21c0ea0
+        [unit](const UnitEfficiencyInfo& entry) { return entry.UnitType == unit; });
+    return row != end() && (!ignoreObsoleteUnits || !row->IsObsolete);
 }
 
 // Linux XP2 RVA 0x21bf840
 bool UnitProduction::IsObsoleteUnitOfConcern(GameCore::UnitTypes unit) const {
-    for (const auto& entry : m_offenseUnits)
-        if (entry.UnitType == unit) return entry.IsObsolete;
-    return false;
+    const auto* row = std::find_if(begin(), end(),
+        // Linux XP2 RVA 0x21c0eb0
+        [unit](const UnitEfficiencyInfo& entry) { return entry.UnitType == unit; });
+    return row != end() && row->IsObsolete;
 }
 
 // XP2 pending 0x21bf8c0
@@ -639,9 +654,10 @@ GameCore::FixedPoint UnitProduction::GetUnitEfficiencyAgainstEnemy(GameCore::Uni
 
 // Linux XP2 RVA 0x21bf970
 GameCore::FixedPoint UnitProduction::GetUnitEfficiency(GameCore::UnitTypes unit) const {
-    for (const auto& row : m_offenseUnits)
-        if (row.UnitType == unit) return row.RawEfficiency;
-    return FixedPoint{0.0f};
+    const auto* row = std::find_if(begin(), end(),
+        // Linux XP2 RVA 0x21c0ed0
+        [&unit](const UnitEfficiencyInfo& entry) { return entry.UnitType == unit; });
+    return row != end() ? row->RawEfficiency : FixedPoint{0.0f};
 }
 
 // Linux XP2 RVA 0x21bfa20
@@ -753,8 +769,14 @@ GameCore::UnitAITypes UnitProduction::DefaultUnitAi(GameCore::UnitTypes unit) {
 
 // Linux XP2 RVA 0x21bfd00
 bool UnitProduction::HasUnitTagHashes(GameCore::UnitTypes unit, std::vector<unsigned int> desiredUnitTagHash, std::vector<unsigned int> forbiddenUnitTagHash) {
-    const auto desired = resolveTags(desiredUnitTagHash);
-    const auto forbidden = resolveTags(forbiddenUnitTagHash);
+    const auto desired = resolveTags(desiredUnitTagHash, [](unsigned hash) {
+        // Linux XP2 RVA 0x21c0ee0
+        return [hash](const Definition::UnitAiType* const& type) { return type->GetAiTypeHash() == hash; };
+    });
+    const auto forbidden = resolveTags(forbiddenUnitTagHash, [](unsigned hash) {
+        // Linux XP2 RVA 0x21c0f00
+        return [hash](const Definition::UnitAiType* const& type) { return type->GetAiTypeHash() == hash; };
+    });
     for (const auto& row : m_offenseUnits) {
         if (row.UnitType != unit || !row.CanBuild || row.IsObsolete) continue;
         auto has = [unit](UnitAITypes type) { return HasUnitAiType(unit, type); };
@@ -765,13 +787,8 @@ bool UnitProduction::HasUnitTagHashes(GameCore::UnitTypes unit, std::vector<unsi
     return false;
 }
 
-// XP2 pending 0x21c0030
-void UnitProduction::Init(int numFlavors) {
-    /* XP2 assembly
-    0x21c0030: ret
-    */
-    xp2::unimplemented(0x21c0030);
-}
+// Linux XP2 RVA 0x21c0030
+void UnitProduction::Init(int) {}
 
 // Linux XP2 RVA 0x21c0040
 bool UnitProduction::OffenseSortAgainst(const GameCore::AI::UnitEfficiencyInfo & a, const GameCore::AI::UnitEfficiencyInfo & b, GameCore::PlayerTypes enemy) {
