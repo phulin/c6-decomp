@@ -6,3 +6,4 @@ rva	implementation	test	status	limits
 0x23f8720	Serialization::operator<<(ArgumentDefinition)	tests/GameEffects/Instance.cpp archivedModifiers, stockOwnerEffects	implemented	Five strings following the a marker.
 0x23f87e0	Serialization::operator>>(ArgumentDefinition)	tests/GameEffects/Instance.cpp archivedModifiers, stockOwnerEffects	implemented	Current a marker only.
 0x241af20	Serialization::ModifierObjectId	tests/GameEffects/Instance.cpp stockOwnerEffects	implemented	Uses the simulator temporary object flag.
+0x23f8460	Serialization::operator>>(ModifierSystem) lookup lambda	tests/Serialization/ObjectStream.cpp effects_envelope	implemented	GameEffects_Serialization.cpp:399. Resolve each restored subject, tracked and ignored ID through the bound object pool.

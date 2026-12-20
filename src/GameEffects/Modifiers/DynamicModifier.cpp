@@ -13,6 +13,7 @@
 #include "Serialization/ModifierStream.hpp"
 #include "Serialization/ObjectStream.hpp"
 #include "Serialization/Stream.hpp"
+#include "Serialization/StringStream.hpp"
 
 #include <bit>
 
@@ -280,17 +281,17 @@ DynamicModifier::DynamicModifier(GameEffects::Instance& gameEffects, DynamicModi
            >> loaded.m_WasActivated.m_value >> loaded.m_IsDisabled.m_value;
         ModifierObjectReference object;
         ModifierDefinitionReference definition;
-        in >> object >> definition;
-        loaded.m_Owner.m_value = std::dynamic_pointer_cast<Objects::ModifierObject>(object);
-        loaded.m_Definition.m_value = std::dynamic_pointer_cast<SimpleModifierDefinition>(definition);
-        unsigned count;
-        in >> count;
+        in >> object;
+        loaded.m_Owner.m_value = std::static_pointer_cast<Objects::ModifierObject>(std::move(object));
+        in >> definition;
+        loaded.m_Definition.m_value = std::static_pointer_cast<SimpleModifierDefinition>(std::move(definition));
+        ModifierObjectReferenceList references;
+        in >> references;
         auto& subjects = loaded.m_Subjects.m_value;
         subjects.clear();
-        while (count--) {
-            in >> object;
-            subjects.push_back(std::dynamic_pointer_cast<Objects::ModifierObject>(object));
-        }
+        subjects.reserve(references.size());
+        for (auto& subject : references)
+            subjects.push_back(std::static_pointer_cast<Objects::ModifierObject>(std::move(subject)));
     };
 }
 
@@ -717,265 +718,24 @@ ModifierLibrary::~ModifierLibrary() = default;
 // Linux XP2 RVA 0x232f040
 ModifierSystem::~ModifierSystem() = default;
 
+namespace {
+// Linux Civ6 VA 0x3c451aa
+void loadArchiveHeader(FAutoArchiveHeader& header, Serialization::IStream& in) {
+    long id{};
+    in >> id >> header.m_priority;
+    header.m_id = std::bit_cast<std::uint64_t>(id);
+    std::string name;
+    Simulation::MessageStream::ReadString(in.bytes, name);
+    header.m_typeName.assign(name.data(), name.size());
+}
+}
+
 // Linux XP2 RVA 0x232ffd0
-FAutoArchive * ModifierSystem::CreateDynamicModifier(FAutoArchiveHeader &, Serialization::IStream & archiveData) {
-    /* XP2 assembly
-    0x232ffd0: push   rbp
-    0x232ffd1: push   r15
-    0x232ffd3: push   r14
-    0x232ffd5: push   r13
-    0x232ffd7: push   r12
-    0x232ffd9: push   rbx
-    0x232ffda: sub    rsp,0x4e8
-    0x232ffe1: mov    rbx,rsi
-    0x232ffe4: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x232ffe9: mov    rdi,rax
-    0x232ffec: call   1e51650 <GameCore::Game::Instance::GetGameEffects()@plt>
-    0x232fff1: lea    rbp,[rsp+0x1b8]
-    0x232fff9: mov    rdi,rbp
-    0x232fffc: mov    rsi,rax
-    0x232ffff: call   1f0e7c0 <GameEffects::Modifiers::DynamicModifier::DynamicModifier(GameEffects::Instance&, GameEffects::Modifiers::DynamicModifierDummy_t)@plt>
-    0x2330004: mov    rdi,rbp
-    0x2330007: call   1e03400 <GameEffects::Modifiers::DynamicModifier::GetAutoArchive()@plt>
-    0x233000c: mov    rdi,rax
-    0x233000f: mov    rsi,rbx
-    0x2330012: call   1f9a130 <FAutoArchive::load(Serialization::IStream&)@plt>
-    0x2330017: lea    rdi,[rsp+0x1b8]
-    0x233001f: call   1e03400 <GameEffects::Modifiers::DynamicModifier::GetAutoArchive()@plt>
-    0x2330024: mov    esi,0xffffffff
-    0x2330029: mov    rdi,rax
-    0x233002c: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x2330031: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2330036: mov    rdi,rax
-    0x2330039: call   1e51650 <GameCore::Game::Instance::GetGameEffects()@plt>
-    0x233003e: mov    rdi,rax
-    0x2330041: call   1f027c0 <GameEffects::Instance::GetModifierSystem()@plt>
-    0x2330046: mov    r14,rax
-    0x2330049: lea    rbx,[rsp+0x1b8]
-    0x2330051: mov    rdi,rbx
-    0x2330054: call   1eb4c90 <GameEffects::Modifiers::DynamicModifier::GetOwner() const@plt>
-    0x2330059: mov    r15,rax
-    0x233005c: mov    rdi,rbx
-    0x233005f: call   1e60910 <GameEffects::Modifiers::DynamicModifier::GetDefinition() const@plt>
-    0x2330064: mov    rcx,QWORD PTR [rax]
-    0x2330067: mov    QWORD PTR [rsp+0x28],rcx
-    0x233006c: mov    rax,QWORD PTR [rax+0x8]
-    0x2330070: mov    QWORD PTR [rsp+0x30],rax
-    0x2330075: test   rax,rax
-    0x2330078: je     2330083
-    0x233007a: lock add QWORD PTR [rax+0x8],0x1
-    0x2330083: lea    rdi,[rsp+0x70]
-    0x2330088: lea    rsi,[rsp+0x1b8]
-    0x2330090: call   1f24c80 <GameEffects::Modifiers::DynamicModifier::GetSubjects() const@plt>
-    0x2330095: lea    rdi,[rsp+0x58]
-    0x233009a: lea    rsi,[rsp+0x1b8]
-    0x23300a2: call   1e39ce0 <GameEffects::Modifiers::DynamicModifier::GetTrackedObjects() const@plt>
-    0x23300a7: lea    r12,[rsp+0x88]
-    0x23300af: lea    rsi,[rsp+0x1b8]
-    0x23300b7: mov    rdi,r12
-    0x23300ba: call   1e40af0 <GameEffects::Modifiers::DynamicModifier::GetIgnoredObjects() const@plt>
-    0x23300bf: lea    rbp,[rsp+0x1b8]
-    0x23300c7: mov    rdi,rbp
-    0x23300ca: call   1f22f00 <GameEffects::Modifiers::DynamicModifier::IsActivated() const@plt>
-    0x23300cf: mov    r13d,eax
-    0x23300d2: mov    rdi,rbp
-    0x23300d5: call   1e66910 <GameEffects::Modifiers::DynamicModifier::WasActivated() const@plt>
-    0x23300da: mov    ebx,eax
-    0x23300dc: mov    rdi,rbp
-    0x23300df: call   1ecd1a0 <GameEffects::Modifiers::DynamicModifier::GetInstanceId() const@plt>
-    0x23300e4: movzx  ebp,bl
-    0x23300e7: movzx  ebx,r13b
-    0x23300eb: lea    rdi,[rsp+0x8]
-    0x23300f0: lea    rcx,[rsp+0x28]
-    0x23300f5: lea    r8,[rsp+0x70]
-    0x23300fa: lea    r9,[rsp+0x58]
-    0x23300ff: mov    rsi,r14
-    0x2330102: mov    rdx,r15
-    0x2330105: push   rax
-    0x2330106: push   rbp
-    0x2330107: push   rbx
-    0x2330108: push   r12
-    0x233010a: call   1e5b7f0 <GameEffects::ModifierSystem::AttachModifierWithState(std::__1::shared_ptr<GameEffects::IModifierObject> const&, std::__1::shared_ptr<GameEffects::IModifierDefinition>, std::__1::vector<std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierObject> > >, std::__1::vector<std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierObject> > >, std::__1::vector<std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierObject> > >, bool, bool, int)@plt>
-    0x233010f: add    rsp,0x20
-    0x2330113: lea    rdi,[rsp+0x88]
-    0x233011b: call   1f708c0 <std::__1::__vector_base<std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierObject> > >::~__vector_base()@plt>
-    0x2330120: lea    rdi,[rsp+0x58]
-    0x2330125: call   1f708c0 <std::__1::__vector_base<std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierObject> > >::~__vector_base()@plt>
-    0x233012a: lea    rdi,[rsp+0x70]
-    0x233012f: call   1f708c0 <std::__1::__vector_base<std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierObject> > >::~__vector_base()@plt>
-    0x2330134: lea    rdi,[rsp+0x28]
-    0x2330139: call   1edd5a0 <std::__1::shared_ptr<GameEffects::IModifierDefinition>::~shared_ptr()@plt>
-    0x233013e: cmp    DWORD PTR [rsp+0x8],0x0
-    0x2330143: je     2330357
-    0x2330149: mov    QWORD PTR [rsp+0x20],0x1
-    0x2330152: mov    QWORD PTR [rsp+0x50],0x1
-    0x233015b: lea    rdi,[rsp+0x20]
-    0x2330160: lea    rsi,[rsp+0x50]
-    0x2330165: call   1e786c0 <Platform::GetLoggingOptions(unsigned long&, unsigned long&)@plt>
-    0x233016a: cmp    QWORD PTR [rsp+0x20],0x0
-    0x2330170: je     23302b4
-    0x2330176: call   1f3f790 <Platform::GetSecondsSinceEpoch()@plt>
-    0x233017b: lea    rdi,[rsp+0x38]
-    0x2330180: mov    rsi,rax
-    0x2330183: call   1e78190 <Platform::LocalTimeFromEpoch(Platform::DateTime*, long)@plt>
-    0x2330188: mov    esi,DWORD PTR [rsp+0x8]
-    0x233018c: lea    rdi,[rip+0xb65f6c]        # 2e960ff <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9cf>
-    0x2330193: xor    eax,eax
-    0x2330195: call   1e4df20 <Platform::vscprintf_dargs(char const*, ...)@plt>
-    0x233019a: mov    r12d,eax
-    0x233019d: mov    ecx,DWORD PTR [rsp+0x38]
-    0x23301a1: mov    r8d,DWORD PTR [rsp+0x3c]
-    0x23301a6: mov    r9d,DWORD PTR [rsp+0x40]
-    0x23301ab: mov    r10d,DWORD PTR [rsp+0x44]
-    0x23301b0: mov    ebx,DWORD PTR [rsp+0x48]
-    0x23301b4: mov    ebp,DWORD PTR [rsp+0x4c]
-    0x23301b8: sub    rsp,0x8
-    0x23301bc: lea    rdx,[rip+0xaccb6f]        # 2dfcd32 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x562>
-    0x23301c3: lea    rdi,[rsp+0xa8]
-    0x23301cb: mov    esi,0x17
-    0x23301d0: mov    eax,0x0
-    0x23301d5: push   rbp
-    0x23301d6: push   rbx
-    0x23301d7: push   r10
-    0x23301d9: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
-    0x23301de: add    rsp,0x20
-    0x23301e2: mov    ebx,eax
-    0x23301e4: add    r12d,ebx
-    0x23301e7: cmp    r12d,0x118
-    0x23301ee: jb     23302eb
-    0x23301f4: lea    ebx,[r12+0x1]
-    0x23301f9: lea    rsi,[rip+0xb65f40]        # 2e96140 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa10>
-    0x2330200: mov    edx,0x13f
-    0x2330205: mov    ecx,0x3
-    0x233020a: xor    r8d,r8d
-    0x233020d: mov    rdi,rbx
-    0x2330210: call   1e125d0 <Platform::Malloc(unsigned long, char const*, int, int, int)@plt>
-    0x2330215: mov    r14,rax
-    0x2330218: lea    rsi,[rip+0xb65f21]        # 2e96140 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa10>
-    0x233021f: mov    edx,0x13f
-    0x2330224: mov    ecx,0x3
-    0x2330229: xor    r8d,r8d
-    0x233022c: mov    rdi,rbx
-    0x233022f: call   1e125d0 <Platform::Malloc(unsigned long, char const*, int, int, int)@plt>
-    0x2330234: mov    r15,rax
-    0x2330237: xor    esi,esi
-    0x2330239: mov    rdi,r14
-    0x233023c: mov    rdx,rbx
-    0x233023f: call   1fa8b40 <Platform::memset(void*, int, unsigned long)@plt>
-    0x2330244: xor    esi,esi
-    0x2330246: mov    rdi,r15
-    0x2330249: mov    rdx,rbx
-    0x233024c: call   1fa8b40 <Platform::memset(void*, int, unsigned long)@plt>
-    0x2330251: mov    ebx,r12d
-    0x2330254: mov    ecx,DWORD PTR [rsp+0x8]
-    0x2330258: lea    rdx,[rip+0xb65ea0]        # 2e960ff <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9cf>
-    0x233025f: xor    eax,eax
-    0x2330261: mov    rdi,r14
-    0x2330264: mov    rsi,rbx
-    0x2330267: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
-    0x233026c: lea    rsi,[rsp+0xa0]
-    0x2330274: mov    rdi,r15
-    0x2330277: mov    rdx,rbx
-    0x233027a: call   1fab100 <Platform::strncat(char*, char const*, unsigned long)@plt>
-    0x233027f: mov    rdi,r15
-    0x2330282: mov    rsi,r14
-    0x2330285: mov    rdx,rbx
-    0x2330288: call   1fab100 <Platform::strncat(char*, char const*, unsigned long)@plt>
-    0x233028d: lea    rdi,[rip+0xaccb58]        # 2dfcdec <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x61c>
-    0x2330294: mov    rsi,r15
-    0x2330297: mov    edx,r12d
-    0x233029a: call   1f33250 <Platform::LogEvent(wchar_t const*, char const*, unsigned int)@plt>
-    0x233029f: mov    rdi,r14
-    0x23302a2: call   1ecaec0 <Platform::Free(void*)@plt>
-    0x23302a7: mov    rdi,r15
-    0x23302aa: call   1ecaec0 <Platform::Free(void*)@plt>
-    0x23302af: jmp    233034c
-    0x23302b4: mov    ecx,DWORD PTR [rsp+0x8]
-    0x23302b8: lea    rdx,[rip+0xb65e40]        # 2e960ff <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9cf>
-    0x23302bf: lea    rdi,[rsp+0xa0]
-    0x23302c7: mov    esi,0x117
-    0x23302cc: xor    eax,eax
-    0x23302ce: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
-    0x23302d3: lea    rdi,[rip+0xaccb12]        # 2dfcdec <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x61c>
-    0x23302da: lea    rsi,[rsp+0xa0]
-    0x23302e2: mov    edx,eax
-    0x23302e4: call   1f33250 <Platform::LogEvent(wchar_t const*, char const*, unsigned int)@plt>
-    0x23302e9: jmp    233034c
-    0x23302eb: mov    ecx,DWORD PTR [rsp+0x8]
-    0x23302ef: lea    rdx,[rip+0xb65e09]        # 2e960ff <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9cf>
-    0x23302f6: lea    rdi,[rsp+0x3e0]
-    0x23302fe: mov    esi,0x100
-    0x2330303: xor    eax,eax
-    0x2330305: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
-    0x233030a: mov    ebp,0x117
-    0x233030f: mov    edx,0x117
-    0x2330314: sub    edx,ebx
-    0x2330316: lea    rdi,[rsp+0xa0]
-    0x233031e: lea    rsi,[rsp+0x3e0]
-    0x2330326: call   1fab100 <Platform::strncat(char*, char const*, unsigned long)@plt>
-    0x233032b: cmp    r12d,0x117
-    0x2330332: cmovb  ebp,r12d
-    0x2330336: lea    rdi,[rip+0xaccaaf]        # 2dfcdec <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x61c>
-    0x233033d: lea    rsi,[rsp+0xa0]
-    0x2330345: mov    edx,ebp
-    0x2330347: call   1f33250 <Platform::LogEvent(wchar_t const*, char const*, unsigned int)@plt>
-    0x233034c: cmp    DWORD PTR [rsp+0x8],0x0
-    0x2330351: je     2330357
-    0x2330353: xor    ebx,ebx
-    0x2330355: jmp    2330368
-    0x2330357: mov    rdi,QWORD PTR [rsp+0x10]
-    0x233035c: mov    rax,QWORD PTR [rdi]
-    0x233035f: call   QWORD PTR [rax+0xb8]
-    0x2330365: mov    rbx,rax
-    0x2330368: lea    rdi,[rsp+0x8]
-    0x233036d: call   1f2f630 <GameEffects::AttachModifierResult::~AttachModifierResult()@plt>
-    0x2330372: lea    rdi,[rsp+0x1b8]
-    0x233037a: call   1efcbf0 <GameEffects::Modifiers::DynamicModifier::~DynamicModifier()@plt>
-    0x233037f: mov    rax,rbx
-    0x2330382: add    rsp,0x4e8
-    0x2330389: pop    rbx
-    0x233038a: pop    r12
-    0x233038c: pop    r13
-    0x233038e: pop    r14
-    0x2330390: pop    r15
-    0x2330392: pop    rbp
-    0x2330393: ret
-    0x2330394: jmp    23303e3
-    0x2330396: jmp    23303e3
-    0x2330398: jmp    23303e3
-    0x233039a: jmp    23303e3
-    0x233039c: jmp    23303e3
-    0x233039e: jmp    23303e3
-    0x23303a0: mov    rbx,rax
-    0x23303a3: lea    rdi,[rsp+0x88]
-    0x23303ab: call   1f708c0 <std::__1::__vector_base<std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierObject> > >::~__vector_base()@plt>
-    0x23303b0: jmp    23303b5
-    0x23303b2: mov    rbx,rax
-    0x23303b5: lea    rdi,[rsp+0x58]
-    0x23303ba: call   1f708c0 <std::__1::__vector_base<std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierObject> > >::~__vector_base()@plt>
-    0x23303bf: jmp    23303c4
-    0x23303c1: mov    rbx,rax
-    0x23303c4: lea    rdi,[rsp+0x70]
-    0x23303c9: call   1f708c0 <std::__1::__vector_base<std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierObject> > >::~__vector_base()@plt>
-    0x23303ce: jmp    23303d3
-    0x23303d0: mov    rbx,rax
-    0x23303d3: lea    rdi,[rsp+0x28]
-    0x23303d8: call   1edd5a0 <std::__1::shared_ptr<GameEffects::IModifierDefinition>::~shared_ptr()@plt>
-    0x23303dd: jmp    23303f5
-    0x23303df: jmp    23303f2
-    0x23303e1: jmp    23303e3
-    0x23303e3: mov    rbx,rax
-    0x23303e6: lea    rdi,[rsp+0x8]
-    0x23303eb: call   1f2f630 <GameEffects::AttachModifierResult::~AttachModifierResult()@plt>
-    0x23303f0: jmp    23303f5
-    0x23303f2: mov    rbx,rax
-    0x23303f5: lea    rdi,[rsp+0x1b8]
-    0x23303fd: call   1efcbf0 <GameEffects::Modifiers::DynamicModifier::~DynamicModifier()@plt>
-    0x2330402: mov    rdi,rbx
-    0x2330405: call   1f76d40 <_Unwind_Resume@plt>
-    */
+FAutoArchive* ModifierSystem::CreateDynamicModifier(FAutoArchiveHeader&, Serialization::IStream& archiveData) {
     auto& effects = *GameCore::Context::Globals::GetGame()->effects;
     Modifiers::DynamicModifier loaded(effects, Modifiers::DynamicModifierDummy_t{});
+    // Civ6 VA 0x3c45a9a loads the embedded header before the bound fields.
+    loadArchiveHeader(loaded.GetAutoArchive().getHeader(), archiveData);
     loaded.GetAutoArchive().load(archiveData);
     loaded.GetAutoArchive().SetID(0xffffffffu);
     auto& system = GameCore::Context::Globals::GetGame()->effects->GetModifierSystem();

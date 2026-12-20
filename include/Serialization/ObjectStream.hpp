@@ -85,6 +85,12 @@ struct ObjectStream {
 } // namespace Simulation::Modifiers::Events
 
 namespace Serialization {
+OStream& operator<<(OStream&, const Types::guid_t&);
+IStream& operator>>(IStream&, Types::guid_t&);
+OStream& operator<<(OStream&, const GameEffects::ModifierObjectReferenceList&);
+IStream& operator>>(IStream&, GameEffects::ModifierObjectReferenceList&);
+
+
 OStream& operator<<(OStream&, const GameEffects::ModifierObjectReference&);
 IStream& operator>>(IStream&, GameEffects::ModifierObjectReference&);
 
