@@ -19,6 +19,8 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "Serialization/MessageStream.hpp"
+#include "Serialization/Stream.hpp"
+#include "Data/TypedVariant.hpp"
 #include <algorithm>
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
@@ -61,6 +63,24 @@ namespace Simulation::UnitCommands {
 
 // Linux XP2 RVA 0x2d51cb0
 Parameters::Parameters() = default;
+
+bool Parameters::Read(Serialization::IStream& input) {
+    if (!input.unit_commands) return false;
+    ReadPayload(input.bytes, *input.unit_commands);
+    return true;
+}
+
+bool Parameters::Write(Serialization::OStream& output) const {
+    if (!output.unit_commands) return false;
+    WritePayload(output.bytes, *output.unit_commands);
+    return true;
+}
+
+bool Parameters::Read(const ::Data::TypedVariantMap& fields) {
+    Values values;
+    for (const auto& [key, value] : fields) values.scalars.emplace(key, value.AsInt());
+    return Read(values);
+}
 
 }
 

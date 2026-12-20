@@ -4369,9 +4369,10 @@ bool BaseHandler::MakeRequest(const Data::TypedVariantMap& fields,
 
 // Linux XP2 RVA 0x2823070
 bool Manager::MakeParameters(Simulation::BuildRequest& request) const {
-    if (request.operation == -1 || !GetHandler(request.operation)) return false;
+    const auto* handler = GetHandler(request.operation);
+    if (!handler) return false;
     const auto subtype = request.parameters ? request.parameters->item.kind : static_cast<Simulation::ProductionKind>(-1);
-    request.parameters = build.MakeParameters();
+    request.parameters = handler->MakeParameters();
     request.parameters->item.kind = subtype;
     return true;
 }
@@ -4629,7 +4630,7 @@ bool Manager::CanStart(const GameCore::City::BuildQueue& queue, const Simulation
         if (player.IsTurnActive() && !turns->IsAllowStrategicCommands(owner)) return false;
         if (player.human && paused) return false;
     }
-    const auto* handler = dynamic_cast<const GameCore::City::Operations::Build*>(GetHandler(request.operation));
+    const auto* handler = GetHandler(request.operation);
     return handler && handler->CanStart(build, queue, request, preview, diagnostics);
 }
 
@@ -6166,9 +6167,6 @@ BaseHandler::BaseHandler() = default;
 // Linux XP2 RVA 0x2821690
 // Linux XP2 RVA 0x28216a0
 BaseHandler::~BaseHandler() = default;
-    /* XP2 assembly
-    0x28216a0: ud2
-    */
 
 // Linux XP2 RVA 0x28216d0
 GameCore::SharedParameters::Instance* BaseHandler::EditParameters(GameCore::SharedParameters::Instance* p) const {

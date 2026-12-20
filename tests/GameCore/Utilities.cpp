@@ -2,12 +2,46 @@
 #include "GameCore/Utilities.hpp"
 #include "Simulation/Component.hpp"
 #include "GameCore/GameCoreTypes.hpp"
-#include "GameCore/SharedParameters.hpp"
+#include "GameCore/Unit/Commands/NameUnit.hpp"
 #include "GameCore/LuaUtility.hpp"
 
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "Serialization/Stream.hpp"
+
+#include <memory>
+#include <sstream>
 #include <stdexcept>
+#include <type_traits>
+
+namespace {
+void shared_parameters() {
+    using Base = GameCore::SharedParameters::Instance;
+    using Name = GameCore::Unit::Commands::NameUnit::ClassParameters;
+    static_assert(std::is_abstract_v<Base>);
+    static_assert(std::has_virtual_destructor_v<Base>);
+    std::unique_ptr<Base> params = std::make_unique<Name>();
+    Data::TypedVariantMap fields;
+    fields.SetVariant(Simulation::UnitCommands::name_key, "Scout");
+    params->SetModifiers(0x80000004u);
+    if (!params->Read(fields) || params->Write(fields))
+        throw std::runtime_error("typed parameter dispatch");
+    GameCore::AI::ValueManager definitions{};
+    GameCore::XP2::Unit::Commands::Manager registry;
+    Simulation::UnitCommands::Codec codec{registry};
+    std::stringstream bytes;
+    Serialization::OStream output{bytes, definitions, {}};
+    Serialization::IStream input{bytes, definitions, {}};
+    output.unit_commands = input.unit_commands = &codec;
+    if (!params->Write(output)) throw std::runtime_error("parameter write");
+    params = std::make_unique<Name>();
+    if (!params->Read(input) || params->modifiers != 0x80000004u ||
+        std::string_view(static_cast<Name&>(*params).sName.c_str()) != "Scout")
+        throw std::runtime_error("parameter read after virtual deletion");
+}
+} // namespace
 
 int main() {
+    shared_parameters();
     using namespace GameCore::Utilities;
     const auto seed = GetChecksumSeed();
     const auto& crc = GetLazyHasher();
@@ -44,7 +78,7 @@ int main() {
         throw std::runtime_error("hash sentinel");
     b.SetInvalid();
     if (b.IsValid()) throw std::runtime_error("clear hash");
-    GameCore::SharedParameters::Instance input, assigned;
+    GameCore::Unit::Commands::NameUnit::ClassParameters input, assigned;
     input.SetModifiers(0x80000004u);
     auto copy = input;
     assigned = input;

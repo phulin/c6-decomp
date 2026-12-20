@@ -6,7 +6,7 @@
 #include <cstring>
 #include "GameCore/City/Operations/Operation.hpp"
 #include "GameCore/Configuration/Utility.hpp"
-#include "GameCore/SharedParameters.hpp"
+#include "GameCore/Unit/Commands/NameUnit.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 
 #include <bit>
@@ -194,7 +194,7 @@ void containers() {
           vector.begin()->m_key == 0 && vector.GetSize() == 1, "vector removal");
     auto* empty = vector.SetVariant(3, "");
     check(empty->element_size == 1 && empty->flags == 0x20000000, "empty first assignment");
-    check(!GameCore::SharedParameters::Instance{}.Write(tree) && !Simulation::BuildParameters{}.Write(tree) &&
+    check(!GameCore::Unit::Commands::NameUnit::ClassParameters{}.Instance::Write(tree) && !Simulation::BuildParameters{}.Write(tree) &&
           tree.GetSize() == 2 && tree.at(0).AsInt() == -3, "unsupported parameter writers retain map");
 }
 

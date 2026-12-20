@@ -1,6 +1,8 @@
 #include "GameCore/Messages/Factory.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "Serialization/Hash.hpp"
+#include "Serialization/Stream.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
@@ -126,7 +128,11 @@ void streams() {
     for (auto k : {Kind::unit, Kind::building, Kind::district, Kind::project, static_cast<Kind>(7)}) {
         params.item = {k, 0};
         std::stringstream encoded;
-        codec.WriteBuild(encoded, request);
+        GameCore::AI::ValueManager definitions{};
+        Serialization::OStream output{encoded, definitions, {}};
+        output.city_operations = &codec;
+        auto* handler = manager.GetHandler(request.operation);
+        check(handler && handler->Write(output, request), "virtual operation writer");
         std::string expected = words({2, 0, Hash(k), 0x80000002});
         if (k == Kind::unit) expected += words({u, 2});
         if (k == Kind::building) expected += words({b});
@@ -135,7 +141,9 @@ void streams() {
         expected += words({19, 19, 11});
         check(encoded.str() == expected, "version two encodes selected type and flags");
         GameCore::City::Operations::Operation stored;
-        reverse.ReadBuild(encoded, stored);
+        Serialization::IStream input{encoded, definitions, {}};
+        input.city_operations = &reverse;
+        check(handler->Read(input, stored), "virtual operation reader");
         check(stored.operation == 0 && stored.flags == request.flags &&
               stored.parameters->item == ProductionItem{k, k == static_cast<Kind>(7) ? -1 : 1} &&
               stored.parameters->formation == (k == Kind::unit ? 2 : -1) &&

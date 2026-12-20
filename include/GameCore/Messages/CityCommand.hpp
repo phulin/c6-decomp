@@ -54,10 +54,16 @@ struct Definitions {
 
 struct Inputs {
     const Arguments& args;
-    const Definitions& definitions;
+    const Definitions* definitions = nullptr;
+
+    explicit Inputs(const Arguments& args) : args(args) {}
+    Inputs(const Arguments& args, const Definitions& defs) : args(args), definitions(&defs) {}
 };
 
 struct Parameters : GameCore::SharedParameters::Instance {
+    bool Read(Serialization::IStream&) override;
+    bool Write(Serialization::OStream&) const override;
+    bool Read(const ::Data::TypedVariantMap&) override;
     virtual ~Parameters() = default;
     virtual bool Read(const Inputs&) = 0;
     virtual bool Write(std::ostream&) const = 0;

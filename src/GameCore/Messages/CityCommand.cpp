@@ -6,12 +6,23 @@
 
 #include "GameCore/City/Transfer.hpp"
 #include "Serialization/MessageStream.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
 #include <algorithm>
 
 namespace Simulation::CityCommandRequests {
 namespace stream = MessageStream;
+
+bool Parameters::Read(Serialization::IStream& input) { return Read(input.bytes); }
+bool Parameters::Write(Serialization::OStream& output) const { return Write(output.bytes); }
+
+bool Parameters::Read(const ::Data::TypedVariantMap& fields) {
+    Arguments args;
+    for (const auto& [key, value] : fields) args.emplace(key, value.AsInt());
+    return Read(Inputs{args});
+}
+
 namespace {
 
 Id Find(std::span<const Hash> rows, Hash value) {
@@ -307,22 +318,25 @@ bool PurchaseBase::Read(const Inputs& in) {
 
 bool PurchaseBase::ReadFields(const Inputs& in, bool districts) {
     const auto& a = in.args;
-    const auto& defs = in.definitions;
+    const auto* defs = in.definitions;
     if (auto it = a.find(Key::building); it != a.end()) {
         kind = 1;
-        const auto found = defs.FindBuildingIndex(it->second);
+        if (!defs) return false;
+        const auto found = defs->FindBuildingIndex(it->second);
         if (found == -1) return false;
         index = found;
     } else if (auto it = a.find(Key::unit); it != a.end()) {
         kind = 0;
-        const auto* unit = defs.grants.FindUnitDefinition(it->second);
+        if (!defs) return false;
+        const auto* unit = defs->grants.FindUnitDefinition(it->second);
         if (!unit) return false;
-        index = Id(unit - defs.grants.types.data());
+        index = Id(unit - defs->grants.types.data());
     } else if (a.contains(Key::plot)) {
         kind = 4;
     } else if (auto it = a.find(Key::district); districts && it != a.end()) {
         kind = 2;
-        const auto found = defs.FindDistrict(it->second);
+        if (!defs) return false;
+        const auto found = defs->FindDistrict(it->second);
         if (found == -1) return false;
         index = found;
     }

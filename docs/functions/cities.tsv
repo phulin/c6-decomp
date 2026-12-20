@@ -72,7 +72,7 @@ rva	implementation	test	status	limits
 0x2775520	GameCore::City::BuildQueueNode::GetLocation	tests/GameCore/City/BuildQueue.cpp CheckOperationFields	implemented	Resolved map plot index.
 0x28215e0	GameCore::City::Operations::BaseHandler::Register	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	Runtime ID.
 0x2821650	GameCore::City::Operations::BaseHandler::MakeRequest	tests/GameCore/City/BuildQueue.cpp CheckOperationFields	implemented	Base flags use the low 32 bits.
-0x2821690	GameCore::City::Operations::BaseHandler::~BaseHandler	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	Non-deleting base teardown. Abstract deleting trap retained separately.
+0x2821690	GameCore::City::Operations::BaseHandler::~BaseHandler	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	Non-deleting base teardown. Abstract deleting entry verified separately.
 0x28216b0	GameCore::City::Operations::BaseHandler::GetType	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	Runtime ID.
 0x28216c0	GameCore::City::Operations::BaseHandler::GetHash	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	Unsigned hash.
 0x28216d0	GameCore::City::Operations::BaseHandler::EditParameters	tests/GameCore/City/BuildQueue.cpp CheckOperationRegistry	implemented	Borrowed parameter view. Null remains null.

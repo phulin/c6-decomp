@@ -1,5 +1,6 @@
 #include "GameCore/City/Founding.hpp"
-#include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/City/Operations/XP2/Build.hpp"
+#include <type_traits>
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
@@ -13,7 +14,6 @@
 #include <utility>
 #include <vector>
 
-namespace GameCore::City::Operations { struct Request {}; }
 
 namespace {
 struct RecordingEngine final : GameCore::Interfaces::IEngineUtility1, private GameCore::Context::Globals {
@@ -83,28 +83,24 @@ void city_operation_base_handler_tests() {
     GameCore::Player::Religion religion;
     GameCore::City::Instance city({2, 11}, religion);
     city.SetComponentID(2, 11);
-    struct Handler final : GameCore::City::Operations::BaseHandler {
-        bool& released;
-        explicit Handler(bool& flag) : BaseHandler(7), released(flag) {}
-        ~Handler() override { released = true; }
-    };
-    bool released = false;
-    std::unique_ptr<GameCore::City::Operations::BaseHandler> derived = std::make_unique<Handler>(released);
-    derived.reset();
-    check(released, "derived operation releases through the base interface");
-    GameCore::City::Operations::BaseHandler handler{0x12345678u};
-    const GameCore::City::Operations::Request request{};
+    using namespace GameCore::City::Operations;
+    static_assert(std::is_abstract_v<BaseHandler>);
+    std::unique_ptr<BaseHandler> handler = XP2::Build::Create();
+    const Request request{};
+    handler->Start(&city, request);
+    check(engine.events.empty(), "empty build request does not invoke the base event");
+    check(handler->MakeParameters() != nullptr, "virtual Build parameter factory");
 
-    handler.Start(nullptr, request);
+    handler->BaseHandler::Start(nullptr, request);
     check(engine.events.empty(), "null city does not send operation event");
 
-    handler.Start(&city, request);
+    handler->BaseHandler::Start(&city, request);
     check(engine.events.size() == 1 && engine.events[0].event == 0xee1daddc &&
-          engine.events[0].data1 == 0x12345678 && engine.events[0].data2 == 0 &&
+          engine.events[0].data1 == Simulation::CityBuildOperation::hash && engine.events[0].data2 == 0 &&
           engine.events[0].has_id, "local city operation start sends event");
 
     engine.events.clear();
     game.state->game.SetLocalPlayer(1);
-    handler.Start(&city, request);
+    handler->BaseHandler::Start(&city, request);
     check(engine.events.empty(), "non-local city operation start stays silent");
 }
