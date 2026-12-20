@@ -1,4 +1,7 @@
 #include "GameCore/AI/Espionage.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
+#include "GameCore/Formation/Movement.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
 #include "Simulation/Score/Player.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
@@ -453,6 +456,120 @@ void diplomaticDefense() {
     check(!ai.GetMinimalForceStrengthToWatch().raw && !ai.GetMinimalForceStrengthToWorry().raw,
           "missing city centers reset both thresholds");
     GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
+}
+
+void freeCityDefenseActivation() {
+    using GameCore::FixedPoint;
+    auto fixture = std::make_unique<Fixture>();
+    auto& f = *fixture;
+    auto* previous = GameCore::Context::Globals::GetContext();
+    Test::DefinitionContext context(f.game);
+    context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    GameCore::Game::GlobalParameters parameters;
+    auto* oldParameters = std::exchange(GameCore::Context::Globals::ms_pkParameters, &parameters);
+    GameCore::AI::GlobalAi global;
+    Test::BehaviorTreeGame active(&global);
+    f.config.slots[0].level = init::free_cities;
+    f.config.slots[0].SetAsAI();
+    f.game.lists.alive = f.game.lists.ever_alive = f.game.lists.free = {0};
+    f.game.lists.majors.clear();
+
+    f.game.allocation = f.config.participants = {0};
+    f.game.player_to_index[0] = 0;
+    f.game.grants = &f.grants;
+    auto& owner = f.game.players[0];
+    owner.Construct(f.game, 0);
+    owner.ever_alive = owner.initialized = true;
+    auto& turn = f.game.turn_state(0);
+    turn.major = false;
+    turn.valid = turn.alive = true;
+    GameCore::Map::Player::Visibility::Manager visibility{f.game};
+    f.game.visibility = &visibility;
+    visibility.Initialize(44, 26, true, false);
+    visibility.InitializePlayer(0);
+    global.m_valueHorizons = {50, 100, 200, 50};
+    global.Initialize();
+    {
+        Roster roster{f.source};
+        GameCore::Player::Influence influence;
+        GameCore::Player::Resources resources{Economic{100}, {}};
+        PlayerUpkeep upkeep{f.techs, roster.grants.techs, roster.grants.treasury, f.culture,
+                            roster.grants.culture, influence, resources};
+        roster.manager.upkeep = &upkeep;
+        owner.InitializeAiSystems();
+        auto& control = owner.GetAiControlManager();
+        auto& ai = owner.GetDiplomaticAI();
+        check(control.IsInitialized() && ai.GetPlayer() == &owner && !owner.GetCityManager()->district_strength &&
+              !owner.external_targets, "Free Cities startup has no external strength or target services");
+        auto& city = f.create();
+        city.yields.emplace(city.city, city.citizens, city.queue, f.plots, city.plot_state);
+        city.EditCityBuildAI().yields = &*city.yields;
+        GameCore::Map::Improvement::Builder builder{f.cities, f.plots};
+        Wonders::World terrain{builder};
+        std::array<ZoningDefinition, 1> types{};
+        types[0].hit_points = 200;
+        f.defs.districts = {{PlotYield::city_center}};
+        DistrictConstruction::World sites{terrain, types};
+        GameCore::Player::Districts districts{types, {0}};
+        GameCore::City::Districts production{districts, f.plots, {}};
+        DistrictConstruction::Construction placement{sites, city};
+        placement.Bind(production);
+        const auto plot = f.map.GetPlotIndex(center);
+        auto& tile = f.plots.plots.at(plot);
+        tile.owner = 0;
+        tile.city_id = city.key.id;
+        visibility.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, plot, 1);
+        check(city.queue.PostCreateDistrict(0, plot, false) && city.GetDistrict() &&
+              city.GetDistrict()->defenses->hit_points == 200, "constructed Free Cities city center");
+        auto& units = roster.grants;
+        city.identity.original_owner = 1;
+        f.grants.State(1).max_melee = 24;
+        f.grants.types = {{.combat = 20}};
+        auto& guard = units.units.try_emplace(first, 0, 0, first).first->second;
+        guard.operations.location = center;
+        auto& move = units.movement.units[first];
+        move.owner = 0;
+        move.domain = 2;
+        guard.health.combat = move.combat = 20;
+        guard.health.damage = 25;
+        f.grants.occupants.AddUnit({PlayerTypes(0), first, ComponentID::UNIT}, center, 0, f.map);
+        GameCore::AI::Targets targets;
+        owner.external_targets = &targets;
+        GameCore::Formation::Instance formation;
+        GameCore::Rules::Players::Shared::Instance rules{f.map, formation, units.movement.units, 0, 0};
+        GameCore::Formation::Movement pool{{false, true}};
+        pool.Initialize(f.map);
+        std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+        for (unsigned i = 0; i < plots.size(); ++i) {
+            plots[i].location = f.map.GetPlotXY(i);
+            plots[i].terrain_cost = 1;
+        }
+        GameCore::Game::DiplomaticRelations relations{2};
+        owner.EditUnitPlanning().bindUnit = [&](auto& planner, auto& unit) {
+            planner.bindPlacement(unit, f.grants, rules, plots);
+            planner.bindCombat(relations, sites);
+            planner.bindSearch(pool, visibility.GetVisibility(0), {1, 2, 1, 2});
+        };
+        control.InitializePostLoad();
+        const auto seed = f.gameplay.GetSeed();
+        const auto draws = f.gameplay.GetCallCount();
+        control.DoTurnActivate(true, f.gameplay);
+        check(ai.GetMinimalForceStrengthToWatch().raw == 17 * 256 + 128 &&
+              ai.GetMinimalForceStrengthToWorry() == ai.GetMinimalForceStrengthToWatch(),
+              "Free Cities first activation samples the wounded guard on the city plot");
+        guard.operations.delayed_death = true;
+        control.DoTurnActivate(false, f.gameplay);
+        check(ai.GetMinimalForceStrengthToWatch().raw == 17 * 256 + 128, "reactivation keeps the first sample");
+        control.DoTurnActivate(true, f.gameplay);
+        check(ai.GetMinimalForceStrengthToWatch() == FixedPoint{14} &&
+              ai.GetMinimalForceStrengthToWorry() == FixedPoint{14} &&
+              f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == draws,
+              "next activation drops the dying defender and uses militia without draws");
+        owner.Destroy();
+    }
+    global.Uninitialize();
+    GameCore::Context::Globals::ms_pkParameters = oldParameters;
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
 }
 
 void diplomaticValues() {
@@ -5342,6 +5459,7 @@ int main() {
         checkProposeDealEvaluator();
         checkProposePeaceEvaluator();
         diplomaticDefense();
+        freeCityDefenseActivation();
         diplomaticValues();
         disposeCapturedCity();
         makePromise();
