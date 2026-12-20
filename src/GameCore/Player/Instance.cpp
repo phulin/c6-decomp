@@ -2312,20 +2312,10 @@ bool Instance::RestoreVisibility() {
     ::xp2::unimplemented(0x2b31410);
 }
 
-// XP2 pending 0x2b31a90
+// Linux XP2 RVA 0x2b31a90
 const char * Instance::GetName() const {
-    /* XP2 assembly
-    0x2b31a90: push   rbx
-    0x2b31a91: mov    rbx,rdi
-    0x2b31a94: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
-    0x2b31a99: mov    esi,DWORD PTR [rbx+0xe0]
-    0x2b31a9f: mov    rdi,rax
-    0x2b31aa2: call   1f72ff0 <GameCore::Configuration::Game::Instance::GetPlayerConfiguration(unsigned int) const@plt>
-    0x2b31aa7: mov    rdi,rax
-    0x2b31aaa: pop    rbx
-    0x2b31aab: jmp    1fb9510 <GameCore::Configuration::Player::Instance::GetPlayerName() const@plt>
-    */
-    ::xp2::unimplemented(0x2b31a90);
+    const auto& config = game->config;
+    return config.GetPlayerConfiguration(GetID()).GetPlayerName(config).data();
 }
 
 // XP2 pending 0x2b31ab0

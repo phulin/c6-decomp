@@ -17,6 +17,8 @@
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "Serialization/DiplomaticStream.hpp"
@@ -137,6 +139,62 @@ void lifecycle(init::Initializer& game, Player::Instance& player, Diplomatic& ai
           !signals.received_new_contract.count && !signals.start_new_turn.count, "virtual deletion disconnects live handles");
 }
 
+void emergencySignals(init::Initializer& game, Player::Instance& player, Diplomatic& ai) {
+    Simulation::Emergency::Events events;
+    Congress::Manager congress;
+    GameCore::Diplomacy::Manager diplomacy;
+    Simulation::Components::Context parent;
+    Simulation::Components::Game components(parent, {});
+    auto owned = std::make_unique<Emergency::Manager>(congress, diplomacy);
+    auto& manager = *owned;
+    manager.definitions[0].hostile = false;
+    manager.Initialize(&events);
+    manager.score_rules.push_back({.score = {0, 1}, .gold = true});
+    manager.score_rules.push_back({{0, 2}});
+    manager.score_rules.push_back({.score = {1, 3}, .gold = true});
+    components.AddComponent(std::move(owned), "EmergencyManager");
+    components.emergency_index = 0;
+    game.components = &components;
+    auto& active = *Context::Globals::GetGame();
+    const auto* saved = std::exchange(Context::Globals::ms_pkParameters, &active.parameters);
+    constexpr PlayerTypes target{3};
+    constexpr DiplomaticActions trade{0};
+    active.GetGlobalAi().indices.DIPLOACTION_PROPOSE_TRADE = trade;
+    auto& instance = manager.add(3, 0);
+    instance.start = 7;
+    ai.Initialize(&player);
+    ai.Initialize(&player);
+    check(!events.started.Empty() && !events.ended.Empty() && !events.offered.Empty(), "emergency subscriptions");
+    events.offered.Emit(3, 0, game.GetCurrentGameTurn() - 1);
+    events.offered.Emit(player.GetID(), 0, game.GetCurrentGameTurn());
+    events.offered.Emit(3, 0, game.GetCurrentGameTurn());
+    events.started.Emit(3, 0, 7);
+    check(ai.GetPartnerActionWorth(target, trade) == FixedPoint{}, "non-member ignores aid");
+    instance.members = {player.GetID()};
+    manager.ApplyEmergency(&instance);
+    check(ai.GetPartnerActionWorth(target, trade) == FixedPoint{150} &&
+          ai.GetPartnerActionPreference(target, trade) == DiplomaticPreference::FAVORED,
+          "one gold source increases trade preference and worth once");
+    manager.RemoveEmergency(&instance, true, 9);
+    check(ai.GetPartnerActionWorth(target, trade) == FixedPoint{} &&
+          ai.GetPartnerActionPreference(target, trade) == DiplomaticPreference::NEUTRAL,
+          "completed emergency still resolves and reverses aid");
+    const auto level = game.config.slots[player.GetID()].level;
+    game.config.slots[player.GetID()].level = init::barbarian;
+    ai.Initialize(&player);
+    check(events.started.Empty() && events.ended.Empty() && events.offered.Empty() &&
+          !player.GetSignals().received_new_contract.count, "barbarian rebind drops listeners");
+    game.config.slots[player.GetID()].level = level;
+    player.ever_alive = false;
+    ai.Initialize(&player);
+    check(events.started.Empty() && !player.GetSignals().received_new_contract.count,
+          "absent personality skips subscriptions");
+    player.ever_alive = true;
+    ai.Uninitialize();
+    game.components = nullptr;
+    Context::Globals::ms_pkParameters = saved;
+}
+
 void synthetic(Simulation::Test::DefinitionContext& fixture) {
     fixture.context.m_pkDefinitions = std::make_unique<Definition::Repository>();
     auto row = std::make_unique<Definition::DiplomaticAction>();
@@ -151,6 +209,7 @@ void synthetic(Simulation::Test::DefinitionContext& fixture) {
     control.players = game.player_view.storage;
     control.initialized = true;
     lifecycle(game, player, ai);
+    emergencySignals(game, player, ai);
     ai.Initialize(&player);
     ValueManager values{};
     const auto encode = [&] {
@@ -666,9 +725,6 @@ int main(int argc, char** argv) {
 
 // XP2 test 0x20602e0 Diplomatic::LogDiplomaticScores
 // XP2 test 0x20605d0 Diplomatic::LogActionScores
-// XP2 test 0x2062510 Diplomatic::OnEmergencyAllianceOffered
-// XP2 test 0x2062670 Diplomatic::OnEmergencyAllianceStarted
-// XP2 test 0x2062a30 Diplomatic::OnEmergencyAllianceEnded
 // XP2 test 0x2062cb0 Diplomatic::WillUseNukesAgainst
 // XP2 test 0x2063350 Diplomatic::GetGreatestThreat
 // XP2 test 0x20635a0 Diplomatic::GetOpponentThreatRatingOfMe

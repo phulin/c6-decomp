@@ -705,13 +705,9 @@ int GlobalParameters::AI_CURRENT_TASK_BIAS() const {
     return m_AI_CURRENT_TASK_BIAS;
 }
 
-// XP2 pending 0x206de20
+// Linux XP2 RVA 0x206de20
 int GlobalParameters::AI_TRADE_VALUE_FOR_AID() const {
-    /* XP2 assembly
-    0x206de20: mov    eax,DWORD PTR [rdi+0x18]
-    0x206de23: ret
-    */
-    ::xp2::unimplemented(0x206de20);
+    return m_AI_TRADE_VALUE_FOR_AID;
 }
 
 // XP2 pending 0x208e8e0

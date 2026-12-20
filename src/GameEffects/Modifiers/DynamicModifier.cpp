@@ -1,5 +1,7 @@
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -666,12 +668,9 @@ const char* Owner::GetTypeName() { return "COLLECTION_OWNER"; }
 // Linux XP2 RVA 0x2326fb0
 void Owner::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2327210
+// Linux XP2 RVA 0x2327210
 void SimpleCollection::PushTextArguments(GameEffects::LocalizedString & str) const {
-    /* XP2 assembly
-    0x2327210: ret
-    */
-    ::xp2::unimplemented(0x2327210);
+
 }
 
 // Linux XP2 RVA 0x2327220
@@ -1174,7 +1173,7 @@ const std::string & DynamicModifier::ToString() const {
 // Linux XP2 RVA 0x2333610
 void DynamicModifier::CheckIntegrity() const {}
 
-// XP2 pending 0x2334270
+// Linux XP2 RVA 0x2334270
 void DynamicModifier::PushTextArguments(GameEffects::LocalizedString & str, GameEffects::ModifierObjectReference subject) const {
     /* XP2 assembly
     0x2334270: push   r15
@@ -1273,7 +1272,16 @@ void DynamicModifier::PushTextArguments(GameEffects::LocalizedString & str, Game
     0x23343c1: mov    rdi,rbx
     0x23343c4: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x2334270);
+    auto appendName = [&](const ModifierObjectReference& object, const char* name) {
+        const auto* player = dynamic_cast<const Objects::Player*>(object.get());
+        str << (player ? player->GetName().c_str() : "");
+        str.arguments.back().name = name;
+    };
+    appendName(GetOwner(), "OwnerName");
+    if (subject) appendName(subject, "SubjectName");
+    if (collection_) collection_->PushTextArguments(str);
+    if (effect_ && effect_->instance)
+        effect_->instance->PushTextArguments(str, GetInstanceId(), subject);
 }
 
 // Linux XP2 RVA 0x23343d0

@@ -93,6 +93,9 @@ private:
     GameCore::Message::Handle m_playerRevivedSignal; // 0x1d0
     GameCore::Message::Handle m_playerIntroducedSignal;
     GameCore::Message::Handle m_changedDiplomaticStateSignal; // 0x1f0
+    GameCore::Message::Handle m_emergencyAllianceSignal; // 0x200
+    GameCore::Message::Handle m_emergencyStartedSignal; // 0x210
+    GameCore::Message::Handle m_emergencyEndedSignal; // 0x220
     FAutoVariable<bool, Diplomatic> m_doneOffTurn; // 0x230
     using Scores = ::Types::InlineVector<FixedPoint, 64>;
     FAutoVariable<Scores, Diplomatic> m_diplomaticScores; // 0x248
@@ -181,13 +184,10 @@ public:
     void OnAllianceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int c);
     void OnChangedDiplomaticState(GameCore::PlayerTypes opponent, int oldState, int newState);
     void OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason);
-    // XP2 declaration 0x2062510
     void OnEmergencyAllianceOffered(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn);
-    // XP2 declaration 0x2062670
     void OnEmergencyAllianceStarted(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn);
     void SetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::AI::DiplomaticPreference preference);
     void ChangePartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::FixedPoint amount);
-    // XP2 declaration 0x2062a30
     void OnEmergencyAllianceEnded(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn);
     const char * GetDiplomaticState(GameCore::PlayerTypes player) const override;
     int GetDiplomaticStateIndex(GameCore::PlayerTypes player) const override;

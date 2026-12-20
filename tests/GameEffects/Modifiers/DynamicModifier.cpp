@@ -684,12 +684,10 @@ int main() {
 }
 
 
-// XP2 test 0x2327210 SimpleCollection::PushTextArguments
 
 
 
 // XP2 test 0x2333060 DynamicModifier::ToString
-// XP2 test 0x2334270 DynamicModifier::PushTextArguments
 
 // XP2 test 0x23318c0 DynamicModifierComparator::operator()
 // XP2 test 0x23318d0 DynamicModifierComparator::operator()
