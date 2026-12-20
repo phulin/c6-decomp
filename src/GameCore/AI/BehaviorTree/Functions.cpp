@@ -2,6 +2,9 @@
 
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -9,8 +12,10 @@ namespace GameCore::AI::BehaviorTree {
 void InitializeBehaviorTreeNodeIndices() {
     // The simulator dispatches on dense local slots. Store the native collection
     // indices separately so a new game can load a different definition order.
-    auto& indices = Factory::Edit().nodeIndices;
-    indices.fill(NODE_TYPE::NT_INVALID_NODE);
+    auto& indices = GlobalAi::IsInstanced()
+        ? Context::Globals::GetGame()->GetGlobalAi().indices.behavior_tree_nodes
+        : Factory::Edit().detachedIndices;
+    indices.assign(static_cast<unsigned>(NODE_TYPE::Count), NODE_TYPE::NT_INVALID_NODE);
     const auto bind = [&](NODE_TYPE slot, const char* name) {
         indices[static_cast<unsigned>(slot)] = Types::GetIndex(static_cast<NODE_TYPE>(Utilities::MakeHash(name)));
     };

@@ -1089,6 +1089,80 @@ GameCore::Player::Component::IInstance* attached_component(Components::Game* gam
 
 namespace GameCore::Player {
 
+// Construct allocates these managers in field order at 0x2b2db34..0x2b2ddec.
+// Economic is embedded in CityManager. A host roster may provide diplomacy.
+struct Instance::AiSystems {
+    // Player storage may outlive its initializer. Game callbacks hold raw
+    // endpoints, so keep the signal source alive through manager destruction.
+    std::shared_ptr<Game::Signals> signals;
+    // Destruction follows the same order as allocation at 0x2b2ed60..0x2b2eea6.
+    // In particular, planning and trees must release before control.
+    std::unique_ptr<AI::InfluenceMap> influence;
+    std::unique_ptr<AI::Control::Manager> control;
+    std::unique_ptr<AI::BehaviorTree::Manager> trees;
+    std::unique_ptr<AI::Planning::Manager> planning;
+    std::unique_ptr<AI::Targets> targets;
+    std::unique_ptr<AI::Tactical> tactical;
+    std::unique_ptr<AI::Research> research;
+    std::unique_ptr<AI::Military> military;
+    std::unique_ptr<AI::Homeland> homeland;
+    std::unique_ptr<AI::GrandStrategic> strategy;
+    std::unique_ptr<AI::Diplomatic> diplomatic;
+    std::unique_ptr<AI::CultureAi> culture;
+
+    AiSystems() {
+        culture = std::make_unique<AI::CultureAi>();
+        diplomatic = std::make_unique<AI::Diplomatic>();
+        strategy = std::make_unique<AI::GrandStrategic>();
+        homeland = std::make_unique<AI::Homeland>();
+        military = std::make_unique<AI::Military>();
+        research = std::make_unique<AI::Research>();
+        tactical = std::make_unique<AI::Tactical>();
+        // Trade knowledge sizes its yield arrays from the active repository.
+        if (Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+            targets = std::make_unique<AI::Targets>();
+        planning = std::make_unique<AI::Planning::Manager>();
+        trees = std::make_unique<AI::BehaviorTree::Manager>();
+        control = std::make_unique<AI::Control::Manager>();
+        influence = std::make_unique<AI::InfluenceMap>();
+    }
+};
+
+void Instance::DeleteAiSystems::operator()(AiSystems* systems) const noexcept {
+    delete systems;
+}
+
+void Instance::BindAiSystems() {
+    auto& ai = *owned_ai_systems;
+    ai.signals = game->signals;
+    if (!ai_control) ai_control = ai.control.get();
+    if (!unit_planning) unit_planning = ai.planning.get();
+    if (!influence_map) influence_map = ai.influence.get();
+    if (!m_pkDiplomaticAi) m_pkDiplomaticAi = ai.diplomatic.get();
+    if (!behavior_trees) {
+        behavior_trees = ai.trees.get();
+        behavior_trees->grants = game->grants;
+    }
+    auto* cities = GetCityManager();
+    if (!external_targets && cities && cities->district_strength && districts && districts->sites &&
+        game->map_instance && game->visibility) {
+        if (!ai.targets && Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+            ai.targets = std::make_unique<AI::Targets>();
+        if (!ai.targets) return;
+        external_targets = ai.targets.get();
+        external_targets->relations = cities->district_relations;
+        if (!external_targets->relations && game->player_lifecycle.diplomacy)
+            external_targets->relations = &game->player_lifecycle.diplomacy->contacts.relations;
+    }
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return;
+    if (!culture_ai) culture_ai = ai.culture.get();
+    if (!grand_strategic_ai) grand_strategic_ai = ai.strategy.get();
+    if (!m_pkHomelandAI) m_pkHomelandAI = ai.homeland.get();
+    if (!military_ai) military_ai = ai.military.get();
+    if (!research_ai) research_ai = ai.research.get();
+    if (!m_pkTacticalAI) m_pkTacticalAI = ai.tactical.get();
+}
+
 // The host may attach a roster, district production and upkeep before
 // allocation. Only those borrowed views survive placement in a fresh slot.
 // Linux XP2 RVA 0x2b2c900
@@ -1106,6 +1180,7 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
     if (influence_map && influence_map->boundTo(*this)) influence_map->Uninitialize();
     // Move assignment replaces player signals before the AI members.
     owned_city_ai.reset();
+    owned_ai_systems.reset();
     m_pkCityAIManager = nullptr;
     Instance fresh;
     fresh.roster = roster;
@@ -1142,6 +1217,12 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
     }
     owned_city_ai.reset(new AI::CityManager(this));
     m_pkCityAIManager = owned_city_ai.get();
+    if (unsigned(slot) < 64) {
+        const auto& config = owner.config.GetPlayerConfiguration(slot);
+        if (!config.IsHuman() && (config.IsMinor() || config.level == Simulation::Initialization::barbarian ||
+                                  IsFreeCities(owner.config)))
+            owned_ai_systems.reset(new AiSystems);
+    }
 }
 
 // The manager keeps stable slot addresses. End the complete object lifetime
@@ -1757,6 +1838,7 @@ Instance::~Instance() {
         owned_city_ai.reset();
         m_pkCityAIManager = nullptr;
     }
+    owned_ai_systems.reset();
     owned_governors_ai.reset();
     player_signals.reset();
 

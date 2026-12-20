@@ -46,20 +46,19 @@ struct JobList;
 // cancels any still-queued additions before their borrowed jobs go away.
 class JobSubmission {
 public:
-    explicit JobSubmission(Platform::JobListHandle) noexcept;
+    explicit JobSubmission(Platform::JobListHandle&) noexcept;
     JobSubmission(const JobSubmission&) = delete;
     JobSubmission& operator=(const JobSubmission&) = delete;
     ~JobSubmission();
 
 private:
-    JobList& list;
+    Platform::JobListHandle& handle;
     std::size_t previous;
 };
 
-// Standalone AI clients also submit before Initialize. Keep the list handle
-// stable across activations but release its queued work at Uninitialize.
+// Own the native handle for one activation or a detached submission batch.
 struct AiJobList {
-    Platform::JobListHandle handle = Platform::JobManager::CreateJobList();
+    Platform::JobListHandle handle{};
     AiJobList() = default;
     void clear() noexcept;
     AiJobList(const AiJobList&) = delete;

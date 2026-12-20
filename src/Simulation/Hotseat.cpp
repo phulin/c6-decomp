@@ -799,6 +799,10 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
     if (barbarian_end) scouts.emplace(definitions, context, *liveMap, sites, *barbarian_end);
     source.global_ai = &global_ai;
     try {
+        // The camp subset omits GameSpeeds. Use the roster's economic speed
+        // for the three scaled horizons and final fixed value at 0x20f6cb0..0x20f6d48.
+        if (scouts) global_ai.m_valueHorizons = {grants.AdjustForGameSpeed(50), grants.AdjustForGameSpeed(100),
+                                                grants.AdjustForGameSpeed(200), 50};
         global_ai.Initialize();
         using Factory = GameCore::AI::BehaviorTree::Factory;
         Factory::RegisterComponent("BehaviorTreeFactory", &Factory::CreateComponent);

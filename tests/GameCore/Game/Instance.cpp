@@ -17,6 +17,13 @@
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/Governors.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Research.hpp"
 #include "Simulation/Hotseat.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
@@ -55,6 +62,12 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+
+namespace GameCore::AI {
+struct MilitaryTest {
+    static const auto& Losses(const Military& military) { return military.m_turnsCitiesTaken; }
+};
+}
 
 namespace {
 
@@ -563,6 +576,22 @@ void test_hotseat_camps() {
         start(session, command);
         auto& game = session.units().game;
         const auto* worlds = game.operation_worlds;
+        auto& minor = game.players.at(62);
+        auto* governors = GameCore::AI::Governors::Find(minor);
+        check(minor.owned_ai_systems && minor.GetAiControlManager().IsInitialized() &&
+              minor.EditUnitPlanning().IsInitialized() && minor.GetInfluenceMap().generatesFor(minor) &&
+              minor.GetCityManager()->IsInitialized() && minor.GetCultureAI().boundTo(minor) &&
+              minor.GetDiplomaticAI().GetPlayer() == &minor && minor.GetEconomicAI().IsInitialized() &&
+              governors && governors->boundTo(minor) && minor.GetGrandStrategicAI().boundTo(minor) &&
+              minor.GetHomelandAI().boundTo(minor) && minor.GetMilitaryAI().boundTo(minor) &&
+              minor.GetResearchAI().IsInitialized() && minor.GetTacticalAI().boundTo(minor) &&
+              minor.GetTargets().boundTo(minor) && minor.GetBehaviorTreeManager().GetOwner() == &minor,
+              "all fifteen Free Cities AI systems share the live camp player");
+        const auto& losses = GameCore::AI::MilitaryTest::Losses(minor.GetMilitaryAI());
+        const auto previous = losses.size();
+        game.GetSignals().city_conquered.Emit(62, &session.capital(0));
+        check(losses.size() == previous + 1 && losses.back() == game.GetCurrentGameTurn(),
+              "one conquest updates the visible Free Cities military manager exactly once");
         auto& owner = game.players.at(63);
         auto& build = *session.barbarians().build;
         check(worlds && game.operations && game.commands && game.commands->worlds.formation &&

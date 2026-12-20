@@ -1359,11 +1359,7 @@ void Initializer::InitializePlayer(Id id) {
     SetStartingEra(id, missing(era) ? config.GetStartEra() : era);
     effects.Run(Step::player_ai, id);
     auto& player = players[id];
-    if (player.military_ai || player.m_pkDiplomaticAi || player.m_pkHomelandAI || player.m_pkTacticalAI ||
-        player.culture_ai || player.research_ai || player.behavior_trees || player.influence_map ||
-        player.unit_planning || player.grand_strategic_ai || player.GetCityManager() || player.external_targets ||
-        GameCore::AI::Governors::Find(player))
-        player.InitializeAiSystems();
+    player.InitializeAiSystems();
     players[id].InitializeCivilization();
     if (config.world_builder) return;
     if (slot.level == barbarian) effects.Run(Step::barbarian_player, id);
@@ -2623,6 +2619,17 @@ void Instance::InitializeAiSystems() {
     0x2b30dde: ret
     */
     if (!AI::GlobalAi::IsInstanced() || !AI::GlobalAi::Get().IsInitialized()) return;
+    // Standalone component tests can borrow another game's definition context.
+    // Only publish the complete service set for the active player storage.
+    const auto* context = Context::Globals::GetContext();
+    const bool activePlayer = owned_ai_systems && context && &context->GetStream().game == game;
+    const bool activeSystems = activePlayer && ai_control && ai_control->IsInitialized();
+    if (activePlayer) {
+        const auto& slot = game->config.GetPlayerConfiguration(GetID());
+        if (!slot.IsHuman() && (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian ||
+                                 IsFreeCities(game->config)))
+            BindAiSystems();
+    }
     auto* cities = GetCityManager();
     const bool targetAI = external_targets && cities && cities->district_strength && districts &&
                           districts->sites && game && game->map_instance && game->visibility;
@@ -2639,7 +2646,11 @@ void Instance::InitializeAiSystems() {
             if (control.owner && control.owner != this) throw std::logic_error("foreign AI control manager");
             if (!control.IsInitialized()) control.Initialize(this);
             if (unit_planning) EditUnitPlanning().Initialize(this);
-            if (influence_map && !influence_map->boundTo(*this)) influence_map->Initialize(this);
+            if (influence_map && !influence_map->boundTo(*this)) {
+                influence_map->Initialize(this);
+                if (targetAI && external_targets->relations && game->map)
+                    influence_map->bindGeneration(*districts->sites, *external_targets->relations, cities->district_strength);
+            }
             if (startCities) cities->Initialize(this);
         }
     }
@@ -2648,7 +2659,7 @@ void Instance::InitializeAiSystems() {
         if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian || IsFreeCities(game->config))
             GetCultureAI().Initialize(this);
     }
-    if (m_pkDiplomaticAi && game) {
+    if (m_pkDiplomaticAi && game && (!activeSystems || m_pkDiplomaticAi->GetPlayer() != this)) {
         const auto& slot = game->config.GetPlayerConfiguration(GetID());
         if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian || IsFreeCities(game->config))
             GetDiplomaticAI().Initialize(this);
@@ -2663,7 +2674,7 @@ void Instance::InitializeAiSystems() {
         Context::Globals::GetContext() && Context::Globals::GetDefinitions())
         GetGrandStrategicAI().Initialize(this);
     if (unitAI && m_pkHomelandAI) GetHomelandAI().Initialize(this);
-    if (military_ai) GetMilitaryAI().Initialize(this);
+    if (military_ai && (!activeSystems || !military_ai->boundTo(*this))) GetMilitaryAI().Initialize(this);
     if (research_ai && game) {
         const auto& slot = game->config.GetPlayerConfiguration(GetID());
         if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian || IsFreeCities(game->config))
@@ -2681,7 +2692,8 @@ void Instance::InitializeAiSystems() {
         }
     }
     // 0x2b30dd8 tail-calls tree initialization after the military and target listeners.
-    if (unitAI && behavior_trees) GetBehaviorTreeManager().Initialize(this);
+    if (unitAI && behavior_trees && (!activeSystems || behavior_trees->GetOwner() != this))
+        GetBehaviorTreeManager().Initialize(this);
 }
 
 // Linux XP2 RVA 0x2b32ae0

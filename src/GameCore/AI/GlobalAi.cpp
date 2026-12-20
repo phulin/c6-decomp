@@ -1328,18 +1328,17 @@ void GlobalAi::Initialize() {
     0x20f7e6a: mov    rdi,r14
     0x20f7e6d: call   1f76d40 <_Unwind_Resume@plt>
     */
-    if (IsInitialized() || !IsInstanced() || &Get() != this || !Context::Globals::GetContext() ||
+    if (m_eState != InitializationState::UNINITIALIZED || !IsInstanced() || &Get() != this || !Context::Globals::GetContext() ||
         !Context::Globals::GetDefinitions()) return;
     m_eState = InitializationState::INITIALIZING;
     m_barbarianLeader = -1;
     try {
         InitializeIndices();
-        // A detached game can load its component registry later, in Factory::Initialize.
-        auto* components = Context::Globals::GetGame()->components;
-        if (components && dynamic_cast<BehaviorTree::Factory*>(
-                components->EditComponentByIndex(components->behavior_tree_factory_index)))
-            BehaviorTree::InitializeBehaviorTreeNodeIndices();
+        BehaviorTree::InitializeBehaviorTreeNodeIndices();
         Operation::OperationEvaluator::StartupGame();
+        // A detached batch may have queued borrowed jobs before activation.
+        job_list.clear();
+        m_aiJobList = Platform::JobManager::CreateJobList();
         // TurnEffects may predate the active game and its definition repository.
         m_citySiteQuery.m_defaultValue.ResetDefinitionValues();
         m_controlFactory.edit().Initialize();
@@ -1587,6 +1586,7 @@ void GlobalAi::Initialize() {
         }
         InitArchive();
     } catch (...) {
+        job_list.clear();
         UnsubscribeEvents();
         m_unitEfficiencies.Uninitialize();
         m_boostSupport.Uninitialize();
@@ -1878,6 +1878,7 @@ GameCore::FixedPoint GlobalAi::GetAverageYieldError(GameCore::YieldTypes yield) 
 
 // Linux XP2 RVA 0x20fb020
 void GlobalAi::SubmitJob(Platform::Job & job, const char * jobName) {
+    if (!m_aiJobList) m_aiJobList = Platform::JobManager::CreateJobList();
     Platform::JobManager::PushJobOntoList(m_aiJobList, &job, &m_aiJobs, Platform::JobID(jobName, 31));
 }
 
@@ -1891,7 +1892,7 @@ void GlobalAi::RunJobs() {
         m_bJobsRunning = true;
     }
     try {
-        Platform::JobManager::SpawnList(m_aiJobList);
+        if (m_aiJobList) Platform::JobManager::SpawnList(m_aiJobList);
     } catch (...) {
         // A host launch failure must not let a caller unwind its borrowed jobs
         // while an earlier worker still uses them.

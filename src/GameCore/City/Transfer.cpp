@@ -1372,6 +1372,9 @@ Roster::Roster(Player& owner)
     cities.owner = &instance;
     if (instance.districts) instance.districts->owner = &instance;
     auto& diplomacy = player.world.diplomacy.at(player.owner);
+    if (instance.owned_ai_systems && instance.m_pkDiplomaticAi && instance.m_pkDiplomaticAi != &diplomacy &&
+        instance.m_pkDiplomaticAi->GetPlayer() == &instance)
+        instance.m_pkDiplomaticAi->Uninitialize();
     // A roster can also arrive after player startup in a standalone world.
     const auto& slot = game.config.GetPlayerConfiguration(player.owner);
     if (instance.IsInitialized() && instance.game == &game && instance.GetID() == player.owner &&

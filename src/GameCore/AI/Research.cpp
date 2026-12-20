@@ -139,7 +139,9 @@ void Research::InitializeLists(const GameCore::Player::Instance * player) {
             OnResearchCompleted(TechTypes{tech});
         });
         m_turnActivatedSignal = signals.turn_activate.SubscribeHandle([this](int priority, bool first) {
-            DoTurnActivate(Control::ControlPriority{priority}, first);
+            // A detached roster can send diplomacy activation before research
+            // inputs are attached. Resolve them on each dispatch.
+            if (m_pPlayer->active_upkeep()) DoTurnActivate(Control::ControlPriority{priority}, first);
         });
         m_turnDeactivatedSignal = signals.turn_deactivate.SubscribeHandle([this](int priority) {
             DoTurnDeactivate(Control::ControlPriority{priority});
