@@ -3,7 +3,8 @@
 Run at repository root with --out target/ast. Default input is the configured
 Ninja production build with unity files. --file uses C++20 library flags.
 --umbrella parses a generated translation unit under C++17 and indexes its
-parent and --include roots. No compilation or linking is performed.
+parent and --include roots. Set C6_CLANG6_ROOT for isolated libc++ 6 headers
+(default target/clang6/root if present). No compilation or linking is performed.
 
 Each output is JSONL. File offsets are bytes, end exclusive. Negative layout
 values are Clang layout errors (e.g. dependent types). Each explicit definition
@@ -16,6 +17,7 @@ import argparse
 import ctypes as ct
 import functools
 import json
+import os
 from contextlib import ExitStack
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -387,7 +389,18 @@ def main():
     directories = [r.resolve() for r in a.include]
     if a.umbrella:
         directories.append(a.umbrella.resolve().parent)
-        jobs = [(str(a.umbrella.resolve()), ['-x', 'c++', '-std=c++17'])]
+        flags = ['-x', 'c++', '-std=c++17', '-DEASTL_NAME_ENABLED=1']
+        flags.append('-I' + str(a.umbrella.resolve().parent))
+        eastl = Path('target/cpp/eastl-probe-flags.txt')
+        if eastl.is_file():
+            flags.extend(eastl.read_text().splitlines())
+        root = Path(os.environ.get('C6_CLANG6_ROOT', 'target/clang6/root')).resolve()
+        if root.exists() or 'C6_CLANG6_ROOT' in os.environ:
+            libcxx = root / 'usr/include/c++/v1'
+            if not libcxx.is_dir():
+                p.error(f'Missing Clang 6 libc++ headers at {libcxx}')
+            flags += [f'--sysroot={root}', '-nostdinc++', '-isystem', str(libcxx)]
+        jobs = [(str(a.umbrella.resolve()), flags)]
     else:
         directories.extend([Path.cwd() / 'src', Path.cwd() / 'include'])
         jobs = list(production())

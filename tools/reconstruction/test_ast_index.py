@@ -1,5 +1,6 @@
 """Focused tests for the libclang AST index."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -78,6 +79,21 @@ struct Implicit {};
         self.assertEqual(child['fields'][1]['bit_size'], 2)
         self.assertIn('Simulation::Hidden *', child['simulation'])
         self.assertGreaterEqual(child['size'], child['align'])
+
+    @unittest.skipUnless(os.environ.get('C6_CLANG6_ROOT') and
+                         Path('target/cpp/eastl-probe-flags.txt').is_file(),
+                         'requires the isolated Clang 6 sysroot and configured EASTL')
+    def test_umbrella_layout(self):
+        data = self.index("""#include <string>
+#include <EASTL/vector.h>
+static_assert(__cplusplus == 201703L);
+static_assert(_LIBCPP_VERSION == 6000);
+static_assert(EASTL_NAME_ENABLED == 1);
+struct Sample { std::string name; eastl::vector<int> values; };
+""")
+        sample, = data['classes']
+        self.assertEqual(sample['name'], 'Sample')
+        self.assertEqual(sample['fields'][1]['offset_bits'], 24 * 8)
 
     def test_parse_error(self):
         data = self.index('struct Incomplete {', success=False)
