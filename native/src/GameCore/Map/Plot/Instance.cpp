@@ -51,3 +51,8 @@ GameCore::Map::Route::Instance Instance::EditRoute() {
 }
 
 } // namespace GameCore::Map::Plot
+
+// Linux XP2 RVA 0x2002a50
+const GameCore::Map::Region::Instance* GameCore::Map::Plot::Instance::GetRegion() const {
+    return m_pkRegion;
+}

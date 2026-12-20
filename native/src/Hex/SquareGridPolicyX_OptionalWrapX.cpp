@@ -1,5 +1,6 @@
 #include "Hex/SquareGridPolicyX_OptionalWrapX.hpp"
 #include "HEXVec_i.hpp"
+#include "TFGXInt2.inl"
 
 // Linux XP2 RVA 0x2d073c0
 void Hex::SquareGridPolicyX_OptionalWrapX::SetWrapX(bool bWrapX) {
@@ -39,3 +40,15 @@ bool SquareGridPolicyX_OptionalWrapX::IsPositionValid(const HEXVec_i & pos) cons
 }
 
 } // namespace Hex
+
+// Linux XP2 RVA 0x2d08540
+FGXInt2 Hex::SquareGridPolicyX_OptionalWrapX::ToGridFromHex(const HEXVec_i pos) const {
+    HEXVec_i grid(pos);
+    grid.i = int(unsigned(grid.i) + unsigned(grid.j >> 1));
+    return {grid.i, grid.j};
+}
+
+// Linux XP2 RVA 0x2d08480
+FGXInt2 Hex::SquareGridPolicyX_OptionalWrapX::ToIndexFromHex(const HEXVec_i pos) const {
+    return ToIndexFromGrid(ToGridFromHex(pos));
+}

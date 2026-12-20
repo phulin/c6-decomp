@@ -13,6 +13,14 @@ def infer_access(records, problems):
     aliases = {r["name"] + "::" + m["name"]: (r["name"], m)
                for r in records for m in r["members"]
                if m["kind"] in ("typedef", "enum", "nested") and m["access"] == "private"}
+    # Free-function signatures are outside the record scan below. The
+    # InitializeHexGridData overload at 0x2d07610 names Grid::DATA_T twice.
+    grid = aliases.pop("Hex::DynamicHexGrid::DATA_T", None)
+    if grid:
+        owner, alias = grid
+        problems.append(dict(name=owner, reason="inferred public typedef DATA_T",
+                             original_access=alias["access"], witness="Hex::InitializeHexGridData"))
+        alias["access"] = "public"
     qualified = re.compile(r"\b\w+(?:::\w+)+")
     inner = re.compile(r"<[^<>]*>")
     for record in records:

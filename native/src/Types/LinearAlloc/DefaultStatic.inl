@@ -11,6 +11,10 @@ namespace Types::LinearAlloc {
 template<class Alloc>
 DefaultStatic<Alloc>::DefaultStatic() = default;
 
+// Linux XP2 RVA 0x1fede50
+template<class Alloc>
+bool DefaultStatic<Alloc>::operator==(DefaultStatic&) { return true; }
+
 // Linux XP2 RVA 0x26c81f0
 template<class Alloc>
 template<class Block>
