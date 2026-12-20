@@ -40,3 +40,6 @@ namespace GameCore {
 bool Random::operator!=(const GameCore::Random & other) const { return !(*this == other); }
 
 } // namespace GameCore
+
+// Linux XP2 RVA 0x2662080
+void GameCore::Random::SetSynchronous(bool value) { this->m_bSynchronous = value; }

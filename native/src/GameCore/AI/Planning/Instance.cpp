@@ -61,3 +61,6 @@ const GameCore::Unit::Instance * Instance::GetUnit() const { return m_unit; }
 size_t Instance::size() const { return m_availablePlots.size(); }
 
 } // namespace GameCore::AI::Planning
+
+// Linux XP2 RVA 0x21a39d0
+const GameCore::AI::Planning::Instance::TargetPlanning & GameCore::AI::Planning::Instance::GetPotentialTargets() const { return m_availableTargets; }

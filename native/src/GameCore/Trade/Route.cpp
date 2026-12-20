@@ -19,3 +19,15 @@ namespace GameCore::Trade {
 Route::~Route() = default;
 
 } // namespace GameCore::Trade
+
+// Linux XP2 RVA 0x2c0db10
+int GameCore::Trade::Route::GetID() const { return m_iID; }
+
+// Linux XP2 RVA 0x2c11a20
+GameCore::ResourceTypes GameCore::Trade::Route::GetResourceTypeAttached() const { return m_eResourceType; }
+
+// Linux XP2 RVA 0x2c11a30
+int GameCore::Trade::Route::GetResourceAmountAttached() const { return m_iResourceQuantity; }
+
+// Linux XP2 RVA 0x2c0d2b0
+void GameCore::Trade::Route::SetFinalizing() { m_bFinalizing = true; }

@@ -9,6 +9,7 @@
 namespace GameCore::Diplomacy::Deal::Item {
 
 // Linux XP2 RVA 0x2c71d80
+// Linux XP2 RVA 0x2c71da0
 Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x2c6db30

@@ -8,3 +8,9 @@
 bool GameEffects::Objects::CombatResults::IsFixedLocation() const {
     return true;
 }
+
+// Linux XP2 RVA 0x2373020
+bool GameEffects::Objects::CombatResults::IsTemporary() const { return true; }
+
+// Linux XP2 RVA 0x2373030
+const GameCore::Combat::Results * GameEffects::Objects::CombatResults::GetCombatResults() const { return m_CombatResults; }

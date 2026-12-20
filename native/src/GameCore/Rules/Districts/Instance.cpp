@@ -108,3 +108,6 @@ namespace GameCore::Rules::Districts {
 Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Districts
+
+// Linux XP2 RVA 0x2be2c90
+void GameCore::Rules::Districts::Instance::Write(::Serialization::OStream &) {}

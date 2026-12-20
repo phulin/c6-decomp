@@ -40,6 +40,20 @@ def factories(tree, batch_size=32):
 
 
 FAMILIES = {
+    "GameCore::AutoRegister": ("GameCore/Message/Handle.hpp", "GameCore/AutoRegister.inl"),
+    "GameCore::ParentPtr": ("GameCore/ParentPtr.inl",),
+    "GameCore::Optional": ("FixedPointT.inl", "String/BasicT.inl", "GameCore/Optional.inl"),
+    "GameCore::Utilities::Queue": ("Functions.hpp", "GameCore/Utilities/Queue.inl",),
+    "GameCore::Utilities::WeightedVector": ("FixedPointT.inl", "GameCore/Utilities/WeightedVector.inl"),
+    "GameCore::Definition::DefinitionReferenceCollection": (
+        "GameCore/Definition/DefinitionReferenceCollection.inl",),
+    "GameCore::IndexList": (
+        "GameCore/Player/CityID.hpp", "GameCore/Definitions/Functions.hpp", "GameCore/Definition/DefinitionCollection.inl",
+        "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl",
+        "FixedPointT.inl", "GameCore/IndexList.inl"),
+    **{"GameCore::AI::BehaviorTree::" + family:
+       ("GameCore/AI/BehaviorTree/SharedData.inl", "FixedPointT.inl")
+       for family in ("BlackboardData", "BlackboardVector", "SharedData")},
     "GameCore::Message::SignalBase::ProtoSignal": (
         "GameCore/Message/Signal.inl", "GameCore/Message/CollectorOr.inl",
         "GameCore/Message/SignalBase/CollectorDefault.inl", "GameCore/Player/Signals.inl",
@@ -57,15 +71,58 @@ FAMILIES = {
 }
 
 
+# These containers have type-dependent operations. A quest unique_ptr
+# cannot use the copy initializer. Some queue elements have no equality
+# operator. Instantiate only operations observed in XP2.
+MEMBERS = {"GameCore::IndexList", "GameCore::Utilities::Queue",
+           "GameCore::Utilities::WeightedVector"}
+
+
+def member_signatures(records):
+    for item in records:
+        owner = item["name"]
+        if owner.partition("<")[0] not in MEMBERS or not owner.endswith(">"):
+            continue
+        functions = set()
+        for m in item["members"]:
+            if m["kind"] != "method" or m.get("artificial") or not m.get("rvas"):
+                continue
+            if m["name"].startswith("DoReset<"):
+                # Instantiated by Reset, with the matching SFINAE overload.
+                continue
+            result = m["type"]
+            args = ", ".join(p["type"] for p in m["params"])
+            suffix = " const" if m["const"] else ""
+            signature = f'{owner}::{m["name"]}({args}){suffix}'
+            # References to function pointers need a trailing return type.
+            if "(*&)" in result:
+                signature = f"auto {signature} -> {result}"
+            elif result:
+                signature = result + " " + signature
+            functions.add(signature + ";")
+        yield dict(name=owner, functions=sorted(functions))
+
+
+def spelling(name):
+    return name.replace("std::__1::", "std::").replace(
+        "String::BasicStringAlloc, ASCII", "Platform::StaticHeapAllocator<5, 0>, String::ASCII")
+
+
 def instances(tree, batch_size=32):
     """Use recovered declaration homes, including nested classes in their owners."""
     yield from factories(tree, batch_size)
     with (tree / "coverage.jsonl").open() as stream:
         homes = {r["name"]: r["header"] for r in map(json.loads, stream) if r["header"]}
+    with (tree / "member-instances.jsonl").open() as stream:
+        methods = {row["name"]: row["functions"] for row in map(json.loads, stream)}
     groups = defaultdict(set)
     with (tree / "instances.jsonl").open() as stream:
         for row in map(json.loads, stream):
             if row["owner"] in FAMILIES:
+                # Read-only blackboard observations cannot instantiate the
+                # mutating operations of BlackboardVector<const T>.
+                if row["owner"].startswith("GameCore::AI::BehaviorTree::") and "<const " in row["name"]:
+                    continue
                 groups[row["owner"]].add(row["name"])
     for key, values in sorted(groups.items()):
         names = sorted(values)
@@ -75,13 +132,17 @@ def instances(tree, batch_size=32):
             for name in names[start:start + batch_size]:
                 if not re.fullmatch(r"[\w:,()&*<> ]+", name):
                     raise ValueError(f"invalid instance name {name}")
-                name = name.replace("std::__1::", "std::")
+                raw = name
+                name = spelling(raw)
                 if key.endswith("::OccurrenceInstance"):
                     name = name.replace(", GameCore::GOSSIP_", ", GameCore::GossipTypes::GOSSIP_")
                 for token in re.findall(r"(?:\w+::)+\w+", name):
                     header = homes.get(token, token.replace("::", "/") + ".hpp")
                     if (tree / "include" / header).is_file():
                         headers.add(header)
+                if key in MEMBERS:
+                    definitions.extend("template " + spelling(sig) for sig in methods[raw])
+                    continue
                 definitions.append(f"template class {name};")
                 if key.endswith("::ProtoSignal"):
                     signal = name.replace("SignalBase::ProtoSignal<", "Signal<", 1)

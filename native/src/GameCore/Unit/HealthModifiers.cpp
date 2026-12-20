@@ -45,3 +45,9 @@ void HealthModifiers::ChangeUniversalHealing(int iChange) {
 }
 
 } // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x26b0c80
+bool GameCore::Unit::HealthModifiers::CanHealAfterAction() const { return m_bCanHealAfterAction; }
+
+// Linux XP2 RVA 0x2423e70
+void GameCore::Unit::HealthModifiers::SetHealAfterAction(bool value) { this->m_bCanHealAfterAction = value; }

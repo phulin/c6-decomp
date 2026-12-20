@@ -27,3 +27,6 @@ GameCore::Game::Instance * Belief::EditGame() { return GameCore::Context::Global
 const GameCore::Game::Instance * Belief::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23e8a30
+bool GameEffects::Objects::Belief::IsTemporary() const { return false; }

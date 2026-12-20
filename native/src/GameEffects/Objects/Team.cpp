@@ -28,3 +28,6 @@ GameCore::Game::Instance * Team::EditGame() { return GameCore::Context::Globals:
 const GameCore::Game::Instance * Team::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23efc40
+bool GameEffects::Objects::Team::IsTemporary() const { return false; }

@@ -35,3 +35,9 @@ GameCore::Game::Instance * Unit::EditGame() { return GameCore::Context::Globals:
 const GameCore::Game::Instance * Unit::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23f12b0
+bool GameEffects::Objects::Unit::IsTemporary() const { return false; }
+
+// Linux XP2 RVA 0x23f12c0
+GameEffects::UnitSubType GameEffects::Objects::Unit::GetUnitSubType() const { return m_SubType; }

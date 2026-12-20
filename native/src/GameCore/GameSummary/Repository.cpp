@@ -82,3 +82,15 @@ bool Repository::AdjustDataSetValue(int lookupId, int x, int y_delta, int & y) {
 }
 
 } // namespace GameCore::GameSummary
+
+// Linux XP2 RVA 0x2d35810
+const std::deque<GameCore::GameSummary::RulesetType, std::allocator<GameCore::GameSummary::RulesetType> > & GameCore::GameSummary::Repository::GetRulesetTypes() const { return m_RulesetTypes; }
+
+// Linux XP2 RVA 0x2d359d0
+const std::deque<GameCore::GameSummary::Object, std::allocator<GameCore::GameSummary::Object> > & GameCore::GameSummary::Repository::GetObjects() const { return m_Objects; }
+
+// Linux XP2 RVA 0x2d35d90
+const std::deque<GameCore::Optional<GameCore::GameSummary::DataPoint>, std::allocator<GameCore::Optional<GameCore::GameSummary::DataPoint> > > & GameCore::GameSummary::Repository::GetDataPoints() const { return m_DataPoints; }
+
+// Linux XP2 RVA 0x2d36430
+const std::deque<GameCore::Optional<GameCore::GameSummary::DataSet>, std::allocator<GameCore::Optional<GameCore::GameSummary::DataSet> > > & GameCore::GameSummary::Repository::GetDataSets() const { return m_DataSets; }

@@ -32,3 +32,12 @@ GameCore::Game::Instance * ProposedCombat::EditGame() { return GameCore::Context
 const GameCore::Game::Instance * ProposedCombat::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23ef630
+bool GameEffects::Objects::ProposedCombat::IsTemporary() const { return true; }
+
+// Linux XP2 RVA 0x23ef640
+GameEffects::ProposedCombat * GameEffects::Objects::ProposedCombat::EditCombat() { return &m_ProposedCombat; }
+
+// Linux XP2 RVA 0x23ef660
+const GameEffects::ProposedCombat * GameEffects::Objects::ProposedCombat::GetCombat() const { return &m_ProposedCombat; }

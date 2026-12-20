@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -54,3 +55,6 @@ namespace GameCore::Game::Fallout {
 Manager::~Manager() = default;
 
 } // namespace GameCore::Game::Fallout
+
+// Linux XP2 RVA 0x27526c0
+int GameCore::Game::Fallout::Manager::GetFalloutDamageOverride() const { return m_damageOverride.get(); }

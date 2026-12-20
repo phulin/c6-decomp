@@ -11,3 +11,12 @@ IInstance::IInstance() = default;
 IInstance::~IInstance() = default;
 
 } // namespace GameCore::Game::Component
+
+// Linux XP2 RVA 0x2976d70
+void GameCore::Game::Component::IInstance::DoTurn() {}
+
+// Linux XP2 RVA 0x2976d80
+void GameCore::Game::Component::IInstance::Update() {}
+
+// Linux XP2 RVA 0x2976db0
+void GameCore::Game::Component::IInstance::InitializeNewGame() {}

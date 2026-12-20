@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -69,3 +70,18 @@ GameCore::City::Instance * CityBuild::GetCity() { return m_pCity; }
 const GameCore::City::Instance * CityBuild::GetCity() const { return m_pCity; }
 
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x1fe4ff0
+GameCore::ImprovementTypes GameCore::AI::CityBuild::GetBestImprovementToMake() const { return m_bestImprovementToMake.get(); }
+
+// Linux XP2 RVA 0x20a8e40
+const GameCore::PlotCoord & GameCore::AI::CityBuild::GetBestPlotToBuy() const { return m_bestPlotToBuy.get(); }
+
+// Linux XP2 RVA 0x20039b0
+const GameCore::AI::Trade::City & GameCore::AI::CityBuild::GetTrade() const { return m_cityTrade.get(); }
+
+// Linux XP2 RVA 0x214f1e0
+int GameCore::AI::CityBuild::DefendersNeeded() const { return m_defendersNeeded.get(); }
+
+// Linux XP2 RVA 0x1fde5b0
+void GameCore::AI::CityBuild::DoTurnDeactivate(GameCore::AI::Control::ControlPriority) {}

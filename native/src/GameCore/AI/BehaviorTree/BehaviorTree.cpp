@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "AutoVariableString.hpp"
 #include "FAutoArchive.hpp"
@@ -184,3 +185,9 @@ FAutoArchive & BehaviorTree::GetAutoArchive() {
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+// Linux XP2 RVA 0x1fe5970
+const GameCore::AI::GameModifierAnalysis & GameCore::AI::BehaviorTree::BehaviorTree::GetTrigger() const { return m_trigger.get(); }
+
+// Linux XP2 RVA 0x2167520
+bool GameCore::AI::BehaviorTree::BehaviorTree::CanRecruit() const { return m_allowRecruiting.get(); }

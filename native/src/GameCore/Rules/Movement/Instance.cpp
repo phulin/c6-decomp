@@ -43,3 +43,6 @@ namespace GameCore::Rules::Movement {
 Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Movement
+
+// Linux XP2 RVA 0x2becee0
+void GameCore::Rules::Movement::Instance::Write(::Serialization::OStream &) {}

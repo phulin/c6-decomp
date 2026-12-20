@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Trade/Edge.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/Boost/Manager.hpp"
@@ -32,3 +33,6 @@ Edge::~Edge() = default;
 GameCore::Trade::Edge & Edge::operator=(const GameCore::Trade::Edge & other) { return Assign(other); }
 
 } // namespace GameCore::Trade
+
+// Linux XP2 RVA 0x2bfcc80
+int GameCore::Trade::Edge::GetID() { return m_iID.get(); }

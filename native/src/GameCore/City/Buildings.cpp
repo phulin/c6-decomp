@@ -69,3 +69,6 @@ void Buildings::SetEraCreatedToGameEra(GameCore::BuildingTypes eBuilding) {
 }
 
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x2002b20
+const GameCore::City::GreatWorkBuildingArray & GameCore::City::Buildings::GetGreatWorkBuildings() const { return m_aGreatWorkBuildings; }

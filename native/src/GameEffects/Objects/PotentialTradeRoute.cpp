@@ -17,3 +17,6 @@ GameCore::Game::Instance * PotentialTradeRoute::EditGame() { return GameCore::Co
 const GameCore::Game::Instance * PotentialTradeRoute::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23eec10
+bool GameEffects::Objects::PotentialTradeRoute::IsTemporary() const { return true; }

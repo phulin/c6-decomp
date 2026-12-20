@@ -32,3 +32,6 @@ const char * PlayerRetire::GetInstanceName() { return "PlayerRetire"; }
 GameCore::Messages::BaseMessage * PlayerRetire::CreateMessage() { return new PlayerRetire(); }
 
 } // namespace GameCore::Messages
+
+// Linux XP2 RVA 0x2d27020
+void GameCore::Messages::PlayerRetire::Init(GameCore::PlayerTypes value) { this->m_ePlayer = value; }

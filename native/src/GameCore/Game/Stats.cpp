@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/Stats.hpp"
@@ -39,3 +40,21 @@ GameCore::Game::Instance & Stats::EditParent() {
 }
 
 } // namespace GameCore::Game
+
+// Linux XP2 RVA 0x2c88de0
+int GameCore::Game::Stats::GetTotalAlliancesFormed() const { return m_TotalAlliancesFormed.get(); }
+
+// Linux XP2 RVA 0x2c88df0
+int GameCore::Game::Stats::GetTotalEmergencyAlliances() const { return m_TotalEmergencyAlliancesFormed.get(); }
+
+// Linux XP2 RVA 0x2c88e00
+int GameCore::Game::Stats::GetTotalFreeCities() const { return m_TotalFreeCities.get(); }
+
+// Linux XP2 RVA 0x2c88e10
+int GameCore::Game::Stats::GetSmallestEmergencyAllianceSize() const { return m_SmallestEmergencyAllianceSize.get(); }
+
+// Linux XP2 RVA 0x2c88e20
+int GameCore::Game::Stats::GetLargestEmergencyAllianceSize() const { return m_LargestEmergencyAllianceSize.get(); }
+
+// Linux XP2 RVA 0x241f0f0
+int GameCore::Game::Stats::GetNumUnitsKilled() const { return m_NumUnitsKilled.get(); }

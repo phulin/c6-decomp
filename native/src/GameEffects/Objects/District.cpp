@@ -44,3 +44,9 @@ namespace GameEffects::Objects {
 District::~District() = default;
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23ea5b0
+bool GameEffects::Objects::District::IsTemporary() const { return false; }
+
+// Linux XP2 RVA 0x23ea5c0
+GameEffects::DistrictSubType GameEffects::Objects::District::GetDistrictSubType() const { return m_SubType; }

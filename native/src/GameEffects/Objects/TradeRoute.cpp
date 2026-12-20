@@ -18,3 +18,6 @@ GameCore::Game::Instance * TradeRoute::EditGame() { return GameCore::Context::Gl
 const GameCore::Game::Instance * TradeRoute::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23f0640
+bool GameEffects::Objects::TradeRoute::IsTemporary() const { return false; }

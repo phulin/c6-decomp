@@ -74,4 +74,16 @@ int main() {
     combat.Reset();
     assert(combat.m_eCapturedCombatUnitType == GameCore::UnitTypes::NO_UNIT);
     assert(combat.m_iBonusAttacks == 0 && !combat.m_bFightWhileEmbarked);
+    combat.ChangeRaidBonus(7);
+    combat.ChangeRaidBonus(-3);
+    combat.ChangeBombardStrengthModifier(-5);
+    assert(combat.GetRaidBonus() == 4);
+    assert(combat.GetBombardStrengthModifier() == -5);
+    combat.SetBypassWalls(true);
+    assert(combat.IsBypassWalls());
+    combat.SetBypassWalls(false);
+    assert(!combat.IsBypassWalls());
+    combat.Reset();
+    assert(combat.GetRaidBonus() == 0);
+    assert(combat.GetBombardStrengthModifier() == 0);
 }

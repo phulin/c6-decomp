@@ -107,7 +107,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
                     raise ValueError(f"invalid native source {path}")
                 # Adding an independently checked symbol must not reshuffle
                 # batches or combine previously separate translation units.
-                if row["evidence"] != "native":
+                if row["evidence"] not in {"native", "accessor"}:
                     paths.add(path)
                 if row["linkage"] in expected:
                     raise ValueError(f"duplicate linkage {row['linkage']}")
@@ -146,8 +146,11 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         file = test.resolve()
         if not file.is_file() or file.suffix != ".cpp" or not file.is_relative_to(native / "tests"):
             raise ValueError(f"expected a C++ test under native/tests: {file}")
-        binary = "reconstruction/tests/" + str(file.relative_to(native / "tests").with_suffix(""))
-        obj = quote(binary + ".o")
+        # A test file and a directory can share a stem, e.g. Requirements.cpp
+        # and Requirements/Victory.cpp. Give every executable a suffix.
+        stem = "reconstruction/tests/bin/" + str(file.relative_to(native / "tests").with_suffix(""))
+        binary = stem + ".test"
+        obj = quote(stem + ".o")
         inputs = [obj] + ([archive] if objects else []) + [quote(lib) for lib in libs]
         ninja += f"build {obj}: object {quote(file)} | {quote(wrapper)}\n"
         ninja += f"build {quote(binary)}: link {' '.join(inputs)}\n"

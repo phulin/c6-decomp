@@ -171,3 +171,6 @@ FixedPoint Experience::GetExperienceModifier(bool bIsUnitAttacking) const {
 }
 
 } // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x28bcd50
+void GameCore::Unit::Experience::ChangeStoredPromotions(int value) { this->m_iStoredPromotions += value; }

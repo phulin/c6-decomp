@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
@@ -130,3 +131,6 @@ bool CultureAi::HasAnalyzedCivicTree() const {
 }
 
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x213d030
+const ::Types::Vector<GameCore::AI::RockBandAnalysis, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::CultureAi::GetRockBandDestinations() const { return m_rockbandAnalyzers.get(); }

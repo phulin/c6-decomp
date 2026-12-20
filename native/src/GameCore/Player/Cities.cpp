@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/City/InitializationParameters.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -39,3 +40,21 @@ RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator Cities::end() {
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2425490
+uint GameCore::Player::Cities::GetPeakCities() const { return m_uiPeakCities; }
+
+// Linux XP2 RVA 0x241ff20
+void GameCore::Player::Cities::SetCitiesFreshWaterHousingBonus(bool value) { this->m_bCitiesFreshWaterHousingBonus = value; }
+
+// Linux XP2 RVA 0x288c680
+bool GameCore::Player::Cities::HasCitiesFreshWaterHousingBonus() const { return m_bCitiesFreshWaterHousingBonus; }
+
+// Linux XP2 RVA 0x2167870
+int GameCore::Player::Cities::GetCityUrbanDefenses() const { return m_iCityUrbanDefenses; }
+
+// Linux XP2 RVA 0x287ecd0
+int GameCore::Player::Cities::GetExtraStartingPopulationOffHomeContinent() const { return m_iExtraStartingPopulationOffHomeContinent.get(); }
+
+// Linux XP2 RVA 0x212a220
+GameCore::ContinentTypes GameCore::Player::Cities::GetHomeContinent() const { return m_eHomeContinent.get(); }

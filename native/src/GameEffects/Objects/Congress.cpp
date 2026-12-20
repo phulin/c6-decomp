@@ -13,3 +13,6 @@ GameCore::Game::Instance * Congress::EditGame() { return GameCore::Context::Glob
 const GameCore::Game::Instance * Congress::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23e9c90
+bool GameEffects::Objects::Congress::IsTemporary() const { return false; }

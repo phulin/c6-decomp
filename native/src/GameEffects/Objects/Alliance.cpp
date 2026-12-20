@@ -13,3 +13,6 @@ GameCore::Game::Instance * Alliance::EditGame() { return GameCore::Context::Glob
 const GameCore::Game::Instance * Alliance::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23e8310
+bool GameEffects::Objects::Alliance::IsTemporary() const { return false; }

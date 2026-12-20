@@ -58,3 +58,6 @@ namespace GameCore::Configuration::Player {
 Instance::Instance() = default;
 
 } // namespace GameCore::Configuration::Player
+
+// Linux XP2 RVA 0x263d860
+GameCore::PlayerTypes GameCore::Configuration::Player::Instance::GetID() const { return m_eID; }

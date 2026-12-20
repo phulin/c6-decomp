@@ -35,3 +35,6 @@ GameCore::Game::Instance * Improvement::EditGame() { return GameCore::Context::G
 const GameCore::Game::Instance * Improvement::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23ecdf0
+bool GameEffects::Objects::Improvement::IsTemporary() const { return false; }

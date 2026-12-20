@@ -330,3 +330,15 @@ void Culture::EndAnarchy() {
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2a743e0
+GameCore::GovernmentTypes GameCore::Player::Culture::GetCurrentGovernment() const { return m_eCurrentGovernment.get(); }
+
+// Linux XP2 RVA 0x27cb5a0
+int GameCore::Player::Culture::GetAnarchyEndTurn() const { return m_iAnarchyEndTurn.get(); }
+
+// Linux XP2 RVA 0x2a75f10
+int GameCore::Player::Culture::GetEnactPolicyCost(GameCore::PolicyTypes) const { return 0; }
+
+// Linux XP2 RVA 0x2869d70
+int GameCore::Player::Culture::GetAllGreatWorksTourismReplacement() const { return m_iAllGreatWorksTourismModifier.get(); }

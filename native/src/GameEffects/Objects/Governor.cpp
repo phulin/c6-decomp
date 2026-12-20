@@ -28,3 +28,9 @@ GameCore::Game::Instance * Governor::EditGame() { return GameCore::Context::Glob
 const GameCore::Game::Instance * Governor::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23ec250
+bool GameEffects::Objects::Governor::IsTemporary() const { return false; }
+
+// Linux XP2 RVA 0x23ec260
+GameEffects::GovernorSubType GameEffects::Objects::Governor::GetGovernorSubType() const { return m_SubType; }

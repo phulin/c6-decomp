@@ -13,3 +13,9 @@ void GameEffects::ProposedCombat::SetCaptureCombatUnits(bool CanCapture) {
 bool GameEffects::ProposedCombat::CanCaptureCombatUnits() const {
     return bCanCaptureCombatUnits;
 }
+
+// Linux XP2 RVA 0x28e0990
+GameCore::UnitTypes GameEffects::ProposedCombat::GetCaptureUnitType() const { return eCaptureUnitType; }
+
+// Linux XP2 RVA 0x2428f10
+void GameEffects::ProposedCombat::SetCaptureUnitType(GameCore::UnitTypes value) { this->eCaptureUnitType = value; }

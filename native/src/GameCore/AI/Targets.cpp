@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -89,3 +90,15 @@ namespace GameCore::AI {
 Targets::~Targets() = default;
 
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x213c9c0
+int GameCore::AI::Targets::GetReleaseTurn() const { return m_releaseTurn.get(); }
+
+// Linux XP2 RVA 0x21aa8a0
+const GameCore::AI::CivKnowledge & GameCore::AI::Targets::GetKnowledgeBase() const { return m_knowledgeBase.get(); }
+
+// Linux XP2 RVA 0x2171630
+const ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Targets::GetOperationStartPoints() const { return m_operationStartPoints.get(); }
+
+// Linux XP2 RVA 0x20def40
+const GameCore::AI::TargetList & GameCore::AI::Targets::GetTargetList() const { return m_targets.get(); }

@@ -267,3 +267,6 @@ int Espionage::GetEspionageTimeReduction(UnitOperationTypes eOperation) const {
 }
 
 } // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x206dfe0
+GameCore::UnitOperationTypes GameCore::Unit::Espionage::GetOperation() const { return m_eOperation; }

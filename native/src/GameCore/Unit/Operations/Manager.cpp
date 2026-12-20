@@ -22,3 +22,6 @@ bool Manager::IsDoingPartialMove(Unit::Instance * pkUnit) const {
 }
 
 } // namespace GameCore::Unit::Operations
+
+// Linux XP2 RVA 0x2da14b0
+void GameCore::Unit::Operations::Manager::Reset() {}

@@ -37,3 +37,9 @@ namespace GameCore::Congress {
 Discussion::Discussion() = default;
 
 } // namespace GameCore::Congress
+
+// Linux XP2 RVA 0x280cec0
+GameCore::PlayerTypes GameCore::Congress::Discussion::GetRequestingPlayer() const { return eProposingPlayer; }
+
+// Linux XP2 RVA 0x2038dc0
+GameCore::DiscussionTypes GameCore::Congress::Discussion::GetDiscussionType() const { return eDiscussionPoint; }

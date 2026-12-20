@@ -19,3 +19,6 @@ GameCore::Game::Instance * ArtifactExtraction::EditGame() { return GameCore::Con
 const GameCore::Game::Instance * ArtifactExtraction::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23728e0
+bool GameEffects::Objects::ArtifactExtraction::IsTemporary() const { return false; }

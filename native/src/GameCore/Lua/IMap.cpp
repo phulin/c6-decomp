@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IMap.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Map/Instance.hpp"

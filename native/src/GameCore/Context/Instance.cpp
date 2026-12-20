@@ -116,3 +116,21 @@ GameCore::Tuner::Manager & Instance::GetTuner() {
 }
 
 } // namespace GameCore::Context
+
+// Linux XP2 RVA 0x263d890
+GameCore::Configuration::Game::Instance & GameCore::Context::Instance::EditConfiguration() { return m_kConfiguration; }
+
+// Linux XP2 RVA 0x2906890
+GameCore::Game::Instance * GameCore::Context::Instance::GetGame() { return m_pkGame; }
+
+// Linux XP2 RVA 0x2da4dd0
+GameCore::Tutorial::Instance * GameCore::Context::Instance::GetTutorial() { return m_pkTutorial; }
+
+// Linux XP2 RVA 0x290bbe0
+bool GameCore::Context::Instance::IsLoading() const { return m_bIsLoading; }
+
+// Linux XP2 RVA 0x290d7f0
+void GameCore::Context::Instance::SetLoadingState(bool value) { this->m_bIsLoading = value; }
+
+// Linux XP2 RVA 0x290d760
+void GameCore::Context::Instance::RegisterComponents(uint) {}

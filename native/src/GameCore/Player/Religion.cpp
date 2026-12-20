@@ -269,3 +269,6 @@ void Religion::SetTreatAllyCapitalAsHolyCity(bool bValue) {
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2b60ff0
+GameCore::BeliefTypes GameCore::Player::Religion::GetPantheon() const { return m_ePantheonType.get(); }

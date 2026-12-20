@@ -987,3 +987,24 @@ GameCore::Player::PlayerID Instance::GetComponentID() const {
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2003cb0
+bool GameCore::Player::Instance::IsAlive() const { return m_bIsAlive.get(); }
+
+// Linux XP2 RVA 0x2021030
+bool GameCore::Player::Instance::IsTurnActive() const { return m_bIsTurnActive.get(); }
+
+// Linux XP2 RVA 0x1fcc600
+GameCore::HandicapTypes GameCore::Player::Instance::GetHandicap() const { return m_eHandicap.get(); }
+
+// Linux XP2 RVA 0x2b7c690
+int GameCore::Player::Instance::GetScoringScenario1() const { return m_iModifiedScoringScenario1.get(); }
+
+// Linux XP2 RVA 0x2b7c6b0
+int GameCore::Player::Instance::GetScoringScenario2() const { return m_iModifiedScoringScenario2.get(); }
+
+// Linux XP2 RVA 0x2b7c6d0
+int GameCore::Player::Instance::GetScoringScenario3() const { return m_iModifiedScoringScenario3.get(); }
+
+// Linux XP2 RVA 0x263d330
+int GameCore::Player::Instance::GetHealingFromDispersal() const { return m_iHealingFromDispersal.get(); }

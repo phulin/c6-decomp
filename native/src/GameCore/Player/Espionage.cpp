@@ -97,3 +97,6 @@ void Espionage::AddCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield, int
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x21d6390
+int GameCore::Player::Espionage::GetSpyCapacity() const { return m_iSpyCapacity.get(); }

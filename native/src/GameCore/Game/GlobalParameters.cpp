@@ -2134,3 +2134,54 @@ int GameCore::Game::GlobalParameters::RELIGION_SPREAD_STRENGTH_MULTIPLIER() cons
 int GameCore::Game::GlobalParameters::RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST() const {
     return m_RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST;
 }
+
+// Linux XP2 RVA 0x206f320
+int GameCore::Game::GlobalParameters::DIPLOMATIC_VICTORY_POINTS_REQUIRED() const { return m_DIPLOMATIC_VICTORY_POINTS_REQUIRED; }
+
+// Linux XP2 RVA 0x2bea3f0
+int GameCore::Game::GlobalParameters::ESPIONAGE_ESCAPE_BASE_CHANCE() const { return m_ESPIONAGE_ESCAPE_BASE_CHANCE; }
+
+// Linux XP2 RVA 0x2bea420
+int GameCore::Game::GlobalParameters::ESPIONAGE_ESCAPE_COUNTERSPY_LEVEL_MODIFIER() const { return m_ESPIONAGE_ESCAPE_COUNTERSPY_LEVEL_MODIFIER; }
+
+// Linux XP2 RVA 0x2bea400
+int GameCore::Game::GlobalParameters::ESPIONAGE_ESCAPE_LEVEL_BOOST() const { return m_ESPIONAGE_ESCAPE_LEVEL_BOOST; }
+
+// Linux XP2 RVA 0x2bea430
+int GameCore::Game::GlobalParameters::ESPIONAGE_ESCAPE_POLICE_CORRECT_MODIFIER() const { return m_ESPIONAGE_ESCAPE_POLICE_CORRECT_MODIFIER; }
+
+// Linux XP2 RVA 0x20b3db0
+int GameCore::Game::GlobalParameters::ESPIONAGE_FABRICATE_SCANDAL_BASE_ENVOYS_REMOVED() const { return m_ESPIONAGE_FABRICATE_SCANDAL_BASE_ENVOYS_REMOVED; }
+
+// Linux XP2 RVA 0x2dbcc70
+int GameCore::Game::GlobalParameters::ESPIONAGE_FABRICATE_SCANDAL_LEVEL_ENVOYS_REMOVED() const { return m_ESPIONAGE_FABRICATE_SCANDAL_LEVEL_ENVOYS_REMOVED; }
+
+// Linux XP2 RVA 0x2dbde50
+int GameCore::Game::GlobalParameters::ESPIONAGE_FOMENT_UNREST_BASE_IDENTITY_CHANGE() const { return m_ESPIONAGE_FOMENT_UNREST_BASE_IDENTITY_CHANGE; }
+
+// Linux XP2 RVA 0x2dbde30
+int GameCore::Game::GlobalParameters::ESPIONAGE_FOMENT_UNREST_BASE_LOYALTY_CHANGE() const { return m_ESPIONAGE_FOMENT_UNREST_BASE_LOYALTY_CHANGE; }
+
+// Linux XP2 RVA 0x2dbde60
+int GameCore::Game::GlobalParameters::ESPIONAGE_FOMENT_UNREST_LEVEL_IDENTITY_CHANGE() const { return m_ESPIONAGE_FOMENT_UNREST_LEVEL_IDENTITY_CHANGE; }
+
+// Linux XP2 RVA 0x2dbde40
+int GameCore::Game::GlobalParameters::ESPIONAGE_FOMENT_UNREST_LEVEL_LOYALTY_CHANGE() const { return m_ESPIONAGE_FOMENT_UNREST_LEVEL_LOYALTY_CHANGE; }
+
+// Linux XP2 RVA 0x242bd20
+int GameCore::Game::GlobalParameters::ESPIONAGE_NEUTRALIZE_GOVERNOR_BASE_TURNS() const { return m_ESPIONAGE_NEUTRALIZE_GOVERNOR_BASE_TURNS; }
+
+// Linux XP2 RVA 0x2d2caf0
+bool GameCore::Game::GlobalParameters::GOVERNMENT_ALLOW_EMPTY_POLICY_SLOTS() const { return m_GOVERNMENT_ALLOW_EMPTY_POLICY_SLOTS; }
+
+// Linux XP2 RVA 0x2a81320
+bool GameCore::Game::GlobalParameters::GOVERNMENT_UNLOCK_WITH_FAITH() const { return m_GOVERNMENT_UNLOCK_WITH_FAITH; }
+
+// Linux XP2 RVA 0x2d2cae0
+bool GameCore::Game::GlobalParameters::POLICY_REQUIRE_CITIES() const { return m_POLICY_REQUIRE_CITIES; }
+
+// Linux XP2 RVA 0x2a2e480
+int GameCore::Game::GlobalParameters::TECH_COST_PERCENT_CHANGE_AFTER_GAME_ERA() const { return m_TECH_COST_PERCENT_CHANGE_AFTER_GAME_ERA; }
+
+// Linux XP2 RVA 0x2a2e490
+int GameCore::Game::GlobalParameters::TECH_COST_PERCENT_CHANGE_BEFORE_GAME_ERA() const { return m_TECH_COST_PERCENT_CHANGE_BEFORE_GAME_ERA; }

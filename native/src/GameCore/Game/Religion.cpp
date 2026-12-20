@@ -85,3 +85,6 @@ const GameCore::Game::ReligionList & Religion::GetReligions() const {
 }
 
 } // namespace GameCore::Game
+
+// Linux XP2 RVA 0x2767400
+int GameCore::Game::Religion::GetMinimumFaithNextPantheon() const { return m_iMinimumFaithForNextPantheon.get(); }

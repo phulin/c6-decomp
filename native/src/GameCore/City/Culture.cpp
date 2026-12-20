@@ -126,3 +126,18 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 }
 
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x28831f0
+int GameCore::City::Culture::GetImprovementTourismModifier() const { return m_iImprovementTourismModifier; }
+
+// Linux XP2 RVA 0x2882d70
+int GameCore::City::Culture::GetNationalParkTourismModifier() const { return m_iNationalParkTourismModifier; }
+
+// Linux XP2 RVA 0x2883200
+int GameCore::City::Culture::GetTourismPerFeature() const { return m_iTourismPerFeature; }
+
+// Linux XP2 RVA 0x2883150
+int GameCore::City::Culture::GetExpendedGreatPersonTiles() const { return m_iExpendedGreatPersonTiles; }
+
+// Linux XP2 RVA 0x241f8c0
+void GameCore::City::Culture::ChangeExpendedGreatPersonTiles(int value) { this->m_iExpendedGreatPersonTiles += value; }

@@ -64,3 +64,33 @@ int MovementModifiers::GetJumpRange() const {
 }
 
 } // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x2ad8180
+bool GameCore::Unit::MovementModifiers::IsEnterForeignLands() const { return m_bEnterForeignLands; }
+
+// Linux XP2 RVA 0x24227d0
+void GameCore::Unit::MovementModifiers::SetEnterForeignLands(bool value) { this->m_bEnterForeignLands = value; }
+
+// Linux XP2 RVA 0x293ea20
+bool GameCore::Unit::MovementModifiers::CanIgnoreRivers() const { return m_bIgnoreRivers; }
+
+// Linux XP2 RVA 0x2422ab0
+void GameCore::Unit::MovementModifiers::SetIgnoreRivers(bool value) { this->m_bIgnoreRivers = value; }
+
+// Linux XP2 RVA 0x293ea10
+bool GameCore::Unit::MovementModifiers::CanIgnoreCliffs() const { return m_bIgnoreCliffs; }
+
+// Linux XP2 RVA 0x2422a60
+void GameCore::Unit::MovementModifiers::SetIgnoreCliffs(bool value) { this->m_bIgnoreCliffs = value; }
+
+// Linux XP2 RVA 0x293ea00
+bool GameCore::Unit::MovementModifiers::CanIgnoreShores() const { return m_bIgnoreShores; }
+
+// Linux XP2 RVA 0x2422ad0
+void GameCore::Unit::MovementModifiers::SetIgnoreShores(bool value) { this->m_bIgnoreShores = value; }
+
+// Linux XP2 RVA 0x293e9f0
+bool GameCore::Unit::MovementModifiers::HasEscortMobility() const { return m_bEscortMobility; }
+
+// Linux XP2 RVA 0x2422820
+void GameCore::Unit::MovementModifiers::SetEscortMobility(bool value) { this->m_bEscortMobility = value; }

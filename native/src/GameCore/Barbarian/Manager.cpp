@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Barbarian/CampLocationEvaluation.hpp"
@@ -23,3 +24,6 @@ GameCore::Barbarian::Instance * Manager::GetTribe(int index) {
 }
 
 } // namespace GameCore::Barbarian
+
+// Linux XP2 RVA 0x21a36b0
+const GameCore::Barbarian::ClansManager & GameCore::Barbarian::Manager::GetClansManager() const { return m_kClansManager.get(); }

@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Control/Contract.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -207,3 +208,15 @@ void Contract::SetTimeLimit(int limit) {
 }
 
 } // namespace GameCore::AI::Control
+
+// Linux XP2 RVA 0x1fe5790
+int GameCore::AI::Control::Contract::GetPriority() const { return m_priority.get(); }
+
+// Linux XP2 RVA 0x200dcf0
+int GameCore::AI::Control::Contract::GetTimeLimit() const { return m_timeLimit.get(); }
+
+// Linux XP2 RVA 0x26db260
+int GameCore::AI::Control::Contract::TimeEstimate() const { return m_timeEstimate.get(); }
+
+// Linux XP2 RVA 0x200d8d0
+GameCore::PlayerTypes GameCore::AI::Control::Contract::GetPlayer() const { return m_player.get(); }

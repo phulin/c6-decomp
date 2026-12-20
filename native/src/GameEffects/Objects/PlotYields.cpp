@@ -44,3 +44,12 @@ GameCore::Game::Instance * PlotYields::EditGame() { return GameCore::Context::Gl
 const GameCore::Game::Instance * PlotYields::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 } // namespace GameEffects::Objects
+
+// Linux XP2 RVA 0x23ee240
+bool GameEffects::Objects::PlotYields::IsTemporary() const { return true; }
+
+// Linux XP2 RVA 0x23ee290
+GameEffects::PlotYieldData & GameEffects::Objects::PlotYields::EditPlotYields() { return m_PlotYields; }
+
+// Linux XP2 RVA 0x23ee2b0
+const GameEffects::PlotYieldData & GameEffects::Objects::PlotYields::GetPlotYields() const { return m_PlotYields; }

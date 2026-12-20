@@ -123,3 +123,6 @@ uint IInstance::GetLocationLayer() const {
 }
 
 } // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x26b0c20
+GameCore::PlayerTypes GameCore::Unit::IInstance::GetOriginalOwner() const { return m_eOriginalOwner.get(); }

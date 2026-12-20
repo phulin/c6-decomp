@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,3 +29,15 @@ void DynamicModifier::Disable() { m_IsDisabled.edit() = true; }
 FAutoArchive & DynamicModifier::GetAutoArchive() { return m_syncArchive; }
 
 } // namespace GameEffects::Modifiers
+
+// Linux XP2 RVA 0x2334200
+const GameEffects::RequirementSetReference & GameEffects::Modifiers::DynamicModifier::GetOwnerRequirementSet() const { return m_OwnerRequirementSet; }
+
+// Linux XP2 RVA 0x2330690
+int GameEffects::Modifiers::DynamicModifier::GetInstanceId() const { return m_id.get(); }
+
+// Linux XP2 RVA 0x2330670
+bool GameEffects::Modifiers::DynamicModifier::IsActivated() const { return m_IsActivated.get(); }
+
+// Linux XP2 RVA 0x2330680
+bool GameEffects::Modifiers::DynamicModifier::WasActivated() const { return m_WasActivated.get(); }

@@ -18,3 +18,6 @@ bool Instance::IsFinalKindOf(uint type) const { return type == GetID(); }
 uint Instance::GetID() const { return 0xbf8f7586; }
 
 } // namespace GameCore::Rules::Governments
+
+// Linux XP2 RVA 0x2bea7a0
+void GameCore::Rules::Governments::Instance::Write(::Serialization::OStream &) {}

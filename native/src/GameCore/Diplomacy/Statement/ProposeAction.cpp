@@ -4,6 +4,7 @@
 namespace GameCore::Diplomacy::Statement {
 
 // Linux XP2 RVA 0x291b980
+// Linux XP2 RVA 0x291b9c0
 ProposeAction::~ProposeAction() {
     delete m_pkProposedAction;
     delete m_pkCounterAction;

@@ -561,3 +561,63 @@ void Instance::RemoveEnableWallAttackPromotionClass(UnitPromotionClassTypes ePro
 }
 
 } // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x24304b0
+bool GameCore::Unit::Instance::IsLevied() const { return m_bIsLevied.get(); }
+
+// Linux XP2 RVA 0x21a36e0
+GameCore::MilitaryFormationTypes GameCore::Unit::Instance::GetMilitaryFormation() const { return m_eMilitaryFormation.get(); }
+
+// Linux XP2 RVA 0x2c2c2c0
+int GameCore::Unit::Instance::GetOperationTimer() const { return m_iOperationTimer.get(); }
+
+// Linux XP2 RVA 0x2b5cb10
+bool GameCore::Unit::Instance::NeedsAttention() const { return m_bNeedsAttention.get(); }
+
+// Linux XP2 RVA 0x20a9180
+int GameCore::Unit::Instance::GetDamage() const { return m_iDamage.get(); }
+
+// Linux XP2 RVA 0x2c43a70
+bool GameCore::Unit::Instance::GetNeedsMovementCompletion() const { return m_bNeedsMovementCompletion.get(); }
+
+// Linux XP2 RVA 0x28e04f0
+bool GameCore::Unit::Instance::IsCargo() const { return false; }
+
+// Linux XP2 RVA 0x28e09a0
+bool GameCore::Unit::Instance::IsSuicide() const { return false; }
+
+// Linux XP2 RVA 0x26b0d90
+int GameCore::Unit::Instance::GetAttacksRemaining() const { return m_iAttacksRemaining.get(); }
+
+// Linux XP2 RVA 0x293e9e0
+bool GameCore::Unit::Instance::GetIgnoreTerrainCost() const { return m_bIgnoreTerrainCost.get(); }
+
+// Linux XP2 RVA 0x2702c60
+const GameCore::Unit::MovementModifiers & GameCore::Unit::Instance::GetMovementModifiers() const { return m_kMovementModifiers.get(); }
+
+// Linux XP2 RVA 0x26b0c70
+const GameCore::Unit::HealthModifiers & GameCore::Unit::Instance::GetHealthModifiers() const { return m_kHealthModifiers.get(); }
+
+// Linux XP2 RVA 0x2bf5630
+const GameCore::Unit::HealthReligionModifiers & GameCore::Unit::Instance::GetHealthReligionModifiers() const { return m_kHealthReligionModifiers.get(); }
+
+// Linux XP2 RVA 0x20deef0
+int GameCore::Unit::Instance::GetBuildCharges() const { return m_iBuildCharges.get(); }
+
+// Linux XP2 RVA 0x1fe4e00
+int GameCore::Unit::Instance::GetParkCharges() const { return m_iParkCharges.get(); }
+
+// Linux XP2 RVA 0x2bf5590
+bool GameCore::Unit::Instance::IsEligibleToHeal() const { return m_bEligibleToHeal.get(); }
+
+// Linux XP2 RVA 0x20f33b0
+int GameCore::Unit::Instance::GetFortifyTurns() const { return m_iFortifyTurns.get(); }
+
+// Linux XP2 RVA 0x20df190
+bool GameCore::Unit::Instance::IgnoresZOC() const { return m_bIgnoreZOC.get(); }
+
+// Linux XP2 RVA 0x2bab290
+bool GameCore::Unit::Instance::GetIgnoreResourceMaintenance() { return m_bIgnoreResourceMaintenance.get(); }
+
+// Linux XP2 RVA 0x2c49680
+int GameCore::Unit::Instance::GetUpgradeDiscount() const { return m_iUpgradeDiscount.get(); }
