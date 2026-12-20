@@ -19,6 +19,9 @@
 #include "GameEffects/Requirements/PlayerIsDifferentSecretSociety.hpp"
 #include "GameEffects/Requirements/Game.hpp"
 #include "GameEffects/Requirements/PlayerIsSameSecretSociety.hpp"
+#include "GameEffects/Requirements/PlayerHasMostWMDCityHits.hpp"
+#include "GameEffects/Requirements/TeamHasMostWMDCityHits.hpp"
+#include "GameEffects/Requirements/PlayerNukeLover.hpp"
 #include "GameEffects/Requirements/Standing.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
@@ -268,7 +271,8 @@ void Instance::Initialize() {
     Simulation::Requirements::RegisterTradeRequirements(requirements_.library);
     Simulation::Requirements::NativeRequirements<Requirements::MapHasFeature>::Register(requirements_.library);
     Simulation::Requirements::NativeRequirements<Requirements::RequirementSetIsMet,
-        Requirements::PlayerHasAtLeastNumMilitaryUnits,
+        Requirements::PlayerHasMostWMDCityHits, Requirements::TeamHasMostWMDCityHits,
+        Requirements::PlayerNukeLover, Requirements::PlayerHasAtLeastNumMilitaryUnits,
         Requirements::PlayerHasGivenInfluenceTokens, Requirements::PlayerIsAtPeace,
         Requirements::PlayerDeclaredWar, Requirements::PlayerHasMet,
         Requirements::PlayerIsAtPeaceWithAllMajors, Requirements::PlayerIsAtWar,

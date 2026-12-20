@@ -1,0 +1,28 @@
+rva	implementation	test	status	limits
+0x2528260	GameEffects::Requirements::PlayerHasMostWMDCityHits::PlayerHasMostWMDCityHits	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2384820	GameEffects::Requirements::PlayerHasMostWMDCityHits::OnInitialize	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	Uses simulator game turn and WMD signals. Reinitializing releases old handles.
+0x2403790	GameEffects::Requirements::PlayerHasMostWMDCityHits::OnInitialize lambda OnGameTurnStarted	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2384c60	GameEffects::Requirements::PlayerHasMostWMDCityHits::OnGameTurnStarted	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2403870	GameEffects::Requirements::PlayerHasMostWMDCityHits::OnInitialize lambda OnWMDDirectCityHitsChanged	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2384c70	GameEffects::Requirements::PlayerHasMostWMDCityHits::OnWMDDirectCityHitsChanged	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x23846e0	GameEffects::Requirements::PlayerHasMostWMDCityHits::CheckWMDHitCount	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	Uses the context game initializer and live player statistics.
+0x2384a80	GameEffects::Requirements::PlayerHasMostWMDCityHits::Test	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	Requires bound scoring components for ties.
+0x2554450	GameEffects::Requirements::TeamHasMostWMDCityHits::TeamHasMostWMDCityHits	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x23955c0	GameEffects::Requirements::TeamHasMostWMDCityHits::OnInitialize	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	Uses simulator game turn and WMD signals. Reinitializing releases old handles.
+0x2409430	GameEffects::Requirements::TeamHasMostWMDCityHits::OnInitialize lambda OnGameTurnStarted	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2395b70	GameEffects::Requirements::TeamHasMostWMDCityHits::OnGameTurnStarted	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2409510	GameEffects::Requirements::TeamHasMostWMDCityHits::OnInitialize lambda OnWMDDirectCityHitsChanged	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2395b80	GameEffects::Requirements::TeamHasMostWMDCityHits::OnWMDDirectCityHitsChanged	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2395430	GameEffects::Requirements::TeamHasMostWMDCityHits::CheckWMDHitCount	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	Uses the context game initializer and live player statistics.
+0x2395820	GameEffects::Requirements::TeamHasMostWMDCityHits::Test	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	Requires bound scoring components for ties.
+0x23959f0	GameEffects::Requirements::TeamHasMostWMDCityHits::CountTeamScore	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2409540	GameEffects::Requirements::TeamHasMostWMDCityHits::CountTeamScore lambda	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2395af0	GameEffects::Requirements::TeamHasMostWMDCityHits::CountTeamWMDHits	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2409520	GameEffects::Requirements::TeamHasMostWMDCityHits::CountTeamWMDHits lambda	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2395a70	GameEffects::Requirements::TeamHasMostWMDCityHits::FindLowestPlayerID	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2409560	GameEffects::Requirements::TeamHasMostWMDCityHits::FindLowestPlayerID lambda	tests/GameEffects/Requirements/PlayerNukeLover.cpp cityHits	implemented	-
+0x2534f90	GameEffects::Requirements::PlayerNukeLover::PlayerNukeLover	tests/GameEffects/Requirements/PlayerNukeLover.cpp nukeLover	implemented	-
+0x23882b0	GameEffects::Requirements::PlayerNukeLover::OnInitialize	tests/GameEffects/Requirements/PlayerNukeLover.cpp nukeLover	implemented	Simulator resolves player turn IDs to player references.
+0x2404d00	GameEffects::Requirements::PlayerNukeLover::OnInitialize lambda OnTurnStarted	tests/GameEffects/Requirements/PlayerNukeLover.cpp nukeLover	implemented	-
+0x2388660	GameEffects::Requirements::PlayerNukeLover::OnTurnStarted	tests/GameEffects/Requirements/PlayerNukeLover.cpp nukeLover	implemented	-
+0x2388540	GameEffects::Requirements::PlayerNukeLover::Test	tests/GameEffects/Requirements/PlayerNukeLover.cpp nukeLover	implemented	Context initializer supplies valid player slots. Missing simulator components fail closed.

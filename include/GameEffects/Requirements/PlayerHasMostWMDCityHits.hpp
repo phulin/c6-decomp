@@ -6,30 +6,21 @@
 
 namespace GameEffects::Requirements {
 
-class PlayerHasMostWMDCityHits : public GameEffects::Requirements::SimpleRequirement {
+class PlayerHasMostWMDCityHits : public SimpleRequirement {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2384500
-    virtual void PushTextArguments(GameEffects::LocalizedString & str) const;
-private:
-    // XP2 declaration 0x23846e0
-    bool CheckWMDHitCount(int & subjectHits, GameEffects::Requirements::PlayerInstancePtrVec & tiedPlayers) const;
-    // XP2 declaration 0x2384820
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-public:
-    ~PlayerHasMostWMDCityHits() override;
-private:
-    // XP2 declaration 0x2384a80
-    virtual GameEffects::RequirementState Test();
-    // XP2 declaration 0x2384c60
-    void OnGameTurnStarted();
-    // XP2 declaration 0x2384c70
-    void OnWMDDirectCityHitsChanged(const GameCore::Player::Instance * player);
-public:
-    // XP2 declaration 0x2528260
     PlayerHasMostWMDCityHits();
+    ~PlayerHasMostWMDCityHits() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo& info);
+    // XP2 declaration 0x2384500
+    void PushTextArguments(LocalizedString& str) const override;
 private:
+    bool CheckWMDHitCount(int& subjectHits, PlayerInstancePtrVec& tiedPlayers) const;
+    bool OnInitialize(const RequirementParameters& parameters) override;
+    RequirementState Test() override;
+    void OnGameTurnStarted();
+    void OnWMDDirectCityHitsChanged(const GameCore::Player::Instance* player);
+
     GameEffects::ArgumentNumeric m_minHitsRequired;  // 0x88
     GameCore::Message::Handle m_OnGameTurnIncrementedEventHandle;  // 0x90
     GameCore::Message::Handle m_OnWMDDirectCityHitsChangedEventHandle;  // 0xa0
