@@ -101,7 +101,9 @@ struct Instance {
     Simulation::Diplomacy::Int ai_state = -1;
     Simulation::Diplomacy::Id reason = UINT32_MAX, ai_auxiliary = UINT32_MAX;
 
-    virtual ~Instance() = default;
+    // XP2 declaration 0x290e1b0
+    // XP2 declaration 0x290e1c0
+    virtual ~Instance();
     [[nodiscard]] virtual Simulation::Diplomacy::ActionValue Snapshot() const = 0;
     Instance();
     explicit Instance(Simulation::Diplomacy::Id type);
@@ -122,13 +124,10 @@ struct Instance {
     void SetFlags(Simulation::Diplomacy::Id);
     bool operator==(const Instance&) const = default;
 
+    virtual void ToVariants(::Data::TypedVariantMap&) const;
+    virtual void FromVariants(const ::Data::TypedVariantMap&);
     void ToVariants(Simulation::Diplomacy::ActionFields&) const;
     void FromVariants(const Simulation::Diplomacy::ActionFields&);
-
-public:
-    // XP2 declaration 0x290e1b0
-    // XP2 declaration 0x290e1c0
-    void Destruct();
 };
 
 } // namespace GameCore::Diplomacy::Action
@@ -188,7 +187,9 @@ struct Instance {
     // survives in memory, then the receiving factory selects by key again.
     bool meeting_instance = false;
 
-    virtual ~Instance() = default;
+    // XP2 declaration 0x2918110
+    // XP2 declaration 0x2918120
+    virtual ~Instance();
     Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind);
     Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind,
              Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor = -1);
@@ -230,11 +231,6 @@ struct Instance {
     Instance MakeResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub) const;
     Instance MakeResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub, std::optional<Instance> target) const;
     Instance MeetingResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub, std::optional<Instance> target) const;
-
-public:
-    // XP2 declaration 0x2918110
-    // XP2 declaration 0x2918120
-    void Destruct();
     // XP2 declaration 0x29187a0
     // DWARF: virtual bool GetDefaultNotificationText(const char * szKey, Localization::String & kMessage, Localization::String & kSummary) const;
     bool GetDefaultNotificationText(const char * szKey, Localization::String & kMessage, Localization::String & kSummary) const;
@@ -290,7 +286,7 @@ struct Instance {
 
 public:
     // XP2 declaration 0x2916d70
-    void Destruct();
+    ~Instance();
 };
 
 } // namespace GameCore::Diplomacy::Session

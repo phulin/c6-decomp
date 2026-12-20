@@ -1066,31 +1066,9 @@ bool MakeDeal::GetNotificationText(Localization::String & kMessage, Localization
     ::xp2::unimplemented(0x291afc0);
 }
 
-// XP2 pending 0x291b2b0
-// XP2 pending 0x291b2e0
-void MakeDeal::Destruct() {
-    /* XP2 assembly
-    0x291b2b0: push   rbx
-    0x291b2b1: mov    rbx,rdi
-    0x291b2b4: mov    rax,QWORD PTR [rip+0x120265d]        # 3b1d918 <vtable for GameCore::Diplomacy::Statement::MakeDeal+0x58fb8>
-    0x291b2bb: add    rax,0x10
-    0x291b2bf: mov    QWORD PTR [rbx],rax
-    0x291b2c2: lea    rdi,[rbx+0x38]
-    0x291b2c6: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x291b2cb: mov    rdi,rbx
-    0x291b2ce: pop    rbx
-    0x291b2cf: jmp    1facf10 <GameCore::Diplomacy::Statement::Instance::~Instance()@plt>
-    */
-    /* XP2 assembly
-    0x291b2e0: push   rbx
-    0x291b2e1: mov    rbx,rdi
-    0x291b2e4: call   1e45450 <GameCore::Diplomacy::Statement::MakeDeal::~MakeDeal()@plt>
-    0x291b2e9: mov    rdi,rbx
-    0x291b2ec: pop    rbx
-    0x291b2ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x291b2b0);
-}
+// Linux XP2 RVA 0x291b2b0
+// Linux XP2 RVA 0x291b2e0
+MakeDeal::~MakeDeal() = default;
 
 // Linux XP2 RVA 0x291b460
 MakeDemand::~MakeDemand() = default;

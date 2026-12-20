@@ -227,10 +227,10 @@ struct SetDenounced : Instance {
 public:
     // XP2 declaration 0x290f010
     // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
-    void ToVariants(::Data::TypedVariantMap & kMap) const;
+    void ToVariants(::Data::TypedVariantMap&) const override;
     // XP2 declaration 0x290f040
     // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
-    void FromVariants(const ::Data::TypedVariantMap & kMap);
+    void FromVariants(const ::Data::TypedVariantMap&) override;
 };
 
 struct SetPromise : Instance {
@@ -260,7 +260,7 @@ struct StatementResult : Instance {
 public:
     // XP2 declaration 0x29110c0
     // XP2 declaration 0x29110f0
-    void Destruct();
+    ~StatementResult() override;
 };
 
 } // namespace GameCore::Diplomacy::Action
@@ -311,10 +311,10 @@ struct SetEmbassy : Instance {
 
     // XP2 declaration 0x290f3d0
     // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
-    void ToVariants(::Data::TypedVariantMap & kMap) const;
+    void ToVariants(::Data::TypedVariantMap&) const override;
     // XP2 declaration 0x290f400
     // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
-    void FromVariants(const ::Data::TypedVariantMap & kMap);
+    void FromVariants(const ::Data::TypedVariantMap&) override;
 };
 
 struct SetAllied : Instance {
@@ -329,10 +329,10 @@ struct SetAllied : Instance {
 
     // XP2 declaration 0x290e920
     // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
-    void ToVariants(::Data::TypedVariantMap & kMap) const;
+    void ToVariants(::Data::TypedVariantMap&) const override;
     // XP2 declaration 0x290e950
     // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
-    void FromVariants(const ::Data::TypedVariantMap & kMap);
+    void FromVariants(const ::Data::TypedVariantMap&) override;
 };
 
 struct SetOpenBorders : Instance {
@@ -347,10 +347,10 @@ struct SetOpenBorders : Instance {
 
     // XP2 declaration 0x290fcd0
     // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
-    void ToVariants(::Data::TypedVariantMap & kMap) const;
+    void ToVariants(::Data::TypedVariantMap&) const override;
     // XP2 declaration 0x290fd00
     // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
-    void FromVariants(const ::Data::TypedVariantMap & kMap);
+    void FromVariants(const ::Data::TypedVariantMap&) override;
 };
 
 struct RenewAlliance : Instance {
@@ -365,10 +365,10 @@ struct RenewAlliance : Instance {
 
     // XP2 declaration 0x290e470
     // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
-    void ToVariants(::Data::TypedVariantMap & kMap) const;
+    void ToVariants(::Data::TypedVariantMap&) const override;
     // XP2 declaration 0x290e4a0
     // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
-    void FromVariants(const ::Data::TypedVariantMap & kMap);
+    void FromVariants(const ::Data::TypedVariantMap&) override;
 };
 
 } // namespace GameCore::Diplomacy::Action

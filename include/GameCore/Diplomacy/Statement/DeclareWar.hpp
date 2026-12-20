@@ -149,7 +149,7 @@ struct ProposeAction : Instance {
 public:
     // XP2 declaration 0x291b980
     // XP2 declaration 0x291b9c0
-    void Destruct();
+    ~ProposeAction() override;
 };
 
 struct MakePeace : ProposeAction {

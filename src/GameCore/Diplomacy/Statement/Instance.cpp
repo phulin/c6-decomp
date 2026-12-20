@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "Data/TypedVariant.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "GameCore/Reporting/Notification/DiplomacySession.hpp"
@@ -17,6 +18,7 @@
 
 namespace Simulation::Diplomacy {
 namespace {
+constexpr Id state_key = 0x0a653b30;
 constexpr Id statement_type = 0xbaef29be, action_type = 0xecdf8382;
 constexpr Id from_player = 0x9c594aff, to_player = 0x18383f56;
 constexpr Id hospitality = 0x411e77e0, neutral = 0xd69a0de2, exchange = 0xd6b6fe21;
@@ -260,6 +262,27 @@ void Instance::MeetingFromVariants(const Simulation::Diplomacy::Fields& fields) 
 namespace GameCore::Diplomacy::Action {
 
 // Linux XP2 RVA 0x290e1f0
+void Instance::ToVariants(::Data::TypedVariantMap& fields) const {
+    fields.SetVariant(Simulation::Diplomacy::action_type, type);
+    fields.SetVariant(0x4d66d1e2, subtype);
+    fields.SetVariant(Simulation::Diplomacy::from_player, from);
+    fields.SetVariant(Simulation::Diplomacy::to_player, to);
+    fields.SetVariant(0x068cc46e, flags);
+    fields.SetVariant(0xec12c74a, Simulation::Diplomacy::Id(ai_state));
+    fields.SetVariant(0xaa26a82a, reason);
+}
+
+// Linux XP2 RVA 0x290e2a0
+void Instance::FromVariants(const ::Data::TypedVariantMap& fields) {
+    if (const auto* v = fields.FindVariant(Simulation::Diplomacy::action_type)) type = v->AsUnsigned();
+    if (const auto* v = fields.FindVariant(0x4d66d1e2)) subtype = v->AsUnsigned();
+    if (const auto* v = fields.FindVariant(Simulation::Diplomacy::from_player)) from = v->AsInt();
+    if (const auto* v = fields.FindVariant(Simulation::Diplomacy::to_player)) to = v->AsInt();
+    if (const auto* v = fields.FindVariant(0x068cc46e)) flags = v->AsUnsigned();
+    if (const auto* v = fields.FindVariant(0xec12c74a)) ai_state = v->AsInt();
+    if (const auto* v = fields.FindVariant(0xaa26a82a)) reason = v->AsUnsigned();
+}
+
 void Instance::ToVariants(Simulation::Diplomacy::ActionFields& fields) const {
     fields[Simulation::Diplomacy::action_type] = type;
     fields[0x4d66d1e2] = subtype;
@@ -270,7 +293,6 @@ void Instance::ToVariants(Simulation::Diplomacy::ActionFields& fields) const {
     fields[0xaa26a82a] = reason;
 }
 
-// Linux XP2 RVA 0x290e2a0
 void Instance::FromVariants(const Simulation::Diplomacy::ActionFields& fields) {
     Simulation::Diplomacy::Load(fields, Simulation::Diplomacy::action_type, type);
     Simulation::Diplomacy::Load(fields, 0x4d66d1e2, subtype);
@@ -1189,7 +1211,6 @@ Id WarTypeHash(Int type, std::span<const Id> wars) {
 
 namespace Simulation::Diplomacy {
 
-// The other single-boolean payloads use this same key and base-class order.
 // Linux XP2 RVA 0x290eb20
 void ActionValue::DelegationToVariants(Simulation::Diplomacy::ActionFields& fields) const {
     ToVariants(fields);
@@ -1256,13 +1277,8 @@ struct ActionCodec {
     void (Simulation::Diplomacy::ActionValue::*read)(const ActionFields&);
 };
 
-constexpr ActionCodec Toggle(Id type) {
-    return {type, &Simulation::Diplomacy::ActionValue::DelegationToVariants, &Simulation::Diplomacy::ActionValue::DelegationFromVariants};
-}
-
 constexpr ActionCodec codecs[] = {
-    Toggle(0x0f46727f), Toggle(0xcae88246), Toggle(0xc08d3473), Toggle(0x95fde458),
-    Toggle(0xe7bac8f1), Toggle(0xb4f9542d),
+    {0xc08d3473, &ActionValue::DelegationToVariants, &ActionValue::DelegationFromVariants},
     {0xc0b4a8bf, &Simulation::Diplomacy::ActionValue::FriendToVariants, &Simulation::Diplomacy::ActionValue::FriendFromVariants},
     {0x7a5c1020, &Simulation::Diplomacy::ActionValue::PromiseToVariants, &Simulation::Diplomacy::ActionValue::PromiseFromVariants},
     {0x44001a67, &Simulation::Diplomacy::ActionValue::WarToVariants, nullptr},
@@ -1274,15 +1290,52 @@ const ActionCodec* CodecFor(Id type) {
     return nullptr;
 }
 
-void ReadAction(Simulation::Diplomacy::ActionValue& action, const ActionFields& fields, std::span<const Id> wars) {
-    auto read = CodecFor(action.type)->read;
-    if (read) (action.*read)(fields);
-    else action.WarFromVariants(fields, wars);
+// Queued actions are values. Restore the registered concrete owner before
+// dispatching its typed map methods, including any state absent from a patch.
+std::unique_ptr<GameCore::Diplomacy::Action::Instance> RestoreToggle(const ActionValue& action) {
+    const auto& factories = StockMessages().actions;
+    auto it = factories.find(action.type);
+    if (it == factories.end() || !it->second) return {};
+    auto owner = it->second(static_cast<GameCore::Diplomacy::Action::Types::Type>(action.type));
+    *owner = action;
+    if (action.enabled) {
+        ::Data::TypedVariantMap state;
+        state.SetVariant(state_key, true);
+        owner->FromVariants(state);
+    }
+    return owner;
 }
 
-void WriteAction(const Simulation::Diplomacy::ActionValue& action, ActionFields& fields) {
+void ReadAction(ActionValue& action, const ActionFields& fields, std::span<const Id> wars) {
+    if (auto* codec = CodecFor(action.type)) {
+        if (codec->read) (action.*codec->read)(fields);
+        else action.WarFromVariants(fields, wars);
+    } else if (auto owner = RestoreToggle(action)) {
+        ::Data::TypedVariantMap map;
+        for (const auto& [key, field] : fields) {
+            std::visit([&](const auto& value) {
+                if constexpr (std::is_integral_v<std::decay_t<decltype(value)>>) map.SetVariant(key, value);
+                else map.CreateVariant(key);
+            }, field);
+        }
+        owner->FromVariants(map);
+        action = owner->Snapshot();
+    }
+}
+
+void WriteAction(const ActionValue& action, ActionFields& fields) {
     if (auto* codec = CodecFor(action.type)) (action.*codec->write)(fields);
-    else action.ToVariants(fields);
+    else if (auto owner = RestoreToggle(action)) {
+        ::Data::TypedVariantMap map;
+        owner->ToVariants(map);
+        for (const auto& [key, field] : map) {
+            switch (field.GetType()) {
+            case ::Data::VariantValueType::dvt_Bool: fields[key] = static_cast<bool>(field); break;
+            case ::Data::VariantValueType::dvt_Int32: fields[key] = field.AsInt(); break;
+            default: fields[key] = field.AsUnsigned(); break;
+            }
+        }
+    } else action.ToVariants(fields);
 }
 } // namespace
 
@@ -2268,52 +2321,17 @@ namespace GameCore::Diplomacy::Action {
 // Linux XP2 RVA 0x290e450
 RenewAlliance::RenewAlliance(Types::Type kind) : Instance(static_cast<Simulation::Diplomacy::Id>(kind)) {}
 
-// XP2 pending 0x290e470
-void RenewAlliance::ToVariants(::Data::TypedVariantMap & kMap) const {
-    /* XP2 assembly
-    0x290e470: push   r14
-    0x290e472: push   rbx
-    0x290e473: push   rax
-    0x290e474: mov    rbx,rsi
-    0x290e477: mov    r14,rdi
-    0x290e47a: call   1e718b0 <GameCore::Diplomacy::Action::Instance::ToVariants(Data::TypedVariantMap&) const@plt>
-    0x290e47f: mov    rax,QWORD PTR [rbx]
-    0x290e482: mov    rax,QWORD PTR [rax+0x88]
-    0x290e489: movzx  edx,BYTE PTR [r14+0x28]
-    0x290e48e: mov    esi,0xa653b30
-    0x290e493: mov    rdi,rbx
-    0x290e496: add    rsp,0x8
-    0x290e49a: pop    rbx
-    0x290e49b: pop    r14
-    0x290e49d: jmp    rax
-    */
-    ::xp2::unimplemented(0x290e470);
+// Linux XP2 RVA 0x290e470
+void RenewAlliance::ToVariants(::Data::TypedVariantMap& fields) const {
+    Instance::ToVariants(fields);
+    fields.SetVariant(Simulation::Diplomacy::state_key, m_bState);
 }
 
-// XP2 pending 0x290e4a0
-void RenewAlliance::FromVariants(const ::Data::TypedVariantMap & kMap) {
-    /* XP2 assembly
-    0x290e4a0: push   r14
-    0x290e4a2: push   rbx
-    0x290e4a3: push   rax
-    0x290e4a4: mov    rbx,rsi
-    0x290e4a7: mov    r14,rdi
-    0x290e4aa: call   1e02290 <GameCore::Diplomacy::Action::Instance::FromVariants(Data::TypedVariantMap const&)@plt>
-    0x290e4af: mov    rax,QWORD PTR [rbx]
-    0x290e4b2: mov    esi,0xa653b30
-    0x290e4b7: mov    rdi,rbx
-    0x290e4ba: call   QWORD PTR [rax+0x60]
-    0x290e4bd: test   rax,rax
-    0x290e4c0: je     290e4ce
-    0x290e4c2: mov    rdi,rax
-    0x290e4c5: call   1ed1610 <Data::TypedVariant::operator bool() const@plt>
-    0x290e4ca: mov    BYTE PTR [r14+0x28],al
-    0x290e4ce: add    rsp,0x8
-    0x290e4d2: pop    rbx
-    0x290e4d3: pop    r14
-    0x290e4d5: ret
-    */
-    ::xp2::unimplemented(0x290e4a0);
+// Linux XP2 RVA 0x290e4a0
+void RenewAlliance::FromVariants(const ::Data::TypedVariantMap& fields) {
+    Instance::FromVariants(fields);
+    if (const auto* state = fields.FindVariant(Simulation::Diplomacy::state_key))
+        m_bState = static_cast<bool>(*state);
 }
 
 // Linux XP2 RVA 0x290e770
@@ -2325,52 +2343,17 @@ RenewAlliance::~RenewAlliance() = default;
 // Linux XP2 RVA 0x290e900
 SetAllied::SetAllied(Types::Type kind) : Instance(static_cast<Simulation::Diplomacy::Id>(kind)) {}
 
-// XP2 pending 0x290e920
-void SetAllied::ToVariants(::Data::TypedVariantMap & kMap) const {
-    /* XP2 assembly
-    0x290e920: push   r14
-    0x290e922: push   rbx
-    0x290e923: push   rax
-    0x290e924: mov    rbx,rsi
-    0x290e927: mov    r14,rdi
-    0x290e92a: call   1e718b0 <GameCore::Diplomacy::Action::Instance::ToVariants(Data::TypedVariantMap&) const@plt>
-    0x290e92f: mov    rax,QWORD PTR [rbx]
-    0x290e932: mov    rax,QWORD PTR [rax+0x88]
-    0x290e939: movzx  edx,BYTE PTR [r14+0x28]
-    0x290e93e: mov    esi,0xa653b30
-    0x290e943: mov    rdi,rbx
-    0x290e946: add    rsp,0x8
-    0x290e94a: pop    rbx
-    0x290e94b: pop    r14
-    0x290e94d: jmp    rax
-    */
-    ::xp2::unimplemented(0x290e920);
+// Linux XP2 RVA 0x290e920
+void SetAllied::ToVariants(::Data::TypedVariantMap& fields) const {
+    Instance::ToVariants(fields);
+    fields.SetVariant(Simulation::Diplomacy::state_key, m_bState);
 }
 
-// XP2 pending 0x290e950
-void SetAllied::FromVariants(const ::Data::TypedVariantMap & kMap) {
-    /* XP2 assembly
-    0x290e950: push   r14
-    0x290e952: push   rbx
-    0x290e953: push   rax
-    0x290e954: mov    rbx,rsi
-    0x290e957: mov    r14,rdi
-    0x290e95a: call   1e02290 <GameCore::Diplomacy::Action::Instance::FromVariants(Data::TypedVariantMap const&)@plt>
-    0x290e95f: mov    rax,QWORD PTR [rbx]
-    0x290e962: mov    esi,0xa653b30
-    0x290e967: mov    rdi,rbx
-    0x290e96a: call   QWORD PTR [rax+0x60]
-    0x290e96d: test   rax,rax
-    0x290e970: je     290e97e
-    0x290e972: mov    rdi,rax
-    0x290e975: call   1ed1610 <Data::TypedVariant::operator bool() const@plt>
-    0x290e97a: mov    BYTE PTR [r14+0x28],al
-    0x290e97e: add    rsp,0x8
-    0x290e982: pop    rbx
-    0x290e983: pop    r14
-    0x290e985: ret
-    */
-    ::xp2::unimplemented(0x290e950);
+// Linux XP2 RVA 0x290e950
+void SetAllied::FromVariants(const ::Data::TypedVariantMap& fields) {
+    Instance::FromVariants(fields);
+    if (const auto* state = fields.FindVariant(Simulation::Diplomacy::state_key))
+        m_bState = static_cast<bool>(*state);
 }
 
 // Linux XP2 RVA 0x290e9b0
@@ -2388,52 +2371,17 @@ std::unique_ptr<Instance> SetDelegation::Create(Types::Type kind) { return std::
 // Linux XP2 RVA 0x290efd0
 SetDelegation::~SetDelegation() = default;
 
-// XP2 pending 0x290f010
-void SetDenounced::ToVariants(::Data::TypedVariantMap & kMap) const {
-    /* XP2 assembly
-    0x290f010: push   r14
-    0x290f012: push   rbx
-    0x290f013: push   rax
-    0x290f014: mov    rbx,rsi
-    0x290f017: mov    r14,rdi
-    0x290f01a: call   1e718b0 <GameCore::Diplomacy::Action::Instance::ToVariants(Data::TypedVariantMap&) const@plt>
-    0x290f01f: mov    rax,QWORD PTR [rbx]
-    0x290f022: mov    rax,QWORD PTR [rax+0x88]
-    0x290f029: movzx  edx,BYTE PTR [r14+0x28]
-    0x290f02e: mov    esi,0xa653b30
-    0x290f033: mov    rdi,rbx
-    0x290f036: add    rsp,0x8
-    0x290f03a: pop    rbx
-    0x290f03b: pop    r14
-    0x290f03d: jmp    rax
-    */
-    ::xp2::unimplemented(0x290f010);
+// Linux XP2 RVA 0x290f010
+void SetDenounced::ToVariants(::Data::TypedVariantMap& fields) const {
+    Instance::ToVariants(fields);
+    fields.SetVariant(Simulation::Diplomacy::state_key, m_bState);
 }
 
-// XP2 pending 0x290f040
-void SetDenounced::FromVariants(const ::Data::TypedVariantMap & kMap) {
-    /* XP2 assembly
-    0x290f040: push   r14
-    0x290f042: push   rbx
-    0x290f043: push   rax
-    0x290f044: mov    rbx,rsi
-    0x290f047: mov    r14,rdi
-    0x290f04a: call   1e02290 <GameCore::Diplomacy::Action::Instance::FromVariants(Data::TypedVariantMap const&)@plt>
-    0x290f04f: mov    rax,QWORD PTR [rbx]
-    0x290f052: mov    esi,0xa653b30
-    0x290f057: mov    rdi,rbx
-    0x290f05a: call   QWORD PTR [rax+0x60]
-    0x290f05d: test   rax,rax
-    0x290f060: je     290f06e
-    0x290f062: mov    rdi,rax
-    0x290f065: call   1ed1610 <Data::TypedVariant::operator bool() const@plt>
-    0x290f06a: mov    BYTE PTR [r14+0x28],al
-    0x290f06e: add    rsp,0x8
-    0x290f072: pop    rbx
-    0x290f073: pop    r14
-    0x290f075: ret
-    */
-    ::xp2::unimplemented(0x290f040);
+// Linux XP2 RVA 0x290f040
+void SetDenounced::FromVariants(const ::Data::TypedVariantMap& fields) {
+    Instance::FromVariants(fields);
+    if (const auto* state = fields.FindVariant(Simulation::Diplomacy::state_key))
+        m_bState = static_cast<bool>(*state);
 }
 
 // Linux XP2 RVA 0x290f390
@@ -2442,52 +2390,17 @@ SetDenounced::~SetDenounced() = default;
 // Linux XP2 RVA 0x290f3b0
 SetEmbassy::SetEmbassy(Types::Type kind) : Instance(static_cast<Simulation::Diplomacy::Id>(kind)) {}
 
-// XP2 pending 0x290f3d0
-void SetEmbassy::ToVariants(::Data::TypedVariantMap & kMap) const {
-    /* XP2 assembly
-    0x290f3d0: push   r14
-    0x290f3d2: push   rbx
-    0x290f3d3: push   rax
-    0x290f3d4: mov    rbx,rsi
-    0x290f3d7: mov    r14,rdi
-    0x290f3da: call   1e718b0 <GameCore::Diplomacy::Action::Instance::ToVariants(Data::TypedVariantMap&) const@plt>
-    0x290f3df: mov    rax,QWORD PTR [rbx]
-    0x290f3e2: mov    rax,QWORD PTR [rax+0x88]
-    0x290f3e9: movzx  edx,BYTE PTR [r14+0x28]
-    0x290f3ee: mov    esi,0xa653b30
-    0x290f3f3: mov    rdi,rbx
-    0x290f3f6: add    rsp,0x8
-    0x290f3fa: pop    rbx
-    0x290f3fb: pop    r14
-    0x290f3fd: jmp    rax
-    */
-    ::xp2::unimplemented(0x290f3d0);
+// Linux XP2 RVA 0x290f3d0
+void SetEmbassy::ToVariants(::Data::TypedVariantMap& fields) const {
+    Instance::ToVariants(fields);
+    fields.SetVariant(Simulation::Diplomacy::state_key, m_bState);
 }
 
-// XP2 pending 0x290f400
-void SetEmbassy::FromVariants(const ::Data::TypedVariantMap & kMap) {
-    /* XP2 assembly
-    0x290f400: push   r14
-    0x290f402: push   rbx
-    0x290f403: push   rax
-    0x290f404: mov    rbx,rsi
-    0x290f407: mov    r14,rdi
-    0x290f40a: call   1e02290 <GameCore::Diplomacy::Action::Instance::FromVariants(Data::TypedVariantMap const&)@plt>
-    0x290f40f: mov    rax,QWORD PTR [rbx]
-    0x290f412: mov    esi,0xa653b30
-    0x290f417: mov    rdi,rbx
-    0x290f41a: call   QWORD PTR [rax+0x60]
-    0x290f41d: test   rax,rax
-    0x290f420: je     290f42e
-    0x290f422: mov    rdi,rax
-    0x290f425: call   1ed1610 <Data::TypedVariant::operator bool() const@plt>
-    0x290f42a: mov    BYTE PTR [r14+0x28],al
-    0x290f42e: add    rsp,0x8
-    0x290f432: pop    rbx
-    0x290f433: pop    r14
-    0x290f435: ret
-    */
-    ::xp2::unimplemented(0x290f400);
+// Linux XP2 RVA 0x290f400
+void SetEmbassy::FromVariants(const ::Data::TypedVariantMap& fields) {
+    Instance::FromVariants(fields);
+    if (const auto* state = fields.FindVariant(Simulation::Diplomacy::state_key))
+        m_bState = static_cast<bool>(*state);
 }
 
 // Linux XP2 RVA 0x290f6b0
@@ -2508,52 +2421,17 @@ SetFriend::~SetFriend() = default;
 // Linux XP2 RVA 0x290fcb0
 SetOpenBorders::SetOpenBorders(Types::Type kind) : Instance(static_cast<Simulation::Diplomacy::Id>(kind)) {}
 
-// XP2 pending 0x290fcd0
-void SetOpenBorders::ToVariants(::Data::TypedVariantMap & kMap) const {
-    /* XP2 assembly
-    0x290fcd0: push   r14
-    0x290fcd2: push   rbx
-    0x290fcd3: push   rax
-    0x290fcd4: mov    rbx,rsi
-    0x290fcd7: mov    r14,rdi
-    0x290fcda: call   1e718b0 <GameCore::Diplomacy::Action::Instance::ToVariants(Data::TypedVariantMap&) const@plt>
-    0x290fcdf: mov    rax,QWORD PTR [rbx]
-    0x290fce2: mov    rax,QWORD PTR [rax+0x88]
-    0x290fce9: movzx  edx,BYTE PTR [r14+0x28]
-    0x290fcee: mov    esi,0xa653b30
-    0x290fcf3: mov    rdi,rbx
-    0x290fcf6: add    rsp,0x8
-    0x290fcfa: pop    rbx
-    0x290fcfb: pop    r14
-    0x290fcfd: jmp    rax
-    */
-    ::xp2::unimplemented(0x290fcd0);
+// Linux XP2 RVA 0x290fcd0
+void SetOpenBorders::ToVariants(::Data::TypedVariantMap& fields) const {
+    Instance::ToVariants(fields);
+    fields.SetVariant(Simulation::Diplomacy::state_key, m_bState);
 }
 
-// XP2 pending 0x290fd00
-void SetOpenBorders::FromVariants(const ::Data::TypedVariantMap & kMap) {
-    /* XP2 assembly
-    0x290fd00: push   r14
-    0x290fd02: push   rbx
-    0x290fd03: push   rax
-    0x290fd04: mov    rbx,rsi
-    0x290fd07: mov    r14,rdi
-    0x290fd0a: call   1e02290 <GameCore::Diplomacy::Action::Instance::FromVariants(Data::TypedVariantMap const&)@plt>
-    0x290fd0f: mov    rax,QWORD PTR [rbx]
-    0x290fd12: mov    esi,0xa653b30
-    0x290fd17: mov    rdi,rbx
-    0x290fd1a: call   QWORD PTR [rax+0x60]
-    0x290fd1d: test   rax,rax
-    0x290fd20: je     290fd2e
-    0x290fd22: mov    rdi,rax
-    0x290fd25: call   1ed1610 <Data::TypedVariant::operator bool() const@plt>
-    0x290fd2a: mov    BYTE PTR [r14+0x28],al
-    0x290fd2e: add    rsp,0x8
-    0x290fd32: pop    rbx
-    0x290fd33: pop    r14
-    0x290fd35: ret
-    */
-    ::xp2::unimplemented(0x290fd00);
+// Linux XP2 RVA 0x290fd00
+void SetOpenBorders::FromVariants(const ::Data::TypedVariantMap& fields) {
+    Instance::FromVariants(fields);
+    if (const auto* state = fields.FindVariant(Simulation::Diplomacy::state_key))
+        m_bState = static_cast<bool>(*state);
 }
 
 // Linux XP2 RVA 0x2910000
@@ -2565,31 +2443,9 @@ SetOpenBorders::~SetOpenBorders() = default;
 // Linux XP2 RVA 0x2910580
 SetPromise::~SetPromise() = default;
 
-// XP2 pending 0x29110c0
-// XP2 pending 0x29110f0
-void StatementResult::Destruct() {
-    /* XP2 assembly
-    0x29110c0: push   rbx
-    0x29110c1: mov    rbx,rdi
-    0x29110c4: mov    rax,QWORD PTR [rip+0x1203fed]        # 3b150b8 <vtable for GameCore::Diplomacy::Action::StatementResult+0x50f18>
-    0x29110cb: add    rax,0x10
-    0x29110cf: mov    QWORD PTR [rbx],rax
-    0x29110d2: lea    rdi,[rbx+0x28]
-    0x29110d6: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x29110db: mov    rdi,rbx
-    0x29110de: pop    rbx
-    0x29110df: jmp    1e37bc0 <GameCore::Diplomacy::Action::Instance::~Instance()@plt>
-    */
-    /* XP2 assembly
-    0x29110f0: push   rbx
-    0x29110f1: mov    rbx,rdi
-    0x29110f4: call   1e2d000 <GameCore::Diplomacy::Action::StatementResult::~StatementResult()@plt>
-    0x29110f9: mov    rdi,rbx
-    0x29110fc: pop    rbx
-    0x29110fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29110c0);
-}
+// Linux XP2 RVA 0x29110c0
+// Linux XP2 RVA 0x29110f0
+StatementResult::~StatementResult() = default;
 
 } // namespace GameCore::Diplomacy::Action
 

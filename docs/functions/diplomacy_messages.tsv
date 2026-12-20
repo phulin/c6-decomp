@@ -1,8 +1,18 @@
 rva	implementation	test	status	limits
 0x290e1f0	GameCore::Diplomacy::Action::Instance::ToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
 0x290e2a0	GameCore::Diplomacy::Action::Instance::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
-0x290eb20	Simulation::Diplomacy::ActionValue::DelegationToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Also used for five equivalent toggle payloads
-0x290eb50	Simulation::Diplomacy::ActionValue::DelegationFromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Also used for five equivalent toggle payloads
+0x290e470	GameCore::Diplomacy::Action::RenewAlliance::ToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestToggleVariants	implemented	Base fields first, then state at +40 via typed map key 0x0a653b30.
+0x290e4a0	GameCore::Diplomacy::Action::RenewAlliance::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestToggleVariants	implemented	Base fields first, then state at +40 via typed map key 0x0a653b30.
+0x290e920	GameCore::Diplomacy::Action::SetAllied::ToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestToggleVariants	implemented	Base fields first, then state at +40 via typed map key 0x0a653b30.
+0x290e950	GameCore::Diplomacy::Action::SetAllied::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestToggleVariants	implemented	Base fields first, then state at +40 via typed map key 0x0a653b30.
+0x290f010	GameCore::Diplomacy::Action::SetDenounced::ToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestToggleVariants	implemented	Base fields first, then state at +40 via typed map key 0x0a653b30.
+0x290f040	GameCore::Diplomacy::Action::SetDenounced::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestToggleVariants	implemented	Base fields first, then state at +40 via typed map key 0x0a653b30.
+0x290f3d0	GameCore::Diplomacy::Action::SetEmbassy::ToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestToggleVariants	implemented	Base fields first, then state at +40 via typed map key 0x0a653b30.
+0x290f400	GameCore::Diplomacy::Action::SetEmbassy::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestToggleVariants	implemented	Base fields first, then state at +40 via typed map key 0x0a653b30.
+0x290fcd0	GameCore::Diplomacy::Action::SetOpenBorders::ToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestToggleVariants	implemented	Base fields first, then state at +40 via typed map key 0x0a653b30.
+0x290fd00	GameCore::Diplomacy::Action::SetOpenBorders::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestToggleVariants	implemented	Base fields first, then state at +40 via typed map key 0x0a653b30.
+0x290eb20	Simulation::Diplomacy::ActionValue::DelegationToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
+0x290eb50	Simulation::Diplomacy::ActionValue::DelegationFromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
 0x290f820	Simulation::Diplomacy::ActionValue::FriendToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
 0x290f870	Simulation::Diplomacy::ActionValue::FriendFromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
 0x2910180	Simulation::Diplomacy::ActionValue::PromiseToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
