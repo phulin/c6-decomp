@@ -1,4 +1,6 @@
 #include "GameCore/Exports/Player.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
@@ -815,9 +817,15 @@ void manager_storage() {
         manager->roster[id].AddComponent(new Recorder(log, std::to_string(id)));
     }
     game.DeallocateInstance(6, game.GetPlayer(6));
+    auto* governors = GameCore::AI::Governors::Create();
+    manager->roster[2].AddComponent(governors);
+    governors->Initialize(&manager->roster[2]);
+    check(governors->boundTo(game.players[2]), "registered AI listens before manager detachment");
     game.lists.alive = game.processor.alive_order = {5, 2};
     game.EditTeamPlayers(GameCore::TeamTypes(1)) = {&game.players[2]};
     game.player_lifecycle.destroy = [&](auto kind, auto& player) {
+        if (kind == Simulation::Initialization::PlayerManagerKind::trade && player.id == 2 &&
+            governors->boundTo(player)) log.push_back("still listening");
         if (kind == Simulation::Initialization::PlayerManagerKind::trade)
             log.push_back(game.lists.alive.empty() && game.lists.teams.empty() &&
                           game.GetPlayerToIndex()[player.id] == -1
@@ -849,13 +857,20 @@ void manager_storage() {
     Game registry(parent, {});
     auto& external = registry.CreatePlayerManager();
     std::weak_ptr<Simulation::Initialization::EventManager> events;
+    std::shared_ptr<GameCore::Game::Signals> signals;
     {
         Initializer temporary{host.config, host.processor, host.gameplay, host.map_rng, host};
         temporary.components = &registry;
         temporary.InitializePlayerManager();
-        events = temporary.AllocateInstance(4)->events;
+        auto* player = temporary.AllocateInstance(4);
+        events = player->events;
+        player->InitializeListeners(host);
+        signals = temporary.signals;
+        check(!signals->players_met.Empty(), "temporary game owns live player listeners");
     }
-    check(!external.storage->view && !events.expired(), "registry owns players after the view expires");
+    check(!external.storage->view && !external.storage->players[4].game && !events.expired() &&
+          signals->players_met.Empty(), "registry retains players but releases expired view and listeners");
+    signals->players_met.Emit(4, 5);
     registry.base_player_manager.reset();
     check(events.expired(), "detached teardown releases players without entering an expired view");
 }
@@ -933,6 +948,39 @@ void player_lifetime() {
     released.clear();
     player.reset();
     check(released == Log{"-two", "-one"}, "deleting player through its interface releases components in reverse");
+
+    Simulation::Test::ConstructionFixture host;
+    auto& game = host.game;
+    using Kind = Simulation::Initialization::PlayerManagerKind;
+    auto linked = std::make_unique<GameCore::Player::Instance>();
+    linked->Construct(game, 3);
+    auto events = linked->events;
+    linked->InitializeListeners(host);
+    std::weak_ptr<void> city = linked->GetCityManager()->receiver_lifetime;
+    check(!game.GetSignals().players_met.Empty() && !city.expired(), "linked player listens before deletion");
+    linked->AddComponent(new Recorder(released, "base"));
+    released.clear();
+    game.player_lifecycle.destroy = [&](Kind kind, auto& instance) {
+        if (kind == Kind::trade) released.push_back(instance.m_pkWMDs ? "trade" : "missing WMDs");
+        if (kind == Kind::turns) released.push_back(!instance.m_pkWMDs && !city.expired() &&
+            instance.events == events ? "turns" : "wrong order");
+    };
+    player = std::move(linked);
+    player.reset();
+    check(released == Log{"trade", "turns", "-base"} && city.expired() && !events->owner &&
+          game.GetSignals().players_met.Empty(), "virtual deletion disconnects retained events before base cleanup");
+    game.GetSignals().players_met.Emit(3, 4);
+    GameCore::Player::Instance reusable;
+    reusable.Construct(game, 3);
+    events = reusable.events;
+    city = reusable.GetCityManager()->receiver_lifetime;
+    released.clear();
+    reusable.Destroy();
+    reusable.Destroy();
+    check(released == Log{"trade", "turns"} && !events->owner && city.expired() && !reusable.game,
+          "explicit disposal leaves a vacant slot with no second manager release");
+    game.player_lifecycle.destroy = {};
+
     PlayerSlot slot;
     check(!slot.Get() && !slot.EditInstance() && !slot.Edit(), "no manager installed");
     Log log;

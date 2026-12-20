@@ -1144,42 +1144,627 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
     m_pkCityAIManager = owned_city_ai.get();
 }
 
-// The native modifier reference check only logs diagnostics.
-// Linux XP2 RVA 0x2b2e9f0
+// The manager keeps stable slot addresses. End the complete object lifetime
+// just as virtual deletion would, then leave an empty object in the array.
 void Instance::Destroy() {
-    if (culture_ai && culture_ai->boundTo(*this)) culture_ai->Uninitialize();
-    if (m_pkDiplomaticAi && GetDiplomaticAI().GetPlayer() == this) GetDiplomaticAI().Uninitialize();
-    if (GetCityManager()) GetEconomicAI().Uninitialize();
-    if (auto* ai = AI::Governors::Find(*this); ai && ai->boundTo(*this)) ai->Uninitialize();
-    if (grand_strategic_ai && grand_strategic_ai->boundTo(*this)) GetGrandStrategicAI().Uninitialize();
-    if (m_pkHomelandAI && m_pkHomelandAI->boundTo(*this)) GetHomelandAI().Uninitialize();
-    if (research_ai) research_ai->Uninitialize();
-    if (m_pkTacticalAI && m_pkTacticalAI->boundTo(*this)) GetTacticalAI().Uninitialize();
-    if (external_targets && external_targets->boundTo(*this)) external_targets->Uninitialize();
-    if (unit_planning) unit_planning->Uninitialize();
-    if (influence_map && influence_map->boundTo(*this)) influence_map->Uninitialize();
+    std::destroy_at(this);
+    std::construct_at(this);
+}
+
+// Linux XP2 RVA 0x2b2f4a0
+// Linux XP2 RVA 0x2b2e9f0
+Instance::~Instance() {
+    /* XP2 assembly
+    0x2b2e9f0: push   r15
+    0x2b2e9f2: push   r14
+    0x2b2e9f4: push   rbx
+    0x2b2e9f5: sub    rsp,0x20
+    0x2b2e9f9: mov    r15,rdi
+    0x2b2e9fc: mov    rax,QWORD PTR [rip+0xfde1e5]        # 3b0cbe8 <vtable for GameCore::Player::Instance+0x302a8>
+    0x2b2ea03: add    rax,0x10
+    0x2b2ea07: mov    QWORD PTR [r15],rax
+    0x2b2ea0a: xorps  xmm0,xmm0
+    0x2b2ea0d: movaps XMMWORD PTR [rsp+0x10],xmm0
+    0x2b2ea12: lea    rbx,[rsp+0x10]
+    0x2b2ea17: mov    rsi,rbx
+    0x2b2ea1a: call   1f04150 <GameCore::Player::Instance::SetModifierObject(std::__1::shared_ptr<GameEffects::IModifierObject>) const@plt>
+    0x2b2ea1f: mov    rdi,rbx
+    0x2b2ea22: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2b2ea27: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x2b2ea2c: mov    rdi,rax
+    0x2b2ea2f: call   1e51650 <GameCore::Game::Instance::GetGameEffects()@plt>
+    0x2b2ea34: test   rax,rax
+    0x2b2ea37: je     2b2ea5d
+    0x2b2ea39: lea    rdi,[rsp+0x8]
+    0x2b2ea3e: mov    rsi,rax
+    0x2b2ea41: call   1f891f0 <GameEffects::Validation::Validation(GameEffects::Instance&)@plt>
+    0x2b2ea46: lea    rdi,[rsp+0x8]
+    0x2b2ea4b: mov    rsi,r15
+    0x2b2ea4e: call   1fab400 <GameEffects::Validation::Check_NoPlayerReferences(GameCore::Player::Instance*)@plt>
+    0x2b2ea53: lea    rdi,[rsp+0x8]
+    0x2b2ea58: call   1e52f60 <GameEffects::Validation::~Validation()@plt>
+    0x2b2ea5d: mov    rbx,QWORD PTR [r15+0x6c8]
+    0x2b2ea64: test   rbx,rbx
+    0x2b2ea67: je     2b2ea79
+    0x2b2ea69: mov    rdi,rbx
+    0x2b2ea6c: call   1f7dbb0 <GameCore::Player::Trade::~Trade()@plt>
+    0x2b2ea71: mov    rdi,rbx
+    0x2b2ea74: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ea79: mov    rbx,QWORD PTR [r15+0x6d0]
+    0x2b2ea80: test   rbx,rbx
+    0x2b2ea83: je     2b2ea95
+    0x2b2ea85: mov    rdi,rbx
+    0x2b2ea88: call   1e62c10 <GameCore::Player::Units::~Units()@plt>
+    0x2b2ea8d: mov    rdi,rbx
+    0x2b2ea90: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ea95: mov    rbx,QWORD PTR [r15+0x6d8]
+    0x2b2ea9c: test   rbx,rbx
+    0x2b2ea9f: je     2b2eab1
+    0x2b2eaa1: mov    rdi,rbx
+    0x2b2eaa4: call   1e01650 <GameCore::Player::Cities::~Cities()@plt>
+    0x2b2eaa9: mov    rdi,rbx
+    0x2b2eaac: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2eab1: mov    rbx,QWORD PTR [r15+0x6e0]
+    0x2b2eab8: test   rbx,rbx
+    0x2b2eabb: je     2b2eacd
+    0x2b2eabd: mov    rdi,rbx
+    0x2b2eac0: call   1f76c90 <GameCore::Player::NameManager::~NameManager()@plt>
+    0x2b2eac5: mov    rdi,rbx
+    0x2b2eac8: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2eacd: mov    rbx,QWORD PTR [r15+0x6e8]
+    0x2b2ead4: test   rbx,rbx
+    0x2b2ead7: je     2b2eae9
+    0x2b2ead9: mov    rdi,rbx
+    0x2b2eadc: call   1efbb30 <GameCore::Player::Diplomacy::~Diplomacy()@plt>
+    0x2b2eae1: mov    rdi,rbx
+    0x2b2eae4: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2eae9: mov    rbx,QWORD PTR [r15+0x6f0]
+    0x2b2eaf0: test   rbx,rbx
+    0x2b2eaf3: je     2b2eb05
+    0x2b2eaf5: mov    rdi,rbx
+    0x2b2eaf8: call   1f19060 <GameCore::Player::Districts::~Districts()@plt>
+    0x2b2eafd: mov    rdi,rbx
+    0x2b2eb00: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2eb05: mov    rbx,QWORD PTR [r15+0x6f8]
+    0x2b2eb0c: test   rbx,rbx
+    0x2b2eb0f: je     2b2eb21
+    0x2b2eb11: mov    rdi,rbx
+    0x2b2eb14: call   1e5c360 <GameCore::Player::Culture::~Culture()@plt>
+    0x2b2eb19: mov    rdi,rbx
+    0x2b2eb1c: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2eb21: mov    rbx,QWORD PTR [r15+0x700]
+    0x2b2eb28: test   rbx,rbx
+    0x2b2eb2b: je     2b2eb3d
+    0x2b2eb2d: mov    rdi,rbx
+    0x2b2eb30: call   1f3ff40 <GameCore::Player::Espionage::~Espionage()@plt>
+    0x2b2eb35: mov    rdi,rbx
+    0x2b2eb38: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2eb3d: mov    rbx,QWORD PTR [r15+0x708]
+    0x2b2eb44: test   rbx,rbx
+    0x2b2eb47: je     2b2eb59
+    0x2b2eb49: mov    rdi,rbx
+    0x2b2eb4c: call   1efb5e0 <GameCore::Player::Resources::~Resources()@plt>
+    0x2b2eb51: mov    rdi,rbx
+    0x2b2eb54: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2eb59: mov    rbx,QWORD PTR [r15+0x710]
+    0x2b2eb60: test   rbx,rbx
+    0x2b2eb63: je     2b2eb75
+    0x2b2eb65: mov    rdi,rbx
+    0x2b2eb68: call   1e970c0 <GameCore::Player::Scoring::~Scoring()@plt>
+    0x2b2eb6d: mov    rdi,rbx
+    0x2b2eb70: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2eb75: mov    rbx,QWORD PTR [r15+0x718]
+    0x2b2eb7c: test   rbx,rbx
+    0x2b2eb7f: je     2b2eb91
+    0x2b2eb81: mov    rdi,rbx
+    0x2b2eb84: call   1edcd70 <GameCore::Player::Stats::~Stats()@plt>
+    0x2b2eb89: mov    rdi,rbx
+    0x2b2eb8c: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2eb91: mov    rbx,QWORD PTR [r15+0x720]
+    0x2b2eb98: test   rbx,rbx
+    0x2b2eb9b: je     2b2ebad
+    0x2b2eb9d: mov    rdi,rbx
+    0x2b2eba0: call   1f18550 <GameCore::Player::Techs::~Techs()@plt>
+    0x2b2eba5: mov    rdi,rbx
+    0x2b2eba8: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ebad: mov    rbx,QWORD PTR [r15+0x728]
+    0x2b2ebb4: test   rbx,rbx
+    0x2b2ebb7: je     2b2ebc9
+    0x2b2ebb9: mov    rdi,rbx
+    0x2b2ebbc: call   1f42f60 <GameCore::Player::Religion::~Religion()@plt>
+    0x2b2ebc1: mov    rdi,rbx
+    0x2b2ebc4: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ebc9: mov    rbx,QWORD PTR [r15+0x730]
+    0x2b2ebd0: test   rbx,rbx
+    0x2b2ebd3: je     2b2ebe5
+    0x2b2ebd5: mov    rdi,rbx
+    0x2b2ebd8: call   1f23100 <GameCore::Player::Formations::~Formations()@plt>
+    0x2b2ebdd: mov    rdi,rbx
+    0x2b2ebe0: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ebe5: mov    rbx,QWORD PTR [r15+0x738]
+    0x2b2ebec: test   rbx,rbx
+    0x2b2ebef: je     2b2ec01
+    0x2b2ebf1: mov    rdi,rbx
+    0x2b2ebf4: call   1fb53e0 <GameCore::Player::Goody_Hut::~Goody_Hut()@plt>
+    0x2b2ebf9: mov    rdi,rbx
+    0x2b2ebfc: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ec01: mov    rbx,QWORD PTR [r15+0x740]
+    0x2b2ec08: test   rbx,rbx
+    0x2b2ec0b: je     2b2ec1d
+    0x2b2ec0d: mov    rdi,rbx
+    0x2b2ec10: call   1f37690 <GameCore::Player::Eras::~Eras()@plt>
+    0x2b2ec15: mov    rdi,rbx
+    0x2b2ec18: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ec1d: mov    rbx,QWORD PTR [r15+0x748]
+    0x2b2ec24: test   rbx,rbx
+    0x2b2ec27: je     2b2ec39
+    0x2b2ec29: mov    rdi,rbx
+    0x2b2ec2c: call   1e2f9e0 <GameCore::Player::GreatPeoplePoints::~GreatPeoplePoints()@plt>
+    0x2b2ec31: mov    rdi,rbx
+    0x2b2ec34: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ec39: mov    rbx,QWORD PTR [r15+0x750]
+    0x2b2ec40: test   rbx,rbx
+    0x2b2ec43: je     2b2ec55
+    0x2b2ec45: mov    rdi,rbx
+    0x2b2ec48: call   1e7d320 <GameCore::Player::Influence::~Influence()@plt>
+    0x2b2ec4d: mov    rdi,rbx
+    0x2b2ec50: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ec55: mov    rbx,QWORD PTR [r15+0x758]
+    0x2b2ec5c: test   rbx,rbx
+    0x2b2ec5f: je     2b2ec71
+    0x2b2ec61: mov    rdi,rbx
+    0x2b2ec64: call   1efe4a0 <GameCore::Player::Quests::~Quests()@plt>
+    0x2b2ec69: mov    rdi,rbx
+    0x2b2ec6c: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ec71: mov    rbx,QWORD PTR [r15+0x760]
+    0x2b2ec78: test   rbx,rbx
+    0x2b2ec7b: je     2b2ec8d
+    0x2b2ec7d: mov    rdi,rbx
+    0x2b2ec80: call   1f57220 <GameCore::Player::WMDs::~WMDs()@plt>
+    0x2b2ec85: mov    rdi,rbx
+    0x2b2ec88: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ec8d: mov    rbx,QWORD PTR [r15+0x768]
+    0x2b2ec94: test   rbx,rbx
+    0x2b2ec97: je     2b2eca9
+    0x2b2ec99: mov    rdi,rbx
+    0x2b2ec9c: call   1e68ba0 <GameCore::Player::Improvements::~Improvements()@plt>
+    0x2b2eca1: mov    rdi,rbx
+    0x2b2eca4: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2eca9: mov    rbx,QWORD PTR [r15+0x770]
+    0x2b2ecb0: test   rbx,rbx
+    0x2b2ecb3: je     2b2ecc5
+    0x2b2ecb5: mov    rdi,rbx
+    0x2b2ecb8: call   1eaa5c0 <GameCore::Player::Heroes::~Heroes()@plt>
+    0x2b2ecbd: mov    rdi,rbx
+    0x2b2ecc0: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ecc5: mov    rbx,QWORD PTR [r15+0x778]
+    0x2b2eccc: test   rbx,rbx
+    0x2b2eccf: je     2b2ece1
+    0x2b2ecd1: mov    rdi,rbx
+    0x2b2ecd4: call   1ea3c90 <GameCore::Player::CulturalIdentity::~CulturalIdentity()@plt>
+    0x2b2ecd9: mov    rdi,rbx
+    0x2b2ecdc: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ece1: mov    rbx,QWORD PTR [r15+0x788]
+    0x2b2ece8: test   rbx,rbx
+    0x2b2eceb: je     2b2ecfd
+    0x2b2eced: mov    rdi,rbx
+    0x2b2ecf0: call   1f627e0 <GameCore::Player::Treasury::~Treasury()@plt>
+    0x2b2ecf5: mov    rdi,rbx
+    0x2b2ecf8: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ecfd: mov    rbx,QWORD PTR [r15+0x790]
+    0x2b2ed04: test   rbx,rbx
+    0x2b2ed07: je     2b2ed19
+    0x2b2ed09: mov    rdi,rbx
+    0x2b2ed0c: call   1f46c80 <GameCore::Player::TurnManager::~TurnManager()@plt>
+    0x2b2ed11: mov    rdi,rbx
+    0x2b2ed14: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ed19: mov    rbx,QWORD PTR [r15+0x798]
+    0x2b2ed20: test   rbx,rbx
+    0x2b2ed23: je     2b2ed35
+    0x2b2ed25: mov    rdi,rbx
+    0x2b2ed28: call   1f5add0 <GameCore::Player::EventManager::~EventManager()@plt>
+    0x2b2ed2d: mov    rdi,rbx
+    0x2b2ed30: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ed35: mov    rbx,QWORD PTR [r15+0x658]
+    0x2b2ed3c: test   rbx,rbx
+    0x2b2ed3f: je     2b2ed51
+    0x2b2ed41: mov    rdi,rbx
+    0x2b2ed44: call   1e0dee0 <GameCore::AI::CityManager::~CityManager()@plt>
+    0x2b2ed49: mov    rdi,rbx
+    0x2b2ed4c: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ed51: mov    rbx,QWORD PTR [r15+0x660]
+    0x2b2ed58: test   rbx,rbx
+    0x2b2ed5b: je     2b2ed6d
+    0x2b2ed5d: mov    rdi,rbx
+    0x2b2ed60: call   1e07ba0 <GameCore::AI::CultureAi::~CultureAi()@plt>
+    0x2b2ed65: mov    rdi,rbx
+    0x2b2ed68: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ed6d: mov    rdi,QWORD PTR [r15+0x668]
+    0x2b2ed74: test   rdi,rdi
+    0x2b2ed77: je     2b2ed7f
+    0x2b2ed79: mov    rax,QWORD PTR [rdi]
+    0x2b2ed7c: call   QWORD PTR [rax+0x8]
+    0x2b2ed7f: mov    rbx,QWORD PTR [r15+0x670]
+    0x2b2ed86: test   rbx,rbx
+    0x2b2ed89: je     2b2ed9b
+    0x2b2ed8b: mov    rdi,rbx
+    0x2b2ed8e: call   1e66bc0 <GameCore::AI::Economic::~Economic()@plt>
+    0x2b2ed93: mov    rdi,rbx
+    0x2b2ed96: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ed9b: mov    rbx,QWORD PTR [r15+0x678]
+    0x2b2eda2: test   rbx,rbx
+    0x2b2eda5: je     2b2edb7
+    0x2b2eda7: mov    rdi,rbx
+    0x2b2edaa: call   1ee12d0 <GameCore::AI::GrandStrategic::~GrandStrategic()@plt>
+    0x2b2edaf: mov    rdi,rbx
+    0x2b2edb2: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2edb7: mov    rbx,QWORD PTR [r15+0x680]
+    0x2b2edbe: test   rbx,rbx
+    0x2b2edc1: je     2b2edd3
+    0x2b2edc3: mov    rdi,rbx
+    0x2b2edc6: call   1f9b2e0 <GameCore::AI::Homeland::~Homeland()@plt>
+    0x2b2edcb: mov    rdi,rbx
+    0x2b2edce: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2edd3: mov    rbx,QWORD PTR [r15+0x688]
+    0x2b2edda: test   rbx,rbx
+    0x2b2eddd: je     2b2edef
+    0x2b2eddf: mov    rdi,rbx
+    0x2b2ede2: call   1e09450 <GameCore::AI::Military::~Military()@plt>
+    0x2b2ede7: mov    rdi,rbx
+    0x2b2edea: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2edef: mov    rbx,QWORD PTR [r15+0x690]
+    0x2b2edf6: test   rbx,rbx
+    0x2b2edf9: je     2b2ee0b
+    0x2b2edfb: mov    rdi,rbx
+    0x2b2edfe: call   1ed3640 <GameCore::AI::Research::~Research()@plt>
+    0x2b2ee03: mov    rdi,rbx
+    0x2b2ee06: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ee0b: mov    rbx,QWORD PTR [r15+0x698]
+    0x2b2ee12: test   rbx,rbx
+    0x2b2ee15: je     2b2ee27
+    0x2b2ee17: mov    rdi,rbx
+    0x2b2ee1a: call   1e2e140 <GameCore::AI::Tactical::~Tactical()@plt>
+    0x2b2ee1f: mov    rdi,rbx
+    0x2b2ee22: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ee27: mov    rbx,QWORD PTR [r15+0x6a0]
+    0x2b2ee2e: test   rbx,rbx
+    0x2b2ee31: je     2b2ee43
+    0x2b2ee33: mov    rdi,rbx
+    0x2b2ee36: call   1f8bf10 <GameCore::AI::Targets::~Targets()@plt>
+    0x2b2ee3b: mov    rdi,rbx
+    0x2b2ee3e: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ee43: mov    rbx,QWORD PTR [r15+0x6a8]
+    0x2b2ee4a: test   rbx,rbx
+    0x2b2ee4d: je     2b2ee5f
+    0x2b2ee4f: mov    rdi,rbx
+    0x2b2ee52: call   1e25d40 <GameCore::AI::Planning::Manager::~Manager()@plt>
+    0x2b2ee57: mov    rdi,rbx
+    0x2b2ee5a: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ee5f: mov    rbx,QWORD PTR [r15+0x6b0]
+    0x2b2ee66: test   rbx,rbx
+    0x2b2ee69: je     2b2ee7b
+    0x2b2ee6b: mov    rdi,rbx
+    0x2b2ee6e: call   1f63340 <GameCore::AI::BehaviorTree::Manager::~Manager()@plt>
+    0x2b2ee73: mov    rdi,rbx
+    0x2b2ee76: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ee7b: mov    rbx,QWORD PTR [r15+0x6b8]
+    0x2b2ee82: test   rbx,rbx
+    0x2b2ee85: je     2b2ee97
+    0x2b2ee87: mov    rdi,rbx
+    0x2b2ee8a: call   1f02fd0 <GameCore::AI::Control::Manager::~Manager()@plt>
+    0x2b2ee8f: mov    rdi,rbx
+    0x2b2ee92: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ee97: mov    rbx,QWORD PTR [r15+0x6c0]
+    0x2b2ee9e: test   rbx,rbx
+    0x2b2eea1: je     2b2eeb3
+    0x2b2eea3: mov    rdi,rbx
+    0x2b2eea6: call   1f16480 <GameCore::AI::InfluenceMap::~InfluenceMap()@plt>
+    0x2b2eeab: mov    rdi,rbx
+    0x2b2eeae: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2eeb3: lea    rdi,[r15+0x848]
+    0x2b2eeba: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2b2eebf: lea    rdi,[r15+0x830]
+    0x2b2eec6: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2eecb: lea    rdi,[r15+0x820]
+    0x2b2eed2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2eed7: lea    rdi,[r15+0x810]
+    0x2b2eede: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2eee3: lea    rdi,[r15+0x800]
+    0x2b2eeea: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2eeef: lea    rdi,[r15+0x7f0]
+    0x2b2eef6: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2eefb: lea    rdi,[r15+0x7e0]
+    0x2b2ef02: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2ef07: lea    rdi,[r15+0x7d0]
+    0x2b2ef0e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2ef13: lea    rdi,[r15+0x7c0]
+    0x2b2ef1a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2ef1f: lea    rdi,[r15+0x7b0]
+    0x2b2ef26: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2ef2b: mov    rbx,QWORD PTR [r15+0x7a0]
+    0x2b2ef32: mov    QWORD PTR [r15+0x7a0],0x0
+    0x2b2ef3d: test   rbx,rbx
+    0x2b2ef40: je     2b2ef52
+    0x2b2ef42: mov    rdi,rbx
+    0x2b2ef45: call   1eb5fc0 <GameCore::Player::Signals::~Signals()@plt>
+    0x2b2ef4a: mov    rdi,rbx
+    0x2b2ef4d: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2ef52: lea    rdi,[r15+0x640]
+    0x2b2ef59: call   1f09200 <FAutoVariable<bool, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2ef5e: lea    rdi,[r15+0x618]
+    0x2b2ef65: call   1eebeb0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2ef6a: lea    rdi,[r15+0x5e8]
+    0x2b2ef71: call   1ee2850 <FAutoVariable<eastl::vector<GameCore::Player::AdditionalPillaging, eastl::allocator>, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2ef76: lea    rdi,[r15+0x5b8]
+    0x2b2ef7d: call   1ee8d80 <FAutoVariable<eastl::vector<GameCore::Player::ChopFeatureBehavior, eastl::allocator>, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2ef82: lea    rdi,[r15+0x588]
+    0x2b2ef89: call   1e3f1b0 <FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>, &GameCore::Definitions::GetProjectDefinitions, void>, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2ef8e: lea    rdi,[r15+0x520]
+    0x2b2ef95: call   1f098c0 <FAutoVariable<Data::TypedVariantMap, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2ef9a: lea    rdi,[r15+0x4f8]
+    0x2b2efa1: call   1e5e790 <FAutoVariable<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2efa6: lea    rdi,[r15+0x4d0]
+    0x2b2efad: call   1e84050 <FAutoVariable<Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2efb2: lea    rdi,[r15+0x4a8]
+    0x2b2efb9: call   1e46fc0 <FAutoVariable<Types::Vector<GameCore::DiplomaticVisibilityTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2efbe: lea    rdi,[r15+0x480]
+    0x2b2efc5: call   1e1a9d0 <FAutoVariable<Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2efca: lea    rdi,[r15+0x458]
+    0x2b2efd1: call   1eebeb0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2efd6: lea    rdi,[r15+0x430]
+    0x2b2efdd: call   1eebeb0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2efe2: lea    rdi,[r15+0x408]
+    0x2b2efe9: call   1eebeb0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2efee: lea    rdi,[r15+0x3e0]
+    0x2b2eff5: call   1f1b000 <FAutoVariable<Types::Vector<GameCore::RandomEventTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2effa: lea    rdi,[r15+0x3b0]
+    0x2b2f001: call   1e1f110 <FAutoVariable<GameCore::IndexList<GameCore::ImprovementTypes, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>, &GameCore::Definitions::GetImprovementDefinitions, void>, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f006: lea    rdi,[r15+0x388]
+    0x2b2f00d: call   1e59230 <FAutoVariable<Types::Vector<GameCore::ImprovementTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f012: lea    rdi,[r15+0x360]
+    0x2b2f019: call   1e11970 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f01e: lea    rdi,[r15+0x338]
+    0x2b2f025: call   1e11970 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f02a: lea    rdi,[r15+0x310]
+    0x2b2f031: call   1e11970 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f036: lea    rdi,[r15+0x2f8]
+    0x2b2f03d: call   1f5f2a0 <FAutoVariable<GameCore::ProjectTypes, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f042: lea    rdi,[r15+0x2e0]
+    0x2b2f049: call   1eb5300 <FAutoVariable<GameCore::DistrictTypes, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f04e: lea    rdi,[r15+0x2c8]
+    0x2b2f055: call   1f52c80 <FAutoVariable<GameCore::HandicapTypes, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f05a: lea    rdi,[r15+0x2b0]
+    0x2b2f061: call   1f09200 <FAutoVariable<bool, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f066: lea    rdi,[r15+0x298]
+    0x2b2f06d: call   1f09200 <FAutoVariable<bool, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f072: lea    rdi,[r15+0x280]
+    0x2b2f079: call   1f09200 <FAutoVariable<bool, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f07e: lea    rdi,[r15+0x268]
+    0x2b2f085: call   1f09200 <FAutoVariable<bool, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f08a: lea    rdi,[r15+0x250]
+    0x2b2f091: call   1f09200 <FAutoVariable<bool, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f096: lea    rdi,[r15+0x238]
+    0x2b2f09d: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f0a2: lea    rdi,[r15+0x220]
+    0x2b2f0a9: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f0ae: lea    rdi,[r15+0x208]
+    0x2b2f0b5: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f0ba: lea    rdi,[r15+0x1f0]
+    0x2b2f0c1: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f0c6: lea    rdi,[r15+0x1d8]
+    0x2b2f0cd: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f0d2: lea    rdi,[r15+0x1c0]
+    0x2b2f0d9: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f0de: lea    rdi,[r15+0x1a8]
+    0x2b2f0e5: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f0ea: lea    rdi,[r15+0x190]
+    0x2b2f0f1: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f0f6: lea    rdi,[r15+0x178]
+    0x2b2f0fd: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f102: lea    rdi,[r15+0x160]
+    0x2b2f109: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f10e: lea    rdi,[r15+0x148]
+    0x2b2f115: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f11a: lea    rdi,[r15+0x130]
+    0x2b2f121: call   1efa1b0 <FAutoVariable<int, GameCore::Player::Units>::~FAutoVariable()@plt>
+    0x2b2f126: lea    rdi,[r15+0x118]
+    0x2b2f12d: call   1efa1b0 <FAutoVariable<int, GameCore::Player::Units>::~FAutoVariable()@plt>
+    0x2b2f132: lea    rdi,[r15+0x100]
+    0x2b2f139: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f13e: lea    rdi,[r15+0xe8]
+    0x2b2f145: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f14a: lea    rdi,[r15+0xd0]
+    0x2b2f151: call   1f53d70 <FAutoVariable<GameCore::PlayerTypes, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f156: lea    rdi,[r15+0x38]
+    0x2b2f15a: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    0x2b2f15f: mov    rdi,r15
+    0x2b2f162: call   1ea7c60 <GameCore::Player::IInstance::~IInstance()@plt>
+    0x2b2f167: add    rsp,0x20
+    0x2b2f16b: pop    rbx
+    0x2b2f16c: pop    r14
+    0x2b2f16e: pop    r15
+    0x2b2f170: ret
+    0x2b2f171: mov    r14,rax
+    0x2b2f174: lea    rdi,[rsp+0x8]
+    0x2b2f179: call   1e52f60 <GameEffects::Validation::~Validation()@plt>
+    0x2b2f17e: jmp    2b2f185
+    0x2b2f180: jmp    2b2f182
+    0x2b2f182: mov    r14,rax
+    0x2b2f185: lea    rdi,[r15+0x848]
+    0x2b2f18c: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
+    0x2b2f191: lea    rdi,[r15+0x830]
+    0x2b2f198: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2f19d: lea    rdi,[r15+0x820]
+    0x2b2f1a4: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2f1a9: lea    rdi,[r15+0x810]
+    0x2b2f1b0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2f1b5: lea    rdi,[r15+0x800]
+    0x2b2f1bc: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2f1c1: lea    rdi,[r15+0x7f0]
+    0x2b2f1c8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2f1cd: lea    rdi,[r15+0x7e0]
+    0x2b2f1d4: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2f1d9: lea    rdi,[r15+0x7d0]
+    0x2b2f1e0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2f1e5: lea    rdi,[r15+0x7c0]
+    0x2b2f1ec: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2f1f1: lea    rdi,[r15+0x7b0]
+    0x2b2f1f8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2b2f1fd: mov    rbx,QWORD PTR [r15+0x7a0]
+    0x2b2f204: mov    QWORD PTR [r15+0x7a0],0x0
+    0x2b2f20f: test   rbx,rbx
+    0x2b2f212: je     2b2f224
+    0x2b2f214: mov    rdi,rbx
+    0x2b2f217: call   1eb5fc0 <GameCore::Player::Signals::~Signals()@plt>
+    0x2b2f21c: mov    rdi,rbx
+    0x2b2f21f: call   1e79f60 <operator delete(void*)@plt>
+    0x2b2f224: lea    rdi,[r15+0x640]
+    0x2b2f22b: call   1f09200 <FAutoVariable<bool, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f230: lea    rdi,[r15+0x618]
+    0x2b2f237: call   1eebeb0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f23c: lea    rdi,[r15+0x5e8]
+    0x2b2f243: call   1ee2850 <FAutoVariable<eastl::vector<GameCore::Player::AdditionalPillaging, eastl::allocator>, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f248: lea    rdi,[r15+0x5b8]
+    0x2b2f24f: call   1ee8d80 <FAutoVariable<eastl::vector<GameCore::Player::ChopFeatureBehavior, eastl::allocator>, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f254: lea    rdi,[r15+0x588]
+    0x2b2f25b: call   1e3f1b0 <FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Project>, &GameCore::Definitions::GetProjectDefinitions, void>, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f260: lea    rdi,[r15+0x520]
+    0x2b2f267: call   1f098c0 <FAutoVariable<Data::TypedVariantMap, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f26c: lea    rdi,[r15+0x4f8]
+    0x2b2f273: call   1e5e790 <FAutoVariable<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f278: lea    rdi,[r15+0x4d0]
+    0x2b2f27f: call   1e84050 <FAutoVariable<Types::Vector<GameCore::UnitPromotionClassTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f284: lea    rdi,[r15+0x4a8]
+    0x2b2f28b: call   1e46fc0 <FAutoVariable<Types::Vector<GameCore::DiplomaticVisibilityTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f290: lea    rdi,[r15+0x480]
+    0x2b2f297: call   1e1a9d0 <FAutoVariable<Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f29c: lea    rdi,[r15+0x458]
+    0x2b2f2a3: call   1eebeb0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f2a8: lea    rdi,[r15+0x430]
+    0x2b2f2af: call   1eebeb0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f2b4: lea    rdi,[r15+0x408]
+    0x2b2f2bb: call   1eebeb0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f2c0: lea    rdi,[r15+0x3e0]
+    0x2b2f2c7: call   1f1b000 <FAutoVariable<Types::Vector<GameCore::RandomEventTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f2cc: lea    rdi,[r15+0x3b0]
+    0x2b2f2d3: call   1e1f110 <FAutoVariable<GameCore::IndexList<GameCore::ImprovementTypes, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>, &GameCore::Definitions::GetImprovementDefinitions, void>, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f2d8: lea    rdi,[r15+0x388]
+    0x2b2f2df: call   1e59230 <FAutoVariable<Types::Vector<GameCore::ImprovementTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f2e4: lea    rdi,[r15+0x360]
+    0x2b2f2eb: call   1e11970 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f2f0: lea    rdi,[r15+0x338]
+    0x2b2f2f7: call   1e11970 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f2fc: lea    rdi,[r15+0x310]
+    0x2b2f303: call   1e11970 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f308: lea    rdi,[r15+0x2f8]
+    0x2b2f30f: call   1f5f2a0 <FAutoVariable<GameCore::ProjectTypes, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f314: lea    rdi,[r15+0x2e0]
+    0x2b2f31b: call   1eb5300 <FAutoVariable<GameCore::DistrictTypes, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f320: lea    rdi,[r15+0x2c8]
+    0x2b2f327: call   1f52c80 <FAutoVariable<GameCore::HandicapTypes, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f32c: lea    rdi,[r15+0x2b0]
+    0x2b2f333: call   1f09200 <FAutoVariable<bool, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f338: lea    rdi,[r15+0x298]
+    0x2b2f33f: call   1f09200 <FAutoVariable<bool, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f344: lea    rdi,[r15+0x280]
+    0x2b2f34b: call   1f09200 <FAutoVariable<bool, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f350: lea    rdi,[r15+0x268]
+    0x2b2f357: call   1f09200 <FAutoVariable<bool, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f35c: lea    rdi,[r15+0x250]
+    0x2b2f363: call   1f09200 <FAutoVariable<bool, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f368: lea    rdi,[r15+0x238]
+    0x2b2f36f: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f374: lea    rdi,[r15+0x220]
+    0x2b2f37b: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f380: lea    rdi,[r15+0x208]
+    0x2b2f387: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f38c: lea    rdi,[r15+0x1f0]
+    0x2b2f393: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f398: lea    rdi,[r15+0x1d8]
+    0x2b2f39f: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f3a4: lea    rdi,[r15+0x1c0]
+    0x2b2f3ab: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f3b0: lea    rdi,[r15+0x1a8]
+    0x2b2f3b7: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f3bc: lea    rdi,[r15+0x190]
+    0x2b2f3c3: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f3c8: lea    rdi,[r15+0x178]
+    0x2b2f3cf: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f3d4: lea    rdi,[r15+0x160]
+    0x2b2f3db: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f3e0: lea    rdi,[r15+0x148]
+    0x2b2f3e7: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f3ec: lea    rdi,[r15+0x130]
+    0x2b2f3f3: call   1efa1b0 <FAutoVariable<int, GameCore::Player::Units>::~FAutoVariable()@plt>
+    0x2b2f3f8: lea    rdi,[r15+0x118]
+    0x2b2f3ff: call   1efa1b0 <FAutoVariable<int, GameCore::Player::Units>::~FAutoVariable()@plt>
+    0x2b2f404: lea    rdi,[r15+0x100]
+    0x2b2f40b: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f410: lea    rdi,[r15+0xe8]
+    0x2b2f417: call   1e06c00 <FAutoVariable<int, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f41c: lea    rdi,[r15+0xd0]
+    0x2b2f423: call   1f53d70 <FAutoVariable<GameCore::PlayerTypes, GameCore::Player::Instance>::~FAutoVariable()@plt>
+    0x2b2f428: lea    rdi,[r15+0x38]
+    0x2b2f42c: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    0x2b2f431: mov    rdi,r15
+    0x2b2f434: call   1ea7c60 <GameCore::Player::IInstance::~IInstance()@plt>
+    0x2b2f439: mov    rdi,r14
+    0x2b2f43c: call   1fcd1f0 <__clang_call_terminate>
+    */
     SetModifierObject(nullptr);
+    // Construct installs the owned city manager last. A default slot and
+    // the moved-from staging object have no host manager bindings.
+    const bool bound = game && owned_city_ai;
+    if (bound) {
+        if (culture_ai && culture_ai->boundTo(*this)) culture_ai->Uninitialize();
+        if (m_pkDiplomaticAi && GetDiplomaticAI().GetPlayer() == this) GetDiplomaticAI().Uninitialize();
+        // Economic lives in the city manager here. A roster provider may
+        // release its borrowed city manager in the cities callback.
+        if (auto* city = GetCityManager(); city && city != owned_city_ai.get()) {
+            city->economy.Uninitialize();
+            city->Uninitialize();
+        }
+        if (auto* ai = AI::Governors::Find(*this); ai && ai->boundTo(*this)) ai->Uninitialize();
+        if (grand_strategic_ai && grand_strategic_ai->boundTo(*this)) GetGrandStrategicAI().Uninitialize();
+        if (m_pkHomelandAI && m_pkHomelandAI->boundTo(*this)) GetHomelandAI().Uninitialize();
+        if (research_ai) research_ai->Uninitialize();
+        if (m_pkTacticalAI && m_pkTacticalAI->boundTo(*this)) GetTacticalAI().Uninitialize();
+        if (external_targets && external_targets->boundTo(*this)) external_targets->Uninitialize();
+        if (unit_planning) unit_planning->Uninitialize();
+        if (influence_map && influence_map->boundTo(*this)) influence_map->Uninitialize();
+    }
     for (Simulation::Initialization::Kind kind : Simulation::Initialization::manager_order) {
         if (kind == Simulation::Initialization::Kind::events) {
-            if (events.use_count() > 1) events->Uninitialize(true);
+            if (events && events.use_count() > 1) {
+                events->Uninitialize(true);
+                events->owner = nullptr;
+            }
             events.reset();
         } else if (kind == Simulation::Initialization::Kind::wmds) {
             owned_wmds.reset();
             m_pkWMDs = nullptr;
-        } else {
+        } else if (bound) {
             if (kind == Simulation::Initialization::Kind::units) {
                 if (auto* units = Simulation::Initialization::units_for(*this)) units->Destroy();
                 else if (auto* state = Simulation::Initialization::grant_state(*this)) state->ReleaseUnitSlots();
             }
-            if (game && game->player_lifecycle.destroy) game->player_lifecycle.destroy(kind, *this);
+            if (game->player_lifecycle.destroy) game->player_lifecycle.destroy(kind, *this);
         }
     }
-    owned_city_ai.reset();
-    m_pkCityAIManager = nullptr;
-    auto* manager = game && game->components ? game->components->ActiveManager() : nullptr;
-    const auto slot = id;
-    *this = {};
-    if (manager) manager->roster.at(slot).Clear();
+    if (owned_city_ai) {
+        owned_city_ai->economy.Uninitialize();
+        owned_city_ai->Uninitialize();
+        owned_city_ai.reset();
+        m_pkCityAIManager = nullptr;
+    }
+    owned_governors_ai.reset();
+    player_signals.reset();
+
+    // Registered components belong only to the published slot. A standalone
+    // instance constructed with the same ID must leave that slot intact.
+    if (bound && game->components && game->GetPlayer(id) == this)
+        if (auto* manager = game->components->ActiveManager())
+            manager->roster.at(id).Clear();
 }
 
 } // namespace GameCore::Player
@@ -2117,17 +2702,6 @@ NameManager& Instance::EditNameManager() {
     if (!state || !state->name_manager) throw std::logic_error("unbound player name manager");
     return *state->name_manager;
 }
-
-// Linux XP2 RVA 0x2b2f4a0
-Instance::~Instance() = default;
-    /* XP2 assembly
-    0x2b2f4a0: push   rbx
-    0x2b2f4a1: mov    rbx,rdi
-    0x2b2f4a4: call   1fa05a0 <GameCore::Player::Instance::~Instance()@plt>
-    0x2b2f4a9: mov    rdi,rbx
-    0x2b2f4ac: pop    rbx
-    0x2b2f4ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
 
 // XP2 pending 0x2b312f0
 bool Instance::RestoreVisualState() {

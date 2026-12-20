@@ -71,6 +71,14 @@ PlayerStorageView::PlayerStorageView(Initializer* owner) {
 }
 
 PlayerStorageView::~PlayerStorageView() {
+    // An external registry can retain the slots after this initializer and
+    // its borrowed manager bindings have gone away.
+    auto detach = [](GameCore::Player::Instance& player) {
+        if (player.events) player.events->Uninitialize(true);
+        player.game = nullptr;
+    };
+    for (auto& player : storage->players) detach(player);
+    detach(storage->scratch);
     storage->view = nullptr;
 }
 
