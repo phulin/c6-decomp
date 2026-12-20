@@ -19,6 +19,7 @@
 #include <cmath>
 #include <limits>
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 namespace Simulation::Eras {
@@ -1874,91 +1875,16 @@ AutoVariableString Eras::PlayerChoices::toString() const {
     ::xp2::unimplemented(0x29945c0);
 }
 
-// XP2 pending 0x2994290
+// Linux XP2 RVA 0x2994290
 String::Basic Eras::PlayerScores::GetLogString() const {
-    /* XP2 assembly
-    0x2994290: push   rbp
-    0x2994291: push   r15
-    0x2994293: push   r14
-    0x2994295: push   r13
-    0x2994297: push   r12
-    0x2994299: push   rbx
-    0x299429a: sub    rsp,0x18
-    0x299429e: mov    r12,rsi
-    0x29942a1: mov    r14,rdi
-    0x29942a4: mov    rdi,r12
-    0x29942a7: call   1ed8bc0 <eastl::vector<int, eastl::allocator>::size() const@plt>
-    0x29942ac: cmp    eax,0x16
-    0x29942af: jne    299436d
-    0x29942b5: lea    rbx,[rip+0x468a96]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x29942bc: lea    rdi,[rsp+0x10]
-    0x29942c1: mov    rsi,rbx
-    0x29942c4: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x29942c9: lea    rdi,[rsp+0x8]
-    0x29942ce: mov    rsi,rbx
-    0x29942d1: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x29942d6: lea    r15,[rip+0x5a2916]        # 2f36bf3 <typeinfo name for GameCore::Game::Climate::Manager::FindRequiredTilesAroundPlot(GameCore::Map::Plot::Instance const*, unsigned int, std::__1::function<bool (GameCore::Map::Plot::Instance const*)>, eastl::vector<int, eastl::allocator>&) const::$_7+0x3b3>
-    0x29942dd: lea    rbx,[rsp+0x8]
-    0x29942e2: lea    r13,[rsp+0x10]
-    0x29942e7: xor    ebp,ebp
-    0x29942e9: nop    DWORD PTR [rax+0x0]
-    0x29942f0: mov    rdi,r12
-    0x29942f3: mov    esi,ebp
-    0x29942f5: call   1ec5cc0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int) const@plt>
-    0x29942fa: mov    edx,DWORD PTR [rax]
-    0x29942fc: xor    eax,eax
-    0x29942fe: mov    rdi,rbx
-    0x2994301: mov    rsi,r15
-    0x2994304: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x2994309: mov    rdi,r13
-    0x299430c: mov    rsi,rbx
-    0x299430f: call   1eae310 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const& String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=<Platform::StaticHeapAllocator<5, 0> >(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2994314: add    ebp,0x1
-    0x2994317: cmp    ebp,0x16
-    0x299431a: jb     29942f0
-    0x299431c: mov    rdi,r12
-    0x299431f: call   1ee2fc0 <GameCore::Game::Eras::PlayerScores::GetTotalScore() const@plt>
-    0x2994324: mov    ecx,eax
-    0x2994326: lea    rsi,[rip+0x5a026f]        # 2f3459c <typeinfo name for GameCore::Emergency::Manager::CheckNewReligiousGoal(GameCore::Definition::EmergencyAlliance const* const&, unsigned int)::$_48+0x2dc>
-    0x299432d: lea    rdi,[rsp+0x8]
-    0x2994332: xor    eax,eax
-    0x2994334: mov    edx,ecx
-    0x2994336: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x299433b: lea    rdi,[rsp+0x10]
-    0x2994340: lea    rsi,[rsp+0x8]
-    0x2994345: call   1eae310 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const& String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=<Platform::StaticHeapAllocator<5, 0> >(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x299434a: lea    rsi,[rsp+0x10]
-    0x299434f: mov    rdi,r14
-    0x2994352: call   1ebedb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    0x2994357: lea    rdi,[rsp+0x8]
-    0x299435c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2994361: lea    rdi,[rsp+0x10]
-    0x2994366: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x299436b: jmp    299437c
-    0x299436d: lea    rsi,[rip+0x4689de]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x2994374: mov    rdi,r14
-    0x2994377: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x299437c: mov    rax,r14
-    0x299437f: add    rsp,0x18
-    0x2994383: pop    rbx
-    0x2994384: pop    r12
-    0x2994386: pop    r13
-    0x2994388: pop    r14
-    0x299438a: pop    r15
-    0x299438c: pop    rbp
-    0x299438d: ret
-    0x299438e: jmp    2994395
-    0x2994390: mov    rbx,rax
-    0x2994393: jmp    29943a2
-    0x2994395: mov    rbx,rax
-    0x2994398: lea    rdi,[rsp+0x8]
-    0x299439d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29943a2: lea    rdi,[rsp+0x10]
-    0x29943a7: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x29943ac: mov    rdi,rbx
-    0x29943af: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2994290);
+    if (vEraScores.size() != 22) return String::Basic("");
+    std::string result;
+    for (std::size_t i = 0; i < 22; ++i) {
+        result += std::to_string(vEraScores[i]);
+        result += ", ";
+    }
+    result += std::to_string(GetTotalScore());
+    return String::Basic(result.c_str());
 }
 
 // XP2 pending 0x29943c0

@@ -441,6 +441,11 @@ if(C6_CHECKS)
     c6_check(tribe_conversion GameCore/Barbarian/Conversion)
     c6_check(tribe_lifecycle GameCore/Barbarian/Instance)
     c6_check(turn GameCore/Player/Processor)
+    target_sources(check_turn PRIVATE
+        tests/GameCore/Game/Functions.cpp
+        tests/GameCore/Messages/Functions.cpp
+        tests/GameCore/Rules/Cities/Functions.cpp
+        tests/GameCore/Rules/Players/Shared/Instance.cpp)
     c6_check(unit_activation GameCore/Unit/Activation)
     c6_check(unit_commands GameCore/Unit/Commands/Handlers)
     c6_check(unit_lifetime GameCore/Unit/Manager)

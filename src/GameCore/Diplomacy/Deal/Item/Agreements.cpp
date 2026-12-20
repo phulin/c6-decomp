@@ -12,8 +12,13 @@
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Types/Functions.hpp"
 
 #include <algorithm>
+#include <cstring>
 #include <stdexcept>
 
 namespace GameCore::Player {
@@ -777,33 +782,23 @@ const char * Agreements::GetSubTypeID(char * pszBuffer, size_t uiBufferSize) con
     ::xp2::unimplemented(0x2c6d1b0);
 }
 
-// XP2 pending 0x2c6d1f0
-const char * Agreements::GetSubTypeNameID(char * pszBuffer, size_t uiBufferSize) const {
-    /* XP2 assembly
-    0x2c6d1f0: push   r14
-    0x2c6d1f2: push   rbx
-    0x2c6d1f3: push   rax
-    0x2c6d1f4: mov    r14,rdx
-    0x2c6d1f7: mov    rbx,rsi
-    0x2c6d1fa: test   rbx,rbx
-    0x2c6d1fd: je     2c6d221
-    0x2c6d1ff: mov    BYTE PTR [rbx],0x0
-    0x2c6d202: call   1eecb90 <GameCore::Diplomacy::Deal::Item::Agreements::GetAgreementType() const@plt>
-    0x2c6d207: mov    edi,eax
-    0x2c6d209: call   1f91f90 <GameCore::Types::GetDisplayName(GameCore::AI::DiplomaticActions)@plt>
-    0x2c6d20e: test   rax,rax
-    0x2c6d211: je     2c6d221
-    0x2c6d213: mov    rdi,rbx
-    0x2c6d216: mov    rsi,r14
-    0x2c6d219: mov    rdx,rax
-    0x2c6d21c: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
-    0x2c6d221: mov    rax,rbx
-    0x2c6d224: add    rsp,0x8
-    0x2c6d228: pop    rbx
-    0x2c6d229: pop    r14
-    0x2c6d22b: ret
-    */
-    ::xp2::unimplemented(0x2c6d1f0);
+// Linux XP2 RVA 0x2c6d1f0
+const char* Agreements::GetSubTypeNameID(char* pszBuffer, size_t uiBufferSize) const {
+    if (pszBuffer && uiBufferSize) {
+        *pszBuffer = '\0';
+        if (GameCore::Context::Globals::GetContext()) {
+            if (const auto* definitions = GameCore::Context::Globals::GetDefinitions()) {
+                if (const char* name = GameCore::Types::GetTypeDisplayNameT(
+                        definitions->GetDiplomaticActionDefinitions(),
+                        static_cast<GameCore::AI::DiplomaticActions>(GetAgreementType()))) {
+                    const std::size_t length = std::min(std::strlen(name), uiBufferSize - 1);
+                    std::memcpy(pszBuffer, name, length);
+                    pszBuffer[length] = '\0';
+                }
+            }
+        }
+    }
+    return pszBuffer;
 }
 
 // XP2 pending 0x2c6d230

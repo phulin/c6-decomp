@@ -172,7 +172,6 @@ struct Eras final : GameCore::Game::Component::IInstance {
         PlayerScores();
         void Reset();
         [[nodiscard]] int GetTotalScore() const;
-        // XP2 declaration 0x2994290
         String::Basic GetLogString() const;
         // XP2 declaration 0x29943c0
         AutoVariableString toString() const;

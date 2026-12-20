@@ -1,3 +1,5 @@
+#include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/City/Districts/Production.hpp"
@@ -342,7 +344,34 @@ void unit_state() {
           state.GetOperationEndDestination() == here && state.IsEscapingSpy() && state.GetEscapeRoute() == 4 &&
           state.GetStolenBoost() == 92 && state.GetStolenGreatWork() == 1 && state.GetSiphonedGold() == 60,
           "live operation and loot");
+    const auto gold = state.GetLootName();
+    check(std::string_view(gold.base.buffer.get(), gold.base.length) == "LOC_ESPIONAGEOVERVIEW_MISSIONOUTCOME_GOLD" &&
+          gold.arguments.size() == 1 && gold.arguments[0].integer == 60, "gold precedes other loot");
+    {
+        Test::DefinitionContext host;
+        auto& repo = host.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+        auto tech = std::make_unique<GameCore::Definition::Technology>();
+        tech->name = "LOC_TECH";
+        const_cast<GameCore::Definition::TechnologyCollection&>(repo->GetTechnologyDefinitions()).push_back(std::move(tech));
+        auto work = std::make_unique<GameCore::Definition::GreatWork>();
+        work->m_Name = "LOC_ART";
+        const_cast<GameCore::Definition::GreatWorkCollection&>(repo->GetGreatWorkDefinitions()).push_back(std::move(work));
+        state.ChangeSiphonedGold(-60);
+        state.SetStolenBoost(0);
+        state.SetStolenGreatWork(0);
+        const auto boost = state.GetLootName();
+        check(std::string_view(boost.base.buffer.get(), boost.base.length) == "LOC_ESPIONAGE_ESCAPE_BOOST_LOOT" &&
+              boost.arguments.size() == 1 && boost.arguments.front().kind == 5 &&
+              std::string_view(boost.arguments.front().text->base.buffer.get()) == "LOC_TECH",
+              "technology precedes Great Work");
+        state.SetStolenBoost(-1);
+        const auto art = state.GetLootName();
+        check(std::string_view(art.base.buffer.get(), art.base.length) == "LOC_ART", "stolen work definition name");
+    }
     f.missions.ResetSpyData(f.actor);
+    const auto empty = state.GetLootName();
+    check(std::string_view(empty.base.buffer.get(), empty.base.length) == "LOC_ESPIONAGE_NO_LOOT" &&
+          !state.GetPursuingSpyName(f.missions).base.length, "empty loot and no guard");
     check(f.operations.espionage_operation == -1 && !state.GetOperationEndTurn() &&
           state.GetOperationEndDestination() == invalid && !state.IsEscapingSpy() &&
           state.GetEscapeRoute() == -1 && state.GetStolenBoost() == -1 && state.GetStolenGreatWork() == -1 &&
@@ -2876,6 +2905,17 @@ void counterspies() {
     check(w.GetPromotionGlobalOffenseBonus(0) == 5 && w.GetPromotionGlobalDefenseBonus(0) == 2 &&
           w.GetCounterSpy(away) == &state && w.ComputeNeededDieRoll(steal, f.actor, &state, away) == 20,
           "nearby guard level, promotion and operation defense");
+    {
+        auto unit = std::make_unique<GameCore::Definition::Unit>();
+        unit->SetName("LOC_GUARD");
+        const_cast<GameCore::Definition::UnitCollection&>(
+            live.catalog.context.m_pkDefinitions->GetUnitDefinitions()).push_back(std::move(unit));
+        const auto previous = std::exchange(f.operations.location, away);
+        const auto name = f.state.GetPursuingSpyName(w);
+        check(std::string_view(name.base.buffer.get(), name.base.length) == "LOC_GUARD",
+              "pursuing spy uses guard unit name");
+        f.operations.location = previous;
+    }
     guard.operations.location = {9,6};
     auto& remote = f.yields.plots.at(f.map.GetPlotIndex(guard.operations.location));
     remote.owner = 0;
@@ -3411,8 +3451,6 @@ int main() {
 
 // XP2 test 0x26ae230 Instance::Instance
 
-// XP2 test 0x2c16490 Espionage::GetLootName
-// XP2 test 0x2c16600 Espionage::GetPursuingSpyName
 // XP2 test 0x2c16680 Espionage::toString
 
 // XP2 test 0x2dadb20 SpyBaseHandler::~SpyBaseHandler

@@ -36,6 +36,15 @@ void check(bool ok, const char* reason) {
 
 using Fixture = Simulation::Test::ErasFixture;
 
+void TestScoreLog() {
+    World::PlayerScores scores;
+    scores.vEraScores[0] = -3;
+    scores.vEraScores[21] = 7;
+    check(scores.GetLogString() == "-3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 4", "signed score entries and total");
+    scores.vEraScores.pop_back();
+    check(scores.GetLogString() == "", "incomplete score vector");
+}
+
 void TestEraCache() {
     using Cache = GameCore::Cache::Game::Eras;
     using Player = GameCore::PlayerTypes;
@@ -980,6 +989,7 @@ void TestTransition() {
 int main() {
     try {
         TestConstruction();
+        TestScoreLog();
         TestEraCache();
         TestEmergencyGold();
         TestScoreSignals();
@@ -1005,7 +1015,6 @@ int main() {
 // XP2 test 0x299a620 Eras::LogGoldenAgesAndDarkAges
 // XP2 test 0x299ab90 Eras::LogPrideMoment
 // XP2 test 0x29945c0 PlayerChoices::toString
-// XP2 test 0x2994290 PlayerScores::GetLogString
 // XP2 test 0x29943c0 PlayerScores::toString
 // XP2 test 0x2994840 PlayerThresholds::toString
 

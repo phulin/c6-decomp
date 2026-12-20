@@ -153,7 +153,6 @@ private:
 public:
     // XP2 declaration 0x26ae6b0
     static void Construct();
-    // XP2 declaration 0x26ae740
     const char * GetAgendaName(const char * szAgendaModifierID);
 };
 

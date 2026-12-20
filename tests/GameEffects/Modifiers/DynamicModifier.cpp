@@ -372,6 +372,26 @@ void nested_refresh() {
 }
 } // namespace
 
+void component_lifetimes() {
+    using namespace GameEffects;
+    std::weak_ptr<GameEffects::Objects::ModifierObject> borrowed;
+    {
+        std::unique_ptr<GameEffects::Collections::SimpleCollection> collection = std::make_unique<GameEffects::Collections::Owner>();
+        auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(41);
+        borrowed = owner;
+        check(!collection->GetOwner() && collection->Initialize(owner), "owner collection construction");
+        owner.reset();
+        check(!borrowed.expired(), "collection retains owner");
+    }
+    check(borrowed.expired(), "virtual collection destruction releases owner");
+    std::unique_ptr<IModifierDefinition> definition = std::make_unique<SimpleModifierDefinition>();
+    check(definition->GetId().empty(), "empty definition before virtual deletion");
+    definition.reset();
+    std::unique_ptr<GameEffects::Objects::ModifierObject> object = std::make_unique<GameEffects::Objects::ModifierObject>();
+    object->MarkAsOwner(3);
+    object.reset();
+}
+
 void owner_defaults() {
     using namespace Simulation::Modifiers;
     unsigned long seed = 42;
@@ -482,8 +502,29 @@ void archive_lifetime() {
     check(held && held->shared_from_this() == held && held->IsActivated(), "factory establishes shared ownership");
     auto header = held->GetAutoArchive().getHeader();
     auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &game);
+    {
+        auto& source = held->GetAutoArchive();
+        FAutoArchive::DeltaVariable delta(source, source.variables.front());
+        const auto id = held->GetInstanceId();
+        const auto subjects = held->GetSubjects();
+        const auto tracked = held->GetTrackedObjects();
+        const auto ignored = held->GetIgnoredObjects();
+        const bool was_active = held->WasActivated();
+        std::weak_ptr<GameEffects::IModifier> original = held;
+        held.reset();
+        GameEffects::ModifierSystem::DynamicModifierDesynced(&delta);
+        held = system.GetModifier(id);
+        check(original.expired() && held && held->GetDefinition() == f.d &&
+              held->GetOwner() == f.owner && held->GetSubjects() == subjects &&
+              held->GetTrackedObjects() == tracked && held->GetIgnoredObjects() == ignored &&
+              held->IsActivated() && held->WasActivated() == was_active,
+              "desync replaces the instance with its saved state");
+    }
     const bool removed = GameEffects::ModifierSystem::DestroyDynamicModifier(header);
     const bool again = GameEffects::ModifierSystem::DestroyDynamicModifier(header);
+    auto& stale = held->GetAutoArchive();
+    FAutoArchive::DeltaVariable missing(stale, stale.variables.front());
+    GameEffects::ModifierSystem::DynamicModifierDesynced(&missing);
     GameCore::Context::Globals::ms_pkCurrentGame = previous;
     check(removed && !again && !system.GetModifier(held->GetInstanceId()) && held->IsActivated() &&
           !f.owner->GetOwnedModifiers().empty(), "archive removal disables and unlinks a retained modifier");
@@ -550,6 +591,7 @@ void system_lifetime() {
 int main() {
     owner_defaults();
     try {
+        component_lifetimes();
         archive_lifetime();
         system_lifetime();
         records();
@@ -566,17 +608,12 @@ int main() {
     }
 }
 
-// XP2 test 0x24309c0 Owner::~Owner
-// XP2 test 0x243e8c0 Owner::Owner
 
 // XP2 test 0x2327210 SimpleCollection::PushTextArguments
-// XP2 test 0x24309e0 SimpleCollection::~SimpleCollection
-// XP2 test 0x2430a20 SimpleCollection::~SimpleCollection
 
 // XP2 test 0x23280c0 DynamicModifierFactory::ExtendArguments
 
 // XP2 test 0x232ffd0 ModifierSystem::CreateDynamicModifier
-// XP2 test 0x23307d0 ModifierSystem::DynamicModifierDesynced
 
 // XP2 test 0x2333060 DynamicModifier::ToString
 // XP2 test 0x2334270 DynamicModifier::PushTextArguments
@@ -590,9 +627,4 @@ int main() {
 // XP2 test 0x2331900 DynamicModifierComparator::operator()
 // XP2 test 0x2331910 DynamicModifierComparator::operator()
 
-// XP2 test 0x23358c0 ModifierObject::~ModifierObject
-// XP2 test 0x2335910 ModifierObject::~ModifierObject
 // XP2 test 0x2336110 LookupKeyHasher::operator()
-
-// XP2 test 0x2430c20 SimpleModifierDefinition::~SimpleModifierDefinition
-// XP2 test 0x2430c60 SimpleModifierDefinition::~SimpleModifierDefinition

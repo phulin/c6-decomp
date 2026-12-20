@@ -1,3 +1,4 @@
+#include "DefinitionContext.hpp"
 #include "GameComponentFixture.hpp"
 #include "GameCore/Diplomacy/Deal/Item/TermSetup.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
@@ -4259,6 +4260,22 @@ void test_phase_catalog() {
     check(later.GetActiveSegmentTypeHash() == 13 && later.GetTurnPhaseTypeHash() == 4 &&
           later.GetTurnModeHash() == GameCore::Definition::TurnPhase::dynamic && later.GetPhaseOrder() == 1 &&
           later.GetActiveSegment() == &*later.segment, "phase fields");
+    {
+        Simulation::Test::DefinitionContext host;
+        Simulation::Components::Context parent;
+        Simulation::Components::Game game(parent, {}, host.config, host.map, host);
+        game.components = &game;
+        auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &game);
+        auto& processor = game.state->processor;
+        processor.InitializeTurnPhaseData(rows, 4);
+        check(!processor.GetPhaseSound(), "no current phase sound");
+        processor.phase = 1;
+        check(!processor.GetPhaseSound(), "no segment sound");
+        processor.phase = 2;
+        processor.phases[2].segment->SetSound("turn-start");
+        check(std::string_view(processor.GetPhaseSound()) == "turn-start", "active turn sound");
+        GameCore::Context::Globals::ms_pkCurrentGame = previous;
+    }
     s.InitializeTurnPhaseData(rows, 4);
     check(s.phases.size() == 3 && s.phases[0] == earlier && s.phases[2] == later &&
           !s.GetPhaseName() && s.IsCurrentTurnSegment(UINT32_MAX), "selection and signed sort");
@@ -4916,6 +4933,11 @@ void trace_handoffs(std::ostream& trace, bool restore, std::ostream* settled = n
 
 } // namespace
 
+void TestGetSlotTypeName();
+void TestGetCivicsCommandName();
+void TestAgendaName();
+void TestWonderNotifications();
+
 int main(int argc, char** argv) {
     try {
         if (argc == 2 && std::string_view(argv[1]) == "--trace") {
@@ -5002,6 +5024,10 @@ int main(int argc, char** argv) {
         test_phase_automation_and_upkeep();
         test_bound_emergency();
         test_bound_congress();
+        TestGetSlotTypeName();
+        TestGetCivicsCommandName();
+        TestAgendaName();
+        TestWonderNotifications();
         test_phase_catalog();
         test_phase_definitions();
         test_phase_activation();
@@ -5032,4 +5058,3 @@ int main(int argc, char** argv) {
 // XP2 test 0x2d28490 PlayerTurnUnready::DebugPrintBody
 
 // XP2 test 0x2a54850 Processor::Uninitialize
-// XP2 test 0x2a55340 Processor::GetPhaseSound

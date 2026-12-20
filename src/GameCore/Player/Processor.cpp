@@ -52,6 +52,8 @@
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 
 #include "GameCore/Game/Religion.hpp"
 #include <algorithm>
@@ -2999,25 +3001,13 @@ void Processor::Uninitialize() {
     ::xp2::unimplemented(0x2a54850);
 }
 
-// XP2 pending 0x2a55340
-const char * Processor::GetPhaseSound() {
-    /* XP2 assembly
-    0x2a55340: push   rax
-    0x2a55341: call   1f26780 <GameCore::Phase::Processor::GetCurrentPhaseDefinition()@plt>
-    0x2a55346: test   rax,rax
-    0x2a55349: je     2a55361
-    0x2a5534b: mov    rdi,rax
-    0x2a5534e: call   1f2dc70 <GameCore::Definition::TurnPhase::GetActiveSegment() const@plt>
-    0x2a55353: test   rax,rax
-    0x2a55356: je     2a55361
-    0x2a55358: mov    rdi,rax
-    0x2a5535b: pop    rax
-    0x2a5535c: jmp    1e0d3d0 <GameCore::Definition::TurnSegment::GetSound() const@plt>
-    0x2a55361: xor    eax,eax
-    0x2a55363: pop    rcx
-    0x2a55364: ret
-    */
-    ::xp2::unimplemented(0x2a55340);
+// Linux XP2 RVA 0x2a55340
+const char* Processor::GetPhaseSound() {
+    auto* game = GameCore::Context::Globals::GetGame();
+    if (!game || !game->components || !game->components->state) return nullptr;
+    const auto* phaseDef = game->components->state->processor.GetCurrentPhaseDefinition();
+    const auto* segment = phaseDef ? phaseDef->GetActiveSegment() : nullptr;
+    return segment ? segment->GetSound() : nullptr;
 }
 
 // Linux XP2 RVA 0x2a553d0

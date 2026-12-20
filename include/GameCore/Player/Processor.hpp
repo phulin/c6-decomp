@@ -615,7 +615,6 @@ private:
 public:
     // XP2 declaration 0x2a54850
     static void Uninitialize();
-    // XP2 declaration 0x2a55340
     static const char * GetPhaseSound();
     [[nodiscard]] const char* GetCurrentTurnSegmentName() const;
 };

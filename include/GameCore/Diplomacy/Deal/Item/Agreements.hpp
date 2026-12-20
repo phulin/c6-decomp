@@ -100,7 +100,6 @@ public:
     const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
     // XP2 declaration 0x2c6d1b0
     const char * GetSubTypeID(char * pszBuffer, size_t uiBufferSize) const;
-    // XP2 declaration 0x2c6d1f0
     const char * GetSubTypeNameID(char * pszBuffer, size_t uiBufferSize) const;
     // XP2 declaration 0x2c6d230
     const char * GetValueTypeID(char * pszBuffer, size_t uiBufferSize);
