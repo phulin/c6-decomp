@@ -1,4 +1,5 @@
 #include "GameCore/Map/Feature/Manager.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Feature.hpp"

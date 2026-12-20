@@ -1,4 +1,5 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "FAutoVariableAccess.inl"
 #include "AutoVariableString.hpp"
 #include "FAutoVariableBase.hpp"
 #include "GameCore/AI/ValueManager.hpp"

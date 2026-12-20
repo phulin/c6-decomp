@@ -1,4 +1,5 @@
 #include "GameCore/Unit/CInstance.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Definition/Unit.hpp"
 
 namespace GameCore::Unit {

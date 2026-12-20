@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Hero.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 
