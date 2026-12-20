@@ -25,7 +25,16 @@ Localization::String MakeLabel(std::string_view text) {
 
 namespace Localization {
 String Lookup(const char* text) {
-    return MakeLabel(text);
+    return MakeLabel(text ? text : "");
+}
+
+String& operator<<(String& label, const char* value) {
+    auto text = std::make_shared<String>(Lookup(value));
+    auto& arg = label.arguments.emplace_back();
+    arg.kind = 5;
+    arg.text = std::move(text);
+    label.composed = {};
+    return label;
 }
 
 String& operator<<(String& label, int value) {

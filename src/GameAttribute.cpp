@@ -46,6 +46,34 @@ FixedPointT<8> TrackedValue::DeleteSteps(TrackedValueId id, bool recursive) {
     return removed;
 }
 
+// Linux XP2 RVA 0x2126b20
+void TrackedValue::AddStep(FixedPointT<8> value, const char* key) {
+    AddStep(TrackedValue(false, value), 0, 0, key);
+}
+
+// Linux XP2 RVA 0x289c070
+void TrackedValue::AddStep(TrackedValue&& value, const char* key) {
+    AddStep(std::move(value), 0, 0, key);
+}
+
+// Linux XP2 RVA 0x2128a70
+void TrackedValue::AddStep(TrackedValue&& value, TrackedValueId id, TrackedValuePriority priority, const char* key) {
+    if (m_IncludeSteps && value.Value() != FixedPointT<8>{0})
+        AddStep(std::move(value), id, priority, Localization::Lookup(key));
+    else
+        m_Value += value.Value();
+}
+
+// Linux XP2 RVA 0x2a804d0
+void TrackedValue::AddStep(const char* key) {
+    AddStep(0, 0, key);
+}
+
+// Linux XP2 RVA 0x2a81dc0
+void TrackedValue::AddStep(TrackedValueId id, TrackedValuePriority priority, const char* key) {
+    if (m_IncludeSteps) AddStep(id, priority, Localization::Lookup(key));
+}
+
 // Linux XP2 RVA 0x2128b40
 void TrackedValue::AddStep(TrackedValue&& value, unsigned int id, int priority, Localization::String&& label) {
     m_Value += value.Value();

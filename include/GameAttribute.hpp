@@ -41,23 +41,35 @@ public:
 
     FixedPointT<8> DeleteSteps(TrackedValueId, bool recursive);
 
-    // Linux XP2 RVA 0x24247a0 0x2b854a0
-    template<class T>
-    void AddStep(FixedPointT<8> value, TrackedValueId id, TrackedValuePriority priority,
-                 const char* key, T&& argument) {
-        AddStep(TrackedValue(false, value), id, priority, key, std::forward<T>(argument));
+    void AddStep(FixedPointT<8> value, const char* key);
+    void AddStep(TrackedValue&& value, const char* key);
+    void AddStep(TrackedValue&& value, TrackedValueId id, TrackedValuePriority priority, const char* key);
+    void AddStep(const char* key);
+    void AddStep(TrackedValueId id, TrackedValuePriority priority, const char* key);
+
+    // Linux XP2 RVA 0x289c080 0x289c100 0x289c180 0x2b9c8d0 0x2b9cc00 0x2b9cc90 0x2b9cd20
+    template<class... Args>
+    void AddStep(FixedPointT<8> value, const char* key, Args&&... args) {
+        AddStep(TrackedValue(false, value), 0, 0, key, std::forward<Args>(args)...);
     }
 
-    // Linux XP2 RVA 0x24fa750 0x2b89d90
-    template<class T>
+    // Linux XP2 RVA 0x24247a0 0x2b854a0
+    template<class... Args>
+    void AddStep(FixedPointT<8> value, TrackedValueId id, TrackedValuePriority priority,
+                 const char* key, Args&&... args) {
+        AddStep(TrackedValue(false, value), id, priority, key, std::forward<Args>(args)...);
+    }
+
+    // Linux XP2 RVA 0x24fa750 0x28b8090 0x28b8190 0x28b8280 0x2b89d90 0x2ba02e0 0x2ba0550 0x2ba06c0 0x2ba0800
+    template<class... Args>
     void AddStep(TrackedValue&& value, TrackedValueId id, TrackedValuePriority priority,
-                 const char* key, T&& argument) {
-        if (!m_IncludeSteps || !value.Value().raw) {
+                 const char* key, Args&&... args) {
+        if (!m_IncludeSteps || value.Value() == FixedPointT<8>{0}) {
             m_Value += value.Value();
             return;
         }
         auto label = Localization::Lookup(key);
-        PushArguments(label, argument);
+        PushArguments(label, std::forward<Args>(args)...);
         AddStep(std::move(value), id, priority, std::move(label));
     }
 
@@ -68,13 +80,20 @@ protected:
     void save(std::ostream&) const;
     void load(std::istream&);
 
-private:
-    // Linux XP2 RVA 0x24fa840 0x28b8370
+    // Linux XP2 RVA 0x24fa840 0x28b8180 0x28b8370
     template<class T>
     void PushArguments(Localization::String& label, T value) {
         label << value;
     }
 
+    // Linux XP2 RVA 0x2ba03d0 0x2ba0650 0x2ba0690 0x2ba07c0 0x2ba0910 0x2ba0950
+    template<class Arg1, class... Args>
+    void PushArguments(Localization::String& label, Arg1 first, Args&&... args) {
+        PushArguments(label, first);
+        PushArguments(label, std::forward<Args>(args)...);
+    }
+
+private:
     class TrackedStepComparer {
     public:
         bool operator()(const TrackedStep& step, const int& priority) const;

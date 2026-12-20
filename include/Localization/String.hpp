@@ -77,6 +77,7 @@ public:
 String Lookup(const char* key);
 String& operator<<(String&, int);
 String& operator<<(String&, float);
+String& operator<<(String&, const char*);
 
 static_assert(sizeof(SharedString) == 0x20);
 static_assert(sizeof(String) == 0x80);

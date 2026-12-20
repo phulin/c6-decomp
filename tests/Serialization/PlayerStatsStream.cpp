@@ -199,6 +199,76 @@ void attributes() {
           "all current writer argument tags");
 }
 
+void keyedSteps() {
+    ::TrackedValue total(true, Q8::FromRaw(5));
+    total.AddStep("heading");
+    total.AddStep(84u, -2, "early");
+    total.AddStep(Q8::FromRaw(-9), "change");
+    ::TrackedValue child(true, Q8::FromRaw(200));
+    child.AddStep("detail");
+    child.SetMaxValue(Q8::FromRaw(31));
+    total.AddStep(std::move(child), "bounded");
+    total.AddStep(::TrackedValue(false, Q8::FromRaw(-1)), 38u, 1, "last");
+    total.AddStep(Q8{}, "skip");
+    const auto& steps = total.Steps();
+    check(total.Value().raw == 26 && steps.size() == 5 &&
+          std::get<2>(steps[0]) == 84 && std::get<3>(steps[0]) == -2 &&
+          std::get<0>(steps[1]).Steps().size() == 1 && std::get<0>(steps[1]).Value().raw == 31 &&
+          std::get<0>(steps[2]).Value().raw == -9 && !std::get<0>(steps[2]).IncludeSteps() &&
+          std::get<0>(steps[3]).Value().raw == 0 && std::get<2>(steps[3]) == 0 &&
+          std::get<3>(steps[3]) == 0 && std::string(std::get<1>(steps[3]).base.buffer.get()) == "heading" &&
+          std::get<2>(steps[4]) == 38, "keyed steps, clamped child, label-only entries and priority ties");
+
+    ::TrackedValue disabled(false, Q8::FromRaw(INT32_MAX));
+    disabled.AddStep("ignored");
+    disabled.AddStep(Q8::FromRaw(1), "overflow");
+    disabled.AddStep(Q8::FromRaw(-1), "wrap", "0123456789abcdef");
+    check(disabled.Value().raw == INT32_MAX && disabled.Steps().empty(), "disabled Q8 wraps twice");
+
+    ::TrackedValue values(true, {});
+    int a = -17, b = 19, c = 0;
+    std::string name = "LOC_NAME";
+    const auto unit = Q8::FromRaw(1);
+    values.AddStep(unit, "one", name.c_str());
+    values.AddStep(unit, "array", "0123456789abcdef");
+    values.AddStep(unit, "integer", a);
+    values.AddStep(unit, "two", name.c_str(), 33);
+    values.AddStep(unit, "three", name.c_str(), 77, b);
+    values.AddStep(unit, "refs", name.c_str(), a, b);
+    values.AddStep(unit, "four", name.c_str(), a, b, c);
+    values.AddStep(Q8{}, "skip", name.c_str(), a, b, c);
+    name[0] = 'X';
+    a = b = c = 42;
+    std::stringstream bytes;
+    bytes << values;
+    ::TrackedValue restored(false, {});
+    bytes >> restored;
+    check(restored.Value().raw == 7 && restored.Steps().size() == 7, "keyed values ignore zero");
+    auto verify = [&](unsigned index, const char* key, const char* text, std::initializer_list<int> numbers) {
+        const auto& [value, label, id, priority] = restored.Steps().at(index);
+        check(value.Value() == unit && !value.IncludeSteps() && !id && !priority &&
+              std::string(label.base.buffer.get()) == key &&
+              label.arguments.size() == numbers.size() + (text != nullptr), "step metadata and arity");
+        auto arg = label.arguments.begin();
+        if (text) {
+            check(arg->kind == 5 && arg->text && std::string(arg->text->base.buffer.get()) == text,
+                  "owned nested text");
+            ++arg;
+        }
+        for (int expected : numbers) {
+            check(arg->kind == 1 && arg->integer == expected, "ordered integer argument snapshot");
+            ++arg;
+        }
+    };
+    verify(0, "four", "LOC_NAME", {-17, 19, 0});
+    verify(1, "refs", "LOC_NAME", {-17, 19});
+    verify(2, "three", "LOC_NAME", {77, 19});
+    verify(3, "two", "LOC_NAME", {33});
+    verify(4, "integer", nullptr, {-17});
+    verify(5, "array", "0123456789abcdef", {});
+    verify(6, "one", "LOC_NAME", {});
+}
+
 void tracked() {
     Fixture f;
     auto& c = f.codec;
@@ -468,6 +538,7 @@ void archived(const std::filesystem::path& root) {
 
 int main(int argc, char** argv) {
     arrays();
+    keyedSteps();
     tracked();
     attributes();
     versions();
