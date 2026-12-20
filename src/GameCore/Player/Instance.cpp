@@ -725,12 +725,10 @@ Id Initializer::GetFirstTurnActiveHuman() const {
     return -1;
 }
 
-// Linux XP2 RVA 0x2c9aba0
 std::ostream& WritePlayerID(std::ostream& out, Id id) {
     return MessageStream::Write(out, id);
 }
 
-// Linux XP2 RVA 0x2c9abd0
 std::istream& ReadPlayerID(std::istream& in, Id& id) {
     return MessageStream::Read(in, id);
 }

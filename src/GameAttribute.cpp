@@ -1,3 +1,4 @@
+#include "Platform/Math.hpp"
 #include "GameAttribute.hpp"
 
 #include "Serialization/Array.hpp"
@@ -21,8 +22,8 @@ struct TrackedDepth {
 // Linux XP2 RVA 0x1fe7290
 FixedPointT<8> TrackedValue::Value() const {
     auto result = m_Value;
-    if (m_MaximumValue.IsValid()) result.raw = std::min(result.raw, m_MaximumValue.Get().raw);
-    if (m_MinimumValue.IsValid()) result.raw = std::max(result.raw, m_MinimumValue.Get().raw);
+    if (m_MaximumValue.IsValid()) result = Platform::Min(result, m_MaximumValue.Get());
+    if (m_MinimumValue.IsValid()) result = Platform::Max(result, m_MinimumValue.Get());
     return result;
 }
 

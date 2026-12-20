@@ -54,8 +54,8 @@ rva	implementation	test	status	limits
 0x2b53270	Simulation::Components::PlayerSlot::Get	tests/GameCore/Game/Components.cpp player_lifetime	implemented	Per-game singleton.
 0x2b53280	Simulation::Components::PlayerSlot::EditInstance	tests/GameCore/Game/Components.cpp player_lifetime	implemented	Per-game singleton.
 0x2b53290	Simulation::Components::PlayerSlot::Edit	tests/GameCore/Game/Components.cpp player_lifetime	implemented	Per-game singleton.
-0x2c9aba0	Simulation::Initialization::WritePlayerID	tests/GameCore/Game/Initialization.cpp test_player_stream	implemented	Signed 32-bit value.
-0x2c9abd0	Simulation::Initialization::ReadPlayerID	tests/GameCore/Game/Initialization.cpp test_player_stream	implemented	Signed 32-bit value.
+0x2c9aba0	Serialization::operator<< GameCore::PlayerTypes	tests/GameCore/Utilities/WeightedVector.cpp player_stream	implemented	GameCoreTypesSerialization.cpp. Write one signed int through the typed stream. The separate byte-stream adapter remains in the player restore path.
+0x2c9abd0	Serialization::operator>> GameCore::PlayerTypes	tests/GameCore/Utilities/WeightedVector.cpp player_stream	implemented	GameCoreTypesSerialization.cpp. Read one signed int through the typed stream. The separate byte-stream adapter remains in the player restore path.
 0x2c9af80	Simulation::Initialization::PlayerStream::WriteBlocking	tests/GameCore/Game/Initialization.cpp test_player_prefix	implemented	Signed 32-bit value.
 0x2c9afb0	Simulation::Initialization::PlayerStream::ReadBlocking	tests/GameCore/Game/Initialization.cpp test_player_prefix	implemented	Signed 32-bit value.
 0x2d4f570	Simulation::Initialization::PlayerStream::WriteDifficulty	tests/GameCore/Game/Initialization.cpp test_player_prefix	implemented	Uses the configured difficulty hash table.

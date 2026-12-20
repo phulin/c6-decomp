@@ -1,3 +1,6 @@
+#include "GameCore/Analysis/GraphPredicates.hpp"
+#include "GameEffects/Requirements/ResearchHashes.hpp"
+#include <unordered_set>
 #include "GameCore/Congress/Manager.hpp"
 #include "Simulation/Religion/Statistics.hpp"
 #include "GameComponentFixture.hpp"
@@ -53,6 +56,13 @@ void analysis_lifetime() {
     expect(empty.nodeID == Id{-1} && empty.previousNodeID == Id{-1} &&
            empty.distanceCost == INT_MAX && empty.preReqs.empty(), "analysis node sentinels");
     Node original{Id{5}};
+    const GameCore::Analysis::GreaterDistance<Node> greater;
+    const GameCore::Analysis::MatchesNode<Node> matches{Id{5}};
+    expect(matches(original) && !matches(empty), "graph compares the active ID");
+    expect(!greater(&empty, &original) && greater(nullptr, &original) &&
+           greater(&empty, nullptr) && greater(nullptr, nullptr), "equal costs and null branches");
+    original.distanceCost = -1;
+    expect(greater(&empty, &original) && !greater(&original, &empty), "signed descending costs");
     original.distanceCost = 9;
     original.previousNodeID = Id{1};
     original.preReqs = {Id{2}, Id{1}};
@@ -66,7 +76,18 @@ void analysis_lifetime() {
                node->preReqs.size() == 2 && node->preReqs.front() == Id{2}, "analysis node lifetime");
 }
 
+template<class Id, class Hash>
+void research_hash() {
+    static_assert(std::is_same_v<decltype(Hash{}(Id{})), int>);
+    expect(Hash{}(Id{-1}) == -1 && Hash{}(Id{INT_MIN}) == INT_MIN && Hash{}(Id{42}) == 42,
+           "research hash preserves the signed ID");
+    std::unordered_set<Id, Hash> seen{Id{0}, Id{-1}, Id{0}};
+    expect(seen.size() == 2 && seen.contains(Id{-1}) && !seen.contains(Id{1}), "unique requirement IDs");
+}
+
 void analysis_graphs() {
+    research_hash<Tech, TechTypesHash>();
+    research_hash<Civic, CivicTypesHash>();
     analysis_lifetime<GameCore::Analysis::Technology::GraphSearchNode, Tech>();
     analysis_lifetime<GameCore::Analysis::Civic::GraphSearchNode, Civic>();
     GameCore::Game::Techs techs{300};
@@ -1759,6 +1780,13 @@ void requirement_boosts() {
     row.requirement_set = "condition";
     f.bind({rule(38), row});
     expect(requests == IDs{1, 2, 3} && m.requirements.size() == 2, "one set per alive major, skip missing");
+    expect(first.use_count() == 3 && second.use_count() == 3, "manager and moved callback retain each set");
+    f.first.boost = [&](BoostReport report, int id, int, int) {
+        if (report == BoostReport::triggered) {
+            expect(first.use_count() == 5, "SetState guard and dispatch copy retain the set during the award");
+            f.awards.push_back(id);
+        }
+    };
     first->SetState(GameEffects::RequirementState::MetOnce, true);
     first->SetState(GameEffects::RequirementState::NeverMet, true);
     expect(f.awards.empty(), "ignore triggered and unmet states");
@@ -1768,6 +1796,7 @@ void requirement_boosts() {
     expect(m.requirements.size() == 2, "no search past front");
     m.requirements.push_back({});
     first->SetState(GameEffects::RequirementState::Met, true);
+    expect(first.use_count() == 1 && second.use_count() == 3, "front callback and dispatch copy released");
     expect(f.awards == IDs{-38, 38} && m.requirements.size() == 1 &&
            m.requirements.front().set == second, "front removal and null compaction");
     m.RemoveRequirement(second.get());
@@ -1782,7 +1811,7 @@ void requirement_boosts() {
     expect(!f.a.boost_triggered[38] && m.requirements.size() == 1, "live flags and removal after rejected award");
     m.Uninitialize();
     second->SetState(GameEffects::RequirementState::AlwaysMet, true);
-    expect(!f.b.boost_triggered[38], "uninitialize detaches requirement");
+    expect(second.use_count() == 1 && !f.b.boost_triggered[38], "uninitialize releases and detaches requirement");
 }
 
 void stock_progression(const GameCore::Game::Techs& techs, const GameCore::Game::Culture& civics) {

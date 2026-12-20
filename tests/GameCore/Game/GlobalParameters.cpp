@@ -14,6 +14,7 @@ using GameCore::Game::GlobalParameters;
 
 namespace {
 void defaults(const GlobalParameters& p) {
+    if (p.AI_DISCOUNT_RATE() != 2.0f) throw std::runtime_error("AI_DISCOUNT_RATE");
     if (p.AI_CURRENT_TASK_BIAS() != 80) throw std::runtime_error("AI_CURRENT_TASK_BIAS");
     if (p.AGENDAS_MAJOR_CIV_HISTORICAL_AGENDAS() != 1) throw std::runtime_error("AGENDAS_MAJOR_CIV_HISTORICAL_AGENDAS");
     if (p.AGENDAS_MAJOR_CIV_RANDOM_AGENDAS() != 1) throw std::runtime_error("AGENDAS_MAJOR_CIV_RANDOM_AGENDAS");
@@ -459,12 +460,12 @@ int main() {
     if (sqlite3_open(path, &writer) || sqlite3_exec(writer,
             "CREATE TABLE GlobalParameters(Name, Value);"
             "INSERT INTO GlobalParameters VALUES ('COMBAT_CORPS_STRENGTH_MODIFIER', '-7'),"
-            "('COMBAT_CORPS_STRENGTH_MODIFIER', '23');", nullptr, nullptr, nullptr) || sqlite3_close(writer))
+            "('COMBAT_CORPS_STRENGTH_MODIFIER', '23'), ('AI_DISCOUNT_RATE', '-0.375');", nullptr, nullptr, nullptr) || sqlite3_close(writer))
         throw std::runtime_error("write global parameters");
     Simulation::Rules::Catalog db(path);
     unlink(path);
     GlobalParameters loaded(&db);
-    if (loaded.COMBAT_CORPS_STRENGTH_MODIFIER() != -7 ||
+    if (loaded.AI_DISCOUNT_RATE() != -0.375f || loaded.COMBAT_CORPS_STRENGTH_MODIFIER() != -7 ||
         loaded.PLOT_UNIT_LIMIT() != p.PLOT_UNIT_LIMIT()) throw std::runtime_error("first row and fallback");
     Simulation::Rules::Query query(db, "SELECT '-12.75' WHERE ? = 'present'");
     lookup(p, query, 42, -12);
@@ -483,7 +484,6 @@ int main() {
 }
 
 // XP2 test 0x208e8e0 GlobalParameters::AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS
-// XP2 test 0x2101ba0 GlobalParameters::AI_DISCOUNT_RATE
 // XP2 test 0x29b0e20 GlobalParameters::GetFloat
 // XP2 test 0x29b0e80 GlobalParameters::GetBool
 // XP2 test 0x29b0ed0 GlobalParameters::GetInt

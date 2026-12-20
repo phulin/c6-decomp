@@ -1,4 +1,5 @@
 rva	implementation	test	status	limits
+0x2101ba0	GameCore::Game::GlobalParameters::AI_DISCOUNT_RATE	tests/GameCore/Game/GlobalParameters.cpp defaults, main	implemented	Game_GlobalParameters.h:41. Read the float at +16. The partial GlobalAi::Initialize caller still takes speed-adjusted valuation state from the host.
 0x29ad530	GameCore::Game::GlobalParameters::GlobalParameters	tests/GameCore/Game/GlobalParameters.cpp main	implemented	SQLite numeric conversion and pinned defaults.
 0x29ad540	GameCore::Game::GlobalParameters::Initialize	tests/GameCore/Game/GlobalParameters.cpp main	implemented	SQLite numeric conversion and pinned defaults.
 0x29b0c20	GameCore::Game::GlobalParameters::Get	tests/GameCore/Game/GlobalParameters.cpp lookup	implemented	SQLite numeric conversion and pinned defaults.
