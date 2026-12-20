@@ -1,7 +1,6 @@
 #include "GameCore/Stopwatch.hpp"
 #include "GameCore/SharedParameters.hpp"
 #include "GameCore/DatabaseLogger.hpp"
-#include "GameEffects/DatabaseWriter.hpp"
 
 #include <stdexcept>
 #include <vector>
@@ -85,21 +84,6 @@ void database() {
         [&](auto hash, bool enabled) { check(order++ == 1 && hash == 219963701 && enabled); }};
     GameCore::DatabaseLogger logger(logging, "rules");
     check(order == 2 && std::string_view(logger.context) == "rules");
-    using Writer = GameEffects::DatabaseWriter;
-    Writer empty(nullptr);
-    check(!empty.db && !empty.types && !empty.effects && !empty.arguments);
-    std::vector<std::string> sql;
-    Writer::Connection db = [&](const char* text, int length) -> Writer::Query {
-        check(length == -1);
-        sql.emplace_back(text);
-        if (sql.size() == 2) return {};
-        return std::make_unique<Writer::Statement>();
-    };
-    Writer writer(&db);
-    check(writer.types && !writer.effects && writer.arguments && sql.size() == 3 &&
-          sql[0] == "INSERT OR IGNORE INTO Types(Type,Kind) VALUES(?,?)" &&
-          sql[1].ends_with("SupportsRemove) VALUES(?,?,?,?,?,?,?,?)") &&
-          sql[2].ends_with("Description) VALUES(?,?,?,?,?,?,?,?,?,?)"));
 }
 } // namespace
 

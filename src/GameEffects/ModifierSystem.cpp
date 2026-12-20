@@ -110,7 +110,8 @@ Simulation::Modifiers::Modifier DynamicModifierFactory::Create(const Simulation:
 
 // Linux XP2 RVA 0x2328270
 Simulation::Modifiers::Id DynamicModifierFactory::ValidateDefinition(const Simulation::Modifiers::Definition& definition) const {
-    return effect ? effect->validate(definition) : 1;
+    // Host bindings may supply only an effect type, without a validation implementation.
+    return effect && effect->validate ? effect->validate(definition) : 1;
 }
 
 // Linux XP2 RVA 0x2328290

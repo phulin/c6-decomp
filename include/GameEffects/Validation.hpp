@@ -6,6 +6,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string>
 
 // Run simulation-visible destructor work explicitly while borrowed services
 // are still available. Ordinary C++ member destruction follows at slot erasure.
@@ -28,26 +29,27 @@ struct StartingGrants;
 namespace GameEffects {
 
 struct Validation {
+    using ReferenceLog = std::function<void(const std::shared_ptr<Objects::ModifierObject>&)>;
+    explicit Validation(Instance& instance);
+    Validation(const ObjectPool&, std::int32_t, std::function<void()>, ReferenceLog);
+    Instance* owner = nullptr;
     const ObjectPool& objects;
-    std::int32_t log_priority;
+    std::int32_t log_priority = 0;
     std::function<void()> warning{};
-    std::function<void(const std::shared_ptr<GameEffects::Objects::ModifierObject>&)> log_references{};
+    ReferenceLog log_references{};
+    std::function<void(const std::string&)> message{};
+    std::function<void(const std::string&)> missing_type{};
+    std::function<void(const std::string&, const std::string&)> wrong_kind{};
+    std::function<void(const std::string&, const std::string&)> invalid_modifier{};
     [[nodiscard]] std::uint32_t CheckNoUnitReferences(const GameCore::Unit::Instance*) const;
 
-public:
-    // XP2 declaration 0x2328ad0
     void PreInit_Database_CheckDynamicModifiers();
-    // XP2 declaration 0x2328db0
     void PostInit_CheckCachedModifierDefinitions();
-    // XP2 declaration 0x233d5c0
-    void Destruct();
-    // XP2 declaration 0x233d790
+    ~Validation();
     int Check_NoCityReferences(GameCore::City::Instance * pCity);
     // XP2 declaration 0x233d8d0
     void LogAllReferences(const GameEffects::ModifierObjectReference & o);
-    // XP2 declaration 0x233db60
     int Check_NoDistrictReferences(GameCore::District::Instance * pDistrict);
-    // XP2 declaration 0x233dca0
     int Check_NoPlayerReferences(GameCore::Player::Instance * pPlayer);
 };
 

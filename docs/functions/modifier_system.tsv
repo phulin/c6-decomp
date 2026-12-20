@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x2327dc0	GameEffects::Factories::DynamicModifierFactory::DynamicModifierFactory	tests/GameEffects/ModifierSystem.cpp factories	implemented	Borrowed instance for registry factories. Shared collection and effect adapters plus resolver supplied.
 0x2327e00	GameEffects::Factories::DynamicModifierFactory::Create	tests/GameEffects/ModifierSystem.cpp factories	implemented	Forwards the bound instance and uses GameEffects allocator. Concrete collection and effect adapters supplied.
-0x2328270	GameEffects::Factories::DynamicModifierFactory::ValidateDefinition	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
+0x2328270	GameEffects::Factories::DynamicModifierFactory::ValidateDefinition	tests/GameEffects/ModifierSystem.cpp factories, tests/GameEffects/Instance.cpp catalog	implemented	Simulator effect bindings without a validator use the unsupported result, as for an absent effect.
 0x2328290	GameEffects::Factories::DynamicModifierFactory::GetCollectionTypeId	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
 0x23282b0	GameEffects::Factories::DynamicModifierFactory::GetEffectTypeId	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
 0x23286b0	GameEffects::ModifierSystem::DisableAllModifiers	tests/GameEffects/ModifierSystem.cpp cleanup	implemented	-
