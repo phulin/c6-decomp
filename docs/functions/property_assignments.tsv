@@ -69,42 +69,42 @@ rva	implementation	test	status	limits
 0x2284200	GameCore::Definition::BonusMinorStartingUnitUnitReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2284210	GameCore::Definition::BonusMinorStartingUnitUnitReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x22842c0	GameCore::Definition::BoostBoostReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2284340	GameCore::Definition::Boost::SetBoostReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x2284340	GameCore::Definition::Boost::SetBoostReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x2284320	GameCore::Definition::BoostBoostReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
 0x2284230	GameCore::Definition::BoostBoostingCivicReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2284280	GameCore::Definition::Boost::SetBoostingCivicReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x2284280	GameCore::Definition::Boost::SetBoostingCivicReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x2284270	GameCore::Definition::BoostBoostingCivicReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
 0x2284290	GameCore::Definition::BoostBoostingTechReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x22842b0	GameCore::Definition::Boost::SetBoostingTechReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x22842b0	GameCore::Definition::Boost::SetBoostingTechReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x22842a0	GameCore::Definition::BoostBoostingTechReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
 0x2284350	GameCore::Definition::BoostBuildingReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2284370	GameCore::Definition::Boost::SetBuildingReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x2284370	GameCore::Definition::Boost::SetBuildingReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x2284360	GameCore::Definition::BoostBuildingReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
 0x2284380	GameCore::Definition::BoostCivicReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x22843a0	GameCore::Definition::Boost::SetCivicReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x22843a0	GameCore::Definition::Boost::SetCivicReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x2284390	GameCore::Definition::BoostCivicReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
 0x22843b0	GameCore::Definition::BoostDistrictReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x22843d0	GameCore::Definition::Boost::SetDistrictReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x22843d0	GameCore::Definition::Boost::SetDistrictReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x22843c0	GameCore::Definition::BoostDistrictReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
 0x22843e0	GameCore::Definition::BoostGovernmentTierReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2284460	GameCore::Definition::Boost::SetGovernmentTierReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x2284460	GameCore::Definition::Boost::SetGovernmentTierReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x2284440	GameCore::Definition::BoostGovernmentTierReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
 0x2284560	GameCore::Definition::BoostHandlerBoostTypeReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2284590	GameCore::Definition::BoostHandlerBoostTypeReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2284470	GameCore::Definition::BoostImprovementReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2284490	GameCore::Definition::Boost::SetImprovementReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x2284490	GameCore::Definition::Boost::SetImprovementReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x2284480	GameCore::Definition::BoostImprovementReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
 0x22844a0	GameCore::Definition::BoostResourceReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x22844c0	GameCore::Definition::Boost::SetResourceReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x22844c0	GameCore::Definition::Boost::SetResourceReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x22844b0	GameCore::Definition::BoostResourceReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
 0x22844d0	GameCore::Definition::BoostTechnologyReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x22844f0	GameCore::Definition::Boost::SetTechnologyReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x22844f0	GameCore::Definition::Boost::SetTechnologyReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x22844e0	GameCore::Definition::BoostTechnologyReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
 0x2284500	GameCore::Definition::BoostUnit1ReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2284520	GameCore::Definition::Boost::SetUnit1Reference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x2284520	GameCore::Definition::Boost::SetUnit1Reference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x2284510	GameCore::Definition::BoostUnit1ReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
 0x2284530	GameCore::Definition::BoostUnit2ReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2284550	GameCore::Definition::Boost::SetUnit2Reference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x2284550	GameCore::Definition::Boost::SetUnit2Reference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x2284540	GameCore::Definition::BoostUnit2ReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
 0x22845b0	GameCore::Definition::BuildingAdjacentDistrictReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x22845e0	GameCore::Definition::BuildingAdjacentDistrictReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
@@ -197,29 +197,29 @@ rva	implementation	test	status	limits
 0x2287d00	GameCore::Definition::Building_YieldDistrictCopyOldYieldTypeReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2287d10	GameCore::Definition::Building_YieldDistrictCopyOldYieldTypeReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2287d30	GameCore::Definition::CivicBoostCollectionRefPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2287de0	GameCore::Definition::CivicBoostCollectionRefPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2287de0	GameCore::Definition::CivicBoostCollectionRefPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x22880c0	GameCore::Definition::CivicBuildingCollectionReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x22880e0	GameCore::Definition::Civic::SetBuildingCollectionReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x22880e0	GameCore::Definition::Civic::SetBuildingCollectionReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x22880d0	GameCore::Definition::CivicBuildingCollectionReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x22880f0	GameCore::Definition::CivicDistrictCollectionReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2288370	GameCore::Definition::Civic::SetDistrictCollectionReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2288370	GameCore::Definition::Civic::SetDistrictCollectionReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2288130	GameCore::Definition::CivicDistrictCollectionReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2288410	GameCore::Definition::CivicEraReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2288420	GameCore::Definition::CivicEraReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x2288420	GameCore::Definition::CivicEraReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x2288440	GameCore::Definition::CivicGovernmentCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2288720	GameCore::Definition::Civic::SetGovernmentCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2288720	GameCore::Definition::Civic::SetGovernmentCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x22884d0	GameCore::Definition::CivicGovernmentCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x22887c0	GameCore::Definition::CivicImprovementTourismCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2288aa0	GameCore::Definition::Civic::SetImprovementTourismCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2288aa0	GameCore::Definition::Civic::SetImprovementTourismCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2288850	GameCore::Definition::CivicImprovementTourismCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2288b40	GameCore::Definition::CivicMandatoryObsoleteCivicCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2288b60	GameCore::Definition::Civic::SetMandatoryObsoleteCivicCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2288b60	GameCore::Definition::Civic::SetMandatoryObsoleteCivicCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2288b50	GameCore::Definition::CivicMandatoryObsoleteCivicCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2288b70	GameCore::Definition::CivicObsoleteCivicCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2288b90	GameCore::Definition::Civic::SetObsoleteCivicCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2288b90	GameCore::Definition::Civic::SetObsoleteCivicCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2288b80	GameCore::Definition::CivicObsoleteCivicCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2288ba0	GameCore::Definition::CivicPolicyCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2288e20	GameCore::Definition::Civic::SetPolicyCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2288e20	GameCore::Definition::Civic::SetPolicyCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2288be0	GameCore::Definition::CivicPolicyCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2288ec0	GameCore::Definition::CivicPrereqCivicCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2288f50	GameCore::Definition::CivicPrereqCivicCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
@@ -230,10 +230,10 @@ rva	implementation	test	status	limits
 0x2289670	GameCore::Definition::CivicRandomCostCivicReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x22896b0	GameCore::Definition::CivicRandomCostCivicReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2289240	GameCore::Definition::CivicStartingCivicCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2289520	GameCore::Definition::Civic::SetStartingCivicCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2289520	GameCore::Definition::Civic::SetStartingCivicCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x22892d0	GameCore::Definition::CivicStartingCivicCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x22895c0	GameCore::Definition::CivicUnitCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x22895e0	GameCore::Definition::Civic::SetUnitCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x22895e0	GameCore::Definition::Civic::SetUnitCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x22895d0	GameCore::Definition::CivicUnitCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x22896d0	GameCore::Definition::CivilizationCitizenNameCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2289790	GameCore::Definition::CivilizationCitizenNameCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
@@ -968,33 +968,33 @@ rva	implementation	test	status	limits
 0x2321ea0	GameCore::Definition::Strategy_YieldPriorityYieldReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2321eb0	GameCore::Definition::Strategy_YieldPriorityYieldReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2321ed0	GameCore::Definition::TechnologyBoostCollectionReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2321ef0	GameCore::Definition::Technology::SetBoostCollectionReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2321ef0	GameCore::Definition::Technology::SetBoostCollectionReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2321ee0	GameCore::Definition::TechnologyBoostCollectionReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2321f00	GameCore::Definition::TechnologyBuildingCollectionReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2321f20	GameCore::Definition::Technology::SetBuildingCollectionReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2321f20	GameCore::Definition::Technology::SetBuildingCollectionReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2321f10	GameCore::Definition::TechnologyBuildingCollectionReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2321f30	GameCore::Definition::TechnologyDistrictCollectionReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2321f50	GameCore::Definition::Technology::SetDistrictCollectionReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2321f50	GameCore::Definition::Technology::SetDistrictCollectionReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2321f40	GameCore::Definition::TechnologyDistrictCollectionReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2321f60	GameCore::Definition::TechnologyEmbarkUnitReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2321f80	GameCore::Definition::Technology::SetEmbarkUnitReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2321f70	GameCore::Definition::TechnologyEmbarkUnitReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2321f90	GameCore::Definition::TechnologyEraReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2321fa0	GameCore::Definition::TechnologyEraReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses the resolved collection index.
+0x2321fa0	GameCore::Definition::TechnologyEraReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the resolved row and projects its index for gameplay.
 0x2321fc0	GameCore::Definition::TechnologyImprovementCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2322240	GameCore::Definition::Technology::SetImprovementCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2322240	GameCore::Definition::Technology::SetImprovementCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2322000	GameCore::Definition::TechnologyImprovementCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x23222e0	GameCore::Definition::TechnologyImprovementTourismCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2322300	GameCore::Definition::Technology::SetImprovementTourismCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2322300	GameCore::Definition::Technology::SetImprovementTourismCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x23222f0	GameCore::Definition::TechnologyImprovementTourismCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2322310	GameCore::Definition::TechnologyMandatoryObsoleteTechCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2322330	GameCore::Definition::Technology::SetMandatoryObsoleteTechCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2322330	GameCore::Definition::Technology::SetMandatoryObsoleteTechCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2322320	GameCore::Definition::TechnologyMandatoryObsoleteTechCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2322340	GameCore::Definition::TechnologyObsoleteTechCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2322360	GameCore::Definition::Technology::SetObsoleteTechCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2322360	GameCore::Definition::Technology::SetObsoleteTechCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2322350	GameCore::Definition::TechnologyObsoleteTechCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2322370	GameCore::Definition::TechnologyPolicyCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2322390	GameCore::Definition::Technology::SetPolicyCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2322390	GameCore::Definition::Technology::SetPolicyCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2322380	GameCore::Definition::TechnologyPolicyCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2322780	GameCore::Definition::TechnologyPrereqPrereqTechReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2322790	GameCore::Definition::TechnologyPrereqPrereqTechReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
@@ -1003,12 +1003,12 @@ rva	implementation	test	status	limits
 0x23227b0	GameCore::Definition::TechnologyPrereqTechnologyReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x23227c0	GameCore::Definition::TechnologyPrereqTechnologyReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2322720	GameCore::Definition::TechnologyProjectCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2322740	GameCore::Definition::Technology::SetProjectCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2322740	GameCore::Definition::Technology::SetProjectCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2322730	GameCore::Definition::TechnologyProjectCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x23227e0	GameCore::Definition::TechnologyRandomCostTechnologyReferencePropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2322800	GameCore::Definition::TechnologyRandomCostTechnologyReferencePropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x2322750	GameCore::Definition::TechnologyUnitCollectionPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x2322770	GameCore::Definition::Technology::SetUnitCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
+0x2322770	GameCore::Definition::Technology::SetUnitCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x2322760	GameCore::Definition::TechnologyUnitCollectionPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view uses ordered collection indices.
 0x2323290	GameCore::Definition::TerrainClassTerrainsPropertyBuilder::GetPropertySql	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
 0x23232a0	GameCore::Definition::TerrainClassTerrainsPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
@@ -1138,5 +1138,5 @@ rva	implementation	test	status	limits
 0x231f7d0	GameCore::Definition::Resolution::SetEffects	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Copies the option and modifier of each resolved effect in collection order.
 0x2323800	GameCore::Definition::TurnPhaseActiveSegmentPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view stores the active segment by value.
 0x2323820	GameCore::Definition::TurnPhase::SetActiveSegment	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view stores the active segment by value.
-0x2322680	GameCore::Definition::Technology::SetPrereqTechCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
+0x2322680	GameCore::Definition::Technology::SetPrereqTechCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Retains borrowed rows and projects ordered indices for gameplay.
 0x22930a0	GameCore::Definition::Feature::SetFeatureRemoveCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-

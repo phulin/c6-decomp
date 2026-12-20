@@ -118,7 +118,16 @@ void CheckCivic() {
     const auto& boosts = row.GetBoostCollectionRef();
     const auto& prereqs = row.GetPrereqCivicCollection();
     Check(!boosts && !prereqs.GetCount(), "initial reference collections");
-    row.SetBoostCollectionRef({4, -1, 2});
+    GameCore::Definition::Boost fourth, secondBoost;
+    fourth.SetCollectionIndex(4);
+    secondBoost.SetCollectionIndex(2);
+    GameCore::Definition::BoostReferenceCollection refs;
+    refs.push_back(&fourth);
+    refs.push_back(nullptr);
+    refs.push_back(&secondBoost);
+    row.SetBoostCollectionRef(std::move(refs));
+    Check(row.m_BoostCollectionRef.At(0) == &fourth && row.m_BoostCollectionRef.At(1) == nullptr &&
+          row.m_BoostCollectionRef.At(2) == &secondBoost, "borrowed civic boost rows");
     GameCore::Definition::CivicPrereq first, second;
     GameCore::Definition::CivicPrereqReferenceCollection links;
     links.m_Items = {&first, &second, &first};

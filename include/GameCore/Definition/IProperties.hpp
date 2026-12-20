@@ -29,6 +29,10 @@ public:
 
 private:
     // Only simulator catalogs stored by value need independent property copies.
+    friend struct Boost;
+    friend struct Civic;
+    friend struct Project;
+    friend struct Technology;
     friend struct Building_XP2;
     friend struct GameSpeed;
     friend struct Governor;

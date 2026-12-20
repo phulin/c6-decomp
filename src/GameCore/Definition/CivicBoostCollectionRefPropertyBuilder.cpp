@@ -1,5 +1,4 @@
 #include "GameCore/Definition/CivicBoostCollectionRefPropertyBuilder.hpp"
-#include "GameCore/Definition/ReferenceIndices.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Techs.hpp"
 
@@ -15,7 +14,7 @@ const char* CivicBoostCollectionRefPropertyBuilder::GetPropertySql() {
 // Linux XP2 RVA 0x2287de0
 void CivicBoostCollectionRefPropertyBuilder::AssignProperty(
     Civic* row, BoostReferenceCollection&& value) {
-    row->SetBoostCollectionRef(GameCore::Definition::reference_indices(value));
+    row->SetBoostCollectionRef(std::move(value));
 }
 
 } // namespace GameCore::Definition

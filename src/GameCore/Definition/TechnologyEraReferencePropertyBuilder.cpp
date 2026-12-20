@@ -1,6 +1,5 @@
 #include "GameCore/Definition/TechnologyEraReferencePropertyBuilder.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "GameCore/Definition/ReferenceIndices.hpp"
 #include "GameCore/Player/Techs.hpp"
 
 namespace GameCore::Definition {
@@ -15,7 +14,7 @@ const char* TechnologyEraReferencePropertyBuilder::GetPropertySql() {
 // Linux XP2 RVA 0x2321fa0
 void TechnologyEraReferencePropertyBuilder::AssignProperty(
     Technology* row, const Era* value) {
-    row->SetEraReference(GameCore::Definition::reference_index(value));
+    row->SetEraReference(value);
 }
 
 } // namespace GameCore::Definition

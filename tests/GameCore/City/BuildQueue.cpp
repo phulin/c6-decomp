@@ -1284,7 +1284,8 @@ void CheckComponentConstruction() {
           roster.costs.empty() && roster.CreationUnits().empty() && roster.CreationYields().empty() &&
           roster.AbilityGrants().empty() && roster.UnlockTechs().empty() && roster.UnlockCivics().empty(),
           "district owner and empty modifier lists");
-    const Simulation::ProjectDefinition rows[]{{.present = false}, {}};
+    Simulation::ProjectDefinition rows[2]{};
+    rows[0].present = false;
     const Simulation::ProjectDefinitions projects(rows), empty({});
     Check(projects.GetCount() == 2 && projects.size() == 2 && !empty.GetCount() && !empty.size(),
           "project counts include missing rows");
@@ -1557,7 +1558,8 @@ struct QueryFixture : DistrictFixture {
         unit_row.hash = 0x801;
         owner.entries = {{.cost = 12}};
         types[0].hash = 0x802;
-        project_row = {.hash = 0x803, .cost = 18};
+        project_row.hash = 0x803;
+        project_row.cost = 18;
         q.effects.buildings = &buildings;
         q.effects.units = &units;
         q.effects.projects = &projects;
@@ -2227,7 +2229,9 @@ struct ProjectFixture {
         building_work.center = 502;
         work.buildings = &completion;
         work.resources = &resources;
-        types[0] = {.type = "fixture", .hash = 125, .cost = 10};
+        types[0].type = "fixture";
+        types[0].hash = 125;
+        types[0].cost = 10;
         q.effects.projects = &work;
         q.entries = {{project}};
         q.project_multipliers_q8 = {256, 256};
@@ -2269,7 +2273,7 @@ void CheckProjectCosts() {
           "stock hero price increases before speed adjustment and leaves ungrouped projects alone");
     stats.groups.clear();
     Simulation::Test::ResolveCostGroup(def, "Alpha");
-    auto& group_property = const_cast<Data::TypedVariant&>(def.definition_properties->GetProperty(0x49a686f6));
+    auto& group_property = const_cast<Data::TypedVariant&>(def.GetProperty(0x49a686f6));
     group_property.SetValue(1, 1, std::string(1, '\0'), 0);
     Check(f.work.GetProjectCostGroup(0) == UINT32_MAX, "present empty group is hashed");
     group_property.SetValue(1, 11, std::string("Alpha\0Beta", 11), 0);

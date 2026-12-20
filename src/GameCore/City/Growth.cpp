@@ -2204,7 +2204,7 @@ void Project::SetCollectionIndex(std::uint32_t value) {
 
 // Linux XP2 RVA 0x231d560
 void Project::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x277ea20

@@ -23,7 +23,7 @@ rva	implementation	test	status	limits
 0x2270b70	GameCore::Definition::Technology::SetIsRepeatable	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
 0x2309e70	GameCore::Definition::Technology::SetCollectionIndex	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
 0x231e890	GameCore::Definition::Technology::GetTypeName	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
-0x2321fb0	GameCore::Definition::Technology::SetEraReference	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Resolved collection index with -1 for null.
+0x2321fb0	GameCore::Definition::Technology::SetEraReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the Era row and projects its index with -1 for null. Index-only graphs have no linked row.
 0x252ad20	GameCore::Definition::Technology::GetPrereqTechCollection	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Borrows ordered TechnologyPrereq rows.
 0x263d620	GameCore::Definition::Technology::IsCritical	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-
 0x2832d30	GameCore::Definition::Technology::IsBarbarianFree	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	-

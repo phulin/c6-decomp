@@ -17742,7 +17742,10 @@ struct StrategicLifetimeTest {
         auto& civic = defs.append(GetCivicDefinitions());
         civic.SetDatabaseRowId(1);
         civic.SetCivicType("CIVIC_TEST");
-        civic.SetBoostCollectionRef({4, 0});
+        Definition::BoostReferenceCollection civicBoosts;
+        civicBoosts.push_back(GetBoostDefinitions().At(4));
+        civicBoosts.push_back(GetBoostDefinitions().At(0));
+        civic.SetBoostCollectionRef(std::move(civicBoosts));
         defs.append(GetCivicDefinitions()).SetBoostCollectionRef({});
         Player::Techs techs{f.techs};
         techs.queue = {1};

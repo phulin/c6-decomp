@@ -628,7 +628,8 @@ void random_graphs() {
     t.InitializeNewGame(random);
     expect(t.nodes[0].m_vPrereqs == GameCore::Game::TechList{Tech{2}} && t.nodes[3].m_vPrereqs == GameCore::Game::TechList{Tech{1}} &&
            random.calls == 4 && random.seed == 3295386429u, "weights persist across sibling nodes");
-    c.definitions.assign(258, {20, -1, false, false, {}, true});
+    c.definitions.assign(258, {20});
+    for (auto& row : c.definitions) row.random_prereqs = true;
     c.definitions[0].cost = 10;
     c.InitializeNewGame(random);
     expect(c.nodes.back().m_vPrereqs.empty() && random.calls == 4,

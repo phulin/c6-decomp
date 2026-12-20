@@ -149,10 +149,14 @@ void parks() {
 void project_definitions() {
     Fixture f;
     constexpr Hash high = 0xf0011234;
-    const ProjectDefinition rows[] = {
-        {.type = "ALIAS", .hash = high}, {.hash = 1, .present = false}, {.hash = 1},
-        {.hash = high}, {.type = "SYNTHETIC"}, {.hash = 22, .present = false}, {.hash = 17}
-    };
+    ProjectDefinition rows[7]{};
+    rows[0].type = "ALIAS";
+    rows[0].hash = rows[3].hash = high;
+    rows[1].hash = rows[2].hash = 1;
+    rows[1].present = rows[5].present = false;
+    rows[4].type = "SYNTHETIC";
+    rows[5].hash = 22;
+    rows[6].hash = 17;
     const ProjectDefinitions definitions(rows);
     check(ProjectDefinitions::At(rows, 6) == &rows[6] && !ProjectDefinitions::At(rows, 1) &&
           !ProjectDefinitions::At(rows, 7) && !ProjectDefinitions::At(rows, UINT32_MAX),
@@ -295,10 +299,15 @@ void project_queue_history() {
     const Hash satellite = GameCore::Utilities::MakeHash("PROJECT_LAUNCH_EARTH_SATELLITE");
     const Hash group = GameCore::Utilities::MakeHash("launches");
     const ProjectRequirement prerequisite[] = {{0, 1}};
-    ProjectDefinition rows[] = {
-        {.type = "PROJECT_LAUNCH_EARTH_SATELLITE", .hash = satellite, .cost = 2, .parameter = 3, .player_limit = 1},
-        {.type = "PROJECT_LAUNCH_MOON_LANDING", .cost = 7, .prerequisites = prerequisite}
-    };
+    ProjectDefinition rows[2]{};
+    rows[0].type = "PROJECT_LAUNCH_EARTH_SATELLITE";
+    rows[0].hash = satellite;
+    rows[0].cost = 2;
+    rows[0].parameter = 3;
+    rows[0].player_limit = 1;
+    rows[1].type = "PROJECT_LAUNCH_MOON_LANDING";
+    rows[1].cost = 7;
+    rows[1].prerequisites = prerequisite;
     rows[0].SetCostProgressionModel("COST_PROGRESSION_PREVIOUS_GROUP_COPIES");
     Simulation::Test::ResolveCostGroup(rows[0], "launches");
     f.people.projects = rows;
@@ -528,7 +537,8 @@ void improvements() {
 
 void subscriptions() {
     Fixture f;
-    const ProjectDefinition rows[] = {{"PROJECT_LAUNCH_MARS_BASE"}};
+    ProjectDefinition rows[1]{};
+    rows[0].type = "PROJECT_LAUNCH_MARS_BASE";
     f.people.projects = rows;
     f.define({0x41fc35d4});
     f.history.SubscribeToSignals();

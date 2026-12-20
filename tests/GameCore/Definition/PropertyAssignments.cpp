@@ -1053,9 +1053,9 @@ int main() {
         BoostName second{};
         second.m_CollectionIndex = 2;
         BoostBoostReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.boost_name == 2, "BoostBoostReferencePropertyBuilder");
+        check(row.boost_name == 2 && row.m_BoostReference == &second, "BoostBoostReferencePropertyBuilder");
         row.SetBoostReference(nullptr);
-        check(row.boost_name == -1, "BoostBoostReferencePropertyBuilder reset");
+        check(row.boost_name == -1 && !row.m_BoostReference, "BoostBoostReferencePropertyBuilder reset");
     }
     query(BoostBoostingCivicReferencePropertyBuilder::GetPropertySql(), true,
           {{"Civics", "", "CivicType"}, {"Boosts", "BoostingCivicType", ""}});
@@ -1064,9 +1064,9 @@ int main() {
         Civic second{};
         second.collection_index = 2;
         BoostBoostingCivicReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.boosting_civic == 2, "BoostBoostingCivicReferencePropertyBuilder");
+        check(row.boosting_civic == 2 && row.m_BoostingCivicReference == &second, "BoostBoostingCivicReferencePropertyBuilder");
         row.SetBoostingCivicReference(nullptr);
-        check(row.boosting_civic == -1, "BoostBoostingCivicReferencePropertyBuilder reset");
+        check(row.boosting_civic == -1 && !row.m_BoostingCivicReference, "BoostBoostingCivicReferencePropertyBuilder reset");
     }
     query(BoostBoostingTechReferencePropertyBuilder::GetPropertySql(), true,
           {{"Technologies", "", "TechnologyType"}, {"Boosts", "BoostingTechType", ""}});
@@ -1075,9 +1075,9 @@ int main() {
         Technology second{};
         second.collection_index = 2;
         BoostBoostingTechReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.boosting_tech == 2, "BoostBoostingTechReferencePropertyBuilder");
+        check(row.boosting_tech == 2 && row.m_BoostingTechReference == &second, "BoostBoostingTechReferencePropertyBuilder");
         row.SetBoostingTechReference(nullptr);
-        check(row.boosting_tech == -1, "BoostBoostingTechReferencePropertyBuilder reset");
+        check(row.boosting_tech == -1 && !row.m_BoostingTechReference, "BoostBoostingTechReferencePropertyBuilder reset");
     }
     query(BoostBuildingReferencePropertyBuilder::GetPropertySql(), true,
           {{"Buildings", "", "BuildingType"}, {"Boosts", "BuildingType", ""}});
@@ -1086,9 +1086,9 @@ int main() {
         Building second{};
         second.m_CollectionIndex = 2;
         BoostBuildingReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.building == 2, "BoostBuildingReferencePropertyBuilder");
+        check(row.building == 2 && row.m_BuildingReference == &second, "BoostBuildingReferencePropertyBuilder");
         row.SetBuildingReference(nullptr);
-        check(row.building == -1, "BoostBuildingReferencePropertyBuilder reset");
+        check(row.building == -1 && !row.m_BuildingReference, "BoostBuildingReferencePropertyBuilder reset");
     }
     query(BoostCivicReferencePropertyBuilder::GetPropertySql(), true,
           {{"Civics", "", "CivicType"}, {"Boosts", "CivicType", ""}});
@@ -1097,9 +1097,9 @@ int main() {
         Civic second{};
         second.collection_index = 2;
         BoostCivicReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.civic == 2, "BoostCivicReferencePropertyBuilder");
+        check(row.civic == 2 && row.m_CivicReference == &second, "BoostCivicReferencePropertyBuilder");
         row.SetCivicReference(nullptr);
-        check(row.civic == -1, "BoostCivicReferencePropertyBuilder reset");
+        check(row.civic == -1 && !row.m_CivicReference, "BoostCivicReferencePropertyBuilder reset");
     }
     query(BoostDistrictReferencePropertyBuilder::GetPropertySql(), true,
           {{"Districts", "", "DistrictType"}, {"Boosts", "DistrictType", ""}});
@@ -1108,9 +1108,9 @@ int main() {
         District second{};
         second.m_CollectionIndex = 2;
         BoostDistrictReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.district == 2, "BoostDistrictReferencePropertyBuilder");
+        check(row.district == 2 && row.m_DistrictReference == &second, "BoostDistrictReferencePropertyBuilder");
         row.SetDistrictReference(nullptr);
-        check(row.district == -1, "BoostDistrictReferencePropertyBuilder reset");
+        check(row.district == -1 && !row.m_DistrictReference, "BoostDistrictReferencePropertyBuilder reset");
     }
     query(BoostGovernmentTierReferencePropertyBuilder::GetPropertySql(), true,
           {{"GovernmentTiers", "", "TierType"}, {"Boosts", "GovernmentTierType", ""}});
@@ -1119,9 +1119,9 @@ int main() {
         GovernmentTier second{};
         second.m_CollectionIndex = 2;
         BoostGovernmentTierReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.government_tier == 2, "BoostGovernmentTierReferencePropertyBuilder");
+        check(row.government_tier == 2 && row.m_GovernmentTierReference == &second, "BoostGovernmentTierReferencePropertyBuilder");
         row.SetGovernmentTierReference(nullptr);
-        check(row.government_tier == -1, "BoostGovernmentTierReferencePropertyBuilder reset");
+        check(row.government_tier == -1 && !row.m_GovernmentTierReference, "BoostGovernmentTierReferencePropertyBuilder reset");
     }
     query(BoostHandlerBoostTypeReferencePropertyBuilder::GetPropertySql(), true,
           {{"BoostNames", "", "BoostType"}, {"BoostHandlers", "TechBoostType", ""}});
@@ -1134,9 +1134,9 @@ int main() {
         Improvement second{};
         second.m_CollectionIndex = 2;
         BoostImprovementReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.improvement == 2, "BoostImprovementReferencePropertyBuilder");
+        check(row.improvement == 2 && row.m_ImprovementReference == &second, "BoostImprovementReferencePropertyBuilder");
         row.SetImprovementReference(nullptr);
-        check(row.improvement == -1, "BoostImprovementReferencePropertyBuilder reset");
+        check(row.improvement == -1 && !row.m_ImprovementReference, "BoostImprovementReferencePropertyBuilder reset");
     }
     query(BoostResourceReferencePropertyBuilder::GetPropertySql(), true,
           {{"Resources", "", "ResourceType"}, {"Boosts", "ResourceType", ""}});
@@ -1145,9 +1145,9 @@ int main() {
         Resource second{};
         second.collection_index = 2;
         BoostResourceReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.resource == 2, "BoostResourceReferencePropertyBuilder");
+        check(row.resource == 2 && row.m_ResourceReference == &second, "BoostResourceReferencePropertyBuilder");
         row.SetResourceReference(nullptr);
-        check(row.resource == -1, "BoostResourceReferencePropertyBuilder reset");
+        check(row.resource == -1 && !row.m_ResourceReference, "BoostResourceReferencePropertyBuilder reset");
     }
     query(BoostTechnologyReferencePropertyBuilder::GetPropertySql(), true,
           {{"Technologies", "", "TechnologyType"}, {"Boosts", "TechnologyType", ""}});
@@ -1156,9 +1156,9 @@ int main() {
         Technology second{};
         second.collection_index = 2;
         BoostTechnologyReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.technology == 2, "BoostTechnologyReferencePropertyBuilder");
+        check(row.technology == 2 && row.m_TechnologyReference == &second, "BoostTechnologyReferencePropertyBuilder");
         row.SetTechnologyReference(nullptr);
-        check(row.technology == -1, "BoostTechnologyReferencePropertyBuilder reset");
+        check(row.technology == -1 && !row.m_TechnologyReference, "BoostTechnologyReferencePropertyBuilder reset");
     }
     query(BoostUnit1ReferencePropertyBuilder::GetPropertySql(), true,
           {{"Units", "", "UnitType"}, {"Boosts", "Unit1Type", ""}});
@@ -1167,9 +1167,9 @@ int main() {
         Unit second{};
         second.m_CollectionIndex = 2;
         BoostUnit1ReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.unit1 == 2, "BoostUnit1ReferencePropertyBuilder");
+        check(row.unit1 == 2 && row.m_Unit1Reference == &second, "BoostUnit1ReferencePropertyBuilder");
         row.SetUnit1Reference(nullptr);
-        check(row.unit1 == -1, "BoostUnit1ReferencePropertyBuilder reset");
+        check(row.unit1 == -1 && !row.m_Unit1Reference, "BoostUnit1ReferencePropertyBuilder reset");
     }
     query(BoostUnit2ReferencePropertyBuilder::GetPropertySql(), true,
           {{"Units", "", "UnitType"}, {"Boosts", "Unit2Type", ""}});
@@ -1178,9 +1178,9 @@ int main() {
         Unit second{};
         second.m_CollectionIndex = 2;
         BoostUnit2ReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.unit2 == 2, "BoostUnit2ReferencePropertyBuilder");
+        check(row.unit2 == 2 && row.m_Unit2Reference == &second, "BoostUnit2ReferencePropertyBuilder");
         row.SetUnit2Reference(nullptr);
-        check(row.unit2 == -1, "BoostUnit2ReferencePropertyBuilder reset");
+        check(row.unit2 == -1 && !row.m_Unit2Reference, "BoostUnit2ReferencePropertyBuilder reset");
     }
     query(BuildingAdjacentDistrictReferencePropertyBuilder::GetPropertySql(), true,
           {{"Districts", "", "DistrictType"}, {"Buildings", "AdjacentDistrict", ""}});
@@ -1370,9 +1370,12 @@ int main() {
         values.push_back(&first);
         values.push_back(&second);
         CivicBoostCollectionRefPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(row.m_BoostCollectionRef.GetCount() == 3 && row.m_BoostCollectionRef.At(0) == &second &&
+              row.m_BoostCollectionRef.At(1) == &first && row.m_BoostCollectionRef.At(2) == &second,
+              "CivicBoostCollectionRef borrowed rows");
         check(row.boost_refs == std::vector<std::int32_t>{2, 7, 2}, "CivicBoostCollectionRefPropertyBuilder");
         CivicBoostCollectionRefPropertyBuilder::AssignProperty(&row, {});
-        check(row.boost_refs->empty(), "CivicBoostCollectionRefPropertyBuilder reset");
+        check(row.boost_refs->empty() && !row.m_BoostCollectionRef.GetCount(), "CivicBoostCollectionRefPropertyBuilder reset");
     }
     query(CivicBuildingCollectionReferencePropertyBuilder::GetPropertySql(), false,
           {{"Buildings", "", "PrereqCivic"}, {"Civics", "CivicType", ""}});
@@ -1421,9 +1424,9 @@ int main() {
         Era second{};
         second.m_CollectionIndex = 2;
         CivicEraReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.era == 2, "CivicEraReferencePropertyBuilder");
+        check(row.era == 2 && row.m_EraReference == &second, "CivicEraReferencePropertyBuilder");
         CivicEraReferencePropertyBuilder::AssignProperty(&row, nullptr);
-        check(row.era == -1, "CivicEraReferencePropertyBuilder reset");
+        check(row.era == -1 && !row.m_EraReference, "CivicEraReferencePropertyBuilder reset");
     }
     query(CivicGovernmentCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Governments", "", "PrereqCivic"}, {"Civics", "CivicType", ""}});
@@ -1457,9 +1460,12 @@ int main() {
         values.push_back(&first);
         values.push_back(&second);
         CivicImprovementTourismCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(row.m_ImprovementTourismCollection.GetCount() == 3 && row.m_ImprovementTourismCollection.At(0) == &second &&
+              row.m_ImprovementTourismCollection.At(1) == &first && row.m_ImprovementTourismCollection.At(2) == &second,
+              "CivicImprovementTourismCollection borrowed rows");
         check(row.improvement_tourism == std::vector<std::int32_t>{2, 7, 2}, "CivicImprovementTourismCollectionPropertyBuilder");
         row.SetImprovementTourismCollection({});
-        check(row.improvement_tourism.empty(), "CivicImprovementTourismCollectionPropertyBuilder reset");
+        check(row.improvement_tourism.empty() && !row.m_ImprovementTourismCollection.GetCount(), "CivicImprovementTourismCollectionPropertyBuilder reset");
     }
     query(CivicMandatoryObsoleteCivicCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Units", "", "MandatoryObsoleteCivic"}, {"Civics", "CivicType", ""}});
@@ -1473,9 +1479,12 @@ int main() {
         values.push_back(&first);
         values.push_back(&second);
         CivicMandatoryObsoleteCivicCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(row.m_MandatoryObsoleteCivicCollection.GetCount() == 3 && row.m_MandatoryObsoleteCivicCollection.At(0) == &second &&
+              row.m_MandatoryObsoleteCivicCollection.At(1) == &first && row.m_MandatoryObsoleteCivicCollection.At(2) == &second,
+              "CivicMandatoryObsoleteCivicCollection borrowed rows");
         check(row.mandatory_obsolete_units == std::vector<std::int32_t>{2, 7, 2}, "CivicMandatoryObsoleteCivicCollectionPropertyBuilder");
         row.SetMandatoryObsoleteCivicCollection({});
-        check(row.mandatory_obsolete_units.empty(), "CivicMandatoryObsoleteCivicCollectionPropertyBuilder reset");
+        check(row.mandatory_obsolete_units.empty() && !row.m_MandatoryObsoleteCivicCollection.GetCount(), "CivicMandatoryObsoleteCivicCollectionPropertyBuilder reset");
     }
     query(CivicObsoleteCivicCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Units", "", "ObsoleteCivic"}, {"Civics", "CivicType", ""}});
@@ -1489,9 +1498,12 @@ int main() {
         values.push_back(&first);
         values.push_back(&second);
         CivicObsoleteCivicCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(row.m_ObsoleteCivicCollection.GetCount() == 3 && row.m_ObsoleteCivicCollection.At(0) == &second &&
+              row.m_ObsoleteCivicCollection.At(1) == &first && row.m_ObsoleteCivicCollection.At(2) == &second,
+              "CivicObsoleteCivicCollection borrowed rows");
         check(row.obsolete_units == std::vector<std::int32_t>{2, 7, 2}, "CivicObsoleteCivicCollectionPropertyBuilder");
         row.SetObsoleteCivicCollection({});
-        check(row.obsolete_units.empty(), "CivicObsoleteCivicCollectionPropertyBuilder reset");
+        check(row.obsolete_units.empty() && !row.m_ObsoleteCivicCollection.GetCount(), "CivicObsoleteCivicCollectionPropertyBuilder reset");
     }
     query(CivicPolicyCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Policies", "", "PrereqCivic"}, {"Civics", "CivicType", ""}});
@@ -1541,9 +1553,12 @@ int main() {
         values.push_back(&first);
         values.push_back(&second);
         CivicStartingCivicCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(row.m_StartingCivicCollection.GetCount() == 3 && row.m_StartingCivicCollection.At(0) == &second &&
+              row.m_StartingCivicCollection.At(1) == &first && row.m_StartingCivicCollection.At(2) == &second,
+              "CivicStartingCivicCollection borrowed rows");
         check(row.starting_civics == std::vector<std::int32_t>{2, 7, 2}, "CivicStartingCivicCollectionPropertyBuilder");
         row.SetStartingCivicCollection({});
-        check(row.starting_civics.empty(), "CivicStartingCivicCollectionPropertyBuilder reset");
+        check(row.starting_civics.empty() && !row.m_StartingCivicCollection.GetCount(), "CivicStartingCivicCollectionPropertyBuilder reset");
     }
     query(CivicUnitCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Units", "", "PrereqCivic"}, {"Civics", "CivicType", ""}});
@@ -3008,9 +3023,12 @@ int main() {
         values.push_back(&first);
         values.push_back(&second);
         TechnologyBoostCollectionReferencePropertyBuilder::AssignProperty(&row, std::move(values));
+        check(row.m_BoostCollectionReference.GetCount() == 3 && row.m_BoostCollectionReference.At(0) == &second &&
+              row.m_BoostCollectionReference.At(1) == &first && row.m_BoostCollectionReference.At(2) == &second,
+              "TechnologyBoostCollectionReference borrowed rows");
         check(row.boost_refs == std::vector<std::int32_t>{2, 7, 2}, "TechnologyBoostCollectionReferencePropertyBuilder");
         row.SetBoostCollectionReference({});
-        check(row.boost_refs->empty(), "TechnologyBoostCollectionReferencePropertyBuilder reset");
+        check(row.boost_refs->empty() && !row.m_BoostCollectionReference.GetCount(), "TechnologyBoostCollectionReferencePropertyBuilder reset");
     }
     query(TechnologyBuildingCollectionReferencePropertyBuilder::GetPropertySql(), false,
           {{"Buildings", "", "PrereqTech"}, {"Technologies", "TechnologyType", ""}});
@@ -3063,9 +3081,9 @@ int main() {
         Era second{};
         second.m_CollectionIndex = 2;
         TechnologyEraReferencePropertyBuilder::AssignProperty(&row, &second);
-        check(row.era == 2, "TechnologyEraReferencePropertyBuilder");
+        check(row.era == 2 && row.m_EraReference == &second, "TechnologyEraReferencePropertyBuilder");
         TechnologyEraReferencePropertyBuilder::AssignProperty(&row, nullptr);
-        check(row.era == -1, "TechnologyEraReferencePropertyBuilder reset");
+        check(row.era == -1 && !row.m_EraReference, "TechnologyEraReferencePropertyBuilder reset");
     }
     query(TechnologyImprovementCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Improvements", "", "PrereqTech"}, {"Technologies", "TechnologyType", ""}});
@@ -3119,9 +3137,12 @@ int main() {
         values.push_back(&first);
         values.push_back(&second);
         TechnologyMandatoryObsoleteTechCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(row.m_MandatoryObsoleteTechCollection.GetCount() == 3 && row.m_MandatoryObsoleteTechCollection.At(0) == &second &&
+              row.m_MandatoryObsoleteTechCollection.At(1) == &first && row.m_MandatoryObsoleteTechCollection.At(2) == &second,
+              "TechnologyMandatoryObsoleteTechCollection borrowed rows");
         check(row.mandatory_obsolete_units == std::vector<std::int32_t>{2, 7, 2}, "TechnologyMandatoryObsoleteTechCollectionPropertyBuilder");
         row.SetMandatoryObsoleteTechCollection({});
-        check(row.mandatory_obsolete_units.empty(), "TechnologyMandatoryObsoleteTechCollectionPropertyBuilder reset");
+        check(row.mandatory_obsolete_units.empty() && !row.m_MandatoryObsoleteTechCollection.GetCount(), "TechnologyMandatoryObsoleteTechCollectionPropertyBuilder reset");
     }
     query(TechnologyObsoleteTechCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Units", "", "ObsoleteTech"}, {"Technologies", "TechnologyType", ""}});
@@ -3135,9 +3156,12 @@ int main() {
         values.push_back(&first);
         values.push_back(&second);
         TechnologyObsoleteTechCollectionPropertyBuilder::AssignProperty(&row, std::move(values));
+        check(row.m_ObsoleteTechCollection.GetCount() == 3 && row.m_ObsoleteTechCollection.At(0) == &second &&
+              row.m_ObsoleteTechCollection.At(1) == &first && row.m_ObsoleteTechCollection.At(2) == &second,
+              "TechnologyObsoleteTechCollection borrowed rows");
         check(row.obsolete_units == std::vector<std::int32_t>{2, 7, 2}, "TechnologyObsoleteTechCollectionPropertyBuilder");
         row.SetObsoleteTechCollection({});
-        check(row.obsolete_units.empty(), "TechnologyObsoleteTechCollectionPropertyBuilder reset");
+        check(row.obsolete_units.empty() && !row.m_ObsoleteTechCollection.GetCount(), "TechnologyObsoleteTechCollectionPropertyBuilder reset");
     }
     query(TechnologyPolicyCollectionPropertyBuilder::GetPropertySql(), false,
           {{"Policies", "", "PrereqTech"}, {"Technologies", "TechnologyType", ""}});

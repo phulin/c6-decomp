@@ -723,7 +723,8 @@ void registry() {
     auto& r = f.religions;
     GreatPeople::GreatGrants grants{f.grants, f.ages, f.defs};
     f.people.grants = &grants;
-    const ProjectDefinition projects[] = {{"PROJECT_LAUNCH_MARS_BASE"}};
+    ProjectDefinition projects[1]{};
+    projects[0].type = "PROJECT_LAUNCH_MARS_BASE";
     f.people.projects = projects;
     ResourceClimate fuel;
     UnitPillage::World roads{f.builder, health};

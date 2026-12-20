@@ -823,7 +823,8 @@ void storage() {
 
     GameCore::Player::Resources stock{Economic{100}, {std::nullopt, std::nullopt}};
     f.build.players[0].stock = &stock;
-    const ProjectDefinition projects[]{{.prerequisite_resource = 0}};
+    ProjectDefinition projects[1]{};
+    projects[0].prerequisite_resource = 0;
     ProjectStats stats;
     ProjectProduction work{projects, stats};
     work.can_access_resource = [&](Id resource) {

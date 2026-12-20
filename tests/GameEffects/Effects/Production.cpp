@@ -990,7 +990,8 @@ void CheckCheapestBuilding() {
     Check(!f.gameplay.calls && !f.map_rng.calls, "building choice does not draw RNG");
 
     BuildingFixture live{10};
-    live.culture.definitions = {{.cost = 10, .hash = MakeHash("C")}};
+    live.culture.definitions = {{10}};
+    live.culture.definitions[0].hash = MakeHash("C");
     Simulation::Test::SetResearchNodes(live.culture, {{0}});
     live.techs.definitions = {{10}};
     Simulation::Test::SetResearchNodes(live.techs, {{0}});

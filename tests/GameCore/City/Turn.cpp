@@ -925,7 +925,8 @@ void test_growth_activation() {
     config.start_era = 0x3000;
     const int rates[] = {50};
     GrowthRates growth_rates{config, rates};
-    const GameCore::Definition::Project projects[] = {{.while_active = 3}};
+    GameCore::Definition::Project projects[1]{};
+    projects[0].while_active = 3;
     CityTurnInputs inputs{completion, border, [] {}, [] {}};
     inputs.growth.amenities.projects = projects;
     queue.entries.push_back({{ProductionKind::project, 0}});

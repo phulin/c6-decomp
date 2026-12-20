@@ -2190,8 +2190,7 @@ bool OuterDefenseRepair::ApplyOuterDefenseHealing(std::int32_t amount_q8) const 
 
 // Linux XP2 RVA 0x26adb20
 std::uint32_t ProjectProduction::GetProjectCostGroup(std::int32_t index) const {
-    const auto& properties = definitions[index].definition_properties;
-    return properties ? GameCore::Rules::Economic::Shared::CostGroup(*properties) : 0;
+    return GameCore::Rules::Economic::Shared::CostGroup(definitions[index]);
 }
 
 namespace {

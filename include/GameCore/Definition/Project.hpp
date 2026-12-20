@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Definition/IProperties.hpp"
+
 #include "XP2/Types.hpp"
 #include "GameCore/Definition/References.hpp"
 
@@ -12,7 +14,6 @@
 #include <vector>
 
 namespace Database { class IDatabaseQuery1; }
-namespace GameCore::Definition { class IProperties; }
 
 namespace Simulation {
 
@@ -29,17 +30,44 @@ struct ProjectRequirement {
 namespace GameCore::Definition {
 
 // Growth and production share the same base project definition.
-struct Project {
-    std::string type{};
-    std::uint32_t hash = 0;
-    std::int32_t cost = 0, parameter = 0;
+struct Project : IProperties {
+    Project() = default;
+    Project(const Project&) = default;
+    Project& operator=(const Project&) = default;
+    Project(Project&&) noexcept = default;
+    Project& operator=(Project&&) noexcept = default;
+
+    using Points = GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_GreatPersonPoint>;
+    using Prereqs = GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>;
+    using Conversions = GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_YieldConversion>;
+
+    std::int32_t database_row_id{};
+    std::uint32_t collection_index{}, cost_progression_model_hash{}, hash{};
+    std::int32_t cost{}, parameter{};
+    std::optional<std::int32_t> while_active{}, player_limit{};
+    std::string cost_progression_model{}, name{}, type{}, short_name{};
+    std::optional<std::string> advisor_type{}, description{}, popup_text{}, prereq_civic_name{},
+        prereq_district_name{}, prereq_resource_name{}, prereq_tech_name{}, required_building_name{},
+        visual_building_type{};
+    bool outer_repair{}, space_race{}, unlocks_from_effect{}, wmd{};
+    Prereqs antecedant_project_collection_reference{};
+    Points great_person_points{};
+    const Civic* prereq_civic{};
+    const District* prereq_district{};
+    Prereqs prereq_projects{};
+    const Resource* prereq_resource{};
+    const Technology* prereq_tech{};
+    const Building* required_building_reference{};
+    const Building* m_VisualBuildingReference{};
+    Conversions yield_conversions{};
+
+    // Simulator projections of expansion rows and production requirements.
     std::int32_t visual_building = -1, create_building = -1;
     std::span<const Simulation::ProjectConversion> conversions{};
     std::span<const std::int32_t> consumed_buildings{};
-    bool outer_repair = false, unlocks_from_effect = false;
     bool xp1_unlocks_from_effect = false, xp2_unlocks_from_effect = false;
     bool hero = false;
-    std::optional<std::int32_t> simultaneous_limit{}, player_limit{};
+    std::optional<std::int32_t> simultaneous_limit{};
     std::span<const Simulation::ProjectRequirement> prerequisites{};
     std::int32_t technology = -1, civic = -1, required_building = -1;
     std::int32_t prerequisite_district = -1;
@@ -48,22 +76,7 @@ struct Project {
     std::optional<std::int32_t> product_resource{};
     // Base project row, distinct from the XP2 required_building above.
     std::int32_t prerequisite_resource = -1, prerequisite_building = -1;
-    bool space_race = false, present = true;
-
-    std::optional<std::int32_t> while_active{};
-    std::uint32_t collection_index = 0, cost_progression_model_hash = 0;
-    std::string short_name{};
-    const GameCore::Definition::Civic* prereq_civic = nullptr;
-    const GameCore::Definition::District* prereq_district = nullptr;
-    const GameCore::Definition::Resource* prereq_resource = nullptr;
-    const GameCore::Definition::Technology* prereq_tech = nullptr;
-    const GameCore::Definition::Building* required_building_reference = nullptr;
-    using Points = GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_GreatPersonPoint>;
-    using Prereqs = GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>;
-    using Conversions = GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_YieldConversion>;
-    Points great_person_points{};
-    Prereqs prereq_projects{};
-    Conversions yield_conversions{};
+    bool present = true;
 
     [[nodiscard]] std::optional<std::int32_t> GetAmenitiesWhileActive() const noexcept;
     [[nodiscard]] std::uint32_t GetCollectionIndex() const noexcept;
@@ -118,8 +131,7 @@ public:
     void SetIsWMD(bool value);
     // XP2 declaration 0x227eac0
     // XP2 declaration 0x227eba0
-    ~Project();
-    GameCore::Definition::ProjectPrereqReferenceCollection antecedant_project_collection_reference{};
+    ~Project() override;
     void SetAntecedantProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && antecedantProjectCollectionReference);
     void SetGreatPersonPointsReference(GameCore::Definition::Project_GreatPersonPointReferenceCollection && greatPersonPointsReference);
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
@@ -131,26 +143,10 @@ public:
     void SetVisualBuildingReference(const GameCore::Definition::Building * visualBuildingReference);
     void SetYieldConversionsCollectionReference(GameCore::Definition::Project_YieldConversionReferenceCollection && yieldConversionsCollectionReference);
     void SetCollectionIndex(std::uint32_t value);
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char* GetName() const;
     // XP2 declaration 0x285f7a0
     const GameCore::Definition::Building * GetVisualBuildingReference() const;
-
-    std::int32_t database_row_id{};
-    std::optional<std::string> advisor_type{};
-    std::string cost_progression_model{};
-    std::optional<std::string> description{};
-    std::string name{};
-    std::optional<std::string> popup_text{};
-    std::optional<std::string> prereq_civic_name{};
-    std::optional<std::string> prereq_district_name{};
-    std::optional<std::string> prereq_resource_name{};
-    std::optional<std::string> prereq_tech_name{};
-    std::optional<std::string> required_building_name{};
-    std::optional<std::string> visual_building_type{};
-    bool wmd{};
-    const Building* m_VisualBuildingReference{};
 };
 
 } // namespace GameCore::Definition
