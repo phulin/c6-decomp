@@ -489,8 +489,8 @@ namespace Simulation::Diplomacy {
 // Linux XP2 RVA 0x2c0b740
 Int CountOutgoingRoutesTo(const GameCore::Trade::Manager& game, Int owner, Int other) {
     Int count = 0;
-    for (const auto& from : game.cities)
-        if (from.key.owner == owner) count += game.CountOutgoingRoutesTo(from.key, other);
+    for (const auto* from : game.CityTrades())
+        if (from->CityKey().owner == owner) count += game.CountOutgoingRoutesTo(from->CityKey(), other);
     return count;
 }
 

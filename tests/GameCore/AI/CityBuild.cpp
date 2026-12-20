@@ -176,6 +176,8 @@
 #include "GameCore/AI/PlotResourceTypeRequirement.hpp"
 #include "GameCore/AI/OwnerAnalyzer.hpp"
 #include "GameCore/AI/AdjustTradeRouteCapacityEffect.hpp"
+#include "GameCore/AI/AdjustTradeRouteImmunityEffect.hpp"
+#include "GameCore/AI/AllianceTradeRouteRequirement.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/AI/AdjustIgnoreZocEffect.hpp"
@@ -3624,6 +3626,22 @@ void traderValues() {
               "Foreign Trade values an extra route against live trade knowledge without changing capacity");
     }
     trade.capacity = 1;
+    {
+        AdjustTradeRouteImmunityEffect immunity;
+        AiMapChanges changes;
+        GameModifierAnalysis analysis;
+        analysis.Player = &owner;
+        analysis.TimeHorizon = 40;
+        analysis.ExpectedBonusValue = 7;
+        check(!immunity.InitializeData({}) && immunity.Analyze(analysis, nullptr, changes) &&
+              analysis.ExpectedBonusValue == 7, "immunity requires a selected unit");
+        analysis.Unit1 = GameCore::UnitTypes{1};
+        check(immunity.Analyze(analysis, nullptr, changes) && analysis.ExpectedBonusValue == 7,
+              "matching unit fills capacity");
+        analysis.Unit1 = GameCore::UnitTypes{0};
+        check(immunity.Analyze(analysis, nullptr, changes) && analysis.ExpectedBonusValue == 8,
+              "spare capacity adds the whole part of 246 times Q8 2/256");
+    }
     check(ValueManager::TradeRouteValue(&owner, {}, 1, 40, 0).raw == (30 * 512 + 384) * 4 &&
           ValueManager::TradeRouteValue(&owner, {}, 1, 4, 0).raw == (3 * 512 + 384) * 4 &&
           ValueManager::TradeRouteValue(&owner, 2, 1, 1, 0).raw == (504 + 384) * 4,
@@ -9375,6 +9393,146 @@ void governmentModifiers() {
               analysis.ExpectedBonusValue == 17, "unhandled district bonus hash, other yield and empty resource list");
 }
 
+void tradeRouteAnalyzers() {
+    using namespace GameCore::AI;
+    using GameCore::PlayerTypes;
+    using GameCore::Utilities::MakeHash;
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_ANYONE_TRADE_TO_FAVOR", "FAVOR"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_TOKEN_ON_TRADE_ROUTE_STARTED", "TOKEN"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_TOURISM_MODIFIER", "TOURISM"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_UNIT_TRADE_ROUTE_PLUNDER_IMMUNITY", "IMMUNE"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_DESTINATION_YIELD_FOR_ALLY_ROUTE", "IN"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_ORIGIN_YIELD_FOR_ALLY_ROUTE", "OUT"},
+        {"COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_DESTINATION_LUXURY_RESOURCE_FOR_INTERNATIONAL", "LUX"},
+        {"COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_DESTINATION_STRATEGIC_RESOURCE_FOR_INTERNATIONAL", "STRAT"}});
+    rules.defs.addWeight("PSEUDOYIELD_DIPLOMATIC_FAVOR", 0.5f);
+    rules.defs.addWeight("PSEUDOYIELD_INFLUENCE", 0.5f);
+    rules.defs.addWeight("PSEUDOYIELD_TOURISM", 1);
+    auto& requirements = rules.effects->GetRequirementSystem();
+    requirements.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "PATH", MakeHash("REQUIREMENT_TRADE_ROUTE_BETWEEN_ALLIANCE_PARTNERS")));
+    requirements.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        std::vector<std::string>{"PATH"}, "PATH_SET", MakeHash("REQUIREMENTSET_TEST_ALL")));
+    ModifierAnalyzer favor, token, tourism, immune, incoming, outgoing, luxury, strategic, invalid;
+    check(rules.initialize(favor, "F", "FAVOR", "3", "", "PATH_SET", nullptr) &&
+          rules.initialize(token, "T", "TOKEN", "-2", "", "", nullptr) &&
+          rules.initialize(tourism, "V", "TOURISM", "25", "", "", nullptr) &&
+          rules.initialize(incoming, "I", "IN", "4", "YIELD_SCIENCE") &&
+          rules.initialize(outgoing, "O", "OUT", "2", "YIELD_SCIENCE") &&
+          rules.initialize(luxury, "L", "LUX", "3", "YIELD_SCIENCE") &&
+          rules.initialize(strategic, "S", "STRAT", "-2", "YIELD_SCIENCE") &&
+          !rules.initialize(invalid, "BAD", "LUX", "1", "UNKNOWN") &&
+          !rules.initialize(immune, "IMMUNITY", "IMMUNE", "1", "", "", nullptr) &&
+          dynamic_cast<const AdjustTradeRouteImmunityEffect*>(immune.EffectAnalyzer) && !immune.EffectAnalyzerData,
+          "trade registry resolves the no-data immunity handler even though modifier initialization rejects null data");
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    analysis.ExpectedBonusValue = 7;
+    for (const auto* row : {&favor, &token, &tourism, &luxury, &strategic, &incoming, &outgoing}) {
+        check(!row->EffectAnalyzer->InitializeData({{"Amount", "0.5"}, {"YieldType", "YIELD_SCIENCE"}}) &&
+              !row->EffectAnalyzer->Analyze(analysis, nullptr, changes) &&
+              row->EffectAnalyzer->Analyze(analysis, row->EffectAnalyzerData, changes) &&
+              analysis.ExpectedBonusValue == 7, "zero whole amount, absent payload and absent subject");
+    }
+    AllianceTradeRouteRequirement path;
+    check(!path.MeetsRequirement(analysis, nullptr, changes), "registered route requirement rejects absent player");
+
+    Fixture f;
+    MinorCityCenter city(f);
+    city.strategy.GetYieldPriorityBoosts().resize(6);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    auto& units = f.roster.grants;
+    GameCore::Player::Influence influence;
+    influence.points_threshold = 31;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    GameCore::Trade::Manager routes{f.map};
+    upkeep.trade.emplace(routes, 0);
+    f.roster.manager.upkeep = &upkeep;
+    auto& origin = f.add(131073, {center.x + 2, center.y});
+    const WorkerCityID away{1, first};
+    auto& foreign = f.cities.players[1].cities.try_emplace(first, away, units.religion).first->second;
+    for (auto* record : {&origin, &foreign, &f.record}) record->EditTrade().Initialize(record, 6);
+    routes.Bind(f.cities);
+    const auto connect = [&](WorkerCityID from, WorkerCityID to) {
+        GameCore::Trade::Route route;
+        route.origin = from;
+        route.destination = to;
+        routes.graph.AddPath(from, to, {1, 3});
+        routes.graph.AddRoute(from, to, route);
+    };
+    connect(f.record.key, away);
+    connect(away, origin.key);
+    analysis.Player = &owner;
+    analysis.StartTurn = 1;
+    analysis.TimeHorizon = 5;
+    const auto score = [&](const ModifierAnalyzer& row) {
+        analysis.ExpectedBonusValue = 7;
+        check(row.EffectAnalyzer->Analyze(analysis, row.EffectAnalyzerData, changes), "trade effect accepts bound data");
+        return analysis.ExpectedBonusValue;
+    };
+    check(score(favor) == 7 && !path.MeetsRequirement(analysis, nullptr, changes), "no opponent");
+    analysis.Opponent = PlayerTypes{0};
+    check(score(favor) == 7, "domestic opponent excluded");
+    analysis.Opponent = PlayerTypes{1};
+    check(score(favor) == 13 && GameEffectAnalyzer::AnalyzeModifier(analysis, favor, changes) &&
+          !analysis.ExpectedBonusValue,
+          "one outgoing route yields four turns of 1.5 favor without an AI path");
+    analysis.DiscountRate = 2;
+    check(score(token) == -24, "token uses threshold and influence weight without discount");
+    analysis.DiscountRate = 0;
+    GameCore::Player::Culture rival{f.culture};
+    Civics::Major majors[]{{0, 0, units.culture}, {1, 1, rival}, {2, 2, rival}};
+    Civics::TourismCity sights[]{{.nonreligious = 80}};
+    Civics::TourismWorld world{majors[0], majors, 3, sights};
+    upkeep.culture_turn.tourism = &world;
+    f.game.lists.majors = {0, 2};
+    check(score(tourism) == 7, "a stale tourism record for a dead trade partner earns nothing");
+    f.game.lists.majors = {2, 1, 0};
+    check(score(tourism) == 26 && !majors[1].trade_route,
+          "100 tourism on the connected major times 25 times Q8 2/256, once despite reciprocal routes");
+    connect(origin.key, f.record.key);
+
+    GameCore::Game::DiplomaticRelations relations{2};
+    GameCore::Player::Diplomacy participants[2];
+    for (int id : {0, 1}) {
+        participants[id].player = id;
+        relations.players[id] = &participants[id];
+    }
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{f.game, relations, sessions, 0};
+    Deals::Context context;
+    Diplomacy::WarContext wars{context};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState diplomacy{contacts, proposals};
+    f.game.player_lifecycle.diplomacy = &diplomacy;
+    check(score(incoming) == 7 && score(outgoing) == 7, "non-allied routes ignored");
+    relations.SetIsAllied(0, 1, 0, 1);
+    check(score(incoming) == 23 && score(outgoing) == 15, "one foreign allied route in each direction");
+    f.rules.cities.push_back(f.local);
+    f.defs.resources = {{400, MakeHash("RESOURCECLASS_LUXURY"), "RESOURCECLASS_LUXURY"},
+                        {401, MakeHash("RESOURCECLASS_STRATEGIC"), "RESOURCECLASS_STRATEGIC"}};
+    f.plot_player.unlocked = {true, true};
+    f.record.yields.emplace(f.record.city, f.record.citizens, f.record.queue, f.rules, f.local);
+    f.record.resources.Initialize(f.record, f.cities.plots);
+    for (int direction : {0, 1, 2}) {
+        const auto index = f.map.GetAdjacentPlot(center, direction)->index;
+        f.rules.plots.at(index).resource = direction == 2 ? 1 : 0;
+        f.cities.plots.at(index).owner = 0;
+        f.cities.plots.at(index).working = f.record.key;
+    }
+    analysis.City = &origin;
+    check(score(luxury) == 31 && score(strategic) == -1,
+          "outgoing domestic route still counts two luxury plots and one strategic plot");
+    analysis.Yield = GameCore::YieldTypes{1};
+    check(score(luxury) == 7 && score(strategic) == 7 && !changes.size() && !f.gameplay.calls,
+          "yield filter skips both callbacks without RNG or map changes");
+    f.game.player_lifecycle.diplomacy = nullptr;
+    f.roster.manager.upkeep = nullptr;
+}
+
 void tradeInfluenceValues() {
     using namespace GameCore::AI;
     using GameCore::FixedPoint;
@@ -13236,6 +13394,15 @@ void captureValues() {
     build.DoOffTurn(f.manager.check_time);
     f.roster.manager.upkeep = previous;
     check(build.GetTrade().HasTradePathTo(key), "off-turn update publishes the revealed enemy trade path");
+    GameCore::AI::AllianceTradeRouteRequirement requirement;
+    GameCore::AI::GameModifierAnalysis analysis;
+    GameCore::AI::AiMapChanges changes;
+    analysis.Player = &owner;
+    analysis.Opponent = PlayerTypes{1};
+    check(!requirement.InitializeData({}, {}) && requirement.MeetsRequirement(analysis, nullptr, changes),
+          "alliance requirement reads cached city connections without an active route");
+    analysis.Opponent = PlayerTypes{2};
+    check(!requirement.MeetsRequirement(analysis, nullptr, changes), "connection owner must match");
     evaluator.Execute(0);
     check(evaluator.IsValid() && evaluator.GetTarget() == destination && evaluator.GetRally() == center &&
           evaluator.Value().raw == normal && !f.gameplay.calls, "Free Cities raid selects the cached capture value");
@@ -15678,6 +15845,7 @@ int main(int argc, char** argv) {
     policyBuildingYields();
     treeGrantValues();
     governmentModifiers();
+    tradeRouteAnalyzers();
     tradeInfluenceValues();
     minorTraitEffects();
     minorMilitaryProduction();

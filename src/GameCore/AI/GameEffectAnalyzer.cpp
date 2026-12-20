@@ -14,6 +14,13 @@
 #include "GameCore/AI/AdjustBuildingProductionEffect.hpp"
 #include "GameCore/AI/AdjustBuildingYieldForDistrictEffect.hpp"
 #include "GameCore/AI/AdjustGreatPersonBonusEffect.hpp"
+#include "GameCore/AI/AdjustCityTradeYieldPerDestLuxuryInternational.hpp"
+#include "GameCore/AI/AdjustCityTradeYieldPerDestStrategicInternational.hpp"
+#include "GameCore/AI/AdjustPlayerTradeRouteFavorEffect.hpp"
+#include "GameCore/AI/AdjustTradeRouteImmunityEffect.hpp"
+#include "GameCore/AI/AdjustTradeRouteTourismEffect.hpp"
+#include "GameCore/AI/AllianceTradeRouteRequirement.hpp"
+#include "GameCore/AI/PlayerTokenForTradeRouteEffect.hpp"
 #include "GameCore/AI/AdjustTradeRouteDestinationAllyEffect.hpp"
 #include "GameCore/AI/AdjustTradeRouteOriginAllyEffect.hpp"
 #include "GameCore/AI/AdjustCityExtraAccumulationEffect.hpp"
@@ -3162,8 +3169,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_IMPROVEMENT_TOURISM"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TOURISM_LATE_ERAS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TOURISM_PER_FEATURE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_DESTINATION_LUXURY_RESOURCE_FOR_INTERNATIONAL"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_DESTINATION_STRATEGIC_RESOURCE_FOR_INTERNATIONAL"), nullptr);
+    static AdjustCityTradeYieldPerDestLuxuryInternational luxuryRoute;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_DESTINATION_LUXURY_RESOURCE_FOR_INTERNATIONAL"), &luxuryRoute);
+    static AdjustCityTradeYieldPerDestStrategicInternational strategicRoute;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_DESTINATION_STRATEGIC_RESOURCE_FOR_INTERNATIONAL"), &strategicRoute);
     static AdjustCityYieldEffect cityYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_CHANGE"), &cityYield);
     static AdjustCityYieldModifierEffect cityYieldModifier;
@@ -3222,7 +3231,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_NO_GREAT_PERSON_POINTS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ALWAYS_FULL_RELIGIOUS_TOURISM"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ANYONE_PLUNDER_TO_FAVOR"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ANYONE_TRADE_TO_FAVOR"), nullptr);
+    static AdjustPlayerTradeRouteFavorEffect routeFavor;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ANYONE_TRADE_TO_FAVOR"), &routeFavor);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BAN_CITY_PRODUCTION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BAN_RESOURCE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BLOCK_UNIT_ENTRY"), nullptr);
@@ -3253,8 +3263,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER"), &unitCombatStrength);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TARGET_CITY_SPY_YIELD_PERCENT"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_SUZERAIN_FAVOR_MULTIPLIER"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TOKEN_ON_TRADE_ROUTE_STARTED"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TRADE_ROUTE_TOURISM_MODIFIER"), nullptr);
+    static PlayerTokenForTradeRouteEffect routeToken;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TOKEN_ON_TRADE_ROUTE_STARTED"), &routeToken);
+    static AdjustTradeRouteTourismEffect routeTourism;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TRADE_ROUTE_TOURISM_MODIFIER"), &routeTourism);
     static AdjustTradeRouteDestinationAllyEffect allyDestination;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TRADE_ROUTE_DESTINATION_YIELD_FOR_ALLY_ROUTE"), &allyDestination);
     static AdjustTradeRouteOriginAllyEffect allyOrigin;
@@ -3286,7 +3298,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION"), nullptr);
     static AdjustTradeRouteCapacityEffect tradeCapacity;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_CAPACITY"), &tradeCapacity);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_TRADE_ROUTE_PLUNDER_IMMUNITY"), nullptr);
+    static AdjustTradeRouteImmunityEffect routeImmunity;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_TRADE_ROUTE_PLUNDER_IMMUNITY"), &routeImmunity);
     static AdjustTradeRouteYieldEffect tradeYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD"), &tradeYield);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_CHANGE"), &tradeYield);
@@ -3545,7 +3558,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_VISIBLE"), &plotResourceVisible);
     static PlotTerrainMatchRequirement plotTerrainMatch;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_TERRAIN_TYPE_MATCHES"), &plotTerrainMatch);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_TRADE_ROUTE_BETWEEN_ALLIANCE_PARTNERS"), nullptr);
+    static AllianceTradeRouteRequirement allianceRoute;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_TRADE_ROUTE_BETWEEN_ALLIANCE_PARTNERS"), &allianceRoute);
     static UnitPromotionClassMatchesRequirement unitPromotionClass;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_UNIT_PROMOTION_CLASS_MATCHES"), &unitPromotionClass);
     static UnitTagRequirement unitTag;
