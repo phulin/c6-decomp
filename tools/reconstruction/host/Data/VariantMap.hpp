@@ -14,6 +14,7 @@ public:
     VariantMap();
     VariantMap(VariantManager*);
     ~VariantMap() override;
+    // XP2 declaration 0x26932d0
     VariantMap& operator=(const VariantMap&);
     VariantContainerTypes GetType() const override;
     void SetManager(VariantManager*) override;

@@ -21,24 +21,41 @@ public:
     TypedVariantMap(const TypedVariantMap&);
     TypedVariantMap(TypedVariantMap&&);
     ~TypedVariantMap() override;
+    // XP2 declaration 0x27bde50
     VariantContainerTypes GetType() const override;
     void SetManager(VariantManager*) override;
     virtual const TypedVariant* FindVariant(unsigned int) const;
     virtual TypedVariant* FindVariant(unsigned int);
+    // XP2 declaration 0x24233a0
+    // XP2 declaration 0x24233d0
+    // XP2 declaration 0x28698c0
+    // XP2 declaration 0x28698f0
+    // XP2 declaration 0x28e3c40
+    // XP2 declaration 0x28e3c90
     template<class T>
     TypedVariant* SetVariant(unsigned int key, const T& value, VariantValueType type, unsigned int flags);
+    // XP2 declaration 0x2869920
+    // XP2 declaration 0x2d818b0
     template<class T>
     TypedVariant* SetVariant(unsigned int key, const T* value, unsigned int count,
                              VariantValueType type, unsigned int flags);
+    // XP2 declaration 0x270bb50
     virtual TypedVariantMap& operator=(const TypedVariantMap&);
+    // XP2 declaration 0x2693db0
     virtual TypedVariantMap& operator=(TypedVariantMap&&);
+    // XP2 declaration 0x2d4b280
     virtual TypedVariantMap& operator=(const TypedVariantVectorMap&);
+    // XP2 declaration 0x27754c0
     virtual unsigned int GetSize() const;
 
     using const_iterator = eastl::map<unsigned int, TypedVariant>::const_iterator;
+    // XP2 declaration 0x27248d0
     const_iterator Begin() const;
+    // XP2 declaration 0x27248f0
     const_iterator End() const;
+    // XP2 declaration 0x28e8db0
     const_iterator begin() const;
+    // XP2 declaration 0x28e8dc0
     const_iterator end() const;
 
 private:
