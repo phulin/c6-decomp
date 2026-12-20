@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustCityTourismInEraEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class CityTourismData;
-    // XP2 declaration 0x20c2dc0
+    struct CityTourismData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c2ef0
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityTourismInEraEffect::CityTourismData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20de160
+struct AdjustCityTourismInEraEffect::CityTourismData : public GameEffectAnalysis::AnalysisData {
     CityTourismData();
-    // XP2 declaration 0x20e11f0
-    virtual ~CityTourismData();
-private:
+    ~CityTourismData() override;
     int m_multiplier;  // 0x8
     GameCore::EraTypes m_era;  // 0xc
 };

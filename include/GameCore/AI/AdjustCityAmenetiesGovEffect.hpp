@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustCityAmenetiesGovEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class CityAmenetiesData;
-    // XP2 declaration 0x20bfab0
+    struct CityAmenetiesData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20bfba0
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityAmenetiesGovEffect::CityAmenetiesData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20ddb60
+struct AdjustCityAmenetiesGovEffect::CityAmenetiesData : public GameEffectAnalysis::AnalysisData {
     CityAmenetiesData();
-    // XP2 declaration 0x20e0e50
-    virtual ~CityAmenetiesData();
-private:
+    ~CityAmenetiesData() override;
     int m_amount;  // 0x8
 };
 

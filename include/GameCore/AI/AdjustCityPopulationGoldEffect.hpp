@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustCityPopulationGoldEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class PopulationGoldData;
-    // XP2 declaration 0x20c4650
+    struct PopulationGoldData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c4740
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityPopulationGoldEffect::PopulationGoldData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20de390
+struct AdjustCityPopulationGoldEffect::PopulationGoldData : public GameEffectAnalysis::AnalysisData {
     PopulationGoldData();
-    // XP2 declaration 0x20e12f0
-    virtual ~PopulationGoldData();
-private:
+    ~PopulationGoldData() override;
     int m_amount;  // 0x8
 };
 
