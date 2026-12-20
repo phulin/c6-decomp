@@ -4,6 +4,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::Cache::City {
 
@@ -62,8 +63,9 @@ void Growth::Fill(const GameCore::City::Growth * pkCityGrowth, GameCore::Cache::
     v.m_iAmenitiesFromImprovements = amenities.GetAmenitiesFromImprovements();
     v.m_iAmenitiesFromNationalParks = amenities.GetAmenitiesFromNationalParks();
     v.m_iAmenitiesLostFromWarWeariness = Live::GetAmenitiesLostFromWarWeariness(amenities);
-    v.m_iAmenitiesLostFromBankruptcy = amenities.treasury
-        ? amenities.treasury->GetBankruptcyAmenities() : amenities.bankruptcy;
+    const auto* owner = record.districts.world ? record.districts.GetPlayer() : nullptr;
+    const auto* treasury = owner ? owner->GetTreasury() : amenities.treasury;
+    v.m_iAmenitiesLostFromBankruptcy = treasury ? treasury->GetBankruptcyAmenities() : amenities.bankruptcy;
     v.m_iAmenitiesFromGovernors = amenities.GetAmenitiesFromGovernors();
     v.m_iAmenitiesFromDistricts = amenities.GetAmenitiesFromDistricts();
     v.m_iAmenitiesFromNaturalWonders = amenities.GetAmenitiesFromNaturalWonders();

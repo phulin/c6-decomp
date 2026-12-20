@@ -306,6 +306,7 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
     // adopted by a live roster during a load. Bind it once without reordering
     // existing listeners when a matching slot is read again.
     if (!record.districts.world) record.districts.Initialize(record, b.world);
+    record.growth.amenities.queue = &record.queue;
     auto& signals = b.world.grants.game.GetSignals();
     if (!record.events.parent) record.events.Initialize(record, signals);
     if (!record.subscriptions[0] && !record.subscriptions[1]) record.SubscribeToSignals(&signals);

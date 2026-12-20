@@ -1,3 +1,4 @@
+#include "GameCore/Cache/City/Growth.hpp"
 #include "GameCore/AI/Espionage.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
@@ -2612,6 +2613,74 @@ void tradeLifecycle() {
           !recipient->GetTrade().m_vbConstructedTradingPosts[0] &&
           !recipient->GetTrade().GetFlatYieldBonusForDomestic(GameCore::YieldTypes{0}).raw && !recipient->GetTrade().GetNumForeignRoutesPassingThrough(),
           "transfer cancels before erasure and creates a fresh city component");
+}
+
+void amenityDeductions() {
+    using Growth = GameCore::City::Growth;
+    Fixture f;
+    Player recipient{f.world, 1};
+    Roster from{f.source}, to{recipient};
+    for (int id : {0, 1}) {
+        f.turns.players[id].valid = true;
+        f.game.players[id].id = id;
+        f.game.players[id].game = &f.game;
+    }
+    auto& city = f.create();
+    auto& other = f.create(0, {23, 10});
+    city.city.population = 6;
+    other.city.population = 2;
+    city.growth.amenities.civics = 5;
+    const Economic rules{100};
+    const auto total = [&](const auto& record) { return Growth::GetAmenities(record.growth, rules); };
+    check(total(city) == 5 && !total(other), "founded city amenities before upkeep");
+
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{rules, {}};
+    PlayerUpkeep active{f.techs, from.grants.techs, from.grants.treasury, f.culture, from.grants.culture,
+                        influence, resources};
+    GameCore::Player::Diplomacy diplomacy;
+    diplomacy.player = 0;
+    diplomacy.alive_majors = {0, 1};
+    diplomacy.weariness[1] = 29;
+    active.diplomacy = &diplomacy;
+    from.manager.upkeep = &active;
+    Diplomacy::WearinessDistribution distribution{rules, 10};
+    Diplomacy::RelationSources source{&f.cities.players.at(0), &f.game.players[0]};
+    distribution.ApplyWarWeariness(diplomacy, source);
+    check(Growth::GetAmenitiesLostFromWarWeariness(city.growth.amenities) == 2 &&
+          total(city) == 3 && !total(other), "only the largest city receives the two losses");
+    auto copied = city.GetGrowth();
+    check(!copied.sources.amenities.queue && Growth::GetAmenities(copied.sources, rules) == 5,
+          "a detached growth copy retains modifiers without borrowing city services");
+    auto query = city.growth;
+    query.amenities.bankruptcy = query.amenities.war_weariness = 99;
+    from.grants.treasury.SetGoldBalance(-256);
+    from.grants.treasury.ApplyBankruptcyPenalties();
+    check(Growth::GetAmenities(query, rules) == 2 && total(city) == 2 && total(other) == -1,
+          "live treasury and diplomacy replace resolved values once");
+    GameCore::Cache::City::Growth snapshot{nullptr};
+    snapshot.Initialize(&city.GetGrowth(), true, rules);
+    check(snapshot.GetAmenitiesLostFromWarWeariness() == 2 && snapshot.GetAmenitiesLostFromBankruptcy() == 1 &&
+          snapshot.GetAmenities() == 2, "cached deductions agree with the live total");
+    active.diplomacy = nullptr;
+    check(total(city) == 4, "removing diplomacy immediately removes its deduction");
+    active.diplomacy = &diplomacy;
+    const auto id = city.GetID();
+    auto* moved = f.world.Transfer(city, 1, cultural);
+    check(moved && moved->GetID() == id && !Growth::GetAmenitiesLostFromWarWeariness(moved->growth.amenities) &&
+          total(*moved) == moved->growth.amenities.civics, "same full ID under a new owner drops both penalties");
+    GameCore::Player::Diplomacy next;
+    next.player = 1;
+    next.alive_majors = {0, 1};
+    next.weariness[0] = 10;
+    PlayerUpkeep acquired{f.techs, to.grants.techs, to.grants.treasury, f.culture, to.grants.culture,
+                          influence, resources};
+    acquired.diplomacy = &next;
+    to.manager.upkeep = &acquired;
+    distribution.ApplyWarWeariness(next, {&f.cities.players.at(1), &f.game.players[1]});
+    check(Growth::GetAmenitiesLostFromWarWeariness(moved->growth.amenities) == 1 &&
+          total(*moved) == moved->growth.amenities.civics - 1, "recipient allocates its own losses");
+    from.manager.upkeep = to.manager.upkeep = nullptr;
 }
 
 void transferCityBuild() {
@@ -5477,6 +5546,7 @@ int main() {
         loyalty();
         forecast();
         tradeLifecycle();
+        amenityDeductions();
         transferCityBuild();
         transfer();
         transfer_culture();

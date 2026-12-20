@@ -47,7 +47,7 @@ rva	implementation	test	status	limits
 0x288a180	GameCore::City::Growth::Growth	tests/GameCore/City/Growth.cpp CheckGrowthConstruction	implemented	Default construction. The founding record binds the parent separately.
 0x288a250	GameCore::City::Growth::~Growth	tests/GameCore/City/Growth.cpp CheckGrowthDestruction	implemented	The appeal vector owns its storage. The parent is borrowed.
 0x288b040	GameCore::City::Growth::GetOccupationGrowthModifier	tests/GameCore/City/Growth.cpp CheckGrowthModifiers	implemented	Float parameter defaults to stock zero. Queried separately from overall growth.
-0x288bf80	GameCore::City::Growth::GetAmenitiesLostFromWarWeariness	tests/GameCore/City/Growth.cpp CheckLiveAmenities	implemented	Owner diplomacy binding or resolved penalty.
+0x288bf80	GameCore::City::Growth::GetAmenitiesLostFromWarWeariness	tests/GameCore/City/Growth.cpp CheckLiveAmenities, tests/GameCore/City/Transfer.cpp amenityDeductions, tests/Serialization/PlayerCitiesStream.cpp archive_city	implemented	City_Growth.cpp:868. Resolve current owner diplomacy at each query through the live queue parent. Missing diplomacy gives zero. Detached sources use explicit diplomacy or a resolved loss. Archive slot reuse checks full generation changes.
 0x288bfe0	GameCore::City::Growth::GetAmenitiesNeeded	tests/GameCore/City/Growth.cpp CheckLiveAmenities	implemented	Stock economic demand rules.
 0x288c1c0	GameCore::City::Growth::BroadcastPopulationChange	tests/GameCore/City/Growth.cpp CheckPopulationBroadcast	implemented	Caller supplies report delivery. The visual restore caller is excluded. Gameplay emits the same payload independently.
 0x288c450	Simulation::AdjacentLuxuryVisitor::operator()	tests/GameCore/City/Growth.cpp CheckGrowthPlots	implemented	Expects each nonempty resource to resolve.
@@ -64,7 +64,7 @@ rva	implementation	test	status	limits
 0x28e5c10	Simulation::GrowthRates::FindStartEra	tests/GameCore/City/Growth.cpp CheckGrowthRates	implemented	Direct index then unique type hash. Returns the growth column of the matching row.
 0x2a092b0	Simulation::AmenitySources::ChangeAmenitiesFromNationalParks	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
 0x2a41d20	Simulation::GrowthPlots::GetWorkingCity	tests/GameCore/City/Growth.cpp CheckGrowthPlots	implemented	Coordinate overload. Supply matching founding plots and city roster.
-0x2aaebc0	GameCore::Player::Diplomacy::GetCityWarWeariness	tests/GameCore/City/Growth.cpp CheckLiveAmenities	implemented	Owner city weariness rows supplied by diplomacy.
+0x2aaebc0	GameCore::Player::Diplomacy::GetCityWarWeariness	tests/GameCore/City/Growth.cpp CheckLiveAmenities, tests/GameCore/City/Transfer.cpp amenityDeductions	implemented	Player_Diplomacy.cpp:5701 takes a const city pointer. Local signature receives its full unsigned GetID result. Sum every matching allocated row at 32-bit width, including duplicates.
 0x2b2be90	Simulation::GrowthRates::GetGrowthRate	tests/GameCore/City/Growth.cpp CheckGrowthRates	implemented	Initialized Era and StartEra collections with aligned rate column. Missing definition returns 1.
 0x29d4460	Simulation::GrowthRates::At	tests/GameCore/City/Growth.cpp CheckGrowthRates	implemented	Uses initialized StartEra rows, independent of the supplied growth column.
 0x2306600	Simulation::GrowthRates::size	tests/GameCore/City/Growth.cpp CheckGrowthRates	implemented	Uses initialized StartEra rows, independent of the supplied growth column.
