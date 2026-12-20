@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Era.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -73,6 +74,9 @@ bool Valid(const std::vector<T>& values, Int index) {
 }
 
 namespace GameCore::Definition {
+
+Civic::Civic(std::int32_t cost, std::int32_t era, bool repeatable, bool hidden)
+    : cost(cost), repeatable(repeatable), era(era), hidden_until_prereq_complete(hidden) {}
 
 // Linux XP2 RVA 0x2228540
 Civic Civic::Create() {
@@ -204,13 +208,24 @@ void Civic::SetIsRepeatable(bool value) { repeatable = value; }
 const std::optional<std::vector<std::int32_t>>& Civic::GetBoostCollectionRef() const { return boost_refs; }
 
 // Linux XP2 RVA 0x2288020
-void Civic::SetBoostCollectionRef(std::vector<std::int32_t>&& value) { boost_refs = std::move(value); }
+void Civic::SetBoostCollectionRef(BoostReferenceCollection&& value) {
+    boost_refs = reference_indices(value);
+    m_BoostCollectionRef = std::move(value);
+}
 
 // Linux XP2 RVA 0x20de400
 std::int32_t Civic::GetEraReference() const { return era; }
 
 // Linux XP2 RVA 0x2288430
-void Civic::SetEraReference(std::int32_t value) { era = value; }
+void Civic::SetEraReference(const Era* value) {
+    m_EraReference = value;
+    era = reference_index(value);
+}
+
+void Civic::SetEraReference(std::int32_t index) {
+    m_EraReference = nullptr;
+    era = index;
+}
 
 // Linux XP2 RVA 0x25200d0
 const GameCore::Definition::CivicPrereqReferenceCollection& Civic::GetPrereqCivicCollection() const { return prerequisites; }
@@ -1854,58 +1869,6 @@ const char* Civic::GetName() const { return name.c_str(); }
 // Linux XP2 RVA 0x22799e0
 // Linux XP2 RVA 0x2279ac0
 Civic::~Civic() = default;
-    /* XP2 assembly
-    0x22799e0: push   rbx
-    0x22799e1: mov    rbx,rdi
-    0x22799e4: mov    rax,QWORD PTR [rip+0x18a3ec5]        # 3b1d8b0 <vtable for GameCore::Definition::Civic+0xf9908>
-    0x22799eb: add    rax,0x10
-    0x22799ef: mov    QWORD PTR [rbx],rax
-    0x22799f2: lea    rdi,[rbx+0x170]
-    0x22799f9: call   1fa8850 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::~DefinitionReferenceCollection()@plt>
-    0x22799fe: lea    rdi,[rbx+0x158]
-    0x2279a05: call   1f92f00 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartingCivic>::~DefinitionReferenceCollection()@plt>
-    0x2279a0a: lea    rdi,[rbx+0x140]
-    0x2279a11: call   1e48040 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CivicPrereq>::~DefinitionReferenceCollection()@plt>
-    0x2279a16: lea    rdi,[rbx+0x128]
-    0x2279a1d: call   1e3b950 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Policy>::~DefinitionReferenceCollection()@plt>
-    0x2279a22: lea    rdi,[rbx+0x110]
-    0x2279a29: call   1fa8850 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::~DefinitionReferenceCollection()@plt>
-    0x2279a2e: lea    rdi,[rbx+0xf8]
-    0x2279a35: call   1fa8850 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::~DefinitionReferenceCollection()@plt>
-    0x2279a3a: lea    rdi,[rbx+0xe0]
-    0x2279a41: call   1e83130 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_Tourism>::~DefinitionReferenceCollection()@plt>
-    0x2279a46: lea    rdi,[rbx+0xc8]
-    0x2279a4d: call   1ea6d70 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Government>::~DefinitionReferenceCollection()@plt>
-    0x2279a52: lea    rdi,[rbx+0xa8]
-    0x2279a59: call   1f87b20 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::District>::~DefinitionReferenceCollection()@plt>
-    0x2279a5e: lea    rdi,[rbx+0x90]
-    0x2279a65: call   1e0d0b0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>::~DefinitionReferenceCollection()@plt>
-    0x2279a6a: lea    rdi,[rbx+0x78]
-    0x2279a6e: call   1f41690 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Boost>::~DefinitionReferenceCollection()@plt>
-    0x2279a73: lea    rdi,[rbx+0x60]
-    0x2279a77: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2279a7c: lea    rdi,[rbx+0x50]
-    0x2279a80: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2279a85: lea    rdi,[rbx+0x40]
-    0x2279a89: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2279a8e: lea    rdi,[rbx+0x38]
-    0x2279a92: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2279a97: lea    rdi,[rbx+0x30]
-    0x2279a9b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2279aa0: lea    rdi,[rbx+0x28]
-    0x2279aa4: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2279aa9: mov    rdi,rbx
-    0x2279aac: pop    rbx
-    0x2279aad: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2279ac0: push   rbx
-    0x2279ac1: mov    rbx,rdi
-    0x2279ac4: call   1f49910 <GameCore::Definition::Civic::~Civic()@plt>
-    0x2279ac9: mov    rdi,rbx
-    0x2279acc: pop    rbx
-    0x2279acd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
 
 // Linux XP2 RVA 0x22880e0
 void Civic::SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference) {
@@ -1928,16 +1891,19 @@ void Civic::SetGovernmentCollection(GameCore::Definition::GovernmentReferenceCol
 // Linux XP2 RVA 0x2288aa0
 void Civic::SetImprovementTourismCollection(GameCore::Definition::Improvement_TourismReferenceCollection && improvementTourismCollection) {
     improvement_tourism = GameCore::Definition::reference_indices(improvementTourismCollection);
+    m_ImprovementTourismCollection = std::move(improvementTourismCollection);
 }
 
 // Linux XP2 RVA 0x2288b60
 void Civic::SetMandatoryObsoleteCivicCollection(GameCore::Definition::UnitReferenceCollection && mandatoryObsoleteCivicCollection) {
     mandatory_obsolete_units = GameCore::Definition::reference_indices(mandatoryObsoleteCivicCollection);
+    m_MandatoryObsoleteCivicCollection = std::move(mandatoryObsoleteCivicCollection);
 }
 
 // Linux XP2 RVA 0x2288b90
 void Civic::SetObsoleteCivicCollection(GameCore::Definition::UnitReferenceCollection && obsoleteCivicCollection) {
     obsolete_units = GameCore::Definition::reference_indices(obsoleteCivicCollection);
+    m_ObsoleteCivicCollection = std::move(obsoleteCivicCollection);
 }
 
 // Linux XP2 RVA 0x2288e20
@@ -1949,6 +1915,7 @@ void Civic::SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection 
 // Linux XP2 RVA 0x2289520
 void Civic::SetStartingCivicCollection(GameCore::Definition::StartingCivicReferenceCollection && startingCivicCollection) {
     starting_civics = GameCore::Definition::reference_indices(startingCivicCollection);
+    m_StartingCivicCollection = std::move(startingCivicCollection);
 }
 
 // Linux XP2 RVA 0x22895e0
@@ -1959,7 +1926,7 @@ void Civic::SetUnitCollection(GameCore::Definition::UnitReferenceCollection && u
 
 // Linux XP2 RVA 0x231b270
 void Civic::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 } // namespace GameCore::Definition

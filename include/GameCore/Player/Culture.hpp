@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Definition/IProperties.hpp"
+
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/City/WorkerCityID.hpp"
 #include "Localization/String.hpp"
@@ -57,29 +59,44 @@ inline constexpr CivicId no_civic = -1;
 
 namespace GameCore::Definition {
 
-struct Civic {
-    std::int32_t cost;
+struct Civic : IProperties {
+    Civic() = default;
+    Civic(const Civic&) = default;
+    Civic& operator=(const Civic&) = default;
+    Civic(Civic&&) noexcept = default;
+    Civic& operator=(Civic&&) noexcept = default;
+    // Synthetic research graphs can supply just the cost and graph flags.
+    Civic(std::int32_t cost, std::int32_t era = -1, bool repeatable = false, bool hidden = false);
+
+    std::int32_t database_row_id = -1;
+    std::uint32_t collection_index{}, hash{};
+    std::int32_t cost{};
+    std::optional<std::int32_t> ui_tree_row{};
+    std::string type_name{}, era_type{}, name{};
+    std::optional<std::string> advisor_type{}, description{}, embark_unit_type{};
+    bool barbarian_free{}, embark_all{}, repeatable{};
+    BoostReferenceCollection m_BoostCollectionRef{};
+    BuildingReferenceCollection m_BuildingCollectionReference{};
+    DistrictReferenceCollection m_DistrictCollectionReference{};
+    const Era* m_EraReference{};
+    GovernmentReferenceCollection m_GovernmentCollection{};
+    Improvement_TourismReferenceCollection m_ImprovementTourismCollection{};
+    UnitReferenceCollection m_MandatoryObsoleteCivicCollection{};
+    UnitReferenceCollection m_ObsoleteCivicCollection{};
+    PolicyReferenceCollection m_PolicyCollection{};
+    CivicPrereqReferenceCollection prerequisites{};
+    StartingCivicReferenceCollection m_StartingCivicCollection{};
+    UnitReferenceCollection m_UnitCollection{};
+
+    // Simulator graph state and signed projections of borrowed rows.
     std::int32_t era = -1;
-    bool repeatable = false;
     bool hidden_until_prereq_complete = false;
-    // Definition references and matching random costs in collection order.
-    GameCore::Definition::CivicPrereqReferenceCollection prerequisites{};
     bool random_prereqs = false;
     std::vector<std::int32_t> random_costs{};
     bool present = true;
     // Optional ordered Boosts row indices. A negative index is a null reference.
     // Without a collection, derive the references from matching rows.
     std::optional<std::vector<std::int32_t>> boost_refs{};
-    std::uint32_t hash = 0;
-    std::string type_name{};
-    std::int32_t database_row_id = -1;
-    std::uint32_t collection_index = 0;
-    bool barbarian_free = false;
-    bool embark_all = false;
-    std::optional<std::string> embark_unit_type{};
-    std::string era_type{}, name{};
-    std::optional<std::string> advisor_type{}, description{};
-    std::optional<std::int32_t> ui_tree_row{};
     std::vector<std::int32_t> buildings{}, districts{}, improvement_tourism{}, units{},
         mandatory_obsolete_units{}, obsolete_units{}, policies{}, governments{}, starting_civics{};
 
@@ -111,9 +128,10 @@ struct Civic {
     [[nodiscard]] bool IsRepeatable() const;
     void SetIsRepeatable(bool value);
     [[nodiscard]] const std::optional<std::vector<std::int32_t>>& GetBoostCollectionRef() const;
-    void SetBoostCollectionRef(std::vector<std::int32_t>&& value);
+    void SetBoostCollectionRef(BoostReferenceCollection&& value);
     [[nodiscard]] std::int32_t GetEraReference() const;
-    void SetEraReference(std::int32_t value);
+    void SetEraReference(const Era* value);
+    void SetEraReference(std::int32_t index);
     [[nodiscard]] const GameCore::Definition::CivicPrereqReferenceCollection& GetPrereqCivicCollection() const;
     void SetPrereqCivicCollection(GameCore::Definition::CivicPrereqReferenceCollection&& value);
 
@@ -131,7 +149,7 @@ public:
     [[nodiscard]] const char* GetName() const;
     // XP2 declaration 0x22799e0
     // XP2 declaration 0x2279ac0
-    ~Civic();
+    ~Civic() override;
     void SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference);
     void SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference);
     void SetGovernmentCollection(GameCore::Definition::GovernmentReferenceCollection && governmentCollection);
@@ -141,15 +159,7 @@ public:
     void SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection);
     void SetStartingCivicCollection(GameCore::Definition::StartingCivicReferenceCollection && startingCivicCollection);
     void SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection);
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-
-    // Resolved rows are borrowed. Gameplay also uses the signed index projections above.
-    BuildingReferenceCollection m_BuildingCollectionReference{};
-    DistrictReferenceCollection m_DistrictCollectionReference{};
-    GovernmentReferenceCollection m_GovernmentCollection{};
-    PolicyReferenceCollection m_PolicyCollection{};
-    UnitReferenceCollection m_UnitCollection{};
 };
 
 } // namespace GameCore::Definition

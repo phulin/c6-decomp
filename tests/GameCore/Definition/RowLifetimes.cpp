@@ -320,20 +320,6 @@
 namespace {
 using namespace GameCore::Definition;
 
-template<class Row>
-void release_view(std::unique_ptr<Row> row) {
-    if (row->definition_properties) throw std::runtime_error("properties before resolution");
-    row->definition_properties = std::make_shared<IProperties>();
-    std::weak_ptr<IProperties> properties = row->definition_properties;
-    {
-        Row copy = *row;
-        row.reset();
-        if (properties.use_count() != 1 || !copy.definition_properties)
-            throw std::runtime_error("property ownership after deleting a copied view");
-    }
-    if (!properties.expired()) throw std::runtime_error("properties survived last view");
-}
-
 void check_catalog_rows() {
     const std::string text(128, 'x');
     auto building = std::make_unique<Building_XP2>();
@@ -381,8 +367,13 @@ void check_views() {
         !boost->trigger_long_description.empty())
         throw std::runtime_error("boost defaults");
     boost->trigger_long_description = boost->unit2_type.emplace(text);
+    Technology target;
+    target.SetCollectionIndex(19);
+    boost->SetTechnologyReference(&target);
     Boost local = *boost;
-    boost.reset();
+    std::unique_ptr<IProperties>(std::move(boost)).reset();
+    if (local.m_TechnologyReference != &target || local.GetTechnologyReference() != 19)
+        throw std::runtime_error("borrowed boost technology");
     if (local.unit2_type != text || local.trigger_long_description != text)
         throw std::runtime_error("boost string ownership");
 
@@ -397,7 +388,10 @@ void check_views() {
             row->units != std::vector<std::int32_t>{-1, 17})
             throw std::runtime_error("nullable unit references");
         row->description = text;
-        release_view(std::move(row));
+        auto copy = *row;
+        std::unique_ptr<IProperties>(std::move(row)).reset();
+        if (copy.description != text || copy.GetUnitCollection().At(1) != &unit)
+            throw std::runtime_error("research copy lifetime");
     };
     research(std::make_unique<Civic>(Civic::Create()));
     research(std::make_unique<Technology>(Technology::Create()));
@@ -448,7 +442,13 @@ void check_views() {
         throw std::runtime_error("project defaults");
     project->SetVisualBuildingReference(&building);
     project->visual_building_type = text;
-    release_view(std::move(project));
+    ProjectPrereq prereq;
+    project->prereq_projects.push_back(&prereq);
+    auto copy = *project;
+    std::unique_ptr<IProperties>(std::move(project)).reset();
+    if (copy.GetVisualBuildingReference() != &building || copy.visual_building_type != text ||
+        copy.prereq_projects.At(0) != &prereq)
+        throw std::runtime_error("project copy lifetime");
 
     auto era = StartEra::Create();
     if (era->type || era->year || era->starting_housing_capital || era->starting_housing_other_cities ||

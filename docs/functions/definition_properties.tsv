@@ -59,7 +59,7 @@ rva	implementation	test	status	limits
 0x231b1a0	GameCore::Definition::Calendar::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b1a0	implemented	-
 0x231b200	GameCore::Definition::CityEvent::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b200	implemented	-
 0x231b260	GameCore::Definition::CityName::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b260	implemented	Native body is a single ret.
-0x231b270	GameCore::Definition::Civic::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b270	implemented	Simulator view shares its definition properties.
+0x231b270	GameCore::Definition::Civic::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b270	implemented	Resolves into the inherited property map. Simulator value copies clone it independently.
 0x231b300	GameCore::Definition::Civic_XP2::GetTypeName	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b300	implemented	Standard string storage.
 0x231b2d0	GameCore::Definition::Civic_XP2::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b2d0	implemented	-
 0x231b310	GameCore::Definition::CivicPrereq::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231b310	implemented	Native body is a single ret.
@@ -226,7 +226,7 @@ rva	implementation	test	status	limits
 0x231d4c0	GameCore::Definition::Policy_XP1::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231d4c0	implemented	-
 0x231d520	GameCore::Definition::PolicyModifier::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231d520	implemented	Native body is a single ret.
 0x231d550	GameCore::Definition::PrevailingWind::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231d550	implemented	Native body is a single ret.
-0x231d560	GameCore::Definition::Project::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231d560	implemented	Simulator view shares its definition properties.
+0x231d560	GameCore::Definition::Project::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231d560	implemented	Resolves into the inherited property map. Simulator value copies clone it independently.
 0x231d590	GameCore::Definition::Project_BuildingCost::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231d590	implemented	Native body is a single ret.
 0x231d5a0	GameCore::Definition::Project_GreatPersonPoint::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231d5a0	implemented	Native body is a single ret.
 0x231d5d0	GameCore::Definition::Project_MODE::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231d5d0	implemented	-
@@ -306,7 +306,7 @@ rva	implementation	test	status	limits
 0x231e7a0	GameCore::Definition::Strategy_YieldPriority::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e7a0	implemented	Native body is a single ret.
 0x231e7d0	GameCore::Definition::StrategyCondition::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e7d0	implemented	Native body is a single ret.
 0x231e800	GameCore::Definition::TargetType::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e800	implemented	-
-0x231e860	GameCore::Definition::Technology::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e860	implemented	Simulator view shares its definition properties.
+0x231e860	GameCore::Definition::Technology::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e860	implemented	Resolves into the inherited property map. Simulator value copies clone it independently.
 0x231e8f0	GameCore::Definition::Technology_XP2::GetTypeName	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e8f0	implemented	Standard string storage.
 0x231e8c0	GameCore::Definition::Technology_XP2::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e8c0	implemented	-
 0x231e920	GameCore::Definition::TechnologyPrereq::ResolveProperties	tests/GameCore/Definition/IProperties.cpp check_rows 0x231e920	implemented	Native body is a single ret.

@@ -924,7 +924,9 @@ void CheckEntertainment() {
     Check(total() == -2, "regional maximum starts at zero and district extra stays signed");
 
     GameCore::City::BuildQueue queue;
-    const GameCore::Definition::Project projects[] = {{}, {.while_active = 0}, {.while_active = 5}};
+    GameCore::Definition::Project projects[3]{};
+    projects[1].while_active = 0;
+    projects[2].while_active = 5;
     Check(!projects[0].GetAmenitiesWhileActive() && projects[1].GetAmenitiesWhileActive() == 0 &&
           projects[2].GetAmenitiesWhileActive() == 5, "project value preserves optional presence");
     sources.amenities.queue = &queue;
@@ -985,7 +987,8 @@ void CheckAmenitySources() {
     amenities.district_entertainment = districts;
     GameCore::City::BuildQueue queue;
     queue.entries.push_back({{Simulation::ProductionKind::project, 0}});
-    const GameCore::Definition::Project projects[] = {{.while_active = -2}};
+    GameCore::Definition::Project projects[1]{};
+    projects[0].while_active = -2;
     amenities.queue = &queue;
     amenities.projects = projects;
     Check(GameCore::City::Growth::GetAmenitiesFromEntertainment(sources) == 12,
@@ -1056,8 +1059,12 @@ void CheckGrowthBuildingDefinition() {
 
 void CheckProjectDefinition() {
     using namespace GameCore::Definition;
-    Simulation::ProjectDefinition row{.type = "PROJECT_TEST", .hash = 0xff001234u, .cost = -81,
-                              .parameter = INT32_MAX, .while_active = -1};
+    Simulation::ProjectDefinition row;
+    row.type = "PROJECT_TEST";
+    row.hash = 0xff001234u;
+    row.cost = -81;
+    row.parameter = INT32_MAX;
+    row.while_active = -1;
     row.short_name = "LOC_TEST";
     row.cost_progression_model_hash = 0xabcd0123u;
     row.collection_index = 0x80000003u;

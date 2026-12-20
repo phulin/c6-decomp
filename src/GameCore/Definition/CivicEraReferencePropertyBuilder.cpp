@@ -1,6 +1,5 @@
 #include "GameCore/Definition/CivicEraReferencePropertyBuilder.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "GameCore/Definition/ReferenceIndices.hpp"
 #include "GameCore/Player/Culture.hpp"
 
 namespace GameCore::Definition {
@@ -15,7 +14,7 @@ const char* CivicEraReferencePropertyBuilder::GetPropertySql() {
 // Linux XP2 RVA 0x2288420
 void CivicEraReferencePropertyBuilder::AssignProperty(
     Civic* row, const Era* value) {
-    row->SetEraReference(GameCore::Definition::reference_index(value));
+    row->SetEraReference(value);
 }
 
 } // namespace GameCore::Definition

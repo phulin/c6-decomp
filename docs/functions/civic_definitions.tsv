@@ -20,9 +20,9 @@ rva	implementation	test	status	limits
 0x2035480	GameCore::Definition::Civic::IsRepeatable	tests/GameCore/Player/Culture.cpp CheckCivic	implemented	Independent flag.
 0x22286e0	GameCore::Definition::Civic::SetIsRepeatable	tests/GameCore/Player/Culture.cpp CheckCivic	implemented	Independent flag.
 0x1fcc9f0	GameCore::Definition::Civic::GetBoostCollectionRef	tests/GameCore/Player/Culture.cpp CheckCivic	implemented	Ordered boost row indices. Disengaged optional requests local inference.
-0x2288020	GameCore::Definition::Civic::SetBoostCollectionRef	tests/GameCore/Player/Culture.cpp CheckCivic	implemented	Ordered boost row indices. Disengaged optional requests local inference.
+0x2288020	GameCore::Definition::Civic::SetBoostCollectionRef	tests/GameCore/Player/Culture.cpp CheckCivic	implemented	Retains ordered borrowed Boost rows and projects their indices. Explicit empty collections disable local inference.
 0x20de400	GameCore::Definition::Civic::GetEraReference	tests/GameCore/Player/Culture.cpp CheckCivic	implemented	Resolved era index with -1 for null.
-0x2288430	GameCore::Definition::Civic::SetEraReference	tests/GameCore/Player/Culture.cpp CheckCivic	implemented	Resolved era index with -1 for null.
+0x2288430	GameCore::Definition::Civic::SetEraReference	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Borrows the Era row and projects its index with -1 for null. Index-only graphs have no linked row.
 0x25200d0	GameCore::Definition::Civic::GetPrereqCivicCollection	tests/GameCore/Player/Culture.cpp CheckCivic	implemented	Borrows ordered CivicPrereq rows.
 0x22891a0	GameCore::Definition::Civic::SetPrereqCivicCollection	tests/GameCore/Player/Culture.cpp CheckCivic	implemented	Borrows ordered CivicPrereq rows.
 0x1fcc9d0	Simulation::Civics::CivicCollection::At	tests/GameCore/Player/Culture.cpp CheckCivicCollection	implemented	Missing rows model null definition pointers.

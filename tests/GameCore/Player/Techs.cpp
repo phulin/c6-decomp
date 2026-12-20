@@ -787,8 +787,10 @@ void CheckGrantEffects() {
     culture.definitions = {{75}};
     Simulation::Test::SetResearchNodes(culture, {{0}});
     game.culture = &culture;
-    Check(game.GetBoostValue({no_tech, 40}) == 0 && game.GetBoostValue({1, 40, 0}) == 30
-        && game.GetBoostValue({no_tech, 40, 0}) == 30, "civic cost overrides technology reference");
+    GameCore::Definition::Boost both{1, 40}, civicOnly{no_tech, 40};
+    both.civic = civicOnly.civic = 0;
+    Check(game.GetBoostValue({no_tech, 40}) == 0 && game.GetBoostValue(both) == 30
+        && game.GetBoostValue(civicOnly) == 30, "civic cost overrides technology reference");
     GameCore::Player::Techs player{game};
     player.ChangeModifiedBoost(std::numeric_limits<int>::max());
     player.ChangeModifiedBoost(1);

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Definition/IProperties.hpp"
+
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Definition/TechnologyPrereq.hpp"
 #include "AutoVariableString.hpp"
@@ -43,28 +45,45 @@ inline constexpr TechId no_tech = -1;
 
 namespace GameCore::Definition {
 
-struct Technology {
-    std::int32_t cost;
+struct Technology : IProperties {
+    Technology() = default;
+    Technology(const Technology&) = default;
+    Technology& operator=(const Technology&) = default;
+    Technology(Technology&&) noexcept = default;
+    Technology& operator=(Technology&&) noexcept = default;
+    // Synthetic research graphs can supply just the cost and graph flags.
+    Technology(std::int32_t cost, std::int32_t era = -1, bool repeatable = false, bool hidden = false);
+
+    std::int32_t database_row_id = -1;
+    std::uint32_t collection_index{}, hash{};
+    std::int32_t cost{};
+    std::optional<std::int32_t> ui_tree_row{};
+    std::string era_type{}, name{}, type_name{};
+    std::optional<std::string> advisor_type{}, description{}, embark_unit_type{};
+    bool barbarian_free{}, critical{}, embark_all{}, repeatable{};
+    BoostReferenceCollection m_BoostCollectionReference{};
+    BuildingReferenceCollection m_BuildingCollectionReference{};
+    DistrictReferenceCollection m_DistrictCollectionReference{};
+    const Unit* embark_unit_reference{};
+    const Era* m_EraReference{};
+    ImprovementReferenceCollection m_ImprovementCollection{};
+    Improvement_TourismReferenceCollection m_ImprovementTourismCollection{};
+    UnitReferenceCollection m_MandatoryObsoleteTechCollection{};
+    UnitReferenceCollection m_ObsoleteTechCollection{};
+    PolicyReferenceCollection m_PolicyCollection{};
+    TechnologyPrereqReferenceCollection prerequisites{};
+    ProjectReferenceCollection m_ProjectCollection{};
+    UnitReferenceCollection m_UnitCollection{};
+
+    // Simulator graph state and signed projections of borrowed rows.
     std::int32_t era = -1;
-    bool repeatable = false;
     bool hidden_until_prereq_complete = false;
-    // Definition references and matching random costs in collection order.
-    GameCore::Definition::TechnologyPrereqReferenceCollection prerequisites{};
     bool random_prereqs = false;
     std::vector<std::int32_t> random_costs{};
     bool present = true;
     // Optional ordered Boosts row indices. A negative index is a null reference.
     // Without a collection, derive the references from matching rows.
     std::optional<std::vector<std::int32_t>> boost_refs{};
-    std::uint32_t hash = 0;
-    std::string type_name{};
-    std::int32_t database_row_id = -1;
-    std::uint32_t collection_index = 0;
-    bool barbarian_free = false, critical = false, embark_all = false;
-    std::optional<std::string> embark_unit_type{};
-    std::string era_type{}, name{};
-    std::optional<std::string> advisor_type{}, description{};
-    std::optional<std::int32_t> ui_tree_row{};
     std::vector<std::int32_t> buildings{}, districts{}, improvement_tourism{}, units{},
         mandatory_obsolete_units{}, obsolete_units{}, policies{}, improvements{}, projects{};
 
@@ -95,7 +114,8 @@ struct Technology {
     void SetIsRepeatable(bool value);
     [[nodiscard]] const std::optional<std::vector<std::int32_t>>& GetBoostCollectionReference() const;
     [[nodiscard]] std::int32_t GetEraReference() const;
-    void SetEraReference(std::int32_t value);
+    void SetEraReference(const Era* value);
+    void SetEraReference(std::int32_t index);
     [[nodiscard]] const GameCore::Definition::TechnologyPrereqReferenceCollection& GetPrereqTechCollection() const;
     void SetTechnologyType(const char* name);
     [[nodiscard]] const char* GetTechnologyType() const;
@@ -121,13 +141,11 @@ public:
     [[nodiscard]] const char* GetName() const;
     // XP2 declaration 0x2280a80
     // XP2 declaration 0x2280b60
-    ~Technology();
-    std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
+    ~Technology() override;
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     void SetBoostCollectionReference(GameCore::Definition::BoostReferenceCollection && boostCollectionReference);
     void SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference);
     void SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference);
-    const GameCore::Definition::Unit* embark_unit_reference{};
     void SetEmbarkUnitReference(const GameCore::Definition::Unit * embarkUnitReference);
     void SetImprovementCollection(GameCore::Definition::ImprovementReferenceCollection && improvementCollection);
     void SetImprovementTourismCollection(GameCore::Definition::Improvement_TourismReferenceCollection && improvementTourismCollection);
@@ -137,15 +155,6 @@ public:
     void SetPrereqTechCollection(GameCore::Definition::TechnologyPrereqReferenceCollection && prereqTechCollection);
     void SetProjectCollection(GameCore::Definition::ProjectReferenceCollection && projectCollection);
     void SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection);
-
-    // Resolved rows are borrowed. Gameplay also uses the signed index projections above.
-    BuildingReferenceCollection m_BuildingCollectionReference{};
-    DistrictReferenceCollection m_DistrictCollectionReference{};
-    ImprovementReferenceCollection m_ImprovementCollection{};
-    Improvement_TourismReferenceCollection m_ImprovementTourismCollection{};
-    PolicyReferenceCollection m_PolicyCollection{};
-    ProjectReferenceCollection m_ProjectCollection{};
-    UnitReferenceCollection m_UnitCollection{};
 };
 
 } // namespace GameCore::Definition
@@ -208,18 +217,41 @@ struct BoostRequirement {
 
 namespace GameCore::Definition {
 
-struct Boost {
-    Simulation::Research::TechId technology;
-    std::int32_t percent;
-    // A second, resolved civic reference takes precedence over technology cost.
+struct Boost : IProperties {
+    Boost() = default;
+    Boost(const Boost&) = default;
+    Boost& operator=(const Boost&) = default;
+    Boost(Boost&&) noexcept = default;
+    Boost& operator=(Boost&&) noexcept = default;
+    Boost(Simulation::Research::TechId technology, std::int32_t percent);
+
+    std::int32_t database_row_id{};
+    std::uint32_t collection_index{};
+    std::int32_t percent{}, boost_id{}, num_items{}, trigger_id{};
+    std::string boost_class{}, trigger_description{}, trigger_long_description{};
+    std::optional<std::string> boosting_civic_type{}, boosting_tech_type{}, building_type{},
+        civic_name{}, district_type{}, government_slot_type{}, government_tier_type{},
+        improvement_type{}, requirement_set_id{}, resource_type{}, technology_name{}, unit1_type{}, unit2_type{};
+    bool requires_resource{};
+    const Civic* m_BoostingCivicReference{};
+    const Technology* m_BoostingTechReference{};
+    const BoostName* m_BoostReference{};
+    const Building* m_BuildingReference{};
+    const Civic* m_CivicReference{};
+    const District* m_DistrictReference{};
+    const GovernmentTier* m_GovernmentTierReference{};
+    const Improvement* m_ImprovementReference{};
+    const Resource* m_ResourceReference{};
+    const Technology* m_TechnologyReference{};
+    const Unit* m_Unit1Reference{};
+    const Unit* m_Unit2Reference{};
+
+    // Simulation criteria and signed projections of the borrowed definitions.
+    Simulation::Research::TechId technology = Simulation::Research::no_tech;
     std::int32_t civic = -1;
     std::vector<Simulation::Research::BoostRequirement> requirements{};
     Simulation::Research::TechId boosting_tech = Simulation::Research::no_tech;
-    std::int32_t boost_kind = -1, num_items = 0;
-    // A supplied name preserves the original string comparison on a resolved row.
-    std::optional<std::string> technology_name{};
-    std::optional<std::string> civic_name{}, requirement_set_id{};
-    bool requires_resource = false;
+    std::int32_t boost_kind = -1;
     // Definition references use collection indices with -1 for null.
     // The BoostName row is distinct from its resolved BoostValue (boost_kind).
     std::int32_t boosting_civic = -1, boost_name = -1, building = -1, district = -1;
@@ -271,7 +303,7 @@ public:
     void SetTriggerId(std::int32_t value);
     // XP2 declaration 0x2278cd0
     // XP2 declaration 0x2278da0
-    ~Boost();
+    ~Boost() override;
     std::int32_t GetDatabaseRowId() const;
     void SetBoostingCivicReference(const GameCore::Definition::Civic * boostingCivicReference);
     void SetBoostingTechReference(const GameCore::Definition::Technology * boostingTechReference);
@@ -285,27 +317,9 @@ public:
     void SetTechnologyReference(const GameCore::Definition::Technology * technologyReference);
     void SetUnit1Reference(const GameCore::Definition::Unit * unit1Reference);
     void SetUnit2Reference(const GameCore::Definition::Unit * unit2Reference);
-    std::uint32_t collection_index{};
     void SetCollectionIndex(uint32_t index);
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     const char* GetGovernmentSlotType() const;
-
-    std::int32_t database_row_id{};
-    std::string boost_class{};
-    std::int32_t boost_id{};
-    std::optional<std::string> boosting_civic_type{};
-    std::optional<std::string> boosting_tech_type{};
-    std::optional<std::string> building_type{};
-    std::optional<std::string> district_type{};
-    std::optional<std::string> government_slot_type{};
-    std::optional<std::string> government_tier_type{};
-    std::optional<std::string> improvement_type{};
-    std::optional<std::string> resource_type{};
-    std::string trigger_description{};
-    std::int32_t trigger_id{};
-    std::string trigger_long_description{};
-    std::optional<std::string> unit1_type{};
-    std::optional<std::string> unit2_type{};
 };
 
 } // namespace GameCore::Definition

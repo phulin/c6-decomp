@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -67,6 +68,9 @@ bool InRange(const std::vector<T>& values, Int index) {
 }
 
 namespace GameCore::Definition {
+
+Technology::Technology(std::int32_t cost, std::int32_t era, bool repeatable, bool hidden)
+    : cost(cost), repeatable(repeatable), era(era), hidden_until_prereq_complete(hidden) {}
 
 // Linux XP2 RVA 0x22709c0
 Technology Technology::Create() {
@@ -237,7 +241,15 @@ const std::optional<std::vector<std::int32_t>>& Technology::GetBoostCollectionRe
 std::int32_t Technology::GetEraReference() const { return era; }
 
 // Linux XP2 RVA 0x2321fb0
-void Technology::SetEraReference(std::int32_t value) { era = value; }
+void Technology::SetEraReference(const Era* value) {
+    m_EraReference = value;
+    era = reference_index(value);
+}
+
+void Technology::SetEraReference(std::int32_t index) {
+    m_EraReference = nullptr;
+    era = index;
+}
 
 // Linux XP2 RVA 0x252ad20
 const GameCore::Definition::TechnologyPrereqReferenceCollection& Technology::GetPrereqTechCollection() const { return prerequisites; }
@@ -1155,154 +1167,12 @@ void Boost::SetUnit2Type(const char* value) {
     else unit2_type.reset();
 }
 
+Boost::Boost(Simulation::Research::TechId technology, std::int32_t percent)
+    : percent(percent), technology(technology) {}
+
 // Linux XP2 RVA 0x2223520
 std::unique_ptr<Boost> Boost::Create() {
-    /* XP2 assembly
-    0x2223520: push   rbp
-    0x2223521: push   r15
-    0x2223523: push   r14
-    0x2223525: push   r13
-    0x2223527: push   r12
-    0x2223529: push   rbx
-    0x222352a: sub    rsp,0x58
-    0x222352e: mov    r12,rdi
-    0x2223531: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
-    0x2223536: mov    rax,QWORD PTR [rip+0x18f3613]        # 3b16b50 <vtable for GameCore::Definition::Boost+0xf30e8>
-    0x222353d: add    rax,0x10
-    0x2223541: mov    QWORD PTR [r12],rax
-    0x2223545: lea    r14,[r12+0x28]
-    0x222354a: mov    rdi,r14
-    0x222354d: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2223552: lea    r15,[r12+0x30]
-    0x2223557: mov    rdi,r15
-    0x222355a: mov    QWORD PTR [rsp+0x50],r14
-    0x222355f: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2223564: lea    r13,[r12+0x38]
-    0x2223569: mov    rdi,r13
-    0x222356c: mov    QWORD PTR [rsp+0x48],r15
-    0x2223571: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2223576: lea    rbp,[r12+0x40]
-    0x222357b: mov    rdi,rbp
-    0x222357e: mov    QWORD PTR [rsp+0x40],r13
-    0x2223583: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2223588: lea    rbx,[r12+0x50]
-    0x222358d: mov    rdi,rbx
-    0x2223590: mov    QWORD PTR [rsp+0x38],rbp
-    0x2223595: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222359a: lea    rdi,[r12+0x60]
-    0x222359f: mov    QWORD PTR [rsp+0x28],rdi
-    0x22235a4: mov    QWORD PTR [rsp+0x30],rbx
-    0x22235a9: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22235ae: lea    rbp,[r12+0x70]
-    0x22235b3: mov    rdi,rbp
-    0x22235b6: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22235bb: mov    rbx,r12
-    0x22235be: sub    rbx,0xffffffffffffff80
-    0x22235c2: mov    rdi,rbx
-    0x22235c5: mov    QWORD PTR [rsp+0x20],rbp
-    0x22235ca: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22235cf: lea    rdi,[r12+0x90]
-    0x22235d7: mov    QWORD PTR [rsp+0x10],rdi
-    0x22235dc: mov    QWORD PTR [rsp+0x18],rbx
-    0x22235e1: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22235e6: lea    rdi,[r12+0xa0]
-    0x22235ee: mov    QWORD PTR [rsp+0x8],rdi
-    0x22235f3: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x22235f8: lea    rbx,[r12+0xb0]
-    0x2223600: mov    rdi,rbx
-    0x2223603: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2223608: mov    QWORD PTR [rsp],rbx
-    0x222360c: lea    rbx,[r12+0xc0]
-    0x2223614: mov    rdi,rbx
-    0x2223617: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222361c: lea    r13,[r12+0xd0]
-    0x2223624: mov    rdi,r13
-    0x2223627: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222362c: lea    rbp,[r12+0xe0]
-    0x2223634: mov    rdi,rbp
-    0x2223637: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222363c: lea    r14,[r12+0xf0]
-    0x2223644: mov    rdi,r14
-    0x2223647: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x222364c: lea    rdi,[r12+0x100]
-    0x2223654: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
-    0x2223659: add    rsp,0x58
-    0x222365d: pop    rbx
-    0x222365e: pop    r12
-    0x2223660: pop    r13
-    0x2223662: pop    r14
-    0x2223664: pop    r15
-    0x2223666: pop    rbp
-    0x2223667: ret
-    0x2223668: mov    r15,rax
-    0x222366b: mov    rdi,r14
-    0x222366e: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2223673: jmp    2223678
-    0x2223675: mov    r15,rax
-    0x2223678: mov    rdi,rbp
-    0x222367b: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2223680: jmp    2223685
-    0x2223682: mov    r15,rax
-    0x2223685: mov    rdi,r13
-    0x2223688: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x222368d: jmp    2223692
-    0x222368f: mov    r15,rax
-    0x2223692: mov    rdi,rbx
-    0x2223695: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x222369a: jmp    222369f
-    0x222369c: mov    r15,rax
-    0x222369f: mov    rdi,QWORD PTR [rsp]
-    0x22236a3: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22236a8: mov    rdi,QWORD PTR [rsp+0x8]
-    0x22236ad: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22236b2: mov    rdi,QWORD PTR [rsp+0x10]
-    0x22236b7: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22236bc: mov    rdi,QWORD PTR [rsp+0x18]
-    0x22236c1: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22236c6: mov    rdi,QWORD PTR [rsp+0x20]
-    0x22236cb: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22236d0: mov    rdi,QWORD PTR [rsp+0x28]
-    0x22236d5: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22236da: mov    rdi,QWORD PTR [rsp+0x30]
-    0x22236df: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22236e4: mov    rdi,QWORD PTR [rsp+0x38]
-    0x22236e9: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x22236ee: mov    rdi,QWORD PTR [rsp+0x40]
-    0x22236f3: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22236f8: mov    rdi,QWORD PTR [rsp+0x48]
-    0x22236fd: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2223702: mov    rdi,QWORD PTR [rsp+0x50]
-    0x2223707: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x222370c: mov    rdi,r12
-    0x222370f: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    0x2223714: mov    rdi,r15
-    0x2223717: call   1f76d40 <_Unwind_Resume@plt>
-    0x222371c: mov    r15,rax
-    0x222371f: jmp    22236a8
-    0x2223721: mov    r15,rax
-    0x2223724: jmp    22236b2
-    0x2223726: mov    r15,rax
-    0x2223729: jmp    22236bc
-    0x222372b: mov    r15,rax
-    0x222372e: jmp    22236c6
-    0x2223730: mov    r15,rax
-    0x2223733: jmp    22236d0
-    0x2223735: mov    r15,rax
-    0x2223738: jmp    22236da
-    0x222373a: mov    r15,rax
-    0x222373d: jmp    22236e4
-    0x222373f: mov    r15,rax
-    0x2223742: jmp    22236ee
-    0x2223744: mov    r15,rax
-    0x2223747: jmp    22236f8
-    0x2223749: mov    r15,rax
-    0x222374c: jmp    2223702
-    0x222374e: mov    r15,rax
-    0x2223751: jmp    222370c
-    */
-    auto row = std::make_unique<Boost>();
-    row->technology = Simulation::Research::no_tech;
-    return row;
+    return std::make_unique<Boost>();
 }
 
 // Linux XP2 RVA 0x2223760
@@ -1338,57 +1208,6 @@ void Boost::SetTriggerId(std::int32_t value) {
 // Linux XP2 RVA 0x2278cd0
 // Linux XP2 RVA 0x2278da0
 Boost::~Boost() = default;
-    /* XP2 assembly
-    0x2278cd0: push   rbx
-    0x2278cd1: mov    rbx,rdi
-    0x2278cd4: mov    rax,QWORD PTR [rip+0x189de75]        # 3b16b50 <vtable for GameCore::Definition::Boost+0xf30e8>
-    0x2278cdb: add    rax,0x10
-    0x2278cdf: mov    QWORD PTR [rbx],rax
-    0x2278ce2: lea    rdi,[rbx+0x100]
-    0x2278ce9: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278cee: lea    rdi,[rbx+0xf0]
-    0x2278cf5: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278cfa: lea    rdi,[rbx+0xe0]
-    0x2278d01: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278d06: lea    rdi,[rbx+0xd0]
-    0x2278d0d: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278d12: lea    rdi,[rbx+0xc0]
-    0x2278d19: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278d1e: lea    rdi,[rbx+0xb0]
-    0x2278d25: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278d2a: lea    rdi,[rbx+0xa0]
-    0x2278d31: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278d36: lea    rdi,[rbx+0x90]
-    0x2278d3d: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278d42: mov    rdi,rbx
-    0x2278d45: sub    rdi,0xffffffffffffff80
-    0x2278d49: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278d4e: lea    rdi,[rbx+0x70]
-    0x2278d52: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278d57: lea    rdi,[rbx+0x60]
-    0x2278d5b: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278d60: lea    rdi,[rbx+0x50]
-    0x2278d64: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278d69: lea    rdi,[rbx+0x40]
-    0x2278d6d: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2278d72: lea    rdi,[rbx+0x38]
-    0x2278d76: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278d7b: lea    rdi,[rbx+0x30]
-    0x2278d7f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278d84: lea    rdi,[rbx+0x28]
-    0x2278d88: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2278d8d: mov    rdi,rbx
-    0x2278d90: pop    rbx
-    0x2278d91: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2278da0: push   rbx
-    0x2278da1: mov    rbx,rdi
-    0x2278da4: call   1f5dea0 <GameCore::Definition::Boost::~Boost()@plt>
-    0x2278da9: mov    rdi,rbx
-    0x2278dac: pop    rbx
-    0x2278dad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
 
 // Linux XP2 RVA 0x2284260
 std::int32_t Boost::GetDatabaseRowId() const {
@@ -1397,61 +1216,73 @@ std::int32_t Boost::GetDatabaseRowId() const {
 
 // Linux XP2 RVA 0x2284280
 void Boost::SetBoostingCivicReference(const GameCore::Definition::Civic * boostingCivicReference) {
+    m_BoostingCivicReference = boostingCivicReference;
     boosting_civic = GameCore::Definition::reference_index(boostingCivicReference);
 }
 
 // Linux XP2 RVA 0x22842b0
 void Boost::SetBoostingTechReference(const GameCore::Definition::Technology * boostingTechReference) {
+    m_BoostingTechReference = boostingTechReference;
     boosting_tech = GameCore::Definition::reference_index(boostingTechReference);
 }
 
 // Linux XP2 RVA 0x2284340
 void Boost::SetBoostReference(const GameCore::Definition::BoostName * boostReference) {
+    m_BoostReference = boostReference;
     boost_name = GameCore::Definition::reference_index(boostReference);
 }
 
 // Linux XP2 RVA 0x2284370
 void Boost::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
+    m_BuildingReference = buildingReference;
     building = GameCore::Definition::reference_index(buildingReference);
 }
 
 // Linux XP2 RVA 0x22843a0
 void Boost::SetCivicReference(const GameCore::Definition::Civic * civicReference) {
+    m_CivicReference = civicReference;
     civic = GameCore::Definition::reference_index(civicReference);
 }
 
 // Linux XP2 RVA 0x22843d0
 void Boost::SetDistrictReference(const GameCore::Definition::District * districtReference) {
+    m_DistrictReference = districtReference;
     district = GameCore::Definition::reference_index(districtReference);
 }
 
 // Linux XP2 RVA 0x2284460
 void Boost::SetGovernmentTierReference(const GameCore::Definition::GovernmentTier * governmentTierReference) {
+    m_GovernmentTierReference = governmentTierReference;
     government_tier = GameCore::Definition::reference_index(governmentTierReference);
 }
 
 // Linux XP2 RVA 0x2284490
 void Boost::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
+    m_ImprovementReference = improvementReference;
     improvement = GameCore::Definition::reference_index(improvementReference);
 }
 
 // Linux XP2 RVA 0x22844c0
 void Boost::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
+    m_ResourceReference = resourceReference;
     resource = GameCore::Definition::reference_index(resourceReference);
 }
 
 // Linux XP2 RVA 0x22844f0
 void Boost::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) {
+    m_TechnologyReference = technologyReference;
     technology = GameCore::Definition::reference_index(technologyReference);
 }
 
 // Linux XP2 RVA 0x2284520
 void Boost::SetUnit1Reference(const GameCore::Definition::Unit * unit1Reference) {
+    m_Unit1Reference = unit1Reference;
     unit1 = GameCore::Definition::reference_index(unit1Reference);
 }
 
 // Linux XP2 RVA 0x2284550
 void Boost::SetUnit2Reference(const GameCore::Definition::Unit * unit2Reference) {
+    m_Unit2Reference = unit2Reference;
     unit2 = GameCore::Definition::reference_index(unit2Reference);
 }
 
@@ -1514,67 +1345,16 @@ const char* Technology::GetName() const { return name.c_str(); }
 // Linux XP2 RVA 0x2280a80
 // Linux XP2 RVA 0x2280b60
 Technology::~Technology() = default;
-    /* XP2 assembly
-    0x2280a80: push   rbx
-    0x2280a81: mov    rbx,rdi
-    0x2280a84: mov    rax,QWORD PTR [rip+0x188d525]        # 3b0dfb0 <vtable for GameCore::Definition::Technology+0xe6548>
-    0x2280a8b: add    rax,0x10
-    0x2280a8f: mov    QWORD PTR [rbx],rax
-    0x2280a92: lea    rdi,[rbx+0x178]
-    0x2280a99: call   1fa8850 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::~DefinitionReferenceCollection()@plt>
-    0x2280a9e: lea    rdi,[rbx+0x160]
-    0x2280aa5: call   1e58300 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project>::~DefinitionReferenceCollection()@plt>
-    0x2280aaa: lea    rdi,[rbx+0x148]
-    0x2280ab1: call   1ebdb30 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TechnologyPrereq>::~DefinitionReferenceCollection()@plt>
-    0x2280ab6: lea    rdi,[rbx+0x130]
-    0x2280abd: call   1e3b950 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Policy>::~DefinitionReferenceCollection()@plt>
-    0x2280ac2: lea    rdi,[rbx+0x118]
-    0x2280ac9: call   1fa8850 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::~DefinitionReferenceCollection()@plt>
-    0x2280ace: lea    rdi,[rbx+0x100]
-    0x2280ad5: call   1fa8850 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::~DefinitionReferenceCollection()@plt>
-    0x2280ada: lea    rdi,[rbx+0xe8]
-    0x2280ae1: call   1e83130 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_Tourism>::~DefinitionReferenceCollection()@plt>
-    0x2280ae6: lea    rdi,[rbx+0xd0]
-    0x2280aed: call   1fa4670 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement>::~DefinitionReferenceCollection()@plt>
-    0x2280af2: lea    rdi,[rbx+0xa8]
-    0x2280af9: call   1f87b20 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::District>::~DefinitionReferenceCollection()@plt>
-    0x2280afe: lea    rdi,[rbx+0x90]
-    0x2280b05: call   1e0d0b0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>::~DefinitionReferenceCollection()@plt>
-    0x2280b0a: lea    rdi,[rbx+0x78]
-    0x2280b0e: call   1f41690 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Boost>::~DefinitionReferenceCollection()@plt>
-    0x2280b13: lea    rdi,[rbx+0x60]
-    0x2280b17: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2280b1c: lea    rdi,[rbx+0x50]
-    0x2280b20: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2280b25: lea    rdi,[rbx+0x40]
-    0x2280b29: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
-    0x2280b2e: lea    rdi,[rbx+0x38]
-    0x2280b32: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280b37: lea    rdi,[rbx+0x30]
-    0x2280b3b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280b40: lea    rdi,[rbx+0x28]
-    0x2280b44: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2280b49: mov    rdi,rbx
-    0x2280b4c: pop    rbx
-    0x2280b4d: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
-    */
-    /* XP2 assembly
-    0x2280b60: push   rbx
-    0x2280b61: mov    rbx,rdi
-    0x2280b64: call   1e02020 <GameCore::Definition::Technology::~Technology()@plt>
-    0x2280b69: mov    rdi,rbx
-    0x2280b6c: pop    rbx
-    0x2280b6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
 
 // Linux XP2 RVA 0x231e860
 void Technology::ResolveProperties(Database::IDatabaseQuery1* query) {
-    GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
+    _ResolveProperties(query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x2321ef0
 void Technology::SetBoostCollectionReference(GameCore::Definition::BoostReferenceCollection && boostCollectionReference) {
     boost_refs = GameCore::Definition::reference_indices(boostCollectionReference);
+    m_BoostCollectionReference = std::move(boostCollectionReference);
 }
 
 // Linux XP2 RVA 0x2321f20
@@ -1609,11 +1389,13 @@ void Technology::SetImprovementTourismCollection(GameCore::Definition::Improveme
 // Linux XP2 RVA 0x2322330
 void Technology::SetMandatoryObsoleteTechCollection(GameCore::Definition::UnitReferenceCollection && mandatoryObsoleteTechCollection) {
     mandatory_obsolete_units = GameCore::Definition::reference_indices(mandatoryObsoleteTechCollection);
+    m_MandatoryObsoleteTechCollection = std::move(mandatoryObsoleteTechCollection);
 }
 
 // Linux XP2 RVA 0x2322360
 void Technology::SetObsoleteTechCollection(GameCore::Definition::UnitReferenceCollection && obsoleteTechCollection) {
     obsolete_units = GameCore::Definition::reference_indices(obsoleteTechCollection);
+    m_ObsoleteTechCollection = std::move(obsoleteTechCollection);
 }
 
 // Linux XP2 RVA 0x2322390

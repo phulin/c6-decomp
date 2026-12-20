@@ -478,7 +478,7 @@ void check_rows(Query* query) {
     {
         Civic row{};
         row.type_name = "ROW";
-        check_view(row, query);
+        check_catalog_row(row, query);
     }
     check_row(query, &Civic_XP2::SetCivicType);
     CivicPrereq{}.ResolveProperties(nullptr);
@@ -671,7 +671,7 @@ void check_rows(Query* query) {
     {
         Project row{};
         row.type = "ROW";
-        check_view(row, query);
+        check_catalog_row(row, query);
     }
     Project_BuildingCost{}.ResolveProperties(nullptr);
     Project_GreatPersonPoint{}.ResolveProperties(nullptr);
@@ -782,7 +782,7 @@ void check_rows(Query* query) {
     {
         Technology row{};
         row.type_name = "ROW";
-        check_view(row, query);
+        check_catalog_row(row, query);
     }
     check_row(query, &Technology_XP2::SetTechnologyType);
     TechnologyPrereq{}.ResolveProperties(nullptr);
