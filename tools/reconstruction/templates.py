@@ -51,11 +51,11 @@ def _typename(text, parameters):
             stack.append((start, False))
         elif word in parameters:
             stack = [(i, True) for i, _ in stack]
-            if re.match(r"::(?!value\b)", text[match.end():]):
+            if re.match(r"::(?!value\b|\*)", text[match.end():]):
                 starts.add(match.start())
         elif word == ">" and stack:
             start, dependent = stack.pop()
-            if dependent and re.match(r"::(?!value\b)", text[match.end():]):
+            if dependent and re.match(r"::(?!value\b|\*)", text[match.end():]):
                 starts.add(start)
         if previous != "::" and word[0].isalpha():
             start = match.start()
@@ -255,8 +255,20 @@ def _header(path, group, records, issues):
                 spelled = [_tokens(row[i][2]) for row in specs]
                 if not all(spelled):
                     raise ValueError("missing parameter type")
-                if any(a[-1] == "*" or "(*" in "".join(a) for a in spelled):
-                    cv = [a + ("const",) if a[-1] == "*" or "(*" in "".join(a) else ("const",) + a for a in spelled]
+                # A const T observation with T already const has just one
+                # qualifier. If every T is const, prefer the bare parameter.
+                cv = []
+                special_cv = False
+                for arg in spelled:
+                    if arg[-1] == "*" or "(*" in "".join(arg):
+                        special_cv = True
+                        cv.append(arg + ("const",))
+                    elif arg[0] == "const":
+                        special_cv = True
+                        cv.append(arg)
+                    else:
+                        cv.append(("const",) + arg)
+                if special_cv and cv != spelled:
                     columns.append(("const " + name, cv))
                 if spelled != args:
                     columns.append((name, spelled))
@@ -309,6 +321,32 @@ def _family(path, group, records, issues):
                 members=members, template_decl=declaration, instances=[r["name"] for r in rows])
 
 
+def _instance_method(path, row, member):
+    """Separate class parameters from the independent method template arguments."""
+    params = [p for p in row["members"] if p["kind"] == "template"]
+    decl = member["decl"]
+    if path in ("GameCore::AI::Lists::Handler", "Types::HashTable_Base"):
+        value = params[0]
+        columns = [(path.split("::")[-1], [_tokens(row["name"])]),
+                   (value["name"], [_tokens(value["type"])])]
+        return dict(member, name=_infer([member["name"]], columns), decl=_infer([decl], columns))
+    if path == "fastdelegate::detail::ClosurePtr":
+        # The member pointer is a method argument. The static callback
+        # matches the enclosing StaticFuncPtr (also seen in GetStaticFunction).
+        for p in member["params"]:
+            ty, name = p["type"], p["name"]
+            if "::*)" in ty:
+                decl = decl.replace(_named(ty, name), ty + " " + name)
+            elif "(*)" in ty:
+                for t in params:
+                    if t["type"] == ty:
+                        decl = decl.replace(_named(ty, name), t["name"] + " " + name)
+                        break
+    if path == "GameCore::Lua::MethodWrapper":
+        decl = decl.replace("(" + params[1]["type"] + "::*", "(InstanceType::*")
+    return dict(member, decl=decl)
+
+
 def _member_groups(path, rows, signatures, issues):
     """Match overloaded declarations by source and occurrence, retaining field order."""
     signal = _SIGNALS.get(path)
@@ -338,10 +376,25 @@ def _member_groups(path, rows, signatures, issues):
                         issues.add("iterator_mixin type parameter inferred from incomplete nested types")
                     m.update(decl=decl, name=label)
             if m["kind"] == "method":
+                if path == "GameCore::Lua::MethodWrapper" and label.partition("<")[0] == "BasicLuaMethod":
+                    # Named instances supply the same two names for every overload.
+                    decl = m["decl"].replace("::*)(", "::* func)(").replace("lua_State *,", "lua_State * L,")
+                    m = dict(m, decl=decl)
                 # A member template contributes independent arguments for each
                 # instantiation. Keep these observations for the second pass
                 # which aligns the function's own template argument columns.
                 if (path, label.partition("<")[0]) in {
+                        ("GameCore::AI::Lists::Handler", "Initialize"),
+                        ("Lua::Details::ToLuaAnalog", "Convert"),
+                        ("String::Buffer", "TranslateFrom"),
+                        ("Types::Vector", "emplace_back"),
+                        ("Types::HashTable_Base", "Find"),
+                        ("Types::HashTable_Base", "Set_Base"),
+                        ("Types::HashTable_Base", "Erase"),
+                        ("fastdelegate::detail::ClosurePtr", "bindmemfunc"),
+                        ("fastdelegate::detail::ClosurePtr", "bindstaticfunc"),
+                        ("fastdelegate::detail::ClosurePtr", "CopyFrom"),
+                        ("fastdelegate::FastDelegate2", "FastDelegate2"),
                         ("GameEffects::Registry", "Register"),
                         ("GameEffects::Memory::Allocator", "Allocator"),
                         ("GameEffects::Memory::Allocator", "construct"),
@@ -349,14 +402,19 @@ def _member_groups(path, rows, signatures, issues):
                         ("GameCore::Definition::ScalerPropertyBuilder", "ResolveReferences"),
                         ("GameCore::Definition::CollectionPropertyBuilder", "ResolveReferences"),
                         ("GameCore::Lua::MethodWrapper", "BasicLuaMethod")} and "<" in label:
-                    if path == "GameCore::Lua::MethodWrapper":
-                        instance = [p for p in row["members"] if p["kind"] == "template"][1]["type"]
-                        decl = m["decl"].replace("(" + instance + "::*", "(InstanceType::*")
-                        decl = decl.replace("::*)(", "::* func)(").replace("lua_State *,", "lua_State * L,")
-                        m = dict(m, decl=decl)
+                    m = _instance_method(path, row, m)
                     groups["instance", i, len(groups)].append((i, m))
                     continue
+                if path == "GameCore::IndexList" and label.startswith("DoReset<"):
+                    # Type traits in the dependent result omit namespace qualifiers.
+                    arg = _split(label)[1][0][2][0]
+                    short = re.sub(r"(?:\w+::)+", "", arg)
+                    if short != arg:
+                        ty = m["type"].replace("<" + short, "<" + arg)
+                        m = dict(m, type=ty, decl=m["decl"].replace(m["type"], ty))
                 if label.startswith("operator "):
+                    if m.get("type") and not label.startswith(("operator new", "operator delete")):
+                        m = dict(m, name="operator " + m["type"])
                     label = "conversion"
                 elif not label.startswith("operator"):
                     label = label.partition("<")[0]
@@ -376,6 +434,14 @@ def _member_groups(path, rows, signatures, issues):
     return groups
 
 
+def _named(ty, name):
+    if not name:
+        return ty
+    if re.search(r"\*\)\([^()]*\)(?: const)?$", ty):
+        return ty.replace("*)", "* " + name + ")", 1)
+    return ty + " " + name
+
+
 def _method_declarations(entries, columns):
     """Reconcile missing argument names and split function pointer declarators."""
     params = [e["params"] for _, e in entries]
@@ -386,13 +452,15 @@ def _method_declarations(entries, columns):
     result = []
     for i, (_, entry) in enumerate(entries):
         decl = entry["decl"]
-        old = ", ".join((p["type"] + " " + p.get("name", "")).rstrip() for p in params[i])
-        new = ", ".join((p["type"] + " " + label).rstrip() for p, label in zip(params[i], labels))
+        old = ", ".join(_named(p["type"], p.get("name", "")) for p in params[i])
+        new = ", ".join(_named(p["type"], label) for p, label in zip(params[i], labels))
         if old != new:
             decl = decl.replace("(" + old + ")", "(" + new + ")", 1)
-            for param, label in zip(params[i], labels):
-                if "::*" in param["type"] and label and not param.get("name"):
-                    decl = decl.replace("::*)(", "::* " + label + ")(", 1)
+            decl = decl.replace("(" + old + ", ...)", "(" + new + ", ...)", 1)
+        if "::*)" in entry.get("type", "") and not params[i]:
+            method = entry["name"] + "()" + (" const" if entry.get("const") else "")
+            decl = decl.replace(entry["type"].replace("::*)", "::* " + method + ")"),
+                                entry["type"] + " " + method)
         # A function returning a pointer to a function pointer has its name
         # inside the result declarator. Put the complete template argument
         # first so the same inference handles the ordinary value types.
@@ -412,7 +480,7 @@ def _pointer_type(text, columns, i):
         before, sep, after = "".join(arg).partition("(*)")
         if not sep:
             continue
-        match = re.search(r"(.+?)\(\*(const )?([*&]*)(.*?)\)(\([^()]*\))", text)
+        match = re.search(r"(.+?)\(\*(?!\)\()(const )?([*&]*)(.*?)\)(\([^()]*\))", text)
         if match and "".join(_tokens(match[1])).endswith(before) and "".join(_tokens(match[5])) == after:
             return (match[1] + "(*)" + match[5] + " " + (match[2] or "") +
                     match[3] + match[4] + text[match.end():])

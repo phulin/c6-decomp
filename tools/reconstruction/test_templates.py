@@ -87,6 +87,59 @@ class TemplateTest(unittest.TestCase):
         self.assertFalse(issues)
         self.assertEqual(store["members"][0]["decl"], "T * ptr;")
 
+    def test_reconcile_declarator_names(self):
+        rows = []
+        for index, ty in enumerate(("A", "B")):
+            label = "func" if index else ""
+            cb = f"void ({ty}::*)()"
+            decl = cb.replace("*)", "* func)") if label else cb
+            rows.append(record(f"Box<{ty}>", parameter("T", ty),
+                               dict(kind="method", name="Bind", type="void", rva=10 + index,
+                                    params=[dict(type=cb, name=label)], decl=f"void Bind({decl}, ...);")))
+        (box,), issues = canonicalize(rows)
+        self.assertFalse(issues)
+        self.assertEqual(box["members"][0]["decl"], "void Bind(void (T::* func)(), ...);")
+        self.assertEqual(box["members"][0]["rvas"], [10, 11])
+
+    def test_pointer_assignment_and_result(self):
+        rows = []
+        for index, ty in enumerate(("A", "int (*)(int)")):
+            owner = f"Ptr<{ty}>"
+            arg = "int (** ptr)(int)" if index else "A * ptr"
+            result = "int (** get())(int)" if index else "A * get()"
+            abstract = "int (**)(int)" if index else "A *"
+            rows.append(record(owner, parameter("T", ty),
+                               dict(kind="method", name="operator=", type=owner + " &", rva=20 + index,
+                                    params=[dict(type=abstract, name="ptr")],
+                                    decl=f"{owner} & operator=({arg});"),
+                               dict(kind="method", name="get", type=abstract, params=[], decl=result + ";")))
+        (ptr,), issues = canonicalize(rows)
+        self.assertFalse(issues)
+        self.assertEqual([m["decl"] for m in ptr["members"]], ["Ptr & operator=(T * ptr);", "T * get();"])
+        self.assertEqual(ptr["members"][0]["rvas"], [20, 21])
+        rows[1]["members"][2]["decl"] = "int (** get())(float);"
+        (_,), issues = canonicalize(rows)
+        self.assertTrue(any("get omitted" in i["reason"] for i in issues))
+
+    def test_redundant_const(self):
+        rows = [record(f"Data<{ty}>", parameter("T", ty),
+                       dict(kind="method", name="get", type="const A &", params=[],
+                            decl="const A & get();")) for ty in ("A", "const A")]
+        (data,), issues = canonicalize(rows)
+        self.assertFalse(issues)
+        self.assertEqual(data["members"][0]["decl"], "const T & get();")
+
+    def test_member_pointer_result(self):
+        rows = []
+        for ty in ("A", "B"):
+            ptr = f"void (X::*)({ty})"
+            rows.append(record(f"Closure<{ptr}>", parameter("F", ptr),
+                               dict(kind="method", name="get", type=ptr, const=True,
+                                    params=[], decl=f"void (X::* get() const)({ty});")))
+        (closure,), issues = canonicalize(rows)
+        self.assertFalse(issues)
+        self.assertEqual(closure["members"][0]["decl"], "F get() const;")
+
     def test_conflicting_layouts(self):
         rows = [record("Box<A>", parameter("T", "A"), field("x", "A")),
                 record("Box<B>", parameter("T", "B"), field("x", "int"))]
