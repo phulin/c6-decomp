@@ -667,9 +667,6 @@ int main() {
     }
 }
 
-// XP2 test 0x290e1b0 Instance::~Instance
-// XP2 test 0x290e1c0 Instance::~Instance
-
 // XP2 test 0x2911240 Manager::GetKeyNameOrNumber
 // XP2 test 0x2912270 Manager::Log
 // XP2 test 0x2912990 Manager::Log
@@ -678,10 +675,6 @@ int main() {
 // XP2 test 0x29143a0 Manager::FindReasonTextKey
 // XP2 test 0x2914760 Manager::FindReasonAgendaTextKey
 
-// XP2 test 0x2916d70 Instance::~Instance
-
-// XP2 test 0x2918110 Instance::~Instance
-// XP2 test 0x2918120 Instance::~Instance
 // XP2 test 0x29187a0 Instance::GetDefaultNotificationText
 // XP2 test 0x2918960 Instance::GetDefaultNotificationText
 

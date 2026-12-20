@@ -1,3 +1,4 @@
+#include "Data/TypedVariant.hpp"
 #include "GameCore/Messages/Factory.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -317,6 +318,97 @@ void TestRegistry() {
     TestProposal<GameCore::Diplomacy::Statement::MakeAlliance>(0x4e5674c5, 0xcae88246, GameCore::Diplomacy::Action::SetAllied::CreateAction(2, 1, true));
     TestProposal<GameCore::Diplomacy::Statement::OpenBorders>(0x2b27c6b5, 0xb4f9542d, GameCore::Diplomacy::Action::SetOpenBorders::CreateAction(2, 1, true));
     TestProposal<GameCore::Diplomacy::Statement::RenewAlliance>(0x0f46727f, 0x0f46727f, GameCore::Diplomacy::Action::RenewAlliance::CreateAction(2, 1, true));
+}
+
+void TestOwnedPayloads() {
+    static_assert(std::is_abstract_v<Action::Instance>);
+    static_assert(std::has_virtual_destructor_v<Statement::ProposeAction>);
+    auto result = Action::StatementResult::Create(static_cast<Action::Types::Type>(statement_result));
+    auto& payload = dynamic_cast<Action::StatementResult&>(*result).result;
+    payload = {{7, DealFields{{9, std::string(128, 'a')}}}};
+    auto snapshot = result->Snapshot();
+    payload.clear();
+    result.reset();
+    Check(std::get<DealFields>(snapshot.result.at(0).second).size() == 1, "result owns its nested fields");
+
+    auto deal = Statement::MakeDeal::Create(Simulation::DealMessages::make_deal);
+    deal->terms = std::get<DealFields>(snapshot.result.front().second);
+    auto proposal = Statement::DeclareFriend::Create(Statement::DeclareFriend::statement_type);
+    proposal->proposed_action = snapshot;
+    proposal->second_action = snapshot;
+    GameCore::Diplomacy::Session::Instance saved;
+    {
+        GameCore::Diplomacy::Session::Instance session{2, 3};
+        session.history.push_back(*deal);
+        session.pending.push_back(*proposal);
+        proposal->proposed_action.reset();
+        session.queued.push_back(*proposal);
+        deal.reset();
+        proposal.reset();
+        saved = session;
+    }
+    Check(saved.history.front().terms == std::get<DealFields>(snapshot.result.front().second) &&
+          saved.pending.front().proposed_action == snapshot && saved.pending.front().second_action == snapshot &&
+          !saved.queued.front().proposed_action && saved.queued.front().second_action == snapshot,
+          "each session list retains independent deal and proposal payloads");
+}
+
+void TestToggleVariants() {
+    struct Map : Data::TypedVariantMap {
+        std::vector<Id> writes;
+        mutable std::vector<Id> reads;
+        void SignalKeyValueChanged(Data::VariantKey key, const Data::TypedVariant*) override {
+            writes.push_back(key);
+        }
+        const Data::TypedVariant* FindVariant(Data::VariantKey key) const override {
+            reads.push_back(key);
+            return TypedVariantMap::FindVariant(key);
+        }
+    };
+    const std::vector<Id> keys{0xecdf8382, 0x4d66d1e2, 0x9c594aff, 0x18383f56,
+                               0x068cc46e, 0xec12c74a, 0xaa26a82a, 0x0a653b30};
+    for (Id type : {Action::RenewAlliance::action_type, Action::SetAllied::action_type,
+                    Statement::Denounce::statement_type, Action::SetEmbassy::action_type,
+                    Action::SetOpenBorders::action_type}) {
+        auto create = StockMessages().actions.at(type);
+        auto owner = create(static_cast<Action::Types::Type>(type));
+        owner->SetAiState({-7, 0x87654321, 23});
+        owner->SetFromPlayer(-3);
+        owner->SetToPlayer(5);
+        owner->SetFlags(0xf0000000);
+        owner->SetSubType(31);
+        Map patch;
+        patch.SetVariant(keys.back(), -1);
+        patch.reads.clear();
+        owner->FromVariants(patch);
+        Check(patch.reads == keys && owner->Snapshot().enabled, "ordered lookups and signed state conversion");
+        Data::TypedVariantMap missing;
+        missing.SetVariant(keys[3], 6);
+        owner->FromVariants(missing);
+        Check(owner->Snapshot().enabled && owner->GetToPlayer() == 6, "missing state preserves prior value");
+        Map map;
+        owner->ToVariants(map);
+        Check(map.writes == keys && map.size() == 8 &&
+              map.at(keys[2]).GetType() == Data::VariantValueType::dvt_Int32 &&
+              map.at(keys[5]).GetType() == Data::VariantValueType::dvt_UInt32 &&
+              map.at(keys.back()).GetType() == Data::VariantValueType::dvt_Bool,
+              "base keys precede typed state");
+        auto copy = create(static_cast<Action::Types::Type>(0));
+        copy->FromVariants(map);
+        auto expected = owner->Snapshot();
+        expected.ai_auxiliary = UINT32_MAX;
+        Check(copy->Snapshot() == expected, "typed action round trip omits local AI metadata");
+        auto fields = GameCore::Messages::DiplomacyAction{expected}.fields;
+        Check(std::get<bool>(fields.at(keys.back())) && CreateAction(fields) == expected,
+              "message dispatch restores registered toggle owner");
+        fields[keys.back()] = Fields{};
+        Check(!CreateAction(fields)->enabled, "non-scalar state converts to false");
+        patch.SetVariant(keys.back(), 1.0f);
+        owner->FromVariants(patch);
+        owner->ToVariants(map);
+        Check(!owner->Snapshot().enabled && !static_cast<bool>(map.at(keys.back())),
+              "unsupported state conversion overwrites true with false");
+    }
 }
 
 void TestActionFields() {
@@ -1515,6 +1607,8 @@ int main() {
         TestStatementFields();
         TestRegistry();
         TestDiplomacyLifetimes();
+        TestOwnedPayloads();
+        TestToggleVariants();
         TestActionFields();
         TestRequests();
         TestDelivery();
@@ -1537,24 +1631,6 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x290e470 RenewAlliance::ToVariants
-// XP2 test 0x290e4a0 RenewAlliance::FromVariants
-
-// XP2 test 0x290e920 SetAllied::ToVariants
-// XP2 test 0x290e950 SetAllied::FromVariants
-
-// XP2 test 0x290f010 SetDenounced::ToVariants
-// XP2 test 0x290f040 SetDenounced::FromVariants
-
-// XP2 test 0x290f3d0 SetEmbassy::ToVariants
-// XP2 test 0x290f400 SetEmbassy::FromVariants
-
-// XP2 test 0x290fcd0 SetOpenBorders::ToVariants
-// XP2 test 0x290fd00 SetOpenBorders::FromVariants
-
-// XP2 test 0x29110c0 StatementResult::~StatementResult
-// XP2 test 0x29110f0 StatementResult::~StatementResult
 
 // XP2 test 0x2919330 Defeat::GetNotificationText
 

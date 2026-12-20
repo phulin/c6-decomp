@@ -83,7 +83,7 @@ public:
     bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
     // XP2 declaration 0x291b2b0
     // XP2 declaration 0x291b2e0
-    void Destruct();
+    ~MakeDeal() override;
 };
 
 struct MakeDemand : MakeDeal {

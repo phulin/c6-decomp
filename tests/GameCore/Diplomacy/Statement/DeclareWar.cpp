@@ -762,6 +762,3 @@ int main() {
 // XP2 test 0x2919040 DeclareWar::GetNotificationText
 
 // XP2 test 0x291b510 MakePeace::GetNotificationText
-
-// XP2 test 0x291b980 ProposeAction::~ProposeAction
-// XP2 test 0x291b9c0 ProposeAction::~ProposeAction
