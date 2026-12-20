@@ -2608,56 +2608,14 @@ int CityBuild::NumUnimprovedResources(GameCore::ResourceTypes resource) const {
     return m_unimprovedResources.m_value[static_cast<unsigned>(resource)];
 }
 
-// XP2 pending 0x1fdeda0
-bool CityBuild::HasFeature(GameCore::FeatureTypes feature, bool mayHaveDistrict, bool mayHaveImprovement) const {
-    /* XP2 assembly
-    0x1fdeda0: push   rbp
-    0x1fdeda1: push   r15
-    0x1fdeda3: push   r14
-    0x1fdeda5: push   r12
-    0x1fdeda7: push   rbx
-    0x1fdeda8: mov    r14d,ecx
-    0x1fdedab: mov    r15d,edx
-    0x1fdedae: mov    r12d,esi
-    0x1fdedb1: mov    rbx,rdi
-    0x1fdedb4: add    rbx,0x4d0
-    0x1fdedbb: mov    rdi,rbx
-    0x1fdedbe: call   1f79fb0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x1fdedc3: mov    rbp,rax
-    0x1fdedc6: mov    rdi,rbx
-    0x1fdedc9: call   1eaa9a0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x1fdedce: mov    rbx,rax
-    0x1fdedd1: cmp    rbp,rbx
-    0x1fdedd4: je     1fdee15
-    0x1fdedd6: cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fdede0: mov    rdi,rbp
-    0x1fdede3: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fdede8: cmp    BYTE PTR [rax+0x5a],0x0
-    0x1fdedec: je     1fdee0c
-    0x1fdedee: cmp    DWORD PTR [rax+0x4],r12d
-    0x1fdedf2: jne    1fdee0c
-    0x1fdedf4: test   r15b,r15b
-    0x1fdedf7: jne    1fdedff
-    0x1fdedf9: cmp    BYTE PTR [rax+0x51],0x0
-    0x1fdedfd: jne    1fdee0c
-    0x1fdedff: mov    cl,0x1
-    0x1fdee01: test   r14b,r14b
-    0x1fdee04: jne    1fdee17
-    0x1fdee06: cmp    BYTE PTR [rax+0x50],0x0
-    0x1fdee0a: je     1fdee17
-    0x1fdee0c: add    rbp,0x78
-    0x1fdee10: cmp    rbx,rbp
-    0x1fdee13: jne    1fdede0
-    0x1fdee15: xor    ecx,ecx
-    0x1fdee17: mov    eax,ecx
-    0x1fdee19: pop    rbx
-    0x1fdee1a: pop    r12
-    0x1fdee1c: pop    r14
-    0x1fdee1e: pop    r15
-    0x1fdee20: pop    rbp
-    0x1fdee21: ret
-    */
-    ::xp2::unimplemented(0x1fdeda0);
+// Linux XP2 RVA 0x1fdeda0
+bool CityBuild::HasFeature(FeatureTypes feature, bool mayHaveDistrict, bool mayHaveImprovement) const {
+    for (const auto& evaluator : evaluators) {
+        const auto& info = evaluator.GetEvaluation();
+        if (info.Owned && info.Feature == feature && (mayHaveDistrict || !info.HasDistrict) &&
+            (mayHaveImprovement || !info.HasImprovement)) return true;
+    }
+    return false;
 }
 
 // XP2 pending 0x1fdee30

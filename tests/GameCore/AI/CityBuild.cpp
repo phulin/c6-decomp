@@ -274,6 +274,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Unit/RockBand.hpp"
+#include <cmath>
 #include <cstddef>
 #include <iostream>
 #include <stdexcept>
@@ -9628,6 +9629,188 @@ void policyBuildingProduction() {
           "even an incomplete encampment suppresses Veterancy without orders or RNG");
 }
 
+void constructionEffects() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Utilities::MakeHash;
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_BAN_CITY_PRODUCTION", "BAN"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_BUILDING_YIELD_MODIFIER", "PERCENT"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_DISTRICT_CREATE_YIELD", "CREATE"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_VALID_FEATURES_DISTRICTS", "DISTRICT_FEATURE"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_DISTRICT_YIELD_BASED_ON_APPEAL", "APPEAL"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_VALID_BUILDING", "VALID"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLOT_PURCHASE_COST", "QUOTE"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_RIVER_DISTRICT_PRODUCTION", "RIVER_ZONE"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_RIVER_WONDER_PRODUCTION", "RIVER_WONDER"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_VALID_FEATURES_WONDERS", "WONDER_FEATURE"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_ALL_DISTRICTS_PRODUCTION", "PRODUCTION"},
+        {"COLLECTION_OWNER", "EFFECT_FEATURE_ADJACENCY", "FEATURE"},
+        {"COLLECTION_OWNER", "EFFECT_TERRAIN_ADJACENCY", "TERRAIN"},
+        {"COLLECTION_OWNER", "EFFECT_GRANT_BUILDING_IN_CITY", "GRANT"},
+        {"COLLECTION_OWNER", "EFFECT_GRANT_CITY_OWNER_INFLUENCE_TOKEN_WONDER", "TOKEN"}});
+    auto& defs = rules.defs;
+    defs.addWeight("PSEUDOYIELD_INFLUENCE", 0.5f);
+    defs.append(GetFeatureDefinitions(), [](auto& row) { row.SetFeatureType("FEATURE_FOREST"); });
+    defs.append(GetTerrainDefinitions(), [](auto& row) { row.SetTerrainType("TERRAIN_GRASS"); });
+    auto& district = defs.append(GetDistrictDefinitions(), [](auto& row) { row.SetDistrictType("DISTRICT_CAMPUS"); });
+    auto& building = defs.append(GetBuildingDefinitions(), [](auto& row) { row.SetBuildingType("BUILDING_MONUMENT"); });
+    building.SetCost(60);
+    building.SetPrereqDistrictReference(GetDistrictDefinitions().At(0));
+    GameCore::Definition::Building_YieldChange change;
+    change.SetYieldReference(GetYieldDefinitions().At(1));
+    change.SetYieldChange(3);
+    building.m_YieldChanges.push_back(&change);
+    defs.catalog.global_ai.m_buildingModifiers.emplace_back();
+
+    Fixture f;
+    MinorCityCenter city(f);
+    defs.catalog.game.map_instance = &city.map;
+    f.game.map_instance = &city.map;
+    f.defs.districts.push_back({district.GetTypeHash()});
+    f.cities.players[0].Reserve(1);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    owner.districts = &f.zone_player;
+    auto& units = f.roster.grants;
+    GameCore::Player::Influence influence;
+    influence.points_threshold = 42;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    f.roster.manager.upkeep = &upkeep;
+    PlayerBuildingProduction production;
+    production.build_buildings = {0};
+    f.buildings.player = &production;
+    auto& def = f.building_defs[0];
+    def.rules.type_hash = building.GetBuildingTypeHash();
+    def.rules.prerequisite_district = 0;
+    def.rules.cost = 60;
+    f.rates.effects[1].modifier_percent = 0;
+    f.rates.buildings[0].changes = {{1, 3}};
+    auto& ai = f.ai();
+    ai.InitializePlotAnalyzers();
+    auto& info = const_cast<CityPlotInfo&>(ai.evaluators.front().GetEvaluation());
+    info.Feature = GameCore::FeatureTypes{0};
+    info.Owned = false;
+    info.HasImprovement = true;
+    info.HasDistrict = false;
+    check(!ai.HasFeature(info.Feature, true, true), "unowned forest excluded");
+    info.Owned = true;
+    check(!ai.HasFeature(info.Feature, false, false) && ai.HasFeature(info.Feature, false, true),
+          "feature checks respect improvement occupancy");
+
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    analysis.Player = &owner;
+    analysis.City = &f.record;
+    analysis.TimeHorizon = 4;
+    const auto init = [&](ModifierAnalyzer& mod, const char* id, GameEffects::ArgumentList args) {
+        auto row = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        row->id = id;
+        row->type = MakeHash(id);
+        row->arguments = std::move(args);
+        check(defs.catalog.global_ai.GetEffectAnalyzer().InitializeModifierAnalysis(
+                  std::make_shared<Modifiers::DefinitionRef>(row), mod) &&
+              mod.EffectAnalyzer && mod.EffectAnalyzerData &&
+              !mod.EffectAnalyzer->Analyze(analysis, nullptr, changes), id);
+        if (std::string_view(id) != "BAN")
+            check(!mod.EffectAnalyzer->InitializeData({}), "incomplete construction arguments rejected");
+    };
+    const auto score = [&](const ModifierAnalyzer& mod) {
+        GameModifierAnalysis direct(analysis);
+        direct.ExpectedBonusValue = 0;
+        AiMapChanges directChanges;
+        check(mod.EffectAnalyzer->Analyze(direct, mod.EffectAnalyzerData, directChanges), mod.ModifierId.c_str());
+        analysis.ExpectedBonusValue = 123;
+        check(GameEffectAnalyzer::AnalyzeModifier(analysis, mod, changes), mod.ModifierId.c_str());
+        check(direct.ExpectedBonusValue == analysis.ExpectedBonusValue && direct.Yield == analysis.Yield,
+              "owner dispatch resets the incoming score and preserves the direct yield result");
+        return analysis.ExpectedBonusValue;
+    };
+    ModifierAnalyzer ban, percent, grant, valid, token, quote;
+    init(ban, "BAN", {{"BuildingType", "BUILDING_MONUMENT"}});
+    init(grant, "GRANT", {{"BuildingType", "BUILDING_MONUMENT"}});
+    init(valid, "VALID", {{"BuildingType", "BUILDING_MONUMENT"}});
+    init(percent, "PERCENT", {{"BuildingType", "BUILDING_MONUMENT"}, {"YieldType", "YIELD_PRODUCTION"}, {"Amount", "150"}});
+    init(token, "TOKEN", {{"Amount", "2"}});
+    init(quote, "QUOTE", {{"Amount", "-20"}});
+    check(!score(ban) && !score(percent) && score(grant) == 60, "unowned constructible building");
+    check(score(valid) == 13 && changes.size() == 1, "best city building stream scaled after integer conversion");
+    f.record.buildings.entries[0].location = f.local.center;
+    analysis.Opponent = GameCore::PlayerTypes{0};
+    check(score(ban) == 50 && score(percent) == 9 && !score(grant), "owned building and integer percentage");
+    analysis.Opponent = GameCore::PlayerTypes{1};
+    check(ban.EffectAnalyzer->Analyze(analysis, ban.EffectAnalyzerData, changes) && !analysis.ExpectedBonusValue,
+          "ban overwrites previous score for a different opponent");
+    check(score(token) == 42 && !token.EffectAnalyzer->InitializeData({{"Amount", "-1"}}),
+          "positive wonder tokens use live threshold and influence weight");
+    check(!score(quote) && analysis.Yield == GameCore::YieldTypes{2}, "empty purchase still selects gold");
+
+    auto& offer = const_cast<CityPlotInfo&>(ai.evaluators.at(1).GetEvaluation());
+    offer.Location = {13, 8};
+    offer.Resource = GameCore::ResourceTypes{0};
+    offer.CanPurchase = true;
+    ai.AnalyzeCityPlots();
+    check(!score(quote), "no gold income leaves the quote unvalued");
+    upkeep.gold.beliefs_q8 = 10 * 256;
+    const int cost = f.record.GetGold().GetPlotPurchaseCost(ai.GetBestPlotToBuy(), false, f.record, city.builder);
+    check(cost > 0 && score(quote) == cost, "full price enters the undiscounted plot forecast");
+    analysis.DiscountRate = 0.25f;
+    check(score(quote) == int(float(cost) / std::pow(1.25f, float(cost / 10))),
+          "plot purchase discount uses whole turns of gold income");
+    analysis.DiscountRate = 0;
+
+    ModifierAnalyzer appeal, zone, wonder, create, all, river, placement, feature, terrain;
+    init(appeal, "APPEAL", {{"YieldChange", "3"}, {"YieldType", "YIELD_SCIENCE"}, {"RequiredAppeal", "0"}});
+    init(zone, "DISTRICT_FEATURE", {{"FeatureType", "FEATURE_FOREST"}, {"DistrictType", "DISTRICT_CAMPUS"}});
+    init(wonder, "WONDER_FEATURE", {{"FeatureType", "FEATURE_FOREST"}});
+    init(create, "CREATE", {{"Amount", "1"}, {"DistrictType", "DISTRICT_CAMPUS"}, {"YieldType", "YIELD_GOLD"}});
+    init(all, "PRODUCTION", {{"Amount", "50"}});
+    init(river, "RIVER_ZONE", {{"Amount", "50"}});
+    init(placement, "RIVER_WONDER", {{"Amount", "50"}});
+    init(feature, "FEATURE", {{"Amount", "2"}, {"DistrictType", "DISTRICT_CAMPUS"},
+                              {"FeatureType", "FEATURE_FOREST"}, {"YieldType", "YIELD_SCIENCE"}});
+    init(terrain, "TERRAIN", {{"Amount", "1"}, {"DistrictType", "DISTRICT_CAMPUS"},
+                              {"TerrainType", "TERRAIN_GRASS"}, {"YieldType", "YIELD_SCIENCE"}});
+    ai.plots.clear();
+    check(score(zone) == 25 && score(wonder) == 25 && !score(create) && !score(all), "feature-only options");
+    info.HasDistrict = true;
+    check(!score(zone) && !score(wonder), "district excludes feature placement");
+    const auto* site = f.map.GetPlot(13, 8);
+    ai.plots.push_back({site->location, true, true, false, {0, 9 * 256 + 128}});
+    f.zone_player.AddDistrictCreateYield(GameCore::YieldTypes{1}, GameCore::DistrictTypes{1},
+                                         17, false, false, GameCore::ImprovementTypes{-1});
+    check(!score(zone) && score(all) == 9 && score(create) == 17 && !score(river) && !score(placement),
+          "eligible district uses actual site value and live creation award");
+    city.map.GetTerrainBuilder().edges[site->index].river_count = 1;
+    check(score(river) == 20, "river site takes half the player district cost");
+    building.SetIsRequiresPlacement(true);
+    info.Location = site->location;
+    info.CanPlaceBuilding = true;
+    info.BuildingAdjacencyBonuses[0] = GameCore::FixedPoint{4};
+    check(score(placement) == 30, "river wonder uses base building cost");
+    f.rules.plots.at(site->index).terrain = 0; // The east neighbor is on ring three after XToPlotX.
+    const auto* cell = f.map.GetPlotAtHex(13, 8);
+    f.rules.plots.at(cell->index).feature = 0;
+    check(score(feature) == 6 && score(terrain) == 111, "city radius includes center and three rings");
+    py::DistrictState state{1, true};
+    DistrictWork work{state, site->index};
+    f.zoning.districts.push_back(&work);
+    GameCore::District::Instance campus(work, nullptr);
+    check(score(feature) == 6 && score(terrain) == 21 && !score(all), "district radius includes seven hexes");
+    info.Owned = false;
+    check(!score(feature), "feature requires owned evaluation even for a district");
+    analysis.Plot = city.map.BorrowPlot(site->index);
+    auto& tile = f.rules.plots.at(site->index);
+    tile.owner = 0;
+    tile.appeal = -1;
+    check(!score(appeal), "appeal below the inclusive threshold");
+    tile.appeal = 0;
+    check(score(appeal) == 3 && analysis.Yield == GameCore::YieldTypes{3}, "plot publishes raw yield");
+    analysis.DistrictInstance = &campus;
+    check(score(appeal) == 9 && !f.gameplay.calls, "district appeal discounts the stream without RNG");
+}
+
 void policyBuildingYields() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -13083,6 +13266,9 @@ void districtScoreModifiers() {
     defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
     defs.append(GetDistrictDefinitions()).SetDistrictType("DISTRICT_ROYAL_NAVY_DOCKYARD");
     defs.append(GetDistrictDefinitions()).SetDistrictType("DISTRICT_GOVERNMENT");
+    defs.append(GetDistrictDefinitions(), [](auto& row) { row.SetDistrictType("DISTRICT_THEATER"); });
+    defs.append(GetTerrainDefinitions(), [](auto& row) { row.SetTerrainType("TERRAIN_GRASS"); });
+    defs.append(GetTerrainDefinitions(), [](auto& row) { row.SetTerrainType("TERRAIN_PLAINS_MOUNTAIN"); });
     defs.append(GetImprovementDefinitions()).SetImprovementType("IMPROVEMENT_ICE_HOCKEY_RINK");
     defs.append(GetImprovementDefinitions()).SetImprovementType("IMPROVEMENT_SKI_RESORT");
     defs.addWeight("PSEUDOYIELD_IMPROVEMENT", 1);
@@ -13091,7 +13277,12 @@ void districtScoreModifiers() {
         row->id = id;
         row->type = MakeHash(type);
         row->subject_set = subject;
-        if (std::string_view(id) == "ROYAL_NAVY_DOCKYARD_GOLD_FROM_FOREIGN_CONTINENT") {
+        if (std::string_view(id) == "MACHUPICCHU_THEATER_PLAINSMOUNTAIN_CULTURE") {
+            row->arguments.emplace_back("Amount", "1");
+            row->arguments.emplace_back("YieldType", "YIELD_CULTURE");
+            row->arguments.emplace_back("TerrainType", "TERRAIN_PLAINS_MOUNTAIN");
+            row->arguments.emplace_back("DistrictType", "DISTRICT_THEATER");
+        } else if (std::string_view(id) == "ROYAL_NAVY_DOCKYARD_GOLD_FROM_FOREIGN_CONTINENT") {
             row->arguments.emplace_back("Amount", "2");
             row->arguments.emplace_back("YieldType", "YIELD_GOLD");
         } else {
@@ -13118,7 +13309,7 @@ void districtScoreModifiers() {
     global.InitializeAnalyzers();
     const auto& districts = global.GetDistrictModifierAnalyzers();
     const auto& improvements = global.GetImprovementModifierAnalyzers();
-    check(districts.size() == 4 && districts[0].empty() && districts[1].size() == 1 &&
+    check(districts.size() == 5 && districts[4].empty() && districts[0].empty() && districts[1].size() == 1 &&
           districts[1][0].SubjectRequirementHash == MakeHash("DISTRICT_IS_HARBOR") &&
           districts[2].size() == 1 && districts[2][0].ModifierId == "ROYAL_NAVY_DOCKYARD_GOLD_FROM_FOREIGN_CONTINENT" &&
           districts[3].size() == 1 && districts[3][0].CollectionAnalyzer && !districts[3][0].EffectAnalyzer,
@@ -13144,11 +13335,10 @@ void districtScoreModifiers() {
           GameEffectAnalyzer::SupportsDistrictModifier(production[0]) &&
           GameEffectAnalyzer::SupportsBuildingModifier(points[0]), "only bound district analyzers reach bid evaluation");
     AiMapChanges changes;
-    GameModifierAnalysis pending;
     const auto& wonder = global.GetBuildingModifierAnalyzers().at(0);
     check(wonder.size() == 1 && wonder[0].ModifierId == "MACHUPICCHU_THEATER_PLAINSMOUNTAIN_CULTURE" &&
-          ValueManager::ModifierValue(pending, wonder, changes).raw == invalid_value,
-          "pending Machu Picchu terrain effect cannot score as a missing native handler");
+          wonder[0].EffectAnalyzerData && GameEffectAnalyzer::SupportsBuildingModifier(wonder[0]),
+          "Machu Picchu resolves player city terrain adjacency through its building link");
     const int noAlternatives[]{0, -1};
     f.zone_player.build_districts = noAlternatives;
     auto& game = defs.catalog.game;
@@ -13156,6 +13346,17 @@ void districtScoreModifiers() {
     game.turn_state(0).valid = true;
     game.players[0].roster = &f.roster;
     game.players[0].city_order = f.game.players[0].city_order;
+    f.cities.players[0].Reserve(1);
+    GameModifierAnalysis mountain;
+    mountain.Player = &f.game.players[0];
+    mountain.TimeHorizon = 4;
+    tile.terrain = 0;
+    auto& mountainTile = f.rules.plots.at(f.map.GetPlotAtHex(center.x, center.y)->index);
+    mountainTile.terrain = 1;
+    check(ValueManager::ModifierValue(mountain, wonder, changes).raw == 3 * 256,
+          "Machu Picchu culture counts the converted city center");
+    mountainTile.terrain = 0;
+    check(!ValueManager::ModifierValue(mountain, wonder, changes).raw, "removed mountain loses its culture");
     f.record.identity.capital = true;
     f.cities.players[0].SetHomeContinent(1);
     auto& centerTile = f.rules.plots.at(f.local.center);
@@ -13219,7 +13420,7 @@ void districtScoreModifiers() {
           changes.size() == 1 && !f.gameplay.calls, "district production follows live yield without map or RNG edits");
     defs.active.effects = nullptr;
     global.InitializeAnalyzers();
-    check(districts.size() == 4 && districts[1].empty() && improvements.size() == 2 && improvements[0].empty(),
+    check(districts.size() == 5 && districts[1].empty() && improvements.size() == 2 && improvements[0].empty(),
           "rebuilding without an effects catalog releases owned analysis and preserves definition indices");
     defs.catalog.context.m_pGameplayDatabase.reset();
     f.cities.terrain_builder = nullptr;
@@ -17206,6 +17407,7 @@ int main(int argc, char** argv) {
     requestPrototype(true);
     policyGrowthValues();
     policyBuildingProduction();
+    constructionEffects();
     policyBuildingYields();
     diplomacyAnalyzers();
     treeGrantValues();
@@ -17250,7 +17452,6 @@ int main(int argc, char** argv) {
 }
 
 // XP2 test 0x1fd9060 CityBuild::LogAnalyzedPlots
-// XP2 test 0x1fdeda0 CityBuild::HasFeature
 // XP2 test 0x1fdee30 CityBuild::CanBuildUnit
 // XP2 test 0x1fdf060 CityBuild::EstimateTurnsToBuild
 // XP2 test 0x1fdf0f0 CityBuild::EstimateTurnsToBuild
