@@ -1,3 +1,7 @@
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "Types/StaticArray.inl"
 #include "GameCore/Congress/Policy.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Congress/ResolutionBuildingTarget.hpp"
@@ -34,7 +38,11 @@
 namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c4e2a0
-Policy::Policy() = default;
+Policy::Policy() : iActivatedTurn(-1), eTargetItem(-1), ePassed(-1) {
+    (void)Player::Manager::GetInstance();
+    if (Player::Manager::HasInstance())
+        for (int& votes : iPlayerVotes) votes = 0;
+}
 
 } // namespace GameCore::Congress
 
@@ -43,3 +51,34 @@ int GameCore::Congress::Policy::GetTarget() const { return eTargetItem; }
 
 // Linux XP2 RVA 0x2c4fef0
 bool GameCore::Congress::Policy::IsVotingAllowed() const { return false; }
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x2c4e310
+bool Policy::HasPlayerInteractedWith(PlayerTypes player) const {
+    return !IsVotingAllowed() || GetPlayerVotes(player) != 0;
+}
+
+// Linux XP2 RVA 0x2c4e360
+bool Policy::IsNew() const {
+    return iActivatedTurn == static_cast<int>(static_cast<uint>(Game::GetInstance().GetCurrentGameTurn()) - 1);
+}
+
+// Linux XP2 RVA 0x280cf20
+int Policy::GetPlayerVotes(PlayerTypes player) const {
+    const auto index = static_cast<uint>(player);
+    return index < iPlayerVotes.size() ? iPlayerVotes[index] : 0;
+}
+
+// Linux XP2 RVA 0x2c4e380
+bool Policy::SetPlayerVotes(PlayerTypes voter, int votes) {
+    const auto index = static_cast<uint>(voter);
+    if (index >= iPlayerVotes.size()) return false;
+    iPlayerVotes[index] = votes;
+    return true;
+}
+
+// Linux XP2 RVA 0x2c4fee0
+CongressPolicyTypes Policy::GetPolicyType() const { return CongressPolicyTypes::NO_POLICYTYPE; }
+
+} // namespace GameCore::Congress
