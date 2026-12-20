@@ -61,7 +61,7 @@ void Resources::Initialize(Instance& record, std::span<const GameCore::Map::Plot
     by_count = {std::vector<Simulation::FoundCity::Id>(yields)};
     by_type = {std::vector<Simulation::FoundCity::Id>(yields)};
     extra = diversity_bonus = 0;
-    record.growth.amenities.extra_per_local_luxury = 0;
+    extra_amenity = 0;
     terrain_modifiers.assign(rates ? rates->rules.defs.terrains.size() : 0, 0);
     specific_modifiers.assign(rates ? rates->rules.defs.resources.size() : 0, 0);
     Simulation::FoundCity::BindResourcePlots(record, plots);
@@ -124,9 +124,7 @@ void Resources::ChangeHarvestBonusModifier(Simulation::FoundCity::Id delta) {
 
 // Linux XP2 RVA 0x242b2f0
 void Resources::ChangeExtraAmenityModifier(int delta) {
-    // The simulator stores this resource contribution with the growth inputs.
-    auto& bonus = parent->growth.amenities.extra_per_local_luxury;
-    bonus = Simulation::FoundCity::add(bonus, delta);
+    extra_amenity = Simulation::FoundCity::add(extra_amenity, delta);
 }
 
 // Linux XP2 RVA 0x242b280

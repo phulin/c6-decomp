@@ -83,6 +83,15 @@ void city_operation_base_handler_tests() {
     GameCore::Player::Religion religion;
     GameCore::City::Instance city({2, 11}, religion);
     city.SetComponentID(2, 11);
+    struct Handler final : GameCore::City::Operations::BaseHandler {
+        bool& released;
+        explicit Handler(bool& flag) : BaseHandler(7), released(flag) {}
+        ~Handler() override { released = true; }
+    };
+    bool released = false;
+    std::unique_ptr<GameCore::City::Operations::BaseHandler> derived = std::make_unique<Handler>(released);
+    derived.reset();
+    check(released, "derived operation releases through the base interface");
     GameCore::City::Operations::BaseHandler handler{0x12345678u};
     const GameCore::City::Operations::Request request{};
 
@@ -99,5 +108,3 @@ void city_operation_base_handler_tests() {
     handler.Start(&city, request);
     check(engine.events.empty(), "non-local city operation start stays silent");
 }
-
-// XP2 test 0x28216a0 BaseHandler::~BaseHandler

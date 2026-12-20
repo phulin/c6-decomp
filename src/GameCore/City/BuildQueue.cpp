@@ -6158,7 +6158,11 @@ namespace GameCore::City::Operations {
 BaseHandler::BaseHandler() = default;
 
 // Linux XP2 RVA 0x2821690
+// Linux XP2 RVA 0x28216a0
 BaseHandler::~BaseHandler() = default;
+    /* XP2 assembly
+    0x28216a0: ud2
+    */
 
 // Linux XP2 RVA 0x28216d0
 GameCore::SharedParameters::Instance* BaseHandler::EditParameters(GameCore::SharedParameters::Instance* p) const {

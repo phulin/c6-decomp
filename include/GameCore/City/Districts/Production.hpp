@@ -175,14 +175,11 @@ struct Districts {
 
 public:
     // XP2 declaration 0x2884c70
-    static void Construct();
     // XP2 declaration 0x2884cb0
-    void Destruct();
     // XP2 declaration 0x2885490
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     // XP2 declaration 0x28b0180
-    GameCore::City::Districts & Assign(GameCore::City::Districts && other);
 };
 
 } // namespace GameCore::City

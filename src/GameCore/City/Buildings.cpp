@@ -1,11 +1,16 @@
 #include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/City/Buildings/Relics.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
 namespace GameCore::City {
 
-// XP2 pending 0x2863730
-void Buildings::Destruct() {
+// ReleaseCity removes live buildings at archive release, before the
+// production bindings expire. Detached snapshots own only their storage.
+// Linux XP2 RVA 0x2863730
+Buildings::~Buildings() = default;
     /* XP2 assembly
     0x2863730: push   r14
     0x2863732: push   rbx
@@ -83,11 +88,9 @@ void Buildings::Destruct() {
     0x2863878: mov    rdi,r14
     0x286387b: call   1fcd1f0 <__clang_call_terminate>
     */
-    ::xp2::unimplemented(0x2863730);
-}
 
-// XP2 pending 0x2863c30
-GameCore::City::Buildings & Buildings::Assign(const GameCore::City::Buildings & source) {
+// Linux XP2 RVA 0x2863c30
+Buildings& Buildings::operator=(const Buildings& source) {
     /* XP2 assembly
     0x2863c30: push   rbp
     0x2863c31: push   r15
@@ -187,7 +190,22 @@ GameCore::City::Buildings & Buildings::Assign(const GameCore::City::Buildings & 
     0x2863daa: pop    rbp
     0x2863dab: ret
     */
-    ::xp2::unimplemented(0x2863c30);
+    // Reset destination modifiers before reading the source, even for
+    // self-assignment. Only the four per-definition fields survive.
+    auto* owner = parent && &parent->buildings == this ? parent : nullptr;
+    auto* yields = owner && owner->yields ? &*owner->yields : nullptr;
+    auto* production = owner ? owner->queue.effects.buildings : nullptr;
+    auto* slots = production ? production->great_works : nullptr;
+    auto* from = source.parent ? source.parent->queue.effects.buildings : nullptr;
+    parent = source.parent;
+    Reset(source.entries.size(), {}, yields, slots);
+    entries = source.entries;
+    if (slots && from && from->great_works) {
+        slots->works = from->great_works->works;
+        slots->extra = from->great_works->extra;
+    }
+    names = source.names;
+    return *this;
 }
 
 // XP2 pending 0x2864f30

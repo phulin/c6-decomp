@@ -1,3 +1,6 @@
+#include "GameCore/City/CInstance.hpp"
+#include "GameCore/City/Buildings/Relics.hpp"
+#include <memory>
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/UnitTraining.hpp"
@@ -39,6 +42,101 @@ struct Fixture {
         roster.districts = {&second, &first};
     }
 };
+
+void ownership() {
+    struct Concrete final : GameCore::City::CInstance {
+        bool& released;
+        explicit Concrete(bool& flag) : released(flag) {}
+        ~Concrete() override { released = true; }
+        bool IsKindOf(unsigned) const override { return true; }
+        bool IsFinalKindOf(unsigned) const override { return true; }
+    };
+    bool released = false;
+    std::unique_ptr<GameCore::City::IInstance> base = std::make_unique<Concrete>(released);
+    base.reset();
+    check(released, "derived teardown through the native city interface");
+
+    Fixture from, to;
+    auto& source = from.city;
+    auto& target = to.city;
+    auto dirty = [](const auto& city) {
+        std::vector<std::string_view> changed;
+        for (const auto& entry : city.archive.variables)
+            if (entry.dirty) changed.push_back(entry.name);
+        return changed;
+    };
+    for (auto& entry : target.archive.variables) entry.dirty = false;
+    source.queue.effects.districts = &from.roster;
+    target.queue.effects.districts = &to.roster;
+    source.districts.ids = {42, 21};
+    target.districts.ids = {3};
+    from.roster.extra_districts = -2;
+    const auto* ids = source.districts.ids.data();
+    auto& districts = target.EditDistricts();
+    check(&(districts = std::move(source.districts)) == &districts &&
+          districts.parent == &source && source.districts.parent == &source &&
+          districts.ids.data() == ids && districts.ids.back() == 21 && source.districts.ids.empty() &&
+          districts.production == &to.roster && to.roster.extra_districts == -2 &&
+          from.roster.extra_districts == -2, "move city IDs, retain borrowed roster bindings");
+    districts = std::move(districts);
+    check(districts.ids.data() == ids, "district self-move retains the allocation");
+
+    auto& r = source.resources;
+    r.harvest_bonus = 14;
+    r.extra = -3;
+    r.diversity_bonus = 6;
+    r.ChangeExtraAmenityModifier(4);
+    r.terrain_modifiers = {7, -5};
+    r.specific_modifiers = {22};
+    r.by_count = {{1, 4}, 13};
+    r.by_type = {{2, 9}, -8};
+    r.area.emplace(GrowthPlots{source, from.rules, {}});
+    auto& copy = target.EditResources();
+    check(&(copy = r) == &copy && copy.parent == &source && &copy.city == &target.key &&
+          &copy.rates == &target.yields && &copy.area->city == &source &&
+          copy.harvest_bonus == 14 && copy.extra == -3 && copy.diversity_bonus == 6 &&
+          copy.terrain_modifiers[1] == -5 && copy.specific_modifiers[0] == 22 &&
+          copy.by_count.values[1] == 4 && copy.by_type.values[1] == 9 &&
+          copy.by_count.fallback == 13 && copy.by_type.fallback == -8, "copy resource payload");
+    copy = copy;
+    copy.ChangeExtraAmenityModifier(2);
+    r.by_count.values.clear();
+    r.terrain_modifiers.clear();
+    check(target.growth.amenities.extra_per_local_luxury == 6 && r.extra_amenity == 4 &&
+          copy.by_count.values.size() == 2 && copy.terrain_modifiers.size() == 2 && copy.area,
+          "independent resource storage after assignment");
+
+    BuildingProduction a{}, b{};
+    Relics::Buildings works{source.identity, source.buildings}, dest{target.identity, target.buildings};
+    a.great_works = &works;
+    b.great_works = &dest;
+    source.queue.effects.buildings = &a;
+    target.queue.effects.buildings = &b;
+    source.buildings.entries = {{3, 9, true, 4}, {-1, -1, false, -2}};
+    source.buildings.names = {{0, {"tower", {}}}};
+    works.works = {{0, {{1, 33}}}};
+    works.extra = {{0, 2, 1}};
+    target.yields->modifiers.resize(1);
+    auto& buildings = target.EditBuildings();
+    check(&(buildings = source.buildings) == &buildings && buildings.parent == &source &&
+          buildings.entries.size() == 2 && buildings.entries[0].location == 3 &&
+          buildings.entries[0].era_created == 9 && buildings.entries[0].pillaged &&
+          buildings.entries[1].units_supported == -2 && target.yields->modifiers.empty(),
+          "reset destination yields and copy per-building fields");
+    works.works.clear();
+    works.extra.clear();
+    source.buildings.names.clear();
+    check(dest.works[0].slots[0].work == 33 && dest.extra[0].slot == 2 &&
+          buildings.names[0].text.key == "tower", "copy works, extra slots and name overrides");
+    check(dirty(target) == std::vector<std::string_view>{"m_kDistricts", "m_kBuildings", "m_kResources"},
+          "only edited components enter the city delta");
+
+    int disconnected = 0;
+    auto city = std::make_unique<GameCore::City::Instance>(WorkerCityID{3, 8}, from.owner);
+    for (auto& callback : city->subscriptions) callback = [&] { ++disconnected; };
+    city.reset();
+    check(disconnected == 3, "deleting a city disconnects each subscription once");
+}
 
 void test_components() {
     Fixture f;
@@ -369,6 +467,7 @@ void building_yields() {
 
 int main() {
     try {
+        ownership();
         test_components();
         startup();
         identifiers();

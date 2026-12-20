@@ -35,7 +35,6 @@ struct BaseHandler {
     bool MakeRequest(const Data::TypedVariantMap&, Simulation::BuildRequest&) const;
     void Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request & kRequest);
     // XP2 declaration 0x28216a0
-    void DeleteAbstract();
     GameCore::SharedParameters::Instance * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
     const GameCore::SharedParameters::Instance * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
 };

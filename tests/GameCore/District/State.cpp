@@ -1,3 +1,6 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -119,7 +122,17 @@ void player_creation() {
     roster.Destroy(nullptr);
     check(roster.GetCount() == 1, "null destruction");
     roster.Destroy(first);
+    GameCore::Game::Instance active;
+    GameEffects::ObjectPool objects;
+    GameEffects::Instance effects{objects};
+    active.effects = &effects;
+    auto*& current = GameCore::Context::Globals::ms_pkCurrentGame;
+    auto* previous = current;
+    current = &active;
     f.sites.placed.erase(f.p->index);
+    current = previous;
+    check(f.sites.placed.empty() && objects.GetObjects().empty(),
+          "live validation and district teardown release the placed record");
     auto* second = roster.Create(f.sites, f.p->location, 1, f.city);
     check(second && second->GetID() == 0x20000 && roster.GetCount() == 1 &&
           !roster.GetList().contains(0x10000), "coordinate overload recycles a released slot");

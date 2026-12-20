@@ -1,4 +1,1 @@
 #include "GameCore/City/IInstance.hpp"
-
-// XP2 test 0x288cdc0 IInstance::~IInstance
-// XP2 test 0x288ce30 IInstance::~IInstance

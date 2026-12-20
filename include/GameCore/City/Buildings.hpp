@@ -83,9 +83,9 @@ struct Buildings {
 
 public:
     // XP2 declaration 0x2863730
-    void Destruct();
+    ~Buildings();
     // XP2 declaration 0x2863c30
-    GameCore::City::Buildings & Assign(const GameCore::City::Buildings & source);
+    Buildings& operator=(const Buildings&);
     // XP2 declaration 0x2864f30
     void RestoreVisualState();
     // XP2 declaration 0x2865260

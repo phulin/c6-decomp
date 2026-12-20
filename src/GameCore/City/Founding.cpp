@@ -93,8 +93,8 @@ CInstance::CInstance() { queue.effects.delayed_death = false; }
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x28c66b0
-Resources::Resources(const Simulation::WorkerCityID& key, const std::optional<Simulation::CityYields>& yields)
-    : city(key), rates(yields) {}
+Resources::Resources(const Simulation::WorkerCityID& key, const std::optional<Simulation::CityYields>& yields, int& amenity)
+    : city(key), rates(yields), extra_amenity(amenity) {}
 
 // Linux XP2 RVA 0x1fe4890
 BuildQueue& Instance::EditBuildQueue() { MarkEdited(&queue); return queue; }
@@ -316,7 +316,16 @@ Instance::Instance(Simulation::WorkerCityID key, const GameCore::Player::Religio
 }
 
 // Direct map erasure can bypass the gameplay release path.
+// Linux XP2 RVA 0x2894350
 Instance::~Instance() {
+    /* XP2 assembly
+    0x2894350: push   rbx
+    0x2894351: mov    rbx,rdi
+    0x2894354: call   1f394f0 <GameCore::City::Instance::~Instance()@plt>
+    0x2894359: mov    rdi,rbx
+    0x289435c: pop    rbx
+    0x289435d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     UnsubscribeFromSignals(true);
     ReleaseCityBuildAI();
 }
@@ -2048,18 +2057,6 @@ bool Instance::HasCityBuildAI() const {
     return m_pCityBuildAI != nullptr;
 }
 
-// XP2 pending 0x2894350
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2894350: push   rbx
-    0x2894351: mov    rbx,rdi
-    0x2894354: call   1f394f0 <GameCore::City::Instance::~Instance()@plt>
-    0x2894359: mov    rdi,rbx
-    0x289435c: pop    rbx
-    0x289435d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2894350);
-}
 
 // Linux XP2 RVA 0x2894370
 bool Instance::IsKindOf(unsigned int type) const { return type == 0; }
@@ -2306,58 +2303,27 @@ Placement::Parameters::Parameters() : m_kWhere(Simulation::PlotCoord::Default())
 // Linux XP2 RVA 0x28bcf00
 Placement::Parameters::Parameters(const Simulation::PlotCoord& where) : m_kWhere(Simulation::PlotCoord::Copy(where)) {}
 
-// XP2 pending 0x28b2d10
-GameCore::City::Resources & Resources::Assign(const GameCore::City::Resources &) {
-    /* XP2 assembly
-    0x28b2d10: push   r14
-    0x28b2d12: push   rbx
-    0x28b2d13: push   rax
-    0x28b2d14: mov    rbx,rsi
-    0x28b2d17: mov    r14,rdi
-    0x28b2d1a: call   1fb69a0 <GameCore::ParentPtr<GameCore::City::Instance>::operator=(GameCore::ParentPtr<GameCore::City::Instance> const&)@plt>
-    0x28b2d1f: movups xmm0,XMMWORD PTR [rbx+0x8]
-    0x28b2d23: movups XMMWORD PTR [r14+0x8],xmm0
-    0x28b2d28: lea    rdi,[r14+0x18]
-    0x28b2d2c: lea    rsi,[rbx+0x18]
-    0x28b2d30: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x28b2d35: lea    rdi,[r14+0x30]
-    0x28b2d39: lea    rsi,[rbx+0x30]
-    0x28b2d3d: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x28b2d42: lea    rdi,[r14+0x48]
-    0x28b2d46: lea    rsi,[rbx+0x48]
-    0x28b2d4a: call   1f989f0 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator=(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> const&)@plt>
-    0x28b2d4f: lea    rdi,[r14+0x68]
-    0x28b2d53: add    rbx,0x68
-    0x28b2d57: mov    rsi,rbx
-    0x28b2d5a: call   1f989f0 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator=(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> const&)@plt>
-    0x28b2d5f: mov    rax,r14
-    0x28b2d62: add    rsp,0x8
-    0x28b2d66: pop    rbx
-    0x28b2d67: pop    r14
-    0x28b2d69: ret
-    */
-    ::xp2::unimplemented(0x28b2d10);
+// Linux XP2 RVA 0x28b2d10
+Resources& Resources::operator=(const Resources& source) {
+    if (this == &source) return *this;
+    // City and rates are destination archive bindings. The fourth modifier
+    // lives with the destination growth inputs in this representation.
+    parent = source.parent;
+    harvest_bonus = source.harvest_bonus;
+    extra = source.extra;
+    diversity_bonus = source.diversity_bonus;
+    extra_amenity = source.extra_amenity;
+    terrain_modifiers = source.terrain_modifiers;
+    specific_modifiers = source.specific_modifiers;
+    by_count = source.by_count;
+    by_type = source.by_type;
+    area.reset();
+    if (source.area) area.emplace(*source.area);
+    return *this;
 }
 
-// XP2 pending 0x28c6740
-void Resources::Destruct() {
-    /* XP2 assembly
-    0x28c6740: push   rbx
-    0x28c6741: mov    rbx,rdi
-    0x28c6744: lea    rdi,[rbx+0x68]
-    0x28c6748: call   1eced80 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::~IndexList()@plt>
-    0x28c674d: lea    rdi,[rbx+0x48]
-    0x28c6751: call   1eced80 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::~IndexList()@plt>
-    0x28c6756: lea    rdi,[rbx+0x30]
-    0x28c675a: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x28c675f: lea    rdi,[rbx+0x18]
-    0x28c6763: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x28c6768: mov    rdi,rbx
-    0x28c676b: pop    rbx
-    0x28c676c: jmp    1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
-    */
-    ::xp2::unimplemented(0x28c6740);
-}
+// Linux XP2 RVA 0x28c6740
+Resources::~Resources() = default;
 
 // Linux XP2 RVA 0x28c6a40
 void Resources::GetLocalResourceTypes(std::vector<int> & resourceCounts, bool improved) const {
