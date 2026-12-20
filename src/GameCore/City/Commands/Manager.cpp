@@ -1,3 +1,4 @@
+#include "GameCore/City/Commands/WMDStrike.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -210,7 +211,7 @@ void Manager::RegisterXP2() {
     RegisterSetFocus();
     RegisterManageCitizen();
     RegisterDestroy();
-    Register({0x28a1a8d9}); // WMDStrike
+    WMDStrike::Register(*this);
     RegisterSwapTileOwner();
     NameCity::Register(*this);
 }

@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Operations/WMDStrike.hpp"
 #include "GameCore/Unit/Operations/XP2/Pillage.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -313,7 +314,7 @@ void RegistrationPass::run() const {
     bind<GameCore::Unit::Operations::RangeAttack>(worlds.ranged);
     bind<GameCore::Unit::Operations::AirAttack>(worlds.ranged);
     bind<GameCore::Unit::Operations::AutomateExplore>(worlds.exploration);
-    external(0x98eca9ea); // WMDStrike
+    bind<GameCore::Unit::Operations::WMDStrike>(worlds.ranged);
     bind<GameCore::Unit::Operations::CoastalRaid>(worlds.coastal_raid);
     bind<GameCore::Unit::Operations::Deploy>(worlds.deploy);
     bind<GameCore::Unit::Operations::ReBase>(worlds.teleport);

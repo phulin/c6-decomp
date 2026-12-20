@@ -1,3 +1,8 @@
+#include "GameCore/City/Commands/WMDStrike.hpp"
+#include "GameCore/Unit/Operations/WMDStrike.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "Serialization/Stream.hpp"
+#include "Serialization/MessageStream.hpp"
 #include "GameCore/Cache/Entry.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Repository.hpp"
@@ -141,6 +146,7 @@ Orders definitions() {
     rows.push_back({0x09d0292a});
     rows.push_back({0x1f633b1e});
     rows.push_back({0x7fa205d1});
+    rows.push_back({0x98eca9ea});
     return Orders{std::move(rows)};
 }
 
@@ -3884,6 +3890,188 @@ void blast_population() {
     roster.grants.statistics = nullptr;
 }
 
+void strike_orders() {
+    struct StrikeFixture : AirFixture {
+        int blockers = 0;
+        void UpdateEndTurnBlockingState(Id owner) override {
+            check(owner == 0, "strike operation owner");
+            ++blockers;
+        }
+    } f;
+    Arsenal stock{f, 2};
+    stock.weapon->SetICBMStrikeRange(1);
+    stock.weapon->SetBlastRadius(0);
+    f.defenders.clear();
+    auto& view = f.vision.EditVisibility(0);
+    view.SetGroupRevealed(Visibility::combined, f.dest->index, true);
+    using UnitStrike = GameCore::Unit::Operations::WMDStrike;
+    const auto* operation = dynamic_cast<const UnitStrike*>(f.registry.GetHandlerFromHash(0x98eca9ea));
+    ops::Request request;
+    const UnitOperations::Arguments arguments{{0x53777b05, to.x}, {0x4a6c4a44, to.y},
+        {0xdc096efa, stock.weapon->GetTypeHash()}, {UnitOperations::Key::modifiers, 17}};
+    check(operation && f.registry.MakeRequest(0x98eca9ea, arguments, request), "registered unit strike");
+    std::stringstream unit_bytes;
+    UnitOperations::Codec codec{f.registry};
+    codec.WriteRequest(unit_bytes, request);
+    ops::Request decoded;
+    codec.ReadRequest(unit_bytes, decoded);
+    auto* params = operation->EditParameters(decoded.parameters.get());
+    check(params && operation->GetParameters(params) == params && params->eWMDType == stock.type &&
+          params->target == to && params->modifiers == 17 && unit_bytes.str().size() == 32,
+          "unit strike request restores weapon hash, target and modifiers");
+    ::Data::TypedVariantMap variants;
+    for (auto [key, value] : arguments) variants.SetVariant(key, value);
+    UnitStrike::ClassParameters native_unit;
+    check(native_unit.Read(variants) && native_unit.target == to && native_unit.eWMDType == stock.type,
+          "native unit arguments convert hash to index");
+    std::stringstream unit_fields;
+    Serialization::OStream unit_out{unit_fields, f.defs, {}};
+    Serialization::IStream unit_in{unit_fields, f.defs, {}};
+    native_unit.modifiers = params->modifiers;
+    check(native_unit.Write(unit_out) && unit_fields.str() == unit_bytes.str().substr(12), "unit request payload");
+    std::istringstream hash_field{unit_fields.str().substr(8)};
+    Hash written;
+    MessageStream::Read(hash_field, written);
+    check(written == stock.weapon->GetTypeHash(), "unit stream writes weapon hash");
+    native_unit.target = from;
+    check(native_unit.Read(unit_in) && native_unit.target == to && native_unit.eWMDType == stock.type,
+          "native unit stream restores location");
+    auto& manager = f.a.manager;
+    check(!manager.CanStart(decoded, {}, true), "incapable unit excluded");
+    check(!operation->GetParameters(f.request.parameters.get()), "wrong operation payload rejected");
+    f.grants.types[0].wmd_capable = true;
+    f.a.move.domain = 2;
+    f.a.unit.health.damage = 51;
+    UnitOperations::Results results;
+    check(manager.CanStart(decoded, {}, true) && !manager.CanStart(decoded, {}, false, &results) &&
+          results.reports.at(0x87150719).front().reason == UnitOperations::Results::Report::Reason::too_damaged,
+          "exclusion skips deployment health test");
+    f.a.unit.health.damage = 0;
+    stock.weapon->SetBlastRadius(1);
+    check(manager.Execute(decoded) == ops::Result::rejected_removed && f.blockers == 1 &&
+          stock.inventory.GetWeaponCount(stock.type) == 2 && f.gameplay.calls == 601, "blast radius rejects launch");
+    stock.weapon->SetBlastRadius(0);
+    stock.weapon->SetICBMStrikeRange(0);
+    check(!manager.CanStart(decoded), "ICBM range enforced");
+    f.a.move.domain = 1;
+    check(manager.CanStart(decoded), "air strike uses unit range");
+    f.a.move.domain = 2;
+    stock.weapon->SetICBMStrikeRange(1);
+    params->target = PlotCoord::Default();
+    check(manager.CanStart(decoded, {}, false, &results) &&
+          results.arrays.at(0x7341ab55) == std::vector<Hash>{Hash(f.dest->index)}, "unit target scan");
+    params->target = to;
+    view.SetGroupRevealed(Visibility::combined, f.dest->index, false);
+    check(!manager.CanStart(decoded), "unrevealed strike");
+    view.SetGroupRevealed(Visibility::combined, f.dest->index, true);
+    int signals = 0;
+    auto unit_strike = f.game.GetSignals().unit_wmd_strike.Subscribe([&](auto* unit, const auto* plot, int weapon) {
+        check(unit == &f.a.unit && plot == f.dest && !weapon && stock.inventory.GetWeaponCount(stock.type) == 1 &&
+              f.blockers == 1, "unit signal after combat before message blocker");
+        ++signals;
+    });
+    check(manager.Execute(decoded) == ops::Result::continued && signals == 1 && f.blockers == 2 &&
+          manager.GetQueue().empty() && !f.a.move.attacks_remaining, "registered operation completes");
+
+    using CityStrike = GameCore::City::Commands::WMDStrike;
+    CityTransfer::World transfers{f.cities};
+    CityCommandRequests::World world{transfers};
+    f.processor.phase = 0;
+    f.processor.local_player = 0;
+    f.processor.phases[0].segment->strategic = true;
+    f.processor.players[0].active = true;
+    PlotYield::DistrictState state{0};
+    DistrictWork work{state, f.grid.GetPlotIndex(f.city.identity.location)};
+    GameCore::District::Instance site{work, nullptr};
+    GameCore::District::Combat combat{200};
+    CityDefenses defenses{false, {}, 0, 20};
+    CityRangeAttack::District center{{0, 8}, f.city.identity.location, f.city, combat, defenses};
+    f.site.owner = 0;
+    f.district.strike = &center;
+    f.combat_world.launch_sites[&site] = &f.district;
+    auto& silo = f.tiles.plots.at(f.grid.GetPlotIndex(from));
+    silo.improvement = 0;
+    auto improvement = std::make_unique<GameCore::Definition::Improvement>();
+    auto* row = improvement.get();
+    row->SetImprovementType("IMPROVEMENT_SILO");
+    row->SetCollectionIndex(0);
+    row->SetWeaponSlots(0);
+    const_cast<GameCore::Definition::ImprovementCollection&>(GameCore::Definitions::GetImprovementDefinitions())
+        .push_back(std::move(improvement));
+    int reports = 0, blockers = 0;
+    transfers.effects.update_blocking = [&](int owner) {
+        check(!owner && signals == 2, "city blocker follows strike signal");
+        ++blockers;
+    };
+    world.context = [&](GameCore::City::Instance& city) {
+        CityCommandContext ctx{transfers, city};
+        ctx.combat = &f.combat_world;
+        ctx.city_district = &site;
+        ctx.report_command = [&](auto, auto, auto hash, auto) {
+            check(hash == CityCommand::wmd_strike && !stock.inventory.GetWeaponCount(stock.type), "base strike report");
+            ++reports;
+        };
+        return ctx;
+    };
+    const auto* handler = dynamic_cast<const CityStrike*>(world.handlers.GetHandlerFromHash(CityCommand::wmd_strike));
+    check(handler && !handler->UpdatesEndTurnBlockingState(), "no extra handler blocker");
+    auto fields = handler->MakeParameters();
+    handler->SetParameters(from, fields.get());
+    check(handler->GetParameters(fields.get())->source == from && !handler->EditParameters(fields.get())->target.IsValid(),
+          "city source setter");
+    variants.SetVariant(0xa7c79e07, 7);
+    variants.SetVariant(0x24704b93, from.x);
+    variants.SetVariant(0x3d6b7ad2, from.y);
+    CityStrike::ClassParameters native_city;
+    std::stringstream city_fields;
+    Serialization::OStream city_out{city_fields, f.defs, {}};
+    Serialization::IStream city_in{city_fields, f.defs, {}};
+    check(native_city.Read(variants) && native_city.Write(city_out) && city_fields.str().at(8) == 7,
+          "city stream uses raw weapon enum");
+    native_city.eWMDType = stock.type;
+    check(native_city.Read(city_in) && int(native_city.eWMDType) == 7 && native_city.source == to &&
+          native_city.target == from, "native city stream restores both coordinates");
+    const CityCommandRequests::Definitions defs{f.grants};
+    CityCommandRequests::Request city;
+    check(world.handlers.MakeRequest(CityCommand::wmd_strike,
+          {{{0x53777b05, from.x}, {0x4a6c4a44, from.y}, {0x24704b93, to.x}, {0x3d6b7ad2, to.y},
+            {0xa7c79e07, 0}, {0x97b20a17, 23}}, defs}, city), "city strike request");
+    std::stringstream city_bytes;
+    city.Write(city_bytes);
+    GameCore::Messages::CityCommand message;
+    message.target.Set(GameCore::PlayerTypes(0), f.city.key.id, GameCore::Player::ComponentID::Type(2));
+    message.request.Read(city_bytes, world.handlers);
+    auto command = message.request.Decode(&f.grid);
+    check(command.modifiers == 23 && city_bytes.str().size() == 36, "city strike request round trip");
+    auto ctx = world.context(f.city);
+    auto commands = world.Manager(ctx);
+    check(!commands.CanStart(command, true), "improvement needs weapon slots");
+    ctx.city_district = nullptr;
+    check(!commands.Start(command) && !reports && !blockers, "unbound center cannot dispatch combat");
+    ctx.city_district = &site;
+    row->SetWeaponSlots(1);
+    silo.pillaged = true;
+    message.Execute(world);
+    check(!reports && !blockers && signals == 1, "pillaged silo rejects message");
+    silo.pillaged = false;
+    CityCommandResults choices;
+    std::get<CityCommand::Strike>(command.parameters).target = PlotCoord::Default();
+    check(!commands.CanStart(command) && commands.CanStart(command, false, &choices) &&
+          choices.plots == std::vector<Hash>{Hash(f.dest->index)}, "city target scan requires output");
+    auto city_strike = f.game.GetSignals().city_wmd_strike.Subscribe([&](auto* actor, const auto* plot, int weapon) {
+        check(actor == &f.city && plot == f.dest && !weapon && reports == 1, "city signal after report");
+        ++signals;
+    });
+    message.Execute(world);
+    check(signals == 2 && blockers == 1 && f.gameplay.calls == 601 && f.gameplay.seed == 0xb3d48262,
+          "district launch spends last weapon without unopposed damage draw");
+    check(commands.CanStart(command, true) && !commands.CanStart(command, false, &choices) && choices.no_warheads,
+          "empty inventory gates city execution only");
+    check(!manager.CanStart(decoded, {}, false, &results) &&
+          results.reports.at(0x87150719).back().reason == UnitOperations::Results::Report::Reason::no_warheads,
+          "same empty inventory gates unit launch");
+}
+
 void icbm_deployments() {
     AirFixture f;
     Arsenal stock{f, 2};
@@ -4316,6 +4504,7 @@ int main() {
         air_districts();
         air_locations();
         blast_population();
+        strike_orders();
         icbm_deployments();
         icbm();
         air_payloads();

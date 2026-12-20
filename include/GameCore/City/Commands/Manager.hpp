@@ -54,9 +54,13 @@ struct PurchaseRequest {
 
 struct CityCommand {
     using Hash = std::uint32_t;
-    static constexpr Hash purchase = 0x58dbb288, range_attack = 0x8abcccc1,
+    static constexpr Hash purchase = 0x58dbb288, range_attack = 0x8abcccc1, wmd_strike = 0x28a1a8d9,
         set_focus = 0x8d20552a, manage_citizen = 0x2b759233,
         destroy = 0x7b72d9ea, swap_tile_owner = 0xb894d3b7, name_city = 0xd79111d4;
+    struct Strike {
+        PlotCoord source, target;
+        GameCore::WMDTypes weapon;
+    };
     struct Focus {
         Hash mode;
         std::int32_t yield;
@@ -68,7 +72,7 @@ struct CityCommand {
     };
     std::int32_t type = -1;
     // A single integer is a Destroy directive.
-    using Payload = std::variant<std::monostate, PurchaseRequest, Focus, Location, std::int32_t, PlotCoord, String::BasicU8>;
+    using Payload = std::variant<std::monostate, PurchaseRequest, Focus, Location, std::int32_t, PlotCoord, String::BasicU8, Strike>;
     Payload parameters{};
     std::int32_t flags = 0;
     Hash modifiers = 0;
@@ -79,6 +83,7 @@ struct CityCommandResults {
     std::vector<std::int32_t> workers{}, capacities{}, forced{};
     std::vector<std::uint32_t> attack_types{};
     ProductionDiagnostics production{};
+    bool no_warheads = false;
 };
 
 }
@@ -162,6 +167,8 @@ struct CityCommandContext {
     std::optional<WorkerCityID> district{};
     std::function<void(WorkerCityID, WorkerCityID, std::uint32_t, std::int32_t)> report_command{};
     const CityRangeAttack::Manager* range_attack = nullptr;
+    const GameCore::Combat::Manager* combat = nullptr;
+    GameCore::District::Instance* city_district = nullptr;
 
     [[nodiscard]] WorkerInputs Workers() const;
     void BaseStart(std::uint32_t hash) const;
